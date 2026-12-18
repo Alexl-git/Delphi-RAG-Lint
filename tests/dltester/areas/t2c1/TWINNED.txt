@@ -1,7 +1,7 @@
 run_comment_corpus.ps1 -> DLT.T2c1.CommentCorpus
 run_comment_facts_fixture.ps1 -> DLT.T2c1.CommentFactsFixture
 run_compare_run_folder.ps1 -> DLT.T2c1.CompareRunFolder
-run_compare_verb.ps1 -> DLT.T2c1.CompareVerb
+run_compare_verb.ps1 -> DLT.T2c1.CompareVerb DELETED 1.70 TESTCONVA (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 68 of 83)
 run_compliance_labels_guard.ps1 -> DLT.T2c1.ComplianceLabelsGuard
 run_compliance_profile.ps1 -> DLT.T2c1.ComplianceProfile
 run_concat_in_loop_for_in.ps1 -> DLT.T2c1.ConcatInLoopForIn

@@ -1,0 +1,34 @@
+fixture: old libraries built	static+runtime	1	
+dry run: exit 0	static+runtime	1	
+dry run: plans both platforms in parallel	static+runtime	1	
+dry run: names live, new and old paths	static+runtime	1	
+dry run: preflight verdicts (held, disk, RAM)	static+runtime	1	
+dry run: verdict would run	static+runtime	1	
+dry run: writes nothing	static+runtime	1	
+RAM: too little for two -> one at a time, with a WARNING	static+runtime	1	
+lock (dry run): would REFUSE, exit 2	static+runtime	1	
+lock: exit 2	static+runtime	1	
+lock: names ide-release and stop-now	static+runtime	1	
+lock: nothing written, old DBs intact	static+runtime	1	
+parallel: exit 0	static+runtime	1	
+parallel: both children started before either finished	static+runtime	1	
+parallel: a progress line per platform (files done / total)	static+runtime	1	
+parallel: summary OK for both	static+runtime	1	
+swap: old bytes kept as .before-fresh	static+runtime	1	
+swap: live is the new build (different bytes)	static+runtime	1	
+swap: no .fresh DB left	static+runtime	1	
+swap: the new library indexes all <*> units	static+runtime	1	
+sequential: exit 0	static+runtime	1	
+sequential: the second starts after the first finished	static+runtime	1	
+sequential: says one at a time	static+runtime	1	
+--no-keep: no .before-fresh left	static+runtime	1	
+failure: the child was found mid-build	static+runtime	1	
+failure: exit 1	static+runtime	1	
+failure: summary says FAILED, old library untouched	static+runtime	1	
+failure: old DB byte-identical and live	static+runtime	1	
+failure: part-built .fresh kept for resume	static+runtime	1	
+resume: re-run exit 0 and swaps	static+runtime	1	
+resume: the part-built file was resumed, not restarted	static+runtime	1	
+log: a new build starts its log empty (one BEGIN line), a resume appends (two)	static+runtime	1	
+resume: old kept, no .fresh left	static+runtime	1	
+--fresh-into with two sections: exit 2	static+runtime	1	

@@ -182,7 +182,6 @@ tests/autotest/run_comment_facts_fixture.ps1	release	default: fast (1.8 s)	1.8
 tests/autotest/run_comment_facts_parity.ps1	release	default: fast (10.1 s)	10.1
 tests/autotest/run_compare_real.ps1	release	default: fast (0.6 s)	0.6
 tests/autotest/run_compare_run_folder.ps1	release	default: fast (3.8 s)	3.8
-tests/autotest/run_compare_verb.ps1	release	default: fast (16.0 s)	16.0
 tests/autotest/run_completion_text_guard.ps1	release	default: fast (1.3 s)	1.3
 tests/autotest/run_compliance_labels_guard.ps1	release	default: fast (17.8 s)	17.8
 tests/autotest/run_compliance_profile.ps1	weekly	rule slow: 24.9 s >= 20 s	24.9
@@ -461,7 +460,6 @@ tests/autotest/run_file_lookup_8dot3.ps1	release	default: fast (8.1 s)	8.1
 tests/autotest/run_finally_leading_comment.ps1	release	default: fast (5.0 s)	5.0
 tests/autotest/run_find_callers_json_one_document.ps1	release	default: fast (6.5 s)	6.5
 tests/autotest/run_find_callers_no_duplicate_sites.ps1	release	default: fast (6.4 s)	6.4
-tests/autotest/run_flow_inline_vardef_not_a_read.ps1	release	default: fast (11.2 s)	11.2
 tests/autotest/run_forin_site.ps1	release	default: fast (1.3 s)	1.3
 tests/autotest/run_forms_csv_v10.ps1	release	default: fast (3.4 s)	3.4
 tests/autotest/run_forms_csv_v6.ps1	release	default: fast (4.2 s)	4.2
@@ -517,7 +515,6 @@ tests/autotest/run_index_folder_refusal_before_write.ps1	release	default: fast (
 tests/autotest/run_index_followups_w5c.ps1	release	default: fast (3.0 s)	3.0
 tests/autotest/run_index_freshness_dst.ps1	release	default: fast (7.5 s)	7.5
 tests/autotest/run_index_freshness.ps1	release	default: fast (13.6 s)	13.6
-tests/autotest/run_index_halfread_guard.ps1	release	default: fast (11.0 s)	11.0
 tests/autotest/run_index_honours_gitignore.ps1	release	default: fast (5.4 s)	5.4
 tests/autotest/run_index_inc_branch.ps1	weekly	rule slow: 23.6 s >= 20 s	23.6
 tests/autotest/run_index_inc_value_defines.ps1	release	default: fast (7.3 s)	7.3
@@ -547,16 +544,13 @@ tests/autotest/run_install_vsix_missing_code_guard.ps1	release	default: fast (3.
 tests/autotest/run_json_error_stdout.ps1	weekly	rule realdb: needs a real project or library DB	12.9
 tests/autotest/run_json_stdout_parses_on_stale_index.ps1	weekly	rule slow: 63.0 s >= 20 s	63.0
 tests/autotest/run_library_ancestry_rules.ps1	weekly	rule slow: 77.7 s >= 20 s	77.7
-tests/autotest/run_library_fresh.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_library_platform_tokens.ps1	release	default: fast (6.0 s)	6.0
 tests/autotest/run_library_readiness.ps1	weekly	rule slow: 29.0 s >= 20 s	29.0
 tests/autotest/run_lint_all_output_json_guard.ps1	weekly	rule realdb: needs a real project or library DB	139.2
 tests/autotest/run_lint_circular_uses_per_file.ps1	weekly	rule slow: 64.3 s >= 20 s	64.3
 tests/autotest/run_lint_dependent_project_not_recompiled.ps1	release	default: fast (4.4 s)	4.4
-tests/autotest/run_lint_disable_prunes_guard.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_lint_library_unit_project_rules_guard.ps1	release	default: fast (8.6 s)	8.6
 tests/autotest/run_lint_line_too_long.ps1	release	default: fast (6.0 s)	6.0
-tests/autotest/run_lint_own_roots.ps1	release	default: fast (12.5 s)	12.5
 tests/autotest/run_lint_project_db_resolution.ps1	weekly	rule slow: 26.5 s >= 20 s	26.5
 tests/autotest/run_lint_schema_rules.ps1	weekly	rule slow: 48.3 s >= 20 s	48.3
 tests/autotest/run_lint_tree_compile_probe.ps1	release	default: fast (3.5 s)	3.5
@@ -569,7 +563,6 @@ tests/autotest/run_lintfix_compilegate.ps1	weekly	rule slow: 27.8 s >= 20 s	27.8
 tests/autotest/run_lone_cr_line_accounting.ps1	release	default: fast (10.3 s)	10.3
 tests/autotest/run_lsp_active_stores_guard.ps1	release	default: fast (10.8 s)	10.8
 tests/autotest/run_lsp_c10_feature_parse_guard.ps1	release	default: fast (4.1 s)	4.1
-tests/autotest/run_lsp_c15_server_fixes_guard.ps1	release	default: fast (10.7 s)	10.7
 tests/autotest/run_lsp_c9_preprocess_guard.ps1	release	default: fast (3.0 s)	3.0
 tests/autotest/run_lsp_call_hierarchy_guard.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_lsp_caller_counts_guard.ps1	release	default: fast (6.4 s)	6.4
@@ -585,7 +578,6 @@ tests/autotest/run_lsp_loose_open_scaling_guard.ps1	weekly	rule soak: load / soa
 tests/autotest/run_lsp_missing_uses_code_action_guard.ps1	release	default: fast (13.7 s)	13.7
 tests/autotest/run_lsp_per_file_defines_guard.ps1	weekly	rule slow: 23.6 s >= 20 s	23.6
 tests/autotest/run_lsp_preprocess_guard.ps1	release	default: fast (15.3 s)	15.3
-tests/autotest/run_lsp_project_created_mid_session_guard.ps1	release	default: fast (8.3 s)	8.3
 tests/autotest/run_lsp_proxy_lifecycle_guard.ps1	release	default: fast (3.1 s)	3.1
 tests/autotest/run_lsp_proxy_merge_completion_guard.ps1	release	default: fast (6.7 s)	6.7
 tests/autotest/run_lsp_proxy_merge_definition_guard.ps1	release	default: fast (14.9 s)	14.9

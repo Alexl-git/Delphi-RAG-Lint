@@ -1,0 +1,6 @@
+1. var P + out arg + for var P in: no finding	static+runtime	1	
+2. var I + for var I :=: no finding	static+runtime	1	
+3. var S + for var S in: no finding	static+runtime	1	
+4. var I + var I := e in another block: no finding	static+runtime	1	
+5. CONTROL: a section var read on an unassigned path still fires on line 15	static+runtime	1	
+6. CONTROL: an inline initialiser that reads an unassigned local still fires for it	static+runtime	1	

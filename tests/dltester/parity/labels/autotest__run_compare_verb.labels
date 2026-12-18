@@ -1,0 +1,67 @@
+fixture tests\fixtures\compare-verb\Cmp.dproj present	static	1	SKIP-ARM not printed in the seed run
+setup: index the fixture into the temp DB	static+runtime	4	
+setup: Unit1.pas holds [<*>]	static	1	SKIP-ARM not printed in the seed run
+setup: ask --plain wrote the old report	static+runtime	1	
+C-SAME exit 0	static+runtime	1	
+C-SAME says no differences	static+runtime	1	
+C-SAME new run read the temp DB, fresh	static+runtime	1	
+C-DIFF exit 1	static+runtime	1	
+C-DIFF Reset row added	static+runtime	1	
+C-DIFF totals 2 -> 3, nothing else changed	static+runtime	1	
+C-JSON parses	static+runtime	1	
+C-JSON schema compare/1	static+runtime	1	
+C-JSON exit_code 1	static+runtime	1	
+C-JSON counts 1 removed / 2 added	static+runtime	1	
+C-HTML exit 1	static+runtime	1	
+C-HTML file written	static+runtime	1	
+C-HTML light/dark css	static+runtime	1	
+C-HTML path printed	static+runtime	1	
+C-NOCMD exit 2	static+runtime	1	
+C-NOCMD usage on stderr	static+runtime	1	
+C-NOCMD2 exit 2	static+runtime	1	
+C-NOCMD2 names --command	static+runtime	1	
+C-WARN WARNING line first	static+runtime	1	
+C-WARN the rerun answered (exit 0/1)	static+runtime	1	
+C-STALE exit 3	static+runtime	1	
+C-STALE ERROR on stderr	static+runtime	1	
+C-STALE json envelope parses	static+runtime	1	
+C-STALE reindexed -> answers again (exit 1)	static+runtime	1	
+setup: TwoBlocks block 2 retargeted	static+runtime	1	
+C-REMARKS exit 1	static+runtime	1	
+C-REMARKS block 1 identical	static+runtime	1	
+C-REMARKS block 2 rewritten	static+runtime	1	
+C-REMARKS usage: --update-doc needs --in	static+runtime	1	
+C-SHOW exit 0	static+runtime	1	
+C-SHOW page written	static+runtime	1	
+C-SHOW refuses other sources	static+runtime	1	
+C-CSV exit 1	static+runtime	1	
+C-GRAPH exit 1	static+runtime	1	
+C-GRAPH json has graph counts	static+runtime	1	
+C-HOSTILE <*> page written	static+runtime	2	
+C-HOSTILE <*> no script / handler / javascript: / payload	static+runtime	2	
+C-HOSTILE <*> CSP meta	static+runtime	2	
+C-HOSTILE <*> svg withheld	static+runtime	2	
+C-HOSTILE <*> <*> withheld, no payload, CSP	static+runtime	8	
+C-HOSTILE <*> text WARNING	static+runtime	4	
+C-SAFE graphviz svg inlined and marked	static+runtime	1	
+C-ENTITY <*> not exit 3	static+runtime	2	
+C-QUOTED different quoted-id charts are exit 1	static+runtime	1	
+C-EMPTY unreadable chart refused, exit 2 + envelope	static+runtime	1	
+C-THROW exit 2 + ERROR class + envelope	static+runtime	1	
+C-SAVE exit 0	static+runtime	1	
+C-SAVE auto snapshot written	static+runtime	1	
+C-SAVE snapshot is the real answer	static+runtime	1	
+C-AUTO compares against the snapshot	static+runtime	1	
+C-AUTO a real change since the snapshot -> exit 1	static+runtime	1	
+C-NOCMD json envelope (exit 2 + message)	static+runtime	1	
+C-SHOW refusal json envelope	static+runtime	1	
+C-USAGE --question without --target: json envelope	static+runtime	1	
+C-USAGE snapshot-only refuses --update-doc	static+runtime	1	
+C-USAGE snapshot-only refuses --format json (envelope)	static+runtime	1	
+C-USAGE --new without --old	static+runtime	1	
+C-USAGE --old-db without a command	static+runtime	1	
+C-USAGE --in without --line	static+runtime	1	
+C-HELP exit 0 and banner lists the verb	static+runtime	1	
+setup: Unit1.pas holds [procedure TFoo.Reset;	runtime	1	
+setup: Unit1.pas holds [ FName:= '';	runtime	1	
+setup: Unit1.pas holds [ FName:= ''; // edited, not reindexed	runtime	1	

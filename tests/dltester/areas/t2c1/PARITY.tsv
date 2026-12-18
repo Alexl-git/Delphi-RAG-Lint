@@ -1,0 +1,67 @@
+autotest__run_compare_verb	setup: index the fixture into the temp DB	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	setup: ask --plain wrote the old report	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-SAME exit 0	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-SAME says no differences	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-SAME new run read the temp DB, fresh	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	setup: Unit1.pas holds [procedure TFoo.Reset;	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-DIFF exit 1	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-DIFF Reset row added	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-DIFF totals 2 -> 3, nothing else changed	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-JSON parses	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-JSON schema compare/1	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-JSON exit_code 1	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-JSON counts 1 removed / 2 added	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-HTML exit 1	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-HTML file written	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-HTML light/dark css	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-HTML path printed	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-NOCMD exit 2	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-NOCMD usage on stderr	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-NOCMD2 exit 2	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-NOCMD2 names --command	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-WARN WARNING line first	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-WARN the rerun answered (exit 0/1)	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	setup: Unit1.pas holds [ FName:= '';	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-STALE exit 3	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-STALE ERROR on stderr	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-STALE json envelope parses	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-STALE reindexed -> answers again (exit 1)	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	setup: TwoBlocks block 2 retargeted	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-REMARKS exit 1	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-REMARKS block 1 identical	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-REMARKS block 2 rewritten	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-REMARKS usage: --update-doc needs --in	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-SHOW exit 0	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-SHOW page written	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-SHOW refuses other sources	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-CSV exit 1	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-GRAPH exit 1	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-GRAPH json has graph counts	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-HOSTILE <*> page written	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-HOSTILE <*> no script / handler / javascript: / payload	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-HOSTILE <*> CSP meta	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-HOSTILE <*> svg withheld	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-HOSTILE <*> <*> withheld, no payload, CSP	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-HOSTILE <*> text WARNING	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-SAFE graphviz svg inlined and marked	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-ENTITY <*> not exit 3	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-QUOTED different quoted-id charts are exit 1	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-EMPTY unreadable chart refused, exit 2 + envelope	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-THROW exit 2 + ERROR class + envelope	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-SAVE exit 0	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-SAVE auto snapshot written	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-SAVE snapshot is the real answer	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-AUTO compares against the snapshot	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	setup: Unit1.pas holds [ FName:= ''; // edited, not reindexed	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-AUTO a real change since the snapshot -> exit 1	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-NOCMD json envelope (exit 2 + message)	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-SHOW refusal json envelope	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-USAGE --question without --target: json envelope	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-USAGE snapshot-only refuses --update-doc	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-USAGE snapshot-only refuses --format json (envelope)	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-USAGE --new without --old	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-USAGE --old-db without a command	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-USAGE --in without --line	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	C-HELP exit 0 and banner lists the verb	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
+autotest__run_compare_verb	fixture tests\fixtures\compare-verb\Cmp.dproj present	TDLT2cCompareVerbTest.CompareVerbCheck	exe	skip-arm
+autotest__run_compare_verb	setup: Unit1.pas holds [<*>]	TDLT2cCompareVerbTest.CompareVerbCheck	exe	skip-arm
