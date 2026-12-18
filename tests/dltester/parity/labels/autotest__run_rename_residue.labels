@@ -1,0 +1,33 @@
+<*> plan: every occurrence decided	static+runtime	4	
+<*> plan: at least <*> edits	static+runtime	4	
+<*> apply: through the gate, exit 0	static+runtime	4	
+<*> stdout identical to the untouched build	static+runtime	4	
+<*> plan names [<*>]	static+runtime	1	
+fixture compiles untouched	static+runtime	1	
+fixture prints	static+runtime	1	
+default indexed property: directives "indexed default"	static+runtime	1	
+indexed property: directives "indexed"	static+runtime	1	
+plain property: no directive	static+runtime	1	
+{0}: {1} -> {2}	static	1	SKIP-ARM not printed in the seed run
+c1 every element read is rewritten	static+runtime	1	
+p1 c1 the TPair Kinds stay	static+runtime	1	
+c2 the last-listed unit's reads move	static+runtime	1	
+p1 c2 ResA / ResLocal Kind stays	static+runtime	1	
+c3 own TPair moves, the qualified one stays	static+runtime	1	
+c4 the element read moves	static+runtime	1	
+p3 c4 the library receiver stays	static+runtime	1	
+default property: 'default ', Bag[0] -> ResTypes.TItem.Kind	runtime	1	
+indexed property: 'items ', Bag.Items[0] -> ResTypes.TItem.Kind	runtime	1	
+own indexed property: Result:= Items[0].Kind -> ResTypes.TItem.Kind	runtime	1	
+inherited default: 'inherited ', Child[0] -> ResTypes.TItem.Kind	runtime	1	
+non-default indexed: Shelf.Slots[0].Kind -> ResTypes.TItem.Kind	runtime	1	
+property then default: Shelf.Bag[0].Kind -> ResTypes.TItem.Kind	runtime	1	
+list descendant: 'descendant ', List[0].Kind -> ResTypes.TItem.Kind	runtime	1	
+list descendant 2: List[0].Capacity -> ResTypes.TItem.Capacity	runtime	1	
+last unit wins: Last.OnlyB:= 2 -> ResB.TPair.OnlyB	runtime	1	
+last unit wins 2: Last.Kind:= 1 -> ResB.TPair.Kind	runtime	1	
+unit qualifier: First.OnlyA:= 4 -> ResA.TPair.OnlyA	runtime	1	
+unit qualifier 2: First.Kind:= 3 -> ResA.TPair.Kind	runtime	1	
+own unit wins: Own.Kind:= 8 -> ResLocal.TPair.Kind	runtime	1	
+qualifier past own unit: Used.Kind:= 9 -> ResA.TPair.Kind	runtime	1	
+p2 split sections decline: Split.Spare:= 10 -> <unbound>	runtime	1	

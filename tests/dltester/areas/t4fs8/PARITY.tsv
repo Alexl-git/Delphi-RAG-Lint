@@ -300,3 +300,24 @@ autotest__run_menu_drift_guard	run_menu_drift_guard	TDLT4fs8MenuDriftGuardTest.T
 autotest__run_no_python_guard	positive control: "& python -c 1" is reported	TDLT4fs8NoPythonGuardTest.T1NoPythonCheck	none	check-for-check
 autotest__run_no_python_guard	negative control: comment / message mentions are allowed	TDLT4fs8NoPythonGuardTest.T1NoPythonCheck	none	check-for-check
 autotest__run_no_python_guard	no file invokes <*> (<*> REAL hits)	TDLT4fs8NoPythonGuardTest.T1NoPythonCheck	none	check-for-check
+autotest__run_lint_project_db_resolution	AppA index exists	TDLT4fs8LintProjectDbResolutionTest.T1ProjectDbResolutionCheck	exe	check-for-check
+autotest__run_lint_project_db_resolution	AppB index exists	TDLT4fs8LintProjectDbResolutionTest.T1ProjectDbResolutionCheck	exe	check-for-check
+autotest__run_lint_project_db_resolution	reference run emitted parseable JSON	TDLT4fs8LintProjectDbResolutionTest.T1ProjectDbResolutionCheck	exe	check-for-check
+autotest__run_lint_project_db_resolution	reference run finds something (a 0 baseline proves nothing)	TDLT4fs8LintProjectDbResolutionTest.T1ProjectDbResolutionCheck	exe	check-for-check
+autotest__run_lint_project_db_resolution	auto-resolved run emitted parseable JSON	TDLT4fs8LintProjectDbResolutionTest.T1ProjectDbResolutionCheck	exe	check-for-check
+autotest__run_lint_project_db_resolution	auto-resolved run is NOT empty	TDLT4fs8LintProjectDbResolutionTest.T1ProjectDbResolutionCheck	exe	check-for-check
+autotest__run_lint_project_db_resolution	auto-resolved count == explicit --db count	TDLT4fs8LintProjectDbResolutionTest.T1ProjectDbResolutionCheck	exe	check-for-check
+autotest__run_lint_project_db_resolution	auto-resolved run reports AppA's own units	TDLT4fs8LintProjectDbResolutionTest.T1ProjectDbResolutionCheck	exe	check-for-check
+autotest__run_lint_project_db_resolution	auto-resolved run reports nothing from the OTHER project	TDLT4fs8LintProjectDbResolutionTest.T1ProjectDbResolutionCheck	exe	check-for-check
+autotest__run_lint_project_db_resolution	banner reports a non-zero scanned-file count	TDLT4fs8LintProjectDbResolutionTest.T1ProjectDbResolutionCheck	exe	check-for-check
+autotest__run_lint_project_db_resolution	AppB auto-resolved run is NOT empty	TDLT4fs8LintProjectDbResolutionTest.T1ProjectDbResolutionCheck	exe	check-for-check
+autotest__run_lint_project_db_resolution	AppB auto-resolved count == explicit --db count	TDLT4fs8LintProjectDbResolutionTest.T1ProjectDbResolutionCheck	exe	check-for-check
+autotest__run_lint_project_db_resolution	AppB run keeps UnitB	TDLT4fs8LintProjectDbResolutionTest.T1ProjectDbResolutionCheck	exe	check-for-check
+autotest__run_lint_project_db_resolution	AppB run drops UnitA	TDLT4fs8LintProjectDbResolutionTest.T1ProjectDbResolutionCheck	exe	check-for-check
+autotest__run_lint_project_db_resolution	fixture has UnitA.pas to lint	TDLT4fs8LintProjectDbResolutionTest.T1ProjectDbResolutionCheck	exe	check-for-check
+autotest__run_lint_project_db_resolution	bare `lint <file>` emitted parseable JSON	TDLT4fs8LintProjectDbResolutionTest.T1ProjectDbResolutionCheck	exe	check-for-check
+autotest__run_lint_project_db_resolution	reference (explicit --db) run is NOT empty (else the match is vacuous)	TDLT4fs8LintProjectDbResolutionTest.T1ProjectDbResolutionCheck	exe	check-for-check
+autotest__run_lint_project_db_resolution	the two indexes DO give different answers (case 4 can discriminate)	TDLT4fs8LintProjectDbResolutionTest.T1ProjectDbResolutionCheck	exe	check-for-check
+autotest__run_lint_project_db_resolution	bare run does NOT match the wrong index	TDLT4fs8LintProjectDbResolutionTest.T1ProjectDbResolutionCheck	exe	check-for-check
+autotest__run_lint_project_db_resolution	bare run finding count == explicit --db count	TDLT4fs8LintProjectDbResolutionTest.T1ProjectDbResolutionCheck	exe	check-for-check
+autotest__run_lint_project_db_resolution	bare run does not report a schema mismatch (i.e. it opened a current index)	TDLT4fs8LintProjectDbResolutionTest.T1ProjectDbResolutionCheck	exe	check-for-check

@@ -1,0 +1,23 @@
+fixture indexed	static+runtime	1	
+ask who-writes exits 0	static+runtime	1	
+page written	static+runtime	1	
+POSITIVE CONTROL: page embeds the chart svg and its draglint links	static+runtime	1	
+host detection	static+runtime	1	
+bridge message ready (v1)	static+runtime	1	
+bridge message open with file + line	static+runtime	1	
+bridge message recentre	static+runtime	1	
+back and forward buttons	static+runtime	1	
+recentre button	static+runtime	1	
+DOC-R1 kept: without a host the click is not cancelled	static+runtime	1	
+meta.json viewer = 1	static+runtime	1	
+old keys survive (question, regenerate)	static+runtime	1	
+meta.json nodes[] = one per svg draglint link, same list inline in the page	static+runtime	1	
+POSITIVE CONTROL: the nodes check fails on a page whose node list is cut	static+runtime	1	
+a routine row resolves to its qualified name and recentres as butterfly	static+runtime	1	
+the target row (a field, like the chart's target) keeps the chart's question	static+runtime	1	
+recentre posts the node's target, not an SVG title	static+runtime	1	
+tab strip in the page (host sends tabs; page posts tab / close)	static+runtime	1	
+fills its host and re-fits on resize (spec 3.4.1)	static+runtime	1	
+7-bit ASCII page script and style	static+runtime	1	
+page script parses (node --check)	static+runtime	1	
+run_v158_viewer	runtime	1	

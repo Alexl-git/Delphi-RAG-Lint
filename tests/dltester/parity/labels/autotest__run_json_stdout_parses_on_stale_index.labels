@@ -1,0 +1,101 @@
+{0}: stdout is non-empty	static	1	SKIP-ARM not printed in the seed run
+{0}: stdout parses as ONE JSON document	static	1	SKIP-ARM not printed in the seed run
+{0}: envelope carries stale + stale_files	static	1	SKIP-ARM not printed in the seed run
+{0}: stale = {1}	static	1	SKIP-ARM not printed in the seed run
+{0}: stale_files agrees with stale	static	1	SKIP-ARM not printed in the seed run
+CONTROL: a fresh index prints no staleness note	static+runtime	1	
+CONTROL: the edited index IS stale -- the note is on STDERR	static+runtime	1	
+CONTROL: and NOT on stdout	static+runtime	1	
+reverse-calltree: stdout is non-empty exit=0 stderr=	runtime	1	
+reverse-calltree: stdout parses as ONE JSON document	runtime	2	
+reverse-calltree: envelope carries stale + stale_files	runtime	2	
+reverse-calltree: stale = False got stale=False stale_files=0	runtime	1	
+reverse-calltree: stale_files agrees with stale stale_files=0	runtime	1	
+butterfly: stdout is non-empty exit=0 stderr=	runtime	1	
+butterfly: stdout parses as ONE JSON document	runtime	2	
+butterfly: envelope carries stale + stale_files	runtime	2	
+butterfly: stale = False got stale=False stale_files=0	runtime	1	
+butterfly: stale_files agrees with stale stale_files=0	runtime	1	
+callgraph: stdout is non-empty exit=0 stderr=	runtime	1	
+callgraph: stdout parses as ONE JSON document	runtime	2	
+callgraph: envelope carries stale + stale_files	runtime	2	
+callgraph: stale = False got stale=False stale_files=0	runtime	1	
+callgraph: stale_files agrees with stale stale_files=0	runtime	1	
+sql: stdout is non-empty exit=0 stderr=	runtime	2	
+sql: stdout parses as ONE JSON document	runtime	2	
+sql: envelope carries stale + stale_files	runtime	2	
+sql: stale = False got stale=False stale_files=0	runtime	1	
+sql: stale_files agrees with stale stale_files=0	runtime	1	
+schema: stdout is non-empty exit=0 stderr=	runtime	2	
+schema: stdout parses as ONE JSON document	runtime	2	
+schema: envelope carries stale + stale_files	runtime	2	
+schema: stale = False got stale=False stale_files=0	runtime	1	
+schema: stale_files agrees with stale stale_files=0	runtime	1	
+deps-report: stdout is non-empty exit=0 stderr=	runtime	1	
+deps-report: stdout parses as ONE JSON document	runtime	2	
+deps-report: envelope carries stale + stale_files	runtime	2	
+deps-report: stale = False got stale=False stale_files=0	runtime	1	
+deps-report: stale_files agrees with stale stale_files=0	runtime	1	
+hover: stdout is non-empty exit=0 stderr=	runtime	1	
+hover: stdout parses as ONE JSON document	runtime	2	
+query --name: stdout is non-empty exit=0 stderr=library: not configured	runtime	2	
+query --name: stdout parses as ONE JSON document	runtime	2	
+find-callers: stdout is non-empty exit=0 stderr=	runtime	1	
+find-callers: stdout parses as ONE JSON document	runtime	2	
+query --text: stdout is non-empty exit=0 stderr=library: not configured	runtime	2	
+query --text: stdout parses as ONE JSON document	runtime	2	
+outline: stdout is non-empty exit=0 stderr=	runtime	1	
+outline: stdout parses as ONE JSON document	runtime	2	
+info: stdout is non-empty exit=0 stderr=	runtime	1	
+info: stdout parses as ONE JSON document	runtime	2	
+context: stdout is non-empty exit=0 stderr=	runtime	1	
+context: stdout parses as ONE JSON document	runtime	2	
+find-callees: stdout is non-empty exit=0 stderr=	runtime	1	
+find-callees: stdout parses as ONE JSON document	runtime	2	
+impact: stdout is non-empty exit=0 stderr=	runtime	1	
+impact: stdout parses as ONE JSON document	runtime	2	
+call-path: stdout is non-empty exit=0 stderr=	runtime	1	
+call-path: stdout parses as ONE JSON document	runtime	2	
+surface: stdout is non-empty exit=0 stderr=	runtime	1	
+surface: stdout parses as ONE JSON document	runtime	2	
+usages: stdout is non-empty exit=0 stderr=	runtime	1	
+usages: stdout parses as ONE JSON document	runtime	2	
+top: stdout is non-empty exit=0 stderr=	runtime	2	
+top: stdout parses as ONE JSON document	runtime	2	
+cycles: stdout is non-empty exit=0 stderr=	runtime	1	
+cycles: stdout parses as ONE JSON document	runtime	2	
+wiring: stdout is non-empty exit=0 stderr=	runtime	1	
+wiring: stdout parses as ONE JSON document	runtime	2	
+lint: stdout is non-empty exit=1 stderr=	runtime	1	
+lint: stdout parses as ONE JSON document	runtime	2	
+lint-all: stdout is non-empty exit=1 stderr=taint: no data_flows rows for the routines in scope -- either the index was built before extractor 1.26.0 (re-index it) or none of them passes a value to a call or writes a field; the taint rules (taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log) have nothing to examine	runtime	2	
+lint-all: stdout parses as ONE JSON document	runtime	2	
+reverse-calltree: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	runtime	1	
+reverse-calltree: stale = True got stale=True stale_files=1	runtime	1	
+reverse-calltree: stale_files agrees with stale stale_files=1	runtime	1	
+butterfly: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	runtime	1	
+butterfly: stale = True got stale=True stale_files=1	runtime	1	
+butterfly: stale_files agrees with stale stale_files=1	runtime	1	
+callgraph: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	runtime	1	
+callgraph: stale = True got stale=True stale_files=1	runtime	1	
+callgraph: stale_files agrees with stale stale_files=1	runtime	1	
+sql: stale = True got stale=True stale_files=1	runtime	1	
+sql: stale_files agrees with stale stale_files=1	runtime	1	
+schema: stale = True got stale=True stale_files=1	runtime	1	
+schema: stale_files agrees with stale stale_files=1	runtime	1	
+deps-report: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	runtime	1	
+deps-report: stale = True got stale=True stale_files=1	runtime	1	
+deps-report: stale_files agrees with stale stale_files=1	runtime	1	
+hover: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	runtime	1	
+find-callers: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	runtime	1	
+outline: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	runtime	1	
+info: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	runtime	1	
+context: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	runtime	1	
+find-callees: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	runtime	1	
+impact: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	runtime	1	
+call-path: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	runtime	1	
+surface: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	runtime	1	
+usages: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	runtime	1	
+cycles: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	runtime	1	
+wiring: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	runtime	1	
+lint: stdout is non-empty exit=1 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	runtime	1	

@@ -112,7 +112,7 @@ begin
       var Kind, Dummy: string;
       var Cw: Integer:= CountWhy(Refusals, '"TWrap\.', Dummy);
       var Cg: Integer:= CountWhy(Refusals, '"TGhostWrap\.', Kind);
-      var Total: Integer:= (if Refusals = nil then 0 else Refusals.Count);
+      var Total: Integer:= (if Refusals = nil then 1 else Refusals.Count);  // as the runner: @($null.refusals).Count is 1 in PowerShell, so a plan without a refusals array (the stub engine) fails 'nothing else is refused'
       var Edits: TJSONArray:= Arr(Pl.J, 'edits');
       var EditCount: Integer:= (if Edits = nil then 0 else Edits.Count);
       FRec.Add(C_PLAN, (Pl.Code = 0) and (Pl.J <> nil), Pl.Out);

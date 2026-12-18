@@ -108,3 +108,12 @@ autotest__run_parser_norefs	p4 apply exit 0	TDLT4e7ParserNorefsTest.TT4e7ParserN
 autotest__run_parser_norefs	p4 inherited follows	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
 autotest__run_parser_norefs	p5 apply exit 0	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
 autotest__run_parser_norefs	p5 the read specifier follows	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_lint_line_too_long	SANITY fixture lengths 1021/1020	TDLT4e7LintLineTooLongTest.TT4e7LintLineTooLongCheck	exe	check-for-check
+autotest__run_lint_line_too_long	A: exactly one line-too-long finding	TDLT4e7LintLineTooLongTest.TT4e7LintLineTooLongCheck	exe	check-for-check
+autotest__run_lint_line_too_long	A: anchored on line 6	TDLT4e7LintLineTooLongTest.TT4e7LintLineTooLongCheck	exe	check-for-check
+autotest__run_lint_line_too_long	A: message quotes 1021 and the 1020 limit	TDLT4e7LintLineTooLongTest.TT4e7LintLineTooLongCheck	exe	check-for-check
+autotest__run_lint_line_too_long	B: no finding at the limit	TDLT4e7LintLineTooLongTest.TT4e7LintLineTooLongCheck	exe	check-for-check
+autotest__run_lint_line_too_long	C: 1021-char comment line reported	TDLT4e7LintLineTooLongTest.TT4e7LintLineTooLongCheck	exe	check-for-check
+autotest__run_lint_line_too_long	D: --rule line-too-long still reports	TDLT4e7LintLineTooLongTest.TT4e7LintLineTooLongCheck	exe	check-for-check
+autotest__run_lint_line_too_long	E: rules --json lists line-too-long	TDLT4e7LintLineTooLongTest.TT4e7LintLineTooLongCheck	exe	check-for-check
+autotest__run_lint_line_too_long	E: default_enabled = true	TDLT4e7LintLineTooLongTest.TT4e7LintLineTooLongCheck	exe	check-for-check

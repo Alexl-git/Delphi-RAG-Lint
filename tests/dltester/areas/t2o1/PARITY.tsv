@@ -135,3 +135,15 @@ autotest__run_v161_NORETURN	fires <*>	TDLT2o1NoreturnTest.O1NoreturnCheck	exe	ch
 autotest__run_v161_NORETURN	<*> is silent elsewhere	TDLT2o1NoreturnTest.O1NoreturnCheck	exe	check-for-check
 autotest__run_v161_NORETURN	the falls-off-the-end finding is a warning	TDLT2o1NoreturnTest.O1NoreturnCheck	exe	check-for-check
 autotest__run_v161_NORETURN	lint <file> reports the same lines as lint-all	TDLT2o1NoreturnTest.O1NoreturnCheck	exe	check-for-check
+autotest__run_v160_perf_enum_ordinal	index exits 0	TDLT2o1PerfEnumOrdinalTest.O1PerfEnumOrdinalCheck	exe	check-for-check
+autotest__run_v160_perf_enum_ordinal	profile line printed	TDLT2o1PerfEnumOrdinalTest.O1PerfEnumOrdinalCheck	exe	check-for-check
+autotest__run_v160_perf_enum_ordinal	only the sink file is read in full	TDLT2o1PerfEnumOrdinalTest.O1PerfEnumOrdinalCheck	exe	check-for-check
+autotest__run_v160_perf_enum_ordinal	findings unchanged: one per TRIGGER marker, all in the fixture	TDLT2o1PerfEnumOrdinalTest.O1PerfEnumOrdinalCheck	exe	check-for-check
+autotest__run_v160_RACE_readdfm	R1a a dangling junction in the project tree: the read runs	TDLT2o1RaceReaddfmTest.O1RaceReaddfmCheck	exe	check-for-check
+autotest__run_v160_RACE_readdfm	R1b ... and still follows the ancestor	TDLT2o1RaceReaddfmTest.O1RaceReaddfmCheck	exe	check-for-check
+autotest__run_v160_RACE_readdfm	R2 <*> reads while sub-folders come and go: every one runs and follows the ancestor (<*> bad)	TDLT2o1RaceReaddfmTest.O1RaceReaddfmCheck	exe	check-for-check
+autotest__run_v160_RACE_readdfm	R3c control: stray .dproj two levels up in an ordinary folder: the module beside it IS found	TDLT2o1RaceReaddfmTest.O1RaceReaddfmCheck	exe	check-for-check
+autotest__run_v160_RACE_readdfm	R3a the same tree with that folder as the system temp folder: the walk stays in the form folder (module not found)	TDLT2o1RaceReaddfmTest.O1RaceReaddfmCheck	exe	check-for-check
+autotest__run_v160_RACE_readdfm	R3b ... and the read still runs	TDLT2o1RaceReaddfmTest.O1RaceReaddfmCheck	exe	check-for-check
+autotest__run_v160_RACE_readdfm	R4a a junction loop in the project tree: the read completes within 60 s, exit 0	TDLT2o1RaceReaddfmTest.O1RaceReaddfmCheck	exe	check-for-check
+autotest__run_v160_RACE_readdfm	R4b ... and the module DFM (one real copy, the loop is not walked) is found: ancestor followed	TDLT2o1RaceReaddfmTest.O1RaceReaddfmCheck	exe	check-for-check

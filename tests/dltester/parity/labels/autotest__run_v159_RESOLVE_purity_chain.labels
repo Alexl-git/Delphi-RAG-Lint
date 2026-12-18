@@ -1,0 +1,4 @@
+c1 ChainBump carries no s (got '?')	runtime	1	
+c1 the continued-chain .Bump has no external_target (got '')	runtime	1	
+c2 positive control: DirectBump carries s (got 's,?')	runtime	1	
+c2 the bare Bump binds externally to TLibCcList.Bump (got 'LibCcLib.TLibCcList.Bump')	runtime	1	

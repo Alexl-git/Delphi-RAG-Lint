@@ -1,13 +1,13 @@
 DTEST3 slice 8 (1.67) -- DLTester twins, area t3s8, 421 tests (421/421 GREEN on the lane engine 1.66.0-alpha after a -Rebuild)
-run_json_stdout_parses_on_stale_index.ps1 -> DLT.T3s8.JsonStdoutStaleIndex   (131 tests, 1:1)   runner 131/0   AGREE
+run_json_stdout_parses_on_stale_index.ps1	TWINNED	TDLT3s8JsonStdoutStaleIndexTest DELETED 1.70 TESTCONVAZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 131 of 131)
 run_v151_TXT_chars.ps1 -> DLT.T3s8.V151TxtChars   (37 tests, 1:1)   runner 37/0   AGREE
 run_scoped_calls_all_tables_guard.ps1 -> DLT.T3s8.ScopedCallsAllTablesGuard   (7 tests, 1:1)   runner 7/0   AGREE
 run_marker_shared_union.ps1 -> DLT.T3s8.MarkerSharedUnion   (38 tests, 1:1)   runner 38/0   AGREE DELETED 1.70 TESTCONVBD (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 38 of 38)
 run_scoped_calls_all_tables_guard.ps1 -> DLT.T3s8.ScopedCallsAllTablesGuard   (7 tests, 1:1)   runner 7/0   AGREE   DELETED 1.70 TESTCONVBJ (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails the twin where the runner fails)
 run_marker_shared_union.ps1 -> DLT.T3s8.MarkerSharedUnion   (38 tests, 1:1)   runner 38/0   AGREE
-run_lint_circular_uses_per_file.ps1 -> DLT.T3s8.LintCircularUsesPerFile   (47 tests, 1:1)   runner 47/0   AGREE
-run_lint_schema_rules.ps1 -> DLT.T3s8.LintSchemaRules   (46 tests, 1:1)   runner 46/0   AGREE
-run_library_ancestry_rules.ps1 -> DLT.T3s8.LibraryAncestryRules   (57 tests, 1:1)   runner 57/0   AGREE
+run_lint_circular_uses_per_file.ps1	TWINNED	TDLT3s8LintCircularUsesPerFileTest DELETED 1.70 TESTCONVAZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 42 of 47)
+run_lint_schema_rules.ps1	TWINNED	TDLT3s8LintSchemaRulesTest DELETED 1.70 TESTCONVAZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 46 of 46)
+run_library_ancestry_rules.ps1	TWINNED	TDLT3s8LibraryAncestryRulesTest DELETED 1.70 TESTCONVAZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 33 of 57)
 tests\lint-store\run_store_tests.ps1 -> DLT.T3s8.StoreTests   (17 tests = one per case directory, enumerated from the repo at start-up; no Check lines in the runner)   runner 17/0   AGREE   (the runner's staging of rules\ into the exe dir is not twinned: the lane engine already carries the identical rules)
 run_repo_cli_alter.ps1 -> DLT.T3s8.RepoCliAlter   (45 tests, 1:1; the Firebird section = 39 tests is SKIP-ONLY without an installed Firebird 4, as the runner prints [SKIP])   runner 45/0   AGREE   DELETED 1.70 TESTCONVBJ (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails the twin where the runner fails)
 run_v152_BK-TOOLING2B.ps1 -> DLT.T4fs9.V152BkTooling2b   FULL twin in t4fs9 (S9 h3); the former t3s8 partial twin (9 of 14 checks) was removed (runner retired 1.69.1 TESTCONV6, see the DELETED row of the other area)

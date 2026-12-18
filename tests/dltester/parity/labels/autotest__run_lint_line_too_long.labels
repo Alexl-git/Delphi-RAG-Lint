@@ -1,0 +1,9 @@
+SANITY fixture lengths 1021/1020	static+runtime	1	
+A: exactly one line-too-long finding	static+runtime	1	
+A: anchored on line 6	static+runtime	1	
+A: message quotes 1021 and the 1020 limit	static+runtime	1	
+B: no finding at the limit	static+runtime	1	
+C: 1021-char comment line reported	static+runtime	1	
+D: --rule line-too-long still reports	static+runtime	1	
+E: rules --json lists line-too-long	static+runtime	1	
+E: default_enabled = true	static+runtime	1	

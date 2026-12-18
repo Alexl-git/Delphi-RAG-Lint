@@ -1,0 +1,5 @@
+plan ran (JSON)	static+runtime	1	
+c1 the library-walk sites (CWrap X x2) are decided, not refused	static+runtime	1	
+p1 the project field itself is edited (decl + CMine)	static+runtime	1	
+p2 the same path off an unknown type stays refused [receiver-untyped]	static+runtime	1	
+p2 nothing else is refused	static+runtime	1	
