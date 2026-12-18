@@ -1,0 +1,55 @@
+autotest__run_autodoc_document_is_fixed_point	ENGINE: <*> exits 0	TT2a2AutodocDocumentIsFixedPointTest.IndexExitsZero	exe	check-for-check
+autotest__run_autodoc_document_is_fixed_point	ENGINE: <*> exits 0	TT2a2AutodocDocumentIsFixedPointTest.Pass1ExitsZero	exe	check-for-check
+autotest__run_autodoc_document_is_fixed_point	CONTROL: the stale non-inbound fact (Complexity: 999) was dropped	TT2a2AutodocDocumentIsFixedPointTest.StaleComplexityDropped	exe	check-for-check
+autotest__run_autodoc_document_is_fixed_point	CONTROL: Used in units: line rendered (the pins below are not over an empty string)	TT2a2AutodocDocumentIsFixedPointTest.UsedInUnitsRendered	exe	check-for-check
+autotest__run_autodoc_document_is_fixed_point	THE PIN: no implementor class name (TImplA) on Used in units:	TT2a2AutodocDocumentIsFixedPointTest.UsedInUnitsNoTImplA	exe	check-for-check
+autotest__run_autodoc_document_is_fixed_point	THE PIN: no implementor class name (TImplB) on Used in units:	TT2a2AutodocDocumentIsFixedPointTest.UsedInUnitsNoTImplB	exe	check-for-check
+autotest__run_autodoc_document_is_fixed_point	CONTROL: both Called from: lines rendered in uGenFix2.pas	TT2a2AutodocDocumentIsFixedPointTest.BothCalledFromRendered	exe	check-for-check
+autotest__run_autodoc_document_is_fixed_point	THE PIN: Hook Called from: gained no Overridden-by name (P.TC2.Hook) -- closure lacks unit P	TT2a2AutodocDocumentIsFixedPointTest.HookCalledFromNoOverriddenBy	exe	check-for-check
+autotest__run_autodoc_document_is_fixed_point	THE PIN: OldHook Called from: gained no Deprecated-message token (HookY)	TT2a2AutodocDocumentIsFixedPointTest.OldHookCalledFromNoDeprecatedToken	exe	check-for-check
+autotest__run_autodoc_document_is_fixed_point	CONTROL: Target Called from: names the full caller after pass 1	TT2a2AutodocDocumentIsFixedPointTest.TargetCalledFromFullAfterPass1	exe	check-for-check
+autotest__run_autodoc_document_is_fixed_point	ENGINE: <*> exits 0	TT2a2AutodocDocumentIsFixedPointTest.Pass2ExitsZero	exe	check-for-check
+autotest__run_autodoc_document_is_fixed_point	THE PIN: Target Called from: still names the full caller after pass 2	TT2a2AutodocDocumentIsFixedPointTest.TargetCalledFromFullAfterPass2	exe	check-for-check
+autotest__run_autodoc_document_is_fixed_point	THE PIN: Target Called from: carries no truncated entry (uLeak) after pass 2	TT2a2AutodocDocumentIsFixedPointTest.TargetCalledFromNotTruncated	exe	check-for-check
+autotest__run_autodoc_document_is_fixed_point	FIXED POINT: uGenFix1 pass 2 is byte-identical to pass 1 (hash match)	TT2a2AutodocDocumentIsFixedPointTest.FixedPointGenFix1	exe	check-for-check
+autotest__run_autodoc_document_is_fixed_point	FIXED POINT: uGenFix2 pass 2 is byte-identical to pass 1 (hash match)	TT2a2AutodocDocumentIsFixedPointTest.FixedPointGenFix2	exe	check-for-check
+autotest__run_autodoc_document_is_fixed_point	FIXED POINT: uLeakPure pass 2 is byte-identical to pass 1 (hash match)	TT2a2AutodocDocumentIsFixedPointTest.FixedPointLeakPure	exe	check-for-check
+autotest__run_autodoc_pure_not_on_side_effecting_handlers	ENGINE: <*> exits 0	TT2a2AutodocPureNotOnSideEffectingHandlersTest.IndexExitsZero	exe	check-for-check
+autotest__run_autodoc_pure_not_on_side_effecting_handlers	ENGINE: <*> exits 0	TT2a2AutodocPureNotOnSideEffectingHandlersTest.DocumentMutateRowExitsZero	exe	check-for-check
+autotest__run_autodoc_pure_not_on_side_effecting_handlers	ENGINE: <*> exits 0	TT2a2AutodocPureNotOnSideEffectingHandlersTest.DocumentPureAddExitsZero	exe	check-for-check
+autotest__run_autodoc_pure_not_on_side_effecting_handlers	THE PIN: MutateRow's Writes: line names FRows	TT2a2AutodocPureNotOnSideEffectingHandlersTest.MutateRowWritesNamesFRows	exe	check-for-check
+autotest__run_autodoc_pure_not_on_side_effecting_handlers	THE PIN: MutateRow does NOT render <para>Effect-free (proven)</para>	TT2a2AutodocPureNotOnSideEffectingHandlersTest.MutateRowNoEffectFree	exe	check-for-check
+autotest__run_autodoc_pure_not_on_side_effecting_handlers	THE PIN: the retired <para>Pure</para> label is not rendered either	TT2a2AutodocPureNotOnSideEffectingHandlersTest.MutateRowNoRetiredPure	exe	check-for-check
+autotest__run_autodoc_pure_not_on_side_effecting_handlers	CONTROL: PureAdd DOES render <para>Effect-free (proven)</para> (gate is live, not vacuous)	TT2a2AutodocPureNotOnSideEffectingHandlersTest.PureAddRendersEffectFree	exe	check-for-check
+autotest__run_autodoc_pure_not_on_side_effecting_handlers	CONTROL: PureAdd does NOT render the retired <para>Pure</para>	TT2a2AutodocPureNotOnSideEffectingHandlersTest.PureAddNoRetiredPure	exe	check-for-check
+autotest__run_autofix_apply_accounting	fixture indexed	TT2a2AutofixApplyAccountingTest.FixtureIndexed	exe	check-for-check
+autotest__run_autofix_apply_accounting	lint-all sees the owned drift	TT2a2AutofixApplyAccountingTest.LintAllSeesOwnedDrift	exe	check-for-check
+autotest__run_autofix_apply_accounting	no planned edit targets the vendored root	TT2a2AutofixApplyAccountingTest.NoPlannedEditInVendor	exe	check-for-check
+autotest__run_autofix_apply_accounting	the owned unit IS planned for repair	TT2a2AutofixApplyAccountingTest.OwnedUnitPlanned	exe	check-for-check
+autotest__run_autofix_apply_accounting	apply printed a parsable summary	TT2a2AutofixApplyAccountingTest.ApplyPrintedSummary	exe	check-for-check
+autotest__run_autofix_apply_accounting	applied is 0 when no file was touched	TT2a2AutofixApplyAccountingTest.AppliedZeroWhenNothingTouched	exe	check-for-check
+autotest__run_autofix_apply_accounting	apply counts EDITS WRITTEN, not fixable findings	TT2a2AutofixApplyAccountingTest.ApplyCountsEdits	exe	check-for-check
+autotest__run_autofix_apply_accounting	first pass skipped nothing	TT2a2AutofixApplyAccountingTest.FirstPassSkippedNothing	exe	check-for-check
+autotest__run_autofix_apply_accounting	first pass wrote the owned file	TT2a2AutofixApplyAccountingTest.FirstPassWroteOwnedFile	exe	check-for-check
+autotest__run_autofix_apply_accounting	the vendored file is byte-identical after --apply	TT2a2AutofixApplyAccountingTest.VendorByteIdentical	exe	check-for-check
+autotest__run_autofix_apply_accounting	no .bak was written into the vendored root	TT2a2AutofixApplyAccountingTest.NoBakInVendor	exe	check-for-check
+autotest__run_autofix_apply_accounting	the stale fact is gone from the owned file	TT2a2AutofixApplyAccountingTest.StaleFactGone	exe	check-for-check
+autotest__run_autofix_apply_accounting	second pass converges: nothing left to skip	TT2a2AutofixApplyAccountingTest.SecondPassNothingSkipped	exe	check-for-check
+autotest__run_autofix_apply_accounting	second pass is idempotent: no fixable findings left	TT2a2AutofixApplyAccountingTest.SecondPassIdempotent	exe	check-for-check
+autotest__run_autofix_quality	comma-first: the new unit is added on its own comma-first line	TT2a2AutofixQualityTest.CommaFirstOwnLine	exe	check-for-check
+autotest__run_autofix_quality	comma-first: no trailing-comma entry	TT2a2AutofixQualityTest.CommaFirstNoTrailingComma	exe	check-for-check
+autotest__run_autofix_quality	comma-last control: the new unit is still added and the file changed	TT2a2AutofixQualityTest.CommaLastControl	exe	check-for-check
+autotest__run_autofix_quality	ladder: no joined long line	TT2a2AutofixQualityTest.LadderNoJoinedLongLine	exe	check-for-check
+autotest__run_autofix_quality	ladder: the else-if arms are still one per line	TT2a2AutofixQualityTest.LadderElseIfArms	exe	check-for-check
+autotest__run_autofix_quality	parens: the redundant outer pair after := is dropped	TT2a2AutofixQualityTest.ParensOuterPairDropped	exe	check-for-check
+autotest__run_autofix_quality	parens: the call parentheses are kept	TT2a2AutofixQualityTest.ParensCallKept	exe	check-for-check
+autotest__run_autofix_quality	parens: a doubled pair inside a call collapses to the call pair	TT2a2AutofixQualityTest.ParensDoubledPairCollapses	exe	check-for-check
+autotest__run_autofix_quality	parens: the pair after if is dropped	TT2a2AutofixQualityTest.ParensAfterIfDropped	exe	check-for-check
+autotest__run_autofix_quality	no-backup: the file was fixed	TT2a2AutofixQualityTest.NoBackupFileFixed	exe	check-for-check
+autotest__run_autofix_quality	no-backup: no .bak written	TT2a2AutofixQualityTest.NoBackupNoBak	exe	check-for-check
+autotest__run_autofix_quality	no-backup control: the default still writes the .bak	TT2a2AutofixQualityTest.DefaultStillWritesBak	exe	check-for-check
+autotest__run_autofix_quality	bookmark: the // anchor survives	TT2a2AutofixQualityTest.BookmarkSlashAnchorSurvives	exe	check-for-check
+autotest__run_autofix_quality	bookmark: the brace anchor survives	TT2a2AutofixQualityTest.BookmarkBraceAnchorSurvives	exe	check-for-check
+autotest__run_autofix_quality	bookmark: the var-keyword-line anchor survives	TT2a2AutofixQualityTest.BookmarkVarLineAnchorSurvives	exe	check-for-check
+autotest__run_autofix_quality	bookmark control: dead declarations removed	TT2a2AutofixQualityTest.BookmarkControlDeadDeclsRemoved	exe	check-for-check
+autotest__run_autofix_quality	bookmark control: a plain trailing comment is still deleted	TT2a2AutofixQualityTest.BookmarkControlPlainCommentDeleted	exe	check-for-check

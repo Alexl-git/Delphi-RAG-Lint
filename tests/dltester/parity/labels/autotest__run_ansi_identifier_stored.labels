@@ -1,0 +1,5 @@
+V the fixture index was built	static+runtime	1	
+V2 POSITIVE CONTROL the ASCII symbol PlainName is stored	static+runtime	1	
+C16.4 Gr<o-umlaut><sharp-s>e is stored as UTF-8 of the same letters	static+runtime	1	
+C16.4 Z<a-umlaut>hler is stored as UTF-8 of the same letters	static+runtime	1	
+C16.4 no replacement character (EFBFBD) or literal ? in any stored name	static+runtime	1	

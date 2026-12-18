@@ -1,0 +1,5 @@
+control: LHost.Plain := <int> counted as 2 writes	static+runtime	1	
+anonymous-method RHS: LHost.{0} := ... counted as a write	static	1	SKIP-ARM not printed in the seed run
+anonymous-method RHS: LHost.FeedHarvest := ... counted as a write writes=1	runtime	1	
+anonymous-method RHS: LHost.Counter := ... counted as a write writes=1	runtime	1	
+anonymous-method RHS: LHost.FeedPaths := ... counted as a write writes=1	runtime	1	

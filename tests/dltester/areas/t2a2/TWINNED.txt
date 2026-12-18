@@ -1,7 +1,7 @@
-run_autodoc_document_is_fixed_point.ps1 -> DLT.T2a2.AutodocDocumentIsFixedPoint
-run_autodoc_pure_not_on_side_effecting_handlers.ps1 -> DLT.T2a2.AutodocPureNotOnSideEffectingHandlers
-run_autofix_apply_accounting.ps1 -> DLT.T2a2.AutofixApplyAccounting
-run_autofix_quality.ps1 -> DLT.T2a2.AutofixQuality
+run_autodoc_document_is_fixed_point.ps1	TWINNED	TT2a2AutodocDocumentIsFixedPointTest DELETED 1.70 TESTCONVU (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 12 of 22)
+run_autodoc_pure_not_on_side_effecting_handlers.ps1	TWINNED	TT2a2AutodocPureNotOnSideEffectingHandlersTest DELETED 1.70 TESTCONVU (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 8)
+run_autofix_apply_accounting.ps1	TWINNED	TT2a2AutofixApplyAccountingTest DELETED 1.70 TESTCONVU (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 8 of 14)
+run_autofix_quality.ps1	TWINNED	TT2a2AutofixQualityTest DELETED 1.70 TESTCONVU (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 10 of 17)
 run_bare_call_in_exprif_refs.ps1 -> DLT.T2a2.BareCallInExprifRefs
 run_bare_except_anchor.ps1 -> DLT.T2a2.BareExceptAnchor
 run_bare_ident_uses_scope_guard.ps1 -> DLT.T2a2.BareIdentUsesScopeGuard

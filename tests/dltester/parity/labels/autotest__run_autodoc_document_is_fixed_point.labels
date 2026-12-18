@@ -1,0 +1,14 @@
+ENGINE: <*> exits 0	static+runtime	9	
+CONTROL: the stale non-inbound fact (Complexity: 999) was dropped	static+runtime	1	
+CONTROL: Used in units: line rendered (the pins below are not over an empty string)	static+runtime	1	
+THE PIN: no implementor class name (TImplA) on Used in units:	static+runtime	1	
+THE PIN: no implementor class name (TImplB) on Used in units:	static+runtime	1	
+CONTROL: both Called from: lines rendered in uGenFix2.pas	static+runtime	1	
+THE PIN: Hook Called from: gained no Overridden-by name (P.TC2.Hook) -- closure lacks unit P	static+runtime	1	
+THE PIN: OldHook Called from: gained no Deprecated-message token (HookY)	static+runtime	1	
+CONTROL: Target Called from: names the full caller after pass 1	static+runtime	1	
+THE PIN: Target Called from: still names the full caller after pass 2	static+runtime	1	
+THE PIN: Target Called from: carries no truncated entry (uLeak) after pass 2	static+runtime	1	
+FIXED POINT: uGenFix1 pass 2 is byte-identical to pass 1 (hash match)	static+runtime	1	
+FIXED POINT: uGenFix2 pass 2 is byte-identical to pass 1 (hash match)	static+runtime	1	
+FIXED POINT: uLeakPure pass 2 is byte-identical to pass 1 (hash match)	static+runtime	1	

@@ -802,3 +802,12 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_anon_method_rhs_write_ref	e8ec05f98	PASS	PASS	exe
+autotest__run_ansi_identifier_stored	e8ec05f98	PASS	PASS	exe
+autotest__run_apply_batch_gaps	e8ec05f98	PASS	PASS	exe
+autotest__run_arch_diagram	e8ec05f98	PASS	PASS	exe
+autotest__run_argwrite_source_drift_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_autodoc_document_is_fixed_point	e8ec05f98	PASS	PASS	exe
+autotest__run_autodoc_pure_not_on_side_effecting_handlers	e8ec05f98	PASS	PASS	exe
+autotest__run_autofix_apply_accounting	e8ec05f98	PASS	PASS	exe
+autotest__run_autofix_quality	e8ec05f98	PASS	PASS	exe
