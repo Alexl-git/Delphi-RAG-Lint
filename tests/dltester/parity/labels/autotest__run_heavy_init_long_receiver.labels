@@ -1,0 +1,5 @@
+precondition: the chained Reset carries its >512-char receiver text	static+runtime	1	
+NEG: .Reset after a receiver the index lost -> nothing	static+runtime	1	
+NEG: .Reset after a short receiver -> nothing	static+runtime	1	
+POS: .ExecSQL after a receiver the index lost -> one database finding	static+runtime	1	
+bare Reset(F) -> one file-system finding (2 findings in all)	static+runtime	1	

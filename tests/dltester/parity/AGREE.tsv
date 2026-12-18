@@ -802,3 +802,13 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_hardcoded_path_sink	e8ec05f98	PASS	PASS	exe
+autotest__run_hardcoded_path_stage2	e8ec05f98	PASS	PASS	exe
+autotest__run_heavy_init_long_receiver	e8ec05f98	PASS	PASS	exe
+autotest__run_hover_crossdb_uses_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_hover_doc_directives	e8ec05f98	PASS	PASS	exe
+autotest__run_hover_implementors	e8ec05f98	PASS	PASS	exe
+autotest__run_hover_inherited_prop_type	e8ec05f98	PASS	PASS	exe
+autotest__run_hover_interface_implementors	e8ec05f98	PASS	PASS	exe
+autotest__run_hover_member_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_hover_member_overload_guard	e8ec05f98	PASS	PASS	exe

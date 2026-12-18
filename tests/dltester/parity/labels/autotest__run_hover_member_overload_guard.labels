@@ -1,0 +1,7 @@
+fixture index built	static+runtime	1	
+1 L.Format(2): the ancestor's 0..1-parameter Format resolved=Ovl.TBase.Format	runtime	1	
+2 L.Format(Sb, 'a', 'b'): the leaf's own 3-parameter Format resolved=Ovl.TLeaf.Format	runtime	1	
+3 L.Format(): the default parameter fits the ancestor's resolved=Ovl.TBase.Format	runtime	1	
+4 L.Format(Sb, / 'a', 'b'): 3 args over 2 lines: the leaf's resolved=Ovl.TLeaf.Format	runtime	1	
+6 L.Format( / 2 / ): 1 arg over 3 lines: the ancestor's (HOVER-OVL) resolved=Ovl.TBase.Format	runtime	1	
+5 L.Done(1, 2): nothing fits: nearest, as before resolved=Ovl.TLeaf.Done	runtime	1	

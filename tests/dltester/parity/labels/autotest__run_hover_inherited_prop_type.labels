@@ -1,0 +1,35 @@
+index exits 0	static+runtime	1	
+TDerived.Text signature is the filled : string	static+runtime	1	
+TBase.Text signature is string in the index	static+runtime	1	
+json parses	static+runtime	1	
+json type = string	static+runtime	1	
+json declared_in = uPropBase.TBase	static+runtime	1	
+json signature = string (the plugin renders signature)	static+runtime	1	
+md shows Text: string	static+runtime	1	
+md names the declaring ancestor	static+runtime	1	
+plain shows Text: string + the ancestor	static+runtime	1	
+TBase.Text json type = string	static+runtime	1	
+TBase.Text has NO declared_in	static+runtime	1	
+<*> json type = <*>	static+runtime	5	
+NEGATIVE: a method has no type field value	static+runtime	1	
+hover --write-back is gone (rejected)	static+runtime	1	
+second hover: type = string	static+runtime	1	
+second hover: still declared in uPropBase.TBase	static+runtime	1	
+second hover: signature normalised (no leading colon)	static+runtime	1	
+second hover md: no doubled colon	static+runtime	1	
+--rebuild re-fills the row	static+runtime	1	
+LSP use-site hover chose the re-publication (premise)	static+runtime	1	
+LSP hover on the re-publication shows property Text: string	static+runtime	1	
+LSP hover names the declaring ancestor	static+runtime	1	
+hoverBundle model type = string	static+runtime	1	
+hoverBundle model declared_in = uPropBase.TBase	static+runtime	1	
+LSP hover at a same-class use site shows Text: string	static+runtime	1	
+LSP hover on a local var shows L: Integer	static+runtime	1	
+CONTROL: LSP hover on TBase.Text shows its own type	static+runtime	1	
+CONTROL: TBase.Text names no ancestor	static+runtime	1	
+LSP left the stored type alone	static+runtime	1	
+own-accessor generic: type = TDictionary<string, Integer>	static+runtime	1	
+own-accessor generic: signature keeps the full type	static+runtime	1	
+re-published generic: type = TDictionary<string, Integer>	static+runtime	1	
+re-published generic: signature = the full type	static+runtime	1	
+re-published generic: declared in uPropBase.TBase	static+runtime	1	

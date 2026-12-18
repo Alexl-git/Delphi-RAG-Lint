@@ -1,0 +1,5 @@
+autotest__run_heavy_init_long_receiver	precondition: the chained Reset carries its >512-char receiver text	TDLT2eHeavyInitLongReceiverTest.PreconditionLongReceiverRecorded	exe	check-for-check
+autotest__run_heavy_init_long_receiver	NEG: .Reset after a receiver the index lost -> nothing	TDLT2eHeavyInitLongReceiverTest.NegResetAfterLostReceiver	exe	check-for-check
+autotest__run_heavy_init_long_receiver	NEG: .Reset after a short receiver -> nothing	TDLT2eHeavyInitLongReceiverTest.NegResetAfterShortReceiver	exe	check-for-check
+autotest__run_heavy_init_long_receiver	POS: .ExecSQL after a receiver the index lost -> one database finding	TDLT2eHeavyInitLongReceiverTest.PosExecSqlAfterLostReceiver	exe	check-for-check
+autotest__run_heavy_init_long_receiver	bare Reset(F) -> one file-system finding (2 findings in all)	TDLT2eHeavyInitLongReceiverTest.BareResetFileSystemFinding	exe	check-for-check

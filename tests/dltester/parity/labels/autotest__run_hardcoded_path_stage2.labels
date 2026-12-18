@@ -1,0 +1,9 @@
+control: the fixture units parsed	static+runtime	1	
+control: Stage 2 reported something at all	static+runtime	1	
+(b) var/out parameter fires	static+runtime	1	
+(a) function result fires -- BARE call	static+runtime	1	
+(a) function result fires -- PARENS	static+runtime	1	
+SILENT: callee computes from the environment	static+runtime	1	
+SILENT: argument passed BY VALUE	static+runtime	1	
+SILENT: callee has no body in the index	static+runtime	1	
+SILENT: two same-named callees in different files	static+runtime	1	

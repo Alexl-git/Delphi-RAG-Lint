@@ -1,0 +1,6 @@
+V the fixture index was built	static+runtime	1	
+V2 POSITIVE CONTROL implementors answers TWorkerAlpha.Work for IWorker.Work	static+runtime	1	
+C22 [<*>] interface method hover has an 'Implemented by' line	static+runtime	3	
+C22 [<*>] it names TWorkerAlpha.Work	static+runtime	3	
+C22 [<*>] it names TWorkerBeta.Work	static+runtime	3	
+C22 [<*>] <*> is a class method: no 'Implemented by' member line	static+runtime	6	

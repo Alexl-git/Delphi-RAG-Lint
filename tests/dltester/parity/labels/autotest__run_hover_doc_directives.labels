@@ -1,0 +1,11 @@
+index exits 0	static+runtime	1	
+hover MVirtual HAS a Directives fact	static+runtime	1	
+hover MCombo HAS a Directives fact	static+runtime	1	
+hover MVirtual reads 'Directives: virtual'	static+runtime	1	
+hover MCombo reads 'Directives: virtual; overload; stdcall'	static+runtime	1	
+hover MPlain has NO Directives fact	static+runtime	1	
+doc block for MVirtual HAS a Directives line	static+runtime	1	
+doc block for MCombo HAS a Directives line	static+runtime	1	
+doc block for MPlain has NO Directives line	static+runtime	1	
+MVirtual: hover and doc block render the SAME directives	static+runtime	1	
+MVirtual: drift check is REACHABLE (both surfaces present)	static	1	SKIP-ARM not printed in the seed run

@@ -1,0 +1,99 @@
+autotest__run_hover_crossdb_uses_guard	fixture: both DBs indexed	TDLT4fs2HoverCrossdbUsesGuardTest.T1HoverCrossdbUsesGuardCheck	exe	check-for-check
+autotest__run_hover_crossdb_uses_guard	H1 CLI hover Value (A,B): Used in: names GoA	TDLT4fs2HoverCrossdbUsesGuardTest.T1HoverCrossdbUsesGuardCheck	exe	check-for-check
+autotest__run_hover_crossdb_uses_guard	H1 CLI hover Value (A,B): Used in: names GoB (the B-only use)	TDLT4fs2HoverCrossdbUsesGuardTest.T1HoverCrossdbUsesGuardCheck	exe	check-for-check
+autotest__run_hover_crossdb_uses_guard	P1 CLI hover Value (A only): GoA, never GoB	TDLT4fs2HoverCrossdbUsesGuardTest.T1HoverCrossdbUsesGuardCheck	exe	check-for-check
+autotest__run_hover_crossdb_uses_guard	H2 CLI hover GetValue (A,B): Used in (via property Value): names GoB	TDLT4fs2HoverCrossdbUsesGuardTest.T1HoverCrossdbUsesGuardCheck	exe	check-for-check
+autotest__run_hover_crossdb_uses_guard	P1 CLI hover GetValue (A only): GoA, never GoB	TDLT4fs2HoverCrossdbUsesGuardTest.T1HoverCrossdbUsesGuardCheck	exe	check-for-check
+autotest__run_hover_crossdb_uses_guard	H3 CLI hover --format json (A,B): facts name GoB	TDLT4fs2HoverCrossdbUsesGuardTest.T1HoverCrossdbUsesGuardCheck	exe	check-for-check
+autotest__run_hover_crossdb_uses_guard	L1 LSP hover Value (A,B): names GoA	TDLT4fs2HoverCrossdbUsesGuardTest.T1HoverCrossdbUsesGuardCheck	exe	check-for-check
+autotest__run_hover_crossdb_uses_guard	L1 LSP hover Value (A,B): names GoB	TDLT4fs2HoverCrossdbUsesGuardTest.T1HoverCrossdbUsesGuardCheck	exe	check-for-check
+autotest__run_hover_crossdb_uses_guard	L2 LSP hoverBundle facts (A,B): name GoB	TDLT4fs2HoverCrossdbUsesGuardTest.T1HoverCrossdbUsesGuardCheck	exe	check-for-check
+autotest__run_hover_crossdb_uses_guard	P1 LSP (A only): hover names GoA, never GoB	TDLT4fs2HoverCrossdbUsesGuardTest.T1HoverCrossdbUsesGuardCheck	exe	check-for-check
+autotest__run_hover_crossdb_uses_guard	P1 LSP (A only): hoverBundle never names GoB	TDLT4fs2HoverCrossdbUsesGuardTest.T1HoverCrossdbUsesGuardCheck	exe	check-for-check
+autotest__run_hover_doc_directives	index exits 0	TDLT4fs2HoverDocDirectivesTest.T1HoverDocDirectivesCheck	exe	check-for-check
+autotest__run_hover_doc_directives	hover MVirtual HAS a Directives fact	TDLT4fs2HoverDocDirectivesTest.T1HoverDocDirectivesCheck	exe	check-for-check
+autotest__run_hover_doc_directives	hover MCombo HAS a Directives fact	TDLT4fs2HoverDocDirectivesTest.T1HoverDocDirectivesCheck	exe	check-for-check
+autotest__run_hover_doc_directives	hover MVirtual reads 'Directives: virtual'	TDLT4fs2HoverDocDirectivesTest.T1HoverDocDirectivesCheck	exe	check-for-check
+autotest__run_hover_doc_directives	hover MCombo reads 'Directives: virtual; overload; stdcall'	TDLT4fs2HoverDocDirectivesTest.T1HoverDocDirectivesCheck	exe	check-for-check
+autotest__run_hover_doc_directives	hover MPlain has NO Directives fact	TDLT4fs2HoverDocDirectivesTest.T1HoverDocDirectivesCheck	exe	check-for-check
+autotest__run_hover_doc_directives	doc block for MVirtual HAS a Directives line	TDLT4fs2HoverDocDirectivesTest.T1HoverDocDirectivesCheck	exe	check-for-check
+autotest__run_hover_doc_directives	doc block for MCombo HAS a Directives line	TDLT4fs2HoverDocDirectivesTest.T1HoverDocDirectivesCheck	exe	check-for-check
+autotest__run_hover_doc_directives	doc block for MPlain has NO Directives line	TDLT4fs2HoverDocDirectivesTest.T1HoverDocDirectivesCheck	exe	check-for-check
+autotest__run_hover_doc_directives	MVirtual: hover and doc block render the SAME directives	TDLT4fs2HoverDocDirectivesTest.T1HoverDocDirectivesCheck	exe	check-for-check
+autotest__run_hover_doc_directives	MVirtual: drift check is REACHABLE (both surfaces present)	TDLT4fs2HoverDocDirectivesTest.T1HoverDocDirectivesCheck	exe	skip-arm
+autotest__run_hover_implementors	V the fixture index was built	TDLT4fs2HoverImplementorsTest.T1HoverImplementorsCheck	exe	check-for-check
+autotest__run_hover_implementors	V2 POSITIVE CONTROL implementors answers TWorkerAlpha.Work for IWorker.Work	TDLT4fs2HoverImplementorsTest.T1HoverImplementorsCheck	exe	check-for-check
+autotest__run_hover_implementors	C22 [<*>] interface method hover has an 'Implemented by' line	TDLT4fs2HoverImplementorsTest.T1HoverImplementorsCheck	exe	check-for-check
+autotest__run_hover_implementors	C22 [<*>] it names TWorkerAlpha.Work	TDLT4fs2HoverImplementorsTest.T1HoverImplementorsCheck	exe	check-for-check
+autotest__run_hover_implementors	C22 [<*>] it names TWorkerBeta.Work	TDLT4fs2HoverImplementorsTest.T1HoverImplementorsCheck	exe	check-for-check
+autotest__run_hover_implementors	C22 [<*>] <*> is a class method: no 'Implemented by' member line	TDLT4fs2HoverImplementorsTest.T1HoverImplementorsCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	index exits 0	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	TDerived.Text signature is the filled : string	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	TBase.Text signature is string in the index	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	json parses	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	json type = string	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	json declared_in = uPropBase.TBase	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	json signature = string (the plugin renders signature)	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	md shows Text: string	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	md names the declaring ancestor	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	plain shows Text: string + the ancestor	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	TBase.Text json type = string	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	TBase.Text has NO declared_in	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	<*> json type = <*>	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	NEGATIVE: a method has no type field value	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	hover --write-back is gone (rejected)	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	second hover: type = string	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	second hover: still declared in uPropBase.TBase	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	second hover: signature normalised (no leading colon)	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	second hover md: no doubled colon	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	--rebuild re-fills the row	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	LSP use-site hover chose the re-publication (premise)	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	LSP hover on the re-publication shows property Text: string	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	LSP hover names the declaring ancestor	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	hoverBundle model type = string	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	hoverBundle model declared_in = uPropBase.TBase	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	LSP hover at a same-class use site shows Text: string	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	LSP hover on a local var shows L: Integer	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	CONTROL: LSP hover on TBase.Text shows its own type	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	CONTROL: TBase.Text names no ancestor	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	LSP left the stored type alone	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	own-accessor generic: type = TDictionary<string, Integer>	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	own-accessor generic: signature keeps the full type	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	re-published generic: type = TDictionary<string, Integer>	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	re-published generic: signature = the full type	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_inherited_prop_type	re-published generic: declared in uPropBase.TBase	TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck	exe	check-for-check
+autotest__run_hover_interface_implementors	V the fixture index was built	TDLT4fs2HoverInterfaceImplementorsTest.T1HoverInterfaceImplementorsCheck	exe	check-for-check
+autotest__run_hover_interface_implementors	V2 POSITIVE CONTROL the index knows TWorkerAlpha descends from IWorker	TDLT4fs2HoverInterfaceImplementorsTest.T1HoverInterfaceImplementorsCheck	exe	check-for-check
+autotest__run_hover_interface_implementors	P1 POSITIVE CONTROL hover resolves the interface symbol	TDLT4fs2HoverInterfaceImplementorsTest.T1HoverInterfaceImplementorsCheck	exe	check-for-check
+autotest__run_hover_interface_implementors	T1 hover on an interface names its IMPLEMENTING CLASSES	TDLT4fs2HoverInterfaceImplementorsTest.T1HoverInterfaceImplementorsCheck	exe	check-for-check
+autotest__run_hover_interface_implementors	T2 the implementors appear under an Implemented-by label	TDLT4fs2HoverInterfaceImplementorsTest.T1HoverInterfaceImplementorsCheck	exe	check-for-check
+autotest__run_hover_interface_implementors	T3 a DERIVED INTERFACE is reported separately, not as an implementation	TDLT4fs2HoverInterfaceImplementorsTest.T1HoverInterfaceImplementorsCheck	exe	check-for-check
+autotest__run_hover_interface_implementors	T3b the derived interface is NOT listed as an implementing class	TDLT4fs2HoverInterfaceImplementorsTest.T1HoverInterfaceImplementorsCheck	exe	check-for-check
+autotest__run_hover_interface_implementors	T4 ABSENCE CONTROL an interface with NO implementor does not fabricate one	TDLT4fs2HoverInterfaceImplementorsTest.T1HoverInterfaceImplementorsCheck	exe	check-for-check
+autotest__run_hover_interface_implementors	T5 CAP CONTROL more implementors than the cap reports the truncation	TDLT4fs2HoverInterfaceImplementorsTest.T1HoverInterfaceImplementorsCheck	exe	check-for-check
+autotest__run_hover_interface_implementors	T5b CAP CONTROL the shown list really is capped	TDLT4fs2HoverInterfaceImplementorsTest.T1HoverInterfaceImplementorsCheck	exe	check-for-check
+autotest__run_hover_interface_implementors	T6 hover --format json carries the same fact as --format md	TDLT4fs2HoverInterfaceImplementorsTest.T1HoverInterfaceImplementorsCheck	exe	check-for-check
+autotest__run_hover_member_guard	located the "Holder.Assign(Src);" probe	TDLT4fs2HoverMemberGuardTest.T1HoverMemberGuardCheck	exe	check-for-check
+autotest__run_hover_member_guard	located the "Holder.UniqueMemberNameZZ;" probe	TDLT4fs2HoverMemberGuardTest.T1HoverMemberGuardCheck	exe	check-for-check
+autotest__run_hover_member_guard	built the combined index	TDLT4fs2HoverMemberGuardTest.T1HoverMemberGuardCheck	exe	check-for-check
+autotest__run_hover_member_guard	hover returned something at all	TDLT4fs2HoverMemberGuardTest.T1HoverMemberGuardCheck	exe	check-for-check
+autotest__run_hover_member_guard	names the OWNING type THolderBase	TDLT4fs2HoverMemberGuardTest.T1HoverMemberGuardCheck	exe	check-for-check
+autotest__run_hover_member_guard	shows the real parameter ASource	TDLT4fs2HoverMemberGuardTest.T1HoverMemberGuardCheck	exe	check-for-check
+autotest__run_hover_member_guard	did NOT resolve to a decoy Assign	TDLT4fs2HoverMemberGuardTest.T1HoverMemberGuardCheck	exe	check-for-check
+autotest__run_hover_member_guard	did not report a decoy parameter	TDLT4fs2HoverMemberGuardTest.T1HoverMemberGuardCheck	exe	check-for-check
+autotest__run_hover_member_guard	built both split indexes	TDLT4fs2HoverMemberGuardTest.T1HoverMemberGuardCheck	exe	check-for-check
+autotest__run_hover_member_guard	cross-store hover returned something	TDLT4fs2HoverMemberGuardTest.T1HoverMemberGuardCheck	exe	check-for-check
+autotest__run_hover_member_guard	cross-store names THolderBase	TDLT4fs2HoverMemberGuardTest.T1HoverMemberGuardCheck	exe	check-for-check
+autotest__run_hover_member_guard	cross-store did NOT resolve to a decoy	TDLT4fs2HoverMemberGuardTest.T1HoverMemberGuardCheck	exe	check-for-check
+autotest__run_hover_member_guard	hover at the first char resolves THolderBase	TDLT4fs2HoverMemberGuardTest.T1HoverMemberGuardCheck	exe	check-for-check
+autotest__run_hover_member_guard	hover at the last char resolves THolderBase	TDLT4fs2HoverMemberGuardTest.T1HoverMemberGuardCheck	exe	check-for-check
+autotest__run_hover_member_guard	unique member hover returns content	TDLT4fs2HoverMemberGuardTest.T1HoverMemberGuardCheck	exe	check-for-check
+autotest__run_hover_member_guard	unique member names UniqueMemberNameZZ	TDLT4fs2HoverMemberGuardTest.T1HoverMemberGuardCheck	exe	check-for-check
+autotest__run_hover_member_guard	hovering the trailing semicolon yields no symbol	TDLT4fs2HoverMemberGuardTest.T1HoverMemberGuardCheck	exe	check-for-check
+autotest__run_hover_member_overload_guard	fixture index built	TDLT4fs2HoverMemberOverloadGuardTest.T1HoverMemberOverloadGuardCheck	exe	check-for-check
+autotest__run_hover_member_overload_guard	1 L.Format(2): the ancestor's 0..1-parameter Format resolved=Ovl.TBase.Format	TDLT4fs2HoverMemberOverloadGuardTest.T1HoverMemberOverloadGuardCheck	exe	check-for-check
+autotest__run_hover_member_overload_guard	2 L.Format(Sb, 'a', 'b'): the leaf's own 3-parameter Format resolved=Ovl.TLeaf.Format	TDLT4fs2HoverMemberOverloadGuardTest.T1HoverMemberOverloadGuardCheck	exe	check-for-check
+autotest__run_hover_member_overload_guard	3 L.Format(): the default parameter fits the ancestor's resolved=Ovl.TBase.Format	TDLT4fs2HoverMemberOverloadGuardTest.T1HoverMemberOverloadGuardCheck	exe	check-for-check
+autotest__run_hover_member_overload_guard	4 L.Format(Sb, / 'a', 'b'): 3 args over 2 lines: the leaf's resolved=Ovl.TLeaf.Format	TDLT4fs2HoverMemberOverloadGuardTest.T1HoverMemberOverloadGuardCheck	exe	check-for-check
+autotest__run_hover_member_overload_guard	6 L.Format( / 2 / ): 1 arg over 3 lines: the ancestor's (HOVER-OVL) resolved=Ovl.TBase.Format	TDLT4fs2HoverMemberOverloadGuardTest.T1HoverMemberOverloadGuardCheck	exe	check-for-check
+autotest__run_hover_member_overload_guard	5 L.Done(1, 2): nothing fits: nearest, as before resolved=Ovl.TLeaf.Done	TDLT4fs2HoverMemberOverloadGuardTest.T1HoverMemberOverloadGuardCheck	exe	check-for-check

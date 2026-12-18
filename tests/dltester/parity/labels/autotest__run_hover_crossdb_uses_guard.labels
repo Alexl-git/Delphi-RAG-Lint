@@ -1,0 +1,12 @@
+fixture: both DBs indexed	static+runtime	1	
+H1 CLI hover Value (A,B): Used in: names GoA	static+runtime	1	
+H1 CLI hover Value (A,B): Used in: names GoB (the B-only use)	static+runtime	1	
+P1 CLI hover Value (A only): GoA, never GoB	static+runtime	1	
+H2 CLI hover GetValue (A,B): Used in (via property Value): names GoB	static+runtime	1	
+P1 CLI hover GetValue (A only): GoA, never GoB	static+runtime	1	
+H3 CLI hover --format json (A,B): facts name GoB	static+runtime	1	
+L1 LSP hover Value (A,B): names GoA	static+runtime	1	
+L1 LSP hover Value (A,B): names GoB	static+runtime	1	
+L2 LSP hoverBundle facts (A,B): name GoB	static+runtime	1	
+P1 LSP (A only): hover names GoA, never GoB	static+runtime	1	
+P1 LSP (A only): hoverBundle never names GoB	static+runtime	1	

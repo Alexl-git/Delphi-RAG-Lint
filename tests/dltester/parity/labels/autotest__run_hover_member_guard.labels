@@ -1,0 +1,17 @@
+located the "Holder.Assign(Src);" probe	static+runtime	1	
+located the "Holder.UniqueMemberNameZZ;" probe	static+runtime	1	
+built the combined index	static+runtime	1	
+hover returned something at all	static+runtime	1	
+names the OWNING type THolderBase	static+runtime	1	
+shows the real parameter ASource	static+runtime	1	
+did NOT resolve to a decoy Assign	static+runtime	1	
+did not report a decoy parameter	static+runtime	1	
+built both split indexes	static+runtime	1	
+cross-store hover returned something	static+runtime	1	
+cross-store names THolderBase	static+runtime	1	
+cross-store did NOT resolve to a decoy	static+runtime	1	
+hover at the first char resolves THolderBase	static+runtime	1	
+hover at the last char resolves THolderBase	static+runtime	1	
+unique member hover returns content	static+runtime	1	
+unique member names UniqueMemberNameZZ	static+runtime	1	
+hovering the trailing semicolon yields no symbol	static+runtime	1	
