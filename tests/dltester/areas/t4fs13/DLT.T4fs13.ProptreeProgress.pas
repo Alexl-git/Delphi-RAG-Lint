@@ -275,7 +275,11 @@ end;
 procedure TDLT4fs13ProptreeProgressTest.ArmB(pFx: TC4Fx);
 begin
   var Lib: string:= TT3s5bLib.Path;
-  var Base: TArray<string>:= ['proptree', '--qname', Qn, '--depth', IntToStr(DepthB), '--refs-as-leaves', '--no-write-back', '--json', '--db', Lib];
+  // No --refs-as-leaves (FIXMISC 1.70): b2 needs the TREE BUILD to outlast two 1 s ticks. With refs as leaves the build
+  // is ~1-2 s once 1.70's faster library open dropped ~1 s of start-up before the first class (1.69.1: ticks at 1.4 s and
+  // 2.4 s; 1.70: one tick at 1.0 s, same 9,425,431-byte document), so b2 saw 1 line. Expanding the references keeps the
+  // same qname and depth (b7's label) and builds for 3+ s: 3-4 lines on 1.70, 4-5 on 1.69.1 (measured 3 runs each).
+  var Base: TArray<string>:= ['proptree', '--qname', Qn, '--depth', IntToStr(DepthB), '--no-write-back', '--json', '--db', Lib];
   var W: TDLProcResult:= TDLProcess.Run(GEng, Base + ['--progress-interval', '1'], pFx.Work, RunTimeoutMs);
   var N: TDLProcResult:= TDLProcess.Run(GEng, Base, pFx.Work, RunTimeoutMs);
   var ErrLines: TArray<string>:= ProgressLines(W.StdErr);
