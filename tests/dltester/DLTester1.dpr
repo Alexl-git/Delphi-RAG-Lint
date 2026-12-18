@@ -31,6 +31,7 @@ uses
   DLT.RuleCounts in 'common\DLT.RuleCounts.pas',
   DLT.Engine in 'common\DLT.Engine.pas',
   DLT.Process in 'common\DLT.Process.pas',
+  DLT.Detached in 'common\DLT.Detached.pas',
   DLT.EngineHost in 'common\DLT.EngineHost.pas',
   DLT.WorkDir in 'common\DLT.WorkDir.pas',
   DLT.Json in 'common\DLT.Json.pas',

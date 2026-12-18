@@ -522,7 +522,7 @@ autotest__run_manual_inrange_char	1cc8e7e3d	PASS	PASS	exe
 autotest__run_project_context_guard	1cc8e7e3d	PASS	PASS	exe
 autotest__run_project_rules_profile_laps	1cc8e7e3d	PASS	PASS	exe
 autotest__run_report_encoding	1cc8e7e3d	PASS	PASS	exe
-autotest__run_rule_cache_warm_background	1cc8e7e3d	PASS	PASS	exe
+autotest__run_rule_cache_warm_background	a267949b2	PASS	PASS	exe
 autotest__run_rule_filter_scope	371847b8b	PASS	PASS	exe
 autotest__run_rule_repeated_refused	371847b8b	PASS	PASS	exe
 autotest__run_shared_unit_marker	371847b8b	PASS	PASS	exe
