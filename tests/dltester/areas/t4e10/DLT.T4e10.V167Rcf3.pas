@@ -102,7 +102,7 @@ end;
 function FixCases: TArray<TFixCase>;
 begin
   Result:= [
-    FC('consecutive-declaration-section', ['before'], [6], ['decline'], [5]),  // dl:ok magic-literal@6438 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+    FC('consecutive-declaration-section', ['before'], [6], ['decline'], [3]),  // dl:ok magic-literal@3e86 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     FC('empty-declaration-section', ['before'], [2], ['decline'], [3]),  // dl:ok magic-literal@a697 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     FC('legacy-initialization-section', ['before', 'before-empty'], [1, 1], ['decline', 'decline-oneline'], [1, 1]),
     FC('uses-not-alphabetical', ['before', 'before-oneline'], [2, 1], ['decline'], [2])];

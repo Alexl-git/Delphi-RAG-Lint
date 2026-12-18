@@ -491,6 +491,30 @@ begin
   end;
 end;
 
+{ 1.70 SMALLROWS: True when ASecond's visibility keyword is what ENDS a nested section that closes AFirst --
+  a nested `type`, `const` or `class var` section -- and ASecond does not open a nested section of its own.
+  Deleting that keyword would move ASecond's fields into the nested section (a type or const section does
+  not compile with fields; a class var section turns them into class fields), so the pair is not a merge.
+  Measured on the DL index before the fix: 10 of 12 consecutive-declaration-section findings were this shape. }
+function EndsNestedSection(const ASrc: TBytes; const AFirst, ASecond: TTSNode): Boolean;
+const
+  CLASS_KEYWORD = 'class';
+begin
+  var LFirst: TArray<TTSNode>:= TRcf3Checks.Members(AFirst);
+  if Length(LFirst) = 0 then Exit(False);
+  var LLast: TTSNode:= LFirst[High(LFirst)];
+  var LType: string:= LLast.NodeType;
+  Result:= (LType = N_TYPES) or (LType = N_CONSTS) or
+           ((LType = N_VARS) and TRcf3Checks.KeywordText(ASrc, LLast).StartsWith(CLASS_KEYWORD));
+  if not Result then Exit;
+  var LSecond: TArray<TTSNode>:= TRcf3Checks.Members(ASecond);
+  if Length(LSecond) > 0 then
+  begin
+    var LNext: string:= LSecond[0].NodeType;
+    Result:= not ((LNext = N_TYPES) or (LNext = N_CONSTS) or (LNext = N_VARS));
+  end;
+end;
+
 class function TRcf3Checks.SectionPairs(const ASrc, ARaw: TBytes; const ARoot: TTSNode): TArray<TRcf3SectionPair>;
 var
   LOut: TList<TRcf3SectionPair>;
@@ -511,6 +535,7 @@ var
         if (A.NodeType <> B.NodeType) or not PairKind(LType, B.NodeType) then Continue;
         var LKey: string:= KeywordText(ASrc, B);
         if (LKey = '') or (LKey <> KeywordText(ASrc, A)) or not BlankGap(ARaw, A.EndByte, B.StartByte) then Continue;
+        if (LType = N_CLASS) and EndsNestedSection(ASrc, A, B) then Continue;
         var P: TRcf3SectionPair;
         P.First:= A;
         P.Second:= B;
