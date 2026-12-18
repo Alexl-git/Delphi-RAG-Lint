@@ -23,8 +23,9 @@ drag-lint report --db <db> [--limit N] [--format text|json|dot] [--json] [--outp
 * **Edges**: distinct resolved calls (the index's `call_edges`, address-taken routines included) from the routine
   that contains the call to the routine called, both own. A routine calling itself is not an edge; two call sites
   of the same pair are one edge.
-* **Own code** = the units the project file names: every `uses X in 'path'` of the .dpr / .dpk, plus the project
-  file. That is Delphi's own definition of a project member; a unit found on the search path is library.
+* **Own code** = the units the project file names: every `uses X` of the .dpr / .dpk that the index resolved to a
+  file, with or without an `in 'path'` clause (since 1.70), plus the project file. That is Delphi's own definition
+  of a project member; a unit the project file does not name (found on the search path) is library.
   A file under a `Program Files` folder (EurekaLog lists its units in a .dpr) or under a `third_party`,
   `thirdparty` or `vendor` folder (vendored source such as drag-lint's tree-sitter binding) is library even when
   the project file names it. An index with no project file (a directory index) counts every file outside those
