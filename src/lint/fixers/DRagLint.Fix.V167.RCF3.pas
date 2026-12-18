@@ -278,7 +278,15 @@ begin
   Result:= TRegEx.Replace(AName, '\s+', '');
 end;
 
-function FixUsesNotAlphabetical(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@a0fc -- REVIEWED 2026-12-05 v167 RC-F3: every Exit is one named decline of the spec (F3.4)
+{ Two adjacent slots of one uses group: no blank line between them and one namespace root (the rule's groups; a comment
+  in the clause already declined the fix). }
+function SameGroup(const AEarlier, ALater: TUsesSlot): Boolean;
+begin
+  Result:= (ALater.Row - AEarlier.Row <= 1)
+    and (TRcf3Checks.UsesRoot(UsesKeyOf(AEarlier.Name)) = TRcf3Checks.UsesRoot(UsesKeyOf(ALater.Name)));
+end;
+
+function FixUsesNotAlphabetical(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@d982 -- REVIEWED 2026-12-18 v167 RC-F3 + 1.70.1 USESALPHA: every Exit is one named decline of the spec (F3.4), two more for a finding whose group is not found
 var
   PF: TParsedFile;
   LSlots: TArray<TUsesSlot>;
@@ -300,6 +308,19 @@ begin
   if LClause.IsNull then Exit;
   if HasCommentText(RawText(RawOf(PF), LClause.StartByte, LClause.EndByte)) then Exit;
   if not ReadSlots(PF.Src, LClause, ALines, LSlots) or not LayoutKept(LSlots) then Exit;
+  { only the finding's GROUP moves (1.70.1 USESALPHA): a blank line or a change of namespace root bounds it, exactly
+    as the rule's groups; the rule already declined a group with an order-dependent pair }
+  var LHit: Integer:= -1;
+  for var I: Integer:= 0 to High(LSlots) do
+    if (LSlots[I].Row = AFinding.StartLine - 1) and ((LHit < 0)
+      or (Abs(LSlots[I].Col + 1 - AFinding.StartCol) < Abs(LSlots[LHit].Col + 1 - AFinding.StartCol))) then LHit:= I;
+  if LHit < 0 then Exit;
+  var LLo: Integer:= LHit;
+  while (LLo > 0) and SameGroup(LSlots[LLo - 1], LSlots[LLo]) do Dec(LLo);
+  var LHi: Integer:= LHit;
+  while (LHi < High(LSlots)) and SameGroup(LSlots[LHi], LSlots[LHi + 1]) do Inc(LHi);
+  LSlots:= Copy(LSlots, LLo, LHi - LLo + 1);
+  if Length(LSlots) < 2 then Exit;
   var LFirstRow: Integer:= LSlots[0].Row;
   var LLastRow: Integer:= LSlots[High(LSlots)].Row;
   for var R: Integer:= LFirstRow to LLastRow do

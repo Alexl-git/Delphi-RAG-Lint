@@ -65,7 +65,7 @@ type
     /// <exception cref="ET4e10">Exit code not 0.</exception>
     procedure IndexCopy(const pC: TGateCase);
     /// <summary>Found() of the runners: the number of `"rule": "id"` hits of `lint --in unit --json` (stdout only).</summary>
-    /// <param name="pC">The case.</param>
+    /// <param name="pC">The case; an empty Db lints the unit without an index (no --db).</param>
     /// <param name="pRule">Rule id.</param>
     /// <param name="pEnable">True: --enable and --rule; False: neither (the OFF control).</param>
     /// <returns>The hit count.</returns>
@@ -198,7 +198,9 @@ end;
 
 function TGate.Found(const pC: TGateCase; const pRule: string; pEnable: Boolean): Integer;  // dl:ok boolean-flag-parameter@690d -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the flag selects the runner scenario variant, a two-case enum would add nothing
 begin
-  var A: TArray<string>:= ['lint', '--in', pC.UnitPath, '--db', pC.Db, '--json'];
+  var A: TArray<string>:= ['lint', '--in', pC.UnitPath, '--json'];
+  if pC.Db <> '' then
+    A:= A + ['--db', pC.Db];
   if pEnable then
     A:= A + ['--enable', pRule, '--rule', pRule];
   var R: TDLProcResult:= TDLProcess.Run(TDLPaths.EngineExe, A, FFx.Work);
@@ -208,7 +210,9 @@ end;
 function TGate.Fix(const pC: TGateCase; const pRule, pProj: string; const pExtra: array of string; pNamed: Boolean;  // dl:ok boolean-flag-parameter@210a -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the flag selects the runner scenario variant, a two-case enum would add nothing
   pLine: Integer): TGateRes;
 begin
-  var A: TArray<string>:= ['lint', '--in', pC.UnitPath, '--db', pC.Db, '--enable', pRule, '--fix'];
+  var A: TArray<string>:= ['lint', '--in', pC.UnitPath, '--enable', pRule, '--fix'];
+  if pC.Db <> '' then
+    A:= A + ['--db', pC.Db];
   if pNamed then
     A:= A + ['--fix-rule', pRule];
   if pLine > 0 then

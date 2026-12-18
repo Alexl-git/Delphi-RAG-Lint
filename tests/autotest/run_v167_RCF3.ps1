@@ -27,8 +27,9 @@
     E  every decline*.pas still fires, and --fix --apply changes no byte and runs no gate (refusal decided before the gate)
     F  the gate REFUSES the fix of before.pas gated by a SIBLING copy's project -> exit 1, REFUSED (not-compiled), unchanged
   uses-not-alphabetical only:
-    G  refuse.pas (two used units declare TThing; the sort rebinds it to a string): the gate REFUSES (compile-error), the unit
-       is byte-identical; with --no-compile-gate the same sort IS written (positive control: the refusal came from the gate)
+    G  refuse.pas (two used units declare TThing; the sort rebinds it to a string): with the index the rule is SILENT
+       (1.70.1 USESALPHA: an order-dependent pair); linted WITHOUT an index it fires (positive control) and the gate
+       REFUSES that fix (compile-error), the unit byte-identical; with --no-compile-gate the same sort IS written
     H  manual-only: a batch `--fix --apply` without --fix-rule changes no byte
   Needs dcc for A-H: SKIPs those (R still runs) when rsvars.bat is missing.
   Parameters: -Exe <engine> (default src\cli\Win64\Debug\drag-lint.exe), -Rsvars, -Only <rule id>, -RulesOnly (part R only).
@@ -57,6 +58,7 @@ Copy-Item "$Repo\rules\*.json" $RulesDst -Force
 $Fx   = "$Repo\tests\fixtures\v167\autofix"
 $Rx   = "$Repo\tests\fixtures\v167\rcf3"
 $Lint = "$Repo\tests\lint"
+$StrictCfg = "$Fx\strict\drag-lint-lint.json"
 $Tmp  = Join-Path $env:TEMP ('v167rcf3_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 [IO.Directory]::CreateDirectory($Tmp) | Out-Null
 $script:Seq = 0
@@ -81,6 +83,11 @@ $RuleCases = @(
   @{ File = "$Rx\EmptyUnitAggregator.pas"; Hits = @{ } },
   @{ File = "$Rx\UsesOrder.pas";         Hits = @{ 'uses-not-alphabetical' = @(9, 17) } },
   @{ File = "$Rx\UsesSorted.pas";        Hits = @{ } },
+  @{ File = "$Rx\UsesGroups.pas";        Hits = @{ 'uses-not-alphabetical' = @(20, 25) } },
+  @{ File = "$Rx\UsesUnsorted.pas";      Hits = @{ 'uses-not-alphabetical' = @(10, 10, 11) } },
+  # Gate: linted WITHOUT the strict config -- the default intent gate (threshold 80, 1.70.1 USESALPHA)
+  @{ File = "$Rx\UsesSlip.pas";          Hits = @{ 'uses-not-alphabetical' = @(16) }; Gate = $true },
+  @{ File = "$Rx\UsesUnsorted.pas";      Hits = @{ };                                  Gate = $true },
   @{ File = "$Rx\UsesProgram.dpr";       Hits = @{ } },
   @{ File = "$Lint\empty-declaration-section.pas";          Hits = @{ 'empty-declaration-section' = @(9, 16, 28, 53, 57) } },
   @{ File = "$Lint\legacy-initialization-section.pas";      Hits = @{ 'legacy-initialization-section' = @(15) } },
@@ -90,11 +97,16 @@ $RuleCases = @(
 
 function Run-RuleFixtures {
   Write-Host 'R rule fixtures' -ForegroundColor Cyan
+  # r: the strict policy (drag-lint-lint.json, threshold 0) the RC-F3 fixtures were written for; rg: the default gate
   $work = Join-Path $Tmp 'r'
+  $gateWork = Join-Path $Tmp 'rg'
   [IO.Directory]::CreateDirectory($work) | Out-Null
+  [IO.Directory]::CreateDirectory($gateWork) | Out-Null
+  Copy-Item $StrictCfg $work
   foreach ($case in $RuleCases) {
     $name = Split-Path $case.File -Leaf
-    $copy = Join-Path $work $name
+    $copy = Join-Path $(if ($case.Gate) { $gateWork } else { $work }) $name
+    if ($case.Gate) { $name += ' (default threshold)' }
     Copy-Item $case.File $copy -Force
     $found = Lint-Json @('lint', $copy, '--enable', $IdList, '--json')
     foreach ($id in $Ids) {
@@ -130,6 +142,7 @@ function New-Copy([string]$Rule, [string]$Variant) {
   Copy-Item "$Fx\RcfThreeDemo.dpr", "$Fx\RcfThreeDemo.dproj" $d
   Copy-Item "$Fx\rcf3-support\*.pas" $d
   Copy-Item "$Fx\$Rule\$Variant.pas" (Join-Path $d 'RcfUnit.pas')
+  Copy-Item $StrictCfg $d
   $c = @{ Dir = $d; Proj = (Join-Path $d 'RcfThreeDemo.dproj'); Unit = (Join-Path $d 'RcfUnit.pas'); Db = (Join-Path $d 'p.sqlite') }
   Index-Copy $c
   return $c
@@ -138,15 +151,16 @@ function Index-Copy($C) {
   & { $ErrorActionPreference = 'Continue'; & $Exe index --project $C.Proj --db $C.Db --library-db none *> (Join-Path $C.Dir 'index.log') }
   if ($LASTEXITCODE -ne 0) { throw "index $($C.Dir) exit $LASTEXITCODE" }
 }
-function Found($C, [string]$Rule, [bool]$Enable = $true) {
+function Found($C, [string]$Rule, [bool]$Enable = $true, [bool]$Loose = $false) {
   # OFF control: neither --enable nor --rule (a coded V151 rule treats --rule <id> as "run it", like --enable)
-  $a = @('lint', '--in', $C.Unit, '--db', $C.Db, '--json')
+  # $Loose: no --db, so no index (uses-not-alphabetical then cannot see an order-dependent pair)
+  $a = @('lint', '--in', $C.Unit) + $(if ($Loose) { @() } else { @('--db', $C.Db) }) + @('--json')
   if ($Enable) { $a += @('--enable', $Rule, '--rule', $Rule) }
   $raw = & { $ErrorActionPreference = 'Continue'; & $Exe @a 2>$null } | Out-String
   return ([regex]::Matches($raw, '"rule"\s*:\s*"' + [regex]::Escape($Rule) + '"')).Count
 }
-function Fix($C, [string]$Rule, [string]$Proj, [string[]]$Extra = @(), [bool]$Named = $true) {
-  $a = @('lint', '--in', $C.Unit, '--db', $C.Db, '--enable', $Rule, '--fix')
+function Fix($C, [string]$Rule, [string]$Proj, [string[]]$Extra = @(), [bool]$Named = $true, [bool]$Loose = $false) {
+  $a = @('lint', '--in', $C.Unit) + $(if ($Loose) { @() } else { @('--db', $C.Db) }) + @('--enable', $Rule, '--fix')
   if ($Named) { $a += @('--fix-rule', $Rule) }
   $a += @('--apply', '--no-backup', '--rsvars', $Rsvars, '--project', $Proj) + $Extra
   $out = & { $ErrorActionPreference = 'Continue'; & $Exe @a 2>&1 | ForEach-Object { "$_" } } | Out-String
@@ -208,12 +222,13 @@ function Run-Fixers {
     Check "$Rule F unit byte-identical after the refusal" ((Hash $A.Unit) -eq $hA)
     if ($manual) {
       $G = New-Copy $Rule 'refuse'
-      Check "$Rule G refuse.pas fires" ((Found $G $Rule) -eq 1)
+      Check "$Rule G refuse.pas silent with the index (RcfAlpha and RcfZeta both declare TThing: the order matters)" ((Found $G $Rule) -eq 0)
+      Check "$Rule G positive control: refuse.pas linted without an index fires 1" ((Found $G $Rule $true $true) -eq 1)
       $hG = Hash $G.Unit
-      $r = Fix $G $Rule $G.Proj
+      $r = Fix $G $Rule $G.Proj @() $true $true
       Check "$Rule G gate refuses: exit 1, REFUSED (compile-error)" (($r.Code -eq 1) -and ($r.Out -match 'REFUSED \(compile-error\)')) "exit $($r.Code) $($r.Out)"
       Check "$Rule G unit byte-identical after the refusal" ((Hash $G.Unit) -eq $hG)
-      $r = Fix $G $Rule $G.Proj @('--no-compile-gate')
+      $r = Fix $G $Rule $G.Proj @('--no-compile-gate') $true $true
       Check "$Rule G positive control: --no-compile-gate writes the sort" ([IO.File]::ReadAllText($G.Unit) -match 'RcfAlpha,\s+RcfZeta;') "exit $($r.Code) $($r.Out)"
       $H = New-Copy $Rule 'before'
       $hH = Hash $H.Unit

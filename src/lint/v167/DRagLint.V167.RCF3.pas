@@ -18,9 +18,15 @@ unit DRagLint.V167.RCF3;
     clause and comments, with no initialization / finalization / legacy block and no directive anywhere -> finding on the
     unit header (an implementation uses clause marks an aggregator unit that links others for their initialization);
     (c) a class-level `var` / `class var` with no field. Empty interfaces, records and classes are not reported.
-  uses-not-alphabetical (F3.4, structure, hint): per uses clause of a UNIT (never a program / library / package), units in
-    one RUN -- separated by a bare comma, no comment / directive / dead branch between -- compared case-insensitively
-    (CompareText, blanks removed); the first unit of a run that sorts below its predecessor gets the finding.
+  uses-not-alphabetical (F3.4, structure, hint, OFF -- a style policy): per uses clause of a UNIT (never a program /
+    library / package), units in one GROUP compared case-insensitively (CompareText, blanks removed); the first unit of a
+    group that sorts below its predecessor gets the finding. A group (1.70.1 USESALPHA) is a run of entries separated by a
+    bare comma -- a comment, a directive, a dead branch or a BLANK LINE ends it -- whose names share one namespace root
+    (the text before the first dot; undotted names share the empty root): RTL / VCL / third-party / own groups are never
+    compared with each other. A group is not reported when the index shows the order matters: two units it would swap
+    both make one name visible (the last unit wins a clash) or both declare a helper for one type (only the last helper
+    is active). Intent gate (threshold, default 80): a unit is reported only when at least that % of its adjacent
+    same-group pairs is already in order -- the unit keeps its uses sorted and one slipped; 0 = the strict policy.
 
   Called by DRagLint.V151.Dispatch (the ONE provider mechanism; INT adds the RuleCatalog row and HelpText) and by the fixer
   unit DRagLint.Fix.V167.RCF3 (SectionPairs, KeywordText, BlankGap, UnitNode, LegacyBlock, UsesKey). }
@@ -31,6 +37,7 @@ uses
   System.SysUtils
   , System.Generics.Collections
   , TreeSitter
+  , DRagLint.Core.Interfaces
   , DRagLint.Core.Model
   , DRagLint.V151.Api
   ;
@@ -178,6 +185,12 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function UsesKey(const ASrc: TBytes; const AUsesUnit: TTSNode): string; static;
+    /// <summary>The namespace root of a uses key: the text before its first dot, lower-cased.</summary>
+    /// <param name="AKey">A uses key (UsesKey) or a unit name.</param>
+    /// <returns>'system' for System.SysUtils, 'vcl' for VCL.Forms; '' for an undotted name.</returns>
+    /// <remarks>Two uses entries with different roots belong to different groups (RTL / VCL / third-party / own)
+    /// and are never compared by uses-not-alphabetical nor reordered by its fixer.</remarks>
+    class function UsesRoot(const AKey: string): string; static;
     /// <summary>The members of a section: its named children after the opening keyword(s), comments left out.</summary>
     /// <param name="ASection">A declVars / declConsts / declTypes / declSection node.</param>
     /// <returns>The member nodes in source order; empty for an empty section.</returns>
@@ -234,12 +247,18 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function EmptySections(const AFile: string; const ASrc, ARaw: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
-    /// <summary>F3.4: the first out-of-order unit of each run of a unit's uses clauses.</summary>
+    /// <summary>F3.4: the first out-of-order unit of each group of a unit's uses clauses.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
     /// <param name="ASrc">The parsed text.</param>
     /// <param name="ARaw">On-disk bytes.</param>
     /// <param name="ARoot">Root node of the parse tree.</param>
-    /// <returns>Findings on uses entries; nil for a program / library / package or when every run is sorted.</returns>
+    /// <param name="AStores">Indexes that may declare the used units (project, library); nil entries are skipped.
+    /// Nil (a loose file) or a unit no store knows proves no clash, and the group is reported.</param>
+    /// <param name="AMinSortedPercent">The intent gate: the unit is reported only when at least this percentage of its
+    /// adjacent same-group pairs is already in order (the unit evidently keeps its uses sorted and one slipped).
+    /// 0 reports every unsorted group (the strict policy).</param>
+    /// <returns>Findings on uses entries; nil for a program / library / package, when every group is sorted, when the
+    /// unit misses the intent gate, or when every unsorted group holds an order-dependent pair.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCF3.TV167RCF3Rules.CheckFile (DRagLint.V167.RCF3.pas)</para>
@@ -253,7 +272,8 @@ type
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.UsesKey"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    class function UsesNotAlphabetical(const AFile: string; const ASrc, ARaw: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
+    class function UsesNotAlphabetical(const AFile: string; const ASrc, ARaw: TBytes; const ARoot: TTSNode;
+      const AStores: TArray<ISymbolStore> = nil; AMinSortedPercent: Integer = 0): TArray<TLintFinding>; static;
   end;
 
   /// <summary>Checker entry points of v167 lane RC-F3; every method is called by TV151Dispatch.</summary>
@@ -356,12 +376,16 @@ implementation
 uses
   System.RegularExpressions
   , DRagLint.Diagnostics.ParseCache
+  , DRagLint.Lint.RuleCatalog
   , DRagLint.V151.CMP.Support
   ;
 
 const
   SEV_HINT = 'hint';
   CATEGORY = 'structure';
+  { uses-not-alphabetical intent gate (threshold): a unit is reported when >= this % of its pairs are in order }
+  DEFAULT_USES_SORTED_PERCENT = 80;
+  PERCENT = 100;
   N_UNIT = 'unit';
   N_INTERFACE = 'interface';
   N_IMPLEMENTATION = 'implementation';
@@ -461,15 +485,18 @@ begin
   Result:= B in [BYTE_TAB, BYTE_LF, BYTE_CR, BYTE_SPACE];
 end;
 
-{ True when ARaw[AFrom, ATo) is blanks around exactly one comma: two uses entries of one run. }
+{ True when ARaw[AFrom, ATo) is blanks around exactly one comma, with no blank line: two uses entries of one run. A
+  blank line (two line feeds) separates groups the way a comment does (1.70.1 USESALPHA). }
 function CommaGap(const ARaw: TBytes; AFrom, ATo: UInt32): Boolean;
 begin
   var LCommas: Integer:= 0;
+  var LFeeds: Integer:= 0;
   if (ATo <= AFrom) or (ATo > UInt32(Length(ARaw))) then Exit(False);
   for var I: Integer:= Integer(AFrom) to Integer(ATo) - 1 do
     if ARaw[I] = BYTE_COMMA then Inc(LCommas)
+    else if ARaw[I] = BYTE_LF then Inc(LFeeds)
     else if not IsBlankByte(ARaw[I]) then Exit(False);
-  Result:= LCommas = 1;
+  Result:= (LCommas = 1) and (LFeeds < 2);
 end;
 
 class function TRcf3Checks.BlankGap(const ARaw: TBytes; AFrom, ATo: UInt32): Boolean;
@@ -577,6 +604,37 @@ begin
   Result:= TRegEx.Replace(CmpText(ASrc, AUsesUnit), '\s+', '');
 end;
 
+class function TRcf3Checks.UsesRoot(const AKey: string): string;
+begin
+  var P: Integer:= Pos('.', AKey);
+  Result:= if P = 0 then '' else LowerCase(Copy(AKey, 1, P - 1));
+end;
+
+{ What unit AUnit makes visible to a user, lower-cased: the names of its top-level interface declarations, plus one
+  'helper for <target>' key per helper type (only the LAST helper of a type in scope is active). Read from the first
+  store that indexes the unit; AKnown is False when none does. }
+function UnitExports(const AStores: TArray<ISymbolStore>; const AUnit: string; out AKnown: Boolean): TArray<string>;
+begin
+  Result:= nil;
+  AKnown:= False;
+  for var LStore: ISymbolStore in AStores do
+  begin
+    if LStore = nil then Continue;
+    for var U: TSymbol in LStore.FindSymbolsByExactName(AUnit) do
+    begin
+      if (U.Kind <> skUnit) or not SameText(U.Name, AUnit) then Continue;
+      AKnown:= True;
+      for var S: TSymbol in LStore.FindSymbolsByFile(LStore.GetFilePath(U.FileId)) do
+      begin
+        if (S.ParentId <> U.Id) or not SameText(S.Section, N_INTERFACE) then Continue;
+        Result:= Result + [LowerCase(S.Name)];
+        if S.IsHelper then Result:= Result + ['helper for ' + LowerCase(S.Heritage)];
+      end;
+      Exit;
+    end;
+  end;
+end;
+
 class function TRcf3Checks.ConsecutiveSections(const AFile: string; const ASrc, ARaw: TBytes; const ARoot: TTSNode): TArray<TLintFinding>;
 begin
   Result:= nil;
@@ -665,41 +723,113 @@ begin
   end;
 end;
 
-class function TRcf3Checks.UsesNotAlphabetical(const AFile: string; const ASrc, ARaw: TBytes; const ARoot: TTSNode): TArray<TLintFinding>;
+class function TRcf3Checks.UsesNotAlphabetical(const AFile: string; const ASrc, ARaw: TBytes; const ARoot: TTSNode;
+  const AStores: TArray<ISymbolStore>; AMinSortedPercent: Integer): TArray<TLintFinding>;
+var
+  LGroup: TList<TTSNode>;
+  LGroups: TList<TArray<TTSNode>>;
+  LExports: TDictionary<string, TArray<string>>;
+  LFindings: TList<TLintFinding>;
+
+  { the exports of one used unit, cached per file; nil when no store knows the unit }
+  function ExportsOf(const AUnit: string): TArray<string>;
+  begin
+    var LKey: string:= LowerCase(AUnit);
+    if LExports.TryGetValue(LKey, Result) then Exit;
+    var LKnown: Boolean;
+    Result:= UnitExports(AStores, AUnit, LKnown);
+    LExports.Add(LKey, Result);
+  end;
+
+  { True when swapping the two units can change what an identifier binds to }
+  function OrderMatters(const AEarlier, ALater: string): Boolean;
+  begin
+    Result:= False;
+    var LA: TArray<string>:= ExportsOf(AEarlier);
+    var LB: TArray<string>:= ExportsOf(ALater);
+    if (LA = nil) or (LB = nil) then Exit;
+    var LSet: THashSet<string>:= THashSet<string>.Create;
+    try
+      for var S: string in LA do LSet.Add(S);
+      for var S: string in LB do
+        if LSet.Contains(S) then Exit(True);
+    finally
+      LSet.Free;
+    end;
+  end;
+
+  { ends the current group }
+  procedure Flush;
+  begin
+    if LGroup.Count > 1 then LGroups.Add(LGroup.ToArray);
+    LGroup.Clear;
+  end;
+
+  { reports the group's first unit that sorts below its predecessor, unless sorting it would swap an order-dependent
+    pair (an inverted pair the index shows to clash) }
+  procedure Report(const AGroup: TArray<TTSNode>);
+  begin
+    var LFirst: Integer:= -1;
+    for var I: Integer:= 1 to High(AGroup) do
+      if (LFirst < 0) and (CompareText(UsesKey(ASrc, AGroup[I]), UsesKey(ASrc, AGroup[I - 1])) < 0) then LFirst:= I;
+    if LFirst < 0 then Exit;
+    if AStores <> nil then
+      for var I: Integer:= 0 to High(AGroup) - 1 do
+        for var J: Integer:= I + 1 to High(AGroup) do
+          if (CompareText(UsesKey(ASrc, AGroup[J]), UsesKey(ASrc, AGroup[I])) < 0)
+            and OrderMatters(UsesKey(ASrc, AGroup[I]), UsesKey(ASrc, AGroup[J])) then Exit;
+    LFindings.Add(CmpFinding(AFile, RULE_USES_NOT_ALPHA, SEV_HINT,
+      Format('%s should come before %s: the uses clause is not in alphabetical order',
+        [UsesKey(ASrc, AGroup[LFirst]), UsesKey(ASrc, AGroup[LFirst - 1])]), AGroup[LFirst], AGroup[LFirst]));
+  end;
+
 begin
   Result:= nil;
   var LUnit: TTSNode:= UnitNode(ARoot);
   if LUnit.IsNull then Exit;
   var LClauses: TList<TTSNode>:= TList<TTSNode>.Create;
+  LGroup:= TList<TTSNode>.Create;
+  LGroups:= TList<TArray<TTSNode>>.Create;
+  LExports:= TDictionary<string, TArray<string>>.Create;
+  LFindings:= TList<TLintFinding>.Create;
   try
     CmpCollect(LUnit, N_USES, LClauses);
     for var LClause: TTSNode in LClauses do
     begin
-      var LPrev: TTSNode:= Default(TTSNode);
-      var LReported: Boolean:= False;
       for var I: Integer:= 0 to LClause.NamedChildCount - 1 do
       begin
         var C: TTSNode:= LClause.NamedChild(I);
         if C.NodeType = N_USES_UNIT then
         begin
-          if LPrev.IsNull or not CommaGap(ARaw, LPrev.EndByte, C.StartByte) then LReported:= False
-          else if not LReported and (CompareText(UsesKey(ASrc, C), UsesKey(ASrc, LPrev)) < 0) then
+          if LGroup.Count > 0 then
           begin
-            Result:= Result + [CmpFinding(AFile, RULE_USES_NOT_ALPHA, SEV_HINT,
-              Format('%s should come before %s: the uses clause is not in alphabetical order',
-                [UsesKey(ASrc, C), UsesKey(ASrc, LPrev)]), C, C)];
-            LReported:= True;
+            var LPrev: TTSNode:= LGroup.Last;
+            if not CommaGap(ARaw, LPrev.EndByte, C.StartByte)
+              or (UsesRoot(UsesKey(ASrc, C)) <> UsesRoot(UsesKey(ASrc, LPrev))) then Flush;
           end;
-          LPrev:= C;
+          LGroup.Add(C);
         end
-        else if C.NodeType <> N_KW_USES then
-        begin
-          LPrev:= Default(TTSNode);
-          LReported:= False;
-        end;
+        else if C.NodeType <> N_KW_USES then Flush;
       end;
+      Flush;
     end;
+    { the intent gate: the unit's adjacent same-group pairs must already be at least AMinSortedPercent in order }
+    var LPairs: Integer:= 0;
+    var LInOrder: Integer:= 0;
+    for var G: TArray<TTSNode> in LGroups do
+      for var I: Integer:= 1 to High(G) do
+      begin
+        Inc(LPairs);
+        if CompareText(UsesKey(ASrc, G[I]), UsesKey(ASrc, G[I - 1])) >= 0 then Inc(LInOrder);
+      end;
+    if (LPairs = 0) or (LInOrder * PERCENT < AMinSortedPercent * LPairs) then Exit;
+    for var G: TArray<TTSNode> in LGroups do Report(G);
+    Result:= LFindings.ToArray;
   finally
+    LFindings.Free;
+    LExports.Free;
+    LGroups.Free;
+    LGroup.Free;
     LClauses.Free;
   end;
 end;
@@ -711,9 +841,17 @@ begin
     'strict private never pair; a comment or a directive between keeps them apart). Merge them', True));
   ADecls.Add(V151Rule(RULE_EMPTY_SECTION, CATEGORY, SEV_HINT, 'An empty visibility section (no comment after it), an ' +
     'empty class-level var / class var section, or a unit that declares nothing and has no initialization. Delete it', True));
-  ADecls.Add(V151Rule(RULE_USES_NOT_ALPHA, CATEGORY, SEV_HINT, 'A unit''s uses clause not in alphabetical order (per run: ' +
-    'a comment or a directive starts a new run; programs, libraries and packages are not checked). Style policy; the fix ' +
-    'is risky (the last unit wins a name clash, and the order is the initialization order) and manual-only', False));
+  var P: TRuleParam:= Default(TRuleParam);
+  P.Name      := 'threshold';
+  P.ParamType := 'int';
+  P.DefaultVal:= IntToStr(DEFAULT_USES_SORTED_PERCENT);
+  ADecls.Add(V151Rule(RULE_USES_NOT_ALPHA, CATEGORY, SEV_HINT, 'A unit''s uses clause not in alphabetical order inside ' +
+    'one group (a comment, a directive or a blank line starts a new group, and so does a change of namespace root: ' +
+    'Winapi / System / Vcl / own units are never compared; programs, libraries and packages are not checked; silent ' +
+    'when the index shows two units it would swap declare one name or a helper for one type). Reported only in a unit ' +
+    'whose same-group pairs are already at least threshold % in order (a slip in a sorted unit); threshold 0 reports ' +
+    'every unsorted group. Style policy, OFF by default; the fix is risky (the last unit wins a name clash, and the ' +
+    'order is the initialization order) and manual-only', False, [P]));
 end;
 
 class function TV167RCF3Rules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
@@ -735,7 +873,9 @@ begin
   var LRoot: TTSNode:= LParsed.Tree.RootNode;
   if LCons then Result:= Result + TRcf3Checks.ConsecutiveSections(ACtx.Path, LParsed.Src, LRaw, LRoot);
   if LEmpty then Result:= Result + TRcf3Checks.EmptySections(ACtx.Path, LParsed.Src, LRaw, LRoot);
-  if LUses then Result:= Result + TRcf3Checks.UsesNotAlphabetical(ACtx.Path, LParsed.Src, LRaw, LRoot);
+  if LUses then
+    Result:= Result + TRcf3Checks.UsesNotAlphabetical(ACtx.Path, LParsed.Src, LRaw, LRoot, [ACtx.Store, ACtx.LibStore],
+      ACtx.Cfg.ThresholdFor(RULE_USES_NOT_ALPHA, DEFAULT_USES_SORTED_PERCENT));
 end;
 
 class function TV167RCF3Rules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@ae56 -- REVIEWED 2026-12-05 v167 RC-F3: fixed TV151 frame hook signature; the lane has no check here
