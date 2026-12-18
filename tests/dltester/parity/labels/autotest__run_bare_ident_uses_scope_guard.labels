@@ -1,0 +1,6 @@
+# autotest__run_bare_ident_uses_scope_guard	static+runtime labels; seed log: (none)
+both indexes built	static	1	
+bare member resolves to the USED unit, not the decoy	static	1	
+it is NOT the unit the file never uses	static	1	
+CONTROL: a bare LOCAL of the same name still beats both units	static	1	
+CONTROL: an UNCONTESTED symbol from an unused unit still resolves	static	1	

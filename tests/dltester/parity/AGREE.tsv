@@ -802,3 +802,11 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_bare_except_anchor	e8ec05f98	PASS	PASS	exe
+autotest__run_bare_ident_uses_scope_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_bare_raise_no_exception	e8ec05f98	PASS	PASS	exe
+autotest__run_bare_rhs_refs	e8ec05f98	PASS	PASS	exe
+autotest__run_bind_parity	e8ec05f98	PASS	PASS	exe
+autotest__run_bookmarks	e8ec05f98	PASS	PASS	exe
+autotest__run_bookmarks_strip_restore	e8ec05f98	PASS	PASS	exe
+autotest__run_build_bat_outdir_guard	e8ec05f98	PASS	PASS	exe

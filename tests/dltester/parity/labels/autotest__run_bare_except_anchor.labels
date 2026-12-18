@@ -1,0 +1,7 @@
+# autotest__run_bare_except_anchor	static+runtime labels; seed log: (none)
+anchored on the 'except' keyword (row <*>)	static	1	
+NOT anchored on the handler's first statement (row <*>)	static	1	
+a trailing // comment does not silence the rule (row <*>)	static	1	
+a trailing { } comment does not silence the rule (row <*>)	static	1	
+exactly 3 bare-except findings (empty + typed handlers excluded)	static	1	
+empty handler still reported as empty-except, not bare-except	static	1	

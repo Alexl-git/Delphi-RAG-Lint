@@ -1,0 +1,67 @@
+autotest__run_bare_except_anchor	anchored on the 'except' keyword (row <*>)	TT2a2BareExceptAnchorTest.AnchoredOnExceptKeyword	exe	check-for-check
+autotest__run_bare_except_anchor	NOT anchored on the handler's first statement (row <*>)	TT2a2BareExceptAnchorTest.NotAnchoredOnStatement	exe	check-for-check
+autotest__run_bare_except_anchor	exactly 3 bare-except findings (empty + typed handlers excluded)	TT2a2BareExceptAnchorTest.ExactlyThreeFindings	exe	check-for-check
+autotest__run_bare_except_anchor	empty handler still reported as empty-except, not bare-except	TT2a2BareExceptAnchorTest.EmptyHandlerStillEmptyExcept	exe	check-for-check
+autotest__run_bare_ident_uses_scope_guard	both indexes built	TT2a2BareIdentUsesScopeGuardTest.BothIndexesBuilt	exe	check-for-check
+autotest__run_bare_ident_uses_scope_guard	bare member resolves to the USED unit, not the decoy	TT2a2BareIdentUsesScopeGuardTest.BareMemberResolvesToUsedUnit	exe	check-for-check
+autotest__run_bare_ident_uses_scope_guard	it is NOT the unit the file never uses	TT2a2BareIdentUsesScopeGuardTest.NotTheUnusedUnit	exe	check-for-check
+autotest__run_bare_ident_uses_scope_guard	CONTROL: a bare LOCAL of the same name still beats both units	TT2a2BareIdentUsesScopeGuardTest.LocalStillWins	exe	check-for-check
+autotest__run_bare_ident_uses_scope_guard	CONTROL: an UNCONTESTED symbol from an unused unit still resolves	TT2a2BareIdentUsesScopeGuardTest.UncontestedStillResolves	exe	check-for-check
+autotest__run_bare_raise_no_exception	fixture indexed	TT2a2BareRaiseNoExceptionTest.FixtureIndexed	exe	check-for-check
+autotest__run_bare_raise_no_exception	document --apply exits 0	TT2a2BareRaiseNoExceptionTest.DocumentApplyExitsZero	exe	check-for-check
+autotest__run_bare_raise_no_exception	all three declarations located	TT2a2BareRaiseNoExceptionTest.AllDeclarationsLocated	exe	check-for-check
+autotest__run_bare_raise_no_exception	1. a bare `raise;` contributes NO exception cref	TT2a2BareRaiseNoExceptionTest.BareRaiseNoCref	exe	check-for-check
+autotest__run_bare_raise_no_exception	2. CONTROL: `raise EFoo.Create` IS mined, exactly once	TT2a2BareRaiseNoExceptionTest.RealRaiseMinedOnce	exe	check-for-check
+autotest__run_bare_raise_no_exception	3. CONTROL: a body with BOTH yields exactly one cref, the real one	TT2a2BareRaiseNoExceptionTest.BothYieldsOnlyReal	exe	check-for-check
+autotest__run_bare_raise_no_exception	4. no cref is empty or a Pascal keyword	TT2a2BareRaiseNoExceptionTest.NoEmptyOrKeywordCref	exe	check-for-check
+autotest__run_bare_rhs_refs	index exits 0	TT2a2BareRhsRefsTest.IndexExitsZero	exe	check-for-check
+autotest__run_bare_rhs_refs	refs has a read row for MaxItems	TT2a2BareRhsRefsTest.MaxItemsHasReadRow	exe	check-for-check
+autotest__run_bare_rhs_refs	MaxItems read row is NOT on the const-declaration line	TT2a2BareRhsRefsTest.MaxItemsReadNotOnDeclLine	exe	check-for-check
+autotest__run_bare_rhs_refs	refs has ZERO read rows for TFoo	TT2a2BareRhsRefsTest.TFooNoReads	exe	check-for-check
+autotest__run_bare_rhs_refs	no MaxItems read row on/before the declaration line	TT2a2BareRhsRefsTest.MaxItemsNoReadOnDecl	exe	check-for-check
+autotest__run_bare_rhs_refs	refs has ZERO read rows for Keeper (never used as a bare-RHS)	TT2a2BareRhsRefsTest.KeeperNoReads	exe	check-for-check
+autotest__run_bare_rhs_refs	find-callers --name MaxItems exits 0	TT2a2BareRhsRefsTest.FindCallersExitsZero	exe	check-for-check
+autotest__run_bare_rhs_refs	find-callers --json parses as JSON	TT2a2BareRhsRefsTest.FindCallersJsonParses	exe	check-for-check
+autotest__run_bare_rhs_refs	find-callers output mentions unit u (the read site's unit)	TT2a2BareRhsRefsTest.FindCallersMentionsUnit	exe	check-for-check
+autotest__run_bind_parity	the checker sees every routine (14 sites)	TT2a2BindParityTest.SeesEverySite	exe	check-for-check
+autotest__run_bind_parity	<*> binds to uA.TWorker.Run	TT2a2BindParityTest.RoutineBindsToWorkerRun	exe	check-for-check
+autotest__run_bind_parity	the checker flags exactly that site when it is asserted	TT2a2BindParityTest.CheckerFlagsExactlyViaUnknown	exe	check-for-check
+autotest__run_bookmarks	list: exit 0	TT2a2BookmarksTest.ListExitsZero	exe	check-for-check
+autotest__run_bookmarks	list: exactly 4 anchors (bare array, raw shape)	TT2a2BookmarksTest.ExactlyFourAnchors	exe	check-for-check
+autotest__run_bookmarks	line numbers 6,7,8,15	TT2a2BookmarksTest.LineNumbers	exe	check-for-check
+autotest__run_bookmarks	kinds user,dl,user,dl	TT2a2BookmarksTest.Kinds	exe	check-for-check
+autotest__run_bookmarks	tagged code + reason	TT2a2BookmarksTest.TaggedCodeAndReason	exe	check-for-check
+autotest__run_bookmarks	hash on numbered	TT2a2BookmarksTest.HashOnNumbered	exe	check-for-check
+autotest__run_bookmarks	find: tagged code is case-insensitive, one hit at line 7	TT2a2BookmarksTest.FindCaseInsensitive	exe	check-for-check
+autotest__run_bookmarks	find: no hit exits 3	TT2a2BookmarksTest.FindNoHitExitsThree	exe	check-for-check
+autotest__run_bookmarks	missing path exits 2	TT2a2BookmarksTest.MissingPathExitsTwo	exe	check-for-check
+autotest__run_bookmarks	no --in exits 1	TT2a2BookmarksTest.NoInExitsOne	exe	check-for-check
+autotest__run_bookmarks	directory scan lists text form	TT2a2BookmarksTest.DirectoryScanTextForm	exe	check-for-check
+autotest__run_bookmarks	read-only: file bytes unchanged	TT2a2BookmarksTest.ReadOnlyFileUnchanged	exe	check-for-check
+autotest__run_bookmarks_strip_restore	dry run: count 5 in 2 files, apply false	TT2a2BookmarksStripRestoreTest.DryRunCounts	exe	check-for-check
+autotest__run_bookmarks_strip_restore	dry run: no sidecar, sources unchanged	TT2a2BookmarksStripRestoreTest.DryRunWritesNothing	exe	check-for-check
+autotest__run_bookmarks_strip_restore	dry run: modes trailing,line,trailing,line	TT2a2BookmarksStripRestoreTest.DryRunModes	exe	check-for-check
+autotest__run_bookmarks_strip_restore	strip: exit 0, sidecar written	TT2a2BookmarksStripRestoreTest.StripWritesSidecar	exe	check-for-check
+autotest__run_bookmarks_strip_restore	strip removed the anchors (only the string literal tag is left)	TT2a2BookmarksStripRestoreTest.StripRemovedAnchors	exe	check-for-check
+autotest__run_bookmarks_strip_restore	strip: trailing anchor takes its blanks, own-line takes its line	TT2a2BookmarksStripRestoreTest.StripExactText	exe	check-for-check
+autotest__run_bookmarks_strip_restore	strip: lone-LF unit keeps LF	TT2a2BookmarksStripRestoreTest.StripKeepsLf	exe	check-for-check
+autotest__run_bookmarks_strip_restore	strip: refuses an existing sidecar (exit 1)	TT2a2BookmarksStripRestoreTest.StripRefusesExistingSidecar	exe	check-for-check
+autotest__run_bookmarks_strip_restore	strip: --apply without --output is usage (exit 1)	TT2a2BookmarksStripRestoreTest.StripApplyNeedsOutput	exe	check-for-check
+autotest__run_bookmarks_strip_restore	restore dry run: exit 0, writes nothing	TT2a2BookmarksStripRestoreTest.RestoreDryRunWritesNothing	exe	check-for-check
+autotest__run_bookmarks_strip_restore	restore: exit 0, restored 5	TT2a2BookmarksStripRestoreTest.RestoreRestoredFive	exe	check-for-check
+autotest__run_bookmarks_strip_restore	ROUND TRIP: CRLF unit byte-identical	TT2a2BookmarksStripRestoreTest.RoundTripCrlf	exe	check-for-check
+autotest__run_bookmarks_strip_restore	ROUND TRIP: LF unit byte-identical	TT2a2BookmarksStripRestoreTest.RoundTripLf	exe	check-for-check
+autotest__run_bookmarks_strip_restore	restore again: already 5, bytes unchanged	TT2a2BookmarksStripRestoreTest.RestoreAgainIdempotent	exe	check-for-check
+autotest__run_bookmarks_strip_restore	relocate: exit 0, anchors re-placed by their lines	TT2a2BookmarksStripRestoreTest.RelocateReplaced	exe	check-for-check
+autotest__run_bookmarks_strip_restore	relocate: reported lines are the new ones (8,9,11,14)	TT2a2BookmarksStripRestoreTest.RelocateReportedLines	exe	check-for-check
+autotest__run_bookmarks_strip_restore	unplaced: exit 4, file untouched	TT2a2BookmarksStripRestoreTest.UnplacedExitFourUntouched	exe	check-for-check
+autotest__run_bookmarks_strip_restore	unplaced: 1 unplaced, the rest held	TT2a2BookmarksStripRestoreTest.UnplacedOneRestHeld	exe	check-for-check
+autotest__run_bookmarks_strip_restore	--name: only that anchor	TT2a2BookmarksStripRestoreTest.NameStripsOneAnchor	exe	check-for-check
+autotest__run_bookmarks_strip_restore	no hit exits 3	TT2a2BookmarksStripRestoreTest.NoHitExitsThree	exe	check-for-check
+autotest__run_bookmarks_strip_restore	missing path exits 2	TT2a2BookmarksStripRestoreTest.MissingPathExitsTwo	exe	check-for-check
+autotest__run_bookmarks_strip_restore	missing sidecar exits 2	TT2a2BookmarksStripRestoreTest.MissingSidecarExitsTwo	exe	check-for-check
+autotest__run_bookmarks_strip_restore	restore without --from exits 1	TT2a2BookmarksStripRestoreTest.RestoreWithoutFromExitsOne	exe	check-for-check
+autotest__run_bare_except_anchor	a trailing // comment does not silence the rule (row <*>)	TT2a2BareExceptAnchorTest.LineCommentDoesNotSilence	exe	check-for-check
+autotest__run_bare_except_anchor	a trailing { } comment does not silence the rule (row <*>)	TT2a2BareExceptAnchorTest.BraceCommentDoesNotSilence	exe	check-for-check
+autotest__run_bind_parity	ViaUnknown (pU: TNoSuchType) is a Run site with NO edge	TT2a2BindParityTest.ViaUnknownStaysUnbound	exe	check-for-check
+autotest__run_bookmarks_strip_restore	dry run: exit 0	TT2a2BookmarksStripRestoreTest.DryRunExitsZero	exe	check-for-check
