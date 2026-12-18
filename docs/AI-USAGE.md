@@ -102,6 +102,14 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 > read no `.drag-lint.json` above the working directory. Use one of them for every engine copy
 > (lanes, A/B runs) so a `.drag-lint.json` in a parent folder cannot choose its `--db`.
 >
+> Engine isolation (1.70): `"isolated": true` at the top of the engine's own `drag-lint.json`
+> (beside the exe) is the FULL switch -- no walked-up `.drag-lint.json` AND no `%APPDATA%`
+> manifest (layout v2); only `DRAGLINT_MANIFEST` / `--manifest` can replace that file.
+> `manifest where` shows `local: ... (ignored (isolated))`. Library Studio:
+> `"settings": {"studio": "37.0"}` names the BDS key for every project (beats a `.dproj`
+> ProjectVersion; `--target-compiler` beats it); unset = BDS 37.0 when registered, else the
+> newest installed BDS. `index` prints `Library path: BDS <key> (<why>)` when it is not 37.0.
+>
 > **The same applies to a `--db` that exists but is at an OLD SCHEMA** (exit 2,
 > reason and both migrate commands on stderr). A stale index cannot answer, so it
 > is refused rather than skipped -- reindex it (`index --project <x.dproj> --db
@@ -1288,6 +1296,7 @@ have a `cli` surface). Do not edit it by hand; edit the entry and regenerate.
 | `lsp` | [LSP proxy merge](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/lsp-proxy-merge) | Merges drag-lint diagnostics, completion, hover, definition and navigation (hierarchy, type definition, highlight, folding) into a DelphiLSP proxy session |  |
 | `manifest migrate` | [manifest where / migrate (installed layout v2)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/installed-layout-v2) | Shows which drag-lint.json this engine reads and why; moves the exe-side one to %APPDATA% once (renamed, never deleted). Installed layout v2, off by default |  |
 | `manifest where` | [manifest where / migrate (installed layout v2)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/installed-layout-v2) | Shows which drag-lint.json this engine reads and why; moves the exe-side one to %APPDATA% once (renamed, never deleted). Installed layout v2, off by default |  |
+| `manifest` | [Engine isolation from user defaults (--no-user-defaults)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/no-user-defaults) | Engine copy reads no shared config: --no-user-defaults, env, marker file or "isolated": true; settings.studio names the library Studio |  |
 | `map-report` | [map-report](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/map-report) | Lists the units a Delphi linker map links, biggest first, with bytes, share of the image and segment count |  |
 | `mcp-config` | [Register the MCP server (Claude Code, VS Code, Cursor)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Register-MCP-Server) | Adds drag-lint serve to Claude Code, VS Code and Cursor MCP config: merged, backed up, idempotent, removable |  |
 | `menu-drift` | [Code-built menu tree and registry drift](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Menu-Tree) | The menu tree a Delphi program builds in code, read statically, and a check that the registered menu paths still match it | index |
@@ -1402,7 +1411,7 @@ have a `cli` surface). Do not edit it by hand; edit the entry and regenerate.
 | `rules` | [drag-lint: Project Rules](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/drag-lint-Project-Rules) | Right-click a project in the Project Manager to make it the active project and open its Lint Options tab in the drag-lint dock |  |
 | `rules` | [Gap-wave lint rules](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/gap-wave-rules) | About 50 new lint rules (bug patterns, dead code, data flow, platform, structure) added in the 1.37.0 gap wave |  |
 | `rules` | [Lint rules](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/rules) | Every lint rule the engine ships, imported from rules --json |  |
-| `rules` | [Engine isolation from user defaults (--no-user-defaults)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/no-user-defaults) | Engine reads no .drag-lint.json above the working directory: --no-user-defaults, env DRAGLINT_NO_USER_DEFAULTS=1 or a marker file beside the exe |  |
+| `rules` | [Engine isolation from user defaults (--no-user-defaults)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/no-user-defaults) | Engine copy reads no shared config: --no-user-defaults, env, marker file or "isolated": true; settings.studio names the library Studio |  |
 | `rules` | [Target compiler (--target-compiler)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/target-compiler) | Names the Delphi the code is for: lint drops advice needing a newer compiler; index parses `VER<N>0` / `CompilerVersion` branches for it |  |
 | `rules` | [CLI fixes in 1.51.1](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v1511-cli-fixes) | lint-all --rule a,b runs only those rules, a DB copy stays on the copy; rules --rule; info versions; index parse-errors; resolve-only warning |  |
 | `rules` | [Default-on form, dataset and data-module rules](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/rule-defaults-152) | Four lint rules on by default since 1.52 (form object/field, foreign form access, edit without post, data module form global); a shipped exempt-class list |  |

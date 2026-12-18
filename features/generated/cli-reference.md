@@ -1624,7 +1624,10 @@ drag-lint manifest migrate [--apply] [--dry-run] [--json] (one-time, installed l
 | `--json` |  |  |  |
 | `--apply` |  |  |  |
 
-Described in [manifest where / migrate (installed layout v2)](../../docs/wiki/installed-layout-v2.md).
+Described in:
+
+* [manifest where / migrate (installed layout v2)](../../docs/wiki/installed-layout-v2.md)
+* [Engine isolation from user defaults (--no-user-defaults)](../../docs/wiki/no-user-defaults.md)
 
 ### map-report
 

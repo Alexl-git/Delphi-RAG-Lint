@@ -16936,21 +16936,27 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.68.2-alpha",
-      "summary": "Engine reads no .drag-lint.json above the working directory: --no-user-defaults, env DRAGLINT_NO_USER_DEFAULTS=1 or a marker file beside the exe",
-      "intro": "Read this when you run a COPY of the engine (a test lane, an A/B run, a pinned converter engine) under a folder that holds a user .drag-lint.json: its db key would count as an explicit --db. Any one of the switch, the environment variable, the drag-lint.no-user-defaults file beside the exe or settings.ignoreLocalConfig turns the walk-up off.",
+      "summary": "Engine copy reads no shared config: --no-user-defaults, env, marker file or \"isolated\": true; settings.studio names the library Studio",
+      "intro": "Read this when you run a COPY of the engine (a test lane, an A/B run) under a folder with a user .drag-lint.json: its db key would count as an explicit --db. The switch, env DRAGLINT_NO_USER_DEFAULTS, the marker file beside the exe or settings.ignoreLocalConfig turn the walk-up off; \"isolated\": true (1.70) also keeps the %APPDATA% manifest out. settings.studio names the library Studio (beats a .dproj; unset = BDS 37.0 if registered, else the newest installed).",
       "wikiPage": "no-user-defaults",
       "surfaces": [
         {
           "type": "cli",
           "verb": "rules",
           "example": "drag-lint rules --no-user-defaults"
+        },
+        {
+          "type": "cli",
+          "verb": "manifest",
+          "example": "drag-lint manifest where"
         }
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-11",
-        "by": "alexanderl",
-        "build": "1.68.2-alpha"
+        "date": "2026-12-18",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "e772a2cef56b56ca80fd40bcdd79d1aaf399c22d67615457f14339e79dfe9d9c"
       }
     },
     {

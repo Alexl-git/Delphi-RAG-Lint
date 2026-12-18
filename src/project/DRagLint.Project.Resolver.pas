@@ -36,6 +36,12 @@ const
 /// </remarks>
 function IsBdsStudioInstalled(const AStudio: string): Boolean;
 
+/// <summary>True when the registry (or the DRAGLINT_TEST_BDS_REGISTRY fixture) has a
+/// RootDir value for a Studio's key, whether or not that folder still exists (1.70).</summary>
+/// <param name="AStudio">A BDS key, e.g. '37.0'.</param>
+/// <returns>False only for a key with no RootDir at all.</returns>
+function IsBdsStudioRegistered(const AStudio: string): Boolean;
+
 /// <summary>Whether text found where a path is expected can be handed to TPath at
 /// all: TPath.Combine and IsPathRooted RAISE on anything else, and the exception
 /// would abort the whole index section.</summary>
@@ -794,6 +800,11 @@ var
 begin
   Root:= Trim(ActiveBdsRegistry.RootDir(AStudio));
   Result:= (Root <> '') and TDirectory.Exists(Root);
+end;
+
+function IsBdsStudioRegistered(const AStudio: string): Boolean;
+begin
+  Result:= Trim(ActiveBdsRegistry.RootDir(AStudio)) <> '';
 end;
 
 function IsUsablePathText(const pText: string): Boolean;

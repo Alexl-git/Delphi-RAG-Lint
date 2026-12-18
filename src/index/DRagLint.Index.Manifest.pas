@@ -372,7 +372,9 @@ type
       class function ResolveManifest(const pExplicit, pAppDataRoot, pEngineDir: string;
         pLayoutV2: Boolean): TManifestLocation; static;
 
-      /// <summary><see cref="ResolveManifest"/> fed from this process's environment.</summary>
+      /// <summary><see cref="ResolveManifest"/> fed from this process's environment. When the
+      /// exe-dir drag-lint.json says <c>"isolated": true</c> (1.70) the %APPDATA% rung is skipped,
+      /// so only an explicit manifest can displace that file.</summary>
       /// <param name="pEngineDir">The engine exe folder.</param>
       /// <returns>The manifest TManifestIO.Load reads and the writers rewrite.</returns>
       /// <remarks>
@@ -576,7 +578,8 @@ type
       /// --no-user-defaults sets it for the run and its workers), the copy-local marker file
       /// NO_USER_DEFAULTS_MARKER exists in AEngineDir, or the engine-side manifest (the one
       /// TInstalledLayout.ManifestLocation finds for AEngineDir) carries
-      /// <c>"settings": {"ignoreLocalConfig": true}</c>.</summary>
+      /// <c>"settings": {"ignoreLocalConfig": true}</c>, or the engine is isolated
+      /// (IsIsolated: top-level <c>"isolated": true</c>, 1.70).</summary>
       /// <param name="AEngineDir">Directory containing the drag-lint EXE.</param>
       /// <returns>True = this engine reads NO <c>.drag-lint.json</c> found by walking up from the
       /// working directory (neither the manifest merge in Load nor the CLI defaults); False when
@@ -604,7 +607,34 @@ type
       /// </remarks>
       class function IgnoresLocalConfig(const AEngineDir: string): Boolean; static;
 
+      /// <summary>True when the engine's own manifest declares the top-level key
+      /// <c>"isolated": true</c> (1.70 CFGISOLATE): the drag-lint.json beside the exe in
+      /// AEngineDir, or the explicit manifest DRAGLINT_MANIFEST / --manifest names.</summary>
+      /// <param name="AEngineDir">Directory containing the drag-lint EXE.</param>
+      /// <returns>True = the engine is isolated: IgnoresLocalConfig is True (no
+      /// <c>.drag-lint.json</c> found by walking up from the working folder is read, neither as
+      /// CLI defaults nor as a manifest override) and TInstalledLayout.ManifestLocation keeps the
+      /// exe-dir drag-lint.json even when layout v2 has a %APPDATA% manifest. False when the key
+      /// is absent, false, not a JSON boolean, or the file is missing or unreadable.</returns>
+      /// <remarks>Precedence under isolation: explicit manifest (DRAGLINT_MANIFEST / --manifest,
+      /// a per-run choice) &gt; exe-dir drag-lint.json; nothing else is read. Opt-in: an engine
+      /// without the key behaves exactly as before. Touches: file system, environment.</remarks>
+      class function IsIsolated(const AEngineDir: string): Boolean; static;
+
+      /// <summary>The library Studio the engine's own manifest names: the string key
+      /// <c>"settings": {"studio": "37.0"}</c> (a BDS key) of the manifest
+      /// TInstalledLayout.ManifestLocation finds for AEngineDir (1.70 CFGISOLATE).</summary>
+      /// <param name="AEngineDir">Directory containing the drag-lint EXE.</param>
+      /// <returns>The trimmed BDS key; '' when the key is absent, not a string, or the manifest is
+      /// missing or unreadable.</returns>
+      /// <remarks>Read raw and silently (no warning, no note): Load reports a broken manifest.
+      /// A walked-up <c>.drag-lint.json</c> cannot set it -- the library Studio is the engine's
+      /// choice. Touches: file system, environment.</remarks>
+      class function ConfiguredStudio(const AEngineDir: string): string; static;
+
       const
+        /// <summary>Top-level manifest key that isolates an engine copy (see IsIsolated).</summary>
+        ISOLATED_KEY = 'isolated';
         /// <summary>File name of the local config found by walking up from the start folder.</summary>
         LOCAL_CONFIG_NAME = '.drag-lint.json';
         /// <summary>Environment variable that silences Load's "local file replaces the manifest"
@@ -1626,6 +1656,57 @@ begin
 end;
 
 { ---------------------------------------------------------------------- }
+{  Raw single-key reads (1.70 CFGISOLATE)                                  }
+{ ---------------------------------------------------------------------- }
+
+{ The parsed root object of a manifest file; nil when the file is missing, unreadable or not
+  a JSON object. The caller frees it. Silent: Load is the one that reports a broken file. }
+function ParseManifestFile(const APath: string): TJSONObject;
+begin
+  Result:= nil;
+  if (APath = '') or not TFile.Exists(APath) then Exit;
+  try
+    var Root:= TJSONObject.ParseJSONValue(TFile.ReadAllText(APath));
+    if Root is TJSONObject then Result:= TJSONObject(Root) else Root.Free;
+  except
+    on E: Exception do Result:= nil; // an unreadable manifest is reported by Load; the raw read answers "absent"
+  end;
+end;
+
+{ True when APath's top-level AKey is the JSON boolean true. }
+function ManifestFileFlag(const APath, AKey: string): Boolean;
+begin
+  var Root:= ParseManifestFile(APath);
+  try
+    var V:= if Root = nil then nil else Root.GetValue(AKey);
+    Result:= (V is TJSONBool) and TJSONBool(V).AsBoolean;
+  finally
+    Root.Free;
+  end;
+end;
+
+{ The trimmed string value of APath's settings.AKey; '' when absent or not a string. }
+function ManifestFileSetting(const APath, AKey: string): string;
+begin
+  Result:= '';
+  var Root:= ParseManifestFile(APath);
+  try
+    var JSettings:= if Root = nil then nil else Root.GetValue('settings');
+    var V:= if JSettings is TJSONObject then TJSONObject(JSettings).GetValue(AKey) else nil;
+    if V is TJSONString then Result:= Trim(V.Value);
+  finally
+    Root.Free;
+  end;
+end;
+
+{ The exe-dir drag-lint.json of pEngineDir says "isolated": true. }
+function ExeDirIsolated(const pEngineDir: string): Boolean;
+begin
+  Result:= (pEngineDir <> '') and
+    ManifestFileFlag(TPath.Combine(pEngineDir, 'drag-lint.json'), TManifestIO.ISOLATED_KEY);
+end;
+
+{ ---------------------------------------------------------------------- }
 {  TInstalledLayout                                                        }
 { ---------------------------------------------------------------------- }
 
@@ -1722,8 +1803,9 @@ end;
 
 class function TInstalledLayout.ManifestLocation(const pEngineDir: string): TManifestLocation;
 begin
+  { 1.70 CFGISOLATE: an isolated exe-dir manifest is not displaced by the %APPDATA% one. }
   Result:= ResolveManifest(GetEnvironmentVariable(MANIFEST_ENV), GetEnvironmentVariable('APPDATA'),
-    pEngineDir, Enabled);
+    pEngineDir, Enabled and not ExeDirIsolated(pEngineDir));
 end;
 
 class function TInstalledLayout.LogDir(const pEngineDir: string): string;
@@ -1758,6 +1840,7 @@ begin
   var EnvValue: string:= Trim(GetEnvironmentVariable(NO_USER_DEFAULTS_ENV));
   if (EnvValue <> '') and (EnvValue <> '0') then Exit(True);
   if (AEngineDir <> '') and TFile.Exists(TPath.Combine(AEngineDir, NO_USER_DEFAULTS_MARKER)) then Exit(True);
+  if IsIsolated(AEngineDir) then Exit(True);
   Result:= False;
   var Located:= TInstalledLayout.ManifestLocation(AEngineDir);
   if not Located.Exists then Exit;
@@ -1773,6 +1856,19 @@ begin
   except
     on E: Exception do Result:= False; // an unreadable manifest is reported by Load; the opt-in simply stays off
   end;
+end;
+
+class function TManifestIO.IsIsolated(const AEngineDir: string): Boolean;
+begin
+  var Explicit:= Trim(GetEnvironmentVariable(TInstalledLayout.MANIFEST_ENV));
+  if (Explicit <> '') and ManifestFileFlag(TPath.GetFullPath(Explicit), ISOLATED_KEY) then Exit(True);
+  Result:= ExeDirIsolated(AEngineDir);
+end;
+
+class function TManifestIO.ConfiguredStudio(const AEngineDir: string): string;
+begin
+  var Located:= TInstalledLayout.ManifestLocation(AEngineDir);
+  Result:= if Located.Exists then ManifestFileSetting(Located.Path, 'studio') else '';
 end;
 
 class function TManifestIO.LocalConfigPath(const AEngineDir, AStartDir: string): string;
