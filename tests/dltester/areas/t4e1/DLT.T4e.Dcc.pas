@@ -9,7 +9,7 @@ unit DLT.T4e.Dcc;
 /// <remarks>A slot is an interface: it is released when the last reference goes (try-finally not needed, a raise cannot leak it).
 /// Lock order: checkout mutex first, then the slot, so a waiter for the mutex never sits on a slot. A wait that runs past its
 /// timeout raises ET4eDcc (the test FAILS with that message; it never runs ungated). The budget is DLTESTER_DCC_MAX_WAIT_S
-/// (default 15 min) for the whole call; a wait that does not end at once is written to stderr ("waiting for a dcc slot (n/m
+/// (default 10 min) for the whole call, or for a whole twin between BeginTwinBudget and EndTwinBudget; a wait that does not end at once is written to stderr ("waiting for a dcc slot (n/m
 /// slots held, k dcc on the machine) since hh:nn:ss") and repeated every minute. Thread-safe: every call owns its handles.
 /// Children run through DLT.Process (Job Object, hard timeout), so a hung compiler cannot outlive its test.</remarks>
 
@@ -26,8 +26,8 @@ const
   /// <summary>Floor of the derived slot count: the lane-controller rule "max 3 builds at once" (2026-11-23 / 11-26 handoffs:
   /// 8-13 concurrent dcc64 at 100 % CPU starved the critical path). A CPU throttle, not a licence, RAM or file-lock limit.</summary>
   T4E_MAX_DCC = 3;
-  /// <summary>Default gate budget: 15 minutes, the hard limit of one compile (T4E_BUILD_TIMEOUT_MS); a longer wait means a saturated machine.</summary>
-  T4E_GATE_WAIT_MS = 900_000;
+  /// <summary>Default gate budget: 10 minutes (TWINTIMEOUT 1.71: 30 min let a gated twin look hung for half an hour; the failure names the busy compilers). DLTESTER_DCC_MAX_WAIT_S overrides it.</summary>
+  T4E_GATE_WAIT_MS = 600_000;
   /// <summary>Environment variable that sets the number of gate slots (an integer 1..64); unset or invalid = the derived default.</summary>
   T4E_DCC_SLOTS_ENV = 'DLTESTER_DCC_SLOTS';
   /// <summary>Environment variable that sets the gate budget in seconds (an integer 1..86400); unset or invalid = T4E_GATE_WAIT_MS.</summary>
@@ -48,18 +48,18 @@ type
   end;
 
   /// <summary>Static compiler gate and build helpers of the t4e twins.</summary>
-  TT4eDcc = class
+  TT4eDcc = class // dl:ok high-response@8dfc -- REVIEWED 2026-12-18 DCCGATE:  the one gate + build helper class every t4e twin calls; splitting it would move the gate away from the builds it guards
   public
     /// <summary>The ONE budget of a Slot call in ms (mutex + semaphore + machine count together); T4E_GATE_WAIT_MS after unit initialization. A test lowers it to prove the bounded, named failure and restores it.</summary>
     class var GateWaitMs: Cardinal; // dl:ok mutable-global-variable@bdca -- REVIEWED 2026-12-10 TESTS1682: test seam: a test lowers the gate budget and restores it in TearDown
     /// <summary>Name of the slot semaphore; '' = the machine-wide SEM_NAME. A test names a private one so it never takes a real slot.</summary>
     class var SemaphoreName: string; // dl:ok mutable-global-variable@8bed -- REVIEWED 2026-12-10 TESTS1682: test seam: a test names a private semaphore and clears it in TearDown
     /// <summary>The slot count of this process: the semaphore size it creates and the machine dcc count it waits below. Set by ResetConfig; a test lowers it and calls ResetConfig in TearDown.</summary>
-    class var MaxSlots: Integer;
+    class var MaxSlots: Integer; // dl:ok mutable-global-variable@f9f1 -- REVIEWED 2026-12-18 DCCGATE:  test seam + process config: ResetConfig sets it, a test lowers it and calls ResetConfig in TearDown
     /// <summary>Receives the gate's wait notes; nil = they go to stderr. A test captures them and clears it in TearDown.</summary>
-    class var OnWaitNote: TProc<string>;
+    class var OnWaitNote: TProc<string>; // dl:ok mutable-global-variable@5a8b -- REVIEWED 2026-12-18 DCCGATE:  test seam: a test captures the wait notes and clears it in TearDown
     /// <summary>Counts the machine's dcc processes for the count stage; ResetConfig sets MachineDccCount, nil means the same. A test feeds a sequence and calls ResetConfig in TearDown.</summary>
-    class var DccCounter: TFunc<Integer>;
+    class var DccCounter: TFunc<Integer>; // dl:ok mutable-global-variable@bc52 -- REVIEWED 2026-12-18 DCCGATE:  test seam: a test feeds a dcc count sequence and calls ResetConfig in TearDown
     /// <summary>The slot count for an environment value and a machine.</summary>
     /// <param name="pEnv">Value of DLTESTER_DCC_SLOTS ('' when unset).</param>
     /// <param name="pCores">Logical processors.</param>
@@ -78,6 +78,13 @@ type
     /// <summary>Number of dcc32.exe / dcc64.exe processes running on this machine now.</summary>
     /// <returns>The count.</returns>
     class function MachineDccCount: Integer;
+    /// <summary>The dcc32 / dcc64 processes running on the machine, for the gate failure message.</summary>
+    /// <returns>Text like 'dcc64.exe pid 1234; dcc32.exe pid 99', '' when none.</returns>
+    class function BusyCompilers: string;
+    /// <summary>Starts a per-twin gate budget: from now every Slot call draws on ONE GateWaitMs for the whole twin (a twin with three gated builds waited 3 x the budget, TWINTIMEOUT 1.71). Pair with EndTwinBudget in a finally.</summary>
+    class procedure BeginTwinBudget;
+    /// <summary>Ends the per-twin gate budget; Slot calls are budgeted one by one again.</summary>
+    class procedure EndTwinBudget;
     /// <summary>Takes one gate slot: the named semaphore, then a bounded wait while builds that hold no slot run MaxSlots or more dcc processes (the machine count minus one per slot other holders have).</summary>
     /// <param name="pRepoBuild">True for a build into the checkout (also takes the checkout mutex, first).</param>
     /// <returns>The held slot; drop the reference to release it.</returns>
@@ -224,6 +231,7 @@ uses
   System.Hash,
   System.RegularExpressions,
   System.Diagnostics,
+  System.SyncObjs,
   System.Math,
   DLT.Paths,
   DLT.WorkDir;
@@ -315,6 +323,41 @@ begin
   end;
 end;
 
+var
+  GSpentMs: Int64;
+  GTwinBudget: Boolean; { dl:ok mutable-global-variable@t171 -- REVIEWED 2026-12-18 TWINTIMEOUT: set and cleared by the one twin on the test thread; twins run one at a time per process }
+
+class procedure TT4eDcc.BeginTwinBudget;
+begin
+  TInterlocked.Exchange(GSpentMs, 0);
+  GTwinBudget:= True;
+end;
+
+class procedure TT4eDcc.EndTwinBudget;
+begin
+  GTwinBudget:= False;
+end;
+
+class function TT4eDcc.BusyCompilers: string;
+begin
+  Result:= '';
+  var Snap: THandle:= CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+  if Snap = INVALID_HANDLE_VALUE then
+    Exit;
+  try
+    var E: TProcessEntry32;
+    E.dwSize:= SizeOf(E);
+    if Process32First(Snap, E) then
+      repeat
+        var N: string:= LowerCase(string(E.szExeFile));
+        if (N = 'dcc32.exe') or (N = 'dcc64.exe') then
+          Result:= Result + (if Result = '' then '' else '; ') + Format('%s pid %d', [N, E.th32ProcessID]);
+      until not Process32Next(Snap, E);
+  finally
+    CloseHandle(Snap);
+  end;
+end;
+
 class function TT4eDcc.SlotsFrom(const pEnv: string; pCores: Integer; pRamGb: Int64): Integer;
 begin
   var N: Integer;
@@ -387,12 +430,12 @@ begin
   if Assigned(TT4eDcc.OnWaitNote) then
     TT4eDcc.OnWaitNote(pLine)
   else
-    WriteLn(ErrOutput, pLine);
+    WriteLn(ErrOutput, pLine); // dl:ok writeln-in-source@b916 -- REVIEWED 2026-12-18 DCCGATE:  stderr IS the channel: the shard log a battery watcher reads; DLTester has no logger for a fixture's own progress
 end;
 
-function BudgetS: Cardinal;
+function BudgetS(pBudgetMs: Int64): Int64;
 begin
-  Result:= (TT4eDcc.GateWaitMs + MS_PER_SEC - 1) div MS_PER_SEC;
+  Result:= (pBudgetMs + MS_PER_SEC - 1) div MS_PER_SEC;
 end;
 
 function Knobs: string;
@@ -402,26 +445,26 @@ end;
 
 { Waits for pHandle within what is left of the ONE gate budget (the whole Slot call shares it: 1.68.2 t4e10 hang). A wait that
   does not end at once is announced (pLoad, asked only then, says how full the gate is) and re-announced every NOTE_EVERY_MS. }
-procedure WaitOrRaise(pHandle: THandle; const pWhat: string; const pLoad: TFunc<string>; const pWatch: TStopwatch);
+procedure WaitOrRaise(pHandle: THandle; const pWhat: string; const pLoad: TFunc<string>; const pWatch: TStopwatch; pBudgetMs: Int64);
 begin
   var W: DWORD:= WaitForSingleObject(pHandle, 0);
   if (W = WAIT_OBJECT_0) or (W = WAIT_ABANDONED) then
     Exit;
   var Since: string:= FormatDateTime('hh:nn:ss', Now);
-  Note(Format('DLT.T4e.Dcc: waiting for %s (%s) since %s, budget %d s', [pWhat, pLoad(), Since, BudgetS]));
+  Note(Format('DLT.T4e.Dcc: waiting for %s (%s) since %s, budget %d s', [pWhat, pLoad(), Since, BudgetS(pBudgetMs)]));
   repeat
-    var Left: Int64:= Int64(TT4eDcc.GateWaitMs) - pWatch.ElapsedMilliseconds;
+    var Left: Int64:= pBudgetMs - pWatch.ElapsedMilliseconds;
     if Left <= 0 then
       Break;
     W:= WaitForSingleObject(pHandle, Cardinal(Min(Left, NOTE_EVERY_MS)));
     if (W = WAIT_OBJECT_0) or (W = WAIT_ABANDONED) then
       Exit;
-    if pWatch.ElapsedMilliseconds < TT4eDcc.GateWaitMs then
+    if pWatch.ElapsedMilliseconds < pBudgetMs then
       Note(Format('DLT.T4e.Dcc: still waiting for %s since %s (%d s)', [pWhat, Since, pWatch.ElapsedMilliseconds div MS_PER_SEC]));
   until False;
   CloseHandle(pHandle);
   raise ET4eDcc.CreateFmt('DLT.T4e.Dcc: %s not got within the %d ms gate budget (waited since %s; %s)',
-    [pWhat, TT4eDcc.GateWaitMs, Since, Knobs]);
+    [pWhat, pBudgetMs, Since, Knobs]);
 end;
 
 procedure ReleaseHeld(pSem, pMutex: THandle);
@@ -433,7 +476,7 @@ begin
   end;
   if pMutex <> 0 then
   begin
-    ReleaseMutex(pMutex); // dl:ok ignored-must-use-result@34ce -- REVIEWED 2026-12-08 DTEST4E-LINT: release on a cleanup path: a failed release leaves nothing to undo and must not mask the original error
+    ReleaseMutex(pMutex); // dl:ok ignored-must-use-result@0189 -- REVIEWED 2026-12-08 DTEST4E-LINT: release on a cleanup path: a failed release leaves nothing to undo and must not mask the original error
     CloseHandle(pMutex);
   end;
 end;
@@ -442,6 +485,8 @@ class function TT4eDcc.Slot(pRepoBuild: Boolean): IT4eSlot;  // dl:ok boolean-fl
 begin
   var Watch: TStopwatch:= TStopwatch.StartNew;
   var Cap: Integer:= Max(1, MaxSlots);
+  { TWINTIMEOUT 1.71: between BeginTwinBudget and EndTwinBudget the Slot calls of one twin share ONE budget }
+  var Budget: Int64:= Max(0, Int64(GateWaitMs) - (if GTwinBudget then TInterlocked.Read(GSpentMs) else 0));
   var Mutex: THandle:= 0;
   if pRepoBuild then
   begin
@@ -455,7 +500,7 @@ begin
       function: string
       begin
         Result:= 'another build of this checkout runs';
-      end, Watch);
+      end, Watch, Budget);
   end;
   var Sem: THandle:= CreateSemaphore(nil, Cap, Cap, PChar(if SemaphoreName = '' then SEM_NAME else SemaphoreName));
   if Sem = 0 then
@@ -473,7 +518,7 @@ begin
         var Held, Size: Integer;
         SemState(S, Held, Size);
         Result:= Format('%d/%d slots held, %d dcc on the machine', [Held, Size, TT4eDcc.MachineDccCount]);
-      end, Watch);
+      end, Watch, Budget);
   except
     ReleaseHeld(0, Mutex);
     raise;
@@ -486,16 +531,16 @@ begin
   begin
     var Since: string:= FormatDateTime('hh:nn:ss', Now);
     Note(Format('DLT.T4e.Dcc: waiting for the machine''s foreign dcc count %d to drop below %d since %s, budget %d s',
-      [Foreign, Cap, Since, BudgetS]));
+      [Foreign, Cap, Since, BudgetS(Budget)]));
     var NextNote: Int64:= Watch.ElapsedMilliseconds + NOTE_EVERY_MS;
     while Foreign >= Cap do
     begin
-      var Left: Int64:= Int64(GateWaitMs) - Watch.ElapsedMilliseconds;
+      var Left: Int64:= Budget - Watch.ElapsedMilliseconds;
       if Left <= 0 then
       begin
         ReleaseHeld(Sem, Mutex);
-        raise ET4eDcc.CreateFmt('DLT.T4e.Dcc: the machine still runs %d foreign dcc processes (cap %d) after the %d ms gate budget (waited since %s; %s)',
-          [Foreign, Cap, GateWaitMs, Since, Knobs]);
+        raise ET4eDcc.CreateFmt('DLT.T4e.Dcc: the machine still runs %d foreign dcc processes (cap %d) after the %d ms gate budget (waited since %s; %s; busy: %s)',
+          [Foreign, Cap, Budget, Since, Knobs, BusyCompilers]);
       end;
       Sleep(Cardinal(Min(Left, COUNT_POLL_MS)));
       Foreign:= ForeignDcc(Sem);
@@ -507,6 +552,7 @@ begin
       end;
     end;
   end;
+  TInterlocked.Add(GSpentMs, Watch.ElapsedMilliseconds);
   Result:= TT4eSlot.Create(Sem, Mutex, Watch.ElapsedMilliseconds);
 end;
 

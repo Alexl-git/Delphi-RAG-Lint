@@ -111,6 +111,7 @@ begin
     Exit;
   end;
   var Fx: TT4e7Fx:= TT4e7Fx.Create('t4e7treecc');
+  TT4eDcc.BeginTwinBudget; { TWINTIMEOUT 1.71: the three gated runs share ONE gate budget }
   var R1: TJSONValue:= nil;
   var R2: TJSONValue:= nil;
   try
@@ -164,6 +165,7 @@ begin
         TT4e7.NotReached(FRec, Ids, FRec.Count, E.ClassName + ': ' + E.Message);
     end;
   finally
+    TT4eDcc.EndTwinBudget;
     R1.Free;
     R2.Free;
     Fx.Free;

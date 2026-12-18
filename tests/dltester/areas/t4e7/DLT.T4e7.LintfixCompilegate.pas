@@ -126,6 +126,7 @@ begin
     Exit;
   end;
   var Fx: TT4e7Fx:= TT4e7Fx.Create('t4e7lfgate');
+  TT4eDcc.BeginTwinBudget; { TWINTIMEOUT 1.71: every gated call of this twin shares ONE gate budget }
   try
     try
       var A: TGfCase:= NewCase(Fx, 'a');
@@ -175,6 +176,7 @@ begin
         TT4e7.NotReached(FRec, Ids, FRec.Count, Ex.ClassName + ': ' + Ex.Message);
     end;
   finally
+    TT4eDcc.EndTwinBudget;
     Fx.Free;
   end;
 end;
