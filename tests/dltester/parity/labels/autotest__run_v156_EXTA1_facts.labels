@@ -1,0 +1,18 @@
+index exit 0	static+runtime	1	
+B1 directive <*>	static+runtime	2	
+B1 known System.SysUtils.Abort	static+runtime	1	
+B1 known both RaiseLastOSError overloads	static+runtime	1	
+B1 no row <*>	static+runtime	5	
+B1 noreturn rows total = 5	static+runtime	1	
+B8 <*>	static+runtime	13	
+B8 every param symbol has a row	static+runtime	1	
+B2 <*>	static+runtime	5	
+B2 tag Kind: a field with variant_tag = 1, variant_part = 0	static+runtime	1	
+B2 tag symbol: exactly one, signature TKind	static+runtime	1	
+B2 no row <*>	static+runtime	2	
+B2 variant rows total = 6	static+runtime	1	
+C1 row <*>	static+runtime	9	
+C1 rows total = 9 (no row for a parameter / local argument, none for Fields[0])	static+runtime	1	
+C1 every row joins exactly one call / index-access ref	static+runtime	1	
+C1 every row has its enclosing routine uExtA1.UseCalls	static+runtime	1	
+C1 a literal on the next line keeps its own lit_line	static+runtime	1	

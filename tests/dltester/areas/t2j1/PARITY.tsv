@@ -1,0 +1,101 @@
+autotest__run_v156_EXTA1_facts	index exit 0	TDLT2j1ExtA1Test.J1ExtA1Check	exe	check-for-check
+autotest__run_v156_EXTA1_facts	B1 directive <*>	TDLT2j1ExtA1Test.J1ExtA1Check	exe	check-for-check
+autotest__run_v156_EXTA1_facts	B1 known System.SysUtils.Abort	TDLT2j1ExtA1Test.J1ExtA1Check	exe	check-for-check
+autotest__run_v156_EXTA1_facts	B1 known both RaiseLastOSError overloads	TDLT2j1ExtA1Test.J1ExtA1Check	exe	check-for-check
+autotest__run_v156_EXTA1_facts	B1 no row <*>	TDLT2j1ExtA1Test.J1ExtA1Check	exe	check-for-check
+autotest__run_v156_EXTA1_facts	B1 noreturn rows total = 5	TDLT2j1ExtA1Test.J1ExtA1Check	exe	check-for-check
+autotest__run_v156_EXTA1_facts	B8 <*>	TDLT2j1ExtA1Test.J1ExtA1Check	exe	check-for-check
+autotest__run_v156_EXTA1_facts	B8 every param symbol has a row	TDLT2j1ExtA1Test.J1ExtA1Check	exe	check-for-check
+autotest__run_v156_EXTA1_facts	B2 <*>	TDLT2j1ExtA1Test.J1ExtA1Check	exe	check-for-check
+autotest__run_v156_EXTA1_facts	B2 tag Kind: a field with variant_tag = 1, variant_part = 0	TDLT2j1ExtA1Test.J1ExtA1Check	exe	check-for-check
+autotest__run_v156_EXTA1_facts	B2 tag symbol: exactly one, signature TKind	TDLT2j1ExtA1Test.J1ExtA1Check	exe	check-for-check
+autotest__run_v156_EXTA1_facts	B2 no row <*>	TDLT2j1ExtA1Test.J1ExtA1Check	exe	check-for-check
+autotest__run_v156_EXTA1_facts	B2 variant rows total = 6	TDLT2j1ExtA1Test.J1ExtA1Check	exe	check-for-check
+autotest__run_v156_EXTA1_facts	C1 row <*>	TDLT2j1ExtA1Test.J1ExtA1Check	exe	check-for-check
+autotest__run_v156_EXTA1_facts	C1 rows total = 9 (no row for a parameter / local argument, none for Fields[0])	TDLT2j1ExtA1Test.J1ExtA1Check	exe	check-for-check
+autotest__run_v156_EXTA1_facts	C1 every row joins exactly one call / index-access ref	TDLT2j1ExtA1Test.J1ExtA1Check	exe	check-for-check
+autotest__run_v156_EXTA1_facts	C1 every row has its enclosing routine uExtA1.UseCalls	TDLT2j1ExtA1Test.J1ExtA1Check	exe	check-for-check
+autotest__run_v156_EXTA1_facts	C1 a literal on the next line keeps its own lit_line	TDLT2j1ExtA1Test.J1ExtA1Check	exe	check-for-check
+autotest__run_v156_EXTATTR	fixture markers found (fixture input)	TDLT2j1ExtAttrTest.J1ExtAttrCheck	exe	check-for-check
+autotest__run_v156_EXTATTR	index exits 0	TDLT2j1ExtAttrTest.J1ExtAttrCheck	exe	check-for-check
+autotest__run_v156_EXTATTR	the consumer unit has attribute refs at all (POSITIVE CONTROL for every negative below)	TDLT2j1ExtAttrTest.J1ExtAttrCheck	exe	check-for-check
+autotest__run_v156_EXTATTR	[Inject] -> InjectAttribute	TDLT2j1ExtAttrTest.J1ExtAttrCheck	exe	check-for-check
+autotest__run_v156_EXTATTR	[ExtAttr.Common.Attrs.Inject] -> InjectAttribute, name_text Inject	TDLT2j1ExtAttrTest.J1ExtAttrCheck	exe	check-for-check
+autotest__run_v156_EXTATTR	[Named('one')] -> NamedAttribute	TDLT2j1ExtAttrTest.J1ExtAttrCheck	exe	check-for-check
+autotest__run_v156_EXTATTR	[ExtAttr.Common.Attrs.Named('two')] -> NamedAttribute, name_text Named	TDLT2j1ExtAttrTest.J1ExtAttrCheck	exe	check-for-check
+autotest__run_v156_EXTATTR	[WeakRef, Tag] -> one ref each	TDLT2j1ExtAttrTest.J1ExtAttrCheck	exe	check-for-check
+autotest__run_v156_EXTATTR	[Unit.WeakRef, Unit.Named(arg)] -> one ref each	TDLT2j1ExtAttrTest.J1ExtAttrCheck	exe	check-for-check
+autotest__run_v156_EXTATTR	[InjectAttribute] -> InjectAttribute	TDLT2j1ExtAttrTest.J1ExtAttrCheck	exe	check-for-check
+autotest__run_v156_EXTATTR	[ExtAttr.Common.Attrs.InjectAttribute] -> InjectAttribute	TDLT2j1ExtAttrTest.J1ExtAttrCheck	exe	check-for-check
+autotest__run_v156_EXTATTR	eleven attribute refs in the unit, none carries a dotted name	TDLT2j1ExtAttrTest.J1ExtAttrCheck	exe	check-for-check
+autotest__run_v156_EXTATTR	the dotted constant in the argument list is a bound member-access	TDLT2j1ExtAttrTest.J1ExtAttrCheck	exe	check-for-check
+autotest__run_v156_EXTATTR	no attribute line carries a call ref	TDLT2j1ExtAttrTest.J1ExtAttrCheck	exe	check-for-check
+autotest__run_v156_EXTATTR	find-callers --name InjectAttribute = the four Inject sites	TDLT2j1ExtAttrTest.J1ExtAttrCheck	exe	check-for-check
+autotest__run_v156_EXTATTR	find-callers --name Inject = the two short-name sites	TDLT2j1ExtAttrTest.J1ExtAttrCheck	exe	check-for-check
+autotest__run_v156_EXTATTR	find-callers --name NamedAttribute = the three Named sites	TDLT2j1ExtAttrTest.J1ExtAttrCheck	exe	check-for-check
+autotest__run_v156_EXTATTR	an attribute naming no indexed class: one ref, unbound	TDLT2j1ExtAttrTest.J1ExtAttrCheck	exe	check-for-check
+autotest__run_v156_EXTATTR	control: the dotted expression in a body has exactly its old refs, no attribute ref	TDLT2j1ExtAttrTest.J1ExtAttrCheck	exe	check-for-check
+autotest__run_v156_EXTATTR	one attributes row per attribute (11)	TDLT2j1ExtAttrTest.J1ExtAttrCheck	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	VACUITY the fixture was indexed and its routines have facts rows	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of Create = 'FA,FObj'	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of Always = 'FA,pOut,Result'	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of Conditional = 'Result'	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of BothBranches = 'FA,Result'	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of EarlyExit = ''	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of ExitValue = 'Result'	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of RaisePath = 'FA'	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of TryExceptBody = ''	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of TryExceptBoth = 'FA'	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of Swallow = ''	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of TryFinally = 'FA,FB'	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of Loops = 'FB'	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of NilWrite = ''	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of SelfDot = 'FA'	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of Shadow = 'FB'	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of WithOpaque = ''	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of Partial = 'pVar'	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of Lambda = 'FB'	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of CaseNoElse = ''	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of CaseElse = 'FA'	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of AfterSwallow = 'FA'	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of OldStyle = 'Result'	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of FreeOut = 'pOut'	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of FreeOutMaybe = ''	TDLT2j1ExtC1Test.J1ExtC1Check	exe	check-for-check
+autotest__run_v156_EXTC1_mustwrites	must_writes of {0} = '{1}'	TDLT2j1ExtC1Test.J1ExtC1Check	exe	skip-arm
+autotest__run_v156_EXTC2_indirect	VACUITY the fixture was indexed	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	VACUITY indirect_edges holds rows	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	VACUITY the pass printed its counters line (DRAGLINT_INDIRECT_LOG=1)	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	M1 FOnChange:= HandleChange reaches the call FOnChange(Self) in Fire	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	M1 the edge hangs on the call ref FOnChange, line 69	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	M1 bind site = uIndA.pas 60:15, via FOnChange, resolved	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	M2 two bindings of FOnIdle give two edges from FireIdle (HandleIdleA, Self.HandleIdleB)	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	M3 GHook:= @PlainTarget (unit variable) reaches GHook(1) in FirePlain	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	M4 Fire has exactly ONE method-pointer edge (bindings of FOnIdle do not leak into FOnChange)	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	E1 FEmitter.OnChange:= HandleEvt (other unit, through the property) reaches Fire	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	E1 bind site = uIndB.pas line 54, via FEmitter.OnChange	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	E2 Button2.OnClick:= Button1Click (library event): ONE row without call site	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	T1 GCompare:= CmpAsc (function, slot typed `function(..)`) reaches GCompare(1, 2)	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	T2 GCount:= CountItems (a paren-less CALL into an Integer) is no binding	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	T2 and it is counted unproven	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	C1 RunCb(PlainOther) reaches the call ACb(2) inside RunCb	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	C2 RunCb(@PlainTarget) (line 41) reaches it too	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	C1 the edge hangs on the call ref ACb (uIndB line 30), via ACb, bound at line 40	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	C3 a callee that only stores its parameter (RunNoCall) is no caller	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	P1 RunNoCall(PlainOther) + `GHook:= ACb` inside RunNoCall reaches GHook(1) in FirePlain	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	P2 RelayCb(@PlainTarget) + RunCb(ACb) inside RelayCb (two hops) reaches ACb(2) in RunCb	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	P3 a binding that reaches a call through a copy has no extra no-call-site row	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	P4 copies do not leak into unrelated slots (Fire runs no Plain* routine)	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	D1 OnClick = Button1Click in the .dfm: ONE row, no call site, bound in the .dfm, via Button1.OnClick	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	D2 OnCreate = FormCreate on the root object, via IndForm.OnCreate	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	D3 OnPing = PanelPing on a component class OF THE INDEX reaches FOnPing(Self) in TIndPanel.Ping (by-name)	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	N1 a routine that is never bound is never a target	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	N2 a slot only set to nil (FUnbound) has no edge	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	N3 every ref_id is a call ref	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	N4 kind and confidence are the IE_KIND_* / IE_CONF_* values	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	N5 no duplicate rows	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_EXTC2_indirect	R1 a second run over a touched unit leaves the same rows (replaced, not appended)	TDLT2j1ExtC2Test.J1ExtC2Check	exe	check-for-check
+autotest__run_v156_FA2_cfg	POSITIVE CONTROL: the on-handler argument row exists	TDLT2j1Fa2CfgTest.J1Fa2CfgCheck	exe	check-for-check
+autotest__run_v156_FA2_cfg	else part: its call argument has a row	TDLT2j1Fa2CfgTest.J1Fa2CfgCheck	exe	check-for-check
+autotest__run_v156_FA2_cfg	else part with two statements: the first has a row	TDLT2j1Fa2CfgTest.J1Fa2CfgCheck	exe	check-for-check
+autotest__run_v156_FA2_cfg	else part with two statements: the second has a row	TDLT2j1Fa2CfgTest.J1Fa2CfgCheck	exe	check-for-check
+autotest__run_v156_FA2_cfg	else part: a Result assignment has a row	TDLT2j1Fa2CfgTest.J1Fa2CfgCheck	exe	check-for-check

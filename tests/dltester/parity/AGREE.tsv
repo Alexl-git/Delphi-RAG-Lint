@@ -1215,3 +1215,8 @@ autotest__run_lsp_switch_params_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_lsp_switch_vscode_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_lsp_proxy_preprocess_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_lsp_proxy_notices_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_EXTA1_facts	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_EXTATTR	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_EXTC1_mustwrites	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_EXTC2_indirect	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_FA2_cfg	e8ec05f98	PASS	PASS	exe

@@ -1,0 +1,26 @@
+VACUITY the fixture was indexed and its routines have facts rows	static+runtime	1	
+must_writes of {0} = '{1}'	static	1	SKIP-ARM not printed in the seed run
+must_writes of Create = 'FA,FObj'	runtime	1	
+must_writes of Always = 'FA,pOut,Result'	runtime	1	
+must_writes of Conditional = 'Result'	runtime	1	
+must_writes of BothBranches = 'FA,Result'	runtime	1	
+must_writes of EarlyExit = ''	runtime	1	
+must_writes of ExitValue = 'Result'	runtime	1	
+must_writes of RaisePath = 'FA'	runtime	1	
+must_writes of TryExceptBody = ''	runtime	1	
+must_writes of TryExceptBoth = 'FA'	runtime	1	
+must_writes of Swallow = ''	runtime	1	
+must_writes of TryFinally = 'FA,FB'	runtime	1	
+must_writes of Loops = 'FB'	runtime	1	
+must_writes of NilWrite = ''	runtime	1	
+must_writes of SelfDot = 'FA'	runtime	1	
+must_writes of Shadow = 'FB'	runtime	1	
+must_writes of WithOpaque = ''	runtime	1	
+must_writes of Partial = 'pVar'	runtime	1	
+must_writes of Lambda = 'FB'	runtime	1	
+must_writes of CaseNoElse = ''	runtime	1	
+must_writes of CaseElse = 'FA'	runtime	1	
+must_writes of AfterSwallow = 'FA'	runtime	1	
+must_writes of OldStyle = 'Result'	runtime	1	
+must_writes of FreeOut = 'pOut'	runtime	1	
+must_writes of FreeOutMaybe = ''	runtime	1	
