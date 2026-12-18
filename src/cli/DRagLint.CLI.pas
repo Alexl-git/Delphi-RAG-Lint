@@ -23614,7 +23614,12 @@ begin
   begin
     var ReportDir: string:= TPath.Combine(TPath.Combine(TPath.Combine(TPath.GetTempPath, 'drag-lint'), 'reports'),
       ChangeFileExt(ExtractFileName(ProjectDb), ''));
-    TDirectory.CreateDirectory(ReportDir); { raises when the folder cannot be made: no silent report-less run }
+    if not TDirectory.Exists(ReportDir) then
+      try
+        TDirectory.CreateDirectory(ReportDir); { raises when the folder cannot be made: no silent report-less run }
+      except
+        if not TDirectory.Exists(ReportDir) then raise; { a parallel run made it first }
+      end;
     OutPath:= TPath.Combine(ReportDir, 'lint-report-' + FormatDateTime('YYYYMMDD', NowLocal) + '.txt');
   end;
 
@@ -23762,7 +23767,8 @@ begin
           non-ASCII (a path can hold it) still round-trips, while the ordinary
           all-ASCII report is now byte-for-byte plain ASCII. Pinned by
           tests\autotest\run_report_encoding.ps1. }
-        WriteOutputFile(OutPath, OL.ToString);
+        { v170b REPORTDIR: the DEFAULT path is shared by every run on a same-named DB: write it via a per-run temp + move. }
+        if AArgs.Output = '' then WriteSharedOutputFile(OutPath, OL.ToString) else WriteOutputFile(OutPath, OL.ToString);
       finally
         OL.Free;
       end;

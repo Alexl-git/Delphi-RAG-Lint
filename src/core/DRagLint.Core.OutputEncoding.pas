@@ -220,6 +220,15 @@ procedure WriteOutputFile(const pPath, pText: string); overload;
 /// truncated file is never left behind to pass as a complete answer.</remarks>
 procedure WriteOutputFile(const pPath: string; const pSource: TTextSource); overload;
 
+/// <summary>WriteOutputFile for a STABLE path that concurrent runs may share (the default lint-all report
+/// in %TEMP%\drag-lint\reports\&lt;db&gt;\): the text is written to a file unique to this run (process id + tick),
+/// then moved over pPath, so two runs never open the same file and a reader never sees a half-written one.</summary>
+/// <param name="pPath">Stable target file; replaced when it exists. Its folder is created when missing.</param>
+/// <param name="pText">The document.</param>
+/// <exception cref="EInOutError">The file cannot be written or moved into place.</exception>
+/// <remarks>The move is retried briefly (a reader or a peer replacing the same file holds it for an instant);
+/// this run's temp file is always removed, a peer's is never touched.</remarks>
+procedure WriteSharedOutputFile(const pPath, pText: string);
 /// <summary>How many non-ASCII characters this run wrote as \uXXXX escapes
 /// (ascii mode only).</summary>
 /// <returns>The count; 0 when nothing was lost or the mode is not ascii.</returns>
@@ -654,6 +663,43 @@ begin
   except
     System.SysUtils.DeleteFile(pPath); { never leave a truncated document behind }
     raise;
+  end;
+end;
+
+procedure WriteSharedOutputFile(const pPath, pText: string);
+const
+  MOVE_TRIES = 50;
+  MOVE_WAIT_MS = 20;
+var
+  Folder, Temp: string;
+  Moved: Boolean;
+  Tries: Integer;
+begin
+  Folder:= ExtractFilePath(pPath);
+  if (Folder <> '') and not TDirectory.Exists(Folder) then
+  try
+    TDirectory.CreateDirectory(Folder);
+  except
+    if not TDirectory.Exists(Folder) then raise; { a peer made it first: fine }
+  end;
+  Temp:= Format('%s.%d.%d.tmp', [pPath, GetCurrentProcessId, GetTickCount64]);
+  try
+    WriteOutputFile(Temp, pText);
+    Moved:= False;
+    Tries:= 0;
+    while not Moved do
+    begin
+      Moved:= MoveFileEx(PChar(Temp), PChar(pPath), MOVEFILE_REPLACE_EXISTING);
+      Inc(Tries);
+      if not Moved then
+      begin
+        if Tries >= MOVE_TRIES then
+          raise EInOutError.CreateFmt('cannot replace %s (error %d)', [pPath, GetLastError]);
+        Sleep(MOVE_WAIT_MS);
+      end;
+    end;
+  finally
+    System.SysUtils.DeleteFile(Temp); { no-op once moved }
   end;
 end;
 procedure WarnLossyOnce;
