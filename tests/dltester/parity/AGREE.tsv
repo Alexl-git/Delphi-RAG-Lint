@@ -1417,3 +1417,6 @@ autotest__run_lint_project_db_resolution	e8ec05f98	PASS	PASS	exe
 autotest__run_lint_library_unit_project_rules_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_library_readiness	e8ec05f98	PASS	PASS	exe
 autotest__run_lint_tree_compile_probe	e8ec05f98	PASS	PASS	exe
+autotest__run_fieldrepo_lookup_local	800d30ec5	PASS	PASS	exe
+autotest__run_fieldrepo_lookup_source	800d30ec5	PASS	PASS	exe
+autotest__run_fieldrepo_ormgen_run	800d30ec5	PASS	PASS	exe

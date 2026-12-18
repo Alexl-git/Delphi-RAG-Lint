@@ -3,9 +3,9 @@ run_featuregen_tests.ps1	DLT.T4e2.FeaturegenTests	5
 run_fieldrepo_editor.ps1	DLT.T4e2.FieldrepoEditor	15
 run_fieldrepo_fbconn.ps1	DLT.T4e2.FieldrepoFbconn	5
 run_fieldrepo_lookup_layer.ps1	DLT.T4e2.FieldrepoLookupLayer	16
-run_fieldrepo_lookup_local.ps1	DLT.T4e2.FieldrepoLookupLocal	12
-run_fieldrepo_lookup_source.ps1	DLT.T4e2.FieldrepoLookupSource	13
 run_fieldrepo_model.ps1	TWINNED	TDLT4e2FieldrepoModelTest DELETED 1.70 TESTCONVE (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 20 of 20)
+run_fieldrepo_lookup_local.ps1	DLT.T4e2.FieldrepoLookupLocal	12 DELETED 1.70 TESTCONVAT (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: the runner needs no engine, so tier2-table\expected-load.txt was mutated: runner and twin both fail C2 tier2-table, 1 of 12)
+run_fieldrepo_lookup_source.ps1	DLT.T4e2.FieldrepoLookupSource	13 DELETED 1.70 TESTCONVAT (exe-mode AGREE PASS/PASS, same engine; the runner's 6 checks are the twin's last 6 tests, the first 7 tests are its inline gates; RED: stub engine fails 10 of 13, the runner stops at 'fixture index was not built')
 run_v156_ANCDFM.ps1	DLT.T4e2.V156Ancdfm	17
 run_v156_GCPM.ps1	DLT.T4e2.V156Gcpm	13
 run_v156_LIN1.ps1	DLT.T4e2.V156Lin1	8
