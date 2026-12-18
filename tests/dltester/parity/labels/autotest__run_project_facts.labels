@@ -1,0 +1,22 @@
+V Win64 Release report exits 0	static+runtime	1	
+T1 <*> is ON, set by <*>	static+runtime	5	
+T1 <*> is NOT on for Win64 Release	static+runtime	3	
+T1 a builtin is attributed to builtin (win64)	static+runtime	1	
+T3 the notice fires and names EurekaLog	static+runtime	1	
+T5 exe output is the LAST group that sets it (Cfg_2_Win64)	static+runtime	1	
+T5 dcu output falls back to Base	static+runtime	1	
+T5 packages come from Base_Win64 (rtl;vcl)	static+runtime	1	
+T5 all four imports are listed	static+runtime	1	
+T2 <*> is ON for Win32 Debug	static+runtime	3	
+T2 <*> is NOT on for Win32 Debug	static+runtime	3	
+T4 no post-processor notice where EurekaLog is not ON	static+runtime	1	
+P1 CONTROL EUREKALOG is ON in the control project too	static+runtime	1	
+P1 CONTROL with EurekaLog7.targets imported there is no notice	static+runtime	1	
+T6 --json carries EUREKALOG with source Base_Win64	static+runtime	1	
+T6 --json carries the notice	static+runtime	1	
+T6 --json imports have kinds	static+runtime	1	
+T7 --db lists uLog.pas as referencing ExceptionLog7	static+runtime	1	
+T7b and not uPlain.pas	static+runtime	1	
+T7c --json referenced_by.EurekaLog has one entry	static+runtime	1	
+T8 a missing --dproj exits 2 (got <*>)	static+runtime	1	
+T8 a missing --db exits 2 (got <*>)	static+runtime	1	

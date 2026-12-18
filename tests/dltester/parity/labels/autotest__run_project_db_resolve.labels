@@ -1,0 +1,34 @@
+Alpha.dproj exits 0	static+runtime	1	
+Alpha.dproj resolves to Alpha.sqlite	static+runtime	1	
+Beta.dproj exits 0	static+runtime	1	
+Beta.dproj resolves to its OWN db, not the first section in the folder	static+runtime	1	
+the folder section (Union) did not capture either project	static+runtime	1	
+unmatched project exits 2	static+runtime	1	
+unmatched project prints NO db on stdout	static+runtime	1	
+unmatched project does NOT fall back to the folder section db	static+runtime	1	
+unmatched project explains itself on stderr	static+runtime	1	
+doubly-claimed project exits 2	static+runtime	1	
+doubly-claimed project prints NO db on stdout	static+runtime	1	
+doubly-claimed project names BOTH claiming sections	static+runtime	1	
+doubly-claimed project refuses rather than picking one	static+runtime	1	
+match survives case differences and a ".." segment	static+runtime	1	
+read: shared-folder .pas resolves to the ACTIVE project db FIRST	static+runtime	1	
+read: the SAME .pas follows the active project when it changes	static+runtime	1	
+read: the folder db is KEPT as a fallback entry, not replaced	static+runtime	1	
+read: with NO active project it falls back to the folder db alone	static+runtime	1	
+read: a file outside the active project still yields the project db	static+runtime	1	
+read: outside file with no active project yields nothing (no bogus match)	static+runtime	1	
+read: an ambiguous active project falls back to the folder db, not a refusal	static+runtime	1	
+membership fixture: both project DBs were built	static+runtime	1	
+membership: the db that CONTAINS the file leads, even when the other project is active	static+runtime	1	
+membership: and symmetrically the other way round	static+runtime	1	
+membership tie: a file in BOTH dbs resolves to the ACTIVE project (PB)	static+runtime	1	
+membership tie: same file, other project active, other db (PA)	static+runtime	1	
+membership: with NO db containing the file, the active-project order is unchanged	static+runtime	1	
+membership: reordering is a permutation -- no candidate is dropped	static+runtime	1	
+6d fixture: PD.sqlite starts as a ROLLBACK journal (delete)	static+runtime	1	
+6d fixture: PB.sqlite (written by the real indexer) starts as WAL	static+runtime	1	
+6d control: the probe RAN on PD -- the rollback-journal db that holds the file leads over the active project	static+runtime	1	
+6d: probing a rollback-journal db leaves it a rollback journal (was: delete -> wal)	static+runtime	1	
+6d: probing a WAL db leaves it WAL (the direction the "drop the param" fix would break)	static+runtime	1	
+--json emits an object with section + db	static+runtime	1	

@@ -3,7 +3,7 @@ run_v151_NARROW_narrow_param.ps1	TWINNED	DLT.T4fs9.V151NarrowNarrowParam DELETED
 run_usages_json_alias.ps1	TWINNED	DLT.T4fs9.UsagesJsonAlias DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v152_BK-TAILS-ENG.ps1	TWINNED	DLT.T4fs9.V152BkTailsEng DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_shared_marker_unjudged.ps1	TWINNED	DLT.T4fs9.SharedMarkerUnjudged DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
-run_readonly_verbs.ps1	TWINNED	DLT.T4fs9.ReadonlyVerbs
+run_readonly_verbs.ps1	TWINNED	DLT.T4fs9.ReadonlyVerbs DELETED 1.70.1 TESTCONVBH (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 90 of 90)
 run_resolver_stamp_absent_is_stale.ps1	TWINNED	DLT.T4fs9.ResolverStampAbsentIsStale	18 labels DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_schema_semantics.ps1	TWINNED	DLT.T4fs9.SchemaSemantics	13 labels (loop labels aggregate over the 8 vocabularies) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_register_project_guard.ps1	TWINNED	DLT.T4fs9.RegisterProjectGuard	17 labels DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)

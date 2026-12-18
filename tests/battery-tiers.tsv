@@ -378,8 +378,6 @@ tests/autotest/run_plugin_dbresolver_shared.ps1	release	default: fast (2.0 s)	2.
 tests/autotest/run_plugin_help_line.ps1	release	default: fast (3.0 s)	3.0
 tests/autotest/run_plugin_library_timeout_guard.ps1	release	default: fast (1.7 s)	1.7
 tests/autotest/run_pp_profile_in_guard.ps1	release	default: fast (2.7 s)	2.7
-tests/autotest/run_project_db_resolve.ps1	release	default: fast (14.9 s)	14.9
-tests/autotest/run_project_facts.ps1	release	default: fast (5.5 s)	5.5
 tests/autotest/run_prop_access_migrate.ps1	release	default: fast (8.3 s)	8.3
 tests/autotest/run_prop_decl_type.ps1	release	default: fast (10.9 s)	10.9
 tests/autotest/run_proptree_ancestor_climb.ps1	release	default: fast (8.4 s)	8.4
@@ -389,8 +387,6 @@ tests/autotest/run_publish_release_guard.ps1	weekly	rule slow: 60.3 s >= 20 s	60
 tests/autotest/run_purity_emit.ps1	release	default: fast (6.1 s)	6.1
 tests/autotest/run_purity_model.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_q2rules.ps1	weekly	rule slow: 20.6 s >= 20 s	20.6
-tests/autotest/run_query_name_like.ps1	weekly	rule realdb: needs a real project or library DB	5.8
-tests/autotest/run_readonly_concurrency_guard.ps1	weekly	rule slow: 36.0 s >= 20 s	36.0
 tests/autotest/run_receiver_match.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_reconcile_report_inc_and_listed_library.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_recv_agreed_visible.ps1	release	default: fast (5.7 s)	5.7
@@ -933,9 +929,7 @@ tests/autotest/run_convert_glyph_strip.ps1	release	default: fast (19.0 s)	19.0
 tests/autotest/run_ifdef_undefined_symbol.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_marker_span.ps1	weekly	rule slow: 23.1 s >= 20 s	23.1
 tests/autotest/run_platform_divergent_define.ps1	release	default: fast (11.3 s)	11.3
-tests/autotest/run_pp_directives.ps1	release	default: fast (7.2 s)	7.2
 tests/autotest/run_readonly_then_writer_same_process.ps1	release	default: fast (11.1 s)	11.1
-tests/autotest/run_readonly_verbs.ps1	weekly	rule slow: 23.4 s >= 20 s	23.4
 tests/autotest/run_regen_verify_exit_codes.ps1	release	default: fast (3.7 s)	3.7
 tests/autotest/run_shared_unit_scope.ps1	weekly	rule lintall: lint-all with extra rules, 16.1 s >= 15 s	16.1
 tests/autotest/run_v151_DFMA_form_rules.ps1	weekly	rule slow: 35.0 s >= 20 s	35.0

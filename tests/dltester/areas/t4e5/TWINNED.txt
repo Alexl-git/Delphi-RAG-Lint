@@ -7,7 +7,7 @@ run_index_all_project_version.ps1 -> DLT.T4e5.IndexAllProjectVersion   (22 tests
 run_index_stage_list_facts_inherited.ps1 -> DLT.T4e5.IndexStageListFactsInherited   (9 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 6 of 9)
 run_lint_project_scope.ps1 -> DLT.T4e5.LintProjectScope   (13 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 9 of 13)
 run_platform_divergent_define.ps1 -> DLT.T4e5.PlatformDivergentDefine   (16 tests)
-run_pp_directives.ps1 -> DLT.T4e5.PpDirectives   (14 tests)
+run_pp_directives.ps1 -> DLT.T4e5.PpDirectives   (14 tests) DELETED 1.70 TESTCONVBH (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 14 of 14)
 run_reconcile_apply_refuses_inc_files.ps1 -> DLT.T4e5.ReconcileApplyRefusesInc   (6 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 4 of 6)
 run_reconcile_apply_writes_relative_paths.ps1 -> DLT.T4e5.ReconcileApplyWritesRelativePaths   (8 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 6 of 8)
 run_shared_unit_scope.ps1 -> DLT.T4e5.SharedUnitScope   (16 tests)

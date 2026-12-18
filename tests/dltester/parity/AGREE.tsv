@@ -1181,3 +1181,7 @@ autotest__run_fieldrepo_constgen	e8ec05f98	PASS	PASS	exe
 autotest__run_fieldrepo_calcgen	e8ec05f98	PASS	PASS	exe
 autotest__run_fieldrepo_dfmread	e8ec05f98	PASS	PASS	exe
 autotest__run_fieldrepo_dfmwrite	e8ec05f98	PASS	PASS	exe
+autotest__run_project_db_resolve	e8ec05f98	PASS	PASS	exe
+autotest__run_project_facts	e8ec05f98	PASS	PASS	exe
+autotest__run_query_name_like	e8ec05f98	PASS	PASS	exe
+autotest__run_readonly_concurrency_guard	e8ec05f98	PASS	PASS	exe
