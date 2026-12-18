@@ -24567,7 +24567,8 @@ begin
   begin
     Store:= TSQLiteSymbolStore.Create(DbPath);
     Store.Migrate;
-    TCompileChecker.InsertFindings(Store, Res.Findings);
+    { 1.70 HINTS: replaces the stored rows of the units this compile covered (see InsertFindings). }
+    TCompileChecker.InsertFindings(Store, Res.Findings, FullTarget);
   end;
 
   Fmt:= LowerCase(AArgs.Format);

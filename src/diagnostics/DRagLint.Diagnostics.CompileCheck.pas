@@ -128,12 +128,23 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function ParseLine(const ALine: string; out AFinding: TCompilerFinding): Boolean;
-      /// <summary>Persists findings into the symbol DB, resolving each finding's
-      /// path to a files.id where it is indexed (NULL file_id otherwise).</summary>
-      /// <param name="AStore">Open symbol store to insert into.</param>
-      /// <param name="AFindings">Findings to persist.</param>
+      /// <summary>Stores the findings of ONE compile of ATarget in the symbol DB, replacing what that compile
+      /// superseded: the stored rows of every unit it compiled are deleted before its findings are inserted, so
+      /// `query hints` shows what the last build said, not every build since the first (1.70 lane HINTS).</summary>
+      /// <param name="AStore">Open symbol store to write into.</param>
+      /// <param name="AFindings">The normalised findings of the compile.</param>
+      /// <param name="ATarget">The compiled .dproj / .dpr / .dpk / .pas, as handed to Run.</param>
       /// <remarks>
-      /// <!-- drag-lint:auto BEGIN -->
+      /// Scope is PER UNIT, not per project: an incremental Make recompiles only units whose DCU is out of date,
+      /// so a unit it skipped printed nothing and its stored warnings and hints are still true. The units whose
+      /// rows are replaced: (1) ATarget itself, (2) every file that has a finding in AFindings, (3) only when the
+      /// compile reported no Error / Fatal and ATarget is a project (.dproj / .dpr / .dpk): every file that holds a
+      /// stored Error / Fatal -- such a unit had no DCU, so a successful build of the project recompiled it clean
+      /// (the project DB is the project's compile closure). A failed compile (including the unread-failure DLX0001)
+      /// never widens: dcc stops at the first failing unit, so later units were not reached and their rows stay.
+      /// A unit of a single .pas compile-check that is not the target keeps its stored error until a project
+      /// compile or refresh-findings covers it. Only indexed files are replaced (rows are cleared by file_id);
+      /// a finding whose path is not indexed is stored with a NULL file_id and kept once by the idempotent insert.      /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoCompileCheck (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
       /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.InsertCompilerFinding</para>
       /// <para>Pure</para>
@@ -144,7 +155,7 @@ type
       /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.ResolveIdeLibraryPath"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      class procedure InsertFindings(const AStore: ISymbolStore; const AFindings: TArray<TCompilerFinding>);
+      class procedure InsertFindings(const AStore: ISymbolStore; const AFindings: TArray<TCompilerFinding>; const ATarget: string);
     private
       /// <summary>Resolve IDE library paths for a given platform from the registry,
       /// minimized to compiled-DCU dirs (deduped and existence-filtered) to fit the
@@ -687,21 +698,40 @@ begin
   end;
 end; // function
 
-class procedure TCompileChecker.InsertFindings(const AStore: ISymbolStore; const AFindings: TArray<TCompilerFinding>);
+class procedure TCompileChecker.InsertFindings(const AStore: ISymbolStore; const AFindings: TArray<TCompilerFinding>; const ATarget: string);
 var
-  F     : TCompilerFinding;
-  FileId: Int64           ;
-  Rec   : TCompilerFinding;
+  F       : TCompilerFinding           ;
+  FileId  : Int64                      ;
+  Recs    : TArray<TCompilerFinding>   ;
+  I       : Integer                    ;
+  HasError: Boolean                    ;
+  Ext     : string                     ;
+  Covered : TDictionary<Int64, Boolean>;
 begin
-  for F in AFindings do
-  begin
-    Rec:= F;
-    // Attempt to resolve file_id from the indexed files table.
-    FileId:= AStore.FindFileIdByPath(F.RawPath);
-    if FileId > 0 then Rec.FileId:= FileId  // dl:ok ifthen-to-if-expression@794b -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-    else Rec.FileId:= -1; // not indexed; store with NULL file_id
-    AStore.InsertCompilerFinding(Rec);
-  end;
+  SetLength(Recs, Length(AFindings));
+  HasError:= False;
+  Covered:= TDictionary<Int64, Boolean>.Create;
+  try
+    FileId:= AStore.FindFileIdByPath(ATarget);
+    if FileId > 0 then Covered.AddOrSetValue(FileId, True);
+    for I:= 0 to High(AFindings) do
+    begin
+      F:= AFindings[I];
+      if SameText(F.Severity, 'Error') or SameText(F.Severity, 'Fatal') then HasError:= True;
+      // Resolve file_id from the indexed files table; -1 stores a NULL file_id (not indexed).
+      FileId:= AStore.FindFileIdByPath(F.RawPath);
+      F.FileId:= if FileId > 0 then FileId else -1;
+      if FileId > 0 then Covered.AddOrSetValue(FileId, True);
+      Recs[I]:= F;
+    end;
+    Ext:= LowerCase(ExtractFileExt(ATarget));
+    if (not HasError) and ((Ext = '.dproj') or (Ext = '.dpr') or (Ext = '.dpk')) then
+      for FileId in AStore.FileIdsWithCompilerErrors do Covered.AddOrSetValue(FileId, True);
+    for FileId in Covered.Keys do AStore.ClearCompilerFindingsForFile(FileId);
+  finally
+    Covered.Free;
+  end; // try
+  for F in Recs do AStore.InsertCompilerFinding(F);
 end;
 
 end.

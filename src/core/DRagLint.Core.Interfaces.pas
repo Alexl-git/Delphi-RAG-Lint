@@ -2393,6 +2393,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ClearCompilerFindingsForFile(AFileId: Int64);
+    /// <summary>The indexed files that hold at least one stored Error or Fatal compiler finding (1.70 lane HINTS).
+    /// A unit with an error has no up-to-date DCU, so the next successful compile of its project recompiled it:
+    /// compile-check uses this list to clear such rows once the error is fixed.</summary>
+    /// <returns>Distinct files.id values; rows with a NULL file_id (unindexed paths) are not listed.</returns>
+    function FileIdsWithCompilerErrors: TArray<Int64>;
     /// <summary>Stamps files.last_compiled_unix for one file (Unix seconds).</summary>
     /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
     /// <param name="AUnix"><!-- drag-lint:auto type -->Int64</param>
