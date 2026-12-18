@@ -1,0 +1,17 @@
+A0 control: Assign (C.Count := 5) on the setter line [w]	static+runtime	1	
+A1 Inc(C.Count): Bump on the setter line [w]	static+runtime	1	
+A2 Take(C.Count) out argument: OutIt on the setter line [w]	static+runtime	1	
+A3 NEGATIVE: the read in Look is not on the setter line	static+runtime	1	
+A4 usages --rw --name SetCount: writers Assign,Bump,OutIt; no reader	static+runtime	1	
+A5 control: property Count Used in: Bump [w], Look [r]	static+runtime	1	
+B0 control: CLI scope project lists the project call (uMain)	static+runtime	1	
+B1 CLI scope project: no library row, library db not read	static+runtime	1	
+B2 control: a library db asked alone still answers	static+runtime	1	
+B3 control: LSP references (usagesScope=project) list the project call	static+runtime	1	
+B4 LSP references (usagesScope=project): no library location	static+runtime	1	
+B5 control: draglint/usages scope project lists the project call	static+runtime	1	
+B6 draglint/usages scope project: no library row	static+runtime	1	
+C0 control: Top and Leaf present	static+runtime	1	
+C1 Root.Remove(Leaf) does not walk TBag.Remove (no Bogus)	static+runtime	1	
+C2 K.Fill(Root) walks the inherited THelper.Fill (Good)	static+runtime	1	
+C3 K.Fill(Root) does not walk the unrelated TOther.Fill (no Wrong)	static+runtime	1	

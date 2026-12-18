@@ -35,14 +35,12 @@ $Reported = @(
   'run_no_manifest_warning.ps1'               # 1.52.2: tests the absent-manifest warning itself, on its own bare engine copy
   # 152 DDFIX review: the phrase names something other than the engine's manifest, or the guard builds its own engine copies.
   'run_v152_BK-GATE.ps1'       # 'no manifest/DB knows' is about PROJECT membership, not the exe-side drag-lint.json
-  'run_v152_BK-TAILS-LSP.ps1'  # runs from its scratch dir so no CWD .drag-lint.json is walked; never reads the exe-side manifest
   'run_ref_type_rules.ps1'     # v162 INT3: TESTINFRA3 -RequireConfig FAILS loudly when the engine folder has no drag-lint.json; the phrase is the failure message, the guard needs the real manifest by design
   # 1.66 COLLECTOR review: three match only the repo verbs' --no-manifest FLAG (the run manifest a repo rewrite
   # writes), not the exe-side drag-lint.json; two already run their own bare engine copy.
   'run_docs_sync_guard.ps1'                    # '--no-manifest' in the gen-orm-tests flag table (run manifest flag)
   'run_v166_ORMT2_B.ps1'                       # M8 tests the repo --no-manifest run-manifest flag, not the engine manifest
   'run_flag_verb_map.ps1'                      # names '--no-manifest' in its no-TArgs-field flag list; source scan + `--help` only (help text reads no config)
-  'run_v166_GH31.ps1'                          # copies exe + dlls into WorkDir\engine (no drag-lint.json) and runs that bare copy
   # 1.67 FIXWAVE review: six guards flagged by the phrase; each reviewed, none needs Get-HermeticEngine.
   'run_cond_select_guard.ps1'      # builds its OWN planted engine folder WITHOUT the source manifest (check I1 asserts that)
   'run_cond_select.ps1'            # ManifestGuard.ps1 refuses a manifest that names real DBs; the phrase is the refusal advice

@@ -17,9 +17,9 @@ run_purity_proc_type_call.ps1 -> DLT.T4bs2.PurityProcTypeCall   (17 tests, 1:1) 
 run_purity_symbol_lookup_cost.ps1 -> DLT.T4bs2.PuritySymbolLookupCost   (7 tests, 1:1; wall-clock threshold 0.15 ms per lookup, as in the runner) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 6 of 7)
 run_purity_unit_qualified_write.ps1 -> DLT.T4bs2.PurityUnitQualifiedWrite   (7 tests, 1:1) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 7 of 7)
 run_qcli_142_guard.ps1 -> DLT.T4bs2.Qcli142Guard   (17 tests, 1:1; hermetic engine) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 17 of 17)
-run_raise_handle_refs.ps1 -> DLT.T4bs2.RaiseHandleRefs   PARTIAL (17 of 18 recorded checks: arms A, B, C, E; NOT twinned: arm F (ask exception-paths needs Graphviz dot; the runner is RED on the lane engine for exactly that reason, see below) and arm D (-BaselineExe, never run by default))
+run_raise_handle_refs.ps1 -> DLT.T4bs2.RaiseHandleRefs   (check-for-check, labels in parity\labels\autotest__run_raise_handle_refs.labels) DELETED 1.70 TESTCONVL (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 18 of 23)
 
-RUNNER-RED: run_raise_handle_refs.ps1 on the 1.66.0-alpha lane engine: 17 PASS / 1 FAIL ("F. the chart answered for all four targets"), cause = environment, not engine: Graphviz dot.exe is not installed on this machine / lane (ask-report lists 8 places it looked). The twin covers the 17 passing checks.
+1.70 TESTCONVL: arm F (ask exception-paths) is now twinned too (DRAGLINT_DOT set from DLT.DotExe for the call); the earlier runner RED on the 1.66 lane engine was the missing Graphviz of that machine. Arm D (-BaselineExe) never runs by default and has no recorded check.
 SKIP-ONLY: none.
-UNTWINNED: none (arm F and D of run_raise_handle_refs: blocked -- handed to 4F; see s2\REDESIGN.txt).
+ARM-D: the optional -BaselineExe zero-diff arm of run_raise_handle_refs is not part of the default run and has no recorded check.
 TWIN INTERNALS: every engine call is a spawned engine (DLT.T3s1.Common TT3); scratch only via TC4Fx; env vars (DRAGLINT_RENAME_TEST_UNGATED, DRAGLINT_PROFILE) are set around the spawn and cleared in finally.

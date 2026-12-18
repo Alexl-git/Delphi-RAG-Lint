@@ -1,0 +1,72 @@
+autotest__run_v166_GH31	control: index keeps the warning	TDLT170lV166Gh31Test.T1V166Gh31Check	exe	check-for-check
+autotest__run_v166_GH31	<*>: no manifest warning	TDLT170lV166Gh31Test.T1V166Gh31Check	exe	check-for-check
+autotest__run_v166_GH31	control: lint keeps the warning	TDLT170lV166Gh31Test.T1V166Gh31Check	exe	check-for-check
+autotest__run_v166_GH31	control: lint-all keeps the warning	TDLT170lV166Gh31Test.T1V166Gh31Check	exe	check-for-check
+autotest__run_v152_TAILS-ENG2	G0 sanity: six Side receivers read back	TDLT170lV152TailsEng2Test.T1V152TailsEng2Check	exe	check-for-check
+autotest__run_v152_TAILS-ENG2	G1 var B:= M[K] (TMyMap<string, TBranch> parameter) -> B.Side binds	TDLT170lV152TailsEng2Test.T1V152TailsEng2Check	exe	check-for-check
+autotest__run_v152_TAILS-ENG2	G2 var D:= Mp[K] (Mp an inline TMyMap<string, TBranch>) -> D.Side binds	TDLT170lV152TailsEng2Test.T1V152TailsEng2Check	exe	check-for-check
+autotest__run_v152_TAILS-ENG2	G3 var C:= L[0] (TBranchList, non-generic own default) -> C.Side binds	TDLT170lV152TailsEng2Test.T1V152TailsEng2Check	exe	check-for-check
+autotest__run_v152_TAILS-ENG2	G4 control: written type var W: TBranch:= M[K] binds	TDLT170lV152TailsEng2Test.T1V152TailsEng2Check	exe	check-for-check
+autotest__run_v152_TAILS-ENG2	G5 negative: TMyMap<TBranch, string>[K] is a string -- K.Side unbound	TDLT170lV152TailsEng2Test.T1V152TailsEng2Check	exe	check-for-check
+autotest__run_v152_TAILS-ENG2	G6 negative: TKeyMap<string, TBranch> default answers K = string -- Q.Side unbound	TDLT170lV152TailsEng2Test.T1V152TailsEng2Check	exe	check-for-check
+autotest__run_v152_TAILS-ENG2	P1 MsgToString called only under an inactive {$IFDEF} in UCaller -> silent	TDLT170lV152TailsEng2Test.T1V152TailsEng2Check	exe	check-for-check
+autotest__run_v152_TAILS-ENG2	P2 control: OnlyHere (own unit only) fires	TDLT170lV152TailsEng2Test.T1V152TailsEng2Check	exe	check-for-check
+autotest__run_v152_TAILS-ENG2	P3 control: InComment (other unit names it only in a plain comment) fires	TDLT170lV152TailsEng2Test.T1V152TailsEng2Check	exe	check-for-check
+autotest__run_v152_TAILS-ENG2	S1 App2 reaches UShared via DCC_UnitSearchPath only -> UsedOnlyByApp2 withheld	TDLT170lV152TailsEng2Test.T1V152TailsEng2Check	exe	check-for-check
+autotest__run_v152_TAILS-ENG2	S2 stderr names the unindexed peer App2	TDLT170lV152TailsEng2Test.T1V152TailsEng2Check	exe	check-for-check
+autotest__run_v152_TAILS-ENG2	S3 control: no search path to App1 -> UsedOnlyByApp2 fires, no peer line	TDLT170lV152TailsEng2Test.T1V152TailsEng2Check	exe	check-for-check
+autotest__run_reconcile	reconcile exits 0	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	missing uHelper	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	missing uFoo_OLD	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	extra uOrphan	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	stale uFoo_OLD	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	stale names using unit	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	dry-run wrote nothing	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	stale uData_20240101	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	apply exits 0	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	dpr backup made	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	dproj backup made	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	dpr now has uHelper	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	dpr now has uFoo_OLD	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	dproj has uHelper ref	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	reapply 0 missing	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	uOrphan untouched	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	json has missing array	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	json has stale array	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	json parses	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	brace-comment apply exits 0	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	brace comment intact	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	brace test: uHelper added	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	brace comment not split	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	coh: uForm.pas absent pre-reconcile	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	coh: uForm.dfm absent pre-reconcile	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	coh: uMain.pas present pre-reconcile	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	coh: reconcile --db exits 0	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	coh: coherence line incoherent>=1	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	coh: uForm.pas now indexed	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	coh: uForm.dfm now indexed	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	coh: uMain.pas still indexed	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	coh: no App.dpr.bak (no --apply)	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	coh: --json parses as one object	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	coh: json coherence.incoherent>=1	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	coh: json still has missing/stale	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	no-db: exits 0	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	no-db: no coherence line	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_reconcile	no-db: no stray drag-lint.sqlite	TDLT170lReconcileTest.T1ReconcileCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-LSP	A0 control: Assign (C.Count := 5) on the setter line [w]	TDLT170lV152BkTailsLspTest.T1V152BkTailsLspCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-LSP	A1 Inc(C.Count): Bump on the setter line [w]	TDLT170lV152BkTailsLspTest.T1V152BkTailsLspCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-LSP	A2 Take(C.Count) out argument: OutIt on the setter line [w]	TDLT170lV152BkTailsLspTest.T1V152BkTailsLspCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-LSP	A3 NEGATIVE: the read in Look is not on the setter line	TDLT170lV152BkTailsLspTest.T1V152BkTailsLspCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-LSP	A4 usages --rw --name SetCount: writers Assign,Bump,OutIt; no reader	TDLT170lV152BkTailsLspTest.T1V152BkTailsLspCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-LSP	A5 control: property Count Used in: Bump [w], Look [r]	TDLT170lV152BkTailsLspTest.T1V152BkTailsLspCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-LSP	B0 control: CLI scope project lists the project call (uMain)	TDLT170lV152BkTailsLspTest.T1V152BkTailsLspCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-LSP	B1 CLI scope project: no library row, library db not read	TDLT170lV152BkTailsLspTest.T1V152BkTailsLspCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-LSP	B2 control: a library db asked alone still answers	TDLT170lV152BkTailsLspTest.T1V152BkTailsLspCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-LSP	B3 control: LSP references (usagesScope=project) list the project call	TDLT170lV152BkTailsLspTest.T1V152BkTailsLspCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-LSP	B4 LSP references (usagesScope=project): no library location	TDLT170lV152BkTailsLspTest.T1V152BkTailsLspCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-LSP	B5 control: draglint/usages scope project lists the project call	TDLT170lV152BkTailsLspTest.T1V152BkTailsLspCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-LSP	B6 draglint/usages scope project: no library row	TDLT170lV152BkTailsLspTest.T1V152BkTailsLspCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-LSP	C0 control: Top and Leaf present	TDLT170lV152BkTailsLspTest.T1V152BkTailsLspCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-LSP	C1 Root.Remove(Leaf) does not walk TBag.Remove (no Bogus)	TDLT170lV152BkTailsLspTest.T1V152BkTailsLspCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-LSP	C2 K.Fill(Root) walks the inherited THelper.Fill (Good)	TDLT170lV152BkTailsLspTest.T1V152BkTailsLspCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-LSP	C3 K.Fill(Root) does not walk the unrelated TOther.Fill (no Wrong)	TDLT170lV152BkTailsLspTest.T1V152BkTailsLspCheck	exe	check-for-check

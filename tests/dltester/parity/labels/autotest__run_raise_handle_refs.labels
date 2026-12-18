@@ -1,0 +1,22 @@
+index exits 0	static+runtime	1	
+A. rows equal RaiseHandle.expected.tsv (<*> expected, <*> actual)	static+runtime	1	
+B. control: the compare FAILS against the expected set minus one line	static+runtime	1	
+B. kind '<*>' has a non-zero row count	static+runtime	5	
+C. no raise/handle row in the try..finally-only routine (incl. Exception.Create not raised)	static+runtime	1	
+C. the handler variable E is never a handle row	static+runtime	1	
+C. try..finally emits no handle-all	static+runtime	1	
+E. usages --json parses	static+runtime	1	
+E. usages EFoo: raises = 1 (line 44)	static+runtime	1	
+E. usages EFoo: handles = 3 (lines 73, 109, 134)	static+runtime	1	
+E. the raise row is not counted as a call	static+runtime	1	
+E. control: the co-located read rows stay in reads (44, 83)	static+runtime	1	
+E. text usages prints raises/handles counts	static+runtime	1	
+F. the chart answered for all four targets	static+runtime	1	
+F. qualified raise is a raise site (Raises=1, EArgumentException, Dropped=0)	static+runtime	1	
+F. SimpleRaise: Raises=3 at 44,46,47, Dropped=0	static+runtime	1	
+F. HandlerShapes: Handles=4 at 65,67,68,73, Dropped=0 (handle rows are not dropped candidates)	static+runtime	1	
+F. ReraiseAt: Dropped=2 (E: EFoo, EFoo.Create not raised)	static+runtime	1	
+F. index stats: Candidates=19 Raise=4 Handle=6 Dropped=9	static+runtime	1	
+D. baseline index exits 0	static	1	SKIP-ARM not printed in the seed run
+D. existing kinds identical to the baseline engine (<*> rows)	static	1	SKIP-ARM not printed in the seed run
+D. fallback (pre-facts DB): source classification, IndexRaise=3 IndexDropped=10, qualified raise missed	static	1	SKIP-ARM not printed in the seed run

@@ -193,3 +193,25 @@ autotest__run_plugin_savenotifier_queued	the AfterSave fallback calls QueueFileR
 autotest__run_plugin_savenotifier_queued	the fallback builds the shared file job	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	none	check-for-check
 autotest__run_plugin_savenotifier_queued	the fallback enqueues onto the job queue	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	none	check-for-check
 autotest__run_plugin_savenotifier_queued	the fallback reads the exit code in OnDone	TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck	none	check-for-check
+autotest__run_raise_handle_refs	index exits 0	TDLT4bs2RaiseHandleRefsTest.T1RaiseHandleRefsCheck	exe	check-for-check
+autotest__run_raise_handle_refs	A. rows equal RaiseHandle.expected.tsv (<*> expected, <*> actual)	TDLT4bs2RaiseHandleRefsTest.T1RaiseHandleRefsCheck	exe	check-for-check
+autotest__run_raise_handle_refs	B. control: the compare FAILS against the expected set minus one line	TDLT4bs2RaiseHandleRefsTest.T1RaiseHandleRefsCheck	exe	check-for-check
+autotest__run_raise_handle_refs	B. kind '<*>' has a non-zero row count	TDLT4bs2RaiseHandleRefsTest.T1RaiseHandleRefsCheck	exe	check-for-check
+autotest__run_raise_handle_refs	C. no raise/handle row in the try..finally-only routine (incl. Exception.Create not raised)	TDLT4bs2RaiseHandleRefsTest.T1RaiseHandleRefsCheck	exe	check-for-check
+autotest__run_raise_handle_refs	C. the handler variable E is never a handle row	TDLT4bs2RaiseHandleRefsTest.T1RaiseHandleRefsCheck	exe	check-for-check
+autotest__run_raise_handle_refs	C. try..finally emits no handle-all	TDLT4bs2RaiseHandleRefsTest.T1RaiseHandleRefsCheck	exe	check-for-check
+autotest__run_raise_handle_refs	E. usages --json parses	TDLT4bs2RaiseHandleRefsTest.T1RaiseHandleRefsCheck	exe	check-for-check
+autotest__run_raise_handle_refs	E. usages EFoo: raises = 1 (line 44)	TDLT4bs2RaiseHandleRefsTest.T1RaiseHandleRefsCheck	exe	check-for-check
+autotest__run_raise_handle_refs	E. usages EFoo: handles = 3 (lines 73, 109, 134)	TDLT4bs2RaiseHandleRefsTest.T1RaiseHandleRefsCheck	exe	check-for-check
+autotest__run_raise_handle_refs	E. the raise row is not counted as a call	TDLT4bs2RaiseHandleRefsTest.T1RaiseHandleRefsCheck	exe	check-for-check
+autotest__run_raise_handle_refs	E. control: the co-located read rows stay in reads (44, 83)	TDLT4bs2RaiseHandleRefsTest.T1RaiseHandleRefsCheck	exe	check-for-check
+autotest__run_raise_handle_refs	E. text usages prints raises/handles counts	TDLT4bs2RaiseHandleRefsTest.T1RaiseHandleRefsCheck	exe	check-for-check
+autotest__run_raise_handle_refs	F. the chart answered for all four targets	TDLT4bs2RaiseHandleRefsTest.T1RaiseHandleRefsCheck	exe	check-for-check
+autotest__run_raise_handle_refs	F. qualified raise is a raise site (Raises=1, EArgumentException, Dropped=0)	TDLT4bs2RaiseHandleRefsTest.T1RaiseHandleRefsCheck	exe	check-for-check
+autotest__run_raise_handle_refs	F. SimpleRaise: Raises=3 at 44,46,47, Dropped=0	TDLT4bs2RaiseHandleRefsTest.T1RaiseHandleRefsCheck	exe	check-for-check
+autotest__run_raise_handle_refs	F. HandlerShapes: Handles=4 at 65,67,68,73, Dropped=0 (handle rows are not dropped candidates)	TDLT4bs2RaiseHandleRefsTest.T1RaiseHandleRefsCheck	exe	check-for-check
+autotest__run_raise_handle_refs	F. ReraiseAt: Dropped=2 (E: EFoo, EFoo.Create not raised)	TDLT4bs2RaiseHandleRefsTest.T1RaiseHandleRefsCheck	exe	check-for-check
+autotest__run_raise_handle_refs	F. index stats: Candidates=19 Raise=4 Handle=6 Dropped=9	TDLT4bs2RaiseHandleRefsTest.T1RaiseHandleRefsCheck	exe	check-for-check
+autotest__run_raise_handle_refs	D. baseline index exits 0	TDLT4bs2RaiseHandleRefsTest.T1RaiseHandleRefsCheck	exe	skip-arm
+autotest__run_raise_handle_refs	D. existing kinds identical to the baseline engine (<*> rows)	TDLT4bs2RaiseHandleRefsTest.T1RaiseHandleRefsCheck	exe	skip-arm
+autotest__run_raise_handle_refs	D. fallback (pre-facts DB): source classification, IndexRaise=3 IndexDropped=10, qualified raise missed	TDLT4bs2RaiseHandleRefsTest.T1RaiseHandleRefsCheck	exe	skip-arm

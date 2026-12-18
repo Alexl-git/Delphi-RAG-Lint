@@ -1,0 +1,54 @@
+autotest__run_v167_TT1	T1a memX is the home @frmTt1.memX, not unresolved	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T1b home field rows with FIELD_KIND 1, 2, 3, 4, 5 (data, calc, lookup, internal-calc, aggregate)	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T1c the DL_DATASET_HOMES row: form, dataset, class, DFM path	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T2a control: the ITEMS rows are the 1.65 lines byte for byte	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T2b control: memCopy (CopyDataSet of a query) keeps the 1.55 link to ITEMS	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T3 a 75-character home is BLOCKED with the reason; its field row blocked; no truncated name	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T11 lookup set in code: warning kept, row without LOOKUP_DATASET	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T12a memZ (CopyDataSet of memX, no table): its own home with LINKED_FROM=memX	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T12b memY: FieldDefs lines in FIELD_DEFS	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	B1 real-table data field: FIELD_PROPS = Required + ReadOnly, no Origin	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	B2 home data field: FIELD_PROPS = Required + EditMask; string Size only in STRING_SIZE	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	B3 TBCDField: Precision and Size in FIELD_PROPS	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T1d apply; a second read proposes no change	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T13a repo check reads home rows like table rows: only the code-set lookup of memY (T11) is reported	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T5a the fixture repository is schema 8	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T5b schema 8: no home, ONE warning, memX unresolved as in 1.65	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T4a migrate 8 -> 11 dry run: create DL_DATASET_HOMES, DL_FIELD_PROVENANCE, nothing else	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T4b migrate --apply: schema 11, every row kept (the backup differs by the version and the new empty table only)	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T4c #DLREPO 11 backup with homes restores and backs up byte-equal	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T6a write-dfm adds TOTAL back to memX only	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T6b the written DFM loads (Delphi text reader)	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T7a gen-calc writes the volatile region of memX, DOUBLED before TOTAL	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T7b the form with the generated region compiles (dcc64)	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T8a gen-orm: ITEMS planned, no home	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T8b gen-dataservice: ITEMS planned, no home	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T8c gen-const: the unit holds ITEMS rows and no home row	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T8d alter-table refuses a home before connecting	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T9a --project-dfms: the same totals as the explicit --dfm list	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T9b --project-dfms without --db is a usage error (exit 2)	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T13b repo check: a home whose DFM is gone is reported, the rows stay	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v166_ORMT2_A	gen-orm wrote the units	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	check-for-check
+autotest__run_v166_ORMT2_A	G1 region 18 sits in the protected section and declares both overrides	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	check-for-check
+autotest__run_v166_ORMT2_A	G2a region 18 of BINALL = golden	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	check-for-check
+autotest__run_v166_ORMT2_A	G2b region 19 of BINALL = golden	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	check-for-check
+autotest__run_v166_ORMT2_A	G3 the enumeration is one byte: ToByte / ReadEnumByte<T>('X'), no FromByte, no WriteEnum / Int32 ReadEnum	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	check-for-check
+autotest__run_v166_ORMT2_A	G4 BinRead mirrors BinWrite: the same 16 columns in the same order	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	check-for-check
+autotest__run_v166_ORMT2_A	G5 region 19: no locals, no RTTI, no MStreams, no logging	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	check-for-check
+autotest__run_v166_ORMT2_A	G6 uses uMicBinaryStream; EN gets the pair as well	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	check-for-check
+autotest__run_v166_ORMT2_A	G7 TDate / TTime travel as a Double (the cast keeps clear of the WriteB / Write overloads of TDateTime)	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	check-for-check
+autotest__run_v166_ORMT2_A	G8 a table without a stored column: both bodies say so (no empty stub for empty-procedure-body)	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	check-for-check
+autotest__run_v166_ORMT2_A	U1a update-orm inserts regions 18 / 19 with the gen-orm bodies, exit 0	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	check-for-check
+autotest__run_v166_ORMT2_A	U1b ... and names uMicBinaryStream in the interface uses clause	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	check-for-check
+autotest__run_v166_ORMT2_A	U1c removing the inserted lines gives the old unit back	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	check-for-check
+autotest__run_v166_ORMT2_A	U2 a second update-orm writes nothing	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	check-for-check
+autotest__run_v166_ORMT2_A	U3 a class with its own BinWrite / BinRead gets no region 18 / 19; the note says why	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	check-for-check
+autotest__run_v166_ORMT2_A	U6a a comment in the interface uses clause does not stop the insertion	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	check-for-check
+autotest__run_v166_ORMT2_A	U6b a directive in that clause: no region 18 / 19, the note says why	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	check-for-check
+autotest__run_v166_ORMT2_A	U4 stale regions 18 / 19 are regenerated	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	check-for-check
+autotest__run_v166_ORMT2_A	U5 an enumeration unit without 16 / 17 / 18 / 19 gets all four	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	check-for-check
+autotest__run_v166_ORMT2_A	R1a the generated units compile with the stubs	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	check-for-check
+autotest__run_v166_ORMT2_A	R1b no compiler hint or warning in uBINALL / uEN	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	check-for-check
+autotest__run_v166_ORMT2_A	R2 OrmBinRun: round trip, whole stream, in place, empty, truncated, one-byte enumeration, byte above High raises	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	check-for-check
+autotest__run_v166_ORMT2_A	R2 OrmBinRun built	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	skip-arm
+autotest__run_v166_ORMT2_A	no exception	TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck	exe	skip-arm

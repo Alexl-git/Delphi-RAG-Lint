@@ -1,0 +1,4 @@
+control: index keeps the warning	static+runtime	1	
+<*>: no manifest warning	static+runtime	7	
+control: lint keeps the warning	static+runtime	1	
+control: lint-all keeps the warning	static+runtime	1	
