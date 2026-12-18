@@ -45,6 +45,9 @@ type
     [Test] procedure ProjectFieldHolderIsReported;
     /// <summary>CYCLEBASE (1.70) negative control: a held object that no writer of the source touches stays silent.</summary>
     [Test] procedure UntouchedGlobalIsSilent;
+    /// <summary>CYCLEBASE (1.70) negative control: two unrelated classes with a same-named field; the writer fills one,
+    /// the reader reads the other -- holders are bound by identity, not by name, so there is no finding.</summary>
+    [Test] procedure SameNamedFieldOfAnotherClassIsSilent;
   end;
 
 implementation
@@ -155,6 +158,11 @@ end;
 procedure TDLV170LibraryInstanceTest.UntouchedGlobalIsSilent;
 begin
   AssertSink(FLibJson, 'OTHERGLOBAL', False);
+end;
+
+procedure TDLV170LibraryInstanceTest.SameNamedFieldOfAnotherClassIsSilent;
+begin
+  AssertSink(FLibJson, 'SAMENAME', False);
 end;
 
 initialization

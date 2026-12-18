@@ -29,6 +29,20 @@ type
     procedure Use;
   end;
 
+  TBoxA = class
+  private
+    FText: TLibText;
+  public
+    procedure Fill;
+  end;
+
+  TBoxB = class
+  private
+    FText: TLibText;
+  public
+    procedure Show;
+  end;
+
 procedure ReadUnrelated;
 procedure ReadSameRoutine;
 procedure ReadPassedOn;
@@ -156,6 +170,21 @@ end;
 procedure TUser.Use;
 begin
   TFile.ReadAllBytes(FCache.FText.Value); { FIELDCHAIN }
+end;
+
+{ Negative control: TBoxA and TBoxB are unrelated classes whose fields share a NAME only; the password stored in a
+  TBoxA never reaches what a TBoxB holds. }
+procedure TBoxA.Fill;
+var
+  S: string;
+begin
+  ReadLn(S);
+  FText:= TLibText.Create(S);
+end;
+
+procedure TBoxB.Show;
+begin
+  TFile.ReadAllBytes(FText.Value); { SAMENAME }
 end;
 
 end.
