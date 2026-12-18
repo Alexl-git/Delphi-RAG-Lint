@@ -1305,3 +1305,8 @@ autotest__run_v152_GH16	e8ec05f98	PASS	PASS	exe
 autotest__run_v152_GH17	e8ec05f98	PASS	PASS	exe
 autotest__run_v152_GH19	e8ec05f98	PASS	PASS	exe
 autotest__run_v152_HUB_default	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_G62R	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_LEAKFP	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_IDXU	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_GCR3	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_GCPC	e8ec05f98	PASS	PASS	exe

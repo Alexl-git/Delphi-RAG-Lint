@@ -1,0 +1,24 @@
+L1 --list names the three views and writes nothing	static+runtime	1	
+L2 --list --from V --json: views[] and events[] with component, event, handler	static+runtime	1	
+D1 default is a DRY RUN: plan text, the dry-run line, exit 0, no file touched	static+runtime	1	
+D2 --json shape: plan, source, target, count, changes[], mode dry-run, applied 0, written [], backups []	static+runtime	1	
+D3 --dry-run wins over --apply: nothing written	static+runtime	1	
+A1 --apply writes the DFM and the unit with a backup of each; the new columns are in the DFM	static+runtime	1	
+A2 a second copy writes nothing: only the 2 UNCHECKED changes are left, WRITTEN 0, no new backup	static+runtime	1	
+A3 --apply --json: mode apply, applied > 0, written = 2 files, backups = 2 files that exist	static+runtime	1	
+E1 --event: a plan of ONE change, the view event	static+runtime	1	
+E2 --event --apply: the target view has the handler, no column was added	static+runtime	1	
+E3 --event with --from-column: an UNCHECKED update is not applied by default but is by `all`, on the column that shows the same field	static+runtime	1	
+S1 a --select file without the `# plan` line: exit 2, nothing written	static+runtime	1	
+S2 a --select file of ANOTHER plan: exit 1, nothing written	static+runtime	1	
+S3 --select with the plan line writes exactly the named id	static+runtime	1	
+S4 an unknown id in --select: exit 2, nothing written	static+runtime	1	
+S5 a --select file that does not exist: exit 2	static+runtime	1	
+X1 no --dfm: exit 2 with the flag named	static+runtime	1	
+X2 no --to: exit 2	static+runtime	1	
+X3 --from-column without --event: exit 2	static+runtime	1	
+X4 a view the form does not have: exit 1, message names it, nothing written	static+runtime	1	
+X5 source = target: exit 1	static+runtime	1	
+X6 an event the source does not have: exit 1	static+runtime	1	
+X7 a DFM that does not exist: exit 1 (a dry run of a good form is exit 0)	static+runtime	1	
+X8 --unit that does not exist: exit 1	static+runtime	1	

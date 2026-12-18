@@ -1,0 +1,10 @@
+fixture indexed	runtime	1	
+outline lists 2 region rows (got 2)	runtime	1	
+region 1 id and span 16-22	runtime	1	
+region 2 span 24-29	runtime	1	
+text outline prints the region row	runtime	1	
+usages wide: 4 site rows = json count 4	runtime	1	
+control: narrow prints no site rows	runtime	1	
+find-callers lists the 2 write sites marked [write] (got 2)	runtime	1	
+find-callers marks the 2 read sites [read] (got 2)	runtime	1	
+sql --query keeps & literal	runtime	1	

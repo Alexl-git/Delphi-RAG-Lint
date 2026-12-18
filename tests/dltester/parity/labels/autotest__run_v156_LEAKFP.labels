@@ -1,0 +1,4 @@
+index exit 0	static+runtime	1	
+the fixture has one firing control	static+runtime	1	
+fires <*> (a leaked class: positive control)	static+runtime	1	
+no object-leak finding for a record Create (same-unit or RTL)	static+runtime	1	

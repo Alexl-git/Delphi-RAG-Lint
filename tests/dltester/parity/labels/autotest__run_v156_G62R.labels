@@ -1,0 +1,10 @@
+p0 positive control: per-file rule fires on a direct dialog call	static+runtime	1	
+c1 console: F.Greet (method) fires	static+runtime	1	
+c2 console: F.Wrap fires and names the chain	static+runtime	1	
+c3 console: F.Quiet is silent	static+runtime	1	
+c4 console: F.Ping (cycle reaching a dialog) fires	static+runtime	1	
+c5 console: F.Loop1 (cycle, no dialog) is silent	static+runtime	1	
+c6 console: ShowDone still fires, 1.52 message	static+runtime	1	
+c7 console: exactly 13,14,16,18	static+runtime	1	
+c8 service: Greet and Wrap fire, Quiet and Loop1 silent	static+runtime	1	
+c9 gui: no finding	static+runtime	1	
