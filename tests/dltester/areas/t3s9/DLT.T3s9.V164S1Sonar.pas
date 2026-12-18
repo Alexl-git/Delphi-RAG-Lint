@@ -62,6 +62,8 @@ end;
 
 procedure TDLT3s9V164S1SonarTest.SetupFixture;
 begin
+  // positive-control: sql-injection-format
+  // positive-control: weak-tls-version
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t3s9sonar');
   try

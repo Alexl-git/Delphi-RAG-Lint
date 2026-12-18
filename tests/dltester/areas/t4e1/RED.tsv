@@ -1,0 +1,1 @@
+TDLT4e1V163RevmiscCyclefixSelfTest.T1RevmiscCheck	engine replaced by stub-engine.exe (prints FATAL, exits 3, no index / sql output)	red: Condition is False when True expected. [setup: demo indexed failed: ] (5 of 7 cases of the fixture red)

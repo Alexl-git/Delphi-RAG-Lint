@@ -7,7 +7,7 @@ run_v163_lint_bugs.ps1 -> DLT.T3s2.LintBugs   (13 tests; the per-FIRE-line check
 run_v163_LK_PROOF.ps1 -> DLT.T3s2.LkProof   PARTIAL (10 of 12: the two unit checks run tests\fieldrepo\LookupSourceTests.exe, built with dcc64)
 run_v163_LKMENU.ps1 -> DLT.T3s2.Lkmenu   PARTIAL (S1-S9; M0/M1 build FieldSelectTests.dpr with dcc64)
 run_v163_P1_guard_drift.ps1 -> DLT.T3s2.P1GuardDrift   (2 tests; one scratch copy of src\**\*.pas, edited for case B after case A) KEPT 1.69 TEST-CONV5 audit: stub run cannot fail the twin (parity P6) DELETED 1.69.1 TESTCONV6 (AGREE PASS/PASS; RED: 2 of 2 cases under 1 product mutation(s), same cases as the runner)
-run_v163_q2rules2.ps1 -> DLT.T3s2.Q2rules2   (29 tests; per-FIRE-line registration as lint_bugs)
+run_v163_q2rules2.ps1 -> DLT.T3s2.Q2rules2   (29 tests; per-FIRE-line registration as lint_bugs) DELETED 1.70 TESTCONVCC (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 23 of 29)
 run_v163_SITEPERF.ps1 -> DLT.T3s2.SitePerf   (5 tests; the runner's P3 exists only with -BaseExe and has no twin) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 5 of 5)
 run_v163_T6a_rename_element.ps1 -> DLT.T3s2.T6aRenameElement   (8 tests) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 8 of 8)
 run_v163_T6b_redcast_lib.ps1 -> DLT.T3s2.T6bRedcastLib   (9 tests; the stand-in library DB is the fixture's own lib\ folder indexed into a scratch DB) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 9 of 9)

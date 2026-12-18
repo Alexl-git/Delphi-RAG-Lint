@@ -58,6 +58,10 @@ end;
 
 procedure TDLT3s3DiProjectTest.SetupFixture;
 begin
+  // positive-control: di-resolve-unregistered
+  // positive-control: di-duplicate-registration
+  // positive-control: di-registration-unreachable
+  // positive-control: di-impl-not-implementing
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t3s3diproject');
   try

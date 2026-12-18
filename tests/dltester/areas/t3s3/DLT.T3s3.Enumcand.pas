@@ -282,6 +282,7 @@ end;
 
 procedure TDLT3s3EnumcandTest.SetupFixture;
 begin
+  // positive-control: used-as-enum
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t3s3enumcand');
   try

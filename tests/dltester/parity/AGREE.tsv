@@ -545,10 +545,10 @@ autotest__run_v163_X63_sql_text	2cf31ec77	PASS	PASS	exe
 autotest__run_v163_X67a_connection	2cf31ec77	PASS	PASS	exe
 autotest__run_v163_X9_two_tfoo	2cf31ec77	PASS	PASS	exe
 autotest__run_v164_budget_scale	e134885ea	PASS	PASS	exe
-autotest__run_v164_D2_di_ast	e134885ea	PASS	PASS	exe
-autotest__run_v164_di_project	e134885ea	PASS	PASS	exe
-autotest__run_v164_enumcand	e134885ea	PASS	PASS	exe
-autotest__run_v164_NOUI	e134885ea	PASS	PASS	exe
+autotest__run_v164_D2_di_ast	e8ec05f98	PASS	PASS	exe
+autotest__run_v164_di_project	e8ec05f98	PASS	PASS	exe
+autotest__run_v164_enumcand	e8ec05f98	PASS	PASS	exe
+autotest__run_v164_NOUI	e8ec05f98	PASS	PASS	exe
 autotest__run_v1511_RES_parenless_library_call	1022d8a68	PASS	PASS	exe
 autotest__run_typeat_generic_member	fbe5b778b	PASS	PASS	exe
 autotest__run_typeat_scope	fbe5b778b	PASS	PASS	exe
@@ -635,7 +635,7 @@ autotest__run_grammar_gaps_jedi	a96178dc4	PASS	PASS	exe
 autotest__run_lint_rule_cache	a96178dc4	PASS	PASS	exe
 autotest__run_index_all_jobs_spawns_workers	a96178dc4	PASS	PASS	exe
 autotest__run_shared_unit_staleness	27939dde7	PASS	PASS	exe
-autotest__run_v164_S1_sonar	53bead611	PASS	PASS	exe
+autotest__run_v164_S1_sonar	e8ec05f98	PASS	PASS	exe
 autotest__run_v165_D3b_di_ext	53bead611	PASS	PASS	exe
 autotest__run_v165_di_captive	53bead611	PASS	PASS	exe
 autotest__run_v165_enumrules	53bead611	PASS	PASS	exe
@@ -683,7 +683,7 @@ autotest__run_v163_FOLDSTORE_bigunit	80128a4ea	PASS	PASS	exe
 autotest__run_v163_fp_tail_facts	80128a4ea	PASS	PASS	exe
 autotest__run_v163_fp_tail	80128a4ea	PASS	PASS	exe
 autotest__run_v163_lint_bugs	80128a4ea	PASS	PASS	exe
-autotest__run_v163_q2rules2	80128a4ea	PASS	PASS	exe
+autotest__run_v163_q2rules2	e8ec05f98	PASS	PASS	exe
 autotest__run_v163_SITEPERF	80128a4ea	PASS	PASS	exe
 autotest__run_v163_T6a_rename_element	80128a4ea	PASS	PASS	exe
 autotest__run_v163_T6b_redcast_lib	adb857075	PASS	PASS	exe
@@ -802,3 +802,4 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_v163_REVMISC_cyclefix_self	e8ec05f98	PASS	PASS	exe

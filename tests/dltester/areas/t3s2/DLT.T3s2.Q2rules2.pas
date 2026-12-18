@@ -307,6 +307,9 @@ end;
 
 procedure TDLT3s2Q2rules2Test.SetupFixture;
 begin
+  // positive-control: replace-temp-with-query
+  // positive-control: primitive-obsession
+  // positive-control: derived-variable
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t3s2q2rules2');
   try
