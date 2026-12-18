@@ -1,0 +1,36 @@
+stale copy: data_flows emptied	static+runtime	1	
+stale index: one note on stderr	static+runtime	1	
+stale index: no taint finding	static+runtime	1	
+fresh index: no stale note (positive control)	static+runtime	1	
+tiny fresh index: note fires	static+runtime	1	
+tiny fresh index: note names the no-values cause	static+runtime	1	
+fixture: extractor rows cleared	static+runtime	1	
+fixture rows inserted (sqlite3.dll)	static+runtime	1	
+mini-library rows inserted	static+runtime	1	
+hit <*> <*>:<*>	static	17	
+severity <*>:<*> = <*>	static	17	
+weak finding says weak	static+runtime	1	
+no uSafe.pas (QuotedStr, ParamByName binding, literal, re-assigned, StrToInt, constant-only caller, forwarding helper)	static	1	
+no uList.pas:18 (L.Add on a plain TStringList is not a sink)	static	1	
+no uGlobal.pas:26 (ExtractFileName sanitises a path)	static	1	
+no uGlobal.pas:30 (ParamStr names the whole path: not a path-traversal source)	static	1	
+no uGlobal.pas:32 (ExpandFileName(ParamStr): same, through a propagator)	static	1	
+uSelf.pas:20 once, from RunArgOne only (ParamStr(0) is the module path: trusted_args)	static+runtime	1	
+no uSelf.pas:35 (GetEnvironmentVariable('LocalAppData') is an OS known folder: trusted_args)	static	1	
+no uInput.pas (sources only; reported at the sink)	static	1	
+exactly one finding in uCycle.pas (the cycle terminates)	static+runtime	1	
+exactly one finding in uCmd.pas (RunCmdConst passes a literal)	static+runtime	1	
+total taint findings = 17	static+runtime	1	
+every taint finding carries path (>= 2 hops)	static+runtime	1	
+path runs source first, sink last	static+runtime	1	
+uDal2 path crosses ReadArg and RunArg	static+runtime	1	
+default POSITIVE CONTROL: uSelf.pas:40 fires with the default config	static+runtime	1	
+default POSITIVE CONTROL: uGlobal.pas:28 fires with the default config	static+runtime	1	
+opt-out: no uSelf.pas:40 (GetEnvironmentVariable disabled for the project)	static+runtime	1	
+opt-out: no uGlobal.pas:28	static+runtime	1	
+opt-out: no uGlobal.pas:25 (global written from an env var)	static+runtime	1	
+opt-out: ParamStr -> CreateProcess still fires (uCmd.pas:18)	static+runtime	1	
+opt-out: total taint findings = 14 (17 minus the three env-var sinks)	static+runtime	1	
+lint uDal2.pas --db reports the lint-all sink (21)	static+runtime	1	
+positive control: <*> sources + receiver heuristic disabled -> 0 taint findings	static+runtime	1	
+positive control is live (the same run without it found > 0)	static+runtime	1	

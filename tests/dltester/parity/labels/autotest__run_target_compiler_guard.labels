@@ -1,0 +1,29 @@
+T1 token '<*>' -> <*>	static+runtime	13	
+T1 unknown token '<*>' refuses (exit 2 + accepted list)	static+runtime	5	
+T2 auto ProjectVersion <*> -> <*>	static+runtime	3	
+T2 auto with an unmapped ProjectVersion refuses	static+runtime	1	
+T2 auto without a .dproj refuses	static+runtime	1	
+T3 rules --json has rows	static+runtime	1	
+T3 every row carries needs_compiler / compat_since / target_active	static+runtime	1	
+T3 root target_compiler = 37 by default	static+runtime	1	
+T3 at 37 target_active == default_enabled on every row	static+runtime	1	
+T3 at 36 exactly the needs_compiler>36 ids go inactive	static+runtime	1	
+T3 pin needs_compiler <*> = <*>	static+runtime	6	
+T4 positive control: <*> fires at the default target	static+runtime	4	
+T4 <*> is silenced at 36	static+runtime	3	
+T4 nonminimal-bool:18 (= entry, any compiler) still fires at 36	static+runtime	1	
+T4 stderr status line at 36	static+runtime	1	
+T4 no status line at the default target	static+runtime	1	
+T4 explicit 37 == default	static+runtime	1	
+T5 config target_compiler 12 silences is-not-operator	static+runtime	1	
+T5 profile override back to 13 reports it again	static+runtime	1	
+T5 the command line beats the config	static+runtime	1	
+T5 an unknown config token refuses and names its source	static+runtime	1	
+T6 compat_since 34 rule is OFF at 37	static+runtime	1	
+T6 compat_since 34 rule is ON at 33	static+runtime	1	
+T6 rules --json reads compat_since and the compat category	static+runtime	1	
+T6 a modernize rule and its compat twin are never both active (targets 14..37)	static+runtime	1	
+T6 ... and exactly one of the pair is active at every target	static+runtime	1	
+T7 lint --json on every tests\lint fixture is byte-identical to the base exe	static	1	SKIP-ARM not printed in the seed run
+T7 rules --json minus the new keys is identical to the base exe	static	1	SKIP-ARM not printed in the seed run
+T7: no -BaseExe	runtime	1	SKIP-ARM skipped in the seed run

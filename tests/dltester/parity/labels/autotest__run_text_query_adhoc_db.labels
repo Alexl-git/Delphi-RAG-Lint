@@ -1,0 +1,5 @@
+schema lists an FTS/text table	static+runtime	1	
+the distinctive phrase is found	static+runtime	1	
+a hit exits 0	static+runtime	1	
+a phrase that appears nowhere is NOT reported	static+runtime	1	
+zero hits exits 1	static+runtime	1	

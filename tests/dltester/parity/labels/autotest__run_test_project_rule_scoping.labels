@@ -1,0 +1,9 @@
+a bare [Test] method is exempt	static+runtime	1	
+a [TestCase(...)] method is exempt -- it parses as exprCall, not identifier	static+runtime	1	
+a [Setup] method is exempt	static+runtime	1	
+an UNATTRIBUTED badly-named method in the SAME class is still reported	static+runtime	1	
+and the report names it as method-pascalcase	static+runtime	1	
+CreateProcess with a NON-NIL lpApplicationName is silent	static+runtime	1	
+exactly ONE unsafe-shellexecute finding remains	static+runtime	1	
+the cmd.exe form with a nil lpApplicationName is still reported	static+runtime	1	
+and the message names the interpreter and the achievable remedy	static+runtime	1	

@@ -1,7 +1,7 @@
 unit DLT.T2h1.TaintF1;
 
 /// <summary>taint-sql-injection on index fact F1 (ref_types + ref_receivers): a dotted receiver's static type decides, so Self.FEdit.Text (TEdit) and Self.FFancy.Text (TFancyEdit, a descendant of TCustomEdit) are errors, Self.ParamsLabel.Text (a TLabel named like a parameter) is no source, an undeclared receiver stays a weak warning and a typed dotted sink Self.FConn.ExecSQL is an error.</summary>
-/// <remarks>Twin of tests\autotest\run_taint_f1.ps1 (6 tests, same expectations). NOT twinned: the NO-FACTS arm of the runner (the same index with ref_types and ref_receivers renamed away through python sqlite3, then answers as before F1): the engine's sql verb is read-only and a test has no SQLite writer for an index; the runner keeps that arm. Fixture tests\lint-project\taint-f1. The runs happen once, in the fixture set-up; category t2h1.</remarks>
+/// <remarks>Twin of tests\autotest\run_taint_f1.ps1 (12 tests: the runner's 11 checks plus the index run itself). The NO-FACTS arm is twinned through FireDAC SQLite on an index COPY (DLT.T2h1.FlowRows): ref_types and ref_receivers renamed away, then the same index must answer exactly as the engine without F1 did (39 warning, 44 none, 49 warning, 54 warning, 59 warning). Fixture tests\lint-project\taint-f1. The runs happen once, in the fixture set-up; category t2h1.</remarks>
 
 interface
 
@@ -32,7 +32,9 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.T2h1.Common;
+  System.IOUtils,
+  DLT.T2h1.Common,
+  DLT.T2h1.FlowRows;
 
 function Sev(const pFindings: TArray<TFinding>; pLine: Integer): string;
 begin
@@ -57,6 +59,17 @@ begin
     FRec.Add('L49', Sev(Lint, 49) = '<none>', 'line 49 TLabel named ParamsLabel: severity ' + Sev(Lint, 49) + ', expected no finding');  // dl:ok large-magic-number@def0, magic-literal@def0 -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
     FRec.Add('L54', Sev(Lint, 54) = 'warning', 'line 54 unknown receiver type: severity ' + Sev(Lint, 54) + ', expected warning');  // dl:ok large-magic-number@6e7a, magic-literal@6e7a -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
     FRec.Add('L59', Sev(Lint, 59) = 'error', 'line 59 typed dotted sink Self.FConn.ExecSQL: severity ' + Sev(Lint, 59) + ', expected error');  // dl:ok large-magic-number@b189, magic-literal@b189 -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
+    var Bare: string:= Fx.P('nofacts.sqlite');
+    if TFile.Exists(Db) then
+      TFile.Copy(Db, Bare, True);
+    var Ren: string:= TT2hFlowRows.Exec(Bare, ['ALTER TABLE ref_types RENAME TO x_rt', 'ALTER TABLE ref_receivers RENAME TO x_rr']);
+    FRec.Add('N_rename', Ren = 'ok', 'no-facts copy: ref_types and ref_receivers renamed away: ' + Ren);
+    var Old: TArray<TFinding>:= TT2h.Findings(TT2h.Eng(Fx, ['lint-all', '--db', Bare, '--json', '--quiet']).StdOut);
+    FRec.Add('N39', Sev(Old, 39) = 'warning', 'no facts, line 39 as before: severity ' + Sev(Old, 39) + ', expected warning');  // dl:ok large-magic-number@d058, magic-literal@d058 -- REVIEWED 2026-12-18 TESTCONVBL: expected value of the twinned runner check (a line number the runner asserts)
+    FRec.Add('N44', Sev(Old, 44) = '<none>', 'no facts, line 44 as before: severity ' + Sev(Old, 44) + ', expected no finding');  // dl:ok large-magic-number@4c43, magic-literal@4c43 -- REVIEWED 2026-12-18 TESTCONVBL: expected value of the twinned runner check (a line number the runner asserts)
+    FRec.Add('N49', Sev(Old, 49) = 'warning', 'no facts, line 49 as before: severity ' + Sev(Old, 49) + ', expected warning');  // dl:ok large-magic-number@5aa0, magic-literal@5aa0 -- REVIEWED 2026-12-18 TESTCONVBL: expected value of the twinned runner check (a line number the runner asserts)
+    FRec.Add('N54', Sev(Old, 54) = 'warning', 'no facts, line 54 as before: severity ' + Sev(Old, 54) + ', expected warning');  // dl:ok large-magic-number@9b8a, magic-literal@9b8a -- REVIEWED 2026-12-18 TESTCONVBL: expected value of the twinned runner check (a line number the runner asserts)
+    FRec.Add('N59', Sev(Old, 59) = 'warning', 'no facts, line 59 as before: severity ' + Sev(Old, 59) + ', expected warning');  // dl:ok large-magic-number@5c00, magic-literal@5c00 -- REVIEWED 2026-12-18 TESTCONVBL: expected value of the twinned runner check (a line number the runner asserts)
   finally
     Fx.Free;
   end;
@@ -73,7 +86,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('H1TaintF1Check', ['index', 'L39', 'L44', 'L49', 'L54', 'L59']);
+  TC4Registry.Add('H1TaintF1Check', ['index', 'L39', 'L44', 'L49', 'L54', 'L59', 'N_rename', 'N39', 'N44', 'N49', 'N54', 'N59']);
   TDUnitX.RegisterTestFixture(TDLT2h1TaintF1Test);
 
 end.

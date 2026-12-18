@@ -1,0 +1,6 @@
+positive control: the fixture has taint findings	static+runtime	1	
+edit: comment line inserted in half the units	static+runtime	1	
+second run was incremental (files skipped up-to-date)	static+runtime	1	
+<*> rows: incremental = fresh	static+runtime	2	
+taint findings: incremental = fresh	static+runtime	1	
+positive control: the edit moved findings	static+runtime	1	

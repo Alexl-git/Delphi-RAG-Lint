@@ -1,0 +1,16 @@
+token '<*>' -> <*>	static+runtime	21	
+CONTROL token '<*>' -> <*>	static+runtime	7	
+CONTROL unknown token '<*>' refuses, naming the D5 tokens	static+runtime	8	
+auto on a .dpr with no .dproj assumes 13	static+runtime	1	
+auto on a .dpr: the assumption is noted on stderr, once	static+runtime	1	
+CONTROL auto on a .dpr with a sibling .dproj reads its ProjectVersion	static+runtime	1	
+CONTROL ... and notes no assumption	static+runtime	1	
+CONTROL auto with no project still refuses, naming the D5 way out	static+runtime	1	
+index --target-compiler 5: exit 0	static+runtime	1	
+D5 defines: <*> active	static+runtime	3	
+D5 defines: <*> inactive	static+runtime	5	
+VER130 with --platform Win64: D5 has no Win64, still WIN32	static+runtime	1	
+index auto on the .dpr: exit 0 and preprocessed as D5	static+runtime	1	
+CONTROL target 13 = Delphi 13: VER370 + UNICODE + WIN64 + CONDEXPR	static+runtime	1	
+CONTROL target 6 (14): the set above 13 did not move	static+runtime	1	
+lint status line says Delphi 5	static+runtime	1	

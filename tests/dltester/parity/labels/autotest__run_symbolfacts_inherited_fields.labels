@@ -1,0 +1,15 @@
+index --rebuild exits 0	static+runtime	1	
+F2 the facts-inherited stage ran after ancestry	static+runtime	1	
+F1/F3 WriteInherited writes_fields = "FOwn, FBaseField" (own first, then inherited)	static+runtime	1	
+F4 shadowed FName reported ONCE (the own one)	static+runtime	1	
+F5 no fabrication: unknown identifier reports nothing	static+runtime	1	
+F1 own-class case untouched: WriteOwnOnly writes_fields = FOwn	static+runtime	1	
+F1 reads_fields includes inherited FBaseField	static+runtime	1	
+F1 reads_fields does not list the local X	static+runtime	1	
+F2 GENERIC base: Touch writes_fields = "FItem, FModified"	static+runtime	1	
+F3 three-level chain: WriteBoth writes_fields = "FM, FG" (nearest ancestor first, not body order)	static+runtime	1	
+F7 no-op incremental run exits 0	static+runtime	1	
+F7 no-op incremental run still reports stage: facts-inherited	static+runtime	1	
+F7 no-op incremental run keeps EVERY facts row byte-identical (idempotent, 7 rows)	static+runtime	1	
+F7 no-op incremental run keeps the facts (idempotent)	static+runtime	1	
+control: symbol_facts has 7 rows (one per routine)	static+runtime	1	
