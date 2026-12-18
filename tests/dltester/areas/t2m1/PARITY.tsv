@@ -65,3 +65,129 @@ autotest__run_v156_TSN	W1-4b query --text --quiet: no repository / library note 
 autotest__run_v156_TSN	W1-4c query --name --quiet on a project with no repository: no "repository: not configured"	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
 autotest__run_v156_TSN	W1-4d find-unit --quiet: no "library: not configured" on stderr; the Dry run line is unchanged	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
 autotest__run_v156_TSN	W1-4e control: without --quiet the notes are still printed	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_MET1	VACUITY the fixture was indexed and has routine facts	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T0 metrics --json answers with schema metrics/1	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T1 every symbol_facts routine has one row with its cyclomatic and body_loc	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T1 POSITIVE CONTROL Clamp has cyclomatic > 1 and body_loc > 1	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T1 a routine row covers itself	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T2 three unit rows, by name	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T2 uMetCalc = sum of its 7 routines	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T2 unit body_loc leaves the nested routine out	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T2 unit lines = the file length	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T3 ten class rows, two of them interfaces	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T3 TCircle covers its two routines and has two declared ancestors	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T3 class fan_in = heirs in the index	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T4 two folder rows: app (2 units), lib (1 unit)	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T4 folder fan: lib is used by two outside units, app uses one outside unit	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T4 total row: 3 units, 16 routines, fan not measured (null)	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T5 unit fan from the uses clauses	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T6 the nested routine is marked and names its enclosing routine	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T6 routine fan = distinct callers / callees	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T6 a method names its class as parent	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T7 comment lines inside a body, and in the whole unit	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T8 params: routine count, unit maximum	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T9 POSITIVE CONTROL the group of three parameters in four routines is listed first	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T9 the wider group of four parameters is one row with three routines	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T9 PairOnly (two shared parameters) and Clamp (one routine) are in no group	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T10 POSITIVE CONTROL IOnly <- TOnlyImpl and TBase <- TLeaf are listed	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T10 IShape (two implementors) and TMulti (two descendants) are not listed	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T11 --level unit,folder writes those arrays only (total and sections stay)	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T11 an unknown --level is refused (exit 2, nothing on stdout)	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T11 an unknown flag is exit 3	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T11 no --db is exit 2	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T11 a missing index is exit 2, named, nothing on stdout	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T12 --in <folder> keeps that folder (fan still counted over the index)	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T13 --trend with no snapshot is refused and says it needs two	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T13 --save with --in is refused, nothing is written	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T13 --save appends one snapshot line beside the index and still prints the rows	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T13 --save does not write the index	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T13 --trend with ONE save says it needs two	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T13 second --save, then --trend answers (schema metrics-trend/1, 2 snapshots)	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T13 POSITIVE CONTROL the total gained one routine and its cyclomatic value	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T13 only the changed unit is listed; the other two are counted as unchanged	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T13 --trend as text names both numbers	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T13 a damaged history file is exit 1 and names the line	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T14 text: total line, cut tables, both sections	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T14 --top 0 lists every routine	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_MET1	T15 two runs give the same bytes	TDLT2m1Met1Test.M1Met1Check	exe	check-for-check
+autotest__run_v156_NITSX	index exit 0	TDLT2m1NitsxTest.M1NitsxCheck	exe	check-for-check
+autotest__run_v156_NITSX	control: Take(LOCAL_CONST) is a const row	TDLT2m1NitsxTest.M1NitsxCheck	exe	check-for-check
+autotest__run_v156_NITSX	control: Say('plain') is a string row	TDLT2m1NitsxTest.M1NitsxCheck	exe	check-for-check
+autotest__run_v156_NITSX	N8 Take(<*>) = <*>	TDLT2m1NitsxTest.M1NitsxCheck	exe	check-for-check
+autotest__run_v156_NITSX	N8 Take rows total = 8 (no row for the parameter DS)	TDLT2m1NitsxTest.M1NitsxCheck	exe	check-for-check
+autotest__run_v156_NITSX	N8 lit_kind is one of string / number / const / ident	TDLT2m1NitsxTest.M1NitsxCheck	exe	check-for-check
+autotest__run_v156_NITSX	N9 <*> -> <*>	TDLT2m1NitsxTest.M1NitsxCheck	exe	check-for-check
+autotest__run_v156_NITSX	N9 Say rows total = 6, all string	TDLT2m1NitsxTest.M1NitsxCheck	exe	check-for-check
+autotest__run_v156_OOA1	A1 bare call of a name two used units declare is reported once, in uPosCall	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	A2 bare type name two used units declare is reported in uPosType	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	A3 the message names the winning (last) unit uB	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	A4 qualified reference uA.Normalize is silent	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	A5 a unit that declares the name itself is silent	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	A6 an overload pair with differing signatures is silent	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	A7 identical type aliases are silent	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	A8 only one of the two units used is silent	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	A9 a local variable of the same name is silent	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	A10 the declaring units themselves are silent	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	B1 the four narrowing assignments are reported (variable, variable, function result, property)	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	B2 cast, constant, masked, widening and same-width assignments are silent	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_OOA1	B3 nothing is reported in the declaring unit	TDLT2m1Ooa1Test.M1Ooa1Check	exe	check-for-check
+autotest__run_v156_MEMB	<*> has at least three firing controls	TDLT2m1MembTest.M1MembCheck	exe	check-for-check
+autotest__run_v156_MEMB	fires <*>	TDLT2m1MembTest.M1MembCheck	exe	check-for-check
+autotest__run_v156_MEMB	<*> is silent elsewhere	TDLT2m1MembTest.M1MembCheck	exe	check-for-check
+autotest__run_v156_MEMB	<*> reports a line once	TDLT2m1MembTest.M1MembCheck	exe	check-for-check
+autotest__run_v156_MEMB	<*> is silent without the index	TDLT2m1MembTest.M1MembCheck	exe	check-for-check
+autotest__run_v156_MEMB	<*> reports the same lines of <*> without the index	TDLT2m1MembTest.M1MembCheck	exe	check-for-check
+autotest__run_v156_MEMB	<*> is OFF by default	TDLT2m1MembTest.M1MembCheck	exe	check-for-check
+autotest__run_v156_MEMB	<*> is ON by default	TDLT2m1MembTest.M1MembCheck	exe	check-for-check
+autotest__run_v156_MEMB	--enable turns <*> on	TDLT2m1MembTest.M1MembCheck	exe	check-for-check
+autotest__run_v156_MEMB	rules\fresh-instance-as-argument.scm is removed	TDLT2m1MembTest.M1MembCheck	exe	check-for-check
+autotest__run_v156_MEMB	rules\fresh-instance-as-argument.json is removed	TDLT2m1MembTest.M1MembCheck	exe	check-for-check
+autotest__run_v156_MEMB	rules --json lists <*> once	TDLT2m1MembTest.M1MembCheck	exe	check-for-check
+autotest__run_v156_OOA2	<*> has at least two firing controls	TDLT2m1Ooa2Test.M1Ooa2Check	exe	check-for-check
+autotest__run_v156_OOA2	fires <*>	TDLT2m1Ooa2Test.M1Ooa2Check	exe	check-for-check
+autotest__run_v156_OOA2	<*> is silent elsewhere	TDLT2m1Ooa2Test.M1Ooa2Check	exe	check-for-check
+autotest__run_v156_OOA2	<*> reports a line once	TDLT2m1Ooa2Test.M1Ooa2Check	exe	check-for-check
+autotest__run_v156_OOA2	<*> is silent without the index	TDLT2m1Ooa2Test.M1Ooa2Check	exe	check-for-check
+autotest__run_v156_OOA2	<*> is ON by default	TDLT2m1Ooa2Test.M1Ooa2Check	exe	check-for-check
+autotest__run_v156_OOA2	<*> reports the same lines of <*> without the index	TDLT2m1Ooa2Test.M1Ooa2Check	exe	skip-arm
+autotest__run_v156_OOA2	<*> is OFF by default	TDLT2m1Ooa2Test.M1Ooa2Check	exe	skip-arm
+autotest__run_v156_OOA2	--enable turns <*> on	TDLT2m1Ooa2Test.M1Ooa2Check	exe	skip-arm
+autotest__run_v156_OOB1	<*> has firing controls	TDLT2m1Oob1Test.M1Oob1Check	exe	check-for-check
+autotest__run_v156_OOB1	fires <*>	TDLT2m1Oob1Test.M1Oob1Check	exe	check-for-check
+autotest__run_v156_OOB1	<*> is silent elsewhere	TDLT2m1Oob1Test.M1Oob1Check	exe	check-for-check
+autotest__run_v156_OOB1	field-could-be-local fires without --rule on exactly its FIRE lines (ON by default since 1.67)	TDLT2m1Oob1Test.M1Oob1Check	exe	check-for-check
+autotest__run_v156_OOB1	repeated-string-literal does not fire without --rule (OFF by default)	TDLT2m1Oob1Test.M1Oob1Check	exe	check-for-check
+autotest__run_v156_OOB1	rules lists <*>	TDLT2m1Oob1Test.M1Oob1Check	exe	check-for-check
+autotest__run_v156_OOB1	(11 checks)	TDLT2m1Oob1Test.M1Oob1Check	exe	check-for-check
+autotest__run_v156_OOB2	<*> has at least three firing controls	TDLT2m1Oob2Test.M1Oob2Check	exe	check-for-check
+autotest__run_v156_OOB2	fires <*>	TDLT2m1Oob2Test.M1Oob2Check	exe	check-for-check
+autotest__run_v156_OOB2	<*> is silent elsewhere	TDLT2m1Oob2Test.M1Oob2Check	exe	check-for-check
+autotest__run_v156_OOB2	<*> reports a line once	TDLT2m1Oob2Test.M1Oob2Check	exe	check-for-check
+autotest__run_v156_OOB2	<*> is silent without the index	TDLT2m1Oob2Test.M1Oob2Check	exe	check-for-check
+autotest__run_v156_OOB2	<*> reports the same lines of <*> without the index	TDLT2m1Oob2Test.M1Oob2Check	exe	check-for-check
+autotest__run_v156_OOB2	<*> is ON by default	TDLT2m1Oob2Test.M1Oob2Check	exe	check-for-check
+autotest__run_v156_OOB2	<*> is OFF by default	TDLT2m1Oob2Test.M1Oob2Check	exe	check-for-check
+autotest__run_v156_OOB2	--enable turns <*> on	TDLT2m1Oob2Test.M1Oob2Check	exe	check-for-check
+autotest__run_v156_QE2	setup: index the fixture into the temp DB	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
+autotest__run_v156_QE2	setup: 1.56 answer has a CLI-style COMMAND and the cap note	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
+autotest__run_v156_QE2	setup: the 1.55 spelling differs from the 1.56 one in the COMMAND and the note	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
+autotest__run_v156_QE2	setup: the answer's bundle holds graph.dot	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
+autotest__run_v156_QE2	Q2-TXT-SAME exit 0 for a 1.55-style report	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
+autotest__run_v156_QE2	Q2-TXT-SAME says no differences, no WARNING	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
+autotest__run_v156_QE2	Q2-TXT-TWO 1.55 file against 1.56 file is exit 0	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
+autotest__run_v156_QE2	Q2-TXT-CMD a 1.55-style --command is the same question (exit 0, no WARNING)	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
+autotest__run_v156_QE2	Q2-TXT-CMD a real cap change is named as the flag	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
+autotest__run_v156_QE2	setup: the re-footed CSV is another file	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
+autotest__run_v156_QE2	Q2-CSV-SAME an old CSV against the same rows under a newer footer is exit 0	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
+autotest__run_v156_QE2	Q2-CSV-DIFF a.csv -> b.csv is exit 1	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
+autotest__run_v156_QE2	Q2-CSV-DIFF exactly the known rows: Orders gone, Customers' handler changed, Help new	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
+autotest__run_v156_QE2	Q2-GRAPH-SAME old bundle, <*> --command, exit 0	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
+autotest__run_v156_QE2	setup: Unit1.pas holds the empty Reset	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
+autotest__run_v156_QE2	control: the 1.56-style old side sees the change (exit 1, + and - lines)	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
+autotest__run_v156_QE2	Q2-TXT-DIFF exit 1 for the 1.55-style report	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
+autotest__run_v156_QE2	Q2-TXT-DIFF the same +/- lines as the 1.56-style old side, nothing more	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
+autotest__run_v156_QE2	Q2-TXT-DIFF the deleted line is shown in the spelling the old file holds	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
+autotest__run_v156_QE2	Q2-GRAPH-DIFF <*>: exit 1, exactly the Reset node added, none removed	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
+autotest__run_v156_QE2	Q2-GRAPH-DIFF the same nodes and edges whichever style and form	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
+autotest__run_v156_QE2	all <*> checks ran	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
+autotest__run_v156_QE2	fixture tests\fixtures\compare-verb\Cmp.dproj present	TDLT2m1Qe2Test.M1Qe2Check	exe	skip-arm

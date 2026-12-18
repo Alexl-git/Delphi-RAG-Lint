@@ -32,12 +32,19 @@ implementation
 
 uses
   System.SysUtils,
+  DLT.TwinKit,
   DLT.T2m1.Fire;
 
+const
+  AbstractFires = 2;
+  HandlerFires = 3;
+
+// positive-control: abstract-method-not-overridden
+// positive-control: handler-type-never-raised
 procedure TDLT2m1Ooa2Test.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
-  TT2mFire.Run(FRec, 't2mooa2', 'tests\fixtures\v156\OOA2', ['abstract-method-not-overridden', 'handler-type-never-raised'], ['abstract-method-not-overridden', 'handler-type-never-raised'], [], 2, False, True, True, True);
+  TT2mFire.Run(FRec, 't2mooa2', 'tests\fixtures\v156\OOA2', ['abstract-method-not-overridden', 'handler-type-never-raised'], ['abstract-method-not-overridden', 'handler-type-never-raised'], [], 2, False, True, True, True, [AbstractFires, HandlerFires]);
 end;
 
 procedure TDLT2m1Ooa2Test.TearDownFixture;
@@ -50,8 +57,15 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+/// <summary>The check ids of the fixture, in the order the runner prints its checks (one fires id per FIRE line).</summary>
+function M1Ooa2CheckIds: TArray<string>;
+begin
+  Result:= ['abstract-method-not-overridden controls'];
+  Result:= Result + TTwinKit.FireIds('abstract-method-not-overridden fires', AbstractFires) + ['abstract-method-not-overridden silent', 'abstract-method-not-overridden once', 'handler-type-never-raised controls'] + TTwinKit.FireIds('handler-type-never-raised fires', HandlerFires) + ['handler-type-never-raised silent', 'handler-type-never-raised once', 'abstract-method-not-overridden no index', 'handler-type-never-raised no index', 'abstract-method-not-overridden default', 'handler-type-never-raised default'];
+end;
+
 initialization
-  TC4Registry.Add('M1Ooa2Check', ['abstract-method-not-overridden controls', 'abstract-method-not-overridden fires', 'abstract-method-not-overridden silent', 'abstract-method-not-overridden once', 'handler-type-never-raised controls', 'handler-type-never-raised fires', 'handler-type-never-raised silent', 'handler-type-never-raised once', 'abstract-method-not-overridden no index', 'handler-type-never-raised no index', 'abstract-method-not-overridden default', 'handler-type-never-raised default']);
+  TC4Registry.Add('M1Ooa2Check', M1Ooa2CheckIds);
   TDUnitX.RegisterTestFixture(TDLT2m1Ooa2Test);
 
 end.

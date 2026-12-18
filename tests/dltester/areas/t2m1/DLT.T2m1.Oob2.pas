@@ -32,12 +32,19 @@ implementation
 
 uses
   System.SysUtils,
+  DLT.TwinKit,
   DLT.T2m1.Fire;
 
+const
+  HygieneFires = 6;
+  VariantFires = 4;
+
+// positive-control: dunitx-attribute-hygiene
+// positive-control: variant-in-loop
 procedure TDLT2m1Oob2Test.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
-  TT2mFire.Run(FRec, 't2moob2', 'tests\fixtures\v156\OOB2', ['dunitx-attribute-hygiene', 'variant-in-loop'], ['dunitx-attribute-hygiene'], ['variant-in-loop'], 3, True, True, True, True);
+  TT2mFire.Run(FRec, 't2moob2', 'tests\fixtures\v156\OOB2', ['dunitx-attribute-hygiene', 'variant-in-loop'], ['dunitx-attribute-hygiene'], ['variant-in-loop'], 3, True, True, True, True, [HygieneFires, VariantFires]);
 end;
 
 procedure TDLT2m1Oob2Test.TearDownFixture;
@@ -50,8 +57,15 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+/// <summary>The check ids of the fixture, in the order the runner prints its checks (one fires id per FIRE line).</summary>
+function M1Oob2CheckIds: TArray<string>;
+begin
+  Result:= ['dunitx-attribute-hygiene controls'];
+  Result:= Result + TTwinKit.FireIds('dunitx-attribute-hygiene fires', HygieneFires) + ['dunitx-attribute-hygiene silent', 'dunitx-attribute-hygiene once', 'variant-in-loop controls'] + TTwinKit.FireIds('variant-in-loop fires', VariantFires) + ['variant-in-loop silent', 'variant-in-loop once', 'dunitx-attribute-hygiene no index', 'variant-in-loop no index', 'dunitx-attribute-hygiene default', 'variant-in-loop default', 'variant-in-loop enable'];
+end;
+
 initialization
-  TC4Registry.Add('M1Oob2Check', ['dunitx-attribute-hygiene controls', 'dunitx-attribute-hygiene fires', 'dunitx-attribute-hygiene silent', 'dunitx-attribute-hygiene once', 'variant-in-loop controls', 'variant-in-loop fires', 'variant-in-loop silent', 'variant-in-loop once', 'dunitx-attribute-hygiene no index', 'variant-in-loop no index', 'dunitx-attribute-hygiene default', 'variant-in-loop default', 'variant-in-loop enable']);
+  TC4Registry.Add('M1Oob2Check', M1Oob2CheckIds);
   TDUnitX.RegisterTestFixture(TDLT2m1Oob2Test);
 
 end.

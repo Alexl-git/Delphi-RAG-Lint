@@ -1,0 +1,23 @@
+fixture tests\fixtures\compare-verb\Cmp.dproj present	static	1	SKIP-ARM not printed in the seed run
+setup: index the fixture into the temp DB	static+runtime	2	
+setup: 1.56 answer has a CLI-style COMMAND and the cap note	static+runtime	1	
+setup: the 1.55 spelling differs from the 1.56 one in the COMMAND and the note	static+runtime	1	
+setup: the answer's bundle holds graph.dot	static+runtime	1	
+Q2-TXT-SAME exit 0 for a 1.55-style report	static+runtime	1	
+Q2-TXT-SAME says no differences, no WARNING	static+runtime	1	
+Q2-TXT-TWO 1.55 file against 1.56 file is exit 0	static+runtime	1	
+Q2-TXT-CMD a 1.55-style --command is the same question (exit 0, no WARNING)	static+runtime	1	
+Q2-TXT-CMD a real cap change is named as the flag	static+runtime	1	
+setup: the re-footed CSV is another file	static+runtime	1	
+Q2-CSV-SAME an old CSV against the same rows under a newer footer is exit 0	static+runtime	1	
+Q2-CSV-DIFF a.csv -> b.csv is exit 1	static+runtime	1	
+Q2-CSV-DIFF exactly the known rows: Orders gone, Customers' handler changed, Help new	static+runtime	1	
+Q2-GRAPH-SAME old bundle, <*> --command, exit 0	static+runtime	2	
+setup: Unit1.pas holds the empty Reset	static+runtime	1	
+control: the 1.56-style old side sees the change (exit 1, + and - lines)	static+runtime	1	
+Q2-TXT-DIFF exit 1 for the 1.55-style report	static+runtime	1	
+Q2-TXT-DIFF the same +/- lines as the 1.56-style old side, nothing more	static+runtime	1	
+Q2-TXT-DIFF the deleted line is shown in the spelling the old file holds	static+runtime	1	
+Q2-GRAPH-DIFF <*>: exit 1, exactly the Reset node added, none removed	static+runtime	3	
+Q2-GRAPH-DIFF the same nodes and edges whichever style and form	static+runtime	1	
+all <*> checks ran	static+runtime	1	

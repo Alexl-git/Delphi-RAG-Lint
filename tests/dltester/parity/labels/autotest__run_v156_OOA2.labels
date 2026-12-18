@@ -1,0 +1,9 @@
+<*> has at least two firing controls	static+runtime	2	
+fires <*>	static+runtime	5	
+<*> is silent elsewhere	static+runtime	2	
+<*> reports a line once	static+runtime	2	
+<*> is silent without the index	static+runtime	2	
+<*> reports the same lines of <*> without the index	static	1	SKIP-ARM not printed in the seed run
+<*> is OFF by default	static	1	SKIP-ARM not printed in the seed run
+<*> is ON by default	static+runtime	2	
+--enable turns <*> on	static	1	SKIP-ARM not printed in the seed run

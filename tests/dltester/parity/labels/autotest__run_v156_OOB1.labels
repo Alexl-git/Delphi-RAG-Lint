@@ -1,0 +1,7 @@
+<*> has firing controls	static+runtime	2	
+fires <*>	static+runtime	3	
+<*> is silent elsewhere	static+runtime	2	
+field-could-be-local fires without --rule on exactly its FIRE lines (ON by default since 1.67)	static+runtime	1	
+repeated-string-literal does not fire without --rule (OFF by default)	static+runtime	1	
+rules lists <*>	static+runtime	2	
+(11 checks)	runtime	1	

@@ -1,0 +1,14 @@
+S0 the fixture copy indexes	static+runtime	1	
+G-S the derived rows are stored (setup)	static+runtime	1	
+G0 control: tableFields lists the plain columns of ORDERS	static+runtime	1	
+G1 tableFields does NOT list a derived row (TOTAL, NET, SUMQ)	static+runtime	1	
+G2 write-dfm refuses a derived row on purpose: the reason names it as derived	static+runtime	1	
+R1 relation neither stored nor planned: the extension proposes the DL_RELATIONS row, UNCHECKED	static+runtime	1	
+R2 and the input row, UNCHECKED, with no "neither stored" warning	static+runtime	1	
+R3 --select of the field, the relation and the input applies; repo check is clean	static+runtime	1	
+R4 a second read plans nothing for REBATE (fixpoint)	static+runtime	1	
+Q1 no --db and nothing the lineage could mark: no lineage line	static+runtime	1	
+Q1j the --json warnings carry no lineage line either	static+runtime	1	
+Q2 control: a form with a field the lineage could mark still gets the one line	static+runtime	1	
+S1 --dfm with forward slashes prints the DFM file name only, as with backslashes	static+runtime	1	
+X0 the runner ran to its end	static	1	SKIP-ARM not printed in the seed run
