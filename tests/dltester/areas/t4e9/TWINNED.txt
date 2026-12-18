@@ -19,3 +19,6 @@ run_v1523_FIXCOMPILE.ps1	DLT.T4e9.Fixcompile	14
 run_v1523_FIXER2.ps1	DLT.T4e9.Fixer2	22
 run_v1523_FIXER2B.ps1	DLT.T4e9.Fixer2b	22
 run_v152_BK-PERF.ps1	DLT.T4e9.BkPerf	7 DELETED 1.70 TESTCONVBP (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 2 of 7 cases; the runner's non-blocking lint-all child is TT4e9Bg)
+run_v1523_FIXCOMPILE.ps1 -> DLT.T4e9.Fixcompile   (14 checks, one test case each) DELETED 1.70 TESTCONVBS (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 4 of 14 checks)
+run_v1523_FIXER2.ps1 -> DLT.T4e9.Fixer2   (22 checks, one test case each) DELETED 1.70 TESTCONVBS (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 14 of 22 checks)
+run_v1523_FIXER2B.ps1 -> DLT.T4e9.Fixer2b   (22 checks, one test case each) DELETED 1.70 TESTCONVBS (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 14 of 22 checks)

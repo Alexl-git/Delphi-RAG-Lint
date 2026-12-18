@@ -1,1 +1,3 @@
 TDLT2i1SlzIdxFpTest.I1SlzIdxFpCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [db failed: the index was not read (no database): ] (2 of 3 cases of the fixture red)
+TDLT2i1AutodocFixTest.A1AutodocFixCheck	engine replaced by a stub (stub-engine.exe: prints FATAL and exits 3 for any arguments)	red: [FireDAC][Phys][SQLite] ERROR: no such table: schema_meta (83 of 83 cases of the fixture red)
+TDLT2i1ProxyShutdownTest.P1ProxyShutdownCheck	engine replaced by a stub (stub-engine.exe: prints FATAL and exits 3 for any arguments)	red: System Error. Code: 232. The pipe is being closed (8 of 8 cases of the fixture red)

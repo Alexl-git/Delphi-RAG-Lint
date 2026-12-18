@@ -1,0 +1,16 @@
+fixture compiles before the fix	static+runtime	1	
+positive control: local-field-prefix reports <*>	static+runtime	7	
+the fixed unit compiles	static+runtime	1	
+FIn -> In (reserved word) is declined: FIn stays	static+runtime	1	
+FIn decline names the reason	static+runtime	1	
+FRes -> Res (a parameter of the same routine) stays declined	static+runtime	1	
+FRes decline names the reason	static+runtime	1	
+FTotal -> Total (a method of the enclosing class) is declined	static+runtime	1	
+FTotal decline names the class member	static+runtime	1	
+FSize -> Size (a property inherited from TBase) is declined	static+runtime	1	
+FSize decline names the inherited member	static+runtime	1	
+FValue -> Value (a local of the outer routine) is declined	static+runtime	1	
+FValue decline names the outer routine	static+runtime	1	
+FLimit -> Limit (a parameter of the outer routine) is declined	static+runtime	1	
+FLimit decline names the outer routine	static+runtime	1	
+positive control: FTemp -> Temp is renamed (decl + both uses)	static+runtime	1	
