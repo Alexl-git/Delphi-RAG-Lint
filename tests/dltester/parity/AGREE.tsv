@@ -810,3 +810,4 @@ autotest__run_v160_fp_noise	e8ec05f98	PASS	PASS	exe
 autotest__run_v160_FRMENU_stability	e8ec05f98	PASS	PASS	exe
 autotest__run_v160_FRREAD_cli	e8ec05f98	PASS	PASS	exe
 autotest__run_v159_LINTCLI	e8ec05f98	PASS	PASS	exe
+autotest__run_v160_FRWRITE	6d1048b2a	PASS	PASS	exe

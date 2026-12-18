@@ -1,0 +1,39 @@
+autotest__run_v160_FRWRITE	C0 the schema-6 repository of the fixture rows is made	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	C1 dry run: exit 0, the plan line, 7 inserts (the stored PRICE column first), the dry-run line, no file changed	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	C2 --json: one object; verb, mode dry-run, the same plan, 8 columns (1 existing + 7 new), the change set, not written	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	C3 no --to: exit 2, nothing written	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	C4 a view the form does not have: exit 1	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	C5 a --select file without the plan line: exit 2, no file changed	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	C6 --dry-run wins over --apply	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	C7 --apply: 7 applied, the DFM and the unit written, a backup of each beside it	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	C8 TDBGrid1 by --select all: mode select, 5 applied (the 2 unbound entries blocked), written	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	C9 TDBGrid2 (no persistent columns): 6 applied, the remark says it showed every field before	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	C10 a second write has nothing to do	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	C10b (1.65 FR165) --table ORDER_TOTALS: the internal-calc and the aggregate field are offered (2 changes, none blocked), the aggregate with its note (RED on 1.64: 0 changes)	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	C11 a banded view by --json: class, QTY new in Band2 col 1 with its Layout line, Band1 + Band2 added (Band2 in Band1), nothing written	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	C12 a layout view by --json: class, QTY new in lvOrdersGroup2, the group added; the unbound entry with a draw body gets its OnCustomDrawCell, nothing blocked (1.62 REV-GAP E1: the 1.61 WHY_LAYOUT_DRAW block was false and is gone)	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	C13 negative control: a schema-6 repository is refused for a banded view (exit 1, run repo migrate --apply), no file changed	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	C14 control: the same schema-6 repository still serves a TDBGrid (exit 0)	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	C15 --apply on the banded view writes the DFM and the unit	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	C16 --apply on the layout view writes the DFM and the unit	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	C17 a second write on the banded view has nothing to do	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	P1 <*> without --columns: the text is the 1.61 engine's (pinned golden) byte for byte; the JSON too, apart from the three new keys (empty)	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	P1c <*> positive control: a golden changed by one character is NOT equal to the engine output (text and JSON)	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	P12 --columns naming a column the view lacks: exit 2, the message lists its columns	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	P2 --columns tvOrdersQTY --json: the selection, one Caption row Quantity -> Qty from DL_FIELDS_INFO.DISPLAY_LABEL (id 8, unchecked), dfmText of the column	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	P9a --dry-run still wins	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	P2b --select the property row alone: applied 1, only the DFM written (the unit has nothing to change), Caption now Qty	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	P9 --apply with --columns writes the 7 inserts only: the Caption stays Quantity	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	P11a --select all on <*> --columns <*>: the inserts and the property row written	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	F1 control: the fixture form loads; 1 cxGrid column, DBGrid1 one column, DBGrid2 none	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	F2 the form the CLI wrote compiles and loads: 8 cxGrid columns, 6 in each TDBGrid	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	F3 the existing column is as before (field, caption, width, editor)	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	F4 the new columns: repository order, field, caption, width, the stored editor, published	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	F5 the unbound entries: no field, the generated handlers are assigned and the text one RUNS	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	F6 TDBGrid columns: the ID item kept, the new ones after it with caption and width	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	F7 control: the banded / layout fixture form loads; 1 band, 1 banded column in band 0, 1 layout item in lvOrdersGroup1	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	F8 the banded / layout form the CLI wrote compiles and loads: 3 bands (Band2 in Band1), QTY in band 2 with LineCount 2 (DevExpress compacts the lone ColIndex 1 to 0 on load; the DFM bytes are asserted in GridWriteTests B7), published	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	F9 the layout view: QTY has its layout item in the new group lvOrdersGroup2, published; the old item keeps its group	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	F10 (1.62) the column the repository places in no band (NOTE) is placed in band 0 after the last column, has a band and is shown	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	F10b control (the DevExpress fact): the same column with its Position lines taken out (as 1.61 wrote it) loads with no band and is not shown	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v160_FRWRITE	P11 the form with the property changes compiles and loads: tvOrdersQTY caption Qty (was Quantity), DBGrid1 item 0 title Id	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check

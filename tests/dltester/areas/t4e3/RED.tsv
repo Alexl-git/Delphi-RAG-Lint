@@ -1,0 +1,1 @@
+TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3, no index / sql output)	red: Condition is False when True expected. [C1 dry run: exit 0, the plan line, 7 inserts (the stored PRICE column first), the dry-run line, no file c (42 of 49 cases of the fixture red)
