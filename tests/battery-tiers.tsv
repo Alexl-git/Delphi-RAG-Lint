@@ -195,18 +195,6 @@ tests/autotest/run_cond_select.ps1	weekly	rule lintall: lint-all with extra rule
 tests/autotest/run_config_build.ps1	release	default: fast (5.7 s)	5.7
 tests/autotest/run_config_defaults_source_named.ps1	release	default: fast (6.6 s)	6.6
 tests/autotest/run_config_rule_key_scope.ps1	release	default: fast (11.0 s)	11.0
-tests/autotest/run_config_save_guard.ps1	weekly	rule gui: GUI driver (window handles / a GUI exe)	13.7
-tests/autotest/run_confusable_identifier.ps1	release	default: fast (2.2 s)	2.2
-tests/autotest/run_const_casing_word_fix.ps1	release	default: fast (17.3 s)	17.3
-tests/autotest/run_const_type_position_refs.ps1	release	default: fast (2.3 s)	2.3
-tests/autotest/run_consumer_contract.ps1	release	default: fast (2.6 s)	2.6
-tests/autotest/run_context_bare_name_body.ps1	release	default: fast (2.7 s)	2.7
-tests/autotest/run_context_callers_dedup_and_version.ps1	release	default: fast (3.3 s)	3.3
-tests/autotest/run_context_callers_scoped_to_target.ps1	release	default: fast (2.6 s)	2.6
-tests/autotest/run_context_capped_surface_docs.ps1	release	default: fast (2.2 s)	2.2
-tests/autotest/run_context_class_qualified_name.ps1	release	default: fast (2.4 s)	2.4
-tests/autotest/run_context_header_version.ps1	release	default: fast (1.8 s)	1.8
-tests/autotest/run_context_member_surface_lean.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_context_record_surface.ps1	release	default: fast (1.9 s)	1.9
 tests/autotest/run_context_stale_anchor.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_context_type_body_cap.ps1	release	default: fast (2.3 s)	2.3

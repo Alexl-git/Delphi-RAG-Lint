@@ -1,0 +1,20 @@
+index exits 0	static+runtime	1	
+without --exact, a near-miss DOES get a suggestion	static+runtime	1	
+and it is labelled match_kind=fuzzy	static+runtime	1	
+with --exact, the same query returns NOTHING	static+runtime	1	
+--exact still returns a REAL hit	static+runtime	1	
+and labels it match_kind=exact	static+runtime	1	
+--name with a DOTTED value resolves	static+runtime	1	
+it is the right symbol	static+runtime	1	
+and it is an EXACT match, not a fuzzy consolation	static+runtime	1	
+a BARE name still resolves as before	static+runtime	1	
+surface accepts an ENUM (no longer refuses)	static+runtime	1	
+all three members are returned	static+runtime	1	
+in DECLARATION order, with ordinals	static+runtime	1	
+ordinals are 0..N-1	static+runtime	1	
+each member carries its qualified name	static+runtime	1	
+text mode without --quiet the banner IS emitted (de-vacuates the next checks)	static+runtime	1	
+text mode with --quiet the banner is GONE	static+runtime	1	
+--json alone suppresses the banner (IJSON)	static+runtime	1	
+with --json --quiet the banner is GONE	static+runtime	1	
+stdout alone is valid JSON <*>	static+runtime	2	

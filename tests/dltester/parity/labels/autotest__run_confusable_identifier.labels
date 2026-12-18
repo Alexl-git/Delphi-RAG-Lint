@@ -1,0 +1,8 @@
+R1 the later of two consts differing only by "_" is warned (line 7), naming the first	static+runtime	1	
+R2 ... the same for two unit-level vars (line 12)	static+runtime	1	
+R3 it is a WARNING	static+runtime	1	
+C1 CONTROL: one warning per pair, nothing on the first or the lone const	static+runtime	1	
+R4 (T-06) two locals of ONE routine (a_b, ab) differing only by "_" are warned (line 18)	static+runtime	1	
+C2 CONTROL: locals of DIFFERENT routines (q_r in Q, qr in R) are not compared	static+runtime	1	
+C3 CONTROL: a local (MaxVal) is not compared with a unit-level var (Max_Val)	static+runtime	1	
+K1 the rule is in the catalog, naming, warning, on by default	static+runtime	1	

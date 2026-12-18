@@ -1,0 +1,9 @@
+V the fixture index was built	static+runtime	1	
+P1 POSITIVE CONTROL TAlpha.Create lists its real call site (uC.pas:18)	static+runtime	1	
+P2 POSITIVE CONTROL a non-constructor member keeps its variable-receiver caller (A.Run, uC.pas:21)	static+runtime	1	
+P3 POSITIVE CONTROL a class method lists its own qualified call site (TAlpha.Build(1), uC.pas:22)	static+runtime	1	
+T1 a Create the resolver bound to ANOTHER type (TBeta.Create, uC.pas:19) is not listed	static+runtime	1	
+T2 an unresolved Create on a FOREIGN type (TStringList.Create, uC.pas:20) is not listed	static+runtime	1	
+T3 the unbound member-access twin of a call bound to ANOTHER method (TBeta.Build(2), uC.pas:23) is not listed	static+runtime	1	
+P4 POSITIVE CONTROL the unit-level Go keeps its bare and unit-qualified sites (uC.pas:24, uC.pas:25)	static+runtime	1	
+T4 an unbound value-receiver call (S.Go, uC.pas:26) is not a caller of the unit-level uA.Go	static+runtime	1	

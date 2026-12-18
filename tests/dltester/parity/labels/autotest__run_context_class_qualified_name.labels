@@ -1,0 +1,13 @@
+V the fixture index was built	static+runtime	1	
+P1 POSITIVE CONTROL the unit-qualified name produces an Impl slice with the body	static+runtime	1	
+P2 POSITIVE CONTROL the bare name still resolves (the sibling rule is alive)	static+runtime	1	
+T1 a UNIQUE Class.Member suffix resolves (exit 0, no "No symbol matched")	static+runtime	1	
+T1b the header names the RESOLVED qualified name uA.TWorker.UniqueMethod	static+runtime	1	
+T1c the class-qualified bundle carries the routine BODY	static+runtime	1	
+T2 an AMBIGUOUS Class.Member (declared in two units) still declines with exit 1	static+runtime	1	
+T2b and the ambiguous form emits no Impl slice (no confidently-wrong bundle)	static+runtime	1	
+T2c CONTROL the same member resolves once the unit disambiguates it	static+runtime	1	
+T3 CONTROL a bare unique CLASS name still resolves under the bare-name rule	static+runtime	1	
+T4 a Class<T>.Member suffix resolves to the BARE-named stored symbol uA.TBox.Put	static+runtime	1	
+T5 a textual suffix that is NOT segment-aligned does NOT resolve	static+runtime	1	
+T6 CONTROL an unknown Class.Member still exits 1 with the "No symbol matched" line	static+runtime	1	
