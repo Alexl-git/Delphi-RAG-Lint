@@ -479,6 +479,7 @@ The RAD Studio plugin, the language server, MCP and workspaces.
 
 | Feature | Surfaces | Status |
 |---|---|---|
+| [DL Console (stand-alone window)](dl-console) | `dl-console.exe` | experimental |
 | [drag-lint Graph (dockable)](drag-lint-Graph-dockable) | drag-lint > drag-lint Graph (dockable) |  |
 | [drag-lint Graph](drag-lint-Graph) | View > Tool Windows > drag-lint Graph |  |
 | [drag-lint Options](drag-lint-Options) | drag-lint > drag-lint Options... |  |

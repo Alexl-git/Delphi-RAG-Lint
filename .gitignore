@@ -213,3 +213,5 @@ src/tools/project-setup/*.smoke.txt
 
 # Per-user IDE plugin settings (%APPDATA%\drag-lint); private paths, never in git
 drag-lint-plugin.ini
+# written by msbuild on every build of dl-console.dproj (the checked-in resource is dl-console-app.res)
+src/tools/dl-console/dl-console.res

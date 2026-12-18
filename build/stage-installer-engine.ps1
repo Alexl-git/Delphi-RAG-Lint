@@ -46,7 +46,8 @@ if ($full -like "$([IO.Path]::GetFullPath((Join-Path $repo 'third_party')))*") {
 
 # The files drag-lint.iss ships from the engine folder (Build-Installer.ps1 names the same set).
 $files = @('drag-lint-config.exe', 'drag-lint-switch.exe', 'sqlite3.dll', 'tree-sitter.dll', 'tree-sitter-delphi13.dll', 'tree-sitter-dfm.dll',
-  'ConvRulesEditor.exe', 'drag_lint_graph.exe', 'dclDragLintWizard.bpl', 'drag-lint-open.exe', 'drag-lint-view.exe', 'WebView2Loader.dll')
+  'ConvRulesEditor.exe', 'drag_lint_graph.exe', 'dclDragLintWizard.bpl', 'drag-lint-open.exe', 'drag-lint-view.exe', 'WebView2Loader.dll',
+  'dl-console.exe', 'console-commands.json')
 . (Join-Path $repo 'build\PipeModLayout.ps1')
 
 [IO.Directory]::CreateDirectory($full) | Out-Null

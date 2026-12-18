@@ -16,6 +16,8 @@ type
   TDLT4e4ReleasePackPayloadGuardTest = class
   strict private
     FRec: TC4Rec;
+    /// <summary>Check 6 (v170 CONSOLE-S2D): the DL Console pair ships in the zip, the normal build and the setup. Static reads only; the PS runner's run-time staging checks (spawning stage-installer-engine.ps1 on a fixture) are not twinned.</summary>
+    procedure CheckConsole(const pText: string; const pIss: TArray<string>);
   public
     /// <summary>Runs the whole script once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -82,6 +84,33 @@ const
   ID_RELEASE = 'every book has a ReleaseBook (uninstall keeps an edited copy)';
   ID_UNINSTALL = 'uninstall calls ReleaseBooks before the files go';
   ID_CONTROL = 'control: without its line the castlib check fails';
+  BI_REL = 'installer\Build-Installer.ps1';
+  STAGE_REL = 'build\stage-installer-engine.ps1';
+  NORM_REL = 'build\build_draglint_win64.bat';
+  STAGE_MIN_FILES = 14;
+  CONSOLE_SETUP: array[0..3] of TIssLine = (
+    (What: 'dl-console.exe'; Rx: '^Source: "\{#EngineDir\}\\dl-console\.exe";\s+DestDir: "\{app\}\\bin";\s+Components: console;'),
+    (What: 'console-commands.json'; Rx: '^Source: "\{#EngineDir\}\\console-commands\.json";\s+DestDir: "\{app\}\\bin";\s+Components: console;'),
+    (What: 'the console component'; Rx: '^Name: "console";\s+Description: "DL Console'),
+    (What: 'a Start menu entry'; Rx: '^Name: "\{group\}\\DL Console";\s+Filename: "\{app\}\\bin\\dl-console\.exe";.*Components: console'));
+  ID_C_RELEASE = 'pack builds the console Release';
+  ID_C_STAGE = 'pack stages dl-console.exe beside the engine';
+  ID_C_EXE = 'pack copies dl-console.exe into the zip';
+  ID_C_JSON = 'pack copies console-commands.json into the zip';
+  ID_C_NEED_EXE = 'pack REQUIRES dl-console.exe in the finished zip';
+  ID_C_NEED_JSON = 'pack REQUIRES console-commands.json in the zip';
+  ID_C_NORM = 'normal build stages dl-console.exe + the json';
+  ID_C_ICONS = 'the Start menu line sits in an [Icons] section';
+  ID_C_BI_NEEDS = 'Build-Installer needs dl-console.exe + the json';
+  ID_C_BI_IMPORTS = 'Build-Installer checks dl-console.exe imports';
+  ID_C_STAGE_BOTH = 'stage-installer-engine copies both';
+  ID_C_CONTROL = 'control: without its line the Start menu check fails';
+  ID_C_LIST = 'the staging script lists the console files';
+
+function ConsoleSetupId(const pWhat: string): string;
+begin
+  Result:= 'setup has ' + pWhat;
+end;
 
 /// <summary>The runner's literal `Join-Path $repo "..."` paths of the pack script that check 1 looks at, sorted and unique, with the run-time ones (a $ in them, or an .exe) dropped, and the WWW\ ones when the local WWW repo is absent (the runner skips them, named).</summary>
 function PackPaths: TArray<string>;
@@ -131,6 +160,52 @@ begin
   for var L: string in pLines do
     if TRegEx.IsMatch(L, pRx, [roIgnoreCase]) then
       Inc(Result);
+end;
+
+/// <summary>The quoted names of the `$files = @(...)` list of build\stage-installer-engine.ps1.</summary>
+function StageNames(const pStage: string): TArray<string>;
+begin
+  Result:= nil;
+  var L: TMatch:= TRegEx.Match(pStage, '\$files\s*=\s*@\((.*?)\)\s*\r?\n', [roSingleLine]);
+  if L.Success then
+    for var M: TMatch in TRegEx.Matches(L.Groups[1].Value, '''([^'']+)''') do
+      Result:= Result + [M.Groups[1].Value];
+end;
+
+function HasName(const pNames: TArray<string>; const pName: string): Boolean;
+begin
+  Result:= False;
+  for var N: string in pNames do
+    if SameText(N, pName) then
+      Exit(True);
+end;
+
+procedure TDLT4e4ReleasePackPayloadGuardTest.CheckConsole(const pText: string; const pIss: TArray<string>);
+begin
+  // check 6 -- v170 CONSOLE-S2D: dl-console.exe + console-commands.json travel together beside the engine (zip root, {app}\bin).
+  var Bi: string:= TFile.ReadAllText(TDLPaths.Repo(BI_REL));
+  var Stage: string:= TFile.ReadAllText(TDLPaths.Repo(STAGE_REL));
+  var Norm: string:= TFile.ReadAllText(TDLPaths.Repo(NORM_REL));
+  FRec.Add(ID_C_RELEASE, ContainsStr(pText, 'build_dl_console.bat') and C4Rx(pText, 'build_dl_console\.bat[^\r\n]*" Release'), 'no Release build of dl-console');
+  FRec.Add(ID_C_STAGE, C4Rx(pText, 'stage-engine\.ps1[^\r\n]*dl-console\.exe[^\r\n]*dll-win64\\dl-console\.exe'), 'dll-win64\dl-console.exe is not staged');
+  FRec.Add(ID_C_EXE, ContainsStr(pText, '"third_party\dll-win64\dl-console.exe") $stg'), 'not copied');
+  FRec.Add(ID_C_JSON, ContainsStr(pText, '"features\generated\console-commands.json") $stg'), 'not copied');
+  FRec.Add(ID_C_NEED_EXE, C4Rx(pText, 'foreach \(\$need in ''[^)]*''dl-console\.exe'''), 'the exe is not in the required list');
+  FRec.Add(ID_C_NEED_JSON, C4Rx(pText, 'foreach \(\$data in ''console-commands\.json''\)'), 'the data file is not in the required list');
+  FRec.Add(ID_C_NORM, ContainsStr(Norm, 'build_dl_console.bat') and ContainsStr(Norm, 'dll-win64\dl-console.exe') and ContainsStr(Norm, 'console-commands.json'), 'build_draglint_win64.bat does not stage them');
+  for var S: TIssLine in CONSOLE_SETUP do
+    FRec.Add(ConsoleSetupId(S.What), IssHits(pIss, S.Rx) = 1, 'no .iss line matches ' + S.Rx);
+  FRec.Add(ID_C_ICONS, IssHits(pIss, '^\[Icons\]') = 1, 'no [Icons] section');
+  FRec.Add(ID_C_BI_NEEDS, ContainsStr(Bi, '"$EngineDir\dl-console.exe"') and ContainsStr(Bi, '"$EngineDir\console-commands.json"'), 'a missing console file would not stop the setup');
+  FRec.Add(ID_C_BI_IMPORTS, ContainsStr(Bi, '''dl-console.exe'''), 'its C runtime imports are not checked');
+  FRec.Add(ID_C_STAGE_BOTH, ContainsStr(Stage, '''dl-console.exe''') and ContainsStr(Stage, '''console-commands.json'''), 'the staged engine folder would lack them');
+  var Cut: TArray<string>:= nil;
+  for var L: string in pIss do
+    if not TRegEx.IsMatch(L, CONSOLE_SETUP[3].Rx, [roIgnoreCase]) then
+      Cut:= Cut + [L];
+  FRec.Add(ID_C_CONTROL, (IssHits(Cut, CONSOLE_SETUP[3].Rx) = 0) and (Length(Cut) = Length(pIss) - 1), 'the check cannot fail');
+  var Names: TArray<string>:= StageNames(Stage);
+  FRec.Add(ID_C_LIST, HasName(Names, 'dl-console.exe') and HasName(Names, 'console-commands.json') and (Length(Names) >= STAGE_MIN_FILES), 'names=' + IntToStr(Length(Names)));
 end;
 
 procedure TDLT4e4ReleasePackPayloadGuardTest.SetupFixture;
@@ -184,6 +259,7 @@ begin
       if not TRegEx.IsMatch(L, SETUP[0].Rx, [roIgnoreCase]) then
         Cut:= Cut + [L];
     FRec.Add(ID_CONTROL, (IssHits(Cut, SETUP[0].Rx) = 0) and (Length(Cut) = Length(Iss) - 1), 'the check cannot fail');
+    CheckConsole(Text, Iss);
   finally
     Fx.Free;
   end;
@@ -212,7 +288,11 @@ begin
     Result:= Result + [SetupId(S.What)];
   for var V: string in VendorFiles do
     Result:= Result + [VendorId(V)];
-  Result:= Result + [ID_KEEP, ID_RELEASE, ID_UNINSTALL, ID_CONTROL];
+  Result:= Result + [ID_KEEP, ID_RELEASE, ID_UNINSTALL, ID_CONTROL,
+    ID_C_RELEASE, ID_C_STAGE, ID_C_EXE, ID_C_JSON, ID_C_NEED_EXE, ID_C_NEED_JSON, ID_C_NORM];
+  for var S: TIssLine in CONSOLE_SETUP do
+    Result:= Result + [ConsoleSetupId(S.What)];
+  Result:= Result + [ID_C_ICONS, ID_C_BI_NEEDS, ID_C_BI_IMPORTS, ID_C_STAGE_BOTH, ID_C_CONTROL, ID_C_LIST];
 end;
 
 initialization

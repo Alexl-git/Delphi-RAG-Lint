@@ -275,7 +275,8 @@ uses
   DLT.Area.V1691cycapply in 'areas\v1691cycapply\DLT.Area.V1691cycapply.pas',
   DLT.Area.V169lintfp2 in 'areas\v169lintfp2\DLT.Area.V169lintfp2.pas',
   DLT.Area.V1691mergeproxy in 'areas\v1691mergeproxy\DLT.Area.V1691mergeproxy.pas',
-  DLT.Area.V1691win32sql in 'areas\v1691win32sql\DLT.Area.V1691win32sql.pas';
+  DLT.Area.V1691win32sql in 'areas\v1691win32sql\DLT.Area.V1691win32sql.pas',
+  DLT.Area.V170console in 'areas\v170console\DLT.Area.V170console.pas';
 
 const
   EXIT_FAILED = 1;

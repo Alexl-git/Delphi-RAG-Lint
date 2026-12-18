@@ -1,0 +1,313 @@
+unit DRagLint.Console.RunPanel;
+
+/// <summary>The lower right part of the DL Console: the command line, Run and Cancel, and the streamed answer.</summary>
+/// <remarks>A frame of its own so that "save output" (slice S2-E: history pick, Save output) and the confirmation of a writing command (slice
+/// S2-B) change this unit only. One command runs at a time. Freeing the frame ends the engine and its children.
+/// Main thread only.</remarks>
+
+interface
+
+uses
+  System.Classes,
+  Vcl.Controls,
+  Vcl.ExtCtrls,
+  Vcl.Forms,
+  Vcl.StdCtrls,
+  DRagLint.Console.Runner;
+
+type
+  /// <summary>Command line, Run, Cancel and the answer.</summary>
+  TDLRunPanel = class(TFrame)
+    pnlRun: TPanel;
+    lblCommand: TLabel;
+    edtCommand: TEdit;
+    btnRun: TButton;
+    btnCancel: TButton;
+    btnCopy: TButton;
+    memOutput: TMemo;
+    tmrPoll: TTimer;
+    lblHistory: TLabel;
+    cboHistory: TComboBox;
+    btnSave: TButton;
+    /// <summary>Puts the command the user picked from the history into the command line.</summary>
+    /// <param name="Sender">The history box.</param>
+    procedure cboHistoryChange(Sender: TObject);
+    /// <summary>Saves the output shown in the window as a text file.</summary>
+    /// <param name="Sender">The button.</param>
+    procedure btnSaveClick(Sender: TObject);
+    /// <summary>Switches Run on and off with the text.</summary>
+    /// <param name="Sender">The command box.</param>
+    procedure edtCommandChange(Sender: TObject);
+    /// <summary>The Enter key runs the command while the command box has the focus.</summary>
+    /// <param name="Sender">The box.</param>
+    procedure EditEnter(Sender: TObject);
+    /// <summary>Elsewhere the Enter key runs nothing.</summary>
+    /// <param name="Sender">The box.</param>
+    procedure EditExit(Sender: TObject);
+    /// <summary>Runs the command line exactly as it is shown.</summary>
+    /// <param name="Sender">The button.</param>
+    procedure btnRunClick(Sender: TObject);
+    /// <summary>Puts the command line, exactly as shown, on the clipboard.</summary>
+    /// <param name="Sender">The button.</param>
+    procedure btnCopyClick(Sender: TObject);
+    /// <summary>Cancels the running command.</summary>
+    /// <param name="Sender">The button.</param>
+    procedure btnCancelClick(Sender: TObject);
+    /// <summary>Moves engine output into the window.</summary>
+    /// <param name="Sender">The timer.</param>
+    procedure tmrPollTimer(Sender: TObject);
+  strict private
+    FEngine: string;
+    FRun: TDLEngineRun;
+    FShownChars: Integer;
+    FLimited: Boolean;
+    FOnStatus: TGetStrProc;
+    FKnownText: string;
+    FKnownReason: string;
+    FSaveTarget: string;
+    FOnCommandRun: TGetStrProc;
+    procedure SetEngine(const pValue: string);
+    procedure SetHistory(const pValue: TArray<string>);
+    function GetCommandText: string;
+    procedure SetCommandText(const pValue: string);
+    procedure UpdateButtons;
+    procedure AppendOutput(const pText: string);
+    procedure PumpRun;
+    procedure Status(const pText: string);
+  public
+    /// <summary>Ends the engine run, if one is open.</summary>
+    destructor Destroy; override;
+    /// <summary>The engine every command runs on; '' keeps Run off.</summary>
+    property Engine: string read FEngine write SetEngine;
+    /// <summary>The command line as shown: 'drag-lint' and the arguments.</summary>
+    property CommandText: string read GetCommandText write SetCommandText;
+    /// <summary>Raised with the status text: running seconds, the outcome, a hold notice.</summary>
+    property OnStatus: TGetStrProc read FOnStatus write FOnStatus;
+    /// <summary>The earlier commands of the open project, newest first; picking one fills the command line.</summary>
+    property History: TArray<string> write SetHistory;
+    /// <summary>Raised with the command line when a run starts (after the question of a writing command was answered yes).</summary>
+    property OnCommandRun: TGetStrProc read FOnCommandRun write FOnCommandRun;
+    /// <summary>The file Save output writes; '' (the default) asks the user with a save dialog.</summary>
+    property SaveTarget: string read FSaveTarget write FSaveTarget;
+    /// <summary>Tells the panel why the command line the form built writes, by the registry's marks.</summary>
+    /// <param name="pCommandText">The command line the form built.</param>
+    /// <param name="pReason">The confirmation reason; '' when that command only reads.</param>
+    /// <remarks>Run uses it only while the box still holds exactly pCommandText; a line the user edited is judged by the
+    /// rule table, which is the stricter reading.</remarks>
+    procedure RememberReason(const pCommandText, pReason: string);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+uses
+  System.SysUtils,
+  Winapi.Windows,
+  Winapi.Messages,
+  Vcl.Clipbrd,
+  Vcl.Dialogs,
+  DRagLint.Console.Confirm,
+  DRagLint.Console.Engine,
+  DRagLint.Console.History,
+  DRagLint.Console.Writes;
+
+const
+  MAX_SHOWN_CHARS = 4_000_000;  // an edit control slows down far beyond this; the run itself goes on
+  MAX_EDIT_CHARS = 100_000_000;
+  MS_PER_SECOND = 1000;
+
+destructor TDLRunPanel.Destroy;
+begin
+  tmrPoll.Enabled := False;
+  FreeAndNil(FRun);
+  inherited;
+end;
+
+procedure TDLRunPanel.Status(const pText: string);
+begin
+  if Assigned(FOnStatus) then
+    FOnStatus(pText);
+end;
+
+procedure TDLRunPanel.SetEngine(const pValue: string);
+begin
+  FEngine := pValue;
+  UpdateButtons;
+end;
+
+function TDLRunPanel.GetCommandText: string;
+begin
+  Result := edtCommand.Text;
+end;
+
+procedure TDLRunPanel.SetCommandText(const pValue: string);
+begin
+  edtCommand.Text := pValue;
+end;
+
+procedure TDLRunPanel.edtCommandChange(Sender: TObject);
+begin
+  UpdateButtons;
+end;
+
+procedure TDLRunPanel.EditEnter(Sender: TObject);
+begin
+  btnRun.Default := True;
+end;
+
+procedure TDLRunPanel.EditExit(Sender: TObject);
+begin
+  btnRun.Default := False;
+end;
+
+procedure TDLRunPanel.UpdateButtons;
+begin
+  btnRun.Enabled := (FRun = nil) and (FEngine <> '') and (ArgsFromCommandText(edtCommand.Text) <> '');
+  btnCancel.Enabled := FRun <> nil;
+  btnSave.Enabled := memOutput.GetTextLen > 0;
+end;
+
+procedure TDLRunPanel.btnRunClick(Sender: TObject);
+var
+  Notice, Reason: string;
+begin
+  if FRun <> nil then
+    Exit;
+  Notice := HoldNotice;
+  if Notice <> '' then
+  begin
+    Status(Notice);
+    Exit;
+  end;
+  if (FKnownText <> '') and (edtCommand.Text = FKnownText) then
+    Reason := FKnownReason
+  else
+    Reason := WriteReason(ArgsFromCommandText(edtCommand.Text));
+  if (Reason <> '') and not ConfirmWrite(Self, edtCommand.Text, Reason) then
+  begin
+    Status('not run: you cancelled the command that writes');
+    Exit;
+  end;
+  memOutput.Clear;
+  FShownChars := 0;
+  if Assigned(FOnCommandRun) then
+    FOnCommandRun(edtCommand.Text);
+  FRun := TDLEngineRun.Create(FEngine, ArgsFromCommandText(edtCommand.Text));
+  UpdateButtons;
+end;
+
+procedure TDLRunPanel.RememberReason(const pCommandText, pReason: string);
+begin
+  FKnownText := pCommandText;
+  FKnownReason := pReason;
+end;
+
+procedure TDLRunPanel.SetHistory(const pValue: TArray<string>);
+begin
+  cboHistory.Items.BeginUpdate;
+  try
+    cboHistory.Items.Clear;
+    cboHistory.Items.AddStrings(pValue);
+  finally
+    cboHistory.Items.EndUpdate;
+  end;
+  cboHistory.ItemIndex := -1;
+end;
+
+procedure TDLRunPanel.cboHistoryChange(Sender: TObject);
+begin
+  if cboHistory.ItemIndex >= 0 then
+    edtCommand.Text := cboHistory.Items[cboHistory.ItemIndex];
+end;
+
+procedure TDLRunPanel.btnSaveClick(Sender: TObject);
+var
+  Target: string;
+  Dialog: TSaveDialog;
+begin
+  Target := FSaveTarget;
+  if Target = '' then
+  begin
+    Dialog := TSaveDialog.Create(nil);
+    try
+      Dialog.DefaultExt := 'txt';
+      Dialog.Filter := 'Text files (*.txt)|*.txt|All files (*.*)|*.*';
+      Dialog.Options := Dialog.Options + [ofOverwritePrompt];
+      if not Dialog.Execute(Handle) then
+        Exit;
+      Target := Dialog.FileName;
+    finally
+      Dialog.Free;
+    end;
+  end;
+  try
+    SaveOutput(Target, memOutput.Text);
+    Status('output saved to ' + Target);
+  except
+    on E: Exception do  { disk full, no right, bad path: the window says so and goes on }
+      Status('output not saved: ' + E.Message);
+  end;
+end;
+
+procedure TDLRunPanel.btnCopyClick(Sender: TObject);
+begin
+  Clipboard.AsText := edtCommand.Text;
+  Status('command line copied');
+end;
+
+procedure TDLRunPanel.btnCancelClick(Sender: TObject);
+begin
+  if FRun = nil then
+    Exit;
+  FRun.Cancel;
+  btnCancel.Enabled := False;
+end;
+
+procedure TDLRunPanel.AppendOutput(const pText: string);
+var
+  Part: string;
+begin
+  if (pText = '') or (FShownChars >= MAX_SHOWN_CHARS) then
+    Exit;
+  if not FLimited then
+  begin
+    SendMessage(memOutput.Handle, EM_LIMITTEXT, MAX_EDIT_CHARS, 0);
+    FLimited := True;
+  end;
+  Part := pText;
+  if FShownChars + Length(Part) > MAX_SHOWN_CHARS then
+    Part := Copy(Part, 1, MAX_SHOWN_CHARS - FShownChars) + sLineBreak
+      + '[the window shows only this much; use --output <file> or a narrower command for the rest]' + sLineBreak;
+  Inc(FShownChars, Length(pText));
+  SendMessage(memOutput.Handle, EM_SETSEL, MAX_EDIT_CHARS, MAX_EDIT_CHARS);
+  SendMessage(memOutput.Handle, EM_REPLACESEL, 0, LPARAM(PChar(Part)));
+  UpdateButtons;
+end;
+
+procedure TDLRunPanel.PumpRun;
+var
+  Done: Boolean;
+  Seconds, Outcome: string;
+begin
+  Done := FRun.Finished;
+  AppendOutput(FRun.Drain);
+  Seconds := Format('%.1f s', [FRun.ElapsedMs / MS_PER_SECOND], TFormatSettings.Invariant);
+  if not Done then
+  begin
+    Status('running, ' + Seconds);
+    Exit;
+  end;
+  Outcome := if FRun.Cancelled then 'cancelled' else if FRun.ExitCode < 0 then 'not started' else 'exit ' + FRun.ExitCode.ToString;
+  FreeAndNil(FRun);
+  UpdateButtons;
+  Status(Outcome + ', ' + Seconds);
+end;
+
+procedure TDLRunPanel.tmrPollTimer(Sender: TObject);
+begin
+  if FRun <> nil then
+    PumpRun;
+end;
+
+end.

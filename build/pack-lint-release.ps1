@@ -5,6 +5,10 @@
   third_party\dll-win64, and stages + zips a self-contained release archive per
   platform that BUNDLES the rules\ folder next to the exe.
 
+  The DL CONSOLE (v170: dl-console.exe, the window for every drag-lint command, and console-commands.json, the command
+  data it reads beside the engine) is built Release, staged beside the engine and packed in the Win64 archive; the pack
+  stops when either is missing from the finished zip.
+
   It also ships the COMPONENT CONVERTER, which until 2026-09-09 existed only in
   this checkout: ConvRulesEditor.exe (the visual rule-book editor), the starter
   rule books under convrules\, the casts.castlib that convert-apply --castlib and
@@ -157,6 +161,15 @@ $vhOut = cmd /c ""$(Join-Path $repo 'build\build_view_host.bat')"" 2>&1
 if (($LASTEXITCODE -ne 0) -or ($vhOut | Select-String -Pattern '\bError\b|E2\d{3}|F2\d{3}|Fatal' -Quiet)) { Write-Host "drag-lint-view BUILD FAILED:"; $vhOut | Select-Object -Last 15; exit 1 }
 Write-Host "drag-lint-view: built Win64"
 
+# dl-console.exe (v170 CONSOLE-S2D): the stand-alone DL Console, Win64 Release, staged into dll-win64 through stage-engine.ps1
+# like the engine and the switch; its command data (features\generated\console-commands.json, kept current by the gate above)
+# is read by the console BESIDE the engine and is copied into the archive next to it.
+$dcOut = cmd /c "`"$(Join-Path $repo 'build\build_dl_console.bat')`" Release" 2>&1
+if (($LASTEXITCODE -ne 0) -or ($dcOut | Select-String -Pattern '\bError\b|E2\d{3}|F2\d{3}|Fatal' -Quiet)) { Write-Host "dl-console BUILD FAILED:"; $dcOut | Select-Object -Last 15; exit 1 }
+& pwsh -NoProfile -File (Join-Path $repo "build\stage-engine.ps1") -FreshExe (Join-Path $repo "src\tools\dl-console\Win64\Release\dl-console.exe") -Target (Join-Path $repo "third_party\dll-win64\dl-console.exe")
+if ($LASTEXITCODE -ne 0) { Write-Host "PACK STOPPED: could not stage dl-console.exe into third_party\dll-win64"; exit 1 }
+Write-Host "dl-console: built Win64 Release"
+
 # Field repository editor (1.52 TTD): dl-field-repo.exe (DevExpress cxGrid, the default)
 # and dl-field-repo-std.exe (TDBGrid fallback). Win64 only; gated like ConvRulesEditor.
 foreach ($frBat in '_build_field_repo_local.bat','_build_field_repo_std_local.bat') {
@@ -261,6 +274,8 @@ foreach ($plat in 'win64','win32') {
     Copy-Item (Join-Path $BinRoot "src\tools\convrules-editor\ConvRulesEditor.exe") $stg
     Copy-Item (Join-Path $BinRoot "third_party\dll-win64\drag-lint-switch.exe") $stg
     Copy-Item (Join-Path $BinRoot "src\tools\view-host\Win64\Debug\drag-lint-view.exe") $stg
+    Copy-Item (Join-Path $BinRoot "third_party\dll-win64\dl-console.exe") $stg
+    Copy-Item (Join-Path $repo "features\generated\console-commands.json") $stg
     Copy-Item (Join-Path $repo "third_party\webview2\x64\WebView2Loader.dll") $stg
     Copy-Item (Join-Path $repo "installer\licenses\WebView2-LICENSE.txt") $stg
     Copy-Item (Join-Path $BinRoot "src\tools\field-repo\dl-field-repo.exe") $stg
@@ -276,6 +291,7 @@ foreach ($plat in 'win64','win32') {
     Write-Host ("  data modules: {0}" -f ($pmPacked -join ', '))
   } else {
     Write-Host "  note: ConvRulesEditor.exe is Win64-only -- omitted from the win32 archive" -ForegroundColor Yellow
+    Write-Host "  note: dl-console.exe (and its console-commands.json) is Win64-only -- omitted from the win32 archive" -ForegroundColor Yellow
     Write-Host "  note: drag-lint-switch.exe is Win64-only (no Win32 platform in its .dproj) -- omitted from the win32 archive" -ForegroundColor Yellow
     Write-Host "  note: the data modules (modules\) belong to the Win64 engine -- omitted from the win32 archive" -ForegroundColor Yellow
   }
@@ -298,9 +314,16 @@ foreach ($plat in 'win64','win32') {
     $root = "drag-lint-v$Version-$plat"
     $pmNeed = @(Get-PipeModShipped | ForEach-Object { $_.Rel.Replace('\','/') })
     # The literal list below is parsed by featuregen (live surface: release payload exes) -- keep it a quoted list.
-    foreach ($need in 'drag-lint.exe','ConvRulesEditor.exe','drag-lint-switch.exe','drag-lint-view.exe','WebView2Loader.dll','sqlite3.dll','vcruntime140.dll','dl-field-repo.exe','dl-field-repo-std.exe') {
+    foreach ($need in 'drag-lint.exe','ConvRulesEditor.exe','drag-lint-switch.exe','drag-lint-view.exe','WebView2Loader.dll','sqlite3.dll','vcruntime140.dll','dl-field-repo.exe','dl-field-repo-std.exe','dl-console.exe') {
       if ($names -notcontains "$root/$need") {
         Write-Host "PACK FAILED: $z does not contain $root/$need" -ForegroundColor Red
+        exit 1
+      }
+    }
+    # data files of the payload (not exes: the registry check B reads the exe list above, so these are named apart)
+    foreach ($data in 'console-commands.json') {
+      if ($names -notcontains "$root/$data") {
+        Write-Host "PACK FAILED: $z does not contain $root/$data" -ForegroundColor Red
         exit 1
       }
     }
@@ -311,7 +334,7 @@ foreach ($plat in 'win64','win32') {
       }
     }
     if (@($names | Where-Object { $_ -match '/dl-data-fake\.exe$' }).Count) { Write-Host "PACK FAILED: $z contains the test-only dl-data-fake.exe" -ForegroundColor Red; exit 1 }
-    Write-Host ("  verified: win64 zip holds drag-lint.exe, ConvRulesEditor.exe, drag-lint-switch.exe, dl-field-repo.exe, dl-field-repo-std.exe and " + ($pmNeed -join ', '))
+    Write-Host ("  verified: win64 zip holds drag-lint.exe, ConvRulesEditor.exe, drag-lint-switch.exe, dl-field-repo.exe, dl-field-repo-std.exe, dl-console.exe + console-commands.json and " + ($pmNeed -join ', '))
   }
   $zips += $z
 }

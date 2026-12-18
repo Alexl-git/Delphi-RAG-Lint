@@ -21,7 +21,7 @@ Get-ChildItem HKCU:\Software | Select-Object Name
 3. No PowerShell 7 page appears (the installer no longer looks for pwsh).
 4. Finish. Folder `%LOCALAPPDATA%\Programs\drag-lint` holds `bin\`, `bin\rules\`,
    `bin\graphviz\bin\dot.exe`, `bin\vcruntime140.dll`, `bin\casts.castlib`,
-   `bin\convrules\` (3 rule books + `vendor\README.md`), `bin\help\dl\index.json`, `yadf\`, `licenses\` and `report-pairs.example.json`.
+   `bin\convrules\` (3 rule books + `vendor\README.md`), `bin\help\dl\index.json`, `bin\dl-console.exe` with `bin\console-commands.json`, `yadf\`, `licenses\` and `report-pairs.example.json`.
    There is **no** `bin\x64\` and **no** `.bpl` anywhere (no IDE, so no plugin).
 5. Engine runs with nothing from the build machine:
 
@@ -50,7 +50,8 @@ Get-ChildItem HKCU:\Software | Select-Object Name
    the question answers in-process; the SVG/HTML opens and has a drawing
    (Graphviz found beside the engine). Also check that `bin\` contains no
    `*.ps1` (`Get-ChildItem bin -Recurse -Filter *.ps1` returns nothing).
-8. Open `drag-lint-config.exe`, `ConvRulesEditor.exe`, `drag_lint_graph.exe`,
+8. Start menu > drag-lint > **DL Console** (v1.70): the window opens, **Run** is on (it found `drag-lint.exe` beside itself), the
+   command list shows the verbs in groups, and a flag with help text has a "?" button. Open `drag-lint-config.exe`, `ConvRulesEditor.exe`, `drag_lint_graph.exe`,
    `..\yadf\YADF.exe --help`, `..\yadf\YADFSetup.exe`: each starts without a
    "missing DLL" or "package not found" error.
 9. Registry -- only these may exist:
@@ -69,7 +70,8 @@ Get-ChildItem HKCU:\Software | Select-Object Name
 13. `reg export HKCU\Software C:\after-hkcu.reg /y`, then compare with
     `before-hkcu.reg` (e.g. `fc`). The only differences allowed are Windows'
     own (Explorer MRU, etc.). No `drag-lint`, `YADF`, `draglint` or
-    `Embarcadero` keys remain.
+    `Embarcadero` keys remain. The Start menu folder `drag-lint` (with **DL Console**) is gone too; the console's
+    history file `%LOCALAPPDATA%\DragLint\console-history.json` is the user's and stays.
 
 ## Pass B -- "All users" (revert the snapshot first)
 

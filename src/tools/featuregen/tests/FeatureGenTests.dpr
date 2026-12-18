@@ -21,6 +21,8 @@ uses
   , FeatureGen.Site in '..\FeatureGen.Site.pas'
   , FeatureGen.HelpImport in '..\FeatureGen.HelpImport.pas'
   , FeatureGen.HelpText in '..\FeatureGen.HelpText.pas'
+  , DRagLint.Console.Model in '..\..\dl-console\DRagLint.Console.Model.pas'
+  , FeatureGen.ConsoleModel in '..\FeatureGen.ConsoleModel.pas'
   , FeatureGen.Wiki in '..\FeatureGen.Wiki.pas'
   , FeatureGen.DocsCheck in '..\FeatureGen.DocsCheck.pas'
   , FeatureGen.Check in '..\FeatureGen.Check.pas'  // dl:ok uses-global-census@b1db -- REVIEWED 2026-10-19: the test program names the checker constants it asserts on
@@ -2187,12 +2189,16 @@ const
   // name a unit the frozen tree lacks, 7 G-3 wiki anchors, 1 G-1, 7 G-2), plus 2 G-6 at the full level.
   GOLDEN_PROSE_A = 26;
   GOLDEN_PROSE_FULL = 28;
+  // 1.70: the console guard on the frozen repo, whose --help is newer than its registry: two protocol sub-verbs without an
+  // entry, and the --json of todos that the help text of that time hid in its prose.
+  GOLDEN_CONSOLE = 3;
 
-{ True for a "D: " finding whose output is one of the three Task 11 additions. }
+{ True for a "D: " finding on an output the PowerShell generator did not own: the Task 11 additions and the console data. }
 function IsNewDOutput(const pItem: string): Boolean;
 begin
   Result := pItem.StartsWith('D: ') and (pItem.StartsWith('D: features\generated\cli-reference.md ')
-    or pItem.StartsWith('D: features\generated\site-pages.json ') or pItem.StartsWith('D: src\cli\DRagLint.CLI.HelpText.pas ') or pItem.StartsWith('D: WWW\help\dl\'));
+    or pItem.StartsWith('D: features\generated\site-pages.json ') or pItem.StartsWith('D: src\cli\DRagLint.CLI.HelpText.pas ') or pItem.StartsWith('D: WWW\help\dl\')
+    or pItem.StartsWith('D: console data: ') or pItem.Contains(CONSOLE_COMMANDS_PATH));
 end;
 
 { Splits off the Delphi-only classes; returns the rest. }
@@ -2403,7 +2409,7 @@ begin
   for lFinding in lF do
     if lFinding.Check = 'D' then
       Inc(lClean);
-  Check('Check.DCleanOnRefreshedCopy', lClean = 0, IntToStr(lClean) + ' D finding(s) on a freshly rendered copy');
+  Check('Check.DCleanOnRefreshedCopy', lClean = GOLDEN_CONSOLE, IntToStr(lClean) + ' D finding(s) on a freshly rendered copy');
   for lJ := 0 to 2 do
     case lJ of
       0: TFile.AppendAllText(TPath.Combine(lDst, 'features\generated\cli-reference.md'), 'x', TEncoding.ASCII);  // dl:ok case-magic-numbers@f15e -- REVIEWED 2026-10-19: test expectation: the literal is the asserted value
@@ -2412,6 +2418,7 @@ begin
       TFile.AppendAllText(TPath.Combine(lDst, 'features\generated\site-pages.json'), ' ', TEncoding.ASCII);
     end;
   TFile.WriteAllText(TPath.Combine(lDst, 'WWW\help\dl\zz-stale.md'), 'stale'#13#10, TEncoding.ASCII);
+  TFile.AppendAllText(TPath.Combine(lDst, CONSOLE_COMMANDS_PATH), ' ', TEncoding.ASCII);
   lText := ReadBytesText(TPath.Combine(lDst, 'features\entries\ask.json'));
   TFile.WriteAllText(TPath.Combine(lDst, 'features\entries\ask.json'), lText.Replace(#13#10, #10), TEncoding.ASCII);
   lF := RunCheckCommand(lDst, GoldenEngine(pRepo), clFull, lNotes);
@@ -2419,6 +2426,7 @@ begin
   for lFinding in lF do
     lAll := lAll + FindingText(lFinding) + #10;
   Check('Check.DFailsOnStaleCliReference', HasFinding(lF, 'D', 'features\generated\cli-reference.md differs'), lAll);
+  Check('Check.DFailsOnStaleConsoleCommands', HasFinding(lF, 'D', CONSOLE_COMMANDS_PATH + ' differs'), lAll);
   Check('Check.DFailsOnStaleSiteFile', HasFinding(lF, 'D', 'WWW\help\dl\cli.md differs'), lAll);
   Check('Check.DFailsOnStaleSitePagesJson', HasFinding(lF, 'D', 'features\generated\site-pages.json differs'), lAll);
   Check('Check.DFailsOnStrayFileInSiteRoot', HasFinding(lF, 'D', 'WWW\help\dl\zz-stale.md differs'), lAll);
@@ -2588,6 +2596,242 @@ begin
   Check('Help.FlagAliasesHeader', Pos('Writeln(''Flag aliases:'');', lGen) > 0, 'section header (the scanners stop the last verb block on it)');
   Check('Help.FlagAliasRowForOutput', TRegEx.IsMatch(lGen, 'Writeln\(''  --output +also: --out, --report''\);'), 'row: --output also: --out, --report');  { --report: 1.52 SMALLS }
   Check('Help.FlagAliasRowForIn', TRegEx.IsMatch(lGen, 'Writeln\(''  --in +also: --file''\);'), 'row: --in also: --file');
+end;
+
+{ ---- console-commands.json (DL Console, 1.70) ---- }
+
+{ The one command of a usage line; an empty command when the line gives none or several. }
+function OneCommand(const pUsage: string): TConsoleCommand;
+var
+  lAll: TArray<TConsoleCommand>;
+begin
+  lAll := CommandsOfUsage(pUsage);
+  Result := (if Length(lAll) = 1 then lAll[0] else Default(TConsoleCommand));
+end;
+
+{ 'name:kind[!]' per parameter, ! = writes. }
+function ConsoleShape(const pCmd: TConsoleCommand): string;
+const
+  KINDS: array[TDLParamKind] of string = ('flag', 'text', 'choice', 'number', 'file', 'folder', 'database');
+var
+  lI: Integer;
+  lP: TDLParam;
+begin
+  Result := '';
+  for lI := 0 to High(pCmd.Form.Params) do
+  begin
+    lP := pCmd.Form.Params[lI];
+    Result := Result + ' ' + (if lP.Flag <> '' then lP.Flag else lP.Arg) + ':' + KINDS[lP.Kind] + (if pCmd.ParamWrites[lI] then '!' else '');
+  end;
+  Result := Result.Trim;
+end;
+
+{ '(--a + --b | --c)' per group; [] when optional. }
+function ExclusiveShape(const pCmd: TConsoleCommand): string;
+var
+  lText: string;
+begin
+  Result := '';
+  for var lGroup: TExclusiveGroup in pCmd.Exclusive do
+  begin
+    lText := '';
+    for var lAlt: TArray<string> in lGroup.Alternatives do
+      lText := lText + (if lText <> '' then ' | ' else '') + string.Join(' + ', lAlt);
+    Result := Result + (if lGroup.Required then '(' + lText + ')' else '[' + lText + ']');
+  end;
+end;
+
+procedure CheckText(const pName, pExpected, pActual: string);
+begin
+  Check(pName, pExpected = pActual, 'expected [' + pExpected + '] got [' + pActual + ']');
+end;
+
+procedure TestConsoleUsage;
+var
+  lC: TConsoleCommand;
+  lAll: TArray<TConsoleCommand>;
+begin
+  lC := OneCommand('demo <dproj> [--db <f.sqlite>] [--old-platform-db <file> ...] [--out-dir <dir>] [--rsvars <bat>] [--platform <p>] [--format json] '
+    + '[--verify <full|quick>] [--line <L1>] [--name <n>] [--json]');
+  CheckText('Console.Kinds', '<dproj>:file --db:database --old-platform-db:database --out-dir:folder --rsvars:file --platform:choice --format:choice '
+    + '--verify:choice --line:number --name:text --json:flag', ConsoleShape(lC));
+  Check('Console.ChoicesOfPlatform', (Length(lC.Form.Params) > 5) and (string.Join(',', lC.Form.Params[5].Choices) = 'win32,win64'));
+  lC := OneCommand('demo [--disable id,...] [--kind method|function|...] [--select <ids|all|file>] [--in <file.pas|dir>] [--since yyyy-mm-dd]');
+  CheckText('Console.KindsOfMixedArguments', '--disable:text --kind:text --select:text --in:file --since:text', ConsoleShape(lC));
+  Check('Console.CommaListIsOneArgument', (lC.Form.Params <> nil) and (lC.Form.Params[0].Arg = 'id,...') and not lC.Form.Params[0].Repeatable);
+
+  lC := OneCommand('repo x (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]   (writes; --apply (OFF | on) does it)');
+  CheckText('Console.Exclusive', '(--repo | --project)[--apply | --select]', ExclusiveShape(lC));
+  CheckText('Console.SelectInsteadOfApplyWrites', '--repo:file --project:file --apply:flag! --select:file! --json:flag', ConsoleShape(lC));
+  CheckText('Console.UsageHasNoProse', 'repo x (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]', lC.Form.Usage);
+  CheckText('Console.ProseIsHelp', '(writes; --apply (OFF | on) does it)', lC.Form.Help);
+  lC := OneCommand('demo (--plan | --apply --project <X.dproj>) [--select <ids|all|file>]');
+  CheckText('Console.AlternativeWithItsFields', '(--plan | --apply + --project)', ExclusiveShape(lC));
+  CheckText('Console.SelectBesideApplyDoesNotWrite', '--plan:flag --apply:flag! --project:file --select:text', ConsoleShape(lC));
+  lC := OneCommand('demo [--build-config <c>] [--config C] [--name N] [--limit N] [--target "<connection of a NEW local file>"]');
+  CheckText('Console.KindsOfShortPlaceholders', '--build-config:text --config:text --name:text --limit:number --target:text', ConsoleShape(lC));
+  lC := OneCommand('document [--stubs|--apply|--json|--format json|--no-backup]');
+  CheckText('Console.ModifiersDoNotExclude', '', ExclusiveShape(lC));
+  lC := OneCommand('rename --to <New> [--json|--plan|--apply|--no-backup] [--format json|--json]');
+  CheckText('Console.PlanExcludesApply', '[--plan | --apply][--format | --json]', ExclusiveShape(lC));
+  lC := OneCommand('wiki --term "<phrase>" | --list | --check [--json] [--db <f.sqlite>]');
+  CheckText('Console.TopLevelAlternatives', '(--term | --list | --check)', ExclusiveShape(lC));
+  Check('Console.TopLevelAlternativeIsNotNeeded', (Length(lC.Form.Params) = 5) and lC.Form.Params[0].Alternative and lC.Form.Params[2].Alternative
+    and not lC.Form.Params[4].Alternative);
+
+  lAll := CommandsOfUsage('settings list|get [<key>] [--local]');
+  Check('Console.OneCommandPerSubVerb', (Length(lAll) = 2) and (lAll[0].Form.Words = 'settings list') and (lAll[1].Form.Words = 'settings get')
+    and (ConsoleShape(lAll[1]) = '<key>:text --local:flag'));
+  Check('Console.NoVerbNoCommand', Length(CommandsOfUsage('--version')) = 0);
+end;
+
+procedure TestConsoleWrites;
+begin
+  Check('Console.WritesWhenListed', OneCommand('index --project <file.dproj> [--db <f.sqlite>]').Writes);
+  Check('Console.WritesUnlessDryRun', OneCommand('rename --qname <X> --to <N> [--dry-run]').Writes);
+  Check('Console.ApplyFlagWritesNotTheCommand', not OneCommand('rename --qname <X> --to <N> [--dry-run] [--apply]').Writes);
+  Check('Console.NeededOutputWrites', OneCommand('site --db <f.sqlite> --output <dir>').Writes);
+  Check('Console.OptionalOutputDoesNot', not OneCommand('report --db <f.sqlite> [--output <file>]').Writes);
+  Check('Console.SettingsSetWrites', OneCommand('settings set <key>').Writes and not OneCommand('settings get <key>').Writes);
+end;
+
+procedure TestConsoleHidden;
+begin
+  CheckText('Console.HiddenFlagReported', 'todos: --json is written outside the usage of its help line -- move it into the usage',
+    string.Join(' | ', HiddenSyntax('todos              [<path>]                (TODO/NOTE scanner; [--json])')));
+  Check('Console.HiddenCommandReported', string.Join(' | ', HiddenSyntax('repo backup         list [--json] | purge --keep <N> [--apply]   (the recorded backups)'))
+    .Contains('a second command on the same help line: ''purge --keep <N> [--apply]'));
+  Check('Console.CompleteLineIsClean', Length(HiddenSyntax('todos [<path>] [--json]   (TODO/NOTE scanner)')) = 0);
+end;
+
+{ 1.70 S2-D: the help of one flag is the prose line that explains it, verbatim; a line that only begins with the flag does not count. }
+procedure TestConsoleParamHelp;
+const
+  PROSE = '--library-db (v21, repeatable): consult another index for calls THIS one cannot resolve.'#10
+    + 'A hit is recorded by name.'#10
+    + '--wait-library <min>: when the platform library is NOT READY'#10
+    + '(waits up to <min> minutes); the next line is not a flag.'#10
+    + '--limit N keeps the first N rows of each group.'#10
+    + '--db = every row of that index. --db-extra: not this flag.'#10
+    + '--json prints []), 2 = usage error.'#10
+    + 'See also --in: a path'#10;
+begin
+  CheckText('Console.ParamHelpLine', '--library-db (v21, repeatable): consult another index for calls THIS one cannot resolve.', ParamHelpOf(PROSE, '--library-db'));
+  CheckText('Console.ParamHelpWraps', '--wait-library <min>: when the platform library is NOT READY (waits up to <min> minutes); the next line is not a flag.',
+    ParamHelpOf(PROSE, '--wait-library'));
+  CheckText('Console.ParamHelpNeedsTheColon', '', ParamHelpOf(PROSE, '--limit'));
+  CheckText('Console.ParamHelpNeedsTheWholeFlag', '', ParamHelpOf(PROSE, '--db'));
+  CheckText('Console.ParamHelpNotMidSentence', '', ParamHelpOf(PROSE, '--json'));
+  CheckText('Console.ParamHelpNotMidLine', '', ParamHelpOf(PROSE, '--in'));
+  CheckText('Console.ParamHelpOfPositional', '', ParamHelpOf(PROSE, ''));
+  CheckText('Console.ParamHelpOfNothing', '', ParamHelpOf('', '--db'));
+end;
+{ The real registry: every help line is a command, nothing is hidden or unclassified, and the committed JSON is current
+  and says the same as the records. }
+procedure TestConsoleCommands(const pRepo: string);
+const
+  MIN_COMMANDS = 250;  // 1.69.0 has 261 usage lines
+  MIN_HELPED = 15;  // 1.70: flags whose prose line states "--flag ...: text" (20 with 1.69.0)
+var
+  lReg: TRegistry;
+  lCmds: TArray<TConsoleCommand>;
+  lText, lDisk, lWords, lHelp: string;
+  lRoot: TJSONValue;
+  lList, lParams: TJSONArray;
+  lI, lJ, lBad, lNoGroup, lHelped, lHelpBad, lJsonHelped: Integer;
+begin
+  lReg := TRegistry.Create;
+  try
+    lReg.Load(pRepo);
+    lCmds := ConsoleCommands(lReg);
+    lText := RenderConsoleCommands(lReg);
+    Check('Console.RegistryHasNoProblem', ConsoleProblems(lReg) = nil, string.Join(' | ', ConsoleProblems(lReg)));
+    lHelp := 'Usage:'#10 + string.Join(#10, VerbReferenceLines(lReg));
+  finally
+    lReg.Free;
+  end;
+  Check('Console.CommandCount', Length(lCmds) >= MIN_COMMANDS, IntToStr(Length(lCmds)));
+  lWords := '|';
+  for var lCmd: TConsoleCommand in lCmds do
+    lWords := lWords + lCmd.Form.Words + '|';
+  for var lVerb: string in ['lint', 'index', 'query find-callers', 'todos', 'repo backup', 'repo backup list', 'repo backup purge', 'settings set', 'rules enable'] do
+    Check('Console.Has ' + lVerb, lWords.Contains('|' + lVerb + '|'));
+
+  lDisk := TPath.Combine(pRepo, CONSOLE_COMMANDS_PATH);
+  Check('Console.CommittedFileIsCurrent', TFile.Exists(lDisk) and SameLf(lText, TFile.ReadAllText(lDisk, TEncoding.ASCII)), 'run featuregen build --all');
+  lRoot := TJSONObject.ParseJSONValue(lText);
+  try
+    lList := nil;
+    if lRoot is TJSONObject then
+      lRoot.TryGetValue<TJSONArray>('verbs', lList);
+    Check('Console.JsonHasEveryCommand', (lList <> nil) and (lCmds <> nil) and (lList.Count = Length(lCmds)));
+    lBad := 0;
+    lNoGroup := 0;
+    if (lList <> nil) and (lList.Count = Length(lCmds)) then
+      for lI := 0 to lList.Count - 1 do
+      begin
+        if Prop(lList.Items[lI], 'group') = '' then
+          Inc(lNoGroup);
+        lParams := lList.Items[lI].GetValue<TJSONArray>('params');
+        if (Prop(lList.Items[lI], 'verb') <> lCmds[lI].Form.Words) or (lParams.Count <> Length(lCmds[lI].Form.Params)) then
+          Inc(lBad)
+        else
+          for lJ := 0 to lParams.Count - 1 do
+            if (Prop(lParams.Items[lJ], 'name') <> lCmds[lI].Form.Params[lJ].Flag) or (Prop(lParams.Items[lJ], 'arg') <> lCmds[lI].Form.Params[lJ].Arg) then
+              Inc(lBad);
+      end;
+    Check('Console.JsonEqualsTheRecords', (lCmds <> nil) and (lBad = 0), IntToStr(lBad));
+    Check('Console.EveryCommandHasAGroup', (lCmds <> nil) and (lNoGroup = 0), IntToStr(lNoGroup));
+    lHelped := 0;
+    lHelpBad := 0;
+    lJsonHelped := 0;
+    for var lCmd: TConsoleCommand in lCmds do
+      for var lPar: TDLParam in lCmd.Form.Params do
+        if lPar.Help <> '' then
+        begin
+          Inc(lHelped);
+          if not lCmd.Form.Help.Replace(#10, ' ').Contains(lPar.Help) then
+            Inc(lHelpBad);
+        end;
+    if lList <> nil then
+      for lI := 0 to lList.Count - 1 do
+        for lJ := 0 to lList.Items[lI].GetValue<TJSONArray>('params').Count - 1 do
+          if Prop(lList.Items[lI].GetValue<TJSONArray>('params').Items[lJ], 'help') <> '' then
+            Inc(lJsonHelped);
+    Check('Console.ParamHelpIsInTheJson', (lHelped >= MIN_HELPED) and (lHelpBad = 0) and (lJsonHelped = lHelped),
+      Format('helped=%d json=%d notVerbatim=%d', [lHelped, lJsonHelped, lHelpBad]));
+  finally
+    lRoot.Free;
+  end;
+  if lCmds = nil then
+    Exit;
+  Check('Console.GuardPassesOnOwnHelp', VerbsWithoutCommand(lHelp, lText) = nil, string.Join(', ', VerbsWithoutCommand(lHelp, lText)));
+  CheckText('Console.GuardNamesANewVerb', 'zz-new sub', string.Join(', ', VerbsWithoutCommand(lHelp + #10'  drag-lint zz-new sub --x <y>'#10'Other:'#10, lText)));
+  CheckText('Console.GuardNamesADroppedVerb', 'repo backup purge',
+    string.Join(', ', VerbsWithoutCommand(lHelp, lText.Replace('"verb": "repo backup purge"', '"verb": "gone"'))));
+end;
+
+{ check D: a verb of the live --help without a command is a finding. }
+procedure TestConsoleGuardInCheck(const pRepo: string);
+var
+  lLive: TLiveSurface;
+  lReg: TRegistry;
+  lF: TArray<TFinding>;
+  lNotes: TArray<string>;
+begin
+  { No harvest needed: the guard reads the help text only, so this runs in a tree without a plugin index too. }
+  lLive := TLiveSurface.Create;
+  lReg := TRegistry.Create;
+  try
+    lReg.Load(pRepo);
+    lLive.HelpText := 'Usage:'#10'  drag-lint zz-not-a-verb --x <y>'#10;
+    lF := RunChecks(lReg, lLive, clFull, nil, True, lNotes);
+    Check('Check.VerbWithoutConsoleCommandFails', HasFinding(lF, 'D', '''zz-not-a-verb'' is in --help but not in features\generated\console-commands.json'),
+      FindingsNaming(lF, 'zz-'));
+  finally
+    lReg.Free;
+    lLive.Free;
+  end;
 end;
 
 { FLAG lane: FlagAliasProblems -- the alias table is well-formed and no registry cli surface names an alias. }
@@ -4000,7 +4244,7 @@ begin
       TestLiveHarvestParity(lRepo);
       lGold := GoldenRepo(lRepo);
       TestCheckParity(lRepo, lGold, 'WellFormed', clWellFormed, 'WellFormed', 0, 0, 0, 0, GOLDEN_PROSE_A, 0);
-      TestCheckParity(lRepo, lGold, 'Full', clFull, 'Full', 0, ExpectedMcpExclusions(lGold, GoldenLive(lRepo).McpTools), 0, 0, GOLDEN_PROSE_FULL, -1);
+      TestCheckParity(lRepo, lGold, 'Full', clFull, 'Full', 0, ExpectedMcpExclusions(lGold, GoldenLive(lRepo).McpTools), 0, GOLDEN_CONSOLE, GOLDEN_PROSE_FULL, -1);
       lSeeded := SeededRepo(lGold);
       // the seeded copy carries the same MCP server source, so the live tool list is the same
       TestCheckParity(lRepo, lSeeded, 'WellFormed', clWellFormed, 'SeededWellFormed', 5, 0, 1, 0, GOLDEN_PROSE_A, 0);  // dl:ok magic-literal@d0f0 -- REVIEWED 2026-10-26 (re-stamped: GOLDEN_PROSE_A argument added): test expectation: the literal is the asserted value
@@ -4016,6 +4260,12 @@ begin
       TestFlagAliasPolicy(lRepo);
       TestHelpOrderTiebreak;
       TestHelpOrderFraction;
+      TestConsoleUsage;
+      TestConsoleWrites;
+      TestConsoleHidden;
+      TestConsoleParamHelp;
+      TestConsoleCommands(lRepo);
+      TestConsoleGuardInCheck(lRepo);
       RunLiveTest('TestPlannedSkipsLive', lRepo, TestPlannedSkipsLive);
       TestWellFormedCatchesBadEntry(lRepo);
       RunLiveTest('TestBacklogReadsVerified', lRepo, TestBacklogReadsVerified);

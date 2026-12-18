@@ -25,6 +25,11 @@ function Get-FeatureGenExe {
     $newest = Get-ChildItem -LiteralPath $dir -File | Where-Object { $_.Extension -in '.pas', '.dpr' } |
       Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
   }
+  # featuregen compiles the console's model unit too (src\tools\dl-console), so a change there makes the exe stale
+  $model = Join-Path $Repo 'src\tools\dl-console\DRagLint.Console.Model.pas'
+  if ((Test-Path -LiteralPath $model) -and ((-not $newest) -or ((Get-Item -LiteralPath $model).LastWriteTimeUtc -gt $newest.LastWriteTimeUtc))) {
+    $newest = Get-Item -LiteralPath $model
+  }
   $reason = $null
   if (-not (Test-Path -LiteralPath $exe)) { $reason = "featuregen.exe is missing: $exe" }
   elseif ($newest -and ((Get-Item -LiteralPath $exe).LastWriteTimeUtc -lt $newest.LastWriteTimeUtc)) {

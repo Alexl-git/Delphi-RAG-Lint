@@ -17,14 +17,14 @@
     {
       "type": "cli",
       "verb": "todos",
-      "usage": "drag-lint todos [<path>] (TODO/FIXME/HACK/XXX/REVIEW/NOTE scanner; [--json])",
+      "usage": "drag-lint todos [<path>] [--json] (TODO/FIXME/HACK/XXX/REVIEW/NOTE scanner)",
       "flags": [
         {
           "name": "--json"
         }
       ],
       "helpOrder": 34,
-      "help": ["  drag-lint todos              [<path>]                (TODO/FIXME/HACK/XXX/REVIEW/NOTE scanner; [--json])"]
+      "help": ["  drag-lint todos              [<path>] [--json]       (TODO/FIXME/HACK/XXX/REVIEW/NOTE scanner)"]
     }
   ],
   "audience": "both",

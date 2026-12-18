@@ -1,0 +1,32 @@
+/* dl-console-app.rc -> dl-console-app.res (linked by dl-console.dpr). Compiled by build\make_console_res.ps1, which first
+   writes dl-console-ver.h from DRAGLINT_VERSION: the file version below is never typed twice. msbuild does not touch this
+   file: it writes <project>.res (dl-console.res) itself on every build, and the project does not link that one.
+   brcc32 does not end a VALUE string by itself: every string carries its own \0. */
+#include "dl-console-ver.h"
+
+1 24 "dl-console-app.manifest"
+
+1 VERSIONINFO
+FILEVERSION DL_VER_NUMERIC
+PRODUCTVERSION DL_VER_NUMERIC
+FILEOS 0x4L
+FILETYPE 0x1L
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "Alexander Liberov\0"
+      VALUE "FileDescription", "drag-lint DL Console\0"
+      VALUE "FileVersion", DL_VER_TEXT
+      VALUE "InternalName", "dl-console\0"
+      VALUE "OriginalFilename", "dl-console.exe\0"
+      VALUE "ProductName", "drag-lint\0"
+      VALUE "ProductVersion", DL_VER_TEXT
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END
