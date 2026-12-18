@@ -1,0 +1,8 @@
+{
+  "id": "weak-hash",
+  "severity": "warning",
+  "category": "security",
+  "enabled": false,
+  "message": "MD4 / MD5 / SHA-1 hash (CWE-328) -- collisions are practical, so a signature, token or integrity check built on it can be forged; use SHA-256 or better (THashSHA2). OFF by default: review it, a plain checksum or cache key is fine.",
+  "warn_capture": "warn"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "v170-sonar-crypto",
+  "title": "Crypto and web Sonar rules: weak hash, seeded RNG, short keys, IV, routes",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.70.0-alpha",
+  "summary": "Five Sonar parity rules: weak-hash (OFF), seeded-csprng, crypto-key-too-short, predictable-cipher-iv, web-route-any-method",
+  "intro": "Read this for the SonarQube crypto and web rules of version 1.70: MD5 / SHA-1 anywhere, a random generator seeded with a constant, DSA / DH / curve / symmetric keys that are too short, an IV from Random or the key, and web routes that accept every HTTP method.",
+  "wikiPage": "v170-sonar-crypto",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --rule seeded-csprng,crypto-key-too-short,predictable-cipher-iv,web-route-any-method"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint MyCrypto.pas --enable weak-hash"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-18",
+    "by": "ENGINE",
+    "build": "1.70.0-alpha",
+    "surfaceHash": "8cca4ce570cf61d7d4c5c447ea96cf8ac2122a27c4ea4a87727c3445d0522efa"
+  }
+}

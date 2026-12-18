@@ -1,0 +1,7 @@
+{
+  "id": "predictable-cipher-iv",
+  "severity": "warning",
+  "category": "security",
+  "message": "Predictable initialisation vector (CWE-329) -- an IV filled from System.Random or reusing the key can be guessed, which breaks CBC / CTR / GCM; fill the IV from a CSPRNG (RAND_bytes, BCryptGenRandom) per message.",
+  "warn_capture": "warn"
+}

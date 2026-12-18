@@ -297,6 +297,11 @@ $OwnRunner = @{
     'rsa-weak-padding' = 'tests\dltester\areas\v169sonar4\DLT.V169sonar4.Rules.pas'
     'secret-in-config-file' = 'tests\dltester\areas\v169sonar4\DLT.V169sonar4.Project.pas'
     'sent-not-handled' = 'tests\dltester\areas\v169sonar4\DLT.V169sonar4.Project.pas'
+    'weak-hash' = 'tests\dltester\areas\v170sonarcrypto\DLT.V170sonarcrypto.Rules.pas'
+    'seeded-csprng' = 'tests\dltester\areas\v170sonarcrypto\DLT.V170sonarcrypto.Rules.pas'
+    'crypto-key-too-short' = 'tests\dltester\areas\v170sonarcrypto\DLT.V170sonarcrypto.Rules.pas'
+    'predictable-cipher-iv' = 'tests\dltester\areas\v170sonarcrypto\DLT.V170sonarcrypto.Rules.pas'
+    'web-route-any-method' = 'tests\dltester\areas\v170sonarcrypto\DLT.V170sonarcrypto.Rules.pas'
     # 1.69 READ169-ALIAS: needs --db over an index with the 1.69 alias facts; the DLTester area indexes its fixture
     'interface-object-mixing-across-routines' = 'tests\dltester\areas\v169aliasrule\DLT.V169AliasRule.Rules.pas'
 }
