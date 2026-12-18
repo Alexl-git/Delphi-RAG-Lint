@@ -1,7 +1,7 @@
 unit DLT.T2e2.FactsRefTypes;
 
 /// <summary>ref_types carries the static type of refs with the right via (decl, member, result, ctor, inline, cast), NULL ids for library types, no row for a procedure, typeat prints / serialises it, an edit or a removed type re-types the rows without orphans, a library store gives a ctor row by name, and the circular demo project fills the table.</summary>
-/// <remarks>Twin of testsautotest${s.runner}.ps1 (29 Checks -> 29 tests). Not twinned: the DROP TABLE arm and --resolve-only refill (the sql verb is read-only and the test has no sqlite handle). A stateful scenario runs once in SetupFixture; each test asserts one named outcome. Category t2e2.</remarks>
+/// <remarks>Twin of testsautotest${s.runner}.ps1 (33 Checks -> 33 tests; the DROP TABLE arm runs through the FireDAC scratch-DB writer TH2.Exec of DLT.T4fs16.H2Common, the --resolve-only arm through the engine). A stateful scenario runs once in SetupFixture; each test asserts one named outcome. Category t2e2.</remarks>
 
 interface
 
@@ -62,6 +62,14 @@ type
     [Test] procedure TypeatJsonCarriesIt;
     /// <summary>typeat --format json keeps its old fields.</summary>
     [Test] procedure TypeatJsonKeepsOldFields;
+    /// <summary>Control: the table is dropped.</summary>
+    [Test] procedure ControlTableDropped;
+    /// <summary>Without the table typeat is the old path, no static type line.</summary>
+    [Test] procedure NoTableOldPath;
+    /// <summary>--resolve-only runs.</summary>
+    [Test] procedure ResolveOnlyRuns;
+    /// <summary>--resolve-only recreates and refills the table.</summary>
+    [Test] procedure ResolveOnlyRefills;
     /// <summary>The incremental reindex runs.</summary>
     [Test] procedure IncrementalReindexRuns;
     /// <summary>An edited declaration re-types its refs.</summary>
@@ -93,6 +101,7 @@ uses
   DLT.Json,
   DLT.Paths,
   DLT.WorkDir,
+  DLT.T4fs16.H2Common,
   System.JSON;
 
 function Scalar(const pDb, pSql: string): Integer;
@@ -236,6 +245,13 @@ begin
   finally
     J.Free;
   end;
+  // Control: without the table typeat is what it was; a resolve-only run restores it.
+  FO.Rec('ControlTableDropped', TH2.Exec(Db, 'DROP TABLE ref_types') >= 0, 'DROP TABLE ref_types failed');
+  var T2: string:= TT2e.Eng(['typeat', Pos, '--db', Db]).Both;
+  FO.Rec('NoTableOldPath', (not TRegEx.IsMatch(T2, 'StaticType')) and TRegEx.IsMatch(T2, 'TBase\.Create'), T2.Trim);
+  FO.Rec('ResolveOnlyRuns', TT2e.Eng(['index', Src, '--db', Db, '--resolve-only']).ExitCode = 0, 'resolve-only exit code not 0');
+  var Back: Integer:= Scalar(Db, 'SELECT COUNT(*) FROM ref_types');
+  FO.Rec('ResolveOnlyRefills', Back = Count, 'count=' + IntToStr(Back) + ' of ' + IntToStr(Count));
   TT2e.Put(Pas, UnitText.Replace('Lib: TStringList;', 'Lib: TStrings;  '));
   TT2e.Put(PasB, UnitB.Replace('TOther = class', 'TOtherGone = class'));
   FO.Rec('IncrementalReindexRuns', TT2e.Idx(Src, Db).ExitCode = 0, 'reindex exit code not 0');
@@ -399,6 +415,26 @@ end;
 procedure TDLT2fFactsRefTypesTest.TypeatJsonKeepsOldFields;
 begin
   FO.Expect('TypeatJsonKeepsOldFields');
+end;
+
+procedure TDLT2fFactsRefTypesTest.ControlTableDropped;
+begin
+  FO.Expect('ControlTableDropped');
+end;
+
+procedure TDLT2fFactsRefTypesTest.NoTableOldPath;
+begin
+  FO.Expect('NoTableOldPath');
+end;
+
+procedure TDLT2fFactsRefTypesTest.ResolveOnlyRuns;
+begin
+  FO.Expect('ResolveOnlyRuns');
+end;
+
+procedure TDLT2fFactsRefTypesTest.ResolveOnlyRefills;
+begin
+  FO.Expect('ResolveOnlyRefills');
 end;
 
 procedure TDLT2fFactsRefTypesTest.IncrementalReindexRuns;

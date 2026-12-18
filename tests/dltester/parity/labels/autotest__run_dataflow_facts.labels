@@ -1,0 +1,52 @@
+data_flows exists	static+runtime	1	
+the index wrote rows at all (POSITIVE CONTROL for every no-row negative below)	static+runtime	1	
+param -> Trim argument (direct)	static+runtime	1	
+Trim result -> Result (src ref at the Trim call)	static+runtime	1	
+TrimParam has exactly those 2 rows	static+runtime	1	
+param 1 (Q is 0) -> Q.SQL.Add argument	static+runtime	1	
+S := Edit1.Text; Q.SQL.Text := S -> write row via local	static+runtime	1	
+NEGATIVE: S := 'x' kills the earlier source (flow-sensitive)	static+runtime	1	
+branch: both A and B reach Sink, cond 1	static+runtime	1	
+branch: the Boolean C reaches nothing	static+runtime	1	
+loop accumulation S := S + Lines[I] -> Sink, cond 1	static+runtime	1	
+NEGATIVE: literal-only call emits nothing	static+runtime	1	
+QuotedStr(A) result IS a row (sanitising is the linter's job)	static+runtime	1	
+NEGATIVE: numeric-only routine emits nothing	static+runtime	1	
+NEGATIVE: a with body emits nothing	static+runtime	1	
+Exit(A) -> result at the Exit site, cond 1 (one path only)	static+runtime	1	
+method parameter indices exclude Self (B is 1)	static+runtime	1	
+field write FSql := A	static+runtime	1	
+field read Sink(FSql)	static+runtime	1	
+unit global write GConn := A	static+runtime	1	
+unit global read Sink(GConn)	static+runtime	1	
+out param S := ParamStr(1) -> outparam 0	static+runtime	1	
+argout: GetName(N); Sink(N)	static+runtime	1	
+ArgValueOnly: POSITIVE CONTROL -- the ParamStr ref reaches Sink(N)	static+runtime	1	
+NEGATIVE: same-unit value param TrimParam(N) -> no argout at Sink(N)	static+runtime	1	
+ArgRtlValue: POSITIVE CONTROL -- the ParamStr ref reaches Sink(N)	static+runtime	1	
+NEGATIVE: RTL value-only Trim(N) -> no argout at Sink(N)	static+runtime	1	
+unresolved ExternalFill(N) KEEPS its argout row	static+runtime	1	
+TryGetValue(K, V): argout at position 1 reaches Sink(V)	static+runtime	1	
+NEGATIVE: TryGetValue(K, V): no argout at position 0 for Sink(K)	static+runtime	1	
+ArgTryGet: POSITIVE CONTROL -- the ParamStr ref reaches Sink(K)	static+runtime	1	
+container: L.Add(A); Sink(L.Text)	static+runtime	1	
+record member: Info.lpFile := PChar(A); ShellExecuteEx(@Info)	static+runtime	1	
+record member write row Info.lpFile	static+runtime	1	
+G5 hard-cast write TEditStub(O).Text := A gives a write row	static+runtime	1	
+G5 hard-cast read X := TEditStub(O).Text gives a src ref row	static+runtime	1	
+G5 hard-cast read keeps the receiver (cast-call) ref: Sink(X) still gets the TEditStub ref (no recall loss vs. before G5)	static+runtime	1	
+ConstWhile: POSITIVE CONTROL -- A reaches the sink inside while True	static+runtime	1	
+NEGATIVE: while True has no test exit -- A does not reach the sink after the loop (only the Break, after the kill)	static+runtime	1	
+ConstRepeat: POSITIVE CONTROL -- A reaches the sink inside repeat..until False	static+runtime	1	
+NEGATIVE: until False with no Break -- the code after the loop is unreachable, no row	static+runtime	1	
+lambda body sees the captured local (cond 1)	static+runtime	1	
+over-cap routine takes the flow-insensitive fallback (note printed)	static+runtime	1	
+fallback rows exist and are all cond 1	static+runtime	1	
+row cap: CapRoutine stops at 4000 rows (note printed)	static+runtime	1	
+every arg/write row lands on a refs row	static+runtime	1	
+every src ref row lands on a refs row	static+runtime	1	
+reindex of a touched file: count unchanged (cascade, no duplicates)	static+runtime	1	
+no orphan rows	static+runtime	1	
+`schema` lists data_flows	static+runtime	1	
+the current extractor version is read from DRagLint.Core.Model.pas (fixture input)	static+runtime	1	
+a DB stamped 1.25.0 (rows emptied) re-parses and gets its rows back	static+runtime	1	

@@ -1,4 +1,4 @@
-run_dataflow_facts.ps1	DLT.T4cs3.DataflowFacts	t4cs3	50 tests	PARTIAL (50 tests of the runner 52; the 2 restamp checks (extractor version read + a DB stamped 1.25.0 re-parses) need a sqlite writer, redesign: a FireDAC SQLite connection on the scratch DB or an engine verb that restamps the fingerprint)
+run_dataflow_facts.ps1	DLT.T4cs3.DataflowFacts	t4cs3	52 tests	twin (52 tests, 1:1; restamp arms through the FireDAC writer TH2.Exec)
 run_hardcoded_path_sink.ps1	DLT.T4cs3.HardcodedPathSink	t4cs3	30 tests	twin (30 tests, 1:1)
 run_hardcoded_path_stage2.ps1	DLT.T4cs3.HardcodedPathStage2	t4cs3	9 tests	twin (9 tests, 1:1)
 run_index_resolve_only_scope_error_guard.ps1	DLT.T4cs3.IndexResolveOnlyScopeErrorGuard	t4cs3	5 tests	twin (5 tests, 1:1)

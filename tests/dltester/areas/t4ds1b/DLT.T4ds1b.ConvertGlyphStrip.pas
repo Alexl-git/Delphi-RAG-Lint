@@ -1,7 +1,7 @@
 unit DLT.T4ds1b.ConvertGlyphStrip;
 
 /// <summary>Twin of run_convert_glyph_strip.ps1: `convert-apply --glyph-stitch` realises a #link's G[I/N] expression on the .dfm surface (slices a TBitmap strip, stitches the chosen slots, writes the G[count] leaf after the image leaf); the switch is OFF by default, the ruled 3.4 table holds per instance, the bytes are PIXEL-COMPARED against the source columns at 1/4/8/16/24/32 bpp, the three TODO outcomes write nothing, and a G-link on a class with no N reader is a validate error only under the switch.</summary>
-/// <remarks>63 checks, 1:1 with the runner's Check lines, PARTIAL against the runner's 67: the four R checks (the 20 real TabcToggleBtn payloads of the ORM3 project VARINSP.DFM, a real project tree outside the repo) are handed to lanes 4E/4F (realdb). The runner's W1 (.dfm load guard) is done in-process through the RTL's ObjectTextToBinary round trip, which is what its compiled DfmLoadCheck.exe does. The D checks (TdxSmartGlyph really decodes the result) need the compiled DevExpress checker the runner builds with dcc64 into C:\TEMP\draglint_glyphdecode\&lt;hash&gt;: the twin uses that cached exe when it exists and records `SKIP` when it does not (it never builds). BMP / DFM byte builders: DLT.T4ds1b.GlyphKit. Category t4ds1b.</remarks>
+/// <remarks>67 checks, 1:1 with the runner's Check lines: the four R checks read the 20 real TabcToggleBtn payloads of the ORM3 project VARINSP.DFM (a COPY of its bytes is built into a scratch form; the original is never written) and record SKIP when that file is absent, as the runner does (R3 / R4 also SKIP without the cached decode checker). The runner's W1 (.dfm load guard) is done in-process through the RTL's ObjectTextToBinary round trip, which is what its compiled DfmLoadCheck.exe does. The D checks (TdxSmartGlyph really decodes the result) need the compiled DevExpress checker the runner builds with dcc64 into C:\TEMP\draglint_glyphdecode\&lt;hash&gt;: the twin uses that cached exe when it exists and records `SKIP` when it does not (it never builds). BMP / DFM byte builders: DLT.T4ds1b.GlyphKit. Category t4ds1b.</remarks>
 
 interface
 
@@ -82,6 +82,20 @@ const
   CNT_WANT: array[0..3] of Integer = (4, 4, 2, 4);
   DEC_WANT: array[0..3] of string = ('btn4 empty=False w=128 h=32 n=4', 'btn5 empty=False w=128 h=32 n=4', 'btn3 empty=False w=64 h=16 n=2', 'btnP8 empty=False w=64 h=8 n=4');
   BMP_CLS = 'TBitmap';
+  /// <summary>The real ORM3 form the R checks read (read-only; a scratch copy of its button blocks is what the engine converts).</summary>
+  REAL_DFM = 'C:\Projects\DB\ORM3\CLIENT\VARINSP.DFM';  // dl:ok hardcoded-absolute-path@21c6 -- REVIEWED 2026-12-18 TWINGAPS: read-only input of the runner's own R arms (its -RealDfm default); the file is only read, an absent file records SKIP
+  R_BUTTONS = 20;
+  /// <summary>Bytes of the TBitmap stream header (07 'TBitmap' + Int32 size) before the BMP file.</summary>
+  R_PIC_HEADER = 12;
+  R_BMP_WIDTH_AT = 18;
+  R_BMP_HEIGHT_AT = 22;
+  /// <summary>The runner's R2 strip: N=4, output slots 2 then 1.</summary>
+  R_STRIP_N = 4;
+  R_SLOTS: array[0..1] of Integer = (2, 1);
+  ID_R1 = 'R1 all 20 real VARINSP buttons stitch (want 20)';
+  ID_R2 = 'R2 every real payload: slot 2 then slot 1 equal the source columns, pixel by pixel';
+  ID_R3 = 'R3 all 20 real results DECODE in TdxSmartGlyph: half the source width, same height, two glyphs';
+  ID_R4 = 'R4 no real glyph fails to decode';
   FIX_DIR = 'tests\dltester\areas\t4ds1b\fixtures\glyph\';
 
 function SlotsOf(pIdx: Integer): TArray<Integer>;
@@ -171,7 +185,7 @@ begin
     'D1 POSITIVE CONTROL the hand-built source payloads decode in the VCL'];
   for var I: Integer:= 0 to High(DEC_WANT) do
     Result:= Result + [IdD2(I)];
-  Result:= Result + ['D3 no glyph on the converted form fails to decode'];
+  Result:= Result + ['D3 no glyph on the converted form fails to decode', ID_R1, ID_R2, ID_R3, ID_R4];
 end;
 
 constructor TGRunner.Create(pFx: TC4Fx);
@@ -374,7 +388,79 @@ begin
       Exit(True);
 end;
 
-procedure TDLT4ds1bConvertGlyphStripTest.SetupFixture;  // dl:ok cyclomatic-complexity@8c2e -- REVIEWED 2026-12-06 DTEST4D: one script transcribed check for check from the runner; each check id maps to one Chk in run order and shares the scratch state
+/// <summary>The R checks: the 20 real buttons of VARINSP.DFM, stitched and pixel-compared; SKIP rows when the real form is absent.</summary>
+procedure RealArms(pRec: TC4Rec; pFx: TC4Fx; pG: TGRunner; const pCast, pChecker: string);
+begin
+  if not TFile.Exists(REAL_DFM) then
+  begin
+    for var Id: string in [ID_R1, ID_R2, ID_R3, ID_R4] do
+      pRec.Add(Id, True, 'SKIP: -RealDfm absent');
+    Exit;
+  end;
+  // ASCII is enough: only hex payloads and NumGlyphs are lifted out of the real blocks (a copy; REAL_DFM is never written).
+  var Real: string:= TEncoding.ASCII.GetString(TFile.ReadAllBytes(REAL_DFM));
+  var Names: TArray<string>:= [];
+  var Before: string:= 'object GlyphForm: TGlyphForm'#13#10;
+  var Fields: string:= '';
+  for var M: TMatch in TRegEx.Matches(Real, '(?ms)^(\s*)object (\w+): TabcToggleBtn\r?\n.*?^\1end\r?\n') do
+  begin
+    Names:= Names + [M.Groups[2].Value];
+    // Only the properties the fixture classes declare; the rest of the real block is irrelevant to the bytes.
+    Before:= Before + '  object ' + M.Groups[2].Value + ': TabcToggleBtn'#13#10'    ' + TRegEx.Match(M.Value, '(?s)Picture\.Data = \{[0-9A-Fa-f\s]*\}').Value +
+      #13#10'    ' + TRegEx.Match(M.Value, 'NumGlyphs = \d+').Value + #13#10'  end'#13#10;
+    Fields:= Fields + '    ' + M.Groups[2].Value + ': TabcToggleBtn;'#13#10;
+  end;
+  Before:= Before + 'end'#13#10;
+  pFx.Put('appr\GlyphForm.dfm', Before);
+  pFx.Put('appr\GlyphForm.pas', 'unit GlyphForm;'#13#10#13#10'interface'#13#10#13#10'uses'#13#10'  Classes, Abcbtn;'#13#10#13#10'type'#13#10'  TGlyphForm = class(TDataModule)'#13#10 + Fields +
+    '  end;'#13#10#13#10'implementation'#13#10#13#10'{$R *.dfm}'#13#10#13#10'end.'#13#10);
+  var AppR: string:= pFx.P('appr');
+  var DbR: string:= pFx.P('dbR.sqlite');
+  pG.Engine(pFx.Work, ['index', AppR, '--db', DbR]);
+  var Book: string:= WriteBook(pFx, 'r.rules', '#convert Abcbtn.TabcToggleBtn -> LibB.TGlyphDstBtn, LibB'#13#10'#link OptionsImage.Glyph <- Picture G[2/4]G[1/4] : AssignGraphic'#13#10'#link OptionsImage.NumGlyphs <- Picture G[count]'#13#10);
+  var Rr: TGRun:= pG.Run(AppR, DbR, Book, ['--glyph-stitch', '--castlib', pCast, '--apply', '--format', 'json']);
+  var Stitched: Integer:= GlyphCountOf(Rr.J, 'glyph-stitched', '');
+  pRec.Add(ID_R1, (Length(Names) = R_BUTTONS) and (Stitched = R_BUTTONS), Rr.Raw);
+  var DfmR: string:= TPath.Combine(AppR, 'GlyphForm.dfm');
+  var After: string:= TFile.ReadAllText(DfmR, TEncoding.ASCII);
+  var Bad: string:= '';
+  var WantDec: TArray<string>:= [];
+  for var Nm: string in Names do
+  begin
+    var Mb: TMatch:= TRegEx.Match(Before, '(?s)object ' + Nm + '\b.*?Picture\.Data = \{([0-9A-Fa-f\s]*)\}');
+    var Pay: TBytes:= TGlyphKit.FromHex(TRegEx.Replace(Mb.Groups[1].Value, '\s', ''));
+    var Src: TBytes:= Copy(Pay, R_PIC_HEADER, Length(Pay) - R_PIC_HEADER);
+    var Ma: TMatch:= TRegEx.Match(After, '(?s)object ' + Nm + '\b.*?OptionsImage\.Glyph\.Data = \{([0-9A-Fa-f\s]*)\}');
+    if not Ma.Success then
+    begin
+      Bad:= Nm + ': no glyph written';
+      Break;
+    end;
+    var Cmp: string:= TGlyphKit.ComparePixels(TGlyphKit.FromHex(TRegEx.Replace(Ma.Groups[1].Value, '\s', '')), Src, R_STRIP_N, R_SLOTS);
+    if Cmp <> '' then
+    begin
+      Bad:= Nm + ': ' + Cmp;
+      Break;
+    end;
+    WantDec:= WantDec + [Format('GLYPH GlyphForm.dfm %s empty=False w=%d h=%d n=2', [Nm, TGlyphKit.Int32At(Src, R_BMP_WIDTH_AT) div 2, TGlyphKit.Int32At(Src, R_BMP_HEIGHT_AT)])];
+  end;
+  pRec.Add(ID_R2, Bad = '', Bad);
+  if pChecker = '' then
+  begin
+    pRec.Add(ID_R3, True, 'SKIP: GlyphDecodeCheck.exe is not built on this machine');
+    pRec.Add(ID_R4, True, 'SKIP: GlyphDecodeCheck.exe is not built on this machine');
+    Exit;
+  end;
+  var Dec: TArray<string>:= Lines(TDLProcess.Run(pChecker, [DfmR], pFx.Work).Both);
+  var Missing: string:= '';
+  for var W: string in WantDec do
+    if not HasLine(Dec, W) then
+      Missing:= Missing + W + #10;
+  pRec.Add(ID_R3, (Length(WantDec) = R_BUTTONS) and (Missing = ''), Missing + #10 + string.Join(#10, Dec));
+  pRec.Add(ID_R4, not TRegEx.IsMatch(string.Join(#10, Dec), '(?m)^(GLYPHFAIL|FATAL|ERR) '), string.Join(#10, Dec));
+end;
+
+procedure TDLT4ds1bConvertGlyphStripTest.SetupFixture;  // dl:ok cyclomatic-complexity@f416 -- REVIEWED 2026-12-18 TWINGAPS: one script transcribed check for check from the runner; the R arms live in RealArms, this routine only gained its call
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4ds1bglyph');
@@ -463,7 +549,7 @@ begin
     FRec.Add('A7 an EMPTY source glyph is not an error: no outcome at all', GlyphOf(Dry.J, 'btnNone') = nil, '');
     FRec.Add('A8 a count link produces no outcome of its own (one per instance with a glyph)', GCnt(Dry.J, 'glyphs') = 12, IntToStr(GCnt(Dry.J, 'glyphs')));  // dl:ok magic-literal@e408 -- REVIEWED 2026-12-06 DTEST4D: literal copied from the runner check (BMP field offset, strip size, expected count or rule line)
     var Sum: Integer:= GCnt(Dry.J, 'converted') + GCnt(Dry.J, 'access_sites') + GCnt(Dry.J, 'creator_sites') + GCnt(Dry.J, 'todos') + GCnt(Dry.J, 'reemit_notes') + GCnt(Dry.J, 'warnings');
-    FRec.Add('A9 invariant 1 holds: items[] = the sum of the six arrays', GCnt(Dry.J, 'items') = Sum, Format('%d vs %d', [GCnt(Dry.J, 'items'), Sum]));
+    FRec.Add('A9 invariant 1 holds: items[] = the sum of the six arrays', (Dry.J <> nil) and (GCnt(Dry.J, 'items') = Sum), Format('%d vs %d', [GCnt(Dry.J, 'items'), Sum]));
     FRec.Add('A10 converted[] still counts INSTANCES (13), not outcomes', GCnt(Dry.J, 'converted') = 13, IntToStr(GCnt(Dry.J, 'converted')));  // dl:ok magic-literal@7ac8 -- REVIEWED 2026-12-06 DTEST4D: literal copied from the runner check (BMP field offset, strip size, expected count or rule line)
     var GlyphTodos: Integer:= 0;
     var GlyphItems: string:= '';
@@ -608,6 +694,7 @@ begin
         FRec.Add(IdD2(I), HasLine(Dec, 'GLYPH GlyphForm.dfm ' + DEC_WANT[I]), DecText);
       FRec.Add('D3 no glyph on the converted form fails to decode', not TRegEx.IsMatch(DecText, '(?m)^(GLYPHFAIL|FATAL|ERR) '), DecText);
     end;
+    RealArms(FRec, Fx, G, Cast, Checker);
   finally
     G.Free;
     Fx.Free;

@@ -1,0 +1,52 @@
+autotest__run_dataflow_facts	data_flows exists	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	the index wrote rows at all (POSITIVE CONTROL for every no-row negative below)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	param -> Trim argument (direct)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	Trim result -> Result (src ref at the Trim call)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	TrimParam has exactly those 2 rows	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	param 1 (Q is 0) -> Q.SQL.Add argument	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	S := Edit1.Text; Q.SQL.Text := S -> write row via local	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	NEGATIVE: S := 'x' kills the earlier source (flow-sensitive)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	branch: both A and B reach Sink, cond 1	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	branch: the Boolean C reaches nothing	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	loop accumulation S := S + Lines[I] -> Sink, cond 1	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	NEGATIVE: literal-only call emits nothing	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	QuotedStr(A) result IS a row (sanitising is the linter's job)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	NEGATIVE: numeric-only routine emits nothing	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	NEGATIVE: a with body emits nothing	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	Exit(A) -> result at the Exit site, cond 1 (one path only)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	method parameter indices exclude Self (B is 1)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	field write FSql := A	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	field read Sink(FSql)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	unit global write GConn := A	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	unit global read Sink(GConn)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	out param S := ParamStr(1) -> outparam 0	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	argout: GetName(N); Sink(N)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	ArgValueOnly: POSITIVE CONTROL -- the ParamStr ref reaches Sink(N)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	NEGATIVE: same-unit value param TrimParam(N) -> no argout at Sink(N)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	ArgRtlValue: POSITIVE CONTROL -- the ParamStr ref reaches Sink(N)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	NEGATIVE: RTL value-only Trim(N) -> no argout at Sink(N)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	unresolved ExternalFill(N) KEEPS its argout row	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	TryGetValue(K, V): argout at position 1 reaches Sink(V)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	NEGATIVE: TryGetValue(K, V): no argout at position 0 for Sink(K)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	ArgTryGet: POSITIVE CONTROL -- the ParamStr ref reaches Sink(K)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	container: L.Add(A); Sink(L.Text)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	record member: Info.lpFile := PChar(A); ShellExecuteEx(@Info)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	record member write row Info.lpFile	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	G5 hard-cast write TEditStub(O).Text := A gives a write row	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	G5 hard-cast read X := TEditStub(O).Text gives a src ref row	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	G5 hard-cast read keeps the receiver (cast-call) ref: Sink(X) still gets the TEditStub ref (no recall loss vs. before G5)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	ConstWhile: POSITIVE CONTROL -- A reaches the sink inside while True	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	NEGATIVE: while True has no test exit -- A does not reach the sink after the loop (only the Break, after the kill)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	ConstRepeat: POSITIVE CONTROL -- A reaches the sink inside repeat..until False	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	NEGATIVE: until False with no Break -- the code after the loop is unreachable, no row	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	lambda body sees the captured local (cond 1)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	over-cap routine takes the flow-insensitive fallback (note printed)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	fallback rows exist and are all cond 1	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	row cap: CapRoutine stops at 4000 rows (note printed)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	every arg/write row lands on a refs row	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	every src ref row lands on a refs row	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	reindex of a touched file: count unchanged (cascade, no duplicates)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	no orphan rows	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	`schema` lists data_flows	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	the current extractor version is read from DRagLint.Core.Model.pas (fixture input)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_dataflow_facts	a DB stamped 1.25.0 (rows emptied) re-parses and gets its rows back	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
