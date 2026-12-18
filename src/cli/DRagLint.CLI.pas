@@ -12136,7 +12136,7 @@ end; // function
 
   ARulesDir is the --rules-dir value ('' = rules beside the exe): the rule ids a dl:ok may name are read from the
   same catalogue the linter runs, so review-marker-malformed never calls a loaded external rule "not a rule id".
-  Pinned by run_marker_rules_dir.ps1. }
+  Pinned by the DLTester twin DLT.T4cs3.MarkerRulesDir. }
 function ApplyLineMarkers(const AFindings: TArray<TLintFinding>;
   const AScannedFiles: TArray<string> = nil;
   AReviewMaxAgeDays: Integer = REVIEW_STAMP_DEFAULT_MAX_AGE_DAYS;

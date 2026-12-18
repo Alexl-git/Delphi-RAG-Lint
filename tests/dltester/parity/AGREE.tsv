@@ -1299,3 +1299,5 @@ autotest__run_overwrite_before_read_interface_release	e8ec05f98	PASS	PASS	exe
 autotest__run_overwrite_before_read_pretry	e8ec05f98	PASS	PASS	exe
 autotest__run_parser_norefs	e8ec05f98	PASS	PASS	exe
 autotest__run_path_separator_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_marker_rules_dir	a267949b2	PASS	PASS	exe
+autotest__run_v152_UNWITH_rows	a267949b2	PASS	PASS	exe
