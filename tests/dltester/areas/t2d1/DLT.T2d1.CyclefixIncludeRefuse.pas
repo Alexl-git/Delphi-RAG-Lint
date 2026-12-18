@@ -3,8 +3,8 @@ unit DLT.T2d1.CyclefixIncludeRefuse;
 /// <summary>`cycles --fix` / `--plan` refuse a cycle whose fix would edit a uses clause that lives in a {$I}
 /// include (kind uses-in-include), leave every source byte-identical on --apply, and plan the same cycle
 /// mechanically once the include is inlined (control).</summary>
-/// <remarks>Twin of tests\autotest\run_cyclefix_include_refuse.ps1 (12 checks -> 10 tests, same expectations;
-/// the two "indexed" checks are asserted in the fixture setup tests). Fixture
+/// <remarks>Twin of tests\autotest\run_cyclefix_include_refuse.ps1 (12 checks -> 12 tests, check for check, same order;
+/// each "indexed" check is its own test). Fixture
 /// tests\fixtures\cyclefix\includeclause. Category t2d1.</remarks>
 
 interface
@@ -45,8 +45,8 @@ type
     [SetupFixture] procedure SetupFixture;
     /// <summary>Drops the recorder and the scratch folders.</summary>
     [TearDownFixture] procedure TearDownFixture;
-    /// <summary>Both fixtures index.</summary>
-    [Test] procedure Indexed;
+    /// <summary>The include fixture indexes (check "include indexed").</summary>
+    [Test] procedure IndexedInclude;
     /// <summary>a: --plan prints the uses-in-include refusal text.</summary>
     [Test] procedure A_PlanPrintsRefusal;
     /// <summary>b: the plan verdict is refused.</summary>
@@ -63,6 +63,8 @@ type
     [Test] procedure C_ApplyNamesKind;
     /// <summary>c: every source byte-identical after --apply.</summary>
     [Test] procedure C_SourcesIdentical;
+    /// <summary>The inlined control indexes (check "inlined indexed").</summary>
+    [Test] procedure IndexedInlined;
     /// <summary>d: control (inlined): verdict mechanical.</summary>
     [Test] procedure D_ControlMechanical;
     /// <summary>d: control (inlined): no uses-in-include.</summary>
@@ -168,9 +170,13 @@ begin
   TDLWorkDir.Drop(FWork);
 end;
 
-procedure TDLT2d1CyclefixIncludeRefuseTest.Indexed;
+procedure TDLT2d1CyclefixIncludeRefuseTest.IndexedInclude;
 begin
   Assert.AreEqual(0, FIdxCode, 'include indexed');
+end;
+
+procedure TDLT2d1CyclefixIncludeRefuseTest.IndexedInlined;
+begin
   Assert.AreEqual(0, FInlIdx, 'inlined indexed');
 end;
 

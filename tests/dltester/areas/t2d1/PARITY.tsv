@@ -1,0 +1,12 @@
+autotest__run_cyclefix_include_refuse	<*> indexed	TDLT2d1CyclefixIncludeRefuseTest.IndexedInclude	exe	check-for-check
+autotest__run_cyclefix_include_refuse	a: --plan prints the uses-in-include refusal text	TDLT2d1CyclefixIncludeRefuseTest.A_PlanPrintsRefusal	exe	check-for-check
+autotest__run_cyclefix_include_refuse	b: verdict refused	TDLT2d1CyclefixIncludeRefuseTest.B_VerdictRefused	exe	check-for-check
+autotest__run_cyclefix_include_refuse	b: refusal kind uses-in-include	TDLT2d1CyclefixIncludeRefuseTest.B_RefusalKind	exe	check-for-check
+autotest__run_cyclefix_include_refuse	b: --fix dry run exits 1 (refused)	TDLT2d1CyclefixIncludeRefuseTest.B_DryRunExit1	exe	check-for-check
+autotest__run_cyclefix_include_refuse	b: the cycle-fix/1 JSON has a uses-in-include refusal at CfAlpha.pas line 13	TDLT2d1CyclefixIncludeRefuseTest.B_JsonRefusal	exe	check-for-check
+autotest__run_cyclefix_include_refuse	c: cycles --fix --apply exits 1 (refused)	TDLT2d1CyclefixIncludeRefuseTest.C_ApplyExit1	exe	check-for-check
+autotest__run_cyclefix_include_refuse	c: cycles --fix --apply names uses-in-include	TDLT2d1CyclefixIncludeRefuseTest.C_ApplyNamesKind	exe	check-for-check
+autotest__run_cyclefix_include_refuse	c: every source byte-identical after --apply	TDLT2d1CyclefixIncludeRefuseTest.C_SourcesIdentical	exe	check-for-check
+autotest__run_cyclefix_include_refuse	<*> indexed	TDLT2d1CyclefixIncludeRefuseTest.IndexedInlined	exe	check-for-check
+autotest__run_cyclefix_include_refuse	d: control (inlined): verdict mechanical	TDLT2d1CyclefixIncludeRefuseTest.D_ControlMechanical	exe	check-for-check
+autotest__run_cyclefix_include_refuse	d: control (inlined): no uses-in-include	TDLT2d1CyclefixIncludeRefuseTest.D_ControlNoRefusal	exe	check-for-check

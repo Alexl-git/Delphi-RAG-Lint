@@ -1,0 +1,11 @@
+<*> indexed	static+runtime	2	
+a: --plan prints the uses-in-include refusal text	static+runtime	1	
+b: verdict refused	static+runtime	1	
+b: refusal kind uses-in-include	static+runtime	1	
+b: --fix dry run exits 1 (refused)	static+runtime	1	
+b: the cycle-fix/1 JSON has a uses-in-include refusal at CfAlpha.pas line 13	static+runtime	1	
+c: cycles --fix --apply exits 1 (refused)	static+runtime	1	
+c: cycles --fix --apply names uses-in-include	static+runtime	1	
+c: every source byte-identical after --apply	static+runtime	1	
+d: control (inlined): verdict mechanical	static+runtime	1	
+d: control (inlined): no uses-in-include	static+runtime	1	

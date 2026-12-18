@@ -1,0 +1,1 @@
+TDLT170aiCyclefixIntfMoveDownTest.T170aiCyclefixIntfMoveDownCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [move indexed failed: exit=1] (24 of 42 cases of the fixture red)

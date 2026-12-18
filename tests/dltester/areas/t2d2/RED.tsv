@@ -1,0 +1,1 @@
+TDLT2d2CyclefixPpRegionsIdentityTest.T2d2CyclefixPpRegionsIdentityCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [t-g the table path ran (stderr names pp_regions for GuA.pas) failed: ] (21 of 28 cases of the fixture red)

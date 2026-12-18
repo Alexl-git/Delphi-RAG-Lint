@@ -1,0 +1,17 @@
+autotest__run_cyclefix_intfmovedown	<*> indexed	TDLT170aiCyclefixIntfMoveDownTest.T170aiCyclefixIntfMoveDownCheck	exe	check-for-check
+autotest__run_cyclefix_intfmovedown	<*> d1 no unresolved-edge refusal	TDLT170aiCyclefixIntfMoveDownTest.T170aiCyclefixIntfMoveDownCheck	exe	check-for-check
+autotest__run_cyclefix_intfmovedown	<*> d2 no refusal at all	TDLT170aiCyclefixIntfMoveDownTest.T170aiCyclefixIntfMoveDownCheck	exe	check-for-check
+autotest__run_cyclefix_intfmovedown	<*> d3 the plan says: <*>	TDLT170aiCyclefixIntfMoveDownTest.T170aiCyclefixIntfMoveDownCheck	exe	check-for-check
+autotest__run_cyclefix_intfmovedown	<*> d4 the untouched copy builds	TDLT170aiCyclefixIntfMoveDownTest.T170aiCyclefixIntfMoveDownCheck	exe	check-for-check
+autotest__run_cyclefix_intfmovedown	<*> d5 the follower applies cycle 1 (exit 0)	TDLT170aiCyclefixIntfMoveDownTest.T170aiCyclefixIntfMoveDownCheck	exe	check-for-check
+autotest__run_cyclefix_intfmovedown	<*> d6 Alpha's interface uses no longer names Beta	TDLT170aiCyclefixIntfMoveDownTest.T170aiCyclefixIntfMoveDownCheck	exe	check-for-check
+autotest__run_cyclefix_intfmovedown	<*> d7 Alpha's implementation uses Beta: <*>	TDLT170aiCyclefixIntfMoveDownTest.T170aiCyclefixIntfMoveDownCheck	exe	check-for-check
+autotest__run_cyclefix_intfmovedown	<*> d8 an implementation-only group remains	TDLT170aiCyclefixIntfMoveDownTest.T170aiCyclefixIntfMoveDownCheck	exe	check-for-check
+autotest__run_cyclefix_intfmovedown	<*> d9 the followed copy builds	TDLT170aiCyclefixIntfMoveDownTest.T170aiCyclefixIntfMoveDownCheck	exe	check-for-check
+autotest__run_cyclefix_intfmovedown	<*> d10 it prints what the untouched copy prints	TDLT170aiCyclefixIntfMoveDownTest.T170aiCyclefixIntfMoveDownCheck	exe	check-for-check
+autotest__run_cyclefix_intfmovedown	<*> d8 no group remains	TDLT170aiCyclefixIntfMoveDownTest.T170aiCyclefixIntfMoveDownCheck	exe	check-for-check
+autotest__run_cyclefix_intfmovedown	code ctl the {BAD} marker is in Alpha.pas	TDLT170aiCyclefixIntfMoveDownTest.T170aiCyclefixIntfMoveDownCheck	exe	check-for-check
+autotest__run_cyclefix_intfmovedown	code ctl the index records no use of BetaLimit in Alpha.pas	TDLT170aiCyclefixIntfMoveDownTest.T170aiCyclefixIntfMoveDownCheck	exe	check-for-check
+autotest__run_cyclefix_intfmovedown	code r1 alpha -> beta is refused unresolved-edge	TDLT170aiCyclefixIntfMoveDownTest.T170aiCyclefixIntfMoveDownCheck	exe	check-for-check
+autotest__run_cyclefix_intfmovedown	code r2 the refusal names BetaLimit	TDLT170aiCyclefixIntfMoveDownTest.T170aiCyclefixIntfMoveDownCheck	exe	check-for-check
+autotest__run_cyclefix_intfmovedown	code r3 the refusal names line <*>	TDLT170aiCyclefixIntfMoveDownTest.T170aiCyclefixIntfMoveDownCheck	exe	check-for-check

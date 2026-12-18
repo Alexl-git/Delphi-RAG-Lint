@@ -1,0 +1,4 @@
+t-<*> the table path ran (stderr names pp_regions for GuA.pas)	static+runtime	7	
+s-<*> control: DRAGLINT_CYCLES_PP=scan takes the brace scan	static+runtime	7	
+i-<*> plan stdout byte-identical: default (table) == scan	static+runtime	7	
+o-<*> the default run prints no trace (stderr names no path)	static+runtime	7	
