@@ -157,10 +157,10 @@ autotest__run_doc_apply_never_deletes_code	R NO DECLARATION IS LOST	TDLD2b2DocAp
 autotest__run_doc_apply_never_deletes_code	R either refused cleanly, or applied without touching code	TDLD2b2DocApplyNeverDeletesCodeTest.REitherRefusedOrClean	exe	check-for-check
 autotest__run_doc_apply_never_deletes_code	R2 the lone-CR unit documents SUCCESSFULLY (scanner counts CR as a line)	TDLD2b2DocApplyNeverDeletesCodeTest.R2DocumentsSuccessfully	exe	check-for-check
 autotest__run_doc_apply_never_deletes_code	R2 and it actually wrote managed blocks	TDLD2b2DocApplyNeverDeletesCodeTest.R2WroteManagedBlocks	exe	check-for-check
-autotest__run_diag_context_no_dbargs_guard	found the TDragLintDiagContext record	TDLD2b2DiagContextNoDbargsGuardTest.FoundDiagRecord	exe	check-for-check
-autotest__run_diag_context_no_dbargs_guard	TDragLintDiagContext declares no DbArgs field	TDLD2b2DiagContextNoDbargsGuardTest.DiagHasNoDbArgs	exe	check-for-check
-autotest__run_diag_context_no_dbargs_guard	no unit reads or writes Ctx.DbArgs	TDLD2b2DiagContextNoDbargsGuardTest.NoUnitUsesCtxDbArgs	exe	check-for-check
-autotest__run_diag_context_no_dbargs_guard	POSITIVE CONTROL: TDragLintCompletionContext still declares DbArgs (regex can see one)	TDLD2b2DiagContextNoDbargsGuardTest.ControlCompletionHasDbArgs	exe	check-for-check
+autotest__run_diag_context_no_dbargs_guard	found the TDragLintDiagContext record	TDLD2b2DiagContextNoDbargsGuardTest.FoundDiagRecord	none	check-for-check
+autotest__run_diag_context_no_dbargs_guard	TDragLintDiagContext declares no DbArgs field	TDLD2b2DiagContextNoDbargsGuardTest.DiagHasNoDbArgs	none	check-for-check
+autotest__run_diag_context_no_dbargs_guard	no unit reads or writes Ctx.DbArgs	TDLD2b2DiagContextNoDbargsGuardTest.NoUnitUsesCtxDbArgs	none	check-for-check
+autotest__run_diag_context_no_dbargs_guard	POSITIVE CONTROL: TDragLintCompletionContext still declares DbArgs (regex can see one)	TDLD2b2DiagContextNoDbargsGuardTest.ControlCompletionHasDbArgs	none	check-for-check
 autotest__run_doc_drift_procedure_marker	SANITY <*>: JSON parsed to rows	TDLD2b2DocDriftProcedureMarkerTest.SanityLintAll	exe	check-for-check
 autotest__run_doc_drift_procedure_marker	A <*>: no doc-drift on procedure Clean (dl:ok on its decl line)	TDLD2b2DocDriftProcedureMarkerTest.ALintAll	exe	check-for-check
 autotest__run_doc_drift_procedure_marker	B <*>: no doc-drift on procedure Clean4 (brace comment with a colon)	TDLD2b2DocDriftProcedureMarkerTest.BLintAll	exe	check-for-check

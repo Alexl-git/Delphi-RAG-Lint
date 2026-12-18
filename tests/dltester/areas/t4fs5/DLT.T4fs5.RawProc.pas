@@ -90,6 +90,7 @@ begin
     UniqueString(CmdLine);
     if not CreateProcess(PChar(pExe), PChar(CmdLine), nil, nil, True, CREATE_NO_WINDOW, nil,
       if pWorkDir = '' then nil else PChar(pWorkDir), Si, Pi) then RaiseLastOSError;
+    TDLProcess.NoteSpawn;  { book the child for the P4 evidence (results.tsv engine_spawns) }
     try
       if WaitForSingleObject(Pi.hProcess, pTimeoutMs) = WAIT_TIMEOUT then
       begin

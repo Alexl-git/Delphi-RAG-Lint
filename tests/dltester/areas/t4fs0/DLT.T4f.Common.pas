@@ -639,6 +639,7 @@ begin
     Si.hStdError:= HErr;
     if not CreateProcess(PChar(pExe), PChar(CmdLine), nil, nil, True, CREATE_SUSPENDED or CREATE_NO_WINDOW, nil,
       if pWorkDir = '' then nil else PChar(pWorkDir), Si, Pi) then RaiseLastOSError;
+    TDLProcess.NoteSpawn;  { book the child for the P4 evidence (results.tsv engine_spawns) }
     FProc:= Pi.hProcess;
     AssignProcessToJobObject(FJob, Pi.hProcess);
     ResumeThread(Pi.hThread);
