@@ -11,6 +11,8 @@ interface
 implementation
 
 uses
+  DLT.V170fixr1.SectionFail,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-18 FIXR1: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V170fixr1.QueryReuse,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-18 FIXR1: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V170fixr1.Bind;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-18 FIXR1: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

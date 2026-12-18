@@ -352,7 +352,7 @@ const
   /// tests\autotest\run_help_env_table.ps1: every quoted 'DRAGLINT_*' literal
   /// under src\ must be a Name here and --help must print every Name. A new
   /// variable is added HERE in the same change, or that guard fails.</remarks>
-  ENV_VARS_HELP: array[0..113] of TEnvVarHelp = (
+  ENV_VARS_HELP: array[0..116] of TEnvVarHelp = (
     (Name: 'DRAGLINT_BUSY_TIMEOUT_MS';                Purpose: 'writer busy timeout in ms (overrides the built-in default; a non-negative integer)'),
     (Name: 'DRAGLINT_CHARTS_ALLOW_LIVE_DB';           Purpose: 'charts: lets CloneDb accept a non-clone (live) database'),
     (Name: 'DRAGLINT_CHARTS_DIR';                     Purpose: 'charts: folder of the charts scripts'),
@@ -448,6 +448,9 @@ const
     (Name: 'DRAGLINT_TEST_PURITY_SEEDS_ONLY';         Purpose: 'test hook: 1 = a scoped purity run does not follow its seeds to their callers (an unsound scope)'),
     (Name: 'DRAGLINT_TEST_RESOLVE_DELAY_MS';          Purpose: 'test hook: delay in the resolve pass'),
     (Name: 'DRAGLINT_TEST_RULE_SLEEP_MS';              Purpose: 'test hook: ''<rule-id>=<ms>'' sleeps that long the first time a lane asks for the rule in a file'),
+    (Name: 'DRAGLINT_TEST_SECTION_RAISE';             Purpose: 'test hook: 1 = an index --all section raises right after its database opens'),
+    (Name: 'DRAGLINT_TEST_SECTION_RELEASE_GRACE_MS';  Purpose: 'test hook: replaces the 120 s a failed section may take to close its database before the process exits'),
+    (Name: 'DRAGLINT_TEST_SECTION_RELEASE_HANG_MS';   Purpose: 'test hook: a failed section sleeps this long before it closes its database (a close that hangs)'),
     (Name: 'DRAGLINT_TEST_SCRATCH_PID';               Purpose: 'test hook: scratch-folder owner pid'),
     (Name: 'DRAGLINT_TEST_SEARCH_HOLD_MS';            Purpose: 'test hook: holds the filled search index uncommitted'),
     (Name: 'DRAGLINT_TEST_STORE_CLOSE_GRACE_MS';      Purpose: 'test hook: store-close grace period'),
@@ -4214,6 +4217,94 @@ begin
   Writeln(ErrOutput, '  drag-lint index --all --only <Section>');
 end;
 
+{ 1.70 FIXR1 test seams of a failed index --all section (ReleaseFailedSection). }
+const
+  SECTION_RAISE_ENV         = 'DRAGLINT_TEST_SECTION_RAISE';
+  SECTION_RELEASE_HANG_ENV  = 'DRAGLINT_TEST_SECTION_RELEASE_HANG_MS';
+  SECTION_RELEASE_GRACE_ENV = 'DRAGLINT_TEST_SECTION_RELEASE_GRACE_MS';
+  SECTION_RELEASE_GRACE_MS  = 120000;  { how long a failed section may take to close its database }
+  SECTION_RELEASE_HUNG_EXIT = 1;       { the exit code when it could not: the run failed, as ReportFailedSections says }
+  SECTION_MS_PER_SECOND     = 1000;
+
+type
+  { 1.70 FIXR1: ends the process when a failed section's close does not return within the grace. }
+  TFailedSectionWatchdog = class(TThread)
+  strict private
+    FDone : TEvent;
+    FLabel: string;
+    FGrace: Cardinal;
+  protected
+    procedure Execute; override;
+  public
+    constructor Create(const ALabel: string; AGraceMs: Cardinal);
+    destructor Destroy; override;
+    procedure Disarm;
+  end;
+
+constructor TFailedSectionWatchdog.Create(const ALabel: string; AGraceMs: Cardinal);
+begin
+  inherited Create(False);
+  FreeOnTerminate:= False;
+  FLabel:= ALabel;
+  FGrace:= AGraceMs;
+  FDone := TEvent.Create(nil, True, False, '');
+end;
+
+destructor TFailedSectionWatchdog.Destroy;
+begin
+  Disarm;
+  WaitFor;
+  FDone.Free;
+  { dl:ok inherited-bare -- the standard destructor idiom: TThread's own teardown runs through it }
+  inherited;
+end;
+
+procedure TFailedSectionWatchdog.Disarm;
+begin
+  FDone.SetEvent;
+end;
+
+procedure TFailedSectionWatchdog.Execute;
+begin
+  try
+    if FDone.WaitFor(FGrace) <> wrTimeout then Exit;
+    try
+      Writeln(ErrOutput, Format('ERROR: section %s could not close its database within %d s after the failure; ' +
+        'the process exits now (exit %d)', [FLabel, FGrace div SECTION_MS_PER_SECOND, SECTION_RELEASE_HUNG_EXIT]));
+      Flush(ErrOutput);
+    finally
+      ExitProcess(SECTION_RELEASE_HUNG_EXIT); // dl:ok halt-in-library@46ed -- REVIEWED 2026-12-18 FIXR1: the main thread is stuck in the close; only ending the process ends the run (the Win64 library run sat idle 40 min)
+    end;
+  except
+    { The message failed (no stderr left): the finally above has already ended the process. }
+  end;
+end;
+/// <summary>1.70 FIXR1: closes what a failed `index --all` section still holds -- its indexer, its store and its
+/// index lock -- under a watchdog, so a close that hangs ends the process with a non-zero exit code instead of
+/// leaving it idle.</summary>
+/// <param name="ALabel">The section's name and platform, for the message.</param>
+/// <param name="ADbPath">The section's database (its index lock is released).</param>
+/// <param name="AIndexer">Released here; nil afterwards.</param>
+/// <param name="AStore">Released here; nil afterwards.</param>
+/// <remarks>The Win64 library run raised in the purity stage and then sat at 0 % CPU for 40 minutes: the store,
+/// left mid-Open by the exception, was released when BuildPlanItem returned and never came back. The grace is
+/// SECTION_RELEASE_GRACE_MS (test seam DRAGLINT_TEST_SECTION_RELEASE_GRACE_MS); DRAGLINT_TEST_SECTION_RELEASE_HANG_MS
+/// simulates the hang.</remarks>
+procedure ReleaseFailedSection(const ALabel, ADbPath: string; var AIndexer: IIndexer; var AStore: ISymbolStore);
+begin
+  var Grace: Integer:= StrToIntDef(GetEnvironmentVariable(SECTION_RELEASE_GRACE_ENV), SECTION_RELEASE_GRACE_MS);
+  var Watchdog: TFailedSectionWatchdog:= TFailedSectionWatchdog.Create(ALabel, Cardinal(Max(1, Grace)));
+  try
+    TThread.Sleep(StrToIntDef(GetEnvironmentVariable(SECTION_RELEASE_HANG_ENV), 0));
+    AIndexer:= nil;
+    AStore:= nil;
+    ReleaseIndexLock(ADbPath);
+  finally
+    Watchdog.Free;
+  end;
+end;
+
+
 function BuildPlanItem(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;
   AForceReparse: Boolean = False; ARebuild: Boolean = False; ANoPrune: Boolean = False;
   AResolveOnly: Boolean = False; const ABuildConfig: string = ''; AWaitLibraryMin: Integer = 0;
@@ -4260,6 +4351,7 @@ begin
   try
     if not AcquireIndexLock(AItem.DbPath) then Exit(False); { #17: another run owns this database }
     Store:= TSQLiteSymbolStore.Create(AItem.DbPath);
+    if GetEnvironmentVariable(SECTION_RAISE_ENV) = '1' then raise EInvalidOpException.Create('test seam ' + SECTION_RAISE_ENV);
     (Store as TSQLiteSymbolStore).ProjectScoped:= AItem.Mode = smClosure; { 1.69 FWREC-2: see LinkFormFiles }
     { Ruling 1: never downgrade. Before Migrate, so a refusal leaves the file
       byte-identical; False here is reported by the section roll-up like any
@@ -4860,6 +4952,8 @@ begin
       var PlatSuffix:= '';
       if AItem.Platform <> '' then PlatSuffix:= ' [' + AItem.Platform + ']';
       Writeln(ErrOutput, Format( 'ERROR building section %s%s: %s: %s', [AItem.Name, PlatSuffix, E.ClassName, E.Message]));
+      Flush(ErrOutput);
+      ReleaseFailedSection(AItem.Name + PlatSuffix, AItem.DbPath, Indexer, Store);
       Result:= False;
     end;
   end; // try

@@ -29,6 +29,28 @@ uses
   , DRagLint.Index.DispatchResolver
   ;
 
+const
+  /// <summary>1.70 FIXR1: the value of FireDAC's per-command FExecuteCount at which AttachQueryReuse unprepares a
+  /// long-lived query (2^30, half of the Integer range).</summary>
+  /// <remarks>WHY: FireDAC keeps a per-command Integer FExecuteCount (FireDAC.Phys.pas:8299,
+  /// TFDPhysCommand.UpdateRowsAffected) and adds the rows-affected count of every Open / Execute to it until the
+  /// command is unprepared. For SQLite that count is sqlite3_changes() -- the rows of the connection's LAST
+  /// INSERT / UPDATE / DELETE, re-reported by every later SELECT -- so a SELECT prepared once and opened thousands
+  /// of times after a bulk write (millions of rows) overflows it; under the debug FireDAC DCUs ($Q+) that raised
+  /// EIntOverflow in the purity stage of the Win64 library index. A fixed number of uses cannot bound the sum (one
+  /// write can be millions of rows), so the guard reads the counter itself; one Open adds at most the rows of one
+  /// write, far below the 2^30 of headroom left.</remarks>
+  QUERY_REPREPARE_AT = Int64(1) shl 30;
+
+/// <summary>1.70 FIXR1: makes pQuery unprepare itself after a use (AfterClose / AfterExecute) that left FireDAC's
+/// per-command FExecuteCount at or above pLimit, which resets that counter (see QUERY_REPREPARE_AT) without
+/// changing what the query returns.</summary>
+/// <param name="pQuery">A long-lived query; must not be nil. Its AfterClose and AfterExecute events are taken.</param>
+/// <param name="pLimit">The counter value that triggers the unprepare; at least 1.</param>
+/// <remarks>The guard is a component owned by pQuery and freed with it. Parameters keep their values across the
+/// unprepare. Same threading contract as the query (one thread at a time).</remarks>
+procedure AttachQueryReuse(pQuery: TFDQuery; pLimit: Int64 = QUERY_REPREPARE_AT);
+
 type
   /// <summary>Raised by <see cref="TSQLiteSymbolStore.Migrate"/> when the
   /// database's stored schema_version is NEWER than this engine's SCHEMA_VERSION.
@@ -7268,6 +7290,9 @@ const
 implementation
 
 uses
+  FireDAC.Comp.DataSet, { 1.70 FIXR1: TFDDataSet, the AfterExecute signature of AttachQueryReuse }
+  FireDAC.Stan.Intf,    { 1.70 FIXR1: IFDMoniAdapter, how AttachQueryReuse reads FireDAC's ExecuteCount }
+  System.Variants,
   DRagLint.Core.FileTime,
   DRagLint.Core.Encoding,
   System.Generics.Defaults
@@ -12435,6 +12460,7 @@ procedure TSQLiteSymbolStore.PrepareStatements;
     Result:= TFDQuery.Create(nil);
     Result.Connection:= FConn;
     Result.SQL.Text:= ASql;
+    AttachQueryReuse(Result); { 1.70 FIXR1: a long-lived statement; see QUERY_REPREPARE_AT }
     // SQL.Text only -- no .Prepare here. FireDAC auto-prepares on first use, and
     // preparing/compiling a statement steps nothing, so building these query
     // objects is safe on a read-only (query_only) handle. Param types are
@@ -16376,6 +16402,7 @@ begin
     try
       Result.Connection:= FConn;
       Result.SQL.Text:= ASql;
+      AttachQueryReuse(Result); { 1.70 FIXR1: cached for the store's life; see QUERY_REPREPARE_AT }
       FQBySql.Add(ASql, Result);
     except
       on Exception do
@@ -28497,4 +28524,50 @@ begin
   end;
 end;
 
-end.
+type
+  { 1.70 FIXR1: the per-query state of AttachQueryReuse; owned by the query (TComponent owner), freed with it. }
+  TQueryReuseGuard = class(TComponent)
+  strict private
+    FLimit: Int64;
+  public
+    constructor Create(pQuery: TFDQuery; pLimit: Int64); reintroduce;
+    procedure Used(pDataSet: TDataSet);
+    procedure Executed(pDataSet: TFDDataSet);
+  end;
+
+const
+  MONI_EXECUTE_COUNT = 0; { TFDPhysCommand's monitor item 0 is 'ExecuteCount' (FireDAC.Phys.pas, GetItem) }
+
+constructor TQueryReuseGuard.Create(pQuery: TFDQuery; pLimit: Int64);
+begin
+  inherited Create(pQuery);
+  FLimit:= if pLimit < 1 then 1 else pLimit;
+end;
+
+{ Reads FireDAC's FExecuteCount through the command's monitor adapter; once it reaches FLimit the query is
+  unprepared, which drops the command and the count with it (QUERY_REPREPARE_AT). The next use prepares again. }
+procedure TQueryReuseGuard.Used(pDataSet: TDataSet);
+var
+  Moni : IFDMoniAdapter;
+  Name : string;
+  Value: Variant;
+  Kind : TFDMoniAdapterItemKind;
+begin
+  var Q: TFDQuery:= pDataSet as TFDQuery;
+  if (Q.Command.CommandIntf = nil) or not Supports(Q.Command.CommandIntf, IFDMoniAdapter, Moni) then Exit;
+  Moni.GetItem(MONI_EXECUTE_COUNT, Name, Value, Kind);
+  if Int64(Value) >= FLimit then Q.Unprepare;
+end;
+
+{ AfterExecute's signature; the same check. }
+procedure TQueryReuseGuard.Executed(pDataSet: TFDDataSet);
+begin
+  Used(pDataSet);
+end;
+
+procedure AttachQueryReuse(pQuery: TFDQuery; pLimit: Int64);
+begin
+  var Guard: TQueryReuseGuard:= TQueryReuseGuard.Create(pQuery, pLimit);
+  pQuery.AfterClose  := Guard.Used;
+  pQuery.AfterExecute:= Guard.Executed;
+end;end.
