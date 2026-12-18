@@ -1,0 +1,20 @@
+index exits 0	static+runtime	1	
+A. --target TypeFacts.Stamp: exact rows (<*>)	static+runtime	1	
+A. count field equals the rows	static+runtime	1	
+A. routine and file on every row	static+runtime	1	
+A. the trailing part selects the same rows	static+runtime	1	
+A. raise E outside a handler: the param type, via=local	static+runtime	1	
+B. --name ELocal: raise, handler, handler-var raise, param raise	static+runtime	1	
+B. --name EAbort: the handler and its stamped reraise	static+runtime	1	
+B. bare --name EDup lists both types	static+runtime	1	
+B. qualified --name ExcB.EDup picks one	static+runtime	1	
+B. no ancestry: --name Exception lists its own sites, not the raisers of its descendants	static+runtime	1	
+C. text: the action, the type, the via, the count	static+runtime	1	
+D. neither selector exits 2	static+runtime	1	
+D. both selectors exit 2	static+runtime	1	
+D. a missing DB exits non-zero	static+runtime	1	
+E. control: the compare FAILS on the set minus one row	static+runtime	1	
+E. an empty answer: exit 0, count 0	static+runtime	1	
+F. a DB without the fact: the same site count	static	1	SKIP-ARM not printed in the seed run
+F. a DB without the fact: the reraise reads unknown	static	1	SKIP-ARM not printed in the seed run
+F. a DB without the fact: nothing reads bound	static	1	SKIP-ARM not printed in the seed run

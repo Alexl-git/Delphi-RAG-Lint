@@ -196,3 +196,21 @@ autotest__run_dfm_properties_151	D1 STALE edited .dfm read from the text	TDLT4fs
 autotest__run_dfm_properties_151	D2 STALE output shows the edit and equals the text path	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
 autotest__run_dfm_properties_151	E1 ABS base-engine index never reads dfm_properties	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
 autotest__run_dfm_properties_151	E2 ABS output identical to the text path	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_forms_csv_v8	index fixture exits 0	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	check-for-check
+autotest__run_forms_csv_v8	menu-tree exits 0	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	check-for-check
+autotest__run_forms_csv_v8	two external roots mnuTools, keyed TClass.mnuTools (one per form, not merged)	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	check-for-check
+autotest__run_forms_csv_v8	main mnuTools: Code &Reports, Helper Export, More	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	check-for-check
+autotest__run_forms_csv_v8	helper item: handler bound at the call site	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	check-for-check
+autotest__run_forms_csv_v8	no external root named after the helper parameter	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	check-for-check
+autotest__run_forms_csv_v8	side mnuTools: only Side Code	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	check-for-check
+autotest__run_forms_csv_v8	forms-csv exits 0	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	check-for-check
+autotest__run_forms_csv_v8	header is row 1	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	check-for-check
+autotest__run_forms_csv_v8	footer names algorithm v<*> (>= 8)	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	check-for-check
+autotest__run_forms_csv_v8	7 data rows	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	check-for-check
+autotest__run_forms_csv_v8	<*> <*>	TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check	exe	check-for-check
+autotest__run_forms_csv_v9	index fixture exits 0	TDLT4fs7FormsCsvV9Test.T1FormsCsvV9Check	exe	check-for-check
+autotest__run_forms_csv_v9	forms-csv exits 0	TDLT4fs7FormsCsvV9Test.T1FormsCsvV9Check	exe	check-for-check
+autotest__run_forms_csv_v9	header is row 1	TDLT4fs7FormsCsvV9Test.T1FormsCsvV9Check	exe	check-for-check
+autotest__run_forms_csv_v9	footer names algorithm v9 or later (v10: dispatch launches)	TDLT4fs7FormsCsvV9Test.T1FormsCsvV9Check	exe	check-for-check
+autotest__run_forms_csv_v9	7 data rows	TDLT4fs7FormsCsvV9Test.T1FormsCsvV9Check	exe	check-for-check
+autotest__run_forms_csv_v9	<*> <*>	TDLT4fs7FormsCsvV9Test.T1FormsCsvV9Check	exe	check-for-check

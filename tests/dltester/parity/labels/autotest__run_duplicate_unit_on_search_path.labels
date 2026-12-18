@@ -1,0 +1,7 @@
+index exits 0	static+runtime	1	
+positive: a\uDup.pas flagged	static+runtime	1	
+positive: b\uDup.pas flagged	static+runtime	1	
+message names the other file	static+runtime	1	
+severity is warning	static+runtime	1	
+negative: unique stem uUnique.pas not flagged	static+runtime	1	
+only the two duplicate files are reported	static+runtime	1	
