@@ -2364,6 +2364,8 @@ type
     /// </remarks>
     function FindCompilerFindingsForFile(AFileId: Int64): TArray<TCompilerFinding>;
     procedure ClearCompilerFindings;
+    /// <summary>Stores one compiler finding. Idempotent (1.70): a row with the same raw path, code, line, column
+    /// and message is already that finding and is not stored twice.</summary>
     /// <param name="AFinding"><!-- drag-lint:auto type -->const TCompilerFinding</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->

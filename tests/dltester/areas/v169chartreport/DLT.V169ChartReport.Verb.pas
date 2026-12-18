@@ -21,6 +21,10 @@ type
     FWork: string;
     FDb: string;
     function Report(const pArgs: array of string): string;
+    /// <summary>Writes noin\ (prog.dpr naming alpha bare and beta with an in-clause; gamma beside, not named) and
+    /// indexes it.</summary>
+    /// <returns>The index path.</returns>
+    function WriteNoInFixture: string;
   public
     /// <summary>Writes and indexes the fixture.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -39,6 +43,10 @@ type
     [Test] procedure UsageErrors;
     /// <summary>--render: a Graphviz bundle (BUNDLE line, index.html with the SVG). SKIP note without Graphviz.</summary>
     [Test] procedure RenderBundle;
+    /// <summary>1.70 row (e): a .dpr that names its units WITHOUT `in '...'` (YADF's style) still makes them own code:
+    /// membership comes from the index's resolution of the program uses, not from the in-clause. A unit beside the
+    /// .dpr that it does not name stays library; an RTL-style name the index cannot resolve adds nothing.</summary>
+    [Test] procedure UsesWithoutInClauseAreOwn;
   end;
 
 implementation
@@ -55,6 +63,10 @@ uses
 const
   LIB_NONE = 'none';
   CALLERS = 12;
+  /// <summary>UsesWithoutInClauseAreOwn: prog.dpr, alpha.pas (no in-clause), beta.pas (in-clause).</summary>
+  NOIN_OWN_FILES = 3;
+  /// <summary>UsesWithoutInClauseAreOwn: alpha.A, beta.B.</summary>
+  NOIN_OWN_ROUTINES = 2;
 
 function TDLV169ChartReportVerbTest.Report(const pArgs: array of string): string;
 var
@@ -259,6 +271,93 @@ begin
   finally
     if Old = '' then SetEnvironmentVariable('DRAGLINT_DOT', nil)
     else SetEnvironmentVariable('DRAGLINT_DOT', PChar(Old));
+  end;
+end;
+
+function TDLV169ChartReportVerbTest.WriteNoInFixture: string;
+begin
+  var Dir:= TPath.Combine(FWork, 'noin');
+  TDirectory.CreateDirectory(Dir);
+  TDLWorkDir.WriteAsciiCrlf(TPath.Combine(Dir, 'prog.dpr'), '''
+      program prog;
+
+      uses
+        System.SysUtils,
+        alpha,
+        beta in 'beta.pas';
+
+      begin
+      end.
+      ''');
+  TDLWorkDir.WriteAsciiCrlf(TPath.Combine(Dir, 'alpha.pas'), '''
+      unit alpha;
+
+      interface
+
+      procedure A;
+
+      implementation
+
+      uses
+        beta, gamma;
+
+      procedure A;
+      begin
+        B;
+        G;
+      end;
+
+      end.
+      ''');
+  TDLWorkDir.WriteAsciiCrlf(TPath.Combine(Dir, 'beta.pas'), '''
+      unit beta;
+
+      interface
+
+      procedure B;
+
+      implementation
+
+      procedure B;
+      begin
+      end;
+
+      end.
+      ''');
+  TDLWorkDir.WriteAsciiCrlf(TPath.Combine(Dir, 'gamma.pas'), '''
+      unit gamma;
+
+      interface
+
+      procedure G;
+
+      implementation
+
+      procedure G;
+      begin
+      end;
+
+      end.
+      ''');
+  Result:= TPath.Combine(FWork, 'noin.sqlite');
+  TDLEngine.Run(['index', Dir, '--db', Result, '--library-db', LIB_NONE, '--quiet'], FWork);
+end;
+
+procedure TDLV169ChartReportVerbTest.UsesWithoutInClauseAreOwn;
+begin
+  var Db:= WriteNoInFixture;
+  var S:= Report(['report', '--db', Db, '--json']);
+  var V:= TJSONObject.ParseJSONValue(S);
+  try
+    Assert.IsNotNull(V, 'parses: ' + S);
+    var O:= V as TJSONObject;
+    Assert.AreEqual(NOIN_OWN_FILES, O.GetValue<Integer>('scope.own_files'), 'alpha has no in-clause: ' + S);
+    Assert.AreEqual(NOIN_OWN_ROUTINES, O.GetValue<Integer>('scope.routines'), S);
+    Assert.AreEqual(1, O.GetValue<Integer>('scope.edges'), 'alpha.A -> beta.B: ' + S);
+    Assert.AreEqual(1, O.GetValue<Integer>('excluded.library_files'), 'gamma is not named: ' + S);
+    Assert.IsTrue(O.GetValue<string>('scope.rule').Contains('project file'), S);
+  finally
+    V.Free;
   end;
 end;
 

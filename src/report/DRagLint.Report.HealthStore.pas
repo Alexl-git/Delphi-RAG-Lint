@@ -3,9 +3,10 @@ unit DRagLint.Report.HealthStore;
 { drag-lint 1.69 (lane CHART-REPORT) -- loads the call graph `drag-lint report` analyses (DRagLint.Report.Health) from
   a project index, read-only, and tells own code from library stubs.
 
-  OWN CODE = the units the project file names: every `uses X in 'path'` of a .dpr/.dpk (unit_uses section
-  'program' with an in-path) plus the project file itself -- Delphi's own definition of a project member; a unit
-  found on the search path (RTL, VCL, DevExpress, Spring4D, ...) is library. A file under a "Program Files" folder
+  OWN CODE = the units the project file names: every `uses X` of a .dpr/.dpk that the index resolved to a file
+  (unit_uses section 'program', target_file_id set), with or without an `in 'path'` clause (1.70 row (e): YADF names
+  its units bare and counted 1 own file), plus the project file itself -- Delphi's own definition of a project
+  member; a unit the project file does not name (RTL, VCL, DevExpress, Spring4D, ...) is library. A file under a "Program Files" folder
   (EurekaLog's units are listed in a .dpr) or a vendored-source folder (third_party, thirdparty, vendor: drag-lint's
   own tree-sitter binding) is library even when the project file names it. An index without a project file (a
   directory index) falls back to: own = every file outside those folders. }
@@ -37,8 +38,9 @@ const
   /// <summary>Every routine (the call-graph node kinds), in id order.</summary>
   NODES_SQL = 'SELECT s.id, s.qualified_name, s.file_id, s.start_line FROM symbols s WHERE s.kind IN (''function'', ' +
     '''procedure'', ''method'', ''constructor'', ''destructor'', ''initialization'', ''finalization'') ORDER BY s.id';
-  /// <summary>Files named by a project file (uses ... in), and the project files themselves.</summary>
-  MEMBERS_SQL = 'SELECT target_file_id FROM unit_uses WHERE section = ''program'' AND in_path IS NOT NULL ' +
+  /// <summary>Files a project file names in its uses clause, as the index resolved them (an `in 'path'` clause is
+  /// not required), and the project files themselves.</summary>
+  MEMBERS_SQL = 'SELECT target_file_id FROM unit_uses WHERE section = ''program'' ' +
     'AND target_file_id IS NOT NULL UNION SELECT file_id FROM unit_uses WHERE section = ''program''';
   /// <summary>Distinct caller -> callee pairs with their first call line.</summary>
   EDGES_SQL = 'SELECT r.enclosing_symbol_id, e.target_symbol_id, MIN(r.start_line) FROM call_edges e ' +
@@ -49,7 +51,7 @@ const
   /// <summary>Library markers in a lower-case path: an installed library, or vendored third-party source.</summary>
   LIBRARY_MARKERS: array[0..3] of string = ('\program files', '\third_party\', '\thirdparty\', '\vendor\');
   /// <summary>Scope phrase: project-file members.</summary>
-  RULE_MEMBERS = 'units the project file names (uses ... in), outside Program Files / third_party / vendor';
+  RULE_MEMBERS = 'units the project file names (uses), outside Program Files / third_party / vendor';
   /// <summary>Scope phrase: directory index fallback.</summary>
   RULE_DIRECTORY = 'no project file in the index: every file outside Program Files / third_party / vendor';
   /// <summary>Cluster name of the root folder itself.</summary>

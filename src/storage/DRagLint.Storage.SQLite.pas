@@ -12744,7 +12744,12 @@ begin
     'SELECT file_id, raw_path, code, severity, line_no, col_no, message ' + 'FROM compiler_findings ' + 'WHERE file_id = :fid ORDER BY line_no, col_no');
 
   FQInsertCompilerFinding:= NewQuery(
-    'INSERT INTO compiler_findings ' + '(file_id, raw_path, code, severity, line_no, col_no, message, imported_at) ' + 'VALUES (:fid, :rp, :code, :sev, :lno, :cno, :msg, :iat)');
+    { 1.70 row (c): idempotent. Every compile-check --db re-inserted the findings it had already stored, so
+      `query hints` listed one E2003 once per compile. A row equal in path, code, line, column and message is the
+      same finding: it is kept, not repeated. }
+    'INSERT INTO compiler_findings ' + '(file_id, raw_path, code, severity, line_no, col_no, message, imported_at) ' +
+    'SELECT :fid, :rp, :code, :sev, :lno, :cno, :msg, :iat WHERE NOT EXISTS (SELECT 1 FROM compiler_findings ' +
+    'WHERE raw_path = :rp AND code = :code AND line_no IS :lno AND col_no IS :cno AND message = :msg)');
   FQInsertCompilerFinding.Params.ParamByName('fid' ).DataType:= ftLargeint;
   FQInsertCompilerFinding.Params.ParamByName('rp'  ).DataType:= ftString;
   FQInsertCompilerFinding.Params.ParamByName('code').DataType:= ftString;
