@@ -124,7 +124,7 @@ uses
   System.StrUtils,
   Data.DB,
   FireDAC.Stan.Param,
-  DRagLint.FieldRepo.Schema;
+  DRagLint.FieldRepo.Schema;  // dl:unit DRagLint.FieldRepo.Schema accepted -- REVIEWED 2026-12-18 TTCOLEVENTS: REPO_COL_EVENT_CODE names the column the change set shows
 
 const
   SQL_CODE = 'SELECT "EVENT_CODE" FROM "DL_LAYOUT_EVENTS" WHERE UPPER("TABLE_NAME") = UPPER(:T) AND ' +

@@ -39,7 +39,7 @@ uses
   DRagLint.FieldRepo.GridCopy,
   DRagLint.FieldRepo.GridModel,
   DRagLint.FieldRepo.GridViewEvents,
-  DRagLint.FieldRepo.GridColumnEvents,
+  DRagLint.FieldRepo.GridColumnEvents,  // dl:unit DRagLint.FieldRepo.GridColumnEvents accepted -- REVIEWED 2026-12-18 TTCOLEVENTS: the column-event list and its layout names are one set
   DRagLint.FieldRepo.Handlers;
 
 type
