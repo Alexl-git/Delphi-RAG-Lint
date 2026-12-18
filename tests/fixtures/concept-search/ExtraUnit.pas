@@ -1,6 +1,6 @@
 unit ExtraUnit;
 
-{ Fixture for tests\autotest\run_concept_search.ps1. The runner rewrites this
+{ Fixture for retired runner run_concept_search. The runner rewrites this
   unit to add and remove one documented routine (incremental checks). }
 
 interface

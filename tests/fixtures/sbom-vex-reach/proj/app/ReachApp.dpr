@@ -1,6 +1,6 @@
 program ReachApp;
 
-{ Fixture of tests\autotest\run_v166_SBOM_VEX.ps1: the application. Never compiled. }
+{ Fixture of DLTester twin DLT.T4cs7.V166SbomVex: the application. Never compiled. }
 
 uses
   ReachMain in 'ReachMain.pas';

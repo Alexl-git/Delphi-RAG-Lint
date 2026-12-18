@@ -1,6 +1,6 @@
 program RecvDriver;
 
-{ check-init lane HBRECV test driver (built and run by tests\autotest\run_check_init_receiver.ps1).
+{ check-init lane HBRECV test driver (built and run by retired runner run_check_init_receiver).
 
   Usage: RecvDriver --db <db> --target <QName> [--max-routines N] [--stable]
 

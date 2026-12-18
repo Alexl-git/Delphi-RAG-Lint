@@ -1,6 +1,6 @@
 program HandlersLogin;
 
-{ check-init fixture of run_v168_HBLOGIN.ps1, H1: the main form exists when DoLogin shows a modal login two calls deep (a message pump) BEFORE GCfg is written, so btnGoClick can run before the write -> MAY-BE-UNSET (unordered-root). }
+{ check-init fixture of retired runner run_v168_HBLOGIN, H1: the main form exists when DoLogin shows a modal login two calls deep (a message pump) BEFORE GCfg is written, so btnGoClick can run before the write -> MAY-BE-UNSET (unordered-root). }
 
 uses
   Vcl.Forms,
