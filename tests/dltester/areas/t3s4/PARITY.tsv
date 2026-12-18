@@ -155,3 +155,116 @@ autotest__run_rename_qname_local_hints	asking file Unit2: its own candidate is l
 autotest__run_rename_qname_local_hints	no --in: alphabetical (Unit1 before Unit2)	TDLT3s4RenameQnameLocalHintsTest.T1RenameQnameLocalHintsCheck	exe	check-for-check
 autotest__run_rename_qname_local_hints	unknown qname exits 1	TDLT3s4RenameQnameLocalHintsTest.T1RenameQnameLocalHintsCheck	exe	check-for-check
 autotest__run_rename_qname_local_hints	unknown qname message intact	TDLT3s4RenameQnameLocalHintsTest.T1RenameQnameLocalHintsCheck	exe	check-for-check
+autotest__run_rename_residue	fixture compiles untouched	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	fixture prints	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	default indexed property: directives "indexed default"	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	indexed property: directives "indexed"	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	plain property: no directive	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	default property: 'default ', Bag[0] -> ResTypes.TItem.Kind	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	indexed property: 'items ', Bag.Items[0] -> ResTypes.TItem.Kind	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	own indexed property: Result:= Items[0].Kind -> ResTypes.TItem.Kind	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	inherited default: 'inherited ', Child[0] -> ResTypes.TItem.Kind	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	non-default indexed: Shelf.Slots[0].Kind -> ResTypes.TItem.Kind	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	property then default: Shelf.Bag[0].Kind -> ResTypes.TItem.Kind	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	list descendant: 'descendant ', List[0].Kind -> ResTypes.TItem.Kind	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	list descendant 2: List[0].Capacity -> ResTypes.TItem.Capacity	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	last unit wins: Last.OnlyB:= 2 -> ResB.TPair.OnlyB	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	last unit wins 2: Last.Kind:= 1 -> ResB.TPair.Kind	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	unit qualifier: First.OnlyA:= 4 -> ResA.TPair.OnlyA	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	unit qualifier 2: First.Kind:= 3 -> ResA.TPair.Kind	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	own unit wins: Own.Kind:= 8 -> ResLocal.TPair.Kind	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	qualifier past own unit: Used.Kind:= 9 -> ResA.TPair.Kind	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	p2 split sections decline: Split.Spare:= 10 -> <unbound>	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	<*> plan: every occurrence decided	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	<*> plan: at least <*> edits	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	<*> apply: through the gate, exit 0	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	<*> stdout identical to the untouched build	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	c1 every element read is rewritten	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	p1 c1 the TPair Kinds stay	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	c2 the last-listed unit's reads move	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	p1 c2 ResA / ResLocal Kind stays	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	c3 own TPair moves, the qualified one stays	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	c4 the element read moves	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	p3 c4 the library receiver stays	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	<*> plan names [<*>]	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	check-for-check
+autotest__run_rename_residue	{0}: {1} -> {2}	TDLT3s4RenameResidueTest.T1RenameResidueCheck	exe	skip-arm
+autotest__run_rename_element_type	fixture compiles untouched	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	fixture prints	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	alias param: pTokens[i].Kind -> ElemTypes.TTok.Kind	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	unit var alias: 'unit alias ', GToks[0] -> ElemTypes.TTok.Kind	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	unit var list: 'unit direct ', GDirect -> ElemTypes.TTok.Kind	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	inline list: 'other ', Others[0] -> ElemTypes.TOtherRec.Kind	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	object list: Things[0].Kind:= 4 -> ElemTypes.TThing.Kind	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	method no parens: Things[0].Ping; -> ElemTypes.TThing.Ping	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	method parens: Things[0].Ping(); -> ElemTypes.TThing.Ping	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	dictionary value: Dict['a'].Kind -> ElemTypes.TThing.Kind	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	property: Holder.Toks[0].Kind -> ElemTypes.TTok.Kind	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	field: Holder.FToks[0].Kind -> ElemTypes.TTok.Kind	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	list then member: Holders[0].Toks[0].Kind -> ElemTypes.TTok.Kind	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	list of arrays: GNested[0][0].Kind -> ElemTypes.TTok.Kind	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	p2 TList<T> in TBox<T>: not the record spelled T	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	string element: no project member binds	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	library element: a row with the text and no symbol	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	project element: a row with the symbol	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	p2 no row for a generic parameter	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	<*> plan: every occurrence decided	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	<*> plan: at least <*> edits	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	<*> apply: through the gate, exit 0	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	<*> stdout identical to the untouched build	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	c1 the element reads are rewritten	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	p1 c1 another TThing / TOtherRec / shadow Kind stays	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	p1 c2 only the shadow record moved	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	c3 the string element Length is decided, not touched	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	<*> plan names [<*>]	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	p3 the call-subscript read is rewritten	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	check-for-check
+autotest__run_rename_element_type	{0}: {1} -> {2}	TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck	exe	skip-arm
+autotest__run_rename_precise	fixture runs and prints	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	rcv the join writes rows	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	rcv an incremental re-emit of one file keeps the count	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	<*> plan: every occurrence decided	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	<*> apply: through the gate, exit 0	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	<*> stdout identical to the untouched build	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	c1 one line: A and K edited, B and the bare global not	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	c1 chain: A.Item edited, B.Other not	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	c1 library receivers untouched	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	c1 bare inherited call in TKid edited	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	c1 local Count untouched	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	c1 typed: L.Count and IL.Count decided by the receiver's chain	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	c2 the with on R edited	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	c2 the with on N (no such member) is the local: not edited	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	c2 R.Count edited, local untouched	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	c3 apply exit 0	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	c3 with R: the member stays; with N: the local follows	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	c3 stdout identical	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	c3b no --db: [with-needs-index], exit 2, bytes same	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	c3c new local name already used: [capture-local], exit 2, bytes same	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	c4 override and inherited follow; TTwoB.Run does not	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	c4 call sites	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	c5 the implementer follows	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	c6 both overloads	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	c7 property read / write follow	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	<*> plan names [<*>]	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	<*> apply exit 2 naming [<*>]	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	<*> sources byte-identical	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	r2 the element read is rewritten	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	r3 the hard cast to a library type is another symbol: TStringList(P).Capacity untouched	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	g1 no --project: [no-project], exit 2, bytes same	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	g4 the IDE's form (--qname --db, no --project): the DB's own project, through the gate	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	g2 --no-compile with --apply: [no-compile], exit 2, bytes same	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	pc3 a build that fails after the write rolls back, exit 1, bytes same	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	g3 a project that does not build before: [dirty-baseline], exit 1, bytes same	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	pc1 the capture by hand COMPILES and prints something else	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_precise	pc2 the shadowing by hand COMPILES and prints something else	TDLT3s4RenamePreciseTest.T1RenamePreciseCheck	exe	check-for-check
+autotest__run_rename_multiproject_gate	c1 apply: exit 0	TDLT3s4RenameMultiprojectGateTest.T1RenameMultiprojectGateCheck	exe	check-for-check
+autotest__run_rename_multiproject_gate	c1 the unit, A's caller AND B's caller are renamed	TDLT3s4RenameMultiprojectGateTest.T1RenameMultiprojectGateCheck	exe	check-for-check
+autotest__run_rename_multiproject_gate	c1 the gate says it built both projects	TDLT3s4RenameMultiprojectGateTest.T1RenameMultiprojectGateCheck	exe	check-for-check
+autotest__run_rename_multiproject_gate	c1 B's binary, rebuilt after the rename, still prints 42	TDLT3s4RenameMultiprojectGateTest.T1RenameMultiprojectGateCheck	exe	check-for-check
+autotest__run_rename_multiproject_gate	c2 B dirty before: [dirty-baseline] naming B, exit 1	TDLT3s4RenameMultiprojectGateTest.T1RenameMultiprojectGateCheck	exe	check-for-check
+autotest__run_rename_multiproject_gate	c2 nothing written	TDLT3s4RenameMultiprojectGateTest.T1RenameMultiprojectGateCheck	exe	check-for-check
+autotest__run_rename_multiproject_gate	c3 B fails after, A alone would pass: [compile-error] naming B, exit 1	TDLT3s4RenameMultiprojectGateTest.T1RenameMultiprojectGateCheck	exe	check-for-check
+autotest__run_rename_multiproject_gate	c3 rolled back: sources byte-identical	TDLT3s4RenameMultiprojectGateTest.T1RenameMultiprojectGateCheck	exe	check-for-check
+autotest__run_rename_multiproject_gate	c4 B's inactive branch: exit 2, [no-ref-occurrence] in uB.pas	TDLT3s4RenameMultiprojectGateTest.T1RenameMultiprojectGateCheck	exe	check-for-check
+autotest__run_rename_multiproject_gate	c4 nothing written	TDLT3s4RenameMultiprojectGateTest.T1RenameMultiprojectGateCheck	exe	check-for-check
+autotest__run_rename_multiproject_gate	c5 --plan: exit 0, names project B and B's refusal, writes nothing	TDLT3s4RenameMultiprojectGateTest.T1RenameMultiprojectGateCheck	exe	check-for-check
+autotest__run_rename_multiproject_gate	c6 control: a unit only A owns: renamed, exit 0, one project	TDLT3s4RenameMultiprojectGateTest.T1RenameMultiprojectGateCheck	exe	check-for-check
+autotest__run_rename_multiproject_gate	c7 a library owner refuses by name, exit 2, nothing written	TDLT3s4RenameMultiprojectGateTest.T1RenameMultiprojectGateCheck	exe	check-for-check

@@ -1,0 +1,37 @@
+<*> plan: every occurrence decided	static+runtime	8	
+<*> apply: through the gate, exit 0	static+runtime	8	
+<*> stdout identical to the untouched build	static+runtime	8	
+<*> plan names [<*>]	static+runtime	7	
+<*> apply exit 2 naming [<*>]	static+runtime	7	
+<*> sources byte-identical	static+runtime	7	
+fixture runs and prints	static+runtime	1	
+rcv the join writes rows	static+runtime	1	
+rcv an incremental re-emit of one file keeps the count	static+runtime	1	
+c1 one line: A and K edited, B and the bare global not	static+runtime	1	
+c1 chain: A.Item edited, B.Other not	static+runtime	1	
+c1 library receivers untouched	static+runtime	1	
+c1 bare inherited call in TKid edited	static+runtime	1	
+c1 local Count untouched	static+runtime	1	
+c1 typed: L.Count and IL.Count decided by the receiver's chain	static+runtime	1	
+c2 the with on R edited	static+runtime	1	
+c2 the with on N (no such member) is the local: not edited	static+runtime	1	
+c2 R.Count edited, local untouched	static+runtime	1	
+c3 apply exit 0	static+runtime	1	
+c3 with R: the member stays; with N: the local follows	static+runtime	1	
+c3 stdout identical	static+runtime	1	
+c3b no --db: [with-needs-index], exit 2, bytes same	static+runtime	1	
+c3c new local name already used: [capture-local], exit 2, bytes same	static+runtime	1	
+c4 override and inherited follow; TTwoB.Run does not	static+runtime	1	
+c4 call sites	static+runtime	1	
+c5 the implementer follows	static+runtime	1	
+c6 both overloads	static+runtime	1	
+c7 property read / write follow	static+runtime	1	
+r2 the element read is rewritten	static+runtime	1	
+r3 the hard cast to a library type is another symbol: TStringList(P).Capacity untouched	static+runtime	1	
+g1 no --project: [no-project], exit 2, bytes same	static+runtime	1	
+g4 the IDE's form (--qname --db, no --project): the DB's own project, through the gate	static+runtime	1	
+g2 --no-compile with --apply: [no-compile], exit 2, bytes same	static+runtime	1	
+pc3 a build that fails after the write rolls back, exit 1, bytes same	static+runtime	1	
+g3 a project that does not build before: [dirty-baseline], exit 1, bytes same	static+runtime	1	
+pc1 the capture by hand COMPILES and prints something else	static+runtime	1	
+pc2 the shadowing by hand COMPILES and prints something else	static+runtime	1	

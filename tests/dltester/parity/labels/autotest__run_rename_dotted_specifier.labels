@@ -1,0 +1,7 @@
+fixture compiles untouched	static+runtime	1	
+fixture prints	static+runtime	1	
+c1 plan: no refusal	static+runtime	1	
+c1 apply: through the gate, exit 0	static+runtime	1	
+c1 stdout identical to the untouched build	static+runtime	1	
+c1 both specifier tails renamed	static+runtime	1	
+p1 TOtherRec.Count and its specifier stay	static+runtime	1	

@@ -1,7 +1,7 @@
 unit DLT.T3s4.Common;
 
 /// <summary>Shared helpers of the DTEST3 slice-4 twins (the rename-family runners): one scratch lab per rename case, the `rename --plan --json` answer as a record, fixture-source hashes, the ref a source line binds to.</summary>
-/// <remarks>Every engine call is a SPAWNED, hermetic engine (no drag-lint.json beside the exe, so no machine library): DLT.T3s1.Common TT3.Go with pHermetic. Scratch folders come from TC4Fx. The rename twins never run the compile gate (no dcc / msbuild): a sound case is applied with DRAGLINT_RENAME_TEST_UNGATED=1 where its runner checks the written text, and the gate-only checks (built, stdout identical, compile-error rollback) are listed PARTIAL in TWINNED.txt.</remarks>
+/// <remarks>Every engine call is a SPAWNED, hermetic engine (no drag-lint.json beside the exe, so no machine library): DLT.T3s1.Common TT3.Go with pHermetic. Scratch folders come from TC4Fx. Most rename twins skip the compile gate: a sound case is applied with DRAGLINT_RENAME_TEST_UNGATED=1 where its runner checks the written text (TT3s4.Sound); the twins at full parity (precise, residue, element_type, multiproject_gate) apply THROUGH the gate and build their fixtures with msbuild (TT3s4.SoundBuilt / BuildLab).</remarks>
 
 interface
 
@@ -136,6 +136,27 @@ type
     /// <param name="pMinEdits">Minimum plan edits; 0 skips the check.</param>
     /// <returns>The lab, after the apply.</returns>
     class function Sound(var pRun: TRnRun; const pName, pQ, pTo: string; pMinEdits: Integer): TRnLab;
+    /// <summary>The runners' Build-Lab: msbuild (Debug, Win64) of one project of a lab through rsvars.bat, a wrapper .bat beside the lab, 10 minutes at most.</summary>
+    /// <param name="pRoot">The lab folder.</param>
+    /// <param name="pProject">Project file name inside it.</param>
+    /// <param name="pDetail">Out: the tail of the build output when it failed.</param>
+    /// <returns>True when msbuild exits 0.</returns>
+    class function BuildLab(const pRoot, pProject: string; out pDetail: string): Boolean;
+    /// <summary>The runners' Stdout-Of: runs the newest exe of that name under a lab and returns both streams ("&lt;no exe&gt;" when none was built).</summary>
+    /// <param name="pRoot">The lab folder.</param>
+    /// <param name="pExeName">Exe file name.</param>
+    /// <returns>The program's output.</returns>
+    class function StdoutOf(const pRoot, pExeName: string): string;
+    /// <summary>The runners' Sound in full: a fresh lab, "plan: every occurrence decided", optionally "plan: at least N edits", then the apply THROUGH the compile gate ("apply: through the gate, exit 0" = exit 0 and "compile gate" in the output) and "stdout identical to the untouched build".</summary>
+    /// <param name="pRun">The run state.</param>
+    /// <param name="pName">Case name, the prefix of the check ids.</param>
+    /// <param name="pQ">Qualified name.</param>
+    /// <param name="pTo">New name.</param>
+    /// <param name="pMinEdits">Minimum plan edits; 0 skips the check.</param>
+    /// <param name="pExeName">Exe the lab builds.</param>
+    /// <param name="pExpected">Stdout of the untouched build.</param>
+    /// <returns>The lab, after the apply.</returns>
+    class function SoundBuilt(var pRun: TRnRun; const pName, pQ, pTo: string; pMinEdits: Integer; const pExeName, pExpected: string): TRnLab;
     /// <summary>The runners' Refused, plan part: "plan names [kind]" (exit 0 and a refusal of that kind).</summary>
     /// <param name="pRun">The run state.</param>
     /// <param name="pName">Case name.</param>
@@ -231,6 +252,7 @@ uses
   System.Classes,
   System.IOUtils,
   System.Hash,
+  System.Math,
   System.StrUtils,
   System.RegularExpressions,
   Winapi.Windows,
@@ -238,6 +260,12 @@ uses
   DLT.Paths,
   DLT.T3s1.Common,
   DLT.T3s3.Common;
+
+const
+  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-18 TESTCONVBI: the installed Delphi rsvars.bat as in the old runners (fixture builds need RAD Studio)
+  BUILD_TIMEOUT_MS = 600000;
+  RUN_TIMEOUT_MS = 60000;
+  BUILD_TAIL_CHARS = 600;
 
 function TRnPlan.Decided: Boolean;
 begin
@@ -350,6 +378,37 @@ begin
     pRun.Rec.Add(pName + ' plan: at least ' + IntToStr(pMinEdits) + ' edits', Length(Pl.EditFiles) >= pMinEdits, 'edits=' + IntToStr(Length(Pl.EditFiles)));
   EngUngated(pRun.Fx, ['rename', '--kind', 'symbol', '--name', pQ, '--to', pTo, '--db', Result.Db, '--library-db', pRun.Lib,
     '--project', Result.Dproj, '--build-timeout', '600', '--apply', '--no-backup']);
+end;
+
+class function TT3s4.BuildLab(const pRoot, pProject: string; out pDetail: string): Boolean;
+begin
+  var Bat: string:= pRoot + '.bld.bat';
+  TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + RSVARS + '"'#13#10'cd /D "' + pRoot + '"'#13#10'msbuild /t:Build /p:Config=Debug /p:Platform=Win64 /v:minimal ' + pProject + #13#10'exit /b %ERRORLEVEL%'#13#10, TEncoding.ASCII);
+  var R: TDLProcResult:= TDLProcess.Run('cmd.exe', ['/c', Bat], pRoot, BUILD_TIMEOUT_MS);
+  Result:= R.ExitCode = 0;
+  pDetail:= (if Result then '' else Copy(R.Both, Max(1, Length(R.Both) - BUILD_TAIL_CHARS), BUILD_TAIL_CHARS));
+end;
+
+class function TT3s4.StdoutOf(const pRoot, pExeName: string): string;
+begin
+  var Best: string:= '';
+  for var F: string in TDirectory.GetFiles(pRoot, pExeName, TSearchOption.soAllDirectories) do
+    if (Best = '') or (TFile.GetLastWriteTime(F) > TFile.GetLastWriteTime(Best)) then
+      Best:= F;
+  Result:= (if Best = '' then '<no exe>' else TDLProcess.Run(Best, [], pRoot, RUN_TIMEOUT_MS).Both);
+end;
+
+class function TT3s4.SoundBuilt(var pRun: TRnRun; const pName, pQ, pTo: string; pMinEdits: Integer; const pExeName, pExpected: string): TRnLab;
+begin
+  Result:= RunLab(pRun);
+  var Pl: TRnPlan:= Plan(pRun.Fx, Result.Db, pQ, pTo, pRun.Lib);
+  pRun.Rec.Add(pName + ' plan: every occurrence decided', Pl.Decided, Pl.Raw);
+  if pMinEdits > 0 then
+    pRun.Rec.Add(pName + ' plan: at least ' + IntToStr(pMinEdits) + ' edits', Length(Pl.EditFiles) >= pMinEdits, 'edits=' + IntToStr(Length(Pl.EditFiles)));
+  var A: TDLProcResult:= Apply(pRun.Fx, Result.Db, pQ, pTo, pRun.Lib, Result.Dproj, ['--build-timeout', '600']);
+  pRun.Rec.Add(pName + ' apply: through the gate, exit 0', (A.ExitCode = 0) and (A.Both.IndexOf('compile gate') >= 0), A.Both);
+  var S: string:= StdoutOf(Result.Root, pExeName);
+  pRun.Rec.Add(pName + ' stdout identical to the untouched build', S = pExpected, S);
 end;
 
 class procedure TT3s4.Refused(var pRun: TRnRun; const pName, pQ, pTo, pKind, pLib: string; pApply: Boolean);

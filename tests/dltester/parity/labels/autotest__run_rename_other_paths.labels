@@ -1,0 +1,17 @@
+F1 fixture indexed	static+runtime	1	
+L1 Width -> Breadth is refused, naming [no-ref-occurrence] (a token in an inactive branch)	static+runtime	1	
+L2 control: Height -> Tall answers its proved edits (decl + the one read)	static+runtime	1	
+L3 Height -> ClassName is refused, naming [new-name-in-library]	static+runtime	1	
+L4 case-only Width -> WIDTH is no refusal: it cannot change a binding	static+runtime	1	
+L6 the server wrote nothing	static+runtime	1	
+N1 Width is left whole: the declaration and both reads keep the old name	static+runtime	1	
+N2 the run names why: skipped (not-proved), [no-ref-occurrence]	static+runtime	1	
+N3 control: Height -> FHeight everywhere in the same run	static+runtime	1	
+N4 xv -> pXv is refused: the routine reads the global pXv, and it would compile	static+runtime	1	
+N5 the run names [capture-local]	static+runtime	1	
+N6 control: yv -> pYv in header, body and interface	static+runtime	1	
+N7 doIt -> DoIt is written over the inactive-branch token: case only, nothing to prove	static+runtime	1	
+N8 --fix-line (the IDE's single fix): refused with the reason, nothing written	static+runtime	1	
+M1 the token in B's inactive branch drops the rename in every project	static+runtime	1	
+M2 the plan names project B and [no-ref-occurrence]	static+runtime	1	
+M3 control: with B clean the rename lands in the unit and both projects	static+runtime	1	

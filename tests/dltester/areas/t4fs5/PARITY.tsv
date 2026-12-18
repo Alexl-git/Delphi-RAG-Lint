@@ -132,3 +132,20 @@ autotest__run_plugin_refresh_findings_queued	the CoalesceKey is keyed on the DAT
 autotest__run_plugin_refresh_findings_queued	both known call sites (save hook + idle tick) go through the enqueue path	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
 autotest__run_plugin_refresh_findings_queued	POSITIVE CONTROL: a planted CreateProcessW in that body FAILS the bypass check	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
 autotest__run_plugin_refresh_findings_queued	POSITIVE CONTROL: removing the enqueue FAILS the queue check	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
+autotest__run_rename_other_paths	F1 fixture indexed	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	check-for-check
+autotest__run_rename_other_paths	L1 Width -> Breadth is refused, naming [no-ref-occurrence] (a token in an inactive branch)	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	check-for-check
+autotest__run_rename_other_paths	L2 control: Height -> Tall answers its proved edits (decl + the one read)	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	check-for-check
+autotest__run_rename_other_paths	L3 Height -> ClassName is refused, naming [new-name-in-library]	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	check-for-check
+autotest__run_rename_other_paths	L4 case-only Width -> WIDTH is no refusal: it cannot change a binding	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	check-for-check
+autotest__run_rename_other_paths	L6 the server wrote nothing	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	check-for-check
+autotest__run_rename_other_paths	N1 Width is left whole: the declaration and both reads keep the old name	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	check-for-check
+autotest__run_rename_other_paths	N2 the run names why: skipped (not-proved), [no-ref-occurrence]	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	check-for-check
+autotest__run_rename_other_paths	N3 control: Height -> FHeight everywhere in the same run	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	check-for-check
+autotest__run_rename_other_paths	N4 xv -> pXv is refused: the routine reads the global pXv, and it would compile	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	check-for-check
+autotest__run_rename_other_paths	N5 the run names [capture-local]	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	check-for-check
+autotest__run_rename_other_paths	N6 control: yv -> pYv in header, body and interface	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	check-for-check
+autotest__run_rename_other_paths	N7 doIt -> DoIt is written over the inactive-branch token: case only, nothing to prove	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	check-for-check
+autotest__run_rename_other_paths	N8 --fix-line (the IDE's single fix): refused with the reason, nothing written	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	check-for-check
+autotest__run_rename_other_paths	M1 the token in B's inactive branch drops the rename in every project	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	check-for-check
+autotest__run_rename_other_paths	M2 the plan names project B and [no-ref-occurrence]	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	check-for-check
+autotest__run_rename_other_paths	M3 control: with B clean the rename lands in the unit and both projects	TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck	exe	check-for-check

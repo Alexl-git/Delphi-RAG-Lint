@@ -1,7 +1,7 @@
 unit DLT.T3s4.RenameResidue;
 
-/// <summary>Twin of run_rename_residue.ps1 (PARTIAL, 34 of its 44 checks). E-RENAME-RESIDUE (wave 147): default / indexed property element types (`Bag[0].X`, `Bag.Items[0].X`, descendants of TObjectList&lt;T&gt;), ResolveTypeNameToSymbol with two types of a name in scope (unit qualifier, own unit, last unit of the uses clause, split sections decline) and a library receiver static type.</summary>
-/// <remarks>NOT twinned (10 checks, they build the fixture with msbuild): "fixture compiles untouched", "fixture prints", and for the four sound cases c1 .. c4 "apply: through the gate, exit 0" and "stdout identical to the untouched build". The sound cases are applied with DRAGLINT_RENAME_TEST_UNGATED=1 for that one spawn (no compile gate; the same edits), so the runner's text checks stay. The three "the fact" checks and the 15 binding checks read the index of the untouched fixture copy. Spawned hermetic engine. Category t3s4.</remarks>
+/// <summary>Twin of run_rename_residue.ps1 (44 of its 44 checks). E-RENAME-RESIDUE (wave 147): default / indexed property element types (`Bag[0].X`, `Bag.Items[0].X`, descendants of TObjectList&lt;T&gt;), ResolveTypeNameToSymbol with two types of a name in scope (unit qualifier, own unit, last unit of the uses clause, split sections decline) and a library receiver static type.</summary>
+/// <remarks>Full parity (1.70 TESTCONVBI): the fixture is built with msbuild (rsvars.bat, Win64 Debug; the runner SKIPs without RAD Studio), the four sound cases c1 .. c4 are applied THROUGH the compile gate and their rebuilt exe must print what the untouched build prints. The three "the fact" checks and the 15 binding checks read the index of the untouched fixture copy. Spawned hermetic engine. Category t3s4.</remarks>
 
 interface
 
@@ -71,28 +71,32 @@ begin
     Run.Project:= 'ResRen.dproj';
     Run.Lib:= TT3s4.MakeLib(Fx);
     var Base: TRnLab:= TT3s4.RunLab(Run);
+    var Detail: string;
+    FRec.Add('fixture compiles untouched', TT3s4.BuildLab(Base.Root, 'ResRen.dproj', Detail), Detail);
+    var Expected: string:= TT3s4.StdoutOf(Base.Root, 'ResRen.exe');
+    FRec.Add('fixture prints', Expected.Contains('library 4'), Expected);
     FRec.Add('default indexed property: directives "indexed default"', DirOf(Run, Base, 'ResTypes.TBag.Items') = 'indexed default', DirOf(Run, Base, 'ResTypes.TBag.Items'));
     FRec.Add('indexed property: directives "indexed"', DirOf(Run, Base, 'ResTypes.TShelf.Slots') = 'indexed', DirOf(Run, Base, 'ResTypes.TShelf.Slots'));
     FRec.Add('plain property: no directive', DirOf(Run, Base, 'ResTypes.TShelf.Bag') = '', DirOf(Run, Base, 'ResTypes.TShelf.Bag'));
     TT3s4.BindChecks(Run, Base, BINDINGS);
 
-    var L: TRnLab:= TT3s4.Sound(Run, 'c1 TItem.Kind', 'ResTypes.TItem.Kind', 'KindX', 9);
+    var L: TRnLab:= TT3s4.SoundBuilt(Run, 'c1 TItem.Kind', 'ResTypes.TItem.Kind', 'KindX', 9, 'ResRen.exe', Expected);
     var U: string:= TT3s4.Txt(L.Root + '\ResUse.pas');
     FRec.Add('c1 every element read is rewritten', TT3s4.HasAll(U, ['Bag[0].KindX', 'Bag.Items[0].KindX', 'Child[0].KindX', 'Shelf.Slots[0].KindX', 'Shelf.Bag[0].KindX', 'List[0].KindX']) and
       TT3s4.Txt(L.Root + '\ResTypes.pas').Contains('Items[0].KindX'), U);
     FRec.Add('p1 c1 the TPair Kinds stay', U.Contains('Last.Kind:= 1') and U.Contains('First.Kind:= 3'), U);
 
-    L:= TT3s4.Sound(Run, 'c2 ResB.TPair.Kind', 'ResB.TPair.Kind', 'KindB', 3);
+    L:= TT3s4.SoundBuilt(Run, 'c2 ResB.TPair.Kind', 'ResB.TPair.Kind', 'KindB', 3, 'ResRen.exe', Expected);
     U:= TT3s4.Txt(L.Root + '\ResUse.pas');
     var Lo: string:= TT3s4.Txt(L.Root + '\ResLocal.pas');
     FRec.Add('c2 the last-listed unit''s reads move', U.Contains('Last.KindB:= 1') and U.Contains('''pairs '', Last.KindB'), U);
     FRec.Add('p1 c2 ResA / ResLocal Kind stays', U.Contains('First.Kind:= 3') and Lo.Contains('Own.Kind:= 8') and Lo.Contains('Used.Kind:= 9'), U + Lo);
 
-    L:= TT3s4.Sound(Run, 'c3 ResLocal.TPair.Kind', 'ResLocal.TPair.Kind', 'KindL', 3);
+    L:= TT3s4.SoundBuilt(Run, 'c3 ResLocal.TPair.Kind', 'ResLocal.TPair.Kind', 'KindL', 3, 'ResRen.exe', Expected);
     Lo:= TT3s4.Txt(L.Root + '\ResLocal.pas');
     FRec.Add('c3 own TPair moves, the qualified one stays', Lo.Contains('Own.KindL:= 8') and Lo.Contains('Used.Kind:= 9'), Lo);
 
-    L:= TT3s4.Sound(Run, 'c4 TItem.Capacity', 'ResTypes.TItem.Capacity', 'Room', 3);
+    L:= TT3s4.SoundBuilt(Run, 'c4 TItem.Capacity', 'ResTypes.TItem.Capacity', 'Room', 3, 'ResRen.exe', Expected);
     U:= TT3s4.Txt(L.Root + '\ResUse.pas');
     FRec.Add('c4 the element read moves', U.Contains('List[0].Room'), U);
     FRec.Add('p3 c4 the library receiver stays', U.Contains('Lines.Capacity:= 4') and U.Contains('''library '', Lines.Capacity'), U);
@@ -114,12 +118,12 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T1RenameResidueCheck', TT3s4.BindIds(BINDINGS) + ['default indexed property: directives "indexed default"', 'indexed property: directives "indexed"',
+  TC4Registry.Add('T1RenameResidueCheck', TT3s4.BindIds(BINDINGS) + ['fixture compiles untouched', 'fixture prints', 'default indexed property: directives "indexed default"', 'indexed property: directives "indexed"',
     'plain property: no directive',
-    'c1 TItem.Kind plan: every occurrence decided', 'c1 TItem.Kind plan: at least 9 edits', 'c1 every element read is rewritten', 'p1 c1 the TPair Kinds stay',
-    'c2 ResB.TPair.Kind plan: every occurrence decided', 'c2 ResB.TPair.Kind plan: at least 3 edits', 'c2 the last-listed unit''s reads move', 'p1 c2 ResA / ResLocal Kind stays',
-    'c3 ResLocal.TPair.Kind plan: every occurrence decided', 'c3 ResLocal.TPair.Kind plan: at least 3 edits', 'c3 own TPair moves, the qualified one stays',
-    'c4 TItem.Capacity plan: every occurrence decided', 'c4 TItem.Capacity plan: at least 3 edits', 'c4 the element read moves', 'p3 c4 the library receiver stays',
+    'c1 TItem.Kind plan: every occurrence decided', 'c1 TItem.Kind plan: at least 9 edits', 'c1 TItem.Kind apply: through the gate, exit 0', 'c1 TItem.Kind stdout identical to the untouched build', 'c1 every element read is rewritten', 'p1 c1 the TPair Kinds stay',
+    'c2 ResB.TPair.Kind plan: every occurrence decided', 'c2 ResB.TPair.Kind plan: at least 3 edits', 'c2 ResB.TPair.Kind apply: through the gate, exit 0', 'c2 ResB.TPair.Kind stdout identical to the untouched build', 'c2 the last-listed unit''s reads move', 'p1 c2 ResA / ResLocal Kind stays',
+    'c3 ResLocal.TPair.Kind plan: every occurrence decided', 'c3 ResLocal.TPair.Kind plan: at least 3 edits', 'c3 ResLocal.TPair.Kind apply: through the gate, exit 0', 'c3 ResLocal.TPair.Kind stdout identical to the untouched build', 'c3 own TPair moves, the qualified one stays',
+    'c4 TItem.Capacity plan: every occurrence decided', 'c4 TItem.Capacity plan: at least 3 edits', 'c4 TItem.Capacity apply: through the gate, exit 0', 'c4 TItem.Capacity stdout identical to the untouched build', 'c4 the element read moves', 'p3 c4 the library receiver stays',
     'p2 split-section TPair.Spare plan names [ambiguous-type]']);
   TDUnitX.RegisterTestFixture(TDLT3s4RenameResidueTest);
 

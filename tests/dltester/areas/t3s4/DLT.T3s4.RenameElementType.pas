@@ -1,7 +1,7 @@
 unit DLT.T3s4.RenameElementType;
 
-/// <summary>Twin of run_rename_element_type.ps1 (PARTIAL, 32 of its 42 checks). E-RENAME-ELEMENT-TYPE (wave 146): `A[i].X` is decided by the static type of the element (aliases of TList&lt;T&gt;, object lists, dictionaries, properties, fields, lists of arrays, a subscript on a call); what stays unbound gets a ref_element_types row; a generic parameter T never binds to a record spelled T.</summary>
-/// <remarks>NOT twinned (10 checks, they build the fixture with msbuild): "fixture compiles untouched", "fixture prints" and for the four sound cases c1 c2 c3 p3 "apply: through the gate, exit 0" and "stdout identical to the untouched build". The sound cases are applied with DRAGLINT_RENAME_TEST_UNGATED=1 for that one spawn (no compile gate; the same edits), so the runner's text checks stay. Bindings, facts and refusals read the index of the untouched fixture copy. Spawned hermetic engine. Category t3s4.</remarks>
+/// <summary>Twin of run_rename_element_type.ps1 (42 of its 42 checks). E-RENAME-ELEMENT-TYPE (wave 146): `A[i].X` is decided by the static type of the element (aliases of TList&lt;T&gt;, object lists, dictionaries, properties, fields, lists of arrays, a subscript on a call); what stays unbound gets a ref_element_types row; a generic parameter T never binds to a record spelled T.</summary>
+/// <remarks>Full parity (1.70 TESTCONVBI): the fixture is built with msbuild (rsvars.bat, Win64 Debug; the runner SKIPs without RAD Studio), the four sound cases c1 c2 c3 p3 are applied THROUGH the compile gate and their rebuilt exe must print what the untouched build prints. Bindings, facts and refusals read the index of the untouched fixture copy. Spawned hermetic engine. Category t3s4.</remarks>
 
 interface
 
@@ -65,6 +65,10 @@ begin
     Run.Project:= 'ElemRen.dproj';
     Run.Lib:= TT3s4.MakeLib(Fx);
     var Base: TRnLab:= TT3s4.RunLab(Run);
+    var Detail: string;
+    FRec.Add('fixture compiles untouched', TT3s4.BuildLab(Base.Root, 'ElemRen.dproj', Detail), Detail);
+    var Expected: string:= TT3s4.StdoutOf(Base.Root, 'ElemRen.exe');
+    FRec.Add('fixture prints', Expected.Contains('nested 6'), Expected);
     var UseF: string:= Base.Root + '\ElemUse.pas';
     var TypesF: string:= Base.Root + '\ElemTypes.pas';
     TT3s4.BindChecks(Run, Base, BINDINGS);
@@ -86,20 +90,20 @@ begin
     Rows:= TT3s4.Rows(Fx, Base.Db, Q);
     FRec.Add('p2 no row for a generic parameter', Rows.Count = 0, 'rows=' + IntToStr(Rows.Count));
 
-    var L: TRnLab:= TT3s4.Sound(Run, 'c1 TTok.Kind', 'ElemTypes.TTok.Kind', 'KindX', 9);
+    var L: TRnLab:= TT3s4.SoundBuilt(Run, 'c1 TTok.Kind', 'ElemTypes.TTok.Kind', 'KindX', 9, 'ElemRen.exe', Expected);
     var U: string:= TT3s4.Txt(L.Root + '\ElemUse.pas');
     FRec.Add('c1 the element reads are rewritten', U.Contains('pTokens[i].KindX') and U.Contains('GNested[0][0].KindX') and U.Contains('Holders[0].Toks[0].KindX') and U.Contains('GDirect[0].KindX'), U);
     FRec.Add('p1 c1 another TThing / TOtherRec / shadow Kind stays', U.Contains('Things[0].Kind:= 4') and U.Contains('Others[0].Kind') and U.Contains('Dict[''a''].Kind') and
       TT3s4.Txt(L.Root + '\ElemShadow.pas').Contains('Shadow.Kind:= '), U);
-    L:= TT3s4.Sound(Run, 'c2 ElemShadow.TTok.Kind', 'ElemShadow.TTok.Kind', 'ShadowKind', 3);
+    L:= TT3s4.SoundBuilt(Run, 'c2 ElemShadow.TTok.Kind', 'ElemShadow.TTok.Kind', 'ShadowKind', 3, 'ElemRen.exe', Expected);
     U:= TT3s4.Txt(L.Root + '\ElemUse.pas');
     FRec.Add('p1 c2 only the shadow record moved', TT3s4.Txt(L.Root + '\ElemShadow.pas').Contains('Shadow.ShadowKind:= ') and U.Contains('pTokens[i].Kind') and U.Contains('GDirect[0].Kind'), U);
-    L:= TT3s4.Sound(Run, 'c3 TThing.Length', 'ElemTypes.TThing.Length', 'Span', 2);
+    L:= TT3s4.SoundBuilt(Run, 'c3 TThing.Length', 'ElemTypes.TThing.Length', 'Span', 2, 'ElemRen.exe', Expected);
     U:= TT3s4.Txt(L.Root + '\ElemUse.pas');
     FRec.Add('c3 the string element Length is decided, not touched', U.Contains('Names[0].Length') and U.Contains('Things[0].Span'), U);
     TT3s4.Refused(Run, 'p2 record T.Tally', 'ElemGeneric.T.Tally', 'Tally2', 'receiver-untyped', Run.Lib, False);
     TT3s4.Refused(Run, 'p2 TThing.Tally', 'ElemTypes.TThing.Tally', 'Tally2', 'receiver-untyped', Run.Lib, False);
-    L:= TT3s4.Sound(Run, 'p3 a subscript on a call: TTok.Hard', 'ElemTypes.TTok.Hard', 'Hard2', 3);
+    L:= TT3s4.SoundBuilt(Run, 'p3 a subscript on a call: TTok.Hard', 'ElemTypes.TTok.Hard', 'Hard2', 3, 'ElemRen.exe', Expected);
     FRec.Add('p3 the call-subscript read is rewritten', TT3s4.Txt(L.Root + '\ElemUse.pas').Contains('GetList()[0].Hard2'), TT3s4.Txt(L.Root + '\ElemUse.pas'));
   finally
     Fx.Free;
@@ -117,13 +121,13 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T1RenameElementTypeCheck', TT3s4.BindIds(BINDINGS) + ['p2 TList<T> in TBox<T>: not the record spelled T', 'string element: no project member binds',
+  TC4Registry.Add('T1RenameElementTypeCheck', TT3s4.BindIds(BINDINGS) + ['fixture compiles untouched', 'fixture prints', 'p2 TList<T> in TBox<T>: not the record spelled T', 'string element: no project member binds',
     'library element: a row with the text and no symbol', 'project element: a row with the symbol', 'p2 no row for a generic parameter',
-    'c1 TTok.Kind plan: every occurrence decided', 'c1 TTok.Kind plan: at least 9 edits', 'c1 the element reads are rewritten', 'p1 c1 another TThing / TOtherRec / shadow Kind stays',
-    'c2 ElemShadow.TTok.Kind plan: every occurrence decided', 'c2 ElemShadow.TTok.Kind plan: at least 3 edits', 'p1 c2 only the shadow record moved',
-    'c3 TThing.Length plan: every occurrence decided', 'c3 TThing.Length plan: at least 2 edits', 'c3 the string element Length is decided, not touched',
+    'c1 TTok.Kind plan: every occurrence decided', 'c1 TTok.Kind plan: at least 9 edits', 'c1 TTok.Kind apply: through the gate, exit 0', 'c1 TTok.Kind stdout identical to the untouched build', 'c1 the element reads are rewritten', 'p1 c1 another TThing / TOtherRec / shadow Kind stays',
+    'c2 ElemShadow.TTok.Kind plan: every occurrence decided', 'c2 ElemShadow.TTok.Kind plan: at least 3 edits', 'c2 ElemShadow.TTok.Kind apply: through the gate, exit 0', 'c2 ElemShadow.TTok.Kind stdout identical to the untouched build', 'p1 c2 only the shadow record moved',
+    'c3 TThing.Length plan: every occurrence decided', 'c3 TThing.Length plan: at least 2 edits', 'c3 TThing.Length apply: through the gate, exit 0', 'c3 TThing.Length stdout identical to the untouched build', 'c3 the string element Length is decided, not touched',
     'p2 record T.Tally plan names [receiver-untyped]', 'p2 TThing.Tally plan names [receiver-untyped]',
-    'p3 a subscript on a call: TTok.Hard plan: every occurrence decided', 'p3 a subscript on a call: TTok.Hard plan: at least 3 edits', 'p3 the call-subscript read is rewritten']);
+    'p3 a subscript on a call: TTok.Hard plan: every occurrence decided', 'p3 a subscript on a call: TTok.Hard plan: at least 3 edits', 'p3 a subscript on a call: TTok.Hard apply: through the gate, exit 0', 'p3 a subscript on a call: TTok.Hard stdout identical to the untouched build', 'p3 the call-subscript read is rewritten']);
   TDUnitX.RegisterTestFixture(TDLT3s4RenameElementTypeTest);
 
 end.

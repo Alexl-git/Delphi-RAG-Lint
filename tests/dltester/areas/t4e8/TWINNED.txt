@@ -10,9 +10,9 @@ run_shared_unit_addproject.ps1	DLT.T4e8.SharedUnitAddproject	2
 run_textedit_encoding.ps1	DLT.T4e8.TexteditEncoding	13
 run_textedit_sameline.ps1	DLT.T4e8.TexteditSameline	2
 run_stale_compile_error_guard.ps1	DLT.T4e8.StaleCompileErrorGuard	8
-run_rename_recpath.ps1	DLT.T4e8.RenameRecpath	5
-run_rename_dotted_specifier.ps1	DLT.T4e8.RenameDottedSpecifier	7
-run_rename_delegation.ps1	DLT.T4e8.RenameDelegation	10
+run_rename_recpath.ps1	DLT.T4e8.RenameRecpath	5 DELETED 1.70.1 TESTCONVBI (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 5)
+run_rename_dotted_specifier.ps1	DLT.T4e8.RenameDottedSpecifier	7 DELETED 1.70.1 TESTCONVBI (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 7 of 7)
+run_rename_delegation.ps1	DLT.T4e8.RenameDelegation	10 DELETED 1.70.1 TESTCONVBI (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 10 of 10)
 run_refact_redundant_cast.ps1	DLT.T4e8.RefactRedundantCast	33
 run_refact_narrow_param.ps1	DLT.T4e8.RefactNarrowParam	27
 run_refact_lazy_init.ps1	DLT.T4e8.RefactLazyInit	61

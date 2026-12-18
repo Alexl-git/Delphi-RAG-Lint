@@ -1,0 +1,10 @@
+fixture compiles untouched	static+runtime	1	
+fixture prints	static+runtime	1	
+c1 plan: no refusal	static+runtime	1	
+c1 plan: the delegate class member is in the group	static+runtime	1	
+c1 apply: through the gate, exit 0	static+runtime	1	
+c1 stdout identical to the untouched build	static+runtime	1	
+c1 TBare.Bar renamed (declaration and implementation)	static+runtime	1	
+p1 plan: no refusal	static+runtime	1	
+p1 plan: TOther.Bar is not in the group	static+runtime	1	
+p2 plan names [implements-unindexed]	static+runtime	1	
