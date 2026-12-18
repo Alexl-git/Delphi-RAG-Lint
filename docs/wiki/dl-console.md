@@ -6,8 +6,8 @@ users of IDE versions that cannot load the plugin, and as a worked example of ho
 from your own program.
 
 **State: 1.70.** The console ships: `dl-console.exe` and `console-commands.json` (the command data it reads
-beside the engine) are in the Win64 release zip and the installer (component **DL Console**, Start menu >
-drag-lint > DL Console). It also runs from the source tree (below). The settings pages and the MCP tools
+beside the engine) are in the Win64 release zip and the installer (component **DL Console**, with a Start menu
+entry DL Console in the drag-lint group). It also runs from the source tree (below). The settings pages and the MCP tools
 come in later slices.
 
 ## Start it

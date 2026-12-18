@@ -143,7 +143,7 @@ const
     'query regions', 'query type-usage', 'query typecat', 'query unit-usage', 'repo backup list', 'repo check', 'repo check-const', 'repo describe',
     'repo enum-candidates', 'repo enum-gen', 'repo fib-readers', 'repo field-usage', 'repo gen-memtable', 'repo info', 'repo lookup-source',
     'repo paths', 'repo regen-verify', 'repo verify-preserve', 'report', 'resolve-dbs', 'reverse-calltree', 'rules', 'sbom', 'schema',
-    'settings get', 'settings list', 'slice', 'sql', 'surface', 'syntax-count', 'todos', 'top', 'typeat', 'usages', 'uses-audit', 'wiki', 'wiring',
+    'settings get', 'settings list', 'slice', 'sql', 'surface', 'syntax-count', 'todos', 'top', 'typeat', 'usages', 'uses-audit', 'verify-edit', 'wiki', 'wiring',
     'workspace status'];
 
   { Modifiers the help writes into a '|' list although they combine with their neighbours ([--apply|--json|--no-backup]). }
