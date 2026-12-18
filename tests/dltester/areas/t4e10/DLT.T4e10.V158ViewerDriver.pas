@@ -1,7 +1,7 @@
 unit DLT.T4e10.V158ViewerDriver;
 
 /// <summary>Twin of run_v158_viewer_driver.ps1: v158 VIEWER-DRIVER (G-77 S1/S2), the ask page in a REAL WebView2 host. tests\autotest\webview-driver\WebViewDriver.dpr (built gated with dcc64 into the scratch folder) plays the host; the twin asks a fixture chart, runs step files against the bundle and reads the driver's log: ready, ONE open message per row click (no draglint:// navigation), recentre by qualified name, the tab strip, resize re-fit, the bridge-off and cut-open controls, Fit width / wheel / Ctrl+wheel / Fit whole / wide-chart fallback.</summary>
-/// <remarks>The runner's optional -BigDb block (D) is off in the battery and is not twinned. dot.exe (C:\Projects\GraphWiz) and the x64 WebView2Loader.dll (env DRAGLINT_WEBVIEW2_LOADER or the Windows Kits path) are required: missing -> the runner exits 2 (FATAL), the twin fails every check. The WebView2 processes are stopped and the work folder is deleted with a bounded retry; check Z fails when a leak remains. 29 checks -> 29 tests. Category t4e10.</remarks>
+/// <remarks>The runner's optional -BigDb block (D) is off in the battery and is not twinned. dot.exe (C:\Projects\GraphWiz) and the x64 WebView2Loader.dll (env DRAGLINT_WEBVIEW2_LOADER, else the Windows Kits path, else the tree's third_party\webview2\x64) are required: missing -> the runner exits 2 (FATAL), the twin fails every check. The WebView2 processes are stopped and the work folder is deleted with a bounded retry; check Z fails when a leak remains. 29 checks -> 29 tests. Category t4e10.</remarks>
 
 interface
 
@@ -44,6 +44,8 @@ uses
 const
   DOT_EXE = 'C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe';  // dl:ok hardcoded-absolute-path@f6d0 -- REVIEWED 2026-12-08 DTEST4E-LINT: fixture text or tool location that mirrors the runner; guarded by an existence check, never written
   LOADER_DEFAULT = 'C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\WebView2Loader.dll';  // dl:ok hardcoded-absolute-path@a012 -- REVIEWED 2026-12-08 DTEST4E-LINT: fixture text or tool location that mirrors the runner; guarded by an existence check, never written
+  /// <summary>The tree's x64 loader, used when LOADER_DEFAULT is not installed (a machine without the Performance Toolkit).</summary>
+  LOADER_REPO = 'third_party\webview2\x64\WebView2Loader.dll';
   DRIVER_TIMEOUT_MS = 60000;
   DRIVER_SLACK_MS = 30000;
   CLEAN_TRIES = 60;
@@ -361,8 +363,9 @@ begin
   try
     try
       var Loader: string:= GetEnvironmentVariable('DRAGLINT_WEBVIEW2_LOADER');
+      { TEMPISO 1.70: ALEX10 has no Windows Performance Toolkit; the tree's own x64 loader (V160Viewhost's) stands in. }
       if Loader = '' then
-        Loader:= LOADER_DEFAULT;
+        Loader:= if TFile.Exists(LOADER_DEFAULT) then LOADER_DEFAULT else TDLPaths.Repo(LOADER_REPO);
       for var Need: string in [TDLPaths.EngineExe, DOT_EXE, Loader] do
         if not TFile.Exists(Need) then
           raise ET4e10.Create('FATAL: not found: ' + Need);

@@ -20,7 +20,11 @@ param([string] $Exe = '',
       [int] $DriverTimeoutMs = 60000)
 if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\src\cli\Win64\Debug\drag-lint.exe" }
 if (-not $Loader) { $Loader = $env:DRAGLINT_WEBVIEW2_LOADER }
-if (-not $Loader) { $Loader = 'C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\WebView2Loader.dll' }
+# TEMPISO 1.70: a machine without the Performance Toolkit (ALEX10) uses the tree's own x64 loader, as the twin does.
+if (-not $Loader) {
+  $Loader = 'C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\WebView2Loader.dll'
+  if (-not (Test-Path -LiteralPath $Loader)) { $Loader = Join-Path $PSScriptRoot '..\..\third_party\webview2\x64\WebView2Loader.dll' }
+}
 $ErrorActionPreference = 'Stop'
 $script:Failed = $false
 function Check([string]$Name, [bool]$Ok, [string]$Detail='') {
