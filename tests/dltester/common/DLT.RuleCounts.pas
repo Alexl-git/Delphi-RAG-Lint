@@ -1,7 +1,7 @@
 unit DLT.RuleCounts;
 
 /// <summary>The rule-catalog counts every DLTester frame guard pins, kept in ONE place so a new
-/// rule is a one-line bump here instead of a hunt through shards (1.68.2 TESTS item 2).</summary>
+/// rule is a one-line bump here instead of a hunt through shards (1.68.2 TESTS item 2).; 1.70 INT-2 + TABLETOOLS calc-field-read-before-calculated (OFF): 631</summary>
 /// <remarks>The values are the live `rules --json` of the engine the tester links:
 /// summary.total, the rows with fixable = true, the rows with default_enabled = true. They are
 /// pinned, not derived: a count taken from the engine under test would make the guard unable to
@@ -12,7 +12,7 @@ interface
 
 const
   /// <summary>Rules in the catalog (`rules --json` summary.total). 1.68.1: 607; 1.69 CONSTSTR-RULE: 608; 1.69 +RC-H-1 (2 rules): 610; INT-ROLL2 +SONAR-3 taint-ssrf, +SONAR-2 (3 scm rules): 614; RC-H-2 (2 rules, OFF): 616; READ169-ALIAS (1 rule, OFF): 617; SONAR-4 (6 scm + 2 built-in, ON): 625; 1.70 SONARCRYPTO +5 scm (weak-hash, seeded-csprng, crypto-key-too-short, predictable-cipher-iv, web-route-any-method): 630.</summary>
-  RULES_EXPECT_TOTAL = 630;
+  RULES_EXPECT_TOTAL = 631;
   /// <summary>Rules with fixable = true. 1.68.1: 161.</summary>
   RULES_EXPECT_FIXABLE = 161;
   /// <summary>Rules with default_enabled = true. 1.68.1: 474; 1.69 CONSTSTR-RULE: 475; INT-ROLL2 (SONAR-3 + SONAR-2): 478; SONAR-4: 486; 1.70 SONARCRYPTO +4 (weak-hash ships OFF): 490.</summary>
