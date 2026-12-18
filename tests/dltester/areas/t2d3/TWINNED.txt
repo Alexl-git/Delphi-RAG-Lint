@@ -2,8 +2,6 @@
 run_cyclefix_dryrun.ps1 -> DLT.T2d3.CyclefixDryrun
 run_cyclefix_fixit_text.ps1 -> DLT.T2d3.CyclefixFixitText
 run_cyclefix_edge_selection.ps1 -> DLT.T2d3.CyclefixEdgeSelection
-run_cycle_examples_fresh.ps1 -> DLT.T2d3.CycleExamplesFresh KEPT 1.70 TESTCONVAF (twin extended to all 39 checks, exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 20 of 39; the PS runner stays because its -Update mode regenerates the doc blocks README.md / CYCLE-REPORT.md / the wiki page / REPORT.md name it for)
-run_cycle_plan_split_identity.ps1 -> DLT.T2d3.CyclePlanSplitIdentity DELETED 1.70 TESTCONVAF (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 9 of 14)
 run_cyclefix_fixit_text.ps1 -> DLT.T2d3.CyclefixFixitText DELETED 1.70.1 TESTCONVAH (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 42 of 42)
 run_cyclefix_edge_selection.ps1 -> DLT.T2d3.CyclefixEdgeSelection DELETED 1.70.1 TESTCONVAH (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 35 of 41)
 run_cycle_examples_fresh.ps1 -> DLT.T2d3.CycleExamplesFresh

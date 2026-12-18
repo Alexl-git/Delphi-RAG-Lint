@@ -7,7 +7,6 @@ run_config_build.ps1	DLT.T4e6.ConfigBuild	3
 run_config_save_guard.ps1	DLT.T4e6.ConfigSaveGuard	73 DELETED 1.70 TESTCONVAB (exe-mode AGREE PASS/PASS 73/73, same engine; RED: Config.ManifestSession load-error guard disabled -> PS and twin fail the same 8 checks in the same places)
 run_convert_apply_inherited_retype.ps1	TWINNED	TDLT4e6ConvertApplyInheritedRetypeTest DELETED 1.70 TESTCONVAC (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 54 of 54)
 run_convert_apply_uses_reconcile.ps1	DLT.T4e6.ConvertApplyUsesReconcile	114
-run_cyclefix_b4_dcc.ps1	DLT.T4e6.CyclefixB4Dcc	44 DELETED 1.70.1 TESTCONVAF (exe-mode AGREE PASS/PASS, same engine; 44 checks, one test per check; RED: stub engine fails 44 of 44 twin tests)
 run_cyclefix_cyc4_dcc.ps1	DLT.T4e6.CyclefixCyc4Dcc	50 DELETED 1.70.1 TESTCONVAH (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 30 of 50)
 run_cyclefix_cycq_dcc.ps1	DLT.T4e6.CyclefixCycqDcc	41 DELETED 1.70.1 TESTCONVAH (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 35 of 41)
 run_cyclefix_f2047_baseline.ps1	DLT.T4e6.CyclefixF2047Baseline	16 DELETED 1.70.1 TESTCONVAH (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 10 of 16)
@@ -19,3 +18,5 @@ run_cyclefix_include_aware.ps1	DLT.T4e6.CyclefixIncludeAware	20
 run_cyclefix_initorder_proof_dcc.ps1	DLT.T4e6.CyclefixInitorderProofDcc	35
 run_cyclefix_progress.ps1	DLT.T4e6.CyclefixProgress	6
 run_cyclefix_r1_dcc_win32.ps1	DLT.T4e6.CyclefixR1DccWin32	10
+
+run_cyclefix_b4_dcc.ps1	DLT.T4e6.CyclefixB4Dcc	44

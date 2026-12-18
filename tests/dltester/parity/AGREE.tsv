@@ -1457,16 +1457,6 @@ autotest__run_cyclefix_r2_inherited_dcc	694636793	PASS	PASS	exe
 autotest__run_cyclefix_raisecast_dcc	6a21157ff	PASS	PASS	exe
 autotest__run_cyclefix_r2_dcc	6a21157ff	PASS	PASS	exe
 autotest__run_cyclefix_r2_multiclass_dcc	358fdb60b	PASS	PASS	exe
-autotest__run_convert_tag_directive	e8ec05f98	PASS	PASS	exe
-autotest__run_convert_validate_raw_arrow	e8ec05f98	PASS	PASS	exe
-autotest__run_cycle_participant_unit	e8ec05f98	PASS	PASS	exe
-autotest__run_coverage	e8ec05f98	PASS	PASS	exe
-autotest__run_cycle_examples_fresh	e8ec05f98	PASS	PASS	exe
-autotest__run_cycle_plan_split_identity	e8ec05f98	PASS	PASS	exe
-autotest__run_cyclefix_a1_reindex	e8ec05f98	PASS	PASS	exe
-autotest__run_cyclefix_b1_memberwrite_dcc	e8ec05f98	PASS	PASS	exe
-autotest__run_cyclefix_b4d_dcc	e8ec05f98	PASS	PASS	exe
-autotest__run_cyclefix_b4_dcc	e8ec05f98	PASS	PASS	exe
 autotest__run_cyclefix_dotted_unit	e8ec05f98	PASS	PASS	exe
 autotest__run_cyclefix_edge_surface	e8ec05f98	PASS	PASS	exe
 autotest__run_cyclefix_fixit_text	e8ec05f98	PASS	PASS	exe

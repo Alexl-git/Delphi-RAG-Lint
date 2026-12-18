@@ -80,34 +80,6 @@ autotest__run_convert_rules	R27g From-only #migrate: Old is Foo, never "Foo ->"	
 autotest__run_convert_rules	R27h control: #migrate Foo -> Bar parses unchanged	TDLT2d3ConvertRulesTest.R27h_MigrateControl	exe	check-for-check
 autotest__run_convert_rules	bare #mapping Name counts as a declaration	TDLT2d3ConvertRulesTest.Mapping_BareDeclaration	exe	check-for-check
 autotest__run_convert_rules	unreadable --rules exit 2	TDLT2d3ConvertRulesTest.Unreadable_Exit2	exe	check-for-check
-autotest__run_cycle_examples_fresh	<*>: doc exists	TDLT2d3CycleExamplesFreshTest.T1CycleExamplesFreshCheck	exe	check-for-check
-autotest__run_cycle_examples_fresh	<*>: indexed the documented way	TDLT2d3CycleExamplesFreshTest.T1CycleExamplesFreshCheck	exe	check-for-check
-autotest__run_cycle_examples_fresh	<*>: cycles <*> ran and printed something	TDLT2d3CycleExamplesFreshTest.T1CycleExamplesFreshCheck	exe	check-for-check
-autotest__run_cycle_examples_fresh	<*>: the <*>-backtick outer fence is longer than any fence inside the output	TDLT2d3CycleExamplesFreshTest.T1CycleExamplesFreshCheck	exe	check-for-check
-autotest__run_cycle_examples_fresh	<*>: the block for 'cycles <*>' matches the engine	TDLT2d3CycleExamplesFreshTest.T1CycleExamplesFreshCheck	exe	check-for-check
-autotest__run_cycle_examples_fresh	<*>: the doc carries at least one dl:verbatim-cycles marker (POSITIVE CONTROL)	TDLT2d3CycleExamplesFreshTest.T1CycleExamplesFreshCheck	exe	check-for-check
-autotest__run_cycle_examples_fresh	<*>: excerpt of 'cycles <*>' quotes at least one line	TDLT2d3CycleExamplesFreshTest.T1CycleExamplesFreshCheck	exe	check-for-check
-autotest__run_cycle_examples_fresh	<*>: every excerpt line of 'cycles <*>' is verbatim engine output	TDLT2d3CycleExamplesFreshTest.T1CycleExamplesFreshCheck	exe	check-for-check
-autotest__run_cycle_examples_fresh	<*>: excerpt marker '<*>' is followed by a fence	TDLT2d3CycleExamplesFreshTest.T1CycleExamplesFreshCheck	exe	skip-arm
-autotest__run_cycle_examples_fresh	<*>: marker '<*>' is followed by a fence	TDLT2d3CycleExamplesFreshTest.T1CycleExamplesFreshCheck	exe	skip-arm
-autotest__run_cycle_examples_fresh	<*>: fence for '<*>' is closed by the same <*>-backtick line	TDLT2d3CycleExamplesFreshTest.T1CycleExamplesFreshCheck	exe	skip-arm
-autotest__run_cycle_plan_split_identity	demo oracle exists	TDLT2d3CyclePlanSplitIdentityTest.T1CyclePlanSplitIdentityCheck	exe	check-for-check
-autotest__run_cycle_plan_split_identity	demo indexed	TDLT2d3CyclePlanSplitIdentityTest.T1CyclePlanSplitIdentityCheck	exe	check-for-check
-autotest__run_cycle_plan_split_identity	demo cycles --plan ran	TDLT2d3CyclePlanSplitIdentityTest.T1CyclePlanSplitIdentityCheck	exe	check-for-check
-autotest__run_cycle_plan_split_identity	demo oracle is CRLF ASCII and non-empty	TDLT2d3CyclePlanSplitIdentityTest.T1CyclePlanSplitIdentityCheck	exe	check-for-check
-autotest__run_cycle_plan_split_identity	<*> byte-identical to the oracle	TDLT2d3CyclePlanSplitIdentityTest.T1CyclePlanSplitIdentityCheck	exe	check-for-check
-autotest__run_cycle_plan_split_identity	positive control: a one-byte oracle change is detected	TDLT2d3CyclePlanSplitIdentityTest.T1CyclePlanSplitIdentityCheck	exe	check-for-check
-autotest__run_cycle_plan_split_identity	demo: plan dump written, one line per cycle	TDLT2d3CyclePlanSplitIdentityTest.T1CyclePlanSplitIdentityCheck	exe	check-for-check
-autotest__run_cycle_plan_split_identity	demo: plan arrays equal the rendered playbook	TDLT2d3CyclePlanSplitIdentityTest.T1CyclePlanSplitIdentityCheck	exe	check-for-check
-autotest__run_cycle_plan_split_identity	demo: cycle 1 is mechanical (base class allowed by F5)	TDLT2d3CyclePlanSplitIdentityTest.T1CyclePlanSplitIdentityCheck	exe	check-for-check
-autotest__run_cycle_plan_split_identity	demo: cycle 2 is mechanical (R2)	TDLT2d3CyclePlanSplitIdentityTest.T1CyclePlanSplitIdentityCheck	exe	check-for-check
-autotest__run_cycle_plan_split_identity	demo: cycle 3 is mechanical (R1)	TDLT2d3CyclePlanSplitIdentityTest.T1CyclePlanSplitIdentityCheck	exe	check-for-check
-autotest__run_cycle_plan_split_identity	demo: cycle 1 plan is non-trivial (items, new units, edits)	TDLT2d3CyclePlanSplitIdentityTest.T1CyclePlanSplitIdentityCheck	exe	check-for-check
-autotest__run_cycle_plan_split_identity	demo: Part B predicts democonfig -> demologger as routine-call inversion (as the re-run after Part A does)	TDLT2d3CyclePlanSplitIdentityTest.T1CyclePlanSplitIdentityCheck	exe	check-for-check
-autotest__run_cycle_plan_split_identity	positive control: a one-count plan change is detected	TDLT2d3CyclePlanSplitIdentityTest.T1CyclePlanSplitIdentityCheck	exe	check-for-check
-autotest__run_cycle_plan_split_identity	self cycles --plan ran	TDLT2d3CyclePlanSplitIdentityTest.T1CyclePlanSplitIdentityCheck	exe	skip-arm
-autotest__run_cycle_plan_split_identity	self: plan dump written, one line per cycle	TDLT2d3CyclePlanSplitIdentityTest.T1CyclePlanSplitIdentityCheck	exe	skip-arm
-autotest__run_cycle_plan_split_identity	self: plan arrays equal the rendered playbook	TDLT2d3CyclePlanSplitIdentityTest.T1CyclePlanSplitIdentityCheck	exe	skip-arm
 autotest__run_cyclefix_fixit_text	<*>: SANITY the copy indexed with 0 errors	TDLT2d3CyclefixFixitTextTest.Sanity_DemoIndexed	exe	check-for-check
 autotest__run_cyclefix_fixit_text	<*>: SANITY the copy indexed with 0 errors	TDLT2d3CyclefixFixitTextTest.Sanity_NoCutIndexed	exe	check-for-check
 autotest__run_cyclefix_fixit_text	a0: SANITY three cycles in the plan	TDLT2d3CyclefixFixitTextTest.A0_ThreeCycles	exe	check-for-check
