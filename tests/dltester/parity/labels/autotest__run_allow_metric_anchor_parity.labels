@@ -1,0 +1,20 @@
+method-too-long fires on LongTwo:<*> (positive control)	static+runtime	1	
+too-many-locals fires on the multi-line header ManyLocals:<*>	static+runtime	1	
+cyclomatic-complexity fires on nested Inner:<*>	static+runtime	1	
+review-marker-stale fires on LongOne:<*> and names the remedy	static+runtime	1	
+allow exits 0	static+runtime	3	
+exactly one method-too-long marker, re-hashed in place	static+runtime	1	
+LongOne method-too-long suppressed	static+runtime	1	
+LongOne review-marker-stale gone	static+runtime	1	
+ManyLocals too-many-locals suppressed	static+runtime	1	
+Inner cyclomatic-complexity suppressed	static+runtime	1	
+LongTwo method-too-long STILL reported	static+runtime	1	
+no review-marker-stale anywhere	static+runtime	1	
+lint-all --file exits 2 naming --file	static+runtime	1	
+control: lint-all without --file does not print the --file refusal	static+runtime	1	
+precondition: large-magic-number fires on 7, 8 and 9	static+runtime	1	
+both allows exit 0	static+runtime	1	
+allow 7 superseded nothing	static+runtime	1	
+line 7 suppressed	static+runtime	1	
+line 8 suppressed (its marker survived)	static+runtime	1	
+line 9 STILL reported (positive control)	static+runtime	1	

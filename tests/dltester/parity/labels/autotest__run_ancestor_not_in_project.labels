@@ -1,0 +1,12 @@
+library index exits 0	static+runtime	1	
+project index exits 0	static+runtime	1	
+positive: TOrphanForm (bare missing ancestor) fires at uOrphan.pas:9	static+runtime	1	
+positive: TOrphanDM (qualified missing ancestor) fires at uDM.pas:9	static+runtime	1	
+negative: library ancestor TForm exempt (uBase.pas)	static+runtime	1	
+negative: ancestor declared in the project (uChild.pas)	static+runtime	1	
+negative: class without a .dfm (uPlain.pas)	static+runtime	1	
+negative: non-root class beside a dfm root (uFrame.pas)	static+runtime	1	
+exactly two findings	static+runtime	1	
+severity is error	static+runtime	1	
+message names ancestor and unit hint (uOrphan)	static+runtime	1	
+message names the qualifying unit (uDM)	static+runtime	1	

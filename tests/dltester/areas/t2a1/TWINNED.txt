@@ -1,15 +1,15 @@
-run_absolute_aliasing.ps1 -> DLT.T2a1.AbsoluteAliasing
-run_addr_of_is_a_definition.ps1 -> DLT.T2a1.AddrOfIsADefinition
-run_alias_receiver_edges.ps1 -> DLT.T2a1.AliasReceiverEdges
+run_absolute_aliasing.ps1	TWINNED	TDLT2a1AbsoluteAliasingTest DELETED 1.70 TESTCONVQ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 9)
+run_addr_of_is_a_definition.ps1	TWINNED	TDLT2a1AddrOfIsADefinitionTest DELETED 1.70 TESTCONVQ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 1 of 5)
+run_alias_receiver_edges.ps1	TWINNED	TDLT2a1AliasReceiverEdgesTest DELETED 1.70 TESTCONVQ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 11 of 11)
 run_alias_rhs_refs.ps1 -> DLT.T2a1.AliasRhsRefs
-run_allow_doc_comment_anchor.ps1 -> DLT.T2a1.AllowDocCommentAnchor
-run_allow_metric_anchor_parity.ps1 -> DLT.T2a1.AllowMetricAnchorParity
-run_allow_metric_late_routine.ps1 -> DLT.T2a1.AllowMetricLateRoutine
+run_allow_doc_comment_anchor.ps1	TWINNED	TDLT2a1AllowDocCommentAnchorTest DELETED 1.70 TESTCONVQ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 6 of 14)
+run_allow_metric_anchor_parity.ps1	TWINNED	TDLT2a1AllowMetricAnchorParityTest DELETED 1.70 TESTCONVQ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 13 of 22)
+run_allow_metric_late_routine.ps1	TWINNED	TDLT2a1AllowMetricLateRoutineTest DELETED 1.70 TESTCONVQ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 5)
 run_allow_supersedes_marker.ps1 -> DLT.T2a1.AllowSupersedesMarker
-run_allow_two_markers.ps1 -> DLT.T2a1.AllowTwoMarkers
-run_ancestor_not_in_project.ps1 -> DLT.T2a1.AncestorNotInProject
-run_ancestors_alias_target_name.ps1 -> DLT.T2a1.AncestorsAliasTargetName
-run_ancestry_routine_local.ps1 -> DLT.T2a1.AncestryRoutineLocal
+run_allow_two_markers.ps1	TWINNED	TDLT2a1AllowTwoMarkersTest DELETED 1.70 TESTCONVQ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 6)
+run_ancestor_not_in_project.ps1	TWINNED	TDLT2a1AncestorNotInProjectTest DELETED 1.70 TESTCONVQ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 8 of 12)
+run_ancestors_alias_target_name.ps1	TWINNED	TDLT2a1AncestorsAliasTargetNameTest DELETED 1.70 TESTCONVQ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 12 of 13)
+run_ancestry_routine_local.ps1	TWINNED	TDLT2a1AncestryRoutineLocalTest DELETED 1.70 TESTCONVQ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 5)
 run_anon_method_rhs_write_ref.ps1 -> DLT.T2a1.AnonMethodRhsWriteRef
 run_ansi_identifier_stored.ps1 -> DLT.T2a1.AnsiIdentifierStored
 run_apply_batch_gaps.ps1 -> DLT.T2a1.ApplyBatchGaps

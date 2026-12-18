@@ -837,3 +837,13 @@ autotest__run_exception_class_fits	e8ec05f98	PASS	PASS	exe
 autotest__run_exception_class_naming	e8ec05f98	PASS	PASS	exe
 autotest__run_finally_leading_comment	e8ec05f98	PASS	PASS	exe
 autotest__run_extgaps2_extraction	e8ec05f98	PASS	PASS	exe
+autotest__run_absolute_aliasing	e8ec05f98	PASS	PASS	exe
+autotest__run_addr_of_is_a_definition	e8ec05f98	PASS	PASS	exe
+autotest__run_alias_receiver_edges	e8ec05f98	PASS	PASS	exe
+autotest__run_allow_doc_comment_anchor	e8ec05f98	PASS	PASS	exe
+autotest__run_allow_metric_anchor_parity	e8ec05f98	PASS	PASS	exe
+autotest__run_allow_metric_late_routine	e8ec05f98	PASS	PASS	exe
+autotest__run_allow_two_markers	e8ec05f98	PASS	PASS	exe
+autotest__run_ancestor_not_in_project	e8ec05f98	PASS	PASS	exe
+autotest__run_ancestors_alias_target_name	e8ec05f98	PASS	PASS	exe
+autotest__run_ancestry_routine_local	e8ec05f98	PASS	PASS	exe

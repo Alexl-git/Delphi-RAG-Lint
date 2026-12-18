@@ -1,0 +1,102 @@
+autotest__run_absolute_aliasing	A1 assign target, read alias -> no used-before-assignment	TDLT2a1AbsoluteAliasingTest.A1AssignTargetReadAlias	exe	check-for-check
+autotest__run_absolute_aliasing	A2 assign alias, read target -> no used-before-assignment	TDLT2a1AbsoluteAliasingTest.A2AssignAliasReadTarget	exe	check-for-check
+autotest__run_absolute_aliasing	A3 MStreams shape -> no overwrite-before-read dead store	TDLT2a1AbsoluteAliasingTest.A3MStreamsNoDeadStore	exe	check-for-check
+autotest__run_absolute_aliasing	A4 MStreams shape -> no used-before-assignment either	TDLT2a1AbsoluteAliasingTest.A4MStreamsNoUsedBeforeAssignment	exe	check-for-check
+autotest__run_absolute_aliasing	C1 CONTROL without `absolute`, the same shape IS still reported	TDLT2a1AbsoluteAliasingTest.C1NoAbsoluteStillReported	exe	check-for-check
+autotest__run_absolute_aliasing	C2 CONTROL a genuine dead store IS still reported	TDLT2a1AbsoluteAliasingTest.C2GenuineDeadStoreStillReported	exe	check-for-check
+autotest__run_absolute_aliasing	A5 assign target, read alias -> no write-only-local on the target	TDLT2a1AbsoluteAliasingTest.A5NoWriteOnlyLocalOnTarget	exe	check-for-check
+autotest__run_absolute_aliasing	C3 CONTROL a genuinely write-only local IS still reported	TDLT2a1AbsoluteAliasingTest.C3WriteOnlyLocalStillReported	exe	check-for-check
+autotest__run_absolute_aliasing	VACUITY the linter produced findings at all	TDLT2a1AbsoluteAliasingTest.VacuityLinterProducedFindings	exe	check-for-check
+autotest__run_addr_of_is_a_definition	A3: @Buf[0] handed to a filling API is NOT used-before-assignment	TDLT2a1AddrOfIsADefinitionTest.A3AddressOfIsNotARead	exe	check-for-check
+autotest__run_addr_of_is_a_definition	A1: assigned in a for, read in a later for	TDLT2a1AddrOfIsADefinitionTest.A1ElementWiseLoops	exe	check-for-check
+autotest__run_addr_of_is_a_definition	A2: straight-line element assignment	TDLT2a1AddrOfIsADefinitionTest.A2StraightLine	exe	check-for-check
+autotest__run_addr_of_is_a_definition	A4: SetLength + element-wise on a dynamic array	TDLT2a1AddrOfIsADefinitionTest.A4DynamicArray	exe	check-for-check
+autotest__run_addr_of_is_a_definition	A5: never assigned at all IS reported	TDLT2a1AddrOfIsADefinitionTest.A5ControlNeverAssignedIsReported	exe	check-for-check
+autotest__run_alias_receiver_edges	HAZARD: alias-typed receiver resolves to the base method	TDLT2a1AliasReceiverEdgesTest.AliasResolvesToBase	exe	check-for-check
+autotest__run_alias_receiver_edges	HAZARD: and it resolves with confidence certain	TDLT2a1AliasReceiverEdgesTest.AliasConfidenceCertain	exe	check-for-check
+autotest__run_alias_receiver_edges	CONTROL: inheritance-typed receiver resolves	TDLT2a1AliasReceiverEdgesTest.InheritanceResolves	exe	check-for-check
+autotest__run_alias_receiver_edges	CONTROL: and with confidence certain	TDLT2a1AliasReceiverEdgesTest.InheritanceConfidenceCertain	exe	check-for-check
+autotest__run_alias_receiver_edges	CONTROL: a direct call on an unrelated class resolves	TDLT2a1AliasReceiverEdgesTest.DirectCallOnImpostorResolves	exe	check-for-check
+autotest__run_alias_receiver_edges	the alias-typed call does NOT bind the impostor Ping	TDLT2a1AliasReceiverEdgesTest.AliasDoesNotBindImpostor	exe	check-for-check
+autotest__run_alias_receiver_edges	HAZARD: the alias has exactly ONE ancestor row	TDLT2a1AliasReceiverEdgesTest.AliasHasOneAncestorRow	exe	check-for-check
+autotest__run_alias_receiver_edges	HAZARD: at ordinal 0	TDLT2a1AliasReceiverEdgesTest.AliasAncestorOrdinalZero	exe	check-for-check
+autotest__run_alias_receiver_edges	HAZARD: naming the alias target	TDLT2a1AliasReceiverEdgesTest.AliasAncestorNamesTarget	exe	check-for-check
+autotest__run_alias_receiver_edges	CONTROL: a real descendant still has its row	TDLT2a1AliasReceiverEdgesTest.RealDescendantStillHasRow	exe	check-for-check
+autotest__run_alias_receiver_edges	find-callers Ping lists the alias-typed site	TDLT2a1AliasReceiverEdgesTest.FindCallersListsAliasSite	exe	check-for-check
+autotest__run_allow_doc_comment_anchor	SANITY: lint-all reports doc-drift on Wrong at its /// line 11	TDLT2a1AllowDocCommentAnchorTest.SanityDriftOnWrong	exe	check-for-check
+autotest__run_allow_doc_comment_anchor	SANITY: lint-all reports doc-drift on Wrong2 at its /// line 15	TDLT2a1AllowDocCommentAnchorTest.SanityDriftOnWrong2	exe	check-for-check
+autotest__run_allow_doc_comment_anchor	A: allow on the /// line exits 0	TDLT2a1AllowDocCommentAnchorTest.AllowExitsZero	exe	check-for-check
+autotest__run_allow_doc_comment_anchor	B: doc-comment line 11 byte-identical	TDLT2a1AllowDocCommentAnchorTest.DocLine11Identical	exe	check-for-check
+autotest__run_allow_doc_comment_anchor	B: doc-comment line 12 byte-identical	TDLT2a1AllowDocCommentAnchorTest.DocLine12Identical	exe	check-for-check
+autotest__run_allow_doc_comment_anchor	B: the marker is on the declaration line 13	TDLT2a1AllowDocCommentAnchorTest.MarkerOnDeclarationLine	exe	check-for-check
+autotest__run_allow_doc_comment_anchor	B: nothing else changed (line count)	TDLT2a1AllowDocCommentAnchorTest.LineCountUnchanged	exe	check-for-check
+autotest__run_allow_doc_comment_anchor	C: lint-all: no doc-drift left on Wrong	TDLT2a1AllowDocCommentAnchorTest.LintAllNoDriftOnWrong	exe	check-for-check
+autotest__run_allow_doc_comment_anchor	C: lint-all: the marker is neither unused nor stale	TDLT2a1AllowDocCommentAnchorTest.MarkerNotUnusedNorStale	exe	check-for-check
+autotest__run_allow_doc_comment_anchor	D: POSITIVE CONTROL Wrong2 still reports doc-drift at line 15	TDLT2a1AllowDocCommentAnchorTest.ControlWrong2StillReports	exe	check-for-check
+autotest__run_allow_doc_comment_anchor	E: lint <file> --project-rules: no doc-drift on Wrong	TDLT2a1AllowDocCommentAnchorTest.ProjectRulesNoDriftOnWrong	exe	check-for-check
+autotest__run_allow_doc_comment_anchor	E: lint <file> --project-rules: Wrong2 still reports	TDLT2a1AllowDocCommentAnchorTest.ProjectRulesWrong2Reports	exe	check-for-check
+autotest__run_allow_doc_comment_anchor	F: CONTROL a blank line is still refused (exit 1)	TDLT2a1AllowDocCommentAnchorTest.BlankLineRefused	exe	check-for-check
+autotest__run_allow_doc_comment_anchor	F: ... and the file is untouched	TDLT2a1AllowDocCommentAnchorTest.BlankLineFileUntouched	exe	check-for-check
+autotest__run_allow_metric_anchor_parity	method-too-long fires on LongTwo:<*> (positive control)	TDLT2a1AllowMetricAnchorParityTest.KnownFiringLongTwo	exe	check-for-check
+autotest__run_allow_metric_anchor_parity	too-many-locals fires on the multi-line header ManyLocals:<*>	TDLT2a1AllowMetricAnchorParityTest.KnownFiringManyLocals	exe	check-for-check
+autotest__run_allow_metric_anchor_parity	cyclomatic-complexity fires on nested Inner:<*>	TDLT2a1AllowMetricAnchorParityTest.KnownFiringInner	exe	check-for-check
+autotest__run_allow_metric_anchor_parity	review-marker-stale fires on LongOne:<*> and names the remedy	TDLT2a1AllowMetricAnchorParityTest.StaleHintNamesRemedy	exe	check-for-check
+autotest__run_allow_metric_anchor_parity	allow exits 0	TDLT2a1AllowMetricAnchorParityTest.B10AllowExitsZero	exe	check-for-check
+autotest__run_allow_metric_anchor_parity	exactly one method-too-long marker, re-hashed in place	TDLT2a1AllowMetricAnchorParityTest.B10OneMarkerRehashed	exe	check-for-check
+autotest__run_allow_metric_anchor_parity	allow exits 0	TDLT2a1AllowMetricAnchorParityTest.B11MultilineAllowExitsZero	exe	check-for-check
+autotest__run_allow_metric_anchor_parity	allow exits 0	TDLT2a1AllowMetricAnchorParityTest.B11NestedAllowExitsZero	exe	check-for-check
+autotest__run_allow_metric_anchor_parity	LongOne method-too-long suppressed	TDLT2a1AllowMetricAnchorParityTest.LongOneSuppressed	exe	check-for-check
+autotest__run_allow_metric_anchor_parity	LongOne review-marker-stale gone	TDLT2a1AllowMetricAnchorParityTest.LongOneStaleGone	exe	check-for-check
+autotest__run_allow_metric_anchor_parity	ManyLocals too-many-locals suppressed	TDLT2a1AllowMetricAnchorParityTest.ManyLocalsSuppressed	exe	check-for-check
+autotest__run_allow_metric_anchor_parity	Inner cyclomatic-complexity suppressed	TDLT2a1AllowMetricAnchorParityTest.InnerSuppressed	exe	check-for-check
+autotest__run_allow_metric_anchor_parity	LongTwo method-too-long STILL reported	TDLT2a1AllowMetricAnchorParityTest.LongTwoStillReported	exe	check-for-check
+autotest__run_allow_metric_anchor_parity	no review-marker-stale anywhere	TDLT2a1AllowMetricAnchorParityTest.NoStaleAnywhere	exe	check-for-check
+autotest__run_allow_metric_anchor_parity	lint-all --file exits 2 naming --file	TDLT2a1AllowMetricAnchorParityTest.LintAllFileRefused	exe	check-for-check
+autotest__run_allow_metric_anchor_parity	control: lint-all without --file does not print the --file refusal	TDLT2a1AllowMetricAnchorParityTest.LintAllWithoutFileNoRefusal	exe	check-for-check
+autotest__run_allow_metric_anchor_parity	precondition: large-magic-number fires on 7, 8 and 9	TDLT2a1AllowMetricAnchorParityTest.B12Precondition	exe	check-for-check
+autotest__run_allow_metric_anchor_parity	both allows exit 0	TDLT2a1AllowMetricAnchorParityTest.B12BothAllowsExitZero	exe	check-for-check
+autotest__run_allow_metric_anchor_parity	allow 7 superseded nothing	TDLT2a1AllowMetricAnchorParityTest.B12SupersededNothing	exe	check-for-check
+autotest__run_allow_metric_anchor_parity	line 7 suppressed	TDLT2a1AllowMetricAnchorParityTest.B12Line7Suppressed	exe	check-for-check
+autotest__run_allow_metric_anchor_parity	line 8 suppressed (its marker survived)	TDLT2a1AllowMetricAnchorParityTest.B12Line8Suppressed	exe	check-for-check
+autotest__run_allow_metric_anchor_parity	line 9 STILL reported (positive control)	TDLT2a1AllowMetricAnchorParityTest.B12Line9StillReported	exe	check-for-check
+autotest__run_allow_metric_late_routine	K lint anchors deep-nesting on Deep's header (line <*>)	TDLT2a1AllowMetricLateRoutineTest.LintAnchorsDeepNesting	exe	check-for-check
+autotest__run_allow_metric_late_routine	D allow deep-nesting on the last routine shows a marker	TDLT2a1AllowMetricLateRoutineTest.AllowDeepNestingShowsMarker	exe	check-for-check
+autotest__run_allow_metric_late_routine	C CONTROL: allow cyclomatic-complexity where lint reports none is REFUSED (main measures at lint thresholds)	TDLT2a1AllowMetricLateRoutineTest.ControlCyclomaticRefused	exe	check-for-check
+autotest__run_allow_metric_late_routine	E CONTROL: allow too-many-parameters on a 2-parameter routine is REFUSED (no lint finding there)	TDLT2a1AllowMetricLateRoutineTest.ControlTooManyParametersRefused	exe	check-for-check
+autotest__run_allow_metric_late_routine	the fixture was not modified (dry-run only)	TDLT2a1AllowMetricLateRoutineTest.FixtureNotModified	exe	check-for-check
+autotest__run_allow_two_markers	1 rule A re-hashed	TDLT2a1AllowTwoMarkersTest.RuleARehashed	exe	check-for-check
+autotest__run_allow_two_markers	1 comment B untouched	TDLT2a1AllowTwoMarkersTest.CommentBUntouched	exe	check-for-check
+autotest__run_allow_two_markers	2 each reason exactly once	TDLT2a1AllowTwoMarkersTest.EachReasonOnce	exe	check-for-check
+autotest__run_allow_two_markers	3 CONTROL single marker re-hashed, reason kept	TDLT2a1AllowTwoMarkersTest.ControlSingleMarkerRehashed	exe	check-for-check
+autotest__run_allow_two_markers	4 second click re-hashes B, reasons stay with their rule	TDLT2a1AllowTwoMarkersTest.SecondClickRehashesB	exe	check-for-check
+autotest__run_allow_two_markers	5 CONTROL new rule goes to the last comment, first untouched	TDLT2a1AllowTwoMarkersTest.ControlNewRuleGoesToLastComment	exe	check-for-check
+autotest__run_ancestor_not_in_project	library index exits 0	TDLT2a1AncestorNotInProjectTest.LibraryIndexExitsZero	exe	check-for-check
+autotest__run_ancestor_not_in_project	project index exits 0	TDLT2a1AncestorNotInProjectTest.ProjectIndexExitsZero	exe	check-for-check
+autotest__run_ancestor_not_in_project	positive: TOrphanForm (bare missing ancestor) fires at uOrphan.pas:9	TDLT2a1AncestorNotInProjectTest.OrphanFormFires	exe	check-for-check
+autotest__run_ancestor_not_in_project	positive: TOrphanDM (qualified missing ancestor) fires at uDM.pas:9	TDLT2a1AncestorNotInProjectTest.OrphanDMFires	exe	check-for-check
+autotest__run_ancestor_not_in_project	negative: library ancestor TForm exempt (uBase.pas)	TDLT2a1AncestorNotInProjectTest.LibraryAncestorExempt	exe	check-for-check
+autotest__run_ancestor_not_in_project	negative: ancestor declared in the project (uChild.pas)	TDLT2a1AncestorNotInProjectTest.ProjectAncestorExempt	exe	check-for-check
+autotest__run_ancestor_not_in_project	negative: class without a .dfm (uPlain.pas)	TDLT2a1AncestorNotInProjectTest.ClassWithoutDfmExempt	exe	check-for-check
+autotest__run_ancestor_not_in_project	negative: non-root class beside a dfm root (uFrame.pas)	TDLT2a1AncestorNotInProjectTest.NonRootClassExempt	exe	check-for-check
+autotest__run_ancestor_not_in_project	exactly two findings	TDLT2a1AncestorNotInProjectTest.ExactlyTwoFindings	exe	check-for-check
+autotest__run_ancestor_not_in_project	severity is error	TDLT2a1AncestorNotInProjectTest.SeverityIsError	exe	check-for-check
+autotest__run_ancestor_not_in_project	message names ancestor and unit hint (uOrphan)	TDLT2a1AncestorNotInProjectTest.MessageNamesAncestorAndUnit	exe	check-for-check
+autotest__run_ancestor_not_in_project	message names the qualifying unit (uDM)	TDLT2a1AncestorNotInProjectTest.MessageNamesQualifyingUnit	exe	check-for-check
+autotest__run_ancestors_alias_target_name	index exits 0	TDLT2a1AncestorsAliasTargetNameTest.IndexExitsZero	exe	check-for-check
+autotest__run_ancestors_alias_target_name	precondition: TAliasHop is indexed as kind='type'	TDLT2a1AncestorsAliasTargetNameTest.PreconditionAliasIsType	exe	check-for-check
+autotest__run_ancestors_alias_target_name	precondition: the alias row owns a type_ancestors edge to TAliasRoot	TDLT2a1AncestorsAliasTargetNameTest.PreconditionAliasEdge	exe	check-for-check
+autotest__run_ancestors_alias_target_name	CASE A: TAliasChild --of TAliasRoot is True	TDLT2a1AncestorsAliasTargetNameTest.CaseAChildOfRoot	exe	check-for-check
+autotest__run_ancestors_alias_target_name	CASE A2: TAliasLeaf --of TAliasRoot is True (one level deeper)	TDLT2a1AncestorsAliasTargetNameTest.CaseA2LeafOfRoot	exe	check-for-check
+autotest__run_ancestors_alias_target_name	CASE B: TAliasChild --of TAliasHop STAYS True (the written alias name)	TDLT2a1AncestorsAliasTargetNameTest.CaseBChildOfHop	exe	check-for-check
+autotest__run_ancestors_alias_target_name	CASE B: the ancestor list still CONTAINS the name TAliasHop	TDLT2a1AncestorsAliasTargetNameTest.CaseBListContainsHop	exe	check-for-check
+autotest__run_ancestors_alias_target_name	P: TAliasChild --of TAliasBase is True	TDLT2a1AncestorsAliasTargetNameTest.PControlChildOfBase	exe	check-for-check
+autotest__run_ancestors_alias_target_name	N1: TAliasChild --of TStrongHop is False (a strong alias is a distinct type)	TDLT2a1AncestorsAliasTargetNameTest.N1StrongAliasNotAncestor	exe	check-for-check
+autotest__run_ancestors_alias_target_name	N2: TAliasChild --of TNoSuchAncestor is False	TDLT2a1AncestorsAliasTargetNameTest.N2UnknownAncestorFalse	exe	check-for-check
+autotest__run_ancestors_alias_target_name	S1: no ancestor name is listed twice	TDLT2a1AncestorsAliasTargetNameTest.S1NoDuplicateNames	exe	check-for-check
+autotest__run_ancestors_alias_target_name	S2: the TAliasHop row carries resolved_name=TAliasRoot	TDLT2a1AncestorsAliasTargetNameTest.S2HopRowResolvedName	exe	check-for-check
+autotest__run_ancestors_alias_target_name	S2: a plain resolved class row carries an EMPTY resolved_name	TDLT2a1AncestorsAliasTargetNameTest.S2PlainRowEmptyResolvedName	exe	check-for-check
+autotest__run_ancestry_routine_local	SANITY fixture indexed	TDLT2a1AncestryRoutineLocalTest.SanityIndexed	exe	check-for-check
+autotest__run_ancestry_routine_local	SANITY type_ancestors rows exist for all three classes	TDLT2a1AncestryRoutineLocalTest.SanityRowsExist	exe	check-for-check
+autotest__run_ancestry_routine_local	NEG a heritage name matching only a ROUTINE-LOCAL record of another unit stays UNRESOLVED	TDLT2a1AncestryRoutineLocalTest.NegRoutineLocalStaysUnresolved	exe	check-for-check
+autotest__run_ancestry_routine_local	POS a unit-level ancestor in another unit still resolves	TDLT2a1AncestryRoutineLocalTest.PosUnitLevelAncestorResolves	exe	check-for-check
+autotest__run_ancestry_routine_local	POS a local class deriving from a local class of the SAME routine still resolves	TDLT2a1AncestryRoutineLocalTest.PosSameRoutineLocalResolves	exe	check-for-check

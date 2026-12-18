@@ -1,0 +1,9 @@
+A1 assign target, read alias -> no used-before-assignment	static+runtime	1	
+A2 assign alias, read target -> no used-before-assignment	static+runtime	1	
+A3 MStreams shape -> no overwrite-before-read dead store	static+runtime	1	
+A4 MStreams shape -> no used-before-assignment either	static+runtime	1	
+C1 CONTROL without `absolute`, the same shape IS still reported	static+runtime	1	
+C2 CONTROL a genuine dead store IS still reported	static+runtime	1	
+A5 assign target, read alias -> no write-only-local on the target	static+runtime	1	
+C3 CONTROL a genuinely write-only local IS still reported	static+runtime	1	
+VACUITY the linter produced findings at all	static+runtime	1	

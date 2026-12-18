@@ -1,0 +1,5 @@
+A3: @Buf[0] handed to a filling API is NOT used-before-assignment	static+runtime	1	
+A1: assigned in a for, read in a later for	static+runtime	1	
+A2: straight-line element assignment	static+runtime	1	
+A4: SetLength + element-wise on a dynamic array	static+runtime	1	
+A5: never assigned at all IS reported	static+runtime	1	

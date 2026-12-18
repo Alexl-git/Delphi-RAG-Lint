@@ -1,0 +1,11 @@
+HAZARD: alias-typed receiver resolves to the base method	static+runtime	1	
+HAZARD: and it resolves with confidence certain	static+runtime	1	
+CONTROL: inheritance-typed receiver resolves	static+runtime	1	
+CONTROL: and with confidence certain	static+runtime	1	
+CONTROL: a direct call on an unrelated class resolves	static+runtime	1	
+the alias-typed call does NOT bind the impostor Ping	static+runtime	1	
+HAZARD: the alias has exactly ONE ancestor row	static+runtime	1	
+HAZARD: at ordinal 0	static+runtime	1	
+HAZARD: naming the alias target	static+runtime	1	
+CONTROL: a real descendant still has its row	static+runtime	1	
+find-callers Ping lists the alias-typed site	static+runtime	1	

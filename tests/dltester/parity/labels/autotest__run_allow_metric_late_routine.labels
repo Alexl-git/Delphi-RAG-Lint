@@ -1,0 +1,5 @@
+K lint anchors deep-nesting on Deep's header (line <*>)	static+runtime	1	
+D allow deep-nesting on the last routine shows a marker	static+runtime	1	
+C CONTROL: allow cyclomatic-complexity where lint reports none is REFUSED (main measures at lint thresholds)	static+runtime	1	
+E CONTROL: allow too-many-parameters on a 2-parameter routine is REFUSED (no lint finding there)	static+runtime	1	
+the fixture was not modified (dry-run only)	static+runtime	1	

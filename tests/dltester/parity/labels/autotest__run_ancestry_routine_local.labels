@@ -1,0 +1,5 @@
+SANITY fixture indexed	static+runtime	1	
+SANITY type_ancestors rows exist for all three classes	static+runtime	1	
+NEG a heritage name matching only a ROUTINE-LOCAL record of another unit stays UNRESOLVED	static+runtime	1	
+POS a unit-level ancestor in another unit still resolves	static+runtime	1	
+POS a local class deriving from a local class of the SAME routine still resolves	static+runtime	1	

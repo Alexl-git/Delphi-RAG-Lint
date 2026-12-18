@@ -1,0 +1,6 @@
+1 rule A re-hashed	static+runtime	1	
+1 comment B untouched	static+runtime	1	
+2 each reason exactly once	static+runtime	1	
+3 CONTROL single marker re-hashed, reason kept	static+runtime	1	
+4 second click re-hashes B, reasons stay with their rule	static+runtime	1	
+5 CONTROL new rule goes to the last comment, first untouched	static+runtime	1	
