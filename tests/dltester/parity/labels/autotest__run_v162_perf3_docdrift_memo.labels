@@ -1,0 +1,3 @@
+SANITY: fixture indexed	static+runtime	1	
+D1 CONTROL: the doc-drift phase ran ExistingDocFor	static+runtime	1	
+D2 one file read for the unit's 3 documented decls (<*> for <*>)	static+runtime	1	

@@ -980,20 +980,12 @@ tests/autotest/run_v161_LINTSCOPE.ps1	weekly	rule lintall: lint-all with extra r
 tests/autotest/run_v161_nits.ps1	release	default: fast (13.4 s)	13.4
 tests/autotest/run_v161_NORETURN.ps1	release	default: fast (6.8 s)	6.8
 tests/autotest/run_v161_perf_heavy_init.ps1	release	default: fast (4.4 s)	4.4
-tests/autotest/run_v162_fp_with2.ps1	release	default: fast (4.5 s)	4.5
-tests/autotest/run_v162_fp_with2b.ps1	release	default: fast (8.2 s)	8.2
-tests/autotest/run_v162_fp_with2c.ps1	release	default: fast (9.2 s)	9.2
 tests/autotest/run_v162_FPDOC.ps1	release	default: fast (13.9 s)	13.9
 tests/autotest/run_v162_FR3MENU.ps1	release	default: fast (1.3 s)	1.3
 tests/autotest/run_v162_GRIDPROP.ps1	release	default: fast (1.7 s)	1.7
-tests/autotest/run_v162_INHERITDOC.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_v162_ORM3_FILL_CAPTION.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_v162_OWEDFIX.ps1	weekly	rule realdb: needs a real project or library DB	51.8
-tests/autotest/run_v162_perf3_docdrift_memo.ps1	release	default: fast (3.7 s)	3.7
-tests/autotest/run_v162_perf3_fanin_scope.ps1	release	default: fast (10.6 s)	10.6
 tests/autotest/run_v162_perf3_libskip.ps1	release	default: fast (1.6 s)	1.6
-tests/autotest/run_v162_perf3_ptw_scope.ps1	release	default: fast (4.2 s)	4.2
-tests/autotest/run_v162_revfix_a.ps1	weekly	rule slow: 24.2 s >= 20 s	24.2
 tests/autotest/run_v163_FR3WRITE.ps1	release	default: fast (1.5 s)	1.5
 tests/autotest/run_v163_LK_PROOF.ps1	release	default: fast (10.9 s)	10.9
 tests/autotest/run_v163_LKMENU.ps1	release	default: fast (1.9 s)	1.9

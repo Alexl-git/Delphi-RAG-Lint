@@ -56,3 +56,68 @@ autotest__run_v163_FOLDRES_libreceivers	line 28: Comp.Components[0].Name (indexe
 autotest__run_v163_FOLDRES_libreceivers	line 29: DS.Arr[0].AsString (TArray<TLrField> member) -> LrLib.TLrField.AsString	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
 autotest__run_v163_FOLDRES_libreceivers	line 30: DS.Fields[0].DataSet.Fields[1].AsString (two subscripts) -> LrLib.TLrField.AsString	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
 autotest__run_v163_FOLDRES_libreceivers	line 33: POSITIVE CONTROL: DS.FieldByName(..).AsString -> LrLib.TLrField.AsString	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
+autotest__run_v162_fp_with2	m1 three hidden names: ONE finding	TDLT3s1FpWith2Test.T1FpWith2Check	exe	check-for-check
+autotest__run_v162_fp_with2	m1b message names the other two	TDLT3s1FpWith2Test.T1FpWith2Check	exe	check-for-check
+autotest__run_v162_fp_with2	m2 control: one name used twice: ONE finding	TDLT3s1FpWith2Test.T1FpWith2Check	exe	check-for-check
+autotest__run_v162_fp_with2	m2b control: ... and no suffix	TDLT3s1FpWith2Test.T1FpWith2Check	exe	check-for-check
+autotest__run_v162_fp_with2	m3 control: two hidden names: (+1 more: B)	TDLT3s1FpWith2Test.T1FpWith2Check	exe	check-for-check
+autotest__run_v162_fp_with2b	h1 C(Tab, Name, ftString, 4000) silent	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
+autotest__run_v162_fp_with2b	h2 C(Tab, Note, ftString, 3000) silent	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
+autotest__run_v162_fp_with2b	h3 control: Pad(Buf, 4000) (no string arg) fires	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
+autotest__run_v162_fp_with2b	h4 control: X := Compute(5000) fires	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
+autotest__run_v162_fp_with2b	h5 control: if Check(7000) fires	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
+autotest__run_v162_fp_with2b	h6 control: Cache.Put(k, V, 86400) TTL fires	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
+autotest__run_v162_fp_with2b	h7 control: Sock.Connect(host, 8080) fires	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
+autotest__run_v162_fp_with2b	h8 control: Exec(sql, 3600) fires	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
+autotest__run_v162_fp_with2b	h9 row after then: C(Tab, Code, ftString, 2000) silent	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
+autotest__run_v162_fp_with2b	h10 FieldDefs.Add(Memo, ftMemo, 9000) silent	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
+autotest__run_v162_fp_with2b	i1 default: cxGraphics silent (fixed cx/dx prefixes)	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
+autotest__run_v162_fp_with2b	i2 default control: tmsFoo fires	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
+autotest__run_v162_fp_with2b	i3 default control: UtilsX fires	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
+autotest__run_v162_fp_with2b	i4 key ["tms"]: tmsFoo silent	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
+autotest__run_v162_fp_with2b	i5 key ["tms"] replaces the default: cxGraphics fires	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
+autotest__run_v162_fp_with2b	i6 key ["tms"] control: UtilsX fires	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
+autotest__run_v162_fp_with2c	m1 hex $00FFFF80 silent	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
+autotest__run_v162_fp_with2c	m2 15.9056225126211695515 (coefficient) silent	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
+autotest__run_v162_fp_with2c	m3 ReadInteger(sec, key, 37) default silent	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
+autotest__run_v162_fp_with2c	m4 AddBtn(66, Set R, ...) row helper silent	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
+autotest__run_v162_fp_with2c	m5 Lbl.Top := YIn + 13 (layout property) silent	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
+autotest__run_v162_fp_with2c	m6 Width := 900 + 7 (layout property) silent	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
+autotest__run_v162_fp_with2c	m7 control: Rect(R, 77) fires	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
+autotest__run_v162_fp_with2c	m8 control: Q * 0.375 fires	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
+autotest__run_v162_fp_with2c	m9 control: Pad(R, 91) fires	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
+autotest__run_v162_fp_with2c	m10 control: YIn := YIn + 29 fires	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
+autotest__run_v162_fp_with2c	m11 control: short hex $FF still fires (v161 FP-SCOPE)	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
+autotest__run_v162_fp_with2c	s1 ReadBoolean keys silent	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
+autotest__run_v162_fp_with2c	s2 WriteBoolean keys silent	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
+autotest__run_v162_fp_with2c	s3 DbgLog text silent	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
+autotest__run_v162_fp_with2c	s4 Q.SQL.Add select-list silent	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
+autotest__run_v162_fp_with2c	s5 select-list "x AS y" outside SQL.Add silent	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
+autotest__run_v162_fp_with2c	s6 bind-parameter list silent	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
+autotest__run_v162_fp_with2c	s7 sTmp := select-list silent	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
+autotest__run_v162_fp_with2c	s8 control: Q.Execute text fires	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
+autotest__run_v162_fp_with2c	s9 control: ShowMessage fires	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
+autotest__run_v162_INHERITDOC	I1 <inheritdoc/> method: no doc-drift finding	TDLT3s1InheritdocTest.T1InheritdocCheck	exe	check-for-check
+autotest__run_v162_INHERITDOC	I2 CONTROL: summary-only method still reports both params and the missing <returns>	TDLT3s1InheritdocTest.T1InheritdocCheck	exe	check-for-check
+autotest__run_v162_perf3_docdrift_memo	SANITY: fixture indexed	TDLT3s1Perf3DocdriftMemoTest.T1Perf3DocdriftMemoCheck	exe	check-for-check
+autotest__run_v162_perf3_docdrift_memo	D1 CONTROL: the doc-drift phase ran ExistingDocFor	TDLT3s1Perf3DocdriftMemoTest.T1Perf3DocdriftMemoCheck	exe	check-for-check
+autotest__run_v162_perf3_docdrift_memo	D2 one file read for the unit's 3 documented decls (<*> for <*>)	TDLT3s1Perf3DocdriftMemoTest.T1Perf3DocdriftMemoCheck	exe	check-for-check
+autotest__run_v162_perf3_fanin_scope	SANITY: fixture indexed	TDLT3s1Perf3FaninScopeTest.T1Perf3FaninScopeCheck	exe	check-for-check
+autotest__run_v162_perf3_fanin_scope	F1 CONTROL: THub reported with Ca 21	TDLT3s1Perf3FaninScopeTest.T1Perf3FaninScopeCheck	exe	check-for-check
+autotest__run_v162_perf3_fanin_scope	F2 lint uHub.pas scans only classes that name THub (<*> of <*>)	TDLT3s1Perf3FaninScopeTest.T1Perf3FaninScopeCheck	exe	check-for-check
+autotest__run_v162_perf3_fanin_scope	F3 lint uEmpty.pas (no class) scans 0 source classes (<*> of <*>)	TDLT3s1Perf3FaninScopeTest.T1Perf3FaninScopeCheck	exe	check-for-check
+autotest__run_v162_perf3_fanin_scope	F3b lint uEmpty.pas reports no fan-in	TDLT3s1Perf3FaninScopeTest.T1Perf3FaninScopeCheck	exe	check-for-check
+autotest__run_v162_perf3_fanin_scope	F4 lint-all scans every class (<*> of <*>)	TDLT3s1Perf3FaninScopeTest.T1Perf3FaninScopeCheck	exe	check-for-check
+autotest__run_v162_perf3_fanin_scope	F4b lint-all reports THub fan-in	TDLT3s1Perf3FaninScopeTest.T1Perf3FaninScopeCheck	exe	check-for-check
+autotest__run_v162_perf3_ptw_scope	SANITY: fixture indexed	TDLT3s1Perf3PtwScopeTest.T1Perf3PtwScopeCheck	exe	check-for-check
+autotest__run_v162_perf3_ptw_scope	P1 CONTROL: lint uA.pas reports UseA p (TDerived -> TBase)	TDLT3s1Perf3PtwScopeTest.T1Perf3PtwScopeCheck	exe	check-for-check
+autotest__run_v162_perf3_ptw_scope	P2 lint uA.pas does not report UseB	TDLT3s1Perf3PtwScopeTest.T1Perf3PtwScopeCheck	exe	check-for-check
+autotest__run_v162_perf3_ptw_scope	P2b lint uA.pas plans only uA's routines (<*>)	TDLT3s1Perf3PtwScopeTest.T1Perf3PtwScopeCheck	exe	check-for-check
+autotest__run_v162_perf3_ptw_scope	P3 lint-all reports UseA and UseB	TDLT3s1Perf3PtwScopeTest.T1Perf3PtwScopeCheck	exe	check-for-check
+autotest__run_v162_perf3_ptw_scope	P3b lint-all plans every routine with a parameter (<*>)	TDLT3s1Perf3PtwScopeTest.T1Perf3PtwScopeCheck	exe	check-for-check
+autotest__run_v162_revfix_a	s5a sanity: every lowercase method reported (small)	TDLT3s1RevfixATest.T1RevfixACheck	exe	check-for-check
+autotest__run_v162_revfix_a	s5a sanity: every lowercase method reported (large)	TDLT3s1RevfixATest.T1RevfixACheck	exe	check-for-check
+autotest__run_v162_revfix_a	s5a 4x units cost < 5x time small=1540ms large=4064ms ratio=2.6	TDLT3s1RevfixATest.T1RevfixACheck	exe	check-for-check
+autotest__run_v162_revfix_a	s5b DFM-bound handleClick exempt	TDLT3s1RevfixATest.T1RevfixACheck	exe	check-for-check
+autotest__run_v162_revfix_a	s5b CONTROL: unbound notBound reported	TDLT3s1RevfixATest.T1RevfixACheck	exe	check-for-check
+autotest__run_v162_revfix_a	s5a {0}x units cost < {1}x time	TDLT3s1RevfixATest.T1RevfixACheck	exe	skip-arm

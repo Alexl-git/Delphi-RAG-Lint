@@ -1,0 +1,5 @@
+m1 three hidden names: ONE finding	static+runtime	1	
+m1b message names the other two	static+runtime	1	
+m2 control: one name used twice: ONE finding	static+runtime	1	
+m2b control: ... and no suffix	static+runtime	1	
+m3 control: two hidden names: (+1 more: B)	static+runtime	1	
