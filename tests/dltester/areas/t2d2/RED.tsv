@@ -1,0 +1,4 @@
+TDLT2d2CoverageTest.InA_IndexedByA	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [] (4 of 4 cases of the fixture red)
+TDLT2d2CoverageTest.InB_IndexedByB	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [] (4 of 4 cases of the fixture red)
+TDLT2d2CoverageTest.Copy_Excluded	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [] (4 of 4 cases of the fixture red)
+TDLT2d2CoverageTest.Unassigned_Flagged	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [] (4 of 4 cases of the fixture red)

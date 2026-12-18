@@ -142,3 +142,12 @@ autotest__run_cyclefix_timeouts	T5 the plugin cancel grace is above the engine's
 autotest__run_cyclefix_timeouts	T5b positive control: an equal grace is NOT above	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	none	check-for-check
 autotest__run_cyclefix_timeouts	T6 every IDE cycle-fix job takes a graceful Cancel (3 of 3)	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	none	check-for-check
 autotest__run_cyclefix_timeouts	T7 ChildApplyLimitMs: INFINITE when unbounded, else 3 builds + CReindexSteps + CKillMarginMs	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	none	check-for-check
+autotest__run_cyclefix_a1_reindex	main exit 0	TDLT4bs1CyclefixA1ReindexTest.T1CyclefixA1ReindexCheck	exe	check-for-check
+autotest__run_cyclefix_a1_reindex	main no stale-file refusal	TDLT4bs1CyclefixA1ReindexTest.T1CyclefixA1ReindexCheck	exe	check-for-check
+autotest__run_cyclefix_a1_reindex	main reindex_before.status = ok, files >= 1	TDLT4bs1CyclefixA1ReindexTest.T1CyclefixA1ReindexCheck	exe	check-for-check
+autotest__run_cyclefix_a1_reindex	main the plan was applied (a new unit exists in the copy)	TDLT4bs1CyclefixA1ReindexTest.T1CyclefixA1ReindexCheck	exe	check-for-check
+autotest__run_cyclefix_a1_reindex	control 1 dry run: exit 1, stale-file, no reindex_before	TDLT4bs1CyclefixA1ReindexTest.T1CyclefixA1ReindexCheck	exe	check-for-check
+autotest__run_cyclefix_a1_reindex	control 2 --no-reindex: exit 1, stale-file	TDLT4bs1CyclefixA1ReindexTest.T1CyclefixA1ReindexCheck	exe	check-for-check
+autotest__run_cyclefix_a1_reindex	control 3 second pass: exit 1, stale-file "still stale after a re-index"	TDLT4bs1CyclefixA1ReindexTest.T1CyclefixA1ReindexCheck	exe	check-for-check
+autotest__run_cyclefix_a1_reindex	control 4 untouched copy: no reindex_before	TDLT4bs1CyclefixA1ReindexTest.T1CyclefixA1ReindexCheck	exe	check-for-check
+autotest__run_cyclefix_a1_reindex	scratch: the A1 re-index scratch (reindex-before.log, rerun.out) is deleted when the run ends	TDLT4bs1CyclefixA1ReindexTest.T1CyclefixA1ReindexCheck	exe	check-for-check

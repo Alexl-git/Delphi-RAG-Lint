@@ -1,0 +1,1 @@
+TDLT4e6CyclefixB4DccTest.TT4e6CyclefixB4DccCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: DLT.T4e.Dcc: the machine still runs 3 dcc processes after the 1800000 ms gate budget (44 of 44 cases of the fixture red)

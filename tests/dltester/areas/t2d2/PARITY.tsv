@@ -1,0 +1,4 @@
+autotest__run_coverage	inA indexed by A	TDLT2d2CoverageTest.InA_IndexedByA	exe	check-for-check
+autotest__run_coverage	inB indexed by B	TDLT2d2CoverageTest.InB_IndexedByB	exe	check-for-check
+autotest__run_coverage	copy excluded	TDLT2d2CoverageTest.Copy_Excluded	exe	check-for-check
+autotest__run_coverage	unassigned flagged	TDLT2d2CoverageTest.Unassigned_Flagged	exe	check-for-check

@@ -7,7 +7,7 @@ run_config_build.ps1	DLT.T4e6.ConfigBuild	3
 run_config_save_guard.ps1	DLT.T4e6.ConfigSaveGuard	73
 run_convert_apply_inherited_retype.ps1	DLT.T4e6.ConvertApplyInheritedRetype	55
 run_convert_apply_uses_reconcile.ps1	DLT.T4e6.ConvertApplyUsesReconcile	114
-run_cyclefix_b4_dcc.ps1	DLT.T4e6.CyclefixB4Dcc	44
+run_cyclefix_b4_dcc.ps1	DLT.T4e6.CyclefixB4Dcc	44 DELETED 1.70.1 TESTCONVAF (exe-mode AGREE PASS/PASS, same engine; 44 checks, one test per check; RED: stub engine fails 44 of 44 twin tests)
 run_cyclefix_cyc4_dcc.ps1	DLT.T4e6.CyclefixCyc4Dcc	51
 run_cyclefix_cycq_dcc.ps1	DLT.T4e6.CyclefixCycqDcc	41
 run_cyclefix_f2047_baseline.ps1	DLT.T4e6.CyclefixF2047Baseline	16

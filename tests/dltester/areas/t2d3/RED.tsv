@@ -1,0 +1,2 @@
+TDLT2d3CycleExamplesFreshTest.T1CycleExamplesFreshCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [circular-demo: indexed the documented way failed: exit=1] (20 of 39 cases of the fixture red)
+TDLT2d3CyclePlanSplitIdentityTest.T1CyclePlanSplitIdentityCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [demo indexed failed: exit=1] (9 of 14 cases of the fixture red)

@@ -1,0 +1,17 @@
+<*> byte-identical to the oracle	static+runtime	1	
+demo oracle exists	static+runtime	1	
+demo indexed	static+runtime	1	
+demo cycles --plan ran	static+runtime	1	
+demo oracle is CRLF ASCII and non-empty	static+runtime	1	
+positive control: a one-byte oracle change is detected	static+runtime	1	
+demo: plan dump written, one line per cycle	static+runtime	1	
+demo: plan arrays equal the rendered playbook	static+runtime	1	
+demo: cycle 1 is mechanical (base class allowed by F5)	static+runtime	1	
+demo: cycle 2 is mechanical (R2)	static+runtime	1	
+demo: cycle 3 is mechanical (R1)	static+runtime	1	
+demo: cycle 1 plan is non-trivial (items, new units, edits)	static+runtime	1	
+demo: Part B predicts democonfig -> demologger as routine-call inversion (as the re-run after Part A does)	static+runtime	1	
+positive control: a one-count plan change is detected	static+runtime	1	
+self cycles --plan ran	static	1	SKIP-ARM not printed in the seed run
+self: plan dump written, one line per cycle	static	1	SKIP-ARM not printed in the seed run
+self: plan arrays equal the rendered playbook	static	1	SKIP-ARM not printed in the seed run

@@ -1,0 +1,11 @@
+<*>: doc exists	static+runtime	5	
+<*>: indexed the documented way	static+runtime	5	
+<*>: excerpt marker '<*>' is followed by a fence	static	1	SKIP-ARM not printed in the seed run
+<*>: excerpt of 'cycles <*>' quotes at least one line	static+runtime	3	
+<*>: every excerpt line of 'cycles <*>' is verbatim engine output	static+runtime	3	
+<*>: marker '<*>' is followed by a fence	static	1	SKIP-ARM not printed in the seed run
+<*>: fence for '<*>' is closed by the same <*>-backtick line	static	1	SKIP-ARM not printed in the seed run
+<*>: cycles <*> ran and printed something	static+runtime	6	
+<*>: the <*>-backtick outer fence is longer than any fence inside the output	static+runtime	6	
+<*>: the block for 'cycles <*>' matches the engine	static+runtime	6	
+<*>: the doc carries at least one dl:verbatim-cycles marker (POSITIVE CONTROL)	static+runtime	5	

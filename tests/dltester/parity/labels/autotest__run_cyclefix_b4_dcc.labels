@@ -1,0 +1,9 @@
+<*> 0 the untouched copy builds	static+runtime	6	
+<*> 1 planned (exit 0), no base-class refusal	static+runtime	6	
+<*> 2 the follower applies cycle 1 (exit 0)	static+runtime	6	
+<*> 3 Customers.pas no longer names TOrder as a type	static+runtime	6	
+<*> 4 the cycle is gone after a re-index	static+runtime	6	
+<*> 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	static+runtime	6	
+<*> 6 its stdout is byte-identical to the untouched build's	static+runtime	6	
+pc0 the field line was changed back	static+runtime	1	
+pc1 it does NOT compile (the build check has teeth)	static+runtime	1	
