@@ -165,6 +165,17 @@ function RunLintTree(const pOptions   : TLintTreeOptions;
                      const pCompile   : TUnitCompiler;
                      out   AOutput    : string): Integer;
 
+/// <summary>The file a tier-3 compile finding is anchored to when dcc named no file (a fatal such as
+/// F2613 on the command line, or a failed pass reported only through the generated probe unit).</summary>
+/// <param name="pOptions">The lint-tree options; ProjectPath and UnitPath are read.</param>
+/// <returns>The program or package file of --project: a .dproj resolves to its sibling .dpr, else its
+/// sibling .dpk, else the .dproj itself; any other --project path is returned as given. Without
+/// --project, the edited unit (UnitPath). Never empty while UnitPath is set.</returns>
+/// <remarks>The finding is placed at line 1, column 1 of this file: the failure belongs to the
+/// project's compile, not to a line. Consumers may rely on `file` being non-empty (1.71; a finding
+/// with file = '' crashed callers that split the path). Reads the file system (two TFile.Exists).</remarks>
+function CompileFindingAnchor(const pOptions: TLintTreeOptions): string;  // dl:ok unused-public-symbol@61e8 -- REVIEWED 2026-12-18 v171 COMPILEFILE: public so the DLTester white-box test DLT.T4e4.LintTreeCompileProbe.T2CompileFindingAnchor can call it; the index covers drag-lint.dproj only, not the test project
+
 implementation
 
 uses
@@ -1224,6 +1235,15 @@ end;
   Splitting further would thread ShadowDir, Ordered, Excluded and Acc through
   another signature to satisfy a counter -- more surface, not less complexity.
   Re-examine if the re-run grows a third exit condition. }
+function CompileFindingAnchor(const pOptions: TLintTreeOptions): string;
+begin
+  if pOptions.ProjectPath = '' then Exit(pOptions.UnitPath);
+  Result:= pOptions.ProjectPath;
+  if not SameText(ExtractFileExt(Result), '.dproj') then Exit;
+  for var Ext: string in ['.dpr', '.dpk'] do
+    if TFile.Exists(ChangeFileExt(Result, Ext)) then Exit(ChangeFileExt(Result, Ext));
+end;
+
 function CompileDependents(const pOptions   : TLintTreeOptions;
                            const pPlatform  : string;
                            const pCompile   : TUnitCompiler;
@@ -1336,6 +1356,12 @@ begin
             Names.Sorted    := False;
             for Dep in Ordered do
             begin
+              { COMPILEFILE (1.71): only a UNIT can be named in the probe's uses. The closure also
+                holds the project's .dpr (it uses the edited unit), and `uses ProbeProj` made every
+                pass after the last broken unit was excluded die F2613 "Unit 'ProbeProj' not
+                found" -- reported with no file. The program itself is not compile-checked here;
+                tier 2 still reports its stale references from the index. }
+              if not SameText(ExtractFileExt(Dep.Path), '.pas') then Continue;
               var UName: string:= ChangeFileExt(ExtractFileName(Dep.Path), '');
               if Excluded.ContainsKey(LowerCase(UName)) then Continue;
               if Names.IndexOf(UName) < 0 then Names.Add(UName);
@@ -1371,7 +1397,16 @@ begin
             Reported:= True;
 
             F         := Default(TLintTreeFinding);
-            if SameText(ExtractFileName(CF.RawPath), ExtractFileName(pOptions.UnitPath)) then
+            F.Line    := CF.LineNo;
+            F.Col     := CF.ColNo;
+            if CF.RawPath = '' then
+            begin
+              { dcc named no file (a command-line fatal): anchor it, never emit file = ''. }
+              F.FilePath:= CompileFindingAnchor(pOptions);
+              F.Line    := 1;
+              F.Col     := 1;
+            end
+            else if SameText(ExtractFileName(CF.RawPath), ExtractFileName(pOptions.UnitPath)) then
               F.FilePath:= pOptions.UnitPath
             else
             begin
@@ -1385,8 +1420,6 @@ begin
                   Break;
                 end;
             end;
-            F.Line     := CF.LineNo;
-            F.Col      := CF.ColNo;
             F.Rule     := 'stale-interface-reference';
             F.Severity := 'error';
             F.RefKind  := 'compile';
@@ -1413,6 +1446,10 @@ begin
           if (ProbeError <> '') and not Reported then
           begin
             F         := Default(TLintTreeFinding);
+            { 1.71 COMPILEFILE: anchored to the project file, line 1 -- file = '' crashed consumers. }
+            F.FilePath:= CompileFindingAnchor(pOptions);
+            F.Line    := 1;
+            F.Col     := 1;
             F.Rule    := 'stale-interface-reference';
             F.Severity:= 'error';
             F.RefKind := 'compile';
