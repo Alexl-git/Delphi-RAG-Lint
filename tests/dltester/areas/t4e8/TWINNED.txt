@@ -3,7 +3,7 @@ run_plugin_cyclefix_args.ps1	DLT.T4e8.PluginCyclefixArgs	38
 run_plugin_cyclefix_summary.ps1	DLT.T4e8.PluginCyclefixSummary	32
 run_plugin_dbresolver_shared.ps1	DLT.T4e8.PluginDbresolverShared	13
 run_plugin_help_line.ps1	DLT.T4e8.PluginHelpLine	100
-run_project_facts.ps1	DLT.T4e8.ProjectFacts	32
+run_project_facts.ps1	DLT.T4e8.ProjectFacts	32 DELETED 1.70.1 TESTCONVBH (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 25 of 32)
 run_prop_decl_type.ps1	DLT.T4e8.PropDeclType	3
 run_score_cycle_playbook_selftest.ps1	DLT.T4e8.ScoreCyclePlaybookSelftest	7
 run_shared_unit_addproject.ps1	DLT.T4e8.SharedUnitAddproject	2

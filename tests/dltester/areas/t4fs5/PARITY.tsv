@@ -132,3 +132,37 @@ autotest__run_plugin_refresh_findings_queued	the CoalesceKey is keyed on the DAT
 autotest__run_plugin_refresh_findings_queued	both known call sites (save hook + idle tick) go through the enqueue path	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
 autotest__run_plugin_refresh_findings_queued	POSITIVE CONTROL: a planted CreateProcessW in that body FAILS the bypass check	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
 autotest__run_plugin_refresh_findings_queued	POSITIVE CONTROL: removing the enqueue FAILS the queue check	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
+autotest__run_project_db_resolve	Alpha.dproj exits 0	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	Alpha.dproj resolves to Alpha.sqlite	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	Beta.dproj exits 0	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	Beta.dproj resolves to its OWN db, not the first section in the folder	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	the folder section (Union) did not capture either project	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	unmatched project exits 2	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	unmatched project prints NO db on stdout	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	unmatched project does NOT fall back to the folder section db	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	unmatched project explains itself on stderr	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	doubly-claimed project exits 2	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	doubly-claimed project prints NO db on stdout	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	doubly-claimed project names BOTH claiming sections	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	doubly-claimed project refuses rather than picking one	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	match survives case differences and a ".." segment	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	read: shared-folder .pas resolves to the ACTIVE project db FIRST	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	read: the SAME .pas follows the active project when it changes	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	read: the folder db is KEPT as a fallback entry, not replaced	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	read: with NO active project it falls back to the folder db alone	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	read: a file outside the active project still yields the project db	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	read: outside file with no active project yields nothing (no bogus match)	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	read: an ambiguous active project falls back to the folder db, not a refusal	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	membership fixture: both project DBs were built	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	membership: the db that CONTAINS the file leads, even when the other project is active	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	membership: and symmetrically the other way round	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	membership tie: a file in BOTH dbs resolves to the ACTIVE project (PB)	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	membership tie: same file, other project active, other db (PA)	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	membership: with NO db containing the file, the active-project order is unchanged	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	membership: reordering is a permutation -- no candidate is dropped	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	6d fixture: PD.sqlite starts as a ROLLBACK journal (delete)	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	6d fixture: PB.sqlite (written by the real indexer) starts as WAL	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	6d control: the probe RAN on PD -- the rollback-journal db that holds the file leads over the active project	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	6d: probing a rollback-journal db leaves it a rollback journal (was: delete -> wal)	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	6d: probing a WAL db leaves it WAL (the direction the "drop the param" fix would break)	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_project_db_resolve	--json emits an object with section + db	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check

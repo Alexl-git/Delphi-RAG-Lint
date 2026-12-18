@@ -1,0 +1,22 @@
+autotest__run_project_facts	V Win64 Release report exits 0	TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	exe	check-for-check
+autotest__run_project_facts	T1 <*> is ON, set by <*>	TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	exe	check-for-check
+autotest__run_project_facts	T1 <*> is NOT on for Win64 Release	TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	exe	check-for-check
+autotest__run_project_facts	T1 a builtin is attributed to builtin (win64)	TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	exe	check-for-check
+autotest__run_project_facts	T3 the notice fires and names EurekaLog	TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	exe	check-for-check
+autotest__run_project_facts	T5 exe output is the LAST group that sets it (Cfg_2_Win64)	TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	exe	check-for-check
+autotest__run_project_facts	T5 dcu output falls back to Base	TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	exe	check-for-check
+autotest__run_project_facts	T5 packages come from Base_Win64 (rtl;vcl)	TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	exe	check-for-check
+autotest__run_project_facts	T5 all four imports are listed	TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	exe	check-for-check
+autotest__run_project_facts	T2 <*> is ON for Win32 Debug	TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	exe	check-for-check
+autotest__run_project_facts	T2 <*> is NOT on for Win32 Debug	TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	exe	check-for-check
+autotest__run_project_facts	T4 no post-processor notice where EurekaLog is not ON	TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	exe	check-for-check
+autotest__run_project_facts	P1 CONTROL EUREKALOG is ON in the control project too	TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	exe	check-for-check
+autotest__run_project_facts	P1 CONTROL with EurekaLog7.targets imported there is no notice	TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	exe	check-for-check
+autotest__run_project_facts	T6 --json carries EUREKALOG with source Base_Win64	TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	exe	check-for-check
+autotest__run_project_facts	T6 --json carries the notice	TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	exe	check-for-check
+autotest__run_project_facts	T6 --json imports have kinds	TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	exe	check-for-check
+autotest__run_project_facts	T7 --db lists uLog.pas as referencing ExceptionLog7	TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	exe	check-for-check
+autotest__run_project_facts	T7b and not uPlain.pas	TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	exe	check-for-check
+autotest__run_project_facts	T7c --json referenced_by.EurekaLog has one entry	TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	exe	check-for-check
+autotest__run_project_facts	T8 a missing --dproj exits 2 (got <*>)	TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	exe	check-for-check
+autotest__run_project_facts	T8 a missing --db exits 2 (got <*>)	TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	exe	check-for-check
