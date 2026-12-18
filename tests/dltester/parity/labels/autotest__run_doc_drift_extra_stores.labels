@@ -1,0 +1,5 @@
+1. SANITY: both section DBs exist	static+runtime	1	
+2. document --db B --db A wrote a managed block naming B's caller	static+runtime	1	
+3. lint-all --db A alone does NOT report drift on an unvouchable entry	static+runtime	1	
+4. lint-all --db B --db A reports NO doc-drift on the block it just wrote	static+runtime	1	
+5. CURED: document --db A alone PRESERVES the block written by A+B	static+runtime	1	

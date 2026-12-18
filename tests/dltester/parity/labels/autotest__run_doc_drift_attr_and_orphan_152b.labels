@@ -1,0 +1,10 @@
+SANITY <*>: JSON parsed to rows	static+runtime	2	
+A <*>: attribute argument is not a param (no doc-drift on StoredLayout)	static+runtime	2	
+A+ <*>: POSITIVE CONTROL Real(AValue) still reports the missing <param>	static+runtime	2	
+SANITY: fixture has the 3 tags	static+runtime	1	
+B: multi-name and var-prefixed tags keep their bytes	static+runtime	1	
+B: they are not marked stale	static+runtime	1	
+B: no duplicate auto tag for S / WordDelims / Pos	static+runtime	1	
+C: CONTROL true orphan AViewInfo is marked	static+runtime	1	
+C: ...and keeps its bytes before the marker	static+runtime	1	
+D: second --apply is idempotent (file unchanged)	static+runtime	1	

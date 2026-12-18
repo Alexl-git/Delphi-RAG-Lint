@@ -2,18 +2,18 @@ run_diag_context_no_dbargs_guard.ps1 -> DLT.D2b2.DiagContextNoDbargsGuard
 run_directives_in_index.ps1 -> DLT.D2b2.DirectivesInIndex
 run_doc_apply_keeps_unseen_entries.ps1 -> DLT.D2b2.DocApplyKeepsUnseenEntries
 run_doc_apply_never_deletes_code.ps1 -> DLT.D2b2.DocApplyNeverDeletesCode
-run_doc_apply_refuse_capped_calls.ps1 -> DLT.D2b2.DocApplyRefuseCappedCalls
-run_doc_apply_refuses_unseen_calls.ps1 -> DLT.D2b2.DocApplyRefusesUnseenCalls
-run_doc_attr_decl_apply_152b.ps1 -> DLT.D2b2.DocAttrDeclApply152b
-run_doc_body_call_site_label.ps1 -> DLT.D2b2.DocBodyCallSiteLabel
-run_doc_callers_foreign_receiver.ps1 -> DLT.D2b2.DocCallersForeignReceiver
-run_doc_cap_parity.ps1 -> DLT.D2b2.DocCapParity
-run_doc_cheap_facts.ps1 -> DLT.D2b2.DocCheapFacts
-run_doc_crossdb_member_callers.ps1 -> DLT.D2b2.DocCrossdbMemberCallers
-run_doc_drift_attr_and_orphan_152b.ps1 -> DLT.D2b2.DocDriftAttrAndOrphan152b
-run_doc_drift_document_apply.ps1 -> DLT.D2b2.DocDriftDocumentApply
-run_doc_drift_extra_stores.ps1 -> DLT.D2b2.DocDriftExtraStores
-run_doc_drift_order_insensitive.ps1 -> DLT.D2b2.DocDriftOrderInsensitive
+run_doc_apply_refuse_capped_calls.ps1 -> DLT.D2b2.DocApplyRefuseCappedCalls DELETED 1.70 TESTCONVAM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 7)
+run_doc_apply_refuses_unseen_calls.ps1 -> DLT.D2b2.DocApplyRefusesUnseenCalls DELETED 1.70 TESTCONVAM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 6 of 9)
+run_doc_attr_decl_apply_152b.ps1 -> DLT.D2b2.DocAttrDeclApply152b DELETED 1.70 TESTCONVAM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 4)
+run_doc_body_call_site_label.ps1 -> DLT.D2b2.DocBodyCallSiteLabel DELETED 1.70 TESTCONVAM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 6)
+run_doc_callers_foreign_receiver.ps1 -> DLT.D2b2.DocCallersForeignReceiver DELETED 1.70 TESTCONVAM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 13 of 20)
+run_doc_cap_parity.ps1 -> DLT.D2b2.DocCapParity DELETED 1.70 TESTCONVAM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 7)
+run_doc_cheap_facts.ps1 -> DLT.D2b2.DocCheapFacts DELETED 1.70 TESTCONVAM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 13 of 13)
+run_doc_crossdb_member_callers.ps1 -> DLT.D2b2.DocCrossdbMemberCallers DELETED 1.70 TESTCONVAM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 4)
+run_doc_drift_attr_and_orphan_152b.ps1 -> DLT.D2b2.DocDriftAttrAndOrphan152b DELETED 1.70 TESTCONVAM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 13)
+run_doc_drift_document_apply.ps1 -> DLT.D2b2.DocDriftDocumentApply DELETED 1.70 TESTCONVAM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 12 of 14)
+run_doc_drift_extra_stores.ps1 -> DLT.D2b2.DocDriftExtraStores DELETED 1.70 TESTCONVAM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 5)
+run_doc_drift_order_insensitive.ps1 -> DLT.D2b2.DocDriftOrderInsensitive DELETED 1.70 TESTCONVAM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 7 of 8)
 run_doc_drift_procedure_marker.ps1 -> DLT.D2b2.DocDriftProcedureMarker
 run_doc_drift_shared_tag_bookkeeping.ps1 -> DLT.D2b2.DocDriftSharedTagBookkeeping
 

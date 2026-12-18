@@ -1,0 +1,13 @@
+document --unit exit 0	static+runtime	1	
+TBase.DoPaint has a managed block	static+runtime	1	
+TBase.DoPaint has an abstract marker line	static+runtime	1	
+TBase.DoPaint Overridden by lists TDerived.DoPaint	static+runtime	1	
+TBase.DoPaint Overridden by lists TDerived2.DoPaint	static+runtime	1	
+TDerived.DoPaint has a managed block	static+runtime	1	
+TDerived.DoPaint Overrides TBase.DoPaint	static+runtime	1	
+TGreeter.Greet has a managed block	static+runtime	1	
+TGreeter.Greet Implements IGreeter.Greet	static+runtime	1	
+Log(const S) has a managed block	static+runtime	1	
+Log(const S) is Overload 1 of 2	static+runtime	1	
+Combine(A,B) has a managed block	static+runtime	1	
+Combine(A,B) is Overload 1 of 3	static+runtime	1	

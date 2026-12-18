@@ -1,0 +1,4 @@
+SANITY: document ran	static+runtime	1	
+CONTROL: Plain (no attribute) got a returns tag	static+runtime	1	
+A: attributed Calc was not REFUSED	static+runtime	1	
+A: attributed Calc got a <returns> above its attribute line	static+runtime	1	

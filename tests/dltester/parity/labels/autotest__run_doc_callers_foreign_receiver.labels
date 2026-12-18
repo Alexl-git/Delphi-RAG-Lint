@@ -1,0 +1,20 @@
+index exits 0	static+runtime	1	
+no list is capped (shape check)	static+runtime	1	
+DoClear (FSet: TWorkingSet, resolved) listed	static+runtime	1	
+DoClearSpecial (FSpecial: TSpecialSet, descendant) listed	static+runtime	1	
+TBox<T>.Run (FItem: T, type unknown) listed	static+runtime	1	
+UnitPopup (field: TListView) not listed	static+runtime	1	
+LocalPopup (local: TListView) not listed	static+runtime	1	
+ParamPopup (param: TListView) not listed	static+runtime	1	
+OtherPopup (field: TOtherThing) not listed	static+runtime	1	
+skipped edge reported on stderr, naming caller and type	static+runtime	1	
+skipped project-class edge reported on stderr	static+runtime	1	
+two skipped edges -> exactly one stderr summary line	static+runtime	1	
+the summary line counts both edges and names both callers	static+runtime	1	
+exactly one Recompute call is resolver-bound (shape check: the rest reach the gate)	static+runtime	1	
+the bound one is DescNested.Inner (outer local)	static+runtime	1	
+DescNested.Inner (outer local N: TAncKid, descendant) listed	static+runtime	1	
+IntfCall (FIntf: IOtherIntf, interface) listed	static+runtime	1	
+AncestorCall (FBase: TCustomListView, owner names it) listed	static+runtime	1	
+ViewCall (FView: TListView) not listed (gate live)	static+runtime	1	
+doc-drift clean after document --apply	static+runtime	1	

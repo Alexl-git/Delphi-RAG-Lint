@@ -1,0 +1,14 @@
+setup: wide (folder) index built	static+runtime	1	
+setup: prod (closure) index built	static+runtime	1	
+setup: the closure DB does NOT hold the test unit	static+runtime	1	
+setup: the wide DB DOES hold the test unit	static+runtime	1	
+setup: fact blocks written from the WIDE db	static+runtime	1	
+setup: the written block names the TEST unit	static+runtime	1	
+setup: the ghost landed in ProdOnly's own block	static+runtime	1	
+setup: the Covered-by landed in OnlyTested's own block	static+runtime	1	
+setup: the two injections are in DIFFERENT blocks	static+runtime	1	
+setup: closure DB reindexed after the edits	static+runtime	1	
+CASE-DOC setup: reindexed before document --apply	static+runtime	1	
+CASE-DOC setup: document --apply actually ran (not refused at a stale coordinate)	static+runtime	1	
+CASE-DOC document --apply leaves the TEST entries in OnlyTested's block	static+runtime	1	
+CASE-DOC document --apply leaves the Covered by: line in OnlyTested's block	static+runtime	1	

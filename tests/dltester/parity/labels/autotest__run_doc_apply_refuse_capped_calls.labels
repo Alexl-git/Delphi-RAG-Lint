@@ -1,0 +1,7 @@
+setup: index (uA, uA2, uB; no uC)	static+runtime	1	
+CAPPED not refused	static+runtime	1	
+CAPPED block rewritten (cap suffix gone)	static+runtime	1	
+CAPPED real call kept	static+runtime	1	
+CONTROL unseen uC still REFUSED	static+runtime	1	
+CONTROL names uC.T	static+runtime	1	
+CONTROL file byte-identical	static+runtime	1	
