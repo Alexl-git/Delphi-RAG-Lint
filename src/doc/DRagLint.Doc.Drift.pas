@@ -228,6 +228,8 @@ implementation
 uses
   DRagLint.Core.Encoding, System.Diagnostics, { TStopwatch -- FactsBuildTicks, see TDocDrift }
   System.IOUtils,
+  System.Math, { Min -- ParamTagLine }
+  System.RegularExpressions, { TRegEx -- ParamTagLine }
   System.JSON, { TJSONArray -- CalleeContractDeclares reads exceptions_json }
   { DRagLint.Doc.Facts moved to the INTERFACE uses -- TDocFactsRenderOptions is
     part of Analyze's signature now. It still supplies TDocFactsBuilder here. }
@@ -1140,6 +1142,20 @@ begin
   end;
 end;
 
+{ SMALL171 1.70.1: the 1-based line of the `<param name="AName">` tag inside the doc
+  block ADocStart..ADocEnd of AFilePath; AFallback when the block has no position,
+  the file cannot be read, or no line carries the tag (a PasDoc @param, say). }
+function ParamTagLine(const AFilePath: string; ADocStart, ADocEnd: Integer;
+  const AName: string; AFallback: Integer): Integer;
+begin
+  Result:= AFallback;
+  if (ADocStart <= 0) or (ADocEnd < ADocStart) then Exit;
+  var Lines: TArray<string>:= FileLinesCached(AFilePath);
+  var Pattern: string:= '<param\s+name\s*=\s*["'']' + TRegEx.Escape(Trim(AName)) + '["'']';
+  for var L: Integer:= ADocStart to Min(ADocEnd, Length(Lines)) do
+    if TRegEx.IsMatch(Lines[L - 1], Pattern, [roIgnoreCase]) then Exit(L);
+end;
+
 class function TDocDrift.Analyze(const AStore: ISymbolStore; const ASym: TSymbol;
   const ADoc: TParsedDoc): TArray<TDocDriftFinding>;
 begin
@@ -1275,12 +1291,15 @@ begin
                        or (ASym.Kind = skFunction));
 
       // --- 1. ddParamRenamedOrRemoved: a documented <param> not in the sig. ----
+      // SMALL171 1.70.1: anchored on the stale tag's own line (ParamTagLine), not on
+      // the doc block's first line -- that is the line a reader has to change.
       for DP in ADoc.Params do
         if Trim(DP.Name) <> '' then
           for N in DocParamTagNames(DP.Name) do
             if not NameInArray(N, SigNames) then
               Findings.Add(MakeFinding(ddParamRenamedOrRemoved,
-                Format('documented param "%s" not in signature', [N]), False, DocLine));
+                Format('documented param "%s" not in signature', [N]), False,
+                ParamTagLine(AStore.GetFilePath(ASym.FileId), ADoc.StartLine, ADoc.EndLine, DP.Name, DocLine)));
 
       // --- 2. ddParamMissing: a sig param with no <param> tag. ----------------
       // v(ADP3 T3): REPORT-ONLY, not Fixable, as of this task -- the auto-fix
