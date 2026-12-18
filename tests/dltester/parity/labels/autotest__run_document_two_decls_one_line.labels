@@ -1,0 +1,7 @@
+P1 POSITIVE CONTROL split declarations get documented	static+runtime	1	
+T1a an undocumented one-line pair is left unchanged	static+runtime	1	
+T1b the skip is reported, naming the line	static+runtime	1	
+T2a document does not refuse with overlapping delete ranges	static+runtime	1	
+T2b document leaves the stacked block alone	static+runtime	1	
+T4 lint-all reports no doc-drift on the shared-line block	static+runtime	1	
+T3 lint-all --fix --apply keeps the block it cannot attribute	static+runtime	1	

@@ -1,0 +1,6 @@
+P1 one --unit: exit 0, renders an edit	static+runtime	1	
+P2 same --unit twice: exit 0	static+runtime	1	
+R1 two different --unit: exit 2	static+runtime	1	
+R1 error names both units	static+runtime	1	
+R1 nothing rendered	static+runtime	1	
+R2 --apply with two --unit: exit 2, both files byte-identical	static+runtime	1	

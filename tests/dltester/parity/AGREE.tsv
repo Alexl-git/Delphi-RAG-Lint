@@ -802,3 +802,12 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_doc_unit_repeated_refused	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_unit_stale_callee_refused	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_used_in_classes	e8ec05f98	PASS	PASS	exe
+autotest__run_docdrift_fix_removal	e8ec05f98	PASS	PASS	exe
+autotest__run_docs_manifest_roundtrip	e8ec05f98	PASS	PASS	exe
+autotest__run_document_glued_block_skips	e8ec05f98	PASS	PASS	exe
+autotest__run_document_qname_all_overloads	e8ec05f98	PASS	PASS	exe
+autotest__run_document_two_decls_one_line	e8ec05f98	PASS	PASS	exe
+autotest__run_dpk_project_target	e8ec05f98	PASS	PASS	exe

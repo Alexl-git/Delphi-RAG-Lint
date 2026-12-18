@@ -1,0 +1,21 @@
+setup: index built	static+runtime	1	
+setup: fact blocks engine-written	static+runtime	1	
+setup: IThing has a Used in units line naming uImpl	static+runtime	1	
+setup: and an Implemented by line naming TThingImpl	static+runtime	1	
+setup: the aged entries landed	static+runtime	1	
+M1 the class name in Used in units makes the block stale	static+runtime	1	
+M1 and the move is offered as FIXABLE	static+runtime	1	
+M2 TThingImpl is gone from Used in units	static+runtime	1	
+M2 TThingImpl is in Used in classes	static+runtime	1	
+M2 POSITIVE CONTROL the real unit uImpl stays in Used in units	static+runtime	1	
+M2 NEGATIVE CONTROL the foreign UNIT Far.Away stays in Used in units (not a class)	static+runtime	1	
+M2 Used in classes sits directly after Used in units	static+runtime	1	
+M2 the file is still 7-bit ASCII with CRLF	static+runtime	1	
+M3 checker: the moved block is current	static+runtime	1	
+M3 fixer: document --apply and a second --fix are byte-identical	static+runtime	1	
+setup: Used in classes injected	static+runtime	1	
+K1 a stored Used in classes line is not drift	static+runtime	1	
+K2 document --apply leaves the block byte-identical	static+runtime	1	
+K3 CONTROL the stale uThing entry makes the block stale	static+runtime	1	
+K3 the fix RAN: uThing is reaped from Used in units	static+runtime	1	
+K3 Used in classes: TForeign survives the regeneration	static+runtime	1	

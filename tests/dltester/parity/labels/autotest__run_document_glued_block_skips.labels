@@ -1,0 +1,5 @@
+T1 document Beta (glued block) exits 0, not the REFUSED defect exit	static+runtime	1	
+T2 the skip is reported, naming the line	static+runtime	1	
+T3 nothing was written for the glued declaration	static+runtime	1	
+P1 POSITIVE CONTROL the neighbour with its own block is still documented	static+runtime	1	
+T4 the glued block and the code line survive	static+runtime	1	

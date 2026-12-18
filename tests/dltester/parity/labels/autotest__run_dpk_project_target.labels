@@ -1,0 +1,9 @@
+A: index --project P.dpk -- closure lists the contains unit U1.pas	static+runtime	1	
+A-: index --project P.dpk -- a requires entry is not read as a unit	static+runtime	1	
+A+: index --project App.dpr -- closure lists its uses unit U1.pas	static+runtime	1	
+B: resolve-dbs --project P.dpk -- prints the owning DB	static+runtime	1	
+C: resolve-dbs --in U1.pas beside P.dpk -- prints that DB	static+runtime	1	
+D: index App.dpr under config project Other.dpr -- Other is not scanned	static+runtime	1	
+D: index App.dpr under config project Other.dpr -- stderr names the override	static+runtime	1	
+D+: index with no positional -- the config project still applies	static+runtime	1	
+E: explicit --project App.dpr beats the config key	static+runtime	1	
