@@ -1055,6 +1055,19 @@ procedure ResetSourceFilesRead;
 /// </remarks>
 function SourceFilesRead: TArray<string>;
 
+/// <summary>True when pSym is the signature-less `external` completion clause of a routine declared in
+/// full just before it (`function InitializeAcl; external advapi32 name 'InitializeAcl';`).</summary>
+/// <param name="pSym">An indexed symbol; any kind.</param>
+/// <returns>True for a function/procedure whose indexed Signature is empty and whose directives name
+/// `external` but not `overload`; False otherwise.</returns>
+/// <remarks>The clause is the SAME routine as its declaration, not an overload, and carries no parameter
+/// list or result type of its own: the contract is documented once, on the full declaration. The doc
+/// writer therefore does not count it in "Overload k of n" (nor in a caller's /arity tag), and doc-drift
+/// does not demand a &lt;returns&gt; on it (1.70.1 DOCFIX, ORM3 COMMON uPipesBase). A real overload
+/// carries the `overload` directive, and a parameterless function still has its `: T` result in the
+/// Signature, so neither matches. Pure.</remarks>
+function IsExternalCompletionClause(const pSym: TSymbol): Boolean;
+
   /// <summary>Applies the display cap: a list of ATotal items shows all of them
   /// UNLESS ATotal > 15, in which case only the first 10 are kept and the caller
   /// appends '(+N more)' with N = ATotal - 10. Returns how many to display.</summary>
@@ -1483,7 +1496,7 @@ begin
     Counts:= TDictionary<string, Integer>.Create;
     GRoutineNameCounts.Add(Key, Counts);
     for var S in AStore.FindAllChildSymbols(AParentId) do
-      if S.Kind in ROUTINE_KINDS then
+      if (S.Kind in ROUTINE_KINDS) and not IsExternalCompletionClause(S) then { 1.70.1 DOCFIX: not an overload }
       begin
         var N: Integer:= 0;
         var Lower: string:= LowerCase(S.Name);
@@ -1492,6 +1505,17 @@ begin
       end;
   end;
   if not Counts.TryGetValue(LowerCase(AName), Result) then Result:= 0;
+end;
+
+function IsExternalCompletionClause(const pSym: TSymbol): Boolean;
+begin
+  Result:= False;
+  if (pSym.Kind not in [skFunction, skProcedure]) or (Trim(pSym.Signature) <> '') then Exit;
+  var HasExternal: Boolean:= False;
+  for var W: string in LowerCase(pSym.Directives).Split([';', ' ', ','], TStringSplitOptions.ExcludeEmpty) do
+    if W = 'overload' then Exit
+    else if W = 'external' then HasExternal:= True;
+  Result:= HasExternal;
 end;
 
 procedure ClearDocFactsMemos;
@@ -5588,9 +5612,12 @@ begin
         // (a class for methods, the unit symbol for free routines), so an
         // overloaded free function -- e.g. two `Combine`s at unit scope -- gets
         // its "Overload k of n" line too.
-        if (Sib.Kind in [skMethod, skConstructor, skDestructor, skFunction, skProcedure]) and SameText(Sib.Name, ASym.Name) then
+        // 1.70.1 DOCFIX: a signature-less `external` completion clause is its declaration's own body, not an
+        // overload -- neither it nor its declaration is numbered (IsExternalCompletionClause).
+        if (Sib.Kind in [skMethod, skConstructor, skDestructor, skFunction, skProcedure]) and SameText(Sib.Name, ASym.Name)
+           and not IsExternalCompletionClause(Sib) then
           SameName.Add(Sib);
-      if SameName.Count > 1 then
+      if (SameName.Count > 1) and not IsExternalCompletionClause(ASym) then
       begin
         Result.OverloadCount:= SameName.Count;
         for var OI:= 0 to SameName.Count - 1 do

@@ -6,7 +6,9 @@ unit DLT.Doc1.Fixpoint;
 /// second pass on ORM3 COMMON: an AUTO_SUM summary the harvest now demotes to remarks (FixpointDemoted), and a
 /// block that takes part in reconciliation only once written (FixpointHidden). The real set is a copy of
 /// src\analysis. Before the fix the fixture set's pass 2 proposed 2 edits per shape and ORM3 COMMON 4 edits on
-/// 2 declarations. Category doc1.</remarks>
+/// 2 declarations. 1.70.1 DOCFIX adds FixpointExternal (ORM3 COMMON uPipesBase): a signature-less `external`
+/// completion clause is neither an overload of its own declaration nor a function without a <returns>.
+/// Category doc1.</remarks>
 
 interface
 
@@ -27,6 +29,8 @@ type
     FFxSame: Boolean;
     FDemoted: string;
     FHidden: string;
+    FExternal: string;
+    FNoReturnsDrift: Integer;
     FRealEditsA: string;
     FRealEditsB: string;
   public
@@ -45,6 +49,12 @@ type
     [Test] procedure DemotedProseWrittenOnPassA;
     /// <summary>Positive control: pass 1 already wrote the whole, tagged Called-from list (no window).</summary>
     [Test] procedure HiddenCallerListWholeOnPassA;
+    /// <summary>DOCFIX: the completion clause `function InitAcl; external ...` is not numbered as an overload of
+    /// its declaration; the real external overload pair AddAce keeps its 1 of 2 / 2 of 2 (positive control).</summary>
+    [Test] procedure ExternalClauseNotAnOverload;
+    /// <summary>DOCFIX: after pass 1, doc-drift reports no "returns a value but has no <returns> tag" on the
+    /// set (the writer does not write one on a completion clause, and the checker agrees).</summary>
+    [Test] procedure ExternalClauseNoReturnsDrift;
     /// <summary>Real set, pass 1 wrote edits.</summary>
     [Test] procedure RealPassAProducedEdits;
     /// <summary>GATE real set (copy of src\analysis), pass 2: edits = 0.</summary>
@@ -74,6 +84,10 @@ begin
   TwoPasses(Src, Db, FWorkFx, FFxEditsA, FFxEditsB);
   FDemoted:= TD1.Get(Src + '\FixpointDemoted.pas');
   FHidden := TD1.Get(Src + '\FixpointHidden.pas');
+  FExternal:= TD1.Get(Src + '\FixpointExternal.pas');
+  for var R: TD1Finding in TD1.Findings(Db, FWorkFx) do
+    if (R.Rule = 'doc-drift') and R.Message.Contains('has no <returns> tag') then
+      Inc(FNoReturnsDrift);
   var BytesA: string:= TD1.Md5(Src + '\FixpointDemoted.pas') + TD1.Md5(Src + '\FixpointHidden.pas');
   TD1.Spawn(['document-all', '--db', Db, '--apply', '--no-backup'], FWorkFx);
   FFxSame:= BytesA = TD1.Md5(Src + '\FixpointDemoted.pas') + TD1.Md5(Src + '\FixpointHidden.pas');
@@ -114,6 +128,29 @@ procedure TDLDoc1FixpointTest.HiddenCallerListWholeOnPassA;
 begin
   Assert.IsTrue(FHidden.Contains('FixpointHidden.C6 (FixpointHidden.pas)'), 'C6 listed: ' + FHidden);
   Assert.IsFalse(FHidden.Contains('more)'), 'capped window written: ' + FHidden);
+end;
+
+{ Occurrences of pNeedle in pText. }
+function CountOf(const pText, pNeedle: string): Integer;
+begin
+  Result:= 0;
+  var P: Integer:= pText.IndexOf(pNeedle);
+  while P >= 0 do
+  begin
+    Inc(Result);
+    P:= pText.IndexOf(pNeedle, P + pNeedle.Length);
+  end;
+end;
+
+procedure TDLDoc1FixpointTest.ExternalClauseNotAnOverload;
+begin
+  Assert.AreEqual(1, CountOf(FExternal, 'Overload 1 of 2'), 'Overload 1 of 2 (AddAce only): ' + FExternal);
+  Assert.AreEqual(1, CountOf(FExternal, 'Overload 2 of 2'), 'Overload 2 of 2 (AddAce only): ' + FExternal);
+end;
+
+procedure TDLDoc1FixpointTest.ExternalClauseNoReturnsDrift;
+begin
+  Assert.AreEqual(0, FNoReturnsDrift, 'doc-drift no-<returns> findings on the fixture set');
 end;
 
 procedure TDLDoc1FixpointTest.RealPassAProducedEdits;
