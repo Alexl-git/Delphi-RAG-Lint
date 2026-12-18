@@ -211,6 +211,7 @@ uses
   DLT.Area.T4fs11 in 'areas\t4fs11\DLT.Area.T4fs11.pas',
   DLT.Area.T170h in 'areas\t170h\DLT.Area.T170h.pas',
   DLT.Area.TwinTool in 'areas\twintool\DLT.Area.TwinTool.pas',
+  DLT.Area.T170n in 'areas\t170n\DLT.Area.T170n.pas',
   DLT.Area.Parity in 'areas\parity\DLT.Area.Parity.pas',
   DLT.Area.Libmig in 'areas\libmig\DLT.Area.Libmig.pas',
   DLT.Area.T170a in 'areas\t170a\DLT.Area.T170a.pas',

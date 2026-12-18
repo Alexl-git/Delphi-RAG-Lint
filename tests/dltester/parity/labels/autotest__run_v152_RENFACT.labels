@@ -1,0 +1,25 @@
+f0 index-access refs are written (got <*>)	static+runtime	1	
+{0}: {1} -> {2}	static	1	SKIP-ARM not printed in the seed run
+u1 usages <*> reads 11 (got <*>)	static+runtime	1	
+u2 usages <*> writes 1 (got <*>)	static+runtime	1	
+f1 find-callers SetItem names RunAll (the implicit write)	static+runtime	1	
+r1 rename plan edits exactly the 3 named sites (got <*>)	static+runtime	1	
+d1 default read: 'default ', Bag[0] -> RfTypes.TBag.Items/read	runtime	1	
+d2 default write: Bag[0]:= TItem.Create(6) -> RfTypes.TBag.Items/write	runtime	1	
+d3 inherited default: 'inherited ', Child[0] -> RfTypes.TBag.Items/read	runtime	1	
+d4 property then default: Shelf.Bag[0].Kind -> RfTypes.TBag.Items/read	runtime	1	
+d5 own index then default: Shelf.Bags[0][0].Kind -> - RfTypes.TBag.Items/read	runtime	1	
+d6 two-index default: N:= Grid[1, 2] -> RfTypes.TGrid.Cells/read	runtime	1	
+d7 nested defaults: Rack[0][0].Kind -> RfTypes.TRack.Bags/read RfTypes.TBag.Items/read	runtime	1	
+d8 interface default: Row[3] -> RfTypes.IRow.Values/read	runtime	1	
+d9 Self default: Result:= Self[0].Kind -> RfTypes.TBag.Items/read	runtime	1	
+d10 field default: Result:= FBag[pIndex] -> RfTypes.TBag.Items/read	runtime	1	
+d11 default as an argument: List.Add(Bag[0]) -> RfTypes.TBag.Items/read	runtime	1	
+d12 array target, default rhs: Arr[0]:= Bag[0] -> - RfTypes.TBag.Items/read	runtime	1	
+c1 named indexed property: Bag.Items[0].Kind -> -	runtime	1	
+c2 own index only: Shelf.Bags[0].FirstKind -> -	runtime	1	
+c3 non-default indexed: Shelf.Slots[0].Kind -> -	runtime	1	
+c4 array and string: 'array ', Arr[0].Kind -> - -	runtime	1	
+c5 library list heritage: List[0].Kind -> -	runtime	1	
+c6 own property by name: Result:= Items[0].Kind -> -	runtime	1	
+c7 library field: Result:= FList[pIndex] -> -	runtime	1	

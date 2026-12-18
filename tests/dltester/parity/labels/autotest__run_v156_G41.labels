@@ -1,0 +1,13 @@
+RED hotspots refused as unknown question	static	1	SKIP-ARM not printed in the seed run
+fixture <*> is <*> lines on disk	static+runtime	3	
+hotspots exits 0	static+runtime	1	
+sizes, complexities and fills equal the pinned table	static+runtime	1	
+area order follows the sizes: HA>HC>HB	static+runtime	1	
+areas are proportional to the line counts within 15 percent	static+runtime	1	
+meta: Units=3, Hot=1, Hidden=0, Findings=not stored	static+runtime	1	
+the chart states that no findings are stored	static+runtime	1	
+csv: HA hottest routine WorkHA with cyclomatic 25	static+runtime	1	
+--cap 2 draws the two largest units (HA, HC), Hidden=1	static+runtime	1	
+PC-2 the pin comparer rejects the table with HA fill changed	static+runtime	1	
+PC-1 variant (HA 2 ifs, HC 30 ifs): the hottest unit is HC (cc 31, high fill), HA falls to the low fill	static+runtime	1	
+PC-3 variant (HB grows to 200 lines): HB has the largest area	static+runtime	1	

@@ -1,0 +1,14 @@
+P0 bare --name Run answers both of One's declarations (unchanged)	static+runtime	1	
+P1 bare name with no position reports the scope it answered: project	static+runtime	1	
+S1 default at A.Run binds TAlpha.Run only	static+runtime	1	
+S2 default at A.Run: one call, scope symbol	static+runtime	1	
+S3 --scope symbol at B.Run binds TBeta.Run with its two calls	static+runtime	1	
+S4 a qualified --name is bound: scope symbol, TAlpha.Run only	static+runtime	1	
+S5 on the implementation header of TAlpha.Run: bound to it, one call	static+runtime	1	
+R1 --scope project at A.Run: every Run of One (2 decls, 3 calls)	static+runtime	1	
+G1 --scope group: One + Two, not Three	static+runtime	1	
+G2 --scope group lists the two databases it read	static+runtime	1	
+E1 --scope everywhere: One + Two + Three	static+runtime	1	
+X1 unknown scope: exit 2, names the four words	static+runtime	1	
+M1 MCP find_usages at A.Run: scope symbol bound to TAlpha.Run, one call row	static+runtime	1	
+M2 MCP find_usages scope everywhere: Delta (third project) is listed	static+runtime	1	
