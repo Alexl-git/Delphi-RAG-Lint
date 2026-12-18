@@ -46,3 +46,63 @@ autotest__run_v160_SITE_site	BIG A1 page count = indexed units + classes / inter
 autotest__run_v160_SITE_site	BIG A1 0 dead internal links	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check-for-check
 autotest__run_v160_SITE_site	BIG A1 offline	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check-for-check
 autotest__run_v160_SITE_site	BIG A3 byte-identical second run	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check-for-check
+autotest__run_v161_docdrift_split	SETUP: document --apply wrote a Called from entry for Work	TDLT2o1DocdriftSplitTest.O1DocdriftSplitCheck	exe	check-for-check
+autotest__run_v161_docdrift_split	SETUP: the Called from list is a window (+N more)	TDLT2o1DocdriftSplitTest.O1DocdriftSplitCheck	exe	check-for-check
+autotest__run_v161_docdrift_split	SETUP: the human <returns> on Plain is in place	TDLT2o1DocdriftSplitTest.O1DocdriftSplitCheck	exe	check-for-check
+autotest__run_v161_docdrift_split	C0 fresh block: no doc-engine-refresh	TDLT2o1DocdriftSplitTest.O1DocdriftSplitCheck	exe	check-for-check
+autotest__run_v161_docdrift_split	C0 fresh block: no facts-block doc-drift	TDLT2o1DocdriftSplitTest.O1DocdriftSplitCheck	exe	check-for-check
+autotest__run_v161_docdrift_split	S2 <returns> on a procedure is doc-drift	TDLT2o1DocdriftSplitTest.O1DocdriftSplitCheck	exe	check-for-check
+autotest__run_v161_docdrift_split	S2 <returns> on a procedure is NOT doc-engine-refresh	TDLT2o1DocdriftSplitTest.O1DocdriftSplitCheck	exe	check-for-check
+autotest__run_v161_docdrift_split	C1 file-name case flip: no doc-engine-refresh	TDLT2o1DocdriftSplitTest.O1DocdriftSplitCheck	exe	check-for-check
+autotest__run_v161_docdrift_split	C1 file-name case flip: no facts-block doc-drift	TDLT2o1DocdriftSplitTest.O1DocdriftSplitCheck	exe	check-for-check
+autotest__run_v161_docdrift_split	C2/S1 stale facts block is doc-engine-refresh	TDLT2o1DocdriftSplitTest.O1DocdriftSplitCheck	exe	check-for-check
+autotest__run_v161_docdrift_split	S1 doc-engine-refresh severity is info	TDLT2o1DocdriftSplitTest.O1DocdriftSplitCheck	exe	check-for-check
+autotest__run_v161_docdrift_split	S1 stale facts block is NOT doc-drift (facts message)	TDLT2o1DocdriftSplitTest.O1DocdriftSplitCheck	exe	check-for-check
+autotest__run_v161_docdrift_split	M1 an old dl:ok doc-drift marker does NOT cover doc-engine-refresh (finding stays)	TDLT2o1DocdriftSplitTest.O1DocdriftSplitCheck	exe	check-for-check
+autotest__run_v161_docdrift_split	M2 re-marked dl:ok doc-engine-refresh covers it (no finding on the line)	TDLT2o1DocdriftSplitTest.O1DocdriftSplitCheck	exe	check-for-check
+autotest__run_v161_docdrift_split	S3 rules --json lists doc-engine-refresh	TDLT2o1DocdriftSplitTest.O1DocdriftSplitCheck	exe	check-for-check
+autotest__run_v161_docdrift_split	S3 category documentation, default severity info, ON, fixable	TDLT2o1DocdriftSplitTest.O1DocdriftSplitCheck	exe	check-for-check
+autotest__run_v161_docdrift_split	S4 --fix-rule doc-engine-refresh rewrote the block	TDLT2o1DocdriftSplitTest.O1DocdriftSplitCheck	exe	check-for-check
+autotest__run_v161_docdrift_split	S5 after the fix: no doc-engine-refresh	TDLT2o1DocdriftSplitTest.O1DocdriftSplitCheck	exe	check-for-check
+autotest__run_v161_docdrift_split	S5 after the fix: the human doc-drift on Plain is untouched	TDLT2o1DocdriftSplitTest.O1DocdriftSplitCheck	exe	check-for-check
+autotest__run_v161_EMIT_inplace	base index exits 0	TDLT2o1EmitInplaceTest.O1EmitInplaceCheck	exe	check-for-check
+autotest__run_v161_EMIT_inplace	fixture emits <*> rows (<*>)	TDLT2o1EmitInplaceTest.O1EmitInplaceCheck	exe	check-for-check
+autotest__run_v161_EMIT_inplace	<*> in-place index exits 0	TDLT2o1EmitInplaceTest.O1EmitInplaceCheck	exe	check-for-check
+autotest__run_v161_EMIT_inplace	<*> <*> in place = fresh (<*> row(s))	TDLT2o1EmitInplaceTest.O1EmitInplaceCheck	exe	check-for-check
+autotest__run_v161_EMIT_inplace	<*> prints the in-place emit line	TDLT2o1EmitInplaceTest.O1EmitInplaceCheck	exe	check-for-check
+autotest__run_v161_EMIT_inplace	S1 no symbol row rewritten (<*>), some unchanged (<*>)	TDLT2o1EmitInplaceTest.O1EmitInplaceCheck	exe	check-for-check
+autotest__run_v161_EMIT_inplace	S1 no ext-fact row written (<*>), some unchanged (<*>)	TDLT2o1EmitInplaceTest.O1EmitInplaceCheck	exe	check-for-check
+autotest__run_v161_EMIT_inplace	S2 moved symbols are rewritten (<*>)	TDLT2o1EmitInplaceTest.O1EmitInplaceCheck	exe	check-for-check
+autotest__run_v161_EMIT_inplace	S2 moved fact rows are written (<*>)	TDLT2o1EmitInplaceTest.O1EmitInplaceCheck	exe	check-for-check
+autotest__run_v161_fp_orm3b_ansi	the ANSI source is not skipped by the OOA2 lane	TDLT2o1FpOrm3bAnsiTest.O1FpOrm3bAnsiCheck	exe	check-for-check
+autotest__run_v161_fp_orm3b_ansi	POSITIVE CONTROL: handler-type-never-raised fires on the ANSI file	TDLT2o1FpOrm3bAnsiTest.O1FpOrm3bAnsiCheck	exe	check-for-check
+autotest__run_v161_fp_with	w1 Assign with block: ONE finding (fID, ID, fName, Name all hide)	TDLT2o1FpWithTest.O1FpWithCheck	exe	check-for-check
+autotest__run_v161_fp_with	w2 the one finding is on the first hiding line	TDLT2o1FpWithTest.O1FpWithCheck	exe	check-for-check
+autotest__run_v161_fp_with	w3 control: a real hide in another routine fires once	TDLT2o1FpWithTest.O1FpWithCheck	exe	check-for-check
+autotest__run_v161_fp_with	w4 control: the nested with is its own finding	TDLT2o1FpWithTest.O1FpWithCheck	exe	check-for-check
+autotest__run_v161_fp_with	d1 generated unit: ONE doc-placeholder finding	TDLT2o1FpWithTest.O1FpWithCheck	exe	check-for-check
+autotest__run_v161_fp_with	d1b and it carries the count	TDLT2o1FpWithTest.O1FpWithCheck	exe	check-for-check
+autotest__run_v161_fp_with	d2 control: hand-written unit keeps both placeholder findings	TDLT2o1FpWithTest.O1FpWithCheck	exe	check-for-check
+autotest__run_v161_fp_with	d3 control: the real summary is silent	TDLT2o1FpWithTest.O1FpWithCheck	exe	check-for-check
+autotest__run_v161_LINTSCOPE	T1 control: the original index reports M only (V excluded, L outside the root)	TDLT2o1LintscopeTest.O1LintscopeCheck	exe	check-for-check
+autotest__run_v161_LINTSCOPE	T1 a copy of the index keeps ownRoots / excludeRoots (reports M only)	TDLT2o1LintscopeTest.O1LintscopeCheck	exe	check-for-check
+autotest__run_v161_LINTSCOPE	T1 a copy of an index whose project is here: no "no ownership scoping" note	TDLT2o1LintscopeTest.O1LintscopeCheck	exe	check-for-check
+autotest__run_v161_LINTSCOPE	T2 control: without an index the defaults apply (the rule is live)	TDLT2o1LintscopeTest.O1LintscopeCheck	exe	check-for-check
+autotest__run_v161_LINTSCOPE	T2 control: lint-all on the index applies the project config (0)	TDLT2o1LintscopeTest.O1LintscopeCheck	exe	check-for-check
+autotest__run_v161_LINTSCOPE	T2 lint <sibling unit> --db agrees with lint-all (0)	TDLT2o1LintscopeTest.O1LintscopeCheck	exe	check-for-check
+autotest__run_v161_LINTSCOPE	T2 the same on a copy of the index (0)	TDLT2o1LintscopeTest.O1LintscopeCheck	exe	check-for-check
+autotest__run_v161_LINTSCOPE	T2 control: a config at or above the file still wins (defaults -> fires)	TDLT2o1LintscopeTest.O1LintscopeCheck	exe	check-for-check
+autotest__run_v161_LINTSCOPE	T3 lint-all reports the marker that suppresses nothing	TDLT2o1LintscopeTest.O1LintscopeCheck	exe	check-for-check
+autotest__run_v161_LINTSCOPE	T3 lint <file> reports the same review-marker-unused set	TDLT2o1LintscopeTest.O1LintscopeCheck	exe	check-for-check
+autotest__run_v161_LINTSCOPE	T4 control: --rule reports is-never-true	TDLT2o1LintscopeTest.O1LintscopeCheck	exe	check-for-check
+autotest__run_v161_LINTSCOPE	T4 control: a plain lint <file> keeps is-never-true OFF (Q161-6 B)	TDLT2o1LintscopeTest.O1LintscopeCheck	exe	check-for-check
+autotest__run_v161_LINTSCOPE	T4 lint <file> --enable reports what --rule reports	TDLT2o1LintscopeTest.O1LintscopeCheck	exe	check-for-check
+autotest__run_v161_LINTSCOPE	T4 lint <file> --enable agrees with lint-all --enable	TDLT2o1LintscopeTest.O1LintscopeCheck	exe	check-for-check
+autotest__run_v161_LINTSCOPE	T4 --enable: a dl:ok is-never-true that suppresses nothing is judged unused	TDLT2o1LintscopeTest.O1LintscopeCheck	exe	check-for-check
+autotest__run_v161_LINTSCOPE	T4 control: without --enable the OFF rule is not evaluated, so its marker is not judged	TDLT2o1LintscopeTest.O1LintscopeCheck	exe	check-for-check
+autotest__run_v161_NORETURN	index exit 0	TDLT2o1NoreturnTest.O1NoreturnCheck	exe	check-for-check
+autotest__run_v161_NORETURN	the fixture has three firing controls	TDLT2o1NoreturnTest.O1NoreturnCheck	exe	check-for-check
+autotest__run_v161_NORETURN	fires <*>	TDLT2o1NoreturnTest.O1NoreturnCheck	exe	check-for-check
+autotest__run_v161_NORETURN	<*> is silent elsewhere	TDLT2o1NoreturnTest.O1NoreturnCheck	exe	check-for-check
+autotest__run_v161_NORETURN	the falls-off-the-end finding is a warning	TDLT2o1NoreturnTest.O1NoreturnCheck	exe	check-for-check
+autotest__run_v161_NORETURN	lint <file> reports the same lines as lint-all	TDLT2o1NoreturnTest.O1NoreturnCheck	exe	check-for-check

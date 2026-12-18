@@ -1,0 +1,8 @@
+w1 Assign with block: ONE finding (fID, ID, fName, Name all hide)	static+runtime	1	
+w2 the one finding is on the first hiding line	static+runtime	1	
+w3 control: a real hide in another routine fires once	static+runtime	1	
+w4 control: the nested with is its own finding	static+runtime	1	
+d1 generated unit: ONE doc-placeholder finding	static+runtime	1	
+d1b and it carries the count	static+runtime	1	
+d2 control: hand-written unit keeps both placeholder findings	static+runtime	1	
+d3 control: the real summary is silent	static+runtime	1	

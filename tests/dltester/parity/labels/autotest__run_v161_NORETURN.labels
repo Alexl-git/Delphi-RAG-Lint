@@ -1,0 +1,6 @@
+index exit 0	static+runtime	1	
+the fixture has three firing controls	static+runtime	1	
+fires <*>	static+runtime	3	
+<*> is silent elsewhere	static+runtime	1	
+the falls-off-the-end finding is a warning	static+runtime	1	
+lint <file> reports the same lines as lint-all	static+runtime	1	

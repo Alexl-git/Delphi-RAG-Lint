@@ -56,3 +56,8 @@ autotest__run_v163_FOLDRES_libreceivers	line 28: Comp.Components[0].Name (indexe
 autotest__run_v163_FOLDRES_libreceivers	line 29: DS.Arr[0].AsString (TArray<TLrField> member) -> LrLib.TLrField.AsString	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
 autotest__run_v163_FOLDRES_libreceivers	line 30: DS.Fields[0].DataSet.Fields[1].AsString (two subscripts) -> LrLib.TLrField.AsString	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
 autotest__run_v163_FOLDRES_libreceivers	line 33: POSITIVE CONTROL: DS.FieldByName(..).AsString -> LrLib.TLrField.AsString	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
+autotest__run_v161_perf_heavy_init	both indexes exit 0	TDLT3s1PerfHeavyInitTest.T1PerfHeavyInitCheck	exe	check-for-check
+autotest__run_v161_perf_heavy_init	profile line printed	TDLT3s1PerfHeavyInitTest.T1PerfHeavyInitCheck	exe	check-for-check
+autotest__run_v161_perf_heavy_init	each library name read once: 1 read for 10 lookups	TDLT3s1PerfHeavyInitTest.T1PerfHeavyInitCheck	exe	check-for-check
+autotest__run_v161_perf_heavy_init	positive control: 10 findings, one per uInit unit, registry via uLibReg.LibOpen at the own call (10:3)	TDLT3s1PerfHeavyInitTest.T1PerfHeavyInitCheck	exe	check-for-check
+autotest__run_v161_perf_heavy_init	negative control: uQuiet has no finding	TDLT3s1PerfHeavyInitTest.T1PerfHeavyInitCheck	exe	check-for-check

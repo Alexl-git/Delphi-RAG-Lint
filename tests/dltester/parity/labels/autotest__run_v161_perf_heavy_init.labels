@@ -1,0 +1,5 @@
+both indexes exit 0	static+runtime	1	
+profile line printed	static+runtime	1	
+each library name read once: 1 read for 10 lookups	static+runtime	1	
+positive control: 10 findings, one per uInit unit, registry via uLibReg.LibOpen at the own call (10:3)	static+runtime	1	
+negative control: uQuiet has no finding	static+runtime	1	

@@ -1,0 +1,16 @@
+T1 control: the original index reports M only (V excluded, L outside the root)	static+runtime	1	
+T1 a copy of the index keeps ownRoots / excludeRoots (reports M only)	static+runtime	1	
+T1 a copy of an index whose project is here: no "no ownership scoping" note	static+runtime	1	
+T2 control: without an index the defaults apply (the rule is live)	static+runtime	1	
+T2 control: lint-all on the index applies the project config (0)	static+runtime	1	
+T2 lint <sibling unit> --db agrees with lint-all (0)	static+runtime	1	
+T2 the same on a copy of the index (0)	static+runtime	1	
+T2 control: a config at or above the file still wins (defaults -> fires)	static+runtime	1	
+T3 lint-all reports the marker that suppresses nothing	static+runtime	1	
+T3 lint <file> reports the same review-marker-unused set	static+runtime	1	
+T4 control: --rule reports is-never-true	static+runtime	1	
+T4 control: a plain lint <file> keeps is-never-true OFF (Q161-6 B)	static+runtime	1	
+T4 lint <file> --enable reports what --rule reports	static+runtime	1	
+T4 lint <file> --enable agrees with lint-all --enable	static+runtime	1	
+T4 --enable: a dl:ok is-never-true that suppresses nothing is judged unused	static+runtime	1	
+T4 control: without --enable the OFF rule is not evaluated, so its marker is not judged	static+runtime	1	
