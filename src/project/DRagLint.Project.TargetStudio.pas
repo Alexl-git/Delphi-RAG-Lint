@@ -109,14 +109,6 @@ procedure SetRunTargetCompilerArg(const pTargetArg: string);
 /// <remarks>Set once at start-up, before any verb, from TManifestIO.ConfiguredStudio.</remarks>
 procedure SetRunConfiguredStudio(const pBdsKey: string);
 
-/// <summary>The Studio key used when nothing names one: BDS 37.0 (Delphi 13) when the
-/// registry knows it, else the newest installed BDS key (RootDir set and existing).</summary>
-/// <returns>DEFAULT_BDS_KEY when it has a RootDir or when no BDS key is installed at all;
-/// otherwise the highest installed key, e.g. '23.0'.</returns>
-/// <remarks>Reads the registry (or the DRAGLINT_TEST_BDS_REGISTRY fixture) on every call;
-/// never raises for a missing key.</remarks>
-function DefaultStudioKey: string;
-
 /// <summary>Chooses the Studio key for a project: --target-compiler, then the engine
 /// manifest's settings.studio, then the .dproj's ProjectVersion, then DefaultStudioKey.</summary>
 /// <param name="pProjectFile">The project; only a .dproj carries a ProjectVersion.
@@ -221,6 +213,12 @@ begin
   GRunConfiguredStudio:= Trim(pBdsKey);
 end;
 
+/// <summary>The Studio key used when nothing names one: BDS 37.0 (Delphi 13) when the
+/// registry knows it, else the newest installed BDS key (RootDir set and existing).</summary>
+/// <returns>DEFAULT_BDS_KEY when it has a RootDir or when no BDS key is installed at all;
+/// otherwise the highest installed key, e.g. '23.0'.</returns>
+/// <remarks>Reads the registry (or the DRAGLINT_TEST_BDS_REGISTRY fixture) on every call;
+/// never raises for a missing key.</remarks>
 function DefaultStudioKey: string;
 begin
   { RootDir known (even if its folder is gone) keeps today's default: only a box without
