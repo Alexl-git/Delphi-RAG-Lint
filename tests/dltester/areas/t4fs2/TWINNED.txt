@@ -31,6 +31,13 @@ run_lsp_call_hierarchy_guard.ps1 -> DLT.T4fs2.LspCallHierarchyGuard   15 tests, 
 run_lsp_caller_counts_guard.ps1 -> DLT.T4fs2.LspCallerCountsGuard   13 tests, 1:1 DELETED 1.70 TESTCONVBA (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 13 of 13)
 run_lsp_caller_counts_perf_guard.ps1 -> DLT.T4fs2.LspCallerCountsPerfGuard   10 tests, 1:1 (timing budget 3000 ms delta over a control session) DELETED 1.70 TESTCONVBA (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 9 of 10)
 run_lsp_clear_diags_guard.ps1 -> DLT.T4fs2.LspClearDiagsGuard   4 tests, 1:1 (no --db, as the runner; DRAGLINT_CONTEXT_DEFAULTS -> a missing scratch file) DELETED 1.70 TESTCONVBA (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 4)
+run_lint_library_unit_project_rules_guard.ps1	TWINNED	TDLT4fs2LintLibraryUnitProjectRulesGuardTest DELETED 1.70 TESTCONVAZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 8 of 8)
+run_lsp_active_stores_guard.ps1 -> DLT.T4fs2.LspActiveStoresGuard   5 tests, 1:1 (scripted lsp --full-rules with three scratch DBs, fixture library-Win64.sqlite)
+run_lsp_c9_preprocess_guard.ps1 -> DLT.T4fs2.LspC9PreprocessGuard   10 tests, 1:1 (scripted lsp, --no-preprocess control)
+run_lsp_call_hierarchy_guard.ps1 -> DLT.T4fs2.LspCallHierarchyGuard   15 tests, 1:1 (two scripted LspSession runs, items echoed from the first)
+run_lsp_caller_counts_guard.ps1 -> DLT.T4fs2.LspCallerCountsGuard   13 tests, 1:1
+run_lsp_caller_counts_perf_guard.ps1 -> DLT.T4fs2.LspCallerCountsPerfGuard   10 tests, 1:1 (timing budget 3000 ms delta over a control session)
+run_lsp_clear_diags_guard.ps1 -> DLT.T4fs2.LspClearDiagsGuard   4 tests, 1:1 (no --db, as the runner; DRAGLINT_CONTEXT_DEFAULTS -> a missing scratch file)
 
 SKIPPED: none.
 RUNNER-RED: none (AGREE 20/20). run_implementors_guard A1 is host-red without Graphviz dot (env, not a defect); the twin SKIPs A1 by data there.

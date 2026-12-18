@@ -81,3 +81,202 @@ autotest__run_scoped_calls_all_tables_guard	N1: no-write run with the library ta
 autotest__run_scoped_calls_all_tables_guard	T1 CONTROL: the 2-file change takes the SCOPED pass	TDLT3s8ScopedCallsAllTablesGuardTest.T1ScopedCallsCheck	exe	check-for-check
 autotest__run_scoped_calls_all_tables_guard	T3 POSITIVE CONTROL: the whole run holds uUser call edges whose receiver type is uEdit.TEditThing	TDLT3s8ScopedCallsAllTablesGuardTest.T1ScopedCallsCheck	exe	check-for-check
 autotest__run_scoped_calls_all_tables_guard	T4 POSITIVE CONTROL: the whole run stores the uUser SetIt(Thing.FCount) site as var-arg	TDLT3s8ScopedCallsAllTablesGuardTest.T1ScopedCallsCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	CONTROL: a fresh index prints no staleness note	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	reverse-calltree: stdout is non-empty exit=0 stderr=	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	reverse-calltree: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	reverse-calltree: envelope carries stale + stale_files	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	reverse-calltree: stale = False got stale=False stale_files=0	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	reverse-calltree: stale_files agrees with stale stale_files=0	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	butterfly: stdout is non-empty exit=0 stderr=	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	butterfly: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	butterfly: envelope carries stale + stale_files	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	butterfly: stale = False got stale=False stale_files=0	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	butterfly: stale_files agrees with stale stale_files=0	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	callgraph: stdout is non-empty exit=0 stderr=	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	callgraph: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	callgraph: envelope carries stale + stale_files	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	callgraph: stale = False got stale=False stale_files=0	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	callgraph: stale_files agrees with stale stale_files=0	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	sql: stdout is non-empty exit=0 stderr=	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	sql: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	sql: envelope carries stale + stale_files	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	sql: stale = False got stale=False stale_files=0	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	sql: stale_files agrees with stale stale_files=0	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	schema: stdout is non-empty exit=0 stderr=	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	schema: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	schema: envelope carries stale + stale_files	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	schema: stale = False got stale=False stale_files=0	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	schema: stale_files agrees with stale stale_files=0	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	deps-report: stdout is non-empty exit=0 stderr=	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	deps-report: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	deps-report: envelope carries stale + stale_files	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	deps-report: stale = False got stale=False stale_files=0	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	deps-report: stale_files agrees with stale stale_files=0	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	hover: stdout is non-empty exit=0 stderr=	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	hover: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	query --name: stdout is non-empty exit=0 stderr=library: not configured	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	query --name: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	find-callers: stdout is non-empty exit=0 stderr=	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	find-callers: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	query --text: stdout is non-empty exit=0 stderr=library: not configured	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	query --text: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	outline: stdout is non-empty exit=0 stderr=	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	outline: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	info: stdout is non-empty exit=0 stderr=	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	info: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	context: stdout is non-empty exit=0 stderr=	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	context: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	find-callees: stdout is non-empty exit=0 stderr=	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	find-callees: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	impact: stdout is non-empty exit=0 stderr=	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	impact: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	call-path: stdout is non-empty exit=0 stderr=	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	call-path: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	surface: stdout is non-empty exit=0 stderr=	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	surface: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	usages: stdout is non-empty exit=0 stderr=	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	usages: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	top: stdout is non-empty exit=0 stderr=	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	top: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	cycles: stdout is non-empty exit=0 stderr=	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	cycles: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	wiring: stdout is non-empty exit=0 stderr=	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	wiring: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	lint: stdout is non-empty exit=1 stderr=	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	lint: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	lint-all: stdout is non-empty exit=1 stderr=taint: no data_flows rows for the routines in scope -- either the index was built before extractor 1.26.0 (re-index it) or none of them passes a value to a call or writes a field; the taint rules (taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log) have nothing to examine	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	lint-all: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	CONTROL: the edited index IS stale -- the note is on STDERR	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	CONTROL: and NOT on stdout	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	reverse-calltree: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	reverse-calltree: stale = True got stale=True stale_files=1	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	reverse-calltree: stale_files agrees with stale stale_files=1	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	butterfly: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	butterfly: stale = True got stale=True stale_files=1	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	butterfly: stale_files agrees with stale stale_files=1	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	callgraph: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	callgraph: stale = True got stale=True stale_files=1	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	callgraph: stale_files agrees with stale stale_files=1	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	sql: stale = True got stale=True stale_files=1	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	sql: stale_files agrees with stale stale_files=1	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	schema: stale = True got stale=True stale_files=1	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	schema: stale_files agrees with stale stale_files=1	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	deps-report: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	deps-report: stale = True got stale=True stale_files=1	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	deps-report: stale_files agrees with stale stale_files=1	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	hover: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	find-callers: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	outline: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	info: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	context: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	find-callees: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	impact: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	call-path: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	surface: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	usages: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	cycles: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	wiring: stdout is non-empty exit=0 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	lint: stdout is non-empty exit=1 stderr=drag-lint: note: 1 of 2 indexed file(s) changed since this index was built e.g. U1.pas. Answers may be stale -- this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db C:\TEMP\claude\lanes\v170b\TESTCONVAZ\t\drag-lint-json-stale-29868\fx\_D-RAG\App.sqlite (or: drag-lint index --all --only <Section>)	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	check-for-check
+autotest__run_json_stdout_parses_on_stale_index	{0}: stdout is non-empty	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	skip-arm
+autotest__run_json_stdout_parses_on_stale_index	{0}: stdout parses as ONE JSON document	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	skip-arm
+autotest__run_json_stdout_parses_on_stale_index	{0}: envelope carries stale + stale_files	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	skip-arm
+autotest__run_json_stdout_parses_on_stale_index	{0}: stale = {1}	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	skip-arm
+autotest__run_json_stdout_parses_on_stale_index	{0}: stale_files agrees with stale	TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck	exe	skip-arm
+autotest__run_lint_circular_uses_per_file	<*>: SANITY the 10 units indexed with 0 errors	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	d: lint-all prints 3 circular-uses findings	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	d: DemoGagePort cycle at start_line 56 (the line lint DemoGagePort.pas reports), start_col 1	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	d: PARITY lint DemoAudit.pas reports the anchor at the lint-all line 68	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	d: PARITY lint DemoBlueprint.pas reports the anchor at the lint-all line 58	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	d: PARITY lint DemoGagePort.pas reports the anchor at the lint-all line 56	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	d: no anchor left on the unit header :1:1	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	d: anchored at DemoAudit / DemoBlueprint / DemoGagePort	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	d: no fix_hint on a lint-all finding	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	d: lint-all message ends with the fix pointer (placeholder project, anchor stem)	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	d: lint-all TEXT output carries the fix pointer	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	d: lint-all --project: the fix pointer names that project	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	a: exactly 1 finding	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	a: rule = circular-uses, severity warning	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	a: file_path = DemoUIConnect.pas	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	a: start_line 43 (DemoGagePort in the implementation uses), start_col 1	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	a: the same message lint-all prints for the cycle, up to the fix pointer	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	a: fix_hint names the unit	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	a: fix_hint without --project carries the placeholder and the db	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	a: with --project the fix_hint names it	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	a: with --project the message fix pointer names it and the unit	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	a: text output has the one-line finding at :43:1	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	a: lint <file> TEXT output carries the fix pointer for this unit	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	b: DemoGagePort.pas: exactly 1 finding	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	b: ... at start_line 56 (DemoUIConnect in its implementation uses)	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	b: ... fix_hint --unit demogageport	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	c: DemoBlueprint.Interfaces.pas -> 0 findings	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	e: circular-uses listed, fixable = false	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	h: SANITY allow wrote the marker on DemoGagePort.pas:56	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	h: lint-all: the reviewed 2-unit cycle is gone	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	h: lint-all: POSITIVE CONTROL the two unreviewed cycles still report	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	h: lint-all: the marker is neither unused nor stale	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	h: lint DemoGagePort.pas (the anchor) -> 0 findings	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	h: lint DemoUIConnect.pas (same cycle, not the anchor) -> 0 findings	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	h: POSITIVE CONTROL lint DemoAudit.pas (another cycle) still -> 1 finding	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	f: SANITY the hand cut changed DemoUIConnect.pas	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	f: DemoUIConnect.pas in the cut copy -> 0 findings	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	f: CONTROL the untouched 4-unit cycle still reports on DemoAudit.pas	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	g: SANITY incuses indexed with 0 errors	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	g: <*>: exactly 1 circular-uses finding	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	g: <*>: on its uses entry, line <*>	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	g: <*>: fix_hint --unit <*>	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	check-for-check
+autotest__run_lint_circular_uses_per_file	d: PARITY lint <*>) reports the anchor at the lint-all line <*>	TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck	exe	skip-arm
+autotest__run_lint_schema_rules	K0 fixture variants differ from the backup	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	K1 repository restored	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	K2 link-orm linked the ORM fields	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T1a DIMABBR_MAXLEN 35 vs domain 10 fires	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T1b DIMNAME_MAXLEN 35 = 35 silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T1c NOPE_MAXLEN silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T1d lower-case orders_note_maxlen fires	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T1e CFG_ITEM_CODE_MAXLEN -> CFG$ITEM fires	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T1f non-MAXLEN constant silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T2a 21-char literal into NOTE fires	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T2b 20-char literal silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3a Copy(.., DIMNAME_MAXLEN) into DIMABBR fires	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3b Copy(.., 10) into DIMABBR silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3c Copy(.., 35) into DIMNAME silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3d tDIMABBR local silent (FR-6)	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3e FieldByName(NOTE).Size := 30 fires	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3f FieldByName(NOTE).Size := 20 silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3g qryOrdersNOTE.AsString := Copy(.., 25) fires	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3h qryFree (no table) silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3i DFM qryOrdersNOTE Size = 25 fires	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3j DFM qryListDIMNAME default 20 vs 35 fires	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3k DFM tblOrdersNOTE default 20 silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3l DFM qryFreeNOTE (no table) silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T3m exactly 10 schema findings	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T7a local dataset of a known name silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T7b parameter named like a const silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T7c property with a setter silent	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T7d form dataset from another unit fires	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T4a banner printed exactly once	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T4b no fieldRepository -> 0 schema findings	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T4c no fieldRepository -> no banner	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T4d no fieldRepository -> lint-all still ran	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T4e repository without schema facts -> 0 schema findings	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T4f repository without schema facts -> no banner	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T5a exception removes the ORDERS.NOTE length-bound findings	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T5b DIMABBR / DIMNAME length-bound findings stay	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T5c NOTE maxlen-drift findings stay (other rule)	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T8 configured but missing repository is named once	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T9 a line edited since the index is not judged by its old position	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T6a lint uBounds.pas reports its 2 schema findings	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T6b lint <file> prints the banner once	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T10a missing repository: exactly one stderr line	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T10b missing repository: stdout has no notice and parses as JSON	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T10c lint-all missing repository: one stderr line, none on stdout	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T10d no fieldRepository: no stderr notice at all (silent control)	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_lint_schema_rules	T10e positive control: present repository prints the banner on stderr only	TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck	exe	check-for-check
+autotest__run_library_ancestry_rules	both indexes built	TDLT3s8LibraryAncestryRulesTest.T1AncestryCheck	exe	check-for-check
+autotest__run_library_ancestry_rules	lint-all with the library answered	TDLT3s8LibraryAncestryRulesTest.T1AncestryCheck	exe	check-for-check
+autotest__run_library_ancestry_rules	lint-all with none answered	TDLT3s8LibraryAncestryRulesTest.T1AncestryCheck	exe	check-for-check
+autotest__run_library_ancestry_rules	[<*>] <*> lint-all with library	TDLT3s8LibraryAncestryRulesTest.T1AncestryCheck	exe	check-for-check
+autotest__run_library_ancestry_rules	[<*>] <*> lint-all --library-db none (control)	TDLT3s8LibraryAncestryRulesTest.T1AncestryCheck	exe	check-for-check
+autotest__run_library_ancestry_rules	[<*>] the two runs differ	TDLT3s8LibraryAncestryRulesTest.T1AncestryCheck	exe	check-for-check
+autotest__run_library_ancestry_rules	[<*>] <*> lint <file> --rule with library	TDLT3s8LibraryAncestryRulesTest.T1AncestryCheck	exe	check-for-check
+autotest__run_library_ancestry_rules	a named library that does not exist refuses (exit 2)	TDLT3s8LibraryAncestryRulesTest.T1AncestryCheck	exe	check-for-check
+autotest__run_library_ancestry_rules	the refusal names the path	TDLT3s8LibraryAncestryRulesTest.T1AncestryCheck	exe	check-for-check

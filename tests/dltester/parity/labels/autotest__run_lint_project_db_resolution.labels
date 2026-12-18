@@ -1,0 +1,21 @@
+AppA index exists	static+runtime	1	
+AppB index exists	static+runtime	1	
+reference run emitted parseable JSON	static+runtime	1	
+reference run finds something (a 0 baseline proves nothing)	static+runtime	1	
+auto-resolved run emitted parseable JSON	static+runtime	1	
+auto-resolved run is NOT empty	static+runtime	1	
+auto-resolved count == explicit --db count	static+runtime	1	
+auto-resolved run reports AppA's own units	static+runtime	1	
+auto-resolved run reports nothing from the OTHER project	static+runtime	1	
+banner reports a non-zero scanned-file count	static+runtime	1	
+AppB auto-resolved run is NOT empty	static+runtime	1	
+AppB auto-resolved count == explicit --db count	static+runtime	1	
+AppB run keeps UnitB	static+runtime	1	
+AppB run drops UnitA	static+runtime	1	
+fixture has UnitA.pas to lint	static+runtime	1	
+bare `lint <file>` emitted parseable JSON	static+runtime	1	
+reference (explicit --db) run is NOT empty (else the match is vacuous)	static+runtime	1	
+the two indexes DO give different answers (case 4 can discriminate)	static+runtime	1	
+bare run does NOT match the wrong index	static+runtime	1	
+bare run finding count == explicit --db count	static+runtime	1	
+bare run does not report a schema mismatch (i.e. it opened a current index)	static+runtime	1	

@@ -1405,3 +1405,15 @@ autotest__run_v160_FRMENU_stability	e8ec05f98	PASS	PASS	exe
 autotest__run_v160_FRREAD_cli	e8ec05f98	PASS	PASS	exe
 autotest__run_v159_LINTCLI	e8ec05f98	PASS	PASS	exe
 autotest__run_v160_FRWRITE	6d1048b2a	PASS	PASS	exe
+autotest__run_json_stdout_parses_on_stale_index	e8ec05f98	PASS	PASS	exe
+autotest__run_lint_circular_uses_per_file	e8ec05f98	PASS	PASS	exe
+autotest__run_lint_schema_rules	e8ec05f98	PASS	PASS	exe
+autotest__run_library_ancestry_rules	e8ec05f98	PASS	PASS	exe
+autotest__run_lint_dfm_property_not_declared	e8ec05f98	PASS	PASS	exe
+autotest__run_lint_line_too_long	e8ec05f98	PASS	PASS	exe
+autotest__run_json_error_stdout	e8ec05f98	PASS	PASS	exe
+autotest__run_lint_all_output_json_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lint_project_db_resolution	e8ec05f98	PASS	PASS	exe
+autotest__run_lint_library_unit_project_rules_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_library_readiness	e8ec05f98	PASS	PASS	exe
+autotest__run_lint_tree_compile_probe	e8ec05f98	PASS	PASS	exe

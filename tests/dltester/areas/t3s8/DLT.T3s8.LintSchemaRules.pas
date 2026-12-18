@@ -49,6 +49,8 @@ const
   PREVIEW_LEN = 80;
   RULE_DRIFT = 'schema-maxlen-drift';
   RULE_BOUND = 'schema-length-bound';
+  // positive-control: schema-maxlen-drift
+  // positive-control: schema-length-bound
   PAS_BOUNDS = 'uBounds.pas';
   PAS_MAXLEN = 'uMaxLen.pas';
   PAS_SHADOW = 'uShadow.pas';

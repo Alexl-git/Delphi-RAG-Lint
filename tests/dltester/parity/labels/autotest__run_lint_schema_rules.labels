@@ -1,0 +1,46 @@
+K0 fixture variants differ from the backup	static+runtime	1	
+K1 repository restored	static+runtime	1	
+K2 link-orm linked the ORM fields	static+runtime	1	
+T1a DIMABBR_MAXLEN 35 vs domain 10 fires	static+runtime	1	
+T1b DIMNAME_MAXLEN 35 = 35 silent	static+runtime	1	
+T1c NOPE_MAXLEN silent	static+runtime	1	
+T1d lower-case orders_note_maxlen fires	static+runtime	1	
+T1e CFG_ITEM_CODE_MAXLEN -> CFG$ITEM fires	static+runtime	1	
+T1f non-MAXLEN constant silent	static+runtime	1	
+T2a 21-char literal into NOTE fires	static+runtime	1	
+T2b 20-char literal silent	static+runtime	1	
+T3a Copy(.., DIMNAME_MAXLEN) into DIMABBR fires	static+runtime	1	
+T3b Copy(.., 10) into DIMABBR silent	static+runtime	1	
+T3c Copy(.., 35) into DIMNAME silent	static+runtime	1	
+T3d tDIMABBR local silent (FR-6)	static+runtime	1	
+T3e FieldByName(NOTE).Size := 30 fires	static+runtime	1	
+T3f FieldByName(NOTE).Size := 20 silent	static+runtime	1	
+T3g qryOrdersNOTE.AsString := Copy(.., 25) fires	static+runtime	1	
+T3h qryFree (no table) silent	static+runtime	1	
+T3i DFM qryOrdersNOTE Size = 25 fires	static+runtime	1	
+T3j DFM qryListDIMNAME default 20 vs 35 fires	static+runtime	1	
+T3k DFM tblOrdersNOTE default 20 silent	static+runtime	1	
+T3l DFM qryFreeNOTE (no table) silent	static+runtime	1	
+T3m exactly 10 schema findings	static+runtime	1	
+T7a local dataset of a known name silent	static+runtime	1	
+T7b parameter named like a const silent	static+runtime	1	
+T7c property with a setter silent	static+runtime	1	
+T7d form dataset from another unit fires	static+runtime	1	
+T4a banner printed exactly once	static+runtime	1	
+T4b no fieldRepository -> 0 schema findings	static+runtime	1	
+T4c no fieldRepository -> no banner	static+runtime	1	
+T4d no fieldRepository -> lint-all still ran	static+runtime	1	
+T4e repository without schema facts -> 0 schema findings	static+runtime	1	
+T4f repository without schema facts -> no banner	static+runtime	1	
+T5a exception removes the ORDERS.NOTE length-bound findings	static+runtime	1	
+T5b DIMABBR / DIMNAME length-bound findings stay	static+runtime	1	
+T5c NOTE maxlen-drift findings stay (other rule)	static+runtime	1	
+T8 configured but missing repository is named once	static+runtime	1	
+T9 a line edited since the index is not judged by its old position	static+runtime	1	
+T6a lint uBounds.pas reports its 2 schema findings	static+runtime	1	
+T6b lint <file> prints the banner once	static+runtime	1	
+T10a missing repository: exactly one stderr line	static+runtime	1	
+T10b missing repository: stdout has no notice and parses as JSON	static+runtime	1	
+T10c lint-all missing repository: one stderr line, none on stdout	static+runtime	1	
+T10d no fieldRepository: no stderr notice at all (silent control)	static+runtime	1	
+T10e positive control: present repository prints the banner on stderr only	static+runtime	1	

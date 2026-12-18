@@ -1,0 +1,8 @@
+SANITY: fixture indexed into <*>	static+runtime	2	
+SANITY: the library-named store still serves the per-file checkers (store=True, fid>0)	static+runtime	1	
+A1 library-named store: the project-rules phase does not run	static+runtime	1	
+A1b library-named store: no circular-uses finding for a library unit	static+runtime	1	
+A2 CONTROL: a project-named store runs the phase	static+runtime	1	
+A2b CONTROL: a project-named store reports circular-uses	static+runtime	1	
+A3 -LibraryDb must be named library-*.sqlite (a COPY of the platform library)	static	1	SKIP-ARM not printed in the seed run
+A3 real library unit finishes within {0} CPU-s (cpu={1:N1}, exit={2})	static	1	SKIP-ARM not printed in the seed run

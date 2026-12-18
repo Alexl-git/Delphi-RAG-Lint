@@ -1,0 +1,9 @@
+both indexes built	static+runtime	1	
+lint-all with the library answered	static+runtime	1	
+lint-all with none answered	static+runtime	1	
+[<*>] <*> lint-all with library	static+runtime	13	
+[<*>] <*> lint-all --library-db none (control)	static+runtime	13	
+[<*>] the two runs differ	static+runtime	13	
+[<*>] <*> lint <file> --rule with library	static+runtime	13	
+a named library that does not exist refuses (exit 2)	static+runtime	1	
+the refusal names the path	static+runtime	1	
