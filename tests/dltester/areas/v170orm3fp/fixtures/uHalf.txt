@@ -1,0 +1,26 @@
+unit uHalf;
+
+interface
+
+function ChiSq(const v, x: Double): Double;
+function Mix(const x: Double): Double;
+
+implementation
+
+uses
+  System.Math;
+
+function ChiSq(const v, x: Double): Double;
+begin
+  Result:= Power(v / 2.0, x * 2.0); // H1 halving and doubling: silent
+end;
+
+function Mix(const x: Double): Double;
+begin
+  Result:= x / 2.00 + 2.0 * x; // H2 2.00 divisor and 2.0 factor: silent
+  Result:= Result + x / 2.5; // C1 control: 2.5 still fires
+  Result:= Result + 2.0; // C2 control: an additive 2.0 still fires
+  Result:= Result * 3.0; // C3 control: 3.0 still fires
+end;
+
+end.
