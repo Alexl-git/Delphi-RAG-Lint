@@ -830,6 +830,9 @@ const
     freeze the IDE forever. }
   ENGINE_TIMEOUT_MS = 180000;
 
+  { The user said No to saving (SaveAllModules): nothing ran. }
+  NOT_RUN_UNSAVED = 'Not run -- open files have unsaved changes (the engine reads them on disk). Save them, then try again.';
+
   { Layout. Named rather than sprinkled as literals so the two identical button
     bars cannot drift apart by a pixel edit to one of them. }
   BAR_H      =  31;  { height of a button strip and of the scope strip   }
@@ -941,12 +944,11 @@ end;
 
 { SAVE FIRST. Both verbs read the file from disk; an unsaved buffer means the
   candidates were computed from stale text and the apply then rewrites a file
-  the editor is about to overwrite. }
-procedure SaveAllModules;
-var
-  MS: IOTAModuleServices;
+  the editor is about to overwrite. 1.70: saved only after asking; False (the
+  user said No, or a file stayed unsaved) means the caller does not run. }
+function SaveAllModules(const AWhy: string): Boolean;
 begin
-  if Supports(BorlandIDEServices, IOTAModuleServices, MS) then MS.SaveAll;
+  Result:= SaveUnsavedAfterAsking(nil, AWhy);
 end;
 
 { One place that builds the engine's command line, so the quoting cannot differ
@@ -1197,7 +1199,11 @@ begin
     Report('Open a .pas unit to see its uses cleanup.');
     Exit;
   end;
-  SaveAllModules;
+  if not SaveAllModules('The engine reads the files on disk.') then
+  begin
+    Report(NOT_RUN_UNSAVED);
+    Exit;
+  end;
 
   if not EngineCmdLine(DryRunArgs(Scope.Pas, Scope.Proj, Scope.Db), CmdLine) then
   begin
@@ -1321,7 +1327,11 @@ begin
   if Only = '' then begin Report('Nothing ticked in this section.'); Exit; end;
   Scope:= ResolveScope;
   if not Scope.Ok then begin Report(Scope.Problem); Exit; end;
-  SaveAllModules;
+  if not SaveAllModules('The apply rewrites files on disk.') then
+  begin
+    Report(NOT_RUN_UNSAVED);
+    Exit;
+  end;
 
   if not EngineCmdLine(ApplyArgs(Scope.Pas, Scope.Proj, Scope.Db, Only), CmdLine) then
   begin
@@ -1484,7 +1494,11 @@ begin
     Report(Scope.Problem);
     Exit;
   end;
-  SaveAllModules;
+  if not SaveAllModules('The engine reads the files on disk.') then
+  begin
+    Report(NOT_RUN_UNSAVED);
+    Exit;
+  end;
   if not EngineCmdLine(CycleListArgs(Scope.Proj, Scope.Db, GetActivePlatformForLibrary), CmdLine) then
   begin
     Report('drag-lint.exe not found -- check drag-lint Options.');
@@ -1570,19 +1584,11 @@ begin
         Report('cycles --fix: cancelled -- nothing written.');
         Exit;
       end;
-  { this path has no dry run whose files could be checked: every unsaved source file is saved, after asking }
-  var Unsaved: TArray<string>:= nil;
-  if AApply then Unsaved:= UnsavedOpenFiles;
-  if (Length(Unsaved) > 0) and (MessageDlg(Format('%d open file(s) have unsaved changes (%s, ...).', [Length(Unsaved), ExtractFileName(Unsaved[0])])
-       + sLineBreak + 'The fix rewrites files on disk. Save all and continue?', mtConfirmation, [mbYes, mbNo], 0, mbNo) <> mrYes) then
+  { this path has no dry run whose files could be checked: every unsaved source file is saved, after asking
+    (the dry run too: it reads the files on disk) }
+  if not SaveAllModules(if AApply then 'The fix rewrites files on disk.' else 'The dry run reads the files on disk.') then
   begin
-    Report('cycles --fix: cancelled -- nothing written.');
-    Exit;
-  end;
-  SaveAllModules;
-  if AApply and (Length(UnsavedOpenFiles) > 0) then
-  begin
-    Report('cycles --fix: not run -- an open file could not be saved.');
+    Report('cycles --fix: not run -- open files have unsaved changes; nothing written.');
     Exit;
   end;
   Job:= TDragLintJob.Create;
@@ -1732,6 +1738,12 @@ procedure TUsesDepsFrame.RefreshAll;
 var
   Scope: TUsesScope;
 begin
+  { asked once here, so a No does not come back from each of the three sections }
+  if not SaveAllModules('The engine reads the files on disk.') then
+  begin
+    SetStatus(NOT_RUN_UNSAVED);
+    Exit;
+  end;
   Scope:= ResolveScope;
   FLblScope.Caption:= Format('scope: %s | %s',
     [ExtractFileName(Scope.Pas), ExtractFileName(Scope.Proj)]);

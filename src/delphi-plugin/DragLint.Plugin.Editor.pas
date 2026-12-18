@@ -2980,11 +2980,12 @@ begin
   end;
 end;
 
-{ The rename dialog (modal), then every open file its Apply changed is reloaded -- the dialog never did (1.69.1). }
+{ The rename dialog (modal), then every open file its Apply changed is reloaded -- the dialog never did (1.69.1).
+  Its Apply refuses while a file of the dry run has unsaved editor text (1.70). }
 procedure RenameDialog(const pQName, pDb, pExe, pBare, pFile, pLibraryDb: string; const pNotice: string);
 begin
   var Before: TDiskStamps:= OpenFileStamps([pFile]);
-  ShowRefactorDialog(pQName, pDb, pExe, pBare, pFile, pLibraryDb, pNotice);
+  ShowRefactorDialog(pQName, pDb, pExe, pBare, pFile, pLibraryDb, pNotice, BufferIsModified);
   ReloadAfterRun(Before);
 end;
 

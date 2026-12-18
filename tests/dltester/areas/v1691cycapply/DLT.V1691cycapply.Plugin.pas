@@ -217,8 +217,9 @@ begin
   var Block: Integer:= Dry.IndexOf('FirstUnsaved(CycleFixTargetFiles(AOutput), BufferIsModified)');
   Assert.IsTrue((Block > 0) and (Block < Dry.IndexOf('MessageDlg(')), 'Structure tree: checked before the question');
   var Tab: string:= RoutineBody(Source('DragLint.Plugin.UsesDepsFrame.pas'), 'TCircularUsesSection.RunFix');
-  var Ask: Integer:= Tab.IndexOf('UnsavedOpenFiles');
-  Assert.IsTrue((Ask > 0) and (Ask < Tab.IndexOf('SaveAllModules;')), 'Circular uses tab: asked before saving');
+  { 1.70: SaveAllModules itself asks (ModuleReload.SaveUnsavedAfterAsking) and the run stops on No }
+  var Ask: Integer:= Tab.IndexOf('if not SaveAllModules(');
+  Assert.IsTrue((Ask > 0) and (Ask < Tab.IndexOf('Job:= TDragLintJob.Create')), 'Circular uses tab: asked before saving');
 end;
 
 procedure TDLV1691ApplyWiringTest.PackageHoldsTheUnits;
