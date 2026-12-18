@@ -59,10 +59,15 @@ const
   ALIAS_ROW_RX = '^\s{2}(-\S+)\s+also:\s+(.*)$';
   EXPECTED_GLOBAL: array[0..9] of string = ('--db', '--dir', '--enable', '--in', '--no-create', '--platform', '--project',
     '--rule', '--target-compiler', '--unit');
-  EXEMPT: array[0..6] of string = ('--expr', '--from-block', '--selftest-fts5', '--selftest-schema', '--use-ignore', '--dir',
-    '--target');
+  // 1.70 INT-170: --verify-edits / --verify-strict are accepted by ParseArgs ONLY for rename and lint (MatchText(Result.Command,
+  // ['rename', 'lint']) at the parse); the map does not model a parse-time verb guard, so it charges them to every verb that
+  // shares the lint routine (lint-all, lint-project, check-ast), where the parser never sets them. Both are on lint's and
+  // rename's --help lines.
+  EXEMPT: array[0..8] of string = ('--expr', '--from-block', '--selftest-fts5', '--selftest-schema', '--use-ignore', '--dir',
+    '--target', '--verify-edits', '--verify-strict');
   // $KnownNoField of the runner: every flag that binds no TArgs field, named (the WHY lives in the runner).
-  KNOWN_NO_FIELD: TArray<string> = ['--case-sensitive', '--clientProcessId', '--manifest', '--output-encoding',
+  // 1.70 INT-170: --max-dependants and --stdin are parsed by verify-edit itself (DRagLint.CLI.VerifyEdit), not into TArgs.
+  KNOWN_NO_FIELD: TArray<string> = ['--max-dependants', '--stdin', '--case-sensitive', '--clientProcessId', '--manifest', '--output-encoding',
     '--stdio', '--ctor-wide', '--prepare-queries', '--dfm', '--project-dfms', '--table', '--step-size', '--progress-form',
     '--code-dir', '--server-dir', '--client-dir', '--save-form', '--datamodule', '--backup-name', '--event', '--from-column',
     '--to-column', '--fields', '--per-field', '--property', '--only-status', '--include-agree', '--absent-votes', '--links', '--overwrite-edited', '--stats', '--unit-file', '--dataset',

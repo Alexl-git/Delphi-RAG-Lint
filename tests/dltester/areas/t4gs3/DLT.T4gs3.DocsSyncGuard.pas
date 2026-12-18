@@ -89,7 +89,7 @@ const
   ABSENCE_CLAIMS: TArray<string> = ['not\s+listed\s+in\b[^.]{0,40}--help', '\bis\s+not\s+in\s+`?--help',
     'no\s+CLI\s+equivalent', 'not\s+a\s+documented\s+CLI\s+entry\s+point', '\bundocumented\s+(?:verb|flag|command|switch)\b'];
   // $FlagUndocumentedOnPurpose of the runner.
-  FLAG_UNDOCUMENTED_ON_PURPOSE: TArray<string> = ['--expr', '--from-block', '--delphi-lsp-config', '--sample', '--seed',
+  FLAG_UNDOCUMENTED_ON_PURPOSE: TArray<string> = ['--expr', '--from-block', '--sample', '--seed',
     '--warmup-ms', '--selftest-fts5', '--selftest-schema'];
   CROSS_CUTTING_FLAGS: TArray<string> = ['--help', '--output-encoding'];
 
