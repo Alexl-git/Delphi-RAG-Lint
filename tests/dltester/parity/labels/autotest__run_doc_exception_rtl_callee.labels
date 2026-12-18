@@ -1,0 +1,4 @@
+0. sanity: the fixture produced the control findings at all	static+runtime	1	
+<*> silent with the library	static+runtime	7	
+CONTROL <*> still reports	static+runtime	4	
+CONTROL C5 R1Direct reports with --library-db none	static+runtime	1	

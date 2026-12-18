@@ -1,0 +1,10 @@
+0. sanity: both DBs exist	static+runtime	1	
+1. sanity: the block is in the TAGGED regime (carries a [b] entry)	static+runtime	1	
+2. FIX: DoIt block written from B is silent under A	static+runtime	1	
+2b. DoIt block written from B is silent under B	static+runtime	1	
+3a. CONTROL: ghost [b] entry is reported under B	static+runtime	1	
+3b. ghost [b] entry is silent under A (foreign tag)	static+runtime	1	
+4. CONTROL: a block lacking the real caller is reported under A	static+runtime	1	
+4b. ... and under B	static+runtime	1	
+5a. after document --apply --db B: B silent	static+runtime	1	
+5b. after document --apply --db B: A silent	static+runtime	1	

@@ -1,0 +1,20 @@
+setup: fixture indexed	static+runtime	1	
+E1: document --apply ran	static+runtime	1	
+E1: POSITIVE CONTROL -- the folded Called from list holds <*> entries	static+runtime	1	
+E1: POSITIVE CONTROL -- the logical list is longer than <*> characters	static+runtime	1	
+E1: every line of Shared.pas is <= <*> characters	static+runtime	1	
+E1: the list is written over more than one line	static+runtime	1	
+E2: the documented fixture compiles (dcc64)	static+runtime	1	
+E4: a second document --apply is a no-op	static+runtime	1	
+E3: setup -- the stored list is ONE line over <*> characters	static+runtime	1	
+E3: lint --rule doc-engine-refresh reports the over-long stored line	static+runtime	1	
+E3: --fix rewrites it so every line is <= <*>	static+runtime	1	
+E3: the rewritten list still holds <*> entries	static+runtime	1	
+E3: a second lint --rule doc-engine-refresh reports 0	static+runtime	1	
+E3b: a stored line of exactly <*> characters is current	static+runtime	1	
+E3b: a stored line of <*> characters is drift	static+runtime	1	
+E3c: POSITIVE CONTROL -- a wrapped line lands in 996..1000	static+runtime	1	
+E3c: a line within the limit under an unindented one-line type is not drift	static+runtime	1	
+E3c: a second document --apply is a no-op	static+runtime	1	
+E5: POSITIVE CONTROL -- the tree scan saw the tracked sources	static+runtime	1	
+E5: no tracked source line is over <*> characters	static+runtime	1	

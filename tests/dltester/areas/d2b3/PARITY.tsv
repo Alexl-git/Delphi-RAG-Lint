@@ -1,0 +1,155 @@
+autotest__run_doc_drift_split_signature_comments	index exits 0	TDLD2b3DriftSplitSignatureCommentsTest.IndexExitsZero	exe	check-for-check
+autotest__run_doc_drift_split_signature_comments	P1 undocumented ACodeUses -> ddParamMissing "ACodeUses"	TDLD2b3DriftSplitSignatureCommentsTest.P1ParamMissing	exe	check-for-check
+autotest__run_doc_drift_split_signature_comments	P1 nothing else	TDLD2b3DriftSplitSignatureCommentsTest.P1NothingElse	exe	check-for-check
+autotest__run_doc_drift_split_signature_comments	P2 ghost param -> ddParamRenamedOrRemoved "AGhost"	TDLD2b3DriftSplitSignatureCommentsTest.P2GhostParam	exe	check-for-check
+autotest__run_doc_drift_split_signature_comments	P2 nothing else	TDLD2b3DriftSplitSignatureCommentsTest.P2NothingElse	exe	check-for-check
+autotest__run_doc_drift_split_signature_comments	P3 comment before the first param, B undocumented -> ddParamMissing "B"	TDLD2b3DriftSplitSignatureCommentsTest.P3ParamMissing	exe	check-for-check
+autotest__run_doc_drift_split_signature_comments	P3 nothing else	TDLD2b3DriftSplitSignatureCommentsTest.P3NothingElse	exe	check-for-check
+autotest__run_doc_drift_split_signature_comments	<*> no param finding	TDLD2b3DriftSplitSignatureCommentsTest.S1NoFinding	exe	check-for-check
+autotest__run_doc_drift_split_signature_comments	<*> no param finding	TDLD2b3DriftSplitSignatureCommentsTest.S2NoFinding	exe	check-for-check
+autotest__run_doc_drift_split_signature_comments	<*> no param finding	TDLD2b3DriftSplitSignatureCommentsTest.S3NoFinding	exe	check-for-check
+autotest__run_doc_drift_split_signature_comments	<*> no param finding	TDLD2b3DriftSplitSignatureCommentsTest.S4NoFinding	exe	check-for-check
+autotest__run_doc_drift_split_signature_comments	<*> no param finding	TDLD2b3DriftSplitSignatureCommentsTest.S5NoFinding	exe	check-for-check
+autotest__run_doc_drift_split_signature_comments	<*> no param finding	TDLD2b3DriftSplitSignatureCommentsTest.S6NoFinding	exe	check-for-check
+autotest__run_doc_drift_split_signature_comments	W1 document proposes <param name="ACodeUses">	TDLD2b3DriftSplitSignatureCommentsTest.W1ProposesParam	exe	check-for-check
+autotest__run_doc_drift_split_signature_comments	W1 document proposes no comment-text param	TDLD2b3DriftSplitSignatureCommentsTest.W1NoCommentParam	exe	check-for-check
+autotest__run_doc_drift_split_signature_comments	W2 document proposes <param name="B"> for S6's shape	TDLD2b3DriftSplitSignatureCommentsTest.W2ProposesParam	exe	check-for-check
+autotest__run_doc_drift_split_signature_comments	W2 document proposes no comment-text param	TDLD2b3DriftSplitSignatureCommentsTest.W2NoCommentParam	exe	check-for-check
+autotest__run_doc_drift_stale_callee_skipped	P0 lint output parsed (non-empty)	TDLD2b3DriftStaleCalleeSkippedTest.P0LintParsed	exe	check-for-check
+autotest__run_doc_drift_stale_callee_skipped	P1 fresh: no doc-drift on UseAlpha	TDLD2b3DriftStaleCalleeSkippedTest.P1NoDriftOnUseAlpha	exe	check-for-check
+autotest__run_doc_drift_stale_callee_skipped	P1 fresh: doc-param-not-in-signature on BadParam	TDLD2b3DriftStaleCalleeSkippedTest.P1ParamFindingOnBadParam	exe	check-for-check
+autotest__run_doc_drift_stale_callee_skipped	P2 fresh: wrong EGamma tag on UseGamma2 is doc-drift	TDLD2b3DriftStaleCalleeSkippedTest.P2WrongTagIsDrift	exe	check-for-check
+autotest__run_doc_drift_stale_callee_skipped	R1 stale callee: no doc-drift on UseAlpha	TDLD2b3DriftStaleCalleeSkippedTest.R1StaleNoDrift	exe	check-for-check
+autotest__run_doc_drift_stale_callee_skipped	R2 stale callee: stderr names Core.pas and a reindex	TDLD2b3DriftStaleCalleeSkippedTest.R2StderrNamesCore	exe	check-for-check
+autotest__run_doc_drift_stale_callee_skipped	C1 stale callee: BadParam finding still reported	TDLD2b3DriftStaleCalleeSkippedTest.C1BadParamStillReported	exe	check-for-check
+autotest__run_doc_drift_stale_callee_skipped	R3 stale callee: --fix --apply keeps the EAlpha tag	TDLD2b3DriftStaleCalleeSkippedTest.R3FixKeepsTag	exe	check-for-check
+autotest__run_doc_drift_stale_callee_skipped	R4 after reindex: no doc-drift on UseAlpha	TDLD2b3DriftStaleCalleeSkippedTest.R4ReindexNoDrift	exe	check-for-check
+autotest__run_doc_drift_typedecl	index exits 0	TDLD2b3DriftTypedeclTest.IndexExitsZero	exe	check-for-check
+autotest__run_doc_drift_typedecl	db built	TDLD2b3DriftTypedeclTest.DbBuilt	exe	check-for-check
+autotest__run_doc_drift_typedecl	TX: doc-drift exits 0	TDLD2b3DriftTypedeclTest.TxExitsZero	exe	check-for-check
+autotest__run_doc_drift_typedecl	TX: no ddParamMissing finding at all	TDLD2b3DriftTypedeclTest.TxNoParamMissing	exe	check-for-check
+autotest__run_doc_drift_typedecl	TX: no finding mentions TFrame/TInterfacedObject/ISomeIntf as a signature param	TDLD2b3DriftTypedeclTest.TxNoAncestorDetail	exe	check-for-check
+autotest__run_doc_drift_typedecl	TY: doc-drift exits 0	TDLD2b3DriftTypedeclTest.TyExitsZero	exe	check-for-check
+autotest__run_doc_drift_typedecl	TY: no ddParamMissing finding at all	TDLD2b3DriftTypedeclTest.TyNoParamMissing	exe	check-for-check
+autotest__run_doc_drift_typedecl	TY: no finding mentions TFrame/TInterfacedObject/ISomeIntf as a signature param	TDLD2b3DriftTypedeclTest.TyNoAncestorDetail	exe	check-for-check
+autotest__run_doc_drift_unseen_units	setup: wide (folder) index built	TDLD2b3DriftUnseenUnitsTest.SetupWideIndexBuilt	exe	check-for-check
+autotest__run_doc_drift_unseen_units	setup: prod (closure) index built	TDLD2b3DriftUnseenUnitsTest.SetupProdIndexBuilt	exe	check-for-check
+autotest__run_doc_drift_unseen_units	setup: the closure DB does NOT hold the test unit	TDLD2b3DriftUnseenUnitsTest.SetupClosureLacksTestUnit	exe	check-for-check
+autotest__run_doc_drift_unseen_units	setup: the wide DB DOES hold the test unit	TDLD2b3DriftUnseenUnitsTest.SetupWideHoldsTestUnit	exe	check-for-check
+autotest__run_doc_drift_unseen_units	setup: fact blocks written from the WIDE db	TDLD2b3DriftUnseenUnitsTest.SetupFactBlocksWritten	exe	check-for-check
+autotest__run_doc_drift_unseen_units	setup: the written block names the TEST unit	TDLD2b3DriftUnseenUnitsTest.SetupBlockNamesTestUnit	exe	check-for-check
+autotest__run_doc_drift_unseen_units	setup: the ghost landed in ProdOnly's own block	TDLD2b3DriftUnseenUnitsTest.SetupGhostLanded	exe	check-for-check
+autotest__run_doc_drift_unseen_units	setup: the Covered-by landed in OnlyTested's own block	TDLD2b3DriftUnseenUnitsTest.SetupCoveredLanded	exe	check-for-check
+autotest__run_doc_drift_unseen_units	setup: the two injections are in DIFFERENT blocks	TDLD2b3DriftUnseenUnitsTest.SetupInjectionsDifferentBlocks	exe	check-for-check
+autotest__run_doc_drift_unseen_units	setup: closure DB reindexed after the edits	TDLD2b3DriftUnseenUnitsTest.SetupClosureReindexed	exe	check-for-check
+autotest__run_doc_drift_unseen_units	CONTROL-1 an in-scope ghost entry is reported	TDLD2b3DriftUnseenUnitsTest.Control1GhostReported	exe	check-for-check
+autotest__run_doc_drift_unseen_units	CONTROL-1 an in-scope ghost entry is still FIXABLE	TDLD2b3DriftUnseenUnitsTest.Control1GhostFixable	exe	check-for-check
+autotest__run_doc_drift_unseen_units	CASE-A a block naming an unseen TEST unit is NOT reported at all	TDLD2b3DriftUnseenUnitsTest.CaseANotReported	exe	check-for-check
+autotest__run_doc_drift_unseen_units	CASE-A nothing is offered as fixable for it (json)	TDLD2b3DriftUnseenUnitsTest.CaseANotFixable	exe	check-for-check
+autotest__run_doc_drift_unseen_units	CASE-B FIXTURE: Ping's block carries an engine-written Covered by:	TDLD2b3DriftUnseenUnitsTest.CaseBFixtureCoveredBy	exe	check-for-check
+autotest__run_doc_drift_unseen_units	CASE-B FIXTURE: Ping also has an IN-CLOSURE caller (non-empty render)	TDLD2b3DriftUnseenUnitsTest.CaseBFixtureClosureCaller	exe	check-for-check
+autotest__run_doc_drift_unseen_units	CASE-B a non-empty render with unvouchable facts is NOT reported	TDLD2b3DriftUnseenUnitsTest.CaseBNotReported	exe	check-for-check
+autotest__run_doc_drift_unseen_units	CASE-COVERED the regeneration really does drop the whole label	TDLD2b3DriftUnseenUnitsTest.CaseCoveredRegenDropsLabel	exe	check-for-check
+autotest__run_doc_drift_unseen_units	CASE-FIX FIXTURE: OnlyTested's own block names the test unit	TDLD2b3DriftUnseenUnitsTest.CaseFixFixture	exe	check-for-check
+autotest__run_doc_drift_unseen_units	CASE-FIX --fix --apply leaves the TEST entries in OnlyTested's block	TDLD2b3DriftUnseenUnitsTest.CaseFixKeepsTestEntries	exe	check-for-check
+autotest__run_doc_drift_unseen_units	CASE-FIX --fix --apply leaves the Covered by: line in OnlyTested's block	TDLD2b3DriftUnseenUnitsTest.CaseFixKeepsCoveredBy	exe	check-for-check
+autotest__run_doc_exception_rtl_ancestor	0. sanity: the fixture produced findings at all	TDLD2b3ExceptionRtlAncestorTest.SanityFindingsExist	exe	check-for-check
+autotest__run_doc_exception_rtl_ancestor	A1Anc SILENT (the library body raises a descendant of the cref)	TDLD2b3ExceptionRtlAncestorTest.A1AncSilent	exe	check-for-check
+autotest__run_doc_exception_rtl_ancestor	CONTROL A2Unrelated still reports (unrelated raise)	TDLD2b3ExceptionRtlAncestorTest.A2UnrelatedReports	exe	check-for-check
+autotest__run_doc_exception_rtl_ancestor	CONTROL A4Exact silent (exact name)	TDLD2b3ExceptionRtlAncestorTest.A4ExactSilent	exe	check-for-check
+autotest__run_doc_exception_rtl_ancestor	CONTROL A3 A1Anc reports with --library-db none	TDLD2b3ExceptionRtlAncestorTest.A3NoLibraryReports	exe	check-for-check
+autotest__run_doc_exception_rtl_callee_scope	0. sanity: the fixture produced findings at all	TDLD2b3ExceptionRtlCalleeScopeTest.SanityFindingsExist	exe	check-for-check
+autotest__run_doc_exception_rtl_callee_scope	S1Twin REPORTS (only an unused unit raises)	TDLD2b3ExceptionRtlCalleeScopeTest.S1TwinReports	exe	check-for-check
+autotest__run_doc_exception_rtl_callee_scope	V1Virtual SILENT (an override raises)	TDLD2b3ExceptionRtlCalleeScopeTest.V1VirtualSilent	exe	check-for-check
+autotest__run_doc_exception_rtl_callee_scope	CONTROL S2Twin silent (the used unit raises)	TDLD2b3ExceptionRtlCalleeScopeTest.S2TwinSilent	exe	check-for-check
+autotest__run_doc_exception_rtl_callee_scope	CONTROL S3Twin silent (unit-scope short name)	TDLD2b3ExceptionRtlCalleeScopeTest.S3TwinSilent	exe	check-for-check
+autotest__run_doc_exception_rtl_callee_scope	CONTROL V2Static still reports (static hide)	TDLD2b3ExceptionRtlCalleeScopeTest.V2StaticReports	exe	check-for-check
+autotest__run_doc_exception_rtl_callee_scope	CONTROL C5 V1Virtual reports with --library-db none	TDLD2b3ExceptionRtlCalleeScopeTest.C5NoLibraryReports	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	setup: ProjA indexed	TDLD2b3FactWrapReadersTest.SetupIndexed	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	setup: the stored Target list spans 3 physical lines	TDLD2b3FactWrapReadersTest.SetupTargetSpansThreeLines	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	setup: every stored line is within the limit	TDLD2b3FactWrapReadersTest.SetupWithinLimit	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F1: document --apply ran	TDLD2b3FactWrapReadersTest.F1DocumentRan	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F1: Target -- no entry is duplicated	TDLD2b3FactWrapReadersTest.F1TargetNoDuplicates	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F1: Target -- ProjA's missing caller was merged in	TDLD2b3FactWrapReadersTest.F1TargetMergedA3	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F1: Target -- ProjB-only uZ.<*> from a continuation line survives	TDLD2b3FactWrapReadersTest.F1TargetKeepsZ1	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F1: Target -- ProjB-only uZ.<*> from a continuation line survives	TDLD2b3FactWrapReadersTest.F1TargetKeepsZ2	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F1: Target -- ProjB-only uZ.<*> from a continuation line survives	TDLD2b3FactWrapReadersTest.F1TargetKeepsZ3	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F1: Target -- the shared entry keeps both tags	TDLD2b3FactWrapReadersTest.F1TargetSharedTags	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F1: Target -- exactly eight entries	TDLD2b3FactWrapReadersTest.F1TargetEightEntries	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F1: Target2 -- no entry is duplicated	TDLD2b3FactWrapReadersTest.F1Target2NoDuplicates	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F1: Target2 -- all 40 ProjB-only entries survive	TDLD2b3FactWrapReadersTest.F1Target2Keeps40	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F1: Target2 -- ProjA's caller was merged in	TDLD2b3FactWrapReadersTest.F1Target2MergedA1	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F1: Target2 -- the merged list is written wrapped (more than one line)	TDLD2b3FactWrapReadersTest.F1Target2Wrapped	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F1: Target2 -- Covered by is re-inserted whole, after the whole Called from list	TDLD2b3FactWrapReadersTest.F1Target2CoveredByAfterList	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F1: Target2 -- every physical line in the block is a /// line with no stray fact split	TDLD2b3FactWrapReadersTest.F1Target2ParaBalanced	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F1: Target3 -- the re-inserted list keeps all 40 entries, once each	TDLD2b3FactWrapReadersTest.F1Target3Keeps40Once	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F1: Target3 -- the rendered facts are there too	TDLD2b3FactWrapReadersTest.F1Target3RenderedFacts	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F1: Target3 -- the re-inserted list is written wrapped	TDLD2b3FactWrapReadersTest.F1Target3Wrapped	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F1: no line of Shared.pas exceeds 1000 characters	TDLD2b3FactWrapReadersTest.F1LinesWithinLimit	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F3: no bare LF after the merge	TDLD2b3FactWrapReadersTest.F3NoBareLfAfterMerge	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F1: a second document run is a no-op	TDLD2b3FactWrapReadersTest.F1SecondRunNoOp	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F2: --list-tags counts every ProjB tag, continuation lines included (<*>)	TDLD2b3FactWrapReadersTest.F2ListTagsProjB	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F2: --list-tags counts every ProjA tag (<*>)	TDLD2b3FactWrapReadersTest.F2ListTagsProjA	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F2: doc-forget ran	TDLD2b3FactWrapReadersTest.F2ForgetRan	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F2: the counts include the continuation lines	TDLD2b3FactWrapReadersTest.F2CountsIncludeContinuation	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F2: no ProjB tag remains anywhere	TDLD2b3FactWrapReadersTest.F2NoProjBLeft	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F2: Target -- the ProjB-only entries on the continuation lines are gone	TDLD2b3FactWrapReadersTest.F2TargetZGone	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F2: Target -- [ProjA,ProjB] became [ProjA]	TDLD2b3FactWrapReadersTest.F2TargetSharedBecameA	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F2: Target -- ProjA entries kept	TDLD2b3FactWrapReadersTest.F2TargetKeepsA	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F2: Target2 -- the emptied fact is dropped WHOLE, continuation lines too	TDLD2b3FactWrapReadersTest.F2Target2DroppedWhole	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F2: Target2 -- its fence is intact	TDLD2b3FactWrapReadersTest.F2Target2FenceIntact	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F3: no bare LF after doc-forget	TDLD2b3FactWrapReadersTest.F3NoBareLfAfterForget	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F4: document --apply ran	TDLD2b3FactWrapReadersTest.F4DocumentRan	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F4: Target4 -- 180 entries (150 ProjA + 30 ProjB)	TDLD2b3FactWrapReadersTest.F4Entries180	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F4: Target4 -- no entry is duplicated (tags ignored)	TDLD2b3FactWrapReadersTest.F4NoDuplicates	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F4: Target4 -- every ProjA caller is tagged [ProjA]	TDLD2b3FactWrapReadersTest.F4AllProjATagged	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F4: Target4 -- all 30 ProjB-only entries survive	TDLD2b3FactWrapReadersTest.F4Keeps30ProjB	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F4: Target4 -- the merged list is written wrapped	TDLD2b3FactWrapReadersTest.F4Wrapped	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F4: no line of Wide.pas exceeds 1000 characters	TDLD2b3FactWrapReadersTest.F4LinesWithinLimit	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F4: a second document run is a no-op	TDLD2b3FactWrapReadersTest.F4SecondRunNoOp	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F5: doc-forget ran	TDLD2b3FactWrapReadersTest.F5ForgetRan	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F5: the legacy line stays ONE physical line	TDLD2b3FactWrapReadersTest.F5StaysOneLine	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F5: it is still a legacy line (no <para> added)	TDLD2b3FactWrapReadersTest.F5StillLegacy	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F5: the ProjC entry is gone	TDLD2b3FactWrapReadersTest.F5ProjCGone	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F5: the ProjA and ProjB tags are kept	TDLD2b3FactWrapReadersTest.F5TagsKept	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F5: POSITIVE CONTROL -- the line really is over 1000 characters	TDLD2b3FactWrapReadersTest.F5ControlOverLong	exe	check-for-check
+autotest__run_doc_fact_wrap_readers	F3: no bare LF after the legacy forget	TDLD2b3FactWrapReadersTest.F3NoBareLfAfterLegacy	exe	check-for-check
+autotest__run_doc_facts_ignore_comment_prose	brace-comment prose word "defect" is NOT a callee	TDLD2b3FactsIgnoreCommentProseTest.DefectNotCallee	exe	check-for-check
+autotest__run_doc_facts_ignore_comment_prose	brace-comment prose word "so" is NOT a callee	TDLD2b3FactsIgnoreCommentProseTest.SoNotCallee	exe	check-for-check
+autotest__run_doc_facts_ignore_comment_prose	star-paren prose word "pretend" is NOT a callee	TDLD2b3FactsIgnoreCommentProseTest.PretendNotCallee	exe	check-for-check
+autotest__run_doc_facts_ignore_comment_prose	Helper IS listed as a callee	TDLD2b3FactsIgnoreCommentProseTest.HelperIsCallee	exe	check-for-check
+autotest__run_doc_facts_ignore_comment_prose	EOnlyInProse (named only in a comment) has NO cref	TDLD2b3FactsIgnoreCommentProseTest.ProseClassNoCref	exe	check-for-check
+autotest__run_doc_facts_ignore_comment_prose	EReal (genuinely raised) IS documented -- the control for the above	TDLD2b3FactsIgnoreCommentProseTest.RealClassHasCref	exe	check-for-check
+autotest__run_doc_exception_rtl_callee	0. sanity: the fixture produced the control findings at all	TDLD2b3ExceptionRtlCalleeTest.SanityFindingsExist	exe	check-for-check
+autotest__run_doc_exception_rtl_callee	<*> silent with the library	TDLD2b3ExceptionRtlCalleeTest.R1DirectSilent	exe	check-for-check
+autotest__run_doc_exception_rtl_callee	<*> silent with the library	TDLD2b3ExceptionRtlCalleeTest.R2DelegateSilent	exe	check-for-check
+autotest__run_doc_exception_rtl_callee	<*> silent with the library	TDLD2b3ExceptionRtlCalleeTest.R3InheritedSilent	exe	check-for-check
+autotest__run_doc_exception_rtl_callee	<*> silent with the library	TDLD2b3ExceptionRtlCalleeTest.R4AbstractSilent	exe	check-for-check
+autotest__run_doc_exception_rtl_callee	<*> silent with the library	TDLD2b3ExceptionRtlCalleeTest.R5BareSilent	exe	check-for-check
+autotest__run_doc_exception_rtl_callee	<*> silent with the library	TDLD2b3ExceptionRtlCalleeTest.R6DeepSilent	exe	check-for-check
+autotest__run_doc_exception_rtl_callee	<*> silent with the library	TDLD2b3ExceptionRtlCalleeTest.R7ClassCallSilent	exe	check-for-check
+autotest__run_doc_exception_rtl_callee	CONTROL <*> still reports	TDLD2b3ExceptionRtlCalleeTest.C1QuietReports	exe	check-for-check
+autotest__run_doc_exception_rtl_callee	CONTROL <*> still reports	TDLD2b3ExceptionRtlCalleeTest.C2OtherReports	exe	check-for-check
+autotest__run_doc_exception_rtl_callee	CONTROL <*> still reports	TDLD2b3ExceptionRtlCalleeTest.C3OwnReports	exe	check-for-check
+autotest__run_doc_exception_rtl_callee	CONTROL <*> still reports	TDLD2b3ExceptionRtlCalleeTest.C4NoneReports	exe	check-for-check
+autotest__run_doc_exception_rtl_callee	CONTROL C5 R1Direct reports with --library-db none	TDLD2b3ExceptionRtlCalleeTest.C5NoLibraryReports	exe	check-for-check
+autotest__run_doc_fact_line_length_guard	setup: fixture indexed	TDLD2b3FactLineLengthGuardTest.SetupIndexed	exe	check-for-check
+autotest__run_doc_fact_line_length_guard	E1: document --apply ran	TDLD2b3FactLineLengthGuardTest.E1DocumentRan	exe	check-for-check
+autotest__run_doc_fact_line_length_guard	E1: POSITIVE CONTROL -- the folded Called from list holds <*> entries	TDLD2b3FactLineLengthGuardTest.E1ControlEntries	exe	check-for-check
+autotest__run_doc_fact_line_length_guard	E1: POSITIVE CONTROL -- the logical list is longer than <*> characters	TDLD2b3FactLineLengthGuardTest.E1ControlLogicalLength	exe	check-for-check
+autotest__run_doc_fact_line_length_guard	E1: every line of Shared.pas is <= <*> characters	TDLD2b3FactLineLengthGuardTest.E1LinesWithinLimit	exe	check-for-check
+autotest__run_doc_fact_line_length_guard	E1: the list is written over more than one line	TDLD2b3FactLineLengthGuardTest.E1WrappedMultiLine	exe	check-for-check
+autotest__run_doc_fact_line_length_guard	E2: the documented fixture compiles (dcc64)	TDLD2b3FactLineLengthGuardTest.E2FixtureCompiles	exe	check-for-check
+autotest__run_doc_fact_line_length_guard	E4: a second document --apply is a no-op	TDLD2b3FactLineLengthGuardTest.E4SecondApplyNoOp	exe	check-for-check
+autotest__run_doc_fact_line_length_guard	E3: setup -- the stored list is ONE line over <*> characters	TDLD2b3FactLineLengthGuardTest.E3SetupOneLongLine	exe	check-for-check
+autotest__run_doc_fact_line_length_guard	E3: lint --rule doc-engine-refresh reports the over-long stored line	TDLD2b3FactLineLengthGuardTest.E3LintReports	exe	check-for-check
+autotest__run_doc_fact_line_length_guard	E3: --fix rewrites it so every line is <= <*>	TDLD2b3FactLineLengthGuardTest.E3FixShortens	exe	check-for-check
+autotest__run_doc_fact_line_length_guard	E3: the rewritten list still holds <*> entries	TDLD2b3FactLineLengthGuardTest.E3FixKeepsEntries	exe	check-for-check
+autotest__run_doc_fact_line_length_guard	E3: a second lint --rule doc-engine-refresh reports 0	TDLD2b3FactLineLengthGuardTest.E3SecondLintZero	exe	check-for-check
+autotest__run_doc_fact_line_length_guard	E3b: a stored line of exactly <*> characters is current	TDLD2b3FactLineLengthGuardTest.E3bBoundaryCurrent	exe	check-for-check
+autotest__run_doc_fact_line_length_guard	E3b: a stored line of <*> characters is drift	TDLD2b3FactLineLengthGuardTest.E3bBoundaryDrift	exe	check-for-check
+autotest__run_doc_fact_line_length_guard	E3c: POSITIVE CONTROL -- a wrapped line lands in 996..1000	TDLD2b3FactLineLengthGuardTest.E3cControlWidth	exe	check-for-check
+autotest__run_doc_fact_line_length_guard	E3c: a line within the limit under an unindented one-line type is not drift	TDLD2b3FactLineLengthGuardTest.E3cNotDrift	exe	check-for-check
+autotest__run_doc_fact_line_length_guard	E3c: a second document --apply is a no-op	TDLD2b3FactLineLengthGuardTest.E3cSecondApplyNoOp	exe	check-for-check
+autotest__run_doc_fact_line_length_guard	E5: POSITIVE CONTROL -- the tree scan saw the tracked sources	TDLD2b3FactLineLengthGuardTest.E5ControlScan	exe	check-for-check
+autotest__run_doc_fact_line_length_guard	E5: no tracked source line is over <*> characters	TDLD2b3FactLineLengthGuardTest.E5NoOverlongLine	exe	check-for-check

@@ -1,0 +1,5 @@
+0. sanity: the fixture produced findings at all	static+runtime	1	
+A1Anc SILENT (the library body raises a descendant of the cref)	static+runtime	1	
+CONTROL A2Unrelated still reports (unrelated raise)	static+runtime	1	
+CONTROL A4Exact silent (exact name)	static+runtime	1	
+CONTROL A3 A1Anc reports with --library-db none	static+runtime	1	

@@ -345,18 +345,6 @@ tests/autotest/run_doc_drift_attr_and_orphan_152b.ps1	release	default: fast (7.8
 tests/autotest/run_doc_drift_document_apply.ps1	release	default: fast (8.0 s)	8.0
 tests/autotest/run_doc_drift_extra_stores.ps1	release	default: fast (8.4 s)	8.4
 tests/autotest/run_doc_drift_order_insensitive.ps1	release	default: fast (9.7 s)	9.7
-tests/autotest/run_doc_drift_procedure_marker.ps1	release	default: fast (6.5 s)	6.5
-tests/autotest/run_doc_drift_shared_tag_bookkeeping.ps1	weekly	rule slow: 26.4 s >= 20 s	26.4
-tests/autotest/run_doc_drift_split_signature_comments.ps1	release	default: fast (3.9 s)	3.9
-tests/autotest/run_doc_drift_stale_callee_skipped.ps1	release	default: fast (18.4 s)	18.4
-tests/autotest/run_doc_drift_typedecl.ps1	release	default: fast (2.1 s)	2.1
-tests/autotest/run_doc_drift_unseen_units.ps1	release	default: fast (9.9 s)	9.9
-tests/autotest/run_doc_exception_rtl_ancestor.ps1	release	default: fast (5.0 s)	5.0
-tests/autotest/run_doc_exception_rtl_callee_scope.ps1	release	default: fast (4.5 s)	4.5
-tests/autotest/run_doc_exception_rtl_callee.ps1	release	default: fast (4.4 s)	4.4
-tests/autotest/run_doc_fact_line_length_guard.ps1	weekly	rule slow: 26.5 s >= 20 s	26.5
-tests/autotest/run_doc_fact_wrap_readers.ps1	release	default: fast (7.9 s)	7.9
-tests/autotest/run_doc_facts_ignore_comment_prose.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_doc_fix_keeps_legacy_pure.ps1	release	default: fast (17.2 s)	17.2
 tests/autotest/run_doc_fix_seealso_agreement.ps1	release	default: fast (18.6 s)	18.6
 tests/autotest/run_doc_fix_shared_unit_confidence.ps1	weekly	rule slow: 52.0 s >= 20 s	52.0

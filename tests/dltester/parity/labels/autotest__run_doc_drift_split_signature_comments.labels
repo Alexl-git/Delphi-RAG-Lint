@@ -1,0 +1,12 @@
+index exits 0	static+runtime	1	
+P1 undocumented ACodeUses -> ddParamMissing "ACodeUses"	static+runtime	1	
+P1 nothing else	static+runtime	1	
+P2 ghost param -> ddParamRenamedOrRemoved "AGhost"	static+runtime	1	
+P2 nothing else	static+runtime	1	
+P3 comment before the first param, B undocumented -> ddParamMissing "B"	static+runtime	1	
+P3 nothing else	static+runtime	1	
+<*> no param finding	static+runtime	6	
+W1 document proposes <param name="ACodeUses">	static+runtime	1	
+W1 document proposes no comment-text param	static+runtime	1	
+W2 document proposes <param name="B"> for S6's shape	static+runtime	1	
+W2 document proposes no comment-text param	static+runtime	1	
