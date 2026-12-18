@@ -1,0 +1,8 @@
+fixture indexed	static+runtime	1	
+TCircle.Draw: 2 callers in 2 units, exit 0	static+runtime	1	
+TSquare.Draw: 1 caller in 1 unit	static+runtime	1	
+json levels[0] = 2 callers / 2 units	static+runtime	1	
+agrees with find-callers --resolved (2 callers)	static+runtime	1	
+unknown qname: exit 1, no caller count	static+runtime	1	
+usages --width wide at TCircle.Draw: impact depth 1 = 2 callers	static+runtime	1	
+positive control: depth 2 reaches Client.Go (1 caller)	static+runtime	1	

@@ -1,0 +1,31 @@
+autotest__run_v152_GH14	fixture indexed	TDLT4cs6Gh14Test.T4cs6Gh14_Check	exe	check-for-check
+autotest__run_v152_GH14	TCircle.Draw: 2 callers in 2 units, exit 0	TDLT4cs6Gh14Test.T4cs6Gh14_Check	exe	check-for-check
+autotest__run_v152_GH14	TSquare.Draw: 1 caller in 1 unit	TDLT4cs6Gh14Test.T4cs6Gh14_Check	exe	check-for-check
+autotest__run_v152_GH14	json levels[0] = 2 callers / 2 units	TDLT4cs6Gh14Test.T4cs6Gh14_Check	exe	check-for-check
+autotest__run_v152_GH14	agrees with find-callers --resolved (2 callers)	TDLT4cs6Gh14Test.T4cs6Gh14_Check	exe	check-for-check
+autotest__run_v152_GH14	unknown qname: exit 1, no caller count	TDLT4cs6Gh14Test.T4cs6Gh14_Check	exe	check-for-check
+autotest__run_v152_GH14	usages --width wide at TCircle.Draw: impact depth 1 = 2 callers	TDLT4cs6Gh14Test.T4cs6Gh14_Check	exe	check-for-check
+autotest__run_v152_GH14	positive control: depth 2 reaches Client.Go (1 caller)	TDLT4cs6Gh14Test.T4cs6Gh14_Check	exe	check-for-check
+autotest__run_v152_GH15	fixture indexed	TDLT4cs6Gh15Test.T4cs6Gh15_Check	exe	check-for-check
+autotest__run_v152_GH15	TFormA.FormShow: FormA.dfm listed	TDLT4cs6Gh15Test.T4cs6Gh15_Check	exe	check-for-check
+autotest__run_v152_GH15	TFormA.FormShow: FormA2.dfm (descendant) listed	TDLT4cs6Gh15Test.T4cs6Gh15_Check	exe	check-for-check
+autotest__run_v152_GH15	TFormA.FormShow: FormB.dfm NOT listed	TDLT4cs6Gh15Test.T4cs6Gh15_Check	exe	check-for-check
+autotest__run_v152_GH15	control: unknown root class (Orphan.dfm) kept	TDLT4cs6Gh15Test.T4cs6Gh15_Check	exe	check-for-check
+autotest__run_v152_GH15	TFormB.FormShow: FormB.dfm listed, FormA / FormA2 not	TDLT4cs6Gh15Test.T4cs6Gh15_Check	exe	check-for-check
+autotest__run_v152_GH16	fixture indexed	TDLT4cs6Gh16Test.T4cs6Gh16_Check	exe	check-for-check
+autotest__run_v152_GH16	context BOM unit: e-acute is C3 A9	TDLT4cs6Gh16Test.T4cs6Gh16_Check	exe	check-for-check
+autotest__run_v152_GH16	context BOM unit: not double-encoded	TDLT4cs6Gh16Test.T4cs6Gh16_Check	exe	check-for-check
+autotest__run_v152_GH16	context BOM unit: no BOM in output	TDLT4cs6Gh16Test.T4cs6Gh16_Check	exe	check-for-check
+autotest__run_v152_GH16	find-callers --context BOM unit: not double-encoded	TDLT4cs6Gh16Test.T4cs6Gh16_Check	exe	check-for-check
+autotest__run_v152_GH16	control: cp1252 unit still prints C3 A9	TDLT4cs6Gh16Test.T4cs6Gh16_Check	exe	check-for-check
+autotest__run_v152_GH17	fixture indexed	TDLT4cs6Gh17Test.T4cs6Gh17_Check	exe	check-for-check
+autotest__run_v152_GH17	find-callees, no callee: exit 1	TDLT4cs6Gh17Test.T4cs6Gh17_Check	exe	check-for-check
+autotest__run_v152_GH17	control: find-callees with a callee: exit 0	TDLT4cs6Gh17Test.T4cs6Gh17_Check	exe	check-for-check
+autotest__run_v152_GH17	sql time cap: exit 2	TDLT4cs6Gh17Test.T4cs6Gh17_Check	exe	check-for-check
+autotest__run_v152_GH17	control: fast sql with rows exits 0	TDLT4cs6Gh17Test.T4cs6Gh17_Check	exe	check-for-check
+autotest__run_v152_GH17	control: empty sql SELECT exits 0	TDLT4cs6Gh17Test.T4cs6Gh17_Check	exe	check-for-check
+autotest__run_v152_GH19	fixture indexed	TDLT4cs6Gh19Test.T4cs6Gh19_Check	exe	check-for-check
+autotest__run_v152_GH19	depth 1 callers <= <*> (no param / local callers)	TDLT4cs6Gh19Test.T4cs6Gh19_Check	exe	check-for-check
+autotest__run_v152_GH19	depth 2 callers <= <*>	TDLT4cs6Gh19Test.T4cs6Gh19_Check	exe	check-for-check
+autotest__run_v152_GH19	control: depth 1 > 0	TDLT4cs6Gh19Test.T4cs6Gh19_Check	exe	check-for-check
+autotest__run_v152_GH19	control: narrow and wide agree on the row totals	TDLT4cs6Gh19Test.T4cs6Gh19_Check	exe	check-for-check

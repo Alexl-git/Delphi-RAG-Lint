@@ -1,0 +1,15 @@
+autotest__run_v152_HUB_default	j1 --causes json default = --hub-surface byte for byte (fix.part r3) (RED on 1.51.1)	TDLT4e9HubDefaultTest.TT4e9HubDefaultCheck	exe	check-for-check
+autotest__run_v152_HUB_default	j2 control: --no-hub-surface = the planner's fix object (part is not r3)	TDLT4e9HubDefaultTest.TT4e9HubDefaultCheck	exe	check-for-check
+autotest__run_v152_HUB_default	j3 a knot: the default = --no-hub-surface byte for byte (its fix commands minus the flag)	TDLT4e9HubDefaultTest.TT4e9HubDefaultCheck	exe	check-for-check
+autotest__run_v152_HUB_default	x1 --fix default: part r3, recipe hub-surface, = --hub-surface byte for byte (RED on 1.51.1)	TDLT4e9HubDefaultTest.TT4e9HubDefaultCheck	exe	check-for-check
+autotest__run_v152_HUB_default	x2 control: --fix --no-hub-surface = the planner (part is not r3)	TDLT4e9HubDefaultTest.TT4e9HubDefaultCheck	exe	check-for-check
+autotest__run_v152_HUB_default	x3 a knot: --fix default = --no-hub-surface byte for byte (not refused not-hub-shaped)	TDLT4e9HubDefaultTest.TT4e9HubDefaultCheck	exe	check-for-check
+autotest__run_v152_HUB_default	x4 a hub group R3 cannot break: default --fix = --no-hub-surface byte for byte; --hub-surface still refuses it	TDLT4e9HubDefaultTest.TT4e9HubDefaultCheck	exe	check-for-check
+autotest__run_v152_HUB_default	x5 --fix --hub-surface --no-hub-surface: exit 2	TDLT4e9HubDefaultTest.TT4e9HubDefaultCheck	exe	check-for-check
+autotest__run_v152_HUB_default	a1 --plan --apply default writes R3: the same bytes as --hub-surface --apply (RED on 1.51.1)	TDLT4e9HubDefaultTest.TT4e9HubDefaultCheck	exe	check-for-check
+autotest__run_v152_HUB_default	a2 control: --plan --apply --no-hub-surface writes nothing	TDLT4e9HubDefaultTest.TT4e9HubDefaultCheck	exe	check-for-check
+autotest__run_v152_HUB_default	r1 review #1: a hub field passed to a var parameter refuses its spoke at plan time (no write, no E2197 rollback)	TDLT4e9HubDefaultTest.TT4e9HubDefaultCheck	exe	check-for-check
+autotest__run_v152_HUB_default	r2 review #2: the group refusal names no `:0` place	TDLT4e9HubDefaultTest.TT4e9HubDefaultCheck	exe	check-for-check
+autotest__run_v152_HUB_default	r3 review #3: the accessor block sits at the class's section column (2), its members at 4	TDLT4e9HubDefaultTest.TT4e9HubDefaultCheck	exe	check-for-check
+autotest__run_v152_HUB_default	r3b (dcc) default --fix --apply on the hub group: r3, compile ok, verified	TDLT4e9HubDefaultTest.TT4e9HubDefaultCheck	exe	check-for-check
+autotest__run_v152_HUB_default	r4 review #4: --help names --no-hub-surface on every cycles line and says nothing of a missing compile gate / switch-by-name	TDLT4e9HubDefaultTest.TT4e9HubDefaultCheck	exe	check-for-check
