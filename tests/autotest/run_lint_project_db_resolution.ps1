@@ -176,7 +176,8 @@ if (-not ((Test-Path $dbA) -and (Test-Path $dbB))) {
 
 function Get-Findings([string[]]$JsonLines) {
   $raw = ($JsonLines -join "`n")
-  try { return @(($raw | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_ }) } catch { return $null }
+  # 1.71 LIBWARN2: skip the run-level note row library-rules-not-run (empty file_path), by its rule id; it is not a finding
+  try { return @(($raw | ConvertFrom-Json | ForEach-Object { $_ }) | Where-Object { $_.rule -ne 'library-rules-not-run' }) } catch { return $null }
 }
 
 # Everything below runs from a NEUTRAL cwd: no fixture project underfoot, so the

@@ -193,6 +193,12 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
   progress lines, no control-channel line, no scope notes), so a `2>&1` capture is still one
   parseable document; errors and warnings stay on stderr.
 
+  lint-all --json can also end with a run-level NOTE row, not a finding: rule `library-rules-not-run` (severity `info`,
+  empty `file_path`, `reason` = `no-platform-library`, `rules` = {id: `not-run` or `degraded`}), written when no platform
+  library is attached and a library-dependent rule was wanted (`--library-db none` writes no row). It takes no part in
+  `--fail-on`, the baseline or the exit code. A consumer that counts or iterates the rows must skip it by its `rule` id
+  (the same goes for the `third-party-skipped` row), never by position.
+
 Add `--json` to any query for machine-readable output.
 
 A symbol row carries `directives` (schema v22): every routine directive in

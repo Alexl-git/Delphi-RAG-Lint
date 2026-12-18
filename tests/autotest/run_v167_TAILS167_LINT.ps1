@@ -127,7 +127,7 @@ try {
     Check 'T1.8 project resolves but names no field repository: an asked repo rule is noted' (($h.Err -match 'not run') -and ($h.Err -match 'no field repository') -and ($h.Err -match 'repo-visible-drift')) "err=[$($h.Err.Trim())]"
     $i = Invoke-Dl @('lint-all', '--db', $nr.Db, '--json')
     Check 'T1.9 control (LINTJSON-STDERR): a default --json run on a resolvable project keeps stderr empty' ($i.Err.Trim().Length -eq 0) "err=[$($i.Err.Trim())]"
-    Check 'T1.9b control: and its ifdef / schema rules are not claimed as not run' (-not (($i.Out + $i.Err) -match 'not run'))
+    Check 'T1.9b control: and its ifdef / schema rules are not claimed as not run' (-not (($i.Out + $i.Err) -match 'project rule\(s\) not run'))
   }
 
   if (Want 'T2') {

@@ -44,7 +44,7 @@ foreach ($rule in 'function-result-not-set', 'object-leak') {
   $txt = ($raw | Where-Object { $_ -is [string] }) -join "`n"
   $i = $txt.IndexOf('[')
   if ($i -ge 0) {
-    $keys += @($txt.Substring($i) | ConvertFrom-Json | ForEach-Object { $_ } | ForEach-Object {
+    $keys += @($txt.Substring($i) | ConvertFrom-Json | ForEach-Object { $_ } | Where-Object { $_.rule -ne 'library-rules-not-run' } | ForEach-Object {
       $r = if ($_.rule_id) { $_.rule_id } else { $_.rule }
       $p = if ($_.file_path) { $_.file_path } elseif ($_.path) { $_.path } else { $_.file }
       "{0}:{1} {2}" -f (Split-Path $p -Leaf), $_.start_line, $r })

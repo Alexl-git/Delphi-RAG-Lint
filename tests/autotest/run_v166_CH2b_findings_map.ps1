@@ -153,5 +153,19 @@ $got8 = @{}; foreach ($row in (Read-Csv $o8)) { if ([int]$row.findings -gt 0) { 
 Check 'project mode: per-unit counts equal a direct lint-all --json run (and FMBusy has findings)' (($r.Code -eq 0) -and
   ($ownCount.Count -gt 0) -and ($got8['FMBusy'] -gt 0) -and (Same $got8 $ownCount)) ("ask: " + (Show $got8) + " | lint-all: " + (Show $ownCount))
 
+# 1.71 LIBWARN2: the lint-all --json note row library-rules-not-run (rule id, empty file_path) is a run-level note, not a
+# finding: it must not count as "a finding in a file this index does not hold" (OutsideIndex) or as a finding (Findings).
+$e8 = Meta-Of $o8
+Check 'project mode: the library-rules-not-run note row is not counted outside the index' ($e8 -and $e8.OutsideIndex -eq 0) ($e8 | ConvertTo-Json -Compress)
+$withNote = Join-Path $Scratch 'now-with-note.json'
+$noteRow = '{"rule":"library-rules-not-run","severity":"info","file_path":"","start_line":0,"start_col":0,"end_line":0,"end_col":0,"message":"lint-all: note: no platform library","reason":"no-platform-library","rules":{"datamodule-form-global":"degraded"}}'
+$nowText = [IO.File]::ReadAllText($now).TrimEnd()
+[IO.File]::WriteAllText($withNote, $nowText.Substring(0, $nowText.Length - 1).TrimEnd() + ",`n" + $noteRow + "`n]`n", [Text.Encoding]::ASCII)
+$o9 = Join-Path $Scratch 'd9'
+$r = Ask $db $o9 $withNote
+$e9 = Meta-Of $o9
+Check 'a findings document with the note row: Findings=7 OutsideIndex=1 (the note row is skipped by its rule id)' (($r.Code -eq 0) -and $e9 -and
+  $e9.Findings -eq 7 -and $e9.OutsideIndex -eq 1) ($e9 | ConvertTo-Json -Compress)
+
 Write-Host "CH2b findings-map: $pass pass, $fail fail"
 exit $(if ($fail) { 1 } else { 0 })
