@@ -1,0 +1,13 @@
+index exits 0	static+runtime	1	
+precondition: TAliasHop is indexed as kind='type'	static+runtime	1	
+precondition: the alias row owns a type_ancestors edge to TAliasRoot	static+runtime	1	
+CASE A: TAliasChild --of TAliasRoot is True	static+runtime	1	
+CASE A2: TAliasLeaf --of TAliasRoot is True (one level deeper)	static+runtime	1	
+CASE B: TAliasChild --of TAliasHop STAYS True (the written alias name)	static+runtime	1	
+CASE B: the ancestor list still CONTAINS the name TAliasHop	static+runtime	1	
+P: TAliasChild --of TAliasBase is True	static+runtime	1	
+N1: TAliasChild --of TStrongHop is False (a strong alias is a distinct type)	static+runtime	1	
+N2: TAliasChild --of TNoSuchAncestor is False	static+runtime	1	
+S1: no ancestor name is listed twice	static+runtime	1	
+S2: the TAliasHop row carries resolved_name=TAliasRoot	static+runtime	1	
+S2: a plain resolved class row carries an EMPTY resolved_name	static+runtime	1	

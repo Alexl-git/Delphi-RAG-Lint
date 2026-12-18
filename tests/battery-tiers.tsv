@@ -105,19 +105,9 @@ tests/autofix/run_missing_doc_fix.ps1	release	default: fast (12.1 s)	12.1
 tests/autofix/run_store_fixes.ps1	weekly	rule slow: 49.8 s >= 20 s	49.8
 tests/autofix/run_v151_wid_scm_fixers.ps1	release	default: fast (4.5 s)	4.5
 tests/autofix/v151-FIX-OLD/run_v151_FIX-OLD_fixers.ps1	weekly	rule realdb: needs a real project or library DB	98.9
-tests/autotest/run_absolute_aliasing.ps1	release	default: fast (3.4 s)	3.4
-tests/autotest/run_addr_of_is_a_definition.ps1	release	default: fast (2.6 s)	2.6
-tests/autotest/run_alias_receiver_edges.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_alias_rhs_refs.ps1	release	default: fast (2.8 s)	2.8
-tests/autotest/run_allow_doc_comment_anchor.ps1	release	default: fast (8.1 s)	8.1
-tests/autotest/run_allow_metric_anchor_parity.ps1	weekly	rule slow: 20.5 s >= 20 s	20.5
-tests/autotest/run_allow_metric_late_routine.ps1	release	default: fast (6.1 s)	6.1
 tests/autotest/run_allow_supersedes_marker.ps1	release	default: fast (7.2 s)	7.2
-tests/autotest/run_allow_two_markers.ps1	release	default: fast (1.2 s)	1.2
 tests/autotest/run_ambiguous_unit_long_receiver.ps1	release	default: fast (2.4 s)	2.4
-tests/autotest/run_ancestor_not_in_project.ps1	release	default: fast (3.1 s)	3.1
-tests/autotest/run_ancestors_alias_target_name.ps1	release	default: fast (4.9 s)	4.9
-tests/autotest/run_ancestry_routine_local.ps1	release	default: fast (3.3 s)	3.3
 tests/autotest/run_anon_method_rhs_write_ref.ps1	release	default: fast (1.9 s)	1.9
 tests/autotest/run_ansi_identifier_stored.ps1	release	default: fast (1.9 s)	1.9
 tests/autotest/run_apply_batch_gaps.ps1	release	default: fast (3.6 s)	3.6

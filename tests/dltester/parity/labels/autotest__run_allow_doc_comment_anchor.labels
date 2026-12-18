@@ -1,0 +1,14 @@
+SANITY: lint-all reports doc-drift on Wrong at its /// line 11	static+runtime	1	
+SANITY: lint-all reports doc-drift on Wrong2 at its /// line 15	static+runtime	1	
+A: allow on the /// line exits 0	static+runtime	1	
+B: doc-comment line 11 byte-identical	static+runtime	1	
+B: doc-comment line 12 byte-identical	static+runtime	1	
+B: the marker is on the declaration line 13	static+runtime	1	
+B: nothing else changed (line count)	static+runtime	1	
+C: lint-all: no doc-drift left on Wrong	static+runtime	1	
+C: lint-all: the marker is neither unused nor stale	static+runtime	1	
+D: POSITIVE CONTROL Wrong2 still reports doc-drift at line 15	static+runtime	1	
+E: lint <file> --project-rules: no doc-drift on Wrong	static+runtime	1	
+E: lint <file> --project-rules: Wrong2 still reports	static+runtime	1	
+F: CONTROL a blank line is still refused (exit 1)	static+runtime	1	
+F: ... and the file is untouched	static+runtime	1	
