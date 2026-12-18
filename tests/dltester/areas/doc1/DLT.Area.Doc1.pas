@@ -21,6 +21,7 @@ uses
   DLT.Doc1.ExceptionRaiseShapes,  // dl:ok unused-unit-in-uses@caac -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the units initialization (DUnitX fixture registration)
   DLT.Doc1.ExceptionReraiseVar,  // dl:ok unused-unit-in-uses@ec53 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the units initialization (DUnitX fixture registration)
   DLT.Doc1.ExceptionTransitiveCaught,  // dl:ok unused-unit-in-uses@8e41 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the units initialization (DUnitX fixture registration)
+  DLT.Doc1.Fixpoint,
   DLT.Doc1.Generate,  // dl:ok unused-unit-in-uses@a102 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the units initialization (DUnitX fixture registration)
   DLT.Doc1.Idempotent,  // dl:ok unused-unit-in-uses@0124 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the units initialization (DUnitX fixture registration)
   DLT.Doc1.IdempotentUnit,  // dl:ok unused-unit-in-uses@07b6 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the units initialization (DUnitX fixture registration)

@@ -1234,7 +1234,30 @@ begin
            and CommentLinesEqual(NormalizeCommentLines(PureStored), NormalizeCommentLines(PureFresh))
            and CommentLinesIndentEqual(RawCommentLines(PureStored), RawCommentLines(PureFresh));
 end;
-class function TDocumenter.BuildForSymbol(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cyclomatic-complexity@c9ac, method-too-long@4a60, too-many-exit-points@4df8, too-many-parameters@4df8 -- REVIEWED 2026-11-22 SLZ-S07: cyclomatic-complexity measured cyclomatic complexity 35 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 565 lines (max 250), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); too-many-exit-points measured 10 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); too-many-parameters measured 10 parameters (max 7), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 call, ReconcileWiring (Q21); deferral stands
+
+{ 1.70 SMALLROWS: a rendered /// comment as the next run reads it back -- every line without its
+  indent and `///`, joined by line breaks -- so TSharedFacts can judge (and reconcile against) the
+  block this run is about to write. Only the fenced body is read from it (StoredBlockBody). }
+function RenderedAsStoredRemarks(const AComment: string): string;
+const
+  DOC_SLASHES = '///';
+var
+  Sb: TStringBuilder;
+begin
+  Sb:= TStringBuilder.Create;
+  try
+    for var Line in AComment.Split([#13#10, #10]) do
+    begin
+      var T: string:= TrimLeft(Line);
+      if T.StartsWith(DOC_SLASHES) then Delete(T, 1, Length(DOC_SLASHES));
+      Sb.AppendLine(T);
+    end;
+    Result:= Sb.ToString;
+  finally
+    Sb.Free;
+  end;
+end;
+class function TDocumenter.BuildForSymbol(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cyclomatic-complexity@c9ac, method-too-long@241c, too-many-exit-points@4df8, too-many-parameters@4df8 -- REVIEWED 2026-11-22 SLZ-S07: cyclomatic-complexity measured cyclomatic complexity 35 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 590 lines (max 250; 565 before 1.70 SMALLROWS added the one-pass doc fixpoint re-render), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); too-many-exit-points measured 10 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); too-many-parameters measured 10 parameters (max 7), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 call, ReconcileWiring (Q21); deferral stands
   const AHandles: TDocHandlesOptions;
   AIncludeSeeAlso: Boolean; AIncludeSince: Boolean; const ABaseDir: string;
   const AExtraStores: TArray<ISymbolStore>; AMaxReturnCases: Integer; AMaxCallers: Integer;
@@ -1334,10 +1357,10 @@ begin
   { v(2026-09-23): a block reconciled across projects is built from WHOLE
     inbound lists -- TDocDrift.Analyze asks the same question for the same
     block, so the checker and the writer never compare a window with a list. }
+  var WholeLists: Boolean:= TSharedFacts.WantsWholeInboundLists(
+                              TSharedFacts.StoredBlockBody(Existing.Remarks), AStore, Path);
   Facts := TDocFactsBuilder.Build(AStore, ASym, AHandles, AIncludeSeeAlso, AIncludeSince, ABaseDir, AExtraStores, AMaxReturnCases, AMaxCallers,
-                                  {AIncludeCalleeRaises=}True,
-                                  TSharedFacts.WantsWholeInboundLists(
-                                    TSharedFacts.StoredBlockBody(Existing.Remarks), AStore, Path));
+                                  {AIncludeCalleeRaises=}True, WholeLists);
   { Q21 (1.54.1): the DI registrations of the other projects that compile this
     unit are put back BEFORE the render, so a block whose only fact is another
     project's registration renders at all. TDocDrift.Analyze does the same. }
@@ -1483,6 +1506,27 @@ begin
     two more parameters to reach one line would put a store dependency through
     the whole rendering layer. }
   Merged:= TSharedFacts.MergeInboundFacts(Merged, Existing.Remarks, AStore, Path);
+
+  { 1.70 SMALLROWS (doc-drift fixpoint): participation is decided on the STORED block, so a
+    block that does not take part yet -- none stored, or one whose entries this index vouches
+    for -- is rendered capped and untagged. When the block about to be WRITTEN would take part
+    (an entry this build may hide in an inactive branch), the next run reads it back, renders
+    the lists whole, tags them and rewrites it: pass 2 was never a fixed point (ORM3
+    MStreams.TABZMemoryStream.Read, 93 -> 2,583 doc-drift after one autodoc round). So that
+    second run is made HERE: rebuild with whole lists and reconcile against the block this
+    run would otherwise have written -- exactly what the next run would do. }
+  if (Merged <> '') and not WholeLists then
+  begin
+    var Rendered: string:= RenderedAsStoredRemarks(Merged);
+    if TSharedFacts.WantsWholeInboundLists(TSharedFacts.StoredBlockBody(Rendered), AStore, Path) then
+    begin
+      Facts:= TDocFactsBuilder.Build(AStore, ASym, AHandles, AIncludeSeeAlso, AIncludeSince, ABaseDir, AExtraStores,
+                                     AMaxReturnCases, AMaxCallers, {AIncludeCalleeRaises=}True, {AWholeInboundLists=}True);
+      Facts.Wiring:= ReconcileWiring(Facts.Wiring, TSharedFacts.StoredBlockBody(Existing.Remarks), AStore, Path);
+      Merged:= TDocRegions.MergeComment(Existing, SigParams, Facts, HasRet, Prefix, AComplexityMin, ExistingHasAnyTag);
+      Merged:= TSharedFacts.MergeInboundFacts(Merged, Rendered, AStore, Path);
+    end;
+  end;
 
   { v(1.31.5, B-07): the legacy `Pure` line survives a regeneration made for
     ANY other reason, unless `--migrate-pure` asks for the migration or the
