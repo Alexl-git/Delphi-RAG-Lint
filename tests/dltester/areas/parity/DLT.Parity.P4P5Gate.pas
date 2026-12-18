@@ -27,6 +27,8 @@ type
     [Test] procedure P4NoSpawnFails;
     /// <summary>P4: a provider test's cases share the fixture-setup spawn (booked to the first case); the spawns are summed over the test's lines, all-zero still fails once.</summary>
     [Test] procedure P4ProviderCasesSumSpawns;
+    /// <summary>Harness booking: every test of a fixture carries the engine work of its [SetupFixture], not only the first (TDLRunLogger.BookedCount).</summary>
+    [Test] procedure SetupSpawnBookedToEveryTest;
     /// <summary>P4 RED: an exe row with no exe-mode line fails; an in-process run's lines are no evidence.</summary>
     [Test] procedure P4MissingEvidenceFails;
     /// <summary>P4: mode none is exempt; an unknown mode fails.</summary>
@@ -57,6 +59,7 @@ uses
   DLT.Paths,
   DLT.Temp,
   DLT.Results,
+  DLT.RunLogger,
   DLT.Parity.P4P5;  // dl:ok uses-global-census@73b0 -- REVIEWED 2026-12-09 GATE-B: the rule tests read the four mode / kind constants they plant
 
 const
@@ -129,6 +132,18 @@ begin
     ResultsLine(RUN_EXE, TEST_A + '.CaseTwo', '0', '0')]);
   Assert.AreEqual(1, Integer(Length(V)), Joined(V));
   Assert.Contains(V[0], 'engine_spawns=0');
+end;
+
+procedure TParityP4P5Tests.SetupSpawnBookedToEveryTest;
+begin
+  // the first test already holds the setup delta in its own count: nothing is added twice
+  Assert.AreEqual(Int64(3), TDLRunLogger.BookedCount(3, 2, True));
+  // a later test that spawned nothing itself still shows the fixture's setup spawn
+  Assert.AreEqual(Int64(2), TDLRunLogger.BookedCount(0, 2, False));
+  // its own spawns add to the setup's
+  Assert.AreEqual(Int64(5), TDLRunLogger.BookedCount(3, 2, False));
+  // RED control: a fixture whose setup spawned nothing books nothing extra
+  Assert.AreEqual(Int64(0), TDLRunLogger.BookedCount(0, 0, False));
 end;
 
 procedure TParityP4P5Tests.P4MissingEvidenceFails;

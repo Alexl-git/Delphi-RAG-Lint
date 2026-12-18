@@ -4,7 +4,7 @@ unit DLT.RunLogger;
 /// temp scopes (DLT.Temp), the shared results file (DLT.Results) and progress on request
 /// (DLT.Progress).</summary>
 /// <remarks>Per test: OnBeginTest opens the temp test scope, marks the current test and snapshots the
-/// DLT.Process spawn and DLT.Engine in-process counters (DTEST-PARITY P4: the line carries their deltas; the first test of a fixture also carries those of its [SetupFixture]);
+/// DLT.Process spawn and DLT.Engine in-process counters (DTEST-PARITY P4: the line carries their deltas; every test of a fixture also carries those of its [SetupFixture], BookedCount);
 /// OnEndTest writes the results line, then -- in a finally -- closes the temp scope
 /// (folders deleted on PASS and on FAIL) and rewrites progress.json. Per fixture the
 /// same for [SetupFixture] folders. A `stop` request is honoured after the test in
@@ -36,6 +36,9 @@ type
     FFixSpawns0: Int64;
     FFixInProc0: Int64;
     FFirstInFixture: Boolean;
+    FTestIsFirst: Boolean;
+    FSetupSpawns: Int64;
+    FSetupInProc: Int64;
     FPass: Integer;
     FFail: Integer;
     FSkip: Integer;
@@ -57,6 +60,12 @@ type
     /// <returns>pMessage unchanged when pUndeleted is empty; else pMessage, ` | ` when it is not
     /// empty, then `undeleted: ` and the notes joined by `; `.</returns>
     class function WithUndeleted(const pMessage: string; const pUndeleted: TArray<string>): string;
+    /// <summary>The engine_spawns / engine_inproc figure of a results line: the test's own delta plus, for every test after the first of its fixture, what the fixture's [SetupFixture] did.</summary>
+    /// <param name="pOwn">The counter delta since the test began (for the first test it already includes the setup's).</param>
+    /// <param name="pSetup">The counter delta of the fixture's [SetupFixture].</param>
+    /// <param name="pFirst">True for the first test of the fixture.</param>
+    /// <returns>pOwn for the first test; pOwn + pSetup for any later one (a test reads what the setup produced, so P4 sees the engine use).</returns>
+    class function BookedCount(pOwn, pSetup: Int64; pFirst: Boolean): Int64;
     /// <summary>The stderr line that announces a skipped test: DLT_SKIP_PREFIX, the name as the NUnit XML readers build it, a tab, the reason.</summary>
     /// <param name="pFixture">Fixture name.</param>
     /// <param name="pTest">Test (case) name, with or without the fixture in front.</param>
@@ -140,6 +149,11 @@ begin
   if (Cats <> nil) and (Cats.Count > 0) then Result:= Cats.Items[0];
 end;
 
+class function TDLRunLogger.BookedCount(pOwn, pSetup: Int64; pFirst: Boolean): Int64;
+begin
+  Result:= if pFirst then pOwn else pOwn + pSetup;
+end;
+
 class function TDLRunLogger.WithUndeleted(const pMessage: string; const pUndeleted: TArray<string>): string;
 begin
   Result:= pMessage;
@@ -200,12 +214,16 @@ begin
   begin
     FTestSpawns0:= FFixSpawns0;
     FTestInProc0:= FFixInProc0;
+    FSetupSpawns:= TDLProcess.SpawnCount - FFixSpawns0;
+    FSetupInProc:= TDLEngine.InProcCount - FFixInProc0;
+    FTestIsFirst:= True;
     FFirstInFixture:= False;
   end
   else
   begin
     FTestSpawns0:= TDLProcess.SpawnCount;
     FTestInProc0:= TDLEngine.InProcCount;
+    FTestIsFirst:= False;
   end;
   FTestWatch:= TStopwatch.StartNew;
 end;
@@ -231,7 +249,8 @@ begin
       System.Writeln(ErrOutput, SkipLine(pTest.Test.Fixture.Name, pTest.Test.Name, pTest.Message));
     FResults.TestLine(AreaOf(pTest.Test), pTest.Test.FullName, Outcome, Ms,
       WithUndeleted(pTest.Message, TDLTemp.Run.TakeUndeleted),
-      TDLProcess.SpawnCount - FTestSpawns0, TDLEngine.InProcCount - FTestInProc0);
+      BookedCount(TDLProcess.SpawnCount - FTestSpawns0, FSetupSpawns, FTestIsFirst),
+      BookedCount(TDLEngine.InProcCount - FTestInProc0, FSetupInProc, FTestIsFirst));
   finally
     try
       TDLTemp.Run.LeaveTest(Outcome = doFail);
