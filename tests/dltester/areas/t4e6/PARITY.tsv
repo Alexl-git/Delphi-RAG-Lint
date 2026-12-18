@@ -1,0 +1,73 @@
+autotest__run_config_save_guard	ConfigSaveHarness.dpr builds (Win64)	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	fixture: good.json differs from bad-leaf.json	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	A: LOADERR names sqlOnlyMS	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	A: SAVED=0	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	A: REASON starts "Not saved:"	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	A: file bytes unchanged	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	B: LOADERR non-empty	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	B: SAVED=0	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	B: file bytes unchanged	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	C: LOADERR empty	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	C: SECTIONS=2	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	C: SAVED=1	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	C: saved file re-loads cleanly with 2 sections	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	E: setup -- the file does not exist	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	E: LOADERR empty	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	E: SAVED=1	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	E: the file now exists	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	E: the created file re-loads with LOADERR empty	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	F: setup -- the folder does not exist	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	F: LOADERR names the folder condition	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	F: LOADERR starts with the file path	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	F: SAVED=0	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	F: REASON starts "Not saved:"	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	F: the folder still does not exist	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	F: the file still does not exist	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	I control: the engine merge DOES see the local section from that start dir	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	I: target is <exeDir>\drag-lint.json	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	I: loads EMPTY (no merge)	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	I: SAVED=1	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	I: the new global file holds none of the local sections	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	I: nothing was edited, so the new file holds no key at all (no zeroed docs block)	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	I: the local file is unchanged	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	J: SAVED=1	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	J: "_comment" survives	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	J: "scan" survives	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	J: settings.futureKnob survives	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	J: section "_note" survives	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	J: an unchanged Save is JSON-equal to the file it loaded	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	K: SAVED=1	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	K: the edit is written (settings.maxJobs=5)	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	K: unmodelled keys survive the edit	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	K: no defaulted key is added (no "docs", no settings.defaultPlatform, no section sqlOnlyMS)	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	L: SAVED=1	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	L: the added section is written	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	L: the untouched sections keep their "_note"	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	L: unmodelled top-level keys survive	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	M: SAVED=1	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	M: the deleted section is gone	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	M: the other section keeps its "_note"	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	N: SAVED=1	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	N: a local-style file keeps exactly its own top-level keys	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	D: src\config writes only through Config.ManifestSession	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	D control: injection applied to the copy	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	D control: a direct TManifestIO.Save in btnReloadClick is caught	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	GUI: drag-lint-config.dproj builds into the work dir	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	G: load-error dialog shown	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	G: load-error dialog (<*>) closes	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	G: main form (TMainForm) found	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	G: Save button found	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	G: Save is DISABLED while the file did not load	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	G: clicking Save anyway leaves the file unchanged	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	G: Indexes frame page control (3 tabs) found	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	G: Build All button found	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	G: no engine resolvable beside the work-dir GUI (Build cannot run one)	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	G: Build on an unloaded file SAYS it did not save	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	G: Build (autosave) leaves the file unchanged	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	G: Reload button found	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	G: after the fix + Reload, Save is ENABLED	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	G: Reload of the fixed file raises no dialog	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	H: main form (TMainForm) found	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	H: no dialog within 3 s on a good file	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	H: Save button found	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check
+autotest__run_config_save_guard	H: Save is ENABLED on a file that loaded	TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	exe	check-for-check

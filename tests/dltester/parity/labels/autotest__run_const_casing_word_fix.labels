@@ -1,0 +1,5 @@
+P1 premise: the three bad names are findings (lines 6, 7, 8), StationName is not	static+runtime	1	
+W1 StationType_Operator -> StationTypeOperator, declaration AND use	static+runtime	1	
+W2 wrStr -> WrStr	static+runtime	1	
+C1 Station_Name -> STATION_NAME: the PascalCase name StationName ALREADY EXISTS (index check)	static+runtime	1	
+C2 ... and the existing StationName is untouched	static+runtime	1	

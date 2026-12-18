@@ -3,7 +3,7 @@ unit DLT.T2c2.ContextMemberSurfaceLean;
 /// <summary>`context` on a METHOD target keeps the owner's Class surface lean: every member signature is listed, but the
 /// other members' `///` docs, `//` notes and the target's own `///` line are not; a TYPE target keeps the
 /// member docs, --full-surface keeps them for every target, and the target's own doc stays in ## Doc.</summary>
-/// <remarks>Twin of tests\autotest\run_context_member_surface_lean.ps1 (8 checks -> 8 tests, same
+/// <remarks>Twin of tests\autotest\run_context_member_surface_lean.ps1 (9 checks -> 9 tests, same
 /// expectations). Category t2c2.</remarks>
 
 interface
@@ -17,6 +17,7 @@ type
   [Category('t2c2')]
   TDLT2c2ContextMemberSurfaceLeanTest = class
   strict private
+    FDb: string;
     FBundle: string;
     FSurface: string;
     FTypeSurface: string;
@@ -24,6 +25,8 @@ type
   public
     /// <summary>Writes and indexes the fixture and builds the four bundles.</summary>
     [SetupFixture] procedure SetupFixture;
+    /// <summary>V the fixture index was built.</summary>
+    [Test] procedure FixtureIndexBuilt;
     /// <summary>V the method target has a Class surface section.</summary>
     [Test] procedure MethodTargetHasSurface;
     /// <summary>T1 the other members' /// prose is not in the surface.</summary>
@@ -90,11 +93,17 @@ begin
   var Dir: string:= TC2.NewDir('ContextMemberSurfaceLean', Src);
   TC2.Put(Src, 'uLean.pas', UNIT_TEXT);
   var Db: string:= TPath.Combine(Dir, 'fx.sqlite');
+  FDb:= Db;
   TC2.Index(Src, Db, Dir);
   FBundle:= TC2.Ctx(Db, 'modify uLean.TWorker.One', [], Dir).StdOut;
   FSurface:= TC2.Section(FBundle, 'Class surface', False);
   FTypeSurface:= TC2.Section(TC2.Ctx(Db, 'modify uLean.TWorker', [], Dir).StdOut, 'Class surface', False);
   FFullSurface:= TC2.Section(TC2.Ctx(Db, 'modify uLean.TWorker.One', ['--full-surface'], Dir).StdOut, 'Class surface', False);
+end;
+
+procedure TDLT2c2ContextMemberSurfaceLeanTest.FixtureIndexBuilt;
+begin
+  Assert.IsTrue(TFile.Exists(FDb), FDb);
 end;
 
 procedure TDLT2c2ContextMemberSurfaceLeanTest.MethodTargetHasSurface;

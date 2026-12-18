@@ -1,0 +1,9 @@
+V the fixture index was built	static+runtime	1	
+V the method target has a Class surface section	static+runtime	1	
+T1 method target: the other members' /// prose is NOT in the surface	static+runtime	1	
+T2 method target: a // note line is NOT in the surface	static+runtime	1	
+T3 method target: its own /// line is NOT repeated in the surface	static+runtime	1	
+C1 CONTROL every member signature is still listed	static+runtime	1	
+C2 CONTROL the target's own doc is still in ## Doc	static+runtime	1	
+C3 CONTROL a TYPE target keeps the member docs	static+runtime	1	
+C4 CONTROL --full-surface keeps the member docs	static+runtime	1	

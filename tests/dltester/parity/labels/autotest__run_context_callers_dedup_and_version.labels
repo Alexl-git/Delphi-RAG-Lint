@@ -1,0 +1,11 @@
+V fixture index A was built	static+runtime	1	
+V fixture index B was built	static+runtime	1	
+V the fixture holds more than one ref at the single call site (got <*>)	static+runtime	1	
+T1 a single call site is listed ONCE: Callers (1)	static+runtime	1	
+T1b and exactly one caller line is printed	static+runtime	1	
+P1 POSITIVE CONTROL two distinct sites give Callers (2)	static+runtime	1	
+P1b and the two lines name two different positions	static+runtime	1	
+P2 --max-callers 1 prints exactly one caller line	static+runtime	1	
+V --version printed a version number	static+runtime	1	
+T2 the bundle header names the running engine (v<*>)	static+runtime	1	
+T2b the header no longer claims v0.18	static+runtime	1	

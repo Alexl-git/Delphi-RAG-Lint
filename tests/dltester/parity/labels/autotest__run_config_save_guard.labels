@@ -1,0 +1,73 @@
+ConfigSaveHarness.dpr builds (Win64)	static+runtime	1	
+fixture: good.json differs from bad-leaf.json	static+runtime	1	
+A: LOADERR names sqlOnlyMS	static+runtime	1	
+A: SAVED=0	static+runtime	1	
+A: REASON starts "Not saved:"	static+runtime	1	
+A: file bytes unchanged	static+runtime	1	
+B: LOADERR non-empty	static+runtime	1	
+B: SAVED=0	static+runtime	1	
+B: file bytes unchanged	static+runtime	1	
+C: LOADERR empty	static+runtime	1	
+C: SECTIONS=2	static+runtime	1	
+C: SAVED=1	static+runtime	1	
+C: saved file re-loads cleanly with 2 sections	static+runtime	1	
+E: setup -- the file does not exist	static+runtime	1	
+E: LOADERR empty	static+runtime	1	
+E: SAVED=1	static+runtime	1	
+E: the file now exists	static+runtime	1	
+E: the created file re-loads with LOADERR empty	static+runtime	1	
+F: setup -- the folder does not exist	static+runtime	1	
+F: LOADERR names the folder condition	static+runtime	1	
+F: LOADERR starts with the file path	static+runtime	1	
+F: SAVED=0	static+runtime	1	
+F: REASON starts "Not saved:"	static+runtime	1	
+F: the folder still does not exist	static+runtime	1	
+F: the file still does not exist	static+runtime	1	
+I control: the engine merge DOES see the local section from that start dir	static+runtime	1	
+I: target is <exeDir>\drag-lint.json	static+runtime	1	
+I: loads EMPTY (no merge)	static+runtime	1	
+I: SAVED=1	static+runtime	1	
+I: the new global file holds none of the local sections	static+runtime	1	
+I: nothing was edited, so the new file holds no key at all (no zeroed docs block)	static+runtime	1	
+I: the local file is unchanged	static+runtime	1	
+J: SAVED=1	static+runtime	1	
+J: "_comment" survives	static+runtime	1	
+J: "scan" survives	static+runtime	1	
+J: settings.futureKnob survives	static+runtime	1	
+J: section "_note" survives	static+runtime	1	
+J: an unchanged Save is JSON-equal to the file it loaded	static+runtime	1	
+K: SAVED=1	static+runtime	1	
+K: the edit is written (settings.maxJobs=5)	static+runtime	1	
+K: unmodelled keys survive the edit	static+runtime	1	
+K: no defaulted key is added (no "docs", no settings.defaultPlatform, no section sqlOnlyMS)	static+runtime	1	
+L: SAVED=1	static+runtime	1	
+L: the added section is written	static+runtime	1	
+L: the untouched sections keep their "_note"	static+runtime	1	
+L: unmodelled top-level keys survive	static+runtime	1	
+M: SAVED=1	static+runtime	1	
+M: the deleted section is gone	static+runtime	1	
+M: the other section keeps its "_note"	static+runtime	1	
+N: SAVED=1	static+runtime	1	
+N: a local-style file keeps exactly its own top-level keys	static+runtime	1	
+D: src\config writes only through Config.ManifestSession	static+runtime	1	
+D control: injection applied to the copy	static+runtime	1	
+D control: a direct TManifestIO.Save in btnReloadClick is caught	static+runtime	1	
+GUI: drag-lint-config.dproj builds into the work dir	static+runtime	1	
+G: load-error dialog shown	static+runtime	1	
+G: load-error dialog (<*>) closes	static+runtime	1	
+G: main form (TMainForm) found	static+runtime	1	
+G: Save button found	static+runtime	1	
+G: Save is DISABLED while the file did not load	static+runtime	1	
+G: clicking Save anyway leaves the file unchanged	static+runtime	1	
+G: Indexes frame page control (3 tabs) found	static+runtime	1	
+G: Build All button found	static+runtime	1	
+G: no engine resolvable beside the work-dir GUI (Build cannot run one)	static+runtime	1	
+G: Build on an unloaded file SAYS it did not save	static+runtime	1	
+G: Build (autosave) leaves the file unchanged	static+runtime	1	
+G: Reload button found	static+runtime	1	
+G: after the fix + Reload, Save is ENABLED	static+runtime	1	
+G: Reload of the fixed file raises no dialog	static+runtime	1	
+H: main form (TMainForm) found	static+runtime	1	
+H: no dialog within 3 s on a good file	static+runtime	1	
+H: Save button found	static+runtime	1	
+H: Save is ENABLED on a file that loaded	static+runtime	1	

@@ -1,0 +1,9 @@
+V the fixture index was built	static+runtime	1	
+V2 the surface section exists	static+runtime	1	
+S1 capped: docs of omitted members are dropped	static+runtime	1	
+S2 capped: docs of kept members stay	static+runtime	1	
+S4 declarations of omitted members stay	static+runtime	1	
+S3 a focus word keeps that member doc	static+runtime	1	
+C1 CONTROL uncapped keeps every doc	static+runtime	1	
+C2 CONTROL a small type keeps its docs	static+runtime	1	
+C3 CONTROL --full-surface keeps every doc	static+runtime	1	

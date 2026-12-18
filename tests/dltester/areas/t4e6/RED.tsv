@@ -1,0 +1,1 @@
+TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [A: SAVED=0 failed: SAVED='1'] (8 of 73 cases of the fixture red)

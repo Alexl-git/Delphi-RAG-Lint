@@ -1,14 +1,14 @@
-run_confusable_identifier.ps1 -> DLT.T2c2.ConfusableIdentifier
-run_const_casing_word_fix.ps1 -> DLT.T2c2.ConstCasingWordFix
-run_const_type_position_refs.ps1 -> DLT.T2c2.ConstTypePositionRefs
-run_consumer_contract.ps1 -> DLT.T2c2.ConsumerContract
-run_context_bare_name_body.ps1 -> DLT.T2c2.ContextBareNameBody
-run_context_callers_dedup_and_version.ps1 -> DLT.T2c2.ContextCallersDedupAndVersion
-run_context_callers_scoped_to_target.ps1 -> DLT.T2c2.ContextCallersScopedToTarget
-run_context_capped_surface_docs.ps1 -> DLT.T2c2.ContextCappedSurfaceDocs
-run_context_class_qualified_name.ps1 -> DLT.T2c2.ContextClassQualifiedName
-run_context_header_version.ps1 -> DLT.T2c2.ContextHeaderVersion
-run_context_member_surface_lean.ps1 -> DLT.T2c2.ContextMemberSurfaceLean
+run_confusable_identifier.ps1 -> DLT.T2c2.ConfusableIdentifier DELETED 1.70 TESTCONVAB (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 6 of 8)
+run_const_casing_word_fix.ps1 -> DLT.T2c2.ConstCasingWordFix DELETED 1.70 TESTCONVAB (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 5)
+run_const_type_position_refs.ps1 -> DLT.T2c2.ConstTypePositionRefs DELETED 1.70 TESTCONVAB (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 20 of 20)
+run_consumer_contract.ps1 -> DLT.T2c2.ConsumerContract DELETED 1.70 TESTCONVAB (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 17 of 21)
+run_context_bare_name_body.ps1 -> DLT.T2c2.ContextBareNameBody DELETED 1.70 TESTCONVAB (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 6 of 7)
+run_context_callers_dedup_and_version.ps1 -> DLT.T2c2.ContextCallersDedupAndVersion DELETED 1.70 TESTCONVAB (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 10 of 11)
+run_context_callers_scoped_to_target.ps1 -> DLT.T2c2.ContextCallersScopedToTarget DELETED 1.70 TESTCONVAB (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 9)
+run_context_capped_surface_docs.ps1 -> DLT.T2c2.ContextCappedSurfaceDocs DELETED 1.70 TESTCONVAB (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 8 of 9)
+run_context_class_qualified_name.ps1 -> DLT.T2c2.ContextClassQualifiedName DELETED 1.70 TESTCONVAB (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 12 of 13)
+run_context_header_version.ps1 -> DLT.T2c2.ContextHeaderVersion DELETED 1.70 TESTCONVAB (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 2 of 2)
+run_context_member_surface_lean.ps1 -> DLT.T2c2.ContextMemberSurfaceLean DELETED 1.70 TESTCONVAB (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 6 of 9)
 run_context_record_surface.ps1 -> DLT.T2c2.ContextRecordSurface
 run_context_stale_anchor.ps1 -> DLT.T2c2.ContextStaleAnchor
 run_context_type_body_cap.ps1 -> DLT.T2c2.ContextTypeBodyCap
@@ -16,7 +16,7 @@ run_context_type_surface.ps1 -> DLT.T2c2.ContextTypeSurface
 run_context_via_callers_guard.ps1 -> DLT.T2c2.ContextViaCallersGuard
 
 SKIPPED (not twinned)
-run_config_save_guard.ps1 -- GUI: drives the Config GUI exe via Start-Process and user32 control reads (no in-process route).
+run_config_save_guard.ps1 -- GUI harness; twinned in areas\t4e6 (DLT.T4e6.ConfigSaveGuard), DELETED 1.70 TESTCONVAB.
 run_const_and_type_detail_guard.ps1 -- lsp: pins the LSP completion `detail` over a spawned `lsp` process with framed stdio.
 run_context_library_calls.ps1 -- library-db: needs --library-db / a manifest library section on an engine COPY (platform-library path).
 run_control_channel_guard.ps1 -- lsp / named pipe / shutdown: spawns `lsp`, reads the \\.\pipe DACL, stands the engine down. DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)

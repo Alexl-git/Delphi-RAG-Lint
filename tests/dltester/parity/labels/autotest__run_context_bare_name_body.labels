@@ -1,0 +1,7 @@
+V the fixture index was built	static+runtime	1	
+P1 POSITIVE CONTROL the QUALIFIED name produces an Impl slice	static+runtime	1	
+P2 POSITIVE CONTROL the qualified bundle contains the routine BODY, not just its header	static+runtime	1	
+T1 a RESOLVING bare name produces an Impl slice	static+runtime	1	
+T2 the bare bundle carries the same routine body as the qualified one	static+runtime	1	
+T2b the bare bundle still reports the RESOLVED qualified name in its header	static+runtime	1	
+T3 an AMBIGUOUS bare name still resolves to NOTHING (no confidently-wrong bundle)	static+runtime	1	

@@ -1,0 +1,20 @@
+HAZARD: array bound in a type decl	static+runtime	1	
+HAZARD: array bound in a RECORD field	static+runtime	1	
+HAZARD: array bound in a CLASS field	static+runtime	1	
+HAZARD: array bound in a typed var	static+runtime	1	
+HAZARD: string [N] length	static+runtime	1	
+HAZARD: subrange bound	static+runtime	1	
+HAZARD: expression bound, lhs	static+runtime	1	
+HAZARD: expression bound, rhs	static+runtime	1	
+CONTROL: const in another const initialiser	static+runtime	1	
+CONTROL: ordinary expression read	static+runtime	1	
+CONTROL: case label	static+runtime	1	
+HAZARD: element type under declType	static+runtime	1	
+HAZARD: element type under declVar	static+runtime	1	
+HAZARD: array INDEX type name	static+runtime	1	
+the new element-type ref is a type_use	static+runtime	1	
+CONTROL: element type under a record FIELD is emitted	static+runtime	1	
+and is emitted EXACTLY ONCE	static+runtime	1	
+a type-position const read is kind=read	static+runtime	1	
+a string [N] length is not a call site	static+runtime	1	
+an element type is not a call site	static+runtime	1	

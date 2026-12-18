@@ -4,7 +4,7 @@ run_coherence.ps1	DLT.T4e6.Coherence	13
 run_comment_facts_parity.ps1	DLT.T4e6.CommentFactsParity	5
 run_completion_text_guard.ps1	DLT.T4e6.CompletionTextGuard	16
 run_config_build.ps1	DLT.T4e6.ConfigBuild	3
-run_config_save_guard.ps1	DLT.T4e6.ConfigSaveGuard	73
+run_config_save_guard.ps1	DLT.T4e6.ConfigSaveGuard	73 DELETED 1.70 TESTCONVAB (exe-mode AGREE PASS/PASS 73/73, same engine; RED: Config.ManifestSession load-error guard disabled -> PS and twin fail the same 8 checks in the same places)
 run_convert_apply_inherited_retype.ps1	DLT.T4e6.ConvertApplyInheritedRetype	55
 run_convert_apply_uses_reconcile.ps1	DLT.T4e6.ConvertApplyUsesReconcile	114
 run_cyclefix_b4_dcc.ps1	DLT.T4e6.CyclefixB4Dcc	44

@@ -1,0 +1,114 @@
+autotest__run_confusable_identifier	R1 the later of two consts differing only by "_" is warned (line 7), naming the first	TDLT2c2ConfusableIdentifierTest.LaterConstWarnedNamingFirst	exe	check-for-check
+autotest__run_confusable_identifier	R2 ... the same for two unit-level vars (line 12)	TDLT2c2ConfusableIdentifierTest.UnitVarsWarned	exe	check-for-check
+autotest__run_confusable_identifier	R3 it is a WARNING	TDLT2c2ConfusableIdentifierTest.AllWarnings	exe	check-for-check
+autotest__run_confusable_identifier	C1 CONTROL: one warning per pair, nothing on the first or the lone const	TDLT2c2ConfusableIdentifierTest.OneWarningPerPair	exe	check-for-check
+autotest__run_confusable_identifier	R4 (T-06) two locals of ONE routine (a_b, ab) differing only by "_" are warned (line 18)	TDLT2c2ConfusableIdentifierTest.LocalsOfOneRoutineWarned	exe	check-for-check
+autotest__run_confusable_identifier	C2 CONTROL: locals of DIFFERENT routines (q_r in Q, qr in R) are not compared	TDLT2c2ConfusableIdentifierTest.DifferentRoutinesNotCompared	exe	check-for-check
+autotest__run_confusable_identifier	C3 CONTROL: a local (MaxVal) is not compared with a unit-level var (Max_Val)	TDLT2c2ConfusableIdentifierTest.LocalNotComparedWithUnitLevel	exe	check-for-check
+autotest__run_confusable_identifier	K1 the rule is in the catalog, naming, warning, on by default	TDLT2c2ConfusableIdentifierTest.CatalogEntry	exe	check-for-check
+autotest__run_const_casing_word_fix	P1 premise: the three bad names are findings (lines 6, 7, 8), StationName is not	TDLT2c2ConstCasingWordFixTest.PremiseThreeBadNames	exe	check-for-check
+autotest__run_const_casing_word_fix	W1 StationType_Operator -> StationTypeOperator, declaration AND use	TDLT2c2ConstCasingWordFixTest.UnderscoreWordRenamed	exe	check-for-check
+autotest__run_const_casing_word_fix	W2 wrStr -> WrStr	TDLT2c2ConstCasingWordFixTest.LeadingLowerRenamed	exe	check-for-check
+autotest__run_const_casing_word_fix	C1 Station_Name -> STATION_NAME: the PascalCase name StationName ALREADY EXISTS (index check)	TDLT2c2ConstCasingWordFixTest.FallsToUpperCaseWhenTaken	exe	check-for-check
+autotest__run_const_casing_word_fix	C2 ... and the existing StationName is untouched	TDLT2c2ConstCasingWordFixTest.ExistingNameUntouched	exe	check-for-check
+autotest__run_const_type_position_refs	HAZARD: array bound in a type decl	TDLT2c2ConstTypePositionRefsTest.BoundInTypeDecl	exe	check-for-check
+autotest__run_const_type_position_refs	HAZARD: array bound in a RECORD field	TDLT2c2ConstTypePositionRefsTest.BoundInRecordField	exe	check-for-check
+autotest__run_const_type_position_refs	HAZARD: array bound in a CLASS field	TDLT2c2ConstTypePositionRefsTest.BoundInClassField	exe	check-for-check
+autotest__run_const_type_position_refs	HAZARD: array bound in a typed var	TDLT2c2ConstTypePositionRefsTest.BoundInTypedVar	exe	check-for-check
+autotest__run_const_type_position_refs	HAZARD: string [N] length	TDLT2c2ConstTypePositionRefsTest.StringLength	exe	check-for-check
+autotest__run_const_type_position_refs	HAZARD: subrange bound	TDLT2c2ConstTypePositionRefsTest.SubrangeBound	exe	check-for-check
+autotest__run_const_type_position_refs	HAZARD: expression bound, lhs	TDLT2c2ConstTypePositionRefsTest.ExpressionBoundLhs	exe	check-for-check
+autotest__run_const_type_position_refs	HAZARD: expression bound, rhs	TDLT2c2ConstTypePositionRefsTest.ExpressionBoundRhs	exe	check-for-check
+autotest__run_const_type_position_refs	CONTROL: const in another const initialiser	TDLT2c2ConstTypePositionRefsTest.ControlConstInitialiser	exe	check-for-check
+autotest__run_const_type_position_refs	CONTROL: ordinary expression read	TDLT2c2ConstTypePositionRefsTest.ControlPlainRead	exe	check-for-check
+autotest__run_const_type_position_refs	CONTROL: case label	TDLT2c2ConstTypePositionRefsTest.ControlCaseLabel	exe	check-for-check
+autotest__run_const_type_position_refs	HAZARD: element type under declType	TDLT2c2ConstTypePositionRefsTest.ElementTypeUnderDeclType	exe	check-for-check
+autotest__run_const_type_position_refs	HAZARD: element type under declVar	TDLT2c2ConstTypePositionRefsTest.ElementTypeUnderDeclVar	exe	check-for-check
+autotest__run_const_type_position_refs	HAZARD: array INDEX type name	TDLT2c2ConstTypePositionRefsTest.IndexTypeName	exe	check-for-check
+autotest__run_const_type_position_refs	the new element-type ref is a type_use	TDLT2c2ConstTypePositionRefsTest.ElementTypeRefIsTypeUse	exe	check-for-check
+autotest__run_const_type_position_refs	CONTROL: element type under a record FIELD is emitted	TDLT2c2ConstTypePositionRefsTest.ControlFieldElementTypeEmitted	exe	check-for-check
+autotest__run_const_type_position_refs	and is emitted EXACTLY ONCE	TDLT2c2ConstTypePositionRefsTest.FieldElementTypeExactlyOnce	exe	check-for-check
+autotest__run_const_type_position_refs	a type-position const read is kind=read	TDLT2c2ConstTypePositionRefsTest.ConstReadIsNotCall	exe	check-for-check
+autotest__run_const_type_position_refs	a string [N] length is not a call site	TDLT2c2ConstTypePositionRefsTest.StringLengthNotCall	exe	check-for-check
+autotest__run_const_type_position_refs	an element type is not a call site	TDLT2c2ConstTypePositionRefsTest.ElementTypeNotCall	exe	check-for-check
+autotest__run_consumer_contract	index exits 0	TDLT2c2ConsumerContractTest.IndexExitsZero	exe	check-for-check
+autotest__run_consumer_contract	without --exact, a near-miss DOES get a suggestion	TDLT2c2ConsumerContractTest.NearMissGetsSuggestion	exe	check-for-check
+autotest__run_consumer_contract	and it is labelled match_kind=fuzzy	TDLT2c2ConsumerContractTest.SuggestionLabelledFuzzy	exe	check-for-check
+autotest__run_consumer_contract	with --exact, the same query returns NOTHING	TDLT2c2ConsumerContractTest.ExactSuppressesFuzzy	exe	check-for-check
+autotest__run_consumer_contract	--exact still returns a REAL hit	TDLT2c2ConsumerContractTest.ExactStillFindsRealHit	exe	check-for-check
+autotest__run_consumer_contract	and labels it match_kind=exact	TDLT2c2ConsumerContractTest.ExactHitLabelledExact	exe	check-for-check
+autotest__run_consumer_contract	--name with a DOTTED value resolves	TDLT2c2ConsumerContractTest.DottedNameResolves	exe	check-for-check
+autotest__run_consumer_contract	it is the right symbol	TDLT2c2ConsumerContractTest.DottedNameRightSymbol	exe	check-for-check
+autotest__run_consumer_contract	and it is an EXACT match, not a fuzzy consolation	TDLT2c2ConsumerContractTest.DottedNameIsExact	exe	check-for-check
+autotest__run_consumer_contract	a BARE name still resolves as before	TDLT2c2ConsumerContractTest.BareNameStillResolves	exe	check-for-check
+autotest__run_consumer_contract	surface accepts an ENUM (no longer refuses)	TDLT2c2ConsumerContractTest.SurfaceAcceptsEnum	exe	check-for-check
+autotest__run_consumer_contract	all three members are returned	TDLT2c2ConsumerContractTest.EnumHasThreeMembers	exe	check-for-check
+autotest__run_consumer_contract	in DECLARATION order, with ordinals	TDLT2c2ConsumerContractTest.EnumDeclarationOrder	exe	check-for-check
+autotest__run_consumer_contract	ordinals are 0..N-1	TDLT2c2ConsumerContractTest.EnumOrdinals	exe	check-for-check
+autotest__run_consumer_contract	each member carries its qualified name	TDLT2c2ConsumerContractTest.EnumMemberQualifiedName	exe	check-for-check
+autotest__run_consumer_contract	text mode without --quiet the banner IS emitted (de-vacuates the next checks)	TDLT2c2ConsumerContractTest.TextBannerEmitted	exe	check-for-check
+autotest__run_consumer_contract	text mode with --quiet the banner is GONE	TDLT2c2ConsumerContractTest.TextQuietBannerGone	exe	check-for-check
+autotest__run_consumer_contract	--json alone suppresses the banner (IJSON)	TDLT2c2ConsumerContractTest.JsonSuppressesBanner	exe	check-for-check
+autotest__run_consumer_contract	with --json --quiet the banner is GONE	TDLT2c2ConsumerContractTest.JsonQuietBannerGone	exe	check-for-check
+autotest__run_consumer_contract	stdout alone is valid JSON <*>	TDLT2c2ConsumerContractTest.StdoutJsonWithoutQuiet	exe	check-for-check
+autotest__run_consumer_contract	stdout alone is valid JSON <*>	TDLT2c2ConsumerContractTest.StdoutJsonWithQuiet	exe	check-for-check
+autotest__run_context_bare_name_body	V the fixture index was built	TDLT2c2ContextBareNameBodyTest.IndexBuilt	exe	check-for-check
+autotest__run_context_bare_name_body	P1 POSITIVE CONTROL the QUALIFIED name produces an Impl slice	TDLT2c2ContextBareNameBodyTest.QualifiedHasImplSlice	exe	check-for-check
+autotest__run_context_bare_name_body	P2 POSITIVE CONTROL the qualified bundle contains the routine BODY, not just its header	TDLT2c2ContextBareNameBodyTest.QualifiedHasBody	exe	check-for-check
+autotest__run_context_bare_name_body	T1 a RESOLVING bare name produces an Impl slice	TDLT2c2ContextBareNameBodyTest.BareHasImplSlice	exe	check-for-check
+autotest__run_context_bare_name_body	T2 the bare bundle carries the same routine body as the qualified one	TDLT2c2ContextBareNameBodyTest.BareHasBody	exe	check-for-check
+autotest__run_context_bare_name_body	T2b the bare bundle still reports the RESOLVED qualified name in its header	TDLT2c2ContextBareNameBodyTest.BareHeaderNamesResolvedSymbol	exe	check-for-check
+autotest__run_context_bare_name_body	T3 an AMBIGUOUS bare name still resolves to NOTHING (no confidently-wrong bundle)	TDLT2c2ContextBareNameBodyTest.AmbiguousBareHasNoImplSlice	exe	check-for-check
+autotest__run_context_callers_dedup_and_version	V fixture index A was built	TDLT2c2ContextCallersDedupAndVersionTest.IndexABuilt	exe	check-for-check
+autotest__run_context_callers_dedup_and_version	V fixture index B was built	TDLT2c2ContextCallersDedupAndVersionTest.IndexBBuilt	exe	check-for-check
+autotest__run_context_callers_dedup_and_version	V the fixture holds more than one ref at the single call site (got <*>)	TDLT2c2ContextCallersDedupAndVersionTest.FixtureHasTwoRefsAtOneSite	exe	check-for-check
+autotest__run_context_callers_dedup_and_version	T1 a single call site is listed ONCE: Callers (1)	TDLT2c2ContextCallersDedupAndVersionTest.SingleSiteListedOnce	exe	check-for-check
+autotest__run_context_callers_dedup_and_version	T1b and exactly one caller line is printed	TDLT2c2ContextCallersDedupAndVersionTest.SingleSiteOneLine	exe	check-for-check
+autotest__run_context_callers_dedup_and_version	P1 POSITIVE CONTROL two distinct sites give Callers (2)	TDLT2c2ContextCallersDedupAndVersionTest.TwoSitesTwoCallers	exe	check-for-check
+autotest__run_context_callers_dedup_and_version	P1b and the two lines name two different positions	TDLT2c2ContextCallersDedupAndVersionTest.TwoSitesTwoPositions	exe	check-for-check
+autotest__run_context_callers_dedup_and_version	P2 --max-callers 1 prints exactly one caller line	TDLT2c2ContextCallersDedupAndVersionTest.MaxCallersStillCaps	exe	check-for-check
+autotest__run_context_callers_dedup_and_version	V --version printed a version number	TDLT2c2ContextCallersDedupAndVersionTest.VersionPrinted	exe	check-for-check
+autotest__run_context_callers_dedup_and_version	T2 the bundle header names the running engine (v<*>)	TDLT2c2ContextCallersDedupAndVersionTest.HeaderNamesRunningEngine	exe	check-for-check
+autotest__run_context_callers_dedup_and_version	T2b the header no longer claims v0.18	TDLT2c2ContextCallersDedupAndVersionTest.HeaderNotStale	exe	check-for-check
+autotest__run_context_callers_scoped_to_target	V the fixture index was built	TDLT2c2ContextCallersScopedToTargetTest.IndexBuilt	exe	check-for-check
+autotest__run_context_callers_scoped_to_target	P1 POSITIVE CONTROL TAlpha.Create lists its real call site (uC.pas:18)	TDLT2c2ContextCallersScopedToTargetTest.AlphaCreateListsRealSite	exe	check-for-check
+autotest__run_context_callers_scoped_to_target	P2 POSITIVE CONTROL a non-constructor member keeps its variable-receiver caller (A.Run, uC.pas:21)	TDLT2c2ContextCallersScopedToTargetTest.RunKeepsVariableReceiverCaller	exe	check-for-check
+autotest__run_context_callers_scoped_to_target	P3 POSITIVE CONTROL a class method lists its own qualified call site (TAlpha.Build(1), uC.pas:22)	TDLT2c2ContextCallersScopedToTargetTest.BuildListsQualifiedSite	exe	check-for-check
+autotest__run_context_callers_scoped_to_target	T1 a Create the resolver bound to ANOTHER type (TBeta.Create, uC.pas:19) is not listed	TDLT2c2ContextCallersScopedToTargetTest.OtherTypeCreateNotListed	exe	check-for-check
+autotest__run_context_callers_scoped_to_target	T2 an unresolved Create on a FOREIGN type (TStringList.Create, uC.pas:20) is not listed	TDLT2c2ContextCallersScopedToTargetTest.ForeignTypeCreateNotListed	exe	check-for-check
+autotest__run_context_callers_scoped_to_target	T3 the unbound member-access twin of a call bound to ANOTHER method (TBeta.Build(2), uC.pas:23) is not listed	TDLT2c2ContextCallersScopedToTargetTest.MemberAccessTwinNotListed	exe	check-for-check
+autotest__run_context_callers_scoped_to_target	P4 POSITIVE CONTROL the unit-level Go keeps its bare and unit-qualified sites (uC.pas:24, uC.pas:25)	TDLT2c2ContextCallersScopedToTargetTest.UnitLevelGoKeepsItsSites	exe	check-for-check
+autotest__run_context_callers_scoped_to_target	T4 an unbound value-receiver call (S.Go, uC.pas:26) is not a caller of the unit-level uA.Go	TDLT2c2ContextCallersScopedToTargetTest.ValueReceiverCallNotListed	exe	check-for-check
+autotest__run_context_capped_surface_docs	V the fixture index was built	TDLT2c2ContextCappedSurfaceDocsTest.IndexBuilt	exe	check-for-check
+autotest__run_context_capped_surface_docs	V2 the surface section exists	TDLT2c2ContextCappedSurfaceDocsTest.SurfaceSectionExists	exe	check-for-check
+autotest__run_context_capped_surface_docs	S1 capped: docs of omitted members are dropped	TDLT2c2ContextCappedSurfaceDocsTest.OmittedMemberDocsDropped	exe	check-for-check
+autotest__run_context_capped_surface_docs	S2 capped: docs of kept members stay	TDLT2c2ContextCappedSurfaceDocsTest.KeptMemberDocsStay	exe	check-for-check
+autotest__run_context_capped_surface_docs	S4 declarations of omitted members stay	TDLT2c2ContextCappedSurfaceDocsTest.OmittedDeclarationsStay	exe	check-for-check
+autotest__run_context_capped_surface_docs	S3 a focus word keeps that member doc	TDLT2c2ContextCappedSurfaceDocsTest.FocusWordKeepsDoc	exe	check-for-check
+autotest__run_context_capped_surface_docs	C1 CONTROL uncapped keeps every doc	TDLT2c2ContextCappedSurfaceDocsTest.UncappedKeepsEveryDoc	exe	check-for-check
+autotest__run_context_capped_surface_docs	C2 CONTROL a small type keeps its docs	TDLT2c2ContextCappedSurfaceDocsTest.SmallTypeKeepsDocs	exe	check-for-check
+autotest__run_context_capped_surface_docs	C3 CONTROL --full-surface keeps every doc	TDLT2c2ContextCappedSurfaceDocsTest.FullSurfaceKeepsEveryDoc	exe	check-for-check
+autotest__run_context_class_qualified_name	V the fixture index was built	TDLT2c2ContextClassQualifiedNameTest.IndexBuilt	exe	check-for-check
+autotest__run_context_class_qualified_name	P1 POSITIVE CONTROL the unit-qualified name produces an Impl slice with the body	TDLT2c2ContextClassQualifiedNameTest.UnitQualifiedHasBody	exe	check-for-check
+autotest__run_context_class_qualified_name	P2 POSITIVE CONTROL the bare name still resolves (the sibling rule is alive)	TDLT2c2ContextClassQualifiedNameTest.BareNameStillResolves	exe	check-for-check
+autotest__run_context_class_qualified_name	T1 a UNIQUE Class.Member suffix resolves (exit 0, no "No symbol matched")	TDLT2c2ContextClassQualifiedNameTest.UniqueSuffixResolves	exe	check-for-check
+autotest__run_context_class_qualified_name	T1b the header names the RESOLVED qualified name uA.TWorker.UniqueMethod	TDLT2c2ContextClassQualifiedNameTest.HeaderNamesResolvedName	exe	check-for-check
+autotest__run_context_class_qualified_name	T1c the class-qualified bundle carries the routine BODY	TDLT2c2ContextClassQualifiedNameTest.SuffixBundleCarriesBody	exe	check-for-check
+autotest__run_context_class_qualified_name	T2 an AMBIGUOUS Class.Member (declared in two units) still declines with exit 1	TDLT2c2ContextClassQualifiedNameTest.AmbiguousSuffixDeclines	exe	check-for-check
+autotest__run_context_class_qualified_name	T2b and the ambiguous form emits no Impl slice (no confidently-wrong bundle)	TDLT2c2ContextClassQualifiedNameTest.AmbiguousSuffixNoImplSlice	exe	check-for-check
+autotest__run_context_class_qualified_name	T2c CONTROL the same member resolves once the unit disambiguates it	TDLT2c2ContextClassQualifiedNameTest.UnitDisambiguates	exe	check-for-check
+autotest__run_context_class_qualified_name	T3 CONTROL a bare unique CLASS name still resolves under the bare-name rule	TDLT2c2ContextClassQualifiedNameTest.BareClassNameResolves	exe	check-for-check
+autotest__run_context_class_qualified_name	T4 a Class<T>.Member suffix resolves to the BARE-named stored symbol uA.TBox.Put	TDLT2c2ContextClassQualifiedNameTest.GenericSuffixResolves	exe	check-for-check
+autotest__run_context_class_qualified_name	T5 a textual suffix that is NOT segment-aligned does NOT resolve	TDLT2c2ContextClassQualifiedNameTest.NonAlignedSuffixDoesNotResolve	exe	check-for-check
+autotest__run_context_class_qualified_name	T6 CONTROL an unknown Class.Member still exits 1 with the "No symbol matched" line	TDLT2c2ContextClassQualifiedNameTest.UnknownMemberExitsOne	exe	check-for-check
+autotest__run_context_header_version	1. the header names the --version version	TDLT2c2ContextHeaderVersionTest.HeaderNamesVersion	exe	check-for-check
+autotest__run_context_header_version	2. CONTROL: the bundle carries the routine body	TDLT2c2ContextHeaderVersionTest.BundleCarriesBody	exe	check-for-check
+autotest__run_context_member_surface_lean	V the fixture index was built	TDLT2c2ContextMemberSurfaceLeanTest.FixtureIndexBuilt	exe	check-for-check
+autotest__run_context_member_surface_lean	V the method target has a Class surface section	TDLT2c2ContextMemberSurfaceLeanTest.MethodTargetHasSurface	exe	check-for-check
+autotest__run_context_member_surface_lean	T1 method target: the other members' /// prose is NOT in the surface	TDLT2c2ContextMemberSurfaceLeanTest.OtherMemberDocsNotInSurface	exe	check-for-check
+autotest__run_context_member_surface_lean	T2 method target: a // note line is NOT in the surface	TDLT2c2ContextMemberSurfaceLeanTest.NoteLineNotInSurface	exe	check-for-check
+autotest__run_context_member_surface_lean	T3 method target: its own /// line is NOT repeated in the surface	TDLT2c2ContextMemberSurfaceLeanTest.OwnDocNotRepeated	exe	check-for-check
+autotest__run_context_member_surface_lean	C1 CONTROL every member signature is still listed	TDLT2c2ContextMemberSurfaceLeanTest.EverySignatureListed	exe	check-for-check
+autotest__run_context_member_surface_lean	C2 CONTROL the target's own doc is still in ## Doc	TDLT2c2ContextMemberSurfaceLeanTest.OwnDocInDocSection	exe	check-for-check
+autotest__run_context_member_surface_lean	C3 CONTROL a TYPE target keeps the member docs	TDLT2c2ContextMemberSurfaceLeanTest.TypeTargetKeepsMemberDocs	exe	check-for-check
+autotest__run_context_member_surface_lean	C4 CONTROL --full-surface keeps the member docs	TDLT2c2ContextMemberSurfaceLeanTest.FullSurfaceKeepsMemberDocs	exe	check-for-check
