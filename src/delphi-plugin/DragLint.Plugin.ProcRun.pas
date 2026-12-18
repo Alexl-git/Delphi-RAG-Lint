@@ -837,7 +837,7 @@ begin
           Buf[BytesRead]:= #0;
           AOnChunk(AnsiString(Buf));
         end
-        else Raw.Write(Buf[0], BytesRead);
+        else Raw.WriteBuffer(Buf[0], BytesRead);
       until False;
       if Raw.Size > 0 then
         SB.Append(TEncoding.UTF8.GetString(Raw.Bytes, 0, Integer(Raw.Size)));
