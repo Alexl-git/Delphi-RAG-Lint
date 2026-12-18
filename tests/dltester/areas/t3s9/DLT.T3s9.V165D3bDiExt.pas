@@ -118,6 +118,11 @@ begin
     Result:= Result + [IdCatalog(RULES[I], SEVERITY[I])];
 end;
 
+// Rule-fixture positive control (run_rule_fixture_positive_control.ps1 OwnRunner map): this twin owns the fixtures of these rules since its PS runner run_v165_D3b_di_ext.ps1 was retired (1.70 TESTCONVCD).
+// positive-control: di-build-missing
+// positive-control: di-register-after-build
+// positive-control: di-resolve-in-hot-handler
+
 initialization
   TC4Registry.Add('T1DiExtCheck', Ids);  // dl:ok heavy-initialization@339a -- REVIEWED 2026-12-06 DTEST3: the test ids are read from the fixture folder when the unit initialises (a small directory scan or one text file, no engine, no side effect), so a new FIRE / fixture line is a new test; same pattern as StoreTests in t3s8
   TDUnitX.RegisterTestFixture(TDLT3s9V165D3bDiExtTest);

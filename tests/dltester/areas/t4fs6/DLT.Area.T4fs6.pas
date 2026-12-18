@@ -25,6 +25,7 @@ uses
   DLT.T4fs6.V152N3wide,
   DLT.T4fs6.V152VsfixCodeaction,
   DLT.T4fs6.V152VsrestartPlannedstop,
+  DLT.T4fs6.V165LspaMergeDiag,
   DLT.T4fs6.V165LspbVscodeHold,
   DLT.T4fs6.V165LspbVsixPack,
   DLT.T4fs6.VscodeExtensionContract;

@@ -802,3 +802,7 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_v165_doc_cache_per_db	e8ec05f98	PASS	PASS	exe
+autotest__run_v165_LSPB_vscode_hold	e8ec05f98	PASS	PASS	exe
+autotest__run_v165_LSPB_vsix_pack	e8ec05f98	PASS	PASS	exe
+autotest__run_v165_LSPA_merge_diag_no_delphilsp_publish	e8ec05f98	PASS	PASS	exe

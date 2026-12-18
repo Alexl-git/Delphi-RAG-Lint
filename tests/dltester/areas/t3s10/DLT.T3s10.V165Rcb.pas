@@ -119,6 +119,11 @@ begin
     Result:= Result + [IdCatalog(I)];
 end;
 
+// Rule-fixture positive control (run_rule_fixture_positive_control.ps1 OwnRunner map): this twin owns the fixtures of these rules since its PS runner run_v165_RCB.ps1 was retired (1.70 TESTCONVCD).
+// positive-control: thread-configured-after-start
+// positive-control: thread-start-in-constructor
+// positive-control: waitfor-synchronize-deadlock
+
 initialization
   TC4Registry.Add('T1RcbCheck', Ids);  // dl:ok heavy-initialization@c4ec -- REVIEWED 2026-12-06 DTEST3: the test ids are read from the fixture folder when the unit initialises (a small directory scan, no engine, no side effect), so a new FIRE / fixture line is a new test; same pattern as t3s9
   TDUnitX.RegisterTestFixture(TDLT3s10V165RcbTest);

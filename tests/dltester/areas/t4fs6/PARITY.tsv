@@ -362,3 +362,11 @@ autotest__run_v1523_PROXY_child_killed	stderr names the child's code and that it
 autotest__run_v1523_PROXY_child_killed	the decoy DelphiLSP is running before <*> (positive control)	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	none	check-for-check
 autotest__run_v1523_PROXY_child_killed	<*> passes	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	none	check-for-check
 autotest__run_v1523_PROXY_child_killed	the decoy survives <*>	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	none	check-for-check
+autotest__run_v165_LSPA_merge_diag_no_delphilsp_publish	positive control: the dirty fixture trips >= 1 lint finding	TDLT4fs6V165LspaMergeDiagTest.T1V165LspaMergeDiagCheck	exe	check-for-check
+autotest__run_v165_LSPA_merge_diag_no_delphilsp_publish	control: the clean fixture trips none	TDLT4fs6V165LspaMergeDiagTest.T1V165LspaMergeDiagCheck	exe	check-for-check
+autotest__run_v165_LSPA_merge_diag_no_delphilsp_publish	A: didOpen + didSave, no DelphiLSP publish -> drag-lint findings published for the URI	TDLT4fs6V165LspaMergeDiagTest.T1V165LspaMergeDiagCheck	exe	check-for-check
+autotest__run_v165_LSPA_merge_diag_no_delphilsp_publish	A: control: the stub published nothing of its own	TDLT4fs6V165LspaMergeDiagTest.T1V165LspaMergeDiagCheck	exe	check-for-check
+autotest__run_v165_LSPA_merge_diag_no_delphilsp_publish	B: didOpen alone -> drag-lint findings published for the URI	TDLT4fs6V165LspaMergeDiagTest.T1V165LspaMergeDiagCheck	exe	check-for-check
+autotest__run_v165_LSPA_merge_diag_no_delphilsp_publish	C: control: didOpen of a clean file publishes nothing	TDLT4fs6V165LspaMergeDiagTest.T1V165LspaMergeDiagCheck	exe	check-for-check
+autotest__run_v165_LSPA_merge_diag_no_delphilsp_publish	D: DelphiLSP publishes later -> its last frame carries both sources	TDLT4fs6V165LspaMergeDiagTest.T1V165LspaMergeDiagCheck	exe	check-for-check
+autotest__run_v165_LSPA_merge_diag_no_delphilsp_publish	E: didSave + immediate publish -> exactly one frame, merged inline	TDLT4fs6V165LspaMergeDiagTest.T1V165LspaMergeDiagCheck	exe	check-for-check

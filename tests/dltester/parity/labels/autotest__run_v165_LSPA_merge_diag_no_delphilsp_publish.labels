@@ -1,0 +1,8 @@
+positive control: the dirty fixture trips >= 1 lint finding	runtime	1	
+control: the clean fixture trips none	runtime	1	
+A: didOpen + didSave, no DelphiLSP publish -> drag-lint findings published for the URI	runtime	1	
+A: control: the stub published nothing of its own	runtime	1	
+B: didOpen alone -> drag-lint findings published for the URI	runtime	1	
+C: control: didOpen of a clean file publishes nothing	runtime	1	
+D: DelphiLSP publishes later -> its last frame carries both sources	runtime	1	
+E: didSave + immediate publish -> exactly one frame, merged inline	runtime	1	
