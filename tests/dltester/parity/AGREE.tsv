@@ -1042,3 +1042,15 @@ autotest__run_lsp_proxy_merge_completion_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_lsp_proxy_merge_navigation_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_lsp_proxy_merge_hover_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_lsp_proxy_stub_modes_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_reap_cross_project	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_orphan_param_keeps_bytes	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_para_wrapping_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_returns_and_callers	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_returns_type_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_skip_accessors	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_stale_anchor_reindex_file_only	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_unit_name_extension_segment	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_overload_impl_attach	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_overload_idempotent	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_returns	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_para_seealso_containment	e8ec05f98	PASS	PASS	exe

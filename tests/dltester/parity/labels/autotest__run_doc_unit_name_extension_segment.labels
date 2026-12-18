@@ -1,0 +1,7 @@
+V the fixture index was built	static+runtime	1	
+V the unit still holds both blocks (two Used-in-units lines)	static+runtime	1	
+T1 the stale entry Fx.Parser.DFM (an indexed unit) is reaped	static+runtime	1	
+T2 the unshared block does not enter the project-tag regime	static+runtime	1	
+P1 POSITIVE CONTROL the stale ordinary entry Fx.Parser.Plain is reaped	static+runtime	1	
+P3 the live entry Fx.Other is kept	static+runtime	1	
+P2 NEGATIVE CONTROL a .DFM-named unit NOT in this closure is still preserved	static+runtime	1	

@@ -1,0 +1,8 @@
+fixture indexed	static+runtime	1	
+managed blocks were written	static+runtime	1	
+the managed blocks have fact lines	static+runtime	1	
+every prose fact line is <para>-wrapped	static+runtime	1	
+the block really does carry a Called from: fact	static+runtime	1	
+and that fact is wrapped	static+runtime	1	
+CONTROL: <seealso> is NOT wrapped in <para>	static+runtime	1	
+CONTROL: nothing outside the managed span was wrapped	static+runtime	1	

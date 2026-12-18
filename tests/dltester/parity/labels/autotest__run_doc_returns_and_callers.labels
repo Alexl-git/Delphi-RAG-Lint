@@ -1,0 +1,12 @@
+exactly one <returns> tag	static+runtime	1	
+returns carries Observed: (mining is ON, not a bare empty tag) with no TODO text	static+runtime	1	
+returns lists False	static+runtime	1	
+returns lists escaped rlines &lt;&gt; 0	static+runtime	1	
+returns has NO raw unescaped < or >	static+runtime	1	
+exactly one "Called from:" line	static+runtime	1	
+callers: line ends with "(+2 more)"	static+runtime	1	
+callers: exactly 5 named callers shown	static+runtime	1	
+callers: Caller01 shown (first)	static+runtime	1	
+callers: Caller05 shown (last kept)	static+runtime	1	
+callers: Caller06 NOT shown (past cap)	static+runtime	1	
+callers: Caller07 NOT shown (past cap)	static+runtime	1	

@@ -1,7 +1,7 @@
 unit DLT.D2b4.DocParaSeealsoContainment;
 
 /// <summary>No managed para swallows a seealso and no fence fact line carries a backtick or marker, scanned over every .pas under src (run_doc_para_seealso_containment.ps1 twin).</summary>
-/// <remarks>Twin of tests\autotest\run_doc_para_seealso_containment.ps1 (6 checks -> 6 tests). Reads the repo src tree only; writes nothing. Category d2b4.</remarks>
+/// <remarks>Twin of tests\autotest\run_doc_para_seealso_containment.ps1 (7 checks -> 7 tests). Reads the repo src tree only; writes nothing. Category d2b4.</remarks>
 
 interface
 

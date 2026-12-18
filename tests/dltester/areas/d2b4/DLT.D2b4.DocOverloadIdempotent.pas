@@ -1,7 +1,7 @@
 unit DLT.D2b4.DocOverloadIdempotent;
 
 /// <summary>document --unit --apply puts exactly one managed block above each overload and is idempotent (run_doc_overload_idempotent.ps1 twin).</summary>
-/// <remarks>Twin of tests\autotest\run_doc_overload_idempotent.ps1 (6 checks -> 6 tests). Category d2b4.</remarks>
+/// <remarks>Twin of tests\autotest\run_doc_overload_idempotent.ps1 (7 checks -> 7 tests). Category d2b4.</remarks>
 
 interface
 
@@ -35,6 +35,8 @@ type
     [Test] procedure IntegerOverloadOneBlock;
     /// <summary>second apply: exit 0.</summary>
     [Test] procedure SecondExitZero;
+    /// <summary>second apply: json parsed.</summary>
+    [Test] procedure SecondJsonParsed;
     /// <summary>second apply: edits = 0.</summary>
     [Test] procedure SecondNoEdits;
     /// <summary>second apply: file byte-identical.</summary>
@@ -44,6 +46,7 @@ type
 implementation
 
 uses
+  System.JSON,
   DLT.WorkDir,
   DLT.Doc1.Util;
 
@@ -90,6 +93,18 @@ end;
 procedure TDLD2b4DocOverloadIdempotentTest.SecondExitZero;
 begin
   Assert.AreEqual(0, FEcJ, 'second apply exit');
+end;
+
+procedure TDLD2b4DocOverloadIdempotentTest.SecondJsonParsed;
+var
+  V: TJSONValue;
+begin
+  V:= TJSONObject.ParseJSONValue(FJson);
+  try
+    Assert.IsNotNull(V, FJson);
+  finally
+    V.Free;
+  end;
 end;
 
 procedure TDLD2b4DocOverloadIdempotentTest.SecondNoEdits;

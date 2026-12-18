@@ -1,0 +1,10 @@
+P1 fresh index: exit 0, an edit rendered	static+runtime	1	
+P1 fresh index: 3 files indexed	static+runtime	1	
+P1 fresh index: scan_type project	static+runtime	1	
+R1 stale own file, no --project: exit 0, applied	static+runtime	1	
+R2 the D-2 reindex-and-retry ran	static+runtime	1	
+R2 the reindex did not fail	static+runtime	1	
+R3 same 3 files indexed	static+runtime	1	
+R3 Loose.pas not indexed	static+runtime	1	
+R3 scan_type still project	static+runtime	1	
+R4 doc block directly above UseAlpha	static+runtime	1	

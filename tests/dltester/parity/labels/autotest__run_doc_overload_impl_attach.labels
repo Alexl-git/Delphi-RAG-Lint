@@ -1,0 +1,14 @@
+index exits 0	static+runtime	1	
+Combine(A, B: Integer) row found	static+runtime	1	
+Combine(const S: string) row found	static+runtime	1	
+Combine(A, B: Integer) impl_start_line == 14 (ITS OWN body, not Combine(S)'s)	static+runtime	1	
+Combine(A, B: Integer) impl_end_line == 17	static+runtime	1	
+Combine(const S: string) impl_start_line == 19 (ITS OWN body, not Combine(A,B)'s)	static+runtime	1	
+Combine(const S: string) impl_end_line == 22	static+runtime	1	
+document --unit exit 0	static+runtime	1	
+Combine(A, B: Integer) has a managed block	static+runtime	1	
+Combine(const S: string) has a managed block	static+runtime	1	
+Combine(A, B: Integer) <returns> mentions 'A + B' (ITS OWN body)	static+runtime	1	
+Combine(A, B: Integer) <returns> does NOT mention 'Length(S)' (wrong overload's body)	static+runtime	1	
+Combine(const S: string) <returns> mentions 'Length(S)' (ITS OWN body)	static+runtime	1	
+Combine(const S: string) <returns> does NOT mention 'A + B' (wrong overload's body)	static+runtime	1	

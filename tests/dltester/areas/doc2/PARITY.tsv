@@ -1,0 +1,23 @@
+autotest__run_doc_reap_cross_project	I1 library + ProjA + ProjB indexed	TDLD2ReapCrossProjectTest.I1Indexed	exe	check-for-check
+autotest__run_doc_reap_cross_project	I2 the builds differ: SharedUnit.pas has inactive branches in BOTH indexes (IFNDEF in ProjA, IFDEF in ProjB)	TDLD2ReapCrossProjectTest.I2BuildsDiffer	exe	check-for-check
+autotest__run_doc_reap_cross_project	A1 ProjA wrote TShared.Work: main block (ProjA.dpr), Mid, XWork	TDLD2ReapCrossProjectTest.A1ProjAWrote	exe	check-for-check
+autotest__run_doc_reap_cross_project	A2 PlainHelper keeps the hand-written foreign "main block (Other.dpr)" (unconditional unit)	TDLD2ReapCrossProjectTest.A2PlainForeignKept	exe	check-for-check
+autotest__run_doc_reap_cross_project	P1 positive control: PlainHelper's deleted caller SharedPlain.OldCaller is reaped (same unit, no conditional code)	TDLD2ReapCrossProjectTest.P1PlainDeletedReaped	exe	check-for-check
+autotest__run_doc_reap_cross_project	A3 Gone keeps the hand-written foreign "main block (Other.dpr)" (conditional unit)	TDLD2ReapCrossProjectTest.A3CondForeignKept	exe	check-for-check
+autotest__run_doc_reap_cross_project	P2 positive control: Gone's deleted caller TShared.OldGone is reaped although SharedUnit has inactive branches (its name is in none)	TDLD2ReapCrossProjectTest.P2CondDeletedReaped	exe	check-for-check
+autotest__run_doc_reap_cross_project	B1 no divergence: PlainWork keeps ProjA's "main block (ProjA.dpr)" and gains ProjB's	TDLD2ReapCrossProjectTest.B1NoDivergence	exe	check-for-check
+autotest__run_doc_reap_cross_project	B2 TShared.Work keeps ProjA's "main block (ProjA.dpr)"	TDLD2ReapCrossProjectTest.B2MainBlockKept	exe	check-for-check
+autotest__run_doc_reap_cross_project	B3 TShared.Work keeps ProjA's XWork (a caller ProjB's defines compile out)	TDLD2ReapCrossProjectTest.B3CallerCompiledOut	exe	check-for-check
+autotest__run_doc_reap_cross_project	B4 TShared.Work keeps ProjA's Mid (a caller ProjB compiles, whose CALL ProjB compiles out)	TDLD2ReapCrossProjectTest.B4CallCompiledOut	exe	check-for-check
+autotest__run_doc_reap_cross_project	B5 control: TShared.Work gains ProjB's own callers (YWork, main block (ProjB.dpr)) under ProjB's tag	TDLD2ReapCrossProjectTest.B5ProjBAdds	exe	check-for-check
+autotest__run_doc_reap_cross_project	B7 outbound: ProjB does not delete ProjA's "Calls: ...Work" on Mid (a call ProjB's defines compile out): it REFUSES the declaration	TDLD2ReapCrossProjectTest.B6GoneKept	exe	check-for-check
+autotest__run_doc_reap_cross_project	B6 Gone keeps ProjA's "main block (ProjA.dpr)" and "main block (Other.dpr)"	TDLD2ReapCrossProjectTest.B7OutboundRefused	exe	check-for-check
+autotest__run_doc_reap_cross_project	C1 ProjA again: TShared.Work holds both projects' callers, each under its own tag	TDLD2ReapCrossProjectTest.C1BothTagged	exe	check-for-check
+autotest__run_doc_reap_cross_project	D1 fixed point: ProjB then ProjA again change neither shared unit	TDLD2ReapCrossProjectTest.D1FixedPoint	exe	check-for-check
+autotest__run_doc_reap_cross_project	E1 ProjB's checker still reports Mid's block but does NOT offer it as fixable: document REFUSES it (B7)	TDLD2ReapCrossProjectTest.E1RefusedNotFixable	exe	check-for-check
+autotest__run_doc_reap_cross_project	E2 ProjB on SharedUnit.pas: every doc-engine-refresh offered as fixable is one lint --fix plans (and one is)	TDLD2ReapCrossProjectTest.E2CheckerAgreesWithFix	exe	check-for-check
+autotest__run_doc_reap_cross_project	P3a document ProjA ran on the edited program (not refused)	TDLD2ReapCrossProjectTest.P3aRan	exe	check-for-check
+autotest__run_doc_reap_cross_project	P3 positive control: ProjA drops the call in its main block -> ProjA's run reaps its own "main block (ProjA.dpr)", keeps the rest	TDLD2ReapCrossProjectTest.P3OwnTagReaped	exe	check-for-check
+autotest__run_doc_reap_cross_project	P4a positive control: ProjA's checker offers Gone's stale block (OldGone) as fixable doc-engine-refresh, and lint --fix plans it	TDLD2ReapCrossProjectTest.P4aCheckerFiresOutOfProject	exe	check-for-check
+autotest__run_doc_reap_cross_project	P4b positive control: document ProjA (dry run) rewrites that same block	TDLD2ReapCrossProjectTest.P4bWriterRewritesIt	exe	check-for-check
+autotest__run_doc_reap_cross_project	R1 the real platform libraries are untouched (size + mtime)	TDLD2ReapCrossProjectTest.R1RealLibsUntouched	exe	check-for-check

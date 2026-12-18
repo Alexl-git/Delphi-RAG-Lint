@@ -1,0 +1,7 @@
+document --unit exit 0	static+runtime	1	
+Log(const S: string) has EXACTLY ONE managed block (own decl, not stacked)	static+runtime	1	
+Log(const N: Integer) has EXACTLY ONE managed block (its OWN decl, not orphaned)	static+runtime	1	
+second apply: exit 0	static+runtime	1	
+second apply: json parsed	static+runtime	1	
+second apply: edits = 0 (daUnchanged for both overloads)	static+runtime	1	
+second apply: file byte-identical before/after	static+runtime	1	

@@ -77,3 +77,124 @@ autotest__run_doc_no_todo	legacy cleanup: ZERO "TODO" occurrences after re-run	T
 autotest__run_doc_no_todo	T3: legacy cleanup -- <summary> self-heals to NO tag at all (nothing to say)	TDLD2b4DocNoTodoTest.CSummaryGone	exe	check-for-check
 autotest__run_doc_no_todo	legacy cleanup: <returns> regenerated to marker + fresh Observed (stale text dropped)	TDLD2b4DocNoTodoTest.CReturnsRegenerated	exe	check-for-check
 autotest__run_doc_no_todo	legacy cleanup: facts fence refreshed with real Called from:	TDLD2b4DocNoTodoTest.CFactsRefreshed	exe	check-for-check
+autotest__run_doc_orphan_param_keeps_bytes	setup: index built	TDLD2b4DocOrphanParamKeepsBytesTest.SetupIndexBuilt	exe	check-for-check
+autotest__run_doc_orphan_param_keeps_bytes	setup: document --apply ran	TDLD2b4DocOrphanParamKeepsBytesTest.SetupDocumentRan	exe	check-for-check
+autotest__run_doc_orphan_param_keeps_bytes	MULTI tag keeps its bytes	TDLD2b4DocOrphanParamKeepsBytesTest.MultiKeepsBytes	exe	check-for-check
+autotest__run_doc_orphan_param_keeps_bytes	MULTI no "no longer exists" on it	TDLD2b4DocOrphanParamKeepsBytesTest.MultiNotStale	exe	check-for-check
+autotest__run_doc_orphan_param_keeps_bytes	MULTI no auto tag for S	TDLD2b4DocOrphanParamKeepsBytesTest.MultiNoAutoTagS	exe	check-for-check
+autotest__run_doc_orphan_param_keeps_bytes	MULTI no auto tag for WordDelims	TDLD2b4DocOrphanParamKeepsBytesTest.MultiNoAutoTagWordDelims	exe	check-for-check
+autotest__run_doc_orphan_param_keeps_bytes	PREFIX var Pos keeps its bytes	TDLD2b4DocOrphanParamKeepsBytesTest.PrefixKeepsBytes	exe	check-for-check
+autotest__run_doc_orphan_param_keeps_bytes	PREFIX no auto tag for Pos	TDLD2b4DocOrphanParamKeepsBytesTest.PrefixNoAutoTagPos	exe	check-for-check
+autotest__run_doc_orphan_param_keeps_bytes	ORPHAN true orphan IS marked (positive control)	TDLD2b4DocOrphanParamKeepsBytesTest.OrphanMarked	exe	check-for-check
+autotest__run_doc_orphan_param_keeps_bytes	ORPHAN keeps its inner blanks	TDLD2b4DocOrphanParamKeepsBytesTest.OrphanKeepsBlanks	exe	check-for-check
+autotest__run_doc_orphan_param_keeps_bytes	FIXED second apply is byte-identical	TDLD2b4DocOrphanParamKeepsBytesTest.SecondApplyIdentical	exe	check-for-check
+autotest__run_doc_para_wrapping_guard	fixture indexed	TDLD2b4DocParaWrappingGuardTest.FixtureIndexed	exe	check-for-check
+autotest__run_doc_para_wrapping_guard	managed blocks were written	TDLD2b4DocParaWrappingGuardTest.BlocksWritten	exe	check-for-check
+autotest__run_doc_para_wrapping_guard	the managed blocks have fact lines	TDLD2b4DocParaWrappingGuardTest.BlocksHaveFacts	exe	check-for-check
+autotest__run_doc_para_wrapping_guard	every prose fact line is <para>-wrapped	TDLD2b4DocParaWrappingGuardTest.EveryFactWrapped	exe	check-for-check
+autotest__run_doc_para_wrapping_guard	the block really does carry a Called from: fact	TDLD2b4DocParaWrappingGuardTest.HasCalledFrom	exe	check-for-check
+autotest__run_doc_para_wrapping_guard	and that fact is wrapped	TDLD2b4DocParaWrappingGuardTest.CalledFromWrapped	exe	check-for-check
+autotest__run_doc_para_wrapping_guard	CONTROL: <seealso> is NOT wrapped in <para>	TDLD2b4DocParaWrappingGuardTest.ControlSeealsoNotWrapped	exe	check-for-check
+autotest__run_doc_para_wrapping_guard	CONTROL: nothing outside the managed span was wrapped	TDLD2b4DocParaWrappingGuardTest.ControlOutsideNotWrapped	exe	check-for-check
+autotest__run_doc_returns_and_callers	exactly one <returns> tag	TDLD2b4DocReturnsAndCallersTest.OneReturnsTag	exe	check-for-check
+autotest__run_doc_returns_and_callers	returns carries Observed: (mining is ON, not a bare empty tag) with no TODO text	TDLD2b4DocReturnsAndCallersTest.ReturnsObserved	exe	check-for-check
+autotest__run_doc_returns_and_callers	returns lists False	TDLD2b4DocReturnsAndCallersTest.ReturnsListsFalse	exe	check-for-check
+autotest__run_doc_returns_and_callers	returns lists escaped rlines &lt;&gt; 0	TDLD2b4DocReturnsAndCallersTest.ReturnsEscaped	exe	check-for-check
+autotest__run_doc_returns_and_callers	returns has NO raw unescaped < or >	TDLD2b4DocReturnsAndCallersTest.ReturnsNoRawAngles	exe	check-for-check
+autotest__run_doc_returns_and_callers	exactly one "Called from:" line	TDLD2b4DocReturnsAndCallersTest.OneCalledFromLine	exe	check-for-check
+autotest__run_doc_returns_and_callers	callers: line ends with "(+2 more)"	TDLD2b4DocReturnsAndCallersTest.EndsWithMore	exe	check-for-check
+autotest__run_doc_returns_and_callers	callers: exactly 5 named callers shown	TDLD2b4DocReturnsAndCallersTest.FiveCallersShown	exe	check-for-check
+autotest__run_doc_returns_and_callers	callers: Caller01 shown (first)	TDLD2b4DocReturnsAndCallersTest.Caller01Shown	exe	check-for-check
+autotest__run_doc_returns_and_callers	callers: Caller05 shown (last kept)	TDLD2b4DocReturnsAndCallersTest.Caller05Shown	exe	check-for-check
+autotest__run_doc_returns_and_callers	callers: Caller06 NOT shown (past cap)	TDLD2b4DocReturnsAndCallersTest.Caller06Hidden	exe	check-for-check
+autotest__run_doc_returns_and_callers	callers: Caller07 NOT shown (past cap)	TDLD2b4DocReturnsAndCallersTest.Caller07Hidden	exe	check-for-check
+autotest__run_doc_returns_type_guard	fixture indexed	TDLD2b4DocReturnsTypeGuardTest.FixtureIndexed	exe	check-for-check
+autotest__run_doc_returns_type_guard	Classify: the observed values are listed	TDLD2b4DocReturnsTypeGuardTest.ClassifyObserved	exe	check-for-check
+autotest__run_doc_returns_type_guard	Classify: the DECLARED TYPE is stated too	TDLD2b4DocReturnsTypeGuardTest.ClassifyType	exe	check-for-check
+autotest__run_doc_returns_type_guard	Classify: type comes before the observed sample	TDLD2b4DocReturnsTypeGuardTest.ClassifyTypeFirst	exe	check-for-check
+autotest__run_doc_returns_type_guard	Opaque: a class-typed return states its type as well	TDLD2b4DocReturnsTypeGuardTest.OpaqueType	exe	check-for-check
+autotest__run_doc_returns_type_guard	CONTROL: a single mined case still states the type	TDLD2b4DocReturnsTypeGuardTest.ControlSingleCase	exe	check-for-check
+autotest__run_doc_returns_type_guard	CONTROL: a hand-written <returns> is untouched	TDLD2b4DocReturnsTypeGuardTest.ControlHandWritten	exe	check-for-check
+autotest__run_doc_returns_type_guard	CONTROL: and it carries no engine marker	TDLD2b4DocReturnsTypeGuardTest.ControlNoMarker	exe	check-for-check
+autotest__run_doc_skip_accessors	exit 0	TDLD2b4DocSkipAccessorsTest.S1Exit	exe	check-for-check
+autotest__run_doc_skip_accessors	GetB documented (/// above its interface decl)	TDLD2b4DocSkipAccessorsTest.S1GetB	exe	check-for-check
+autotest__run_doc_skip_accessors	DoWork documented (/// above its interface decl)	TDLD2b4DocSkipAccessorsTest.S1DoWork	exe	check-for-check
+autotest__run_doc_skip_accessors	GetA NOT documented (trivial accessor, one-line)	TDLD2b4DocSkipAccessorsTest.S1GetANot	exe	check-for-check
+autotest__run_doc_skip_accessors	SetA NOT documented (trivial accessor, one-line)	TDLD2b4DocSkipAccessorsTest.S1SetANot	exe	check-for-check
+autotest__run_doc_skip_accessors	summary reports "2 trivial accessor(s) skipped"	TDLD2b4DocSkipAccessorsTest.S1Summary	exe	check-for-check
+autotest__run_doc_skip_accessors	json: exit 0	TDLD2b4DocSkipAccessorsTest.S1bExit	exe	check-for-check
+autotest__run_doc_skip_accessors	json: declCount = 3 (TThing + GetB + DoWork; GetA/SetA excluded pre-count)	TDLD2b4DocSkipAccessorsTest.S1bDeclCount	exe	check-for-check
+autotest__run_doc_skip_accessors	json: docCount = 2 (GetB + DoWork; TThing has no facts, see the NOTE above)	TDLD2b4DocSkipAccessorsTest.S1bDocCount	exe	check-for-check
+autotest__run_doc_skip_accessors	json: accessorsSkipped = 2 (GetA + SetA)	TDLD2b4DocSkipAccessorsTest.S1bSkipped	exe	check-for-check
+autotest__run_doc_skip_accessors	exit 0	TDLD2b4DocSkipAccessorsTest.S2Exit	exe	check-for-check
+autotest__run_doc_skip_accessors	GetA IS documented via --qname (bypasses the batch accessor filter)	TDLD2b4DocSkipAccessorsTest.S2GetA	exe	check-for-check
+autotest__run_doc_skip_accessors	exit 0	TDLD2b4DocSkipAccessorsTest.S3Exit	exe	check-for-check
+autotest__run_doc_skip_accessors	GetA documented	TDLD2b4DocSkipAccessorsTest.S3GetA	exe	check-for-check
+autotest__run_doc_skip_accessors	SetA documented	TDLD2b4DocSkipAccessorsTest.S3SetA	exe	check-for-check
+autotest__run_doc_skip_accessors	GetB documented	TDLD2b4DocSkipAccessorsTest.S3GetB	exe	check-for-check
+autotest__run_doc_skip_accessors	DoWork documented	TDLD2b4DocSkipAccessorsTest.S3DoWork	exe	check-for-check
+autotest__run_doc_skip_accessors	json: exit 0	TDLD2b4DocSkipAccessorsTest.S3bExit	exe	check-for-check
+autotest__run_doc_skip_accessors	json: declCount = 5 (TThing + GetA + SetA + GetB + DoWork)	TDLD2b4DocSkipAccessorsTest.S3bDeclCount	exe	check-for-check
+autotest__run_doc_skip_accessors	json: docCount = 4 (GetA + SetA + GetB + DoWork; TThing has no facts, see the NOTE above)	TDLD2b4DocSkipAccessorsTest.S3bDocCount	exe	check-for-check
+autotest__run_doc_skip_accessors	json: accessorsSkipped = 0 (filter disabled for this run)	TDLD2b4DocSkipAccessorsTest.S3bSkipped	exe	check-for-check
+autotest__run_doc_stale_anchor_reindex_file_only	P1 fresh index: exit 0, an edit rendered	TDLD2b4DocStaleAnchorReindexFileOnlyTest.P1Rendered	exe	check-for-check
+autotest__run_doc_stale_anchor_reindex_file_only	P1 fresh index: 3 files indexed	TDLD2b4DocStaleAnchorReindexFileOnlyTest.P1ThreeFiles	exe	check-for-check
+autotest__run_doc_stale_anchor_reindex_file_only	P1 fresh index: scan_type project	TDLD2b4DocStaleAnchorReindexFileOnlyTest.P1ScanProject	exe	check-for-check
+autotest__run_doc_stale_anchor_reindex_file_only	R1 stale own file, no --project: exit 0, applied	TDLD2b4DocStaleAnchorReindexFileOnlyTest.R1Applied	exe	check-for-check
+autotest__run_doc_stale_anchor_reindex_file_only	R2 the D-2 reindex-and-retry ran	TDLD2b4DocStaleAnchorReindexFileOnlyTest.R2RetryRan	exe	check-for-check
+autotest__run_doc_stale_anchor_reindex_file_only	R2 the reindex did not fail	TDLD2b4DocStaleAnchorReindexFileOnlyTest.R2ReindexNotFailed	exe	check-for-check
+autotest__run_doc_stale_anchor_reindex_file_only	R3 same 3 files indexed	TDLD2b4DocStaleAnchorReindexFileOnlyTest.R3SameFiles	exe	check-for-check
+autotest__run_doc_stale_anchor_reindex_file_only	R3 Loose.pas not indexed	TDLD2b4DocStaleAnchorReindexFileOnlyTest.R3LooseNotIndexed	exe	check-for-check
+autotest__run_doc_stale_anchor_reindex_file_only	R3 scan_type still project	TDLD2b4DocStaleAnchorReindexFileOnlyTest.R3ScanStillProject	exe	check-for-check
+autotest__run_doc_stale_anchor_reindex_file_only	R4 doc block directly above UseAlpha	TDLD2b4DocStaleAnchorReindexFileOnlyTest.R4DocBlockAbove	exe	check-for-check
+autotest__run_doc_unit_name_extension_segment	V the fixture index was built	TDLD2b4DocUnitNameExtensionSegmentTest.VIndexBuilt	exe	check-for-check
+autotest__run_doc_unit_name_extension_segment	V the unit still holds both blocks (two Used-in-units lines)	TDLD2b4DocUnitNameExtensionSegmentTest.VTwoBlocks	exe	check-for-check
+autotest__run_doc_unit_name_extension_segment	T1 the stale entry Fx.Parser.DFM (an indexed unit) is reaped	TDLD2b4DocUnitNameExtensionSegmentTest.T1DfmReaped	exe	check-for-check
+autotest__run_doc_unit_name_extension_segment	T2 the unshared block does not enter the project-tag regime	TDLD2b4DocUnitNameExtensionSegmentTest.T2NoProjectTags	exe	check-for-check
+autotest__run_doc_unit_name_extension_segment	P1 POSITIVE CONTROL the stale ordinary entry Fx.Parser.Plain is reaped	TDLD2b4DocUnitNameExtensionSegmentTest.P1PlainReaped	exe	check-for-check
+autotest__run_doc_unit_name_extension_segment	P3 the live entry Fx.Other is kept	TDLD2b4DocUnitNameExtensionSegmentTest.P3LiveKept	exe	check-for-check
+autotest__run_doc_unit_name_extension_segment	P2 NEGATIVE CONTROL a .DFM-named unit NOT in this closure is still preserved	TDLD2b4DocUnitNameExtensionSegmentTest.P2NonMemberPreserved	exe	check-for-check
+autotest__run_doc_overload_impl_attach	index exits 0	TDLD2b4DocOverloadImplAttachTest.IndexExitsZero	exe	check-for-check
+autotest__run_doc_overload_impl_attach	Combine(A, B: Integer) row found	TDLD2b4DocOverloadImplAttachTest.IntRowFound	exe	check-for-check
+autotest__run_doc_overload_impl_attach	Combine(const S: string) row found	TDLD2b4DocOverloadImplAttachTest.StrRowFound	exe	check-for-check
+autotest__run_doc_overload_impl_attach	Combine(A, B: Integer) impl_start_line == 14 (ITS OWN body, not Combine(S)'s)	TDLD2b4DocOverloadImplAttachTest.IntStart	exe	check-for-check
+autotest__run_doc_overload_impl_attach	Combine(A, B: Integer) impl_end_line == 17	TDLD2b4DocOverloadImplAttachTest.IntEnd	exe	check-for-check
+autotest__run_doc_overload_impl_attach	Combine(const S: string) impl_start_line == 19 (ITS OWN body, not Combine(A,B)'s)	TDLD2b4DocOverloadImplAttachTest.StrStart	exe	check-for-check
+autotest__run_doc_overload_impl_attach	Combine(const S: string) impl_end_line == 22	TDLD2b4DocOverloadImplAttachTest.StrEnd	exe	check-for-check
+autotest__run_doc_overload_impl_attach	document --unit exit 0	TDLD2b4DocOverloadImplAttachTest.DocumentExitsZero	exe	check-for-check
+autotest__run_doc_overload_impl_attach	Combine(A, B: Integer) has a managed block	TDLD2b4DocOverloadImplAttachTest.IntHasBlock	exe	check-for-check
+autotest__run_doc_overload_impl_attach	Combine(const S: string) has a managed block	TDLD2b4DocOverloadImplAttachTest.StrHasBlock	exe	check-for-check
+autotest__run_doc_overload_impl_attach	Combine(A, B: Integer) <returns> mentions 'A + B' (ITS OWN body)	TDLD2b4DocOverloadImplAttachTest.IntMinesOwnBody	exe	check-for-check
+autotest__run_doc_overload_impl_attach	Combine(A, B: Integer) <returns> does NOT mention 'Length(S)' (wrong overload's body)	TDLD2b4DocOverloadImplAttachTest.IntNotOtherBody	exe	check-for-check
+autotest__run_doc_overload_impl_attach	Combine(const S: string) <returns> mentions 'Length(S)' (ITS OWN body)	TDLD2b4DocOverloadImplAttachTest.StrMinesOwnBody	exe	check-for-check
+autotest__run_doc_overload_impl_attach	Combine(const S: string) <returns> does NOT mention 'A + B' (wrong overload's body)	TDLD2b4DocOverloadImplAttachTest.StrNotOtherBody	exe	check-for-check
+autotest__run_doc_overload_idempotent	document --unit exit 0	TDLD2b4DocOverloadIdempotentTest.ExitZero	exe	check-for-check
+autotest__run_doc_overload_idempotent	Log(const S: string) has EXACTLY ONE managed block (own decl, not stacked)	TDLD2b4DocOverloadIdempotentTest.StringOverloadOneBlock	exe	check-for-check
+autotest__run_doc_overload_idempotent	Log(const N: Integer) has EXACTLY ONE managed block (its OWN decl, not orphaned)	TDLD2b4DocOverloadIdempotentTest.IntegerOverloadOneBlock	exe	check-for-check
+autotest__run_doc_overload_idempotent	second apply: exit 0	TDLD2b4DocOverloadIdempotentTest.SecondExitZero	exe	check-for-check
+autotest__run_doc_overload_idempotent	second apply: json parsed	TDLD2b4DocOverloadIdempotentTest.SecondJsonParsed	exe	check-for-check
+autotest__run_doc_overload_idempotent	second apply: edits = 0 (daUnchanged for both overloads)	TDLD2b4DocOverloadIdempotentTest.SecondNoEdits	exe	check-for-check
+autotest__run_doc_overload_idempotent	second apply: file byte-identical before/after	TDLD2b4DocOverloadIdempotentTest.SecondIdentical	exe	check-for-check
+autotest__run_doc_returns	exactly one <returns> tag in the file (Grab only; DoNothing has none)	TDLD2b4DocReturnsTest.AOneTag	exe	check-for-check
+autotest__run_doc_returns	Grab <returns> carries Observed: (no TODO placeholder)	TDLD2b4DocReturnsTest.AObserved	exe	check-for-check
+autotest__run_doc_returns	Grab <returns> lists False	TDLD2b4DocReturnsTest.AListsFalse	exe	check-for-check
+autotest__run_doc_returns	Grab <returns> lists escaped rlines &lt;&gt; 0	TDLD2b4DocReturnsTest.AEscaped	exe	check-for-check
+autotest__run_doc_returns	Grab <returns> does NOT contain a raw unescaped < or >	TDLD2b4DocReturnsTest.ANoRawAngles	exe	check-for-check
+autotest__run_doc_returns	cap=1: exactly one <returns> tag	TDLD2b4DocReturnsTest.BOneTag	exe	check-for-check
+autotest__run_doc_returns	cap=1: Observed: present	TDLD2b4DocReturnsTest.BObserved	exe	check-for-check
+autotest__run_doc_returns	cap=1: keeps first case (False)	TDLD2b4DocReturnsTest.BKeepsFirst	exe	check-for-check
+autotest__run_doc_returns	cap=1: drops second case (rlines is absent from the tag)	TDLD2b4DocReturnsTest.BDropsSecond	exe	check-for-check
+autotest__run_doc_returns	cap=1 <returns> DIFFERS from uncapped Scenario A <returns> (proves the wire works)	TDLD2b4DocReturnsTest.BDiffersFromA	exe	check-for-check
+autotest__run_doc_returns	run2: action=unchanged	TDLD2b4DocReturnsTest.CRun2Unchanged	exe	check-for-check
+autotest__run_doc_returns	run2: edits=0	TDLD2b4DocReturnsTest.CRun2NoEdits	exe	check-for-check
+autotest__run_doc_returns	apply is idempotent (byte-identical)	TDLD2b4DocReturnsTest.CIdempotent	exe	check-for-check
+autotest__run_doc_returns	both-exist: exactly one <returns> tag	TDLD2b4DocReturnsTest.DOneTag	exe	check-for-check
+autotest__run_doc_returns	both-exist: local cap=1 wins (keeps first case, False)	TDLD2b4DocReturnsTest.DKeepsFirst	exe	check-for-check
+autotest__run_doc_returns	both-exist: local cap=1 wins (drops second case -- rlines absent)	TDLD2b4DocReturnsTest.DDropsSecond	exe	check-for-check
+autotest__run_doc_para_seealso_containment	found .pas files to scan (guard is not vacuous)	TDLD2b4DocParaSeealsoContainmentTest.FoundFiles	exe	check-for-check
+autotest__run_doc_para_seealso_containment	no <seealso> is swallowed inside a <para>	TDLD2b4DocParaSeealsoContainmentTest.NoSwallowedSeealso	exe	check-for-check
+autotest__run_doc_para_seealso_containment	no fact line inside a fence carries a backtick or a marker	TDLD2b4DocParaSeealsoContainmentTest.NoJunkFactLine	exe	check-for-check
+autotest__run_doc_para_seealso_containment	POSITIVE CONTROL: the swallowed shape IS detected	TDLD2b4DocParaSeealsoContainmentTest.ControlSwallowedDetected	exe	check-for-check
+autotest__run_doc_para_seealso_containment	POSITIVE CONTROL: correct sibling layout and a brace comment are NOT flagged	TDLD2b4DocParaSeealsoContainmentTest.ControlGoodNotFlagged	exe	check-for-check
+autotest__run_doc_para_seealso_containment	POSITIVE CONTROL: a junk fact line inside a fence IS detected	TDLD2b4DocParaSeealsoContainmentTest.ControlJunkFenceDetected	exe	check-for-check
+autotest__run_doc_para_seealso_containment	POSITIVE CONTROL: clean facts, and label text OUTSIDE a fence, are NOT flagged	TDLD2b4DocParaSeealsoContainmentTest.ControlGoodFenceNotFlagged	exe	check-for-check
