@@ -113,7 +113,7 @@ begin
   Check('sql: _ and % in the text are escaped', Pos('LIKE ''%a!_b!%%'' ESCAPE', BuildSymbolSql('a_b%', smmContains)) > 0);
   Check('sql: single quotes in the text come out doubled (even count)', Odd(Length(BuildSymbolSql('a''b''''c', smmContains)) - Length(StringReplace(BuildSymbolSql('a''b''''c', smmContains), '''', '', [rfReplaceAll]))) = False);
   Check('sql: a backslash never precedes a quote it could escape on the command line', Pos('\''', BuildSymbolSql('a\', smmContains)) > 0);  Check('sql: no double quote survives', Pos('"', BuildSymbolSql('a"b', smmContains)) = 0);
-  Check('sql: ranked before the limit', (Pos('ORDER BY CASE', BuildSymbolSql('abc', smmAnywhere)) > 0) and
+  Check('sql: ranked before the limit', (Pos('END AS r', BuildSymbolSql('abc', smmAnywhere)) > 0) and
     (Pos('LIMIT 101', BuildSymbolSql('abc', smmAnywhere)) > Pos('ORDER BY', BuildSymbolSql('abc', smmAnywhere))));
   Check('sql: word-start glob for OT', Pos('GLOB ''*O*T*''', BuildSymbolSql('ot', smmAnywhere)) > 0);
   var SqlRows: TArray<TSymbolRow>;

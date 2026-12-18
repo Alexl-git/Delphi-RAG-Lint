@@ -715,6 +715,8 @@ function RefactorLibraries(const AArgs: TArgs): TArray<ISymbolStore>; forward;
 function OpenLibraryStores(const AArgs: TArgs): TArray<ISymbolStore>; forward;
 function LintLibraryDb     (const AArgs: TArgs): string        ; forward;
 function CondSelectLibraryDbs(const AArgs: TArgs; const APlatform: string): TArray<string>; forward;
+function CondSeedKeyOf(const AOptions, AFingerprint, AProfileDigest: string): string; forward; { 1.70 LIBSPEED2: the seed key of index --all too }
+function IndexerFingerprint(const AStore: ISymbolStore; APreprocess: Boolean; const APlatform, ACfgLimb: string): string; forward;
 function ResolveFrameworkContextDb(const AArgs: TArgs; const APathsToScan: TArray<string>): string; forward;
 function MakeSiblingStoreResolver(const AArgs: TArgs;
   const AKeepAlive: TList<ISymbolStore>;
@@ -4579,6 +4581,19 @@ begin
       CondIn.SearchPaths:= SectionSearchPaths;
       CondIn.Scope      := SectionScope;
       CondIn.DryEvict   := ANoPrune;
+      { 1.70 LIBSPEED2: a NEW section index bound against a READY platform library may take the copies' finished rows
+        from a seed, as `index --project --library-db` does. The library the calls pass will bind against (the pre-walk
+        gate's) joins the key; the stage below adopts only when that same library is attached. }
+      if SecDbWasEmpty and not ARebuild and not AForceReparse and PreGate.Active and (PreGate.State = lrReady) and
+         (PreGate.LibDb <> '') and TFile.Exists(PreGate.LibDb) then
+      begin
+        CondIn.SeedKeyBase  := CondSeedKeyOf(string.Join('|', ['all', BoolToStr(DParser.EmitUsageRefs, True),
+          BoolToStr(ADocs.CaptureLooseComments, True), ADocs.ImplPrecedence, ADocs.AllowBlankLineGap.ToString,
+          string.Join(';', LibFilter.GlobalExclude + LibFilter.SectionExclude + LibFilter.IncludeOnly + AItem.DedupExcludeRoots),
+          BoolToStr(LibFilter.UseIgnoreFiles, True), BoolToStr(LibFilter.SqlOnlyMS, True), LibFilter.MaxFileKB.ToString]),
+          IndexerFingerprint(Store, APreprocess, SectionBuild.Platform, SectionCfgLimb) + '|' + CurRfp, IndexProfileDigest(SectionBuild));
+        CondIn.SeedLibraries:= [PreGate.LibDb];
+      end;
       CondRun:= RunCondSelectStage(Store, Indexer, CondIn);
       for var CondLine: string in CondRun.Lines do Writeln('  ', CondLine);
       SectionScope:= SectionScope + CondRun.CopyPaths;
@@ -4659,13 +4674,18 @@ begin
     var RanCalls: Boolean:= (Indexer.ParsedFiles > 0) or ARebuild or SectionMoved or
        Store.CallEdgesNeedRebuild or ResolverStale or AResolveOnly or LibRun.Decision.RunPass;
     var SectionLibs: TArray<ISymbolStore>:= nil;
+    var SeedBound  : Boolean:= False;
+    var SectionGate: TLibraryGate:= Default(TLibraryGate);
     if RanCalls then
     begin
       { item 4: the opt-in library store, opened once for both stages; none when the key is off or the
         library is not READY (lf-ready's gate re-probes quietly). LibRun (lf-marker) decided RunPass above
         and FinishLibraryResolve writes the marker below; SecPlatform (lf-order) names the platform. }
-      var SectionGate: TLibraryGate;
       SectionLibs:= ManifestLibraryStores(LibRun.Wanted, SecPlatform, ItemDproj, AItem.DbPath, Store, SectionGate);
+      { 1.70 LIBSPEED2: adopted copies keep their bindings when the seed's library is the one attached; the pass is scoped
+        to the section's own files. Else the new index's stale resolver clears and re-derives every edge, as without a seed. }
+      SeedBound:= CondRun.Seed.Adopted and (Length(SectionLibs) > 0) and SameText(ExpandFileName(SectionGate.LibDb), ExpandFileName(PreGate.LibDb));
+      if SeedBound then ClearEdgesInPass:= False;
       Stage('  ', 'calls', procedure begin ResolveCallsClearingFirst(Store, ClearEdgesInPass, SectionLibs); end); { v14 (D5): resolve call sites to target symbols }
       Stage('  ', 'dispatch', procedure begin Store.ResolveDispatch(SectionLibs); end); { 2026-10-26: overrides / implements / classref args, derived from the edges }
     end
@@ -4741,6 +4761,13 @@ begin
       finishes, rather than whenever this process happens to close. `index
       --all` builds many sections in one process and is exactly the run someone
       copies a database out of while it is still going. }
+    { 1.70 LIBSPEED2: a section that parsed and resolved its copies itself against the seed's library writes the seed }
+    if (Length(SectionLibs) > 0) and (CondRun.Seed.Path <> '') and (Indexer.FailedFiles = 0) and
+       SameText(ExpandFileName(SectionGate.LibDb), ExpandFileName(PreGate.LibDb)) then
+    begin
+      var SeedLine: string:= SaveCondSeed(Store, CondRun.Seed);
+      if SeedLine <> '' then Writeln('  ', SeedLine);
+    end;
     Stage('  ', 'checkpoint', procedure begin Store.Checkpoint; end);
       { ONE Format, ONE Writeln -- deliberately. Concurrent section workers
       interleave on this stream and SHRED multi-part output: the 2026-09-08
@@ -6609,6 +6636,24 @@ begin
   if Length(AArgs.LibraryDbs) = 0 then Exit('');
   for var D: string in AArgs.LibraryDbs do
     if not TFile.Exists(D) then Exit('');
+  Result:= CondSeedKeyOf(string.Join('|', [BoolToStr(AArgs.Docs.CaptureLooseComments, True), AArgs.Docs.ImplPrecedence,
+    AArgs.Docs.AllowBlankLineGap.ToString, BoolToStr(AArgs.DeepExplicit and not AArgs.Deep, True),
+    string.Join(';', AArgs.ExcludeGlobs + AArgs.ExcludeUnder + AArgs.IncludeOnlyGlobs), BoolToStr(AArgs.UseIgnore, True),
+    AArgs.MaxFileKB.ToString]), AFingerprint, AProfileDigest);
+end;
+
+/// <summary>1.70 LIBSPEED2: the seed key text shared by `index --project --library-db` (CondSeedKeyBase) and the
+/// sections of `index --all`: the engine (product and extractor version, its exe's size and time, the grammar
+/// DLLs), the indexer and resolver fingerprint, the defines, the run's parse options and every DRAGLINT_* variable but
+/// the profile switches.</summary>
+/// <param name="AOptions">The run's options that shape the rows of a parse, as one text.</param>
+/// <param name="AFingerprint">The indexer and the resolver fingerprint of the run.</param>
+/// <param name="AProfileDigest">The digest of the project's active defines.</param>
+/// <returns>The key text; CondSeedPath adds the library databases (size and time, -wal included) and the copies.</returns>
+/// <remarks>A test seam (a DRAGLINT_* variable) must never be answered from a seed, and two engine builds never share
+/// one.</remarks>
+function CondSeedKeyOf(const AOptions, AFingerprint, AProfileDigest: string): string;
+begin
   var Env: TStringList:= TStringList.Create;
   try
     var Block: PChar:= GetEnvironmentStrings;
@@ -6624,11 +6669,9 @@ begin
       FreeEnvironmentStrings(Block);
     end;
     Env.Sort;
-    Result:= string.Join('|', [DRAGLINT_VERSION, TFile.GetSize(ParamStr(0)).ToString,
+    Result:= string.Join('|', [DRAGLINT_VERSION, DRAGLINT_EXTRACTOR_VERSION, TFile.GetSize(ParamStr(0)).ToString,
       DateTimeToUnix(TFile.GetLastWriteTimeUtc(ParamStr(0))).ToString, LoadedGrammarDllsIdentity, AFingerprint, AProfileDigest,
-      BoolToStr(AArgs.Docs.CaptureLooseComments, True), AArgs.Docs.ImplPrecedence, AArgs.Docs.AllowBlankLineGap.ToString,
-      BoolToStr(AArgs.DeepExplicit and not AArgs.Deep, True), string.Join(';', AArgs.ExcludeGlobs + AArgs.ExcludeUnder + AArgs.IncludeOnlyGlobs),
-      BoolToStr(AArgs.UseIgnore, True), AArgs.MaxFileKB.ToString, Env.Text]);
+      AOptions, Env.Text]);
   finally
     Env.Free;
   end;

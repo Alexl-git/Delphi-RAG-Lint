@@ -1478,15 +1478,18 @@ var GFreshnessNoted: Boolean = False;
     GFreshnessRep   : TFreshnessReport;
 
 
-{ Adds the top-level `index_notes` array to an object JSON envelope when ADbPath is marked library-pending. }
-procedure AddLibraryPendingNotes(const AObj: TJSONObject; const ADbPath: string);
+{ Adds the top-level `index_notes` array to an object JSON envelope when ADbPath is marked library-pending.
+  AOpen: ADbPath already open (1.70 LIBSPEED2: the freshness probe's store, so a json answer opens the index once
+  more, not twice); nil opens it here. }
+procedure AddLibraryPendingNotes(const AObj: TJSONObject; const ADbPath: string; const AOpen: ISymbolStore = nil);
 var
   Remedy: string;
 begin
   if (AObj = nil) or (ADbPath = '') or not TFile.Exists(ADbPath) then Exit;
   { 150 TL: the schema read gate -- an index below SCHEMA_READ_MIN gets no note (its statements are never built). }
   var Why: string;
-  var Probe: ISymbolStore:= TSQLiteSymbolStore.OpenReadable(ADbPath, Why);
+  var Probe: ISymbolStore:= AOpen;
+  if Probe = nil then Probe:= TSQLiteSymbolStore.OpenReadable(ADbPath, Why);
   if Probe = nil then Exit;
   var M: TLibraryMarker:= LibraryMarkerFromJson(Probe.GetMetaValue(LIBRARY_RESOLVE_STATE_META_KEY));
   if M.State <> LIBSTATE_PENDING then Exit;
@@ -1519,20 +1522,21 @@ var
 begin
   if AObj = nil then Exit;
   Rep:= Default(TFreshnessReport);
+  { A local, not an inline temporary: a freshly created object passed
+    straight into a const interface parameter is never reference-counted
+    and never freed. }
+  var Probe: ISymbolStore:= nil;
   if (ADbPath <> '') and SameText(ExpandFileName(ADbPath), GFreshnessDb) then Rep:= GFreshnessRep
   else if (ADbPath <> '') and TFile.Exists(ADbPath) then
   begin
-    { A local, not an inline temporary: a freshly created object passed
-      straight into a const interface parameter is never reference-counted
-      and never freed. }
     var Why: string;
-    var Probe: ISymbolStore:= TSQLiteSymbolStore.OpenReadable(ADbPath, Why);
+    Probe:= TSQLiteSymbolStore.OpenReadable(ADbPath, Why);
     { 150 TL: below SCHEMA_READ_MIN -> no freshness probe (Rep stays default), never an AV }
     if Probe <> nil then Rep:= ProbeIndexFreshness(Probe, 0);
   end;
   AObj.AddPair('stale'      , TJSONBool.Create(Rep.Verdict = fvStale));
   AObj.AddPair('stale_files', TJSONNumber.Create(Rep.Changed));
-  AddLibraryPendingNotes(AObj, ADbPath);
+  AddLibraryPendingNotes(AObj, ADbPath, Probe);
 end;
 
 { The command that refreshes AStore, shaped by the database's own scan type.
