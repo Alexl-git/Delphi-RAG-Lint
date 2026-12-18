@@ -1,0 +1,6 @@
+setup: demo indexed	static+runtime	1	
+setup: the baseline build parked	static+runtime	1	
+P1 stderr repeats a progress line naming the baseline build, seconds growing	static+runtime	1	
+P2 the heartbeat says cycles --fix / baseline build and its seq advances	static+runtime	1	
+P3 shutdown cancels: exit 1, cancelled, the parked build tree is gone	static+runtime	1	
+P4 stdout is one cycle-fix/1 document (no progress on stdout)	static+runtime	1	

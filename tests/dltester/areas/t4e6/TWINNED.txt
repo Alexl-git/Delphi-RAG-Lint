@@ -14,7 +14,7 @@ run_cyclefix_f2047_baseline.ps1	DLT.T4e6.CyclefixF2047Baseline	16
 run_cyclefix_f5_field_dcc.ps1	DLT.T4e6.CyclefixF5FieldDcc	16
 run_cyclefix_final_order_proof_dcc.ps1	DLT.T4e6.CyclefixFinalOrderProofDcc	45
 run_cyclefix_guarded_uses_dcc.ps1	DLT.T4e6.CyclefixGuardedUsesDcc	18
-run_cyclefix_include_aware.ps1	DLT.T4e6.CyclefixIncludeAware	20
+run_cyclefix_include_aware.ps1	TWINNED	DLT.T4e6.CyclefixIncludeAware	20 tests DELETED 1.70.1 TESTCONVAI chunk015 (exe-mode AGREE PASS/PASS, same engine; check for check; stub engine fails 14 of 20 twin tests, the runner fails 14 check lines before it stops; RED rows present)
 run_cyclefix_initorder_proof_dcc.ps1	DLT.T4e6.CyclefixInitorderProofDcc	35
-run_cyclefix_progress.ps1	DLT.T4e6.CyclefixProgress	6
-run_cyclefix_r1_dcc_win32.ps1	DLT.T4e6.CyclefixR1DccWin32	10
+run_cyclefix_progress.ps1	TWINNED	DLT.T4e6.CyclefixProgress	6 tests DELETED 1.70.1 TESTCONVAI chunk015 (exe-mode AGREE PASS/PASS, same engine; check for check; stub engine fails 6 of 6 twin tests, the runner fails 6 check lines before it stops; RED rows present)
+run_cyclefix_r1_dcc_win32.ps1	TWINNED	DLT.T4e6.CyclefixR1DccWin32	10 tests DELETED 1.70.1 TESTCONVAI chunk015 (exe-mode AGREE PASS/PASS, same engine; check for check; stub engine fails 4 of 10 twin tests, the runner fails 4 check lines before it stops; RED rows present)

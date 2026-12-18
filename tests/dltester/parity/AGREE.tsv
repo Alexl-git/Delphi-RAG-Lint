@@ -806,3 +806,8 @@ autotest__run_cyclefix_include_refuse	e8ec05f98	PASS	PASS	exe
 autotest__run_cyclefix_pp_regions_identity	e8ec05f98	PASS	PASS	exe
 autotest__run_cyclefix_intfmovedown	e8ec05f98	PASS	PASS	exe
 autotest__run_cyclefix_metaclass_value_dcc	5ef20e174	PASS	PASS	exe
+autotest__run_cyclefix_hubsurface_dcc	f46503684	PASS	PASS	exe
+autotest__run_cyclefix_include_aware	f46503684	PASS	PASS	exe
+autotest__run_cyclefix_instmethod_dcc	f46503684	PASS	PASS	exe
+autotest__run_cyclefix_progress	f46503684	PASS	PASS	exe
+autotest__run_cyclefix_r1_dcc_win32	f46503684	PASS	PASS	exe

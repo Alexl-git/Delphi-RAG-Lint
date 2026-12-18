@@ -1,0 +1,25 @@
+autotest__run_cyclefix_include_aware	<*>.0 the plan is not empty	TDLT4e6CyclefixIncludeAwareTest.TT4e6CyclefixIncludeAwareCheck	exe	check-for-check
+autotest__run_cyclefix_include_aware	<*>.1 no 'could not resolve' / 'no specific symbol resolved' / 'resolved no symbol'	TDLT4e6CyclefixIncludeAwareTest.TT4e6CyclefixIncludeAwareCheck	exe	check-for-check
+autotest__run_cyclefix_include_aware	<*>.2 no remove / delete edit for the uses entry	TDLT4e6CyclefixIncludeAwareTest.TT4e6CyclefixIncludeAwareCheck	exe	check-for-check
+autotest__run_cyclefix_include_aware	<*>.3 'Why it cycles' names the include and its {<*>} site	TDLT4e6CyclefixIncludeAwareTest.TT4e6CyclefixIncludeAwareCheck	exe	check-for-check
+autotest__run_cyclefix_include_aware	<*>.4 Fix it: not available -- <*>	TDLT4e6CyclefixIncludeAwareTest.TT4e6CyclefixIncludeAwareCheck	exe	check-for-check
+autotest__run_cyclefix_include_aware	<*>.5 the refusal names the include, its line, the {<*>} site, the remedy and the rule	TDLT4e6CyclefixIncludeAwareTest.TT4e6CyclefixIncludeAwareCheck	exe	check-for-check
+autotest__run_cyclefix_include_aware	<*>.6 json fix.available = false, reason starts with <*>	TDLT4e6CyclefixIncludeAwareTest.TT4e6CyclefixIncludeAwareCheck	exe	check-for-check
+autotest__run_cyclefix_include_aware	<*>.p1 inlined: the plan is mechanical	TDLT4e6CyclefixIncludeAwareTest.TT4e6CyclefixIncludeAwareCheck	exe	check-for-check
+autotest__run_cyclefix_include_aware	<*>.p2 inlined: no include refusal	TDLT4e6CyclefixIncludeAwareTest.TT4e6CyclefixIncludeAwareCheck	exe	check-for-check
+autotest__run_cyclefix_include_aware	<*>.p3 inlined: --fix --apply exits 0 with no refusal (compile gate passed)	TDLT4e6CyclefixIncludeAwareTest.TT4e6CyclefixIncludeAwareCheck	exe	check-for-check
+autotest__run_cyclefix_progress	setup: demo indexed	TDLT4e6CyclefixProgressTest.TT4e6CyclefixProgressCheck	exe	check-for-check
+autotest__run_cyclefix_progress	setup: the baseline build parked	TDLT4e6CyclefixProgressTest.TT4e6CyclefixProgressCheck	exe	check-for-check
+autotest__run_cyclefix_progress	P1 stderr repeats a progress line naming the baseline build, seconds growing	TDLT4e6CyclefixProgressTest.TT4e6CyclefixProgressCheck	exe	check-for-check
+autotest__run_cyclefix_progress	P2 the heartbeat says cycles --fix / baseline build and its seq advances	TDLT4e6CyclefixProgressTest.TT4e6CyclefixProgressCheck	exe	check-for-check
+autotest__run_cyclefix_progress	P3 shutdown cancels: exit 1, cancelled, the parked build tree is gone	TDLT4e6CyclefixProgressTest.TT4e6CyclefixProgressCheck	exe	check-for-check
+autotest__run_cyclefix_progress	P4 stdout is one cycle-fix/1 document (no progress on stdout)	TDLT4e6CyclefixProgressTest.TT4e6CyclefixProgressCheck	exe	check-for-check
+autotest__run_cyclefix_r1_dcc_win32	1a the untouched copy builds for Win32	TDLT4e6CyclefixR1DccWin32Test.TT4e6CyclefixR1DccWin32Check	exe	check-for-check
+autotest__run_cyclefix_r1_dcc_win32	1b its exe is a 32-bit PE (machine 0x014C)	TDLT4e6CyclefixR1DccWin32Test.TT4e6CyclefixR1DccWin32Check	exe	check-for-check
+autotest__run_cyclefix_r1_dcc_win32	pc2 a Win64 build is NOT machine 0x014C	TDLT4e6CyclefixR1DccWin32Test.TT4e6CyclefixR1DccWin32Check	exe	check-for-check
+autotest__run_cyclefix_r1_dcc_win32	<*> dry run --platform <*> echoes platform=<*>	TDLT4e6CyclefixR1DccWin32Test.TT4e6CyclefixR1DccWin32Check	exe	check-for-check
+autotest__run_cyclefix_r1_dcc_win32	3 cycles --fix --apply --platform win32 exits 0	TDLT4e6CyclefixR1DccWin32Test.TT4e6CyclefixR1DccWin32Check	exe	check-for-check
+autotest__run_cyclefix_r1_dcc_win32	3b the apply really edited source (>= 1 .pas differs from the untouched copy; else step 5 is vacuous)	TDLT4e6CyclefixR1DccWin32Test.TT4e6CyclefixR1DccWin32Check	exe	check-for-check
+autotest__run_cyclefix_r1_dcc_win32	4 the followed copy builds for Win32 (BUILD_EXITCODE=0, no error E / fatal F)	TDLT4e6CyclefixR1DccWin32Test.TT4e6CyclefixR1DccWin32Check	exe	check-for-check
+autotest__run_cyclefix_r1_dcc_win32	4b it is a 32-bit PE	TDLT4e6CyclefixR1DccWin32Test.TT4e6CyclefixR1DccWin32Check	exe	check-for-check
+autotest__run_cyclefix_r1_dcc_win32	5 its stdout is byte-identical to the untouched Win32 build's	TDLT4e6CyclefixR1DccWin32Test.TT4e6CyclefixR1DccWin32Check	exe	check-for-check

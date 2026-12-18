@@ -29,3 +29,63 @@ autotest__run_cyclefix_metaclass_value_dcc	pc1a it still compiles	TDLT170aiCycle
 autotest__run_cyclefix_metaclass_value_dcc	pc1b its stdout DIFFERS (the compare has teeth)	TDLT170aiCyclefixMetaclassValueDccTest.T170aiCyclefixMetaclassValueDccCheck	exe	check-for-check
 autotest__run_cyclefix_metaclass_value_dcc	k1 without the value use the plan cuts an edge and names no MvApp.pas:20 refusal	TDLT170aiCyclefixMetaclassValueDccTest.T170aiCyclefixMetaclassValueDccCheck	exe	check-for-check
 autotest__run_cyclefix_metaclass_value_dcc	k2 the value passed in MvApp's initialization: refused init-order, no metaclass hand-over	TDLT170aiCyclefixMetaclassValueDccTest.T170aiCyclefixMetaclassValueDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	h0 control: --plan --no-hub-surface prints no R3 block, the planner's own plan	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	h0b default: --plan asks R3 first -- the hub group gets R3 in place of Part A, and the way back is named (RED on 1.50.0: the planner's plan)	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	h1.1 exit 0	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	h1.2 the R3 block names the surface	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	h1.3 IHubMainHub in the new unit HubMain.Hub, global HubMainHub	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	h1.4 4 members: Log read-only, Counter read/write, Note + Ready methods	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	h1.5 3 spokes rewritten, 0 refused	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	h1.6 3 edges cut	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	h1.7 prediction: the group breaks	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	h1.8 the interface text: property Log read-only, Counter read/write, Note with its default	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	a0 control: no bare use -> no AsForm on the surface, no P4 line	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	h1.9 dry run: nothing written	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	h2.0 untouched copy builds	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	h2.1 --apply: exit 0, written	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	h2.2 the applied copy builds (independent msbuild)	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	h2.3 stdout is byte-identical to the untouched build	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	h2.4 HubSpokeB: receivers rewritten, comment and string literal untouched, uses HubMain.Hub only	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	h2.5 HubSpokeC: a lower-case receiver is rewritten too	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	h2.8 HubSpokeA: Inc / Dec on an Integer field become assignments through the surface	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	h2.6 HubMain: heritage, interface uses, hand-over	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	h2.7 backups written	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	h3 no cycle after a re-index	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	a1 P4: Assigned(HubMainForm) -> Assigned(HubMainHub), 3 rewritten, the group breaks (RED on 1.48.0: bare-use)	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	n1 with HubMainForm do refuses that spoke (with-member), 2 others rewritten, the group stays	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	n1b FreeAndNil(HubMainForm): member-write, passed by reference	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	a2.1 P4: 2 bare values through HubMainHubAsForm, AsForm: TComponent on the surface, the group breaks (RED on 1.48.0: bare-use)	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	a2.2 --apply with the bare uses: both copies build, stdout byte-identical (owner THubMain)	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	a2.3 spoke C: Assigned(HubMainHub), HubMainHubAsForm twice, uses HubMain.Hub only; HubMain implements HubGetAsForm	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	a2.4 no cycle after a re-index	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	n2 a write to a designer field: member-write	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	n3 Inc(HubMainForm.Mark) on a Char: member-write, var parameter	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	p1 a spoke calling a hub routine: HubStamp inverted (R1), 3 cut, the group breaks (RED on 1.48.0: kept by HubStamp)	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	p2.1 --apply with the routine: exit 0, untouched + applied copies build	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	p2.2 stdout byte-identical, the stamp still printed through the pointer	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	p2.3 spoke C calls the pointer and uses HubMain.Hub only; HubMain assigns it in initialization	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	p2.4 no cycle after a re-index	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	p3 control: a call from the spoke's initialization keeps the edge (init-order), the group stays	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	p4 control: a routine whose signature names a class of the cycle is refused signature-in-cycle and keeps its spoke's edge	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	n5 an ancestor member (Tag): refused member-unsupported, only spoke A refused	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	p5 with the library: TComponent.Tag (property, rw) and HasParent (method) are on the surface, 0 refused (RED on 1.48.0: member-unsupported)	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	p6 --apply with the ancestor members: both copies build, stdout byte-identical	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	n6 a two-unit knot: not-hub-shaped (2 hubs), exit 1, nothing written	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	q1 --plan --hub-surface: the playbook header, the P1 hub block and R3 for the hub group, no Part A for it (RED on 1.48.0: R3 only, no playbook)	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	q2 control: a knot R3 refuses gets the note and the planner's own plan	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	q3 --causes --format json --hub-surface: the fix object is R3's (part r3, available, 3 cut edges, its commands) (RED on 1.48.0: exit 2)	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	q4 control: without --hub-surface the fix object is the planner's (default unchanged)	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	q5 --format json --hub-surface without --causes: exit 2	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	d1 default, a knot R3 refuses: no note, byte-identical to --no-hub-surface (its Fix it commands minus the flag)	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	d2 default, a hub group R3 plans but cannot break (control: --hub-surface shows "the group stays"): the planner's plan, byte-identical to --no-hub-surface (its Fix it commands minus the flag)	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	d3 --hub-surface with --no-hub-surface: exit 2	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_hubsurface_dcc	d4 --plan --apply without --hub-surface writes nothing	TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck	exe	check-for-check
+autotest__run_cyclefix_instmethod_dcc	0 the untouched copy builds	TDLT170aiCyclefixInstmethodDccTest.T170aiCyclefixInstmethodDccCheck	exe	check-for-check
+autotest__run_cyclefix_instmethod_dcc	1 the untouched program runs the DESCENDANT Reset and the override GetNamePath	TDLT170aiCyclefixInstmethodDccTest.T170aiCyclefixInstmethodDccCheck	exe	check-for-check
+autotest__run_cyclefix_instmethod_dcc	2 planned (exit 0) by member hand-over, the methods carried	TDLT170aiCyclefixInstmethodDccTest.T170aiCyclefixInstmethodDccCheck	exe	check-for-check
+autotest__run_cyclefix_instmethod_dcc	3 the follower applies cycle 1 (exit 0)	TDLT170aiCyclefixInstmethodDccTest.T170aiCyclefixInstmethodDccCheck	exe	check-for-check
+autotest__run_cyclefix_instmethod_dcc	4 the cycle is gone after a re-index	TDLT170aiCyclefixInstmethodDccTest.T170aiCyclefixInstmethodDccCheck	exe	check-for-check
+autotest__run_cyclefix_instmethod_dcc	5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	TDLT170aiCyclefixInstmethodDccTest.T170aiCyclefixInstmethodDccCheck	exe	check-for-check
+autotest__run_cyclefix_instmethod_dcc	6 its stdout is byte-identical to the untouched build's (the override still runs)	TDLT170aiCyclefixInstmethodDccTest.T170aiCyclefixInstmethodDccCheck	exe	check-for-check
+autotest__run_cyclefix_instmethod_dcc	pc0 the interface line was removed	TDLT170aiCyclefixInstmethodDccTest.T170aiCyclefixInstmethodDccCheck	exe	check-for-check
+autotest__run_cyclefix_instmethod_dcc	pc1 it does NOT compile (the build check has teeth; Reset binds through the interface)	TDLT170aiCyclefixInstmethodDccTest.T170aiCyclefixInstmethodDccCheck	exe	check-for-check

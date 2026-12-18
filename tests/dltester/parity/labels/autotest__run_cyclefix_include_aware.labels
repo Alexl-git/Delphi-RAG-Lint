@@ -1,0 +1,10 @@
+<*>.0 the plan is not empty	static+runtime	2	
+<*>.1 no 'could not resolve' / 'no specific symbol resolved' / 'resolved no symbol'	static+runtime	2	
+<*>.2 no remove / delete edit for the uses entry	static+runtime	2	
+<*>.3 'Why it cycles' names the include and its {<*>} site	static+runtime	2	
+<*>.4 Fix it: not available -- <*>	static+runtime	2	
+<*>.5 the refusal names the include, its line, the {<*>} site, the remedy and the rule	static+runtime	2	
+<*>.6 json fix.available = false, reason starts with <*>	static+runtime	2	
+<*>.p1 inlined: the plan is mechanical	static+runtime	2	
+<*>.p2 inlined: no include refusal	static+runtime	2	
+<*>.p3 inlined: --fix --apply exits 0 with no refusal (compile gate passed)	static+runtime	2	
