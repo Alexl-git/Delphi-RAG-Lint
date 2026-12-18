@@ -16774,6 +16774,15 @@ begin
     if (F.FilePath = '') or not ACfg.IsRuleExcludedInUnit(F.RuleId, F.FilePath) then Result:= Result + [F];
 end;
 
+{ AIds without ARule (case-insensitive); AIds unchanged when ARule is ''. The
+  default-disabled list a --rule run hands FinalizeAndOutput (lint and lint-all). }
+function ExceptRuleId(const AIds: TArray<string>; const ARule: string): TArray<string>;
+begin
+  Result:= nil;
+  for var Id: string in AIds do
+    if (ARule = '') or not SameText(Id, ARule) then Result:= Result + [Id];
+end;
+
 function DoLint(const AArgs: TArgs): Integer;
 var
   Linter      : DRagLint.Lint.Linter.TLinter;
@@ -17047,7 +17056,9 @@ begin
         the exe loads <exe-dir>\rules by default (or --rules-dir). }
       if Linter.ExternalRuleCount = 0 then Writeln(ErrOutput,
         'drag-lint: note: 0 external .scm rules loaded -- place a "rules" folder next to drag-lint.exe, or pass --rules-dir <path> (built-in checks still run).');
-      DefDisabled:= Linter.DefaultDisabledRuleIds; // capture before Free
+      { RULEFLAG 1.70: less the --rule id, as lint-all's ExceptRuleId does -- naming an external rule whose
+        JSON says "enabled": false opts it in; before, `lint <f> --rule <it>` ran it and the report dropped it. }
+      DefDisabled:= ExceptRuleId(Linter.DefaultDisabledRuleIds, AArgs.Rule); // capture before Free
       { The per-file rules that ship OFF by default. The sixteen ids and the
         reason for each now live ONCE, in
         DRagLint.Lint.RuleCatalog.BUILTIN_RULES_OFF_BY_DEFAULT.
@@ -22123,15 +22134,6 @@ begin
     else
       Writeln(ErrOutput, Output);
   end;
-end;
-
-{ AIds without ARule (case-insensitive); AIds unchanged when ARule is ''. The
-  default-disabled list a --rule run hands FinalizeAndOutput. }
-function ExceptRuleId(const AIds: TArray<string>; const ARule: string): TArray<string>;
-begin
-  Result:= nil;
-  for var Id: string in AIds do
-    if (ARule = '') or not SameText(Id, ARule) then Result:= Result + [Id];
 end;
 
 const
