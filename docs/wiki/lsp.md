@@ -109,7 +109,7 @@ How the completion merge behaves:
   forwards the reply byte-identical. No index at all (a `--db` that does
   not exist, nothing resolved, no store opened) writes ONE stderr line and
   turns completion merging off for the session.
-- Guard: `tests\autotest\run_lsp_proxy_merge_completion_guard.ps1`.
+- Guard: DLTester twin `DLT.V170proxytwins.MergeCompletion` (`tests\dltester\areas\v170proxytwins`; it replaced `run_lsp_proxy_merge_completion_guard.ps1` in 1.70).
 
 How the diagnostics merge behaves:
 

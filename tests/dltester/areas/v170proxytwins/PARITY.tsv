@@ -1,0 +1,147 @@
+autotest__run_lsp_proxy_merge_definition_guard	LspStubServer.exe built	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	built the fixture index	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	theirs <*>: reply carries drag-lint's declaration of FIrst (Hx.pas line 7)	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	theirs <*>: Content-Length is exact	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	theirs non-empty: ON = plain relay, byte for byte	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	referencesProvider added (true)	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	workspaceSymbolProvider added (true)	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	DelphiLSP's own capabilities kept	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	both present: ON = plain relay, byte for byte	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	references reply carries the use on line 13	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	references includeDeclaration: the declaration on line 7 too	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	exactly one reply for id 9	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	workspace/symbol reply names TFoo	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	references ABSENT from the stub log	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	workspace/symbol ABSENT from the stub log	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	positive control: the hover sent after them IS in the stub log	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	positive control: the plain relay DOES forward references	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	exactly ONE $/cancelRequest reached DelphiLSP (the one for hover id 10)	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	references id 9 still answered exactly once	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	positive control: the plain relay forwards BOTH cancels	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	references IS in the stub log	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	the reply for id 9 is DelphiLSP's (error: not scripted)	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	referencesProvider false -> true	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	workspaceSymbolProvider {} kept as an object	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	references answered by the proxy (absent from the stub log)	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	workspace/symbol forwarded (in the stub log): DelphiLSP advertised it	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	positive control: the hover after them IS in the stub log	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	OFF (--db, no --merge-definition) = plain relay, byte for byte	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_definition_guard	ON differs from the plain relay (positive control)	TDLV170MergeDefinitionTest.T1MergeDefinitionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	LspStubServer.exe built	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	built the fixture index	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	positive control: the index holds the decoy FIx	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	reply for id 7 present	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	theirs first, in order	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	drag-lint item appended: FIeld2 under kind 5 (same label, other kind: legitimately twice)	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	no duplicate (label, kind): FIrst|5 exactly once	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	no duplicate pair anywhere	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	Content-Length is exact	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	(7) decoy FIx absent from the member list	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	theirs <*>: FIrst|5 and FIeld2|5 present	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	theirs <*>: nothing but drag-lint items	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	ours empty: ON = plain relay	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	over budget: ON = plain relay	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	it was the budget that declined (stderr names it), not an empty contribution	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	OFF (--db, no --merge-completion) = plain relay, byte for byte	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	ON differs from the plain relay (positive control)	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	ON carries a drag-lint item (FIeld2|5)	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	bogus --db: ON = plain relay	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	exactly one stderr line, and it names the merge	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	bare "FI": FIx offered (the index and the tap serve it)	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	two position-less requests: no stderr line about them	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	positive control: the later request 7 in the same session still merges	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	replies 5 and 6 relayed with theirs only (3 items each)	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	unowned file: LooseCount offered (StoresForFile, as plain lsp does)	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	exactly one stderr line names the missing path	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_completion_guard	positive control: the good index still merges	TDLV170MergeCompletionTest.T1MergeCompletionCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	LspStubServer.exe built	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	built the fixture index	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	<*> added (true)	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	DelphiLSP's own capabilities kept	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	referencesProvider NOT added: that is --merge-definition's	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	Content-Length is exact	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	all present: ON = plain relay, byte for byte	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	prepareTypeHierarchy answers TMid	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	prepareCallHierarchy answers Callee	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	<*>: exactly one reply	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	<*>: absent from the stub log	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	<*>: same result as plain lsp	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	supertypes(TMid) = [TBase]	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	subtypes(TMid) = []	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	incomingCalls(Callee) names Caller	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	typeDefinition(Mid) lands on TMid's line	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	documentHighlight(Mid) has several occurrences	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	foldingRange is not empty	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	nothing leaked from the capture: no reply with id 0	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	positive control: the hover sent after them IS in the stub log	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	positive control: the plain relay DOES forward them	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	an options object ({}) is advertised: kept	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	typeDefinitionProvider false: replaced by true	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	callHierarchyProvider absent: added	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	foldingRange forwarded: DelphiLSP's reply comes back	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	prepareTypeHierarchy forwarded (a follow-up shares its provider)	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	typeDefinition answered here (false was not advertised)	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	documentHighlight answered here	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	exactly ONE $/cancelRequest reached DelphiLSP	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	foldingRange id 51 still answered exactly once	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	foldingRangeProvider NOT added	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	referencesProvider still added: its own contract	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	foldingRange forwarded	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	typeDefinition answered once with []	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_navigation_guard	and not forwarded	TDLV170MergeNavigationTest.T1MergeNavigationCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	LspStubServer.exe built	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	built the fixture index	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	reply for id 7 present	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	kind is markdown and the value names FIrst	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	no separator: ours alone	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	Content-Length is exact	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	value = theirs + separator + ours, exactly	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	range kept	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	MarkedString <*>: MarkupContent markdown = normalised theirs + separator + ours	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	neither: ON = plain relay	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	neither: the result is null	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	ours empty: ON = plain relay	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	OFF (--db, no --merge-hover) = plain relay, byte for byte	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	ON differs from the plain relay (positive control)	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	over budget: value = theirs + separator + placeholder	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	over budget: range kept	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	it was the budget (stderr names it)	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	two position-less hovers: no merge-hover stderr line	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	positive control: the later hover 7 in the same session still merges	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	both position-less hovers got DelphiLSP's reply, unmerged	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	all 56 hovers answered	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	positive control: some hovers merged	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	no over-budget line (an overflowed request no longer waits for an answer nobody computes)	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	positive control: the queue DID overflow (some replies unmerged)	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	first hover: the placeholder	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	second hover: theirs + separator + ours (from the cache, inside a 10 ms budget)	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	fast step (id 7): the placeholder	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	whole step (id 8): exactly one reply, drag-lint's part alone	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	control: the stub log saw the fast-step hover	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	DelphiLSP never saw draglint/deferHover nor the whole-step request	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	fast step (id 7): a hover (not null) whose content is the placeholder alone	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	whole step (id 8): drag-lint's part	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	CONTROL: the plain relay forwards the stub's error reply for id 7	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	error + ours: a result (not an error) whose value is drag-lint's part	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	error + ours: stderr names the error once	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_hover_guard	error + nothing of ours: ON = plain relay (the error as is)	TDLV170MergeHoverTest.T1MergeHoverCheck	exe	check-for-check
+autotest__run_lsp_proxy_stub_modes_guard	LspStubServer.exe built	TDLV170StubModesTest.T1StubModesCheck	exe	check-for-check
+autotest__run_lsp_proxy_stub_modes_guard	the pushed bytes follow the preamble verbatim	TDLV170StubModesTest.T1StubModesCheck	exe	check-for-check
+autotest__run_lsp_proxy_stub_modes_guard	positive control: no pushed bytes without the env var	TDLV170StubModesTest.T1StubModesCheck	exe	check-for-check
+autotest__run_lsp_proxy_stub_modes_guard	no preamble in scripted mode	TDLV170StubModesTest.T1StubModesCheck	exe	check-for-check
+autotest__run_lsp_proxy_stub_modes_guard	three responses (initialized is a notification: dropped)	TDLV170StubModesTest.T1StubModesCheck	exe	check-for-check
+autotest__run_lsp_proxy_stub_modes_guard	every response has a correct Content-Length	TDLV170StubModesTest.T1StubModesCheck	exe	check-for-check
+autotest__run_lsp_proxy_stub_modes_guard	initialize answered with the scripted result	TDLV170StubModesTest.T1StubModesCheck	exe	check-for-check
+autotest__run_lsp_proxy_stub_modes_guard	completion (Content-Type header FIRST) answered with the scripted result	TDLV170StubModesTest.T1StubModesCheck	exe	check-for-check
+autotest__run_lsp_proxy_stub_modes_guard	an unscripted request gets error -32601	TDLV170StubModesTest.T1StubModesCheck	exe	check-for-check
+autotest__run_lsp_proxy_stub_modes_guard	scripted mode exits 0 on stdin EOF	TDLV170StubModesTest.T1StubModesCheck	exe	check-for-check
+autotest__run_lsp_proxy_stub_modes_guard	the log lists initialize with its id	TDLV170StubModesTest.T1StubModesCheck	exe	check-for-check
+autotest__run_lsp_proxy_stub_modes_guard	the log lists completion with its id	TDLV170StubModesTest.T1StubModesCheck	exe	check-for-check
+autotest__run_lsp_proxy_stub_modes_guard	the log lists a notification with a dash	TDLV170StubModesTest.T1StubModesCheck	exe	check-for-check
+autotest__run_lsp_proxy_stub_modes_guard	exit code is the stub's 42, not 3 (Unknown argument)	TDLV170StubModesTest.T1StubModesCheck	exe	check-for-check
+autotest__run_lsp_proxy_stub_modes_guard	the relay still delivers the preamble with merge on	TDLV170StubModesTest.T1StubModesCheck	exe	check-for-check
+autotest__run_lsp_proxy_stub_modes_guard	merge ON relays the same bytes as merge OFF (frames intercepted, all declined)	TDLV170StubModesTest.T1StubModesCheck	exe	check-for-check
+autotest__run_lsp_proxy_stub_modes_guard	positive control: --merge-bogus IS rejected with 3	TDLV170StubModesTest.T1StubModesCheck	exe	check-for-check
+autotest__run_lsp_proxy_stub_modes_guard	True + empty replacement relays the same bytes as merge OFF (no frame dropped)	TDLV170StubModesTest.T1StubModesCheck	exe	check-for-check
+autotest__run_lsp_proxy_stub_modes_guard	the echoed hover frame came back	TDLV170StubModesTest.T1StubModesCheck	exe	check-for-check
+autotest__run_lsp_proxy_stub_modes_guard	run_lsp_proxy_<*>_guard PASS	TDLV170StubModesTest.T1StubModesCheck	exe	check-for-check

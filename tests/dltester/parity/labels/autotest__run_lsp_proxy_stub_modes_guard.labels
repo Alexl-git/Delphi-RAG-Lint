@@ -1,0 +1,21 @@
+# autotest__run_lsp_proxy_stub_modes_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\PROXYTWINS\scratch\seed\tests__autotest__run_lsp_proxy_stub_modes_guard.ps1.log
+LspStubServer.exe built	static+runtime	1	
+the pushed bytes follow the preamble verbatim	static+runtime	1	
+positive control: no pushed bytes without the env var	static+runtime	1	
+no preamble in scripted mode	static+runtime	1	
+three responses (initialized is a notification: dropped)	static+runtime	1	
+every response has a correct Content-Length	static+runtime	1	
+initialize answered with the scripted result	static+runtime	1	
+completion (Content-Type header FIRST) answered with the scripted result	static+runtime	1	
+an unscripted request gets error -32601	static+runtime	1	
+scripted mode exits 0 on stdin EOF	static+runtime	1	
+the log lists initialize with its id	static+runtime	1	
+the log lists completion with its id	static+runtime	1	
+the log lists a notification with a dash	static+runtime	1	
+exit code is the stub's 42, not 3 (Unknown argument)	static+runtime	1	
+the relay still delivers the preamble with merge on	static+runtime	1	
+merge ON relays the same bytes as merge OFF (frames intercepted, all declined)	static+runtime	1	
+positive control: --merge-bogus IS rejected with 3	static+runtime	1	
+True + empty replacement relays the same bytes as merge OFF (no frame dropped)	static+runtime	1	
+the echoed hover frame came back	static+runtime	1	
+run_lsp_proxy_<*>_guard PASS	static+runtime	4	
