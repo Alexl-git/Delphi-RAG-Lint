@@ -1,0 +1,23 @@
+autotest__run_finally_leading_comment	P1 write-only-local is live	TDLT2fFinallyLeadingCommentTest.P1WriteOnlyLocalIsLive	exe	check-for-check
+autotest__run_finally_leading_comment	P2 used-before-assignment is live	TDLT2fFinallyLeadingCommentTest.P2UbaIsLive	exe	check-for-check
+autotest__run_finally_leading_comment	P3 finally bodies are analysed	TDLT2fFinallyLeadingCommentTest.P3FinallyBodiesAnalysed	exe	check-for-check
+autotest__run_finally_leading_comment	P4 a line comment does not hide a use-before-assignment	TDLT2fFinallyLeadingCommentTest.P4LineCommentKeepsUba	exe	check-for-check
+autotest__run_finally_leading_comment	P5 a line comment does not hide the read of a local	TDLT2fFinallyLeadingCommentTest.P5LineCommentKeepsRead	exe	check-for-check
+autotest__run_finally_leading_comment	P6 a brace comment does not either	TDLT2fFinallyLeadingCommentTest.P6BraceCommentKeepsRead	exe	check-for-check
+autotest__run_finally_leading_comment	P7 except was never affected and still is not	TDLT2fFinallyLeadingCommentTest.P7ExceptStaysSilent	exe	check-for-check
+autotest__run_finally_leading_comment	P8 the plain finally shape stays silent	TDLT2fFinallyLeadingCommentTest.P8PlainFinallyStaysSilent	exe	check-for-check
+autotest__run_extgaps2_extraction	index <*> exits 0	TDLT2fExtgaps2ExtractionTest.ExportsIndexExitsZero	exe	check-for-check
+autotest__run_extgaps2_extraction	HB6 exports Exported1 -> kind export, bound to ExpLib.Exported1, 0 call edges	TDLT2fExtgaps2ExtractionTest.ExportedOneIsExportRef	exe	check-for-check
+autotest__run_extgaps2_extraction	HB6 exports Exported2 name 'E2' -> kind export, bound, 0 call edges	TDLT2fExtgaps2ExtractionTest.ExportedTwoNamedIsExportRef	exe	check-for-check
+autotest__run_extgaps2_extraction	HB6 control: the call Helper; stays a call with 1 call edge	TDLT2fExtgaps2ExtractionTest.HelperCallStaysCall	exe	check-for-check
+autotest__run_extgaps2_extraction	HB6 no exports entry is a call ref any more	TDLT2fExtgaps2ExtractionTest.NoExportsEntryIsCall	exe	check-for-check
+autotest__run_extgaps2_extraction	index <*> exits 0	TDLT2fExtgaps2ExtractionTest.ArgoutIndexExitsZero	exe	check-for-check
+autotest__run_extgaps2_extraction	HB3 Fill(GCount) (var) -> global GCount at 34:8 <- argout 0 of Fill at 34:3	TDLT2fExtgaps2ExtractionTest.VarArgWritesGlobal	exe	check-for-check
+autotest__run_extgaps2_extraction	HB3 Load(GName) (out) -> global GName at 35:8 <- argout 0 of Load at 35:3	TDLT2fExtgaps2ExtractionTest.OutArgWritesGlobal	exe	check-for-check
+autotest__run_extgaps2_extraction	HB3 control: Show(GName) (const) and Fill(L) (a local) write no global	TDLT2fExtgaps2ExtractionTest.ConstAndLocalWriteNoGlobal	exe	check-for-check
+autotest__run_extgaps2_extraction	HB3 control: the extractor's 3 arg rows are unchanged	TDLT2fExtgaps2ExtractionTest.ArgRowsUnchanged	exe	check-for-check
+autotest__run_extgaps2_extraction	HB3 a re-index re-derives the rows once (2, not 4)	TDLT2fExtgaps2ExtractionTest.ReindexDerivesOnce	exe	check-for-check
+autotest__run_extgaps2_extraction	index <*> exits 0	TDLT2fExtgaps2ExtractionTest.NonasciiIndexExitsZero	exe	check-for-check
+autotest__run_extgaps2_extraction	COL Foo after a 2-char non-ASCII comment: start_col 8, end_col 11 (bytes gave 10 / 13)	TDLT2fExtgaps2ExtractionTest.ColAfterNonAsciiComment	exe	check-for-check
+autotest__run_extgaps2_extraction	COL Foo after a surrogate-pair comment: start_col 8 (UTF-16 units; bytes gave 10)	TDLT2fExtgaps2ExtractionTest.ColAfterSurrogateComment	exe	check-for-check
+autotest__run_extgaps2_extraction	COL control: Foo on an ASCII line keeps start_col 3	TDLT2fExtgaps2ExtractionTest.ColAsciiControl	exe	check-for-check

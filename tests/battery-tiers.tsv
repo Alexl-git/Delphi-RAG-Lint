@@ -417,7 +417,6 @@ tests/autotest/run_exe_start_hint_guard.ps1	weekly	rule slow: 57.3 s >= 20 s	57.
 tests/autotest/run_exports_clause_refs.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_expr_bare_call_refs.ps1	release	default: fast (7.5 s)	7.5
 tests/autotest/run_extgaps_extraction.ps1	release	default: fast (5.7 s)	5.7
-tests/autotest/run_extgaps2_extraction.ps1	release	default: fast (6.3 s)	6.3
 tests/autotest/run_extractor_multi_name_fields.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_extractor_version_guard.ps1	release	default: fast (4.3 s)	4.3
 tests/autotest/run_facts_init_section.ps1	release	default: fast (5.1 s)	5.1
@@ -458,7 +457,6 @@ tests/autotest/run_file_facts_149.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_file_facts_v25_tables.ps1	release	default: fast (4.0 s)	4.0
 tests/autotest/run_file_includes_no_reader.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_file_lookup_8dot3.ps1	release	default: fast (8.1 s)	8.1
-tests/autotest/run_finally_leading_comment.ps1	release	default: fast (5.0 s)	5.0
 tests/autotest/run_find_callers_json_one_document.ps1	release	default: fast (6.5 s)	6.5
 tests/autotest/run_find_callers_no_duplicate_sites.ps1	release	default: fast (6.4 s)	6.4
 tests/autotest/run_flow_inline_vardef_not_a_read.ps1	release	default: fast (11.2 s)	11.2
