@@ -35,7 +35,10 @@ first argument is a string literal (also through a `PAnsiChar('..')` cast); `X.S
 variable, a seed parameter and the argument-less `RandomSeed` stay silent. A seed held in a
 `const` of the same unit (`const FIXED_SEED = 12345;` ... `lRng.Seed := FIXED_SEED`, or a string const) is
 resolved through the predicate `#value-match?` (1.70 DFMROUTE); a const that is not one literal
-(`3 * 7`) and a const of another unit stay silent.
+(`3 * 7`) and a const of another unit stay silent. The `Seed` property of an options holder -- a
+receiver named `Opts` / `Options` / `Settings` / `Config` / `Cfg` / `Args` / `Params` / `Prefs`, with an
+optional `p` / `f` / `l` prefix, also as the last part of `Self.FConfig` -- is a reproducible sampling seed, not a
+CSPRNG, and stays silent (1.70.1 SMALL171: `Opts.Seed := VERIFY_DEFAULT_SEED`).
 
 **crypto-key-too-short** -- OpenSSL `DSA_generate_parameters(_ex)`, `DH_generate_parameters(_ex)`,
 `EVP_PKEY_CTX_set_dsa_paramgen_bits`, `EVP_PKEY_CTX_set_dh_paramgen_prime_len` with a literal
@@ -71,9 +74,11 @@ checker (no `.scm`), so `--rules-dir` does not change it.
 | ORM3 SERVER (MicroniteMW1Service) | 0 | 0 | 0 | 0 | 0 |
 
 1.70 DFMROUTE (const resolution + form-file routes), same rules on copies of the drag-lint and Micronite (M2022)
-indexes: seeded-csprng 0 -> 1 on drag-lint (`Opts.Seed := VERIFY_DEFAULT_SEED` in erify-index: a
+indexes: seeded-csprng 0 -> 1 on drag-lint (`Opts.Seed := VERIFY_DEFAULT_SEED` in verify-index: a
 deliberately reproducible sample seed, not a secret -- a false positive of the existing `Seed` property
 pattern, now also reached through a const), crypto-key-too-short 0, web-route-any-method 0; Micronite 0 / 0 / 0.
+1.70.1 SMALL171: the Seed property of an options holder is no longer reported -- seeded-csprng 1 -> 0 on
+drag-lint, the LockBox / generator lines of the fixture still fire.
 
 All 12 `weak-hash` findings in drag-lint are fingerprints, not security: cache keys, define-profile
 stamps, a GUID derived from a name, a context-file digest (THashSHA1 / THashMD5). 12 of 12 are
