@@ -1,0 +1,10 @@
+<*> 0 the untouched copy builds	static+runtime	6	
+<*> 1 planned (exit 0), cut by member hand-over	static+runtime	6	
+<*> 2 the follower applies cycle <*> (exit 0)	static+runtime	6	
+<*> 3 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	static+runtime	6	
+<*> 4 its stdout is byte-identical to the untouched build's	static+runtime	6	
+s0 the platform library was copied into the scratch dir	static+runtime	1	
+pc0 the getter body was changed	static+runtime	1	
+pc1 it still compiles	static+runtime	1	
+pc2 its stdout DIFFERS from the untouched build (the compare has teeth)	static+runtime	1	
+z1 the real library DBs are unchanged (size + mtime)	static+runtime	1	

@@ -1,0 +1,40 @@
+<*>-a0 the untouched copy builds	static+runtime	8	
+<*>-a1 planned (exit 0), cut by member hand-over	static+runtime	8	
+<*>-a2 the plan declares <*>	static+runtime	15	
+<*>-a3 a re-plan from the same DB is byte-identical	static+runtime	8	
+<*>-a4 a plan from a fresh index is byte-identical (DB name aside)	static+runtime	8	
+<*>-a5 the follower applies cycle 1 (exit 0)	static+runtime	8	
+<*>-a6 the followed consumer code names no class of the edge	static+runtime	8	
+<*>-a7 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	static+runtime	8	
+<*>-a8 its stdout is byte-identical to the untouched build's	static+runtime	8	
+s0 the platform library was copied into the scratch dir	static+runtime	1	
+n1 Owner is carried under the free getter name: TPersistent declares GetOwner	static+runtime	1	
+n2 the nested stdout really holds the inner class's name (the outer one's is auxname)	static+runtime	1	
+pc3 it still compiles	static+runtime	1	
+pc4 its stdout DIFFERS from the untouched build (the libwrite compare has teeth)	static+runtime	1	
+pc1 it still compiles	static+runtime	1	
+pc2 its stdout DIFFERS from the untouched build (the compare has teeth)	static+runtime	1	
+l1 planned; IDemoGagePortSurface2 and IDemoGageAuxSurface	static+runtime	1	
+l2 the follower applies it	static+runtime	1	
+l3 it builds	static+runtime	1	
+l4 its stdout is byte-identical	static+runtime	1	
+f1 --fix --apply exits 0	static+runtime	1	
+f2 compile ok and verified	static+runtime	1	
+f3 <*> equals the follower's bytes	static+runtime	3	
+f4 the fixed copy runs byte-identically	static+runtime	1	
+g1 the seam is active and the run exits 0	static+runtime	1	
+g2 one E2015 repair, compile ok	static+runtime	1	
+g3 the repaired line casts through the ancestor to the second interface	static+runtime	1	
+h0 the golden exists	static+runtime	1	
+h1 the single-class plan is byte-identical to the f70071d8 golden	static+runtime	1	
+h2 the golden really is a member hand-over plan	static+runtime	1	
+<*>1 not cut by member hand-over	static+runtime	9	
+<*>2 the plan refuses <*>	static+runtime	9	
+<*>3 the refusal names <*>	static+runtime	9	
+<*>4 no partial plan: no interface of the edge in it	static+runtime	9	
+<*>5 the follower writes nothing (exit <*>)	static+runtime	9	
+c1 the edge refuses other-ref, naming the interface and its line	static+runtime	1	
+c2 the old wording is gone	static+runtime	1	
+v1 planned by member hand-over (TComponent.FOwner does not refuse it)	static+runtime	1	
+v2 FOwner is not on the interface	static+runtime	1	
+z9 the library DB given is unchanged (size + mtime)	static+runtime	1	

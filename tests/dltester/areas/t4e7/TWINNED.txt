@@ -1,6 +1,6 @@
 # runner	twin unit	tests (DTEST4E sub-slice t4e7: FIXDCC/ENGDCC runners; compiles gated through DLT.T4e.Dcc in scratch; engine on the process route)
-run_cyclefix_r1_dcc.ps1	DLT.T4e7.CyclefixR1Dcc	38
-run_cyclefix_untangle_catalog.ps1	DLT.T4e7.CyclefixUntangleCatalog	32
+run_cyclefix_r1_dcc.ps1	TWINNED	DLT.T4e7.CyclefixR1Dcc	38 tests DELETED 1.70.1 TESTCONVAJ (exe-mode AGREE PASS/PASS, same engine; stub engine fails 16 of 38 twin tests, the runner fails 16 check lines before it stops; RED rows present)
+run_cyclefix_untangle_catalog.ps1	TWINNED	DLT.T4e7.CyclefixUntangleCatalog	32 tests DELETED 1.70.1 TESTCONVAJ (exe-mode AGREE PASS/PASS, same engine; stub engine fails 22 of 32 twin tests, the runner fails 22 check lines before it stops; RED rows present)
 run_cyclefix_withself.ps1	DLT.T4e7.CyclefixWithself	13 DELETED 1.70 TESTCONVAK (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 11 of 13)
 run_dbresolver_probe.ps1	DLT.T4e7.DbresolverProbe	4
 run_diaglist_harness.ps1	DLT.T4e7.DiaglistHarness	113
@@ -18,3 +18,11 @@ run_menu_tree_tests.ps1	DLT.T4e7.MenuTreeTests	8
 run_naming_fix_gate.ps1	DLT.T4e7.NamingFixGate	11
 run_naming_synth.ps1	DLT.T4e7.NamingSynth	6
 run_parser_norefs.ps1	DLT.T4e7.ParserNorefs	59	DELETED 1.70 TESTCONVBG (exe-mode AGREE PASS/PASS 59/59, same engine; one test per label; RED: stub engine fails 55 of 59)
+run_cyclefix_reindex_fail_scratch.ps1	TWINNED	DLT.T4e7.CyclefixReindexFailScratch	4 tests DELETED 1.70.1 TESTCONVAJ (exe-mode AGREE PASS/PASS, same engine; stub engine fails 3 of 4 twin tests, the runner fails 3 check lines before it stops; RED rows present)
+run_cyclefix_shop.ps1	TWINNED	DLT.T4e7.CyclefixShop	18 tests DELETED 1.70.1 TESTCONVAJ (exe-mode AGREE PASS/PASS, same engine; stub engine fails 13 of 18 twin tests, the runner fails 9 check lines before it stops; RED rows present)
+run_cyclefix_r1r2_compose_dcc.ps1	TWINNED	DLT.T4e7.CyclefixR1r2ComposeDcc	12 tests DELETED 1.70.1 TESTCONVAJ (exe-mode AGREE PASS/PASS, same engine; stub engine fails 8 of 12 twin tests, the runner fails 5 check lines before it stops; RED rows present)
+run_cyclefix_r2_typedecl_dcc.ps1	TWINNED	DLT.T4e7.CyclefixR2TypedeclDcc	22 tests DELETED 1.70.1 TESTCONVAJ (exe-mode AGREE PASS/PASS, same engine; stub engine fails 9 of 22 twin tests, the runner fails 9 check lines before it stops; RED rows present)
+run_cyclefix_r2_inherited_dcc.ps1	TWINNED	DLT.T4e7.CyclefixR2InheritedDcc	22 tests DELETED 1.70.1 TESTCONVAJ (exe-mode AGREE PASS/PASS, same engine; stub engine fails 9 of 22 twin tests, the runner fails 9 check lines before it stops; RED rows present)
+run_cyclefix_raisecast_dcc.ps1	TWINNED	DLT.T4e7.CyclefixRaisecastDcc	18 tests DELETED 1.70.1 TESTCONVAJ (exe-mode AGREE PASS/PASS, same engine; stub engine fails 14 of 18 twin tests, the runner fails 6 check lines before it stops; RED rows present)
+run_cyclefix_r2_dcc.ps1	TWINNED	DLT.T4e7.CyclefixR2Dcc	35 tests DELETED 1.70.1 TESTCONVAJ (exe-mode AGREE PASS/PASS, same engine; stub engine fails 14 of 35 twin tests, the runner fails 14 check lines before it stops; RED rows present)
+run_cyclefix_r2_multiclass_dcc.ps1	TWINNED	DLT.T4e7.CyclefixR2MulticlassDcc	152 tests DELETED 1.70.1 TESTCONVAJ (exe-mode AGREE PASS/PASS, same engine; stub engine fails 73 of 152 twin tests, the runner fails 40 check lines before it stops; RED rows present)

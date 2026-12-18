@@ -1,0 +1,16 @@
+r0.1 the untouched copy builds	static+runtime	1	
+r0.2 its stdout shows the EInvalidCast path ran	static+runtime	1	
+r1.1 the plan is mechanical, no exception-semantics refusal	static+runtime	1	
+r1.2 the cast goes through AsDemoGagePortSurface(Owner)	static+runtime	1	
+r1.3 the Exceptions line names the helper and EInvalidCast	static+runtime	1	
+r2.1 --apply: exit 0, no refusal	static+runtime	1	
+r2.2 the applied copy builds (independent msbuild)	static+runtime	1	
+r2.3 stdout (and stderr) byte-identical to the untouched build	static+runtime	1	
+r2.4 the consumer holds the helper, before Attach	static+runtime	1	
+r2.5 no cycle after a re-index	static+runtime	1	
+pc1a the EIntfCastError variant compiles	static+runtime	1	
+pc1b its output DIFFERS (EInvalidCast handler bypassed)	static+runtime	1	
+<*>.1 planned through AsDemoGagePortSurface(GetOwner), no receiver-unknown; the Exceptions line says why (RED on 1.48.0: receiver-unknown)	static+runtime	2	
+<*>.2 --apply: exit 0, both copies build, stdout identical	static+runtime	2	
+u3 control: a known, guarded receiver and no handler keep `as IDemoGagePortSurface`, no helper	static+runtime	1	
+h1 a hard cast under the EInvalidCast handler: the plan states the behaviour change (RED on 1.48.0: no such line)	static+runtime	1	

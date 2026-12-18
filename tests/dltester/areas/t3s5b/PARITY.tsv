@@ -13,3 +13,45 @@ autotest__run_cyclefix_w6_rest	c4a-arity binds the one-argument overload: type d
 autotest__run_cyclefix_w6_rest	c7a-qualified redirected to the pointer	TDLT3s5bCyclefixW6RestTest.T1CyclefixW6RestCheck	exe	check-for-check
 autotest__run_cyclefix_w6_rest	c7a-qualified followed (exit 0) and no cycle remains	TDLT3s5bCyclefixW6RestTest.T1CyclefixW6RestCheck	exe	check-for-check
 autotest__run_cyclefix_w6_rest	c7b-value redirected to the pointer	TDLT3s5bCyclefixW6RestTest.T1CyclefixW6RestCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	<*>: demo indexed	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	<*>: dry run exit 0, mechanical	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	<*>: the project copy is byte-identical after the dry run	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	<*>: shadow dir exists	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	<*>: oracle applied cycle <*> (exit 0)	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	<*>: the oracle changed something (non-vacuous)	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	<*>: shadow == oracle, file by file, byte-identical (<*> file(s))	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	c2: Part A shadow holds the 3 new leaf units	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	c1: CONTROL one flipped byte in a shadow file is reported	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	c3: text output announces "Shadow tree: <product root>\draglint_cyclefix_<pid>"	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	c3: that directory exists and holds files	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	c4: the run announced a default shadow dir (SANITY) and it is gone after the run	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	c5: the run still succeeds (exit 0) and announces a DIFFERENT shadow dir than the planted name	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	c5: the planted dirs and their marker files survive	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	c5: the dir this run created is gone	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	c6: a --fix run that fails validation (no --project: exit 2) leaves the planted dir alone	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	c4: POSITIVE CONTROL an explicit --shadow-out dir survives the run, with files	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	c4: the Shadow line of a successful run says "(deleted at exit; --shadow-out keeps it)"	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	c7: SANITY the baseline fails without a dcc line: exit 1, a message citing a log in the run's _build dir	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	c7: the cited log still exists after the run (the scratch was kept)	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	c7: stderr names the kept scratch dir	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	c7b: SANITY exit 1, build-timeout	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	c7b: a cited log exists (its dir kept); with no citation the run leaves no scratch dir	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	c8: SANITY a refused dry run with a baseline build: exit 1, stale-file, baseline ok	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	c8: the refused run leaves no draglint_cyclefix_<pid>_* dir and prints no kept-scratch note	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	e1: exit 0, mechanical (no non-ascii-text refusal)	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	e1: the new unit is staged with the UTF-8 BOM	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	e1: the copied text survives as UTF-8 (S e-acute v ...)	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	e1b: exit 0, mechanical (no non-ascii-text refusal: cp1252 represents e-acute)	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	e1b: the staged DemoConfig.pas stays ANSI (no BOM) and keeps the 0xE9 byte on the rewritten uses line	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	e2: exit 0, mechanical	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	e2: staged DemoLogger.pas starts with the UTF-8 BOM	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	e2: the non-ASCII char survives as UTF-8 (C3 94 not C3 83 ..)	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	e3: CONTROL without the seam the same plan is mechanical (exit 0)	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	e3: exit 1, refusal anchor-mismatch	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	e3: shadow empty or absent	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	e3: stderr announces the seam (dry run)	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	e3: CONTROL no notice when the variable is unset	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	e3: with --apply the seam is NOT honoured: no notice, exit 2, nothing staged	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	e4: exit 2, "shadow-out dir not empty"	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	e4: the directory is untouched	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
+autotest__run_cyclefix_shadow	z1: the real library DBs are unchanged (size + mtime)	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check

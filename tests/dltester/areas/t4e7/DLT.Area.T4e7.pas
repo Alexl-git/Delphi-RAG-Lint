@@ -9,6 +9,14 @@ implementation
 
 uses
   DLT.T4e7.CyclefixR1Dcc,
+  DLT.T4e7.CyclefixR1r2ComposeDcc,
+  DLT.T4e7.CyclefixR2Dcc,
+  DLT.T4e7.CyclefixR2InheritedDcc,
+  DLT.T4e7.CyclefixR2MulticlassDcc,
+  DLT.T4e7.CyclefixR2TypedeclDcc,
+  DLT.T4e7.CyclefixRaisecastDcc,
+  DLT.T4e7.CyclefixReindexFailScratch,
+  DLT.T4e7.CyclefixShop,
   DLT.T4e7.CyclefixUntangleCatalog,
   DLT.T4e7.CyclefixWithself,
   DLT.T4e7.DbresolverProbe,

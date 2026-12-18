@@ -1,0 +1,4 @@
+A the failed re-index exits 1 and says so, quoting the log	static+runtime	1	
+A the failed re-index leaves no draglint_cyclefix_* scratch	static+runtime	1	
+B CONTROL: KEEP_SCRATCH=1 keeps the scratch (the detector sees what the engine writes)	static+runtime	1	
+C CONTROL: a successful re-index exits 0 and leaves no scratch	static+runtime	1	
