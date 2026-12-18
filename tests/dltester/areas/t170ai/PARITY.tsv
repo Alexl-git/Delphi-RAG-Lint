@@ -15,3 +15,17 @@ autotest__run_cyclefix_intfmovedown	code ctl the index records no use of BetaLim
 autotest__run_cyclefix_intfmovedown	code r1 alpha -> beta is refused unresolved-edge	TDLT170aiCyclefixIntfMoveDownTest.T170aiCyclefixIntfMoveDownCheck	exe	check-for-check
 autotest__run_cyclefix_intfmovedown	code r2 the refusal names BetaLimit	TDLT170aiCyclefixIntfMoveDownTest.T170aiCyclefixIntfMoveDownCheck	exe	check-for-check
 autotest__run_cyclefix_intfmovedown	code r3 the refusal names line <*>	TDLT170aiCyclefixIntfMoveDownTest.T170aiCyclefixIntfMoveDownCheck	exe	check-for-check
+autotest__run_cyclefix_metaclass_value_dcc	m0.1 the untouched fixture builds	TDLT170aiCyclefixMetaclassValueDccTest.T170aiCyclefixMetaclassValueDccCheck	exe	check-for-check
+autotest__run_cyclefix_metaclass_value_dcc	m0.2 it prints [mv] TMvJob	TDLT170aiCyclefixMetaclassValueDccTest.T170aiCyclefixMetaclassValueDccCheck	exe	check-for-check
+autotest__run_cyclefix_metaclass_value_dcc	m1 cycles finds mvjob <-> mvapp	TDLT170aiCyclefixMetaclassValueDccTest.T170aiCyclefixMetaclassValueDccCheck	exe	check-for-check
+autotest__run_cyclefix_metaclass_value_dcc	m2.1 the plan cuts mvapp -> mvjob by metaclass hand-over	TDLT170aiCyclefixMetaclassValueDccTest.T170aiCyclefixMetaclassValueDccCheck	exe	check-for-check
+autotest__run_cyclefix_metaclass_value_dcc	m2.2 the leaf declares MvJobClass: TPersistentClass and uses System.Classes	TDLT170aiCyclefixMetaclassValueDccTest.T170aiCyclefixMetaclassValueDccCheck	exe	check-for-check
+autotest__run_cyclefix_metaclass_value_dcc	m3.1 --fix --apply: exit 0 (the dcc gate passed)	TDLT170aiCyclefixMetaclassValueDccTest.T170aiCyclefixMetaclassValueDccCheck	exe	check-for-check
+autotest__run_cyclefix_metaclass_value_dcc	m3.2 MvApp passes MvJobClass and no longer uses MvJob	TDLT170aiCyclefixMetaclassValueDccTest.T170aiCyclefixMetaclassValueDccCheck	exe	check-for-check
+autotest__run_cyclefix_metaclass_value_dcc	m3.3 the applied copy builds (independent msbuild)	TDLT170aiCyclefixMetaclassValueDccTest.T170aiCyclefixMetaclassValueDccCheck	exe	check-for-check
+autotest__run_cyclefix_metaclass_value_dcc	m3.4 stdout byte-identical to the untouched build	TDLT170aiCyclefixMetaclassValueDccTest.T170aiCyclefixMetaclassValueDccCheck	exe	check-for-check
+autotest__run_cyclefix_metaclass_value_dcc	m3.5 no cycle after a re-index	TDLT170aiCyclefixMetaclassValueDccTest.T170aiCyclefixMetaclassValueDccCheck	exe	check-for-check
+autotest__run_cyclefix_metaclass_value_dcc	pc1a it still compiles	TDLT170aiCyclefixMetaclassValueDccTest.T170aiCyclefixMetaclassValueDccCheck	exe	check-for-check
+autotest__run_cyclefix_metaclass_value_dcc	pc1b its stdout DIFFERS (the compare has teeth)	TDLT170aiCyclefixMetaclassValueDccTest.T170aiCyclefixMetaclassValueDccCheck	exe	check-for-check
+autotest__run_cyclefix_metaclass_value_dcc	k1 without the value use the plan cuts an edge and names no MvApp.pas:20 refusal	TDLT170aiCyclefixMetaclassValueDccTest.T170aiCyclefixMetaclassValueDccCheck	exe	check-for-check
+autotest__run_cyclefix_metaclass_value_dcc	k2 the value passed in MvApp's initialization: refused init-order, no metaclass hand-over	TDLT170aiCyclefixMetaclassValueDccTest.T170aiCyclefixMetaclassValueDccCheck	exe	check-for-check

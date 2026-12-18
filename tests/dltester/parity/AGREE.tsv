@@ -805,3 +805,4 @@ callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
 autotest__run_cyclefix_include_refuse	e8ec05f98	PASS	PASS	exe
 autotest__run_cyclefix_pp_regions_identity	e8ec05f98	PASS	PASS	exe
 autotest__run_cyclefix_intfmovedown	e8ec05f98	PASS	PASS	exe
+autotest__run_cyclefix_metaclass_value_dcc	5ef20e174	PASS	PASS	exe
