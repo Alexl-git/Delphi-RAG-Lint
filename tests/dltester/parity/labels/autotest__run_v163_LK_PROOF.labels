@@ -1,0 +1,36 @@
+V163 X6-1 Mentions qryUnits: Filtered with access read	runtime	1	
+V163 X6-1 UNITS (if qryUnits.Filtered): PROVED	runtime	1	
+V163 X6-1 twin UNITW (qryUnitW.Filtered := True): FILTERED	runtime	1	
+V163 X6-1 pre-1.63 index: UNITS stays FILTERED (doubt kept)	runtime	1	
+V163 X6-1 version gate closed: UNITS stays FILTERED	runtime	1	
+V163 X6-3 CUSTOMER (SQL.Text := the same unfiltered SELECT): PROVED	runtime	1	
+V163 X6-3 twin CUSTF (SQL.Text := GetSql, not foldable): RANKED	runtime	1	
+V163 X6-3 twin CUSTW (SQL.Text := a SELECT with WHERE): FILTERED	runtime	1	
+V163 X6-3 pre-1.63 index: CUSTOMER stays RANKED	runtime	1	
+V163 X6-3 version gate closed: CUSTOMER stays RANKED	runtime	1	
+V163 X6-5 OPENS (Open( over two lines): RANKED	runtime	1	
+V163 X6-5 twin OPENZ (Open;): PROVED	runtime	1	
+V163 X6-5 pre-1.63 index: OPENS RANKED (the line read sees the open parenthesis)	runtime	1	
+V163 K5 ITEMS: dmA (before the form) beats dmB (after it): PROVED dmA.qryItems, checked	runtime	1	
+V163 K5 twin TWINS: dmA and dmC both before the form: RANKED 2 equal candidates	runtime	1	
+V163 X6-2 CODES: FMTCodes (LoadOne, roles proved, empty where) PROVED	runtime	1	
+V163 X6-2 twin CODEG: FMTCodeG (LoadTwo, payload built by Build) RANKED, roles guessed	runtime	1	
+V163 X6-2 pre-1.63 index: CODES RANKED (roles guessed)	runtime	1	
+K5 route: UNITS in DL-LOOKUP-TABLES -> proved	runtime	1	
+K5 route: the region lists CODES, UNITS	runtime	1	
+K5 route: ITEMS not in the region -> not served	runtime	1	
+K5 route: no region -> unknown, never proved (the table text alone is not a proof)	runtime	1	
+K5 route: unterminated region -> unknown	runtime	1	
+K5 route: missing unit -> unknown	runtime	1	
+unit checks: SUMMARY fail=0 and exit 0 (SUMMARY pass=104 fail=0)	runtime	1	
+unit checks: the 1.63 / K5 checks ran (24 PASS, got 24)	runtime	1	
+K5 verb: --form + --server-unit (UNITS listed): server: route for UNITS proved	runtime	1	
+K5 verb: --table ITEMS (not listed): server: route for ITEMS not served	runtime	1	
+K5 verb: no region: server: route for UNITS not known -- <reason>, exit 0	runtime	1	
+K5 verb: without --server-unit no server line (control)	runtime	1	
+K6 verb: UNITS read through if X.Filtered resolves PROVED end to end	runtime	1	
+K5 verb: --json carries lookups[0].server.route = proved	runtime	1	
+K5 verb: --server-unit with --tables is refused (exit 1)	runtime	1	
+NO-INDEX GOLDEN: text output byte-identical to 1.62.0-alpha	runtime	1	
+NO-INDEX GOLDEN: --json output identical to 1.62.0-alpha (paths / date normalised)	runtime	1	
+NO-INDEX GOLDEN control: a one-byte change is detected	runtime	1	

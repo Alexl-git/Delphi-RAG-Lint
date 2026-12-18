@@ -1,0 +1,55 @@
+teardown probe, host and tests build (Win32)	static+runtime	1	
+A: ThreadJoinTests all pass	static+runtime	1	
+<*>: package loaded and unloaded	static+runtime	4	
+<*>: no access violation after the unload	static+runtime	4	
+<*>: host survived (exit 0)	static+runtime	4	
+B: probe image stays mapped (pinned)	static+runtime	1	
+D: nothing pinned, the image really unmapped	static+runtime	1	
+G: probe image stays mapped (pinned)	static+runtime	1	
+E: in-place overwrite of a loaded BPL is refused	static+runtime	1	
+E: rename + replace succeed	static+runtime	1	
+H: every plugin anonymous thread is owned (CreateOwnedAnonymousThread)	static+runtime	1	
+C: GhostTextStopTests all pass	static+runtime	1	
+F: <*> finalization is bracketed BEGIN/END	static+runtime	7	
+TeardownTrace reaches the sink once	runtime	1	
+a broken sink does not raise	runtime	1	
+nil thread joins	runtime	1	
+fresh summary	runtime	1	
+finished thread joins	runtime	1	
+join counts nothing	runtime	1	
+join traces nothing	runtime	1	
+blocked thread is abandoned	runtime	1	
+abandon is counted	runtime	1	
+module is pinned	runtime	1	
+summary after abandon	runtime	1	
+abandon is traced once	runtime	1	
+trace names the pin	runtime	1	
+PinModuleOf(code) succeeds	runtime	1	
+PinModuleOf(nil) fails	runtime	1	
+QueueOwned on the main thread runs at once	runtime	1	
+nothing pending after a direct run	runtime	1	
+ForceQueueOwned waits for the message loop	runtime	1	
+one closure pending	runtime	1	
+CheckSynchronize runs the owned closure	runtime	1	
+pending back to zero after the run	runtime	1	
+worker closure pending too	runtime	1	
+StopOwnedQueue withdraws both	runtime	1	
+withdrawn closures never run	runtime	1	
+a foreign queued closure still runs	runtime	1	
+ForceQueueOwned after the stop is dropped	runtime	1	
+summary counts withdrawn + dropped	runtime	1	
+a finished owned thread is joined	runtime	1	
+a join abandons nothing	runtime	1	
+two blocked owned threads are abandoned	runtime	1	
+the owned abandons are counted	runtime	1	
+the owned abandon is traced once	runtime	1	
+abandoned owned threads are forgotten	runtime	1	
+server listens	runtime	1	
+Stop returns inside the budget	runtime	1	
+Stop joined the accept thread	runtime	1	
+Stop abandoned nothing	runtime	1	
+port is free again while the child lives	runtime	1	
+S1 server listens	runtime	1	
+S1 provider entered	runtime	1	
+S1 Stop abandoned the busy thread	runtime	1	
+S1 abandoned thread finished its loop after Free	runtime	1	

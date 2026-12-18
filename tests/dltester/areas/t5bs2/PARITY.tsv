@@ -1,0 +1,16 @@
+lint-project__query-oracle__run_query_oracle	the fixture DB has ref_types rows	TDLT5bs2QueryOracleTest.T1QueryOracleCheck	exe	check-for-check
+lint-project__query-oracle__run_query_oracle	the control DB really has no ref_types	TDLT5bs2QueryOracleTest.T1QueryOracleCheck	exe	check-for-check
+lint-project__query-oracle__run_query_oracle	<*> fixture has an ALWAYS line and a CONTROL line	TDLT5bs2QueryOracleTest.T1QueryOracleCheck	exe	check-for-check
+lint-project__query-oracle__run_query_oracle	<*> lint-all with ref_types: ALWAYS + ORACLE-ONLY	TDLT5bs2QueryOracleTest.T1QueryOracleCheck	exe	check-for-check
+lint-project__query-oracle__run_query_oracle	<*> lint <file> --db with ref_types: ALWAYS + ORACLE-ONLY	TDLT5bs2QueryOracleTest.T1QueryOracleCheck	exe	check-for-check
+lint-project__query-oracle__run_query_oracle	<*> lint-all, ref_types table dropped	TDLT5bs2QueryOracleTest.T1QueryOracleCheck	exe	check-for-check
+lint-project__query-oracle__run_query_oracle	<*> lint-all, ref_types dropped and type_ancestors emptied: as before (ALWAYS + SILENCED)	TDLT5bs2QueryOracleTest.T1QueryOracleCheck	exe	check-for-check
+lint-project__query-oracle__run_query_oracle	<*> lint <file>, no index: as before (ALWAYS + SILENCED)	TDLT5bs2QueryOracleTest.T1QueryOracleCheck	exe	check-for-check
+lint-project__row10-receiver__run_row10_receiver	the fixture DB has ref_types rows	TDLT5bs2Row10ReceiverTest.T1Row10ReceiverCheck	exe	check-for-check
+lint-project__row10-receiver__run_row10_receiver	the control DB really has no ref_types	TDLT5bs2Row10ReceiverTest.T1Row10ReceiverCheck	exe	check-for-check
+lint-project__row10-receiver__run_row10_receiver	<*> fixture has an ALWAYS line and a CONTROL line	TDLT5bs2Row10ReceiverTest.T1Row10ReceiverCheck	exe	check-for-check
+lint-project__row10-receiver__run_row10_receiver	<*> lint-all with ref_types: ALWAYS + ORACLE-ONLY	TDLT5bs2Row10ReceiverTest.T1Row10ReceiverCheck	exe	check-for-check
+lint-project__row10-receiver__run_row10_receiver	<*> lint <file> --db with ref_types: ALWAYS + ORACLE-ONLY	TDLT5bs2Row10ReceiverTest.T1Row10ReceiverCheck	exe	check-for-check
+lint-project__row10-receiver__run_row10_receiver	<*> lint-all, ref_types table dropped	TDLT5bs2Row10ReceiverTest.T1Row10ReceiverCheck	exe	check-for-check
+lint-project__row10-receiver__run_row10_receiver	<*> lint-all, ref_types dropped and type_ancestors emptied: as before (ALWAYS + SILENCED)	TDLT5bs2Row10ReceiverTest.T1Row10ReceiverCheck	exe	check-for-check
+lint-project__row10-receiver__run_row10_receiver	<*> lint <file>, no index: as before (ALWAYS + SILENCED)	TDLT5bs2Row10ReceiverTest.T1Row10ReceiverCheck	exe	check-for-check

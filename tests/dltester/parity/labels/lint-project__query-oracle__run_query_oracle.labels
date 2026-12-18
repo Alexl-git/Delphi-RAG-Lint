@@ -1,0 +1,8 @@
+the fixture DB has ref_types rows	static+runtime	1	
+the control DB really has no ref_types	static+runtime	1	
+<*> fixture has an ALWAYS line and a CONTROL line	static+runtime	5	
+<*> lint-all with ref_types: ALWAYS + ORACLE-ONLY	static+runtime	5	
+<*> lint <file> --db with ref_types: ALWAYS + ORACLE-ONLY	static+runtime	5	
+<*> lint-all, ref_types table dropped	static+runtime	5	
+<*> lint-all, ref_types dropped and type_ancestors emptied: as before (ALWAYS + SILENCED)	static+runtime	5	
+<*> lint <file>, no index: as before (ALWAYS + SILENCED)	static+runtime	5	

@@ -1,0 +1,12 @@
+build PipeModTests <*>	static+runtime	2	
+build dl-data-fake <*>	static+runtime	2	
+PipeModTests <*> (<*> checks, at least <*>, 0 failed)	static+runtime	2	
+<*> out-of-process: exit 0, stdout is frames only	static+runtime	2	
+<*> out-of-process: hello kind fake, protocol 1, bitness <*>	static+runtime	2	
+<*> out-of-process: 7 tables, UNICODE 6 rows, BIGBLOB 5 rows	static+runtime	2	
+<*> out-of-process: the 5 MiB + 70000-byte blobs travel as 7 B frames whose payloads (header included) are at most 1 MiB	static+runtime	2	
+<*> out-of-process: the password is in no byte of stdout or stderr	static+runtime	2	
+<*> --caps --json equals the hello (kind, protocol, bitness, caps)	static+runtime	2	
+<*> closed with stdin still open: the module exits by itself (exit 0 within 10 s)	static+runtime	2	
+<*> POSITIVE CONTROL stdout_noise is detected as not-a-frame	static+runtime	2	
+<*> POSITIVE CONTROL leak_password puts the canary on stderr	static+runtime	2	

@@ -4,7 +4,7 @@ run_v163_FOLDSTORE_bigunit.ps1	DLT.T3s2.FoldstoreBigunit	t3s2	6 tests	twin green
 run_v163_fp_tail_facts.ps1	DLT.T3s2.FpTailFacts	t3s2	11 tests	twin green+RED-proven; P0 SKIP-ONLY without DRAGLINT_OLD_EXE
 run_v163_fp_tail.ps1	DLT.T3s2.FpTail	t3s2	6 tests	twin green+RED-proven
 run_v163_lint_bugs.ps1	DLT.T3s2.LintBugs	t3s2	13 tests	twin green+RED-proven
-run_v163_LK_PROOF.ps1	DLT.T3s2.LkProof	t3s2	10 tests	twin green+RED-proven; PARTIAL
+run_v163_LK_PROOF.ps1	DLT.T3s2.LkProof	t3s2	36 tests	twin green+RED-proven
 run_v163_LKMENU.ps1	DLT.T3s2.Lkmenu	t3s2	9 tests	twin green+RED-proven; PARTIAL
 run_v163_P1_guard_drift.ps1	DLT.T3s2.P1GuardDrift	t3s2	2 tests	twin green+RED-proven
 run_v163_q2rules2.ps1	DLT.T3s2.Q2rules2	t3s2	29 tests	twin green+RED-proven

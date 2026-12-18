@@ -1,7 +1,7 @@
 unit DLT.T4bs4.ClismallPartial;
 
-/// <summary>Twin of run_v152_BK-CLISMALL.ps1: PARTIAL (8 of 11 checks): B29 query --text --substring with a Pascal-quoted two-char needle and B30 binary DFM lint saying "Binary DFM". NOT twinned: B50 lint-all --no-stand-down (3 checks, timed async lint-all plus the shut-down dry-run listing).</summary>
-/// <remarks>Same 8 checks as the runner (one test per Check line). Binary DFM headers are written as bytes in the scratch folder. The engine is SPAWNED (DLT.T3s1.Common). Category t4bs4.</remarks>
+/// <summary>Twin of run_v152_BK-CLISMALL.ps1 (11 checks -> 11 tests): B29 query --text --substring with a Pascal-quoted two-char needle, B30 binary DFM lint saying "Binary DFM", B50 lint-all --no-stand-down (a timed async lint-all plus the shut-down dry-run listing).</summary>
+/// <remarks>Same 11 checks as the runner (one test per Check line). Binary DFM headers are written as bytes in the scratch folder. The engine is SPAWNED (DLT.T3s1.Common). B50 starts a lint-all child with DRAGLINT_TEST_LINT_FILE_DELAY_MS=300 (CreateProcess, output to NUL), probes it after 3 s with the shut-down dry-run listing and kills it; the variable is set in this process only for the spawn and removed again. Category t4bs4.</remarks>
 
 interface
 
@@ -31,11 +31,67 @@ type
 implementation
 
 uses
+  Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
+  System.RegularExpressions,
+  DLT.Process,
   DLT.T3s1.Common,
   DLT.T4bs4.Common;
 
+
+const
+  CLintFiles = 30;
+
+/// <summary>Starts `lint-all --db pDb [--no-stand-down]` as a child that is slowed per file, waits 3 s, asks the engine listing (the shut-down dry-run) whether the child is listed, then kills it.</summary>
+procedure ProbeLintAll(const pDb: string; pNoStandDown: Boolean; pFx: TC4Fx; out pAlive, pListed: Boolean);
+const
+  CProbeWaitMs = 3000;
+  CKillWaitMs = 2000;
+begin
+  pAlive:= False;
+  pListed:= False;
+  var Exe: string:= TT3.Exe;
+  var Cmd: string:= TDLProcess.QuoteArg(Exe) + ' lint-all --db ' + TDLProcess.QuoteArg(pDb) + (if pNoStandDown then ' --no-stand-down' else '');
+  var Sa: TSecurityAttributes;
+  Sa.nLength:= SizeOf(Sa);
+  Sa.lpSecurityDescriptor:= nil;
+  Sa.bInheritHandle:= True;
+  var Nul: THandle:= CreateFile('NUL', GENERIC_READ or GENERIC_WRITE, FILE_SHARE_READ or FILE_SHARE_WRITE, @Sa, OPEN_EXISTING, 0, 0);
+  Win32Check(Nul <> INVALID_HANDLE_VALUE);
+  try
+    var Si: TStartupInfo;
+    ZeroMemory(@Si, SizeOf(Si));
+    Si.cb:= SizeOf(Si);
+    Si.dwFlags:= STARTF_USESTDHANDLES;
+    Si.hStdInput:= Nul;
+    Si.hStdOutput:= Nul;
+    Si.hStdError:= Nul;
+    var Pi: TProcessInformation;
+    SetEnvironmentVariable('DRAGLINT_TEST_LINT_FILE_DELAY_MS', '300');
+    var Ok: Boolean;
+    try
+      Ok:= CreateProcess(PChar(Exe), PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, Si, Pi);
+    finally
+      SetEnvironmentVariable('DRAGLINT_TEST_LINT_FILE_DELAY_MS', nil);
+    end;
+    Win32Check(Ok);
+    TDLProcess.NoteSpawn;
+    try
+      Sleep(CProbeWaitMs);
+      pAlive:= WaitForSingleObject(Pi.hProcess, 0) = WAIT_TIMEOUT;
+      var D: string:= TT3.Go(pFx, ['shut' + 'down', '--dry-run', '--db', pDb]).Both;
+      if WaitForSingleObject(Pi.hProcess, CKillWaitMs) <> WAIT_OBJECT_0 then
+        TerminateProcess(Pi.hProcess, 1);
+      pListed:= TRegEx.IsMatch(D, 'pid\s+' + Pi.dwProcessId.ToString + '\b');
+    finally
+      CloseHandle(Pi.hThread);
+      CloseHandle(Pi.hProcess);
+    end;
+  finally
+    CloseHandle(Nul);
+  end;
+end;
 
 procedure TDLT4bs4ClismallPartialTest.SetupFixture;
 begin
@@ -67,6 +123,15 @@ begin
     Fx.Put('fx\Bad.dfm', 'object Form1: TForm'#10'  Caption = '#10'end');
     var Bad: string:= TT3.Go(Fx, ['lint', Fx.P('fx\Bad.dfm'), '--db', Db]).Both;
     FRec.Add('positive control: a malformed TEXT dfm still reports parser-error', TT4s.Rx(Bad, 'parser-error'), Bad);
+    for var I: Integer:= 1 to CLintFiles do
+      Fx.Put('fx\L' + I.ToString + '.pas', 'unit L' + I.ToString + ';'#10'interface'#10'implementation'#10'end.');
+    TT3.Go(Fx, ['index', Fx.P('fx'), '--db', Db]);
+    var Alive, Listed: Boolean;
+    ProbeLintAll(Db, False, Fx, Alive, Listed);
+    FRec.Add('positive control: plain lint-all is listed by the dry-run listing', Listed);
+    ProbeLintAll(Db, True, Fx, Alive, Listed);
+    FRec.Add('--no-stand-down lint-all is accepted (still running at probe time)', Alive);
+    FRec.Add('--no-stand-down lint-all is NOT listed', Alive and not Listed);
   finally
     Fx.Free;
   end;
@@ -90,7 +155,10 @@ initialization
     'Bin.dfm has no ''parser failed to recognize''',
     'Res.dfm says Binary DFM',
     'Res.dfm has no ''parser failed to recognize''',
-    'positive control: a malformed TEXT dfm still reports parser-error']);
+    'positive control: a malformed TEXT dfm still reports parser-error',
+    'positive control: plain lint-all is listed by the dry-run listing',
+    '--no-stand-down lint-all is accepted (still running at probe time)',
+    '--no-stand-down lint-all is NOT listed']);
   TDUnitX.RegisterTestFixture(TDLT4bs4ClismallPartialTest);
 
 end.

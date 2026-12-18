@@ -148,3 +148,39 @@ autotest__run_v163_X1_kept_update	T2 symbol_extras in-place = fresh (all columns
 autotest__run_v163_X1_kept_update	T2 call_literal_args in-place = fresh (all columns)	TDLT3s2X1KeptUpdateTest.T1X1Check	exe	check-for-check
 autotest__run_v163_P1_guard_drift	case A (positive control): unmodified copy PASSes the drift check	TDLT3s2P1GuardDriftTest.T1P1GuardCheck	exe	check-for-check
 autotest__run_v163_P1_guard_drift	case B: an unlisted PutV163Foo writer FAILs the drift check	TDLT3s2P1GuardDriftTest.T1P1GuardCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	V163 X6-1 Mentions qryUnits: Filtered with access read	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	V163 X6-1 UNITS (if qryUnits.Filtered): PROVED	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	V163 X6-1 twin UNITW (qryUnitW.Filtered := True): FILTERED	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	V163 X6-1 pre-1.63 index: UNITS stays FILTERED (doubt kept)	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	V163 X6-1 version gate closed: UNITS stays FILTERED	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	V163 X6-3 CUSTOMER (SQL.Text := the same unfiltered SELECT): PROVED	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	V163 X6-3 twin CUSTF (SQL.Text := GetSql, not foldable): RANKED	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	V163 X6-3 twin CUSTW (SQL.Text := a SELECT with WHERE): FILTERED	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	V163 X6-3 pre-1.63 index: CUSTOMER stays RANKED	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	V163 X6-3 version gate closed: CUSTOMER stays RANKED	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	V163 X6-5 OPENS (Open( over two lines): RANKED	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	V163 X6-5 twin OPENZ (Open;): PROVED	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	V163 X6-5 pre-1.63 index: OPENS RANKED (the line read sees the open parenthesis)	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	V163 K5 ITEMS: dmA (before the form) beats dmB (after it): PROVED dmA.qryItems, checked	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	V163 K5 twin TWINS: dmA and dmC both before the form: RANKED 2 equal candidates	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	V163 X6-2 CODES: FMTCodes (LoadOne, roles proved, empty where) PROVED	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	V163 X6-2 twin CODEG: FMTCodeG (LoadTwo, payload built by Build) RANKED, roles guessed	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	V163 X6-2 pre-1.63 index: CODES RANKED (roles guessed)	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	K5 route: UNITS in DL-LOOKUP-TABLES -> proved	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	K5 route: the region lists CODES, UNITS	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	K5 route: ITEMS not in the region -> not served	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	K5 route: no region -> unknown, never proved (the table text alone is not a proof)	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	K5 route: unterminated region -> unknown	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	K5 route: missing unit -> unknown	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	unit checks: SUMMARY fail=0 and exit 0 (SUMMARY pass=104 fail=0)	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	unit checks: the 1.63 / K5 checks ran (24 PASS, got 24)	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	K5 verb: --form + --server-unit (UNITS listed): server: route for UNITS proved	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	K5 verb: --table ITEMS (not listed): server: route for ITEMS not served	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	K5 verb: no region: server: route for UNITS not known -- <reason>, exit 0	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	K5 verb: without --server-unit no server line (control)	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	K6 verb: UNITS read through if X.Filtered resolves PROVED end to end	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	K5 verb: --json carries lookups[0].server.route = proved	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	K5 verb: --server-unit with --tables is refused (exit 1)	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	NO-INDEX GOLDEN: text output byte-identical to 1.62.0-alpha	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	NO-INDEX GOLDEN: --json output identical to 1.62.0-alpha (paths / date normalised)	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check
+autotest__run_v163_LK_PROOF	NO-INDEX GOLDEN control: a one-byte change is detected	TDLT3s2LkProofTest.T1LkProofCheck	exe	check-for-check

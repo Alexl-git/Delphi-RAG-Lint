@@ -13,6 +13,7 @@ uses
   DLT.T4e3.FieldrepoDfmread,
   DLT.T4e3.FieldrepoDfmwrite,
   DLT.T4e3.FieldrepoOrmgenGolden,
+  DLT.T4e3.PipemodCore,
   DLT.T4e3.V155Xtable,
   DLT.T4e3.V156Gcpp,
   DLT.T4e3.V156Gcr2,
