@@ -471,15 +471,12 @@ tests/autotest/run_v152_PLUGCTX_menu.ps1	release	default: fast (3.4 s)	3.4
 tests/autotest/run_v152_PLUGUI.ps1	release	default: fast (6.3 s)	6.3
 tests/autotest/run_v152_PS5STDERR.ps1	weekly	rule slow: 62.4 s >= 20 s	62.4
 tests/autotest/run_v152_PTW.ps1	weekly	rule slow: 30.9 s >= 20 s	30.9
-tests/autotest/run_v152_Q15REN.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_v152_RENRES.ps1	weekly	rule slow: 41.6 s >= 20 s	41.6
 tests/autotest/run_v152_REPPROG.ps1	release	default: fast (13.3 s)	13.3
 tests/autotest/run_v152_UNWITH_rows.ps1	weekly	rule realdb: needs a real project or library DB	4.2
-tests/autotest/run_v152_USESAUD_parity.ps1	release	default: fast (4.3 s)	4.3
 tests/autotest/run_v152_VSRESTART_plannedstop.ps1	weekly	rule node: runs node	0.8
 tests/autotest/run_v152_VSTOAST.ps1	weekly	rule node: runs node	0.9
 tests/autotest/run_v152_XCONST_fix.ps1	weekly	rule slow: 35.8 s >= 20 s	35.8
-tests/autotest/run_v1521_INCR18.ps1	weekly	rule slow: 152.2 s >= 20 s	152.2
 tests/autotest/run_v1522_INCRPP_incremental.ps1	weekly	rule slow: 27.1 s >= 20 s	27.1
 tests/autotest/run_v1523_FIXCOMPILE.ps1	release	default: fast (4.4 s)	4.4
 tests/autotest/run_v1523_FIXER2.ps1	release	default: fast (5.4 s)	5.4

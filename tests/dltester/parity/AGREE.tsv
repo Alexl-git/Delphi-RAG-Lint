@@ -1220,3 +1220,6 @@ autotest__run_v156_EXTATTR	e8ec05f98	PASS	PASS	exe
 autotest__run_v156_EXTC1_mustwrites	e8ec05f98	PASS	PASS	exe
 autotest__run_v156_EXTC2_indirect	e8ec05f98	PASS	PASS	exe
 autotest__run_v156_FA2_cfg	e8ec05f98	PASS	PASS	exe
+autotest__run_v152_Q15REN	e8ec05f98	PASS	PASS	exe
+autotest__run_v152_USESAUD_parity	e8ec05f98	PASS	PASS	exe
+autotest__run_v1521_INCR18	e8ec05f98	PASS	PASS	exe

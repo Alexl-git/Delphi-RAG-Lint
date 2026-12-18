@@ -1,0 +1,7 @@
+V the fixture index was built	static+runtime	1	
+control: the rule flags PaC (exports nothing PaHost names)	static+runtime	1	
+control: neither side flags PaA (PaHost names TPaA)	static+runtime	1	
+verb flags PaC	static+runtime	1	
+verb flags PaB (only a MEMBER named Format; unbound Format call must not credit it)	static+runtime	1	
+verb and rule agree on the fixture	static+runtime	1	
+{0}: the verb misses none of the rule's project-unit findings	static	1	SKIP-ARM not printed in the seed run

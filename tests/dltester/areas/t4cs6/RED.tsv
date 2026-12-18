@@ -1,0 +1,2 @@
+TDLT4cs6Q15renTest.T4cs6Q15_Check	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [help lists stop-now failed: no stop-now verb line] (4 of 10 cases of the fixture red)
+TDLT4cs6UsesaudParityTest.T4cs6Usesaud_Check	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [V the fixture index was built failed: index failed] (4 of 6 cases of the fixture red)
