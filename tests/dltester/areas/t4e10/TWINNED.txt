@@ -4,7 +4,7 @@ run_v166_R5_noreturn_falls.ps1	DLT.T4e10.R5NoreturnFalls	7
 run_v167_EXTCATCH_UBA1.ps1	DLT.T4e10.ExtcatchUba1	11
 run_v156_GCPC.ps1	DLT.T4e10.V156Gcpc	24 DELETED 1.70 TESTCONVBW (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 24 of 24)
 run_v156_USESFIX.ps1	DLT.T4e10.V156UsesFix	36
-run_v1523_RENAME_GATE_sibling.ps1 -> DLT.T4e10.V1523RenameGateSibling   (9 checks, one test case each) DELETED 1.70 TESTCONVBS (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 7 of 9 checks)
+run_v1523_RENAME_GATE_sibling.ps1	DLT.T4e10.V1523RenameGateSibling	9
 run_v166_GATE_A_proof.ps1	DLT.T4e10.V166GateAProof	20
 run_v167_RCF1.ps1	DLT.T4e10.V167Rcf1	77
 run_v167_RCF3.ps1	DLT.T4e10.V167Rcf3	139

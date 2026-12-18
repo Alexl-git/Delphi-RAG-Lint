@@ -1,10 +1,3 @@
 autotest__run_v153_SLZ-IDXFP	the index was read (a database exists)	TDLT2i1SlzIdxFpTest.I1SlzIdxFpCheck	exe	check-for-check
 autotest__run_v153_SLZ-IDXFP	CountRuns: silent	TDLT2i1SlzIdxFpTest.I1SlzIdxFpCheck	exe	check-for-check
 autotest__run_v153_SLZ-IDXFP	CtlCountRuns: reported	TDLT2i1SlzIdxFpTest.I1SlzIdxFpCheck	exe	check-for-check
-autotest__run_v1523_PROXY_shutdown	LspStubServer.exe built	TDLT2i1ProxyShutdownTest.P1ProxyShutdownCheck	none	auto 1.00
-autotest__run_v1523_PROXY_shutdown	(a) plain relay: exit 0 after shutdown + exit	TDLT2i1ProxyShutdownTest.P1ProxyShutdownCheck	none	auto 0.92
-autotest__run_v1523_PROXY_shutdown	(a) stderr names the child's exit code	TDLT2i1ProxyShutdownTest.P1ProxyShutdownCheck	none	auto 0.92
-autotest__run_v1523_PROXY_shutdown	(c) control: no shutdown -> the child's 42 is relayed	TDLT2i1ProxyShutdownTest.P1ProxyShutdownCheck	none	auto 0.77
-autotest__run_v1523_PROXY_shutdown	(d) control: "shutdown" in a didOpen text -> still 42	TDLT2i1ProxyShutdownTest.P1ProxyShutdownCheck	none	auto 0.77
-autotest__run_v1523_PROXY_shutdown	(e) every client frame reaches the child unchanged	TDLT2i1ProxyShutdownTest.P1ProxyShutdownCheck	none	auto 0.73
-autotest__run_v1523_PROXY_shutdown	(b) --merge-hover: exit 0 after shutdown + exit	TDLT2i1ProxyShutdownTest.P1ProxyShutdownCheck	none	auto 0.73

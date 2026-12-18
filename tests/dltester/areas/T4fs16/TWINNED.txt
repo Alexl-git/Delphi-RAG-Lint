@@ -6,8 +6,8 @@ run_v156_FB2.ps1	TWINNED	DLT.T4fs16.V156Fb2 DELETED 1.69 TEST-CONV2 (exe-mode AG
 run_v1511_INC2_per_host_bindings.ps1	TWINNED	DLT.T4fs16.V1511Inc2PerHostBindings DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_unit_level_call_resolution.ps1	TWINNED	DLT.T4fs16.UnitLevelCallResolution DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_flow_same_predicate_guard.ps1	TWINNED	DLT.T4fs16.FlowSamePredicateGuard DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
-run_v1522_INCRPP_incremental.ps1	TWINNED	DLT.T4fs16.V1522IncrppIncremental DELETED 1.70 TESTCONVBS (exe-mode AGREE PASS/PASS, same engine; one test per check; RED: stub engine fails 9 of 9 checks)
-run_v1523_INCR_incremental.ps1	TWINNED	DLT.T4fs16.V1523IncrIncremental DELETED 1.70 TESTCONVBS (exe-mode AGREE PASS/PASS, same engine; one test per check; RED: stub engine fails 14 of 14 checks)
+run_v1522_INCRPP_incremental.ps1	TWINNED	DLT.T4fs16.V1522IncrppIncremental
+run_v1523_INCR_incremental.ps1	TWINNED	DLT.T4fs16.V1523IncrIncremental
 run_unit_qualified_routine_refs.ps1	TWINNED	DLT.T4fs16.UnitQualifiedRoutineRefs DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_unused_unit_init_section.ps1	TWINNED	DLT.T4fs16.UnusedUnitInitSection DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v153_GRAMMAR_subrange.ps1	TWINNED	DLT.T4fs16.V153GrammarSubrange DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)

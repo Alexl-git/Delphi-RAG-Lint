@@ -9,5 +9,3 @@ run_v1541_CONSOLE.ps1 -> DLT.T2i1.Console   (PARTIAL: the two LSP checks p1/p2 (
 run_v1541_REPOBKMSG.ps1 -> DLT.T2i1.RepoBkMsg
 run_v1541_UICALL.ps1 -> DLT.T2i1.UiCall
 run_v155_UPDORM.ps1 -> DLT.T2i1.UpdOrm
-run_v1531_AUTODOCFIX.ps1 -> DLT.T2i1.AutodocFix DELETED 1.70 TESTCONVBS (83 checks, one test case each; exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 83 of 83)
-run_v1523_PROXY_shutdown.ps1 -> DLT.T2i1.ProxyShutdown DELETED 1.70 TESTCONVBS (8 checks, one test case each; exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 8 of 8)
