@@ -1,0 +1,6 @@
+SANITY: fixture indexed	static+runtime	1	
+P1 CONTROL: lint uA.pas reports UseA p (TDerived -> TBase)	static+runtime	1	
+P2 lint uA.pas does not report UseB	static+runtime	1	
+P2b lint uA.pas plans only uA's routines (<*>)	static+runtime	1	
+P3 lint-all reports UseA and UseB	static+runtime	1	
+P3b lint-all plans every routine with a parameter (<*>)	static+runtime	1	

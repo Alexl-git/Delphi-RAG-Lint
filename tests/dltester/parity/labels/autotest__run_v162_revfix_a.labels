@@ -1,0 +1,6 @@
+s5a sanity: every lowercase method reported (small)	static+runtime	1	
+s5a sanity: every lowercase method reported (large)	static+runtime	1	
+s5a {0}x units cost < {1}x time	static	1	SKIP-ARM not printed in the seed run
+s5b DFM-bound handleClick exempt	static+runtime	1	
+s5b CONTROL: unbound notBound reported	static+runtime	1	
+s5a 4x units cost < 5x time small=1540ms large=4064ms ratio=2.6	runtime	1	

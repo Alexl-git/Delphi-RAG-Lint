@@ -1318,3 +1318,11 @@ autotest__run_v161_LINTSCOPE	e8ec05f98	PASS	PASS	exe
 autotest__run_v161_NORETURN	e8ec05f98	PASS	PASS	exe
 autotest__run_v161_perf_heavy_init	e8ec05f98	PASS	PASS	exe
 autotest__run_v167_TAILS167_LINT	e8ec05f98	PASS	PASS	exe
+autotest__run_v162_fp_with2	e8ec05f98	PASS	PASS	exe
+autotest__run_v162_fp_with2b	e8ec05f98	PASS	PASS	exe
+autotest__run_v162_fp_with2c	e8ec05f98	PASS	PASS	exe
+autotest__run_v162_INHERITDOC	e8ec05f98	PASS	PASS	exe
+autotest__run_v162_perf3_docdrift_memo	e8ec05f98	PASS	PASS	exe
+autotest__run_v162_perf3_fanin_scope	e8ec05f98	PASS	PASS	exe
+autotest__run_v162_perf3_ptw_scope	e8ec05f98	PASS	PASS	exe
+autotest__run_v162_revfix_a	e8ec05f98	PASS	PASS	exe

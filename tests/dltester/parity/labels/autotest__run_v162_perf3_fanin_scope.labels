@@ -1,0 +1,7 @@
+SANITY: fixture indexed	static+runtime	1	
+F1 CONTROL: THub reported with Ca 21	static+runtime	1	
+F2 lint uHub.pas scans only classes that name THub (<*> of <*>)	static+runtime	1	
+F3 lint uEmpty.pas (no class) scans 0 source classes (<*> of <*>)	static+runtime	1	
+F3b lint uEmpty.pas reports no fan-in	static+runtime	1	
+F4 lint-all scans every class (<*> of <*>)	static+runtime	1	
+F4b lint-all reports THub fan-in	static+runtime	1	
