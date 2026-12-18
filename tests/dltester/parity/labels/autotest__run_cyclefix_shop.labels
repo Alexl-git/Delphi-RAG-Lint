@@ -1,0 +1,18 @@
+c0 cycle found: 1 group, 4 units, implementation-only	static+runtime	1	
+c0 six implementation edges	static+runtime	1	
+c1 hub is appmain, AppMainForm surface 7 refs / 4 members	static+runtime	1	
+c0 reading and planning wrote no source	static+runtime	1	
+c2 dry run: exit 0, Verdict mechanical	static+runtime	1	
+c2 dry run wrote no source	static+runtime	1	
+c3 apply: exit 0, 5 files written (1 new), compile ok	static+runtime	1	
+c3 prediction verified by the re-indexed cycles	static+runtime	1	
+c3 four .BCK1 backups and AppMain.Hub.pas	static+runtime	1	
+c4 no cycle left after the fix	static+runtime	1	
+c4 spokes use AppMain.Hub, not AppMain	static+runtime	1	
+c5 written sources byte-identical on two fresh copies	static+runtime	1	
+n1 with-block: refused, exit 1	static+runtime	1	
+n1 sources byte-identical, no AppMain.Hub.pas	static+runtime	1	
+n2 dirty baseline: refused, exit 1	static+runtime	1	
+n2 sources byte-identical	static+runtime	1	
+n3 var parameter: refused member-write (E2197), group stays, exit 1	static+runtime	1	
+n3 sources byte-identical, no AppMain.Hub.pas	static+runtime	1	

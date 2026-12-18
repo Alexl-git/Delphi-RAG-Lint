@@ -47,11 +47,11 @@ cut is the one nominated, and there are no unrelated edits.
   recipe cannot cut" below).
 * **2026-10-19, E18 Task 5: the report now cuts cycle 3** (routine-call inversion). Followed by
   the same script, the tree compiles and the program's output stays byte-identical
-  (`tests\autotest\run_cyclefix_r1_dcc.ps1`); `cycles` then reports the four- and two-unit
+  (DLTester twin `tests\dltester\areas\t4e7\DLT.T4e7.CyclefixR1Dcc.pas`); `cycles` then reports the four- and two-unit
   cycles only.
 * **2026-10-19, E18 Task 6: the report now cuts cycle 2 too** (member hand-over through an
   extracted interface). Followed by the same script, the tree compiles and the program's output
-  stays byte-identical (`tests\autotest\run_cyclefix_r2_dcc.ps1`); `cycles` then reports the
+  stays byte-identical (DLTester twin `tests\dltester\areas\t4e7\DLT.T4e7.CyclefixR2Dcc.pas`); `cycles` then reports the
   four- and three-unit cycles only. This recipe reads class ancestry from the platform library
   index (`--library-db`, else the manifest's library for `--platform`, default win64); without
   one, cycle 2 is refused instead.

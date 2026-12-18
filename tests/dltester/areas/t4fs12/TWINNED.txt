@@ -1,4 +1,4 @@
-run_cyclefix_refusal_reasons	TWINNED
+run_cyclefix_refusal_reasons.ps1	TWINNED	DLT.T4fs12.CyclefixRefusalReasons	8 tests DELETED 1.70.1 TESTCONVAJ (exe-mode AGREE PASS/PASS, same engine; stub engine fails 8 of 8 twin tests, the runner fails 8 check lines before it stops; RED rows present)
 run_cycles_plan_library_platform	TWINNED
 run_cycles_plan_partb_speed	TWINNED
 run_forward_decl_shadow	TWINNED

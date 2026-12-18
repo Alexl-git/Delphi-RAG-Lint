@@ -6,7 +6,7 @@ unit DLT.T4e7.CyclefixR2TypedeclDcc;
 /// compare; pc0-pc2 the positive control), REFUSED shapes planned only with `Fix it: not available -- type-decl` (r1 a member
 /// the interface does not carry, r2 a global of the class type, r3 the local passed as a call argument), f0 the fixture edit
 /// applies, s0 the library copy, z1 the library DBs unchanged.</summary>
-/// <remarks>25 checks as the runner (f0, s0, a0-a6, pc0-pc2, 3 x 3 refusal checks, z1) -> 25 tests with the runner's labels.
+/// <remarks>22 checks as the runner (f0, s0, a0-a6, pc0-pc2, 3 x 3 refusal checks, z1) -> 22 tests with the runner's labels.
 /// The engine reads the per-process scratch COPY of the platform library (TS11Lib.Path); msbuild through TT4e7.GatedBat; the
 /// follower runs in a spawned pwsh (PWSH-ALLOW row of the R1 twin). Without RAD Studio / the library every test passes as
 /// SKIP, as the runner exits SKIP. Category t4e7.</remarks>

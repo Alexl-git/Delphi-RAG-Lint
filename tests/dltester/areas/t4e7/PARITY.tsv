@@ -1,0 +1,22 @@
+autotest__run_cyclefix_reindex_fail_scratch	A the failed re-index exits 1 and says so, quoting the log	TDLT4e7CyclefixReindexFailScratchTest.TT4e7CyclefixReindexFailScratchCheck	exe	check-for-check
+autotest__run_cyclefix_reindex_fail_scratch	A the failed re-index leaves no draglint_cyclefix_* scratch	TDLT4e7CyclefixReindexFailScratchTest.TT4e7CyclefixReindexFailScratchCheck	exe	check-for-check
+autotest__run_cyclefix_reindex_fail_scratch	B CONTROL: KEEP_SCRATCH=1 keeps the scratch (the detector sees what the engine writes)	TDLT4e7CyclefixReindexFailScratchTest.TT4e7CyclefixReindexFailScratchCheck	exe	check-for-check
+autotest__run_cyclefix_reindex_fail_scratch	C CONTROL: a successful re-index exits 0 and leaves no scratch	TDLT4e7CyclefixReindexFailScratchTest.TT4e7CyclefixReindexFailScratchCheck	exe	check-for-check
+autotest__run_cyclefix_shop	c0 cycle found: 1 group, 4 units, implementation-only	TDLT4e7CyclefixShopTest.TT4e7CyclefixShopCheck	exe	check-for-check
+autotest__run_cyclefix_shop	c0 six implementation edges	TDLT4e7CyclefixShopTest.TT4e7CyclefixShopCheck	exe	check-for-check
+autotest__run_cyclefix_shop	c1 hub is appmain, AppMainForm surface 7 refs / 4 members	TDLT4e7CyclefixShopTest.TT4e7CyclefixShopCheck	exe	check-for-check
+autotest__run_cyclefix_shop	c0 reading and planning wrote no source	TDLT4e7CyclefixShopTest.TT4e7CyclefixShopCheck	exe	check-for-check
+autotest__run_cyclefix_shop	c2 dry run: exit 0, Verdict mechanical	TDLT4e7CyclefixShopTest.TT4e7CyclefixShopCheck	exe	check-for-check
+autotest__run_cyclefix_shop	c2 dry run wrote no source	TDLT4e7CyclefixShopTest.TT4e7CyclefixShopCheck	exe	check-for-check
+autotest__run_cyclefix_shop	c3 apply: exit 0, 5 files written (1 new), compile ok	TDLT4e7CyclefixShopTest.TT4e7CyclefixShopCheck	exe	check-for-check
+autotest__run_cyclefix_shop	c3 prediction verified by the re-indexed cycles	TDLT4e7CyclefixShopTest.TT4e7CyclefixShopCheck	exe	check-for-check
+autotest__run_cyclefix_shop	c3 four .BCK1 backups and AppMain.Hub.pas	TDLT4e7CyclefixShopTest.TT4e7CyclefixShopCheck	exe	check-for-check
+autotest__run_cyclefix_shop	c4 no cycle left after the fix	TDLT4e7CyclefixShopTest.TT4e7CyclefixShopCheck	exe	check-for-check
+autotest__run_cyclefix_shop	c4 spokes use AppMain.Hub, not AppMain	TDLT4e7CyclefixShopTest.TT4e7CyclefixShopCheck	exe	check-for-check
+autotest__run_cyclefix_shop	c5 written sources byte-identical on two fresh copies	TDLT4e7CyclefixShopTest.TT4e7CyclefixShopCheck	exe	check-for-check
+autotest__run_cyclefix_shop	n1 with-block: refused, exit 1	TDLT4e7CyclefixShopTest.TT4e7CyclefixShopCheck	exe	check-for-check
+autotest__run_cyclefix_shop	n1 sources byte-identical, no AppMain.Hub.pas	TDLT4e7CyclefixShopTest.TT4e7CyclefixShopCheck	exe	check-for-check
+autotest__run_cyclefix_shop	n2 dirty baseline: refused, exit 1	TDLT4e7CyclefixShopTest.TT4e7CyclefixShopCheck	exe	check-for-check
+autotest__run_cyclefix_shop	n2 sources byte-identical	TDLT4e7CyclefixShopTest.TT4e7CyclefixShopCheck	exe	check-for-check
+autotest__run_cyclefix_shop	n3 var parameter: refused member-write (E2197), group stays, exit 1	TDLT4e7CyclefixShopTest.TT4e7CyclefixShopCheck	exe	check-for-check
+autotest__run_cyclefix_shop	n3 sources byte-identical, no AppMain.Hub.pas	TDLT4e7CyclefixShopTest.TT4e7CyclefixShopCheck	exe	check-for-check

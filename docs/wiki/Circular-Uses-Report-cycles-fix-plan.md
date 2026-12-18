@@ -467,7 +467,7 @@ leaf + interface name.
 * **Still refused:** `other-ref` on the edge's line for an `as` operand that is an interface, or an `is` / `as` operand that is an alias, which the planner
   could not move out either (the refusal names the line); the `with-member` shapes above. Read the edge's line: the verdict of the whole cycle is often `coupling-remains`, because the other direction would have to move a class with bodies. `X is <interface>` is not one of these shapes: it does not compile (`E2015`, for a class or an interface on the left), so only `as` reaches the planner; an interface or alias that can move goes to the leaf and the plan is mechanical.
 * `--plan`, `tools\follow-cycle-plan.ps1` and `--fix --apply` apply the same bytes; guard
-  `tests\autotest\run_cyclefix_r2_multiclass_dcc.ps1`.
+  `tests\dltester\areas\t4e7\DLT.T4e7.CyclefixR2MulticlassDcc.pas` (the DLTester twin of the retired run_cyclefix_r2_multiclass_dcc.ps1).
 
 ### What the fix handles when names or call shapes already exist
 
