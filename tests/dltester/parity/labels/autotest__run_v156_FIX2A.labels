@@ -1,0 +1,4 @@
+F2 <*> <*> -> <*>	static+runtime	3	
+F8 hit <*> (line <*>) fires once	static	1	SKIP-ARM not printed in the seed run
+F8 quiet <*> (line <*>) silent	static+runtime	4	
+F8 nothing but the HIT line	static+runtime	1	

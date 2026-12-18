@@ -222,39 +222,6 @@ autotest__run_v156_B14	T14 lint findings on the fixture equal the base engine's 
 autotest__run_v156_B14	T16 reindex exits 0, the new write is there	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
 autotest__run_v156_B14	T16 one more access row than before, ordinals still 0..n-1	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
 autotest__run_v156_B14	T16 counts equal a fresh index	TDLT4bs5V156B14Test.T1V156B14Check	exe	check-for-check
-autotest__run_v156_FB1	P0 the fixture index holds value rows AND pre-1.56 rows	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	A1 answered, exit 0	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	A2 step 1 = the two fields of the product	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	A3 four rows, all four VALUE rows, no pre-1.56 row	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	A4 classes follow the declarations: 2 float (FPrice, pPrice), 2 int (FQty, pQty)	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	A5 the index tracks values; every row clickable	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	A6 the two parameters are reported as not followed	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	A7 rows name the far end and its class	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	A8 one edge per row, pointing at the selection	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	A9 no not-tracked note on a tracking index	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	B1 six rows	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	B2 the caller's argument is the result of Twice, then its parameter	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	B3 all six are ValueRows: the pre-1.56 row of Twice has a classed twin and is drawn once	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	B4 POSITIVE CONTROL of FlowRows: a string field has one row, without a class	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	C1 answered, exit 0	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	C2 step 1 = FTotal, FLabel, the IntToStr argument	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	C3 six rows, all value rows (IntToStr argument and GLastTotal have classed twins)	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	C4 step 2: three CURRENCY values (FTotal is Currency) reach a Boolean field, a unit variable and a result; the tag says VALUE, never the Boolean field's type	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	C5 a callee outside the index is drawn by name and not followed	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	C6 edges point away from the selection	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	C7 a string compared: one BOOL value row beside the int result and two class-less rows	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	D1 answered with zero rows	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	D2 the focus says why: a write site and no row	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	E1 the callee's parameter, then the callee's result	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	F1 a procedure has no value: exit 1, and the answer says so	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	F2 no chart was answered	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	G1 step 1 still counts three, one is hidden and said	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	H1 answered, exit 0	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	H2 ValueTracking false, no value row counted	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	H3 the focus says numeric values are NOT tracked	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	H4 a zero-row answer there is not passed off as evidence	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	H needs -BaseExe <an engine before 1.56>	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
-autotest__run_v156_FB1	run_v156_FB1	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
 autotest__run_v156_FIXTAINT	POSITIVE CONTROL: a string path (GetEnvironmentVariable -> DeleteFile) still fires taint-path-traversal	TDLT4bs5V156FixtaintTest.T1V156FixtaintCheck	exe	check-for-check
 autotest__run_v156_FIXTAINT	V1 value row gives no finding (<*>)	TDLT4bs5V156FixtaintTest.T1V156FixtaintCheck	exe	check-for-check
 autotest__run_v156_FIXTAINT	V3 project `external` WinExec import is the catalogued sink	TDLT4bs5V156FixtaintTest.T1V156FixtaintCheck	exe	check-for-check
@@ -293,3 +260,36 @@ autotest__run_v152_BK-TOOLING2	B25 every repo sub-verb has a cli surface with su
 autotest__run_v152_BK-TOOLING2	B25 rules disable + enable have cli surfaces with sub	TDLT4bs5BkTooling2Test.T1BkTooling2Check	none	check-for-check
 autotest__run_v152_BK-TOOLING2	B25 FeatureGenTests runs the sub-parameter harvest test	TDLT4bs5BkTooling2Test.T1BkTooling2Check	none	check-for-check
 autotest__run_v152_BK-TOOLING2	B25 featuregen check full: no subcommand failure	TDLT4bs5BkTooling2Test.T1BkTooling2Check	none	check-for-check
+autotest__run_v156_FB1	P0 the fixture index holds value rows AND pre-1.56 rows	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	A1 answered, exit 0	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	A2 step 1 = the two fields of the product	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	A3 four rows, all four VALUE rows, no pre-1.56 row	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	A4 classes follow the declarations: 2 float (FPrice, pPrice), 2 int (FQty, pQty)	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	A5 the index tracks values; every row clickable	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	A6 the two parameters are reported as not followed	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	A7 rows name the far end and its class	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	A8 one edge per row, pointing at the selection	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	A9 no not-tracked note on a tracking index	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	B1 six rows	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	B2 the caller's argument is the result of Twice, then its parameter	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	B3 all six are ValueRows: the pre-1.56 row of Twice has a classed twin and is drawn once	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	B4 POSITIVE CONTROL of FlowRows: a string field has one row, without a class	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	C1 answered, exit 0	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	C2 step 1 = FTotal, FLabel, the IntToStr argument	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	C3 six rows, all value rows (IntToStr argument and GLastTotal have classed twins)	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	C4 step 2: three CURRENCY values (FTotal is Currency) reach a Boolean field, a unit variable and a result; the tag says VALUE, never the Boolean field's type	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	C5 a callee outside the index is drawn by name and not followed	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	C6 edges point away from the selection	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	C7 a string compared: one BOOL value row beside the int result and two class-less rows	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	D1 answered with zero rows	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	D2 the focus says why: a write site and no row	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	E1 the callee's parameter, then the callee's result	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	F1 a procedure has no value: exit 1, and the answer says so	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	F2 no chart was answered	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	G1 step 1 still counts three, one is hidden and said	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	run_v156_FB1	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	check-for-check
+autotest__run_v156_FB1	H1 answered, exit 0	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	skip-arm
+autotest__run_v156_FB1	H2 ValueTracking false, no value row counted	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	skip-arm
+autotest__run_v156_FB1	H3 the focus says numeric values are NOT tracked	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	skip-arm
+autotest__run_v156_FB1	H4 a zero-row answer there is not passed off as evidence	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	skip-arm
+autotest__run_v156_FB1	H needs -BaseExe <an engine before 1.56>	TDLT4bs5V156Fb1Test.T1V156Fb1Check	exe	skip-arm

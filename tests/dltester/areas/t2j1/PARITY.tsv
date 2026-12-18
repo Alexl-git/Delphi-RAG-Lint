@@ -99,3 +99,11 @@ autotest__run_v156_FA2_cfg	else part: its call argument has a row	TDLT2j1Fa2CfgT
 autotest__run_v156_FA2_cfg	else part with two statements: the first has a row	TDLT2j1Fa2CfgTest.J1Fa2CfgCheck	exe	check-for-check
 autotest__run_v156_FA2_cfg	else part with two statements: the second has a row	TDLT2j1Fa2CfgTest.J1Fa2CfgCheck	exe	check-for-check
 autotest__run_v156_FA2_cfg	else part: a Result assignment has a row	TDLT2j1Fa2CfgTest.J1Fa2CfgCheck	exe	check-for-check
+autotest__run_v156_FA2	POSITIVE CONTROL: the direct path ParamStr -> .SQL.Text fires	TDLT2j1Fa2Test.J1Fa2Check	exe	check-for-check
+autotest__run_v156_FA2	the control is an ordinary finding, not an exception one	TDLT2j1Fa2Test.J1Fa2Check	exe	check-for-check
+autotest__run_v156_FA2	positive <*>	TDLT2j1Fa2Test.J1Fa2Check	exe	check-for-check
+autotest__run_v156_FA2	<*> names the exception path	TDLT2j1Fa2Test.J1Fa2Check	exe	check-for-check
+autotest__run_v156_FA2	<*> severity error	TDLT2j1Fa2Test.J1Fa2Check	exe	check-for-check
+autotest__run_v156_FA2	negative <*>	TDLT2j1Fa2Test.J1Fa2Check	exe	check-for-check
+autotest__run_v156_FA2	no taint finding at a raise site	TDLT2j1Fa2Test.J1Fa2Check	exe	check-for-check
+autotest__run_v156_FA2	exactly the five positives and the control	TDLT2j1Fa2Test.J1Fa2Check	exe	check-for-check

@@ -1,0 +1,4 @@
+<*> has firing controls	static+runtime	2	
+fires <*>	static+runtime	3	
+<*> is silent elsewhere	static+runtime	2	
+rules lists <*>	static+runtime	2	

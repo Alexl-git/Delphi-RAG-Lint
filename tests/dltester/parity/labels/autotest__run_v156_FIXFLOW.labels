@@ -1,0 +1,4 @@
+index exit 0	static+runtime	1	
+the fixture has one firing control	static+runtime	1	
+fires <*> (a real missing Result)	static+runtime	1	
+no false finding after a cross-unit noreturn call, none for THashSHA2.Create	static+runtime	1	

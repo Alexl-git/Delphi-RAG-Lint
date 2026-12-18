@@ -1,0 +1,5 @@
+no finding on a PByte line	static+runtime	1	
+PChar / PAnsiChar / PWideChar / ^Char lines still fire	static+runtime	1	
+fixture has 4 variant-in-loop lines	static+runtime	1	
+no concat-in-loop on a variant-in-loop line	static+runtime	1	
+concat-in-loop still fires on the unproven target	static+runtime	1	

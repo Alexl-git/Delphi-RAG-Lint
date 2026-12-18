@@ -1,0 +1,4 @@
+scratch index built	static+runtime	1	
+POSITIVE: TReal (two different declarations) still fires and says DIFFER	static+runtime	1	
+TNear (alias to a unit that is not the other site) still fires	static+runtime	1	
+TAlias (re-export of the other unit declaration) does not fire	static+runtime	1	

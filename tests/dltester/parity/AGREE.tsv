@@ -1377,3 +1377,14 @@ autotest__run_v165_LSPB_vscode_hold	e8ec05f98	PASS	PASS	exe
 autotest__run_v165_LSPB_vsix_pack	e8ec05f98	PASS	PASS	exe
 autotest__run_v165_LSPA_merge_diag_no_delphilsp_publish	e8ec05f98	PASS	PASS	exe
 autotest__run_v163_REVMISC_cyclefix_self	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_FA2	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_FPINJ	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_FP2	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_FIXFLOW	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_FPS	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_FIXRC	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_G24R	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_FPPR	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_FP1	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_FIX2A	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_FB1	e8ec05f98	PASS	PASS	exe
