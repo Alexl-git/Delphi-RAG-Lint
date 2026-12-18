@@ -1,7 +1,7 @@
 unit DLT.T2m1.Fire;
 
 /// <summary>Shared FIRE-marker suite of the 1.56 lane runners (OOA2, OOB1, OOB2): a fixture folder is indexed into a private DB, lint-all runs each rule, and the findings are compared with the "// FIRE rule" lines (firing and silent controls), with a file the index does not know, and with the defaults (ON or OFF).</summary>
-/// <remarks>Same expectations as the runners. The engine runs in-process (TDLEngine), stdout only. Scratch folders come from TC4Fx. Check ids are "&lt;rule&gt; controls|fires|silent|once|no index|default|enable".</remarks>
+/// <remarks>Same expectations as the runners. The engine runs in-process (TDLEngine), stdout only. Scratch folders come from TC4Fx. Check ids are "&lt;rule&gt; controls|fires N|silent|once|no index|default|enable".</remarks>
 
 interface
 
@@ -24,7 +24,8 @@ type
     /// <param name="pOnce">Whether the once-per-line check runs.</param>
     /// <param name="pNoIndex">Whether the file-the-index-does-not-know section runs.</param>
     /// <param name="pDefaults">Whether the defaults section runs.</param>
-    class procedure Run(pRec: TC4Rec; const pTag, pFixRel: string; const pRules, pNeedIndex, pOffRules: array of string; pMinControls: Integer; pEnableInRuleRuns, pOnce, pNoIndex, pDefaults: Boolean);
+    /// <param name="pFires">Per rule (same order as pRules), the number of FIRE lines: the runners print one fires check per line, so the ids are "<rule> fires 1" .. "<rule> fires N" (see TTwinKit.FireIds).</param>
+    class procedure Run(pRec: TC4Rec; const pTag, pFixRel: string; const pRules, pNeedIndex, pOffRules: array of string; pMinControls: Integer; pEnableInRuleRuns, pOnce, pNoIndex, pDefaults: Boolean; const pFires: array of Integer);
   end;
 
 implementation
@@ -57,7 +58,7 @@ begin
   Result:= string.Join(' ', A);
 end;
 
-class procedure TT2mFire.Run(pRec: TC4Rec; const pTag, pFixRel: string; const pRules, pNeedIndex, pOffRules: array of string; pMinControls: Integer; pEnableInRuleRuns, pOnce, pNoIndex, pDefaults: Boolean);  // dl:ok too-many-parameters@7963 -- REVIEWED 2026-12-04 DTEST2m: suite switches kept flat, one call per twin
+class procedure TT2mFire.Run(pRec: TC4Rec; const pTag, pFixRel: string; const pRules, pNeedIndex, pOffRules: array of string; pMinControls: Integer; pEnableInRuleRuns, pOnce, pNoIndex, pDefaults: Boolean; const pFires: array of Integer);  // dl:ok too-many-parameters@d1b3 -- REVIEWED 2026-12-04 DTEST2m: suite switches kept flat, one call per twin
 begin
   var Fx: TC4Fx:= TC4Fx.Create(pTag);
   try
@@ -65,15 +66,19 @@ begin
     Fx.Put('cfg.json', '{}');
     TTwinKit.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
     var Cfg: string:= Fx.P('cfg.json');
-    for var Rule: string in pRules do
+    for var RuleIdx: Integer:= 0 to High(pRules) do
     begin
+      var Rule: string:= pRules[RuleIdx];
+      var FireCount: Integer:= 0;
+      if RuleIdx <= High(pFires) then
+        FireCount:= pFires[RuleIdx];
       var Want: TArray<string>:= TTwinKit.Wanted(Fx.P('src'), Rule);
       var Args: TArray<string>:= ['lint-all', '--db', Fx.Db, '--config', Cfg, '--rule', Rule];
       if pEnableInRuleRuns and InList(pOffRules, Rule) then
         Args:= Args + ['--enable', Rule];
       var Got: TArray<string>:= TTwinKit.Keys(TTwinKit.Lint(Fx, Args));
       pRec.Add(Rule + ' controls', Length(Want) >= pMinControls, IntToStr(Length(Want)));
-      pRec.Add(Rule + ' fires', Length(TTwinKit.Minus(Want, Got)) = 0, 'not reported: ' + TTwinKit.Join(TTwinKit.Minus(Want, Got)));
+      TTwinKit.FireEach(pRec, Rule + ' fires', FireCount, Want, TTwinKit.Minus(Want, Got));
       pRec.Add(Rule + ' silent', Length(TTwinKit.Minus(Got, Want)) = 0, TTwinKit.Join(TTwinKit.Minus(Got, Want)));
       if pOnce then
         pRec.Add(Rule + ' once', Length(TTwinKit.Dups(Got)) = 0, TTwinKit.Join(TTwinKit.Dups(Got)));

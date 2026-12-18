@@ -1,0 +1,12 @@
+N1 [TestFixture] unit listed only by the .dpr: no unit-used-by-no-unit	static+runtime	1	
+N1 control: plain unused unit fires unit-used-by-no-unit	static+runtime	1	
+N2 [TestFixture] class: no high-response	static+runtime	1	
+N2 control: same class without the attribute fires high-response	static+runtime	1	
+N3 designer form (root of UForm.dfm): no god-class	static+runtime	1	
+N3/N4 control: hand class of the same shape fires god-class	static+runtime	1	
+N4 older-generator unit (hash-less DB-RAD region): no god-class	static+runtime	1	
+N5 clone family above the bucket cap is reported	static+runtime	1	
+N5 no "skipped a ... hash bucket" stderr line	static+runtime	1	
+N6 dl:ok of an OFF rule (magic-literal) is not judged unused	static+runtime	1	
+N6 control: dl:ok of an ON rule with no finding fires review-marker-unused	static+runtime	1	
+N7 review-marker-remeasured ships OFF	static+runtime	1	

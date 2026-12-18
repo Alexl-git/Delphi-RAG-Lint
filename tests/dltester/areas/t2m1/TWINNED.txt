@@ -1,5 +1,5 @@
-run_v156_MEMB.ps1 -> DLT.T2m1.Memb
-run_v156_MET1.ps1 -> DLT.T2m1.Met1
+run_v156_MEMB.ps1	TWINNED	TDLT2m1MembTest DELETED 1.70 TESTCONVBX (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 20 of 35)
+run_v156_MET1.ps1	TWINNED	TDLT2m1Met1Test DELETED 1.70 TESTCONVBX (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 45 of 45)
 run_v156_NITSP.ps1 -> DLT.T2m1.Nitsp   (part-only (superseded by the full twin of its T4fs area) (the -BaseExe emission-identity arm has no twin; the N14 VACUITY row counts, N11 plans and N11b self-check are twinned)) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v156_NITSX.ps1 -> DLT.T2m1.Nitsx
 run_v156_OOA1.ps1 -> DLT.T2m1.Ooa1
@@ -8,9 +8,15 @@ run_v156_OOB1.ps1 -> DLT.T2m1.Oob1
 run_v156_OOB2.ps1 -> DLT.T2m1.Oob2
 run_v156_QE2.ps1 -> DLT.T2m1.Qe2   (compare runs as a child process: an argument with a double quote cannot go through the in-process ParamStr)
 run_v156_RF1.ps1	TWINNED	TDLT2m1Rf1Test DELETED 1.70 TESTCONVP (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 7 of 7)
+run_v156_NITSX.ps1	TWINNED	TDLT2m1NitsxTest DELETED 1.70 TESTCONVBX (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 20 of 20)
+run_v156_OOA1.ps1	TWINNED	TDLT2m1Ooa1Test DELETED 1.70 TESTCONVBX (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 13)
+run_v156_OOA2.ps1	TWINNED	TDLT2m1Ooa2Test DELETED 1.70 TESTCONVBX (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 7 of 15)
+run_v156_OOB1.ps1	TWINNED	TDLT2m1Oob1Test DELETED 1.70 TESTCONVBX (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 6 of 11)
+run_v156_OOB2.ps1	TWINNED	TDLT2m1Oob2Test DELETED 1.70 TESTCONVBX (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 13 of 21)
+run_v156_QE2.ps1	TWINNED	TDLT2m1Qe2Test DELETED 1.70 TESTCONVBX (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 22 of 26)
+run_v156_RF1.ps1 -> DLT.T2m1.Rf1   (--library-db none only: no platform library DB involved)
 run_v156_RF2_swallow_service_hint.ps1 -> DLT.T2m1.Rf2SwallowServiceHint
 run_v156_RULESS.ps1 -> DLT.T2m1.Ruless
-run_v156_RF1.ps1 -> DLT.T2m1.Rf1   (--library-db none only: no platform library DB involved)
 run_v156_RF2_swallow_service_hint.ps1	TWINNED	TDLT2m1Rf2SwallowServiceHintTest DELETED 1.70 TESTCONVBY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 4)
 run_v156_RULESS.ps1	TWINNED	TDLT2m1RulessTest DELETED 1.70 TESTCONVBY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 12)
 run_v156_SBOM1.ps1 -> DLT.T2m1.Sbom1   (part-only (superseded by the full twin of its T4fs area) (the Test-Json schema arm: the vendored CycloneDX 1.6 schema validation and its two reject controls have no twin); the --library-db is a scratch index of the fixture) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)

@@ -280,3 +280,40 @@ autotest__run_library_ancestry_rules	[<*>] the two runs differ	TDLT3s8LibraryAnc
 autotest__run_library_ancestry_rules	[<*>] <*> lint <file> --rule with library	TDLT3s8LibraryAncestryRulesTest.T1AncestryCheck	exe	check-for-check
 autotest__run_library_ancestry_rules	a named library that does not exist refuses (exit 2)	TDLT3s8LibraryAncestryRulesTest.T1AncestryCheck	exe	check-for-check
 autotest__run_library_ancestry_rules	the refusal names the path	TDLT3s8LibraryAncestryRulesTest.T1AncestryCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	probe: json carries rule/start_line	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	bidi-control fires at line 4 col 4	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	bidi-control: only that rule	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	bidi-control: --disable removes it (positive control)	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	bidi-control: 2 marks on one line = 2 findings	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	invisible-char fires at line 4 col 13	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	invisible-char: --disable removes it	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	e-acute (valid UTF-8, no BOM) triggers none of the three	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	leading BOM is fine, a second FEFF is reported	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	control-char fires on NUL at line 4 col 13	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	control-char: --disable removes it	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	TAB, FF and a trailing Ctrl-Z are not control-char	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	a Ctrl-Z in the middle is control-char	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	BOM + invalid byte E9 -> control-char line 4	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	no BOM, byte E9 = legacy ANSI -> no control-char	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	UTF-16 LE file: no control-char	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	bidi-control found in the sibling .dfm (line 2)	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	binary .dfm (TPF0) is skipped	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	file-header: matching header (trailing blanks ignored) is clean	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	file-header: missing header -> line 1	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	file-header: different second line -> line 2	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	file-header: --disable removes it (positive control)	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	file-header: OFF by default	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	file-header: no template file -> silent	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	UTF-16 LE file: no invisible-char for the byte order mark	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	UTF-16 BE file: no invisible-char for the byte order mark	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	UTF-16 LE file: a real U+200B is still invisible-char line 4	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	source-utf8-without-bom fires at line 4 col 14	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	source-utf8-without-bom: --disable removes it (positive control)	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	source-utf8-without-bom: silent with a UTF-8 BOM	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	source-utf8-without-bom: silent under {$CODEPAGE UTF8}	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	source-utf8-without-bom: silent for a cp1252 file	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	source-utf8-without-bom: silent when the UTF-8 text is only in a comment	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	source-non-ascii: OFF by default	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	source-non-ascii fires on a cp1252 byte at line 4 col 14	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	source-non-ascii: a byte order mark is reported at 1:1	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check
+autotest__run_v151_TXT_chars	source-non-ascii: a 7-bit ASCII file is clean	TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	exe	check-for-check

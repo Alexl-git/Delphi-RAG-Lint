@@ -77,6 +77,8 @@ begin
     if S.Contains(pRule) then
       pHits:= pHits + [S.TrimRight([#13])];
 end;
+// positive-control: ambiguous-unit-reference
+// positive-control: assignment-narrows
 procedure TDLT2m1Ooa1Test.SetupFixture;
 begin
   FRec:= TC4Rec.Create;

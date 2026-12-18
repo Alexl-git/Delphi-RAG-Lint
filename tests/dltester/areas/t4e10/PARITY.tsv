@@ -92,3 +92,100 @@ autotest__run_v156_GCPC	X5 source = target: exit 1	TDLT4e10V156GcpcTest.TT4e10Gc
 autotest__run_v156_GCPC	X6 an event the source does not have: exit 1	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
 autotest__run_v156_GCPC	X7 a DFM that does not exist: exit 1 (a dry run of a good form is exit 0)	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
 autotest__run_v156_GCPC	X8 --unit that does not exist: exit 1	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_PLUG	path: setting wins	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	path: default under _D-RAG	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	path: nothing known	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	no baseline: state	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	no baseline: all kept	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	caption applied	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	caption no baseline	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	keep rows: display order kept, dropped rows gone	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	keep rows: nothing kept	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	caret: inner wins	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	caret: outer body	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	caret: last body line	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	caret: after outer	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	caret: before any	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	text	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	text: no routine	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	parse: stderr prefix skipped	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	parse: not JSON	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	parse: brace inside a stderr note skipped	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	cache: baselined row dropped	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	cache: same path + mtime serves the parsed baseline (no re-read)	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	cache: a new mtime reloads the baseline	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	buffer: unedited buffer = saved text, the baselined row is dropped	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	buffer: an edited unsaved line reads as new although the file on disk is unchanged	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	buffer: only the edited line is new, the row 2 was never in the baseline, so it is new too	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	buffer: the buffer wins over a changed file on disk; LF, indent and no final EOL are fine	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	buffer: a row beyond the buffer reads as empty text and is new	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	buffer: no baseline file keeps every row	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	parity: disk path drops the two baselined duplicates, keeps the third	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	parity: buffer path gives the same answer as the disk path	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	row: place= after [impl]	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	row: place= right after the location	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	row: forward at line suffix + place=	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	row: columns	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	row: header is not a row	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	row: separator is not a row	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	row: summary is not a row	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	row: note is not a row	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	qname: one row -> its qualified name	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	qname: forward + impl rows of ONE symbol -> that name	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	qname: two different symbols -> empty (ambiguous)	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	qname: no row -> empty	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	qname: not JSON -> empty	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	allow: rule of the finding on line 13	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	allow: second finding, line 20	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	allow: no finding on the line -> empty	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	allow: not JSON -> empty	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	dbs: all three kept	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	dbs: project databases first in their order, library last	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	dbs: no --db -> none	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	dbs: label is the file name without extension	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	sql: blank text builds nothing	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	sql: anywhere pattern is %a%b%c%	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	sql: contains pattern is %abc%	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	sql: starts pattern is abc%	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	sql: one letter is always starts-with	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	sql: _ and % in the text are escaped	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	sql: single quotes in the text come out doubled (even count)	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	sql: a backslash never precedes a quote it could escape on the command line	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	sql: no double quote survives	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	sql: ranked before the limit	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	sql: word-start glob for OT	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	sql json: rows parsed	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	sql json: no rows is still an answer	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	sql json: garbage is no answer	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	cmd line	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	engine baseline: applied	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	engine baseline: baselined finding dropped, other rule kept	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	engine baseline: same rule on another line text is new	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	engine metrics: routine rows read	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	engine metrics: Classify has cyclomatic > 1	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	engine metrics: caret in Classify body names it	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v156_PLUG	engine metrics: caret in Inner picks Inner, not Outer	TDLT4e10V156PlugTest.TT4e10PlugCheck	exe	check-for-check
+autotest__run_v167_ORM167_T11	T1a the object unit of every table and the SERVER unit of every keyed table are written	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	T1b NOCOL and TKEY: no SERVER unit, the line says why	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	T2 the object unit exports TOrmFixtureNUL (Fill / FirstDiff) and declares TOrmObjectNULTests with its six tests	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	T3 the SERVER unit of NUL: constant SQL, key :P0, the nullable non-key columns set NULL and read back, never QTY (NOT NULL)	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	T5 WIDE (70 nullable columns): SQL_SET_NULL / SQL_NULLS are wrapped constants of literals (no dl:ok needed), no line over 1020 characters (F2069)	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	T4 the generated units are 7-bit ASCII with CRLF	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	R1a the object test units compile with the stubs and DUnitX	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	R1b no compiler hint or warning in the test units	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	R2 every object test passes but the Component round trip of BINALL	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	R3a Assign without QTY fails AssignCopiesEveryColumn, naming QTY	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	R3b the interface Assign without SEEN fails AssignInterfaceIsDeepCopy, naming SEEN	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	R3c Initialize without NAME fails InitializeResetsEveryColumn, naming NAME	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	R3d a Reader without STATUS fails MStreamsRoundTrip, naming STATUS	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	S1 the SERVER test units compile with the generated _SERVER units, the stubs and uOrmTestDb	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	S2a the miss tests pass; NullSurvivesLoadSave fails for NUL naming NAME and for EN naming STATUS (H6: category OrmNull)	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	S3 a Load that reads a row on a miss fails LoadMissLeavesObjectUnchanged	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	S4 a Save that binds NULL for an empty column passes NullSurvivesLoadSave of NUL (EN still fails)	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	R2 OrmT11TestsRun built	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	skip-arm
+autotest__run_v167_ORM167_T11	R3 the mutant was built (4 lines dropped)	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	skip-arm
+autotest__run_v167_ORM167_T11	S2 a Firebird 4 to embed is installed	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	skip-arm
+autotest__run_v167_ORM167_T11	S3 the Load mutant was built	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	skip-arm
+autotest__run_v167_ORM167_T11	S4 the NULL-binding mutant was built	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	skip-arm
+autotest__run_v167_ORM167_T11	S2 OrmServerTestsRun built	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	skip-arm
+autotest__run_v167_ORM167_T11	no exception	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	skip-arm

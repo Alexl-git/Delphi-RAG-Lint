@@ -1,0 +1,37 @@
+C1 control: the markers hold every outcome	static	1	SKIP-ARM not printed in the seed run
+D1 <*> (<*>): <*>	static	1	SKIP-ARM not printed in the seed run
+D2 <*>: the refusal has a reason	static	1	SKIP-ARM not printed in the seed run
+P1 control: the comparer sees a wrong outcome	static	1	SKIP-ARM not printed in the seed run
+D3 the plan names the interface, the type and the lifetime base	static	1	SKIP-ARM not printed in the seed run
+D4 a unit procedure: two edits, interface and implementation	static	1	SKIP-ARM not printed in the seed run
+D5 a method: the class line and the implementation header	static	1	SKIP-ARM not printed in the seed run
+D6 lifetime-refcounted names the counting base and the way out	static	1	SKIP-ARM not printed in the seed run
+D7 use-not-interface names the line	static	1	SKIP-ARM not printed in the seed run
+D8 --name that the chain does not list: not-implemented	static	1	SKIP-ARM not printed in the seed run
+D9 the plans wrote nothing	static	1	SKIP-ARM not printed in the seed run
+S1 --retype-consumer with --members exits 2	static	1	SKIP-ARM not printed in the seed run
+S2 --retype-consumer with --reparent-interfaced exits 2	static	1	SKIP-ARM not printed in the seed run
+S3 an unknown routine exits 2	static	1	SKIP-ARM not printed in the seed run
+S4 an unknown parameter exits 2	static	1	SKIP-ARM not printed in the seed run
+S5 a spec without a dot exits 2	static	1	SKIP-ARM not printed in the seed run
+S6 --apply on a refusal exits 1	static	1	SKIP-ARM not printed in the seed run
+S7 none of them wrote anything	static	1	SKIP-ARM not printed in the seed run
+A0 the untouched program builds	static	1	SKIP-ARM not printed in the seed run
+A0b the program proves the instance outlives the calls	static	1	SKIP-ARM not printed in the seed run
+A1 --apply exits 0, applied	static	1	SKIP-ARM not printed in the seed run
+A2 the gate reports its builds on stderr	static	1	SKIP-ARM not printed in the seed run
+A3 the two headers are the ONLY change	static	1	SKIP-ARM not printed in the seed run
+A4 both headers changed	static	1	SKIP-ARM not printed in the seed run
+A5 a backup, CRLF kept	static	1	SKIP-ARM not printed in the seed run
+A6 the program prints what it printed: the caller's instance survived the interface temporaries	static	1	SKIP-ARM not printed in the seed run
+P2 control: the comparison sees a changed output	static	1	SKIP-ARM not printed in the seed run
+A7 fixed point: after a re-index the parameter is no longer the class	static	1	SKIP-ARM not printed in the seed run
+A8 a method applies: class line and implementation header	static	1	SKIP-ARM not printed in the seed run
+A9 the program still prints what it printed	static	1	SKIP-ARM not printed in the seed run
+E1 extract-interface --reparent-interfaced=norefcount applies	static	1	SKIP-ARM not printed in the seed run
+E2 before a re-index the retype does not see the interface	static	1	SKIP-ARM not printed in the seed run
+E3 after the re-index the retype applies	static	1	SKIP-ARM not printed in the seed run
+E4 the program still prints what it printed	static	1	SKIP-ARM not printed in the seed run
+G1 a retype only the build rejects: exit 1, refused by a build	static	1	SKIP-ARM not printed in the seed run
+G2 the first dcc error is named	static	1	SKIP-ARM not printed in the seed run
+G3 the tree is byte- and time-identical	static	1	SKIP-ARM not printed in the seed run

@@ -1,0 +1,73 @@
+path: setting wins	runtime	1	
+path: default under _D-RAG	runtime	1	
+path: nothing known	runtime	1	
+no baseline: state	runtime	1	
+no baseline: all kept	runtime	1	
+caption applied	runtime	1	
+caption no baseline	runtime	1	
+keep rows: display order kept, dropped rows gone	runtime	1	
+keep rows: nothing kept	runtime	1	
+caret: inner wins	runtime	1	
+caret: outer body	runtime	1	
+caret: last body line	runtime	1	
+caret: after outer	runtime	1	
+caret: before any	runtime	1	
+text	runtime	1	
+text: no routine	runtime	1	
+parse: stderr prefix skipped	runtime	1	
+parse: not JSON	runtime	1	
+parse: brace inside a stderr note skipped	runtime	1	
+cache: baselined row dropped	runtime	1	
+cache: same path + mtime serves the parsed baseline (no re-read)	runtime	1	
+cache: a new mtime reloads the baseline	runtime	1	
+buffer: unedited buffer = saved text, the baselined row is dropped	runtime	1	
+buffer: an edited unsaved line reads as new although the file on disk is unchanged	runtime	1	
+buffer: only the edited line is new, the row 2 was never in the baseline, so it is new too	runtime	1	
+buffer: the buffer wins over a changed file on disk; LF, indent and no final EOL are fine	runtime	1	
+buffer: a row beyond the buffer reads as empty text and is new	runtime	1	
+buffer: no baseline file keeps every row	runtime	1	
+parity: disk path drops the two baselined duplicates, keeps the third	runtime	1	
+parity: buffer path gives the same answer as the disk path	runtime	1	
+row: place= after [impl]	runtime	1	
+row: place= right after the location	runtime	1	
+row: forward at line suffix + place=	runtime	1	
+row: columns	runtime	1	
+row: header is not a row	runtime	1	
+row: separator is not a row	runtime	1	
+row: summary is not a row	runtime	1	
+row: note is not a row	runtime	1	
+qname: one row -> its qualified name	runtime	1	
+qname: forward + impl rows of ONE symbol -> that name	runtime	1	
+qname: two different symbols -> empty (ambiguous)	runtime	1	
+qname: no row -> empty	runtime	1	
+qname: not JSON -> empty	runtime	1	
+allow: rule of the finding on line 13	runtime	1	
+allow: second finding, line 20	runtime	1	
+allow: no finding on the line -> empty	runtime	1	
+allow: not JSON -> empty	runtime	1	
+dbs: all three kept	runtime	1	
+dbs: project databases first in their order, library last	runtime	1	
+dbs: no --db -> none	runtime	1	
+dbs: label is the file name without extension	runtime	1	
+sql: blank text builds nothing	runtime	1	
+sql: anywhere pattern is %a%b%c%	runtime	1	
+sql: contains pattern is %abc%	runtime	1	
+sql: starts pattern is abc%	runtime	1	
+sql: one letter is always starts-with	runtime	1	
+sql: _ and % in the text are escaped	runtime	1	
+sql: single quotes in the text come out doubled (even count)	runtime	1	
+sql: a backslash never precedes a quote it could escape on the command line	runtime	1	
+sql: no double quote survives	runtime	1	
+sql: ranked before the limit	runtime	1	
+sql: word-start glob for OT	runtime	1	
+sql json: rows parsed	runtime	1	
+sql json: no rows is still an answer	runtime	1	
+sql json: garbage is no answer	runtime	1	
+cmd line	runtime	1	
+engine baseline: applied	runtime	1	
+engine baseline: baselined finding dropped, other rule kept	runtime	1	
+engine baseline: same rule on another line text is new	runtime	1	
+engine metrics: routine rows read	runtime	1	
+engine metrics: Classify has cyclomatic > 1	runtime	1	
+engine metrics: caret in Classify body names it	runtime	1	
+engine metrics: caret in Inner picks Inner, not Outer	runtime	1	

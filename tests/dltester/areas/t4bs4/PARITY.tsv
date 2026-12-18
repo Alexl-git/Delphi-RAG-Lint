@@ -210,3 +210,7 @@ autotest__run_v152_BK-CLISMALL	positive control: a malformed TEXT dfm still repo
 autotest__run_v152_BK-CLISMALL	positive control: plain lint-all is listed by the dry-run listing	TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck	exe	check-for-check
 autotest__run_v152_BK-CLISMALL	--no-stand-down lint-all is accepted (still running at probe time)	TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck	exe	check-for-check
 autotest__run_v152_BK-CLISMALL	--no-stand-down lint-all is NOT listed	TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck	exe	check-for-check
+autotest__run_v151_RTL-COLL_random-without-randomize	unseeded: exactly one finding	TDLT4bs4RtlCollRandomWithoutRandomizeTest.T1RtlCollRandomWithoutRandomizeCheck	exe	check-for-check
+autotest__run_v151_RTL-COLL_random-without-randomize	unseeded: at uDice.pas:11	TDLT4bs4RtlCollRandomWithoutRandomizeTest.T1RtlCollRandomWithoutRandomizeCheck	exe	check-for-check
+autotest__run_v151_RTL-COLL_random-without-randomize	seeded (Randomize in another unit): silent	TDLT4bs4RtlCollRandomWithoutRandomizeTest.T1RtlCollRandomWithoutRandomizeCheck	exe	check-for-check
+autotest__run_v151_RTL-COLL_random-without-randomize	positive control: disabled rule reports nothing	TDLT4bs4RtlCollRandomWithoutRandomizeTest.T1RtlCollRandomWithoutRandomizeCheck	exe	check-for-check

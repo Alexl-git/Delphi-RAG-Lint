@@ -40,4 +40,3 @@ rules lists grouped-declaration (structure, hint, enabled=false)	runtime	1
 rules lists legacy-object-type (modernize, hint, enabled=false)	runtime	1	
 rules lists type-alias-not-distinct (structure, hint, enabled=false)	runtime	1	
 rules lists dpr-declares-routine (structure, hint, enabled=true)	runtime	1	
-(88 checks)	runtime	1	

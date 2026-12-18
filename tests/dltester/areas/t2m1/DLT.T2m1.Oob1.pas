@@ -35,10 +35,12 @@ uses
   DLT.TwinKit,
   DLT.T2m1.Fire;
 
+// positive-control: field-could-be-local
+// positive-control: repeated-string-literal
 procedure TDLT2m1Oob1Test.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
-  TT2mFire.Run(FRec, 't2moob1', 'tests\fixtures\v156\OOB1', ['field-could-be-local', 'repeated-string-literal'], [], ['repeated-string-literal'], 1, False, False, False, False);
+  TT2mFire.Run(FRec, 't2moob1', 'tests\fixtures\v156\OOB1', ['field-could-be-local', 'repeated-string-literal'], [], ['repeated-string-literal'], 1, False, False, False, False, [2, 1]);
   var Fx: TC4Fx:= TC4Fx.Create('t2moob1d');
   try
     Fx.CopyFixture('tests\fixtures\v156\OOB1', 'src');
@@ -75,8 +77,15 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+/// <summary>The check ids of the fixture, in the order the runner prints its checks (one fires id per FIRE line).</summary>
+function M1Oob1CheckIds: TArray<string>;
+begin
+  Result:= ['field-could-be-local controls'];
+  Result:= Result + TTwinKit.FireIds('field-could-be-local fires', 2) + ['field-could-be-local silent', 'repeated-string-literal controls'] + TTwinKit.FireIds('repeated-string-literal fires', 1) + ['repeated-string-literal silent', 'field-could-be-local fires without --rule', 'repeated-string-literal silent without --rule', 'catalogue field-could-be-local', 'catalogue repeated-string-literal'];
+end;
+
 initialization
-  TC4Registry.Add('M1Oob1Check', ['field-could-be-local controls', 'field-could-be-local fires', 'field-could-be-local silent', 'repeated-string-literal controls', 'repeated-string-literal fires', 'repeated-string-literal silent', 'field-could-be-local fires without --rule', 'repeated-string-literal silent without --rule', 'catalogue field-could-be-local', 'catalogue repeated-string-literal']);
+  TC4Registry.Add('M1Oob1Check', M1Oob1CheckIds);
   TDUnitX.RegisterTestFixture(TDLT2m1Oob1Test);
 
 end.

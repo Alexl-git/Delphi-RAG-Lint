@@ -1,0 +1,28 @@
+S0 the fixture copy indexes	static+runtime	1	
+S1 the fixture schema seeds (ORDERS -> CUSTOMERS by one FK)	static+runtime	1	
+N1 without --db: the one line "lineage: skipped (no index)" and no derived row	static+runtime	1	
+A0 the read runs	static+runtime	1	
+A1 TOTAL: insert derived(direct) with its inputs as macros, UNCHECKED	static+runtime	1	
+A2 TOTAL: its DL_FIELD_INPUTS row (alias CUSTOMERS, the one path), UNCHECKED	static+runtime	1	
+A3 NET: derived(direct) from the home table only: marked UNCHECKED, no input row	static+runtime	1	
+A4 SUMQ: derived(aggregate) UNCHECKED; no path ORDERS -> ORDER_LINES = unplaced, no input row	static+runtime	1	
+A5 RATE2: unknown lineage = a warning with the reason, NO row	static+runtime	1	
+A6 STAMP (:= Now) and IDLE (never written) are not marked; STAMP says why	static+runtime	1	
+A7 a non-derived field is unchanged: QTY (a real column code overwrites) and PRICE get no change	static+runtime	1	
+A8 the dry run writes no byte	static+runtime	1	
+A9 --json: the derived row and its input are in the change set with checked = false	static+runtime	1	
+B1 --apply writes the checked rows only: the calc field and its input are stored, no derived row is	static+runtime	1	
+B2 --select of the four derived ids applies them	static+runtime	1	
+B3a TOTAL is stored: FIELD_KIND 1, DERIVED_KIND direct, no CALC_BODY	static+runtime	1	
+B3b its NOTES hold the lineage block: kind, home, write + event, inputs, expr with macros, via	static+runtime	1	
+B3c the input row is stored with its path; SUMQ is stored as aggregate with its loop	static+runtime	1	
+B4 repo check is clean after the apply	static+runtime	1	
+B5 a SECOND read plans nothing (fixpoint)	static+runtime	1	
+B6 no source file of the fixture changed	static+runtime	1	
+W1 write-dfm does not write a derived row into another dataset (its insert is blocked)	static+runtime	1	
+D1 relation neither stored nor planned: the field, the relation (LIN-3) and the input are proposed, all UNCHECKED, no warning	static+runtime	1	
+D2 once the relation is stored the input row is proposed, UNCHECKED	static+runtime	1	
+E1 an index that does not open: one "lineage: skipped (...)" line, exit 0, no derived row	static+runtime	1	
+C2 a unit the index does not hold: one line, nothing proposed	static+runtime	1	
+C1 a unit changed after indexing: "index stale", nothing proposed (control: the same read before the edit proposes TOTAL)	static+runtime	1	
+X0 the runner ran to its end	static	1	SKIP-ARM not printed in the seed run

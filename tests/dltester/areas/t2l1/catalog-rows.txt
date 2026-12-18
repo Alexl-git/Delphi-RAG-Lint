@@ -8,5 +8,5 @@ run_v156_IDXU.ps1	DLT.T2l1.Verbs	t2l1	10 tests	twin green+RED-proven
 run_v156_LEAKFP.ps1	DLT.T2l1.Marks	t2l1	4 tests	twin green+RED-proven
 run_v156_LIN2.ps1	DLT.T2l1.Lin	t2l1	27 tests	twin green+RED-proven
 run_v156_LIN3.ps1	DLT.T2l1.Lin	t2l1	13 tests	twin green+RED-proven
-run_v156_MEMA.ps1	DLT.T2l1.Marks	t2l1	9 tests	twin green+RED-proven
+run_v156_MEMA.ps1	DLT.T2l1.Marks	t2l1	14 tests	twin green+RED-proven
 run_v156_GCR3.ps1	DLT.T2l1.Lin	t2l1	13 tests	twin green+RED-proven

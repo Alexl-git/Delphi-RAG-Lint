@@ -1,0 +1,8 @@
+index exit 0	static+runtime	1	
+control: Take(LOCAL_CONST) is a const row	static+runtime	1	
+control: Say('plain') is a string row	static+runtime	1	
+N8 Take(<*>) = <*>	static+runtime	8	
+N8 Take rows total = 8 (no row for the parameter DS)	static+runtime	1	
+N8 lit_kind is one of string / number / const / ident	static+runtime	1	
+N9 <*> -> <*>	static+runtime	6	
+N9 Say rows total = 6, all string	static+runtime	1	
