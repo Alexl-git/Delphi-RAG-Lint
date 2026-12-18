@@ -1,0 +1,11 @@
+P1 fresh index: App block cites EAlpha via Core.Alpha	static+runtime	1	
+P1 fresh index: no other exception tag	static+runtime	1	
+setup: Core.pas documented	static+runtime	1	
+R1 stale callee: dry run exits 1	static+runtime	1	
+R1 stale callee: refusal names Core.pas	static+runtime	1	
+R1 stale callee: no edit rendered	static+runtime	1	
+R2 stale callee: --apply exits 1	static+runtime	1	
+R2 stale callee: App.pas byte-identical	static+runtime	1	
+Q1 stale callee: --qname refused, exit 1	static+runtime	1	
+R3 after reindex: exit 0, edit identical to P1	static+runtime	1	
+C1 own file stale: not refused by the callee check	static+runtime	1	

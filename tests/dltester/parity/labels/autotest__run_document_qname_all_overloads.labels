@@ -1,0 +1,5 @@
+P1 POSITIVE CONTROL overload 1 is documented	static+runtime	1	
+T1 overload 2 is documented by the same --qname run	static+runtime	1	
+T2 overload 2 gets its own params (N, R)	static+runtime	1	
+T3 the run exits 0	static+runtime	1	
+T4 a second --qname run changes nothing (idempotent)	static+runtime	1	

@@ -1,0 +1,8 @@
+SANITY: the removal-case block is reported as doc-drift	static+runtime	1	
+SANITY: the rewrite-case block is reported as doc-drift	static+runtime	1	
+REMOVAL run does NOT report "no fixable findings"	static+runtime	1	
+REMOVAL run reports edits APPLIED	static+runtime	1	
+REMOVAL: the unaccountable block is actually deleted from the file	static+runtime	1	
+REWRITE run still applies its repair	static+runtime	1	
+REWRITE: the stale caller is replaced by the real one	static+runtime	1	
+CONVERGENCE: no doc-drift remains in either file after reindex	static+runtime	1	

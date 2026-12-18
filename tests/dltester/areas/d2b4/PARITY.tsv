@@ -1,0 +1,55 @@
+autotest__run_doc_unit_repeated_refused	P1 one --unit: exit 0, renders an edit	TDLD2b4DocUnitRepeatedRefusedTest.P1OneUnit	exe	check-for-check
+autotest__run_doc_unit_repeated_refused	P2 same --unit twice: exit 0	TDLD2b4DocUnitRepeatedRefusedTest.P2SameUnitTwice	exe	check-for-check
+autotest__run_doc_unit_repeated_refused	R1 two different --unit: exit 2	TDLD2b4DocUnitRepeatedRefusedTest.R1Exit2	exe	check-for-check
+autotest__run_doc_unit_repeated_refused	R1 error names both units	TDLD2b4DocUnitRepeatedRefusedTest.R1NamesBoth	exe	check-for-check
+autotest__run_doc_unit_repeated_refused	R1 nothing rendered	TDLD2b4DocUnitRepeatedRefusedTest.R1NothingRendered	exe	check-for-check
+autotest__run_doc_unit_repeated_refused	R2 --apply with two --unit: exit 2, both files byte-identical	TDLD2b4DocUnitRepeatedRefusedTest.R2ApplyRefused	exe	check-for-check
+autotest__run_doc_unit_stale_callee_refused	P1 fresh index: App block cites EAlpha via Core.Alpha	TDLD2b4DocUnitStaleCalleeRefusedTest.P1CitesAlpha	exe	check-for-check
+autotest__run_doc_unit_stale_callee_refused	P1 fresh index: no other exception tag	TDLD2b4DocUnitStaleCalleeRefusedTest.P1NoOtherException	exe	check-for-check
+autotest__run_doc_unit_stale_callee_refused	setup: Core.pas documented	TDLD2b4DocUnitStaleCalleeRefusedTest.SetupCoreDocumented	exe	check-for-check
+autotest__run_doc_unit_stale_callee_refused	R1 stale callee: dry run exits 1	TDLD2b4DocUnitStaleCalleeRefusedTest.R1Exit1	exe	check-for-check
+autotest__run_doc_unit_stale_callee_refused	R1 stale callee: refusal names Core.pas	TDLD2b4DocUnitStaleCalleeRefusedTest.R1NamesCore	exe	check-for-check
+autotest__run_doc_unit_stale_callee_refused	R1 stale callee: no edit rendered	TDLD2b4DocUnitStaleCalleeRefusedTest.R1NoEdit	exe	check-for-check
+autotest__run_doc_unit_stale_callee_refused	R2 stale callee: --apply exits 1	TDLD2b4DocUnitStaleCalleeRefusedTest.R2Exit1	exe	check-for-check
+autotest__run_doc_unit_stale_callee_refused	R2 stale callee: App.pas byte-identical	TDLD2b4DocUnitStaleCalleeRefusedTest.R2Identical	exe	check-for-check
+autotest__run_doc_unit_stale_callee_refused	Q1 stale callee: --qname refused, exit 1	TDLD2b4DocUnitStaleCalleeRefusedTest.Q1Refused	exe	check-for-check
+autotest__run_doc_unit_stale_callee_refused	R3 after reindex: exit 0, edit identical to P1	TDLD2b4DocUnitStaleCalleeRefusedTest.R3AfterReindex	exe	check-for-check
+autotest__run_doc_unit_stale_callee_refused	C1 own file stale: not refused by the callee check	TDLD2b4DocUnitStaleCalleeRefusedTest.C1OwnFileNotRefused	exe	check-for-check
+autotest__run_doc_used_in_classes	setup: index built	TDLD2b4DocUsedInClassesTest.SetupIndexBuilt	exe	check-for-check
+autotest__run_doc_used_in_classes	setup: fact blocks engine-written	TDLD2b4DocUsedInClassesTest.SetupFactsWritten	exe	check-for-check
+autotest__run_doc_used_in_classes	setup: IThing has a Used in units line naming uImpl	TDLD2b4DocUsedInClassesTest.SetupUsedInUnitsNamesImpl	exe	check-for-check
+autotest__run_doc_used_in_classes	setup: and an Implemented by line naming TThingImpl	TDLD2b4DocUsedInClassesTest.SetupImplementedBy	exe	check-for-check
+autotest__run_doc_used_in_classes	setup: the aged entries landed	TDLD2b4DocUsedInClassesTest.SetupAged	exe	check-for-check
+autotest__run_doc_used_in_classes	M1 the class name in Used in units makes the block stale	TDLD2b4DocUsedInClassesTest.M1Stale	exe	check-for-check
+autotest__run_doc_used_in_classes	M1 and the move is offered as FIXABLE	TDLD2b4DocUsedInClassesTest.M1Fixable	exe	check-for-check
+autotest__run_doc_used_in_classes	M2 TThingImpl is gone from Used in units	TDLD2b4DocUsedInClassesTest.M2GoneFromUnits	exe	check-for-check
+autotest__run_doc_used_in_classes	M2 TThingImpl is in Used in classes	TDLD2b4DocUsedInClassesTest.M2InClasses	exe	check-for-check
+autotest__run_doc_used_in_classes	M2 POSITIVE CONTROL the real unit uImpl stays in Used in units	TDLD2b4DocUsedInClassesTest.M2UnitStays	exe	check-for-check
+autotest__run_doc_used_in_classes	M2 NEGATIVE CONTROL the foreign UNIT Far.Away stays in Used in units (not a class)	TDLD2b4DocUsedInClassesTest.M2ForeignStays	exe	check-for-check
+autotest__run_doc_used_in_classes	M2 Used in classes sits directly after Used in units	TDLD2b4DocUsedInClassesTest.M2Adjacent	exe	check-for-check
+autotest__run_doc_used_in_classes	M2 the file is still 7-bit ASCII with CRLF	TDLD2b4DocUsedInClassesTest.M2Ascii	exe	check-for-check
+autotest__run_doc_used_in_classes	M3 checker: the moved block is current	TDLD2b4DocUsedInClassesTest.M3Current	exe	check-for-check
+autotest__run_doc_used_in_classes	M3 fixer: document --apply and a second --fix are byte-identical	TDLD2b4DocUsedInClassesTest.M3Idempotent	exe	check-for-check
+autotest__run_doc_used_in_classes	setup: Used in classes injected	TDLD2b4DocUsedInClassesTest.SetupInjected	exe	check-for-check
+autotest__run_doc_used_in_classes	K1 a stored Used in classes line is not drift	TDLD2b4DocUsedInClassesTest.K1NotDrift	exe	check-for-check
+autotest__run_doc_used_in_classes	K2 document --apply leaves the block byte-identical	TDLD2b4DocUsedInClassesTest.K2Identical	exe	check-for-check
+autotest__run_doc_used_in_classes	K3 CONTROL the stale uThing entry makes the block stale	TDLD2b4DocUsedInClassesTest.K3Stale	exe	check-for-check
+autotest__run_doc_used_in_classes	K3 the fix RAN: uThing is reaped from Used in units	TDLD2b4DocUsedInClassesTest.K3Reaped	exe	check-for-check
+autotest__run_doc_used_in_classes	K3 Used in classes: TForeign survives the regeneration	TDLD2b4DocUsedInClassesTest.K3ClassesSurvive	exe	check-for-check
+autotest__run_docdrift_fix_removal	SANITY: the removal-case block is reported as doc-drift	TDLD2b4DocdriftFixRemovalTest.SanityRemovalReported	exe	check-for-check
+autotest__run_docdrift_fix_removal	SANITY: the rewrite-case block is reported as doc-drift	TDLD2b4DocdriftFixRemovalTest.SanityRewriteReported	exe	check-for-check
+autotest__run_docdrift_fix_removal	REMOVAL run does NOT report "no fixable findings"	TDLD2b4DocdriftFixRemovalTest.RemovalFixable	exe	check-for-check
+autotest__run_docdrift_fix_removal	REMOVAL run reports edits APPLIED	TDLD2b4DocdriftFixRemovalTest.RemovalApplied	exe	check-for-check
+autotest__run_docdrift_fix_removal	REMOVAL: the unaccountable block is actually deleted from the file	TDLD2b4DocdriftFixRemovalTest.RemovalDeleted	exe	check-for-check
+autotest__run_docdrift_fix_removal	REWRITE run still applies its repair	TDLD2b4DocdriftFixRemovalTest.RewriteApplied	exe	check-for-check
+autotest__run_docdrift_fix_removal	REWRITE: the stale caller is replaced by the real one	TDLD2b4DocdriftFixRemovalTest.RewriteReplaced	exe	check-for-check
+autotest__run_docdrift_fix_removal	CONVERGENCE: no doc-drift remains in either file after reindex	TDLD2b4DocdriftFixRemovalTest.Convergence	exe	check-for-check
+autotest__run_docs_manifest_roundtrip	baseline: exactly one <returns> tag	TDLD2b4DocsManifestRoundtripTest.BaselineOneTag	exe	check-for-check
+autotest__run_docs_manifest_roundtrip	baseline (uncapped): all 3 cases observed	TDLD2b4DocsManifestRoundtripTest.BaselineAllCases	exe	check-for-check
+autotest__run_docs_manifest_roundtrip	fixture .drag-lint.json is valid JSON	TDLD2b4DocsManifestRoundtripTest.ConfigValid	exe	check-for-check
+autotest__run_docs_manifest_roundtrip	cap=2: exactly one <returns> tag	TDLD2b4DocsManifestRoundtripTest.CapOneTag	exe	check-for-check
+autotest__run_docs_manifest_roundtrip	cap=2: Observed: present	TDLD2b4DocsManifestRoundtripTest.CapObserved	exe	check-for-check
+autotest__run_docs_manifest_roundtrip	cap=2: keeps first two cases (True, False)	TDLD2b4DocsManifestRoundtripTest.CapKeepsFirstTwo	exe	check-for-check
+autotest__run_docs_manifest_roundtrip	cap=2: drops third case (rlines is absent from the tag)	TDLD2b4DocsManifestRoundtripTest.CapDropsThird	exe	check-for-check
+autotest__run_docs_manifest_roundtrip	cap=2 <returns> DIFFERS from uncapped baseline (proves the manifest wire works, not a coincidence)	TDLD2b4DocsManifestRoundtripTest.CapDiffersFromBaseline	exe	check-for-check
+autotest__run_docs_manifest_roundtrip	unrelated settings.sizeGuardMB key did not prevent docs.max_return_cases from being read (still capped, not defaulted to 20)	TDLD2b4DocsManifestRoundtripTest.UnrelatedKeyHarmless	exe	check-for-check

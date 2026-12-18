@@ -1,0 +1,9 @@
+baseline: exactly one <returns> tag	static+runtime	1	
+baseline (uncapped): all 3 cases observed	static+runtime	1	
+fixture .drag-lint.json is valid JSON	static+runtime	1	
+cap=2: exactly one <returns> tag	static+runtime	1	
+cap=2: Observed: present	static+runtime	1	
+cap=2: keeps first two cases (True, False)	static+runtime	1	
+cap=2: drops third case (rlines is absent from the tag)	static+runtime	1	
+cap=2 <returns> DIFFERS from uncapped baseline (proves the manifest wire works, not a coincidence)	static+runtime	1	
+unrelated settings.sizeGuardMB key did not prevent docs.max_return_cases from being read (still capped, not defaulted to 20)	static+runtime	1	

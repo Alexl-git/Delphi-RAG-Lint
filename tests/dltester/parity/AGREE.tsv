@@ -1016,3 +1016,12 @@ autotest__run_doc_apply_keeps_unseen_entries	e8ec05f98	PASS	PASS	exe
 autotest__run_doc_apply_never_deletes_code	e8ec05f98	PASS	PASS	exe
 autotest__run_dfm_nonascii_identifier	e8ec05f98	PASS	PASS	exe
 autotest__run_diag_context_no_dbargs_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_unit_repeated_refused	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_unit_stale_callee_refused	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_used_in_classes	e8ec05f98	PASS	PASS	exe
+autotest__run_docdrift_fix_removal	e8ec05f98	PASS	PASS	exe
+autotest__run_docs_manifest_roundtrip	e8ec05f98	PASS	PASS	exe
+autotest__run_document_glued_block_skips	e8ec05f98	PASS	PASS	exe
+autotest__run_document_qname_all_overloads	e8ec05f98	PASS	PASS	exe
+autotest__run_document_two_decls_one_line	e8ec05f98	PASS	PASS	exe
+autotest__run_dpk_project_target	e8ec05f98	PASS	PASS	exe
