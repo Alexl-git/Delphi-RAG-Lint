@@ -533,6 +533,11 @@ autotest__run_index_all_library_first	explicit --platform Win32 wins over the .d
 autotest__run_index_all_library_first	explicit --platform Win32: the pre-walk library: line names library-Win32 too	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
 autotest__run_index_all_library_first	unknown platform: a visible NOTE names the section	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
 autotest__run_index_all_library_first	known platform: no such NOTE	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
+autotest__run_cycles_plan_library_platform	w1 Win32 project, --plan: library-Win32	TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck	exe	check-for-check
+autotest__run_cycles_plan_library_platform	w2 Win32 project, --causes --format json: library-Win32	TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck	exe	check-for-check
+autotest__run_cycles_plan_library_platform	pc1 Win64 project, --plan: library-Win64	TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck	exe	check-for-check
+autotest__run_cycles_plan_library_platform	pc2 --platform win64 on a Win32 project: library-Win64	TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck	exe	check-for-check
+autotest__run_cycles_plan_library_platform	pc3 a named --library-db wins	TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck	exe	check-for-check
 autotest__run_hover_qname_row_order	PRECONDITION: the fixture spells the stub ABOVE the body	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
 autotest__run_hover_qname_row_order	PRECONDITION: the index holds exactly TWO rows for qrowfix.TThing	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
 autotest__run_hover_qname_row_order	PRECONDITION: exactly ONE of those rows is a forward-declaration stub (empty heritage, single line) and ONE is a real declaration	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check

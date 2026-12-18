@@ -1,0 +1,16 @@
+autotest__run_v166_ORMT2_C	A1 without --tests-dir: exit 1, the message names the flag	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	check-for-check
+autotest__run_v166_ORMT2_C	A2 a dry run lists the four new units and writes nothing	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	check-for-check
+autotest__run_v166_ORMT2_C	A3 --apply writes the four units and lists them under add to project	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	check-for-check
+autotest__run_v166_ORMT2_C	A4 the BINALL test unit equals the golden file	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	check-for-check
+autotest__run_v166_ORMT2_C	A5 FirstDiff and the control cover every column BinWrite writes, in its order	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	check-for-check
+autotest__run_v166_ORMT2_C	A6 WEIRD: no unit, the skipped line names the column and its type	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	check-for-check
+autotest__run_v166_ORMT2_C	A7 a second --apply writes nothing	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	check-for-check
+autotest__run_v166_ORMT2_C	A8 the generated units are 7-bit ASCII with CRLF	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	check-for-check
+autotest__run_v166_ORMT2_C	F1 regions 10 / 11 of uDT cast TDate / TTime to TDateTime	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	check-for-check
+autotest__run_v166_ORMT2_C	R1a the generated units and test units compile with the stubs and DUnitX	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	check-for-check
+autotest__run_v166_ORMT2_C	R1b no compiler hint or warning in the test units or uDT	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	check-for-check
+autotest__run_v166_ORMT2_C	R2 every generated test passes (31) but the Component round trip of BINALL	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	check-for-check
+autotest__run_v166_ORMT2_C	R3 a BinRead without its last column fails the filled round trip, naming TITLE	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	check-for-check
+autotest__run_v166_ORMT2_C	R2 OrmBinTestsRun built	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	skip-arm
+autotest__run_v166_ORMT2_C	R3 the mutant was built	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	skip-arm
+autotest__run_v166_ORMT2_C	no exception	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	skip-arm

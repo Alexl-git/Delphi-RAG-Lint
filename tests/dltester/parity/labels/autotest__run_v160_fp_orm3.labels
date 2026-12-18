@@ -1,6 +1,9 @@
 # autotest__run_v160_fp_orm3	static+runtime labels; seed log: C:\TEMP\b170t\log\tests__autotest__run_v160_fp_orm3.ps1.log
 <*> (fires exactly on the TP lines)	static+runtime	3	
+sql-injection-concat	static	1	SKIP-ARM not printed in the seed run
+used-before-assignment	static	1	SKIP-ARM not printed in the seed run
 shape 3 scratch index built	static+runtime	1	
 TPTableDiff (^TTableDiff, which names the uncompared TRecDiff) is reported and NOT called identical	static+runtime	1	
 CONTROL: TPPlainArr (^TPlainArr, builtin element type) still says identical	static+runtime	1	
 TTableDiff (names TRecDiff directly, another body per unit) says DECLARATIONS DIFFER since 1.69 EXT-FP	static+runtime	1	
+hardcoded-connection-string	static	1	SKIP-ARM not printed in the seed run

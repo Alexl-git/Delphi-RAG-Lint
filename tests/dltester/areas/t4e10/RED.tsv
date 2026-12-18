@@ -1,0 +1,1 @@
+TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [A1 without --tests-dir: exit 1, the message names the flag failed: not reached: EFileNotFoundException: T (13 of 13 cases of the fixture red)
