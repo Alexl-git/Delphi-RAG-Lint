@@ -87,7 +87,7 @@ uses
   , DRagLint.Index.Manifest
   , DRagLint.Lint.ProjectChecks.Parse
   , DRagLint.LSP.EditCheck
-  , DRagLint.LSP.Proxy
+  , DRagLint.LSP.Proxy  // dl:unit DRagLint.LSP.Proxy accepted -- LSP_BITS_32 / LSP_BITS_64 name the DelphiLSP the proxy starts; verify-edit must start the same one
   , DRagLint.LSP.Proxy.Settings
   , DRagLint.Refactor.TextEdit
   ;
@@ -162,7 +162,7 @@ type
   end;
 
   { The session and the settings it was started with: kept from one --stdin request to the next. }
-  TVerifier = class
+  TVerifier = class  // dl:ok high-response@0e7b -- REVIEWED 2026-12-17 INT-170: TVerifier is the one owner of a warm DelphiLSP session across --stdin requests; its calls are the steps of one check
   strict private
     FOpts    : TOptions;
     FFeed    : TProxySettingsFeed;

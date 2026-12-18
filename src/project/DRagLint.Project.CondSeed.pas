@@ -467,7 +467,7 @@ var
         (if (C.Space = '') or (IndexText(C.Space, ['pp_inc_variants']) >= 0) then C.Name
          else Format('CASE WHEN %s > 0 THEN %0:s + (%d) ELSE %0:s END', [C.Name, OffsetOf(C.Space)]));
     end;
-    Conn.ExecSQL(Format('INSERT INTO main.%s (%s) SELECT %s FROM seed.%0:s ORDER BY rowid', [ATab.Name, Cols, Vals]));  // dl:ok sql-injection-format@eb73 -- REVIEWED 2026-12-16 LIBSPEED: table and column names read from this database's own schema, offsets are Int64
+    Conn.ExecSQL(Format('INSERT INTO main.%s (%s) SELECT %s FROM seed.%0:s ORDER BY rowid', [ATab.Name, Cols, Vals]));  // dl:ok sql-injection-format@eb73, taint-sql-injection@eb73 -- REVIEWED 2026-12-16 LIBSPEED: table and column names read from this database's own schema, offsets are Int64; REVIEWED 2026-12-17 INT-170: the command line reaches only the DB path; table and column names come from the seed database schema, offsets are Int64
   end;
 
   procedure InsertAll(const ATables: TArray<TSeedTable>);

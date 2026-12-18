@@ -42,7 +42,7 @@ type
     OlderThanProject: Boolean;  // dl:ok public-field@e37b -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
     /// <summary>The project's units, lower-case full paths, the main source included.</summary>
     Files: THashSet<string>;  // dl:ok public-field@100e -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
-    /// <summary>Creates an empty config.</summary>
+    /// <summary>The constructor: creates an empty config.</summary>
     constructor Create;
     /// <summary>Frees the unit list.</summary>
     destructor Destroy; override;
@@ -71,7 +71,7 @@ type
     function Pick(const AFile: string; out AWhyNot: string): TProxyProjectConfig;
     function FrameForFile(const AFile: string; AOpened: Boolean; out ANote: string): TBytes;
   public
-    /// <summary>Creates a feed that has sent nothing.</summary>
+    /// <summary>The constructor: creates a feed that has sent nothing.</summary>
     constructor Create;
     /// <summary>Frees the configs read.</summary>
     destructor Destroy; override;

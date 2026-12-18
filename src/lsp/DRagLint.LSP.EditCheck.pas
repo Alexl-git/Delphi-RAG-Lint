@@ -51,7 +51,7 @@ type
 
   /// <summary>One DelphiLSP process with one project, for many checks.</summary>
   /// <remarks>Not thread-safe. The process ends with the object. Never writes a file except the trace.</remarks>
-  TEditCheckSession = class
+  TEditCheckSession = class  // dl:ok rtti-unavailable@2497 -- REVIEWED 2026-12-17 INT-170: false finding -- the class has no published section; the rule read the strict private METHOD named Published (the LSP notification handler) as a section keyword
   strict private
     FClient  : TLspVerifyClient;
     FAnswers : TDictionary<string, TArray<TEditError>>; { by lower-case path: documents answered since the last Open }

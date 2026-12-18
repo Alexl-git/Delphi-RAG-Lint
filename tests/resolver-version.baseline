@@ -836,7 +836,9 @@
 # superseded (hash-only): 1.69.0-alpha|0d91c7b0e9079802e785a9834a5d91bdb86a441735c55f6f1bf1634f41e86014
 # superseded: 1.69.0-alpha|b1200535830769ac41c83e4921f6cc0c20548db6d28541856df2baad9a7e1b43
 # 2026-12-17 INT-170: 1.69.0 -> 1.70.0-alpha with the extractor bump: EXT170-A, EXT170-B, LIBSPEED AdoptResolvedRows classified as surface.
-1.70.0-alpha|7e377e64b4cb7ae84b6e15353a274c038f5550970fa02db18b1775c968df5289
+# superseded (hash-only): 1.70.0-alpha|7e377e64b4cb7ae84b6e15353a274c038f5550970fa02db18b1775c968df5289
+# 2026-12-17 INT-170: hash-only re-pin under the same unreleased 1.70.0 bump -- lint fix in CallResolver.DecideInlineInitType (if-expression, same result).
+1.70.0-alpha|5f744aac24c8e2c16f350d26b10ed199e6652b865c635557394c97db5de500a8
 #   2026-11-06 int2: hash moved WITHOUT a bump from 631322c4: the dl:ok comment on ResolveCallTargets re-stamped by the lint sweep, no code change.
 # superseded: 1.19.0-alpha|e4c14c16d87b21940e6ce6017456b8446a5cc516e342b72b816e3e161612ecba
 #   2026-11-06 1.19.0 -> 1.20.0-alpha (lanes facts + rename): ref_types (static type of a reference), ref_receivers (receiver link of a ref), references in initialization / finalization attributed to the section symbol. Additive, no SCHEMA_VERSION move. Remedy: index --all --resolve-only.

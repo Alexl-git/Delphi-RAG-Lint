@@ -1390,4 +1390,6 @@
 # superseded (hash-only): 1.69.0-alpha|e14b154f7bc457efc2145a7f069d510d6b2dfad823e710636cc76977db152ca2
 # superseded: 1.69.0-alpha|15d3cc93962edc72cb4d2666b4b9049b5f8c1d89f1e6eaa66a5523dcdddcea6c
 # 2026-12-17 INT-170: 1.69.0 -> 1.70.0-alpha, ONE bump for EXT170-A (K1 K2 K3 L-OPAQUE-a2), EXT170-B (chain-typed var / for-in, LinkDfmObjects forward line) and LIBSPEED (raw point readers, seed cache; rows unchanged). Needs the 1.70 re-parse.
-1.70.0-alpha|60f4fe0540c16f79425025ddb52bfc45166595548ee86eaa843ae4f120b5d359
+# superseded (hash-only): 1.70.0-alpha|60f4fe0540c16f79425025ddb52bfc45166595548ee86eaa843ae4f120b5d359
+# 2026-12-17 INT-170: hash-only re-pin under the same unreleased 1.70.0 bump -- lint fix in CallResolver.DecideInlineInitType (if-expression, same result).
+1.70.0-alpha|cfe28c6194cffe06438daa30a82f4f7956228de0d8be4ec6fd1ecab2422c72ac

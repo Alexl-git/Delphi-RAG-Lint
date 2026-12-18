@@ -13627,7 +13627,7 @@ begin
   Result:= Step;
 end;
 
-function TCallResolver.DecideInlineInitType(const ADecl: TSymbol): string;  // dl:ok too-many-exit-points@9aa0, cyclomatic-complexity@d8f0 -- one Exit per initializer form (for-in, as, index, call), each a decision with its own result (REVIEWED 2026-12-13 L-OPAQUE-REST: +1 Exit for the parenless project-function form; 2026-12-16 EXT170-A: + the library-member form, no new Exit)
+function TCallResolver.DecideInlineInitType(const ADecl: TSymbol): string;  // dl:ok too-many-exit-points@5dcf, cyclomatic-complexity@6b99, cognitive-complexity@9c89 -- one Exit per initializer form (for-in, as, index, call), each a decision with its own result (REVIEWED 2026-12-13 L-OPAQUE-REST: +1 Exit for the parenless project-function form; 2026-12-16 EXT170-A: + the library-member form, no new Exit); REVIEWED 2026-12-17 INT-170: one Exit per initializer form (for-in, as, index, call, library member, chain), each a decision with its own result; EXT170-B added the chain form; REVIEWED 2026-12-17 INT-170: one branch per initializer form, read top to bottom; EXT170-B added the chain form
 var
   Lines: TStringList;
   IsFor: Boolean    ;
@@ -13718,8 +13718,8 @@ begin
       Site.StartLine:= Init.Line;
       Site.StartCol := Init.Col;
       var Text: string:= InitResultText(Site, Init.Head, Init.TypeText, Init.Member, FromFile, FromScope);
-      if Text <> '' then Result:= CollectionElementOfText(Text, FromFile, FromScope, ADecl.FileId, ADecl.ParentId)
-      else Result:= LibraryMemberResultText(Site, Init.Head, Init.TypeText, Init.Member, True);
+      Result:= if Text <> '' then CollectionElementOfText(Text, FromFile, FromScope, ADecl.FileId, ADecl.ParentId)
+               else LibraryMemberResultText(Site, Init.Head, Init.TypeText, Init.Member, True);
     end;
     if Result = '' then Result:= SelectorChainText;
     Exit;

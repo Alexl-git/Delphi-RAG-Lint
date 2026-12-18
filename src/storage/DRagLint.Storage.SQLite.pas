@@ -22771,7 +22771,7 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.SQL.Text:= 'SELECT * FROM symbols WHERE parent_id = :pid ORDER BY start_line, start_col, id';
+    Q.SQL.Text:= 'SELECT * FROM symbols WHERE parent_id = :pid ORDER BY start_line, start_col, id';  // dl:ok sql-select-star@a2a2 -- REVIEWED 2026-12-17 INT-170: every column of symbols is read by the shared symbol-row reader, as in every other symbols query of this unit
     Q.ParamByName('pid').AsLargeInt:= AParentId;
     Q.Open;
     while not Q.Eof do
