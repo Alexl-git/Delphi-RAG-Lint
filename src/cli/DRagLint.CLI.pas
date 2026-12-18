@@ -14222,7 +14222,7 @@ function FinalizeAndOutput(const AArgs: TArgs; AFindings: TArray<TLintFinding>; 
   const AStore: ISymbolStore = nil; const AScannedFiles: TArray<string> = nil;
   const APrimaryDb: string = ''; const AWalkSkipped: TArray<string> = nil;
   const AUnjudgedRules: TArray<string> = nil; AMarkerUnion: TMarkerUnion = nil; const AOwnFilter: IOwnFilter = nil;
-  const AHintChangedSince: string = ''): Integer;
+  const AHintChangedSince: string = ''; const ARunNoteRow: TFunc<TJSONObject> = nil): Integer;
 var
   Cfg      : TLintConfig         ;
   Survivors: TArray<TLintFinding>;
@@ -15117,6 +15117,9 @@ begin
       if SkipRow <> nil then JArr.AddElement(SkipRow);
       var BadRow: TJSONObject:= if AOwnFilter = nil then nil else AOwnFilter.MalformedRow;
       if BadRow <> nil then JArr.AddElement(BadRow);
+      { 1.70 LIBWARN: a run-level note row (library-rules-not-run); nil = nothing to say }
+      var RunRow: TJSONObject:= if Assigned(ARunNoteRow) then ARunNoteRow() else nil;
+      if RunRow <> nil then JArr.AddElement(RunRow);
       EmitFindingsDoc(AArgs, JArr.Format(2));
     finally
       JArr.Free;
@@ -21524,6 +21527,115 @@ begin
   end;
 end;
 
+const
+  { 1.70 LIBWARN: the project rules whose collector TProjectLintRules.Run hands the platform LIBRARY store
+    (DRagLint.Lint.ProjectRules.pas). Read from the code, not from memory; pinned by DLT.V170libwarn.
+    GATED: the collector exits at once on a nil library -- without one the rule does not run at all. }
+  LIBRARY_GATED_RULES: array[0..1] of string = ('ancestor-not-in-project', 'opaque-to-analysis');
+  { FED: the collector runs without the library, but every subject only the library can classify (a form that
+    descends from TdxRibbonForm, a library ancestor's member, a library global) is unknown to it, so its 0 is not
+    "none found": datamodule-form-global gave 0 for 75 on a Loader2025 copy (lane DMGLOBAL). }
+  LIBRARY_FED_RULES: array[0..26] of string = (
+    'global-only-uses-edge', 'dfm-property-not-declared', 'read-never-assigned', 'heavy-initialization',
+    'global-set-in-initialization-never-freed', 'datamodule-form-global', 'parameter-type-too-wide',
+    'is-always-true', 'is-never-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted',
+    'argument-narrows', 'redundant-cast', 'unsafe-typecast-without-is', 'ui-access-in-thread-typed', 'quit-from-thread',
+    'rtti-unavailable', 'virtual-never-overridden', 'duplicate-global-decl', 'dfm-event-handler-missing',
+    { measured, not read: an A/B lint-all of a Loader2025 copy with and without the D13 library moved these too
+      (their library reads sit in the per-file checks and TProjectChecks, which get LibDb): }
+    'used-unit-not-resolvable', 'unused-unit-in-uses', 'unit-missing-from-uses', 'dataset-open-without-close',
+    'explicit-default-property-reference', 'taint-path-traversal');
+  { The --json note row that carries them: a note, not a finding (no part in --fail-on, the baseline or the exit code). }
+  LIBRARY_RULES_ROW = 'library-rules-not-run';
+
+type
+  /// <summary>1.70 LIBWARN: the library-dependent rules a lint-all run wanted while no platform library was
+  /// attached.</summary>
+  TLibraryRulesNotRun = record
+    /// <summary>Rules that do not run at all without a library (LIBRARY_GATED_RULES), catalog order.</summary>
+    NotRun: TArray<string>;
+    /// <summary>Rules that ran blind to every type only the library knows (LIBRARY_FED_RULES): findings missing (a
+    /// 0 is not "none found") or false (used-unit-not-resolvable), catalog order.</summary>
+    Degraded: TArray<string>;
+    /// <summary>True when the run has a library, or wanted none of these rules: nothing to say.</summary>
+    /// <returns>True when both lists are empty.</returns>
+    function IsEmpty: Boolean;
+    /// <summary>The note line, e.g. 'lint-all: note: no platform library: 1 rule(s) NOT RUN: a; 2 rule(s)
+    /// DEGRADED (a type only the library knows is unknown: findings missing or false): b, c -- pass --library-db &lt;lib.sqlite&gt;'.</summary>
+    /// <returns>'' when IsEmpty.</returns>
+    function NoteLine: string;
+    /// <summary>The summary-line suffix ' -- no platform library: N rule(s) not run, M degraded'; '' when IsEmpty.</summary>
+    /// <returns>The suffix.</returns>
+    function SummarySuffix: string;
+    /// <summary>The --json note row: rule 'library-rules-not-run', severity info, reason 'no-platform-library', and
+    /// "rules": {"&lt;id&gt;": "not-run" | "degraded"}. The caller owns the object.</summary>
+    /// <returns>The row; nil when IsEmpty.</returns>
+    function JsonRow: TJSONObject;
+  end;
+
+function TLibraryRulesNotRun.IsEmpty: Boolean;
+begin
+  Result:= (Length(NotRun) = 0) and (Length(Degraded) = 0);
+end;
+
+function TLibraryRulesNotRun.NoteLine: string;
+begin
+  if IsEmpty then Exit('');
+  Result:= 'lint-all: note: no platform library';
+  if Length(NotRun) > 0 then
+    Result:= Result + Format(': %d rule(s) NOT RUN: %s', [Length(NotRun), string.Join(', ', NotRun)]);
+  if Length(Degraded) > 0 then
+    Result:= Result + Format('%s %d rule(s) DEGRADED (a type only the library knows is unknown: findings missing or false): %s',
+      [(if Length(NotRun) > 0 then ';' else ':'), Length(Degraded), string.Join(', ', Degraded)]);
+  Result:= Result + ' -- pass --library-db <lib.sqlite>';
+end;
+
+function TLibraryRulesNotRun.SummarySuffix: string;
+begin
+  Result:= if IsEmpty then '' else Format(' -- no platform library: %d rule(s) not run, %d degraded', [Length(NotRun), Length(Degraded)]);
+end;
+
+function TLibraryRulesNotRun.JsonRow: TJSONObject;
+begin
+  if IsEmpty then Exit(nil);
+  Result:= TJSONObject.Create;
+  Result.AddPair('rule', LIBRARY_RULES_ROW);
+  Result.AddPair('severity', 'info');
+  Result.AddPair('file_path', '');
+  for var Key: string in TArray<string>.Create('start_line', 'start_col', 'end_line', 'end_col') do
+    Result.AddPair(Key, TJSONNumber.Create(0));
+  Result.AddPair('message', NoteLine);
+  Result.AddPair('reason', 'no-platform-library');
+  var Rules: TJSONObject:= TJSONObject.Create;
+  for var Id: string in NotRun do Rules.AddPair(Id, 'not-run');
+  for var Id: string in Degraded do Rules.AddPair(Id, 'degraded');
+  Result.AddPair('rules', Rules);
+end;
+
+/// <summary>1.70 LIBWARN: the library-dependent rules this lint-all run wants while it has no platform library.</summary>
+/// <param name="AArgs">The run's arguments: --rule / --rules narrow "wanted" as in ProjectRulesNotRun.</param>
+/// <param name="ACfg">The run's lint config (enable / disable over the catalog default).</param>
+/// <param name="ALibDb">The library DB the run opens; '' = none.</param>
+/// <returns>Empty lists when ALibDb is set; else the wanted rules of LIBRARY_GATED_RULES and LIBRARY_FED_RULES.</returns>
+/// <remarks>Said for --library-db none too: the caller chose it, the rules still did not run.</remarks>
+function LibraryRulesNotRun(const AArgs: TArgs; const ACfg: TLintConfig; const ALibDb: string): TLibraryRulesNotRun;
+begin
+  Result:= Default(TLibraryRulesNotRun);
+  if ALibDb <> '' then Exit;
+  var Listed: TArray<string>:= nil;
+  var Asked: string:= if AArgs.RuleList <> '' then AArgs.RuleList else AArgs.Rule;
+  for var Id: string in Asked.Split([','], TStringSplitOptions.ExcludeEmpty) do
+    Listed:= Listed + [Trim(Id)];
+  for var Info: TRuleInfo in TRuleCatalog.BuiltinRegistry do
+  begin
+    var Gated: Boolean:= MatchText(Info.Id, LIBRARY_GATED_RULES);
+    if not (Gated or MatchText(Info.Id, LIBRARY_FED_RULES)) then Continue;
+    var Wanted: Boolean:= if Listed <> nil then MatchText(Info.Id, Listed) else ACfg.ShouldKeep(Info.Id, not Info.DefaultEnabled);
+    if not Wanted then Continue;
+    if Gated then Result.NotRun:= Result.NotRun + [Info.Id] else Result.Degraded:= Result.Degraded + [Info.Id];
+  end;
+end;
+
 { The reindex command the naming autofix prints when the index is stale for
   the target file. ALWAYS a project-form command, never `index <dir> --db`: a
   folder target against a project DB adds every loose .pas under the folder and
@@ -23468,6 +23580,11 @@ begin
       [Length(NotRun.Ids), string.Join(', ', NotRun.Ids), NotRun.Reason]);
     if NotRun.Asked then EmitStatusLine(AArgs, NotRunLine) else EmitNoteLine(AArgs, NotRunLine);
   end;
+  { 1.70 LIBWARN: without a platform library a library-dependent rule's 0 is "not checked", not "none found"
+    (datamodule-form-global: 0 for 75 on Loader2025). Said on the console, in the summary and as a --json note row;
+    the exit code is unchanged (a note row is not a finding). }
+  var LibNotRun: TLibraryRulesNotRun:= LibraryRulesNotRun(AArgs, Cfg, (if LibStore = nil then '' else LibDb)); { a stale-schema library is not opened }
+  if not LibNotRun.IsEmpty then EmitNoteLine(AArgs, LibNotRun.NoteLine); { under --json the note row says it }
   { Used-unit resolvability (used-unit-not-resolvable) }
   LintPhase('used-unit-resolvable');
   if LintRuleWants(Nr, ['used-unit-not-resolvable']) then
@@ -23671,7 +23788,8 @@ begin
       RepairSurv:= ASurv;
       Summary:= Format('lint-all: %d finding(s) -- %d error(s), %d warning(s), %d info, %d hint -- %d file(s) scanned',
         [Length(ASurv), EC, WC, IC, HC, Length(FilePaths)]) + OwnFilter.SummarySuffix
-        + (if Length(NotRun.Ids) > 0 then Format(' -- %d project rule(s) not run', [Length(NotRun.Ids)]) else ''); { 1.67 TAILS167-LINT T1 }
+        + (if Length(NotRun.Ids) > 0 then Format(' -- %d project rule(s) not run', [Length(NotRun.Ids)]) else '') { 1.67 TAILS167-LINT T1 }
+        + LibNotRun.SummarySuffix; { 1.70 LIBWARN }
       OL:= TStringBuilder.Create;
       try
         { CIRCULAR USES SECTION, at the TOP of the report (owner request).
@@ -23780,7 +23898,8 @@ begin
                  under options defined relative to it, and lint-all's primary is
                  NOT AArgs.DbPath. See OpenExtraStoresExcept. }
     nil, nil, MarkerUnion, OwnFilter,
-    AArgs.ChangedSince { the review-marker-* hints are narrowed to it too (v159 LINTCLI) }
+    AArgs.ChangedSince, { the review-marker-* hints are narrowed to it too (v159 LINTCLI) }
+    function: TJSONObject begin Result:= LibNotRun.JsonRow; end { 1.70 LIBWARN: asked only on the --json path, which owns the row }
   );
   if MarkerUnion <> nil then
     EmitNoteLine(AArgs, Format('lint-all: --shared-db: %d marker(s) judged across %d DB(s), %d left unjudged ' +

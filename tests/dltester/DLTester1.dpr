@@ -284,7 +284,8 @@ uses
   DLT.Area.V170verifywrite in 'areas\v170verifywrite\DLT.Area.V170verifywrite.pas',
   DLT.Area.V170libspeed in 'areas\v170libspeed\DLT.Area.V170libspeed.pas',
   DLT.Area.V170rules in 'areas\v170rules\DLT.Area.V170rules.pas',
-  DLT.Area.V170cfgiso in 'areas\v170cfgiso\DLT.Area.V170cfgiso.pas';
+  DLT.Area.V170cfgiso in 'areas\v170cfgiso\DLT.Area.V170cfgiso.pas',
+  DLT.Area.V170libwarn in 'areas\v170libwarn\DLT.Area.V170libwarn.pas';
 
 const
   EXIT_FAILED = 1;
