@@ -59,6 +59,19 @@ interface
 /// </remarks>
 function TryGetFileMTimeUnix(const APath: string; out AMTimeUnix: Int64): Boolean;
 
+/// <summary>Write times of many files from one folder listing per folder, where the folder holds enough of them.</summary>
+/// <param name="pPaths">File paths; a path without a folder part is never listed.</param>
+/// <param name="pMinPerFolder">A folder is listed only when at least this many paths lie in it.</param>
+/// <param name="pFound">Out: per path, True when a listing named the file (name compared case-insensitively).</param>
+/// <param name="pMTimes">Out: per path, the listed write time in unix seconds UTC (0 where pFound is False), from the
+/// same FILETIME and by the same conversion as TryGetFileMTimeUnix.</param>
+/// <returns>The number of folders listed.</returns>
+/// <remarks>1.70 LIBSPEED2: a listing costs about as much as a few file queries, so a folder of many indexed files
+/// is read at a fraction of the per-file cost. pFound = False says only "not listed", never "gone": the caller asks
+/// TryGetFileMTimeUnix. Never raises for a missing or unreadable folder.</remarks>
+function ListFolderMTimesUnix(const pPaths: TArray<string>; pMinPerFolder: Integer; out pFound: TArray<Boolean>;
+  out pMTimes: TArray<Int64>): Integer;
+
 /// <summary>The real UTC clock as a TDateTime, read straight from the OS.</summary>
 /// <returns>UTC now. Never consults a time zone, so it has no daylight-saving day to get wrong.</returns>
 /// <remarks>
@@ -152,12 +165,15 @@ function FileMTimeUnix(const APath: string): Int64;
 function LibraryDbStamp(const pLibPath: string): string;implementation
 
 uses
-  Winapi.Windows, System.SysUtils, System.Classes, System.Hash;
+  Winapi.Windows, System.SysUtils, System.Classes, System.Hash, System.Generics.Collections;
 
 const
   { 100-ns intervals between 1601-01-01 (the FILETIME epoch) and 1970-01-01. }
   FILETIME_UNIX_DELTA = Int64(116444736000000000);
   FILETIME_PER_SECOND = Int64(10000000);
+  { FindFirstFileEx: FindExInfoBasic (no short name) and FIND_FIRST_EX_LARGE_FETCH, as Winapi.Windows names neither. }
+  FIND_INFO_BASIC  = TFindexInfoLevels(1);
+  FIND_LARGE_FETCH = 2;
   { A FILETIME is a 64-bit count split across two DWORDs; this is the width of
     the low half, i.e. how far the high half has to move to sit above it. }
   DWORD_BITS          = 32;
@@ -200,6 +216,61 @@ begin
 
   AMTimeUnix := FileTimeToUnix(Written);
   Result     := True;
+end;
+
+function ListFolderMTimesUnix(const pPaths: TArray<string>; pMinPerFolder: Integer; out pFound: TArray<Boolean>;
+  out pMTimes: TArray<Int64>): Integer;
+var
+  Groups  : TObjectDictionary<string, TList<Integer>>;
+  Names   : TDictionary<string, Int64>;
+  Members : TList<Integer>;
+  FindData: TWin32FindData;
+  Handle  : THandle;
+  Dir     : string;
+begin
+  Result:= 0;
+  SetLength(pFound , Length(pPaths));
+  SetLength(pMTimes, Length(pPaths));
+  Groups:= TObjectDictionary<string, TList<Integer>>.Create([doOwnsValues]);
+  Names := TDictionary<string, Int64>.Create;
+  try
+    for var I: Integer:= 0 to High(pPaths) do
+    begin
+      pFound[I] := False;
+      pMTimes[I]:= 0;
+      Dir:= UpperCase(ExtractFileDir(pPaths[I]));
+      if Dir = '' then Continue;
+      if not Groups.TryGetValue(Dir, Members) then
+      begin
+        Members:= TList<Integer>.Create;
+        Groups.Add(Dir, Members);
+      end;
+      Members.Add(I);
+    end;
+    for Members in Groups.Values do
+    begin
+      if Members.Count < pMinPerFolder then Continue;
+      { Basic info (no 8.3 name) in large batches: the listing is the cost of this function }
+      Handle:= FindFirstFileEx(PChar(IncludeTrailingPathDelimiter(ExtractFileDir(pPaths[Members[0]])) + '*'), FIND_INFO_BASIC, @FindData,
+        FindExSearchNameMatch, nil, FIND_LARGE_FETCH);
+      if Handle = INVALID_HANDLE_VALUE then Continue;
+      Names.Clear;
+      try
+        repeat
+          if (FindData.dwFileAttributes and FILE_ATTRIBUTE_DIRECTORY) = 0 then
+            Names.AddOrSetValue(UpperCase(string(FindData.cFileName)), FileTimeToUnix(FindData.ftLastWriteTime));
+        until not FindNextFile(Handle, FindData);
+      finally
+        Winapi.Windows.FindClose(Handle);
+      end;
+      Inc(Result);
+      for var I: Integer in Members do
+        pFound[I]:= Names.TryGetValue(UpperCase(ExtractFileName(pPaths[I])), pMTimes[I]);
+    end;
+  finally
+    Names .Free;
+    Groups.Free;
+  end;
 end;
 
 function NowUtc: TDateTime;

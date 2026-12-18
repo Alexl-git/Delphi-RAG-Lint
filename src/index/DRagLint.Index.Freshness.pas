@@ -181,11 +181,31 @@ function FreshnessNote(const AReport: TFreshnessReport; const ADbPath: string): 
 /// </remarks>
 function ChangedFilePaths(const AStore: ISymbolStore): TArray<string>;
 
+type
+  /// <summary>The disk state of one stored file stamp: same mtime, another mtime, or no file.</summary>
+  TStampState = (ssSame, ssChanged, ssGone);
+
+/// <summary>The disk state of every stamp, as the per-file read (TryGetFileMTimeUnix) gives it.</summary>
+/// <param name="AStamps">Stored stamps; not modified.</param>
+/// <param name="AStates">Out: one state per stamp, in AStamps order.</param>
+/// <param name="AListedFolders">Out: how many folders were read by one listing.</param>
+/// <remarks>
+/// <para>1.70 LIBSPEED2: a folder that holds at least 8 stamps is read with ONE listing
+/// (DRagLint.Core.FileTime.ListFolderMTimesUnix); a stamp whose listed write time equals the stored one is ssSame.
+/// Every other stamp -- not listed, another time, another name -- takes the per-file read, which alone decides
+/// ssChanged and ssGone. The listing reads the same FILETIME as the per-file read, so the answers are equal; the one
+/// window where they can differ is NTFS updating a folder entry lazily while a writer still holds the file open.
+/// The library (7207 files in 339 folders) is swept in about a fifth of the per-file time.</para>
+/// <para>Never raises for a missing or unreadable file or folder.</para>
+/// </remarks>
+procedure SweepStampStates(const AStamps: TArray<TFileStamp>; out AStates: TArray<TStampState>;  // dl:ok unused-public-symbol@6cc4 -- REVIEWED 2026-12-18 LIBSPEED2: public for the DLTester white-box test v170blibspeed2
+  out AListedFolders: Integer);
+
 implementation
 
-type
-  { The per-row verdict both sweeps share. }
-  TStampState = (ssSame, ssChanged, ssGone);
+const
+  { A folder holding at least this many stamps is read by one listing (SweepStampStates). }
+  FOLDER_LISTING_MIN = 8;
 
 { The ONE comparison rule. TryGetFileMTimeUnix, never FileAge -- see the note
   in ProbeIndexFreshness for the one-hour DST defect FileAge caused. }
@@ -197,6 +217,21 @@ begin
   Result:= if DiskUnix <> AStamp.MTimeUnix then ssChanged else ssSame;
 end; // function
 
+procedure SweepStampStates(const AStamps: TArray<TFileStamp>; out AStates: TArray<TStampState>;
+  out AListedFolders: Integer);
+var
+  Paths : TArray<string>;
+  Found : TArray<Boolean>;
+  MTimes: TArray<Int64>;
+begin
+  SetLength(Paths, Length(AStamps));
+  for var I: Integer:= 0 to High(AStamps) do Paths[I]:= AStamps[I].Path;
+  AListedFolders:= ListFolderMTimesUnix(Paths, FOLDER_LISTING_MIN, Found, MTimes);
+  SetLength(AStates, Length(AStamps));
+  for var I: Integer:= 0 to High(AStamps) do  // dl:ok index-possibly-out-of-range@9efc -- REVIEWED 2026-12-18 LIBSPEED2:  Found and MTimes have one entry per path (ListFolderMTimesUnix)
+    AStates[I]:= if Found[I] and (MTimes[I] = AStamps[I].MTimeUnix) then ssSame else StampState(AStamps[I]);
+end; // procedure
+
 const
   { schema_meta scan_type key / value, as DRagLint.CLI.Common SCAN_TYPE_KEY /
     SCAN_TYPE_PROJECT write them (an index unit cannot use the CLI unit). }
@@ -205,20 +240,26 @@ const
 
 function ChangedFilePaths(const AStore: ISymbolStore): TArray<string>;
 var
-  S: TFileStamp;
+  Stamps: TArray<TFileStamp>;
+  States: TArray<TStampState>;
+  Listed: Integer;
 begin
   Result:= nil;
   if AStore = nil then Exit;
-  for S in AStore.GetAllFileStamps do
-    if StampState(S) = ssChanged then Result:= Result + [S.Path];
+  Stamps:= AStore.GetAllFileStamps;
+  SweepStampStates(Stamps, States, Listed);
+  for var I: Integer:= 0 to High(Stamps) do  // dl:ok index-possibly-out-of-range@1a67 -- REVIEWED 2026-12-18 LIBSPEED2:  SweepStampStates returns one state per stamp
+    if States[I] = ssChanged then Result:= Result + [Stamps[I].Path];
 end; // function
 
 function ProbeIndexFreshness(const AStore: ISymbolStore;
   AMaxExamples: Integer = 3): TFreshnessReport;
 var
-  Stamps  : TArray<TFileStamp>;
-  S       : TFileStamp        ;
-  State   : TStampState       ;
+  Stamps  : TArray<TFileStamp> ;
+  States  : TArray<TStampState>;
+  Listed  : Integer            ;
+  S       : TFileStamp         ;
+  State   : TStampState        ;
 begin
   Result := Default(TFreshnessReport);
   Result.Verdict := fvUnknown;
@@ -241,8 +282,10 @@ begin
   end;
 
   Stamps := AStore.GetAllFileStamps;
-  for S in Stamps do
+  SweepStampStates(Stamps, States, Listed);
+  for var I: Integer:= 0 to High(Stamps) do  // dl:ok index-possibly-out-of-range@1a67 -- REVIEWED 2026-12-18 LIBSPEED2:  SweepStampStates returns one state per stamp
   begin
+    S:= Stamps[I];
     { THIS USED TO BE FileAge, AND THAT WAS THE DEFECT -- see
       DRagLint.Core.FileTime for the mechanism and the measurement.
 
@@ -264,8 +307,9 @@ begin
       which is already UTC and so has no DST period to get wrong.
       run_index_freshness_dst.ps1 is the guard that CAN fail: its fixture is
       back-dated into the other period. The read now lives in StampState,
-      shared with ChangedFilePaths so the two sweeps cannot drift apart. }
-    State:= StampState(S);
+      shared with ChangedFilePaths so the two sweeps cannot drift apart; 1.70 LIBSPEED2:
+      SweepStampStates answers ssSame from a folder listing (same FILETIME) and asks StampState for the rest. }
+    State:= States[I];
     if State = ssGone then
     begin
       Inc(Result.Missing);

@@ -100,10 +100,19 @@ cond-seed: the copies' rows come from <...>\copies-<hash>.seed         (a run th
 `(parse only: ...)` after the second line means a type or unit of the project may be what a copy
 names, so every call is resolved again and only the parsing is saved. `cond-seed: not used (...)`
 and `not saved (...)` give the reason; the run then works as without the cache. It applies to
-`index --project ... --library-db <lib>` into an empty database (not to `--rebuild`,
-`--force-reparse`, `--watch` or `index --all`), and only when the copies hold at least half of
-the refs. `DRAGLINT_COND_SEED=0` switches it off; deleting the files is always safe; the newest six
-are kept.
+`index --project ... --library-db <lib>` and (1.70 LIBSPEED2) to a `libraryResolve` section of
+`index --all` whose platform library is READY, each into an empty database (not to `--rebuild`,
+`--force-reparse` or `--watch`), and only when the copies hold at least half of the refs.
+`DRAGLINT_COND_SEED=0` switches it off; deleting the files is always safe; the newest six are kept.
+
+The key holds the engine (product and extractor version, the exe's size and time, the grammar
+DLLs), the indexer and resolver fingerprint, the defines and parse options, every `DRAGLINT_*`
+variable, and the size and time of each library database and its `-wal`. Any write to the library
+moves the key, so a seed is never taken against a library it was not made with. In `index --all`
+the sections that share copies reuse the first one's seed in the same run; a full `index --all`
+that also re-runs an unchanged library section still rewrites the library file, so a project
+section indexed new in that run writes a fresh seed instead of taking the old one
+(`index --all --only <Section>` takes it).
 
 Copies are never project code: `lint-all`, `find-deadcode` and `document` skip them.
 **Autodoc never writes a copied vendor unit** -- its notes are shown live (below).
