@@ -101,6 +101,10 @@ type
       finding showed either the signature or the finding, never both. The user
       asked for both, and the signature is the half that must never be lost. }
     Diagnostics  : TArray<string>            ;
+    /// <summary>The symbol's DocInsight comment as the engine's doc_lines array: the exact lines CLI hover prints
+    /// (summary, parameter lines, Returns, Raises, Remarks). Empty when the symbol is undocumented or the engine is older
+    /// than 1.70; RenderModel then draws no doc section.</summary>
+    DocLines     : TArray<string>            ;
   end;
 
   /// <summary>Logical syntax roles the hover body colors. Each maps to a real
@@ -1613,6 +1617,18 @@ begin
   FBody.Lines.BeginUpdate;
   try
     FBody.Clear;
+
+    { (1.5) Doc comment (1.70 HOVERCARD): the engine's doc_lines, one body line each, in
+      the muted prose colour, directly under the signature title. Omitted when empty. }
+    if Length(AModel.DocLines) > 0 then
+    begin
+      SectionBreak;
+      for var DI: Integer:= 0 to High(AModel.DocLines) do
+      begin
+        if DI > 0 then Emit(sLineBreak, GetSyntaxColor(srMuted), False);
+        Emit(AModel.DocLines[DI], GetSyntaxColor(srMuted), False);
+      end;
+    end;
 
     { (2) Parameters. Align the colons: pad each name to MaxNameLen + 1. }
     if Length(AModel.Params) > 0 then

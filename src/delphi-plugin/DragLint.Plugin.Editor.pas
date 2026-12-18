@@ -2115,6 +2115,21 @@ begin
     end;
   end;
 
+  { 1.70 (HOVERCARD): doc_lines -- the doc comment lines CLI hover prints, drawn by
+    RenderModel right after the signature title. Absent on an older engine or an
+    undocumented symbol, which just hides the doc section. }
+  SetLength(AModel.DocLines, 0);
+  var JDocLines: TJSONArray;
+  if JObj.TryGetValue<TJSONArray>('doc_lines', JDocLines) then
+  begin
+    SetLength(AModel.DocLines, JDocLines.Count);
+    for i:= 0 to JDocLines.Count - 1 do
+    begin
+      if JDocLines.Items[i] is TJSONString then AModel.DocLines[i]:= (JDocLines.Items[i] as TJSONString).Value
+      else AModel.DocLines[i]:= JDocLines.Items[i].Value;
+    end;
+  end;
+
   { The json omits a flat signature; RenderModel/EmitSignatureHeader render
     AModel.Signature, so build it from the parts (else the header is blank). }
   AModel.Signature:= BuildHoverSignature(AModel);
