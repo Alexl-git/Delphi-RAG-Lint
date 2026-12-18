@@ -5,7 +5,7 @@ interface
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Plugin.DbProbe.pas), declaration (DragLint.Plugin.DbResolver.pas), DRagLint.Plugin.DbProbe.PickProjectDb (DRagLint.Plugin.DbProbe.pas), DragLint.Plugin.DbResolver.DiscoverSiblings (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.DbResolver.PrimaryDbForProject (DragLint.Plugin.DbResolver.pas) (+34 more)</para>
+  /// <para>Used by: declaration (DRagLint.Plugin.DbProbe.pas), declaration (DragLint.Plugin.DbResolver.pas), DRagLint.Plugin.DbProbe.PickProjectDb (DRagLint.Plugin.DbProbe.pas) (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.DbResolver.PrimaryDbForProject (DragLint.Plugin.DbResolver.pas) (+34 more)</para>
   /// <para>Used in units: DRagLint.Plugin.DbProbe, DragLint.Plugin.DbResolver, DragLint.Plugin.Diagnose, DragLint.Plugin.Editor, DragLint.Plugin.EditViewNotifier, DragLint.Plugin.Help, DragLint.Plugin.HoverTracker, DragLint.Plugin.LiveDiagnostics, DragLint.Plugin.OptionsFrames, DragLint.Plugin.ProjectNotifier, DragLint.Plugin.SaveNotifier, DragLint.Plugin.Settings</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -121,7 +121,7 @@ function DefaultSettings: TDragLintSettings                      ;
 /// <returns><!-- drag-lint:auto type -->string</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Plugin.DbProbe.PickProjectDb (DRagLint.Plugin.DbProbe.pas), DragLint.Plugin.DbResolver.DiscoverSiblings (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.DbResolver.FindAncestorDb (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.DbResolver.PrimaryDbForProject (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.EditViewNotifier.TDragLintEditServicesNotifier.EditorViewActivated (DragLint.Plugin.EditViewNotifier.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.Plugin.DbProbe.PickProjectDb (DRagLint.Plugin.DbProbe.pas) (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.DbResolver.FindAncestorDb (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.DbResolver.PrimaryDbForProject (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.EditViewNotifier.TDragLintEditServicesNotifier.EditorViewActivated (DragLint.Plugin.EditViewNotifier.pas) (+1 more)</para>
 /// <para>Calls: ExcludeTrailingPathDelimiter, StringReplace</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

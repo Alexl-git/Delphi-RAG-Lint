@@ -4,8 +4,8 @@ unit DragLint.Plugin.Cmd.ExtractConst;
   replace every occurrence in the unit (ruling B4-2, PLAN D6).
 
   Registered in the 1.52 command table (DragLint.Plugin.Cmd152) by the initialization section
-  below; DragLint.Plugin.Editor is not edited. The command saves the editors (the engine edits the
-  file on disk), asks the engine for the PLAN of the literal under the caret -- a preview of the
+  below; DragLint.Plugin.Editor is not edited. The command asks to save the unit when it has unsaved
+  changes (the engine edits the file on disk; 1.70: no silent Save All), asks the engine for the PLAN of the literal under the caret -- a preview of the
   on-demand rule extract-constant: `lint --in <file> --db <db> --enable extract-constant --fix
   --fix-rule extract-constant --fix-line <n> --col <c>` -- and shows a name prompt pre-filled with
   the engine's proposal. OK runs the same command with --name <ident> --apply. Same engine call as
@@ -110,8 +110,12 @@ begin
     ShowMessage('drag-lint: no engine or no project index.');
     Exit;
   end;
-  var MS: IOTAModuleServices;
-  if Supports(BorlandIDEServices, IOTAModuleServices, MS) then MS.SaveAll; { the engine reads and edits the file on disk }
+  { the engine reads and edits the file on disk: saved after asking, never behind the user's back (1.70) }
+  if not SaveUnsavedAfterAsking([FileName], 'Extract Constant reads and rewrites the unit on disk.') then
+  begin
+    ShowMessage('drag-lint: Extract Constant not run -- ' + ExtractFileName(FileName) + ' has unsaved changes.');
+    Exit;
+  end;
   RunThen(ExtractCommandLine(Exe, FileName, Db, '', Line, Col, False),
     procedure(pPlan: string)
     begin
@@ -126,6 +130,13 @@ begin
         'Constant name (every occurrence of the literal in the unit is replaced):', Name) then Exit;
       Name:= Trim(Name);
       if Name = '' then Exit;
+      { typed into while the plan ran: the apply would rewrite the file under the editor }
+      var Unsaved: string:= UnsavedTargetRefusal('Extract Constant', [FileName], BufferIsModified);
+      if Unsaved <> '' then
+      begin
+        ShowMessage('drag-lint: ' + Unsaved);
+        Exit;
+      end;
       var Before: TDiskStamps:= OpenFileStamps([FileName]);
       RunThen(ExtractCommandLine(Exe, FileName, Db, Name, Line, Col, True),
         procedure(pResult: string)

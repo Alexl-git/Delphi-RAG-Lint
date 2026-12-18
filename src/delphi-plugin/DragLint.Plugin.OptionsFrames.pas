@@ -1037,7 +1037,7 @@ begin
 
   { --- Doc generation (drag-lint.json) --- }
   Height:= Height + GH + EH + GM;
-  FGrpDocs:= DLNewGroup(Self, 'Doc generation (drag-lint.json -- project/manifest-scoped, NOT a registry setting)', Y, GH + EH + 4);
+  FGrpDocs:= DLNewGroup(Self, 'Doc generation (drag-lint.json, not the registry)', Y, GH + EH + 4);  // dl:ok magic-literal@3f53 -- REVIEWED 2026-12-18 v170b PLUGIN: the group's bottom inset, as on every DLNewGroup line of this frame; only the caption changed
   GY:= GH - 4;
   DLNewLabel(FGrpDocs, 'Max return cases (docs.max_return_cases):', LM, GY);
   FEdMaxReturnCases:= TSpinEdit.Create(FGrpDocs);

@@ -69,6 +69,30 @@ function FirstUnsaved(const pPaths: TArray<string>; const pIsModified: TIsModifi
 /// <returns>One line naming the files; '' when there are none.</returns>
 function KeptNote(const pKeep: TArray<string>): string;
 
+/// <summary>Why a run that rewrites files on disk is not started now.</summary>
+/// <param name="pWhat">The command, as the user knows it ('Rename', 'Extract Constant').</param>
+/// <param name="pTargets">The files the run is about to rewrite.</param>
+/// <param name="pIsModified">Whether a file's editor has unsaved changes.</param>
+/// <returns>'&lt;what&gt; not run -- &lt;file&gt; has unsaved changes; save it first ...' for the first unsaved target;
+/// '' when every target is saved or not open.</returns>
+/// <remarks>Pure. The run reads and rewrites the file on disk; the editor keeps its own text, is not reloaded
+/// (PlanReload keeps it) and its next save would undo the run there (1.70 row: Rename did exactly that).</remarks>
+function UnsavedTargetRefusal(const pWhat: string; const pTargets: TArray<string>; const pIsModified: TIsModified): string;
+
+/// <summary>The Yes/No question asked before an engine run while open files hold unsaved changes.</summary>
+/// <param name="pUnsaved">The files with unsaved changes.</param>
+/// <param name="pWhy">Why the run needs them on disk, one sentence.</param>
+/// <returns>The question, naming the count and the first file; '' when pUnsaved is empty.</returns>
+/// <remarks>Pure. The IDE half (ModuleReload.SaveUnsavedAfterAsking) asks it; nothing is saved without a Yes.</remarks>
+function SaveFirstQuestion(const pUnsaved: TArray<string>; const pWhy: string): string;
+
+/// <summary>Is a file one of the report outputs the plugin writes and opens (%TEMP%\drag-lint-*.txt and the like)?</summary>
+/// <param name="pPath">The file about to be opened.</param>
+/// <param name="pTempDir">The temp folder (TPath.GetTempPath); a trailing backslash is optional.</param>
+/// <returns>True when pPath lies directly in pTempDir (any case); False for '' and anything else.</returns>
+/// <remarks>Pure. 1.70 STALE-REPORT-TAB: such a tab is reloaded when the report runs again; a source tab never is.</remarks>
+function IsReportOutputFile(const pPath, pTempDir: string): Boolean;
+
 implementation
 
 uses
@@ -149,6 +173,27 @@ begin
   for var P in pKeep do Names:= Names + [ExtractFileName(P)];
   Result:= string.Join(', ', Names) + ': changed on disk during the run, but NOT reloaded because the editor has unsaved changes. ' +
     'Saving the editor overwrites what was written; close it without saving to get the file on disk.';
+end;
+
+function UnsavedTargetRefusal(const pWhat: string; const pTargets: TArray<string>; const pIsModified: TIsModified): string;
+begin
+  var Unsaved: string:= FirstUnsaved(pTargets, pIsModified);
+  Result:= if Unsaved = '' then ''
+           else pWhat + ' not run -- ' + ExtractFileName(Unsaved) +
+             ' has unsaved changes; save it first (the command rewrites it on disk, and saving the editor afterwards would undo it).';
+end;
+
+function SaveFirstQuestion(const pUnsaved: TArray<string>; const pWhy: string): string;
+begin
+  if Length(pUnsaved) = 0 then Exit('');
+  Result:= Format('%d open file(s) have unsaved changes (%s%s).', [Length(pUnsaved), ExtractFileName(pUnsaved[0]),
+    if Length(pUnsaved) > 1 then ', ...' else '']) + sLineBreak + pWhy + ' Save them and continue?';
+end;
+
+function IsReportOutputFile(const pPath, pTempDir: string): Boolean;
+begin
+  Result:= (pPath <> '') and (pTempDir <> '') and
+    SameText(IncludeTrailingPathDelimiter(ExtractFilePath(pPath)), IncludeTrailingPathDelimiter(pTempDir));
 end;
 
 end.

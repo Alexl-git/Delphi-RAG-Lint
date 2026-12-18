@@ -29,6 +29,22 @@ function OpenFileStamps(const pAlso: TArray<string> = nil): TDiskStamps;  // dl:
 /// <remarks>MAIN THREAD ONLY.</remarks>
 function UnsavedOpenFiles: TArray<string>;
 
+/// <summary>Saves open files with unsaved changes before an engine run, after asking (Yes/No, default No).</summary>
+/// <param name="pOnly">The files the run reads or rewrites; nil = every open file.</param>
+/// <param name="pWhy">Why the run needs them on disk, one sentence (shown in the question).</param>
+/// <returns>True when none of them was unsaved, or the user said Yes and every one was saved; False when the user
+/// said No or a file stayed unsaved -- the caller then does not run.</returns>
+/// <remarks>MAIN THREAD ONLY. Replaces the silent Save All of the 1.69 commands (1.70 data-safety row): an edit the
+/// user has not chosen to save is never written behind his back.</remarks>
+function SaveUnsavedAfterAsking(const pOnly: TArray<string>; const pWhy: string): Boolean;
+
+/// <summary>Reloads an open editor of a file from disk, unless it holds unsaved changes.</summary>
+/// <param name="pPath">The file; nothing happens when no editor holds it.</param>
+/// <returns>True when a reload was queued.</returns>
+/// <remarks>MAIN THREAD ONLY; deferred like ReloadAfterRun. 1.70 STALE-REPORT-TAB: a report written again into an open
+/// tab showed the old text, because opening an open file only brings its tab to the front.</remarks>
+function ReloadOpenFile(const pPath: string): Boolean;
+
 /// <summary>Reloads every open editor whose file the run changed on disk.</summary>
 /// <param name="pBefore">OpenFileStamps taken before the run.</param>
 /// <param name="pWritten">Files the engine names as written.</param>
@@ -44,6 +60,8 @@ implementation
 uses
   System.SysUtils
   , System.Classes
+  , System.UITypes
+  , Vcl.Dialogs
   , ToolsAPI
   , DragLint.Plugin.Telemetry
   , DRagLint.Core.ThreadJoin
@@ -120,6 +138,30 @@ begin
   Result:= OpenSourceFiles(True);
 end;
 
+{ The unsaved ones of pOnly; nil = every open file with unsaved changes. }
+function UnsavedAmong(const pOnly: TArray<string>): TArray<string>;
+begin
+  if pOnly = nil then Exit(UnsavedOpenFiles);
+  Result:= nil;
+  for var P in pOnly do
+    if (P <> '') and BufferIsModified(P) then Result:= Result + [P];
+end;
+
+function SaveUnsavedAfterAsking(const pOnly: TArray<string>; const pWhy: string): Boolean;
+begin
+  var Unsaved: TArray<string>:= UnsavedAmong(pOnly);
+  if Length(Unsaved) = 0 then Exit(True);
+  if MessageDlg(SaveFirstQuestion(Unsaved, pWhy), mtConfirmation, [mbYes, mbNo], 0, mbNo) <> mrYes then Exit(False);
+  for var P in Unsaved do
+    try
+      var Module: IOTAModule:= ModuleOf(P);
+      if Module <> nil then Module.Save(False, True);
+    except
+      on E: Exception do DLT(LOG_TOPIC, 'save failed: ' + P + ': ' + E.ClassName + ': ' + E.Message);
+    end;
+  Result:= Length(UnsavedAmong(Unsaved)) = 0;
+end;
+
 { The deferred half. Only strings are captured: no OTAPI interface may outlive the callback. }
 procedure QueueRefresh(const pPaths: TArray<string>);
 begin
@@ -147,6 +189,18 @@ begin
         Done.Free;
       end;
     end);
+end;
+
+function ReloadOpenFile(const pPath: string): Boolean;
+begin
+  Result:= False;
+  try
+    var Module: IOTAModule:= ModuleOf(pPath);
+    Result:= (Module <> nil) and not ModuleIsModified(Module);
+    if Result then QueueRefresh([pPath]);
+  except
+    on E: Exception do DLT(LOG_TOPIC, 'ReloadOpenFile failed: ' + pPath + ': ' + E.ClassName + ': ' + E.Message);
+  end;
 end;
 
 function ReloadAfterRun(const pBefore: TDiskStamps; const pWritten: TArray<string>): TReloadPlan;

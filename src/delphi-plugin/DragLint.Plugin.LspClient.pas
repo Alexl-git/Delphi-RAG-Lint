@@ -128,6 +128,7 @@ type
       FOnNotification : TLspNotificationHandler         ;
       FState          : TDragLintLspState               ;
       FDbPaths        : TArray<string>                  ;
+      FProjectFile    : string                          ;
       FLastError      : string                          ;
       FStartedAt      : TDateTime                       ;
       { Set when a write to the server's stdin fails with a pipe error. The
@@ -702,12 +703,21 @@ type
       /// </remarks>
       function StateText: string;
 
+      /// <summary>Does this server answer for a project?</summary>
+      /// <param name="AActiveProject">The IDE's active project file; '' = none.</param>
+      /// <returns>True when it is ProjectFile (any case); False for any other project.</returns>
+      /// <remarks>Pure. 1.70 row (d): the --db list is fixed at Start, so a server started for one project kept
+      /// answering from that project's index after another became active; EnsureLspClient restarts it on False.</remarks>
+      function ServesProject(const AActiveProject: string): Boolean;
+
       property OnNotification: TLspNotificationHandler read FOnNotification write FOnNotification;
       /// <summary>Current lifecycle state; never raises.</summary>
       property State    : TDragLintLspState read FState    ;
       /// <summary>The --db list the running server was started with; empty before Start.
       /// Set once by Start, so main-thread readers need no lock.</summary>
       property DbPaths  : TArray<string>    read FDbPaths  ;
+      /// <summary>The active project the --db list was resolved for ('' = none); set by the caller before Start.</summary>
+      property ProjectFile: string          read FProjectFile write FProjectFile;
       /// <summary>Last spawn/initialize failure detail, or '' when healthy.</summary>
       property LastError: string            read FLastError;
       /// <summary>When the current server process was spawned (0 if never).</summary>
@@ -1243,6 +1253,11 @@ begin
   else
     Result:= 'not started';
   end;
+end;
+
+function TDragLintLspClient.ServesProject(const AActiveProject: string): Boolean;
+begin
+  Result:= SameText(FProjectFile, AActiveProject);
 end;
 
 destructor TDragLintLspClient.Destroy;

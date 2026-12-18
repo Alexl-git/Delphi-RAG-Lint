@@ -229,6 +229,15 @@ function FormatReportAsDocInsight(const pQuestionId, pTarget: string; pDate: TDa
 /// </remarks>
 function ParseTypeAtResolved(const pOutput: string): string;
 
+/// <summary>What the target box of a routine question opens with.</summary>
+/// <param name="pResolved">typeat's resolved name at the caret ('' = none).</param>
+/// <param name="pEnclosing">The routine whose body holds the caret line ('' = none or unknown).</param>
+/// <param name="pBare">The identifier at the caret ('' = none; may be a keyword such as raise).</param>
+/// <returns>pResolved when set, else pEnclosing, else pBare (each trimmed).</returns>
+/// <remarks>Pure. 1.70: with the caret on `raise`, a blank or a local, the box opened with the keyword or empty;
+/// a routine question is about the routine around the caret then.</remarks>
+function RoutineQuestionTarget(const pResolved, pEnclosing, pBare: string): string;
+
 /// <summary>The --db arguments of a plugin command that reads symbols by name: the project index, then the platform library.</summary>
 /// <param name="pProjDb">The project index; '' leaves it out.</param>
 /// <param name="pLibraryDb">The platform library index; '' (no library resolved) or the same file as pProjDb leaves it out.</param>
@@ -546,6 +555,13 @@ begin
   finally
     V.Free;
   end;
+end;
+
+function RoutineQuestionTarget(const pResolved, pEnclosing, pBare: string): string;
+begin
+  Result:= Trim(pResolved);
+  if Result = '' then Result:= Trim(pEnclosing);
+  if Result = '' then Result:= Trim(pBare);
 end;
 
 function DbArgsWithLibrary(const pProjDb, pLibraryDb: string): string;

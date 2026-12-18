@@ -259,7 +259,7 @@ begin
   var EditorSrc: string:= TFile.ReadAllText(TPath.Combine(Plugin, 'DragLint.Plugin.Editor.pas'));
   Assert.Contains(FormSrc, 'ADryRun, FCbBackup.Checked, FLibraryDb)');
   Assert.IsTrue(TRegEx.IsMatch(EditorSrc, '(?s)procedure InvokeRename\(Sender: TObject\);.{0,900}LibraryDb:= DLLibraryDb;.{0,2200}RenameDialog\(QName, ProjDb, ExePath, Bare, FileName, LibraryDb, Notice\)')
-    and EditorSrc.Contains('ShowRefactorDialog(pQName, pDb, pExe, pBare, pFile, pLibraryDb, pNotice)'),
+    and EditorSrc.Contains('ShowRefactorDialog(pQName, pDb, pExe, pBare, pFile, pLibraryDb, pNotice, BufferIsModified)'),
     'InvokeRename resolves the library as the other commands do and passes it on');
 end;
 

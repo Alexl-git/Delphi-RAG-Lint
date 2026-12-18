@@ -258,12 +258,11 @@ function PrimaryDbForProject(const AProjPath: string; const ASettings: TDragLint
 /// filtered. Duplicates removed.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Cmd.FindUsagesScope.FindUsagesIn (DragLint.Plugin.Cmd.FindUsagesScope.pas), DragLint.Plugin.Diagnose.DiagConnections (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.Diagnose.DiagIndexes (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.Diagnose.RefreshEngineInfo (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.Editor.EnsureLspClient (DragLint.Plugin.Editor.pas) (+11 more)</para>
-/// <para>Calls: DRagLint.Plugin.DbProbe.PickProjectDb, DragLint.Plugin.DbResolver.AddUnique, DragLint.Plugin.DbResolver.DiscoverSiblings, DragLint.Plugin.DbResolver.FindAncestorDb, DragLint.Plugin.DbResolver.FindOwningProject, DragLint.Plugin.DbResolver.GetActiveEditorFilePath, DragLint.Plugin.DbResolver.GetActiveProjectFilePath, DragLint.Plugin.DbResolver.GetPlatformAwareLibraryDbPath, DragLint.Plugin.DbResolver.ManifestReadDbs, DragLint.Plugin.ReferenceDb.PluginIniPath, DragLint.Plugin.ReferenceDb.ReferenceDbFor, DragLint.Plugin.Telemetry.DLT, ExtractFileName, ExtractFilePath, Format</para>
+/// <para>Calls: DRagLint.Plugin.DbProbe.PickProjectDb, DragLint.Plugin.DbResolver.AddUnique, DragLint.Plugin.DbResolver.FindAncestorDb, DragLint.Plugin.DbResolver.FindOwningProject, DragLint.Plugin.DbResolver.GetActiveEditorFilePath, DragLint.Plugin.DbResolver.GetActiveProjectFilePath, DragLint.Plugin.DbResolver.GetPlatformAwareLibraryDbPath, DragLint.Plugin.DbResolver.ManifestReadDbs, DragLint.Plugin.ReferenceDb.PluginIniPath, DragLint.Plugin.ReferenceDb.ReferenceDbFor, DragLint.Plugin.Telemetry.DLT, ExtractFileName, ExtractFilePath, Format</para>
 /// <para>Complexity: 19 (cyclomatic, outer body), 138 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Plugin.DbProbe.PickProjectDb"/>
 /// <seealso cref="DragLint.Plugin.DbResolver.AddUnique"/>
-/// <seealso cref="DragLint.Plugin.DbResolver.DiscoverSiblings"/>
 /// <seealso cref="DragLint.Plugin.DbResolver.FindAncestorDb"/>
 /// <seealso cref="DragLint.Plugin.DbResolver.FindOwningProject"/>
 /// <!-- drag-lint:auto END -->
@@ -600,31 +599,6 @@ begin
   SetLength(ADbs, Length(ADbs) + 1);
   ADbs[High(ADbs)]:= APath;
 end;
-
-procedure DiscoverSiblings(var ADbs: TArray<string>; const APrimaryProjPath: string; const ASettings: TDragLintSettings);
-var
-  ProjDir  : string        ;
-  ParentDir: string        ;
-  SubDirs  : TArray<string>;
-  Sub      : string        ;
-  ProjFiles: TArray<string>;
-  SiblingDb: string        ;
-begin
-  if (APrimaryProjPath = '') or (not ASettings.AutoDiscoverDbs) then Exit;
-  ProjDir:= ExtractFilePath(APrimaryProjPath);
-  ParentDir:= ExtractFileDir(ExcludeTrailingPathDelimiter(ProjDir));
-  if (ParentDir = '') or not TDirectory.Exists(ParentDir) then Exit;
-
-  SubDirs:= TDirectory.GetDirectories(ParentDir);
-  for Sub in SubDirs do
-  begin
-    if SameText(IncludeTrailingPathDelimiter(Sub), IncludeTrailingPathDelimiter(ProjDir)) then Continue;
-    ProjFiles:= TDirectory.GetFiles(Sub, '*.dproj');
-    if Length(ProjFiles) = 0 then Continue;
-    SiblingDb:= ResolveDbPath(ASettings.DbPathTemplate, Sub, ChangeFileExt(ExtractFileName(ProjFiles[0]), ''));
-    if TFile.Exists(SiblingDb) then AddUnique(ADbs, SiblingDb);
-  end;
-end; // procedure
 
 function GetLibraryDbPathEx(out AReason: string): string;
 { v0.46: the v0.45 manifest renamed library DBs to library-<platform>.sqlite.
@@ -1068,7 +1042,11 @@ begin
     end;
   end;
 
-  DiscoverSiblings(Result, ProjPath, ASettings);
+  { 1.70 row (d): no SIBLING projects' indexes any more. DiscoverSiblings added the index of
+    every project folder next to this one (AutoDiscoverDbs, on by default), so with
+    C:\TEMP\demo\Shop active the language server was also given C:\TEMP\demo\IncErr's index
+    once IncErr had been opened and indexed. A project's own index holds its whole compile
+    closure; answers come from the current project only. }
 
   for P in ASettings.IndexDbs do
     if TFile.Exists(P) then AddUnique(Result, P);

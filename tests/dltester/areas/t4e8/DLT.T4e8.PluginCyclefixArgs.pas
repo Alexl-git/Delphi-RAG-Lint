@@ -127,7 +127,8 @@ begin
       'a failed build is rolled back. Use Dry run first to see the plan.', 'got: ' + Kvv(Kv, 'confirm.apply'));
     var RunFixA: string:= Between(pFrame, 'procedure TCircularUsesSection\.RunFix\([\s\S]*?end; // procedure');
     var AskAt: Integer:= RunFixA.IndexOf('MessageDlg(CycleFixApplyConfirmText(Row), mtConfirmation, [mbYes, mbNo], 0, mbNo) <> mrYes');
-    pRec.Add(CHK[7], (AskAt > 0) and (AskAt < RunFixA.IndexOf('SaveAllModules;')) and RunFixA.Contains('if AApply then'));
+    { 1.70 v170b: SaveAllModules(<why>) asks itself before it saves (no silent Save All) }
+    pRec.Add(CHK[7], (AskAt > 0) and (AskAt < RunFixA.IndexOf('SaveAllModules(')) and RunFixA.Contains('if AApply then'));
 
     pRec.Add(CHK[8], Kvv(Kv, 'timeout.cyclefix') = '0', 'got: ' + Kvv(Kv, 'timeout.cyclefix'));
     var NoBt: Boolean:= True;

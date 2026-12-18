@@ -16,6 +16,7 @@ uses
   , Vcl.Controls
   , Vcl.ExtCtrls
   , Vcl.Dialogs
+  , DragLint.Plugin.ApplyReload { TIsModified }
   ;
 
 type
@@ -68,6 +69,8 @@ procedure RunRefactorCliAsync(const ACmdLine: string; const ADone: TRefactorRunD
 /// <param name="AFromFile">File the symbol was picked from ('' = unknown); passed to the rename verb as --in so a not-found answer ranks candidates from that file first.</param>
 /// <param name="ALibraryDb">The platform library index ('' = none); passed as --library-db, without which Apply refuses every symbol that is not local to a routine.</param>
 /// <param name="ANotice">Shown in the output box when the dialog opens ('' = nothing): why the Symbol field is not filled in.</param>
+/// <param name="AIsModified">Whether an editor of a file holds unsaved changes (nil = never). Apply refuses while a
+/// file the preview names is unsaved: the rename rewrites it on disk and the editor's next save would undo it.</param>
 /// <remarks>
 /// Main thread only. Preview / Apply run the CLI off the main thread.
 /// <!-- drag-lint:auto BEGIN -->
@@ -78,7 +81,7 @@ procedure RunRefactorCliAsync(const ACmdLine: string; const ADone: TRefactorRunD
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ShowRefactorDialog(const ASuggestedQName: string; const AProjectDb: string; const AExePath: string; const ASuggestedNewName: string = ''; const AFromFile: string = '';
-  const ALibraryDb: string = ''; const ANotice: string = '');
+  const ALibraryDb: string = ''; const ANotice: string = ''; const AIsModified: TIsModified = nil);
 
 /// <summary>Builds the rename command line the dialog runs.</summary>
 /// <param name="AExePath">drag-lint.exe.</param>
@@ -113,6 +116,13 @@ function DLRenameCmdLine(const AExePath, AQName, ANewName, ADb, AFromFile: strin
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DLRenamePreviewRefusals(const AOutput: string): Integer;  // dl:ok unused-public-symbol@6a7e -- public as the test seam: tests\RenamePreviewTests.dpr (outside the plugin project) drives it
+
+/// <summary>The files a rename dry run says the apply will rewrite.</summary>
+/// <param name="AOutput">The dry run's stdout and stderr, interleaved.</param>
+/// <returns>The path of every `File: &lt;path&gt;` line, in order; empty when there is none.</returns>
+/// <remarks>Pure. DoApply refuses while one of them has unsaved editor text (UnsavedTargetRefusal):
+/// the rename rewrites the file on disk and the editor's next save would undo it.</remarks>
+function DLRenameTargetFiles(const AOutput: string): TArray<string>;  // dl:ok unused-public-symbol@1cb3 -- REVIEWED 2026-12-18 v170b PLUGIN: public as the test seam: DLTester area v170bplugin (not in the plugin index) drives it
 
 /// <summary>Reads what typeat says Rename may act on from its JSON answer.</summary>
 /// <param name="AOutput">Captured text of `typeat ... --format json` (stderr may
@@ -268,6 +278,9 @@ type
       FFromFile : string   ;
       FLibraryDb: string   ;
       FPreviewOk: Boolean  ;
+      { the files the last dry run would rewrite, and the editor test Apply asks about them }
+      FTargets   : TArray<string>;
+      FIsModified: TIsModified   ;
       function RenameCmdLine(ADryRun: Boolean): string;
     public
       constructor Create(
@@ -316,6 +329,15 @@ begin
     if Line.TrimLeft.StartsWith(NOTE_PREFIX) and Line.Contains(REFUSED_TAG) then Inc(Result);
 end;
 
+function DLRenameTargetFiles(const AOutput: string): TArray<string>;
+const
+  FILE_PREFIX = 'File: ';
+begin
+  Result:= nil;
+  for var Line in AOutput.Split([#10]) do
+    if Line.StartsWith(FILE_PREFIX) then Result:= Result + [Line.Substring(Length(FILE_PREFIX)).Trim];
+end;
+
 function TRefactorHandler.RenameCmdLine(ADryRun: Boolean): string;
 begin
   Result:= DLRenameCmdLine(FExePath, FEdQName.Text, FEdNewName.Text, FProjectDb, FFromFile, ADryRun, FCbBackup.Checked, FLibraryDb);
@@ -345,6 +367,7 @@ begin
       { The dry run exits 0 with unproved occurrences; the apply would then refuse
         and write nothing, so Apply stays disabled and the memo says why. }
       Refused:= DLRenamePreviewRefusals(AOutput);
+      FTargets:= DLRenameTargetFiles(AOutput);
       FPreviewOk:= (AExitCode = 0) and (Refused = 0);
       if (AExitCode = 0) and (Refused > 0) then
         FMemo.Lines.Add(Format('Apply disabled: %d occurrence(s) not proved -- the rename would refuse and write nothing.', [Refused]));
@@ -355,6 +378,15 @@ end; // procedure
 
 procedure TRefactorHandler.DoApply(Sender: TObject);
 begin
+  { as the cycle fix: a file with unsaved editor text is not rewritten on disk -- the editor keeps its text and
+    its next save would undo the rename there (1.70 data-safety row) }
+  var Unsaved: string:= if Assigned(FIsModified) then UnsavedTargetRefusal('Rename', FTargets, FIsModified) else '';
+  if Unsaved <> '' then
+  begin
+    FMemo.Lines.Add(Unsaved);
+    ShowMessage('drag-lint: ' + Unsaved);
+    Exit;
+  end;
   if MessageDlg( Format('Apply rename ''%s'' -> ''%s''?'#13#10 + 'This will modify source files on disk.', [FEdQName.Text, FEdNewName.Text]), mtConfirmation, [mbYes, mbNo],
     0) <> mrYes then Exit;
 
@@ -424,7 +456,7 @@ begin
 end;
 
 procedure ShowRefactorDialog(const ASuggestedQName: string; const AProjectDb: string; const AExePath: string; const ASuggestedNewName: string; const AFromFile: string;
-  const ALibraryDb: string; const ANotice: string);
+  const ALibraryDb: string; const ANotice: string; const AIsModified: TIsModified);
 var
   Form      : TForm           ;
   Handler   : TRefactorHandler;
@@ -549,6 +581,7 @@ begin
 
     { Wire handler (owned by Form, freed with it) }
     Handler:= TRefactorHandler.Create(Form, Form, edQName, edNewName, cbBackup, memOutput, btnApply, btnClose, AExePath, AProjectDb, AFromFile, ALibraryDb);
+    Handler.FIsModified:= AIsModified;
     memOutput.Lines.Text:= ANotice;
 
     btnPreview.OnClick:= Handler.DoPreview;

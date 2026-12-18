@@ -1154,6 +1154,19 @@ begin
     UpdateLspStatusIndicator;
   end;
 
+  { ANOTHER PROJECT (1.70 row d). The --db list is fixed when the server starts; a server
+    started for the project open before kept answering from that project's index. A project
+    switch is rare, so a restart here costs one start, with no back-off. }
+  if (GLspClient <> nil) and not GLspClient.ServesProject(GetActiveProjectFilePath) then
+  begin
+    DebugLog(Format('EnsureLspClient: active project is now "%s", the server was started for "%s" -- restarting it',
+      [GetActiveProjectFilePath, GLspClient.ProjectFile]));
+    try GLspClient.Stop; except { a server being replaced must not raise on teardown } end;
+    FreeAndNil(GLspClient);
+    GLspRetryAfter:= 0;
+    UpdateLspStatusIndicator;
+  end;
+
   if (GLspClient <> nil) and not GLspClient.IsAlive then
   begin
     DebugLog('EnsureLspClient: existing client is NOT alive -- disposing; retry in '
@@ -1225,6 +1238,8 @@ begin
     except
       SetLength(DbList, 0);
     end;
+    { the project this list belongs to: a later switch restarts the server (above) }
+    GLspClient.ProjectFile:= GetActiveProjectFilePath;
 
     { Session 27: both failure paths below used to raise a MessageBox. They no
       longer do.
@@ -2980,11 +2995,12 @@ begin
   end;
 end;
 
-{ The rename dialog (modal), then every open file its Apply changed is reloaded -- the dialog never did (1.69.1). }
+{ The rename dialog (modal), then every open file its Apply changed is reloaded -- the dialog never did (1.69.1).
+  Its Apply refuses while a file of the dry run has unsaved editor text (1.70). }
 procedure RenameDialog(const pQName, pDb, pExe, pBare, pFile, pLibraryDb: string; const pNotice: string);
 begin
   var Before: TDiskStamps:= OpenFileStamps([pFile]);
-  ShowRefactorDialog(pQName, pDb, pExe, pBare, pFile, pLibraryDb, pNotice);
+  ShowRefactorDialog(pQName, pDb, pExe, pBare, pFile, pLibraryDb, pNotice, BufferIsModified);
   ReloadAfterRun(Before);
 end;
 
@@ -5089,7 +5105,13 @@ procedure DLOpenInEditor(const AFilePath: string);
 var
   AS_: IOTAActionServices;
 begin
-  if (AFilePath <> '') and FileExists(AFilePath) and Supports(BorlandIDEServices, IOTAActionServices, AS_) then AS_.OpenFile(AFilePath);
+  if (AFilePath <> '') and FileExists(AFilePath) and Supports(BorlandIDEServices, IOTAActionServices, AS_) then
+  begin
+    AS_.OpenFile(AFilePath);
+    { 1.70 STALE-REPORT-TAB: OpenFile only brings an open tab to the front, with its old text;
+      a report written again is reloaded (never a source file, never a modified tab) }
+    if IsReportOutputFile(AFilePath, TPath.GetTempPath) then ReloadOpenFile(AFilePath);
+  end;
 end;
 
 const
