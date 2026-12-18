@@ -104,8 +104,8 @@
     "version": "1.55.0-alpha"
   },
   "features/codebase-health-report.md": {
-    "hash": "05cc44d36add566acf1b269f4dda79c44bba4980dbb41ce8a4ec53dfedab079c",
-    "version": "1.68.3-alpha"
+    "hash": "3cdc7dba8c045f4f9fb99dad7425c2a1ee16a26d9ee34177043c1c6184de4d41",
+    "version": "1.70.0-alpha"
   },
   "features/compare.md": {
     "hash": "0ee7f06ea92f82711e48e71090184c0ba3ef917ee87287f86a9d238b334e0dc6",
@@ -132,8 +132,8 @@
     "version": "1.55.0-alpha"
   },
   "features/compiler-message-passthrough.md": {
-    "hash": "4add999df5f071f01f38286b7777c369de913a58488992ec8e539e2ecc85c1df",
-    "version": "1.66.0-alpha"
+    "hash": "1a73007365a62464e1f9fd6ea84089518d2397edafa4755c6aed90e13de5693c",
+    "version": "1.70.0-alpha"
   },
   "features/complexity-if-expression.md": {
     "hash": "8a8358a8c7f4526e788d6f380de4b4aeb2b1d05ffe3bfc797142e16983462ec8",
