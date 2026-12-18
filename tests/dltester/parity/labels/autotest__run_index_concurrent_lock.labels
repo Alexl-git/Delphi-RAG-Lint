@@ -1,0 +1,6 @@
+seed: reader index built	static+runtime	1	
+1. index exits 2 and says another run is writing	static+runtime	1	
+2. it refused before touching the database	static+runtime	1	
+3. CONTROL: a query is not blocked by the lock	static+runtime	1	
+4. CONTROL: the same index runs once the lock is free	static+runtime	1	
+5. CONTROL: no lock file is left behind	static+runtime	1	

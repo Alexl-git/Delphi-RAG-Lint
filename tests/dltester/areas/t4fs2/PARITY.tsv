@@ -1,0 +1,48 @@
+autotest__run_implementors_guard	fixture indexed	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T1 exit 0	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T1 exactly the seven implementors	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T1 control: TBaseJob / TNotAJob absent	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T1 TInheritedJob how=via IJobEx	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T1 TSubJob how=inherited from TPlainJob	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T1 TDelegatingJob how=delegated by Inner	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T2 exit 0	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T2 seven answered	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T2 TInheritedJob answered by TBaseJob.Execute	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T2 TSubJob answered by TPlainJob.Execute	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T2 TOverJob answered by its own override	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T2 control: TVirtJob answered by TVirtJob.Execute	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T2 control: TBaseJob not an implementor	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T2 TDelegatingJob answered by delegation (property Inner), nothing unanswered	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T3 resolution clause names RunJob	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T3 clause edge certain, labelled Execute = RunJob	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T3 control: phantom TRenamedJob.Execute never printed	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T4 IJob.Execute: 1 call site in UseIt	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T4 IJob.Name: 1 read	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T4 implementor answers IJob.Execute	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T4 control: no sites without --uses	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T4 --uses: the interface site, via IJob.Execute	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T5 IJobEx.Cancel -> TInheritedJob.Cancel	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T5 IJob.Execute -> TBaseJob.Execute (inherited)	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T5 three members, none unanswered	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T5 TDelegatingJob: both members delegated to Inner	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T7 empty answer: exit 0, schema, every array present	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	E1 unknown target: exit 1	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	E2 ambiguous bare name: exit 2, candidates listed	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	E3 bad --format: exit 2	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	F1 text: heading and clause label	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	F2 dot chart	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	F3 mermaid chart	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T6 LSP implementation of IJob.Execute = the five answering bodies	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T6 control: not the phantom clause line, not TNotAJob	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	L1 codeLens: "7 implementors" above IJob	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	L1 codeLens: "5 implementors" above IJob.Execute (distinct answering methods)	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	L1 control: no implementors lens on a class line	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	L2 draglint/callerCounts carries implementors (plugin lens)	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	A1 ask implementors: exit 0, 7 implementors, rows anchored (RunJob, TOverJob.Execute)	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	A1 control: an unknown target is refused (exit 1)	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	M1 tools/list carries get_implementors	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	M1 get_wiring no longer claims "who implements IFoo"; points at get_implementors	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	M2 get_implementors IJob.Execute: implementors/1 naming RunJob	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	M2 control: unknown target is an error, not an empty answer	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	check-for-check
+autotest__run_implementors_guard	T8 src\cli: IParser.Parse -> the five parsers (TMarkdownParser since 1.47, TTextDocParser since 1.69)	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	skip-arm
+autotest__run_implementors_guard	T8 (no src\cli index)	TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck	exe	skip-arm

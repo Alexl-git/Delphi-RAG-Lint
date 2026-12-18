@@ -1,0 +1,5 @@
+SANITY: first run indexed the fixture	static+runtime	1	
+step 2: no "Indexer changed" on an unchanged re-run (fingerprint WAS committed)	static+runtime	1	
+step 2: the file was skipped as up-to-date (no needless re-parse)	static+runtime	1	
+step 3 (positive control): a real fingerprint change IS announced	static+runtime	1	
+step 4: no "Indexer changed" on the repeat (committed on this path too)	static+runtime	1	

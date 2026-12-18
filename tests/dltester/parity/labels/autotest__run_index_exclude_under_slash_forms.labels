@@ -1,0 +1,6 @@
+S1 control: index exit 0 and the DB has rows (non-empty answer)	static+runtime	1	
+S1 control: without the flag ExtU.pas is indexed and no NOTE	static+runtime	1	
+S2 backslash root: ExtU.pas kept (OQ4) and named in the NOTE	static+runtime	1	
+S3 forward-slash root: ExtU.pas kept and named in the NOTE	static+runtime	1	
+S4 relative root (cwd = fixture): ExtU.pas kept and named in the NOTE	static+runtime	1	
+S5 control: a non-matching root names nothing	static+runtime	1	

@@ -5,7 +5,7 @@ run_hover_inherited_prop_type.ps1 -> DLT.T4fs2.HoverInheritedPropType   39 tests
 run_hover_interface_implementors.ps1 -> DLT.T4fs2.HoverInterfaceImplementors   11 tests, 1:1 (CLI only; the "library" in its comments is a fixture query, no library DB)
 run_hover_member_guard.ps1 -> DLT.T4fs2.HoverMemberGuard   17 tests, 1:1 (LSP hover, fixture db NAMED library-Win64.sqlite in the scratch folder, not the platform library)
 run_hover_member_overload_guard.ps1 -> DLT.T4fs2.HoverMemberOverloadGuard   7 tests, 1:1 (CLI typeat; the runner never used lsp)
-run_implementors_guard.ps1 -> DLT.T4fs2.ImplementorsGuard   48 tests, 1:1 (CLI + LSP implementation/codeLens/callerCounts + ask + MCP serve scripted; T8 reads the WORKTREE's own src\cli index through TT4fDb.ScratchCopy, SKIP-only when absent as the runner)
+run_implementors_guard.ps1 -> DLT.T4fs2.ImplementorsGuard   48 tests, 1:1 (CLI + LSP implementation/codeLens/callerCounts + ask + MCP serve scripted; T8 reads the WORKTREE's own src\cli index through TT4fDb.ScratchCopy, SKIP-only when absent as the runner) DELETED 1.70 TESTCONVAW (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 39 of 47)
 run_index_fill_prop_types.ps1 -> DLT.T4fs2.IndexFillPropTypes   23 tests (the runner's 22 + always-run arm 5: the python row-blanking is a FireDAC UPDATE on the scratch DB; the runner SKIPs arm 5 without python)
 run_index_inc_value_defines.ps1 -> DLT.T4fs2.IndexIncValueDefines   16 tests, 1:1 (CLI only; the runner never used lsp)
 run_index_path_casing.ps1 -> DLT.T4fs2.IndexPathCasing   17 tests, 1:1 (the two python helpers are FireDAC SQLite reads / one INSERT on the scratch DB)
