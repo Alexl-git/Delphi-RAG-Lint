@@ -1,0 +1,13 @@
+unit Loose;
+
+interface
+
+procedure NobodyCallsThis;
+
+implementation
+
+procedure NobodyCallsThis;
+begin
+end;
+
+end.

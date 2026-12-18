@@ -1,0 +1,18 @@
+unit uDupA;
+
+interface
+
+const
+  Z14_MAX = 4;
+
+type
+  TRecDiff = record
+    Letter: string;
+  end;
+  TTableDiff = array [1..Z14_MAX] of TRecDiff;
+  TPlainArr = array [1..3] of Integer;
+  TSizeArr = array [1..10] of Integer;
+
+implementation
+
+end.

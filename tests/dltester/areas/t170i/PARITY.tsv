@@ -1,0 +1,127 @@
+autotest__run_index_project_closure	index --project exits 0	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	Member1.pas is indexed	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	Member2.pas is indexed	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	FormUnit.pas is indexed	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	FormUnit.dfm is indexed	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	App.dpr is indexed	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	Loose.pas is NOT indexed	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	no indexed file lies outside the project tree	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	a .dproj with an empty closure exits 2	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	an ERROR line names the project file	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	the guarded run wrote ZERO files rows	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	index --all (smClosure section) exits 0	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	section: FormUnit.dfm is indexed	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	section: App.dpr is indexed	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	section: Loose.pas is NOT indexed	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	both arms resolve the SAME scope	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	a dead section makes the RUN exit non-zero	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	the failing section and its project file are named in the output	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	the dead section reports FAILED, not a small file count	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	a MISSING project file fails its section and says NOT FOUND	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	the HEALTHY section still indexed its files	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	the dead section wrote no source rows	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	a single-file program (library uses only) exits 0	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	Solo.dpr IS in the index	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	the .dproj shape of a single-file program exits 0	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	Solo.dpr IS in the index when reached via Solo.dproj	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	a manifest section over a single-file program exits 0	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_project_closure	section: Solo.dpr IS in the index	TDLT170iProjectClosureTest.T1ClosureCheck	exe	check-for-check
+autotest__run_index_library_platform_from_dproj	both library fixtures indexed	TDLT170iLibPlatformTest.T1LibPlatCheck	exe	check-for-check
+autotest__run_index_library_platform_from_dproj	1. dproj says Win64 -> library-Win64 is opened	TDLT170iLibPlatformTest.T1LibPlatCheck	exe	check-for-check
+autotest__run_index_library_platform_from_dproj	1. the CWD/manifest-default library-Win32 is NOT opened	TDLT170iLibPlatformTest.T1LibPlatCheck	exe	check-for-check
+autotest__run_index_library_platform_from_dproj	2. second run (DB stamp plat=win64) -> library-Win64	TDLT170iLibPlatformTest.T1LibPlatCheck	exe	check-for-check
+autotest__run_index_library_platform_from_dproj	2b. --all --dry-run prints the library line with platform and state	TDLT170iLibPlatformTest.T1LibPlatCheck	exe	check-for-check
+autotest__run_index_library_platform_from_dproj	3. explicit --platform Win32 wins -> library-Win32	TDLT170iLibPlatformTest.T1LibPlatCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	uLibOnly.pas is indexed	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	its own use uLibDeep.pas is indexed too (the walk continues through the tail)	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	find-callers --resolved lists the caller	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	$(BDS) expanded to 20.0's root: its own source stays out	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	a folder Delphi 13's library DB covers stays out	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	no fallback note when the key is installed	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	the run says which Studio it read	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	exactly one note line	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	the note names requested and used	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	--json summary carries the same facts	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	the fallback closure has no library-only unit (as today)	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	Delphi 12: 23.0's copy of uLibOnly	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	and not 20.0's	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	--target-compiler 13 on a 10.3 project: the Delphi 13 closure	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	ProjectVersion 20.5 = no ProjectVersion, byte for byte	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	and it holds the project's own unit (the comparison is not of two empties)	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	and no library-only unit	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	<*>: no library-path note	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	<*>: the index still ran	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	reconcile-project does not report uLibOnly MISSING	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	reconcile-project --json names the Studio it read	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	reconcile-project --json carries the fallback note	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	unit-not-in-dpr does not flag the library-only unit	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	a dry run lists the same closure	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	before: not indexed	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	after the path change, no source touched: indexed	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	and the caller that was already stored now resolves	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	a folder leaving the path keeps its rows until --rebuild (the documented files > walked state)	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	--rebuild removes them	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	the dry-run JSON names 20.0 for the 10.3 section	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	and 37.0 for the Delphi 13 section	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	the dry-run JSON carries the fallback note	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	--all --jobs prints the section's Studio	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	--jobs: the 10.3 section indexed the library-only unit	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	--jobs: the Delphi 13 section did not	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	rsvars.bat names it: the unit under its Lib folder is reached	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	no rsvars.bat: PUBLIC\Documents\Embarcadero\Studio\<key> is the library root	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	control: with PUBLIC elsewhere the same project keeps the unit	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	uLibOnly.pas is in the closure	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	and its own use uLibDeep.pas	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	and no temp-project path leaked into the closure	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	<*>: foreign target, index exits 0	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	<*>: no exception reached the run	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	<*>: control, the real in-clause unit is indexed	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	<*>: control, the library-only unit behind it is reached through the tail	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	<*>: check-unit does not die on the text	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	<*>: check-unit reached the compiler	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	bad library entries: index exits 0	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	each unusable entry is named, once, in a warning	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	a real path in double quotes is still used	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	and is not warned about	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	an unexpanded macro is an absent folder, as ever, not a warning	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	a foreign-target closure writes nothing under the temp folder	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	control: that closure did reach the library-only unit	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	the unit's own folder wins over the tail	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	and the tail copy is not added beside it	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	the project search path wins over the tail	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	and the tail copy stays out	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	a library-only unit named by the .dpr itself is reached	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	and through it its own use	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_target_bds_libpath_guard	a project-relative reference is listed once	TDLT170iTargetBdsLibPathTest.T1LibPathCheck	exe	check-for-check
+autotest__run_v154_FPBATCH2	<*> (fires exactly on the TP lines)	TDLT170iFpBatch2Test.T1FpBatchCheck	exe	check-for-check
+autotest__run_v154_FPBATCH2	class 2 scratch index built	TDLT170iFpBatch2Test.T1FpBatchCheck	exe	check-for-check
+autotest__run_v154_FPBATCH2	dataset-open-without-close (lint <file> with the index)	TDLT170iFpBatch2Test.T1FpBatchCheck	exe	check-for-check
+autotest__run_v154_FPBATCH2	class 6 scratch index built	TDLT170iFpBatch2Test.T1FpBatchCheck	exe	check-for-check
+autotest__run_v154_FPBATCH2	TTableDiff is still reported	TDLT170iFpBatch2Test.T1FpBatchCheck	exe	check-for-check
+autotest__run_v154_FPBATCH2	TTableDiff (names TRecDiff, Z14_MAX) says DECLARATIONS DIFFER, never identical	TDLT170iFpBatch2Test.T1FpBatchCheck	exe	check-for-check
+autotest__run_v154_FPBATCH2	TRecDiff (another member type per unit) says DECLARATIONS DIFFER, never identical	TDLT170iFpBatch2Test.T1FpBatchCheck	exe	check-for-check
+autotest__run_v154_FPBATCH2	CONTROL: TSizeArr (1..10 against 1..20) still says DECLARATIONS DIFFER	TDLT170iFpBatch2Test.T1FpBatchCheck	exe	check-for-check
+autotest__run_v154_FPBATCH2	CONTROL: TPlainArr (builtin element type, same text) still says identical	TDLT170iFpBatch2Test.T1FpBatchCheck	exe	check-for-check
+autotest__run_v154_FPBATCH2	index P1	TDLT170iFpBatch2Test.T1FpBatchCheck	exe	check-for-check
+autotest__run_v154_FPBATCH2	index P2	TDLT170iFpBatch2Test.T1FpBatchCheck	exe	check-for-check
+autotest__run_v154_FPBATCH2	POSITIVE CONTROL: GNeverWritten (written in no project) IS reported	TDLT170iFpBatch2Test.T1FpBatchCheck	exe	check-for-check
+autotest__run_v154_FPBATCH2	POSITIVE CONTROL: field FNeverWritten IS reported	TDLT170iFpBatch2Test.T1FpBatchCheck	exe	check-for-check
+autotest__run_v154_FPBATCH2	GWrittenInP2 (written only in sibling P2) is NOT reported	TDLT170iFpBatch2Test.T1FpBatchCheck	exe	check-for-check
+autotest__run_v154_FPBATCH2	FWrittenInP2 (written only in sibling P2) is NOT reported	TDLT170iFpBatch2Test.T1FpBatchCheck	exe	check-for-check
+autotest__run_v154_FPBATCH2	sql-injection-concat	TDLT170iFpBatch2Test.T1FpBatchCheck	exe	skip-arm
+autotest__run_v154_FPBATCH2	used-before-assignment arrays	TDLT170iFpBatch2Test.T1FpBatchCheck	exe	skip-arm
+autotest__run_v168_LIBSHARE	SANITY: fixture library indexed	TDLT170iLibShareTest.T1LibShareCheck	exe	check-for-check
+autotest__run_v168_LIBSHARE	SANITY: no side file beside the library before the run	TDLT170iLibShareTest.T1LibShareCheck	exe	check-for-check
+autotest__run_v168_LIBSHARE	<*>: exit in (<*>)	TDLT170iLibShareTest.T1LibShareCheck	exe	check-for-check
+autotest__run_v168_LIBSHARE	<*>: no open/write error	TDLT170iLibShareTest.T1LibShareCheck	exe	check-for-check
+autotest__run_v168_LIBSHARE	<*>: no -wal / -shm / -journal beside the library	TDLT170iLibShareTest.T1LibShareCheck	exe	check-for-check
+autotest__run_v168_LIBSHARE	<*>: library length + mtime unchanged	TDLT170iLibShareTest.T1LibShareCheck	exe	check-for-check
+autotest__run_v168_LIBSHARE	<*>: library still ReadOnly	TDLT170iLibShareTest.T1LibShareCheck	exe	check-for-check
+autotest__run_v168_LIBSHARE	V1: the library is attached	TDLT170iLibShareTest.T1LibShareCheck	exe	check-for-check
+autotest__run_v168_LIBSHARE	V4: <*> answered from the library	TDLT170iLibShareTest.T1LibShareCheck	exe	check-for-check
+autotest__run_v168_LIBSHARE	V5: the declaring unit comes from the library	TDLT170iLibShareTest.T1LibShareCheck	exe	check-for-check
+autotest__run_v168_LIBSHARE	P1 positive control: a planted -wal is seen by the side-file probe	TDLT170iLibShareTest.T1LibShareCheck	exe	check-for-check
+autotest__run_v168_LIBSHARE	P2 positive control: a touched copy is seen by the mtime probe	TDLT170iLibShareTest.T1LibShareCheck	exe	check-for-check
+autotest__run_v168_LIBSHARE	P3 positive control: without the library <*> is not answered place=library	TDLT170iLibShareTest.T1LibShareCheck	exe	check-for-check
+autotest__run_v168_LIBSHARE	P4 positive control: without the library find-unit does not resolve it	TDLT170iLibShareTest.T1LibShareCheck	exe	check-for-check
+autotest__run_v168_LIBSHARE	SANITY: the given library is ReadOnly (never changed by this runner)	TDLT170iLibShareTest.T1LibShareCheck	exe	skip-arm

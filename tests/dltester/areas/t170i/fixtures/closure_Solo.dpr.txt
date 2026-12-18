@@ -1,0 +1,16 @@
+program Solo;
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils,
+  System.IOUtils;
+
+procedure Announce;
+begin
+  Writeln(TPath.GetFileName(ParamStr(0)));
+end;
+
+begin
+  Announce;
+end.

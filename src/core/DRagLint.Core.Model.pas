@@ -219,7 +219,7 @@ const
     * index: --resolve-only no longer stamps the indexer fingerprint over stale
       parses (RESOLVE-ONLY-STAMPS; guard run_resolve_only_stale_stamp_guard);
       the library tail is searched in one closure walk (GH13-CLOSURE-TAIL,
-      Index.Closure; guard run_target_bds_libpath_guard).
+      Index.Closure; twin DLT.T170i.TargetBdsLibPath).
     * Doc.SymbolFacts, Storage.SQLite (WAL threshold, stale-stamp count) and CallResolver
       / LibraryOracle fingerprint units changed with the resolver fixes below.
     Decided OUT of this bump: Inc/Dec and var/out arguments stay refs.kind read;

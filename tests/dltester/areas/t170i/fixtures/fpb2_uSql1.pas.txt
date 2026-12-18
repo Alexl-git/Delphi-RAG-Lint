@@ -1,0 +1,245 @@
+unit uSql1;
+
+interface
+
+implementation
+
+uses System.SysUtils;
+
+procedure FpDigitsOnly(Id: Integer);
+var
+  F, S: string;
+begin
+  F:= IntToStr(Id);
+  S:= 'DELETE FROM T WHERE ID=' + F;
+end;
+
+procedure FpTwoDigitAssignments(Id, Jd: Integer; Flag: Boolean);
+var
+  F, S: string;
+begin
+  if Flag then F:= IntToStr(Id) else F:= IntToStr(Jd);
+  S:= 'DELETE FROM T WHERE ID=' + F;
+end;
+
+procedure TpParameterViaLocal(AParam: string);
+var
+  F, S: string;
+begin
+  F:= AParam;
+  S:= 'DELETE FROM T WHERE ID=' + F; // TP
+end;
+
+procedure TpCompoundAppend(Id: Integer; AParam: string);
+var
+  F, S: string;
+begin
+  F:= IntToStr(Id);
+  F:= F + AParam;
+  S:= 'DELETE FROM T WHERE ID=' + F; // TP
+end;
+
+procedure TpDirectParameter(AParam: string);
+var
+  S: string;
+begin
+  S:= 'DELETE FROM T WHERE NAME=' + AParam; // TP
+end;
+
+procedure TpNeverAssigned;
+var
+  F, S: string;
+begin
+  S:= 'DELETE FROM T WHERE ID=' + F; // TP
+end;
+
+procedure TpReassignedFromParamInBranch(Id: Integer; Flag: Boolean; AParam: string);
+var
+  F, S: string;
+begin
+  F:= IntToStr(Id);
+  if Flag then F:= AParam;
+  S:= 'DELETE FROM T WHERE ID=' + F; // TP
+end;
+
+procedure Mutate(var AText: string);
+begin
+  AText:= AText + 'x';
+end;
+
+procedure TpPassedAsVar(Id: Integer);
+var
+  F, S: string;
+begin
+  F:= IntToStr(Id);
+  Mutate(F);
+  S:= 'DELETE FROM T WHERE ID=' + F; // TP
+end;
+
+procedure FpUnrelatedCall(Id: Integer; AText: string);
+var
+  F, S: string;
+begin
+  F:= IntToStr(Id);
+  Mutate(AText);
+  S:= 'DELETE FROM T WHERE ID=' + F;
+end;
+
+{ FIXA (v154 review): the report covers the WHOLE + chain, and every way another value reaches F. }
+procedure TpChainTail(Id: Integer; AUser: string);
+var
+  F, S: string;
+begin
+  F:= IntToStr(Id);
+  S:= 'SELECT * FROM T WHERE ID=' + F + ' AND N=''' + AUser; // TP
+end;
+
+procedure TpChainTailClosed(Id: Integer; AUser: string);
+var
+  F, S: string;
+begin
+  F:= IntToStr(Id);
+  S:= 'SELECT * FROM T WHERE ID=' + F + ' AND N=''' + AUser + ''''; // TP
+end;
+
+procedure TpChainInParens(Id: Integer; AUser: string);
+var
+  F, S: string;
+begin
+  F:= IntToStr(Id);
+  S:= AUser + ('SELECT * FROM T WHERE ID=' + F); // TP
+end;
+
+procedure TpChainCallTail(Id: Integer; AUser: string);
+var
+  F, S: string;
+begin
+  F:= IntToStr(Id);
+  S:= 'SELECT * FROM T WHERE ID=' + F + ' AND N=' + Trim(AUser); // TP
+end;
+
+procedure FpChainAllSafe(Id, Jd: Integer);
+var
+  F, S: string;
+begin
+  F:= IntToStr(Id);
+  S:= 'SELECT * FROM T WHERE ID=' + F + ' AND J=' + IntToStr(Jd) + sLineBreak + (' ORDER BY ' + F);
+end;
+
+procedure TpForIn(Id: Integer; const AList: TArray<string>);
+var
+  F, S: string;
+begin
+  F:= IntToStr(Id);
+  for F in AList do
+    S:= 'DELETE FROM T WHERE ID=' + F; // TP
+end;
+
+procedure TpForVarInShadow(Id: Integer; const AList: TArray<string>);
+var
+  F, S: string;
+begin
+  F:= IntToStr(Id);
+  for var F in AList do
+    S:= 'DELETE FROM T WHERE ID=' + F; // TP
+end;
+
+procedure FpForTo(N: Integer);
+var
+  F, S: string;
+  I: Integer;
+begin
+  for I:= 0 to N do
+  begin
+    F:= IntToStr(I);
+    S:= 'DELETE FROM T WHERE ID=' + F;
+  end;
+end;
+
+procedure TpInlineShadow(Id: Integer; AUser: string);
+var
+  F, S: string;
+begin
+  F:= IntToStr(Id);
+  if F <> '' then
+  begin
+    var F: string:= AUser;
+    S:= 'DELETE FROM T WHERE ID=' + F; // TP
+  end;
+end;
+
+procedure FpInlineVar(Id: Integer);
+var
+  S: string;
+begin
+  var F:= IntToStr(Id);
+  S:= 'DELETE FROM T WHERE ID=' + F;
+end;
+
+procedure TpInlineVarUser(AUser: string);
+var
+  S: string;
+begin
+  var F:= AUser;
+  S:= 'DELETE FROM T WHERE ID=' + F; // TP
+end;
+
+procedure TpInlineVarOutOfScope(Id: Integer);
+var
+  S: string;
+begin
+  if Id > 0 then
+  begin
+    var F:= IntToStr(Id);
+  end;
+  S:= 'DELETE FROM T WHERE ID=' + F; // TP
+end;
+
+procedure TpLambdaParam(Id: Integer);
+var
+  F, S: string;
+  P: TProc<string>;
+begin
+  F:= IntToStr(Id);
+  P:= procedure(F: string)
+    begin
+      S:= 'DELETE FROM T WHERE ID=' + F; // TP
+    end;
+end;
+
+procedure TpVarParam(var F: string);
+var
+  S: string;
+begin
+  F:= IntToStr(1);
+  S:= 'DELETE FROM T WHERE ID=' + F; // TP
+end;
+
+procedure TpOutArgOfMethod(Id: Integer; AObj: TFiller);
+var
+  F, S: string;
+begin
+  F:= IntToStr(Id);
+  AObj.Fill(F);
+  S:= 'DELETE FROM T WHERE ID=' + F; // TP
+end;
+
+procedure TpElementStore(Id: Integer; AChar: Char);
+var
+  F, S: string;
+begin
+  F:= IntToStr(Id);
+  F[1]:= AChar;
+  S:= 'DELETE FROM T WHERE ID=' + F; // TP
+end;
+
+procedure TpAddressTaken(Id: Integer);
+var
+  F, S: string;
+  P: PString;
+begin
+  F:= IntToStr(Id);
+  P:= @F;
+  S:= 'DELETE FROM T WHERE ID=' + F; // TP
+end;
+end.

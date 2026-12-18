@@ -140,7 +140,7 @@ procedure ArmBusyTimeout(AConn: TFDConnection; ABusyTimeoutMs: Integer = DEFAULT
 /// A READONLY-ATTRIBUTE FILE (1.68 LIBSHARE, IsImmutableIndexFile) is opened
 /// file:&lt;path&gt;?immutable=1 with OpenMode=ReadOnly instead: no lock, no
 /// sidecar. Falls back to the read-write open when URI filenames could not be
-/// switched on or that open fails. Pinned by run_v168_LIBSHARE.ps1.
+/// switched on or that open fails. Pinned by the DLTester twin DLT.T170i.LibShare.
 /// Thread-safe: touches only AConn (and, once per process, the URI switch).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CountStaleFilesWithoutCallEdges (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestSchema (DRagLint.CLI.pas), DRagLint.CLI.Export.DoExportObsidian (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.DoQueryHints (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.DoTop (DRagLint.CLI.Export.pas) (+18 more)</para>
@@ -170,7 +170,7 @@ procedure ConnectReadOnly(AConn: TFDConnection; const ADbPath: string;
 /// created a 0-byte -wal and a 32 KB -shm beside a ReadOnly file on its
 /// first open and could not remove them at close (measured 2026-12-06).
 /// TSQLiteSymbolStore opens such a file read-only even when asked for a
-/// writer. Pinned by tests\autotest\run_v168_LIBSHARE.ps1.
+/// writer. Pinned by tests\dltester\areas\t170i\DLT.T170i.LibShare.pas.
 /// Thread-safe: reads file metadata only.
 /// </remarks>
 function IsImmutableIndexFile(const APath: string): Boolean;

@@ -1,0 +1,20 @@
+unit P2Main;
+
+interface
+
+procedure RunTwo;
+
+implementation
+
+uses Shared.Cfg;
+
+procedure RunTwo;
+var
+  S: TSettings;
+begin
+  S:= TSettings.Create;
+  GWrittenInP2:= 1;
+  S.FWrittenInP2:= 2;
+end;
+
+end.

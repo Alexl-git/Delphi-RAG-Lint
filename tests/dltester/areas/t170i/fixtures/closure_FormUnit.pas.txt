@@ -1,0 +1,18 @@
+unit FormUnit;
+
+interface
+
+type
+  TfrmDemo = class(TObject)
+    procedure btnGoClick(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TfrmDemo.btnGoClick(Sender: TObject);
+begin
+end;
+
+end.

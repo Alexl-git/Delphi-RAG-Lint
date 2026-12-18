@@ -521,10 +521,8 @@ tests/autotest/run_index_halfread_guard.ps1	release	default: fast (11.0 s)	11.0
 tests/autotest/run_index_honours_gitignore.ps1	release	default: fast (5.4 s)	5.4
 tests/autotest/run_index_inc_branch.ps1	weekly	rule slow: 23.6 s >= 20 s	23.6
 tests/autotest/run_index_inc_value_defines.ps1	release	default: fast (7.3 s)	7.3
-tests/autotest/run_index_library_platform_from_dproj.ps1	release	default: fast (12.4 s)	12.4
 tests/autotest/run_index_path_casing.ps1	release	default: fast (12.3 s)	12.3
 tests/autotest/run_index_path_relative.ps1	release	default: fast (14.2 s)	14.2
-tests/autotest/run_index_project_closure.ps1	release	default: fast (17.0 s)	17.0
 tests/autotest/run_index_project_nodb_sibling_guard.ps1	weekly	rule realdb: needs a real project or library DB	30.8
 tests/autotest/run_index_project_scope.ps1	release	default: fast (4.3 s)	4.3
 tests/autotest/run_index_rebuild_recompile.ps1	weekly	rule slow: 32.3 s >= 20 s	32.3
@@ -762,7 +760,6 @@ tests/autotest/run_taint_f1.ps1	release	default: fast (8.8 s)	8.8
 tests/autotest/run_taint_incremental.ps1	weekly	rule slow: 23.7 s >= 20 s	23.7
 tests/autotest/run_taint_library.ps1	release	default: fast (15.3 s)	15.3
 tests/autotest/run_taint_rules.ps1	weekly	rule slow: 37.5 s >= 20 s	37.5
-tests/autotest/run_target_bds_libpath_guard.ps1	release	default: fast (17.7 s)	17.7
 tests/autotest/run_target_compiler_d5.ps1	weekly	rule slow: 29.4 s >= 20 s	29.4
 tests/autotest/run_target_compiler_guard.ps1	weekly	rule slow: 27.0 s >= 20 s	27.0
 tests/autotest/run_test_project_rule_scoping.ps1	release	default: fast (9.7 s)	9.7
@@ -864,7 +861,6 @@ tests/autotest/run_v1531_AUTODOCFIX.ps1	weekly	rule slow: 54.9 s >= 20 s	54.9
 tests/autotest/run_v154_DFM.ps1	weekly	rule slow: 40.6 s >= 20 s	40.6
 tests/autotest/run_v154_EXPR.ps1	release	default: fast (5.4 s)	5.4
 tests/autotest/run_v154_FLOW.ps1	weekly	rule lintall: lint-all with extra rules, 19.0 s >= 15 s	19.0
-tests/autotest/run_v154_FPBATCH2.ps1	release	default: fast (10.3 s)	10.3
 tests/autotest/run_v154_ormrules.ps1	release	default: fast (3.9 s)	3.9
 tests/autotest/run_v154_OWNFILTER.ps1	weekly	rule slow: 83.9 s >= 20 s	83.9
 tests/autotest/run_v154_PARAMMODES.ps1	release	default: fast (10.7 s)	10.7
@@ -884,7 +880,6 @@ tests/autotest/run_v156_BKZ.ps1	release	default: fast (4.9 s)	4.9
 tests/autotest/run_v156_CHA1.ps1	release	default: fast (5.3 s)	5.3
 tests/autotest/run_v156_CHB1.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_v156_CONI.ps1	weekly	rule slow: 27.7 s >= 20 s	27.7
-tests/autotest/run_v156_CONQ_e2e.ps1	release	default: fast (14.5 s)	14.5
 tests/autotest/run_v156_DFMR.ps1	release	default: fast (6.0 s)	6.0
 tests/autotest/run_v156_EXTA1_facts.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_v156_EXTATTR.ps1	release	default: fast (3.1 s)	3.1
@@ -1067,7 +1062,6 @@ tests/autotest/run_v167_TT1.ps1	release	default: fast (8.6 s)	8.6
 tests/autotest/run_v167_TT2.ps1	release	default: fast (10.8 s)	10.8
 tests/autotest/run_v168_GAPS168_dbtaint.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v168_HBLOGIN.ps1	release	default: fast (no timing on record)	-1.0
-tests/autotest/run_v168_LIBSHARE.ps1	release	default: fast (9.7 s)	9.7
 tests/autotest/run_v168_STORE2_golden.ps1	weekly	rule slow: 108.4 s >= 20 s	108.4
 tests/autotest/run_verify_index_guard.ps1	release	default: fast (6.6 s)	6.6
 tests/autotest/run_verify_index_tests.ps1	weekly	rule slow: 21.7 s >= 20 s	21.7

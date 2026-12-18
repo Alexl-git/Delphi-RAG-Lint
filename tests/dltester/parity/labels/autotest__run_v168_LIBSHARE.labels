@@ -1,0 +1,15 @@
+SANITY: the given library is ReadOnly (never changed by this runner)	static	1	SKIP-ARM not printed in the seed run
+SANITY: fixture library indexed	static+runtime	1	
+SANITY: no side file beside the library before the run	static+runtime	1	
+<*>: exit in (<*>)	static+runtime	6	
+<*>: no open/write error	static+runtime	6	
+<*>: no -wal / -shm / -journal beside the library	static+runtime	6	
+<*>: library length + mtime unchanged	static+runtime	6	
+<*>: library still ReadOnly	static+runtime	6	
+V1: the library is attached	static+runtime	1	
+V4: <*> answered from the library	static+runtime	1	
+V5: the declaring unit comes from the library	static+runtime	1	
+P1 positive control: a planted -wal is seen by the side-file probe	static+runtime	1	
+P2 positive control: a touched copy is seen by the mtime probe	static+runtime	1	
+P3 positive control: without the library <*> is not answered place=library	static+runtime	1	
+P4 positive control: without the library find-unit does not resolve it	static+runtime	1	

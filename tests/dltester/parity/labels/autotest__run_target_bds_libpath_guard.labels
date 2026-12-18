@@ -1,0 +1,61 @@
+uLibOnly.pas is indexed	static+runtime	1	
+its own use uLibDeep.pas is indexed too (the walk continues through the tail)	static+runtime	1	
+find-callers --resolved lists the caller	static+runtime	1	
+$(BDS) expanded to 20.0's root: its own source stays out	static+runtime	1	
+a folder Delphi 13's library DB covers stays out	static+runtime	1	
+no fallback note when the key is installed	static+runtime	1	
+the run says which Studio it read	static+runtime	1	
+exactly one note line	static+runtime	1	
+the note names requested and used	static+runtime	1	
+--json summary carries the same facts	static+runtime	1	
+the fallback closure has no library-only unit (as today)	static+runtime	1	
+Delphi 12: 23.0's copy of uLibOnly	static+runtime	1	
+and not 20.0's	static+runtime	1	
+--target-compiler 13 on a 10.3 project: the Delphi 13 closure	static+runtime	1	
+ProjectVersion 20.5 = no ProjectVersion, byte for byte	static+runtime	1	
+and it holds the project's own unit (the comparison is not of two empties)	static+runtime	1	
+and no library-only unit	static+runtime	1	
+<*>: no library-path note	static+runtime	2	
+<*>: the index still ran	static+runtime	2	
+reconcile-project does not report uLibOnly MISSING	static+runtime	1	
+reconcile-project --json names the Studio it read	static+runtime	1	
+reconcile-project --json carries the fallback note	static+runtime	1	
+unit-not-in-dpr does not flag the library-only unit	static+runtime	1	
+a dry run lists the same closure	static+runtime	1	
+before: not indexed	static+runtime	1	
+after the path change, no source touched: indexed	static+runtime	1	
+and the caller that was already stored now resolves	static+runtime	1	
+a folder leaving the path keeps its rows until --rebuild (the documented files > walked state)	static+runtime	1	
+--rebuild removes them	static+runtime	1	
+the dry-run JSON names 20.0 for the 10.3 section	static+runtime	1	
+and 37.0 for the Delphi 13 section	static+runtime	1	
+the dry-run JSON carries the fallback note	static+runtime	1	
+--all --jobs prints the section's Studio	static+runtime	1	
+--jobs: the 10.3 section indexed the library-only unit	static+runtime	1	
+--jobs: the Delphi 13 section did not	static+runtime	1	
+rsvars.bat names it: the unit under its Lib folder is reached	static+runtime	1	
+no rsvars.bat: PUBLIC\Documents\Embarcadero\Studio\<key> is the library root	static+runtime	1	
+control: with PUBLIC elsewhere the same project keeps the unit	static+runtime	1	
+uLibOnly.pas is in the closure	static+runtime	1	
+and its own use uLibDeep.pas	static+runtime	1	
+and no temp-project path leaked into the closure	static+runtime	1	
+<*>: foreign target, index exits 0	static+runtime	2	
+<*>: no exception reached the run	static+runtime	2	
+<*>: control, the real in-clause unit is indexed	static+runtime	2	
+<*>: control, the library-only unit behind it is reached through the tail	static+runtime	2	
+<*>: check-unit does not die on the text	static+runtime	2	
+<*>: check-unit reached the compiler	static+runtime	2	
+bad library entries: index exits 0	static+runtime	1	
+each unusable entry is named, once, in a warning	static+runtime	1	
+a real path in double quotes is still used	static+runtime	1	
+and is not warned about	static+runtime	1	
+an unexpanded macro is an absent folder, as ever, not a warning	static+runtime	1	
+a foreign-target closure writes nothing under the temp folder	static+runtime	1	
+control: that closure did reach the library-only unit	static+runtime	1	
+the unit's own folder wins over the tail	static+runtime	1	
+and the tail copy is not added beside it	static+runtime	1	
+the project search path wins over the tail	static+runtime	1	
+and the tail copy stays out	static+runtime	1	
+a library-only unit named by the .dpr itself is reached	static+runtime	1	
+and through it its own use	static+runtime	1	
+a project-relative reference is listed once	static+runtime	1	

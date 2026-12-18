@@ -1,0 +1,15 @@
+unit P1Main;
+
+interface
+
+procedure RunOne;
+
+implementation
+
+uses Shared.Cfg;
+
+procedure RunOne;
+begin
+end;
+
+end.
