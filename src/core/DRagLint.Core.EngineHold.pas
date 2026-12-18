@@ -221,6 +221,13 @@ function EngineIsHeld(out ASecondsLeft: Integer): Boolean;
 /// <remarks>The one text for the status strip and the editor; the wiki page ide-release quotes it.</remarks>
 function EngineHoldNote(ASecondsLeft: Integer): string;
 
+/// <summary>Is a note text one that EngineHoldNote wrote?</summary>
+/// <param name="AText">A status-strip note.</param>
+/// <returns>True for every EngineHoldNote text, whatever its seconds; False for '' and any other note.</returns>
+/// <remarks>Pure. 1.70: the editor writes the hold note while the drag-lint panel may be closed; a strip created
+/// later must recognise it to clear it once the hold has ended (it showed "released (60s left)" with no hold).</remarks>
+function IsEngineHoldNote(const AText: string): Boolean;
+
 implementation
 
 uses
@@ -594,9 +601,18 @@ begin
   end; // try
 end;
 
+const
+  { The fixed head of every EngineHoldNote text; IsEngineHoldNote matches on it. }
+  HOLD_NOTE_HEAD = 'drag-lint: engine released for a rebuild (';
+
 function EngineHoldNote(ASecondsLeft: Integer): string;
 begin
-  Result:= Format('drag-lint: engine released for a rebuild (%ds left)', [ASecondsLeft]);
+  Result:= Format(HOLD_NOTE_HEAD + '%ds left)', [ASecondsLeft]);
+end;
+
+function IsEngineHoldNote(const AText: string): Boolean;
+begin
+  Result:= AText.StartsWith(HOLD_NOTE_HEAD);
 end;
 
 end.

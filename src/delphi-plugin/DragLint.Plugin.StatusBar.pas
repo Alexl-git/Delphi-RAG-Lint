@@ -460,12 +460,15 @@ begin
       SetDragLintNote(Txt);
       FHoldText:= Txt;
     end
-    else if (FHoldText <> '') then
+    else
     begin
-      { Clear ONLY what we wrote. Between two ticks a hover can set its own
+      { Clear ONLY a hold note. Between two ticks a hover can set its own
         note, and clearing that would make the hover look like it never ran --
-        the very symptom this strip spent a session fixing. }
-      if GNote = FHoldText then SetDragLintNote('');
+        the very symptom this strip spent a session fixing. A hold note this
+        strip did not write is cleared too (1.70): EnsureLspClient writes one
+        while the drag-lint panel may be closed, and a strip created after the
+        hold ended showed "released (60s left)" with no hold. }
+      if (GNote <> '') and ((GNote = FHoldText) or IsEngineHoldNote(GNote)) then SetDragLintNote('');
       FHoldText:= '';
     end;
   except
