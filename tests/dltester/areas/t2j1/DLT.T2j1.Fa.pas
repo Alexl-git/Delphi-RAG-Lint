@@ -106,6 +106,10 @@ begin
       Exit(I + 1);
 end;
 
+const
+  /// <summary>FIRE lines of the FA1 fixture: the runner prints one check per line, so does the twin.</summary>
+  FA1_FIRE_LINES = 11;
+
 procedure TDLT2j1Fa1Test.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -121,7 +125,8 @@ begin
     var Got: TArray<TTwinFind>:= TTwinKit.Lint(Fx, ['lint-all', '--db', Db, '--config', Cfg, '--rule', Fa1Rule]);
     var Keys: TArray<string>:= TTwinKit.Keys(Got);
     FRec.Add('eleven', Length(Want) = 11, 'the fixture has ' + IntToStr(Length(Want)) + ' firing controls');  // dl:ok magic-literal@520e -- REVIEWED 2026-12-03 DTEST2j: the literal is the runner expected value (count, line or column of its fixture), kept as written for 1:1 comparison with the .ps1
-    FRec.Add('fires', Length(TTwinKit.Minus(Want, Keys)) = 0, 'missing: ' + TTwinKit.Join(TTwinKit.Minus(Want, Keys)));
+    for var I: Integer:= 1 to FA1_FIRE_LINES do
+      FRec.Add('fires #' + IntToStr(I), (Length(Want) >= I) and TTwinKit.Has(Keys, Want[I - 1]), 'FIRE line ' + IntToStr(I) + ' not reported (missing: ' + TTwinKit.Join(TTwinKit.Minus(Want, Keys)) + ')');
     FRec.Add('silent', Length(TTwinKit.Minus(Keys, Want)) = 0, 'extra: ' + TTwinKit.Join(TTwinKit.Minus(Keys, Want)));
     FRec.Add('once', Length(TTwinKit.Dups(Keys)) = 0, 'twice: ' + TTwinKit.Join(TTwinKit.Dups(Keys)));
     var Fa1Pas: string:= TPath.Combine(Src, 'uFa1.pas');
@@ -271,7 +276,7 @@ end;
 // positive-control: noreturn-contract
 
 initialization
-  TC4Registry.Add('J1Fa1Check', ['index', 'eleven', 'fires', 'silent', 'once', 'sevWarn', 'sevHint', 'lintFile', 'lone', 'oldHint', 'oldWarn', 'default', 'rules']);
+  TC4Registry.Add('J1Fa1Check', ['index', 'eleven', 'fires #1', 'fires #2', 'fires #3', 'fires #4', 'fires #5', 'fires #6', 'fires #7', 'fires #8', 'fires #9', 'fires #10', 'fires #11', 'silent', 'once', 'sevWarn', 'sevHint', 'lintFile', 'lone', 'oldHint', 'oldWarn', 'default', 'rules']);
   TC4Registry.Add('J1Fa2Check', ['control', 'ctlOrdinary', 'POS-SAME', 'POS-SAME-msg', 'POS-SAME-sev', 'POS-HOPS', 'POS-HOPS-msg', 'POS-HOPS-sev', 'POS-ANCESTOR', 'POS-ANCESTOR-msg', 'POS-ANCESTOR-sev', 'POS-PARAM', 'POS-PARAM-msg', 'POS-PARAM-sev', 'POS-LOCAL', 'POS-LOCAL-msg', 'POS-LOCAL-sev', 'NEG-CLASS', 'NEG-UNREACHABLE', 'NEG-SANITISED', 'NEG-LITERAL', 'NEG-NOSINK', 'noRaise', 'six']);
   TC4Registry.Add('J1Fa2CfgCheck', ['control', 'else', 'elseFirst', 'elseSecond', 'result']);
   TDUnitX.RegisterTestFixture(TDLT2j1Fa1Test);

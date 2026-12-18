@@ -275,6 +275,10 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+const
+  /// <summary>FIRE lines of the G32 fixture (25, 26, 51): the runner prints one check per line, so does the twin.</summary>
+  G32_FIRE_LINES = 3;
+
 procedure TDLT2k1G32Test.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -283,7 +287,12 @@ begin
     Fx.CopyFixture('tests\fixtures\v156\G32', 'src');
     Fx.Put('cfg.json', '{}');
     TTwinKit.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
-    TTwinKit.CompareFire(FRec, Fx, 'rule', Fx.Db, Fx.P('cfg.json'), Fx.P('src'), 'math-single-overload');
+    var Want: TArray<string>:= TTwinKit.Wanted(Fx.P('src'), 'math-single-overload');
+    var Got: TArray<string>:= TTwinKit.Keys(TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--config', Fx.P('cfg.json'), '--rule', 'math-single-overload']));
+    FRec.Add('rule controls', Length(Want) > 0, 'the fixture has no FIRE lines for math-single-overload');
+    for var I: Integer:= 1 to G32_FIRE_LINES do
+      FRec.Add('fires #' + IntToStr(I), (Length(Want) >= I) and TTwinKit.Has(Got, Want[I - 1]), 'FIRE line ' + IntToStr(I) + ' not reported (want ' + TTwinKit.Join(Want) + ' got ' + TTwinKit.Join(Got) + ')');
+    FRec.Add('rule silent', Length(TTwinKit.Minus(Got, Want)) = 0, 'false findings: ' + TTwinKit.Join(TTwinKit.Minus(Got, Want)));
     var Leak: TArray<string>:= nil;
     for var K: string in TTwinKit.Keys(TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--config', Fx.P('cfg.json')])) do
       if K.Contains('math-single-overload') then
@@ -313,7 +322,7 @@ initialization
   TC4Registry.Add('K1Fp2Check', ['index', 'real', 'near', 'alias']);
   TC4Registry.Add('K1FpprCheck', ['keys', 'dead', 'other', 'short', 'qual', 'body', 'inherited', 'exactly-two']);
   TC4Registry.Add('K1Fp1Check', ['field-could-be-local controls', 'field-could-be-local fires', 'field-could-be-local silent', 'ambiguous-unit-reference controls', 'ambiguous-unit-reference fires', 'ambiguous-unit-reference silent', 'catalog field-could-be-local', 'catalog ambiguous-unit-reference']);
-  TC4Registry.Add('K1G32Check', ['rule controls', 'rule fires', 'rule silent', 'default-off', 'catalog']);
+  TC4Registry.Add('K1G32Check', ['rule controls', 'fires #1', 'fires #2', 'fires #3', 'rule silent', 'default-off', 'catalog']);
   TDUnitX.RegisterTestFixture(TDLT2k1FpinjTest);
   TDUnitX.RegisterTestFixture(TDLT2k1Fp2Test);
   TDUnitX.RegisterTestFixture(TDLT2k1FpprTest);
