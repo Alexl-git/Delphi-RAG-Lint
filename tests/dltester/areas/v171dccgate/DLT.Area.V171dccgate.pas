@@ -10,6 +10,6 @@ interface
 implementation
 
 uses
-  DLT.V171dccgate.Gate;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-18 DCCGATE: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V171dccgate.Gate;  // dl:ok unused-unit-in-uses@0277 -- REVIEWED 2026-12-18 DCCGATE: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

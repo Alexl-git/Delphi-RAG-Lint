@@ -55,7 +55,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   DLT.Paths,
-  DLT.T4e.Dcc;
+  DLT.T4e.Dcc;  // dl:ok uses-global-census@7525 -- REVIEWED 2026-12-18 DCCGATE: the test reads the gate's own env-name and default constants to pin them; they are its contract, not a travels-together pair
 
 const
   TEST_BUDGET_MS = 600;
@@ -68,6 +68,8 @@ const
   ENV_SLOTS = 5;
   ENV_WAIT_S = 120;
   MS_PER_S = 1000;
+  DEFAULT_BUDGET_MS = 600_000;
+  ON_TIME = 0.9; { a wait may end a little before the budget (timer granularity) }
   HEADROOM = 2; { slots above the machine's dcc count, so the count stage never decides S3 / W1 }
 
 procedure TDLV171DccGateTest.Setup;
@@ -104,7 +106,7 @@ begin
   Assert.AreEqual(Cardinal(ENV_WAIT_S * MS_PER_S), TT4eDcc.WaitMsFrom(IntToStr(ENV_WAIT_S)), 'env seconds -> ms');
   Assert.AreEqual(Cardinal(T4E_GATE_WAIT_MS), TT4eDcc.WaitMsFrom(''), 'unset -> the default');
   Assert.AreEqual(Cardinal(T4E_GATE_WAIT_MS), TT4eDcc.WaitMsFrom('-3'), 'negative -> the default');
-  Assert.AreEqual(Cardinal(900_000), T4E_GATE_WAIT_MS, 'the default budget is one compile''s hard limit, 15 min');
+  Assert.AreEqual(Cardinal(DEFAULT_BUDGET_MS), T4E_GATE_WAIT_MS, 'the default budget is 10 min (TWINTIMEOUT 1.71)');
 end;
 
 procedure TDLV171DccGateTest.S3_SlotHonoursMaxSlots;
@@ -219,7 +221,7 @@ begin
   end;
   var Ms: Double:= (Now - Started) * SecsPerDay * MS_PER_S;
   Assert.IsTrue(Msg.Contains('dcc processes'), 'a saturated machine fails at the count stage; got [' + Msg + ']');
-  Assert.IsTrue(Ms >= TEST_BUDGET_MS * 0.9, 'it waited the budget: ' + IntToStr(Round(Ms)) + ' ms');
+  Assert.IsTrue(Ms >= TEST_BUDGET_MS * ON_TIME, 'it waited the budget: ' + IntToStr(Round(Ms)) + ' ms');
   Assert.IsTrue(Ms < LATE_MS, 'and not a poll interval past it: ' + IntToStr(Round(Ms)) + ' ms');
 end;
 
