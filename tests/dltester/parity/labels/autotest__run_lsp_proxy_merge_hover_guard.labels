@@ -1,0 +1,37 @@
+# autotest__run_lsp_proxy_merge_hover_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\PROXYTWINS\scratch\seed\tests__autotest__run_lsp_proxy_merge_hover_guard.ps1.log
+LspStubServer.exe built	static+runtime	1	
+built the fixture index	static+runtime	1	
+reply for id 7 present	static+runtime	1	
+kind is markdown and the value names FIrst	static+runtime	1	
+no separator: ours alone	static+runtime	1	
+Content-Length is exact	static+runtime	1	
+value = theirs + separator + ours, exactly	static+runtime	1	
+range kept	static+runtime	1	
+MarkedString <*>: MarkupContent markdown = normalised theirs + separator + ours	static+runtime	3	
+neither: ON = plain relay	static+runtime	1	
+neither: the result is null	static+runtime	1	
+ours empty: ON = plain relay	static+runtime	1	
+OFF (--db, no --merge-hover) = plain relay, byte for byte	static+runtime	1	
+ON differs from the plain relay (positive control)	static+runtime	1	
+over budget: value = theirs + separator + placeholder	static+runtime	1	
+over budget: range kept	static+runtime	1	
+it was the budget (stderr names it)	static+runtime	1	
+two position-less hovers: no merge-hover stderr line	static+runtime	1	
+positive control: the later hover 7 in the same session still merges	static+runtime	1	
+both position-less hovers got DelphiLSP's reply, unmerged	static+runtime	1	
+all 56 hovers answered	static+runtime	1	
+positive control: some hovers merged	static+runtime	1	
+no over-budget line (an overflowed request no longer waits for an answer nobody computes)	static+runtime	1	
+positive control: the queue DID overflow (some replies unmerged)	static+runtime	1	
+first hover: the placeholder	static+runtime	1	
+second hover: theirs + separator + ours (from the cache, inside a 10 ms budget)	static+runtime	1	
+fast step (id 7): the placeholder	static+runtime	1	
+whole step (id 8): exactly one reply, drag-lint's part alone	static+runtime	1	
+control: the stub log saw the fast-step hover	static+runtime	1	
+DelphiLSP never saw draglint/deferHover nor the whole-step request	static+runtime	1	
+fast step (id 7): a hover (not null) whose content is the placeholder alone	static+runtime	1	
+whole step (id 8): drag-lint's part	static+runtime	1	
+CONTROL: the plain relay forwards the stub's error reply for id 7	static+runtime	1	
+error + ours: a result (not an error) whose value is drag-lint's part	static+runtime	1	
+error + ours: stderr names the error once	static+runtime	1	
+error + nothing of ours: ON = plain relay (the error as is)	static+runtime	1	

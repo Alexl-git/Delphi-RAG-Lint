@@ -1,0 +1,30 @@
+# autotest__run_lsp_proxy_merge_definition_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\PROXYTWINS\scratch\seed\tests__autotest__run_lsp_proxy_merge_definition_guard.ps1.log
+LspStubServer.exe built	static+runtime	1	
+built the fixture index	static+runtime	1	
+theirs <*>: reply carries drag-lint's declaration of FIrst (Hx.pas line 7)	static+runtime	2	
+theirs <*>: Content-Length is exact	static+runtime	2	
+theirs non-empty: ON = plain relay, byte for byte	static+runtime	1	
+referencesProvider added (true)	static+runtime	1	
+workspaceSymbolProvider added (true)	static+runtime	1	
+DelphiLSP's own capabilities kept	static+runtime	1	
+both present: ON = plain relay, byte for byte	static+runtime	1	
+references reply carries the use on line 13	static+runtime	2	
+references includeDeclaration: the declaration on line 7 too	static+runtime	1	
+exactly one reply for id 9	static+runtime	1	
+workspace/symbol reply names TFoo	static+runtime	1	
+references ABSENT from the stub log	static+runtime	1	
+workspace/symbol ABSENT from the stub log	static+runtime	1	
+positive control: the hover sent after them IS in the stub log	static+runtime	1	
+positive control: the plain relay DOES forward references	static+runtime	1	
+exactly ONE $/cancelRequest reached DelphiLSP (the one for hover id 10)	static+runtime	1	
+references id 9 still answered exactly once	static+runtime	1	
+positive control: the plain relay forwards BOTH cancels	static+runtime	1	
+references IS in the stub log	static+runtime	1	
+the reply for id 9 is DelphiLSP's (error: not scripted)	static+runtime	1	
+referencesProvider false -> true	static+runtime	1	
+workspaceSymbolProvider {} kept as an object	static+runtime	1	
+references answered by the proxy (absent from the stub log)	static+runtime	1	
+workspace/symbol forwarded (in the stub log): DelphiLSP advertised it	static+runtime	1	
+positive control: the hover after them IS in the stub log	static+runtime	1	
+OFF (--db, no --merge-definition) = plain relay, byte for byte	static+runtime	1	
+ON differs from the plain relay (positive control)	static+runtime	1	

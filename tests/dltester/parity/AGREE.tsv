@@ -1037,3 +1037,8 @@ autotest__run_doc_multidb	e8ec05f98	PASS	PASS	exe
 autotest__run_doc_no_self_caller	e8ec05f98	PASS	PASS	exe
 autotest__run_doc_no_self_usedin	e8ec05f98	PASS	PASS	exe
 autotest__run_doc_no_todo	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_proxy_merge_definition_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_proxy_merge_completion_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_proxy_merge_navigation_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_proxy_merge_hover_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_proxy_stub_modes_guard	e8ec05f98	PASS	PASS	exe

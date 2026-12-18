@@ -316,7 +316,8 @@ uses
   DLT.Area.V170tcv in 'areas\v170tcv\DLT.Area.V170tcv.pas',
   DLT.Area.T170j in 'areas\t170j\DLT.Area.T170j.pas',
   DLT.Area.T170i in 'areas\t170i\DLT.Area.T170i.pas',
-  DLT.Area.V171small in 'areas\v171small\DLT.Area.V171small.pas';
+  DLT.Area.V171small in 'areas\v171small\DLT.Area.V171small.pas',
+  DLT.Area.V170proxytwins in 'areas\v170proxytwins\DLT.Area.V170proxytwins.pas';
 
 const
   EXIT_FAILED = 1;

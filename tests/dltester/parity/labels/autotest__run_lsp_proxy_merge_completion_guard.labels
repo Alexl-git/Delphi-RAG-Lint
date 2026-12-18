@@ -1,0 +1,28 @@
+# autotest__run_lsp_proxy_merge_completion_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\PROXYTWINS\scratch\seed\tests__autotest__run_lsp_proxy_merge_completion_guard.ps1.log
+LspStubServer.exe built	static+runtime	1	
+built the fixture index	static+runtime	1	
+positive control: the index holds the decoy FIx	static+runtime	1	
+reply for id 7 present	static+runtime	1	
+theirs first, in order	static+runtime	1	
+drag-lint item appended: FIeld2 under kind 5 (same label, other kind: legitimately twice)	static+runtime	1	
+no duplicate (label, kind): FIrst|5 exactly once	static+runtime	1	
+no duplicate pair anywhere	static+runtime	1	
+Content-Length is exact	static+runtime	1	
+(7) decoy FIx absent from the member list	static+runtime	1	
+theirs <*>: FIrst|5 and FIeld2|5 present	static+runtime	2	
+theirs <*>: nothing but drag-lint items	static+runtime	2	
+ours empty: ON = plain relay	static+runtime	1	
+over budget: ON = plain relay	static+runtime	1	
+it was the budget that declined (stderr names it), not an empty contribution	static+runtime	1	
+OFF (--db, no --merge-completion) = plain relay, byte for byte	static+runtime	1	
+ON differs from the plain relay (positive control)	static+runtime	1	
+ON carries a drag-lint item (FIeld2|5)	static+runtime	1	
+bogus --db: ON = plain relay	static+runtime	1	
+exactly one stderr line, and it names the merge	static+runtime	1	
+bare "FI": FIx offered (the index and the tap serve it)	static+runtime	1	
+two position-less requests: no stderr line about them	static+runtime	1	
+positive control: the later request 7 in the same session still merges	static+runtime	1	
+replies 5 and 6 relayed with theirs only (3 items each)	static+runtime	1	
+unowned file: LooseCount offered (StoresForFile, as plain lsp does)	static+runtime	1	
+exactly one stderr line names the missing path	static+runtime	1	
+positive control: the good index still merges	static+runtime	1	

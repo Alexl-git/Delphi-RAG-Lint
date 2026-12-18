@@ -1,0 +1,5 @@
+run_lsp_proxy_merge_definition_guard.ps1 -> DLT.V170proxytwins.MergeDefinition   (32 tests, 1:1) DELETED 1.70 PROXYTWINS (exe-mode AGREE PASS/PASS, same engine; RED: hostname.exe stub engine turns runner and twin red at the same checks)
+run_lsp_proxy_merge_completion_guard.ps1 -> DLT.V170proxytwins.MergeCompletion   (29 tests, 1:1) DELETED 1.70 PROXYTWINS (exe-mode AGREE PASS/PASS, same engine; RED: hostname.exe stub engine turns runner and twin red at the same checks)
+run_lsp_proxy_merge_navigation_guard.ps1 -> DLT.V170proxytwins.MergeNavigation   (63 tests, 1:1) DELETED 1.70 PROXYTWINS (exe-mode AGREE PASS/PASS, same engine; RED: hostname.exe stub engine turns runner and twin red at the same checks)
+run_lsp_proxy_merge_hover_guard.ps1 -> DLT.V170proxytwins.MergeHover   (38 tests, 1:1) DELETED 1.70 PROXYTWINS (exe-mode AGREE PASS/PASS, same engine; RED: hostname.exe stub engine turns runner and twin red at the same checks)
+run_lsp_proxy_stub_modes_guard.ps1 -> DLT.V170proxytwins.StubModes   (23 tests, 1:1)

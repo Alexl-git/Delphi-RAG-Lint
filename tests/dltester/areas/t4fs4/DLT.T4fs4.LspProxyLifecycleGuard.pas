@@ -14,7 +14,8 @@ interface
 
 uses
   DUnitX.TestFramework,
-  DLT.T2c4.Common;
+  DLT.T2c4.Common,
+  DLT.T4fs6.ProxyPlay;
 
 type
   /// <summary>run_lsp_proxy_lifecycle_guard.ps1 twin.</summary>
@@ -35,6 +36,11 @@ type
     [TestCaseProvider('DLTC4Checks')]
     procedure T1LspProxyLifecycleGuardCheck(const pId: string);
   end;
+
+/// <summary>The body of run_lsp_proxy_lifecycle_guard.ps1 (cases A, B, C), callable by another twin (the stub-modes twin's section d).</summary>
+/// <param name="pStub">The LspStubServer.exe to put behind the relay; must exist.</param>
+/// <param name="pCheck">Receives every check, named as in the runner with the case prefix A: / B: / C:.</param>
+procedure LifecycleGuard(const pStub: string; const pCheck: TS6Check);
 
 implementation
 
@@ -90,6 +96,17 @@ begin
     FSkip:= 'LspStubServer.exe not built (prepare_battery.ps1 -Only stub)';
     Exit;
   end;
+  var Rec: TC4Rec:= FRec;
+  LifecycleGuard(Stub,
+    procedure(const pName: string; pOk: Boolean; const pDetail: string)
+    begin
+      Rec.Add(pName, pOk, pDetail);
+    end);
+end;
+
+procedure LifecycleGuard(const pStub: string; const pCheck: TS6Check);
+begin
+  var Stub: string:= pStub;
   var Fx: TC4Fx:= TC4Fx.Create('t4fs4pl');
   TS4.SetEnv('DRAGLINT_CONTEXT_DEFAULTS', Fx.P('no-defaults.json'));
   var Child: Cardinal;
@@ -97,12 +114,12 @@ begin
     // CASE A: a normal exit reaps the child
     var A: TS4Proc:= StartRelay(Fx, Stub, [], False, Child);
     try
-      FRec.Add(ID_A1, Child <> 0, 'child pid: ' + IntToStr(Child));
+      pCheck(ID_A1, Child <> 0, 'child pid: ' + IntToStr(Child));
       if Child <> 0 then
       begin
         A.CloseStdin;
-        FRec.Add(ID_A2, A.WaitExit(EXIT_WAIT_MS));
-        FRec.Add(ID_A3, TS4Proc.WaitGone(Child, GONE_WAIT_MS), 'pid ' + IntToStr(Child));
+        pCheck(ID_A2, A.WaitExit(EXIT_WAIT_MS), '');
+        pCheck(ID_A3, TS4Proc.WaitGone(Child, GONE_WAIT_MS), 'pid ' + IntToStr(Child));
       end;
       A.Kill;
     finally
@@ -113,12 +130,12 @@ begin
     try
       var B: TS4Proc:= StartRelay(Fx, Stub, ['--parent-pid', IntToStr(Fake.Pid)], True, Child);
       try
-        FRec.Add(ID_B1, Child <> 0, 'child pid: ' + IntToStr(Child));
+        pCheck(ID_B1, Child <> 0, 'child pid: ' + IntToStr(Child));
         if Child <> 0 then
         begin
           Fake.Kill;
-          FRec.Add(ID_B2, TS4Proc.WaitGone(B.Pid, GONE_WAIT_MS), 'proxy pid ' + IntToStr(B.Pid));
-          FRec.Add(ID_B3, TS4Proc.WaitGone(Child, GONE_WAIT_MS), 'pid ' + IntToStr(Child));
+          pCheck(ID_B2, TS4Proc.WaitGone(B.Pid, GONE_WAIT_MS), 'proxy pid ' + IntToStr(B.Pid));
+          pCheck(ID_B3, TS4Proc.WaitGone(Child, GONE_WAIT_MS), 'pid ' + IntToStr(Child));
         end;
         B.Kill;
       finally
@@ -131,13 +148,13 @@ begin
     // CASE C: the one that matters: TerminateProcess runs no cleanup code, only the OS (a Job Object) can reap the child
     var C: TS4Proc:= StartRelay(Fx, Stub, [], True, Child);
     try
-      FRec.Add(ID_C1, Child <> 0, 'child pid: ' + IntToStr(Child));
+      pCheck(ID_C1, Child <> 0, 'child pid: ' + IntToStr(Child));
       if Child <> 0 then
       begin
         C.Kill;
-        FRec.Add(ID_C2, TS4Proc.WaitGone(C.Pid, EXIT_WAIT_MS), 'proxy pid ' + IntToStr(C.Pid));
+        pCheck(ID_C2, TS4Proc.WaitGone(C.Pid, EXIT_WAIT_MS), 'proxy pid ' + IntToStr(C.Pid));
         var Reaped: Boolean:= TS4Proc.WaitGone(Child, EXIT_WAIT_MS);
-        FRec.Add(ID_C3, Reaped, (if Reaped then 'pid ' + IntToStr(Child) else 'ORPHANED: pid ' + IntToStr(Child) + ' is still running -- no kill-on-close job object'));
+        pCheck(ID_C3, Reaped, (if Reaped then 'pid ' + IntToStr(Child) else 'ORPHANED: pid ' + IntToStr(Child) + ' is still running -- no kill-on-close job object'));
         if not Reaped then
         begin
           var H: THandle:= OpenProcess(PROCESS_TERMINATE, False, Child);

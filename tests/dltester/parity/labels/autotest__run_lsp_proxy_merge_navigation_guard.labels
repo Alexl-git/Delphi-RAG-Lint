@@ -1,0 +1,36 @@
+# autotest__run_lsp_proxy_merge_navigation_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\PROXYTWINS\scratch\seed\tests__autotest__run_lsp_proxy_merge_navigation_guard.ps1.log
+LspStubServer.exe built	static+runtime	1	
+built the fixture index	static+runtime	1	
+<*> added (true)	static+runtime	5	
+DelphiLSP's own capabilities kept	static+runtime	1	
+referencesProvider NOT added: that is --merge-definition's	static+runtime	1	
+Content-Length is exact	static+runtime	1	
+all present: ON = plain relay, byte for byte	static+runtime	1	
+prepareTypeHierarchy answers TMid	static+runtime	1	
+prepareCallHierarchy answers Callee	static+runtime	1	
+<*>: exactly one reply	static+runtime	9	
+<*>: absent from the stub log	static+runtime	9	
+<*>: same result as plain lsp	static+runtime	9	
+supertypes(TMid) = [TBase]	static+runtime	1	
+subtypes(TMid) = []	static+runtime	1	
+incomingCalls(Callee) names Caller	static+runtime	1	
+typeDefinition(Mid) lands on TMid's line	static+runtime	1	
+documentHighlight(Mid) has several occurrences	static+runtime	1	
+foldingRange is not empty	static+runtime	1	
+nothing leaked from the capture: no reply with id 0	static+runtime	1	
+positive control: the hover sent after them IS in the stub log	static+runtime	1	
+positive control: the plain relay DOES forward them	static+runtime	1	
+an options object ({}) is advertised: kept	static+runtime	1	
+typeDefinitionProvider false: replaced by true	static+runtime	1	
+callHierarchyProvider absent: added	static+runtime	1	
+foldingRange forwarded: DelphiLSP's reply comes back	static+runtime	1	
+prepareTypeHierarchy forwarded (a follow-up shares its provider)	static+runtime	1	
+typeDefinition answered here (false was not advertised)	static+runtime	1	
+documentHighlight answered here	static+runtime	1	
+exactly ONE $/cancelRequest reached DelphiLSP	static+runtime	1	
+foldingRange id 51 still answered exactly once	static+runtime	1	
+foldingRangeProvider NOT added	static+runtime	1	
+referencesProvider still added: its own contract	static+runtime	1	
+foldingRange forwarded	static+runtime	1	
+typeDefinition answered once with []	static+runtime	1	
+and not forwarded	static+runtime	1	
