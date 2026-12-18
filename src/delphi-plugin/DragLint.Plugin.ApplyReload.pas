@@ -86,6 +86,13 @@ function UnsavedTargetRefusal(const pWhat: string; const pTargets: TArray<string
 /// <remarks>Pure. The IDE half (ModuleReload.SaveUnsavedAfterAsking) asks it; nothing is saved without a Yes.</remarks>
 function SaveFirstQuestion(const pUnsaved: TArray<string>; const pWhy: string): string;
 
+/// <summary>Is a file one of the report outputs the plugin writes and opens (%TEMP%\drag-lint-*.txt and the like)?</summary>
+/// <param name="pPath">The file about to be opened.</param>
+/// <param name="pTempDir">The temp folder (TPath.GetTempPath); a trailing backslash is optional.</param>
+/// <returns>True when pPath lies directly in pTempDir (any case); False for '' and anything else.</returns>
+/// <remarks>Pure. 1.70 STALE-REPORT-TAB: such a tab is reloaded when the report runs again; a source tab never is.</remarks>
+function IsReportOutputFile(const pPath, pTempDir: string): Boolean;
+
 implementation
 
 uses
@@ -181,6 +188,12 @@ begin
   if Length(pUnsaved) = 0 then Exit('');
   Result:= Format('%d open file(s) have unsaved changes (%s%s).', [Length(pUnsaved), ExtractFileName(pUnsaved[0]),
     if Length(pUnsaved) > 1 then ', ...' else '']) + sLineBreak + pWhy + ' Save them and continue?';
+end;
+
+function IsReportOutputFile(const pPath, pTempDir: string): Boolean;
+begin
+  Result:= (pPath <> '') and (pTempDir <> '') and
+    SameText(IncludeTrailingPathDelimiter(ExtractFilePath(pPath)), IncludeTrailingPathDelimiter(pTempDir));
 end;
 
 end.

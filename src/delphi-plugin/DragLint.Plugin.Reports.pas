@@ -374,7 +374,7 @@ begin
     Exit;
   end;
   var Line: Integer:= pView.Position.Row;
-  var Cmd: string:= Format('"%s" %s', [EngineExeOrEmpty, TypeAtCmdTail(pInFile, Line, pView.Position.Column, Db, DLExistingLibraryDb, 'json')]);
+  var Cmd: string:= Format('"%s" %s', [EngineExeOrEmpty, TypeAtCmdTail(pInFile, pView.Position.Row, pView.Position.Column, Db, DLExistingLibraryDb, 'json')]);
   DebugLog('Reports: ' + Cmd);
   if GCaretRun = nil then GCaretRun:= TCliRunSlot.Create;
   var InFile: string:= pInFile;

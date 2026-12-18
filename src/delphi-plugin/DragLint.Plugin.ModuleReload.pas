@@ -38,6 +38,13 @@ function UnsavedOpenFiles: TArray<string>;
 /// user has not chosen to save is never written behind his back.</remarks>
 function SaveUnsavedAfterAsking(const pOnly: TArray<string>; const pWhy: string): Boolean;
 
+/// <summary>Reloads an open editor of a file from disk, unless it holds unsaved changes.</summary>
+/// <param name="pPath">The file; nothing happens when no editor holds it.</param>
+/// <returns>True when a reload was queued.</returns>
+/// <remarks>MAIN THREAD ONLY; deferred like ReloadAfterRun. 1.70 STALE-REPORT-TAB: a report written again into an open
+/// tab showed the old text, because opening an open file only brings its tab to the front.</remarks>
+function ReloadOpenFile(const pPath: string): Boolean;
+
 /// <summary>Reloads every open editor whose file the run changed on disk.</summary>
 /// <param name="pBefore">OpenFileStamps taken before the run.</param>
 /// <param name="pWritten">Files the engine names as written.</param>
@@ -182,6 +189,18 @@ begin
         Done.Free;
       end;
     end);
+end;
+
+function ReloadOpenFile(const pPath: string): Boolean;
+begin
+  Result:= False;
+  try
+    var Module: IOTAModule:= ModuleOf(pPath);
+    Result:= (Module <> nil) and not ModuleIsModified(Module);
+    if Result then QueueRefresh([pPath]);
+  except
+    on E: Exception do DLT(LOG_TOPIC, 'ReloadOpenFile failed: ' + pPath + ': ' + E.ClassName + ': ' + E.Message);
+  end;
 end;
 
 function ReloadAfterRun(const pBefore: TDiskStamps; const pWritten: TArray<string>): TReloadPlan;
