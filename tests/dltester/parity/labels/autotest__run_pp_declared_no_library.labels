@@ -1,0 +1,18 @@
+<*> index exit 0	static+runtime	4	
+library DB built	static+runtime	1	
+1 no library, shape A takes THEN	static+runtime	1	
+1 no library, shape B takes ELSE (consistent with A)	static+runtime	1	
+1 no library, shape C keeps its only branch	static+runtime	1	
+1 same-file constant still answered	static+runtime	1	
+1 a BARE unknown name stays False	static+runtime	1	
+2 --library-db none: same branches as no library	static+runtime	1	
+3 CONTROL library: shape A takes ELSE	static+runtime	1	
+3 CONTROL library: shape B takes THEN	static+runtime	1	
+3 CONTROL library: shape C is dropped	static+runtime	1	
+3 CONTROL library: a library symbol is declared	static+runtime	1	
+4 CONTROL target 12, no library: shape A takes ELSE	static+runtime	1	
+4 CONTROL target 12, no library: shape B takes THEN	static+runtime	1	
+5 no library: pp-unresolved-if names the assumption	static+runtime	1	
+5 CONTROL the bare unknown keeps its "cannot resolve" hint	static+runtime	1	
+5 CONTROL library: no assumption reported	static+runtime	1	
+5 CONTROL library: the rule is on (bare hint fires)	static+runtime	1	

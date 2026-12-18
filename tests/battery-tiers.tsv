@@ -677,7 +677,6 @@ tests/autotest/run_plugin_cyclefix_summary.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_plugin_dbresolver_shared.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_plugin_help_line.ps1	release	default: fast (3.0 s)	3.0
 tests/autotest/run_plugin_library_timeout_guard.ps1	release	default: fast (1.7 s)	1.7
-tests/autotest/run_pp_declared_no_library.ps1	release	default: fast (12.9 s)	12.9
 tests/autotest/run_pp_profile_in_guard.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_profile_calls_identity.ps1	release	default: fast (9.2 s)	9.2
 tests/autotest/run_project_db_resolve.ps1	release	default: fast (14.9 s)	14.9
@@ -784,7 +783,6 @@ tests/autotest/run_v151_DFMREN_form_rename.ps1	release	default: fast (12.2 s)	12
 tests/autotest/run_v151_GATE_compile_gate.ps1	weekly	rule slow: 25.3 s >= 20 s	25.3
 tests/autotest/run_v151_GR11_grammar_shapes.ps1	release	default: fast (8.3 s)	8.3
 tests/autotest/run_v151_REPARENT_retype_consumer.ps1	weekly	rule slow: 35.7 s >= 20 s	35.7
-tests/autotest/run_v151_RTTI2_generic.ps1	release	default: fast (7.2 s)	7.2
 tests/autotest/run_v151_SERVE_all_dbs.ps1	release	default: fast (7.0 s)	7.0
 tests/autotest/run_v151_STRAY_library_refusals.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_v151_STY_fixes.ps1	release	default: fast (5.2 s)	5.2
@@ -846,7 +844,6 @@ tests/autotest/run_v152_VSTOAST.ps1	weekly	rule node: runs node	0.9
 tests/autotest/run_v152_XCONST_fix.ps1	weekly	rule slow: 35.8 s >= 20 s	35.8
 tests/autotest/run_v1521_INCR18.ps1	weekly	rule slow: 152.2 s >= 20 s	152.2
 tests/autotest/run_v1522_INCRPP_incremental.ps1	weekly	rule slow: 27.1 s >= 20 s	27.1
-tests/autotest/run_v1522_Q5_unit_not_in_dpr_closure.ps1	release	default: fast (10.5 s)	10.5
 tests/autotest/run_v1523_FIXCOMPILE.ps1	release	default: fast (4.4 s)	4.4
 tests/autotest/run_v1523_FIXER2.ps1	release	default: fast (5.4 s)	5.4
 tests/autotest/run_v1523_FIXER2B.ps1	release	default: fast (3.2 s)	3.2
@@ -881,7 +878,6 @@ tests/autotest/run_v155_UPDORM.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_v155_XTABLE.ps1	weekly	rule slow: 50.5 s >= 20 s	50.5
 tests/autotest/run_v156_ANCDFM.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_v156_BKZ.ps1	release	default: fast (4.9 s)	4.9
-tests/autotest/run_v156_CHA1.ps1	release	default: fast (5.3 s)	5.3
 tests/autotest/run_v156_CHB1.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_v156_CONI.ps1	weekly	rule slow: 27.7 s >= 20 s	27.7
 tests/autotest/run_v156_CONQ_e2e.ps1	release	default: fast (14.5 s)	14.5
@@ -917,7 +913,6 @@ tests/autotest/run_v156_GCR3.ps1	release	default: fast (3.8 s)	3.8
 tests/autotest/run_v156_GCS.ps1	release	default: fast (8.2 s)	8.2
 tests/autotest/run_v156_GCW.ps1	release	default: fast (14.6 s)	14.6
 tests/autotest/run_v156_GLYPH.ps1	release	default: fast (16.0 s)	16.0
-tests/autotest/run_v156_HB4.ps1	release	default: fast (10.3 s)	10.3
 tests/autotest/run_v156_IDXU.ps1	release	default: fast (8.1 s)	8.1
 tests/autotest/run_v156_LEAKFP.ps1	release	default: fast (10.3 s)	10.3
 tests/autotest/run_v156_LIN1.ps1	release	default: fast (4.1 s)	4.1
@@ -954,7 +949,6 @@ tests/autotest/run_v158_viewer_driver.ps1	release	default: fast (19.3 s)	19.3
 tests/autotest/run_v158_viewer.ps1	weekly	rule node: runs node	2.9
 tests/autotest/run_v159_LINTCLI.ps1	weekly	rule slow: 40.8 s >= 20 s	40.8
 tests/autotest/run_v159_RESOLVE_purity_chain.ps1	release	default: fast (4.7 s)	4.7
-tests/autotest/run_v159_USESFIX.ps1	release	default: fast (6.9 s)	6.9
 tests/autotest/run_v160_fp_noise.ps1	release	default: fast (7.7 s)	7.7
 tests/autotest/run_v160_fp_orm3.ps1	release	default: fast (6.1 s)	6.1
 tests/autotest/run_v160_FRAME_gridmodel.ps1	release	default: fast (4.3 s)	4.3
@@ -1336,7 +1330,6 @@ tests/autotest/run_v152_BK-TTFINISH.ps1	release	default: fast (10.2 s)	10.2
 tests/autotest/run_v152_TTFINISH_prepare_queries.ps1	release	default: fast (7.9 s)	7.9
 tests/autotest/run_rule_cache_warm_background.ps1	weekly	rule slow: 20.1 s >= 20 s	20.1
 tests/autotest/run_v152_GENPAIMPL_cli.ps1	release	default: fast (6.8 s)	6.8
-tests/autotest/run_proptree_output_speed.ps1	release	default: fast (13.5 s)	13.5
 tests/autotest/run_exception_unit_writer.ps1	weekly	rule slow: 21.4 s >= 20 s	21.4
 tests/autotest/run_lsp_proxy_bits_guard.ps1	release	default: fast (15.4 s)	15.4
 tests/autotest/run_lsp_proxy_byte_identity_guard.ps1	release	default: fast (9.2 s)	9.2

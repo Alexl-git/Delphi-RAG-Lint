@@ -1,0 +1,41 @@
+autotest__run_pp_declared_no_library	library DB built	TDLT170jPpDeclaredNoLibraryTest.T1PpDeclaredCheck	exe	check-for-check
+autotest__run_pp_declared_no_library	<*> index exit 0	TDLT170jPpDeclaredNoLibraryTest.T1PpDeclaredCheck	exe	check-for-check
+autotest__run_pp_declared_no_library	1 no library, shape A takes THEN	TDLT170jPpDeclaredNoLibraryTest.T1PpDeclaredCheck	exe	check-for-check
+autotest__run_pp_declared_no_library	1 no library, shape B takes ELSE (consistent with A)	TDLT170jPpDeclaredNoLibraryTest.T1PpDeclaredCheck	exe	check-for-check
+autotest__run_pp_declared_no_library	1 no library, shape C keeps its only branch	TDLT170jPpDeclaredNoLibraryTest.T1PpDeclaredCheck	exe	check-for-check
+autotest__run_pp_declared_no_library	1 same-file constant still answered	TDLT170jPpDeclaredNoLibraryTest.T1PpDeclaredCheck	exe	check-for-check
+autotest__run_pp_declared_no_library	1 a BARE unknown name stays False	TDLT170jPpDeclaredNoLibraryTest.T1PpDeclaredCheck	exe	check-for-check
+autotest__run_pp_declared_no_library	2 --library-db none: same branches as no library	TDLT170jPpDeclaredNoLibraryTest.T1PpDeclaredCheck	exe	check-for-check
+autotest__run_pp_declared_no_library	3 CONTROL library: shape A takes ELSE	TDLT170jPpDeclaredNoLibraryTest.T1PpDeclaredCheck	exe	check-for-check
+autotest__run_pp_declared_no_library	3 CONTROL library: shape B takes THEN	TDLT170jPpDeclaredNoLibraryTest.T1PpDeclaredCheck	exe	check-for-check
+autotest__run_pp_declared_no_library	3 CONTROL library: shape C is dropped	TDLT170jPpDeclaredNoLibraryTest.T1PpDeclaredCheck	exe	check-for-check
+autotest__run_pp_declared_no_library	3 CONTROL library: a library symbol is declared	TDLT170jPpDeclaredNoLibraryTest.T1PpDeclaredCheck	exe	check-for-check
+autotest__run_pp_declared_no_library	4 CONTROL target 12, no library: shape A takes ELSE	TDLT170jPpDeclaredNoLibraryTest.T1PpDeclaredCheck	exe	check-for-check
+autotest__run_pp_declared_no_library	4 CONTROL target 12, no library: shape B takes THEN	TDLT170jPpDeclaredNoLibraryTest.T1PpDeclaredCheck	exe	check-for-check
+autotest__run_pp_declared_no_library	5 no library: pp-unresolved-if names the assumption	TDLT170jPpDeclaredNoLibraryTest.T1PpDeclaredCheck	exe	check-for-check
+autotest__run_pp_declared_no_library	5 CONTROL the bare unknown keeps its "cannot resolve" hint	TDLT170jPpDeclaredNoLibraryTest.T1PpDeclaredCheck	exe	check-for-check
+autotest__run_pp_declared_no_library	5 CONTROL library: no assumption reported	TDLT170jPpDeclaredNoLibraryTest.T1PpDeclaredCheck	exe	check-for-check
+autotest__run_pp_declared_no_library	5 CONTROL library: the rule is on (bare hint fires)	TDLT170jPpDeclaredNoLibraryTest.T1PpDeclaredCheck	exe	check-for-check
+autotest__run_v159_USESFIX	R: dry run MOVES AppMain (relative --project)	TDLT170jV159UsesfixTest.T1UsesfixCheck	exe	check-for-check
+autotest__run_v159_USESFIX	R: no F2613 / skip line for AppMain	TDLT170jV159UsesfixTest.T1UsesfixCheck	exe	check-for-check
+autotest__run_v159_USESFIX	R: --apply reports 1 move	TDLT170jV159UsesfixTest.T1UsesfixCheck	exe	check-for-check
+autotest__run_v159_USESFIX	R: AppMain is in the implementation uses	TDLT170jV159UsesfixTest.T1UsesfixCheck	exe	check-for-check
+autotest__run_v159_USESFIX	R: the copy BUILDS with dcc64 (Shop.exe written)	TDLT170jV159UsesfixTest.T1UsesfixCheck	exe	check-for-check
+autotest__run_v159_USESFIX	R: the built Shop.exe runs	TDLT170jV159UsesfixTest.T1UsesfixCheck	exe	check-for-check
+autotest__run_v159_USESFIX	N: the move is skipped	TDLT170jV159UsesfixTest.T1UsesfixCheck	exe	check-for-check
+autotest__run_v159_USESFIX	N: the reason is the verify, with the compiler E2003 (not F2613)	TDLT170jV159UsesfixTest.T1UsesfixCheck	exe	check-for-check
+autotest__run_v159_USESFIX	N: --apply left Orders.pas byte-identical	TDLT170jV159UsesfixTest.T1UsesfixCheck	exe	check-for-check
+autotest__run_v1522_Q5_unit_not_in_dpr_closure	T1 UDeep (transitive, own root) reported	TDLT170jUnitNotInDprClosureTest.T1UnitNotInDprCheck	exe	check-for-check
+autotest__run_v1522_Q5_unit_not_in_dpr_closure	T2 UMid (own root) reported	TDLT170jUnitNotInDprClosureTest.T1UnitNotInDprCheck	exe	check-for-check
+autotest__run_v1522_Q5_unit_not_in_dpr_closure	T3 UShared (outside root, not library) reported once	TDLT170jUnitNotInDprClosureTest.T1UnitNotInDprCheck	exe	check-for-check
+autotest__run_v1522_Q5_unit_not_in_dpr_closure	L1 UVendor (library include root) NOT reported	TDLT170jUnitNotInDprClosureTest.T1UnitNotInDprCheck	exe	check-for-check
+autotest__run_v1522_Q5_unit_not_in_dpr_closure	P1 positive control: no include -> UVendor reported	TDLT170jUnitNotInDprClosureTest.T1UnitNotInDprCheck	exe	check-for-check
+autotest__run_v1522_Q5_unit_not_in_dpr_closure	P2 positive control: --disable -> nothing	TDLT170jUnitNotInDprClosureTest.T1UnitNotInDprCheck	exe	check-for-check
+autotest__run_v1522_Q5_unit_not_in_dpr_closure	T4 lint-all --db, no --project (project inferred): UShared reported once	TDLT170jUnitNotInDprClosureTest.T1UnitNotInDprCheck	exe	check-for-check
+autotest__run_v1522_Q5_unit_not_in_dpr_closure	T4 POSITIVE CONTROL: the inferred run reports the own-root UDeep too	TDLT170jUnitNotInDprClosureTest.T1UnitNotInDprCheck	exe	check-for-check
+autotest__run_v1522_Q5_unit_not_in_dpr_closure	L4 lint-all --db, no --project: UVendor (library) NOT reported	TDLT170jUnitNotInDprClosureTest.T1UnitNotInDprCheck	exe	check-for-check
+autotest__run_v1522_Q5_unit_not_in_dpr_closure	T5 lint --project (project-level run): UShared reported once	TDLT170jUnitNotInDprClosureTest.T1UnitNotInDprCheck	exe	check-for-check
+autotest__run_v1522_Q5_unit_not_in_dpr_closure	L5 lint --project: UVendor (library) NOT reported	TDLT170jUnitNotInDprClosureTest.T1UnitNotInDprCheck	exe	check-for-check
+autotest__run_v1522_Q5_unit_not_in_dpr_closure	T6 index --project report names UShared once	TDLT170jUnitNotInDprClosureTest.T1UnitNotInDprCheck	exe	check-for-check
+autotest__run_v1522_Q5_unit_not_in_dpr_closure	L6 index --project report does not name UVendor (library)	TDLT170jUnitNotInDprClosureTest.T1UnitNotInDprCheck	exe	check-for-check
+autotest__run_v1522_Q5_unit_not_in_dpr_closure	index exit 0	TDLT170jUnitNotInDprClosureTest.T1UnitNotInDprCheck	exe	skip-arm

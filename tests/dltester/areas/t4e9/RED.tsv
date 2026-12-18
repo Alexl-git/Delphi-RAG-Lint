@@ -1,0 +1,1 @@
+TDLT4e9Rtti2GenericTest.TT4e9Rtti2GenericCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [project index exits 0 failed: exit 1] (8 of 9 cases of the fixture red)

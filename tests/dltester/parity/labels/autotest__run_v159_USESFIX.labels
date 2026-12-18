@@ -1,0 +1,9 @@
+R: dry run MOVES AppMain (relative --project)	static+runtime	1	
+R: no F2613 / skip line for AppMain	static+runtime	1	
+R: --apply reports 1 move	static+runtime	1	
+R: AppMain is in the implementation uses	static+runtime	1	
+R: the copy BUILDS with dcc64 (Shop.exe written)	static+runtime	1	
+R: the built Shop.exe runs	static+runtime	1	
+N: the move is skipped	static+runtime	1	
+N: the reason is the verify, with the compiler E2003 (not F2613)	static+runtime	1	
+N: --apply left Orders.pas byte-identical	static+runtime	1	
