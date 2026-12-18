@@ -1,0 +1,12 @@
+G70a catalogue: implicit-package-import exists, default ON	static+runtime	1	
+G70b wiki row exists	static+runtime	1	
+G70c wiki does not call a catalogue rule refused	static+runtime	1	
+index exit 0	static	1	SKIP-ARM not printed in the seed run
+G61a positive control: UDeadUnit fires	static+runtime	1	
+G61b UConfig (DI registrar, nothing uses it) silent	static+runtime	1	
+G61c UUsed / UFoo / UChain silent	static+runtime	1	
+G61d positive control: --disable silences the rule	static+runtime	1	
+G64a RS-TRIGGER-1 (free function or-accumulator) fires	static+runtime	1	
+G64c RS-CONTROL-3 (and-accumulator over a fetch, FP-ORM3C) silent	static+runtime	1	
+G64b RS-TRIGGER-2 (method writing a field) fires	static+runtime	1	
+G64e positive control: --disable silences the rule	static+runtime	1	

@@ -1345,3 +1345,10 @@ autotest__run_proptree_ancestor_climb	e8ec05f98	PASS	PASS	exe
 autotest__run_prop_access_migrate	e8ec05f98	PASS	PASS	exe
 autotest__run_purity_emit	e8ec05f98	PASS	PASS	exe
 autotest__run_mcp_neighbors_graph_export	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_RF2_swallow_service_hint	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_RULESS	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_TAINT2	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_TSN	e8ec05f98	PASS	PASS	exe
+autotest__run_v158_RC_worktree_peers	e8ec05f98	PASS	PASS	exe
+autotest__run_v158_INT_stage_resume_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_VCS1	e8ec05f98	PASS	PASS	exe

@@ -1,0 +1,4 @@
+service fixture still fires (1 finding)	static+runtime	1	
+VCL fixture still fires (1 finding)	static+runtime	1	
+service message carries the log-file + EurekaLog hint	static+runtime	1	
+VCL message has NO hint	static+runtime	1	

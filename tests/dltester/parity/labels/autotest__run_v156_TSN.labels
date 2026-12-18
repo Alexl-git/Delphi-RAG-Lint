@@ -1,0 +1,39 @@
+setup: repo restore builds the repository file	static+runtime	1	
+setup: index --project exits 0	static+runtime	1	
+setup: the project with no repository indexes	static+runtime	1	
+N-A1 query --name NAME: two repo-field rows CUSTOMERS.NAME, SUPPLIERS.NAME, place repository, id 0, file = the repository file	static+runtime	1	
+N-A2 every symbol row has place project; at least one symbol row (the form member Name)	static+runtime	1	
+N-A3 order: project rows before repository rows	static+runtime	1	
+N-A4 query --name CUSTOMERS: one repo-table row, place repository	static+runtime	1	
+N-A5 a dotted --name is TABLE.FIELD, case-insensitive: one repo-field row	static+runtime	1	
+N-B1 text: the header and the rule line are as before	static+runtime	1	
+N-B2 text: every symbol line is `<kind> <name> <qname> ...` and ends in " place=project"; repository lines start with repo-field	static+runtime	1	
+N-B3 text: the count line is as before and counts the repository rows	static+runtime	1	
+N-B4 text: with the place token removed each project line is a pre-1.56 line (anchored regex)	static+runtime	1	
+N-C1 --place project: no repository row, the symbol rows stay	static+runtime	1	
+N-C2 --place repository: only repository rows, exit 0	static+runtime	1	
+N-C3 --place bogus: exit 2 and the usage line	static+runtime	1	
+N-C4 --place library with no library index: exit 1, no row	static+runtime	1	
+N-D1 stderr: "repository: copy from <when> of <path>" when a repository row is printed	static+runtime	1	
+N-D2 stderr: "library: not configured" (no library index resolved); stdout stays one JSON document	static+runtime	1	
+N-D3 --place project: no repository and no library note	static+runtime	1	
+N-D4 stderr: "repository: not configured" for the project with no repository; no repository row	static+runtime	1	
+N-D5 with a library index: its rows carry place library, after the project rows; no "library: not configured"	static+runtime	1	
+N-D6 --place project with a library index: no library row	static+runtime	1	
+N-D7 stderr: a repository file touched after the copy = the stale note with the refresh command	static+runtime	1	
+T-A1 query --text "Customer name": a repository row (source repo, kind caption, place repository, file = repository file, line 0, enclosing CUSTOMERS.NAME)	static+runtime	1	
+T-A2 a .pas literal row has place project; --source pas has no repository row	static+runtime	1	
+T-A3 --place project drops the repository text rows	static+runtime	1	
+T-A4 --place bogus: exit 2	static+runtime	1	
+T-A5 text line: <file>:0:0 [repo/caption] <text> -> CUSTOMERS.NAME place=repository	static+runtime	1	
+T-A6 the count line is as before	static+runtime	1	
+F-A1 find-unit --json: the edit carries place project	static+runtime	1	
+F-A2 find-unit text: the Dry run line is as before plus " place=project"	static+runtime	1	
+F-A3 find-unit prints no repository note (a repository declares no unit)	static+runtime	1	
+F-A4 --place repository: nothing declares the unit there, exit 1	static+runtime	1	
+F-A5 --place bogus: exit 2	static+runtime	1	
+W1-4a query --name --quiet: no repository / library note on stderr; stdout stays one JSON document with rows	static+runtime	1	
+W1-4b query --text --quiet: no repository / library note on stderr	static+runtime	1	
+W1-4c query --name --quiet on a project with no repository: no "repository: not configured"	static+runtime	1	
+W1-4d find-unit --quiet: no "library: not configured" on stderr; the Dry run line is unchanged	static+runtime	1	
+W1-4e control: without --quiet the notes are still printed	static+runtime	1	

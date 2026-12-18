@@ -5,3 +5,63 @@ autotest__run_v156_RF1	THoldDiff (equal text, named leaf differs) still fires an
 autotest__run_v156_RF1	THoldSame (named leaf identical) fires and says identical, not NOT compared	TDLT2m1Rf1Test.M1Rf1Check	exe	check-for-check
 autotest__run_v156_RF1	THoldGone (named type no project unit declares) is identical since v161 NITS	TDLT2m1Rf1Test.M1Rf1Check	exe	check-for-check
 autotest__run_v156_RF1	TRecHold (record bodies equal) is identical since 1.69 EXT-FP	TDLT2m1Rf1Test.M1Rf1Check	exe	check-for-check
+autotest__run_v156_RF2_swallow_service_hint	service fixture still fires (1 finding)	TDLT2m1Rf2SwallowServiceHintTest.M1Rf2SwallowServiceHintCheck	exe	check-for-check
+autotest__run_v156_RF2_swallow_service_hint	VCL fixture still fires (1 finding)	TDLT2m1Rf2SwallowServiceHintTest.M1Rf2SwallowServiceHintCheck	exe	check-for-check
+autotest__run_v156_RF2_swallow_service_hint	service message carries the log-file + EurekaLog hint	TDLT2m1Rf2SwallowServiceHintTest.M1Rf2SwallowServiceHintCheck	exe	check-for-check
+autotest__run_v156_RF2_swallow_service_hint	VCL message has NO hint	TDLT2m1Rf2SwallowServiceHintTest.M1Rf2SwallowServiceHintCheck	exe	check-for-check
+autotest__run_v156_RULESS	G70a catalogue: implicit-package-import exists, default ON	TDLT2m1RulessTest.M1RulessCheck	exe	check-for-check
+autotest__run_v156_RULESS	G70b wiki row exists	TDLT2m1RulessTest.M1RulessCheck	exe	check-for-check
+autotest__run_v156_RULESS	G70c wiki does not call a catalogue rule refused	TDLT2m1RulessTest.M1RulessCheck	exe	check-for-check
+autotest__run_v156_RULESS	G61a positive control: UDeadUnit fires	TDLT2m1RulessTest.M1RulessCheck	exe	check-for-check
+autotest__run_v156_RULESS	G61b UConfig (DI registrar, nothing uses it) silent	TDLT2m1RulessTest.M1RulessCheck	exe	check-for-check
+autotest__run_v156_RULESS	G61c UUsed / UFoo / UChain silent	TDLT2m1RulessTest.M1RulessCheck	exe	check-for-check
+autotest__run_v156_RULESS	G61d positive control: --disable silences the rule	TDLT2m1RulessTest.M1RulessCheck	exe	check-for-check
+autotest__run_v156_RULESS	G64a RS-TRIGGER-1 (free function or-accumulator) fires	TDLT2m1RulessTest.M1RulessCheck	exe	check-for-check
+autotest__run_v156_RULESS	G64c RS-CONTROL-3 (and-accumulator over a fetch, FP-ORM3C) silent	TDLT2m1RulessTest.M1RulessCheck	exe	check-for-check
+autotest__run_v156_RULESS	G64b RS-TRIGGER-2 (method writing a field) fires	TDLT2m1RulessTest.M1RulessCheck	exe	check-for-check
+autotest__run_v156_RULESS	G64e positive control: --disable silences the rule	TDLT2m1RulessTest.M1RulessCheck	exe	check-for-check
+autotest__run_v156_RULESS	index exit 0	TDLT2m1RulessTest.M1RulessCheck	exe	skip-arm
+autotest__run_v156_TAINT2	positive <*> (<*> line <*>)	TDLT2m1Taint2Test.M1Taint2Check	exe	check-for-check
+autotest__run_v156_TAINT2	negative line <*> (<*>)	TDLT2m1Taint2Test.M1Taint2Check	exe	check-for-check
+autotest__run_v156_TAINT2	exactly the seven positives	TDLT2m1Taint2Test.M1Taint2Check	exe	check-for-check
+autotest__run_v156_TAINT2	taint-log is OFF by default	TDLT2m1Taint2Test.M1Taint2Check	exe	check-for-check
+autotest__run_v156_TAINT2	default run keeps the six ON findings	TDLT2m1Taint2Test.M1Taint2Check	exe	check-for-check
+autotest__run_v156_TSN	setup: repo restore builds the repository file	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	setup: index --project exits 0	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	setup: the project with no repository indexes	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	N-A1 query --name NAME: two repo-field rows CUSTOMERS.NAME, SUPPLIERS.NAME, place repository, id 0, file = the repository file	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	N-A2 every symbol row has place project; at least one symbol row (the form member Name)	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	N-A3 order: project rows before repository rows	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	N-A4 query --name CUSTOMERS: one repo-table row, place repository	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	N-A5 a dotted --name is TABLE.FIELD, case-insensitive: one repo-field row	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	N-B1 text: the header and the rule line are as before	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	N-B2 text: every symbol line is `<kind> <name> <qname> ...` and ends in " place=project"; repository lines start with repo-field	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	N-B3 text: the count line is as before and counts the repository rows	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	N-B4 text: with the place token removed each project line is a pre-1.56 line (anchored regex)	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	N-C1 --place project: no repository row, the symbol rows stay	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	N-C2 --place repository: only repository rows, exit 0	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	N-C3 --place bogus: exit 2 and the usage line	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	N-C4 --place library with no library index: exit 1, no row	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	N-D1 stderr: "repository: copy from <when> of <path>" when a repository row is printed	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	N-D2 stderr: "library: not configured" (no library index resolved); stdout stays one JSON document	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	N-D3 --place project: no repository and no library note	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	N-D4 stderr: "repository: not configured" for the project with no repository; no repository row	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	N-D5 with a library index: its rows carry place library, after the project rows; no "library: not configured"	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	N-D6 --place project with a library index: no library row	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	N-D7 stderr: a repository file touched after the copy = the stale note with the refresh command	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	T-A1 query --text "Customer name": a repository row (source repo, kind caption, place repository, file = repository file, line 0, enclosing CUSTOMERS.NAME)	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	T-A2 a .pas literal row has place project; --source pas has no repository row	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	T-A3 --place project drops the repository text rows	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	T-A4 --place bogus: exit 2	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	T-A5 text line: <file>:0:0 [repo/caption] <text> -> CUSTOMERS.NAME place=repository	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	T-A6 the count line is as before	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	F-A1 find-unit --json: the edit carries place project	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	F-A2 find-unit text: the Dry run line is as before plus " place=project"	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	F-A3 find-unit prints no repository note (a repository declares no unit)	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	F-A4 --place repository: nothing declares the unit there, exit 1	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	F-A5 --place bogus: exit 2	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	W1-4a query --name --quiet: no repository / library note on stderr; stdout stays one JSON document with rows	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	W1-4b query --text --quiet: no repository / library note on stderr	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	W1-4c query --name --quiet on a project with no repository: no "repository: not configured"	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	W1-4d find-unit --quiet: no "library: not configured" on stderr; the Dry run line is unchanged	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check
+autotest__run_v156_TSN	W1-4e control: without --quiet the notes are still printed	TDLT2m1TsnTest.M1TsnCheck	exe	check-for-check

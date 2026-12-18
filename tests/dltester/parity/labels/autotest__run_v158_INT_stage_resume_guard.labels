@@ -1,0 +1,3 @@
+# autotest__run_v158_INT_stage_resume_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\TESTCONVBY\scratch\area-t2n1\logs\tests__autotest__run_v158_INT_stage_resume_guard.ps1.log
+resume on recovery path only	runtime	1	
+positive control (mutant fails)	runtime	1
