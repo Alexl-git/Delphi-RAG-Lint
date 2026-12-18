@@ -1317,3 +1317,4 @@ autotest__run_v161_fp_with	e8ec05f98	PASS	PASS	exe
 autotest__run_v161_LINTSCOPE	e8ec05f98	PASS	PASS	exe
 autotest__run_v161_NORETURN	e8ec05f98	PASS	PASS	exe
 autotest__run_v161_perf_heavy_init	e8ec05f98	PASS	PASS	exe
+autotest__run_v167_TAILS167_LINT	e8ec05f98	PASS	PASS	exe

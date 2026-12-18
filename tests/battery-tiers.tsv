@@ -561,7 +561,6 @@ tests/autotest/run_v167_PIPEMOD_host.ps1	weekly	rule slow: 31.1 s >= 20 s	31.1
 tests/autotest/run_v167_RCF1.ps1	weekly	rule slow: 194.1 s >= 20 s	194.1
 tests/autotest/run_v167_RCF2.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_RCF3.ps1	weekly	rule slow: 181.4 s >= 20 s	181.4
-tests/autotest/run_v167_TAILS167_LINT.ps1	weekly	rule slow: 80.6 s >= 20 s	80.6
 tests/autotest/run_v167_TT2.ps1	release	default: fast (10.8 s)	10.8
 tests/autotest/run_v168_STORE2_golden.ps1	weekly	rule slow: 108.4 s >= 20 s	108.4
 tests/autotest/run_verify_index_guard.ps1	release	default: fast (6.6 s)	6.6
@@ -789,7 +788,6 @@ tests/autotest/run_v165_S2a_sonar2.ps1	release	default: fast (6.5 s)	6.5
 tests/autotest/run_v165_S2b_divzflow.ps1	release	default: fast (5.5 s)	5.5
 tests/autotest/run_v165_di_captive.ps1	release	default: fast (8.7 s)	8.7
 tests/autotest/run_v165_enumrules.ps1	release	default: fast (13.6 s)	13.6
-tests/autotest/run_vm_polish_guard.ps1	release	default: fast (4.6 s)	4.6
 tests/autotest/run_battery_logcount_guard.ps1	release	default: fast (0.8 s)	0.8
 tests/autotest/run_battery_pwsh7_guard.ps1	release	default: fast (9.1 s)	9.1
 tests/autotest/run_convert_glyph_strip.ps1	release	default: fast (19.0 s)	19.0
@@ -812,7 +810,6 @@ tests/autotest/run_v165_ORMTC_enum_bytetag.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_v165_ORMT_A1.ps1	release	default: fast (4.8 s)	4.8
 tests/autotest/run_v165_ORMT_A2.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_v165_ORMT_A3.ps1	release	default: fast (7.3 s)	7.3
-tests/autotest/run_vscode_extension_contract.ps1	weekly	rule node: runs node	1.3
 tests/autotest/run_v152_FIXLIB.ps1	weekly	rule realdb: needs a real project or library DB	68.6
 tests/autotest/run_v152_BK-TOOLING.ps1	weekly	rule slow: 55.3 s >= 20 s	55.3
 tests/autotest/run_v152_BK-TTFINISH.ps1	release	default: fast (10.2 s)	10.2
