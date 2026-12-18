@@ -288,3 +288,21 @@ autotest__run_v160_FRWRITE	F9 the layout view: QTY has its layout item in the ne
 autotest__run_v160_FRWRITE	F10 (1.62) the column the repository places in no band (NOTE) is placed in band 0 after the last column, has a band and is shown	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
 autotest__run_v160_FRWRITE	F10b control (the DevExpress fact): the same column with its Position lines taken out (as 1.61 wrote it) loads with no band and is not shown	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
 autotest__run_v160_FRWRITE	P11 the form with the property changes compiles and loads: tvOrdersQTY caption Qty (was Quantity), DBGrid1 item 0 title Id	TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck	exe	check-for-check
+autotest__run_v166_RG_C_legacy	P RegenProcTests <*>	TDLT4e3V166RgCLegacyTest.T4e3V166RgCLegacyCheck	exe	check-for-check
+autotest__run_v166_RG_C_legacy	P RegenProcTests whole run fail=0	TDLT4e3V166RgCLegacyTest.T4e3V166RgCLegacyCheck	exe	check-for-check
+autotest__run_v166_RG_C_legacy	U0 fixture holds 6 legacy UDFs (no vacuous pass)	TDLT4e3V166RgCLegacyTest.T4e3V166RgCLegacyCheck	exe	check-for-check
+autotest__run_v166_RG_C_legacy	E0 fixture holds a zero-length NOT NULL BLOB (no vacuous pass)	TDLT4e3V166RgCLegacyTest.T4e3V166RgCLegacyCheck	exe	check-for-check
+autotest__run_v166_RG_C_legacy	U1 seed-fb on the UDF fixture	TDLT4e3V166RgCLegacyTest.T4e3V166RgCLegacyCheck	exe	check-for-check
+autotest__run_v166_RG_C_legacy	U2 regen-plan	TDLT4e3V166RgCLegacyTest.T4e3V166RgCLegacyCheck	exe	check-for-check
+autotest__run_v166_RG_C_legacy	U3 70-procedural.sql declares the legacy UDFs	TDLT4e3V166RgCLegacyTest.T4e3V166RgCLegacyCheck	exe	check-for-check
+autotest__run_v166_RG_C_legacy	U4 regen-build --apply exit 0 (built and verified)	TDLT4e3V166RgCLegacyTest.T4e3V166RgCLegacyCheck	exe	check-for-check
+autotest__run_v166_RG_C_legacy	U5 target RDB$FUNCTION_ARGUMENTS shape equals the source (isql)	TDLT4e3V166RgCLegacyTest.T4e3V166RgCLegacyCheck	exe	check-for-check
+autotest__run_v166_RG_C_legacy	E1 zero-length BLOB / string values stay zero-length, NULL stays NULL (isql)	TDLT4e3V166RgCLegacyTest.T4e3V166RgCLegacyCheck	exe	check-for-check
+autotest__run_v166_RG_C_legacy	U6 regen-verify on its own: exit 0	TDLT4e3V166RgCLegacyTest.T4e3V166RgCLegacyCheck	exe	check-for-check
+autotest__run_v166_RG_C_legacy	E2 POSITIVE CONTROL: the comparison reports a NULL-ed empty BLOB as different	TDLT4e3V166RgCLegacyTest.T4e3V166RgCLegacyCheck	exe	check-for-check
+autotest__run_v166_RG_C_legacy	U7 the source content is unchanged (UDF and BLOB shapes before = after)	TDLT4e3V166RgCLegacyTest.T4e3V166RgCLegacyCheck	exe	check-for-check
+autotest__run_v166_RG_C_legacy	D1 seed-fb refuses a dialect 1 database with the plain reason	TDLT4e3V166RgCLegacyTest.T4e3V166RgCLegacyCheck	exe	check-for-check
+autotest__run_v166_RG_C_legacy	D2 regen-plan refuses a dialect 1 source with the plain reason	TDLT4e3V166RgCLegacyTest.T4e3V166RgCLegacyCheck	exe	check-for-check
+autotest__run_v166_RG_C_legacy	D3 POSITIVE CONTROL: the dialect 3 twin is NOT refused	TDLT4e3V166RgCLegacyTest.T4e3V166RgCLegacyCheck	exe	check-for-check
+autotest__run_v166_RG_C_legacy	D4 regen-build refuses a dialect 1 source with the plain reason (exit 2)	TDLT4e3V166RgCLegacyTest.T4e3V166RgCLegacyCheck	exe	check-for-check
+autotest__run_v166_RG_C_legacy	D5 regen-build created no target for the dialect 1 source	TDLT4e3V166RgCLegacyTest.T4e3V166RgCLegacyCheck	exe	check-for-check

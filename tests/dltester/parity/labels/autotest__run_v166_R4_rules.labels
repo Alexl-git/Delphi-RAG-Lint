@@ -1,0 +1,7 @@
+<*> indexed	static+runtime	4	
+fires <*>	static+runtime	26	
+<*> <*> silent elsewhere (<*> FIRE line(s))	static+runtime	32	
+<*> plain lint-all (ON by default) reports exactly the <*> FIRE lines	static+runtime	28	
+<*> plain lint-all keeps the OFF rule <*> silent	static+runtime	4	
+<*> has firing controls (positive control)	static+runtime	8	
+rules lists <*> (<*>, <*>, enabled=<*>)	static+runtime	8	

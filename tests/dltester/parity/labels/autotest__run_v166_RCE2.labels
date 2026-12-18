@@ -1,0 +1,5 @@
+<*> has firing controls	static+runtime	5	
+fires <*>	static+runtime	11	
+<*> is silent elsewhere (the near-miss and good control cases included)	static+runtime	5	
+<*> is silent in a plain lint-all (OFF by default)	static+runtime	5	
+rules lists <*> as <*> <*>, default_enabled=false	static+runtime	5	

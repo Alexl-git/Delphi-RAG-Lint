@@ -21,7 +21,7 @@ run_heritage_test.ps1 -> DLT.Fix.Heritage
 run_typeaware_test.ps1 -> DLT.Fix.TypeAware
 run_typecat_test.ps1 -> DLT.Fix.TypeCat
 run_virtctor_test.ps1 -> DLT.Fix.VirtCtor
-run_v167_AUTOFIX_FIX_dcc.ps1 -> DLT.Fix.V167AutofixDcc
+run_v167_AUTOFIX_FIX_dcc.ps1 -> DLT.Fix.V167AutofixDcc DELETED 1.70 TESTCONVCF (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 0 of 12)
 run_v167_RCF2.ps1 -> DLT.Fix.V167Rcf2
 
 SKIPPED

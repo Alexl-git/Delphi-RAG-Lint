@@ -94,3 +94,17 @@ autotest__run_v1511_DOCLINT_missingdoc	R2c+ CONTROL: same-named handler in an un
 autotest__run_v1511_DOCLINT_missingdoc	R7: grouped / var-prefixed tags raise nothing	TDLT4cs6DoclintMissingdocTest.T4cs6Doclint_Check	exe	check-for-check
 autotest__run_v1511_DOCLINT_missingdoc	R7+ CONTROL: true orphan AGone still an error	TDLT4cs6DoclintMissingdocTest.T4cs6Doclint_Check	exe	check-for-check
 autotest__run_v1511_DOCLINT_missingdoc	B20: attribute argument is not a param	TDLT4cs6DoclintMissingdocTest.T4cs6Doclint_Check	exe	check-for-check
+autotest__run_v166_RCE2	<*> has firing controls	TDLT4cs6V166Rce2Test.T4cs6Rce2_Check	exe	check-for-check
+autotest__run_v166_RCE2	fires <*>	TDLT4cs6V166Rce2Test.T4cs6Rce2_Check	exe	check-for-check
+autotest__run_v166_RCE2	<*> is silent elsewhere (the near-miss and good control cases included)	TDLT4cs6V166Rce2Test.T4cs6Rce2_Check	exe	check-for-check
+autotest__run_v166_RCE2	<*> is silent in a plain lint-all (OFF by default)	TDLT4cs6V166Rce2Test.T4cs6Rce2_Check	exe	check-for-check
+autotest__run_v166_RCE2	rules lists <*> as <*> <*>, default_enabled=false	TDLT4cs6V166Rce2Test.T4cs6Rce2_Check	exe	check-for-check
+autotest__run_v166_RCE1	<*> has firing controls	TDLT4cs6V166Rce1Test.T4cs6Rce1_Check	exe	check-for-check
+autotest__run_v166_RCE1	fires <*>	TDLT4cs6V166Rce1Test.T4cs6Rce1_Check	exe	check-for-check
+autotest__run_v166_RCE1	<*> is silent elsewhere (the near-miss and good control cases included)	TDLT4cs6V166Rce1Test.T4cs6Rce1_Check	exe	check-for-check
+autotest__run_v166_RCE1	<*> is silent in a plain lint-all (OFF by default)	TDLT4cs6V166Rce1Test.T4cs6Rce1_Check	exe	check-for-check
+autotest__run_v166_RCE1	<*> fires in a plain lint-all on exactly its FIRE lines (ON by default since 1.67)	TDLT4cs6V166Rce1Test.T4cs6Rce1_Check	exe	check-for-check
+autotest__run_v166_RCE1	rules lists hardcoded-crypto-key as security warning, default_enabled=false	TDLT4cs6V166Rce1Test.T4cs6Rce1_Check	exe	check-for-check
+autotest__run_v166_RCE1	rules lists raise-in-except-without-inner as bug-patterns hint, default_enabled=true	TDLT4cs6V166Rce1Test.T4cs6Rce1_Check	exe	check-for-check
+autotest__run_v166_RCE1	rules lists regex-redos-literal as security warning, default_enabled=false	TDLT4cs6V166Rce1Test.T4cs6Rce1_Check	exe	check-for-check
+autotest__run_v166_RCE1	createprocess-unquoted-path (#19) stays dropped: unsafe-shellexecute owns it	TDLT4cs6V166Rce1Test.T4cs6Rce1_Check	exe	check-for-check

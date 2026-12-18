@@ -1,0 +1,9 @@
+<*> has firing controls	static+runtime	3	
+fires <*>	static+runtime	14	
+<*> is silent elsewhere (the near-miss and good control cases included)	static+runtime	3	
+<*> fires in a plain lint-all on exactly its FIRE lines (ON by default since 1.67)	static+runtime	1	
+<*> is silent in a plain lint-all (OFF by default)	static+runtime	2	
+createprocess-unquoted-path (#19) stays dropped: unsafe-shellexecute owns it	static+runtime	1	
+rules lists hardcoded-crypto-key as security warning, default_enabled=false	runtime	1	
+rules lists raise-in-except-without-inner as bug-patterns hint, default_enabled=true	runtime	1	
+rules lists regex-redos-literal as security warning, default_enabled=false	runtime	1	

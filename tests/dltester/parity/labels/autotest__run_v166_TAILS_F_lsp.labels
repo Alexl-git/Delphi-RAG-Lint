@@ -1,0 +1,2 @@
+control: a real .pas file IS linted (a publishDiagnostics for it, with a drag-lint finding)	static+runtime	1	
+N14 <*>: no lint run (nothing published for it, no 'skipped a lint')	static+runtime	3	

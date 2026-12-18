@@ -1,0 +1,3 @@
+<*>: baseline builds and prints '<*>' (harness positive control)	static+runtime	4	
+<*>: the bytes left by --fix --apply still build	static+runtime	4	
+<*>: ... and print the same '<*>'	static+runtime	4	

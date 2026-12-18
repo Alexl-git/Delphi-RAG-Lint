@@ -1,0 +1,35 @@
+setup: fixture indexed	static+runtime	1	
+L1 list: the five data modules, biggest first, ties by name (dmBig, dmSmall, dmClean, dmRes, dmUi)	static+runtime	1	
+L2 dmSmall sizes: components 11, datasets 8, sources 1, connections 1, updates 1, consumers 3 units + 6 dfm, unused 2	static+runtime	1	
+L3 --all adds the six forms (kind form) and the code holders VmOrders, VmTwin (kind code)	static+runtime	1	
+L4 text: one line per module, dmBig with components 26 and datasets 26	static+runtime	1	
+C1 report VmOrders (no .dfm): kind code, 3 components (2 datasets, 1 data source)	static+runtime	1	
+C2 FMemOrders: code op Open in VmOrders.pas; DataSet assigned in code: FDsOrders := FMemOrders	static+runtime	1	
+C3 unused = FMemSpare only	static+runtime	1	
+C4 consumers: FrmA.pas (uses VmOrders)	static+runtime	1	
+C5 the class TOrdersViewModel names the same holder	static+runtime	1	
+C6 a name that is neither a .dfm nor a data holder still exits 1	static+runtime	1	
+C7 VmTwin: two classes each with FMem, both counted as used (no unused); 2 components	static+runtime	1	
+M1 ask datamodule-map dmSmall exits 0 and writes datamodule_map.csv	static+runtime	1	
+M2 nodes: 11 components, 3 code consumers, 6 .dfm consumers	static+runtime	1	
+M3 edges: FrmB.dfm binds qryShared, qryUsed uses conn, FrmC.pas calls qryCode	static+runtime	1	
+M4 meta: Components 11, Datasets 8, ConsumerUnits 3, ConsumerDfms 6, Unused 2	static+runtime	1	
+M5 the unused components are marked: dsUnused, qryUnused	static+runtime	1	
+M6 unknown module: refused with a reason	static+runtime	1	
+M7 dmUi: link to another module FrmA.conMain drawn as an external node	static+runtime	1	
+W1 usages --rw qryShared: dfm_bindings 3 (FrmA/B/C .dfm), totals.dfm_bindings 3	static+runtime	1	
+W2 usages --rw text: "dfm bindings (3):"	static+runtime	1	
+W3 find-callers qryShared --json: 3 rows of kind dfm_binding	static+runtime	1	
+W4 find-callers text: exit 0 and "dfm bindings: 3 in 3 .dfm file(s)" (no code caller: exit 1 before)	static+runtime	1	
+W5 find-callers --resolved: 3 rows with confidence dfm	static+runtime	1	
+W6 find-callers qryUnused: exit 1, no dfm row (the reader invents nothing)	static+runtime	1	
+W7 find-callers of a routine (Go) carries no dfm row	static+runtime	1	
+R <*> --rule: exactly the <*> FIRE line(s)	static+runtime	4	
+R <*> ON by default: a plain lint-all reports the same lines	static+runtime	4	
+R <*> --disable: 0 (positive control: the --rule run above)	static+runtime	4	
+R <*> catalog: default_enabled, default_severity <*>	static+runtime	4	
+R ui-unit-in-uses stays silent on DmUi "uses FrmA" while datamodule-form-global reports DmUi	static+runtime	1	
+R positive control: with datamodule-form-global disabled, ui-unit-in-uses reports DmUi "uses FrmA"	static+runtime	1	
+R thresholds: datasets 30 silences dmBig; shared 2 adds qryPair (FrmA + FrmB)	static+runtime	1	
+R <*> findings carry severity <*>	static+runtime	4	
+F1 datamodule-form-global on DmUi names the .dfm binding qryUi.Connection = FrmA.conMain	static+runtime	1	

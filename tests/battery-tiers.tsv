@@ -396,22 +396,10 @@ tests/autotest/run_v166_GATE_A_proof.ps1	weekly	rule slow: 24.2 s >= 20 s	24.2
 tests/autotest/run_v166_GATE_B_rename_proof.ps1	weekly	rule slow: 45.9 s >= 20 s	45.9
 tests/autotest/run_v166_ORMT2_B.ps1	release	default: fast (11.8 s)	11.8
 tests/autotest/run_v166_ORMT2_D.ps1	release	default: fast (16.6 s)	16.6
-tests/autotest/run_v166_R4_rules.ps1	weekly	rule slow: 29.9 s >= 20 s	29.9
-tests/autotest/run_v166_R5_noreturn_falls.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_v166_R5_variant_punning.ps1	release	default: fast (7.5 s)	7.5
-tests/autotest/run_v166_RCE1.ps1	release	default: fast (12.0 s)	12.0
-tests/autotest/run_v166_RCE2.ps1	release	default: fast (10.8 s)	10.8
-tests/autotest/run_v166_RG_C_legacy.ps1	weekly	rule slow: 28.9 s >= 20 s	28.9
-tests/autotest/run_v166_TAILS_F_lsp.ps1	weekly	rule slow: 39.9 s >= 20 s	39.9
 tests/autotest/run_v166_TAILS_runner_default_exe.ps1	release	default: fast (6.5 s)	6.5
-tests/autotest/run_v167_AUTOFIX_FIX_dcc.ps1	release	default: fast (no timing on record)	-1.0
-tests/autotest/run_v167_DATAMOD2.ps1	weekly	rule slow: 42.6 s >= 20 s	42.6
 tests/autotest/run_v167_DOTFIX.ps1	release	default: fast (2.5 s)	2.5
-tests/autotest/run_v167_EXTCATCH_UBA1.ps1	release	default: fast (3.9 s)	3.9
 tests/autotest/run_v167_L1_SENTINEL.ps1	release	default: fast (1.0 s)	1.0
-tests/autotest/run_v167_L5_LINTFIX.ps1	weekly	rule slow: 22.1 s >= 20 s	22.1
-tests/autotest/run_v167_MANIFEST_SAFE.ps1	release	default: fast (8.0 s)	8.0
-tests/autotest/run_v167_MARKER_FIX.ps1	weekly	rule slow: 54.4 s >= 20 s	54.4
 tests/autotest/run_v167_PIPEMOD_cancel.ps1	weekly	rule slow: 50.0 s >= 20 s	50.0
 tests/autotest/run_v167_PIPEMOD_fb.ps1	weekly	rule slow: 71.5 s >= 20 s	71.5
 tests/autotest/run_v167_PIPEMOD_host.ps1	weekly	rule slow: 31.1 s >= 20 s	31.1

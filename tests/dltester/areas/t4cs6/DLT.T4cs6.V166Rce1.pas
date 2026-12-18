@@ -30,6 +30,10 @@ type
 
 implementation
 
+// positive-control: hardcoded-crypto-key
+// positive-control: raise-in-except-without-inner
+// positive-control: regex-redos-literal
+
 uses
   DLT.T4cs6.Common;
 

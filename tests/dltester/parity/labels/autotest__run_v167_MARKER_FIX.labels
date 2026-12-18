@@ -1,0 +1,14 @@
+0. sanity: both DBs exist	static+runtime	1	
+0b. control: in A the marker is accounted locally (finding live there): no hint	static+runtime	1	
+R1. --db B --shared-db A (narrowed): marker is NOT stale (live in A)	static+runtime	1	
+R1b. run says it judged the marker	static+runtime	1	
+R2. full run (no --rule): marker is NOT stale	static+runtime	1	
+R6. reverse direction (--db A --shared-db B): no stale hint	static+runtime	1	
+R4. no --shared-db: no stale hint (left unjudged, not called stale)	static+runtime	1	
+R5. header listing ONE project is not shared: peer not consulted, plain stale hint stays (refusal pinned)	static+runtime	1	
+R3. positive control: finding gone everywhere -> hint IS reported	static+runtime	1	
+G3a. dry run lists both projects	static+runtime	1	
+G3b. dry run wrote nothing	static+runtime	1	
+G3c. --apply writes `dl:shared P1, P2`	static+runtime	1	
+G3d. repeat is a no-op (was_added false)	static+runtime	1	
+G3e. single --add-project still works (appends P3)	static+runtime	1	

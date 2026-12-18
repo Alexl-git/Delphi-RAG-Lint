@@ -1,0 +1,72 @@
+autotest__run_v167_L5_LINTFIX	A1. TDirect(TLibComp): Name read GetZName / write SetZName silent (SetName is a library virtual)	TDLT170cfV167L5LintfixTest.T170cfL5_Check	exe	check-for-check
+autotest__run_v167_L5_LINTFIX	A2. TViaMid(TMid(TLibComp)): same property silent through the project parent	TDLT170cfV167L5LintfixTest.T170cfL5_Check	exe	check-for-check
+autotest__run_v167_L5_LINTFIX	A3. positive control: GetCapX of Caption still fires	TDLT170cfV167L5LintfixTest.T170cfL5_Check	exe	check-for-check
+autotest__run_v167_L5_LINTFIX	A4. no library: the exemption cannot be proven, the finding stays (refusal pinned)	TDLT170cfV167L5LintfixTest.T170cfL5_Check	exe	check-for-check
+autotest__run_v167_L5_LINTFIX	A5. lint-all agrees: only GetCapX	TDLT170cfV167L5LintfixTest.T170cfL5_Check	exe	check-for-check
+autotest__run_v167_L5_LINTFIX	B1. else at end of line: the else-value of `Result:= if .. else` is not "discarded"	TDLT170cfV167L5LintfixTest.T170cfL5_Check	exe	check-for-check
+autotest__run_v167_L5_LINTFIX	B2. else at line start: silent	TDLT170cfV167L5LintfixTest.T170cfL5_Check	exe	check-for-check
+autotest__run_v167_L5_LINTFIX	B3. positive control: Twice(6) after an if-STATEMENT `then` fires	TDLT170cfV167L5LintfixTest.T170cfL5_Check	exe	check-for-check
+autotest__run_v167_L5_LINTFIX	B4. positive control: plain Twice(7); fires	TDLT170cfV167L5LintfixTest.T170cfL5_Check	exe	check-for-check
+autotest__run_v167_L5_LINTFIX	C0. sanity: three markers written	TDLT170cfV167L5LintfixTest.T170cfL5_Check	exe	check-for-check
+autotest__run_v167_L5_LINTFIX	C1. lint-all --rule list: live markers of unlisted rules are not called unused	TDLT170cfV167L5LintfixTest.T170cfL5_Check	exe	check-for-check
+autotest__run_v167_L5_LINTFIX	C2. lint-all --rule review-marker-unused alone: same	TDLT170cfV167L5LintfixTest.T170cfL5_Check	exe	check-for-check
+autotest__run_v167_L5_LINTFIX	C3. lint <file> --rule list: same	TDLT170cfV167L5LintfixTest.T170cfL5_Check	exe	check-for-check
+autotest__run_v167_L5_LINTFIX	C4. positive control: the stale unused-parameter marker in U2 IS reported by the narrowed run	TDLT170cfV167L5LintfixTest.T170cfL5_Check	exe	check-for-check
+autotest__run_v167_MARKER_FIX	0. sanity: both DBs exist	TDLT170cfV167MarkerFixTest.T170cfMarker_Check	exe	check-for-check
+autotest__run_v167_MARKER_FIX	0b. control: in A the marker is accounted locally (finding live there): no hint	TDLT170cfV167MarkerFixTest.T170cfMarker_Check	exe	check-for-check
+autotest__run_v167_MARKER_FIX	R1. --db B --shared-db A (narrowed): marker is NOT stale (live in A)	TDLT170cfV167MarkerFixTest.T170cfMarker_Check	exe	check-for-check
+autotest__run_v167_MARKER_FIX	R1b. run says it judged the marker	TDLT170cfV167MarkerFixTest.T170cfMarker_Check	exe	check-for-check
+autotest__run_v167_MARKER_FIX	R2. full run (no --rule): marker is NOT stale	TDLT170cfV167MarkerFixTest.T170cfMarker_Check	exe	check-for-check
+autotest__run_v167_MARKER_FIX	R6. reverse direction (--db A --shared-db B): no stale hint	TDLT170cfV167MarkerFixTest.T170cfMarker_Check	exe	check-for-check
+autotest__run_v167_MARKER_FIX	R4. no --shared-db: no stale hint (left unjudged, not called stale)	TDLT170cfV167MarkerFixTest.T170cfMarker_Check	exe	check-for-check
+autotest__run_v167_MARKER_FIX	R5. header listing ONE project is not shared: peer not consulted, plain stale hint stays (refusal pinned)	TDLT170cfV167MarkerFixTest.T170cfMarker_Check	exe	check-for-check
+autotest__run_v167_MARKER_FIX	R3. positive control: finding gone everywhere -> hint IS reported	TDLT170cfV167MarkerFixTest.T170cfMarker_Check	exe	check-for-check
+autotest__run_v167_MARKER_FIX	G3a. dry run lists both projects	TDLT170cfV167MarkerFixTest.T170cfMarker_Check	exe	check-for-check
+autotest__run_v167_MARKER_FIX	G3b. dry run wrote nothing	TDLT170cfV167MarkerFixTest.T170cfMarker_Check	exe	check-for-check
+autotest__run_v167_MARKER_FIX	G3c. --apply writes `dl:shared P1, P2`	TDLT170cfV167MarkerFixTest.T170cfMarker_Check	exe	check-for-check
+autotest__run_v167_MARKER_FIX	G3d. repeat is a no-op (was_added false)	TDLT170cfV167MarkerFixTest.T170cfMarker_Check	exe	check-for-check
+autotest__run_v167_MARKER_FIX	G3e. single --add-project still works (appends P3)	TDLT170cfV167MarkerFixTest.T170cfMarker_Check	exe	check-for-check
+autotest__run_v166_TAILS_F_lsp	control: a real .pas file IS linted (a publishDiagnostics for it, with a drag-lint finding)	TDLT170cfV166TailsFLspTest.T170cfTailsF_Check	exe	check-for-check
+autotest__run_v166_TAILS_F_lsp	N14 <*>: no lint run (nothing published for it, no 'skipped a lint')	TDLT170cfV166TailsFLspTest.T170cfTailsF_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	setup: fixture indexed	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	L1 list: the five data modules, biggest first, ties by name (dmBig, dmSmall, dmClean, dmRes, dmUi)	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	L2 dmSmall sizes: components 11, datasets 8, sources 1, connections 1, updates 1, consumers 3 units + 6 dfm, unused 2	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	L3 --all adds the six forms (kind form) and the code holders VmOrders, VmTwin (kind code)	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	L4 text: one line per module, dmBig with components 26 and datasets 26	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	C1 report VmOrders (no .dfm): kind code, 3 components (2 datasets, 1 data source)	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	C2 FMemOrders: code op Open in VmOrders.pas; DataSet assigned in code: FDsOrders := FMemOrders	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	C3 unused = FMemSpare only	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	C4 consumers: FrmA.pas (uses VmOrders)	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	C5 the class TOrdersViewModel names the same holder	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	C6 a name that is neither a .dfm nor a data holder still exits 1	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	C7 VmTwin: two classes each with FMem, both counted as used (no unused); 2 components	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	M1 ask datamodule-map dmSmall exits 0 and writes datamodule_map.csv	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	M2 nodes: 11 components, 3 code consumers, 6 .dfm consumers	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	M3 edges: FrmB.dfm binds qryShared, qryUsed uses conn, FrmC.pas calls qryCode	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	M4 meta: Components 11, Datasets 8, ConsumerUnits 3, ConsumerDfms 6, Unused 2	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	M5 the unused components are marked: dsUnused, qryUnused	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	M6 unknown module: refused with a reason	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	M7 dmUi: link to another module FrmA.conMain drawn as an external node	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	W1 usages --rw qryShared: dfm_bindings 3 (FrmA/B/C .dfm), totals.dfm_bindings 3	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	W2 usages --rw text: "dfm bindings (3):"	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	W3 find-callers qryShared --json: 3 rows of kind dfm_binding	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	W4 find-callers text: exit 0 and "dfm bindings: 3 in 3 .dfm file(s)" (no code caller: exit 1 before)	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	W5 find-callers --resolved: 3 rows with confidence dfm	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	W6 find-callers qryUnused: exit 1, no dfm row (the reader invents nothing)	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	W7 find-callers of a routine (Go) carries no dfm row	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	R <*> --rule: exactly the <*> FIRE line(s)	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	R <*> ON by default: a plain lint-all reports the same lines	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	R <*> --disable: 0 (positive control: the --rule run above)	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	R <*> catalog: default_enabled, default_severity <*>	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	R ui-unit-in-uses stays silent on DmUi "uses FrmA" while datamodule-form-global reports DmUi	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	R positive control: with datamodule-form-global disabled, ui-unit-in-uses reports DmUi "uses FrmA"	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	R thresholds: datasets 30 silences dmBig; shared 2 adds qryPair (FrmA + FrmB)	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	R <*> findings carry severity <*>	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v167_DATAMOD2	F1 datamodule-form-global on DmUi names the .dfm binding qryUi.Connection = FrmA.conMain	TDLT170cfV167Datamod2Test.T170cfDm2_Check	exe	check-for-check
+autotest__run_v166_R4_rules	<*> indexed	TDLT170cfV166R4RulesTest.T170cfR4_Check	exe	check-for-check
+autotest__run_v166_R4_rules	fires <*>	TDLT170cfV166R4RulesTest.T170cfR4_Check	exe	check-for-check
+autotest__run_v166_R4_rules	<*> <*> silent elsewhere (<*> FIRE line(s))	TDLT170cfV166R4RulesTest.T170cfR4_Check	exe	check-for-check
+autotest__run_v166_R4_rules	<*> plain lint-all (ON by default) reports exactly the <*> FIRE lines	TDLT170cfV166R4RulesTest.T170cfR4_Check	exe	check-for-check
+autotest__run_v166_R4_rules	<*> plain lint-all keeps the OFF rule <*> silent	TDLT170cfV166R4RulesTest.T170cfR4_Check	exe	check-for-check
+autotest__run_v166_R4_rules	<*> has firing controls (positive control)	TDLT170cfV166R4RulesTest.T170cfR4_Check	exe	check-for-check
+autotest__run_v166_R4_rules	rules lists <*> (<*>, <*>, enabled=<*>)	TDLT170cfV166R4RulesTest.T170cfR4_Check	exe	check-for-check

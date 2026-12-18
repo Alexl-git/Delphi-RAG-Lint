@@ -1,0 +1,14 @@
+A1. TDirect(TLibComp): Name read GetZName / write SetZName silent (SetName is a library virtual)	static+runtime	1	
+A2. TViaMid(TMid(TLibComp)): same property silent through the project parent	static+runtime	1	
+A3. positive control: GetCapX of Caption still fires	static+runtime	1	
+A4. no library: the exemption cannot be proven, the finding stays (refusal pinned)	static+runtime	1	
+A5. lint-all agrees: only GetCapX	static+runtime	1	
+B1. else at end of line: the else-value of `Result:= if .. else` is not "discarded"	static+runtime	1	
+B2. else at line start: silent	static+runtime	1	
+B3. positive control: Twice(6) after an if-STATEMENT `then` fires	static+runtime	1	
+B4. positive control: plain Twice(7); fires	static+runtime	1	
+C0. sanity: three markers written	static+runtime	1	
+C1. lint-all --rule list: live markers of unlisted rules are not called unused	static+runtime	1	
+C2. lint-all --rule review-marker-unused alone: same	static+runtime	1	
+C3. lint <file> --rule list: same	static+runtime	1	
+C4. positive control: the stale unused-parameter marker in U2 IS reported by the narrowed run	static+runtime	1	
