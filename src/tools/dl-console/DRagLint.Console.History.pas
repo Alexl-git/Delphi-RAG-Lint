@@ -111,7 +111,7 @@ begin
   if Trim(pJson) <> '' then
     try
       Value := TJSONObject.ParseJSONValue(pJson);
-    except
+    except  // dl:ok bare-except@e412 -- REVIEWED 2026-12-18 CONSOLELINT: ParseJSONValue can raise on malformed text; a damaged history file must not crash the window, Value := nil gives an empty state
       Value := nil;  // a parser that raises is a bad file, not a crash of the window
     end;
   if Value is TJSONObject then
@@ -162,13 +162,13 @@ var
   List: TJSONArray;
   Old: TArray<string>;
   Line: string;
-  I: Integer;
+  Item: TJSONValue;
 begin
   State := StateOf(pJson);
   try
     List := ListOf(State, pProject);
-    for I := 0 to List.Count - 1 do
-      Old := Old + [List.Items[I].Value];
+    for Item in List do
+      Old := Old + [Item.Value];
     while List.Count > 0 do
       List.Remove(0).Free;
     List.Add(pCommand);
@@ -184,20 +184,16 @@ end;
 function CommandsOf(const pJson, pProject: string): TArray<string>;
 var
   State: TJSONObject;
-  Found: TJSONValue;
-  I: Integer;
+  Found, Item: TJSONValue;
 begin
   Result := nil;
   State := StateOf(pJson);
   try
     Found := MemberOf(State, KEY_PROJECTS);
-    if Found is TJSONObject then
-      Found := MemberOf(TJSONObject(Found), LowerCase(pProject))
-    else
-      Found := nil;
+    Found := if Found is TJSONObject then MemberOf(TJSONObject(Found), LowerCase(pProject)) else nil;
     if Found is TJSONArray then
-      for I := 0 to TJSONArray(Found).Count - 1 do
-        Result := Result + [TJSONArray(Found).Items[I].Value];
+      for Item in TJSONArray(Found) do
+        Result := Result + [Item.Value];
   finally
     State.Free;
   end;

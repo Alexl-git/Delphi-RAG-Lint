@@ -115,7 +115,7 @@ function ExclusiveFilled(const pForm: TDLCommandForm; pGroup: Integer; const pVa
 /// <param name="pForm">The command.</param>
 /// <param name="pValues">One value per parameter, same order.</param>
 /// <returns>A sentence naming the alternatives that clash; '' when none does.</returns>
-function ExclusiveClash(const pForm: TDLCommandForm; const pValues: TArray<string>): string;
+function ExclusiveClash(const pForm: TDLCommandForm; const pValues: TArray<string>): string;  // dl:ok unused-public-symbol@6ae7 -- REVIEWED 2026-12-18 CONSOLELINT: test-only API: the DLTester area v170console tests it; that project is not in this index
 
 /// <summary>The value the project bar puts into a field.</summary>
 /// <param name="pForm">The command.</param>
@@ -132,9 +132,11 @@ implementation
 uses
   System.SysUtils,
   System.StrUtils,
-  System.Character;
+  System.Character,
+  System.Math;
 
 const
+  EXCLUSIVE_CLASH = -2;  { ExclusiveFilled: two or more alternatives have a value }
   FLAG_DB = '--db';
   FLAG_PROJECT = '--project';
   ENGINE_WORD = 'drag-lint ';
@@ -275,7 +277,7 @@ end;
 
 function ExclusiveFilled(const pForm: TDLCommandForm; pGroup: Integer; const pValues: TArray<string>): Integer;
 var
-  A, N, P: Integer;
+  A, P: Integer;
   Name: string;
   Filled: Boolean;
 begin
@@ -286,17 +288,15 @@ begin
     for Name in pForm.Exclusive[pGroup].Alternatives[A] do
     begin
       P := ParamOfName(pForm, Name);
-      if (P >= 0) and (P <= High(pValues)) and (pValues[P] <> '') then
+      if InRange(P, 0, High(pValues)) and (pValues[P] <> '') then
         Filled := True;
     end;
     if not Filled then
       Continue;
     if Result >= 0 then
-      Exit(-2);
+      Exit(EXCLUSIVE_CLASH);
     Result := A;
   end;
-  N := Result;
-  Result := N;
 end;
 
 function ExclusiveClash(const pForm: TDLCommandForm; const pValues: TArray<string>): string;
@@ -307,7 +307,7 @@ var
 begin
   Result := '';
   for G := 0 to High(pForm.Exclusive) do
-    if ExclusiveFilled(pForm, G, pValues) = -2 then
+    if ExclusiveFilled(pForm, G, pValues) = EXCLUSIVE_CLASH then
     begin
       Names := nil;
       for Alt in pForm.Exclusive[G].Alternatives do
@@ -420,16 +420,16 @@ begin
   while Peek <> #0 do
   begin
     C := Peek;
-    if C = '"' then
-      Quoted := not Quoted  // dl:ok string-if-chain@7af9 -- REVIEWED 2026-12-16 CONSOLE-S1: each branch tests a different shape of the argument text, first match wins
+    if C = '"' then  // dl:ok string-if-chain@957b -- REVIEWED 2026-12-18 CONSOLE: each branch tests a different shape of the argument text, first match wins
+      Quoted := not Quoted
     else if C = '<' then
       Inc(Angle)
     else if C = '>' then
       Dec(Angle)
     else if (Angle <= 0) and not Quoted then
     begin
-      if (C = ' ') or (C = ')') or ((C = ']') and (Own = 0)) or ((C = '|') and (Peek(1) = '-')) then
-        Break;  // dl:ok boolean-expression-complexity@42af -- REVIEWED 2026-12-16 CONSOLE-S1: five characters that can only be syntax; one list reads best
+      if (C = ' ') or (C = ')') or ((C = ']') and (Own = 0)) or ((C = '|') and (Peek(1) = '-')) then  // dl:ok boolean-expression-complexity@c4d5 -- REVIEWED 2026-12-18 CONSOLE: five characters that can only be syntax; one list reads best
+        Break;
       if (C = '.') and (Own = 0) and (Copy(FText, FPos, Length(REPEAT_MARK)) = REPEAT_MARK) then
         Break;
       if C = '[' then
@@ -584,11 +584,11 @@ begin
     else
     begin
       if C = '"' then
-        Result := Result + StringOfChar('\', Slashes + 1);
-      Slashes := 0;  // dl:ok concat-in-loop@6fc5 -- REVIEWED 2026-12-16 CONSOLE-S1: one command line, a handful of parts
+        Result := Result + StringOfChar('\', Slashes + 1);  // dl:ok concat-in-loop@6faf -- REVIEWED 2026-12-18 CONSOLE: one command line, a handful of parts
+      Slashes := 0;
     end;
-    Result := Result + C;
-  end;  // dl:ok concat-in-loop@e238 -- REVIEWED 2026-12-16 CONSOLE-S1: one command line, a handful of parts
+    Result := Result + C;  // dl:ok concat-in-loop@79b1 -- REVIEWED 2026-12-18 CONSOLE: one command line, a handful of parts
+  end;
   Result := Result + StringOfChar('\', Slashes) + '"';
 end;
 

@@ -260,10 +260,7 @@ begin
           ProjectBar.EngineText := pText.Trim + '   ' + FEngine;
         end);
       { console-commands.json beside the engine, else the engine's own --help }
-      if FCommandsFile <> '' then
-        FForms := ParseCommandsJson(TFile.ReadAllText(FCommandsFile))
-      else
-        FForms := LoadForms(FEngine, '');
+      FForms := if FCommandsFile <> '' then ParseCommandsJson(TFile.ReadAllText(FCommandsFile)) else LoadForms(FEngine, '');
       if FForms <> nil then
         CommandList.SetForms(FForms)
       else
@@ -337,7 +334,7 @@ end;
 
 procedure TDLConsoleForm.CommandPicked(pSender: TObject; pIndex: Integer);
 begin
-  ParamForm.ShowForm(FForms[pIndex], ProjectBar.Project, ProjectBar.Db);
+  ParamForm.ShowForm(FForms[pIndex], ProjectBar.Project, ProjectBar.Db);  // dl:ok index-possibly-out-of-range@3a0d -- REVIEWED 2026-12-18 CONSOLELINT: pIndex is the form index CommandList stored from FForms itself (Data = index + 1)
   ShowCommand;
 end;
 

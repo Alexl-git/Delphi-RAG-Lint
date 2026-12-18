@@ -84,7 +84,7 @@ type
     /// <summary>Raised with the status text: running seconds, the outcome, a hold notice.</summary>
     property OnStatus: TGetStrProc read FOnStatus write FOnStatus;
     /// <summary>The earlier commands of the open project, newest first; picking one fills the command line.</summary>
-    property History: TArray<string> write SetHistory;
+    property History: TArray<string> write SetHistory;  // dl:ok write-only-property@c87b -- REVIEWED 2026-12-18 CONSOLELINT: deliberate: the caller only pushes the history in; the panel owns what it shows
     /// <summary>Raised with the command line when a run starts (after the question of a writing command was answered yes).</summary>
     property OnCommandRun: TGetStrProc read FOnCommandRun write FOnCommandRun;
     /// <summary>The file Save output writes; '' (the default) asks the user with a save dialog.</summary>
@@ -180,10 +180,7 @@ begin
     Status(Notice);
     Exit;
   end;
-  if (FKnownText <> '') and (edtCommand.Text = FKnownText) then
-    Reason := FKnownReason
-  else
-    Reason := WriteReason(ArgsFromCommandText(edtCommand.Text));
+  Reason := if (FKnownText <> '') and (edtCommand.Text = FKnownText) then FKnownReason else WriteReason(ArgsFromCommandText(edtCommand.Text));
   if (Reason <> '') and not ConfirmWrite(Self, edtCommand.Text, Reason) then
   begin
     Status('not run: you cancelled the command that writes');

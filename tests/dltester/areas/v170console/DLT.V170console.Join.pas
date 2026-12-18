@@ -296,6 +296,9 @@ begin
   App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', FEngine]);
   try
     Assert.IsTrue(App.WaitTreeCount('trvCommands', 3), 'list from the json');
+    { the tree comes from the json at once, while the start-up --version may still run: 'nothing started' below
+      counts children, so it waits for that one first (the cause of a red-once, green-on-rerun run) }
+    Assert.IsTrue(App.WaitNoChildren, 'the start-up --version ends before the check that counts children');
     App.SelectTreeItem('trvCommands', 'zap');
     Assert.IsTrue(App.WaitControl('prm--x'), 'form');
     App.ClickAsync('btnRun');

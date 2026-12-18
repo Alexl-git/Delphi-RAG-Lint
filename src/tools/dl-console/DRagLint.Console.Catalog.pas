@@ -26,7 +26,7 @@ type
 /// <summary>The file the console looks for beside the engine.</summary>
 /// <param name="pEngine">Full path of drag-lint.exe.</param>
 /// <returns>console-commands.json in the engine's folder.</returns>
-function CommandsFileFor(const pEngine: string): string;
+function CommandsFileFor(const pEngine: string): string;  // dl:ok unused-public-symbol@3e47 -- REVIEWED 2026-12-18 CONSOLELINT: test-only API: the DLTester area v170console tests it; that project is not in this index
 
 /// <summary>Reads the commands of a console-commands.json text.</summary>
 /// <param name="pJson">The file's text.</param>
@@ -59,6 +59,7 @@ const
   COMMANDS_FILE = 'console-commands.json';
   OTHER_GROUP = 'Other';
   KEY_VERBS = 'verbs';
+  KIND_NAMES: array[TDLParamKind] of string = ('switch', 'text', 'enum', 'int', 'path-file', 'path-dir', 'db');
 
 function CommandsFileFor(const pEngine: string): string;
 begin
@@ -66,17 +67,13 @@ begin
 end;
 
 function KindOf(const pKind: string): TDLParamKind;
+var
+  Kind: TDLParamKind;
 begin
-  case IndexText(pKind, ['switch', 'enum', 'int', 'path-file', 'path-dir', 'db']) of
-    0: Result := pkSwitch;
-    1: Result := pkEnum;
-    2: Result := pkInt;
-    3: Result := pkFile;
-    4: Result := pkFolder;
-    5: Result := pkDb;
-  else
-    Result := pkText;
-  end;
+  Result := pkText;
+  for Kind := Low(TDLParamKind) to High(TDLParamKind) do
+    if SameText(pKind, KIND_NAMES[Kind]) then
+      Exit(Kind);
 end;
 
 function StrOf(pObj: TJSONObject; const pKey: string): string;
@@ -96,7 +93,7 @@ end;
 function ParamOf(pObj: TJSONObject): TDLParam;
 var
   Values: TJSONArray;
-  I: Integer;
+  Item: TJSONValue;
 begin
   Result := Default(TDLParam);
   Result.Flag := StrOf(pObj, 'name');
@@ -108,27 +105,27 @@ begin
   Result.Writes := BoolOf(pObj, 'writes');
   Result.Help := StrOf(pObj, 'help');
   if pObj.TryGetValue<TJSONArray>('values', Values) then
-    for I := 0 to Values.Count - 1 do
-      Result.Choices := Result.Choices + [Values.Items[I].Value];
+    for Item in Values do
+      Result.Choices := Result.Choices + [Item.Value];
 end;
 
 function ExclusiveOf(pObj: TJSONObject): TDLExclusive;
 var
   Alts, Names: TJSONArray;
-  I, J: Integer;
+  Alt, Name: TJSONValue;
   One: TArray<string>;
 begin
   Result := Default(TDLExclusive);
   Result.Required := BoolOf(pObj, 'required');
   if not pObj.TryGetValue<TJSONArray>('alternatives', Alts) then
     Exit;
-  for I := 0 to Alts.Count - 1 do
-    if Alts.Items[I] is TJSONArray then
+  for Alt in Alts do
+    if Alt is TJSONArray then
     begin
-      Names := TJSONArray(Alts.Items[I]);
+      Names := TJSONArray(Alt);
       One := nil;
-      for J := 0 to Names.Count - 1 do
-        One := One + [Names.Items[J].Value];
+      for Name in Names do
+        One := One + [Name.Value];
       Result.Alternatives := Result.Alternatives + [One];
     end;
 end;
@@ -136,7 +133,7 @@ end;
 function FormOf(pObj: TJSONObject; pOrders: TDictionary<string, Integer>): TDLCommandForm;
 var
   Params, Excl: TJSONArray;
-  I: Integer;
+  Item: TJSONValue;
 begin
   Result := Default(TDLCommandForm);
   Result.Words := StrOf(pObj, 'verb');
@@ -152,29 +149,30 @@ begin
   if Result.Usage = '' then
     Result.Usage := Result.Words;
   if pObj.TryGetValue<TJSONArray>('params', Params) then
-    for I := 0 to Params.Count - 1 do
-      if Params.Items[I] is TJSONObject then
-        Result.Params := Result.Params + [ParamOf(TJSONObject(Params.Items[I]))];
+    for Item in Params do
+      if Item is TJSONObject then
+        Result.Params := Result.Params + [ParamOf(TJSONObject(Item))];
   if pObj.TryGetValue<TJSONArray>('exclusive', Excl) then
-    for I := 0 to Excl.Count - 1 do
-      if Excl.Items[I] is TJSONObject then
-        Result.Exclusive := Result.Exclusive + [ExclusiveOf(TJSONObject(Excl.Items[I]))];
+    for Item in Excl do
+      if Item is TJSONObject then
+        Result.Exclusive := Result.Exclusive + [ExclusiveOf(TJSONObject(Item))];
 end;
 
 { groups[].order by group id; a json without groups gives an empty map. }
 procedure ReadOrders(pRoot: TJSONObject; pOrders: TDictionary<string, Integer>);
 var
   Groups: TJSONArray;
-  I, Order: Integer;
+  Group: TJSONValue;
+  Order: Integer;
   Id: string;
 begin
   if not pRoot.TryGetValue<TJSONArray>('groups', Groups) then
     Exit;
-  for I := 0 to Groups.Count - 1 do
-    if Groups.Items[I] is TJSONObject then
+  for Group in Groups do
+    if Group is TJSONObject then
     begin
-      Id := StrOf(TJSONObject(Groups.Items[I]), 'id');
-      if (Id <> '') and TJSONObject(Groups.Items[I]).TryGetValue<Integer>('order', Order) then
+      Id := StrOf(TJSONObject(Group), 'id');
+      if (Id <> '') and TJSONObject(Group).TryGetValue<Integer>('order', Order) then
         pOrders.AddOrSetValue(Id, Order);
     end;
 end;
@@ -183,7 +181,7 @@ function ParseCommandsJson(const pJson: string): TArray<TDLCommandForm>;
 var
   Root: TJSONValue;
   Verbs: TJSONArray;
-  I: Integer;
+  Verb: TJSONValue;
   Orders: TDictionary<string, Integer>;
 begin
   Result := nil;
@@ -191,7 +189,7 @@ begin
     Exit;
   try
     Root := TJSONObject.ParseJSONValue(pJson);
-  except
+  except  // dl:ok bare-except@bcea -- REVIEWED 2026-12-18 CONSOLELINT: ParseJSONValue can raise on malformed text; a bad commands file must not crash the window, Exit(nil) falls back to the help
     Exit(nil);  // a parser that raises is a bad file, not a crash of the window
   end;
   if Root = nil then
@@ -202,9 +200,9 @@ begin
     Orders := TDictionary<string, Integer>.Create;
     try
       ReadOrders(TJSONObject(Root), Orders);
-      for I := 0 to Verbs.Count - 1 do
-        if (Verbs.Items[I] is TJSONObject) and (StrOf(TJSONObject(Verbs.Items[I]), 'verb') <> '') then
-          Result := Result + [FormOf(TJSONObject(Verbs.Items[I]), Orders)];
+      for Verb in Verbs do
+        if (Verb is TJSONObject) and (StrOf(TJSONObject(Verb), 'verb') <> '') then
+          Result := Result + [FormOf(TJSONObject(Verb), Orders)];
     finally
       Orders.Free;
     end;
@@ -258,7 +256,8 @@ begin
     for I := 0 to High(pForms) do
       if pForms[I].Group = '' then
       begin
-        Counts.TryGetValue(FirstWord(pForms[I].Words), N);
+        if not Counts.TryGetValue(FirstWord(pForms[I].Words), N) then
+          N := 0;
         Counts.AddOrSetValue(FirstWord(pForms[I].Words), N + 1);
       end;
     for I := 0 to High(pForms) do

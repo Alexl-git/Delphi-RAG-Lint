@@ -48,30 +48,30 @@ begin
     Dialog.BorderStyle := bsDialog;
     Dialog.Position := poOwnerFormCenter;
     Dialog.PopupParent := GetParentForm(pOwner);
-    Dialog.ClientWidth := FORM_WIDTH;
-    Dialog.ClientHeight := FORM_HEIGHT;
+    Dialog.ClientWidth := FORM_WIDTH;  // dl:ok control-fixed-bounds@4402 -- REVIEWED 2026-12-18 CONSOLELINT: one small code-built modal confirmation dialog, laid out from named pixel constants (no DFM); size and children are set together
+    Dialog.ClientHeight := FORM_HEIGHT;  // dl:ok control-fixed-bounds@a99d -- REVIEWED 2026-12-18 CONSOLELINT: same code-built dialog size, set together with its children
     Dialog.Font.Name := 'Segoe UI';
     Intro := TStaticText.Create(Dialog);
     Intro.Parent := Dialog;
     Intro.Name := 'lblConfirmIntro';
     Intro.ShowAccelChar := False;
     Intro.Caption := 'This command changes files or settings. It will run exactly as shown:';
-    Intro.SetBounds(MARGIN, MARGIN, FORM_WIDTH - 2 * MARGIN, Intro.Height);
-    Reason := TStaticText.Create(Dialog);
+    Intro.SetBounds(MARGIN, MARGIN, FORM_WIDTH - 2 * MARGIN, Intro.Height);  // dl:ok control-fixed-bounds@6e71 -- REVIEWED 2026-12-18 CONSOLELINT: same code-built dialog layout from named constants
+    Reason := TStaticText.Create(Dialog);  // dl:ok object-leak@f8d1 -- REVIEWED 2026-12-18 CONSOLELINT: owned by Dialog (component owner and parent); freed with the form
     Reason.Parent := Dialog;
     Reason.Name := 'lblConfirmReason';
     Reason.AutoSize := False;
     Reason.ShowAccelChar := False;
     Reason.Caption := pReason;
-    Reason.SetBounds(MARGIN, MARGIN + Intro.Height + MARGIN div 2, FORM_WIDTH - 2 * MARGIN, REASON_HEIGHT);
-    Command := TMemo.Create(Dialog);
+    Reason.SetBounds(MARGIN, MARGIN + Intro.Height + MARGIN div 2, FORM_WIDTH - 2 * MARGIN, REASON_HEIGHT);  // dl:ok control-fixed-bounds@e50d -- REVIEWED 2026-12-18 CONSOLELINT: same code-built dialog layout from named constants
+    Command := TMemo.Create(Dialog);  // dl:ok object-leak@989c -- REVIEWED 2026-12-18 CONSOLELINT: owned by Dialog (component owner and parent); freed with the form
     Command.Parent := Dialog;
     Command.Name := 'edtConfirmCommand';
     Command.ReadOnly := True;
     Command.ScrollBars := ssVertical;
     Command.Font.Name := 'Consolas';
     Command.Text := pCommand;
-    Command.SetBounds(MARGIN, COMMAND_TOP, FORM_WIDTH - 2 * MARGIN, COMMAND_HEIGHT);
+    Command.SetBounds(MARGIN, COMMAND_TOP, FORM_WIDTH - 2 * MARGIN, COMMAND_HEIGHT);  // dl:ok control-fixed-bounds@cc90 -- REVIEWED 2026-12-18 CONSOLELINT: same code-built dialog layout from named constants
     CancelButton := TButton.Create(Dialog);
     CancelButton.Parent := Dialog;
     CancelButton.Name := 'btnConfirmCancel';
@@ -79,13 +79,13 @@ begin
     CancelButton.ModalResult := mrCancel;
     CancelButton.Default := True;
     CancelButton.Cancel := True;
-    CancelButton.SetBounds(FORM_WIDTH - MARGIN - BUTTON_WIDTH, FORM_HEIGHT - MARGIN - BUTTON_HEIGHT, BUTTON_WIDTH, BUTTON_HEIGHT);
-    RunButton := TButton.Create(Dialog);
+    CancelButton.SetBounds(FORM_WIDTH - MARGIN - BUTTON_WIDTH, FORM_HEIGHT - MARGIN - BUTTON_HEIGHT, BUTTON_WIDTH, BUTTON_HEIGHT);  // dl:ok control-fixed-bounds@300f -- REVIEWED 2026-12-18 CONSOLELINT: same code-built dialog layout from named constants
+    RunButton := TButton.Create(Dialog);  // dl:ok object-leak@d603 -- REVIEWED 2026-12-18 CONSOLELINT: owned by Dialog (component owner and parent); freed with the form
     RunButton.Parent := Dialog;
     RunButton.Name := 'btnConfirmRun';
     RunButton.Caption := '&Run it';
     RunButton.ModalResult := mrOk;
-    RunButton.SetBounds(CancelButton.Left - MARGIN - BUTTON_WIDTH, CancelButton.Top, BUTTON_WIDTH, BUTTON_HEIGHT);
+    RunButton.SetBounds(CancelButton.Left - MARGIN - BUTTON_WIDTH, CancelButton.Top, BUTTON_WIDTH, BUTTON_HEIGHT);  // dl:ok control-fixed-bounds@3c9a -- REVIEWED 2026-12-18 CONSOLELINT: same code-built dialog layout from named constants
     Dialog.ActiveControl := CancelButton;
     MarkTree(Dialog);
     Result := Dialog.ShowModal = mrOk;
