@@ -22,3 +22,25 @@
    entity: (exprDot rhs: (identifier) @m)
    args: (exprArgs . [(literalNumber) (literalString)] .)) @warn
   (#match? @m "(?i)^(setseed|seed|addseed|reseed)$"))
+; (c) the seed held in a const of this unit: const FIXED_SEED = 12345; ... lRng.Seed := FIXED_SEED / lGen.SetSeed(FIXED_SEED) /
+;     RandomSeed(SEED_TEXT, n) / RAND_seed(PAnsiChar(SEED_TEXT), n). The const must be a single number or string literal.
+((exprCall
+   entity: (identifier) @fn
+   args: (exprArgs . (identifier) @seed)) @warn
+  (#match? @fn "(?i)^(RAND_seed|RAND_add|RandomSeed)$")
+  (#value-match? @seed "^'.*'$"))
+((exprCall
+   entity: (identifier) @fn
+   args: (exprArgs . (exprCall args: (exprArgs . (identifier) @seed .)))) @warn
+  (#match? @fn "(?i)^(RAND_seed|RAND_add|RandomSeed)$")
+  (#value-match? @seed "^'.*'$"))
+((assignment
+   lhs: (exprDot rhs: (identifier) @prop)
+   rhs: (identifier) @seed) @warn
+  (#match? @prop "(?i)^seed$")
+  (#value-match? @seed "^('.*'|\\$?[0-9]+)$"))
+((exprCall
+   entity: (exprDot rhs: (identifier) @m)
+   args: (exprArgs . (identifier) @seed .)) @warn
+  (#match? @m "(?i)^(setseed|seed|addseed|reseed)$")
+  (#value-match? @seed "^('.*'|\\$?[0-9]+)$"))

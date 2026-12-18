@@ -68,6 +68,11 @@ type
     /// line reports weak-hash-for-secret and NOT weak-hash (no double report).</summary>
     [Test]
     procedure WeakHashDefersToSecretRule;
+    /// <summary>1.70 DFMROUTE: web-route-any-method also reads the sibling form file of a unit: every action item of the
+    /// fixture webroutes.dfm named Fire* (no MethodType line, or an explicit mtAny) is reported at its `item` line; the
+    /// mtGet / mtPost items, the disabled item, a TAction and a non-WebBroker collection stay silent.</summary>
+    [Test]
+    procedure FormFileActionItemsWithoutMethodType;
   end;
 
 implementation
@@ -82,6 +87,9 @@ uses
 
 const
   FIXTURE_DIR = 'tests\lint\sonarcrypto\';
+  DFM_FIXTURE = 'tests\lint\sonarcrypto\dfm\webroutes';
+  RULE_ROUTE = 'web-route-any-method';
+  MIN_QUIET_ITEMS = 3;
   FIRE_MARK = '{FIRE}';
   DEFER_LINE_MARK = 'THashMD5.GetHashString(pPassword)';
   RULE_WEAK_HASH = 'weak-hash';
@@ -221,6 +229,38 @@ begin
   finally
     Doc.Free;
   end;
+end;
+
+// positive-control: web-route-any-method
+procedure TDLTV170SonarCryptoRulesTest.FormFileActionItemsWithoutMethodType;
+begin
+  var Want: string:= '';
+  var Quiet: Integer:= 0;
+  var Fire: Integer:= 0;
+  var Dfm: TArray<string>:= TFile.ReadAllLines(TDLPaths.Repo(DFM_FIXTURE + '.dfm'));
+  for var I: Integer:= 0 to High(Dfm) do
+    if Dfm[I].Trim = 'item' then
+      if Dfm[I + 2].Contains('Name = ''Fire') then
+      begin
+        Want:= Want + IntToStr(I + 1) + ',';
+        Inc(Fire);
+      end
+      else
+        Inc(Quiet);
+  Assert.AreEqual(2, Fire, 'fixture carries two Fire* items (positive control)');
+  Assert.IsTrue(Quiet >= MIN_QUIET_ITEMS, 'fixture carries quiet items (negative control)');
+  var Got: string:= '';
+  var Doc: TJSONArray:= ParseAt(TDLEngine.Run(['lint', '--json', '--rules-dir', FRules, '--enable', RULE_ROUTE,
+    TDLPaths.Repo(DFM_FIXTURE + '.pas')], FWork).StdOut, '[') as TJSONArray;
+  try
+    if Doc <> nil then
+      for var F: TJSONValue in Doc do
+        if (F as TJSONObject).GetValue<string>('rule') = RULE_ROUTE then
+          Got:= Got + IntToStr((F as TJSONObject).GetValue<Integer>('start_line')) + ',';
+  finally
+    Doc.Free;
+  end;
+  Assert.AreEqual(Want, Got, RULE_ROUTE + ': form-file finding lines vs Fire* item lines');
 end;
 
 initialization

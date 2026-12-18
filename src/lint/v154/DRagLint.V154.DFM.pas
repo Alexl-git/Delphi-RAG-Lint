@@ -28,6 +28,8 @@ const
   RULE_HINT_INACTIVE     = 'dfm-hint-inactive';
   /// <summary>Host rule widened by a shipped default policy (G-20): Connected or Active left True in the form file.</summary>
   RULE_HOST_DISALLOWED   = 'disallowed-dfm-property';
+  /// <summary>Host rule widened by 1.70 DFMROUTE: a WebBroker action item streamed without a MethodType line accepts every HTTP method (mtAny is the default and is not streamed).</summary>
+  RULE_HOST_ANY_METHOD   = 'web-route-any-method';
 
 type
   /// <summary>Checker entry points of v154 lane DFM; every method is called by TV151Dispatch.</summary>
@@ -200,6 +202,7 @@ begin
   ADecls.Add(V151Rule(RULE_HINT_INACTIVE, CAT_BUGS, SEV_HINT,
     'A control stores a Hint but ShowHint is False and ParentShowHint is False -- the hint is never shown', False));
   ADecls.Add(V151Host(RULE_HOST_DISALLOWED));
+  ADecls.Add(V151Host(RULE_HOST_ANY_METHOD));
 end;
 
 { ---------------------------------------------------------------------------
@@ -451,6 +454,75 @@ begin
 end;
 
 { ---------------------------------------------------------------------------
+  1.70 DFMROUTE web-route-any-method (Sonar S3752) on a form file
+  --------------------------------------------------------------------------- }
+
+type
+  /// <summary>What one `item ... end` block of a WebBroker `Actions = <...>` collection says about its route.</summary>
+  TRouteItem = record
+    Line     : Integer;
+    HasRoute : Boolean;
+    Disabled : Boolean;
+    AnyMethod: Boolean;
+    procedure Reset(ALine: Integer);
+  end;
+
+procedure TRouteItem.Reset(ALine: Integer);
+begin
+  Self:= Default(TRouteItem);
+  Line:= ALine;
+  AnyMethod:= True;
+end;
+
+{ One property line of an action item folded into AItem: a PathInfo / OnAction makes it a route, Enabled = False
+  switches it off, and any MethodType but mtAny names the methods. }
+procedure ReadRouteProp(const ALine: string; var AItem: TRouteItem);
+begin
+  var Eq: Integer:= Pos('=', ALine);
+  if Eq = 0 then Exit;
+  var Key: string:= Trim(Copy(ALine, 1, Eq - 1));
+  var Val: string:= Trim(Copy(ALine, Eq + 1, MaxInt));
+  if SameText(Key, 'PathInfo') or SameText(Key, 'OnAction') then AItem.HasRoute:= True
+  else if SameText(Key, 'Enabled') then AItem.Disabled:= SameText(Val, 'False')
+  else if SameText(Key, 'MethodType') then AItem.AnyMethod:= SameText(Val, 'mtAny');
+end;
+
+{ TWebActionItem.MethodType defaults to mtAny and a default is not streamed: an item of a WebBroker module's
+  Actions collection (PathInfo / OnAction) with no MethodType line answers GET, POST and every other method.
+  The finding sits on the item's own line. A disabled item and a collection of another component (no PathInfo /
+  OnAction in its items) stay silent. }
+procedure CheckWebRoutes(var ARun: TFormRun);
+begin
+  for var K: TDfmObj in ARun.Model.All do
+  begin
+    var P: Integer:= K.IndexOfProp('Actions');
+    if (P < 0) or not StartsStr('<', K.Props[P].Value) then Continue;
+    var Lines: TArray<string>:= K.Props[P].Value.Split([#10]);
+    var Item: TRouteItem:= Default(TRouteItem);
+    var InItem: Boolean:= False;
+    for var L: Integer:= 0 to High(Lines) do
+    begin
+      var T: string:= Trim(Lines[L]);
+      if StartsStr('<', T) then T:= Trim(Copy(T, 2, MaxInt));
+      if SameText(T, 'item') then
+      begin
+        Item.Reset(K.Props[P].Line + L);
+        InItem:= True;
+      end
+      else if InItem and (SameText(T, 'end') or SameText(T, 'end>')) then
+      begin
+        InItem:= False;
+        if Item.HasRoute and not Item.Disabled and Item.AnyMethod then
+          ARun.Add(RULE_HOST_ANY_METHOD, SEV_WARNING, Item.Line, 1,
+            Format('%s: an action item of %s has no MethodType (mtAny is the default and is not streamed) -- it accepts every HTTP method (CWE-352); set MethodType to mtGet / mtPost / ...',
+              [K.ObjName, K.ClsName]));
+      end
+      else if InItem then ReadRouteProp(T, Item);
+    end;
+  end;
+end;
+
+{ ---------------------------------------------------------------------------
   entry points
   --------------------------------------------------------------------------- }
 
@@ -482,6 +554,7 @@ begin
     if ACtx.Wants(RULE_DEFAULT_NAME) then CheckDefaultNames(Run);
     if ACtx.Wants(RULE_HINT_INACTIVE) then CheckHintInactive(Run);
     if ACtx.Wants(RULE_HOST_DISALLOWED) then CheckDefaultPolicy(Run);
+    if ACtx.Wants(RULE_HOST_ANY_METHOD) then CheckWebRoutes(Run);
     Result:= Run.Found.ToArray;
   finally
     Run.Found.Free;
