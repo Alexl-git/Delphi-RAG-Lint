@@ -10,8 +10,7 @@
 param(
   [Parameter(Mandatory)][string]$Exe,
   [string[]]$Runners = @(
-    'run_v1511_RES_function_result_receiver.ps1', 'run_v1511_RES_library_reads.ps1', 'run_v1511_RES_parenless_library_call.ps1',
-    'run_v151_TXT_chars.ps1')
+    'run_v151_TXT_chars.ps1')   # 1.70 TESTCONVBO: the three run_v1511_RES_* runners are retired (DLTester twins t4ds6)
 )
 $ErrorActionPreference = 'Stop'
 $script:fail = $false

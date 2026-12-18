@@ -1,0 +1,3 @@
+s1 apply through the gate: exit 0; TA declaration, header and body renamed	static+runtime	1	
+s2 TB.Go keeps pX in its declaration and header	static+runtime	1	
+s3 no E2037; the gate built it and the exe prints 3	static+runtime	1	

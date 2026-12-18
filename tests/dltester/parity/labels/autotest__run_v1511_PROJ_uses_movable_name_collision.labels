@@ -1,0 +1,4 @@
+index exits 0	static+runtime	1	
+positive: uPlib (PProc called in the implementation) flagged	static+runtime	1	
+negative: uQcoll (shares only the parameter name V) silent	static+runtime	1	
+negative: uRcoll (shares only the parameter name X) silent	static+runtime	1	

@@ -1,0 +1,5 @@
+fixture indexed	static+runtime	1	
+lint output is JSON	static	1	SKIP-ARM not printed in the seed run
+fires at <*>	static+runtime	1	
+silent at <*>	static+runtime	4	
+positive control: --disable removes the findings	static+runtime	1	
