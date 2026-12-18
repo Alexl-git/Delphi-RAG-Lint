@@ -20,6 +20,7 @@ uses
   DLT.T4fs2.IndexFillPropTypes,
   DLT.T4fs2.IndexIncValueDefines,
   DLT.T4fs2.IndexPathCasing,
+  DLT.T4fs2.IndexRebuildRecompile,
   DLT.T4fs2.IndexScalingGuard,
   DLT.T4fs2.IndexWalCheckpointed,
   DLT.T4fs2.LintLibraryUnitProjectRulesGuard,

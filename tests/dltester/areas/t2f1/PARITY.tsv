@@ -1,0 +1,77 @@
+autotest__run_index_folder_into_project_db	the project form succeeds	TDLT2f1IndexFolderIntoProjectDbTest.F1FolderIntoProjectCheck	exe	check-for-check
+autotest__run_index_folder_into_project_db	and indexes ONLY the members, not the loose unit	TDLT2f1IndexFolderIntoProjectDbTest.F1FolderIntoProjectCheck	exe	check-for-check
+autotest__run_index_folder_into_project_db	and records scan_type=project	TDLT2f1IndexFolderIntoProjectDbTest.F1FolderIntoProjectCheck	exe	check-for-check
+autotest__run_index_folder_into_project_db	a FOLDER into a project DB is refused	TDLT2f1IndexFolderIntoProjectDbTest.F1FolderIntoProjectCheck	exe	check-for-check
+autotest__run_index_folder_into_project_db	and says so in a message naming the right command	TDLT2f1IndexFolderIntoProjectDbTest.F1FolderIntoProjectCheck	exe	check-for-check
+autotest__run_index_folder_into_project_db	and the database is UNCHANGED	TDLT2f1IndexFolderIntoProjectDbTest.F1FolderIntoProjectCheck	exe	check-for-check
+autotest__run_index_folder_into_project_db	a single FILE into a project DB still works	TDLT2f1IndexFolderIntoProjectDbTest.F1FolderIntoProjectCheck	exe	check-for-check
+autotest__run_index_folder_into_project_db	and it did not widen the scope	TDLT2f1IndexFolderIntoProjectDbTest.F1FolderIntoProjectCheck	exe	check-for-check
+autotest__run_index_folder_into_project_db	a folder into a NEW database still works	TDLT2f1IndexFolderIntoProjectDbTest.F1FolderIntoProjectCheck	exe	check-for-check
+autotest__run_index_folder_into_project_db	and records scan_type=library	TDLT2f1IndexFolderIntoProjectDbTest.F1FolderIntoProjectCheck	exe	check-for-check
+autotest__run_index_folder_into_project_db	and a REPEAT folder scan of a library DB still works	TDLT2f1IndexFolderIntoProjectDbTest.F1FolderIntoProjectCheck	exe	check-for-check
+autotest__run_index_folder_into_project_db	an UNSTAMPED db in a _D-RAG folder is NOT refused	TDLT2f1IndexFolderIntoProjectDbTest.F1FolderIntoProjectCheck	exe	check-for-check
+autotest__run_index_folder_refusal_before_write	seed: project index built	TDLT2f1IndexFolderRefusalBeforeWriteTest.F1FolderRefusalCheck	exe	check-for-check
+autotest__run_index_folder_refusal_before_write	1. refused (exit 2) and every project row is still there	TDLT2f1IndexFolderRefusalBeforeWriteTest.F1FolderRefusalCheck	exe	check-for-check
+autotest__run_index_folder_refusal_before_write	2. nothing was cleared	TDLT2f1IndexFolderRefusalBeforeWriteTest.F1FolderRefusalCheck	exe	check-for-check
+autotest__run_index_folder_refusal_before_write	3. still refused as a FOLDER, not as a busy database	TDLT2f1IndexFolderRefusalBeforeWriteTest.F1FolderRefusalCheck	exe	check-for-check
+autotest__run_index_folder_refusal_before_write	4. CONTROL: plain index <folder> refused, rows kept	TDLT2f1IndexFolderRefusalBeforeWriteTest.F1FolderRefusalCheck	exe	check-for-check
+autotest__run_index_folder_refusal_before_write	5. CONTROL: index --project on it still works	TDLT2f1IndexFolderRefusalBeforeWriteTest.F1FolderRefusalCheck	exe	check-for-check
+autotest__run_index_followups_w5c	A1: --dry-run exits 0	TDLT2f1IndexFollowupsW5cTest.F1FollowupsCheck	exe	check-for-check
+autotest__run_index_followups_w5c	A1: --dry-run created no DB home dir	TDLT2f1IndexFollowupsW5cTest.F1FollowupsCheck	exe	check-for-check
+autotest__run_index_followups_w5c	A1: --dry-run created no DB file	TDLT2f1IndexFollowupsW5cTest.F1FollowupsCheck	exe	check-for-check
+autotest__run_index_followups_w5c	A+: index without --dry-run creates the DB file	TDLT2f1IndexFollowupsW5cTest.F1FollowupsCheck	exe	check-for-check
+autotest__run_index_followups_w5c	A2: --dry-run left an existing DB byte-identical	TDLT2f1IndexFollowupsW5cTest.F1FollowupsCheck	exe	check-for-check
+autotest__run_index_followups_w5c	B: positional dir beats config "path" -- run succeeds	TDLT2f1IndexFollowupsW5cTest.F1FollowupsCheck	exe	check-for-check
+autotest__run_index_followups_w5c	B: positional dir beats config "path" -- Database names app, not other	TDLT2f1IndexFollowupsW5cTest.F1FollowupsCheck	exe	check-for-check
+autotest__run_index_followups_w5c	B+: no positional -- config "path" still applies	TDLT2f1IndexFollowupsW5cTest.F1FollowupsCheck	exe	check-for-check
+autotest__run_index_followups_w5c	B2: --dir beats config "path"	TDLT2f1IndexFollowupsW5cTest.F1FollowupsCheck	exe	check-for-check
+autotest__run_index_freshness_dst	FIXTURE the back-dated unit really sits in the other DST period	TDLT2f1IndexFreshnessDstTest.F1FreshnessDstCheck	exe	check-for-check
+autotest__run_index_freshness_dst	VACUITY the fixture produced findings at all	TDLT2f1IndexFreshnessDstTest.F1FreshnessDstCheck	exe	check-for-check
+autotest__run_index_freshness_dst	D1 an index built moments ago emits NO staleness note for a back-dated file	TDLT2f1IndexFreshnessDstTest.F1FreshnessDstCheck	exe	check-for-check
+autotest__run_index_freshness_dst	FIXTURE the modified stamp is STILL in the other DST period	TDLT2f1IndexFreshnessDstTest.F1FreshnessDstCheck	exe	check-for-check
+autotest__run_index_freshness_dst	D2 a back-dated file that REALLY changed is still detected	TDLT2f1IndexFreshnessDstTest.F1FreshnessDstCheck	exe	check-for-check
+autotest__run_index_honours_gitignore	the live unit IS indexed	TDLT2f1IndexHonoursGitignoreTest.F1GitignoreCheck	exe	check-for-check
+autotest__run_index_honours_gitignore	the .private archive is NOT indexed	TDLT2f1IndexHonoursGitignoreTest.F1GitignoreCheck	exe	check-for-check
+autotest__run_index_honours_gitignore	a *.bak.pas glob rule is honoured too	TDLT2f1IndexHonoursGitignoreTest.F1GitignoreCheck	exe	check-for-check
+autotest__run_index_honours_gitignore	the shared routine name resolves to ONE symbol, not two	TDLT2f1IndexHonoursGitignoreTest.F1GitignoreCheck	exe	check-for-check
+autotest__run_index_honours_gitignore	a routine that exists ONLY in the archive is absent entirely	TDLT2f1IndexHonoursGitignoreTest.F1GitignoreCheck	exe	check-for-check
+autotest__run_index_honours_gitignore	the .private archive IS indexed when opted out	TDLT2f1IndexHonoursGitignoreTest.F1GitignoreCheck	exe	check-for-check
+autotest__run_index_honours_gitignore	and the name collision is back (proving the default is what removed it)	TDLT2f1IndexHonoursGitignoreTest.F1GitignoreCheck	exe	check-for-check
+autotest__run_index_honours_gitignore	the flag is accepted and means the same as the default	TDLT2f1IndexHonoursGitignoreTest.F1GitignoreCheck	exe	check-for-check
+autotest__run_index_inc_branch	closure win32: A.INC discovered	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	closure win32: C.INC / B.INC / Dead.inc / Pro.inc NOT discovered	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	closure win32: nested Inner.inc and program-file DprInc.inc discovered	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	closure win32: LocalFeat.inc discovered (define from Defs.inc)	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	closure --no-preprocess: old all-branch scan keeps A, B, C and Dead	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	win32: A.INC indexed	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	win32: C.INC and B.INC NOT indexed	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	win32: exactly one PlatformTag, declared in A.INC	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	win32: Dead.inc (inactive branch) NOT indexed	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	win32: Pro.inc NOT indexed without PRO_FEATURES (file exists)	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	win32: Defs.inc + LocalFeat.inc indexed (include-made define reaches the host)	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	win32: SpFound.inc indexed (search path only)	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	win32: Outer.inc + nested Inner.inc indexed	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	win32: DprInc.inc (included by the .dpr) indexed	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	win32: InnerConst sits on Inner.inc line 3 (positions are .inc lines)	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	win32: Frag.inc parsed under the HOST defines: HostFeatOnCall ref present	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	win32: Frag.inc parsed under the HOST defines: HostFeatOffCall ref absent	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	win32: HostFeatOnCall ref on Frag.inc line 5	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	win64: C.INC indexed, A.INC and B.INC NOT	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	win64: exactly one PlatformTag, declared in C.INC	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	noop: a no-change reindex re-parses nothing	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	edit A.INC only: the includer UMain.pas is re-parsed	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	edit A.INC only: the new constant is indexed	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	delete LocalFeat.inc: the includer UMain.pas is re-parsed	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	delete LocalFeat.inc: its row is gone	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	PRO_FEATURES added to DCC_Define: indexer fingerprint changed	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	PRO_FEATURES added: Pro.inc (other folder) is now indexed	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	UNIX define (positive control): B.INC indexed	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_inc_branch	--no-preprocess: all-branch includes indexed (A, B, C, Dead)	TDLT2f1IndexIncBranchTest.F1IncBranchCheck	exe	check-for-check
+autotest__run_index_freshness	VACUITY the fixture produces findings at all	TDLT2f1IndexFreshnessTest.F1FreshnessCheck	exe	check-for-check
+autotest__run_index_freshness	F1 a freshly built index emits NO staleness note	TDLT2f1IndexFreshnessTest.F1FreshnessCheck	exe	check-for-check
+autotest__run_index_freshness	F2 a modified file produces the staleness note on stderr	TDLT2f1IndexFreshnessTest.F1FreshnessCheck	exe	check-for-check
+autotest__run_index_freshness	F2 the note names the changed file and the repair command	TDLT2f1IndexFreshnessTest.F1FreshnessCheck	exe	check-for-check
+autotest__run_index_freshness	F3 the note NEVER appears on stdout	TDLT2f1IndexFreshnessTest.F1FreshnessCheck	exe	check-for-check
+autotest__run_index_freshness	F5 findings are IDENTICAL stale vs fresh	TDLT2f1IndexFreshnessTest.F1FreshnessCheck	exe	check-for-check
+autotest__run_index_freshness	F5 the exit code is unchanged	TDLT2f1IndexFreshnessTest.F1FreshnessCheck	exe	check-for-check
+autotest__run_index_freshness	F6 the note the fix advises actually silences it	TDLT2f1IndexFreshnessTest.F1FreshnessCheck	exe	check-for-check

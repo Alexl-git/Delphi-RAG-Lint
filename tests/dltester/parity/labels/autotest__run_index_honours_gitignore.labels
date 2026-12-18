@@ -1,0 +1,8 @@
+the live unit IS indexed	static+runtime	1	
+the .private archive is NOT indexed	static+runtime	1	
+a *.bak.pas glob rule is honoured too	static+runtime	1	
+the shared routine name resolves to ONE symbol, not two	static+runtime	1	
+a routine that exists ONLY in the archive is absent entirely	static+runtime	1	
+the .private archive IS indexed when opted out	static+runtime	1	
+and the name collision is back (proving the default is what removed it)	static+runtime	1	
+the flag is accepted and means the same as the default	static+runtime	1	

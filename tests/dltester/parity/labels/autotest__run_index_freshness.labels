@@ -1,0 +1,8 @@
+VACUITY the fixture produces findings at all	static+runtime	1	
+F1 a freshly built index emits NO staleness note	static+runtime	1	
+F2 a modified file produces the staleness note on stderr	static+runtime	1	
+F2 the note names the changed file and the repair command	static+runtime	1	
+F3 the note NEVER appears on stdout	static+runtime	1	
+F5 findings are IDENTICAL stale vs fresh	static+runtime	1	
+F5 the exit code is unchanged	static+runtime	1	
+F6 the note the fix advises actually silences it	static+runtime	1	

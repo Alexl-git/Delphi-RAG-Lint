@@ -1,0 +1,5 @@
+autotest__run_index_resolve_only_scope_error_guard	A: exit 2	TDLT4cs3IndexResolveOnlyScopeErrorGuardTest.T1IndexResolveOnlyScopeErrorGuardCheck	exe	check-for-check
+autotest__run_index_resolve_only_scope_error_guard	A: names --resolve-only and the scope it needs	TDLT4cs3IndexResolveOnlyScopeErrorGuardTest.T1IndexResolveOnlyScopeErrorGuardCheck	exe	check-for-check
+autotest__run_index_resolve_only_scope_error_guard	A: names the no-scope form index --all --resolve-only	TDLT4cs3IndexResolveOnlyScopeErrorGuardTest.T1IndexResolveOnlyScopeErrorGuardCheck	exe	check-for-check
+autotest__run_index_resolve_only_scope_error_guard	B control: plain index keeps "index requires a <path>", exit 2	TDLT4cs3IndexResolveOnlyScopeErrorGuardTest.T1IndexResolveOnlyScopeErrorGuardCheck	exe	check-for-check
+autotest__run_index_resolve_only_scope_error_guard	no DB file was created	TDLT4cs3IndexResolveOnlyScopeErrorGuardTest.T1IndexResolveOnlyScopeErrorGuardCheck	exe	check-for-check

@@ -233,7 +233,7 @@
 #   mode of getting this wrong is SILENT. If a future edit to this file ever
 #   influences what is indexed, the version MUST move.
 #
-#   Pinned by tests\autotest\run_index_freshness.ps1.
+#   Pinned by the DLTester twin tests\dltester\areas\t2f1\DLT.T2f1.IndexFreshness.pas (its PowerShell runner was retired in 1.70.1).
 
 # 2026-08-31: THE 1.9.0 LINE WAS APPENDED, NOT SUBSTITUTED, AND THAT MADE THIS
 #   GUARD PERMANENTLY GREEN. It reads only the FIRST active line
@@ -1077,7 +1077,7 @@
 #   2026-10-27 (lane INC2, gaps/inc2): re-pinned WITHIN 1.26.0-alpha (no index built under 1.26.0 yet).
 #   Valued DCC_Define / delphilsp -D (DEBUG2=3) reach {$IF} as numerics, CompilerVersion/RTLVersion
 #   seeded, {$IFOPT} evaluated (dcc defaults + .dproj DCC_ switches + -$X+ + in-source switches) --
-#   which preprocessor branches parse changes. Pinned by tests\autotest\run_index_inc_value_defines.ps1.
+#   which preprocessor branches parse changes. Pinned by the DLTester twin tests\dltester\areas\t4fs2\DLT.T4fs2.IndexIncValueDefines.pas (its PowerShell runner was retired in 1.70.1).
 #   Superseded: 80ca533e (controller merge INC + ARGOUT).
 #   superseded at merge: 1.26.0-alpha|470635dde28593b22c55d0a07367ba49f14278c32b630b691325b92c4af9183b
 #   2026-10-27 (lane REFTYPE, gaps/reftype): re-pinned WITHIN 1.26.0-alpha (rides the T0 bump, no second

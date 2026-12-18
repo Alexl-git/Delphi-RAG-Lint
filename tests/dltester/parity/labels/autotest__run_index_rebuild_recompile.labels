@@ -1,0 +1,33 @@
+index --project --rebuild exits 0	static+runtime	1	
+index --project --recompile exits 0	static+runtime	1	
+PROJECT scan: rebuild and recompile converge	static+runtime	1	
+PROJECT scan: the converged content is real	static+runtime	1	
+PROJECT scan: --recompile == the default (no mode flag)	static+runtime	1	
+index <folder> --rebuild exits 0	static+runtime	1	
+index <folder> --recompile exits 0	static+runtime	1	
+LIBRARY scan: rebuild and recompile converge	static+runtime	1	
+LIBRARY scan: the converged content is real	static+runtime	1	
+3a. the pollution landed	static+runtime	1	
+3b. CONTROL: --recompile KEEPS the out-of-root file	static+runtime	1	
+3c. --rebuild over a polluted DB exits 0	static+runtime	1	
+3c. --rebuild REMOVED the out-of-scope file	static+runtime	1	
+3c. --rebuild converged on the clean project content	static+runtime	1	
+3d. the marker WAS in the fts index before the rebuild	static+runtime	1	
+3d. --rebuild left NO stranded fts5 entries	static+runtime	1	
+3e. --rebuild deletes ROWS, not the DB file	static+runtime	1	
+4. a second --rebuild produces identical content	static+runtime	1	
+5. --rebuild --dry-run leaves the index untouched	static+runtime	1	
+6. --rebuild --recompile together exits 2	static+runtime	1	
+6. the error names both flags	static+runtime	1	
+7a. a plain index --all exits 0	static+runtime	1	
+7a. NO warning when the mode was merely defaulted	static+runtime	1	
+7a. it built a correct index	static+runtime	1	
+7b. index --all --recompile exits 0	static+runtime	1	
+7b. NO warning -- the flag now does what it says	static+runtime	1	
+7b. --recompile did NOT recreate the section DB	static+runtime	1	
+7b. and the content is unchanged	static+runtime	1	
+7c. the pollution landed	static+runtime	1	
+7c. index --all --rebuild exits 0	static+runtime	1	
+7c. --rebuild removed the out-of-scope file	static+runtime	1	
+7c. --rebuild deletes ROWS, not the DB file	static+runtime	1	
+7c. --rebuild converged on the clean section content	static+runtime	1	

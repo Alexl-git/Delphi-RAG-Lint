@@ -1,0 +1,5 @@
+A: exit 2	static+runtime	1	
+A: names --resolve-only and the scope it needs	static+runtime	1	
+A: names the no-scope form index --all --resolve-only	static+runtime	1	
+B control: plain index keeps "index requires a <path>", exit 2	static+runtime	1	
+no DB file was created	static+runtime	1	

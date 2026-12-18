@@ -1,0 +1,9 @@
+A1: --dry-run exits 0	static+runtime	1	
+A1: --dry-run created no DB home dir	static+runtime	1	
+A1: --dry-run created no DB file	static+runtime	1	
+A+: index without --dry-run creates the DB file	static+runtime	1	
+A2: --dry-run left an existing DB byte-identical	static+runtime	1	
+B: positional dir beats config "path" -- run succeeds	static+runtime	1	
+B: positional dir beats config "path" -- Database names app, not other	static+runtime	1	
+B+: no positional -- config "path" still applies	static+runtime	1	
+B2: --dir beats config "path"	static+runtime	1	

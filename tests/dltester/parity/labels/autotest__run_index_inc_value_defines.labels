@@ -1,0 +1,16 @@
+pp-profile: debug2 is a define	static+runtime	1	
+pp-profile: debug2=3 is a value line	static+runtime	1	
+pp-profile: compilerversion=35 is a value line (VDef.dproj ProjectVersion 19.5, as index)	static+runtime	1	
+pp-profile: $r+ (DCC_RangeChecking of the Debug config)	static+runtime	1	
+{$IF DEBUG2 = 3}: A.INC indexed, B.INC not	static+runtime	1	
+{$IF Defined(FEATX) and (DEBUG2 > 1)}: C.INC indexed	static+runtime	1	
+{$IFDEF DEBUG2} (a value define is defined): D.INC indexed	static+runtime	1	
+{$IFOPT R+} under DCC_RangeChecking=true: ROn.inc indexed, ROff.inc not	static+runtime	1	
+{$R-} then {$IFOPT R-}: RLocal.inc indexed (in-source switch)	static+runtime	1	
+{$IF CompilerVersion >= 37} under ProjectVersion 19.5 (CompilerVersion 35): CV.inc NOT indexed	static+runtime	1	
+{$IF CompilerVersion >= 37} with --target-compiler 37: CV.inc indexed (positive control)	static+runtime	1	
+DEBUG2=3 -> DEBUG2=4: indexer fingerprint changed	static+runtime	1	
+DEBUG2=4: B.INC indexed, A.INC gone	static+runtime	1	
+DEBUG2=4: C.INC still indexed (4 > 1)	static+runtime	1	
+delphilsp -DDEBUG2=3: A.INC indexed, B.INC not	static+runtime	1	
+delphilsp -$R+: ROn.inc indexed	static+runtime	1	

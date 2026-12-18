@@ -1,0 +1,66 @@
+autotest__run_index_path_casing	first index writes exactly one files row	TDLT4fs2IndexPathCasingTest.T1IndexPathCasingCheck	exe	check-for-check
+autotest__run_index_path_casing	re-indexing under the other drive casing does NOT add a row	TDLT4fs2IndexPathCasingTest.T1IndexPathCasingCheck	exe	check-for-check
+autotest__run_index_path_casing	the symbol was not duplicated	TDLT4fs2IndexPathCasingTest.T1IndexPathCasingCheck	exe	check-for-check
+autotest__run_index_path_casing	the stored path carries an UPPER-CASE drive letter	TDLT4fs2IndexPathCasingTest.T1IndexPathCasingCheck	exe	check-for-check
+autotest__run_index_path_casing	lower-then-upper also yields one row	TDLT4fs2IndexPathCasingTest.T1IndexPathCasingCheck	exe	check-for-check
+autotest__run_index_path_casing	lower-first still ends up canonically spelled	TDLT4fs2IndexPathCasingTest.T1IndexPathCasingCheck	exe	check-for-check
+autotest__run_index_path_casing	precondition: the DB is split across two rows	TDLT4fs2IndexPathCasingTest.T1IndexPathCasingCheck	exe	check-for-check
+autotest__run_index_path_casing	precondition: the injected row carries its own symbol	TDLT4fs2IndexPathCasingTest.T1IndexPathCasingCheck	exe	check-for-check
+autotest__run_index_path_casing	the split is repaired to one row	TDLT4fs2IndexPathCasingTest.T1IndexPathCasingCheck	exe	check-for-check
+autotest__run_index_path_casing	the survivor is canonically spelled	TDLT4fs2IndexPathCasingTest.T1IndexPathCasingCheck	exe	check-for-check
+autotest__run_index_path_casing	the stale row's dependent symbols went with it	TDLT4fs2IndexPathCasingTest.T1IndexPathCasingCheck	exe	check-for-check
+autotest__run_index_path_casing	the STALE row is the one deleted	TDLT4fs2IndexPathCasingTest.T1IndexPathCasingCheck	exe	check-for-check
+autotest__run_index_path_casing	no orphaned symbol rows survive the merge	TDLT4fs2IndexPathCasingTest.T1IndexPathCasingCheck	exe	check-for-check
+autotest__run_index_path_casing	precondition: the newer-duplicate DB is split	TDLT4fs2IndexPathCasingTest.T1IndexPathCasingCheck	exe	check-for-check
+autotest__run_index_path_casing	exactly one row survives the newer-duplicate case	TDLT4fs2IndexPathCasingTest.T1IndexPathCasingCheck	exe	check-for-check
+autotest__run_index_path_casing	the FRESHER row is the survivor, not the canonically-spelled one	TDLT4fs2IndexPathCasingTest.T1IndexPathCasingCheck	exe	check-for-check
+autotest__run_index_path_casing	and it is rewritten to the canonical spelling	TDLT4fs2IndexPathCasingTest.T1IndexPathCasingCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	index --project --rebuild exits 0	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	index --project --recompile exits 0	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	PROJECT scan: rebuild and recompile converge	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	PROJECT scan: the converged content is real	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	PROJECT scan: --recompile == the default (no mode flag)	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	index <folder> --rebuild exits 0	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	index <folder> --recompile exits 0	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	LIBRARY scan: rebuild and recompile converge	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	LIBRARY scan: the converged content is real	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	3a. the pollution landed	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	3b. CONTROL: --recompile KEEPS the out-of-root file	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	3c. --rebuild over a polluted DB exits 0	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	3c. --rebuild REMOVED the out-of-scope file	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	3c. --rebuild converged on the clean project content	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	3d. the marker WAS in the fts index before the rebuild	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	3d. --rebuild left NO stranded fts5 entries	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	3e. --rebuild deletes ROWS, not the DB file	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	4. a second --rebuild produces identical content	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	5. --rebuild --dry-run leaves the index untouched	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	6. --rebuild --recompile together exits 2	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	6. the error names both flags	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	7a. a plain index --all exits 0	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	7a. NO warning when the mode was merely defaulted	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	7a. it built a correct index	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	7b. index --all --recompile exits 0	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	7b. NO warning -- the flag now does what it says	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	7b. --recompile did NOT recreate the section DB	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	7b. and the content is unchanged	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	7c. the pollution landed	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	7c. index --all --rebuild exits 0	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	7c. --rebuild removed the out-of-scope file	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	7c. --rebuild deletes ROWS, not the DB file	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_rebuild_recompile	7c. --rebuild converged on the clean section content	TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck	exe	check-for-check
+autotest__run_index_inc_value_defines	pp-profile: debug2 is a define	TDLT4fs2IndexIncValueDefinesTest.T1IndexIncValueDefinesCheck	exe	check-for-check
+autotest__run_index_inc_value_defines	pp-profile: debug2=3 is a value line	TDLT4fs2IndexIncValueDefinesTest.T1IndexIncValueDefinesCheck	exe	check-for-check
+autotest__run_index_inc_value_defines	pp-profile: compilerversion=35 is a value line (VDef.dproj ProjectVersion 19.5, as index)	TDLT4fs2IndexIncValueDefinesTest.T1IndexIncValueDefinesCheck	exe	check-for-check
+autotest__run_index_inc_value_defines	pp-profile: $r+ (DCC_RangeChecking of the Debug config)	TDLT4fs2IndexIncValueDefinesTest.T1IndexIncValueDefinesCheck	exe	check-for-check
+autotest__run_index_inc_value_defines	{$IF DEBUG2 = 3}: A.INC indexed, B.INC not	TDLT4fs2IndexIncValueDefinesTest.T1IndexIncValueDefinesCheck	exe	check-for-check
+autotest__run_index_inc_value_defines	{$IF Defined(FEATX) and (DEBUG2 > 1)}: C.INC indexed	TDLT4fs2IndexIncValueDefinesTest.T1IndexIncValueDefinesCheck	exe	check-for-check
+autotest__run_index_inc_value_defines	{$IFDEF DEBUG2} (a value define is defined): D.INC indexed	TDLT4fs2IndexIncValueDefinesTest.T1IndexIncValueDefinesCheck	exe	check-for-check
+autotest__run_index_inc_value_defines	{$IFOPT R+} under DCC_RangeChecking=true: ROn.inc indexed, ROff.inc not	TDLT4fs2IndexIncValueDefinesTest.T1IndexIncValueDefinesCheck	exe	check-for-check
+autotest__run_index_inc_value_defines	{$R-} then {$IFOPT R-}: RLocal.inc indexed (in-source switch)	TDLT4fs2IndexIncValueDefinesTest.T1IndexIncValueDefinesCheck	exe	check-for-check
+autotest__run_index_inc_value_defines	{$IF CompilerVersion >= 37} under ProjectVersion 19.5 (CompilerVersion 35): CV.inc NOT indexed	TDLT4fs2IndexIncValueDefinesTest.T1IndexIncValueDefinesCheck	exe	check-for-check
+autotest__run_index_inc_value_defines	{$IF CompilerVersion >= 37} with --target-compiler 37: CV.inc indexed (positive control)	TDLT4fs2IndexIncValueDefinesTest.T1IndexIncValueDefinesCheck	exe	check-for-check
+autotest__run_index_inc_value_defines	DEBUG2=3 -> DEBUG2=4: indexer fingerprint changed	TDLT4fs2IndexIncValueDefinesTest.T1IndexIncValueDefinesCheck	exe	check-for-check
+autotest__run_index_inc_value_defines	DEBUG2=4: B.INC indexed, A.INC gone	TDLT4fs2IndexIncValueDefinesTest.T1IndexIncValueDefinesCheck	exe	check-for-check
+autotest__run_index_inc_value_defines	DEBUG2=4: C.INC still indexed (4 > 1)	TDLT4fs2IndexIncValueDefinesTest.T1IndexIncValueDefinesCheck	exe	check-for-check
+autotest__run_index_inc_value_defines	delphilsp -DDEBUG2=3: A.INC indexed, B.INC not	TDLT4fs2IndexIncValueDefinesTest.T1IndexIncValueDefinesCheck	exe	check-for-check
+autotest__run_index_inc_value_defines	delphilsp -$R+: ROn.inc indexed	TDLT4fs2IndexIncValueDefinesTest.T1IndexIncValueDefinesCheck	exe	check-for-check

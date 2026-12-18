@@ -1,0 +1,5 @@
+FIXTURE the back-dated unit really sits in the other DST period	static+runtime	1	
+VACUITY the fixture produced findings at all	static+runtime	1	
+D1 an index built moments ago emits NO staleness note for a back-dated file	static+runtime	1	
+FIXTURE the modified stamp is STILL in the other DST period	static+runtime	1	
+D2 a back-dated file that REALLY changed is still detected	static+runtime	1	
