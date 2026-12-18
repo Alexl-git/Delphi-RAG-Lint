@@ -1,0 +1,5 @@
+SANITY <*>: JSON parsed to rows	static+runtime	2	
+A <*>: no doc-drift on procedure Clean (dl:ok on its decl line)	static+runtime	2	
+B <*>: no doc-drift on procedure Clean4 (brace comment with a colon)	static+runtime	2	
+C <*>: CONTROL no doc-drift on procedure Clean3	static+runtime	2	
+D <*>: POSITIVE CONTROL function Val still reports missing <returns>	static+runtime	2	

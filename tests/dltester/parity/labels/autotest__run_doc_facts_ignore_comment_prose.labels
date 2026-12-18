@@ -1,0 +1,6 @@
+brace-comment prose word "defect" is NOT a callee	static+runtime	1	
+brace-comment prose word "so" is NOT a callee	static+runtime	1	
+star-paren prose word "pretend" is NOT a callee	static+runtime	1	
+Helper IS listed as a callee	static+runtime	1	
+EOnlyInProse (named only in a comment) has NO cref	static+runtime	1	
+EReal (genuinely raised) IS documented -- the control for the above	static+runtime	1	

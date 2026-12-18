@@ -1,0 +1,47 @@
+setup: ProjA indexed	static+runtime	1	
+setup: the stored Target list spans 3 physical lines	static+runtime	1	
+setup: every stored line is within the limit	static+runtime	1	
+F1: document --apply ran	static+runtime	1	
+F1: Target -- no entry is duplicated	static+runtime	1	
+F1: Target -- ProjA's missing caller was merged in	static+runtime	1	
+F1: Target -- ProjB-only uZ.<*> from a continuation line survives	static+runtime	3	
+F1: Target -- the shared entry keeps both tags	static+runtime	1	
+F1: Target -- exactly eight entries	static+runtime	1	
+F1: Target2 -- no entry is duplicated	static+runtime	1	
+F1: Target2 -- all 40 ProjB-only entries survive	static+runtime	1	
+F1: Target2 -- ProjA's caller was merged in	static+runtime	1	
+F1: Target2 -- the merged list is written wrapped (more than one line)	static+runtime	1	
+F1: Target2 -- Covered by is re-inserted whole, after the whole Called from list	static+runtime	1	
+F1: Target2 -- every physical line in the block is a /// line with no stray fact split	static+runtime	1	
+F1: Target3 -- the re-inserted list keeps all 40 entries, once each	static+runtime	1	
+F1: Target3 -- the rendered facts are there too	static+runtime	1	
+F1: Target3 -- the re-inserted list is written wrapped	static+runtime	1	
+F1: no line of Shared.pas exceeds 1000 characters	static+runtime	1	
+F3: no bare LF after the merge	static+runtime	1	
+F1: a second document run is a no-op	static+runtime	1	
+F2: --list-tags counts every ProjB tag, continuation lines included (<*>)	static+runtime	1	
+F2: --list-tags counts every ProjA tag (<*>)	static+runtime	1	
+F2: doc-forget ran	static+runtime	1	
+F2: the counts include the continuation lines	static+runtime	1	
+F2: no ProjB tag remains anywhere	static+runtime	1	
+F2: Target -- the ProjB-only entries on the continuation lines are gone	static+runtime	1	
+F2: Target -- [ProjA,ProjB] became [ProjA]	static+runtime	1	
+F2: Target -- ProjA entries kept	static+runtime	1	
+F2: Target2 -- the emptied fact is dropped WHOLE, continuation lines too	static+runtime	1	
+F2: Target2 -- its fence is intact	static+runtime	1	
+F3: no bare LF after doc-forget	static+runtime	1	
+F4: document --apply ran	static+runtime	1	
+F4: Target4 -- 180 entries (150 ProjA + 30 ProjB)	static+runtime	1	
+F4: Target4 -- no entry is duplicated (tags ignored)	static+runtime	1	
+F4: Target4 -- every ProjA caller is tagged [ProjA]	static+runtime	1	
+F4: Target4 -- all 30 ProjB-only entries survive	static+runtime	1	
+F4: Target4 -- the merged list is written wrapped	static+runtime	1	
+F4: no line of Wide.pas exceeds 1000 characters	static+runtime	1	
+F4: a second document run is a no-op	static+runtime	1	
+F5: doc-forget ran	static+runtime	1	
+F5: the legacy line stays ONE physical line	static+runtime	1	
+F5: it is still a legacy line (no <para> added)	static+runtime	1	
+F5: the ProjC entry is gone	static+runtime	1	
+F5: the ProjA and ProjB tags are kept	static+runtime	1	
+F5: POSITIVE CONTROL -- the line really is over 1000 characters	static+runtime	1	
+F3: no bare LF after the legacy forget	static+runtime	1	

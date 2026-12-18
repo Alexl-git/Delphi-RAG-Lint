@@ -1,0 +1,8 @@
+index exits 0	static+runtime	1	
+db built	static+runtime	1	
+TX: doc-drift exits 0	static+runtime	1	
+TX: no ddParamMissing finding at all	static+runtime	1	
+TX: no finding mentions TFrame/TInterfacedObject/ISomeIntf as a signature param	static+runtime	1	
+TY: doc-drift exits 0	static+runtime	1	
+TY: no ddParamMissing finding at all	static+runtime	1	
+TY: no finding mentions TFrame/TInterfacedObject/ISomeIntf as a signature param	static+runtime	1	

@@ -1,7 +1,7 @@
 unit DLT.D2b3.FactLineLengthGuard;
 
 /// <summary>The doc engine never writes a fact line the compiler rejects, and a stored over-long one is drift (run_doc_fact_line_length_guard.ps1 twin).</summary>
-/// <remarks>Twin of tests\autotest\run_doc_fact_line_length_guard.ps1 (19 tests, same expectations; arm E2 -- dcc64 compile of the fixture -- is SKIPPED: it spawns the compiler). Category d2b3.</remarks>
+/// <remarks>Twin of tests\autotest\run_doc_fact_line_length_guard.ps1 (20 tests, same expectations, arm E2 included: dcc64 compiles the documented fixture). Category d2b3.</remarks>
 
 interface
 
@@ -9,7 +9,7 @@ uses
   DUnitX.TestFramework;
 
 type
-  /// <summary>Arms E1, E4, E3, E3b, E3c and E5 of the fact-line-length guard.</summary>
+  /// <summary>Arms E1, E2, E4, E3, E3b, E3c and E5 of the fact-line-length guard.</summary>
   [TestFixture]  // dl:ok god-class@651e, high-response@651e -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: one [Test] method per scenario of the area and the fields are the shared run state (fixture tree, engine result, counters) every scenario reads; splitting would copy the setup into several fixtures and detach the scenarios from the twinned runner they mirror; DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('d2b3')]
   TDLD2b3FactLineLengthGuardTest = class
@@ -21,6 +21,8 @@ type
     FE1Logical: Integer;
     FE1Max: Integer;
     FE1Multi: Boolean;
+    FE2Ok: Boolean;
+    FE2Detail: string;
     FE4Same: Boolean;
     FE3Max0: Integer;
     FE3Before: Integer;
@@ -36,6 +38,9 @@ type
     FE3cSame: Boolean;
     FE5Files: Integer;
     FE5Over: TArray<string>;
+    /// <summary>Compiles the E.dpr fixture with dcc64 into private bin and dcu folders; sets FE2Ok and FE2Detail.</summary>
+    /// <param name="pDpr">Absolute path of the fixture program.</param>
+    procedure RunE2(const pDpr: string);
   public
     /// <summary>Runs every arm once; the tests read the results.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -54,6 +59,8 @@ type
     /// <summary>E1: the list is written over more than one line.</summary>
     [Test] procedure E1WrappedMultiLine;
     /// <summary>E4: a second document --apply is a no-op.</summary>
+    /// <summary>E2: the documented fixture compiles (dcc64).</summary>
+    [Test] procedure E2FixtureCompiles;
     [Test] procedure E4SecondApplyNoOp;
     /// <summary>E3: setup -- the stored list is ONE line over 1020 characters.</summary>
     [Test] procedure E3SetupOneLongLine;
@@ -100,6 +107,9 @@ uses
 const
   CFactMax = 1000;
   CDccSafe = 1020;
+  CRsVars = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@ef69 -- REVIEWED 2026-12-18 TESTCONVAN: the installed Delphi rsvars.bat, as in the old runner's compile arm
+  CCompileTimeoutMs = 180000;
+  CTailChars = 300;
   CCallers = 200;
   CMinTracked = 100;
   CWrapSlack = 4;
@@ -183,6 +193,23 @@ begin
   TD1.Put(pPath, string.Join(#10, pLines));
 end;
 
+procedure TDLD2b3FactLineLengthGuardTest.RunE2(const pDpr: string);
+begin
+  TDirectory.CreateDirectory(FWork + '\bin');
+  TDirectory.CreateDirectory(FWork + '\dcu');
+  var Bat: string:= FWork + '\compile.bat';
+  TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + CRsVars + '"'#13#10'cd /d "' + FWork + '"'#13#10 +
+    'dcc64 -Q -E"' + FWork + '\bin" -NU"' + FWork + '\dcu" ' + TPath.GetFileName(pDpr) + #13#10 +
+    'echo BUILD_EXITCODE=%ERRORLEVEL%'#13#10, TEncoding.ASCII);
+  var Out: string:= TDLProcess.Run('cmd.exe', ['/c', Bat], FWork, CCompileTimeoutMs).Both;
+  FE2Detail:= '';
+  for var L: string in Out.Split([#10]) do
+    if TRegEx.IsMatch(L, 'F2069|Error|Fatal') then
+      FE2Detail:= FE2Detail + L.Trim + ' | ';
+  FE2Ok:= TRegEx.IsMatch(Out, 'BUILD_EXITCODE=0') and (FE2Detail = '');
+  if not FE2Ok then FE2Detail:= 'compile: ' + FE2Detail + Out.Substring(Max(0, Out.Length - CTailChars));
+end;
+
 procedure TDLD2b3FactLineLengthGuardTest.SetupFixture;
 begin
   FWork:= TDLWorkDir.New('d2b3factlen');
@@ -205,6 +232,8 @@ begin
   var F, L: Integer;
   CalledFromRange(Lines, F, L);
   FE1Multi:= (L > F) and (F >= 0);
+  // E2: the documented fixture compiles with dcc64 into a private dir
+  RunE2(Dpr);
   // E4 (before E3, which rewrites the file)
   TDLEngine.Run(['index', '--project', Dpr, '--db', Db], FWork);
   var H: string:= TD1.Md5(Shared);
@@ -320,6 +349,11 @@ end;
 procedure TDLD2b3FactLineLengthGuardTest.E1WrappedMultiLine;
 begin
   Assert.IsTrue(FE1Multi, 'list not written over more than one line');
+end;
+
+procedure TDLD2b3FactLineLengthGuardTest.E2FixtureCompiles;
+begin
+  Assert.IsTrue(FE2Ok, FE2Detail);
 end;
 
 procedure TDLD2b3FactLineLengthGuardTest.E4SecondApplyNoOp;

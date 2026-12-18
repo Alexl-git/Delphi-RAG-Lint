@@ -1,0 +1,21 @@
+setup: wide (folder) index built	static+runtime	1	
+setup: prod (closure) index built	static+runtime	1	
+setup: the closure DB does NOT hold the test unit	static+runtime	1	
+setup: the wide DB DOES hold the test unit	static+runtime	1	
+setup: fact blocks written from the WIDE db	static+runtime	1	
+setup: the written block names the TEST unit	static+runtime	1	
+setup: the ghost landed in ProdOnly's own block	static+runtime	1	
+setup: the Covered-by landed in OnlyTested's own block	static+runtime	1	
+setup: the two injections are in DIFFERENT blocks	static+runtime	1	
+setup: closure DB reindexed after the edits	static+runtime	1	
+CONTROL-1 an in-scope ghost entry is reported	static+runtime	1	
+CONTROL-1 an in-scope ghost entry is still FIXABLE	static+runtime	1	
+CASE-A a block naming an unseen TEST unit is NOT reported at all	static+runtime	1	
+CASE-A nothing is offered as fixable for it (json)	static+runtime	1	
+CASE-B FIXTURE: Ping's block carries an engine-written Covered by:	static+runtime	1	
+CASE-B FIXTURE: Ping also has an IN-CLOSURE caller (non-empty render)	static+runtime	1	
+CASE-B a non-empty render with unvouchable facts is NOT reported	static+runtime	1	
+CASE-COVERED the regeneration really does drop the whole label	static+runtime	1	
+CASE-FIX FIXTURE: OnlyTested's own block names the test unit	static+runtime	1	
+CASE-FIX --fix --apply leaves the TEST entries in OnlyTested's block	static+runtime	1	
+CASE-FIX --fix --apply leaves the Covered by: line in OnlyTested's block	static+runtime	1	

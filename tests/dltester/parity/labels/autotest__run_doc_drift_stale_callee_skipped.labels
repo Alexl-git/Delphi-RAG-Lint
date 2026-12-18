@@ -1,0 +1,9 @@
+P0 lint output parsed (non-empty)	static+runtime	1	
+P1 fresh: no doc-drift on UseAlpha	static+runtime	1	
+P1 fresh: doc-param-not-in-signature on BadParam	static+runtime	1	
+P2 fresh: wrong EGamma tag on UseGamma2 is doc-drift	static+runtime	1	
+R1 stale callee: no doc-drift on UseAlpha	static+runtime	1	
+R2 stale callee: stderr names Core.pas and a reindex	static+runtime	1	
+C1 stale callee: BadParam finding still reported	static+runtime	1	
+R3 stale callee: --fix --apply keeps the EAlpha tag	static+runtime	1	
+R4 after reindex: no doc-drift on UseAlpha	static+runtime	1	

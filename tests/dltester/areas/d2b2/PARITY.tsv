@@ -161,3 +161,23 @@ autotest__run_diag_context_no_dbargs_guard	found the TDragLintDiagContext record
 autotest__run_diag_context_no_dbargs_guard	TDragLintDiagContext declares no DbArgs field	TDLD2b2DiagContextNoDbargsGuardTest.DiagHasNoDbArgs	exe	check-for-check
 autotest__run_diag_context_no_dbargs_guard	no unit reads or writes Ctx.DbArgs	TDLD2b2DiagContextNoDbargsGuardTest.NoUnitUsesCtxDbArgs	exe	check-for-check
 autotest__run_diag_context_no_dbargs_guard	POSITIVE CONTROL: TDragLintCompletionContext still declares DbArgs (regex can see one)	TDLD2b2DiagContextNoDbargsGuardTest.ControlCompletionHasDbArgs	exe	check-for-check
+autotest__run_doc_drift_procedure_marker	SANITY <*>: JSON parsed to rows	TDLD2b2DocDriftProcedureMarkerTest.SanityLintAll	exe	check-for-check
+autotest__run_doc_drift_procedure_marker	A <*>: no doc-drift on procedure Clean (dl:ok on its decl line)	TDLD2b2DocDriftProcedureMarkerTest.ALintAll	exe	check-for-check
+autotest__run_doc_drift_procedure_marker	B <*>: no doc-drift on procedure Clean4 (brace comment with a colon)	TDLD2b2DocDriftProcedureMarkerTest.BLintAll	exe	check-for-check
+autotest__run_doc_drift_procedure_marker	C <*>: CONTROL no doc-drift on procedure Clean3	TDLD2b2DocDriftProcedureMarkerTest.CLintAll	exe	check-for-check
+autotest__run_doc_drift_procedure_marker	D <*>: POSITIVE CONTROL function Val still reports missing <returns>	TDLD2b2DocDriftProcedureMarkerTest.DLintAll	exe	check-for-check
+autotest__run_doc_drift_procedure_marker	SANITY <*>: JSON parsed to rows	TDLD2b2DocDriftProcedureMarkerTest.SanityLint	exe	check-for-check
+autotest__run_doc_drift_procedure_marker	A <*>: no doc-drift on procedure Clean (dl:ok on its decl line)	TDLD2b2DocDriftProcedureMarkerTest.ALint	exe	check-for-check
+autotest__run_doc_drift_procedure_marker	B <*>: no doc-drift on procedure Clean4 (brace comment with a colon)	TDLD2b2DocDriftProcedureMarkerTest.BLint	exe	check-for-check
+autotest__run_doc_drift_procedure_marker	C <*>: CONTROL no doc-drift on procedure Clean3	TDLD2b2DocDriftProcedureMarkerTest.CLint	exe	check-for-check
+autotest__run_doc_drift_procedure_marker	D <*>: POSITIVE CONTROL function Val still reports missing <returns>	TDLD2b2DocDriftProcedureMarkerTest.DLint	exe	check-for-check
+autotest__run_doc_drift_shared_tag_bookkeeping	0. sanity: both DBs exist	TDLD2b2DocDriftSharedTagBookkeepingTest.SanityDbsExist	exe	check-for-check
+autotest__run_doc_drift_shared_tag_bookkeeping	1. sanity: the block is in the TAGGED regime (carries a [b] entry)	TDLD2b2DocDriftSharedTagBookkeepingTest.SanityTaggedRegime	exe	check-for-check
+autotest__run_doc_drift_shared_tag_bookkeeping	2. FIX: DoIt block written from B is silent under A	TDLD2b2DocDriftSharedTagBookkeepingTest.FixSilentUnderA	exe	check-for-check
+autotest__run_doc_drift_shared_tag_bookkeeping	2b. DoIt block written from B is silent under B	TDLD2b2DocDriftSharedTagBookkeepingTest.FixSilentUnderB	exe	check-for-check
+autotest__run_doc_drift_shared_tag_bookkeeping	3a. CONTROL: ghost [b] entry is reported under B	TDLD2b2DocDriftSharedTagBookkeepingTest.GhostReportedUnderB	exe	check-for-check
+autotest__run_doc_drift_shared_tag_bookkeeping	3b. ghost [b] entry is silent under A (foreign tag)	TDLD2b2DocDriftSharedTagBookkeepingTest.GhostSilentUnderA	exe	check-for-check
+autotest__run_doc_drift_shared_tag_bookkeeping	4. CONTROL: a block lacking the real caller is reported under A	TDLD2b2DocDriftSharedTagBookkeepingTest.MissingCallerReportedUnderA	exe	check-for-check
+autotest__run_doc_drift_shared_tag_bookkeeping	4b. ... and under B	TDLD2b2DocDriftSharedTagBookkeepingTest.MissingCallerReportedUnderB	exe	check-for-check
+autotest__run_doc_drift_shared_tag_bookkeeping	5a. after document --apply --db B: B silent	TDLD2b2DocDriftSharedTagBookkeepingTest.ConvergedSilentB	exe	check-for-check
+autotest__run_doc_drift_shared_tag_bookkeeping	5b. after document --apply --db B: A silent	TDLD2b2DocDriftSharedTagBookkeepingTest.ConvergedSilentA	exe	check-for-check

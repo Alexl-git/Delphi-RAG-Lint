@@ -1,0 +1,7 @@
+0. sanity: the fixture produced findings at all	static+runtime	1	
+S1Twin REPORTS (only an unused unit raises)	static+runtime	1	
+V1Virtual SILENT (an override raises)	static+runtime	1	
+CONTROL S2Twin silent (the used unit raises)	static+runtime	1	
+CONTROL S3Twin silent (unit-scope short name)	static+runtime	1	
+CONTROL V2Static still reports (static hide)	static+runtime	1	
+CONTROL C5 V1Virtual reports with --library-db none	static+runtime	1	
