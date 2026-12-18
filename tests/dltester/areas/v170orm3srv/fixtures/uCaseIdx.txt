@@ -1,0 +1,33 @@
+unit uCaseIdx;
+
+interface
+
+uses
+  Vcl.ExtCtrls, Vcl.ComCtrls;
+
+procedure Pick(const pRg: TRadioGroup; const pTabs: TTabControl; const pKind: Integer);
+
+implementation
+
+procedure Pick(const pRg: TRadioGroup; const pTabs: TTabControl; const pKind: Integer);
+var
+  LMode: string;
+begin
+  case pRg.ItemIndex of
+    0: LMode:= 'a'; // K1
+    1: LMode:= 'b'; // K2
+  end;
+  case pTabs.TabIndex of
+    2: LMode:= 'c'; // K3
+  end;
+  case pKind of
+    3: LMode:= 'd'; // C1
+  end;
+  case pRg.Items.Count of
+    4: LMode:= 'e'; // C2
+  end;
+  if LMode = '' then
+    LMode:= 'z';
+end;
+
+end.

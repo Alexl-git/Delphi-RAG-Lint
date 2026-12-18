@@ -155,7 +155,7 @@ Works for both external `.scm` rules and the built-in checks.
 | `compiler-magic-comments` | info | Comment contains TODO/FIXME/HACK/XXX ? track in issue tracker |
 | `nested-with` | warning | Nested `with` statement ? scope becomes highly ambiguous |
 | `assert-call` | info | `Assert()` call ? ensure the second argument provides a descriptive message |
-| `case-magic-numbers` | info | `case` label is an integer literal ? consider naming the constant |
+| `case-magic-numbers` | info | `case` label is an integer literal ? consider naming the constant (silent when the selector is a control's `ItemIndex` / `TabIndex`) |
 
 ## Shipped rules (v0.35)
 
