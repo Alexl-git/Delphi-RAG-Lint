@@ -138,7 +138,6 @@ const
   MSG_LEN = 300;
   FIELD_COUNT = 5;
   IX_SEVERITY = 3;
-  IX_MESSAGE = 4;
   ASSIGN_DPR = 'OrmGenAssignRun.dpr';
   DI_DPR = 'DiRun.dpr';
   DI_FILE_RX = '\\(uDIContainerConfig(_Client)?|uMic(Server|Client)DataService|uMicStreamFields)\.pas$';
