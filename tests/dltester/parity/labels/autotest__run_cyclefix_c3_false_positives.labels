@@ -1,0 +1,8 @@
+<*> m0 planned (exit 0)	static+runtime	4	
+<*> m1 no refused: <*>	static+runtime	4	
+<*> m2 verdict mechanical	static+runtime	4	
+<*> r0 planned (exit 0)	static+runtime	2	
+<*> r1 refused: <*>	static+runtime	2	
+inherited m3 the inherited R1Note is not inverted (no R1NotePtr)	static+runtime	1	
+not-in-chain r0 planned (exit 0)	static+runtime	1	
+not-in-chain r1 R1Note binds to the unit routine: it is inverted with R1TitleOf (R1NotePtr := R1Note)	static+runtime	1	

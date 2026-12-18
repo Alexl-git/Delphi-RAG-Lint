@@ -1,0 +1,12 @@
+<*> prep the copy carries the cast line	static+runtime	6	
+<*> 0 the untouched copy builds	static+runtime	3	
+<*> 1 planned (exit 0), cut by member hand-over, no refusal	static+runtime	3	
+<*> 2 the follower applies cycle 1 (exit 0)	static+runtime	3	
+<*> 3 the consumer carries the rewritten cast and its code no longer names TDemoGagePort	static+runtime	3	
+<*> 4 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	static+runtime	3	
+<*> 5 its stdout is byte-identical to the untouched build's	static+runtime	3	
+s0 the platform library was copied into the scratch dir	static+runtime	1	
+pc0 the rewritten line was changed	static+runtime	1	
+pc1 it still compiles	static+runtime	1	
+pc2 its stdout DIFFERS from the untouched build (the compare has teeth)	static+runtime	1	
+z1 the real library DBs are unchanged (size + mtime)	static+runtime	1	
