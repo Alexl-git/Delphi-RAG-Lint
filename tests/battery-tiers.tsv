@@ -129,10 +129,19 @@ tests/autotest/run_cond_select.ps1	weekly	rule lintall: lint-all with extra rule
 tests/autotest/run_config_build.ps1	release	default: fast (5.7 s)	5.7
 tests/autotest/run_convert_scaffold_assignability.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_convert_scaffold.ps1	release	default: fast (2.8 s)	2.8
+tests/autotest/run_convert_tag_directive.ps1	release	default: fast (2.3 s)	2.3
+tests/autotest/run_convert_validate_raw_arrow.ps1	release	default: fast (0.9 s)	0.9
+tests/autotest/run_coverage.ps1	release	default: fast (1.0 s)	1.0
 tests/autotest/run_csv_driver_tests.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_cwd_stray_file_guard.ps1	weekly	rule slow: 59.4 s >= 20 s	59.4
 tests/autotest/run_cycle_examples_fresh.ps1	weekly	rule realdb: needs a real project or library DB	23.2
+tests/autotest/run_cycle_participant_unit.ps1	release	default: fast (12.9 s)	12.9
+tests/autotest/run_cycle_plan_split_identity.ps1	weekly	rule realdb: needs a real project or library DB	11.3
+tests/autotest/run_cyclefix_a1_reindex.ps1	weekly	rule slow: 41.9 s >= 20 s	41.9
 tests/autotest/run_cyclefix_atomic.ps1	weekly	rule realdb: needs a real project or library DB	92.0
+tests/autotest/run_cyclefix_b1_memberwrite_dcc.ps1	weekly	rule realdb: needs a real project or library DB	28.6
+tests/autotest/run_cyclefix_b4_dcc.ps1	weekly	rule slow: 65.7 s >= 20 s	65.7
+tests/autotest/run_cyclefix_b4d_dcc.ps1	weekly	rule realdb: needs a real project or library DB	48.6
 tests/autotest/run_cyclefix_b4d.ps1	weekly	rule realdb: needs a real project or library DB	68.6
 tests/autotest/run_cyclefix_c1_guarded_dcc.ps1	weekly	rule realdb: needs a real project or library DB	41.8
 tests/autotest/run_cyclefix_c3_false_positives.ps1	weekly	rule slow: 34.1 s >= 20 s	34.1

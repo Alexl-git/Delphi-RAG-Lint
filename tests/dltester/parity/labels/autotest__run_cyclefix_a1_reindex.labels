@@ -1,9 +1,0 @@
-main exit 0	static+runtime	1	
-main no stale-file refusal	static+runtime	1	
-main reindex_before.status = ok, files >= 1	static+runtime	1	
-main the plan was applied (a new unit exists in the copy)	static+runtime	1	
-control 1 dry run: exit 1, stale-file, no reindex_before	static+runtime	1	
-control 2 --no-reindex: exit 1, stale-file	static+runtime	1	
-control 3 second pass: exit 1, stale-file "still stale after a re-index"	static+runtime	1	
-control 4 untouched copy: no reindex_before	static+runtime	1	
-scratch: the A1 re-index scratch (reindex-before.log, rerun.out) is deleted when the run ends	static+runtime	1	

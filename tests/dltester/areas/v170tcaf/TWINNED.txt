@@ -1,3 +1,0 @@
-# runner -> twin unit (area v170tcaf, lane TESTCONVAF 1.70.1: dcc-gated cyclefix runners that had no twin)
-run_cyclefix_b1_memberwrite_dcc.ps1 -> DLT.V170tcaf.CyclefixB1MemberwriteDcc DELETED 1.70 TESTCONVAF (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 25 of 25)
-run_cyclefix_b4d_dcc.ps1 -> DLT.V170tcaf.CyclefixB4dDcc DELETED 1.70 TESTCONVAF (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 14 of 27)
