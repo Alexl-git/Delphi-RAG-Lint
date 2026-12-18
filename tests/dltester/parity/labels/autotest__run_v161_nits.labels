@@ -1,0 +1,13 @@
+hardcoded-connection-string fires exactly on the TP lines	static+runtime	1	
+shape 2 scratch index built	static+runtime	1	
+TLibColors (array of the library type TColor) is reported and says identical	static+runtime	1	
+TLibNames (array of the library type TStrings) says identical	static+runtime	1	
+TProjArr (names the project record TProjRec, same body) says identical since 1.69 EXT-FP	static+runtime	1	
+3.1 too-many-parameters fires on the unmarked 40-parameter probe (positive control)	static+runtime	1	
+3.2 legacy @44, measures 40 (small recount drop): suppressed	static+runtime	1	
+3.3 legacy @60, measures 40 (far higher): stale, finding stays	static+runtime	1	
+3.4 legacy @48 = 40 + 8 (span floor edge): suppressed	static+runtime	1	
+3.5 legacy @49 = one past the floor span: stale	static+runtime	1	
+3.6 legacy @108 = 96 + 96 div 8 (proportional edge): suppressed	static+runtime	1	
+3.7 legacy @109 = one past the proportional span: stale	static+runtime	1	
+no dl-viewstage-* work dir is left behind after the runner dies	static+runtime	1	

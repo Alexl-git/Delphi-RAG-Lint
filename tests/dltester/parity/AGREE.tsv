@@ -862,3 +862,6 @@ autotest__run_redundant_cast_multi_library	e8ec05f98	PASS	PASS	exe
 autotest__run_v151_GR11_grammar_shapes	e8ec05f98	PASS	PASS	exe
 autotest__run_missing_uses_memo	e8ec05f98	PASS	PASS	exe
 autotest__run_mcp_readonly_db_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_v168_HBLOGIN	e8ec05f98	PASS	PASS	exe
+autotest__run_v152_DOCPOL	e8ec05f98	PASS	PASS	exe
+autotest__run_v161_nits	e8ec05f98	PASS	PASS	exe

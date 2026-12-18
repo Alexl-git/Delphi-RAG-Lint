@@ -46,3 +46,16 @@ autotest__run_v160_SITE_site	BIG A1 page count = indexed units + classes / inter
 autotest__run_v160_SITE_site	BIG A1 0 dead internal links	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check-for-check
 autotest__run_v160_SITE_site	BIG A1 offline	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check-for-check
 autotest__run_v160_SITE_site	BIG A3 byte-identical second run	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check-for-check
+autotest__run_v161_nits	hardcoded-connection-string fires exactly on the TP lines	TDLT2o1NitsTest.O1NitsCheck	exe	check-for-check
+autotest__run_v161_nits	shape 2 scratch index built	TDLT2o1NitsTest.O1NitsCheck	exe	check-for-check
+autotest__run_v161_nits	TLibColors (array of the library type TColor) is reported and says identical	TDLT2o1NitsTest.O1NitsCheck	exe	check-for-check
+autotest__run_v161_nits	TLibNames (array of the library type TStrings) says identical	TDLT2o1NitsTest.O1NitsCheck	exe	check-for-check
+autotest__run_v161_nits	TProjArr (names the project record TProjRec, same body) says identical since 1.69 EXT-FP	TDLT2o1NitsTest.O1NitsCheck	exe	check-for-check
+autotest__run_v161_nits	3.1 too-many-parameters fires on the unmarked 40-parameter probe (positive control)	TDLT2o1NitsTest.O1NitsCheck	exe	check-for-check
+autotest__run_v161_nits	3.2 legacy @44, measures 40 (small recount drop): suppressed	TDLT2o1NitsTest.O1NitsCheck	exe	check-for-check
+autotest__run_v161_nits	3.3 legacy @60, measures 40 (far higher): stale, finding stays	TDLT2o1NitsTest.O1NitsCheck	exe	check-for-check
+autotest__run_v161_nits	3.4 legacy @48 = 40 + 8 (span floor edge): suppressed	TDLT2o1NitsTest.O1NitsCheck	exe	check-for-check
+autotest__run_v161_nits	3.5 legacy @49 = one past the floor span: stale	TDLT2o1NitsTest.O1NitsCheck	exe	check-for-check
+autotest__run_v161_nits	3.6 legacy @108 = 96 + 96 div 8 (proportional edge): suppressed	TDLT2o1NitsTest.O1NitsCheck	exe	check-for-check
+autotest__run_v161_nits	3.7 legacy @109 = one past the proportional span: stale	TDLT2o1NitsTest.O1NitsCheck	exe	check-for-check
+autotest__run_v161_nits	no dl-viewstage-* work dir is left behind after the runner dies	TDLT2o1NitsTest.O1NitsCheck	exe	check-for-check

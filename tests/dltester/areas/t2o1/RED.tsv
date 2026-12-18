@@ -1,1 +1,2 @@
 TDLT2o1SiteSiteTest.O1SiteSiteCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	48 of 48 cases red; the runner stops after its first 8, all red; first: O1SiteSiteCheck.--max-pages 0: exit 2
+TDLT2o1NitsTest.O1NitsCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [hardcoded-connection-string fires exactly on the TP lines failed: want [9,10,11] got []] (9 of 13 cases of the fixture red)
