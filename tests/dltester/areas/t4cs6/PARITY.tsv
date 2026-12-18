@@ -81,5 +81,5 @@ autotest__run_v152_DEFAULTS	TLabel removed from list: Label1 fires	TDLT4cs6Defau
 autotest__run_v152_DEFAULTS	wildcard TdxBarB*: dxBarButton2 silent	TDLT4cs6Defaults152Test.T4cs6Defaults_Check	exe	check-for-check
 autotest__run_v152_DEFAULTS	wildcard TdxBarB*: Label1 fires	TDLT4cs6Defaults152Test.T4cs6Defaults_Check	exe	check-for-check
 autotest__run_v152_DEFAULTS	project exempt_classes tlabel (case-insensitive): Label1 silent	TDLT4cs6Defaults152Test.T4cs6Defaults_Check	exe	check-for-check
-autotest__run_v152_DEFAULTS	project exempt_classes: dxBarButton2 fires	TDLT4cs6Defaults152Test.	exe	check-for-check
+autotest__run_v152_DEFAULTS	project exempt_classes: dxBarButton2 fires	TDLT4cs6Defaults152Test.T4cs6Defaults_Check	exe	check-for-check
 autotest__run_v152_DEFAULTS	default ON: datamodule-form-global	TDLT4cs6Defaults152Test.T4cs6Defaults_Check	exe	skip-arm
