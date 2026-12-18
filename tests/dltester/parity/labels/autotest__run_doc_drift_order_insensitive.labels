@@ -1,0 +1,8 @@
+SETUP: the fixture produced a Used by: line	static+runtime	1	
+SETUP: the freshly written block is NOT stale	static+runtime	1	
+SETUP: the list has at least two entries to swap	static+runtime	1	
+REORDERED entries are NOT drift (the ruling)	static+runtime	1	
+CONTROL a DROPPED entry IS drift	static+runtime	1	
+CONTROL an INVENTED extra entry IS drift	static+runtime	1	
+CONTROL a DUPLICATED inbound label IS drift (byte-compare fallback)	static+runtime	1	
+CONTROL a tampered NON-inbound line IS still drift	static+runtime	1	

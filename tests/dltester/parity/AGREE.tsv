@@ -802,3 +802,15 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_doc_apply_refuse_capped_calls	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_apply_refuses_unseen_calls	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_attr_decl_apply_152b	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_body_call_site_label	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_callers_foreign_receiver	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_cap_parity	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_cheap_facts	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_crossdb_member_callers	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_drift_attr_and_orphan_152b	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_drift_document_apply	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_drift_extra_stores	e8ec05f98	PASS	PASS	exe
+autotest__run_doc_drift_order_insensitive	e8ec05f98	PASS	PASS	exe

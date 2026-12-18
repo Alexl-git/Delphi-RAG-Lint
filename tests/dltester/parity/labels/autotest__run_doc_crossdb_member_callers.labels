@@ -1,0 +1,4 @@
+1. SANITY: both section DBs exist	static+runtime	1	
+2. cross-DB MEMBER-ACCESS caller user.Go is rendered	static+runtime	1	
+3. POSITIVE CONTROL (a): Decoy is NOT attributed to thing.TThing.DoIt	static+runtime	1	
+4. POSITIVE CONTROL (b): a symbol nothing calls gets NO caller list	static+runtime	1	

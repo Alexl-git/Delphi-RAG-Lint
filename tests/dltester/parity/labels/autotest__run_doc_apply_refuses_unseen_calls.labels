@@ -1,0 +1,9 @@
+setup: narrow index (uA only)	static+runtime	1	
+setup: block written from the WIDE db	static+runtime	1	
+setup: block carries Calls: uB.Q	static+runtime	1	
+REFUSE the file is byte-identical	static+runtime	1	
+REFUSE the run says REFUSED	static+runtime	1	
+REFUSE the run names the entry	static+runtime	1	
+REFUSE exit 0	static+runtime	1	
+CONTROL wide db is not refused	static+runtime	1	
+DRIFT reaped with the unit indexed (positive control)	static+runtime	1	

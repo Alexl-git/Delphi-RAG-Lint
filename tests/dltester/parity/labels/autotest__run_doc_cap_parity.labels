@@ -1,0 +1,7 @@
+exactly one "Returns:" fact line	static+runtime	1	
+exactly 6 of 9 cases shown (cap took effect)	static+runtime	1	
+7th case 'g' NOT shown (past cap)	static+runtime	1	
+zero "managed facts block is out of date" at cap 6	static+runtime	1	
+the finding DOES fire when the caps diverge	static+runtime	1	
+file byte-identical after the second pass	static+runtime	1	
+second pass applied 0 edits	static+runtime	1	

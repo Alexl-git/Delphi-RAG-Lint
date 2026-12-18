@@ -1,0 +1,6 @@
+document Ping / TRec exit 0	static+runtime	1	
+Called from: names UsePing (positive control)	static+runtime	1	
+Called from: names main block (app.dpr)	static+runtime	1	
+Called from: names uBody.initialization (uBody.pas)	static+runtime	1	
+Called from: does NOT name declaration	static+runtime	1	
+Used by: names declaration (uBody.pas)	static+runtime	1	

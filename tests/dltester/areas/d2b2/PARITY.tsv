@@ -1,0 +1,110 @@
+autotest__run_doc_apply_refuse_capped_calls	setup: index (uA, uA2, uB; no uC)	TDLD2b2DocApplyRefuseCappedCallsTest.SetupIndexOk	exe	check-for-check
+autotest__run_doc_apply_refuse_capped_calls	CAPPED not refused	TDLD2b2DocApplyRefuseCappedCallsTest.CappedNotRefused	exe	check-for-check
+autotest__run_doc_apply_refuse_capped_calls	CAPPED block rewritten (cap suffix gone)	TDLD2b2DocApplyRefuseCappedCallsTest.CappedBlockRewritten	exe	check-for-check
+autotest__run_doc_apply_refuse_capped_calls	CAPPED real call kept	TDLD2b2DocApplyRefuseCappedCallsTest.CappedRealCallKept	exe	check-for-check
+autotest__run_doc_apply_refuse_capped_calls	CONTROL unseen uC still REFUSED	TDLD2b2DocApplyRefuseCappedCallsTest.ControlUnseenRefused	exe	check-for-check
+autotest__run_doc_apply_refuse_capped_calls	CONTROL names uC.T	TDLD2b2DocApplyRefuseCappedCallsTest.ControlNamesEntry	exe	check-for-check
+autotest__run_doc_apply_refuse_capped_calls	CONTROL file byte-identical	TDLD2b2DocApplyRefuseCappedCallsTest.ControlFileIdentical	exe	check-for-check
+autotest__run_doc_apply_refuses_unseen_calls	setup: narrow index (uA only)	TDLD2b2DocApplyRefusesUnseenCallsTest.SetupNarrowIndex	exe	check-for-check
+autotest__run_doc_apply_refuses_unseen_calls	setup: block written from the WIDE db	TDLD2b2DocApplyRefusesUnseenCallsTest.SetupBlockWrittenFromWide	exe	check-for-check
+autotest__run_doc_apply_refuses_unseen_calls	setup: block carries Calls: uB.Q	TDLD2b2DocApplyRefusesUnseenCallsTest.SetupBlockCarriesCall	exe	check-for-check
+autotest__run_doc_apply_refuses_unseen_calls	REFUSE the file is byte-identical	TDLD2b2DocApplyRefusesUnseenCallsTest.RefuseByteIdentical	exe	check-for-check
+autotest__run_doc_apply_refuses_unseen_calls	REFUSE the run says REFUSED	TDLD2b2DocApplyRefusesUnseenCallsTest.RefuseSaysRefused	exe	check-for-check
+autotest__run_doc_apply_refuses_unseen_calls	REFUSE the run names the entry	TDLD2b2DocApplyRefusesUnseenCallsTest.RefuseNamesEntry	exe	check-for-check
+autotest__run_doc_apply_refuses_unseen_calls	REFUSE exit 0	TDLD2b2DocApplyRefusesUnseenCallsTest.RefuseExitZero	exe	check-for-check
+autotest__run_doc_apply_refuses_unseen_calls	CONTROL wide db is not refused	TDLD2b2DocApplyRefusesUnseenCallsTest.ControlWideNotRefused	exe	check-for-check
+autotest__run_doc_apply_refuses_unseen_calls	DRIFT reaped with the unit indexed (positive control)	TDLD2b2DocApplyRefusesUnseenCallsTest.DriftReaped	exe	check-for-check
+autotest__run_doc_attr_decl_apply_152b	SANITY: document ran	TDLD2b2DocAttrDeclApplyTest.SanityDocumentRan	exe	check-for-check
+autotest__run_doc_attr_decl_apply_152b	CONTROL: Plain (no attribute) got a returns tag	TDLD2b2DocAttrDeclApplyTest.ControlPlainGotReturns	exe	check-for-check
+autotest__run_doc_attr_decl_apply_152b	A: attributed Calc was not REFUSED	TDLD2b2DocAttrDeclApplyTest.AttributedNotRefused	exe	check-for-check
+autotest__run_doc_attr_decl_apply_152b	A: attributed Calc got a <returns> above its attribute line	TDLD2b2DocAttrDeclApplyTest.AttributedGotReturnsAboveAttribute	exe	check-for-check
+autotest__run_doc_body_call_site_label	document Ping / TRec exit 0	TDLD2b2DocBodyCallSiteLabelTest.DocumentExitsZero	exe	check-for-check
+autotest__run_doc_body_call_site_label	Called from: names UsePing (positive control)	TDLD2b2DocBodyCallSiteLabelTest.CalledFromNamesUsePing	exe	check-for-check
+autotest__run_doc_body_call_site_label	Called from: names main block (app.dpr)	TDLD2b2DocBodyCallSiteLabelTest.CalledFromNamesMainBlock	exe	check-for-check
+autotest__run_doc_body_call_site_label	Called from: names uBody.initialization (uBody.pas)	TDLD2b2DocBodyCallSiteLabelTest.CalledFromNamesInitialization	exe	check-for-check
+autotest__run_doc_body_call_site_label	Called from: does NOT name declaration	TDLD2b2DocBodyCallSiteLabelTest.CalledFromNotDeclaration	exe	check-for-check
+autotest__run_doc_body_call_site_label	Used by: names declaration (uBody.pas)	TDLD2b2DocBodyCallSiteLabelTest.UsedByNamesDeclaration	exe	check-for-check
+autotest__run_doc_callers_foreign_receiver	index exits 0	TDLD2b2DocCallersForeignReceiverTest.IndexExitsZero	exe	check-for-check
+autotest__run_doc_callers_foreign_receiver	no list is capped (shape check)	TDLD2b2DocCallersForeignReceiverTest.NoListCapped	exe	check-for-check
+autotest__run_doc_callers_foreign_receiver	DoClear (FSet: TWorkingSet, resolved) listed	TDLD2b2DocCallersForeignReceiverTest.DoClearListed	exe	check-for-check
+autotest__run_doc_callers_foreign_receiver	DoClearSpecial (FSpecial: TSpecialSet, descendant) listed	TDLD2b2DocCallersForeignReceiverTest.DoClearSpecialListed	exe	check-for-check
+autotest__run_doc_callers_foreign_receiver	TBox<T>.Run (FItem: T, type unknown) listed	TDLD2b2DocCallersForeignReceiverTest.BoxRunListed	exe	check-for-check
+autotest__run_doc_callers_foreign_receiver	UnitPopup (field: TListView) not listed	TDLD2b2DocCallersForeignReceiverTest.UnitPopupNotListed	exe	check-for-check
+autotest__run_doc_callers_foreign_receiver	LocalPopup (local: TListView) not listed	TDLD2b2DocCallersForeignReceiverTest.LocalPopupNotListed	exe	check-for-check
+autotest__run_doc_callers_foreign_receiver	ParamPopup (param: TListView) not listed	TDLD2b2DocCallersForeignReceiverTest.ParamPopupNotListed	exe	check-for-check
+autotest__run_doc_callers_foreign_receiver	OtherPopup (field: TOtherThing) not listed	TDLD2b2DocCallersForeignReceiverTest.OtherPopupNotListed	exe	check-for-check
+autotest__run_doc_callers_foreign_receiver	skipped edge reported on stderr, naming caller and type	TDLD2b2DocCallersForeignReceiverTest.SkippedEdgeOnStderr	exe	check-for-check
+autotest__run_doc_callers_foreign_receiver	skipped project-class edge reported on stderr	TDLD2b2DocCallersForeignReceiverTest.SkippedProjectClassOnStderr	exe	check-for-check
+autotest__run_doc_callers_foreign_receiver	two skipped edges -> exactly one stderr summary line	TDLD2b2DocCallersForeignReceiverTest.OneSummaryLine	exe	check-for-check
+autotest__run_doc_callers_foreign_receiver	the summary line counts both edges and names both callers	TDLD2b2DocCallersForeignReceiverTest.SummaryCountsBoth	exe	check-for-check
+autotest__run_doc_callers_foreign_receiver	exactly one Recompute call is resolver-bound (shape check: the rest reach the gate)	TDLD2b2DocCallersForeignReceiverTest.OneRecomputeBound	exe	check-for-check
+autotest__run_doc_callers_foreign_receiver	the bound one is DescNested.Inner (outer local)	TDLD2b2DocCallersForeignReceiverTest.BoundIsDescNestedInner	exe	check-for-check
+autotest__run_doc_callers_foreign_receiver	DescNested.Inner (outer local N: TAncKid, descendant) listed	TDLD2b2DocCallersForeignReceiverTest.DescNestedListed	exe	check-for-check
+autotest__run_doc_callers_foreign_receiver	IntfCall (FIntf: IOtherIntf, interface) listed	TDLD2b2DocCallersForeignReceiverTest.IntfCallListed	exe	check-for-check
+autotest__run_doc_callers_foreign_receiver	AncestorCall (FBase: TCustomListView, owner names it) listed	TDLD2b2DocCallersForeignReceiverTest.AncestorCallListed	exe	check-for-check
+autotest__run_doc_callers_foreign_receiver	ViewCall (FView: TListView) not listed (gate live)	TDLD2b2DocCallersForeignReceiverTest.ViewCallNotListed	exe	check-for-check
+autotest__run_doc_callers_foreign_receiver	doc-drift clean after document --apply	TDLD2b2DocCallersForeignReceiverTest.DocDriftClean	exe	check-for-check
+autotest__run_doc_cap_parity	exactly one "Returns:" fact line	TDLD2b2DocCapParityTest.PreconditionOneReturnsLine	exe	check-for-check
+autotest__run_doc_cap_parity	exactly 6 of 9 cases shown (cap took effect)	TDLD2b2DocCapParityTest.PreconditionSixOfNineShown	exe	check-for-check
+autotest__run_doc_cap_parity	7th case 'g' NOT shown (past cap)	TDLD2b2DocCapParityTest.PreconditionSeventhAbsent	exe	check-for-check
+autotest__run_doc_cap_parity	zero "managed facts block is out of date" at cap 6	TDLD2b2DocCapParityTest.PositiveZeroStaleAtCap6	exe	check-for-check
+autotest__run_doc_cap_parity	the finding DOES fire when the caps diverge	TDLD2b2DocCapParityTest.NegativeControlFiresAtCap20	exe	check-for-check
+autotest__run_doc_cap_parity	file byte-identical after the second pass	TDLD2b2DocCapParityTest.ConvergenceByteIdentical	exe	check-for-check
+autotest__run_doc_cap_parity	second pass applied 0 edits	TDLD2b2DocCapParityTest.ConvergenceZeroEdits	exe	check-for-check
+autotest__run_doc_cheap_facts	document --unit exit 0	TDLD2b2DocCheapFactsTest.DocumentExitsZero	exe	check-for-check
+autotest__run_doc_cheap_facts	TBase.DoPaint has a managed block	TDLD2b2DocCheapFactsTest.BaseHasBlock	exe	check-for-check
+autotest__run_doc_cheap_facts	TBase.DoPaint has an abstract marker line	TDLD2b2DocCheapFactsTest.BaseAbstractMarker	exe	check-for-check
+autotest__run_doc_cheap_facts	TBase.DoPaint Overridden by lists TDerived.DoPaint	TDLD2b2DocCheapFactsTest.BaseOverriddenByDerived	exe	check-for-check
+autotest__run_doc_cheap_facts	TBase.DoPaint Overridden by lists TDerived2.DoPaint	TDLD2b2DocCheapFactsTest.BaseOverriddenByDerived2	exe	check-for-check
+autotest__run_doc_cheap_facts	TDerived.DoPaint has a managed block	TDLD2b2DocCheapFactsTest.DerivedHasBlock	exe	check-for-check
+autotest__run_doc_cheap_facts	TDerived.DoPaint Overrides TBase.DoPaint	TDLD2b2DocCheapFactsTest.DerivedOverridesBase	exe	check-for-check
+autotest__run_doc_cheap_facts	TGreeter.Greet has a managed block	TDLD2b2DocCheapFactsTest.GreeterHasBlock	exe	check-for-check
+autotest__run_doc_cheap_facts	TGreeter.Greet Implements IGreeter.Greet	TDLD2b2DocCheapFactsTest.GreeterImplements	exe	check-for-check
+autotest__run_doc_cheap_facts	Log(const S) has a managed block	TDLD2b2DocCheapFactsTest.LogHasBlock	exe	check-for-check
+autotest__run_doc_cheap_facts	Log(const S) is Overload 1 of 2	TDLD2b2DocCheapFactsTest.LogOverloadOneOfTwo	exe	check-for-check
+autotest__run_doc_cheap_facts	Combine(A,B) has a managed block	TDLD2b2DocCheapFactsTest.CombineHasBlock	exe	check-for-check
+autotest__run_doc_cheap_facts	Combine(A,B) is Overload 1 of 3	TDLD2b2DocCheapFactsTest.CombineOverloadOneOfThree	exe	check-for-check
+autotest__run_doc_crossdb_member_callers	1. SANITY: both section DBs exist	TDLD2b2DocCrossdbMemberCallersTest.SanityBothDbsExist	exe	check-for-check
+autotest__run_doc_crossdb_member_callers	2. cross-DB MEMBER-ACCESS caller user.Go is rendered	TDLD2b2DocCrossdbMemberCallersTest.MemberCallerRendered	exe	check-for-check
+autotest__run_doc_crossdb_member_callers	3. POSITIVE CONTROL (a): Decoy is NOT attributed to thing.TThing.DoIt	TDLD2b2DocCrossdbMemberCallersTest.ControlDecoyNotAttributed	exe	check-for-check
+autotest__run_doc_crossdb_member_callers	4. POSITIVE CONTROL (b): a symbol nothing calls gets NO caller list	TDLD2b2DocCrossdbMemberCallersTest.ControlLonelyNoCallerList	exe	check-for-check
+autotest__run_doc_drift_attr_and_orphan_152b	SANITY <*>: JSON parsed to rows	TDLD2b2DocDriftAttrAndOrphan152bTest.SanityLintAllRows	exe	check-for-check
+autotest__run_doc_drift_attr_and_orphan_152b	A <*>: attribute argument is not a param (no doc-drift on StoredLayout)	TDLD2b2DocDriftAttrAndOrphan152bTest.ALintAllNoDriftOnAttribute	exe	check-for-check
+autotest__run_doc_drift_attr_and_orphan_152b	A+ <*>: POSITIVE CONTROL Real(AValue) still reports the missing <param>	TDLD2b2DocDriftAttrAndOrphan152bTest.APlusLintAllControl	exe	check-for-check
+autotest__run_doc_drift_attr_and_orphan_152b	SANITY <*>: JSON parsed to rows	TDLD2b2DocDriftAttrAndOrphan152bTest.SanityLintRows	exe	check-for-check
+autotest__run_doc_drift_attr_and_orphan_152b	A <*>: attribute argument is not a param (no doc-drift on StoredLayout)	TDLD2b2DocDriftAttrAndOrphan152bTest.ALintNoDriftOnAttribute	exe	check-for-check
+autotest__run_doc_drift_attr_and_orphan_152b	A+ <*>: POSITIVE CONTROL Real(AValue) still reports the missing <param>	TDLD2b2DocDriftAttrAndOrphan152bTest.APlusLintControl	exe	check-for-check
+autotest__run_doc_drift_attr_and_orphan_152b	SANITY: fixture has the 3 tags	TDLD2b2DocDriftAttrAndOrphan152bTest.SanityThreeTags	exe	check-for-check
+autotest__run_doc_drift_attr_and_orphan_152b	B: multi-name and var-prefixed tags keep their bytes	TDLD2b2DocDriftAttrAndOrphan152bTest.BTagsKeepBytes	exe	check-for-check
+autotest__run_doc_drift_attr_and_orphan_152b	B: they are not marked stale	TDLD2b2DocDriftAttrAndOrphan152bTest.BNotMarkedStale	exe	check-for-check
+autotest__run_doc_drift_attr_and_orphan_152b	B: no duplicate auto tag for S / WordDelims / Pos	TDLD2b2DocDriftAttrAndOrphan152bTest.BNoDuplicateAutoTag	exe	check-for-check
+autotest__run_doc_drift_attr_and_orphan_152b	C: CONTROL true orphan AViewInfo is marked	TDLD2b2DocDriftAttrAndOrphan152bTest.COrphanMarked	exe	check-for-check
+autotest__run_doc_drift_attr_and_orphan_152b	C: ...and keeps its bytes before the marker	TDLD2b2DocDriftAttrAndOrphan152bTest.COrphanKeepsBytes	exe	check-for-check
+autotest__run_doc_drift_attr_and_orphan_152b	D: second --apply is idempotent (file unchanged)	TDLD2b2DocDriftAttrAndOrphan152bTest.DSecondApplyIdempotent	exe	check-for-check
+autotest__run_doc_drift_document_apply	setup: wide (folder) index built	TDLD2b2DocDriftDocumentApplyTest.SetupWideIndex	exe	check-for-check
+autotest__run_doc_drift_document_apply	setup: prod (closure) index built	TDLD2b2DocDriftDocumentApplyTest.SetupProdIndex	exe	check-for-check
+autotest__run_doc_drift_document_apply	setup: the closure DB does NOT hold the test unit	TDLD2b2DocDriftDocumentApplyTest.SetupClosureLacksTests	exe	check-for-check
+autotest__run_doc_drift_document_apply	setup: the wide DB DOES hold the test unit	TDLD2b2DocDriftDocumentApplyTest.SetupWideHasTests	exe	check-for-check
+autotest__run_doc_drift_document_apply	setup: fact blocks written from the WIDE db	TDLD2b2DocDriftDocumentApplyTest.SetupBlocksWritten	exe	check-for-check
+autotest__run_doc_drift_document_apply	setup: the written block names the TEST unit	TDLD2b2DocDriftDocumentApplyTest.SetupBlockNamesTestUnit	exe	check-for-check
+autotest__run_doc_drift_document_apply	setup: the ghost landed in ProdOnly's own block	TDLD2b2DocDriftDocumentApplyTest.SetupGhostLanded	exe	check-for-check
+autotest__run_doc_drift_document_apply	setup: the Covered-by landed in OnlyTested's own block	TDLD2b2DocDriftDocumentApplyTest.SetupCoveredLanded	exe	check-for-check
+autotest__run_doc_drift_document_apply	setup: the two injections are in DIFFERENT blocks	TDLD2b2DocDriftDocumentApplyTest.SetupDifferentBlocks	exe	check-for-check
+autotest__run_doc_drift_document_apply	setup: closure DB reindexed after the edits	TDLD2b2DocDriftDocumentApplyTest.SetupClosureReindexed	exe	check-for-check
+autotest__run_doc_drift_document_apply	CASE-DOC setup: reindexed before document --apply	TDLD2b2DocDriftDocumentApplyTest.CaseDocReindexed	exe	check-for-check
+autotest__run_doc_drift_document_apply	CASE-DOC setup: document --apply actually ran (not refused at a stale coordinate)	TDLD2b2DocDriftDocumentApplyTest.CaseDocActuallyRan	exe	check-for-check
+autotest__run_doc_drift_document_apply	CASE-DOC document --apply leaves the TEST entries in OnlyTested's block	TDLD2b2DocDriftDocumentApplyTest.CaseDocKeepsTestEntries	exe	check-for-check
+autotest__run_doc_drift_document_apply	CASE-DOC document --apply leaves the Covered by: line in OnlyTested's block	TDLD2b2DocDriftDocumentApplyTest.CaseDocKeepsCoveredBy	exe	check-for-check
+autotest__run_doc_drift_extra_stores	1. SANITY: both section DBs exist	TDLD2b2DocDriftExtraStoresTest.SanityBothDbsExist	exe	check-for-check
+autotest__run_doc_drift_extra_stores	2. document --db B --db A wrote a managed block naming B's caller	TDLD2b2DocDriftExtraStoresTest.DocumentWroteCallerBlock	exe	check-for-check
+autotest__run_doc_drift_extra_stores	3. lint-all --db A alone does NOT report drift on an unvouchable entry	TDLD2b2DocDriftExtraStoresTest.SingleStoreNoDrift	exe	check-for-check
+autotest__run_doc_drift_extra_stores	4. lint-all --db B --db A reports NO doc-drift on the block it just wrote	TDLD2b2DocDriftExtraStoresTest.TwoStoresAgree	exe	check-for-check
+autotest__run_doc_drift_extra_stores	5. CURED: document --db A alone PRESERVES the block written by A+B	TDLD2b2DocDriftExtraStoresTest.NarrowDocumentPreserves	exe	check-for-check
+autotest__run_doc_drift_order_insensitive	SETUP: the fixture produced a Used by: line	TDLD2b2DocDriftOrderInsensitiveTest.SetupUsedByProduced	exe	check-for-check
+autotest__run_doc_drift_order_insensitive	SETUP: the freshly written block is NOT stale	TDLD2b2DocDriftOrderInsensitiveTest.SetupFreshNotStale	exe	check-for-check
+autotest__run_doc_drift_order_insensitive	SETUP: the list has at least two entries to swap	TDLD2b2DocDriftOrderInsensitiveTest.SetupTwoEntries	exe	check-for-check
+autotest__run_doc_drift_order_insensitive	REORDERED entries are NOT drift (the ruling)	TDLD2b2DocDriftOrderInsensitiveTest.ReorderedIsNotDrift	exe	check-for-check
+autotest__run_doc_drift_order_insensitive	CONTROL a DROPPED entry IS drift	TDLD2b2DocDriftOrderInsensitiveTest.ControlDroppedIsDrift	exe	check-for-check
+autotest__run_doc_drift_order_insensitive	CONTROL an INVENTED extra entry IS drift	TDLD2b2DocDriftOrderInsensitiveTest.ControlExtraIsDrift	exe	check-for-check
+autotest__run_doc_drift_order_insensitive	CONTROL a DUPLICATED inbound label IS drift (byte-compare fallback)	TDLD2b2DocDriftOrderInsensitiveTest.ControlDuplicatedLabelIsDrift	exe	check-for-check
+autotest__run_doc_drift_order_insensitive	CONTROL a tampered NON-inbound line IS still drift	TDLD2b2DocDriftOrderInsensitiveTest.ControlTamperedResidualIsDrift	exe	check-for-check
