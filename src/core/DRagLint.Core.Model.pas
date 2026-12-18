@@ -17,7 +17,7 @@ const
   /// This unit is the right home because it is the one both sides already use:
   /// DRagLint.LSP.Server uses Core.Model, and CLI uses LSP.Server, so a
   /// constant here reaches both with no new dependency and no cycle.</remarks>
-  DRAGLINT_VERSION = '1.69.1-alpha';
+  DRAGLINT_VERSION = '1.70.0-alpha';
 
   /// <summary>The identity of what this build EXTRACTS from a byte sequence.
   /// Part of the indexer fingerprint; <see cref="DRAGLINT_VERSION"/> is not.
@@ -356,7 +356,12 @@ const
     (an include's declarations belong to its host; decl/impl halves over two includes are one symbol;
     symbols.impl_file_id), COND-SEL-INACT (file_includes_inactive); PARSE rows INHERITED-EDGE, PARAMCHAIN-LOCAL,
     COND-EXT-ENC, COND-SEL-INACT / PP-INC parse halves, INC-QNAME ParseAsInclude; CFG .dpr-root manifest sections. }
-  DRAGLINT_EXTRACTOR_VERSION = '1.69.0-alpha';
+  { 1.69.0 -> 1.70.0 (2026-12-17, INT-170: ONE bump for the 1.70 lanes, with DRAGLINT_RESOLVER_VERSION 1.70.0, no schema change):
+    EXT170-A K1 (Nth parameter / enum value by position, child reads ordered start_line, start_col, id), K2 (a System
+    built-in is never typed as a same-named type of an unused unit), K3 (hard casts bind only visible types), L-OPAQUE-a2
+    (inline vars typed from library results); EXT170-B inferred var / for-in types over whole chains, LinkDfmObjects
+    skips a forward class line; LIBSPEED raw SQLite point readers and the conditional seed cache (rows unchanged). }
+  DRAGLINT_EXTRACTOR_VERSION = '1.70.0-alpha';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -659,7 +664,9 @@ const
     with the Delphi last-unit-wins scope rule, B1018-B-31, COPY-CONF, COPY-PTR, COND-ORACLE-REST); PIN: E4W X3
     (Self. reaches library ancestor members only), CLASSREF-LIB binding (library class by name, library
     callees); PERF-DATAFLOW reverse-postorder sweep. }
-  DRAGLINT_RESOLVER_VERSION = '1.69.0-alpha';
+  { 1.69.0 -> 1.70.0 (2026-12-17, INT-170, riding the 1.70.0 extractor re-parse): EXT170-A K1/K2/K3/L-OPAQUE-a2,
+    EXT170-B chain-typed inline / for-in variables, LIBSPEED AdoptResolvedRows (scopes the calls pass of a seeded run). }
+  DRAGLINT_RESOLVER_VERSION = '1.70.0-alpha';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>

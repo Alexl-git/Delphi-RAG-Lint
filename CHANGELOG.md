@@ -3,6 +3,46 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.70.0-alpha -- 2026-12-17
+
+**Re-parse release.** `DRAGLINT_EXTRACTOR_VERSION` and `DRAGLINT_RESOLVER_VERSION` move to 1.70.0: every index is parsed again on its next run (no schema change). A baseline written by `lint-all --write-baseline` before 1.70 should be written again once (circular-uses, below).
+
+### DL Console (new, Win64)
+- `dl-console.exe` runs every drag-lint command from a stand-alone window, no IDE plugin needed. It opens a project, finds its index, builds the command list and one field per parameter from the engine's own help, shows the exact command line, streams the answer and can cancel the run.
+- The command list is a verb tree by group (commands come from `console-commands.json` beside the engine, else from `--help`); a Copy button puts the exact command line on the clipboard; a command that writes (`--apply`, `format`, `mcp-config`, ...) first shows the exact command line and asks, Cancel is the default (the list of writing commands is data: `DRagLint.Console.Writes`). Exclusive alternatives, about texts, wiki pages and group order come from the json; the daily index stays quiet.
+- Recent projects list, last project reopened at start, command history per project (20), "Save output..." button; a "?" button per command (wiki page, else the website feature list) and per field that has help text.
+- Ships: `dl-console.exe` and `console-commands.json` are built and staged beside the engine by `build_draglint_win64.bat`, packed in the Win64 release zip (the pack stops when either is missing) and offered by the installer as the component "DL Console" with a Start menu entry (Start > drag-lint > DL Console). `dl-console.exe` carries version info (= `DRAGLINT_VERSION`); `build_dl_console.bat` takes `Debug` (default) or `Release`.
+- featuregen writes `features\generated\console-commands.json`: every command of `--help` with its group, fields, exclusive alternatives, a writes mark and `params[].help` (the prose line of `--help` that states the flag, verbatim). `featuregen check` fails when a verb of `--help` has no command there.
+- `--help`: `repo backup list` and `repo backup purge` have their own lines; `todos` shows `[--json]` in its usage.
+
+### Edits checked by DelphiLSP before they are written
+- `verify-edit <unit.pas>` (new): after an edit it reports the compile errors of the unit and of the units that depend on it, from DelphiLSP, without a build. `--buffer` checks a text before it is written; `--stdin` keeps one DelphiLSP warm for many requests. The answer is `OK for what was checked` (it names the unit, the dependants and the number of unresolved name matches in other units, which nobody checked; JSON `coverage`); a missing settings file, a timeout, a missing index or too many dependants give `NOT CHECKED` or `INCOMPLETE` with their own exit codes.
+- `rename --apply` and `lint --fix --apply`: `--verify-edits` shows the new texts to DelphiLSP, with the units that depend on them, before anything is written. A new compile error means that nothing is written; its file and line are shown. Errors that were there before do not stop the write. An edit that cannot be verified is reported as not verified and written as before; `--verify-strict` refuses it.
+- FIX: `lint --fix --apply --json`: a fix that was refused by the compile gate is no longer reported as `"applied": true`.
+- `lsp --proxy` gives DelphiLSP the settings of the open file's project (its `.delphilsp.json`) when the editor sends none, as RAD Studio does not for a registered server: completion, hover and definition of used units are as complete as with RAD Studio's own DelphiLSP. The client's own settings win; without a usable file the proxy relays as before and says why on stderr and in the trace. `--no-project-settings` switches it off. RAD Studio must write the file: Code Insight option "Generate LSP Config".
+
+### Index (re-parse)
+- The Nth parameter (callback and class-reference arguments, chart captions, metrics) and enum values are found by position; edges no longer go missing after an edited file is re-indexed in place.
+- A System built-in (`LongWord`, `PInt64`, `PByte`, ...) is never typed as a same-named type of a unit the file does not use.
+- A hard cast binds only a type its unit can see; `init_deps` no longer names units outside the uses clause through casts.
+- Inline variables take the type of a library result, a library method or a string-helper result (`var T := S.Trim`, `for var P in S.Split(..)`, `var D := NewDoc`), when both units see the same type.
+- Variables declared with `var X := ...` or `for var X in ...` without a type now get the type of the whole expression chain (members, calls, indexes, dereferences; overloads that agree; for-in over an own `GetEnumerator` or a library list).
+- `.dfm` objects of a form with a forward declaration are linked to their fields.
+- **A new index of a small project with `--library-db` is 5 to 8 times faster.** The finished rows of the conditional library copies are kept in `%LOCALAPPDATA%\drag-lint\cache\copies-*.seed` and reused by the next new index with the same engine, library, defines and copies; only the project's own files are resolved. The index is the same row for row. `cond-seed:` lines say what happened; `DRAGLINT_COND_SEED=0` switches it off.
+- Indexing with a library, the dispatch stage and the rule-cache warm-up are about twice as fast everywhere: the hot point lookups step SQLite directly instead of through a dataset, and by-name library lookups filter symbol kinds in the database.
+
+### Lint rules
+- taint rules: a value stored in a field of a library class (`TJSONString`, `TDictionary`) no longer reaches every routine that reads another object of that class.
+- form-object-without-field: `TOvcTabPage`, `TcxGridTableRowLayoutItem` / `Group`, `TcxGridInplaceEditFormLayoutItem` and `TcxGridInplaceEditFormGroup` are exempt (generated objects without a field).
+- `lint-all --write-baseline` records a circular-uses finding for every unit of the cycle, so the "new only" view no longer shows an old cycle as new. Write the baseline again once.
+
+### IDE plugin
+- Symbol Search finds a symbol by part of its name: a three-position selector (anywhere in order, default / contains / starts with), ranked, from 3 characters; it searches every index (project first, library last, each listed as it arrives, the latest search wins) and shows an Index column.
+- Reports commands no longer overwrite the clipboard; the report window's Copy button copies.
+- Safe Delete and Enum Helper prefill the qualified name (the bare name when it is ambiguous).
+- Allow a Finding on This Line fills the rule box from `lint --json` of the file when the editor cache has no finding for the caret line.
+- Exception-paths chart: edge labels are readable on the dark theme.
+
 ## v1.69.1-alpha -- 2026-12-17
 
 - FIX (CHECKUNIT): `check-unit` (and every verb that compiles through it: `uses-fix`, `ghost-check`, `lint-tree`) works in its own `%TEMP%\draglint_checkunit_<pid>_<guid>` folder, removed when the run ends, so parallel runs no longer overwrite each other's `dcc.cfg` and DCUs. The folder a killed run left behind is removed by the next run once its process is gone.

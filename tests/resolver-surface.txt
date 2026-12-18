@@ -33,6 +33,9 @@ src/storage/DRagLint.Storage.SQLite.pas::ResolveHelpers
 src/storage/DRagLint.Storage.SQLite.pas::ResolveAttributeRefs
 src/storage/DRagLint.Storage.SQLite.pas::ResolveCallTargets
 src/storage/DRagLint.Storage.SQLite.pas::ResetResolveScope
+# 1.70 INT-170 (LIBSPEED): AdoptResolvedRows sets the calls pass's scope (FScopeFiles / FScopeNames / FScopeChain) when a seed's
+# copies are adopted, so it decides which refs are resolved again and therefore what is WRITTEN: surface, like ResetResolveScope.
+src/storage/DRagLint.Storage.SQLite.pas::AdoptResolvedRows
 src/storage/DRagLint.Storage.SQLite.pas::ResolveDispatch
 # 1.69 EXT169-PIN: classref_args writer (class_qname / param_qname since CLASSREF-LIB), called only by ResolveDispatch.
 src/storage/DRagLint.Storage.SQLite.pas::WriteClassRefArgs

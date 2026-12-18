@@ -1388,4 +1388,6 @@
 # superseded (hash-only): 1.69.0-alpha|47595870bc297b9ad258102e3a939de82566dce5de0281021ef2eac23d950417
 # 2026-12-16 v169 MASK-169: hash-only re-pin under the same unreleased 1.69.0 bump -- Parser.SecretMask (new) + Parser.TextDoc: a value of an .ini / .json / .pdf beside a project file that may be a secret is stored as <masked>. Databases built by an earlier 1.69 engine keep the clear text of unchanged files: refresh-masked.ps1 (lane folder, REFRESH.md), not a version bump.
 # superseded (hash-only): 1.69.0-alpha|e14b154f7bc457efc2145a7f069d510d6b2dfad823e710636cc76977db152ca2
-1.69.0-alpha|15d3cc93962edc72cb4d2666b4b9049b5f8c1d89f1e6eaa66a5523dcdddcea6c
+# superseded: 1.69.0-alpha|15d3cc93962edc72cb4d2666b4b9049b5f8c1d89f1e6eaa66a5523dcdddcea6c
+# 2026-12-17 INT-170: 1.69.0 -> 1.70.0-alpha, ONE bump for EXT170-A (K1 K2 K3 L-OPAQUE-a2), EXT170-B (chain-typed var / for-in, LinkDfmObjects forward line) and LIBSPEED (raw point readers, seed cache; rows unchanged). Needs the 1.70 re-parse.
+1.70.0-alpha|60f4fe0540c16f79425025ddb52bfc45166595548ee86eaa843ae4f120b5d359
