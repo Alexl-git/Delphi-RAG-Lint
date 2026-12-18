@@ -4584,8 +4584,8 @@ begin
       { 1.70 LIBSPEED2: a NEW section index bound against a READY platform library may take the copies' finished rows
         from a seed, as `index --project --library-db` does. The library the calls pass will bind against (the pre-walk
         gate's) joins the key; the stage below adopts only when that same library is attached. }
-      if SecDbWasEmpty and not ARebuild and not AForceReparse and PreGate.Active and (PreGate.State = lrReady) and
-         (PreGate.LibDb <> '') and TFile.Exists(PreGate.LibDb) then
+      var SeedLibReady: Boolean:= PreGate.Active and (PreGate.State = lrReady) and (PreGate.LibDb <> '') and TFile.Exists(PreGate.LibDb);
+      if SecDbWasEmpty and not (ARebuild or AForceReparse) and SeedLibReady then
       begin
         CondIn.SeedKeyBase  := CondSeedKeyOf(string.Join('|', ['all', BoolToStr(DParser.EmitUsageRefs, True),
           BoolToStr(ADocs.CaptureLooseComments, True), ADocs.ImplPrecedence, ADocs.AllowBlankLineGap.ToString,
@@ -4674,7 +4674,6 @@ begin
     var RanCalls: Boolean:= (Indexer.ParsedFiles > 0) or ARebuild or SectionMoved or
        Store.CallEdgesNeedRebuild or ResolverStale or AResolveOnly or LibRun.Decision.RunPass;
     var SectionLibs: TArray<ISymbolStore>:= nil;
-    var SeedBound  : Boolean:= False;
     var SectionGate: TLibraryGate:= Default(TLibraryGate);
     if RanCalls then
     begin
@@ -4684,8 +4683,8 @@ begin
       SectionLibs:= ManifestLibraryStores(LibRun.Wanted, SecPlatform, ItemDproj, AItem.DbPath, Store, SectionGate);
       { 1.70 LIBSPEED2: adopted copies keep their bindings when the seed's library is the one attached; the pass is scoped
         to the section's own files. Else the new index's stale resolver clears and re-derives every edge, as without a seed. }
-      SeedBound:= CondRun.Seed.Adopted and (Length(SectionLibs) > 0) and SameText(ExpandFileName(SectionGate.LibDb), ExpandFileName(PreGate.LibDb));
-      if SeedBound then ClearEdgesInPass:= False;
+      if CondRun.Seed.Adopted and (Length(SectionLibs) > 0) and SameText(ExpandFileName(SectionGate.LibDb), ExpandFileName(PreGate.LibDb)) then
+        ClearEdgesInPass:= False;
       Stage('  ', 'calls', procedure begin ResolveCallsClearingFirst(Store, ClearEdgesInPass, SectionLibs); end); { v14 (D5): resolve call sites to target symbols }
       Stage('  ', 'dispatch', procedure begin Store.ResolveDispatch(SectionLibs); end); { 2026-10-26: overrides / implements / classref args, derived from the edges }
     end

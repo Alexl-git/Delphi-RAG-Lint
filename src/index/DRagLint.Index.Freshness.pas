@@ -198,7 +198,7 @@ type
 /// The library (7207 files in 339 folders) is swept in about a fifth of the per-file time.</para>
 /// <para>Never raises for a missing or unreadable file or folder.</para>
 /// </remarks>
-procedure SweepStampStates(const AStamps: TArray<TFileStamp>; out AStates: TArray<TStampState>;
+procedure SweepStampStates(const AStamps: TArray<TFileStamp>; out AStates: TArray<TStampState>;  // dl:ok unused-public-symbol@6cc4 -- REVIEWED 2026-12-18 LIBSPEED2: public for the DLTester white-box test v170blibspeed2
   out AListedFolders: Integer);
 
 implementation
@@ -228,7 +228,7 @@ begin
   for var I: Integer:= 0 to High(AStamps) do Paths[I]:= AStamps[I].Path;
   AListedFolders:= ListFolderMTimesUnix(Paths, FOLDER_LISTING_MIN, Found, MTimes);
   SetLength(AStates, Length(AStamps));
-  for var I: Integer:= 0 to High(AStamps) do
+  for var I: Integer:= 0 to High(AStamps) do  // dl:ok index-possibly-out-of-range@9efc -- REVIEWED 2026-12-18 LIBSPEED2:  Found and MTimes have one entry per path (ListFolderMTimesUnix)
     AStates[I]:= if Found[I] and (MTimes[I] = AStamps[I].MTimeUnix) then ssSame else StampState(AStamps[I]);
 end; // procedure
 
@@ -248,8 +248,8 @@ begin
   if AStore = nil then Exit;
   Stamps:= AStore.GetAllFileStamps;
   SweepStampStates(Stamps, States, Listed);
-  for var I: Integer:= 0 to High(Stamps) do
-    if States[I] = ssChanged then Result:= Result + [Stamps[I].Path];  // dl:ok concat-in-loop -- REVIEWED 2026-12-18 LIBSPEED2: the changed files only, few
+  for var I: Integer:= 0 to High(Stamps) do  // dl:ok index-possibly-out-of-range@1a67 -- REVIEWED 2026-12-18 LIBSPEED2:  SweepStampStates returns one state per stamp
+    if States[I] = ssChanged then Result:= Result + [Stamps[I].Path];
 end; // function
 
 function ProbeIndexFreshness(const AStore: ISymbolStore;
@@ -283,7 +283,7 @@ begin
 
   Stamps := AStore.GetAllFileStamps;
   SweepStampStates(Stamps, States, Listed);
-  for var I: Integer:= 0 to High(Stamps) do
+  for var I: Integer:= 0 to High(Stamps) do  // dl:ok index-possibly-out-of-range@1a67 -- REVIEWED 2026-12-18 LIBSPEED2:  SweepStampStates returns one state per stamp
   begin
     S:= Stamps[I];
     { THIS USED TO BE FileAge, AND THAT WAS THE DEFECT -- see

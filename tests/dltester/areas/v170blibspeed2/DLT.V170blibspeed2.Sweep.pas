@@ -8,7 +8,8 @@ unit DLT.V170blibspeed2.Sweep;
 interface
 
 uses
-  DUnitX.TestFramework;
+  DUnitX.TestFramework,
+  DLT.T2c4.Common;
 
 type
   /// <summary>DRagLint.Index.Freshness.SweepStampStates against the per-file read.</summary>
@@ -16,9 +17,10 @@ type
   [Category('v170blibspeed2')]
   TDLV170bSweepTest = class
   strict private
+    FFx  : TC4Fx;
     FWork: string;
   public
-    /// <summary>Creates the private work folder.</summary>
+    /// <summary>Creates the private work folder (DLT temp root).</summary>
     [Setup] procedure Setup;
     /// <summary>Deletes the work folder.</summary>
     [TearDown] procedure TearDown;
@@ -46,15 +48,15 @@ const
 
 procedure TDLV170bSweepTest.Setup;
 begin
-  FWork:= TPath.Combine(TPath.GetTempPath, 'dlt-v170b-sweep-' + IntToStr(GetCurrentProcessId));
-  if TDirectory.Exists(FWork) then TDirectory.Delete(FWork, True);
+  FFx  := TC4Fx.Create('v170b-sweep');
+  FWork:= FFx.Work;
   TDirectory.CreateDirectory(TPath.Combine(FWork, 'big'));
   TDirectory.CreateDirectory(TPath.Combine(FWork, 'small'));
 end;
 
 procedure TDLV170bSweepTest.TearDown;
 begin
-  if TDirectory.Exists(FWork) then TDirectory.Delete(FWork, True);
+  FFx.Free;
 end;
 
 { A stamp of pPath as the indexer records it, moved by pShift seconds. }

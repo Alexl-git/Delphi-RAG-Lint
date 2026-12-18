@@ -196,7 +196,7 @@ begin
       for var I: Integer:= 1 to Length(LText) - TRIGRAM_LEN + 1 do
       begin
         LGram:= '(''' + StringReplace(Copy(LText, I, TRIGRAM_LEN), '''', '''''', [rfReplaceAll]) + ''')';
-        if Pos(LGram, LGrams) = 0 then LGrams:= LGrams + (if LGrams = '' then '' else ',') + LGram;  // dl:ok concat-in-loop -- REVIEWED 2026-12-18 LIBSPEED2: over the typed text
+        if not LGrams.Contains(LGram) then LGrams:= LGrams + (if LGrams = '' then '' else ',') + LGram;
       end;
       Result:= Result + ', b AS (' + LTier + 's.id IN (SELECT symbol_id FROM symbol_trigrams WHERE trigram = (SELECT column1'
         + ' FROM (VALUES ' + LGrams + ') ORDER BY (SELECT count(*) FROM symbol_trigrams WHERE trigram = column1) LIMIT 1))'
