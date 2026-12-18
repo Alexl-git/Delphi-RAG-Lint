@@ -1,0 +1,51 @@
+autotest__run_repo_cli_alter	A1a no --table -> exit 1	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	A1b no --direction -> exit 1	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	A1c another direction -> exit 1	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	A1d no --connection -> exit 1	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	A3 the --connection keys are checked before anything is opened, the repository included	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	A1e no repository -> exit 1	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	L0 scratch database and repository	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	L1 an unchanged table = 0 changes, exit 0	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	A2 an error text holding the password is masked	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	A2c positive control: the same text shows when it is not the password	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	L0b the repository wants something else	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	L2 dry run: DDL, a blocked reason, the dependent of an unchecked widening, exit 0, the database unchanged	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	L2b --dry-run wins over --apply	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	L2c --select without --apply writes nothing	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	L3 --json: one object with direction, ddl, blocked; no password	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	R9n no backup was made by dry runs	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	L5 a blocked id is refused, nothing written	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	R9a no usable backup folder -> exit 1, nothing changed	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	R9b a bad --verify value -> exit 1, nothing changed	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	R9c another machine -> exit 1 before anything is opened, no password	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	R9d a list of backups that cannot be read -> exit 1, nothing changed, the file kept	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	R9j the table changed while the backup was made -> exit 1, nothing applied, the backup and the total are named	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	R9h a failing restore test -> exit 1, nothing changed, the backup recorded as failed	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	R9i the temporary database is gone	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	R9e --apply made one verified, recorded backup and printed the total	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	R9f only the backup is left: the temporary database is gone	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	L4 --apply applies the checked change only	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	R9g nothing to apply: no backup	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	L4b a second dry run no longer lists it	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	L6a --safe-path offers the change unchecked, the pre-scans ran	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	L6b --apply alone does not take it	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	L6e --apply --select without the plan line of the dry run -> exit 1, nothing written	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	L6f the plan line of another plan -> exit 1, nothing written	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	L6c --apply --select converts it, position and values kept	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	L6d --order moves the column	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	L7 --hook micronite adds its notes; an unknown hook -> exit 1	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	L10 an empty --select -> refused, nothing written	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	L10b an empty --hook -> exit 1, nothing written	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	L10c a flag in the place of a value -> exit 1	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	L10d positive control: the change was there to apply; what was left out is named	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	R8 --select takes the widening of a column a view uses; the view still answers; --verify quick	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	R7a all applies the rest and leaves the drop	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	R7b the drop by its own id	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	R7 the plan offers the drop	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	L8 OpenMode / DropDatabase in --connection -> exit 1, the database is still there	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_repo_cli_alter	L9 spaced lower-case DropDatabase and a line break in --connection -> exit 1 (shared FbConnString), the database is still there	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
+autotest__run_scoped_calls_all_tables_guard	<*>: all <*> tables identical (<*> == <*>)	TDLT3s8ScopedCallsAllTablesGuardTest.T1ScopedCallsCheck	exe	check-for-check
+autotest__run_scoped_calls_all_tables_guard	N1: no-write run with the library takes the SCOPED pass	TDLT3s8ScopedCallsAllTablesGuardTest.T1ScopedCallsCheck	exe	check-for-check
+autotest__run_scoped_calls_all_tables_guard	T1 CONTROL: the 2-file change takes the SCOPED pass	TDLT3s8ScopedCallsAllTablesGuardTest.T1ScopedCallsCheck	exe	check-for-check
+autotest__run_scoped_calls_all_tables_guard	T3 POSITIVE CONTROL: the whole run holds uUser call edges whose receiver type is uEdit.TEditThing	TDLT3s8ScopedCallsAllTablesGuardTest.T1ScopedCallsCheck	exe	check-for-check
+autotest__run_scoped_calls_all_tables_guard	T4 POSITIVE CONTROL: the whole run stores the uUser SetIt(Thing.FCount) site as var-arg	TDLT3s8ScopedCallsAllTablesGuardTest.T1ScopedCallsCheck	exe	check-for-check

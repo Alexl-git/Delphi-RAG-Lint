@@ -332,3 +332,10 @@ autotest__run_v152_BK-XPROJ	B0 --lint-third-party: used-unit-not-resolvable repo
 autotest__run_v152_BK-XPROJ	B1 default --project run keeps used-unit-not-resolvable on UOut (outside the roots)	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
 autotest__run_v152_BK-XPROJ	B2 no non-composition finding on UOut leaks (and --lint-third-party has some)	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
 autotest__run_v152_BK-XPROJ	B3 the kept message names the project roots	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
+autotest__run_reparse_acceptance_selftest	I: layered Explain files (base,pair in one argument) -> exit 0	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	check-for-check
+autotest__run_reparse_acceptance_selftest	I: the later (pair) file overrides the base row for its table, and says so	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	check-for-check
+autotest__run_reparse_acceptance_selftest	I: -WriteExplain writes the per-pair draft (run still exit 1: the draft is not yet accepted)	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	check-for-check
+autotest__run_reparse_acceptance_selftest	I: a delta only on a NEW file (B.pas) is drafted as an active SRC-EDIT row (symbols)	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	check-for-check
+autotest__run_reparse_acceptance_selftest	I: the drafted rows explain symbols on the next run	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	check-for-check
+autotest__run_reparse_acceptance_selftest	I: CONTROL: copy gains on sha-UNCHANGED common files stay a commented TODO, never an active row (ref_types)	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	check-for-check
+autotest__run_reparse_acceptance_selftest	I: a Win32 OLD vs a Win64 NEW index is not comparable -> exit 2 naming the platform	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	check-for-check

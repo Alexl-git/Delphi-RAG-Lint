@@ -1,0 +1,9 @@
+TDLRuleLoadParallelTest.ProfileLinePresent	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	red: 1 of 1 cases failed (loop over the runner's checks); first: ProfileLinePresent
+TDLRuleLoadParallelTest.NamesAtLeast50Rules	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	red: 1 of 1 cases failed (loop over the runner's checks); first: NamesAtLeast50Rules
+TDLRuleLoadParallelTest.CompileRunsInParallel	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	red: 1 of 1 cases failed (loop over the runner's checks); first: CompileRunsInParallel
+TDLRuleLoadParallelTest.BrokenScmReported	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	red: 1 of 1 cases failed (loop over the runner's checks); first: BrokenScmReported
+TDLRuleLoadParallelTest.DuplicateReported	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	red: 1 of 1 cases failed (loop over the runner's checks); first: DuplicateReported
+TDLRuleLoadParallelTest.NoCrashAfterFailedLoad	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	red: 1 of 1 cases failed (loop over the runner's checks); first: NoCrashAfterFailedLoad
+TDLRuleLoadParallelTest.SingleFileLintInsideIdeBudget	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	red: 0 of 1 cases failed (loop over the runner's checks); first: 
+TDLRuleLoadParallelTest.AfterCheckersLineOnEverySample	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	red: 1 of 1 cases failed (loop over the runner's checks); first: AfterCheckersLineOnEverySample
+TDLRuleLoadParallelTest.AfterCheckersMedianWithinBudget	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	red: 1 of 1 cases failed (loop over the runner's checks); first: AfterCheckersMedianWithinBudget

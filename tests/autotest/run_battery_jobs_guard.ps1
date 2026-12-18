@@ -104,7 +104,7 @@ Write-Host ''
 Write-Host 'Runners measured flaky under -Jobs 8 stay quarantined' -ForegroundColor Cyan
 # 2026-10-15: each failed only in parallel batteries and passed
 # every serial re-run. Named here so dropping the marker is a red, not a surprise.
-$loadSensitive = @('run_readonly_then_writer_same_process.ps1', 'run_score_cycle_playbook_selftest.ps1',
+$loadSensitive = @('run_readonly_then_writer_same_process.ps1',
                    'run_forward_decl_shadow.ps1',
                    # v163 TESTINFRA4: the five 1.62 battery flakes (-Jobs 4 only; each passed serially)
                    'run_fieldrepo_lookup_orm3_cache.ps1', 'run_fieldrepo_ormgen_run.ps1',

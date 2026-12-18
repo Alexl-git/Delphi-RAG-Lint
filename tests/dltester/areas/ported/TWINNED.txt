@@ -1,0 +1,1 @@
+run_rule_load_parallel.ps1 -> DLT.Ported.RuleLoadParallel   DELETED 1.70 TESTCONVBJ (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails the twin where the runner fails)

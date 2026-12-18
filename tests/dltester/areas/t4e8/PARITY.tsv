@@ -1,0 +1,7 @@
+autotest__run_score_cycle_playbook_selftest	V the engine printed a plan with a checklist	TDLT4e8ScoreCyclePlaybookSelftestTest.TT4e8ScoreCyclePlaybookSelftestCheck	exe	check-for-check
+autotest__run_score_cycle_playbook_selftest	V the scorer emitted JSON	TDLT4e8ScoreCyclePlaybookSelftestTest.TT4e8ScoreCyclePlaybookSelftestCheck	exe	check-for-check
+autotest__run_score_cycle_playbook_selftest	T0 overall verdict FAIL, exit 1 (got <*>)	TDLT4e8ScoreCyclePlaybookSelftestTest.TT4e8ScoreCyclePlaybookSelftestCheck	exe	check-for-check
+autotest__run_score_cycle_playbook_selftest	T1 1-CYCLE FAILS on the untouched tree (interface coupling remains)	TDLT4e8ScoreCyclePlaybookSelftestTest.TT4e8ScoreCyclePlaybookSelftestCheck	exe	check-for-check
+autotest__run_score_cycle_playbook_selftest	T2 2-BUILD PASSES (the demo compiles as shipped)	TDLT4e8ScoreCyclePlaybookSelftestTest.TT4e8ScoreCyclePlaybookSelftestCheck	exe	check-for-check
+autotest__run_score_cycle_playbook_selftest	T3 3-CUT FAILS and names all three missing units	TDLT4e8ScoreCyclePlaybookSelftestTest.TT4e8ScoreCyclePlaybookSelftestCheck	exe	check-for-check
+autotest__run_score_cycle_playbook_selftest	T4 4-SCOPE PASSES (nothing changed)	TDLT4e8ScoreCyclePlaybookSelftestTest.TT4e8ScoreCyclePlaybookSelftestCheck	exe	check-for-check

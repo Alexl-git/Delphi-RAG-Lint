@@ -1,0 +1,10 @@
+# autotest__run_rule_load_parallel	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\TESTCONVBJ\scratch\area\logs\tests__autotest__run_rule_load_parallel.ps1.log
+rule-load profile line present	static+runtime	1	
+rule-load names >= 50 rules (positive control)	static+runtime	1	
+rule compile runs in parallel (wall <= 0.6 x cpu-sum)	static+runtime	1	
+broken .scm reported as RULE-LOAD-FAIL	static+runtime	1	
+duplicate .scm reported as RULE-DUPLICATE-ID	static+runtime	1	
+no crash after a failed rule load	static+runtime	1	
+single-file lint inside the IDE 8 s budget	static+runtime	1	
+after-checkers profile line on every sampled fixture (positive control)	static+runtime	1	
+after-checkers median <= 0.04 s per file	static+runtime	1	

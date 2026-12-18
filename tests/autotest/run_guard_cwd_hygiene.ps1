@@ -34,7 +34,6 @@ param(
   'run_missing_doc_impl_section.ps1',
   'run_pp_directives.ps1',
   'run_readonly_verbs.ps1',
-  'run_shared_unit_scope.ps1',
   'run_shared_unit_staleness.ps1',
   'run_unused_public_shared_siblings.ps1',
   'run_unused_unit_inline_methods.ps1',

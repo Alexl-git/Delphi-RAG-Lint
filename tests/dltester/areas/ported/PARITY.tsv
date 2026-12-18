@@ -1,0 +1,9 @@
+autotest__run_rule_load_parallel	rule-load profile line present	TDLRuleLoadParallelTest.ProfileLinePresent	exe	check-for-check
+autotest__run_rule_load_parallel	rule-load names >= 50 rules (positive control)	TDLRuleLoadParallelTest.NamesAtLeast50Rules	exe	check-for-check
+autotest__run_rule_load_parallel	rule compile runs in parallel (wall <= 0.6 x cpu-sum)	TDLRuleLoadParallelTest.CompileRunsInParallel	exe	check-for-check
+autotest__run_rule_load_parallel	broken .scm reported as RULE-LOAD-FAIL	TDLRuleLoadParallelTest.BrokenScmReported	exe	check-for-check
+autotest__run_rule_load_parallel	duplicate .scm reported as RULE-DUPLICATE-ID	TDLRuleLoadParallelTest.DuplicateReported	exe	check-for-check
+autotest__run_rule_load_parallel	no crash after a failed rule load	TDLRuleLoadParallelTest.NoCrashAfterFailedLoad	exe	check-for-check
+autotest__run_rule_load_parallel	single-file lint inside the IDE 8 s budget	TDLRuleLoadParallelTest.SingleFileLintInsideIdeBudget	exe	check-for-check
+autotest__run_rule_load_parallel	after-checkers profile line on every sampled fixture (positive control)	TDLRuleLoadParallelTest.AfterCheckersLineOnEverySample	exe	check-for-check
+autotest__run_rule_load_parallel	after-checkers median <= 0.04 s per file	TDLRuleLoadParallelTest.AfterCheckersMedianWithinBudget	exe	check-for-check

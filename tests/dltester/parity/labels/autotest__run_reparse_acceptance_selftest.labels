@@ -1,3 +1,4 @@
+# autotest__run_reparse_acceptance_selftest	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\TESTCONVBJ\scratch\area\logs\tests__autotest__run_reparse_acceptance_selftest.ps1.log
 setup: both scratch DBs exist	static+runtime	1	
 A: an unexplained table delta fails (exit 1)	static+runtime	1	
 A: CONTROL: old vs an identical copy passes (exit 0)	static+runtime	1	
@@ -25,6 +26,13 @@ H: setup: OLD 2 '?' rows and no copy; NEW 2 copies, 3 rows naming a copy unit, 1
 H: rows naming a copy unit and the '?' row a copy replaced are copy rows (init_deps same, [copy rows 1 -> 3]); exit 0	static+runtime	1	
 H: setup: the control really edits GInit2.pas	static+runtime	1	
 H: CONTROL: a '?' row that vanished with NO row into a copy still fails (init_deps down, UNEXPLAINED)	static+runtime	1	
+I: layered Explain files (base,pair in one argument) -> exit 0	static+runtime	1	
+I: the later (pair) file overrides the base row for its table, and says so	static+runtime	1	
+I: -WriteExplain writes the per-pair draft (run still exit 1: the draft is not yet accepted)	static+runtime	1	
+I: a delta only on a NEW file (B.pas) is drafted as an active SRC-EDIT row (symbols)	static+runtime	1	
+I: the drafted rows explain symbols on the next run	static+runtime	1	
+I: CONTROL: copy gains on sha-UNCHANGED common files stay a commented TODO, never an active row (ref_types)	static+runtime	1	
+I: a Win32 OLD vs a Win64 NEW index is not comparable -> exit 2 naming the platform	static+runtime	1	
 F: -Snapshot writes the fingerprint	static+runtime	1	
 F: -Compare on an untouched DB passes	static+runtime	1	
 F: -Compare after a write fails	static+runtime	1	

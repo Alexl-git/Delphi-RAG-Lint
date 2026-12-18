@@ -1,0 +1,47 @@
+# autotest__run_repo_cli_alter	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\TESTCONVBJ\scratch\area\logs\tests__autotest__run_repo_cli_alter.ps1.log
+A1a no --table -> exit 1	static+runtime	1	
+A1b no --direction -> exit 1	static+runtime	1	
+A1c another direction -> exit 1	static+runtime	1	
+A1d no --connection -> exit 1	static+runtime	1	
+A3 the --connection keys are checked before anything is opened, the repository included	static+runtime	1	
+A1e no repository -> exit 1	static+runtime	1	
+L0 scratch database and repository	static+runtime	1	
+L1 an unchanged table = 0 changes, exit 0	static+runtime	1	
+A2 an error text holding the password is masked	static+runtime	1	
+A2c positive control: the same text shows when it is not the password	static+runtime	1	
+L0b the repository wants something else	static+runtime	1	
+L2 dry run: DDL, a blocked reason, the dependent of an unchecked widening, exit 0, the database unchanged	static+runtime	1	
+L2b --dry-run wins over --apply	static+runtime	1	
+L2c --select without --apply writes nothing	static+runtime	1	
+L3 --json: one object with direction, ddl, blocked; no password	static+runtime	1	
+R9n no backup was made by dry runs	static+runtime	1	
+L5 a blocked id is refused, nothing written	static+runtime	1	
+R9a no usable backup folder -> exit 1, nothing changed	static+runtime	1	
+R9b a bad --verify value -> exit 1, nothing changed	static+runtime	1	
+R9c another machine -> exit 1 before anything is opened, no password	static+runtime	1	
+R9d a list of backups that cannot be read -> exit 1, nothing changed, the file kept	static+runtime	1	
+R9j the table changed while the backup was made -> exit 1, nothing applied, the backup and the total are named	static+runtime	1	
+R9h a failing restore test -> exit 1, nothing changed, the backup recorded as failed	static+runtime	1	
+R9i the temporary database is gone	static+runtime	1	
+R9e --apply made one verified, recorded backup and printed the total	static+runtime	1	
+R9f only the backup is left: the temporary database is gone	static+runtime	1	
+L4 --apply applies the checked change only	static+runtime	1	
+R9g nothing to apply: no backup	static+runtime	1	
+L4b a second dry run no longer lists it	static+runtime	1	
+L6a --safe-path offers the change unchecked, the pre-scans ran	static+runtime	1	
+L6b --apply alone does not take it	static+runtime	1	
+L6e --apply --select without the plan line of the dry run -> exit 1, nothing written	static+runtime	1	
+L6f the plan line of another plan -> exit 1, nothing written	static+runtime	1	
+L6c --apply --select converts it, position and values kept	static+runtime	1	
+L6d --order moves the column	static+runtime	1	
+L7 --hook micronite adds its notes; an unknown hook -> exit 1	static+runtime	1	
+L10 an empty --select -> refused, nothing written	static+runtime	1	
+L10b an empty --hook -> exit 1, nothing written	static+runtime	1	
+L10c a flag in the place of a value -> exit 1	static+runtime	1	
+L10d positive control: the change was there to apply; what was left out is named	static+runtime	1	
+R8 --select takes the widening of a column a view uses; the view still answers; --verify quick	static+runtime	1	
+R7a all applies the rest and leaves the drop	static+runtime	1	
+R7b the drop by its own id	static+runtime	1	
+R7 the plan offers the drop	static	1	SKIP-ARM not printed in the seed run
+L8 OpenMode / DropDatabase in --connection -> exit 1, the database is still there	static+runtime	1	
+L9 spaced lower-case DropDatabase and a line break in --connection -> exit 1 (shared FbConnString), the database is still there	static+runtime	1	

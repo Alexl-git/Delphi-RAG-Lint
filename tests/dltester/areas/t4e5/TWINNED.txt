@@ -10,7 +10,7 @@ run_platform_divergent_define.ps1 -> DLT.T4e5.PlatformDivergentDefine   (16 test
 run_pp_directives.ps1 -> DLT.T4e5.PpDirectives   (14 tests)
 run_reconcile_apply_refuses_inc_files.ps1 -> DLT.T4e5.ReconcileApplyRefusesInc   (6 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 4 of 6)
 run_reconcile_apply_writes_relative_paths.ps1 -> DLT.T4e5.ReconcileApplyWritesRelativePaths   (8 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 6 of 8)
-run_shared_unit_scope.ps1 -> DLT.T4e5.SharedUnitScope   (16 tests)
+run_shared_unit_scope.ps1 -> DLT.T4e5.SharedUnitScope   (16 tests)   DELETED 1.70 TESTCONVBJ (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails the twin where the runner fails)
 run_unit_not_in_dpr_qualified.ps1 -> DLT.T4e5.UnitNotInDprQualified   (6 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 3 of 6)
 run_uses_fix_json_and_only.ps1 -> DLT.T4e5.UsesFixJsonAndOnly   (24 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 18 of 24)
 run_v1511_EXT_refs.ps1 -> DLT.T4e5.V1511ExtRefs   (20 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 18 of 20)
