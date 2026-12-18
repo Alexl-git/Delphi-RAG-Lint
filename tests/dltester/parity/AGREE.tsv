@@ -802,3 +802,12 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_lintall_infers_project_for_unit_not_in_dpr	e8ec05f98	PASS	PASS	exe
+autotest__run_index_project_scope	e8ec05f98	PASS	PASS	exe
+autotest__run_forward_decl_shadow	e8ec05f98	PASS	PASS	exe
+autotest__run_file_facts_149	e8ec05f98	PASS	PASS	exe
+autotest__run_extgaps_extraction	e8ec05f98	PASS	PASS	exe
+autotest__run_double_free_loops_and_members	e8ec05f98	PASS	PASS	exe
+autotest__run_file_facts_v25_tables	e8ec05f98	PASS	PASS	exe
+autotest__run_facts_init_section	e8ec05f98	PASS	PASS	exe
+autotest__run_forms_csv_v6	e8ec05f98	PASS	PASS	exe

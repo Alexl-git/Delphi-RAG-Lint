@@ -1,0 +1,6 @@
+1. Lib.Absent IS reported by a bare `lint-all --db`	static+runtime	1	
+2. positive control: explicit --project still reports it	static+runtime	1	
+3. inference does NOT scope the run (no --project scope line)	static+runtime	1	
+3b. explicit --project DOES scope (proves check 3 can fail)	static+runtime	1	
+4. an unclaimed DB reports no unit-not-in-dpr finding	static+runtime	1	
+5. App.Main is NOT reported (it IS in the .dpr)	static+runtime	1	

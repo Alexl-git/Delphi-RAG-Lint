@@ -1,0 +1,61 @@
+autotest__run_file_facts_149	the three file-fact tables exist	TDLT2fFileFacts149Test.TablesExist	exe	check-for-check
+autotest__run_file_facts_149	F4 FfIncA uses exactly FfIncB	TDLT2fFileFacts149Test.IncAUsesExactlyIncB	exe	check-for-check
+autotest__run_file_facts_149	F4 the edge comes from FfIncUses.inc, interface	TDLT2fFileFacts149Test.EdgeComesFromIncludeFile	exe	check-for-check
+autotest__run_file_facts_149	F4 no swallowed section, no placeholder entry	TDLT2fFileFacts149Test.NoSwallowedSectionNoPlaceholder	exe	check-for-check
+autotest__run_file_facts_149	F4 the host sections after the uses clause are extracted	TDLT2fFileFacts149Test.HostSectionsExtracted	exe	check-for-check
+autotest__run_file_facts_149	F4 comma case keeps FfIncA (include), FfIncB, FfRegions	TDLT2fFileFacts149Test.CommaCaseKeepsAllUnits	exe	check-for-check
+autotest__run_file_facts_149	F4 file_includes: FfIncA has 2 rows	TDLT2fFileFacts149Test.IncAHasTwoIncludeRows	exe	check-for-check
+autotest__run_file_facts_149	F4 file_includes: uses-list include = interface, in_uses 1, line 6	TDLT2fFileFacts149Test.UsesListIncludeRow	exe	check-for-check
+autotest__run_file_facts_149	F4 file_includes: defines include = implementation, in_uses 0	TDLT2fFileFacts149Test.DefinesIncludeRow	exe	check-for-check
+autotest__run_file_facts_149	F4 cycles sees FfIncA <-> FfIncB	TDLT2fFileFacts149Test.CyclesSeeIncludeCycle	exe	check-for-check
+autotest__run_file_facts_149	F5 dfm_objects of FfForm.dfm	TDLT2fFileFacts149Test.DfmObjectsOfForm	exe	check-for-check
+autotest__run_file_facts_149	F5 symbol_id joins the block symbol by name	TDLT2fFileFacts149Test.DfmSymbolIdJoinsByName	exe	check-for-check
+autotest__run_file_facts_149	F5 inherited blocks	TDLT2fFileFacts149Test.InheritedBlocks	exe	check-for-check
+autotest__run_file_facts_149	F6 pp_regions of FfRegions.pas	TDLT2fFileFacts149Test.PpRegionsOfFfRegions	exe	check-for-check
+autotest__run_file_facts_149	CONTROL the control project was indexed	TDLT2fFileFacts149Test.ControlProjectIndexed	exe	check-for-check
+autotest__run_file_facts_149	CONTROL <*> has 0 rows	TDLT2fFileFacts149Test.ControlFileIncludesEmpty	exe	check-for-check
+autotest__run_file_facts_149	CONTROL <*> has 0 rows	TDLT2fFileFacts149Test.ControlDfmObjectsEmpty	exe	check-for-check
+autotest__run_file_facts_149	CONTROL <*> has 0 rows	TDLT2fFileFacts149Test.ControlPpRegionsEmpty	exe	check-for-check
+autotest__run_extgaps_extraction	index <*> exits 0	TDLT2fExtgapsExtractionTest.EventsGlobalIndexExitsZero	exe	check-for-check
+autotest__run_extgaps_extraction	index <*> exits 0	TDLT2fExtgapsExtractionTest.EventsArgsIndexExitsZero	exe	check-for-check
+autotest__run_extgaps_extraction	G1 TEvgCfg.CInstances (evgData.pas:83) binds to evgData.TEvgCfg.CInstances	TDLT2fExtgapsExtractionTest.G1ClassConstBinds	exe	check-for-check
+autotest__run_extgaps_extraction	G1 control: the unqualified write inside TEvgCfg.Init stays bound	TDLT2fExtgapsExtractionTest.G1UnqualifiedWriteStaysBound	exe	check-for-check
+autotest__run_extgaps_extraction	G2 evArgs.dpr main block has an arg row Fill <- GDpr under the program symbol	TDLT2fExtgapsExtractionTest.G2DprMainBlockArgRow	exe	check-for-check
+autotest__run_extgaps_extraction	G2 control: evaData.pas extractor rows unchanged (7)	TDLT2fExtgapsExtractionTest.G2ExtractorRowsUnchanged	exe	check-for-check
+autotest__run_extgaps_extraction	G4 btnGoClick dfm_event = btnGo.OnClick, btnAgain.OnClick	TDLT2fExtgapsExtractionTest.G4SharedHandlerBothEvents	exe	check-for-check
+autotest__run_extgaps_extraction	G4 control: FormCreate keeps one binding	TDLT2fExtgapsExtractionTest.G4FormCreateKeepsOne	exe	check-for-check
+autotest__run_extgaps_extraction	index events-assign exits 0	TDLT2fExtgapsExtractionTest.EventsAssignIndexExitsZero	exe	check-for-check
+autotest__run_extgaps_extraction	G6 H.OnEvt := H.Handler binds Handler with NO call edge -- an 'address' edge since 1.68	TDLT2fExtgapsExtractionTest.G6AssignBindsWithoutEdge	exe	check-for-check
+autotest__run_extgaps_extraction	G6 control: the statement H.Handler; stays a certain call	TDLT2fExtgapsExtractionTest.G6StatementStaysCertain	exe	check-for-check
+autotest__run_extgaps_extraction	G6 control: V := H.GetVal (a function) stays a certain call	TDLT2fExtgapsExtractionTest.G6FunctionStaysCertain	exe	check-for-check
+autotest__run_extgaps_extraction	G6 control: if ... then H.Handler; stays a certain call	TDLT2fExtgapsExtractionTest.G6IfThenStaysCertain	exe	check-for-check
+autotest__run_double_free_loops_and_members	MemberOfIterator: Pair.Value.Free is not a free of Pair	TDLT2fDoubleFreeLoopsAndMembersTest.MemberOfIteratorQuiet	exe	check-for-check
+autotest__run_double_free_loops_and_members	ElementOfArray: Items[I].Free is not a free of Items	TDLT2fDoubleFreeLoopsAndMembersTest.ElementOfArrayQuiet	exe	check-for-check
+autotest__run_double_free_loops_and_members	ForInIterator: the for-in iterator is a new object each pass	TDLT2fDoubleFreeLoopsAndMembersTest.ForInIteratorQuiet	exe	check-for-check
+autotest__run_double_free_loops_and_members	InlineVarInLoop: an inline var re-creates the object each pass	TDLT2fDoubleFreeLoopsAndMembersTest.InlineVarInLoopQuiet	exe	check-for-check
+autotest__run_double_free_loops_and_members	GenuineStraightLine: Free; Free; STILL fires	TDLT2fDoubleFreeLoopsAndMembersTest.GenuineStraightLineFires	exe	check-for-check
+autotest__run_double_free_loops_and_members	GenuineInLoop: one object freed inside a loop STILL fires	TDLT2fDoubleFreeLoopsAndMembersTest.GenuineInLoopFires	exe	check-for-check
+autotest__run_double_free_loops_and_members	GenuineInlineDouble: an inline-declared var freed twice STILL fires	TDLT2fDoubleFreeLoopsAndMembersTest.GenuineInlineDoubleFires	exe	check-for-check
+autotest__run_file_facts_v25_tables	VACUITY the fixture was indexed	TDLT2fFileFactsV25TablesTest.FixtureIndexed	exe	check-for-check
+autotest__run_file_facts_v25_tables	T1 dfm_properties and comment_facts exist	TDLT2fFileFactsV25TablesTest.TablesExist	exe	check-for-check
+autotest__run_file_facts_v25_tables	T2 <*> columns match the spec	TDLT2fFileFactsV25TablesTest.DfmPropertiesColumns	exe	check-for-check
+autotest__run_file_facts_v25_tables	T2 <*> columns match the spec	TDLT2fFileFactsV25TablesTest.CommentFactsColumns	exe	check-for-check
+autotest__run_file_facts_v25_tables	T3 the five indexes exist	TDLT2fFileFactsV25TablesTest.FiveIndexesExist	exe	check-for-check
+autotest__run_file_facts_v25_tables	T5 comment_facts: file_id CASCADE, anchor_symbol_id SET NULL	TDLT2fFileFactsV25TablesTest.CommentFactsForeignKeys	exe	check-for-check
+autotest__run_file_facts_v25_tables	T5 dfm_properties: file_id CASCADE	TDLT2fFileFactsV25TablesTest.DfmPropertiesCascade	exe	check-for-check
+autotest__run_file_facts_v25_tables	T4 re-index of touched files exits 0, no exception, same file count	TDLT2fFileFactsV25TablesTest.ReindexOfTouchedFilesClean	exe	check-for-check
+autotest__run_file_facts_v25_tables	STUB <*> holds 0 rows	TDLT2fFileFactsV25TablesTest.FixtureIndexed	exe	skip-arm
+autotest__run_facts_init_section	fixture indexes	TDLT2fFactsInitSectionTest.FixtureIndexes	exe	check-for-check
+autotest__run_facts_init_section	F2: 0 NULL enclosing refs inside a section range	TDLT2fFactsInitSectionTest.NoNullEnclosingInSections	exe	check-for-check
+autotest__run_facts_init_section	POSITIVE: initialization owns its refs	TDLT2fFactsInitSectionTest.InitializationOwnsRefs	exe	check-for-check
+autotest__run_facts_init_section	POSITIVE: finalization owns its refs	TDLT2fFactsInitSectionTest.FinalizationOwnsRefs	exe	check-for-check
+autotest__run_facts_init_section	POSITIVE: a ref outside every section stays NULL	TDLT2fFactsInitSectionTest.RefOutsideSectionStaysNull	exe	check-for-check
+autotest__run_facts_init_section	a dotted receiver in a section now binds (GThing.Ping)	TDLT2fFactsInitSectionTest.DottedReceiverBinds	exe	check-for-check
+autotest__run_facts_init_section	call-path from <Unit>.initialization finds a direct callee	TDLT2fFactsInitSectionTest.CallPathDirectCallee	exe	check-for-check
+autotest__run_facts_init_section	call-path from <Unit>.initialization reaches a callee	TDLT2fFactsInitSectionTest.CallPathReachesPing	exe	check-for-check
+autotest__run_facts_init_section	POSITIVE: finalization has no such path (exit 1)	TDLT2fFactsInitSectionTest.FinalizationHasNoSuchPath	exe	check-for-check
+autotest__run_facts_init_section	POSITIVE: a routine nothing calls is still reported dead	TDLT2fFactsInitSectionTest.NeverCalledStillDead	exe	check-for-check
+autotest__run_facts_init_section	a routine called only from a section is not dead	TDLT2fFactsInitSectionTest.SectionOnlyCalleeNotDead	exe	check-for-check
+autotest__run_facts_init_section	edited fixture reindexes	TDLT2fFactsInitSectionTest.EditedFixtureReindexes	exe	check-for-check
+autotest__run_facts_init_section	F2: 0 NULL after an incremental re-emit	TDLT2fFactsInitSectionTest.NoNullAfterIncrementalReemit	exe	check-for-check
+autotest__run_facts_init_section	POSITIVE: the re-emitted section still owns its refs	TDLT2fFactsInitSectionTest.ReemittedSectionKeepsRefs	exe	check-for-check

@@ -1,0 +1,16 @@
+the three file-fact tables exist	static+runtime	1	
+F4 FfIncA uses exactly FfIncB	static+runtime	1	
+F4 the edge comes from FfIncUses.inc, interface	static+runtime	1	
+F4 no swallowed section, no placeholder entry	static+runtime	1	
+F4 the host sections after the uses clause are extracted	static+runtime	1	
+F4 comma case keeps FfIncA (include), FfIncB, FfRegions	static+runtime	1	
+F4 file_includes: FfIncA has 2 rows	static+runtime	1	
+F4 file_includes: uses-list include = interface, in_uses 1, line 6	static+runtime	1	
+F4 file_includes: defines include = implementation, in_uses 0	static+runtime	1	
+F4 cycles sees FfIncA <-> FfIncB	static+runtime	1	
+F5 dfm_objects of FfForm.dfm	static+runtime	1	
+F5 symbol_id joins the block symbol by name	static+runtime	1	
+F5 inherited blocks	static+runtime	1	
+F6 pp_regions of FfRegions.pas	static+runtime	1	
+CONTROL the control project was indexed	static+runtime	1	
+CONTROL <*> has 0 rows	static+runtime	3	

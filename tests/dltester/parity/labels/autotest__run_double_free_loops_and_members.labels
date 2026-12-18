@@ -1,0 +1,7 @@
+MemberOfIterator: Pair.Value.Free is not a free of Pair	static+runtime	1	
+ElementOfArray: Items[I].Free is not a free of Items	static+runtime	1	
+ForInIterator: the for-in iterator is a new object each pass	static+runtime	1	
+InlineVarInLoop: an inline var re-creates the object each pass	static+runtime	1	
+GenuineStraightLine: Free; Free; STILL fires	static+runtime	1	
+GenuineInLoop: one object freed inside a loop STILL fires	static+runtime	1	
+GenuineInlineDouble: an inline-declared var freed twice STILL fires	static+runtime	1	

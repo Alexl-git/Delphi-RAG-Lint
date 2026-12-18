@@ -1,5 +1,5 @@
 run_dotted_lhs_ref_kind
-run_double_free_loops_and_members
+run_double_free_loops_and_members.ps1	TWINNED	TDLT2fDoubleFreeLoopsAndMembersTest DELETED 1.70 TESTCONVK (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 7)
 run_duplicate_code_marker_either_end
 run_duplicate_unit_on_search_path
 run_enum_ordinal_overflow
@@ -10,11 +10,11 @@ run_exception_class_naming
 run_exception_facts
 run_expr_bare_call_refs
 run_extgaps2_extraction
-run_extgaps_extraction
-run_facts_init_section
+run_extgaps_extraction.ps1	TWINNED	TDLT2fExtgapsExtractionTest DELETED 1.70 TESTCONVK (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 13 of 13)
+run_facts_init_section.ps1	TWINNED	TDLT2fFactsInitSectionTest DELETED 1.70 TESTCONVK (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 11 of 14)
 run_facts_ref_types
-run_file_facts_149
-run_file_facts_v25_tables
+run_file_facts_149.ps1	TWINNED	TDLT2fFileFacts149Test DELETED 1.70 TESTCONVK (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 18 of 18)
+run_file_facts_v25_tables.ps1	TWINNED	TDLT2fFileFactsV25TablesTest DELETED 1.70 TESTCONVK (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 8 of 8)
 run_file_lookup_8dot3
 run_finally_leading_comment
 
@@ -24,5 +24,5 @@ run_file_facts_v25_read_compat.ps1 -- needs direct sqlite write (UPDATE schema_m
 PARTIAL TWIN NOTES
 run_facts_ref_types.ps1 -- DROP TABLE ref_types / --resolve-only refill arms not twinned (read-only sql verb)
 run_exception_facts.ps1 -- optional baseline-engine arm F not twinned (second engine)
-run_file_facts_v25_tables.ps1 -- -ExpectEmpty stub mode not twinned
+run_file_facts_v25_tables.ps1	TWINNED	TDLT2fFileFactsV25TablesTest DELETED 1.70 TESTCONVK (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 8 of 8)
 

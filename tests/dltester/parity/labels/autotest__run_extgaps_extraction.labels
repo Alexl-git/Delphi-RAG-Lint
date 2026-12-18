@@ -1,0 +1,12 @@
+index <*> exits 0	static+runtime	2	
+G1 TEvgCfg.CInstances (evgData.pas:83) binds to evgData.TEvgCfg.CInstances	static+runtime	1	
+G1 control: the unqualified write inside TEvgCfg.Init stays bound	static+runtime	1	
+G2 evArgs.dpr main block has an arg row Fill <- GDpr under the program symbol	static+runtime	1	
+G2 control: evaData.pas extractor rows unchanged (7)	static+runtime	1	
+G4 btnGoClick dfm_event = btnGo.OnClick, btnAgain.OnClick	static+runtime	1	
+G4 control: FormCreate keeps one binding	static+runtime	1	
+index events-assign exits 0	static+runtime	1	
+G6 H.OnEvt := H.Handler binds Handler with NO call edge -- an 'address' edge since 1.68	static+runtime	1	
+G6 control: the statement H.Handler; stays a certain call	static+runtime	1	
+G6 control: V := H.GetVal (a function) stays a certain call	static+runtime	1	
+G6 control: if ... then H.Handler; stays a certain call	static+runtime	1	

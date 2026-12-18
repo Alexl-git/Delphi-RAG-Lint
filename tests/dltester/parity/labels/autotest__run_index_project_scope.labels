@@ -1,0 +1,11 @@
+index --project --dry-run exits 0	static+runtime	1	
+no scope entry lies outside the project tree	static+runtime	1	
+no IDE library / registry path in the index scope	static+runtime	1	
+index --project exits 0	static+runtime	1	
+ZERO indexed files outside the project tree	static+runtime	1	
+UsedUnit.pas is indexed	static+runtime	1	
+Helper.pas is indexed	static+runtime	1	
+Main.pas is indexed	static+runtime	1	
+App.dpr is indexed	static+runtime	1	
+Main.dfm is indexed	static+runtime	1	
+Orphan.pas is NOT indexed	static+runtime	1	
