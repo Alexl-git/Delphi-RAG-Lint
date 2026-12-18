@@ -3,8 +3,8 @@ unit DLT.T4e7.LintTreeCompileShadow;
 /// <summary>Twin of run_lint_tree_compile_shadow.ps1: `lint-tree --compile` (tier 3) compiles dependents against the UNSAVED
 /// buffer, the shadow copy beats a STALE .dcu built first, compile findings are remapped to the real units (a dependent's
 /// included, the probe never listed), an unchanged buffer compiles nothing, and no shadow folder is left in TEMP.</summary>
-/// <remarks>FIXDCC + ENGDCC: the stale .dcu build (dcc32 -Q -B) runs through TT4e7.GatedBat; both `lint-tree --compile` runs
-/// (the engine starts dcc32) through TT4eDcc.GatedRun, stdout only; index / baseline on the process route, fixture and DB in a
+/// <remarks>FIXDCC + ENGDCC: the stale .dcu build (dcc32 -Q -B) runs through TT4e7.GatedBat; the compiling `lint-tree --compile`
+/// run through TT4eDcc.GatedRun, the unchanged-buffer run (compiles nothing) on the process route, stdout only; index / baseline on the process route, fixture and DB in a
 /// TT4e7Fx scratch folder. dcc32.exe missing -> the runner's SKIP text for every id. 13 checks -> 13 tests. Category t4e7.
 /// </remarks>
 
@@ -42,6 +42,7 @@ uses
   System.IOUtils,
   System.JSON,
   DLT.Paths,
+  DLT.Process,
   DLT.T4e.Dcc,
   DLT.T4e7.Common;
 
@@ -150,7 +151,8 @@ begin
           Inc(NotErr);
       FRec.Add(C_ERRORS, NotErr = 0);
 
-      R2:= TJSONObject.ParseJSONValue(TT4eDcc.GatedRun(TDLPaths.EngineExe, A, Fx.Work).StdOut.Trim);
+      { unchanged buffer: tier 3 compiles nothing (C_NEG2 asserts it), so this run takes no dcc slot (DCCGATE 1.71) }
+      R2:= TJSONObject.ParseJSONValue(TDLProcess.Run(TDLPaths.EngineExe, A, Fx.Work).StdOut.Trim);
       var Cc2: TArray<TJSONObject>:= CompileFindings(R2);
       FRec.Add(C_NEG1, Length(Cc2) = 0, 'got ' + Length(Cc2).ToString);
       FRec.Add(C_NEG2, not C4IsTrue(R2, 'compiled'));

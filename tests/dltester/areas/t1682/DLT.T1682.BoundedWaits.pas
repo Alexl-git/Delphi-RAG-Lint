@@ -1,7 +1,7 @@
 unit DLT.T1682.BoundedWaits;
 
 /// <summary>Guard (1.68.2 TESTS item 1, docs\INBOX-t4e10-hang.md): the waits a fixture can sit in are bounded and fail with a NAME -- the dcc gate (mutex + semaphore + machine count share ONE budget) and a hung child (the process route kills the whole job).</summary>
-/// <remarks>The 1.68.1 hang sat at 0 CPU with no child alive, before compile-run.bat: that is TT4eDcc.Slot (three consecutive 30 min waits, the last one silent). Tests: B1 a 4th Slot on a PRIVATE 3-slot semaphore raises ET4eDcc naming the slot stage within the lowered budget, B2 CONTROL a Slot with a free slot returns at once (B1 is not just "Slot always raises"), B3 a hung child is killed at its timeout: TimedOut, exit -1, far under the child's own run time. The gate state is restored in TearDown. Category t1682.</remarks>
+/// <remarks>The 1.68.1 hang sat at 0 CPU with no child alive, before compile-run.bat: that is TT4eDcc.Slot (three consecutive 30 min waits, the last one silent). Tests: B1 Slot number MaxSlots+1 on a PRIVATE MaxSlots semaphore raises ET4eDcc naming the slot stage within the lowered budget, B2 CONTROL a Slot with a free slot returns at once (B1 is not just "Slot always raises"), B3 a hung child is killed at its timeout: TimedOut, exit -1, far under the child's own run time. The gate state is restored in TearDown. Category t1682.</remarks>
 
 interface
 
@@ -49,19 +49,19 @@ end;
 procedure TDLT1682BoundedWaitsTest.TearDown;
 begin
   TT4eDcc.SemaphoreName:= '';
-  TT4eDcc.GateWaitMs:= T4E_GATE_WAIT_MS;
+  TT4eDcc.ResetConfig;
 end;
 
 procedure TDLT1682BoundedWaitsTest.B1_FullGateRaisesNamed;
 begin
-  if TT4eDcc.MachineDccCount >= T4E_MAX_DCC then
+  if TT4eDcc.MachineDccCount >= TT4eDcc.MaxSlots then
   begin
-    Assert.Pass('SKIP: the machine already runs ' + IntToStr(T4E_MAX_DCC) + ' dcc processes: the stage after the semaphore is not reachable now');
+    Assert.Pass('SKIP: the machine already runs ' + IntToStr(TT4eDcc.MaxSlots) + ' dcc processes: the stage after the semaphore is not reachable now');
     Exit;
   end;
-  var Held: array[0..T4E_MAX_DCC - 1] of IT4eSlot;
-  for var I: Integer:= 0 to T4E_MAX_DCC - 1 do
-    Held[I]:= TT4eDcc.Slot(False);
+  var Held: TArray<IT4eSlot>:= nil;
+  for var I: Integer:= 1 to TT4eDcc.MaxSlots do
+    Held:= Held + [TT4eDcc.Slot(False)];
   var Sw: TStopwatch:= TStopwatch.StartNew;
   var Msg: string:= '';
   try
@@ -77,9 +77,9 @@ end;
 
 procedure TDLT1682BoundedWaitsTest.B2_FreeGateReturnsSlot;
 begin
-  if TT4eDcc.MachineDccCount >= T4E_MAX_DCC then
+  if TT4eDcc.MachineDccCount >= TT4eDcc.MaxSlots then
   begin
-    Assert.Pass('SKIP: the machine already runs ' + IntToStr(T4E_MAX_DCC) + ' dcc processes: a free slot still waits on the count');
+    Assert.Pass('SKIP: the machine already runs ' + IntToStr(TT4eDcc.MaxSlots) + ' dcc processes: a free slot still waits on the count');
     Exit;
   end;
   var S: IT4eSlot:= TT4eDcc.Slot(False);
