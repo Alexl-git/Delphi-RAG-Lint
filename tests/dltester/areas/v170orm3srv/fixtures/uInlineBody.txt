@@ -1,0 +1,71 @@
+unit uInlineBody;
+
+interface
+
+function SwapA(const pP: PByte; const pLittle: Boolean): SmallInt; inline;
+function LongBody(const pX: Integer): Integer; inline;
+function WithTry(const pX: Integer): Integer; inline;
+
+implementation
+
+function SwapA(const pP: PByte; const pLittle: Boolean): SmallInt; // I1
+type
+  TBytes2 = packed record
+    case Integer of
+      1: (V: SmallInt);
+      2: (B: array [1 .. 2] of Byte);
+  end;
+
+  PBytes2 = ^TBytes2;
+var
+  T: TBytes2;
+begin
+  if not pLittle then
+  begin
+    T.B[1]:= PBytes2(pP).B[2];
+    T.B[2]:= PBytes2(pP).B[1];
+    Result:= T.V;
+  end
+  else
+    Result:= PSmallInt(pP)^;
+  if Result < 0 then
+    Result:= -Result;
+  if Result > 1000 then
+    Result:= 1000;
+end;
+
+function LongBody(const pX: Integer): Integer; // C1
+begin
+  Result:= pX;
+  Inc(Result);
+  Inc(Result);
+  Inc(Result);
+  Inc(Result);
+  Inc(Result);
+  Inc(Result);
+  Inc(Result);
+  Inc(Result);
+  Inc(Result);
+  Inc(Result);
+  Inc(Result);
+  Inc(Result);
+  Inc(Result);
+  Inc(Result);
+  Inc(Result);
+  Inc(Result);
+  Inc(Result);
+  Inc(Result);
+  Inc(Result);
+  Inc(Result);
+end;
+
+function WithTry(const pX: Integer): Integer; // C2
+begin
+  try
+    Result:= 100 div pX;
+  except
+    Result:= 0;
+  end;
+end;
+
+end.

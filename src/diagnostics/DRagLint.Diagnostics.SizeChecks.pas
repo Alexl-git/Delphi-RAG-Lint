@@ -330,10 +330,15 @@ var
     if NameN.IsNull or not InlineNames.ContainsKey(BareName(NameN)) then Exit;
     { overloaded name: the declProc/defProc pairing is ambiguous -- stay silent }
     if DefCounts[BareName(NameN)] > 1 then Exit;
-    Lines:= Integer(N.EndPoint.Row) - Integer(N.StartPoint.Row) + 1;
+    { measure the begin..end body: local type / const / var declarations above it emit no code to copy
+      (INBOX-orm3-server-153 Lane C, MStreams.pas Memory2Int16: 23 lines, 12 of them body) }
+    var Body: TTSNode:= N.ChildByField('body');
+    if Body.IsNull then
+      Body:= N;
+    Lines:= Integer(Body.EndPoint.Row) - Integer(Body.StartPoint.Row) + 1;
     HasTry:= HasKind(N, 'try');
     if (Lines <= InlineMax) and not HasTry then Exit;
-    EmitAt(NameN, RULE_INLINE, Format('inline routine "%s" is %d lines%s -- the compiler will not inline it or code bloat outweighs the gain',
+    EmitAt(NameN, RULE_INLINE, Format('inline routine "%s" has a %d-line body%s -- the compiler will not inline it or code bloat outweighs the gain',
       [Trim(NodeStr(NameN)), Lines, IfThen(HasTry, ' and contains try', '')]), 'hint');
   end;
 
