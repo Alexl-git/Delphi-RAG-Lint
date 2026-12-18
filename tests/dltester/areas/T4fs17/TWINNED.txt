@@ -7,7 +7,7 @@ run_proptree.ps1	TWINNED DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same
 run_proptree_polymorphic	TWINNED
 run_v151_GR11_grammar_shapes	TWINNED
 run_v152_INT_menutree_cmd152	TWINNED
-run_grammar_shape_audit	TWINNED
+run_grammar_shape_audit	TWINNED DELETED 1.70 TESTCONVC (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 12 of 18, the 5 extra cases are the sibling 149 twin sharing the --run prefix)
 run_v1512_chartzoom	TWINNED
 run_grammar_shape_audit_149	TWINNED
 run_v152_DFMDUP_single_decl	TWINNED

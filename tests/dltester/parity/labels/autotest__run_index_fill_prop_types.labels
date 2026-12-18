@@ -1,0 +1,23 @@
+index exits 0	static+runtime	1	
+index announces the prop-types stage	static+runtime	1	
+TDerived.Text = : string	static+runtime	1	
+TMid.Text = : string	static+runtime	1	
+generic: TDerived.Map keeps the WHOLE type	static+runtime	1	
+indexed: TDerived.Items = : TObject	static+runtime	1	
+CONTROL: TBase.Text keeps its own extracted string	static+runtime	1	
+TOrphan.Caption stays empty	static+runtime	1	
+query --name Text --json carries : string for TDerived.Text	static+runtime	1	
+hover json type = string	static+runtime	1	
+hover json declared_in = uBase.TBase	static+runtime	1	
+incremental index exits 0	static+runtime	1	
+incremental re-checks only the affected rows (4 of 5)	static+runtime	1	
+premise: TBase.Text is Integer now	static+runtime	1	
+TDerived.Text = : Integer	static+runtime	1	
+TMid.Text = : Integer	static+runtime	1	
+no-change re-index keeps : Integer	static+runtime	1	
+no-change re-index skips the pass (marker)	static+runtime	1	
+premise: rows blanked like a pass-less index	static+runtime	1	
+prop-types stage ran on a run that parsed nothing	static+runtime	1	
+TDerived.Text re-filled = : Integer	static+runtime	1	
+TMid.Text re-filled = : Integer	static+runtime	1	
+hover --write-back is rejected (non-zero exit)	static+runtime	1	

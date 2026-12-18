@@ -1,0 +1,12 @@
+(147 PF: the +100 s there was unit-missing-from-uses, not naming). * five separate slot rows: AstChecker.CheckWithHiding, AstChecker.CheckEnumBareReadScoped, MissingUsesChecker.Check, EnumOrdinalCastChecker.Check, NamingChecker.Check * each row reports the fixture	static	1	SKIP-ARM not printed in the seed run
+-> RED. pwsh 7, neutral CWD. #> param( [string]$Exe = ', [string]$WorkDir = "$env:TEMP\drag-lint-slotlabels-$PID" ) # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script	static	1	SKIP-ARM not printed in the seed run
+the profile prints the per-file breakdown	static+runtime	1	
+,	static	1	SKIP-ARM not printed in the seed run
+) { $row = [regex]::Match($err,	static	1	SKIP-ARM not printed in the seed run
+row for the whole window and none of the other four Check "slot row	static	1	SKIP-ARM not printed in the seed run
+'<*>' ran once per file	static+runtime	5	
+slot row 'AstChecker.CheckWithHiding'	runtime	1	
+slot row 'AstChecker.CheckEnumBareReadScoped'	runtime	1	
+slot row 'MissingUsesChecker.Check'	runtime	1	
+slot row 'EnumOrdinalCastChecker.Check'	runtime	1	
+slot row 'NamingChecker.Check'	runtime	1	

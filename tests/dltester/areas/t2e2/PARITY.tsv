@@ -1,0 +1,5 @@
+autotest__run_file_lookup_8dot3	seed: index through the short spelling	TDLT2fFileLookup8dot3Test.SeedIndexThroughShortSpelling	exe	check-for-check
+autotest__run_file_lookup_8dot3	1. the database holds the SHORT spelling (premise)	TDLT2fFileLookup8dot3Test.DatabaseHoldsShortSpelling	exe	check-for-check
+autotest__run_file_lookup_8dot3	2. lint <long path> --db runs store-backed ("project rules ran")	TDLT2fFileLookup8dot3Test.LongPathRunsStoreBacked	exe	check-for-check
+autotest__run_file_lookup_8dot3	3. CONTROL: lint <short path> --db runs store-backed too	TDLT2fFileLookup8dot3Test.ShortPathRunsStoreBacked	exe	check-for-check
+autotest__run_file_lookup_8dot3	4. CONTROL: a file the database does not hold is still not covered	TDLT2fFileLookup8dot3Test.UnindexedFileNotCovered	exe	check-for-check

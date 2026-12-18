@@ -1,0 +1,1 @@
+run_lintall_scan_slot_labels.ps1 -> DLT.T170c.LintallScanSlotLabels   (11 checks, 1:1, labels in parity\labels\autotest__run_lintall_scan_slot_labels.labels) DELETED 1.70 TESTCONVC (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 11 of 11)

@@ -810,3 +810,8 @@ autotest__run_lint_disable_prunes_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_lsp_c15_server_fixes_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_flow_inline_vardef_not_a_read	e8ec05f98	PASS	PASS	exe
 autotest__run_index_halfread_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_grammar_shape_audit	e8ec05f98	PASS	PASS	exe
+autotest__run_index_all_library_first	e8ec05f98	PASS	PASS	exe
+autotest__run_index_fill_prop_types	e8ec05f98	PASS	PASS	exe
+autotest__run_file_lookup_8dot3	e8ec05f98	PASS	PASS	exe
+autotest__run_lintall_scan_slot_labels	04f08cade	PASS	PASS	exe

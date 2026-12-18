@@ -28,6 +28,12 @@ type
     procedure T1LapCheck(const pId: string);
   end;
 
+/// <summary>Writes the PF2 60-unit fixture (new-missing-uses-fixture.ps1 with -Fns 2), indexes it and takes entries out of the text.</summary>
+/// <param name="pFx">The scratch folder.</param>
+/// <returns>The fixture DB path.</returns>
+/// <remarks>Shared with the t170c slot-labels twin; the folder is the caller's to free.</remarks>
+function BuildFixture(pFx: TC4Fx): string;
+
 implementation
 
 uses

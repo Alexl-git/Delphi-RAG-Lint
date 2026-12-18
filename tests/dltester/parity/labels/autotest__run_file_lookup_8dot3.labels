@@ -1,0 +1,5 @@
+seed: index through the short spelling	static+runtime	1	
+1. the database holds the SHORT spelling (premise)	static+runtime	1	
+2. lint <long path> --db runs store-backed ("project rules ran")	static+runtime	1	
+3. CONTROL: lint <short path> --db runs store-backed too	static+runtime	1	
+4. CONTROL: a file the database does not hold is still not covered	static+runtime	1	
