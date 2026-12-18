@@ -1,0 +1,5 @@
+# autotest__run_bind_parity	static+runtime labels; seed log: (none)
+the checker sees every routine (14 sites)	static	1	
+<*> binds to uA.TWorker.Run	static	1	
+ViaUnknown (pU: TNoSuchType) is a Run site with NO edge	static	1	
+the checker flags exactly that site when it is asserted	static	1	

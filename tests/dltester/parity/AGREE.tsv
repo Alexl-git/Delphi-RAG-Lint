@@ -865,3 +865,11 @@ autotest__run_mcp_readonly_db_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_v168_HBLOGIN	e8ec05f98	PASS	PASS	exe
 autotest__run_v152_DOCPOL	e8ec05f98	PASS	PASS	exe
 autotest__run_v161_nits	e8ec05f98	PASS	PASS	exe
+autotest__run_bare_except_anchor	e8ec05f98	PASS	PASS	exe
+autotest__run_bare_ident_uses_scope_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_bare_raise_no_exception	e8ec05f98	PASS	PASS	exe
+autotest__run_bare_rhs_refs	e8ec05f98	PASS	PASS	exe
+autotest__run_bind_parity	e8ec05f98	PASS	PASS	exe
+autotest__run_bookmarks	e8ec05f98	PASS	PASS	exe
+autotest__run_bookmarks_strip_restore	e8ec05f98	PASS	PASS	exe
+autotest__run_build_bat_outdir_guard	e8ec05f98	PASS	PASS	exe

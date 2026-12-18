@@ -1,0 +1,25 @@
+# autotest__run_bookmarks_strip_restore	static+runtime labels; seed log: (none)
+dry run: exit 0	static	1	
+dry run: count 5 in 2 files, apply false	static	1	
+dry run: no sidecar, sources unchanged	static	1	
+dry run: modes trailing,line,trailing,line	static	1	
+strip: exit 0, sidecar written	static	1	
+strip removed the anchors (only the string literal tag is left)	static	1	
+strip: trailing anchor takes its blanks, own-line takes its line	static	1	
+strip: lone-LF unit keeps LF	static	1	
+strip: refuses an existing sidecar (exit 1)	static	1	
+strip: --apply without --output is usage (exit 1)	static	1	
+restore dry run: exit 0, writes nothing	static	1	
+restore: exit 0, restored 5	static	1	
+ROUND TRIP: CRLF unit byte-identical	static	1	
+ROUND TRIP: LF unit byte-identical	static	1	
+restore again: already 5, bytes unchanged	static	1	
+relocate: exit 0, anchors re-placed by their lines	static	1	
+relocate: reported lines are the new ones (8,9,11,14)	static	1	
+unplaced: exit 4, file untouched	static	1	
+unplaced: 1 unplaced, the rest held	static	1	
+--name: only that anchor	static	1	
+no hit exits 3	static	1	
+missing path exits 2	static	1	
+missing sidecar exits 2	static	1	
+restore without --from exits 1	static	1	

@@ -1,0 +1,13 @@
+# autotest__run_bookmarks	static+runtime labels; seed log: (none)
+list: exit 0	static	1	
+list: exactly 4 anchors (bare array, raw shape)	static	1	
+line numbers 6,7,8,15	static	1	
+kinds user,dl,user,dl	static	1	
+tagged code + reason	static	1	
+hash on numbered	static	1	
+find: tagged code is case-insensitive, one hit at line 7	static	1	
+find: no hit exits 3	static	1	
+missing path exits 2	static	1	
+no --in exits 1	static	1	
+directory scan lists text form	static	1	
+read-only: file bytes unchanged	static	1	

@@ -120,17 +120,9 @@ tests/autotest/run_ask_no_graphviz.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_autodoc_all_labels_covers_renderer.ps1	release	default: fast (1.7 s)	1.7
 tests/autotest/run_backlog_index_guard.ps1	release	default: fast (1.0 s)	1.0
 tests/autotest/run_bare_call_in_exprif_refs.ps1	release	default: fast (2.8 s)	2.8
-tests/autotest/run_bare_except_anchor.ps1	release	default: fast (3.9 s)	3.9
-tests/autotest/run_bare_ident_uses_scope_guard.ps1	release	default: fast (5.1 s)	5.1
-tests/autotest/run_bare_raise_no_exception.ps1	release	default: fast (2.3 s)	2.3
-tests/autotest/run_bare_rhs_refs.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_battery_jobs_guard.ps1	weekly	rule slow: 30.4 s >= 20 s	30.4
 tests/autotest/run_battery_skipverified_guard.ps1	release	default: fast (15.3 s)	15.3
 tests/autotest/run_battery_tier_guard.ps1	release	default: fast (no timing on record)	-1.0
-tests/autotest/run_bind_parity.ps1	release	default: fast (1.6 s)	1.6
-tests/autotest/run_bookmarks_strip_restore.ps1	release	default: fast (2.0 s)	2.0
-tests/autotest/run_bookmarks.ps1	release	default: fast (1.4 s)	1.4
-tests/autotest/run_build_bat_outdir_guard.ps1	release	default: fast (0.7 s)	0.7
 tests/autotest/run_busy_beat_guard.ps1	weekly	rule slow: 71.7 s >= 20 s	71.7
 tests/autotest/run_butterfly.ps1	release	default: fast (2.1 s)	2.1
 tests/autotest/run_callee_graph_outputs.ps1	release	default: fast (3.0 s)	3.0

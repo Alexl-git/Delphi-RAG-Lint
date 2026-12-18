@@ -1,0 +1,10 @@
+# autotest__run_bare_rhs_refs	static+runtime labels; seed log: (none)
+index exits 0	static	1	
+refs has a read row for MaxItems	static	1	
+MaxItems read row is NOT on the const-declaration line	static	1	
+refs has ZERO read rows for TFoo	static	1	
+no MaxItems read row on/before the declaration line	static	1	
+refs has ZERO read rows for Keeper (never used as a bare-RHS)	static	1	
+find-callers --name MaxItems exits 0	static	1	
+find-callers --json parses as JSON	static	1	
+find-callers output mentions unit u (the read site's unit)	static	1	

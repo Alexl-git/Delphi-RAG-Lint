@@ -1,0 +1,8 @@
+# autotest__run_bare_raise_no_exception	static+runtime labels; seed log: (none)
+fixture indexed	static	1	
+document --apply exits 0	static	1	
+all three declarations located	static	1	
+1. a bare `raise;` contributes NO exception cref	static	1	
+2. CONTROL: `raise EFoo.Create` IS mined, exactly once	static	1	
+3. CONTROL: a body with BOTH yields exactly one cref, the real one	static	1	
+4. no cref is empty or a Pascal keyword	static	1	
