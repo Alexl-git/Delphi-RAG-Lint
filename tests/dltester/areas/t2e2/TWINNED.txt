@@ -5,8 +5,8 @@ run_duplicate_unit_on_search_path
 run_enum_ordinal_overflow
 run_enum_read_inside_with
 run_enum_scoped_decline
-run_exception_class_fits
-run_exception_class_naming
+run_exception_class_fits.ps1	TWINNED	TDLT2fExceptionClassFitsTest DELETED 1.70 TESTCONVE (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 5)
+run_exception_class_naming.ps1	TWINNED	TDLT2fExceptionClassNamingTest DELETED 1.70 TESTCONVE (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 16 of 16)
 run_exception_facts
 run_expr_bare_call_refs
 run_extgaps2_extraction

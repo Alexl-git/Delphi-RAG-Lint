@@ -1,0 +1,22 @@
+autotest__run_exception_class_fits	0. SANITY: the section DB exists	TDLT2fExceptionClassFitsTest.SectionDbExists	exe	check-for-check
+autotest__run_exception_class_fits	1. the near-duplicate message reports EInvoiceNotFound -- 'Invoice was not found' must normalize onto 'Invoice not found'	TDLT2fExceptionClassFitsTest.NearDuplicateNamesClass	exe	check-for-check
+autotest__run_exception_class_fits	2. a message matching nothing says so, and names no class	TDLT2fExceptionClassFitsTest.NoMatchSaysSo	exe	check-for-check
+autotest__run_exception_class_fits	4. POSITIVE CONTROL: the MULTI-LINE raise is still reported	TDLT2fExceptionClassFitsTest.MultiLineRaiseStillReported	exe	check-for-check
+autotest__run_exception_class_fits	3. POSITIVE CONTROL: with no exceptions KEY the message is the plain rule text	TDLT2fExceptionClassFitsTest.NoExceptionsKeyIsPlainText	exe	check-for-check
+autotest__run_exception_class_fits	s [int]$ok cast then throws. Collapse to one string per assertion first. $allLines = ($lines -join "`n") Check	TDLT2fExceptionClassFitsTest.SectionDbExists	exe	skip-arm
+autotest__run_exception_class_naming	WrongCall -> EWrongCall (illegal literal Z1.9 dropped)	TDLT2fExceptionClassNamingTest.WrongCallName	exe	check-for-check
+autotest__run_exception_class_naming	StatsmanCall -> EStatsmanWrongCall (short head KEPT)	TDLT2fExceptionClassNamingTest.StatsmanShortHeadKept	exe	check-for-check
+autotest__run_exception_class_naming	ControlMode -> EUnknownControlMode (generic head skipped)	TDLT2fExceptionClassNamingTest.GenericHeadSkipped	exe	check-for-check
+autotest__run_exception_class_naming	FieldNotFound -> EFieldNotFound (Ident SPACE ERROR prefix stripped)	TDLT2fExceptionClassNamingTest.IdentErrorPrefixStripped	exe	check-for-check
+autotest__run_exception_class_naming	SidFailed -> EConvertSidToStringSidFailed (identifier not cut)	TDLT2fExceptionClassNamingTest.IdentifierNotCut	exe	check-for-check
+autotest__run_exception_class_naming	InvoiceNotFound -> EInvoiceNotFound (format specifier never in the name)	TDLT2fExceptionClassNamingTest.FormatSpecifierNeverInName	exe	check-for-check
+autotest__run_exception_class_naming	CantIdentify -> EInternalErrorCantIdentifyButton (apostrophe deleted)	TDLT2fExceptionClassNamingTest.ApostropheDeleted	exe	check-for-check
+autotest__run_exception_class_naming	every derived name is a legal ASCII Pascal identifier	TDLT2fExceptionClassNamingTest.NamesAreLegalIdentifiers	exe	check-for-check
+autotest__run_exception_class_naming	no derived name exceeds 40 characters	TDLT2fExceptionClassNamingTest.NamesAtMost40Chars	exe	check-for-check
+autotest__run_exception_class_naming	no derived name carries a format specifier or a bare digit run	TDLT2fExceptionClassNamingTest.NoFormatSpecifierDigits	exe	check-for-check
+autotest__run_exception_class_naming	the same message at 3 sites yields ONE name, not three	TDLT2fExceptionClassNamingTest.RepeatedMessageOneName	exe	check-for-check
+autotest__run_exception_class_naming	and that one name carries no numeric suffix	TDLT2fExceptionClassNamingTest.RepeatedNameHasNoSuffix	exe	check-for-check
+autotest__run_exception_class_naming	NoLiteral still raises a raise-bare-exception finding	TDLT2fExceptionClassNamingTest.NoLiteralStillFires	exe	check-for-check
+autotest__run_exception_class_naming	NoLiteral is not given an invented name	TDLT2fExceptionClassNamingTest.NoLiteralNotNamed	exe	check-for-check
+autotest__run_exception_class_naming	UNCONFIGURED: no derived name appears at all	TDLT2fExceptionClassNamingTest.UnconfiguredNoDerivedName	exe	check-for-check
+autotest__run_exception_class_naming	UNCONFIGURED: raise-bare-exception still fires	TDLT2fExceptionClassNamingTest.UnconfiguredStillFires	exe	check-for-check

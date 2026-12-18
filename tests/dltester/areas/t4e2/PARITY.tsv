@@ -1,0 +1,20 @@
+autotest__run_fieldrepo_model	A0 ModelTests build	TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck	exe	check-for-check
+autotest__run_fieldrepo_model	A1 ModelTests SUMMARY fail=0	TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck	exe	check-for-check
+autotest__run_fieldrepo_model	B1 repo init creates a schema-10 file	TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck	exe	check-for-check
+autotest__run_fieldrepo_model	B2 restore model_kinds.txt	TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck	exe	check-for-check
+autotest__run_fieldrepo_model	B3 repo check exits 1 with the planted lines	TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck	exe	check-for-check
+autotest__run_fieldrepo_model	B3b repo check --json is valid, 6 findings	TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck	exe	check-for-check
+autotest__run_fieldrepo_model	B4 repo backup carries the layout-event rows and the exception	TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck	exe	check-for-check
+autotest__run_fieldrepo_model	B5 restore of a #DLREPO 1 backup into a missing file creates a schema-1 file	TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck	exe	check-for-check
+autotest__run_fieldrepo_model	B6 migrate dry run prints the plan and changes no byte	TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck	exe	check-for-check
+autotest__run_fieldrepo_model	B7 a #DLREPO 2 backup into a schema-1 file is refused (exit 2, migrate first)	TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck	exe	check-for-check
+autotest__run_fieldrepo_model	B8 migrate --apply writes the before-migrate backup and reaches schema 11	TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck	exe	check-for-check
+autotest__run_fieldrepo_model	B9 a second migrate says already at schema 11	TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck	exe	check-for-check
+autotest__run_fieldrepo_model	B10 positive control: the migrated golden checks clean (exit 0, no kind mismatch)	TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck	exe	check-for-check
+autotest__run_fieldrepo_model	B11 restore of a #DLREPO 2 backup into a missing file creates schema 2	TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck	exe	check-for-check
+autotest__run_fieldrepo_model	B13 a schema-2 file still backs up as #DLREPO 2, byte for byte	TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck	exe	check-for-check
+autotest__run_fieldrepo_model	B14 v2 -> v11 dry run: plan, no byte changed	TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck	exe	check-for-check
+autotest__run_fieldrepo_model	B15 v2 -> v11 apply: schema 11, the backup is the schema-2 text	TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck	exe	check-for-check
+autotest__run_fieldrepo_model	B16 restore of a #DLREPO 3 backup into a missing file creates schema 3	TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck	exe	check-for-check
+autotest__run_fieldrepo_model	B12 the unknown-sub-verb message lists migrate and check	TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck	exe	check-for-check
+autotest__run_fieldrepo_model	B0 engine exe exists	TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck	exe	skip-arm
