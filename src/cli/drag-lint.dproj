@@ -220,6 +220,7 @@
         <DCCReference Include="..\lsp\DRagLint.LSP.Server.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Deferred.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Completion.pas"/>
+        <DCCReference Include="..\lsp\DRagLint.LSP.Proxy.Settings.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Proxy.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Proxy.Merge.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Context.pas"/>
@@ -670,6 +671,8 @@
         <DCCReference Include="DRagLint.CLI.CheckInit.pas"/>
         <DCCReference Include="DRagLint.CLI.VerifyIndex.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.VerifyClient.pas"/>
+        <DCCReference Include="..\lsp\DRagLint.LSP.EditCheck.pas"/>
+        <DCCReference Include="DRagLint.CLI.VerifyEdit.pas"/>
         <DCCReference Include="DRagLint.CLI.Repo.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoPreserve.pas"/>
         <DCCReference Include="DRagLint.CLI.Settings.pas"/>

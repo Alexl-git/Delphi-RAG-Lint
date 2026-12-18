@@ -1357,6 +1357,14 @@ drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--j
 | `--name` | `<ident>` |  |  |
 | `--config` | `<file>` |  |  |
 | `--no-budget` |  |  |  |
+| `--verify-edits` |  |  |  |
+| `--verify-strict` |  |  |  |
+| `--delphi-lsp-config` | `<file>` |  |  |
+| `--max-dependants` | `<n>` |  |  |
+| `--timeout-ms` | `<n>` |  |  |
+| `--delphi-lsp` | `<exe>` |  |  |
+| `--delphi-lsp-bits` | `32\|64` |  |  |
+| `--trace` | `<file>` |  |  |
 
 Described in:
 
@@ -1424,6 +1432,7 @@ Described in:
 * [Implicit ANSI conversion and inconsistent lock rules](../../docs/wiki/v169-rch1-rules.md)
 * [SetLength uninitialised read and thread global write rules](../../docs/wiki/v169-rch2-rules.md)
 * [Web and crypto Sonar rules, secrets in config files, sent-not-handled](../../docs/wiki/v169-sonar-4.md)
+* [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
 ### lint-all
@@ -1582,6 +1591,7 @@ drag-lint lsp --db <file.sqlite> [--no-exception-facts]
 | `--proxy` |  |  |  |
 | `--delphi-lsp` | `<path>` |  |  |
 | `--trace` | `<file>` |  |  |
+| `--no-project-settings` |  |  |  |
 | `--merge-diagnostics` |  |  |  |
 | `--merge-completion` |  |  |  |
 | `--merge-hover` |  |  |  |
@@ -2086,8 +2096,19 @@ drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|
 | `--rsvars` | `<bat>` |  |  |
 | `--build-timeout` | `<s>` |  |  |
 | `--no-compile` |  |  |  |
+| `--verify-edits` |  |  |  |
+| `--verify-strict` |  |  |  |
+| `--delphi-lsp-config` | `<file>` |  |  |
+| `--max-dependants` | `<n>` |  |  |
+| `--timeout-ms` | `<n>` |  |  |
+| `--delphi-lsp` | `<exe>` |  |  |
+| `--delphi-lsp-bits` | `32\|64` |  |  |
+| `--trace` | `<file>` |  |  |
 
-Described in [Rename Symbol](../../docs/wiki/Rename-Symbol.md).
+Described in:
+
+* [Rename Symbol](../../docs/wiki/Rename-Symbol.md)
+* [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 
 ### repo
 
@@ -2782,6 +2803,31 @@ drag-lint uses-report --output <out.csv> [--db ...] [--depth N] [--include-exter
 | `--name` | `<pattern>` |  |  |
 
 Described in [Uses Report (CSV)](../../docs/wiki/Uses-Report-CSV.md).
+
+### verify-edit
+
+Compile errors of an edited unit and of the units that depend on it, from DelphiLSP, before anybody trusts the edit.
+
+```text
+drag-lint verify-edit (<unit.pas> [--buffer <file>] | --stdin) [--project <x.dproj>] [--delphi-lsp-config <file>] [--db PATH] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--json | --format json|text]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--buffer` | `<file>` |  |  |
+| `--stdin` |  |  |  |
+| `--project` | `<x.dproj>` |  |  |
+| `--delphi-lsp-config` | `<file>` |  |  |
+| `--db` | `PATH` |  |  |
+| `--max-dependants` | `<n>` |  |  |
+| `--timeout-ms` | `<n>` |  |  |
+| `--delphi-lsp` | `<exe>` |  |  |
+| `--delphi-lsp-bits` | `32\|64` |  |  |
+| `--trace` | `<file>` |  |  |
+| `--json` |  |  |  |
+| `--format` | `json\|text` |  |  |
+
+Described in [verify-edit](../../docs/wiki/verify-edit.md).
 
 ### warm-rule-cache
 

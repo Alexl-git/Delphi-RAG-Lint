@@ -310,6 +310,7 @@ uses
   , DRagLint.CLI.ConvertApply { convert-apply verb (v1511 SPLIT) }
   , DRagLint.CLI.CheckInit { check-init verb (1.52 FRAME; lane HBSKEL) }
 , DRagLint.CLI.VerifyIndex { verify-index verb (1.53.0 LSP1-VERB) }
+  , DRagLint.CLI.VerifyEdit { verify-edit verb (1.70 LSPV-4) }
   , DRagLint.CLI.Repo { repo verb family (1.52 FRAME; lane TTE) }
   , DRagLint.CLI.Settings { settings verb (1.53 SETTINGS-CORE) }
   , DRagLint.Project.Settings
@@ -675,6 +676,7 @@ end;
 procedure SizeGuardCheck(const ADbPath: string; ASizeGuardMB: Integer; AForce32: Boolean); forward;
 function DoUnwith(const AArgs: TArgs): Integer; forward;
 function ApplyEditsGated(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; out ATouched: Integer; const AAlsoProjects: TArray<string> = nil; ABaselineMayFail: Boolean = False): Boolean; forward;
+function EditedFiles(const AEdits: TArray<TTextEdit>): TArray<TGateFile>; forward;
 procedure WarmRuleCache(const AProjectDb, ALibraryDb: string); forward;
 procedure WarmRuleCacheAfterIndex(const AProjectDb, ALibraryDb: string); forward;
 function RuleCacheLibraryDb(const AArgs: TArgs): string; forward;
@@ -1554,6 +1556,12 @@ begin
     else if A = '--no-compile' then Result.NoCompile:= True
     else if A = '--compile-gate' then Result.CompileGate:= True
     else if A = '--no-compile-gate' then Result.NoCompileGate:= True
+    else if (A = '--verify-edits') and MatchText(Result.Command, ['rename', 'lint']) then Result.VerifyEdits:= True
+    else if (A = '--verify-strict') and MatchText(Result.Command, ['rename', 'lint']) then
+    begin
+      Result.VerifyEdits:= True;
+      Result.VerifyStrict:= True;
+    end
     else if (A = '--shadow-out') and (i < ParamCount) then
     begin
       Inc(i);
@@ -1674,6 +1682,7 @@ begin
             and (Result.Target = '') and (not A.StartsWith('--')) then Result.Target:= A
     else if ((Result.Command = 'check-unit') or (Result.Command = 'uses-audit') or (Result.Command = 'uses-fix')) and (Result.Target = '') and (not A.StartsWith('--')) then
       Result.Target:= A
+    else if (Result.Command = 'verify-edit') and (Result.Target = '') and (not A.StartsWith('--')) then Result.Target:= A
     else if (Result.Command = 'check-ast') and (Result.Target = '') and (not A.StartsWith('--')) then Result.Target:= A
     else if (Result.Command = 'dump-refs') and (Result.Target = '') and (not A.StartsWith('--')) then Result.Target:= A
     else if (Result.Command = 'format'   ) and (Result.Target = '') and (not A.StartsWith('--')) then Result.Target:= A
@@ -1686,6 +1695,7 @@ begin
       relay could only be tested against a real RAD Studio install, which is
       the one environment where a failure costs the owner their working day. }
     else if A = '--proxy' then Result.LspProxy:= True
+    else if A = '--no-project-settings' then Result.LspNoProjectSettings:= True
     else if (A = '--delphi-lsp') and (i < ParamCount) then begin Inc(i); Result.LspDelphiExe:= ParamStr(i); end
     else if (A = '--trace') and (i < ParamCount) then begin Inc(i); Result.LspTraceFile:= ParamStr(i); end
     else if (A = '--delphi-lsp-bits') and (i < ParamCount) then
@@ -1835,6 +1845,9 @@ begin
     else if (A = '--seed') and (i < ParamCount) then Inc(i)
     else if (A = '--warmup-ms') and (i < ParamCount) then Inc(i)
     else if (A = '--delphi-lsp-config') and (i < ParamCount) then Inc(i)
+    { 1.70 LSPV-4: verify-edit's own flags; DRagLint.CLI.VerifyEdit reads them from ParamStr }
+    else if (A = '--max-dependants') and (i < ParamCount) then Inc(i)
+    else if (A = '--stdin') and (Result.Command = 'verify-edit') then { read there }
     else if (A = '--ddl') and (i < ParamCount) then Inc(i) // repo seed-fb / refresh-schema: DRagLint.CLI.RepoSchema reads it from ParamStr
     else if (A = '--dataset') and (i < ParamCount) then Inc(i) // repo read-dfm: DRagLint.CLI.RepoDfm reads it from ParamStr
     else if (A = '--select') and (i < ParamCount) then Inc(i) // repo seed-fb / refresh-schema: the change-set id file, read from ParamStr
@@ -14784,6 +14797,25 @@ begin
       Writeln(ErrOutput, Format('drag-lint: %d fix(es) declined -- %s; none of their edits were written. ' +
         'Reindex and run --fix again.', [Length(DeclinedOwners), DECLINE_STALE_REASON]));
     end;
+    { 1.70 LSPV-2: --verify-edits asks DelphiLSP about the new texts before anything is written. }
+    var VerifyExit: Integer:= 0;
+    if AArgs.VerifyEdits and AArgs.Apply and (FixCount > 0) then
+    begin
+      var Planned: TPlannedWrite:= Default(TPlannedWrite);
+      if SameText(ExtractFileExt(GateArgs.ProjectPath), '.dproj') then Planned.Project:= GateArgs.ProjectPath;
+      Planned.DbPath:= AArgs.DbPath;
+      Planned.Files:= EditedFiles(Edits);
+      Planned.AlsoProjects:= GateAlso;
+      var Check: TWriteCheck:= CheckBeforeWrite(AArgs, Planned);
+      VerifyExit:= Check.ExitCode;
+      if VerifyExit <> 0 then
+      begin
+        Writeln(ErrOutput, 'REFUSED (verify-edits): lint --fix: ', Check.Refusal);
+        GateRefused:= True;
+      end;
+    end
+    else if AArgs.VerifyEdits and not AArgs.Apply then
+      Writeln(ErrOutput, 'drag-lint: note: --verify-edits checks an edit before it is written; without --apply nothing is written or checked.');
     if AArgs.AsJson or SameText(AArgs.Format, 'json') then
     begin
       { Structured per-finding output so an AI orchestrator can drive fixes
@@ -14819,7 +14851,7 @@ begin
         finally
           EditLineKeys.Free;
         end;
-        if AArgs.Apply and (FixCount > 0) then
+        if AArgs.Apply and (FixCount > 0) and not GateRefused then
         begin
           if GateWrite then
           begin
@@ -14844,7 +14876,7 @@ begin
             JObj.AddPair('line' , TJSONNumber.Create(F.StartLine));
             JObj.AddPair('rule' , F.RuleId);
             JObj.AddPair('fixable', TJSONBool.Create(IsFixableRule(F.RuleId)));
-            JObj.AddPair('applied', TJSONBool.Create(AArgs.Apply and HasEdit));
+            JObj.AddPair('applied', TJSONBool.Create(AArgs.Apply and HasEdit and not GateRefused));
             JObj.AddPair('preview', TJSONBool.Create((not AArgs.Apply) and HasEdit));
             JObj.AddPair('risky' , TJSONBool.Create(IsRiskyFixRule(F.RuleId)));
             if MatchText(FixOwnerKey(F), DeferredOwners) then JObj.AddPair('deferred', TJSONBool.Create(True));
@@ -14866,8 +14898,9 @@ begin
       finally
         EditedKeys.Free;
       end; // try
-      Exit(if GateRefused then 1 else 0);
+      Exit(if VerifyExit <> 0 then VerifyExit else if GateRefused then 1 else 0);
     end; // if
+    if VerifyExit <> 0 then Exit(VerifyExit);
 
     { Empty unless the naming stale-position guard dropped something, so the
       summary line stays byte-identical on the ordinary path. }
@@ -16442,6 +16475,36 @@ begin
   end;
 end;
 
+{ The files a set of edits rewrites, with their new bytes: what the compile gate writes and what DelphiLSP verifies. }
+function EditedFiles(const AEdits: TArray<TTextEdit>): TArray<TGateFile>;
+begin
+  Result:= nil;
+  var ByFile:= TObjectDictionary<string, TList<TTextEdit>>.Create([doOwnsValues]);
+  try
+    for var E in AEdits do
+    begin
+      var Rows: TList<TTextEdit>;
+      if not ByFile.TryGetValue(E.FilePath, Rows) then
+      begin
+        Rows:= TList<TTextEdit>.Create;
+        ByFile.Add(E.FilePath, Rows);
+      end;
+      Rows.Add(E);
+    end;
+    for var Pair in ByFile do
+    begin
+      var Text: string;
+      var Fmt:= TTextFileFormat.ReadFile(Pair.Key, Text);
+      var GF: TGateFile;
+      GF.Path := ExpandFileName(Pair.Key);
+      GF.Bytes:= Fmt.Encode(TTextEditApplier.ApplyToText(Pair.Key, Text, Pair.Value.ToArray));
+      Result:= Result + [GF];
+    end;
+  finally
+    ByFile.Free;
+  end;
+end;
+
 /// <summary>Writes a verb's text edits through the compile gate (E-COMPILEGATE-ADOPT): baseline build,
 /// all-or-nothing write under backups, after build, rollback on a compile error.</summary>
 /// <param name="AEdits">The verb's edits, any number of files.</param>
@@ -16463,37 +16526,14 @@ function ApplyEditsGated(const AEdits: TArray<TTextEdit>; const AVerb: string; c
 begin
   ATouched:= 0;
   var Req:= Default(TGateRequest);
-  var ByFile:= TObjectDictionary<string, TList<TTextEdit>>.Create([doOwnsValues]);
   try
-    try
-      for var E in AEdits do
-      begin
-        var Rows: TList<TTextEdit>;
-        if not ByFile.TryGetValue(E.FilePath, Rows) then
-        begin
-          Rows:= TList<TTextEdit>.Create;
-          ByFile.Add(E.FilePath, Rows);
-        end;
-        Rows.Add(E);
-      end;
-      for var Pair in ByFile do
-      begin
-        var Text: string;
-        var Fmt:= TTextFileFormat.ReadFile(Pair.Key, Text);
-        var GF: TGateFile;
-        GF.Path := ExpandFileName(Pair.Key);
-        GF.Bytes:= Fmt.Encode(TTextEditApplier.ApplyToText(Pair.Key, Text, Pair.Value.ToArray));
-        Req.Files:= Req.Files + [GF];
-      end;
-    except
-      on Ex: Exception do
-      begin
-        Writeln(ErrOutput, 'REFUSED (', CGateWriteFailed, '): ', AVerb, ': the rewrite could not be computed: ', Ex.Message, '; nothing written');
-        Exit(False);
-      end;
+    Req.Files:= EditedFiles(AEdits);
+  except
+    on Ex: Exception do
+    begin
+      Writeln(ErrOutput, 'REFUSED (', CGateWriteFailed, '): ', AVerb, ': the rewrite could not be computed: ', Ex.Message, '; nothing written');
+      Exit(False);
     end;
-  finally
-    ByFile.Free;
   end;
   if AArgs.CycleRsVars <> '' then Req.RsVars:= ExpandFileName(AArgs.CycleRsVars);
   var Secs:= StrToIntDef(AArgs.CycleBuildTimeout, 0);
@@ -16670,6 +16710,21 @@ var
 begin
   SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
   if not ExplicitDbsExist(AArgs, 'lint') then Exit(2);
+  if AArgs.VerifyEdits then
+  begin
+    if not AArgs.Fix then
+    begin
+      Writeln(ErrOutput, 'ERROR: lint --verify-edits / --verify-strict needs --fix (it checks the --apply write)');
+      Exit(2);
+    end;
+    { these two write through a build of their own and never reach the check }
+    if AArgs.Apply and (SameText(AArgs.FixRule, REDUNDANT_CAST_RULE_ID) or MatchText(AArgs.FixRule, UNWITH_FIX_RULE_IDS)) then
+    begin
+      Writeln(ErrOutput, (if AArgs.VerifyStrict then 'ERROR: ' else 'verify-edits: NOT VERIFIED -- '), 'DelphiLSP does not check the ', AArgs.FixRule,
+        ' fix; its own compile gate builds the project', (if AArgs.VerifyStrict then '. Nothing written' else ''));
+      if AArgs.VerifyStrict then Exit(2);
+    end;
+  end;
   if AArgs.Fix and SameText(AArgs.FixRule, REDUNDANT_CAST_RULE_ID) then Exit(DoRedundantCastFix(AArgs));
   if AArgs.Fix and MatchText(AArgs.FixRule, UNWITH_FIX_RULE_IDS) then Exit(DoUnwithFix(AArgs));
   if AArgs.CompileGate then
@@ -23929,6 +23984,8 @@ const
   CRefused = 'ERROR: cannot rename -- ';
 begin
   for var N in pReach.Notes do Writeln(ErrOutput, 'drag-lint: note: ' + N);
+  if AArgs.VerifyEdits and (AArgs.Plan or AArgs.AsJson or not pApply) then
+    Writeln(ErrOutput, 'drag-lint: note: --verify-edits checks an edit before it is written; this run writes nothing, so nothing was checked.');
   if AArgs.Plan then
   begin
     if AArgs.AsJson then Writeln(RenamePlanJson(pProof, pQName, AArgs.RenameTo))
@@ -23991,17 +24048,34 @@ begin
     Writeln(CRefused + 'refused [' + CRefuseNoCompile + ']: --no-compile is for --plan and a dry run; every write passes the compile gate');
     Exit(2);
   end;
-  if RenameUngatedSeam(pProof.Edits) then
+  var GateProject:= RenameGateProject(AArgs);
+  var Ungated: Boolean:= RenameUngatedSeam(pProof.Edits);
+  if (GateProject = '') and not Ungated then
+  begin
+    Writeln(CRefused + 'refused [' + CRefuseNoProject + ']: rename --apply writes through the compile gate: pass --project <X.dproj>');
+    Exit(2);
+  end;
+  if AArgs.VerifyEdits then
+  begin
+    { 1.70 LSPV-2: DelphiLSP sees the new texts before the gate builds them, seconds instead of two builds }
+    var Planned: TPlannedWrite:= Default(TPlannedWrite);
+    Planned.Project:= GateProject;
+    Planned.DbPath:= AArgs.DbPath;
+    Planned.Files:= RenameGateFiles(pProof.Edits);
+    Planned.Names:= [pProof.Edits[0].OldName, AArgs.RenameTo];
+    Planned.AlsoProjects:= pReach.AlsoProjects;
+    var Check: TWriteCheck:= CheckBeforeWrite(AArgs, Planned);
+    if Check.ExitCode <> 0 then
+    begin
+      Writeln(CRefused + 'refused [verify-edits]: ' + Check.Refusal);
+      Exit(Check.ExitCode);
+    end;
+  end;
+  if Ungated then
   begin
     var Touched: Integer:= TRenameRefactoring.Apply(pProof.Edits, not AArgs.NoBackup);
     Writeln(Format('Applied: %d edit(s), %d file(s).', [Length(pProof.Edits), Touched]));
     Exit(0);
-  end;
-  var GateProject:= RenameGateProject(AArgs);
-  if GateProject = '' then
-  begin
-    Writeln(CRefused + 'refused [' + CRefuseNoProject + ']: rename --apply writes through the compile gate: pass --project <X.dproj>');
-    Exit(2);
   end;
   var Opts:= Default(TRenameGateOptions);
   Opts.Project         := GateProject;
@@ -32060,6 +32134,7 @@ begin
     else if (Args.Command = 'rules') and MatchText(Args.SubCommand, ['disable', 'enable']) then Result:= RunRuleScope(LowerCase(Args.SubCommand), Args.Rule, Args.RuleScope, Args.InFile, Args.RefLine, Args.Reason, Args.ProjectPath, Args.ConfigPath, Args.AsJson or SameText(Args.Format, 'json')) { 1.52 FRAME: DRagLint.CLI.RuleScope }
     else if Args.Command = 'rules'             then Result:= DoRules           (Args)
     else if Args.Command = 'verify-index'      then Result:= if NoDbResolved(Args.DbPath, 'verify-index') then 2 else RunVerifyIndexVerb(Args) { 1.53.0 LSP1-VERB: DRagLint.CLI.VerifyIndex }
+    else if Args.Command = 'verify-edit'       then Result:= RunVerifyEditVerb(Args) { 1.70 LSPV-4: DRagLint.CLI.VerifyEdit }
     else if Args.Command = 'check-init'        then Result:= RunCheckInit(if Args.SubCommand <> '' then Args.SubCommand else Args.QName, Args.At, Args.DbPath, Args.ProjectPath, Args.AsJson or SameText(Args.Format, 'json'), Args.HbExplain, Args.MaxRoutines, Args.MaxSeconds) { 1.52 FRAME: DRagLint.CLI.CheckInit; v152 HBFIX --max-seconds }
     else if Args.Command = 'repo'              then Result:= RunRepoVerb(Args.SubCommand, Args.RepoPath, Args.ProjectPath, Args.FbConnection, Args.InFile, Args.Output, Args.Replace, Args.AsJson or SameText(Args.Format, 'json')) { 1.52 FRAME: DRagLint.CLI.Repo }
     else if Args.Command = 'settings'          then Result:= RunSettingsVerb(Args.SubCommand, (if Args.ProjectFromConfig then '' else Args.ProjectPath), (if Args.DbFromConfig then '' else Args.DbPath), Args.InFile, Args.AsJson or SameText(Args.Format, 'json')) { 1.53 SETTINGS-CORE: DRagLint.CLI.Settings }
@@ -32218,6 +32293,7 @@ begin
         ProxyOpt.DelphiLspBits:= if Args.LspDelphiBits = DRagLint.LSP.Proxy.LSP_BITS_32 then DRagLint.LSP.Proxy.LSP_BITS_32 else DRagLint.LSP.Proxy.LSP_BITS_64;
         ProxyOpt.ChildArgs   := '';
         ProxyOpt.TraceFile   := Args.LspTraceFile;
+        ProxyOpt.ProjectSettings:= not Args.LspNoProjectSettings;
         ProxyOpt.MergeDiagnostics:= Args.LspMergeDiagnostics;
         ProxyOpt.MergeBudgetMs   := if Args.LspMergeBudgetSet then Args.LspMergeBudgetMs else DRagLint.LSP.Proxy.LSP_MERGE_BUDGET_DEFAULT_MS;
         ProxyOpt.MergeCompletion := Args.LspMergeCompletion;

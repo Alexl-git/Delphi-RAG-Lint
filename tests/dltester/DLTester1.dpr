@@ -276,7 +276,10 @@ uses
   DLT.Area.V169lintfp2 in 'areas\v169lintfp2\DLT.Area.V169lintfp2.pas',
   DLT.Area.V1691mergeproxy in 'areas\v1691mergeproxy\DLT.Area.V1691mergeproxy.pas',
   DLT.Area.V1691win32sql in 'areas\v1691win32sql\DLT.Area.V1691win32sql.pas',
-  DLT.Area.V170console in 'areas\v170console\DLT.Area.V170console.pas';
+  DLT.Area.V170console in 'areas\v170console\DLT.Area.V170console.pas',
+  DLT.Area.V170proxyset in 'areas\v170proxyset\DLT.Area.V170proxyset.pas',
+  DLT.Area.V170verifyedit in 'areas\v170verifyedit\DLT.Area.V170verifyedit.pas',
+  DLT.Area.V170verifywrite in 'areas\v170verifywrite\DLT.Area.V170verifywrite.pas';
 
 const
   EXIT_FAILED = 1;

@@ -1186,7 +1186,6 @@ function Get-FlagSet([string]$Text, [string]$Rx) {
 $FlagUndocumentedOnPurpose = [ordered]@{
   '--expr'            = '(a) dump-pp-eval expression; that verb is itself exempt'
   '--from-block'      = '(a) convert-reemit input; that verb is itself exempt'
-  '--delphi-lsp-config'= '(a) verify-index flag; that verb is itself exempt'
   '--sample'          = '(a) verify-index flag; that verb is itself exempt'
   '--seed'            = '(a) verify-index flag; that verb is itself exempt'
   '--warmup-ms'       = '(a) verify-index flag; that verb is itself exempt'

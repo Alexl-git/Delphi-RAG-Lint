@@ -100,6 +100,13 @@ type
     /// byte-identical with tracing on.</para>
     /// </remarks>
     TraceFile: string;
+    /// <summary>1.70: give DelphiLSP the settings of the open file's project (its
+    /// `.delphilsp.json`) while the client sends none, as RAD Studio does not for a
+    /// registered server. The CLI sets it unless --no-project-settings is given; a
+    /// zeroed record relays only.</summary>
+    /// <remarks>The message is traced as `P&gt;S`, every decision as a `NOTE` line and on
+    /// stderr. DelphiLSP's replies are relayed unchanged either way. See TProxySettingsFeed.</remarks>
+    ProjectSettings: Boolean;
     /// <summary>--merge-diagnostics: append drag-lint's lint findings to
     /// DelphiLSP's publishDiagnostics. Off by default.</summary>
     MergeDiagnostics: Boolean;
@@ -241,6 +248,7 @@ uses
   , System.JSON
   , DRagLint.Core.JobObject
   , DRagLint.Core.StudioEnv { TStudioEnv: the ONLY source of a RAD Studio path }
+  , DRagLint.LSP.Proxy.Settings { TProxySettingsFeed: the project settings DelphiLSP gets from us }
   , DRagLint.LSP.Proxy.Merge { TFrameInterceptor, TProxyMergeEngine -- implementation-only: Merge's interface uses this unit }  // dl:ok circular-uses@5b36 -- implementation-only cycle forced by the P0 contract: Merge's interface takes TLspProxyOptions from this unit, this unit installs TProxyMergeEngine from Merge's implementation uses; it compiles
   ;
 
@@ -260,6 +268,9 @@ var
     publishDiagnostics composed before a lint ended is recomposed. Assigned
     with GInterceptor, never cleared. }
   GFinisher: TFrameFinisher = nil;
+  { 1.70: nil without AOptions.ProjectSettings. Assigned once by RunLspProxy before the pumps
+    start; used on the C>S pump only. Not freed while a pump may be inside it, like the merge engine. }
+  GSettingsFeed: TProxySettingsFeed = nil;
   { Test seam (DRAGLINT_MERGE_TEST_SC_WRITE_DELAY_MS): widens the S>C window
     between the interceptor's answer and the write, where the publish race
     lived. 0 outside the guards. }
@@ -673,6 +684,36 @@ begin
   end;
 end;
 
+procedure StdErrLine(const AText: string); forward;
+
+{ 1.70: writes the project settings DelphiLSP needs for this client message, before it. FAIL OPEN:
+  an exception costs the settings, never the message. Runs on the C>S pump, the only writer to
+  DelphiLSP. Returns False only when DelphiLSP closed its end. }
+function FeedSettings(ADst: THandle; const ABuf: TBytes; ATotal: Integer): Boolean;
+var
+  Frame: TBytes;
+  Line : TBytes;
+  Note : string;
+begin
+  Result:= True;
+  if GSettingsFeed = nil then Exit;
+  Frame:= nil;
+  try
+    Frame:= GSettingsFeed.Observe(ABuf, ATotal, Note);
+  except
+    on E: Exception do Note:= 'drag-lint lsp --proxy: project settings not sent (' + E.ClassName + ': ' + E.Message + ').';
+  end;
+  if Note <> '' then
+  begin
+    StdErrLine(Note);
+    Line:= TEncoding.UTF8.GetBytes(Note);
+    TraceFrame('NOTE', Line, Length(Line));
+  end;
+  if Length(Frame) = 0 then Exit;
+  TraceFrame('P>S', Frame, Length(Frame));
+  Result:= WriteAll(ADst, Frame, 0, Length(Frame));
+end;
+
 function DrainFramed(ADst: THandle; var ABuf: TBytes; var ALen: Integer;
   const ADir: string): Boolean;
 var
@@ -741,6 +782,8 @@ begin
        IsShutdownRequest(ABuf, HeaderEnd + Length(CRLF_CRLF), BodyLen) then
       TInterlocked.Exchange(GShutdownSeen, 1);
 
+    if (ADir = 'C>S') and not FeedSettings(ADst, ABuf, Total) then Exit(False);
+
     { Traced HERE, on the complete frame, and BEFORE the write -- the recorded
       bytes are exactly the bytes forwarded. With no interceptor this is the
       shipped relay path, unchanged. }
@@ -799,8 +842,6 @@ begin
   FreeOnTerminate:= True;
   inherited Create(False);
 end;
-
-procedure StdErrLine(const AText: string); forward;
 
 procedure TPumpThread.Execute;
 begin
@@ -949,6 +990,7 @@ begin
   GInterceptor:= nil;
   GAnswerer   := nil;
   GFinisher   := nil;
+  GSettingsFeed:= nil;
   TInterlocked.Exchange(GShutdownSeen, 0);
   MergeEngine := nil;
   Exe:= ResolveDelphiLspPath(AOptions.DelphiLspExe, AOptions.DelphiLspBits);
@@ -965,6 +1007,8 @@ begin
     StdErrLine('drag-lint lsp --proxy: --delphi-lsp path does not exist: ' + Exe);
     Exit(EXIT_SPAWN_FAILED);
   end;
+
+  if AOptions.ProjectSettings then GSettingsFeed:= TProxySettingsFeed.Create;  // never freed, like MergeEngine below: the unjoined C>S pump may still be inside it at return; lives until process exit
 
   { Merge plan P0, criterion 19: with every merge flag off NOTHING is
     constructed and GInterceptor stays nil. The engine is deliberately never

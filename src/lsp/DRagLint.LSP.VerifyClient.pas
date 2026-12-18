@@ -272,6 +272,17 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Pump(pMs: Integer);
+    /// <summary>Starts DelphiLSP and gives it a project: initialize, initialized, didChangeConfiguration.</summary>
+    /// <param name="pSettings">The `settings` object of a .delphilsp.json as JSON text; it also answers every
+    /// workspace/configuration request of the server.</param>
+    /// <param name="pRoot">The workspace folder.</param>
+    /// <param name="pTimeoutMs">Limit for the answer to initialize.</param>
+    /// <returns>'' when the server is ready, else what went wrong.</returns>
+    /// <remarks>Never raises. Replaces OnServerRequest.</remarks>
+    function Handshake(const pSettings, pRoot: string; pTimeoutMs: Integer): string;
+    /// <summary>True while the child process runs.</summary>
+    /// <returns>False before Start and after the child ended.</returns>
+    function Alive: Boolean;
     /// <summary>shutdown (2 s) + exit, close stdin, wait 5 s, TerminateProcess when still alive.</summary>
     /// <remarks>
     /// Never raises; safe to call twice.
@@ -300,12 +311,24 @@ type
     property OnNotification: TProc<string, TJSONValue> read FOnNotification write FOnNotification;
   end;
 
+/// <summary>The file URI of a local path, percent-encoded.</summary>
+/// <param name="pPath">A full path, e.g. C:\a\b.pas.</param>
+/// <returns>file:///... with forward slashes.</returns>
+function PathToUri(const pPath: string): string;
+
+/// <summary>The local path of a file URI: file:///c%3A/x/y.pas gives c:\x\y.pas.</summary>
+/// <param name="pUri">The URI; text without the file scheme is only decoded.</param>
+/// <returns>The path with backslashes.</returns>
+function UriToPath(const pUri: string): string;
+
 implementation
 
 uses
     Winapi.Windows
   , System.Classes
   , System.IOUtils
+  , System.NetEncoding
+  , System.StrUtils
   , DRagLint.Core.JobObject
   ;
 
@@ -320,6 +343,24 @@ const
   KIND_OTHER       = 0;
   KIND_RESPONSE    = 1;
   KIND_FAILED      = 2;
+  FILE_URI         = 'file:///';
+
+function UriToPath(const pUri: string): string;
+begin
+  Result:= pUri;
+  if Result.StartsWith(FILE_URI) then Result:= Copy(Result, Length(FILE_URI) + 1, MaxInt);
+  { a '+' in a URI path is a plus; URL.Decode would make it a blank }
+  Result:= TNetEncoding.URL.Decode(Result.Replace('+', '%2B')).Replace('/', '\');
+end;
+
+function PathToUri(const pPath: string): string;
+var
+  Encoded: string;
+begin
+  Encoded:= TNetEncoding.URL.EncodePath(StringReplace(pPath, '\', '/', [rfReplaceAll]));
+  if Encoded.StartsWith('/') then Encoded:= Copy(Encoded, 2, MaxInt);
+  Result:= FILE_URI + Encoded;
+end;
 
 { TLspVerifyClient }
 
@@ -654,6 +695,62 @@ begin
     else
       Exit;   { timeout = warm-up over; 'server exited' ends it early }
   end;
+end;
+
+{ The reply to a workspace/configuration request: the settings once per requested item (AC18);
+  null for any other server request. }
+function ConfigurationReply(const pSett, pMethod: string; pParams: TJSONValue): string;
+var
+  Items: TJSONValue;
+  n    : Integer;
+  k    : Integer;
+begin
+  Result:= 'null';
+  if pMethod <> 'workspace/configuration' then Exit;
+  n:= 1;
+  if pParams is TJSONObject then
+  begin
+    Items:= TJSONObject(pParams).GetValue('items');
+    if Items is TJSONArray then n:= TJSONArray(Items).Count;
+  end;
+  Result:= '[';
+  for k:= 1 to n do Result:= Result + IfThen(k > 1, ',', '') + pSett;
+  Result:= Result + ']';
+end;
+
+function TLspVerifyClient.Handshake(const pSettings, pRoot: string; pTimeoutMs: Integer): string;
+var
+  Res   : TJSONValue;
+  Err   : string;
+  Params: TJSONObject;
+begin
+  Result:= '';
+  FOnServerRequest:=
+    function(pMethod: string; pParams: TJSONValue): string
+    begin
+      Result:= ConfigurationReply(pSettings, pMethod, pParams);
+    end;
+  try
+    Start;
+  except
+    on E: Exception do Exit('cannot start DelphiLSP: ' + E.Message);
+  end;
+  Params:= TJSONObject.Create;
+  Params.AddPair('processId', TJSONNumber.Create(Integer(GetCurrentProcessId)));
+  Params.AddPair('rootUri', PathToUri(ExcludeTrailingPathDelimiter(pRoot)));
+  Params.AddPair('capabilities', TJSONObject.Create);
+  Params.AddPair('initializationOptions', TJSONObject.ParseJSONValue(pSettings));
+  if not Request('initialize', Params, pTimeoutMs, Res, Err) then Exit('DelphiLSP did not answer initialize: ' + Err);
+  Res.Free;
+  Notify('initialized', TJSONObject.Create);
+  Params:= TJSONObject.Create;
+  Params.AddPair('settings', TJSONObject.ParseJSONValue(pSettings));
+  Notify('workspace/didChangeConfiguration', Params);
+end;
+
+function TLspVerifyClient.Alive: Boolean;
+begin
+  Result:= (FProc <> 0) and (WaitForSingleObject(FProc, 0) = WAIT_TIMEOUT);
 end;
 
 procedure TLspVerifyClient.Shutdown;

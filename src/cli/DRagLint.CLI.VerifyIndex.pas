@@ -282,12 +282,10 @@ function RunVerifyIndexVerb(const pArgs: TArgs): Integer;
 implementation
 
 uses
-    Winapi.Windows
-  , System.Classes
+    System.Classes
   , System.Generics.Collections
   , System.IOUtils
   , System.Math
-  , System.NetEncoding
   , System.StrUtils
   , DRagLint.Charts.Index
   , DRagLint.LSP.Proxy // dl:unit DRagLint.LSP.Proxy accepted -- LSP_BITS_32 / LSP_BITS_64 are the DelphiLSP bitness values the proxy defines; verify-index normalises its DelphiLspBits option to one of the same two values
@@ -299,7 +297,6 @@ const
   RATE_DECIMALS  = -4;
   PERCENT        = 100;
   ASCII_MAX      = 127;
-  FILE_URI       = 'file:///';
 
 { ---- pure ------------------------------------------------------------------------------- }
 
@@ -321,23 +318,6 @@ begin
     'AND s.kind NOT IN (''local_var'',''param'') ' +
     'ORDER BY ((r.id * 2654435761) + (' + IntToStr(pSeed) + ' * 2246822519)) % 4294967296, r.id ' +
     'LIMIT ' + IntToStr(pSample);
-end;
-
-{ file:///c%3A/x/y.pas -> c:\x\y.pas }
-function UriToPath(const pUri: string): string;
-begin
-  Result:= pUri;
-  if Result.StartsWith(FILE_URI) then Result:= Copy(Result, Length(FILE_URI) + 1, MaxInt);
-  Result:= StringReplace(TNetEncoding.URL.Decode(Result), '/', '\', [rfReplaceAll]);
-end;
-
-function PathToUri(const pPath: string): string;
-var
-  Encoded: string;
-begin
-  Encoded:= TNetEncoding.URL.EncodePath(StringReplace(pPath, '\', '/', [rfReplaceAll]));
-  if Encoded.StartsWith('/') then Encoded:= Copy(Encoded, 2, MaxInt);
-  Result:= FILE_URI + Encoded;
 end;
 
 { The start line node at pPrimary, else at pFallback; nil when neither exists. }
@@ -564,11 +544,6 @@ begin
   end;
 end;
 
-function ParamsOf(const pJson: string): TJSONValue;
-begin
-  Result:= TJSONObject.ParseJSONValue(pJson);
-end;
-
 procedure Tally(var pCounts: TVerifyCounts; pOutcome: TVerifyOutcome);
 begin
   case pOutcome of
@@ -638,27 +613,6 @@ begin
   end;
 end;
 
-{ The reply to a workspace/configuration request: the settings once per requested item (AC18);
-  null for any other server request. }
-function ConfigurationReply(const pSett, pMethod: string; pParams: TJSONValue): string;
-var
-  Items: TJSONValue;
-  n    : Integer;
-  k    : Integer;
-begin
-  Result:= 'null';
-  if pMethod <> 'workspace/configuration' then Exit;
-  n:= 1;
-  if pParams is TJSONObject then
-  begin
-    Items:= TJSONObject(pParams).GetValue('items');
-    if Items is TJSONArray then n:= TJSONArray(Items).Count;
-  end;
-  Result:= '[';
-  for k:= 1 to n do Result:= Result + IfThen(k > 1, ',', '') + pSett;
-  Result:= Result + ']';
-end;
-
 { Reads the .delphilsp.json settings and resolves the DelphiLSP executable (AC15, AC20, AC21).
   '' = ready, else the error text. }
 function ResolveSetup(var pOpts: TVerifyOptions; out pSett, pExe: string): string;
@@ -688,38 +642,9 @@ end;
 
 { Starts the child and performs the LSP handshake plus the warm-up wait (AC16). '' = ready. }
 function StartSession(pClient: TLspVerifyClient; const pOpts: TVerifyOptions; const pSett: string): string;
-var
-  Res    : TJSONValue;
-  Err    : string;
-  Root   : string;
-  InitPar: TJSONObject;
-  CfgPar : TJSONObject;
 begin
-  Result:= '';
-  pClient.OnServerRequest:=
-    function(pMethod: string; pParams: TJSONValue): string
-    begin
-      Result:= ConfigurationReply(pSett, pMethod, pParams);
-    end;
-  try
-    pClient.Start;
-  except
-    on E: Exception do Exit('cannot start DelphiLSP: ' + E.Message);
-  end;
-  Root:= ExtractFilePath(ExpandFileName(if pOpts.ProjectPath <> '' then pOpts.ProjectPath else pOpts.DbPath));
-  InitPar:= TJSONObject.Create;
-  InitPar.AddPair('processId', TJSONNumber.Create(Integer(GetCurrentProcessId)));
-  InitPar.AddPair('rootUri', PathToUri(ExcludeTrailingPathDelimiter(Root)));
-  InitPar.AddPair('capabilities', TJSONObject.Create);
-  InitPar.AddPair('initializationOptions', ParamsOf(pSett));
-  if not pClient.Request('initialize', InitPar, pOpts.TimeoutMs, Res, Err) then
-    Exit('DelphiLSP did not answer initialize: ' + Err);
-  Res.Free;
-  pClient.Notify('initialized', TJSONObject.Create);
-  CfgPar:= TJSONObject.Create;
-  CfgPar.AddPair('settings', ParamsOf(pSett));
-  pClient.Notify('workspace/didChangeConfiguration', CfgPar);
-  pClient.Pump(pOpts.WarmupMs);
+  Result:= pClient.Handshake(pSett, ExtractFilePath(ExpandFileName(if pOpts.ProjectPath <> '' then pOpts.ProjectPath else pOpts.DbPath)), pOpts.TimeoutMs);
+  if Result = '' then pClient.Pump(pOpts.WarmupMs);
 end;
 
 { AC10: reads the row's file once (cached) and applies the skip checks. True = DelphiLSP may be asked;

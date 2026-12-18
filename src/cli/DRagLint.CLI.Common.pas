@@ -273,6 +273,8 @@ type
     NoCompile      : Boolean; // --no-compile (cycles --fix: skip the baseline build)
     CompileGate    : Boolean; // --compile-gate (lint --fix --apply: write through the --project build gate; the default with a .dproj since 1.51)
     NoCompileGate  : Boolean; // --no-compile-gate (lint --fix --apply --project <X.dproj>: write unbuilt; naming renames stay gated)
+    VerifyEdits    : Boolean; // --verify-edits (rename, lint --fix --apply: DelphiLSP checks the new texts before they are written; also set by --verify-strict)
+    VerifyStrict   : Boolean; // --verify-strict (as --verify-edits, and an edit that could not be fully verified is not written)
     ShadowOut      : string ; // --shadow-out <dir> (cycles --fix, debug: where the shadow tree is staged)
     CycleRsVars    : string ; // --rsvars <rsvars.bat> (cycles --fix: the Studio build environment, for a Studio the registry does not name)
     CycleBuildTimeout: string ; // --build-timeout <s> (cycles --fix: whole seconds one build may take; '' / 0 = no limit, the default)
@@ -372,6 +374,7 @@ type
     LspProxy    : Boolean; // --proxy
     LspDelphiBits: Integer;  // --delphi-lsp-bits <32|64> (0 = not given = 64)
     LspDelphiExe: string;  // --delphi-lsp <path>  ('' = resolve from the installed Studio)
+    LspNoProjectSettings: Boolean; // --no-project-settings (1.70: the proxy gives DelphiLSP no .delphilsp.json settings)
     LspTraceFile: string;  // --trace <file>       ('' = no trace, the default)
     LspMergeDiagnostics: Boolean; // --merge-diagnostics (merge plan P0; OFF by default)
     LspMergeCompletion : Boolean; // --merge-completion (merge plan A3; OFF by default)

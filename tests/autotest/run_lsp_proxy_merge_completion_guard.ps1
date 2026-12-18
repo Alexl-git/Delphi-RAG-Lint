@@ -275,7 +275,7 @@ Write-Host ''
 Write-Host '(6) bogus --db: relay unharmed, one stderr line' -ForegroundColor Cyan
 $r6 = Invoke-Raw $Exe $bogusArgs $in1 $env1
 Check 'bogus --db: ON = plain relay' (Same $r6.Out $p1.Out) ("on=$($r6.Out.Length) plain=$($p1.Out.Length)")
-$e6 = @((Utf8 $r6.Err) -split "\r?\n" | Where-Object { $_.Trim() -ne '' -and $_.Trim() -ne 'STUB-STDERR-LINE' -and $_ -notmatch 'control channel listening' })   # the stub's own stderr line is relayed; 1.65 LSP-B (3043038b6) adds the proxy's control-channel line
+$e6 = @((Utf8 $r6.Err) -split "\r?\n" | Where-Object { $_.Trim() -ne '' -and $_.Trim() -ne 'STUB-STDERR-LINE' -and $_ -notmatch 'control channel listening|no project settings sent to DelphiLSP' })   # the stub's own stderr line is relayed; 1.65 LSP-B (3043038b6) adds the proxy's control-channel line; 1.70 PROXYSET adds the line about the missing .delphilsp.json
 Check 'exactly one stderr line, and it names the merge' ($e6.Count -eq 1 -and $e6[0] -match 'merge disabled') ("lines=$($e6.Count) err=$(Utf8 $r6.Err)")
 
 # --- 7 decoy surfaces for a bare identifier --------------------------------------

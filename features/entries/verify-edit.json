@@ -1,0 +1,91 @@
+{
+  "id": "verify-edit",
+  "title": "verify-edit",
+  "group": "compiler",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.70.0-alpha",
+  "summary": "Compile errors of an edited unit and of the units that depend on it, from DelphiLSP, before anybody trusts the edit",
+  "intro": "Read this after an edit, by hand or by an AI agent, and before a build: it asks DelphiLSP for the compile errors of the unit and of every unit that depends on it, and says plainly what it could not check.",
+  "wikiPage": "verify-edit",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "verify-edit",
+      "usage": "drag-lint verify-edit (<unit.pas> [--buffer <file>] | --stdin) [--project <x.dproj>] [--delphi-lsp-config <file>] [--db PATH] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--json | --format json|text]",
+      "flags": [
+        {
+          "name": "--buffer",
+          "arg": "<file>"
+        },
+        {
+          "name": "--stdin"
+        },
+        {
+          "name": "--project",
+          "arg": "<x.dproj>"
+        },
+        {
+          "name": "--delphi-lsp-config",
+          "arg": "<file>"
+        },
+        {
+          "name": "--db",
+          "arg": "PATH"
+        },
+        {
+          "name": "--max-dependants",
+          "arg": "<n>"
+        },
+        {
+          "name": "--timeout-ms",
+          "arg": "<n>"
+        },
+        {
+          "name": "--delphi-lsp",
+          "arg": "<exe>"
+        },
+        {
+          "name": "--delphi-lsp-bits",
+          "arg": "32|64"
+        },
+        {
+          "name": "--trace",
+          "arg": "<file>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--format",
+          "arg": "json|text"
+        }
+      ],
+      "helpOrder": 76,
+      "help": ["  drag-lint verify-edit (<unit.pas> [--buffer <file>] | --stdin) [--project <x.dproj>] [--delphi-lsp-config <file>] [--db PATH] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--json | --format json|text]", "                               compile errors of the edited unit AND of the units that depend on it, from DelphiLSP; writes nothing.", "                               Needs the project's .delphilsp.json (RAD Studio: Code Insight option Generate LSP Config). --buffer checks", "                               a text before it is written. --stdin: one <unit> or <unit><TAB><buffer> per line, one JSON line per answer,", "                               one warm DelphiLSP. Exit 0 OK / 1 errors / 2 NOT CHECKED / 3 INCOMPLETE (a dependant or the index was", "                               missing, no answer in time, or more than --max-dependants, default 40). OK names what was checked and counts the", "                               unresolved name matches in other units, which nobody checked; it is not a build: no linking, forms or other projects."]
+    }
+  ],
+  "audience": "both",
+  "related": ["add-missing-units-to-uses-whole-unit", "lsp-proxy-merge", "verify-before-write"],
+  "questions": [
+    {
+      "ask": "I edited a unit: does it still compile, and do the units that use it?",
+      "command": "drag-lint verify-edit <unit.pas>"
+    },
+    {
+      "ask": "Will this new text of a unit compile, before I write it?",
+      "command": "drag-lint verify-edit <unit.pas> --buffer <edited.txt>"
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-16",
+    "by": "ENGINE"
+  },
+  "verified": {
+    "date": "2026-12-16",
+    "by": "ENGINE",
+    "build": "1.69.0-alpha",
+    "surfaceHash": "c818fec68d6407a39d45f10c646052b8ca8a12c97c72f770b2d7398988fbbe60"
+  }
+}
