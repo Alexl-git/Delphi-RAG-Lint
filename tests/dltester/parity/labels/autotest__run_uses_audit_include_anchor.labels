@@ -1,0 +1,6 @@
+V the fixture index was built	static+runtime	1	
+LINT include entry: exactly one finding in MvHost.pas	static+runtime	1	
+LINT include entry anchored at the {$I} directive (line 6, col 1)	static+runtime	1	
+LINT control: inline entry keeps its own coordinates (line 6, col 13)	static+runtime	1	
+VERB include entry: uses-audit reports line 6	static+runtime	1	
+VERB control: inline entry reports its own line 6	static+runtime	1	

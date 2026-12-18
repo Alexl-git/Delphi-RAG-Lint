@@ -48,3 +48,13 @@ autotest__run_required_text_prefilter	the parenthesised + UPPERCASE form is stil
 autotest__run_required_text_prefilter	a comment/string mention yields no finding (the QUERY declines, not the filter)	TDLT4bs3RequiredTextPrefilterTest.T1RequiredTextPrefilterCheck	exe	check-for-check
 autotest__run_required_text_prefilter	a file that never mentions it yields no finding	TDLT4bs3RequiredTextPrefilterTest.T1RequiredTextPrefilterCheck	exe	check-for-check
 autotest__run_required_text_prefilter	SANITY: gettickcount-wraparound produced at least one finding overall	TDLT4bs3RequiredTextPrefilterTest.T1RequiredTextPrefilterCheck	exe	check-for-check
+autotest__run_uses_audit_include_anchor	V the fixture index was built	TDLT4bs3UsesAuditIncludeAnchorTest.T1UsesAuditIncludeAnchorCheck	exe	check-for-check
+autotest__run_uses_audit_include_anchor	LINT include entry: exactly one finding in MvHost.pas	TDLT4bs3UsesAuditIncludeAnchorTest.T1UsesAuditIncludeAnchorCheck	exe	check-for-check
+autotest__run_uses_audit_include_anchor	LINT include entry anchored at the {$I} directive (line 6, col 1)	TDLT4bs3UsesAuditIncludeAnchorTest.T1UsesAuditIncludeAnchorCheck	exe	check-for-check
+autotest__run_uses_audit_include_anchor	LINT control: inline entry keeps its own coordinates (line 6, col 13)	TDLT4bs3UsesAuditIncludeAnchorTest.T1UsesAuditIncludeAnchorCheck	exe	check-for-check
+autotest__run_uses_audit_include_anchor	VERB include entry: uses-audit reports line 6	TDLT4bs3UsesAuditIncludeAnchorTest.T1UsesAuditIncludeAnchorCheck	exe	check-for-check
+autotest__run_uses_audit_include_anchor	VERB control: inline entry reports its own line 6	TDLT4bs3UsesAuditIncludeAnchorTest.T1UsesAuditIncludeAnchorCheck	exe	check-for-check
+autotest__run_uses_audit_include_suffix	V the fixture index was built	TDLT4bs3UsesAuditIncludeSuffixTest.T1UsesAuditIncludeSuffixCheck	exe	check-for-check
+autotest__run_uses_audit_include_suffix	include entry: one finding in MvHost.pas	TDLT4bs3UsesAuditIncludeSuffixTest.T1UsesAuditIncludeSuffixCheck	exe	check-for-check
+autotest__run_uses_audit_include_suffix	include entry message ends with " (in include MvUses.inc, line 2)"	TDLT4bs3UsesAuditIncludeSuffixTest.T1UsesAuditIncludeSuffixCheck	exe	check-for-check
+autotest__run_uses_audit_include_suffix	control: inline entry has no include suffix	TDLT4bs3UsesAuditIncludeSuffixTest.T1UsesAuditIncludeSuffixCheck	exe	check-for-check

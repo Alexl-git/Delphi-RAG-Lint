@@ -1,6 +1,6 @@
 run_uses_movable_member_only.ps1 -> DLT.T4bs3.UsesMovableMemberOnly   (6 tests, 1:1; fixture tests\lint-project\uses-movable-member-only copied to scratch) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 5 of 6)
-run_uses_audit_include_anchor.ps1 -> DLT.T4bs3.UsesAuditIncludeAnchor   (6 tests, 1:1)
-run_uses_audit_include_suffix.ps1 -> DLT.T4bs3.UsesAuditIncludeSuffix   (4 tests, 1:1)
+run_uses_audit_include_anchor.ps1	TWINNED	TDLT4bs3UsesAuditIncludeAnchorTest DELETED 1.70 TESTCONVBM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 6 of 6)
+run_uses_audit_include_suffix.ps1	TWINNED	TDLT4bs3UsesAuditIncludeSuffixTest DELETED 1.70 TESTCONVBM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 4)
 run_sql_json_cap_reported.ps1 -> DLT.T4bs3.SqlJsonCapReported   (18 tests, 1:1) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 18 of 18)
 run_sql_quoted_identifiers.ps1 -> DLT.T4bs3.SqlQuotedIdentifiers   (25 tests, 1:1; an absent column also fails its signature check) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 23 of 25)
 run_sql_column_position.ps1 -> DLT.T4bs3.SqlColumnPosition   (12 tests, 1:1) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 12 of 12)

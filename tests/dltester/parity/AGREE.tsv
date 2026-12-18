@@ -1185,3 +1185,10 @@ autotest__run_project_db_resolve	e8ec05f98	PASS	PASS	exe
 autotest__run_project_facts	e8ec05f98	PASS	PASS	exe
 autotest__run_query_name_like	e8ec05f98	PASS	PASS	exe
 autotest__run_readonly_concurrency_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_type_ref_gap_e	e8ec05f98	PASS	PASS	exe
+autotest__run_typeat_index_first	e8ec05f98	PASS	PASS	exe
+autotest__run_unwith_disk_proof	e8ec05f98	PASS	PASS	exe
+autotest__run_unused_unit_inline_methods	e8ec05f98	PASS	PASS	exe
+autotest__run_unused_public_shared_siblings	e8ec05f98	PASS	PASS	exe
+autotest__run_uses_audit_include_anchor	e8ec05f98	PASS	PASS	exe
+autotest__run_uses_audit_include_suffix	e8ec05f98	PASS	PASS	exe

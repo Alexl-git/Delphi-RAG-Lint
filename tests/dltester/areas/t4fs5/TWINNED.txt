@@ -17,6 +17,6 @@ UNTWINNED (not reached, budget): run_output_encoding.ps1 (needs raw stdout/stder
 run_output_encoding.ps1	DLT.T4fs5.OutputEncoding	twinned (TB 1.68 parity; AGREE 6/6 except rename_other_paths: runner red L1-L3 no machine library, twin green with a library-named scratch store)
 run_project_db_resolve.ps1	DLT.T4fs5.ProjectDbResolve	twinned (TB 1.68 parity; AGREE 6/6 except rename_other_paths: runner red L1-L3 no machine library, twin green with a library-named scratch store) DELETED 1.70.1 TESTCONVBH (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 34 of 34)
 run_sql_verb_guard.ps1	DLT.T4fs5.SqlVerbGuard	twinned (TB 1.68 parity; AGREE 6/6 except rename_other_paths: runner red L1-L3 no machine library, twin green with a library-named scratch store)
-run_type_ref_gap_e.ps1	DLT.T4fs5.TypeRefGapE	twinned (TB 1.68 parity; AGREE 6/6 except rename_other_paths: runner red L1-L3 no machine library, twin green with a library-named scratch store)
+run_type_ref_gap_e.ps1	TWINNED	TDLT4fs5TypeRefGapETest DELETED 1.70 TESTCONVBM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 17 of 17)
 run_rename_other_paths.ps1	DLT.T4fs5.RenameOtherPaths	twinned (TB 1.68 parity; AGREE 6/6 except rename_other_paths: runner red L1-L3 no machine library, twin green with a library-named scratch store)
 run_v152_COLS.ps1	DLT.T4fs5.V152Cols	twinned (TB 1.68 parity; AGREE 6/6 except rename_other_paths: runner red L1-L3 no machine library, twin green with a library-named scratch store)

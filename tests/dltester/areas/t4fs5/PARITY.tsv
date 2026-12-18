@@ -166,3 +166,18 @@ autotest__run_project_db_resolve	6d control: the probe RAN on PD -- the rollback
 autotest__run_project_db_resolve	6d: probing a rollback-journal db leaves it a rollback journal (was: delete -> wal)	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
 autotest__run_project_db_resolve	6d: probing a WAL db leaves it WAL (the direction the "drop the param" fix would break)	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
 autotest__run_project_db_resolve	--json emits an object with section + db	TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck	exe	check-for-check
+autotest__run_type_ref_gap_e	index exits 0	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	impl-header qualifier 'Widget.Create' indexed as a ref (line <*>)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	impl-header qualifier 'Widget.Use' indexed as a ref (line <*>)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	impl-header qualifier 'Widget.Make' indexed as a ref (line <*>)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	local-var type 'Local: Widget;' indexed as a ref (line <*>)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	is-operand 'pParam is Widget' indexed as a ref (line <*>)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	type-name-prefix --fix --apply exits 0 and reports an applied fix	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	autofix renamed the class declaration to TWidget (real autofix fired)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	impl-header line <*> has NO stale 'Widget' after autofix (round-trip clean)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	local-var line <*> has NO stale 'Widget' after autofix (round-trip clean)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	is-operand line <*> has NO stale 'Widget' after autofix (round-trip clean)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	reindex after autofix exits 0	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	direct refs-table query: zero rows with name_text = "Widget" (case-sensitive)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	zero symbols still named (case-sensitive) "Widget"	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_type_ref_gap_e	class now resolves under the new name "TWidget" (case-sensitive)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check

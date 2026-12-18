@@ -1,0 +1,15 @@
+index exits 0	static+runtime	1	
+impl-header qualifier 'Widget.Create' indexed as a ref (line <*>)	static+runtime	1	
+impl-header qualifier 'Widget.Use' indexed as a ref (line <*>)	static+runtime	1	
+impl-header qualifier 'Widget.Make' indexed as a ref (line <*>)	static+runtime	1	
+local-var type 'Local: Widget;' indexed as a ref (line <*>)	static+runtime	1	
+is-operand 'pParam is Widget' indexed as a ref (line <*>)	static+runtime	1	
+type-name-prefix --fix --apply exits 0 and reports an applied fix	static+runtime	1	
+autofix renamed the class declaration to TWidget (real autofix fired)	static+runtime	1	
+impl-header line <*> has NO stale 'Widget' after autofix (round-trip clean)	static+runtime	3	
+local-var line <*> has NO stale 'Widget' after autofix (round-trip clean)	static+runtime	1	
+is-operand line <*> has NO stale 'Widget' after autofix (round-trip clean)	static+runtime	1	
+reindex after autofix exits 0	static+runtime	1	
+direct refs-table query: zero rows with name_text = "Widget" (case-sensitive)	static+runtime	1	
+zero symbols still named (case-sensitive) "Widget"	static+runtime	1	
+class now resolves under the new name "TWidget" (case-sensitive)	static+runtime	1	
