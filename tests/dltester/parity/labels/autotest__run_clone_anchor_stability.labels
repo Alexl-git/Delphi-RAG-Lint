@@ -1,0 +1,3 @@
+every state reports at least 2 uKeep clone findings	static+runtime	1	
+uKeep findings identical across all {0} states	static	1	SKIP-ARM not printed in the seed run
+uKeep findings identical across all 5 states	runtime	1	

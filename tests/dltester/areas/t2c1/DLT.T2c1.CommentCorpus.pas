@@ -31,18 +31,24 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>The fixture indexed.</summary>
     [Test] procedure FixtureIndexed;
-    /// <summary>A // comment inside a routine body is found, kind comment.</summary>
+    /// <summary>A // comment inside a routine body is found.</summary>
     [Test] procedure SlashCommentInBodyFound;
+    /// <summary>...and is reported as kind comment.</summary>
+    [Test] procedure SlashCommentKindComment;
     /// <summary>A { } block comment is found.</summary>
     [Test] procedure BraceCommentFound;
     /// <summary>A (* *) comment is found.</summary>
     [Test] procedure ParenStarCommentFound;
     /// <summary>A trailing // comment after a field declaration is found.</summary>
     [Test] procedure TrailingCommentFound;
-    /// <summary>A /// doc comment is found, kind doc (not comment).</summary>
+    /// <summary>A /// doc comment is found.</summary>
     [Test] procedure DocCommentFoundAsDoc;
-    /// <summary>Control: a string literal is still found, kind literal.</summary>
+    /// <summary>...and is reported as kind doc, NOT comment.</summary>
+    [Test] procedure DocCommentKindDoc;
+    /// <summary>Control: a string literal is still found.</summary>
     [Test] procedure LiteralStillFound;
+    /// <summary>...still as kind literal.</summary>
+    [Test] procedure LiteralKindLiteral;
     /// <summary>--kind literal does NOT return a comment phrase.</summary>
     [Test] procedure KindLiteralExcludesComment;
     /// <summary>--kind comment does NOT return a literal phrase.</summary>
@@ -151,6 +157,10 @@ end;
 procedure TDLT2cCommentCorpusTest.SlashCommentInBodyFound;
 begin
   Assert.IsTrue(HitCount('axolotl body slash marker') >= 1, 'a // comment inside a routine BODY is found');
+end;
+
+procedure TDLT2cCommentCorpusTest.SlashCommentKindComment;
+begin
   Assert.AreEqual('comment', KindOf('axolotl body slash marker'), 'reported as kind comment');
 end;
 
@@ -172,12 +182,20 @@ end;
 procedure TDLT2cCommentCorpusTest.DocCommentFoundAsDoc;
 begin
   Assert.IsTrue(HitCount('quokka doc marker') >= 1, 'a /// doc comment is found');
+end;
+
+procedure TDLT2cCommentCorpusTest.DocCommentKindDoc;
+begin
   Assert.AreEqual('doc', KindOf('quokka doc marker'), '/// is reported as kind doc, NOT comment');
 end;
 
 procedure TDLT2cCommentCorpusTest.LiteralStillFound;
 begin
   Assert.IsTrue(HitCount('okapi literal marker') >= 1, 'a string literal is still found');
+end;
+
+procedure TDLT2cCommentCorpusTest.LiteralKindLiteral;
+begin
   Assert.AreEqual('literal', KindOf('okapi literal marker'), 'still as kind literal');
 end;
 

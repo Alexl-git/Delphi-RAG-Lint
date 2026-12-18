@@ -1,0 +1,9 @@
+setup: index the fixture	static+runtime	1	
+control: ask --out-root writes its bundle there	static+runtime	1	
+control: compare of an unchanged project exits 0	static+runtime	1	
+the new run made exactly one per-run folder	static+runtime	1	
+no bundle written straight into the shared folder	static+runtime	1	
+the per-run folder holds the bundle	static+runtime	1	
+E12b: compare --out-root is accepted and exits 0	static+runtime	1	
+E12b: the per-run folder is made under --out-root	static+runtime	1	
+E12b: nothing is written to the shared %TEMP% folder	static+runtime	1	

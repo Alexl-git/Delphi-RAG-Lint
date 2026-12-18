@@ -65,3 +65,17 @@ autotest__run_compare_verb	C-USAGE --in without --line	TDLT2cCompareVerbTest.Com
 autotest__run_compare_verb	C-HELP exit 0 and banner lists the verb	TDLT2cCompareVerbTest.CompareVerbCheck	exe	check-for-check
 autotest__run_compare_verb	fixture tests\fixtures\compare-verb\Cmp.dproj present	TDLT2cCompareVerbTest.CompareVerbCheck	exe	skip-arm
 autotest__run_compare_verb	setup: Unit1.pas holds [<*>]	TDLT2cCompareVerbTest.CompareVerbCheck	exe	skip-arm
+autotest__run_comment_facts_fixture	F1 rows equal expected-comment-facts.tsv	TDLT2cCommentFactsFixtureTest.F1RowsEqualExpected	exe	check-for-check
+autotest__run_comment_facts_fixture	F2 every row maps back: text == Substring(start, end - start)	TDLT2cCommentFactsFixtureTest.F2RowsMapBackToText	exe	check-for-check
+autotest__run_comment_facts_fixture	F3 line / col (UTF-8 bytes) match the offset	TDLT2cCommentFactsFixtureTest.F3LineAndColumnMatchOffset	exe	check-for-check
+autotest__run_comment_facts_fixture	F4 `///` next-declaration anchors carry a symbol_docs row	TDLT2cCommentFactsFixtureTest.F4DocAnchorsHaveDocRows	exe	check-for-check
+autotest__run_comment_facts_fixture	F5 no directive rows, no rows inside string literals	TDLT2cCommentFactsFixtureTest.F5NoDirectiveOrStringRows	exe	check-for-check
+autotest__run_compare_run_folder	setup: index the fixture	TDLT2cCompareRunFolderTest.SetupIndexExitsZero	exe	check-for-check
+autotest__run_compare_run_folder	control: ask --out-root writes its bundle there	TDLT2cCompareRunFolderTest.ControlAskWritesBundleUnderOutRoot	exe	check-for-check
+autotest__run_compare_run_folder	control: compare of an unchanged project exits 0	TDLT2cCompareRunFolderTest.ControlCompareSameExitsZero	exe	check-for-check
+autotest__run_compare_run_folder	the new run made exactly one per-run folder	TDLT2cCompareRunFolderTest.ExactlyOnePerRunFolder	exe	check-for-check
+autotest__run_compare_run_folder	no bundle written straight into the shared folder	TDLT2cCompareRunFolderTest.NoLooseBundleInSharedFolder	exe	check-for-check
+autotest__run_compare_run_folder	the per-run folder holds the bundle	TDLT2cCompareRunFolderTest.PerRunFolderHoldsBundle	exe	check-for-check
+autotest__run_compare_run_folder	E12b: compare --out-root is accepted and exits 0	TDLT2cCompareRunFolderTest.OutRootAcceptedExitsZero	exe	check-for-check
+autotest__run_compare_run_folder	E12b: the per-run folder is made under --out-root	TDLT2cCompareRunFolderTest.PerRunFolderUnderOutRoot	exe	check-for-check
+autotest__run_compare_run_folder	E12b: nothing is written to the shared %TEMP% folder	TDLT2cCompareRunFolderTest.NothingWrittenToSharedFolder	exe	check-for-check

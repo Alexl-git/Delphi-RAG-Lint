@@ -140,20 +140,11 @@ tests/autotest/run_classref_type_use.ps1	release	default: fast (2.9 s)	2.9
 tests/autotest/run_cli_error_reason.ps1	release	default: fast (9.5 s)	9.5
 tests/autotest/run_cli_exit_unknown.ps1	release	default: fast (1.4 s)	1.4
 tests/autotest/run_cli_note_once_guard.ps1	release	default: fast (2.6 s)	2.6
-tests/autotest/run_cli_ux_1316.ps1	release	default: fast (8.2 s)	8.2
-tests/autotest/run_clone_anchor_stability.ps1	weekly	rule slow: 22.3 s >= 20 s	22.3
 tests/autotest/run_closure_mainsource.ps1	release	default: fast (12.8 s)	12.8
-tests/autotest/run_closure_project_bindings.ps1	weekly	rule slow: 21.2 s >= 20 s	21.2
-tests/autotest/run_code_after_exit_rule.ps1	release	default: fast (4.0 s)	4.0
-tests/autotest/run_cognitive_else_if_chain.ps1	release	default: fast (2.6 s)	2.6
-tests/autotest/run_coherence_summary.ps1	release	default: fast (5.9 s)	5.9
 tests/autotest/run_coherence.ps1	release	default: fast (7.0 s)	7.0
-tests/autotest/run_comment_anchors_survive_rewrites.ps1	release	default: fast (4.8 s)	4.8
 tests/autotest/run_comment_corpus.ps1	release	default: fast (2.8 s)	2.8
-tests/autotest/run_comment_facts_fixture.ps1	release	default: fast (1.8 s)	1.8
 tests/autotest/run_comment_facts_parity.ps1	release	default: fast (10.1 s)	10.1
 tests/autotest/run_compare_real.ps1	release	default: fast (0.6 s)	0.6
-tests/autotest/run_compare_run_folder.ps1	release	default: fast (3.8 s)	3.8
 tests/autotest/run_completion_text_guard.ps1	release	default: fast (1.3 s)	1.3
 tests/autotest/run_compliance_labels_guard.ps1	release	default: fast (17.8 s)	17.8
 tests/autotest/run_compliance_profile.ps1	weekly	rule slow: 24.9 s >= 20 s	24.9

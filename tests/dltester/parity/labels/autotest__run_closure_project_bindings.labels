@@ -1,0 +1,26 @@
+the listing parser found files (raw shape)	static+runtime	1	
+Shared\Lib.pas is listed	static+runtime	2	
+Other\Lib.pas is NOT listed	static+runtime	2	
+the unit has one file	static+runtime	1	
+a dry run wrote no DB	static+runtime	1	
+only Shared\Lib.pas	static+runtime	1	
+only Shared\My.Lib.pas	static+runtime	1	
+only Elsewhere\Lib.pas	static+runtime	1	
+.dproj entry: Shared\Y.pas is listed	static+runtime	1	
+.dproj entry: Dup\Y.pas is NOT listed	static+runtime	1	
+one WARN line: the .dpr file wins, the DCCReference file is left out	static+runtime	1	
+.dpr entry: Shared\Y.pas is listed	static+runtime	1	
+.dpr entry: Dup\Y.pas is NOT listed	static+runtime	1	
+only App\Shared\Lib.pas	static+runtime	1	
+Other\Lib.pas answers for the missing listing	static+runtime	1	
+the missing file is not listed	static+runtime	1	
+the .dpr's `in` file missing: the DCCReference binds	static+runtime	1	
+Paths\Helper.pas came through the path	static+runtime	1	
+its own use Paths\Deep.pas too	static+runtime	1	
+and the listed unit still has one file	static+runtime	1	
+the used unit binds to the listed file	static+runtime	1	
+the listed but unused unit is not seeded (reconcile's EXTRA stays honest)	static+runtime	1	
+no listed path holds a ..	static+runtime	2	
+Y.pas is listed once	static+runtime	2	
+the printed count equals the distinct files	static+runtime	1	
+the tail unit came through (positive control)	static+runtime	1	

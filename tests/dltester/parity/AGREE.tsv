@@ -944,3 +944,12 @@ autotest__run_double_free_loops_and_members	e8ec05f98	PASS	PASS	exe
 autotest__run_file_facts_v25_tables	e8ec05f98	PASS	PASS	exe
 autotest__run_facts_init_section	e8ec05f98	PASS	PASS	exe
 autotest__run_forms_csv_v6	e8ec05f98	PASS	PASS	exe
+autotest__run_cli_ux_1316	e8ec05f98	PASS	PASS	exe
+autotest__run_clone_anchor_stability	e8ec05f98	PASS	PASS	exe
+autotest__run_code_after_exit_rule	e8ec05f98	PASS	PASS	exe
+autotest__run_cognitive_else_if_chain	e8ec05f98	PASS	PASS	exe
+autotest__run_coherence_summary	e8ec05f98	PASS	PASS	exe
+autotest__run_comment_anchors_survive_rewrites	e8ec05f98	PASS	PASS	exe
+autotest__run_closure_project_bindings	e8ec05f98	PASS	PASS	exe
+autotest__run_comment_facts_fixture	e8ec05f98	PASS	PASS	exe
+autotest__run_compare_run_folder	e8ec05f98	PASS	PASS	exe
