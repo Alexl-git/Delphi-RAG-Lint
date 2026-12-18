@@ -356,7 +356,7 @@
     "version": "1.70.0-alpha"
   },
   "features/drag-lint-options.md": {
-    "hash": "7c933f29c20f8e235f0cb3e987ee5d6214494c4bb73f394be111b1f7dd91c2c3",
+    "hash": "b0f8cd44ede5781004836ad6c8f9d6bf1b982b592de40a4c2c0fe8de1ba6a8e0",
     "version": "1.70.0-alpha"
   },
   "features/drag-lint-panel-dockable.md": {
@@ -448,8 +448,8 @@
     "version": "1.66.0-alpha"
   },
   "features/field-repository-calc-gen.md": {
-    "hash": "81413701fadf956172f8cf9a8125a2f8b0e711f407b19d81e7863fb95baeee41",
-    "version": "1.66.0-alpha"
+    "hash": "f5f45846a483480c0017adb281a1af59a88f91e536291be432f692d24e22e799",
+    "version": "1.70.0-alpha"
   },
   "features/field-repository-forms.md": {
     "hash": "47861ee3cb6891cd240406e75505d1f0857fdc79a71356b3d4fdf10e9441856f",
@@ -500,16 +500,16 @@
     "version": "1.64.0-alpha"
   },
   "features/fix-all-in-unit.md": {
-    "hash": "df772a5957af85cbfc796e1ffb2590b2efa7395722cdaa89ccc4f22d55d4d92e",
-    "version": "1.68.3-alpha"
+    "hash": "ee3f359922c5e77a4f68c306ddae918d3c1603b50526bc7497d2286fba361cf7",
+    "version": "1.70.0-alpha"
   },
   "features/fix-all-reliability.md": {
     "hash": "f0d033d9ce089efc7d663367f99c73fb9291354ce5d8b3143020e8cb8f18814c",
     "version": "1.64.0-alpha"
   },
   "features/fix-it.md": {
-    "hash": "7d76a0332cd4489837ab587573e65828c64d89c9e4b2f686d8f3cf07d73d2a1a",
-    "version": "1.68.3-alpha"
+    "hash": "0bcae371c561149af9bed1bbe12f622b835e5be7cb685a0303da45f3da770f31",
+    "version": "1.70.0-alpha"
   },
   "features/flow-out-arg-rules.md": {
     "hash": "639ab83e3a355da433f9393c81699ce59df66f0989334fdd7cb3a8fa90ce4530",
@@ -704,8 +704,8 @@
     "version": "1.68.3-alpha"
   },
   "features/lint-rules.md": {
-    "hash": "7456656a126dcfd0a8305d0e6b0e77e2c95831d511bd39e13ec850c6906da302",
-    "version": "1.68.3-alpha"
+    "hash": "d59c708f173229b0656d5ed6acec2519ad6e8dc9c6e4a5cc220e5e37363e919a",
+    "version": "1.70.0-alpha"
   },
   "features/lint-tree.md": {
     "hash": "10ab3a430571e92570dd0cece50c70d2b43f6ff45652cc327b64e5590e4bbfb6",
@@ -1048,8 +1048,8 @@
     "version": "1.66.0-alpha"
   },
   "features/run-lint-all-full-report.md": {
-    "hash": "79a86aea5253e1a353ef2844200624dc25fcb18e6e6a5e0ce1f8c50a64b4cac5",
-    "version": "1.68.3-alpha"
+    "hash": "99acb9fe6864d68c019d0256677df6c3b42a338e5bcc9947c3a197ae22fbbceb",
+    "version": "1.70.0-alpha"
   },
   "features/safe-delete.md": {
     "hash": "939e709eefc9c1eb36a3022ec9ca0faad1b02b60a17bfc915ac347908a239dfa",

@@ -1374,6 +1374,7 @@ Described in:
 * [Cycle edge written in an include (lint rule)](../../docs/wiki/cycle-edge-in-include.md)
 * [Spring4D AST rules: resolve in loop, service locator, swallowed errors](../../docs/wiki/di-container-rules.md)
 * [Spring4D container rules: resolve, registration, captive and build order](../../docs/wiki/di-container-rules.md)
+* [Field repository: generated calc fields](../../docs/wiki/field-repository-calc-gen.md)
 * [Fix all in unit](../../docs/wiki/Fix-all-in-unit.md)
 * [Fix all reliability (1.31.3)](../../docs/wiki/Fix-all-reliability.md)
 * [Fix it](../../docs/wiki/Fix-it.md)

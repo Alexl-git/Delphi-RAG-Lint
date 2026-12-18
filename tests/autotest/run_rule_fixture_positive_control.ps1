@@ -280,6 +280,7 @@ $OwnRunner = @{
     'source-non-ascii' = 'tests\autotest\run_v151_TXT_chars.ps1'
     # 1.69 INT-ROLL2: DLTester-only lanes (no PS runner): the twin unit holds the fixture and the hit arm; its marker is a // line
     'const-string-param-mutated' = 'tests\dltester\areas\v169conststr\DLT.V169conststr.ConstStrParamMutated.pas'
+    'calc-field-read-before-calculated' = 'tests\dltester\areas\v170tabletools\DLT.V170tabletools.CalcOrder.pas'
     'implicit-ansi-string-conversion' = 'tests\dltester\areas\v169rch1\DLT.V169RcH1.Rules.pas'
     'inconsistent-lock-protection' = 'tests\dltester\areas\v169rch1\DLT.V169RcH1.Rules.pas'
     'setlength-uninitialized-read' = 'tests\dltester\areas\v169rch2\DLT.V169RcH2.Rules.pas'
