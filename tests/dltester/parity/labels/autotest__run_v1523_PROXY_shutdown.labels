@@ -1,0 +1,8 @@
+LspStubServer.exe built	static+runtime	1	
+(a) plain relay: exit 0 after shutdown + exit	static+runtime	1	
+(a) stderr names the child's exit code	static+runtime	1	
+(e) every client frame reaches the child unchanged	static+runtime	1	
+(b) --merge-hover: exit 0 after shutdown + exit	static+runtime	1	
+(c) control: no shutdown -> the child's 42 is relayed	static+runtime	1	
+(d) control: "shutdown" in a didOpen text -> still 42	static+runtime	1	
+(f) real DelphiLSP, no config: exit 0 in <*> of <*> rounds	static+runtime	1	

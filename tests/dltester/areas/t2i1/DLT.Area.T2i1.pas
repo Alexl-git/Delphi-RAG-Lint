@@ -8,12 +8,14 @@ interface
 implementation
 
 uses
+  DLT.T2i1.AutodocFix,
   DLT.T2i1.Console,
   DLT.T2i1.Dfm,
   DLT.T2i1.Expr,
   DLT.T2i1.Flow,
   DLT.T2i1.OrmRules,
   DLT.T2i1.OwnFilter,
+  DLT.T2i1.ProxyShutdown,
   DLT.T2i1.RepoBkMsg,
   DLT.T2i1.SlzIdxFp,
   DLT.T2i1.Sql,
