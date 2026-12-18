@@ -1,0 +1,42 @@
+CASE1: index exits 0	static+runtime	1	
+CASE1: db built	static+runtime	1	
+CASE1: interface declaration renamed to DoSomething	static+runtime	1	
+CASE1: implementation header renamed to TThing.DoSomething	static+runtime	1	
+CASE1: call site renamed to Thing.DoSomething	static+runtime	1	
+CASE1: no stale lower-case doSomething interface decl remains	static+runtime	1	
+CASE1: no stale lower-case TThing.doSomething impl header remains	static+runtime	1	
+CASE1: no stale lower-case doSomething call site remains	static+runtime	1	
+CASE2: index exits 0	static+runtime	1	
+CASE2: local decl renamed to MyLocal	static+runtime	1	
+CASE2: first use renamed to MyLocal := 1	static+runtime	1	
+CASE2: second use renamed to MyLocal := MyLocal + 1	static+runtime	1	
+CASE2: no stale lower-case myLocal remains anywhere	static+runtime	1	
+CASE2: unrelated OtherRoutine local (Untouched) unchanged	static+runtime	1	
+CASE3: index exits 0	static+runtime	1	
+CASE3: const decl renamed to MAX_ITEMS	static+runtime	1	
+CASE3: call-argument use renamed to SetLimit(MAX_ITEMS)	static+runtime	1	
+CASE3: no stale lower-camel maxItems remains	static+runtime	1	
+GATE: index exits 0	static+runtime	1	
+GATE: exit code 0 even though nothing was fixed	static+runtime	1	
+GATE: const decl UNCHANGED (still maxItems, registered-fixable but braked by autofix_off)	static+runtime	1	
+GATE: call-argument use site UNCHANGED (still SetLimit(maxItems))	static+runtime	1	
+GATE: file is byte-identical to the pre-fix fixture (no edit applied at all)	static+runtime	1	
+CONFLICT: index exits 0	static+runtime	1	
+CONFLICT: exit code still 0	static+runtime	1	
+CONFLICT: doThing decl UNCHANGED (conflict with sibling DoThing)	static+runtime	1	
+CONFLICT: doThing impl header UNCHANGED	static+runtime	1	
+CONFLICT: sibling DoThing untouched	static+runtime	1	
+DRYRUN: index exits 0	static+runtime	1	
+DRYRUN: exit code 0	static+runtime	1	
+DRYRUN: file on disk is byte-identical to before (no --apply -> no write)	static+runtime	1	
+DRYRUN: preview output mentions the fixable finding	static+runtime	1	
+DETERMINISM: run A and run B produce byte-identical files	static+runtime	1	
+DETERMINISM: both runs actually applied the fix (sanity, not a no-op match)	static+runtime	1	
+SAMELINE: index exits 0	static+runtime	1	
+SAMELINE: exit code 0	static+runtime	1	
+SAMELINE: decl line correctly shows "MyFirst, MySecond: Integer;" (both renamed, not corrupted)	static+runtime	1	
+SAMELINE: first use renamed (MyFirst := 1)	static+runtime	1	
+SAMELINE: second use renamed (MySecond := 2)	static+runtime	1	
+SAMELINE: combined-use line renamed (MyFirst := MyFirst + MySecond)	static+runtime	1	
+SAMELINE: no stale lower-case myFirst/mySecond remains	static+runtime	1	
+SAMELINE: no interleaved/concatenated garbage from a same-line ordering bug	static+runtime	1	

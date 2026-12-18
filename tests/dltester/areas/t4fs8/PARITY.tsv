@@ -267,3 +267,6 @@ autotest__run_index_never_downgrades_resolver	R5 exits non-zero	TDLT4fs8IndexNev
 autotest__run_index_never_downgrades_resolver	R5 names both versions	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
 autotest__run_index_never_downgrades_resolver	R5 file byte-identical	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
 autotest__run_index_never_downgrades_resolver	R5 stamp still the NEWER one	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_no_python_guard	positive control: "& python -c 1" is reported	TDLT4fs8NoPythonGuardTest.T1NoPythonCheck	none	check-for-check
+autotest__run_no_python_guard	negative control: comment / message mentions are allowed	TDLT4fs8NoPythonGuardTest.T1NoPythonCheck	none	check-for-check
+autotest__run_no_python_guard	no file invokes <*> (<*> REAL hits)	TDLT4fs8NoPythonGuardTest.T1NoPythonCheck	none	check-for-check

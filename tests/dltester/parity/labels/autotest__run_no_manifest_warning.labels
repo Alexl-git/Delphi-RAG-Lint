@@ -1,0 +1,5 @@
+A1 warns once without any config	static+runtime	1	
+A2 names the exe-side manifest path	static+runtime	1	
+A3 names where the .drag-lint.json walk started	static+runtime	1	
+B1 --quiet: no warning	static+runtime	1	
+C1 control: a manifest beside the engine silences it	static+runtime	1	

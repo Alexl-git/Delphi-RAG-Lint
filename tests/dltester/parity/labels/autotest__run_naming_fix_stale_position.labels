@@ -1,0 +1,6 @@
+S1 stale: summary does NOT say "no fixable findings"	static+runtime	1	
+S2 stale: summary says "1 skipped (stale index)"	static+runtime	1	
+S3 stale: hint names index --project <the .dpr>, never the folder form	static+runtime	1	
+S4 stale: the file is unchanged	static+runtime	1	
+P1 positive control: after reindex, 1 fixable finding	static+runtime	1	
+G1 Micronite2027.sqlite size+mtime unchanged	static+runtime	1	

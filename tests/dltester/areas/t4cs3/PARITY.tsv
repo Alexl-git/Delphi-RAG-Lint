@@ -1,0 +1,5 @@
+autotest__run_no_manifest_warning	A1 warns once without any config	TDLT4cs3NoManifestWarningTest.T1NoManifestWarningCheck	exe	check-for-check
+autotest__run_no_manifest_warning	A2 names the exe-side manifest path	TDLT4cs3NoManifestWarningTest.T1NoManifestWarningCheck	exe	check-for-check
+autotest__run_no_manifest_warning	A3 names where the .drag-lint.json walk started	TDLT4cs3NoManifestWarningTest.T1NoManifestWarningCheck	exe	check-for-check
+autotest__run_no_manifest_warning	B1 --quiet: no warning	TDLT4cs3NoManifestWarningTest.T1NoManifestWarningCheck	exe	check-for-check
+autotest__run_no_manifest_warning	C1 control: a manifest beside the engine silences it	TDLT4cs3NoManifestWarningTest.T1NoManifestWarningCheck	exe	check-for-check

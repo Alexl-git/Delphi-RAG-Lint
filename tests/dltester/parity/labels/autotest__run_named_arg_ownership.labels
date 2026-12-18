@@ -1,0 +1,12 @@
+lint --json answered (non-empty array)	static+runtime	1	
+object-leak NOT reported for O (Sheet.Take(Obj := O))	static+runtime	1	
+field-created-not-freed NOT reported for FItem (V.Add(Item := FItem))	static+runtime	1	
+object-leak NOT reported for P (Sheet.Take(P))	static+runtime	1	
+field-created-not-freed NOT reported for FPos (V.Add(FPos))	static+runtime	1	
+object-leak IS reported for N (never handed on)	static+runtime	1	
+object-leak IS reported for L (L only spelled as a LABEL: Sheet.Take(L := 1))	static+runtime	1	
+field-created-not-freed IS reported for FNever	static+runtime	1	
+field-created-not-freed IS reported for FLabel (V.Add(FLabel := 0))	static+runtime	1	
+the fix plan answered	static+runtime	1	
+NO FreeAndNil(FItem) proposed	static+runtime	1	
+FreeAndNil(FNever) IS proposed (positive control)	static+runtime	1	

@@ -643,18 +643,8 @@ tests/autotest/run_missing_doc_impl_section.ps1	release	default: fast (4.3 s)	4.
 tests/autotest/run_missing_uses_memo.ps1	release	default: fast (10.7 s)	10.7
 tests/autotest/run_multi_project_rename.ps1	weekly	rule realdb: needs a real project or library DB	184.9
 tests/autotest/run_multiname_fields.ps1	release	default: fast (5.4 s)	5.4
-tests/autotest/run_named_arg_ownership.ps1	release	default: fast (4.4 s)	4.4
-tests/autotest/run_named_arg_readers.ps1	release	default: fast (2.2 s)	2.2
-tests/autotest/run_naming_autofix.ps1	release	default: fast (11.4 s)	11.4
 tests/autotest/run_naming_fix_gate.ps1	weekly	rule slow: 37.8 s >= 20 s	37.8
-tests/autotest/run_naming_fix_stale_position.ps1	weekly	rule realdb: needs a real project or library DB	8.0
-tests/autotest/run_naming_prefix_autofix.ps1	release	default: fast (16.4 s)	16.4
 tests/autotest/run_naming_synth.ps1	release	default: fast (13.8 s)	13.8
-tests/autotest/run_nested_call_resolution.ps1	release	default: fast (2.1 s)	2.1
-tests/autotest/run_no_default_db.ps1	weekly	rule realdb: needs a real project or library DB	10.1
-tests/autotest/run_no_engine_beside_bpl.ps1	weekly	rule slow: 71.3 s >= 20 s	71.3
-tests/autotest/run_no_manifest_warning.ps1	release	default: fast (3.4 s)	3.4
-tests/autotest/run_no_python_guard.ps1	weekly	rule python: runs python	32.6
 tests/autotest/run_nodb_error_on_stderr.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_opaque_to_analysis.ps1	release	default: fast (13.8 s)	13.8
 tests/autotest/run_outline_impl_lines.ps1	release	default: fast (4.0 s)	4.0

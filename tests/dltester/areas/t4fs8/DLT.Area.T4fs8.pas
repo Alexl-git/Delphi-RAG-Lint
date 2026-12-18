@@ -27,6 +27,7 @@ uses
   DLT.T4fs8.MenuTreeDxbar,
   DLT.T4fs8.MigrateDbsKeepsUnmodelledKeys,
   DLT.T4fs8.NoEngineBesideBpl,
+  DLT.T4fs8.NoPythonGuard,
   DLT.T4fs8.OwnrootsDefaultNote,
   DLT.T4fs8.OwnrootsExclude;
 

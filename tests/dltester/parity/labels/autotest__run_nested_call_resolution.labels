@@ -1,0 +1,15 @@
+index exits 0	static+runtime	1	
+OuterOwn -> its own nested OwnHelper	static+runtime	1	
+...and the edge is certain	static+runtime	1	
+Level2 -> UncleHelper (nested in the GRANDparent)	static+runtime	1	
+DeepUncle -> its own nested Level1	static+runtime	1	
+Level1 -> its own nested Level2	static+runtime	1	
+TwinHost -> TwinHost.Twin	static+runtime	1	
+TwinGuest -> TwinGuest.Twin	static+runtime	1	
+no CROSS edge TwinHost -> TwinGuest.Twin	static+runtime	1	
+no CROSS edge TwinGuest -> TwinHost.Twin	static+runtime	1	
+bare Emit in TShadow.Run -> the NESTED Emit, not the class method	static+runtime	1	
+Self.Emit in TShadow.Run -> the CLASS method TShadow.Emit	static+runtime	1	
+inherited Ping does NOT bind to the nested Ping	static+runtime	1	
+inherited Pong(S) does NOT bind to the nested Pong	static+runtime	1	
+no call edge outside the expected set (no widening)	static+runtime	1	

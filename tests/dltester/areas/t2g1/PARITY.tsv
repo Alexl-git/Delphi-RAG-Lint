@@ -1,0 +1,126 @@
+autotest__run_named_arg_ownership	lint --json answered (non-empty array)	TDLT2g1NamedArgOwnershipTest.G1NamedArgOwnCheck	exe	check-for-check
+autotest__run_named_arg_ownership	object-leak NOT reported for O (Sheet.Take(Obj := O))	TDLT2g1NamedArgOwnershipTest.G1NamedArgOwnCheck	exe	check-for-check
+autotest__run_named_arg_ownership	field-created-not-freed NOT reported for FItem (V.Add(Item := FItem))	TDLT2g1NamedArgOwnershipTest.G1NamedArgOwnCheck	exe	check-for-check
+autotest__run_named_arg_ownership	object-leak NOT reported for P (Sheet.Take(P))	TDLT2g1NamedArgOwnershipTest.G1NamedArgOwnCheck	exe	check-for-check
+autotest__run_named_arg_ownership	field-created-not-freed NOT reported for FPos (V.Add(FPos))	TDLT2g1NamedArgOwnershipTest.G1NamedArgOwnCheck	exe	check-for-check
+autotest__run_named_arg_ownership	object-leak IS reported for N (never handed on)	TDLT2g1NamedArgOwnershipTest.G1NamedArgOwnCheck	exe	check-for-check
+autotest__run_named_arg_ownership	object-leak IS reported for L (L only spelled as a LABEL: Sheet.Take(L := 1))	TDLT2g1NamedArgOwnershipTest.G1NamedArgOwnCheck	exe	check-for-check
+autotest__run_named_arg_ownership	field-created-not-freed IS reported for FNever	TDLT2g1NamedArgOwnershipTest.G1NamedArgOwnCheck	exe	check-for-check
+autotest__run_named_arg_ownership	field-created-not-freed IS reported for FLabel (V.Add(FLabel := 0))	TDLT2g1NamedArgOwnershipTest.G1NamedArgOwnCheck	exe	check-for-check
+autotest__run_named_arg_ownership	the fix plan answered	TDLT2g1NamedArgOwnershipTest.G1NamedArgOwnCheck	exe	check-for-check
+autotest__run_named_arg_ownership	NO FreeAndNil(FItem) proposed	TDLT2g1NamedArgOwnershipTest.G1NamedArgOwnCheck	exe	check-for-check
+autotest__run_named_arg_ownership	FreeAndNil(FNever) IS proposed (positive control)	TDLT2g1NamedArgOwnershipTest.G1NamedArgOwnCheck	exe	check-for-check
+autotest__run_named_arg_readers	lint --json answered (non-empty array)	TDLT2g1NamedArgReadersTest.G1NamedArgReadersCheck	exe	check-for-check
+autotest__run_named_arg_readers	unconditional-recursion IS reported for S.Calc(N := Rec(S)) (line 16)	TDLT2g1NamedArgReadersTest.G1NamedArgReadersCheck	exe	check-for-check
+autotest__run_named_arg_readers	unconditional-recursion NOT reported for a label-only name (line 21)	TDLT2g1NamedArgReadersTest.G1NamedArgReadersCheck	exe	check-for-check
+autotest__run_named_arg_readers	magic-literal NOT reported on `external LibName index 5` (line 10)	TDLT2g1NamedArgReadersTest.G1NamedArgReadersCheck	exe	check-for-check
+autotest__run_named_arg_readers	magic-literal IS reported for Sqr(41) (line 26, positive control)	TDLT2g1NamedArgReadersTest.G1NamedArgReadersCheck	exe	check-for-check
+autotest__run_naming_fix_stale_position	S1 stale: summary does NOT say "no fixable findings"	TDLT2g1NamingFixStalePositionTest.G1StalePositionCheck	exe	check-for-check
+autotest__run_naming_fix_stale_position	S2 stale: summary says "1 skipped (stale index)"	TDLT2g1NamingFixStalePositionTest.G1StalePositionCheck	exe	check-for-check
+autotest__run_naming_fix_stale_position	S3 stale: hint names index --project <the .dpr>, never the folder form	TDLT2g1NamingFixStalePositionTest.G1StalePositionCheck	exe	check-for-check
+autotest__run_naming_fix_stale_position	S4 stale: the file is unchanged	TDLT2g1NamingFixStalePositionTest.G1StalePositionCheck	exe	check-for-check
+autotest__run_naming_fix_stale_position	P1 positive control: after reindex, 1 fixable finding	TDLT2g1NamingFixStalePositionTest.G1StalePositionCheck	exe	check-for-check
+autotest__run_naming_fix_stale_position	G1 Micronite2027.sqlite size+mtime unchanged	TDLT2g1NamingFixStalePositionTest.G1StalePositionCheck	exe	check-for-check
+autotest__run_nested_call_resolution	index exits 0	TDLT2g1NestedCallResolutionTest.G1NestedCallCheck	exe	check-for-check
+autotest__run_nested_call_resolution	OuterOwn -> its own nested OwnHelper	TDLT2g1NestedCallResolutionTest.G1NestedCallCheck	exe	check-for-check
+autotest__run_nested_call_resolution	...and the edge is certain	TDLT2g1NestedCallResolutionTest.G1NestedCallCheck	exe	check-for-check
+autotest__run_nested_call_resolution	Level2 -> UncleHelper (nested in the GRANDparent)	TDLT2g1NestedCallResolutionTest.G1NestedCallCheck	exe	check-for-check
+autotest__run_nested_call_resolution	DeepUncle -> its own nested Level1	TDLT2g1NestedCallResolutionTest.G1NestedCallCheck	exe	check-for-check
+autotest__run_nested_call_resolution	Level1 -> its own nested Level2	TDLT2g1NestedCallResolutionTest.G1NestedCallCheck	exe	check-for-check
+autotest__run_nested_call_resolution	TwinHost -> TwinHost.Twin	TDLT2g1NestedCallResolutionTest.G1NestedCallCheck	exe	check-for-check
+autotest__run_nested_call_resolution	TwinGuest -> TwinGuest.Twin	TDLT2g1NestedCallResolutionTest.G1NestedCallCheck	exe	check-for-check
+autotest__run_nested_call_resolution	no CROSS edge TwinHost -> TwinGuest.Twin	TDLT2g1NestedCallResolutionTest.G1NestedCallCheck	exe	check-for-check
+autotest__run_nested_call_resolution	no CROSS edge TwinGuest -> TwinHost.Twin	TDLT2g1NestedCallResolutionTest.G1NestedCallCheck	exe	check-for-check
+autotest__run_nested_call_resolution	bare Emit in TShadow.Run -> the NESTED Emit, not the class method	TDLT2g1NestedCallResolutionTest.G1NestedCallCheck	exe	check-for-check
+autotest__run_nested_call_resolution	Self.Emit in TShadow.Run -> the CLASS method TShadow.Emit	TDLT2g1NestedCallResolutionTest.G1NestedCallCheck	exe	check-for-check
+autotest__run_nested_call_resolution	inherited Ping does NOT bind to the nested Ping	TDLT2g1NestedCallResolutionTest.G1NestedCallCheck	exe	check-for-check
+autotest__run_nested_call_resolution	inherited Pong(S) does NOT bind to the nested Pong	TDLT2g1NestedCallResolutionTest.G1NestedCallCheck	exe	check-for-check
+autotest__run_nested_call_resolution	no call edge outside the expected set (no widening)	TDLT2g1NestedCallResolutionTest.G1NestedCallCheck	exe	check-for-check
+autotest__run_naming_autofix	CASE1: index exits 0	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	CASE1: db built	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	CASE1: interface declaration renamed to DoSomething	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	CASE1: implementation header renamed to TThing.DoSomething	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	CASE1: call site renamed to Thing.DoSomething	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	CASE1: no stale lower-case doSomething interface decl remains	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	CASE1: no stale lower-case TThing.doSomething impl header remains	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	CASE1: no stale lower-case doSomething call site remains	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	CASE2: index exits 0	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	CASE2: local decl renamed to MyLocal	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	CASE2: first use renamed to MyLocal := 1	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	CASE2: second use renamed to MyLocal := MyLocal + 1	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	CASE2: no stale lower-case myLocal remains anywhere	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	CASE2: unrelated OtherRoutine local (Untouched) unchanged	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	CASE3: index exits 0	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	CASE3: const decl renamed to MAX_ITEMS	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	CASE3: call-argument use renamed to SetLimit(MAX_ITEMS)	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	CASE3: no stale lower-camel maxItems remains	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	GATE: index exits 0	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	GATE: exit code 0 even though nothing was fixed	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	GATE: const decl UNCHANGED (still maxItems, registered-fixable but braked by autofix_off)	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	GATE: call-argument use site UNCHANGED (still SetLimit(maxItems))	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	GATE: file is byte-identical to the pre-fix fixture (no edit applied at all)	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	CONFLICT: index exits 0	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	CONFLICT: exit code still 0	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	CONFLICT: doThing decl UNCHANGED (conflict with sibling DoThing)	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	CONFLICT: doThing impl header UNCHANGED	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	CONFLICT: sibling DoThing untouched	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	DRYRUN: index exits 0	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	DRYRUN: exit code 0	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	DRYRUN: file on disk is byte-identical to before (no --apply -> no write)	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	DRYRUN: preview output mentions the fixable finding	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	DETERMINISM: run A and run B produce byte-identical files	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	DETERMINISM: both runs actually applied the fix (sanity, not a no-op match)	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	SAMELINE: index exits 0	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	SAMELINE: exit code 0	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	SAMELINE: decl line correctly shows "MyFirst, MySecond: Integer;" (both renamed, not corrupted)	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	SAMELINE: first use renamed (MyFirst := 1)	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	SAMELINE: second use renamed (MySecond := 2)	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	SAMELINE: combined-use line renamed (MyFirst := MyFirst + MySecond)	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	SAMELINE: no stale lower-case myFirst/mySecond remains	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_autofix	SAMELINE: no interleaved/concatenated garbage from a same-line ordering bug	TDLT2g1NamingAutofixTest.G1NamingAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	CASE1: index exits 0	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	CASE1: db built	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	CASE1: field decl renamed to FClient	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	CASE1: bare use renamed to FClient:= TObject.Create;	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	CASE1: no stale lower-case client remains	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	CASE2: index exits 0	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	CASE2: interface decl header renamed to P(pXv: Integer)	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	CASE2: impl header renamed to P(pXv: Integer)	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	CASE2: body use renamed to pXv := pXv + 1;	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	CASE2: no stale lower-case bare xv remains	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	CASE2: unrelated OtherRoutine param (already-prefixed pUntouched) unchanged	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	CASE3: index exits 0	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	CASE3: type decl renamed to TMyclass (Cap = first-letter-only per spec)	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	CASE3: indexed constructor-ref renamed to Obj:= TMyclass.Create;	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	CASE3: no stale lower-case bare myclass decl remains (declaration site only)	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	GATE: index exits 0	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	GATE: exit code 0 even though nothing was fixed	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	GATE: type decl UNCHANGED (still myclass, registered-fixable but braked by autofix_off)	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	GATE: file is byte-identical to the pre-fix fixture (no edit applied at all)	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	COLLISION: index exits 0	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	COLLISION: exit code still 0	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	COLLISION: param decl UNCHANGED (still xv, collision with existing local pXv)	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	COLLISION: existing local pXv untouched (still declared, still 0)	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	COLLISION: body use of xv unchanged (xv:= xv + pXv;)	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	SAMELINE: index exits 0	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	SAMELINE: exit code 0	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	SAMELINE: decl line correctly shows "RunBoth(pLo, pHi: Integer);" (both renamed, not corrupted)	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	SAMELINE: first body use renamed (pLo := pLo + 1)	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	SAMELINE: second body use renamed (pHi := pHi + 2)	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	SAMELINE: no stale bare lo/hi remains	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	SAMELINE: no interleaved/concatenated garbage from a same-line ordering bug	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	DRYRUN: index exits 0	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	DRYRUN: exit code 0	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	DRYRUN: file on disk is byte-identical to before (no --apply -> no write)	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	DRYRUN: preview output mentions the fixable finding	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	DETERMINISM: run A and run B produce byte-identical files	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	DETERMINISM: both runs actually applied the fix (sanity, not a no-op match)	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	WARN-A: index exits 0	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	WARN-A: field-name-prefix --fix no longer emits the stale warning	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	WARN POSITIVE CONTROL: the no-warning test rejects a stderr that warns	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	WARN POSITIVE CONTROL: the no-warning test ignores the no-platform-library line	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	WARN POSITIVE CONTROL: the no-warning test accepts a 0-byte stderr	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	WARN-B: index exits 0	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	WARN-B: type-name-prefix --fix --apply does NOT emit the unrenamed-references warning (ref-gap E covers all type sites)	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	WARN-C: index exits 0	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check
+autotest__run_naming_prefix_autofix	WARN-C: param-name-prefix-only --fix does NOT emit any unrenamed-references warning	TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck	exe	check-for-check

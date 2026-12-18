@@ -1,0 +1,5 @@
+lint --json answered (non-empty array)	static+runtime	1	
+unconditional-recursion IS reported for S.Calc(N := Rec(S)) (line 16)	static+runtime	1	
+unconditional-recursion NOT reported for a label-only name (line 21)	static+runtime	1	
+magic-literal NOT reported on `external LibName index 5` (line 10)	static+runtime	1	
+magic-literal IS reported for Sqr(41) (line 26, positive control)	static+runtime	1	

@@ -132,3 +132,12 @@ autotest__run_plugin_refresh_findings_queued	the CoalesceKey is keyed on the DAT
 autotest__run_plugin_refresh_findings_queued	both known call sites (save hook + idle tick) go through the enqueue path	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
 autotest__run_plugin_refresh_findings_queued	POSITIVE CONTROL: a planted CreateProcessW in that body FAILS the bypass check	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
 autotest__run_plugin_refresh_findings_queued	POSITIVE CONTROL: removing the enqueue FAILS the queue check	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
+autotest__run_no_default_db	a stray database could be planted (explicit --db still works)	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	check-for-check
+autotest__run_no_default_db	a verb with no resolvable --db exits non-zero	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	check-for-check
+autotest__run_no_default_db	the stray is NOT among the databases a consumer would open	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	check-for-check
+autotest__run_no_default_db	it does NOT answer from the stray	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	check-for-check
+autotest__run_no_default_db	the stray was not even OPENED (length and mtime unchanged)	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	check-for-check
+autotest__run_no_default_db	index with no --db wrote into the target folder _D-RAG	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	check-for-check
+autotest__run_no_default_db	index with no --db did NOT create a database in the cwd	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	check-for-check
+autotest__run_no_default_db	control: an explicit --db still answers	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	check-for-check
+autotest__run_no_default_db	control: purge-locals with no --db refuses (its guard was dead code)	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	check-for-check

@@ -159,6 +159,7 @@ begin
     FRec.Add('WARN-A: index exits 0', TFile.Exists(Fx.P('warn-field\naming.sqlite')), 'no db');
     FRec.Add('WARN-A: field-name-prefix --fix no longer emits the stale warning', not WarnA.Contains(WARN_NEEDLE), WarnA);
     FRec.Add('WARN POSITIVE CONTROL: the no-warning test rejects a stderr that warns', OtherWarnings('drag-lint: warning: x') <> '', 'the warning detector does not see a warning');
+    FRec.Add('WARN POSITIVE CONTROL: the no-warning test ignores the no-platform-library line', OtherWarnings(ANY_WARN + ' ' + NO_LIBRARY) = '', 'the no-platform-library line is not ignored');
     FRec.Add('WARN POSITIVE CONTROL: the no-warning test accepts a 0-byte stderr', OtherWarnings('') = '', 'control');
     var WarnB: string:= WarnCase(Fx, 'warn-type', 'TypePrefixAutofix.pas', TYPE_UNIT, CFG_TYPE, 'type-name-prefix', True);
     FRec.Add('WARN-B: index exits 0', TFile.Exists(Fx.P('warn-type\naming.sqlite')), 'no db');
@@ -191,7 +192,7 @@ initialization
     'SAMELINE: decl line shows pLo, pHi', 'SAMELINE: first body use renamed', 'SAMELINE: second body use renamed', 'SAMELINE: no stale bare lo/hi', 'SAMELINE: no interleaved garbage',
     'DRYRUN: index exits 0', 'DRYRUN: exit code 0', 'DRYRUN: file unchanged without --apply', 'DRYRUN: preview mentions the fixable finding', 'DETERMINISM: run A and run B are byte-identical',
     'DETERMINISM: both runs applied the fix', 'WARN-A: index exits 0', 'WARN-A: field-name-prefix --fix no longer emits the stale warning', 'WARN POSITIVE CONTROL: the no-warning test rejects a stderr that warns',
-    'WARN POSITIVE CONTROL: the no-warning test accepts a 0-byte stderr', 'WARN-B: index exits 0', 'WARN-B: type-name-prefix --fix --apply emits no warning', 'WARN-C: index exits 0',
+    'WARN POSITIVE CONTROL: the no-warning test ignores the no-platform-library line', 'WARN POSITIVE CONTROL: the no-warning test accepts a 0-byte stderr', 'WARN-B: index exits 0', 'WARN-B: type-name-prefix --fix --apply emits no warning', 'WARN-C: index exits 0',
     'WARN-C: param-name-prefix --fix emits no warning']);
   TDUnitX.RegisterTestFixture(TDLT2g1NamingPrefixAutofixTest);
 

@@ -1,0 +1,4 @@
+# autotest__run_no_python_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\TESTCONVBF\scratch\area-np\logs\tests__autotest__run_no_python_guard.ps1.log
+positive control: "& python -c 1" is reported	static+runtime	1	
+negative control: comment / message mentions are allowed	static+runtime	1	
+no file invokes <*> (<*> REAL hits)	static+runtime	1	
