@@ -2,7 +2,8 @@ unit uViewEvents;
 
 { Fixture of tests\dltester\areas\v169ttdfmevents (drag-lint 1.69 lane TT-DFM-EVENTS): grid VIEW events. One
   OnCustomDrawCell draws the cells of several columns (the ORM3 style), with local declarations, a constant and a routine of
-  the unit and a method of the form; OnMouseDown names a parameter in its own way; OnKeyPress is an event DL does not read. }
+  the unit and a method of the form; OnMouseDown names a parameter in its own way; OnMouseLeave is an event DL does not read (1.70:
+  OnKeyPress is read since the survey of 2026-12-18). }
 
 interface
 
@@ -28,7 +29,7 @@ type
     procedure tvOrdersCustomDrawCell(Sender: TcxCustomGridTableView; ACanvas: TcxCanvas;
       AViewInfo: TcxGridTableDataCellViewInfo; var ADone: Boolean);
     procedure tvOrdersMouseDown(ASender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-    procedure tvOrdersKeyPress(Sender: TObject; var Key: Char);
+    procedure tvOrdersMouseLeave(Sender: TObject);
   public
     /// <summary>What the handlers did, blank-separated.</summary>
     Calls: string;
@@ -86,9 +87,9 @@ begin
   Self.Calls := Self.Calls + 'mouse' + (X + Y).ToString + ASender.ClassName + ' ';
 end;
 
-procedure TfrmViewEvents.tvOrdersKeyPress(Sender: TObject; var Key: Char);
+procedure TfrmViewEvents.tvOrdersMouseLeave(Sender: TObject);
 begin
-  Key := #0;
+  Calls := Calls + 'leave ';
 end;
 
 end.

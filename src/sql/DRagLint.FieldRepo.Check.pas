@@ -43,7 +43,8 @@ type
     /// dataset-home-missing (WARN: the DFM of a dataset home is gone or no longer has the dataset); schema 10:
     /// provenance-orphan (WARN: a DL_FIELD_PROVENANCE row whose field row is gone); schema 11: view-event-unknown (ERROR: a
     /// DL_GRID_VIEW_EVENTS event without a known handler signature), view-event-empty (ERROR: no code), view-event-orphan
-    /// (WARN: DL_GRID_COLUMNS holds no column of the view).</summary>
+    /// (WARN: DL_GRID_COLUMNS holds no column of the view); 1.70: calc-order (WARN: a hand-written OnCalcFields handler
+    /// assigns a calc field before a field its CALC_BODY reads).</summary>
     Code: string;
     /// <summary>Where: `TABLE.FIELD`, `TABLE.FIELD COLUMN` for an event body, `layout TYPE TABLE.FIELD EVENT` for a
     /// layout-event row, `grid FORM.VIEW.COLUMN` for a grid column row, `input TABLE.FIELD [BINDING] ALIAS` for an input row,
@@ -55,6 +56,8 @@ type
 
 /// <summary>Checks a repository (any schema version); never writes.</summary>
 /// <param name="pConn">Open repository connection (read-only is enough).</param>
+/// <param name="pDfms">1.70: DFM files (`repo check --dfm`) whose hand-written OnCalcFields handlers are compared with the
+/// stored calc dependencies (calc-order); nil = only the DFMs of the dataset homes (schema 9).</param>
 /// <returns>Every finding, in the order kind/flag, lookup wiring, calc bodies, cycles, layout events, event bodies,
 /// alignment, grid columns; empty = clean.</returns>
 /// <remarks>
@@ -66,6 +69,11 @@ type
 /// names every node `TABLE.FIELD` (`calc dependency cycle across tables`). Schema 4: a body may use `{{ALIAS.FIELD}}`
 /// when the field declares ALIAS in its default binding; the alias's TARGET_TABLE must have FIELD. Schema 8: the captured
 /// database facts (indices and their segments, identity and computed columns, table kinds, CHECK text) come last.
+/// calc-order (1.70) comes very last: per dataset with an OnCalcFields handler in a DFM of pDfms or of a dataset home, the
+/// table is the first of UpdateOptions.UpdateTableName / UpdateTableName / TableName / `@Form.Dataset` the repository has
+/// rows of; a calc field whose LAST assignment in the handler comes before the FIRST one of a same-table field its CALC_BODY
+/// names in a {{FIELD}} macro is one WARN. Code in DLFR regions (repo gen-calc) and comments do not count; a DFM or unit that is missing or cannot be
+/// parsed is skipped.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoModel.RunCheck (DRagLint.CLI.RepoModel.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.Check.AliasKey, DRagLint.FieldRepo.Check.CheckAlignment, DRagLint.FieldRepo.Check.CheckBodies, DRagLint.FieldRepo.Check.CheckCycles, DRagLint.FieldRepo.Check.CheckEventColumn, DRagLint.FieldRepo.Check.CheckFacts, DRagLint.FieldRepo.Check.CheckGridColumns, DRagLint.FieldRepo.Check.CheckHomes, DRagLint.FieldRepo.Check.CheckInputs, DRagLint.FieldRepo.Check.CheckKindFlags (+13 more)</para>
@@ -78,7 +86,7 @@ type
 /// <seealso cref="DRagLint.FieldRepo.Check.CheckEventColumn"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function CheckRepository(pConn: TFDConnection): TArray<TFrCheckFinding>;
+function CheckRepository(pConn: TFDConnection; const pDfms: TArray<string> = nil): TArray<TFrCheckFinding>;
 
 /// <summary>Renders findings as text lines plus a summary line.</summary>
 /// <param name="pFindings">The findings from CheckRepository.</param>
@@ -127,6 +135,8 @@ uses
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.DatasetHome,
   DRagLint.FieldRepo.GridViewEvents,
+  DRagLint.FieldRepo.CalcOrderCheck,
+  DRagLint.FieldRepo.DfmWrite,
   DRagLint.FieldRepo.Kinds, // dl:unit DRagLint.FieldRepo.Kinds accepted -- fr_event_columns is the event column list the kinds unit owns; Check reads nothing else of it
   DRagLint.FieldRepo.CrossTable;
 
@@ -139,6 +149,10 @@ const
   CODE_FK_MISMATCH = 'relation-fk-mismatch';
   CODE_PATH_BROKEN = 'input-path-broken';
   CODE_HOME_MISSING = 'dataset-home-missing';
+  CODE_CALC_ORDER = 'calc-order';
+  MSG_CALC_ORDER = '%s (%s line %d) last assigns %s before it first assigns %s (line %d), which its CALC_BODY reads ({{%s}}): OnCalcFields ' +
+    'starts with every calculated field cleared, so %s is computed from Null; assign %s first (repo gen-calc writes the ' +
+    'calc code in dependency order)';
   CODE_PROVENANCE_ORPHAN = 'provenance-orphan';
   CODE_VIEW_EVENT_UNKNOWN = 'view-event-unknown';
   CODE_VIEW_EVENT_EMPTY = 'view-event-empty';
@@ -1045,7 +1059,86 @@ begin
   end;
 end;
 
-function CheckRepository(pConn: TFDConnection): TArray<TFrCheckFinding>;
+{ 1.70 TTSLICE2: the DFMs to compare: pDfms, then the DFM of every dataset home (schema 9); absolute, each once. }
+function CalcOrderDfms(pConn: TFDConnection; const pDfms: TArray<string>; pWithHomes: Boolean): TArray<string>;
+var
+  VFile: string;
+  VHome: TFrDatasetHome;
+begin
+  Result := nil;
+  for VFile in pDfms do
+    if not MatchText(TPath.GetFullPath(VFile), Result) then
+      Result := Result + [TPath.GetFullPath(VFile)];
+  if not pWithHomes then
+    Exit;
+  for VHome in LoadDatasetHomes(pConn) do
+  begin
+    VFile := if TPath.IsPathRooted(VHome.DfmPath) then VHome.DfmPath
+      else TPath.Combine(DatasetHomeBaseFolder(pConn.Params.Database), VHome.DfmPath);
+    if not MatchText(TPath.GetFullPath(VFile), Result) then
+      Result := Result + [TPath.GetFullPath(VFile)];
+  end;
+end;
+
+{ 1.70 TTSLICE2: calc-order. pTables = upper-case table names the repository has rows of; pEdges = CheckBodies' edges. }
+procedure CheckCalcOrder(const pDfms: TArray<string>; pTables: TDictionary<string, Boolean>;
+  pEdges: TDictionary<string, TArray<string>>; var pOut: TArray<TFrCheckFinding>);
+var
+  VDfm, VUnit, VUnitText, VTable, VCandidate, VPrefix, VEdgeKey, VDep: string;
+  VBytes: TBytes;
+  VHandler: TFrCalcHandler;
+  VDeps: TDictionary<string, TArray<string>>;
+  VSame: TArray<string>;
+  VIssue: TFrCalcOrderIssue;
+  VHandlers: TArray<TFrCalcHandler>;
+begin
+  for VDfm in pDfms do
+  begin
+    VUnit := TPath.ChangeExtension(VDfm, '.pas');
+    if not (TFile.Exists(VDfm) and TFile.Exists(VUnit)) then
+      Continue;
+    VBytes := TFile.ReadAllBytes(VDfm);
+    try
+      VHandlers := CalcHandlersOf(VBytes, VDfm);
+    except  // dl:ok try-except-swallowed@3cf0 -- REVIEWED 2026-12-18 TTSLICE2: calc-order skips a DFM it cannot parse (documented on CheckRepository); the other checks of repo check still run
+      on EDfmWriteError do
+        Continue;
+    end;
+    if Length(VHandlers) = 0 then
+      Continue;
+    VUnitText := TFile.ReadAllText(VUnit, TEncoding.ANSI);
+    for VHandler in VHandlers do
+    begin
+      VTable := '';
+      for VCandidate in VHandler.Tables do
+        if (VTable = '') and pTables.ContainsKey(UpperCase(VCandidate)) then
+          VTable := VCandidate;
+      if VTable = '' then
+        Continue;
+      VPrefix := UpperCase(VTable) + '.';
+      VDeps := TDictionary<string, TArray<string>>.Create;
+      try
+        for VEdgeKey in pEdges.Keys do
+          if VEdgeKey.StartsWith(VPrefix) then
+          begin
+            VSame := nil;
+            for VDep in pEdges[VEdgeKey] do
+              if VDep.StartsWith(VPrefix) then
+                VSame := VSame + [VDep.Substring(Length(VPrefix))];
+            VDeps.AddOrSetValue(VEdgeKey.Substring(Length(VPrefix)), VSame);
+          end;
+        for VIssue in CalcOrderIssues(VBytes, VDfm, VUnitText, VHandler, VDeps) do
+          Add(pOut, fcsWarn, CODE_CALC_ORDER, 'handler ' + ExtractFileName(VDfm) + ' ' + VHandler.Dataset + '.OnCalcFields ' +
+            VTable + '.' + VIssue.Field, Format(MSG_CALC_ORDER, [VHandler.Handler, ExtractFileName(VUnit), VIssue.FieldLine,
+            VIssue.Field, VIssue.Input, VIssue.InputLine, VIssue.Input, VIssue.Field, VIssue.Input]));
+      finally
+        VDeps.Free;
+      end;
+    end;
+  end;
+end;
+
+function CheckRepository(pConn: TFDConnection; const pDfms: TArray<string> = nil): TArray<TFrCheckFinding>;
 var
   VVersion: Integer;
   VRows: TArray<TFieldRow>;
@@ -1061,6 +1154,7 @@ var
   VRow: TFieldRow;
   VEvent: TFrEventColumn;
   VMaps: TInputMaps;
+  VTables: TDictionary<string, Boolean>;
 begin
   Result := nil;
   VVersion := RepoSchemaVersion(pConn);
@@ -1071,6 +1165,7 @@ begin
   VTargets := TDictionary<string, string>.Create;
   VRelations := TDictionary<string, TRelationRow>.Create;
   VConstraints := TDictionary<string, TConstraintRow>.Create;
+  VTables := TDictionary<string, Boolean>.Create;
   try
     for VRow in VRows do
       VFields.AddOrSetValue(Key(VRow.TableName, VRow.FieldName), VRow.TableName + '.' + VRow.FieldName);
@@ -1118,7 +1213,11 @@ begin
       CheckProvenance(pConn, VFields, Result);
     if VVersion >= REPO_SCHEMA_VERSION_VIEW_EVENTS then
       CheckViewEvents(pConn, Result);
+    for VRow in VRows do
+      VTables.AddOrSetValue(UpperCase(VRow.TableName), True);
+    CheckCalcOrder(CalcOrderDfms(pConn, pDfms, VVersion >= REPO_SCHEMA_VERSION_HOMES), VTables, VEdges, Result);
   finally
+    VTables.Free;
     VConstraints.Free;
     VRelations.Free;
     VTargets.Free;

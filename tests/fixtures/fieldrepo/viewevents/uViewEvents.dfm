@@ -19,7 +19,7 @@ object frmViewEvents: TfrmViewEvents
     Align = alClient
     TabOrder = 0
     object tvOrders: TcxGridDBTableView
-      OnKeyPress = tvOrdersKeyPress
+      OnMouseLeave = tvOrdersMouseLeave
       OnMouseDown = tvOrdersMouseDown
       OnCustomDrawCell = tvOrdersCustomDrawCell
       DataController.DataSource = dsOrders

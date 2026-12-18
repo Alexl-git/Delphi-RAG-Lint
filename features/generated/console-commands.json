@@ -7702,8 +7702,8 @@
       "title": "Field repository",
       "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
       "wikiPage": "field-repository",
-      "usage": "repo check (--repo <file> | --project <project file>) [--json]",
-      "summary": "(read-only: FIELD_KIND vs ISCALCULATED/ISLOOKUP, lookup wiring, calc and event macros, dependency cycles, ALIGNMENT, layout-event and grid-column rows; schema 4: {{ALIAS.FIELD}} inputs, their paths and bindings, relations and their parent keys; schema 8: indices and their segments, identity and computed columns, table kinds, CHECK text; schema 9: dataset-home-missing (WARN: the DFM of a dataset home is gone or no longer has the dataset; rows never deleted); schema 10: provenance-orphan; schema 11: view-event-unknown / view-event-empty (ERROR), view-event-orphan (WARN: no stored column of the view); exit 0 clean, 1 findings)",
+      "usage": "repo check (--repo <file> | --project <project file>) [--dfm <file.dfm>[;...]] [--json]",
+      "summary": "(read-only: FIELD_KIND vs ISCALCULATED/ISLOOKUP, lookup wiring, calc and event macros, dependency cycles, ALIGNMENT, layout-event and grid-column rows; schema 4: {{ALIAS.FIELD}} inputs, their paths and bindings, relations and their parent keys; schema 8: indices and their segments, identity and computed columns, table kinds, CHECK text; schema 9: dataset-home-missing (WARN: the DFM of a dataset home is gone or no longer has the dataset; rows never deleted); schema 10: provenance-orphan; schema 11: view-event-unknown / view-event-empty (ERROR), view-event-orphan (WARN: no stored column of the view); 1.70: calc-order (WARN: a hand-written OnCalcFields handler of a --dfm form or of a dataset home last assigns a calc field before it first assigns a field its CALC_BODY reads; code in DLFR regions does not count); exit 0 clean, 1 findings)",
       "params": [
         {
           "name": "--repo",
@@ -7718,6 +7718,11 @@
           "kind": "path-file",
           "required": true,
           "alternative": true
+        },
+        {
+          "name": "--dfm",
+          "arg": "<file.dfm>[;...]",
+          "kind": "path-file"
         },
         {
           "name": "--json",
@@ -8119,7 +8124,7 @@
       "about": "Read the columns of every TcxGridDBTableView and TDBGrid of a form, and its unbound columns, into the field repository",
       "wikiPage": "repo-read-grid",
       "usage": "repo read-grid --dfm <file.dfm> [--unit <file.pas>] [--from <view>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]",
-      "summary": "(reads the columns of every TcxGridDBTableView, FDGridProvider TFDGPGridTableView (1.64: stored as TcxGridDBTableView, table from DescribeKey TABLE=) and TDBGrid of the form, or with --from ONE view or grid, into the field repository: DL_GRID_COLUMNS caption, field, width, editor class + Properties lines, event names; 1.69, schema 11: the events of the VIEW itself (OnCustomDrawCell, OnFocusedRecordChanged, OnMouseDown, OnCellDblClick, OnDragDrop, OnDragOver, OnStartDrag, OnGetDragDropText) into DL_GRID_VIEW_EVENTS, one row per form, view and event with the whole handler body from --unit (default the .pas beside the DFM), not split per column; another view event or a body that cannot be read is a warning; a column with no field or a field its dataset lacks becomes a graphic (OnCustomDrawCell) or text unbound entry of the table; banded / layout views are 1.61; a stored column the view lost is an unchecked delete; no --apply = dry run; the repository gets a backup before the first write; a --select file needs the # plan line of its dry run; needs repository schema 6, schema 7 for banded / layout views (repo migrate --apply); exit 1 form / view / write failure, 2 usage or bad --select file)",
+      "summary": "(reads the columns of every TcxGridDBTableView, FDGridProvider TFDGPGridTableView (1.64: stored as TcxGridDBTableView, table from DescribeKey TABLE=) and TDBGrid of the form, or with --from ONE view or grid, into the field repository: DL_GRID_COLUMNS caption, field, width, editor class + Properties lines, event names; 1.69, schema 11: the events of the VIEW itself (1.70: the 34 top-level view events the Micronite and ORM3 CLIENT forms assign: OnCustomDrawCell, OnKeyDown / OnKeyUp / OnKeyPress, OnMouseDown / OnMouseUp / OnMouseMove / OnMouseEnter, OnCellClick, OnCellDblClick, OnDblClick, OnFocusedRecordChanged, OnSelectionChanged, OnColumnSizeChanged, drag and drop, editing, custom-draw and stored-property events) into DL_GRID_VIEW_EVENTS, one row per form, view and event with the whole handler body from --unit (default the .pas beside the DFM), not split per column; another view event or a body that cannot be read is a warning; a column with no field or a field its dataset lacks becomes a graphic (OnCustomDrawCell) or text unbound entry of the table; banded / layout views are 1.61; a stored column the view lost is an unchecked delete; no --apply = dry run; the repository gets a backup before the first write; a --select file needs the # plan line of its dry run; needs repository schema 6, schema 7 for banded / layout views (repo migrate --apply); exit 1 form / view / write failure, 2 usage or bad --select file)",
       "params": [
         {
           "name": "--dfm",

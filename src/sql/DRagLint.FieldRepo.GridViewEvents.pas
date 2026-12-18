@@ -61,9 +61,10 @@ type
   end;
 
 const
-  /// <summary>The view events read and written, most used first: those assigned on two or more forms of the ORM3 CLIENT
-  /// (2026-12-15: OnCustomDrawCell 11 forms, the others 2 or 3).</summary>
-  FR_VIEW_EVENTS: array[0..7] of TFrViewEventType = (
+  /// <summary>The view events read and written: every top-level event of a TcxGrid*View object that a form of the Micronite
+  /// (M2022) or the ORM3 CLIENT project assigns (survey 2026-12-18, TABLETOOLS PLAN.md slice 2; the first eight are the
+  /// 1.69 set, the ORM3 CLIENT events of two or more forms). Parameters as the DevExpress / VCL event type declares them.</summary>
+  FR_VIEW_EVENTS: array[0..33] of TFrViewEventType = (
     (Event: 'OnCustomDrawCell'; Params: 'Sender: TcxCustomGridTableView; ACanvas: TcxCanvas; ' +
       'AViewInfo: TcxGridTableDataCellViewInfo; var ADone: Boolean'; Units: 'cxGridCustomTableView;cxGraphics'),
     (Event: 'OnFocusedRecordChanged'; Params: 'Sender: TcxCustomGridTableView; APrevFocusedRecord, ' +
@@ -78,7 +79,49 @@ const
       Units: 'Vcl.Controls|Controls|System.UITypes'),
     (Event: 'OnStartDrag'; Params: 'Sender: TObject; var DragObject: TDragObject'; Units: 'Vcl.Controls|Controls'),
     (Event: 'OnGetDragDropText'; Params: 'Sender: TcxCustomGridTableView; ARecord: TcxCustomGridRecord; ' +
-      'AItem: TcxCustomGridTableItem; var AText: string'; Units: 'cxGridCustomTableView'));
+      'AItem: TcxCustomGridTableItem; var AText: string'; Units: 'cxGridCustomTableView'),
+    (Event: 'OnKeyDown'; Params: 'Sender: TObject; var Key: Word; Shift: TShiftState'; Units: 'System.Classes|Classes'),
+    (Event: 'OnKeyUp'; Params: 'Sender: TObject; var Key: Word; Shift: TShiftState'; Units: 'System.Classes|Classes'),
+    (Event: 'OnKeyPress'; Params: 'Sender: TObject; var Key: Char'; Units: ''),
+    (Event: 'OnMouseUp'; Params: 'Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer';
+      Units: 'Vcl.Controls|Controls|System.UITypes;System.Classes|Classes'),
+    (Event: 'OnMouseMove'; Params: 'Sender: TObject; Shift: TShiftState; X, Y: Integer'; Units: 'System.Classes|Classes'),
+    (Event: 'OnMouseEnter'; Params: 'Sender: TObject'; Units: ''),
+    (Event: 'OnDblClick'; Params: 'Sender: TObject'; Units: ''),
+    (Event: 'OnEndDrag'; Params: 'Sender, Target: TObject; X, Y: Integer'; Units: ''),
+    (Event: 'OnCellClick'; Params: 'Sender: TcxCustomGridTableView; ACellViewInfo: TcxGridTableDataCellViewInfo; ' +
+      'AButton: TMouseButton; AShift: TShiftState; var AHandled: Boolean';
+      Units: 'cxGridCustomTableView;Vcl.Controls|Controls|System.UITypes;System.Classes|Classes'),
+    (Event: 'OnSelectionChanged'; Params: 'Sender: TcxCustomGridTableView'; Units: 'cxGridCustomTableView'),
+    (Event: 'OnFocusedItemChanged'; Params: 'Sender: TcxCustomGridTableView; APrevFocusedItem, ' +
+      'AFocusedItem: TcxCustomGridTableItem'; Units: 'cxGridCustomTableView'),
+    (Event: 'OnColumnSizeChanged'; Params: 'Sender: TcxGridTableView; AColumn: TcxGridColumn'; Units: 'cxGridTableView'),
+    (Event: 'OnColumnPosChanged'; Params: 'Sender: TcxGridTableView; AColumn: TcxGridColumn'; Units: 'cxGridTableView'),
+    (Event: 'OnColumnHeaderClick'; Params: 'Sender: TcxGridTableView; AColumn: TcxGridColumn'; Units: 'cxGridTableView'),
+    (Event: 'OnInitEdit'; Params: 'Sender: TcxCustomGridTableView; AItem: TcxCustomGridTableItem; AEdit: TcxCustomEdit';
+      Units: 'cxGridCustomTableView;cxEdit'),
+    (Event: 'OnCanFocusRecord'; Params: 'Sender: TcxCustomGridTableView; ARecord: TcxCustomGridRecord; var AAllow: Boolean';
+      Units: 'cxGridCustomTableView'),
+    (Event: 'OnCanSelectRecord'; Params: 'Sender: TcxCustomGridTableView; ARecord: TcxCustomGridRecord; var AAllow: Boolean';
+      Units: 'cxGridCustomTableView'),
+    (Event: 'OnCustomDrawGroupCell'; Params: 'Sender: TcxCustomGridTableView; ACanvas: TcxCanvas; ' +
+      'AViewInfo: TcxGridTableCellViewInfo; var ADone: Boolean'; Units: 'cxGridCustomTableView;cxGraphics'),
+    (Event: 'OnCustomDrawColumnHeader'; Params: 'Sender: TcxGridTableView; ACanvas: TcxCanvas; ' +
+      'AViewInfo: TcxGridColumnHeaderViewInfo; var ADone: Boolean'; Units: 'cxGridTableView;cxGraphics'),
+    (Event: 'OnEditValueChanged'; Params: 'Sender: TcxCustomGridTableView; AItem: TcxCustomGridTableItem';
+      Units: 'cxGridCustomTableView'),
+    (Event: 'OnEditChanged'; Params: 'Sender: TcxCustomGridTableView; AItem: TcxCustomGridTableItem';
+      Units: 'cxGridCustomTableView'),
+    (Event: 'OnEditing'; Params: 'Sender: TcxCustomGridTableView; AItem: TcxCustomGridTableItem; var AAllow: Boolean';
+      Units: 'cxGridCustomTableView'),
+    (Event: 'OnFilterCustomization'; Params: 'Sender: TcxCustomGridTableView; var ADone: Boolean';
+      Units: 'cxGridCustomTableView'),
+    (Event: 'OnGetStoredProperties'; Params: 'Sender: TcxCustomGridView; AProperties: TStrings';
+      Units: 'cxGridCustomView;System.Classes|Classes'),
+    (Event: 'OnGetStoredPropertyValue'; Params: 'Sender: TcxCustomGridView; const AName: string; var AValue: Variant';
+      Units: 'cxGridCustomView'),
+    (Event: 'OnSetStoredPropertyValue'; Params: 'Sender: TcxCustomGridView; const AName: string; const AValue: Variant';
+      Units: 'cxGridCustomView'));
 
 /// <summary>The entry of FR_VIEW_EVENTS for an event.</summary>
 /// <param name="pEvent">Event name (case-insensitive).</param>

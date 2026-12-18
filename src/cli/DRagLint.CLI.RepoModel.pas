@@ -25,7 +25,8 @@ function IsRepoModelSub(const pSub: string): Boolean;
 /// <param name="pJson">--json: machine-readable output (check).</param>
 /// <returns>0 = success / clean; 1 = findings (check), a missing file or a usage error.</returns>
 /// <remarks>
-/// migrate is a dry run unless `--apply` is on the command line. Not thread-safe.
+/// migrate is a dry run unless `--apply` is on the command line; check (1.70) also compares the OnCalcFields handlers of the
+/// `--dfm` files (;-separated) with the stored calc dependencies. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
 /// <para>Calls: DRagLint.CLI.RepoModel.RunCheck, DRagLint.CLI.RepoModel.RunMigrate, System.SysUtils.SameText/2, Writeln</para>
@@ -65,6 +66,17 @@ begin
       Exit(True);
 end;
 
+{ 1.70 TTSLICE2: the value after a flag, '' when the command line has none. }
+function CommandLineValue(const pFlag: string): string;
+var
+  VI: Integer;
+begin
+  Result := '';
+  for VI := 1 to ParamCount - 1 do
+    if SameText(ParamStr(VI), pFlag) then
+      Exit(ParamStr(VI + 1));
+end;
+
 function IsRepoModelSub(const pSub: string): Boolean;
 begin
   Result := MatchText(pSub, [SUB_MIGRATE, SUB_CHECK]);
@@ -101,7 +113,7 @@ var
 begin
   VConn := OpenRepository(pPath, True);
   try
-    VFindings := CheckRepository(VConn);
+    VFindings := CheckRepository(VConn, CommandLineValue('--dfm').Split([';'], TStringSplitOptions.ExcludeEmpty));
   finally
     VConn.Free;
   end;

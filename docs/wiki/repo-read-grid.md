@@ -36,8 +36,15 @@ Of a column's events only the NAMES are read here; their code is read by `repo r
 code is stored whole, as one `DL_GRID_VIEW_EVENTS` row per form, view and event. It is not split per column. Needs
 repository schema 11 (`repo migrate --apply`; on an older one a warning says so and the columns are read as before).
 
-* Read: `OnCustomDrawCell`, `OnFocusedRecordChanged`, `OnMouseDown`, `OnCellDblClick`, `OnDragDrop`, `OnDragOver`,
-  `OnStartDrag`, `OnGetDragDropText`. Any other view event is named in a warning and not stored.
+* Read (1.70): every top-level view event a form of the Micronite or the ORM3 CLIENT project assigns (survey 2026-12-18),
+  34 events: `OnCustomDrawCell`, `OnFocusedRecordChanged`, `OnMouseDown`, `OnCellDblClick`, `OnDragDrop`, `OnDragOver`,
+  `OnStartDrag`, `OnGetDragDropText` (1.69) and `OnKeyDown`, `OnKeyUp`, `OnKeyPress`, `OnMouseUp`, `OnMouseMove`,
+  `OnMouseEnter`, `OnDblClick`, `OnEndDrag`, `OnCellClick`, `OnSelectionChanged`, `OnFocusedItemChanged`,
+  `OnColumnSizeChanged`, `OnColumnPosChanged`, `OnColumnHeaderClick`, `OnInitEdit`, `OnCanFocusRecord`, `OnCanSelectRecord`,
+  `OnCustomDrawGroupCell`, `OnCustomDrawColumnHeader`, `OnEditValueChanged`, `OnEditChanged`, `OnEditing`,
+  `OnFilterCustomization`, `OnGetStoredProperties`, `OnGetStoredPropertyValue`, `OnSetStoredPropertyValue`. `repo gen-events`
+  writes each back with the parameters of its event type. Any other view event is named in a warning and not stored. A
+  nested event of the view (`DataController.OnCompare`, `Styles.OnGetContentStyle`, ...) is not read yet.
 * The code comes from `--unit`, by default the `.pas` beside the DFM. `EVENT_CODE` holds the statements between `begin` and
   `end` word for word, comments included, with the local variables and constants the code uses as inline declarations in
   front. There are no field macros: the code belongs to its form. A parameter the handler names in its own way gets the name of the
