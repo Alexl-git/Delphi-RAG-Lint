@@ -1,0 +1,8 @@
+fixture indexed	static+runtime	1	
+writer emitted <seealso> crefs	static+runtime	1	
+seealso lines stripped	static+runtime	1	
+checker reports the drift	static+runtime	1	
+repairer plans a fix for what the checker reported	static+runtime	1	
+the repair converges: doc-drift reaches 0	static+runtime	1	
+the repair restored the <seealso> crefs	static+runtime	1	
+second pass is a no-op	static+runtime	1	

@@ -1,0 +1,13 @@
+setup: both indexes built	static+runtime	1	
+setup: B does NOT hold uTypes (so it cannot type V)	static+runtime	1	
+setup: A DOES hold uTypes.TAlias	static+runtime	1	
+CONTROL-B B renders the caller with the uncertainty marker	static+runtime	1	
+CONTROL-A A sees the upgrade as drift	static+runtime	1	
+CONTROL-A A wrote the caller CERTAIN	static+runtime	1	
+CONTROL-A exactly one entry for the caller (one identity)	static+runtime	1	
+CASE-B B leaves A's tagged entry alone (own-tag bookkeeping is not drift)	static+runtime	1	
+CASE-B ...and KEPT it certain (no downgrade to ?)	static+runtime	1	
+CASE-B B reports no drift after its adoption	static+runtime	1	
+CONVERGE round <*> A then B: byte-identical	static+runtime	2	
+CONVERGE round <*> A reports 0, B reports 0	static+runtime	2	
+the file is still 7-bit ASCII with CRLF	static+runtime	1	

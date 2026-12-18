@@ -1,0 +1,15 @@
+K1: document --apply exits 0 on every cycle	static+runtime	1	
+K1: POSITIVE CONTROL -- the block is still there and was written by the engine	static+runtime	1	
+K1: EVERY /// line of the block sits at exactly two spaces	static+runtime	1	
+K1: cycles 2 and 3 are edits=0 and byte-identical to cycle 1	static+runtime	1	
+K1: lint --rule doc-engine-refresh reports 0	static+runtime	1	
+K2: a mixed-indent block lands at the DECLARATION indent (four spaces)	static+runtime	1	
+K2: the next cycle is a no-op	static+runtime	1	
+K3: POSITIVE CONTROL -- the block is wrapped over several lines	static+runtime	1	
+K3: EVERY /// line keeps two spaces	static+runtime	1	
+K3: every physical line (kept indent included) is <= <*>	static+runtime	1	
+K3: lint --rule doc-engine-refresh reports 0	static+runtime	1	
+K3: a second document --apply is a no-op	static+runtime	1	
+K4: doc-drift over a LOCKED source file ends cleanly (exit 0, 1 or the engine error 3)	static+runtime	1	
+K4: ...with no unhandled exception text	static+runtime	1	
+K4b: doc-drift over a VANISHED source file ends cleanly	static+runtime	1	

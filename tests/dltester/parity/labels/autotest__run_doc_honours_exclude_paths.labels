@@ -1,0 +1,8 @@
+uVendor is indexed (so excluding it is a real decision)	static+runtime	1	
+document --project: vendored file byte-identical	static+runtime	1	
+document --project: says so, rather than dropping it silently	static+runtime	1	
+document --unit: vendored file byte-identical (bypasses AggregateOverFiles)	static+runtime	1	
+document --unit: names the skipped file	static+runtime	1	
+document-all: vendored file byte-identical	static+runtime	1	
+--document-third-party still does NOT defeat exclude_paths	static+runtime	1	
+uApp.pas received engine output (the documenter is actually working)	static+runtime	1	

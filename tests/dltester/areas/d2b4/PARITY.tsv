@@ -53,3 +53,27 @@ autotest__run_docs_manifest_roundtrip	cap=2: keeps first two cases (True, False)
 autotest__run_docs_manifest_roundtrip	cap=2: drops third case (rlines is absent from the tag)	TDLD2b4DocsManifestRoundtripTest.CapDropsThird	exe	check-for-check
 autotest__run_docs_manifest_roundtrip	cap=2 <returns> DIFFERS from uncapped baseline (proves the manifest wire works, not a coincidence)	TDLD2b4DocsManifestRoundtripTest.CapDiffersFromBaseline	exe	check-for-check
 autotest__run_docs_manifest_roundtrip	unrelated settings.sizeGuardMB key did not prevent docs.max_return_cases from being read (still capped, not defaulted to 20)	TDLD2b4DocsManifestRoundtripTest.UnrelatedKeyHarmless	exe	check-for-check
+autotest__run_doc_no_self_usedin	document --qname exit 0	TDLD2b4DocNoSelfUsedinTest.S1ExitZero	exe	check-for-check
+autotest__run_doc_no_self_usedin	TSelfOnly: NO managed block at all (self-only, no genuine facts)	TDLD2b4DocNoSelfUsedinTest.S1NoManagedBlock	exe	check-for-check
+autotest__run_doc_no_self_usedin	TSelfOnly: no "Used in units:" line	TDLD2b4DocNoSelfUsedinTest.S1NoUsedInUnits	exe	check-for-check
+autotest__run_doc_no_self_usedin	TSelfOnly: no reference line under EITHER label ("Called from:" / "Used by:")	TDLD2b4DocNoSelfUsedinTest.S1NoReferenceLine	exe	check-for-check
+autotest__run_doc_no_self_usedin	document --qname exit 0	TDLD2b4DocNoSelfUsedinTest.S2ExitZero	exe	check-for-check
+autotest__run_doc_no_self_usedin	TShared: HAS a managed block (genuine external use)	TDLD2b4DocNoSelfUsedinTest.S2HasManagedBlock	exe	check-for-check
+autotest__run_doc_no_self_usedin	TShared: "Used in units:" line present	TDLD2b4DocNoSelfUsedinTest.S2UsedInUnitsPresent	exe	check-for-check
+autotest__run_doc_no_self_usedin	TShared: "Used in units:" names uConsumerType (genuine cross-unit use kept)	TDLD2b4DocNoSelfUsedinTest.S2NamesConsumer	exe	check-for-check
+autotest__run_doc_no_self_usedin	TShared: "Used in units:" does NOT name uSharedType (own unit, self-ref only, excluded)	TDLD2b4DocNoSelfUsedinTest.S2NotOwnUnit	exe	check-for-check
+autotest__run_doc_no_todo	ZERO "TODO" occurrences anywhere in the file	TDLD2b4DocNoTodoTest.AZeroTodo	exe	check-for-check
+autotest__run_doc_no_todo	T3: NO <summary> tag at all (nothing to say)	TDLD2b4DocNoTodoTest.ANoSummaryTag	exe	check-for-check
+autotest__run_doc_no_todo	v(PHASE A3): exactly ONE <param name="AWidth"> tag, carrying its TYPE	TDLD2b4DocNoTodoTest.AParamTagWithType	exe	check-for-check
+autotest__run_doc_no_todo	exactly one <returns> tag	TDLD2b4DocNoTodoTest.AOneReturnsTag	exe	check-for-check
+autotest__run_doc_no_todo	<returns> carries the marker then the mined Observed fact, no TODO prefix	TDLD2b4DocNoTodoTest.AReturnsObserved	exe	check-for-check
+autotest__run_doc_no_todo	managed facts fence present	TDLD2b4DocNoTodoTest.AFactsFence	exe	check-for-check
+autotest__run_doc_no_todo	facts: Called from: uNoTodo.UseGrab present	TDLD2b4DocNoTodoTest.ACalledFrom	exe	check-for-check
+autotest__run_doc_no_todo	run2: action=unchanged	TDLD2b4DocNoTodoTest.BRun2Unchanged	exe	check-for-check
+autotest__run_doc_no_todo	run2: edits=0	TDLD2b4DocNoTodoTest.BRun2NoEdits	exe	check-for-check
+autotest__run_doc_no_todo	apply is idempotent (byte-identical)	TDLD2b4DocNoTodoTest.BIdempotent	exe	check-for-check
+autotest__run_doc_no_todo	still ZERO "TODO" after the idempotent 2nd apply	TDLD2b4DocNoTodoTest.BStillZeroTodo	exe	check-for-check
+autotest__run_doc_no_todo	legacy cleanup: ZERO "TODO" occurrences after re-run	TDLD2b4DocNoTodoTest.CZeroTodo	exe	check-for-check
+autotest__run_doc_no_todo	T3: legacy cleanup -- <summary> self-heals to NO tag at all (nothing to say)	TDLD2b4DocNoTodoTest.CSummaryGone	exe	check-for-check
+autotest__run_doc_no_todo	legacy cleanup: <returns> regenerated to marker + fresh Observed (stale text dropped)	TDLD2b4DocNoTodoTest.CReturnsRegenerated	exe	check-for-check
+autotest__run_doc_no_todo	legacy cleanup: facts fence refreshed with real Called from:	TDLD2b4DocNoTodoTest.CFactsRefreshed	exe	check-for-check

@@ -1,5 +1,5 @@
-run_doc_no_self_usedin.ps1 -> DLT.D2b4.DocNoSelfUsedin
-run_doc_no_todo.ps1 -> DLT.D2b4.DocNoTodo
+run_doc_no_self_usedin.ps1 -> DLT.D2b4.DocNoSelfUsedin DELETED 1.70 TESTCONVAO (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 9)
+run_doc_no_todo.ps1 -> DLT.D2b4.DocNoTodo DELETED 1.70 TESTCONVAO (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 11 of 15)
 run_doc_orphan_param_keeps_bytes.ps1 -> DLT.D2b4.DocOrphanParamKeepsBytes
 run_doc_overload_idempotent.ps1 -> DLT.D2b4.DocOverloadIdempotent
 run_doc_overload_impl_attach.ps1 -> DLT.D2b4.DocOverloadImplAttach

@@ -1,0 +1,8 @@
+document --qname exit 0	static+runtime	1	
+TThing class decl found	static+runtime	1	
+TThing has a managed block (AUTO_BEGIN)	static+runtime	1	
+TThing has a "Used by:" line (a class is USED, not called -- v(ADP3 T4))	static+runtime	1	
+Used by: names UseThing (real external caller kept)	static+runtime	1	
+Used by: does NOT name TThing.Add (own method, self-reference excluded)	static+runtime	1	
+Used by: includes the unit-scope GThing reference (NULL-enclosing ref kept, not dropped)	static+runtime	1	
+TThing has NO "Called from:" line (v(ADP3 T4) relabel -- a class is never a call target)	static+runtime	1	
