@@ -2125,8 +2125,7 @@ begin
     SetLength(AModel.DocLines, JDocLines.Count);
     for i:= 0 to JDocLines.Count - 1 do
     begin
-      if JDocLines.Items[i] is TJSONString then AModel.DocLines[i]:= (JDocLines.Items[i] as TJSONString).Value
-      else AModel.DocLines[i]:= JDocLines.Items[i].Value;
+      AModel.DocLines[i]:= if JDocLines.Items[i] is TJSONString then (JDocLines.Items[i] as TJSONString).Value else JDocLines.Items[i].Value;
     end;
   end;
 
