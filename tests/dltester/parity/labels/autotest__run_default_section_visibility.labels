@@ -1,0 +1,5 @@
+index exits 0	static+runtime	1	
+<*> is indexed	static	1	SKIP-ARM not printed in the seed run
+<*> has a 'vis_explicit' field	static+runtime	6	
+<*> vis_explicit = <*>	static+runtime	6	
+<*> modifiers is still '<*>'	static+runtime	6	

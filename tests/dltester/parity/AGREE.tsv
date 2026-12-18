@@ -802,3 +802,13 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_cyclefix_withself	e8ec05f98	PASS	PASS	exe
+autotest__run_dc_fp_152b	e8ec05f98	PASS	PASS	exe
+autotest__run_dead_store_overwritten_in_try	e8ec05f98	PASS	PASS	exe
+autotest__run_deep_nesting_else_forms	e8ec05f98	PASS	PASS	exe
+autotest__run_defasgn_gen_memo	e8ec05f98	PASS	PASS	exe
+autotest__run_default_section_visibility	e8ec05f98	PASS	PASS	exe
+autotest__run_deps_report	e8ec05f98	PASS	PASS	exe
+autotest__run_deref_call_receiver_refs	e8ec05f98	PASS	PASS	exe
+autotest__run_cycles_plan_partb_speed	e8ec05f98	PASS	PASS	exe
+autotest__run_deep_expr_stack	e8ec05f98	PASS	PASS	exe

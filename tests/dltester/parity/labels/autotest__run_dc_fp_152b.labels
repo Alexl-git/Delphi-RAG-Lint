@@ -1,0 +1,8 @@
+<*> fixture has markers	static	1	SKIP-ARM not printed in the seed run
+<*> <*> fires	static+runtime	5	
+<*> <*> stays silent	static+runtime	10	
+A	static	1	SKIP-ARM not printed in the seed run
+B index exits 0	static+runtime	1	
+B lint-all produced findings (rule ran)	static+runtime	1	
+B	static	1	SKIP-ARM not printed in the seed run
+C	static	1	SKIP-ARM not printed in the seed run

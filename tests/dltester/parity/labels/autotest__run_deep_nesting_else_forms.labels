@@ -1,0 +1,5 @@
+six plain ifs report 6 deep	static+runtime	1	
+seven plain ifs report 7 deep	static+runtime	1	
+six ifs ending in an if-with-else ALSO report 6 deep	static+runtime	1	
+the else form is not scored lower than the plain form	static+runtime	1	
+an 8-long else-if chain is NOT reported as deep nesting	static+runtime	1	

@@ -28,8 +28,6 @@ type
     [SetupFixture] procedure SetupFixture;
     /// <summary>Drops the scratch folder.</summary>
     [TearDownFixture] procedure TearDownFixture;
-    /// <summary>The five routine anchors are distinct (the attribution is meaningful).</summary>
-    [Test] procedure AnchorsDistinct;
     /// <summary>OverwrittenInTryExcept: the pre-try store is NOT reported.</summary>
     [Test] procedure ShapeFSilent;
     /// <summary>TryFinallyTwin: the finally twin STILL fires (shape F is except-only).</summary>
@@ -40,6 +38,8 @@ type
     [Test] procedure HandlerContinuesFires;
     /// <summary>GenuineDead: an ordinary dead store STILL fires.</summary>
     [Test] procedure GenuineDeadFires;
+    /// <summary>The five routine anchors are distinct (the attribution is meaningful).</summary>
+    [Test] procedure AnchorsDistinct;
   end;
 
 implementation

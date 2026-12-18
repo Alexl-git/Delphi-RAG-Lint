@@ -1,0 +1,1 @@
+TDLT4e7CyclefixWithselfTest.TT4e7CyclefixWithselfCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [s0 the stub library was indexed failed: exit=1] (11 of 13 cases of the fixture red)

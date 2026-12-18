@@ -1,0 +1,14 @@
+s0 the stub library was indexed	static+runtime	1	
+a0 indexed	static+runtime	1	
+a1 plan exit 0	static+runtime	1	
+a2 no with-member refusal	static+runtime	1	
+a3 cut by member hand-over	static+runtime	1	
+a4 Self.Name (an uncarried ancestor member, qualified) proceeds too	static+runtime	1	
+b0 indexed	static+runtime	1	
+b1 refused: with-member naming Ping	static+runtime	1	
+b2 not cut by member hand-over	static+runtime	1	
+c0 indexed	static+runtime	1	
+c1 --fix --apply exit 0 (compile gate passed)	static+runtime	1	
+c2 re-indexed: No circular unit dependencies found.	static+runtime	1	
+c3 the program still prints the consumer's InBuf	static+runtime	1	
+c3 the compile gate left a built program to run	static	1	SKIP-ARM not printed in the seed run

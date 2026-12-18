@@ -1,0 +1,7 @@
+index	static+runtime	1	
+positive control F().L (G6) has one row	static+runtime	1	
+F()^.M emits one member-access	static+runtime	1	
+G(1, 2)^.N emits one member-access	static+runtime	1	
+PRec(P)^.K emits one member-access (G5 rung)	static+runtime	1	
+no duplicate rows (4 total)	static+runtime	1	
+receiver text keeps the deref	static+runtime	1	

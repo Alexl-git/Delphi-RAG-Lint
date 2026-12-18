@@ -1,0 +1,14 @@
+autotest__run_cyclefix_withself	s0 the stub library was indexed	TDLT4e7CyclefixWithselfTest.TT4e7CyclefixWithselfCheck	exe	check-for-check
+autotest__run_cyclefix_withself	a0 indexed	TDLT4e7CyclefixWithselfTest.TT4e7CyclefixWithselfCheck	exe	check-for-check
+autotest__run_cyclefix_withself	a1 plan exit 0	TDLT4e7CyclefixWithselfTest.TT4e7CyclefixWithselfCheck	exe	check-for-check
+autotest__run_cyclefix_withself	a2 no with-member refusal	TDLT4e7CyclefixWithselfTest.TT4e7CyclefixWithselfCheck	exe	check-for-check
+autotest__run_cyclefix_withself	a3 cut by member hand-over	TDLT4e7CyclefixWithselfTest.TT4e7CyclefixWithselfCheck	exe	check-for-check
+autotest__run_cyclefix_withself	a4 Self.Name (an uncarried ancestor member, qualified) proceeds too	TDLT4e7CyclefixWithselfTest.TT4e7CyclefixWithselfCheck	exe	check-for-check
+autotest__run_cyclefix_withself	b0 indexed	TDLT4e7CyclefixWithselfTest.TT4e7CyclefixWithselfCheck	exe	check-for-check
+autotest__run_cyclefix_withself	b1 refused: with-member naming Ping	TDLT4e7CyclefixWithselfTest.TT4e7CyclefixWithselfCheck	exe	check-for-check
+autotest__run_cyclefix_withself	b2 not cut by member hand-over	TDLT4e7CyclefixWithselfTest.TT4e7CyclefixWithselfCheck	exe	check-for-check
+autotest__run_cyclefix_withself	c0 indexed	TDLT4e7CyclefixWithselfTest.TT4e7CyclefixWithselfCheck	exe	check-for-check
+autotest__run_cyclefix_withself	c1 --fix --apply exit 0 (compile gate passed)	TDLT4e7CyclefixWithselfTest.TT4e7CyclefixWithselfCheck	exe	check-for-check
+autotest__run_cyclefix_withself	c2 re-indexed: No circular unit dependencies found.	TDLT4e7CyclefixWithselfTest.TT4e7CyclefixWithselfCheck	exe	check-for-check
+autotest__run_cyclefix_withself	c3 the program still prints the consumer's InBuf	TDLT4e7CyclefixWithselfTest.TT4e7CyclefixWithselfCheck	exe	check-for-check
+autotest__run_cyclefix_withself	c3 the compile gate left a built program to run	TDLT4e7CyclefixWithselfTest.TT4e7CyclefixWithselfCheck	exe	skip-arm
