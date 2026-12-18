@@ -37,6 +37,14 @@ type
     [Test] procedure MethodsOfOneClassAreReported;
     /// <summary>A project class is not affected: the unrelated reader is still reported there.</summary>
     [Test] procedure ProjectClassKeepsTheWideWalk;
+    /// <summary>CYCLEBASE (1.70): a library object held in a unit variable is one object for every routine; an
+    /// unrelated writer and reader of that variable are reported.</summary>
+    [Test] procedure GlobalHolderIsReported;
+    /// <summary>CYCLEBASE (1.70): a library object held in a field of a project class, read through another
+    /// project object's field, is reported.</summary>
+    [Test] procedure ProjectFieldHolderIsReported;
+    /// <summary>CYCLEBASE (1.70) negative control: a held object that no writer of the source touches stays silent.</summary>
+    [Test] procedure UntouchedGlobalIsSilent;
   end;
 
 implementation
@@ -132,6 +140,21 @@ end;
 procedure TDLV170LibraryInstanceTest.ProjectClassKeepsTheWideWalk;
 begin
   AssertSink(FOwnJson, 'UNRELATED', True);
+end;
+
+procedure TDLV170LibraryInstanceTest.GlobalHolderIsReported;
+begin
+  AssertSink(FLibJson, 'GLOBAL', True);
+end;
+
+procedure TDLV170LibraryInstanceTest.ProjectFieldHolderIsReported;
+begin
+  AssertSink(FLibJson, 'FIELDCHAIN', True);
+end;
+
+procedure TDLV170LibraryInstanceTest.UntouchedGlobalIsSilent;
+begin
+  AssertSink(FLibJson, 'OTHERGLOBAL', False);
 end;
 
 initialization

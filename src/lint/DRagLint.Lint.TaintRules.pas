@@ -591,7 +591,9 @@ type
     function  IsLibFile(const APath: string): Boolean;
     function  CallersWithin(const ASyms: TArray<TSymbol>; ALevels: Integer): TArray<Int64>;
     function  MayShareObject(const AWriter, AReader: TLintLocation): Boolean;
-    function  CrossesInstances(const H: THit; const AHop: TLintLocation): Boolean;
+    function  CrossesInstances(const H: THit; const AHop: TLintLocation; const AHolders: TArray<string>): Boolean;
+    function  HolderNames(const X: TSymbol; const AReceiver: string): TArray<string>;
+    function  WriterTouches(const AWriter: TLintLocation; const ANames: TArray<string>): Boolean;
     procedure LoadInstances(const X: TSymbol);
     function  FreshReceiverSet(const X: TSymbol; ALine, ACol: Integer; out ASet: string): Boolean;
     function  InstanceFiltered(const X, T: TSymbol; const ARow: TDataFlowRow; const ASub: TSummary): TSummary;
@@ -640,7 +642,8 @@ type
                         AWeak: Boolean): THit;
     procedure AddHit(var AAcc: TSummary; const AHit: THit);
     procedure Merge(var AAcc: TSummary; const AAdd: TSummary; AWithParams: Boolean);
-    procedure MergeHop(var AAcc: TSummary; const AAdd: TSummary; const AHop: TLintLocation; AWeak: Boolean; AFieldInc: Integer);
+    procedure MergeHop(var AAcc: TSummary; const AAdd: TSummary; const AHop: TLintLocation; AWeak: Boolean; AFieldInc: Integer;
+                       const AHolders: TArray<string> = nil);
     procedure AddParam(var AAcc: TSummary; AIdx: Integer);
     function  DepthCapped(const AWhere: string): Boolean;
     function  Enter(const AKey: string; out ASum: TSummary; out AStartCycles: Integer): Boolean;
@@ -2302,8 +2305,9 @@ end;
   code at AHop. Such a field (TJSONString.FValue, TDictionary.FItems) is shared by every user of the class, and the
   field walk does not tell instances apart, so one tainted string object used to taint every reader in the program.
   The hit is kept only when the routine that handed the value to the library and the routine that reads it back may
-  hold the same object (MayShareObject). Fields of project classes keep the wide walk. }
-function TTaintWalker.CrossesInstances(const H: THit; const AHop: TLintLocation): Boolean;
+  hold the same object (MayShareObject), or when the reader's receiver is a long-lived holder (HolderNames) that the
+  writer names too (WriterTouches, CYCLEBASE 1.70). Fields of project classes keep the wide walk. }
+function TTaintWalker.CrossesInstances(const H: THit; const AHop: TLintLocation; const AHolders: TArray<string>): Boolean;
 const
   NOTE_FIELD = 'via field ';
 begin
@@ -2316,18 +2320,71 @@ begin
     Field:= Field or StartsText(NOTE_FIELD, H.Path[I].Note);
     Dec(I);
   end;
-  Result:= Field and (I >= 0) and not MayShareObject(H.Path[I], AHop);
+  Result:= Field and (I >= 0) and not MayShareObject(H.Path[I], AHop) and not WriterTouches(H.Path[I], AHolders);
+end;
+
+{ CYCLEBASE 1.70: the names along the receiver AReceiver of a call in routine X when its root is a long-lived holder:
+  a unit-level variable, or a field of X's (project) class or an ancestor. Such a holder is the SAME object for every
+  routine that names it, whatever the call graph. A local, a parameter or an unknown root gives nil. Self. is skipped. }
+function TTaintWalker.HolderNames(const X: TSymbol; const AReceiver: string): TArray<string>;
+const
+  SELF_PREFIX = 'self.';
+begin
+  Result:= nil;
+  var Recv: string:= AReceiver;
+  if StartsText(SELF_PREFIX, Recv) then Delete(Recv, 1, Length(SELF_PREFIX));
+  var Segs: TArray<string>:= nil;
+  for var Part: string in Recv.Split(['.']) do
+  begin
+    var Cut: Integer:= Part.IndexOfAny(['[', '(']);
+    var Name: string:= Trim(if Cut >= 0 then Part.Substring(0, Cut) else Part);
+    if Name <> '' then Segs:= Segs + [Name];
+  end;
+  if (Segs = nil) or (ChildNamed(STORE_PROJECT, X.Id, Segs[0]).Id > 0) then Exit;
+  var Held: Boolean:= False;
+  var P: TSymbol:= Sym(STORE_PROJECT, X.ParentId);
+  if P.Kind in [skClass, skRecord] then
+  begin
+    var C: TSymbol:= ChildNamed(STORE_PROJECT, P.Id, Segs[0]);
+    Held:= (C.Id > 0) and (C.Kind in [skField, skVarDecl]);
+    if not Held then Held:= IsInheritedField(STORE_PROJECT, X, Segs[0]);
+  end;
+  if not Held then
+    for var S: TSymbol in SymbolsNamed(STORE_PROJECT, Segs[0]) do
+      Held:= Held or ((S.Kind = skVarDecl) and (Sym(STORE_PROJECT, S.ParentId).Kind in [skUnit, skProgram, skPackage]));
+  if Held then Result:= Segs;
+end;
+
+{ CYCLEBASE 1.70: True when the project routine at AWriter names one of ANames in its data flow (as a written or read
+  variable or field, or as the root of a call receiver): it stored the value into the holder the reader reads. }
+function TTaintWalker.WriterTouches(const AWriter: TLintLocation; const ANames: TArray<string>): Boolean;
+const
+  SELF_PREFIX = 'self.';
+var
+  W: TArray<TSymbol>;
+begin
+  Result:= False;
+  if (ANames = nil) or not FLocSyms.TryGetValue(AWriter.Routine + '|' + AWriter.FilePath, W) then Exit;
+  for var S: TSymbol in W do
+    for var Row: TDataFlowRow in RowsOf(STORE_PROJECT, S.Id, '') do
+    begin
+      var Root: string:= Row.DstReceiver;
+      if StartsText(SELF_PREFIX, Root) then Delete(Root, 1, Length(SELF_PREFIX));
+      if Root.Contains('.') then Root:= Root.Substring(0, Root.IndexOf('.'));
+      for var N: string in ANames do
+        if SameText(N, Row.DstName) or SameText(N, Row.SrcName) or SameText(N, Root) then Exit(True);
+    end;
 end;
 
 procedure TTaintWalker.MergeHop(var AAcc: TSummary; const AAdd: TSummary; const AHop: TLintLocation;
-                                AWeak: Boolean; AFieldInc: Integer);
+                                AWeak: Boolean; AFieldInc: Integer; const AHolders: TArray<string>);
 var
   H: THit;
   C: THit;
 begin
   for H in AAdd.Hits do
   begin
-    if CrossesInstances(H, AHop) then Continue;
+    if CrossesInstances(H, AHop, AHolders) then Continue;
     C:= H;
     C.Path  := Copy(H.Path) + [AHop];
     C.Weak  := H.Weak or AWeak;
@@ -2722,6 +2779,8 @@ begin
       Weak   := Weak or ProjectHasRoutine(R.Name);
     end;
   end;
+  { CYCLEBASE 1.70: a receiver held in a unit variable or a project-class field is one object for every routine }
+  var Holders: TArray<string>:= if (AStore = STORE_PROJECT) and (R.Receiver <> '') then HolderNames(X, R.Receiver) else nil;
   for T in Targets do
   begin
     if TStore = STORE_LIB then
@@ -2739,7 +2798,7 @@ begin
       Sub:= InstanceFiltered(X, T, ARow, Sub);
     Hop:= Loc(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol,
       (if ASlot = SLOT_RESULT then 'through ' else Format('out param %d of ', [AOutIdx])) + ShortName(TStore, T));
-    MergeHop(Result, Sub, Hop, Weak, 0);
+    MergeHop(Result, Sub, Hop, Weak, 0, Holders);
     { a parameter that flows to the slot: the caller's argument, through this callee (a hop) }
     for I:= 0 to High(Sub.Params) do
     begin
@@ -2747,7 +2806,7 @@ begin
       Arg:= EvalRows(AStore, X, ArgRowsAt(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, [P]));
       { SLZ-TAINTFP: the argument lands only in fields PTags[I] of the out parameter }
       if I <= High(Sub.PTags) then Arg:= Tagged(Arg, Sub.PTags[I]);
-      MergeHop(Result, Arg, Hop, Weak, 0);
+      MergeHop(Result, Arg, Hop, Weak, 0, Holders);
       for Q in Arg.Params do AddParamTag(Result, Q, '', True);
     end;
   end;
