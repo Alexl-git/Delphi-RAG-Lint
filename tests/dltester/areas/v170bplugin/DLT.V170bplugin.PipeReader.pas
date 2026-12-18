@@ -59,7 +59,7 @@ procedure TDLV170bPipeReaderTest.AHungChildIsKilledAtTheBudget;
 begin
   var Output: string;
   var Started: UInt64:= GetTickCount64;
-  var Code: Integer:= RunCaptureStdout('powershell.exe -NoProfile -Command "Start-Sleep -Seconds 60"', Output, 1500);
+  var Code: Integer:= RunCaptureStdout('waitfor.exe /t 60 DLTV170bNeverSignalled', Output, 1500);  // a quiet child that waits 60 s (P5: twins spawn no PowerShell)
   Assert.AreEqual(PROCRUN_TIMED_OUT_EXIT_CODE, Code);
   Assert.IsTrue(GetTickCount64 - Started < 30000, 'returned long after the budget');
 end;
