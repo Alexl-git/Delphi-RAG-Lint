@@ -462,6 +462,13 @@ type
     DeclFile: Int64;
     /// <summary>See DeclFile.</summary>
     DeclLine: Integer;
+    /// <summary>1.70 EXT170-B: the whole declared type text a SELECTOR chain ended on (`TArray&lt;TFoo&gt;`), not
+    /// cut to its leaf; '' from every other rung.</summary>
+    RawText: string;
+    /// <summary>The file RawText is written in.</summary>
+    RawFile: Int64;
+    /// <summary>The scope RawText is written at.</summary>
+    RawScope: Int64;
   end;
 
   /// <summary>B9 F1 (resolver 1.20.0-alpha): the static type of one reference, one
@@ -1058,6 +1065,46 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function DecideInlineInitType(const ADecl: TSymbol): string;
+    /// <summary>1.70 EXT170-B: the type id of the value AExpr, a selector chain, at ASite.</summary>
+    /// <param name="ASite">FileId, EnclosingSymbolId, StartLine and StartCol are consulted.</param>
+    /// <param name="AExpr">A chain ParseChainInit accepted, or a prefix of one.</param>
+    /// <param name="AText">Receives the ladder's text; RawText only for a dotted chain without a call.</param>
+    /// <returns>The id, or 0. A dotted chain without a call goes through TypeOfSelectorChain, because the ladder
+    /// falls back to reading the LAST segment as a type name.</returns>
+    function ChainValueType(const ASite: TReference; const AExpr: string; out AText: TRcvTypeText): Int64;
+    /// <summary>1.70 EXT170-B: the declared type of member AName of a type of this index, for a chain step.</summary>
+    /// <param name="AOwnerId">The type's symbol id.</param>
+    /// <param name="AName">The member's name.</param>
+    /// <param name="AIsCall">The step has an argument list: a field or property then holds a procedural value
+    /// and declines.</param>
+    /// <param name="AFile">Receives the file the text is written in.</param>
+    /// <param name="AScope">Receives the level the text is written at.</param>
+    /// <returns>MemberResultText, and also the result of an overload set of one class whose members all write
+    /// the same type; '' otherwise.</returns>
+    function ChainMemberText(AOwnerId: Int64; const AName: string; AIsCall: Boolean; out AFile, AScope: Int64): string;
+    /// <summary>1.70 EXT170-B: the declared type text of the selector chain AExpr at ASite.</summary>
+    /// <param name="ASite">FileId, EnclosingSymbolId, StartLine and StartCol are consulted.</param>
+    /// <param name="AExpr">The chain: `A.B.C`, `A.F(x).G`, `A.B[i]`.</param>
+    /// <param name="AFile">Receives the file the text is written in.</param>
+    /// <param name="AScope">Receives the level the text is written at.</param>
+    /// <returns>The text as written there; '' when any step is not proved.</returns>
+    function ChainDeclaredText(const ASite: TReference; const AExpr: string; out AFile, AScope: Int64): string;
+    /// <summary>1.70 EXT170-B: the type `for var X in AExpr` gives X when AExpr is a class, record or interface of
+    /// this index: the Current of its own GetEnumerator, else the element of the library list it derives from.</summary>
+    /// <param name="ASite">FileId, EnclosingSymbolId, StartLine and StartCol are consulted.</param>
+    /// <param name="AExpr">The iterated chain.</param>
+    /// <param name="AFile">Receives the file the text is written in.</param>
+    /// <param name="AScope">Receives the level the text is written at.</param>
+    /// <returns>The text; '' when the type enumerates nothing this index can prove.</returns>
+    function ChainEnumeratedText(const ASite: TReference; const AExpr: string; out AFile, AScope: Int64): string;
+    /// <summary>1.70 EXT170-B: the result of a member of the LIBRARY value or type a chain's prefix names:
+    /// `TRegEx.Match(S, P)`, `A.Lines.Text`.</summary>
+    /// <param name="ASite">FileId, EnclosingSymbolId, StartLine and StartCol are consulted.</param>
+    /// <param name="AHead">The chain's first identifier.</param>
+    /// <param name="AExpr">The chain.</param>
+    /// <param name="AElement">True: the element type of the result (a for-in).</param>
+    /// <returns>The text, which names the same library type at ASite; '' otherwise.</returns>
+    function ChainLibraryText(const ASite: TReference; const AHead, AExpr: string; AElement: Boolean): string;
     /// <summary>1.43: whether AHead, the first identifier of an initializer at ASite, could be a
     /// value or a routine rather than a type or unit qualifier.</summary>
     /// <param name="ASite">FileId, EnclosingSymbolId, StartLine and StartCol are consulted.</param>
@@ -1647,7 +1694,19 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeReceiverThroughWith"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function LibraryFunctionResultText(const ASite: TReference; const AName: string): string;    /// <summary>1.43 (recv2): whether a routine enclosing ASite declares AName itself.</summary>
+    function LibraryFunctionResultText(const ASite: TReference; const AName: string): string;
+    /// <summary>1.70 L-OPAQUE-a2: the type text of `AHead.AMember` / `AHead.AMember(..)` where AHead is a value
+    /// declared with a LIBRARY or built-in type (`pText.Trim`, `pMaker.Build`).</summary>
+    /// <param name="ASite">FileId, EnclosingSymbolId, StartLine and StartCol are consulted.</param>
+    /// <param name="AHead">The value's bare name.</param>
+    /// <param name="AChain">Everything before the member, as written: only a one-name chain (AHead) is read.</param>
+    /// <param name="AMember">The member read or called; empty answers empty.</param>
+    /// <param name="AElement">True for the element a for-in over the result yields.</param>
+    /// <returns>TLibraryOracle.MemberResultText's answer; empty when AHead is a with member or no such value, its
+    /// type is generic, a project type or not the same type at the site, or a project helper in scope declares
+    /// AMember.</returns>
+    function LibraryMemberResultText(const ASite: TReference; const AHead, AChain, AMember: string; AElement: Boolean): string;
+    /// <summary>1.43 (recv2): whether a routine enclosing ASite declares AName itself.</summary>
     /// <param name="ASite">FileId, EnclosingSymbolId, StartLine and StartCol are consulted.</param>
     /// <param name="AName">The identifier.</param>
     /// <returns>True for a local, parameter, local const or type, or nested routine of the name.</returns>
@@ -2112,6 +2171,8 @@ type
     /// (IsSystemBuiltinTypeName: Pointer, Integer, Cardinal, ...) never answers a GENERIC type of that
     /// name -- Spring4D's `Pointer&lt;T&gt;` is not the built-in Pointer; Delphi tells them apart by arity.
     /// With no non-generic candidate left the text answers 0, like any built-in.
+    /// 1.70 K2: a built-in no visible unit redeclares answers System's own declaration or 0, never the one type
+    /// of that name in a unit ADeclFileId does not use.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.ProjectResultTypes (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DeclaredTypeId (DRagLint.Index.CallResolver.pas) (+25 more)</para>
     /// <para>Calls: ChangeFileExt, ChildrenOf, Copy, Default, DRagLint.Index.CallResolver.IsSystemBuiltinTypeName, DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.CopyArityMismatch, DRagLint.Index.CallResolver.TCallResolver.ProfBegin, DRagLint.Index.CallResolver.TCallResolver.ProfEnd, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol.FullDeclOverForward (+16 more)</para>
@@ -2126,6 +2187,23 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveTypeNameToSymbol(const ATypeText: string; ADeclFileId: Int64; AGenericHead: Boolean = False): Int64;
+    /// <summary>1.70 K2: True when the symbol is a top-level declaration of the unit System, which every unit uses
+    /// without naming it.</summary>
+    /// <param name="AId">A symbol id of this index.</param>
+    /// <returns>False for a nested declaration and for any other unit.</returns>
+    function InSystemUnit(AId: Int64): Boolean;
+    /// <summary>1.70 K2: the one candidate the unit System declares.</summary>
+    /// <param name="ACands">The type candidates of one name; must not be nil.</param>
+    /// <returns>Its symbol id; 0 when System declares none of them or more than one.</returns>
+    function SystemDeclOf(ACands: TList<TSymbol>): Int64;
+    /// <summary>1.70 K3: the type a hard cast PInt64(X) names, when the calling unit can see it.</summary>
+    /// <param name="ACallRef">The bare call ref; FileId and NameText are consulted.</param>
+    /// <returns>ResolveTypeNameToSymbol's answer when that type is declared in the calling unit, in a unit it
+    /// uses or in System; 0 otherwise.</returns>
+    /// <remarks>A cast writes the type's name at the site, so the one global match ResolveTypeNameToSymbol falls
+    /// back to is always wrong here: PInt64(X) in System.Variants bound Spring.PInt64 and wrote a false
+    /// init_deps row.</remarks>
+    function VisibleCastType(const ACallRef: TReference): Int64;
     /// <summary>B9 F1: the static type a reference to ATarget has. Memoised on the
     /// target. Via = '' when it has none (a procedure, a type name).</summary>
     /// <param name="ATarget">The symbol the reference is bound to.</param>
@@ -6528,15 +6606,53 @@ end;
   one IS a System generic. }
 function IsSystemBuiltinTypeName(const ALowerName: string): Boolean;
 const
-  SYSTEM_TYPES: array[0..59] of string = ('pointer', 'integer', 'cardinal', 'shortint', 'smallint', 'longint',
+  SYSTEM_TYPES: array[0..104] of string = ('pointer', 'integer', 'cardinal', 'shortint', 'smallint', 'longint',
     'int64', 'uint64', 'byte', 'word', 'longword', 'fixedint', 'fixeduint', 'nativeint', 'nativeuint', 'int8',
     'int16', 'int32', 'uint8', 'uint16', 'uint32', 'intptr', 'uintptr', 'boolean', 'bytebool', 'wordbool',
     'longbool', 'char', 'ansichar', 'widechar', 'ucs2char', 'ucs4char', 'string', 'ansistring', 'widestring',
     'unicodestring', 'shortstring', 'rawbytestring', 'utf8string', 'real', 'real48', 'single', 'double',
     'extended', 'currency', 'comp', 'variant', 'olevariant', 'pchar', 'pansichar', 'pwidechar', 'tobject',
-    'tclass', 'iinterface', 'iunknown', 'idispatch', 'tguid', 'tdatetime', 'hresult', 'text');
+    'tclass', 'iinterface', 'iunknown', 'idispatch', 'tguid', 'tdatetime', 'hresult', 'text',
+    { 1.70 K2 / K3: the pointer types System declares }
+    'pansistring', 'pboolean', 'pbyte', 'pcardinal', 'pcurrency', 'pdate', 'pdatetime', 'pdouble', 'pextended',
+    'pfixedint', 'pfixeduint', 'pguid', 'pint16', 'pint32', 'pint64', 'pinteger', 'pinterface', 'pintptr',
+    'plongbool', 'plongint', 'plongword', 'pnativeint', 'pnativeuint', 'polevariant', 'ppansichar', 'ppchar',
+    'ppointer', 'ppwidechar', 'prawbytestring', 'pshortint', 'pshortstring', 'psingle', 'psmallint', 'pstring',
+    'puint16', 'puint32', 'puint64', 'puintptr', 'punicodestring', 'punknown', 'putf8string', 'pvariant',
+    'pwidestring', 'pword', 'pwordbool');
 begin
   Result:= IndexStr(ALowerName, SYSTEM_TYPES) >= 0;
+end;
+
+const
+  SYSTEM_UNIT = 'System'; { used implicitly by every unit, so never in a uses clause }
+
+function TCallResolver.InSystemUnit(AId: Int64): Boolean;
+begin
+  var S: TSymbol:= SymbolById(AId);
+  Result:= SameText(S.QualifiedName, SYSTEM_UNIT + '.' + S.Name);
+end;
+
+function TCallResolver.SystemDeclOf(ACands: TList<TSymbol>): Int64;
+begin
+  Result:= 0;
+  var Hits: Integer:= 0;
+  for var C: TSymbol in ACands do
+    if InSystemUnit(C.Id) then
+    begin
+      Inc(Hits);
+      Result:= C.Id;
+    end;
+  if Hits <> 1 then Result:= 0;
+end;
+
+function TCallResolver.VisibleCastType(const ACallRef: TReference): Int64;
+begin
+  Result:= ResolveTypeNameToSymbol(ACallRef.NameText, ACallRef.FileId);
+  if Result <= 0 then Exit;
+  var DeclFile: Int64:= SymbolById(Result).FileId;
+  if not (DeclInRefUnit(DeclFile, ACallRef.FileId) or CandInScope(ACallRef.FileId, DeclFile) or InSystemUnit(Result)) then
+    Result:= 0;
 end;
 
 function TCallResolver.ResolveTypeNameToSymbol(const ATypeText: string; ADeclFileId: Int64; AGenericHead: Boolean): Int64;  // dl:ok boolean-flag-parameter@eedf -- REVIEWED 2026-12-06 PTR167: AGenericHead tells a head the caller stripped from a generic text (OwnIndexedElementText, the generic-alias head in BindExternally) from a text as written -- the same site-genericity fact FullDeclOverForward / CopyArityMismatch take; a split would copy the 170-line resolution body or need the same flag inside
@@ -6708,6 +6824,11 @@ begin
       Inc(InScopeCount);
       if InScopeIdx < 0 then InScopeIdx:= ci;
     end;
+  { 1.70 K2: a System built-in no visible unit redeclares is the built-in -- never the one type of that name in a
+    unit this file does not use (AdISapi.LongWord). System is used implicitly, so its own declaration still answers. }
+  var SystemQual: Boolean:= (Qual = '') or SameText(Qual, SYSTEM_UNIT);
+  if (InScopeCount = 0) and (LtPos = 0) and SystemQual and not AGenericHead and IsSystemBuiltinTypeName(LowerCase(N)) then
+    Exit(SystemDeclOf(Cands));
   // Resolve only when unambiguous (mirrors ResolveAncestry's FP policy):
   //   exactly one in-scope candidate, OR (none in scope) a single global def.
   if InScopeCount = 1 then
@@ -10493,8 +10614,13 @@ begin
   end;
   Result:= if Ok then CurrentTypeId else 0;
   if Ok then
+  begin
     AText.Text:= if TypeText <> '' then NormalizeTypeLeaf(TypeText)
                  else if TypeId > 0 then SymbolById(TypeId).Name else '';
+    AText.RawText := TypeText;
+    AText.RawFile := TextFile;
+    AText.RawScope:= TextScope;
+  end;
   finally
     ProfEnd(cpsTypeOfSelectorChain, PfMark);
   end;
@@ -11707,7 +11833,7 @@ begin
   if RoutineDeclaresName(ACallRef, ACallRef.NameText) then Exit;
   if EnclosingClassChainDeclares(ACallRef.EnclosingSymbolId, ACallRef.NameText, ClassId) then Exit;
   if WithScopeAt(ACallRef, ACallRef.StartLine, ACallRef.StartCol, ACallRef.NameText, WithType, WithKind) <> wvNone then Exit;
-  var TypeId: Int64:= ResolveTypeNameToSymbol(ACallRef.NameText, ACallRef.FileId);
+  var TypeId: Int64:= VisibleCastType(ACallRef);
   if TypeId <= 0 then Exit;
   var TypeSym: TSymbol:= SymbolById(TypeId);
   { Another routine's local type is out of scope here (LocalCastTypeAt owns the in-scope ones). }
@@ -13291,7 +13417,215 @@ begin
   end;
 end;
 
-function TCallResolver.DecideInlineInitType(const ADecl: TSymbol): string;  // dl:ok too-many-exit-points@9aa0, cyclomatic-complexity@b1a2 -- one Exit per initializer form (for-in, as, index, call), each a decision with its own result (REVIEWED 2026-12-13 L-OPAQUE-REST: +1 Exit for the parenless project-function form)
+{ 1.70 EXT170-B: `Name := Chain` (AForIn: `Name in Chain do`) at ADecl, where Chain is ONE selector chain -- an
+  identifier, then `.Name`, `(..)`, `[..]` or `^` steps -- up to the end of the expression. Any operator, an
+  if-expression, `as`, a generic argument list or a comment inside makes it False: the chain is then not the whole
+  value. AExpr is the source text on one line, AHead its first identifier. }
+function ParseChainInit(ALines: TStringList; const ADecl: TSymbol; AForIn: Boolean; out AExpr, AHead: string;
+  out ALine, ACol: Integer): Boolean;
+const
+  MAX_INIT_LINES = 16;
+  VALUE_TOK = 2;     // name, := or in, value...
+  NOT_A_HEAD = '|if|not|inherited|nil|function|procedure|';
+var
+  Toks : TArray<TCodeTok>;
+  Parts: TArray<string>  ;
+begin
+  Result:= False;
+  AExpr := '';
+  AHead := '';
+  ALine := 0;
+  ACol  := 0;
+  Toks  := CodeTokens(ALines, ADecl.StartLine, ADecl.StartCol, Min(ADecl.StartLine + MAX_INIT_LINES, ALines.Count), MaxInt);
+  if (Length(Toks) <= VALUE_TOK + 1) or (Toks[0].Text <> LowerCase(ADecl.Name)) or (Toks[1].Text <> (if AForIn then 'in' else ':='))
+     or not IsIdentStart(Toks[VALUE_TOK].Text[1]) or NOT_A_HEAD.Contains('|' + Toks[VALUE_TOK].Text + '|') then Exit;
+  var I: Integer:= VALUE_TOK + 1;
+  var Depth: Integer:= 0;
+  var AfterDot: Boolean:= False;
+  var InChain: Boolean:= True;
+  while InChain and (I <= High(Toks)) do
+  begin
+    var Tok: string:= Toks[I].Text;
+    if (Tok = '(') or (Tok = '[') then Inc(Depth)
+    else if (Tok = ')') or (Tok = ']') then Dec(Depth)
+    else if Depth = 0 then
+    begin
+      InChain := if AfterDot then IsIdentStart(Tok[1]) else (Tok = '.') or (Tok = '^');
+      AfterDot:= InChain and (Tok = '.');
+    end;
+    if Depth < 0 then Exit;
+    if InChain then Inc(I);
+  end;
+  if InChain or (Depth <> 0) or (I > High(Toks)) then Exit;
+  if not (if AForIn then Toks[I].Text = 'do' else INLINE_INIT_END.Contains('|' + Toks[I].Text + '|')) then Exit;
+  for var Ln: Integer:= Toks[VALUE_TOK].Line to Toks[I].Line do
+  begin
+    var FromCol: Integer:= if Ln = Toks[VALUE_TOK].Line then Toks[VALUE_TOK].Col else 1;
+    var ToCol: Integer:= if Ln = Toks[I].Line then Toks[I].Col else MaxInt;
+    Parts:= Parts + [Trim(Copy(ALines[Ln - 1], FromCol, ToCol - FromCol))];
+  end;
+  AExpr := Trim(string.Join(' ', Parts));
+  Result:= not (AExpr.Contains('//') or AExpr.Contains('{') or AExpr.Contains('(*') or AExpr.EndsWith('.'));
+  AHead := Copy(ALines[Toks[VALUE_TOK].Line - 1], Toks[VALUE_TOK].Col, Length(Toks[VALUE_TOK].Text));
+  ALine := Toks[VALUE_TOK].Line;
+  ACol  := Toks[VALUE_TOK].Col;
+end;
+
+{ 1.70 EXT170-B: the last segment of a chain apart from what stands before it. False for one segment or an unbalanced text. }
+function SplitLastSegment(const AExpr: string; out APrefix, ALast: string): Boolean;
+var
+  Segs    : TArray<string>;
+  HasParen: Boolean       ;
+begin
+  APrefix:= '';
+  ALast  := '';
+  Result := SplitChainSegments(AExpr, Segs, HasParen) and (Length(Segs) >= 2);
+  if not Result then Exit;
+  ALast  := Segs[High(Segs)];
+  APrefix:= string.Join('.', Segs, 0, High(Segs));
+end;
+
+{ 1.70 EXT170-B: `Name` or `Name(args)` -> the name, and whether it has an argument list; False for a subscript. }
+function ReadMemberSegment(const ASeg: string; out AName: string; out AIsCall: Boolean): Boolean;
+begin
+  var P: Integer:= 1;
+  while (P <= Length(ASeg)) and IsIdentPart(ASeg[P]) do Inc(P);
+  AName:= Copy(ASeg, 1, P - 1);
+  var Rest: string:= Trim(Copy(ASeg, P, MaxInt));
+  AIsCall:= Rest <> '';
+  Result := IsValidIdent(AName) and ((Rest = '') or IsOneParenGroup(Rest));
+end;
+
+function TCallResolver.ChainValueType(const ASite: TReference; const AExpr: string; out AText: TRcvTypeText): Int64;
+begin
+  var Dotted: Boolean:= AExpr.Contains('.') or AExpr.Contains('[') or AExpr.Contains('^');
+  Result:= if Dotted and not AExpr.Contains('(') and not AExpr.StartsWith('Self.', True)
+           then DerefPointerAlias(TypeOfSelectorChain(ASite, AExpr, AText)) else TypeReceiver(ASite, AExpr, AText);
+  if AText.Pending <> '' then Result:= 0;
+end;
+
+function TCallResolver.ChainMemberText(AOwnerId: Int64; const AName: string; AIsCall: Boolean; out AFile, AScope: Int64): string;
+var
+  Matches: TList<TSymbol>;
+begin
+  Result:= '';
+  AFile := 0;
+  AScope:= 0;
+  if (AOwnerId <= 0) or (SymbolById(AOwnerId).Kind not in TYPE_KINDS) then Exit;
+  Matches:= TList<TSymbol>.Create;
+  try
+    AddMethodsOnTypeChain(AOwnerId, AName, Matches);
+    if Matches.Count = 0 then
+    begin
+      if not AIsCall then Result:= MemberResultText(AOwnerId, AName, AFile, AScope);
+      Exit;
+    end;
+    var Text: string:= SignatureReturnType(Matches[0].Signature);
+    for var M: TSymbol in Matches do
+      if (Matches.Count > 1) and ((M.GenericParams <> '') or (M.ParentId <> Matches[0].ParentId)
+         or not SameText(SignatureReturnType(M.Signature), Text)) then Exit;
+    Result:= Text;
+    AFile := Matches[0].FileId;
+    AScope:= Matches[0].Id;
+  finally
+    Matches.Free;
+  end;
+end;
+
+function TCallResolver.ChainDeclaredText(const ASite: TReference; const AExpr: string; out AFile, AScope: Int64): string;
+var
+  Prefix: string      ;
+  Last  : string      ;
+  Name  : string      ;
+  IsCall: Boolean     ;
+  Txt   : TRcvTypeText;
+begin
+  Result:= '';
+  AFile := 0;
+  AScope:= 0;
+  if SplitLastSegment(AExpr, Prefix, Last) and ReadMemberSegment(Last, Name, IsCall) then
+  begin
+    Result:= ChainMemberText(ChainValueType(ASite, Prefix, Txt), Name, IsCall, AFile, AScope);
+    if (Result <> '') or IsCall then Exit;
+  end;
+  { a subscript or `^` at the end, or a member of a library generic: the selector walk }
+  TypeOfSelectorChain(ASite, AExpr, Txt);
+  Result:= Txt.RawText;
+  AFile := Txt.RawFile;
+  AScope:= Txt.RawScope;
+end;
+
+function TCallResolver.ChainEnumeratedText(const ASite: TReference; const AExpr: string; out AFile, AScope: Int64): string;
+var
+  Txt: TRcvTypeText;
+begin
+  Result:= '';
+  AFile := 0;
+  AScope:= 0;
+  var Owner: Int64:= ChainValueType(ASite, AExpr, Txt);
+  if (Owner <= 0) or (SymbolById(Owner).Kind not in TYPE_KINDS) then Exit;
+  var Enum: string:= ChainMemberText(Owner, FORIN_GET_ENUMERATOR, True, AFile, AScope);
+  if Enum <> '' then
+  begin
+    if IsPlainTypeRef(Enum) and not Enum.Contains('<') and not ScopeNamesGeneric(AScope, LowerCase(Enum)) then
+      Result:= ChainMemberText(ResolveTypeNameToSymbol(Enum, AFile), FORIN_CURRENT, False, AFile, AScope);
+    Exit;
+  end;
+  if LookupMemberOnType(Owner, FORIN_GET_ENUMERATOR).Id > 0 then Exit;
+  var Inst: string:= LibraryAncestorInstance(Owner, AFile, AScope);
+  if Inst <> '' then Result:= CollectionElementOfText(Inst, AFile, AScope, ASite.FileId, ASite.EnclosingSymbolId);
+  if Result <> '' then
+  begin
+    AFile := ASite.FileId;
+    AScope:= ASite.EnclosingSymbolId;
+  end;
+end;
+
+function TCallResolver.ChainLibraryText(const ASite: TReference; const AHead, AExpr: string; AElement: Boolean): string;
+var
+  Prefix: string      ;
+  Last  : string      ;
+  Name  : string      ;
+  Conf  : string      ;
+  IsCall: Boolean     ;
+  Txt   : TRcvTypeText;
+begin
+  Result:= '';
+  Txt   := Default(TRcvTypeText);
+  if (Length(FExtraStores) = 0) or not SplitLastSegment(AExpr, Prefix, Last) or Prefix.Contains('(')
+     or not ReadMemberSegment(Last, Name, IsCall) then Exit;
+  var Owner: string:= Prefix;
+  var OwnerFile: Int64:= ASite.FileId;
+  if InlineInitHeadIsValue(ASite, AHead) then
+  begin
+    { one declared value without a dot is LibraryMemberResultText's; a project type and a generic parameter decline }
+    Owner    := if Prefix.Contains('.') and (ChainValueType(ASite, Prefix, Txt) <= 0) then Txt.RawText else '';
+    OwnerFile:= Txt.RawFile;
+    if ScopeNamesGeneric(Txt.RawScope, LowerCase(Owner)) then Owner:= '';
+  end
+  else
+  begin
+    { a type name (`TRegEx.Match(..)`): only one that reads as a type }
+    var Leaf: string:= Prefix.Substring(Prefix.LastIndexOf('.') + 1);
+    if (Length(Leaf) < 2) or (Leaf[1] <> 'T') or not CharInSet(Leaf[2], ['A'..'Z']) then Owner:= '';
+  end;
+  if not IsValidIdent(Owner, True) or (ResolveTypeNameToSymbol(Owner, OwnerFile) > 0)
+     or ProjectDeclaresTypeName(LowerCase(Owner.Substring(Owner.LastIndexOf('.') + 1))) then Exit;
+  var Member: TReference:= ASite;
+  Member.NameText:= Name;
+  if LookupLibraryTypeHelper(Member, Owner, 0, False, Conf) > 0 then Exit;
+  var SiteUses: TArray<string>:= FileUsesUnits(ASite.FileId);
+  Result:= FOracle.MemberResultText(Owner, Name, FileUsesUnits(OwnerFile), SiteUses, AElement);
+  if (Result <> '') or not AElement then Exit;
+  { no array: the Current of the result's own GetEnumerator (`for var M in TRegEx.Matches(S, P)`). Each text names
+    the same library type at the site, so the next step reads it there. }
+  var Step: string:= FOracle.MemberResultText(Owner, Name, FileUsesUnits(OwnerFile), SiteUses, False);
+  for var StepName: string in [FORIN_GET_ENUMERATOR, FORIN_CURRENT] do
+    if Step <> '' then Step:= FOracle.MemberResultText(Step, StepName, SiteUses, SiteUses, False);
+  Result:= Step;
+end;
+
+function TCallResolver.DecideInlineInitType(const ADecl: TSymbol): string;  // dl:ok too-many-exit-points@9aa0, cyclomatic-complexity@d8f0 -- one Exit per initializer form (for-in, as, index, call), each a decision with its own result (REVIEWED 2026-12-13 L-OPAQUE-REST: +1 Exit for the parenless project-function form; 2026-12-16 EXT170-A: + the library-member form, no new Exit)
 var
   Lines: TStringList;
   IsFor: Boolean    ;
@@ -13300,12 +13634,14 @@ var
   FromScope: Int64  ;
 
   { True when AText, a declared result read at FromFile / FromScope, may type the var: it names the same type at
-    the var and that type is a PROJECT type or a collection (FACTS-REF-3 gate, shared by the call forms). }
+    the var and that type is a PROJECT type or a collection (FACTS-REF-3 gate, shared by the call forms), or
+    (1.70 L-OPAQUE-a2) one library type both units see. }
   function ProjectResultTypes(const AText: string): Boolean;
   begin
     Result:= (AText <> '') and TypeTextSameAt(AText, FromFile, FromScope, ADecl.FileId, ADecl.ParentId)
              and ((ResolveTypeNameToSymbol(AText, ADecl.FileId) > 0)
-                  or (CollectionElementOfText(AText, FromFile, FromScope, ADecl.FileId, ADecl.ParentId) <> ''));
+                  or (CollectionElementOfText(AText, FromFile, FromScope, ADecl.FileId, ADecl.ParentId) <> '')
+                  or FOracle.NamesSameType(AText, FileUsesUnits(FromFile), FileUsesUnits(ADecl.FileId)));
   end;
 
   { 1.69 L-OPAQUE-REST (a1): `for var G in FooList do` -- with no value of the name in scope, AName is a PARENLESS
@@ -13316,8 +13652,45 @@ var
   begin
     Result:= '';
     ValueDeclaredText(ASite, AName, False, ColDecl);
-    var ColText: string:= if ColDecl.Id = 0 then InitBareResultText(ASite, AName, FromFile, FromScope) else '';
+    var ColText: string:= if (ColDecl.Id = 0) or (ColDecl.Kind in METHOD_KINDS) then InitBareResultText(ASite, AName, FromFile, FromScope) else '';
     if ColText <> '' then Result:= CollectionElementOfText(ColText, FromFile, FromScope, ADecl.FileId, ADecl.ParentId);
+  end;
+
+  { 1.70 EXT170-B: the forms below decided nothing and the whole value is one selector chain of any length. It is
+    typed step by step as a receiver of the same text is; '' when a step, or the type's name at the var, is not proved. }
+  function SelectorChainText: string;
+  var
+    Expr   : string ;
+    Head   : string ;
+    Handled: Boolean;
+  begin
+    Result:= '';
+    var Site: TReference:= Default(TReference);
+    Site.FileId           := ADecl.FileId;
+    Site.EnclosingSymbolId:= ADecl.ParentId;
+    if not ParseChainInit(Lines, ADecl, IsFor, Expr, Head, Site.StartLine, Site.StartCol) then Exit;
+    var Saved: TWithScopeStats:= FWith.Stats;
+    var SavedProp: Int64:= FIndexDefaultProp;
+    var SavedOwner: Int64:= FIndexDefaultOwner;
+    try
+      TypeReceiverThroughWith(Site, Head, Handled);
+      if Handled then Exit;
+      var Selected: Boolean:= Expr.Contains('.') or Expr.Contains('[') or Expr.Contains('^');
+      var Text: string:= if Selected then ChainDeclaredText(Site, Expr, FromFile, FromScope) else '';
+      if IsFor then
+      begin
+        if Text <> '' then Result:= CollectionElementOfText(Text, FromFile, FromScope, ADecl.FileId, ADecl.ParentId);
+        if Result <> '' then Exit;
+        var Element: string:= ChainEnumeratedText(Site, Expr, FromFile, FromScope);
+        if ProjectResultTypes(Element) then Exit(Element);
+      end
+      else if ProjectResultTypes(Text) then Exit(Text);
+      if Text = '' then Result:= ChainLibraryText(Site, Head, Expr, IsFor);
+    finally
+      FWith.Stats       := Saved;
+      FIndexDefaultProp := SavedProp;
+      FIndexDefaultOwner:= SavedOwner;
+    end;
   end;
 
 begin
@@ -13343,8 +13716,10 @@ begin
       Site.StartLine:= Init.Line;
       Site.StartCol := Init.Col;
       var Text: string:= InitResultText(Site, Init.Head, Init.TypeText, Init.Member, FromFile, FromScope);
-      if Text <> '' then Result:= CollectionElementOfText(Text, FromFile, FromScope, ADecl.FileId, ADecl.ParentId);
+      if Text <> '' then Result:= CollectionElementOfText(Text, FromFile, FromScope, ADecl.FileId, ADecl.ParentId)
+      else Result:= LibraryMemberResultText(Site, Init.Head, Init.TypeText, Init.Member, True);
     end;
+    if Result = '' then Result:= SelectorChainText;
     Exit;
   end;
   { 149-RB1 (146 b3): `var X := Default(T);` on one line is a T -- the intrinsic, unless the project declares a
@@ -13366,9 +13741,15 @@ begin
     Exit(if TypeTextSameAt(CastType, ADecl.FileId, ADecl.ParentId, ADecl.FileId, ADecl.ParentId) then CastType else '');
   var Subscripted: string;
   if ParseIndexInit(Lines, ADecl, Subscripted, Site.StartLine, Site.StartCol) then
-    Exit(ValueElementTypeText(Site, Subscripted, False));
+  begin
+    Result:= ValueElementTypeText(Site, Subscripted, False);
+    if Result = '' then Result:= SelectorChainText;
+    Exit;
+  end;
   if not ParseInlineInit(Lines, ADecl, Init) then
   begin
+    Result:= SelectorChainText;
+    if Result <> '' then Exit;
     { 1.51.1 B06: `var R := LibFn;` -- a lone identifier is no chain for ParseInlineInit; a
       library function of the name gives its declared result. }
     var Semi: Integer:= Pos(';', DefRhs);
@@ -13387,8 +13768,8 @@ begin
         Exit(ValText);
       { 1.69 L-OPAQUE-REST (a1): `var F := MakeFoo;` -- no value of the name, so a PARENLESS project function /
         method call; its declared result types the var under the same gate as `MakeFoo()` below (a project
-        type or a collection, named the same at the var). A library result by name stays declined (t5as4 N3). }
-      var BareText: string:= if ValDecl.Id = 0 then InitBareResultText(Site, Lone, FromFile, FromScope) else '';
+        type, a collection, or 1.70 one library type both units see, named the same at the var). }
+      var BareText: string:= if (ValDecl.Id = 0) or (ValDecl.Kind in METHOD_KINDS) then InitBareResultText(Site, Lone, FromFile, FromScope) else '';
       if ProjectResultTypes(BareText) then Exit(BareText);
       Result:= LibraryFunctionResultText(Site, Lone);
     end;
@@ -13415,13 +13796,15 @@ begin
     var Text: string:= InitResultText(Site, Init.Head, Init.TypeText, Init.Member, FromFile, FromScope);
     { 1.69 EXT169-RES-A (FACTS-REF-3): a declared result naming a PROJECT type, not only a collection (RECV2's
       slice) -- `var LB := pBox.B; var LA := pBox.GetA;` -- as long as the text names the same type at the var.
-      A library result by name (`F(..): TObject`) stays declined: no member of it is decidable here. }
-    if ProjectResultTypes(Text) then Result:= Text;
+      1.70 L-OPAQUE-a2: a library result (`F(..): TJObj`) too, when both units see the one library type. }
+    if ProjectResultTypes(Text) then Result:= Text
+    else if Text = '' then Result:= LibraryMemberResultText(Site, Init.Head, Init.TypeText, Init.Member, False);
   end;
   { 1.51.1 B06: `var R := LibFn;` / `var R := LibFn(..);` -- nothing in this index types the
     bare initializer: a library function's declared result, by name. }
   if (Result = '') and (Init.Member = '') then
     Result:= LibraryFunctionResultText(Site, Init.Head);
+  if Result = '' then Result:= SelectorChainText;
   finally
     ProfEnd(cpsDecideInlineInitType, PfMark);
   end;
@@ -14826,7 +15209,7 @@ begin
   begin
     { 149-RB1 (145 gaps b): inside `with U do TBox(1)` the name may be U's member, which the compiler reads
       before the type; only a with scope that proves no layer declares it (wvNone) lets the cast stand. }
-    AType.TypeSymbolId:= ResolveTypeNameToSymbol(ARef.NameText, ARef.FileId);
+    AType.TypeSymbolId:= VisibleCastType(ARef);
     if AType.TypeSymbolId > 0 then
     begin
       AType.TypeQName:= SymbolById(AType.TypeSymbolId).QualifiedName;
@@ -15288,6 +15671,27 @@ begin
     LibraryScopeType(ASite.EnclosingSymbolId), FileOwnUses(ASite.FileId));
   { A generic result (`TList<TFoo>`) would lose its arguments as a leaf name: declined. }
   if not Text.Contains('<') then Result:= NormalizeTypeLeaf(Text);
+end;
+
+function TCallResolver.LibraryMemberResultText(const ASite: TReference; const AHead, AChain, AMember: string; AElement: Boolean): string;
+var
+  Decl   : TSymbol;
+  Handled: Boolean;
+  Conf   : string ;
+begin
+  Result:= '';
+  if (Length(FExtraStores) = 0) or (AMember = '') or not SameText(AChain, AHead) then Exit;
+  var Saved: TWithScopeStats:= FWith.Stats;
+  TypeReceiverThroughWith(ASite, AHead, Handled);
+  FWith.Stats:= Saved;
+  if Handled then Exit;
+  var Text: string:= ValueDeclaredText(ASite, AHead, True, Decl);
+  if (Decl.Id <= 0) or not IsValidIdent(Text, True) or (ResolveTypeNameToSymbol(Text, Decl.FileId) > 0)
+     or not TypeTextSameAt(Text, Decl.FileId, Decl.ParentId, ASite.FileId, ASite.EnclosingSymbolId) then Exit;
+  var Member: TReference:= ASite;
+  Member.NameText:= AMember;
+  if LookupLibraryTypeHelper(Member, Text, 0, False, Conf) > 0 then Exit;
+  Result:= FOracle.MemberResultText(Text, AMember, FileUsesUnits(Decl.FileId), FileUsesUnits(ASite.FileId), AElement);
 end;
 
 function TCallResolver.ResolveLibraryRead(const ARef: TReference; out AExternalKind: string): string;

@@ -384,7 +384,7 @@ function ParamCaption(pIndex: TChartsIndex; pRoutineId, pPosition: Integer; cons
 begin
   Result:= Format('%s(argument %d)', [pRoutine, pPosition + 1]);
   var Rows:= pIndex.Query(Format(
-    'SELECT p.name AS name FROM symbols p WHERE p.parent_id = %d AND p.kind = ''%s'' ORDER BY p.id LIMIT 1 OFFSET %d',
+    'SELECT p.name AS name FROM symbols p WHERE p.parent_id = %d AND p.kind = ''%s'' ORDER BY p.start_line, p.start_col, p.id LIMIT 1 OFFSET %d',
     [pRoutineId, K_PARAM, pPosition]));
   try
     if Rows.Count > 0 then

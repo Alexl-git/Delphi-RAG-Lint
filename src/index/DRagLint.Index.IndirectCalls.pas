@@ -944,8 +944,10 @@ const
     'SELECT signature FROM symbols WHERE name = :n COLLATE NOCASE AND kind = ''type'' ORDER BY id';
   SQL_CALL_TARGET =
     'SELECT target_symbol_id FROM call_edges WHERE ref_id = :r';
+  { By position, never by id: an in-place re-parse keeps the ids of unchanged parameters, so a re-issued one is
+    behind its later siblings (1.70 K1). }
   SQL_PARAM_AT =
-    'SELECT id FROM symbols WHERE parent_id = :p AND kind = ''param'' ORDER BY id LIMIT 1 OFFSET :o';
+    'SELECT id FROM symbols WHERE parent_id = :p AND kind = ''param'' ORDER BY start_line, start_col, id LIMIT 1 OFFSET :o';
   { Every handler a .dfm names: the parser's event-binding refs. }
   SQL_DFM_EVENTS =
     'SELECT r.file_id, r.start_line, r.start_col, r.name_text FROM files f JOIN refs r ON r.file_id = f.id ' +

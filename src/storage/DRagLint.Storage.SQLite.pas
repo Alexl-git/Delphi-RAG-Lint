@@ -7830,9 +7830,15 @@ end;
 
 procedure TSQLiteSymbolStore.LinkDfmObjects;
 const
-  { the root object: the class its class_name names, the .dfm's sibling .pas first }
+  { the root object: the class its class_name names, the .dfm's sibling .pas first. 1.70 EXT170-B: never a forward
+    line `TForm1 = class;` when the same unit declares the class in full further down -- the stub of
+    DRagLint.Core.ForwardStub (no heritage, no children, a later twin in the file). It has no fields, so every
+    child of the form would stay unlinked. }
   SQL_ROOT = 'UPDATE dfm_objects SET pas_symbol_id = (SELECT s.id FROM symbols s JOIN files sf ON sf.id = s.file_id ' +
     'JOIN files df ON df.id = dfm_objects.file_id WHERE s.kind = ''class'' AND s.name = dfm_objects.class_name COLLATE NOCASE ' +
+    'AND NOT (COALESCE(s.heritage, '''') = '''' AND NOT EXISTS (SELECT 1 FROM symbols k WHERE k.parent_id = s.id) ' +
+    'AND EXISTS (SELECT 1 FROM symbols w WHERE w.file_id = s.file_id AND w.kind = ''class'' AND w.start_line > s.start_line ' +
+    'AND w.qualified_name = s.qualified_name COLLATE NOCASE)) ' +
     'ORDER BY (LOWER(sf.path) = LOWER(SUBSTR(df.path, 1, LENGTH(df.path) - 4) || ''.pas'')) DESC, s.id LIMIT 1) ' +
     'WHERE depth = 0';
   { a child: the field of its name on the root class, else on the nearest resolved ancestor }
@@ -12678,7 +12684,7 @@ begin
   // SQLite LIKE is case-insensitive for ASCII by default.
   FQFindByPrefix:= NewQuery( 'SELECT * FROM symbols WHERE name LIKE :prefixLike ORDER BY name LIMIT :lim');
 
-  FQFindAllChildren:= NewQuery( 'SELECT * FROM symbols WHERE parent_id = :pid ORDER BY start_line');
+  FQFindAllChildren:= NewQuery( 'SELECT * FROM symbols WHERE parent_id = :pid ORDER BY start_line, start_col, id');
 
   // v0.25: dead-code finder - symbols with no entry in refs.name_text
   FQFindNoCallers:= NewQuery(
@@ -13029,7 +13035,14 @@ const
     '''hi'',''lo'',''swap'',''paramstr'',''paramcount'',''integer'',''cardinal'',''boolean'',''byte'',''word'',' +
     '''longint'',''longword'',''shortint'',''smallint'',''int64'',''uint64'',''nativeint'',''nativeuint'',' +
     '''char'',''ansichar'',''widechar'',''string'',''ansistring'',''widestring'',''unicodestring'',' +
-    '''pointer'',''pchar'',''double'',''single'',''extended'',''currency'',''dword'')';
+    '''pointer'',''pchar'',''double'',''single'',''extended'',''currency'',''dword'',' +
+    { 1.70 K3: the pointer types System declares -- a cast to one is no activity }
+    '''pansichar'',''pwidechar'',''pansistring'',''pboolean'',''pbyte'',''pcardinal'',''pcurrency'',''pdate'',''pdatetime'',' +
+    '''pdouble'',''pextended'',''pfixedint'',''pfixeduint'',''pguid'',''pint16'',''pint32'',''pint64'',''pinteger'',' +
+    '''pinterface'',''pintptr'',''plongbool'',''plongint'',''plongword'',''pnativeint'',''pnativeuint'',''polevariant'',' +
+    '''ppansichar'',''ppchar'',''ppointer'',''ppwidechar'',''prawbytestring'',''pshortint'',''pshortstring'',''psingle'',' +
+    '''psmallint'',''pstring'',''puint16'',''puint32'',''puint64'',''puintptr'',''punicodestring'',''punknown'',' +
+    '''putf8string'',''pvariant'',''pwidestring'',''pword'',''pwordbool'')';
 
 function TSQLiteSymbolStore.GetInitDeps(const AUnitSymbolId: Int64; out ATargets: TArray<string>): Boolean;
 var
@@ -22368,7 +22381,7 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.SQL.Text:= 'SELECT * FROM symbols WHERE parent_id = :pid ORDER BY start_line';
+    Q.SQL.Text:= 'SELECT * FROM symbols WHERE parent_id = :pid ORDER BY start_line, start_col, id';
     Q.ParamByName('pid').AsLargeInt:= AParentId;
     Q.Open;
     while not Q.Eof do

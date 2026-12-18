@@ -400,7 +400,7 @@ begin
     if not VQuery.Eof then
       Exit;   // two enums of that name: ambiguous, stay silent
     VQuery.Close;
-    VQuery.SQL.Text := 'SELECT name FROM symbols WHERE parent_id = :p AND kind = ''enum_value'' ORDER BY id';
+    VQuery.SQL.Text := 'SELECT name FROM symbols WHERE parent_id = :p AND kind = ''enum_value'' ORDER BY start_line, start_col, id';
     VQuery.ParamByName('p').AsLargeInt := VId;
     VQuery.Open;
     while not VQuery.Eof do

@@ -931,7 +931,7 @@ Binds 'NF10' 'Bar' 'uAmb2.TAmb.Bar'
 Declines 'NF11' 'Bar' 'the element name means another type at the loop than at the alias'
 Declines 'NF12' 'Bar' 'a library ancestor may declare the name'
 Declines 'NF13' 'Bar' 'a local const shadows the unit var'
-Declines 'NF14' 'Bar' 'a method of the class shadows the unit var'
+TextOnly 'NF14' 'Bar' 'TInner' 'a method of the class shadows the unit var: its own element type, which has no Bar'
 Declines 'NF15' 'Bar' 'a used unit declares a routine of the name'
 Declines 'NF16' 'Bar' 'for var I := 0 to n is no for-in'
 Declines 'NF16B' 'Bar' 'an array constructor is not a bare identifier'
@@ -950,15 +950,15 @@ Binds 'I6'  'Bar'  $Foo    # the one visible unit var
 Binds 'I7'  'Bar'  $Foo    # X is itself an array: a for-in over it reads on
 TextOnly 'I8' 'Foo' 'string' 'an element type outside the project'
 TextOnly 'I9' 'Add' 'TNotHere' 'an element type outside the project'
-Declines 'NI1'  'Bar' 'an indexed property: its signature is the ELEMENT''s type, not an array'
+TextOnly 'NI1' 'Bar' 'TArray' 'an indexed property: its signature IS the element, an array without a Bar (1.70)'
 Declines 'NI2'  'Bar' 'a string subscript'
 Declines 'NI3'  'Bar' 'a default property of a generic class'
-Declines 'NI4'  'Bar' 'a member after the subscript'
+TextOnly 'NI4' 'Bar' 'TInner' 'a member after the subscript: TInner, which has no Bar (1.70)'
 Declines 'NI5'  'Bar' 'two subscripts in one group'
 Declines 'NI6'  'Bar' 'the element is itself array of T'
 Declines 'NI7'  'Bar' 'a dereference after the subscript'
 Declines 'NI8'  'Bar' 'an operator after the subscript'
-Declines 'NI9'  'Bar' 'two subscript groups'
+Binds 'NI9' 'Bar' $Foo    # two subscript groups (1.70: the chain is typed)
 Declines 'NI10' 'Bar' 'a self reference'
 
 # A library list: the name, the one type argument and the unit it comes from.
