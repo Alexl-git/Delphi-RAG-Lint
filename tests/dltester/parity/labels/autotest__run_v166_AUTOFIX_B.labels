@@ -1,0 +1,24 @@
+<*> A rules --json fixable=true	static	1	SKIP-ARM not printed in the seed run
+<*> A fix_manual_only=true	static	1	SKIP-ARM not printed in the seed run
+<*> B fires on before.pas	static	1	SKIP-ARM not printed in the seed run
+<*> M plain --fix (no --fix-rule) changes no byte	static	1	SKIP-ARM not printed in the seed run
+<*> C exit 0	static	1	SKIP-ARM not printed in the seed run
+<*> C proof line	static	1	SKIP-ARM not printed in the seed run
+<*> C unit byte-identical to after.pas	static	1	SKIP-ARM not printed in the seed run
+<*> C no proof line left	static	1	SKIP-ARM not printed in the seed run
+<*> D rule silent on the fixed unit	static	1	SKIP-ARM not printed in the seed run
+<*> D second --fix: exit 0, no byte changed	static	1	SKIP-ARM not printed in the seed run
+<*> E decline.pas still fires (the decline is the fixer's, not a silent rule)	static	1	SKIP-ARM not printed in the seed run
+<*> E decline.pas: no byte changed, no gate run	static	1	SKIP-ARM not printed in the seed run
+<*> F gate refuses: exit 1, REFUSED (not-compiled)	static	1	SKIP-ARM not printed in the seed run
+<*> F unit byte-identical after the refusal	static	1	SKIP-ARM not printed in the seed run
+<*> G refuse.pas fires	static	1	SKIP-ARM not printed in the seed run
+<*> G gate refuses: exit 1, REFUSED (compile-error)	static	1	SKIP-ARM not printed in the seed run
+<*> G unit byte-identical after the refusal	static	1	SKIP-ARM not printed in the seed run
+<*> G positive control: --no-compile-gate writes the breaking fix	static	1	SKIP-ARM not printed in the seed run
+<*> K decline-string.pas fires (Length(pS) downto 0 on a string)	static	1	SKIP-ARM not printed in the seed run
+<*> K string: no byte changed, no gate run (no Length(pS) - 1)	static	1	SKIP-ARM not printed in the seed run
+<*> H decline3.pas fires (PosEx(pText, ';', 2) has 3 arguments)	static	1	SKIP-ARM not printed in the seed run
+<*> H 3-argument call: no byte changed, no gate run	static	1	SKIP-ARM not printed in the seed run
+<*> I the offset survives: PosEx(pText, ';', 2) still in the unit	static	1	SKIP-ARM not printed in the seed run
+<*> J 2-argument calls are still swapped (exit 0, Pos(';', pText))	static	1	SKIP-ARM not printed in the seed run

@@ -14,7 +14,7 @@ run_v152_GH17.ps1 -> DLT.T4cs6.Gh17   (twin (6 tests, 1:1))   AGREE
 run_v152_GH19.ps1 -> DLT.T4cs6.Gh19   (twin (5 tests, 1:1))   AGREE
 run_v152_Q15REN.ps1 -> DLT.T4cs6.Q15ren   (twin (10 tests, 1:1))   AGREE
 run_v152_USESAUD_parity.ps1 -> DLT.T4cs6.UsesaudParity   (twin (6 tests, 1:1; the optional -YadfDb real-DB arm is not in the default run and is not twinned: redesign = a scratch DB built by index from a lane fixture instead of a real project DB copy))   AGREE
-run_v166_ORMT2_B.ps1 -> DLT.T4cs6.V166Ormt2B   (twin (17 tests, 1:1))   AGREE
+run_v166_ORMT2_B.ps1	TWINNED	TDLT4cs6V166Ormt2BTest DELETED 1.70 TESTCONVCE (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 17 of 17)
 run_v166_RCE1.ps1 -> DLT.T4cs6.V166Rce1   (twin (27 tests, 1:1))   AGREE
 run_v166_RCE2.ps1 -> DLT.T4cs6.V166Rce2   (twin (31 tests, 1:1))   AGREE
 run_v1511_ENC_bom_invalid_byte.ps1 -> RUNNER-RED (no twin): check "no FATAL / EEncodingError" fails on the 1.66.0-alpha lane engine because it prints the diagnostic "v151 lane RCF2: CheckRawBytes skipped for BomBad.pas (EEncodingError: ...)" on stderr and the runner merges stderr; stale runner vs engine note text (the lint itself ends exit 1 with the control-char finding, no crash). Redesign once the runner is fixed: assert on "FATAL" / an unhandled exception only, not on the note text; the twin would be 2 tests (log runner-run_v1511_ENC_bom_invalid_byte.log)

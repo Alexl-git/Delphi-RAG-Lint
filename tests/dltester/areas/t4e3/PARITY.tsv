@@ -1,0 +1,23 @@
+autotest__run_v166_ORMT2_D	F0 fixture emitted	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
+autotest__run_v166_ORMT2_D	F1 the index sees the typed AssignI calls of the hand unit (T14)	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
+autotest__run_v166_ORMT2_D	A1 --fix-callers without --db: exit 1, names --db, nothing written	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
+autotest__run_v166_ORMT2_D	A2 --fix-callers on another sub-verb (update-orm): exit 1, names upgrade-orm-headers	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
+autotest__run_v166_ORMT2_D	A3 --fix-callers with a --db that does not exist: exit 1	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
+autotest__run_v166_ORMT2_D	B1 without --fix-callers the hand unit is not planned; its five lines with an AssignI call are listed	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
+autotest__run_v166_ORMT2_D	D1 dry run exit 0, the hand unit is planned as changed	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
+autotest__run_v166_ORMT2_D	D2 dry run diff: the three FIX calls become Assign	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
+autotest__run_v166_ORMT2_D	D3 dry run names each rewritten call with its receiver type	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
+autotest__run_v166_ORMT2_D	D4 dry run: the three KEEP calls are still listed as staying, the FIX ones are not	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
+autotest__run_v166_ORMT2_D	D5 dry run writes nothing	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
+autotest__run_v166_ORMT2_D	D6 --json: the hand unit carries caller_fixes (3)	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
+autotest__run_v166_ORMT2_D	S1 stale index (a line inserted): the hand unit is not planned as changed, each site is listed as stale	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
+autotest__run_v166_ORMT2_D	C1 CONTROL: upgrade without --fix-callers -> the hand unit no longer compiles (AssignI undeclared)	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
+autotest__run_v166_ORMT2_D	P1 apply exit 0, the hand unit written with a backup	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
+autotest__run_v166_ORMT2_D	P2 apply: exactly the three FIX calls rewritten, every other byte kept (KEEP calls and TOtherCopier.AssignI intact)	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
+autotest__run_v166_ORMT2_D	P3 apply: the pair converted (uORMFIX declares the overloaded Assign; uPLAINFIX keeps AssignI)	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
+autotest__run_v166_ORMT2_D	P4 the applied code compiles	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
+autotest__run_v166_ORMT2_D	P5 the applied program runs: all five hand checks pass (HAND 5)	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
+autotest__run_v166_ORMT2_D	P6 a second --fix-callers --apply (same, now older index) changes nothing and lists no stale site	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
+autotest__run_v166_ORMT2_D	N1 dry run: exit 0, the non-ASCII hand unit is REFUSED (above 127) and not planned	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
+autotest__run_v166_ORMT2_D	N2 --apply: exit 1 (a refused unit fails the apply), the hand unit byte for byte (umlauts kept, no ?), no backup of it	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
+autotest__run_v166_ORMT2_D	P5 the applied program runs	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	skip-arm

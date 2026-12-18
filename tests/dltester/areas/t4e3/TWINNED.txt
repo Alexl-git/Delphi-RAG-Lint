@@ -5,7 +5,7 @@ run_v156_GCR2.ps1	DLT.T4e3.V156Gcr2	29
 run_v161_FR2EVENTS.ps1	DLT.T4e3.V161Fr2events	27
 run_fieldrepo_ormgen_golden.ps1	DLT.T4e3.FieldrepoOrmgenGolden	5
 run_v166_RG_C_legacy.ps1	DLT.T4e3.V166RgCLegacy	29
-run_v166_ORMT2_D.ps1	DLT.T4e3.V166Ormt2D	24
+run_v166_ORMT2_D.ps1	TWINNED	TDLT4e3V166Ormt2DTest DELETED 1.70 TESTCONVCE (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 18 of 24)
 run_fieldrepo_constgen.ps1	DLT.T4e3.Constgen	63
 run_v155_XTABLE.ps1	DLT.T4e3.V155Xtable	58
 run_fieldrepo_calcgen.ps1	DLT.T4e3.Calcgen	29

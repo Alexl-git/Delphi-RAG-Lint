@@ -1,0 +1,15 @@
+<*> A rules --json fixable=true	static	1	SKIP-ARM not printed in the seed run
+<*> B fires on before.pas	static	1	SKIP-ARM not printed in the seed run
+<*> C exit 0	static	1	SKIP-ARM not printed in the seed run
+<*> C proof line	static	1	SKIP-ARM not printed in the seed run
+<*> C unit byte-identical to after.pas	static	1	SKIP-ARM not printed in the seed run
+<*> C no proof line left	static	1	SKIP-ARM not printed in the seed run
+<*> D rule silent on the fixed unit	static	1	SKIP-ARM not printed in the seed run
+<*> D second --fix: exit 0, no byte changed	static	1	SKIP-ARM not printed in the seed run
+<*> E decline.pas: no byte changed, no gate run	static	1	SKIP-ARM not printed in the seed run
+<*> F gate refuses: exit 1, REFUSED (not-compiled)	static	1	SKIP-ARM not printed in the seed run
+<*> F unit byte-identical after the refusal	static	1	SKIP-ARM not printed in the seed run
+<*> G refuse.pas fires	static	1	SKIP-ARM not printed in the seed run
+<*> G gate refuses: exit 1, REFUSED (compile-error)	static	1	SKIP-ARM not printed in the seed run
+<*> G unit byte-identical after the refusal	static	1	SKIP-ARM not printed in the seed run
+<*> G positive control: --no-compile-gate writes the breaking fix	static	1	SKIP-ARM not printed in the seed run

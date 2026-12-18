@@ -293,3 +293,21 @@ autotest__run_v152_BK-TOOLING2	B25 every repo sub-verb has a cli surface with su
 autotest__run_v152_BK-TOOLING2	B25 rules disable + enable have cli surfaces with sub	TDLT4bs5BkTooling2Test.T1BkTooling2Check	none	check-for-check
 autotest__run_v152_BK-TOOLING2	B25 FeatureGenTests runs the sub-parameter harvest test	TDLT4bs5BkTooling2Test.T1BkTooling2Check	none	check-for-check
 autotest__run_v152_BK-TOOLING2	B25 featuregen check full: no subcommand failure	TDLT4bs5BkTooling2Test.T1BkTooling2Check	none	check-for-check
+autotest__run_v166_CH2b_findings_map	findings-map (density) exits 0	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	density table pinned (count/errors/warnings/infos/hints/band)	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	density meta: Units=3 WithFindings=2 Findings=7 OutsideIndex=1 Mode=density Hidden=0	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	dot: FMBusy tile red (#F4B6BC), FMBig orange (#FBD9B5), FMClean green (#E2F1EF)	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	dot: tooltip names the top rule of FMBusy (empty-except x2)	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	dot: the note names the finding outside the index	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	every tile is clickable	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	PC-1 the table comparer rejects FMBig changed	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	severity mode: FMBusy error red, FMBig info yellow, FMClean green	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	delta mode: FMBusy +2 red, FMClean fixed 1 green, FMBig unchanged grey	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	delta meta: Mode=delta NewFindings=2 FixedFindings=1 UnitsWithNew=1	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	PC-6 the delta comparer rejects FMClean fixed=0	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	PC-2 --cap 1 draws FMBusy only, Hidden=2, csv keeps 3	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	PC-3 a missing findings file is refused (cannot read)	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	PC-4 --mode bogus is refused	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	PC-5 a document that is not a findings array is refused	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	project mode: per-unit counts equal a direct lint-all --json run (and FMBusy has findings)	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	check-for-check
+autotest__run_v166_CH2b_findings_map	RED findings-map refused as unknown question	TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck	exe	skip-arm

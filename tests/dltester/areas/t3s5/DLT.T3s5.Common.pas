@@ -168,7 +168,7 @@ type
     /// <summary>decline.pas must still fire (the decline is the fixer's, not a silent rule; AUTOFIX_B).</summary>
     DeclineFires: Boolean;
   end;
-  /// <summary>Static helpers of the run_v166_AUTOFIX_* twins: `lint --fix` over AfDemo copies, never through the compile gate.</summary>
+  /// <summary>Static helpers of the run_v166_AUTOFIX_* twins: `lint --fix` over AfDemo copies, through the compile gate (dcc) like the runners.</summary>
   TAf = class
   public
     /// <summary>The runners' New-Copy: AfDemo.dpr / .dproj plus tests\fixtures\v166\autofix\&lt;rule&gt;\&lt;variant&gt;.pas as AfUnit.pas in a numbered scratch folder, indexed as a project with no library.</summary>
@@ -203,12 +203,22 @@ type
     /// <param name="pB">Second file.</param>
     /// <returns>True when equal.</returns>
     class function SameBytes(const pA, pB: string): Boolean;
-    /// <summary>The per-rule arms both AUTOFIX runners share, as checks of pRec: A (catalog row fixable), B (fires on before.pas), C (the fix writes after.pas, ungated), D (silent on the fixed unit, a second fix changes no byte), E (decline.pas changes no byte and runs no gate); AUTOFIX_B adds "A fix_manual_only", "M plain --fix" and "E decline.pas still fires" per its spec.</summary>
+    /// <summary>The per-rule arms both AUTOFIX runners share, as checks of pRec: A (catalog row fixable), B (fires on before.pas), C (the gated fix writes after.pas: exit 0, proof line, no marker left), D (silent on the fixed unit, a second fix changes no byte), E (decline.pas changes no byte and runs no gate); AUTOFIX_B adds "A fix_manual_only", "M plain --fix" and "E decline.pas still fires" per its spec.</summary>
     /// <param name="pFx">The scratch fixture.</param>
     /// <param name="pRec">The check recorder.</param>
     /// <param name="pSeq">Copy counter (advanced).</param>
     /// <param name="pSpec">The rule and its optional checks.</param>
     class procedure RuleArms(pFx: TC4Fx; pRec: TC4Rec; var pSeq: Integer; const pSpec: TAfRule);
+    /// <summary>The runners' NoMarker: True when no .pas / .dpr under the copy's folder still holds a compile-gate proof directive (text `dlgp-`).</summary>
+    /// <param name="pC">The copy.</param>
+    /// <returns>True when no source file holds the marker.</returns>
+    class function NoMarker(const pC: TAfCopy): Boolean;
+    /// <summary>The compile-error refusal arms (runner arm G): the gated fix of the refuse.pas copy exits 1 with REFUSED (compile-error) and leaves the unit byte-identical.</summary>
+    /// <param name="pFx">The scratch fixture.</param>
+    /// <param name="pRec">The check recorder.</param>
+    /// <param name="pG">The refuse.pas copy.</param>
+    /// <param name="pRule">Rule id.</param>
+    class procedure RefuseArms(pFx: TC4Fx; pRec: TC4Rec; const pG: TAfCopy; const pRule: string);
     /// <summary>A rule spec.</summary>
     /// <param name="pId">Rule id.</param>
     /// <param name="pManual">True for a manual-only suggestion rule.</param>
@@ -242,10 +252,13 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   Winapi.Windows,
+  DLT.T4e.Dcc,
   DLT.Paths,
   DLT.T3s1.Common;
 
 const
+  /// <summary>Hard limit of one gated fix (ms): the build may queue behind the machine's other builds (the runners wait without a limit).</summary>
+  GATE_FIX_TIMEOUT_MS = 600000;
   /// <summary>Hard limit of one follower child (ms).</summary>
   FollowTimeoutMs = 300000;
 
@@ -560,15 +573,45 @@ end;
 
 class function TAf.Fix(pFx: TC4Fx; const pC: TAfCopy; const pRule, pProj: string; const pExtra: array of string; pNamesRule: Boolean): TDLProcResult;
 const
-  Rsvars = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-05 DTEST3: the runners' -Rsvars default; the compile gate is never reached by a twin arm (every gated arm is ungated here or declines before the gate)
+  Rsvars = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-05 DTEST3: the runners' -Rsvars default; since 1.70 TESTCONVCE the twins run the compile gate like the runners (C, D second fix, F, G, J arms)
 begin
   var A: TArray<string>:= ['lint', '--in', pC.UnitPath, '--db', pC.Db, '--enable', pRule, '--fix'];
   if pNamesRule then
     A:= A + ['--fix-rule', pRule];
   A:= A + ['--apply', '--no-backup', '--rsvars', Rsvars, '--project', pProj];
+  var Gated: Boolean:= True;
   for var S: string in pExtra do
+  begin
     A:= A + [S];
-  Result:= TT3.Go(pFx, A, True);
+    if S = '--no-compile-gate' then
+      Gated:= False;
+  end;
+  if not Gated then
+  begin
+    Result:= TT3.Go(pFx, A, True);
+    Exit;
+  end;
+  // the gate spawns msbuild: hold one of the machine-wide dcc slots (ENGDCC) for the call, as the t4e10 gate twins do
+  var Held: IT4eSlot:= TT4eDcc.Slot(False);  // dl:ok write-only-local@478f -- REVIEWED 2026-12-18 TESTCONVCE: the reference IS the held gate slot; dropping it releases the slot
+  Result:= TT3.Go(pFx, A, True, GATE_FIX_TIMEOUT_MS);
+  Held:= nil;
+end;
+
+class function TAf.NoMarker(const pC: TAfCopy): Boolean;
+begin
+  Result:= True;
+  for var Pat: string in ['*.pas', '*.dpr'] do
+    for var F: string in TDirectory.GetFiles(pC.Dir, Pat, TSearchOption.soAllDirectories) do
+      if TFile.ReadAllText(F).Contains('dlgp-') then
+        Result:= False;
+end;
+
+class procedure TAf.RefuseArms(pFx: TC4Fx; pRec: TC4Rec; const pG: TAfCopy; const pRule: string);
+begin
+  var HG: TBytes:= TFile.ReadAllBytes(pG.UnitPath);
+  var R: TDLProcResult:= Fix(pFx, pG, pRule, pG.Proj, []);
+  pRec.Add(pRule + ' G gate refuses: exit 1, REFUSED (compile-error)', (R.ExitCode = 1) and C4Rx(R.Both, 'REFUSED \(compile-error\)'), 'exit ' + IntToStr(R.ExitCode) + ' ' + R.Both);
+  pRec.Add(pRule + ' G unit byte-identical after the refusal', BytesEq(HG, TFile.ReadAllBytes(pG.UnitPath)));
 end;
 
 class function TAf.SameBytes(const pA, pB: string): Boolean;
@@ -605,14 +648,16 @@ begin
     R:= Fix(pFx, C, Rule, C.Proj, [], False);
     pRec.Add(Rule + ' M plain --fix (no --fix-rule) changes no byte', BytesEq(HBefore, TFile.ReadAllBytes(C.UnitPath)), 'exit ' + IntToStr(R.ExitCode) + ' ' + R.Both);
   end;
-  R:= Fix(pFx, C, Rule, C.Proj, ['--no-compile-gate']);
+  R:= Fix(pFx, C, Rule, C.Proj, []);
   pRec.Add(Rule + ' C exit 0', R.ExitCode = 0, 'exit ' + IntToStr(R.ExitCode) + ' ' + R.Both);
+  pRec.Add(Rule + ' C proof line', C4Rx(R.Both, 'compile gate: proof: build 2 compiled every rewritten source file \(1\)'), R.Both);
   pRec.Add(Rule + ' C unit byte-identical to after.pas', SameBytes(C.UnitPath, FixturePath(Rule, 'after')));
+  pRec.Add(Rule + ' C no proof line left', NoMarker(C));
   Reindex(pFx, C);
   N:= Found(pFx, C, Rule);
   pRec.Add(Rule + ' D rule silent on the fixed unit', N = 0, 'findings=' + IntToStr(N));
   var H1: TBytes:= TFile.ReadAllBytes(C.UnitPath);
-  var R2: TDLProcResult:= Fix(pFx, C, Rule, C.Proj, ['--no-compile-gate']);
+  var R2: TDLProcResult:= Fix(pFx, C, Rule, C.Proj, []);
   pRec.Add(Rule + ' D second --fix: exit 0, no byte changed', (R2.ExitCode = 0) and BytesEq(H1, TFile.ReadAllBytes(C.UnitPath)), 'exit ' + IntToStr(R2.ExitCode) + ' ' + R2.Both);
   var D: TAfCopy:= NewCopy(pFx, pSeq, Rule, 'decline');
   if pSpec.DeclineFires then
@@ -621,7 +666,15 @@ begin
   R:= Fix(pFx, D, Rule, D.Proj, []);
   pRec.Add(Rule + ' E decline.pas: no byte changed, no gate run', BytesEq(HD, TFile.ReadAllBytes(D.UnitPath)) and (not R.Both.Contains('compile gate: build 1')),
     'exit ' + IntToStr(R.ExitCode) + ' ' + R.Both);
+  // F: the gate refuses (a sibling copy's project never compiles this unit)
+  var FA: TAfCopy:= NewCopy(pFx, pSeq, Rule, 'before');
+  var FB: TAfCopy:= NewCopy(pFx, pSeq, Rule, 'before');
+  var HA: TBytes:= TFile.ReadAllBytes(FA.UnitPath);
+  R:= Fix(pFx, FA, Rule, FB.Proj, []);
+  pRec.Add(Rule + ' F gate refuses: exit 1, REFUSED (not-compiled)', (R.ExitCode = 1) and C4Rx(R.Both, 'REFUSED \(not-compiled\)'), 'exit ' + IntToStr(R.ExitCode) + ' ' + R.Both);
+  pRec.Add(Rule + ' F unit byte-identical after the refusal', BytesEq(HA, TFile.ReadAllBytes(FA.UnitPath)));
 end;
+
 class function TAf.BytesEq(const pA, pB: TBytes): Boolean;
 begin
   Result:= (Length(pA) = Length(pB)) and ((Length(pA) = 0) or CompareMem(@pA[0], @pB[0], Length(pA)));

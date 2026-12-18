@@ -1,0 +1,41 @@
+autotest__run_v166_GATE_A_proof	N1a exit 1	TDLT4e10V166GateAProofTest.TT4e10GateACheck	exe	check-for-check
+autotest__run_v166_GATE_A_proof	N1b REFUSED (not-compiled) names the unit	TDLT4e10V166GateAProofTest.TT4e10GateACheck	exe	check-for-check
+autotest__run_v166_GATE_A_proof	N1c A\GfUnit.pas byte-identical	TDLT4e10V166GateAProofTest.TT4e10GateACheck	exe	check-for-check
+autotest__run_v166_GATE_A_proof	N1d B\GfDemo.dpr byte-identical	TDLT4e10V166GateAProofTest.TT4e10GateACheck	exe	check-for-check
+autotest__run_v166_GATE_A_proof	N1e B\GfDemo.dpr last-write time kept (ms)	TDLT4e10V166GateAProofTest.TT4e10GateACheck	exe	check-for-check
+autotest__run_v166_GATE_A_proof	P1a exit 0	TDLT4e10V166GateAProofTest.TT4e10GateACheck	exe	check-for-check
+autotest__run_v166_GATE_A_proof	P1b proof line	TDLT4e10V166GateAProofTest.TT4e10GateACheck	exe	check-for-check
+autotest__run_v166_GATE_A_proof	P1c line 27 rewritten	TDLT4e10V166GateAProofTest.TT4e10GateACheck	exe	check-for-check
+autotest__run_v166_GATE_A_proof	P1d no proof line left	TDLT4e10V166GateAProofTest.TT4e10GateACheck	exe	check-for-check
+autotest__run_v166_GATE_A_proof	P1e dpr byte-identical	TDLT4e10V166GateAProofTest.TT4e10GateACheck	exe	check-for-check
+autotest__run_v166_GATE_A_proof	P1f build 2 counts no proof hint	TDLT4e10V166GateAProofTest.TT4e10GateACheck	exe	check-for-check
+autotest__run_v166_GATE_A_proof	P2a exit 0	TDLT4e10V166GateAProofTest.TT4e10GateACheck	exe	check-for-check
+autotest__run_v166_GATE_A_proof	P2b proved despite DCC_Hints=false	TDLT4e10V166GateAProofTest.TT4e10GateACheck	exe	check-for-check
+autotest__run_v166_GATE_A_proof	P2c line 27 rewritten	TDLT4e10V166GateAProofTest.TT4e10GateACheck	exe	check-for-check
+autotest__run_v166_GATE_A_proof	P2d no proof line left	TDLT4e10V166GateAProofTest.TT4e10GateACheck	exe	check-for-check
+autotest__run_v166_GATE_A_proof	P3a exit 0	TDLT4e10V166GateAProofTest.TT4e10GateACheck	exe	check-for-check
+autotest__run_v166_GATE_A_proof	P3b proved	TDLT4e10V166GateAProofTest.TT4e10GateACheck	exe	check-for-check
+autotest__run_v166_GATE_A_proof	P3c BOM kept first	TDLT4e10V166GateAProofTest.TT4e10GateACheck	exe	check-for-check
+autotest__run_v166_GATE_A_proof	P3d no proof line left	TDLT4e10V166GateAProofTest.TT4e10GateACheck	exe	check-for-check
+autotest__run_v166_GATE_A_proof	P3e line 27 rewritten	TDLT4e10V166GateAProofTest.TT4e10GateACheck	exe	check-for-check
+autotest__run_v166_GATE_B_rename_proof	p1 --project C (never compiles the renamed units): exit 1, REFUSED not-compiled	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check
+autotest__run_v166_GATE_B_rename_proof	p1 rolled back: every source byte-identical	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check
+autotest__run_v166_GATE_B_rename_proof	p2 POSITIVE CONTROL --project A: exit 0, renamed	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check
+autotest__run_v166_GATE_B_rename_proof	p2 the proof line names the 2 rewritten files	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check
+autotest__run_v166_GATE_B_rename_proof	p2 no proof directive left in a written file	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check
+autotest__run_v166_GATE_B_rename_proof	n1 NamingFix --project C: exit 1, not-compiled	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check
+autotest__run_v166_GATE_B_rename_proof	n1 uA byte-identical	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check
+autotest__run_v166_GATE_B_rename_proof	n2 POSITIVE CONTROL NamingFix --project A: exit 0, my_count renamed, proof line	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check
+autotest__run_v166_GATE_B_rename_proof	m1 multi-project: exit 0, uB (compiled only by B) renamed	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check
+autotest__run_v166_GATE_B_rename_proof	m1 the proof counts uB from B's after-build: 3 files	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check
+autotest__run_v166_GATE_B_rename_proof	l1 LSP + renameCompileGate, stale index: error -32803 naming the compile gate	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check
+autotest__run_v166_GATE_B_rename_proof	l1 the error names the file the build failed in (tree path, not the mirror)	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check
+autotest__run_v166_GATE_B_rename_proof	l1 no source changed	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check
+autotest__run_v166_GATE_B_rename_proof	l1 the mirror is deleted	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check
+autotest__run_v166_GATE_B_rename_proof	l2 CONTROL: without the option the same rename replies a WorkspaceEdit	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check
+autotest__run_v166_GATE_B_rename_proof	l3 POSITIVE CONTROL: option on, valid rename: a WorkspaceEdit for uShared and uA	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check
+autotest__run_v166_GATE_B_rename_proof	l3 the server says the gate proved it (stderr)	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check
+autotest__run_v166_GATE_B_rename_proof	l3 no source changed (the client applies the edit)	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check
+autotest__run_v166_GATE_B_rename_proof	l3 the mirror is deleted	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check
+autotest__run_v166_GATE_B_rename_proof	l4 client project C never compiles the renamed units: -32803 naming not-compiled	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check
+autotest__run_v166_GATE_B_rename_proof	l4 no source changed	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check

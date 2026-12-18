@@ -1,0 +1,18 @@
+RED findings-map refused as unknown question	static	1	SKIP-ARM not printed in the seed run
+findings-map (density) exits 0	static+runtime	1	
+density table pinned (count/errors/warnings/infos/hints/band)	static+runtime	1	
+density meta: Units=3 WithFindings=2 Findings=7 OutsideIndex=1 Mode=density Hidden=0	static+runtime	1	
+dot: FMBusy tile red (#F4B6BC), FMBig orange (#FBD9B5), FMClean green (#E2F1EF)	static+runtime	1	
+dot: tooltip names the top rule of FMBusy (empty-except x2)	static+runtime	1	
+dot: the note names the finding outside the index	static+runtime	1	
+every tile is clickable	static+runtime	1	
+PC-1 the table comparer rejects FMBig changed	static+runtime	1	
+severity mode: FMBusy error red, FMBig info yellow, FMClean green	static+runtime	1	
+delta mode: FMBusy +2 red, FMClean fixed 1 green, FMBig unchanged grey	static+runtime	1	
+delta meta: Mode=delta NewFindings=2 FixedFindings=1 UnitsWithNew=1	static+runtime	1	
+PC-6 the delta comparer rejects FMClean fixed=0	static+runtime	1	
+PC-2 --cap 1 draws FMBusy only, Hidden=2, csv keeps 3	static+runtime	1	
+PC-3 a missing findings file is refused (cannot read)	static+runtime	1	
+PC-4 --mode bogus is refused	static+runtime	1	
+PC-5 a document that is not a findings array is refused	static+runtime	1	
+project mode: per-unit counts equal a direct lint-all --json run (and FMBusy has findings)	static+runtime	1	

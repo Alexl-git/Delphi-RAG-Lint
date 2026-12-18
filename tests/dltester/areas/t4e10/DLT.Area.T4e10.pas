@@ -17,6 +17,7 @@ uses
   DLT.T4e10.UsesFixLongTemp,
   DLT.T4e10.V156UsesFix,
   DLT.T4e10.V166GateAProof,
+  DLT.T4e10.V166GateBRenameProof,
   DLT.T4e10.V158ViewerDriver,
   DLT.T4e10.V160Viewhost,
   DLT.T4e10.V163RgFibConsumer,
