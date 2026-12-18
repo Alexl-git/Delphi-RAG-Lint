@@ -163,14 +163,14 @@ autotest__run_multiname_fields	exactly 21 field rows (no duplicates)	TDLT2g1Mult
 autotest__run_multiname_fields	params X1,X2,S1,S2 = 4 rows	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
 autotest__run_multiname_fields	usages <*> has 1 declaration and >=1 use	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
 autotest__run_multiname_fields	{0} = {1} {2}:{3} '{4}'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	skip-arm
-autotest__run_migrate_site_guard	P1 POSITIVE CONTROL the classifier attributes a .Migrate to its top-level routine	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	exe	check-for-check
-autotest__run_migrate_site_guard	P2 POSITIVE CONTROL a .Migrate inside DoUsages IS flagged as a fixed verb regressing	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	exe	check-for-check
-autotest__run_migrate_site_guard	V src\cli holds .pas files to scan	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	exe	check-for-check
-autotest__run_migrate_site_guard	V the scan found .Migrate sites at all (a zero here is a broken scan, not a clean tree)	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	exe	check-for-check
-autotest__run_migrate_site_guard	T1 every .Migrate site sits in a listed routine (no NEW migrate-on-read)	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	exe	check-for-check
-autotest__run_migrate_site_guard	T2 usages / typeat / deps-report / uses-report do not migrate (INBOX-read-verbs-migrate-the-db)	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	exe	check-for-check
-autotest__run_migrate_site_guard	T3 every listed routine still contains a .Migrate (a stale entry is deleted, not kept)	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	exe	check-for-check
-autotest__run_migrate_site_guard	T4 the fixed verbs are not on the exemption list	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	exe	check-for-check
+autotest__run_migrate_site_guard	P1 POSITIVE CONTROL the classifier attributes a .Migrate to its top-level routine	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	none	check-for-check
+autotest__run_migrate_site_guard	P2 POSITIVE CONTROL a .Migrate inside DoUsages IS flagged as a fixed verb regressing	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	none	check-for-check
+autotest__run_migrate_site_guard	V src\cli holds .pas files to scan	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	none	check-for-check
+autotest__run_migrate_site_guard	V the scan found .Migrate sites at all (a zero here is a broken scan, not a clean tree)	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	none	check-for-check
+autotest__run_migrate_site_guard	T1 every .Migrate site sits in a listed routine (no NEW migrate-on-read)	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	none	check-for-check
+autotest__run_migrate_site_guard	T2 usages / typeat / deps-report / uses-report do not migrate (INBOX-read-verbs-migrate-the-db)	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	none	check-for-check
+autotest__run_migrate_site_guard	T3 every listed routine still contains a .Migrate (a stale entry is deleted, not kept)	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	none	check-for-check
+autotest__run_migrate_site_guard	T4 the fixed verbs are not on the exemption list	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	none	check-for-check
 autotest__run_misleading_indentation_ifelse	C1 control: plain-if line 11 fires (rule is on)	TDLT2g1MisleadingIndentationIfelseTest.G1MisleadingCheck	exe	check-for-check
 autotest__run_misleading_indentation_ifelse	E1 if..else dangling statement line 56 fires	TDLT2g1MisleadingIndentationIfelseTest.G1MisleadingCheck	exe	check-for-check
 autotest__run_misleading_indentation_ifelse	E2 aligned statement after if..else line 61 is silent	TDLT2g1MisleadingIndentationIfelseTest.G1MisleadingCheck	exe	check-for-check

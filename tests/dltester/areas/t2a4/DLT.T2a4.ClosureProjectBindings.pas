@@ -5,7 +5,7 @@ unit DLT.T2a4.ClosureProjectBindings;
 /// holding `..` joins normalised, so the printed count is the number of distinct files.</summary>
 /// <remarks>Twin of the retired tests\autotest\run_closure_project_bindings.ps1 (30 checks -> 30 tests, one per Check,
 /// in the runner's order; every assert message names its Check). Driven through `index --project --dry-run`; each of
-/// the 12 groups builds its fixture and runs the engine ONCE (cached in the fixture), its checks are separate tests.
+/// the 12 groups builds its fixture and runs the engine ONCE, in [SetupFixture] (cached in the fixture), its checks are separate tests.
 /// Group 9 is the positive control; group 12 sets DRAGLINT_TEST_BDS_REGISTRY (restored after the run). Category t2a4.</remarks>
 
 interface
@@ -146,6 +146,20 @@ end;
 procedure TDLT2a4ClosureProjectBindingsTest.SetupFixture;
 begin
   FWork:= TDLWorkDir.New('closbind');
+  { Every group runs the engine HERE, so the harness books the fixture-setup spawns to every test (P4 evidence; a lazy
+    build booked them only to the first test of each group). A group that raises stays unbuilt: its tests build it
+    again and fail on their own. }
+  for var G: TGroupId:= Low(TGroupId) to High(TGroupId) do
+    try
+      Group(G);
+    except  // dl:ok try-except-swallowed@d67a -- REVIEWED 2026-12-18 FIXP4: setup pre-build only; the unbuilt group is built again by its own tests, which raise there
+      on Exception do FDone[G]:= False;
+    end;
+  try
+    BuildG10;
+  except  // dl:ok try-except-swallowed@e39c -- REVIEWED 2026-12-18 FIXP4: setup pre-build only; the unbuilt group is built again by its own tests, which raise there
+    on Exception do FRaw10:= '';
+  end;
 end;
 
 procedure TDLT2a4ClosureProjectBindingsTest.TearDownFixture;

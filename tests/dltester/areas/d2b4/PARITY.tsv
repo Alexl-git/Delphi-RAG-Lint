@@ -191,10 +191,10 @@ autotest__run_doc_returns	apply is idempotent (byte-identical)	TDLD2b4DocReturns
 autotest__run_doc_returns	both-exist: exactly one <returns> tag	TDLD2b4DocReturnsTest.DOneTag	exe	check-for-check
 autotest__run_doc_returns	both-exist: local cap=1 wins (keeps first case, False)	TDLD2b4DocReturnsTest.DKeepsFirst	exe	check-for-check
 autotest__run_doc_returns	both-exist: local cap=1 wins (drops second case -- rlines absent)	TDLD2b4DocReturnsTest.DDropsSecond	exe	check-for-check
-autotest__run_doc_para_seealso_containment	found .pas files to scan (guard is not vacuous)	TDLD2b4DocParaSeealsoContainmentTest.FoundFiles	exe	check-for-check
-autotest__run_doc_para_seealso_containment	no <seealso> is swallowed inside a <para>	TDLD2b4DocParaSeealsoContainmentTest.NoSwallowedSeealso	exe	check-for-check
-autotest__run_doc_para_seealso_containment	no fact line inside a fence carries a backtick or a marker	TDLD2b4DocParaSeealsoContainmentTest.NoJunkFactLine	exe	check-for-check
-autotest__run_doc_para_seealso_containment	POSITIVE CONTROL: the swallowed shape IS detected	TDLD2b4DocParaSeealsoContainmentTest.ControlSwallowedDetected	exe	check-for-check
-autotest__run_doc_para_seealso_containment	POSITIVE CONTROL: correct sibling layout and a brace comment are NOT flagged	TDLD2b4DocParaSeealsoContainmentTest.ControlGoodNotFlagged	exe	check-for-check
-autotest__run_doc_para_seealso_containment	POSITIVE CONTROL: a junk fact line inside a fence IS detected	TDLD2b4DocParaSeealsoContainmentTest.ControlJunkFenceDetected	exe	check-for-check
-autotest__run_doc_para_seealso_containment	POSITIVE CONTROL: clean facts, and label text OUTSIDE a fence, are NOT flagged	TDLD2b4DocParaSeealsoContainmentTest.ControlGoodFenceNotFlagged	exe	check-for-check
+autotest__run_doc_para_seealso_containment	found .pas files to scan (guard is not vacuous)	TDLD2b4DocParaSeealsoContainmentTest.FoundFiles	none	check-for-check
+autotest__run_doc_para_seealso_containment	no <seealso> is swallowed inside a <para>	TDLD2b4DocParaSeealsoContainmentTest.NoSwallowedSeealso	none	check-for-check
+autotest__run_doc_para_seealso_containment	no fact line inside a fence carries a backtick or a marker	TDLD2b4DocParaSeealsoContainmentTest.NoJunkFactLine	none	check-for-check
+autotest__run_doc_para_seealso_containment	POSITIVE CONTROL: the swallowed shape IS detected	TDLD2b4DocParaSeealsoContainmentTest.ControlSwallowedDetected	none	check-for-check
+autotest__run_doc_para_seealso_containment	POSITIVE CONTROL: correct sibling layout and a brace comment are NOT flagged	TDLD2b4DocParaSeealsoContainmentTest.ControlGoodNotFlagged	none	check-for-check
+autotest__run_doc_para_seealso_containment	POSITIVE CONTROL: a junk fact line inside a fence IS detected	TDLD2b4DocParaSeealsoContainmentTest.ControlJunkFenceDetected	none	check-for-check
+autotest__run_doc_para_seealso_containment	POSITIVE CONTROL: clean facts, and label text OUTSIDE a fence, are NOT flagged	TDLD2b4DocParaSeealsoContainmentTest.ControlGoodFenceNotFlagged	none	check-for-check

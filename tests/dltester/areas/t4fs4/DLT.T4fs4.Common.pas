@@ -136,6 +136,7 @@ uses
   System.IOUtils,
   Winapi.PsAPI,
   Winapi.TlHelp32,
+  DLT.Process,
   DLT.T4fs1.Common,
   DLT.T4fs2.Common;
 
@@ -257,6 +258,7 @@ begin
     var Pi: TProcessInformation;
     if not CreateProcess(nil, PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, PChar(pWorkDir), Si, Pi) then  // dl:ok unsafe-shellexecute@195a -- REVIEWED 2026-12-08 DTEST4F: CreateProcess of the engine or fixture stub under test with a command line the twin builds from fixed scratch paths; no user input
       RaiseLastOSError;
+    TDLProcess.NoteSpawn;  { book the child for the P4 evidence (results.tsv engine_spawns) }
     try
       pKilled:= WaitForSingleObject(Pi.hProcess, pTimeoutMs) <> WAIT_OBJECT_0;
       if pKilled then
@@ -350,6 +352,7 @@ begin
     var Pi: TProcessInformation;
     if not CreateProcess(nil, PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, PChar(pWorkDir), Si, Pi) then  // dl:ok unsafe-shellexecute@195a -- REVIEWED 2026-12-08 DTEST4F: CreateProcess of the engine or fixture stub under test with a command line the twin builds from fixed scratch paths; no user input
       RaiseLastOSError;
+    TDLProcess.NoteSpawn;  { book the child for the P4 evidence (results.tsv engine_spawns) }
     FProc:= Pi.hProcess;
     FPid:= Pi.dwProcessId;
     CloseHandle(Pi.hThread);
