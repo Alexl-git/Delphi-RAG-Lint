@@ -117,3 +117,16 @@ autotest__run_cyclefix_cyc4_dcc	c5.2 the pointer is passed, to the procedural ty
 autotest__run_cyclefix_cyc4_dcc	c5.3 `@F` as an argument: still refused	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
 autotest__run_cyclefix_cyc4_dcc	c5.4 the argument on a line of its own: still refused	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
 autotest__run_cyclefix_cyc4_dcc	c5.5 a parameterless function as an argument (its result): still refused	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cycq_dcc	<*> --apply exit 0 no refusal; builds; stdout byte-identical	TDLT4e6CyclefixCycqDccTest.TT4e6CyclefixCycqDccCheck	exe	check-for-check
+autotest__run_cyclefix_cycq_dcc	q1 the qualified call reads FooPtr(2)	TDLT4e6CyclefixCycqDccTest.TT4e6CyclefixCycqDccCheck	exe	check-for-check
+autotest__run_cyclefix_cycq_dcc	q4a the local call still reads Foo(1)	TDLT4e6CyclefixCycqDccTest.TT4e6CyclefixCycqDccCheck	exe	check-for-check
+autotest__run_cyclefix_cycq_dcc	pc1 the wrong binding builds and its stdout differs: the proof can fail	TDLT4e6CyclefixCycqDccTest.TT4e6CyclefixCycqDccCheck	exe	check-for-check
+autotest__run_cyclefix_cycq_dcc	q10b another unit declares Foo, listed last: the gate refuses, nothing written	TDLT4e6CyclefixCycqDccTest.TT4e6CyclefixCycqDccCheck	exe	check-for-check
+autotest__run_cyclefix_cycq_dcc	q10c the dry run already refuses coupling-remains naming DUnit.Foo	TDLT4e6CyclefixCycqDccTest.TT4e6CyclefixCycqDccCheck	exe	check-for-check
+autotest__run_cyclefix_cycq_dcc	<*> is legal Delphi, refused <*> up front, writes nothing	TDLT4e6CyclefixCycqDccTest.TT4e6CyclefixCycqDccCheck	exe	check-for-check
+autotest__run_cyclefix_cycq_dcc	q2a the edge says other-ref, naming the interface and its line	TDLT4e6CyclefixCycqDccTest.TT4e6CyclefixCycqDccCheck	exe	check-for-check
+autotest__run_cyclefix_cycq_dcc	q2b the edge says other-ref, naming the alias and its line	TDLT4e6CyclefixCycqDccTest.TT4e6CyclefixCycqDccCheck	exe	check-for-check
+autotest__run_cyclefix_cycq_dcc	q2d <*> with Sender: <*> does not compile (E2015)	TDLT4e6CyclefixCycqDccTest.TT4e6CyclefixCycqDccCheck	exe	check-for-check
+autotest__run_cyclefix_cycq_dcc	q3a the plan keeps the entry, naming cMax	TDLT4e6CyclefixCycqDccTest.TT4e6CyclefixCycqDccCheck	exe	check-for-check
+autotest__run_cyclefix_cycq_dcc	q3b reads array[0..BUnit.Untangle.cMax]	TDLT4e6CyclefixCycqDccTest.TT4e6CyclefixCycqDccCheck	exe	check-for-check
+autotest__run_cyclefix_cycq_dcc	q3c reads 0..DUnit.Untangle.cMax	TDLT4e6CyclefixCycqDccTest.TT4e6CyclefixCycqDccCheck	exe	check-for-check

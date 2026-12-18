@@ -812,3 +812,4 @@ autotest__run_cyclefix_guarded_uses_dcc	e8ec05f98	PASS	PASS	exe
 autotest__run_cyclefix_dproj_multiline_dcc	e8ec05f98	PASS	PASS	exe
 autotest__run_cyclefix_final_order_proof_dcc	769c94ea6	PASS	PASS	exe
 autotest__run_cyclefix_cyc4_dcc	e8c842d3f	PASS	PASS	exe
+autotest__run_cyclefix_cycq_dcc	8874e61b6	PASS	PASS	exe

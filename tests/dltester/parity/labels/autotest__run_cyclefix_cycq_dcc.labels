@@ -1,0 +1,13 @@
+<*> --apply exit 0 no refusal; builds; stdout byte-identical	static+runtime	13	
+<*> is legal Delphi, refused <*> up front, writes nothing	static+runtime	14	
+q1 the qualified call reads FooPtr(2)	static+runtime	1	
+q4a the local call still reads Foo(1)	static+runtime	1	
+pc1 the wrong binding builds and its stdout differs: the proof can fail	static+runtime	1	
+q10b another unit declares Foo, listed last: the gate refuses, nothing written	static+runtime	1	
+q10c the dry run already refuses coupling-remains naming DUnit.Foo	static+runtime	1	
+q2a the edge says other-ref, naming the interface and its line	static+runtime	1	
+q2b the edge says other-ref, naming the alias and its line	static+runtime	1	
+q2d <*> with Sender: <*> does not compile (E2015)	static+runtime	4	
+q3a the plan keeps the entry, naming cMax	static+runtime	1	
+q3b reads array[0..BUnit.Untangle.cMax]	static+runtime	1	
+q3c reads 0..DUnit.Untangle.cMax	static+runtime	1	

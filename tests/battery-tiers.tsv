@@ -268,7 +268,6 @@ tests/autotest/run_cyclefix_ctorinv_default_dcc.ps1	weekly	rule realdb: needs a 
 tests/autotest/run_cyclefix_ctorw4_default_dcc.ps1	weekly	rule realdb: needs a real project or library DB	51.3
 tests/autotest/run_cyclefix_ctorwide_dcc.ps1	weekly	rule realdb: needs a real project or library DB	94.9
 tests/autotest/run_cyclefix_cyc_string_literal.ps1	weekly	rule realdb: needs a real project or library DB	41.5
-tests/autotest/run_cyclefix_cycq_dcc.ps1	weekly	rule slow: 190.9 s >= 20 s	190.9
 tests/autotest/run_cyclefix_dryrun.ps1	weekly	rule realdb: needs a real project or library DB	22.9
 tests/autotest/run_cyclefix_hardcast_multiclass_dcc.ps1	weekly	rule realdb: needs a real project or library DB	71.8
 tests/autotest/run_cyclefix_hubsurface_dcc.ps1	weekly	rule realdb: needs a real project or library DB	61.7
