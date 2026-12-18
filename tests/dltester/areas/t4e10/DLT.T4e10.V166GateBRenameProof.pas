@@ -212,7 +212,7 @@ end;
 
 function MirrorCount: Integer;
 begin
-  var Tmp: string:= GetEnvironmentVariable('TEMP');
+  var Tmp: string:= GetEnvironmentVariable('TEMP');  // dl-hyg:ok read only: counts the product mirror dirs under the run private TEMP, writes nothing
   Result:= 0;
   if TDirectory.Exists(Tmp) then
     Result:= Length(TDirectory.GetDirectories(Tmp, 'drag-lint-lsp-rename-*'));

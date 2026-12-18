@@ -41,9 +41,10 @@ $old = 'if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\third_party\' + 'dll-win64\
 $left = @(Get-ChildItem $PSScriptRoot -Filter 'run_*.ps1' | Where-Object { $Pending -notcontains $_.Name -and ([IO.File]::ReadAllText($_.FullName)).Contains($old) } | ForEach-Object Name)
 Check ("B no runner keeps the dll-win64-only default ({0} left{1})" -f $left.Count, $(if ($left.Count) { ': ' + (($left | Select-Object -First 5) -join ', ') } else { '' })) ($left.Count -eq 0)
 $new = @(Get-ChildItem $PSScriptRoot -Filter 'run_*.ps1' | Where-Object { ([IO.File]::ReadAllText($_.FullName)).Contains('lib\RunnerDefaultExe.ps1') }).Count
+# 1.70: floor is 1, not a quarter -- the helper-calling runners were retired to DLTester twins (31 of 182 remain), so a share is meaningless; the sweep above is the real assertion.
 # 1.69: a share, not the 400 of 1.66 -- the runners are being retired into DLTester (1345 with an exe default in 1.68.3, 832 now; a third, then 29 % call the helper).
 $dflt = @(Get-ChildItem $PSScriptRoot -Filter 'run_*.ps1' | Where-Object { [IO.File]::ReadAllText($_.FullName) -match '(?m)^if \(-not \$Exe\)' }).Count
-Check "B positive control: at least a quarter of the runners with an exe default call the helper ($new of $dflt)" ($dflt -gt 0 -and $new -ge $dflt / 4)
+Check "B positive control: at least 1 runner with an exe default calls the helper ($new of $dflt)" ($dflt -gt 0 -and $new -ge 1)
 
 Write-Host ("v166 TAILS runner default exe: {0} pass, {1} fail" -f $passes, $fails)
 if ($fails) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 } else { Write-Host 'PASS' -ForegroundColor Green; exit 0 }

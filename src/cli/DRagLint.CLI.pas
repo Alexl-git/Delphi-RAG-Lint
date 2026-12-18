@@ -352,7 +352,7 @@ const
   /// tests\autotest\run_help_env_table.ps1: every quoted 'DRAGLINT_*' literal
   /// under src\ must be a Name here and --help must print every Name. A new
   /// variable is added HERE in the same change, or that guard fails.</remarks>
-  ENV_VARS_HELP: array[0..112] of TEnvVarHelp = (
+  ENV_VARS_HELP: array[0..113] of TEnvVarHelp = (
     (Name: 'DRAGLINT_BUSY_TIMEOUT_MS';                Purpose: 'writer busy timeout in ms (overrides the built-in default; a non-negative integer)'),
     (Name: 'DRAGLINT_CHARTS_ALLOW_LIVE_DB';           Purpose: 'charts: lets CloneDb accept a non-clone (live) database'),
     (Name: 'DRAGLINT_CHARTS_DIR';                     Purpose: 'charts: folder of the charts scripts'),
@@ -372,6 +372,7 @@ const
     (Name: 'DRAGLINT_DOC_SELFTEST_DAMAGE';            Purpose: 'test hook: 1 appends one synthetic code-deleting doc edit'),
     (Name: 'DRAGLINT_DOT';                            Purpose: 'charts: path of dot.exe (first step of the dot lookup)'),
     (Name: 'DRAGLINT_EXCLUDE_ROOTS';                  Purpose: 'extra ;-separated search roots the compile-in-context path skips (like cloud-backed roots)'),
+    (Name: 'DRAGLINT_EXE';                            Purpose: 'the engine exe featuregen and the test runners use instead of their default (a git worktree must name one)'),
     (Name: 'DRAGLINT_FIXDOC_TRACE';                   Purpose: 'traces doc-drift fix edits on stderr'),
     (Name: 'DRAGLINT_FORIN_INTRINSIC_OFF';            Purpose: 'test hook: 1 = index binds no for-in over an array / string / set to System.@intrinsic.ForIn.* (positive control)'),
     (Name: 'DRAGLINT_FRESH_MB_PER_JOB';               Purpose: 'library fresh: free-memory budget per parallel job in MB (default 3072; a value below 1 uses the default)'),

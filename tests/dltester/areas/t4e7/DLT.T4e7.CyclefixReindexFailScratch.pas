@@ -110,7 +110,7 @@ end;
 
 function Scratch(const pCase: TCase): TArray<string>;
 begin
-  Result:= TDirectory.GetDirectories(GetEnvironmentVariable('TEMP'), 'draglint_cyclefix_' + pCase.Token + '*');
+  Result:= TDirectory.GetDirectories(GetEnvironmentVariable('TEMP'), 'draglint_cyclefix_' + pCase.Token + '*');  // dl-hyg:ok read only: lists the product shadow dirs under the run private TEMP, writes nothing
 end;
 
 procedure RunAll(pRec: TC4Rec; pFx: TT4e7Fx; pLeft: TStringList);

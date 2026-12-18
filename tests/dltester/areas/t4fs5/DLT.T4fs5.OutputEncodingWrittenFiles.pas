@@ -97,8 +97,8 @@ begin
     // lint-all default report path: <temp>\drag-lint\reports\<db base>\lint-report-<yyyymmdd>.txt, TEMP = the scratch
     var RepTmp: string:= TPath.Combine(Work, 'tmp');
     TDirectory.CreateDirectory(RepTmp);
-    var SavedTemp: string:= GetEnvironmentVariable('TEMP');
-    var SavedTmp: string:= GetEnvironmentVariable('TMP');
+    var SavedTemp: string:= GetEnvironmentVariable('TEMP');  // dl-hyg:ok saved to restore it, nothing is written there
+    var SavedTmp: string:= GetEnvironmentVariable('TMP');  // dl-hyg:ok saved to restore it, nothing is written there
     SetEnvironmentVariable('TEMP', PChar(RepTmp));
     SetEnvironmentVariable('TMP', PChar(RepTmp));
     try

@@ -389,7 +389,7 @@ end;
 procedure TShadow.RunDefaultArms;
 begin
   // the product's default root is %TEMP% (CycleFix.pas DefaultShadowDir); the tester gives every run a private TEMP
-  var Root: string:= ExcludeTrailingPathDelimiter(TPath.GetTempPath);
+  var Root: string:= ExcludeTrailingPathDelimiter(TPath.GetTempPath);  // dl-hyg:ok compared and read, the product default shadow root is the run private TEMP; nothing is written by the test
   var DefaultRx: string:= '^' + TRegEx.Escape(Root + PathDelim + 'draglint_cyclefix_') + '\d+\\?$';
   var Proj: string:= TPath.Combine(FDflt, 'CircularDemo.dproj');
   var Plain: TArray<string>:= ['cycles', '--fix', '--project', Proj, '--db', FDdb, '--no-compile', '--library-db', 'none'];
@@ -485,7 +485,7 @@ begin
   Result.Code:= R.ExitCode;
   Result.Out:= R.StdOut;
   Result.Err:= R.StdErr;
-  var Root: string:= ExcludeTrailingPathDelimiter(TPath.GetTempPath);
+  var Root: string:= ExcludeTrailingPathDelimiter(TPath.GetTempPath);  // dl-hyg:ok compared and read, the product default shadow root is the run private TEMP; nothing is written by the test
   Result.Build:= TPath.Combine(Root, 'draglint_cyclefix_' + Fk + '_build');
   Result.Shadow:= TPath.Combine(Root, 'draglint_cyclefix_' + Fk);
   Result.Msg:= '';

@@ -473,8 +473,8 @@ begin
     TDirectory.CreateDirectory(QuietTemp);
     var LongAgo: TDateTime:= ISO8601ToDate('2000-01-01T00:00:00Z', True);
     TDirectory.SetLastWriteTimeUtc(QuietTemp, LongAgo);
-    var SavedTmp: string:= GetEnvironmentVariable('TMP');
-    var SavedTemp: string:= GetEnvironmentVariable('TEMP');
+    var SavedTmp: string:= GetEnvironmentVariable('TMP');  // dl-hyg:ok saved to restore it, nothing is written there
+    var SavedTemp: string:= GetEnvironmentVariable('TEMP');  // dl-hyg:ok saved to restore it, nothing is written there
     SetEnvironmentVariable('TMP', PChar(QuietTemp));
     SetEnvironmentVariable('TEMP', PChar(QuietTemp));
     var CTemp: TArray<string>;

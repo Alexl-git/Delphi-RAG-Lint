@@ -81,7 +81,7 @@ begin
   var Args: TArray<string>:= ['query', '--text', pPhrase, '--json', '--db', pDb];
   for var E: string in pExtra do
     Args:= Args + [E];
-  var R: TDLProcResult:= TDLProcess.Run(pExe, Args, TPath.GetTempPath, CTimeoutMs);
+  var R: TDLProcResult:= TDLProcess.Run(pExe, Args, TPath.GetTempPath, CTimeoutMs);  // dl-hyg:ok child cwd only, nothing is written there (the tester gives each run a private TEMP)
   Result:= nil;
   if R.StdOut.Trim = '' then
     Exit;
@@ -121,7 +121,7 @@ begin
     var Exe: string:= TT3.Exe;
     TDLWorkDir.WriteAsciiCrlf(TPath.Combine(Work, 'uSqlJoin.pas'), UnitText);
     var Db: string:= TPath.Combine(Work, 'sqljoin.sqlite');
-    var Idx: TDLProcResult:= TDLProcess.Run(Exe, ['index', Work, '--db', Db], TPath.GetTempPath, CTimeoutMs);
+    var Idx: TDLProcResult:= TDLProcess.Run(Exe, ['index', Work, '--db', Db], TPath.GetTempPath, CTimeoutMs);  // dl-hyg:ok child cwd only, nothing is written there (the tester gives each run a private TEMP)
     FRec.Add('index exits 0', Idx.ExitCode = 0, 'exit=' + IntToStr(Idx.ExitCode));
     var C1: Integer:= Length(Hits(Exe, Db, 'BETA_COL IS NULL', ['--kind', 'literal']));
     FRec.Add('single literal still matches (--kind literal)', C1 = 1, 'n=' + IntToStr(C1));
