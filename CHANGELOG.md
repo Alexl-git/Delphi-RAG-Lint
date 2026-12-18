@@ -5,7 +5,7 @@ breaking changes** until v2.0.
 
 ## v1.70.0-alpha -- 2026-12-18
 
-**Re-parse release.** `DRAGLINT_EXTRACTOR_VERSION` and `DRAGLINT_RESOLVER_VERSION` move to 1.70.0: every index is parsed again on its next run (no schema change). A baseline written by `lint-all --write-baseline` before 1.70 should be written again once (circular-uses, below).
+**Re-parse release.** `DRAGLINT_EXTRACTOR_VERSION` and `DRAGLINT_RESOLVER_VERSION` move to 1.70.1 (1.70.0 during the 1.70 lanes; 1.70.1 = the R1 fix below): every index is parsed again on its next run (no schema change). A baseline written by `lint-all --write-baseline` before 1.70 should be written again once (circular-uses, below).
 
 ### DL Console (new, Win64)
 - `dl-console.exe` runs every drag-lint command from a stand-alone window, no IDE plugin needed. It opens a project, finds its index, builds the command list and one field per parameter from the engine's own help, shows the exact command line, streams the answer and can cancel the run.
@@ -25,6 +25,7 @@ breaking changes** until v2.0.
 - The Nth parameter (callback and class-reference arguments, chart captions, metrics) and enum values are found by position; edges no longer go missing after an edited file is re-indexed in place.
 - A System built-in (`LongWord`, `PInt64`, `PByte`, ...) is never typed as a same-named type of a unit the file does not use.
 - A hard cast binds only a type its unit can see; `init_deps` no longer names units outside the uses clause through casts.
+- FIX (R1, found by the 1.70 acceptance re-parse): a cast or call whose name matches a class's forward AND full declaration is bound again -- `TObject(P).Free`, `Obj.Free`, `InheritsFrom` and the `TRttiContext.GetType` overload that follows from them had lost their binding in the libraries; and a hard cast binds a type whose unit a uses entry the index could not resolve names (`TComponent(X)` under `uses Classes`). The other K2 / K3 corrections (`AdISapi.LongWord`, `Soap.TypeTrans.PWideChar`) stay. Extractor and resolver version 1.70.1: every index is resolved again on its next run.
 - Inline variables take the type of a library result, a library method or a string-helper result (`var T := S.Trim`, `for var P in S.Split(..)`, `var D := NewDoc`), when both units see the same type.
 - Variables declared with `var X := ...` or `for var X in ...` without a type now get the type of the whole expression chain (members, calls, indexes, dereferences; overloads that agree; for-in over an own `GetEnumerator` or a library list).
 - `.dfm` objects of a form with a forward declaration are linked to their fields.

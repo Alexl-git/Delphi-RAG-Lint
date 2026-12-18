@@ -361,7 +361,10 @@ const
     built-in is never typed as a same-named type of an unused unit), K3 (hard casts bind only visible types), L-OPAQUE-a2
     (inline vars typed from library results); EXT170-B inferred var / for-in types over whole chains, LinkDfmObjects
     skips a forward class line; LIBSPEED raw SQLite point readers and the conditional seed cache (rows unchanged). }
-  DRAGLINT_EXTRACTOR_VERSION = '1.70.0-alpha';
+  { 1.70.0 -> 1.70.1 (2026-12-18, FIXR1, before the 1.70 release; resolver only, no schema change): R1 -- SystemDeclOf
+    collapses a System class's forward + full declaration (TObject casts bind again) and a cast binds a type whose unit
+    an UNRESOLVED uses entry names ('uses Classes' -> System.Classes.TComponent). }
+  DRAGLINT_EXTRACTOR_VERSION = '1.70.1-alpha';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -666,7 +669,9 @@ const
     callees); PERF-DATAFLOW reverse-postorder sweep. }
   { 1.69.0 -> 1.70.0 (2026-12-17, INT-170, riding the 1.70.0 extractor re-parse): EXT170-A K1/K2/K3/L-OPAQUE-a2,
     EXT170-B chain-typed inline / for-in variables, LIBSPEED AdoptResolvedRows (scopes the calls pass of a seeded run). }
-  DRAGLINT_RESOLVER_VERSION = '1.70.0-alpha';
+  { 1.70.0 -> 1.70.1 (2026-12-18, FIXR1, riding the 1.70.1 extractor bump): R1 forward + full System declaration is one
+    type (SystemDeclOf); VisibleCastType accepts a unit an unresolved uses entry names (UsesNamesUnit). }
+  DRAGLINT_RESOLVER_VERSION = '1.70.1-alpha';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>

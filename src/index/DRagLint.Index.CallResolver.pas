@@ -2194,16 +2194,26 @@ type
     function InSystemUnit(AId: Int64): Boolean;
     /// <summary>1.70 K2: the one candidate the unit System declares.</summary>
     /// <param name="ACands">The type candidates of one name; must not be nil.</param>
-    /// <returns>Its symbol id; 0 when System declares none of them or more than one.</returns>
+    /// <returns>Its symbol id; 0 when System declares none of them or more than one TYPE. 1.70 R1: a forward
+    /// declaration (`TObject = class;`) and the full declaration it announces are one type -- the full declaration
+    /// answers.</returns>
     function SystemDeclOf(ACands: TList<TSymbol>): Int64;
     /// <summary>1.70 K3: the type a hard cast PInt64(X) names, when the calling unit can see it.</summary>
     /// <param name="ACallRef">The bare call ref; FileId and NameText are consulted.</param>
     /// <returns>ResolveTypeNameToSymbol's answer when that type is declared in the calling unit, in a unit it
-    /// uses or in System; 0 otherwise.</returns>
+    /// uses, in a unit an UNRESOLVED uses entry names (1.70 R1) or in System; 0 otherwise.</returns>
     /// <remarks>A cast writes the type's name at the site, so the one global match ResolveTypeNameToSymbol falls
     /// back to is always wrong here: PInt64(X) in System.Variants bound Spring.PInt64 and wrote a false
-    /// init_deps row.</remarks>
+    /// init_deps row. 1.70 R1: a uses entry the index left without a target (`Classes` where several `*.Classes`
+    /// units are indexed) still names its unit: the entry's name equals the declaring unit's name or is its last
+    /// dotted part (UsesNamesUnit), so TComponent(X) under `uses Classes` binds System.Classes.TComponent.</remarks>
     function VisibleCastType(const ACallRef: TReference): Int64;
+    /// <summary>1.70 R1: True when a uses entry of the unit holding AFileId names the unit that declares ADeclFile,
+    /// by its full name or by its last dotted part (the unit-scope form `Classes` of `System.Classes`).</summary>
+    /// <param name="AFileId">The file of the site; an include answers for its host unit.</param>
+    /// <param name="ADeclFile">The file of the declaration; an include answers for its host unit.</param>
+    /// <returns>False when no entry matches.</returns>
+    function UsesNamesUnit(AFileId, ADeclFile: Int64): Boolean;
     /// <summary>B9 F1: the static type a reference to ATarget has. Memoised on the
     /// target. Via = '' when it has none (a procedure, a type name).</summary>
     /// <param name="ATarget">The symbol the reference is bound to.</param>
@@ -6642,10 +6652,32 @@ begin
   for var C: TSymbol in ACands do
     if InSystemUnit(C.Id) then
     begin
+      { 1.70 R1: a forward `TObject = class;` (no heritage, no members) that a LATER declaration of the same
+        qualified name and kind in the same file completes is not a second type. }
+      var S: TSymbol:= SymbolById(C.Id);
+      var IsForward: Boolean:= False;
+      if (Trim(S.Heritage) = '') and (ChildrenOf(S.Id).Count = 0) then
+        for var C2: TSymbol in ACands do
+        begin
+          var D: TSymbol:= SymbolById(C2.Id);
+          if (D.Id <> S.Id) and (D.FileId = S.FileId) and (D.Kind = S.Kind) and (D.StartLine > S.StartLine)
+             and SameText(D.QualifiedName, S.QualifiedName) then
+            IsForward:= True;
+        end;
+      if IsForward then Continue;
       Inc(Hits);
       Result:= C.Id;
     end;
   if Hits <> 1 then Result:= 0;
+end;
+
+function TCallResolver.UsesNamesUnit(AFileId, ADeclFile: Int64): Boolean;
+begin
+  Result:= False;
+  var DeclUnit: string:= ChangeFileExt(ExtractFileName(FStore.GetFilePath(UnitFileOfDecl(ADeclFile))), '');
+  if DeclUnit = '' then Exit;
+  for var U: TUnitUse in FStore.GetUnitUsesForFile(RefUnitFile(AFileId)) do
+    if SameText(U.UnitName, DeclUnit) or EndsText('.' + U.UnitName, DeclUnit) then Exit(True);
 end;
 
 function TCallResolver.VisibleCastType(const ACallRef: TReference): Int64;
@@ -6653,7 +6685,8 @@ begin
   Result:= ResolveTypeNameToSymbol(ACallRef.NameText, ACallRef.FileId);
   if Result <= 0 then Exit;
   var DeclFile: Int64:= SymbolById(Result).FileId;
-  if not (DeclInRefUnit(DeclFile, ACallRef.FileId) or CandInScope(ACallRef.FileId, DeclFile) or InSystemUnit(Result)) then
+  if not (DeclInRefUnit(DeclFile, ACallRef.FileId) or CandInScope(ACallRef.FileId, DeclFile) or InSystemUnit(Result)
+          or UsesNamesUnit(ACallRef.FileId, DeclFile)) then
     Result:= 0;
 end;
 
