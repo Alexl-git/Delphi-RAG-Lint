@@ -1,0 +1,7 @@
+OptedIn-gated ids found in ProjectRules.pas	static+runtime	1	
+LINT_FILE_OPTIN_ON found in CLI.pas	static+runtime	1	
+fixture indexed	static+runtime	1	
+no review-marker-unused for any OptedIn-gated rule	static+runtime	1	
+the ON opt-in rule <*> IS judged per file (its marker reported unused)	static+runtime	7	
+review-marker-unused fires on uMark.pas:2	static+runtime	1	
+lint-all reports the uses-global-census marker unused	static+runtime	1	

@@ -1,0 +1,11 @@
+fixture indexed	static+runtime	1	
+initialize advertises typeDefinitionProvider	static+runtime	1	
+typeDefinition answered (not -32601)	static+runtime	1	
+field FFoo: TFoo -> the TFoo class line	static+runtime	1	
+function Make: TFoo -> the TFoo class line	static+runtime	1	
+local Obj: TBar -> the TBar class line (differs from the TFoo answers)	static+runtime	1	
+on the type name TFoo -> its own declaration	static+runtime	1	
+local Foo: TFoo at a use site -> the TFoo class line	static+runtime	1	
+Count: Integer (RTL type, not in the index) -> []	static+runtime	1	
+whitespace -> []	static+runtime	1	
+unindexed file -> []	static+runtime	1	

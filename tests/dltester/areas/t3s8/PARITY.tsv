@@ -1,0 +1,32 @@
+autotest__run_marker_shared_union	0. sanity: both DBs exist	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	0b. sanity: duplicate-code fires on <*>.pas under B	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	0c. sanity: a dl:ok duplicate-code marker was written on <*>.pas	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	0d. sanity: duplicate-code does NOT fire on thing/drift under A	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	1. one DB keeps the skip: <*>.pas not reported unused	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	1b. --db A --db B is NOT a union (second slot = library): gone.pas stays skipped	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	1c. one DB: drift.pas is not called stale (A has no finding)	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	2. POSITIVE CONTROL: a marker no DB produces a finding for IS reported unused	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	3. a marker live only under the peer is NOT reported unused	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	4. a marker stale under the peer IS reported stale	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	4b. ...and not also unused (the peer did produce the finding)	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	5. fewer DBs than dl:shared lists: triple.pas stays skipped	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	6. the peer does not scan aonly.pas: it stays skipped	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	7. CONTROL: unshared solo.pas marker still reported unused	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	7b. CONTROL: AST-rule marker on a shared unit still reported unused	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	7c. the run names what it judged and left	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	8. from the other side: gone.pas reported unused	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	8b. from the other side: thing.pas live here, not unused	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	8c. from the other side: the finding itself stays suppressed	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	9. the primary as its own peer is not a second witness: gone.pas stays skipped	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	10. a --shared-db that does not exist refuses (exit 2, named)	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	10b. a peer that cannot run is no evidence: gone.pas stays skipped	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	10c. ...and the run says so	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	11. --json: stdout stays one document and carries the verdict	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	12. --shared-db on another verb refuses instead of being ignored	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	14. manifest-resolved peers: gone.pas reported unused with no --shared-db	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	14b. manifest-resolved peers: thing.pas live under SecB, not unused	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	14c. manifest-resolved peers: drift.pas stale under SecB	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	14d. manifest-resolved peers: triple.pas (SecC unresolvable) stays skipped	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	14e. manifest-resolved peers: aonly.pas stays skipped	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	14f. the run names the peers it resolved	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check
+autotest__run_marker_shared_union	13. no account temp file left behind	TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	exe	check-for-check

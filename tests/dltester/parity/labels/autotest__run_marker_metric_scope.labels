@@ -1,0 +1,26 @@
+the rule fires on the 6-exit routine	static+runtime	1	
+and it anchors on the header line	static+runtime	1	
+and the message quotes the metric	static+runtime	1	
+allow --apply succeeds	static+runtime	1	
+exactly one dl:ok marker was written	static+runtime	1	
+and the finding is now suppressed	static+runtime	1	
+the finding is reported again	static+runtime	1	
+AND the marker is reported stale	static+runtime	1	
+the stale message names the LIVE metric (7)	static+runtime	1	
+and prints the exact re-record command	static+runtime	1	
+the routine can be allowed again	static+runtime	1	
+still suppressed -- a metric-bound hash ignores body churn	static+runtime	1	
+and no stale hint was emitted	static+runtime	1	
+self-assignment fires before its marker	static+runtime	1	
+the self-assignment line was located	static+runtime	1	
+allow works on a line-scope rule	static+runtime	1	
+and it is suppressed, exactly as before this change	static+runtime	1	
+the grown routine is stale again	static+runtime	1	
+the hint names a line to re-record on	static+runtime	1	
+the printed remedy succeeds verbatim	static+runtime	1	
+the marker was REFRESHED, not duplicated	static+runtime	1	
+and the re-lint is clean	static+runtime	1	
+a non-header body line was located	static+runtime	1	
+it exits 2 rather than writing an unverifiable marker	static+runtime	1	
+and says why	static+runtime	1	
+CONTROL: nothing was written -- still one marker	static+runtime	1	
