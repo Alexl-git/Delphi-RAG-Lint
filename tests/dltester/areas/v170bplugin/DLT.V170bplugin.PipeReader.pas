@@ -23,6 +23,8 @@ type
     [Test] procedure AHungChildIsKilledAtTheBudget;
     /// <summary>The Structure panel fetch goes through RunCaptureStdout and owns no ReadFile.</summary>
     [Test] procedure StructureFetchUsesTheBoundedRunner;
+    /// <summary>The streaming runner (AOnChunk path) hands each line over as UTF-8 text, also when a multibyte character straddles a 4 KB pipe boundary, and for the unterminated last line.</summary>
+    [Test] procedure StreamingDecodesUtf8AcrossChunks;
   end;
 
 implementation
@@ -67,6 +69,34 @@ begin
   var Src: string:= TFile.ReadAllText(TDLPaths.Repo('src\delphi-plugin\DragLint.Plugin.StructureCache.pas'), TEncoding.ANSI);
   Assert.IsTrue(Src.Contains('RunCaptureStdout('), 'the fetch uses the bounded runner');
   Assert.IsFalse(Src.Contains('ReadFile('), 'no unbounded pipe read is left in the unit');
+end;
+
+procedure TDLV170bPipeReaderTest.StreamingDecodesUtf8AcrossChunks;
+begin
+  { 4094 ASCII bytes, then a 3-byte character starting at byte 4095: it straddles the 4096-byte pipe boundary. }
+  var Wide: string:= Char($4E2D) + Char($00E9) + Char($D83D) + Char($DE00) + 'z';
+  var Line1: string:= StringOfChar('a', 4094) + Wide;
+  var Line2: string:= 'b' + Wide;
+  var F: string:= TPath.Combine(TPath.GetTempPath, 'plugio-stream-' + IntToStr(GetCurrentProcessId) + '.txt');
+  TFile.WriteAllText(F, Line1 + #13#10 + Line2 + #13#10 + Wide, TUTF8Encoding.Create(False));
+  try
+    var Lines: TStringList:= TStringList.Create;
+    try
+      var Code: Integer:= 0;
+      var Ok: Boolean:= RunCaptureStreaming('cmd.exe /c type "' + F + '"',
+        procedure(ALine: string) begin Lines.Add(ALine) end, Code, 20000);
+      Assert.IsTrue(Ok, 'run started');
+      Assert.AreEqual(0, Code);
+      Assert.AreEqual(3, Lines.Count, 'line count');
+      Assert.IsTrue(Lines[0] = Line1, 'line 1 (straddles the 4 KB boundary) differs');
+      Assert.IsTrue(Lines[1] = Line2, 'line 2 differs');
+      Assert.IsTrue(Lines[2] = Wide, 'unterminated last line differs');
+    finally
+      Lines.Free;
+    end;
+  finally
+    TFile.Delete(F);
+  end;
 end;
 
 initialization

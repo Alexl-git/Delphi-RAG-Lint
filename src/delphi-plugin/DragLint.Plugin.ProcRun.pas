@@ -938,11 +938,23 @@ begin
   AHandle:= 0;
 end;
 
+{ One complete line of child output (raw bytes) as text. PLUGINIO2: the streaming path used to convert as ANSI,
+  garbling non-ASCII text. The buffer holds BYTES and is cut only at #10 (never inside a UTF-8 sequence), so a
+  character split across two pipe reads is already whole here; it is decoded once, as UTF-8. }
+function Utf8Line(const ALine: AnsiString): string;
+var
+  Bytes: TBytes;
+begin
+  if ALine = '' then Exit('');
+  SetLength(Bytes, Length(ALine));
+  Move(ALine[1], Bytes[0], Length(ALine));
+  Result:= TEncoding.UTF8.GetString(Bytes);
+end;
+
 function RunCaptureStreaming(const ACmdLine: string; AOnLine: TOnLineProc; out AExitCode: Integer;
   ATimeoutMs: Integer; ACancel: THandle = 0): Boolean;
 var
-  LineBuffer: AnsiString;
-  Unused    : string    ;
+  LineBuffer: AnsiString;  Unused    : string    ;
 begin
   { A cancel already set spawns nothing -- and says so with False. }
   if IsSet(ACancel) then
@@ -969,7 +981,7 @@ begin
         { CRLF -> LF: drop the trailing #13. }
         Line:= Copy(LineBuffer, StartPos, LineEnd - StartPos);
         if (Line <> '') and (Line[Length(Line)] = #13) then SetLength(Line, Length(Line) - 1);
-        AOnLine(string(Line));
+        AOnLine(Utf8Line(Line));
         StartPos:= LineEnd + 1;
       until False;
       { Keep the unfinished tail for the next chunk. }
@@ -979,7 +991,7 @@ begin
   Result:= AExitCode <> -1;
   if not Result then Exit;
   { The partial line at EOF, then the notice a stopped run ends with. }
-  if LineBuffer <> '' then AOnLine(string(LineBuffer));
+  if LineBuffer <> '' then AOnLine(Utf8Line(LineBuffer));
   { With a chunk sink RunCore's AOutput holds nothing but that notice (1.40: it alone knows whether the
     child had a heartbeat, which the timeout notice names). }
   if (AExitCode = PROCRUN_TIMED_OUT_EXIT_CODE) or (AExitCode = PROCRUN_CANCELLED_EXIT_CODE) then
