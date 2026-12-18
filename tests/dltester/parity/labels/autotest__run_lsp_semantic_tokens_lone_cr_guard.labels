@@ -1,0 +1,5 @@
+fixture holds lone CRs (bytes)	static+runtime	1	
+CRLF control: tokens are produced	static+runtime	1	
+CRLF control: begin keyword on line 6	static+runtime	1	
+lone-CR file: begin keyword on line 6	static+runtime	1	
+lone-CR file: token list identical to the CRLF file	static+runtime	1	

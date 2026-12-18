@@ -6,3 +6,212 @@ autotest__run_lsp_c10_feature_parse_guard	uUnit: inlay hint AValue: on the activ
 autotest__run_lsp_c10_feature_parse_guard	uUnit: no inlay hint on the inactive call (23)	TDLT4fs4LspC10FeatureParseGuardTest.T1LspC10FeatureParseGuardCheck	exe	check-for-check
 autotest__run_lsp_c10_feature_parse_guard	uLoose: NO token on lines 18-20 (the OPPOSITE branch is active)	TDLT4fs4LspC10FeatureParseGuardTest.T1LspC10FeatureParseGuardCheck	exe	check-for-check
 autotest__run_lsp_c10_feature_parse_guard	uLoose: a token on 22 (begin of the active {$ELSE} body)	TDLT4fs4LspC10FeatureParseGuardTest.T1LspC10FeatureParseGuardCheck	exe	check-for-check
+autotest__run_lsp_publish_respects_defaults	nil-comparison is NOT published by default	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	check-for-check
+autotest__run_lsp_publish_respects_defaults	CONTROL: the default-ON finding in the same file IS still published	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	check-for-check
+autotest__run_lsp_publish_respects_defaults	CLI `lint` also hides nil-comparison by default (this is the parity being enforced)	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	check-for-check
+autotest__run_lsp_publish_respects_defaults	CONTROL: `--rule nil-comparison` still reports it on the CLI	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	check-for-check
+autotest__run_lsp_publish_respects_defaults	CONTROL: drag-lint-lint.json "enabled":["nil-comparison"] republishes it	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	check-for-check
+autotest__run_lsp_publish_respects_defaults	CONTROL: the opt-in run still carries the default-ON finding too	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	check-for-check
+autotest__run_lsp_publish_respects_defaults	BUILTIN_RULES_OFF_BY_DEFAULT is declared in the rule catalog	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	check-for-check
+autotest__run_lsp_publish_respects_defaults	the LSP consumes it	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	check-for-check
+autotest__run_lsp_publish_respects_defaults	the CLI consumes it	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	check-for-check
+autotest__run_lsp_publish_respects_defaults	no literal rule id is appended to DefDisabled anywhere in the CLI	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	check-for-check
+autotest__run_lsp_publish_respects_defaults	the CLI verbs loop over the shared constants instead (scan is not vacuous)	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	check-for-check
+autotest__run_lsp_publish_respects_defaults	the constant parsed out of the catalog source is non-empty	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	check-for-check
+autotest__run_lsp_publish_respects_defaults	every id in the constant is present in the catalogue (not a typo)	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	check-for-check
+autotest__run_lsp_publish_respects_defaults	none of them is advertised as default_enabled=true	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	check-for-check
+autotest__run_lsp_publish_respects_defaults	the LSP no longer passes a literal False for default-disabled	TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	V1 fixture index exits 0	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	V2 fixture has NO pending -wal	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	V3 fixture is WAL (header byte 18 = 2)	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	V4 fixture is POPULATED (files rows > 0), not merely present	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	C1 hover answers from the project DB (a reader still reads)	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	C1 file byte-identical after the session	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	C1 no -wal left behind	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	C1 header still WAL	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	C1 stderr reports no open failure	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	C2 precondition: header byte 18 = 1 (rollback journal)	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	C2 hover still answers	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	C2 header STILL 1 -- the reader did not rewrite the journal mode	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	C2 file byte-identical	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	C3 precondition: v12 fixture created, POPULATED (one files row)	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	C3 stderr REFUSES the stale DB by name	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	C3 stderr says a reader does not migrate	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	C3 the stale DB is byte-identical (NOT migrated by the editor)	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	C3 the stale DB still says schema 12	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	C3 the CURRENT DB behind it is still served (hover answers)	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	C3 the current DB is byte-identical too	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	PC index on the v12 file exits 0 (it migrates, as a writer should)	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	PC md5 CHANGED -- so byte-identity above is a real assertion	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	S0 POSITIVE CONTROL: the scan attributes a .Migrate planted in the constructor	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	S0a PLANT: a .Migrate inside /// doc-comment, { } (multi-line), (* *), // and a string literal is NOT a site	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	S0b PLANT: a routine header quoted inside a { } comment does not move the attribution	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	S0c CONTROL: under the OLD raw-line scan the same plant moves the attribution to the quoted header (S0b is capable of failing)	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	S1 the scan found .Migrate sites at all (the ephemeral store still migrates its own %TEMP% db)	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	S2 no .Migrate outside BuildEphemeralStore (the --db loop does not migrate)	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	S3 found the --db constructor	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_reader_guard	S4 the --db constructor opens each store READ-ONLY (OpenReaderStore(Path) -> Create(APath, ...True))	TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	P1 POSITIVE CONTROL: lint reports uDead as unused	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	P1 fresh index, buffer = disk -> exactly one source.removeUnusedImports	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	P1 gate line on stderr: buffer=True fresh=True	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	P1 the edit removes uDead and keeps uOther	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	P1 POSITIVE CONTROL: lint --fix changed the file	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	P1 applied edit equals lint --fix output byte for byte	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	P2 light bulb (no only) -> no source action	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	P2 light bulb offers the Remove unused unit quickfix	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	P2 quickfix makes the same text	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	N1 fixture: the buffer differs from disk	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	N1 buffer newer than index (DeadProc just typed) -> NO source action	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	N1 POSITIVE CONTROL: the quickfix is still offered	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	N1 gate line: buffer=False	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	N2 stale index (sibling touched) -> NO source action	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	N2 POSITIVE CONTROL: the quickfix is still offered	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	N2 gate line: buffer=True fresh=False	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	N3 POSITIVE CONTROL: uDead is still reported, at INFO severity (L-RULE 734663bb)	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	N3 no warning-level finding for the init-section unit	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	N3 initialization section -> NO source action	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	N3 POSITIVE CONTROL: the gate was open (so only the exclusion stopped it)	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	N4 POSITIVE CONTROL: lint reports uDead inside the {$IFNDEF}	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	N4 {$ directive in the uses clause -> NO source action	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	N4 POSITIVE CONTROL: the quickfix is still offered	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	N4 gate line: directive=True	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	N5 uWidgets (used by the .dfm only) is not reported	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	N5 POSITIVE CONTROL: uDeadImport in the same clause IS reported	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	N5 POSITIVE CONTROL: one source action (for uDeadImport)	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_remove_unused_imports_code_action_guard	N5 the source action keeps uWidgets and drops uDeadImport	TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	fixture indexed	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	initialize advertises renameProvider.prepareProvider	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	the methods answered (not -32601)	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	prepareRename on whitespace answers null	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	prepareRename on Compute: placeholder Compute	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	prepareRename range is the Compute token	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	rename to <*> is not an error	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	rename to <*>: one uri, the fixture	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	rename to <*>: 5 TextEdits (= CLI rename --json count <*>)	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	rename to <*>: every newText is <*>	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	rename to <*>: every range is one line, length 7	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	rename to <*>: positions = decl name token, 3 calls, impl header	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	rename of a zero-ref field: exactly 1 edit at its declaration	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	rename to begin: error -32803 naming reserved	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	rename to an existing sibling (Init): error -32803	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	rename to a non-identifier (1bad): error -32803	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	rename on whitespace: error -32803	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	rename with a non-object textDocument/position or none: error -32602 (id <*>)	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	prepareRename with malformed params answers null	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	applying the edits back-to-front yields the fixture with Compute renamed to Calc	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	server wrote nothing: fixture bytes unchanged	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	server wrote nothing: no .bak file	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	rename after the declaration moved sideways on disk: refused -32803 "out of date"	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	rename after a ref moved on disk: refused -32803 "out of date"	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	S7: rename succeeds when a non-ASCII char precedes the name on a call line	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	S7: the call-line edit is at the UTF-16 column of Foo	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	S7: prepareRename with the cursor on the last letter after non-ASCII chars answers the Foo token	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_rename_guard	S7: rename with the cursor on the last letter after non-ASCII chars succeeds	TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_guard	fixture indexed	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_guard	initialize advertises semanticTokensProvider.full = true	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_guard	legend.tokenTypes in the exact order	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_guard	legend.tokenModifiers = [declaration]	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_guard	the method is answered (not -32601)	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_guard	data is a multiple of 5 and non-empty	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_guard	every delta is non-negative	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_guard	no two tokens overlap	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_guard	keyword token at (0,0) len 4 (unit)	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_guard	comment token on the comment line	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_guard	string token of len 5 at the literal	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_guard	number token of len 2 at 42	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_guard	class token at TThing with the declaration bit	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_guard	method token at Thrice in the class declaration	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_guard	multi-line comment split per line (2 tokens, full line widths)	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_guard	S5: the declared name AFTER a multi-line comment continuation gets its declaration token (not the word in the comment)	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_guard	unknown file answers {data: []} (not an error)	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_guard	CONTROL: the 20k-line request returns tokens	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_guard	the 20k-line request finishes under <*> ms	TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_lone_cr_guard	fixture holds lone CRs (bytes)	TDLT4fs4LspSemanticTokensLoneCrGuardTest.T1LspSemanticTokensLoneCrGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_lone_cr_guard	CRLF control: tokens are produced	TDLT4fs4LspSemanticTokensLoneCrGuardTest.T1LspSemanticTokensLoneCrGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_lone_cr_guard	CRLF control: begin keyword on line 6	TDLT4fs4LspSemanticTokensLoneCrGuardTest.T1LspSemanticTokensLoneCrGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_lone_cr_guard	lone-CR file: begin keyword on line 6	TDLT4fs4LspSemanticTokensLoneCrGuardTest.T1LspSemanticTokensLoneCrGuardCheck	exe	check-for-check
+autotest__run_lsp_semantic_tokens_lone_cr_guard	lone-CR file: token list identical to the CRLF file	TDLT4fs4LspSemanticTokensLoneCrGuardTest.T1LspSemanticTokensLoneCrGuardCheck	exe	check-for-check
+autotest__run_lsp_stdout_hygiene	found the Run implementation	TDLT4fs4LspStdoutHygieneTest.T1LspStdoutHygieneCheck	exe	check-for-check
+autotest__run_lsp_stdout_hygiene	every Writeln in Run is ErrOutput or allow-listed	TDLT4fs4LspStdoutHygieneTest.T1LspStdoutHygieneCheck	exe	check-for-check
+autotest__run_lsp_stdout_hygiene	the allow-listed write still exists (scan is not vacuous)	TDLT4fs4LspStdoutHygieneTest.T1LspStdoutHygieneCheck	exe	check-for-check
+autotest__run_lsp_stdout_hygiene	the FATAL catch-all writes to ErrOutput	TDLT4fs4LspStdoutHygieneTest.T1LspStdoutHygieneCheck	exe	check-for-check
+autotest__run_lsp_stdout_hygiene	the unknown-command branch writes to ErrOutput	TDLT4fs4LspStdoutHygieneTest.T1LspStdoutHygieneCheck	exe	check-for-check
+autotest__run_lsp_stdout_hygiene	exit code is still 3 (behaviour unchanged, only the channel moved)	TDLT4fs4LspStdoutHygieneTest.T1LspStdoutHygieneCheck	exe	check-for-check
+autotest__run_lsp_stdout_hygiene	STDOUT is empty -- nothing was injected into the JSON-RPC stream	TDLT4fs4LspStdoutHygieneTest.T1LspStdoutHygieneCheck	exe	check-for-check
+autotest__run_lsp_stdout_hygiene	STDERR carries the FATAL, so the client channel can show it	TDLT4fs4LspStdoutHygieneTest.T1LspStdoutHygieneCheck	exe	check-for-check
+autotest__run_lsp_stdout_hygiene	a fatal breadcrumb was appended beside the exe	TDLT4fs4LspStdoutHygieneTest.T1LspStdoutHygieneCheck	exe	check-for-check
+autotest__run_lsp_stdout_hygiene	the breadcrumb names the command and the exception	TDLT4fs4LspStdoutHygieneTest.T1LspStdoutHygieneCheck	exe	check-for-check
+autotest__run_lsp_target_compiler_guard	SETUP: fixture index built	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	check-for-check
+autotest__run_lsp_target_compiler_guard	DEF (PC): is-not-operator published at 37	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	check-for-check
+autotest__run_lsp_target_compiler_guard	INIT: 10.3 drops is-not-operator	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	check-for-check
+autotest__run_lsp_target_compiler_guard	INIT (PC): 13 keeps is-not-operator	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	check-for-check
+autotest__run_lsp_target_compiler_guard	SET: re-published (2 publishes)	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	check-for-check
+autotest__run_lsp_target_compiler_guard	SET: last publish has no is-not-operator	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	check-for-check
+autotest__run_lsp_target_compiler_guard	CTX: 10.3 from L.dlcontext.json drops is-not-operator	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	check-for-check
+autotest__run_lsp_target_compiler_guard	CFG: config 10.3 drops is-not-operator	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	check-for-check
+autotest__run_lsp_target_compiler_guard	CFG: config 10.3 beats the client's 13	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	check-for-check
+autotest__run_lsp_target_compiler_guard	START: --target-compiler 10.3 drops is-not-operator	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	check-for-check
+autotest__run_lsp_target_compiler_guard	START: --target-compiler 13 beats the client's 10.3	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	check-for-check
+autotest__run_lsp_target_compiler_guard	BAD (PC): is-not-operator published at the default 37	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	check-for-check
+autotest__run_lsp_target_compiler_guard	BAD: draglint/context notice names the target	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	check-for-check
+autotest__run_lsp_target_compiler_guard	BAD: showMessage names the target, once	TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck	exe	check-for-check
+autotest__run_lsp_switch_params_guard	the scratch reg-root is NOT the real Embarcadero LSP key	TDLT4fs4LspSwitchParamsGuardTest.T1SwitchParamsCheck	exe	check-for-check
+autotest__run_lsp_switch_params_guard	--params is an accepted argument	TDLT4fs4LspSwitchParamsGuardTest.T1SwitchParamsCheck	exe	check-for-check
+autotest__run_lsp_switch_params_guard	--on succeeded	TDLT4fs4LspSwitchParamsGuardTest.T1SwitchParamsCheck	exe	check-for-check
+autotest__run_lsp_switch_params_guard	an entry was created under the scratch root	TDLT4fs4LspSwitchParamsGuardTest.T1SwitchParamsCheck	exe	check-for-check
+autotest__run_lsp_switch_params_guard	Parameters is NON-EMPTY	TDLT4fs4LspSwitchParamsGuardTest.T1SwitchParamsCheck	exe	check-for-check
+autotest__run_lsp_switch_params_guard	Parameters is exactly what was passed	TDLT4fs4LspSwitchParamsGuardTest.T1SwitchParamsCheck	exe	check-for-check
+autotest__run_lsp_switch_params_guard	the same entry also recorded the --exe path (value FileName)	TDLT4fs4LspSwitchParamsGuardTest.T1SwitchParamsCheck	exe	check-for-check
+autotest__run_lsp_switch_params_guard	--off removes the entry again	TDLT4fs4LspSwitchParamsGuardTest.T1SwitchParamsCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	--status exit 0	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	delphi-lsp: present	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	reports Code.exe count	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	--off exit 0	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	delphi-lsp gone	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	other server JSON-equal	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	inputs survived	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	one .bak written	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	backup name is mcp.json.draglint-yyyymmdd-hhmmss.bak	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	backup is the whole original file	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	--off again exit 1	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	no second backup	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	status says absent	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	--on exit 2	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	mtime unchanged	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	bytes unchanged	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	--off exit 2 as well	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	--on exit 0	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	delphi-lsp restored JSON-equal	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	other still JSON-equal	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	--on again exit 1	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	--on exit 3	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	message names --template	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	--on --template exit 0	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	entry from template	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	other kept	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	--on without .vscode exit 3	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	clean message, no exception	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	no .vscode created	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	--off without mcp.json exit 1	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	--status without mcp.json exit 0	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	--status says mcp.json absent and delphi-lsp absent	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_switch_vscode_guard	no stray files beside ws	TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck	exe	check-for-check
+autotest__run_lsp_proxy_preprocess_guard	LspStubServer.exe built	TDLT4fs4LspProxyPreprocessGuardTest.T1LspProxyPreprocessGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_preprocess_guard	lint --no-preprocess reports parser-error on the alternative bodies	TDLT4fs4LspProxyPreprocessGuardTest.T1LspProxyPreprocessGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_preprocess_guard	lint (preprocessed) reports none	TDLT4fs4LspProxyPreprocessGuardTest.T1LspProxyPreprocessGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_preprocess_guard	<*> : one merged frame keeps the stub diagnostic	TDLT4fs4LspProxyPreprocessGuardTest.T1LspProxyPreprocessGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_preprocess_guard	<*> : drag-lint parser-error count	TDLT4fs4LspProxyPreprocessGuardTest.T1LspProxyPreprocessGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_preprocess_guard	<*> : parity with lint --json	TDLT4fs4LspProxyPreprocessGuardTest.T1LspProxyPreprocessGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_notices_guard	SETUP: LspStubServer.exe built	TDLT4fs4LspProxyNoticesGuardTest.T1LspProxyNoticesGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_notices_guard	SETUP: fixture indexes built	TDLT4fs4LspProxyNoticesGuardTest.T1LspProxyNoticesGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_notices_guard	SAFETY: the marked DB is a fixture under the work dir	TDLT4fs4LspProxyNoticesGuardTest.T1LspProxyNoticesGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_notices_guard	PC: a proxied client receives draglint/context for the opened file	TDLT4fs4LspProxyNoticesGuardTest.T1LspProxyNoticesGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_notices_guard	PC: its notice is empty	TDLT4fs4LspProxyNoticesGuardTest.T1LspProxyNoticesGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_notices_guard	PC: no re-index run	TDLT4fs4LspProxyNoticesGuardTest.T1LspProxyNoticesGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_notices_guard	OK: exactly one run although the file was opened twice	TDLT4fs4LspProxyNoticesGuardTest.T1LspProxyNoticesGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_notices_guard	OK: run is index --project A.dproj --db A.sqlite	TDLT4fs4LspProxyNoticesGuardTest.T1LspProxyNoticesGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_notices_guard	OK: client sees notice "re-index in progress" first	TDLT4fs4LspProxyNoticesGuardTest.T1LspProxyNoticesGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_notices_guard	OK: client sees the notice cleared when the run finished	TDLT4fs4LspProxyNoticesGuardTest.T1LspProxyNoticesGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_notices_guard	OK: showMessage "re-index in progress" exactly once	TDLT4fs4LspProxyNoticesGuardTest.T1LspProxyNoticesGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_notices_guard	FAIL: exactly one run for two opens	TDLT4fs4LspProxyNoticesGuardTest.T1LspProxyNoticesGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_notices_guard	FAIL: context notice names the failure and exit 3	TDLT4fs4LspProxyNoticesGuardTest.T1LspProxyNoticesGuardCheck	exe	check-for-check

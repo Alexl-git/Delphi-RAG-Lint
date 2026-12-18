@@ -1,0 +1,19 @@
+fixture indexed	static+runtime	1	
+initialize advertises semanticTokensProvider.full = true	static+runtime	1	
+legend.tokenTypes in the exact order	static+runtime	1	
+legend.tokenModifiers = [declaration]	static+runtime	1	
+the method is answered (not -32601)	static+runtime	1	
+data is a multiple of 5 and non-empty	static+runtime	1	
+every delta is non-negative	static+runtime	1	
+no two tokens overlap	static+runtime	1	
+keyword token at (0,0) len 4 (unit)	static+runtime	1	
+comment token on the comment line	static+runtime	1	
+string token of len 5 at the literal	static+runtime	1	
+number token of len 2 at 42	static+runtime	1	
+class token at TThing with the declaration bit	static+runtime	1	
+method token at Thrice in the class declaration	static+runtime	1	
+multi-line comment split per line (2 tokens, full line widths)	static+runtime	1	
+S5: the declared name AFTER a multi-line comment continuation gets its declaration token (not the word in the comment)	static+runtime	1	
+unknown file answers {data: []} (not an error)	static+runtime	1	
+CONTROL: the 20k-line request returns tokens	static+runtime	1	
+the 20k-line request finishes under <*> ms	static+runtime	1	

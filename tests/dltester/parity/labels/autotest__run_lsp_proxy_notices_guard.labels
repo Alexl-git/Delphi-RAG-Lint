@@ -1,0 +1,13 @@
+SETUP: LspStubServer.exe built	static+runtime	1	
+SETUP: fixture indexes built	static+runtime	1	
+SAFETY: the marked DB is a fixture under the work dir	static+runtime	1	
+PC: a proxied client receives draglint/context for the opened file	static+runtime	1	
+PC: its notice is empty	static+runtime	1	
+PC: no re-index run	static+runtime	1	
+OK: exactly one run although the file was opened twice	static+runtime	1	
+OK: run is index --project A.dproj --db A.sqlite	static+runtime	1	
+OK: client sees notice "re-index in progress" first	static+runtime	1	
+OK: client sees the notice cleared when the run finished	static+runtime	1	
+OK: showMessage "re-index in progress" exactly once	static+runtime	1	
+FAIL: exactly one run for two opens	static+runtime	1	
+FAIL: context notice names the failure and exit 3	static+runtime	1	

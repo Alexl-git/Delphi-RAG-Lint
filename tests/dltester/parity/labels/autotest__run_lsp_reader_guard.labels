@@ -1,0 +1,30 @@
+V1 fixture index exits 0	static+runtime	1	
+V2 fixture has NO pending -wal	static+runtime	1	
+V3 fixture is WAL (header byte 18 = 2)	static+runtime	1	
+V4 fixture is POPULATED (files rows > 0), not merely present	static+runtime	1	
+C1 hover answers from the project DB (a reader still reads)	static+runtime	1	
+C1 file byte-identical after the session	static+runtime	1	
+C1 no -wal left behind	static+runtime	1	
+C1 header still WAL	static+runtime	1	
+C1 stderr reports no open failure	static+runtime	1	
+C2 precondition: header byte 18 = 1 (rollback journal)	static+runtime	1	
+C2 hover still answers	static+runtime	1	
+C2 header STILL 1 -- the reader did not rewrite the journal mode	static+runtime	1	
+C2 file byte-identical	static+runtime	1	
+C3 precondition: v12 fixture created, POPULATED (one files row)	static+runtime	1	
+C3 stderr REFUSES the stale DB by name	static+runtime	1	
+C3 stderr says a reader does not migrate	static+runtime	1	
+C3 the stale DB is byte-identical (NOT migrated by the editor)	static+runtime	1	
+C3 the stale DB still says schema 12	static+runtime	1	
+C3 the CURRENT DB behind it is still served (hover answers)	static+runtime	1	
+C3 the current DB is byte-identical too	static+runtime	1	
+PC index on the v12 file exits 0 (it migrates, as a writer should)	static+runtime	1	
+PC md5 CHANGED -- so byte-identity above is a real assertion	static+runtime	1	
+S0 POSITIVE CONTROL: the scan attributes a .Migrate planted in the constructor	static+runtime	1	
+S0a PLANT: a .Migrate inside /// doc-comment, { } (multi-line), (* *), // and a string literal is NOT a site	static+runtime	1	
+S0b PLANT: a routine header quoted inside a { } comment does not move the attribution	static+runtime	1	
+S0c CONTROL: under the OLD raw-line scan the same plant moves the attribution to the quoted header (S0b is capable of failing)	static+runtime	1	
+S1 the scan found .Migrate sites at all (the ephemeral store still migrates its own %TEMP% db)	static+runtime	1	
+S2 no .Migrate outside BuildEphemeralStore (the --db loop does not migrate)	static+runtime	1	
+S3 found the --db constructor	static+runtime	1	
+S4 the --db constructor opens each store READ-ONLY (OpenReaderStore(Path) -> Create(APath, ...True))	static+runtime	1	

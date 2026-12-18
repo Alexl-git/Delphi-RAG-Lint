@@ -22,6 +22,8 @@ uses
   DLT.T4fs4.LspRenameGuard,
   DLT.T4fs4.LspSemanticTokensGuard,
   DLT.T4fs4.LspSemanticTokensLoneCrGuard,
+  DLT.T4fs4.LspProxyNoticesGuard,
+  DLT.T4fs4.LspProxyPreprocessGuard,
   DLT.T4fs4.LspStdoutHygiene,
   DLT.T4fs4.LspTargetCompilerGuard,
   DLT.T4fs4.LspTypeDefinitionGuard,

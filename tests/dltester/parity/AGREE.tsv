@@ -1203,3 +1203,15 @@ autotest__run_index_scaling_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_install_vsix_missing_code_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_index_scope_eviction	e8ec05f98	PASS	PASS	exe
 autotest__run_index_two_writers_fk	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_publish_respects_defaults	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_reader_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_remove_unused_imports_code_action_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_rename_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_semantic_tokens_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_semantic_tokens_lone_cr_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_stdout_hygiene	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_target_compiler_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_switch_params_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_switch_vscode_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_proxy_preprocess_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_proxy_notices_guard	e8ec05f98	PASS	PASS	exe

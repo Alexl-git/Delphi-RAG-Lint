@@ -1,0 +1,28 @@
+P1 POSITIVE CONTROL: lint reports uDead as unused	static+runtime	1	
+P1 fresh index, buffer = disk -> exactly one source.removeUnusedImports	static+runtime	1	
+P1 gate line on stderr: buffer=True fresh=True	static+runtime	1	
+P1 the edit removes uDead and keeps uOther	static+runtime	1	
+P1 POSITIVE CONTROL: lint --fix changed the file	static+runtime	1	
+P1 applied edit equals lint --fix output byte for byte	static+runtime	1	
+P2 light bulb (no only) -> no source action	static+runtime	1	
+P2 light bulb offers the Remove unused unit quickfix	static+runtime	1	
+P2 quickfix makes the same text	static+runtime	1	
+N1 fixture: the buffer differs from disk	static+runtime	1	
+N1 buffer newer than index (DeadProc just typed) -> NO source action	static+runtime	1	
+N1 POSITIVE CONTROL: the quickfix is still offered	static+runtime	1	
+N1 gate line: buffer=False	static+runtime	1	
+N2 stale index (sibling touched) -> NO source action	static+runtime	1	
+N2 POSITIVE CONTROL: the quickfix is still offered	static+runtime	1	
+N2 gate line: buffer=True fresh=False	static+runtime	1	
+N3 POSITIVE CONTROL: uDead is still reported, at INFO severity (L-RULE 734663bb)	static+runtime	1	
+N3 no warning-level finding for the init-section unit	static+runtime	1	
+N3 initialization section -> NO source action	static+runtime	1	
+N3 POSITIVE CONTROL: the gate was open (so only the exclusion stopped it)	static+runtime	1	
+N4 POSITIVE CONTROL: lint reports uDead inside the {$IFNDEF}	static+runtime	1	
+N4 {$ directive in the uses clause -> NO source action	static+runtime	1	
+N4 POSITIVE CONTROL: the quickfix is still offered	static+runtime	1	
+N4 gate line: directive=True	static+runtime	1	
+N5 uWidgets (used by the .dfm only) is not reported	static+runtime	1	
+N5 POSITIVE CONTROL: uDeadImport in the same clause IS reported	static+runtime	1	
+N5 POSITIVE CONTROL: one source action (for uDeadImport)	static+runtime	1	
+N5 the source action keeps uWidgets and drops uDeadImport	static+runtime	1	

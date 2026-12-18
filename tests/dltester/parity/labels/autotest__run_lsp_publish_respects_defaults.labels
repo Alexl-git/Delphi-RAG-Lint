@@ -1,0 +1,15 @@
+nil-comparison is NOT published by default	static+runtime	1	
+CONTROL: the default-ON finding in the same file IS still published	static+runtime	1	
+CLI `lint` also hides nil-comparison by default (this is the parity being enforced)	static+runtime	1	
+CONTROL: `--rule nil-comparison` still reports it on the CLI	static+runtime	1	
+CONTROL: drag-lint-lint.json "enabled":["nil-comparison"] republishes it	static+runtime	1	
+CONTROL: the opt-in run still carries the default-ON finding too	static+runtime	1	
+BUILTIN_RULES_OFF_BY_DEFAULT is declared in the rule catalog	static+runtime	1	
+the LSP consumes it	static+runtime	1	
+the CLI consumes it	static+runtime	1	
+no literal rule id is appended to DefDisabled anywhere in the CLI	static+runtime	1	
+the CLI verbs loop over the shared constants instead (scan is not vacuous)	static+runtime	1	
+the constant parsed out of the catalog source is non-empty	static+runtime	1	
+every id in the constant is present in the catalogue (not a typo)	static+runtime	1	
+none of them is advertised as default_enabled=true	static+runtime	1	
+the LSP no longer passes a literal False for default-disabled	static+runtime	1	
