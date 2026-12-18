@@ -1,0 +1,7 @@
+index exits 0	static+runtime	1	
+control: TFoo.Bar --resolved answers 1, exit 0	static+runtime	1	
+unknown <*>: says no symbol	static+runtime	4	
+unknown <*>: no usages --rw hint	static+runtime	4	
+unknown <*>: exit 1	static+runtime	4	
+unknown --json: stdout is []	static+runtime	1	
+control: uncalled <*> keeps the usages hint	static+runtime	2	

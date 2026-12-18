@@ -1,0 +1,28 @@
+autotest__run_recv_program_block	V library index built	TDLV170tcvRecvProgramBlockTest.T1RecvProgramBlockCheck	exe	check-for-check
+autotest__run_recv_program_block	V app index built	TDLV170tcvRecvProgramBlockTest.T1RecvProgramBlockCheck	exe	check-for-check
+autotest__run_recv_program_block	V the sites were read (5)	TDLV170tcvRecvProgramBlockTest.T1RecvProgramBlockCheck	exe	check-for-check
+autotest__run_recv_program_block	<*> <*> <*>.<*> -> external <*> (got ext='<*>' edge='<*>')	TDLV170tcvRecvProgramBlockTest.T1RecvProgramBlockCheck	exe	check-for-check
+autotest__run_recv_program_block	<*> CONTROL <*> <*>.<*> gets no library name (got ext='<*>' edge='<*>')	TDLV170tcvRecvProgramBlockTest.T1RecvProgramBlockCheck	exe	check-for-check
+autotest__run_output_file_encoding	<*> : non-empty	TDLV170tcvOutputFileEncodingTest.T1OutputFileEncodingCheck	exe	check-for-check
+autotest__run_output_file_encoding	<*> : 7-bit ASCII	TDLV170tcvOutputFileEncodingTest.T1OutputFileEncodingCheck	exe	check-for-check
+autotest__run_output_file_encoding	<*> : carries the \uXXXX escape (positive control)	TDLV170tcvOutputFileEncodingTest.T1OutputFileEncodingCheck	exe	check-for-check
+autotest__run_output_file_encoding	<*> : UTF-8 bytes of the name	TDLV170tcvOutputFileEncodingTest.T1OutputFileEncodingCheck	exe	check-for-check
+autotest__run_output_file_encoding	<*> : no BOM	TDLV170tcvOutputFileEncodingTest.T1OutputFileEncodingCheck	exe	check-for-check
+autotest__run_output_file_encoding	<*> : no \uXXXX escape (negative control)	TDLV170tcvOutputFileEncodingTest.T1OutputFileEncodingCheck	exe	check-for-check
+autotest__run_output_file_encoding	<*> : UTF-16LE bytes of the name	TDLV170tcvOutputFileEncodingTest.T1OutputFileEncodingCheck	exe	check-for-check
+autotest__run_v167_HOSTFIX_optional_columns	index exit 0	TDLV170tcvV167HostfixOptionalColumnsTest.T1HostfixOptionalColumnsCheck	exe	check-for-check
+autotest__run_v167_HOSTFIX_optional_columns	control: unit-usage on the full index lists PhA	TDLV170tcvV167HostfixOptionalColumnsTest.T1HostfixOptionalColumnsCheck	exe	check-for-check
+autotest__run_v167_HOSTFIX_optional_columns	control: find-unit on the full index answers	TDLV170tcvV167HostfixOptionalColumnsTest.T1HostfixOptionalColumnsCheck	exe	check-for-check
+autotest__run_v167_HOSTFIX_optional_columns	the copy lost unit_uses.origin_path / include_line	TDLV170tcvV167HostfixOptionalColumnsTest.T1HostfixOptionalColumnsCheck	exe	check-for-check
+autotest__run_v167_HOSTFIX_optional_columns	FindUsersOfUnit: unit-usage on the copy answers (no Field not found)	TDLV170tcvV167HostfixOptionalColumnsTest.T1HostfixOptionalColumnsCheck	exe	check-for-check
+autotest__run_v167_HOSTFIX_optional_columns	GetUnitUsesForFile: find-unit on the copy answers (no Field not found)	TDLV170tcvV167HostfixOptionalColumnsTest.T1HostfixOptionalColumnsCheck	exe	check-for-check
+autotest__run_v167_REAL167_case_rename	C1 Station_Name -> STATION_NAME plans without "already exists"	TDLV170tcvV167Real167CaseRenameTest.T1Real167CaseRenameCheck	exe	check-for-check
+autotest__run_v167_REAL167_case_rename	C2 positive control: Station_Name -> Other_Name (a different symbol) is refused	TDLV170tcvV167Real167CaseRenameTest.T1Real167CaseRenameCheck	exe	check-for-check
+autotest__run_v167_REAL167_case_rename	C3 positive control: Station_Name -> OTHER_NAME (case-variant of a different symbol) is refused	TDLV170tcvV167Real167CaseRenameTest.T1Real167CaseRenameCheck	exe	check-for-check
+autotest__run_v166_GH30	index exits 0	TDLV170tcvV166Gh30Test.T1Gh30Check	exe	check-for-check
+autotest__run_v166_GH30	control: TFoo.Bar --resolved answers 1, exit 0	TDLV170tcvV166Gh30Test.T1Gh30Check	exe	check-for-check
+autotest__run_v166_GH30	unknown <*>: says no symbol	TDLV170tcvV166Gh30Test.T1Gh30Check	exe	check-for-check
+autotest__run_v166_GH30	unknown <*>: no usages --rw hint	TDLV170tcvV166Gh30Test.T1Gh30Check	exe	check-for-check
+autotest__run_v166_GH30	unknown <*>: exit 1	TDLV170tcvV166Gh30Test.T1Gh30Check	exe	check-for-check
+autotest__run_v166_GH30	unknown --json: stdout is []	TDLV170tcvV166Gh30Test.T1Gh30Check	exe	check-for-check
+autotest__run_v166_GH30	control: uncalled <*> keeps the usages hint	TDLV170tcvV166Gh30Test.T1Gh30Check	exe	check-for-check

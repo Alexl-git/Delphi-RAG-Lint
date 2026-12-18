@@ -13,7 +13,7 @@ run_v152_EXTR_resolve	TWINNED
 run_v152_BK-COLS2	TWINNED
 run_marker_unused_unjudgeable_rules	TWINNED
 run_mcp_config_verb	TWINNED
-run_v156_EXTB2_exc	TWINNED
+run_v156_EXTB2_exc.ps1	TWINNED	DLT.T4fs18.V156ExtB2Exc	29 tests DELETED 1.70.1 TESTCONVV (exe-mode AGREE PASS/PASS, same engine; stub engine fails 19 of 29 twin tests, the runner fails 19 check lines before it stops; RED rows present)
 run_v156_G24R	TWINNED
 run_v156_G47	TWINNED
 run_v156_G51	TWINNED
