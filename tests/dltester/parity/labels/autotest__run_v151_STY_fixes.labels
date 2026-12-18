@@ -1,0 +1,4 @@
+control: unfixed fixture reports boolean-assign-if x4	static+runtime	1	
+applied bytes equal the expected fixed unit	static+runtime	1	
+fixed unit no longer reports the rule	static+runtime	1	
+fixed unit compiles (dcc64)	static+runtime	1	

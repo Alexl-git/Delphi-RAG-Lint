@@ -108,7 +108,8 @@ $loadSensitive = @('run_readonly_then_writer_same_process.ps1', 'run_score_cycle
                    'run_forward_decl_shadow.ps1',
                    # v163 TESTINFRA4: the five 1.62 battery flakes (-Jobs 4 only; each passed serially)
                    'run_fieldrepo_lookup_orm3_cache.ps1', 'run_fieldrepo_ormgen_run.ps1',
-                   'run_lsp_project_created_mid_session_guard.ps1', 'run_uses_fix_include_skip.ps1')
+                   'run_lsp_project_created_mid_session_guard.ps1')
+# run_uses_fix_include_skip.ps1 (dl:serial since 1.62) was retired 1.70.1 into DLT.T4gs2.UsesFixIncludeSkip; the twin is not a PS runner, so its marker left with it.
 $unmarkedLoad = @($loadSensitive | Where-Object {
   $f = Join-Path $RepoRoot "tests\autotest\$_"
   -not (Test-Path $f) -or ((SerialReason $f) -eq '')

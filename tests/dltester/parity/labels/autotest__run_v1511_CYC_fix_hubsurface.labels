@@ -1,0 +1,13 @@
+f0 dry run json: exit 0, part r3, recipe hub-surface, mechanical, baseline ok, new unit HubMain.Hub, nothing written (RED on 1.51.0: exit 2)	static+runtime	1	
+f1 dry run text: the R3 block and the mechanical verdict	static+runtime	1	
+f2.1 --apply: exit 0, mechanical, compile ok	static+runtime	1	
+f2.2 build 1 (baseline) and build 2 (after the edit) are reported	static+runtime	1	
+f2.3 HubMain.Hub.pas written, spokes rewritten	static+runtime	1	
+f2.4 re-indexed: the cycles output matches the prediction (no cycle left)	static+runtime	1	
+f3 broken rewrite: exit 1, compile error, rolled back, sources byte-identical, no new unit	static+runtime	1	
+f4 the group stays: exit 1, refused hub-surface-group-stays; --apply writes nothing	static+runtime	1	
+f5 a two-unit knot: exit 1, refused not-hub-shaped	static+runtime	1	
+f6 --part with --hub-surface: exit 2	static+runtime	1	
+f7 control (O11 not flipped): --fix without the switch is the planner's, not r3	static+runtime	1	
+f8 --causes json --hub-surface: the fix commands are the gated cycles --fix --hub-surface	static+runtime	1	
+f9 dirty baseline: exit 1, dirty-baseline, nothing written	static+runtime	1	

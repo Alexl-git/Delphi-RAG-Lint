@@ -1,0 +1,11 @@
+autotest__run_v1511_DOCLINT_missingdoc	SANITY: lint-all JSON parsed	TDLT4cs6DoclintMissingdocTest.T4cs6Doclint_Check	exe	check-for-check
+autotest__run_v1511_DOCLINT_missingdoc	R2a: GetDocd not missing-doc	TDLT4cs6DoclintMissingdocTest.T4cs6Doclint_Check	exe	check-for-check
+autotest__run_v1511_DOCLINT_missingdoc	R2a: SetDocd not missing-doc	TDLT4cs6DoclintMissingdocTest.T4cs6Doclint_Check	exe	check-for-check
+autotest__run_v1511_DOCLINT_missingdoc	R2a+ (1.62 FP-DOC): GetBare of an undocumented property is skipped, the property itself (line 25) still fires	TDLT4cs6DoclintMissingdocTest.T4cs6Doclint_Check	exe	check-for-check
+autotest__run_v1511_DOCLINT_missingdoc	R2b: override Destroy not missing-doc	TDLT4cs6DoclintMissingdocTest.T4cs6Doclint_Check	exe	check-for-check
+autotest__run_v1511_DOCLINT_missingdoc	R2+ CONTROL: PlainNoDoc still missing-doc	TDLT4cs6DoclintMissingdocTest.T4cs6Doclint_Check	exe	check-for-check
+autotest__run_v1511_DOCLINT_missingdoc	R2c: dfm-bound btnGoClick not missing-doc	TDLT4cs6DoclintMissingdocTest.T4cs6Doclint_Check	exe	check-for-check
+autotest__run_v1511_DOCLINT_missingdoc	R2c+ CONTROL: same-named handler in an unrelated unit (no .dfm) still missing-doc	TDLT4cs6DoclintMissingdocTest.T4cs6Doclint_Check	exe	check-for-check
+autotest__run_v1511_DOCLINT_missingdoc	R7: grouped / var-prefixed tags raise nothing	TDLT4cs6DoclintMissingdocTest.T4cs6Doclint_Check	exe	check-for-check
+autotest__run_v1511_DOCLINT_missingdoc	R7+ CONTROL: true orphan AGone still an error	TDLT4cs6DoclintMissingdocTest.T4cs6Doclint_Check	exe	check-for-check
+autotest__run_v1511_DOCLINT_missingdoc	B20: attribute argument is not a param	TDLT4cs6DoclintMissingdocTest.T4cs6Doclint_Check	exe	check-for-check

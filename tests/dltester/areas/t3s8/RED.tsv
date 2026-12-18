@@ -1,0 +1,1 @@
+TDLT3s8V151TxtCharsTest.T1TxtCharsCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [probe: json carries rule/start_line failed: ] (15 of 37 cases of the fixture red)

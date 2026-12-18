@@ -1,0 +1,87 @@
+autotest__run_v151_GATE_compile_gate	a1 default gate: exit 1	TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck	exe	check-for-check
+autotest__run_v151_GATE_compile_gate	a2 REFUSED (compile-error)	TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck	exe	check-for-check
+autotest__run_v151_GATE_compile_gate	a3 bytes identical	TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck	exe	check-for-check
+autotest__run_v151_GATE_compile_gate	a4 build-2 error line named	TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck	exe	check-for-check
+autotest__run_v151_GATE_compile_gate	b1 dirty baseline: exit 1	TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck	exe	check-for-check
+autotest__run_v151_GATE_compile_gate	b2 REFUSED (dirty-baseline)	TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck	exe	check-for-check
+autotest__run_v151_GATE_compile_gate	b3 first error listed	TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck	exe	check-for-check
+autotest__run_v151_GATE_compile_gate	b4 second error listed	TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck	exe	check-for-check
+autotest__run_v151_GATE_compile_gate	b5 build-1 counts line	TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck	exe	check-for-check
+autotest__run_v151_GATE_compile_gate	b7 fatal F2063 listed too	TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck	exe	check-for-check
+autotest__run_v151_GATE_compile_gate	b6 bytes identical	TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck	exe	check-for-check
+autotest__run_v151_GATE_compile_gate	c1 exit 0	TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck	exe	check-for-check
+autotest__run_v151_GATE_compile_gate	c2 self-assignment removed	TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck	exe	check-for-check
+autotest__run_v151_GATE_compile_gate	c3 build-1 counts	TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck	exe	check-for-check
+autotest__run_v151_GATE_compile_gate	c4 new-message header	TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck	exe	check-for-check
+autotest__run_v151_GATE_compile_gate	c5 H2164 for LCount is new	TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck	exe	check-for-check
+autotest__run_v151_GATE_compile_gate	c6 LOld (both builds) is not new	TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck	exe	check-for-check
+autotest__run_v151_GATE_compile_gate	c7 gone count	TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck	exe	check-for-check
+autotest__run_v151_GATE_compile_gate	d1 opt-out exit 0	TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck	exe	check-for-check
+autotest__run_v151_GATE_compile_gate	d2 opt-out wrote the breaking fix	TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck	exe	check-for-check
+autotest__run_v151_GATE_compile_gate	d3 opt-out did not build	TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck	exe	check-for-check
+autotest__run_v151_GATE_compile_gate	e1 both flags exit 2	TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck	exe	check-for-check
+autotest__run_v151_GATE_compile_gate	e2 nothing written	TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck	exe	check-for-check
+autotest__run_v151_STY_fixes	control: unfixed fixture reports boolean-assign-if x4	TDLT4e9StyFixesTest.TT4e9StyFixesCheck	exe	check-for-check
+autotest__run_v151_STY_fixes	applied bytes equal the expected fixed unit	TDLT4e9StyFixesTest.TT4e9StyFixesCheck	exe	check-for-check
+autotest__run_v151_STY_fixes	fixed unit no longer reports the rule	TDLT4e9StyFixesTest.TT4e9StyFixesCheck	exe	check-for-check
+autotest__run_v151_STY_fixes	fixed unit compiles (dcc64)	TDLT4e9StyFixesTest.TT4e9StyFixesCheck	exe	check-for-check
+autotest__run_uses_recover_guard	setup: project fixture indexed	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	setup: library fixture indexed	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	1 exit 0	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	1 json parses	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	1 FixLibA is a direct sourceless unit	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	1 FixLibA used by Probe.dpr	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	1 FixLibA header found	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	1 FixLibA confirmed by the map	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	1 FixLibA -> FixLibB sourceless	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	1 FixLibA -> FixRtl library	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	1 System/SysInit dropped	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	1 FixLibA has no implementation edge to FixLibC	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	1 FixLibB reached through the header	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	1 FixLibB -> FixRtl library	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	1 FixRtl is not reported as sourceless	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	1 FixLibC (implementation-only) is map_only	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	1 map_only holds nothing else	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	1 NoHdrLib listed under no_header	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	1 exactly 2 units recovered	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	2 FixRtl turns sourceless without the library DB	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	3 in_map is null without --map	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	3 map_only is empty without --map	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	4 text names FixLibA -> FixLibB	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	4 unknown flag exits 3	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	4 no --hpp-dir exits 2	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	4 missing --hpp-dir dir exits 2	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_uses_recover_guard	4 missing --map file exits 2	TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck	exe	check-for-check
+autotest__run_v1511_CYC_fix_hubsurface	f0 dry run json: exit 0, part r3, recipe hub-surface, mechanical, baseline ok, new unit HubMain.Hub, nothing written (RED on 1.51.0: exit 2)	TDLT4e9CycFixHubsurfaceTest.TT4e9CycFixHubsurfaceCheck	exe	check-for-check
+autotest__run_v1511_CYC_fix_hubsurface	f1 dry run text: the R3 block and the mechanical verdict	TDLT4e9CycFixHubsurfaceTest.TT4e9CycFixHubsurfaceCheck	exe	check-for-check
+autotest__run_v1511_CYC_fix_hubsurface	f2.1 --apply: exit 0, mechanical, compile ok	TDLT4e9CycFixHubsurfaceTest.TT4e9CycFixHubsurfaceCheck	exe	check-for-check
+autotest__run_v1511_CYC_fix_hubsurface	f2.2 build 1 (baseline) and build 2 (after the edit) are reported	TDLT4e9CycFixHubsurfaceTest.TT4e9CycFixHubsurfaceCheck	exe	check-for-check
+autotest__run_v1511_CYC_fix_hubsurface	f2.3 HubMain.Hub.pas written, spokes rewritten	TDLT4e9CycFixHubsurfaceTest.TT4e9CycFixHubsurfaceCheck	exe	check-for-check
+autotest__run_v1511_CYC_fix_hubsurface	f2.4 re-indexed: the cycles output matches the prediction (no cycle left)	TDLT4e9CycFixHubsurfaceTest.TT4e9CycFixHubsurfaceCheck	exe	check-for-check
+autotest__run_v1511_CYC_fix_hubsurface	f3 broken rewrite: exit 1, compile error, rolled back, sources byte-identical, no new unit	TDLT4e9CycFixHubsurfaceTest.TT4e9CycFixHubsurfaceCheck	exe	check-for-check
+autotest__run_v1511_CYC_fix_hubsurface	f4 the group stays: exit 1, refused hub-surface-group-stays; --apply writes nothing	TDLT4e9CycFixHubsurfaceTest.TT4e9CycFixHubsurfaceCheck	exe	check-for-check
+autotest__run_v1511_CYC_fix_hubsurface	f5 a two-unit knot: exit 1, refused not-hub-shaped	TDLT4e9CycFixHubsurfaceTest.TT4e9CycFixHubsurfaceCheck	exe	check-for-check
+autotest__run_v1511_CYC_fix_hubsurface	f6 --part with --hub-surface: exit 2	TDLT4e9CycFixHubsurfaceTest.TT4e9CycFixHubsurfaceCheck	exe	check-for-check
+autotest__run_v1511_CYC_fix_hubsurface	f7 control (O11 not flipped): --fix without the switch is the planner's, not r3	TDLT4e9CycFixHubsurfaceTest.TT4e9CycFixHubsurfaceCheck	exe	check-for-check
+autotest__run_v1511_CYC_fix_hubsurface	f8 --causes json --hub-surface: the fix commands are the gated cycles --fix --hub-surface	TDLT4e9CycFixHubsurfaceTest.TT4e9CycFixHubsurfaceCheck	exe	check-for-check
+autotest__run_v1511_CYC_fix_hubsurface	f9 dirty baseline: exit 1, dirty-baseline, nothing written	TDLT4e9CycFixHubsurfaceTest.TT4e9CycFixHubsurfaceCheck	exe	check-for-check
+autotest__run_v151_DFMREN_form_rename	a1 applied: exit 0	TDLT4e9DfmrenFormRenameTest.TT4e9DfmrenFormRenameCheck	exe	check-for-check
+autotest__run_v151_DFMREN_form_rename	a2 the field	TDLT4e9DfmrenFormRenameTest.TT4e9DfmrenFormRenameCheck	exe	check-for-check
+autotest__run_v151_DFMREN_form_rename	a3 the method body	TDLT4e9DfmrenFormRenameTest.TT4e9DfmrenFormRenameCheck	exe	check-for-check
+autotest__run_v151_DFMREN_form_rename	a4 the descendant's code	TDLT4e9DfmrenFormRenameTest.TT4e9DfmrenFormRenameCheck	exe	check-for-check
+autotest__run_v151_DFMREN_form_rename	a5 the other unit's qualified refs	TDLT4e9DfmrenFormRenameTest.TT4e9DfmrenFormRenameCheck	exe	check-for-check
+autotest__run_v151_DFMREN_form_rename	a6 object header in the form	TDLT4e9DfmrenFormRenameTest.TT4e9DfmrenFormRenameCheck	exe	check-for-check
+autotest__run_v151_DFMREN_form_rename	a7 property value in the form	TDLT4e9DfmrenFormRenameTest.TT4e9DfmrenFormRenameCheck	exe	check-for-check
+autotest__run_v151_DFMREN_form_rename	a8 a caption string stays	TDLT4e9DfmrenFormRenameTest.TT4e9DfmrenFormRenameCheck	exe	check-for-check
+autotest__run_v151_DFMREN_form_rename	a9 the descendant form's inherited header	TDLT4e9DfmrenFormRenameTest.TT4e9DfmrenFormRenameCheck	exe	check-for-check
+autotest__run_v151_DFMREN_form_rename	a10 no BtnGo token is left outside the caption	TDLT4e9DfmrenFormRenameTest.TT4e9DfmrenFormRenameCheck	exe	check-for-check
+autotest__run_v151_DFMREN_form_rename	a11 compile gate report of build 1 on stderr	TDLT4e9DfmrenFormRenameTest.TT4e9DfmrenFormRenameCheck	exe	check-for-check
+autotest__run_v151_DFMREN_form_rename	a12 compile gate report of build 2 on stderr	TDLT4e9DfmrenFormRenameTest.TT4e9DfmrenFormRenameCheck	exe	check-for-check
+autotest__run_v151_DFMREN_form_rename	b1 the gate built the program	TDLT4e9DfmrenFormRenameTest.TT4e9DfmrenFormRenameCheck	exe	check-for-check
+autotest__run_v151_DFMREN_form_rename	b2 every form loads, the field and FocusControl bound	TDLT4e9DfmrenFormRenameTest.TT4e9DfmrenFormRenameCheck	exe	check-for-check
+autotest__run_v151_DFMREN_form_rename	c1 refused: exit 2	TDLT4e9DfmrenFormRenameTest.TT4e9DfmrenFormRenameCheck	exe	check-for-check
+autotest__run_v151_DFMREN_form_rename	c2 [name-in-string] at the FindComponent literal	TDLT4e9DfmrenFormRenameTest.TT4e9DfmrenFormRenameCheck	exe	check-for-check
+autotest__run_v151_DFMREN_form_rename	c3 the comment is not a refusal (one occurrence only)	TDLT4e9DfmrenFormRenameTest.TT4e9DfmrenFormRenameCheck	exe	check-for-check
+autotest__run_v151_DFMREN_form_rename	c4 nothing written	TDLT4e9DfmrenFormRenameTest.TT4e9DfmrenFormRenameCheck	exe	check-for-check
+autotest__run_v151_DFMREN_form_rename	d1 [dfm-name-unbound] in the host form	TDLT4e9DfmrenFormRenameTest.TT4e9DfmrenFormRenameCheck	exe	check-for-check
+autotest__run_v151_DFMREN_form_rename	d2 the message names the embedded frame	TDLT4e9DfmrenFormRenameTest.TT4e9DfmrenFormRenameCheck	exe	check-for-check

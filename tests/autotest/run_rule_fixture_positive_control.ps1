@@ -153,15 +153,15 @@ $OwnRunner = @{
     'is-always-true'            = 'tests\lint-project\ref-type-rules\run_ref_type_rules.ps1'
     'is-never-true'             = 'tests\lint-project\ref-type-rules\run_ref_type_rules.ps1'
     # v151 built-ins whose fixture is a byte-level or form+DFM project, so their own runner holds hit + non-hit:
-    'bidi-control'              = 'tests\autotest\run_v151_TXT_chars.ps1'
-    'invisible-char'            = 'tests\autotest\run_v151_TXT_chars.ps1'
-    'control-char'              = 'tests\autotest\run_v151_TXT_chars.ps1'
-    'file-header'               = 'tests\autotest\run_v151_TXT_chars.ps1'
-    'inherited-form-handler-without-inherited' = 'tests\autotest\run_v151_DFMA_form_rules.ps1'
-    'form-access-before-create' = 'tests\autotest\run_v151_DFMA_form_rules.ps1'
-    'form-autocreate-and-manual'= 'tests\autotest\run_v151_DFMA_form_rules.ps1'
-    'foreign-form-control-access' = 'tests\autotest\run_v151_DFMA_form_rules.ps1'
-    'random-without-randomize'  = 'tests\autotest\run_v151_RTL-COLL_random-without-randomize.ps1'
+    'bidi-control'              = 'tests\dltester\areas\t3s8\DLT.T3s8.V151TxtChars.pas'
+    'invisible-char'            = 'tests\dltester\areas\t3s8\DLT.T3s8.V151TxtChars.pas'
+    'control-char'              = 'tests\dltester\areas\t3s8\DLT.T3s8.V151TxtChars.pas'
+    'file-header'               = 'tests\dltester\areas\t3s8\DLT.T3s8.V151TxtChars.pas'
+    'inherited-form-handler-without-inherited' = 'tests\dltester\areas\t4cs5\DLT.T4cs5.V151DfmaFormRules.pas'
+    'form-access-before-create' = 'tests\dltester\areas\t4cs5\DLT.T4cs5.V151DfmaFormRules.pas'
+    'form-autocreate-and-manual'= 'tests\dltester\areas\t4cs5\DLT.T4cs5.V151DfmaFormRules.pas'
+    'foreign-form-control-access' = 'tests\dltester\areas\t4cs5\DLT.T4cs5.V151DfmaFormRules.pas'
+    'random-without-randomize'  = 'tests\dltester\areas\t4bs4\DLT.T4bs4.RtlCollRandomWithoutRandomize.pas'
     # v152 rules whose fixture is store-backed or a project, held by their lane runner (BK-VERIFY mapped them):
     'doc-placeholder'           = 'tests\autotest\run_v152_DOCPOL.ps1'
     'doc-malformed-summary'     = 'tests\autotest\run_v152_DOCPOL.ps1'
@@ -275,9 +275,9 @@ $OwnRunner = @{
     'datamodule-component-unused' = 'tests\autotest\run_v167_DATAMOD2.ps1'
     'datamodule-ui-unit-in-uses' = 'tests\autotest\run_v167_DATAMOD2.ps1'
     'dataset-shared-by-unrelated-forms' = 'tests\autotest\run_v167_DATAMOD2.ps1'
-    # 1.68 SCAGAPS: byte-level rules -- a tests\lint fixture would need non-ASCII bytes (encoding guard exempts only 5 named files); run_v151_TXT_chars.ps1 builds them at run time
-    'source-utf8-without-bom' = 'tests\autotest\run_v151_TXT_chars.ps1'
-    'source-non-ascii' = 'tests\autotest\run_v151_TXT_chars.ps1'
+    # 1.68 SCAGAPS: byte-level rules -- a tests\lint fixture would need non-ASCII bytes (encoding guard exempts only 5 named files); the DLTester twin DLT.T3s8.V151TxtChars builds them at run time
+    'source-utf8-without-bom' = 'tests\dltester\areas\t3s8\DLT.T3s8.V151TxtChars.pas'
+    'source-non-ascii' = 'tests\dltester\areas\t3s8\DLT.T3s8.V151TxtChars.pas'
     # 1.69 INT-ROLL2: DLTester-only lanes (no PS runner): the twin unit holds the fixture and the hit arm; its marker is a // line
     'const-string-param-mutated' = 'tests\dltester\areas\v169conststr\DLT.V169conststr.ConstStrParamMutated.pas'
     'implicit-ansi-string-conversion' = 'tests\dltester\areas\v169rch1\DLT.V169RcH1.Rules.pas'

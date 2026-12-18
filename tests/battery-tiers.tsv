@@ -779,22 +779,15 @@ tests/autotest/run_usage_log_contract_guard.ps1	weekly	rule node: runs node	1.3
 tests/autotest/run_uses_audit_include_anchor.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_uses_audit_include_suffix.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_uses_fix_forced_library_unit.ps1	weekly	rule realdb: needs a real project or library DB	10.2
-tests/autotest/run_uses_recover_guard.ps1	release	default: fast (3.5 s)	3.5
-tests/autotest/run_v151_DFMREN_form_rename.ps1	release	default: fast (12.2 s)	12.2
-tests/autotest/run_v151_GATE_compile_gate.ps1	weekly	rule slow: 25.3 s >= 20 s	25.3
 tests/autotest/run_v151_GR11_grammar_shapes.ps1	release	default: fast (8.3 s)	8.3
 tests/autotest/run_v151_REPARENT_retype_consumer.ps1	weekly	rule slow: 35.7 s >= 20 s	35.7
 tests/autotest/run_v151_RTTI2_generic.ps1	release	default: fast (7.2 s)	7.2
 tests/autotest/run_v151_SERVE_all_dbs.ps1	release	default: fast (7.0 s)	7.0
 tests/autotest/run_v151_STRAY_library_refusals.ps1	release	default: fast (4.5 s)	4.5
-tests/autotest/run_v151_STY_fixes.ps1	release	default: fast (5.2 s)	5.2
-tests/autotest/run_v151_TXT_chars.ps1	weekly	rule slow: 71.5 s >= 20 s	71.5
 tests/autotest/run_v151_wants.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_v1511_CAST_shutdown.ps1	release	default: fast (0.5 s)	0.5
 tests/autotest/run_v1511_CLI_b16_rule_list_narrows.ps1	release	default: fast (0.6 s)	0.6
-tests/autotest/run_v1511_CYC_fix_hubsurface.ps1	weekly	rule slow: 23.2 s >= 20 s	23.2
 tests/autotest/run_v1511_CYC_loader_gate.ps1	release	default: fast (0.6 s)	0.6
-tests/autotest/run_v1511_DOCLINT_missingdoc.ps1	release	default: fast (10.4 s)	10.4
 tests/autotest/run_v1511_ENC_bom_invalid_byte.ps1	release	default: fast (3.3 s)	3.3
 tests/autotest/run_v1511_lint_phase_budget.ps1	release	default: fast (0.6 s)	0.6
 tests/autotest/run_v1511_NAMING_accessors.ps1	release	default: fast (15.5 s)	15.5
@@ -1279,7 +1272,6 @@ tests/autotest/run_shared_unit_staleness.ps1	weekly	rule slow: 74.8 s >= 20 s	74
 tests/autotest/run_unit_missing_from_uses.ps1	release	default: fast (10.2 s)	10.2
 tests/autotest/run_unused_public_shared_siblings.ps1	release	default: fast (6.1 s)	6.1
 tests/autotest/run_unused_unit_inline_methods.ps1	release	default: fast (4.4 s)	4.4
-tests/autotest/run_uses_fix_include_skip.ps1	release	default: fast (7.8 s)	7.8
 tests/autotest/run_v1511_RES_function_result_receiver.ps1	release	default: fast (8.7 s)	8.7
 tests/autotest/run_v1511_RES_library_reads.ps1	release	default: fast (7.6 s)	7.6
 tests/autotest/run_v1511_RES_parenless_library_call.ps1	release	default: fast (7.8 s)	7.8
@@ -1314,8 +1306,6 @@ tests/autotest/run_readonly_then_writer_same_process.ps1	release	default: fast (
 tests/autotest/run_readonly_verbs.ps1	weekly	rule slow: 23.4 s >= 20 s	23.4
 tests/autotest/run_regen_verify_exit_codes.ps1	release	default: fast (3.7 s)	3.7
 tests/autotest/run_shared_unit_scope.ps1	weekly	rule lintall: lint-all with extra rules, 16.1 s >= 15 s	16.1
-tests/autotest/run_v151_DFMA_form_rules.ps1	weekly	rule slow: 35.0 s >= 20 s	35.0
-tests/autotest/run_v151_RTL-COLL_random-without-randomize.ps1	release	default: fast (6.8 s)	6.8
 tests/autotest/run_v152_BK-ATTRRULES.ps1	weekly	rule slow: 21.4 s >= 20 s	21.4
 tests/autotest/run_v152_MARK_remeasured.ps1	release	default: fast (11.7 s)	11.7
 tests/autotest/run_v152_PROJ2.ps1	release	default: fast (16.2 s)	16.2

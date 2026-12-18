@@ -1,0 +1,23 @@
+a1 default gate: exit 1	static	1	SKIP-ARM not printed in the seed run
+a2 REFUSED (compile-error)	static	1	SKIP-ARM not printed in the seed run
+a3 bytes identical	static	1	SKIP-ARM not printed in the seed run
+a4 build-2 error line named	static	1	SKIP-ARM not printed in the seed run
+b1 dirty baseline: exit 1	static	1	SKIP-ARM not printed in the seed run
+b2 REFUSED (dirty-baseline)	static	1	SKIP-ARM not printed in the seed run
+b3 first error listed	static	1	SKIP-ARM not printed in the seed run
+b4 second error listed	static	1	SKIP-ARM not printed in the seed run
+b5 build-1 counts line	static	1	SKIP-ARM not printed in the seed run
+b7 fatal F2063 listed too	static	1	SKIP-ARM not printed in the seed run
+b6 bytes identical	static	1	SKIP-ARM not printed in the seed run
+c1 exit 0	static	1	SKIP-ARM not printed in the seed run
+c2 self-assignment removed	static	1	SKIP-ARM not printed in the seed run
+c3 build-1 counts	static	1	SKIP-ARM not printed in the seed run
+c4 new-message header	static	1	SKIP-ARM not printed in the seed run
+c5 H2164 for LCount is new	static	1	SKIP-ARM not printed in the seed run
+c6 LOld (both builds) is not new	static	1	SKIP-ARM not printed in the seed run
+c7 gone count	static	1	SKIP-ARM not printed in the seed run
+d1 opt-out exit 0	static	1	SKIP-ARM not printed in the seed run
+d2 opt-out wrote the breaking fix	static	1	SKIP-ARM not printed in the seed run
+d3 opt-out did not build	static	1	SKIP-ARM not printed in the seed run
+e1 both flags exit 2	static	1	SKIP-ARM not printed in the seed run
+e2 nothing written	static	1	SKIP-ARM not printed in the seed run
