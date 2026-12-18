@@ -363,16 +363,8 @@ tests/autotest/run_v1511_CYC_fix_hubsurface.ps1	weekly	rule slow: 23.2 s >= 20 s
 tests/autotest/run_v1511_CYC_loader_gate.ps1	release	default: fast (0.6 s)	0.6
 tests/autotest/run_v1511_DOCLINT_missingdoc.ps1	release	default: fast (10.4 s)	10.4
 tests/autotest/run_v1511_lint_phase_budget.ps1	release	default: fast (0.6 s)	0.6
-tests/autotest/run_v1511_PROJ_uses_movable_name_collision.ps1	release	default: fast (5.0 s)	5.0
-tests/autotest/run_v1511_RENAME_b01_cast.ps1	release	default: fast (5.3 s)	5.3
-tests/autotest/run_v1511_RENAME_b23_gate.ps1	release	default: fast (6.6 s)	6.6
 tests/autotest/run_v1511_RENAME_t09_gate.ps1	weekly	rule slow: 38.3 s >= 20 s	38.3
 tests/autotest/run_v1511_TLSPERF.ps1	release	default: fast (0.7 s)	0.7
-tests/autotest/run_v1511_V151F_t03_t04.ps1	release	default: fast (15.4 s)	15.4
-tests/autotest/run_v1511_V151F_y7_cast.ps1	release	default: fast (5.9 s)	5.9
-tests/autotest/run_v1512_chartzoom.ps1	weekly	rule node: runs node	2.8
-tests/autotest/run_v152_APP2.ps1	release	default: fast (12.9 s)	12.9
-tests/autotest/run_v152_ASYNC_hover.ps1	release	default: fast (18.4 s)	18.4
 tests/autotest/run_v152_ATLB.ps1	weekly	rule slow: 27.1 s >= 20 s	27.1
 tests/autotest/run_v152_BK-GATE.ps1	release	default: fast (16.1 s)	16.1
 tests/autotest/run_v152_BK-PERF.ps1	weekly	rule slow: 25.5 s >= 20 s	25.5
@@ -759,9 +751,6 @@ tests/autotest/run_lint_dfm_property_not_declared.ps1	release	default: fast (6.5
 tests/autotest/run_lintall_no_library_warning.ps1	release	default: fast (5.8 s)	5.8
 tests/autotest/run_unit_missing_from_uses.ps1	release	default: fast (10.2 s)	10.2
 tests/autotest/run_uses_fix_include_skip.ps1	release	default: fast (7.8 s)	7.8
-tests/autotest/run_v1511_RES_function_result_receiver.ps1	release	default: fast (8.7 s)	8.7
-tests/autotest/run_v1511_RES_library_reads.ps1	release	default: fast (7.6 s)	7.6
-tests/autotest/run_v1511_RES_parenless_library_call.ps1	release	default: fast (7.8 s)	7.8
 tests/autotest/run_v152_BUDGET.ps1	weekly	rule slow: 154.1 s >= 20 s	154.1
 tests/autotest/run_v152_DOCPOL.ps1	release	default: fast (9.6 s)	9.6
 tests/autotest/run_v161_SITE2_depth.ps1	release	default: fast (10.0 s)	10.0

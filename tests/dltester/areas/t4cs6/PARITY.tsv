@@ -44,3 +44,31 @@ autotest__run_v152_GH19	depth 1 callers <= <*> (no param / local callers)	TDLT4c
 autotest__run_v152_GH19	depth 2 callers <= <*>	TDLT4cs6Gh19Test.T4cs6Gh19_Check	exe	check-for-check
 autotest__run_v152_GH19	control: depth 1 > 0	TDLT4cs6Gh19Test.T4cs6Gh19_Check	exe	check-for-check
 autotest__run_v152_GH19	control: narrow and wide agree on the row totals	TDLT4cs6Gh19Test.T4cs6Gh19_Check	exe	check-for-check
+autotest__run_v1511_PROJ_uses_movable_name_collision	index exits 0	TDLT4cs6ProjUsesMovableNameCollisionTest.T4cs6ProjUmnc_Check	exe	check-for-check
+autotest__run_v1511_PROJ_uses_movable_name_collision	positive: uPlib (PProc called in the implementation) flagged	TDLT4cs6ProjUsesMovableNameCollisionTest.T4cs6ProjUmnc_Check	exe	check-for-check
+autotest__run_v1511_PROJ_uses_movable_name_collision	negative: uQcoll (shares only the parameter name V) silent	TDLT4cs6ProjUsesMovableNameCollisionTest.T4cs6ProjUmnc_Check	exe	check-for-check
+autotest__run_v1511_PROJ_uses_movable_name_collision	negative: uRcoll (shares only the parameter name X) silent	TDLT4cs6ProjUsesMovableNameCollisionTest.T4cs6ProjUmnc_Check	exe	check-for-check
+autotest__run_v1511_RENAME_b01_cast	b0 the plan is JSON	TDLT4cs6RenameB01CastTest.T4cs6RenameB01_Check	exe	check-for-check
+autotest__run_v1511_RENAME_b01_cast	b1 the 4 library-type casts are decided: no refusal on their lines	TDLT4cs6RenameB01CastTest.T4cs6RenameB01_Check	exe	check-for-check
+autotest__run_v1511_RENAME_b01_cast	b2 POSITIVE CONTROL: the routine call MakeCtl(...).Text still refuses [receiver-untyped]	TDLT4cs6RenameB01CastTest.T4cs6RenameB01_Check	exe	check-for-check
+autotest__run_v1511_RENAME_b01_cast	b3 the edits are the target's only (declaration, TToken / TTokenEx casts)	TDLT4cs6RenameB01CastTest.T4cs6RenameB01_Check	exe	check-for-check
+autotest__run_v1511_RENAME_b01_cast	b4 one undecided occurrence in all	TDLT4cs6RenameB01CastTest.T4cs6RenameB01_Check	exe	check-for-check
+autotest__run_v1511_V151F_t03_t04	T03 fires for <*>	TDLT4cs6V151fT03T04Test.T4cs6T03T04_Check	exe	check-for-check
+autotest__run_v1511_V151F_t03_t04	T03 silent for <*>	TDLT4cs6V151fT03T04Test.T4cs6T03T04_Check	exe	check-for-check
+autotest__run_v1511_V151F_t03_t04	T03 positive control: rule disabled -> no finding	TDLT4cs6V151fT03T04Test.T4cs6T03T04_Check	exe	check-for-check
+autotest__run_v1511_V151F_t03_t04	T04 fires on the lone Edit	TDLT4cs6V151fT03T04Test.T4cs6T03T04_Check	exe	check-for-check
+autotest__run_v1511_V151F_t03_t04	T04 silent when posted in another routine	TDLT4cs6V151fT03T04Test.T4cs6T03T04_Check	exe	check-for-check
+autotest__run_v1511_V151F_t03_t04	T04 positive control: rule disabled -> no finding	TDLT4cs6V151fT03T04Test.T4cs6T03T04_Check	exe	check-for-check
+autotest__run_v152_APP2	c0 positive control: per-file rule fires on a direct dialog call	TDLT4cs6App2Test.T4cs6App2_Check	exe	check-for-check
+autotest__run_v152_APP2	c1 console: Hello (no dialog) is silent	TDLT4cs6App2Test.T4cs6App2_Check	exe	check-for-check
+autotest__run_v152_APP2	c2 console: ShowDone fires	TDLT4cs6App2Test.T4cs6App2_Check	exe	check-for-check
+autotest__run_v152_APP2	c3 console: WrapDone (transitive) fires	TDLT4cs6App2Test.T4cs6App2_Check	exe	check-for-check
+autotest__run_v152_APP2	c4 console: qualified UDialogs.ShowDone fires	TDLT4cs6App2Test.T4cs6App2_Check	exe	check-for-check
+autotest__run_v152_APP2	c5 console: exactly lines 10,11,12 (UOther.Hello does not leak)	TDLT4cs6App2Test.T4cs6App2_Check	exe	check-for-check
+autotest__run_v152_APP2	c6 gui: same calls are silent (twin of c2)	TDLT4cs6App2Test.T4cs6App2_Check	exe	check-for-check
+autotest__run_v152_APP2	c7 --rule reaches the cross-unit findings	TDLT4cs6App2Test.T4cs6App2_Check	exe	check-for-check
+autotest__run_v1511_V151F_y7_cast	fixture indexed	TDLT4cs6V151fY7CastTest.T4cs6Y7_Check	exe	check-for-check
+autotest__run_v1511_V151F_y7_cast	fires at <*>	TDLT4cs6V151fY7CastTest.T4cs6Y7_Check	exe	check-for-check
+autotest__run_v1511_V151F_y7_cast	silent at <*>	TDLT4cs6V151fY7CastTest.T4cs6Y7_Check	exe	check-for-check
+autotest__run_v1511_V151F_y7_cast	positive control: --disable removes the findings	TDLT4cs6V151fY7CastTest.T4cs6Y7_Check	exe	check-for-check
+autotest__run_v1511_V151F_y7_cast	lint output is JSON	TDLT4cs6V151fY7CastTest.T4cs6Y7_Check	exe	skip-arm

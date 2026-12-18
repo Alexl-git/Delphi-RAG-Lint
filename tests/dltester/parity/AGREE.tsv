@@ -1326,3 +1326,10 @@ autotest__run_v162_perf3_docdrift_memo	e8ec05f98	PASS	PASS	exe
 autotest__run_v162_perf3_fanin_scope	e8ec05f98	PASS	PASS	exe
 autotest__run_v162_perf3_ptw_scope	e8ec05f98	PASS	PASS	exe
 autotest__run_v162_revfix_a	e8ec05f98	PASS	PASS	exe
+autotest__run_v1511_PROJ_uses_movable_name_collision	e8ec05f98	PASS	PASS	exe
+autotest__run_v1511_RENAME_b01_cast	e8ec05f98	PASS	PASS	exe
+autotest__run_v1511_V151F_t03_t04	e8ec05f98	PASS	PASS	exe
+autotest__run_v152_APP2	e8ec05f98	PASS	PASS	exe
+autotest__run_v1511_V151F_y7_cast	e8ec05f98	PASS	PASS	exe
+autotest__run_v1511_RENAME_b23_gate	e8ec05f98	PASS	PASS	exe
+autotest__run_v152_ASYNC_hover	e8ec05f98	PASS	PASS	exe

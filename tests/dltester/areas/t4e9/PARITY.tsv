@@ -22,3 +22,6 @@ autotest__run_v152_HUB_default	r2 review #2: the group refusal names no `:0` pla
 autotest__run_v152_HUB_default	r3 review #3: the accessor block sits at the class's section column (2), its members at 4	TDLT4e9HubDefaultTest.TT4e9HubDefaultCheck	exe	check-for-check
 autotest__run_v152_HUB_default	r3b (dcc) default --fix --apply on the hub group: r3, compile ok, verified	TDLT4e9HubDefaultTest.TT4e9HubDefaultCheck	exe	check-for-check
 autotest__run_v152_HUB_default	r4 review #4: --help names --no-hub-surface on every cycles line and says nothing of a missing compile gate / switch-by-name	TDLT4e9HubDefaultTest.TT4e9HubDefaultCheck	exe	check-for-check
+autotest__run_v1511_RENAME_b23_gate	s1 apply through the gate: exit 0; TA declaration, header and body renamed	TDLT4e9RenameB23GateTest.TT4e9RenameB23GateCheck	exe	check-for-check
+autotest__run_v1511_RENAME_b23_gate	s2 TB.Go keeps pX in its declaration and header	TDLT4e9RenameB23GateTest.TT4e9RenameB23GateCheck	exe	check-for-check
+autotest__run_v1511_RENAME_b23_gate	s3 no E2037; the gate built it and the exe prints 3	TDLT4e9RenameB23GateTest.TT4e9RenameB23GateCheck	exe	check-for-check

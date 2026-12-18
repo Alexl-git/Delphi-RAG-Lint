@@ -1,0 +1,6 @@
+T03 fires for <*>	static+runtime	2	
+T03 silent for <*>	static+runtime	3	
+T03 positive control: rule disabled -> no finding	static+runtime	1	
+T04 fires on the lone Edit	static+runtime	1	
+T04 silent when posted in another routine	static+runtime	1	
+T04 positive control: rule disabled -> no finding	static+runtime	1	

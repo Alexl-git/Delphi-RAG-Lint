@@ -1,0 +1,5 @@
+b0 the plan is JSON	static+runtime	1	
+b1 the 4 library-type casts are decided: no refusal on their lines	static+runtime	1	
+b2 POSITIVE CONTROL: the routine call MakeCtl(...).Text still refuses [receiver-untyped]	static+runtime	1	
+b3 the edits are the target's only (declaration, TToken / TTokenEx casts)	static+runtime	1	
+b4 one undecided occurrence in all	static+runtime	1	

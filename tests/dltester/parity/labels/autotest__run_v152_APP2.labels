@@ -1,0 +1,8 @@
+c0 positive control: per-file rule fires on a direct dialog call	static+runtime	1	
+c1 console: Hello (no dialog) is silent	static+runtime	1	
+c2 console: ShowDone fires	static+runtime	1	
+c3 console: WrapDone (transitive) fires	static+runtime	1	
+c4 console: qualified UDialogs.ShowDone fires	static+runtime	1	
+c5 console: exactly lines 10,11,12 (UOther.Hello does not leak)	static+runtime	1	
+c6 gui: same calls are silent (twin of c2)	static+runtime	1	
+c7 --rule reaches the cross-unit findings	static+runtime	1	

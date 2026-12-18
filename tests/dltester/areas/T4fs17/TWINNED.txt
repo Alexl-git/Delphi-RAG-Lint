@@ -8,7 +8,7 @@ run_proptree_polymorphic.ps1	TWINNED	DLT.T4fs17.ProptreePolymorphic	DELETED 1.70
 run_v151_GR11_grammar_shapes.ps1	TWINNED	DLT.T4fs17.V151Gr11GrammarShapes 33 tests DELETED 1.70 TESTCONVH (exe-mode AGREE PASS/PASS, same engine; stub-engine RED in the twin; RED rows present)
 run_v152_INT_menutree_cmd152	TWINNED
 run_grammar_shape_audit	TWINNED DELETED 1.70 TESTCONVC (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 12 of 18, the 5 extra cases are the sibling 149 twin sharing the --run prefix)
-run_v1512_chartzoom	TWINNED
+run_v1512_chartzoom	TWINNED DELETED 1.70 TESTCONVBO (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 17 of 17)
 run_grammar_shape_audit_149.ps1	TWINNED	TDLT4fs17GrammarShapeAudit149Test DELETED 1.70 TESTCONVE (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 2 of 5)
 run_v152_DFMDUP_single_decl	TWINNED
 DTEST4F slice S17 helper h3 (2026-12-09): twins of node / VS Code blocked runners. Area T4fs17.

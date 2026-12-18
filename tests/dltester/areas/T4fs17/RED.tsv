@@ -4,7 +4,6 @@ TDLT4fs17ObjectLeakSelfLinkedTest.T1S17ObjectLeakSelfLinkedCheck	not (self-linke
 TDLT4fs17ProptreeTest.T1S17ProptreeCheck	not (index exits 0)	Condition is False when True expected. [index exits 0 failed: exit=0; Database: ...propfix.sqlite]
 TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	not (GA control: statement if is cyclomatic 2)	Condition is False when True expected. [GA control: statement if is cyclomatic 2 failed: ]
 TDLT4fs17V152UnconnTest.T1S17UnconnCheck	not (catalog has <id>; loop: both ids flip)	Condition is False when True expected. [catalog has unconnected-control failed: rows=1] and [catalog has hanging-handler failed: rows=1] (loop)
-TDLT4fs17V1512ChartzoomTest.T1S17ChartzoomCheck	all expectations negated (flip-build-run)	17/17 failed, e.g. [fixture indexed failed: ]
 TDLT4fs17V152DfmdupSingleDeclTest.T1S17DfmdupCheck	all expectations negated (flip-build-run)	5/5 failed, e.g. [TDfmNode declared once failed: found 1: DRagLint.V151.Dfm.Common.pas]
 TDLT4fs17V151Gr11GrammarShapesTest.T1S17Gr11Check	all expectations negated (flip-build-run)	33/33 failed, e.g. [A] P1 no parse error in any fixture file (00) : Condition is False when True expected. [[A] P1 no parse error in any fixture file failed: ]
 TDLT4fs17GrammarShapeAudit149Test.T1S17Gsa149Check	all expectations negated (flip-build-run)	5/5 failed, e.g. [N1 RG_149.pas (named arguments) parses failed: errors at lines ]
@@ -20,3 +19,4 @@ TDLT4fs17LargeMagicDateArgsTest.T1S17LargeMagicDateArgsCheck	all 4 expectations 
 TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	all 16 expectations negated (flip-build-run)	16/16 failed, e.g. [S0 the fixture copy indexes failed: Database: C:\TEMP\claude\lanes\v168\S17\cwd\tmp-h3-ared\dltester\20261209-184837-20
 TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [B1 is-always-true on `is TBase` (positive control) failed: ] (12 of 18 cases of the fixture red)
 TDLT4fs17GrammarShapeAudit149Test.T1S17Gsa149Check	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [N3 used-before-assignment still fires on a real read (positive control) failed: ] (2 of 5 cases of the fixture red)
+TDLT4fs17V1512ChartzoomTest.T1S17ChartzoomCheck	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3, no index / sql output)	red: Condition is False when True expected. [fixture indexed failed: ] (17 of 17 cases of the fixture red)
