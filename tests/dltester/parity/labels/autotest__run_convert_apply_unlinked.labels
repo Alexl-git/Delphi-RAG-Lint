@@ -1,0 +1,30 @@
+index exits 0	static+runtime	1	
+dry-run exits 0	static+runtime	1	
+a Warnings: block is printed	static+runtime	1	
+TOldBtn.Style is 2 of 2	static+runtime	1	
+TOldEdit.Style is 1 of 3	static+runtime	1	
+TOldEdit.Hint is 1 of 3	static+runtime	1	
+Style is TWO rows (one per source type), not one	static+runtime	1	
+the warning names #ignore as the way to accept the drop	static+runtime	1	
+no bare multiplier (x2) anywhere	static+runtime	1	
+rows are sorted by source type then property	static+runtime	1	
+json exits 0	static+runtime	1	
+json parses	static+runtime	1	
+unlinked_source_properties = 3 (rows, keyed by source type + property; step 1 said 2)	static+runtime	1	
+unlinked_source_property_sites = 4	static+runtime	1	
+unlinked[] has 3 rows	static+runtime	1	
+unlinked[TOldBtn.Style] sites=2 instances=2	static+runtime	1	
+unlinked[TOldEdit.Style] sites=1 instances=3	static+runtime	1	
+items[] carries kind unlinked-source-property x3, field warnings	static+runtime	1	
+each such item carries from_type and path structurally	static+runtime	1	
+items.length = sum of the six arrays	static+runtime	1	
+quiet dry-run exits 0	static+runtime	1	
+no unlinked warning line in text	static+runtime	1	
+quiet json parses	static+runtime	1	
+quiet json still counts 3 rows / 4 sites	static+runtime	1	
+quiet json still carries unlinked[] x3	static+runtime	1	
+quiet json has NO unlinked-source-property item	static+runtime	1	
+ignore json parses	static+runtime	1	
+#ignore Hint: 2 rows / 3 sites	static+runtime	1	
+#ignore Hint: no TOldEdit.Hint row	static+runtime	1	
+#ignore Hint: the two Style rows survive (positive control)	static+runtime	1	

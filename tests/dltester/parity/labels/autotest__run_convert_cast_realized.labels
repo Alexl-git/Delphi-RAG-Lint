@@ -1,0 +1,28 @@
+V the three fixture indexes were built	static+runtime	1	
+P1 POSITIVE CONTROL the fixture converts when no cast is involved	static+runtime	1	
+T1 a cast WITH a pas template is refused at its access site: one cast-not-applied for btn1, line 21	static+runtime	1	
+T2 the refusal names the file, line, instance and cast, and says to convert the site by hand	static+runtime	1	
+T2b no rendered template reaches the report	static+runtime	1	
+T3 the retired kind cast-applied is never emitted	static+runtime	1	
+T4 a cast with NO pas template is still refused	static+runtime	1	
+T4b and the message says the cast was FOUND but carries no template	static+runtime	1	
+T5 an UNRESOLVED cast name is refused	static+runtime	1	
+T5b DISCRIMINATION the unresolved message is NOT the no-template message	static+runtime	1	
+T5c and it names the cast that could not be resolved	static+runtime	1	
+T6 the apply/1 document still parses with the new item kind	static+runtime	1	
+V2 POSITIVE CONTROL the two-instance fixture converts	static+runtime	1	
+T7 a COMPATIBLE payload is no longer reported as dropped	static+runtime	1	
+T8 and the target sub-object path is created for it	static+runtime	1	
+T9 an INCOMPATIBLE payload produces the cast todo, naming the instance	static+runtime	1	
+T9b DISCRIMINATION the incompatible one is NOT created at the target	static+runtime	1	
+T9c the todo does not leak an unsubstituted placeholder	static+runtime	1	
+W0 POSITIVE CONTROL --apply exits 0 and converts both instances	static+runtime	1	
+W1 the carried payload is written on a DOTTED sub-property path	static+runtime	1	
+W2 no CLASSLESS object header is emitted (EClassNotFound at form load)	static+runtime	1	
+W2b DISCRIMINATION the real component headers are still CLASSED	static+runtime	1	
+W3 the incompatible payload is absent from the written file	static+runtime	1	
+W4 a backup holds the ORIGINAL bytes, byte for byte	static+runtime	1	
+W5 the written .dfm is strict 7-bit ASCII with CRLF	static+runtime	1	
+W6 --apply with a cast link: exit 0 and the access-site line is untouched	static+runtime	1	
+W6b ... while the .dfm half of the cast still converted (positive control)	static+runtime	1	
+K info --json: capabilities.cast_site_refusal is true	static+runtime	1	

@@ -1252,3 +1252,13 @@ autotest__run_taint_library	e8ec05f98	PASS	PASS	exe
 autotest__run_taint_rules	e8ec05f98	PASS	PASS	exe
 autotest__run_target_compiler_d5	e8ec05f98	PASS	PASS	exe
 autotest__run_target_compiler_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_apply_unit_rules	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_apply_unlinked	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_book_depth	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_cast_realized	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_rules	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_defaults_file_scope	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_glyph_expr	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_single_pass	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_apply	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_apply_uses_reconcile	e8ec05f98	PASS	PASS	exe

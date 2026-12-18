@@ -1,0 +1,177 @@
+<*>: CRLF (0 bare LF)	static+runtime	4	
+<*>: ASCII (0 non-ascii bytes)	static+runtime	4	
+index exits 0	static+runtime	1	
+convert-apply exits 0	static+runtime	1	
+shows FromType token TOldEdit	static+runtime	1	
+shows ToType replacement TNewEdit	static+runtime	1	
+shows MyForm.pas as the edited file	static+runtime	1	
+shows uses-add of NewEditUnit	static+runtime	1	
+shows MyForm.dfm as an edited file	static+runtime	1	
+shows .dfm delete-lines preview for the old 7-line block	static+runtime	1	
+shows re-emitted .dfm header TNewEdit	static+runtime	1	
+shows re-emitted Text = 'Hi'	static+runtime	1	
+shows moved-depth path Style.Active.Font.Size (DOTTED, loadable)	static+runtime	1	
+shows NO classless object header (EClassNotFound at form load)	static+runtime	1	
+DISCRIMINATION the real component header is still CLASSED	static+runtime	1	
+shows moved-depth Size = 12 preserved	static+runtime	1	
+shows re-emitted event OnClick2 = MyForm1Click	static+runtime	1	
+shows creator retype -> TNewEdit.Create	static+runtime	1	
+shows TODO marker for verify creator TNewEdit	static+runtime	1	
+shows TODO marker names TOldEdit.Create as the original	static+runtime	1	
+dry-run output has an AccessSites: block	static+runtime	1	
+AccessSites block lists Edit1 Caption -> Text	static+runtime	1	
+AccessSites block lists BOTH Edit1.Caption sites (write + read)	static+runtime	1	
+AccessSites block does NOT mention Other (not a converted instance)	static+runtime	1	
+at least 2 replace-to-Text edits in the plan (Edit1.Caption write+read)	static+runtime	1	
+dry-run output has a Todos: block	static+runtime	1	
+Todos block lists the verify-creator marker	static+runtime	1	
+dry-run output has a CreatorSites: block	static+runtime	1	
+CreatorSites block names the retyped ctor TOldEdit.Create -> TNewEdit.Create	static+runtime	1	
+dry-run output has a ReemitNotes: block	static+runtime	1	
+ReemitNotes block reports the synthesized intermediates	static+runtime	1	
+the blanket divergence note is silent when every source resolved	static+runtime	1	
+report blocks are blank-line separated	static+runtime	1	
+no false creator TODO for ClassName	static+runtime	1	
+exactly 1 verify-creator TODO marker in Todos: block (Create only, not ClassName)	static+runtime	1	
+report mentions Edit1 instance	static+runtime	1	
+MyForm.pas byte-unchanged after dry-run	static+runtime	1	
+MyForm.dfm byte-unchanged after dry-run	static+runtime	1	
+no .bak written	static+runtime	1	
+no .dfm.bak written	static+runtime	1	
+no .BCK1 written (dry-run)	static+runtime	1	
+no recovery.txt written (dry-run)	static+runtime	1	
+--apply (1st run) exits 0	static+runtime	1	
+MyForm.pas converted: Edit1: TNewEdit	static+runtime	1	
+MyForm.pas converted: uses NewEditUnit	static+runtime	1	
+MyForm.dfm converted: object Edit1: TNewEdit	static+runtime	1	
+MyForm.pas converted: creator site TNewEdit.Create	static+runtime	1	
+MyForm.pas converted: creator site carries TODO marker	static+runtime	1	
+MyForm.pas converted: Edit1.Caption write -> Edit1.Text	static+runtime	1	
+MyForm.pas converted: Edit1.Caption read -> Edit1.Text	static+runtime	1	
+MyForm.pas converted: Other.Caption UNCHANGED (not a converted instance)	static+runtime	1	
+MyForm.pas converted: no stray Other.Text (Other must not be rewritten)	static+runtime	1	
+MyForm.dfm converted: Text = 'Hi'	static+runtime	1	
+MyForm.dfm converted: moved-depth path is DOTTED and loadable	static+runtime	1	
+MyForm.dfm converted: NO classless object header was written	static+runtime	1	
+MyForm.dfm converted: DISCRIMINATION real component header still CLASSED	static+runtime	1	
+MyForm.dfm converted: moved-depth Size = 12 preserved	static+runtime	1	
+MyForm.dfm converted: event OnClick2 = MyForm1Click	static+runtime	1	
+MyForm.dfm converted: old event name OnClick gone (only OnClick2 remains)	static+runtime	1	
+on-disk: ClassName line has no verify-creator TODO	static+runtime	1	
+MyForm.pas.BCK1 exists	static+runtime	1	
+MyForm.dfm.BCK1 exists	static+runtime	1	
+MyForm.pas.BCK1 == original bytes	static+runtime	1	
+MyForm.dfm.BCK1 == original bytes	static+runtime	1	
+recovery.txt exists	static+runtime	1	
+recovery.txt has a [...] convert-apply --rules line	static+runtime	1	
+recovery.txt names rules.txt	static+runtime	1	
+recovery.txt maps MyForm.pas -> MyForm.pas.BCK1	static+runtime	1	
+recovery.txt maps MyForm.dfm -> MyForm.dfm.BCK1	static+runtime	1	
+MyForm.pas starts with the convert-apply comment	static+runtime	1	
+MyForm.pas comment line 2 names backup + rules	static+runtime	1	
+reindex phase2 before re-run exits 0	static+runtime	1	
+--apply (2nd run) exits 0	static+runtime	1	
+.BCK2 created on re-run	static+runtime	1	
+.dfm.BCK2 created on re-run	static+runtime	1	
+.BCK1 untouched by re-run	static+runtime	1	
+--apply --no-backup exits 0	static+runtime	1	
+no-backup: MyForm.pas still converted (Edit1: TNewEdit)	static+runtime	1	
+no-backup: MyForm.dfm still converted (object Edit1: TNewEdit)	static+runtime	1	
+no-backup: no MyForm.pas.BCK1	static+runtime	1	
+no-backup: no MyForm.dfm.BCK1	static+runtime	1	
+no-backup: no recovery.txt	static+runtime	1	
+cast: dry-run exits 0	static+runtime	1	
+cast: warns that the link was SKIPPED on the .pas side	static+runtime	1	
+cast: warning names the cast (Round)	static+runtime	1	
+cast: warning names the rule (Text <- Caption)	static+runtime	1	
+cast: warning names the rule line number	static+runtime	1	
+cast: ZERO replace-to-Text edits (rename refused, not half-applied)	static+runtime	1	
+cast: the instance is still converted (Edit1 TOldEdit -> TNewEdit)	static+runtime	1	
+cast: MyForm.pas byte-unchanged after dry-run	static+runtime	1	
+json: exits 0	static+runtime	1	
+json: output parses as JSON (no stray text on stdout)	static+runtime	1	
+json: schema is apply/1	static+runtime	1	
+json: mode is dry-run	static+runtime	1	
+json: ok is true	static+runtime	1	
+json: freshness.fresh is true	static+runtime	1	
+json: edits_count is positive	static+runtime	1	
+json: all six report arrays present	static+runtime	1	
+json: resolved_defaults is present too (always, [] when empty)	static+runtime	1	
+json: items.Count equals the sum of the six arrays	static+runtime	1	
+json: every item has a real kind (no blank, no "?")	static+runtime	1	
+json: every item field names one of the six arrays	static+runtime	1	
+json: fixture has a TOldEdit.Create line to anchor against	static+runtime	1	
+json: exactly one creator-verify item	static+runtime	1	
+json: creator-verify item names instance Edit1	static+runtime	1	
+json: creator-verify item carries from_type TOldEdit	static+runtime	1	
+json: creator-verify item carries to_type TNewEdit	static+runtime	1	
+json: creator-verify item anchors at the TOldEdit.Create line	static+runtime	1	
+json: creator-verify item is reported in the todos field	static+runtime	1	
+json: remainder subset is non-empty for this fixture	static+runtime	1	
+json: 19 structural assertions were SKIPPED (document did not parse)	static	1	SKIP-ARM not printed in the seed run
+json: cast run parses as JSON	static+runtime	1	
+json: cast skip surfaces as a cast-not-applied item	static+runtime	1	
+json: cast-not-applied is reported in the warnings field	static+runtime	1	
+json: cast-not-applied carries the rules-file line number	static+runtime	1	
+json: cast-run assertions were SKIPPED (document did not parse)	static	1	SKIP-ARM not printed in the seed run
+mapping: dry-run exits 0	static+runtime	1	
+mapping: Warnings block names the mapping (CapMap)	static+runtime	1	
+mapping: json parses	static+runtime	1	
+mapping: a mapping-not-applied item is emitted	static+runtime	1	
+mapping: item is reported in the warnings field	static+runtime	1	
+mapping: item rule_line is the #apply line (4)	static+runtime	1	
+mapping: item names the source path (Caption)	static+runtime	1	
+mapping: resolved_defaults is present (always, [] when empty)	static+runtime	1	
+mapping: items.Count still equals the sum of the six arrays	static+runtime	1	
+mapping: typed assertions were SKIPPED (document did not parse)	static	1	SKIP-ARM not printed in the seed run
+default: dry-run exits 0	static+runtime	1	
+default: Warnings block reports the ignored #default	static+runtime	1	
+default: json parses	static+runtime	1	
+default: a default-rule-superseded item is emitted	static+runtime	1	
+default: the pre-rename spelling default-superseded is NOT emitted	static+runtime	1	
+default: item is reported in the warnings field	static+runtime	1	
+default: item rule_line is the #default line (3)	static+runtime	1	
+default: item names the target path (Text)	static+runtime	1	
+default: item text names BOTH the ignored value and the winner	static+runtime	1	
+default: the .dfm edit plan was located	static+runtime	1	
+default: the SOURCE value reaches the T block	static+runtime	1	
+default: the #default value is NOT written into the T block	static+runtime	1	
+default: resolved_defaults is present (always, [] when empty)	static+runtime	1	
+default: items.Count still equals the sum of the six arrays	static+runtime	1	
+default: typed assertions were SKIPPED (document did not parse)	static	1	SKIP-ARM not printed in the seed run
+resolved: dry-run exits 0	static+runtime	1	
+resolved: json parses	static+runtime	1	
+resolved: default-resolved is GONE from items[]	static+runtime	1	
+resolved: reemit_notes no longer carries the resolved prose	static+runtime	1	
+resolved: resolved_defaults key is present	static+runtime	1	
+resolved: resolved_defaults has exactly ONE entry	static+runtime	1	
+resolved: entry names the instance (Edit1)	static+runtime	1	
+resolved: entry names the SOURCE path (Enabled)	static+runtime	1	
+resolved: entry names the TARGET path (Enabled2)	static+runtime	1	
+resolved: entry carries the resolved VALUE (True)	static+runtime	1	
+resolved: entry rule_line is the #link that carried it (3)	static+runtime	1	
+resolved: entry line anchors the instance block (>0)	static+runtime	1	
+resolved: the .dfm edit plan was located	static+runtime	1	
+resolved: F's resolved default is written explicitly (Enabled2 = True)	static+runtime	1	
+resolved: CONTROL -- a source with no default clause is NOT carried	static+runtime	1	
+resolved: CONTROL -- the narrowed divergence note fires and NAMES it	static+runtime	1	
+resolved: items.Count still equals the sum of the six arrays	static+runtime	1	
+resolved: POSITIVE CONTROL items[] still carries the remainder	static+runtime	1	
+resolved: typed assertions were SKIPPED (document did not parse)	static	1	SKIP-ARM not printed in the seed run
+resolved: text mode carries a ResolvedDefaults summary	static+runtime	1	
+resolved: the text summary states the COUNT and points at --format json	static+runtime	1	
+resolved: the ReemitNotes text block no longer lists the resolved lines	static+runtime	1	
+part: dry-run exits 0	static+runtime	1	
+part: json parses	static+runtime	1	
+part: the part's superseded #default reaches apply/1	static+runtime	1	
+part: it is reported EXACTLY ONCE (re-applying the HandleNested fold makes this 2)	static+runtime	1	
+part: its path is the part-local leaf (Width), the part being its own instance	static+runtime	1	
+part: the part's unmatched #apply reaches apply/1	static+runtime	1	
+part: it too is reported EXACTLY ONCE	static+runtime	1	
+part: the part's resolved default reaches resolved_defaults, exactly once	static+runtime	1	
+part: it names the part-local source leaf (Flag)	static+runtime	1	
+part: POSITIVE CONTROL Flag2 = True is written into Col1's block	static+runtime	1	
+part CONTROL: Col1 is NOT declared in the .pas, so it is genuinely a nested part	static+runtime	1	
+part: resolved_defaults is present (always, [] when empty)	static+runtime	1	
+part: items.Count still equals the sum of the six arrays	static+runtime	1	
+part: typed assertions were SKIPPED (document did not parse)	static	1	SKIP-ARM not printed in the seed run

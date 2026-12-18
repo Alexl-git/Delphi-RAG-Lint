@@ -139,18 +139,8 @@ tests/autotest/run_convert_apply_stale_dfm.ps1	release	default: fast (8.9 s)	8.9
 tests/autotest/run_convert_apply_strip_db.ps1	release	default: fast (11.7 s)	11.7
 tests/autotest/run_convert_apply_tail_unit.ps1	release	default: fast (7.2 s)	7.2
 tests/autotest/run_convert_apply_target_freshness.ps1	release	default: fast (10.2 s)	10.2
-tests/autotest/run_convert_apply_unit_rules.ps1	release	default: fast (10.0 s)	10.0
-tests/autotest/run_convert_apply_unlinked.ps1	release	default: fast (2.7 s)	2.7
-tests/autotest/run_convert_apply_uses_reconcile.ps1	weekly	rule slow: 81.7 s >= 20 s	81.7
-tests/autotest/run_convert_apply.ps1	release	default: fast (8.4 s)	8.4
-tests/autotest/run_convert_book_depth.ps1	release	default: fast (4.2 s)	4.2
-tests/autotest/run_convert_cast_realized.ps1	release	default: fast (8.8 s)	8.8
-tests/autotest/run_convert_defaults_file_scope.ps1	release	default: fast (3.0 s)	3.0
-tests/autotest/run_convert_glyph_expr.ps1	release	default: fast (11.6 s)	11.6
-tests/autotest/run_convert_rules.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_convert_scaffold_assignability.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_convert_scaffold.ps1	release	default: fast (2.8 s)	2.8
-tests/autotest/run_convert_single_pass.ps1	release	default: fast (7.3 s)	7.3
 tests/autotest/run_convert_tag_directive.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_convert_validate_raw_arrow.ps1	release	default: fast (0.9 s)	0.9
 tests/autotest/run_coverage.ps1	release	default: fast (1.0 s)	1.0

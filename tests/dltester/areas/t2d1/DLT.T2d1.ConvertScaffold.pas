@@ -3,7 +3,7 @@ unit DLT.T2d1.ConvertScaffold;
 /// <summary>convert-scaffold emits a valid conversion-rules file from the property trees of a From and a To type:
 /// the #convert header, a concrete #link, an ambiguous `#link Color &lt;- ???` with a candidates note, a DROPPED
 /// note, a clean convert-validate round trip of the emitted file, and the bad-argument exit codes.</summary>
-/// <remarks>Twin of tests\autotest\run_convert_scaffold.ps1 (13 checks -> 11 tests). Category t2d1.</remarks>
+/// <remarks>Twin of tests\autotest\run_convert_scaffold.ps1 (13 checks -> 13 tests, one per printed check, same order). Category t2d1.</remarks>
 
 interface
 
@@ -24,8 +24,10 @@ type
     [SetupFixture] procedure SetupFixture;
     /// <summary>Drops the scratch folder.</summary>
     [TearDownFixture] procedure TearDownFixture;
-    /// <summary>index and scaffold exit 0.</summary>
-    [Test] procedure Index_And_ScaffoldExit0;
+    /// <summary>index exits 0.</summary>
+    [Test] procedure Index_ExitsZero;
+    /// <summary>scaffold exits 0.</summary>
+    [Test] procedure Scaffold_ExitsZero;
     /// <summary>header #convert TFrom -> TTo.</summary>
     [Test] procedure Header_Convert;
     /// <summary>at least one concrete #link (no ???).</summary>
@@ -37,7 +39,9 @@ type
     /// <summary>DROPPED note for Gone.</summary>
     [Test] procedure Dropped_Note;
     /// <summary>scaffold --out exits 0 and the file exists.</summary>
-    [Test] procedure Out_WritesFile;
+    [Test] procedure Out_ExitsZero;
+    /// <summary>the emitted file exists.</summary>
+    [Test] procedure Out_FileExists;
     /// <summary>round-trip convert-validate exits 0.</summary>
     [Test] procedure RoundTrip_ValidateExit0;
     /// <summary>missing --from/--to exits 2.</summary>
@@ -92,9 +96,13 @@ begin
   TDLWorkDir.Drop(FWork);
 end;
 
-procedure TDLT2d1ConvertScaffoldTest.Index_And_ScaffoldExit0;
+procedure TDLT2d1ConvertScaffoldTest.Index_ExitsZero;
 begin
   Assert.AreEqual(0, FIndexCode, 'index exit');
+end;
+
+procedure TDLT2d1ConvertScaffoldTest.Scaffold_ExitsZero;
+begin
   Assert.AreEqual(0, FScafExit, 'scaffold exit: ' + FScaf);
 end;
 
@@ -123,9 +131,13 @@ begin
   Assert.IsTrue(TDA.Rx(FScaf, '#note\s+DROPPED\s+Gone'), FScaf);
 end;
 
-procedure TDLT2d1ConvertScaffoldTest.Out_WritesFile;
+procedure TDLT2d1ConvertScaffoldTest.Out_ExitsZero;
 begin
   Assert.AreEqual(0, FOutExit, 'scaffold --out exit');
+end;
+
+procedure TDLT2d1ConvertScaffoldTest.Out_FileExists;
+begin
   Assert.IsTrue(TFile.Exists(FEmitted), 'emitted file exists');
 end;
 

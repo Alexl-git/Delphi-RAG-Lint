@@ -4,7 +4,7 @@ unit DLT.T2d3.ConvertRules;
 /// index-aware path validator: every directive parses, #mapping / #apply and its tolerant forms, a From-only
 /// #convert / #useswap / #migrate keeps no dangling arrow, a good #link validates, a bad one names the bogus path,
 /// an unknown directive and an undeclared #apply exit 1, a missing or unreadable --rules exits 2.</summary>
-/// <remarks>Twin of tests\autotest\run_convert_rules.ps1 (~70 checks -> 20 tests, each asserting a labelled group;
+/// <remarks>Twin of tests\autotest\run_convert_rules.ps1 (54 checks -> 54 tests, one per printed check, same order;
 /// a failure message names the pattern that did not match). Fixture PropFix.pas and every rules file are inline.
 /// Category t2d3.</remarks>
 
@@ -30,48 +30,116 @@ type
     function Both(const pKey: string): string;
     function Code(const pKey: string): Integer;
     function StdOut(const pKey: string): string;
-    procedure ExpectAll(const pText: string; const pPairs: array of string);
+    procedure Has(const pKey, pPattern: string);
   public
     /// <summary>Stages the rules files and the fixture, indexes it and runs every verb once.</summary>
     [SetupFixture] procedure SetupFixture;
     /// <summary>Frees the run table and drops the scratch folder.</summary>
     [TearDownFixture] procedure TearDownFixture;
-    /// <summary>a: print-parsed exits 0 and reports 10 rules.</summary>
+    /// <summary>a: parse-only exits 0.</summary>
+    [Test] procedure Parsed_ExitsZero;
+    /// <summary>a: print-parsed reports 10 rules.</summary>
     [Test] procedure Parsed_TenRules;
-    /// <summary>a: each directive shows its parsed fields.</summary>
-    [Test] procedure Parsed_DirectiveFields;
-    /// <summary>a: #use / #useswap rules parse (3 rules).</summary>
-    [Test] procedure Units_Parse;
-    /// <summary>b: the fixture indexes and a good #link validates OK.</summary>
-    [Test] procedure Good_ValidatesOk;
-    /// <summary>b: a bad #link exits 1 and names Bogus.Path.</summary>
+    /// <summary>a: unuse UnitName=BDE.</summary>
+    [Test] procedure Parsed_Unuse;
+    /// <summary>a: remove PropName=SessionName.</summary>
+    [Test] procedure Parsed_RemoveProp;
+    /// <summary>a: remove DFM-only Origin.</summary>
+    [Test] procedure Parsed_RemoveDfmOnly;
+    /// <summary>a: migrate New=TFDTable.</summary>
+    [Test] procedure Parsed_Migrate;
+    /// <summary>a: convert present.</summary>
+    [Test] procedure Parsed_Convert;
+    /// <summary>a: link present.</summary>
+    [Test] procedure Parsed_Link;
+    /// <summary>a: default present.</summary>
+    [Test] procedure Parsed_Default;
+    /// <summary>a: note present.</summary>
+    [Test] procedure Parsed_Note;
+    /// <summary>a: ignore present.</summary>
+    [Test] procedure Parsed_Ignore;
+    /// <summary>a: pcre escape-hatch present.</summary>
+    [Test] procedure Parsed_PcreHatch;
+    /// <summary>a2: unit-rules parse-only exits 0.</summary>
+    [Test] procedure Units_ExitsZero;
+    /// <summary>a2: unit-rules parsed 3 rules.</summary>
+    [Test] procedure Units_ThreeRules;
+    /// <summary>a2: use rule present.</summary>
+    [Test] procedure Units_UseRule;
+    /// <summary>a2: useswap rule present.</summary>
+    [Test] procedure Units_UseswapRule;
+    /// <summary>a2: useswap multi units.</summary>
+    [Test] procedure Units_UseswapMulti;
+    /// <summary>b: the PropFix fixture indexes (exit 0).</summary>
+    [Test] procedure Index_ExitsZero;
+    /// <summary>b: good rules exit 0.</summary>
+    [Test] procedure Good_ExitsZero;
+    /// <summary>b: good rules print OK.</summary>
+    [Test] procedure Good_PrintsOk;
+    /// <summary>b: bad rules exit 1.</summary>
+    [Test] procedure Bad_Exit1;
+    /// <summary>b: bad rules name Bogus.Path.</summary>
     [Test] procedure Bad_NamesBogusPath;
     /// <summary>b: a ??? stub is tolerated (exit 0).</summary>
     [Test] procedure Stub_Tolerated;
     /// <summary>b: an unknown directive exits 1.</summary>
     [Test] procedure Unknown_Exit1;
-    /// <summary>#mapping / #apply are recognised, not unknown directives.</summary>
-    [Test] procedure Mapping_Recognised;
+    /// <summary>#mapping / #apply parse exits 0.</summary>
+    [Test] procedure Mapping_ParseExit0;
+    /// <summary>#mapping is not an unknown directive.</summary>
+    [Test] procedure Mapping_NotUnknown;
+    /// <summary>#apply is not an unknown directive.</summary>
+    [Test] procedure Apply_NotUnknown;
+    /// <summary>#convert beside #mapping is still parsed.</summary>
+    [Test] procedure Mapping_ConvertAlongside;
     /// <summary>A call without --rules exits 2.</summary>
     [Test] procedure NoRules_Exit2;
-    /// <summary>A #mapping repro parses all six rules and keeps its fields.</summary>
-    [Test] procedure Mapping_Repro;
-    /// <summary>Tolerant #mapping forms all parse without error.</summary>
-    [Test] procedure Mapping_Tolerant;
-    /// <summary>A generic target stays one entry; the sibling split is top-level only.</summary>
-    [Test] procedure Mapping_Generic;
-    /// <summary>An undeclared #apply exits 1, names the mapping and says what is wrong first.</summary>
-    [Test] procedure Apply_Undeclared;
+    /// <summary>The INBOX repro parses all 6 rules.</summary>
+    [Test] procedure Repro_SixRules;
+    /// <summary>A mapping declaration keeps its from/to types.</summary>
+    [Test] procedure Repro_FromTo;
+    /// <summary>A mapping #when keeps its condition and set list.</summary>
+    [Test] procedure Repro_WhenKeepsSet;
+    /// <summary>A mapping #else keeps its set list.</summary>
+    [Test] procedure Repro_ElseKeepsSet;
+    /// <summary>#apply is parsed as its own rule.</summary>
+    [Test] procedure Repro_ApplyOwnRule;
+    /// <summary>Tolerant mapping forms all parse (4 rules).</summary>
+    [Test] procedure Tolerant_FourRules;
+    /// <summary>Tolerant mapping forms are not errors (exit 0).</summary>
+    [Test] procedure Tolerant_NotErrors;
+    /// <summary>A bare #mapping Name keeps its name.</summary>
+    [Test] procedure Tolerant_BareName;
+    /// <summary>#when with no arrow keeps its condition.</summary>
+    [Test] procedure Tolerant_WhenNoArrow;
+    /// <summary>A generic target stays one entry.</summary>
+    [Test] procedure Generic_OneEntry;
+    /// <summary>A generic target + sibling splits at the top-level comma only.</summary>
+    [Test] procedure Generic_TopLevelSplit;
+    /// <summary>An undeclared #apply exits 1.</summary>
+    [Test] procedure Undeclared_Exit1;
+    /// <summary>An undeclared #apply names the mapping.</summary>
+    [Test] procedure Undeclared_NamesMapping;
+    /// <summary>An undeclared #apply says what is wrong on the first stdout line.</summary>
+    [Test] procedure Undeclared_FirstLine;
     /// <summary>Control: a declared #apply exits 0.</summary>
-    [Test] procedure Apply_DeclaredControl;
-    /// <summary>R27a-c: a From-only #convert reports a missing To type and prints no dangling arrow.</summary>
-    [Test] procedure R27_ConvertFromOnly;
-    /// <summary>R27d-e: a #useswap with no New unit is reported.</summary>
-    [Test] procedure R27_UseswapNoNew;
-    /// <summary>R27f: control, normal #convert and #useswap parse unchanged.</summary>
-    [Test] procedure R27_NormalControl;
-    /// <summary>R27g-h: a From-only #migrate keeps Old; the control parses unchanged.</summary>
-    [Test] procedure R27_Migrate;
+    [Test] procedure Declared_ControlExit0;
+    /// <summary>R27a: a From-only #convert exits 1 with the no-To message.</summary>
+    [Test] procedure R27a_ConvertFromOnly;
+    /// <summary>R27b: no "TButton ->" anywhere in the output.</summary>
+    [Test] procedure R27b_NoDanglingArrow;
+    /// <summary>R27c: --print-parsed shows From as TButton, never "TButton ->".</summary>
+    [Test] procedure R27c_ParsedFromIsTButton;
+    /// <summary>R27d: a #useswap with no New exits 1 with the no-replacement message.</summary>
+    [Test] procedure R27d_UseswapNoNew;
+    /// <summary>R27e: no "OldU ->" anywhere in the output.</summary>
+    [Test] procedure R27e_NoUseswapArrow;
+    /// <summary>R27f: control, a normal #convert and #useswap parse unchanged (exit 0).</summary>
+    [Test] procedure R27f_NormalControl;
+    /// <summary>R27g: a From-only #migrate keeps Old as Foo, never "Foo ->".</summary>
+    [Test] procedure R27g_MigrateFromOnly;
+    /// <summary>R27h: control, #migrate Foo -> Bar parses unchanged.</summary>
+    [Test] procedure R27h_MigrateControl;
     /// <summary>A bare #mapping Name counts as a declaration.</summary>
     [Test] procedure Mapping_BareDeclaration;
     /// <summary>An unreadable --rules exits 2.</summary>
@@ -138,14 +206,9 @@ begin
   Result:= Res(pKey).StdOut;
 end;
 
-procedure TDLT2d3ConvertRulesTest.ExpectAll(const pText: string; const pPairs: array of string);
+procedure TDLT2d3ConvertRulesTest.Has(const pKey, pPattern: string);
 begin
-  var I: Integer:= 0;
-  while I < Length(pPairs) do
-  begin
-    Assert.IsTrue(TDA.Rx(pText, pPairs[I + 1]), 'no match for ' + pPairs[I] + ' /' + pPairs[I + 1] + '/ in: ' + pText);
-    Inc(I, 2);
-  end;
+  Assert.IsTrue(TDA.Rx(StdOut(pKey), pPattern), 'no match for /' + pPattern + '/ in: ' + Both(pKey));
 end;
 
 procedure TDLT2d3ConvertRulesTest.SetupFixture;
@@ -190,37 +253,114 @@ begin
   TDLWorkDir.Drop(FWork);
 end;
 
-procedure TDLT2d3ConvertRulesTest.Parsed_TenRules;
+procedure TDLT2d3ConvertRulesTest.Parsed_ExitsZero;
 begin
   Assert.AreEqual(0, Code('all'), Both('all'));
-  ExpectAll(StdOut('all'), ['10 rules', 'parsed 10 rule']);
 end;
 
-procedure TDLT2d3ConvertRulesTest.Parsed_DirectiveFields;
+procedure TDLT2d3ConvertRulesTest.Parsed_TenRules;
 begin
-  ExpectAll(StdOut('all'), ['unuse UnitName=BDE', 'unuse.*BDE', 'remove SessionName', 'remove.*SessionName', 'remove DFM-only Origin',
-    'remove.*Origin', 'migrate New=TFDTable', 'migrate.*TFDTable', 'convert', 'convert.*TTable.*TFDTable', 'link', 'link.*Name.*Inner\.Shade',
-    'default', 'default.*Name', 'note', 'note', 'ignore', 'ignore.*TabOrder', 'pcre escape hatch', 'pcre.*FindThis.*ReplaceThat']);
+  Has('all', 'parsed 10 rule');
 end;
 
-procedure TDLT2d3ConvertRulesTest.Units_Parse;
+procedure TDLT2d3ConvertRulesTest.Parsed_Unuse;
+begin
+  Has('all', 'unuse.*BDE');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Parsed_RemoveProp;
+begin
+  Has('all', 'remove.*SessionName');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Parsed_RemoveDfmOnly;
+begin
+  Has('all', 'remove.*Origin');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Parsed_Migrate;
+begin
+  Has('all', 'migrate.*TFDTable');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Parsed_Convert;
+begin
+  Has('all', 'convert.*TTable.*TFDTable');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Parsed_Link;
+begin
+  Has('all', 'link.*Name.*Inner\.Shade');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Parsed_Default;
+begin
+  Has('all', 'default.*Name');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Parsed_Note;
+begin
+  Has('all', 'note');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Parsed_Ignore;
+begin
+  Has('all', 'ignore.*TabOrder');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Parsed_PcreHatch;
+begin
+  Has('all', 'pcre.*FindThis.*ReplaceThat');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Units_ExitsZero;
 begin
   Assert.AreEqual(0, Code('units'), Both('units'));
-  ExpectAll(StdOut('units'), ['3 rules', 'parsed 3 rule', 'use rule', 'use imcFOLDERS', 'useswap rule', 'useswap FOLDERDEF',
-    'useswap multi units', 'cxGridDBTableView']);
 end;
 
-procedure TDLT2d3ConvertRulesTest.Good_ValidatesOk;
+procedure TDLT2d3ConvertRulesTest.Units_ThreeRules;
+begin
+  Has('units', 'parsed 3 rule');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Units_UseRule;
+begin
+  Has('units', 'use imcFOLDERS');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Units_UseswapRule;
+begin
+  Has('units', 'useswap FOLDERDEF');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Units_UseswapMulti;
+begin
+  Has('units', 'cxGridDBTableView');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Index_ExitsZero;
 begin
   Assert.AreEqual(0, FIndexExit, 'index exit');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Good_ExitsZero;
+begin
   Assert.AreEqual(0, Code('good'), Both('good'));
-  Assert.IsTrue(TDA.Rx(StdOut('good'), 'OK'), Both('good'));
+end;
+
+procedure TDLT2d3ConvertRulesTest.Good_PrintsOk;
+begin
+  Has('good', 'OK');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Bad_Exit1;
+begin
+  Assert.AreEqual(1, Code('bad'), Both('bad'));
 end;
 
 procedure TDLT2d3ConvertRulesTest.Bad_NamesBogusPath;
 begin
-  Assert.AreEqual(1, Code('bad'), Both('bad'));
-  Assert.IsTrue(TDA.Rx(StdOut('bad'), 'Bogus\.Path'), Both('bad'));
+  Has('bad', 'Bogus\.Path');
 end;
 
 procedure TDLT2d3ConvertRulesTest.Stub_Tolerated;
@@ -233,12 +373,24 @@ begin
   Assert.AreEqual(1, Code('unk'), Both('unk'));
 end;
 
-procedure TDLT2d3ConvertRulesTest.Mapping_Recognised;
+procedure TDLT2d3ConvertRulesTest.Mapping_ParseExit0;
 begin
   Assert.AreEqual(0, Code('mapxyz'), Both('mapxyz'));
+end;
+
+procedure TDLT2d3ConvertRulesTest.Mapping_NotUnknown;
+begin
   Assert.IsFalse(TDA.Rx(StdOut('mapxyz'), 'unknown directive: #mapping'), 'a #mapping line was reported unknown: ' + StdOut('mapxyz'));
+end;
+
+procedure TDLT2d3ConvertRulesTest.Apply_NotUnknown;
+begin
   Assert.IsFalse(TDA.Rx(StdOut('mapxyz'), 'unknown directive: #apply'), 'an #apply line was reported unknown: ' + StdOut('mapxyz'));
-  Assert.IsTrue(TDA.Rx(StdOut('mapxyz'), 'TXYZToggleButton'), '#convert beside #mapping was lost: ' + StdOut('mapxyz'));
+end;
+
+procedure TDLT2d3ConvertRulesTest.Mapping_ConvertAlongside;
+begin
+  Has('mapxyz', 'TXYZToggleButton');
 end;
 
 procedure TDLT2d3ConvertRulesTest.NoRules_Exit2;
@@ -246,69 +398,125 @@ begin
   Assert.AreEqual(2, Code('norules'), Both('norules'));
 end;
 
-procedure TDLT2d3ConvertRulesTest.Mapping_Repro;
+procedure TDLT2d3ConvertRulesTest.Repro_SixRules;
 begin
-  ExpectAll(StdOut('repro'), ['all 6 rules', 'parsed 6 rule\(s\)', 'from/to types', 'mapping FontStyleMap from Vcl\.Graphics\.TFontStyle to Vcl\.Graphics\.TFont',
-    '#when condition and set list', 'mapping FontStyleMap #when Style = fsBold -> Height = 12', '#else set list',
-    'mapping FontStyleMap #else -> Height = 8', 'apply rule', 'apply FontStyleMap']);
+  Has('repro', 'parsed 6 rule\(s\)');
 end;
 
-procedure TDLT2d3ConvertRulesTest.Mapping_Tolerant;
+procedure TDLT2d3ConvertRulesTest.Repro_FromTo;
+begin
+  Has('repro', 'mapping FontStyleMap from Vcl\.Graphics\.TFontStyle to Vcl\.Graphics\.TFont');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Repro_WhenKeepsSet;
+begin
+  Has('repro', 'mapping FontStyleMap #when Style = fsBold -> Height = 12');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Repro_ElseKeepsSet;
+begin
+  Has('repro', 'mapping FontStyleMap #else -> Height = 8');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Repro_ApplyOwnRule;
+begin
+  Has('repro', 'apply FontStyleMap');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Tolerant_FourRules;
+begin
+  Has('tol', 'parsed 4 rule\(s\)');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Tolerant_NotErrors;
 begin
   Assert.AreEqual(0, Code('tol'), Both('tol'));
-  ExpectAll(StdOut('tol'), ['4 rules', 'parsed 4 rule\(s\)', 'bare name', 'mapping BareName', '#when without arrow', 'mapping NoArrow #when Style = fsBold']);
 end;
 
-procedure TDLT2d3ConvertRulesTest.Mapping_Generic;
+procedure TDLT2d3ConvertRulesTest.Tolerant_BareName;
 begin
-  ExpectAll(StdOut('gen'), ['generic target one entry', 'mapping G1 from U\.TEnum to U\.TList<A,B>(\r|\n|$)', 'top-level comma split',
-    'mapping G2 from U\.TEnum to U\.TList<A,B>, U\.TOther']);
+  Has('tol', 'mapping BareName');
 end;
 
-procedure TDLT2d3ConvertRulesTest.Apply_Undeclared;
+procedure TDLT2d3ConvertRulesTest.Tolerant_WhenNoArrow;
+begin
+  Has('tol', 'mapping NoArrow #when Style = fsBold');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Generic_OneEntry;
+begin
+  Has('gen', 'mapping G1 from U\.TEnum to U\.TList<A,B>(\r|\n|$)');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Generic_TopLevelSplit;
+begin
+  Has('gen', 'mapping G2 from U\.TEnum to U\.TList<A,B>, U\.TOther');
+end;
+
+procedure TDLT2d3ConvertRulesTest.Undeclared_Exit1;
 begin
   Assert.AreEqual(1, Code('undec'), Both('undec'));
-  Assert.IsTrue(TDA.Rx(Both('undec'), 'Nope'), 'the message does not name the mapping: ' + Both('undec'));
-  var First: string:= '';
-  for var L: string in StdOut('undec').Replace(#13#10, #10).Split([#10]) do
-    if L.Trim <> '' then
-    begin
-      First:= L;
-      Break;
-    end;
-  Assert.IsTrue(TDA.Rx(First, 'undeclared mapping'), 'first stdout line: ' + First);
 end;
 
-procedure TDLT2d3ConvertRulesTest.Apply_DeclaredControl;
+procedure TDLT2d3ConvertRulesTest.Undeclared_NamesMapping;
+begin
+  Assert.IsTrue(TDA.Rx(Both('undec'), 'Nope'), 'the message does not name the mapping: ' + Both('undec'));
+end;
+
+procedure TDLT2d3ConvertRulesTest.Undeclared_FirstLine;
+begin
+  var First: string:= '';
+    for var L: string in StdOut('undec').Replace(#13#10, #10).Split([#10]) do
+      if L.Trim <> '' then
+      begin
+        First:= L;
+        Break;
+      end;
+    Assert.IsTrue(TDA.Rx(First, 'undeclared mapping'), 'first stdout line: ' + First);
+end;
+
+procedure TDLT2d3ConvertRulesTest.Declared_ControlExit0;
 begin
   Assert.AreEqual(0, Code('dec'), Both('dec'));
 end;
 
-procedure TDLT2d3ConvertRulesTest.R27_ConvertFromOnly;
+procedure TDLT2d3ConvertRulesTest.R27a_ConvertFromOnly;
 begin
-  Assert.IsTrue((Code('fo') = 1) and TDA.Rx(StdOut('fo'), '(?m)^line 1: #convert TButton has no To type\r?$'),
-    'exit=' + Code('fo').ToString + '; out=' + StdOut('fo'));
+  Assert.IsTrue((Code('fo') = 1) and TDA.Rx(StdOut('fo'), '(?m)^line 1: #convert TButton has no To type\r?$'), 'exit=' + Code('fo').ToString + '; out=' + StdOut('fo'));
+end;
+
+procedure TDLT2d3ConvertRulesTest.R27b_NoDanglingArrow;
+begin
   Assert.IsFalse(TDA.Rx(StdOut('fo'), 'TButton ->'), 'dangling arrow in: ' + StdOut('fo'));
+end;
+
+procedure TDLT2d3ConvertRulesTest.R27c_ParsedFromIsTButton;
+begin
   Assert.IsFalse(TDA.Rx(StdOut('foParsed'), 'TButton ->\s*->'), 'doubled arrow in: ' + StdOut('foParsed'));
 end;
 
-procedure TDLT2d3ConvertRulesTest.R27_UseswapNoNew;
+procedure TDLT2d3ConvertRulesTest.R27d_UseswapNoNew;
 begin
-  Assert.IsTrue((Code('us') = 1) and TDA.Rx(StdOut('us'), '(?m)^line 1: #useswap OldU has no replacement unit\r?$'),
-    'exit=' + Code('us').ToString + '; out=' + StdOut('us'));
+  Assert.IsTrue((Code('us') = 1) and TDA.Rx(StdOut('us'), '(?m)^line 1: #useswap OldU has no replacement unit\r?$'), 'exit=' + Code('us').ToString + '; out=' + StdOut('us'));
+end;
+
+procedure TDLT2d3ConvertRulesTest.R27e_NoUseswapArrow;
+begin
   Assert.IsFalse(TDA.Rx(StdOut('us'), 'OldU ->'), 'dangling arrow in: ' + StdOut('us'));
 end;
 
-procedure TDLT2d3ConvertRulesTest.R27_NormalControl;
+procedure TDLT2d3ConvertRulesTest.R27f_NormalControl;
 begin
-  Assert.IsTrue((Code('ok') = 0) and TDA.Rx(StdOut('ok'), '(?m)^line 1: convert A -> B\r?$') and
-    TDA.Rx(StdOut('ok'), '(?m)^line 3: useswap OldU -> NewU\s*$'), 'exit=' + Code('ok').ToString + '; out=' + StdOut('ok'));
+  Assert.IsTrue((Code('ok') = 0) and TDA.Rx(StdOut('ok'), '(?m)^line 1: convert A -> B\r?$') and TDA.Rx(StdOut('ok'), '(?m)^line 3: useswap OldU -> NewU\s*$'), 'exit=' + Code('ok').ToString + '; out=' + StdOut('ok'));
 end;
 
-procedure TDLT2d3ConvertRulesTest.R27_Migrate;
+procedure TDLT2d3ConvertRulesTest.R27g_MigrateFromOnly;
 begin
-  Assert.IsTrue(TDA.Rx(StdOut('mi'), '(?m)^line 1: migrate Foo -> \s*$') and not TDA.Rx(StdOut('mi'), 'Foo ->\s*->'),
-    'From-only #migrate: ' + StdOut('mi'));
+  Assert.IsTrue(TDA.Rx(StdOut('mi'), '(?m)^line 1: migrate Foo -> \s*$') and not TDA.Rx(StdOut('mi'), 'Foo ->\s*->'), 'From-only #migrate: ' + StdOut('mi'));
+end;
+
+procedure TDLT2d3ConvertRulesTest.R27h_MigrateControl;
+begin
   Assert.IsTrue(TDA.Rx(StdOut('mi'), '(?m)^line 2: migrate Foo -> Bar\s*$'), 'control #migrate Foo -> Bar: ' + StdOut('mi'));
 end;
 

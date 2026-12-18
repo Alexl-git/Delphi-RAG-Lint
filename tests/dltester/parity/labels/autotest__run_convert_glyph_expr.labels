@@ -1,0 +1,40 @@
+OK: <*>	static+runtime	8	
+ERR: <*>	static+runtime	21	
+the design's worked example (3.4)	static	1	SKIP-ARM not printed in the seed run
+single glyph G[1/1]	static	1	SKIP-ARM not printed in the seed run
+denominator-less G[1]G[2]	static	1	SKIP-ARM not printed in the seed run
+whitespace between terms/commas	static	1	SKIP-ARM not printed in the seed run
+re-ordered stitch G[2/2]G[1/2]	static	1	SKIP-ARM not printed in the seed run
+one per-N form plus one denominator-less	static	1	SKIP-ARM not printed in the seed run
+G[I] beside G[I/N] in one alternative, I <= N	static	1	SKIP-ARM not printed in the seed run
+no G-expression at all (unchanged behaviour)	static	1	SKIP-ARM not printed in the seed run
+print-parsed shows FromPath=Picture, the expression and the cast as separate fields	static+runtime	1	
+unterminated term	static	1	SKIP-ARM not printed in the seed run
+non-numeric slot	static	1	SKIP-ARM not printed in the seed run
+whitespace inside G[..]	static	1	SKIP-ARM not printed in the seed run
+non-numeric count	static	1	SKIP-ARM not printed in the seed run
+junk after a term	static	1	SKIP-ARM not printed in the seed run
+trailing comma = empty alternative	static	1	SKIP-ARM not printed in the seed run
+double comma = empty alternative	static	1	SKIP-ARM not printed in the seed run
+bare star without /N	static	1	SKIP-ARM not printed in the seed run
+I > N	static	1	SKIP-ARM not printed in the seed run
+I < 1	static	1	SKIP-ARM not printed in the seed run
+N < 1	static	1	SKIP-ARM not printed in the seed run
+G[*/0]	static	1	SKIP-ARM not printed in the seed run
+G[I] beyond the alternative's N	static	1	SKIP-ARM not printed in the seed run
+mixed denominators	static	1	SKIP-ARM not printed in the seed run
+two alternatives for one N	static	1	SKIP-ARM not printed in the seed run
+two denominator-less alternatives	static	1	SKIP-ARM not printed in the seed run
+G[count] mixed with a slot	static	1	SKIP-ARM not printed in the seed run
+G[count] with no image link	static	1	SKIP-ARM not printed in the seed run
+G[count] with two image links	static	1	SKIP-ARM not printed in the seed run
+G[count] only counts its OWN #convert block	static	1	SKIP-ARM not printed in the seed run
+G[count] counts only the SAME FromPath	static	1	SKIP-ARM not printed in the seed run
+straight count carry beside a G-link warns and still exits 0	static+runtime	1	
+CONTROL: the same count carry WITHOUT a G-link is silent	static+runtime	1	
+CONTROL: a count carry in a DIFFERENT #convert block is silent	static+runtime	1	
+index the fixture	static+runtime	1	
+with trees: the stripped FromPath "Picture" validates against --from	static+runtime	1	
+CONTROL: convert-apply converts the same book WITHOUT the G-expression	static+runtime	1	
+convert-apply refuses a G-linked book (exit 1), naming the line and CV-2	static+runtime	1	
+...and writes no converted instance	static+runtime	1	

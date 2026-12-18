@@ -1,0 +1,80 @@
+V the fixture index was built	static+runtime	1	
+H1 info --json exits 0	static+runtime	1	
+H2 capabilities.apply_unit_rules is JSON true (a [bool], value $true)	static+runtime	1	
+I1 dry run (json) exits 0 on a unit with NO sibling .dfm	static+runtime	1	
+I2 dry run wrote nothing (hash unchanged)	static+runtime	1	
+I3 json ok=true, uses_removed=1, uses_added=2	static+runtime	1	
+I4 uses[] remove entry: OldU, interface, line 6, rule text verbatim	static+runtime	1	
+I5 uses[] add entries: NewU1 then NewU2, both interface	static+runtime	1	
+I6 component_part says there was no .dfm	static+runtime	1	
+I7 text dry run prints one line per uses edit and dfm: none	static+runtime	1	
+I8 text dry run wrote nothing	static+runtime	1	
+A1 --apply exits 0	static+runtime	1	
+A2 interface uses is KeepU, NewU1, NewU2 (Old gone, section kept)	static+runtime	1	
+A3 implementation uses untouched	static+runtime	1	
+B1 --apply exits 0	static+runtime	1	
+B2 implementation uses is OtherU, NewU1, NewU2	static+runtime	1	
+B3 interface uses untouched	static+runtime	1	
+C1 --apply exits 0	static+runtime	1	
+C2 interface uses is KeepU, NewU2 (Old removed, NewU1 NOT re-added)	static+runtime	1	
+C3 NewU1 appears exactly once in the file	static+runtime	1	
+D1 --apply exits 0	static+runtime	1	
+D2 interface clause keeps its layout and comments, drops the whole in-entry	static+runtime	1	
+D3 implementation: the last entry went with its preceding comma	static+runtime	1	
+D4 no dangling comma anywhere (, ; / ,; / uses ;)	static+runtime	1	
+E1 --apply exits 0	static+runtime	1	
+E2 the implementation uses clause is gone whole, no blank-line pile-up	static+runtime	1	
+F1 a conditional entry REFUSES the unit (exit 1)	static+runtime	1	
+F2 the refusal names the reason	static+runtime	1	
+F3 the file is unchanged	static+runtime	1	
+F6 json --apply: ok=false, refused is the JSON literal true, reason names the conditional region	static+runtime	1	
+F7 text: exactly one line, "REFUSED: " + that same reason, and no ERROR: line	static+runtime	1	
+F8 the file is still unchanged after the json --apply	static+runtime	1	
+F9 mixed book, conditional #unuse entry: exit 1, ok=false, refused=true, reason names it	static+runtime	1	
+F10 ... MixIfdef.pas and MixIfdef.dfm are byte-identical	static+runtime	1	
+F11 ... text mode prints the REFUSED line	static+runtime	1	
+F12 control: success has refused=false (a [bool]) and reason ''	static+runtime	1	
+F4 unconditional Old next to a {$IFDEF} entry: exit 0	static+runtime	1	
+F5 the directive pair is intact and the adds sit outside it	static+runtime	1	
+G1 #convert-only book on a unit with no .dfm: exit 1	static+runtime	1	
+G2 ... with the unchanged message	static+runtime	1	
+N1 swap on a unit without Old: dry run plans nothing (uses_added=0, edits_count=0)	static+runtime	1	
+N2 --apply exits 0	static+runtime	1	
+N3 the file is byte-identical	static+runtime	1	
+U1 --apply exits 0	static+runtime	1	
+U2 an implementation uses clause is created holding the #use unit	static+runtime	1	
+U3 interface untouched	static+runtime	1	
+V1 <*>: uses_removed=1 is backed by at least one edit (no phantom row)	static+runtime	3	
+V2 clause with a trailing comment: exit 0, OldU gone, the comment kept	static+runtime	1	
+V3 "implementation uses OldU;" on one line: the clause goes, the keyword stays	static+runtime	1	
+V4 swap whose News are all present: the Old-only clause is removed, nothing added	static+runtime	1	
+Q1 '''' / '''' + '''' / '''''' and a multi-line string holding 'implementation uses OldU;': exit 0	static+runtime	1	
+Q2 the REAL implementation clause lost OldU; the string content is untouched	static+runtime	1	
+Q3 the reviewer's repro: const Q = '''''''' alone before the uses -- exit 0, OldU removed	static+runtime	1	
+S1 a space-padded dotted entry (Dot .OldD) matches #unuse Dot.OldD and is removed	static+runtime	1	
+S2 (* *) comments between entries survive a removal (pinned exact text)	static+runtime	1	
+S3 a uses clause cut off at EOF is REFUSED (exit 1, "could not read"), file unchanged	static+runtime	1	
+W1 ADD-wins book: exit 0, no uses edits (KeepU kept, OtherU already there)	static+runtime	1	
+W2 file unchanged	static+runtime	1	
+M1 mixed book: exit 0, the instance converted	static+runtime	1	
+M2 LibA swapped out, LibB present EXACTLY once (not added by both the block and the rule)	static+runtime	1	
+M3 the declaration was retyped by the #convert block	static+runtime	1	
+R1 --only btnOne + #unuse LibA: exit 0, NOT refused, one uses[] row action skipped (LibA, #unuse LibA, reason)	static+runtime	1	
+R1b ... btnOne converted, and warnings[] / items[] carry the line-3 skip warning (kind unit-rule-skipped)	static+runtime	1	
+R2 text: no REFUSED line; the uses report says the removal was skipped (and, C9 review F4, reports the #convert add of LibB)	static+runtime	1	
+R3 --only btnOne + #useswap LibA -> LibB: the removal is skipped (rule spelled as the swap), no remove row	static+runtime	1	
+R4 --only matching nothing (unit rules run alone): the removal is skipped for BOTH instances, nothing refused	static+runtime	1	
+R5 R26Form.pas and R26Form.dfm are byte-identical after R1-R4	static+runtime	1	
+R5a (C9) default: LibA KEPT for the inherited btnTwo -- a kept row, no skipped row, not refused	static+runtime	1	
+R5b --no-reconcile-uses: --only does NOT soften R26 for an instance it did not leave out (an inherited btnTwo): still refused	static+runtime	1	
+R6 an UNRELATED #unuse OldU beside an unconverted TSrcBtn still applies (OldU gone, LibA kept)	static+runtime	1	
+R7 positive control: every instance converted, #unuse LibA applies (exit 0, LibA gone)	static+runtime	1	
+Z1 unresolved From type, json DRY RUN: exit 1, ok=false, refused=true, reason names type, line and index gap	static+runtime	1	
+Z2 text dry run: exactly one REFUSED line with that reason, no "failed validation" / ERROR: line	static+runtime	1	
+Z3 --apply (json): refused the same way	static+runtime	1	
+Z4 --apply (text): one REFUSED line	static+runtime	1	
+Z5 GhostForm.pas and GhostForm.dfm are byte-identical after Z1-Z4	static+runtime	1	
+Z6 positive control: GhostLib indexed -> the same book converts (exit 0, refused=false, btnOne retyped, GhostLib removed)	static+runtime	1	
+K1 default --apply (backup + provenance stamp) exits 0	static+runtime	1	
+K2 a .BCK backup was written	static+runtime	1	
+J1 every converted unit compiles with dcc64 (private -E/-NU)	static+runtime	1	

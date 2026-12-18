@@ -60,3 +60,182 @@ autotest__run_convert_glyph_strip	W2 btnP4: stitched pixels equal the source col
 autotest__run_convert_glyph_strip	W2 btnP1: stitched pixels equal the source columns (N=5, slots 1,2,3,4, 1bpp)	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
 autotest__run_convert_glyph_strip	W2 btn16: stitched pixels equal the source columns (N=4, slots 1,2,3,4, 16bpp)	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
 autotest__run_convert_glyph_strip	W2 btn32: stitched pixels equal the source columns (N=4, slots 1,2,3,4, 32bpp)	TDLT4ds1bConvertGlyphStripTest.T1ConvertGlyphStripCheck	exe	check-for-check
+autotest__run_convert_apply	index exits 0	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	convert-apply exits 0	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	shows FromType token TOldEdit	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	shows ToType replacement TNewEdit	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	shows MyForm.pas as the edited file	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	shows uses-add of NewEditUnit	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	shows MyForm.dfm as an edited file	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	shows .dfm delete-lines preview for the old 7-line block	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	shows re-emitted .dfm header TNewEdit	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	shows re-emitted Text = 'Hi'	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	shows moved-depth path Style.Active.Font.Size (DOTTED, loadable)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	shows NO classless object header (EClassNotFound at form load)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	DISCRIMINATION the real component header is still CLASSED	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	shows moved-depth Size = 12 preserved	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	shows re-emitted event OnClick2 = MyForm1Click	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	shows creator retype -> TNewEdit.Create	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	shows TODO marker for verify creator TNewEdit	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	shows TODO marker names TOldEdit.Create as the original	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	dry-run output has an AccessSites: block	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	AccessSites block lists Edit1 Caption -> Text	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	AccessSites block lists BOTH Edit1.Caption sites (write + read)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	AccessSites block does NOT mention Other (not a converted instance)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	at least 2 replace-to-Text edits in the plan (Edit1.Caption write+read)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	dry-run output has a Todos: block	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	Todos block lists the verify-creator marker	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	dry-run output has a CreatorSites: block	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	CreatorSites block names the retyped ctor TOldEdit.Create -> TNewEdit.Create	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	dry-run output has a ReemitNotes: block	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	ReemitNotes block reports the synthesized intermediates	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	the blanket divergence note is silent when every source resolved	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	report blocks are blank-line separated	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	no false creator TODO for ClassName	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	exactly 1 verify-creator TODO marker in Todos: block (Create only, not ClassName)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	report mentions Edit1 instance	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.pas byte-unchanged after dry-run	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.dfm byte-unchanged after dry-run	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	no .bak written	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	no .dfm.bak written	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	no .BCK1 written (dry-run)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	no recovery.txt written (dry-run)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	--apply (1st run) exits 0	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.pas converted: Edit1: TNewEdit	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.pas converted: uses NewEditUnit	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.dfm converted: object Edit1: TNewEdit	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.pas converted: creator site TNewEdit.Create	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.pas converted: creator site carries TODO marker	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.pas converted: Edit1.Caption write -> Edit1.Text	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.pas converted: Edit1.Caption read -> Edit1.Text	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.pas converted: Other.Caption UNCHANGED (not a converted instance)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.pas converted: no stray Other.Text (Other must not be rewritten)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.dfm converted: Text = 'Hi'	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.dfm converted: moved-depth path is DOTTED and loadable	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.dfm converted: NO classless object header was written	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.dfm converted: DISCRIMINATION real component header still CLASSED	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.dfm converted: moved-depth Size = 12 preserved	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.dfm converted: event OnClick2 = MyForm1Click	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.dfm converted: old event name OnClick gone (only OnClick2 remains)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	on-disk: ClassName line has no verify-creator TODO	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.pas.BCK1 exists	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.dfm.BCK1 exists	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.pas.BCK1 == original bytes	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.dfm.BCK1 == original bytes	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	recovery.txt exists	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	recovery.txt has a [...] convert-apply --rules line	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	recovery.txt names rules.txt	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	recovery.txt maps MyForm.pas -> MyForm.pas.BCK1	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	recovery.txt maps MyForm.dfm -> MyForm.dfm.BCK1	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.pas starts with the convert-apply comment	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	MyForm.pas comment line 2 names backup + rules	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	<*>: CRLF (0 bare LF)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	<*>: ASCII (0 non-ascii bytes)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	<*>: ASCII (0 non-ascii bytes)	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	reindex phase2 before re-run exits 0	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	--apply (2nd run) exits 0	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	.BCK2 created on re-run	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	.dfm.BCK2 created on re-run	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	.BCK1 untouched by re-run	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	--apply --no-backup exits 0	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	no-backup: MyForm.pas still converted (Edit1: TNewEdit)	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	no-backup: MyForm.dfm still converted (object Edit1: TNewEdit)	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	no-backup: no MyForm.pas.BCK1	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	no-backup: no MyForm.dfm.BCK1	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	no-backup: no recovery.txt	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	<*>: CRLF (0 bare LF)	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	cast: dry-run exits 0	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	cast: warns that the link was SKIPPED on the .pas side	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	cast: warning names the cast (Round)	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	cast: warning names the rule (Text <- Caption)	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	cast: warning names the rule line number	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	cast: ZERO replace-to-Text edits (rename refused, not half-applied)	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	cast: the instance is still converted (Edit1 TOldEdit -> TNewEdit)	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	cast: MyForm.pas byte-unchanged after dry-run	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: exits 0	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: output parses as JSON (no stray text on stdout)	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: schema is apply/1	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: mode is dry-run	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: ok is true	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: freshness.fresh is true	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: edits_count is positive	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: all six report arrays present	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: resolved_defaults is present too (always, [] when empty)	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: items.Count equals the sum of the six arrays	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: every item has a real kind (no blank, no "?")	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: every item field names one of the six arrays	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: fixture has a TOldEdit.Create line to anchor against	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: exactly one creator-verify item	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: creator-verify item names instance Edit1	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: creator-verify item carries from_type TOldEdit	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: creator-verify item carries to_type TNewEdit	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: creator-verify item anchors at the TOldEdit.Create line	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: creator-verify item is reported in the todos field	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: remainder subset is non-empty for this fixture	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: cast run parses as JSON	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: cast skip surfaces as a cast-not-applied item	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: cast-not-applied is reported in the warnings field	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	json: cast-not-applied carries the rules-file line number	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	mapping: dry-run exits 0	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	mapping: Warnings block names the mapping (CapMap)	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	mapping: json parses	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	mapping: a mapping-not-applied item is emitted	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	mapping: item is reported in the warnings field	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	mapping: item rule_line is the #apply line (4)	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	mapping: item names the source path (Caption)	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	mapping: resolved_defaults is present (always, [] when empty)	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	mapping: items.Count still equals the sum of the six arrays	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	default: dry-run exits 0	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	default: Warnings block reports the ignored #default	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	default: json parses	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	default: a default-rule-superseded item is emitted	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	default: the pre-rename spelling default-superseded is NOT emitted	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	default: item is reported in the warnings field	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	default: item rule_line is the #default line (3)	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	default: item names the target path (Text)	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	default: item text names BOTH the ignored value and the winner	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	default: the .dfm edit plan was located	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	default: the SOURCE value reaches the T block	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	default: the #default value is NOT written into the T block	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	default: resolved_defaults is present (always, [] when empty)	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	default: items.Count still equals the sum of the six arrays	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	resolved: dry-run exits 0	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	resolved: json parses	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	resolved: default-resolved is GONE from items[]	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	resolved: reemit_notes no longer carries the resolved prose	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	resolved: resolved_defaults key is present	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	resolved: resolved_defaults has exactly ONE entry	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	resolved: entry names the instance (Edit1)	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	resolved: entry names the SOURCE path (Enabled)	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	resolved: entry names the TARGET path (Enabled2)	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	resolved: entry carries the resolved VALUE (True)	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	resolved: entry rule_line is the #link that carried it (3)	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	resolved: entry line anchors the instance block (>0)	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	resolved: the .dfm edit plan was located	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	resolved: F's resolved default is written explicitly (Enabled2 = True)	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	resolved: CONTROL -- a source with no default clause is NOT carried	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	resolved: CONTROL -- the narrowed divergence note fires and NAMES it	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	resolved: items.Count still equals the sum of the six arrays	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	resolved: POSITIVE CONTROL items[] still carries the remainder	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	resolved: text mode carries a ResolvedDefaults summary	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	resolved: the text summary states the COUNT and points at --format json	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	resolved: the ReemitNotes text block no longer lists the resolved lines	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	part: dry-run exits 0	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	part: json parses	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	part: the part's superseded #default reaches apply/1	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	part: it is reported EXACTLY ONCE (re-applying the HandleNested fold makes this 2)	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	part: its path is the part-local leaf (Width), the part being its own instance	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	part: the part's unmatched #apply reaches apply/1	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	part: it too is reported EXACTLY ONCE	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	part: the part's resolved default reaches resolved_defaults, exactly once	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	part: it names the part-local source leaf (Flag)	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	part: POSITIVE CONTROL Flag2 = True is written into Col1's block	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	part CONTROL: Col1 is NOT declared in the .pas, so it is genuinely a nested part	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	part: resolved_defaults is present (always, [] when empty)	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	part: items.Count still equals the sum of the six arrays	TDLT4ds1bConvertApplyWriteTest.T1ConvertApplyWriteCheck	exe	check-for-check
+autotest__run_convert_apply	json: 19 structural assertions were SKIPPED (document did not parse)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	skip-arm
+autotest__run_convert_apply	json: cast-run assertions were SKIPPED (document did not parse)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	skip-arm
+autotest__run_convert_apply	mapping: typed assertions were SKIPPED (document did not parse)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	skip-arm
+autotest__run_convert_apply	default: typed assertions were SKIPPED (document did not parse)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	skip-arm
+autotest__run_convert_apply	resolved: typed assertions were SKIPPED (document did not parse)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	skip-arm
+autotest__run_convert_apply	part: typed assertions were SKIPPED (document did not parse)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	skip-arm
