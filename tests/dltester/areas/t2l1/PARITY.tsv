@@ -1,0 +1,37 @@
+autotest__run_v156_G62R	p0 positive control: per-file rule fires on a direct dialog call	TDLT2l1G62rTest.L1G62rCheck	exe	check-for-check
+autotest__run_v156_G62R	c1 console: F.Greet (method) fires	TDLT2l1G62rTest.L1G62rCheck	exe	check-for-check
+autotest__run_v156_G62R	c2 console: F.Wrap fires and names the chain	TDLT2l1G62rTest.L1G62rCheck	exe	check-for-check
+autotest__run_v156_G62R	c3 console: F.Quiet is silent	TDLT2l1G62rTest.L1G62rCheck	exe	check-for-check
+autotest__run_v156_G62R	c4 console: F.Ping (cycle reaching a dialog) fires	TDLT2l1G62rTest.L1G62rCheck	exe	check-for-check
+autotest__run_v156_G62R	c5 console: F.Loop1 (cycle, no dialog) is silent	TDLT2l1G62rTest.L1G62rCheck	exe	check-for-check
+autotest__run_v156_G62R	c6 console: ShowDone still fires, 1.52 message	TDLT2l1G62rTest.L1G62rCheck	exe	check-for-check
+autotest__run_v156_G62R	c7 console: exactly 13,14,16,18	TDLT2l1G62rTest.L1G62rCheck	exe	check-for-check
+autotest__run_v156_G62R	c8 service: Greet and Wrap fire, Quiet and Loop1 silent	TDLT2l1G62rTest.L1G62rCheck	exe	check-for-check
+autotest__run_v156_G62R	c9 gui: no finding	TDLT2l1G62rTest.L1G62rCheck	exe	check-for-check
+autotest__run_v156_LEAKFP	index exit 0	TDLT2l1LeakfpTest.L1LeakfpCheck	exe	check-for-check
+autotest__run_v156_LEAKFP	the fixture has one firing control	TDLT2l1LeakfpTest.L1LeakfpCheck	exe	check-for-check
+autotest__run_v156_LEAKFP	fires <*> (a leaked class: positive control)	TDLT2l1LeakfpTest.L1LeakfpCheck	exe	check-for-check
+autotest__run_v156_LEAKFP	no object-leak finding for a record Create (same-unit or RTL)	TDLT2l1LeakfpTest.L1LeakfpCheck	exe	check-for-check
+autotest__run_v156_IDXU	fixture indexed	TDLT2l1IdxuTest.L1IdxuCheck	exe	check-for-check
+autotest__run_v156_IDXU	outline lists 2 region rows (got 2)	TDLT2l1IdxuTest.L1IdxuCheck	exe	check-for-check
+autotest__run_v156_IDXU	region 1 id and span 16-22	TDLT2l1IdxuTest.L1IdxuCheck	exe	check-for-check
+autotest__run_v156_IDXU	region 2 span 24-29	TDLT2l1IdxuTest.L1IdxuCheck	exe	check-for-check
+autotest__run_v156_IDXU	text outline prints the region row	TDLT2l1IdxuTest.L1IdxuCheck	exe	check-for-check
+autotest__run_v156_IDXU	usages wide: 4 site rows = json count 4	TDLT2l1IdxuTest.L1IdxuCheck	exe	check-for-check
+autotest__run_v156_IDXU	control: narrow prints no site rows	TDLT2l1IdxuTest.L1IdxuCheck	exe	check-for-check
+autotest__run_v156_IDXU	find-callers lists the 2 write sites marked [write] (got 2)	TDLT2l1IdxuTest.L1IdxuCheck	exe	check-for-check
+autotest__run_v156_IDXU	find-callers marks the 2 read sites [read] (got 2)	TDLT2l1IdxuTest.L1IdxuCheck	exe	check-for-check
+autotest__run_v156_IDXU	sql --query keeps & literal	TDLT2l1IdxuTest.L1IdxuCheck	exe	check-for-check
+autotest__run_v156_GCR3	S0 the read runs	TDLT2l1Gcr3Test.L1Gcr3Check	exe	check-for-check
+autotest__run_v156_GCR3	S1 a memory table copied from a module of a search-path folder gets its table	TDLT2l1Gcr3Test.L1Gcr3Check	exe	check-for-check
+autotest__run_v156_GCR3	S2 a lookup into that module gets its table	TDLT2l1Gcr3Test.L1Gcr3Check	exe	check-for-check
+autotest__run_v156_GCR3	S3 two candidates: unresolved, warned, not picked	TDLT2l1Gcr3Test.L1Gcr3Check	exe	check-for-check
+autotest__run_v156_GCR3	S4 an entry with a macro is skipped	TDLT2l1Gcr3Test.L1Gcr3Check	exe	check-for-check
+autotest__run_v156_GCR3	A0 the read runs	TDLT2l1Gcr3Test.L1Gcr3Check	exe	check-for-check
+autotest__run_v156_GCR3	A1 an inherited module whose ancestor is in another folder has the ancestor's table and fields	TDLT2l1Gcr3Test.L1Gcr3Check	exe	check-for-check
+autotest__run_v156_GCR3	A2 the calc body comes from the ancestor's unit	TDLT2l1Gcr3Test.L1Gcr3Check	exe	check-for-check
+autotest__run_v156_GCR3	L1 a link in the ancestor's unit gives the inherited memory table its table	TDLT2l1Gcr3Test.L1Gcr3Check	exe	check-for-check
+autotest__run_v156_GCR3	D1 a dry run writes no byte	TDLT2l1Gcr3Test.L1Gcr3Check	exe	check-for-check
+autotest__run_v156_GCR3	W0 the derived row ORDERS|TOTAL is stored (setup)	TDLT2l1Gcr3Test.L1Gcr3Check	exe	check-for-check
+autotest__run_v156_GCR3	W1 control: a plain field the selection leaves out is proposed for removal (PRICE)	TDLT2l1Gcr3Test.L1Gcr3Check	exe	check-for-check
+autotest__run_v156_GCR3	W2 a derived field the selection leaves out is NOT proposed for removal (TOTAL)	TDLT2l1Gcr3Test.L1Gcr3Check	exe	check-for-check

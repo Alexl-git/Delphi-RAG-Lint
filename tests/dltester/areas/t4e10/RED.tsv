@@ -1,0 +1,1 @@
+TDLT4e10V156GcpcTest.TT4e10GcpcCheck	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3, no index / sql output)	red: Condition is False when True expected. [L1 --list names the three views and writes nothing failed: exit=3 out=[FATAL: EEncodingError: invalid UTF (24 of 24 cases of the fixture red)

@@ -1,0 +1,13 @@
+S0 the read runs	static+runtime	1	
+S1 a memory table copied from a module of a search-path folder gets its table	static+runtime	1	
+S2 a lookup into that module gets its table	static+runtime	1	
+S3 two candidates: unresolved, warned, not picked	static+runtime	1	
+S4 an entry with a macro is skipped	static+runtime	1	
+A0 the read runs	static+runtime	1	
+A1 an inherited module whose ancestor is in another folder has the ancestor's table and fields	static+runtime	1	
+A2 the calc body comes from the ancestor's unit	static+runtime	1	
+L1 a link in the ancestor's unit gives the inherited memory table its table	static+runtime	1	
+D1 a dry run writes no byte	static+runtime	1	
+W0 the derived row ORDERS|TOTAL is stored (setup)	static+runtime	1	
+W1 control: a plain field the selection leaves out is proposed for removal (PRICE)	static+runtime	1	
+W2 a derived field the selection leaves out is NOT proposed for removal (TOTAL)	static+runtime	1	

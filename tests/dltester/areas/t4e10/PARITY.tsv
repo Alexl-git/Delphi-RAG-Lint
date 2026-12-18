@@ -1,0 +1,24 @@
+autotest__run_v156_GCPC	L1 --list names the three views and writes nothing	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_GCPC	L2 --list --from V --json: views[] and events[] with component, event, handler	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_GCPC	D1 default is a DRY RUN: plan text, the dry-run line, exit 0, no file touched	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_GCPC	D2 --json shape: plan, source, target, count, changes[], mode dry-run, applied 0, written [], backups []	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_GCPC	D3 --dry-run wins over --apply: nothing written	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_GCPC	A1 --apply writes the DFM and the unit with a backup of each; the new columns are in the DFM	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_GCPC	A2 a second copy writes nothing: only the 2 UNCHECKED changes are left, WRITTEN 0, no new backup	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_GCPC	A3 --apply --json: mode apply, applied > 0, written = 2 files, backups = 2 files that exist	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_GCPC	E1 --event: a plan of ONE change, the view event	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_GCPC	E2 --event --apply: the target view has the handler, no column was added	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_GCPC	E3 --event with --from-column: an UNCHECKED update is not applied by default but is by `all`, on the column that shows the same field	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_GCPC	S1 a --select file without the `# plan` line: exit 2, nothing written	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_GCPC	S2 a --select file of ANOTHER plan: exit 1, nothing written	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_GCPC	S3 --select with the plan line writes exactly the named id	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_GCPC	S4 an unknown id in --select: exit 2, nothing written	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_GCPC	S5 a --select file that does not exist: exit 2	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_GCPC	X1 no --dfm: exit 2 with the flag named	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_GCPC	X2 no --to: exit 2	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_GCPC	X3 --from-column without --event: exit 2	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_GCPC	X4 a view the form does not have: exit 1, message names it, nothing written	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_GCPC	X5 source = target: exit 1	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_GCPC	X6 an event the source does not have: exit 1	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_GCPC	X7 a DFM that does not exist: exit 1 (a dry run of a good form is exit 0)	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
+autotest__run_v156_GCPC	X8 --unit that does not exist: exit 1	TDLT4e10V156GcpcTest.TT4e10GcpcCheck	exe	check-for-check
