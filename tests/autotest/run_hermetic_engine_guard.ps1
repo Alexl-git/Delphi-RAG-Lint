@@ -49,7 +49,6 @@ $Reported = @(
   'run_v152_FIXLIB.ps1'            # check (d) 'no --library-db' is about the flag; it reads the manifest platform library BY DESIGN
   'run_v167_TAILS167_LINT.ps1'     # 'no manifest section' = the DB copy has no section; every call passes an explicit --db copy
   'run_lint_disable_prunes_guard.ps1'     # 1.68.3 TAILS review: the phrase is a comment saying the ratio no longer depends on the exe-side drag-lint.json (TAILS168 #1)
-  'run_reconcile_project_or_library.ps1'  # 1.68.3 TAILS review: 'no-include manifest' is its own --config fixture; every call passes --config and an explicit project (_manifest_common.ps1 prologue)
 )
 
 $phrase = '(?i)\b(no|without|absent)\b[^\r\n]{0,30}(drag-lint\.json|manifest)'

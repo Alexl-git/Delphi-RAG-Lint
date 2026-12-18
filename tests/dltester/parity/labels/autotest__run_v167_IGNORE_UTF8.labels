@@ -1,0 +1,4 @@
+P1 control: no ignore file -> the unit under the non-ASCII folder IS indexed	static+runtime	1	
+U1 UTF-8 .gitignore without BOM ignores the non-ASCII folder	static+runtime	1	
+U2 UTF-8 .gitignore with BOM ignores the non-ASCII folder	static+runtime	1	
+U3 Windows-1252 .gitignore (invalid UTF-8) falls back to ANSI and ignores it	static+runtime	1	

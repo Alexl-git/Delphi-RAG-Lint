@@ -1,0 +1,8 @@
+D1 public-writable-field default OFF	static+runtime	1	
+D1 default run: exactly 2 findings (one per field, public-field only)	static+runtime	1	
+D1 no public-writable-field in the default run	static+runtime	1	
+D1 Writable field: writable wording	static+runtime	1	
+D1 control: facaded field keeps the non-writable wording	static+runtime	1	
+D1 --rule public-writable-field still runs	static+runtime	1	
+D2 hand-written local FText: TField fires local-field-prefix	static+runtime	1	
+D2 control: IDE published field qryItemsNAME draws nothing	static+runtime	1	

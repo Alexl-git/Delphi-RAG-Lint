@@ -1,6 +1,6 @@
 run_v156_EXTB2_exc	TWINNED
 run_v156_G24R	TWINNED
-run_v156_G47	TWINNED
+run_v156_G47.ps1	TWINNED	TDLT4fs18V156G47Test DELETED 1.70 TESTCONVP (exe-mode AGREE PASS/PASS, same engine; 13 checks + 1 SKIP arm; RED: stub engine fails 14 of 14)
 run_v156_G51	TWINNED
 run_v156_GLYPH	TWINNED
 run_v156_HB4	TWINNED

@@ -17,5 +17,4 @@ run_v152_USESAUD_parity.ps1 -> DLT.T4cs6.UsesaudParity   (twin (6 tests, 1:1; th
 run_v166_ORMT2_B.ps1 -> DLT.T4cs6.V166Ormt2B   (twin (17 tests, 1:1))   AGREE
 run_v166_RCE1.ps1 -> DLT.T4cs6.V166Rce1   (twin (27 tests, 1:1))   AGREE
 run_v166_RCE2.ps1 -> DLT.T4cs6.V166Rce2   (twin (31 tests, 1:1))   AGREE
-run_v1511_ENC_bom_invalid_byte.ps1 -> RUNNER-RED (no twin): check "no FATAL / EEncodingError" fails on the 1.66.0-alpha lane engine because it prints the diagnostic "v151 lane RCF2: CheckRawBytes skipped for BomBad.pas (EEncodingError: ...)" on stderr and the runner merges stderr; stale runner vs engine note text (the lint itself ends exit 1 with the control-char finding, no crash). Redesign once the runner is fixed: assert on "FATAL" / an unhandled exception only, not on the note text; the twin would be 2 tests (log runner-run_v1511_ENC_bom_invalid_byte.log)
 run_v163_lookup_layer_sdk.ps1 -> skipped (handed to 4E, see skipped.lst)

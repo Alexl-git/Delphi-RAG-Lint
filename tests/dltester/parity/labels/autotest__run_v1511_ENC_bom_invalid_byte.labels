@@ -1,0 +1,3 @@
+no FATAL / EEncodingError (fatal shape)	static+runtime	1	
+control: the fatal shape is detected, the NOTE shape is not	static+runtime	1	
+exit code 0 or 1	static+runtime	1	

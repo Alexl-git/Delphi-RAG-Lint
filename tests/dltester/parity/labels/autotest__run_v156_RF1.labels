@@ -1,0 +1,7 @@
+scratch index built	static+runtime	1	
+POSITIVE: TPlain (a real duplicate) still fires and says identical	static+runtime	1	
+TLeafDiff itself says DECLARATIONS DIFFER	static+runtime	1	
+THoldDiff (equal text, named leaf differs) still fires and says DECLARATIONS DIFFER	static+runtime	1	
+THoldSame (named leaf identical) fires and says identical, not NOT compared	static+runtime	1	
+THoldGone (named type no project unit declares) is identical since v161 NITS	static+runtime	1	
+TRecHold (record bodies equal) is identical since 1.69 EXT-FP	static+runtime	1	
