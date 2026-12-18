@@ -1,0 +1,18 @@
+exit 0	static+runtime	3	
+GetB documented (/// above its interface decl)	static+runtime	1	
+DoWork documented (/// above its interface decl)	static+runtime	1	
+GetA NOT documented (trivial accessor, one-line)	static+runtime	1	
+SetA NOT documented (trivial accessor, one-line)	static+runtime	1	
+summary reports "2 trivial accessor(s) skipped"	static+runtime	1	
+json: exit 0	static+runtime	2	
+json: declCount = 3 (TThing + GetB + DoWork; GetA/SetA excluded pre-count)	static+runtime	1	
+json: docCount = 2 (GetB + DoWork; TThing has no facts, see the NOTE above)	static+runtime	1	
+json: accessorsSkipped = 2 (GetA + SetA)	static+runtime	1	
+GetA IS documented via --qname (bypasses the batch accessor filter)	static+runtime	1	
+GetA documented	static+runtime	1	
+SetA documented	static+runtime	1	
+GetB documented	static+runtime	1	
+DoWork documented	static+runtime	1	
+json: declCount = 5 (TThing + GetA + SetA + GetB + DoWork)	static+runtime	1	
+json: docCount = 4 (GetA + SetA + GetB + DoWork; TThing has no facts, see the NOTE above)	static+runtime	1	
+json: accessorsSkipped = 0 (filter disabled for this run)	static+runtime	1	

@@ -369,18 +369,6 @@ tests/autotest/run_doc_multidb.ps1	release	default: fast (5.4 s)	5.4
 tests/autotest/run_doc_no_self_caller.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_doc_no_self_usedin.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_doc_no_todo.ps1	release	default: fast (5.6 s)	5.6
-tests/autotest/run_doc_orphan_param_keeps_bytes.ps1	release	default: fast (3.2 s)	3.2
-tests/autotest/run_doc_overload_idempotent.ps1	release	default: fast (3.3 s)	3.3
-tests/autotest/run_doc_overload_impl_attach.ps1	release	default: fast (3.4 s)	3.4
-tests/autotest/run_doc_para_seealso_containment.ps1	release	default: fast (7.3 s)	7.3
-tests/autotest/run_doc_para_wrapping_guard.ps1	release	default: fast (2.5 s)	2.5
-tests/autotest/run_doc_reap_cross_project.ps1	release	default: fast (no timing on record)	-1.0
-tests/autotest/run_doc_returns_and_callers.ps1	release	default: fast (3.7 s)	3.7
-tests/autotest/run_doc_returns_type_guard.ps1	release	default: fast (2.1 s)	2.1
-tests/autotest/run_doc_returns.ps1	release	default: fast (10.5 s)	10.5
-tests/autotest/run_doc_skip_accessors.ps1	release	default: fast (9.0 s)	9.0
-tests/autotest/run_doc_stale_anchor_reindex_file_only.ps1	release	default: fast (6.2 s)	6.2
-tests/autotest/run_doc_unit_name_extension_segment.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_doc_unit_repeated_refused.ps1	release	default: fast (5.0 s)	5.0
 tests/autotest/run_doc_unit_stale_callee_refused.ps1	release	default: fast (8.9 s)	8.9
 tests/autotest/run_doc_used_in_classes.ps1	weekly	rule slow: 25.9 s >= 20 s	25.9

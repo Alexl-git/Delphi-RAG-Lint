@@ -1,0 +1,8 @@
+fixture indexed	static+runtime	1	
+Classify: the observed values are listed	static+runtime	1	
+Classify: the DECLARED TYPE is stated too	static+runtime	1	
+Classify: type comes before the observed sample	static+runtime	1	
+Opaque: a class-typed return states its type as well	static+runtime	1	
+CONTROL: a single mined case still states the type	static+runtime	1	
+CONTROL: a hand-written <returns> is untouched	static+runtime	1	
+CONTROL: and it carries no engine marker	static+runtime	1	

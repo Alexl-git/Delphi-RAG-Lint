@@ -21,7 +21,7 @@ run_doc_recursion_and_seealso.ps1 -> DLT.Doc2.RecursionSeealso
 run_doc_seealso.ps1 -> DLT.Doc2.Seealso
 run_doc_since.ps1 -> DLT.Doc2.Since
 run_v1541_REGTAG.ps1 -> DLT.Doc2.V1541RegTag
-run_doc_reap_cross_project.ps1 -> DLT.Doc2.ReapCrossProject (tests\autotest; 1.67 DOC-REAP-FIX)
+run_doc_reap_cross_project.ps1 -> DLT.Doc2.ReapCrossProject (tests\autotest; 1.67 DOC-REAP-FIX) DELETED 1.70 TESTCONVAP (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 23 of 23)
 run_doc_verb.ps1 -> DLT.Doc2.Verb
 
 SKIPPED

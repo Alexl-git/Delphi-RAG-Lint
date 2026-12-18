@@ -1,0 +1,7 @@
+found .pas files to scan (guard is not vacuous)	static+runtime	1	
+no <seealso> is swallowed inside a <para>	static+runtime	1	
+no fact line inside a fence carries a backtick or a marker	static+runtime	1	
+POSITIVE CONTROL: the swallowed shape IS detected	static+runtime	1	
+POSITIVE CONTROL: correct sibling layout and a brace comment are NOT flagged	static+runtime	1	
+POSITIVE CONTROL: a junk fact line inside a fence IS detected	static+runtime	1	
+POSITIVE CONTROL: clean facts, and label text OUTSIDE a fence, are NOT flagged	static+runtime	1	

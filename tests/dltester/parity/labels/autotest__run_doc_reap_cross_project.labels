@@ -1,0 +1,23 @@
+I1 library + ProjA + ProjB indexed	static+runtime	1	
+I2 the builds differ: SharedUnit.pas has inactive branches in BOTH indexes (IFNDEF in ProjA, IFDEF in ProjB)	static+runtime	1	
+A1 ProjA wrote TShared.Work: main block (ProjA.dpr), Mid, XWork	static+runtime	1	
+A2 PlainHelper keeps the hand-written foreign "main block (Other.dpr)" (unconditional unit)	static+runtime	1	
+P1 positive control: PlainHelper's deleted caller SharedPlain.OldCaller is reaped (same unit, no conditional code)	static+runtime	1	
+A3 Gone keeps the hand-written foreign "main block (Other.dpr)" (conditional unit)	static+runtime	1	
+P2 positive control: Gone's deleted caller TShared.OldGone is reaped although SharedUnit has inactive branches (its name is in none)	static+runtime	1	
+B1 no divergence: PlainWork keeps ProjA's "main block (ProjA.dpr)" and gains ProjB's	static+runtime	1	
+B2 TShared.Work keeps ProjA's "main block (ProjA.dpr)"	static+runtime	1	
+B3 TShared.Work keeps ProjA's XWork (a caller ProjB's defines compile out)	static+runtime	1	
+B4 TShared.Work keeps ProjA's Mid (a caller ProjB compiles, whose CALL ProjB compiles out)	static+runtime	1	
+B5 control: TShared.Work gains ProjB's own callers (YWork, main block (ProjB.dpr)) under ProjB's tag	static+runtime	1	
+B7 outbound: ProjB does not delete ProjA's "Calls: ...Work" on Mid (a call ProjB's defines compile out): it REFUSES the declaration	static+runtime	1	
+B6 Gone keeps ProjA's "main block (ProjA.dpr)" and "main block (Other.dpr)"	static+runtime	1	
+C1 ProjA again: TShared.Work holds both projects' callers, each under its own tag	static+runtime	1	
+D1 fixed point: ProjB then ProjA again change neither shared unit	static+runtime	1	
+E1 ProjB's checker still reports Mid's block but does NOT offer it as fixable: document REFUSES it (B7)	static+runtime	1	
+E2 ProjB on SharedUnit.pas: every doc-engine-refresh offered as fixable is one lint --fix plans (and one is)	static+runtime	1	
+P3a document ProjA ran on the edited program (not refused)	static+runtime	1	
+P3 positive control: ProjA drops the call in its main block -> ProjA's run reaps its own "main block (ProjA.dpr)", keeps the rest	static+runtime	1	
+P4a positive control: ProjA's checker offers Gone's stale block (OldGone) as fixable doc-engine-refresh, and lint --fix plans it	static+runtime	1	
+P4b positive control: document ProjA (dry run) rewrites that same block	static+runtime	1	
+R1 the real platform libraries are untouched (size + mtime)	static+runtime	1	

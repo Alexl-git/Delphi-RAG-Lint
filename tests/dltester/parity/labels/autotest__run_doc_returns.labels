@@ -1,0 +1,16 @@
+exactly one <returns> tag in the file (Grab only; DoNothing has none)	static+runtime	1	
+Grab <returns> carries Observed: (no TODO placeholder)	static+runtime	1	
+Grab <returns> lists False	static+runtime	1	
+Grab <returns> lists escaped rlines &lt;&gt; 0	static+runtime	1	
+Grab <returns> does NOT contain a raw unescaped < or >	static+runtime	1	
+cap=1: exactly one <returns> tag	static+runtime	1	
+cap=1: Observed: present	static+runtime	1	
+cap=1: keeps first case (False)	static+runtime	1	
+cap=1: drops second case (rlines is absent from the tag)	static+runtime	1	
+cap=1 <returns> DIFFERS from uncapped Scenario A <returns> (proves the wire works)	static+runtime	1	
+run2: action=unchanged	static+runtime	1	
+run2: edits=0	static+runtime	1	
+apply is idempotent (byte-identical)	static+runtime	1	
+both-exist: exactly one <returns> tag	static+runtime	1	
+both-exist: local cap=1 wins (keeps first case, False)	static+runtime	1	
+both-exist: local cap=1 wins (drops second case -- rlines absent)	static+runtime	1	

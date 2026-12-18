@@ -1,0 +1,11 @@
+setup: index built	static+runtime	1	
+setup: document --apply ran	static+runtime	1	
+MULTI tag keeps its bytes	static+runtime	1	
+MULTI no "no longer exists" on it	static+runtime	1	
+MULTI no auto tag for S	static+runtime	1	
+MULTI no auto tag for WordDelims	static+runtime	1	
+PREFIX var Pos keeps its bytes	static+runtime	1	
+PREFIX no auto tag for Pos	static+runtime	1	
+ORPHAN true orphan IS marked (positive control)	static+runtime	1	
+ORPHAN keeps its inner blanks	static+runtime	1	
+FIXED second apply is byte-identical	static+runtime	1	

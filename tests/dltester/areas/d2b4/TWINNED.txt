@@ -1,16 +1,16 @@
 run_doc_no_self_usedin.ps1 -> DLT.D2b4.DocNoSelfUsedin
 run_doc_no_todo.ps1 -> DLT.D2b4.DocNoTodo
-run_doc_orphan_param_keeps_bytes.ps1 -> DLT.D2b4.DocOrphanParamKeepsBytes
-run_doc_overload_idempotent.ps1 -> DLT.D2b4.DocOverloadIdempotent
-run_doc_overload_impl_attach.ps1 -> DLT.D2b4.DocOverloadImplAttach
-run_doc_para_seealso_containment.ps1 -> DLT.D2b4.DocParaSeealsoContainment
-run_doc_para_wrapping_guard.ps1 -> DLT.D2b4.DocParaWrappingGuard
-run_doc_returns_and_callers.ps1 -> DLT.D2b4.DocReturnsAndCallers
-run_doc_returns_type_guard.ps1 -> DLT.D2b4.DocReturnsTypeGuard
-run_doc_returns.ps1 -> DLT.D2b4.DocReturns
-run_doc_skip_accessors.ps1 -> DLT.D2b4.DocSkipAccessors
-run_doc_stale_anchor_reindex_file_only.ps1 -> DLT.D2b4.DocStaleAnchorReindexFileOnly
-run_doc_unit_name_extension_segment.ps1 -> DLT.D2b4.DocUnitNameExtensionSegment
+run_doc_orphan_param_keeps_bytes.ps1 -> DLT.D2b4.DocOrphanParamKeepsBytes DELETED 1.70 TESTCONVAP (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 11)
+run_doc_overload_idempotent.ps1 -> DLT.D2b4.DocOverloadIdempotent DELETED 1.70 TESTCONVAP (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 6 of 7)
+run_doc_overload_impl_attach.ps1 -> DLT.D2b4.DocOverloadImplAttach DELETED 1.70 TESTCONVAP (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 14 of 14)
+run_doc_para_seealso_containment.ps1 -> DLT.D2b4.DocParaSeealsoContainment DELETED 1.70 TESTCONVAP (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 0 of 7)
+run_doc_para_wrapping_guard.ps1 -> DLT.D2b4.DocParaWrappingGuard DELETED 1.70 TESTCONVAP (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 6 of 8)
+run_doc_returns_and_callers.ps1 -> DLT.D2b4.DocReturnsAndCallers DELETED 1.70 TESTCONVAP (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 9 of 12)
+run_doc_returns_type_guard.ps1 -> DLT.D2b4.DocReturnsTypeGuard DELETED 1.70 TESTCONVAP (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 6 of 8)
+run_doc_returns.ps1 -> DLT.D2b4.DocReturns DELETED 1.70 TESTCONVAP (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 13 of 16)
+run_doc_skip_accessors.ps1 -> DLT.D2b4.DocSkipAccessors DELETED 1.70 TESTCONVAP (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 19 of 21)
+run_doc_stale_anchor_reindex_file_only.ps1 -> DLT.D2b4.DocStaleAnchorReindexFileOnly DELETED 1.70 TESTCONVAP (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 10 of 10)
+run_doc_unit_name_extension_segment.ps1 -> DLT.D2b4.DocUnitNameExtensionSegment DELETED 1.70 TESTCONVAP (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 7)
 run_doc_unit_repeated_refused.ps1 -> DLT.D2b4.DocUnitRepeatedRefused
 run_doc_unit_stale_callee_refused.ps1 -> DLT.D2b4.DocUnitStaleCalleeRefused
 run_doc_used_in_classes.ps1 -> DLT.D2b4.DocUsedInClasses
