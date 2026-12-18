@@ -1,0 +1,16 @@
+all five fixture lines located	static+runtime	1	
+fixture indexed	static+runtime	1	
+unmarked statement (line <*>) STILL fires	static+runtime	1	
+the malformed marker suppresses NOTHING (line <*> still fires)	static+runtime	1	
+exactly two findings survive	static+runtime	1	
+review-marker-malformed fired on line <*>	static+runtime	1	
+review-marker-malformed fired on that line ONLY	static+runtime	1	
+the bare form (line <*>) is suppressed	static+runtime	1	
+the -- reason form (line <*>) is suppressed	static+runtime	1	
+the COLON reason form (line <*>) is suppressed	static+runtime	1	
+a hash-less marker reports the hash to re-mark with	static+runtime	1	
+the @hash form (line <*>, @<*>) is suppressed	static+runtime	1	
+and is VERIFIED -- no review-marker-stale on line <*>	static+runtime	1	
+the two controls still fire after the re-mark	static+runtime	1	
+every accepted form is advertised	static+runtime	1	
+every advertised form is proved here	static+runtime	1	

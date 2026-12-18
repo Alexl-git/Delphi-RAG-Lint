@@ -1,0 +1,27 @@
+autotest__run_lsp_type_definition_guard	fixture indexed	TDLT4fs4LspTypeDefinitionGuardTest.T1LspTypeDefinitionGuardCheck	exe	check-for-check
+autotest__run_lsp_type_definition_guard	initialize advertises typeDefinitionProvider	TDLT4fs4LspTypeDefinitionGuardTest.T1LspTypeDefinitionGuardCheck	exe	check-for-check
+autotest__run_lsp_type_definition_guard	typeDefinition answered (not -32601)	TDLT4fs4LspTypeDefinitionGuardTest.T1LspTypeDefinitionGuardCheck	exe	check-for-check
+autotest__run_lsp_type_definition_guard	field FFoo: TFoo -> the TFoo class line	TDLT4fs4LspTypeDefinitionGuardTest.T1LspTypeDefinitionGuardCheck	exe	check-for-check
+autotest__run_lsp_type_definition_guard	function Make: TFoo -> the TFoo class line	TDLT4fs4LspTypeDefinitionGuardTest.T1LspTypeDefinitionGuardCheck	exe	check-for-check
+autotest__run_lsp_type_definition_guard	local Obj: TBar -> the TBar class line (differs from the TFoo answers)	TDLT4fs4LspTypeDefinitionGuardTest.T1LspTypeDefinitionGuardCheck	exe	check-for-check
+autotest__run_lsp_type_definition_guard	on the type name TFoo -> its own declaration	TDLT4fs4LspTypeDefinitionGuardTest.T1LspTypeDefinitionGuardCheck	exe	check-for-check
+autotest__run_lsp_type_definition_guard	local Foo: TFoo at a use site -> the TFoo class line	TDLT4fs4LspTypeDefinitionGuardTest.T1LspTypeDefinitionGuardCheck	exe	check-for-check
+autotest__run_lsp_type_definition_guard	Count: Integer (RTL type, not in the index) -> []	TDLT4fs4LspTypeDefinitionGuardTest.T1LspTypeDefinitionGuardCheck	exe	check-for-check
+autotest__run_lsp_type_definition_guard	whitespace -> []	TDLT4fs4LspTypeDefinitionGuardTest.T1LspTypeDefinitionGuardCheck	exe	check-for-check
+autotest__run_lsp_type_definition_guard	unindexed file -> []	TDLT4fs4LspTypeDefinitionGuardTest.T1LspTypeDefinitionGuardCheck	exe	check-for-check
+autotest__run_lsp_type_hierarchy_guard	fixture indexed	TDLT4fs4LspTypeHierarchyGuardTest.T1LspTypeHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_type_hierarchy_guard	initialize advertises typeHierarchyProvider	TDLT4fs4LspTypeHierarchyGuardTest.T1LspTypeHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_type_hierarchy_guard	prepare answered (not -32601)	TDLT4fs4LspTypeHierarchyGuardTest.T1LspTypeHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_type_hierarchy_guard	prepare on TMid: one item named TMid	TDLT4fs4LspTypeHierarchyGuardTest.T1LspTypeHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_type_hierarchy_guard	prepare on a routine name -> null	TDLT4fs4LspTypeHierarchyGuardTest.T1LspTypeHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_type_hierarchy_guard	prepare on whitespace -> null	TDLT4fs4LspTypeHierarchyGuardTest.T1LspTypeHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_type_hierarchy_guard	supertypes(TMid) = [TBase]	TDLT4fs4LspTypeHierarchyGuardTest.T1LspTypeHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_type_hierarchy_guard	supertypes(TBase) = [IShape] (TInterfacedObject, outside the index, is left out)	TDLT4fs4LspTypeHierarchyGuardTest.T1LspTypeHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_type_hierarchy_guard	subtypes(TBase) = [TMid] (direct only, TLeaf is not a child)	TDLT4fs4LspTypeHierarchyGuardTest.T1LspTypeHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_type_hierarchy_guard	subtypes(TLeaf) = []	TDLT4fs4LspTypeHierarchyGuardTest.T1LspTypeHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_type_hierarchy_guard	a stale item answers [] not an error	TDLT4fs4LspTypeHierarchyGuardTest.T1LspTypeHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_unowned_label_guard	SETUP: owned index built	TDLT4fs4LspUnownedLabelGuardTest.T1LspUnownedLabelGuardCheck	exe	check-for-check
+autotest__run_lsp_unowned_label_guard	PC: owned file publishes a with-statement finding	TDLT4fs4LspUnownedLabelGuardTest.T1LspUnownedLabelGuardCheck	exe	check-for-check
+autotest__run_lsp_unowned_label_guard	A: every source is exactly "drag-lint"	TDLT4fs4LspUnownedLabelGuardTest.T1LspUnownedLabelGuardCheck	exe	check-for-check
+autotest__run_lsp_unowned_label_guard	PC: unowned file publishes a with-statement finding	TDLT4fs4LspUnownedLabelGuardTest.T1LspUnownedLabelGuardCheck	exe	check-for-check
+autotest__run_lsp_unowned_label_guard	B: every source is "drag-lint (unowned)"	TDLT4fs4LspUnownedLabelGuardTest.T1LspUnownedLabelGuardCheck	exe	check-for-check

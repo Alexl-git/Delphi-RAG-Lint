@@ -802,3 +802,12 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_lsp_type_definition_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_type_hierarchy_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_unowned_label_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_marker_malformed_advises_every_form	e8ec05f98	PASS	PASS	exe
+autotest__run_marker_metric_scope	e8ec05f98	PASS	PASS	exe
+autotest__run_marker_unused_project_scope	e8ec05f98	PASS	PASS	exe
+autotest__run_marker_unused_optin_gated_rules	e8ec05f98	PASS	PASS	exe
+autotest__run_marker_shared_union	e8ec05f98	PASS	PASS	exe
+autotest__run_mcp_args_leak	e8ec05f98	PASS	PASS	exe

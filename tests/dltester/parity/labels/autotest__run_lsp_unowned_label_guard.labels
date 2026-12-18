@@ -1,0 +1,5 @@
+SETUP: owned index built	static+runtime	1	
+PC: owned file publishes a with-statement finding	static+runtime	1	
+A: every source is exactly "drag-lint"	static+runtime	1	
+PC: unowned file publishes a with-statement finding	static+runtime	1	
+B: every source is "drag-lint (unowned)"	static+runtime	1	

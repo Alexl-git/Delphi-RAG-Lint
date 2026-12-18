@@ -43,7 +43,9 @@ const
   ID_ON = 'LINT_FILE_OPTIN_ON found in CLI.pas';
   ID_INDEXED = 'fixture indexed';
   ID_NONE = 'no review-marker-unused for any OptedIn-gated rule';
-  ID_ON_JUDGED = 'the ON opt-in rules ARE judged per file (their markers reported unused)';
+  ID_ON_JUDGED_PRE = 'the ON opt-in rule ';
+  ID_ON_JUDGED_SUF = ' IS judged per file (its marker reported unused)';
+  ON_RULES: array[0..6] of string = ('discarded-effect-free-result', 'is-always-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted', 'argument-narrows', 'redundant-cast');
   ID_PLANTED = 'review-marker-unused fires on uMark.pas:2';
   ID_CENSUS = 'lint-all reports the uses-global-census marker unused';
   MIN_GATED_IDS = 8;
@@ -72,7 +74,14 @@ begin
     var Cli: string:= TFile.ReadAllText(TDLPaths.Repo('src\cli\DRagLint.CLI.pas'));
     var OnDecl: TMatch:= TRegEx.Match(Cli, 'LINT_FILE_OPTIN_ON\s*:\s*array\[[^\]]*\]\s*of\s*string\s*=\s*\(([^)]*)\)');
     OnIds:= Ids(OnDecl.Groups[1].Value, '''([a-z-]+)''');
-    FRec.Add(ID_ON, OnIds.Count >= 1, 'ids=' + OnIds.CommaText);
+    var OnSet: TStringList:= TStringList.Create;
+    try
+      OnSet.Sorted:= True;
+      OnSet.AddStrings(ON_RULES);
+      FRec.Add(ID_ON, (OnIds.Count >= 1) and (OnIds.CommaText = OnSet.CommaText), 'ids=' + OnIds.CommaText + ' registered=' + OnSet.CommaText);
+    finally
+      OnSet.Free;
+    end;
     var Use: TStringList:= TStringList.Create;
     try
       for var G: string in Gated do
@@ -106,11 +115,8 @@ begin
       WithOn:= WithOn + Copy(P0, Length(P0) - 2, 2);
       TFile.WriteAllLines(Pas, WithOn, TEncoding.ASCII);
       R:= TT4cs3.Eng(Fx, ['lint', Pas, '--db', Db]).StdOut;
-      var NotJudged: string:= '';
-      for var Id: string in OnIds do
-        if not TT4cs3.Rx(R, 'review-marker-unused: dl:ok marker for "' + Id + '"') then
-          NotJudged:= NotJudged + Id + ' ';
-      FRec.Add(ID_ON_JUDGED, NotJudged = '', 'not judged per file: ' + NotJudged);
+      for var Id: string in ON_RULES do
+        FRec.Add(ID_ON_JUDGED_PRE + Id + ID_ON_JUDGED_SUF, TT4cs3.Rx(R, 'review-marker-unused: dl:ok marker for "' + Id + '"'));
       TFile.WriteAllLines(Pas, P0, TEncoding.ASCII);
       var Lines: TArray<string>:= TFile.ReadAllLines(Pas);
       Lines[1]:= Lines[1] + '  // dl:ok self-assignment -- planted on an unrelated line';
@@ -149,7 +155,13 @@ initialization
     ID_ON,
     ID_INDEXED,
     ID_NONE,
-    ID_ON_JUDGED,
+    ID_ON_JUDGED_PRE + 'discarded-effect-free-result' + ID_ON_JUDGED_SUF,
+    ID_ON_JUDGED_PRE + 'is-always-true' + ID_ON_JUDGED_SUF,
+    ID_ON_JUDGED_PRE + 'upcast-then-downcast' + ID_ON_JUDGED_SUF,
+    ID_ON_JUDGED_PRE + 'with-on-temporary' + ID_ON_JUDGED_SUF,
+    ID_ON_JUDGED_PRE + 'interface-holder-of-non-refcounted' + ID_ON_JUDGED_SUF,
+    ID_ON_JUDGED_PRE + 'argument-narrows' + ID_ON_JUDGED_SUF,
+    ID_ON_JUDGED_PRE + 'redundant-cast' + ID_ON_JUDGED_SUF,
     ID_PLANTED,
     ID_CENSUS]);
   TDUnitX.RegisterTestFixture(TDLT4cs3MarkerUnusedOptinGatedRulesTest);

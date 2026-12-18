@@ -1,0 +1,11 @@
+fixture indexed	static+runtime	1	
+initialize advertises typeHierarchyProvider	static+runtime	1	
+prepare answered (not -32601)	static+runtime	1	
+prepare on TMid: one item named TMid	static+runtime	1	
+prepare on a routine name -> null	static+runtime	1	
+prepare on whitespace -> null	static+runtime	1	
+supertypes(TMid) = [TBase]	static+runtime	1	
+supertypes(TBase) = [IShape] (TInterfacedObject, outside the index, is left out)	static+runtime	1	
+subtypes(TBase) = [TMid] (direct only, TLeaf is not a child)	static+runtime	1	
+subtypes(TLeaf) = []	static+runtime	1	
+a stale item answers [] not an error	static+runtime	1	

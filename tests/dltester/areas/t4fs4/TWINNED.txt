@@ -13,9 +13,9 @@ run_lsp_semantic_tokens_guard.ps1 -> DLT.T4fs4.LspSemanticTokensGuard   19 tests
 run_lsp_semantic_tokens_lone_cr_guard.ps1 -> DLT.T4fs4.LspSemanticTokensLoneCrGuard   5 tests, 1:1
 run_lsp_stdout_hygiene.ps1 -> DLT.T4fs4.LspStdoutHygiene   10 tests, 1:1 (the fatal breadcrumb drag-lint-fatal.log lands in the private lane engine folder; serve is not driven by the runner)
 run_lsp_target_compiler_guard.ps1 -> DLT.T4fs4.LspTargetCompilerGuard   14 tests, 1:1
-run_lsp_type_definition_guard.ps1 -> DLT.T4fs4.LspTypeDefinitionGuard   11 tests, 1:1
-run_lsp_type_hierarchy_guard.ps1 -> DLT.T4fs4.LspTypeHierarchyGuard   11 tests, 1:1
-run_lsp_unowned_label_guard.ps1 -> DLT.T4fs4.LspUnownedLabelGuard   5 tests, 1:1
+run_lsp_type_definition_guard.ps1 -> DLT.T4fs4.LspTypeDefinitionGuard   11 tests, 1:1 DELETED 1.70 TESTCONVBD (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 11 of 11)
+run_lsp_type_hierarchy_guard.ps1 -> DLT.T4fs4.LspTypeHierarchyGuard   11 tests, 1:1 DELETED 1.70 TESTCONVBD (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 11 of 11)
+run_lsp_unowned_label_guard.ps1 -> DLT.T4fs4.LspUnownedLabelGuard   5 tests, 1:1 DELETED 1.70 TESTCONVBD (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 5)
 
 SKIPPED (2): run_lsp_switch_params_guard.ps1, run_lsp_switch_vscode_guard.ps1 -- both need the compiled helper drag-lint-switch.exe (dcc build via prepare_battery.ps1 -Only switch; absent in the worktree) and HKCU registry / VS Code state writes. See skipped.lst.
 RUNNER-RED: the two switch runners only when run against the engine as -Exe (wrong exe, usage red: "Unknown argument: --on"); not a defect.
