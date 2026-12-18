@@ -1,0 +1,108 @@
+R <*>) restored	static	1	SKIP-ARM not printed in the seed run
+U0 the unit tests build	static+runtime	1	
+U1 unit tests (<*>), none skipped	static+runtime	1	
+W1a dry run without a selection: only property changes	static+runtime	1	
+W1b a value the repository does not hold changes nothing (a new row's VISIBLE False included)	static+runtime	1	
+W1c hiding a field is unchecked	static+runtime	1	
+W1d no byte written, no backup	static+runtime	1	
+W1e a graphical row whose column the form has: nothing planned, nothing to warn	static+runtime	1	
+W2a a lookup pulls its key in, each kind has its class	static+runtime	1	
+W2b a field that is not selected: delete, unchecked	static+runtime	1	
+W2c a field the code uses cannot be removed	static+runtime	1	
+W2d a field that would be removed gets no property change	static+runtime	1	
+W2e all: every kind but the graphical one	static+runtime	1	
+W3a --apply: one log line per checked change (6 properties, 9 fields)	static+runtime	1	
+W3b the DFM is the golden one, byte for byte	static+runtime	1	
+W3c the unit is the golden one, byte for byte	static+runtime	1	
+W3d backups hold the old bytes	static+runtime	1	
+W3e the unit: only declarations were added	static+runtime	1	
+W3f the DFM: only the planned changes	static+runtime	1	
+W4a read-dfm finds no difference in a field but the two part-B FIELD_PROPS (BlobType of DESCR, Size of PRICE: written by write-dfm from the type mapping, the repository holds no FIELD_PROPS for them; 1.67 TT-1), plus the two grid columns the repository never read	static+runtime	1	
+W4b a second write has nothing to do and writes nothing	static+runtime	1	
+W5 convert.exe: to binary and back gives the same text	static+runtime	1	
+W6a control: the form loads before the write	static+runtime	1	
+W6b the written form compiles and loads, every field is published	static+runtime	1	
+W6c kinds and properties as Delphi sees them	static+runtime	1	
+W6d the lookup works at run time	static+runtime	1	
+W6e the graphical columns are still there	static+runtime	1	
+W6f control: without the declarations the same DFM does not load	static+runtime	1	
+W7a --select removes block and declaration, nothing else	static+runtime	1	
+W7b the form without it loads	static+runtime	1	
+W8a a binary DFM is refused and stays the same	static+runtime	1	
+W8b no unit: no field is added, property changes stay possible	static+runtime	1	
+W8c a unit that does not use Data.DB	static+runtime	1	
+W8d a unit without the form class	static+runtime	1	
+W8e a read-only unit: nothing is written, not even the DFM	static+runtime	1	
+W9 usage errors exit 2, failures 1, --dry-run wins; nothing written	static+runtime	1	
+W10a a lookup without its key field is refused, a usage error	static+runtime	1	
+W10b an inherited field: only what it states changes	static+runtime	1	
+W10c a SELECT alias: the column behind it	static+runtime	1	
+W10d a join has no table	static+runtime	1	
+W10e no field is added to an inherited dataset	static+runtime	1	
+W10f a BDE dataset, no fieldrepo.bde setting: the column field and the calc field are planned	static+runtime	1	
+W10g a column the SELECT does not return is not added	static+runtime	1	
+W10h a selection needs a table	static+runtime	1	
+W10i lookup wiring follows the repository	static+runtime	1	
+W10j a changed kind is unchecked	static+runtime	1	
+W10k a property the class does not have is blocked	static+runtime	1	
+W10l a chosen kind change rewrites FieldKind and Calculated only	static+runtime	1	
+W10m two datasets of the lookup table: the stored LOOKUP_DATASET is taken	static+runtime	1	
+W10m2 without a stored LOOKUP_DATASET: two datasets named, not guessed (1.60 rule)	static+runtime	1	
+W10n LF line ends and an ANSI byte stay	static+runtime	1	
+W11 --json: one object, the same change set, the plan id	static+runtime	1	
+W12a a lookup into a join is not rewired	static+runtime	1	
+W12b nor is any part of its wiring	static+runtime	1	
+W12c --apply leaves it alone	static+runtime	1	
+W12d an inherited table that does not restate TableName	static+runtime	1	
+W12e a data module of another folder	static+runtime	1	
+W12f a dataset in a frame is found by its qualified name: no change	static+runtime	1	
+W12g control: a current dataset that reads another table is rewired	static+runtime	1	
+W12h a dataset inside a frame is no new target	static+runtime	1	
+W12i an inherited lookup that states no wiring gets none	static+runtime	1	
+W12j a query with parameters is no new target	static+runtime	1	
+W12k nor is a dataset bound to a master	static+runtime	1	
+W12l a current target with parameters stays, its wiring is not changed	static+runtime	1	
+W12m a new lookup into a query with parameters is blocked	static+runtime	1	
+W12n control: a colon in a SQL string or comment is no parameter	static+runtime	1	
+W12o the same in a data module	static+runtime	1	
+W12p a frame of a module	static+runtime	1	
+W12q control: a plain dataset of a module	static+runtime	1	
+<*>: no new target	static+runtime	8	
+<*>: already wired there: unchecked with the reason	static+runtime	8	
+<*>: a new lookup into it is blocked	static+runtime	8	
+W12z control: a whole SELECT, a filter that is off	static+runtime	1	
+W12z control: a table	static+runtime	1	
+W20a the key and result field are written with the new dataset	static+runtime	1	
+W20b a part that has no name blocks the wiring	static+runtime	1	
+W20c the repository does not hold the result column: blocked	static+runtime	1	
+W20d the same for a field of the form itself	static+runtime	1	
+W18a one part alone is refused, the missing ids are named, nothing written	static+runtime	1	
+W18b two of three are refused	static+runtime	1	
+W18c control: all parts together are written	static+runtime	1	
+W18d one blocked part blocks the whole wiring	static+runtime	1	
+W19 <*>: wiring to a deleted field is refused, nothing written	static+runtime	3	
+W19 <*>: control: deleting an unrelated field with it works	static+runtime	3	
+W13a a column of a tree list binds NOTE (1.55: removed with it, run_v155_DFMWRITE2 E7), a grid QTY; OLDCOL is free	static+runtime	1	
+W13b the result field of a lookup	static+runtime	1	
+W13c DataField, IndexFieldNames, Expression, KeyFields, MasterFields, a SQL parameter, a grid column; Locate, Filter, IndexFieldNames, MasterFields and a string in the code that is a reference (FieldByName / Locate / a property of the list); not a word of any other string (ShowMessage), a caption, a selected column, the field of another dataset, a longer word	static+runtime	1	
+W13d Q17: a caption (G1) and a word of a message (G1, G4) do not block; DataField (G2), FieldByName (G3) and FieldValues[] (G5) do	static+runtime	1	
+W13e Q17 whole expression: Format inside Filter := (H1), the second literal of a concatenation (H2), ds[..] (H3), a const given to FieldByName (H4, typed H9), a SQL parameter in a later literal (H11), a nested argument (H12) BLOCK; a message with Format (H5), a caption (H6), a log line (H7), a set (H8), a const only shown (H10), a message before / after a Filter statement (H13, H14) do not	static+runtime	1	
+W14a the same files and repository: the same plan id	static+runtime	1	
+W14b <*>: --select and --apply --select are refused, nothing written	static+runtime	4	
+W14c no plan line: a usage error, nothing written	static+runtime	1	
+W14d control: the plan is the same again: written	static+runtime	1	
+W15a the first persistent field is unchecked, with a warning	static+runtime	1	
+W15b --apply writes nothing	static+runtime	1	
+W15c control: --select writes it	static+runtime	1	
+W15d control: the second one is checked	static+runtime	1	
+W16a the new declaration goes outside $IFDEF	static+runtime	1	
+W16b no safe place: blocked	static+runtime	1	
+W17a one form given twice is planned once	static+runtime	1	
+W17b two forms are both written	static+runtime	1	
+W17c the second form cannot be written: the first one stays	static+runtime	1	
+R y.dlrepo restored	runtime	1	
+R z.dlrepo restored	runtime	1	
+R nolookupds.dlrepo restored	runtime	1	
+R nv.dlrepo restored	runtime	1	
+R wz.dlrepo restored	runtime	1	
+R y2.dlrepo restored	runtime	1	

@@ -426,11 +426,7 @@ tests/autotest/run_feature_registry_guard.ps1	weekly	rule realdb: needs a real p
 tests/autotest/run_featuregen_tests.ps1	weekly	rule slow: 571.1 s >= 20 s	571.1
 tests/autotest/run_fieldrepo_alter.ps1	weekly	rule slow: 20.6 s >= 20 s	20.6
 tests/autotest/run_fieldrepo_backup.ps1	weekly	rule slow: 21.9 s >= 20 s	21.9
-tests/autotest/run_fieldrepo_calcgen.ps1	release	default: fast (1.8 s)	1.8
-tests/autotest/run_fieldrepo_constgen.ps1	release	default: fast (18.3 s)	18.3
 tests/autotest/run_fieldrepo_csv.ps1	release	default: fast (1.4 s)	1.4
-tests/autotest/run_fieldrepo_dfmread.ps1	release	default: fast (2.0 s)	2.0
-tests/autotest/run_fieldrepo_dfmwrite.ps1	release	default: fast (2.5 s)	2.5
 tests/autotest/run_fieldrepo_editor.ps1	release	default: fast (8.5 s)	8.5
 tests/autotest/run_fieldrepo_fbconn.ps1	release	default: fast (3.9 s)	3.9
 tests/autotest/run_fieldrepo_fbimport.ps1	release	default: fast (3.9 s)	3.9

@@ -513,7 +513,7 @@ drag-lint repo check-const (--repo <file> | --project <project file>) --unit-fil
   uninitialised padding bytes in FireDAC's stream header are set to zero).
 * `--dry-run` prints the row count per table and writes nothing.
 
-Proof: `tests\autotest\run_fieldrepo_constgen.ps1` restores the golden fixtures into temp repositories, generates
+Proof: the DLTester twin `DLT.T4e3.Constgen` (`tests\dltester\areas\t4e3`) restores the golden fixtures into temp repositories, generates
 both units, compiles a probe program against them with `dcc32` and `dcc64`, creates the data module and requires the
 dump of its tables to equal `repo backup` of the four tables; it then changes one row and requires `check-const` to
 exit 1 naming exactly that table.

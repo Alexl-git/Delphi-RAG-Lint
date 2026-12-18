@@ -1,0 +1,70 @@
+U0 the unit tests build	static+runtime	1	
+U1 unit tests (<*>)	static+runtime	1	
+D1a kinds and table of a TTable	static+runtime	1	
+D1b one-table SELECT; the computed column has no table column	static+runtime	1	
+D1c a join is read per field (1.54.1 ORIGIN); a TFDMemTable with no table is a dataset HOME since 1.67 TT-1, named, never guessed	static+runtime	1	
+D1d totals, header, dry run, no byte written	static+runtime	1	
+D1e inherited dataset and fields are reported, not guessed	static+runtime	1	
+D2a calc body with macros	static+runtime	1	
+D2b internal-calc body holds only its own statement	static+runtime	1	
+D2c IsNull travels with the insert	static+runtime	1	
+D2d a calc field nobody assigns is reported	static+runtime	1	
+D2e aggregate expression	static+runtime	1	
+D3a lookup wiring, dataset of the form	static+runtime	1	
+D3b lookup dataset of a data module in the folder	static+runtime	1	
+D3c unresolved dataset and multi-field key BLOCKED	static+runtime	1	
+D4a OnGetText stored in its column	static+runtime	1	
+D4b an empty handler is reported	static+runtime	1	
+D4c too long for its column BLOCKED	static+runtime	1	
+D5 disagreeing datasets: OQ3 tie-break checks one caption (same count -> ordinal first), the other unchecked	static+runtime	1	
+D6 a binary DFM gives the same output as its text form (bar the DFM_PATH of the home row: bin\ vs forms\)	static+runtime	1	
+D7a --dataset reads one dataset	static+runtime	1	
+D7b an unknown dataset exits 1	static+runtime	1	
+D8 usage errors exit 2, --dry-run wins, nothing written	static+runtime	1	
+D9a --apply writes the 18 checked changes, one log line each	static+runtime	1	
+D9b repo check: kinds and macros consistent (only the blocked lookup is incomplete)	static+runtime	1	
+D9c a second read: nothing checked is left	static+runtime	1	
+D10a both alternatives refused, one applied	static+runtime	1	
+D10b an update without its row is refused, nothing written	static+runtime	1	
+D11a a real column is not turned into a calc field	static+runtime	1	
+D11a2 its body is not a checked change	static+runtime	1	
+D11b a data field the schema does not have is blocked	static+runtime	1	
+D11c the DFM wins on a hand-kept value, schema columns are not touched	static+runtime	1	
+D11d a lookup key that is not the primary key is a warning	static+runtime	1	
+D13a the data module of the second folder	static+runtime	1	
+D13b unreadable DFMs of the folder are warnings	static+runtime	1	
+D13c an unreadable DFM asked for exits 1 with its name	static+runtime	1	
+D14a continued SQL and label	static+runtime	1	
+D14e lookup keys are columns, not the names the SQL gives them; a computed result is blocked	static+runtime	1	
+D14b two components of one field: unchecked alternatives	static+runtime	1	
+D14c an inline dataset is reported, its new field gives no change	static+runtime	1	
+D14d a dataset without fields	static+runtime	1	
+D15a a failing change rolls the good one back	static+runtime	1	
+D15b --select with --dry-run writes nothing	static+runtime	1	
+D15c0 the fixture was edited	static+runtime	1	
+D15c a hand-kept column the DFM does not state survives apply	static+runtime	1	
+D15d a hand-kept value the DFM contradicts is replaced and logged	static+runtime	1	
+D12 --json: one object, same counts	static+runtime	1	
+D16a the four TField events	static+runtime	1	
+D16b OnChange with the component itself	static+runtime	1	
+D16c the DBTable column events, parameters renamed	static+runtime	1	
+D16d a Clear branch	static+runtime	1	
+D16e events of an unbound column and of a banded column are reported, not stored	static+runtime	1	
+D16f an event of a column whose field has no row is reported, no row is made for it	static+runtime	1	
+D17a order, a field bound twice, an unbound column	static+runtime	1	
+D17b banded view, data source of a data module	static+runtime	1	
+D17c a join: the column the SQL names, a computed one without table	static+runtime	1	
+D17d an unknown data source: stored without table, reported	static+runtime	1	
+D17e a card view and an inherited view are reported, not stored	static+runtime	1	
+D17f --dataset limits the views too	static+runtime	1	
+D18a apply; check has no macro or cycle finding, and warns of grid columns without a field row	static+runtime	1	
+D18b a second read has no change	static+runtime	1	
+D18c0 the fixture blocks were found	static+runtime	1	
+D18c two swapped columns: two updates of COLUMN_INDEX; a vanished column: an unchecked delete	static+runtime	1	
+D18d apply leaves only the delete	static+runtime	1	
+D18e the delete by its id	static+runtime	1	
+D18g a stated Index moves the column, the others close up	static+runtime	1	
+D18h an Index behind the columns read so far moves nothing	static+runtime	1	
+D18f --dataset proposes no delete for other views	static+runtime	1	
+D19 a schema-2 repository: run repo migrate first (exit 1)	static+runtime	1	
+D20 ALIGNMENT: taCenter = 2, not stated = NULL	static+runtime	1	

@@ -3,7 +3,7 @@ program DfmWriteTests;
 { Self-contained console test runner (no DUnitX) for the byte-level editors of lane TT-DFMWRITE (drag-lint 1.54):
   TDfmDocument, TDfmUnitDocument, ApplyDfmWrite on files (backup, undo), the RTL-made literals and the field class of a repository row. One PASS/FAIL line per
   case, a summary line, exit code 1 on any failure. The CLI (repository, the compiled form) is
-  run_fieldrepo_dfmwrite.ps1. }
+  the DLTester twin DLT.T4e3.FieldrepoDfmwrite (tests\dltester\areas\t4e3). }
 
 {$APPTYPE CONSOLE}
 

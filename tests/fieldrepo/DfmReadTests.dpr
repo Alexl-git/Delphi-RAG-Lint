@@ -3,7 +3,7 @@ program DfmReadTests;
 { Self-contained console test runner (no DUnitX) for the pure units of lane TT-DFMREAD (drag-lint 1.54):
   DfmReadSelection (ExpandSelection S1 / S2 / S3 / S5), DfmReadSql (tables and columns of a SELECT), DfmReadCalc
   (handler slices and field macros). One PASS/FAIL line per case, a summary line, exit code 1 on any failure.
-  The CLI (DFM files, change set, apply) is run_fieldrepo_dfmread.ps1. }
+  The CLI (DFM files, change set, apply) is the DLTester twin DLT.T4e3.FieldrepoDfmread (tests\dltester\areas\t4e3). }
 
 {$APPTYPE CONSOLE}
 

@@ -4,7 +4,7 @@ program CalcGenTests;
    region of HandlersRegions (marker, find, replace, conversion of a hashed region, replaced-line count) and the volatile
    job of Handlers.ApplyHandlerJob (insert, rewrite of a hand edit, conversion, refusal of a hand-edited hashed region,
    gen-handlers skipping a volatile region, hand code around the region). One PASS/FAIL line per case, a summary line,
-   exit code 1 on any failure. The CLI and the form compile are tests\autotest\run_fieldrepo_calcgen.ps1. *)
+   exit code 1 on any failure. The CLI and the form compile are the DLTester twin DLT.T4e3.Calcgen (tests\dltester\areas\t4e3). *)
 
 {$APPTYPE CONSOLE}
 
