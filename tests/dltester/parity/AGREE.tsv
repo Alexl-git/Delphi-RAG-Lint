@@ -804,3 +804,4 @@ callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
 autotest__run_v154_PARAMMODES	6f7e89ed5	PASS	PASS	exe
 autotest__run_v154_SQLTEXT	6f7e89ed5	PASS	PASS	exe
+autotest__run_v161_GATE	2397084fd	PASS	PASS	exe

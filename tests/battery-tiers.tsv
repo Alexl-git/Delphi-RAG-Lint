@@ -973,7 +973,6 @@ tests/autotest/run_v161_fp_with.ps1	release	default: fast (4.8 s)	4.8
 tests/autotest/run_v161_FR2EVENTS.ps1	release	default: fast (1.5 s)	1.5
 tests/autotest/run_v161_FR2FIELDS.ps1	release	default: fast (4.8 s)	4.8
 tests/autotest/run_v161_FRAME2_schema.ps1	release	default: fast (2.4 s)	2.4
-tests/autotest/run_v161_GATE.ps1	release	default: fast (11.2 s)	11.2
 tests/autotest/run_v161_LINTSCOPE.ps1	weekly	rule lintall: lint-all with extra rules, 28.0 s >= 15 s	28.0
 tests/autotest/run_v161_nits.ps1	release	default: fast (13.4 s)	13.4
 tests/autotest/run_v161_NORETURN.ps1	release	default: fast (6.8 s)	6.8
