@@ -20,6 +20,8 @@ type
     Status: string;
     /// <summary>The normalised label.</summary>
     Text: string;
+    /// <summary>The whole normalised name of a bare PASS / FAIL / ok line before the detail cut (Text is cut at the first run of two blanks; a label may itself hold two blanks); empty for a bracketed line.</summary>
+    Full: string;
   end;
 
   /// <summary>Counts of one harvest run.</summary>
@@ -35,7 +37,7 @@ type
   end;
 
   /// <summary>Label harvest from runner scripts and seed logs.</summary>
-  TDLBHarvest = class
+  TDLBHarvest = class  // dl:ok high-response@bad3 -- REVIEWED 2026-12-18 MATCHPARITY: RFC 54 vs 50, RTL regex/collection/string calls of the harvest steps; splitting would scatter one file format
   public
     /// <summary>The static labels of a runner script: Check 'lit' / Check "interp" and Assert-* / Expect-* first literals.</summary>
     /// <param name="pScript">The .ps1 text.</param>
@@ -116,7 +118,8 @@ type
     /// <returns>Distinct tokens.</returns>
     class function Tokens(const pText: string): TArray<string>;
     /// <summary>The candidate targets of one twin unit: each [Test] method (name + summary + body literals) and each
-    /// provider case literal (X.Add('label', ...)) of a unit with a [TestCaseProvider] test.</summary>
+    /// provider case (X.Add('label', ...) of a unit with a [TestCaseProvider] test, and every item of TC4Registry.Add('Test', [...]),
+    /// owned by that test); a case given as a string constant counts with the constant's value.</summary>
     /// <param name="pUnitText">The .pas text.</param>
     /// <returns>The targets.</returns>
     class function Targets(const pUnitText: string): TArray<TDLBTarget>;
@@ -216,14 +219,18 @@ begin
   { bracketed [PASS] / [FAIL] / [SKIP] (the name may be empty), or the bare words PASS / FAIL / SKIP / ok followed by a name }
   for var M: TMatch in TRegEx.Matches(pLog, '(?m)^[ \t]*(?:(\[(?:PASS|FAIL|SKIP)\])(?:[ \t:]+(.*\S))?|((?:PASS|FAIL|SKIP|ok)(?=[ \t:]))[ \t:]+(.*\S))[ \t]*\r?$') do
   begin
-    var R: TDLBRuntimeLine;
+    var R: TDLBRuntimeLine:= Default(TDLBRuntimeLine);
     var Bracket: Boolean:= M.Groups[1].Value <> '';
     var Head: string:= if Bracket then M.Groups[1].Value else M.Groups[3].Value;
     R.Status:= if Head = 'ok' then 'PASS' else Head.Trim(['[', ']']);
     var Name: Integer:= if Bracket then GROUP_BRACKET_NAME else GROUP_BARE_NAME;  { Delphi drops trailing groups that did not take part }
     var S: string:= if M.Groups.Count > Name then M.Groups[Name].Value else '';
     { bare form: PASS  <label>  <detail> -- the detail follows two or more blanks }
-    if not Bracket then S:= TRegEx.Split(S.Trim, '\s{2,}')[0];
+    if not Bracket then
+    begin
+      R.Full:= TDLParity.NormLabel(S);
+      S:= TRegEx.Split(S.Trim, '\s{2,}')[0];
+    end;
     R.Text:= TDLParity.NormLabel(S);
     if R.Text = '' then R.Text:= '(unnamed)';
     Result:= Result + [R];
@@ -271,14 +278,14 @@ begin
     for var R: TDLBRuntimeLine in pRuntime do
     begin
       var At: Integer;
-      if not Idx.TryGetValue(R.Text, At) then
+      if not Idx.TryGetValue(R.Text, At) and ((R.Full = '') or not Idx.TryGetValue(R.Full, At)) then
       begin
         At:= -1;
         var Longest: Integer:= 0;
         for var I: Integer:= 0 to High(pStatic) do
         begin
           var Fits: Boolean:= if pStatic[I].Contains('<*>') then TRegEx.IsMatch(R.Text, TemplateRegex(pStatic[I]))
-            else R.Text.StartsWith(pStatic[I] + ' ');
+            else R.Text.StartsWith(pStatic[I] + ' ') or R.Full.StartsWith(pStatic[I] + ' ');
           if Fits and (Length(pStatic[I]) > Longest) then
           begin
             At:= I;
@@ -441,6 +448,36 @@ begin
   end;
 end;
 
+/// <summary>The simple string constants of a unit: NAME = 'literal'; (or NAME: string = 'literal';), quotes undoubled.</summary>
+/// <remarks>The caller owns the dictionary. Keys are case-insensitive like Pascal identifiers.</remarks>
+function StringConsts(const pText: string): TDictionary<string, string>;
+begin
+  Result:= TDictionary<string, string>.Create;
+  for var M: TMatch in TRegEx.Matches(pText, '(?m)^\s*(\w+)\s*(?::\s*string\s*)?=\s*' + RE_SQ + '\s*;') do
+    Result.AddOrSetValue(LowerCase(M.Groups[1].Value), M.Groups[2].Value.Replace('''''', ''''));
+end;
+
+/// <summary>A provider case argument: a quoted literal (undoubled) or the value of a known string constant; empty otherwise.</summary>
+function CaseValue(const pArg: string; const pConsts: TDictionary<string, string>): string;
+begin
+  if pArg.StartsWith('''') then Exit(pArg.Substring(1, pArg.Length - 2).Replace('''''', ''''));
+  if not pConsts.TryGetValue(LowerCase(pArg), Result) then Result:= '';
+end;
+
+/// <summary>Appends one provider case target unless it is empty or already there for the same test.</summary>
+procedure AddCase(var pTargets: TArray<TDLBTarget>; const pFixtureTest, pValue: string);
+begin
+  if pValue = '' then Exit;
+  var T: TDLBTarget:= Default(TDLBTarget);
+  T.FixtureTest:= pFixtureTest;
+  T.CaseLabel:= TDLParity.NormLabel(pValue);
+  for var X: TDLBTarget in pTargets do
+    if (X.FixtureTest = T.FixtureTest) and (X.CaseLabel = T.CaseLabel) then Exit;
+  T.Text:= T.CaseLabel;
+  T.Phrases:= [Phrase(T.CaseLabel)];
+  pTargets:= pTargets + [T];
+end;
+
 class function TDLBMatcher.Targets(const pUnitText: string): TArray<TDLBTarget>;
 begin
   Result:= nil;
@@ -474,15 +511,22 @@ begin
       if (Provider = '') and ContainsText(Attrs, 'TestCaseProvider') then Provider:= T.FixtureTest;
     end;
   end;
-  if Provider = '' then Exit;
-  for var M: TMatch in TRegEx.Matches(Body, '\.Add\(\s*' + RE_SQ) do
-  begin
-    var T: TDLBTarget:= Default(TDLBTarget);
-    T.FixtureTest:= Provider;
-    T.CaseLabel:= TDLParity.NormLabel(M.Groups[1].Value.Replace('''''', ''''));
-    T.Text:= T.CaseLabel;
-    T.Phrases:= [Phrase(T.CaseLabel)];
-    Result:= Result + [T];
+  var Consts: TDictionary<string, string>:= StringConsts(pUnitText);
+  try
+    for var R: TMatch in TRegEx.Matches(Body, 'TC4Registry\.Add\(\s*''(\w+)''\s*,\s*\[(.*?)\]', [roSingleLine]) do
+    begin
+      var Owner: string:= Provider;
+      for var X: TDLBTarget in Result do
+        if (X.CaseLabel = '') and X.FixtureTest.EndsWith('.' + R.Groups[1].Value, True) then Owner:= X.FixtureTest;
+      if Owner = '' then Continue;
+      for var V: TMatch in TRegEx.Matches(R.Groups[2].Value, RE_SQ + '|\w+') do
+        AddCase(Result, Owner, CaseValue(V.Value, Consts));
+    end;
+    if Provider = '' then Exit;
+    for var M: TMatch in TRegEx.Matches(Body, '(?<!TC4Registry)\.Add\(\s*(' + RE_SQ + '|\w+)') do
+      AddCase(Result, Provider, CaseValue(M.Groups[1].Value, Consts));
+  finally
+    Consts.Free;
   end;
 end;
 
