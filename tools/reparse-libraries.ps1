@@ -63,6 +63,14 @@
   cleared after the move (tools\reparse-fresh-move.ps1). Refuses (exit 4) only when a file is
   still held after ~90 s -- a holder that ignores the hold: `drag-lint shutdown --all --wait 30`.
 
+  -OldCopyDir <dir> (1.70 FIXACC): before phase 1, copy every <WorkDir>\..\_D-RAG\*.sqlite (+ -wal,
+  -shm) to <dir>\<path without the drive, '\' -> '~'> -- the old side of the acceptance compare.
+  Hidden _D-RAG folders (the engine hides them) are included; an existing copy is never overwritten,
+  so a re-run with the same -OldCopyDir keeps the pre-run side. Use it instead of a starter's own walk.
+
+  A resumed -Fresh run counts its library total as the old library's files less the ones the
+  part-built file already holds, so `parsed n/total` never exceeds the total (1.70 FIXACC).
+
   -Platforms takes a comma list (win32,win64,d5). Both forms work: from a pwsh prompt
     & tools\reparse-libraries.ps1 -Platforms win32,win64 -OutDir <dir>
   and through -File (one comma string, split inside the script):
@@ -87,6 +95,8 @@ param(
   [switch]$AllowBusy,
   [switch]$Fresh,
   [switch]$ResumeFresh,
+[string]$OldCopyDir = '',
+
   [switch]$DryRun,
   [switch]$Status
 )
@@ -162,16 +172,47 @@ function Get-SearchLeft($Progress, [int]$Files) {
   return [Math]::Max(60, $estimate - $Progress.SearchSec)
 }
 
+# Rows in one DB's files table, read-only. Unknown (no file, engine error) is 0.
+function Get-DbFileCount([string]$Db) {
+  try {
+    if (-not $Db) { return 0 }
+    $json = (& $Engine sql --db $Db --query 'select count(*) from files' --json 2>$null) -join '' | ConvertFrom-Json
+    return [int]$json.rows[0][0]    # sql --json rows are positional
+  } catch { return 0 }
+}
+
 function Get-LibraryFileCount([string]$Platform) {
   # Read-only, before the run. Unknown stays 0 and the ETA says so.
   try {
     if ($Platform -eq 'd5') { $db = $D5Db } else {
     $paths = (& $Engine resolve-dbs --platform $Platform --json 2>$null) -join '' | ConvertFrom-Json
     $db = @($paths | Where-Object { $_ -match '\\library-[^\\]+\.sqlite$' }) | Select-Object -Last 1 }
-    if (-not $db) { return 0 }
-    $json = (& $Engine sql --db $db --query 'select count(*) from files' --json 2>$null) -join '' | ConvertFrom-Json
-    return [int]$json.rows[0][0]    # sql --json rows are positional
+    return Get-DbFileCount $db
   } catch { return 0 }
+}
+
+# 1.70 FIXACC: the old side of an acceptance compare. Every <WorkDir>\..\_D-RAG\*.sqlite (+ -wal,
+# -shm) is copied to <OldCopyDir>\<path without the drive, '\' -> '~'>, the name the 1.69 / 1.70
+# deploy starters used. -Force is the point: the engine marks a project's _D-RAG folder Hidden
+# (GhostDir, v0.47, like the IDE's __history), and Get-ChildItem without -Force skips hidden
+# folders -- 12 databases had no old copy in 1.69 and again in 1.70 (ACCEPT-170 "OLD SIDE GAP").
+# An existing copy is never overwritten: a re-run with the same -OldCopyDir must not replace the
+# old side with a database this run already re-parsed. Returns @(copied, kept).
+function Copy-ProjectDbsOld([string]$Root, [string]$Dest) {
+  [void][IO.Directory]::CreateDirectory($Dest)
+  $copied = 0; $kept = 0
+  $dbs = @(Get-ChildItem -LiteralPath $Root -Recurse -Depth 6 -Force -File -Filter *.sqlite -ErrorAction SilentlyContinue |
+    Where-Object { $_.FullName -match '\\_D-RAG\\[^\\]+\.sqlite$' })
+  foreach ($f in $dbs) {
+    $t = Join-Path $Dest ($f.FullName.Substring(3).Replace('\', '~'))
+    if (Test-Path -LiteralPath $t) { $kept++; continue }
+    foreach ($x in '-wal', '-shm') {
+      if (Test-Path -LiteralPath "$($f.FullName)$x") { [IO.File]::Copy("$($f.FullName)$x", "$t$x", $false) }
+    }
+    [IO.File]::Copy($f.FullName, $t, $false)
+    $copied++
+  }
+  return @($copied, $kept)
 }
 
 # Engines busy with a long verb. An IDE plugin's or an editor's LSP engine serves
@@ -234,6 +275,10 @@ if ($busy.Count -gt 0) {
 }
 
 Set-Location $WorkDir   # the engine reads <WorkDir>\.drag-lint.json, as the phases below do
+if ($OldCopyDir -ne '') {
+  $oc = Copy-ProjectDbsOld $WorkDir $OldCopyDir
+  $Notes.Add("OLD COPY: $($oc[0]) project database(s) copied to $OldCopyDir, $($oc[1]) already there kept (hidden _D-RAG folders included)")
+}
 foreach ($s in $Steps) {
   if ($s.Phase -eq 'libraries') { $s.Total = Get-LibraryFileCount $s.Platform }
 }
@@ -255,7 +300,18 @@ if ($Fresh) {
       exit 5
     }
     if ($state -eq 'resume') {
-      $Notes.Add("FRESH $plat`: resuming; the old library stays in $aside")
+      # 1.70 FIXACC: the step's Total was counted on the PART-BUILT file (the files an earlier
+      # start already built), but this run parses the REST -- SUMMARY said "parsed 4228/2782".
+      # The rest is the old library's count less the part-built one.
+      $step = $Steps | Where-Object { $_.Name -eq "library-$plat" } | Select-Object -First 1
+      $asideFiles = Get-DbFileCount $aside
+      if ($step -and $asideFiles -gt 0) {
+        $built = $step.Total
+        $step.Total = [Math]::Max(0, $asideFiles - $built)
+        $Notes.Add("FRESH $plat`: resuming; the old library stays in $aside ($built of $asideFiles files already built, $($step.Total) left)")
+      } else {
+        $Notes.Add("FRESH $plat`: resuming; the old library stays in $aside")
+      }
       continue
     }
     if (-not (Test-Path -LiteralPath $db)) { $Notes.Add("FRESH $plat`: no old library at $db (nothing to move)"); continue }

@@ -54,6 +54,8 @@ breaking changes** until v2.0.
 - `outline` answers from the file while an index run is still writing a DB that does not hold it yet (was exit 2 "no index contains"; the IDE Structure panel stayed empty until the next visit).
 - `hover --format json` carries `doc_lines`: the doc comment exactly as CLI `hover` prints it, so the IDE hover card can show it.
 - `lint-all`: the default report is written through a per-run temp file and moved into place; report-folder creation tolerates a parallel run (2-4 same-named DBs no longer clash).
+- FIX (FIXACC, index build): `index --project X.dpr` (also a `.dpk`) with an `X.dproj` beside it indexes with that `.dproj`'s active build, as `index --project X.dproj` does. Before, the `.dpr` fell to `X.delphilsp.json`, so the two entry points stamped different fingerprints (`cfg=<json>` vs `cfg=debug`) and every switch re-parsed the whole database; ACCEPT-170 found the Loader index flipped this way. A `.dpr` with no `.dproj` beside it is unchanged. The one manifest section affected, DragLint-CorpusScan, re-parses once.
+- FIX (FIXACC, re-parse runner): `tools\reparse-libraries.ps1 -OldCopyDir <dir>` copies every `_D-RAG\*.sqlite` (+ `-wal`, `-shm`) before the run, the old side of the acceptance compare, hidden `_D-RAG` folders included (the engine hides them; a walk without `-Force` skipped 12 databases in 1.69 and 1.70). An existing copy is never overwritten. A resumed `-Fresh` run counts its library total as the old library's files less the files already built, so SUMMARY no longer shows `parsed 4228/2782`.
 
 ## v1.69.1-alpha -- 2026-12-17
 

@@ -8,12 +8,13 @@
   has its own positive control: fed the 1.42 shape (projects beside the libraries)
   it must report a violation.
 #>
-param([string]$Scratch = '', [switch]$KeepWorkDir)
+param([string]$Scratch = '', [switch]$KeepWorkDir, [string]$Runner = '')
 
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\lib\WorkDirCleanup.ps1"
 $repo = (Resolve-Path "$PSScriptRoot\..\..").Path
-$runner = Join-Path $repo 'tools\reparse-libraries.ps1'
+# -Runner: another copy of the script (e.g. the pre-fix one, to watch a new block fail).
+$runner = if ($Runner -ne '') { $Runner } else { Join-Path $repo 'tools\reparse-libraries.ps1' }
 if ($Scratch -eq '') { $Scratch = Join-Path ([IO.Path]::GetTempPath()) "reparse_guard_$PID" }
 [void][IO.Directory]::CreateDirectory($Scratch)
 
@@ -27,8 +28,14 @@ $stub = Join-Path $Scratch 'stub-engine.bat'
 $stubText = @'
 @echo off
 setlocal
+if "%1"=="resolve-dbs" if not "%STUB_LIBDIR_JSON%"=="" ( echo ["%STUB_LIBDIR_JSON%\\library-%3.sqlite"] & exit /b 0 )
 if "%1"=="resolve-dbs" ( echo ["C:\\x\\library-%3.sqlite"] & exit /b 0 )
-if "%1"=="sql" ( echo {"rows":[[7000]]} & exit /b 0 )
+if not "%1"=="sql" goto nosql
+rem F (1.70 FIXACC): an old .before-fresh library holds 7000 files, a part-built one STUB_DBCOUNT.
+echo %* | findstr /c:"before-fresh" >nul && ( echo {"rows":[[7000]]} & exit /b 0 )
+if "%STUB_DBCOUNT%"=="" ( echo {"rows":[[7000]]} ) else ( echo {"rows":[[%STUB_DBCOUNT%]]} )
+exit /b 0
+:nosql
 if "%1"=="logtest" ( set LINE=T%2& call :log& exit /b 0 )
 set NAME=catchup
 echo %* | findstr /c:"--only Library" >nul && set NAME=library
@@ -182,6 +189,47 @@ $ast = [System.Management.Automation.Language.Parser]::ParseFile($runner, [ref]$
 $rateParam = $ast.ParamBlock.Parameters | Where-Object { $_.Name.VariablePath.UserPath -eq 'SearchRowsPerSec' }
 $rateDefault = if ($rateParam -and $rateParam.DefaultValue) { [double]$rateParam.DefaultValue.SafeGetValue() } else { -1 }
 Check 'E7 the default search rate is the bulk-fill rate (>= 10000 rows/s), not the 1.52.1 trigger rate' ($rateDefault -ge 10000) "default=$rateDefault"
+
+# F (1.70 FIXACC job 3): a RESUMED -Fresh run. ACCEPT-170's SUMMARY said "parsed 4228/2782": the
+# total was counted on the part-built library (2782 files built by the 13:36 start), the parsed
+# count is what the 13:39 restart parsed (the other 4228 of 7010). Here the old library holds 7000
+# files and the part-built one 2800, so this run's total is 4200, never 2800.
+. (Join-Path $repo 'tools\reparse-fresh-move.ps1')
+$libDir = Join-Path $Scratch 'libF'
+[void][IO.Directory]::CreateDirectory($libDir)
+$libDb = Join-Path $libDir 'library-win32.sqlite'
+[IO.File]::WriteAllText($libDb, 'part-built')
+[IO.File]::WriteAllText("$libDb.before-fresh", 'old library')
+$outF = Join-Path $Scratch 'resume'
+[void][IO.Directory]::CreateDirectory($outF)
+Write-FreshMarker $libDb $outF
+$env:STUB_LIBDIR_JSON = $libDir.Replace('\', '\\'); $env:STUB_DBCOUNT = '2800'
+try { $r = Invoke-Runner 'resume' '' @('-AllowBusy', '-Fresh', '-Platforms', 'win32') } finally { $env:STUB_LIBDIR_JSON = ''; $env:STUB_DBCOUNT = '' }
+$libLine = @($r.Summary | Where-Object { $_ -match '^library-win32 ' }) | Select-Object -First 1
+Check 'F1 resumed -Fresh run exits 0 and says resuming' ($r.Exit -eq 0 -and (($r.Summary -join "`n") -match 'FRESH win32: resuming')) ($r.Summary -join ' | ')
+Check 'F2 resumed total = old library files less the part-built ones (parsed 2/4200)' ($libLine -match 'parsed 2/4200 ') "$libLine"
+Check 'F3 the note names built / total / left' (($r.Summary -join "`n") -match '2800 of 7000 files already built, 4200 left') ($r.Summary -join ' | ')
+
+# G (1.70 FIXACC job 1): -OldCopyDir copies every _D-RAG database, a HIDDEN _D-RAG folder included
+# (the engine hides it; the 1.69 / 1.70 starters' Get-ChildItem without -Force skipped 12 DBs).
+$hidDir = Join-Path $Scratch 'projH\_D-RAG'
+$visDir = Join-Path $Scratch 'projV\_D-RAG'
+foreach ($d in @($hidDir, $visDir)) { [void][IO.Directory]::CreateDirectory($d) }
+(Get-Item -LiteralPath $hidDir -Force).Attributes = 'Directory, Hidden'
+$hidDb = Join-Path $hidDir 'H.sqlite'; $visDb = Join-Path $visDir 'V.sqlite'
+[IO.File]::WriteAllText($hidDb, 'hidden v1'); [IO.File]::WriteAllText("$hidDb-wal", 'hidden wal')
+[IO.File]::WriteAllText($visDb, 'visible v1')
+$old = Join-Path $Scratch 'oldG'
+function Get-OldName([string]$Path) { Join-Path $old ($Path.Substring(3).Replace('\', '~')) }
+Check 'G0 control: a plain Get-ChildItem walk misses the hidden folder' (@(Get-ChildItem -LiteralPath $Scratch -Recurse -Depth 6 -Filter H.sqlite -ErrorAction SilentlyContinue).Count -eq 0)
+$r = Invoke-Runner 'oldcopy' '' @('-AllowBusy', '-OldCopyDir', $old)
+Check 'G1 exit 0' ($r.Exit -eq 0) "exit=$($r.Exit)"
+Check 'G2 the hidden _D-RAG database was copied (with its -wal)' ((Test-Path -LiteralPath (Get-OldName $hidDb)) -and (Test-Path -LiteralPath ((Get-OldName $hidDb) + '-wal'))) (@(Get-ChildItem -LiteralPath $old -Force -ErrorAction SilentlyContinue | ForEach-Object Name) -join ' | ')
+Check 'G3 the visible _D-RAG database was copied' (Test-Path -LiteralPath (Get-OldName $visDb))
+Check 'G4 the summary counts the copies' (($r.Summary -join "`n") -match 'OLD COPY: 2 project database\(s\) copied') ($r.Summary -join ' | ')
+[IO.File]::WriteAllText($hidDb, 'hidden v2 (re-parsed)')
+$r = Invoke-Runner 'oldcopy' '' @('-AllowBusy', '-OldCopyDir', $old)
+Check 'G5 a re-run never overwrites the old side' ((Test-Path -LiteralPath (Get-OldName $hidDb)) -and ([IO.File]::ReadAllText((Get-OldName $hidDb)) -eq 'hidden v1') -and (($r.Summary -join "`n") -match 'OLD COPY: 0 project database\(s\) copied to .*, 2 already there kept')) ($r.Summary -join ' | ')
 
 # B: a failed library stops the run before the projects.
 $r = Invoke-Runner 'fail' 'win64'

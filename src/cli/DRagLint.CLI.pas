@@ -2671,6 +2671,21 @@ begin
   if ADproj = '' then Result:= BuiltinsProfile(Plat); // lane INC2: + CompilerVersion and the default switches
 end;
 
+/// <summary>1.70 FIXACC: the project file whose build an index run resolves for ARoot: the
+/// .dproj of the same name beside a .dpr / .dpk root when one exists, else ARoot itself.</summary>
+/// <param name="ARoot">A .dproj, .dpr or .dpk path, or '' for the built-ins build.</param>
+/// <returns>The sibling .dproj, or ARoot unchanged (also for '' and for a .dproj).</returns>
+/// <remarks>Never raises. The closure is still walked from ARoot; only the build (platform,
+/// config, defines) comes from the .dproj, as the IDE builds that project.</remarks>
+function IndexBuildRoot(const ARoot: string): string;
+begin
+  Result:= ARoot;
+  var Ext: string:= ExtractFileExt(ARoot);
+  if not (SameText(Ext, '.dpr') or SameText(Ext, '.dpk')) then Exit;
+  var Sibling: string:= ChangeFileExt(ARoot, '.dproj');
+  if FileExists(Sibling) then Result:= Sibling;
+end;
+
 /// <summary>A7-I: the full active build an INDEX run preprocesses a PROJECT section
 /// against: the .dproj's ACTIVE Config marker (or AConfig, which wins), the
 /// delphilsp.json -D set only when the .dproj has no Config marker (owner D1), the
@@ -2682,10 +2697,16 @@ end;
 /// <param name="AConfig">--build-config; '' = the .dproj's own active Config marker.</param>
 /// <returns>The resolved build; Dproj = '' and Config = '' for the built-ins build.</returns>
 /// <remarks>Never raises. Unlike ResolveIndexProfile (kept as-is for lint / lsp / rename, which
-/// resolve Release) this reads the ACTIVE config.</remarks>
+/// resolve Release) this reads the ACTIVE config.
+/// 1.70 FIXACC: a .dpr / .dpk with a .dproj of the same name beside it resolves THAT .dproj's
+/// build (IndexBuildRoot), so `index --project X.dpr` stamps what `index --project X.dproj`
+/// stamps. Before, the .dpr (no Config marker) fell to X.delphilsp.json while it already took the
+/// .dproj's platform: ACCEPT-170 found the Loader database flipped between cfg=&lt;json&gt; and
+/// cfg=debug, a whole re-parse per switch.</remarks>
 function ResolveIndexBuild(const ADproj, APlatform, AConfig: string): TActiveBuild;
 begin
-  Result:= ResolveActiveBuild(ADproj, EffectiveIndexPlatform(APlatform, ADproj), AConfig, True);
+  var Root: string:= IndexBuildRoot(ADproj);
+  Result:= ResolveActiveBuild(Root, EffectiveIndexPlatform(APlatform, Root), AConfig, True);
 end;
 
 /// <summary>The build an `index --all` section preprocesses with: the active build of the
