@@ -1,0 +1,6 @@
+all three commented-out units are real files	static+runtime	1	
+uLive is indexed (the clause parsed at all)	static+runtime	1	
+uAlsoLive is indexed (the clause parsed to its END, past all three comments)	static+runtime	1	
+uSlashOut (slash-slash) is NOT indexed	static+runtime	1	
+uBraceOut (brace) is NOT indexed	static+runtime	1	
+uParenOut (star-paren) is NOT indexed	static+runtime	1	

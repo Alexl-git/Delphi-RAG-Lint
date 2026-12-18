@@ -243,9 +243,6 @@ tests/autotest/run_diaglist_harness.ps1	weekly	rule realdb: needs a real project
 tests/autotest/run_docregions_equivalence.ps1	weekly	rule realdb: needs a real project or library DB	1.3
 tests/autotest/run_docs_surface_harvest_lib.ps1	weekly	rule realdb: needs a real project or library DB	15.0
 tests/autotest/run_dotted_lhs_ref_kind.ps1	release	default: fast (6.4 s)	6.4
-tests/autotest/run_dpr_own_calls.ps1	release	default: fast (4.4 s)	4.4
-tests/autotest/run_dpr_uses_ignores_comments.ps1	release	default: fast (3.2 s)	3.2
-tests/autotest/run_duplicate_code_marker_either_end.ps1	weekly	rule slow: 33.9 s >= 20 s	33.9
 tests/autotest/run_encoding_guard_barecr_control.ps1	release	default: fast (6.8 s)	6.8
 tests/autotest/run_encoding_guard_ps51_parity.ps1	weekly	rule slow: 36.4 s >= 20 s	36.4
 tests/autotest/run_encoding_guard.ps1	weekly	rule node: runs node	11.9
@@ -254,12 +251,8 @@ tests/autotest/run_engine_companions_guard.ps1	release	default: fast (1.5 s)	1.5
 tests/autotest/run_engine_hold.ps1	release	default: fast (6.0 s)	6.0
 tests/autotest/run_enum_ordinal_overflow.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_enum_read_inside_with.ps1	release	default: fast (9.0 s)	9.0
-tests/autotest/run_ex3_lint_uses_include.ps1	release	default: fast (7.1 s)	7.1
-tests/autotest/run_ex3_project_facts.ps1	release	default: fast (16.2 s)	16.2
 tests/autotest/run_exe_freshness.ps1	weekly	rule slow: 22.9 s >= 20 s	22.9
 tests/autotest/run_exe_start_hint_guard.ps1	weekly	rule slow: 57.3 s >= 20 s	57.3
-tests/autotest/run_exports_clause_refs.ps1	release	default: fast (4.2 s)	4.2
-tests/autotest/run_extractor_multi_name_fields.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_extractor_version_guard.ps1	release	default: fast (4.3 s)	4.3
 tests/autotest/run_feature_registry_guard.ps1	weekly	rule realdb: needs a real project or library DB	107.2
 tests/autotest/run_featuregen_tests.ps1	weekly	rule slow: 571.1 s >= 20 s	571.1

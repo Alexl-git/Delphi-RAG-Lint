@@ -1,0 +1,13 @@
+E2a Ex3App.dpr has a program symbol Ex3App (parent NULL)	static+runtime	1	
+E2b <*> parented to the program, qualified Ex3App.<*>	static+runtime	4	
+E4a headerless .dpr gets program symbol Ex3Headerless from the file name	static+runtime	1	
+E4b GBare parented to the headerless program	static+runtime	1	
+E3a project_settings DCC_Namespace = System;Xml;Data;Winapi;System.Win;Vcl (order, dedup, macro dropped)	static+runtime	1	
+E3b control: a .dpr without a .dproj stores no setting (table present, 0 rows)	static+runtime	1	
+C1 control: both unit symbols are kind unit, parent NULL	static+runtime	1	
+E1a CLocal is a const symbol parented to LocalSum	static+runtime	1	
+E1b both CLocal reads are bound to it	static+runtime	1	
+E7a `is uEx3Types.TEx3Runner` emits ONE type_use TEx3Runner at col 31, qualifier left of it	static+runtime	1	
+E7c control: bare `is TEx3Base` keeps its bare name_text	static+runtime	1	
+E5a GRun.Go span holds one call + one member-access row (the documented twin)	static+runtime	1	
+E5b usages counts the twinned calls once (calls: 2 for 2 call sites)	static+runtime	1	

@@ -487,7 +487,6 @@ autotest__run_cond_doc	70303620d	PASS	PASS	exe
 autotest__run_cond_read	70303620d	PASS	PASS	exe
 autotest__run_const_and_type_detail_guard	70303620d	PASS	PASS	exe
 autotest__run_dbselect_all_library_sections	70303620d	PASS	PASS	exe
-autotest__run_exception_unit_writer	70303620d	PASS	PASS	exe
 autotest__run_explicit_db_strict	70303620d	PASS	PASS	exe
 autotest__run_find_callers_kind_blind	2752d9054	PASS	PASS	exe
 autotest__run_flow_typeref_not_a_read	2752d9054	PASS	PASS	exe
@@ -1098,3 +1097,11 @@ autotest__run_check_init_fields	e8ec05f98	PASS	PASS	exe
 autotest__run_check_init_handlers_hook	e8ec05f98	PASS	PASS	exe
 autotest__run_check_init_intra	e8ec05f98	PASS	PASS	exe
 autotest__run_check_init_events	e8ec05f98	PASS	PASS	exe
+autotest__run_dpr_own_calls	e8ec05f98	PASS	PASS	exe
+autotest__run_dpr_uses_ignores_comments	e8ec05f98	PASS	PASS	exe
+autotest__run_ex3_lint_uses_include	e8ec05f98	PASS	PASS	exe
+autotest__run_ex3_project_facts	e8ec05f98	PASS	PASS	exe
+autotest__run_exports_clause_refs	e8ec05f98	PASS	PASS	exe
+autotest__run_extractor_multi_name_fields	e8ec05f98	PASS	PASS	exe
+autotest__run_duplicate_code_marker_either_end	e8ec05f98	PASS	PASS	exe
+autotest__run_exception_unit_writer	70303620d	PASS	PASS	exe

@@ -1,0 +1,18 @@
+PRE per-file lint anchors a within-file pair in uAlpha	static+runtime	1	
+PRE the per-file pair is AlphaTwo (L2) also at AlphaOne (L1 < L2)	static+runtime	1	
+PRE lint-all anchors the pair in uZeta, naming uAlpha:L2 as the other end	static+runtime	1	
+PRE lint-all reports NO duplicate-code anchored in uAlpha (the per-file pair is suppressed)	static+runtime	1	
+CONTROL a: without a marker lint-all reports uZeta:Lz	static+runtime	1	
+allow wrote a duplicate-code marker on uAlpha:L2	static+runtime	1	
+lint-all: the marker at uAlpha:L2 is NOT reported unused	static+runtime	1	
+lint-all: the uZeta:Lz finding is suppressed by its partner's marker	static+runtime	1	
+CONTROL: the OTHER uZeta pair (partner uAlpha:L1, no marker there) is still reported	static+runtime	1	
+CONTROL b: the marker on an unrelated line IS still reported unused	static+runtime	1	
+CONTROL c: lint uAlpha.pas after allow reports no duplicate-code	static+runtime	1	
+CONTROL c: lint uAlpha.pas after allow does not call the L2 marker unused	static+runtime	1	
+CONTROL c: lint uZeta.pas alone reports no CROSS-file pair (single-file scope cannot see uAlpha)	static+runtime	1	
+NEG setup: the anchor window hashes differently from the partner window	static+runtime	1	
+NEG: the pair is still anchored at uZeta:Lz with uAlpha:L2 as partner	static+runtime	1	
+NEG: a stale partner marker does NOT suppress the finding	static+runtime	1	
+NEG: the partner line is reported review-marker-stale	static+runtime	1	
+NEG: and it is still NOT reported unused (it names a live finding)	static+runtime	1	

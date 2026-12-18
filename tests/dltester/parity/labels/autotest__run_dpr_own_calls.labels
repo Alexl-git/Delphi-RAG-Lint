@@ -1,0 +1,12 @@
+A1 program main-block call bound to X4Prog.X4ProgHelper	static+runtime	1	
+A2 library main-block call bound to X4Lib.X4LibAdd	static+runtime	1	
+A3 library exports entry bound to X4Lib.X4LibAdd, no call edge	static+runtime	1	
+A4 find-callers X4ProgHelper: exact caller at X4Prog.dpr:25	static+runtime	1	
+CONTROL in-routine call still bound to X4Prog.X4ProgLocal	static+runtime	1	
+CONTROL cross-unit call still bound to uX4Unit.X4UnitTwice	static+runtime	1	
+CONTROL no call edge targets X4ProgDead / X4LibDead	static+runtime	1	
+B1 find-deadcode does not list the program root X4Prog	static+runtime	1	
+B1 find-deadcode does not list the library root X4Lib	static+runtime	1	
+B2 find-deadcode does not list a routine the root calls / exports	static+runtime	1	
+CONTROL find-deadcode still lists X4Prog.X4ProgDead	static+runtime	1	
+CONTROL find-deadcode still lists X4Lib.X4LibDead	static+runtime	1	
