@@ -285,6 +285,7 @@ uses
   DLT.Area.V170libspeed in 'areas\v170libspeed\DLT.Area.V170libspeed.pas',
   DLT.Area.V170rules in 'areas\v170rules\DLT.Area.V170rules.pas',
   DLT.Area.V170blibspeed2 in 'areas\v170blibspeed2\DLT.Area.V170blibspeed2.pas',
+  DLT.Area.V170bnamestable in 'areas\v170bnamestable\DLT.Area.V170bnamestable.pas',
   DragLint.Plugin.SymbolRow in '..\..\src\delphi-plugin\DragLint.Plugin.SymbolRow.pas';
 
 const

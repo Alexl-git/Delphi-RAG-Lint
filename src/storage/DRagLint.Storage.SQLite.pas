@@ -11989,6 +11989,23 @@ begin
   for I:= Low(SCHEMA_DDL_V169_PP_INC) to High(SCHEMA_DDL_V169_PP_INC) do TryExec(SCHEMA_DDL_V169_PP_INC[I]);
   FHasInactiveIncludes:= -1;
   FHasIncludeRegions  := -1;
+  { 1.71 NAMESTABLE: symbol_names + its three triggers on symbols; an index older than them is filled here, once,
+    in the same transaction (2.2 s on the 2.36 M-symbol library). Additive: a failure leaves no table, and Symbol
+    Search then runs its 1.70 statement. }
+  FConn.StartTransaction;
+  try
+    for I:= Low(SCHEMA_DDL_V171_NAMES) to High(SCHEMA_DDL_V171_NAMES) do FConn.ExecSQL(SCHEMA_DDL_V171_NAMES[I]);
+    if Integer(FConn.ExecSQLScalar('SELECT EXISTS (SELECT 1 FROM symbol_names)')) = 0 then
+      FConn.ExecSQL(SCHEMA_DDL_V171_NAMES_FILL);
+    FConn.Commit;
+  except
+    on E: Exception do
+    begin
+      FConn.Rollback;
+      Writeln(ErrOutput, 'WARNING: symbol_names could not be created (', E.ClassName, ': ', E.Message,
+              '); Symbol Search reads symbols instead, the next writer retries.');
+    end;
+  end;
   { 1.68 EXT168-STORE (GH24ADDR): call_edges.edge_kind (NULL = a call, 'address'). ADDITIVE;
     it must exist before PrepareStatements, whose FQInsertCallEdge names it. }
   for I:= Low(SCHEMA_DDL_V168_ALTER) to High(SCHEMA_DDL_V168_ALTER) do TryExec(SCHEMA_DDL_V168_ALTER[I]);

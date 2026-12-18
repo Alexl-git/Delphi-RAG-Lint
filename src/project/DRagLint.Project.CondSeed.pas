@@ -112,9 +112,9 @@ const
   META_PURITY   = 'purity_inputs';
 
   { Tables a seed leaves out: global ones, and those a later stage of the same run writes whole. }
-  SKIP_TABLES: array[0..25] of string = ('schema_meta', 'project_copies', 'closure_cache', 'compiler_findings', 'orm_links',
+  SKIP_TABLES: array[0..26] of string = ('schema_meta', 'project_copies', 'closure_cache', 'compiler_findings', 'orm_links',
     'repo_copy', 'concept_fields', 'concept_links', 'concept_texts', 'fb_columns', 'fb_datasets', 'fb_enum_values',
-    'fb_field_info', 'fb_relations', 'symbol_trigrams', 'symbol_search', 'dispatch_edges', 'classref_args', 'indirect_edges',
+    'fb_field_info', 'fb_relations', 'symbol_trigrams', 'symbol_names', 'symbol_search', 'dispatch_edges', 'classref_args', 'indirect_edges',
     'init_deps', 'pp_inc_variants', 'pp_inc_regions', SEED_FILES, SEED_NAMES, SEED_COPIES, SEED_META);
 
   { Id columns the schema declares without a REFERENCES clause. }
