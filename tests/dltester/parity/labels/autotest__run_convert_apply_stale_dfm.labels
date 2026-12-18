@@ -1,8 +1,0 @@
-V <*> fixture index built	static	1	SKIP-ARM not printed in the seed run
-<*>1 text --apply: exit 1, one 'REFUSED: <stale .dfm>' line, no ERROR: line	static+runtime	5	
-<*>2 json --apply: exit 1, ok=false, refused=true, reason names the stale .dfm	static+runtime	5	
-<*>3 .pas and .dfm byte-identical	static+runtime	5	
-<*>4 json dry run is refused by the span check	static+runtime	5	
-F1 fresh: exit 0, ok=true, refused=false, converted	static+runtime	1	
-F2 fresh: the .dfm now holds the To type	static+runtime	1	
-L5 the sibling btnB block is still in the .dfm	static+runtime	1	

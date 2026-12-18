@@ -1,3 +1,0 @@
-#convert TSrcBtn -> TDstBtn, LibB
-#link Caption <- Caption
-#link Down <- Down

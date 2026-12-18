@@ -1,2 +1,0 @@
-#convert LibAB.TSrcA -> LibAB.TNowhere, LibAB
-#link Caption <- Caption

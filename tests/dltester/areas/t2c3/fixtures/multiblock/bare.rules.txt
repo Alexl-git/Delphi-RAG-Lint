@@ -1,2 +1,0 @@
-#convert TSrcA -> TDstB, LibAB
-#link Caption <- NoSuchProp

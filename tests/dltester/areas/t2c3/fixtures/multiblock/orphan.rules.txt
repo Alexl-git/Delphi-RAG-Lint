@@ -1,6 +1,0 @@
-#mapping Orphan from LibX.TNope to LibX.TNowhere
-#mapping Orphan #when NoSuchSrc = x -> NoSuchDst = y
-#convert LibAB.TSrcA -> LibAB.TDstB, LibAB
-#link Caption <- Caption
-#convert LibCD.TSrcC -> LibCD.TDstD, LibCD
-#link Title <- Text

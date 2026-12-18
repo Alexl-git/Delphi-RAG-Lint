@@ -1,5 +1,0 @@
-#convert LibAB.TSrcA -> LibAB.TDstB, LibAB
-#link Caption <- Caption
-#convert LibCD.TSrcC -> LibCD.TDstD, LibCD
-#link Title <- Text
-#link Down <- Down

@@ -1,8 +1,0 @@
-object Frm: TFrm
-  object btn10: TSrcA
-    Caption = 'Ten'
-  end
-  object btn1: TSrcA
-    Caption = 'One'
-  end
-end

@@ -1,5 +1,0 @@
-inherited InhForm: TInhForm
-  inherited btn1: TSrcA
-    Caption = 'Inh'
-  end
-end

@@ -1,4 +1,0 @@
-#convert TSrcBtn -> TDstBtn
-#link Caption <- Caption
-#convert TSrcLbl -> TDstLbl
-#link Caption <- Caption
