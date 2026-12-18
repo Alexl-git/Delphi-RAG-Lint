@@ -802,3 +802,11 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_v152_BK-CLISMALL	e8ec05f98	PASS	PASS	exe
+autotest__run_marker_unused_unjudgeable_rules	e8ec05f98	PASS	PASS	exe
+autotest__run_stage_stall_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_v1511_NAMING_accessors	e8ec05f98	PASS	PASS	exe
+autotest__run_v154_SEARCHFAST	e8ec05f98	PASS	PASS	exe
+lint-project__query-oracle__run_query_oracle	e8ec05f98	PASS	PASS	exe
+lint-project__row10-receiver__run_row10_receiver	e8ec05f98	PASS	PASS	exe
+autotest__run_proptree_progress	e8ec05f98	PASS	PASS	exe

@@ -11,7 +11,7 @@ run_v1511_CLI_r9_rules_filter.ps1	DLT.T4bs4.CliR9RulesFilter	t4bs4	6 tests	twin
 run_v1511_INIT_order_and_heavy.ps1	DLT.T4bs4.InitOrderAndHeavy	t4bs4	5 tests	twin
 run_v1511_MARK_metric_algo_version.ps1	DLT.T4bs4.MarkMetricAlgoVersion	t4bs4	9 tests	twin
 run_v152_BK-ATTRRULES.ps1	DLT.T4bs4.AttrRules	t4bs4	22 tests	twin
-run_v152_BK-CLISMALL.ps1	DLT.T4bs4.ClismallPartial	t4bs4	8 tests	partial
+run_v152_BK-CLISMALL.ps1	DLT.T4bs4.ClismallPartial	t4bs4	11 tests	twin green+RED-proven
 run_v152_BK-EXTRA.ps1	DLT.T4bs4.BkExtra	t4bs4	24 tests	twin
 run_v152_BK-RULEFP-S.ps1	DLT.T4bs4.BkRulefpS	t4bs4	7 tests	twin
 run_v152_BK-RULEFP.ps1	DLT.T4bs4.BkRulefp	t4bs4	19 tests	twin

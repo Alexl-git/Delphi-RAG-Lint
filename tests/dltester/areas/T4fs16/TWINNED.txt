@@ -12,7 +12,7 @@ run_unit_qualified_routine_refs.ps1	TWINNED	DLT.T4fs16.UnitQualifiedRoutineRefs 
 run_unused_unit_init_section.ps1	TWINNED	DLT.T4fs16.UnusedUnitInitSection DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v153_GRAMMAR_subrange.ps1	TWINNED	DLT.T4fs16.V153GrammarSubrange DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v153_symid_fk_classes.ps1	TWINNED	DLT.T4fs16.V153SymidFkClasses DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
-run_v154_SEARCHFAST.ps1	TWINNED	DLT.T4fs16.V154Searchfast
+run_v154_SEARCHFAST.ps1	TWINNED	DLT.T4fs16.V154Searchfast	17 tests DELETED 1.70 TESTCONVB (exe-mode AGREE PASS/PASS, same engine; twin 17 tests 17 checks, stub engine fails all 17, the runner aborts; RED rows present)
 run_v156_FIXRB.ps1	TWINNED	DLT.T4fs16.V156Fixrb DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_with_and_external_refs.ps1	TWINNED	DLT.T4fs16.WithAndExternalRefs DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_dangling_else_cfg.ps1	TWINNED	DLT.T4fs16.DanglingElseCfg DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
