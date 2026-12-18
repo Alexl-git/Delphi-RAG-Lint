@@ -375,7 +375,8 @@ if (-not (Test-Path $baseline)) {
 
 # --- the product version must NOT be in the fingerprint ---------------------
 $cli = Get-Content (Join-Path $repo 'src\cli\DRagLint.CLI.pas') -Raw
-$fpBlock = [regex]::Match($cli, "function IndexerFingerprint.*?end;", 'Singleline').Value
+# the DEFINITION, not a forward declaration (LIBSPEED2 1.70 added one above it; the lazy match stopped in the next unit-level routine)
+$fpBlock = [regex]::Match($cli, "function IndexerFingerprint\([^)]*\)\s*:\s*string;(?!\s*forward;).*?end;", 'Singleline').Value
 Check 'the fingerprint uses the EXTRACTOR version' `
       ($fpBlock -match 'DRAGLINT_EXTRACTOR_VERSION') `
       'if this regresses to VERSION, every release re-parses everything again'
