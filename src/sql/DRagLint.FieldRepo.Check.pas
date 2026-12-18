@@ -24,7 +24,7 @@ type
   /// <summary>One finding of `repo check`.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.Check.pas), DRagLint.CLI.RepoModel.RunCheck (DRagLint.CLI.RepoModel.pas), DRagLint.FieldRepo.Check.Add (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.CheckKindFlags (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.CheckLookups (DRagLint.FieldRepo.Check.pas) (+18 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Check.pas), DRagLint.CLI.RepoModel.RunCheck (DRagLint.CLI.RepoModel.pas), DRagLint.FieldRepo.Check.Add (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.CheckKindFlags (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.CheckLookups (DRagLint.FieldRepo.Check.pas) (+20 more)</para>
   /// <para>Used in units: DRagLint.CLI.RepoModel, DRagLint.FieldRepo.Check</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -76,14 +76,14 @@ type
 /// parsed is skipped.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoModel.RunCheck (DRagLint.CLI.RepoModel.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Check.AliasKey, DRagLint.FieldRepo.Check.CheckAlignment, DRagLint.FieldRepo.Check.CheckBodies, DRagLint.FieldRepo.Check.CheckCycles, DRagLint.FieldRepo.Check.CheckEventColumn, DRagLint.FieldRepo.Check.CheckFacts, DRagLint.FieldRepo.Check.CheckGridColumns, DRagLint.FieldRepo.Check.CheckHomes, DRagLint.FieldRepo.Check.CheckInputs, DRagLint.FieldRepo.Check.CheckKindFlags (+13 more)</para>
+/// <para>Calls: DRagLint.FieldRepo.Check.AliasKey, DRagLint.FieldRepo.Check.CalcOrderDfms, DRagLint.FieldRepo.Check.CheckAlignment, DRagLint.FieldRepo.Check.CheckBodies, DRagLint.FieldRepo.Check.CheckCalcOrder, DRagLint.FieldRepo.Check.CheckCycles, DRagLint.FieldRepo.Check.CheckEventColumn, DRagLint.FieldRepo.Check.CheckFacts, DRagLint.FieldRepo.Check.CheckGridColumns, DRagLint.FieldRepo.Check.CheckHomes (+14 more)</para>
 /// <para>Returns: nil</para>
-/// <para>Complexity: 10 (cyclomatic, outer body), 79 lines (full implementation)</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 87 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.Check.AliasKey"/>
+/// <seealso cref="DRagLint.FieldRepo.Check.CalcOrderDfms"/>
 /// <seealso cref="DRagLint.FieldRepo.Check.CheckAlignment"/>
 /// <seealso cref="DRagLint.FieldRepo.Check.CheckBodies"/>
-/// <seealso cref="DRagLint.FieldRepo.Check.CheckCycles"/>
-/// <seealso cref="DRagLint.FieldRepo.Check.CheckEventColumn"/>
+/// <seealso cref="DRagLint.FieldRepo.Check.CheckCalcOrder"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CheckRepository(pConn: TFDConnection; const pDfms: TArray<string> = nil): TArray<TFrCheckFinding>;

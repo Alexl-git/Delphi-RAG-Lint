@@ -32,7 +32,7 @@ type
     [Test]
     [TestCase('form', 'viewevents,uViewEvents,2')]
     [TestCase('descendant', 'inheritevents,uInhChild,2')]
-    [TestCase('several views', 'gridcopy,uCopy,4')]
+    [TestCase('several views', 'gridcopy,uCopy,6')]
     procedure D1_SameRowsAsReadGrid(const pFolder, pUnit: string; pCount: Integer);
     /// <summary>D2: the dry run lists the inserts and writes nothing; an event DL does not read is named in a warning; after
     /// either reader stored the events the other one plans nothing for them.</summary>

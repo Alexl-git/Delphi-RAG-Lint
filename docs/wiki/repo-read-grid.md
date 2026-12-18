@@ -43,8 +43,13 @@ repository schema 11 (`repo migrate --apply`; on an older one a warning says so 
   `OnColumnSizeChanged`, `OnColumnPosChanged`, `OnColumnHeaderClick`, `OnInitEdit`, `OnCanFocusRecord`, `OnCanSelectRecord`,
   `OnCustomDrawGroupCell`, `OnCustomDrawColumnHeader`, `OnEditValueChanged`, `OnEditChanged`, `OnEditing`,
   `OnFilterCustomization`, `OnGetStoredProperties`, `OnGetStoredPropertyValue`, `OnSetStoredPropertyValue`. `repo gen-events`
-  writes each back with the parameters of its event type. Any other view event is named in a warning and not stored. A
-  nested event of the view (`DataController.OnCompare`, `Styles.OnGetContentStyle`, ...) is not read yet.
+  writes each back with the parameters of its event type. Nested events of the view (a property path) are read too:
+  `DataController.OnCompare`, `DataController.Filter.OnChanged`, `DataController.OnGroupingChanged`,
+  `DataController.Summary.DefaultGroupSummaryItems.OnSummary`, `Styles.OnGetContentStyle`, `Styles.OnGetSelectionStyle`,
+  `Styles.OnGetInactiveStyle`, `Styles.OnGetGroupStyle`, `Styles.OnGetItemStyle`, `Styles.OnGetRecordBorderStyle`,
+  `Styles.OnGetRecordCaptionStyle`; `gen-events` names their handler as the IDE does (`tvOrdersDataControllerCompare`) and
+  writes the dotted line (`DataController.OnCompare = tvOrdersDataControllerCompare`) into the view. Any other view event
+  is named in a warning and not stored (a nested property that is no event is not read at all).
 * The code comes from `--unit`, by default the `.pas` beside the DFM. `EVENT_CODE` holds the statements between `begin` and
   `end` word for word, comments included, with the local variables and constants the code uses as inline declarations in
   front. There are no field macros: the code belongs to its form. A parameter the handler names in its own way gets the name of the

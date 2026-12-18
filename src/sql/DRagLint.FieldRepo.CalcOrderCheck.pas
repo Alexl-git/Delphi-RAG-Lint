@@ -21,6 +21,12 @@ uses
 
 type
   /// <summary>One dataset of a DFM whose OnCalcFields is assigned.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.CalcOrderCheck.pas) ?, DRagLint.FieldRepo.CalcOrderCheck.CalcHandlersOf (DRagLint.FieldRepo.CalcOrderCheck.pas), DRagLint.FieldRepo.CalcOrderCheck.CalcOrderIssues (DRagLint.FieldRepo.CalcOrderCheck.pas) ?, DRagLint.FieldRepo.Check.CheckCalcOrder (DRagLint.FieldRepo.Check.pas) ?</para>
+  /// <para>Used in units: DRagLint.FieldRepo.CalcOrderCheck, DRagLint.FieldRepo.Check</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrCalcHandler = record
     /// <summary>The DFM root component (the form) and its class.</summary>
     FormName: string;
@@ -37,6 +43,12 @@ type
 
   /// <summary>One out-of-order assignment: every assignment to Field comes before the first one to Input, which its stored
   /// calc code reads.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.CalcOrderCheck.pas), DRagLint.FieldRepo.CalcOrderCheck.CalcOrderIssues (DRagLint.FieldRepo.CalcOrderCheck.pas), DRagLint.FieldRepo.Check.CheckCalcOrder (DRagLint.FieldRepo.Check.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.CalcOrderCheck, DRagLint.FieldRepo.Check</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrCalcOrderIssue = record
     /// <summary>The calc field (DFM FieldName) assigned too early.</summary>
     Field: string;
@@ -52,6 +64,14 @@ type
 /// <param name="pFileName">Its path, for messages.</param>
 /// <returns>One entry per dataset, in DFM order; empty when no dataset has a handler.</returns>
 /// <exception cref="EDfmWriteError">The DFM cannot be parsed.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Check.CheckCalcOrder (DRagLint.FieldRepo.Check.pas)</para>
+/// <para>Calls: ChangeFileExt, Default, DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmDocument.TryProp, ExtractFileExt, Trim</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.TryProp"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CalcHandlersOf(const pDfmBytes: TBytes; const pFileName: string): TArray<TFrCalcHandler>;
 
 /// <summary>Compares the assignment order of one hand-written OnCalcFields handler with stored calc dependencies.</summary>
@@ -64,8 +84,20 @@ function CalcHandlersOf(const pDfmBytes: TBytes; const pFileName: string): TArra
 /// input (the field cannot have used the input's value), fields in name order; empty when the unit has no such method,
 /// every pair is in order, or the only assignments are inside DLFR regions.</returns>
 /// <exception cref="EDfmWriteError">The DFM cannot be parsed.</exception>
-/// <remarks>A field the handler never assigns outside a DLFR region is not compared (neither as field nor as input). A field
-/// first set to a default and assigned again after the input (`A := Now; ... B := ...; A := f(B)`) is in order.</remarks>
+/// <remarks>
+/// A field the handler never assigns outside a DLFR region is not compared (neither as field nor as input). A field
+/// first set to a default and assigned again after the input (`A := Now; ... B := ...; A := f(B)`) is in order.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Check.CheckCalcOrder (DRagLint.FieldRepo.Check.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.CalcOrderCheck.LineOf, DRagLint.FieldRepo.CalcOrderCheck.Masked, DRagLint.FieldRepo.CalcOrderCheck.MethodText, DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject, DRagLint.FieldRepo.DfmWrite.TDfmDocument.TryProp, Max, Min, SameText, UpperCase</para>
+/// <para>Complexity: 12 (cyclomatic, outer body), 75 lines (full implementation)</para>
+/// <seealso cref="DRagLint.FieldRepo.CalcOrderCheck.LineOf"/>
+/// <seealso cref="DRagLint.FieldRepo.CalcOrderCheck.Masked"/>
+/// <seealso cref="DRagLint.FieldRepo.CalcOrderCheck.MethodText"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CalcOrderIssues(const pDfmBytes: TBytes; const pFileName, pUnitText: string; const pHandler: TFrCalcHandler;
   pDeps: TDictionary<string, TArray<string>>): TArray<TFrCalcOrderIssue>;
 

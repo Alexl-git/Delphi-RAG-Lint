@@ -28,6 +28,8 @@ object frmViewEvents170: TfrmViewEvents170
       DataController.Summary.DefaultGroupSummaryItems = <>
       DataController.Summary.FooterSummaryItems = <>
       DataController.Summary.SummaryGroups = <>
+      DataController.OnCompare = tvOrdersDataControllerCompare
+      Styles.OnGetContentStyle = tvOrdersStylesGetContentStyle
       object tvOrdersQTY: TcxGridDBColumn
         DataBinding.FieldName = 'QTY'
       end

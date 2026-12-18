@@ -628,18 +628,19 @@ begin
       Exit(UpperCase(VPart.Trim.Substring(Length(DESCRIBE_TABLE)).Trim));
 end;
 
-{ 1.69: the events the view object states. }
+{ 1.69: the events the view object states; 1.70: a nested one (DataController.OnCompare) when DL reads it. }
 function ViewEventsOf(pDoc: TDfmDocument; pObject: Integer): TArray<TFrColumnEvent>;
 var
   VProp: TDfmwProp;
   VEvent: TFrColumnEvent;
+  VType: TFrViewEventType;
 begin
   Result := nil;
   for VProp in pDoc.Objects[pObject].Props do
   begin
     VEvent.Event := VProp.Name;
     VEvent.Handler := PropText(pDoc, pObject, VProp.Name);
-    if not VProp.Name.Contains('.') and IsEventProp(VProp.Name, VEvent.Handler) then
+    if (not VProp.Name.Contains('.') or FindViewEventType(VProp.Name, VType)) and IsEventProp(VProp.Name, VEvent.Handler) then
       Result := Result + [VEvent];
   end;
 end;

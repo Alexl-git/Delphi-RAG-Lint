@@ -1036,7 +1036,7 @@ begin
   VStep.Column := FDoc.Objects[FView].Name;
   VStep.Event := pEvent.Event;
   VStep.Update := FDoc.TryProp(FView, pEvent.Event, VAssigned);
-  VStep.Handler := if VStep.Update then Trim(VAssigned) else VStep.Column + pEvent.Event.Substring(EVENT_PREFIX_LENGTH);
+  VStep.Handler := if VStep.Update then Trim(VAssigned) else VStep.Column + ViewEventHandlerSuffix(pEvent.Event);
   VBlocked := FUnitProblem;
   if not FindViewEventType(pEvent.Event, VType) and (VBlocked = '') then
     VBlocked := 'no handler signature is known for the view event ' + pEvent.Event;

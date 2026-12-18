@@ -2,7 +2,8 @@ unit uViewEvents170;
 
 { Fixture of tests\dltester\areas\v170tabletools (drag-lint 1.70 lane TTSLICE2): grid VIEW events the 1.70 survey of the
   Micronite and ORM3 CLIENT DFMs added to the events DL reads and writes (OnKeyDown, OnCellClick, OnSelectionChanged,
-  OnColumnSizeChanged); OnMouseLeave is an event neither project assigns and DL does not read. }
+  OnColumnSizeChanged; nested: DataController.OnCompare, Styles.OnGetContentStyle); OnMouseLeave is an event neither
+  project assigns and DL does not read. }
 
 interface
 
@@ -31,6 +32,10 @@ type
       AButton: TMouseButton; AShift: TShiftState; var AHandled: Boolean);
     procedure tvOrdersSelectionChanged(Sender: TcxCustomGridTableView);
     procedure tvOrdersColumnSizeChanged(Sender: TcxGridTableView; AColumn: TcxGridColumn);
+    procedure tvOrdersDataControllerCompare(ADataController: TcxCustomDataController; ARecordIndex1, ARecordIndex2,
+      AItemIndex: Integer; const V1, V2: Variant; var Compare: Integer);
+    procedure tvOrdersStylesGetContentStyle(Sender: TcxCustomGridTableView; ARecord: TcxCustomGridRecord;
+      AItem: TcxCustomGridTableItem; out AStyle: TcxStyle);
   public
     /// <summary>What the handlers did, blank-separated.</summary>
     Calls: string;
@@ -68,6 +73,18 @@ end;
 procedure TfrmViewEvents170.tvOrdersColumnSizeChanged(Sender: TcxGridTableView; AColumn: TcxGridColumn);
 begin
   Calls := Calls + 'size' + AColumn.Width.ToString + ' ';
+end;
+
+procedure TfrmViewEvents170.tvOrdersDataControllerCompare(ADataController: TcxCustomDataController; ARecordIndex1,
+  ARecordIndex2, AItemIndex: Integer; const V1, V2: Variant; var Compare: Integer);
+begin
+  Compare := if V1 = V2 then 0 else 1;
+end;
+
+procedure TfrmViewEvents170.tvOrdersStylesGetContentStyle(Sender: TcxCustomGridTableView; ARecord: TcxCustomGridRecord;
+  AItem: TcxCustomGridTableItem; out AStyle: TcxStyle);
+begin
+  AStyle := nil;
 end;
 
 end.
