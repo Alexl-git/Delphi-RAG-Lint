@@ -835,3 +835,5 @@ autotest__run_index_path_relative	e8ec05f98	PASS	PASS	exe
 autotest__run_fieldrepo_model	e8ec05f98	PASS	PASS	exe
 autotest__run_exception_class_fits	e8ec05f98	PASS	PASS	exe
 autotest__run_exception_class_naming	e8ec05f98	PASS	PASS	exe
+autotest__run_finally_leading_comment	e8ec05f98	PASS	PASS	exe
+autotest__run_extgaps2_extraction	e8ec05f98	PASS	PASS	exe

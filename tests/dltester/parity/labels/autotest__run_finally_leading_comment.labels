@@ -1,0 +1,8 @@
+P1 write-only-local is live	static+runtime	1	
+P2 used-before-assignment is live	static+runtime	1	
+P3 finally bodies are analysed	static+runtime	1	
+P4 a line comment does not hide a use-before-assignment	static+runtime	1	
+P5 a line comment does not hide the read of a local	static+runtime	1	
+P6 a brace comment does not either	static+runtime	1	
+P7 except was never affected and still is not	static+runtime	1	
+P8 the plain finally shape stays silent	static+runtime	1	

@@ -1,0 +1,13 @@
+index <*> exits 0	static+runtime	3	
+HB6 exports Exported1 -> kind export, bound to ExpLib.Exported1, 0 call edges	static+runtime	1	
+HB6 exports Exported2 name 'E2' -> kind export, bound, 0 call edges	static+runtime	1	
+HB6 control: the call Helper; stays a call with 1 call edge	static+runtime	1	
+HB6 no exports entry is a call ref any more	static+runtime	1	
+HB3 Fill(GCount) (var) -> global GCount at 34:8 <- argout 0 of Fill at 34:3	static+runtime	1	
+HB3 Load(GName) (out) -> global GName at 35:8 <- argout 0 of Load at 35:3	static+runtime	1	
+HB3 control: Show(GName) (const) and Fill(L) (a local) write no global	static+runtime	1	
+HB3 control: the extractor's 3 arg rows are unchanged	static+runtime	1	
+HB3 a re-index re-derives the rows once (2, not 4)	static+runtime	1	
+COL Foo after a 2-char non-ASCII comment: start_col 8, end_col 11 (bytes gave 10 / 13)	static+runtime	1	
+COL Foo after a surrogate-pair comment: start_col 8 (UTF-16 units; bytes gave 10)	static+runtime	1	
+COL control: Foo on an ASCII line keeps start_col 3	static+runtime	1	
