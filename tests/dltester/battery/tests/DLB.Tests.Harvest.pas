@@ -47,7 +47,16 @@ type
     [Test] procedure SeedLogEmptyDirFails;
     /// <summary>Positive control: a folder holding a runner log passes.</summary>
     [Test] procedure SeedLogPresentPasses;
-  end;
+    /// <summary>Plain `ok   label` lines (runners that print only ok / FAIL) are PASS labels; `okay x` and a capital OK are not.</summary>
+    [Test] procedure RuntimeOkLines;
+    /// <summary>A static Check template is credited by `ok` lines: multiplicity = lines printed, no SKIP-ARM flag.</summary>
+    [Test] procedure MergeOkLinesCredited;
+    /// <summary>A bracketed [PASS] / [FAIL] with no name is still one check (label "(unnamed)"); a lone bare PASS is not.</summary>
+    [Test] procedure RuntimeUnnamedBracket;
+    /// <summary>A runner that only builds and runs a .dpr and prints no check lines counts its exit code as ONE check: the last bare PASS / FAIL line.</summary>
+    [Test] procedure ExitContractVerdict;
+    /// <summary>Run writes the exit-code label for a script with no Check literal and a log with only a verdict; a script with real labels does not get it.</summary>
+    [Test] procedure RunUsesExitContract;  end;
 
   /// <summary>Auto-matcher: tokens, twin targets read from a unit, one-to-one assignment.</summary>
   [TestFixture]
@@ -257,6 +266,65 @@ begin
   end;
 end;
 
+procedure THarvestTests.RuntimeOkLines;
+begin
+  var R: TArray<TDLBRuntimeLine>:= TDLBHarvest.RuntimeLabels('  ok   help lists repo gen-orm'#13#10'  FAIL README names x  detail'#13#10'okay fine'#13#10'  OK shouting'#13#10'  ok'#13#10);
+  Assert.AreEqual(2, Integer(Length(R)), 'only ok <label> and FAIL lines');
+  Assert.AreEqual('PASS', R[0].Status);
+  Assert.AreEqual('help lists repo gen-orm', R[0].Text);
+  Assert.AreEqual('FAIL', R[1].Status);
+end;
+
+procedure THarvestTests.MergeOkLinesCredited;
+begin
+  var L: TArray<TDLPLabel>:= TDLBHarvest.Merge(['help lists repo <*>'],
+    TDLBHarvest.RuntimeLabels('  ok   help lists repo gen-orm'#13#10'  ok   help lists repo update-orm'#13#10), True);
+  Assert.AreEqual(1, Integer(Length(L)), 'one label');
+  Assert.AreEqual(2, L[0].Multiplicity, 'multiplicity');
+  Assert.AreEqual('', L[0].Flags, 'printed, so no SKIP-ARM');
+end;
+
+procedure THarvestTests.RuntimeUnnamedBracket;
+begin
+  var R: TArray<TDLBRuntimeLine>:= TDLBHarvest.RuntimeLabels('  [PASS] '#13#10'  [PASS]'#13#10'  [PASS] ()'#13#10'PASS'#13#10);
+  Assert.AreEqual(3, Integer(Length(R)), 'three bracketed lines, the lone PASS is not one');
+  Assert.AreEqual('(unnamed)', R[0].Text);
+  Assert.AreEqual('(unnamed)', R[1].Text);
+  Assert.AreEqual('()', R[2].Text);
+end;
+
+procedure THarvestTests.ExitContractVerdict;
+begin
+  var R: TArray<TDLBRuntimeLine>:= TDLBHarvest.ExitContract('compiling'#13#10'all passed'#13#10'PASS'#13#10);
+  Assert.AreEqual(1, Integer(Length(R)), 'one check');
+  Assert.AreEqual('PASS', R[0].Status);
+  Assert.AreEqual('runner exit code 0', R[0].Text);
+  R:= TDLBHarvest.ExitContract('2 FAILED'#13#10'FAIL'#13#10);
+  Assert.AreEqual('FAIL', R[0].Status, 'a FAIL verdict');
+  Assert.AreEqual(0, Integer(Length(TDLBHarvest.ExitContract('no verdict line'#13#10))), 'no verdict, no check');
+end;
+
+procedure THarvestTests.RunUsesExitContract;
+begin
+  var D: string:= TPath.Combine(TPath.GetTempPath, 'dlb-exitc-' + TGUID.NewGuid.ToString);
+  var Tests: string:= TPath.Combine(D, 'tests\autotest');
+  var Logs: string:= TPath.Combine(D, 'logs');
+  var Outd: string:= TPath.Combine(D, 'out');
+  TDirectory.CreateDirectory(Tests);
+  TDirectory.CreateDirectory(Logs);
+  try
+    TFile.WriteAllText(TPath.Combine(Tests, 'run_dpronly.ps1'), '& $exe'#13#10, TEncoding.ASCII);
+    TFile.WriteAllText(TPath.Combine(Tests, 'run_checks.ps1'), 'Check ''one'' $true'#13#10, TEncoding.ASCII);
+    TFile.WriteAllText(TPath.Combine(Logs, 'tests__autotest__run_dpronly.ps1.log'), 'all passed'#13#10'PASS'#13#10, TEncoding.ASCII);
+    TFile.WriteAllText(TPath.Combine(Logs, 'tests__autotest__run_checks.ps1.log'), '  ok   one'#13#10'PASS'#13#10, TEncoding.ASCII);
+    var St: TDLBHarvestStats:= TDLBHarvest.Run(D, [Logs], Outd);
+    Assert.AreEqual(0, St.Empty, 'neither runner is empty');
+    Assert.IsTrue(TFile.ReadAllText(TPath.Combine(Outd, 'autotest__run_dpronly.labels')).Contains('runner exit code 0'), 'exit-code label');
+    Assert.IsFalse(TFile.ReadAllText(TPath.Combine(Outd, 'autotest__run_checks.labels')).Contains('runner exit code 0'), 'real labels win');
+  finally
+    TDirectory.Delete(D, True);
+  end;
+end;
 { TMatcherTests }
 
 procedure TMatcherTests.TokensSplitCamelCase;

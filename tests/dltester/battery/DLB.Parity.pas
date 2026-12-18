@@ -45,6 +45,11 @@ type
     /// <param name="pLog">The log text.</param>
     /// <returns>One entry per line, in order.</returns>
     class function RuntimeLabels(const pLog: string): TArray<TDLBRuntimeLine>;
+    /// <summary>The check count of a runner that prints no per-check lines (it only builds and runs a .dpr): its exit code is ONE check.</summary>
+    /// <param name="pLog">The runner log text.</param>
+    /// <returns>One entry (Text "runner exit code 0", Status PASS or FAIL) for the LAST bare PASS / FAIL line of the log; empty when the log has none.</returns>
+    /// <remarks>Contract of the dpr-only runners (v154_PARAMMODES, v154_SQLTEXT): the .dpr's own [PASS] / [FAIL] lines are labels when the log carries them (RuntimeLabels); only a log with no label line at all falls back to this single exit-code check.</remarks>
+    class function ExitContract(const pLog: string): TArray<TDLBRuntimeLine>;
     /// <summary>Union of the static and runtime labels with multiplicity and flags.</summary>
     /// <param name="pStatic">StaticLabels of the script.</param>
     /// <param name="pRuntime">RuntimeLabels of the seed log.</param>
@@ -204,19 +209,35 @@ end;
 class function TDLBHarvest.RuntimeLabels(const pLog: string): TArray<TDLBRuntimeLine>;
 begin
   Result:= nil;
-  for var M: TMatch in TRegEx.Matches(pLog, '(?m)^[ \t]*(\[(?:PASS|FAIL|SKIP)\]|(?:PASS|FAIL|SKIP)(?=[ \t:]))[ \t:]+(.*\S)[ \t]*\r?$') do
+  { bracketed [PASS] / [FAIL] / [SKIP] (the name may be empty), or the bare words PASS / FAIL / SKIP / ok followed by a name }
+  for var M: TMatch in TRegEx.Matches(pLog, '(?m)^[ \t]*(?:(\[(?:PASS|FAIL|SKIP)\])(?:[ \t:]+(.*\S))?|((?:PASS|FAIL|SKIP|ok)(?=[ \t:]))[ \t:]+(.*\S))[ \t]*\r?$') do
   begin
     var R: TDLBRuntimeLine;
-    var Head: string:= M.Groups[1].Value;
-    R.Status:= Head.Trim(['[', ']']);
-    var S: string:= M.Groups[2].Value;
+    var Bracket: Boolean:= M.Groups[1].Value <> '';
+    var Head: string:= if Bracket then M.Groups[1].Value else M.Groups[3].Value;
+    R.Status:= if Head = 'ok' then 'PASS' else Head.Trim(['[', ']']);
+    var Name: Integer:= if Bracket then 2 else 4;  { Delphi drops trailing groups that did not take part }
+    var S: string:= if M.Groups.Count > Name then M.Groups[Name].Value else '';
     { bare form: PASS  <label>  <detail> -- the detail follows two or more blanks }
-    if not Head.StartsWith('[') then S:= TRegEx.Split(S.Trim, '\s{2,}')[0];
+    if not Bracket then S:= TRegEx.Split(S.Trim, '\s{2,}')[0];
     R.Text:= TDLParity.NormLabel(S);
+    if R.Text = '' then R.Text:= '(unnamed)';
     Result:= Result + [R];
   end;
 end;
 
+class function TDLBHarvest.ExitContract(const pLog: string): TArray<TDLBRuntimeLine>;
+begin
+  Result:= nil;
+  var Verdict: string:= '';
+  for var M: TMatch in TRegEx.Matches(pLog, '(?m)^[ \t]*(PASS|FAIL)[ \t]*\r?$') do
+    Verdict:= M.Groups[1].Value;
+  if Verdict = '' then Exit;
+  var R: TDLBRuntimeLine;
+  R.Status:= Verdict;
+  R.Text:= 'runner exit code 0';
+  Result:= [R];
+end;
 function TemplateRegex(const pLabel: string): string;
 begin
   var Parts: TArray<string>:= pLabel.Split(['<*>']);
@@ -336,8 +357,11 @@ begin
       var LogFile: string;
       var HasLog: Boolean:= Logs.TryGetValue(LowerCase(Key), LogFile);
       if HasLog then Inc(Result.WithLog);
-      var Rt: TArray<TDLBRuntimeLine>:= if HasLog then RuntimeLabels(TFile.ReadAllText(LogFile)) else nil;
-      var L: TArray<TDLPLabel>:= Merge(StaticLabels(TFile.ReadAllText(F)), Rt, HasLog);
+      var LogText: string:= if HasLog then TFile.ReadAllText(LogFile) else '';
+      var Rt: TArray<TDLBRuntimeLine>:= if HasLog then RuntimeLabels(LogText) else nil;
+      var St: TArray<string>:= StaticLabels(TFile.ReadAllText(F));
+      if (Length(St) = 0) and (Length(Rt) = 0) then Rt:= ExitContract(LogText);
+      var L: TArray<TDLPLabel>:= Merge(St, Rt, HasLog);
       if Length(L) = 0 then Inc(Result.Empty);
       Inc(Result.Labels, Length(L));
       var Head: string:= '# ' + Key + #9'static+runtime labels; seed log: ' + (if HasLog then LogFile else '(none)') + #13#10;

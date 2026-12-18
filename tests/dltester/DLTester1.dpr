@@ -38,6 +38,7 @@ uses
   DLT.Results in 'common\DLT.Results.pas',
   DLT.Progress in 'common\DLT.Progress.pas',
   DLT.RunLogger in 'common\DLT.RunLogger.pas',
+  DLT.NameFilter in 'common\DLT.NameFilter.pas',
   { ---- areas: one line per area manifest (INT adds a new area) ---- }
   DLT.Area.SelfTest in 'areas\selftest\DLT.Area.SelfTest.pas',
   DLT.Area.Ported in 'areas\ported\DLT.Area.Ported.pas',
@@ -309,6 +310,7 @@ begin
   try
     TDLTemp.BeginRun;
     TDUnitX.CheckCommandLine;
+    TDLNameFilter.Install;  { --run names select whole segments, not a name prefix (DLT.NameFilter) }
     Runner:= TDUnitX.CreateRunner;
     Runner.UseRTTI:= True;
     Runner.FailsOnNoAsserts:= True;
