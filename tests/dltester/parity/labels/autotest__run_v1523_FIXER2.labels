@@ -1,0 +1,22 @@
+A: the fixture compiles before the fix	static+runtime	1	
+A: the fixed unit compiles	static+runtime	1	
+A: three plain statements become three lines in one pass	static+runtime	1	
+A: `if C then begin A; B; end;` is laid out as a block in one pass	static+runtime	1	
+A: a three-statement block is laid out the same way	static+runtime	1	
+A: a `;` inside a string literal is not a statement end; the trailing comment stays on the last line	static+runtime	1	
+A: an if-else statement followed by another statement is split after the else arm	static+runtime	1	
+A: `if C then A else begin B; C; end;` puts else / begin on their own lines (the SLZ-S07 shape)	static+runtime	1	
+A: a line that opens with `else begin` is laid out the same way	static+runtime	1	
+A decline: a try/finally line is left as written	static+runtime	1	
+A: one pass leaves only the declined try/finally line flagged	static+runtime	1	
+B: the fixture compiles before the fix	static+runtime	1	
+B: the fixed unit compiles	static+runtime	1	
+B: literal needle, member haystack (> 0) -> Contains	static+runtime	1	
+B: literal needle, member haystack (= 0) -> not Contains	static+runtime	1	
+B: literal needle, LowerCase(..) haystack -> Contains	static+runtime	1	
+B: char literal needle, string haystack -> Contains	static+runtime	1	
+B: literal needle, <> 0 -> Contains	static+runtime	1	
+B decline: a variable needle is left as written (Pos('', S) = 0 but Contains('') is True)	static+runtime	1	
+B decline: an empty literal needle is left as written	static+runtime	1	
+B decline: an unproven haystack (Copy) is left as written	static+runtime	1	
+B: the declined sites are still reported (3)	static+runtime	1	

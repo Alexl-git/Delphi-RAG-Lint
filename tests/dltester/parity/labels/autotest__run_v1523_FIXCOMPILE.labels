@@ -1,0 +1,14 @@
+A: the fixture compiles before the fix	static+runtime	1	
+A: the fixed generic unit compiles	static+runtime	1	
+A: the generic-typed method-call arms are left as written	static+runtime	1	
+A control: the Integer target in the same generic routine is still rewritten	static+runtime	1	
+B: the fixture compiles before the fix	static+runtime	1	
+B: the fixed array unit compiles (no E2010, no F2084)	static+runtime	1	
+B: no array-concatenation arm became an if-expression	static+runtime	1	
+B control: the Integer assignment in the same routine is still rewritten	static+runtime	1	
+C: the fixture compiles before the fix	static+runtime	1	
+C: the fixed TTSNode unit compiles (no E2015)	static+runtime	1	
+C: every TTSNode comparison is left as written	static+runtime	1	
+C control: the Integer comparison is still rewritten	static+runtime	1	
+C control: the enum comparison is still rewritten	static+runtime	1	
+D: no doubled grouping pair ((A <> B))	static+runtime	1	

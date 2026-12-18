@@ -15,6 +15,6 @@ run_v152_INITAPI_order.ps1	DLT.T4e9.InitapiOrder	14
 run_v152_PLUGCTX_menu.ps1	DLT.T4e9.PlugctxMenu	20
 run_v152_PLUGUI.ps1	DLT.T4e9.Plugui	8
 run_v152_REPPROG.ps1	DLT.T4e9.Repprog	11
-run_v1523_FIXCOMPILE.ps1	DLT.T4e9.Fixcompile	14
-run_v1523_FIXER2.ps1	DLT.T4e9.Fixer2	22
-run_v1523_FIXER2B.ps1	DLT.T4e9.Fixer2b	22
+run_v1523_FIXCOMPILE.ps1 -> DLT.T4e9.Fixcompile   (14 checks, one test case each) DELETED 1.70 TESTCONVBS (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 4 of 14 checks)
+run_v1523_FIXER2.ps1 -> DLT.T4e9.Fixer2   (22 checks, one test case each) DELETED 1.70 TESTCONVBS (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 14 of 22 checks)
+run_v1523_FIXER2B.ps1 -> DLT.T4e9.Fixer2b   (22 checks, one test case each) DELETED 1.70 TESTCONVBS (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 14 of 22 checks)
