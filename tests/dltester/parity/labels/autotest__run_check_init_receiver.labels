@@ -1,0 +1,9 @@
+index <*> (exit 0)	static+runtime	2	
+<*>	static	1	SKIP-ARM not printed in the seed run
+<*>: <*> exact	static+runtime	22	
+<*>: exit <*>	static+runtime	22	
+<*>: byte-identical JSON on a second run	static+runtime	22	
+<*>: CLI check-init --json equals the driver	static+runtime	22	
+<*>: CLI exit equals the driver	static+runtime	22	
+comparator control: a flipped verdict is reported	static+runtime	1	
+comparator control: a missing receiver-unproven is reported	static+runtime	1	

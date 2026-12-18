@@ -1,0 +1,18 @@
+fixture indexed	static+runtime	1	
+class constructor Create is kind=constructor	static+runtime	1	
+class constructor Create is_class_method=True	static+runtime	1	
+class destructor Destroy is kind=destructor	static+runtime	1	
+class destructor Destroy is_class_method=True	static+runtime	1	
+class routine <*> is kind=method	static+runtime	3	
+class routine <*> is_class_method=True	static+runtime	3	
+constructor CreateInst is kind=constructor	static+runtime	1	
+constructor CreateInst is_class_method=False	static+runtime	1	
+destructor DestroyInst is kind=destructor	static+runtime	1	
+destructor DestroyInst is_class_method=False	static+runtime	1	
+procedure Plain is_class_method=False	static+runtime	1	
+outline json: class ctor is_class_method=True	static+runtime	1	
+outline json: instance ctor is_class_method=False	static+runtime	1	
+outline text: class ctor row tagged [class]	static+runtime	1	
+outline text: instance ctor row NOT tagged [class]	static+runtime	1	
+hover: class ctor kind is "class constructor"	static+runtime	1	
+hover: instance ctor kind is "constructor"	static+runtime	1	

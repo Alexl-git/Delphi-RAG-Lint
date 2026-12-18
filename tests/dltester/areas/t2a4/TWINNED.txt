@@ -5,6 +5,13 @@ run_cli_error_reason.ps1 -> DLT.T2a4.CliErrorReason
 run_cli_exit_unknown.ps1 -> DLT.T2a4.CliExitUnknown
 run_cli_note_once_guard.ps1 -> DLT.T2a4.CliNoteOnceGuard
 run_cli_ux_1316.ps1 -> DLT.T2a4.CliUx1316 DELETED 1.70 TESTCONVZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 8 of 10)
+run_class_method_flag.ps1	TWINNED	TDLT2a4ClassMethodFlagTest DELETED 1.70 TESTCONVY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 22 of 22)
+run_classref_kind.ps1	TWINNED	TDLT2a4ClassrefKindTest DELETED 1.70 TESTCONVY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 13 of 13)
+run_classref_type_use.ps1	TWINNED	TDLT2a4ClassrefTypeUseTest DELETED 1.70 TESTCONVY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 9 of 9)
+run_cli_error_reason.ps1	TWINNED	TDLT2a4CliErrorReasonTest DELETED 1.70 TESTCONVY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 16 of 17)
+run_cli_exit_unknown.ps1	TWINNED	TDLT2a4CliExitUnknownTest DELETED 1.70 TESTCONVY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 3)
+run_cli_note_once_guard.ps1	TWINNED	TDLT2a4CliNoteOnceGuardTest DELETED 1.70 TESTCONVY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 3)
+run_cli_ux_1316.ps1 -> DLT.T2a4.CliUx1316
 run_cli141_followups.ps1 -> DLT.T2a4.Cli141Followups (part-only (superseded by the full twin of its T4fs area): SERVE-ALLDBS, 3 of 16 checks, not covered here (superseded by the full twin of its T4fs area) -- serve reads stdin) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_clone_anchor_stability.ps1 -> DLT.T2a4.CloneAnchorStability DELETED 1.70 TESTCONVZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 1 of 2)
 run_closure_mainsource.ps1 -> DLT.T2a4.ClosureMainsource

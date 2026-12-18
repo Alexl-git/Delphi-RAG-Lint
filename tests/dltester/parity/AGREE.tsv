@@ -1076,3 +1076,15 @@ autotest__run_doc_fact_wrap_readers	e8ec05f98	PASS	PASS	exe
 autotest__run_doc_facts_ignore_comment_prose	e8ec05f98	PASS	PASS	exe
 autotest__run_doc_exception_rtl_callee	e8ec05f98	PASS	PASS	exe
 autotest__run_doc_fact_line_length_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_classref_kind	e8ec05f98	PASS	PASS	exe
+autotest__run_classref_type_use	e8ec05f98	PASS	PASS	exe
+autotest__run_cli_error_reason	e8ec05f98	PASS	PASS	exe
+autotest__run_cli_exit_unknown	e8ec05f98	PASS	PASS	exe
+autotest__run_cli_note_once_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_check_init_roots	e8ec05f98	PASS	PASS	exe
+autotest__run_check_init_surface	e8ec05f98	PASS	PASS	exe
+autotest__run_circular_uses_detail	e8ec05f98	PASS	PASS	exe
+autotest__run_circular_uses_message	e8ec05f98	PASS	PASS	exe
+autotest__run_class_method_flag	e8ec05f98	PASS	PASS	exe
+autotest__run_check_init_receiver	c5e0c09b0	PASS	PASS	exe
+autotest__run_check_init_verdicts	c5e0c09b0	PASS	PASS	exe

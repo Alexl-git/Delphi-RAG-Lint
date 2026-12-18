@@ -1,0 +1,9 @@
+index exits 0	static+runtime	1	
+TU-CROSS 3 type_use refs of TItemClass	static+runtime	1	
+TU-CROSS all bind to CrBase.TItemClass (classref)	static+runtime	1	
+TU-LOCAL TLocalClass binds to CrUser.TLocalClass	static+runtime	1	
+NEG-SCOPE TOtherClass (unit not used) stays unresolved	static+runtime	1	
+POS-CLASS TItemA type_use binds to CrBase.TItemA	static+runtime	1	
+POS-CTOR TItemA.Create binds with an edge	static+runtime	1	
+CTOR-VAR C.Create (C: TItemClass) binds to TItemA.Create	static+runtime	1	
+CTOR-IDX ItemClasses[I].Create (array of TItemClass) binds to TItemA.Create	static+runtime	1	

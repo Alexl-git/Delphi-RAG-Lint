@@ -1,0 +1,11 @@
+index <*> (exit 0)	static+runtime	9	
+<*>	static	1	SKIP-ARM not printed in the seed run
+<*>: <*> exact	static+runtime	23	
+<*>: exit <*>	static+runtime	23	
+<*>: byte-identical JSON on a second run	static+runtime	23	
+<*>: CLI check-init --json equals the driver	static+runtime	23	
+<*>: CLI exit equals the driver	static+runtime	23	
+positive control: init-order-hazard fires on solve-initorder	static+runtime	1	
+positive control: <*>:<*> is MAY-BE-UNSET with writer-later-unit	static+runtime	1	
+twin: init-order-hazard is silent on solve-initorder-swapped	static+runtime	1	
+comparator control: a flipped verdict is reported	static+runtime	1	

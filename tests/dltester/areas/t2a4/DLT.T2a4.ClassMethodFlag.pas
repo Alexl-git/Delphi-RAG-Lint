@@ -2,7 +2,7 @@ unit DLT.T2a4.ClassMethodFlag;
 
 /// <summary>The index tells a CLASS constructor / destructor (and every other `class` routine) from an instance
 /// one: symbols.kind and is_class_method via `query --json`, `outline` (json and text) and `hover`.</summary>
-/// <remarks>Twin of tests\autotest\run_class_method_flag.ps1 (21 checks -> 21 tests, same expectations; the
+/// <remarks>Twin of tests\autotest\run_class_method_flag.ps1 (22 checks -> 22 tests (the fixture-indexed check is its own test FixtureIndexed), same expectations; the
 /// per-routine loops of cases B become [TestCase] rows). Category t2a4.</remarks>
 
 interface
@@ -32,6 +32,8 @@ type
     [SetupFixture] procedure SetupFixture;
     /// <summary>Drops the scratch folder and the parsed documents.</summary>
     [TearDownFixture] procedure TearDownFixture;
+    /// <summary>A0: the fixture unit was indexed (the .sqlite exists).</summary>
+    [Test] procedure FixtureIndexed;
     /// <summary>A1: class constructor Create is kind=constructor.</summary>
     [Test] procedure ClassCtorKind;
     /// <summary>A2: class constructor Create is_class_method=True.</summary>
@@ -136,6 +138,10 @@ begin
     'class operator TVec.Add(const A, B: TVec): TVec;', 'begin', '  Result.X := A.X + B.X;', 'end;', '', 'end.']);
   FDb:= TPath.Combine(FWork, 'clsctor.sqlite');
   TDLEngine.Run(['index', FUnit, '--db', FDb], FWork);
+end;
+
+procedure TDLT2a4ClassMethodFlagTest.FixtureIndexed;
+begin
   Assert.IsTrue(TFile.Exists(FDb), 'fixture indexed');
 end;
 

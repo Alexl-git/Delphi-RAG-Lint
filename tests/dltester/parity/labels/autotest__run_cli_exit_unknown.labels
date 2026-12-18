@@ -1,0 +1,3 @@
+control: --version exits 0	static+runtime	1	
+unknown verb exits 2 with "unknown command"	static+runtime	1	
+unknown flag exits 3 with FATAL on stderr	static+runtime	1	

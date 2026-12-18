@@ -1,0 +1,8 @@
+index exits 0	static+runtime	1	
+two TFormClass declarations indexed	static+runtime	1	
+<*> <*> kind=classref	static+runtime	2	
+<*> signature 'class of TForm'	static+runtime	2	
+<*> heritage 'TForm'	static+runtime	2	
+<*> CR-ANC one ordinal-0 ancestor TForm	static+runtime	2	
+CR-NOCLASS zero kind=class rows named TFormClass	static+runtime	1	
+NEG-<*> stays kind=class	static+runtime	2	

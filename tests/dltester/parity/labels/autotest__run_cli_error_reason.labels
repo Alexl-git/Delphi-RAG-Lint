@@ -1,0 +1,17 @@
+control: --version exits 0, no error[ token, no error object	static+runtime	1	
+unknown verb, text: exit 2, error[unknown-verb]: first token	static+runtime	1	
+unknown verb, --json: exit 2, JSON error=unknown-verb verb=..., stdout empty	static+runtime	1	
+unknown flag, text: exit 3, error[unknown-flag]: first token	static+runtime	1	
+unknown flag, --json: exit 3, JSON error=unknown-flag flag=..., stdout empty	static+runtime	1	
+control: menu-tree on a fresh index exits 0, no reason	static+runtime	1	
+stale index, text: exit 3, error[stale-index]: first token	static+runtime	1	
+stale index, --json: exit 3, JSON error=stale-index, stdout empty	static+runtime	1	
+control: ask on a fresh index exits 0, no error[ token	static+runtime	1	
+control: compare on a fresh index exits 0, no error[ token	static+runtime	1	
+ask stale, text: exit 3, an error[stale-index]: line	static+runtime	1	
+ask stale: the ask-report: prose still comes first (IDE prefix contract)	static+runtime	1	
+ask stale: stdout stays empty	static+runtime	1	
+compare stale, text: exit 3, an error[stale-index]: line	static+runtime	1	
+compare stale, --format json: exit 3, stderr JSON error=stale-index	static+runtime	1	
+compare stale, --format json: the compare/1 envelope still parses on stdout	static+runtime	1	
+control: compare usage refusal (exit 2) has no error[stale-index]	static+runtime	1	

@@ -1,0 +1,24 @@
+c1 roots-order chain C,B,A,D + program block, reliable (got 'CHAIN|RootsOrder.dpr|0||initialization of OrdC;initialization of OrdB;initialization of OrdA;initialization of OrdD;program block of RootsOrder.dpr')	runtime	1	
+c2 init-order-hazard: OrdB initializes after OrdC, as the chain says	runtime	1	
+c2 init-order-hazard: OrdA initializes after OrdB, as the chain says	runtime	1	
+c2 CONTROL: no hazard row for OrdD (rows: 2, OrdD: 0)	runtime	1	
+c3 roots-conditional chain is unreliable at CndX.pas (got 'CHAIN|RootsCond.dpr|1|CndX.pas:6|initialization of CndY;initialization of CndW;initialization of CndX;program block of RootsCond.dpr')	runtime	1	
+c4 CONTROL: no ordered root is escaped (roots: 11, escaped: )	runtime	1	
+c5 EscForm.TEscMainForm.BtnGoClick -> dfm-event (got dfm-event)	runtime	1	
+c5 EscUnit.TEscPub.PubMethod -> published (got published)	runtime	1	
+c5 EscUnit.TEscMsg.WMNull -> message-handler (got message-handler)	runtime	1	
+c5 EscUnit.TEscJob.Run -> interface-method (got interface-method)	runtime	1	
+c5 EscUnit.EscAddrProc -> address-taken (got address-taken)	runtime	1	
+c5 EscUnit.TEscHolder.HandlerEvt -> address-taken (got address-taken)	runtime	1	
+c5 EscUnit.EscExported -> exported (got exported)	runtime	1	
+c5 EscUnit.TEscThread.Execute -> thread-execute (got thread-execute)	runtime	1	
+c5 EscUnit.TEscCls.CreateCls -> class-ctor-dtor (got class-ctor-dtor)	runtime	1	
+c5 EscUnit.EscOrphan -> zero-callers (got zero-callers)	runtime	1	
+c5 EscUnit.finalization -> finalization (got finalization)	runtime	1	
+c6 CONTROL EscUnit.EscPlain -> none (got none)	runtime	1	
+c6 CONTROL EscUnit.EscDriver -> none (got none)	runtime	1	
+c6 CONTROL EscUnit.TEscChild.DoIt -> none (got none)	runtime	1	
+c6 CONTROL EscUnit.TEscBase.DoIt -> none (got none)	runtime	1	
+c6 CONTROL EscUnit.EscValue -> none (got none)	runtime	1	
+c6 CONTROL EscUnit.TEscHolder.GetCount -> none (got none)	runtime	1	
+c7 EscUnit.NoSuchRoutine -> <missing> (got <missing>)	runtime	1	
