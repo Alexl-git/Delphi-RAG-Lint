@@ -266,6 +266,7 @@ uses
   DLT.Area.V169tworesolve in 'areas\v169tworesolve\DLT.Area.V169tworesolve.pas',
   DLT.Area.V170exta in 'areas\v170exta\DLT.Area.V170exta.pas',
   DLT.Area.V170extb in 'areas\v170extb\DLT.Area.V170extb.pas',
+  DLT.Area.V170fp170 in 'areas\v170fp170\DLT.Area.V170fp170.pas',
   DLT.Area.V169extfp in 'areas\v169extfp\DLT.Area.V169extfp.pas',
   DLT.Area.V169rulestail in 'areas\v169rulestail\DLT.Area.V169rulestail.pas',
   DLT.Area.V169renamefix in 'areas\v169renamefix\DLT.Area.V169renamefix.pas',

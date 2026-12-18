@@ -844,6 +844,8 @@ begin
         + 'public, or publish a non-generic wrapper', [KIND_GEN_METHOD, C.Name, M.Text, M.Text]));
       Inc(J, 2);
     end
+    else if MatchStr(W, ['procedure', 'function', 'constructor', 'destructor']) and (Tok(J + 1).Kind = rtIdent) then
+      Inc(J, 2) { FP170: the method NAME is no section keyword (a method named Published opened no section) }
     else if W = 'record' then J:= SkipBody(J)
     else if (W = 'object') and not IsIdent(J - 1, 'of') then J:= SkipBody(J)
     else if OpensNestedType(J) then J:= SkipBody(J)
