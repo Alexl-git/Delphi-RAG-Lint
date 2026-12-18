@@ -1,0 +1,5 @@
+autotest__run_v160_fp_orm3	<*> (fires exactly on the TP lines)	TDLT2n1FpOrm3Test.N5FpOrm3Check	exe	check-for-check
+autotest__run_v160_fp_orm3	shape 3 scratch index built	TDLT2n1FpOrm3Test.N5FpOrm3Check	exe	check-for-check
+autotest__run_v160_fp_orm3	TPTableDiff (^TTableDiff, which names the uncompared TRecDiff) is reported and NOT called identical	TDLT2n1FpOrm3Test.N5FpOrm3Check	exe	check-for-check
+autotest__run_v160_fp_orm3	CONTROL: TPPlainArr (^TPlainArr, builtin element type) still says identical	TDLT2n1FpOrm3Test.N5FpOrm3Check	exe	check-for-check
+autotest__run_v160_fp_orm3	TTableDiff (names TRecDiff directly, another body per unit) says DECLARATIONS DIFFER since 1.69 EXT-FP	TDLT2n1FpOrm3Test.N5FpOrm3Check	exe	check-for-check

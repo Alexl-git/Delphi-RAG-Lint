@@ -1,0 +1,9 @@
+# autotest__run_missing_uses_memo	static+runtime labels; seed log: C:\TEMP\b170t\log\tests__autotest__run_missing_uses_memo.ps1.log
+PRECONDITION: the fixture binds refs	static+runtime	1	
+the profile prints the memo counters	static+runtime	1	
+lookups were made (the bound-ref path ran)	static+runtime	1	
+store reads < lookups (shared across files)	static+runtime	1	
+store reads <= distinct bound symbols (one per symbol per run)	static+runtime	1	
+findings: 10 blanked units x <*> names	static+runtime	1	
+NEG: only the blanked units fire	static+runtime	1	
+uU00 lost uD03 -> F3_0 names uD03	static+runtime	1	

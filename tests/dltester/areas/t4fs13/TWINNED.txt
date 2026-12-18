@@ -1,6 +1,6 @@
 run_v152_UNWITH_rows	TWINNED
 run_rf_lint_false_positives	TWINNED
-run_redundant_cast_multi_library	TWINNED
+run_redundant_cast_multi_library.ps1	TWINNED	DLT.T4fs13.RedundantCastMultiLibrary 13 tests DELETED 1.70 TESTCONVH (exe-mode AGREE PASS/PASS, same engine; stub-engine RED in the twin; RED rows present)
 run_typeat_index_first	TWINNED
 run_v1523_workdir_cleanup	TWINNED
 run_proptree_progress.ps1	TWINNED	DLT.T4fs13.ProptreeProgress	38 tests DELETED 1.70 TESTCONVB (exe-mode AGREE PASS/PASS, same engine; twin 38 tests 38 checks, stub engine fails 30 of 38 and so does the runner; RED rows present)

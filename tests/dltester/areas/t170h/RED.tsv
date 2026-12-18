@@ -1,0 +1,2 @@
+TDLT170hMissingUsesMemoTest.T1MissingUsesMemoCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: FATAL: the fixture index produced no DB (8 of 8 cases of the fixture red)
+TDLT170hMcpReadonlyDbGuardTest.T1McpReadonlyCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Cannot create file ro.sqlite, the stub indexed nothing (11 of 11 cases of the fixture red)

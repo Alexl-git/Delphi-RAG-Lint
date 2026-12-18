@@ -203,6 +203,7 @@ uses
   DLT.Area.T170d in 'areas\t170d\DLT.Area.T170d.pas',
   DLT.Area.T4fs9 in 'areas\t4fs9\DLT.Area.T4fs9.pas',
   DLT.Area.T4fs11 in 'areas\t4fs11\DLT.Area.T4fs11.pas',
+  DLT.Area.T170h in 'areas\t170h\DLT.Area.T170h.pas',
   DLT.Area.Parity in 'areas\parity\DLT.Area.Parity.pas',
   DLT.Area.Libmig in 'areas\libmig\DLT.Area.Libmig.pas',
   DLT.Area.T170a in 'areas\t170a\DLT.Area.T170a.pas',

@@ -1,0 +1,3 @@
+DTEST 1.70 TESTCONVH: twins of the m-z runners ranked 37-48 by duration, under the parity gate. Area t170h.
+run_missing_uses_memo.ps1	TWINNED	DLT.T170h.MissingUsesMemo 8 tests DELETED 1.70 TESTCONVH (exe-mode AGREE PASS/PASS, same engine; stub-engine RED in the twin; RED rows present)
+run_mcp_readonly_db_guard.ps1	TWINNED	DLT.T170h.McpReadonlyDbGuard 11 tests DELETED 1.70 TESTCONVH (exe-mode AGREE PASS/PASS, same engine; stub-engine RED in the twin; RED rows present)
