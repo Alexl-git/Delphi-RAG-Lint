@@ -1,0 +1,91 @@
+unit uRange;
+
+interface
+
+type
+  TToken = record
+    Text: string;
+    Quoted: Boolean;
+  end;
+
+function StartsWithWords(const pTokens: TArray<TToken>; const pWords: string): Boolean;
+function Mirrored(const pTokens: TArray<TToken>; const pWords: string): Boolean;
+function NoGuard(const pTokens: TArray<TToken>; const pWords: string): Boolean;
+function WrongWay(const pTokens: TArray<TToken>; const pWords: string): Boolean;
+function Rewritten(const pTokens: TArray<TToken>; const pWords, pMore: string): Boolean;
+
+implementation
+
+uses
+  System.SysUtils;
+
+function StartsWithWords(const pTokens: TArray<TToken>; const pWords: string): Boolean;
+var
+  Parts: TArray<string>;
+  I: Integer;
+begin
+  Parts := pWords.Split([' ']);
+  if Length(pTokens) < Length(Parts) then
+    Exit(False);
+  for I := 0 to High(Parts) do  // G1
+    if pTokens[I].Quoted or not SameText(pTokens[I].Text, Parts[I]) then  // G1
+      Exit(False);
+  Result := True;
+end;
+
+function Mirrored(const pTokens: TArray<TToken>; const pWords: string): Boolean;
+var
+  Parts: TArray<string>;
+  I: Integer;
+begin
+  Parts := pWords.Split([' ']);
+  if Length(Parts) > Length(pTokens) then
+    Exit(False);
+  for I := 0 to High(Parts) do  // G2
+    if pTokens[I].Quoted or not SameText(pTokens[I].Text, Parts[I]) then  // G2
+      Exit(False);
+  Result := True;
+end;
+
+function NoGuard(const pTokens: TArray<TToken>; const pWords: string): Boolean;
+var
+  Parts: TArray<string>;
+  I: Integer;
+begin
+  Parts := pWords.Split([' ']);
+  for I := 0 to High(Parts) do  // C1
+    if pTokens[I].Quoted or not SameText(pTokens[I].Text, Parts[I]) then  // C1
+      Exit(False);
+  Result := True;
+end;
+
+function WrongWay(const pTokens: TArray<TToken>; const pWords: string): Boolean;
+var
+  Parts: TArray<string>;
+  I: Integer;
+begin
+  Parts := pWords.Split([' ']);
+  if Length(pTokens) > Length(Parts) then
+    Exit(False);
+  for I := 0 to High(Parts) do  // C2
+    if pTokens[I].Quoted or not SameText(pTokens[I].Text, Parts[I]) then  // C2
+      Exit(False);
+  Result := True;
+end;
+
+function Rewritten(const pTokens: TArray<TToken>; const pWords, pMore: string): Boolean;
+var
+  Parts: TArray<string>;
+  I: Integer;
+begin
+  Parts := pWords.Split([' ']);
+  if Length(pTokens) < Length(Parts) then
+    Exit(False);
+  Parts := pMore.Split([' ']);
+  for I := 0 to High(Parts) do  // C3
+    if pTokens[I].Quoted or not SameText(pTokens[I].Text, Parts[I]) then  // C3
+      Exit(False);
+  Result := True;
+end;
+
+end.

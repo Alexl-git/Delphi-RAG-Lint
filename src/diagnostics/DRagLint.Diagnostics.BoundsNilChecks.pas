@@ -7486,8 +7486,9 @@ begin
 end;
 
 { Statement S (an earlier one of a list around the access) makes Length(A) >= Length(B):
-  `if Length(A) < Length(B) then SetLength(A, Length(B))`, or `if not Same then Exit` after
-  `Same := Length(A) = Length(B)`. }
+  `if Length(A) < Length(B) then SetLength(A, Length(B))`, `if Length(A) < Length(B) then Exit`
+  (1.70 RANGEFP: any condition whose failure says Length(A) >= Length(B), then a leave), or
+  `if not Same then Exit` after `Same := Length(A) = Length(B)`. }
 function TBnRun.EnsuresLength(const S: TTSNode; const A, B: string): Boolean;
 var
   W, ThenN: TTSNode;
@@ -7503,6 +7504,7 @@ begin
   T:= TRegEx.Replace(TightText(Txt(ThenN)), ';$', '');
   if T = 'setlength(' + A + ',' + LB + ')' then
     Exit(MatchStr(Cond, [LB + '>' + LA, LA + '<' + LB, LA + '<>' + LB, LB + '<>' + LA]));
+  if IsLeaveStmt(ThenN) and LengthCond(S.ChildByField('condition'), True, A, B) then Exit(True);
   M:= TRegEx.Match(Cond, '^not\(?(\w+)\)?$');
   if (not M.Success) or not IsLeaveStmt(ThenN) then Exit;
   X:= M.Groups[1].Value;
