@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "0.86.0-alpha",
   "summary": "Prints the file-scoped symbol outline for one Pascal unit",
-  "intro": "Read this when you want a unit symbol list outside the IDE, or want to see what feeds the Structure tree. Give it a .pas file and it prints that file symbol outline as text or JSON.",
+  "intro": "Read this when you want a unit symbol list outside the IDE, or want to see what feeds the Structure tree. Give it a .pas file and it prints that file symbol outline as text or JSON. Since 1.70, while an index run is still writing the database (a --rebuild, a first index) and has not reached the unit yet, outline parses the file itself and says so on stderr, so the Structure panel is never left empty.",
   "wikiPage": "outline",
   "surfaces": [
     {
@@ -61,9 +61,9 @@
     }
   ],
   "verified": {
-    "date": "2026-11-01",
+    "date": "2026-12-18",
     "by": "ENGINE",
-    "build": "1.39.2-alpha",
-    "surfaceHash": "e918ed55cdbef432d18cd5bc032f386c610abe266fb469763a97f3ebfaae811c"
+    "build": "1.70.0-alpha",
+    "surfaceHash": "5a5ef4b97767b5eb37337dfcd31ac29adb739e786c26d32fe5f3e7cf16c82d6e"
   }
 }

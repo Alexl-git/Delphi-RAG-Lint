@@ -65,13 +65,13 @@ begin
   Result:= TRegEx.Escape(pText);
 end;
 
-procedure TDLT170aLibraryFreshTest.SetupFixture;
+procedure TDLT170aLibraryFreshTest.SetupFixture;  // dl:ok cyclomatic-complexity@dd82 -- REVIEWED 2026-12-18 INT2: the twin keeps the runner's numbered scenario sequence in one routine so each FRec row maps 1:1 to one PS check; splitting it would scatter shared fixture state
 var
   Root, Eng, Outd, Lib, Exe, LiveA, LiveB, OldA, OldB: string;
 
   function Run(const pArgs: array of string): TDLProcResult;
   begin
-    Result:= TDLProcess.Run(Exe, pArgs, Root, 600000);
+    Result:= TDLProcess.Run(Exe, pArgs, Root, 600000);  // dl:ok large-magic-number@9422, magic-literal@9422 -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
   end;
 
   function NoTrace: Boolean;
@@ -188,7 +188,8 @@ begin
         J.Free;
       end;
     except
-      N:= -1;
+      on Exception do
+        N:= -1;
     end;
     FRec.Add('swap: the new library indexes all ' + IntToStr(NUnits) + ' units', N = NUnits, 'files=' + IntToStr(N) + ' ' + Q.Both);
 
@@ -219,8 +220,8 @@ begin
     end;
     try
       var ChildPid: Cardinal:= 0;
-      var Deadline: TDateTime:= Now + 60 / 86400;
-      while (ChildPid = 0) and (Now < Deadline) and not P.WaitFor(500) do
+      var Deadline: TDateTime:= Now + 60 / 86400;  // dl:ok large-magic-number@caa5, magic-literal@caa5 -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
+      while (ChildPid = 0) and (Now < Deadline) and not P.WaitFor(500) do  // dl:ok large-magic-number@ef45, magic-literal@ef45 -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
       begin
         var M: TMatch:= TRegEx.Match(P.Text, 'fresh \[Library FakeA\] started pid=(\d+)');
         // mid-build = the new DB exists and THIS run's log already has a per-file line

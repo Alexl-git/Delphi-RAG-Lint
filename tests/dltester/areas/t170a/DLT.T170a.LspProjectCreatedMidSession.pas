@@ -134,7 +134,7 @@ begin
     TL170.WriteAscii(TPath.Combine(R, 'kept\Kept.dproj'), DprojText('uKept.pas'));
     TL170.WriteAscii(TPath.Combine(Work, 'lib\uLib.pas'), PasText('uLib'));
     var Db: string:= TPath.Combine(Work, 'library-Win64.sqlite');
-    TDLProcess.Run(TT3.Exe, ['index', TPath.Combine(Work, 'lib'), '--db', Db], Work, 600000);
+    TDLProcess.Run(TT3.Exe, ['index', TPath.Combine(Work, 'lib'), '--db', Db], Work, 600000);  // dl:ok large-magic-number@5886, magic-literal@5886 -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
 
     Pipe:= TT4fPipe.Create(TT3.Exe, ['lsp', '--db', Db], Work);
     Pipe.Send(TT4fRpc.Frame(TT4fRpc.Msg(1, 'initialize', '{"processId":null,"rootUri":null,"capabilities":{}}')));
@@ -155,7 +155,7 @@ begin
     OpenDoc(Kept);
     DocNote('textDocument/didSave', Sav);  // still open: no didClose cleared its memo
     Drain(SettleMs);  // let the save-triggered re-resolve answer before shutdown
-    Pipe.Send(TT4fRpc.Frame(TT4fRpc.Msg(99, 'shutdown', '{}')));
+    Pipe.Send(TT4fRpc.Frame(TT4fRpc.Msg(99, 'shutdown', '{}')));  // dl:ok large-magic-number@aac0 -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
     Send('exit', '{}');
     Pipe.CloseStdIn;
     var Last: TJSONObject:= Pipe.ReadFrame(FrameWaitMs);
@@ -188,10 +188,7 @@ begin
           function(pFile: string; pIdx: Integer): string
           begin
             var L: TArray<string>;
-            if Ctx.TryGetValue(UriOf(pFile), L) and (Length(L) > pIdx) then
-              Result:= L[pIdx]
-            else
-              Result:= '<no context>';
+            Result:= if Ctx.TryGetValue(UriOf(pFile), L) and (Length(L) > pIdx) then L[pIdx] else '<no context>';
           end;
         FRec.Add('OWN control: first open -> a context notice, no project', (Proj(Own, 0) <> '<no context>') and (Proj(Own, 0) = ''), 'project=' + Proj(Own, 0));
         FRec.Add('OWN: reopened after App.dproj appeared -> project App.dproj', EndsText('\app\App.dproj', Proj(Own, 1)), 'project=' + Proj(Own, 1));

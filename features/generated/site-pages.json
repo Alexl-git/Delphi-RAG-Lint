@@ -148,7 +148,7 @@
     "version": "1.55.0-alpha"
   },
   "features/conditional-index.md": {
-    "hash": "97feae78aec590e832a4b4901c3e7c44fa244f870dbe1a775aae8903206ea741",
+    "hash": "7f3bb262f3cd8c68e09f033019882b0805c46e0797714f670e00c6305f92e73b",
     "version": "1.70.0-alpha"
   },
   "features/context.md": {
@@ -356,7 +356,7 @@
     "version": "1.70.0-alpha"
   },
   "features/drag-lint-options.md": {
-    "hash": "e80f8e48773d95491918e7bac58a7bfba040474e2764a21a3707e818ac23589a",
+    "hash": "eb6784868ea6f7b511daf2d97d512e6f2820fb89f12fcc372fe3b1d9d592166d",
     "version": "1.70.0-alpha"
   },
   "features/drag-lint-panel-dockable.md": {
@@ -448,8 +448,8 @@
     "version": "1.66.0-alpha"
   },
   "features/field-repository-calc-gen.md": {
-    "hash": "81413701fadf956172f8cf9a8125a2f8b0e711f407b19d81e7863fb95baeee41",
-    "version": "1.66.0-alpha"
+    "hash": "f5f45846a483480c0017adb281a1af59a88f91e536291be432f692d24e22e799",
+    "version": "1.70.0-alpha"
   },
   "features/field-repository-forms.md": {
     "hash": "47861ee3cb6891cd240406e75505d1f0857fdc79a71356b3d4fdf10e9441856f",
@@ -500,7 +500,7 @@
     "version": "1.64.0-alpha"
   },
   "features/fix-all-in-unit.md": {
-    "hash": "50c963ec5129fcbfc05bd7637ab3c4ffeb427e7f06479eb157bea265bcb274ba",
+    "hash": "fdf4ac33da0d5d24efea8e7a4de62a64cf8b451b76785119189f5b90a02cad5a",
     "version": "1.70.0-alpha"
   },
   "features/fix-all-reliability.md": {
@@ -508,7 +508,7 @@
     "version": "1.64.0-alpha"
   },
   "features/fix-it.md": {
-    "hash": "bac81ffb2b6264d901c043ab29a247d9597002fa1ea515bc95321895bc320df0",
+    "hash": "ee5f045be12d38380de019f268a4d4524848f58448c3e1dbe522b3e56f09cb2a",
     "version": "1.70.0-alpha"
   },
   "features/flow-out-arg-rules.md": {
@@ -588,8 +588,8 @@
     "version": "1.68.3-alpha"
   },
   "features/hover-at-cursor.md": {
-    "hash": "d0dbf08130816e888f72b304a53a24aafbaa54ff236cb6071f7029cef89cbc8d",
-    "version": "1.66.0-alpha"
+    "hash": "905e0e06550f7263dc1de013d5cc4278e182dbd9acf603745584518d350a4b5d",
+    "version": "1.70.0-alpha"
   },
   "features/ide-help-line.md": {
     "hash": "2f7d557df04ad3e0214d311205aa1dfd1ccf50dfe9e2b633c77419eae97411de",
@@ -704,7 +704,7 @@
     "version": "1.68.3-alpha"
   },
   "features/lint-rules.md": {
-    "hash": "f84abf6337a5a165ad7f5ce60d825ea5006e588cf4d474713844678179d35779",
+    "hash": "30e1dd06ea7acf126989d8cd85eb801fac62770b430e664a734416bc2792c122",
     "version": "1.70.0-alpha"
   },
   "features/lint-tree.md": {
@@ -804,8 +804,8 @@
     "version": "1.66.0-alpha"
   },
   "features/outline.md": {
-    "hash": "4af0a144caac18c46bf73cb18bf6c8e3ad43b420ce0d3497621ed9e15aa7ab6d",
-    "version": "1.55.0-alpha"
+    "hash": "699c10da42c8f0ff73ec110671eec79b23eb399addcfacab5c04056e46cfb5c1",
+    "version": "1.70.0-alpha"
   },
   "features/output-encoding.md": {
     "hash": "83d076ad92f483f796edb6d3f677fada55f4e38e3b22e71873f6be8999df8452",
@@ -1048,7 +1048,7 @@
     "version": "1.66.0-alpha"
   },
   "features/run-lint-all-full-report.md": {
-    "hash": "16932a79bb880e8eaf429c940809a9410db4cd33362e86215dc8fa5204b4b92c",
+    "hash": "e7fb6a6e48e61600104ae72165b2d6b7ee27bccea65b4b45cb155608d46f4901",
     "version": "1.70.0-alpha"
   },
   "features/safe-delete.md": {
@@ -1360,8 +1360,8 @@
     "version": "1.66.0-alpha"
   },
   "features/v152-index-possibly-out-of-range.md": {
-    "hash": "581083826696615fd2139d5fee0a7419c8caa335467af4c292ad98d924902c1f",
-    "version": "1.66.0-alpha"
+    "hash": "fee6aa6701c6e1aa525f8069289b31942de6f8c3e64c3d1fbe950e3a692010b6",
+    "version": "1.70.0-alpha"
   },
   "features/v152-per-rule-budget.md": {
     "hash": "8a7e06794b7471e3051453745960f6fab6448ae99d1545138691861b06c34d94",
@@ -1452,8 +1452,8 @@
     "version": "1.67.0-alpha"
   },
   "features/v167-rc-f3.md": {
-    "hash": "a09a3c3eca300a55995907f326ee34a50ac0cbe3e4b4fcd8d8afd1ae40efda7b",
-    "version": "1.67.0-alpha"
+    "hash": "f4cae0d6f41d1cf08be443124c032ec98a9354ce9230346946d121c5794c172c",
+    "version": "1.70.0-alpha"
   },
   "features/v167-rc-g4.md": {
     "hash": "7c62d5c228e523a21aea6e133daf6106414ae888ec10cb2cdaf20a4089a144d6",

@@ -23,6 +23,19 @@ left out (the IDE's Structure form reads it whole):
 * `--limit N` prints the first N rows and says how many matched -- on the last
   line in text, on stderr with `--format json` (the array stays the document).
 
+## While an index run is writing the database (1.70)
+
+When no index holds the file yet because an index run is writing one of the candidate
+databases right now (its `.indexing.lock` file exists -- a `--rebuild`'s file walk, a
+first index), `outline` parses the file itself instead of answering "no index contains",
+and stderr says so:
+
+```
+outline: <db> is being written by an index run and does not hold <file> yet -- outlined from the file
+```
+
+Before 1.70 the IDE Structure panel stayed empty until the next visit.
+
 ## How the database is resolved
 
 Without `--db`, `outline` resolves the same way

@@ -148,7 +148,7 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**630 rules. 161 have an auto-fix. 490 are on by default.** 480 are built-in checks; 150 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**631 rules. 161 have an auto-fix. 490 are on by default.** 481 are built-in checks; 150 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
@@ -160,7 +160,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | dependency-injection | 13 | - |
 | documentation | 9 | 6 |
 | field-repo | 11 | - |
-| firedac | 6 | 3 |
+| firedac | 7 | 3 |
 | metrics | 8 | - |
 | modernize | 8 | 5 |
 | naming | 16 | 10 |
@@ -174,7 +174,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | security | 60 | 2 |
 | structure | 36 | 17 |
 | ui | 1 | 1 |
-| **Total** | **630** | **161** |
+| **Total** | **631** | **161** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -252,7 +252,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 630 rules, 161 fixable; `rules` |  |
+| [Lint rules](rules) | 631 rules, 161 fixable; `rules` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock order inversion rule](v156-lock-order-rule) | `lint-all` |  |
@@ -551,7 +551,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [Field repository: adopt ORM regions](repo-adopt-regions) | `repo adopt-regions` |  |
 | [Field repository: describe a table's fields](repo-describe) | `repo describe` |  |
 | [Field repository: fields of a form in the IDE](field-repository-forms) | drag-lint > Field Repository > Read Field Info from Dataset; drag-lint > Field Repository > Read Field Info from All Datasets on Form; drag-lint > Field Repository > Write Field Info into Dataset...; drag-lint > Field Repository > Copy Grid Columns to Grid...; drag-lint > Field Repository > Read from Grid or Layout; drag-lint > Field Repository > Read from All Grids on This Form; drag-lint > Field Repository > Write to Grid or Layout...; drag-lint > Field Repository > Generate Calculated-Field Handlers...; drag-lint > Field Repository > Generate Grid Column Events...; drag-lint > Field Repository > Lookup Sources of This Form... |  |
-| [Field repository: generated calc fields](field-repository-calc-gen) | `repo gen-calc` |  |
+| [Field repository: generated calc fields](field-repository-calc-gen) | `repo gen-calc`; `lint` |  |
 | [Field repository: generated handlers](field-repository-handlers) | `repo gen-handlers`; `repo gen-maxlen`; `repo renumber-regions` |  |
 | [Field repository: ORM preservation proof and run rollback](repo-verify-preserve) | `repo verify-preserve`; `repo restore` |  |
 | [Field repository](field-repository) | `dl-field-repo.exe`; `dl-field-repo-std.exe`; `repo init`; `repo info`; `repo import-fb`; `repo seed-fb`; `repo refresh-schema`; `repo backup`; `repo restore`; `repo gen-memtable`; `repo gen-param-array`; `repo gen-orm`; `repo update-orm`; `repo upgrade-orm-headers`; `repo gen-dataservice`; `repo migrate`; `repo check`; `repo paths`; `repo gen-const`; `repo check-const`; `repo gen-orm-tests`; drag-lint > Field Repository > Open Field Repository Editor...; drag-lint > Field Repository > Refresh Schema from Database...; drag-lint > Field Repository > FDMemTable from CSV...; drag-lint > Field Repository > Generate / Update ORM Source...; drag-lint > Field Repository > Generate DataService Units...; drag-lint > Field Repository > Param Array Assistant...; `repo` |  |

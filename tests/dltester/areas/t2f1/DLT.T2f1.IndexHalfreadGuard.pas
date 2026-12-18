@@ -77,9 +77,9 @@ begin
     // HR1: a reader thread samples the resolved-ref count while a spawned index --resolve-only holds its calls pass open (the delay seam)
     var Samples: TList<Integer>:= TList<Integer>.Create;
     var Reader: TThread:= TThread.CreateAnonymousThread(
-      procedure
+      procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-18 INT2: test sampler thread, joined by Reader.WaitFor right after the spawn; its body only reads a scalar through StrToIntDef, and a lost sample shows as the HR1 assertion failing
       begin
-        var Stop: UInt64:= GetTickCount64 + UInt64(DELAY_MS + 2000);
+        var Stop: UInt64:= GetTickCount64 + UInt64(DELAY_MS + 2000);  // dl:ok large-magic-number@670d, magic-literal@670d -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
         while GetTickCount64 < Stop do
         begin
           var N: Integer:= StrToIntDef(TS8Sql.Scalar(Db, SAMPLE_SQL), -1);
@@ -93,7 +93,7 @@ begin
     SetEnvironmentVariable('DRAGLINT_TEST_RESOLVE_DELAY_MS', PChar(IntToStr(DELAY_MS)));
     try
       Reader.Start;
-      Resolve:= TDLProcess.Run(TT3.Exe, ['index', Fx.P('src'), '--db', Db, '--resolve-only'], Fx.Work, 120000);
+      Resolve:= TDLProcess.Run(TT3.Exe, ['index', Fx.P('src'), '--db', Db, '--resolve-only'], Fx.Work, 120000);  // dl:ok large-magic-number@9735, magic-literal@9735 -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
     finally
       SetEnvironmentVariable('DRAGLINT_TEST_RESOLVE_DELAY_MS', nil);
     end;

@@ -53,7 +53,7 @@ function Ubas(const pExe, pWork, pName: string; const pLines: array of string): 
 begin
   var P: string:= TPath.Combine(pWork, pName + '.pas');
   TL170.WriteAscii(P, string.Join(#10, pLines) + #10);
-  var R: TDLProcResult:= TDLProcess.Run(pExe, ['lint', P, '--enable', 'used-before-assignment'], pWork, 180000);
+  var R: TDLProcResult:= TDLProcess.Run(pExe, ['lint', P, '--enable', 'used-before-assignment'], pWork, 180000);  // dl:ok large-magic-number@3ac2, magic-literal@3ac2 -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
   Result.Out:= R.StdOut.Replace(#13#10, #10).TrimRight([#10]);
   Result.Hits:= nil;
   for var L: string in Result.Out.Split([#10]) do

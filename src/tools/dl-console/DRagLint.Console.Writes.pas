@@ -148,7 +148,7 @@ begin
   Parts := pWords.Split([' ']);
   if Length(pTokens) < Length(Parts) then
     Exit(False);
-  for I := 0 to High(Parts) do  // dl:ok index-possibly-out-of-range@efd6 -- REVIEWED 2026-12-18 CONSOLELINT: false positive: line 149-150 Exit when Length(pTokens) < Length(Parts), so every I <= High(Parts) is inside pTokens
+  for I := 0 to High(Parts) do
     if pTokens[I].Quoted or not SameText(pTokens[I].Text, Parts[I]) then
       Exit(False);
   Result := True;

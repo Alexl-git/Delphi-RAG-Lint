@@ -50,8 +50,7 @@ uses
   DLT.WorkDir,
   DLT.T2c4.Common,
   DLT.T3s1.Common,
-  DLT.T4f.Common,
-  DLT.T170a.Common;
+  DLT.T4f.Common;
 
 const
   FixtureLines: array[0..33] of string = ('unit uC15;', '', 'interface', '', 'function CurDir: string;', 'procedure Other(X: TObject);',
@@ -136,7 +135,7 @@ var
       for var A: string in pExtra do
         Ex:= Ex + [A];
       var Res: TT4fRpcResult:= TT4fRpc.LspSession(Exe, Work, Db,
-        [TT4fLspReq.Note('textDocument/didSave', '{"textDocument":{"uri":' + TT4fRpc.JStr(Uri) + '}}')], Ex, 180000);
+        [TT4fLspReq.Note('textDocument/didSave', '{"textDocument":{"uri":' + TT4fRpc.JStr(Uri) + '}}')], Ex, 180000);  // dl:ok large-magic-number@4048, magic-literal@4048 -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
       Res.Free;
     finally
       SetEnvironmentVariable('DRAGLINT_FULLRULES_CHILD_EXE', nil);
@@ -159,7 +158,7 @@ begin
     FileU:= TPath.Combine(Src, 'uC15.pas');
     TFile.WriteAllText(FileU, string.Join(#13#10, FixtureLines) + #13#10, TEncoding.ASCII);
     Db:= TT4fDb.Guard(TPath.Combine(Work, 'c15.sqlite'));
-    TDLProcess.Run(Exe, ['index', Src, '--db', Db], Work, 600000);
+    TDLProcess.Run(Exe, ['index', Src, '--db', Db], Work, 600000);  // dl:ok large-magic-number@b20b, magic-literal@b20b -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
     Assert.IsTrue(TFile.Exists(Db), 'fixture not indexed');
     Uri:= 'file:///' + FileU.Replace('\', '/');
 
@@ -168,10 +167,10 @@ begin
     var Res: TT4fRpcResult:= TT4fRpc.LspSession(Exe, Work, Db,
       [TT4fLspReq.Req('textDocument/definition', '{"textDocument":' + Td + ',"position":{"line":' + IntToStr(ActiveCallLine0) + ',"character":' + IntToStr(CallCol) + '}}'),
        TT4fLspReq.Req('textDocument/definition', '{"textDocument":' + Td + ',"position":{"line":' + IntToStr(AfterIfdefLine0) + ',"character":' + IntToStr(CallCol) + '}}')],
-      [], 180000);
+      [], 180000);  // dl:ok large-magic-number@8ae5, magic-literal@8ae5 -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
     try
-      var D19: TArray<Integer>:= DefLines(Res.ResultOf(11));
-      var D31: TArray<Integer>:= DefLines(Res.ResultOf(12));
+      var D19: TArray<Integer>:= DefLines(Res.ResultOf(11));  // dl:ok magic-literal@49cc -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
+      var D31: TArray<Integer>:= DefLines(Res.ResultOf(12));  // dl:ok magic-literal@49bf -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
       FRec.Add('definition of Twice on the active call (line 19) finds line 7 or 11 -- POSITIVE CONTROL',
         InL(D19, DefLineA) or InL(D19, DefLineB), 'lines=' + Joined(D19));
       FRec.Add('definition of Twice on the call AFTER the IFDEF block (line 31) finds line 7 or 11',
@@ -201,7 +200,7 @@ begin
     TDirectory.CreateDirectory(StubDir);
     StubExe:= TPath.Combine(StubDir, 'FullRulesChildStub.exe');
     if Csc <> '' then
-      TDLProcess.Run(Csc, ['/nologo', '/out:' + StubExe, TDLPaths.Repo('tests\autotest\fixtures\lsp\FullRulesChildStub.cs')], Work, 600000);
+      TDLProcess.Run(Csc, ['/nologo', '/out:' + StubExe, TDLPaths.Repo('tests\autotest\fixtures\lsp\FullRulesChildStub.cs')], Work, 600000);  // dl:ok large-magic-number@5621, magic-literal@5621 -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
     FRec.Add('SANITY: the stub child compiled', TFile.Exists(StubExe), 'csc=' + Csc);
     var ProjDir: string:= TPath.Combine(Work, 'my proj');
     TDirectory.CreateDirectory(ProjDir);

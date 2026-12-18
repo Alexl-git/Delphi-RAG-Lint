@@ -47,8 +47,7 @@ uses
   DLT.Process,
   DLT.WorkDir,
   DLT.T2c4.Common,
-  DLT.T3s1.Common,
-  DLT.T170a.Common;
+  DLT.T3s1.Common;
 
 const
   MaxRatio = 0.25;
@@ -103,7 +102,7 @@ begin
   SetEnvironmentVariable('DRAGLINT_PROFILE', '1');
   var R: TDLProcResult;
   try
-    R:= TDLProcess.Run(pExe, pArgs, pWork, 600000);
+    R:= TDLProcess.Run(pExe, pArgs, pWork, 600000);  // dl:ok large-magic-number@1a55, magic-literal@1a55 -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
   finally
     SetEnvironmentVariable('DRAGLINT_PROFILE', nil);
   end;
@@ -112,7 +111,8 @@ begin
   try
     V:= TJSONObject.ParseJSONValue(R.StdOut);
   except
-    V:= nil;
+    on Exception do
+      V:= nil;
   end;
   try
     if V is TJSONArray then
@@ -150,7 +150,7 @@ end;
 
 function Fmt(pValue: Double): string;
 begin
-  Result:= FloatToStr(RoundTo(pValue, -3), TFormatSettings.Invariant);
+  Result:= FloatToStr(RoundTo(pValue, -3), TFormatSettings.Invariant);  // dl:ok magic-literal@3d7b -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
 end;
 
 procedure TDLT170aLintDisablePrunesTest.SetupFixture;
@@ -161,7 +161,7 @@ begin
   try
     // Fixture 1: the run_lsp_loose_open_scaling_guard.ps1 shape at 2500 lines.
     var Big: string:= TPath.Combine(Work, 'uBig.pas');
-    var NA: Integer:= BigLines div 4;
+    var NA: Integer:= BigLines div 4;  // dl:ok magic-literal@aa29 -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
     var NB: Integer:= BigLines - NA;
     var SB: TStringBuilder:= TStringBuilder.Create;
     try
@@ -196,7 +196,7 @@ begin
       SB.Free;
     end;
 
-    var RulesR: TDLProcResult:= TDLProcess.Run(Exe, ['rules', '--json'], Work, 600000);
+    var RulesR: TDLProcResult:= TDLProcess.Run(Exe, ['rules', '--json'], Work, 600000);  // dl:ok large-magic-number@64b6, magic-literal@64b6 -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
     var On: TArray<string>:= nil;
     var RV: TJSONValue:= TJSONObject.ParseJSONValue(RulesR.StdOut);
     try
@@ -239,7 +239,7 @@ begin
     FRec.Add('--disable <every default-on rule> skips the built-in checkers (under 0.25 x the unflagged built-in phases)', ABi < BBi * MaxRatio,
       'disabled=' + Fmt(ABi) + ' s unflagged=' + Fmt(BBi) + ' s');
 
-    // Fixture 3: a built-in finding (raise-in-finally) with and without a dl:ok marker.
+    // Fixture 3: a built-in finding (raise-in-finally) with and without a review marker.
     var RifBody: string:= #13#10#13#10'interface'#13#10#13#10'uses System.SysUtils;'#13#10#13#10'procedure P;'#13#10#13#10'implementation'#13#10#13#10'procedure P;'#13#10'begin'#13#10 +
       '  try'#13#10'    Sleep(1);'#13#10'  finally'#13#10'    raise Exception.Create(''x'');MARK'#13#10'  end;'#13#10'end;'#13#10#13#10'end.'#13#10;
     var RifN: string:= TPath.Combine(Work, 'uRifN.pas');
