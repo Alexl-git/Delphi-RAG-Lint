@@ -9,6 +9,7 @@ interface
 implementation
 
 uses
-  DLT.V170bplugin.Unsaved;  // dl:ok unused-unit-in-uses -- area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V170bplugin.Unsaved,  // dl:ok unused-unit-in-uses -- area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V170bplugin.Prefill;  // dl:ok unused-unit-in-uses -- area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

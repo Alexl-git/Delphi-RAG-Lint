@@ -140,6 +140,7 @@ uses
   , DragLint.Plugin.Editor
   , DragLint.Plugin.ChartHost
   , DragLint.Plugin.ChartFrame
+  , DragLint.Plugin.LiveMetrics { the routine around the caret, for a routine question's target box }
   ;
 
 const
@@ -337,12 +338,29 @@ var
   { The caret's typeat in flight; a newer report question supersedes it. Main thread
     only; freed at unit finalization, which abandons the run. }
   GCaretRun: TCliRunSlot = nil;
+  { The metrics run that finds the routine around the caret (1.70); same lifetime as GCaretRun. }
+  GRoutineRun: TCliRunSlot = nil;
 
-{ Hands ANext typeat's resolved name at the caret, or the bare identifier.
+{ Hands pNext the routine whose body holds pLine ('' = none), from the file's metrics rows. }
+procedure EnclosingRoutineThen(const pDb, pInFile: string; pLine: Integer; const pNext: TProc<string>);
+begin
+  if GRoutineRun = nil then GRoutineRun:= TCliRunSlot.Create;
+  GRoutineRun.Start(LiveMetricsCmdLine(EngineExeOrEmpty, pDb, pInFile), TYPEAT_TIMEOUT_MS,
+    procedure(AExitCode: Integer; const AOutput: string)
+    begin
+      var Rows: TArray<TRoutineMetric>:= ParseRoutineMetrics(AOutput);
+      var At: Integer:= RoutineAtLine(Rows, pLine);
+      pNext(if At >= 0 then Rows[At].Name else '');
+    end);
+end;
+
+{ Hands ANext typeat's resolved name at the caret, or the bare identifier; for a routine
+  question (pRoutine) the routine around the caret comes before the bare identifier
+  (RoutineQuestionTarget: the caret on `raise` opened the box with the keyword or empty).
   IDE-MAINTHREAD-CLI: typeat can take TYPEAT_TIMEOUT_MS, so it runs off the main thread;
   the prompt comes up when it answers. The caret position and the fallback are read
   now, so moving the caret meanwhile changes neither. }
-procedure CaretTargetThen(const pView: IOTAEditView; const pInFile: string; const pNext: TProc<string>);
+procedure CaretTargetThen(const pView: IOTAEditView; const pInFile: string; pRoutine: Boolean; const pNext: TProc<string>);
 var
   Db      : string;
   Fallback: string;
@@ -355,16 +373,24 @@ begin
     pNext(Fallback);
     Exit;
   end;
-  var Cmd: string:= Format('"%s" %s', [EngineExeOrEmpty, TypeAtCmdTail(pInFile, pView.Position.Row, pView.Position.Column, Db, DLExistingLibraryDb, 'json')]);
+  var Line: Integer:= pView.Position.Row;
+  var Cmd: string:= Format('"%s" %s', [EngineExeOrEmpty, TypeAtCmdTail(pInFile, Line, pView.Position.Column, Db, DLExistingLibraryDb, 'json')]);
   DebugLog('Reports: ' + Cmd);
   if GCaretRun = nil then GCaretRun:= TCliRunSlot.Create;
+  var InFile: string:= pInFile;
   GCaretRun.Start(Cmd, TYPEAT_TIMEOUT_MS,
     procedure(AExitCode: Integer; const AOutput: string)
     var
       Resolved: string;
     begin
       Resolved:= if AExitCode = 0 then ParseTypeAtResolved(AOutput) else '';
-      pNext(if Resolved = '' then Fallback else Resolved);
+      if (Resolved <> '') or not pRoutine then pNext(RoutineQuestionTarget(Resolved, '', Fallback))
+      else
+        EnclosingRoutineThen(Db, InFile, Line,
+          procedure(AEnclosing: string)
+          begin
+            pNext(RoutineQuestionTarget('', AEnclosing, Fallback));
+          end);
     end);
 end;
 
@@ -441,7 +467,7 @@ begin
     end;
     var InFile: string:= pInFile;
     var Next: TProc<string>:= pNext;
-    CaretTargetThen(View, InFile,
+    CaretTargetThen(View, InFile, Q.Kind = rtkRoutine,
       procedure(ACaret: string)
       var
         Chosen: string;
@@ -689,5 +715,6 @@ finalization
   while (GReportTexts <> nil) and (GReportTexts.Count > 0) do GReportTexts.Last.Free;
   FreeAndNil(GReportTexts);
   FreeAndNil(GCaretRun);
+  FreeAndNil(GRoutineRun);
 
 end.
