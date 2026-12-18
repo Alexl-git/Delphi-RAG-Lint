@@ -319,6 +319,7 @@ uses
   , System.Generics.Collections
   , System.Generics.Defaults
   , DRagLint.Core.DeclText
+  , DRagLint.Lint.SharedScope { TSiblingRefsByName -- v170b LINTPERF }
   ;
 
 const
@@ -1844,15 +1845,27 @@ begin
     [roIgnoreCase]);
 end;
 
+type
+  { A section-reached assignment that passed every cheap gate; only the who-frees-it scan is left. }
+  TGlobalNeverFreedCandidate = record
+    UnitName: string;
+    FileId  : Int64;
+    Key     : string;
+    Ref     : TReference;
+    Variable: TSymbol;
+    TypeName: string;
+  end;
+
 function CollectGlobalNeverFreed(const AStore, ALibraryStore: ISymbolStore): TArray<TLintFinding>;
 begin
   Result:= nil;
   if AStore = nil then Exit;
   var Graph: TInitGraph:= AcquireGraph(AStore);
   var Findings: TList<TLintFinding>:= TList<TLintFinding>.Create;
-  var AllFiles: TArray<Int64>:= AStore.GetAllFileIds;
+  var Candidates: TList<TGlobalNeverFreedCandidate>:= TList<TGlobalNeverFreedCandidate>.Create;
   var Seen: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
   try
+    { Pass 1: every gate but the free scan, in the order the findings are reported. }
     for var Pair in Graph.Units do
     begin
       if Pair.Value.InitId = 0 then Continue;
@@ -1881,44 +1894,67 @@ begin
             { An owner argument: an identifier that is not a nil or a boolean. A literal is a plain parameter. }
             if TRegEx.IsMatch(Arg, '^[A-Za-z_]') and not MatchText(Arg, NOT_AN_OWNER) then Continue;
             Seen.Add(Pair.Key + '|' + Key, True);
-            var Freed: Boolean:= False;
-            var Named: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
-            try
-              Named.AddOrSetValue(Pair.Value.FileId, True);
-              for var Other in AStore.FindRefsNamingInFiles(AllFiles, [Key]) do Named.AddOrSetValue(Other.FileId, True);
-              for var Fid in Named.Keys do
-                if TextFreesVariable(Graph.FileText(Fid), V.Name) then
-                begin
-                  Freed:= True;
-                  Break;
-                end;
-            finally
-              Named.Free;
-            end;
-            if Freed then Continue;
-            var F: TLintFinding:= Default(TLintFinding);
-            F.RuleId    := GLOBAL_NEVER_FREED_RULE;
-            F.Severity  := SEVERITY_HINT;
-            F.FileId    := Pair.Value.FileId;
-            F.FilePath  := AStore.GetFilePath(F.FileId);
-            F.StartLine := R.StartLine;
-            F.StartCol  := R.StartCol;
-            F.EndLine   := R.EndLine;
-            F.EndCol    := R.EndCol;
-            F.SymbolName:= V.Name;
-            F.Message   := Format('%s is set to a new %s by the initialization of %s, and no source that names it frees it: '
-              + 'the object lives to process exit and shows in every leak report. Free it in the unit''s finalization.',
-              [V.Name, TypeName, Pair.Value.Name]);
-            Findings.Add(F);
+            var C: TGlobalNeverFreedCandidate;
+            C.UnitName:= Pair.Value.Name;
+            C.FileId  := Pair.Value.FileId;
+            C.Key     := Key;
+            C.Ref     := R;
+            C.Variable:= V;
+            C.TypeName:= TypeName;
+            Candidates.Add(C);
           end;
         end;
       finally
         Vars.Free;
       end;
     end;
+    if Candidates.Count = 0 then Exit(nil);
+    { Pass 2. v170b LINTPERF: the files naming each variable come from ONE refs pass over every candidate
+      name (TSiblingRefsByName); one FindRefsNamingInFiles(all files, [name]) per candidate scanned the
+      whole refs table each time -- 53 of the rule's 54 s on the drag-lint self-index. RefsNaming answers
+      exactly the rows that per-name call returned, so the findings are the same. }
+    var Names: TArray<string>;
+    SetLength(Names, Candidates.Count);
+    for var I:= 0 to Candidates.Count - 1 do Names[I]:= Candidates[I].Key;
+    var ByName: TSiblingRefsByName:= TSiblingRefsByName.Create(Names);
+    var Named: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
+    try
+      for var C in Candidates do
+      begin
+        Named.Clear;
+        Named.AddOrSetValue(C.FileId, True);
+        for var Other in ByName.RefsNaming(AStore, C.Key) do Named.AddOrSetValue(Other.FileId, True);
+        var Freed: Boolean:= False;
+        for var Fid in Named.Keys do
+          if TextFreesVariable(Graph.FileText(Fid), C.Variable.Name) then
+          begin
+            Freed:= True;
+            Break;
+          end;
+        if Freed then Continue;
+        var F: TLintFinding:= Default(TLintFinding);
+        F.RuleId    := GLOBAL_NEVER_FREED_RULE;
+        F.Severity  := SEVERITY_HINT;
+        F.FileId    := C.FileId;
+        F.FilePath  := AStore.GetFilePath(F.FileId);
+        F.StartLine := C.Ref.StartLine;
+        F.StartCol  := C.Ref.StartCol;
+        F.EndLine   := C.Ref.EndLine;
+        F.EndCol    := C.Ref.EndCol;
+        F.SymbolName:= C.Variable.Name;
+        F.Message   := Format('%s is set to a new %s by the initialization of %s, and no source that names it frees it: '
+          + 'the object lives to process exit and shows in every leak report. Free it in the unit''s finalization.',
+          [C.Variable.Name, C.TypeName, C.UnitName]);
+        Findings.Add(F);
+      end;
+    finally
+      Named.Free;
+      ByName.Free;
+    end;
     Result:= Findings.ToArray;
   finally
     Seen.Free;
+    Candidates.Free;
     Findings.Free;
     ReleaseGraph(Graph);
   end;

@@ -589,6 +589,18 @@ type
       /// </remarks>
       class function CheckEnumBareReadScoped(const AFile: string; const AStore: ISymbolStore;
         AFileId: Int64): TArray<TLintFinding>;
+      /// <summary>Opens a run memo for CheckEnumBareReadScoped's store reads (the symbols that carry a
+      /// name, and the enum type of a value), so a lint-all asks the store once per name instead of
+      /// once per name per file.</summary>
+      /// <remarks>v170b LINTPERF: those reads were 44 s of the drag-lint self lint-all. The memo binds to
+      /// the first store CheckEnumBareReadScoped sees after this call; a call with any other store reads
+      /// that store directly. Open it only while the index cannot change (one lint-all run) and close it
+      /// with EndRunMemo. A second call clears the memo. Not thread-safe.</remarks>
+      class procedure BeginRunMemo;
+      /// <summary>Closes and frees the memo BeginRunMemo opened; CheckEnumBareReadScoped reads the store
+      /// directly again. Safe to call when no memo is open.</summary>
+      /// <remarks>Not thread-safe.</remarks>
+      class procedure EndRunMemo;
       /// <summary>mutable-global-variable: one finding per name declared in an interface-section `var`
       /// block or a public / protected `class var` block. Not reported: locals, the implementation section
       /// and a program / library file (unit-private), `threadvar` blocks, class-body `var` blocks (fields),
@@ -5497,6 +5509,30 @@ type
   (FMX `Left`, `Top`) and invisible library enums from ever firing. It also
   admits RECORD targets (RecSurface), which the older rule does not: the spec's
   own control is a record, and `with Rec do` is where the collision lives. }
+var
+  { v170b LINTPERF: CheckEnumBareReadScoped's run memo (BeginRunMemo .. EndRunMemo). }
+  GEnumMemoOpen  : Boolean;                                { a memo is open }
+  GEnumMemoStore : ISymbolStore;                           { the store it binds to (held, so its address is never reused); nil until the first call }
+  GEnumMemoNamed : TDictionary<string, TArray<TSymbol>>;   { lower name -> FindSymbolsByExactName rows }
+  GEnumMemoParent: TDictionary<Int64, TSymbol>;            { enum value parent id -> the scoped enum, or Default }
+
+class procedure TAstChecker.BeginRunMemo;
+begin
+  EndRunMemo;
+  GEnumMemoNamed := TDictionary<string, TArray<TSymbol>>.Create;
+  GEnumMemoParent:= TDictionary<Int64, TSymbol>.Create;
+  GEnumMemoStore := nil;
+  GEnumMemoOpen  := True;
+end;
+
+class procedure TAstChecker.EndRunMemo;
+begin
+  GEnumMemoOpen := False;
+  GEnumMemoStore:= nil;
+  FreeAndNil(GEnumMemoNamed);
+  FreeAndNil(GEnumMemoParent);
+end;
+
 class function TAstChecker.CheckEnumBareReadScoped(const AFile: string; const AStore: ISymbolStore;
   AFileId: Int64): TArray<TLintFinding>;
 type
@@ -5519,6 +5555,7 @@ var
   Lines   : TArray<string>;                          { AFile's text, loaded on first need }
   LinesRead: Boolean;
   ByLine  : TDictionary<Integer, TArray<TReference>>; { line -> this file's refs on it }
+  Memo    : TDictionary<string, TArray<TSymbol>>;    { the run memo of store reads, or nil (BeginRunMemo) }
 
   { True when the enum type AEnum is declared in this file or in a unit the
     file names in a uses clause (prefix match on the qualified name, so a
@@ -5538,7 +5575,13 @@ var
   begin
     if ByName.TryGetValue(LowerCase(AName), Result) then Exit;
     Result:= nil;
-    for var V: TSymbol in AStore.FindSymbolsByExactName(AName) do
+    var Named: TArray<TSymbol>;
+    if (Memo = nil) or not Memo.TryGetValue(LowerCase(AName), Named) then { v170b LINTPERF: else an earlier file asked }
+    begin
+      Named:= AStore.FindSymbolsByExactName(AName);
+      if Memo <> nil then Memo.Add(LowerCase(AName), Named);
+    end;
+    for var V: TSymbol in Named do
     begin
       if not SameText(V.Name, AName) then Continue;
       var Enm: TSymbol:= Default(TSymbol);
@@ -5670,9 +5713,16 @@ begin
   LinesRead:= False;
   for var U: TUnitUse in AStore.GetUnitUsesForFile(AFileId) do
     UsedUnits:= UsedUnits + [U.UnitName];
+  Memo:= nil;
+  if GEnumMemoOpen and ((GEnumMemoStore = nil) or (GEnumMemoStore = AStore)) then
+  begin
+    GEnumMemoStore:= AStore;
+    Memo:= GEnumMemoNamed;
+  end;
   Findings:= TList<TLintFinding>.Create;
   ByName  := TDictionary<string, TArray<TScopedVal>>.Create;
-  Scoped  := TDictionary<Int64, TSymbol>.Create;
+  { the parent -> scoped-enum answers are per store, not per file: the run memo's when it is open }
+  Scoped  := if Memo <> nil then GEnumMemoParent else TDictionary<Int64, TSymbol>.Create;
   HasOther:= TDictionary<string, Boolean>.Create;
   ByLine  := TDictionary<Integer, TArray<TReference>>.Create;
   try
@@ -5740,7 +5790,7 @@ begin
   finally
     ByLine.Free;
     HasOther.Free;
-    Scoped.Free;
+    if Memo = nil then Scoped.Free; { else the run memo owns it }
     ByName.Free;
     Findings.Free;
   end;
