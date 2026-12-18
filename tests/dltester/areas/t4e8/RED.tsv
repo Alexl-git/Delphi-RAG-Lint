@@ -1,1 +1,2 @@
 TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [V Win64 Release report exits 0 failed: ] (25 of 32 cases of the fixture red)
+TDLT4e8ScoreCyclePlaybookSelftestTest.TT4e8ScoreCyclePlaybookSelftestCheck	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	red: 7 of 7 cases failed (loop over the runner's checks); first: TT4e8ScoreCyclePlaybookSelftestCheck.V the engine printed a plan with a checklist (00)

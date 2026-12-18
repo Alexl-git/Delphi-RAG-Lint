@@ -1,0 +1,6 @@
+# autotest__run_scoped_calls_all_tables_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\TESTCONVBJ\scratch\area\logs\tests__autotest__run_scoped_calls_all_tables_guard.ps1.log
+<*>: all <*> tables identical (<*> == <*>)	static+runtime	3	
+N1: no-write run with the library takes the SCOPED pass	static+runtime	1	
+T1 CONTROL: the 2-file change takes the SCOPED pass	static+runtime	1	
+T3 POSITIVE CONTROL: the whole run holds uUser call edges whose receiver type is uEdit.TEditThing	static+runtime	1	
+T4 POSITIVE CONTROL: the whole run stores the uUser SetIt(Thing.FCount) site as var-arg	static+runtime	1	

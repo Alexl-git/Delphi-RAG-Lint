@@ -306,17 +306,10 @@ tests/autotest/run_rename_other_paths.ps1	weekly	rule slow: 36.5 s >= 20 s	36.5
 tests/autotest/run_rename_precise.ps1	weekly	rule slow: 111.9 s >= 20 s	111.9
 tests/autotest/run_rename_recpath.ps1	release	default: fast (5.4 s)	5.4
 tests/autotest/run_rename_residue.ps1	weekly	rule slow: 39.7 s >= 20 s	39.7
-tests/autotest/run_rename_write_explicit_library.ps1	release	default: fast (7.3 s)	7.3
-tests/autotest/run_reparse_acceptance_selftest.ps1	weekly	rule slow: 58.6 s >= 20 s	58.6
 tests/autotest/run_reparse_libraries_guard.ps1	weekly	rule slow: 105.9 s >= 20 s	105.9
-tests/autotest/run_repo_cli_alter.ps1	weekly	rule slow: 71.5 s >= 20 s	71.5
 tests/autotest/run_repo_cli_import_fb_live.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_repo_cli_seed_live.ps1	release	default: fast (7.0 s)	7.0
-tests/autotest/run_rf_lint_false_positives.ps1	weekly	rule realdb: needs a real project or library DB	20.5
-tests/autotest/run_rule_load_parallel.ps1	weekly	rule soak: load / soak / scaling guard	84.5
 tests/autotest/run_schema_read_compat.ps1	release	default: fast (9.3 s)	9.3
-tests/autotest/run_scoped_calls_all_tables_guard.ps1	weekly	rule slow: 67.2 s >= 20 s	67.2
-tests/autotest/run_score_cycle_playbook_selftest.ps1	release	default: fast (9.9 s)	9.9
 tests/autotest/run_serve_wire_utf8.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_shared_unit_addproject.ps1	release	default: fast (1.4 s)	1.4
 tests/autotest/run_sharedcache_private_pin.ps1	release	default: fast (2.2 s)	2.2
@@ -747,7 +740,6 @@ tests/autotest/run_ifdef_undefined_symbol.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_platform_divergent_define.ps1	release	default: fast (11.3 s)	11.3
 tests/autotest/run_readonly_then_writer_same_process.ps1	release	default: fast (11.1 s)	11.1
 tests/autotest/run_regen_verify_exit_codes.ps1	release	default: fast (3.7 s)	3.7
-tests/autotest/run_shared_unit_scope.ps1	weekly	rule lintall: lint-all with extra rules, 16.1 s >= 15 s	16.1
 tests/autotest/run_v151_DFMA_form_rules.ps1	weekly	rule slow: 35.0 s >= 20 s	35.0
 tests/autotest/run_v151_RTL-COLL_random-without-randomize.ps1	release	default: fast (6.8 s)	6.8
 tests/autotest/run_v152_BK-ATTRRULES.ps1	weekly	rule slow: 21.4 s >= 20 s	21.4

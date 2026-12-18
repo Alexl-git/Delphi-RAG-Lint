@@ -1,1 +1,3 @@
 TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Index out of bounds (1) (38 of 38 cases of the fixture red)
+TDLT3s8RepoCliAlterTest.T1AlterCheck	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	red: 45 of 45 cases failed (loop over the runner's checks); first: T1AlterCheck.A1a no --table -> exit 1 (00)
+TDLT3s8ScopedCallsAllTablesGuardTest.T1ScopedCallsCheck	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	red: 7 of 7 cases failed (loop over the runner's checks); first: T1ScopedCallsCheck.N1: no-write run with the library takes the SCOPED pass (00)

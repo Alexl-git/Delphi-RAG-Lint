@@ -1,1 +1,2 @@
 run_ambiguous_unit_long_receiver.ps1 -> DLT.Ported.AmbiguousLongReceiver   (3 tests, 1:1) DELETED 1.70 TESTCONVO (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 2 of 3, the NEG test passes vacuously under the stub as the runner NEG)
+run_rule_load_parallel.ps1 -> DLT.Ported.RuleLoadParallel   DELETED 1.70 TESTCONVBJ (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails the twin where the runner fails)

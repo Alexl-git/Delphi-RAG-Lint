@@ -8,8 +8,9 @@ unit DLT.T4fs9.ReparseAcceptanceSelftest;
 /// G 1.67 project copies on tests\fixtures\cond_index (copy-only growth passes with a '1 project copies' line, the copy rows counted apart, two CONTROLS fail);
 /// H 1.67 COPYBIND-167 on tests\fixtures\v167\copybind (init_deps rows into a copy and the '?' row a copy replaced are copy rows;
 /// a '?' row gone with no row into a copy fails);
+/// I 1.68 REPARSE-FINDINGS (layered per-pair Explain files, the -WriteExplain draft, a Win32 vs Win64 index refused);
 /// F the real-DB fingerprint (-Snapshot, -Compare unchanged 0, after a write 1).</summary>
-/// <remarks>Twin of run_reparse_acceptance_selftest.ps1, check for check (30 labels, loop-free). The SUBJECT of this guard is the PowerShell product tool tests\autotest\reparse_acceptance.ps1, so the twin spawns pwsh.exe -NoProfile -File on that tool with -Exe = the private engine, exactly as the runner does (the tool is not ported: porting it would test a different product; this is the PWSH-ALLOW case of the parity gate P5). Every scratch DB, fixture copy and registry file lives in the TC4Fx folder; the real-DB fingerprint arm (F) runs on the scratch OLD DB. DRAGLINT_TEST_BDS_REGISTRY is set to a scratch registry JSON for the engine calls of G and H and restored afterwards. Category t4fs9.</remarks>
+/// <remarks>Twin of run_reparse_acceptance_selftest.ps1, check for check (37 labels, loop-free). The SUBJECT of this guard is the PowerShell product tool tests\autotest\reparse_acceptance.ps1, so the twin spawns pwsh.exe -NoProfile -File on that tool with -Exe = the private engine, exactly as the runner does (the tool is not ported: porting it would test a different product; this is the PWSH-ALLOW case of the parity gate P5). Every scratch DB, fixture copy and registry file lives in the TC4Fx folder; the real-DB fingerprint arm (F) runs on the scratch OLD DB. DRAGLINT_TEST_BDS_REGISTRY is set to a scratch registry JSON for the engine calls of G and H and restored afterwards. Category t4fs9.</remarks>
 
 interface
 
@@ -81,6 +82,13 @@ const
   IdH2 = 'H: rows naming a copy unit and the ''?'' row a copy replaced are copy rows (init_deps same, [copy rows 1 -> 3]); exit 0';
   IdH3 = 'H: setup: the control really edits GInit2.pas';
   IdH4 = 'H: CONTROL: a ''?'' row that vanished with NO row into a copy still fails (init_deps down, UNEXPLAINED)';
+  IdI1 = 'I: layered Explain files (base,pair in one argument) -> exit 0';
+  IdI2 = 'I: the later (pair) file overrides the base row for its table, and says so';
+  IdI3 = 'I: -WriteExplain writes the per-pair draft (run still exit 1: the draft is not yet accepted)';
+  IdI4 = 'I: a delta only on a NEW file (B.pas) is drafted as an active SRC-EDIT row (symbols)';
+  IdI5 = 'I: the drafted rows explain symbols on the next run';
+  IdI6 = 'I: CONTROL: copy gains on sha-UNCHANGED common files stay a commented TODO, never an active row (ref_types)';
+  IdI7 = 'I: a Win32 OLD vs a Win64 NEW index is not comparable -> exit 2 naming the platform';
   IdF1 = 'F: -Snapshot writes the fingerprint';
   IdF2 = 'F: -Compare on an untouched DB passes';
   IdF3 = 'F: -Compare after a write fails';
@@ -249,11 +257,17 @@ begin
     FRec.Add(IdA2, R0.Code = 0, 'exit=' + IntToStr(R0.Code));
 
     // B
+    var BaseText: string:= '';
+    var PairT: string:= '';
     var Changed: TList<TPair<string, Integer>>:= TList<TPair<string, Integer>>.Create;
     try
       for var M: TMatch in TRegEx.Matches(R.Out, '^\s{2}(\S+)\s+\d+\s+\d+\s+(-?\d+)\s+changed UNEXPLAINED', [roMultiLine, roIgnoreCase]) do
         Changed.Add(TPair<string, Integer>.Create(M.Groups[1].Value, StrToInt(M.Groups[2].Value)));
       FRec.Add(IdB1, Changed.Count > 0, 'tables=' + IntToStr(Changed.Count));
+      for var P: TPair<string, Integer> in Changed do
+        BaseText:= BaseText + P.Key + '|X-BASE|any'#13#10;
+      if Changed.Count > 0 then
+        PairT:= Changed[0].Key;
       var UpText: string:= '';
       var BadText: string:= '';
       for var P: TPair<string, Integer> in Changed do
@@ -366,6 +380,29 @@ begin
     var Rq: TToolRun:= Sc.RunTool(['-OldDb', HOld, '-NewDb', HGone, '-Explain', HExp]);
     FRec.Add(IdH4, (Rq.Code = 1) and TRegEx.IsMatch(Rq.Out, '^\s{2}init_deps\s+\d+\s+\d+\s+-\d+\s+changed UNEXPLAINED', [roMultiLine, roIgnoreCase]), 'exit=' + IntToStr(Rq.Code));
 
+    // I -- 1.68 REPARSE-FINDINGS: layered per-pair Explain files, the -WriteExplain draft, a platform mismatch refused
+    var Ri: TToolRun:= Sc.RunTool(['-OldDb', Old, '-NewDb', New, '-Explain', Sc.WriteScratch('x-base.txt', BaseText) + ',' + Sc.WriteScratch('x-pair.txt', PairT + '|X-PAIR|any'#13#10)]);
+    FRec.Add(IdI1, Ri.Code = 0, 'exit=' + IntToStr(Ri.Code));
+    FRec.Add(IdI2, TRegEx.IsMatch(Ri.Out, '^\s{2}' + TRegEx.Escape(PairT) + '\s.*explained by X-PAIR', [roMultiLine, roIgnoreCase])
+      and TRegEx.IsMatch(Ri.Out, 'override.*''' + TRegEx.Escape(PairT) + '''', [roIgnoreCase]));
+    var Draft: string:= Fx.P('draft-ab.txt');
+    var Rw: TToolRun:= Sc.RunTool(['-OldDb', Old, '-NewDb', New, '-WriteExplain', Draft]);
+    var Dt: string:= if TFile.Exists(Draft) then TFile.ReadAllText(Draft) else '';
+    FRec.Add(IdI3, (Rw.Code = 1) and (Dt.Length > 0), 'exit=' + IntToStr(Rw.Code));
+    FRec.Add(IdI4, TRegEx.IsMatch(Dt, '^symbols\|SRC-EDIT auto: [^|]*\|up\r?$', [roMultiLine, roIgnoreCase]));
+    var Rr: TToolRun:= Sc.RunTool(['-OldDb', Old, '-NewDb', New, '-Explain', Draft]);
+    FRec.Add(IdI5, TRegEx.IsMatch(Rr.Out, '^\s{2}symbols\s.*explained by SRC-EDIT auto', [roMultiLine, roIgnoreCase]), 'exit=' + IntToStr(Rr.Code));
+    var DraftH: string:= Fx.P('draft-h.txt');
+    Sc.RunTool(['-OldDb', HOld, '-NewDb', HNew, '-WriteExplain', DraftH]);
+    var Dh: string:= if TFile.Exists(DraftH) then TFile.ReadAllText(DraftH) else '';
+    FRec.Add(IdI6, TRegEx.IsMatch(Dh, '^# ref_types\|TODO', [roMultiLine, roIgnoreCase]) and not TRegEx.IsMatch(Dh, '^ref_types\|', [roMultiLine, roIgnoreCase]));
+    var P32: string:= TT4fDb.Guard(Fx.P('p32.sqlite'));
+    var P64: string:= TT4fDb.Guard(Fx.P('p64.sqlite'));
+    TDLProcess.Run(Eng, ['index', Fa, '--db', P32, '--platform', 'Win32'], Work);
+    TDLProcess.Run(Eng, ['index', Fb, '--db', P64, '--platform', 'Win64'], Work);
+    var Rp: TToolRun:= Sc.RunTool(['-OldDb', P32, '-NewDb', P64]);
+    FRec.Add(IdI7, (Rp.Code = 2) and TRegEx.IsMatch(Rp.Out, 'plat', [roIgnoreCase]), 'exit=' + IntToStr(Rp.Code));
+
     // F -- real-DB fingerprint (on the scratch OLD DB)
     var Snap: string:= Fx.P('real.snap');
     var Rf: TToolRun:= Sc.RunTool(['-Snapshot', Snap, '-RealDb', Old]);
@@ -393,7 +430,7 @@ end;
 
 initialization
   TC4Registry.Add('T9ReparseCheck', [IdSetup, IdA1, IdA2, IdB1, IdB2, IdB3, IdC1, IdC2, IdD1, IdD2, IdD3, IdD4, IdD5, IdE1, IdE2, IdE3, IdE4, IdG1, IdG2, IdG3, IdG4, IdG5, IdG6,
-    IdH1, IdH2, IdH3, IdH4, IdF1, IdF2, IdF3]);
+    IdH1, IdH2, IdH3, IdH4, IdI1, IdI2, IdI3, IdI4, IdI5, IdI6, IdI7, IdF1, IdF2, IdF3]);
   TDUnitX.RegisterTestFixture(TDLT4fs9ReparseAcceptanceSelftestTest);
 
 end.
