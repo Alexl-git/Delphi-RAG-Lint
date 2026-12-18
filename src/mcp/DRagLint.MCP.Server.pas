@@ -2360,7 +2360,7 @@ begin
 
       // If a db was specified, also persist the findings.
       var CCStore:= ResolveStore(Args);
-      if CCStore <> nil then TCompileChecker.InsertFindings(CCStore, CCResult.Findings);
+      if CCStore <> nil then TCompileChecker.InsertFindings(CCStore, CCResult.Findings, CCTarget);
 
       // Count by severity.
       var CCErrors  := 0;

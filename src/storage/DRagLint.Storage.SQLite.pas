@@ -6823,6 +6823,9 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ClearCompilerFindingsForFile(AFileId: Int64);
+      /// <summary>Implements ISymbolStore.FileIdsWithCompilerErrors: distinct non-NULL file_id of Error / Fatal rows.</summary>
+      /// <returns>The file ids.</returns>
+      function FileIdsWithCompilerErrors: TArray<Int64>;
       /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
       /// <param name="AUnix"><!-- drag-lint:auto type -->Int64</param>
       /// <remarks>
@@ -22436,6 +22439,33 @@ end;
 procedure TSQLiteSymbolStore.ClearCompilerFindingsForFile(AFileId: Int64);
 begin
   FConn.ExecSQL('DELETE FROM compiler_findings WHERE file_id = ?', [AFileId]);
+end;
+
+function TSQLiteSymbolStore.FileIdsWithCompilerErrors: TArray<Int64>;
+var
+  Q   : TFDQuery;
+  List: TList<Int64>;
+begin
+  List:= TList<Int64>.Create;
+  try
+    Q:= TFDQuery.Create(nil);
+    try
+      Q.Connection:= FConn;
+      Q.SQL.Text:= 'SELECT DISTINCT file_id FROM compiler_findings ' +
+        'WHERE file_id IS NOT NULL AND UPPER(severity) IN (''ERROR'', ''FATAL'')';
+      Q.Open;
+      while not Q.Eof do
+      begin
+        List.Add(Q.Fields[0].AsLargeInt);
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end; // try
+    Result:= List.ToArray;
+  finally
+    List.Free;
+  end; // try
 end;
 
 procedure TSQLiteSymbolStore.SetFileCompiledAt(AFileId: Int64; AUnix: Int64);

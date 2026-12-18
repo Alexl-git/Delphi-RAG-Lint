@@ -28,7 +28,7 @@ uses
 /// </remarks>
 function DoTop(const AArgs: TArgs): Integer;
 
-/// <summary>`drag-lint import-log &lt;logfile&gt; --db`: imports the compiler messages of a build log into the index (compiler_findings), which `query hints` reads.</summary>
+/// <summary>`drag-lint import-log &lt;logfile&gt; --db`: imports the compiler messages of a build log into the index (compiler_findings), which `query hints` reads. Idempotent (1.70): a message already stored (same path, code, line, column, text) is not added again.</summary>
 /// <param name="AArgs">Path = the log file, --db.</param>
 /// <returns>0; 2 without the log file or --db.</returns>
 /// <remarks>
@@ -701,6 +701,7 @@ var
   Count      : Integer       ;
   MatchedFile: Integer       ;
   FirstChar  : Char          ;
+  Skipped    : Integer       ;
 begin
   if AArgs.Path = '' then begin Writeln('ERROR: import-log requires a <logfile> argument'); Exit (2 ); end;
   if AArgs.DbPath = '' then begin Writeln('ERROR: import-log requires --db'); Exit (2 ); end;
@@ -724,8 +725,11 @@ begin
       which turned a WAL index into a rollback journal (byte 18: 2 -> 1). }
     ConnectWriter(Conn, AArgs.DbPath);
     Q   .Connection := Conn;
+    { 1.70 HINTS: idempotent, like ISymbolStore.InsertCompilerFinding -- importing the same log again (or a log
+      whose msbuild summary repeats a message) stores each message once: same path, code, line, column, text. }
     Q.Sql.Text:= 'INSERT INTO compiler_findings(file_id, raw_path, code, severity, ' + '  line_no, col_no, message, imported_at) ' +
-    'VALUES (:fid, :rp, :code, :sev, :ln, :cn, :msg, :t)';
+    'SELECT :fid, :rp, :code, :sev, :ln, :cn, :msg, :t WHERE NOT EXISTS (SELECT 1 FROM compiler_findings ' +
+    'WHERE raw_path = :rp AND code = :code AND line_no IS :ln AND col_no IS :cn AND message = :msg)';
     Q.Params.ParamByName('fid' ).DataType:= ftLargeint;
     Q.Params.ParamByName('rp'  ).DataType:= ftString;
     Q.Params.ParamByName('code').DataType:= ftString;
@@ -742,6 +746,7 @@ begin
     ImportedAt:= NowUnixUtc;
     Lines:= TFile.ReadAllLines(LogPath);
     Count      := 0;
+    Skipped    := 0;
     MatchedFile:= 0;
     Conn.StartTransaction;
     try
@@ -780,7 +785,7 @@ begin
         Q.ParamByName('msg').AsWideString  := Msg;
         Q.ParamByName('t'  ).AsLargeInt:= ImportedAt;
         Q.ExecSQL;
-        Inc(Count);
+        if Q.RowsAffected > 0 then Inc(Count) else Inc(Skipped);
       end; // for
       Conn.Commit;
     except
@@ -788,6 +793,7 @@ begin
       raise;
     end; // try
     Writeln(Format('Imported %d compiler findings (%d cross-referenced ' + 'with indexed files)', [Count, MatchedFile]));
+    if Skipped > 0 then Writeln(Format('%d already stored, not added again', [Skipped]));
   finally
     FileQ.Free;
     Q.Free;
