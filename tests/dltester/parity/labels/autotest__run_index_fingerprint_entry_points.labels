@@ -1,0 +1,8 @@
+SANITY: the manifest run indexed the fixture	static+runtime	1	
+SANITY: the section DB exists	static+runtime	1	
+2a. ad-hoc after manifest: no "Indexer changed"	static+runtime	1	
+2b. ad-hoc after manifest: every file skipped up-to-date	static+runtime	1	
+2c. ad-hoc after manifest: NO file was re-parsed	static+runtime	1	
+3a. manifest after ad-hoc: no "Indexer changed"	static+runtime	1	
+3b. manifest after ad-hoc: NO file was re-parsed	static+runtime	1	
+4. positive control: a real fingerprint change IS still announced	static+runtime	1	

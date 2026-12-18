@@ -1,0 +1,3 @@
+precondition: index exits 0	static+runtime	1	
+precondition: Branchy has a facts row	static+runtime	1	
+ASSERT: cyclomatic comes from the TAKEN branch (1), not the inactive first one (4)	static+runtime	1	

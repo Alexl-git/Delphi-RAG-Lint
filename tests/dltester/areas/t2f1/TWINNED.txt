@@ -1,14 +1,14 @@
-run_index_calls_resolve_announce.ps1 -> DLT.T2f1.IndexCallsResolveAnnounce
-run_index_concurrent_lock.ps1 -> DLT.T2f1.IndexConcurrentLock
+run_index_calls_resolve_announce.ps1 -> DLT.T2f1.IndexCallsResolveAnnounce DELETED 1.70 TESTCONVAW (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 7)
+run_index_concurrent_lock.ps1 -> DLT.T2f1.IndexConcurrentLock DELETED 1.70 TESTCONVAW (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 6)
 run_index_content_hash_skip.ps1 -> DLT.T2f1.IndexContentHashSkip
-run_index_cwd_config_db_anchor.ps1 -> DLT.T2f1.IndexCwdConfigDbAnchor   (the -Inject positive-control switch is not part of the default run and is not twinned)
+run_index_cwd_config_db_anchor.ps1 -> DLT.T2f1.IndexCwdConfigDbAnchor   (the -Inject positive-control switch is not part of the default run and has no twin test) DELETED 1.70 TESTCONVAW (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 6)
 run_index_db_diff_coverage_guard.ps1 -> DLT.T2f1.IndexDbDiffCoverageGuard
-run_index_exclude_under_slash_forms.ps1 -> DLT.T2f1.IndexExcludeUnderSlashForms
-run_index_facts_use_preprocessed_parse.ps1 -> DLT.T2f1.IndexFactsUsePreprocessedParse   (python reader replaced by the `sql` verb)
+run_index_exclude_under_slash_forms.ps1 -> DLT.T2f1.IndexExcludeUnderSlashForms DELETED 1.70 TESTCONVAW (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 6 of 6)
+run_index_facts_use_preprocessed_parse.ps1 -> DLT.T2f1.IndexFactsUsePreprocessedParse   (python reader replaced by the `sql` verb) DELETED 1.70 TESTCONVAW (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 3)
 run_index_file_failure_exit.ps1 -> DLT.T2f1.IndexFileFailureExit   (part-only (superseded by the full twin of its T4fs area): the A2 arm, `index --all --jobs 2` = one child engine per section, is not covered here (superseded by the full twin of its T4fs area); P1, F1, F2, A1, A0 are) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_index_fill_prop_types.ps1 -> DLT.T2f1.IndexFillPropTypes   (PARTIAL: block 5, rows blanked through python then refilled by a nothing-parsed run, is not twinned: `sql` is read-only)
-run_index_fingerprint_commit.ps1 -> DLT.T2f1.IndexFingerprintCommit
-run_index_fingerprint_entry_points.ps1 -> DLT.T2f1.IndexFingerprintEntryPoints
+run_index_fingerprint_commit.ps1 -> DLT.T2f1.IndexFingerprintCommit DELETED 1.70 TESTCONVAW (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 5)
+run_index_fingerprint_entry_points.ps1 -> DLT.T2f1.IndexFingerprintEntryPoints DELETED 1.70 TESTCONVAW (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 8)
 run_index_folder_into_project_db.ps1 -> DLT.T2f1.IndexFolderIntoProjectDb
 run_index_folder_refusal_before_write.ps1 -> DLT.T2f1.IndexFolderRefusalBeforeWrite
 run_index_followups_w5c.ps1 -> DLT.T2f1.IndexFollowupsW5c

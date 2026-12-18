@@ -1,0 +1,7 @@
+1a. the WHOLE-DB pass is announced BEFORE it runs	static+runtime	1	
+1b. the announcement gives a REASON	static+runtime	1	
+1c. the reason is the SPECIFIC one (the share latch, on a new database)	static+runtime	1	
+1d. a small DB does not get the expensive-shape warning	static+runtime	1	
+3. the "starting" line precedes the finished line	static+runtime	1	
+2a. one changed file of six announces a SCOPED pass	static+runtime	1	
+2b. and does NOT claim the whole database	static+runtime	1	

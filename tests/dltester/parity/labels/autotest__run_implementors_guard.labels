@@ -1,0 +1,48 @@
+fixture indexed	static+runtime	1	
+T1 exit 0	static+runtime	1	
+T1 exactly the seven implementors	static+runtime	1	
+T1 control: TBaseJob / TNotAJob absent	static+runtime	1	
+T1 TInheritedJob how=via IJobEx	static+runtime	1	
+T1 TSubJob how=inherited from TPlainJob	static+runtime	1	
+T1 TDelegatingJob how=delegated by Inner	static+runtime	1	
+T2 exit 0	static+runtime	1	
+T2 seven answered	static+runtime	1	
+T2 TInheritedJob answered by TBaseJob.Execute	static+runtime	1	
+T2 TSubJob answered by TPlainJob.Execute	static+runtime	1	
+T2 TOverJob answered by its own override	static+runtime	1	
+T2 control: TVirtJob answered by TVirtJob.Execute	static+runtime	1	
+T2 control: TBaseJob not an implementor	static+runtime	1	
+T2 TDelegatingJob answered by delegation (property Inner), nothing unanswered	static+runtime	1	
+T3 resolution clause names RunJob	static+runtime	1	
+T3 clause edge certain, labelled Execute = RunJob	static+runtime	1	
+T3 control: phantom TRenamedJob.Execute never printed	static+runtime	1	
+T4 IJob.Execute: 1 call site in UseIt	static+runtime	1	
+T4 IJob.Name: 1 read	static+runtime	1	
+T4 implementor answers IJob.Execute	static+runtime	1	
+T4 control: no sites without --uses	static+runtime	1	
+T4 --uses: the interface site, via IJob.Execute	static+runtime	1	
+T5 IJobEx.Cancel -> TInheritedJob.Cancel	static+runtime	1	
+T5 IJob.Execute -> TBaseJob.Execute (inherited)	static+runtime	1	
+T5 three members, none unanswered	static+runtime	1	
+T5 TDelegatingJob: both members delegated to Inner	static+runtime	1	
+T7 empty answer: exit 0, schema, every array present	static+runtime	1	
+E1 unknown target: exit 1	static+runtime	1	
+E2 ambiguous bare name: exit 2, candidates listed	static+runtime	1	
+E3 bad --format: exit 2	static+runtime	1	
+F1 text: heading and clause label	static+runtime	1	
+F2 dot chart	static+runtime	1	
+F3 mermaid chart	static+runtime	1	
+T6 LSP implementation of IJob.Execute = the five answering bodies	static+runtime	1	
+T6 control: not the phantom clause line, not TNotAJob	static+runtime	1	
+L1 codeLens: "7 implementors" above IJob	static+runtime	1	
+L1 codeLens: "5 implementors" above IJob.Execute (distinct answering methods)	static+runtime	1	
+L1 control: no implementors lens on a class line	static+runtime	1	
+L2 draglint/callerCounts carries implementors (plugin lens)	static+runtime	1	
+A1 ask implementors: exit 0, 7 implementors, rows anchored (RunJob, TOverJob.Execute)	static+runtime	1	
+A1 control: an unknown target is refused (exit 1)	static+runtime	1	
+M1 tools/list carries get_implementors	static+runtime	1	
+M1 get_wiring no longer claims "who implements IFoo"; points at get_implementors	static+runtime	1	
+M2 get_implementors IJob.Execute: implementors/1 naming RunJob	static+runtime	1	
+M2 control: unknown target is an error, not an empty answer	static+runtime	1	
+T8 src\cli: IParser.Parse -> the five parsers (TMarkdownParser since 1.47, TTextDocParser since 1.69)	static	1	SKIP-ARM not printed in the seed run
+T8 (no src\cli index)	runtime	1	SKIP-ARM skipped in the seed run

@@ -1,0 +1,7 @@
+setup: other.sqlite exists	static+runtime	1	
+A1 (INJECTED opposite) write landed in the config db	static	1	SKIP-ARM not printed in the seed run
+A1 index <dir> --db: write landed in the named db	static+runtime	1	
+A1 index <dir> --db: config db untouched	static+runtime	1	
+A2 index --project (no --db): write landed in the project-owned db	static+runtime	1	
+A2 index --project (no --db): config db untouched	static+runtime	1	
+A3 config db in a folder above the target is still honoured	static+runtime	1	

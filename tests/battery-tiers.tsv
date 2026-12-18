@@ -303,16 +303,8 @@ tests/autotest/run_help_env_table.ps1	release	default: fast (11.7 s)	11.7
 tests/autotest/run_hermetic_engine_guard.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_hover_callers_scope_guard.ps1	release	default: fast (1.4 s)	1.4
 tests/autotest/run_hover_signature_guard.ps1	release	default: fast (1.0 s)	1.0
-tests/autotest/run_implementors_guard.ps1	weekly	rule realdb: needs a real project or library DB	7.2
-tests/autotest/run_index_calls_resolve_announce.ps1	release	default: fast (4.4 s)	4.4
-tests/autotest/run_index_concurrent_lock.ps1	release	default: fast (3.8 s)	3.8
 tests/autotest/run_index_content_hash_skip.ps1	release	default: fast (4.6 s)	4.6
-tests/autotest/run_index_cwd_config_db_anchor.ps1	release	default: fast (7.9 s)	7.9
 tests/autotest/run_index_db_diff_coverage_guard.ps1	release	default: fast (1.5 s)	1.5
-tests/autotest/run_index_exclude_under_slash_forms.ps1	release	default: fast (10.5 s)	10.5
-tests/autotest/run_index_facts_use_preprocessed_parse.ps1	release	default: fast (2.3 s)	2.3
-tests/autotest/run_index_fingerprint_commit.ps1	release	default: fast (5.0 s)	5.0
-tests/autotest/run_index_fingerprint_entry_points.ps1	release	default: fast (4.9 s)	4.9
 tests/autotest/run_index_folder_into_project_db.ps1	release	default: fast (9.3 s)	9.3
 tests/autotest/run_index_folder_refusal_before_write.ps1	release	default: fast (4.8 s)	4.8
 tests/autotest/run_index_followups_w5c.ps1	release	default: fast (3.0 s)	3.0
