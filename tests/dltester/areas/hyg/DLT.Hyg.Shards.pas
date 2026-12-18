@@ -38,6 +38,18 @@ type
     /// <summary>Get-HermeticEngine rebuilds a cache entry that lost its drag-lint.exe and returns a path that exists.</summary>
     /// <remarks>1.69: such an entry (an eviction that met a locked file) made every later call return a path that was not there.</remarks>
     [Test] procedure HermeticEntryWithoutExeIsRebuilt;
+    /// <summary>Get-HermeticEngine's keep-the-newest-3 eviction never deletes an entry a LIVE process leased: one process
+    /// asks for four different engines and the first entry survives the fourth call's eviction. Control: an older entry
+    /// whose only lease names a dead pid is still evicted.</summary>
+    /// <remarks>TEMPISO 1.70: with ~18 lanes on one machine each lane's engine is its own key in the shared
+    /// %TEMP%\drag-lint-hermetic; another lane's eviction deleted the copy a running DLTester pointed at (3888 failures
+    /// "DLTESTER_ENGINE_EXE names an engine that is not there" in one broad run).</remarks>
+    [Test] procedure HermeticEvictionSparesALiveLease;
+    /// <summary>Get-HermeticEngine -Root &lt;dir&gt; puts the engine copy under that run's own folder (with its companion DLLs)
+    /// and never touches the shared %TEMP%\drag-lint-hermetic cache.</summary>
+    /// <remarks>TEMPISO 1.70: run_dltester.ps1 passes its per-run work folder, so the copy dies with that run and no
+    /// other run can delete it.</remarks>
+    [Test] procedure HermeticEngineUnderRootIsPrivate;
   strict private
     /// <summary>A scratch tree with a copy of run_dltester.ps1, a fake area, where.exe as the tester and where.exe as the tree's own
     /// engine (without one the runner stops at once; a full run hands this process no DLTESTER_ENGINE_EXE).</summary>
@@ -224,6 +236,62 @@ begin
   var R: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-Command',
     Format(SCRIPT, [Root, TDLPaths.Repo('tests\autotest\lib\HermeticEngine.ps1'), TPath.Combine(Root, 'drag-lint.exe')])], Root, RUNNER_TIMEOUT_MS);
   Assert.IsTrue(R.Both.Contains('same=True there=True'), 'the entry holds its exe again; ' + R.Both);
+end;
+
+{ Four fake engine dirs e1..e4 (distinct exe sizes = distinct cache keys), each with a manifest and a companion DLL. }
+function FakeEngines(const pRoot: string): string;
+const
+  ENGINE_COUNT = 4;
+begin
+  for var I: Integer:= 1 to ENGINE_COUNT do
+  begin
+    var Dir: string:= TPath.Combine(pRoot, 'e' + IntToStr(I));
+    TDirectory.CreateDirectory(Dir);
+    TFile.WriteAllText(TPath.Combine(Dir, 'drag-lint.exe'), StringOfChar('x', I), TEncoding.ASCII);
+    TFile.WriteAllText(TPath.Combine(Dir, 'WebView2Loader.dll'), 'fake dll', TEncoding.ASCII);
+    TFile.WriteAllText(TPath.Combine(Dir, 'drag-lint.json'), '{}', TEncoding.ASCII);
+  end;
+  Result:= TPath.Combine(pRoot, 'tmp');
+  TDirectory.CreateDirectory(Result);
+end;
+
+procedure THygShardDeathTests.HermeticEvictionSparesALiveLease;
+const
+  { %0 = TEMP, %1 = HermeticEngine.ps1, %2 = the fake engines' parent. A planted entry with a dead pid's lease is made
+    first (oldest; 999999 is no Windows pid, they are multiples of 4), then e1..e4 are asked for in this one live process. }
+  SCRIPT = '$env:TEMP = ''%0:s''; $env:TMP = ''%0:s''; . ''%1:s''; ' +
+    '$h = Join-Path ''%0:s'' ''drag-lint-hermetic''; $old = Join-Path $h ''0-planted''; ' +
+    '[void][IO.Directory]::CreateDirectory($old); [IO.File]::WriteAllText((Join-Path $old ''drag-lint.exe''), ''x''); ' +
+    '[IO.File]::WriteAllText((Join-Path $old ''lease-999999''), ''''); Start-Sleep -Milliseconds 50; ' +
+    '$a = Get-HermeticEngine ''%2:s\e1\drag-lint.exe''; ' +
+    'foreach ($n in 2..4) { Start-Sleep -Milliseconds 50; [void](Get-HermeticEngine "%2:s\e$n\drag-lint.exe") }; ' +
+    '"first=$(Test-Path -LiteralPath $a) planted=$(Test-Path -LiteralPath $old)"';
+begin
+  var Root: string:= TDLTemp.NewTestDir('HygShards', 'lease');
+  var Tmp: string:= FakeEngines(Root);
+  var R: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-Command',
+    Format(SCRIPT, [Tmp, TDLPaths.Repo('tests\autotest\lib\HermeticEngine.ps1'), Root])], Root, RUNNER_TIMEOUT_MS);
+  Assert.IsTrue(R.Both.Contains('first=True'), 'the live process''s first entry survived the eviction; ' + R.Both);
+  Assert.IsTrue(R.Both.Contains('planted=False'), 'control: the dead pid''s entry is still evicted; ' + R.Both);
+end;
+
+procedure THygShardDeathTests.HermeticEngineUnderRootIsPrivate;
+const
+  { %0 = TEMP, %1 = HermeticEngine.ps1, %2 = the fake engines' parent, %3 = the run's own root }
+  SCRIPT = '$env:TEMP = ''%0:s''; $env:TMP = ''%0:s''; . ''%1:s''; ' +
+    '$a = Get-HermeticEngine ''%2:s\e1\drag-lint.exe'' -Root ''%3:s''; ' +
+    '"under=$($a.StartsWith(''%3:s\'')) there=$(Test-Path -LiteralPath $a) ' +
+    'dll=$(Test-Path -LiteralPath (Join-Path (Split-Path -Parent $a) ''WebView2Loader.dll'')) ' +
+    'json=$(Test-Path -LiteralPath (Join-Path (Split-Path -Parent $a) ''drag-lint.json'')) ' +
+    'shared=$(Test-Path -LiteralPath (Join-Path ''%0:s'' ''drag-lint-hermetic''))"';
+begin
+  var Root: string:= TDLTemp.NewTestDir('HygShards', 'private');
+  var Tmp: string:= FakeEngines(Root);
+  var Own: string:= TPath.Combine(Root, 'run');
+  var R: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-Command',
+    Format(SCRIPT, [Tmp, TDLPaths.Repo('tests\autotest\lib\HermeticEngine.ps1'), Root, Own])], Root, RUNNER_TIMEOUT_MS);
+  Assert.IsTrue(R.Both.Contains('under=True there=True dll=True json=False shared=False'),
+    'the copy lives under the run''s root, with its DLLs, without the manifest, and the shared cache is untouched; ' + R.Both);
 end;
 
 procedure THygSkipVisibleTests.SkippedTestIsNotAPass;

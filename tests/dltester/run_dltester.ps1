@@ -181,12 +181,17 @@ if (-not $Exe -and -not $env:DLTESTER_ENGINE_EXE) {
 # 1.69: the engine the caller asked for must exist. Without this the tester used the tree's own build and the run judged another engine.
 $asked = if ($Exe) { $Exe } else { $env:DLTESTER_ENGINE_EXE }
 if ($asked -and -not (Test-Path -LiteralPath $asked -PathType Leaf)) { Write-Host "FATAL: engine not found: $asked" -ForegroundColor Red; exit 2 }
-# A machine drag-lint.json beside -Exe would outrank the ported guards' fixtures (run_hermetic_engine_guard H1): run a manifest-less copy.
-if ($Exe) { . (Join-Path $repo 'tests\autotest\lib\HermeticEngine.ps1'); $env:DLTESTER_ENGINE_EXE = Get-HermeticEngine $Exe }
-Write-Host ("NOTE: process-route engine: {0}; mode={1}{2}" -f $(if ($env:DLTESTER_ENGINE_EXE) { $env:DLTESTER_ENGINE_EXE } else { "this tree's build" }), $EngineMode, $(if ($EngineMode -eq 'inproc') { ' (TDLEngine.Run tests the engine code linked into the tester)' } else { '' }))
-
 $work = Join-Path ([IO.Path]::GetTempPath()) ("dltester-run-{0}-{1}" -f $PID, [guid]::NewGuid().ToString('N').Substring(0, 8))
 [void][IO.Directory]::CreateDirectory($work)
+# A machine drag-lint.json beside -Exe would outrank the ported guards' fixtures (run_hermetic_engine_guard H1): run a manifest-less copy.
+# TEMPISO 1.70: the copy lives in THIS run's work folder (deleted with it), never the shared %TEMP%\drag-lint-hermetic cache whose
+# eviction, run by a parallel lane, deleted the engine of a running DLTester (3888 "names an engine that is not there" in one run).
+if ($Exe) {
+  . (Join-Path $repo 'tests\autotest\lib\HermeticEngine.ps1')
+  try { $env:DLTESTER_ENGINE_EXE = Get-HermeticEngine $Exe -Root $work }
+  catch { Write-Host "FATAL: $($_.Exception.Message)" -ForegroundColor Red; try { [IO.Directory]::Delete($work, $true) } catch { $null = $_ }; exit 2 }
+}
+Write-Host ("NOTE: process-route engine: {0}; mode={1}{2}" -f $(if ($env:DLTESTER_ENGINE_EXE) { $env:DLTESTER_ENGINE_EXE } else { "this tree's build" }), $EngineMode, $(if ($EngineMode -eq 'inproc') { ' (TDLEngine.Run tests the engine code linked into the tester)' } else { '' }))
 $p4Dir = ''
 if ($p4Run) {
   if ($env:DLTESTER_P4_RESULTS) {
