@@ -590,11 +590,14 @@ type
     FRelated     : TDictionary<string, Boolean>;
     { CYCLEBASE 1.70: holder symbol ids by routine id + lowercase name }
     FHolderIds   : TDictionary<string, TArray<Int64>>;
+    { SMALL171 1.70.1: the units a file uses, lowercase, in Delphi scope order (interface first), by file id }
+    FUsesOrder   : TDictionary<Int64, TArray<string>>;
     function  IsLibFile(const APath: string): Boolean;
     function  CallersWithin(const ASyms: TArray<TSymbol>; ALevels: Integer): TArray<Int64>;
     function  MayShareObject(const AWriter, AReader: TLintLocation): Boolean;
     function  CrossesInstances(const H: THit; const AHop: TLintLocation; const AHolders: TArray<Int64>): Boolean;
     function  HolderIdsOf(const X: TSymbol; const AName: string): TArray<Int64>;
+    function  UsesRank(AFileId: Int64; const AUnitName: string): Integer;
     function  HolderIds(const X: TSymbol; const AReceiver: string): TArray<Int64>;
     function  WriterTouches(const AWriter: TLintLocation; const AIds: TArray<Int64>): Boolean;
     procedure LoadInstances(const X: TSymbol);
@@ -1154,6 +1157,7 @@ begin
   FLibFiles    := TDictionary<string, Boolean>.Create;
   FRelated     := TDictionary<string, Boolean>.Create;
   FHolderIds   := TDictionary<string, TArray<Int64>>.Create;
+  FUsesOrder   := TDictionary<Int64, TArray<string>>.Create;
   if FCfg.WeakReceiverRegex <> '' then FWeakRegex:= TRegEx.Create(FCfg.WeakReceiverRegex, [roIgnoreCase]);
 end;
 
@@ -1197,6 +1201,7 @@ begin
   FLibFiles.Free;
   FRelated.Free;
   FHolderIds.Free;
+  FUsesOrder.Free;
   FF1Query.Free;
   FTypeReader.Free;
   inherited Destroy;
@@ -2329,8 +2334,9 @@ begin
 end;
 
 { CYCLEBASE 1.70: the holder symbols a bare name AName means inside routine X: a field of X's class or of the nearest
-  ancestor declaring it, else a unit-level variable -- the one in X's own file when there is one, else every unit-level
-  variable of that name. A local or a parameter of X, or an unknown name, gives nil. Cached per routine and name. }
+  ancestor declaring it, else a unit-level variable -- the one in X's own file when there is one, else the one of the
+  unit last in X's uses order that declares it (UsesRank, SMALL171 1.70.1), else every unit-level variable of that
+  name. A local or a parameter of X, or an unknown name, gives nil. Cached per routine and name. }
 function TTaintWalker.HolderIdsOf(const X: TSymbol; const AName: string): TArray<Int64>;
 begin
   Result:= nil;
@@ -2356,16 +2362,49 @@ begin
     begin
       var Own: TArray<Int64>:= nil;
       var All: TArray<Int64>:= nil;
+      var Used: Int64:= 0;
+      var UsedRank: Integer:= -1;
       for var S: TSymbol in SymbolsNamed(STORE_PROJECT, AName) do
         if (S.Kind = skVarDecl) and (Sym(STORE_PROJECT, S.ParentId).Kind in [skUnit, skProgram, skPackage]) then
         begin
           All:= All + [S.Id];
           if S.FileId = X.FileId then Own:= Own + [S.Id];
+          { SMALL171 1.70.1: two units declaring the same name are two holders. Delphi binds the bare name to the
+            unit LAST in X's uses order that declares it; the others are not this name here. }
+          var Rank: Integer:= UsesRank(X.FileId, Sym(STORE_PROJECT, S.ParentId).Name);
+          if Rank > UsedRank then
+          begin
+            UsedRank:= Rank;
+            Used:= S.Id;
+          end;
         end;
-      Result:= if Own <> nil then Own else All;
+      if Own <> nil then Result:= Own
+      else if Used > 0 then Result:= TArray<Int64>.Create(Used)
+      else Result:= All;
     end;
   end;
   FHolderIds.Add(Key, Result);
+end;
+
+{ SMALL171 1.70.1: the position of unit AUnitName in the uses clauses of file AFileId -- interface entries before
+  implementation entries, each in source order -- or -1 when the file does not use it. A higher rank is the unit a
+  bare name binds to when several used units declare it. A dotted unit name matches its last segments too
+  (System.SysUtils = SysUtils), since a uses entry may be written either way under unit scope names. }
+function TTaintWalker.UsesRank(AFileId: Int64; const AUnitName: string): Integer;
+begin
+  Result:= -1;
+  var Order: TArray<string>;
+  if not FUsesOrder.TryGetValue(AFileId, Order) then
+  begin
+    Order:= nil;
+    for var Sec: TUnitUseSection in [uusInterface, uusImplementation, uusProgram] do
+      for var U: TUnitUse in FStores[STORE_PROJECT].GetUnitUsesForFile(AFileId) do
+        if U.Section = Sec then Order:= Order + [LowerCase(U.UnitName)];
+    FUsesOrder.Add(AFileId, Order);
+  end;
+  var N: string:= LowerCase(AUnitName);
+  for var I: Integer:= 0 to High(Order) do
+    if (Order[I] = N) or N.EndsWith('.' + Order[I]) or Order[I].EndsWith('.' + N) then Result:= I;
 end;
 
 { CYCLEBASE 1.70: the holder symbols along the receiver AReceiver of a call in routine X when its root is a long-lived

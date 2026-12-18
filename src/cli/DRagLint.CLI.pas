@@ -28561,6 +28561,17 @@ begin
   end;
 end;
 
+{ SMALL171 1.70.1: True when ALine (code only, see TReviewMarkers.NormalizeLine) ENDS a
+  statement or a block header: `;`, or the last word is do / then / else / begin / try /
+  repeat / finally / except / of. A header is complete on its own line; the next line
+  is the BODY, another statement whose marker is never the header's superseded one
+  (ALLOW2: `allow` on a `for ... do` header moved the body's foreign-hash marker up). }
+function EndsStatementOrHeader(const ALine: string): Boolean;
+begin
+  var T: string:= Trim(TReviewMarkers.NormalizeLine(ALine));
+  Result:= T.EndsWith(';') or TRegEx.IsMatch(T, '(^|[^A-Za-z0-9_])(do|then|else|begin|try|repeat|finally|except|of)$', [roIgnoreCase]);
+end;
+
 function FindSupersededMarker(const AWinLines: TArray<string>; AFixLine: Integer;
   const AFixRule, AAnchorLine: string; out ASupLine: Integer; out ASupNew: string): Boolean;
 const
@@ -28572,9 +28583,9 @@ begin
   ASupLine:= 0;
   ASupNew := '';
   Result  := False;
-  { A statement that ENDS on the anchor line has no continuation to search, and
-    the marker (if any) is already on the line being rewritten. }
-  if Trim(TReviewMarkers.NormalizeLine(AAnchorLine)).EndsWith(';') then Exit;
+  { A statement (or block header) that ENDS on the anchor line has no continuation
+    to search, and the marker (if any) is already on the line being rewritten. }
+  if EndsStatementOrHeader(AAnchorLine) then Exit;
   { An entry of a uses clause is an independent finding, not a wrapped statement. }
   if IsInUsesClause(AWinLines, AFixLine) then Exit;
 
@@ -28599,7 +28610,7 @@ begin
     end;
     { Stop AFTER the terminator, never before it: the line that ends the
       statement can carry the marker, and on a wrapped statement it usually does. }
-    if Trim(TReviewMarkers.NormalizeLine(AWinLines[SL - 1])).EndsWith(';') then Exit;
+    if EndsStatementOrHeader(AWinLines[SL - 1]) then Exit;
   end;
 end;
 

@@ -39,6 +39,7 @@ uses
   DLT.Progress in 'common\DLT.Progress.pas',
   DLT.RunLogger in 'common\DLT.RunLogger.pas',
   DLT.NameFilter in 'common\DLT.NameFilter.pas',
+  DLT.RunFilter in 'common\DLT.RunFilter.pas',
   { ---- areas: one line per area manifest (INT adds a new area) ---- }
   DLT.Area.SelfTest in 'areas\selftest\DLT.Area.SelfTest.pas',
   DLT.Area.Ported in 'areas\ported\DLT.Area.Ported.pas',
@@ -314,7 +315,8 @@ uses
   DLT.Area.V170cfg2 in 'areas\v170cfg2\DLT.Area.V170cfg2.pas',
   DLT.Area.V170tcv in 'areas\v170tcv\DLT.Area.V170tcv.pas',
   DLT.Area.T170j in 'areas\t170j\DLT.Area.T170j.pas',
-  DLT.Area.T170i in 'areas\t170i\DLT.Area.T170i.pas';
+  DLT.Area.T170i in 'areas\t170i\DLT.Area.T170i.pas',
+  DLT.Area.V171small in 'areas\v171small\DLT.Area.V171small.pas';
 
 const
   EXIT_FAILED = 1;
@@ -341,6 +343,7 @@ begin
     TDLTemp.BeginRun;
     TDUnitX.CheckCommandLine;
     TDLNameFilter.Install;  { --run names select whole segments, not a name prefix (DLT.NameFilter) }
+    TDLRunNameFilter.Install; { --run:<name> exact / dot boundary, trailing * = prefix (SMALL171) }
     Runner:= TDUnitX.CreateRunner;
     Runner.UseRTTI:= True;
     Runner.FailsOnNoAsserts:= True;
