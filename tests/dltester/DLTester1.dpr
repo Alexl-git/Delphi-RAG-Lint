@@ -120,6 +120,7 @@ uses
   DLT.Area.T4ds1 in 'areas\t4ds1\DLT.Area.T4ds1.pas',
   DLT.Area.T4ds2 in 'areas\t4ds2\DLT.Area.T4ds2.pas',
   DLT.Area.T4ds4 in 'areas\t4ds4\DLT.Area.T4ds4.pas',
+  DLT.Area.T170c in 'areas\t170c\DLT.Area.T170c.pas',
   DLT.Area.T4ds3 in 'areas\t4ds3\DLT.Area.T4ds3.pas',
   DLT.Area.T4ds6 in 'areas\t4ds6\DLT.Area.T4ds6.pas',
   DLT.Area.T4ds7 in 'areas\t4ds7\DLT.Area.T4ds7.pas',

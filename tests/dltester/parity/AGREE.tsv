@@ -806,3 +806,4 @@ autotest__run_grammar_shape_audit	e8ec05f98	PASS	PASS	exe
 autotest__run_index_all_library_first	e8ec05f98	PASS	PASS	exe
 autotest__run_index_fill_prop_types	e8ec05f98	PASS	PASS	exe
 autotest__run_file_lookup_8dot3	e8ec05f98	PASS	PASS	exe
+autotest__run_lintall_scan_slot_labels	04f08cade	PASS	PASS	exe
