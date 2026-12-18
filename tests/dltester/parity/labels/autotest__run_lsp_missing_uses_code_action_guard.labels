@@ -1,0 +1,16 @@
+implementation-only use: exactly one quickfix	static+runtime	1	
+action title names the unit	static+runtime	1	
+edit creates the IMPLEMENTATION uses clause	static+runtime	1	
+edit is 7-bit ASCII + CRLF	static+runtime	1	
+interface type use: exactly one quickfix	static+runtime	1	
+edit extends the INTERFACE uses clause	static+runtime	1	
+interface edit lands before the implementation keyword	static+runtime	1	
+POSITIVE CONTROL: unit already used -> no action	static+runtime	1	
+initialize advertises quickfix + both on-save kinds	static+runtime	1	
+S1 single resolution -> exactly one source.addMissingImports	static+runtime	1	
+S1 source edit equals the quickfix edit	static+runtime	1	
+S1 source action carries its diagnostic	static+runtime	1	
+S1 POSITIVE CONTROL: unit already used -> no source action	static+runtime	1	
+P0 POSITIVE CONTROL: the ambiguous finding is published (names uCsLog2)	static+runtime	1	
+P0 POSITIVE CONTROL: the codeAction request was answered	static+runtime	1	
+S2 ambiguous resolution -> ZERO source.* actions	static+runtime	1	

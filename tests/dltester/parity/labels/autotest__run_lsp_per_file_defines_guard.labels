@@ -1,0 +1,14 @@
+SETUP project index built	static+runtime	1	
+a uUnit.pas: 0 parser-error	static+runtime	1	
+a parity with lint --json --db	static+runtime	1	
+b uLoose.pas: >= 1 parser-error (POSITIVE CONTROL)	static+runtime	1	
+b parity with lint --json --db	static+runtime	1	
+c with-statement on line <*>	static+runtime	1	
+d1 marker -> Release, didSave: >= 1 parser-error	static+runtime	1	
+d2 marker-less .dproj + delphilsp.json -DMYFEATURE, didSave: 0	static+runtime	1	
+e lsp --project Other.dproj: uUnit.pas >= 1 parser-error	static+runtime	1	
+e lint --project Other.dproj: uUnit.pas >= 1 parser-error	static+runtime	1	
+e control: lint without --project: 0	static+runtime	1	
+g lint uLoose.pas --project App.dproj (not a DB member): 0 parser-error	static+runtime	1	
+f full-rules uUnit.pas: 0 parser-error	static+runtime	1	
+f full-rules uLoose.pas: >= 1 parser-error	static+runtime	1	

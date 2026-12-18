@@ -578,17 +578,7 @@ tests/autotest/run_lsp_clear_diags_guard.ps1	release	default: fast (6.6 s)	6.6
 tests/autotest/run_lsp_context_isolation_guard.ps1	weekly	rule slow: 20.5 s >= 20 s	20.5
 tests/autotest/run_lsp_context_reindex_guard.ps1	weekly	rule slow: 30.1 s >= 20 s	30.1
 tests/autotest/run_lsp_file_context_guard.ps1	weekly	rule slow: 37.2 s >= 20 s	37.2
-tests/autotest/run_lsp_library_margin_guard.ps1	weekly	rule slow: 28.3 s >= 20 s	28.3
-tests/autotest/run_lsp_library_private_outdir.ps1	release	default: fast (7.5 s)	7.5
-tests/autotest/run_lsp_live_buffer_guard.ps1	release	default: fast (11.5 s)	11.5
-tests/autotest/run_lsp_loose_open_scaling_guard.ps1	weekly	rule soak: load / soak / scaling guard	200.5
-tests/autotest/run_lsp_missing_uses_code_action_guard.ps1	release	default: fast (13.7 s)	13.7
-tests/autotest/run_lsp_per_file_defines_guard.ps1	weekly	rule slow: 23.6 s >= 20 s	23.6
-tests/autotest/run_lsp_preprocess_guard.ps1	release	default: fast (15.3 s)	15.3
 tests/autotest/run_lsp_project_created_mid_session_guard.ps1	release	default: fast (8.3 s)	8.3
-tests/autotest/run_lsp_proxy_lifecycle_guard.ps1	release	default: fast (3.1 s)	3.1
-tests/autotest/run_lsp_proxy_merge_diagnostics_guard.ps1	weekly	rule slow: 160.2 s >= 20 s	160.2
-tests/autotest/run_lsp_proxy_merge_fullrules_guard.ps1	weekly	rule slow: 57.3 s >= 20 s	57.3
 tests/autotest/run_lsp_proxy_notices_guard.ps1	weekly	rule slow: 27.1 s >= 20 s	27.1
 tests/autotest/run_lsp_proxy_preprocess_guard.ps1	weekly	rule slow: 20.1 s >= 20 s	20.1
 tests/autotest/run_lsp_proxy_relay_guard.ps1	release	default: fast (2.9 s)	2.9
@@ -1333,6 +1323,4 @@ tests/autotest/run_rule_cache_warm_background.ps1	weekly	rule slow: 20.1 s >= 20
 tests/autotest/run_v152_GENPAIMPL_cli.ps1	release	default: fast (6.8 s)	6.8
 tests/autotest/run_proptree_output_speed.ps1	release	default: fast (13.5 s)	13.5
 tests/autotest/run_exception_unit_writer.ps1	weekly	rule slow: 21.4 s >= 20 s	21.4
-tests/autotest/run_lsp_proxy_bits_guard.ps1	release	default: fast (15.4 s)	15.4
-tests/autotest/run_lsp_proxy_byte_identity_guard.ps1	release	default: fast (9.2 s)	9.2
 tests/autotest/run_mcp_protocol_guard.ps1	release	default: fast (2.2 s)	2.2

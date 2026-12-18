@@ -1,0 +1,73 @@
+autotest__run_lsp_per_file_defines_guard	SETUP project index built	TDLV170bbLspPerFileDefinesTest.T1LspPerFileDefinesCheck	exe	check-for-check
+autotest__run_lsp_per_file_defines_guard	a uUnit.pas: 0 parser-error	TDLV170bbLspPerFileDefinesTest.T1LspPerFileDefinesCheck	exe	check-for-check
+autotest__run_lsp_per_file_defines_guard	a parity with lint --json --db	TDLV170bbLspPerFileDefinesTest.T1LspPerFileDefinesCheck	exe	check-for-check
+autotest__run_lsp_per_file_defines_guard	b uLoose.pas: >= 1 parser-error (POSITIVE CONTROL)	TDLV170bbLspPerFileDefinesTest.T1LspPerFileDefinesCheck	exe	check-for-check
+autotest__run_lsp_per_file_defines_guard	b parity with lint --json --db	TDLV170bbLspPerFileDefinesTest.T1LspPerFileDefinesCheck	exe	check-for-check
+autotest__run_lsp_per_file_defines_guard	c with-statement on line <*>	TDLV170bbLspPerFileDefinesTest.T1LspPerFileDefinesCheck	exe	check-for-check
+autotest__run_lsp_per_file_defines_guard	d1 marker -> Release, didSave: >= 1 parser-error	TDLV170bbLspPerFileDefinesTest.T1LspPerFileDefinesCheck	exe	check-for-check
+autotest__run_lsp_per_file_defines_guard	d2 marker-less .dproj + delphilsp.json -DMYFEATURE, didSave: 0	TDLV170bbLspPerFileDefinesTest.T1LspPerFileDefinesCheck	exe	check-for-check
+autotest__run_lsp_per_file_defines_guard	e lsp --project Other.dproj: uUnit.pas >= 1 parser-error	TDLV170bbLspPerFileDefinesTest.T1LspPerFileDefinesCheck	exe	check-for-check
+autotest__run_lsp_per_file_defines_guard	e lint --project Other.dproj: uUnit.pas >= 1 parser-error	TDLV170bbLspPerFileDefinesTest.T1LspPerFileDefinesCheck	exe	check-for-check
+autotest__run_lsp_per_file_defines_guard	e control: lint without --project: 0	TDLV170bbLspPerFileDefinesTest.T1LspPerFileDefinesCheck	exe	check-for-check
+autotest__run_lsp_per_file_defines_guard	g lint uLoose.pas --project App.dproj (not a DB member): 0 parser-error	TDLV170bbLspPerFileDefinesTest.T1LspPerFileDefinesCheck	exe	check-for-check
+autotest__run_lsp_per_file_defines_guard	f full-rules uUnit.pas: 0 parser-error	TDLV170bbLspPerFileDefinesTest.T1LspPerFileDefinesCheck	exe	check-for-check
+autotest__run_lsp_per_file_defines_guard	f full-rules uLoose.pas: >= 1 parser-error	TDLV170bbLspPerFileDefinesTest.T1LspPerFileDefinesCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	LspStubServer.exe built	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	positive control: the dirty fixture trips >= 1 lint finding	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	control: the clean fixture trips none	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	exactly one publishDiagnostics frame	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	it carries the stub diagnostic	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	it carries a drag-lint diagnostic	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	its Content-Length is exact	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	plain relay = the pushed bytes verbatim	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	OFF (budget flag only) = the plain relay, byte for byte	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	ON differs from the plain relay (positive control)	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	clean fixture: ON = plain relay	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	invalid JSON: ON = plain relay	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	exactly one stderr line names the merge	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	budget 0, dirty fixture: the first publish is the original bytes	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	completion reply: ON = plain relay	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	the scripted item came back	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	after didChange: the publish is the original bytes	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	after didSave: the publish is merged (drag-lint present)	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	<*>: the publish after it is the original bytes (URI dirty)	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	<*>: the head scan took it (seam line on stderr)	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	<*>: the head scan declined it (no seam line)	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	<*>: the publish after it is MERGED (URI not dirty)	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	run <*>: the first publish is merged (drag-lint present)	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	after didChange + didClose: the publish is merged	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	after didChange + didOpen: the publish is merged	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	the publish arrived during the warm-up (forwarded unmerged)	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	no "over its ... budget" line during the warm-up	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	control: the publish came while the first lint ran (forwarded unmerged)	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	no "over its ... budget" line while the first (cold) didOpen lint runs	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	positive control: no warm-up, 1 ms budget -> the line IS written	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	the frame was merged (drag-lint present)	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	Content-Length = UTF-8 byte length of the body	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	the stub message survives intact	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	the first publish went out at once, unmerged (no drag-lint set known yet)	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	a LATE publish for the URI carries both sources	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	the next (over-budget) forward carries the last known drag-lint set	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	progress: window/workDoneProgress/create was sent	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	progress: a begin naming the unit	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	progress: an end	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	progress: the client's reply to create is consumed (never echoed back by DelphiLSP)	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	control: no progress without the client capability (run a)	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	the worker's merged publish went out INSIDE the window, before the pump's frame (the race happened)	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	the LAST publish for the URI carries both sources	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	control: the Dirty.pas publish was forwarded	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	a publish for Dirty.pas carries drag-lint findings (the lint was not dropped)	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	after a disk change: the publish is merged (drag-lint present)	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	control: after a Deleted event the publish is still the original bytes	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	control: the first publish carries drag-lint findings	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_diagnostics_guard	after the fix on disk: a later publish carries no drag-lint finding	TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_fullrules_guard	LspStubServer.exe built	TDLV170bbLspProxyMergeFullrulesTest.T1LspProxyMergeFullrulesCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_fullrules_guard	CONTROL: `lint --json` reports missing-inherited-ctor	TDLV170bbLspProxyMergeFullrulesTest.T1LspProxyMergeFullrulesCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_fullrules_guard	CONTROL: without --full-rules the publish arrives (the subset finds nothing here: forwarded as is)	TDLV170bbLspProxyMergeFullrulesTest.T1LspProxyMergeFullrulesCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_fullrules_guard	CONTROL: without --full-rules the merged set lacks missing-inherited-ctor (subset)	TDLV170bbLspProxyMergeFullrulesTest.T1LspProxyMergeFullrulesCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_fullrules_guard	(a) the last publish carries the stub diagnostic	TDLV170bbLspProxyMergeFullrulesTest.T1LspProxyMergeFullrulesCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_fullrules_guard	(a) the last publish carries missing-inherited-ctor	TDLV170bbLspProxyMergeFullrulesTest.T1LspProxyMergeFullrulesCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_fullrules_guard	(a) merged drag-lint count = `lint --json` count	TDLV170bbLspProxyMergeFullrulesTest.T1LspProxyMergeFullrulesCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_fullrules_guard	(a) merged rule ids = `lint --json` rule ids	TDLV170bbLspProxyMergeFullrulesTest.T1LspProxyMergeFullrulesCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_fullrules_guard	(b) stderr carries the full-rules cost line	TDLV170bbLspProxyMergeFullrulesTest.T1LspProxyMergeFullrulesCheck	exe	check-for-check
+autotest__run_lsp_proxy_merge_fullrules_guard	(b) its count = `lint --json` count	TDLV170bbLspProxyMergeFullrulesTest.T1LspProxyMergeFullrulesCheck	exe	check-for-check
