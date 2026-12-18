@@ -1,0 +1,13 @@
+unit Stray;
+
+interface
+
+procedure NotAMember;
+
+implementation
+
+procedure NotAMember;
+begin
+end;
+
+end.

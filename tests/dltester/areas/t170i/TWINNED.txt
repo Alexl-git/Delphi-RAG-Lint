@@ -1,0 +1,5 @@
+run_index_project_closure.ps1 -> DLT.T170i.ProjectClosure   (check-for-check) DELETED 1.70 IDXTWINS (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 20 of 28)
+run_index_library_platform_from_dproj.ps1 -> DLT.T170i.LibPlatform   (check-for-check) DELETED 1.70 IDXTWINS (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 6)
+run_target_bds_libpath_guard.ps1 -> DLT.T170i.TargetBdsLibPath   (check-for-check) DELETED 1.70 IDXTWINS (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 43 of 69)
+run_v154_FPBATCH2.ps1 -> DLT.T170i.FpBatch2   (check-for-check) DELETED 1.70 IDXTWINS (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 14 of 16)
+run_v168_LIBSHARE.ps1 -> DLT.T170i.LibShare   (check-for-check) DELETED 1.70 IDXTWINS (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 39 of 39)

@@ -1,0 +1,17 @@
+unit Member1;
+
+interface
+
+uses
+  Member2;
+
+procedure RunIt;
+
+implementation
+
+procedure RunIt;
+begin
+  Member2.HelpMe;
+end;
+
+end.

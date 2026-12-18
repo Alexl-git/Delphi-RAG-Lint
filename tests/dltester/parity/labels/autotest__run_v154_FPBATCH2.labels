@@ -1,0 +1,17 @@
+<*> (fires exactly on the TP lines)	static+runtime	2	
+sql-injection-concat	static	1	SKIP-ARM not printed in the seed run
+used-before-assignment arrays	static	1	SKIP-ARM not printed in the seed run
+class 2 scratch index built	static+runtime	1	
+dataset-open-without-close (lint <file> with the index)	static+runtime	1	
+class 6 scratch index built	static+runtime	1	
+TTableDiff is still reported	static+runtime	1	
+TTableDiff (names TRecDiff, Z14_MAX) says DECLARATIONS DIFFER, never identical	static+runtime	1	
+TRecDiff (another member type per unit) says DECLARATIONS DIFFER, never identical	static+runtime	1	
+CONTROL: TSizeArr (1..10 against 1..20) still says DECLARATIONS DIFFER	static+runtime	1	
+CONTROL: TPlainArr (builtin element type, same text) still says identical	static+runtime	1	
+index P1	static+runtime	1	
+index P2	static+runtime	1	
+POSITIVE CONTROL: GNeverWritten (written in no project) IS reported	static+runtime	1	
+POSITIVE CONTROL: field FNeverWritten IS reported	static+runtime	1	
+GWrittenInP2 (written only in sibling P2) is NOT reported	static+runtime	1	
+FWrittenInP2 (written only in sibling P2) is NOT reported	static+runtime	1	

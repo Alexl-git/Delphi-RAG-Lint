@@ -1,0 +1,10 @@
+program App;
+
+uses
+  Member1 in 'Member1.pas',
+  Member2 in 'Member2.pas',
+  FormUnit in 'FormUnit.pas';
+
+begin
+  Member1.RunIt;
+end.

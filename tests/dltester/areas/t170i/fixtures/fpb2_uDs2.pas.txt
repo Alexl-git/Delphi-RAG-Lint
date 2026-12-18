@@ -1,0 +1,36 @@
+unit uDs2;
+
+interface
+
+uses
+  FireDAC.Comp.Client;
+
+type
+  /// A log destination with an Active flag, nothing to do with a dataset.
+  TFakeDest = class
+  public
+    Active: Boolean;
+  end;
+
+  THolder = class
+  private
+    FDest: TFakeDest;
+    FQry : TFDQuery;
+  public
+    procedure FpPortActive;
+    procedure TpRealQueryActive;
+  end;
+
+implementation
+
+procedure THolder.FpPortActive;
+begin
+  FDest.Active:= True;
+end;
+
+procedure THolder.TpRealQueryActive;
+begin
+  FQry.Active:= True; // TP
+end;
+
+end.

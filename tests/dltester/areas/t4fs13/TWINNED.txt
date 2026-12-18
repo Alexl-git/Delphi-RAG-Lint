@@ -4,7 +4,7 @@ run_redundant_cast_multi_library.ps1	TWINNED	DLT.T4fs13.RedundantCastMultiLibrar
 run_typeat_index_first	TWINNED
 run_v1523_workdir_cleanup	TWINNED
 run_proptree_progress.ps1	TWINNED	DLT.T4fs13.ProptreeProgress	38 tests DELETED 1.70 TESTCONVB (exe-mode AGREE PASS/PASS, same engine; twin 38 tests 38 checks, stub engine fails 30 of 38 and so does the runner; RED rows present)
-run_v156_CONQ_e2e	TWINNED
+run_v156_CONQ_e2e.ps1	TWINNED	DLT.T4fs13.V156ConqE2e DELETED 1.70 IDXTWINS (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 46 of 46)
 run_qname_row_order.ps1	TWINNED	DLT.T4fs13.QnameRowOrder DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_resolve_dbs_library_contract.ps1	TWINNED	DLT.T4fs13.ResolveDbsLibraryContract DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_rules_fix_default_on.ps1	TWINNED	DLT.T4fs13.RulesFixDefaultOn DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)

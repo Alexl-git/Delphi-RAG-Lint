@@ -1,0 +1,6 @@
+both library fixtures indexed	static+runtime	1	
+1. dproj says Win64 -> library-Win64 is opened	static+runtime	1	
+1. the CWD/manifest-default library-Win32 is NOT opened	static+runtime	1	
+2. second run (DB stamp plat=win64) -> library-Win64	static+runtime	1	
+2b. --all --dry-run prints the library line with platform and state	static+runtime	1	
+3. explicit --platform Win32 wins -> library-Win32	static+runtime	1	

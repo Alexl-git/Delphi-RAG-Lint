@@ -1,0 +1,11 @@
+object frmDemo: TfrmDemo
+  Left = 0
+  Top = 0
+  Caption = 'project-closure fixture'
+  object btnGo: TButton
+    Left = 8
+    Top = 8
+    Caption = 'Go'
+    OnClick = btnGoClick
+  end
+end

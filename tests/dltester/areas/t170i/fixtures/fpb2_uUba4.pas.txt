@@ -1,0 +1,239 @@
+unit uUba4;
+
+interface
+
+implementation
+
+{ INT3: the ORM3 shape fills over ANOTHER array (PlanCols); an empty PlanCols stores nothing, so the read is a true
+  positive (the rule cannot see the read loop has the same bound). Only a bound over the read array itself is exempt. }
+procedure TpFilledOverOtherHigh(const PlanCols: TArray<Integer>);
+var
+  Fields: array[0..3] of TObject;
+  I, J: Integer;
+begin
+  for I:= 0 to High(PlanCols) do
+    Fields[I]:= TObject(PlanCols[I]);
+  for J:= 0 to High(PlanCols) do
+    Writeln(Integer(Fields[J])); // TP
+end;
+
+procedure FpFilledUpToHighOfItself;
+var
+  Fields: array[0..3] of TObject;
+  I: Integer;
+begin
+  for I:= 0 to High(Fields) do
+    Fields[I]:= nil;
+  Writeln(Integer(Fields[0]));
+end;
+
+procedure FpFilledUpToLength;
+var
+  Fields: array[0..3] of TObject;
+  I: Integer;
+begin
+  for I:= 0 to Length(Fields) - 1 do
+    Fields[I]:= nil;
+  Writeln(Integer(Fields[0]));
+end;
+
+procedure TpFilledOverOtherLength(const PlanCols: TArray<Integer>);
+var
+  Fields: array[0..3] of TObject;
+  I: Integer;
+begin
+  for I:= 0 to Length(PlanCols) - 1 do
+    Fields[I]:= TObject(PlanCols[I]);
+  Writeln(Integer(Fields[0])); // TP
+end;
+
+procedure TpNoStoreAnywhere;
+var
+  Fields: array[0..3] of TObject;
+begin
+  Writeln(Integer(Fields[0])); // TP
+end;
+
+procedure TpStoreOutsideLoop(Flag: Boolean);
+var
+  Fields: array[0..3] of TObject;
+begin
+  if Flag then
+    Fields[0]:= nil;
+  Writeln(Integer(Fields[1])); // TP
+end;
+
+procedure TpStoreIsAfterTheRead(const PlanCols: TArray<Integer>);
+var
+  Fields: array[0..3] of TObject;
+  I: Integer;
+begin
+  Writeln(Integer(Fields[0])); // TP
+  for I:= 0 to High(PlanCols) do
+    Fields[I]:= nil;
+end;
+
+procedure TpLoopOverOtherArrayStoresThirdArray(const PlanCols: TArray<Integer>);
+var
+  Fields, Others: array[0..3] of TObject;
+  I: Integer;
+begin
+  for I:= 0 to High(PlanCols) do
+    Others[I]:= nil;
+  Writeln(Integer(Fields[0])); // TP
+end;
+
+procedure TpSkipBeforeStore(const PlanCols: TArray<Integer>);
+var
+  Fields: array[0..3] of TObject;
+  I: Integer;
+begin
+  for I:= 0 to High(PlanCols) do
+  begin
+    if PlanCols[I] = 0 then Continue;
+    Fields[I]:= nil;
+  end;
+  Writeln(Integer(Fields[0])); // TP
+end;
+
+procedure TpBreakBeforeStore(const PlanCols: TArray<Integer>);
+var
+  Fields: array[0..3] of TObject;
+  I: Integer;
+begin
+  for I:= 0 to High(PlanCols) do
+  begin
+    if PlanCols[I] = 0 then Break;
+    Fields[I]:= nil;
+  end;
+  Writeln(Integer(Fields[0])); // TP
+end;
+
+procedure TpStoreOnlyInsideIf(const PlanCols: TArray<Integer>);
+var
+  Fields: array[0..3] of TObject;
+  I: Integer;
+begin
+  for I:= 0 to High(PlanCols) do
+    if PlanCols[I] <> 0 then
+      Fields[I]:= nil;
+  Writeln(Integer(Fields[0])); // TP
+end;
+
+procedure TpReadInsideLoopBeforeStore(const PlanCols: TArray<Integer>);
+var
+  Fields: array[0..3] of TObject;
+  I: Integer;
+begin
+  for I:= 0 to High(PlanCols) do
+  begin
+    Writeln(Integer(Fields[I])); // TP
+    Fields[I]:= nil;
+  end;
+end;
+
+{ FIXA (v154 review): the filling loop must dominate the read. No fixture for a loop in a nested routine: a local that
+  a nested routine captures is never reported, loop or not. }
+procedure TpLoopInsideIf(Flag: Boolean; const PlanCols: TArray<Integer>);
+var
+  Fields: array[0..3] of TObject;
+  I: Integer;
+begin
+  if Flag then
+    for I:= 0 to High(PlanCols) do
+      Fields[I]:= nil;
+  Writeln(Integer(Fields[0])); // TP
+end;
+
+procedure TpLoopInsideIfBlock(Flag: Boolean; const PlanCols: TArray<Integer>);
+var
+  Fields: array[0..3] of TObject;
+  I: Integer;
+begin
+  if Flag then
+  begin
+    for I:= 0 to High(PlanCols) do
+      Fields[I]:= nil;
+  end;
+  Writeln(Integer(Fields[0])); // TP
+end;
+
+procedure TpLoopInTheOtherBranch(Flag: Boolean; const PlanCols: TArray<Integer>);
+var
+  Fields: array[0..3] of TObject;
+  I: Integer;
+begin
+  if Flag then
+  begin
+    for I:= 0 to High(PlanCols) do
+      Fields[I]:= nil;
+  end
+  else
+    Writeln(Integer(Fields[0])); // TP
+end;
+
+procedure TpLoopInCaseBranch(Kind: Integer; const PlanCols: TArray<Integer>);
+var
+  Fields: array[0..3] of TObject;
+  I: Integer;
+begin
+  case Kind of
+    1: for I:= 0 to High(PlanCols) do
+         Fields[I]:= nil;
+  end;
+  Writeln(Integer(Fields[0])); // TP
+end;
+
+procedure FpReadInsideLaterIf(Flag: Boolean; const PlanCols: TArray<Integer>);
+var
+  Fields: array[0..3] of TObject;
+  I: Integer;
+begin
+  for I:= 0 to High(Fields) do
+    Fields[I]:= nil;
+  if Flag then
+  begin
+    Writeln(Integer(Fields[0]));
+  end;
+end;
+
+procedure FpLoopInPlainBlock(const PlanCols: TArray<Integer>);
+var
+  Fields: array[0..3] of TObject;
+  I: Integer;
+begin
+  begin
+    for I:= 0 to High(Fields) do
+      Fields[I]:= nil;
+  end;
+  Writeln(Integer(Fields[0]));
+end;
+
+procedure FpBothInOneBranch(Flag: Boolean; const PlanCols: TArray<Integer>);
+var
+  Fields: array[0..3] of TObject;
+  I: Integer;
+begin
+  if Flag then
+  begin
+    for I:= 0 to High(Fields) do
+      Fields[I]:= nil;
+    Writeln(Integer(Fields[0]));
+  end;
+end;
+
+procedure FpTryBodyThenFinally(const PlanCols: TArray<Integer>);
+var
+  Fields: array[0..3] of TObject;
+  I: Integer;
+begin
+  try
+    for I:= 0 to High(Fields) do
+      Fields[I]:= nil;
+    Writeln(Integer(Fields[0]));
+  finally
+    Writeln(0);
+  end;
+end;
+
+end.

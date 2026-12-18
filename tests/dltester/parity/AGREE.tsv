@@ -987,3 +987,9 @@ autotest__run_v167_L6_SQLJOIN	e8ec05f98	PASS	PASS	exe
 autotest__run_v151_STRAY_library_refusals	e8ec05f98	PASS	PASS	exe
 autotest__run_v167_DATAMOD1	e8ec05f98	PASS	PASS	exe
 autotest__run_mcp_check_init_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_index_project_closure	e8ec05f98	PASS	PASS	exe
+autotest__run_index_library_platform_from_dproj	e8ec05f98	PASS	PASS	exe
+autotest__run_target_bds_libpath_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_v154_FPBATCH2	e8ec05f98	PASS	PASS	exe
+autotest__run_v168_LIBSHARE	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_CONQ_e2e	e8ec05f98	PASS	PASS	exe

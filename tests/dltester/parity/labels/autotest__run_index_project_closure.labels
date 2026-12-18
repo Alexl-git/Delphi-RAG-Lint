@@ -1,0 +1,28 @@
+index --project exits 0	static+runtime	1	
+Member1.pas is indexed	static+runtime	1	
+Member2.pas is indexed	static+runtime	1	
+FormUnit.pas is indexed	static+runtime	1	
+FormUnit.dfm is indexed	static+runtime	1	
+App.dpr is indexed	static+runtime	1	
+Loose.pas is NOT indexed	static+runtime	1	
+no indexed file lies outside the project tree	static+runtime	1	
+a .dproj with an empty closure exits 2	static+runtime	1	
+an ERROR line names the project file	static+runtime	1	
+the guarded run wrote ZERO files rows	static+runtime	1	
+index --all (smClosure section) exits 0	static+runtime	1	
+section: FormUnit.dfm is indexed	static+runtime	1	
+section: App.dpr is indexed	static+runtime	1	
+section: Loose.pas is NOT indexed	static+runtime	1	
+both arms resolve the SAME scope	static+runtime	1	
+a dead section makes the RUN exit non-zero	static+runtime	1	
+the failing section and its project file are named in the output	static+runtime	1	
+the dead section reports FAILED, not a small file count	static+runtime	1	
+a MISSING project file fails its section and says NOT FOUND	static+runtime	1	
+the HEALTHY section still indexed its files	static+runtime	1	
+the dead section wrote no source rows	static+runtime	1	
+a single-file program (library uses only) exits 0	static+runtime	1	
+Solo.dpr IS in the index	static+runtime	1	
+the .dproj shape of a single-file program exits 0	static+runtime	1	
+Solo.dpr IS in the index when reached via Solo.dproj	static+runtime	1	
+a manifest section over a single-file program exits 0	static+runtime	1	
+section: Solo.dpr IS in the index	static+runtime	1	

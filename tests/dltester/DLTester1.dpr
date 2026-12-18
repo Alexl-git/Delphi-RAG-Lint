@@ -313,7 +313,8 @@ uses
   DLT.Area.V170cfgiso in 'areas\v170cfgiso\DLT.Area.V170cfgiso.pas',
   DLT.Area.V170cfg2 in 'areas\v170cfg2\DLT.Area.V170cfg2.pas',
   DLT.Area.V170tcv in 'areas\v170tcv\DLT.Area.V170tcv.pas',
-  DLT.Area.T170j in 'areas\t170j\DLT.Area.T170j.pas';
+  DLT.Area.T170j in 'areas\t170j\DLT.Area.T170j.pas',
+  DLT.Area.T170i in 'areas\t170i\DLT.Area.T170i.pas';
 
 const
   EXIT_FAILED = 1;
