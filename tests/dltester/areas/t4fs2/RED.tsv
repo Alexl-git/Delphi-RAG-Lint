@@ -1,0 +1,1 @@
+TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: [FireDAC][Phys][SQLite] ERROR: no such table: symbols (23 of 23 cases of the fixture red)

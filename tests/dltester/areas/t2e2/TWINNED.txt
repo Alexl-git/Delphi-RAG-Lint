@@ -15,7 +15,7 @@ run_facts_init_section
 run_facts_ref_types
 run_file_facts_149
 run_file_facts_v25_tables
-run_file_lookup_8dot3
+run_file_lookup_8dot3 -- DELETED 1.70 TESTCONVC (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 5)
 run_finally_leading_comment
 
 SKIPPED

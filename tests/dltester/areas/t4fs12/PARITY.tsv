@@ -522,3 +522,14 @@ autotest__run_proptree_output_speed	b: * depth 5 best of 2 = * s < * s	TDLT4fs12
 autotest__run_proptree_output_speed	c: SHA256 equal (new * B, * nodes)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	skip-arm
 autotest__run_proptree_output_speed	e *: stdout identical to the old engine (exit * vs *)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	skip-arm
 autotest__run_proptree_output_speed	k: proptree --json to a console exits 0 (TQuery depth 3, ~180 KB)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	skip-arm
+autotest__run_index_all_library_first	fixture libraries built	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
+autotest__run_index_all_library_first	dry-run: all three sections planned	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
+autotest__run_index_all_library_first	dry-run (text): library listed before both project sections	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
+autotest__run_index_all_library_first	dry-run (json): first section is the library	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
+autotest__run_index_all_library_first	--only <project>: not delayed, planned alone	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
+autotest__run_index_all_library_first	Win64 .dproj: library-Win64 is opened	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
+autotest__run_index_all_library_first	Win64 .dproj: library-Win32 is NOT opened	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
+autotest__run_index_all_library_first	explicit --platform Win32 wins over the .dproj	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
+autotest__run_index_all_library_first	explicit --platform Win32: the pre-walk library: line names library-Win32 too	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
+autotest__run_index_all_library_first	unknown platform: a visible NOTE names the section	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
+autotest__run_index_all_library_first	known platform: no such NOTE	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check

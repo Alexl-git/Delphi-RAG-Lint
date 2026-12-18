@@ -1,0 +1,23 @@
+autotest__run_index_fill_prop_types	index exits 0	TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	exe	check-for-check
+autotest__run_index_fill_prop_types	index announces the prop-types stage	TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	exe	check-for-check
+autotest__run_index_fill_prop_types	TDerived.Text = : string	TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	exe	check-for-check
+autotest__run_index_fill_prop_types	TMid.Text = : string	TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	exe	check-for-check
+autotest__run_index_fill_prop_types	generic: TDerived.Map keeps the WHOLE type	TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	exe	check-for-check
+autotest__run_index_fill_prop_types	indexed: TDerived.Items = : TObject	TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	exe	check-for-check
+autotest__run_index_fill_prop_types	CONTROL: TBase.Text keeps its own extracted string	TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	exe	check-for-check
+autotest__run_index_fill_prop_types	TOrphan.Caption stays empty	TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	exe	check-for-check
+autotest__run_index_fill_prop_types	query --name Text --json carries : string for TDerived.Text	TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	exe	check-for-check
+autotest__run_index_fill_prop_types	hover json type = string	TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	exe	check-for-check
+autotest__run_index_fill_prop_types	hover json declared_in = uBase.TBase	TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	exe	check-for-check
+autotest__run_index_fill_prop_types	incremental index exits 0	TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	exe	check-for-check
+autotest__run_index_fill_prop_types	incremental re-checks only the affected rows (4 of 5)	TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	exe	check-for-check
+autotest__run_index_fill_prop_types	premise: TBase.Text is Integer now	TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	exe	check-for-check
+autotest__run_index_fill_prop_types	TDerived.Text = : Integer	TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	exe	check-for-check
+autotest__run_index_fill_prop_types	TMid.Text = : Integer	TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	exe	check-for-check
+autotest__run_index_fill_prop_types	no-change re-index keeps : Integer	TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	exe	check-for-check
+autotest__run_index_fill_prop_types	no-change re-index skips the pass (marker)	TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	exe	check-for-check
+autotest__run_index_fill_prop_types	premise: rows blanked like a pass-less index	TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	exe	check-for-check
+autotest__run_index_fill_prop_types	prop-types stage ran on a run that parsed nothing	TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	exe	check-for-check
+autotest__run_index_fill_prop_types	TDerived.Text re-filled = : Integer	TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	exe	check-for-check
+autotest__run_index_fill_prop_types	TMid.Text re-filled = : Integer	TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	exe	check-for-check
+autotest__run_index_fill_prop_types	hover --write-back is rejected (non-zero exit)	TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck	exe	check-for-check

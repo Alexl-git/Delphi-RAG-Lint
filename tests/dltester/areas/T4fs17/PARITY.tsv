@@ -353,3 +353,16 @@ autotest__run_proptree_visibility	--min-visibility public: --format json parses 
 autotest__run_proptree_visibility	strict-fix: --format json parses as JSON	TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck	exe	check id = label (runner failure-arm)
 autotest__run_v156_CHB2	RED control-flow refused as unknown question	TDLT4fs17V156Chb2Test.T1S17V156Chb2Check	exe	SKIP-ARM: runner -ExpectRed arm (base engine only); the twin has no -ExpectRed arm
 autotest__run_v156_CHB2	RED sent-not-handled refused as unknown question	TDLT4fs17V156Chb2Test.T1S17V156Chb2Check	exe	SKIP-ARM: runner -ExpectRed arm (base engine only); the twin has no -ExpectRed arm
+autotest__run_grammar_shape_audit	B1 is-always-true on `is TBase` (positive control)	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	B2 is-always-true on `is GA_IsDotted.TBase` (typerefDot)	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	B3 is-always-true on `is TBase and pFlag` (grouping)	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	B4 no is-always-true on `is TOther` (negative control)	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	A1 constant-condition on `if True then .. else ..`	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	A1 constant-condition on `if False then .. else ..`	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	A2 else-after-exit on `if .. then Exit else DoB`	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	A2 identical-then-else on `if .. then DoA else DoA`	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	C1 not-comparison-precedence on `not pA < pB`	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	C1 unsigned-compare-always-true on `pW < 0` (positive control)	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	C1 no unsigned-compare-always-true on `pA + pW < 0`	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	D1 GA_NewSyntax.pas parses (no syntax-error / parser-error)	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	D1 positive control: the unit is linted (unprotected-object-free fires)	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
