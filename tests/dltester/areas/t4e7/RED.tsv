@@ -1,0 +1,1 @@
+TDLT4e7LintLineTooLongTest.TT4e7LintLineTooLongCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [A: exactly one line-too-long finding failed: got 0] (7 of 9 cases of the fixture red)

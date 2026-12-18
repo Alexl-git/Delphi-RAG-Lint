@@ -20,6 +20,7 @@ uses
   DLT.T4fs8.LintConfigFileAnchor,
   DLT.T4fs8.LintFileFlowMatchesLintall,
   DLT.T4fs8.LintOwnRoots,
+  DLT.T4fs8.LintProjectDbResolution,
   DLT.T4fs8.LintWalkScopeGuard,
   DLT.T4fs8.MarkerUnusedSharedClosure,
   DLT.T4fs8.MenuDriftApp,

@@ -1,0 +1,10 @@
+fixture indexed	static+runtime	1	
+baseline captured	static+runtime	1	
+lint-tree returned JSON	static+runtime	1	
+tier 3 ran	static+runtime	1	
+the BROKEN dependent is reported	static+runtime	1	
+CONTROL the re-run happened -- ProbeD is reported too	static+runtime	1	
+T5: ProbeD fails on its CODE, not on a missing .dfm	static+runtime	1	
+no finding points into the shadow directory	static+runtime	1	
+the generated probe unit never appears as a finding	static+runtime	1	
+NEG unchanged buffer -> tier 3 does not run	static+runtime	1	

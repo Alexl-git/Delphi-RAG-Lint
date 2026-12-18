@@ -1,0 +1,43 @@
+<*>: SANITY the 10 units indexed with 0 errors	static+runtime	3	
+d: lint-all prints 3 circular-uses findings	static+runtime	1	
+d: DemoGagePort cycle at start_line 56 (the line lint DemoGagePort.pas reports), start_col 1	static+runtime	1	
+d: PARITY lint <*>) reports the anchor at the lint-all line <*>	static	1	SKIP-ARM not printed in the seed run
+d: no anchor left on the unit header :1:1	static+runtime	1	
+d: anchored at DemoAudit / DemoBlueprint / DemoGagePort	static+runtime	1	
+d: no fix_hint on a lint-all finding	static+runtime	1	
+d: lint-all message ends with the fix pointer (placeholder project, anchor stem)	static+runtime	1	
+d: lint-all TEXT output carries the fix pointer	static+runtime	1	
+d: lint-all --project: the fix pointer names that project	static+runtime	1	
+a: exactly 1 finding	static+runtime	1	
+a: rule = circular-uses, severity warning	static+runtime	1	
+a: file_path = DemoUIConnect.pas	static+runtime	1	
+a: start_line 43 (DemoGagePort in the implementation uses), start_col 1	static+runtime	1	
+a: the same message lint-all prints for the cycle, up to the fix pointer	static+runtime	1	
+a: fix_hint names the unit	static+runtime	1	
+a: fix_hint without --project carries the placeholder and the db	static+runtime	1	
+a: with --project the fix_hint names it	static+runtime	1	
+a: with --project the message fix pointer names it and the unit	static+runtime	1	
+a: text output has the one-line finding at :43:1	static+runtime	1	
+a: lint <file> TEXT output carries the fix pointer for this unit	static+runtime	1	
+b: DemoGagePort.pas: exactly 1 finding	static+runtime	1	
+b: ... at start_line 56 (DemoUIConnect in its implementation uses)	static+runtime	1	
+b: ... fix_hint --unit demogageport	static+runtime	1	
+c: DemoBlueprint.Interfaces.pas -> 0 findings	static+runtime	1	
+e: circular-uses listed, fixable = false	static+runtime	1	
+h: SANITY allow wrote the marker on DemoGagePort.pas:56	static+runtime	1	
+h: lint-all: the reviewed 2-unit cycle is gone	static+runtime	1	
+h: lint-all: POSITIVE CONTROL the two unreviewed cycles still report	static+runtime	1	
+h: lint-all: the marker is neither unused nor stale	static+runtime	1	
+h: lint DemoGagePort.pas (the anchor) -> 0 findings	static+runtime	1	
+h: lint DemoUIConnect.pas (same cycle, not the anchor) -> 0 findings	static+runtime	1	
+h: POSITIVE CONTROL lint DemoAudit.pas (another cycle) still -> 1 finding	static+runtime	1	
+f: SANITY the hand cut changed DemoUIConnect.pas	static+runtime	1	
+f: DemoUIConnect.pas in the cut copy -> 0 findings	static+runtime	1	
+f: CONTROL the untouched 4-unit cycle still reports on DemoAudit.pas	static+runtime	1	
+g: SANITY incuses indexed with 0 errors	static+runtime	1	
+g: <*>: exactly 1 circular-uses finding	static+runtime	2	
+g: <*>: on its uses entry, line <*>	static+runtime	2	
+g: <*>: fix_hint --unit <*>	static+runtime	2	
+d: PARITY lint DemoAudit.pas reports the anchor at the lint-all line 68	runtime	1	
+d: PARITY lint DemoBlueprint.pas reports the anchor at the lint-all line 58	runtime	1	
+d: PARITY lint DemoGagePort.pas reports the anchor at the lint-all line 56	runtime	1	

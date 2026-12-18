@@ -1,0 +1,8 @@
+autotest__run_lint_library_unit_project_rules_guard	SANITY: fixture indexed into <*>	TDLT4fs2LintLibraryUnitProjectRulesGuardTest.T1LintLibraryUnitProjectRulesGuardCheck	exe	check-for-check
+autotest__run_lint_library_unit_project_rules_guard	SANITY: the library-named store still serves the per-file checkers (store=True, fid>0)	TDLT4fs2LintLibraryUnitProjectRulesGuardTest.T1LintLibraryUnitProjectRulesGuardCheck	exe	check-for-check
+autotest__run_lint_library_unit_project_rules_guard	A1 library-named store: the project-rules phase does not run	TDLT4fs2LintLibraryUnitProjectRulesGuardTest.T1LintLibraryUnitProjectRulesGuardCheck	exe	check-for-check
+autotest__run_lint_library_unit_project_rules_guard	A1b library-named store: no circular-uses finding for a library unit	TDLT4fs2LintLibraryUnitProjectRulesGuardTest.T1LintLibraryUnitProjectRulesGuardCheck	exe	check-for-check
+autotest__run_lint_library_unit_project_rules_guard	A2 CONTROL: a project-named store runs the phase	TDLT4fs2LintLibraryUnitProjectRulesGuardTest.T1LintLibraryUnitProjectRulesGuardCheck	exe	check-for-check
+autotest__run_lint_library_unit_project_rules_guard	A2b CONTROL: a project-named store reports circular-uses	TDLT4fs2LintLibraryUnitProjectRulesGuardTest.T1LintLibraryUnitProjectRulesGuardCheck	exe	check-for-check
+autotest__run_lint_library_unit_project_rules_guard	A3 -LibraryDb must be named library-*.sqlite (a COPY of the platform library)	TDLT4fs2LintLibraryUnitProjectRulesGuardTest.T1LintLibraryUnitProjectRulesGuardCheck	exe	skip-arm
+autotest__run_lint_library_unit_project_rules_guard	A3 real library unit finishes within {0} CPU-s (cpu={1:N1}, exit={2})	TDLT4fs2LintLibraryUnitProjectRulesGuardTest.T1LintLibraryUnitProjectRulesGuardCheck	exe	skip-arm

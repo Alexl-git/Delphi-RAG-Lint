@@ -802,3 +802,15 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_json_stdout_parses_on_stale_index	e8ec05f98	PASS	PASS	exe
+autotest__run_lint_circular_uses_per_file	e8ec05f98	PASS	PASS	exe
+autotest__run_lint_schema_rules	e8ec05f98	PASS	PASS	exe
+autotest__run_library_ancestry_rules	e8ec05f98	PASS	PASS	exe
+autotest__run_lint_dfm_property_not_declared	e8ec05f98	PASS	PASS	exe
+autotest__run_lint_line_too_long	e8ec05f98	PASS	PASS	exe
+autotest__run_json_error_stdout	e8ec05f98	PASS	PASS	exe
+autotest__run_lint_all_output_json_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lint_project_db_resolution	e8ec05f98	PASS	PASS	exe
+autotest__run_lint_library_unit_project_rules_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_library_readiness	e8ec05f98	PASS	PASS	exe
+autotest__run_lint_tree_compile_probe	e8ec05f98	PASS	PASS	exe
