@@ -1,0 +1,8 @@
+c0 the untouched copy builds	static+runtime	1	
+c1 the plan moves TLabClsWidgetClass and TLabClsWidget into LabClsWidget.Untangle (RED on 1.48.0: a classref cannot be moved mechanically)	static+runtime	1	
+c2 --fix --apply passes the dcc gate (exit 0)	static+runtime	1	
+c2b the leaf exists and declares both	static+runtime	1	
+c3 the applied copy builds (independent msbuild)	static+runtime	1	
+c4 stdout byte-identical to the untouched build's	static+runtime	1	
+c5 no cycle after a re-index	static+runtime	1	
+k1 the classref is refused with its class's reason, never moved alone	static+runtime	1	

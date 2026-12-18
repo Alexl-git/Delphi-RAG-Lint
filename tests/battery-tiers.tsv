@@ -256,12 +256,9 @@ tests/autotest/run_cyclefix_atomic.ps1	weekly	rule realdb: needs a real project 
 tests/autotest/run_cyclefix_b1_memberwrite_dcc.ps1	weekly	rule realdb: needs a real project or library DB	28.6
 tests/autotest/run_cyclefix_b4_dcc.ps1	weekly	rule slow: 65.7 s >= 20 s	65.7
 tests/autotest/run_cyclefix_b4d_dcc.ps1	weekly	rule realdb: needs a real project or library DB	48.6
-tests/autotest/run_cyclefix_b4d.ps1	weekly	rule realdb: needs a real project or library DB	68.6
-tests/autotest/run_cyclefix_c1_guarded_dcc.ps1	weekly	rule realdb: needs a real project or library DB	41.8
 tests/autotest/run_cyclefix_c3_false_positives.ps1	weekly	rule slow: 34.1 s >= 20 s	34.1
 tests/autotest/run_cyclefix_c7_typecast_dcc.ps1	weekly	rule realdb: needs a real project or library DB	52.7
 tests/autotest/run_cyclefix_cancel.ps1	weekly	rule realdb: needs a real project or library DB	35.0
-tests/autotest/run_cyclefix_classref_dcc.ps1	weekly	rule realdb: needs a real project or library DB	29.9
 tests/autotest/run_cyclefix_compile_gate.ps1	weekly	rule realdb: needs a real project or library DB	38.6
 tests/autotest/run_cyclefix_ctorinv_dcc.ps1	weekly	rule realdb: needs a real project or library DB	122.6
 tests/autotest/run_cyclefix_ctorinv_default_dcc.ps1	weekly	rule realdb: needs a real project or library DB	92.8

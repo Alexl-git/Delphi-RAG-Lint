@@ -53,3 +53,4 @@ areas\t4fs9\DLT.T4fs9.V152BkTooling2b.pas	PENDING	t4fs9	runs run_exception_unit_
 areas\t4fs6\DLT.T4fs6.ControlWide.pas	SUBJECT	build\stage-engine.ps1	runs the engine stage script on a locked target
 areas\v1691reparse\DLT.V1691reparse.Leftover.pas	SUBJECT	tools\reparse-libraries.ps1	runs the library re-parse script on a stub engine and scratch databases
 areas\v1691win32sql\DLT.V1691win32sql.SmokeEngine.pas	SUBJECT	build\smoke-engine.ps1	runs the engine smoke check of the release pack on the engine under test and on broken ones
+areas\t170ag\DLT.T170ag.Dcc.pas	SUBJECT	tools\follow-cycle-plan.ps1	runs the cycle-plan follower on a scratch tree (the tool under test of the cyclefix dcc twins)
