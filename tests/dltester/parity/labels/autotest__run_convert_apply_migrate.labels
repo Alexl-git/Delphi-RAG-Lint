@@ -1,0 +1,28 @@
+V the fixture index was built	static+runtime	1	
+K1 info --json capabilities.migrate_members is the JSON literal true	static+runtime	1	
+R1 rename dry run: exit 0, JSON parsed	static+runtime	1	
+R2 ... 4 migrate-applied items (Click x3 incl. Self. and the non-ASCII line, OnClick x1), field access_sites	static+runtime	1	
+R3 ... each carries instance btnTop, path = old member, value = new member, rule_line	static+runtime	1	
+R4 ... pas_uses Click and OnClick are status mapped	static+runtime	1	
+R5 ... no migrate-check and no deliberate-break	static+runtime	1	
+R6 rename --apply exits 0	static+runtime	1	
+R7 ... btnTop.Press / Self.btnTop.Press / btnTop.OnPress written	static+runtime	1	
+R8 ... the site after the CP1252 character renamed at the right column	static+runtime	1	
+R9 ... the unconverted receiver Other.Click is untouched	static+runtime	1	
+R10 ... no btnTop.Click / btnTop.OnClick left	static+runtime	1	
+I1 second run (rename): no migrate-applied item	static+runtime	1	
+I2 ... --apply leaves every Press/OnPress site as it was (no double rename)	static+runtime	1	
+C1 control dry run: no migrate item of any kind	static+runtime	1	
+C2 ... --apply keeps btnTop.Click / Self.btnTop.Click / btnTop.OnClick	static+runtime	1	
+D1 DL_NONE dry run: 2 deliberate-break items (Count, Hint), field todos, value DL_NONE	static+runtime	1	
+D2 ... old_value is the wrapped text	static+runtime	1	
+D3 ... pas_uses Count and Hint are status mapped	static+runtime	1	
+D4 ... --apply: N := DL_NONE(btnTop.Count); DL_NONE(btnTop.Hint) := 'h'; btnTop.Press;	static+runtime	1	
+I4 DL_NONE second run REACHES the marked sites (non-vacuous): 2 deliberate-break items saying already marked	static+runtime	1	
+I3 DL_NONE second run: no DL_NONE(DL_NONE(...)), exactly 2 markers	static+runtime	1	
+W1 with block: a migrate-check warning on the with line, field warnings	static+runtime	1	
+W2 ... the plain site below it is still renamed (1 migrate-applied)	static+runtime	1	
+W3 ... --apply leaves the with body Click untouched	static+runtime	1	
+J1 the renamed unit compiles with dcc64 (the control does not: TDstBtn has no Click)	static+runtime	1	
+J2 DL_NONE unit does NOT compile	static+runtime	1	
+J3 ... its errors are on exactly the DL_NONE lines	static+runtime	1	

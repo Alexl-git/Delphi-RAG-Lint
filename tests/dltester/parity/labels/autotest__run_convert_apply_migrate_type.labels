@@ -1,0 +1,40 @@
+V the fixture index was built	static+runtime	1	
+T1 file-scope dry run: exit 0, JSON parsed	static+runtime	1	
+T2 ... migrate-applied per Old (types, enum members by name, explicit override, cast/is/as, generic arg, unresolved From)	static+runtime	1	
+T3 ... scoBusy goes to the EXPLICIT scnHourGlass, never the name match scnBusy	static+runtime	1	
+T4 ... scoWait / scoDefault go by name to scnWait / scnDefault	static+runtime	1	
+T5 ... every applied item has a line and the rule line	static+runtime	1	
+T6 ... no migrate-check on the clean unit	static+runtime	1	
+B1 in-block book: the same migrate-applied plan as file scope	static+runtime	1	
+B2 ... and no migrate-check (the old "uses units after a member #migrate" refusal is gone)	static+runtime	1	
+C1 control dry run: no migrate item of any kind	static+runtime	1	
+C2 ... --apply keeps every TScreenCursorOld / scoWait / TOldThing token	static+runtime	1	
+A1 --apply exits 0	static+runtime	1	
+A2 ... field / param / result / var / generic / cast types renamed	static+runtime	1	
+A3 ... enum literals: scnWait, scnDefault x2, scnHourGlass	static+runtime	1	
+A4 ... is / as / cast and the unresolved From TGoneOld renamed	static+runtime	1	
+A5 ... comment and string literal untouched	static+runtime	1	
+A6 ... no Old token left in code (only the comment one)	static+runtime	1	
+A7 ... CvNew added to the INTERFACE uses	static+runtime	1	
+A8 ... the #convert field retype still happens	static+runtime	1	
+U1 dry run writes nothing to the unit	static+runtime	1	
+U2 --apply exits 0 and renames the implementation-only sites	static+runtime	1	
+U3 ... CvNew added exactly once	static+runtime	1	
+U4 ... into the IMPLEMENTATION uses, not the interface uses	static+runtime	1	
+U5 second --apply adds nothing more (idempotent)	static+runtime	1	
+I1 second run: no migrate-applied item	static+runtime	1	
+W1 warn dry run: exit 0, JSON parsed	static+runtime	1	
+W2 ... unmatched enum member scoOther: a migrate-check on its line	static+runtime	1	
+W3 ... unresolvable target TNoSuchType: a migrate-check on the TOldThing2 site	static+runtime	1	
+W3b ... and ONE rule-level (line 0) migrate-check for that rule (1.42 MIGTGT: the editor marks the book line)	static+runtime	1	
+W4 ... qualified CvLib.scoWait: a migrate-check, not rewritten	static+runtime	1	
+W5 POSITIVE CONTROL: the var type in the same unit IS renamed (1 migrate-applied)	static+runtime	1	
+W6 ... --apply leaves scoOther, TOldThing2 and CvLib.scoWait as written	static+runtime	1	
+N1 CvCode (no .dfm) dry run: exit 0, ok, component_part skipped-no-dfm, the three sites applied	static+runtime	1	
+N2 ... --apply renames them, adds CvNew once to the implementation uses, writes no .dfm	static+runtime	1	
+N3 CvNoInst (.dfm, no #convert instance) dry run: exit 0, ok, component_part applied, the three sites applied	static+runtime	1	
+N4 ... --apply renames them, CvNew added once, the .dfm byte-unchanged	static+runtime	1	
+N5 unit rules + #migrate, no #convert, no .dfm: --apply renames AND adds System.Types and CvNew once each	static+runtime	1	
+N6 CONTROL: no .dfm and no #migrate site -- the old refusal, exit 1, "sibling .dfm not found"	static+runtime	1	
+N7 CONTROL: a .dfm with no instance and no #migrate site -- ok false, "no convertible instances found"	static+runtime	1	
+J1 the applied unit compiles with dcc64	static+runtime	1	

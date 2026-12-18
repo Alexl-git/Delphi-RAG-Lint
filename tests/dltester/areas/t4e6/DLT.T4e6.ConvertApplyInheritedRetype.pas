@@ -9,7 +9,7 @@ unit DLT.T4e6.ConvertApplyInheritedRetype;
 /// DfmLoadCheck helper (LOAD1) is built with TT4e6.GatedBat and the G1 compile runs through TT4eDcc.Dcc64, both in the scratch
 /// folder. K1-K4 age the resolver stamp of a scratch DB copy with FireDAC SQLite (the runner's Invoke-DlSqlite). Ids are the
 /// runner's short check ids (V, A1 .. G1); the full check text is the failure detail.
-/// 55 checks -> 55 tests (K0 records PASS when sqlite3.dll is beside the engine, where the runner records nothing). Category t4e6.</remarks>
+/// 54 checks -> 54 tests (the runner's K0 records only a FAIL, when sqlite3.dll is missing; here that FAIL is booked on K1). Category t4e6.</remarks>
 
 interface
 
@@ -67,9 +67,9 @@ const
   LINE_UBTN = 19;
   /// <summary>Retyped instances of RChild: rbtn, rnest, fb (A8).</summary>
   RETYPED_CHILD = 3;
-  ALL_IDS: array[0..54] of string = ('V', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'B1', 'B2', 'B3',
+  ALL_IDS: array[0..53] of string = ('V', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'B1', 'B2', 'B3',
     'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B10', 'C1', 'C2', 'C3', 'C4', 'D1', 'D2', 'D3', 'E1', 'H1', 'H2', 'H3', 'I1', 'I2', 'J1',
-    'K0', 'K1', 'K2', 'K3', 'K4', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'T1', 'LOAD1', 'U1', 'U2', 'U3', 'U4', 'F1', 'G1');
+    'K1', 'K2', 'K3', 'K4', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'T1', 'LOAD1', 'U1', 'U2', 'U3', 'U4', 'F1', 'G1');
 
 function Ids: TArray<string>;
 begin
@@ -1006,17 +1006,16 @@ begin
     T.Contains('uses'#13#10'  System.SysUtils, LibB;'#13#10) and C4Rx(T, 'rcode\.Title := IntToStr\(1\);'), R.Out + #10 + T);
 end;
 
-/// <summary>K0-K4: a DB copy whose resolver stamp is aged (or removed) is refused; the current DB is not.</summary>
+/// <summary>K0 (only a FAIL is recorded, on K1) and K1-K4: a DB copy whose resolver stamp is aged (or removed) is refused; the current DB is not.</summary>
 procedure PartK(pRec: TC4Rec; pFx: TT4e6Fx);
 begin
   var Dll: string:= TPath.Combine(TPath.GetDirectoryName(TDLPaths.EngineExe), 'sqlite3.dll');
   if not TFile.Exists(Dll) then
   begin
-    pRec.Add('K0', False, 'missing: ' + Dll);
-    TT4e6.NotReached(pRec, ['K1', 'K2', 'K3', 'K4'], 0, 'the runner skips K1-K4 when sqlite3.dll is missing (K0 FAIL)');
+    pRec.Add('K1', False, 'K0 missing: ' + Dll);
+    TT4e6.NotReached(pRec, ['K2', 'K3', 'K4'], 0, 'the runner skips K1-K4 when sqlite3.dll is missing (K0 FAIL)');
     Exit;
   end;
-  pRec.Add('K0', True);
   var Old: string:= pFx.P('old-resolver.sqlite');
   TFile.Copy(pFx.Db, Old, True);
   SqlExec(Old, 'UPDATE schema_meta SET value=''r=1.11.0-alpha;schema=23'' WHERE key=''resolver_fingerprint''');

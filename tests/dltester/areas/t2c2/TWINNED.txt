@@ -14,6 +14,22 @@ run_context_stale_anchor.ps1 -> DLT.T2c2.ContextStaleAnchor
 run_context_type_body_cap.ps1 -> DLT.T2c2.ContextTypeBodyCap
 run_context_type_surface.ps1 -> DLT.T2c2.ContextTypeSurface
 run_context_via_callers_guard.ps1 -> DLT.T2c2.ContextViaCallersGuard
+run_confusable_identifier.ps1 -> DLT.T2c2.ConfusableIdentifier
+run_const_casing_word_fix.ps1 -> DLT.T2c2.ConstCasingWordFix
+run_const_type_position_refs.ps1 -> DLT.T2c2.ConstTypePositionRefs
+run_consumer_contract.ps1 -> DLT.T2c2.ConsumerContract
+run_context_bare_name_body.ps1 -> DLT.T2c2.ContextBareNameBody
+run_context_callers_dedup_and_version.ps1 -> DLT.T2c2.ContextCallersDedupAndVersion
+run_context_callers_scoped_to_target.ps1 -> DLT.T2c2.ContextCallersScopedToTarget
+run_context_capped_surface_docs.ps1 -> DLT.T2c2.ContextCappedSurfaceDocs
+run_context_class_qualified_name.ps1 -> DLT.T2c2.ContextClassQualifiedName
+run_context_header_version.ps1 -> DLT.T2c2.ContextHeaderVersion
+run_context_member_surface_lean.ps1 -> DLT.T2c2.ContextMemberSurfaceLean
+run_context_record_surface.ps1	TWINNED	TDLT2c2ContextRecordSurfaceTest DELETED 1.70 TESTCONVAC (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 11 of 12)
+run_context_stale_anchor.ps1	TWINNED	TDLT2c2ContextStaleAnchorTest DELETED 1.70 TESTCONVAC (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 7)
+run_context_type_body_cap.ps1	TWINNED	TDLT2c2ContextTypeBodyCapTest DELETED 1.70 TESTCONVAC (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 11 of 11)
+run_context_type_surface.ps1	TWINNED	TDLT2c2ContextTypeSurfaceTest DELETED 1.70 TESTCONVAC (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 7)
+run_context_via_callers_guard.ps1	TWINNED	TDLT2c2ContextViaCallersGuardTest DELETED 1.70 TESTCONVAC (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 5)
 
 SKIPPED (not twinned)
 run_config_save_guard.ps1 -- GUI harness; twinned in areas\t4e6 (DLT.T4e6.ConfigSaveGuard), DELETED 1.70 TESTCONVAB.

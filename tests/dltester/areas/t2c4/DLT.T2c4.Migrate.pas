@@ -4,7 +4,7 @@ unit DLT.T2c4.Migrate;
 /// `btnTop.OnClick` (also after a CP1252 character on the same line), leaves an unconverted receiver and a `with` body
 /// alone, is idempotent, and a book without #migrate changes nothing; a DL_NONE target wraps the access and fails the
 /// compile on exactly the marked lines; the renamed unit compiles with dcc64.</summary>
-/// <remarks>Twin of tests\autotest\run_convert_apply_migrate.ps1 (30 checks -> 30 tests, same expectations; fixture folder
+/// <remarks>Twin of tests\autotest\run_convert_apply_migrate.ps1 (28 checks -> 28 tests, same expectations; fixture folder
 /// tests\autotest\fixtures\migrate copied to a scratch folder; the three compile checks spawn dcc64 through a generated
 /// .bat). The runs happen once, in order, in the fixture set-up. Category t2c4.</remarks>
 

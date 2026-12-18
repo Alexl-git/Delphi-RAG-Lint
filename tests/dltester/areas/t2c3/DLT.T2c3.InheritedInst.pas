@@ -6,9 +6,9 @@ unit DLT.T2c3.InheritedInst;
 /// (unconverted, converted, outside, mismatched); --only, access sites, case variants, nearest
 /// declarer, re-parenting, missing / binary ancestor .dfm and the #unuse R26 guard are pinned.</summary>
 /// <remarks>Twin of tests\autotest\run_convert_apply_inherited.ps1 (V, A1-A12 + A3b, B1-B5, C1-C3, D1,
-/// E0, E1, H1-H4, G1-G3, I1, J1, K1, L1, L2, M1, F1 = 52 checks -> 52 tests, same expectations, the
+/// E0, E1, H1-H4, G1-G3, I1, J1, K1, L1, L2, M1, F1, LOAD1 = 53 checks -> 53 tests, same expectations, the
 /// scenarios run in the old runner's order on one staged folder; fixtures areas\t2c3\fixtures\inherited).
-/// NOT twinned: LOAD1 (lib\DfmLoadCheck.ps1, compiled Delphi helper); see TWINNED.txt. Category t2c3.</remarks>
+/// LOAD1 builds lib\DfmLoadCheck.dpr once with dcc64 (TC4Fx.CheckerExe) and runs it over the two written .dfm files. Category t2c3.</remarks>
 
 interface
 
@@ -129,6 +129,8 @@ type
     [Test] procedure M1_Mismatched;
     /// <summary>F1: info --json: capabilities.inherited_instances is the JSON literal true.</summary>
     [Test] procedure F1_Capability;
+    /// <summary>LOAD1: every .dfm --apply wrote loads through Delphis own reader.</summary>
+    [Test] procedure LOAD1_DfmsLoad;
   end;
 
 implementation
@@ -140,7 +142,8 @@ uses
   System.Math,
   System.JSON,
   DLT.Paths,
-  DLT.WorkDir;
+  DLT.WorkDir,
+  DLT.T2c4.Common;
 
 const
   SET_NAME = 'inherited';
@@ -293,6 +296,7 @@ end;
 
 procedure TDLT2c3InheritedTest.A3b_AllSkipped;
 begin
+  Assert.IsNotNull(FR.J('A'), FR.Out('A'));
   var Bad: Integer:= 0;
   for var A: string in TCA.Pluck(FR.J('A'), 'inherited', 'action') do
     if A <> 'skipped' then
@@ -366,6 +370,7 @@ end;
 procedure TDLT2c3InheritedTest.A11_ItemsSum;
 begin
   var J: TJSONValue:= FR.J('A');
+  Assert.IsNotNull(J, FR.Out('A'));
   var Sum: Integer:= TCA.Count(J, 'converted') + TCA.Count(J, 'access_sites') + TCA.Count(J, 'creator_sites') + TCA.Count(J, 'todos') +
     TCA.Count(J, 'reemit_notes') + TCA.Count(J, 'warnings');
   Assert.AreEqual(Sum, TCA.Count(J, 'items'), 'items vs sum of the six arrays');
@@ -530,6 +535,16 @@ begin
   finally
     J.Free;
   end;
+end;
+
+procedure TDLT2c3InheritedTest.LOAD1_DfmsLoad;
+begin
+  var Fails: TArray<string>:= TC4Fx.CheckerRun(TC4Fx.CheckerExe('DfmLoadCheck', 'System'), [P('ChildForm.dfm'), P('AccForm.dfm')]);
+  var Bad: string:= '';
+  for var L: string in Fails do
+    if L.StartsWith('FAIL ') then
+      Bad:= Bad + L + ' | ';
+  Assert.AreEqual('', Bad, 'a written .dfm does not load');
 end;
 
 initialization

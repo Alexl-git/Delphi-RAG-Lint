@@ -1,0 +1,12 @@
+V the fixture index was built	static+runtime	1	
+V the record target has a Class surface section	static+runtime	1	
+T1a undocumented field Alpha is listed	static+runtime	1	
+T1b documented field Beta is listed	static+runtime	1	
+T1c undocumented field Gamma is listed	static+runtime	1	
+T1d documented field Delta is listed	static+runtime	1	
+T1e the method Describe is listed too	static+runtime	1	
+T1f CONTROL an invented member is absent (the match is not vacuous)	static+runtime	1	
+T2 a METHOD target on the record lists all four fields in its owner surface	static+runtime	1	
+P1 POSITIVE CONTROL a form-like class still has Button1/Edit1 STRIPPED in lean mode	static+runtime	1	
+P1b and keeps its handler, its PUBLIC plain field and its public method	static+runtime	1	
+P2 POSITIVE CONTROL --full-surface shows the component fields again	static+runtime	1	

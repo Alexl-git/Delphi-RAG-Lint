@@ -1,0 +1,11 @@
+V the fixture index was built	static+runtime	1	
+T1 the cap engages: ## Omitted bodies + cap note	static+runtime	1	
+T2 in-type callers beat size: Helper and Alpha kept, Beta dropped	static+runtime	1	
+T3 the omitted list names header + line range	static+runtime	1	
+T4 the class-decl chunk is dropped while capped	static+runtime	1	
+T5 a focus word keeps that body past the cap	static+runtime	1	
+C4 CONTROL the focus phrase still resolves the type	static+runtime	1	
+T6 json carries the body-cap keys	static+runtime	1	
+C1 CONTROL --max-body-tokens 0 restores every body + class-decl	static+runtime	1	
+C2 CONTROL a member target is never cut	static+runtime	1	
+C3 CONTROL a small type is unchanged under the default cap	static+runtime	1	

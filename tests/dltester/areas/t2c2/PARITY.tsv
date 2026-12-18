@@ -112,3 +112,45 @@ autotest__run_context_member_surface_lean	C1 CONTROL every member signature is s
 autotest__run_context_member_surface_lean	C2 CONTROL the target's own doc is still in ## Doc	TDLT2c2ContextMemberSurfaceLeanTest.OwnDocInDocSection	exe	check-for-check
 autotest__run_context_member_surface_lean	C3 CONTROL a TYPE target keeps the member docs	TDLT2c2ContextMemberSurfaceLeanTest.TypeTargetKeepsMemberDocs	exe	check-for-check
 autotest__run_context_member_surface_lean	C4 CONTROL --full-surface keeps the member docs	TDLT2c2ContextMemberSurfaceLeanTest.FullSurfaceKeepsMemberDocs	exe	check-for-check
+autotest__run_context_stale_anchor	V the fixture index was built	TDLT2c2ContextStaleAnchorTest.IndexBuilt	exe	check-for-check
+autotest__run_context_stale_anchor	P1 POSITIVE CONTROL a fresh index slices the TARGET body	TDLT2c2ContextStaleAnchorTest.FreshSlicesTargetBody	exe	check-for-check
+autotest__run_context_stale_anchor	P2 POSITIVE CONTROL a fresh index carries no stale warning	TDLT2c2ContextStaleAnchorTest.FreshHasNoWarning	exe	check-for-check
+autotest__run_context_stale_anchor	T1 a stale anchor does NOT print another routine's body	TDLT2c2ContextStaleAnchorTest.StaleDoesNotPrintOtherBody	exe	check-for-check
+autotest__run_context_stale_anchor	T2 a stale anchor says STALE INDEX and names the reindex remedy	TDLT2c2ContextStaleAnchorTest.StaleWarnsLoudly	exe	check-for-check
+autotest__run_context_stale_anchor	T3 the refusal is a stale-anchor chunk	TDLT2c2ContextStaleAnchorTest.StaleIsAnAnchorChunk	exe	check-for-check
+autotest__run_context_stale_anchor	T4 an edit below the target still slices the target (no false refusal)	TDLT2c2ContextStaleAnchorTest.EditBelowStillSlices	exe	check-for-check
+autotest__run_context_type_body_cap	V the fixture index was built	TDLT2c2ContextTypeBodyCapTest.IndexBuilt	exe	check-for-check
+autotest__run_context_type_body_cap	T1 the cap engages: ## Omitted bodies + cap note	TDLT2c2ContextTypeBodyCapTest.CapEngages	exe	check-for-check
+autotest__run_context_type_body_cap	T2 in-type callers beat size: Helper and Alpha kept, Beta dropped	TDLT2c2ContextTypeBodyCapTest.InTypeCallersBeatSize	exe	check-for-check
+autotest__run_context_type_body_cap	T3 the omitted list names header + line range	TDLT2c2ContextTypeBodyCapTest.OmittedListNamesHeaderAndRange	exe	check-for-check
+autotest__run_context_type_body_cap	T4 the class-decl chunk is dropped while capped	TDLT2c2ContextTypeBodyCapTest.ClassDeclChunkDropped	exe	check-for-check
+autotest__run_context_type_body_cap	T5 a focus word keeps that body past the cap	TDLT2c2ContextTypeBodyCapTest.FocusWordKeepsBody	exe	check-for-check
+autotest__run_context_type_body_cap	C4 CONTROL the focus phrase still resolves the type	TDLT2c2ContextTypeBodyCapTest.FocusPhraseResolvesType	exe	check-for-check
+autotest__run_context_type_body_cap	T6 json carries the body-cap keys	TDLT2c2ContextTypeBodyCapTest.JsonCarriesBodyCapKeys	exe	check-for-check
+autotest__run_context_type_body_cap	C1 CONTROL --max-body-tokens 0 restores every body + class-decl	TDLT2c2ContextTypeBodyCapTest.ZeroCapRestoresEverything	exe	check-for-check
+autotest__run_context_type_body_cap	C2 CONTROL a member target is never cut	TDLT2c2ContextTypeBodyCapTest.MemberTargetNeverCut	exe	check-for-check
+autotest__run_context_type_body_cap	C3 CONTROL a small type is unchanged under the default cap	TDLT2c2ContextTypeBodyCapTest.SmallTypeUnchanged	exe	check-for-check
+autotest__run_context_via_callers_guard	fixture indexed	TDLT2c2ContextViaCallersGuardTest.FixtureIndexed	exe	check-for-check
+autotest__run_context_via_callers_guard	FC find-callers --resolved: N >= 1 via rows on TWorker.DoWork	TDLT2c2ContextViaCallersGuardTest.FindCallersHasViaRows	exe	check-for-check
+autotest__run_context_via_callers_guard	CX1 markdown via header = N	TDLT2c2ContextViaCallersGuardTest.MarkdownViaHeaderCountsSites	exe	check-for-check
+autotest__run_context_via_callers_guard	CX2 json via_dispatch names IWorker.DoWork, kind interface, sites = N	TDLT2c2ContextViaCallersGuardTest.JsonViaDispatch	exe	check-for-check
+autotest__run_context_via_callers_guard	CX3 control: no via_dispatch key on a directly-called method	TDLT2c2ContextViaCallersGuardTest.DirectMethodHasNoViaDispatch	exe	check-for-check
+autotest__run_context_record_surface	V the fixture index was built	TDLT2c2ContextRecordSurfaceTest.FixtureIndexBuilt	exe	check-for-check
+autotest__run_context_record_surface	V the record target has a Class surface section	TDLT2c2ContextRecordSurfaceTest.RecordTargetHasSurface	exe	check-for-check
+autotest__run_context_record_surface	T1a undocumented field Alpha is listed	TDLT2c2ContextRecordSurfaceTest.UndocumentedAlphaListed	exe	check-for-check
+autotest__run_context_record_surface	T1b documented field Beta is listed	TDLT2c2ContextRecordSurfaceTest.DocumentedBetaListed	exe	check-for-check
+autotest__run_context_record_surface	T1c undocumented field Gamma is listed	TDLT2c2ContextRecordSurfaceTest.UndocumentedGammaListed	exe	check-for-check
+autotest__run_context_record_surface	T1d documented field Delta is listed	TDLT2c2ContextRecordSurfaceTest.DocumentedDeltaListed	exe	check-for-check
+autotest__run_context_record_surface	T1e the method Describe is listed too	TDLT2c2ContextRecordSurfaceTest.MethodListedToo	exe	check-for-check
+autotest__run_context_record_surface	T1f CONTROL an invented member is absent (the match is not vacuous)	TDLT2c2ContextRecordSurfaceTest.InventedMemberAbsent	exe	check-for-check
+autotest__run_context_record_surface	T2 a METHOD target on the record lists all four fields in its owner surface	TDLT2c2ContextRecordSurfaceTest.MethodTargetListsAllFields	exe	check-for-check
+autotest__run_context_record_surface	P1 POSITIVE CONTROL a form-like class still has Button1/Edit1 STRIPPED in lean mode	TDLT2c2ContextRecordSurfaceTest.FormComponentFieldsStrippedWhenLean	exe	check-for-check
+autotest__run_context_record_surface	P1b and keeps its handler, its PUBLIC plain field and its public method	TDLT2c2ContextRecordSurfaceTest.FormKeepsHandlerFieldAndMethod	exe	check-for-check
+autotest__run_context_record_surface	P2 POSITIVE CONTROL --full-surface shows the component fields again	TDLT2c2ContextRecordSurfaceTest.FullSurfaceShowsComponentFields	exe	check-for-check
+autotest__run_context_type_surface	a class target emits a Class surface section	TDLT2c2ContextTypeSurfaceTest.ClassTargetEmitsSurface	exe	check-for-check
+autotest__run_context_type_surface	and the surface is the CLASS's own members	TDLT2c2ContextTypeSurfaceTest.SurfaceIsOwnMembers	exe	check-for-check
+autotest__run_context_type_surface	CONTROL: an invented member is NOT in the surface (the match is not vacuous)	TDLT2c2ContextTypeSurfaceTest.InventedMemberAbsent	exe	check-for-check
+autotest__run_context_type_surface	CONTROL: the rest of the bundle is still built (Impl slice present)	TDLT2c2ContextTypeSurfaceTest.ImplSliceStillBuilt	exe	check-for-check
+autotest__run_context_type_surface	CONTROL: a method target still gets its OWNER's surface	TDLT2c2ContextTypeSurfaceTest.MethodTargetKeepsOwnerSurface	exe	check-for-check
+autotest__run_context_type_surface	a record target emits its own surface too	TDLT2c2ContextTypeSurfaceTest.RecordTargetEmitsSurface	exe	check-for-check
+autotest__run_context_type_surface	CONTROL: a unit-level routine gets no class surface	TDLT2c2ContextTypeSurfaceTest.RoutineGetsNoSurface	exe	check-for-check

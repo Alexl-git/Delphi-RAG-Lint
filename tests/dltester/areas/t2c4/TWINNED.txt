@@ -1,14 +1,14 @@
 run_convert_apply_tail_unit.ps1 -> DLT.T2c4.TailUnit
 run_convert_apply_stale_dfm.ps1 -> DLT.T2c4.StaleDfm
-run_convert_apply_moved_tree.ps1 -> DLT.T2c4.MovedTree
+run_convert_apply_moved_tree.ps1	TWINNED	TDLT2c4MovedTreeTest DELETED 1.70 TESTCONVAC (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 3)
 run_convert_apply_only.ps1 -> DLT.T2c4.Only
 run_convert_apply_only_type.ps1 -> DLT.T2c4.OnlyType
 run_convert_apply_multidb.ps1 -> DLT.T2c4.Multidb
 run_convert_apply_target_freshness.ps1 -> DLT.T2c4.TargetFreshness
 run_convert_apply_old_platform_enum.ps1 -> DLT.T2c4.OldPlatformEnum
-run_convert_apply_migrate.ps1 -> DLT.T2c4.Migrate
+run_convert_apply_migrate.ps1	TWINNED	TDLT2c4MigrateTest DELETED 1.70 TESTCONVAC (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 24 of 28)
 run_convert_apply_semantics.ps1 -> DLT.T2c4.Semantics
-run_convert_apply_migrate_type.ps1 -> DLT.T2c4.MigrateType
+run_convert_apply_migrate_type.ps1	TWINNED	TDLT2c4MigrateTypeTest DELETED 1.70 TESTCONVAC (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 35 of 40)
 run_convert_apply_unlinked.ps1 -> DLT.T2c4.Unlinked
 run_convert_apply_strip_db.ps1 -> DLT.T2c4.StripDb
 run_convert_book_depth.ps1 -> DLT.T2c4.BookDepth
@@ -21,7 +21,7 @@ SKIPPED
 (none skipped by rule)
 
 SKIP-ONLY
-run_convert_apply_moved_tree.ps1 check M1 (DLT.T2c4.MovedTree.M1StaleStampRefusedSkip: Assert.Pass('SKIP ...')) -- needs sqlite3.dll to UPDATE schema_meta.resolver_fingerprint of a DB copy; DLTester has no raw sqlite write helper. V and M2 of that runner are real twins.
+(none)
 
 NOT DONE (2 of the 20 on list4.txt; out of the helper context budget, left for a follow-up)
 run_convert_apply_uses_reconcile.ps1 (79 checks, dcc64)

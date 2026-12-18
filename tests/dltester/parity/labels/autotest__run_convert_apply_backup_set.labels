@@ -1,0 +1,7 @@
+B1 --apply: exit 0 and the .dfm converted	static+runtime	1	
+B2 OnlyDfm.pas.BCK1 exists and equals the original .pas	static+runtime	1	
+B3 recovery.txt maps OnlyDfm.pas -> OnlyDfm.pas.BCK1	static+runtime	1	
+B4 the stamp's backup field names the .pas backup	static+runtime	1	
+B5 CONTROL the .dfm is backed up and recorded too	static+runtime	1	
+R1 read-only .pas: refused before any write -- exit 2, both files intact, no .BCK, no recovery.txt	static+runtime	1	
+R2 CONTROL read-only .pas under --no-backup: exit 0, .dfm converted, .pas untouched	static+runtime	1	

@@ -1,0 +1,7 @@
+a class target emits a Class surface section	static+runtime	1	
+and the surface is the CLASS's own members	static+runtime	1	
+CONTROL: an invented member is NOT in the surface (the match is not vacuous)	static+runtime	1	
+CONTROL: the rest of the bundle is still built (Impl slice present)	static+runtime	1	
+CONTROL: a method target still gets its OWNER's surface	static+runtime	1	
+a record target emits its own surface too	static+runtime	1	
+CONTROL: a unit-level routine gets no class surface	static+runtime	1	

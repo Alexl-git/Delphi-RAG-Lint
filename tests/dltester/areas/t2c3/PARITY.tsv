@@ -330,3 +330,58 @@ autotest__run_convert_apply_inherited_chain_bytes	CN CONTROL ... --apply keeps t
 autotest__run_convert_apply_inherited_chain_bytes	CR CONTROL root alone --apply exits 0	TDLT2c3InheritedChainBytesTest.CR_RootApplyExit0	exe	check-for-check
 autotest__run_convert_apply_inherited_chain_bytes	CR CONTROL the unconverted leaf compiles under the converted root	TDLT2c3InheritedChainBytesTest.CR_LeafCompiles	exe	check-for-check
 autotest__run_convert_apply_inherited_chain_bytes	CR CONTROL ... and DIES at load: Delphi reads the From property on the converted component	TDLT2c3InheritedChainBytesTest.CR_LeafDiesAtLoad	exe	check-for-check
+autotest__run_convert_apply_backup_set	B1 --apply: exit 0 and the .dfm converted	TDLT2c3BackupSetTest.B1_ApplyConverted	exe	check-for-check
+autotest__run_convert_apply_backup_set	B2 OnlyDfm.pas.BCK1 exists and equals the original .pas	TDLT2c3BackupSetTest.B2_PasBackupEqualsOriginal	exe	check-for-check
+autotest__run_convert_apply_backup_set	B3 recovery.txt maps OnlyDfm.pas -> OnlyDfm.pas.BCK1	TDLT2c3BackupSetTest.B3_RecoveryMapsPas	exe	check-for-check
+autotest__run_convert_apply_backup_set	B4 the stamp's backup field names the .pas backup	TDLT2c3BackupSetTest.B4_StampNamesBackups	exe	check-for-check
+autotest__run_convert_apply_backup_set	B5 CONTROL the .dfm is backed up and recorded too	TDLT2c3BackupSetTest.B5_DfmBackedUpToo	exe	check-for-check
+autotest__run_convert_apply_backup_set	R1 read-only .pas: refused before any write -- exit 2, both files intact, no .BCK, no recovery.txt	TDLT2c3BackupSetTest.R1_ReadOnlyRefused	exe	check-for-check
+autotest__run_convert_apply_backup_set	R2 CONTROL read-only .pas under --no-backup: exit 0, .dfm converted, .pas untouched	TDLT2c3BackupSetTest.R2_ReadOnlyNoBackup	exe	check-for-check
+autotest__run_convert_apply_index_precondition	V the three fixture indexes were built	TDLT2c3IndexPreconditionTest.V_IndexesBuilt	exe	check-for-check
+autotest__run_convert_apply_index_precondition	T1 an UNINDEXED unit does not claim the .dfm block is missing	TDLT2c3IndexPreconditionTest.T1_NoFalseDfmClaim	exe	check-for-check
+autotest__run_convert_apply_index_precondition	T2 the message names the INDEX precondition instead	TDLT2c3IndexPreconditionTest.T2_NamesIndexPrecondition	exe	check-for-check
+autotest__run_convert_apply_index_precondition	P1 POSITIVE CONTROL the covering --db converts both instances	TDLT2c3IndexPreconditionTest.P1_CoveringDbConverts	exe	check-for-check
+autotest__run_convert_apply_index_precondition	P2 POSITIVE CONTROL a successful run emits NEITHER message	TDLT2c3IndexPreconditionTest.P2_CleanRunNoMessage	exe	check-for-check
+autotest__run_convert_apply_index_precondition	T3pre the R3 fixture leaves exactly one unknown object, not a broken .dfm	TDLT2c3IndexPreconditionTest.T3pre_OneUnknownObject	exe	check-for-check
+autotest__run_convert_apply_index_precondition	T3 DISCRIMINATION an INDEXED unit whose .dfm object is unknown keeps the original message	TDLT2c3IndexPreconditionTest.T3_KeepsOriginalMessage	exe	check-for-check
+autotest__run_convert_apply_index_precondition	T3b DISCRIMINATION that case does NOT blame the index precondition	TDLT2c3IndexPreconditionTest.T3b_NoIndexBlame	exe	check-for-check
+autotest__run_convert_apply_inherited	V the fixture index was built	TDLT2c3InheritedTest.V_IndexBuilt	exe	check-for-check
+autotest__run_convert_apply_inherited	A1 ChildForm is not refused: exit 0, ok=true, refused=false	TDLT2c3InheritedTest.A1_NotRefused	exe	check-for-check
+autotest__run_convert_apply_inherited	A2 inherited[] holds exactly btnA, btnN, fbtn	TDLT2c3InheritedTest.A2_ThreeInherited	exe	check-for-check
+autotest__run_convert_apply_inherited	A3 each inherited[] object has exactly the keys name,type,line,ancestor_unit,ancestor_state,reason,action (1.26.0 added action)	TDLT2c3InheritedTest.A3_Keys	exe	check-for-check
+autotest__run_convert_apply_inherited	A3b every unconverted entry has action skipped	TDLT2c3InheritedTest.A3b_AllSkipped	exe	check-for-check
+autotest__run_convert_apply_inherited	A4 plain inherited btnA: type TSrcA, its .dfm line, declared TWO levels up in BaseForm, unconverted	TDLT2c3InheritedTest.A4_BtnA	exe	check-for-check
+autotest__run_convert_apply_inherited	A5 nested inherited btnN (inside inherited pnl): BaseForm, unconverted, its own line	TDLT2c3InheritedTest.A5_BtnN	exe	check-for-check
+autotest__run_convert_apply_inherited	A6 inline frame child fbtn resolves through the FRAME class: MyFrame, unconverted	TDLT2c3InheritedTest.A6_Fbtn	exe	check-for-check
+autotest__run_convert_apply_inherited	A7 positive control: the unit's OWN instance btnOwn is converted (and only it)	TDLT2c3InheritedTest.A7_OwnConverted	exe	check-for-check
+autotest__run_convert_apply_inherited	A8 component_part is applied	TDLT2c3InheritedTest.A8_ComponentPart	exe	check-for-check
+autotest__run_convert_apply_inherited	A9 warnings[] carries one "line N: warning:" per inherited instance, at its .dfm line	TDLT2c3InheritedTest.A9_Warnings	exe	check-for-check
+autotest__run_convert_apply_inherited	A10 items[] mirrors them as kind inherited-instance-skipped (field warnings, instance named)	TDLT2c3InheritedTest.A10_Items	exe	check-for-check
+autotest__run_convert_apply_inherited	A11 invariant: items.length = sum of the six arrays	TDLT2c3InheritedTest.A11_ItemsSum	exe	check-for-check
+autotest__run_convert_apply_inherited	A12 text mode: exit 0, no REFUSED line, a "line N: warning:" line naming btnA	TDLT2c3InheritedTest.A12_TextMode	exe	check-for-check
+autotest__run_convert_apply_inherited	B1 --apply exits 0	TDLT2c3InheritedTest.B1_ApplyExit0	exe	check-for-check
+autotest__run_convert_apply_inherited	B2 positive control: ChildForm.pas btnOwn retyped to TDstB, LibB added	TDLT2c3InheritedTest.B2_PasRetyped	exe	check-for-check
+autotest__run_convert_apply_inherited	B3 the .dfm now opens object btnOwn: TDstB	TDLT2c3InheritedTest.B3_DfmRetyped	exe	check-for-check
+autotest__run_convert_apply_inherited	B4 the three inherited headers are untouched (still TSrcA)	TDLT2c3InheritedTest.B4_HeadersUntouched	exe	check-for-check
+autotest__run_convert_apply_inherited	B5 the inherited blocks' own property lines are unchanged	TDLT2c3InheritedTest.B5_PropsUnchanged	exe	check-for-check
+autotest__run_convert_apply_inherited	C1 ConvChild (only an inherited instance, book without unit rules): exit 0, ok, cbtn converted (N2)	TDLT2c3InheritedTest.C1_ConvChild	exe	check-for-check
+autotest__run_convert_apply_inherited	C2 component_part is applied	TDLT2c3InheritedTest.C2_ComponentPart	exe	check-for-check
+autotest__run_convert_apply_inherited	C3 cbtn: ancestor ConvBase, state converted, action retyped, reason says retyped	TDLT2c3InheritedTest.C3_Cbtn	exe	check-for-check
+autotest__run_convert_apply_inherited	D1 OutChild: exit 0, xbtn reported outside with an empty ancestor_unit (never guessed), action skipped	TDLT2c3InheritedTest.D1_Outside	exe	check-for-check
+autotest__run_convert_apply_inherited	E0 (C9) #unuse LibA with an inherited TSrcA left: LibA KEPT (kept row naming xbtn), not refused	TDLT2c3InheritedTest.E0_UnuseKept	exe	check-for-check
+autotest__run_convert_apply_inherited	E1 --no-reconcile-uses: #unuse LibA with an inherited TSrcA left: refused, R26 text, file untouched, inherited[] still reported	TDLT2c3InheritedTest.E1_UnuseRefused	exe	check-for-check
+autotest__run_convert_apply_inherited	H4 --only accOwn: exit 0, accOwn converted, btnA (inherited) EXCLUDED -- inherited[] is empty	TDLT2c3InheritedTest.H4_OnlyOwn	exe	check-for-check
+autotest__run_convert_apply_inherited	G1 --apply on AccForm exits 0	TDLT2c3InheritedTest.G1_AccApplyExit0	exe	check-for-check
+autotest__run_convert_apply_inherited	G2 positive control: the converted own instance's access site IS rewritten (accOwn.Title)	TDLT2c3InheritedTest.G2_OwnSiteRewritten	exe	check-for-check
+autotest__run_convert_apply_inherited	G3 the Touch body is byte-identical apart from the own instance's line (btnA.Caption untouched)	TDLT2c3InheritedTest.G3_TouchUnchanged	exe	check-for-check
+autotest__run_convert_apply_inherited	H1 --only btnA: exit 0, ok, nothing converted, no edits	TDLT2c3InheritedTest.H1_OnlyInherited	exe	check-for-check
+autotest__run_convert_apply_inherited	H2 --only btnA: inherited[] reports btnA alone	TDLT2c3InheritedTest.H2_OnlyInheritedReport	exe	check-for-check
+autotest__run_convert_apply_inherited	H3 the dry run wrote nothing	TDLT2c3InheritedTest.H3_DryRunWroteNothing	exe	check-for-check
+autotest__run_convert_apply_inherited	I1 BTNA: tsrca under root TCASEFORM: one entry, BaseForm, unconverted	TDLT2c3InheritedTest.I1_CaseVariants	exe	check-for-check
+autotest__run_convert_apply_inherited	J1 dup declared in Dup2Mid (TSrcA) and Dup2Base (TDstB): the NEAREST, Dup2Mid, unconverted	TDLT2c3InheritedTest.J1_NearestWins	exe	check-for-check
+autotest__run_convert_apply_inherited	K1 btnA re-parented under object pnlNew: still resolved through the root class, BaseForm, unconverted	TDLT2c3InheritedTest.K1_Reparented	exe	check-for-check
+autotest__run_convert_apply_inherited	L1 NoDfmMid has no .dfm: outside, ancestor_unit "", reason names NoDfmMid.dfm and "missing" -- BaseForm is NOT credited	TDLT2c3InheritedTest.L1_NoDfm	exe	check-for-check
+autotest__run_convert_apply_inherited	L2 BinMid.dfm is binary: outside, ancestor_unit "", reason names BinMid.dfm and "binary"	TDLT2c3InheritedTest.L2_BinaryDfm	exe	check-for-check
+autotest__run_convert_apply_inherited	M1 MisBase declares mis as TBox: mismatched, ancestor_unit MisBase, reason names TBox, action skipped	TDLT2c3InheritedTest.M1_Mismatched	exe	check-for-check
+autotest__run_convert_apply_inherited	F1 info --json: capabilities.inherited_instances is the JSON literal true	TDLT2c3InheritedTest.F1_Capability	exe	check-for-check
+autotest__run_convert_apply_inherited	LOAD1 every .dfm --apply wrote LOADS (text -> binary -> text -> binary)	TDLT2c3InheritedTest.LOAD1_DfmsLoad	exe	check-for-check
