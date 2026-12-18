@@ -44,6 +44,10 @@ breaking changes** until v2.0.
 - Safe Delete and Enum Helper prefill the qualified name (the bare name when it is ambiguous).
 - Allow a Finding on This Line fills the rule box from `lint --json` of the file when the editor cache has no finding for the caret line.
 - Exception-paths chart: edge labels are readable on the dark theme.
+- With no manifest section the IDE's active project decides which index answers, not the unit open in the editor. The no-op option 'Auto-discover sibling databases' is removed (a stored value is deleted once at load).
+
+### Field repository
+- OrmGen writes reviewed `dl:ok` markers into the code it generates: on `RegisterComponents` (component-palette-icon) and on streamed `TBcd` / `TSQLTimeStamp` columns (rtti-unavailable), so generated units lint clean without a filter.
 
 ## v1.69.1-alpha -- 2026-12-17
 

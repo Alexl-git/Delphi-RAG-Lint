@@ -20793,11 +20793,12 @@
           "command": "drag-lint repo gen-orm --repo <file> --code-dir <folder>"
         }
       ],
+      "notes": "Since 1.70 OrmGen writes reviewed dl:ok markers into the units it generates (RegisterComponents; streamed TBcd / TSQLTimeStamp columns), so they lint clean without a filter.",
       "verified": {
-        "date": "2026-12-15",
+        "date": "2026-12-18",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
-        "surfaceHash": "19b281f545eb94e3531a7bdf49cf3795753eacef2164a435044e997e35f0ec2a"
+        "build": "1.70.0-alpha",
+        "surfaceHash": "317d6444ea12b9ca75a9586e21faa68fed5f7a87daf76b13f31556053329db21"
       }
     },
     {

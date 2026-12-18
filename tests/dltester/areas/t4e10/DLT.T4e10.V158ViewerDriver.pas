@@ -48,9 +48,9 @@ const
   LOADER_REPO = 'third_party\webview2\x64\WebView2Loader.dll';
   DRIVER_TIMEOUT_MS = 60000;
   DRIVER_SLACK_MS = 30000;
-  CLEAN_TRIES = 60;
+  CLEAN_TRIES = 120;
   CLEAN_WAIT_MS = 500;
-  CLEAN_KILL_EVERY = 10;  // one sweep per 5 s, 30 s in all
+  CLEAN_KILL_EVERY = 10;  // one sweep per 5 s, 60 s in all (INT-2 1.70: 30 s left the udf folder behind on a loaded machine)
   EPS = 0.001;
   PX_SLACK = 2;
   FLOOR_PX = 11.9;
@@ -335,7 +335,7 @@ procedure Cleanup(const pWork: string);
 begin
   var S: string:= '$w = ''' + pWork + '''; Get-Process WebViewDriver -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$w*" } | ' +
     'Stop-Process -Force; Get-CimInstance Win32_Process -Filter "Name=''msedgewebview2.exe''" -ErrorAction SilentlyContinue | ' +
-    'Where-Object { $_.CommandLine -and $_.CommandLine.Contains($w) } | ForEach-Object { try { Stop-Process -Id $_.ProcessId -Force -ErrorAction Stop } catch { } }; "done"';
+    'Where-Object { $_.CommandLine -and $_.CommandLine.IndexOf($w, [StringComparison]::OrdinalIgnoreCase) -ge 0 } | ForEach-Object { try { Stop-Process -Id $_.ProcessId -Force -ErrorAction Stop } catch { } }; "done"';
   for var Try_: Integer:= 1 to CLEAN_TRIES do
   begin
     if not TDirectory.Exists(pWork) then
