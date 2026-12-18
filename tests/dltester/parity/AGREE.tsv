@@ -811,3 +811,6 @@ autotest__run_cyclefix_include_aware	f46503684	PASS	PASS	exe
 autotest__run_cyclefix_instmethod_dcc	f46503684	PASS	PASS	exe
 autotest__run_cyclefix_progress	f46503684	PASS	PASS	exe
 autotest__run_cyclefix_r1_dcc_win32	f46503684	PASS	PASS	exe
+autotest__run_cyclefix_hardcast_multiclass_dcc	cee9974cd	PASS	PASS	exe
+autotest__run_cyclefix_part_all	cee9974cd	PASS	PASS	exe
+autotest__run_cyclefix_initorder_proof_dcc	cee9974cd	PASS	PASS	exe

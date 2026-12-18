@@ -23,3 +23,37 @@ autotest__run_cyclefix_r1_dcc_win32	3b the apply really edited source (>= 1 .pas
 autotest__run_cyclefix_r1_dcc_win32	4 the followed copy builds for Win32 (BUILD_EXITCODE=0, no error E / fatal F)	TDLT4e6CyclefixR1DccWin32Test.TT4e6CyclefixR1DccWin32Check	exe	check-for-check
 autotest__run_cyclefix_r1_dcc_win32	4b it is a 32-bit PE	TDLT4e6CyclefixR1DccWin32Test.TT4e6CyclefixR1DccWin32Check	exe	check-for-check
 autotest__run_cyclefix_r1_dcc_win32	5 its stdout is byte-identical to the untouched Win32 build's	TDLT4e6CyclefixR1DccWin32Test.TT4e6CyclefixR1DccWin32Check	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	m.build IP3A first, cut=False	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	m.order IP3A first, cut=False: run [IP3B,IP3C,IP3A] = model [IP3B,IP3C,IP3A]	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	m.build IP3A first, cut=True	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	m.order IP3A first, cut=True: run [IP3B,IP3C,IP3A] = model [IP3B,IP3C,IP3A]	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	m.ptr IP3A first: pointer assigned iff IP3B is before IP3A in the model (True)	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	m.build IP3B first, cut=False	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	m.order IP3B first, cut=False: run [IP3C,IP3A,IP3B] = model [IP3C,IP3A,IP3B]	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	m.build IP3B first, cut=True	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	m.order IP3B first, cut=True: run [IP3C,IP3A,IP3B] = model [IP3C,IP3A,IP3B]	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	m.ptr IP3B first: pointer nil iff IP3B is before IP3A in the model (False)	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	m.build IP3C first, cut=False	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	m.order IP3C first, cut=False: run [IP3A,IP3B,IP3C] = model [IP3A,IP3B,IP3C]	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	m.build IP3C first, cut=True	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	m.order IP3C first, cut=True: run [IP3A,IP3B,IP3C] = model [IP3A,IP3B,IP3C]	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	m.ptr IP3C first: pointer nil iff IP3B is before IP3A in the model (False)	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	m.pc without the assignment the run prints "pointer nil" (the run tells nil from assigned)	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	a.1 the plan cuts ip3a -> ip3b by routine-call inversion	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	a.2 the step carries the proof line with the run's positions (<*> before <*>)	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	a.3 the plan is mechanical (Fix it block, no init-order refusal)	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	a.4 JSON: the chosen edge carries init_order with the proof line	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	a.5 the untouched copy builds	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	a.6 --fix --apply: exit 0, no refusal (compile gate passed)	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	a.7 the applied copy builds (independent msbuild)	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	a.8 stdout byte-identical to the untouched build (the pointer was assigned in time)	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	g.1 init-order-hazard is silent on the applied program as ordered (B first)	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	g.2 after the swap (IP3C first) init-order-hazard reports the pointer read in IP3A's initialization	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	g.3 (the run agrees) the swapped program calls the nil pointer: its output differs	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	b.<*> first: init-order refused, text names .dpr + positions <*> / <*> + the entry to reorder	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	c.1 ip3a -> ip3b refused: "whatever the .dpr order"	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	d.1 refused: the order depends on a conditional uses entry (IP3C.pas:<*>)	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	d.2 no .dpr in the index: refused "no program"	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	e.1 predicted Part B: init-order kept, "re-checked against the program order once Part A is applied"	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	e.2 Part A applied (exit 0)	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_initorder_proof_dcc	e.3 after Part A + reindex the same edge is planned with the proof line	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check

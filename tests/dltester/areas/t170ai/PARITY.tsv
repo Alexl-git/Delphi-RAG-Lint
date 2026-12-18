@@ -89,3 +89,51 @@ autotest__run_cyclefix_instmethod_dcc	5 the followed copy builds (BUILD_EXITCODE
 autotest__run_cyclefix_instmethod_dcc	6 its stdout is byte-identical to the untouched build's (the override still runs)	TDLT170aiCyclefixInstmethodDccTest.T170aiCyclefixInstmethodDccCheck	exe	check-for-check
 autotest__run_cyclefix_instmethod_dcc	pc0 the interface line was removed	TDLT170aiCyclefixInstmethodDccTest.T170aiCyclefixInstmethodDccCheck	exe	check-for-check
 autotest__run_cyclefix_instmethod_dcc	pc1 it does NOT compile (the build check has teeth; Reset binds through the interface)	TDLT170aiCyclefixInstmethodDccTest.T170aiCyclefixInstmethodDccCheck	exe	check-for-check
+autotest__run_cyclefix_hardcast_multiclass_dcc	<*>.0 the untouched copy builds, its stdout shows the case ran	TDLT170aiCyclefixHardcastMulticlassDccTest.T170aiCyclefixHardcastMulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_hardcast_multiclass_dcc	<*>.1 planned by member hand-over, interfaces <*>, no refusal	TDLT170aiCyclefixHardcastMulticlassDccTest.T170aiCyclefixHardcastMulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_hardcast_multiclass_dcc	<*>.2 --fix --apply: exit 0, no refusal	TDLT170aiCyclefixHardcastMulticlassDccTest.T170aiCyclefixHardcastMulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_hardcast_multiclass_dcc	<*>.3 the applied copy builds (independent msbuild); stdout + stderr byte-identical	TDLT170aiCyclefixHardcastMulticlassDccTest.T170aiCyclefixHardcastMulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_hardcast_multiclass_dcc	<*>.4 the consumer code names no class of the edge	TDLT170aiCyclefixHardcastMulticlassDccTest.T170aiCyclefixHardcastMulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_hardcast_multiclass_dcc	<*>.5 no cycle after a re-index	TDLT170aiCyclefixHardcastMulticlassDccTest.T170aiCyclefixHardcastMulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_hardcast_multiclass_dcc	n1 a hard cast with no member after it still refuses (type-cast), nothing planned	TDLT170aiCyclefixHardcastMulticlassDccTest.T170aiCyclefixHardcastMulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_hardcast_multiclass_dcc	pc1a the applied copy holds an Aux Note getter	TDLT170aiCyclefixHardcastMulticlassDccTest.T170aiCyclefixHardcastMulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_hardcast_multiclass_dcc	pc1b the broken getter builds and its stdout DIFFERS	TDLT170aiCyclefixHardcastMulticlassDccTest.T170aiCyclefixHardcastMulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	setup: demo indexed	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	a: exit 0	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	a: document is cycle-fix/1, mode apply, part all	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	a: cycles[] has 2 iterations	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	a: iterations = 2	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	a: iteration 1 is Part A	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	a: iteration 2 is Part B	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	a: Part B cuts demoaudit->democonfig	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	a: every iteration wrote files, compiled ok and verified	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	a: ok = true, exit_code 0	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	a: cycles on the re-indexed DB: group 1 gone, 2 groups left	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	b: exit 0, 1 iteration, verified	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	c: exit 0, 1 iteration, verified	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	c: final cycles prints "No circular unit dependencies found."	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	d: setup: the Part A apply (one iteration) exit 0	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	d: iteration 1 of (a) wrote the same files as the single Part A apply	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	d: SCORE: PASS 4/4	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	e: exit 2	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	e: names --apply and the stale line numbers	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	e: nothing written	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	f: exit 1	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	f: cycles[] holds the failing iteration only, rolled back	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	f: refusal compile-error	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	f: stopped says iteration 1 ended	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	f: tree byte-identical	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	g: exit 1	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	g: cycles[0] verdict refused, nothing written	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	g: tree byte-identical	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	h: exit 2, not the planted success	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	h: no iteration was recorded from the stale file	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	h: error says the loop could not continue	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	h: tree byte-identical	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	i: exit 1 (the child's code)	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	i: cycles[] holds a synthetic refused entry with the refusal	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	j: exit 2	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	j: error names the empty child	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	k: exit 1	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	k: stopped = no edge is cuttable, after 1 iteration	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check
+autotest__run_cyclefix_part_all	k: the child got both --library-db and --rules-dir	TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck	exe	check-for-check

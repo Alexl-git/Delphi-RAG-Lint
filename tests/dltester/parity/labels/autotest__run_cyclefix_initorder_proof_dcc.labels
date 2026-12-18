@@ -1,0 +1,34 @@
+m.pc without the assignment the run prints "pointer nil" (the run tells nil from assigned)	static+runtime	1	
+a.1 the plan cuts ip3a -> ip3b by routine-call inversion	static+runtime	1	
+a.2 the step carries the proof line with the run's positions (<*> before <*>)	static+runtime	1	
+a.3 the plan is mechanical (Fix it block, no init-order refusal)	static+runtime	1	
+a.4 JSON: the chosen edge carries init_order with the proof line	static+runtime	1	
+a.5 the untouched copy builds	static+runtime	1	
+a.6 --fix --apply: exit 0, no refusal (compile gate passed)	static+runtime	1	
+a.7 the applied copy builds (independent msbuild)	static+runtime	1	
+a.8 stdout byte-identical to the untouched build (the pointer was assigned in time)	static+runtime	1	
+g.1 init-order-hazard is silent on the applied program as ordered (B first)	static+runtime	1	
+g.2 after the swap (IP3C first) init-order-hazard reports the pointer read in IP3A's initialization	static+runtime	1	
+g.3 (the run agrees) the swapped program calls the nil pointer: its output differs	static+runtime	1	
+b.<*> first: init-order refused, text names .dpr + positions <*> / <*> + the entry to reorder	static+runtime	2	
+c.1 ip3a -> ip3b refused: "whatever the .dpr order"	static+runtime	1	
+d.1 refused: the order depends on a conditional uses entry (IP3C.pas:<*>)	static+runtime	1	
+d.2 no .dpr in the index: refused "no program"	static+runtime	1	
+e.1 predicted Part B: init-order kept, "re-checked against the program order once Part A is applied"	static+runtime	1	
+e.2 Part A applied (exit 0)	static+runtime	1	
+e.3 after Part A + reindex the same edge is planned with the proof line	static+runtime	1	
+m.build IP3A first, cut=False	runtime	1	
+m.order IP3A first, cut=False: run [IP3B,IP3C,IP3A] = model [IP3B,IP3C,IP3A]	runtime	1	
+m.build IP3A first, cut=True	runtime	1	
+m.order IP3A first, cut=True: run [IP3B,IP3C,IP3A] = model [IP3B,IP3C,IP3A]	runtime	1	
+m.ptr IP3A first: pointer assigned iff IP3B is before IP3A in the model (True)	runtime	1	
+m.build IP3B first, cut=False	runtime	1	
+m.order IP3B first, cut=False: run [IP3C,IP3A,IP3B] = model [IP3C,IP3A,IP3B]	runtime	1	
+m.build IP3B first, cut=True	runtime	1	
+m.order IP3B first, cut=True: run [IP3C,IP3A,IP3B] = model [IP3C,IP3A,IP3B]	runtime	1	
+m.ptr IP3B first: pointer nil iff IP3B is before IP3A in the model (False)	runtime	1	
+m.build IP3C first, cut=False	runtime	1	
+m.order IP3C first, cut=False: run [IP3A,IP3B,IP3C] = model [IP3A,IP3B,IP3C]	runtime	1	
+m.build IP3C first, cut=True	runtime	1	
+m.order IP3C first, cut=True: run [IP3A,IP3B,IP3C] = model [IP3A,IP3B,IP3C]	runtime	1	
+m.ptr IP3C first: pointer nil iff IP3B is before IP3A in the model (False)	runtime	1	

@@ -1,0 +1,39 @@
+setup: demo indexed	static+runtime	1	
+a: exit 0	static+runtime	1	
+a: document is cycle-fix/1, mode apply, part all	static+runtime	1	
+a: cycles[] has 2 iterations	static+runtime	1	
+a: iterations = 2	static+runtime	1	
+a: iteration 1 is Part A	static+runtime	1	
+a: iteration 2 is Part B	static+runtime	1	
+a: Part B cuts demoaudit->democonfig	static+runtime	1	
+a: every iteration wrote files, compiled ok and verified	static+runtime	1	
+a: ok = true, exit_code 0	static+runtime	1	
+a: cycles on the re-indexed DB: group 1 gone, 2 groups left	static+runtime	1	
+b: exit 0, 1 iteration, verified	static+runtime	1	
+c: exit 0, 1 iteration, verified	static+runtime	1	
+c: final cycles prints "No circular unit dependencies found."	static+runtime	1	
+d: setup: the Part A apply (one iteration) exit 0	static+runtime	1	
+d: iteration 1 of (a) wrote the same files as the single Part A apply	static+runtime	1	
+d: SCORE: PASS 4/4	static+runtime	1	
+e: exit 2	static+runtime	1	
+e: names --apply and the stale line numbers	static+runtime	1	
+e: nothing written	static+runtime	1	
+f: exit 1	static+runtime	1	
+f: cycles[] holds the failing iteration only, rolled back	static+runtime	1	
+f: refusal compile-error	static+runtime	1	
+f: stopped says iteration 1 ended	static+runtime	1	
+f: tree byte-identical	static+runtime	1	
+g: exit 1	static+runtime	1	
+g: cycles[0] verdict refused, nothing written	static+runtime	1	
+g: tree byte-identical	static+runtime	1	
+h: exit 2, not the planted success	static+runtime	1	
+h: no iteration was recorded from the stale file	static+runtime	1	
+h: error says the loop could not continue	static+runtime	1	
+h: tree byte-identical	static+runtime	1	
+i: exit 1 (the child's code)	static+runtime	1	
+i: cycles[] holds a synthetic refused entry with the refusal	static+runtime	1	
+j: exit 2	static+runtime	1	
+j: error names the empty child	static+runtime	1	
+k: exit 1	static+runtime	1	
+k: stopped = no edge is cuttable, after 1 iteration	static+runtime	1	
+k: the child got both --library-db and --rules-dir	static+runtime	1	
