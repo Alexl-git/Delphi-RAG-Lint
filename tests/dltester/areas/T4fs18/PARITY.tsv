@@ -238,21 +238,6 @@ autotest__run_v156_G47	PC-1 swapped: units +1/-1 swap, no new cycle, 1 resolved	
 autotest__run_v156_G47	PC-2 no closing edge: 0 cycles introduced, 1 edge added (F->A)	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
 autotest__run_v156_G47	PC-4 --cap 2: 2 units drawn, the rest hidden, the label says so	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
 autotest__run_v156_G47	PC-4 no counterpart db: refused, says what is missing	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
-autotest__run_v156_G24R	fixture folder indexed (exit *)	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
-autotest__run_v156_G24R	UTight.pas: tightening fires at line * (got: *)	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
-autotest__run_v156_G24R	UTight.pas: tightening silent at line *	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
-autotest__run_v156_G24R	FOnlyOwn -> strict private	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
-autotest__run_v156_G24R	OwnProc -> strict private	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
-autotest__run_v156_G24R	OnlyOwnProt (protected, own class only) -> strict private	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
-autotest__run_v156_G24R	ForKids (protected, descendant only) -> strict protected	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
-autotest__run_v156_G24R	ForKidsPublic (public, descendant only) -> protected	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
-autotest__run_v156_G24R	control: OwnFilePublic keeps the old 'could be private' finding (line *)	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
-autotest__run_v156_G24R	control: no member gets two findings	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
-autotest__run_v156_G24R	default OFF: no * finding without --rule	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
-autotest__run_v156_G24R	control: ForKids silent once UKid.pas is gone	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
-autotest__run_v156_G24R	control: ForKidsPublic silent once UKid.pas is gone	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
-autotest__run_v156_G24R	control: FOnlyOwn still reported (no dependence on UKid)	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
-autotest__run_v156_G24R	control: run_v152_ATLB.ps1 (existing findings) passes	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
 autotest__run_v156_EXTB2_exc	fixture markers found (fixture input)	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
 autotest__run_v156_EXTB2_exc	index exits 0	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
 autotest__run_v156_EXTB2_exc	data_flows has rows at all (POSITIVE CONTROL for every negative below)	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
@@ -348,3 +333,35 @@ autotest__run_v156_G51	PC-2 the score comparer rejects the table with one score 
 autotest__run_v156_G51	PC-1 Branchy at 100% leaves rank 1, scores its cc (6.000); Middling is rank 1	TDLT4fs18V156G51Test.T1S18G51Check	exe	check-for-check
 autotest__run_v156_G51	PC-3 no import: CoverageImported=false, WithCoverage=0, Middling scores 20.000	TDLT4fs18V156G51Test.T1S18G51Check	exe	check-for-check
 autotest__run_v156_G51	PC-4 a file that is no coverage report is refused (exit 2) and writes no sidecar	TDLT4fs18V156G51Test.T1S18G51Check	exe	check-for-check
+autotest__run_v156_G24R	fixture folder indexed (exit 0)	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	UTight.pas: tightening fires at line 16 (got: 16,21,28,31,36)	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	UTight.pas: tightening fires at line 21 (got: 16,21,28,31,36)	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	UTight.pas: tightening fires at line 28 (got: 16,21,28,31,36)	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	UTight.pas: tightening fires at line 31 (got: 16,21,28,31,36)	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	UTight.pas: tightening fires at line 36 (got: 16,21,28,31,36)	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	UTight.pas: tightening silent at line 17	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	UTight.pas: tightening silent at line 18	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	UTight.pas: tightening silent at line 20	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	UTight.pas: tightening silent at line 22	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	UTight.pas: tightening silent at line 24	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	UTight.pas: tightening silent at line 26	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	UTight.pas: tightening silent at line 29	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	UTight.pas: tightening silent at line 30	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	UTight.pas: tightening silent at line 32	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	UTight.pas: tightening silent at line 33	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	UTight.pas: tightening silent at line 34	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	UTight.pas: tightening silent at line 37	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	UTight.pas: tightening silent at line 38	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	UTight.pas: tightening silent at line 41	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	FOnlyOwn -> strict private	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	OwnProc -> strict private	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	OnlyOwnProt (protected, own class only) -> strict private	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	ForKids (protected, descendant only) -> strict protected	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	ForKidsPublic (public, descendant only) -> protected	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	control: OwnFilePublic keeps the old 'could be private' finding (line 38)	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	control: no member gets two findings	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	default OFF: no member-could-be-private finding without --rule	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	control: ForKids silent once UKid.pas is gone	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	control: ForKidsPublic silent once UKid.pas is gone	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	control: FOnlyOwn still reported (no dependence on UKid)	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	control: run_v152_ATLB.ps1 (existing findings) passes	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check

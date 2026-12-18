@@ -1,0 +1,9 @@
+scratch index built	static+runtime	1	
+the JSON carries file + message (the keys are readable)	static+runtime	1	
+POSITIVE: a really unused unit still fires (uFpprCallPlain / uFpprDead)	static+runtime	1	
+POSITIVE: a unit reached only by a NON-inline routine still fires (uFpprCallPlain / uFpprOther)	static+runtime	1	
+[Inject] keeps the unit of InjectAttribute (uFpprShort)	static+runtime	1	
+[Spring.Container.Common.Inject] keeps the unit (uFpprQual)	static+runtime	1	
+inline body reaches the unit: uFpprLeaf kept (uFpprCallBody)	static+runtime	1	
+inline default accessor reaches its ancestor unit: uFpprBase kept (uFpprCallInherited)	static+runtime	1	
+exactly the two controls remain	static+runtime	1	

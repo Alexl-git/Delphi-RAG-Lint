@@ -260,22 +260,28 @@ begin
       end;
     end;
     TTwinKit.Eng(Fx, ['index', Fx.P('fx-thr'), '--db', ThrDb]);
-    var Hit: TArray<Integer>:= MarkedLines(Fx.P('fx-thr\thrGate2.pas'), '//\s*HIT-[A-Z0-9-]+\s*$');
-    var Quiet: TArray<Integer>:= MarkedLines(Fx.P('fx-thr\thrGate2.pas'), '//\s*QUIET-[A-Z0-9-]+\s*$');
     var Lines: TArray<Integer>:= LinesOf(TTwinKit.Lint(Fx, ['lint-all', '--db', ThrDb]), 'lock-order-inversion');
-    FRec.Add('F8 controls', (Length(Hit) > 0) and (Length(Quiet) > 0), 'the fixture needs HIT and QUIET markers');
-    var BadHit: string:= '';
-    for var L: Integer in Hit do
-      if CountOf(Lines, L) <> 1 then
-        BadHit:= BadHit + ' ' + IntToStr(L);
-    FRec.Add('F8 hits fire once', BadHit = '', 'HIT lines not reported exactly once:' + BadHit + ' got ' + JoinLines(Lines));
-    var BadQuiet: string:= '';
-    for var L: Integer in Quiet do
-      if CountOf(Lines, L) <> 0 then
-        BadQuiet:= BadQuiet + ' ' + IntToStr(L);
-    FRec.Add('F8 quiet silent', BadQuiet = '', 'QUIET lines reported:' + BadQuiet + ' got ' + JoinLines(Lines));
-    FRec.Add('F8 only hits', Length(Lines) = Length(Hit), 'findings ' + JoinLines(Lines) + ' vs ' + IntToStr(Length(Hit)) + ' HIT lines');
-  finally
+    var Hit: Integer:= 0;
+    var Quiet: Integer:= 0;
+    var Src: TArray<string>:= TFile.ReadAllLines(Fx.P('fx-thr\thrGate2.pas'), TEncoding.ANSI);
+    for var N: Integer:= 0 to High(Src) do
+    begin
+      var Mt: TMatch:= TRegEx.Match(Src[N], '//\s*(HIT|QUIET)-([A-Z0-9-]+)\s*$');
+      if not Mt.Success then
+        Continue;
+      var Fires: Integer:= CountOf(Lines, N + 1);
+      if Mt.Groups[1].Value = 'HIT' then
+      begin
+        Inc(Hit);
+        FRec.Add('F8 hit ' + Mt.Groups[2].Value, Fires = 1, 'HIT line ' + IntToStr(N + 1) + ' must be reported exactly once, got ' + JoinLines(Lines));
+      end
+      else
+      begin
+        Inc(Quiet);
+        FRec.Add('F8 quiet ' + Mt.Groups[2].Value, Fires = 0, 'QUIET line ' + IntToStr(N + 1) + ' reported, got ' + JoinLines(Lines));
+      end;
+    end;
+    FRec.Add('F8 nothing but the HIT line', (Hit > 0) and (Quiet > 0) and (Length(Lines) = Hit), 'findings ' + JoinLines(Lines) + ' vs ' + IntToStr(Hit) + ' HIT lines and ' + IntToStr(Quiet) + ' QUIET lines');  finally
     Fx.Free;
   end;
 end;
@@ -401,7 +407,7 @@ end;
 initialization
   TC4Registry.Add('K1FixflowCheck', ['index', 'control', 'fires', 'silent']);
   TC4Registry.Add('K1FpsCheck', ['pbyte-silent', 'pchar-fires', 'variant-lines', 'variant-silent', 'unproven-fires']);
-  TC4Registry.Add('K1Fix2aCheck', ['F2 GVarW', 'F2 GOutW', 'F2 GAsgW', 'F8 controls', 'F8 hits fire once', 'F8 quiet silent', 'F8 only hits']);
+  TC4Registry.Add('K1Fix2aCheck', ['F2 GVarW', 'F2 GOutW', 'F2 GAsgW', 'F8 hit PLAIN', 'F8 hit PLAIN2', 'F8 quiet TRYGATE1', 'F8 quiet TRYGATE2', 'F8 quiet INEXGATE1', 'F8 quiet INEXGATE2', 'F8 nothing but the HIT line']);
   TC4Registry.Add('K1G24rCheck', ['indexed', 'plus fires', 'minus silent', 'target FOnlyOwn', 'target OwnProc', 'target OnlyOwnProt', 'target ForKids', 'target ForKidsPublic', 'old finding', 'no dup', 'default off', 'no kid ForKids', 'no kid ForKidsPublic', 'no kid FOnlyOwn']);
   TDUnitX.RegisterTestFixture(TDLT2k1FixflowTest);
   TDUnitX.RegisterTestFixture(TDLT2k1FpsTest);

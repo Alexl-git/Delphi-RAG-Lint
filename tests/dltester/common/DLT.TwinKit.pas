@@ -131,7 +131,7 @@ type
     /// <param name="pList">The list.</param>
     /// <returns>The joined text.</returns>
     class function Join(const pList: TArray<string>): string;
-    /// <summary>Records the three checks of one FIRE-marker comparison: the fixture has FIRE lines (controls), every one fires, and nothing else fires (lint-all --rule over a private index).</summary>
+    /// <summary>Records the checks of one FIRE-marker comparison: the fixture has FIRE lines (check '<pId> controls'), every FIRE line fires (one check per line, id 'fires <file>:<line> <rule>', as the runners print one), and nothing else fires (check '<pId> silent'); lint-all --rule over a private index.</summary>
     /// <param name="pRec">The recorder.</param>
     /// <param name="pFx">The scratch fixture.</param>
     /// <param name="pId">Check id prefix.</param>
@@ -407,8 +407,8 @@ begin
     Args:= Args + ['--config', pCfg];
   var Got: TArray<string>:= Keys(Lint(pFx, Args + ['--rule', pRule]));
   pRec.Add(pId + ' controls', Length(Want) > 0, 'the fixture has no FIRE lines for ' + pRule);
-  var Missed: TArray<string>:= Minus(Want, Got);
-  pRec.Add(pId + ' fires', Length(Missed) = 0, 'not reported: ' + Join(Missed) + ' got: ' + Join(Got));
+  for var W: string in Want do
+    pRec.Add('fires ' + W, Has(Got, W), 'not reported: ' + W + ' got: ' + Join(Got));
   var Extra: TArray<string>:= Minus(Got, Want);
   pRec.Add(pId + ' silent', Length(Extra) = 0, 'false findings: ' + Join(Extra));
 end;

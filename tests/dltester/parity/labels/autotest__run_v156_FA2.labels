@@ -1,0 +1,8 @@
+POSITIVE CONTROL: the direct path ParamStr -> .SQL.Text fires	static+runtime	1	
+the control is an ordinary finding, not an exception one	static+runtime	1	
+positive <*>	static+runtime	5	
+<*> names the exception path	static+runtime	5	
+<*> severity error	static+runtime	5	
+negative <*>	static+runtime	5	
+no taint finding at a raise site	static+runtime	1	
+exactly the five positives and the control	static+runtime	1	

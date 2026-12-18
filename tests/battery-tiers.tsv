@@ -893,16 +893,6 @@ tests/autotest/run_v156_EXTC1_mustwrites.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_v156_EXTC2_indirect.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_v156_FA1.ps1	release	default: fast (9.9 s)	9.9
 tests/autotest/run_v156_FA2_cfg.ps1	release	default: fast (2.2 s)	2.2
-tests/autotest/run_v156_FA2.ps1	release	default: fast (4.5 s)	4.5
-tests/autotest/run_v156_FIX2A.ps1	release	default: fast (5.3 s)	5.3
-tests/autotest/run_v156_FIXFLOW.ps1	release	default: fast (2.6 s)	2.6
-tests/autotest/run_v156_FIXRC.ps1	release	default: fast (9.7 s)	9.7
-tests/autotest/run_v156_FP1.ps1	release	default: fast (3.7 s)	3.7
-tests/autotest/run_v156_FP2.ps1	release	default: fast (3.4 s)	3.4
-tests/autotest/run_v156_FPINJ.ps1	release	default: fast (2.2 s)	2.2
-tests/autotest/run_v156_FPPR.ps1	release	default: fast (2.6 s)	2.6
-tests/autotest/run_v156_FPS.ps1	release	default: fast (7.6 s)	7.6
-tests/autotest/run_v156_G24R.ps1	weekly	rule slow: 22.8 s >= 20 s	22.8
 tests/autotest/run_v156_G32.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_v156_G41.ps1	release	default: fast (5.9 s)	5.9
 tests/autotest/run_v156_G46.ps1	weekly	rule slow: 65.5 s >= 20 s	65.5
@@ -1270,7 +1260,6 @@ tests/vscode/run_vscode_engine_copy.ps1	weekly	rule node: runs node	0.7
 tests/autotest/run_resolver_version_guard.ps1	weekly	rule slow: 30.1 s >= 20 s	30.1
 tests/autotest/run_v1523_hermetic_selfheal.ps1	release	default: fast (1.9 s)	1.9
 tests/autotest/run_v156_B14.ps1	release	default: fast (12.0 s)	12.0
-tests/autotest/run_v156_FB1.ps1	release	default: fast (9.1 s)	9.1
 tests/autotest/run_battery_temp_growth_guard.ps1	release	default: fast (1.3 s)	1.3
 tests/autotest/run_docs_sync_guard.ps1	weekly	rule slow: 84.4 s >= 20 s	84.4
 tests/autotest/run_lint_dfm_property_not_declared.ps1	release	default: fast (6.5 s)	6.5

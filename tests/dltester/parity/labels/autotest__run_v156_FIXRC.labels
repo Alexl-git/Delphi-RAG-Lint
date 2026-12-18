@@ -1,0 +1,5 @@
+V1 the fixture was indexed and indirect_edges holds rows	static+runtime	1	
+PC the edit moved rows: incremental rows differ from the rows before the edit, same count	static+runtime	1	
+I1 incremental index of one shifted unit == full index of the same sources	static+runtime	1	
+I2 a second shifted unit: incremental == full	static+runtime	1	
+I3 an index run with nothing changed keeps the rows	static+runtime	1	

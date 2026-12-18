@@ -1,0 +1,38 @@
+autotest__run_v156_FPINJ	I1 <*> silent	TDLT2k1FpinjTest.K1FpinjCheck	exe	check-for-check
+autotest__run_v156_FPINJ	P1 <*> reported (positive control)	TDLT2k1FpinjTest.K1FpinjCheck	exe	check-for-check
+autotest__run_v156_FPINJ	P2 FUsed silent	TDLT2k1FpinjTest.K1FpinjCheck	exe	check-for-check
+autotest__run_v156_FP2	scratch index built	TDLT2k1Fp2Test.K1Fp2Check	exe	check-for-check
+autotest__run_v156_FP2	POSITIVE: TReal (two different declarations) still fires and says DIFFER	TDLT2k1Fp2Test.K1Fp2Check	exe	check-for-check
+autotest__run_v156_FP2	TNear (alias to a unit that is not the other site) still fires	TDLT2k1Fp2Test.K1Fp2Check	exe	check-for-check
+autotest__run_v156_FP2	TAlias (re-export of the other unit declaration) does not fire	TDLT2k1Fp2Test.K1Fp2Check	exe	check-for-check
+autotest__run_v156_FIXFLOW	index exit 0	TDLT2k1FixflowTest.K1FixflowCheck	exe	check-for-check
+autotest__run_v156_FIXFLOW	the fixture has one firing control	TDLT2k1FixflowTest.K1FixflowCheck	exe	check-for-check
+autotest__run_v156_FIXFLOW	fires <*> (a real missing Result)	TDLT2k1FixflowTest.K1FixflowCheck	exe	check-for-check
+autotest__run_v156_FIXFLOW	no false finding after a cross-unit noreturn call, none for THashSHA2.Create	TDLT2k1FixflowTest.K1FixflowCheck	exe	check-for-check
+autotest__run_v156_FPS	no finding on a PByte line	TDLT2k1FpsTest.K1FpsCheck	exe	check-for-check
+autotest__run_v156_FPS	PChar / PAnsiChar / PWideChar / ^Char lines still fire	TDLT2k1FpsTest.K1FpsCheck	exe	check-for-check
+autotest__run_v156_FPS	fixture has 4 variant-in-loop lines	TDLT2k1FpsTest.K1FpsCheck	exe	check-for-check
+autotest__run_v156_FPS	no concat-in-loop on a variant-in-loop line	TDLT2k1FpsTest.K1FpsCheck	exe	check-for-check
+autotest__run_v156_FPS	concat-in-loop still fires on the unproven target	TDLT2k1FpsTest.K1FpsCheck	exe	check-for-check
+autotest__run_v156_FIXRC	V1 the fixture was indexed and indirect_edges holds rows	TDLT2k1FixrcTest.K1FixrcCheck	exe	check-for-check
+autotest__run_v156_FIXRC	PC the edit moved rows: incremental rows differ from the rows before the edit, same count	TDLT2k1FixrcTest.K1FixrcCheck	exe	check-for-check
+autotest__run_v156_FIXRC	I1 incremental index of one shifted unit == full index of the same sources	TDLT2k1FixrcTest.K1FixrcCheck	exe	check-for-check
+autotest__run_v156_FIXRC	I2 a second shifted unit: incremental == full	TDLT2k1FixrcTest.K1FixrcCheck	exe	check-for-check
+autotest__run_v156_FIXRC	I3 an index run with nothing changed keeps the rows	TDLT2k1FixrcTest.K1FixrcCheck	exe	check-for-check
+autotest__run_v156_FPPR	scratch index built	TDLT2k1FpprTest.K1FpprCheck	exe	check-for-check
+autotest__run_v156_FPPR	the JSON carries file + message (the keys are readable)	TDLT2k1FpprTest.K1FpprCheck	exe	check-for-check
+autotest__run_v156_FPPR	POSITIVE: a really unused unit still fires (uFpprCallPlain / uFpprDead)	TDLT2k1FpprTest.K1FpprCheck	exe	check-for-check
+autotest__run_v156_FPPR	POSITIVE: a unit reached only by a NON-inline routine still fires (uFpprCallPlain / uFpprOther)	TDLT2k1FpprTest.K1FpprCheck	exe	check-for-check
+autotest__run_v156_FPPR	[Inject] keeps the unit of InjectAttribute (uFpprShort)	TDLT2k1FpprTest.K1FpprCheck	exe	check-for-check
+autotest__run_v156_FPPR	[Spring.Container.Common.Inject] keeps the unit (uFpprQual)	TDLT2k1FpprTest.K1FpprCheck	exe	check-for-check
+autotest__run_v156_FPPR	inline body reaches the unit: uFpprLeaf kept (uFpprCallBody)	TDLT2k1FpprTest.K1FpprCheck	exe	check-for-check
+autotest__run_v156_FPPR	inline default accessor reaches its ancestor unit: uFpprBase kept (uFpprCallInherited)	TDLT2k1FpprTest.K1FpprCheck	exe	check-for-check
+autotest__run_v156_FPPR	exactly the two controls remain	TDLT2k1FpprTest.K1FpprCheck	exe	check-for-check
+autotest__run_v156_FP1	<*> has firing controls	TDLT2k1Fp1Test.K1Fp1Check	exe	check-for-check
+autotest__run_v156_FP1	fires <*>	TDLT2k1Fp1Test.K1Fp1Check	exe	check-for-check
+autotest__run_v156_FP1	<*> is silent elsewhere	TDLT2k1Fp1Test.K1Fp1Check	exe	check-for-check
+autotest__run_v156_FP1	rules lists <*>	TDLT2k1Fp1Test.K1Fp1Check	exe	check-for-check
+autotest__run_v156_FIX2A	F2 <*> <*> -> <*>	TDLT2k1Fix2aTest.K1Fix2aCheck	exe	check-for-check
+autotest__run_v156_FIX2A	F8 hit <*> (line <*>) fires once	TDLT2k1Fix2aTest.K1Fix2aCheck	exe	check-for-check
+autotest__run_v156_FIX2A	F8 quiet <*> (line <*>) silent	TDLT2k1Fix2aTest.K1Fix2aCheck	exe	check-for-check
+autotest__run_v156_FIX2A	F8 nothing but the HIT line	TDLT2k1Fix2aTest.K1Fix2aCheck	exe	check-for-check

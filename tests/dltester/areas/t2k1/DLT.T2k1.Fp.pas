@@ -212,6 +212,7 @@ begin
   try
     Fx.CopyFixture('tests\fixtures\v156\FPPR', 'src');
     TTwinKit.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db, '--quiet']);
+    FRec.Add('index', FileExists(Fx.Db), 'the scratch index was not built');
     var Keys: TArray<string>:= nil;
     for var F: TTwinFind in TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--quiet', '--library-db', 'none', '--rule', 'unused-unit-in-uses']) do
       if F.Rule = 'unused-unit-in-uses' then
@@ -308,9 +309,9 @@ end;
 initialization
   TC4Registry.Add('K1FpinjCheck', ['I1-FInjBare', 'I1-FInjQual', 'I1-FInjNamed', 'I1-SetDep', 'P1-FWeakUnused', 'P1-FPlainUnused', 'P2-FUsed']);
   TC4Registry.Add('K1Fp2Check', ['index', 'real', 'near', 'alias']);
-  TC4Registry.Add('K1FpprCheck', ['keys', 'dead', 'other', 'short', 'qual', 'body', 'inherited', 'exactly-two']);
-  TC4Registry.Add('K1Fp1Check', ['field-could-be-local controls', 'field-could-be-local fires', 'field-could-be-local silent', 'ambiguous-unit-reference controls', 'ambiguous-unit-reference fires', 'ambiguous-unit-reference silent', 'catalog field-could-be-local', 'catalog ambiguous-unit-reference']);
-  TC4Registry.Add('K1G32Check', ['rule controls', 'rule fires', 'rule silent', 'default-off', 'catalog']);
+  TC4Registry.Add('K1FpprCheck', ['index', 'keys', 'dead', 'other', 'short', 'qual', 'body', 'inherited', 'exactly-two']);
+  TC4Registry.Add('K1Fp1Check', ['field-could-be-local controls', 'fires State.pas:11 field-could-be-local', 'fires WriteOnly.pas:9 field-could-be-local', 'field-could-be-local silent', 'ambiguous-unit-reference controls', 'fires uAmbUse.pas:15 ambiguous-unit-reference', 'ambiguous-unit-reference silent', 'catalog field-could-be-local', 'catalog ambiguous-unit-reference']);
+  TC4Registry.Add('K1G32Check', ['rule controls', 'fires G32Fix.pas:25 math-single-overload', 'fires G32Fix.pas:26 math-single-overload', 'fires G32Fix.pas:51 math-single-overload', 'rule silent', 'default-off', 'catalog']);
   TDUnitX.RegisterTestFixture(TDLT2k1FpinjTest);
   TDUnitX.RegisterTestFixture(TDLT2k1Fp2Test);
   TDUnitX.RegisterTestFixture(TDLT2k1FpprTest);
