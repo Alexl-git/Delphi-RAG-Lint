@@ -255,6 +255,24 @@ begin
   if TryStrToFloat(ALit, Dbl, TFormatSettings.Invariant) then
     Result:= (Abs(Dbl) < CNearZero) or (Abs(Dbl - 1) < CNearZero);
 end;
+
+{ v170 ORM3FP (INBOX-orm3-fp-hunt-151, RESULT-C "halving literal in a formula"): True when ALit is a
+  FLOAT spelling of 2 (2.0, 2.00, 2e0). The plain integer 2 is exempt already; its float spelling is
+  exempt only as an operand of * or / (halving / doubling, `IncompleteGamma(v / 2.0, x / 2.0)`), which
+  the caller decides. Examples: IsFloatTwoForm('2.0')=True; IsFloatTwoForm('2')=False;
+  IsFloatTwoForm('2.5')=False. }
+function IsFloatTwoForm(const ALit: string): Boolean;
+const
+  CNearZero = 1E-12;
+  CTwo = 2;
+var
+  Dbl: Double;
+begin
+  Result:= False;
+  if (ALit = '') or (ALit[1] = '$') then Exit;
+  var IsFloatSpelling: Boolean:= ALit.Contains('.') or LowerCase(ALit).Contains('e');
+  Result:= IsFloatSpelling and TryStrToFloat(ALit, Dbl, TFormatSettings.Invariant) and (Abs(Dbl - CTwo) < CNearZero);
+end;
 { v162 FP-WITH2.2 (noise audit, magic-literal): True when ALit is a hex literal of six or more digits
   ($00FFFF80, $00D0D0C0) -- a colour or bit mask whose spelling is its meaning. Measured on the
   Micronite2027 25-site sample: 2 of 25. A short hex ($FF, $41) is NOT exempt (v161 FP-SCOPE keeps it).
@@ -2334,7 +2352,8 @@ var
       ('literalNumber') used in an expression that is not a named constant.
       Numbers only -- string literals are excluded (too noisy). Off by default
       (medium-FP, opt-in). Exempt:
-        - the values 0, 1, -1, 2 (common sentinels/increments, rarely "magic");
+        - the values 0, 1, -1, 2 (common sentinels/increments, rarely "magic"),
+          and a float 2.0 as an operand of * or / (halving / doubling, v170 ORM3FP);
           '-1' is a single literalNumber token here (the grammar folds the sign
           into the literal, verified via dumptree -- NOT a unary-minus wrapper);
         - the literal IS the constant: parent 'defaultValue' covers a const/
@@ -2455,6 +2474,13 @@ var
         { v161 FP-SCOPE: 0 / 1 in a hex, float or zero-padded spelling is as innocent as the plain
           0 / 1; a field default inside Initialize is a schema table row (see IsInitializeFieldDefault). }
         if (not IsExempt) and IsZeroOrOneForm(LitTxt) then IsExempt:= True;
+        { v170 ORM3FP: 2.0 as an operand of * or / halves or doubles -- as innocent as the integer 2. }
+        if (not IsExempt) and (LitPT = 'exprBinary') and IsFloatTwoForm(LitTxt) then
+        begin
+          var TwoOp: TTSNode:= LitPrnt.ChildByField('operator');
+          if (not TwoOp.IsNull) and ((Trim(NodeStr(TwoOp)) = '*') or (Trim(NodeStr(TwoOp)) = '/')) then
+            IsExempt:= True;
+        end;
         { v162 FP-WITH2.2 (noise audit): a wide hex literal ($00FFFF80) is a colour / mask; a long-precision
           float is a coefficient from a numerical reference. A short hex ($FF) stays reported (v161 FP-SCOPE). }
         if (not IsExempt) and (IsColourOrMaskHex(LitTxt) or IsLongPrecisionFloat(LitTxt)) then IsExempt:= True;
