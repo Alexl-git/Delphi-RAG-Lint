@@ -1,0 +1,13 @@
+# autotest__run_lsp_proxy_trace_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\PROXYTWINS2\scratch\seed\tests__autotest__run_lsp_proxy_trace_guard.ps1.log
+LspStubServer.exe built	static+runtime	1	
+a trace file is written	static+runtime	1	
+it is not empty	static+runtime	1	
+it records the CLIENT -> SERVER direction	static+runtime	1	
+it records the SERVER -> CLIENT direction	static+runtime	1	
+it contains the relayed payload verbatim	static+runtime	1	
+the traced run produced output at all	static+runtime	1	
+tracing OFF and ON relay identical bytes	static+runtime	1	
+the answered request is traced as C>P	static+runtime	1	
+its reply is traced as P>C	static+runtime	1	
+C>P comes BEFORE P>C in the trace	static+runtime	1	
+no trace file appears without --trace	static+runtime	1	

@@ -1,0 +1,28 @@
+# autotest__run_lsp_switch_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\PROXYTWINS2\scratch\seed\tests__autotest__run_lsp_switch_guard.ps1.log
+--on succeeded (exit 0)	static+runtime	1	
+the entry exists	static+runtime	1	
+--on again reports already (exit 1, not an error)	static+runtime	1	
+Name	static+runtime	1	
+FileName	static+runtime	1	
+LanguageId	static+runtime	1	
+Timeout is a DWORD of 15000	static+runtime	1	
+InitString is genuinely multi-line	static+runtime	1	
+--off succeeded (exit 0)	static+runtime	1	
+the entry is gone	static+runtime	1	
+a .reg backup was written	static+runtime	1	
+the backup path was printed	static+runtime	1	
+backup is UTF-16LE with BOM	static+runtime	1	
+reg import succeeded	static+runtime	1	
+the entry is back	static+runtime	1	
+same set of values	static+runtime	1	
+value restored exactly: <*>	static+runtime	6	
+Timeout is still a DWORD	static+runtime	1	
+multi-line InitString survived the round trip	static+runtime	1	
+--off on nothing reports already (exit 1)	static+runtime	1	
+no spurious backup file written	static+runtime	1	
+--on rejected the missing exe (exit 3)	static+runtime	1	
+no entry was created	static+runtime	1	
+--status exits 0	static+runtime	1	
+--status changed nothing	static+runtime	1	
+no drag-lint entry under the LIVE BDS key	static+runtime	1	
+scratch registry key cleaned up	static+runtime	1	

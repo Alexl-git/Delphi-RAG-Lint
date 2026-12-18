@@ -154,7 +154,7 @@ if ((Test-Path $Exe) -and -not (Test-Path $Stub)) { & "$PSScriptRoot\prepare_bat
 foreach ($need in @($Exe, $Stub)) {
   if (-not (Test-Path $need)) {
     Write-Host "FATAL: not found -- $need" -ForegroundColor Red
-    Write-Host '(the stub is built by run_lsp_proxy_relay_guard.ps1; run that first)' -ForegroundColor Yellow
+    Write-Host '(the stub is built by prepare_battery.ps1 -Only stub; run that first)' -ForegroundColor Yellow
     Write-Host 'FAIL' -ForegroundColor Red
     exit 1
   }

@@ -1,0 +1,4 @@
+run_lsp_proxy_relay_guard.ps1 -> DLT.V170proxytwins2.Relay   (18 tests, 1:1) DELETED 1.70 PROXYTWINS2 (exe-mode AGREE PASS/PASS, same engine; RED: hostname.exe stub engine turns runner and twin red at the same checks)
+run_lsp_proxy_trace_guard.ps1 -> DLT.V170proxytwins2.Trace   (12 tests, 1:1) DELETED 1.70 PROXYTWINS2 (exe-mode AGREE PASS/PASS, same engine; RED: hostname.exe stub engine turns runner and twin red at the same checks)
+run_lsp_switch_guard.ps1 -> DLT.V170proxytwins2.Switch   (32 tests, 1:1; the runner's SKIP exit 77 for a missing exe is a hard failure in the twin, as in TS4Switch) DELETED 1.70 PROXYTWINS2 (exe-mode AGREE PASS/PASS, same engine; RED: hostname.exe stub engine turns runner and twin red at the same checks)
+run_v165_LSPB_proxy_standdown.ps1 -> DLT.V170proxytwins2.Standdown   (13 tests, 1:1) DELETED 1.70 PROXYTWINS2 (exe-mode AGREE PASS/PASS, same engine; RED: hostname.exe stub engine turns runner and twin red at the same checks)

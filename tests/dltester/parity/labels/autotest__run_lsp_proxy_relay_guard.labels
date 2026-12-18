@@ -1,0 +1,20 @@
+# autotest__run_lsp_proxy_relay_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\PROXYTWINS2\scratch\seed\tests__autotest__run_lsp_proxy_relay_guard.ps1.log
+LspStubServer.dpr builds (Win64)	static+runtime	1	
+direct run produced output	static+runtime	1	
+proxy run produced output	static+runtime	1	
+stdout is byte-identical to a direct connection	static+runtime	1	
+the child-to-client direction carried the preamble	static+runtime	1	
+the client-to-child direction carried message 1	static+runtime	1	
+the client-to-child direction carried message 2 across the split	static+runtime	1	
+the stream ended with the trailer	static+runtime	1	
+the child stderr line reached the client	static+runtime	1	
+after shutdown the proxy exits 0	static+runtime	1	
+stderr names the child's exit code 0x0000002A	static+runtime	1	
+exit code is non-zero	static+runtime	1	
+a diagnostic naming the path went to stderr	static+runtime	1	
+nothing was written to stdout	static+runtime	1	
+bin64\DelphiLSP.exe is present on this machine	static+runtime	1	
+without Studio, the relay reports bin64\DelphiLSP.exe and exits non-zero	static	1	SKIP-ARM not printed in the seed run
+the large message survived the relay intact	static+runtime	1	
+nothing was truncated	static+runtime	1	
+the whole 300 KB body came back	static+runtime	1	
