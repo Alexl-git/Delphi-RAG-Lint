@@ -118,3 +118,13 @@ dropped. Everything else keeps the old answer: a parameter or a call result as r
 on the way, a field of another class. A bare `K.GetCmd` without parentheses is still read as `K` itself by the
 data-flow facts and carries no field value. Fixture: `tests\lint-project\taint-os\uObjSens.pas`. Needs an index
 built by 1.69; no CLI surface change and no new rule id.
+
+## Objects of library classes (1.70)
+
+When the project index holds library source, a value stored in a field of a LIBRARY class (`TJSONString.FValue`,
+`TDictionary.FItems`) used to taint every routine that reads any object of that class. Since 1.70 such a step is
+kept only when the routine that stored the value and the routine that reads it back can hold the same object: the
+same routine, two methods of one class, one calls the other, or one routine calls both. A file is library source
+when its path contains `\embarcadero\`, `\program files` or `\dcc\`. Fields of project classes are followed as
+before. What this misses: an object that travels farther, for example through a global variable or two calls up and
+down. Fixture: `tests\lint-project\taint-libinst`. No new option, no new rule id.

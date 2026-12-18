@@ -13,7 +13,7 @@ Turn one off with `--disable <rule>` or `"disabled"` in the project lint config.
 
 ## Exempting classes from form-object-without-field
 
-Designer-created sub-objects (bar and layout items, grid levels, views and columns, styles) have no field in the form class by design. They are skipped by a shipped list, `rules\form-object-without-field.exempt.txt`, one class name per line, `#` for comments, a trailing `*` as the only wildcard, matched without regard to case. The shipped file is replaced by an upgrade: do not edit it.
+Designer-created sub-objects (bar and layout items, grid levels, views and columns, styles; since 1.70 also Orpheus notebook pages and the items of a grid's row layout and in-place edit form) have no field in the form class by design. They are skipped by a shipped list, `rules\form-object-without-field.exempt.txt`, one class name per line, `#` for comments, a trailing `*` as the only wildcard, matched without regard to case. The shipped file is replaced by an upgrade: do not edit it.
 
 Add your own classes to the project lint config:
 

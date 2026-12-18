@@ -14205,6 +14205,15 @@ begin
   end;
 end;
 
+/// <summary>NEWONLY-CYCLE (1.70): the circular-uses findings `lint` shows on the units lint-all does not name -- every
+/// unit of a reported cycle except its first.</summary>
+/// <param name="AFindings">The findings lint-all reports; only circular-uses is read.</param>
+/// <param name="AStore">The project index; nil returns nothing.</param>
+/// <returns>One finding per unit, at the line `lint FILE` reports it on; empty when no cycle is reported.</returns>
+/// <remarks>For --write-baseline only: the IDE's "new only" view filters the per-file findings with the baseline
+/// lint-all wrote.</remarks>
+function CycleMemberFindings(const AFindings: TArray<TLintFinding>; const AStore: ISymbolStore): TArray<TLintFinding>; forward;
+
 function FinalizeAndOutput(const AArgs: TArgs; AFindings: TArray<TLintFinding>; const ADefaultDisabled: TArray<string>; const AEmitText: TProc<TArray<TLintFinding>>;
   const AStore: ISymbolStore = nil; const AScannedFiles: TArray<string> = nil;
   const APrimaryDb: string = ''; const AWalkSkipped: TArray<string> = nil;
@@ -14433,8 +14442,10 @@ begin
   { 2a: --write-baseline records the current (config-filtered) state and exits. }
   if AArgs.WriteBaseline <> '' then
   begin
-    DRagLint.Lint.Baseline.TBaseline.Write(AArgs.WriteBaseline, Survivors);
-    EmitStatusLine(AArgs, Format('baseline written: %d fingerprint(s) -> %s', [Length(Survivors), AArgs.WriteBaseline]));
+    var Recorded: TArray<TLintFinding>:= Survivors;
+    if SameText(AArgs.Command, 'lint-all') then Recorded:= Recorded + CycleMemberFindings(Survivors, AStore);
+    DRagLint.Lint.Baseline.TBaseline.Write(AArgs.WriteBaseline, Recorded);
+    EmitStatusLine(AArgs, Format('baseline written: %d fingerprint(s) -> %s', [Length(Recorded), AArgs.WriteBaseline]));
     Exit(0);
   end;
 
@@ -16285,6 +16296,7 @@ end;
 /// finding per cycle at its first unit, the source of the message.</param>
 /// <param name="AProject">--project, or '' for the placeholder `&lt;X.dproj&gt;` in the hint.</param>
 /// <param name="ADb">The index path named in the hint.</param>
+/// <param name="ASccs">The cycles of AStore when the caller already has them; nil computes them.</param>
 /// <returns>AFindings with this file's whole-graph circular-uses finding (present only on the
 /// cycle's first unit) replaced by ONE finding at the first intra-cycle uses entry of the file
 /// (implementation section preferred), same message, FixHint set. On the cycle's anchor unit
@@ -16299,7 +16311,7 @@ end;
 /// non-anchor unit.</remarks>
 function CircularUsesForFile(const AFindings: TArray<TLintFinding>; const AStore: ISymbolStore;
   AFileId: Int64; const AFilePath: string; const AWholeGraph: TArray<TLintFinding>;
-  const AProject, ADb: string): TArray<TLintFinding>;
+  const AProject, ADb: string; const ASccs: TList<TArray<string>> = nil): TArray<TLintFinding>;
 const
   CRule = 'circular-uses';
   CNoProject = '<X.dproj>';
@@ -16345,7 +16357,7 @@ begin
 
   MyStem:= StemOf(AFilePath);
   Mine:= nil;
-  Sccs:= ComputeSccs(AStore);
+  Sccs:= if ASccs <> nil then ASccs else ComputeSccs(AStore);
   try
     for var C in Sccs do
       if MatchText(MyStem, C) then
@@ -16354,7 +16366,7 @@ begin
         Break;
       end;
   finally
-    Sccs.Free;
+    if ASccs = nil then Sccs.Free;
   end;
   if Mine = nil then Exit;
 
@@ -16435,6 +16447,29 @@ begin
   Result:= Result + [F];
 end;
 
+function CycleMemberFindings(const AFindings: TArray<TLintFinding>; const AStore: ISymbolStore): TArray<TLintFinding>;
+const
+  CRule = 'circular-uses';
+begin
+  Result:= nil;
+  var Reported: TArray<TLintFinding>:= nil;
+  for var F: TLintFinding in AFindings do
+    if SameText(F.RuleId, CRule) then Reported:= Reported + [F];
+  if (Reported = nil) or (AStore = nil) then Exit;
+  var Sccs: TList<TArray<string>>:= ComputeSccs(AStore);
+  try
+    for var Fid: Int64 in AStore.GetAllFileIds do
+    begin
+      var Path: string:= AStore.GetFilePath(Fid);
+      if not MatchText(ExtractFileExt(Path), ['.pas', '.dpr', '.dpk']) then Continue;
+      var IsFirst: Boolean:= False;
+      for var F: TLintFinding in Reported do IsFirst:= IsFirst or SameText(F.FilePath, Path);
+      if not IsFirst then Result:= Result + CircularUsesForFile(nil, AStore, Fid, Path, Reported, '', '', Sccs);
+    end;
+  finally
+    Sccs.Free;
+  end;
+end;
 { lane 144: the platform library a rewrite's proof reads, read-only and silent on stdout (a JSON document follows):
   every --library-db, 'none' = none, or every library section the manifest names for the platform (151 RC).
 

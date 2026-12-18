@@ -17,3 +17,9 @@ TcxGridCard*
 TcxStyle
 TcxTreeListColumn
 TcxDBTreeListColumn
+# 1.70 (MEASURE 2026-12-16): generated sub-objects; no object of these classes has a field anywhere in the measured project (47 of its 69 findings).
+TOvcTabPage
+TcxGridTableRowLayoutItem
+TcxGridTableRowLayoutGroup
+TcxGridInplaceEditFormLayoutItem
+TcxGridInplaceEditFormGroup
