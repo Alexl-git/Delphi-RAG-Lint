@@ -83,14 +83,14 @@ begin
   end;
 end;
 
-/// <summary>The runners' Batch: pCount tools/call lines with the given arguments JSON; every reply (a line with "id") is read before the next chunk.</summary>
-function Batch(pPipe: TT4fPipe; pPid: Cardinal; var pNextId: Integer; pCount: Integer; const pArgsJson: string; var pReplies: Integer): TBatchResult;
+/// <summary>The runners' Batch (pStalled: set when a reply missed REPLY_WAIT_MS; this and every later batch then stop at once): pCount tools/call lines with the given arguments JSON; every reply (a line with "id") is read before the next chunk.</summary>
+function Batch(pPipe: TT4fPipe; pPid: Cardinal; var pNextId: Integer; pCount: Integer; const pArgsJson: string; var pReplies: Integer; var pStalled: Boolean): TBatchResult;
 begin
   Result.Target:= pReplies + pCount;
   var SB: TStringBuilder:= TStringBuilder.Create;
   try
     var Sent: Integer:= 0;
-    while Sent < pCount do
+    while (Sent < pCount) and not pStalled do
     begin
       SB.Clear;
       var K: Integer:= 0;
@@ -106,7 +106,10 @@ begin
       begin
         var Line: string;
         if not pPipe.ReadLine(REPLY_WAIT_MS, Line) then
+        begin
+          pStalled:= True; { TWINTIMEOUT 1.71: no reply: stop sending; the old Break left only the inner loop and 9375 chunks x 60 s followed }
           Break;
+        end;
         if Line.Contains('"id"') then
           Inc(pReplies);
       end;
@@ -132,15 +135,16 @@ begin
       var Pid: Cardinal:= TS4Proc.ChildOf(GetCurrentProcessId, ExtractFileName(TS2.Exe), FIND_MS);
       var NextId: Integer:= 1;
       var Replies: Integer:= 0;
-      var W: TBatchResult:= Batch(P, Pid, NextId, N_WARM, '{}', Replies);
+      var Stalled: Boolean:= False;
+      var W: TBatchResult:= Batch(P, Pid, NextId, N_WARM, '{}', Replies, Stalled);
       FRec.Add(ID_WARM, W.Replies >= W.Target, Format('replies=%d/%d', [W.Replies, W.Target]));
-      var A: TBatchResult:= Batch(P, Pid, NextId, N_CALLS, '{}', Replies);
-      var B: TBatchResult:= Batch(P, Pid, NextId, N_CALLS, '"x"', Replies);
+      var A: TBatchResult:= Batch(P, Pid, NextId, N_CALLS, '{}', Replies, Stalled);
+      var B: TBatchResult:= Batch(P, Pid, NextId, N_CALLS, '"x"', Replies, Stalled);
       FRec.Add(ID_ANS, B.Replies >= B.Target, Format('replies=%d/%d', [B.Replies, B.Target]));
       var GrowA: Double:= (A.Private_ - W.Private_) / MB;
       var GrowB: Double:= (B.Private_ - A.Private_) / MB;
-      FRec.Add(ID_CTRL, (Pid <> 0) and (GrowA < GROW_LIMIT_MB), Format('+%.1f MB (pid %d)', [GrowA, Pid], TFormatSettings.Invariant));
-      FRec.Add(ID_ASSERT, (Pid <> 0) and (GrowB < GROW_LIMIT_MB), Format('+%.1f MB', [GrowB], TFormatSettings.Invariant));
+      FRec.Add(ID_CTRL, (Pid <> 0) and not Stalled and (GrowA < GROW_LIMIT_MB), Format('+%.1f MB (pid %d)', [GrowA, Pid], TFormatSettings.Invariant));
+      FRec.Add(ID_ASSERT, (Pid <> 0) and not Stalled and (GrowB < GROW_LIMIT_MB), Format('+%.1f MB', [GrowB], TFormatSettings.Invariant));
       P.CloseStdIn;
       if not P.WaitExit(EXIT_MS) then
         P.Kill;

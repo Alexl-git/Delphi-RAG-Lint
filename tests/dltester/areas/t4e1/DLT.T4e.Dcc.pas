@@ -22,8 +22,8 @@ const
   T4E_RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat'; // dl:ok hardcoded-absolute-path@e398 -- REVIEWED 2026-12-06 DTEST4E: the RAD Studio 37.0 install path every runner and build bat probes
   /// <summary>Most dcc processes the gate lets run on the machine at once (owner rule: max 3 builds).</summary>
   T4E_MAX_DCC = 3;
-  /// <summary>Longest wait for a slot or for the machine count to drop: 30 minutes.</summary>
-  T4E_GATE_WAIT_MS = 1_800_000;
+  /// <summary>Longest wait for a slot or for the machine count to drop: 10 minutes (TWINTIMEOUT 1.71: 30 min let a gated twin look hung for half an hour; the failure names the busy compilers).</summary>
+  T4E_GATE_WAIT_MS = 600_000;
   /// <summary>Hard limit of one compile child: 15 minutes.</summary>
   T4E_BUILD_TIMEOUT_MS = 900_000;
 
@@ -52,6 +52,13 @@ type
     /// <summary>Number of dcc32.exe / dcc64.exe processes running on this machine now.</summary>
     /// <returns>The count.</returns>
     class function MachineDccCount: Integer;
+    /// <summary>The dcc32 / dcc64 processes running on the machine, for the gate failure message.</summary>
+    /// <returns>Text like 'dcc64.exe pid 1234; dcc32.exe pid 99', '' when none.</returns>
+    class function BusyCompilers: string;
+    /// <summary>Starts a per-twin gate budget: from now every Slot call draws on ONE GateWaitMs for the whole twin (a twin with three gated builds waited 3 x the budget, TWINTIMEOUT 1.71). Pair with EndTwinBudget in a finally.</summary>
+    class procedure BeginTwinBudget;
+    /// <summary>Ends the per-twin gate budget; Slot calls are budgeted one by one again.</summary>
+    class procedure EndTwinBudget;
     /// <summary>Takes one gate slot: the named semaphore, then a bounded wait while T4E_MAX_DCC or more dcc processes run.</summary>
     /// <param name="pRepoBuild">True for a build into the checkout (also takes the checkout mutex, first).</param>
     /// <returns>The held slot; drop the reference to release it.</returns>
@@ -198,6 +205,7 @@ uses
   System.Hash,
   System.RegularExpressions,
   System.Diagnostics,
+  System.SyncObjs,
   System.Math,
   DLT.Paths,
   DLT.WorkDir;
@@ -281,6 +289,41 @@ begin
   end;
 end;
 
+var
+  GSpentMs: Int64;
+  GTwinBudget: Boolean; { dl:ok mutable-global-variable@t171 -- REVIEWED 2026-12-18 TWINTIMEOUT: set and cleared by the one twin on the test thread; twins run one at a time per process }
+
+class procedure TT4eDcc.BeginTwinBudget;
+begin
+  TInterlocked.Exchange(GSpentMs, 0);
+  GTwinBudget:= True;
+end;
+
+class procedure TT4eDcc.EndTwinBudget;
+begin
+  GTwinBudget:= False;
+end;
+
+class function TT4eDcc.BusyCompilers: string;
+begin
+  Result:= '';
+  var Snap: THandle:= CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+  if Snap = INVALID_HANDLE_VALUE then
+    Exit;
+  try
+    var E: TProcessEntry32;
+    E.dwSize:= SizeOf(E);
+    if Process32First(Snap, E) then
+      repeat
+        var N: string:= LowerCase(string(E.szExeFile));
+        if (N = 'dcc32.exe') or (N = 'dcc64.exe') then
+          Result:= Result + (if Result = '' then '' else '; ') + Format('%s pid %d', [N, E.th32ProcessID]);
+      until not Process32Next(Snap, E);
+  finally
+    CloseHandle(Snap);
+  end;
+end;
+
 { Waits for pHandle within what is left of the gate budget pLeftMs (the whole Slot call shares ONE budget: 1.68.2 t4e10 hang, the old per-stage waits added up to 3 x 30 min at 0 CPU). }
 function WaitOrRaise(pHandle: THandle; const pWhat: string; pLeftMs: Int64): Boolean;
 begin
@@ -296,6 +339,8 @@ end;
 class function TT4eDcc.Slot(pRepoBuild: Boolean): IT4eSlot;  // dl:ok boolean-flag-parameter@ac94 -- REVIEWED 2026-12-07 TWINLINT: test helper switch: the flag picks between two near-identical fixture setups, a split would duplicate the helper body
 begin
   var Watch: TStopwatch:= TStopwatch.StartNew;
+  var Budget: Int64:= Int64(GateWaitMs) - (if GTwinBudget then TInterlocked.Read(GSpentMs) else 0);
+  if Budget < 0 then Budget:= 0;
   var Mutex: THandle:= 0;
   if pRepoBuild then
   begin
@@ -305,7 +350,7 @@ begin
       Mutex:= CreateMutex(nil, False, PChar('Local\' + MUTEX_PREFIX + Key));
     if Mutex = 0 then
       raise ET4eDcc.Create('DLT.T4e.Dcc: checkout mutex: ' + SysErrorMessage(GetLastError));
-    WaitOrRaise(Mutex, 'the checkout build mutex', Int64(GateWaitMs) - Watch.ElapsedMilliseconds);
+    WaitOrRaise(Mutex, 'the checkout build mutex', Budget - Watch.ElapsedMilliseconds);
   end;
   var Sem: THandle:= CreateSemaphore(nil, T4E_MAX_DCC, T4E_MAX_DCC, PChar(if SemaphoreName = '' then SEM_NAME else SemaphoreName));
   if Sem = 0 then
@@ -320,7 +365,7 @@ begin
     raise ET4eDcc.Create('DLT.T4e.Dcc: slot semaphore: ' + SysErrorMessage(GetLastError));
   end;
   try
-    WaitOrRaise(Sem, 'a dcc slot', Int64(GateWaitMs) - Watch.ElapsedMilliseconds);
+    WaitOrRaise(Sem, 'a dcc slot', Budget - Watch.ElapsedMilliseconds);
   except
     if Mutex <> 0 then
     begin
@@ -330,9 +375,13 @@ begin
     raise;
   end;
   { builds of other sessions do not take the semaphore: wait (bounded) while the machine already runs T4E_MAX_DCC }
-  while (MachineDccCount >= T4E_MAX_DCC) and (Watch.ElapsedMilliseconds < GateWaitMs) do
+  var Busy: Integer:= MachineDccCount; { read ONCE per poll: a second read after the loop flickered above the limit and failed a gate that had just cleared }
+  while (Busy >= T4E_MAX_DCC) and (Watch.ElapsedMilliseconds < Budget) do
+  begin
     Sleep(COUNT_POLL_MS);
-  if MachineDccCount >= T4E_MAX_DCC then
+    Busy:= MachineDccCount;
+  end;
+  if Busy >= T4E_MAX_DCC then
   begin
     { still saturated at the end of the budget: a NAMED failure, never an unbounded proceed-or-sit (the t4e10 hang sat here at 0 CPU) }
     ReleaseSemaphore(Sem, 1, nil);
@@ -342,8 +391,9 @@ begin
       ReleaseMutex(Mutex); // dl:ok ignored-must-use-result@34ce -- REVIEWED 2026-12-10 TESTS1682: release on a failure path: a failed release leaves nothing to undo and must not mask the named gate failure
       CloseHandle(Mutex);
     end;
-    raise ET4eDcc.CreateFmt('DLT.T4e.Dcc: the machine still runs %d dcc processes after the %d ms gate budget', [MachineDccCount, GateWaitMs]);
+    raise ET4eDcc.CreateFmt('DLT.T4e.Dcc: the machine still runs %d dcc processes after the %d ms gate budget (busy: %s)', [Busy, Budget, BusyCompilers]);
   end;
+  TInterlocked.Add(GSpentMs, Watch.ElapsedMilliseconds);
   Result:= TT4eSlot.Create(Sem, Mutex, Watch.ElapsedMilliseconds);
 end;
 
