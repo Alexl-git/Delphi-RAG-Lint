@@ -3,3 +3,36 @@ autotest__run_file_lookup_8dot3	1. the database holds the SHORT spelling (premis
 autotest__run_file_lookup_8dot3	2. lint <long path> --db runs store-backed ("project rules ran")	TDLT2fFileLookup8dot3Test.LongPathRunsStoreBacked	exe	check-for-check
 autotest__run_file_lookup_8dot3	3. CONTROL: lint <short path> --db runs store-backed too	TDLT2fFileLookup8dot3Test.ShortPathRunsStoreBacked	exe	check-for-check
 autotest__run_file_lookup_8dot3	4. CONTROL: a file the database does not hold is still not covered	TDLT2fFileLookup8dot3Test.UnindexedFileNotCovered	exe	check-for-check
+autotest__run_facts_ref_types	fixture indexes	TDLT2fFactsRefTypesTest.FixtureIndexes	exe	check-for-check
+autotest__run_facts_ref_types	F1: ref_types has rows	TDLT2fFactsRefTypesTest.RefTypesHasRows	exe	check-for-check
+autotest__run_facts_ref_types	via decl: a library-typed local has NULL id	TDLT2fFactsRefTypesTest.ViaDeclLibraryNullId	exe	check-for-check
+autotest__run_facts_ref_types	via decl: a project-typed param has an id	TDLT2fFactsRefTypesTest.ViaDeclProjectParam	exe	check-for-check
+autotest__run_facts_ref_types	via member: a field	TDLT2fFactsRefTypesTest.ViaMemberField	exe	check-for-check
+autotest__run_facts_ref_types	via member: a property	TDLT2fFactsRefTypesTest.ViaMemberProperty	exe	check-for-check
+autotest__run_facts_ref_types	via result: a method return type	TDLT2fFactsRefTypesTest.ViaResultMethod	exe	check-for-check
+autotest__run_facts_ref_types	via result: the implicit Result	TDLT2fFactsRefTypesTest.ViaResultImplicit	exe	check-for-check
+autotest__run_facts_ref_types	via ctor: the receiver, NOT the inherited ctor owner	TDLT2fFactsRefTypesTest.ViaCtorReceiver	exe	check-for-check
+autotest__run_facts_ref_types	CONTROL: no library store -> a library Create has no row	TDLT2fFactsRefTypesTest.ControlLibraryCreateNoRow	exe	check-for-check
+autotest__run_facts_ref_types	via inline: an inline var the resolver typed	TDLT2fFactsRefTypesTest.ViaInline	exe	check-for-check
+autotest__run_facts_ref_types	via cast: a hard cast	TDLT2fFactsRefTypesTest.ViaCast	exe	check-for-check
+autotest__run_facts_ref_types	via decl: an enum value is its enum	TDLT2fFactsRefTypesTest.ViaDeclEnum	exe	check-for-check
+autotest__run_facts_ref_types	via decl: a type from another unit	TDLT2fFactsRefTypesTest.ViaDeclOtherUnit	exe	check-for-check
+autotest__run_facts_ref_types	POSITIVE: a procedure has no static type, no row	TDLT2fFactsRefTypesTest.ProcedureHasNoRow	exe	check-for-check
+autotest__run_facts_ref_types	every via is in the documented set	TDLT2fFactsRefTypesTest.ViaInDocumentedSet	exe	check-for-check
+autotest__run_facts_ref_types	no row has an empty type_qname	TDLT2fFactsRefTypesTest.NoEmptyTypeQname	exe	check-for-check
+autotest__run_facts_ref_types	typeat prints the stored static type	TDLT2fFactsRefTypesTest.TypeatPrintsStaticType	exe	check-for-check
+autotest__run_facts_ref_types	typeat --format json carries it	TDLT2fFactsRefTypesTest.TypeatJsonCarriesIt	exe	check-for-check
+autotest__run_facts_ref_types	typeat --format json keeps its old fields	TDLT2fFactsRefTypesTest.TypeatJsonKeepsOldFields	exe	check-for-check
+autotest__run_facts_ref_types	control: table dropped	TDLT2fFactsRefTypesTest.ControlTableDropped	exe	check-for-check
+autotest__run_facts_ref_types	POSITIVE: no table -> the old path, no static type line	TDLT2fFactsRefTypesTest.NoTableOldPath	exe	check-for-check
+autotest__run_facts_ref_types	resolve-only runs	TDLT2fFactsRefTypesTest.ResolveOnlyRuns	exe	check-for-check
+autotest__run_facts_ref_types	resolve-only recreates and refills the table	TDLT2fFactsRefTypesTest.ResolveOnlyRefills	exe	check-for-check
+autotest__run_facts_ref_types	incremental reindex runs	TDLT2fFactsRefTypesTest.IncrementalReindexRuns	exe	check-for-check
+autotest__run_facts_ref_types	an edited declaration re-types its refs	TDLT2fFactsRefTypesTest.EditedDeclarationRetypes	exe	check-for-check
+autotest__run_facts_ref_types	a removed type leaves no id in the row	TDLT2fFactsRefTypesTest.RemovedTypeLeavesNoId	exe	check-for-check
+autotest__run_facts_ref_types	no row outlives its ref	TDLT2fFactsRefTypesTest.NoOrphanRows	exe	check-for-check
+autotest__run_facts_ref_types	no row names a dead symbol	TDLT2fFactsRefTypesTest.NoDanglingSymbolIds	exe	check-for-check
+autotest__run_facts_ref_types	app with a library store indexes	TDLT2fFactsRefTypesTest.AppWithLibraryStoreIndexes	exe	check-for-check
+autotest__run_facts_ref_types	via ctor: a library class by name, NULL id	TDLT2fFactsRefTypesTest.ViaCtorLibraryByName	exe	check-for-check
+autotest__run_facts_ref_types	circular-demo indexes	TDLT2fFactsRefTypesTest.CircularDemoIndexes	exe	check-for-check
+autotest__run_facts_ref_types	circular-demo: ref_types has rows	TDLT2fFactsRefTypesTest.CircularDemoHasRows	exe	check-for-check

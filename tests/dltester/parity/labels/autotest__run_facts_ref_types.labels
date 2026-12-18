@@ -1,0 +1,33 @@
+fixture indexes	static+runtime	1	
+F1: ref_types has rows	static+runtime	1	
+via decl: a library-typed local has NULL id	static+runtime	1	
+via decl: a project-typed param has an id	static+runtime	1	
+via member: a field	static+runtime	1	
+via member: a property	static+runtime	1	
+via result: a method return type	static+runtime	1	
+via result: the implicit Result	static+runtime	1	
+via ctor: the receiver, NOT the inherited ctor owner	static+runtime	1	
+CONTROL: no library store -> a library Create has no row	static+runtime	1	
+via inline: an inline var the resolver typed	static+runtime	1	
+via cast: a hard cast	static+runtime	1	
+via decl: an enum value is its enum	static+runtime	1	
+via decl: a type from another unit	static+runtime	1	
+POSITIVE: a procedure has no static type, no row	static+runtime	1	
+every via is in the documented set	static+runtime	1	
+no row has an empty type_qname	static+runtime	1	
+typeat prints the stored static type	static+runtime	1	
+typeat --format json carries it	static+runtime	1	
+typeat --format json keeps its old fields	static+runtime	1	
+control: table dropped	static+runtime	1	
+POSITIVE: no table -> the old path, no static type line	static+runtime	1	
+resolve-only runs	static+runtime	1	
+resolve-only recreates and refills the table	static+runtime	1	
+incremental reindex runs	static+runtime	1	
+an edited declaration re-types its refs	static+runtime	1	
+a removed type leaves no id in the row	static+runtime	1	
+no row outlives its ref	static+runtime	1	
+no row names a dead symbol	static+runtime	1	
+app with a library store indexes	static+runtime	1	
+via ctor: a library class by name, NULL id	static+runtime	1	
+circular-demo indexes	static+runtime	1	
+circular-demo: ref_types has rows	static+runtime	1	

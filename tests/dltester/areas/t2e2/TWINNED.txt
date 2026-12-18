@@ -12,7 +12,7 @@ run_expr_bare_call_refs
 run_extgaps2_extraction
 run_extgaps_extraction
 run_facts_init_section
-run_facts_ref_types
+run_facts_ref_types.ps1 -> DLT.T2e2.FactsRefTypes   (33 checks, 1:1, labels in parity\labels\autotest__run_facts_ref_types.labels) DELETED 1.70 TWINGAPS (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 33 of 33)
 run_file_facts_149
 run_file_facts_v25_tables
 run_file_lookup_8dot3 -- DELETED 1.70 TESTCONVC (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 5)
@@ -22,7 +22,6 @@ SKIPPED
 run_file_facts_v25_read_compat.ps1 -- needs direct sqlite write (UPDATE schema_meta / DROP TABLE; the sql verb is read-only and the tester holds no sqlite handle) -- deferred
 
 PARTIAL TWIN NOTES
-run_facts_ref_types.ps1 -- DROP TABLE ref_types / --resolve-only refill arms not twinned (read-only sql verb)
 run_exception_facts.ps1 -- optional baseline-engine arm F not twinned (second engine)
 run_file_facts_v25_tables.ps1 -- -ExpectEmpty stub mode not twinned
 

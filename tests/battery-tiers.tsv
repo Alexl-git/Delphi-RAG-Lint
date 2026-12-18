@@ -308,7 +308,6 @@ tests/autotest/run_cyclefix_w6_more.ps1	weekly	rule realdb: needs a real project
 tests/autotest/run_cyclefix_withself.ps1	weekly	rule slow: 31.1 s >= 20 s	31.1
 tests/autotest/run_cycles_plan_library_platform.ps1	release	default: fast (18.2 s)	18.2
 tests/autotest/run_cycles_plan_partb_speed.ps1	weekly	rule realdb: needs a real project or library DB	0.8
-tests/autotest/run_dataflow_facts.ps1	release	default: fast (17.9 s)	17.9
 tests/autotest/run_dbresolver_probe.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_dc_fp_152b.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_dead_store_overwritten_in_try.ps1	release	default: fast (2.8 s)	2.8
@@ -421,7 +420,6 @@ tests/autotest/run_extgaps2_extraction.ps1	release	default: fast (6.3 s)	6.3
 tests/autotest/run_extractor_multi_name_fields.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_extractor_version_guard.ps1	release	default: fast (4.3 s)	4.3
 tests/autotest/run_facts_init_section.ps1	release	default: fast (5.1 s)	5.1
-tests/autotest/run_facts_ref_types.ps1	release	default: fast (17.4 s)	17.4
 tests/autotest/run_feature_registry_guard.ps1	weekly	rule realdb: needs a real project or library DB	107.2
 tests/autotest/run_featuregen_tests.ps1	weekly	rule slow: 571.1 s >= 20 s	571.1
 tests/autotest/run_fieldrepo_alter.ps1	weekly	rule slow: 20.6 s >= 20 s	20.6

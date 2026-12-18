@@ -1,7 +1,7 @@
 unit DLT.T4cs3.DataflowFacts;
 
 /// <summary>Twin of run_dataflow_facts.ps1: taint wave T1: indexes tests\index\dataflow\uTaintProbe.pas plus a GENERATED uTaintBig.pas (a routine over the 2,000-block CFG cap and one over the 4000 data_flows row cap) into a scratch DB and asserts the data_flows rows the extractor wrote -- every shape of plan section 9 (positive rows and the no-row negatives: flow-sensitive kill, literal-only, numeric-only, the with body), the argout cut, container / record / hard-cast / constant-loop / lambda shapes, the flow-insensitive fallback and row-cap notes, the join of every arg / write / src-ref row onto a refs row, and cascade on reindex of a touched file.</summary>
-/// <remarks>50 of the runner 52 checks -> 50 tests, 1:1 (ids = the runner Check names). PARTIAL: the last two runner checks (the current extractor version read from DRagLint.Core.Model.pas, and "a DB stamped 1.25.0 re-parses and gets its rows back") restamp schema_meta / files and empty data_flows through the runner sqlite3.dll helper; the engine sql verb is read-only, so they stay UNTWINNED (redesign: a scratch-DB writer, e.g. a FireDAC SQLite connection in the twin or an engine verb that restamps a fingerprint). Sites are located by the { M-... } marker comments of the probe, never by line number. Rows are read with `sql --json` (positional arrays mapped onto columns by TTwinRows). Category t4cs3.</remarks>
+/// <remarks>52 of the runner 52 checks -> 52 tests, 1:1 (ids = the runner Check names). The last two (the current extractor version read from DRagLint.Core.Model.pas, and "a DB stamped 1.25.0 re-parses and gets its rows back") restamp schema_meta / files and empty data_flows through the FireDAC scratch-DB writer TH2.Exec of DLT.T4fs16.H2Common (the engine sql verb is read-only). Sites are located by the { M-... } marker comments of the probe, never by line number. Rows are read with `sql --json` (positional arrays mapped onto columns by TTwinRows). Category t4cs3.</remarks>
 
 interface
 
@@ -37,6 +37,8 @@ uses
   DLT.Paths,
   DLT.TwinKit,
   DLT.T3s1.Common,
+  System.RegularExpressions,
+  DLT.T4fs16.H2Common,
   DLT.T4cs3.Common;
 
 const
@@ -90,6 +92,11 @@ const
   ID_REINDEX = 'reindex of a touched file: count unchanged (cascade, no duplicates)';
   ID_ORPHANS = 'no orphan rows';
   ID_SCHEMA = '`schema` lists data_flows';
+  ID_EXTRACTOR = 'the current extractor version is read from DRagLint.Core.Model.pas (fixture input)';
+  ID_RESTAMP = 'a DB stamped 1.25.0 (rows emptied) re-parses and gets its rows back';
+  SQL_RESTAMP_META = 'update schema_meta set value = replace(value, ''@CUR@'', ''1.25.0-alpha'') where key like ''%fingerprint%'' and key not like ''resolver%''';
+  SQL_RESTAMP_FILES = 'update files set indexed_at_fingerprint = replace(indexed_at_fingerprint, ''@CUR@'', ''1.25.0-alpha'')';
+  SQL_FP_KEYS = 'select count(*) as n from schema_meta where key like ''%fingerprint%'' and key not like ''resolver%''';
   CAP_ROWS = 4000;
   ROW_LIMIT = '100000';
   BIG_IFS = 1100;
@@ -313,6 +320,19 @@ begin
     FRec.Add(ID_REINDEX, (Total > 0) and (Total2 = Total), 'before=' + IntToStr(Total) + ' after=' + IntToStr(Total2));
     FRec.Add(ID_ORPHANS, Scalar(Fx, Db, SQL_ORPHANS) = 0, 'orphans=' + IntToStr(Scalar(Fx, Db, SQL_ORPHANS)));
     FRec.Add(ID_SCHEMA, TT4cs3.Rx(TT4cs3.Eng(Fx, ['schema', '--db', Db]).Both, 'data_flows'));
+    // pre-1.26 DB re-parses: restamp the CURRENT extractor version as 1.25.0 (the version is read, never a literal)
+    var Cur: string:= TRegEx.Match(TFile.ReadAllText(TDLPaths.Repo('src\core\DRagLint.Core.Model.pas')),
+      'DRAGLINT_EXTRACTOR_VERSION\s*(?::\s*string\s*)?=\s*''([^'']+)''').Groups[1].Value;
+    FRec.Add(ID_EXTRACTOR, TRegEx.IsMatch(Cur, '^\d+\.\d+\.\d+'), 'got ''' + Cur + '''');
+    var FpKeys: Integer:= Scalar(Fx, Db, SQL_FP_KEYS);
+    TH2.Exec(Db, SQL_RESTAMP_META.Replace('@CUR@', Cur));
+    TH2.Exec(Db, SQL_RESTAMP_FILES.Replace('@CUR@', Cur));
+    TH2.Exec(Db, 'delete from data_flows');
+    var Wiped: Integer:= Scalar(Fx, Db, SQL_TOTAL);
+    TT4cs3.Eng(Fx, ['index', Src, '--db', Db]);
+    var Total3: Integer:= Scalar(Fx, Db, SQL_TOTAL);
+    FRec.Add(ID_RESTAMP, (FpKeys >= 1) and (Wiped = 0) and (Total > 0) and (Total3 = Total),
+      'fingerprint keys/rows after wipe=' + IntToStr(FpKeys) + ' ' + IntToStr(Wiped) + ', rows after index=' + IntToStr(Total3) + ' (expected ' + IntToStr(Total) + ')');
   finally
     F.Free;
     Fx.Free;
@@ -380,7 +400,9 @@ initialization
     ID_JOIN_SRC,
     ID_REINDEX,
     ID_ORPHANS,
-    ID_SCHEMA]);
+    ID_SCHEMA,
+    ID_EXTRACTOR,
+    ID_RESTAMP]);
   TDUnitX.RegisterTestFixture(TDLT4cs3DataflowFactsTest);
 
 end.
