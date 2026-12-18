@@ -1,0 +1,29 @@
+closure win32: A.INC discovered	static+runtime	1	
+closure win32: C.INC / B.INC / Dead.inc / Pro.inc NOT discovered	static+runtime	1	
+closure win32: nested Inner.inc and program-file DprInc.inc discovered	static+runtime	1	
+closure win32: LocalFeat.inc discovered (define from Defs.inc)	static+runtime	1	
+closure --no-preprocess: old all-branch scan keeps A, B, C and Dead	static+runtime	1	
+win32: A.INC indexed	static+runtime	1	
+win32: C.INC and B.INC NOT indexed	static+runtime	1	
+win32: exactly one PlatformTag, declared in A.INC	static+runtime	1	
+win32: Dead.inc (inactive branch) NOT indexed	static+runtime	1	
+win32: Pro.inc NOT indexed without PRO_FEATURES (file exists)	static+runtime	1	
+win32: Defs.inc + LocalFeat.inc indexed (include-made define reaches the host)	static+runtime	1	
+win32: SpFound.inc indexed (search path only)	static+runtime	1	
+win32: Outer.inc + nested Inner.inc indexed	static+runtime	1	
+win32: DprInc.inc (included by the .dpr) indexed	static+runtime	1	
+win32: InnerConst sits on Inner.inc line 3 (positions are .inc lines)	static+runtime	1	
+win32: Frag.inc parsed under the HOST defines: HostFeatOnCall ref present	static+runtime	1	
+win32: Frag.inc parsed under the HOST defines: HostFeatOffCall ref absent	static+runtime	1	
+win32: HostFeatOnCall ref on Frag.inc line 5	static+runtime	1	
+win64: C.INC indexed, A.INC and B.INC NOT	static+runtime	1	
+win64: exactly one PlatformTag, declared in C.INC	static+runtime	1	
+noop: a no-change reindex re-parses nothing	static+runtime	1	
+edit A.INC only: the includer UMain.pas is re-parsed	static+runtime	1	
+edit A.INC only: the new constant is indexed	static+runtime	1	
+delete LocalFeat.inc: the includer UMain.pas is re-parsed	static+runtime	1	
+delete LocalFeat.inc: its row is gone	static+runtime	1	
+PRO_FEATURES added to DCC_Define: indexer fingerprint changed	static+runtime	1	
+PRO_FEATURES added: Pro.inc (other folder) is now indexed	static+runtime	1	
+UNIX define (positive control): B.INC indexed	static+runtime	1	
+--no-preprocess: all-branch includes indexed (A, B, C, Dead)	static+runtime	1	

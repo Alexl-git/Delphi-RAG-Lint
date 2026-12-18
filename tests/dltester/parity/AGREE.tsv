@@ -1148,3 +1148,15 @@ autotest__run_v152_BK-TAILS-LSP	e8ec05f98	PASS	PASS	exe
 autotest__run_raise_handle_refs	e8ec05f98	PASS	PASS	exe
 autotest__run_v167_TT1	e8ec05f98	PASS	PASS	exe
 autotest__run_v166_ORMT2_A	e8ec05f98	PASS	PASS	exe
+autotest__run_index_folder_into_project_db	e8ec05f98	PASS	PASS	exe
+autotest__run_index_folder_refusal_before_write	e8ec05f98	PASS	PASS	exe
+autotest__run_index_followups_w5c	e8ec05f98	PASS	PASS	exe
+autotest__run_index_freshness_dst	e8ec05f98	PASS	PASS	exe
+autotest__run_index_honours_gitignore	e8ec05f98	PASS	PASS	exe
+autotest__run_index_inc_branch	e8ec05f98	PASS	PASS	exe
+autotest__run_index_path_casing	e8ec05f98	PASS	PASS	exe
+autotest__run_index_rebuild_recompile	e8ec05f98	PASS	PASS	exe
+autotest__run_index_resolve_only_scope_error_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_index_freshness	e8ec05f98	PASS	PASS	exe
+autotest__run_index_inc_value_defines	e8ec05f98	PASS	PASS	exe
+autotest__run_index_project_nodb_sibling_guard	e8ec05f98	PASS	PASS	exe

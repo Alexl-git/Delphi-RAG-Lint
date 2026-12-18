@@ -17,6 +17,16 @@ run_index_freshness.ps1 -> DLT.T2f1.IndexFreshness   (lint-all in a child engine
 run_index_halfread_guard.ps1 -> DLT.T2f1.IndexHalfreadGuard   (check-for-check, 4 checks HR1-HR4, labels in parity\labels\autotest__run_index_halfread_guard.labels; HR1 = a reader thread beside a spawned --resolve-only with the DRAGLINT_TEST_RESOLVE_DELAY_MS seam) DELETED 1.70 TESTCONVA (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 4)
 run_index_honours_gitignore.ps1 -> DLT.T2f1.IndexHonoursGitignore   (python reader replaced by the `sql` verb)
 run_index_inc_branch.ps1 -> DLT.T2f1.IndexIncBranch
+run_index_fingerprint_commit.ps1 -> DLT.T2f1.IndexFingerprintCommit
+run_index_fingerprint_entry_points.ps1 -> DLT.T2f1.IndexFingerprintEntryPoints
+run_index_folder_into_project_db.ps1 -> DLT.T2f1.IndexFolderIntoProjectDb DELETED 1.70 TESTCONVAX (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 9 of 12)
+run_index_folder_refusal_before_write.ps1 -> DLT.T2f1.IndexFolderRefusalBeforeWrite DELETED 1.70 TESTCONVAX (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 6)
+run_index_followups_w5c.ps1 -> DLT.T2f1.IndexFollowupsW5c DELETED 1.70 TESTCONVAX (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 9 of 9)
+run_index_freshness_dst.ps1 -> DLT.T2f1.IndexFreshnessDst   (lint-all in a child engine process; SKIP-ONLY on a zone without DST) DELETED 1.70 TESTCONVAX (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 2 of 5)
+run_index_freshness.ps1 -> DLT.T2f1.IndexFreshness   (lint-all in a child engine process: the engine notes staleness once per process) DELETED 1.70 TESTCONVAX (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 8)
+run_index_halfread_guard.ps1 -> DLT.T2f1.IndexHalfreadGuard   (PARTIAL: HR2, HR3, HR4 only; HR1 needs a concurrent python reader process and the DRAGLINT_TEST_RESOLVE_DELAY_MS seam)
+run_index_honours_gitignore.ps1 -> DLT.T2f1.IndexHonoursGitignore   (python reader replaced by the `sql` verb) DELETED 1.70 TESTCONVAX (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 8)
+run_index_inc_branch.ps1 -> DLT.T2f1.IndexIncBranch DELETED 1.70 TESTCONVAX (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 23 of 29)
 
 SKIPPED
 run_index_all_project_version.ps1 -- `index --all --jobs 2` runs one CHILD engine process per section (second engine) and the runner pins BDS to a fake Studio folder for every run; the jobs=1 arms alone would not carry the runner's point

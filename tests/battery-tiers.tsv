@@ -283,18 +283,6 @@ tests/autotest/run_hover_callers_scope_guard.ps1	release	default: fast (1.4 s)	1
 tests/autotest/run_hover_signature_guard.ps1	release	default: fast (1.0 s)	1.0
 tests/autotest/run_index_content_hash_skip.ps1	release	default: fast (4.6 s)	4.6
 tests/autotest/run_index_db_diff_coverage_guard.ps1	release	default: fast (1.5 s)	1.5
-tests/autotest/run_index_folder_into_project_db.ps1	release	default: fast (9.3 s)	9.3
-tests/autotest/run_index_folder_refusal_before_write.ps1	release	default: fast (4.8 s)	4.8
-tests/autotest/run_index_followups_w5c.ps1	release	default: fast (3.0 s)	3.0
-tests/autotest/run_index_freshness_dst.ps1	release	default: fast (7.5 s)	7.5
-tests/autotest/run_index_freshness.ps1	release	default: fast (13.6 s)	13.6
-tests/autotest/run_index_honours_gitignore.ps1	release	default: fast (5.4 s)	5.4
-tests/autotest/run_index_inc_branch.ps1	weekly	rule slow: 23.6 s >= 20 s	23.6
-tests/autotest/run_index_inc_value_defines.ps1	release	default: fast (7.3 s)	7.3
-tests/autotest/run_index_path_casing.ps1	release	default: fast (12.3 s)	12.3
-tests/autotest/run_index_project_nodb_sibling_guard.ps1	weekly	rule realdb: needs a real project or library DB	30.8
-tests/autotest/run_index_rebuild_recompile.ps1	weekly	rule slow: 32.3 s >= 20 s	32.3
-tests/autotest/run_index_resolve_only_scope_error_guard.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_index_resolve_only.ps1	release	default: fast (4.7 s)	4.7
 tests/autotest/run_index_scaling_guard.ps1	weekly	rule soak: load / soak / scaling guard	29.6
 tests/autotest/run_index_scope_eviction.ps1	weekly	rule slow: 24.7 s >= 20 s	24.7

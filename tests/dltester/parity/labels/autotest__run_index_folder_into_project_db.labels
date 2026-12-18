@@ -1,0 +1,12 @@
+the project form succeeds	static+runtime	1	
+and indexes ONLY the members, not the loose unit	static+runtime	1	
+and records scan_type=project	static+runtime	1	
+a FOLDER into a project DB is refused	static+runtime	1	
+and says so in a message naming the right command	static+runtime	1	
+and the database is UNCHANGED	static+runtime	1	
+a single FILE into a project DB still works	static+runtime	1	
+and it did not widen the scope	static+runtime	1	
+a folder into a NEW database still works	static+runtime	1	
+and records scan_type=library	static+runtime	1	
+and a REPEAT folder scan of a library DB still works	static+runtime	1	
+an UNSTAMPED db in a _D-RAG folder is NOT refused	static+runtime	1	

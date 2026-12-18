@@ -1,0 +1,6 @@
+seed: project index built	static+runtime	1	
+1. refused (exit 2) and every project row is still there	static+runtime	1	
+2. nothing was cleared	static+runtime	1	
+3. still refused as a FOLDER, not as a busy database	static+runtime	1	
+4. CONTROL: plain index <folder> refused, rows kept	static+runtime	1	
+5. CONTROL: index --project on it still works	static+runtime	1	

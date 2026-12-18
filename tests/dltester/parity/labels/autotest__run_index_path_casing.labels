@@ -1,0 +1,17 @@
+first index writes exactly one files row	static+runtime	1	
+re-indexing under the other drive casing does NOT add a row	static+runtime	1	
+the symbol was not duplicated	static+runtime	1	
+the stored path carries an UPPER-CASE drive letter	static+runtime	1	
+lower-then-upper also yields one row	static+runtime	1	
+lower-first still ends up canonically spelled	static+runtime	1	
+precondition: the DB is split across two rows	static+runtime	1	
+precondition: the injected row carries its own symbol	static+runtime	1	
+the split is repaired to one row	static+runtime	1	
+the survivor is canonically spelled	static+runtime	1	
+the stale row's dependent symbols went with it	static+runtime	1	
+the STALE row is the one deleted	static+runtime	1	
+no orphaned symbol rows survive the merge	static+runtime	1	
+precondition: the newer-duplicate DB is split	static+runtime	1	
+exactly one row survives the newer-duplicate case	static+runtime	1	
+the FRESHER row is the survivor, not the canonically-spelled one	static+runtime	1	
+and it is rewritten to the canonical spelling	static+runtime	1	
