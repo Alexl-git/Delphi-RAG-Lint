@@ -1810,8 +1810,8 @@ the same settings have a GUI companion:
 - **Tools > Options > Third Party > drag-lint** (or **drag-lint > drag-lint
   Options...** from the plugin menu) -- four pages: **General** (exe path, DB
   path template, workspace mode, auto-compile), **Indexer** (auto-index,
-  auto-reindex on save, scan-libraries, extra index DB paths, auto-discover
-  DBs, include library DB), **Linter** (diagnostics toggles + inline markers,
+  auto-reindex on save, scan-libraries, extra index DB paths,
+  include library DB), **Linter** (diagnostics toggles + inline markers,
   and **Max return cases** for AutoDoc's `<returns>` enumeration -- manifest-
   backed), **Editor** (hover, completion, signature help, code lens).
 - **Project Manager right-click a project > "drag-lint: Project Rules..."** --

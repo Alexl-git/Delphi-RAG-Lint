@@ -60,7 +60,7 @@ drag-lint** directly) opens four sub-pages:
 - **General** -- `drag-lint.exe` path, DB path template, workspace mode, and
   the auto-compile toggles.
 - **Indexer** -- auto-index/auto-reindex, scan libraries, extra index DB
-  paths, auto-discover DBs, include library DB.
+  paths, include library DB.
 - **Linter** -- diagnostics + inline-marker toggles, plus **Max return cases**
   (how many distinct return cases AutoDoc's generated `<returns>` comment
   enumerates; manifest-backed, not a registry setting).

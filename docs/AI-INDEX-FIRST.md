@@ -150,6 +150,5 @@ UNAMBIGUOUS; an ambiguous one returns nothing on purpose — qualify and re-ask.
 - **GUI path (IDE plugin):** the **Indexer** page under **Tools > Options >
   Third Party > drag-lint** configures/triggers the same behavior --
   auto-index on project open, auto-reindex on file save, scan-libraries
-  on/off, extra index DB paths, auto-discover sibling DBs, include-library-DB
-  toggle. Useful alongside `index --all` for anyone driving drag-lint
+  on/off, extra index DB paths, include-library-DB toggle. Useful alongside `index --all` for anyone driving drag-lint
   interactively rather than purely from a CLI-only agent loop.

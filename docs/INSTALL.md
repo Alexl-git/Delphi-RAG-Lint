@@ -51,7 +51,7 @@ writes its own fields.
   after a compile).
 - **Indexer** -- auto-index when a project opens, auto-reindex on save, scan
   libraries (RTL/VCL/DevExpress) on index, extra index DB paths (one per
-  line), auto-discover sibling databases, and whether to include the
+  line), and whether to include the
   exe-relative library database.
 - **Linter** -- enable Run Diagnostics, run diagnostics automatically on save,
   enable inline markers (gutter + underline) plus the per-severity
@@ -75,7 +75,7 @@ can also hand-edit `drag-lint-lint.json`; see `rules/README.md`.
 | Setting | Where (page / menu) | Backing store |
 |---|---|---|
 | `drag-lint.exe` path, DB path template, workspace mode, auto-compile toggles | **General** page | Registry (per-user) |
-| Auto-index, auto-reindex on save, scan libraries, extra index DBs, auto-discover DBs, include library DB | **Indexer** page | Registry (per-user) |
+| Auto-index, auto-reindex on save, scan libraries, extra index DBs, include library DB | **Indexer** page | Registry (per-user) |
 | Enable diagnostics, auto-diagnostics on save, inline markers + severity toggles | **Linter** page | Registry (per-user) |
 | **Max return cases** (`docs.max_return_cases`) | **Linter** page, "Doc generation" group | Manifest: project's `.drag-lint.json` (dotted, local override) if a project is open; otherwise the `drag-lint.json` (undotted) beside `drag-lint.exe` |
 | Hover, hover tooltip, completion, signature help, code lens | **Editor** page | Registry (per-user) |
