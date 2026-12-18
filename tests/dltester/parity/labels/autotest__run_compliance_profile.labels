@@ -1,0 +1,8 @@
+control: type-name-prefix.pas has findings without a profile (got 5)	runtime	1	
+--profile cwe on type-name-prefix.pas: 0 findings (got 0)	runtime	1	
+--profile cwe on hardcoded-credential.pas: >= 1 finding at >= warning (got 1)	runtime	1	
+--profile cwe-top25 drops hardcoded-credential (CWE-798 is not in the 2025 Top 25)	runtime	1	
+--profile cwe-top25 keeps sql-injection-concat (CWE-89, rank 2)	runtime	1	
+--profile misra drops hardcoded-credential (no MISRA label)	runtime	1	
+override: user profile cwe disables hardcoded-credential	runtime	1	
+override: built-in set NOT applied (type-name-prefix still reports, got 5)	runtime	1	

@@ -1,0 +1,25 @@
+rules --json exits 0	runtime	1	
+compliance.json exists	runtime	1	
+every catalog rule has a compliance.json entry (missing: 0)	runtime	1	
+every compliance.json entry names an existing rule (extra: 0)	runtime	1	
+compliance.json keys are sorted (ordinal)	runtime	1	
+all ids match their format (bad: 0)	runtime	1	
+no duplicate id inside a list (dups: 0)	runtime	1	
+weak is a subset of the entry own ids (bad: 0)	runtime	1	
+rules --json: every rule has a compliance object	runtime	1	
+hardcoded-credential carries CWE-798	runtime	1	
+used-before-assignment carries EXP33-C	runtime	1	
+type-name-prefix carries nothing	runtime	1	
+negative control mutation changed the file	runtime	1	
+bogus id in compliance.json makes rules --json exit non-zero	runtime	1	
+same exe, real compliance.json: exit 0 (control is not vacuous)	runtime	1	
+lint --json: hardcoded-credential finding exists	runtime	1	
+lint --json: hardcoded-credential finding has compliance.cwe containing CWE-798	runtime	1	
+lint --json: type-name-prefix finding exists	runtime	1	
+lint --json: type-name-prefix finding has no compliance key	runtime	1	
+sarif: parses	runtime	1	
+sarif: tags contain external/cwe/cwe-798	runtime	1	
+sarif: taxonomies array has name CWE	runtime	1	
+sarif: hardcoded-credential has a relationship targeting 798	runtime	1	
+--profile cwe on type-name-prefix.pas: 0 findings (got 0)	runtime	1	
+--profile cwe on hardcoded-credential.pas: >= 1 finding at >= warning (got 1)	runtime	1	

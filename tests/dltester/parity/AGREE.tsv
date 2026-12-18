@@ -953,3 +953,11 @@ autotest__run_comment_anchors_survive_rewrites	e8ec05f98	PASS	PASS	exe
 autotest__run_closure_project_bindings	e8ec05f98	PASS	PASS	exe
 autotest__run_comment_facts_fixture	e8ec05f98	PASS	PASS	exe
 autotest__run_compare_run_folder	e8ec05f98	PASS	PASS	exe
+autotest__run_compliance_profile	e8ec05f98	PASS	PASS	exe
+autotest__run_concat_in_loop_for_in	e8ec05f98	PASS	PASS	exe
+autotest__run_concat_in_loop_numeric	e8ec05f98	PASS	PASS	exe
+autotest__run_concept_search	e8ec05f98	PASS	PASS	exe
+autotest__run_config_defaults_source_named	e8ec05f98	PASS	PASS	exe
+autotest__run_concat_in_loop_precision	e8ec05f98	PASS	PASS	exe
+autotest__run_compliance_labels_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_config_rule_key_scope	e8ec05f98	PASS	PASS	exe

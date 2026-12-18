@@ -1,0 +1,6 @@
+1. Result: Integer sum is not reported	static+runtime	1	
+2. Double / Int64 / Currency sums are not reported	static+runtime	1	
+3. inline var Acc: Integer sum is not reported	static+runtime	1	
+4. CONTROL: string accumulations still fire (section, inline typed, inline untyped, Result)	static+runtime	1	
+5. CONTROL: a string built from Chars still fires	static+runtime	1	
+6. CONTROL: a field (unknown here) still fires	static+runtime	1	

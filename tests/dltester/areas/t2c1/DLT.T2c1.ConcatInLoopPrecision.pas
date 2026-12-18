@@ -3,7 +3,7 @@ unit DLT.T2c1.ConcatInLoopPrecision;
 /// <summary>concat-in-loop flags STRING concatenation only: not a loop counter (i := i + 1), not a
 /// subtraction, not an array append, not a string reassigned every iteration (L6 reset), and (since
 /// Gitea drag-lint#7) not a numeric variable declared in the routine.</summary>
-/// <remarks>Twin of tests\autotest\run_concat_in_loop_precision.ps1 (13 Checks -> 13 tests, same
+/// <remarks>Twin of tests\autotest\run_concat_in_loop_precision.ps1 (15 checks -> 15 tests, same
 /// expectations; lint without --db). Category t2c1.</remarks>
 
 interface
@@ -28,18 +28,22 @@ type
     [SetupFixture] procedure SetupFixture;
     /// <summary>Drops the scratch folder.</summary>
     [TearDownFixture] procedure TearDownFixture;
-    /// <summary>All thirteen fixture statements are located.</summary>
+    /// <summary>All seven fixture statements of the first sections are located.</summary>
     [Test] procedure FixtureStatementsLocated;
     /// <summary>S := S + C fires.</summary>
     [Test] procedure StringPlusCharFires;
     /// <summary>S := S + 'x' fires.</summary>
     [Test] procedure StringPlusLiteralFires;
-    /// <summary>i := i + 1 and k := k + 2 (numeric literal operand) stay silent.</summary>
+    /// <summary>i := i + 1 (numeric literal operand) stays silent.</summary>
     [Test] procedure NumericLiteralOperandSilent;
+    /// <summary>k := k + 2 (numeric literal operand) stays silent.</summary>
+    [Test] procedure NumericLiteralTwoSilent;
     /// <summary>k := k - 1 (not an addition) stays silent.</summary>
     [Test] procedure SubtractionSilent;
     /// <summary>Arr := Arr + [i] (array constructor operand) stays silent.</summary>
     [Test] procedure ArrayAppendSilent;
+    /// <summary>All six L6 fixture statements are located.</summary>
+    [Test] procedure L6StatementsLocated;
     /// <summary>T reset BEFORE the append in the same pass stays silent (L6).</summary>
     [Test] procedure ResetBeforeSilent;
     /// <summary>W reset AFTER the append in the same pass stays silent (L6).</summary>
@@ -99,7 +103,13 @@ end;
 procedure TDLT2cConcatPrecisionTest.FixtureStatementsLocated;
 begin
   for var N: string in ['S := S + C;', 'S := S + ''x'';', 'i := i + 1;', 'k := k - 1;', 'k := k + 2;',
-    'i := i + Count;', 'Arr := Arr + [i];', 'T := T + IntToStr(j);', 'U := U + ''a'';',
+    'i := i + Count;', 'Arr := Arr + [i];'] do
+    Ln(N);
+end;
+
+procedure TDLT2cConcatPrecisionTest.L6StatementsLocated;
+begin
+  for var N: string in ['T := T + IntToStr(j);', 'U := U + ''a'';',
     'W := W + ''c'';', 'Acc := Acc + ''d'';', 'T := T + ''e'';', 'for k2 := 1 to 3 do V := V + ''f'';'] do
     Ln(N);
 end;
@@ -117,6 +127,10 @@ end;
 procedure TDLT2cConcatPrecisionTest.NumericLiteralOperandSilent;
 begin
   MustNotFire('i := i + 1;', 'i := i + 1 (numeric literal operand)');
+end;
+
+procedure TDLT2cConcatPrecisionTest.NumericLiteralTwoSilent;
+begin
   MustNotFire('k := k + 2;', 'k := k + 2 (numeric literal operand)');
 end;
 

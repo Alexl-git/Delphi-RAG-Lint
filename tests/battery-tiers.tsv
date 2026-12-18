@@ -146,17 +146,9 @@ tests/autotest/run_comment_corpus.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_comment_facts_parity.ps1	release	default: fast (10.1 s)	10.1
 tests/autotest/run_compare_real.ps1	release	default: fast (0.6 s)	0.6
 tests/autotest/run_completion_text_guard.ps1	release	default: fast (1.3 s)	1.3
-tests/autotest/run_compliance_labels_guard.ps1	release	default: fast (17.8 s)	17.8
-tests/autotest/run_compliance_profile.ps1	weekly	rule slow: 24.9 s >= 20 s	24.9
-tests/autotest/run_concat_in_loop_for_in.ps1	release	default: fast (3.2 s)	3.2
-tests/autotest/run_concat_in_loop_numeric.ps1	release	default: fast (1.4 s)	1.4
-tests/autotest/run_concat_in_loop_precision.ps1	release	default: fast (2.8 s)	2.8
-tests/autotest/run_concept_search.ps1	release	default: fast (10.8 s)	10.8
 tests/autotest/run_cond_select_guard.ps1	weekly	rule slow: 39.7 s >= 20 s	39.7
 tests/autotest/run_cond_select.ps1	weekly	rule lintall: lint-all with extra rules, 44.3 s >= 15 s	44.3
 tests/autotest/run_config_build.ps1	release	default: fast (5.7 s)	5.7
-tests/autotest/run_config_defaults_source_named.ps1	release	default: fast (6.6 s)	6.6
-tests/autotest/run_config_rule_key_scope.ps1	release	default: fast (11.0 s)	11.0
 tests/autotest/run_config_save_guard.ps1	weekly	rule gui: GUI driver (window handles / a GUI exe)	13.7
 tests/autotest/run_confusable_identifier.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_const_casing_word_fix.ps1	release	default: fast (17.3 s)	17.3

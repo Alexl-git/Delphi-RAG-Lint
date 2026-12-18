@@ -1,0 +1,15 @@
+all seven fixture statements located	static+runtime	1	
+S := S + C (line <*>)	static+runtime	1	
+S := S + 'x' (line <*>)	static+runtime	1	
+i := i + 1 (line <*>) -- numeric literal operand	static+runtime	1	
+k := k + 2 (line <*>) -- numeric literal operand	static+runtime	1	
+k := k - 1 (line <*>) -- not even an addition	static+runtime	1	
+Arr := Arr + [i] (line <*>) -- array constructor operand	static+runtime	1	
+all six L6 fixture statements located	static+runtime	1	
+T := 'row '; T := T + IntToStr(j) (line <*>) -- reset BEFORE, MUST NOT fire	static+runtime	1	
+W := W + 'c' ... W := '' (line <*>) -- reset AFTER in the same pass, MUST NOT fire	static+runtime	1	
+U := U + 'a' (line <*>) -- same loop, never reset, MUST fire (positive control)	static+runtime	1	
+Acc := Acc + 'd' (line <*>) -- reset only CONDITIONALLY, MUST fire	static+runtime	1	
+T := T + 'e'; T := Trim(T) (line <*>) -- a 'reset' that READS T is not one, MUST fire	static+runtime	1	
+V := V + 'f' in the INNER loop (line <*>) -- the outer reset does not cover it, MUST fire	static+runtime	1	
+i := i + Count (line <*>) no longer fires -- i is declared Integer in the routine	static+runtime	1	

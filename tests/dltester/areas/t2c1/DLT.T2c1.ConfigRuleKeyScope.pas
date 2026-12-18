@@ -3,7 +3,7 @@ unit DLT.T2c1.ConfigRuleKeyScope;
 /// <summary>A "rule" key in .drag-lint.json must not silently narrow a run, and must not narrow a whole-project
 /// run at all: `lint` honours it AND announces it on stderr; `lint-all` ignores it AND says so; an explicit
 /// --rule wins with no note.</summary>
-/// <remarks>Twin of tests\autotest\run_config_rule_key_scope.ps1 (9 Checks -> 9 tests, same expectations).
+/// <remarks>Twin of tests\autotest\run_config_rule_key_scope.ps1 (10 checks -> 10 tests, same expectations).
 /// The fixture carries two findings of different rules so narrowed and not-narrowed differ, and the config
 /// file is proven FOUND (its note appears) before its lack of effect is asserted. Every verb runs in-process
 /// with the scratch folder as the current directory. Category t2c1.</remarks>
@@ -46,8 +46,10 @@ type
     [Test] procedure LintNarrowedToConfiguredRule;
     /// <summary>lint says so on stderr, naming the config file.</summary>
     [Test] procedure LintAnnouncesNarrowing;
-    /// <summary>--rule bare-except reports bare-except and not unused-local.</summary>
+    /// <summary>--rule bare-except reports bare-except.</summary>
     [Test] procedure ExplicitRuleWins;
+    /// <summary>--rule bare-except does not report unused-local.</summary>
+    [Test] procedure ExplicitRuleDropsOthers;
     /// <summary>--rule prints no rule-key note.</summary>
     [Test] procedure ExplicitRuleIsSilentAboutKey;
   end;
@@ -133,6 +135,10 @@ end;
 procedure TDLT2cConfigRuleKeyTest.ExplicitRuleWins;
 begin
   Assert.IsTrue(FExplicitOut.Contains('bare-except:'), '--rule bare-except reports bare-except');
+end;
+
+procedure TDLT2cConfigRuleKeyTest.ExplicitRuleDropsOthers;
+begin
   Assert.IsFalse(FExplicitOut.Contains('unused-local:'), '--rule bare-except does not report unused-local');
 end;
 

@@ -1,0 +1,6 @@
+all four fixture statements located	static+runtime	1	
+lint --json returned findings with a start_line (shape check)	static+runtime	1	
+for X in Arr do S := S + X (line <*>) -- foreach	static+runtime	1	
+for I := 0 to N do S2 := S2 + X (line <*>) -- positive control	static+runtime	1	
+S3 := S3 + X outside any loop (line <*>)	static+runtime	1	
+T := 'row '; T := T + X in a foreach (line <*>) -- L6 reset	static+runtime	1	

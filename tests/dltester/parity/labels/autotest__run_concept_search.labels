@@ -1,0 +1,26 @@
+selftest ident-words: exit 0, IDENTWORDS-OK	static+runtime	1	
+control: fixture index exits 0	static+runtime	1	
+"apply row changes": exit 0 and rank 1 = ApplyRowDelta	static+runtime	1	
+"delta pipe": TDeltaPipe in top 3	static+runtime	1	
+"lantern" (remarks-only word) hits ApplyRowDelta	static+runtime	1	
+"lantern": matched column list names remarks	static+runtime	1	
+"ApplyRowDelta" (exact identifier): rank 1 = ApplyRowDelta	static+runtime	1	
+control: unfiltered "delta pipe" returns a non-class kind too	static+runtime	1	
+--kind class: hits exist and every hit is a class	static+runtime	1	
+--json shape: query/count/allTermsCount/hits[rank,qname,kind,file,line,score,matched,allTerms]	static+runtime	1	
+text output: header "concept ...: N hit(s) (M match every word)" and an ApplyRowDelta row	static+runtime	1	
+control for no-hit: "apply row changes" found hits on this same DB	static+runtime	1	
+"zebra quantum": 0 hits, exit 1	static+runtime	1	
+control: before the edit "quokka whiskers" has no hit	static+runtime	1	
+incremental add: reindex -> PolishWhiskers found by its doc words	static+runtime	1	
+incremental add: found by identifier too (control for the removal check)	static+runtime	1	
+incremental remove: reindex -> no ghost (doc words and identifier)	static+runtime	1	
+control: "lantern" found before the doc edit	static+runtime	1	
+doc edit: old word "lantern" gone	static+runtime	1	
+doc edit: new word "pelican" finds ApplyRowDelta	static+runtime	1	
+control: query works (exit 0, rank 1 ApplyRowDelta) before dropping the tables	static+runtime	1	
+drop symbol_search, symbol_search_fts and their triggers (PowerShell helper)	static+runtime	1	
+tables dropped: query exits 3 with the one-line note, no crash	static+runtime	1	
+backfill: index after the drop exits 0	static+runtime	1	
+backfill: same rank-1 answer as before the drop	static+runtime	1	
+backfill: the index run re-parsed 0 files (skipped == Files, > 0)	static+runtime	1	

@@ -1,0 +1,10 @@
+CONTROL: without config, lint reports unused-local	static+runtime	1	
+CONTROL: without config, lint reports bare-except	static+runtime	1	
+the config file was FOUND (its note is on stderr)	static+runtime	1	
+lint-all still reports bare-except (NOT narrowed)	static+runtime	1	
+lint-all still reports unused-local	static+runtime	1	
+lint is narrowed to unused-local	static+runtime	1	
+and says so on stderr, naming the file	static+runtime	1	
+--rule bare-except reports bare-except	static+runtime	1	
+and not unused-local	static+runtime	1	
+and prints no rule-key note	static+runtime	1	
