@@ -201,12 +201,5 @@ autotest__run_v152_BK-RULEFP	positive control fires in Rows6Bad	TDLT4bs4BkRulefp
 autotest__run_v152_BK-RULEFP	positive control fires in Rows8Bad	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
 autotest__run_v152_BK-RULEFP	default ON: the rule runs without a config (got 7, narrowed 7)	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
 autotest__run_v152_BK-RULEFP	rules --json: default_enabled true	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
-autotest__run_v152_BK-CLISMALL	--substring 'ok' finds the literal	TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck	exe	check-for-check
-autotest__run_v152_BK-CLISMALL	--substring ok (unquoted) finds it too	TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck	exe	check-for-check
-autotest__run_v152_BK-CLISMALL	positive control: an absent 3-char quoted needle finds nothing	TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck	exe	check-for-check
 autotest__run_v152_BK-CLISMALL	<*> says Binary DFM	TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck	exe	check-for-check
 autotest__run_v152_BK-CLISMALL	<*> has no 'parser failed to recognize'	TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck	exe	check-for-check
-autotest__run_v152_BK-CLISMALL	positive control: a malformed TEXT dfm still reports parser-error	TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck	exe	check-for-check
-autotest__run_v152_BK-CLISMALL	positive control: plain lint-all is listed by the dry-run listing	TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck	exe	check-for-check
-autotest__run_v152_BK-CLISMALL	--no-stand-down lint-all is accepted (still running at probe time)	TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck	exe	check-for-check
-autotest__run_v152_BK-CLISMALL	--no-stand-down lint-all is NOT listed	TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck	exe	check-for-check

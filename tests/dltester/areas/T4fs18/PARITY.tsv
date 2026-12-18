@@ -137,13 +137,12 @@ autotest__run_v152_EXTR_resolve	r2c CONTROL a DB never resolved against the libr
 autotest__run_v152_EXTR_resolve	o1 refs / edges identical in both file orders	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
 autotest__run_v152_EXTR_resolve	o1 returns_owner identical in both file orders	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
 autotest__run_v152_EXTR_resolve	o1c CONTROL TExtrUser.GetThing returns_owner is recorded	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
-autotest__run_v152_BK-COLS2	C0 (*): lint --json answered	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
-autotest__run_v152_BK-COLS2	C (*) * line * at *	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
-autotest__run_v152_BK-COLS2	F *: the non-ASCII line and its ASCII twin are both fixed	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
-autotest__run_v152_BK-COLS2	F *: the non-ASCII text survives	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
-autotest__run_v152_BK-COLS2	D line * * at *-*: *	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
-autotest__run_v152_BK-COLS2	H1 the read after non-ASCII text (hoMain.pas:*) is at character column 15	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
-autotest__run_v152_BK-COLS2	H2 @GCfg after non-ASCII text in a UTF-8 .dpr is an address-of writer at character column 17	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	C0 (<*>): lint --json answered	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	C (<*>) <*> line <*> at <*>	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	F <*>: the non-ASCII line and its ASCII twin are both fixed	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	F <*>: the non-ASCII text survives	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	D line <*> <*> at <*>-<*>: <*>	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	H1 the read after non-ASCII text (hoMain.pas:<*>) is at character column 15	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
 autotest__run_marker_unused_unjudgeable_rules	fixture indexed	TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck	exe	check-for-check
 autotest__run_marker_unused_unjudgeable_rules	lint-all reports duplicate-code	TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck	exe	check-for-check
 autotest__run_marker_unused_unjudgeable_rules	per-file lint does NOT report the cross-file pair	TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck	exe	check-for-check
@@ -282,10 +281,7 @@ autotest__run_v156_EXTB2_exc	every raise row sits on a raise marker line; every 
 autotest__run_v156_EXTB2_exc	base engine indexed the fixture and wrote rows (POSITIVE CONTROL)	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	SKIP arm: Assert.Pass unless DLTESTER_V156_BASE_EXE names a base engine
 autotest__run_v156_EXTB2_exc	rows that are neither raise nor except-sourced == the base engine's rows (set diff 0)	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	SKIP arm: Assert.Pass unless DLTESTER_V156_BASE_EXE names a base engine
 autotest__run_v156_EXTB2_exc	B4 rows are additions	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	SKIP arm: Assert.Pass unless DLTESTER_V156_BASE_EXE names a base engine
-autotest__run_v156_HB4	B	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
-autotest__run_v156_HB4	s	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
-autotest__run_v156_HB4	1	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
-autotest__run_v156_HB4	S	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
+autotest__run_v156_HB4	BASE the engine without the lane does not know the verb	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
 autotest__run_v156_HB4	I0 the main fixture indexes	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
 autotest__run_v156_HB4	V1 the index holds two UNRESOLVED ExtFill refs	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
 autotest__run_v156_HB4	W1 write then read in one routine	TDLT4fs18V156Hb4Test.T1S18Hb4Check	exe	check-for-check
@@ -348,17 +344,3 @@ autotest__run_v156_G51	PC-2 the score comparer rejects the table with one score 
 autotest__run_v156_G51	PC-1 Branchy at 100% leaves rank 1, scores its cc (6.000); Middling is rank 1	TDLT4fs18V156G51Test.T1S18G51Check	exe	check-for-check
 autotest__run_v156_G51	PC-3 no import: CoverageImported=false, WithCoverage=0, Middling scores 20.000	TDLT4fs18V156G51Test.T1S18G51Check	exe	check-for-check
 autotest__run_v156_G51	PC-4 a file that is no coverage report is refused (exit 2) and writes no sidecar	TDLT4fs18V156G51Test.T1S18G51Check	exe	check-for-check
-autotest__run_v156_G47	architecture-delta exits 0	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
-autotest__run_v156_G47	units: 1 added (F), 1 removed (E)	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
-autotest__run_v156_G47	edges: 2 added, 2 removed, 2 unchanged	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
-autotest__run_v156_G47	cycles: 1 introduced, 0 resolved	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
-autotest__run_v156_G47	PC-3 added edge green	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
-autotest__run_v156_G47	PC-3 removed edge red dashed	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
-autotest__run_v156_G47	PC-3 an unchanged edge grey	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
-autotest__run_v156_G47	PC-3 cycle member outlined thick red	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
-autotest__run_v156_G47	PC-3 unit F (added) green fill, unit E (removed) red fill	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
-autotest__run_v156_G47	PC-1 swapped: units +1/-1 swap, no new cycle, 1 resolved	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
-autotest__run_v156_G47	PC-2 no closing edge: 0 cycles introduced, 1 edge added (F->A)	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
-autotest__run_v156_G47	PC-4 --cap 2: 2 units drawn, the rest hidden, the label says so	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
-autotest__run_v156_G47	PC-4 no counterpart db: refused, says what is missing	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
-autotest__run_v156_G47	RED architecture-delta refused as unknown question	TDLT4fs18V156G47Test.T1S18G47Check	exe	skip-arm
