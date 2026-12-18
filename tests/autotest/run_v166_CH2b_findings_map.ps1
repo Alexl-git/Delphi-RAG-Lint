@@ -145,7 +145,8 @@ Check 'PC-5 a document that is not a findings array is refused' (($r.Code -ne 0)
 $own = & { $ErrorActionPreference = 'Continue'; & $Exe lint-all --db $db --json 2>$null } | Out-String
 $ownArr = @($own | ConvertFrom-Json | ForEach-Object { $_ })
 $ownCount = @{}
-foreach ($f in $ownArr) { $u = [IO.Path]::GetFileNameWithoutExtension($f.file_path); $ownCount[$u] = 1 + [int]$ownCount[$u] }
+foreach ($f in $ownArr) { if ($f.rule -eq 'library-rules-not-run') { continue }  # 1.70 LIBWARN: a run-level note row, not a finding
+  $u = [IO.Path]::GetFileNameWithoutExtension($f.file_path); $ownCount[$u] = 1 + [int]$ownCount[$u] }
 $o8 = Join-Path $Scratch 'd8'
 $r = Ask $db $o8 'project'
 $got8 = @{}; foreach ($row in (Read-Csv $o8)) { if ([int]$row.findings -gt 0) { $got8[$row.unit] = [int]$row.findings } }

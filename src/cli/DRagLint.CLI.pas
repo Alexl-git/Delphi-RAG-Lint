@@ -21560,11 +21560,11 @@ type
     /// <summary>True when the run has a library, or wanted none of these rules: nothing to say.</summary>
     /// <returns>True when both lists are empty.</returns>
     function IsEmpty: Boolean;
-    /// <summary>The note line, e.g. 'lint-all: note: no platform library: 1 rule(s) NOT RUN: a; 2 rule(s)
+    /// <summary>The report line (and the JSON row's message), e.g. 'lint-all: note: no platform library: 1 rule(s) NOT RUN: a; 2 rule(s)
     /// DEGRADED (a type only the library knows is unknown: findings missing or false): b, c -- pass --library-db &lt;lib.sqlite&gt;'.</summary>
     /// <returns>'' when IsEmpty.</returns>
     function NoteLine: string;
-    /// <summary>The summary-line suffix ' -- no platform library: N rule(s) not run, M degraded'; '' when IsEmpty.</summary>
+    /// <summary>The summary-line suffix ' -- no platform library: N rule(s) not run, M degraded (named in the report)'; '' when IsEmpty.</summary>
     /// <returns>The suffix.</returns>
     function SummarySuffix: string;
     /// <summary>The --json note row: rule 'library-rules-not-run', severity info, reason 'no-platform-library', and
@@ -21592,7 +21592,7 @@ end;
 
 function TLibraryRulesNotRun.SummarySuffix: string;
 begin
-  Result:= if IsEmpty then '' else Format(' -- no platform library: %d rule(s) not run, %d degraded', [Length(NotRun), Length(Degraded)]);
+  Result:= if IsEmpty then '' else Format(' -- no platform library: %d rule(s) not run, %d degraded (named in the report)', [Length(NotRun), Length(Degraded)]);
 end;
 
 function TLibraryRulesNotRun.JsonRow: TJSONObject;
@@ -23581,10 +23581,9 @@ begin
     if NotRun.Asked then EmitStatusLine(AArgs, NotRunLine) else EmitNoteLine(AArgs, NotRunLine);
   end;
   { 1.70 LIBWARN: without a platform library a library-dependent rule's 0 is "not checked", not "none found"
-    (datamodule-form-global: 0 for 75 on Loader2025). Said on the console, in the summary and as a --json note row;
-    the exit code is unchanged (a note row is not a finding). }
+    (datamodule-form-global: 0 for 75 on Loader2025). Counted in the summary line; named in the report and in a --json
+    note row (not on the console: text consumers grep finding lines by rule id); the exit code is unchanged. }
   var LibNotRun: TLibraryRulesNotRun:= LibraryRulesNotRun(AArgs, Cfg, (if LibStore = nil then '' else LibDb)); { a stale-schema library is not opened }
-  if not LibNotRun.IsEmpty then EmitNoteLine(AArgs, LibNotRun.NoteLine); { under --json the note row says it }
   var LibDeclined: Boolean:= (Length(AArgs.LibraryDbs) > 0) and SameText(AArgs.LibraryDbs[0], 'none');
   { Used-unit resolvability (used-unit-not-resolvable) }
   LintPhase('used-unit-resolvable');
@@ -23864,6 +23863,7 @@ begin
 
         for FF in ASurv do OL.AppendLine(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol, FF.Severity, FF.RuleId, FF.Message]));
         OL.AppendLine(Summary);
+        if not LibNotRun.IsEmpty then OL.AppendLine(LibNotRun.NoteLine); { 1.70 LIBWARN: the rules, by name }
         { Fix 1 (2026-08-11 review): the skip-block ("N file(s) outside the
           project's own roots skipped" + per-root breakdown) used to reach only
           the console. The report is the archived artifact -- it gets diffed

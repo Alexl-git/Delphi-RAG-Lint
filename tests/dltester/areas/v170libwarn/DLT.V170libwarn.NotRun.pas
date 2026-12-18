@@ -28,6 +28,7 @@ type
     FWithLib: string;
     FNoneJson: string;
     FNoneText: string;
+    FReport: string;
     FRuleJson: string;
     FDefault: string;
   public
@@ -41,7 +42,8 @@ type
     /// <summary>No library (isolated engine) --json: the note row names datamodule-form-global "degraded" and
     /// ancestor-not-in-project "not-run"; no datamodule-form-global finding. --library-db none writes no row.</summary>
     [Test] procedure NoLibraryJsonRowNamesTheRules;
-    /// <summary>--library-db none (text): the note line and the summary suffix say it.</summary>
+    /// <summary>--library-db none (text): the summary suffix counts the rules, the report names them, the console
+    /// names none.</summary>
     [Test] procedure NoLibraryTextSaysIt;
     /// <summary>--rule datamodule-form-global narrows the row to that one rule.</summary>
     [Test] procedure RuleNarrowsTheRow;
@@ -64,6 +66,7 @@ const
   ROW = 'library-rules-not-run';
   LIB_DB = 'lib.sqlite';
   NO_LIB = 'none';
+  REPORT = 'report.txt';
 
 { The --json document of a lint-all output (stdout and stderr merged): the lines from the first one that is '['
   to the next one that is ']'; nil when there is none. The caller frees it. }
@@ -150,7 +153,8 @@ begin
   FFx.Run(['index', FFx.P('proj'), '--db', FFx.Db, '--library-db', Lib]);
   FWithLib := FFx.Run(['lint-all', '--db', FFx.Db, '--library-db', Lib, '--json']).Out;
   FNoneJson:= FFx.Run(['lint-all', '--db', FFx.Db, '--library-db', NO_LIB, '--json']).Out;
-  FNoneText:= FFx.Run(['lint-all', '--db', FFx.Db, '--library-db', NO_LIB]).Out;
+  FNoneText:= FFx.Run(['lint-all', '--db', FFx.Db, '--library-db', NO_LIB, '--output', FFx.P(REPORT)]).Out;
+  FReport:= TFile.ReadAllText(FFx.P(REPORT));
   { the CFGISOLATE question: an isolated engine copy, Delphi 13 pinned, no library section }
   var Iso: string:= TT4.PrivateEngine(FFx, 'iso');
   FFx.Put('iso\drag-lint.json', '{ "isolated": true, "settings": { "studio": "37.0", "maxJobs": 1 }, ' +
@@ -182,10 +186,10 @@ end;
 
 procedure TDLV170LibWarnTest.NoLibraryTextSaysIt;
 begin
-  Assert.Contains(FNoneText, 'lint-all: note: no platform library: ');
-  Assert.Contains(FNoneText, 'NOT RUN: ' + GATED);
-  Assert.Contains(FNoneText, ' -- no platform library: ');
-  Assert.IsTrue(FNoneText.Contains(RULE + ',') or FNoneText.Contains(RULE + ' --'), 'the degraded list names ' + RULE);
+  Assert.Contains(FNoneText, ' -- no platform library: 1 rule(s) not run, ');
+  Assert.IsFalse(FNoneText.Contains('NOT RUN: ' + GATED), 'the console names no rule: text consumers grep lines by rule id');
+  Assert.Contains(FReport, 'lint-all: note: no platform library: 1 rule(s) NOT RUN: ' + GATED);
+  Assert.IsTrue(FReport.Contains(RULE + ',') or FReport.Contains(RULE + ' --'), 'the degraded list names ' + RULE);
 end;
 
 procedure TDLV170LibWarnTest.RuleNarrowsTheRow;
