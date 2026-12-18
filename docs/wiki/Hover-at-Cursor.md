@@ -58,6 +58,15 @@ in the [Effect Summary Legend](Effect-Summary-Legend). Older builds
 printed `Pure`; that word is no longer emitted. For the same data as a chart,
 see [`ask effects`](ask-effects).
 
+## The doc comment on the IDE card
+
+The JSON form (`hover --format json`, and the `model` of the language server's
+`draglint/hoverBundle`, which the IDE card is drawn from) carries the doc comment
+as `doc_lines`: the same lines `hover` prints in plain form -- `Summary:`, one
+`  Name -- text` per described parameter, `Returns:`, `Raises T: text`,
+`Remarks:`, `Example:`. It is an empty array when the symbol has no doc comment.
+Before 1.70 the model carried only `summary`, so the card showed no doc text.
+
 Hovering a forward declaration (`TFoo = class;`) shows the REAL declaration,
 led by `forward declaration -> line N`.
 

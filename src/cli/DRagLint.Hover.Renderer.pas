@@ -175,6 +175,9 @@ type
     Returns      : TArray<TReturnFact>;
     ReturnsMore  : Integer            ;
     Doc          : TParsedDoc         ;
+    /// <summary>1.70 HOVERDOC: the doc section as CLI hover prints it (HoverDocLines), emitted as `doc_lines`;
+    /// empty when the symbol has no doc. Filled by BuildHoverModel.</summary>
+    DocLines     : TArray<string>     ;
     { Purity v2 (spec 2026-09-15 section 12): the STRUCTURED verdict, beside the
       display lines. -1 = not computed, 0 = not proven, 1 = proven effect-free.
       BuildHoverModel sets -1 explicitly -- it never sees facts -- so a consumer
@@ -594,11 +597,21 @@ begin
   if ASym.GenericParams <> '' then Result:= Result + '<' + ASym.GenericParams + '>';
 end;
 
+/// <summary>The doc-comment section of a hover card, one display line per element, exactly as
+/// `drag-lint hover` (plain) prints it: [DEPRECATED], Since, Summary, one '  Name -- text' line per described
+/// parameter, Returns, one 'Raises T: text' line per exception, Remarks (wiki topics replaced by their pointer
+/// lines), Example.</summary>
+/// <param name="ASym">The hovered symbol (its wiki indicator lines need it).</param>
+/// <param name="ADoc">The symbol's parsed doc; a doc without content yields an empty array.</param>
+/// <returns>The lines, without line ends; empty when the doc has nothing to show.</returns>
+/// <remarks>Shared by RenderHoverPlain and BuildHoverModel (the model's `doc_lines`), so the IDE card, which
+/// renders the hoverBundle MODEL and never its markdown, shows the same doc text CLI hover prints (1.70 HOVERDOC,
+/// row f). Ownership markers are stripped for display; empty parameter / exception stubs are skipped. Pure.</remarks>
+function HoverDocLines(const ASym: TSymbol; const ADoc: TParsedDoc): TArray<string>; forward;
+
 function RenderHoverPlain(const ASym: TSymbol; const ADoc: TParsedDoc; const ADeclaredType: string): string;
 var
   SB: TStringBuilder;
-  Re: TRegEx        ;
-  M : TMatch        ;
 begin
   SB:= TStringBuilder.Create;
   try
@@ -609,13 +622,29 @@ begin
     if (ASym.Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor]) and (ASym.Signature <> '')
       and not HasAnyParamDescription(ADoc.ParamsJsonRaw) then
       SB.AppendLine('Signature: ' + ASym.Signature);
-    if ADoc.Deprecated then SB.AppendLine('[DEPRECATED]');
-    if ADoc.SinceText <> '' then SB.AppendLine('Since: '   + ADoc.SinceText);
+    { 1.70 HOVERDOC: the doc section moved to HoverDocLines, which the hover model's doc_lines share. }
+    for var DocLine: string in HoverDocLines(ASym, ADoc) do SB.AppendLine(DocLine);
+    Result:= SB.ToString;
+  finally
+    SB.Free;
+  end; // try
+end; // function
+
+function HoverDocLines(const ASym: TSymbol; const ADoc: TParsedDoc): TArray<string>;
+var
+  Lines: TList<string>;
+  Re   : TRegEx       ;
+  M    : TMatch       ;
+begin
+  Lines:= TList<string>.Create;
+  try
+    if ADoc.Deprecated then Lines.Add('[DEPRECATED]');
+    if ADoc.SinceText <> '' then Lines.Add('Since: '   + ADoc.SinceText);
     // v(ADP3 T1): strip the ownership marker before a human sees it -- see
     // StripForDisplay's own comment; the read path (ADoc.Summary itself)
     // must keep carrying it.
     var CleanSummary: string:= TDocRegions.StripForDisplay(ADoc.Summary);
-    if CleanSummary <> '' then SB.AppendLine('Summary: ' + CleanSummary);
+    if CleanSummary <> '' then Lines.Add('Summary: ' + CleanSummary);
     if ADoc.ParamsJsonRaw <> '' then
     begin
       Re:= TRegEx.Create('"name":"([^"]+)","desc":"([^"]*)"');
@@ -628,11 +657,11 @@ begin
         // can be satisfied and so a human has a slot to type into, not to put
         // `AValue -- ` in a tooltip. An empty description is not a description.
         if Trim(TDocRegions.StripForDisplay(M.Groups[2].Value)) <> '' then
-          SB.AppendLine('  ' + M.Groups[1].Value + ' -- ' + UnescapeJsonText(TDocRegions.StripForDisplay(M.Groups[2].Value)));
+          Lines.Add('  ' + M.Groups[1].Value + ' -- ' + UnescapeJsonText(TDocRegions.StripForDisplay(M.Groups[2].Value)));
     end;
     // v(ADP3 T1): strip the ownership marker before a human sees it.
     var CleanReturns: string:= TDocRegions.StripForDisplay(ADoc.ReturnsText);
-    if CleanReturns <> '' then SB.AppendLine('Returns: ' + CleanReturns);
+    if CleanReturns <> '' then Lines.Add('Returns: ' + CleanReturns);
     // 2026-08-17: <exception cref> was parsed, stored and served, and then
     // DROPPED HERE -- this renderer had no exception branch at all, so no symbol
     // could ever show what it raises. "What does this raise?" is one of the
@@ -651,8 +680,8 @@ begin
       for M in Re.Matches(ADoc.ExceptionsJsonRaw) do
       begin
         var ExcDesc: string:= Trim(UnescapeJsonText(TDocRegions.StripForDisplay(M.Groups[2].Value)));
-        if ExcDesc <> '' then SB.AppendLine('Raises ' + M.Groups[1].Value + ': ' + ExcDesc)
-        else SB.AppendLine('Raises ' + M.Groups[1].Value);
+        if ExcDesc <> '' then Lines.Add('Raises ' + M.Groups[1].Value + ': ' + ExcDesc)
+        else Lines.Add('Raises ' + M.Groups[1].Value);
       end;
     end;
     // v(ADP3 T1) review fix (finding 1b): a Remarks facts block still carries
@@ -662,16 +691,16 @@ begin
     { R3: the topic body is removed and replaced by a one-line pointer. }
     var WikiNames: TArray<string>;
     CleanRemarks:= TWikiParser.StripTopics(CleanRemarks, WikiNames);
-    if CleanRemarks <> '' then SB.AppendLine('Remarks: ' + CleanRemarks);
-    for var WLine in WikiIndicatorLines(ASym, ADoc) do SB.AppendLine(WLine);
+    if CleanRemarks <> '' then Lines.Add('Remarks: ' + CleanRemarks);
+    for var WLine in WikiIndicatorLines(ASym, ADoc) do Lines.Add(WLine);
     if ADoc.ExampleText <> '' then
     begin
-      SB.AppendLine('Example:');
-      SB.AppendLine(ADoc.ExampleText);
+      Lines.Add('Example:');
+      Lines.Add(ADoc.ExampleText);
     end;
-    Result:= SB.ToString;
+    Result:= Lines.ToArray;
   finally
-    SB.Free;
+    Lines.Free;
   end; // try
 end; // function
 
@@ -900,6 +929,15 @@ begin
     if AModel.ProjectNotesJson <> '' then SB.Append('"project_notes":' + AModel.ProjectNotesJson + ',');
     if AModel.ConditionalDivergence <> '' then
       SB.Append(Format('"conditional_divergence":"%s",', [JsonEscape(AModel.ConditionalDivergence)]));
+    { 1.70 HOVERDOC (row f): the IDE card renders this MODEL, never the markdown, so the doc comment
+      CLI hover prints travels here as display lines; [] when the symbol has no doc. }
+    SB.Append('"doc_lines":[');
+    for i:= 0 to High(AModel.DocLines) do
+    begin
+      if i > 0 then SB.Append(',');
+      SB.Append(Format('"%s"', [JsonEscape(AModel.DocLines[i])]));
+    end;
+    SB.Append('],');
     // v(ADP3 T1): strip the ownership marker before it reaches a human --
     // see StripForDisplay's own comment; AModel.Doc.Summary itself must keep
     // carrying it for the read path (MergeComment/drift). This is the JSON
@@ -975,7 +1013,8 @@ begin
   Result.Params       := ParseSignatureParams(ASym.Signature);
   Result.ReturnType   := ReturnTypeFromSig(ASym.Signature);
   Result.Doc          := ADoc;
-  Result.Kind         := KindQualifier(ASym.Kind); // v(FB #3): friendly qualifier for the header
+  Result.DocLines     := HoverDocLines(ASym, ADoc); { 1.70 HOVERDOC: the card's doc text, as CLI hover prints it }
+  Result.Kind        := KindQualifier(ASym.Kind); // v(FB #3): friendly qualifier for the header
   Result.ProjectNotesJson     := ''; { 1.67 COND-DOC: AttachProjectNotes fills these, never this builder }
   Result.ConditionalDivergence:= '';
   { 1.40 (CLASSCTOR-KIND): 'class constructor', 'class method' -- the keyword the
