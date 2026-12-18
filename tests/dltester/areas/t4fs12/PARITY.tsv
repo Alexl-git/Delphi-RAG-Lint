@@ -522,3 +522,22 @@ autotest__run_proptree_output_speed	b: * depth 5 best of 2 = * s < * s	TDLT4fs12
 autotest__run_proptree_output_speed	c: SHA256 equal (new * B, * nodes)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	skip-arm
 autotest__run_proptree_output_speed	e *: stdout identical to the old engine (exit * vs *)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	skip-arm
 autotest__run_proptree_output_speed	k: proptree --json to a console exits 0 (TQuery depth 3, ~180 KB)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	skip-arm
+autotest__run_cycles_plan_library_platform	w1 Win32 project, --plan: library-Win32	TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck	exe	check-for-check
+autotest__run_cycles_plan_library_platform	w2 Win32 project, --causes --format json: library-Win32	TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck	exe	check-for-check
+autotest__run_cycles_plan_library_platform	pc1 Win64 project, --plan: library-Win64	TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck	exe	check-for-check
+autotest__run_cycles_plan_library_platform	pc2 --platform win64 on a Win32 project: library-Win64	TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck	exe	check-for-check
+autotest__run_cycles_plan_library_platform	pc3 a named --library-db wins	TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck	exe	check-for-check
+autotest__run_hover_qname_row_order	PRECONDITION: the fixture spells the stub ABOVE the body	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
+autotest__run_hover_qname_row_order	PRECONDITION: the index holds exactly TWO rows for qrowfix.TThing	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
+autotest__run_hover_qname_row_order	PRECONDITION: exactly ONE of those rows is a forward-declaration stub (empty heritage, single line) and ONE is a real declaration	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
+autotest__run_hover_qname_row_order	PRECONDITION: the stub row is the one the fixture declares first, and the real row is the body	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
+autotest__run_hover_qname_row_order	PRECONDITION: the TIE-BREAKERS ALONE (file_id, start_line, id) reach the STUB first -- so the leading predicate is what decides	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
+autotest__run_hover_qname_row_order	K29: hover --qname on a forward-declared class answers the REAL declaration, not the stub	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
+autotest__run_hover_qname_row_order	PRECONDITION: the fixture declares the ABSTRACT overload above the implemented one	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
+autotest__run_hover_qname_row_order	PRECONDITION: the index holds exactly TWO rows for qrowfix.TThing.Doubled	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
+autotest__run_hover_qname_row_order	PRECONDITION: exactly ONE of them carries an implementation span and ONE does not	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
+autotest__run_hover_qname_row_order	PRECONDITION: the TIE-BREAKERS ALONE reach the BODYLESS row first -- so the impl term is what decides	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
+autotest__run_hover_qname_row_order	K29: hover --qname on an overload pair answers the row that HAS a body	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
+autotest__run_hover_qname_row_order	K29: that row brings its body's facts with it -- the mined return is "FValue * 2"	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
+autotest__run_hover_qname_row_order	PRECONDITION: qrowfix.THolder owns exactly ONE row (no ordering to do)	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
+autotest__run_hover_qname_row_order	CONTROL: hover --qname still answers a symbol that owns a single row	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check

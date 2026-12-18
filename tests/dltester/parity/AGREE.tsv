@@ -802,3 +802,8 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_v160_fp_orm3	e8ec05f98	PASS	PASS	exe
+autotest__run_v166_ORMT2_C	e8ec05f98	PASS	PASS	exe
+autotest__run_cycles_plan_library_platform	e8ec05f98	PASS	PASS	exe
+autotest__run_hover_qname_row_order	e8ec05f98	PASS	PASS	exe
+autotest__run_redundant_cast_multi_library	e8ec05f98	PASS	PASS	exe
