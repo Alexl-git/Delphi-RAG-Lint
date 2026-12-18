@@ -1,0 +1,7 @@
+OWN control: first open -> a context notice, no project	static+runtime	1	
+OWN: reopened after App.dproj appeared -> project App.dproj	static+runtime	1	
+SIB control: first open -> no project	static+runtime	1	
+SIB: reopened after proj\P.dproj appeared -> project P.dproj	static+runtime	1	
+SAVE control: first open -> no project	static+runtime	1	
+SAVE: saved (never closed) after proj3\Q.dproj appeared -> project Q.dproj	static+runtime	1	
+KEEP control: an existing project is found on both opens	static+runtime	1	

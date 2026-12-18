@@ -1,0 +1,18 @@
+CONTROL: rules --json lists default-on rules	static+runtime	1	
+CONTROL: the unflagged run reports findings	static+runtime	1	
+CONTROL: the unflagged run reports pchar-arithmetic	static+runtime	1	
+--disable pchar-arithmetic drops its findings	static+runtime	1	
+--disable pchar-arithmetic keeps every other finding	static+runtime	1	
+--disable <every default-on rule> reports nothing	static+runtime	1	
+CONTROL: the profile times the type-oracle lookup apart (scm-oracle)	static+runtime	1	
+CONTROL: the unflagged run spends measurable time in scm-rules	static+runtime	1	
+--disable <every default-on rule> skips the .scm pass (under <*> x the unflagged scm-rules)	static+runtime	1	
+CONTROL: the unflagged run spends measurable time in the built-in checkers	static+runtime	1	
+--disable <every default-on rule> skips the built-in checkers (under <*> x the unflagged built-in phases)	static+runtime	1	
+CONTROL: the unmarked fixture reports raise-in-finally	static+runtime	1	
+--disable raise-in-finally drops exactly its findings	static+runtime	1	
+--disable of a marked rule leaves the marker verdicts unchanged	static+runtime	1	
+CONTROL: --rule duplicate-code reports the clones	static+runtime	1	
+CONTROL: the unflagged run reports the clones	static+runtime	1	
+--disable duplicate-code reports no clones	static+runtime	1	
+--disable duplicate-code skips the clone pass (under <*> x the unflagged clone phase)	static	1	SKIP-ARM not printed in the seed run

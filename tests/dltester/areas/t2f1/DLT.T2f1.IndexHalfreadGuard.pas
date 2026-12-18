@@ -1,11 +1,10 @@
 unit DLT.T2f1.IndexHalfreadGuard;
 
-/// <summary>1.41 IDX-HALFREAD (the in-process half): `index --resolve-only` ends 0 with the same resolved-ref count as before (HR2), a
-/// reader while the &lt;db&gt;.indexing.lock is held prints the "an index run is writing" NOTE (HR3) and, without the lock, no such NOTE
-/// (HR4, positive control).</summary>
-/// <remarks>The reader checks (HR3, HR4) use a second database built by a plain index: in-process, the .indexing.lock of a folder scan (index dir --db) stays held until the tester exits (engine observation, see TWINNED.txt), so the lock is taken on a database built by index --project. Twin of tests\autotest\run_index_halfread_guard.ps1, PARTIAL (HR2, HR3, HR4 + setup = 4 tests). NOT twinned: HR1 (a python reader
-/// polling the DB from a second process while `--resolve-only` holds its calls pass open through the DRAGLINT_TEST_RESOLVE_DELAY_MS
-/// seam: needs a concurrent second process and python). Category t2f1.</remarks>
+/// <summary>1.41 IDX-HALFREAD: a reader during a reindex sees the PREVIOUS COMPLETE state, or is told an index run is writing. HR1 while index --resolve-only holds
+/// its calls pass open (the DRAGLINT_TEST_RESOLVE_DELAY_MS seam), a concurrent reader (a second thread sampling the resolved-ref count every 200 ms through the engine's
+/// own sqlite3.dll) never sees fewer resolved refs than before the run; HR2 the run ends 0 with the same resolved-ref count; HR3 a reader while the
+/// &lt;db&gt;.indexing.lock is held prints the "an index run is writing" NOTE; HR4 (positive control) without the lock no such NOTE.</summary>
+/// <remarks>Check-for-check twin of tests\autotest\run_index_halfread_guard.ps1 (4 checks). The runner's setup failure is a FATAL exit; here it fails HR1 (the first check) with the setup detail. The reindex of HR1/HR2 is a SPAWNED engine process (the seam is an environment variable and the reader must run beside it). The reader checks (HR3, HR4) use a second database built by a plain index: in-process, the .indexing.lock of a folder scan (index dir --db) stays held until the tester exits (engine observation, see TWINNED.txt), so the lock is taken on a database built by index --project. Category t2f1.</remarks>
 
 interface
 
@@ -37,11 +36,20 @@ implementation
 uses
   System.SysUtils,
   System.Classes,
+  Winapi.Windows,
+  System.Generics.Collections,
   DLT.Engine,
+  DLT.Process,
+  DLT.T3s1.Common,
+  DLT.T4fs8.Common,
   DLT.T2f1.Common;
 
 const
   UNIT_COUNT = 4;
+  DELAY_MS = 6000;
+  SAMPLE_MS = 200;
+  MIN_SAMPLES = 5;
+  SAMPLE_SQL = 'SELECT count(*) FROM refs WHERE symbol_id IS NOT NULL';
 
 function Resolved(pFx: TC4Fx; const pDb: string): Integer;
 begin
@@ -66,7 +74,38 @@ begin
     var Db: string:= Fx.P('half.sqlite');
     var First: TC4Res:= Fx.Run(['index', Fx.P('src'), '--db', Db]);
     var R0: Integer:= Resolved(Fx, Db);
-    FRec.Add('setup', (First.Code = 0) and (R0 > 0), Format('exit=%d resolved=%d', [First.Code, R0]));
+    // HR1: a reader thread samples the resolved-ref count while a spawned index --resolve-only holds its calls pass open (the delay seam)
+    var Samples: TList<Integer>:= TList<Integer>.Create;
+    var Reader: TThread:= TThread.CreateAnonymousThread(
+      procedure
+      begin
+        var Stop: UInt64:= GetTickCount64 + UInt64(DELAY_MS + 2000);
+        while GetTickCount64 < Stop do
+        begin
+          var N: Integer:= StrToIntDef(TS8Sql.Scalar(Db, SAMPLE_SQL), -1);
+          if N >= 0 then
+            Samples.Add(N);
+          Sleep(SAMPLE_MS);
+        end;
+      end);
+    Reader.FreeOnTerminate:= False;
+    var Resolve: TDLProcResult;
+    SetEnvironmentVariable('DRAGLINT_TEST_RESOLVE_DELAY_MS', PChar(IntToStr(DELAY_MS)));
+    try
+      Reader.Start;
+      Resolve:= TDLProcess.Run(TT3.Exe, ['index', Fx.P('src'), '--db', Db, '--resolve-only'], Fx.Work, 120000);
+    finally
+      SetEnvironmentVariable('DRAGLINT_TEST_RESOLVE_DELAY_MS', nil);
+    end;
+    Reader.WaitFor;
+    Reader.Free;
+    var MinS: Integer:= MaxInt;
+    for var S: Integer in Samples do
+      if S < MinS then
+        MinS:= S;
+    FRec.Add('HR1', (First.Code = 0) and (R0 > 0) and (Samples.Count >= MIN_SAMPLES) and (MinS >= R0),
+      Format('setup exit=%d before=%d min=%d samples=%d', [First.Code, R0, MinS, Samples.Count]));
+    Samples.Free;
     var Db2: string:= Fx.P('half2.sqlite');
     Fx.Put('proj\Half.dpr', 'program Half;'#10'uses'#10'  HalfUnit1 in ''..\src\HalfUnit1.pas'','#10'  HalfUnit2 in ''..\src\HalfUnit2.pas'';'#10'begin'#10'end.'#10);
     Fx.Run(['index', '--project', Fx.P('proj\Half.dpr'), '--db', Db2]);
@@ -83,9 +122,8 @@ begin
     FRec.Add('HR3', (Q.ExitCode = 0) and C4Rx(Q.StdErr, 'an index run is writing'), Format('exit=%d err=%s', [Q.ExitCode, Q.StdErr.Trim]));
     var Q2: TDLRunResult:= TT2f.Eng(Fx, ['query', '--name', 'Work1', '--db', Db2]);
     FRec.Add('HR4', (Q2.ExitCode = 0) and not C4Rx(Q2.StdErr, 'an index run is writing'), 'exit=' + IntToStr(Q2.ExitCode));
-    var V: TC4Res:= Fx.Run(['index', Fx.P('src'), '--db', Db, '--resolve-only']);
     var R1: Integer:= Resolved(Fx, Db);
-    FRec.Add('HR2', (V.Code = 0) and (R1 = R0), Format('exit=%d before=%d after=%d', [V.Code, R0, R1]));
+    FRec.Add('HR2', (Resolve.ExitCode = 0) and (R1 = R0), Format('exit=%d before=%d after=%d', [Resolve.ExitCode, R0, R1]));
   finally
     Fx.Free;
   end;
@@ -102,7 +140,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('F1HalfreadCheck', ['setup', 'HR2', 'HR3', 'HR4']);
+  TC4Registry.Add('F1HalfreadCheck', ['HR1', 'HR2', 'HR3', 'HR4']);
   TDUnitX.RegisterTestFixture(TDLT2f1IndexHalfreadGuardTest);
 
 end.

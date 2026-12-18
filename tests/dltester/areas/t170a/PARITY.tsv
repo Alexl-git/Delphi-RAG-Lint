@@ -1,0 +1,86 @@
+autotest__run_library_fresh	fixture: old libraries built	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	dry run: exit 0	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	dry run: plans both platforms in parallel	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	dry run: names live, new and old paths	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	dry run: preflight verdicts (held, disk, RAM)	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	dry run: verdict would run	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	dry run: writes nothing	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	RAM: too little for two -> one at a time, with a WARNING	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	lock (dry run): would REFUSE, exit 2	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	lock: exit 2	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	lock: names ide-release and stop-now	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	lock: nothing written, old DBs intact	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	parallel: exit 0	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	parallel: both children started before either finished	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	parallel: a progress line per platform (files done / total)	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	parallel: summary OK for both	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	swap: old bytes kept as .before-fresh	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	swap: live is the new build (different bytes)	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	swap: no .fresh DB left	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	swap: the new library indexes all <*> units	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	sequential: exit 0	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	sequential: the second starts after the first finished	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	sequential: says one at a time	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	--no-keep: no .before-fresh left	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	failure: the child was found mid-build	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	failure: exit 1	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	failure: summary says FAILED, old library untouched	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	failure: old DB byte-identical and live	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	failure: part-built .fresh kept for resume	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	resume: re-run exit 0 and swaps	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	resume: the part-built file was resumed, not restarted	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	log: a new build starts its log empty (one BEGIN line), a resume appends (two)	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	resume: old kept, no .fresh left	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_library_fresh	--fresh-into with two sections: exit 2	TDLT170aLibraryFreshTest.T1LibraryFreshCheck	exe	check-for-check
+autotest__run_lsp_project_created_mid_session_guard	OWN control: first open -> a context notice, no project	TDLT170aLspProjectCreatedMidSessionTest.T1MidSessionCheck	exe	check-for-check
+autotest__run_lsp_project_created_mid_session_guard	OWN: reopened after App.dproj appeared -> project App.dproj	TDLT170aLspProjectCreatedMidSessionTest.T1MidSessionCheck	exe	check-for-check
+autotest__run_lsp_project_created_mid_session_guard	SIB control: first open -> no project	TDLT170aLspProjectCreatedMidSessionTest.T1MidSessionCheck	exe	check-for-check
+autotest__run_lsp_project_created_mid_session_guard	SIB: reopened after proj\P.dproj appeared -> project P.dproj	TDLT170aLspProjectCreatedMidSessionTest.T1MidSessionCheck	exe	check-for-check
+autotest__run_lsp_project_created_mid_session_guard	SAVE control: first open -> no project	TDLT170aLspProjectCreatedMidSessionTest.T1MidSessionCheck	exe	check-for-check
+autotest__run_lsp_project_created_mid_session_guard	SAVE: saved (never closed) after proj3\Q.dproj appeared -> project Q.dproj	TDLT170aLspProjectCreatedMidSessionTest.T1MidSessionCheck	exe	check-for-check
+autotest__run_lsp_project_created_mid_session_guard	KEEP control: an existing project is found on both opens	TDLT170aLspProjectCreatedMidSessionTest.T1MidSessionCheck	exe	check-for-check
+autotest__run_lint_disable_prunes_guard	CONTROL: rules --json lists default-on rules	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
+autotest__run_lint_disable_prunes_guard	CONTROL: the unflagged run reports findings	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
+autotest__run_lint_disable_prunes_guard	CONTROL: the unflagged run reports pchar-arithmetic	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
+autotest__run_lint_disable_prunes_guard	--disable pchar-arithmetic drops its findings	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
+autotest__run_lint_disable_prunes_guard	--disable pchar-arithmetic keeps every other finding	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
+autotest__run_lint_disable_prunes_guard	--disable <every default-on rule> reports nothing	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
+autotest__run_lint_disable_prunes_guard	CONTROL: the profile times the type-oracle lookup apart (scm-oracle)	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
+autotest__run_lint_disable_prunes_guard	CONTROL: the unflagged run spends measurable time in scm-rules	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
+autotest__run_lint_disable_prunes_guard	--disable <every default-on rule> skips the .scm pass (under <*> x the unflagged scm-rules)	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
+autotest__run_lint_disable_prunes_guard	CONTROL: the unflagged run spends measurable time in the built-in checkers	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
+autotest__run_lint_disable_prunes_guard	--disable <every default-on rule> skips the built-in checkers (under <*> x the unflagged built-in phases)	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
+autotest__run_lint_disable_prunes_guard	CONTROL: the unmarked fixture reports raise-in-finally	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
+autotest__run_lint_disable_prunes_guard	--disable raise-in-finally drops exactly its findings	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
+autotest__run_lint_disable_prunes_guard	--disable of a marked rule leaves the marker verdicts unchanged	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
+autotest__run_lint_disable_prunes_guard	CONTROL: --rule duplicate-code reports the clones	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
+autotest__run_lint_disable_prunes_guard	CONTROL: the unflagged run reports the clones	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
+autotest__run_lint_disable_prunes_guard	--disable duplicate-code reports no clones	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
+autotest__run_lint_disable_prunes_guard	--disable duplicate-code skips the clone pass (under <*> x the unflagged clone phase)	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	skip-arm
+autotest__run_lsp_c15_server_fixes_guard	definition of Twice on the active call (line 19) finds line 7 or 11 -- POSITIVE CONTROL	TDLT170aLspC15ServerFixesTest.T1C15Check	exe	check-for-check
+autotest__run_lsp_c15_server_fixes_guard	definition of Twice on the call AFTER the IFDEF block (line 31) finds line 7 or 11	TDLT170aLspC15ServerFixesTest.T1C15Check	exe	check-for-check
+autotest__run_lsp_c15_server_fixes_guard	static: the IdentifierAtPosition body was found	TDLT170aLspC15ServerFixesTest.T1C15Check	exe	check-for-check
+autotest__run_lsp_c15_server_fixes_guard	static: IdentifierAtPosition parses through ParseDelphiUtf8 (directly or via IdentTreeFor)	TDLT170aLspC15ServerFixesTest.T1C15Check	exe	check-for-check
+autotest__run_lsp_c15_server_fixes_guard	static: IdentifierAtPosition builds no TTSParser of its own	TDLT170aLspC15ServerFixesTest.T1C15Check	exe	check-for-check
+autotest__run_lsp_c15_server_fixes_guard	static: IdentifierAtPosition has no tail-copy read callback	TDLT170aLspC15ServerFixesTest.T1C15Check	exe	check-for-check
+autotest__run_lsp_c15_server_fixes_guard	SANITY: the stub child compiled	TDLT170aLspC15ServerFixesTest.T1C15Check	exe	check-for-check
+autotest__run_lsp_c15_server_fixes_guard	none: the stub child ran -- POSITIVE CONTROL	TDLT170aLspC15ServerFixesTest.T1C15Check	exe	check-for-check
+autotest__run_lsp_c15_server_fixes_guard	none: argv carries lint, the file, --json and the server --db -- POSITIVE CONTROL	TDLT170aLspC15ServerFixesTest.T1C15Check	exe	check-for-check
+autotest__run_lsp_c15_server_fixes_guard	none: no --project forwarded	TDLT170aLspC15ServerFixesTest.T1C15Check	exe	check-for-check
+autotest__run_lsp_c15_server_fixes_guard	none: no --platform forwarded	TDLT170aLspC15ServerFixesTest.T1C15Check	exe	check-for-check
+autotest__run_lsp_c15_server_fixes_guard	both: the stub child ran	TDLT170aLspC15ServerFixesTest.T1C15Check	exe	check-for-check
+autotest__run_lsp_c15_server_fixes_guard	both: --project forwarded as ONE argument (path with a space)	TDLT170aLspC15ServerFixesTest.T1C15Check	exe	check-for-check
+autotest__run_lsp_c15_server_fixes_guard	both: --platform win32 forwarded	TDLT170aLspC15ServerFixesTest.T1C15Check	exe	check-for-check
+autotest__run_lsp_c15_server_fixes_guard	both: the base argv is intact	TDLT170aLspC15ServerFixesTest.T1C15Check	exe	check-for-check
+autotest__run_lsp_c15_server_fixes_guard	platform only: --platform forwarded	TDLT170aLspC15ServerFixesTest.T1C15Check	exe	check-for-check
+autotest__run_lsp_c15_server_fixes_guard	platform only: no --project invented	TDLT170aLspC15ServerFixesTest.T1C15Check	exe	check-for-check
+autotest__run_lsp_c15_server_fixes_guard	project only: --project forwarded	TDLT170aLspC15ServerFixesTest.T1C15Check	exe	check-for-check
+autotest__run_lsp_c15_server_fixes_guard	project only: no --platform invented	TDLT170aLspC15ServerFixesTest.T1C15Check	exe	check-for-check
+autotest__run_lsp_c15_server_fixes_guard	platform only: the stub child ran	TDLT170aLspC15ServerFixesTest.T1C15Check	exe	skip-arm
+autotest__run_lsp_c15_server_fixes_guard	project only: the stub child ran	TDLT170aLspC15ServerFixesTest.T1C15Check	exe	skip-arm
+autotest__run_flow_inline_vardef_not_a_read	1. var P + out arg + for var P in: no finding	TDLT170aFlowInlineVardefTest.T1InlineVardefCheck	exe	check-for-check
+autotest__run_flow_inline_vardef_not_a_read	2. var I + for var I :=: no finding	TDLT170aFlowInlineVardefTest.T1InlineVardefCheck	exe	check-for-check
+autotest__run_flow_inline_vardef_not_a_read	3. var S + for var S in: no finding	TDLT170aFlowInlineVardefTest.T1InlineVardefCheck	exe	check-for-check
+autotest__run_flow_inline_vardef_not_a_read	4. var I + var I := e in another block: no finding	TDLT170aFlowInlineVardefTest.T1InlineVardefCheck	exe	check-for-check
+autotest__run_flow_inline_vardef_not_a_read	5. CONTROL: a section var read on an unassigned path still fires on line 15	TDLT170aFlowInlineVardefTest.T1InlineVardefCheck	exe	check-for-check
+autotest__run_flow_inline_vardef_not_a_read	6. CONTROL: an inline initialiser that reads an unassigned local still fires for it	TDLT170aFlowInlineVardefTest.T1InlineVardefCheck	exe	check-for-check

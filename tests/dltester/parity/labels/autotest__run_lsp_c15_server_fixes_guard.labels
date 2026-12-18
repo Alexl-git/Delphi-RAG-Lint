@@ -1,0 +1,21 @@
+definition of Twice on the active call (line 19) finds line 7 or 11 -- POSITIVE CONTROL	static+runtime	1	
+definition of Twice on the call AFTER the IFDEF block (line 31) finds line 7 or 11	static+runtime	1	
+static: the IdentifierAtPosition body was found	static+runtime	1	
+static: IdentifierAtPosition parses through ParseDelphiUtf8 (directly or via IdentTreeFor)	static+runtime	1	
+static: IdentifierAtPosition builds no TTSParser of its own	static+runtime	1	
+static: IdentifierAtPosition has no tail-copy read callback	static+runtime	1	
+SANITY: the stub child compiled	static+runtime	1	
+none: the stub child ran -- POSITIVE CONTROL	static+runtime	1	
+none: argv carries lint, the file, --json and the server --db -- POSITIVE CONTROL	static+runtime	1	
+none: no --project forwarded	static+runtime	1	
+none: no --platform forwarded	static+runtime	1	
+both: the stub child ran	static+runtime	1	
+both: --project forwarded as ONE argument (path with a space)	static+runtime	1	
+both: --platform win32 forwarded	static+runtime	1	
+both: the base argv is intact	static+runtime	1	
+platform only: --platform forwarded	static+runtime	1	
+platform only: no --project invented	static+runtime	1	
+platform only: the stub child ran	static	1	SKIP-ARM not printed in the seed run
+project only: --project forwarded	static+runtime	1	
+project only: no --platform invented	static+runtime	1	
+project only: the stub child ran	static	1	SKIP-ARM not printed in the seed run

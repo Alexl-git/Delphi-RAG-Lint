@@ -14,7 +14,7 @@ run_index_folder_refusal_before_write.ps1 -> DLT.T2f1.IndexFolderRefusalBeforeWr
 run_index_followups_w5c.ps1 -> DLT.T2f1.IndexFollowupsW5c
 run_index_freshness_dst.ps1 -> DLT.T2f1.IndexFreshnessDst   (lint-all in a child engine process; SKIP-ONLY on a zone without DST)
 run_index_freshness.ps1 -> DLT.T2f1.IndexFreshness   (lint-all in a child engine process: the engine notes staleness once per process)
-run_index_halfread_guard.ps1 -> DLT.T2f1.IndexHalfreadGuard   (PARTIAL: HR2, HR3, HR4 only; HR1 needs a concurrent python reader process and the DRAGLINT_TEST_RESOLVE_DELAY_MS seam)
+run_index_halfread_guard.ps1 -> DLT.T2f1.IndexHalfreadGuard   (check-for-check, 4 checks HR1-HR4, labels in parity\labels\autotest__run_index_halfread_guard.labels; HR1 = a reader thread beside a spawned --resolve-only with the DRAGLINT_TEST_RESOLVE_DELAY_MS seam) DELETED 1.70 TESTCONVA (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 4)
 run_index_honours_gitignore.ps1 -> DLT.T2f1.IndexHonoursGitignore   (python reader replaced by the `sql` verb)
 run_index_inc_branch.ps1 -> DLT.T2f1.IndexIncBranch
 

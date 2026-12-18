@@ -1,0 +1,1 @@
+TDLT2f1IndexHalfreadGuardTest.F1HalfreadCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [HR1 failed: setup exit=1 before=-1 min=2147483647 samples=0] (4 of 4 cases of the fixture red)
