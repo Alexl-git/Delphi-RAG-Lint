@@ -1,0 +1,9 @@
+<*> <*> in place = fresh (<*> row(s))	static+runtime	15	
+base index exits 0	static+runtime	1	
+fixture emits <*> rows (<*>)	static+runtime	4	
+<*> in-place index exits 0	static+runtime	3	
+<*> prints the in-place emit line	static+runtime	3	
+S1 no symbol row rewritten (<*>), some unchanged (<*>)	static+runtime	1	
+S1 no ext-fact row written (<*>), some unchanged (<*>)	static+runtime	1	
+S2 moved symbols are rewritten (<*>)	static+runtime	1	
+S2 moved fact rows are written (<*>)	static+runtime	1	

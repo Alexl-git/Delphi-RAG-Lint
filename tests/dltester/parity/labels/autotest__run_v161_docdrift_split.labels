@@ -1,0 +1,19 @@
+SETUP: document --apply wrote a Called from entry for Work	static+runtime	1	
+SETUP: the Called from list is a window (+N more)	static+runtime	1	
+SETUP: the human <returns> on Plain is in place	static+runtime	1	
+C0 fresh block: no doc-engine-refresh	static+runtime	1	
+C0 fresh block: no facts-block doc-drift	static+runtime	1	
+S2 <returns> on a procedure is doc-drift	static+runtime	1	
+S2 <returns> on a procedure is NOT doc-engine-refresh	static+runtime	1	
+C1 file-name case flip: no doc-engine-refresh	static+runtime	1	
+C1 file-name case flip: no facts-block doc-drift	static+runtime	1	
+C2/S1 stale facts block is doc-engine-refresh	static+runtime	1	
+S1 doc-engine-refresh severity is info	static+runtime	1	
+S1 stale facts block is NOT doc-drift (facts message)	static+runtime	1	
+M1 an old dl:ok doc-drift marker does NOT cover doc-engine-refresh (finding stays)	static+runtime	1	
+M2 re-marked dl:ok doc-engine-refresh covers it (no finding on the line)	static+runtime	1	
+S3 rules --json lists doc-engine-refresh	static+runtime	1	
+S3 category documentation, default severity info, ON, fixable	static+runtime	1	
+S4 --fix-rule doc-engine-refresh rewrote the block	static+runtime	1	
+S5 after the fix: no doc-engine-refresh	static+runtime	1	
+S5 after the fix: the human doc-drift on Plain is untouched	static+runtime	1	
