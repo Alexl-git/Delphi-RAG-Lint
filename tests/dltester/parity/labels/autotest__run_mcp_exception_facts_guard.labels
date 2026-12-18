@@ -1,0 +1,12 @@
+# autotest__run_mcp_exception_facts_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\TESTCONVW\scratch\h\logs\tests__autotest__run_mcp_exception_facts_guard.ps1.log
+index exits 0	static+runtime	1	
+control: the CLI answers (non-empty, count > 0)	static+runtime	1	
+M1 tools/list carries get_exception_facts	static+runtime	1	
+M1 schema names target and name	static+runtime	1	
+M1 tool count is <*>	static+runtime	1	
+M2 {target} == exception-facts --target --json	static+runtime	1	
+M3 {name} == exception-facts --name --json	static+runtime	1	
+M4 control: the target compare fails against the name text	static+runtime	1	
+M4 no selector is an error	static+runtime	1	
+M4 both selectors is an error	static+runtime	1	
+M4 unknown routine: count 0, not an error	static+runtime	1	

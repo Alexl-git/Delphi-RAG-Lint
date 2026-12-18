@@ -1,4 +1,4 @@
-run_v153_SLZ-IDXFP.ps1 -> DLT.T2i1.SlzIdxFp
+run_v153_SLZ-IDXFP.ps1 -> DLT.T2i1.SlzIdxFp DELETED 1.70 TESTCONVW (exe-mode AGREE PASS/PASS, same engine; 3 tests; RED: stub engine fails 2 of 3)
 run_v154_DFM.ps1 -> DLT.T2i1.Dfm
 run_v154_EXPR.ps1 -> DLT.T2i1.Expr
 run_v154_FLOW.ps1 -> DLT.T2i1.Flow

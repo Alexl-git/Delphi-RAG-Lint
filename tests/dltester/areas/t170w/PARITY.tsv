@@ -1,0 +1,39 @@
+autotest__run_output_locations	precondition: index exits 0	TDLT170wOutputLocationsTest.T1OutputLocationsCheck	exe	check-for-check
+autotest__run_output_locations	the row is present	TDLT170wOutputLocationsTest.T1OutputLocationsCheck	exe	check-for-check
+autotest__run_output_locations	ASSERT: the row names (full path:declaration line)	TDLT170wOutputLocationsTest.T1OutputLocationsCheck	exe	check-for-check
+autotest__run_output_locations	CONTROL: the location sits BEFORE the [impl-only] suffix, which stays last before the place token	TDLT170wOutputLocationsTest.T1OutputLocationsCheck	exe	check-for-check
+autotest__run_output_locations	one resolved caller	TDLT170wOutputLocationsTest.T1OutputLocationsCheck	exe	check-for-check
+autotest__run_output_locations	CONTROL: `file` is still the file NAME (the contract consumers diff on)	TDLT170wOutputLocationsTest.T1OutputLocationsCheck	exe	check-for-check
+autotest__run_output_locations	ASSERT: `path` is the full path of the caller file	TDLT170wOutputLocationsTest.T1OutputLocationsCheck	exe	check-for-check
+autotest__run_output_locations	CONTROL: `resolution` is still the LAST key and `path` sits before it	TDLT170wOutputLocationsTest.T1OutputLocationsCheck	exe	check-for-check
+autotest__run_output_locations	ASSERT: the text row prints (full path:site line)	TDLT170wOutputLocationsTest.T1OutputLocationsCheck	exe	check-for-check
+autotest__run_output_locations	find_symbol answered	TDLT170wOutputLocationsTest.T1OutputLocationsCheck	exe	check-for-check
+autotest__run_output_locations	ASSERT: find_symbol returns path:line:col, as its description promises	TDLT170wOutputLocationsTest.T1OutputLocationsCheck	exe	check-for-check
+autotest__run_outline_impl_lines	fixture indexed	TDLT170wOutlineImplLinesTest.T1OutlineImplLinesCheck	exe	check-for-check
+autotest__run_outline_impl_lines	Bump line stays the declaration (8)	TDLT170wOutlineImplLinesTest.T1OutlineImplLinesCheck	exe	check-for-check
+autotest__run_outline_impl_lines	Bump impl_start_line=14	TDLT170wOutlineImplLinesTest.T1OutlineImplLinesCheck	exe	check-for-check
+autotest__run_outline_impl_lines	Bump impl_end_line=17	TDLT170wOutlineImplLinesTest.T1OutlineImplLinesCheck	exe	check-for-check
+autotest__run_outline_impl_lines	Total impl_start_line=19	TDLT170wOutlineImplLinesTest.T1OutlineImplLinesCheck	exe	check-for-check
+autotest__run_outline_impl_lines	Total impl_end_line=23	TDLT170wOutlineImplLinesTest.T1OutlineImplLinesCheck	exe	check-for-check
+autotest__run_outline_impl_lines	class TBox end_line=10	TDLT170wOutlineImplLinesTest.T1OutlineImplLinesCheck	exe	check-for-check
+autotest__run_outline_impl_lines	positive control: field FCount impl_start_line=0	TDLT170wOutlineImplLinesTest.T1OutlineImplLinesCheck	exe	check-for-check
+autotest__run_outline_impl_lines	outline text: Bump row reads "8 [impl 14-17]"	TDLT170wOutlineImplLinesTest.T1OutlineImplLinesCheck	exe	check-for-check
+autotest__run_outline_impl_lines	positive control: field row has no [impl tag	TDLT170wOutlineImplLinesTest.T1OutlineImplLinesCheck	exe	check-for-check
+autotest__run_outline_impl_lines	query text: Total row carries [impl 19-23]	TDLT170wOutlineImplLinesTest.T1OutlineImplLinesCheck	exe	check-for-check
+autotest__run_outline_impl_lines	positive control: query text for a field has no [impl tag	TDLT170wOutlineImplLinesTest.T1OutlineImplLinesCheck	exe	check-for-check
+autotest__run_mcp_context_cap	V the fixture index was built	TDLT170wMcpContextCapTest.T1McpContextCapCheck	exe	check-for-check
+autotest__run_mcp_context_cap	M1 max_body_tokens=350 engages the cap (body_cap + omitted_bodies)	TDLT170wMcpContextCapTest.T1McpContextCapCheck	exe	check-for-check
+autotest__run_mcp_context_cap	C1 CONTROL no argument = the 20000 default, not reached by this type (no body_cap)	TDLT170wMcpContextCapTest.T1McpContextCapCheck	exe	check-for-check
+autotest__run_mcp_context_cap	C2 CONTROL max_body_tokens=0 is uncapped (no body_cap)	TDLT170wMcpContextCapTest.T1McpContextCapCheck	exe	check-for-check
+autotest__run_mcp_context_cap	M2 the tool schema advertises max_body_tokens	TDLT170wMcpContextCapTest.T1McpContextCapCheck	exe	check-for-check
+autotest__run_mcp_exception_facts_guard	index exits 0	TDLT170wMcpExceptionFactsGuardTest.T1McpExceptionFactsGuardCheck	exe	check-for-check
+autotest__run_mcp_exception_facts_guard	control: the CLI answers (non-empty, count > 0)	TDLT170wMcpExceptionFactsGuardTest.T1McpExceptionFactsGuardCheck	exe	check-for-check
+autotest__run_mcp_exception_facts_guard	M1 tools/list carries get_exception_facts	TDLT170wMcpExceptionFactsGuardTest.T1McpExceptionFactsGuardCheck	exe	check-for-check
+autotest__run_mcp_exception_facts_guard	M1 schema names target and name	TDLT170wMcpExceptionFactsGuardTest.T1McpExceptionFactsGuardCheck	exe	check-for-check
+autotest__run_mcp_exception_facts_guard	M1 tool count is <*>	TDLT170wMcpExceptionFactsGuardTest.T1McpExceptionFactsGuardCheck	exe	check-for-check
+autotest__run_mcp_exception_facts_guard	M2 {target} == exception-facts --target --json	TDLT170wMcpExceptionFactsGuardTest.T1McpExceptionFactsGuardCheck	exe	check-for-check
+autotest__run_mcp_exception_facts_guard	M3 {name} == exception-facts --name --json	TDLT170wMcpExceptionFactsGuardTest.T1McpExceptionFactsGuardCheck	exe	check-for-check
+autotest__run_mcp_exception_facts_guard	M4 control: the target compare fails against the name text	TDLT170wMcpExceptionFactsGuardTest.T1McpExceptionFactsGuardCheck	exe	check-for-check
+autotest__run_mcp_exception_facts_guard	M4 no selector is an error	TDLT170wMcpExceptionFactsGuardTest.T1McpExceptionFactsGuardCheck	exe	check-for-check
+autotest__run_mcp_exception_facts_guard	M4 both selectors is an error	TDLT170wMcpExceptionFactsGuardTest.T1McpExceptionFactsGuardCheck	exe	check-for-check
+autotest__run_mcp_exception_facts_guard	M4 unknown routine: count 0, not an error	TDLT170wMcpExceptionFactsGuardTest.T1McpExceptionFactsGuardCheck	exe	check-for-check

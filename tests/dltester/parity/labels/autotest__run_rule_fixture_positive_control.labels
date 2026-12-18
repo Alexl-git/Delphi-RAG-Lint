@@ -1,0 +1,13 @@
+# autotest__run_rule_fixture_positive_control	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\TESTCONVW\scratch\h\logs\tests__autotest__run_rule_fixture_positive_control.ps1.log
+P0 CONTROL: rule catalogue parsed	static+runtime	1	
+P0 CONTROL: fixtures parsed	static+runtime	1	
+P1 POSITIVE CONTROL: a fake id without a fixture is rejected	static+runtime	1	
+P1 POSITIVE CONTROL: a fake id is neither allowlisted nor pending	static+runtime	1	
+P2 POSITIVE CONTROL: the loop flags a fake catalogue id	static+runtime	1	
+P3 every rule has a fixture with >= 1 hit and >= 1 non-hit (or is allowlisted/pending)	static+runtime	1	
+P4 no allowlisted id has a fixture any more (the list only shrinks)	static+runtime	1	
+P5 every allowlisted id is a real catalogue rule	static+runtime	1	
+P6 every mapped own-runner exists, names its id and has a positive-control marker	static+runtime	1	
+P6 every mapped id is a real catalogue rule	static+runtime	1	
+P6 POSITIVE CONTROL: a mapping to a missing runner is rejected	static+runtime	1	
+P6 POSITIVE CONTROL: a runner without the marker is rejected	static+runtime	1	

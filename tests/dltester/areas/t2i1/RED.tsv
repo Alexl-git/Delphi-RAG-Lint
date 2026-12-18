@@ -1,0 +1,1 @@
+TDLT2i1SlzIdxFpTest.I1SlzIdxFpCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [db failed: the index was not read (no database): ] (2 of 3 cases of the fixture red)

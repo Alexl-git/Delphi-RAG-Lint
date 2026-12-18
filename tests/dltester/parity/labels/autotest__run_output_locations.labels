@@ -1,0 +1,12 @@
+# autotest__run_output_locations	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\TESTCONVW\scratch\h\logs\tests__autotest__run_output_locations.ps1.log
+precondition: index exits 0	static+runtime	1	
+the row is present	static+runtime	1	
+ASSERT: the row names (full path:declaration line)	static+runtime	1	
+CONTROL: the location sits BEFORE the [impl-only] suffix, which stays last before the place token	static+runtime	1	
+one resolved caller	static+runtime	1	
+CONTROL: `file` is still the file NAME (the contract consumers diff on)	static+runtime	1	
+ASSERT: `path` is the full path of the caller file	static+runtime	1	
+CONTROL: `resolution` is still the LAST key and `path` sits before it	static+runtime	1	
+ASSERT: the text row prints (full path:site line)	static+runtime	1	
+find_symbol answered	static+runtime	1	
+ASSERT: find_symbol returns path:line:col, as its description promises	static+runtime	1	

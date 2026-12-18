@@ -1,4 +1,4 @@
-run_proptree_polymorphic	TWINNED
+run_proptree_polymorphic.ps1	TWINNED	DLT.T4fs17.ProptreePolymorphic	DELETED 1.70 TESTCONVW (exe-mode AGREE PASS/PASS, same engine; 21 tests; RED: stub engine fails 21 of 21)
 run_v151_GR11_grammar_shapes	TWINNED
 run_v152_INT_menutree_cmd152	TWINNED
 run_grammar_shape_audit	TWINNED

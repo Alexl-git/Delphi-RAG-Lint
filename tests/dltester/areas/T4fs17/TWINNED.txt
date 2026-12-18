@@ -4,7 +4,7 @@ run_markdown_text_nodes.ps1	TWINNED DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS
 run_v152_UNCONN.ps1	TWINNED DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v152_BK-OWNGATED.ps1	TWINNED DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_proptree.ps1	TWINNED DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
-run_proptree_polymorphic	TWINNED
+run_proptree_polymorphic.ps1	TWINNED	DLT.T4fs17.ProptreePolymorphic	DELETED 1.70 TESTCONVW (exe-mode AGREE PASS/PASS, same engine; 21 tests; RED: stub engine fails 21 of 21)
 run_v151_GR11_grammar_shapes	TWINNED
 run_v152_INT_menutree_cmd152	TWINNED
 run_grammar_shape_audit	TWINNED

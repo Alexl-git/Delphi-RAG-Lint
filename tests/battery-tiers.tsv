@@ -623,8 +623,6 @@ tests/autotest/run_markerless_dproj_platform_guard.ps1	release	default: fast (0.
 tests/autotest/run_mcp_args_leak.ps1	release	default: fast (16.9 s)	16.9
 tests/autotest/run_mcp_check_init_guard.ps1	release	default: fast (3.3 s)	3.3
 tests/autotest/run_mcp_config_verb.ps1	release	default: fast (7.0 s)	7.0
-tests/autotest/run_mcp_context_cap.ps1	release	default: fast (2.5 s)	2.5
-tests/autotest/run_mcp_exception_facts_guard.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_mcp_neighbors_graph_export.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_mcp_readonly_db_guard.ps1	release	default: fast (6.0 s)	6.0
 tests/autotest/run_mcp_rename_refusals.ps1	release	default: fast (2.9 s)	2.9
@@ -657,12 +655,10 @@ tests/autotest/run_no_manifest_warning.ps1	release	default: fast (3.4 s)	3.4
 tests/autotest/run_no_python_guard.ps1	weekly	rule python: runs python	32.6
 tests/autotest/run_nodb_error_on_stderr.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_opaque_to_analysis.ps1	release	default: fast (13.8 s)	13.8
-tests/autotest/run_outline_impl_lines.ps1	release	default: fast (4.0 s)	4.0
 tests/autotest/run_output_caps.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_output_encoding_written_files.ps1	weekly	rule slow: 20.3 s >= 20 s	20.3
 tests/autotest/run_output_encoding.ps1	release	default: fast (15.6 s)	15.6
 tests/autotest/run_output_file_encoding.ps1	release	default: fast (4.0 s)	4.0
-tests/autotest/run_output_locations.ps1	release	default: fast (3.3 s)	3.3
 tests/autotest/run_overview.ps1	release	default: fast (6.4 s)	6.4
 tests/autotest/run_overwrite_before_read_interface_release.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_overwrite_before_read_pretry.ps1	release	default: fast (2.6 s)	2.6
@@ -688,7 +684,6 @@ tests/autotest/run_prop_decl_type.ps1	release	default: fast (10.9 s)	10.9
 tests/autotest/run_proptree_ancestor_climb.ps1	release	default: fast (8.4 s)	8.4
 tests/autotest/run_proptree_ancestry_bridge.ps1	release	default: fast (6.5 s)	6.5
 tests/autotest/run_proptree_cache_equivalence.ps1	release	default: fast (5.5 s)	5.5
-tests/autotest/run_proptree_polymorphic.ps1	release	default: fast (4.8 s)	4.8
 tests/autotest/run_proptree_progress.ps1	release	default: fast (5.0 s)	5.0
 tests/autotest/run_protocol_verb.ps1	release	default: fast (10.8 s)	10.8
 tests/autotest/run_publish_release_guard.ps1	weekly	rule slow: 60.3 s >= 20 s	60.3
@@ -733,13 +728,10 @@ tests/autotest/run_repo_cli_import_fb_live.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_repo_cli_seed_live.ps1	release	default: fast (7.0 s)	7.0
 tests/autotest/run_resolver_note_names_versions.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_rf_lint_false_positives.ps1	weekly	rule realdb: needs a real project or library DB	20.5
-tests/autotest/run_rule_fixture_positive_control.ps1	release	default: fast (2.9 s)	2.9
 tests/autotest/run_rule_load_parallel.ps1	weekly	rule soak: load / soak / scaling guard	84.5
 tests/autotest/run_schema_read_compat.ps1	release	default: fast (9.3 s)	9.3
 tests/autotest/run_scoped_calls_all_tables_guard.ps1	weekly	rule slow: 67.2 s >= 20 s	67.2
 tests/autotest/run_score_cycle_playbook_selftest.ps1	release	default: fast (9.9 s)	9.9
-tests/autotest/run_self_field_refs.ps1	release	default: fast (3.9 s)	3.9
-tests/autotest/run_serve_multidb_warning_guard.ps1	release	default: fast (3.4 s)	3.4
 tests/autotest/run_serve_wire_utf8.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_shared_unit_addproject.ps1	release	default: fast (1.4 s)	1.4
 tests/autotest/run_sharedcache_private_pin.ps1	release	default: fast (2.2 s)	2.2
@@ -850,8 +842,6 @@ tests/autotest/run_v1522_Q5_unit_not_in_dpr_closure.ps1	release	default: fast (1
 tests/autotest/run_v1523_FIXCOMPILE.ps1	release	default: fast (4.4 s)	4.4
 tests/autotest/run_v1523_FIXER2.ps1	release	default: fast (5.4 s)	5.4
 tests/autotest/run_v1523_FIXER2B.ps1	release	default: fast (3.2 s)	3.2
-tests/autotest/run_v1523_GH20.ps1	release	default: fast (2.7 s)	2.7
-tests/autotest/run_v1523_GH21.ps1	release	default: fast (3.1 s)	3.1
 tests/autotest/run_v1523_INCR_incremental.ps1	weekly	rule slow: 31.5 s >= 20 s	31.5
 tests/autotest/run_v1523_PROXY_shutdown.ps1	weekly	rule slow: 50.2 s >= 20 s	50.2
 tests/autotest/run_v1523_RENAME_GATE_sibling.ps1	weekly	rule slow: 22.1 s >= 20 s	22.1
@@ -859,7 +849,6 @@ tests/autotest/run_v1523_workdir_cleanup.ps1	weekly	rule realdb: needs a real pr
 tests/autotest/run_v153_AUTODOC.ps1	release	default: fast (13.8 s)	13.8
 tests/autotest/run_v153_GH18_SYMID.ps1	weekly	rule slow: 244.8 s >= 20 s	244.8
 tests/autotest/run_v153_SETTINGS_LINT.ps1	weekly	rule slow: 22.7 s >= 20 s	22.7
-tests/autotest/run_v153_SLZ-IDXFP.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_v1531_AUTODOCFIX.ps1	weekly	rule slow: 54.9 s >= 20 s	54.9
 tests/autotest/run_v154_DFM.ps1	weekly	rule slow: 40.6 s >= 20 s	40.6
 tests/autotest/run_v154_EXPR.ps1	release	default: fast (5.4 s)	5.4

@@ -233,3 +233,15 @@ autotest__run_naming_presets_roundtrip	overwrite: sibling "rules" key still pres
 autotest__run_naming_presets_roundtrip	delete: no presets remain	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
 autotest__run_naming_presets_roundtrip	delete: sibling "rules" key still preserved	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
 autotest__run_naming_presets_roundtrip	delete: sibling "profiles" key still preserved	TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck	exe	check-for-check
+autotest__run_rule_fixture_positive_control	P0 CONTROL: rule catalogue parsed	TDLT4ds4RuleFixturePositiveControlTest.T1FixtureCheck	exe	check-for-check
+autotest__run_rule_fixture_positive_control	P0 CONTROL: fixtures parsed	TDLT4ds4RuleFixturePositiveControlTest.T1FixtureCheck	exe	check-for-check
+autotest__run_rule_fixture_positive_control	P1 POSITIVE CONTROL: a fake id without a fixture is rejected	TDLT4ds4RuleFixturePositiveControlTest.T1FixtureCheck	exe	check-for-check
+autotest__run_rule_fixture_positive_control	P1 POSITIVE CONTROL: a fake id is neither allowlisted nor pending	TDLT4ds4RuleFixturePositiveControlTest.T1FixtureCheck	exe	check-for-check
+autotest__run_rule_fixture_positive_control	P2 POSITIVE CONTROL: the loop flags a fake catalogue id	TDLT4ds4RuleFixturePositiveControlTest.T1FixtureCheck	exe	check-for-check
+autotest__run_rule_fixture_positive_control	P3 every rule has a fixture with >= 1 hit and >= 1 non-hit (or is allowlisted/pending)	TDLT4ds4RuleFixturePositiveControlTest.T1FixtureCheck	exe	check-for-check
+autotest__run_rule_fixture_positive_control	P4 no allowlisted id has a fixture any more (the list only shrinks)	TDLT4ds4RuleFixturePositiveControlTest.T1FixtureCheck	exe	check-for-check
+autotest__run_rule_fixture_positive_control	P5 every allowlisted id is a real catalogue rule	TDLT4ds4RuleFixturePositiveControlTest.T1FixtureCheck	exe	check-for-check
+autotest__run_rule_fixture_positive_control	P6 every mapped own-runner exists, names its id and has a positive-control marker	TDLT4ds4RuleFixturePositiveControlTest.T1FixtureCheck	exe	check-for-check
+autotest__run_rule_fixture_positive_control	P6 every mapped id is a real catalogue rule	TDLT4ds4RuleFixturePositiveControlTest.T1FixtureCheck	exe	check-for-check
+autotest__run_rule_fixture_positive_control	P6 POSITIVE CONTROL: a mapping to a missing runner is rejected	TDLT4ds4RuleFixturePositiveControlTest.T1FixtureCheck	exe	check-for-check
+autotest__run_rule_fixture_positive_control	P6 POSITIVE CONTROL: a runner without the marker is rejected	TDLT4ds4RuleFixturePositiveControlTest.T1FixtureCheck	exe	check-for-check
