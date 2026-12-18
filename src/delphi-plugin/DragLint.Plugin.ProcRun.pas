@@ -666,6 +666,7 @@ var
   ExitCode  : DWORD              ;
   WideCmd   : string             ;
   SB        : TStringBuilder     ;
+  Raw       : TBytesStream       ;
   Job       : THandle            ;
   Avail     : DWORD              ;
   Deadline  : UInt64             ;
@@ -806,6 +807,7 @@ begin
     BeatSeq := 0;
     NextBeat:= 0;
     SB:= TStringBuilder.Create;
+    Raw:= TBytesStream.Create;
     try
       repeat
         Stop:= Reason(StopReason(Deadline, ACancel));
@@ -828,10 +830,17 @@ begin
         if BytesRead = 0 then Break;
         NoteProgress;
         CheckBeat; { a chatty child is alive by its output; this only keeps the UI's progress text fresh }
-        Buf[BytesRead]:= #0;
-        if Assigned(AOnChunk) then AOnChunk(AnsiString(Buf))
-        else SB.Append(string(AnsiString(Buf)));
+        { PLUGINIO: bytes are collected and decoded as UTF-8 ONCE below -- a per-chunk ANSI
+          conversion garbled non-ASCII text and broke a sequence split across two reads. }
+        if Assigned(AOnChunk) then
+        begin
+          Buf[BytesRead]:= #0;
+          AOnChunk(AnsiString(Buf));
+        end
+        else Raw.Write(Buf[0], BytesRead);
       until False;
+      if Raw.Size > 0 then
+        SB.Append(TEncoding.UTF8.GetString(Raw.Bytes, 0, Integer(Raw.Size)));
       { EOF is normally the exit, but a child can close its stdout and keep
         running: the exit is bounded by the stall budget (CPU still counts as
         progress), by the cancel, and -- once one began -- by the stand-down
@@ -862,6 +871,7 @@ begin
       end;
       AOutput:= SB.ToString;
     finally
+      Raw.Free;
       SB.Free;
     end;
     { A published handle belongs to the caller: a killer thread may be holding
@@ -928,11 +938,23 @@ begin
   AHandle:= 0;
 end;
 
+{ One complete line of child output (raw bytes) as text. PLUGINIO2: the streaming path used to convert as ANSI,
+  garbling non-ASCII text. The buffer holds BYTES and is cut only at #10 (never inside a UTF-8 sequence), so a
+  character split across two pipe reads is already whole here; it is decoded once, as UTF-8. }
+function Utf8Line(const ALine: AnsiString): string;
+var
+  Bytes: TBytes;
+begin
+  if ALine = '' then Exit('');
+  SetLength(Bytes, Length(ALine));
+  Move(ALine[1], Bytes[0], Length(ALine));
+  Result:= TEncoding.UTF8.GetString(Bytes);
+end;
+
 function RunCaptureStreaming(const ACmdLine: string; AOnLine: TOnLineProc; out AExitCode: Integer;
   ATimeoutMs: Integer; ACancel: THandle = 0): Boolean;
 var
-  LineBuffer: AnsiString;
-  Unused    : string    ;
+  LineBuffer: AnsiString;  Unused    : string    ;
 begin
   { A cancel already set spawns nothing -- and says so with False. }
   if IsSet(ACancel) then
@@ -959,7 +981,7 @@ begin
         { CRLF -> LF: drop the trailing #13. }
         Line:= Copy(LineBuffer, StartPos, LineEnd - StartPos);
         if (Line <> '') and (Line[Length(Line)] = #13) then SetLength(Line, Length(Line) - 1);
-        AOnLine(string(Line));
+        AOnLine(Utf8Line(Line));
         StartPos:= LineEnd + 1;
       until False;
       { Keep the unfinished tail for the next chunk. }
@@ -969,7 +991,7 @@ begin
   Result:= AExitCode <> -1;
   if not Result then Exit;
   { The partial line at EOF, then the notice a stopped run ends with. }
-  if LineBuffer <> '' then AOnLine(string(LineBuffer));
+  if LineBuffer <> '' then AOnLine(Utf8Line(LineBuffer));
   { With a chunk sink RunCore's AOutput holds nothing but that notice (1.40: it alone knows whether the
     child had a heartbeat, which the timeout notice names). }
   if (AExitCode = PROCRUN_TIMED_OUT_EXIT_CODE) or (AExitCode = PROCRUN_CANCELLED_EXIT_CODE) then

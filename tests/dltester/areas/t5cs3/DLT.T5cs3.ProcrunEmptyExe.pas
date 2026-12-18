@@ -45,7 +45,7 @@ const
   ENGINE_TEXT = 'drag-lint.exe not found -- check drag-lint Options.';
   RUN_MS = 10000;
   LSP_BODY_MIN = 2000;
-  KNOWN_SPAWNS = 'ChartHost=1 Cmd.FieldRepo=1 ConvertLaunch=1 Editor=2 GraphWindow=1 LiveDiagnostics=1 LspClient=1 ProcRun=1 ProjectNotifier=2 StructureCache=1';
+  KNOWN_SPAWNS = 'ChartHost=1 Cmd.FieldRepo=1 ConvertLaunch=1 Editor=2 GraphWindow=1 LiveDiagnostics=1 LspClient=1 ProcRun=1 ProjectNotifier=2';
 
 var
   GHookCalls: Integer = 0;
@@ -98,7 +98,7 @@ const
     ('DragLint.Plugin.Editor.pas', 'YADF project bat', '(?s)if not DLEngineFound\(DLExe64\) then Exit;\s+Bat:= ''@echo off''#13#10;\s+for i:= 0 to High\(Units\)'),
     ('DragLint.Plugin.Editor.pas', 'auto-document bat', '(?s)if not DLEngineFound\(DLExe64\) then Exit;\s+Bat:=\s+''@echo off''#13#10 \+\s+Format\(''"%s" index'),
     ('DragLint.Plugin.ProjectNotifier.pas', 'SpawnIndexer (its one caller)', '(?s)if ExePath = '''' then Exit;.{0,1500}?SpawnIndexer\(ExePath, FileName, DbPath\)'),
-    ('DragLint.Plugin.StructureCache.pas', 'outline spawn', '(?s)if IsEmptyExeCommand\(ACmdLine\) then\s+begin\s+ReportEngineMissing;\s+Exit;\s+end;.{0,1200}?CreateProcessW'));
+    ('DragLint.Plugin.StructureCache.pas', 'outline spawn (via the runner, which refuses it)', 'RunCaptureStdout\(ACmdLine, AOutput, OUTLINE_STALL_MS\)'));
 begin
   var SrcDir: string:= TDLPaths.Repo('src\delphi-plugin');
   for var I: Integer:= Low(SITES) to High(SITES) do
