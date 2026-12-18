@@ -206,6 +206,10 @@ begin
   end;
 end;
 
+const
+  GROUP_BRACKET_NAME = 2;  { regex group of the name after [PASS] }
+  GROUP_BARE_NAME = 4;  { regex group of the name after bare PASS / ok }
+
 class function TDLBHarvest.RuntimeLabels(const pLog: string): TArray<TDLBRuntimeLine>;
 begin
   Result:= nil;
@@ -216,7 +220,7 @@ begin
     var Bracket: Boolean:= M.Groups[1].Value <> '';
     var Head: string:= if Bracket then M.Groups[1].Value else M.Groups[3].Value;
     R.Status:= if Head = 'ok' then 'PASS' else Head.Trim(['[', ']']);
-    var Name: Integer:= if Bracket then 2 else 4;  { Delphi drops trailing groups that did not take part }
+    var Name: Integer:= if Bracket then GROUP_BRACKET_NAME else GROUP_BARE_NAME;  { Delphi drops trailing groups that did not take part }
     var S: string:= if M.Groups.Count > Name then M.Groups[Name].Value else '';
     { bare form: PASS  <label>  <detail> -- the detail follows two or more blanks }
     if not Bracket then S:= TRegEx.Split(S.Trim, '\s{2,}')[0];

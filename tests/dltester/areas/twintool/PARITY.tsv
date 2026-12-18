@@ -1,0 +1,105 @@
+autotest__run_v154_PARAMMODES	(unnamed)	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	()	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	Boolean	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	(A: Integer)	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	(const A: string; var B: Integer; out C: TBytes): Boolean	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	( A, B: Integer; var C,D : string )	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	(const Source; var Dest; Count: NativeInt)	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	(const A: array of const; const B: TDictionary<string, TArray<Integer>>)	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	(A: Integer = 1; const S: string = 'a;b)('; B: Boolean = 1 < 2; C: Char = '''')	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	(const [Ref] A: TRec; [Ref] const B: TRec; [unsafe] var C: IFoo)	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	(var	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	(var &Type: Integer; const Variable: string; outer: Integer)	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	({ first; } A: Integer; (* x) *) var B: Integer)	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	(S: TSet = [a, b]; P: Pointer = nil)	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	(const A: Integer): TFunc<Integer, string>	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	refused: (A: Integer; var B /	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	refused: (A: Integer; var B ... /	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	refused: (A: Integer; var B ...) /	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	refused: (A: string = 'x) /	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	refused: (A: Integer {$IFDEF X}; var B: string{$ENDIF}) /	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	refused: (A: Integer (*$IFDEF X*); var B: string(*$ENDIF*)) /	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	refused: (A: Integer) / B (out)	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	refused: (A: Integer) / A (var)	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	refused: (const A: Integer) / A (out)	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	refused: (var A: Integer) / A (out)	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	known	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	four parameters	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	listed out	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	listed var, other case	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	BB is not B	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	const not listed	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	ByReference	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	typed	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	capped list is known	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	capped: shown = listed, the rest unknown	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	no facts: unknown; untyped	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	facts and no name: not listed	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	ModeAt	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	ModeAt out of range	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	IndexOf	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	routine symbol without a store	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_PARAMMODES	a property is refused	TDLTwinToolParamModesTest.T1ParamModesCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	SELECT A FROM T WHERE B = :B AND C=:c AND :b > 0	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	SELECT CAST(A AS INT)::TEXT FROM T	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	SELECT ':NO' FROM T WHERE X = ':a'	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	SELECT "X:Y" FROM T	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	SELECT A FROM T WHERE ID = :"My Id"	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	SELECT A -- note	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	SELECT A FROM T /* :X */	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	SELECT A FROM &TAB WHERE X=:X	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	SELECT A FROM T WHERE X != :X	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	SELECT A FROM T WHERE X = ?	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	SELECT A FROM T WHERE X = :1	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	EXECUTE BLOCK (A INT = :A) AS BEGIN B = :B; END	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	CREATE TRIGGER X FOR T AS BEGIN IF (:A = 1) THEN EXIT; END	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	EXECUTE PROCEDURE P(:A, :B)	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	insert into "T" (A, "B") values (:A, :B)	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	UPDATE OR INSERT INTO T (A) VALUES (:A) MATCHING (A)	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	INSERT INTO T SELECT A FROM U	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	UPDATE T SET A = :A	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	DELETE FROM T WHERE A = :A	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	(unnamed)	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	SELECT A FROM T UNION SELECT B FROM U WHERE C=:C	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	local, one literal	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	local, unit constant	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	local, routine constant	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	inline variable	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	a star lists nothing	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	an expression is no column	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	clear and add	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	add in a branch	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	add in both branches	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	two texts	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	added after a run	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	built SQL	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	Format	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	loaded from a file	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	SQL handed out	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	dataset passed on	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	dataset aliased	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	freed and tested is not passed on	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	parameter	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	not created here	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	created twice	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	ParamCheck	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	Open with a text	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	with	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	with two targets	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	multi-line literal	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	quote in a literal	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	private field	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	field set by two methods	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	Self.Q is the field	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	local hides the field	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	SQL of the form	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	SQL of the form and of the code	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	table	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	table set by code	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	ParamCheck of the form	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	inherited component	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	members	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	values and arrays	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	passed before the first member	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	lambda sees the local	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check
+autotest__run_v154_SQLTEXT	nested routine sees the local	TDLTwinToolSqlTextTest.T1SqlTextCheck	none	check-for-check

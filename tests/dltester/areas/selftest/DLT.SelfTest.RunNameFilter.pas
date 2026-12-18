@@ -38,7 +38,8 @@ uses
   DLT.Process;
 
 const
-  WHOLE = 'DLT.SelfTest.RunNameFilter.TDLRunNameFilterCases';
+  CUT_OFF = 3;  { letters cut from the end of the fixture name }
+  FIXTURE_NAME = 'DLT.SelfTest.RunNameFilter.TDLRunNameFilterCases';
 
 procedure TDLRunNameFilterCases.SegmentCases;
 begin
@@ -54,11 +55,11 @@ end;
 
 procedure TDLRunNameFilterE2E.CutOffNameSelectsNothing;
 begin
-  var Cut: TDLProcResult:= TDLProcess.Run(ParamStr(0), ['--run:' + Copy(WHOLE, 1, Length(WHOLE) - 3), '--exitbehavior:Continue']);
+  var Cut: TDLProcResult:= TDLProcess.Run(ParamStr(0), ['--run:' + Copy(FIXTURE_NAME, 1, Length(FIXTURE_NAME) - CUT_OFF), '--exitbehavior:Continue']);
   var Found: TMatch:= TRegEx.Match(Cut.Both, 'Tests Found\s*:\s*(\d+)');
   Assert.IsTrue(Found.Success, 'child printed a summary: ' + Cut.Both);
   Assert.AreEqual('0', Found.Groups[1].Value, 'cut-off name selects no test');
-  var Whole: TDLProcResult:= TDLProcess.Run(ParamStr(0), ['--run:' + WHOLE, '--exitbehavior:Continue']);
+  var Whole: TDLProcResult:= TDLProcess.Run(ParamStr(0), ['--run:' + FIXTURE_NAME, '--exitbehavior:Continue']);
   Found:= TRegEx.Match(Whole.Both, 'Tests Found\s*:\s*(\d+)');
   Assert.AreEqual('1', Found.Groups[1].Value, 'the whole fixture name selects exactly its one test (positive control)');
   Assert.AreEqual(0, Whole.ExitCode, 'child passed');

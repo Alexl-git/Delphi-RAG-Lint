@@ -1,0 +1,64 @@
+# autotest__run_v154_SQLTEXT	static+runtime labels; seed log: C:\TEMP\b170t\log\tests__autotest__run_v154_SQLTEXT.ps1.log
+SELECT A FROM T WHERE B = :B AND C=:c AND :b > 0	runtime	1	
+SELECT CAST(A AS INT)::TEXT FROM T	runtime	1	
+SELECT ':NO' FROM T WHERE X = ':a'	runtime	1	
+SELECT "X:Y" FROM T	runtime	1	
+SELECT A FROM T WHERE ID = :"My Id"	runtime	1	
+SELECT A -- note	runtime	1	
+SELECT A FROM T /* :X */	runtime	1	
+SELECT A FROM &TAB WHERE X=:X	runtime	1	
+SELECT A FROM T WHERE X != :X	runtime	1	
+SELECT A FROM T WHERE X = ?	runtime	1	
+SELECT A FROM T WHERE X = :1	runtime	1	
+EXECUTE BLOCK (A INT = :A) AS BEGIN B = :B; END	runtime	1	
+CREATE TRIGGER X FOR T AS BEGIN IF (:A = 1) THEN EXIT; END	runtime	1	
+EXECUTE PROCEDURE P(:A, :B)	runtime	1	
+insert into "T" (A, "B") values (:A, :B)	runtime	1	
+UPDATE OR INSERT INTO T (A) VALUES (:A) MATCHING (A)	runtime	1	
+INSERT INTO T SELECT A FROM U	runtime	1	
+UPDATE T SET A = :A	runtime	1	
+DELETE FROM T WHERE A = :A	runtime	1	
+(unnamed)	runtime	1	
+SELECT A FROM T UNION SELECT B FROM U WHERE C=:C	runtime	1	
+local, one literal	runtime	1	
+local, unit constant	runtime	1	
+local, routine constant	runtime	1	
+inline variable	runtime	1	
+a star lists nothing	runtime	1	
+an expression is no column	runtime	1	
+clear and add	runtime	1	
+add in a branch	runtime	1	
+add in both branches	runtime	1	
+two texts	runtime	1	
+added after a run	runtime	1	
+built SQL	runtime	1	
+Format	runtime	1	
+loaded from a file	runtime	1	
+SQL handed out	runtime	1	
+dataset passed on	runtime	1	
+dataset aliased	runtime	1	
+freed and tested is not passed on	runtime	1	
+parameter	runtime	1	
+not created here	runtime	1	
+created twice	runtime	1	
+ParamCheck	runtime	1	
+Open with a text	runtime	1	
+with	runtime	1	
+with two targets	runtime	1	
+multi-line literal	runtime	1	
+quote in a literal	runtime	1	
+private field	runtime	1	
+field set by two methods	runtime	1	
+Self.Q is the field	runtime	1	
+local hides the field	runtime	1	
+SQL of the form	runtime	1	
+SQL of the form and of the code	runtime	1	
+table	runtime	1	
+table set by code	runtime	1	
+ParamCheck of the form	runtime	1	
+inherited component	runtime	1	
+members	runtime	1	
+values and arrays	runtime	1	
+passed before the first member	runtime	1	
+lambda sees the local	runtime	1	
+nested routine sees the local	runtime	1	

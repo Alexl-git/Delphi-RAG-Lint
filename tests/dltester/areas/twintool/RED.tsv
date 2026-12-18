@@ -1,0 +1,2 @@
+TDLTwinToolParamModesTest.T1ParamModesCheck	Sig('(A: Integer)', 'V A:Integer') flipped to expect 'C A:Integer'	1 of 42 cases failed; first: C04 [(A: Integer)  got "V A:Integer" want "C A:Integer"] failed
+TDLTwinToolSqlTextTest.T1SqlTextCheck	Sql('SELECT A FROM T WHERE B = :B AND C=:c AND :b > 0', 'select B,c <- T') flipped to expect 'select B,c,d <- T'	1 of 63 cases failed; first: C01 [SELECT A FROM T WHERE B = :B AND C=:c AND :b > 0  got "select B,c <- T" want "select B,c,d <- T"] failed

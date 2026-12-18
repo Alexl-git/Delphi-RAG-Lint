@@ -1,0 +1,2 @@
+run_v154_PARAMMODES.ps1	DLT.TwinTool.V154ParamModes	twintool	42 tests	twin green+RED-proven
+run_v154_SQLTEXT.ps1	DLT.TwinTool.V154SqlText	twintool	63 tests	twin green+RED-proven
