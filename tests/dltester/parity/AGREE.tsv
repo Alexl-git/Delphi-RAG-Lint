@@ -1232,3 +1232,13 @@ autotest__run_studio_root_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_swallow_documented	e8ec05f98	PASS	PASS	exe
 autotest__run_shipped_docs_private_paths_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_smoke	e8ec05f98	PASS	PASS	exe
+autotest__run_named_arg_ownership	e8ec05f98	PASS	PASS	exe
+autotest__run_named_arg_readers	e8ec05f98	PASS	PASS	exe
+autotest__run_naming_fix_stale_position	e8ec05f98	PASS	PASS	exe
+autotest__run_nested_call_resolution	e8ec05f98	PASS	PASS	exe
+autotest__run_naming_autofix	e8ec05f98	PASS	PASS	exe
+autotest__run_naming_prefix_autofix	e8ec05f98	PASS	PASS	exe
+autotest__run_no_manifest_warning	e8ec05f98	PASS	PASS	exe
+autotest__run_no_default_db	e8ec05f98	PASS	PASS	exe
+autotest__run_no_python_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_no_engine_beside_bpl	e8ec05f98	PASS	PASS	exe

@@ -1,0 +1,46 @@
+CASE1: index exits 0	static+runtime	1	
+CASE1: db built	static+runtime	1	
+CASE1: field decl renamed to FClient	static+runtime	1	
+CASE1: bare use renamed to FClient:= TObject.Create;	static+runtime	1	
+CASE1: no stale lower-case client remains	static+runtime	1	
+CASE2: index exits 0	static+runtime	1	
+CASE2: interface decl header renamed to P(pXv: Integer)	static+runtime	1	
+CASE2: impl header renamed to P(pXv: Integer)	static+runtime	1	
+CASE2: body use renamed to pXv := pXv + 1;	static+runtime	1	
+CASE2: no stale lower-case bare xv remains	static+runtime	1	
+CASE2: unrelated OtherRoutine param (already-prefixed pUntouched) unchanged	static+runtime	1	
+CASE3: index exits 0	static+runtime	1	
+CASE3: type decl renamed to TMyclass (Cap = first-letter-only per spec)	static+runtime	1	
+CASE3: indexed constructor-ref renamed to Obj:= TMyclass.Create;	static+runtime	1	
+CASE3: no stale lower-case bare myclass decl remains (declaration site only)	static+runtime	1	
+GATE: index exits 0	static+runtime	1	
+GATE: exit code 0 even though nothing was fixed	static+runtime	1	
+GATE: type decl UNCHANGED (still myclass, registered-fixable but braked by autofix_off)	static+runtime	1	
+GATE: file is byte-identical to the pre-fix fixture (no edit applied at all)	static+runtime	1	
+COLLISION: index exits 0	static+runtime	1	
+COLLISION: exit code still 0	static+runtime	1	
+COLLISION: param decl UNCHANGED (still xv, collision with existing local pXv)	static+runtime	1	
+COLLISION: existing local pXv untouched (still declared, still 0)	static+runtime	1	
+COLLISION: body use of xv unchanged (xv:= xv + pXv;)	static+runtime	1	
+SAMELINE: index exits 0	static+runtime	1	
+SAMELINE: exit code 0	static+runtime	1	
+SAMELINE: decl line correctly shows "RunBoth(pLo, pHi: Integer);" (both renamed, not corrupted)	static+runtime	1	
+SAMELINE: first body use renamed (pLo := pLo + 1)	static+runtime	1	
+SAMELINE: second body use renamed (pHi := pHi + 2)	static+runtime	1	
+SAMELINE: no stale bare lo/hi remains	static+runtime	1	
+SAMELINE: no interleaved/concatenated garbage from a same-line ordering bug	static+runtime	1	
+DRYRUN: index exits 0	static+runtime	1	
+DRYRUN: exit code 0	static+runtime	1	
+DRYRUN: file on disk is byte-identical to before (no --apply -> no write)	static+runtime	1	
+DRYRUN: preview output mentions the fixable finding	static+runtime	1	
+DETERMINISM: run A and run B produce byte-identical files	static+runtime	1	
+DETERMINISM: both runs actually applied the fix (sanity, not a no-op match)	static+runtime	1	
+WARN-A: index exits 0	static+runtime	1	
+WARN-A: field-name-prefix --fix no longer emits the stale warning	static+runtime	1	
+WARN POSITIVE CONTROL: the no-warning test rejects a stderr that warns	static+runtime	1	
+WARN POSITIVE CONTROL: the no-warning test ignores the no-platform-library line	static+runtime	1	
+WARN POSITIVE CONTROL: the no-warning test accepts a 0-byte stderr	static+runtime	1	
+WARN-B: index exits 0	static+runtime	1	
+WARN-B: type-name-prefix --fix --apply does NOT emit the unrenamed-references warning (ref-gap E covers all type sites)	static+runtime	1	
+WARN-C: index exits 0	static+runtime	1	
+WARN-C: param-name-prefix-only --fix does NOT emit any unrenamed-references warning	static+runtime	1	

@@ -32,7 +32,6 @@ $Reported = @(
   # own manifests (already hermetic); converting them moved their "real drag-lint.json beside the exe
   # untouched" watch onto the hermetic copy, so HG3's conversion of these two was reverted.
   'run_heavy_initialization.ps1'  # v151 INT: names drag-lint.json only to explain why its control passes --library-db none -- it no longer depends on the manifest
-  'run_no_manifest_warning.ps1'               # 1.52.2: tests the absent-manifest warning itself, on its own bare engine copy
   # 152 DDFIX review: the phrase names something other than the engine's manifest, or the guard builds its own engine copies.
   'run_v152_BK-GATE.ps1'       # 'no manifest/DB knows' is about PROJECT membership, not the exe-side drag-lint.json
   'run_ref_type_rules.ps1'     # v162 INT3: TESTINFRA3 -RequireConfig FAILS loudly when the engine folder has no drag-lint.json; the phrase is the failure message, the guard needs the real manifest by design

@@ -1,0 +1,9 @@
+a stray database could be planted (explicit --db still works)	static+runtime	1	
+a verb with no resolvable --db exits non-zero	static+runtime	1	
+the stray is NOT among the databases a consumer would open	static+runtime	1	
+it does NOT answer from the stray	static+runtime	1	
+the stray was not even OPENED (length and mtime unchanged)	static+runtime	1	
+index with no --db wrote into the target folder _D-RAG	static+runtime	1	
+index with no --db did NOT create a database in the cwd	static+runtime	1	
+control: an explicit --db still answers	static+runtime	1	
+control: purge-locals with no --db refuses (its guard was dead code)	static+runtime	1	

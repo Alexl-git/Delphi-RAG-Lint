@@ -204,3 +204,8 @@ autotest__run_index_two_writers_fk	C3 integrity_check ok	TDLT4cs3IndexTwoWriters
 autotest__run_index_two_writers_fk	C3 zero orphan call_edges	TDLT4cs3IndexTwoWritersFkTest.T1IndexTwoWritersFkCheck	exe	check-for-check
 autotest__run_index_two_writers_fk	C4 undisturbed final run exit 0	TDLT4cs3IndexTwoWritersFkTest.T1IndexTwoWritersFkCheck	exe	check-for-check
 autotest__run_index_two_writers_fk	C4 call_edges rebuilt onto the new ids (same count as first index)	TDLT4cs3IndexTwoWritersFkTest.T1IndexTwoWritersFkCheck	exe	check-for-check
+autotest__run_no_manifest_warning	A1 warns once without any config	TDLT4cs3NoManifestWarningTest.T1NoManifestWarningCheck	exe	check-for-check
+autotest__run_no_manifest_warning	A2 names the exe-side manifest path	TDLT4cs3NoManifestWarningTest.T1NoManifestWarningCheck	exe	check-for-check
+autotest__run_no_manifest_warning	A3 names where the .drag-lint.json walk started	TDLT4cs3NoManifestWarningTest.T1NoManifestWarningCheck	exe	check-for-check
+autotest__run_no_manifest_warning	B1 --quiet: no warning	TDLT4cs3NoManifestWarningTest.T1NoManifestWarningCheck	exe	check-for-check
+autotest__run_no_manifest_warning	C1 control: a manifest beside the engine silences it	TDLT4cs3NoManifestWarningTest.T1NoManifestWarningCheck	exe	check-for-check

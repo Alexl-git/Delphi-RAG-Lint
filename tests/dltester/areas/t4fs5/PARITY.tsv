@@ -181,3 +181,12 @@ autotest__run_type_ref_gap_e	reindex after autofix exits 0	TDLT4fs5TypeRefGapETe
 autotest__run_type_ref_gap_e	direct refs-table query: zero rows with name_text = "Widget" (case-sensitive)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
 autotest__run_type_ref_gap_e	zero symbols still named (case-sensitive) "Widget"	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
 autotest__run_type_ref_gap_e	class now resolves under the new name "TWidget" (case-sensitive)	TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck	exe	check-for-check
+autotest__run_no_default_db	a stray database could be planted (explicit --db still works)	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	check-for-check
+autotest__run_no_default_db	a verb with no resolvable --db exits non-zero	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	check-for-check
+autotest__run_no_default_db	the stray is NOT among the databases a consumer would open	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	check-for-check
+autotest__run_no_default_db	it does NOT answer from the stray	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	check-for-check
+autotest__run_no_default_db	the stray was not even OPENED (length and mtime unchanged)	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	check-for-check
+autotest__run_no_default_db	index with no --db wrote into the target folder _D-RAG	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	check-for-check
+autotest__run_no_default_db	index with no --db did NOT create a database in the cwd	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	check-for-check
+autotest__run_no_default_db	control: an explicit --db still answers	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	check-for-check
+autotest__run_no_default_db	control: purge-locals with no --db refuses (its guard was dead code)	TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck	exe	check-for-check

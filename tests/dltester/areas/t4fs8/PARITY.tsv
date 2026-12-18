@@ -297,3 +297,6 @@ autotest__run_menu_drift_guard	control 5: dynamic caption -> exit 0, missing=0, 
 autotest__run_menu_drift_guard	stale control: touched unit -> exit 3 + stale message	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
 autotest__run_menu_drift_guard	real: the plugin menu matches the registry (menu-drift exit 0)	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
 autotest__run_menu_drift_guard	run_menu_drift_guard	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
+autotest__run_no_python_guard	positive control: "& python -c 1" is reported	TDLT4fs8NoPythonGuardTest.T1NoPythonCheck	none	check-for-check
+autotest__run_no_python_guard	negative control: comment / message mentions are allowed	TDLT4fs8NoPythonGuardTest.T1NoPythonCheck	none	check-for-check
+autotest__run_no_python_guard	no file invokes <*> (<*> REAL hits)	TDLT4fs8NoPythonGuardTest.T1NoPythonCheck	none	check-for-check
