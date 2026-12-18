@@ -61,6 +61,12 @@ type
     /// project's defines select different code in it; 'off' never copies. ''
     /// (key absent) = the engine default (DRagLint.Project.CondSelect).</summary>
     ConditionalCopies: string;
+    /// <summary>1.70: settings.ignoreLocalConfig -- the engine reads no .drag-lint.json found by walking up
+    /// from the working folder. Carried so a Save does not drop it.</summary>
+    IgnoreLocalConfig: Boolean;
+    /// <summary>1.70: settings.studio -- the library Studio (BDS key) for every project; '' = not set.
+    /// Carried so a Save does not drop it.</summary>
+    Studio: string;
     /// <summary>Returns a record with all fields set to their documented defaults.</summary>
     /// <returns><!-- drag-lint:auto -->TIndexSettings -- Observed:
     /// Default(TIndexSettings).</returns>
@@ -227,6 +233,9 @@ type
     GlobalExclude: TArray<string>;
     /// <summary>Settings block parsed from the 'settings' key.</summary>
     Settings: TIndexSettings;
+    /// <summary>1.70: the top-level "isolated": true flag (the engine reads no shared configuration).
+    /// Carried so a Save does not drop it.</summary>
+    Isolated: Boolean;
     /// <summary>Doc-generation settings parsed from the 'docs' key.</summary>
     Docs: TDocSettings;
     /// <summary>Ordered list of index sections.</summary>
@@ -1556,7 +1565,16 @@ begin
         Result.Settings.ConditionalCopies:= LowerCase(Trim(V.Value));
         Include(ASettingsKeys, skConditionalCopies);
       end;
+
+      { 1.70: flags the engine reads from the file itself; kept in the model so Save round-trips them. }
+      V:= JSettings.GetValue('ignoreLocalConfig');
+      Result.Settings.IgnoreLocalConfig:= (V is TJSONBool) and TJSONBool(V).AsBoolean;
+      V:= JSettings.GetValue('studio');
+      if (V <> nil) and (Trim(V.Value) <> '') then Result.Settings.Studio:= Trim(V.Value);
     end; // if
+
+    V:= Root.GetValue(ISOLATED_KEY);
+    Result.Isolated:= (V is TJSONBool) and TJSONBool(V).AsBoolean;
 
     { -- docs block -- }
     var JDocs: TJSONObject:= GetManifestObject(Root, 'docs', '');
@@ -2127,6 +2145,8 @@ var
   S          : string       ;
 begin
   Result:= TJSONObject.Create;
+  { 1.70: written only when set, like conditionalCopies. }
+  if AManifest.Isolated then Result.AddPair(TManifestIO.ISOLATED_KEY, TJSONBool.Create(True));
 
   { settings }
   JSettings:= TJSONObject.Create;
@@ -2140,6 +2160,8 @@ begin
   { 1.67 COND-SEL: written only when set, so a save does not pin today's default into the file. }
   if AManifest.Settings.ConditionalCopies <> '' then
     JSettings.AddPair('conditionalCopies', AManifest.Settings.ConditionalCopies);
+  if AManifest.Settings.IgnoreLocalConfig then JSettings.AddPair('ignoreLocalConfig', TJSONBool.Create(True));
+  if AManifest.Settings.Studio <> '' then JSettings.AddPair('studio', AManifest.Settings.Studio);
 
   { docs }
   var JDocs:= TJSONObject.Create;

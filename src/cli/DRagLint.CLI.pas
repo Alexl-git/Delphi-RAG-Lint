@@ -32067,6 +32067,8 @@ begin
     SetRunTargetCompilerArg(Args.TargetCompiler);
     { 1.70 CFGISOLATE: settings.studio of the engine's own manifest names the library Studio. }
     SetRunConfiguredStudio(TManifestIO.ConfiguredStudio(ExtractFilePath(ParamStr(0))));
+    { 1.70.1 CFG2: a library section with no "studio" takes the same default chain as a project. }
+    SetLibraryDefaultBdsProvider(function: string begin Result:= ResolveTargetStudio('').UsedBds end);
     if Args.ShowHelp then
     begin
       if Args.HelpVerb <> '' then PrintMenuVerbHelp(Args.HelpVerb)

@@ -124,6 +124,14 @@ type
 /// </remarks>
 function ResolvePlan(const AManifest: TIndexManifest; const APlatformsFilter: TArray<string>; AResolver: TProjectResolver): TIndexPlan;
 
+/// <summary>Installs the function that names the Studio a library section uses when its
+/// "studio" is unset: the same chain a project takes (settings.studio, else BDS 37.0 when
+/// registered, else the newest installed).</summary>
+/// <param name="pProvider">Returns a BDS key; nil restores the fixed DEFAULT_BDS_KEY.</param>
+/// <remarks>Set once at start-up by the engine CLI. Not thread-safe against a concurrent ResolvePlan;
+/// a host that never calls it (the IDE plugin) keeps DEFAULT_BDS_KEY.</remarks>
+procedure SetLibraryDefaultBdsProvider(const pProvider: TFunc<string>);
+
 /// <summary>The short compiler label of a RAD Studio BDS key, the text the
 /// {compiler} token of a library db template expands to.</summary>
 /// <param name="ABdsKey">A BDS key as DEFAULT_BDS_KEY writes it ('37.0', '23.0').</param>
@@ -153,6 +161,19 @@ function PlanSkippedCount(const APlan: TIndexPlan): Integer;
 function PlanBuildable(const APlan: TIndexPlan): TArray<TPlanSection>;
 
 implementation
+
+var
+  GLibraryDefaultBds: TFunc<string>;
+
+procedure SetLibraryDefaultBdsProvider(const pProvider: TFunc<string>);
+begin
+  GLibraryDefaultBds:= pProvider;
+end;
+
+function LibraryDefaultBds: string;
+begin
+  Result:= if Assigned(GLibraryDefaultBds) then GLibraryDefaultBds() else DEFAULT_BDS_KEY;
+end;
 
 { ---------------------------------------------------------------------- }
 {  Internal helpers                                                        }
@@ -420,9 +441,9 @@ begin
             ("studio": "23.0"), else of the default Studio. Only the default
             compiler's library is built; a pinned other one resolves its path
             and is skipped by index --all. }
-          var SecBds: string:= if Sec.Studio <> '' then Sec.Studio else DEFAULT_BDS_KEY;
+          var SecBds: string:= if Sec.Studio <> '' then Sec.Studio else LibraryDefaultBds;
           PS.CompilerLabel:= CompilerLabelOfBds(SecBds);
-          PS.SkipBuild:= not SameText(PS.CompilerLabel, CompilerLabelOfBds(DEFAULT_BDS_KEY));
+          PS.SkipBuild:= not SameText(PS.CompilerLabel, CompilerLabelOfBds(LibraryDefaultBds));
           PS.DbPath:= ExpandDbPath(DbTemplate, Plat, PS.CompilerLabel, AManifest.RootDir, AManifest.OutDir);
           var Legacy: string:= LegacyLibraryDbAlias(PS.DbPath, PS.CompilerLabel);
           if Legacy <> '' then
