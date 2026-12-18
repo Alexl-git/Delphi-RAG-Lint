@@ -1,0 +1,18 @@
+a OnlyInDebug=1	static+runtime	1	
+a OnlyInRelease=0	static+runtime	1	
+a fingerprint cfg=debug limb	static+runtime	1	
+b summary line	static+runtime	1	
+c announces fingerprint change	static+runtime	1	
+c OnlyInDebug=0	static+runtime	1	
+c OnlyInRelease=1	static+runtime	1	
+c limb cfg=release	static+runtime	1	
+d OnlyInDebug=1	static+runtime	1	
+d OnlyInRelease=0	static+runtime	1	
+d limb cfg=debug	static+runtime	1	
+d same fingerprint as a	static+runtime	1	
+e folder fingerprint has NO cfg limb	static+runtime	1	
+f OnlyInDebug=1	static+runtime	1	
+f source=delphilsp	static+runtime	1	
+f literal cfg=<json> limb	static+runtime	1	
+g defs digest changed	static+runtime	1	
+g re-parse announced	static+runtime	1	

@@ -306,7 +306,6 @@ tests/autotest/run_cyclefix_shop.ps1	weekly	rule slow: 51.5 s >= 20 s	51.5
 tests/autotest/run_cyclefix_untangle_catalog.ps1	weekly	rule slow: 39.8 s >= 20 s	39.8
 tests/autotest/run_cyclefix_w6_more.ps1	weekly	rule realdb: needs a real project or library DB	147.4
 tests/autotest/run_cyclefix_withself.ps1	weekly	rule slow: 31.1 s >= 20 s	31.1
-tests/autotest/run_cycles_plan_library_platform.ps1	release	default: fast (18.2 s)	18.2
 tests/autotest/run_cycles_plan_partb_speed.ps1	weekly	rule realdb: needs a real project or library DB	0.8
 tests/autotest/run_dataflow_facts.ps1	release	default: fast (17.9 s)	17.9
 tests/autotest/run_dbresolver_probe.ps1	release	default: fast (2.0 s)	2.0
@@ -406,7 +405,6 @@ tests/autotest/run_engine_companions_guard.ps1	release	default: fast (1.5 s)	1.5
 tests/autotest/run_engine_hold.ps1	release	default: fast (6.0 s)	6.0
 tests/autotest/run_enum_ordinal_overflow.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_enum_read_inside_with.ps1	release	default: fast (9.0 s)	9.0
-tests/autotest/run_enum_scoped_decline.ps1	release	default: fast (4.8 s)	4.8
 tests/autotest/run_ex3_lint_uses_include.ps1	release	default: fast (7.1 s)	7.1
 tests/autotest/run_ex3_project_facts.ps1	release	default: fast (16.2 s)	16.2
 tests/autotest/run_exception_class_fits.ps1	release	default: fast (10.1 s)	10.1
@@ -415,7 +413,6 @@ tests/autotest/run_exception_facts.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_exe_freshness.ps1	weekly	rule slow: 22.9 s >= 20 s	22.9
 tests/autotest/run_exe_start_hint_guard.ps1	weekly	rule slow: 57.3 s >= 20 s	57.3
 tests/autotest/run_exports_clause_refs.ps1	release	default: fast (4.2 s)	4.2
-tests/autotest/run_expr_bare_call_refs.ps1	release	default: fast (7.5 s)	7.5
 tests/autotest/run_extgaps_extraction.ps1	release	default: fast (5.7 s)	5.7
 tests/autotest/run_extgaps2_extraction.ps1	release	default: fast (6.3 s)	6.3
 tests/autotest/run_extractor_multi_name_fields.ps1	release	default: fast (2.4 s)	2.4
@@ -469,7 +466,6 @@ tests/autotest/run_forms_csv_v8.ps1	release	default: fast (2.5 s)	2.5
 tests/autotest/run_forms_csv_v9.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_forward_decl_shadow.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_forward_stub_pairing.ps1	release	default: fast (1.2 s)	1.2
-tests/autotest/run_fresh_db_notes.ps1	release	default: fast (7.7 s)	7.7
 tests/autotest/run_fresh_findings.ps1	release	default: fast (11.0 s)	11.0
 tests/autotest/run_function_result_own_name_method.ps1	release	default: fast (3.4 s)	3.4
 tests/autotest/run_function_result_while_true_exit.ps1	release	default: fast (1.7 s)	1.7
@@ -499,9 +495,7 @@ tests/autotest/run_hover_member_overload_guard.ps1	release	default: fast (2.1 s)
 tests/autotest/run_hover_qname_row_order.ps1	release	default: fast (3.0 s)	3.0
 tests/autotest/run_hover_signature_guard.ps1	release	default: fast (1.0 s)	1.0
 tests/autotest/run_implementors_guard.ps1	weekly	rule realdb: needs a real project or library DB	7.2
-tests/autotest/run_index_active_config_guard.ps1	release	default: fast (10.8 s)	10.8
 tests/autotest/run_index_all_library_first.ps1	release	default: fast (14.7 s)	14.7
-tests/autotest/run_index_all_no_prune.ps1	release	default: fast (9.2 s)	9.2
 tests/autotest/run_index_calls_resolve_announce.ps1	release	default: fast (4.4 s)	4.4
 tests/autotest/run_index_concurrent_lock.ps1	release	default: fast (3.8 s)	3.8
 tests/autotest/run_index_content_hash_skip.ps1	release	default: fast (4.6 s)	4.6
@@ -534,7 +528,6 @@ tests/autotest/run_index_scaling_guard.ps1	weekly	rule soak: load / soak / scali
 tests/autotest/run_index_scope_eviction.ps1	weekly	rule slow: 24.7 s >= 20 s	24.7
 tests/autotest/run_index_scope_listing_cap.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_index_stage_markers.ps1	release	default: fast (11.0 s)	11.0
-tests/autotest/run_index_stamp_fast_path.ps1	release	default: fast (5.2 s)	5.2
 tests/autotest/run_index_target_compiler_bad_token.ps1	release	default: fast (5.3 s)	5.3
 tests/autotest/run_index_two_writers_fk.ps1	weekly	rule slow: 83.4 s >= 20 s	83.4
 tests/autotest/run_index_utc_stamps.ps1	release	default: fast (5.0 s)	5.0
@@ -562,8 +555,6 @@ tests/autotest/run_lint_schema_rules.ps1	weekly	rule slow: 48.3 s >= 20 s	48.3
 tests/autotest/run_lint_tree_compile_probe.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_lint_tree_compile_shadow.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_lintall_infers_project_for_unit_not_in_dpr.ps1	release	default: fast (4.1 s)	4.1
-tests/autotest/run_lintall_rule_enables.ps1	release	default: fast (6.6 s)	6.6
-tests/autotest/run_lintall_rule_list_narrows_project_rules.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_lintall_scan_slot_labels.ps1	release	default: fast (13.5 s)	13.5
 tests/autotest/run_lintfix_compilegate.ps1	weekly	rule slow: 27.8 s >= 20 s	27.8
 tests/autotest/run_lone_cr_line_accounting.ps1	release	default: fast (10.3 s)	10.3

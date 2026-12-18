@@ -1,0 +1,46 @@
+autotest__run_lintall_rule_list_narrows_project_rules	C0 CONTROL: a bare run executes many project rules	TDLT170gLintallRuleListNarrowsTest.T1RuleListCheck	exe	check-for-check
+autotest__run_lintall_rule_list_narrows_project_rules	C1 CONTROL: one named rule runs	TDLT170gLintallRuleListNarrowsTest.T1RuleListCheck	exe	check-for-check
+autotest__run_lintall_rule_list_narrows_project_rules	C1 one named rule runs no other project rule	TDLT170gLintallRuleListNarrowsTest.T1RuleListCheck	exe	check-for-check
+autotest__run_lintall_rule_list_narrows_project_rules	L0 CONTROL: both named rules run	TDLT170gLintallRuleListNarrowsTest.T1RuleListCheck	exe	check-for-check
+autotest__run_lintall_rule_list_narrows_project_rules	L1 a two-rule list runs no unnamed project rule	TDLT170gLintallRuleListNarrowsTest.T1RuleListCheck	exe	check-for-check
+autotest__run_index_active_config_guard	a OnlyInDebug=1	TDLT170gIndexActiveConfigTest.T1ActiveConfigCheck	exe	check-for-check
+autotest__run_index_active_config_guard	a OnlyInRelease=0	TDLT170gIndexActiveConfigTest.T1ActiveConfigCheck	exe	check-for-check
+autotest__run_index_active_config_guard	a fingerprint cfg=debug limb	TDLT170gIndexActiveConfigTest.T1ActiveConfigCheck	exe	check-for-check
+autotest__run_index_active_config_guard	b summary line	TDLT170gIndexActiveConfigTest.T1ActiveConfigCheck	exe	check-for-check
+autotest__run_index_active_config_guard	c announces fingerprint change	TDLT170gIndexActiveConfigTest.T1ActiveConfigCheck	exe	check-for-check
+autotest__run_index_active_config_guard	c OnlyInDebug=0	TDLT170gIndexActiveConfigTest.T1ActiveConfigCheck	exe	check-for-check
+autotest__run_index_active_config_guard	c OnlyInRelease=1	TDLT170gIndexActiveConfigTest.T1ActiveConfigCheck	exe	check-for-check
+autotest__run_index_active_config_guard	c limb cfg=release	TDLT170gIndexActiveConfigTest.T1ActiveConfigCheck	exe	check-for-check
+autotest__run_index_active_config_guard	d OnlyInDebug=1	TDLT170gIndexActiveConfigTest.T1ActiveConfigCheck	exe	check-for-check
+autotest__run_index_active_config_guard	d OnlyInRelease=0	TDLT170gIndexActiveConfigTest.T1ActiveConfigCheck	exe	check-for-check
+autotest__run_index_active_config_guard	d limb cfg=debug	TDLT170gIndexActiveConfigTest.T1ActiveConfigCheck	exe	check-for-check
+autotest__run_index_active_config_guard	d same fingerprint as a	TDLT170gIndexActiveConfigTest.T1ActiveConfigCheck	exe	check-for-check
+autotest__run_index_active_config_guard	e folder fingerprint has NO cfg limb	TDLT170gIndexActiveConfigTest.T1ActiveConfigCheck	exe	check-for-check
+autotest__run_index_active_config_guard	f OnlyInDebug=1	TDLT170gIndexActiveConfigTest.T1ActiveConfigCheck	exe	check-for-check
+autotest__run_index_active_config_guard	f source=delphilsp	TDLT170gIndexActiveConfigTest.T1ActiveConfigCheck	exe	check-for-check
+autotest__run_index_active_config_guard	f literal cfg=<json> limb	TDLT170gIndexActiveConfigTest.T1ActiveConfigCheck	exe	check-for-check
+autotest__run_index_active_config_guard	g defs digest changed	TDLT170gIndexActiveConfigTest.T1ActiveConfigCheck	exe	check-for-check
+autotest__run_index_active_config_guard	g re-parse announced	TDLT170gIndexActiveConfigTest.T1ActiveConfigCheck	exe	check-for-check
+autotest__run_index_all_no_prune	1a. initial index --all exits 0	TDLT170gIndexAllNoPruneTest.T1NoPruneCheck	exe	check-for-check
+autotest__run_index_all_no_prune	1a. both members indexed	TDLT170gIndexAllNoPruneTest.T1NoPruneCheck	exe	check-for-check
+autotest__run_index_all_no_prune	1a. Member2 has symbols	TDLT170gIndexAllNoPruneTest.T1NoPruneCheck	exe	check-for-check
+autotest__run_index_all_no_prune	1b. index --all --no-prune exits 0	TDLT170gIndexAllNoPruneTest.T1NoPruneCheck	exe	check-for-check
+autotest__run_index_all_no_prune	1c. --no-prune KEPT the out-of-scope file	TDLT170gIndexAllNoPruneTest.T1NoPruneCheck	exe	check-for-check
+autotest__run_index_all_no_prune	1c. and its symbols	TDLT170gIndexAllNoPruneTest.T1NoPruneCheck	exe	check-for-check
+autotest__run_index_all_no_prune	1d. the run REPORTED the would-be removal (dry look)	TDLT170gIndexAllNoPruneTest.T1NoPruneCheck	exe	check-for-check
+autotest__run_index_all_no_prune	1e. Member1 is untouched	TDLT170gIndexAllNoPruneTest.T1NoPruneCheck	exe	check-for-check
+autotest__run_index_all_no_prune	2a. index --all --recompile exits 0	TDLT170gIndexAllNoPruneTest.T1NoPruneCheck	exe	check-for-check
+autotest__run_index_all_no_prune	2b. without --no-prune the out-of-scope file IS evicted	TDLT170gIndexAllNoPruneTest.T1NoPruneCheck	exe	check-for-check
+autotest__run_index_all_no_prune	2b. its symbols went with it	TDLT170gIndexAllNoPruneTest.T1NoPruneCheck	exe	check-for-check
+autotest__run_index_all_no_prune	2b. no orphaned symbols	TDLT170gIndexAllNoPruneTest.T1NoPruneCheck	exe	check-for-check
+autotest__run_index_all_no_prune	3a. Member2 is back in the section	TDLT170gIndexAllNoPruneTest.T1NoPruneCheck	exe	check-for-check
+autotest__run_index_all_no_prune	3b. parallel index --all --no-prune exits 0	TDLT170gIndexAllNoPruneTest.T1NoPruneCheck	exe	check-for-check
+autotest__run_index_all_no_prune	3c. the child honoured --no-prune	TDLT170gIndexAllNoPruneTest.T1NoPruneCheck	exe	check-for-check
+autotest__run_lintall_rule_enables	C1 bare lint-all reports findings (the run is alive)	TDLT170gLintallRuleEnablesTest.T1RuleEnablesCheck	exe	check-for-check
+autotest__run_lintall_rule_enables	C2 bare lint-all does NOT report magic-literal (it still ships OFF)	TDLT170gLintallRuleEnablesTest.T1RuleEnablesCheck	exe	check-for-check
+autotest__run_lintall_rule_enables	C3 lint <file> --rule magic-literal reports it (the contract lint-all must match)	TDLT170gLintallRuleEnablesTest.T1RuleEnablesCheck	exe	check-for-check
+autotest__run_lintall_rule_enables	D4a lint-all --rule magic-literal reports magic-literal	TDLT170gLintallRuleEnablesTest.T1RuleEnablesCheck	exe	check-for-check
+autotest__run_lintall_rule_enables	D4b and reports NOTHING else	TDLT170gLintallRuleEnablesTest.T1RuleEnablesCheck	exe	check-for-check
+autotest__run_lintall_rule_enables	D4c the same finding lines as lint <file> --rule magic-literal	TDLT170gLintallRuleEnablesTest.T1RuleEnablesCheck	exe	check-for-check
+autotest__run_lintall_rule_enables	D4d lint-all --rule float-equality-comparison reports it	TDLT170gLintallRuleEnablesTest.T1RuleEnablesCheck	exe	check-for-check
+autotest__run_lintall_rule_enables	D4e and reports nothing else (the bare run had other rules to leak)	TDLT170gLintallRuleEnablesTest.T1RuleEnablesCheck	exe	check-for-check
