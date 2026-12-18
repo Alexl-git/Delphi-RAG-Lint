@@ -87,3 +87,33 @@ autotest__run_cyclefix_final_order_proof_dcc	e.1 predicted Part B: finalization-
 autotest__run_cyclefix_final_order_proof_dcc	<*>.1 FP3A first: <*> planned with the finalization proof line (<*> before <*>)	TDLT4e6CyclefixFinalOrderProofDccTest.TT4e6CyclefixFinalOrderProofDccCheck	exe	check-for-check
 autotest__run_cyclefix_final_order_proof_dcc	<*>.2 applied through the compile gate, builds, stdout byte-identical	TDLT4e6CyclefixFinalOrderProofDccTest.TT4e6CyclefixFinalOrderProofDccCheck	exe	check-for-check
 autotest__run_cyclefix_final_order_proof_dcc	<*>.3 FP3B first: FP3A already initializes first, planned with the unchanged-order line (1.52 B9a)	TDLT4e6CyclefixFinalOrderProofDccTest.TT4e6CyclefixFinalOrderProofDccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	d1.1 both old interface entries are removed, none kept	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	d1.2 one new unit, holding a forward declaration	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	d1.3 --apply: exit 0, no refusal (F2047 baseline accepted, the build after the edit proves it)	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	d1.4 no cycle after a re-index	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	d1.5 builds (independent msbuild): the F2047 is gone	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	pc1 without the forward declaration it does NOT build (the build check has teeth)	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	d1.6 --apply: exit 0, no refusal	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	d1.7 no cycle after a re-index	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	d1.8 builds	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	d1.9 the program runs as written	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	d1.10 a const in the mutual set refuses coupling-remains (exit 1)	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	d1.11 --apply refused too, no source written	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	d1.12 a plan whose prediction keeps the interface coupling refuses coupling-remains	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	<*> untouched copy builds	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	<*> --apply: exit 0, no refusal	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	<*> the applied copy builds (independent msbuild)	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	<*> stdout is byte-identical to the untouched build	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	d2.2 the routine goes through its pointer	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	d2.5 the declaring unit's finalization has code: finalization-order	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	d2.6 the declaring unit has a managed global: finalization-order	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	d2.7 named in the real initialization section: still init-order	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	d3.2 the code is rewritten to the leaf	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	d3.3 the string, the line comment and the block comment are untouched	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	d3.4 no cycle after a re-index	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	d3.5 a qualified ROUTINE does not move: still qualified-ref, naming it	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	d3.7 both units name the leaf	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	c5.2 the pointer is passed, to the procedural type and to the method reference	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	c5.3 `@F` as an argument: still refused	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	c5.4 the argument on a line of its own: still refused	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc4_dcc	c5.5 a parameterless function as an argument (its result): still refused	TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck	exe	check-for-check

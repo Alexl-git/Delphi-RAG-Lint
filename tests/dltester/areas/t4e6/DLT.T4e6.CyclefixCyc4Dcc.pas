@@ -8,7 +8,8 @@ unit DLT.T4e6.CyclefixCyc4Dcc;
 /// `cycles --fix --apply` (the engine compiles) through TT4eDcc.GatedRun on TDLPaths.EngineExe; plan / dry-run / index verbs run
 /// in process (TT4e6Fx.Run, stdout only as the runner's 2&gt;$null) on a scratch DB per copy. Fixtures are copied (.pas/.dpr/.dproj
 /// only, as New-Proj) into a TT4e6Fx scratch folder. The runner's conditional check 'pc1 the merged leaf exists' (written only
-/// when no leaf exists) is always a test here: PASS when the leaf exists. 51 checks -> 51 tests. SKIP (no rsvars.bat) passes
+/// when no leaf exists) is NOT a test here (the runner prints it only on failure): when no leaf was written the twin fails the
+/// 'pc1 without' test naming the missing leaf. 50 checks -> 50 tests. SKIP (no rsvars.bat) passes
 /// every id with the runner's SKIP text; an exception (a patch anchor missing, the gate timing out) fails the rest as
 /// "not reached", the runner's uncaught throw. Category t4e6.</remarks>
 
@@ -322,7 +323,7 @@ function Ids: TArray<string>;
 begin
   Result:= ['d1.1 both old interface entries are removed, none kept', 'd1.2 one new unit, holding a forward declaration',
     'd1.3 --apply: exit 0, no refusal (F2047 baseline accepted, the build after the edit proves it)',
-    'd1.4 no cycle after a re-index', 'd1.5 builds (independent msbuild): the F2047 is gone', 'pc1 the merged leaf exists',
+    'd1.4 no cycle after a re-index', 'd1.5 builds (independent msbuild): the F2047 is gone',
     'pc1 without the forward declaration it does NOT build (the build check has teeth)', 'd1.6 --apply: exit 0, no refusal',
     'd1.7 no cycle after a re-index', 'd1.8 builds', 'd1.9 the program runs as written',
     'd1.10 a const in the mutual set refuses coupling-remains (exit 1)', 'd1.11 --apply refused too, no source written',
@@ -386,18 +387,14 @@ begin
   var Leaf: string;
   if Length(Leaves) = 0 then
   begin
-    pLab.Check('pc1 the merged leaf exists', False, 'no *.Untangle.pas was written');
     Leaf:= TPath.Combine(Ill.Root, 'none.Untangle.pas');
     TFile.WriteAllText(Leaf, '', TEncoding.ASCII);
   end
   else
-  begin
     Leaf:= Leaves[0];
-    pLab.Check('pc1 the merged leaf exists', True, Leaf);
-  end;
   TFile.WriteAllText(Leaf, TRegEx.Replace(ReadAscii(Leaf), '(?m)^  TIll\w+ = class;\r\n', ''), TEncoding.ASCII);
   var Pc: TCycBuild:= pLab.Build(Ill);
-  pLab.Check('pc1 without', not Pc.Ok, 'it built');
+  pLab.Check('pc1 without', (Length(Leaves) > 0) and not Pc.Ok, if Length(Leaves) = 0 then 'pc1 the merged leaf exists: no *.Untangle.pas was written' else 'it built');
 
   var Lm: TCycProj:= pLab.NewProj('leafmerge', 'LeafMerge');
   A:= pLab.RunFix(Lm, ['--apply']);
