@@ -1,0 +1,13 @@
+# autotest__run_outline_impl_lines	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\TESTCONVW\scratch\h\logs\tests__autotest__run_outline_impl_lines.ps1.log
+fixture indexed	static+runtime	1	
+Bump line stays the declaration (8)	static+runtime	1	
+Bump impl_start_line=14	static+runtime	1	
+Bump impl_end_line=17	static+runtime	1	
+Total impl_start_line=19	static+runtime	1	
+Total impl_end_line=23	static+runtime	1	
+class TBox end_line=10	static+runtime	1	
+positive control: field FCount impl_start_line=0	static+runtime	1	
+outline text: Bump row reads "8 [impl 14-17]"	static+runtime	1	
+positive control: field row has no [impl tag	static+runtime	1	
+query text: Total row carries [impl 19-23]	static+runtime	1	
+positive control: query text for a field has no [impl tag	static+runtime	1	

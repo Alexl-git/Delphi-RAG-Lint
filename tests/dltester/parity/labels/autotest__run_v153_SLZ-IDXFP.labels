@@ -1,0 +1,4 @@
+# autotest__run_v153_SLZ-IDXFP	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\TESTCONVW\scratch\h\logs\tests__autotest__run_v153_SLZ-IDXFP.ps1.log
+the index was read (a database exists)	runtime	1	
+CountRuns: silent	runtime	1	
+CtlCountRuns: reported	runtime	1	

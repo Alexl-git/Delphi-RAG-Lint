@@ -192,7 +192,8 @@ begin
     for var Id: string in Catalog do
       if W.Unfixtured(Id) then
         Missing:= Missing + ' ' + Id;
-    FRec.Add(IDS[5], Missing = '', 'no fixture:' + Missing);
+    // An empty catalogue proves nothing: the runner's @($null) of a failed `rules --json` is one id with no fixture, so P3 is red there too (stub engine).
+    FRec.Add(IDS[5], (Missing = '') and (Catalog.Count > 0), 'no fixture:' + Missing + ' (' + IntToStr(Catalog.Count) + ' id(s))');
     var Stale: string:= '';
     for var Id: string in W.Allow do
       if W.HasFixture(Id) then

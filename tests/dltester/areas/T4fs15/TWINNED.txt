@@ -7,7 +7,7 @@ run_scoped_resolve_eviction.ps1	TWINNED	DLT.T4fs15.ScopedResolveEviction	23 test
 run_schema_unreadable_openers.ps1	TWINNED	DLT.T4fs15.SchemaUnreadableOpeners	16 tests DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_type_decl_shapes.ps1	TWINNED	DLT.T4fs15.TypeDeclShapes	25 tests DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_stage_stall_guard.ps1	TWINNED	DLT.T4fs15.StageStallGuard	6 tests DELETED 1.70 TESTCONVB (exe-mode AGREE PASS/PASS, same engine; twin 6 tests 6 checks, stub engine fails all 6, the runner aborts exit 2; RED rows present)
-run_self_field_refs	TWINNED
+run_self_field_refs.ps1	TWINNED	DLT.T4fs15.SelfFieldRefs	DELETED 1.70 TESTCONVW (exe-mode AGREE PASS/PASS, same engine; 8 tests; RED: stub engine fails 6 of 8)
 run_purity_emit	TWINNED
 run_proptree_ancestry_bridge	TWINNED
 run_uba_typed_method_modes.ps1	TWINNED	DLT.T4fs15.UbaTypedMethodModes	74 tests DELETED 1.70 TESTCONVB (exe-mode AGREE PASS/PASS, same engine; twin 74 tests 74 checks, stub engine fails all 74, the runner aborts; RED rows present)

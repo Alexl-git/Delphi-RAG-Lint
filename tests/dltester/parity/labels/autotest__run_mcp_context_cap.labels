@@ -1,0 +1,6 @@
+# autotest__run_mcp_context_cap	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\TESTCONVW\scratch\h\logs\tests__autotest__run_mcp_context_cap.ps1.log
+V the fixture index was built	static+runtime	1	
+M1 max_body_tokens=350 engages the cap (body_cap + omitted_bodies)	static+runtime	1	
+C1 CONTROL no argument = the 20000 default, not reached by this type (no body_cap)	static+runtime	1	
+C2 CONTROL max_body_tokens=0 is uncapped (no body_cap)	static+runtime	1	
+M2 the tool schema advertises max_body_tokens	static+runtime	1	

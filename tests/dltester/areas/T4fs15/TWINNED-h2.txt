@@ -1,5 +1,5 @@
 run_stage_stall_guard	TWINNED
-run_self_field_refs	TWINNED
+run_self_field_refs.ps1	TWINNED	DLT.T4fs15.SelfFieldRefs	DELETED 1.70 TESTCONVW (exe-mode AGREE PASS/PASS, same engine; 8 tests; RED: stub engine fails 6 of 8)
 run_purity_emit	TWINNED
 run_proptree_ancestry_bridge	TWINNED
 run_uba_typed_method_modes	TWINNED
