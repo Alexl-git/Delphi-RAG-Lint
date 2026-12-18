@@ -28,6 +28,8 @@ type
     function RuleOf(const pId: string): TJSONObject;
     function ListOf(const pObj: TJSONObject; const pKey: string): TArray<string>;
     function LintJson(const pExtra: array of string; const pFile: string): TJSONArray;
+    function SarifText: string;
+    function BogusExit(out pChanged: Boolean): Integer;
   public
     /// <summary>Reads the catalog and the label file once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -57,14 +59,28 @@ type
     [Test] procedure UsedBeforeAssignmentCarriesExp33;
     /// <summary>12. type-name-prefix carries nothing.</summary>
     [Test] procedure TypeNamePrefixCarriesNothing;
-    /// <summary>13-15. A bogus id in a copied compliance.json fails rules --json; the real one exits 0 (control).</summary>
+    /// <summary>13. The negative-control mutation changed the copied compliance.json.</summary>
+    [Test] procedure NegativeControlMutationChangedFile;
+    /// <summary>14. A bogus id in a copied compliance.json makes rules --json exit non-zero.</summary>
     [Test] procedure BogusIdMakesRulesJsonFail;
-    /// <summary>16-17. lint --json: a hardcoded-credential finding exists and carries compliance.cwe CWE-798.</summary>
+    /// <summary>15. Same exe, real compliance.json: rules --json exits 0 (the control is not vacuous).</summary>
+    [Test] procedure RealLabelsExitZeroControl;
+    /// <summary>16. lint --json: a hardcoded-credential finding exists.</summary>
+    [Test] procedure LintJsonFindingExists;
+    /// <summary>17. lint --json: the hardcoded-credential finding carries compliance.cwe CWE-798.</summary>
     [Test] procedure LintJsonFindingCarriesCwe;
-    /// <summary>18-19. lint --json: a type-name-prefix finding exists and has no compliance key.</summary>
+    /// <summary>18. lint --json: a type-name-prefix finding exists.</summary>
+    [Test] procedure LintJsonUnlabelledFindingExists;
+    /// <summary>19. lint --json: the type-name-prefix finding has no compliance key.</summary>
     [Test] procedure LintJsonUnlabelledHasNoComplianceKey;
-    /// <summary>20-23. SARIF parses, carries the cwe-798 tag, a CWE taxonomy and a relationship targeting 798.</summary>
+    /// <summary>20. SARIF parses.</summary>
+    [Test] procedure SarifParses;
+    /// <summary>21. SARIF tags contain external/cwe/cwe-798.</summary>
+    [Test] procedure SarifCarriesCweTag;
+    /// <summary>22. SARIF taxonomies hold exactly one entry named CWE.</summary>
     [Test] procedure SarifCarriesCweTaxonomy;
+    /// <summary>23. SARIF: hardcoded-credential has a relationship targeting 798.</summary>
+    [Test] procedure SarifCarriesCweRelationship;
     /// <summary>24. --profile cwe on type-name-prefix.pas: 0 findings.</summary>
     [Test] procedure ProfileCweDropsUnlabelledRule;
     /// <summary>25. --profile cwe on hardcoded-credential.pas: at least one finding at warning or above.</summary>
@@ -305,35 +321,86 @@ begin
   Assert.AreEqual(0, Integer(Length(ListOf(C, 'cwe')) + Length(ListOf(C, 'cert')) + Length(ListOf(C, 'misra'))), 'labels carried');
 end;
 
-procedure TDLT2cComplianceLabelsTest.BogusIdMakesRulesJsonFail;
+function TDLT2cComplianceLabelsTest.BogusExit(out pChanged: Boolean): Integer;
 begin
   var Tmp: string:= TPath.Combine(FWork, 'rules-copy');
+  if TDirectory.Exists(Tmp) then
+    TDirectory.Delete(Tmp, True);
   TDirectory.Copy(FRules, Tmp);
   var Orig: string:= TFile.ReadAllText(TPath.Combine(FRules, 'compliance.json'));
   var Bad: string:= Orig.Replace('"hardcoded-credential": {"cwe": [', '"hardcoded-credential": {"cwe": ["NOT-AN-ID", ');
-  Assert.AreNotEqual(Orig, Bad, 'negative control mutation changed the file');
+  pChanged:= Orig <> Bad;
   TFile.WriteAllText(TPath.Combine(Tmp, 'compliance.json'), Bad);
-  var RBad: TDLRunResult:= TDLEngine.Run(['rules', '--json', '--rules-dir', Tmp], FWork);
-  Assert.AreNotEqual(0, RBad.ExitCode, 'bogus id in compliance.json makes rules --json exit non-zero');
-  var RGood: TDLRunResult:= TDLEngine.Run(['rules', '--json', '--rules-dir', FRules], FWork);
-  Assert.AreEqual(0, RGood.ExitCode, 'same exe, real compliance.json: exit 0 (control is not vacuous)');
+  Result:= TDLEngine.Run(['rules', '--json', '--rules-dir', Tmp], FWork).ExitCode;
+end;
+
+function FindFinding(const pArr: TJSONArray; const pRule: string): TJSONObject;
+begin
+  Result:= nil;
+  if pArr <> nil then
+    for var F: TJSONValue in pArr do
+      if (F as TJSONObject).GetValue<string>('rule') = pRule then
+        Exit(F as TJSONObject);
+end;
+
+function TDLT2cComplianceLabelsTest.SarifText: string;
+begin
+  Result:= TDLEngine.Run(['lint', '--format', 'sarif', '--rules-dir', FRules,
+    TDLPaths.Repo('tests\lint\hardcoded-credential.pas')], FWork).StdOut;
+end;
+
+function SarifRunZero(const pJson: TJSONObject): TJSONObject;
+begin
+  Result:= (pJson.GetValue('runs') as TJSONArray).Items[0] as TJSONObject;
+end;
+
+procedure TDLT2cComplianceLabelsTest.NegativeControlMutationChangedFile;
+begin
+  var Changed: Boolean;
+  BogusExit(Changed);
+  Assert.IsTrue(Changed, 'negative control mutation changed the file');
+end;
+
+procedure TDLT2cComplianceLabelsTest.BogusIdMakesRulesJsonFail;
+begin
+  var Changed: Boolean;
+  Assert.AreNotEqual(0, BogusExit(Changed), 'bogus id in compliance.json makes rules --json exit non-zero');
+end;
+
+procedure TDLT2cComplianceLabelsTest.RealLabelsExitZeroControl;
+begin
+  Assert.AreEqual(0, TDLEngine.Run(['rules', '--json', '--rules-dir', FRules], FWork).ExitCode,
+    'same exe, real compliance.json: exit 0 (control is not vacuous)');
+end;
+
+procedure TDLT2cComplianceLabelsTest.LintJsonFindingExists;
+begin
+  var A: TJSONArray:= LintJson([], 'hardcoded-credential.pas');
+  try
+    Assert.IsNotNull(FindFinding(A, 'hardcoded-credential'), 'hardcoded-credential finding exists');
+  finally
+    A.Free;
+  end;
 end;
 
 procedure TDLT2cComplianceLabelsTest.LintJsonFindingCarriesCwe;
 begin
   var A: TJSONArray:= LintJson([], 'hardcoded-credential.pas');
   try
-    Assert.IsNotNull(A, 'lint --json parses');
-    var Hit: TJSONObject:= nil;
-    for var F: TJSONValue in A do
-      if (F as TJSONObject).GetValue<string>('rule') = 'hardcoded-credential' then
-      begin
-        Hit:= F as TJSONObject;
-        Break;
-      end;
+    var Hit: TJSONObject:= FindFinding(A, 'hardcoded-credential');
     Assert.IsNotNull(Hit, 'hardcoded-credential finding exists');
     Assert.IsTrue(HasStr(ListOf(Hit.GetValue('compliance') as TJSONObject, 'cwe'), 'CWE-798'),
       'finding has compliance.cwe containing CWE-798');
+  finally
+    A.Free;
+  end;
+end;
+
+procedure TDLT2cComplianceLabelsTest.LintJsonUnlabelledFindingExists;
+begin
+  var A: TJSONArray:= LintJson([], 'type-name-prefix.pas');
+  try
+    Assert.IsNotNull(FindFinding(A, 'type-name-prefix'), 'type-name-prefix finding exists');
   finally
     A.Free;
   end;
@@ -343,14 +410,7 @@ procedure TDLT2cComplianceLabelsTest.LintJsonUnlabelledHasNoComplianceKey;
 begin
   var A: TJSONArray:= LintJson([], 'type-name-prefix.pas');
   try
-    Assert.IsNotNull(A, 'lint --json parses');
-    var Hit: TJSONObject:= nil;
-    for var F: TJSONValue in A do
-      if (F as TJSONObject).GetValue<string>('rule') = 'type-name-prefix' then
-      begin
-        Hit:= F as TJSONObject;
-        Break;
-      end;
+    var Hit: TJSONObject:= FindFinding(A, 'type-name-prefix');
     Assert.IsNotNull(Hit, 'type-name-prefix finding exists');
     Assert.IsNull(Hit.GetValue('compliance'), 'finding has no compliance key');
   finally
@@ -358,24 +418,45 @@ begin
   end;
 end;
 
-procedure TDLT2cComplianceLabelsTest.SarifCarriesCweTaxonomy;
+procedure TDLT2cComplianceLabelsTest.SarifParses;
 begin
-  var Txt: string:= TDLEngine.Run(['lint', '--format', 'sarif', '--rules-dir', FRules,
-    TDLPaths.Repo('tests\lint\hardcoded-credential.pas')], FWork).StdOut;
-  var J: TJSONObject:= ParseAt(Txt, '{') as TJSONObject;
+  var J: TJSONObject:= ParseAt(SarifText, '{') as TJSONObject;
   try
     Assert.IsNotNull(J, 'sarif parses');
-    Assert.IsTrue(Txt.Contains('"external/cwe/cwe-798"'), 'tags contain external/cwe/cwe-798');
-    var Run0: TJSONObject:= (J.GetValue('runs') as TJSONArray).Items[0] as TJSONObject;
-    var Tax: TJSONArray:= Run0.GetValue('taxonomies') as TJSONArray;
+  finally
+    J.Free;
+  end;
+end;
+
+procedure TDLT2cComplianceLabelsTest.SarifCarriesCweTag;
+begin
+  Assert.IsTrue(SarifText.Contains('"external/cwe/cwe-798"'), 'tags contain external/cwe/cwe-798');
+end;
+
+procedure TDLT2cComplianceLabelsTest.SarifCarriesCweTaxonomy;
+begin
+  var J: TJSONObject:= ParseAt(SarifText, '{') as TJSONObject;
+  try
+    Assert.IsNotNull(J, 'sarif parses');
+    var Tax: TJSONArray:= SarifRunZero(J).GetValue('taxonomies') as TJSONArray;
     Assert.IsNotNull(Tax, 'taxonomies array');
     var CweCount: Integer:= 0;
     for var T: TJSONValue in Tax do
       if (T as TJSONObject).GetValue<string>('name') = 'CWE' then
         Inc(CweCount);
     Assert.AreEqual(1, CweCount, 'taxonomies entries named CWE');
+  finally
+    J.Free;
+  end;
+end;
+
+procedure TDLT2cComplianceLabelsTest.SarifCarriesCweRelationship;
+begin
+  var J: TJSONObject:= ParseAt(SarifText, '{') as TJSONObject;
+  try
+    Assert.IsNotNull(J, 'sarif parses');
     var Rel: Integer:= 0;
-    for var R: TJSONValue in ((Run0.GetValue('tool') as TJSONObject).GetValue('driver') as TJSONObject).GetValue('rules') as TJSONArray do
+    for var R: TJSONValue in ((SarifRunZero(J).GetValue('tool') as TJSONObject).GetValue('driver') as TJSONObject).GetValue('rules') as TJSONArray do
       if (R as TJSONObject).GetValue<string>('id') = 'hardcoded-credential' then
       begin
         var Rels: TJSONArray:= (R as TJSONObject).GetValue('relationships') as TJSONArray;
@@ -392,7 +473,6 @@ begin
     J.Free;
   end;
 end;
-
 procedure TDLT2cComplianceLabelsTest.ProfileCweDropsUnlabelledRule;
 begin
   var A: TJSONArray:= LintJson(['--profile', 'cwe'], 'type-name-prefix.pas');

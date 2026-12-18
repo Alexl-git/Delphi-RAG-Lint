@@ -1,0 +1,111 @@
+autotest__run_compliance_profile	control: type-name-prefix.pas has findings without a profile (got 5)	TDLT2cComplianceProfileTest.ControlUnlabelledFileHasFindings	exe	check-for-check
+autotest__run_compliance_profile	--profile cwe on type-name-prefix.pas: 0 findings (got 0)	TDLT2cComplianceProfileTest.CweDropsUnlabelledRule	exe	check-for-check
+autotest__run_compliance_profile	--profile cwe on hardcoded-credential.pas: >= 1 finding at >= warning (got 1)	TDLT2cComplianceProfileTest.CweKeepsLabelledRuleAtWarning	exe	check-for-check
+autotest__run_compliance_profile	--profile cwe-top25 drops hardcoded-credential (CWE-798 is not in the 2025 Top 25)	TDLT2cComplianceProfileTest.Top25DropsCwe798	exe	check-for-check
+autotest__run_compliance_profile	--profile cwe-top25 keeps sql-injection-concat (CWE-89, rank 2)	TDLT2cComplianceProfileTest.Top25KeepsSqlInjection	exe	check-for-check
+autotest__run_compliance_profile	--profile misra drops hardcoded-credential (no MISRA label)	TDLT2cComplianceProfileTest.MisraDropsHardcodedCredential	exe	check-for-check
+autotest__run_compliance_profile	override: user profile cwe disables hardcoded-credential	TDLT2cComplianceProfileTest.UserProfileOverridesBuiltInDisable	exe	check-for-check
+autotest__run_compliance_profile	override: built-in set NOT applied (type-name-prefix still reports, got 5)	TDLT2cComplianceProfileTest.UserProfileReplacesBuiltInSet	exe	check-for-check
+autotest__run_concat_in_loop_for_in	all four fixture statements located	TDLT2cConcatForInTest.FixtureStatementsLocated	exe	check-for-check
+autotest__run_concat_in_loop_for_in	lint --json returned findings with a start_line (shape check)	TDLT2cConcatForInTest.JsonShape	exe	check-for-check
+autotest__run_concat_in_loop_for_in	for X in Arr do S := S + X (line <*>) -- foreach	TDLT2cConcatForInTest.ForInFires	exe	check-for-check
+autotest__run_concat_in_loop_for_in	for I := 0 to N do S2 := S2 + X (line <*>) -- positive control	TDLT2cConcatForInTest.ForToFires	exe	check-for-check
+autotest__run_concat_in_loop_for_in	S3 := S3 + X outside any loop (line <*>)	TDLT2cConcatForInTest.OutsideLoopSilent	exe	check-for-check
+autotest__run_concat_in_loop_for_in	T := 'row '; T := T + X in a foreach (line <*>) -- L6 reset	TDLT2cConcatForInTest.ResetInForInSilent	exe	check-for-check
+autotest__run_concat_in_loop_numeric	1. Result: Integer sum is not reported	TDLT2cConcatNumericTest.IntegerResultSumSilent	exe	check-for-check
+autotest__run_concat_in_loop_numeric	2. Double / Int64 / Currency sums are not reported	TDLT2cConcatNumericTest.DoubleInt64CurrencySilent	exe	check-for-check
+autotest__run_concat_in_loop_numeric	3. inline var Acc: Integer sum is not reported	TDLT2cConcatNumericTest.InlineIntegerSilent	exe	check-for-check
+autotest__run_concat_in_loop_numeric	4. CONTROL: string accumulations still fire (section, inline typed, inline untyped, Result)	TDLT2cConcatNumericTest.StringAccumulationsFire	exe	check-for-check
+autotest__run_concat_in_loop_numeric	5. CONTROL: a string built from Chars still fires	TDLT2cConcatNumericTest.CharBuiltStringFires	exe	check-for-check
+autotest__run_concat_in_loop_numeric	6. CONTROL: a field (unknown here) still fires	TDLT2cConcatNumericTest.UndeclaredFieldFires	exe	check-for-check
+autotest__run_concept_search	selftest ident-words: exit 0, IDENTWORDS-OK	TDLT2cConceptSearchTest.SelftestIdentWords	exe	check-for-check
+autotest__run_concept_search	control: fixture index exits 0	TDLT2cConceptSearchTest.FixtureIndexed	exe	check-for-check
+autotest__run_concept_search	"apply row changes": exit 0 and rank 1 = ApplyRowDelta	TDLT2cConceptSearchTest.ApplyRowChangesRankOne	exe	check-for-check
+autotest__run_concept_search	"delta pipe": TDeltaPipe in top 3	TDLT2cConceptSearchTest.DeltaPipeTopThree	exe	check-for-check
+autotest__run_concept_search	"lantern" (remarks-only word) hits ApplyRowDelta	TDLT2cConceptSearchTest.LanternHitsRemarksOnlyWord	exe	check-for-check
+autotest__run_concept_search	"lantern": matched column list names remarks	TDLT2cConceptSearchTest.LanternMatchedNamesRemarks	exe	check-for-check
+autotest__run_concept_search	"ApplyRowDelta" (exact identifier): rank 1 = ApplyRowDelta	TDLT2cConceptSearchTest.ExactIdentifierRankOne	exe	check-for-check
+autotest__run_concept_search	control: unfiltered "delta pipe" returns a non-class kind too	TDLT2cConceptSearchTest.ControlUnfilteredHasNonClassKind	exe	check-for-check
+autotest__run_concept_search	--kind class: hits exist and every hit is a class	TDLT2cConceptSearchTest.KindClassFilters	exe	check-for-check
+autotest__run_concept_search	--json shape: query/count/allTermsCount/hits[rank,qname,kind,file,line,score,matched,allTerms]	TDLT2cConceptSearchTest.JsonShape	exe	check-for-check
+autotest__run_concept_search	text output: header "concept ...: N hit(s) (M match every word)" and an ApplyRowDelta row	TDLT2cConceptSearchTest.TextOutputHeader	exe	check-for-check
+autotest__run_concept_search	control for no-hit: "apply row changes" found hits on this same DB	TDLT2cConceptSearchTest.ControlNoHitHasPositive	exe	check-for-check
+autotest__run_concept_search	"zebra quantum": 0 hits, exit 1	TDLT2cConceptSearchTest.NoHitIsExitOne	exe	check-for-check
+autotest__run_concept_search	control: before the edit "quokka whiskers" has no hit	TDLT2cConceptSearchTest.ControlBeforeAddNoHit	exe	check-for-check
+autotest__run_concept_search	incremental add: reindex -> PolishWhiskers found by its doc words	TDLT2cConceptSearchTest.IncrementalAddByDocWords	exe	check-for-check
+autotest__run_concept_search	incremental add: found by identifier too (control for the removal check)	TDLT2cConceptSearchTest.IncrementalAddByIdentifier	exe	check-for-check
+autotest__run_concept_search	incremental remove: reindex -> no ghost (doc words and identifier)	TDLT2cConceptSearchTest.IncrementalRemoveLeavesNoGhost	exe	check-for-check
+autotest__run_concept_search	control: "lantern" found before the doc edit	TDLT2cConceptSearchTest.ControlLanternBeforeDocEdit	exe	check-for-check
+autotest__run_concept_search	doc edit: old word "lantern" gone	TDLT2cConceptSearchTest.DocEditOldWordGone	exe	check-for-check
+autotest__run_concept_search	doc edit: new word "pelican" finds ApplyRowDelta	TDLT2cConceptSearchTest.DocEditNewWordFound	exe	check-for-check
+autotest__run_concept_search	control: query works (exit 0, rank 1 ApplyRowDelta) before dropping the tables	TDLT2cConceptSearchTest.ControlWorksBeforeDrop	exe	check-for-check
+autotest__run_concept_search	drop symbol_search, symbol_search_fts and their triggers (PowerShell helper)	TDLT2cConceptSearchTest.DropTablesHelper	exe	check-for-check
+autotest__run_concept_search	tables dropped: query exits 3 with the one-line note, no crash	TDLT2cConceptSearchTest.DroppedTablesExitThree	exe	check-for-check
+autotest__run_concept_search	backfill: index after the drop exits 0	TDLT2cConceptSearchTest.BackfillIndexExitsZero	exe	check-for-check
+autotest__run_concept_search	backfill: same rank-1 answer as before the drop	TDLT2cConceptSearchTest.BackfillSameAnswer	exe	check-for-check
+autotest__run_concept_search	backfill: the index run re-parsed 0 files (skipped == Files, > 0)	TDLT2cConceptSearchTest.BackfillReparsedNothing	exe	check-for-check
+autotest__run_config_defaults_source_named	A1 exit 2	TDLT2cConfigSourceNamedTest.A1ExitTwo	exe	check-for-check
+autotest__run_config_defaults_source_named	A2 the ERROR line names the config file	TDLT2cConfigSourceNamedTest.A2ErrorNamesConfigFile	exe	check-for-check
+autotest__run_config_defaults_source_named	A3 the ERROR line names the "db" key	TDLT2cConfigSourceNamedTest.A3ErrorNamesDbKey	exe	check-for-check
+autotest__run_config_defaults_source_named	B1 exit 2	TDLT2cConfigSourceNamedTest.B1ExitTwo	exe	check-for-check
+autotest__run_config_defaults_source_named	B2 ERROR line present, names no defaults file	TDLT2cConfigSourceNamedTest.B2NamesNoDefaultsFile	exe	check-for-check
+autotest__run_config_defaults_source_named	B3 keeps the explicit --db wording	TDLT2cConfigSourceNamedTest.B3KeepsExplicitWording	exe	check-for-check
+autotest__run_config_defaults_source_named	C1 exit 0, Database: A.sqlite	TDLT2cConfigSourceNamedTest.C1IndexUsesConfigDb	exe	check-for-check
+autotest__run_config_defaults_source_named	C2 a line names the defaults file as the source of the db	TDLT2cConfigSourceNamedTest.C2SourceLineNamesConfig	exe	check-for-check
+autotest__run_config_defaults_source_named	D1 exit 0, no line names the defaults file as the db source	TDLT2cConfigSourceNamedTest.D1ControlNoSourceLine	exe	check-for-check
+autotest__run_config_defaults_source_named	E1 exit 2	TDLT2cConfigSourceNamedTest.E1DocumentApplyExitTwo	exe	check-for-check
+autotest__run_config_defaults_source_named	E2 refusing to write	TDLT2cConfigSourceNamedTest.E2DocumentApplyRefuses	exe	check-for-check
+autotest__run_config_defaults_source_named	E3 unit unchanged	TDLT2cConfigSourceNamedTest.E3UnitUnchanged	exe	check-for-check
+autotest__run_config_defaults_source_named	F1 exit 2	TDLT2cConfigSourceNamedTest.F1LintFixApplyExitTwo	exe	check-for-check
+autotest__run_config_defaults_source_named	F2 refusing to write	TDLT2cConfigSourceNamedTest.F2LintFixApplyRefuses	exe	check-for-check
+autotest__run_config_defaults_source_named	G1 not refused (exit 0)	TDLT2cConfigSourceNamedTest.G1DryRunNotRefused	exe	check-for-check
+autotest__run_concat_in_loop_precision	all seven fixture statements located	TDLT2cConcatPrecisionTest.FixtureStatementsLocated	exe	check-for-check
+autotest__run_concat_in_loop_precision	S := S + C (line <*>)	TDLT2cConcatPrecisionTest.StringPlusCharFires	exe	check-for-check
+autotest__run_concat_in_loop_precision	S := S + 'x' (line <*>)	TDLT2cConcatPrecisionTest.StringPlusLiteralFires	exe	check-for-check
+autotest__run_concat_in_loop_precision	i := i + 1 (line <*>) -- numeric literal operand	TDLT2cConcatPrecisionTest.NumericLiteralOperandSilent	exe	check-for-check
+autotest__run_concat_in_loop_precision	k := k + 2 (line <*>) -- numeric literal operand	TDLT2cConcatPrecisionTest.NumericLiteralTwoSilent	exe	check-for-check
+autotest__run_concat_in_loop_precision	k := k - 1 (line <*>) -- not even an addition	TDLT2cConcatPrecisionTest.SubtractionSilent	exe	check-for-check
+autotest__run_concat_in_loop_precision	Arr := Arr + [i] (line <*>) -- array constructor operand	TDLT2cConcatPrecisionTest.ArrayAppendSilent	exe	check-for-check
+autotest__run_concat_in_loop_precision	all six L6 fixture statements located	TDLT2cConcatPrecisionTest.L6StatementsLocated	exe	check-for-check
+autotest__run_concat_in_loop_precision	T := 'row '; T := T + IntToStr(j) (line <*>) -- reset BEFORE, MUST NOT fire	TDLT2cConcatPrecisionTest.ResetBeforeSilent	exe	check-for-check
+autotest__run_concat_in_loop_precision	W := W + 'c' ... W := '' (line <*>) -- reset AFTER in the same pass, MUST NOT fire	TDLT2cConcatPrecisionTest.ResetAfterSilent	exe	check-for-check
+autotest__run_concat_in_loop_precision	U := U + 'a' (line <*>) -- same loop, never reset, MUST fire (positive control)	TDLT2cConcatPrecisionTest.NeverResetFires	exe	check-for-check
+autotest__run_concat_in_loop_precision	Acc := Acc + 'd' (line <*>) -- reset only CONDITIONALLY, MUST fire	TDLT2cConcatPrecisionTest.ConditionalResetFires	exe	check-for-check
+autotest__run_concat_in_loop_precision	T := T + 'e'; T := Trim(T) (line <*>) -- a 'reset' that READS T is not one, MUST fire	TDLT2cConcatPrecisionTest.SelfReadingResetFires	exe	check-for-check
+autotest__run_concat_in_loop_precision	V := V + 'f' in the INNER loop (line <*>) -- the outer reset does not cover it, MUST fire	TDLT2cConcatPrecisionTest.InnerLoopFires	exe	check-for-check
+autotest__run_concat_in_loop_precision	i := i + Count (line <*>) no longer fires -- i is declared Integer in the routine	TDLT2cConcatPrecisionTest.DeclaredNumericVariableSilent	exe	check-for-check
+autotest__run_compliance_labels_guard	rules --json exits 0	TDLT2cComplianceLabelsTest.RulesJsonExitsZero	exe	check-for-check
+autotest__run_compliance_labels_guard	compliance.json exists	TDLT2cComplianceLabelsTest.ComplianceFileExists	exe	check-for-check
+autotest__run_compliance_labels_guard	every catalog rule has a compliance.json entry (missing: 0)	TDLT2cComplianceLabelsTest.EveryRuleHasAnEntry	exe	check-for-check
+autotest__run_compliance_labels_guard	every compliance.json entry names an existing rule (extra: 0)	TDLT2cComplianceLabelsTest.EveryEntryNamesARule	exe	check-for-check
+autotest__run_compliance_labels_guard	compliance.json keys are sorted (ordinal)	TDLT2cComplianceLabelsTest.KeysSortedOrdinal	exe	check-for-check
+autotest__run_compliance_labels_guard	all ids match their format (bad: 0)	TDLT2cComplianceLabelsTest.IdsMatchFormat	exe	check-for-check
+autotest__run_compliance_labels_guard	no duplicate id inside a list (dups: 0)	TDLT2cComplianceLabelsTest.NoDuplicateIds	exe	check-for-check
+autotest__run_compliance_labels_guard	weak is a subset of the entry own ids (bad: 0)	TDLT2cComplianceLabelsTest.WeakIsSubset	exe	check-for-check
+autotest__run_compliance_labels_guard	rules --json: every rule has a compliance object	TDLT2cComplianceLabelsTest.EveryRuleHasComplianceObject	exe	check-for-check
+autotest__run_compliance_labels_guard	hardcoded-credential carries CWE-798	TDLT2cComplianceLabelsTest.HardcodedCredentialCarriesCwe798	exe	check-for-check
+autotest__run_compliance_labels_guard	used-before-assignment carries EXP33-C	TDLT2cComplianceLabelsTest.UsedBeforeAssignmentCarriesExp33	exe	check-for-check
+autotest__run_compliance_labels_guard	type-name-prefix carries nothing	TDLT2cComplianceLabelsTest.TypeNamePrefixCarriesNothing	exe	check-for-check
+autotest__run_compliance_labels_guard	negative control mutation changed the file	TDLT2cComplianceLabelsTest.NegativeControlMutationChangedFile	exe	check-for-check
+autotest__run_compliance_labels_guard	bogus id in compliance.json makes rules --json exit non-zero	TDLT2cComplianceLabelsTest.BogusIdMakesRulesJsonFail	exe	check-for-check
+autotest__run_compliance_labels_guard	same exe, real compliance.json: exit 0 (control is not vacuous)	TDLT2cComplianceLabelsTest.RealLabelsExitZeroControl	exe	check-for-check
+autotest__run_compliance_labels_guard	lint --json: hardcoded-credential finding exists	TDLT2cComplianceLabelsTest.LintJsonFindingExists	exe	check-for-check
+autotest__run_compliance_labels_guard	lint --json: hardcoded-credential finding has compliance.cwe containing CWE-798	TDLT2cComplianceLabelsTest.LintJsonFindingCarriesCwe	exe	check-for-check
+autotest__run_compliance_labels_guard	lint --json: type-name-prefix finding exists	TDLT2cComplianceLabelsTest.LintJsonUnlabelledFindingExists	exe	check-for-check
+autotest__run_compliance_labels_guard	lint --json: type-name-prefix finding has no compliance key	TDLT2cComplianceLabelsTest.LintJsonUnlabelledHasNoComplianceKey	exe	check-for-check
+autotest__run_compliance_labels_guard	sarif: parses	TDLT2cComplianceLabelsTest.SarifParses	exe	check-for-check
+autotest__run_compliance_labels_guard	sarif: tags contain external/cwe/cwe-798	TDLT2cComplianceLabelsTest.SarifCarriesCweTag	exe	check-for-check
+autotest__run_compliance_labels_guard	sarif: taxonomies array has name CWE	TDLT2cComplianceLabelsTest.SarifCarriesCweTaxonomy	exe	check-for-check
+autotest__run_compliance_labels_guard	sarif: hardcoded-credential has a relationship targeting 798	TDLT2cComplianceLabelsTest.SarifCarriesCweRelationship	exe	check-for-check
+autotest__run_compliance_labels_guard	--profile cwe on type-name-prefix.pas: 0 findings (got 0)	TDLT2cComplianceLabelsTest.ProfileCweDropsUnlabelledRule	exe	check-for-check
+autotest__run_compliance_labels_guard	--profile cwe on hardcoded-credential.pas: >= 1 finding at >= warning (got 1)	TDLT2cComplianceLabelsTest.ProfileCweKeepsLabelledRule	exe	check-for-check
+autotest__run_config_rule_key_scope	CONTROL: without config, lint reports unused-local	TDLT2cConfigRuleKeyTest.ControlBaseReportsUnusedLocal	exe	check-for-check
+autotest__run_config_rule_key_scope	CONTROL: without config, lint reports bare-except	TDLT2cConfigRuleKeyTest.ControlBaseReportsBareExcept	exe	check-for-check
+autotest__run_config_rule_key_scope	the config file was FOUND (its note is on stderr)	TDLT2cConfigRuleKeyTest.LintAllNamesIgnoredKey	exe	check-for-check
+autotest__run_config_rule_key_scope	lint-all still reports bare-except (NOT narrowed)	TDLT2cConfigRuleKeyTest.LintAllNotNarrowedBareExcept	exe	check-for-check
+autotest__run_config_rule_key_scope	lint-all still reports unused-local	TDLT2cConfigRuleKeyTest.LintAllStillReportsUnusedLocal	exe	check-for-check
+autotest__run_config_rule_key_scope	lint is narrowed to unused-local	TDLT2cConfigRuleKeyTest.LintNarrowedToConfiguredRule	exe	check-for-check
+autotest__run_config_rule_key_scope	and says so on stderr, naming the file	TDLT2cConfigRuleKeyTest.LintAnnouncesNarrowing	exe	check-for-check
+autotest__run_config_rule_key_scope	--rule bare-except reports bare-except	TDLT2cConfigRuleKeyTest.ExplicitRuleWins	exe	check-for-check
+autotest__run_config_rule_key_scope	and not unused-local	TDLT2cConfigRuleKeyTest.ExplicitRuleDropsOthers	exe	check-for-check
+autotest__run_config_rule_key_scope	and prints no rule-key note	TDLT2cConfigRuleKeyTest.ExplicitRuleIsSilentAboutKey	exe	check-for-check

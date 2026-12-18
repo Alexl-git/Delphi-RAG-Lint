@@ -2,15 +2,15 @@ run_comment_corpus.ps1 -> DLT.T2c1.CommentCorpus
 run_comment_facts_fixture.ps1 -> DLT.T2c1.CommentFactsFixture
 run_compare_run_folder.ps1 -> DLT.T2c1.CompareRunFolder
 run_compare_verb.ps1 -> DLT.T2c1.CompareVerb
-run_compliance_labels_guard.ps1 -> DLT.T2c1.ComplianceLabelsGuard
-run_compliance_profile.ps1 -> DLT.T2c1.ComplianceProfile
-run_concat_in_loop_for_in.ps1 -> DLT.T2c1.ConcatInLoopForIn
-run_concat_in_loop_numeric.ps1 -> DLT.T2c1.ConcatInLoopNumeric
-run_concat_in_loop_precision.ps1 -> DLT.T2c1.ConcatInLoopPrecision
+run_compliance_labels_guard.ps1 -> DLT.T2c1.ComplianceLabelsGuard DELETED 1.70 TESTCONVAA (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 18 of 25)
+run_compliance_profile.ps1 -> DLT.T2c1.ComplianceProfile DELETED 1.70 TESTCONVAA (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 8 of 8)
+run_concat_in_loop_for_in.ps1 -> DLT.T2c1.ConcatInLoopForIn DELETED 1.70 TESTCONVAA (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 6)
+run_concat_in_loop_numeric.ps1 -> DLT.T2c1.ConcatInLoopNumeric DELETED 1.70 TESTCONVAA (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 6)
+run_concat_in_loop_precision.ps1 -> DLT.T2c1.ConcatInLoopPrecision DELETED 1.70 TESTCONVAA (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 6 of 15)
 run_concat_in_loop_type_aware.ps1 -> DLT.T2c1.ConcatInLoopTypeAware   (PARTIAL: the `lsp --db` surface is not twinned; lint --db, lint-all --db, no-store and parity are)
-run_concept_search.ps1 -> DLT.T2c1.ConceptSearch
-run_config_defaults_source_named.ps1 -> DLT.T2c1.ConfigDefaultsSourceNamed
-run_config_rule_key_scope.ps1 -> DLT.T2c1.ConfigRuleKeyScope
+run_concept_search.ps1 -> DLT.T2c1.ConceptSearch DELETED 1.70 TESTCONVAA (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 26 of 26)
+run_config_defaults_source_named.ps1 -> DLT.T2c1.ConfigDefaultsSourceNamed DELETED 1.70 TESTCONVAA (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 15 of 15)
+run_config_rule_key_scope.ps1 -> DLT.T2c1.ConfigRuleKeyScope DELETED 1.70 TESTCONVAA (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 10 of 10)
 
 SKIPPED
 run_comment_facts_parity.ps1 -- builds tests\fixtures\comment-facts-151\harness\CommentFactsParity.dpr with dcc64 and runs the exe (compiler harness, no engine verb)

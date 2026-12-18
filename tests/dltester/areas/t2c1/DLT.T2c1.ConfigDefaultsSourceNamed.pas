@@ -5,7 +5,7 @@ unit DLT.T2c1.ConfigDefaultsSourceNamed;
 /// --db keeps the explicit wording and names no file (B); `index --project` names the file that supplied
 /// the db (C, control D); a broken config refuses `document --apply` (E) and `lint --fix --apply` (F) but
 /// not a `document` dry run (G).</summary>
-/// <remarks>Twin of tests\autotest\run_config_defaults_source_named.ps1 (17 Checks -> 17 tests, same
+/// <remarks>Twin of tests\autotest\run_config_defaults_source_named.ps1 (15 checks -> 15 tests, same
 /// expectations). The `document` runs are SPAWNED engine processes (TFX.Document: the in-process document
 /// verb keeps a cache across --db). Category t2c1.</remarks>
 
