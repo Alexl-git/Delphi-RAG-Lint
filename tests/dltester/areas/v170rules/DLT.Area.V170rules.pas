@@ -9,6 +9,7 @@ implementation
 uses
   DLT.V170rules.LibraryInstance,
   DLT.V170rules.GeneratedClasses,
-  DLT.V170rules.CycleBaseline;
+  DLT.V170rules.CycleBaseline,
+  DLT.V170rules.RuleFlag;
 
 end.
