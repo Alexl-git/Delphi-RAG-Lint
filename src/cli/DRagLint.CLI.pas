@@ -24348,6 +24348,30 @@ end; // function
 // Runs a compiler build, parses findings, stores them in the DB (if --db
 // points to an existing database), and reports results to stdout.
 // Exit 0 = no errors; 1 = errors found; 2 = usage error.
+/// <summary>Removes dcc's consequential F2063 "Could not compile used unit" findings when another Error or Fatal
+/// finding is present: the F2063 only repeats, on the using unit, that the used unit failed -- the failure itself is
+/// the other finding (1.70 COMPILE-COUNT: one undeclared identifier read as "2 error(s)" in Compile &amp; Diagnose).
+/// An F2063 with no other error beside it is kept: then it is the only trace of the failure.</summary>
+/// <param name="pFindings">The de-duplicated findings; edited in place.</param>
+procedure DropCompileCascade(const pFindings: TList<TCompilerFinding>);
+const
+  CASCADE_CODE = 'F2063';
+var
+  I: Integer;
+  HasRealError: Boolean;
+begin
+  HasRealError:= False;
+  for var F: TCompilerFinding in pFindings do
+    if (SameText(F.Severity, 'Error') or SameText(F.Severity, 'Fatal')) and not SameText(F.Code, CASCADE_CODE) then
+    begin
+      HasRealError:= True;
+      Break;
+    end;
+  if not HasRealError then Exit;
+  for I:= pFindings.Count - 1 downto 0 do
+    if SameText(pFindings[I].Code, CASCADE_CODE) then pFindings.Delete(I);
+end;
+
 { v0.47: the RAD Studio msbuild dcc wrapper prints findings RELATIVE to the
   project directory and emits each one TWICE (inline + the summary block). Make
   paths absolute (so the IDE can match an open buffer) and de-duplicate. }
@@ -24396,6 +24420,7 @@ begin
       Key:= LowerCase(P) + '|' + IntToStr(Rec.LineNo) + '|' + Rec.Code + '|' + Rec.Message;
       if not Seen.ContainsKey(Key) then begin Seen.Add(Key, True); Acc.Add(Rec); end;
     end;
+    DropCompileCascade(Acc);
     Result:= Acc.ToArray;
   finally
     Acc.Free;
