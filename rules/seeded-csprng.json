@@ -1,0 +1,7 @@
+{
+  "id": "seeded-csprng",
+  "severity": "warning",
+  "category": "security",
+  "message": "Random generator seeded with a constant (CWE-336) -- every key, IV, salt or token it produces is reproducible; let the CSPRNG seed itself from the system (RAND_poll, RandomSeed without arguments, BCryptGenRandom).",
+  "warn_capture": "warn"
+}

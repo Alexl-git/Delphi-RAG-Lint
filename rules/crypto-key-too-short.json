@@ -1,0 +1,7 @@
+{
+  "id": "crypto-key-too-short",
+  "severity": "warning",
+  "category": "security",
+  "message": "Key too short (CWE-326) -- DSA / DH below 2048 bits, an elliptic curve below 224 bits or a symmetric key below 128 bits can be broken; use DSA / DH 2048+, P-256 or better, AES-128+.",
+  "warn_capture": "warn"
+}

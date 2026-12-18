@@ -1,0 +1,7 @@
+{
+  "id": "web-route-any-method",
+  "severity": "warning",
+  "category": "security",
+  "message": "Web route accepts every HTTP method (CWE-352) -- a state-changing action reachable by GET can be triggered cross-site; set MethodType to mtGet / mtPost / .. or register THorse.Get / Post instead of All.",
+  "warn_capture": "warn"
+}
