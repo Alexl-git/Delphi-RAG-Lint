@@ -259,6 +259,7 @@ uses
   // Delphi rejects. This unit's INTERFACE stays dependency-free apart from the
   // RTL, which is also what "deliberately pure" in the header is worth.
   DRagLint.Doc.Regions;
+  { v170b LINTPERF: TMonitor (System) guards the lexer memo below; no new unit. }
 
 type
   // Lexer state carried ACROSS lines. A string literal never spans a line in
@@ -722,10 +723,47 @@ begin
   while (Result > 0) and (Result < Length(ALines)) and IsBannerSlashLine(ALines[Result]) do Inc(Result);
 end;
 
+{ v170b LINTPERF: the downward lexer pre-pass of the LAST file HarvestScan saw. The pass classifies
+  the whole file, and HarvestScan runs once or twice per documented declaration, so doc-drift lexed
+  every unit once per declaration in it: 54 s of the drag-lint self lint-all. The memo holds its own
+  copy of the line array, so every string it compares against is kept alive (refcount > 1): equal
+  element POINTERS then mean equal text, and a line replaced in the caller's array is a new pointer.
+  The pointer walk is O(lines) with no character work. One entry, under a lock, because the doc path
+  can run on more than one thread (the LSP). }
+var
+  GLexLock : TObject;
+  GLexLines: TArray<string>;
+  GLexInfos: TArray<TLineInfo>;
+
+function LexedLines(const ASrcLines: TArray<string>): TArray<TLineInfo>;
+var
+  State: TLexState;
+  Same : Boolean;
+begin
+  TMonitor.Enter(GLexLock);
+  try
+    Same:= Length(GLexLines) = Length(ASrcLines);
+    if Same then
+      for var I:= 0 to High(ASrcLines) do
+        if Pointer(GLexLines[I]) <> Pointer(ASrcLines[I]) then
+        begin
+          Same:= False;
+          Break;
+        end;
+    if Same then Exit(GLexInfos);
+    SetLength(Result, Length(ASrcLines));
+    State:= lsNormal;
+    for var I:= 0 to High(ASrcLines) do ClassifyLine(ASrcLines[I], State, Result[I]);
+    GLexLines:= Copy(ASrcLines);
+    GLexInfos:= Result;
+  finally
+    TMonitor.Exit(GLexLock);
+  end;
+end;
+
 function HarvestScan(const ASrcLines: TArray<string>; ADeclLine: Integer): THarvestResult;  // dl:ok cyclomatic-complexity@4d4a, too-many-exit-points@b58a -- REVIEWED 2026-11-22 SLZ-S07: cyclomatic-complexity measured cyclomatic complexity 45 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); too-many-exit-points measured 10 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
 var
   Infos    : TArray<TLineInfo>;
-  State    : TLexState        ;
   i, N     : Integer          ;
   Top      : Integer          ; // 0-based first line of the accumulated block
   Bottom   : Integer          ; // 0-based last line of the accumulated block
@@ -754,9 +792,7 @@ begin
 
   // Downward lexer pre-pass. A { } / (* *) comment spans lines, so a line's
   // kind is not decidable from the line alone.
-  SetLength(Infos, N);
-  State:= lsNormal;
-  for i:= 0 to N - 1 do ClassifyLine(ASrcLines[i], State, Infos[i]);
+  Infos:= LexedLines(ASrcLines); { read-only below: the array may be the memo's }
 
   // Upward walk from the line above the declaration. See THE BOUNDARY RULE in
   // this unit's header: at most BLANK_GAP_MAX blank lines below the block, and
@@ -891,5 +927,11 @@ begin
 
   Result.Reason:= hrAccepted;
 end; // function
+
+initialization
+  GLexLock:= TObject.Create;
+
+finalization
+  GLexLock.Free;
 
 end.
