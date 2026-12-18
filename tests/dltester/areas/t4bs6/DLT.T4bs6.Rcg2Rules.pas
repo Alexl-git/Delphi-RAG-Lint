@@ -83,6 +83,10 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: directive-not-restored
+// positive-control: report-memory-leaks-in-release
+// positive-control: case-without-else
+
 initialization
   TC4Registry.Add('T1Rcg2RulesCheck', [
     'fires Directives L20',

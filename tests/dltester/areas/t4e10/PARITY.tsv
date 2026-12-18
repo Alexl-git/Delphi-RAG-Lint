@@ -1,0 +1,24 @@
+autotest__run_v167_ORM167_T11	T1a the object unit of every table and the SERVER unit of every keyed table are written	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	T1b NOCOL and TKEY: no SERVER unit, the line says why	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	T2 the object unit exports TOrmFixtureNUL (Fill / FirstDiff) and declares TOrmObjectNULTests with its six tests	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	T3 the SERVER unit of NUL: constant SQL, key :P0, the nullable non-key columns set NULL and read back, never QTY (NOT NULL)	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	T5 WIDE (70 nullable columns): SQL_SET_NULL / SQL_NULLS are wrapped constants of literals (no dl:ok needed), no line over 1020 characters (F2069)	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	T4 the generated units are 7-bit ASCII with CRLF	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	R1a the object test units compile with the stubs and DUnitX	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	R1b no compiler hint or warning in the test units	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	R2 every object test passes but the Component round trip of BINALL	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	R3a Assign without QTY fails AssignCopiesEveryColumn, naming QTY	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	R3b the interface Assign without SEEN fails AssignInterfaceIsDeepCopy, naming SEEN	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	R3c Initialize without NAME fails InitializeResetsEveryColumn, naming NAME	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	R3d a Reader without STATUS fails MStreamsRoundTrip, naming STATUS	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	S1 the SERVER test units compile with the generated _SERVER units, the stubs and uOrmTestDb	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	S2a the miss tests pass; NullSurvivesLoadSave fails for NUL naming NAME and for EN naming STATUS (H6: category OrmNull)	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	S3 a Load that reads a row on a miss fails LoadMissLeavesObjectUnchanged	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	S4 a Save that binds NULL for an empty column passes NullSurvivesLoadSave of NUL (EN still fails)	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	R2 OrmT11TestsRun built	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	skip-arm
+autotest__run_v167_ORM167_T11	R3 the mutant was built (4 lines dropped)	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	skip-arm
+autotest__run_v167_ORM167_T11	S2 a Firebird 4 to embed is installed	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	skip-arm
+autotest__run_v167_ORM167_T11	S3 the Load mutant was built	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	skip-arm
+autotest__run_v167_ORM167_T11	S4 the NULL-binding mutant was built	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	skip-arm
+autotest__run_v167_ORM167_T11	S2 OrmServerTestsRun built	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	skip-arm
+autotest__run_v167_ORM167_T11	no exception	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	skip-arm

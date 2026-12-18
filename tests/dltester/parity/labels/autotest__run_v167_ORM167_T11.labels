@@ -1,0 +1,24 @@
+T1a the object unit of every table and the SERVER unit of every keyed table are written	static+runtime	1	
+T1b NOCOL and TKEY: no SERVER unit, the line says why	static+runtime	1	
+T2 the object unit exports TOrmFixtureNUL (Fill / FirstDiff) and declares TOrmObjectNULTests with its six tests	static+runtime	1	
+T3 the SERVER unit of NUL: constant SQL, key :P0, the nullable non-key columns set NULL and read back, never QTY (NOT NULL)	static+runtime	1	
+T5 WIDE (70 nullable columns): SQL_SET_NULL / SQL_NULLS are wrapped constants of literals (no dl:ok needed), no line over 1020 characters (F2069)	static+runtime	1	
+T4 the generated units are 7-bit ASCII with CRLF	static+runtime	1	
+R1a the object test units compile with the stubs and DUnitX	static+runtime	1	
+R1b no compiler hint or warning in the test units	static+runtime	1	
+R2 every object test passes but the Component round trip of BINALL	static+runtime	1	
+R2 OrmT11TestsRun built	static	1	SKIP-ARM not printed in the seed run
+R3a Assign without QTY fails AssignCopiesEveryColumn, naming QTY	static+runtime	1	
+R3b the interface Assign without SEEN fails AssignInterfaceIsDeepCopy, naming SEEN	static+runtime	1	
+R3c Initialize without NAME fails InitializeResetsEveryColumn, naming NAME	static+runtime	1	
+R3d a Reader without STATUS fails MStreamsRoundTrip, naming STATUS	static+runtime	1	
+R3 the mutant was built (4 lines dropped)	static	1	SKIP-ARM not printed in the seed run
+S1 the SERVER test units compile with the generated _SERVER units, the stubs and uOrmTestDb	static+runtime	1	
+S2 a Firebird 4 to embed is installed	static	1	SKIP-ARM not printed in the seed run
+S2a the miss tests pass; NullSurvivesLoadSave fails for NUL naming NAME and for EN naming STATUS (H6: category OrmNull)	static+runtime	1	
+S3 a Load that reads a row on a miss fails LoadMissLeavesObjectUnchanged	static+runtime	1	
+S3 the Load mutant was built	static	1	SKIP-ARM not printed in the seed run
+S4 a Save that binds NULL for an empty column passes NullSurvivesLoadSave of NUL (EN still fails)	static+runtime	1	
+S4 the NULL-binding mutant was built	static	1	SKIP-ARM not printed in the seed run
+S2 OrmServerTestsRun built	static	1	SKIP-ARM not printed in the seed run
+no exception	static	1	SKIP-ARM not printed in the seed run

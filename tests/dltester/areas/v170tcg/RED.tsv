@@ -1,0 +1,1 @@
+TDLV170tcgNoisefixProjectTest.T1NoisefixProjectCheck	engine replaced by a stub (v170b stub-engine.exe: prints FATAL, exits 3, no index / sql output)	red: Condition is False when True expected. [N1 [TestFixture] unit listed only by the .dpr: no unit-used-by-no-unit failed: ] (12 of 12 cases of the fixture red)

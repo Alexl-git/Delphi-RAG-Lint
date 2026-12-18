@@ -1,0 +1,12 @@
+autotest__run_v167_noisefix_project_rules	N1 [TestFixture] unit listed only by the .dpr: no unit-used-by-no-unit	TDLV170tcgNoisefixProjectTest.T1NoisefixProjectCheck	exe	check-for-check
+autotest__run_v167_noisefix_project_rules	N1 control: plain unused unit fires unit-used-by-no-unit	TDLV170tcgNoisefixProjectTest.T1NoisefixProjectCheck	exe	check-for-check
+autotest__run_v167_noisefix_project_rules	N2 [TestFixture] class: no high-response	TDLV170tcgNoisefixProjectTest.T1NoisefixProjectCheck	exe	check-for-check
+autotest__run_v167_noisefix_project_rules	N2 control: same class without the attribute fires high-response	TDLV170tcgNoisefixProjectTest.T1NoisefixProjectCheck	exe	check-for-check
+autotest__run_v167_noisefix_project_rules	N3 designer form (root of UForm.dfm): no god-class	TDLV170tcgNoisefixProjectTest.T1NoisefixProjectCheck	exe	check-for-check
+autotest__run_v167_noisefix_project_rules	N3/N4 control: hand class of the same shape fires god-class	TDLV170tcgNoisefixProjectTest.T1NoisefixProjectCheck	exe	check-for-check
+autotest__run_v167_noisefix_project_rules	N4 older-generator unit (hash-less DB-RAD region): no god-class	TDLV170tcgNoisefixProjectTest.T1NoisefixProjectCheck	exe	check-for-check
+autotest__run_v167_noisefix_project_rules	N5 clone family above the bucket cap is reported	TDLV170tcgNoisefixProjectTest.T1NoisefixProjectCheck	exe	check-for-check
+autotest__run_v167_noisefix_project_rules	N5 no "skipped a ... hash bucket" stderr line	TDLV170tcgNoisefixProjectTest.T1NoisefixProjectCheck	exe	check-for-check
+autotest__run_v167_noisefix_project_rules	N6 dl:ok of an OFF rule (magic-literal) is not judged unused	TDLV170tcgNoisefixProjectTest.T1NoisefixProjectCheck	exe	check-for-check
+autotest__run_v167_noisefix_project_rules	N6 control: dl:ok of an ON rule with no finding fires review-marker-unused	TDLV170tcgNoisefixProjectTest.T1NoisefixProjectCheck	exe	check-for-check
+autotest__run_v167_noisefix_project_rules	N7 review-marker-remeasured ships OFF	TDLV170tcgNoisefixProjectTest.T1NoisefixProjectCheck	exe	check-for-check
