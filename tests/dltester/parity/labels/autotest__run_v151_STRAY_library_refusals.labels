@@ -1,0 +1,8 @@
+A1 exit 2	static+runtime	1	
+A2 names the project, the library root and the fix	static+runtime	1	
+A3 no database created	static+runtime	1	
+B1 exit 2	static+runtime	1	
+B2 says library database, names the path and the resolve-dbs fix	static+runtime	1	
+B3 library file untouched	static+runtime	1	
+C1 a normal project index exits 0 and writes its DB	static+runtime	1	
+C2 a FOLDER index into library-Win64.sqlite still works	static+runtime	1	

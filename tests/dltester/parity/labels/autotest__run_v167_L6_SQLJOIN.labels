@@ -1,0 +1,22 @@
+index exits 0	static+runtime	1	
+single literal still matches (--kind literal)	static+runtime	1	
+single concat operand still matches (--kind literal)	static+runtime	1	
+--kind literal never returns a joined row	static+runtime	1	
+SQL.Add chain: phrase across Adds	static+runtime	1	
+SQL.Add chain: text is the whole statement, one space	static+runtime	1	
+SQL.Add chain: row starts at the first Add	static+runtime	1	
+SQL.Add chain: owner is the routine	static+runtime	1	
+SQL.Add chain: --substring across Adds	static+runtime	1	
+--source sql returns the joined row	static+runtime	1	
+SQL.Text concatenation joined	static+runtime	1	
+run after Clear joined	static+runtime	1	
+interleaved receiver A joined	static+runtime	1	
+interleaved receiver B joined	static+runtime	1	
+one Add with a literal concatenation joined	static+runtime	1	
+static segment after a dynamic operand joined	static+runtime	1	
+Clear ends the run (no text across it)	static+runtime	1	
+interleaved receivers never mix (B into A)	static+runtime	1	
+interleaved receivers never mix (A then B)	static+runtime	1	
+nothing glued across a dynamic operand	static+runtime	1	
+Memo.Lines.Add is not a SQL receiver	static+runtime	1	
+Open ends the run (next routine not appended)	static+runtime	1	

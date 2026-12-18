@@ -1,0 +1,25 @@
+setup: fixture indexed	static+runtime	1	
+U1 usages qryCust (project): 3 dfm bindings in DmMain/FrmCust/FrmOther	static+runtime	1	
+U2 usages DmMain.TdmMain.qryCust (symbol): 2, the FrmOther homonym left out	static+runtime	1	
+U2 positive control: the FrmOther binding exists at project scope	static+runtime	1	
+U3 usages dmMain: 4 cross-file dfm bindings	static+runtime	1	
+U4 usages conn: 6 dfm bindings	static+runtime	1	
+U5 usages qryUnused: 0 dfm bindings (key present)	static+runtime	1	
+U6 a string Hint = 'qryCust' is not a binding	static+runtime	1	
+U7 usages text: "dfm bindings: 3" on its own line, counts line unchanged	static+runtime	1	
+I1 impact qryCust --json: dfm_bindings 2 in 2 files	static+runtime	1	
+I2 impact dsCust: exit 0 with "dfm bindings: 1 in 1 .dfm file(s)"	static+runtime	1	
+I3 impact qryUnused: exit 1, (no callers)	static+runtime	1	
+R1 DmMain: module, data_module, role counts	static+runtime	1	
+R2 groups: conn -> 5 members, trn -> qryCust	static+runtime	1	
+R3 qryCust: tables, fields, update object, event, code ops, dfm local + inbound	static+runtime	1	
+R4 qryOrders: Close, Open in DmMain.pas; inbound dsOrd	static+runtime	1	
+R5 unused = qryUnused only	static+runtime	1	
+R6 consumers: code DataModFx.dpr=1,FrmCust.pas=4; dfm DmOther.dfm=2,FrmCust.dfm=2	static+runtime	1	
+R7 links out: DmOther 2 (dmMain.conn, dmMain.dsCust), DmMain 0	static+runtime	1	
+R8 class and unit name find the same module	static+runtime	1	
+R9 FrmOther: a form; its qryCust bound locally only	static+runtime	1	
+R10 text report: unused 1 + the qryUnused line	static+runtime	1	
+E1 unknown module: exit 1	static+runtime	1	
+E2 no sub-verb: exit 2	static+runtime	1	
+E3 unknown flag: exit 3	static+runtime	1	

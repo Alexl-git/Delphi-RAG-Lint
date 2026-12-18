@@ -208,6 +208,7 @@ uses
   DLT.Area.T170k in 'areas\t170k\DLT.Area.T170k.pas',
   DLT.Area.T4fs9 in 'areas\t4fs9\DLT.Area.T4fs9.pas',
   DLT.Area.T170f in 'areas\t170f\DLT.Area.T170f.pas',
+  DLT.Area.T170r in 'areas\t170r\DLT.Area.T170r.pas',
   DLT.Area.T4fs11 in 'areas\t4fs11\DLT.Area.T4fs11.pas',
   DLT.Area.T170h in 'areas\t170h\DLT.Area.T170h.pas',
   DLT.Area.TwinTool in 'areas\twintool\DLT.Area.TwinTool.pas',

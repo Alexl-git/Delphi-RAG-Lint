@@ -980,3 +980,10 @@ autotest__run_doc_drift_attr_and_orphan_152b	e8ec05f98	PASS	PASS	exe
 autotest__run_doc_drift_document_apply	e8ec05f98	PASS	PASS	exe
 autotest__run_doc_drift_extra_stores	e8ec05f98	PASS	PASS	exe
 autotest__run_doc_drift_order_insensitive	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_G51	e8ec05f98	PASS	PASS	exe
+autotest__run_v166_TAILS_F	e8ec05f98	PASS	PASS	exe
+autotest__run_member_access_refs	e8ec05f98	PASS	PASS	exe
+autotest__run_v167_L6_SQLJOIN	e8ec05f98	PASS	PASS	exe
+autotest__run_v151_STRAY_library_refusals	e8ec05f98	PASS	PASS	exe
+autotest__run_v167_DATAMOD1	e8ec05f98	PASS	PASS	exe
+autotest__run_mcp_check_init_guard	e8ec05f98	PASS	PASS	exe
