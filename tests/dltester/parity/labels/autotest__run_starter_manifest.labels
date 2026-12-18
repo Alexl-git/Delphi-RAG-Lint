@@ -1,0 +1,4 @@
+S<*> starter manifest, <*>: exit 0 (got <*>)	static+runtime	3	
+S<*>b no WARNING / could not parse	static+runtime	3	
+N<*> no manifest, <*>: exit 0 (got <*>)	static+runtime	3	
+C1 CONTROL "indexes":[] prints a warning (the S checks can fire)	static+runtime	1	

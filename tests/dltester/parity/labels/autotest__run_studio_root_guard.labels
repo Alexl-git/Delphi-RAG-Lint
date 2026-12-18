@@ -1,0 +1,7 @@
+selftest studio-root passes	static+runtime	1	
+exactly one Studio path literal in src	static+runtime	1	
+the one literal lives in the owning unit	static+runtime	1	
+guard flags a real BDS env read (positive control)	static+runtime	1	
+guard ignores a BDS label prefix	static+runtime	1	
+no other unit reads the BDS environment variable	static+runtime	1	
+no other unit names rsvars.bat	static+runtime	1	

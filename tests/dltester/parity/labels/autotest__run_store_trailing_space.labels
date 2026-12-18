@@ -1,0 +1,12 @@
+K0 fixture has padded values	static+runtime	1	
+A0 index exits 0	static+runtime	1	
+A0 dfm_properties has rows	static+runtime	1	
+A1 dfm_properties Hint stored as tail+space (5)	static+runtime	1	
+A2 dfm_nav_props Caption OGP+2 spaces (5)	static+runtime	1	
+A3 dfm_nav_props form Caption Trailing+2 spaces (10)	static+runtime	1	
+A4 string_literals const Pad+2 spaces (5)	static+runtime	1	
+K1 control Plain unchanged (5)	static+runtime	1	
+K2 control leading spaces kept (6)	static+runtime	1	
+B1 sql --json fetches tail+space	static+runtime	1	
+C0 menu-tree text path shows OGP+2 spaces	static+runtime	1	
+C1 menu-tree --with-dfm table == text	static+runtime	1	

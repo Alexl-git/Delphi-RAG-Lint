@@ -1,0 +1,5 @@
+index exits 0	static+runtime	1	
+store: NO string-equality FP on 'Key = VK_F10' (line <*>)	static+runtime	1	
+store: NO string-equality FP on 'B = Kind_Flex' (line <*>)	static+runtime	1	
+store: genuine 'S1 = S2' string compare STILL flagged (line <*>)	static+runtime	1	
+no-store .scm still fires (documents the store-path-is-authoritative design)	static+runtime	1	

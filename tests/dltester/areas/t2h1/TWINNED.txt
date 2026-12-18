@@ -1,10 +1,10 @@
-run_stale_index_advice_is_runnable.ps1 -> DLT.T2h1.StaleIndexAdvice
-run_starter_manifest.ps1 -> DLT.T2h1.StarterManifest
-run_stat_gated_destructive.ps1 -> DLT.T2h1.StatGatedDestructive
-run_store_trailing_space.ps1 -> DLT.T2h1.StoreTrailingSpace
-run_string_equality_fp.ps1 -> DLT.T2h1.StringEqualityFp
-run_studio_root_guard.ps1 -> DLT.T2h1.StudioRootGuard
-run_swallow_documented.ps1 -> DLT.T2h1.SwallowDocumented
+run_stale_index_advice_is_runnable.ps1 -> DLT.T2h1.StaleIndexAdvice DELETED 1.70 TESTCONVBK (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 12 of 13)
+run_starter_manifest.ps1 -> DLT.T2h1.StarterManifest DELETED 1.70 TESTCONVBK (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 10 of 10)
+run_stat_gated_destructive.ps1 -> DLT.T2h1.StatGatedDestructive DELETED 1.70 TESTCONVBK (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 8 of 15)
+run_store_trailing_space.ps1 -> DLT.T2h1.StoreTrailingSpace DELETED 1.70 TESTCONVBK (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 10 of 12)
+run_string_equality_fp.ps1 -> DLT.T2h1.StringEqualityFp DELETED 1.70 TESTCONVBK (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 5)
+run_studio_root_guard.ps1 -> DLT.T2h1.StudioRootGuard DELETED 1.70 TESTCONVBK (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 1 of 7)
+run_swallow_documented.ps1 -> DLT.T2h1.SwallowDocumented DELETED 1.70 TESTCONVBK (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 6)
 run_symbolfacts_inherited_fields.ps1 -> DLT.T2h1.SymbolfactsInheritedFields
 run_taint_depth.ps1 -> DLT.T2h1.TaintDepth
 run_taint_f1.ps1 -> DLT.T2h1.TaintF1
@@ -15,3 +15,4 @@ run_target_compiler_d5.ps1 -> DLT.T2h1.TargetCompilerD5
 run_target_compiler_guard.ps1 -> DLT.T2h1.TargetCompilerGuard
 run_test_project_rule_scoping.ps1 -> DLT.T2h1.TestProjectRuleScoping
 run_text_query_adhoc_db.ps1 -> DLT.T2h1.TextQueryAdhocDb
+run_smoke.ps1 -> DLT.T2h1.Smoke DELETED 1.70 TESTCONVBK (20 tests; exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 19 of 20, the 20th is the hover text check which the runner also passes on the stub's output; lsp timings become answered + ended inside 20 s)

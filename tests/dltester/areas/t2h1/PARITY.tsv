@@ -1,0 +1,73 @@
+autotest__run_stale_index_advice_is_runnable	setup: project DB built	TDLT2h1StaleIndexAdviceTest.H1StaleIndexAdviceCheck	exe	check-for-check
+autotest__run_stale_index_advice_is_runnable	setup: library DB built	TDLT2h1StaleIndexAdviceTest.H1StaleIndexAdviceCheck	exe	check-for-check
+autotest__run_stale_index_advice_is_runnable	A POSITIVE CONTROL: folder into a PROJECT db is refused	TDLT2h1StaleIndexAdviceTest.H1StaleIndexAdviceCheck	exe	check-for-check
+autotest__run_stale_index_advice_is_runnable	B POSITIVE CONTROL: folder into a LIBRARY db is allowed	TDLT2h1StaleIndexAdviceTest.H1StaleIndexAdviceCheck	exe	check-for-check
+autotest__run_stale_index_advice_is_runnable	C --resolve-only into a PROJECT db is NOT refused	TDLT2h1StaleIndexAdviceTest.H1StaleIndexAdviceCheck	exe	check-for-check
+autotest__run_stale_index_advice_is_runnable	C2 scan_type SURVIVES a --resolve-only run (folder still refused)	TDLT2h1StaleIndexAdviceTest.H1StaleIndexAdviceCheck	exe	check-for-check
+autotest__run_stale_index_advice_is_runnable	setup: a staleness note is emitted for the project db	TDLT2h1StaleIndexAdviceTest.H1StaleIndexAdviceCheck	exe	check-for-check
+autotest__run_stale_index_advice_is_runnable	setup: a staleness note is emitted for the library db	TDLT2h1StaleIndexAdviceTest.H1StaleIndexAdviceCheck	exe	check-for-check
+autotest__run_stale_index_advice_is_runnable	D the PROJECT staleness note advises `index --project`	TDLT2h1StaleIndexAdviceTest.H1StaleIndexAdviceCheck	exe	check-for-check
+autotest__run_stale_index_advice_is_runnable	D the PROJECT staleness note does NOT advise the folder form	TDLT2h1StaleIndexAdviceTest.H1StaleIndexAdviceCheck	exe	check-for-check
+autotest__run_stale_index_advice_is_runnable	E the LIBRARY staleness note still advises the folder form	TDLT2h1StaleIndexAdviceTest.H1StaleIndexAdviceCheck	exe	check-for-check
+autotest__run_stale_index_advice_is_runnable	F a single FILE target into a PROJECT db is allowed	TDLT2h1StaleIndexAdviceTest.H1StaleIndexAdviceCheck	exe	check-for-check
+autotest__run_stale_index_advice_is_runnable	F2 scan_type SURVIVES a single-FILE index (folder still refused)	TDLT2h1StaleIndexAdviceTest.H1StaleIndexAdviceCheck	exe	check-for-check
+autotest__run_starter_manifest	S<*> starter manifest, <*>: exit 0 (got <*>)	TDLT2h1StarterManifestTest.H1StarterManifestCheck	exe	check-for-check
+autotest__run_starter_manifest	S<*>b no WARNING / could not parse	TDLT2h1StarterManifestTest.H1StarterManifestCheck	exe	check-for-check
+autotest__run_starter_manifest	N<*> no manifest, <*>: exit 0 (got <*>)	TDLT2h1StarterManifestTest.H1StarterManifestCheck	exe	check-for-check
+autotest__run_starter_manifest	C1 CONTROL "indexes":[] prints a warning (the S checks can fire)	TDLT2h1StarterManifestTest.H1StarterManifestCheck	exe	check-for-check
+autotest__run_stat_gated_destructive	P <*> FIRES	TDLT2h1StatGatedDestructiveTest.H1StatGatedDestructiveCheck	exe	check-for-check
+autotest__run_stat_gated_destructive	N <*> is SILENT	TDLT2h1StatGatedDestructiveTest.H1StatGatedDestructiveCheck	exe	check-for-check
+autotest__run_stat_gated_destructive	CAT the rule is in the catalog	TDLT2h1StatGatedDestructiveTest.H1StatGatedDestructiveCheck	exe	check-for-check
+autotest__run_stat_gated_destructive	CAT it is enabled by default	TDLT2h1StatGatedDestructiveTest.H1StatGatedDestructiveCheck	exe	check-for-check
+autotest__run_stat_gated_destructive	CAT severity is warning (not error)	TDLT2h1StatGatedDestructiveTest.H1StatGatedDestructiveCheck	exe	check-for-check
+autotest__run_stat_gated_destructive	VACUITY the rule fired at all	TDLT2h1StatGatedDestructiveTest.H1StatGatedDestructiveCheck	exe	check-for-check
+autotest__run_store_trailing_space	K0 fixture has padded values	TDLT2h1StoreTrailingSpaceTest.H1StoreTrailingSpaceCheck	exe	check-for-check
+autotest__run_store_trailing_space	A0 index exits 0	TDLT2h1StoreTrailingSpaceTest.H1StoreTrailingSpaceCheck	exe	check-for-check
+autotest__run_store_trailing_space	A0 dfm_properties has rows	TDLT2h1StoreTrailingSpaceTest.H1StoreTrailingSpaceCheck	exe	check-for-check
+autotest__run_store_trailing_space	A1 dfm_properties Hint stored as tail+space (5)	TDLT2h1StoreTrailingSpaceTest.H1StoreTrailingSpaceCheck	exe	check-for-check
+autotest__run_store_trailing_space	A2 dfm_nav_props Caption OGP+2 spaces (5)	TDLT2h1StoreTrailingSpaceTest.H1StoreTrailingSpaceCheck	exe	check-for-check
+autotest__run_store_trailing_space	A3 dfm_nav_props form Caption Trailing+2 spaces (10)	TDLT2h1StoreTrailingSpaceTest.H1StoreTrailingSpaceCheck	exe	check-for-check
+autotest__run_store_trailing_space	A4 string_literals const Pad+2 spaces (5)	TDLT2h1StoreTrailingSpaceTest.H1StoreTrailingSpaceCheck	exe	check-for-check
+autotest__run_store_trailing_space	K1 control Plain unchanged (5)	TDLT2h1StoreTrailingSpaceTest.H1StoreTrailingSpaceCheck	exe	check-for-check
+autotest__run_store_trailing_space	K2 control leading spaces kept (6)	TDLT2h1StoreTrailingSpaceTest.H1StoreTrailingSpaceCheck	exe	check-for-check
+autotest__run_store_trailing_space	B1 sql --json fetches tail+space	TDLT2h1StoreTrailingSpaceTest.H1StoreTrailingSpaceCheck	exe	check-for-check
+autotest__run_store_trailing_space	C0 menu-tree text path shows OGP+2 spaces	TDLT2h1StoreTrailingSpaceTest.H1StoreTrailingSpaceCheck	exe	check-for-check
+autotest__run_store_trailing_space	C1 menu-tree --with-dfm table == text	TDLT2h1StoreTrailingSpaceTest.H1StoreTrailingSpaceCheck	exe	check-for-check
+autotest__run_string_equality_fp	index exits 0	TDLT2h1StringEqualityFpTest.H1StringEqualityFpCheck	exe	check-for-check
+autotest__run_string_equality_fp	store: NO string-equality FP on 'Key = VK_F10' (line <*>)	TDLT2h1StringEqualityFpTest.H1StringEqualityFpCheck	exe	check-for-check
+autotest__run_string_equality_fp	store: NO string-equality FP on 'B = Kind_Flex' (line <*>)	TDLT2h1StringEqualityFpTest.H1StringEqualityFpCheck	exe	check-for-check
+autotest__run_string_equality_fp	store: genuine 'S1 = S2' string compare STILL flagged (line <*>)	TDLT2h1StringEqualityFpTest.H1StringEqualityFpCheck	exe	check-for-check
+autotest__run_string_equality_fp	no-store .scm still fires (documents the store-path-is-authoritative design)	TDLT2h1StringEqualityFpTest.H1StringEqualityFpCheck	exe	check-for-check
+autotest__run_studio_root_guard	selftest studio-root passes	TDLT2h1StudioRootGuardTest.H1StudioRootGuardCheck	exe	check-for-check
+autotest__run_studio_root_guard	exactly one Studio path literal in src	TDLT2h1StudioRootGuardTest.H1StudioRootGuardCheck	exe	check-for-check
+autotest__run_studio_root_guard	the one literal lives in the owning unit	TDLT2h1StudioRootGuardTest.H1StudioRootGuardCheck	exe	check-for-check
+autotest__run_studio_root_guard	guard flags a real BDS env read (positive control)	TDLT2h1StudioRootGuardTest.H1StudioRootGuardCheck	exe	check-for-check
+autotest__run_studio_root_guard	guard ignores a BDS label prefix	TDLT2h1StudioRootGuardTest.H1StudioRootGuardCheck	exe	check-for-check
+autotest__run_studio_root_guard	no other unit reads the BDS environment variable	TDLT2h1StudioRootGuardTest.H1StudioRootGuardCheck	exe	check-for-check
+autotest__run_studio_root_guard	no other unit names rsvars.bat	TDLT2h1StudioRootGuardTest.H1StudioRootGuardCheck	exe	check-for-check
+autotest__run_swallow_documented	all five fixture cases located	TDLT2h1SwallowDocumentedTest.H1SwallowDocumentedCheck	exe	check-for-check
+autotest__run_swallow_documented	// prose, no code (line <*>)	TDLT2h1SwallowDocumentedTest.H1SwallowDocumentedCheck	exe	check-for-check
+autotest__run_swallow_documented	brace prose, no code (line <*>)	TDLT2h1SwallowDocumentedTest.H1SwallowDocumentedCheck	exe	check-for-check
+autotest__run_swallow_documented	no comment at all (line <*>)	TDLT2h1SwallowDocumentedTest.H1SwallowDocumentedCheck	exe	check-for-check
+autotest__run_swallow_documented	dl:ok marker is not documentation (line <*>)	TDLT2h1SwallowDocumentedTest.H1SwallowDocumentedCheck	exe	check-for-check
+autotest__run_swallow_documented	code + trailing comment (line <*>)	TDLT2h1SwallowDocumentedTest.H1SwallowDocumentedCheck	exe	check-for-check
+autotest__run_smoke	44ms --version exits 0 drag-lint 1.70.0-alpha	TDLT2h1SmokeTest.H1SmokeCheck	exe	check-for-check
+autotest__run_smoke	--version matches expected (1.70.0-alpha) drag-lint 1.70.0-alpha	TDLT2h1SmokeTest.H1SmokeCheck	exe	check-for-check
+autotest__run_smoke	10,353ms index fixture exits 0 Done. Files: 319, Symbols: 2362, Refs: 8155, 8.49s, parse-errors=3	TDLT2h1SmokeTest.H1SmokeCheck	exe	check-for-check
+autotest__run_smoke	index reports >= 1 symbol Done. Files: 319, Symbols: 2362, Refs: 8155, 8.49s, parse-errors=3	TDLT2h1SmokeTest.H1SmokeCheck	exe	check-for-check
+autotest__run_smoke	213ms query KnownMethod returns 1+ match (7 lines)	TDLT2h1SmokeTest.H1SmokeCheck	exe	check-for-check
+autotest__run_smoke	110ms find-callers KnownMethod returns 1+ ref (18 lines)	TDLT2h1SmokeTest.H1SmokeCheck	exe	check-for-check
+autotest__run_smoke	query ImplOnlyHelper (impl-only routine) returns a match (7 lines)	TDLT2h1SmokeTest.H1SmokeCheck	exe	check-for-check
+autotest__run_smoke	find-callers ImplOnlyHelper returns a ref (18 lines)	TDLT2h1SmokeTest.H1SmokeCheck	exe	check-for-check
+autotest__run_smoke	ImplOnlyHelper has a body range (impl_start_line > 0) impl_start_line=73	TDLT2h1SmokeTest.H1SmokeCheck	exe	check-for-check
+autotest__run_smoke	83ms hover KnownMethod returns text (112 chars)	TDLT2h1SmokeTest.H1SmokeCheck	exe	check-for-check
+autotest__run_smoke	122ms multi-DB query returns merged results (2 KnownMethod lines)	TDLT2h1SmokeTest.H1SmokeCheck	exe	check-for-check
+autotest__run_smoke	997ms SQL parser: sql_table SAMPLE indexed	TDLT2h1SmokeTest.H1SmokeCheck	exe	check-for-check
+autotest__run_smoke	SQL parser: sql_generator indexed	TDLT2h1SmokeTest.H1SmokeCheck	exe	check-for-check
+autotest__run_smoke	119ms link-orm command exits 0	TDLT2h1SmokeTest.H1SmokeCheck	exe	check-for-check
+autotest__run_smoke	6ms LSP server spawns	TDLT2h1SmokeTest.H1SmokeCheck	exe	check-for-check
+autotest__run_smoke	59ms LSP initialize replies within timeout result=OK	TDLT2h1SmokeTest.H1SmokeCheck	exe	check-for-check
+autotest__run_smoke	LSP initialize response is JSON-RPC	TDLT2h1SmokeTest.H1SmokeCheck	exe	check-for-check
+autotest__run_smoke	LSP capabilities object present	TDLT2h1SmokeTest.H1SmokeCheck	exe	check-for-check
+autotest__run_smoke	LSP hover round-trip	TDLT2h1SmokeTest.H1SmokeCheck	exe	check-for-check
+autotest__run_smoke	28ms LSP shutdown within timeout (no freeze regression) result=OK	TDLT2h1SmokeTest.H1SmokeCheck	exe	check-for-check
