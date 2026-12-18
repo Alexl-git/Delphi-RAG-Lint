@@ -1,0 +1,11 @@
+<*>0 the fixture edit applied	static+runtime	4	
+<*>0b the untouched copy builds	static+runtime	4	
+<*>1 the plan rewrites the code occurrence	static+runtime	4	
+<*>1b the follower applies the cycle (exit 0)	static+runtime	4	
+<*>2 byte-identical in the followed file: <*>	static+runtime	9	
+<*>2b the followed file holds the rewritten code	static+runtime	4	
+<*>3 the followed copy builds	static+runtime	4	
+<*>4 its stdout is byte-identical to the untouched build's	static+runtime	4	
+pc0 the literal was changed	static+runtime	1	
+pc1 it still compiles	static+runtime	1	
+pc2 its stdout DIFFERS (the compare has teeth)	static+runtime	1	

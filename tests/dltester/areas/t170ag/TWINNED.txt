@@ -4,5 +4,5 @@ run_cyclefix_c1_guarded_dcc.ps1 -> DLT.T170ag.CyclefixC1Guarded DELETED 1.70.1 T
 run_cyclefix_c7_typecast_dcc.ps1 -> DLT.T170ag.CyclefixC7Typecast DELETED 1.70.1 TESTCONVAG (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 11 of 29)
 run_cyclefix_classref_dcc.ps1 -> DLT.T170ag.CyclefixClassref DELETED 1.70.1 TESTCONVAG (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 8 of 8)
 run_cyclefix_ctorinv_default_dcc.ps1 -> DLT.T170ag.CyclefixCtorinvDefault DELETED 1.70.1 TESTCONVAG (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 33 of 33)
-run_cyclefix_ctorw4_default_dcc.ps1 -> DLT.T170ag.CyclefixCtorw4Default
-run_cyclefix_cyc_string_literal.ps1 -> DLT.T170ag.CyclefixStringLiteral
+run_cyclefix_ctorw4_default_dcc.ps1 -> DLT.T170ag.CyclefixCtorw4Default DELETED 1.70.1 TESTCONVAG (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 17 of 17)
+run_cyclefix_cyc_string_literal.ps1 -> DLT.T170ag.CyclefixStringLiteral DELETED 1.70.1 TESTCONVAG (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 40 of 40)

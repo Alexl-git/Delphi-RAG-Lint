@@ -55,3 +55,27 @@ autotest__run_cyclefix_ctorinv_default_dcc	pc-<*> a real use of the slot (line <
 autotest__run_cyclefix_ctorinv_default_dcc	pb1 the plan is not mechanical	TDLT170agCyclefixCtorinvDefaultDccTest.TT170agCyclefixCtorinvDefaultDccCheck	exe	check-for-check
 autotest__run_cyclefix_ctorinv_default_dcc	pb2 it refuses because the field is published	TDLT170agCyclefixCtorinvDefaultDccTest.TT170agCyclefixCtorinvDefaultDccCheck	exe	check-for-check
 autotest__run_cyclefix_ctorinv_default_dcc	op1 a public `Execute; override` still refuses: carries directives (override)	TDLT170agCyclefixCtorinvDefaultDccTest.TT170agCyclefixCtorinvDefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	<*> <*> alone plans mechanical without the flag	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	acc1 the plan says mechanical, by constructor inversion of TW4Worker	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	acc0 the untouched copy builds	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	acc0b the untouched run prints the hub lines	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	acc2 --fix --apply passes the dcc gate (exit 0)	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	acc3 the list holds the base class and Add takes the pointer	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	acc4 Execute stays an override in the class	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	acc5 the cycle is gone	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	acc6 the applied copy builds	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	acc7 stdout byte-identical to the untouched build's	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	pc1a it still compiles	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	pc1b its stdout DIFFERS (the compare has teeth)	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	<*>1 the plan refuses ctor-inversion-surface naming W4Hub.pas	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_cyc_string_literal	<*>0 the fixture edit applied	TDLT170agCyclefixStringLiteralTest.TT170agCyclefixStringLiteralCheck	exe	check-for-check
+autotest__run_cyclefix_cyc_string_literal	<*>0b the untouched copy builds	TDLT170agCyclefixStringLiteralTest.TT170agCyclefixStringLiteralCheck	exe	check-for-check
+autotest__run_cyclefix_cyc_string_literal	<*>1 the plan rewrites the code occurrence	TDLT170agCyclefixStringLiteralTest.TT170agCyclefixStringLiteralCheck	exe	check-for-check
+autotest__run_cyclefix_cyc_string_literal	<*>1b the follower applies the cycle (exit 0)	TDLT170agCyclefixStringLiteralTest.TT170agCyclefixStringLiteralCheck	exe	check-for-check
+autotest__run_cyclefix_cyc_string_literal	<*>2 byte-identical in the followed file: <*>	TDLT170agCyclefixStringLiteralTest.TT170agCyclefixStringLiteralCheck	exe	check-for-check
+autotest__run_cyclefix_cyc_string_literal	<*>2b the followed file holds the rewritten code	TDLT170agCyclefixStringLiteralTest.TT170agCyclefixStringLiteralCheck	exe	check-for-check
+autotest__run_cyclefix_cyc_string_literal	<*>3 the followed copy builds	TDLT170agCyclefixStringLiteralTest.TT170agCyclefixStringLiteralCheck	exe	check-for-check
+autotest__run_cyclefix_cyc_string_literal	<*>4 its stdout is byte-identical to the untouched build's	TDLT170agCyclefixStringLiteralTest.TT170agCyclefixStringLiteralCheck	exe	check-for-check
+autotest__run_cyclefix_cyc_string_literal	pc0 the literal was changed	TDLT170agCyclefixStringLiteralTest.TT170agCyclefixStringLiteralCheck	exe	check-for-check
+autotest__run_cyclefix_cyc_string_literal	pc1 it still compiles	TDLT170agCyclefixStringLiteralTest.TT170agCyclefixStringLiteralCheck	exe	check-for-check
+autotest__run_cyclefix_cyc_string_literal	pc2 its stdout DIFFERS (the compare has teeth)	TDLT170agCyclefixStringLiteralTest.TT170agCyclefixStringLiteralCheck	exe	check-for-check

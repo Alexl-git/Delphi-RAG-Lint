@@ -808,3 +808,5 @@ autotest__run_cyclefix_classref_dcc	e8ec05f98	PASS	PASS	exe
 autotest__run_cyclefix_c7_typecast_dcc	79aa31426	PASS	PASS	exe
 autotest__run_cyclefix_c3_false_positives	79aa31426	PASS	PASS	exe
 autotest__run_cyclefix_ctorinv_default_dcc	79aa31426	PASS	PASS	exe
+autotest__run_cyclefix_ctorw4_default_dcc	316d81a26	PASS	PASS	exe
+autotest__run_cyclefix_cyc_string_literal	316d81a26	PASS	PASS	exe
