@@ -32,8 +32,8 @@ type
   /// A value type. Columns[i].Column.FormName / ViewName are the form and view names; ColumnIndex is the
   /// 0-based DFM order; Column.TableName is TableName.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.GridRead.pas) ?, DRagLint.CLI.RepoGridRead.PrintText (DRagLint.CLI.RepoGridRead.pas) ?, DRagLint.CLI.RepoGridRead.ViewsJson (DRagLint.CLI.RepoGridRead.pas) ?, DRagLint.CLI.RepoGridWrite.ResolvedTable (DRagLint.CLI.RepoGridWrite.pas) ?, DRagLint.FieldRepo.GridRead.ViewOfObject (DRagLint.FieldRepo.GridRead.pas) (+17 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoGridRead, DRagLint.CLI.RepoGridWrite, DRagLint.FieldRepo.GridRead, DRagLint.FieldRepo.GridReadPlan</para>
+  /// <para>Used by: DRagLint.CLI.RepoGridRead.PrintText (DRagLint.CLI.RepoGridRead.pas) ?, DRagLint.CLI.RepoGridRead.ViewsJson (DRagLint.CLI.RepoGridRead.pas) ?, DRagLint.CLI.RepoGridWrite.ResolvedTable (DRagLint.CLI.RepoGridWrite.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadViewEvents (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.GridRead.ViewOfObject (DRagLint.FieldRepo.GridRead.pas) (+20 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoGridRead, DRagLint.CLI.RepoGridWrite, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.GridRead, DRagLint.FieldRepo.GridReadPlan, DRagLint.FieldRepo.GridViewEventRead</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrGridReadView = record
@@ -66,8 +66,8 @@ type
   /// <summary>What a grid read found in one DFM.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.GridRead.pas) ?, declaration (DRagLint.FieldRepo.GridReadPlan.pas) ?, DRagLint.CLI.RepoGridRead.RunOptions (DRagLint.CLI.RepoGridRead.pas) ?, DRagLint.CLI.RepoGridRead.ViewsJson (DRagLint.CLI.RepoGridRead.pas) ?, DRagLint.FieldRepo.GridRead.ReadGridForm (DRagLint.FieldRepo.GridRead.pas) (+2 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoGridRead, DRagLint.FieldRepo.GridRead, DRagLint.FieldRepo.GridReadPlan</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.CLI.RepoGridRead.RunOptions (DRagLint.CLI.RepoGridRead.pas) ?, DRagLint.CLI.RepoGridRead.ViewsJson (DRagLint.CLI.RepoGridRead.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadViewEvents (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.GridRead.ReadGridForm (DRagLint.FieldRepo.GridRead.pas) (+8 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoGridRead, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.GridRead, DRagLint.FieldRepo.GridReadPlan, DRagLint.FieldRepo.GridViewEventRead</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrGridReadForm = record
@@ -125,9 +125,10 @@ type
 /// <remarks>
 /// Pure: reads no file and no repository. Thread-safe (no shared state).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RepoGridRead.RunOptions (DRagLint.CLI.RepoGridRead.pas), DRagLint.CLI.RepoGridWrite.ResolvedTable (DRagLint.CLI.RepoGridWrite.pas)</para>
+/// <para>Called from: DRagLint.CLI.RepoGridRead.RunOptions (DRagLint.CLI.RepoGridRead.pas), DRagLint.CLI.RepoGridWrite.ResolvedTable (DRagLint.CLI.RepoGridWrite.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadViewEvents (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
 /// <para>Calls: Default, DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject, DRagLint.FieldRepo.GridRead.CheckNamedView, DRagLint.FieldRepo.GridRead.InFrameInstance, DRagLint.FieldRepo.GridRead.IsOtherViewClass, DRagLint.FieldRepo.GridRead.IsSliceClass, DRagLint.FieldRepo.GridRead.ViewOfObject</para>
 /// <para>Returns: Default(TFrGridReadForm)</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 44 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create"/>
 /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject"/>
 /// <seealso cref="DRagLint.FieldRepo.GridRead.CheckNamedView"/>

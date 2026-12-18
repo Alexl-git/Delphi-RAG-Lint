@@ -46,7 +46,7 @@ type
   /// <remarks>
   /// Nothing has been changed then. A DFM or unit this model cannot read raises EDfmWriteError instead.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.RepoEventGen.LoadForm (DRagLint.CLI.RepoEventGen.pas), DRagLint.CLI.RepoEventGen.LoadRequest (DRagLint.CLI.RepoEventGen.pas), DRagLint.FieldRepo.EventGen.ApplyEventGen (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.LoadEventGenRows (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.SelectEventGen (DRagLint.FieldRepo.EventGen.pas) (+1 more)</para>
+  /// <para>Used by: DRagLint.CLI.RepoEventGen.LoadForm (DRagLint.CLI.RepoEventGen.pas), DRagLint.CLI.RepoEventGen.LoadRequest (DRagLint.CLI.RepoEventGen.pas), DRagLint.CLI.RepoEventGen.LoadViewEventRows (DRagLint.CLI.RepoEventGen.pas), DRagLint.FieldRepo.EventGen.ApplyEventGen (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.LoadEventGenRows (DRagLint.FieldRepo.EventGen.pas) (+2 more)</para>
   /// <para>Used in units: DRagLint.CLI.RepoEventGen, DRagLint.FieldRepo.EventGen</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -56,7 +56,7 @@ type
   /// <remarks>
   /// A value type.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.BodyCount (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanColumn (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.ProviderBody (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.RemarkAncestorColumns (DRagLint.FieldRepo.EventGen.pas) (+3 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.BodyCount (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.Content (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanAssigned (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.ProviderCode (DRagLint.FieldRepo.EventGen.pas) (+5 more)</para>
   /// <para>Used in units: DRagLint.FieldRepo.EventGen</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -75,7 +75,7 @@ type
   /// <summary>What to generate.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.EventGen.pas) ?, DRagLint.CLI.RepoEventGen.LoadRequest (DRagLint.CLI.RepoEventGen.pas), DRagLint.FieldRepo.EventGen.PlanEventGen (DRagLint.FieldRepo.EventGen.pas) ?, DRagLint.FieldRepo.EventGen.TEventGenPlanner.Plan (DRagLint.FieldRepo.EventGen.pas) ?</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EventGen.pas) ?, DRagLint.CLI.RepoEventGen.LoadRequest (DRagLint.CLI.RepoEventGen.pas), DRagLint.CLI.RepoEventGen.LoadViewEventRows (DRagLint.CLI.RepoEventGen.pas) ?, DRagLint.FieldRepo.EventGen.PlanEventGen (DRagLint.FieldRepo.EventGen.pas) ?, DRagLint.FieldRepo.EventGen.TEventGenPlanner.Plan (DRagLint.FieldRepo.EventGen.pas) ?</para>
   /// <para>Used in units: DRagLint.CLI.RepoEventGen, DRagLint.FieldRepo.EventGen</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -100,7 +100,7 @@ type
   /// <summary>How ApplyEventGen carries out one change. Made by PlanEventGen; read-only for callers.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.EventGen.pas) ?, DRagLint.FieldRepo.EventGen.ApplyEventGen (DRagLint.FieldRepo.EventGen.pas) ?, DRagLint.FieldRepo.EventGen.RenderEventGenJson (DRagLint.FieldRepo.EventGen.pas) ?, DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanColumn (DRagLint.FieldRepo.EventGen.pas)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EventGen.pas) ?, DRagLint.FieldRepo.EventGen.ApplyEventGen (DRagLint.FieldRepo.EventGen.pas) ?, DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanAssigned (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanColumn (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanViewEvent (DRagLint.FieldRepo.EventGen.pas) (+1 more)</para>
   /// <para>Used in units: DRagLint.FieldRepo.EventGen</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -171,7 +171,7 @@ const
 /// without a known signature.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanColumn (DRagLint.FieldRepo.EventGen.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanAssigned (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanColumn (DRagLint.FieldRepo.EventGen.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.EventGen.SignatureIndex</para>
 /// <para>Returns: if VIndex &lt; 0 then ''</para>
 /// <seealso cref="DRagLint.FieldRepo.EventGen.SignatureIndex"/>
