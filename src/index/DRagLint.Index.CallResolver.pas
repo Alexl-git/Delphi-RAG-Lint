@@ -2411,7 +2411,9 @@ type
     /// </remarks>
     function FileOwnUses(AFileId: Int64): TArray<string>;
     /// <summary>Item 4: lower-cased unit names AFileId uses (both sections)
-    /// plus the uses of every .dpr in the index; cached per file.</summary>
+    /// plus the uses of every .dpr in the index; cached per file. FP170: for a conditional library
+    /// copy, its own unit name in place of the .dpr uses -- a library unit sees only its own uses
+    /// clause and itself, whatever the program lists.</summary>
     /// <param name="AFileId">The referencing file.</param>
     /// <returns>The names, lower-cased.</returns>
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
@@ -6769,6 +6771,28 @@ var
     end;
   end;
 
+  { No candidate is in scope: the one global definition (plus its forward, 149-RB1) is a guess by name. FP170 K4:
+    never a type declared in the IMPLEMENTATION section of another unit -- no other unit can see it (ESysInfo's
+    private TOSVersionInfoExW) -- and never when a LIBRARY unit this file uses declares the name: that one is
+    what the text names (dxCore's TOSVersionInfoExW is Winapi.Windows'), so the site stays unbound here. }
+  function GlobalFallback(ACands: TList<TSymbol>; const AQual: string; ASiteGeneric: Boolean): Int64;
+  var
+    Vis: TList<TSymbol>;
+  begin
+    Result:= 0;
+    Vis   := TList<TSymbol>.Create;
+    try
+      for var C: TSymbol in ACands do
+        if not SameText(SymbolById(C.Id).Section, 'implementation') then Vis.Add(C);
+      if Vis.Count = 0 then Exit;
+      var SiteGen: Integer:= if ASiteGeneric then 1 else if AGenericHead then -1 else 0;
+      if FOracle.BindTypeName(N, SiteGen, FileUsesUnits(ADeclFileId), nil, AQual) <> '' then Exit;
+      Result:= if Vis.Count = 1 then Vis[0].Id else FullDeclOverForward(Vis, ADeclFileId, False, ASiteGeneric);
+    finally
+      Vis.Free;
+    end;
+  end;
+
 begin
   var PfMark: Int64:= ProfBegin(cpsResolveTypeNameToSymbol); { 151 PF: DRAGLINT_PROFILE_CALLS }
   try
@@ -6833,10 +6857,8 @@ begin
   //   exactly one in-scope candidate, OR (none in scope) a single global def.
   if InScopeCount = 1 then
     Result:= Cands[InScopeIdx].Id
-  else if (InScopeCount = 0) and (Cands.Count = 1) then
-    Result:= Cands[0].Id
   else if InScopeCount = 0 then
-    Result:= FullDeclOverForward(Cands, ADeclFileId, False, LtPos > 0) // 149-RB1: one global def plus its forward
+    Result:= GlobalFallback(Cands, Qual, LtPos > 0)
   else
   begin
     Result:= FullDeclOverForward(Cands, ADeclFileId, True, LtPos > 0); // 149-RB1: a forward is not a second type
@@ -15374,7 +15396,9 @@ end;
 function TCallResolver.FileOwnUses(AFileId: Int64): TArray<string>;
 begin
   var AllUses: TArray<string>:= FileUsesUnits(AFileId); // loads FDprUses first
-  Result:= Copy(AllUses, Length(FDprUses), MaxInt);
+  { FP170 C3: a copy's list starts with its own unit name, not with the .dpr uses }
+  var Skip: Integer:= if FCopyFiles.ContainsKey(AFileId) then 1 else Length(FDprUses);
+  Result:= Copy(AllUses, Skip, MaxInt);
 end;
 
 function TCallResolver.FileUsesUnits(AFileId: Int64): TArray<string>;
@@ -15392,7 +15416,13 @@ begin
         FOracle.Namespaces:= FOracle.Namespaces + ProjectNamespaces(Id);
       end;
   end;
-  Result:= FDprUses;
+  { FP170 C3: a conditional library copy sees its own declarations and its own uses clause, never the program's
+    .dpr uses -- else its bindings changed with the project (System.SysUtils's S.Length / S.Chars bound
+    TStringHelper only where the .dpr itself named System.SysUtils: 114 edges, Shop vs CircularDemo). }
+  if FCopyFiles.ContainsKey(AFileId) then
+    Result:= [LowerCase(ChangeFileExt(ExtractFileName(FStore.GetFilePath(AFileId)), ''))]
+  else
+    Result:= FDprUses;
   for var U: TUnitUse in FStore.GetUnitUsesForFile(AFileId) do Result:= Result + [LowerCase(U.UnitName)];
   FFileUses.Add(AFileId, Result);
   finally
