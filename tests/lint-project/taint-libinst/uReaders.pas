@@ -16,10 +16,41 @@ type
     procedure Consume;
   end;
 
+  TCache = class
+  public
+    FText: TLibText;
+    procedure Fill;
+  end;
+
+  TUser = class
+  private
+    FCache: TCache;
+  public
+    procedure Use;
+  end;
+
+  TBoxA = class
+  private
+    FText: TLibText;
+  public
+    procedure Fill;
+  end;
+
+  TBoxB = class
+  private
+    FText: TLibText;
+  public
+    procedure Show;
+  end;
+
 procedure ReadUnrelated;
 procedure ReadSameRoutine;
 procedure ReadPassedOn;
 procedure ReadSiblings;
+procedure FillCache;
+procedure ReadCache;
+procedure FillOther;
+procedure ReadOther;
 
 implementation
 
@@ -28,6 +59,8 @@ uses
 
 var
   GText: TLibText;
+  GCache: TLibText;
+  GOther: TLibText;
 
 function ManifestText: TLibText;
 begin
@@ -97,6 +130,61 @@ end;
 procedure THolder.Consume;
 begin
   TFile.ReadAllBytes(FText.Value); { HOLDER }
+end;
+
+{ A library object held in a unit variable is the SAME object for every routine: FillCache and ReadCache share no
+  caller, yet ReadCache reads what FillCache stored. }
+procedure FillCache;
+var
+  S: string;
+begin
+  ReadLn(S);
+  GCache:= TLibText.Create(S);
+end;
+
+procedure ReadCache;
+begin
+  TFile.ReadAllBytes(GCache.Value); { GLOBAL }
+end;
+
+{ Negative control: a held object no writer of the password touches. }
+procedure FillOther;
+begin
+  GOther:= TLibText.Create('other.json');
+end;
+
+procedure ReadOther;
+begin
+  TFile.ReadAllBytes(GOther.Value); { OTHERGLOBAL }
+end;
+
+{ A library object held in a field of a project class, read through another project object's field. }
+procedure TCache.Fill;
+var
+  S: string;
+begin
+  ReadLn(S);
+  FText:= TLibText.Create(S);
+end;
+
+procedure TUser.Use;
+begin
+  TFile.ReadAllBytes(FCache.FText.Value); { FIELDCHAIN }
+end;
+
+{ Negative control: TBoxA and TBoxB are unrelated classes whose fields share a NAME only; the password stored in a
+  TBoxA never reaches what a TBoxB holds. }
+procedure TBoxA.Fill;
+var
+  S: string;
+begin
+  ReadLn(S);
+  FText:= TLibText.Create(S);
+end;
+
+procedure TBoxB.Show;
+begin
+  TFile.ReadAllBytes(FText.Value); { SAMENAME }
 end;
 
 end.
