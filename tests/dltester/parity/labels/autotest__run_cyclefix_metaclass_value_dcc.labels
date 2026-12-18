@@ -1,0 +1,14 @@
+m0.1 the untouched fixture builds	static+runtime	1	
+m0.2 it prints [mv] TMvJob	static+runtime	1	
+m1 cycles finds mvjob <-> mvapp	static+runtime	1	
+m2.1 the plan cuts mvapp -> mvjob by metaclass hand-over	static+runtime	1	
+m2.2 the leaf declares MvJobClass: TPersistentClass and uses System.Classes	static+runtime	1	
+m3.1 --fix --apply: exit 0 (the dcc gate passed)	static+runtime	1	
+m3.2 MvApp passes MvJobClass and no longer uses MvJob	static+runtime	1	
+m3.3 the applied copy builds (independent msbuild)	static+runtime	1	
+m3.4 stdout byte-identical to the untouched build	static+runtime	1	
+m3.5 no cycle after a re-index	static+runtime	1	
+pc1a it still compiles	static+runtime	1	
+pc1b its stdout DIFFERS (the compare has teeth)	static+runtime	1	
+k1 without the value use the plan cuts an edge and names no MvApp.pas:20 refusal	static+runtime	1	
+k2 the value passed in MvApp's initialization: refused init-order, no metaclass hand-over	static+runtime	1	

@@ -1,0 +1,9 @@
+1a the untouched copy builds for Win32	static+runtime	1	
+1b its exe is a 32-bit PE (machine 0x014C)	static+runtime	1	
+pc2 a Win64 build is NOT machine 0x014C	static+runtime	1	
+<*> dry run --platform <*> echoes platform=<*>	static+runtime	2	
+3 cycles --fix --apply --platform win32 exits 0	static+runtime	1	
+3b the apply really edited source (>= 1 .pas differs from the untouched copy; else step 5 is vacuous)	static+runtime	1	
+4 the followed copy builds for Win32 (BUILD_EXITCODE=0, no error E / fatal F)	static+runtime	1	
+4b it is a 32-bit PE	static+runtime	1	
+5 its stdout is byte-identical to the untouched Win32 build's	static+runtime	1	

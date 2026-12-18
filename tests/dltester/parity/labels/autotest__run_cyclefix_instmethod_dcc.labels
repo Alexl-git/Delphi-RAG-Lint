@@ -1,0 +1,9 @@
+0 the untouched copy builds	static+runtime	1	
+1 the untouched program runs the DESCENDANT Reset and the override GetNamePath	static+runtime	1	
+2 planned (exit 0) by member hand-over, the methods carried	static+runtime	1	
+3 the follower applies cycle 1 (exit 0)	static+runtime	1	
+4 the cycle is gone after a re-index	static+runtime	1	
+5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	static+runtime	1	
+6 its stdout is byte-identical to the untouched build's (the override still runs)	static+runtime	1	
+pc0 the interface line was removed	static+runtime	1	
+pc1 it does NOT compile (the build check has teeth; Reset binds through the interface)	static+runtime	1	

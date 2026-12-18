@@ -1,0 +1,51 @@
+h0 control: --plan --no-hub-surface prints no R3 block, the planner's own plan	static+runtime	1	
+h0b default: --plan asks R3 first -- the hub group gets R3 in place of Part A, and the way back is named (RED on 1.50.0: the planner's plan)	static+runtime	1	
+h1.1 exit 0	static+runtime	1	
+h1.2 the R3 block names the surface	static+runtime	1	
+h1.3 IHubMainHub in the new unit HubMain.Hub, global HubMainHub	static+runtime	1	
+h1.4 4 members: Log read-only, Counter read/write, Note + Ready methods	static+runtime	1	
+h1.5 3 spokes rewritten, 0 refused	static+runtime	1	
+h1.6 3 edges cut	static+runtime	1	
+h1.7 prediction: the group breaks	static+runtime	1	
+h1.8 the interface text: property Log read-only, Counter read/write, Note with its default	static+runtime	1	
+a0 control: no bare use -> no AsForm on the surface, no P4 line	static+runtime	1	
+h1.9 dry run: nothing written	static+runtime	1	
+h2.0 untouched copy builds	static+runtime	1	
+h2.1 --apply: exit 0, written	static+runtime	1	
+h2.2 the applied copy builds (independent msbuild)	static+runtime	1	
+h2.3 stdout is byte-identical to the untouched build	static+runtime	1	
+h2.4 HubSpokeB: receivers rewritten, comment and string literal untouched, uses HubMain.Hub only	static+runtime	1	
+h2.5 HubSpokeC: a lower-case receiver is rewritten too	static+runtime	1	
+h2.8 HubSpokeA: Inc / Dec on an Integer field become assignments through the surface	static+runtime	1	
+h2.6 HubMain: heritage, interface uses, hand-over	static+runtime	1	
+h2.7 backups written	static+runtime	1	
+h3 no cycle after a re-index	static+runtime	1	
+a1 P4: Assigned(HubMainForm) -> Assigned(HubMainHub), 3 rewritten, the group breaks (RED on 1.48.0: bare-use)	static+runtime	1	
+n1 with HubMainForm do refuses that spoke (with-member), 2 others rewritten, the group stays	static+runtime	1	
+n1b FreeAndNil(HubMainForm): member-write, passed by reference	static+runtime	1	
+a2.1 P4: 2 bare values through HubMainHubAsForm, AsForm: TComponent on the surface, the group breaks (RED on 1.48.0: bare-use)	static+runtime	1	
+a2.2 --apply with the bare uses: both copies build, stdout byte-identical (owner THubMain)	static+runtime	1	
+a2.3 spoke C: Assigned(HubMainHub), HubMainHubAsForm twice, uses HubMain.Hub only; HubMain implements HubGetAsForm	static+runtime	1	
+a2.4 no cycle after a re-index	static+runtime	1	
+n2 a write to a designer field: member-write	static+runtime	1	
+n3 Inc(HubMainForm.Mark) on a Char: member-write, var parameter	static+runtime	1	
+p1 a spoke calling a hub routine: HubStamp inverted (R1), 3 cut, the group breaks (RED on 1.48.0: kept by HubStamp)	static+runtime	1	
+p2.1 --apply with the routine: exit 0, untouched + applied copies build	static+runtime	1	
+p2.2 stdout byte-identical, the stamp still printed through the pointer	static+runtime	1	
+p2.3 spoke C calls the pointer and uses HubMain.Hub only; HubMain assigns it in initialization	static+runtime	1	
+p2.4 no cycle after a re-index	static+runtime	1	
+p3 control: a call from the spoke's initialization keeps the edge (init-order), the group stays	static+runtime	1	
+p4 control: a routine whose signature names a class of the cycle is refused signature-in-cycle and keeps its spoke's edge	static+runtime	1	
+n5 an ancestor member (Tag): refused member-unsupported, only spoke A refused	static+runtime	1	
+p5 with the library: TComponent.Tag (property, rw) and HasParent (method) are on the surface, 0 refused (RED on 1.48.0: member-unsupported)	static+runtime	1	
+p6 --apply with the ancestor members: both copies build, stdout byte-identical	static+runtime	1	
+n6 a two-unit knot: not-hub-shaped (2 hubs), exit 1, nothing written	static+runtime	1	
+q1 --plan --hub-surface: the playbook header, the P1 hub block and R3 for the hub group, no Part A for it (RED on 1.48.0: R3 only, no playbook)	static+runtime	1	
+q2 control: a knot R3 refuses gets the note and the planner's own plan	static+runtime	1	
+q3 --causes --format json --hub-surface: the fix object is R3's (part r3, available, 3 cut edges, its commands) (RED on 1.48.0: exit 2)	static+runtime	1	
+q4 control: without --hub-surface the fix object is the planner's (default unchanged)	static+runtime	1	
+q5 --format json --hub-surface without --causes: exit 2	static+runtime	1	
+d1 default, a knot R3 refuses: no note, byte-identical to --no-hub-surface (its Fix it commands minus the flag)	static+runtime	1	
+d2 default, a hub group R3 plans but cannot break (control: --hub-surface shows "the group stays"): the planner's plan, byte-identical to --no-hub-surface (its Fix it commands minus the flag)	static+runtime	1	
+d3 --hub-surface with --no-hub-surface: exit 2	static+runtime	1	
+d4 --plan --apply without --hub-surface writes nothing	static+runtime	1	

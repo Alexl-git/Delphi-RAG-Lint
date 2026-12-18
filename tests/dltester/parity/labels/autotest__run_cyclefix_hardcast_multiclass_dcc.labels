@@ -1,0 +1,9 @@
+<*>.0 the untouched copy builds, its stdout shows the case ran	static+runtime	3	
+<*>.1 planned by member hand-over, interfaces <*>, no refusal	static+runtime	3	
+<*>.2 --fix --apply: exit 0, no refusal	static+runtime	3	
+<*>.3 the applied copy builds (independent msbuild); stdout + stderr byte-identical	static+runtime	3	
+<*>.4 the consumer code names no class of the edge	static+runtime	3	
+<*>.5 no cycle after a re-index	static+runtime	3	
+n1 a hard cast with no member after it still refuses (type-cast), nothing planned	static+runtime	1	
+pc1a the applied copy holds an Aux Note getter	static+runtime	1	
+pc1b the broken getter builds and its stdout DIFFERS	static+runtime	1	

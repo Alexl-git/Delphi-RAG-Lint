@@ -1,0 +1,17 @@
+<*> indexed	static+runtime	7	
+<*> d1 no unresolved-edge refusal	static+runtime	3	
+<*> d2 no refusal at all	static+runtime	3	
+<*> d3 the plan says: <*>	static+runtime	3	
+<*> d4 the untouched copy builds	static+runtime	3	
+<*> d5 the follower applies cycle 1 (exit 0)	static+runtime	3	
+<*> d6 Alpha's interface uses no longer names Beta	static+runtime	3	
+<*> d7 Alpha's implementation uses Beta: <*>	static+runtime	3	
+<*> d8 an implementation-only group remains	static+runtime	2	
+<*> d8 no group remains	static+runtime	1	
+<*> d9 the followed copy builds	static+runtime	3	
+<*> d10 it prints what the untouched copy prints	static+runtime	3	
+code ctl the {BAD} marker is in Alpha.pas	static+runtime	1	
+code ctl the index records no use of BetaLimit in Alpha.pas	static+runtime	1	
+code r1 alpha -> beta is refused unresolved-edge	static+runtime	1	
+code r2 the refusal names BetaLimit	static+runtime	1	
+code r3 the refusal names line <*>	static+runtime	1	

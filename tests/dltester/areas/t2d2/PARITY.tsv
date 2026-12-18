@@ -1,0 +1,4 @@
+autotest__run_cyclefix_pp_regions_identity	t-<*> the table path ran (stderr names pp_regions for GuA.pas)	TDLT2d2CyclefixPpRegionsIdentityTest.T2d2CyclefixPpRegionsIdentityCheck	exe	check-for-check
+autotest__run_cyclefix_pp_regions_identity	s-<*> control: DRAGLINT_CYCLES_PP=scan takes the brace scan	TDLT2d2CyclefixPpRegionsIdentityTest.T2d2CyclefixPpRegionsIdentityCheck	exe	check-for-check
+autotest__run_cyclefix_pp_regions_identity	i-<*> plan stdout byte-identical: default (table) == scan	TDLT2d2CyclefixPpRegionsIdentityTest.T2d2CyclefixPpRegionsIdentityCheck	exe	check-for-check
+autotest__run_cyclefix_pp_regions_identity	o-<*> the default run prints no trace (stderr names no path)	TDLT2d2CyclefixPpRegionsIdentityTest.T2d2CyclefixPpRegionsIdentityCheck	exe	check-for-check

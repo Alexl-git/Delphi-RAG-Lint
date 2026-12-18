@@ -332,9 +332,9 @@ begin
   { builds of other sessions do not take the semaphore: wait (bounded) while the machine already runs T4E_MAX_DCC }
   while (MachineDccCount >= T4E_MAX_DCC) and (Watch.ElapsedMilliseconds < GateWaitMs) do
     Sleep(COUNT_POLL_MS);
-  if MachineDccCount >= T4E_MAX_DCC then
+  if (Watch.ElapsedMilliseconds >= GateWaitMs) and (MachineDccCount >= T4E_MAX_DCC) then
   begin
-    { still saturated at the end of the budget: a NAMED failure, never an unbounded proceed-or-sit (the t4e10 hang sat here at 0 CPU) }
+    { still saturated at the end of the budget (TESTCONVAI 2026-12-18: the budget test is part of the condition -- the wait loop above ends as soon as the count drops under the limit, and a second unconditional count read raised "after the budget" at once whenever another lane started a dcc in that instant) : a NAMED failure, never an unbounded proceed-or-sit (the t4e10 hang sat here at 0 CPU) }
     ReleaseSemaphore(Sem, 1, nil);
     CloseHandle(Sem);
     if Mutex <> 0 then

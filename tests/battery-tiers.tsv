@@ -155,18 +155,6 @@ tests/autotest/run_cyclefix_ctorw4_default_dcc.ps1	weekly	rule realdb: needs a r
 tests/autotest/run_cyclefix_ctorwide_dcc.ps1	weekly	rule realdb: needs a real project or library DB	94.9
 tests/autotest/run_cyclefix_cyc_string_literal.ps1	weekly	rule realdb: needs a real project or library DB	41.5
 tests/autotest/run_cyclefix_dryrun.ps1	weekly	rule realdb: needs a real project or library DB	22.9
-tests/autotest/run_cyclefix_hardcast_multiclass_dcc.ps1	weekly	rule realdb: needs a real project or library DB	71.8
-tests/autotest/run_cyclefix_hubsurface_dcc.ps1	weekly	rule realdb: needs a real project or library DB	61.7
-tests/autotest/run_cyclefix_include_aware.ps1	release	default: fast (14.0 s)	14.0
-tests/autotest/run_cyclefix_include_refuse.ps1	release	default: fast (7.1 s)	7.1
-tests/autotest/run_cyclefix_initorder_proof_dcc.ps1	weekly	rule slow: 38.1 s >= 20 s	38.1
-tests/autotest/run_cyclefix_instmethod_dcc.ps1	weekly	rule realdb: needs a real project or library DB	25.5
-tests/autotest/run_cyclefix_intfmovedown.ps1	weekly	rule slow: 38.0 s >= 20 s	38.0
-tests/autotest/run_cyclefix_metaclass_value_dcc.ps1	weekly	rule realdb: needs a real project or library DB	21.6
-tests/autotest/run_cyclefix_part_all.ps1	weekly	rule realdb: needs a real project or library DB	73.5
-tests/autotest/run_cyclefix_pp_regions_identity.ps1	weekly	rule slow: 24.5 s >= 20 s	24.5
-tests/autotest/run_cyclefix_progress.ps1	weekly	rule slow: 24.7 s >= 20 s	24.7
-tests/autotest/run_cyclefix_r1_dcc_win32.ps1	release	default: fast (13.7 s)	13.7
 tests/autotest/run_cyclefix_w6_more.ps1	weekly	rule realdb: needs a real project or library DB	147.4
 tests/autotest/run_dbresolver_probe.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_default_engine_fallback_guard.ps1	release	default: fast (8.0 s)	8.0
