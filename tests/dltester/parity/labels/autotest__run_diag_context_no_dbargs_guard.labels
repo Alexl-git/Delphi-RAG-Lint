@@ -1,0 +1,4 @@
+found the TDragLintDiagContext record	static+runtime	1	
+TDragLintDiagContext declares no DbArgs field	static+runtime	1	
+no unit reads or writes Ctx.DbArgs	static+runtime	1	
+POSITIVE CONTROL: TDragLintCompletionContext still declares DbArgs (regex can see one)	static+runtime	1	

@@ -1,0 +1,14 @@
+index exits 0	static+runtime	1	
+precondition: TAliasHop is indexed as kind='type' (a type alias, not a class)	static+runtime	1	
+precondition: the alias row owns a type_ancestors edge to TAliasRoot	static+runtime	1	
+precondition: TAliasChild's edge names the ALIAS	static+runtime	1	
+precondition: the strong alias owns NO heritage row (documented parser scope)	static+runtime	1	
+exit 0 (descendants found)	static+runtime	1	
+P (positive control): TDirectChild is listed	static+runtime	1	
+CASE A: TAliasChild is listed (the hop THROUGH the alias)	static+runtime	1	
+CASE A: TAliasLeaf is listed (everything below the hop)	static+runtime	1	
+N1: TAliasHop is NOT listed (an alias is not a class)	static+runtime	1	
+N2: TStrongHop is NOT listed	static+runtime	1	
+A2: TAliasChild --of TAliasBase is True (already true pre-fix; see the header for why not TAliasRoot)	static+runtime	1	
+A2: ...and descendants lists TAliasChild (the half that was RED)	static+runtime	1	
+A3: TAliasChild --of TAliasRoot (the alias TARGET) is True -- the two verbs agree at the SAME root	static+runtime	1	

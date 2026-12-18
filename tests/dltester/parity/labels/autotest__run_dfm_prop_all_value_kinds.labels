@@ -1,0 +1,9 @@
+index exits 0	static+runtime	1	
+number 'Left = 8' is findable by its value	static+runtime	1	
+boolean 'False' is findable	static+runtime	1	
+identifier 'clZzTestColor' is findable	static+runtime	1	
+set 'akZzLeft' is findable	static+runtime	1	
+string 'ZzCaptionText' is still findable	static+runtime	1	
+binary_blob hex is NOT in the text index	static+runtime	1	
+the HEAD of a long set is still findable (truncated, not dropped)	static+runtime	1	
+the TAIL past the 256-char cap is absent	static+runtime	1	

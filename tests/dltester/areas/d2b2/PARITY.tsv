@@ -108,3 +108,56 @@ autotest__run_doc_drift_order_insensitive	CONTROL a DROPPED entry IS drift	TDLD2
 autotest__run_doc_drift_order_insensitive	CONTROL an INVENTED extra entry IS drift	TDLD2b2DocDriftOrderInsensitiveTest.ControlExtraIsDrift	exe	check-for-check
 autotest__run_doc_drift_order_insensitive	CONTROL a DUPLICATED inbound label IS drift (byte-compare fallback)	TDLD2b2DocDriftOrderInsensitiveTest.ControlDuplicatedLabelIsDrift	exe	check-for-check
 autotest__run_doc_drift_order_insensitive	CONTROL a tampered NON-inbound line IS still drift	TDLD2b2DocDriftOrderInsensitiveTest.ControlTamperedResidualIsDrift	exe	check-for-check
+autotest__run_directives_in_index	index exits 0	TDLD2b2DirectivesInIndexTest.IndexExitsZero	exe	check-for-check
+autotest__run_directives_in_index	<*> -> '<*>'	TDLD2b2DirectivesInIndexTest.DirectivesOf	exe	check-for-check
+autotest__run_directives_in_index	MWrapped -> 'virtual' (read from the AST, not the declaration line)	TDLD2b2DirectivesInIndexTest.DirectivesOf	exe	check-for-check
+autotest__run_directives_in_index	<*> has a 'directives' FIELD at all	TDLD2b2DirectivesInIndexTest.PlainHasField	exe	check-for-check
+autotest__run_directives_in_index	<*> directives is EMPTY, not null	TDLD2b2DirectivesInIndexTest.PlainHasField	exe	check-for-check
+autotest__run_directives_in_index	<*> has a 'directives' FIELD at all	TDLD2b2DirectivesInIndexTest.PlainIsEmpty	exe	check-for-check
+autotest__run_directives_in_index	<*> directives is EMPTY, not null	TDLD2b2DirectivesInIndexTest.PlainIsEmpty	exe	check-for-check
+autotest__run_directives_in_index	<*> modifiers is still exactly 'public'	TDLD2b2DirectivesInIndexTest.ModifiersUnchanged	exe	check-for-check
+autotest__run_directives_in_index	MMessage keeps its mirrored ' message' in modifiers (DeadCodeChecks depends on it)	TDLD2b2DirectivesInIndexTest.MessageKeepsMirroredModifier	exe	check-for-check
+autotest__run_directives_in_index	<*> has an 'is_virtual' field	TDLD2b2DirectivesInIndexTest.IsVirtualFieldPresent	exe	check-for-check
+autotest__run_directives_in_index	<*> is_virtual = <*>	TDLD2b2DirectivesInIndexTest.IsVirtualFieldPresent	exe	check-for-check
+autotest__run_directives_in_index	<*> has an 'is_virtual' field	TDLD2b2DirectivesInIndexTest.IsVirtualValue	exe	check-for-check
+autotest__run_directives_in_index	<*> is_virtual = <*>	TDLD2b2DirectivesInIndexTest.IsVirtualValue	exe	check-for-check
+autotest__run_directives_in_index	<*> is indexed	TDLD2b2DirectivesInIndexTest.IndexExitsZero	exe	skip-arm
+autotest__run_doc_apply_keeps_unseen_entries	setup: wide (folder) index built	TDLD2b2DocApplyKeepsUnseenEntriesTest.SetupWideIndex	exe	check-for-check
+autotest__run_doc_apply_keeps_unseen_entries	setup: prod (closure) index built	TDLD2b2DocApplyKeepsUnseenEntriesTest.SetupProdIndex	exe	check-for-check
+autotest__run_doc_apply_keeps_unseen_entries	setup: the closure DB does NOT hold the test unit	TDLD2b2DocApplyKeepsUnseenEntriesTest.SetupClosureLacksTests	exe	check-for-check
+autotest__run_doc_apply_keeps_unseen_entries	setup: fact blocks written from the WIDE db	TDLD2b2DocApplyKeepsUnseenEntriesTest.SetupBlocksWritten	exe	check-for-check
+autotest__run_doc_apply_keeps_unseen_entries	setup: Ping's block has an IN-CLOSURE caller (non-empty render)	TDLD2b2DocApplyKeepsUnseenEntriesTest.SetupPingHasInClosureCaller	exe	check-for-check
+autotest__run_doc_apply_keeps_unseen_entries	setup: Ping's block names TWO test callers	TDLD2b2DocApplyKeepsUnseenEntriesTest.SetupPingTwoTestCallers	exe	check-for-check
+autotest__run_doc_apply_keeps_unseen_entries	setup: Ping's block carries an engine-written Covered by:	TDLD2b2DocApplyKeepsUnseenEntriesTest.SetupPingCoveredBy	exe	check-for-check
+autotest__run_doc_apply_keeps_unseen_entries	setup: OnlyTestedDoc keeps its hand summary beside the block	TDLD2b2DocApplyKeepsUnseenEntriesTest.SetupHandSummaryBesideBlock	exe	check-for-check
+autotest__run_doc_apply_keeps_unseen_entries	setup: the ghost landed in Ping's own block	TDLD2b2DocApplyKeepsUnseenEntriesTest.SetupGhostLanded	exe	check-for-check
+autotest__run_doc_apply_keeps_unseen_entries	setup: closure DB reindexed after the edits	TDLD2b2DocApplyKeepsUnseenEntriesTest.SetupClosureReindexed	exe	check-for-check
+autotest__run_doc_apply_keeps_unseen_entries	CASE-UNIT document --unit --apply ran from the closure db	TDLD2b2DocApplyKeepsUnseenEntriesTest.UnitApplyRan	exe	check-for-check
+autotest__run_doc_apply_keeps_unseen_entries	CASE-UNIT the in-scope ghost was removed (the regeneration ran)	TDLD2b2DocApplyKeepsUnseenEntriesTest.UnitGhostRemoved	exe	check-for-check
+autotest__run_doc_apply_keeps_unseen_entries	CASE-UNIT the in-closure caller survived	TDLD2b2DocApplyKeepsUnseenEntriesTest.UnitInClosureCallerSurvived	exe	check-for-check
+autotest__run_doc_apply_keeps_unseen_entries	CASE-UNIT every Test.* entry survived in Ping's block	TDLD2b2DocApplyKeepsUnseenEntriesTest.UnitTestEntriesSurvived	exe	check-for-check
+autotest__run_doc_apply_keeps_unseen_entries	CASE-UNIT Covered by: survived in Ping's block	TDLD2b2DocApplyKeepsUnseenEntriesTest.UnitCoveredBySurvived	exe	check-for-check
+autotest__run_doc_apply_keeps_unseen_entries	CASE-UNIT the file is still 7-bit ASCII with CRLF	TDLD2b2DocApplyKeepsUnseenEntriesTest.UnitStillAsciiCrlf	exe	check-for-check
+autotest__run_doc_apply_keeps_unseen_entries	CASE-SUMMARY the hand summary is still there	TDLD2b2DocApplyKeepsUnseenEntriesTest.SummaryHandTextKept	exe	check-for-check
+autotest__run_doc_apply_keeps_unseen_entries	CASE-SUMMARY the test caller this index cannot see is still there	TDLD2b2DocApplyKeepsUnseenEntriesTest.SummaryTestCallerKept	exe	check-for-check
+autotest__run_doc_apply_keeps_unseen_entries	CASE-SUMMARY Covered by: is still there	TDLD2b2DocApplyKeepsUnseenEntriesTest.SummaryCoveredByKept	exe	check-for-check
+autotest__run_doc_apply_keeps_unseen_entries	CASE-FIXED doc-drift reports nothing on the applied file	TDLD2b2DocApplyKeepsUnseenEntriesTest.FixedDocDriftQuiet	exe	check-for-check
+autotest__run_doc_apply_keeps_unseen_entries	CASE-FIXED a second document --apply is byte-identical	TDLD2b2DocApplyKeepsUnseenEntriesTest.FixedSecondApplyIdentical	exe	check-for-check
+autotest__run_doc_apply_never_deletes_code	C1 the run reports edits applied	TDLD2b2DocApplyNeverDeletesCodeTest.C1ReportsEdits	exe	check-for-check
+autotest__run_doc_apply_never_deletes_code	C1 it really wrote managed blocks	TDLD2b2DocApplyNeverDeletesCodeTest.C1WroteManagedBlocks	exe	check-for-check
+autotest__run_doc_apply_never_deletes_code	C1 every non-/// line survived unchanged	TDLD2b2DocApplyNeverDeletesCodeTest.C1CodeUnchanged	exe	check-for-check
+autotest__run_doc_apply_never_deletes_code	P1 the run exits NON-ZERO	TDLD2b2DocApplyNeverDeletesCodeTest.P1ExitsNonZero	exe	check-for-check
+autotest__run_doc_apply_never_deletes_code	P1 it refuses, naming the refusal	TDLD2b2DocApplyNeverDeletesCodeTest.P1Refuses	exe	check-for-check
+autotest__run_doc_apply_never_deletes_code	P2 the message names the file	TDLD2b2DocApplyNeverDeletesCodeTest.P2NamesFile	exe	check-for-check
+autotest__run_doc_apply_never_deletes_code	N1 the file is restored BYTE-for-byte	TDLD2b2DocApplyNeverDeletesCodeTest.N1BytesRestored	exe	check-for-check
+autotest__run_doc_apply_never_deletes_code	N1 control: the armed file really had the declarations	TDLD2b2DocApplyNeverDeletesCodeTest.N1ControlDeclarations	exe	check-for-check
+autotest__run_doc_apply_never_deletes_code	R control: the fixture really carries a lone CR	TDLD2b2DocApplyNeverDeletesCodeTest.RControlLoneCr	exe	check-for-check
+autotest__run_doc_apply_never_deletes_code	R control: the fixture has 3 packed declarations	TDLD2b2DocApplyNeverDeletesCodeTest.RControlThreeDecls	exe	check-for-check
+autotest__run_doc_apply_never_deletes_code	R NO DECLARATION IS LOST	TDLD2b2DocApplyNeverDeletesCodeTest.RNoDeclarationLost	exe	check-for-check
+autotest__run_doc_apply_never_deletes_code	R either refused cleanly, or applied without touching code	TDLD2b2DocApplyNeverDeletesCodeTest.REitherRefusedOrClean	exe	check-for-check
+autotest__run_doc_apply_never_deletes_code	R2 the lone-CR unit documents SUCCESSFULLY (scanner counts CR as a line)	TDLD2b2DocApplyNeverDeletesCodeTest.R2DocumentsSuccessfully	exe	check-for-check
+autotest__run_doc_apply_never_deletes_code	R2 and it actually wrote managed blocks	TDLD2b2DocApplyNeverDeletesCodeTest.R2WroteManagedBlocks	exe	check-for-check
+autotest__run_diag_context_no_dbargs_guard	found the TDragLintDiagContext record	TDLD2b2DiagContextNoDbargsGuardTest.FoundDiagRecord	exe	check-for-check
+autotest__run_diag_context_no_dbargs_guard	TDragLintDiagContext declares no DbArgs field	TDLD2b2DiagContextNoDbargsGuardTest.DiagHasNoDbArgs	exe	check-for-check
+autotest__run_diag_context_no_dbargs_guard	no unit reads or writes Ctx.DbArgs	TDLD2b2DiagContextNoDbargsGuardTest.NoUnitUsesCtxDbArgs	exe	check-for-check
+autotest__run_diag_context_no_dbargs_guard	POSITIVE CONTROL: TDragLintCompletionContext still declares DbArgs (regex can see one)	TDLD2b2DiagContextNoDbargsGuardTest.ControlCompletionHasDbArgs	exe	check-for-check
