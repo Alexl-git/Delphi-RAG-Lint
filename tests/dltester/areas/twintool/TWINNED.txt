@@ -1,0 +1,4 @@
+run_v154_PARAMMODES.ps1 -> DLT.TwinTool.V154ParamModes   (42 tests, 1:1: the program's 42 checks ported verbatim, one test case per [PASS] line) DELETED 1.70.1 TWINTOOL (exe-mode AGREE PASS/PASS, runner and twin 1.70.1 tree: both 42/0; RED: one flipped expectation fails exactly that case)
+run_v154_SQLTEXT.ps1 -> DLT.TwinTool.V154SqlText   (63 tests, 1:1: the program's 63 checks ported verbatim, one test case per [PASS] line) DELETED 1.70.1 TWINTOOL (exe-mode AGREE PASS/PASS, runner and twin 1.70.1 tree: both 63/0; RED: one flipped expectation fails exactly that case)
+RUNNER-RED: none.
+UNTWINNED: none.

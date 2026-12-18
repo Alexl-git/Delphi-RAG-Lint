@@ -36,8 +36,9 @@ DLBattery.exe --match-parity <area> [--repo <dir>] [--labels <dir>] [--out <dir>
 
 * `--harvest-labels` writes `<key>.labels` for every `tests\**\run_*.ps1` (default out:
   `tests\dltester\parity\labels`): static labels (`Check '..'` / `Check ".."` with `<*>` placeholders,
-  `Assert-*` / `Expect-*`) united with the `[PASS]` / `PASS` lines of the seed logs (`*.ps1.log`; the
-  richest log wins). Columns: `label, source, multiplicity, flags` (`SKIP-ARM ..`, `SEED-FAIL`).
+  `Assert-*` / `Expect-*`) united with the `[PASS]` / `PASS` / plain `ok` lines of the seed logs (`*.ps1.log`; the
+  richest log wins; a nameless `[PASS]` counts as `(unnamed)`). A runner with no label at all whose log ends in a bare
+  `PASS` / `FAIL` (it only builds and runs a .dpr) counts that verdict as ONE check, `runner exit code 0`. Columns: `label, source, multiplicity, flags` (`SKIP-ARM ..`, `SEED-FAIL`).
 * `--match-parity <area>` reads the area's `TWINNED.txt`, scores each label against the twin unit's
   `[Test]` methods (name, summary, body literals) and provider case literals, and writes `PARITY.tsv`
   (one-to-one, `note=auto <score>`) and `UNMATCHED.tsv` (for the owning lane). Default out: the area folder.

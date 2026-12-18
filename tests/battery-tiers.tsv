@@ -816,10 +816,8 @@ tests/autotest/run_v154_FLOW.ps1	weekly	rule lintall: lint-all with extra rules,
 tests/autotest/run_v154_FPBATCH2.ps1	release	default: fast (10.3 s)	10.3
 tests/autotest/run_v154_ormrules.ps1	release	default: fast (3.9 s)	3.9
 tests/autotest/run_v154_OWNFILTER.ps1	weekly	rule slow: 83.9 s >= 20 s	83.9
-tests/autotest/run_v154_PARAMMODES.ps1	release	default: fast (10.7 s)	10.7
 tests/autotest/run_v154_SCHEMA.ps1	weekly	rule slow: 42.3 s >= 20 s	42.3
 tests/autotest/run_v154_SQL.ps1	release	default: fast (13.4 s)	13.4
-tests/autotest/run_v154_SQLTEXT.ps1	release	default: fast (9.7 s)	9.7
 tests/autotest/run_v1541_CONSOLE.ps1	weekly	rule slow: 91.7 s >= 20 s	91.7
 tests/autotest/run_v1541_REPOBKMSG.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_v1541_UICALL.ps1	weekly	rule slow: 47.2 s >= 20 s	47.2

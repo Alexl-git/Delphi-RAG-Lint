@@ -1,0 +1,43 @@
+# autotest__run_v154_PARAMMODES	static+runtime labels; seed log: C:\TEMP\b170t\log\tests__autotest__run_v154_PARAMMODES.ps1.log
+(unnamed)	runtime	1	
+()	runtime	1	
+Boolean	runtime	1	
+(A: Integer)	runtime	1	
+(const A: string; var B: Integer; out C: TBytes): Boolean	runtime	1	
+( A, B: Integer; var C,D : string )	runtime	1	
+(const Source; var Dest; Count: NativeInt)	runtime	1	
+(const A: array of const; const B: TDictionary<string, TArray<Integer>>)	runtime	1	
+(A: Integer = 1; const S: string = 'a;b)('; B: Boolean = 1 < 2; C: Char = '''')	runtime	1	
+(const [Ref] A: TRec; [Ref] const B: TRec; [unsafe] var C: IFoo)	runtime	1	
+(var	runtime	1	
+(var &Type: Integer; const Variable: string; outer: Integer)	runtime	1	
+({ first; } A: Integer; (* x) *) var B: Integer)	runtime	1	
+(S: TSet = [a, b]; P: Pointer = nil)	runtime	1	
+(const A: Integer): TFunc<Integer, string>	runtime	1	
+refused: (A: Integer; var B /	runtime	1	
+refused: (A: Integer; var B ... /	runtime	1	
+refused: (A: Integer; var B ...) /	runtime	1	
+refused: (A: string = 'x) /	runtime	1	
+refused: (A: Integer {$IFDEF X}; var B: string{$ENDIF}) /	runtime	1	
+refused: (A: Integer (*$IFDEF X*); var B: string(*$ENDIF*)) /	runtime	1	
+refused: (A: Integer) / B (out)	runtime	1	
+refused: (A: Integer) / A (var)	runtime	1	
+refused: (const A: Integer) / A (out)	runtime	1	
+refused: (var A: Integer) / A (out)	runtime	1	
+known	runtime	1	
+four parameters	runtime	1	
+listed out	runtime	1	
+listed var, other case	runtime	1	
+BB is not B	runtime	1	
+const not listed	runtime	1	
+ByReference	runtime	1	
+typed	runtime	1	
+capped list is known	runtime	1	
+capped: shown = listed, the rest unknown	runtime	1	
+no facts: unknown; untyped	runtime	1	
+facts and no name: not listed	runtime	1	
+ModeAt	runtime	1	
+ModeAt out of range	runtime	1	
+IndexOf	runtime	1	
+routine symbol without a store	runtime	1	
+a property is refused	runtime	1	
