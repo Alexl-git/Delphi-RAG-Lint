@@ -802,3 +802,6 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_v168_HBLOGIN	e8ec05f98	PASS	PASS	exe
+autotest__run_v152_DOCPOL	e8ec05f98	PASS	PASS	exe
+autotest__run_v161_nits	e8ec05f98	PASS	PASS	exe

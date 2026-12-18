@@ -1,0 +1,2 @@
+run_v168_HBLOGIN.ps1 -> DLT.T170f.HbLogin   (check-for-check, labels in parity\labels\autotest__run_v168_HBLOGIN.labels) DELETED 1.70 TESTCONVF (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 21 of 21)
+run_v152_DOCPOL.ps1 -> DLT.T170f.DocPol   (check-for-check, labels in parity\labels\autotest__run_v152_DOCPOL.labels) KEPT 1.70 TESTCONVF (referenced by run_rule_fixture_positive_control.ps1; exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 8)
