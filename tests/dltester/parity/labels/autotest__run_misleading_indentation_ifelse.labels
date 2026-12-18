@@ -1,0 +1,4 @@
+C1 control: plain-if line 11 fires (rule is on)	static	1	SKIP-ARM not printed in the seed run
+E1 if..else dangling statement line 56 fires	static	1	SKIP-ARM not printed in the seed run
+E2 aligned statement after if..else line 61 is silent	static	1	SKIP-ARM not printed in the seed run
+E3 no other new hit (11,16,19,36,56 only)	static	1	SKIP-ARM not printed in the seed run

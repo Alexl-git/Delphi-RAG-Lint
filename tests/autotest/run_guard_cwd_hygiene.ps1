@@ -31,7 +31,6 @@ param(
   'run_marker_span.ps1',
   'run_marker_unused_optin_gated_rules.ps1',
   'run_marker_unused_unjudgeable_rules.ps1',
-  'run_missing_doc_impl_section.ps1',
   'run_pp_directives.ps1',
   'run_readonly_verbs.ps1',
   'run_shared_unit_scope.ps1',

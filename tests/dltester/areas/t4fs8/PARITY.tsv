@@ -267,3 +267,12 @@ autotest__run_index_never_downgrades_resolver	R5 exits non-zero	TDLT4fs8IndexNev
 autotest__run_index_never_downgrades_resolver	R5 names both versions	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
 autotest__run_index_never_downgrades_resolver	R5 file byte-identical	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
 autotest__run_index_never_downgrades_resolver	R5 stamp still the NEWER one	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
+autotest__run_menu_drift_guard	negative control: unseeded -> exit 0, missing=0 unregistered=0 moved=0	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
+autotest__run_menu_drift_guard	control 1: entry deleted -> exit 1, exactly one UNREGISTERED	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
+autotest__run_menu_drift_guard	control 2: caption changed -> exit 1, exactly one MISSING with renamed?	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
+autotest__run_menu_drift_guard	control 3: parent changed -> exit 1, exactly one MOVED	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
+autotest__run_menu_drift_guard	control 4: helper renamed -> exit 0, no drift	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
+autotest__run_menu_drift_guard	control 5: dynamic caption -> exit 0, missing=0, notes = baseline + 1	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
+autotest__run_menu_drift_guard	stale control: touched unit -> exit 3 + stale message	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
+autotest__run_menu_drift_guard	real: the plugin menu matches the registry (menu-drift exit 0)	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
+autotest__run_menu_drift_guard	run_menu_drift_guard	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check

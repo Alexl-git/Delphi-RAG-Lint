@@ -1,0 +1,33 @@
+index exits 0	static+runtime	1	
+symbol rows were read	static+runtime	1	
+{0} = {1} {2}:{3} '{4}'	static	1	SKIP-ARM not printed in the seed run
+exactly 21 field rows (no duplicates)	static+runtime	1	
+params X1,X2,S1,S2 = 4 rows	static+runtime	1	
+usages <*> has 1 declaration and >=1 use	static+runtime	4	
+TRec.A1 = field 7:5 'string' got: field 7:5 'string'	runtime	1	
+TRec.A2 = field 7:9 'string' got: field 7:9 'string'	runtime	1	
+TRec.A3 = field 7:13 'string' got: field 7:13 'string'	runtime	1	
+TRec.G1 = field 8:5 'TArray<string>' got: field 8:5 'TArray<string>'	runtime	1	
+TRec.G2 = field 8:9 'TArray<string>' got: field 8:9 'TArray<string>'	runtime	1	
+TRec.P1 = field 11:5 'Integer' got: field 11:5 'Integer'	runtime	1	
+TRec.P2 = field 11:9 'Integer' got: field 11:9 'Integer'	runtime	1	
+TRec.Q1 = var 13:5 'Integer' got: var 13:5 'Integer'	runtime	1	
+TRec.Q2 = var 13:9 'Integer' got: var 13:9 'Integer'	runtime	1	
+TRec.V1 = field 15:11 'Integer' got: field 15:11 'Integer'	runtime	1	
+TRec.V2 = field 15:15 'Integer' got: field 15:15 'Integer'	runtime	1	
+TRec.W1 = field 16:11 'Double' got: field 16:11 'Double'	runtime	1	
+TCls.FSingle = field 21:5 'Integer' got: field 21:5 'Integer'	runtime	1	
+TCls.FA = field 22:5 'Integer' got: field 22:5 'Integer'	runtime	1	
+TCls.FB = field 22:9 'Integer' got: field 22:9 'Integer'	runtime	1	
+TCls.FG1 = field 23:5 'TArray<string>' got: field 23:5 'TArray<string>'	runtime	1	
+TCls.FG2 = field 23:10 'TArray<string>' got: field 23:10 'TArray<string>'	runtime	1	
+TCls.CV1 = var 27:15 'Integer' got: var 27:15 'Integer'	runtime	1	
+TCls.CV2 = var 27:20 'Integer' got: var 27:20 'Integer'	runtime	1	
+TCls.PubA = field 29:5 'string' got: field 29:5 'string'	runtime	1	
+TCls.PubB = field 29:11 'string' got: field 29:11 'string'	runtime	1	
+TNoSemi.N1 = field 33:5 'Integer' got: field 33:5 'Integer'	runtime	1	
+TNoSemi.N2 = field 33:9 'Integer' got: field 33:9 'Integer'	runtime	1	
+TNoSemi.N3 = field 34:5 'string' got: field 34:5 'string'	runtime	1	
+TNoSemi.N4 = field 34:9 'string' got: field 34:9 'string'	runtime	1	
+GVar1 = var 38:3 'Integer' got: var 38:3 'Integer'	runtime	1	
+GVar2 = var 38:10 'Integer' got: var 38:10 'Integer'	runtime	1	
