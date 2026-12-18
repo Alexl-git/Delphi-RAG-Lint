@@ -1,0 +1,30 @@
+fixture lines located	static+runtime	1	
+1 local literal -> TFile.WriteAllText (line <*>)	static+runtime	1	
+3 UNC path -> TFileStream.Create (line <*>)	static+runtime	1	
+4 portion on one side of a concat (line <*>)	static+runtime	1	
+5 non-sink domain call now fires (line <*>)	static+runtime	1	
+6 search needle now fires (line <*>)	static+runtime	1	
+7 IniFile default now fires (line <*>)	static+runtime	1	
+10 bare filename, allowed by spec (line <*>)	static+runtime	1	
+15 '//' comment marker (line <*>)	static+runtime	1	
+16 '//\s*(TODO...)' regex fragment (line <*>)	static+runtime	1	
+17 '// ---' doc rule (line <*>)	static+runtime	1	
+18 '//1' doc-comment prefix (line <*>)	static+runtime	1	
+20 'h:nn' time format (line <*>)	static+runtime	1	
+21 'hh:mm:ss' time format (line <*>)	static+runtime	1	
+19 IP-addressed UNC share fires (line <*>)	static+runtime	1	
+22 '\\.\pipe\...' device namespace, SILENT (line <*>)	static+runtime	1	
+23 '\\?\C:\...' extended length, FIRES (line <*>)	static+runtime	1	
+2 relative path -> AssignFile, now SILENT (line <*>)	static+runtime	1	
+12 env, then hardcoded fallback (line <*>)	static+runtime	1	
+13 hardcoded default, cond. overwrite (line <*>)	static+runtime	1	
+14 DirectoryExists is a sink (line <*>)	static+runtime	1	
+11 dead store fires at the info tier (line <*>)	static+runtime	1	
+8 parameter leaf (form field idiom)	static+runtime	1	
+1 'C:\out\report.csv' is warning	static+runtime	1	
+3 UNC share is warning	static+runtime	1	
+12 drive-rooted fallback is warning	static+runtime	1	
+5 non-sink domain call is info	static+runtime	1	
+6 search needle is info	static+runtime	1	
+7 IniFile default is info	static+runtime	1	
+11 dead store is info, not warning	static+runtime	1	

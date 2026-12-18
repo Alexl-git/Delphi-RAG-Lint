@@ -9,7 +9,7 @@ run_ex3_project_facts.ps1 -> DLT.T2e1.Ex3ProjectFacts
 run_file_includes_no_reader.ps1 -> DLT.T2e1.FileIncludesNoReader
 run_exports_clause_refs.ps1 -> DLT.T2e1.ExportsClauseRefs
 run_extractor_multi_name_fields.ps1 -> DLT.T2e1.ExtractorMultiNameFields
-run_heavy_init_long_receiver.ps1 -> DLT.T2e1.HeavyInitLongReceiver
+run_heavy_init_long_receiver.ps1 -> DLT.T2e1.HeavyInitLongReceiver DELETED 1.70 TESTCONVAV (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 5)
 run_find_callers_json_one_document.ps1 -> DLT.T2e1.FindCallersJsonOneDocument
 run_find_callers_no_duplicate_sites.ps1 -> DLT.T2e1.FindCallersNoDuplicateSites
 run_function_result_own_name_method.ps1 -> DLT.T2e1.FunctionResultOwnNameMethod

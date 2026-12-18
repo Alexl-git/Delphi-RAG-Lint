@@ -50,3 +50,42 @@ autotest__run_dataflow_facts	no orphan rows	TDLT4cs3DataflowFactsTest.T1Dataflow
 autotest__run_dataflow_facts	`schema` lists data_flows	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
 autotest__run_dataflow_facts	the current extractor version is read from DRagLint.Core.Model.pas (fixture input)	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
 autotest__run_dataflow_facts	a DB stamped 1.25.0 (rows emptied) re-parses and gets its rows back	TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	fixture lines located	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	1 local literal -> TFile.WriteAllText (line <*>)	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	3 UNC path -> TFileStream.Create (line <*>)	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	4 portion on one side of a concat (line <*>)	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	5 non-sink domain call now fires (line <*>)	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	6 search needle now fires (line <*>)	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	7 IniFile default now fires (line <*>)	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	10 bare filename, allowed by spec (line <*>)	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	15 '//' comment marker (line <*>)	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	16 '//\s*(TODO...)' regex fragment (line <*>)	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	17 '// ---' doc rule (line <*>)	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	18 '//1' doc-comment prefix (line <*>)	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	20 'h:nn' time format (line <*>)	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	21 'hh:mm:ss' time format (line <*>)	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	19 IP-addressed UNC share fires (line <*>)	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	22 '\\.\pipe\...' device namespace, SILENT (line <*>)	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	23 '\\?\C:\...' extended length, FIRES (line <*>)	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	2 relative path -> AssignFile, now SILENT (line <*>)	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	12 env, then hardcoded fallback (line <*>)	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	13 hardcoded default, cond. overwrite (line <*>)	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	14 DirectoryExists is a sink (line <*>)	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	11 dead store fires at the info tier (line <*>)	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	8 parameter leaf (form field idiom)	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	1 'C:\out\report.csv' is warning	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	3 UNC share is warning	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	12 drive-rooted fallback is warning	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	5 non-sink domain call is info	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	6 search needle is info	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	7 IniFile default is info	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_sink	11 dead store is info, not warning	TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck	exe	check-for-check
+autotest__run_hardcoded_path_stage2	control: the fixture units parsed	TDLT4cs3HardcodedPathStage2Test.T1HardcodedPathStage2Check	exe	check-for-check
+autotest__run_hardcoded_path_stage2	control: Stage 2 reported something at all	TDLT4cs3HardcodedPathStage2Test.T1HardcodedPathStage2Check	exe	check-for-check
+autotest__run_hardcoded_path_stage2	(b) var/out parameter fires	TDLT4cs3HardcodedPathStage2Test.T1HardcodedPathStage2Check	exe	check-for-check
+autotest__run_hardcoded_path_stage2	(a) function result fires -- BARE call	TDLT4cs3HardcodedPathStage2Test.T1HardcodedPathStage2Check	exe	check-for-check
+autotest__run_hardcoded_path_stage2	(a) function result fires -- PARENS	TDLT4cs3HardcodedPathStage2Test.T1HardcodedPathStage2Check	exe	check-for-check
+autotest__run_hardcoded_path_stage2	SILENT: callee computes from the environment	TDLT4cs3HardcodedPathStage2Test.T1HardcodedPathStage2Check	exe	check-for-check
+autotest__run_hardcoded_path_stage2	SILENT: argument passed BY VALUE	TDLT4cs3HardcodedPathStage2Test.T1HardcodedPathStage2Check	exe	check-for-check
+autotest__run_hardcoded_path_stage2	SILENT: callee has no body in the index	TDLT4cs3HardcodedPathStage2Test.T1HardcodedPathStage2Check	exe	check-for-check
+autotest__run_hardcoded_path_stage2	SILENT: two same-named callees in different files	TDLT4cs3HardcodedPathStage2Test.T1HardcodedPathStage2Check	exe	check-for-check

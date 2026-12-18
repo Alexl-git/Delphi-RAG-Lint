@@ -2,6 +2,10 @@ DTEST4C slice 3 (1.69) -- DLTester twins, area t4cs3, 267 tests (19 twins; run r
 run_dataflow_facts.ps1 -> DLT.T4cs3.DataflowFacts   (52 checks, 1:1, one provider test, labels in parity\labels\autotest__run_dataflow_facts.labels) DELETED 1.70 TWINGAPS (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 52 of 52)
 run_hardcoded_path_sink.ps1 -> DLT.T4cs3.HardcodedPathSink   (twin (30 tests, 1:1))   AGREE
 run_hardcoded_path_stage2.ps1 -> DLT.T4cs3.HardcodedPathStage2   (twin (9 tests, 1:1))   AGREE
+DTEST4C slice 3 (1.69) -- DLTester twins, area t4cs3, 267 tests (19 twins, 1 PARTIAL; run result in s3 STATE)
+run_dataflow_facts.ps1 -> DLT.T4cs3.DataflowFacts   (PARTIAL (50 tests of the runner 52; the 2 restamp checks (extractor version read + a DB stamped 1.25.0 re-parses) need a sqlite writer, redesign: a FireDAC SQLite connection on the scratch DB or an engine verb that restamps the fingerprint))   AGREE
+run_hardcoded_path_sink.ps1 -> DLT.T4cs3.HardcodedPathSink   (twin (30 tests, 1:1))   AGREE DELETED 1.70 TESTCONVAV (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 30 of 30)
+run_hardcoded_path_stage2.ps1 -> DLT.T4cs3.HardcodedPathStage2   (twin (9 tests, 1:1))   AGREE DELETED 1.70 TESTCONVAV (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 9 of 9)
 run_index_resolve_only_scope_error_guard.ps1 -> DLT.T4cs3.IndexResolveOnlyScopeErrorGuard   (twin (5 tests, 1:1))   AGREE
 run_index_resolve_only.ps1 -> DLT.T4cs3.IndexResolveOnly   (twin (8 tests, 1:1))   AGREE
 run_index_scope_listing_cap.ps1 -> DLT.T4cs3.IndexScopeListingCap   (twin (9 tests, 1:1))   AGREE

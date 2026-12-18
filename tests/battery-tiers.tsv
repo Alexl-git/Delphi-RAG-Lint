@@ -340,19 +340,9 @@ tests/autotest/run_generated_output_current_guard.ps1	release	default: fast (13.
 tests/autotest/run_ghost_no_inplace_write.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_ghost_text_endpoint_guard.ps1	release	default: fast (14.3 s)	14.3
 tests/autotest/run_guard_cwd_hygiene.ps1	weekly	rule slow: 165.1 s >= 20 s	165.1
-tests/autotest/run_hardcoded_path_sink.ps1	release	default: fast (10.5 s)	10.5
-tests/autotest/run_hardcoded_path_stage2.ps1	release	default: fast (6.8 s)	6.8
-tests/autotest/run_heavy_init_long_receiver.ps1	release	default: fast (5.5 s)	5.5
 tests/autotest/run_help_env_table.ps1	release	default: fast (11.7 s)	11.7
 tests/autotest/run_hermetic_engine_guard.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_hover_callers_scope_guard.ps1	release	default: fast (1.4 s)	1.4
-tests/autotest/run_hover_crossdb_uses_guard.ps1	release	default: fast (4.2 s)	4.2
-tests/autotest/run_hover_doc_directives.ps1	release	default: fast (3.7 s)	3.7
-tests/autotest/run_hover_implementors.ps1	release	default: fast (2.6 s)	2.6
-tests/autotest/run_hover_inherited_prop_type.ps1	release	default: fast (12.9 s)	12.9
-tests/autotest/run_hover_interface_implementors.ps1	release	default: fast (2.1 s)	2.1
-tests/autotest/run_hover_member_guard.ps1	release	default: fast (6.6 s)	6.6
-tests/autotest/run_hover_member_overload_guard.ps1	release	default: fast (2.1 s)	2.1
 tests/autotest/run_hover_signature_guard.ps1	release	default: fast (1.0 s)	1.0
 tests/autotest/run_implementors_guard.ps1	weekly	rule realdb: needs a real project or library DB	7.2
 tests/autotest/run_index_calls_resolve_announce.ps1	release	default: fast (4.4 s)	4.4
