@@ -4,3 +4,6 @@ Merged (DTEST-PARITY TC): run_rename_write_explicit_library into t3s4 (7 of 7) a
 UNTWINNED: see skipped.lst. No PowerShell runner was deleted.
 run_proptree_prop_type_scope.ps1 -> DLT.T4fs7.ProptreePropTypeScope   check-for-check, 31 tests (20 fixture units written by the twin; DTEST-PARITY TC2) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_dfm_properties_151.ps1 -> DLT.T4fs7.DfmProperties151   check-for-check, 58 tests (+2 E arm tests when DLTESTER_BASE_EXE names a base engine; corruption controls through TS8Sql, no python; DTEST-PARITY TC2) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_forms_csv_v10.ps1 -> DLT.T4fs7.FormsCsvV10   (20 tests, 1:1) DELETED 1.70 TESTCONVO (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 20 of 20)
+run_ghost_ownership.ps1 -> DLT.T4fs7.GhostOwnership   (7 tests, 1:1) DELETED 1.70 TESTCONVO (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 4 of 7, the runner the same 4)
+run_ghost_dfm_overlay.ps1 -> DLT.T4fs7.GhostDfmOverlay   (19 tests, 1:1; new twin, dcc64 compile of a scratch VCL form project) DELETED 1.70 TESTCONVO (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails the same 3 of 19 as the runner)

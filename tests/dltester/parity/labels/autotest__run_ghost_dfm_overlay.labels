@@ -1,0 +1,19 @@
+overlay dfm-only really lacks Edit1	static+runtime	1	
+overlay pas-deleted really lacks the field but still reads Edit1.Text	static+runtime	1	
+A: no Error reported (if one appears the contract changed: update the plugin plan)	static+runtime	1	
+A D: real .pas byte- and FILETIME-exact	static+runtime	1	
+A D: real .dfm byte- and FILETIME-exact	static+runtime	1	
+A D0: no _D-RAG folder appeared beside the project	static+runtime	1	
+A D: no file appeared under _D-RAG (an empty dir is tolerated)	static+runtime	1	
+B: an E2003 Undeclared identifier naming Edit1 is reported	static+runtime	1	
+B: it is located in uForm.pas	static+runtime	1	
+B: the compiler really ran on this fixture (a compiler hint is also present)	static+runtime	1	
+B D: real .pas byte- and FILETIME-exact	static+runtime	1	
+B D: real .dfm byte- and FILETIME-exact	static+runtime	1	
+B D0: no _D-RAG folder appeared beside the project	static+runtime	1	
+B D: no file appeared under _D-RAG (an empty dir is tolerated)	static+runtime	1	
+C: no Error reported	static+runtime	1	
+C D: real .pas byte- and FILETIME-exact	static+runtime	1	
+C D: real .dfm byte- and FILETIME-exact	static+runtime	1	
+C D0: no _D-RAG folder appeared beside the project	static+runtime	1	
+C D: no file appeared under _D-RAG (an empty dir is tolerated)	static+runtime	1	

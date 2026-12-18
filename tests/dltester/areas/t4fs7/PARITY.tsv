@@ -196,3 +196,22 @@ autotest__run_dfm_properties_151	D1 STALE edited .dfm read from the text	TDLT4fs
 autotest__run_dfm_properties_151	D2 STALE output shows the edit and equals the text path	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
 autotest__run_dfm_properties_151	E1 ABS base-engine index never reads dfm_properties	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
 autotest__run_dfm_properties_151	E2 ABS output identical to the text path	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_ghost_dfm_overlay	overlay dfm-only really lacks Edit1	TDLT4fs7GhostDfmOverlayTest.T1GhostDfmOverlayCheck	exe	case=overlay dfm-only really lacks Edit1
+autotest__run_ghost_dfm_overlay	overlay pas-deleted really lacks the field but still reads Edit1.Text	TDLT4fs7GhostDfmOverlayTest.T1GhostDfmOverlayCheck	exe	case=overlay pas-deleted really lacks the field but still reads Edit1.Text
+autotest__run_ghost_dfm_overlay	A: no Error reported (if one appears the contract changed: update the plugin plan)	TDLT4fs7GhostDfmOverlayTest.T1GhostDfmOverlayCheck	exe	case=A: no Error reported (if one appears the contract changed: update the plugin plan)
+autotest__run_ghost_dfm_overlay	A D: real .pas byte- and FILETIME-exact	TDLT4fs7GhostDfmOverlayTest.T1GhostDfmOverlayCheck	exe	case=A D: real .pas byte- and FILETIME-exact
+autotest__run_ghost_dfm_overlay	A D: real .dfm byte- and FILETIME-exact	TDLT4fs7GhostDfmOverlayTest.T1GhostDfmOverlayCheck	exe	case=A D: real .dfm byte- and FILETIME-exact
+autotest__run_ghost_dfm_overlay	A D0: no _D-RAG folder appeared beside the project	TDLT4fs7GhostDfmOverlayTest.T1GhostDfmOverlayCheck	exe	case=A D0: no _D-RAG folder appeared beside the project
+autotest__run_ghost_dfm_overlay	A D: no file appeared under _D-RAG (an empty dir is tolerated)	TDLT4fs7GhostDfmOverlayTest.T1GhostDfmOverlayCheck	exe	case=A D: no file appeared under _D-RAG (an empty dir is tolerated)
+autotest__run_ghost_dfm_overlay	B: an E2003 Undeclared identifier naming Edit1 is reported	TDLT4fs7GhostDfmOverlayTest.T1GhostDfmOverlayCheck	exe	case=B: an E2003 Undeclared identifier naming Edit1 is reported
+autotest__run_ghost_dfm_overlay	B: it is located in uForm.pas	TDLT4fs7GhostDfmOverlayTest.T1GhostDfmOverlayCheck	exe	case=B: it is located in uForm.pas
+autotest__run_ghost_dfm_overlay	B: the compiler really ran on this fixture (a compiler hint is also present)	TDLT4fs7GhostDfmOverlayTest.T1GhostDfmOverlayCheck	exe	case=B: the compiler really ran on this fixture (a compiler hint is also present)
+autotest__run_ghost_dfm_overlay	B D: real .pas byte- and FILETIME-exact	TDLT4fs7GhostDfmOverlayTest.T1GhostDfmOverlayCheck	exe	case=B D: real .pas byte- and FILETIME-exact
+autotest__run_ghost_dfm_overlay	B D: real .dfm byte- and FILETIME-exact	TDLT4fs7GhostDfmOverlayTest.T1GhostDfmOverlayCheck	exe	case=B D: real .dfm byte- and FILETIME-exact
+autotest__run_ghost_dfm_overlay	B D0: no _D-RAG folder appeared beside the project	TDLT4fs7GhostDfmOverlayTest.T1GhostDfmOverlayCheck	exe	case=B D0: no _D-RAG folder appeared beside the project
+autotest__run_ghost_dfm_overlay	B D: no file appeared under _D-RAG (an empty dir is tolerated)	TDLT4fs7GhostDfmOverlayTest.T1GhostDfmOverlayCheck	exe	case=B D: no file appeared under _D-RAG (an empty dir is tolerated)
+autotest__run_ghost_dfm_overlay	C: no Error reported	TDLT4fs7GhostDfmOverlayTest.T1GhostDfmOverlayCheck	exe	case=C: no Error reported
+autotest__run_ghost_dfm_overlay	C D: real .pas byte- and FILETIME-exact	TDLT4fs7GhostDfmOverlayTest.T1GhostDfmOverlayCheck	exe	case=C D: real .pas byte- and FILETIME-exact
+autotest__run_ghost_dfm_overlay	C D: real .dfm byte- and FILETIME-exact	TDLT4fs7GhostDfmOverlayTest.T1GhostDfmOverlayCheck	exe	case=C D: real .dfm byte- and FILETIME-exact
+autotest__run_ghost_dfm_overlay	C D0: no _D-RAG folder appeared beside the project	TDLT4fs7GhostDfmOverlayTest.T1GhostDfmOverlayCheck	exe	case=C D0: no _D-RAG folder appeared beside the project
+autotest__run_ghost_dfm_overlay	C D: no file appeared under _D-RAG (an empty dir is tolerated)	TDLT4fs7GhostDfmOverlayTest.T1GhostDfmOverlayCheck	exe	case=C D: no file appeared under _D-RAG (an empty dir is tolerated)
