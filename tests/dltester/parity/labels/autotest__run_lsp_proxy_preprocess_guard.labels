@@ -1,0 +1,6 @@
+LspStubServer.exe built	static+runtime	1	
+lint --no-preprocess reports parser-error on the alternative bodies	static+runtime	1	
+lint (preprocessed) reports none	static+runtime	1	
+<*> : one merged frame keeps the stub diagnostic	static+runtime	3	
+<*> : drag-lint parser-error count	static+runtime	3	
+<*> : parity with lint --json	static+runtime	3	

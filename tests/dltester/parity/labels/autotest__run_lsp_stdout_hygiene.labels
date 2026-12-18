@@ -1,0 +1,10 @@
+found the Run implementation	static+runtime	1	
+every Writeln in Run is ErrOutput or allow-listed	static+runtime	1	
+the allow-listed write still exists (scan is not vacuous)	static+runtime	1	
+the FATAL catch-all writes to ErrOutput	static+runtime	1	
+the unknown-command branch writes to ErrOutput	static+runtime	1	
+exit code is still 3 (behaviour unchanged, only the channel moved)	static+runtime	1	
+STDOUT is empty -- nothing was injected into the JSON-RPC stream	static+runtime	1	
+STDERR carries the FATAL, so the client channel can show it	static+runtime	1	
+a fatal breadcrumb was appended beside the exe	static+runtime	1	
+the breadcrumb names the command and the exception	static+runtime	1	

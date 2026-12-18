@@ -802,3 +802,15 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_lsp_publish_respects_defaults	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_reader_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_remove_unused_imports_code_action_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_rename_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_semantic_tokens_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_semantic_tokens_lone_cr_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_stdout_hygiene	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_target_compiler_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_switch_params_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_switch_vscode_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_proxy_preprocess_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_proxy_notices_guard	e8ec05f98	PASS	PASS	exe

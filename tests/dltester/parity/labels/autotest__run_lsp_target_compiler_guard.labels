@@ -1,0 +1,14 @@
+SETUP: fixture index built	static+runtime	1	
+DEF (PC): is-not-operator published at 37	static+runtime	1	
+INIT: 10.3 drops is-not-operator	static+runtime	1	
+INIT (PC): 13 keeps is-not-operator	static+runtime	1	
+SET: re-published (2 publishes)	static+runtime	1	
+SET: last publish has no is-not-operator	static+runtime	1	
+CTX: 10.3 from L.dlcontext.json drops is-not-operator	static+runtime	1	
+CFG: config 10.3 drops is-not-operator	static+runtime	1	
+CFG: config 10.3 beats the client's 13	static+runtime	1	
+START: --target-compiler 10.3 drops is-not-operator	static+runtime	1	
+START: --target-compiler 13 beats the client's 10.3	static+runtime	1	
+BAD (PC): is-not-operator published at the default 37	static+runtime	1	
+BAD: draglint/context notice names the target	static+runtime	1	
+BAD: showMessage names the target, once	static+runtime	1	

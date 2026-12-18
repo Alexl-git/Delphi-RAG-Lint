@@ -1,0 +1,8 @@
+the scratch reg-root is NOT the real Embarcadero LSP key	static+runtime	1	
+--params is an accepted argument	static+runtime	1	
+--on succeeded	static+runtime	1	
+an entry was created under the scratch root	static+runtime	1	
+Parameters is NON-EMPTY	static+runtime	1	
+Parameters is exactly what was passed	static+runtime	1	
+the same entry also recorded the --exe path (value FileName)	static+runtime	1	
+--off removes the entry again	static+runtime	1	

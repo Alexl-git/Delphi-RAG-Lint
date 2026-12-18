@@ -1,0 +1,33 @@
+--status exit 0	static+runtime	1	
+delphi-lsp: present	static+runtime	1	
+reports Code.exe count	static+runtime	1	
+--off exit 0	static+runtime	1	
+delphi-lsp gone	static+runtime	1	
+other server JSON-equal	static+runtime	1	
+inputs survived	static+runtime	1	
+one .bak written	static+runtime	1	
+backup name is mcp.json.draglint-yyyymmdd-hhmmss.bak	static+runtime	1	
+backup is the whole original file	static+runtime	1	
+--off again exit 1	static+runtime	1	
+no second backup	static+runtime	1	
+status says absent	static+runtime	1	
+--on exit 2	static+runtime	1	
+mtime unchanged	static+runtime	1	
+bytes unchanged	static+runtime	1	
+--off exit 2 as well	static+runtime	1	
+--on exit 0	static+runtime	1	
+delphi-lsp restored JSON-equal	static+runtime	1	
+other still JSON-equal	static+runtime	1	
+--on again exit 1	static+runtime	1	
+--on exit 3	static+runtime	1	
+message names --template	static+runtime	1	
+--on --template exit 0	static+runtime	1	
+entry from template	static+runtime	1	
+other kept	static+runtime	1	
+--on without .vscode exit 3	static+runtime	1	
+clean message, no exception	static+runtime	1	
+no .vscode created	static+runtime	1	
+--off without mcp.json exit 1	static+runtime	1	
+--status without mcp.json exit 0	static+runtime	1	
+--status says mcp.json absent and delphi-lsp absent	static+runtime	1	
+no stray files beside ws	static+runtime	1	

@@ -1,0 +1,28 @@
+fixture indexed	static+runtime	1	
+initialize advertises renameProvider.prepareProvider	static+runtime	1	
+the methods answered (not -32601)	static+runtime	1	
+prepareRename on whitespace answers null	static+runtime	1	
+prepareRename on Compute: placeholder Compute	static+runtime	1	
+prepareRename range is the Compute token	static+runtime	1	
+rename to <*> is not an error	static+runtime	3	
+rename to <*>: one uri, the fixture	static+runtime	3	
+rename to <*>: 5 TextEdits (= CLI rename --json count <*>)	static+runtime	3	
+rename to <*>: every newText is <*>	static+runtime	3	
+rename to <*>: every range is one line, length 7	static+runtime	3	
+rename to <*>: positions = decl name token, 3 calls, impl header	static+runtime	3	
+rename of a zero-ref field: exactly 1 edit at its declaration	static+runtime	1	
+rename to begin: error -32803 naming reserved	static+runtime	1	
+rename to an existing sibling (Init): error -32803	static+runtime	1	
+rename to a non-identifier (1bad): error -32803	static+runtime	1	
+rename on whitespace: error -32803	static+runtime	1	
+rename with a non-object textDocument/position or none: error -32602 (id <*>)	static+runtime	3	
+prepareRename with malformed params answers null	static+runtime	1	
+applying the edits back-to-front yields the fixture with Compute renamed to Calc	static+runtime	1	
+server wrote nothing: fixture bytes unchanged	static+runtime	1	
+server wrote nothing: no .bak file	static+runtime	1	
+rename after the declaration moved sideways on disk: refused -32803 "out of date"	static+runtime	1	
+rename after a ref moved on disk: refused -32803 "out of date"	static+runtime	1	
+S7: rename succeeds when a non-ASCII char precedes the name on a call line	static+runtime	1	
+S7: the call-line edit is at the UTF-16 column of Foo	static+runtime	1	
+S7: prepareRename with the cursor on the last letter after non-ASCII chars answers the Foo token	static+runtime	1	
+S7: rename with the cursor on the last letter after non-ASCII chars succeeds	static+runtime	1	
