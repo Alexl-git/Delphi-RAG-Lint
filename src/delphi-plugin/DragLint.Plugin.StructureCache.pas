@@ -305,127 +305,30 @@ begin
   else Result:= skUnknown;
 end; // function
 
-{ ---- RunAndCaptureSurface: shell out to drag-lint surface ---- }
+{ ---- RunAndCaptureSurface: shell out to drag-lint outline ---- }
 
-{ We cannot call Editor.RunAndCaptureStdout from here (circular dep).
-  Duplicate the minimal spawn logic instead.
+{ PLUGINIO (1.70): the unit used to own a pipe reader (an unbounded ReadFile, 4 KB chunks converted as
+  ANSI). It now uses the shared bounded runner: a stall budget that kills only this child's tree and
+  reports, and one UTF-8 decode of the whole output. The runner merges stderr into the output, which
+  ParseOutlineJson already tolerates (it slices from the first '[' to the last ']'). }
+const
+  OUTLINE_STALL_MS = 60000; { stall budget: progress (output or CPU) moves it, so a long parse is not cut }
 
-  v0.86 (spec Finding 1): stdout and stderr used to share ONE pipe
-  (SI.hStdOutput = SI.hStdError = WritePipe), so any stale-exe startup
-  chatter or error text landed IN the JSON stream ParseOutlineJson has to
-  parse. stderr now gets its OWN pipe: stdout is drained first (unchanged --
-  the outline JSON is the thing we actually need and can be arbitrarily
-  large), then stderr is drained into a small side buffer once the child has
-  exited. This is safe from deadlock only because outline's stderr is
-  expected to be tiny (a few diagnostic lines at most) and comfortably fits
-  the pipe's kernel buffer without the child blocking on a full-buffer write
-  while we're still busy reading stdout; see LspClient.pas for the general
-  two-stream case, which this unit intentionally does not need. }
 function RunAndCaptureSurface(const ACmdLine: string; out AOutput: string): Boolean;
 var
-  SA        : TSecurityAttributes       ;
-  ReadPipe  : THandle                   ;
-  WritePipe : THandle                   ;
-  ReadErr   : THandle                   ;
-  WriteErr  : THandle                   ;
-  SI        : TStartupInfoW             ;
-  PI        : TProcessInformation       ;
-  Buf       : array[0..4095] of AnsiChar;
-  BytesRead : DWORD                     ;
-  ExitCode  : DWORD                     ;
-  WideCmd   : string                    ;
-  SB        : TStringBuilder            ;
-  ErrText   : string                    ;
-  ErrTail   : string                    ;
+  Code: Integer;
 begin
-  Result := False;
-  AOutput:= '';
-  if IsEmptyExeCommand(ACmdLine) then
+  Code:= RunCaptureStdout(ACmdLine, AOutput, OUTLINE_STALL_MS);
+  Result:= Code >= 0;
+  if Code = PROCRUN_TIMED_OUT_EXIT_CODE then
   begin
-    ReportEngineMissing;
-    Exit;
-  end;
-  SA.nLength:= SizeOf(SA);
-  SA.bInheritHandle:= True;
-  SA.lpSecurityDescriptor:= nil;
-  if not CreatePipe(ReadPipe, WritePipe, @SA, 0) then Exit;
-  try
-    SetHandleInformation(ReadPipe, HANDLE_FLAG_INHERIT, 0);
-    if not CreatePipe(ReadErr, WriteErr, @SA, 0) then
-    begin
-      CloseHandle(WritePipe);
-      Exit;
-    end;
-    try
-      SetHandleInformation(ReadErr, HANDLE_FLAG_INHERIT, 0);
-      FillChar(SI, SizeOf(SI), 0);
-      SI.cb:= SizeOf(SI);
-      SI.dwFlags   := STARTF_USESTDHANDLES;
-      SI.hStdOutput:= WritePipe;
-      SI.hStdError := WriteErr;
-      SI.hStdInput:= GetStdHandle(STD_INPUT_HANDLE);
-      FillChar(PI, SizeOf(PI), 0);
-      WideCmd:= ACmdLine;
-      UniqueString(WideCmd);
-      if not CreateProcessW(nil, PWideChar(WideCmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, SI, PI) then
-      begin
-        CloseHandle(WritePipe);
-        CloseHandle(WriteErr );
-        Exit;
-      end;
-      CloseHandle(WritePipe);
-      CloseHandle(WriteErr );
-      SB:= TStringBuilder.Create;
-      try
-        repeat
-          BytesRead:= 0;
-          if not ReadFile(ReadPipe, Buf[0], SizeOf(Buf) - 1, BytesRead, nil) then Break;
-          if BytesRead = 0 then Break;
-          Buf[BytesRead]:= #0;
-          SB.Append(string(AnsiString(Buf)));
-        until False;
-        AOutput:= SB.ToString;
-      finally
-        SB.Free;
-      end;
-      WaitForSingleObject(PI.hProcess, 15000   );
-      GetExitCodeProcess (PI.hProcess, ExitCode);
-
-      { Drain stderr AFTER stdout + the wait -- by now the child has exited
-        (or been given up on) so its stderr write end is closed/quiescent
-        and this loop cannot block indefinitely. }
-      ErrText:= '';
-      SB:= TStringBuilder.Create;
-      try
-        repeat
-          BytesRead:= 0;
-          if not ReadFile(ReadErr, Buf[0], SizeOf(Buf) - 1, BytesRead, nil) then Break;
-          if BytesRead = 0 then Break;
-          Buf[BytesRead]:= #0;
-          SB.Append(string(AnsiString(Buf)));
-        until False;
-        ErrText:= SB.ToString;
-      finally
-        SB.Free;
-      end;
-      if (ExitCode <> 0) and (ErrText <> '') then
-      begin
-        ErrTail:= ErrText;
-        if Length(ErrTail) > 300 then ErrTail:= Copy(ErrTail, Length(ErrTail) - 299, 300);
-        DLT('structure', 'outline stderr: ' + ErrTail);
-      end;
-
-      CloseHandle(PI.hProcess);
-      CloseHandle(PI.hThread );
-      Result:= True;
-    finally
-      CloseHandle(ReadErr);
-    end; // try
-  finally
-    CloseHandle(ReadPipe);
-  end; // try
+    { the runner appended its timeout text; it is not JSON -- report and answer empty }
+    DLT('structure', 'outline timed out after ' + IntToStr(OUTLINE_STALL_MS) + ' ms; child killed');
+    AOutput:= '';
+  end
+  else if (Code <> 0) and (AOutput <> '') then
+    DLT('structure', 'outline exit ' + IntToStr(Code) + ': ' + Copy(AOutput, 1, 300));
 end; // function
-
 { ---- parse "outline --format json" output into TArray<TSymbolInfo> ---- }
 { JSON is an array of objects with keys: kind, name, qname, line, signature,
   modifiers. }

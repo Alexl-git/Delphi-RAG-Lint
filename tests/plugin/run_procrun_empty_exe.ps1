@@ -74,7 +74,7 @@ $sites = @(
   @('DragLint.Plugin.Editor.pas',         'YADF project bat',  '(?s)if not DLEngineFound\(DLExe64\) then Exit;\s+Bat:= ''@echo off''#13#10;\s+for i:= 0 to High\(Units\)'),
   @('DragLint.Plugin.Editor.pas',         'auto-document bat', '(?s)if not DLEngineFound\(DLExe64\) then Exit;\s+Bat:=\s+''@echo off''#13#10 \+\s+Format\(''"%s" index'),
   @('DragLint.Plugin.ProjectNotifier.pas','SpawnIndexer (its one caller)', '(?s)if ExePath = '''' then Exit;.{0,1500}?SpawnIndexer\(ExePath, FileName, DbPath\)'),
-  @('DragLint.Plugin.StructureCache.pas', 'outline spawn',     '(?s)if IsEmptyExeCommand\(ACmdLine\) then\s+begin\s+ReportEngineMissing;\s+Exit;\s+end;.{0,1200}?CreateProcessW')
+  @('DragLint.Plugin.StructureCache.pas', 'outline spawn',     'RunCaptureStdout\(ACmdLine, AOutput, OUTLINE_STALL_MS\)')
 )
 foreach ($s in $sites) {
   $text = [IO.File]::ReadAllText((Join-Path $SrcDir $s[0]))
@@ -100,7 +100,7 @@ if ($lsp.Length -lt 2000) { Write-Host '  [FAIL] EnsureLspClient body not found 
 # Cmd.FieldRepo (1.52 Table Tools) LaunchEditor starts the field-repo editor: InvokeOpenEditor requires the
 # engine (ResolveContext -> RequireEngine/ReportEngineMissing) and proves the editor exe by FileExists first.
 # ChartHost (1.60 CHARTFRAME) starts drag-lint-view.exe suspended into a kill-on-close job; the panel is only created when the host exe exists (FindHostExe), else the chart opens in the browser.
-$known = 'ChartHost=1 Cmd.FieldRepo=1 ConvertLaunch=1 Editor=2 GraphWindow=1 LiveDiagnostics=1 LspClient=1 ProcRun=1 ProjectNotifier=2 StructureCache=1'
+$known = 'ChartHost=1 Cmd.FieldRepo=1 ConvertLaunch=1 Editor=2 GraphWindow=1 LiveDiagnostics=1 LspClient=1 ProcRun=1 ProjectNotifier=2'
 $seen = @()
 foreach ($f in (Get-ChildItem $SrcDir -Filter 'DragLint.Plugin.*.pas' | Sort-Object Name)) {
   $n = ([regex]::Matches([IO.File]::ReadAllText($f.FullName), '(?m)^(?!\s*(///|\{)).*\bCreateProcess[W]?\(')).Count

@@ -1,0 +1,75 @@
+unit DLT.V170bplugin.PipeReader;
+
+/// <summary>PLUGINIO (1.70): the plugin's engine-call pipe reader. (1) The Structure panel's fetch reads the child
+/// through the shared bounded runner (ProcRun.RunCaptureStdout), not an unbounded ReadFile, so a hung engine is killed
+/// and reported. (2) The runner decodes the child's bytes as UTF-8 ONCE, so non-ASCII text survives and a sequence
+/// split across pipe reads is not broken.</summary>
+/// <remarks>The reader is linked in-process; the fake child is cmd.exe / powershell.exe. Category v170bplugin.</remarks>
+
+interface
+
+uses
+  DUnitX.TestFramework;
+
+type
+  /// <summary>Pipe reader behaviour.</summary>
+  [TestFixture]
+  [Category('v170bplugin')]
+  TDLV170bPipeReaderTest = class
+  public
+    /// <summary>A large UTF-8 file with 2-, 3- and 4-byte characters comes back intact.</summary>
+    [Test] procedure Utf8SurvivesChunking;
+    /// <summary>A child that never ends is killed at the stall budget and the run reports the timeout.</summary>
+    [Test] procedure AHungChildIsKilledAtTheBudget;
+    /// <summary>The Structure panel fetch goes through RunCaptureStdout and owns no ReadFile.</summary>
+    [Test] procedure StructureFetchUsesTheBoundedRunner;
+  end;
+
+implementation
+
+uses
+  Winapi.Windows,
+  System.SysUtils,
+  System.IOUtils,
+  System.Classes,
+  DLT.Paths,
+  DragLint.Plugin.ProcRun;
+
+procedure TDLV170bPipeReaderTest.Utf8SurvivesChunking;
+begin
+  var Unit1: string:= 'a' + Char($00E9) + Char($4E2D) + Char($D83D) + Char($DE00) + #13#10;
+  var Text: string:= '';
+  for var I:= 1 to 20000 do Text:= Text + Unit1;
+  var F: string:= TPath.Combine(TPath.GetTempPath, 'plugio-utf8-' + IntToStr(GetCurrentProcessId) + '.txt');
+  TFile.WriteAllText(F, Text, TUTF8Encoding.Create(False));
+  try
+    var Output: string;
+    var Code: Integer:= RunCaptureStdout('cmd.exe /c type "' + F + '"', Output, 20000);
+    Assert.AreEqual(0, Code);
+    Assert.AreEqual(Length(Text), Length(Output), 'decoded length');
+    Assert.IsTrue(Text = Output, 'decoded text differs');
+  finally
+    TFile.Delete(F);
+  end;
+end;
+
+procedure TDLV170bPipeReaderTest.AHungChildIsKilledAtTheBudget;
+begin
+  var Output: string;
+  var Started: UInt64:= GetTickCount64;
+  var Code: Integer:= RunCaptureStdout('powershell.exe -NoProfile -Command "Start-Sleep -Seconds 60"', Output, 1500);
+  Assert.AreEqual(PROCRUN_TIMED_OUT_EXIT_CODE, Code);
+  Assert.IsTrue(GetTickCount64 - Started < 30000, 'returned long after the budget');
+end;
+
+procedure TDLV170bPipeReaderTest.StructureFetchUsesTheBoundedRunner;
+begin
+  var Src: string:= TFile.ReadAllText(TDLPaths.Repo('src\delphi-plugin\DragLint.Plugin.StructureCache.pas'), TEncoding.ANSI);
+  Assert.IsTrue(Src.Contains('RunCaptureStdout('), 'the fetch uses the bounded runner');
+  Assert.IsFalse(Src.Contains('ReadFile('), 'no unbounded pipe read is left in the unit');
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(TDLV170bPipeReaderTest);
+
+end.
