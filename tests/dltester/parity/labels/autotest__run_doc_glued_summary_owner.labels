@@ -1,0 +1,7 @@
+V the fixture index was built	static+runtime	1	
+T1 Alpha (the declaration the trailing /// is glued onto) keeps its OWN doc	static+runtime	1	
+T2 Beta gets the glued block (BetaOwnDoc)	static+runtime	1	
+T3 Beta does NOT carry Alpha's summary	static+runtime	1	
+C1 CONTROL Gamma, documented the ordinary way, keeps its doc	static+runtime	1	
+C3 CONTROL a trailing one-line doc column does not shift onto the next line	static+runtime	1	
+C2 CONTROL an invented summary is absent (the match is not vacuous)	static+runtime	1	

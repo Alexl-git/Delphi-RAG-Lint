@@ -1,0 +1,8 @@
+document --qname exit 0	static+runtime	2	
+TSelfOnly: NO managed block at all (self-only, no genuine facts)	static+runtime	1	
+TSelfOnly: no "Used in units:" line	static+runtime	1	
+TSelfOnly: no reference line under EITHER label ("Called from:" / "Used by:")	static+runtime	1	
+TShared: HAS a managed block (genuine external use)	static+runtime	1	
+TShared: "Used in units:" line present	static+runtime	1	
+TShared: "Used in units:" names uConsumerType (genuine cross-unit use kept)	static+runtime	1	
+TShared: "Used in units:" does NOT name uSharedType (own unit, self-ref only, excluded)	static+runtime	1	

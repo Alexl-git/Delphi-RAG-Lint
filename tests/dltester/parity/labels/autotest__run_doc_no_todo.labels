@@ -1,0 +1,15 @@
+ZERO "TODO" occurrences anywhere in the file	static+runtime	1	
+T3: NO <summary> tag at all (nothing to say)	static+runtime	1	
+v(PHASE A3): exactly ONE <param name="AWidth"> tag, carrying its TYPE	static+runtime	1	
+exactly one <returns> tag	static+runtime	1	
+<returns> carries the marker then the mined Observed fact, no TODO prefix	static+runtime	1	
+managed facts fence present	static+runtime	1	
+facts: Called from: uNoTodo.UseGrab present	static+runtime	1	
+run2: action=unchanged	static+runtime	1	
+run2: edits=0	static+runtime	1	
+apply is idempotent (byte-identical)	static+runtime	1	
+still ZERO "TODO" after the idempotent 2nd apply	static+runtime	1	
+legacy cleanup: ZERO "TODO" occurrences after re-run	static+runtime	1	
+T3: legacy cleanup -- <summary> self-heals to NO tag at all (nothing to say)	static+runtime	1	
+legacy cleanup: <returns> regenerated to marker + fresh Observed (stale text dropped)	static+runtime	1	
+legacy cleanup: facts fence refreshed with real Called from:	static+runtime	1	

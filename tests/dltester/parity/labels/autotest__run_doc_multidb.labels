@@ -1,0 +1,9 @@
+lib db built	static+runtime	1	
+app db built	static+runtime	1	
+appA db built	static+runtime	1	
+scenario A: apply exit 0	static+runtime	1	
+scenario A: single-db has no uApp caller	static+runtime	1	
+appB db built	static+runtime	1	
+scenario B: apply exit 0	static+runtime	1	
+scenario B: has a Called from: line	static+runtime	1	
+scenario B: multi-db surfaces uApp caller	static+runtime	1	

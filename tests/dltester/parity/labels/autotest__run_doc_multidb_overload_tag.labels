@@ -1,0 +1,7 @@
+app (extra store) db built	static+runtime	1	
+primary db built	static+runtime	1	
+document --apply exits 0	static+runtime	1	
+precondition: a Called from: line exists	static+runtime	1	
+precondition: the EXTRA store surfaced uApp as a caller	static+runtime	1	
+ASSERT: the overloaded caller renders uApp.Run WITH its arity tag	static+runtime	1	
+ASSERT: uApp.Solo renders WITHOUT a tag	static+runtime	1	

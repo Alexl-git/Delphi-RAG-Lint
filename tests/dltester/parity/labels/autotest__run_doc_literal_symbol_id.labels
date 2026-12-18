@@ -1,0 +1,4 @@
+the fixture indexed	static+runtime	1	
+<*> doc ->	static+runtime	6	
+<*> literal ->	static+runtime	5	
+a // comment above a field -> the containing class (unchanged)	static+runtime	1	

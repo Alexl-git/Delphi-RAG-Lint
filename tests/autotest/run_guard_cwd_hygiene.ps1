@@ -22,7 +22,6 @@ param(
   [string[]]$Guards = @(
   'run_allow_supersedes_marker.ps1',
   'run_clone_anchor_stability.ps1',
-  'run_doc_fix_seealso_agreement.ps1',
   'run_flow_out_arg_gate_profile.ps1',
   'run_lint_dfm_property_not_declared.ps1',
   'run_lintall_no_library_warning.ps1',

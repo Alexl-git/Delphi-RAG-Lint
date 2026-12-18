@@ -1,0 +1,19 @@
+setup: index built	static+runtime	1	
+setup: fact blocks engine-written	static+runtime	1	
+setup: Bump has a managed block naming its caller	static+runtime	1	
+setup: the fresh render carries NO purity line for Bump (writes a global)	static+runtime	1	
+setup: legacy Pure line injected into Bump's own block	static+runtime	1	
+setup: ghost caller landed in Bump's own block	static+runtime	1	
+setup: reindexed after the edits	static+runtime	1	
+CONTROL-1 the ghost makes the block stale	static+runtime	1	
+CONTROL-1 and the repair is offered (this index vouches for the ghost)	static+runtime	1	
+CASE-FIX the fix RAN: the ghost caller is gone (positive control)	static+runtime	1	
+CASE-FIX the real caller survived	static+runtime	1	
+CASE-FIX <para>Pure</para> is KEPT by the regeneration	static+runtime	1	
+CASE-FIX the file is still 7-bit ASCII with CRLF	static+runtime	1	
+CASE-AGREE checker: the block the fixer wrote is current	static+runtime	1	
+CASE-AGREE fixer: a second --fix --apply is byte-identical	static+runtime	1	
+CASE-DOC document --apply removed the ghost (it regenerated)	static+runtime	1	
+CASE-DOC document --apply KEPT <para>Pure</para>	static+runtime	1	
+CONTROL-2 document --migrate-pure DROPS the legacy line (the keep is opt-out)	static+runtime	1	
+CONTROL-2 ...and still regenerated the rest	static+runtime	1	

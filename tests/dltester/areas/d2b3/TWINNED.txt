@@ -8,16 +8,16 @@ run_doc_exception_rtl_callee.ps1 -> DLT.D2b3.ExceptionRtlCallee
 run_doc_fact_line_length_guard.ps1 -> DLT.D2b3.FactLineLengthGuard
 run_doc_fact_wrap_readers.ps1 -> DLT.D2b3.FactWrapReaders
 run_doc_facts_ignore_comment_prose.ps1 -> DLT.D2b3.FactsIgnoreCommentProse
-run_doc_fix_keeps_legacy_pure.ps1 -> DLT.D2b3.FixKeepsLegacyPure
-run_doc_fix_seealso_agreement.ps1 -> DLT.D2b3.FixSeealsoAgreement
-run_doc_fix_shared_unit_confidence.ps1 -> DLT.D2b3.FixSharedUnitConfidence
-run_doc_glued_summary_owner.ps1 -> DLT.D2b3.GluedSummaryOwner
-run_doc_honours_exclude_paths.ps1 -> DLT.D2b3.HonoursExcludePaths
-run_doc_indent_keep.ps1 -> DLT.D2b3.IndentKeep
-run_doc_literal_symbol_id.ps1 -> DLT.D2b3.LiteralSymbolId
-run_doc_multidb_overload_tag.ps1 -> DLT.D2b3.MultidbOverloadTag
-run_doc_multidb.ps1 -> DLT.D2b3.Multidb
-run_doc_no_self_caller.ps1 -> DLT.D2b3.NoSelfCaller
+run_doc_fix_keeps_legacy_pure.ps1 -> DLT.D2b3.FixKeepsLegacyPure DELETED 1.70 TESTCONVAO (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 11 of 19)
+run_doc_fix_seealso_agreement.ps1 -> DLT.D2b3.FixSeealsoAgreement DELETED 1.70 TESTCONVAO (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 8)
+run_doc_fix_shared_unit_confidence.ps1 -> DLT.D2b3.FixSharedUnitConfidence DELETED 1.70 TESTCONVAO (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 10 of 15)
+run_doc_glued_summary_owner.ps1 -> DLT.D2b3.GluedSummaryOwner DELETED 1.70 TESTCONVAO (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 7)
+run_doc_honours_exclude_paths.ps1 -> DLT.D2b3.HonoursExcludePaths DELETED 1.70 TESTCONVAO (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 8)
+run_doc_indent_keep.ps1 -> DLT.D2b3.IndentKeep DELETED 1.70 TESTCONVAO (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 8 of 15)
+run_doc_literal_symbol_id.ps1 -> DLT.D2b3.LiteralSymbolId DELETED 1.70 TESTCONVAO (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 13 of 13)
+run_doc_multidb_overload_tag.ps1 -> DLT.D2b3.MultidbOverloadTag DELETED 1.70 TESTCONVAO (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 7 of 7)
+run_doc_multidb.ps1 -> DLT.D2b3.Multidb DELETED 1.70 TESTCONVAO (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 8 of 9)
+run_doc_no_self_caller.ps1 -> DLT.D2b3.NoSelfCaller DELETED 1.70 TESTCONVAO (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 8)
 
 HELPERS: DLT.D2b3.Util (TD2b3: lib+proj staging, 'never raises' set); DLT.Doc1.Util (TD1); shared DLT.FX.
 

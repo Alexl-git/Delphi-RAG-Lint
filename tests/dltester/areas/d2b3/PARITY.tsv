@@ -1,0 +1,109 @@
+autotest__run_doc_fix_keeps_legacy_pure	setup: index built	TDLD2b3FixKeepsLegacyPureTest.SetupIndexBuilt	exe	check-for-check
+autotest__run_doc_fix_keeps_legacy_pure	setup: fact blocks engine-written	TDLD2b3FixKeepsLegacyPureTest.SetupBlocksWritten	exe	check-for-check
+autotest__run_doc_fix_keeps_legacy_pure	setup: Bump has a managed block naming its caller	TDLD2b3FixKeepsLegacyPureTest.SetupBumpBlock	exe	check-for-check
+autotest__run_doc_fix_keeps_legacy_pure	setup: the fresh render carries NO purity line for Bump (writes a global)	TDLD2b3FixKeepsLegacyPureTest.SetupNoPurityLine	exe	check-for-check
+autotest__run_doc_fix_keeps_legacy_pure	setup: legacy Pure line injected into Bump's own block	TDLD2b3FixKeepsLegacyPureTest.SetupPureInjected	exe	check-for-check
+autotest__run_doc_fix_keeps_legacy_pure	setup: ghost caller landed in Bump's own block	TDLD2b3FixKeepsLegacyPureTest.SetupGhostLanded	exe	check-for-check
+autotest__run_doc_fix_keeps_legacy_pure	setup: reindexed after the edits	TDLD2b3FixKeepsLegacyPureTest.SetupReindexed	exe	check-for-check
+autotest__run_doc_fix_keeps_legacy_pure	CONTROL-1 the ghost makes the block stale	TDLD2b3FixKeepsLegacyPureTest.Control1Stale	exe	check-for-check
+autotest__run_doc_fix_keeps_legacy_pure	CONTROL-1 and the repair is offered (this index vouches for the ghost)	TDLD2b3FixKeepsLegacyPureTest.Control1Fixable	exe	check-for-check
+autotest__run_doc_fix_keeps_legacy_pure	CASE-FIX the fix RAN: the ghost caller is gone (positive control)	TDLD2b3FixKeepsLegacyPureTest.FixGhostGone	exe	check-for-check
+autotest__run_doc_fix_keeps_legacy_pure	CASE-FIX the real caller survived	TDLD2b3FixKeepsLegacyPureTest.FixRealCallerKept	exe	check-for-check
+autotest__run_doc_fix_keeps_legacy_pure	CASE-FIX <para>Pure</para> is KEPT by the regeneration	TDLD2b3FixKeepsLegacyPureTest.FixPureKept	exe	check-for-check
+autotest__run_doc_fix_keeps_legacy_pure	CASE-FIX the file is still 7-bit ASCII with CRLF	TDLD2b3FixKeepsLegacyPureTest.FixStillAsciiCrlf	exe	check-for-check
+autotest__run_doc_fix_keeps_legacy_pure	CASE-AGREE checker: the block the fixer wrote is current	TDLD2b3FixKeepsLegacyPureTest.AgreeCheckerCurrent	exe	check-for-check
+autotest__run_doc_fix_keeps_legacy_pure	CASE-AGREE fixer: a second --fix --apply is byte-identical	TDLD2b3FixKeepsLegacyPureTest.AgreeFixerIdempotent	exe	check-for-check
+autotest__run_doc_fix_keeps_legacy_pure	CASE-DOC document --apply removed the ghost (it regenerated)	TDLD2b3FixKeepsLegacyPureTest.DocGhostGone	exe	check-for-check
+autotest__run_doc_fix_keeps_legacy_pure	CASE-DOC document --apply KEPT <para>Pure</para>	TDLD2b3FixKeepsLegacyPureTest.DocPureKept	exe	check-for-check
+autotest__run_doc_fix_keeps_legacy_pure	CONTROL-2 document --migrate-pure DROPS the legacy line (the keep is opt-out)	TDLD2b3FixKeepsLegacyPureTest.MigrateDropsPure	exe	check-for-check
+autotest__run_doc_fix_keeps_legacy_pure	CONTROL-2 ...and still regenerated the rest	TDLD2b3FixKeepsLegacyPureTest.MigrateRegenerated	exe	check-for-check
+autotest__run_doc_fix_seealso_agreement	fixture indexed	TDLD2b3FixSeealsoAgreementTest.FixtureIndexed	exe	check-for-check
+autotest__run_doc_fix_seealso_agreement	writer emitted <seealso> crefs	TDLD2b3FixSeealsoAgreementTest.WriterEmittedSeealso	exe	check-for-check
+autotest__run_doc_fix_seealso_agreement	seealso lines stripped	TDLD2b3FixSeealsoAgreementTest.SeealsoStripped	exe	check-for-check
+autotest__run_doc_fix_seealso_agreement	checker reports the drift	TDLD2b3FixSeealsoAgreementTest.CheckerReportsDrift	exe	check-for-check
+autotest__run_doc_fix_seealso_agreement	repairer plans a fix for what the checker reported	TDLD2b3FixSeealsoAgreementTest.RepairerPlansFix	exe	check-for-check
+autotest__run_doc_fix_seealso_agreement	the repair converges: doc-drift reaches 0	TDLD2b3FixSeealsoAgreementTest.RepairConverges	exe	check-for-check
+autotest__run_doc_fix_seealso_agreement	the repair restored the <seealso> crefs	TDLD2b3FixSeealsoAgreementTest.RepairRestoredSeealso	exe	check-for-check
+autotest__run_doc_fix_seealso_agreement	second pass is a no-op	TDLD2b3FixSeealsoAgreementTest.SecondPassNoOp	exe	check-for-check
+autotest__run_doc_fix_shared_unit_confidence	setup: both indexes built	TDLD2b3FixSharedUnitConfidenceTest.SetupBothIndexes	exe	check-for-check
+autotest__run_doc_fix_shared_unit_confidence	setup: B does NOT hold uTypes (so it cannot type V)	TDLD2b3FixSharedUnitConfidenceTest.SetupBLacksTypes	exe	check-for-check
+autotest__run_doc_fix_shared_unit_confidence	setup: A DOES hold uTypes.TAlias	TDLD2b3FixSharedUnitConfidenceTest.SetupAHoldsTypes	exe	check-for-check
+autotest__run_doc_fix_shared_unit_confidence	CONTROL-B B renders the caller with the uncertainty marker	TDLD2b3FixSharedUnitConfidenceTest.ControlBMarker	exe	check-for-check
+autotest__run_doc_fix_shared_unit_confidence	CONTROL-A A sees the upgrade as drift	TDLD2b3FixSharedUnitConfidenceTest.ControlADrift	exe	check-for-check
+autotest__run_doc_fix_shared_unit_confidence	CONTROL-A A wrote the caller CERTAIN	TDLD2b3FixSharedUnitConfidenceTest.ControlACertain	exe	check-for-check
+autotest__run_doc_fix_shared_unit_confidence	CONTROL-A exactly one entry for the caller (one identity)	TDLD2b3FixSharedUnitConfidenceTest.ControlAOneEntry	exe	check-for-check
+autotest__run_doc_fix_shared_unit_confidence	CASE-B B leaves A's tagged entry alone (own-tag bookkeeping is not drift)	TDLD2b3FixSharedUnitConfidenceTest.CaseBKeepsTagged	exe	check-for-check
+autotest__run_doc_fix_shared_unit_confidence	CASE-B ...and KEPT it certain (no downgrade to ?)	TDLD2b3FixSharedUnitConfidenceTest.CaseBNoDowngrade	exe	check-for-check
+autotest__run_doc_fix_shared_unit_confidence	CASE-B B reports no drift after its adoption	TDLD2b3FixSharedUnitConfidenceTest.CaseBNoDrift	exe	check-for-check
+autotest__run_doc_fix_shared_unit_confidence	CONVERGE round <*> A then B: byte-identical	TDLD2b3FixSharedUnitConfidenceTest.Round1Identical	exe	check-for-check
+autotest__run_doc_fix_shared_unit_confidence	CONVERGE round <*> A reports 0, B reports 0	TDLD2b3FixSharedUnitConfidenceTest.Round1ZeroDrift	exe	check-for-check
+autotest__run_doc_fix_shared_unit_confidence	CONVERGE round <*> A then B: byte-identical	TDLD2b3FixSharedUnitConfidenceTest.Round2Identical	exe	check-for-check
+autotest__run_doc_fix_shared_unit_confidence	CONVERGE round <*> A reports 0, B reports 0	TDLD2b3FixSharedUnitConfidenceTest.Round2ZeroDrift	exe	check-for-check
+autotest__run_doc_fix_shared_unit_confidence	the file is still 7-bit ASCII with CRLF	TDLD2b3FixSharedUnitConfidenceTest.StillAsciiCrlf	exe	check-for-check
+autotest__run_doc_glued_summary_owner	V the fixture index was built	TDLD2b3GluedSummaryOwnerTest.FixtureIndexBuilt	exe	check-for-check
+autotest__run_doc_glued_summary_owner	T1 Alpha (the declaration the trailing /// is glued onto) keeps its OWN doc	TDLD2b3GluedSummaryOwnerTest.AlphaKeepsOwnDoc	exe	check-for-check
+autotest__run_doc_glued_summary_owner	T2 Beta gets the glued block (BetaOwnDoc)	TDLD2b3GluedSummaryOwnerTest.BetaGetsGluedBlock	exe	check-for-check
+autotest__run_doc_glued_summary_owner	T3 Beta does NOT carry Alpha's summary	TDLD2b3GluedSummaryOwnerTest.BetaNotAlphaSummary	exe	check-for-check
+autotest__run_doc_glued_summary_owner	C1 CONTROL Gamma, documented the ordinary way, keeps its doc	TDLD2b3GluedSummaryOwnerTest.GammaKeepsDoc	exe	check-for-check
+autotest__run_doc_glued_summary_owner	C3 CONTROL a trailing one-line doc column does not shift onto the next line	TDLD2b3GluedSummaryOwnerTest.ConstColumnDoesNotShift	exe	check-for-check
+autotest__run_doc_glued_summary_owner	C2 CONTROL an invented summary is absent (the match is not vacuous)	TDLD2b3GluedSummaryOwnerTest.InventedSummaryAbsent	exe	check-for-check
+autotest__run_doc_honours_exclude_paths	uVendor is indexed (so excluding it is a real decision)	TDLD2b3HonoursExcludePathsTest.VendorIsIndexed	exe	check-for-check
+autotest__run_doc_honours_exclude_paths	document --project: vendored file byte-identical	TDLD2b3HonoursExcludePathsTest.ProjectByteIdentical	exe	check-for-check
+autotest__run_doc_honours_exclude_paths	document --project: says so, rather than dropping it silently	TDLD2b3HonoursExcludePathsTest.ProjectSaysSkipped	exe	check-for-check
+autotest__run_doc_honours_exclude_paths	document --unit: vendored file byte-identical (bypasses AggregateOverFiles)	TDLD2b3HonoursExcludePathsTest.UnitByteIdentical	exe	check-for-check
+autotest__run_doc_honours_exclude_paths	document --unit: names the skipped file	TDLD2b3HonoursExcludePathsTest.UnitSaysSkipped	exe	check-for-check
+autotest__run_doc_honours_exclude_paths	document-all: vendored file byte-identical	TDLD2b3HonoursExcludePathsTest.DocumentAllByteIdentical	exe	check-for-check
+autotest__run_doc_honours_exclude_paths	--document-third-party still does NOT defeat exclude_paths	TDLD2b3HonoursExcludePathsTest.ThirdPartyFlagKeepsExclusion	exe	check-for-check
+autotest__run_doc_honours_exclude_paths	uApp.pas received engine output (the documenter is actually working)	TDLD2b3HonoursExcludePathsTest.ControlOwnFileDocumented	exe	check-for-check
+autotest__run_doc_indent_keep	K1: document --apply exits 0 on every cycle	TDLD2b3IndentKeepTest.K1ExitsZero	exe	check-for-check
+autotest__run_doc_indent_keep	K1: POSITIVE CONTROL -- the block is still there and was written by the engine	TDLD2b3IndentKeepTest.K1ControlBlockWritten	exe	check-for-check
+autotest__run_doc_indent_keep	K1: EVERY /// line of the block sits at exactly two spaces	TDLD2b3IndentKeepTest.K1TwoSpaceIndent	exe	check-for-check
+autotest__run_doc_indent_keep	K1: cycles 2 and 3 are edits=0 and byte-identical to cycle 1	TDLD2b3IndentKeepTest.K1CyclesStable	exe	check-for-check
+autotest__run_doc_indent_keep	K1: lint --rule doc-engine-refresh reports 0	TDLD2b3IndentKeepTest.K1LintZero	exe	check-for-check
+autotest__run_doc_indent_keep	K2: a mixed-indent block lands at the DECLARATION indent (four spaces)	TDLD2b3IndentKeepTest.K2DeclarationIndent	exe	check-for-check
+autotest__run_doc_indent_keep	K2: the next cycle is a no-op	TDLD2b3IndentKeepTest.K2NextCycleNoOp	exe	check-for-check
+autotest__run_doc_indent_keep	K3: POSITIVE CONTROL -- the block is wrapped over several lines	TDLD2b3IndentKeepTest.K3ControlWrapped	exe	check-for-check
+autotest__run_doc_indent_keep	K3: EVERY /// line keeps two spaces	TDLD2b3IndentKeepTest.K3KeepsTwoSpaces	exe	check-for-check
+autotest__run_doc_indent_keep	K3: every physical line (kept indent included) is <= <*>	TDLD2b3IndentKeepTest.K3LinesWithinLimit	exe	check-for-check
+autotest__run_doc_indent_keep	K3: lint --rule doc-engine-refresh reports 0	TDLD2b3IndentKeepTest.K3LintZero	exe	check-for-check
+autotest__run_doc_indent_keep	K3: a second document --apply is a no-op	TDLD2b3IndentKeepTest.K3SecondApplyNoOp	exe	check-for-check
+autotest__run_doc_indent_keep	K4: doc-drift over a LOCKED source file ends cleanly (exit 0, 1 or the engine error 3)	TDLD2b3IndentKeepTest.K4LockedEndsCleanly	exe	check-for-check
+autotest__run_doc_indent_keep	K4: ...with no unhandled exception text	TDLD2b3IndentKeepTest.K4LockedNoException	exe	check-for-check
+autotest__run_doc_indent_keep	K4b: doc-drift over a VANISHED source file ends cleanly	TDLD2b3IndentKeepTest.K4bVanishedEndsCleanly	exe	check-for-check
+autotest__run_doc_literal_symbol_id	the fixture indexed	TDLD2b3LiteralSymbolIdTest.FixtureIndexed	exe	check-for-check
+autotest__run_doc_literal_symbol_id	<*> doc ->	TDLD2b3LiteralSymbolIdTest.WombatDoc	exe	check-for-check
+autotest__run_doc_literal_symbol_id	<*> doc ->	TDLD2b3LiteralSymbolIdTest.WalrusDoc	exe	check-for-check
+autotest__run_doc_literal_symbol_id	<*> doc ->	TDLD2b3LiteralSymbolIdTest.MeerkatDoc	exe	check-for-check
+autotest__run_doc_literal_symbol_id	<*> doc ->	TDLD2b3LiteralSymbolIdTest.IbisDoc	exe	check-for-check
+autotest__run_doc_literal_symbol_id	<*> doc ->	TDLD2b3LiteralSymbolIdTest.TapirDoc	exe	check-for-check
+autotest__run_doc_literal_symbol_id	<*> doc ->	TDLD2b3LiteralSymbolIdTest.HeronDoc	exe	check-for-check
+autotest__run_doc_literal_symbol_id	<*> literal ->	TDLD2b3LiteralSymbolIdTest.OkapiBody	exe	check-for-check
+autotest__run_doc_literal_symbol_id	<*> literal ->	TDLD2b3LiteralSymbolIdTest.MarmotBody	exe	check-for-check
+autotest__run_doc_literal_symbol_id	<*> literal ->	TDLD2b3LiteralSymbolIdTest.BadgerBody	exe	check-for-check
+autotest__run_doc_literal_symbol_id	<*> literal ->	TDLD2b3LiteralSymbolIdTest.LynxBody	exe	check-for-check
+autotest__run_doc_literal_symbol_id	<*> literal ->	TDLD2b3LiteralSymbolIdTest.BisonBody	exe	check-for-check
+autotest__run_doc_literal_symbol_id	a // comment above a field -> the containing class (unchanged)	TDLD2b3LiteralSymbolIdTest.GeckoControl	exe	check-for-check
+autotest__run_doc_multidb_overload_tag	app (extra store) db built	TDLD2b3MultidbOverloadTagTest.AppDbBuilt	exe	check-for-check
+autotest__run_doc_multidb_overload_tag	primary db built	TDLD2b3MultidbOverloadTagTest.PrimaryDbBuilt	exe	check-for-check
+autotest__run_doc_multidb_overload_tag	document --apply exits 0	TDLD2b3MultidbOverloadTagTest.DocumentExitsZero	exe	check-for-check
+autotest__run_doc_multidb_overload_tag	precondition: a Called from: line exists	TDLD2b3MultidbOverloadTagTest.PreCalledFromExists	exe	check-for-check
+autotest__run_doc_multidb_overload_tag	precondition: the EXTRA store surfaced uApp as a caller	TDLD2b3MultidbOverloadTagTest.PreExtraStoreCaller	exe	check-for-check
+autotest__run_doc_multidb_overload_tag	ASSERT: the overloaded caller renders uApp.Run WITH its arity tag	TDLD2b3MultidbOverloadTagTest.OverloadedCallerTagged	exe	check-for-check
+autotest__run_doc_multidb_overload_tag	ASSERT: uApp.Solo renders WITHOUT a tag	TDLD2b3MultidbOverloadTagTest.SoloNotTagged	exe	check-for-check
+autotest__run_doc_multidb	lib db built	TDLD2b3MultidbTest.LibDbBuilt	exe	check-for-check
+autotest__run_doc_multidb	app db built	TDLD2b3MultidbTest.AppDbBuilt	exe	check-for-check
+autotest__run_doc_multidb	appA db built	TDLD2b3MultidbTest.AppADbBuilt	exe	check-for-check
+autotest__run_doc_multidb	scenario A: apply exit 0	TDLD2b3MultidbTest.ScenarioAExitsZero	exe	check-for-check
+autotest__run_doc_multidb	scenario A: single-db has no uApp caller	TDLD2b3MultidbTest.ScenarioANoCaller	exe	check-for-check
+autotest__run_doc_multidb	appB db built	TDLD2b3MultidbTest.AppBDbBuilt	exe	check-for-check
+autotest__run_doc_multidb	scenario B: apply exit 0	TDLD2b3MultidbTest.ScenarioBExitsZero	exe	check-for-check
+autotest__run_doc_multidb	scenario B: has a Called from: line	TDLD2b3MultidbTest.ScenarioBCalledFrom	exe	check-for-check
+autotest__run_doc_multidb	scenario B: multi-db surfaces uApp caller	TDLD2b3MultidbTest.ScenarioBSurfacesCaller	exe	check-for-check
+autotest__run_doc_no_self_caller	document --qname exit 0	TDLD2b3NoSelfCallerTest.DocumentExitsZero	exe	check-for-check
+autotest__run_doc_no_self_caller	TThing class decl found	TDLD2b3NoSelfCallerTest.ClassDeclFound	exe	check-for-check
+autotest__run_doc_no_self_caller	TThing has a managed block (AUTO_BEGIN)	TDLD2b3NoSelfCallerTest.HasManagedBlock	exe	check-for-check
+autotest__run_doc_no_self_caller	TThing has a "Used by:" line (a class is USED, not called -- v(ADP3 T4))	TDLD2b3NoSelfCallerTest.HasUsedBy	exe	check-for-check
+autotest__run_doc_no_self_caller	Used by: names UseThing (real external caller kept)	TDLD2b3NoSelfCallerTest.UsedByNamesUseThing	exe	check-for-check
+autotest__run_doc_no_self_caller	Used by: does NOT name TThing.Add (own method, self-reference excluded)	TDLD2b3NoSelfCallerTest.UsedByExcludesSelf	exe	check-for-check
+autotest__run_doc_no_self_caller	Used by: includes the unit-scope GThing reference (NULL-enclosing ref kept, not dropped)	TDLD2b3NoSelfCallerTest.UsedByKeepsUnitScopeRef	exe	check-for-check
+autotest__run_doc_no_self_caller	TThing has NO "Called from:" line (v(ADP3 T4) relabel -- a class is never a call target)	TDLD2b3NoSelfCallerTest.NoCalledFrom	exe	check-for-check
