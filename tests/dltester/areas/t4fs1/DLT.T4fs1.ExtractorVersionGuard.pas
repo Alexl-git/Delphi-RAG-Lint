@@ -381,7 +381,9 @@ begin
     end;
     // ---- the product version must NOT be in the fingerprint
     var Cli: string:= TFile.ReadAllText(TPath.Combine(Repo, 'src\cli\DRagLint.CLI.pas'), TEncoding.UTF8);
-    var FpBlock: string:= TRegEx.Match(Cli, 'function IndexerFingerprint.*?end;', [roSingleLine]).Value;
+    // The BODY, not the `forward;` declaration 1.70 added near the top of the unit (as the PS runner's pattern):
+    // matching the forward line made the block a stretch of unrelated code and the check below read it as a regression.
+    var FpBlock: string:= TRegEx.Match(Cli, 'function IndexerFingerprint\([^)]*\)\s*:\s*string;(?!\s*forward;).*?end;', [roSingleLine]).Value;
     FRec.Add('the fingerprint uses the EXTRACTOR version', TRegEx.IsMatch(FpBlock, 'DRAGLINT_EXTRACTOR_VERSION', [roIgnoreCase]), 'if this regresses to VERSION, every release re-parses everything again');
     var FpCode: string:= TRegEx.Replace(FpBlock, '(?s)\{.*?\}|//[^\n]*', '');
     FRec.Add('the fingerprint block was found', Length(FpBlock) > 0, 'IndexerFingerprint not located in DRagLint.CLI.pas');  // dl:ok length-zero-compare@5a55 -- REVIEWED 2026-12-06 DTEST4F: test twin transcribed from the runner; the shape is the runner own and kept 1:1
