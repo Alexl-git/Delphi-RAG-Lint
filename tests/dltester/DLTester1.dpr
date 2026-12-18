@@ -290,7 +290,8 @@ uses
   DLT.Area.V170sonarcrypto in 'areas\v170sonarcrypto\DLT.Area.V170sonarcrypto.pas',
   DLT.Area.V170hoverdoc in 'areas\v170hoverdoc\DLT.Area.V170hoverdoc.pas',
   DLT.Area.V170hovercard in 'areas\v170hovercard\DLT.Area.V170hovercard.pas',
-  DLT.Area.V170structperf in 'areas\v170structperf\DLT.Area.V170structperf.pas';
+  DLT.Area.V170structperf in 'areas\v170structperf\DLT.Area.V170structperf.pas',
+  DLT.Area.V170tabletools in 'areas\v170tabletools\DLT.Area.V170tabletools.pas';
 
 const
   EXIT_FAILED = 1;

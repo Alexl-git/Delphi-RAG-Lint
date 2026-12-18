@@ -29,6 +29,7 @@
   "case-magic-numbers": {"type": "reliability"},
   "case-same-branches": {"type": "reliability"},
   "case-with-too-few-branches": {"type": "maintainability"},
+  "calc-field-read-before-calculated": {"type": "reliability"},
   "case-without-else": {"type": "maintainability"},
   "cast-before-free": {"type": "reliability"},
   "catch-all-not-handled": {"type": "reliability"},

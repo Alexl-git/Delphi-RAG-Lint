@@ -20224,15 +20224,20 @@
           ],
           "helpOrder": 122,
           "help": ["  drag-lint repo gen-calc       --dfm <file.dfm> [--unit <file.pas>] [--dataset <Name>] [--apply | --select <file>] [--dry-run] [--json] (--repo <file> | --project <project file>)   (writes the stored calc bodies of a dataset into ONE volatile DLFR OnCalcFields region at the end of the handler, in dependency order, macros expanded; a calc cycle is refused; a hashed region is converted; --select takes a file with a # plan <id> line and region ids; no --apply = dry run; exit 1 a region refused or not written, 2 usage) A dataset with no table writes / generates from its dataset home (@<Form>.<Dataset>, schema 9, 1.67)."]
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule calc-field-read-before-calculated"
         }
       ],
       "audience": "both",
       "related": ["field-repository", "field-repository-handlers"],
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-18",
         "by": "ENGINE",
-        "build": "1.61.0-alpha",
-        "surfaceHash": "7aebd599a1afc4cc073f1f8bf04a3d2194c6e5e25c54e1846d7b7bc119e9eecd"
+        "build": "1.70.0-alpha",
+        "surfaceHash": "498bd54dbefb4aeb2711a2a93798d483b9d09f8082f274d38a791ad11fa130c7"
       }
     },
     {
@@ -22930,6 +22935,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "boolean-result-returned-directly"
+      },
+      {
+        "id": "rule.calc-field-read-before-calculated",
+        "title": "calc-field-read-before-calculated",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The OnCalcFields handler of a dataset reads a calculated field (FieldKind = fkCalculated in the .dfm) before it assigns it: the dataset cl... (firedac, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule calc-field-read-before-calculated"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "calc-field-read-before-calculated"
       },
       {
         "id": "rule.case-magic-numbers",

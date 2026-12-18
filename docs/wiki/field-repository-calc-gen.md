@@ -33,3 +33,22 @@ plan of another run is refused. `--json`: `verb`, `plan`, `regions[]` (`id`, `re
 Exit code: 0 ok; 1 a refused region (calc cycle `A -> B -> A`, shared or missing handler), a missing repository, DFM or
 unit, a `--select` of another plan, a write failure; 2 usage (no `--dfm`, `--select` file missing, without a plan line
 or with an unknown id). A written unit keeps a `backup`.
+
+## Hand-written handlers: calc-field-read-before-calculated (1.70)
+
+`gen-calc` orders the bodies it writes. Code OUTSIDE its region is yours, and the lint rule
+`calc-field-read-before-calculated` (category firedac, warning, OFF by default) checks its order: in the
+OnCalcFields handler named in the `.dfm` beside the unit, a field with `FieldKind = fkCalculated` that is read
+(`F.AsX`, `F.Value`, `F.IsNull`, `F.Text`, `F.DisplayText`, or `DS.FieldByName('NAME').` the same) before the
+handler's first assignment to it is reported on the read. The dataset clears every calculated field before the
+handler runs, so that read sees Null.
+
+```
+drag-lint lint <form.pas> --rule calc-field-read-before-calculated
+drag-lint lint-all --db <db> --enable calc-field-read-before-calculated
+```
+
+Not reported: a calculated field the handler never assigns, a read at or after the first assignment (its own
+right-hand side included), lookup / internal-calc / data fields, a `FieldByName` with a non-literal name, reads
+in comments and other handlers. The order is textual: an assignment inside an `if` counts as the first one.
+Test: DLTester area `v170tabletools` (fixture `tests\fixtures\v170\calcorder`).

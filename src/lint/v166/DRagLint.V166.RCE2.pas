@@ -1,7 +1,7 @@
 unit DRagLint.V166.RCE2;
 
-{ Wave v166 (1.66.0-alpha) lane RC-E, second unit -- five research rules of PLAN-RULES-166 section 6. Every rule ships OFF.
-  The rules read ONE unit's parse tree and the masked text of each routine; the two form rules also read the .dfm that
+{ Wave v166 (1.66.0-alpha) lane RC-E, second unit -- five research rules of PLAN-RULES-166 section 6, plus one 1.70 TableTools rule. Every rule ships OFF.
+  The rules read ONE unit's parse tree and the masked text of each routine; the three form rules also read the .dfm that
   sits beside the unit (text format, parsed here -- no index fact is needed, so a lint without an index still runs them).
   Called only by DRagLint.V151.Dispatch (the ONE provider mechanism; INT adds the RuleCatalog row and HelpText).
 
@@ -23,7 +23,13 @@ unit DRagLint.V166.RCE2;
   onchange-assigns-own-control (RC-E.10): in the OnChange / Properties.OnChange / Properties.OnEditValueChanged handler of
     a control (OnClick for check boxes and radio buttons), an assignment to that control's Text, Checked, ItemIndex,
     Value, EditValue, EditText or Lines.Text (also through (Sender as T) / T(Sender)). A compare-first `if`, an early Exit on
-    a Boolean field, C.OnChange := nil and LockChanges / BeginUpdate before the assignment end the case. }
+    a Boolean field, C.OnChange := nil and LockChanges / BeginUpdate before the assignment end the case.
+  calc-field-read-before-calculated (1.70 lane TABLETOOLS, INBOX tabletools-dfm R2): in the OnCalcFields handler of a dataset,
+    a persistent field with FieldKind = fkCalculated in the .dfm is read (<Field>.As* / .Value / .IsNull / .Text /
+    .DisplayText, or <DS>.FieldByName('<literal>').<same> not followed by :=) before the handler's FIRST assignment to it.
+    The dataset clears every calculated field before the handler runs, so the read sees Null. A field the handler never
+    assigns, reads at or after the first assignment (its own right-hand side included), lookup / internal-calc / data
+    fields and non-literal names are not reported. }
 interface
 
 uses
@@ -45,6 +51,8 @@ const
   RULE_ONCALCFIELDS_DATAFIELD = 'oncalcfields-sets-datafield';
   /// <summary>Rule id: a change handler assigns the control that raised it.</summary>
   RULE_ONCHANGE_OWN_CONTROL = 'onchange-assigns-own-control';
+  /// <summary>Rule id: OnCalcFields reads a calculated field before it assigns it.</summary>
+  RULE_CALC_READ_BEFORE_CALC = 'calc-field-read-before-calculated';
 
 type
   /// <summary>The RC-E rules of the second unit over one parsed unit.</summary>
@@ -57,7 +65,7 @@ type
   /// </remarks>
   TRce2Checks = class
   public
-    /// <summary>Runs the five rules over one unit; a rule that is not wanted is skipped.</summary>
+    /// <summary>Runs the six rules over one unit; a rule that is not wanted is skipped.</summary>
     /// <param name="AFile">Path of the unit (the .dfm is looked up beside it).</param>
     /// <param name="ASrc">The bytes the tree was parsed from (UTF-8).</param>
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
@@ -205,6 +213,8 @@ const
   MSG_STREAM = '%s is read here right after it was written: Position is still at the end, so the read sees nothing -- set %s.Position := 0 first';
   MSG_CAPTURE = '%s is captured by the anonymous method dispatched here and assigned again at line %d: the task may see either value (a captured variable is shared, not copied) -- copy it to a fresh local per dispatch, or wait for the task first';
   MSG_CALC = '%s is a data field of %s, assigned in its OnCalcFields handler: OnCalcFields may only set calculated fields (a data-field write raises an exception or marks the record modified)';
+  MSG_CALC_ORDER = '%s is a calculated field of %s, read here before this OnCalcFields handler assigns it: the dataset clears every calculated field before the handler runs, so the read sees Null -- assign %s first';
+  CALC_ACCESS = '\s*\.\s*(?:As\w+|Value|IsNull|Text|DisplayText)\b(\s*:=)?';
   MSG_CHANGE = '%s is assigned inside its own change handler: the assignment raises the event again -- compare first (if C.Text <> NewValue), or guard with a flag';
 
 type
@@ -234,6 +244,8 @@ type
     function RoutinesOf(const AHandler: string): TArray<TRceRoutine>;
     procedure CheckCalc(const ADfm: TRceDfm);
     procedure CheckCalcRoutine(const ARoutine: TRceRoutine; const ADfm: TRceDfm; ADs: Integer);
+    procedure CheckCalcOrder(const ADfm: TRceDfm);
+    procedure CheckCalcOrderRoutine(const ARoutine: TRceRoutine; const ADfm: TRceDfm; ADs: Integer);
     procedure CheckChange(const ADfm: TRceDfm);
     procedure CheckChangeRoutine(const ARoutine: TRceRoutine; const AControl: string);
     function GuardedBefore(const ARoutine: TRceRoutine; AAt: Integer; const AControl, AProp: string): Boolean;
@@ -499,6 +511,50 @@ begin
   end;
 end;
 
+{ Reports every read of a calculated field of dataset ADs that comes before the routine's first assignment to that field. }
+procedure TRce2Run.CheckCalcOrderRoutine(const ARoutine: TRceRoutine; const ADfm: TRceDfm; ADs: Integer);
+begin
+  var LDs: string := ADfm.Objs[ADs].Name;
+  for var I: Integer := 0 to ADfm.Objs.Count - 1 do
+  begin
+    var O: TRceDfmObj := ADfm.Objs[I];
+    var LKind: string;
+    if (O.Parent <> ADs) or not TRegEx.IsMatch(O.Cls, '^T\w*Field$', RX_OPTS) or not O.Props.TryGetValue('fieldkind', LKind) or
+       not SameText(Trim(LKind), 'fkCalculated') then Continue;
+    var LReads: TList<Integer> := TList<Integer>.Create;
+    try
+      var LFirstWrite: Integer := MaxInt;
+      for var M: TMatch in TRegEx.Matches(ARoutine.Masked, '(?<![\w.])(?:Self\s*\.\s*)?' + TRegEx.Escape(O.Name) + CALC_ACCESS, RX_OPTS) do
+        if RceGroup(M, 1) <> '' then LFirstWrite := Min(LFirstWrite, M.Index) else LReads.Add(M.Index);
+      var LFieldName: string;
+      if O.Props.TryGetValue('fieldname', LFieldName) then
+      begin
+        LFieldName := StringReplace(AnsiDequotedStr(LFieldName, ''''), '''''', '''', [rfReplaceAll]);
+        var LRx: string := '(?<![\w.])(?:Self\s*\.\s*)?(?:' + TRegEx.Escape(LDs) + '|DataSet)\s*\.\s*FieldByName\s*\(\s*''' +
+          TRegEx.Escape(LFieldName) + '''\s*\)' + CALC_ACCESS;
+        for var M: TMatch in TRegEx.Matches(ARoutine.Body, LRx, RX_OPTS) do
+          if ARoutine.Masked[M.Index] = ARoutine.Body[M.Index] then
+            if RceGroup(M, 1) <> '' then LFirstWrite := Min(LFirstWrite, M.Index) else LReads.Add(M.Index);
+      end;
+      if LFirstWrite = MaxInt then Continue;  // never assigned here: another rule's business, not an order fault
+      for var R: Integer in LReads do
+        if R < LFirstWrite then Report(ARoutine, R, RULE_CALC_READ_BEFORE_CALC, Format(MSG_CALC_ORDER, [O.Name, LDs, O.Name]));
+    finally
+      LReads.Free;
+    end;
+  end;
+end;
+
+procedure TRce2Run.CheckCalcOrder(const ADfm: TRceDfm);
+begin
+  for var I: Integer := 0 to ADfm.Objs.Count - 1 do
+  begin
+    var LHandler: string := ADfm.Handler(I, 'oncalcfields');
+    if LHandler = '' then Continue;
+    for var R: TRceRoutine in RoutinesOf(LHandler) do CheckCalcOrderRoutine(R, ADfm, I);
+  end;
+end;
+
 { True when something before AAt makes the assignment a guarded one: a compare-first if, an early Exit on a Boolean
   field, the handler detached, or the control locked. }
 function TRce2Run.GuardedBefore(const ARoutine: TRceRoutine; AAt: Integer; const AControl, AProp: string): Boolean;
@@ -562,7 +618,7 @@ begin
     if Wants(RULE_STREAM_POSITION) then CheckStreams(R);
     if Wants(RULE_TASK_CAPTURES_LOCAL) then CheckCaptures(R);
   end;
-  if Wants(RULE_ONCALCFIELDS_DATAFIELD) or Wants(RULE_ONCHANGE_OWN_CONTROL) then
+  if Wants(RULE_ONCALCFIELDS_DATAFIELD) or Wants(RULE_ONCHANGE_OWN_CONTROL) or Wants(RULE_CALC_READ_BEFORE_CALC) then
   begin
     var LDfm: TRceDfm := TRceDfm.LoadBeside(FFile);
     try
@@ -570,6 +626,7 @@ begin
       begin
         if Wants(RULE_ONCALCFIELDS_DATAFIELD) then CheckCalc(LDfm);
         if Wants(RULE_ONCHANGE_OWN_CONTROL) then CheckChange(LDfm);
+        if Wants(RULE_CALC_READ_BEFORE_CALC) then CheckCalcOrder(LDfm);
       end;
     finally
       LDfm.Free;
@@ -601,12 +658,14 @@ begin
     '(no FieldKind in the .dfm): only calculated fields may be set there', False));
   ADecls.Add(V151Rule(RULE_ONCHANGE_OWN_CONTROL, 'bug-patterns', SEV_WARNING, 'A change handler (OnChange, Properties.OnChange, OnClick of a check box) ' +
     'assigns the control that raised it without a compare-first test or a re-entry guard', False));
+  ADecls.Add(V151Rule(RULE_CALC_READ_BEFORE_CALC, 'firedac', SEV_WARNING, 'The OnCalcFields handler of a dataset reads a calculated field ' +
+    '(FieldKind = fkCalculated in the .dfm) before it assigns it: the dataset cleared it, so the read sees Null', False));
 end;
 
 class function TV166RCE2Rules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 const
-  IDS: array[0..4] of string = (RULE_DOUBLE_CHECKED_LOCKING, RULE_STREAM_POSITION, RULE_TASK_CAPTURES_LOCAL,
-    RULE_ONCALCFIELDS_DATAFIELD, RULE_ONCHANGE_OWN_CONTROL);
+  IDS: array[0..5] of string = (RULE_DOUBLE_CHECKED_LOCKING, RULE_STREAM_POSITION, RULE_TASK_CAPTURES_LOCAL,
+    RULE_ONCALCFIELDS_DATAFIELD, RULE_ONCHANGE_OWN_CONTROL, RULE_CALC_READ_BEFORE_CALC);
 begin
   Result := nil;
   var LWanted: TList<string> := TList<string>.Create;
