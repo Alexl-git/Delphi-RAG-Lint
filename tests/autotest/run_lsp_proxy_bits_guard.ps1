@@ -48,7 +48,7 @@ function Reap {
   # processes that descend from THIS script's pwsh ($PID) -- the proxies it started and
   # their children. The old machine-wide Get-Process kill took the DelphiLSP child of the
   # owner's VS Code proxy; Kill() gives it exit -1, the proxy relays that code, and VS
-  # Code saw the drag-lint LSP die with 4294967295. Guarded by run_v1523_PROXY_child_killed.ps1 (B).
+  # Code saw the drag-lint LSP die with 4294967295. Guarded by DLTester DLT.T4fs6.ProxyChildKilled (B).
   $all = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue)
   $parentOf = @{}
   foreach ($w in $all) { $parentOf[[int]$w.ProcessId] = [int]$w.ParentProcessId }

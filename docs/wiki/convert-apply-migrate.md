@@ -71,11 +71,11 @@ in the code, not a member of a converted instance:
   never silent. An enum only the old platform declares maps too. It never answers for a target: `New` must
   resolve in `--db`. A path that is no readable index exits 2. Without the flag the From enum is today's.
   Build that index once, on its own: `drag-lint index <D5 root>\Source --db <d5.sqlite>`.
-  Capability `old_platform_enum_map`; guard `tests\autotest\run_convert_apply_old_platform_enum.ps1`.
+  Capability `old_platform_enum_map`; guard `DLTester DLT.T2c3.OldPlatformEnum`.
 Gate: `info --json` -> `capabilities.migrate_identifiers: true`.
 Guards: `tests\autotest\run_convert_apply_migrate_type.ps1`; inherited `[n]` headers, a
 whole-streamed collection and a file-scope `#migrate` in one D5-shaped child:
-`tests\autotest\run_convert_apply_inherited_collection.ps1`.
+`DLTester DLT.T2c3.InheritedCollection`.
 ## Output contract for consumers (G1, G2, G5)
 
 The engine stands behind these statements for the `#migrate` items of `convert-apply --json`

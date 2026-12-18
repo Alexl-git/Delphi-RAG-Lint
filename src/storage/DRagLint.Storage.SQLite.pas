@@ -11120,7 +11120,7 @@ begin
       -wal stayed outside the main file, so a copy of X.sqlite alone lost
       them. Ruling R21 restored this read-write handle, whose last close
       checkpoints and cleans up; pinned by run_readonly_verbs.ps1 and
-      run_control_channel_guard.ps1 (S5, F1-4). See ConnectReadOnly.
+      DLTester DLT.T4fs6.ControlChannelGuard (S5, F1-4). See ConnectReadOnly.
 
       THE JOURNAL MODE IS THE ONE THE FILE ALREADY HAS -- read from its header
       (HeaderSaysWal), NOT a fixed 'WAL'. Until 2026-09-15 this path asked for
@@ -11129,7 +11129,7 @@ begin
       query_only is only executed AFTER that, so a rollback-journal database
       opened by a read verb or by the LSP server had its header rewritten
       (byte 18: 1 -> 2) by a connection that then wrote nothing else. Pinned by
-      run_lsp_reader_guard.ps1 (C2) and, for the membership probe that found
+      DLTester DLT.T4fs4.LspReaderGuard (C2) and, for the membership probe that found
       it, run_project_db_resolve.ps1 (6d).
 
       THE BUSY TIMEOUT IS ARMED BEFORE THE CONNECT (2026-09-23). A
@@ -18337,7 +18337,7 @@ begin
       five 'null' literals were stored; none was shown). Rank first: a literal
       whose WHOLE text is the needle, then string kinds before comment prose,
       then the old path/line order. The row SET is unchanged; only which rows
-      survive the cut. Guard: tests\autotest\run_query_text_short_literal.ps1. }
+      survive the cut. Guard: DLTester DLT.T4cs4.QueryTextShortLiteral. }
     Sql:= Sql + 'ORDER BY (lower(sl.text) = lower(:qraw)) DESC, ' +
       '(sl.kind IN (''comment'', ''doc'')), f.path, sl.start_line LIMIT :lim';
     Q.SQL.Text:= Sql;
@@ -21227,7 +21227,7 @@ begin
     bind + step + read. The purity stage alone makes one per distinct ref
     target -- 55,693 on this repo's own project, 30.7 s at the old 0.55 ms of
     per-call TFDQuery setup, on EVERY index run that wrote a file.
-    run_purity_symbol_lookup_cost.ps1. Same SQL and row mapper as the fallback
+    DLTester DLT.T4bs2.PuritySymbolLookupCost. Same SQL and row mapper as the fallback
     below, so the row returned is identical. }
   if (FPassMemoDepth > 0) and PassSymbolById(AId, Result) then Exit;
   var Raw: TList<TSymbol>:= TList<TSymbol>.Create;
@@ -24063,7 +24063,7 @@ begin
     { RULE E, applied to the candidates the statement above generated.
 
       THE GENERATOR IS UNCHANGED ON PURPOSE. Every existing control in
-      tests\autotest\run_lint_global_only_uses_edge.ps1 -- SECOND LINK, SHADOW,
+      DLTester DLT.T4ds3.LintGlobalOnlyUsesEdge -- SECOND LINK, SHADOW,
       AMBIGUITY, CODE LINK -- is enforced by that SQL, not by this probe, and E
       is a FILTER over its output: it can only ever remove a pair, never
       resurrect one the generator killed. Measured on ORM3: 19 candidates -> 16
@@ -25123,7 +25123,7 @@ var
 begin
   { 148 IX: name the step BEFORE the count. The count can take minutes on a big index, and until BeatStep
     the record still named the stream before (OM: "enum-values 4096 of 4434, 0/s" for 1-4 minutes).
-    Guard: tests\autotest\run_stage_stream_count_step_guard.ps1. }
+    Guard: DLTester DLT.T4as3.StageStreamCountStepGuard. }
   RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE: each stream of the calls pass opens here, inside its transaction }
   BeatStep(AStep + ' (counting rows)');
   { TEST SEAM (148 IX): holds the count, so a guard can see which step the status record names meanwhile. }

@@ -1,6 +1,6 @@
 # Guard for the 1.56 tranche-2 scaffold (lane W2FRAME): the stub units and the registration lines the tranche-2
 # lanes build on. It reads SOURCE only; the Win64 build is the compile check. Counts (verbs, flags, questions,
-# rules) are pinned by docs-sync and by INT, not here. run_v156_frame_guard.ps1 (FRAME-3) keeps the tranche-1 frame.
+# rules) are pinned by docs-sync and by INT, not here. DLTester DLT.T4ds7.FrameGuard (FRAME-3) keeps the tranche-1 frame.
 #
 # What it pins:
 #   1. every tranche-2 stub unit exists, declares the unit its file name says, and is listed in BOTH

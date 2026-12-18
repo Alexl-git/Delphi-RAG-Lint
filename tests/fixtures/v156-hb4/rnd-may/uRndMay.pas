@@ -1,6 +1,6 @@
 unit uRndMay;
 
-{ Fixture of run_v156_HB4.ps1, preset `randomize`: Randomize sits in one exported routine, Random in
+{ Fixture of DLTester DLT.T4fs18.V156Hb4, preset `randomize`: Randomize sits in one exported routine, Random in
   another; nothing in the index orders the two -> MAY. }
 
 interface

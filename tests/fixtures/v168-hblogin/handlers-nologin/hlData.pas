@@ -1,6 +1,6 @@
 unit hlData;
 
-{ check-init fixture of run_v168_HBLOGIN.ps1: the unit variable the handler reads. }
+{ check-init fixture of DLTester DLT.T170f.HbLogin: the unit variable the handler reads. }
 
 interface
 

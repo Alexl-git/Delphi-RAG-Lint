@@ -3,7 +3,7 @@ unit SharedUnit;
 { DOC-REAP-FIX fixture: a COMMON unit compiled into ProjA (PROJ_X) and ProjB (no define), with code
   each build compiles out: XWork exists only in ProjA, YWork only in ProjB, and Mid calls Work only
   in ProjA. Gone carries a hand-written block naming a caller that exists in NO build (OldGone)
-  and one only another project can see (Other.dpr). Read by run_doc_reap_cross_project.ps1 only. }
+  and one only another project can see (Other.dpr). Read by DLTester DLT.Doc2.ReapCrossProject only. }
 
 interface
 

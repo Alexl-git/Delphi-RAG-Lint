@@ -1,6 +1,6 @@
 unit uIfaceCopy;
 
-{ Fixture for run_interface_dispatch_bind.ps1 -- the TARGETS.
+{ Fixture for DLTester DLT.CR.InterfaceDispatchBind -- the TARGETS.
   ICopy has TWO implementors, so a resolver that fans an interface call out to
   implementors, or picks one by name, is visible. ICopy2 inherits ICopy, so a
   call through the derived interface must climb to ICopy.TransferFile. TSubCopy

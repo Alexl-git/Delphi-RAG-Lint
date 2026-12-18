@@ -337,7 +337,7 @@ begin
     Flush(ErrOutput);
     { 148 IX: a build stopped after the parse wrote the file (the 10-minute child timeout on a large project)
       leaves a HALF index. Say so, or this run and every later one read it as complete.
-      Guard: run_autocreate_project_db.ps1 arm M. }
+      Guard: DLTester DLT.T4fs1.AutocreateProjectDb arm M. }
     if not ReindexOwnerProject(AArgs.ProjectPath, AProjDb, 'auto-create') then
       if TFile.Exists(AProjDb) then
         Writeln(ErrOutput, Format('NOTE: building it did not finish; %s is INCOMPLETE and answers short until ' +

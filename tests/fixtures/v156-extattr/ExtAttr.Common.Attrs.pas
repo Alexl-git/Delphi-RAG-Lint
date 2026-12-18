@@ -1,6 +1,6 @@
 unit ExtAttr.Common.Attrs;
 
-{ Fixture for run_v156_EXTATTR.ps1: the attribute classes the consumer unit applies. }
+{ Fixture for DLTester DLT.T2j1.ExtA: the attribute classes the consumer unit applies. }
 
 interface
 

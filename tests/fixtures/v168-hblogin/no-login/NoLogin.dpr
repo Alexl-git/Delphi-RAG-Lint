@@ -1,6 +1,6 @@
 program NoLogin;
 
-{ Fixture of run_v168_HBLOGIN.ps1, L6: no modal login before Application.Run -> MAY no-b-site. }
+{ Fixture of DLTester DLT.T170f.HbLogin, L6: no modal login before Application.Run -> MAY no-b-site. }
 
 uses
   Vcl.Forms,

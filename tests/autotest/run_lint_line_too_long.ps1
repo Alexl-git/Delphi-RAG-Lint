@@ -9,7 +9,7 @@
   9a1b2aca, c18bf3b2). 1020 is the only length that is safe everywhere.
 
   The fixtures are GENERATED into a temp folder, never committed: a 1021-char
-  line in the tree would trip run_doc_fact_line_length_guard.ps1 (arm E5).
+  line in the tree would trip DLTester DLT.D2b3.FactLineLengthGuard (arm E5).
 
   Assertions
     A  POSITIVE CONTROL: a 1021-char code line -> exactly one finding, on its

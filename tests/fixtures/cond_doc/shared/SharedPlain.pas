@@ -1,7 +1,7 @@
 unit SharedPlain;
 
 { COND-DOC fixture: a COMMON unit with no conditional code. ProjA and ProjB compile it alike, so a
-  hover shows no divergence line and no project_notes (the control). Read by run_cond_doc.ps1 only. }
+  hover shows no divergence line and no project_notes (the control). Read by DLTester DLT.T4fs1.CondDoc only. }
 
 interface
 

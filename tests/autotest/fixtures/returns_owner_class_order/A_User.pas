@@ -1,6 +1,6 @@
 unit A_User;
 
-{ Fixture for run_returns_owner_order.ps1 (151 X2R, 152b DF/O7). A_User sorts
+{ Fixture for DLTester DLT.T4as3.ReturnsOwnerOrder (151 X2R, 152b DF/O7). A_User sorts
   BEFORE Z_Kinds, so on a fresh `index <dir>` this unit's facts pass runs while
   Widget / TZThing / HWND / DWORD are not yet in the store. Do not rename
   either unit. }

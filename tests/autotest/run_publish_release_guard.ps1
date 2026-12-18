@@ -119,7 +119,7 @@ Write-Ascii (Join-Path $g 'WWW\help\dl\index.json') "[]`n"   # 1.52.2 fac6e68ee:
 $wikiWork = Join-Path $WorkDir 'wiki-work'
 $noRemote = Join-Path $WorkDir 'no-such-wiki-repo.git'   # LOCAL and absent: a clone can only fail, never reach a network
 $packVer = "zz-guard-$PID"
-$packRel = "C:\TEMP\rel-zz-guard-$PID"   # pack-lint-release.ps1 stages into C:\TEMP\rel-<Version>; $PID kept on this line so run_scratch_dirs_are_per_run.ps1 sees it is per run
+$packRel = "C:\TEMP\rel-zz-guard-$PID"   # pack-lint-release.ps1 stages into C:\TEMP\rel-<Version>; $PID kept on this line so DLTester DLT.T4ds4.ScratchDirsArePerRun sees it is per run
 Write-Ascii (Join-Path $g 'fail-gate') "x`n"
 $o = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File (Join-Path $g 'tools\publish-wiki.ps1') -Repo $noRemote -Work $wikiWork 2>&1 | ForEach-Object { "$_" } } | Out-String
 Check 'publish-wiki.ps1: a stale gate refuses, before any clone' (($LASTEXITCODE -eq 1) -and ($o -match 'generated pages are not current') -and ($o -notmatch 'cloning') -and -not (Test-Path -LiteralPath $wikiWork)) "exit=$LASTEXITCODE"

@@ -232,7 +232,7 @@ type
     /// <remarks>
     /// Lives here rather than in the CLI so that the only unit naming
     /// a Studio path is also the only unit naming one in its test --
-    /// tests\autotest\run_studio_root_guard.ps1 enforces exactly that, and an
+    /// DLTester DLT.T2h1.StudioRootGuard enforces exactly that, and an
     /// assertion written elsewhere would have to be exempted from the guard it
     /// exists to support. Reached through `drag-lint selftest studio-root`.
     /// NOT thread-safe, unlike the rest of this class: it sets and restores the

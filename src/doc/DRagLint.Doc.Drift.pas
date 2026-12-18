@@ -404,8 +404,8 @@ end;
 // one `allow` writes on the declaration line since H2; its `dl`-colon-`ok` prefix
 // holds a colon) read as a function returning the marker text and drew a false
 // "no <returns> tag" finding. Same scrubber as Facts.
-// Pinned by tests\autotest\run_doc_drift_procedure_marker.ps1.
-// 152b: also skips leading attribute groups / attribute-only lines (run_doc_drift_attr_and_orphan_152b.ps1).
+// Pinned by DLTester DLT.D2b2.DocDriftProcedureMarker.
+// 152b: also skips leading attribute groups / attribute-only lines (DLTester DLT.D2b2.DocDriftAttrAndOrphan152b).
 function ReadDeclLine(const AFilePath: string; ALine: Integer): string;
 const
   MAX_ATTR_LINES = 8; // attribute-only lines skipped above the heading
@@ -592,7 +592,7 @@ end;
 // v1.20.3: a two-way description ("IN: the current nodes. OUT (only when ...):
 // the replacement ...") was reported as input-only because only the first word
 // was read (converter INBOX 2026-09-29). Whole words only, so 'without' or
-// 'layout' is not a marker. Guard: tests\autodoc\run_doc_drift_input_only.ps1.
+// 'layout' is not a marker. Guard: tests\autodoc\DLTester DLT.Doc1.DriftInputOnly.
 function DescReadsInputOnly(const ADesc: string): Boolean;
 const
   OUTPUT_MARKERS: array[0..9] of string = ('out', 'output', 'returns', 'returned',
@@ -923,8 +923,8 @@ end;
   final (148 DX: each override is a dispatch target). A bare call is answered
   only by a free routine of a unit the calling file uses (148 DX).
   A library raise also satisfies a cref naming an ANCESTOR of the raised class (149 RT).
-  Pinned by tests\autotest\run_doc_exception_rtl_callee.ps1,
-  run_doc_exception_rtl_callee_scope.ps1 and run_doc_exception_rtl_ancestor.ps1. }
+  Pinned by DLTester DLT.D2b3.ExceptionRtlCallee,
+  DLTester DLT.D2b3.ExceptionRtlCalleeScope and DLTester DLT.D2b3.ExceptionRtlAncestor. }
 const
   { Free routines of one name the library may hold before the bare-call lookup
     gives up; overrides of one abstract method it will mine. Both are fan-out
@@ -1273,7 +1273,7 @@ begin
       // the managed facts block (see TDocRegions.RenderFactsBlock, beside the
       // `abstract`/`virtual` markers) and the linter verifies THAT -- a claim
       // the writer can actually satisfy. Pinned by
-      // tests\autodoc\run_doc_ctor_bodyless.ps1.
+      // tests\autodoc\DLTester DLT.Doc1.CtorBodyless.
       //
       // The exclusion is a SIGNATURE test, not a kind test, and that detail is
       // load-bearing: the parser indexes a constructor as skMethod, so the
@@ -1545,7 +1545,7 @@ begin
     //
     // The same ImplStartLine test the facts builder uses, deliberately: one
     // notion of "has a body", not two that can drift apart. Pinned by
-    // tests\autodoc\run_doc_ctor_bodyless.ps1.
+    // tests\autodoc\DLTester DLT.Doc1.CtorBodyless.
     //
     // v(2026-08-16): when the OWN body does not raise it, resolve callees
     // before reporting -- a one-line delegation raises nothing itself but its

@@ -7,7 +7,7 @@
 
   Every case is a copy of docs\examples\circular-uses-demo with Customers.pas carrying the B4-b plain
   field (`FLast: TOrder`, `FLast.Id` read -> Id and FId are pulled) and Orders.pas / Base.pas edited by
-  text substitution (the run_cyclefix_b4.ps1 pattern); a refused case marks the line the refusal must
+  text substitution (the DLTester DLT.T4e5.CyclefixB4 pattern); a refused case marks the line the refusal must
   name with `{BAD}`.
   ACCEPTED: inherits (TOrder = class(TEntity), TEntity in Base.pas), inheritsiface (TOrder =
             class(TEntity, IDescribable): the interface stays on TOrder), inheritslib (TOrder =
@@ -119,7 +119,7 @@ function Test-Refused([string]$Tag, [scriptblock]$Customers, [scriptblock]$Order
   Check "$Tag r4 TOrder gets no base class" (-not ($pl.Text -match 'TOrder = class\(TOrderBase')) ''
 }
 
-# B4-b plain field in Customers.pas (run_cyclefix_b4.ps1): FLast := AOrder; Assigned(FLast); FLast.Id
+# B4-b plain field in Customers.pas (DLTester DLT.T4e5.CyclefixB4): FLast := AOrder; Assigned(FLast); FLast.Id
 $addField = {
   param($t)
   $t = Replace-Once $t "    FOrders: TArray<TOrder>;   { references TOrder from Orders -> forces the uses }`r`n" `

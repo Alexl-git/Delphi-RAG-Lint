@@ -1,6 +1,6 @@
 program LspStubServer;
 
-{ A stand-in for DelphiLSP, used by run_lsp_proxy_relay_guard.ps1.
+{ A stand-in for DelphiLSP, used by DLTester DLT.V170proxytwins2.Relay.
 
   WHY A STUB AT ALL. The relay's contract is that the client sees exactly what
   it would have seen talking to the server directly. Proving that against the

@@ -52,7 +52,7 @@ try {
   # local-field-prefix became fixable on 2026-08-16: it STRIPS an F prefix off a
   # local, the mirror of the phase-2 prefix-adding rules and the safest rename in
   # the family (a local's scope is one routine body, so no call site can be
-  # affected). Guarded by tests\autotest\run_local_field_prefix_autofix.ps1.
+  # affected). Guarded by DLTester DLT.T4bs1.LocalFieldPrefixAutofix.
   Check 'local-field-prefix fixable=true' ($byId['local-field-prefix'].fixable -eq $true)
   # The COUNT is deliberately pinned, not derived: FIXABLE_RULE_IDS is the single
   # source of truth for both this catalogue flag and what --fix will attempt, so

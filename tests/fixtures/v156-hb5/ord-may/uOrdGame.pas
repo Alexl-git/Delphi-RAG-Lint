@@ -1,6 +1,6 @@
 unit uOrdGame;
 
-{ Fixture of run_v156_HB5.ps1 (program order): the one Random call of the program. }
+{ Fixture of DLTester DLT.T2l1.Hb (program order): the one Random call of the program. }
 
 interface
 

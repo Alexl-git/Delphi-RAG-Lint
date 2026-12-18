@@ -20,7 +20,7 @@
       section running;
     * cannot tell -> skipped, never removed.
 
-  Unlike run_uses_fix_json_and_only.ps1 this fixture REALLY COMPILES (it uses
+  Unlike DLTester DLT.T4e5.UsesFixJsonAndOnly this fixture REALLY COMPILES (it uses
   real RTL/VCL units against <BDS>\lib\Win64\release), so `verified` is a
   real verdict and --apply really writes -- which also covers the `backup`
   and `applied` fields that runner names as untested.

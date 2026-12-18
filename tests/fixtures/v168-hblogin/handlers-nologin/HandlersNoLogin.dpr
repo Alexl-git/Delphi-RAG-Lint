@@ -1,6 +1,6 @@
 program HandlersNoLogin;
 
-{ check-init fixture of run_v168_HBLOGIN.ps1, H2 (twin of H1, positive control): DoLogin shows nothing, so btnGoClick is ordered after the prefix -> SET (relied-on-handler-order). }
+{ check-init fixture of DLTester DLT.T170f.HbLogin, H2 (twin of H1, positive control): DoLogin shows nothing, so btnGoClick is ordered after the prefix -> SET (relied-on-handler-order). }
 
 uses
   Vcl.Forms,

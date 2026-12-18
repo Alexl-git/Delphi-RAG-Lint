@@ -2,7 +2,7 @@ unit DRagLint.LSP.Feature.Ping;
 
 { `draglint/ping` -- the feature registry's positive control. It does nothing
   useful on purpose: it is the one method that can ONLY be answered through
-  the registry, so a client (and run_lsp_feature_registry_guard.ps1) can tell
+  the registry, so a client (and DLTester DLT.T4fs3.LspFeatureRegistryGuard) can tell
   "the registry is wired" from "the server happens to answer". }
 
 interface

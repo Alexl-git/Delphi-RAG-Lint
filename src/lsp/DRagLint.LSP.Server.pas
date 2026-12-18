@@ -266,7 +266,7 @@ type
       a loose file can sit in a directory of thousands, and hover must stay
       interactive. The store is PREPENDED, never substituted, so every library
       answer a loose file legitimately needs still arrives (guarded as NC1 in
-      run_lsp_hover_unindexed_file.ps1).
+      DLTester DLT.T4fs3.LspHoverUnindexedFile).
 
       CACHE KEY is path + last-write time, so repeated hovers in the same file
       cost one parse; evicted on didClose and on Destroy. It indexes what is
@@ -1644,7 +1644,7 @@ type
       /// measured at 1,678 ms with the library index open versus 163 ms without,
       /// nearly all of it opening databases this server already holds. The reply
       /// shape is deliberately identical to the CLI verb's, and
-      /// tests\autotest\run_lsp_usages_guard.ps1 compares the two so they cannot
+      /// DLTester DLT.T4fs5.LspUsagesGuard compares the two so they cannot
       /// drift apart.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.DispatchMessage (DRagLint.LSP.Server.pas)</para>
@@ -2851,12 +2851,12 @@ begin
       read-only last closer can neither checkpoint nor delete the -wal/-shm
       -- a graceful `drag-lint shutdown` left both behind, and WAL pages an
       indexer left stayed outside the main file (ruling R21; pinned by
-      run_control_channel_guard.ps1 S5 / F1-4).
+      DLTester DLT.T4fs6.ControlChannelGuard S5 / F1-4).
 
       A reader does not migrate. A database whose schema predates this engine
       is REFUSED with the same actionable line the read verbs print, and the
       caller moves on: the stores behind it still serve, and the IDE is the
-      side that brings the index forward. Pinned by run_lsp_reader_guard.ps1. }
+      side that brings the index forward. Pinned by DLTester DLT.T4fs4.LspReaderGuard. }
     S:= TSQLiteSymbolStore.Create(APath, {AReadOnly=}True);
     var Found, Expected: Integer;
     S.IsSchemaCurrent(Found, Expected);
@@ -3991,7 +3991,7 @@ end;
 { ---- ephemeral single-unit index -------------------------------------------
   INBOX-lsp-hover-unindexed-file-resolves-library-symbol. See the field block
   on TLSPServer for the defect and the owner's ruling; only the mechanics are
-  here. Guarded by tests\autotest\run_lsp_hover_unindexed_file.ps1, which was
+  here. Guarded by DLTester DLT.T4fs3.LspHoverUnindexedFile, which was
   run RED first: CASE 1 and CASE 2 named FarAwayLib.TFarAwayThing.Apply while
   PC1/PC2/NC1/NC2 passed. }
 
@@ -4063,7 +4063,7 @@ begin
         FORBIDDEN here: that unit is inside the DRAGLINT_EXTRACTOR_VERSION hash
         surface, so touching it re-parses every database on the machine.
 
-        run_lsp_hover_unindexed_file.ps1 asserts on the RAW stdout of the very
+        DLTester DLT.T4fs3.LspHoverUnindexedFile asserts on the RAW stdout of the very
         reply that builds the index (NC2), because a redirect that silently
         stopped working would otherwise look exactly like success. }
       try
@@ -4102,7 +4102,7 @@ begin
         of reach here by construction (one-file store, F6: absence, never a
         guess). It writes nothing to stdout itself (the CLI's Stage wrapper
         prints the 'facts-inherited' line, not the method), so it runs
-        outside the redirect; NC2 in run_lsp_hover_unindexed_file.ps1 reads
+        outside the redirect; NC2 in DLTester DLT.T4fs3.LspHoverUnindexedFile reads
         the raw stdout of this very reply and would catch a print. }
       S.ResolveUnitUseTargets;
       S.ResolveAncestry;
@@ -6334,7 +6334,7 @@ procedure TLSPServer.HandleUsages(const AId: TJSONValue; const AParams: TJSONObj
   THE REPLY SHAPE IS THE CLI VERB'S, KEY FOR KEY: name, width, declarations,
   reads, writes, calls, types, attributes, events, raises, handles, impact. That is not tidiness
   -- a client that can fall back to spawning the CLI must not have to parse two
-  shapes, and a second shape drifts silently. run_lsp_usages_guard.ps1 asserts
+  shapes, and a second shape drifts silently. DLTester DLT.T4fs5.LspUsagesGuard asserts
   the two agree.
 
   EVERY store is consulted, not FStores[0]: a symbol's declaration and its usages
@@ -6541,10 +6541,10 @@ begin
           JDfm.AddElement(DfmBindingJson(B));
       end;
       { N3WIDE (1.52): 'wide' too, as the CLI verb -- testing 'very-wide' alone made the
-        IDE's Wide answer identical to Narrow (run_v152_N3WIDE.ps1). }
+        IDE's Wide answer identical to Narrow (DLTester DLT.T4fs6.V152N3wide). }
       { GitHub #14 follow-up (1.52, be8a41f51): a routine walks its RESOLVED callers, as the CLI usages verb does;
         a type or variable keeps the by-name walk. The CLI-only change left this reply on the by-name walk, so
-        wide / very-wide over the LSP undercounted (run_v152_N3WIDE.ps1 d). }
+        wide / very-wide over the LSP undercounted (DLTester DLT.T4fs6.V152N3wide d). }
       var WideLevels: TArray<TImpactLevel>:= nil;
       if ((Width = 'wide') or (Width = 'very-wide'))
         and not ResolvedImpactLevels(St, Decls, Depth, WideLevels) then WideLevels:= St.FindTransitiveCallers(Nm, Depth);
@@ -6594,7 +6594,7 @@ function HoverResolvedCallers(const AStore: ISymbolStore; const ABareName: strin
   a method called only through its interface read "0 callers".
   BOUNDED: the dispatch walk runs for the hovered QName's own symbols only,
   never for every same-named target the name query matched.
-  Pinned by run_lsp_hover_via_callers_guard.ps1. }
+  Pinned by DLTester DLT.T4fs3.LspHoverViaCallersGuard. }
 var
   Acc: TList<TQueryCallerRow>;
 begin

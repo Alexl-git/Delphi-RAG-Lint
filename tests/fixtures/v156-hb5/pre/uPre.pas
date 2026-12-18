@@ -1,6 +1,6 @@
 unit uPre;
 
-{ Fixture of run_v156_HB5.ps1, pre-check: SeedIt (Randomize) is reached from Boot only, Roll (Random) from Other only: no routine that
+{ Fixture of DLTester DLT.T2l1.Hb, pre-check: SeedIt (Randomize) is reached from Boot only, Roll (Random) from Other only: no routine that
   performs A reaches B -> MAY, answered by the pre-check with no routine body solved. }
 
 interface

@@ -1,6 +1,6 @@
 unit uExtA1;
 
-{ Fixture of tests\autotest\run_v156_EXTA1_facts.ps1 (1.56 lane EXT-A1): B1 noreturn, B2 variant
+{ Fixture of DLTester DLT.T2j1.ExtA (1.56 lane EXT-A1): B1 noreturn, B2 variant
   part, B8 parameter mode, C-1 call literal arguments. Index-only: it need not compile. }
 
 interface

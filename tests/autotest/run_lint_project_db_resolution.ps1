@@ -23,7 +23,7 @@
 
   WHY THE EXISTING TEST MISSED IT
   -------------------------------
-  run_lint_project_scope.ps1 covers --project scoping thoroughly, but every one
+  DLTester DLT.T4e5.LintProjectScope covers --project scoping thoroughly, but every one
   of its runs passes --db explicitly. That is the one input that masks this bug:
   given the right store, the scope filter was always correct. This test is the
   complement -- it NEVER passes --db, so DB resolution is the thing under test.
@@ -185,7 +185,7 @@ Push-Location $neutral
 try {
   # -------------------------------------------------------------------------
   # 1) The reference numbers, taken WITH --db (the path already covered by
-  #    run_lint_project_scope.ps1 and known good).
+  #    DLTester DLT.T4e5.LintProjectScope and known good).
   # -------------------------------------------------------------------------
   Write-Host ''
   Write-Host 'Reference: lint-all --db <A> --project AppA.dproj' -ForegroundColor Cyan

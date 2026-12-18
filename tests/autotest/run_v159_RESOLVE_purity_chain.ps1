@@ -10,7 +10,7 @@
   `s` onto the caller's Self: ChainBump read "writes Self" (s,?) though it writes
   only the chain's result.
 
-  THE FIX is in the resolver (run_chain_continued_bind.ps1): the call is declined,
+  THE FIX is in the resolver (DLTester DLT.CR.ChainContinuedBind): the call is declined,
   so no external_target is written and the stage reads an unbound call. The
   stage needs no change: the only writer of a receiver-less external target for
   a dotted call was the resolver.

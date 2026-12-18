@@ -79,7 +79,7 @@ type
   /// tsStalePosition: (nsGlobal) unresolved at the position although the store DOES hold
   /// a symbol of that name in that file -- the index predates an edit that moved the
   /// declaration; BuildNamingFixEdits counts these in AStaleCount
-  /// (pinned by tests\autotest\run_naming_fix_stale_position.ps1).
+  /// (pinned by DLTester DLT.T2g1.NamingFixStalePosition).
   /// tsAllCandidatesTaken: never produced by BuildNamingTargets; for a caller that finds
   /// FreeCandidates empty (for instance across several stores) to record that.
   /// <!-- drag-lint:auto BEGIN -->
@@ -126,8 +126,8 @@ type
 /// field-name-prefix, param-name-prefix, type-name-prefix, local-field-prefix.
 /// const-casing candidates come from ConstCaseCandidates; every other rule has
 /// exactly one candidate. Exercised through BuildNamingFixEdits by
-/// run_naming_autofix.ps1, run_naming_prefix_autofix.ps1, run_const_casing_word_fix.ps1
-/// and run_naming_fix_stale_position.ps1.
+/// DLTester DLT.T2g1.NamingAutofix, DLTester DLT.T2g1.NamingPrefixAutofix, DLTester DLT.T2c2.ConstCasingWordFix
+/// and DLTester DLT.T2g1.NamingFixStalePosition.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.MultiProjectRename.OpenOwners (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.NamingFix.BuildNamingFixEdits (DRagLint.Refactor.NamingFix.pas)</para>
 /// <para>Calls: Default, DRagLint.Refactor.NamingFix.DeclaredInFile, DRagLint.Refactor.NamingFix.NamingCandidates, DRagLint.Refactor.NamingFix.ReadIdentifierAt, DRagLint.Refactor.NamingFix.ResolveAccessor, DRagLint.Refactor.NamingFix.ResolveSymbolAt, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.IntToStr/1, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
@@ -156,7 +156,7 @@ function BuildNamingTargets(const AStore: ISymbolStore; const AFindings: TArray<
 /// candidate LocalNameCollides finds in the enclosing routine; local-var-casing
 /// keeps its candidate (a pure re-casing cannot collide); local-field-prefix keeps
 /// it too, so BuildTargetEdits declines a clash WITH a reason (v1523 FIXER-2b).
-/// Pinned by run_const_casing_word_fix.ps1 (Station_Name -> STATION_NAME because
+/// Pinned by DLTester DLT.T2c2.ConstCasingWordFix (Station_Name -> STATION_NAME because
 /// StationName already exists).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.MultiProjectRename.CandidateWhy (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.MultiProjectRename.PlanLocal (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.NamingFix.BuildNamingFixEdits (DRagLint.Refactor.NamingFix.pas)</para>
@@ -382,7 +382,7 @@ end;
 /// camelCase StationType_Operator -> stationTypeOperator
 /// A candidate CHANGES the identifier, so the caller must ask the index whether
 /// it is free (FreeCandidates keeps those ConflictReason clears; BuildNamingFixEdits takes the first).
-/// Pure. Pinned by tests\autotest\run_const_casing_word_fix.ps1.
+/// Pure. Pinned by DLTester DLT.T2c2.ConstCasingWordFix.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.NamingFix.NamingCandidates (DRagLint.Refactor.NamingFix.pas)</para>
 /// <para>Calls: Copy, DRagLint.Refactor.NamingFix.IdentWords, DRagLint.Refactor.NamingFix.PascalWord, DRagLint.Refactor.NamingFix.StyleFromConfigText, IndexStr, LowerCase, UpperCase</para>

@@ -6,7 +6,7 @@ built from it. It replaced the PowerShell scripts `tools\feature-registry.ps1`,
 outputs it writes are byte-identical to what those scripts wrote; the golden files under
 `src\tools\featuregen\tests\fixtures\golden` are the proof). It is a developer tool: it
 needs a repository clone, and it is never part of a release package -- the payload guard
-(`tests\autotest\run_release_pack_payload_guard.ps1`) fails if `pack-lint-release.ps1`
+(`DLTester DLT.T4e4.ReleasePackPayloadGuard`) fails if `pack-lint-release.ps1`
 ever names it.
 
 Source: `src\tools\featuregen\`. Build: `build\_build_featuregen_local.bat` (Win64; the exe

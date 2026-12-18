@@ -197,7 +197,7 @@ that definition and are deliberate:
 A machine's DBs are described by a **named-DB manifest**. Two copies exist and
 are kept **byte-identical**: `third_party\dll-win32\drag-lint.json` (the 32-bit
 IDE plugin resolves its manifest beside itself) and `third_party\dll-win64\
-drag-lint.json` (the CLI). `tests\autotest\run_manifest_parity.ps1` enforces
+drag-lint.json` (the CLI). `DLTester DLT.T4bs2.ManifestParity` enforces
 this. Shape:
 
 ```jsonc

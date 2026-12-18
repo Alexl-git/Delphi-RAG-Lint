@@ -656,7 +656,7 @@ type
     // entry of a slot only (recursion is not double-counted); hits count every entry.
     FProfileOn   : Boolean;
     { 1.61 EXT item 11: DRAGLINT_FORIN_INTRINSIC_OFF=1, read once in Create -- the positive-control
-      seam of run_forin_enumerator_refs.ps1: the for-in members of an array / string / set stay unbound. }
+      seam of DLTester DLT.CR.ForinEnumeratorRefs: the for-in members of an array / string / set stay unbound. }
     FForInIntrinsicOff: Boolean;
     FProfTicks: array[TCallProfSlot] of Int64;
     FProfHits : array[TCallProfSlot] of Int64;
@@ -2567,7 +2567,7 @@ type
     /// the site's arity the list stands untouched: a narrowing may improve an
     /// answer, never remove one. Sibling interfaces are not a chain, so the
     /// callers run this BEFORE the implemented-interface fallback. Pinned by
-    /// tests\callresolve\run_bind_nearest_wins.ps1.
+    /// tests\callresolve\DLTester DLT.CR.BindNearestWins.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.NarrowToNearest.FitsSite, DRagLint.Index.CallResolver.TCallResolver.NarrowToNearest.Shadowed, InRange, ParamListKey, ParamShapeKey, SameText, SignatureArityRange, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.DeleteRange, System.Generics.Collections.TList.GetItem, System.StrUtils.ContainsText</para>
@@ -2752,7 +2752,7 @@ type
     /// those interfaces answer, as before. An INTERFACE receiver searches its
     /// interface ancestors as always, so an interface-dispatched call binds the
     /// interface method and never an implementor. Pinned by
-    /// tests\callresolve\run_interface_dispatch_bind.ps1.</para>
+    /// tests\callresolve\DLTester DLT.CR.InterfaceDispatchBind.</para>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AdoptCopyAnswer (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BareCallInNearScopes (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainSegmentValue (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupLibraryTypeHelper (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas) (+5 more)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.IsImplementedInterface, DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType.AddHelperMethods, DRagLint.Index.CallResolver.TCallResolver.NarrowToNearest, DRagLint.Index.CallResolver.TCallResolver.PickFromMatches, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2</para>
@@ -2795,7 +2795,7 @@ type
     /// <summary>146 b8: what one segment of a plain dotted receiver names on ATypeId: the
     /// field or property, else the single certain method callable with no arguments, so
     /// `H.Get.Next` walks as `H.Get().Next`. A procedure, a required argument or an override
-    /// pair answers Id = 0. Pinned by tests\autotest\run_parenless_chain_bind.ps1.</summary>
+    /// pair answers Id = 0. Pinned by DLTester DLT.T4cs4.ParenlessChainBind.</summary>
     /// <param name="ATypeId">The type the segment is read on.</param>
     /// <param name="AName">The segment's name.</param>
     /// <param name="AResolveFile">Left alone for a field or property; for a method, its
@@ -3702,7 +3702,7 @@ type
     /// -- so the shadowing rules are the parenless-call pass's. EVERY candidate
     /// must declare the same return type text, so an overload set types only
     /// when the choice cannot matter. Pinned by
-    /// tests\callresolve\run_interface_dispatch_bind.ps1 (IF6-IF8,
+    /// tests\callresolve\DLTester DLT.CR.InterfaceDispatchBind (IF6-IF8,
     /// CLS3-CLS4).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.TypeOfFunctionResult/3</para>
@@ -3825,7 +3825,7 @@ type
     /// <remarks>
     /// False with no library store: an ancestor outside every index may declare
     /// anything, and a wrong fall-through is the `with` hiding bug itself. Pinned by
-    /// tests\autotest\run_with_self_prop.ps1.
+    /// DLTester DLT.T3s11.WithSelfProp.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LayerVerdict (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.LibraryOracle.IsRootAncestorName, DRagLint.Index.LibraryOracle.TLibraryOracle.MemberProvablyAbsent</para>
@@ -5635,7 +5635,7 @@ end;
 // a line comment can end a line on a '.', so only it needs cutting; `{ }` /
 // `(* *)` end on '}' / ')'. A quote inside a brace comment (`{ don't }`) is no
 // string start (REV-159 N1: it kept the `//` text and declined the next bare
-// call). Pinned by run_chain_continued_bind.ps1 PC2 + PC5.
+// call). Pinned by DLTester DLT.CR.ChainContinuedBind PC2 + PC5.
 function CodeOfLine(const ALine: string): string;
 var
   I      : Integer;
@@ -5678,7 +5678,7 @@ end;
 // whose text also passed the parser's receiver_text cap (T-11), or a receiver
 // the one-line scan stops at. '..' (a range bound) is not a member dot.
 // Before this such a call read as BARE and bound to an unrelated unit routine
-// of the same name. Pinned by tests\callresolve\run_chain_continued_bind.ps1.
+// of the same name. Pinned by tests\callresolve\DLTester DLT.CR.ChainContinuedBind.
 function DotQualifiedName(ALines: TStringList; ALine, ACol: Integer): Boolean;
 var
   L, I: Integer;
@@ -10977,7 +10977,7 @@ begin
   //     `inherited`. Ahead of every other rung, and the receiver being non-empty
   //     keeps it out of ResolveOne's lexical walk: a nested routine named M is
   //     nearer than the ancestor's M, and binding to it would be flatly wrong.
-  //     Pinned by tests\autotest\run_nested_call_resolution.ps1 + run_parser_norefs.ps1.
+  //     Pinned by DLTester DLT.T2g1.NestedCallResolution + run_parser_norefs.ps1.
   if SameText(AReceiverExpr, 'inherited') or AReceiverExpr.StartsWith('inherited ', True) then
     Exit(TypeOfInheritedReceiver(ACallRef, AReceiverExpr, AText));
 
@@ -11059,7 +11059,7 @@ begin
   //     below and the member stayed unbound, and `P^` never got here at all
   //     (ExtractReceiverExpr stopped at '^'). A chain this cannot read answers
   //     0 -- the same floor as before. Pinned by
-  //     tests\callresolve\run_local_read_chain_bind.ps1.
+  //     tests\callresolve\DLTester DLT.CR.LocalReadChainBind.
   if (AReceiverExpr.Contains('[')) or (AReceiverExpr.Contains('^')) then
     Exit(TypeOfSelectorChain(ACallRef, AReceiverExpr, AText));
 
@@ -11125,7 +11125,7 @@ begin
     //     that cannot be typed ends the walk with NO answer from this rung, and
     //     the unit-qualified rung below runs exactly as it did before -- so
     //     'Unit.TType' (an untypable head) is unchanged. Pinned by
-    //     tests\callresolve\run_chained_receiver_bind.ps1.
+    //     tests\callresolve\DLTester DLT.CR.ChainedReceiverBind.
     { Item 4: CurText follows the walk -- the head's text, then each stepped
       member's declared type; StopIx is the first segment NOT stepped. }
     var HeadText: TRcvTypeText;
@@ -12593,7 +12593,7 @@ end;
   `names[: constraints]`; only the names before its first ':' count, so in
   'I: IMicObject' the type IMicObject is no longer shadowed (the last unbound
   IMicObject type_use on ORM3 CLIENT). Pinned by
-  tests\callresolve\run_generic_constraint_typeuse.ps1. }
+  tests\callresolve\DLTester DLT.CR.GenericConstraintTypeuse. }
 function NamesGenericParam(const AParams, ALc: string): Boolean;
 var
   GroupStart: Integer; // first char of the current ';' group
@@ -14900,7 +14900,7 @@ begin
   { 151 RB-A X4-r: a bare / Self call in a routine that is not a method is typed by kind 1 as the
     routine's parent -- the PROGRAM (.dpr) or UNIT symbol. Rung 3 may still find the routine there
     (the bind is unchanged), but the edge must not claim a receiver the source never wrote: rung 4
-    clears it for the same reason. Pinned by tests\callresolve\run_x4r_dpr_receiver.ps1. }
+    clears it for the same reason. Pinned by tests\callresolve\DLTester DLT.CR.X4rDprReceiver. }
   if (TypeId > 0) and ((Rcv = '') or SameText(Rcv, 'Self'))
     and (SymbolById(TypeId).Kind in [skUnit, skProgram, skPackage]) then
     Result.ReceiverTypeSymbolId:= 0;

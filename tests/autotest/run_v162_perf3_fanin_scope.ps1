@@ -20,7 +20,7 @@
       class (uOther's 6 classes never name THub), and at least uUsers' 21.
   F3  a file with no class scans 0 source classes (and reports nothing).
   F4  lint-all still scans every class (fan-in parity is pinned by
-      run_lint_file_class_metrics_parity.ps1).
+      DLTester DLT.T4ds2.LintFileClassMetricsParity).
   Run from a NEUTRAL CWD, pwsh 7.
 #>
 [CmdletBinding()]

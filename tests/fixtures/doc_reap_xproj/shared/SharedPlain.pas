@@ -2,7 +2,7 @@ unit SharedPlain;
 
 { DOC-REAP-FIX fixture: a COMMON unit with no conditional code, compiled alike by ProjA and ProjB.
   PlainHelper carries a hand-written block naming a caller that no longer exists (OldCaller) and
-  one only another project can see (Other.dpr). Read by run_doc_reap_cross_project.ps1 only. }
+  one only another project can see (Other.dpr). Read by DLTester DLT.Doc2.ReapCrossProject only. }
 
 interface
 

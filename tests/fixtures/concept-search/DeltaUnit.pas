@@ -1,6 +1,6 @@
 unit DeltaUnit;
 
-{ Fixture for tests\autotest\run_concept_search.ps1 (concept search).
+{ Fixture for DLTester DLT.T2c1.ConceptSearch (concept search).
   TDeltaPipe.ApplyRowDelta is the target; the other classes share some of its
   words on purpose so ranking has to discriminate. }
 

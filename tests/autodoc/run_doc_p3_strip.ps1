@@ -58,7 +58,7 @@ try {
 
 $ErrorActionPreference = 'Continue'
 # Review fix (Finding 4): a 3rd $d(etail) param, matching sibling runners
-# (e.g. run_doc_returns.ps1) -- without it, a call site passing a 3rd arg
+# (e.g. DLTester DLT.D2b4.DocReturns) -- without it, a call site passing a 3rd arg
 # (a diagnostic string) silently drops it into PowerShell's automatic $args,
 # so a failing Check prints only the label and no diagnostic.
 function Check($n,$ok,$d=''){ Write-Host ("[{0}] {1} {2}" -f (@('FAIL','PASS')[[int]$ok]),$n,$d) -ForegroundColor (@('Red','Green')[[int]$ok]); if(-not $ok){$script:Failed=$true} }

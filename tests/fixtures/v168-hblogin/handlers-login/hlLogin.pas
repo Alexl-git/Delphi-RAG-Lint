@@ -1,6 +1,6 @@
 unit hlLogin;
 
-{ check-init fixture of run_v168_HBLOGIN.ps1: the login routine the program block calls. }
+{ check-init fixture of DLTester DLT.T170f.HbLogin: the login routine the program block calls. }
 
 interface
 

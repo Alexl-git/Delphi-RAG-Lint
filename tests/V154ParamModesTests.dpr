@@ -1,7 +1,7 @@
 program V154ParamModesTests;
 {$APPTYPE CONSOLE}
 { Pins DRagLint.V154.ParamModes (1.54 S5) without a database: modes from the signature text, and the
-  cross-check with symbol_facts.mutates_params. Runner: tests\autotest\run_v154_PARAMMODES.ps1. }
+  cross-check with symbol_facts.mutates_params. Runner: DLTester DLT.TwinTool.V154ParamModes. }
 uses
   System.SysUtils,
   DRagLint.Core.Model,

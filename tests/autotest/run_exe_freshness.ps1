@@ -4,7 +4,7 @@
 
   Why this exists
   ---------------
-  tests\autotest\run_formsmap.ps1 and tests\autotest\run_wiring.ps1 defaulted to
+  DLTester DLT.T3s6.Formsmap and DLTester DLT.T3s11.Wiring defaulted to
   $Exe = "$PSScriptRoot\..\..\src\cli\Win32\Debug\drag-lint.exe"
   build\build_draglint_win64.bat -- the canonical build -- never refreshes that
   file, so for weeks those two runners ran a hand-built binary from 2026-07-27

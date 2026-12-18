@@ -1,6 +1,6 @@
 unit SiteB;
 
-{ Fixture of tests\autotest\run_v160_SITE_site.ps1: a second unit that uses the first. }
+{ Fixture of DLTester DLT.T2o1.SiteSite: a second unit that uses the first. }
 
 interface
 

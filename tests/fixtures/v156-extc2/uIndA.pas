@@ -1,7 +1,7 @@
 unit uIndA;
 
 { 1.56 EXT-C2 fixture: indirect calls through a method-pointer FIELD and a plain procedural VAR.
-  Pinned by tests\autotest\run_v156_EXTC2_indirect.ps1 -- line numbers matter, append only. }
+  Pinned by DLTester DLT.T2j1.ExtB -- line numbers matter, append only. }
 
 interface
 

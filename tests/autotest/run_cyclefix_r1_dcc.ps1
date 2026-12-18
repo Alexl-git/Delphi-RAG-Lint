@@ -119,7 +119,7 @@ try {
     Set-Text $dpj ([IO.File]::ReadAllText($dpj).Replace("        <DCCReference Include=`"R1Title.Untangle.pas`"/>`r`n", ''))
   }
   $null = Test-Tree 'r1create' (Join-Path $Fx 'r1extend') 'R1Extend.dproj' 1 $dropLeaf
-  # plan B3 (run_cyclefix_b3.ps1): two routines on one edge; a routine + a const; a routine whose signature names an enum of the cycle
+  # plan B3 (DLTester DLT.T4bs1.CyclefixB3): two routines on one edge; a routine + a const; a routine whose signature names an enum of the cycle
   $null = Test-Tree 'r1two' (Join-Path $Fx 'r1two') 'R1Extend.dproj' 1 $null
   $null = Test-Tree 'r1mixed' (Join-Path $Fx 'r1mixed') 'R1Extend.dproj' 1 $null
   $null = Test-Tree 'sigincycleenum' (Join-Path $Fx 'sigincycleenum') 'R1Extend.dproj' 1 $null

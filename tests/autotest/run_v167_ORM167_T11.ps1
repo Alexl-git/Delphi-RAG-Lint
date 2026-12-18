@@ -5,7 +5,7 @@
   table, Test.BinRoundTrip.<T>.pas with a second fixture TOrmObject<T>Tests (MStreams Writer / Reader, the TComponent
   stream, Assign, the interface Assign as a deep copy, Initialize) and, per keyed table, Test.ServerLoad.<T>.pas
   (TDataService_<T>_SERVER.Load: a miss leaves the object unchanged; NULL columns stay NULL through Load + Save).
-  Fixture: BINALL / EN / DT / NOCOL as run_v166_ORMT2_C.ps1; NUL = ID key + NAME (string) + QTY
+  Fixture: BINALL / EN / DT / NOCOL as DLTester DLT.T4e10.V166OrmT2C; NUL = ID key + NAME (string) + QTY
   (Integer, NULL_FLAG 1 = NOT NULL) + SEEN (TDateTime) + STATUS (enumeration); TKEY = a TDateTime key (no SERVER test).
     T1  gen-orm-tests plans the object unit of every streamable table and the SERVER unit of every keyed one; NOCOL and
         TKEY get a 'no SERVER Load test' line naming why

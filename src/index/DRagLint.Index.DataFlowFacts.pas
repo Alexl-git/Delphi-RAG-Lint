@@ -801,7 +801,7 @@ const
   DF_OLD_DST_KINDS: array[0..5] of string = (DF_DST_ARG, DF_DST_WRITE, DF_DST_RESULT, DF_DST_FIELD, DF_DST_GLOBAL, DF_DST_OUTPARAM);
   DF_OLD_SRC_KINDS: array[0..4] of string = (DF_SRC_PARAM, DF_SRC_REF, DF_SRC_FIELD, DF_SRC_GLOBAL, DF_SRC_ARGOUT);
   { test seam: with this environment variable set the unit registers its three self-test hooks
-    (tests\autotest\run_v156_EXTB1_valclass.ps1, V5); never set in production }
+    (DLTester DLT.T4ds7.ExtB1Valclass, V5); never set in production }
   DF_TEST_HOOK_ENV = 'DRAGLINT_TEST_V156_DFHOOK';
   DF_TEST_ACCESSOR = 'AsFloat';
 
@@ -1327,7 +1327,7 @@ end;
   member identifier of `L.M` (DRagLint.Parser.Delphi13, ref-gaps G, G2, G3, G4, G5):
   a plain identifier other than Self, a dotted identifier chain, an indexed, a
   parenthesised or a hard-cast root. Mirrored here so every 'write' row and every src 'ref' row
-  lands on a refs row (run_dataflow_facts.ps1 joins them). }
+  lands on a refs row (DLTester DLT.T4cs3.DataflowFacts joins them). }
 function RefShapeOk(const L: TTSNode; AIsSelf: Boolean): Boolean;
 begin
   Result:= False;

@@ -307,7 +307,7 @@ end; // function
 // twice under `## Callers (2)` while `find-callers` said one -- a doubled count
 // is the mirror of the "zero callers is a defect" trap, and it spends the
 // caller cap on repeats. Must run BEFORE the cap. Guarded by
-// tests\autotest\run_context_callers_dedup_and_version.ps1.
+// DLTester DLT.T2c2.ContextCallersDedupAndVersion.
 function DistinctCallSites( const ARefs: TArray<TReference>): TArray<TReference>;
 var
   Seen: TDictionary<string, Boolean>;
@@ -353,7 +353,7 @@ end; // function
 //     when that receiver names the unit (`Unit.Run`):
 //     `LSP.Run` / `C.Run` call a METHOD of a value and can never reach a free
 //     routine, yet they were listed as [name-only] callers of DRagLint.CLI.Run.
-// Guarded by tests\autotest\run_context_callers_scoped_to_target.ps1 (T1-T4).
+// Guarded by DLTester DLT.T2c2.ContextCallersScopedToTarget (T1-T4).
 function CallersOfTarget( const ARefs: TArray<TReference>; const ATargetIds: TArray<Int64>; AIsConstructor: Boolean;
   const AOwnerLeaf, AUnitOwner: string): TArray<TReference>;
 
@@ -889,8 +889,8 @@ begin
     `TTwin.Shared` is ambiguous and still returns nothing, because a
     confidently-wrong bundle is worse than an empty one.
 
-    Guarded by tests\autotest\run_context_class_qualified_name.ps1; the bare
-    rule by run_context_bare_name_body.ps1. Both live in ResolveUniqueName. }
+    Guarded by DLTester DLT.T2c2.ContextClassQualifiedName; the bare
+    rule by DLTester DLT.T2c2.ContextBareNameBody. Both live in ResolveUniqueName. }
   if Length(Syms) = 0 then
   begin
     Syms:= ResolveUniqueName(AStore, LookupName);
@@ -931,7 +931,7 @@ begin
     edits a routine it never saw and nothing looks wrong. The header was made
     honest; the body was not. One name, used everywhere, is the fix.
 
-    Guarded by tests\autotest\run_context_bare_name_body.ps1. }
+    Guarded by DLTester DLT.T2c2.ContextBareNameBody. }
   EffQName:= Sym.QualifiedName;
   if EffQName = '' then EffQName:= LookupName;  { defensive: never regress to empty }
 
@@ -986,7 +986,7 @@ begin
       { GAP-CONTEXT (1.40): a MEMBER target's lean surface is declarations only
         -- see StripCommentOnlyLines. A TYPE target keeps its members' docs (the
         question it asks), and --full-surface keeps everything. Guarded by
-        tests\autotest\run_context_member_surface_lean.ps1. }
+        DLTester DLT.T2c2.ContextMemberSurfaceLean. }
       if AExcludeDfmFields and (Sym.Kind not in [skClass, skInterface, skRecord]) then
         Result.ClassSurface:= StripCommentOnlyLines(Result.ClassSurface);
     end;

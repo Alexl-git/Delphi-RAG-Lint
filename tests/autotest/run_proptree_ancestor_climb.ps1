@@ -5,7 +5,7 @@
 
   WHAT THIS COVERS THAT NOTHING ELSE DOES
 
-  run_proptree_scope_rule.ps1 proves the shared scope rule itself
+  DLTester DLT.T4cs4.ProptreeScopeRule proves the shared scope rule itself
   (PickAncestorCandidateByScope), and run_proptree_ancestry_bridge.ps1 proves an
   unresolved edge is bridged at all -- but BOTH resolve the broken edge on the
   class the query was rooted at, i.e. SINGLE-HOP. A single-hop fixture cannot
@@ -100,7 +100,7 @@
   that name, and that class lives in an FMX unit, would therefore be bridged
   with NO scope check whatsoever and spliced straight into the class chain. The
   climb's own CrossesGuiFramework guard is what refuses it. Neither
-  run_proptree_scope_rule.ps1 nor run_proptree_ancestry_bridge.ps1 can reach
+  DLTester DLT.T4cs4.ProptreeScopeRule nor run_proptree_ancestry_bridge.ps1 can reach
   this: every ambiguous name in those fixtures has TWO candidates and so takes
   the scope-rule path instead.
 #>

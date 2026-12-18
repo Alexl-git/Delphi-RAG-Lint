@@ -9,7 +9,7 @@
 
   Then a source guard on DragLint.Plugin.Reports: every Reports question goes
   through the progress window (the wiring needs the IDE, so it is checked as
-  source, the same argument run_plugin_refresh_findings_queued.ps1 makes).
+  source, the same argument DLTester DLT.T4fs5.PluginRefreshFindingsQueued makes).
 
   Runs from anywhere, pwsh 7.
 #>

@@ -1,6 +1,6 @@
 unit uLogin;
 
-{ Fixture of run_v168_HBLOGIN.ps1: the modal login, two calls below the program block (a plain routine,
+{ Fixture of DLTester DLT.T170f.HbLogin: the modal login, two calls below the program block (a plain routine,
   then a class method). }
 
 interface

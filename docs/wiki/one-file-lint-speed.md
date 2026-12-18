@@ -28,5 +28,5 @@ With a cold rule cache Export went from 48.5 s to 29.7 s. The findings are byte-
   lint-on-save and the LSP diagnostics.
 - `lint-all` was not affected (it already walks the whole project once).
 - To see the stage times yourself: set `DRAGLINT_PROFILE=1` and run the lint.
-- Guard: `tests\autotest\run_unused_public_own_unit_perf.ps1` fails when the stage takes
+- Guard: `DLTester DLT.T4ds5.UnusedPublicOwnUnitPerf` fails when the stage takes
   more than 1 s on the big file again.

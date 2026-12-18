@@ -1,5 +1,5 @@
 unit uFiBag;
-{ run_forin_enumerator_refs.ps1: a custom enumerable whose enumerator members are used ONLY by for-in. }
+{ DLTester DLT.CR.ForinEnumeratorRefs: a custom enumerable whose enumerator members are used ONLY by for-in. }
 interface
 type
   TFiBagEnum = class

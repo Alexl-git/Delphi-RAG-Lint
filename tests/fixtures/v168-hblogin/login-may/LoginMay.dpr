@@ -1,6 +1,6 @@
 program LoginMay;
 
-{ Fixture of run_v168_HBLOGIN.ps1, L3 (twin of L1): LoadConfig only under an if -> MAY a-not-on-every-path. }
+{ Fixture of DLTester DLT.T170f.HbLogin, L3 (twin of L1): LoadConfig only under an if -> MAY a-not-on-every-path. }
 
 uses
   Vcl.Forms,

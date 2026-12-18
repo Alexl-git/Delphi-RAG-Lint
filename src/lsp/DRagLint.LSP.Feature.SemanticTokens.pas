@@ -134,7 +134,7 @@ const
   MOD_NONE        = 0;
 
   // tree-sitter-delphi13 node types, read by parsing the B5 guard's fixture
-  // (tests\autotest\run_lsp_semantic_tokens_guard.ps1) with the bundled
+  // (DLTester DLT.T4fs4.LspSemanticTokensGuard) with the bundled
   // grammar, 2026-10-23. Keywords are NAMED nodes `k<Word>` (kUnit, kClass,
   // kBegin...), not anonymous ones; `kAssign` / `kEq` are k-nodes whose text is
   // punctuation, which is why a keyword also needs alphabetic text. `#13'x'`

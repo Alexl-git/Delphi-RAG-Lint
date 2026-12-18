@@ -1,4 +1,4 @@
-# _fk_perp.ps1 -- the second writer for run_index_two_writers_fk.ps1 (NOT a run_* runner).
+# _fk_perp.ps1 -- the second writer for DLTester DLT.T4cs3.IndexTwoWritersFk (NOT a run_* runner).
 # Replaces _fk_perp.py (no python); goes through the engine's sqlite3.dll via SqliteHelper.ps1.
 #
 # Simulates what TSQLiteSymbolStore.OpenFileTx does to one file on a per-file reindex: inside ONE

@@ -8,7 +8,7 @@
   stays suppressed; a marker that really went stale keeps reporting
   review-marker-stale and gets NO remeasured hint.
 
-  Checks (probe = a 6-deep deep-nesting routine, see run_v1511_MARK_metric_algo_version.ps1):
+  Checks (probe = a 6-deep deep-nesting routine, see DLTester DLT.T4bs4.MarkMetricAlgoVersion):
     1 positive control: the rule fires on the unmarked probe
     2 the engine's own v2 hash is read from the stale hint of a wrong marker
     3 a current v2 marker -> verified: finding suppressed, NO hint (control for the 4/6 hint counts)

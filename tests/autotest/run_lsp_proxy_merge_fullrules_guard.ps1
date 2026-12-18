@@ -119,7 +119,7 @@ Check 'LspStubServer.exe built' (Test-Path $stub) $stub
 if (-not (Test-Path $stub)) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 }
 
 # missing-inherited-ctor and code-after-exit: built-ins ON by default that the subset does not run
-# (the fixture of run_lsp_full_rules_guard.ps1).
+# (the fixture of DLTester DLT.T4fs3.LspFullRulesGuard).
 $src = @(
   'unit FxDirty;', '', 'interface', '', 'type', '  TA = class', '    constructor Create;', '  end;', '',
   'implementation', '', 'constructor TA.Create;', 'begin', '  Writeln(1);', 'end;', '',

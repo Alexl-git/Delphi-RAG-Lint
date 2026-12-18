@@ -3,7 +3,7 @@
 #   the same exe; a concurrent copy hung a battery runner 30 min and failed run_store_tests under
 #   -Jobs 8). The staging now goes to a PRIVATE per-run folder and every `lint` call gets
 #   `--rules-dir <private>`; <exeDir>\rules is never written (guard:
-#   tests\autotest\run_v167_lint_tests_concurrent.ps1). No other shared state is written.
+#   DLTester DLT.T4fs19.LintConcurrent). No other shared state is written.
 <#
   run_lint_tests.ps1 -- TDD harness for drag-lint lint rules (external .scm + built-ins).
 

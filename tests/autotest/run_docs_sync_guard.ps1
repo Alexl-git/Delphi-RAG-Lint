@@ -235,7 +235,7 @@ $UndocumentedOnPurpose = [ordered]@{
   'test-store-freshness'= 'store-freshness probe used by a test runner; requires --db and does nothing else.'
   'dump-pp-lex'         = 'diagnostic: preprocessor lexer dump. The documented preprocessor verbs are preprocess-file and pp-profile.'
   'dump-pp-eval'        = 'diagnostic: preprocessor expression-evaluation dump. Same pairing as dump-pp-lex.'
-  'dump-parse-uses'     = 'diagnostic (N-06): parser uses entries + implementation line for one file, no index. Backs run_parse_implementation_line.ps1.'
+  'dump-parse-uses'     = 'diagnostic (N-06): parser uses entries + implementation line for one file, no index. Backs DLTester DLT.T4cs4.ParseImplementationLine.'
   'resolve-uses'        = 'diagnostic behind the documented `check-unit --resolve-uses` flag; not a surface verb of its own.'
   'convert-reemit'      = 'internal stage of the conversion pipeline (DFM re-emit), driven by convert-apply and by two runners under tests\.'
 }
@@ -1131,7 +1131,7 @@ if (Test-Path -LiteralPath $schemaSrc) {
 #
 # THE PER-VERB AXIS NOW HAS A TRUTH SOURCE, and it is a separate runner:
 # tests\autotest\lib\CliFlagVerbMap.ps1 derives flag -> TArgs field -> reading
-# routine -> verb from source alone, and tests\autotest\run_flag_verb_map.ps1
+# routine -> verb from source alone, and DLTester DLT.T4gs3.RunFlagVerbMap
 # proves that derivation and reports the gap (MEASURED 2026-09-15: 439 cells
 # consumed, 124 of them absent from their verb's own --help block, across 33
 # verbs). It is deliberately NOT folded into this check: that gap is a banner-

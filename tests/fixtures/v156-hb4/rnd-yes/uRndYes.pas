@@ -1,6 +1,6 @@
 unit uRndYes;
 
-{ Fixture of run_v156_HB4.ps1, preset `randomize`: the one Random call runs after Randomize in the
+{ Fixture of DLTester DLT.T4fs18.V156Hb4, preset `randomize`: the one Random call runs after Randomize in the
   same routine -> YES. }
 
 interface

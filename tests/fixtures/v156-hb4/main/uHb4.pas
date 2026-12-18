@@ -1,6 +1,6 @@
 unit uHb4;
 
-{ Fixture of tests\autotest\run_v156_HB4.ps1 (1.56 lane HB4, verb `happens-before`).
+{ Fixture of DLTester DLT.T4fs18.V156Hb4 (1.56 lane HB4, verb `happens-before`).
   One routine per case; every case has its own unit variable or its own pair of routines, so the
   site set of one event never mixes two cases. uHb4Ext is NOT part of the fixture on purpose:
   every call into it is a call the index cannot resolve. The markers in braces are read by the

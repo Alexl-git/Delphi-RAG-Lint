@@ -197,7 +197,7 @@ type
     /// directives come from GetPpDirectives; {$I} files are still read from
     /// disk. Any miss -- nil store, schema-23 DB, no rows, stale stamp, or the
     /// environment variable DRAGLINT_PP_TABLE=0 -- scans the text as before.
-    /// Both paths give identical results (tests\autotest\run_pp_directives.ps1).</param>
+    /// Both paths give identical results (DLTester DLT.T4e5.PpDirectives).</param>
     /// <returns>False when the file cannot be read or one of its includes
     /// cannot be resolved -- the caller should then skip the file, because
     /// the missing text might define anything.</returns>

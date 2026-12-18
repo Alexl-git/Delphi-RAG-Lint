@@ -67,7 +67,7 @@ unit DRagLint.Doc.SharedFacts;  // dl:ok unit-too-large@b176 -- REVIEWED 2026-09
   That also means this guard had NO TEST COVERAGE until 2026-08-14. The fixture
   that claimed to cover it exercised the residual compare below instead (its
   narrow project renders no block at all, so `SRes <> FRes` decides first and
-  IsTruncated is never reached). tests\autotest\run_shared_unit_staleness.ps1's
+  IsTruncated is never reached). DLTester DLT.T3s7.SharedUnitStaleness's
   `MarkTrunc` case is the first that actually reaches it.
 
   THE EMPTY-RENDER HOLE, closed 2026-08-14. It was DESTRUCTIVE: when the narrow
@@ -342,7 +342,7 @@ type
     /// unit IS in the closure and is genuinely gone stays fixable -- the index
     /// can vouch for that absence, and withholding it would disable the feature
     /// rather than protect it. That case is the positive control in
-    /// run_doc_drift_unseen_units.ps1 and it is what stops this predicate from
+    /// DLTester DLT.D2b3.DriftUnseenUnits and it is what stops this predicate from
     /// degenerating into "never fixable".</para>
     /// <para>A `(+N more)` WINDOW MARKER IS NOT AN ENTRY: it is stripped on both
     /// sides, so a window that only grew or shifted stays fixable when every
@@ -356,7 +356,7 @@ type
     /// True when CallsLostUnseen names a `Calls:` entry the regeneration drops --
     /// the declaration `document` REFUSES. Asked before the `dl:shared` exit,
     /// because the merge keeps inbound entries only. Guard:
-    /// run_doc_reap_cross_project.ps1 E1/E2.</para>
+    /// DLTester DLT.Doc2.ReapCrossProject E1/E2.</para>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas)</para>
     /// <para>Calls: DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen, DRagLint.Doc.SharedFacts.UnmarkedRegenerationDropsUnvouchable, DRagLint.Lint.SharedUnit.TSharedUnit.IsShared</para>
@@ -1048,7 +1048,7 @@ end;
   "cannot vouch" for a hand-written bare `Foo.pas`, which PRESERVES -- the
   fail-safe direction of this unit; stripping errs toward a coincidental
   "vouch", which deletes. Guarded by
-  tests\autotest\run_doc_unit_name_extension_segment.ps1. }
+  DLTester DLT.D2b4.DocUnitNameExtensionSegment. }
 function EntryUnitKey(const AEntry: string): string;
 var
   P, Q    : Integer;

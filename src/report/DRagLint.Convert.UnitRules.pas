@@ -526,7 +526,7 @@ function BookHasUnitRules(const ARules: TConversionRuleSet): Boolean;
 /// <remarks>
 /// Pure: reads nothing but its arguments and writes nothing. The
 /// contract (remove Old, add each New once in any case, keep Old's section) is
-/// pinned by tests\autotest\run_convert_apply_unit_rules.ps1.
+/// pinned by DLTester DLT.T2c4.UnitRules.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.Apply.BuildApplyPlan (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.BuildApplyPlan.PlanUsesAdditions (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.BuildUnitRulesOnlyPlan (DRagLint.Convert.Apply.pas)</para>
 /// <para>Calls: Default, DRagLint.Convert.UnitRules.PlanUnitRules/6</para>

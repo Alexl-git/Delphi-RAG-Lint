@@ -36,8 +36,8 @@ uses
 /// remaining buffer. Thread-safe per call (a parser per call; the
 /// per-file define profile is resolved on every call through TAstParseCache's
 /// resolver, whose cache is thread-safe).
-/// Guards: tests\autotest\run_lsp_c9_preprocess_guard.ps1,
-/// tests\autotest\run_lsp_c10_feature_parse_guard.ps1.
+/// Guards: DLTester DLT.T4fs2.LspC9PreprocessGuard,
+/// DLTester DLT.T4fs4.LspC10FeatureParseGuard.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Parse (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.Handlers.FindMethodSpot (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.UnitConsts (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.WithMethodBlock (DRagLint.FieldRepo.Handlers.pas), DRagLint.LSP.Feature.FoldingRange.TLspFoldingRangeFeature.Handle (DRagLint.LSP.Feature.FoldingRange.pas) (+4 more)</para>
 /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess, DRagLint.Parser.Delphi13.tree_sitter_delphi13, Integer, Move, TreeSitter.TTSParser.Create, TreeSitter.TTSParser.Parse, TreeSitter.TTSParser.SetLanguage</para>

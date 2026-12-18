@@ -1,6 +1,6 @@
 unit uCfg;
 
-{ Fixture of run_v168_HBLOGIN.ps1 (preset before-login): the configuration load the program must run
+{ Fixture of DLTester DLT.T170f.HbLogin (preset before-login): the configuration load the program must run
   before the login form is shown. }
 
 interface

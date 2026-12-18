@@ -1,6 +1,6 @@
 unit uFsMay;
 
-{ Fixture of run_v156_HB5.ps1, preset format-settings: FormatSettings is written in another routine nothing orders -> MAY. }
+{ Fixture of DLTester DLT.T2l1.Hb, preset format-settings: FormatSettings is written in another routine nothing orders -> MAY. }
 
 interface
 

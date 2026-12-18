@@ -1,6 +1,6 @@
 program LoginInside;
 
-{ Fixture of run_v168_HBLOGIN.ps1, L4: DoLogin itself calls LoadConfig before it shows the login -> YES (never NO: the login site is the ShowModal, not the program-block statement). }
+{ Fixture of DLTester DLT.T170f.HbLogin, L4: DoLogin itself calls LoadConfig before it shows the login -> YES (never NO: the login site is the ShowModal, not the program-block statement). }
 
 uses
   Vcl.Forms,

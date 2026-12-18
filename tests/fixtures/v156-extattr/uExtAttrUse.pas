@@ -1,6 +1,6 @@
 unit uExtAttrUse;
 
-{ Fixture for run_v156_EXTATTR.ps1. Every marked line holds the attribute forms named in its
+{ Fixture for DLTester DLT.T2j1.ExtA. Every marked line holds the attribute forms named in its
   marker; the runner reads the line numbers from the markers. }
 
 interface

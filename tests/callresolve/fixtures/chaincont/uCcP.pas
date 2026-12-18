@@ -1,5 +1,5 @@
 unit uCcP;
-{ run_chain_continued_bind.ps1: member calls whose receiver chain starts on an
+{ DLTester DLT.CR.ChainContinuedBind: member calls whose receiver chain starts on an
   earlier line and is longer than the parser's 512-char receiver_text cap. }
 interface
 type

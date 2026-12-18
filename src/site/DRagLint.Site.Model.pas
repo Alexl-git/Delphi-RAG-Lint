@@ -1203,7 +1203,7 @@ end;
 
 { ImpactLevelsForQName (DRagLint.Wiring), the same walk over the cached caller rows: the resolved-caller BFS from
   the routine symbols of pQName, else (no routine symbol) the store's name-matched transitive callers. Only counts
-  leave the walk, so row order never matters. Pinned against the uncached walk by run_v163_SITEPERF.ps1. }
+  leave the walk, so row order never matters. Pinned against the uncached walk by DLTester DLT.T3s2.SitePerf. }
 function SiteImpactLevels(const pStore: ISymbolStore; pCache: TResolvedCache; const pQName: string; pDepth: Integer;
   out pLevels: TArray<TImpactLevel>): Boolean;
 begin

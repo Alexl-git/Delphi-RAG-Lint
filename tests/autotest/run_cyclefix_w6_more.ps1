@@ -1,6 +1,6 @@
 <#
   run_cyclefix_w6_more.ps1 -- plan docs\superpowers\plans\2026-10-25-cycles-fix-refusal-recipes.md, lane CYCC: the
-  W6 items run_cyclefix_w6_rest.ps1 left open. One fixture variant per case, each refused before the item, each with
+  W6 items DLTester DLT.T3s5b.CyclefixW6Rest left open. One fixture variant per case, each refused before the item, each with
   a CONTROL that stays refused.
 
   (C6) the declaration block header

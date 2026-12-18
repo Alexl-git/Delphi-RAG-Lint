@@ -1,6 +1,6 @@
 unit uFpf3Oracle;
 
-{ Fixture v167 FP-F3 (run_v167_FPF3_oracle.ps1): prefer-case and inherited-order where the deciding type lives in
+{ Fixture v167 FP-F3 (DLTester DLT.T4fs19.Fpf3Oracle): prefer-case and inherited-order where the deciding type lives in
   ANOTHER unit, so only the index (lint-all's type oracle / ancestry store) can tell. }
 
 interface

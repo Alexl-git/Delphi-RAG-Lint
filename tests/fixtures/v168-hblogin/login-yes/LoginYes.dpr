@@ -1,6 +1,6 @@
 program LoginYes;
 
-{ Fixture of run_v168_HBLOGIN.ps1, L1: LoadConfig runs before the modal login, which is shown two
+{ Fixture of DLTester DLT.T170f.HbLogin, L1: LoadConfig runs before the modal login, which is shown two
   calls deep (DoLogin -> ShowLogin -> ShowModal) -> YES. }
 
 uses

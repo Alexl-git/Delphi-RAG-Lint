@@ -1,6 +1,6 @@
 unit Unit1;
 
-{ Fixture for tests\autotest\run_compare_verb.ps1: two routines write TFoo.FName.
+{ Fixture for DLTester DLT.T2c1.CompareVerb: two routines write TFoo.FName.
   The test copies this folder to a temp dir and, for C-DIFF, makes Reset write it too. }
 
 interface
