@@ -847,6 +847,16 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FindSymbolsByNameAnyCase(const AName: string): TArray<TSymbol>;
+    /// <summary>1.70 LIBSPEED: the rows of FindSymbolsByNameAnyCase (or of FindSymbolsByExactName) whose kind
+    /// is in <paramref name="AKinds"/>, in the same order -- filtered by the database, not by the caller.</summary>
+    /// <param name="AName">The name as written at the site, as for the two unfiltered readers.</param>
+    /// <param name="AKinds">The kinds wanted; an empty set answers no row.</param>
+    /// <param name="AAnyCase">True = FindSymbolsByNameAnyCase's contract; False = FindSymbolsByExactName's, its
+    /// retry rule included: the other spellings answer only when NO row of any kind has the exact one.</param>
+    /// <returns>Exactly the unfiltered answer minus the rows of other kinds.</returns>
+    /// <remarks>For a lookup that wants a type or a routine: a common name (Value, Sender) has thousands of
+    /// parameter and local rows in a platform library, and reading them to drop them was most of the cost.</remarks>
+    function FindSymbolsByNameOfKinds(const AName: string; const AKinds: TSymbolKindFilter; AAnyCase: Boolean = True): TArray<TSymbol>;
     /// <summary>Every symbol whose qualified_name equals <paramref name="AQName"/>
     /// exactly. A qualified name is NOT unique, so this routinely returns several
     /// rows.</summary>

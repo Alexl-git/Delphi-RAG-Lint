@@ -38,7 +38,7 @@ type
   /// <para>Used by: declaration (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Cached (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Collect (DRagLint.Index.LibraryOracle.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TOracleKindSet = set of TSymbolKind;
+  TOracleKindSet = TSymbolKindFilter;
 
   /// <summary>Kind of site being bound.</summary>
   /// <remarks>
@@ -1752,7 +1752,7 @@ begin
   if FCopies.TryGetValue(K, Result) then Exit;
   var S: TSymbol:= FStores[AStore].GetSymbolById(ALibId);
   if S.Id > 0 then
-    for var P: TSymbol in FStores[FOverlay].FindSymbolsByNameAnyCase(S.Name) do { 1.67 STORE-CASE }
+    for var P: TSymbol in FStores[FOverlay].FindSymbolsByNameOfKinds(S.Name, TYPE_KINDS) do { 1.67 STORE-CASE }
       if (P.Kind in TYPE_KINDS) and SameText(P.QualifiedName, S.QualifiedName) and Admits(FOverlay, P.FileId) then
         Result:= Result + [P];
   FCopies.Add(K, Result);
@@ -1826,6 +1826,8 @@ var
 
 begin
   Result := [];
+  var Wanted: TSymbolKindFilter:= AKinds;
+  if AFollowAlias then Include(Wanted, skTypeAlias);
   ByQName:= TDictionary<string, Integer>.Create;
   try
     for var Si:= 0 to High(FStores) do
@@ -1835,7 +1837,7 @@ begin
         zero rows, so a parameter `power` hid System.Math.Power from `power(...)`,
         and the lower-cased cache key (Cached) then served that answer to every
         other spelling in the run. }
-      for var S: TSymbol in FStores[Si].FindSymbolsByNameAnyCase(AName) do
+      for var S: TSymbol in FStores[Si].FindSymbolsByNameOfKinds(AName, Wanted) do
       begin
         if not SameText(S.Name, AName) then Continue;
         { 1.67 COND-ORACLE: a copied file answers from the overlay only (SetShadow). }
@@ -1928,7 +1930,7 @@ begin
        and (if Prefix = '' then InUses(C.UnitStem, AVisible) else (C.UnitStem = Prefix) or C.UnitStem.EndsWith('.' + Prefix)) then
       Cands:= Cands + [C];
   if not Pick(Cands, AVisible, E, Why, nil, Leaf) then Exit;
-  for var S: TSymbol in FStores[E.Store].FindSymbolsByNameAnyCase(AMember) do
+  for var S: TSymbol in FStores[E.Store].FindSymbolsByNameOfKinds(AMember, [skEnumValue]) do
     if (S.Kind = skEnumValue) and SameText(S.QualifiedName, E.QName + '.' + S.Name) then Exit(S.QualifiedName);
 end;
 

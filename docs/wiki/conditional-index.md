@@ -84,6 +84,27 @@ A copy is re-selected on every run (a stamp, `schema_meta.cond_select_stamp`, sk
 the work when nothing changed) and evicted when the define goes away. A changed copy
 set re-derives every call edge of the project index.
 
+### The seed cache (1.70)
+
+A few RTL units cost a small project far more than its own code: 12 project files next to 6 copies
+are 500 refs next to 94 000. The finished rows of the copies are therefore kept in
+`%LOCALAPPDATA%\drag-lint\cache\copies-<hash>.seed` and the next NEW index with the same engine,
+library, defines, copies and `.dpr` library uses takes them from there and resolves only its own
+files. The index is the same, row for row. The run says so:
+
+```
+cond-seed: saved 6 copy(ies), 94018 ref(s) for the next new index      (the run that wrote it)
+cond-seed: the copies' rows come from <...>\copies-<hash>.seed         (a run that used it)
+```
+
+`(parse only: ...)` after the second line means a type or unit of the project may be what a copy
+names, so every call is resolved again and only the parsing is saved. `cond-seed: not used (...)`
+and `not saved (...)` give the reason; the run then works as without the cache. It applies to
+`index --project ... --library-db <lib>` into an empty database (not to `--rebuild`,
+`--force-reparse`, `--watch` or `index --all`), and only when the copies hold at least half of
+the refs. `DRAGLINT_COND_SEED=0` switches it off; deleting the files is always safe; the newest six
+are kept.
+
 Copies are never project code: `lint-all`, `find-deadcode` and `document` skip them.
 **Autodoc never writes a copied vendor unit** -- its notes are shown live (below).
 

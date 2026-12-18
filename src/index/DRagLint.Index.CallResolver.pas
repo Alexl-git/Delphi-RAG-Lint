@@ -6977,9 +6977,11 @@ begin
   Result:= Default(TSymbol);
   Kids  := ChildrenOf(AParentId);
   if Kids = nil then Exit;
-  for S in Kids do
-    if (S.Kind in AKinds) and SameText(S.Name, AName) then
+  { 1.70 LIBSPEED: tested in place -- the enumerator copied every child, strings and all, to compare a name }
+  for var I: Integer:= 0 to Kids.Count - 1 do
+    if (Kids.List[I].Kind in AKinds) and SameText(Kids.List[I].Name, AName) then
     begin
+      S:= Kids.List[I];
       if not ADeclineOnConflict then
       begin
         if Result.Id = 0 then Result:= S

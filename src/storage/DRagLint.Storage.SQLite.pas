@@ -277,6 +277,7 @@ type
       FQPutMustWrites        : TFDQuery     ; { 1.56 EXT-S (B5): symbol_facts.must_writes UPDATE, prepared on first use }
     FQInsSymbolFacts       : TFDQuery     ; { 1.63 F4: FQPutSymbolFacts' INSERT OR IGNORE twin, prepared on first use }
       FQInsSymbolDoc         : TFDQuery     ; { 1.65 X13: FQUpsertSymbolDoc's INSERT OR IGNORE twin, prepared on first use }
+      FRawStmts              : TObject      ; { 1.70 LIBSPEED: TRawStmtCache -- the hot point readers' statements, stepped without a TDataSet (RawSymbolRows) }
       FPassMemoDepth         : Integer      ; { 1.65 X13: > 0 while ResolveCallTargets runs -- see BeginPassReadMemo }
       FPassSymRows           : TDictionary<Int64, TSymbol>; { 1.65 X13: GetSymbolById rows read a FILE at a time during the pass }
       FPassHelpers           : TDictionary<Int64, TArray<THelperEdge>>; { 1.65 X13: FindHelpersOfTypeSymbol answers during the pass }
@@ -427,6 +428,7 @@ type
         the unscoped path, so every existing consumer keeps today's semantics
         and only the indexing path that wrote through THIS instance is scoped. }
       FScopeFiles            : TDictionary<Int64 , Boolean>;
+      FScopeAdopted          : Boolean; { 1.70 LIBSPEED: the files outside FScopeFiles came resolved -- see AdoptResolvedRows }
       FScopeNames            : TDictionary<string, Boolean>;
       { 1.52.1 INCR18 (GitHub #18): the names of the LOCALS and PARAMETERS this run removed or
         added, kept apart from FScopeNames. A local_var / param is reached only through the
@@ -1473,6 +1475,22 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function PassSymbolById(AId: Int64; out ASymbol: TSymbol): Boolean;
+      /// <summary>1.70 LIBSPEED: the rows of ASql (SELECT * FROM symbols ... with ONE parameter), stepped on
+      /// the SQLite handle itself instead of through a TDataSet, appended to ARows.</summary>
+      /// <param name="ASql">A constant statement; it is prepared once per store and kept.</param>
+      /// <param name="AName">The parameter when ABindName; otherwise AId is bound.</param>
+      /// <param name="AId">The parameter when not ABindName.</param>
+      /// <param name="ABindName">Which of the two values the statement's one parameter takes.</param>
+      /// <param name="ARows">Receives the rows in statement order; untouched when the result is False.</param>
+      /// <returns>False when the handle cannot answer (not connected, busy, a prepare or step error): the caller
+      /// runs its TFDQuery, which answers or raises as it always did.</returns>
+      /// <remarks>Same rows and same values as ReadSymbolFromQuery over the same SQL. A TDataSet costs 0.2-0.5 ms
+      /// per open (26 TFields, a DatS table) on top of a 10 us lookup, and the resolve passes make 100 000s.</remarks>
+      function RawSymbolRows(const ASql, AName: string; AId: Int64; ABindName: Boolean; ARows: TList<TSymbol>): Boolean;
+      /// <summary>1.70 LIBSPEED: finalizes the statements of RawSymbolRows / GetFilePath. Runs on every close of
+      /// the connection (FConn.BeforeDisconnect): SQLite refuses to close a handle that still owns a statement.</summary>
+      /// <param name="Sender">The connection; unused.</param>
+      procedure DropRawStatements(Sender: TObject);
       /// <summary><!-- drag-lint:auto sum -->End of the symbol phase of a reuse write:
       /// decide removed / changed, collect the reach of the removed and changed ids while
       /// their foreign rows still point at them, then delete the unclaimed rows (their
@@ -3610,6 +3628,13 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindSymbolsByNameAnyCase(const AName: string): TArray<TSymbol>;
+      /// <summary>1.70 LIBSPEED: the by-name readers with the kind test in SQL. See
+      /// ISymbolStore.FindSymbolsByNameOfKinds.</summary>
+      /// <param name="AName">The name as written at the site.</param>
+      /// <param name="AKinds">The kinds wanted.</param>
+      /// <param name="AAnyCase">True: every spelling, the exact one first; False: FindSymbolsByExactName's rule.</param>
+      /// <returns>The unfiltered answer minus the rows of other kinds, in its order.</returns>
+      function FindSymbolsByNameOfKinds(const AName: string; const AKinds: TSymbolKindFilter; AAnyCase: Boolean = True): TArray<TSymbol>;
       /// <param name="AQName"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto type -->TArray&lt;TSymbol&gt;</returns>
       /// <remarks>
@@ -6389,6 +6414,17 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetConnection: TFDConnection;
+      /// <summary>1.70 LIBSPEED: a new index just took the finished rows of its conditional library copies from a
+      /// seed (DRagLint.Project.CondSeed). Scopes the next calls pass to the other files, as if the copies had
+      /// been indexed by an earlier run and the project's files were added by this one.</summary>
+      /// <param name="ALoFileId">files.id of the first adopted file.</param>
+      /// <param name="AHiFileId">files.id of the last one; the adopted ids have no gap.</param>
+      /// <param name="ANames">Lower-cased names the seed's rows were resolved beside: the calls pass re-resolves
+      /// the refs spelled like one of them, as it does for the names of a removed file.</param>
+      /// <returns>False, and nothing changed, when this run is not the first one of an empty index.</returns>
+      /// <remarks>The caller has checked that no type or unit the project declares can reach an adopted row
+      /// (the name scope does not cover that channel). Reset with the rest of the scope after the pass.</remarks>
+      function AdoptResolvedRows(ALoFileId, AHiFileId: Int64; const ANames: TArray<string>): Boolean;
 
       /// <param name="ATag"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto -->TArray&lt;TSymbol&gt; -- Observed: Acc.ToArray.</returns>
@@ -7233,6 +7269,8 @@ uses
   , System.Math
   , System.Diagnostics        { v0.86: resolve-pass progress timing -- see ResolveLog }
   , System.Hash               { 1.69 PP-INC: THashSHA1 -- the pp_inc_variants digest }
+  , FireDAC.Phys.SQLiteCli     { 1.70 LIBSPEED: psqlite3_stmt + the result codes (RawSymbolRows) }
+  , FireDAC.Stan.Util          { 1.70 LIBSPEED: FDDisableFPExc, as FireDAC brackets its own steps }
   , FireDAC.Phys.SQLiteWrapper { 1.68 EXT168-STORE: TSQLiteDatabase.InTransaction = sqlite3_get_autocommit (no-tx masking) }
   , DRagLint.Storage.Schema  // dl:unit DRagLint.Storage.Schema accepted -- the DDL constants exist only for this store: Migrate is their one reader, so they travel together
   , DRagLint.Storage.FileMembership { HeaderSaysWal: the read-only Connect names the journal mode the file already has }
@@ -7249,6 +7287,32 @@ uses
   , DRagLint.Preprocess { 1.52.3 INCRPP-LIMITS: PPResolveInclude re-asks a near-search include rule }
   , DRagLint.Index.LibraryOracle { 1.69 E4W: EXTERNAL_KIND_VALUE -- a library write keeps only a value target }
   ;
+
+const
+  { the statements the TFDQuery readers and their raw twins (RawSymbolRows) share }
+  SQL_FIND_BY_NAME       = 'SELECT * FROM symbols WHERE name = :name ';
+  SQL_FIND_BY_NAME_CI    = 'SELECT * FROM symbols WHERE name = :name COLLATE NOCASE ';
+  SQL_FIND_BY_NAME_ORDER =
+    'ORDER BY (CASE WHEN kind IN (''class'', ''interface'') ' +
+    '            AND COALESCE(TRIM(heritage), '''') = '''' ' +
+    '            AND end_line <= start_line THEN 1 ELSE 0 END), ' +
+    'qualified_name, ' +
+    '(CASE WHEN impl_start_line IS NOT NULL AND impl_start_line > 0 THEN 0 ELSE 1 END), ' +
+    'file_id, start_line, id';
+  SQL_ALL_CHILDREN       = 'SELECT * FROM symbols WHERE parent_id = :pid ORDER BY start_line, start_col, id';
+  SQL_SYMBOL_BY_ID       = 'SELECT * FROM symbols WHERE id = :id LIMIT 1';
+  SQL_FIND_BY_QNAME      = 'SELECT * FROM symbols WHERE qualified_name = :qname ';
+  SQL_FIND_BY_QNAME_CI   = 'SELECT * FROM symbols WHERE qualified_name = :qname COLLATE NOCASE ';
+  SQL_FIND_BY_QNAME_ORDER=
+    'ORDER BY (CASE WHEN kind IN (''class'', ''interface'') ' +
+    '            AND COALESCE(TRIM(heritage), '''') = '''' ' +
+    '            AND end_line <= start_line THEN 1 ELSE 0 END), ' +
+    '(CASE WHEN impl_start_line IS NOT NULL AND impl_start_line > 0 THEN 0 ELSE 1 END), ' +
+    'file_id, start_line, id';
+  SQL_SYMBOLS_OF_FILE    = 'SELECT * FROM symbols WHERE file_id = :fid ORDER BY start_line, start_col';
+  SQL_SYMBOLS_BESIDE     = 'SELECT * FROM symbols WHERE file_id = (SELECT file_id FROM symbols WHERE id = :id)';
+  SQL_REFS_OF_FILE       = 'SELECT * FROM refs WHERE file_id = :fid ORDER BY start_line, start_col';
+  SQL_FILE_PATH          = 'SELECT path FROM files WHERE id = :id';
 
 var
   /// Set once the missing-trigram warning was printed this process (B2).
@@ -10945,7 +11009,7 @@ begin
       try FinishDeferredTextIndex; except end;  // dl:ok empty-except@d18e, try-except-swallowed@d18e -- REVIEWED 2026-10-30 (PR #10): a destructor must not raise; a rebuild left pending is redone by the next writer (FTS_REBUILD_PENDING_KEY)
     if FTriDeferred and FConn.Connected then
       try FinishDeferredTrigrams; except end;  // dl:ok empty-except@41ae, try-except-swallowed@41ae -- REVIEWED 2026-11-19 (IDXPERF P3): a destructor must not raise; the debt stays in schema_meta (TRIGRAM_FILL_PENDING_KEY) and the next writer's Migrate settles it
-    if FConn.Connected then FConn.Close;
+    if FConn.Connected then FConn.Close; { BeforeDisconnect: DropRawStatements }
     FConn.Free;
   end;
   DisarmBeatAwareWait(FBusyWait); { after the close: SQLite held the pointer until then }
@@ -11024,6 +11088,7 @@ end; // procedure
 procedure TSQLiteSymbolStore.Connect(const ADbPath: string; AReadOnly: Boolean);
 begin
   FConn:= TFDConnection.Create(nil);
+  FConn.BeforeDisconnect:= DropRawStatements;
   FConn.DriverName:= 'SQLite';
   FConn.Params.Values['Database'   ]:= ADbPath;
   if AReadOnly then
@@ -12469,20 +12534,8 @@ begin
   // in two units (TSizeConstraints in Vcl.Controls and FMX.Forms) keep exactly
   // the order they had -- run_query_framework_preference.ps1 pins that FMX
   // still sorts first with no project context.
-  FQFindByName          := NewQuery( 'SELECT * FROM symbols WHERE name = :name ' +
-    'ORDER BY (CASE WHEN kind IN (''class'', ''interface'') ' +
-    '            AND COALESCE(TRIM(heritage), '''') = '''' ' +
-    '            AND end_line <= start_line THEN 1 ELSE 0 END), ' +
-    'qualified_name, ' +
-    '(CASE WHEN impl_start_line IS NOT NULL AND impl_start_line > 0 THEN 0 ELSE 1 END), ' +
-    'file_id, start_line, id');
-  FQFindByNameCI        := NewQuery( 'SELECT * FROM symbols WHERE name = :name COLLATE NOCASE ' +
-    'ORDER BY (CASE WHEN kind IN (''class'', ''interface'') ' +
-    '            AND COALESCE(TRIM(heritage), '''') = '''' ' +
-    '            AND end_line <= start_line THEN 1 ELSE 0 END), ' +
-    'qualified_name, ' +
-    '(CASE WHEN impl_start_line IS NOT NULL AND impl_start_line > 0 THEN 0 ELSE 1 END), ' +
-    'file_id, start_line, id');
+  FQFindByName          := NewQuery(SQL_FIND_BY_NAME + SQL_FIND_BY_NAME_ORDER);
+  FQFindByNameCI        := NewQuery(SQL_FIND_BY_NAME_CI + SQL_FIND_BY_NAME_ORDER);
   // ORDERED, because it was not (ported from feat/autodoc-phase3; numbers
   // re-derived on this machine by tools/measure/phase1_verify.py against the
   // shipped C:\Projects\.drag-lint\library-Win64.sqlite, read-only).
@@ -12524,18 +12577,8 @@ begin
   // duplicate when two files each hold a full definition: it only orders them
   // deterministically. Indexer-side path normalisation is the other half and is
   // not done here. Asserted by tests/autotest/run_qname_row_order.ps1.
-  FQFindByQNameCI       := NewQuery( 'SELECT * FROM symbols WHERE qualified_name = :qname COLLATE NOCASE ' +
-    'ORDER BY (CASE WHEN kind IN (''class'', ''interface'') ' +
-    '            AND COALESCE(TRIM(heritage), '''') = '''' ' +
-    '            AND end_line <= start_line THEN 1 ELSE 0 END), ' +
-    '(CASE WHEN impl_start_line IS NOT NULL AND impl_start_line > 0 THEN 0 ELSE 1 END), ' +
-    'file_id, start_line, id');
-  FQFindByQName         := NewQuery( 'SELECT * FROM symbols WHERE qualified_name = :qname ' +
-    'ORDER BY (CASE WHEN kind IN (''class'', ''interface'') ' +
-    '            AND COALESCE(TRIM(heritage), '''') = '''' ' +
-    '            AND end_line <= start_line THEN 1 ELSE 0 END), ' +
-    '(CASE WHEN impl_start_line IS NOT NULL AND impl_start_line > 0 THEN 0 ELSE 1 END), ' +
-    'file_id, start_line, id');
+  FQFindByQNameCI       := NewQuery(SQL_FIND_BY_QNAME_CI + SQL_FIND_BY_QNAME_ORDER);
+  FQFindByQName         := NewQuery(SQL_FIND_BY_QNAME + SQL_FIND_BY_QNAME_ORDER);
   FQCountSymbols        := NewQuery('SELECT COUNT(*) AS n FROM symbols'                                );
   FQCountFiles          := NewQuery('SELECT COUNT(*) AS n FROM files'                                  );
 
@@ -12659,7 +12702,7 @@ begin
 
   FQFindContaining:= NewQuery( 'SELECT * FROM symbols ' + 'WHERE file_id = :fid AND start_line <= :line AND end_line >= :line ' + 'ORDER BY start_line DESC LIMIT 1');
 
-  FQGetSymbolById:= NewQuery('SELECT * FROM symbols WHERE id = :id LIMIT 1');
+  FQGetSymbolById:= NewQuery(SQL_SYMBOL_BY_ID);
 
   FQFindFileId:= NewQuery( 'SELECT id FROM files ' + 'WHERE LOWER(path) = LOWER(:p) LIMIT 1');
 
@@ -12684,7 +12727,7 @@ begin
   // SQLite LIKE is case-insensitive for ASCII by default.
   FQFindByPrefix:= NewQuery( 'SELECT * FROM symbols WHERE name LIKE :prefixLike ORDER BY name LIMIT :lim');
 
-  FQFindAllChildren:= NewQuery( 'SELECT * FROM symbols WHERE parent_id = :pid ORDER BY start_line, start_col, id');
+  FQFindAllChildren:= NewQuery(SQL_ALL_CHILDREN);
 
   // v0.25: dead-code finder - symbols with no entry in refs.name_text
   FQFindNoCallers:= NewQuery(
@@ -15377,6 +15420,7 @@ begin
   if FScopeWhole then
     if FScopeWholeWhy <> '' then Exit(FScopeWholeWhy)
     else Exit('the whole-database latch was set (clear/prune/eviction, or the changed-file share)');
+  if FScopeAdopted and not CallEdgesNeedRebuild then Exit(''); { 1.70 LIBSPEED: neither the share rule nor the type-name sets apply }
   if FScopeFiles.Count = 0 then
     Exit(RESOLVE_REASON_NO_WRITES);
   { The coverage limit is enforced during accumulation (NoteScopeRemoval latches
@@ -15718,7 +15762,7 @@ begin
       var OfNames: Int64:= CountOf('SELECT count(*) FROM temp.dl_scope_refs') - OfFiles;
       var OfChain: Int64:= 0;
       var OfUsers: Int64:= 0;
-      if (FSymIdFiles > 0) and (FScopeFollowRound = 0) and not TestScopeNoNames then
+      if ((FSymIdFiles > 0) or FScopeAdopted) and (FScopeFollowRound = 0) and not TestScopeNoNames then
       begin
         AddReceiverChainRefs;
         OfChain:= CountOf('SELECT count(*) FROM temp.dl_scope_refs') - OfNames - OfFiles;
@@ -15776,6 +15820,7 @@ begin
   FScopeFollowRound  := 0;
   FConn.ExecSQL('DROP TABLE IF EXISTS temp.dl_symid_typed');
   FScopeWhole        := False;
+  FScopeAdopted      := False;
   FScopeWholeWhy     := '';
   FScopeWholeByShare := False;
   FScopeMaxFiles     := -1;
@@ -18873,6 +18918,248 @@ end; // function
 
 function PreferArity(const ARows: TArray<TSymbol>; const AParams: string): TArray<TSymbol>; forward;
 
+{ ------------------------------------------------ 1.70 LIBSPEED: raw point reads
+
+  One prepared statement on the connection's own sqlite3 handle (CliObj, as DRagLint.Sql.Guarded reads
+  it). Read-only SELECTs with one parameter, stepped to the end and reset inside one call, so no
+  statement is ever left open across a write, a commit or a close. Any code but ROW / DONE makes the call
+  answer False and the caller runs the TFDQuery it always ran: errors keep their classes and texts. }
+type
+  TRawSymbolCol = (rcId, rcFileId, rcParentId, rcKind, rcName, rcQName, rcSignature, rcModifiers, rcSection, rcHeritage,
+    rcIsVirtual, rcIsHelper, rcPropAccess, rcDirectives, rcVisExplicit, rcGenericParams, rcIsClassMethod, rcStartLine,
+    rcStartCol, rcEndLine, rcEndCol, rcImplStart, rcImplEnd, rcImplFile);
+
+  TRawRefCol = (rrId, rrSymbol, rrKind, rrName, rrStartLine, rrStartCol, rrEndLine, rrEndCol, rrEnclosing, rrReceiver,
+    rrExtTarget, rrExtKind, rrRcvType);
+
+  TRawStatement = class
+  private
+    FLib : TSQLiteLib;
+    FStmt: psqlite3_stmt;
+    FCols: array[TRawSymbolCol] of Integer;
+    FRefs: array[TRawRefCol] of Integer;
+    FKind    : string;       { the last kind text mapped: rows come in runs of one kind }
+    FKindEnum: TSymbolKind;
+    function Text(ACol: Integer): string;
+    function Int(ACol: Integer): Int64;
+    function Int32Of(ACol: Integer): Integer;
+    function ReadRow: TSymbol;
+  public
+    constructor Create(ADb: TSQLiteDatabase; const ASql: string);
+    destructor Destroy; override;
+    function Bind(const AName: string; AId: Int64; ABindName: Boolean): Boolean;
+    function SymbolRows(ARows: TList<TSymbol>): Boolean;
+    function RefRows(AFileId: Int64; out ARows: TArray<TReference>): Boolean;
+    function FirstText(out AText: string): Boolean;
+  end;
+
+  TRawStmtCache = class(TObjectDictionary<string, TRawStatement>);
+
+const
+  RAW_SYMBOL_COLS: array[TRawSymbolCol] of string = ('id', 'file_id', 'parent_id', 'kind', 'name', 'qualified_name',
+    'signature', 'modifiers', 'section', 'heritage', 'is_virtual', 'is_helper', 'prop_access', 'directives', 'vis_explicit',
+    'generic_params', 'is_class_method', 'start_line', 'start_col', 'end_line', 'end_col', 'impl_start_line',
+    'impl_end_line', 'impl_file_id');
+  RAW_REF_COLS: array[TRawRefCol] of string = ('id', 'symbol_id', 'kind', 'name_text', 'start_line', 'start_col', 'end_line',
+    'end_col', 'enclosing_symbol_id', 'receiver_text', 'external_target', 'external_kind', 'receiver_type_text');
+
+constructor TRawStatement.Create(ADb: TSQLiteDatabase; const ASql: string);
+var
+  Tail: PByte;
+begin
+  inherited Create;
+  FLib:= ADb.Lib;
+  Tail:= nil;
+  if FLib.Fsqlite3_prepare(ADb.Handle, PByte(PChar(ASql)), -1, FStmt, Tail) <> SQLITE_OK then
+  begin
+    if FStmt <> nil then FLib.Fsqlite3_finalize(FStmt);
+    FStmt:= nil;
+    Exit;
+  end;
+  for var C:= Low(TRawSymbolCol) to High(TRawSymbolCol) do FCols[C]:= -1;
+  for var C:= Low(TRawRefCol) to High(TRawRefCol) do FRefs[C]:= -1;
+  for var I:= 0 to FLib.Fsqlite3_column_count(FStmt) - 1 do
+  begin
+    var Nm: string:= PChar(FLib.Fsqlite3_column_name(FStmt, I));
+    for var C:= Low(TRawSymbolCol) to High(TRawSymbolCol) do
+      if SameText(RAW_SYMBOL_COLS[C], Nm) then FCols[C]:= I;
+    for var C:= Low(TRawRefCol) to High(TRawRefCol) do
+      if SameText(RAW_REF_COLS[C], Nm) then FRefs[C]:= I;
+  end;
+end;
+
+destructor TRawStatement.Destroy;
+begin
+  if FStmt <> nil then FLib.Fsqlite3_finalize(FStmt);
+  inherited;
+end;
+
+function TRawStatement.Bind(const AName: string; AId: Int64; ABindName: Boolean): Boolean;
+begin
+  if FStmt = nil then Exit(False);
+  Result:= SQLITE_OK = (if ABindName then FLib.Fsqlite3_bind_text(FStmt, 1, PByte(PChar(AName)), Length(AName) * SizeOf(Char), SQLITE_TRANSIENT)
+                        else FLib.Fsqlite3_bind_int64(FStmt, 1, AId));
+end;
+
+function TRawStatement.Text(ACol: Integer): string;
+begin
+  if ACol < 0 then Exit('');
+  var P: PByte:= FLib.Fsqlite3_column_text(FStmt, ACol);
+  if P = nil then Exit('');
+  SetString(Result, PChar(P), FLib.Fsqlite3_column_bytes(FStmt, ACol) div SizeOf(Char)); { *_text first: it converts to UTF-16 }
+end;
+
+function TRawStatement.Int(ACol: Integer): Int64;
+begin
+  Result:= if ACol < 0 then 0 else FLib.Fsqlite3_column_int64(FStmt, ACol); { NULL reads 0, as AsInteger does }
+end;
+
+{ A line or a column: the schema's INTEGER, never near 2^31. }
+function TRawStatement.Int32Of(ACol: Integer): Integer;
+begin
+  Result:= Integer(Int(ACol));
+end;
+
+{ ReadSymbolFromQuery over a statement: the same columns, the same defaults for an absent or a NULL one. }
+function TRawStatement.ReadRow: TSymbol;
+  function IsNull(ACol: TRawSymbolCol): Boolean;
+  begin
+    Result:= (FCols[ACol] < 0) or (FLib.Fsqlite3_column_type(FStmt, FCols[ACol]) = SQLITE_NULL);
+  end;
+begin
+  Result:= Default(TSymbol);
+  Result.Id    := Int(FCols[rcId]);
+  Result.FileId:= Int(FCols[rcFileId]);
+  Result.ParentId:= if IsNull(rcParentId) then -1 else Int(FCols[rcParentId]);
+  var K: string:= Text(FCols[rcKind]);
+  if (FKind = '') or (K <> FKind) then
+  begin
+    FKindEnum:= TSymbolKind.FromText(K);
+    FKind    := K;
+  end;
+  Result.Kind         := FKindEnum;
+  Result.Name         := Text(FCols[rcName]);
+  Result.QualifiedName:= Text(FCols[rcQName]);
+  Result.Signature    := Text(FCols[rcSignature]);
+  Result.Modifiers    := Text(FCols[rcModifiers]);
+  Result.Section      := Text(FCols[rcSection]);
+  Result.Heritage     := Text(FCols[rcHeritage]);
+  Result.IsVirtual    := Int(FCols[rcIsVirtual]) <> 0;
+  Result.IsHelper     := Int(FCols[rcIsHelper]) <> 0;
+  Result.PropAccess   := Text(FCols[rcPropAccess]);
+  Result.Directives   := Text(FCols[rcDirectives]);
+  Result.VisExplicit  := IsNull(rcVisExplicit) or (Int(FCols[rcVisExplicit]) <> 0);
+  Result.GenericParams:= Text(FCols[rcGenericParams]);
+  Result.IsClassMethod:= Int(FCols[rcIsClassMethod]) <> 0;
+  Result.StartLine    := Int32Of(FCols[rcStartLine]);
+  Result.StartCol     := Int32Of(FCols[rcStartCol]);
+  Result.EndLine      := Int32Of(FCols[rcEndLine]);
+  Result.EndCol       := Int32Of(FCols[rcEndCol]);
+  Result.ImplStartLine:= Int32Of(FCols[rcImplStart]);
+  Result.ImplEndLine  := Int32Of(FCols[rcImplEnd]);
+  Result.ImplFileId   := Int(FCols[rcImplFile]);
+end;
+
+function TRawStatement.SymbolRows(ARows: TList<TSymbol>): Boolean;
+begin
+  var Before: Integer:= ARows.Count;
+  var Code  : Integer;
+  var FpExc : NativeUInt:= FDDisableFPExc; { as TSQLiteStatement does around a step }
+  try
+    repeat
+      Code:= FLib.Fsqlite3_step(FStmt);
+      if Code = SQLITE_ROW then ARows.Add(ReadRow);
+    until Code <> SQLITE_ROW;
+  finally
+    FLib.Fsqlite3_reset(FStmt);
+    FDResetFPExc(FpExc);
+  end;
+  Result:= Code = SQLITE_DONE;
+  if not Result then ARows.Count:= Before;
+end;
+
+{ GetReferencesFromFile's row, column for column; a NULL id or text reads 0 / '' there too. }
+function TRawStatement.RefRows(AFileId: Int64; out ARows: TArray<TReference>): Boolean;
+const
+  FIRST_ROWS = 64;
+begin
+  ARows:= nil;
+  var Count: Integer:= 0;
+  var Code : Integer;
+  var FpExc: NativeUInt:= FDDisableFPExc;
+  try
+    repeat
+      Code:= FLib.Fsqlite3_step(FStmt);
+      if Code <> SQLITE_ROW then Break;
+      if Count = Length(ARows) then SetLength(ARows, Max(FIRST_ROWS, 2 * Count));
+      var R: ^TReference:= @ARows[Count];
+      R.Id               := Int(FRefs[rrId]);
+      R.SymbolId         := Int(FRefs[rrSymbol]);
+      R.FileId           := AFileId;
+      R.Kind             := Text(FRefs[rrKind]);
+      R.NameText         := Text(FRefs[rrName]);
+      R.StartLine        := Int32Of(FRefs[rrStartLine]);
+      R.StartCol         := Int32Of(FRefs[rrStartCol]);
+      R.EndLine          := Int32Of(FRefs[rrEndLine]);
+      R.EndCol           := Int32Of(FRefs[rrEndCol]);
+      R.EnclosingSymbolId:= Int(FRefs[rrEnclosing]);
+      R.ReceiverText     := Text(FRefs[rrReceiver]);
+      R.ExternalTarget   := Text(FRefs[rrExtTarget]);
+      R.ExternalKind     := Text(FRefs[rrExtKind]);
+      R.ReceiverTypeText := Text(FRefs[rrRcvType]);
+      Inc(Count);
+    until False;
+  finally
+    FLib.Fsqlite3_reset(FStmt);
+    FDResetFPExc(FpExc);
+  end;
+  Result:= Code = SQLITE_DONE;
+  SetLength(ARows, if Result then Count else 0);
+end;
+
+function TRawStatement.FirstText(out AText: string): Boolean;
+begin
+  AText:= '';
+  var FpExc: NativeUInt:= FDDisableFPExc;
+  try
+    var Code: Integer:= FLib.Fsqlite3_step(FStmt);
+    if Code = SQLITE_ROW then AText:= Text(0);
+    Result:= (Code = SQLITE_ROW) or (Code = SQLITE_DONE);
+  finally
+    FLib.Fsqlite3_reset(FStmt);
+    FDResetFPExc(FpExc);
+  end;
+end;
+
+{ The kept statement for ASql, prepared on first use; nil when this connection has no SQLite handle. }
+function RawStatement(AConn: TFDConnection; var ACache: TObject; const ASql: string): TRawStatement;
+begin
+  Result:= nil;
+  if ACache = nil then
+  begin
+    if (AConn = nil) or not AConn.Connected then Exit;
+    ACache:= TRawStmtCache.Create([doOwnsValues]);
+  end;
+  if TRawStmtCache(ACache).TryGetValue(ASql, Result) then Exit;
+  if (AConn = nil) or not AConn.Connected then Exit;
+  var Native: TObject:= TObject(AConn.CliObj);
+  if Native is not TSQLiteDatabase then Exit;
+  Result:= TRawStatement.Create(TSQLiteDatabase(Native), ASql);
+  TRawStmtCache(ACache).Add(ASql, Result);
+end;
+
+function TSQLiteSymbolStore.RawSymbolRows(const ASql, AName: string; AId: Int64; ABindName: Boolean;
+  ARows: TList<TSymbol>): Boolean;
+begin
+  var St: TRawStatement:= RawStatement(FConn, FRawStmts, ASql);
+  Result:= (St <> nil) and St.Bind(AName, AId, ABindName) and St.SymbolRows(ARows);
+end;
+
+procedure TSQLiteSymbolStore.DropRawStatements(Sender: TObject);
+begin
+  FreeAndNil(FRawStmts);
+end;
+
 function TSQLiteSymbolStore.FoldStubs(const ARows: TArray<TSymbol>): TArray<TSymbol>;
 begin
   if Length(ARows) < 2 then Exit(ARows);   { a stub needs a twin; one row cannot fold }
@@ -18900,6 +19187,61 @@ begin
   Result:= FindByName(AName, True);
 end; // function
 
+function TSQLiteSymbolStore.FindSymbolsByNameOfKinds(const AName: string; const AKinds: TSymbolKindFilter;
+  AAnyCase: Boolean): TArray<TSymbol>;
+const
+  SQL_NAME_EXISTS = 'SELECT 1 FROM symbols WHERE name = :name LIMIT 1';
+
+  { The unfiltered reader, filtered here: a dotted or generic name has FindByName's two passes and arity rule,
+    and a connection RawSymbolRows cannot use has its TFDQuery. }
+  function Filtered: TArray<TSymbol>;
+  begin
+    Result:= nil;
+    for var R: TSymbol in (if AAnyCase then FindSymbolsByNameAnyCase(AName) else FindByName(AName, False)) do
+      if R.Kind in AKinds then Result:= Result + [R];
+  end;
+
+  { The NOCASE rows, the exact spelling first, each part in statement order: CollectAnyCase's rule. }
+  function AnyCaseRows(const ATail: string; ARows: TList<TSymbol>): Boolean;
+  begin
+    Result:= RawSymbolRows(SQL_FIND_BY_NAME_CI + ATail, AName, 0, True, ARows);
+    var Others: TArray<TSymbol>:= nil;
+    for var I: Integer:= ARows.Count - 1 downto 0 do
+      if ARows.List[I].Name <> AName then
+      begin
+        Others:= [ARows.List[I]] + Others;
+        ARows.Delete(I);
+      end;
+    ARows.AddRange(Others);
+  end;
+
+  { The exact rows; the other spellings only when NO row of any kind has the exact one. }
+  function ExactRows(const ATail: string; ARows: TList<TSymbol>): Boolean;
+  begin
+    Result:= RawSymbolRows(SQL_FIND_BY_NAME + ATail, AName, 0, True, ARows);
+    if not Result or (ARows.Count > 0) or CaseSensitiveLookups then Exit;
+    var St : TRawStatement:= RawStatement(FConn, FRawStmts, SQL_NAME_EXISTS);
+    var Any: string:= '';
+    Result:= (St <> nil) and St.Bind(AName, 0, True) and St.FirstText(Any);
+    if Result and (Any = '') then Result:= RawSymbolRows(SQL_FIND_BY_NAME_CI + ATail, AName, 0, True, ARows);
+  end;
+
+begin
+  Result:= nil;
+  if AKinds = [] then Exit;
+  var KindIn: string:= '';
+  for var K: TSymbolKind in AKinds do
+    KindIn:= KindIn + (if KindIn = '' then '''' else ', ''') + K.ToText + '''';
+  { +kind: never by the kind index, which would read every class of the library }
+  var Tail : string:= 'AND +kind IN (' + KindIn + ') ' + SQL_FIND_BY_NAME_ORDER;
+  var Plain: Boolean:= (AName.IndexOfAny(['.', '<', '>']) < 0) and (Trim(AName) = AName) and HasNocaseNameIndex;
+  var Rows : TList<TSymbol>:= TList<TSymbol>.Create;
+  try
+    Result:= if Plain and (if AAnyCase then AnyCaseRows(Tail, Rows) else ExactRows(Tail, Rows)) then FoldStubs(Rows.ToArray) else Filtered;
+  finally
+    Rows.Free;
+  end;
+end;
 function TSQLiteSymbolStore.FindByName(const AName: string; AAnyCase: Boolean): TArray<TSymbol>;
 var
   List: TList<TSymbol>;
@@ -18932,6 +19274,18 @@ var
     Others: TArray<TSymbol>;
   begin
     Others:= nil;
+    var Raw: TList<TSymbol>:= TList<TSymbol>.Create;
+    try
+      if RawSymbolRows(SQL_FIND_BY_NAME_CI + SQL_FIND_BY_NAME_ORDER, ABare, 0, True, Raw) then
+      begin
+        for var S: TSymbol in Raw do
+          if S.Name = ABare then List.Add(S) else Others:= Others + [S];
+        List.AddRange(Others);
+        Exit;
+      end;
+    finally
+      Raw.Free;
+    end;
     try
       if FQFindByNameCI.Active then FQFindByNameCI.Close;
       FQFindByNameCI.ParamByName('name').AsWideString:= ABare;
@@ -18958,6 +19312,12 @@ var
     begin
       CollectAnyCase(ABare);
       Exit;
+    end;
+    if RawSymbolRows(SQL_FIND_BY_NAME + SQL_FIND_BY_NAME_ORDER, ABare, 0, True, List) then
+    begin
+      if (List.Count > 0) or CaseSensitiveLookups then Exit;
+      WarnIfNocaseIndexMissing; { the NOCASE retry below, same rule }
+      if RawSymbolRows(SQL_FIND_BY_NAME_CI + SQL_FIND_BY_NAME_ORDER, ABare, 0, True, List) then Exit;
     end;
     try
       if FQFindByName.Active then FQFindByName.Close;
@@ -19046,19 +19406,24 @@ begin
   var HadList: Boolean:= SplitGenericName(LastTopLevelSegment(AQName), LastBare, InParams);
   List:= TList<TSymbol>.Create;
   try
-    if FQFindByQName.Active then FQFindByQName.Close;
-    FQFindByQName.ParamByName('qname').AsWideString:= BareName;
-    FQFindByQName.Open;
-    while not FQFindByQName.Eof do
+    if not RawSymbolRows(SQL_FIND_BY_QNAME + SQL_FIND_BY_QNAME_ORDER, BareName, 0, True, List) then
     begin
-      List.Add(ReadSymbolFromQuery(FQFindByQName));
-      FQFindByQName.Next;
+      if FQFindByQName.Active then FQFindByQName.Close;
+      FQFindByQName.ParamByName('qname').AsWideString:= BareName;
+      FQFindByQName.Open;
+      while not FQFindByQName.Eof do
+      begin
+        List.Add(ReadSymbolFromQuery(FQFindByQName));
+        FQFindByQName.Next;
+      end;
+      FQFindByQName.Close;
     end;
-    FQFindByQName.Close;
     { Same exact-then-NOCASE-retry shape as FindSymbolsByExactName. }
     if (List.Count = 0) and not CaseSensitiveLookups then
-    begin
       WarnIfNocaseIndexMissing;
+    if (List.Count = 0) and not CaseSensitiveLookups and
+       not RawSymbolRows(SQL_FIND_BY_QNAME_CI + SQL_FIND_BY_QNAME_ORDER, BareName, 0, True, List) then
+    begin
       if FQFindByQNameCI.Active then FQFindByQNameCI.Close;
       FQFindByQNameCI.ParamByName('qname').AsWideString:= BareName;
       FQFindByQNameCI.Open;
@@ -19159,10 +19524,10 @@ begin
     { Resolve the file id tolerantly (handles un-normalized stored paths),
       then pull every symbol on that file ordered by position. }
     FileId:= ResolveFileIdTolerant(APath);
-    if FileId >= 0 then
+    if (FileId >= 0) and not RawSymbolRows(SQL_SYMBOLS_OF_FILE, '', FileId, False, List) then
     begin
       Q.Connection:= FConn;
-      Q.SQL.Text:= 'SELECT * FROM symbols WHERE file_id = :fid ' + 'ORDER BY start_line, start_col';
+      Q.SQL.Text:= SQL_SYMBOLS_OF_FILE;
       Q.ParamByName('fid').AsLargeInt:= FileId;
       Q.Open;
       while not Q.Eof do
@@ -19255,11 +19620,13 @@ var
   List: TList<TReference>;
   R   : TReference       ;
 begin
+  var St: TRawStatement:= RawStatement(FConn, FRawStmts, SQL_REFS_OF_FILE);
+  if (St <> nil) and St.Bind('', AFileId, False) and St.RefRows(AFileId, Result) then Exit;
   List:= TList<TReference>.Create;
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.SQL.Text:= 'SELECT * FROM refs WHERE file_id = :fid ORDER BY start_line, start_col';
+    Q.SQL.Text:= SQL_REFS_OF_FILE;
     Q.ParamByName('fid').AsLargeInt:= AFileId;
     Q.Open;
     var LIdField := Q.FieldByName('id');
@@ -19807,6 +20174,8 @@ function TSQLiteSymbolStore.GetFilePath(AFileId: Int64): string;
 var
   Q: TFDQuery;
 begin
+  var St: TRawStatement:= RawStatement(FConn, FRawStmts, SQL_FILE_PATH);
+  if (St <> nil) and St.Bind('', AFileId, False) and St.FirstText(Result) then Exit;
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
@@ -20848,6 +21217,16 @@ begin
     run_purity_symbol_lookup_cost.ps1. Same SQL and row mapper as the fallback
     below, so the row returned is identical. }
   if (FPassMemoDepth > 0) and PassSymbolById(AId, Result) then Exit;
+  var Raw: TList<TSymbol>:= TList<TSymbol>.Create;
+  try
+    if RawSymbolRows(SQL_SYMBOL_BY_ID, '', AId, False, Raw) then
+    begin
+      if Raw.Count > 0 then Result:= Raw[0];
+      Exit;
+    end;
+  finally
+    Raw.Free;
+  end;
   if FQGetSymbolById <> nil then
   begin
     if FQGetSymbolById.Active then FQGetSymbolById.Close;
@@ -20863,7 +21242,7 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.SQL.Text:= 'SELECT * FROM symbols WHERE id = :id LIMIT 1';
+    Q.SQL.Text:= SQL_SYMBOL_BY_ID;
     Q.ParamByName('id').AsLargeInt:= AId;
     Q.Open;
     if not Q.IsEmpty then Result:= ReadSymbolFromQuery(Q);
@@ -20910,11 +21289,21 @@ var
 begin
   if FPassSymRows.TryGetValue(AId, ASymbol) then Exit(True);
   if FPassSymRows.Count >= PASS_SYM_ROWS_MAX then FPassSymRows.Clear;
+  var Beside: TList<TSymbol>:= TList<TSymbol>.Create;
+  try
+    if RawSymbolRows(SQL_SYMBOLS_BESIDE, '', AId, False, Beside) then
+    begin
+      for var I: Integer:= 0 to Beside.Count - 1 do FPassSymRows.AddOrSetValue(Beside.List[I].Id, Beside.List[I]);
+      Exit(FPassSymRows.TryGetValue(AId, ASymbol));
+    end;
+  finally
+    Beside.Free;
+  end;
   if FQSymFileBlock = nil then
   begin
     FQSymFileBlock:= TFDQuery.Create(nil);
     FQSymFileBlock.Connection:= FConn;
-    FQSymFileBlock.SQL.Text  := 'SELECT * FROM symbols WHERE file_id = (SELECT file_id FROM symbols WHERE id = :id)';
+    FQSymFileBlock.SQL.Text  := SQL_SYMBOLS_BESIDE;
     FQSymFileBlock.ParamByName('id').DataType:= ftLargeint;
     FQSymFileBlock.Prepare;
   end;
@@ -21932,6 +22321,7 @@ var
 begin
   List:= TList<TSymbol>.Create;
   try
+    if RawSymbolRows(SQL_ALL_CHILDREN, '', AParentId, False, List) then Exit(List.ToArray);
     if FQFindAllChildren.Active then FQFindAllChildren.Close;
     FQFindAllChildren.ParamByName('pid').AsLargeInt:= AParentId;
     FQFindAllChildren.Open;
@@ -22799,6 +23189,56 @@ begin
 
   Result:= Refs;
 end; // function
+
+function TSQLiteSymbolStore.AdoptResolvedRows(ALoFileId, AHiFileId: Int64; const ANames: TArray<string>): Boolean;
+var
+  Q: TFDQuery;
+begin
+  Result:= FScopeWhole and FScopeWholeByShare and (FScopeCorpusBefore = 0) and (FScopeRemovals = 0);
+  if not Result then Exit;
+  FScopeWhole       := False;
+  FScopeWholeByShare:= False;
+  FScopeWholeWhy    := '';
+  FScopeMaxFiles    := MaxInt; { the share rule weighs a delta against its corpus; here the delta is all there is to do }
+  FScopeAdopted     := True;
+  for var N: string in ANames do
+  begin
+    FScopeNames.AddOrSetValue(N, True);
+    FScopeChain.AddOrSetValue(N, True); { and the refs whose receiver text names it }
+  end;
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.Open(Format('SELECT id FROM files WHERE id NOT BETWEEN %d AND %d', [ALoFileId, AHiFileId]));
+    while not Q.Eof do
+    begin
+      FScopeFiles.AddOrSetValue(Q.Fields[0].AsLargeInt, True);
+      Q.Next;
+    end;
+    Q.Close;
+    Q.Open(Format('SELECT DISTINCT lower(name), kind FROM symbols WHERE file_id NOT BETWEEN %d AND %d', [ALoFileId, AHiFileId]));
+    while not Q.Eof do
+    begin
+      var Nm: string:= Q.Fields[0].AsString;
+      var Kd: string:= Q.Fields[1].AsString;
+      if Nm <> '' then
+        if IsLocalScopedKind(Kd) then FScopeLocalNames.AddOrSetValue(Nm, True)
+        else
+        begin
+          FScopeNames.AddOrSetValue(Nm, True);
+          FScopeChain.AddOrSetValue(Nm, True);
+        end;
+      if (Nm <> '') and IsTypeDeclaringKind(Kd) then
+      begin
+        FScopeTypesBefore.AddOrSetValue(Nm, True);
+        FScopeTypesAfter .AddOrSetValue(Nm, True);
+      end;
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
 
 function TSQLiteSymbolStore.GetConnection: TFDConnection;
 begin
@@ -25675,8 +26115,6 @@ procedure TSQLiteSymbolStore.ResolveRefReceivers(const AScopeWhere, AStaleWhere:
 const
   RR_UNIVERSE = 'refs.kind IN (''read'', ''write'', ''member-access'', ''call'')';
   RR_HAS_TEXT = ' AND refs.receiver_text IS NOT NULL AND refs.receiver_text <> ''''';
-  POS_KEY     = '%d:%d';
-  NAME_KEY    = '%d:%s';
 type
   TRcvCand = record
     Id   : Int64;
@@ -25687,12 +26125,25 @@ var
   Suffix : string;
   Q      : TFDQuery;
   Ins    : TFDQuery;
-  EndAt  : TDictionary<string, TRcvCand>;
-  StartAt: TDictionary<string, TRcvCand>;
+  EndAt  : TDictionary<Int64, TRcvCand>; { by PosKey }
+  StartAt: TDictionary<Int64, TRcvCand>;
   OnLine : TDictionary<string, TRcvCand>; { B12: line:lowercase name -> the one call ref so far (Id 0 = two or more) }
 
+  { 1.70 LIBSPEED: one integer per position; three formatted strings per ref were half of this pass }
+  function PosKey(ALine, ACol: Integer): Int64;
+  const
+    LINE_SHIFT = 32;
+  begin
+    Result:= (Int64(ALine) shl LINE_SHIFT) or Cardinal(ACol);
+  end;
+
+  function NameKeyOf(ALine: Integer; const ALowerName: string): string;
+  begin
+    Result:= IntToStr(ALine) + ':' + ALowerName;
+  end;
+
   { The typed ref wins a position two rows share (a bare call and its member-access). }
-  procedure Offer(pMap: TDictionary<string, TRcvCand>; const pKey: string; const pCand: TRcvCand);
+  procedure Offer(pMap: TDictionary<Int64, TRcvCand>; pKey: Int64; const pCand: TRcvCand);
   var
     Have: TRcvCand;
   begin
@@ -25710,8 +26161,8 @@ begin
   else FConn.ExecSQL('DELETE FROM ref_receivers WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RR_UNIVERSE + Suffix + ')');  // dl:ok sql-injection-concat@3449 -- Suffix is SQL this pass BUILT (MaterializeResolveScope's and the stale prescan's refs predicates), never user text
   Q      := TFDQuery.Create(nil);
   Ins    := TFDQuery.Create(nil);
-  EndAt  := TDictionary<string, TRcvCand>.Create;
-  StartAt:= TDictionary<string, TRcvCand>.Create;
+  EndAt  := TDictionary<Int64, TRcvCand>.Create;
+  StartAt:= TDictionary<Int64, TRcvCand>.Create;
   OnLine := TDictionary<string, TRcvCand>.Create;
   try
     Ins.Connection:= FConn;
@@ -25776,16 +26227,16 @@ begin
           end;
           var Head: string := Copy(Text, 1, Open - 1);
           var Dot : Integer:= Head.LastIndexOf('.');
-          if (Open > 1) and StartAt.TryGetValue(Format(POS_KEY, [Line, Col - 1 - FullLen + Dot + 1]), Cand) then
+          if (Open > 1) and StartAt.TryGetValue(PosKey(Line, Col - 1 - FullLen + Dot + 1), Cand) then
             Found:= SameText(Cand.Name, Head.Substring(Dot + 1));
           { B12: receiver_text is stored without blanks (`G(1,2)^` for `G(1, 2)^`), so the position
             above misses a call with spaced arguments. Fall back to the call head by NAME on the line,
             only when exactly one ref of that name precedes it there (never a guess between two). }
-          if (not Found) and (Open > 1) and OnLine.TryGetValue(Format(NAME_KEY, [Line, LowerCase(Head.Substring(Dot + 1))]), Cand)
+          if (not Found) and (Open > 1) and OnLine.TryGetValue(NameKeyOf(Line, LowerCase(Head.Substring(Dot + 1))), Cand)
             and (Cand.Id > 0) then
             Found:= True;
         end
-        else if EndAt.TryGetValue(Format(POS_KEY, [Line, Col - 1 - (FullLen - Length(Text))]), Cand) then
+        else if EndAt.TryGetValue(PosKey(Line, Col - 1 - (FullLen - Length(Text))), Cand) then
           Found:= SameText(Cand.Name, Text.Substring(Text.LastIndexOf('.') + 1));
         if Found then
         begin
@@ -25799,11 +26250,11 @@ begin
       Me.Id   := FId.AsLargeInt;
       Me.Name := FName.AsString;
       Me.Typed:= not FTyped.IsNull;
-      Offer(StartAt, Format(POS_KEY, [Line, Col]), Me);
-      if FEndL.AsInteger = Line then Offer(EndAt, Format(POS_KEY, [Line, FEndC.AsInteger]), Me);
+      Offer(StartAt, PosKey(Line, Col), Me);
+      if FEndL.AsInteger = Line then Offer(EndAt, PosKey(Line, FEndC.AsInteger), Me);
       if FKind.AsString = 'call' then
       begin
-        var NameKey: string:= Format(NAME_KEY, [Line, LowerCase(Me.Name)]);
+        var NameKey: string:= NameKeyOf(Line, LowerCase(Me.Name));
         if OnLine.ContainsKey(NameKey) then Me.Id:= 0; { a second call of that name: ambiguous }
         OnLine.AddOrSetValue(NameKey, Me);
       end;
@@ -26269,6 +26720,8 @@ end;
 
 function TSQLiteSymbolStore.ExtraStoresDeclineReason(const AExtraStores: TArray<ISymbolStore>): string;
 begin
+  { 1.70 LIBSPEED: adopted rows were bound against the library of this run (the seed's key names it) }
+  if FScopeAdopted then Exit(ScopedResolveDeclineReason);
   { Order: the two library tests first, so the scoping predicate's own queries are not run
     when the library alone decides (the order the boolean this replaced had). }
   var Stored: string:= GetMetaValue('external_stores');
