@@ -1,0 +1,32 @@
+fx the fixture index was built	static+runtime	1	
+a1 exit 0, JSON parsed	static+runtime	1	
+a2 3-segment paths present (L1.L2.V, L1.L2.L3)	static+runtime	1	
+a3 no 4-segment path (max segments = 3)	static+runtime	1	
+a4 truncated = true	static+runtime	1	
+b1 4-segment path present (L1.L2.L3.V)	static+runtime	1	
+b2 no 5-segment path (max segments = 4)	static+runtime	1	
+c1 6-segment path present (L1.L2.L3.L4.L5.L6)	static+runtime	1	
+c2 no 7-segment path (max segments = 6)	static+runtime	1	
+c3 truncated = true	static+runtime	1	
+c4 CONTROL --depth 6 reaches the 7-segment path (the fixture is deep enough)	static+runtime	1	
+c5 a --rules book WITHOUT #depth falls to the default 5	static+runtime	1	
+d1 #depth 11 -> line 1 error, exit 1	static+runtime	1	
+d2 #depth x -> line 2 error, exit 1	static+runtime	1	
+d3 #depth 0 -> line 1 error, exit 1	static+runtime	1	
+d4 a second #depth -> error citing the SECOND line (3), exit 1	static+runtime	1	
+d5 CONTROL a valid #depth 3 validates OK, exit 0	static+runtime	1	
+d6 a bare #depth (no value) -> line 1 error, exit 1	static+runtime	1	
+e1 "line 2: depth 2" is listed, exit 0	static+runtime	1	
+e2 no unknown-directive error, 2 rules parsed	static+runtime	1	
+f1 #depth 2: the 3-segment link is emitted	static+runtime	1	
+f2 #depth 2: no 4-segment path anywhere	static+runtime	1	
+f3 CONTROL no --rules (default 5): the 6-segment link is emitted, no 7-segment path	static+runtime	1	
+f4 --depth 3 beside #depth 2 wins: the 4-segment link is emitted, no 5-segment path	static+runtime	1	
+g1 convert-validate: #depth 1 still validates a 3-segment #link, exit 0	static+runtime	1	
+g2 convert-apply dry run: #depth 1 book with a 3-segment #link is ok, exit 0	static+runtime	1	
+u1 proptree --depth <*> -> exit 2 naming --depth	static+runtime	5	
+u2 convert-scaffold --depth <*> -> exit 2 naming --depth	static+runtime	5	
+u3 proptree --rules <missing file> -> exit 2	static+runtime	1	
+u4 proptree --rules <book with #depth 11> -> exit 2 naming the line	static+runtime	1	
+u5 convert-scaffold --rules <book with two #depth> -> exit 2 naming line 3	static+runtime	1	
+u6 an unknown flag still exits 3	static+runtime	1	

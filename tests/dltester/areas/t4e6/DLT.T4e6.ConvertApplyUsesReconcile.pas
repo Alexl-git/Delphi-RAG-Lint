@@ -302,6 +302,13 @@ begin
       Exit(True);
 end;
 
+/// <summary>True when the run's JSON carries a uses_unresolved key and it is empty. The runner's `@($r.J.uses_unresolved).Count -eq 0` is false
+/// for a missing JSON or a missing key (`@($null).Count` is 1), so the twin must be false there too.</summary>
+function UsesUnresolvedEmpty(const pR: TC4Res): Boolean;
+begin
+  Result:= (pR.J <> nil) and (pR.J.FindValue('uses_unresolved') <> nil) and (C4Len(pR.J, 'uses_unresolved') = 0);
+end;
+
 function KindsText(const pR: TC4Res): string;
 begin
   Result:= '';
@@ -1152,7 +1159,7 @@ begin
     for var O: TJSONObject in Rows(R, 'add') do
       if SameText(C4Str(O, 'source'), 'reconcile') then
         Inc(Rec);
-    Check(IdA1b(F), (Rec = 0) and (C4Len(R.J, 'uses_unresolved') = 0) and not HasKind(R, AMBIGUOUS) and not HasKind(R, 'cast-applied'), R.Out);
+    Check(IdA1b(F), (Rec = 0) and UsesUnresolvedEmpty(R) and not HasKind(R, AMBIGUOUS) and not HasKind(R, 'cast-applied'), R.Out);
   end;
 
   // N1: --no-reconcile-uses is 1.26.6

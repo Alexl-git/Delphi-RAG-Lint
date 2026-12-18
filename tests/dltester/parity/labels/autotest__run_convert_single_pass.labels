@@ -1,0 +1,11 @@
+H1a chained book: exit 0	static+runtime	1	
+H1b chained book: the .pas says TB (not TC)	static+runtime	1	
+H1c chained book: the .dfm says TB (not TC)	static+runtime	1	
+H1+ control: TA -> TC converts the .pas to TC	static+runtime	1	
+H1+ control: TA -> TC converts the .dfm to TC	static+runtime	1	
+H3a chain warning text (convert-apply, dry run)	static+runtime	1	
+H3a ... exit code unchanged (warnings only)	static+runtime	1	
+H3a chain warning text (convert-validate)	static+runtime	1	
+H3b duplicate-From warning text	static+runtime	1	
+H3b ... exit code unchanged	static+runtime	1	
+H3c a clean book prints neither warning	static+runtime	1	

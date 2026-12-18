@@ -1,0 +1,3 @@
+TDLT2c4UnitRulesTest.UnitRulesCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [V failed: ] (67 of 82 cases of the fixture red)
+TDLT2c4UnlinkedTest.UnlinkedCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [idx failed: ] (28 of 30 cases of the fixture red)
+TDLT2c4BookDepthTest.BookDepthCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [fx failed: ] (39 of 40 cases of the fixture red)

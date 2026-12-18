@@ -1,0 +1,82 @@
+autotest__run_convert_cast_realized	V the three fixture indexes were built	TDLT2d3ConvertCastRealizedTest.V_IndexesBuilt	exe	check-for-check
+autotest__run_convert_cast_realized	P1 POSITIVE CONTROL the fixture converts when no cast is involved	TDLT2d3ConvertCastRealizedTest.P1_FixtureConverts	exe	check-for-check
+autotest__run_convert_cast_realized	T1 a cast WITH a pas template is refused at its access site: one cast-not-applied for btn1, line 21	TDLT2d3ConvertCastRealizedTest.T1_RefusedAtSite	exe	check-for-check
+autotest__run_convert_cast_realized	T2 the refusal names the file, line, instance and cast, and says to convert the site by hand	TDLT2d3ConvertCastRealizedTest.T2_RefusalWording	exe	check-for-check
+autotest__run_convert_cast_realized	T2b no rendered template reaches the report	TDLT2d3ConvertCastRealizedTest.T2b_NoTemplateLeak	exe	check-for-check
+autotest__run_convert_cast_realized	T3 the retired kind cast-applied is never emitted	TDLT2d3ConvertCastRealizedTest.T3_NoCastApplied	exe	check-for-check
+autotest__run_convert_cast_realized	T4 a cast with NO pas template is still refused	TDLT2d3ConvertCastRealizedTest.T4_NoPasRefused	exe	check-for-check
+autotest__run_convert_cast_realized	T4b and the message says the cast was FOUND but carries no template	TDLT2d3ConvertCastRealizedTest.T4b_FoundNoTemplate	exe	check-for-check
+autotest__run_convert_cast_realized	T5 an UNRESOLVED cast name is refused	TDLT2d3ConvertCastRealizedTest.T5_UnknownRefused	exe	check-for-check
+autotest__run_convert_cast_realized	T5b DISCRIMINATION the unresolved message is NOT the no-template message	TDLT2d3ConvertCastRealizedTest.T5b_Discrimination	exe	check-for-check
+autotest__run_convert_cast_realized	T5c and it names the cast that could not be resolved	TDLT2d3ConvertCastRealizedTest.T5c_NamesCast	exe	check-for-check
+autotest__run_convert_cast_realized	T6 the apply/1 document still parses with the new item kind	TDLT2d3ConvertCastRealizedTest.T6_SchemaParses	exe	check-for-check
+autotest__run_convert_cast_realized	V2 POSITIVE CONTROL the two-instance fixture converts	TDLT2d3ConvertCastRealizedTest.V2_TwoConverts	exe	check-for-check
+autotest__run_convert_cast_realized	T7 a COMPATIBLE payload is no longer reported as dropped	TDLT2d3ConvertCastRealizedTest.T7_NotDropped	exe	check-for-check
+autotest__run_convert_cast_realized	T8 and the target sub-object path is created for it	TDLT2d3ConvertCastRealizedTest.T8_TargetCreated	exe	check-for-check
+autotest__run_convert_cast_realized	T9 an INCOMPATIBLE payload produces the cast todo, naming the instance	TDLT2d3ConvertCastRealizedTest.T9_IncompatibleTodo	exe	check-for-check
+autotest__run_convert_cast_realized	T9b DISCRIMINATION the incompatible one is NOT created at the target	TDLT2d3ConvertCastRealizedTest.T9b_NotCreated	exe	check-for-check
+autotest__run_convert_cast_realized	T9c the todo does not leak an unsubstituted placeholder	TDLT2d3ConvertCastRealizedTest.T9c_NoPlaceholder	exe	check-for-check
+autotest__run_convert_cast_realized	W0 POSITIVE CONTROL --apply exits 0 and converts both instances	TDLT2d3ConvertCastRealizedTest.W0_ApplyConverts	exe	check-for-check
+autotest__run_convert_cast_realized	W1 the carried payload is written on a DOTTED sub-property path	TDLT2d3ConvertCastRealizedTest.W1_DottedPath	exe	check-for-check
+autotest__run_convert_cast_realized	W2 no CLASSLESS object header is emitted (EClassNotFound at form load)	TDLT2d3ConvertCastRealizedTest.W2_NoClasslessObject	exe	check-for-check
+autotest__run_convert_cast_realized	W2b DISCRIMINATION the real component headers are still CLASSED	TDLT2d3ConvertCastRealizedTest.W2b_ClassedHeaders	exe	check-for-check
+autotest__run_convert_cast_realized	W3 the incompatible payload is absent from the written file	TDLT2d3ConvertCastRealizedTest.W3_IncompatibleAbsent	exe	check-for-check
+autotest__run_convert_cast_realized	W4 a backup holds the ORIGINAL bytes, byte for byte	TDLT2d3ConvertCastRealizedTest.W4_BackupExact	exe	check-for-check
+autotest__run_convert_cast_realized	W5 the written .dfm is strict 7-bit ASCII with CRLF	TDLT2d3ConvertCastRealizedTest.W5_AsciiCrlf	exe	check-for-check
+autotest__run_convert_cast_realized	W6 --apply with a cast link: exit 0 and the access-site line is untouched	TDLT2d3ConvertCastRealizedTest.W6_PasUntouched	exe	check-for-check
+autotest__run_convert_cast_realized	W6b ... while the .dfm half of the cast still converted (positive control)	TDLT2d3ConvertCastRealizedTest.W6b_DfmHalfConverted	exe	check-for-check
+autotest__run_convert_cast_realized	K info --json: capabilities.cast_site_refusal is true	TDLT2d3ConvertCastRealizedTest.K_CapabilityFlag	exe	check-for-check
+autotest__run_convert_rules	parse-only exits 0	TDLT2d3ConvertRulesTest.Parsed_ExitsZero	exe	check-for-check
+autotest__run_convert_rules	print-parsed reports 10 rules	TDLT2d3ConvertRulesTest.Parsed_TenRules	exe	check-for-check
+autotest__run_convert_rules	unuse UnitName=BDE	TDLT2d3ConvertRulesTest.Parsed_Unuse	exe	check-for-check
+autotest__run_convert_rules	remove PropName=SessionName	TDLT2d3ConvertRulesTest.Parsed_RemoveProp	exe	check-for-check
+autotest__run_convert_rules	remove DFM-only Origin	TDLT2d3ConvertRulesTest.Parsed_RemoveDfmOnly	exe	check-for-check
+autotest__run_convert_rules	migrate New=TFDTable	TDLT2d3ConvertRulesTest.Parsed_Migrate	exe	check-for-check
+autotest__run_convert_rules	convert present	TDLT2d3ConvertRulesTest.Parsed_Convert	exe	check-for-check
+autotest__run_convert_rules	link present	TDLT2d3ConvertRulesTest.Parsed_Link	exe	check-for-check
+autotest__run_convert_rules	default present	TDLT2d3ConvertRulesTest.Parsed_Default	exe	check-for-check
+autotest__run_convert_rules	note present	TDLT2d3ConvertRulesTest.Parsed_Note	exe	check-for-check
+autotest__run_convert_rules	ignore present	TDLT2d3ConvertRulesTest.Parsed_Ignore	exe	check-for-check
+autotest__run_convert_rules	pcre escape-hatch present	TDLT2d3ConvertRulesTest.Parsed_PcreHatch	exe	check-for-check
+autotest__run_convert_rules	unit-rules parse-only exits 0	TDLT2d3ConvertRulesTest.Units_ExitsZero	exe	check-for-check
+autotest__run_convert_rules	unit-rules parsed 3 rules	TDLT2d3ConvertRulesTest.Units_ThreeRules	exe	check-for-check
+autotest__run_convert_rules	use rule present	TDLT2d3ConvertRulesTest.Units_UseRule	exe	check-for-check
+autotest__run_convert_rules	useswap rule present	TDLT2d3ConvertRulesTest.Units_UseswapRule	exe	check-for-check
+autotest__run_convert_rules	useswap multi units	TDLT2d3ConvertRulesTest.Units_UseswapMulti	exe	check-for-check
+autotest__run_convert_rules	index exits 0	TDLT2d3ConvertRulesTest.Index_ExitsZero	exe	check-for-check
+autotest__run_convert_rules	good rules exit 0	TDLT2d3ConvertRulesTest.Good_ExitsZero	exe	check-for-check
+autotest__run_convert_rules	good rules print OK	TDLT2d3ConvertRulesTest.Good_PrintsOk	exe	check-for-check
+autotest__run_convert_rules	bad rules exit 1	TDLT2d3ConvertRulesTest.Bad_Exit1	exe	check-for-check
+autotest__run_convert_rules	bad rules name Bogus.Path	TDLT2d3ConvertRulesTest.Bad_NamesBogusPath	exe	check-for-check
+autotest__run_convert_rules	stub ??? rules exit 0 (tolerated)	TDLT2d3ConvertRulesTest.Stub_Tolerated	exe	check-for-check
+autotest__run_convert_rules	unknown directive exit 1	TDLT2d3ConvertRulesTest.Unknown_Exit1	exe	check-for-check
+autotest__run_convert_rules	#mapping/#apply parse exit 0	TDLT2d3ConvertRulesTest.Mapping_ParseExit0	exe	check-for-check
+autotest__run_convert_rules	#mapping is not an unknown directive	TDLT2d3ConvertRulesTest.Mapping_NotUnknown	exe	check-for-check
+autotest__run_convert_rules	#apply is not an unknown directive	TDLT2d3ConvertRulesTest.Apply_NotUnknown	exe	check-for-check
+autotest__run_convert_rules	#convert alongside #mapping still parsed	TDLT2d3ConvertRulesTest.Mapping_ConvertAlongside	exe	check-for-check
+autotest__run_convert_rules	missing --rules exit 2	TDLT2d3ConvertRulesTest.NoRules_Exit2	exe	check-for-check
+autotest__run_convert_rules	mapping repro parses all 6 rules	TDLT2d3ConvertRulesTest.Repro_SixRules	exe	check-for-check
+autotest__run_convert_rules	mapping declaration keeps its from/to types	TDLT2d3ConvertRulesTest.Repro_FromTo	exe	check-for-check
+autotest__run_convert_rules	mapping #when keeps its condition AND its set list	TDLT2d3ConvertRulesTest.Repro_WhenKeepsSet	exe	check-for-check
+autotest__run_convert_rules	mapping #else keeps its set list	TDLT2d3ConvertRulesTest.Repro_ElseKeepsSet	exe	check-for-check
+autotest__run_convert_rules	apply is parsed as its own rule	TDLT2d3ConvertRulesTest.Repro_ApplyOwnRule	exe	check-for-check
+autotest__run_convert_rules	tolerant mapping forms all parse (4 rules)	TDLT2d3ConvertRulesTest.Tolerant_FourRules	exe	check-for-check
+autotest__run_convert_rules	tolerant mapping forms are not errors (exit 0)	TDLT2d3ConvertRulesTest.Tolerant_NotErrors	exe	check-for-check
+autotest__run_convert_rules	tolerant: bare #mapping Name keeps its name	TDLT2d3ConvertRulesTest.Tolerant_BareName	exe	check-for-check
+autotest__run_convert_rules	tolerant: #when with no arrow KEEPS its condition	TDLT2d3ConvertRulesTest.Tolerant_WhenNoArrow	exe	check-for-check
+autotest__run_convert_rules	generic target stays ONE entry (no space re-inserted)	TDLT2d3ConvertRulesTest.Generic_OneEntry	exe	check-for-check
+autotest__run_convert_rules	generic target + sibling splits at the TOP-LEVEL comma only	TDLT2d3ConvertRulesTest.Generic_TopLevelSplit	exe	check-for-check
+autotest__run_convert_rules	undeclared #apply exits 1	TDLT2d3ConvertRulesTest.Undeclared_Exit1	exe	check-for-check
+autotest__run_convert_rules	undeclared #apply names the mapping	TDLT2d3ConvertRulesTest.Undeclared_NamesMapping	exe	check-for-check
+autotest__run_convert_rules	undeclared #apply says what is wrong on the FIRST stdout line	TDLT2d3ConvertRulesTest.Undeclared_FirstLine	exe	check-for-check
+autotest__run_convert_rules	declared #apply exits 0 (control)	TDLT2d3ConvertRulesTest.Declared_ControlExit0	exe	check-for-check
+autotest__run_convert_rules	R27a From-only #convert: exit 1 with "line 1: #convert TButton has no To type"	TDLT2d3ConvertRulesTest.R27a_ConvertFromOnly	exe	check-for-check
+autotest__run_convert_rules	R27b From-only #convert: no "TButton ->" anywhere in the output	TDLT2d3ConvertRulesTest.R27b_NoDanglingArrow	exe	check-for-check
+autotest__run_convert_rules	R27c --print-parsed: From is TButton, never "TButton ->"	TDLT2d3ConvertRulesTest.R27c_ParsedFromIsTButton	exe	check-for-check
+autotest__run_convert_rules	R27d #useswap with no New: exit 1 with "line 1: #useswap OldU has no replacement unit"	TDLT2d3ConvertRulesTest.R27d_UseswapNoNew	exe	check-for-check
+autotest__run_convert_rules	R27e #useswap with no New: no "OldU ->" anywhere in the output	TDLT2d3ConvertRulesTest.R27e_NoUseswapArrow	exe	check-for-check
+autotest__run_convert_rules	R27f control: a normal #convert A -> B and #useswap OldU -> NewU parse unchanged (exit 0)	TDLT2d3ConvertRulesTest.R27f_NormalControl	exe	check-for-check
+autotest__run_convert_rules	R27g From-only #migrate: Old is Foo, never "Foo ->"	TDLT2d3ConvertRulesTest.R27g_MigrateFromOnly	exe	check-for-check
+autotest__run_convert_rules	R27h control: #migrate Foo -> Bar parses unchanged	TDLT2d3ConvertRulesTest.R27h_MigrateControl	exe	check-for-check
+autotest__run_convert_rules	bare #mapping Name counts as a declaration	TDLT2d3ConvertRulesTest.Mapping_BareDeclaration	exe	check-for-check
+autotest__run_convert_rules	unreadable --rules exit 2	TDLT2d3ConvertRulesTest.Unreadable_Exit2	exe	check-for-check

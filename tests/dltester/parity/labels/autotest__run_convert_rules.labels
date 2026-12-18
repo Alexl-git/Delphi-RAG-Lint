@@ -1,0 +1,54 @@
+parse-only exits 0	static+runtime	1	
+print-parsed reports 10 rules	static+runtime	1	
+unuse UnitName=BDE	static+runtime	1	
+remove PropName=SessionName	static+runtime	1	
+remove DFM-only Origin	static+runtime	1	
+migrate New=TFDTable	static+runtime	1	
+convert present	static+runtime	1	
+link present	static+runtime	1	
+default present	static+runtime	1	
+note present	static+runtime	1	
+ignore present	static+runtime	1	
+pcre escape-hatch present	static+runtime	1	
+unit-rules parse-only exits 0	static+runtime	1	
+unit-rules parsed 3 rules	static+runtime	1	
+use rule present	static+runtime	1	
+useswap rule present	static+runtime	1	
+useswap multi units	static+runtime	1	
+index exits 0	static+runtime	1	
+good rules exit 0	static+runtime	1	
+good rules print OK	static+runtime	1	
+bad rules exit 1	static+runtime	1	
+bad rules name Bogus.Path	static+runtime	1	
+stub ??? rules exit 0 (tolerated)	static+runtime	1	
+unknown directive exit 1	static+runtime	1	
+#mapping/#apply parse exit 0	static+runtime	1	
+#mapping is not an unknown directive	static+runtime	1	
+#apply is not an unknown directive	static+runtime	1	
+#convert alongside #mapping still parsed	static+runtime	1	
+missing --rules exit 2	static+runtime	1	
+mapping repro parses all 6 rules	static+runtime	1	
+mapping declaration keeps its from/to types	static+runtime	1	
+mapping #when keeps its condition AND its set list	static+runtime	1	
+mapping #else keeps its set list	static+runtime	1	
+apply is parsed as its own rule	static+runtime	1	
+tolerant mapping forms all parse (4 rules)	static+runtime	1	
+tolerant mapping forms are not errors (exit 0)	static+runtime	1	
+tolerant: bare #mapping Name keeps its name	static+runtime	1	
+tolerant: #when with no arrow KEEPS its condition	static+runtime	1	
+generic target stays ONE entry (no space re-inserted)	static+runtime	1	
+generic target + sibling splits at the TOP-LEVEL comma only	static+runtime	1	
+undeclared #apply exits 1	static+runtime	1	
+undeclared #apply names the mapping	static+runtime	1	
+undeclared #apply says what is wrong on the FIRST stdout line	static+runtime	1	
+declared #apply exits 0 (control)	static+runtime	1	
+R27a From-only #convert: exit 1 with "line 1: #convert TButton has no To type"	static+runtime	1	
+R27b From-only #convert: no "TButton ->" anywhere in the output	static+runtime	1	
+R27c --print-parsed: From is TButton, never "TButton ->"	static+runtime	1	
+R27d #useswap with no New: exit 1 with "line 1: #useswap OldU has no replacement unit"	static+runtime	1	
+R27e #useswap with no New: no "OldU ->" anywhere in the output	static+runtime	1	
+R27f control: a normal #convert A -> B and #useswap OldU -> NewU parse unchanged (exit 0)	static+runtime	1	
+R27g From-only #migrate: Old is Foo, never "Foo ->"	static+runtime	1	
+R27h control: #migrate Foo -> Bar parses unchanged	static+runtime	1	
+bare #mapping Name counts as a declaration	static+runtime	1	
+unreadable --rules exit 2	static+runtime	1	

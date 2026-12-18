@@ -1,0 +1,11 @@
+C1 CONTROL a non-convert verb still loads the defaults file and says so	static+runtime	1	
+B1 convert-apply prints no "(loaded defaults" banner	static+runtime	1	
+B1b the config "db" is NOT used as an explicit --db	static+runtime	1	
+B1c no --db + a "db" key in the ignored file -> exit 3	static+runtime	1	
+B1d the error names the file, the key and --db	static+runtime	1	
+B3 no --db + a "project" key in the ignored file -> exit 3, naming "project"	static+runtime	1	
+B4 POSITIVE CONTROL explicit --db: convert-apply runs (exit 0)	static+runtime	1	
+B4b and the ignored file is named in one note	static+runtime	1	
+B5 a leading flag does not run convert-apply on the config db	static+runtime	1	
+B5b POSITIVE CONTROL a real run prints the line B5 looks for	static+runtime	1	
+B2 an inert defaults file is silent for convert-validate (no banner, no note)	static+runtime	1	

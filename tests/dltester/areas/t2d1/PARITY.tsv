@@ -1,0 +1,89 @@
+autotest__run_convert_defaults_file_scope	C1 CONTROL a non-convert verb still loads the defaults file and says so	TDLT2d1ConvertDefaultsFileScopeTest.C1_ControlNonConvertLoads	exe	check-for-check
+autotest__run_convert_defaults_file_scope	B1 convert-apply prints no "(loaded defaults" banner	TDLT2d1ConvertDefaultsFileScopeTest.B1_NoBanner	exe	check-for-check
+autotest__run_convert_defaults_file_scope	B1b the config "db" is NOT used as an explicit --db	TDLT2d1ConvertDefaultsFileScopeTest.B1b_ConfigDbNotExplicit	exe	check-for-check
+autotest__run_convert_defaults_file_scope	B1c no --db + a "db" key in the ignored file -> exit 3	TDLT2d1ConvertDefaultsFileScopeTest.B1c_Exit3	exe	check-for-check
+autotest__run_convert_defaults_file_scope	B1d the error names the file, the key and --db	TDLT2d1ConvertDefaultsFileScopeTest.B1d_ErrorNames	exe	check-for-check
+autotest__run_convert_defaults_file_scope	B3 no --db + a "project" key in the ignored file -> exit 3, naming "project"	TDLT2d1ConvertDefaultsFileScopeTest.B3_ProjectKey	exe	check-for-check
+autotest__run_convert_defaults_file_scope	B4 POSITIVE CONTROL explicit --db: convert-apply runs (exit 0)	TDLT2d1ConvertDefaultsFileScopeTest.B4_ExplicitDbRuns	exe	check-for-check
+autotest__run_convert_defaults_file_scope	B4b and the ignored file is named in one note	TDLT2d1ConvertDefaultsFileScopeTest.B4b_IgnoredNote	exe	check-for-check
+autotest__run_convert_defaults_file_scope	B5 a leading flag does not run convert-apply on the config db	TDLT2d1ConvertDefaultsFileScopeTest.B5_LeadingFlag	exe	check-for-check
+autotest__run_convert_defaults_file_scope	B5b POSITIVE CONTROL a real run prints the line B5 looks for	TDLT2d1ConvertDefaultsFileScopeTest.B5b_ControlPrintsLine	exe	check-for-check
+autotest__run_convert_defaults_file_scope	B2 an inert defaults file is silent for convert-validate (no banner, no note)	TDLT2d1ConvertDefaultsFileScopeTest.B2_InertSilent	exe	check-for-check
+autotest__run_convert_glyph_expr	OK: <*>	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	check-for-check
+autotest__run_convert_glyph_expr	OK: <*>	TDLT2d1ConvertGlyphExprTest.Ok02_SingleGlyphG11	exe	check-for-check
+autotest__run_convert_glyph_expr	OK: <*>	TDLT2d1ConvertGlyphExprTest.Ok03_DenominatorLessG1G	exe	check-for-check
+autotest__run_convert_glyph_expr	OK: <*>	TDLT2d1ConvertGlyphExprTest.Ok04_WhitespaceBetweenTermsAndCommas	exe	check-for-check
+autotest__run_convert_glyph_expr	OK: <*>	TDLT2d1ConvertGlyphExprTest.Ok05_ReOrderedStitchG2	exe	check-for-check
+autotest__run_convert_glyph_expr	OK: <*>	TDLT2d1ConvertGlyphExprTest.Ok06_OnePerNFormPlus	exe	check-for-check
+autotest__run_convert_glyph_expr	OK: <*>	TDLT2d1ConvertGlyphExprTest.Ok07_GIBesideGI	exe	check-for-check
+autotest__run_convert_glyph_expr	OK: <*>	TDLT2d1ConvertGlyphExprTest.Ok08_NoGExpressionAtAll	exe	check-for-check
+autotest__run_convert_glyph_expr	print-parsed shows FromPath=Picture, the expression and the cast as separate fields	TDLT2d1ConvertGlyphExprTest.Err09_UnterminatedTerm	exe	check-for-check
+autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.Err10_NonNumericSlot	exe	check-for-check
+autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.Err11_WhitespaceInsideG	exe	check-for-check
+autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.Err12_NonNumericCount	exe	check-for-check
+autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.Err13_JunkAfterATerm	exe	check-for-check
+autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.Err14_TrailingCommaEmptyAlternative	exe	check-for-check
+autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.Err15_DoubleCommaEmptyAlternative	exe	check-for-check
+autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.Err16_BareStarWithoutN	exe	check-for-check
+autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.Err17_IN	exe	check-for-check
+autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.Err18_I1	exe	check-for-check
+autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.Err19_N1	exe	check-for-check
+autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.Err20_G0	exe	check-for-check
+autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.Err21_GIBeyondTheAlternative	exe	check-for-check
+autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.Err22_MixedDenominators	exe	check-for-check
+autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.Err23_TwoAlternativesForOneN	exe	check-for-check
+autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.Err24_TwoDenominatorLessAlternatives	exe	check-for-check
+autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.Err25_GCountMixedWithA	exe	check-for-check
+autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.Err26_GCountWithNoImage	exe	check-for-check
+autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.Err27_GCountWithTwoImage	exe	check-for-check
+autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.Err28_GCountOnlyCountsIts	exe	check-for-check
+autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.Err29_GCountCountsOnlyThe	exe	check-for-check
+autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.PrintParsed_SplitFields	exe	check-for-check
+autotest__run_convert_glyph_expr	straight count carry beside a G-link warns and still exits 0	TDLT2d1ConvertGlyphExprTest.Warn_StraightCountCarry	exe	check-for-check
+autotest__run_convert_glyph_expr	CONTROL: the same count carry WITHOUT a G-link is silent	TDLT2d1ConvertGlyphExprTest.Control_CountCarryNoGLink	exe	check-for-check
+autotest__run_convert_glyph_expr	CONTROL: a count carry in a DIFFERENT #convert block is silent	TDLT2d1ConvertGlyphExprTest.Control_CountCarryOtherBlock	exe	check-for-check
+autotest__run_convert_glyph_expr	index the fixture	TDLT2d1ConvertGlyphExprTest.Tree_Indexed	exe	check-for-check
+autotest__run_convert_glyph_expr	with trees: the stripped FromPath "Picture" validates against --from	TDLT2d1ConvertGlyphExprTest.Tree_StrippedFromPathValidates	exe	check-for-check
+autotest__run_convert_glyph_expr	CONTROL: convert-apply converts the same book WITHOUT the G-expression	TDLT2d1ConvertGlyphExprTest.Control_ApplyPlainBook	exe	check-for-check
+autotest__run_convert_glyph_expr	convert-apply refuses a G-linked book (exit 1), naming the line and CV-2	TDLT2d1ConvertGlyphExprTest.Apply_RefusesGLinked	exe	check-for-check
+autotest__run_convert_glyph_expr	...and writes no converted instance	TDLT2d1ConvertGlyphExprTest.Apply_NoConvertedInstance	exe	check-for-check
+autotest__run_convert_glyph_expr	the design's worked example (3.4)	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	single glyph G[1/1]	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	denominator-less G[1]G[2]	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	whitespace between terms/commas	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	re-ordered stitch G[2/2]G[1/2]	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	one per-N form plus one denominator-less	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	G[I] beside G[I/N] in one alternative, I <= N	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	no G-expression at all (unchanged behaviour)	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	unterminated term	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	non-numeric slot	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	whitespace inside G[..]	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	non-numeric count	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	junk after a term	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	trailing comma = empty alternative	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	double comma = empty alternative	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	bare star without /N	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	I > N	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	I < 1	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	N < 1	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	G[*/0]	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	G[I] beyond the alternative's N	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	mixed denominators	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	two alternatives for one N	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	two denominator-less alternatives	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	G[count] mixed with a slot	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	G[count] with no image link	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	G[count] with two image links	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	G[count] only counts its OWN #convert block	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	G[count] counts only the SAME FromPath	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_single_pass	H1a chained book: exit 0	TDLT2d1ConvertSinglePassTest.H1a_ChainExit0	exe	check-for-check
+autotest__run_convert_single_pass	H1b chained book: the .pas says TB (not TC)	TDLT2d1ConvertSinglePassTest.H1b_PasTb	exe	check-for-check
+autotest__run_convert_single_pass	H1c chained book: the .dfm says TB (not TC)	TDLT2d1ConvertSinglePassTest.H1c_DfmTb	exe	check-for-check
+autotest__run_convert_single_pass	H1+ control: TA -> TC converts the .pas to TC	TDLT2d1ConvertSinglePassTest.H1plus_ControlPas	exe	check-for-check
+autotest__run_convert_single_pass	H1+ control: TA -> TC converts the .dfm to TC	TDLT2d1ConvertSinglePassTest.H1plus_ControlDfm	exe	check-for-check
+autotest__run_convert_single_pass	H3a chain warning text (convert-apply, dry run)	TDLT2d1ConvertSinglePassTest.H3a_ChainWarning	exe	check-for-check
+autotest__run_convert_single_pass	H3a ... exit code unchanged (warnings only)	TDLT2d1ConvertSinglePassTest.H3a_ExitUnchanged	exe	check-for-check
+autotest__run_convert_single_pass	H3a chain warning text (convert-validate)	TDLT2d1ConvertSinglePassTest.H3a_ValidateWarning	exe	check-for-check
+autotest__run_convert_single_pass	H3b duplicate-From warning text	TDLT2d1ConvertSinglePassTest.H3b_DuplicateFrom	exe	check-for-check
+autotest__run_convert_single_pass	H3b ... exit code unchanged	TDLT2d1ConvertSinglePassTest.H3b_ExitUnchanged	exe	check-for-check
+autotest__run_convert_single_pass	H3c a clean book prints neither warning	TDLT2d1ConvertSinglePassTest.H3c_CleanBook	exe	check-for-check

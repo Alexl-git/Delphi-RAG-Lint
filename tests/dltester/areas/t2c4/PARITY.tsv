@@ -1,0 +1,142 @@
+autotest__run_convert_apply_unit_rules	V the fixture index was built	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	H1 info --json exits 0	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	H2 capabilities.apply_unit_rules is JSON true (a [bool], value $true)	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	I1 dry run (json) exits 0 on a unit with NO sibling .dfm	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	I2 dry run wrote nothing (hash unchanged)	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	I3 json ok=true, uses_removed=1, uses_added=2	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	I4 uses[] remove entry: OldU, interface, line 6, rule text verbatim	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	I5 uses[] add entries: NewU1 then NewU2, both interface	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	I6 component_part says there was no .dfm	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	I7 text dry run prints one line per uses edit and dfm: none	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	I8 text dry run wrote nothing	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	A1 --apply exits 0	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	A2 interface uses is KeepU, NewU1, NewU2 (Old gone, section kept)	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	A3 implementation uses untouched	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	B1 --apply exits 0	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	B2 implementation uses is OtherU, NewU1, NewU2	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	B3 interface uses untouched	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	C1 --apply exits 0	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	C2 interface uses is KeepU, NewU2 (Old removed, NewU1 NOT re-added)	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	C3 NewU1 appears exactly once in the file	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	D1 --apply exits 0	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	D2 interface clause keeps its layout and comments, drops the whole in-entry	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	D3 implementation: the last entry went with its preceding comma	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	D4 no dangling comma anywhere (, ; / ,; / uses ;)	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	E1 --apply exits 0	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	E2 the implementation uses clause is gone whole, no blank-line pile-up	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	F1 a conditional entry REFUSES the unit (exit 1)	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	F2 the refusal names the reason	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	F3 the file is unchanged	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	F6 json --apply: ok=false, refused is the JSON literal true, reason names the conditional region	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	F7 text: exactly one line, "REFUSED: " + that same reason, and no ERROR: line	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	F8 the file is still unchanged after the json --apply	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	F9 mixed book, conditional #unuse entry: exit 1, ok=false, refused=true, reason names it	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	F10 ... MixIfdef.pas and MixIfdef.dfm are byte-identical	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	F11 ... text mode prints the REFUSED line	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	F12 control: success has refused=false (a [bool]) and reason ''	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	F4 unconditional Old next to a {$IFDEF} entry: exit 0	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	F5 the directive pair is intact and the adds sit outside it	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	G1 #convert-only book on a unit with no .dfm: exit 1	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	G2 ... with the unchanged message	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	N1 swap on a unit without Old: dry run plans nothing (uses_added=0, edits_count=0)	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	N2 --apply exits 0	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	N3 the file is byte-identical	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	U1 --apply exits 0	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	U2 an implementation uses clause is created holding the #use unit	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	U3 interface untouched	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	V1 <*>: uses_removed=1 is backed by at least one edit (no phantom row)	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	V2 clause with a trailing comment: exit 0, OldU gone, the comment kept	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	V3 "implementation uses OldU;" on one line: the clause goes, the keyword stays	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	V4 swap whose News are all present: the Old-only clause is removed, nothing added	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	Q1 '''' / '''' + '''' / '''''' and a multi-line string holding 'implementation uses OldU;': exit 0	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	Q2 the REAL implementation clause lost OldU; the string content is untouched	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	Q3 the reviewer's repro: const Q = '''''''' alone before the uses -- exit 0, OldU removed	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	S1 a space-padded dotted entry (Dot .OldD) matches #unuse Dot.OldD and is removed	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	S2 (* *) comments between entries survive a removal (pinned exact text)	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	S3 a uses clause cut off at EOF is REFUSED (exit 1, "could not read"), file unchanged	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	W1 ADD-wins book: exit 0, no uses edits (KeepU kept, OtherU already there)	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	W2 file unchanged	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	M1 mixed book: exit 0, the instance converted	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	M2 LibA swapped out, LibB present EXACTLY once (not added by both the block and the rule)	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	M3 the declaration was retyped by the #convert block	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	R1 --only btnOne + #unuse LibA: exit 0, NOT refused, one uses[] row action skipped (LibA, #unuse LibA, reason)	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	R1b ... btnOne converted, and warnings[] / items[] carry the line-3 skip warning (kind unit-rule-skipped)	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	R2 text: no REFUSED line; the uses report says the removal was skipped (and, C9 review F4, reports the #convert add of LibB)	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	R3 --only btnOne + #useswap LibA -> LibB: the removal is skipped (rule spelled as the swap), no remove row	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	R4 --only matching nothing (unit rules run alone): the removal is skipped for BOTH instances, nothing refused	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	R5 R26Form.pas and R26Form.dfm are byte-identical after R1-R4	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	R5a (C9) default: LibA KEPT for the inherited btnTwo -- a kept row, no skipped row, not refused	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	R5b --no-reconcile-uses: --only does NOT soften R26 for an instance it did not leave out (an inherited btnTwo): still refused	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	R6 an UNRELATED #unuse OldU beside an unconverted TSrcBtn still applies (OldU gone, LibA kept)	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	R7 positive control: every instance converted, #unuse LibA applies (exit 0, LibA gone)	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	Z1 unresolved From type, json DRY RUN: exit 1, ok=false, refused=true, reason names type, line and index gap	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	Z2 text dry run: exactly one REFUSED line with that reason, no "failed validation" / ERROR: line	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	Z3 --apply (json): refused the same way	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	Z4 --apply (text): one REFUSED line	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	Z5 GhostForm.pas and GhostForm.dfm are byte-identical after Z1-Z4	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	Z6 positive control: GhostLib indexed -> the same book converts (exit 0, refused=false, btnOne retyped, GhostLib removed)	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	K1 default --apply (backup + provenance stamp) exits 0	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	K2 a .BCK backup was written	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unit_rules	J1 every converted unit compiles with dcc64 (private -E/-NU)	TDLT2c4UnitRulesTest.UnitRulesCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	index exits 0	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	dry-run exits 0	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	a Warnings: block is printed	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	TOldBtn.Style is 2 of 2	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	TOldEdit.Style is 1 of 3	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	TOldEdit.Hint is 1 of 3	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	Style is TWO rows (one per source type), not one	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	the warning names #ignore as the way to accept the drop	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	no bare multiplier (x2) anywhere	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	rows are sorted by source type then property	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	json exits 0	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	json parses	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	unlinked_source_properties = 3 (rows, keyed by source type + property; step 1 said 2)	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	unlinked_source_property_sites = 4	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	unlinked[] has 3 rows	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	unlinked[TOldBtn.Style] sites=2 instances=2	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	unlinked[TOldEdit.Style] sites=1 instances=3	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	items[] carries kind unlinked-source-property x3, field warnings	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	each such item carries from_type and path structurally	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	items.length = sum of the six arrays	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	quiet dry-run exits 0	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	no unlinked warning line in text	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	quiet json parses	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	quiet json still counts 3 rows / 4 sites	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	quiet json still carries unlinked[] x3	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	quiet json has NO unlinked-source-property item	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	ignore json parses	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	#ignore Hint: 2 rows / 3 sites	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	#ignore Hint: no TOldEdit.Hint row	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_apply_unlinked	#ignore Hint: the two Style rows survive (positive control)	TDLT2c4UnlinkedTest.UnlinkedCheck	exe	check-for-check
+autotest__run_convert_book_depth	fx the fixture index was built	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	a1 exit 0, JSON parsed	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	a2 3-segment paths present (L1.L2.V, L1.L2.L3)	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	a3 no 4-segment path (max segments = 3)	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	a4 truncated = true	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	b1 4-segment path present (L1.L2.L3.V)	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	b2 no 5-segment path (max segments = 4)	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	c1 6-segment path present (L1.L2.L3.L4.L5.L6)	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	c2 no 7-segment path (max segments = 6)	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	c3 truncated = true	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	c4 CONTROL --depth 6 reaches the 7-segment path (the fixture is deep enough)	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	c5 a --rules book WITHOUT #depth falls to the default 5	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	d1 #depth 11 -> line 1 error, exit 1	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	d2 #depth x -> line 2 error, exit 1	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	d3 #depth 0 -> line 1 error, exit 1	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	d4 a second #depth -> error citing the SECOND line (3), exit 1	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	d5 CONTROL a valid #depth 3 validates OK, exit 0	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	d6 a bare #depth (no value) -> line 1 error, exit 1	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	e1 "line 2: depth 2" is listed, exit 0	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	e2 no unknown-directive error, 2 rules parsed	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	f1 #depth 2: the 3-segment link is emitted	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	f2 #depth 2: no 4-segment path anywhere	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	f3 CONTROL no --rules (default 5): the 6-segment link is emitted, no 7-segment path	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	f4 --depth 3 beside #depth 2 wins: the 4-segment link is emitted, no 5-segment path	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	g1 convert-validate: #depth 1 still validates a 3-segment #link, exit 0	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	g2 convert-apply dry run: #depth 1 book with a 3-segment #link is ok, exit 0	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	u1 proptree --depth <*> -> exit 2 naming --depth	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	u2 convert-scaffold --depth <*> -> exit 2 naming --depth	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	u3 proptree --rules <missing file> -> exit 2	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	u4 proptree --rules <book with #depth 11> -> exit 2 naming the line	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	u5 convert-scaffold --rules <book with two #depth> -> exit 2 naming line 3	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check
+autotest__run_convert_book_depth	u6 an unknown flag still exits 3	TDLT2c4BookDepthTest.BookDepthCheck	exe	check-for-check

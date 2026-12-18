@@ -1,0 +1,79 @@
+V the fixture PROJECT index was built	static+runtime	1	
+W1 every TOld converts: LibOld REMOVED (remove row, source rule)	static+runtime	1	
+W1 ... apply/1 carries uses_kept / uses_moved / uses_unresolved, always	static+runtime	1	
+ENC a CP1252 byte in the unit: re-index stays on (not degraded), LibOld removed	static+runtime	1	
+ENC2 eight CP1252 bytes before a reference: byte columns read as characters, not past the line end (on, LibOld removed)	static+runtime	1	
+W2 (ruling 1/2) only .pas code (on E: ELibOld) needs LibOld: REMOVED anyway	static+runtime	1	
+W2 ... the remove row names the dangling reference: needed_by ELibOld with its line	static+runtime	1	
+W2 ... and warns unit-rule-dangling	static+runtime	1	
+W3 a `var T: TOld` local alone: REMOVED, needed_by TOld	static+runtime	1	
+W4 a second component type of LibOld (Old2: TOld2) still streams: LibOld KEPT	static+runtime	1	
+W4 ... needed_by names the component, with its .dfm line	static+runtime	1	
+W4 ... `kept` is a WARNING (Q5): items[] unit-rule-kept + a line N: warning	static+runtime	1	
+W5 only a type-helper member (S.OldUpper) needs LibOld: REMOVED, needed_by OldUpper	static+runtime	1	
+W6 alias: `#unuse LibAl` removes the entry Scope.LibAl	static+runtime	1	
+W6b alias: entry LibAl, keeper TAl2 declared in Scope.LibAl: KEPT	static+runtime	1	
+W7 a KEPT unit inside {$IFNDEF}: no refusal (R12), kept row	static+runtime	1	
+W8 a REMOVED unit inside {$IFNDEF}: refused, message unchanged	static+runtime	1	
+U1 (Q3) a watched unit no --db knows: KEPT with unit-rule-unverified	static+runtime	1	
+A7-10 ... and the warning says how to fix it: pass the platform library --db (resolve-dbs --platform Win32|Win64)	static+runtime	1	
+D1 `#use DB` on a unit using Fx.DB: no add (alias-aware presence)	static+runtime	1	
+D2 the C13 move is now a uses[] row: moved LibNew to the interface	static+runtime	1	
+DESC inherited Old1 (ancestor unconverted) still streams TOld: LibOld KEPT -- no R26 refusal	static+runtime	1	
+O1 --only Old1: the C13 N4 skipped row, byte-identical to 1.26.6	static+runtime	1	
+O1 ... and its unit-rule-skipped warning text unchanged	static+runtime	1	
+A3 (owner ruling 2026-10-11) the To type TTie is declared in two units and nothing settles it: the unit is REFUSED with both candidates, nothing written	static+runtime	1	
+A8-2 (owner ruling 2026-10-11) ... the fix names the #convert line (1) and its text, and each suggestion is that line qualified	static+runtime	1	
+A8-1 #use LibTieA resolves the TTie tie: no ambiguity warning, no uses_unresolved row	static+runtime	1	
+A8-1 ... LibTieA is added ONCE, to the INTERFACE uses (the retyped field is declared there), rule #use LibTieA	static+runtime	1	
+A8-4 LibTieA used only in the implementation: MOVED to the interface (moved row), no ambiguity, no add	static+runtime	1	
+A8-3 implementation{ glued }: the dangling ELibOld is in the IMPLEMENTATION section (line 31)	static+runtime	1	
+A7-6 --only Old0 with 5 own left-out TOld instances + X2: TOld2 (6th keeper): KEPT, not skipped	static+runtime	1	
+A7-7 TSolo (unit level in LibSolo, nested in LibNest): not ambiguous, nothing unresolved	static+runtime	1	
+A7-8 S.OldUpper also provided by LibHelp2 (kept): LibOld removed with NO needed_by, no unit-rule-dangling	static+runtime	1	
+F1 a tie settled only by the #convert block unit (LibTieA): no ambiguity, nothing unresolved (the write is checked in X F1 / C1 -- the #convert surface's own add has no uses[] row)	static+runtime	1	
+F2 #unuse LibTieB on a unit using LibTieB: LibTieB does not settle the tie (ambiguity reported) and its #unuse is not cancelled (a remove or kept row for it)	static+runtime	1	
+F2 ... + #use LibTieA: the tie goes to LibTieA (interface), LibTieB REMOVED, no ambiguity	static+runtime	1	
+F-minor #useswap LibAmbA -> LibTieA on a unit without LibAmbA settles nothing: the unit is REFUSED on the tie, LibTieA not added	static+runtime	1	
+F3 swapped names / order (LibANest2 nested, LibZSolo2 unit level): no ambiguity, the unit added is LibZSolo2	static+runtime	1	
+F-minor &implementation (an escaped identifier) is not the keyword: E1: ELibOld dangles in the INTERFACE	static+runtime	1	
+F4 #convert TOld -> TNew, LibNew (no unit rules): ONE add row -- LibNew, interface, line 6, rule #convert, source rule -- and uses_added 1	static+runtime	1	
+F4 ... with #unuse LibOld (the capture shape): remove LibOld AND add LibNew (interface, #convert, rule), uses_added 1, uses_removed 1	static+runtime	1	
+F4 control: LibNew already in the uses -- no add row, uses_added 0	static+runtime	1	
+N06 LibNew used through {$I CvIForm.Uses.inc}: no add row, uses_added 0 (already used via include)	static+runtime	1	
+N06 the dry run leaves CvIForm.pas and its include byte-identical	static+runtime	1	
+A7-9 TShared (interface field) declared by LibOldS (removed) and LibDupI (implementation uses only): dangling, section interface	static+runtime	1	
+A7-9 control: TShared referenced only in the implementation, LibDupI in the implementation uses: NOT dangling	static+runtime	1	
+A1 <*>: the cast link's access site pic1.Picture (line 20) is REFUSED, one cast-not-applied naming <*>	static+runtime	5	
+A1 ... <*>: so no reconcile add and no uses_unresolved row (the template never reaches the .pas)	static+runtime	5	
+N1 --no-reconcile-uses: uses_reconcile off, plain remove row, no needed_by, no dangling warning	static+runtime	1	
+N1 ... W4: 1.26.6 REMOVES LibOld although Old2: TOld2 still streams (R26 only counts #convert types) -- the defect W4 pins	static+runtime	1	
+N1 ... DESC refused by R26 exactly as 1.26.6	static+runtime	1	
+N1 ... D2 move has no uses[] row (1.26.6)	static+runtime	1	
+R1 dry run: uses_reindex dry-run naming the project DB it would refresh	static+runtime	1	
+R2 --apply W1: exit 0, uses_reindex done on fx.sqlite	static+runtime	1	
+R2 ... a DB not passed to the run is untouched	static+runtime	1	
+I1 second run on the converted W1 (index refreshed by R2): no uses add/remove/moved/kept row, no refusal	static+runtime	1	
+R3 --no-reindex: uses_reindex off	static+runtime	1	
+B1 batch W2+W3: each units[] uses[] equals its single run	static+runtime	1	
+B2 batch --apply Base2Form+Desc2Form: both units refreshed their project DB (uses_reindex done), single runs too	static+runtime	1	
+B2 ... Desc2Form's batch entry equals its single run made after BaseForm was applied	static+runtime	1	
+B2 ... and the written Desc2Form.pas / .dfm are byte-identical	static+runtime	1	
+B2 positive control: the same batch with --no-reindex gives a DIFFERENT Desc2Form entry (the comparison can fail)	static+runtime	1	
+X <*> --apply exits 0	static+runtime	20	
+X O1Form --apply --only Old1 exits 0	static+runtime	1	
+X W7 uses bytes unchanged around the kept conditional entry	static+runtime	1	
+X W6 Scope.LibAl gone, LibNew in	static+runtime	1	
+X D1 no second DB unit	static+runtime	1	
+L every written .dfm loads (DfmLoadCheck)	static+runtime	1	
+X TieUForm LibTieA written into the INTERFACE uses	static+runtime	1	
+X TieMForm LibTieA moved: in the interface uses, no longer in the implementation	static+runtime	1	
+X SoloForm LibSolo added, LibNest not	static+runtime	1	
+X F1 TieCForm LibTieA written into the INTERFACE uses	static+runtime	1	
+X F2 TieR2Form LibTieB gone, LibTieA in the interface	static+runtime	1	
+X F3 Solo2Form LibZSolo2 added, LibANest2 not	static+runtime	1	
+C1 the reconciled units compile (dcc64)	static+runtime	1	
+C3 (cast refusal) <*> parses; its only error is the refused site: E2003 Picture at <*>.pas(20)	static+runtime	2	
+C2 (ruling 1) <*> does NOT compile, and the error names <*>	static+runtime	3	
+I2 second run on the converted <*>: no uses add/remove/moved row, no ambiguity warning	static+runtime	6	
+K info --json: capabilities.uses_reconcile is true	static+runtime	1	

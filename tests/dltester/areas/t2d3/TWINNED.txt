@@ -5,8 +5,8 @@ run_cyclefix_edge_selection.ps1 -> DLT.T2d3.CyclefixEdgeSelection
 run_cycle_examples_fresh.ps1 -> DLT.T2d3.CycleExamplesFresh
 run_cycle_plan_split_identity.ps1 -> DLT.T2d3.CyclePlanSplitIdentity
 run_convert_scaffold_assignability.ps1 -> DLT.T2d3.ConvertScaffoldAssignability
-run_convert_rules.ps1 -> DLT.T2d3.ConvertRules
-run_convert_cast_realized.ps1 -> DLT.T2d3.ConvertCastRealized
+run_convert_rules.ps1 -> DLT.T2d3.ConvertRules DELETED 1.70 TESTCONVAE (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 46 of 54)
+run_convert_cast_realized.ps1 -> DLT.T2d3.ConvertCastRealized DELETED 1.70 TESTCONVAE (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 20 of 28)
 
 SKIPPED (not twinned)
 run_convert_book_split.ps1 : needs the platform library DB (--db library-Win64.sqlite) and `git show 5bcc1ac5` of the pre-split book DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
