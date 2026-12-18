@@ -13,11 +13,13 @@
    args: (exprArgs . (exprCall args: (exprArgs . (literalString) .)))) @warn
   (#match? @fn "(?i)^(RAND_seed|RAND_add|RandomSeed)$"))
 ; (b) a generator object given a literal seed: lRng.Seed := 12345 (LockBox TRandomStream) or
-;     lGen.SetSeed(42) / lGen.Seed(42).
+;     lGen.SetSeed(42) / lGen.Seed(42). The Seed PROPERTY of an options holder (Opts, pOptions, FSettings,
+;     Self.FConfig, Args, Params) is a reproducible sampling seed, not a CSPRNG: Opts.Seed := VERIFY_DEFAULT_SEED.
 ((assignment
-   lhs: (exprDot rhs: (identifier) @prop)
+   lhs: (exprDot lhs: (_) @recv rhs: (identifier) @prop)
    rhs: [(literalNumber) (literalString)]) @warn
-  (#match? @prop "(?i)^seed$"))
+  (#match? @prop "(?i)^seed$")
+  (#not-match? @recv "(?i)(^|\\.)[pfl]?(opts?|options?|settings|config|cfg|conf|args|params?|prefs)$"))
 ((exprCall
    entity: (exprDot rhs: (identifier) @m)
    args: (exprArgs . [(literalNumber) (literalString)] .)) @warn
@@ -35,9 +37,10 @@
   (#match? @fn "(?i)^(RAND_seed|RAND_add|RandomSeed)$")
   (#value-match? @seed "^'.*'$"))
 ((assignment
-   lhs: (exprDot rhs: (identifier) @prop)
+   lhs: (exprDot lhs: (_) @recv rhs: (identifier) @prop)
    rhs: (identifier) @seed) @warn
   (#match? @prop "(?i)^seed$")
+  (#not-match? @recv "(?i)(^|\\.)[pfl]?(opts?|options?|settings|config|cfg|conf|args|params?|prefs)$")
   (#value-match? @seed "^('.*'|\\$?[0-9]+)$"))
 ((exprCall
    entity: (exprDot rhs: (identifier) @m)

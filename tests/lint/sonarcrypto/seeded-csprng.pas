@@ -11,7 +11,7 @@ const
   SEED_TEXT = 'constant seed';
   SEED_EXPR = 3 * 7;
 
-procedure Seed(lRng: TRandomStream; lGen: TSecureRandom; const pEntropy: TBytes; pSeed: Int64);
+procedure Seed(lRng: TRandomStream; lGen: TSecureRandom; const pEntropy: TBytes; pSeed: Int64; var Opts: TVerifyOptions; var pOptions: TSampleOptions);
 begin
   RAND_seed(PAnsiChar('0123456789abcdef'), 16);  {FIRE}
   RAND_add(PAnsiChar('fixed'), 5, 5.0);  {FIRE}
@@ -31,6 +31,9 @@ begin
   lGen.SetSeed(BUFFER_SIZE_UNKNOWN);
   lRng.Seed := Length(pEntropy);
   lRng.Randomize;
+  Opts.Seed := FIXED_SEED;
+  Opts.Seed := 7;
+  pOptions.Seed := FIXED_SEED;
 end;
 
 end.
