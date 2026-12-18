@@ -1,0 +1,20 @@
+44ms --version exits 0 drag-lint 1.70.0-alpha	runtime	1	
+--version matches expected (1.70.0-alpha) drag-lint 1.70.0-alpha	runtime	1	
+10,353ms index fixture exits 0 Done. Files: 319, Symbols: 2362, Refs: 8155, 8.49s, parse-errors=3	runtime	1	
+index reports >= 1 symbol Done. Files: 319, Symbols: 2362, Refs: 8155, 8.49s, parse-errors=3	runtime	1	
+213ms query KnownMethod returns 1+ match (7 lines)	runtime	1	
+110ms find-callers KnownMethod returns 1+ ref (18 lines)	runtime	1	
+query ImplOnlyHelper (impl-only routine) returns a match (7 lines)	runtime	1	
+find-callers ImplOnlyHelper returns a ref (18 lines)	runtime	1	
+ImplOnlyHelper has a body range (impl_start_line > 0) impl_start_line=73	runtime	1	
+83ms hover KnownMethod returns text (112 chars)	runtime	1	
+122ms multi-DB query returns merged results (2 KnownMethod lines)	runtime	1	
+997ms SQL parser: sql_table SAMPLE indexed	runtime	1	
+SQL parser: sql_generator indexed	runtime	1	
+119ms link-orm command exits 0	runtime	1	
+6ms LSP server spawns	runtime	1	
+59ms LSP initialize replies within timeout result=OK	runtime	1	
+LSP initialize response is JSON-RPC	runtime	1	
+LSP capabilities object present	runtime	1	
+LSP hover round-trip	runtime	1	
+28ms LSP shutdown within timeout (no freeze regression) result=OK	runtime	1	

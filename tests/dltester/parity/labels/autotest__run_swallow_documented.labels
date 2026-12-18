@@ -1,0 +1,6 @@
+all five fixture cases located	static+runtime	1	
+// prose, no code (line <*>)	static+runtime	1	
+brace prose, no code (line <*>)	static+runtime	1	
+no comment at all (line <*>)	static+runtime	1	
+dl:ok marker is not documentation (line <*>)	static+runtime	1	
+code + trailing comment (line <*>)	static+runtime	1	

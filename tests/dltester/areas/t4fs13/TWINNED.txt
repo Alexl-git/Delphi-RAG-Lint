@@ -17,5 +17,5 @@ run_query_decl_contains.ps1	TWINNED	DLT.T4fs13.QueryDeclContains DELETED 1.69 TE
 run_query_framework_preference.ps1	TWINNED	DLT.T4fs13.QueryFrameworkPreference DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_query_name_like.ps1	TWINNED	DLT.T4fs13.QueryNameLike DELETED 1.70.1 TESTCONVBH (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 20 of 20)
 run_resolve_dbs_missing_path.ps1	TWINNED	DLT.T4fs13.ResolveDbsMissingPath DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
-run_shipped_docs_private_paths_guard.ps1	TWINNED	DLT.T4fs13.ShippedDocsPrivatePathsGuard
+run_shipped_docs_private_paths_guard.ps1	TWINNED	DLT.T4fs13.ShippedDocsPrivatePathsGuard   DELETED 1.70 TESTCONVBK (static guard, no engine: runner 32 checks PASS, twin 32/32 PASS; RED by a planted private path + e-mail in README.md: runner 1 FAIL, twin 1 of 32 red)
 run_unit_uses_targets.ps1	TWINNED	DLT.T4fs13.UnitUsesTargets DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)

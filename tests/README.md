@@ -132,7 +132,7 @@ are older batch harnesses, not part of the PowerShell battery.
 - **Run from a neutral CWD** (`Push-Location C:\TEMP`) unless the test is about config
   discovery. From inside the repo the walk-up finds `C:\Projects\.drag-lint.json` and
   the engine emits that stderr preamble.
-- **Don't pin a version literal.** `run_smoke.ps1` reads the expected version from
+- **Don't pin a version literal.** the smoke twin (`DLT.T2h1.Smoke`, ex `run_smoke.ps1`) reads the expected version from
   `src/cli/DRagLint.CLI.pas`'s `VERSION` const; a hardcoded copy went stale twice.
 - **Don't assert a total finding count** to prove one rule was disabled -- a later,
   unrelated rule firing on the fixture breaks it. Assert the rule-specific effect.

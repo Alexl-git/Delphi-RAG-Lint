@@ -472,7 +472,7 @@ foreach ($k in ($targets.Keys | Sort-Object)) {
       Write-Host '          Those runners are measuring code that is not in this binary.' -ForegroundColor Yellow
       Write-Host '          Either run build\build_draglint_win64.bat, or -- if this is a' -ForegroundColor Yellow
       Write-Host '          platform/config nothing builds (see register E3 for Win32) --' -ForegroundColor Yellow
-      Write-Host '          retarget them the way run_smoke.ps1 was retargeted.' -ForegroundColor Yellow
+      Write-Host '          retarget them the way lib\RunnerDefaultExe.ps1 retargets the runners.' -ForegroundColor Yellow
     }
   }
 }

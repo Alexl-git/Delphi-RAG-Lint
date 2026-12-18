@@ -15,6 +15,7 @@ uses
   DLT.T2h1.StringEqualityFp,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2h: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2h1.StudioRootGuard,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2h: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2h1.SwallowDocumented,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2h: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.T2h1.Smoke,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-18 TESTCONVBK: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2h1.SymbolfactsInheritedFields,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2h: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2h1.TaintDepth,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2h: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2h1.TaintF1,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2h: area manifest: linked for the unit's initialization (DUnitX fixture registration)

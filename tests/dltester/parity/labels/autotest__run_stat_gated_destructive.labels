@@ -1,0 +1,6 @@
+P <*> FIRES	static+runtime	4	
+N <*> is SILENT	static+runtime	7	
+CAT the rule is in the catalog	static+runtime	1	
+CAT it is enabled by default	static+runtime	1	
+CAT severity is warning (not error)	static+runtime	1	
+VACUITY the rule fired at all	static+runtime	1	

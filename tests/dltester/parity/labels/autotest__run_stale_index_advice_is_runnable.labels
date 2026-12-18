@@ -1,0 +1,13 @@
+setup: project DB built	static+runtime	1	
+setup: library DB built	static+runtime	1	
+A POSITIVE CONTROL: folder into a PROJECT db is refused	static+runtime	1	
+B POSITIVE CONTROL: folder into a LIBRARY db is allowed	static+runtime	1	
+C --resolve-only into a PROJECT db is NOT refused	static+runtime	1	
+C2 scan_type SURVIVES a --resolve-only run (folder still refused)	static+runtime	1	
+setup: a staleness note is emitted for the project db	static+runtime	1	
+setup: a staleness note is emitted for the library db	static+runtime	1	
+D the PROJECT staleness note advises `index --project`	static+runtime	1	
+D the PROJECT staleness note does NOT advise the folder form	static+runtime	1	
+E the LIBRARY staleness note still advises the folder form	static+runtime	1	
+F a single FILE target into a PROJECT db is allowed	static+runtime	1	
+F2 scan_type SURVIVES a single-FILE index (folder still refused)	static+runtime	1	
