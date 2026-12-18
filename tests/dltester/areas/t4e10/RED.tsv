@@ -1,0 +1,2 @@
+TDLT4e10R5NoreturnFallsTest.TT4e10R5Check	engine replaced by a stub (stub-engine.exe: prints FATAL and exits 3 for any arguments)	a check of an absence: green on the empty output of the stub, as the same check of the runner (4 of 7 cases of the fixture red)
+TDLT4e10ExtcatchUba1Test.TT4e10Uba1Check	engine replaced by a stub (stub-engine.exe: prints FATAL and exits 3 for any arguments)	a check of an absence: green on the empty output of the stub, as the same check of the runner (10 of 11 cases of the fixture red)

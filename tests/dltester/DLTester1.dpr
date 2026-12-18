@@ -204,6 +204,7 @@ uses
   DLT.Area.Parity in 'areas\parity\DLT.Area.Parity.pas',
   DLT.Area.Libmig in 'areas\libmig\DLT.Area.Libmig.pas',
   DLT.Area.Lintperf in 'areas\lintperf\DLT.Area.Lintperf.pas',
+  DLT.Area.T170cf in 'areas\t170cf\DLT.Area.T170cf.pas',
   DLT.Area.T4fS10 in 'areas\t4fS10\DLT.Area.T4fS10.pas',
   DLT.Area.T4fs12 in 'areas\t4fs12\DLT.Area.T4fs12.pas',
   DLT.Area.T4fs14 in 'areas\t4fs14\DLT.Area.T4fs14.pas',

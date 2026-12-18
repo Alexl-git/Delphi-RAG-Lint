@@ -1,0 +1,5 @@
+index exit 0	static+runtime	1	
+markers read (3 FIRE, 1 NOHINT)	static+runtime	1	
+F line <*> falls off once (W1080 shape)	static+runtime	3	
+S1 no falls-off finding where dcc64 is silent	static+runtime	1	
+H1 line <*> no finding (noreturn on the implementation header)	static+runtime	1	

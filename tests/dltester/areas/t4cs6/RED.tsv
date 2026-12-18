@@ -1,0 +1,2 @@
+TDLT4cs6V166Rce2Test.T4cs6Rce2_Check	engine replaced by a stub (stub-engine.exe: prints FATAL and exits 3 for any arguments)	a check of an absence: green on the empty output of the stub, as the same check of the runner (16 of 31 cases of the fixture red)
+TDLT4cs6V166Rce1Test.T4cs6Rce1_Check	engine replaced by a stub (stub-engine.exe: prints FATAL and exits 3 for any arguments)	a check of an absence: green on the empty output of the stub, as the same check of the runner (18 of 27 cases of the fixture red)

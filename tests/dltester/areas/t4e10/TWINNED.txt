@@ -1,7 +1,7 @@
 # runner	twin unit	tests (DTEST4E sub-slice t4e10: FIXDCC/ENGDCC runners; compiles gated through DLT.T4e.Dcc in scratch; engine on the process route)
 run_verify_index_tests.ps1	DLT.T4e10.VerifyIndexTests	2
-run_v166_R5_noreturn_falls.ps1	DLT.T4e10.R5NoreturnFalls	7
-run_v167_EXTCATCH_UBA1.ps1	DLT.T4e10.ExtcatchUba1	11
+run_v166_R5_noreturn_falls.ps1	DLT.T4e10.R5NoreturnFalls	7	DELETED 1.70 TESTCONVCF (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 7)
+run_v167_EXTCATCH_UBA1.ps1	DLT.T4e10.ExtcatchUba1	11	DELETED 1.70 TESTCONVCF (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 10 of 11)
 run_v156_GCPC.ps1	DLT.T4e10.V156Gcpc	24
 run_v156_USESFIX.ps1	DLT.T4e10.V156UsesFix	36
 run_v1523_RENAME_GATE_sibling.ps1	DLT.T4e10.V1523RenameGateSibling	9

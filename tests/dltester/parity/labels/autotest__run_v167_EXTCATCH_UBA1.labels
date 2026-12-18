@@ -1,0 +1,11 @@
+index built	static+runtime	1	
+instrument: read refs read back (>= 8)	static+runtime	1	
+P5 used-before-assignment still fires on Y (line 37, never assigned)	static+runtime	1	
+X4 no used-before-assignment on the declarations of lines 23 / 26 / 35	static+runtime	1	
+P1 Length(Syn) after the declaration reads the inline local Syn (line 23)	runtime	1	
+P2 Write(A) after `;` on the declaration line reads the inline local A	runtime	1	
+P3 the next declaration reads Cnt, the inline local of line 26	runtime	1	
+P4 Write(I) in the loop body reads the for-var I (line 35)	runtime	1	
+X1 SYN inside `var Syn:= Lines(SYN)` reads the unit const SYN (line 11)	runtime	1	
+X2 CNT on the initializer's second line reads the unit const CNT (line 12)	runtime	1	
+X3 `to I` in the for-var header reads the unit var I (line 14)	runtime	1	

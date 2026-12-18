@@ -30,6 +30,12 @@ type
 
 implementation
 
+// positive-control: double-checked-locking
+// positive-control: stream-position-not-reset
+// positive-control: task-captures-modified-local
+// positive-control: oncalcfields-sets-datafield
+// positive-control: onchange-assigns-own-control
+
 uses
   DLT.T4cs6.Common;
 

@@ -1,0 +1,16 @@
+autotest__run_v166_R5_noreturn_falls	index exit 0	TDLT4e10R5NoreturnFallsTest.TT4e10R5Check	exe	check-for-check
+autotest__run_v166_R5_noreturn_falls	markers read (3 FIRE, 1 NOHINT)	TDLT4e10R5NoreturnFallsTest.TT4e10R5Check	exe	check-for-check
+autotest__run_v166_R5_noreturn_falls	F line <*> falls off once (W1080 shape)	TDLT4e10R5NoreturnFallsTest.TT4e10R5Check	exe	check-for-check
+autotest__run_v166_R5_noreturn_falls	S1 no falls-off finding where dcc64 is silent	TDLT4e10R5NoreturnFallsTest.TT4e10R5Check	exe	check-for-check
+autotest__run_v166_R5_noreturn_falls	H1 line <*> no finding (noreturn on the implementation header)	TDLT4e10R5NoreturnFallsTest.TT4e10R5Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_UBA1	index built	TDLT4e10ExtcatchUba1Test.TT4e10Uba1Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_UBA1	instrument: read refs read back (>= 8)	TDLT4e10ExtcatchUba1Test.TT4e10Uba1Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_UBA1	P1 Length(Syn) after the declaration reads the inline local Syn (line 23)	TDLT4e10ExtcatchUba1Test.TT4e10Uba1Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_UBA1	P2 Write(A) after `;` on the declaration line reads the inline local A	TDLT4e10ExtcatchUba1Test.TT4e10Uba1Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_UBA1	P3 the next declaration reads Cnt, the inline local of line 26	TDLT4e10ExtcatchUba1Test.TT4e10Uba1Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_UBA1	P4 Write(I) in the loop body reads the for-var I (line 35)	TDLT4e10ExtcatchUba1Test.TT4e10Uba1Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_UBA1	P5 used-before-assignment still fires on Y (line 37, never assigned)	TDLT4e10ExtcatchUba1Test.TT4e10Uba1Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_UBA1	X1 SYN inside `var Syn:= Lines(SYN)` reads the unit const SYN (line 11)	TDLT4e10ExtcatchUba1Test.TT4e10Uba1Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_UBA1	X2 CNT on the initializer's second line reads the unit const CNT (line 12)	TDLT4e10ExtcatchUba1Test.TT4e10Uba1Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_UBA1	X3 `to I` in the for-var header reads the unit var I (line 14)	TDLT4e10ExtcatchUba1Test.TT4e10Uba1Check	exe	check-for-check
+autotest__run_v167_EXTCATCH_UBA1	X4 no used-before-assignment on the declarations of lines 23 / 26 / 35	TDLT4e10ExtcatchUba1Test.TT4e10Uba1Check	exe	check-for-check
