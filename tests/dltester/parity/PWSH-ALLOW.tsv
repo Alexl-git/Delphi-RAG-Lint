@@ -10,6 +10,7 @@ areas\t3s5\DLT.T3s5.Common.pas	SUBJECT	tools\follow-cycle-plan.ps1	runs the cycl
 areas\t4ds5\DLT.T4ds5.ThirdpartyHeadGuard.pas	SUBJECT	build\check-thirdparty-head.ps1	runs the third-party head check
 areas\t4e6\DLT.T4e6.CyclefixF5FieldDcc.pas	SUBJECT	tools\follow-cycle-plan.ps1	runs the cycle-plan follower
 areas\t4e8\DLT.T4e8.ScoreCyclePlaybookSelftest.pas	SUBJECT	tools\score-cycle-playbook.ps1	runs the playbook scorer self-test
+areas\t2i1\DLT.T2i1.OwnFilter.pas	SUBJECT	tools\measure\capture_rule_baseline.ps1	runs the rule-baseline capture script against a fake PowerShell engine (section L)
 areas\hyg\DLT.Hyg.Shards.pas	PENDING	hyg	runs tests\dltester\run_dltester.ps1 (retires with X01)
 areas\t2c1\DLT.T2c1.ConceptSearch.pas	PENDING	t2c1	runs tests\autotest\concept_search_drop_tables.ps1
 areas\t2o1\DLT.T2o1.Nits.pas	PENDING	t2o1	runs tests\autotest\run_v160_viewhost_stage.ps1

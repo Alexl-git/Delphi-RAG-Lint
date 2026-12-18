@@ -44,6 +44,7 @@ type
     procedure SectionI;
     procedure SectionJ;
     procedure SectionK;
+    procedure SectionL;
   public
     /// <summary>Runs the whole script once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -61,6 +62,9 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  System.RegularExpressions,
+  DLT.Process,
+  DLT.Paths,
   DLT.T2i1.Common;
 
 const
@@ -73,6 +77,7 @@ const
   RowsD = 15;
   RowsG = 9;
   RowsK = 5;
+  RowsL = 3;
   SkippedFiles = 3;
   DroppedFindings = 6;
   RulePublic = 3;
@@ -437,6 +442,44 @@ begin
   W('lint.json', '{}');
 end;
 
+// L: tools\measure\capture_rule_baseline.ps1 counts findings, not note rows. The engine is a fake PowerShell script (the runner's own).
+procedure TDLT2i1OwnFilterTest.SectionL;
+begin
+  var Fake: string:= FFx.P('fake-engine.ps1');
+  W('fake-engine.ps1', 'if ($args[0] -eq ''lint-all'') {'#10 +
+    '  ''[{"rule":"unused-local","severity":"warning","file_path":"C:\\x.pas","start_line":3},' +
+    '{"rule":"third-party-skipped","severity":"info","file_path":"C:\\x","start_line":0},' +
+    '{"rule":"own-roots-malformed","severity":"info","file_path":"C:\\x","start_line":0}]'''#10 +
+    '} elseif ($args[0] -eq ''sql'') { ''v=1;schema=1'' } else { ''[]'' }'#10);
+  var CapOut: string:= FFx.P('cap');
+  W('fake.sqlite', 'x');
+  var Cap: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', TDLPaths.Repo('tools\measure\capture_rule_baseline.ps1'), '-Tag', 'before',
+    '-Exe', Fake, '-OutDir', CapOut, '-CorpusDb', FFx.P('fake.sqlite')]);
+  var Csv: string:= TPath.Combine(CapOut, 'rule_counts_before.csv');
+  var Rows: TArray<string>:= [];
+  if TFile.Exists(Csv) then
+    Rows:= TFile.ReadAllLines(Csv);
+  var Dump: string:= Cap.StdOut + Cap.StdErr + string.Join(#10, Rows);
+  var Own: Integer:= 0;
+  var Note: Integer:= 0;
+  var Total: Integer:= 0;
+  for var Row: string in Rows do
+  begin
+    var Mt: TMatch:= TRegEx.Match(Row, '^"[^"]*","[^"]*","([^"]*)","([^"]*)"');
+    if not Mt.Success then
+      Continue;
+    if (Mt.Groups[1].Value = 'unused-local') and (Mt.Groups[2].Value = '1') then
+      Inc(Own);
+    if TRegEx.IsMatch(Mt.Groups[1].Value, 'third-party-skipped|own-roots-malformed') then
+      Inc(Note);
+    if (Mt.Groups[1].Value = '__TOTAL__') and (Mt.Groups[2].Value = '1') then
+      Inc(Total);
+  end;
+  Ck('L1', Own = 1, Dump);
+  Ck('L2', (Length(Rows) > 1) and (Note = 0), Dump);
+  Ck('L3', Total = 1, Dump);
+end;
+
 procedure TDLT2i1OwnFilterTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -476,6 +519,7 @@ begin
     SectionI;
     SectionJ;
     SectionK;
+    SectionL;
   finally
     FreeAndNil(FFx);
   end;
@@ -510,6 +554,8 @@ begin
   Result:= Result + ['H0', 'H1', 'H2', 'H3', 'H5', 'H4', 'I1', 'I2', 'I3', 'I4', 'I5', 'I6', 'I8', 'I9', 'I7', 'J1:bom', 'J2:bom', 'J1:nobom', 'J2:nobom'];
   for var N: Integer:= 1 to RowsK do
     Result:= Result + ['K' + IntToStr(N)];
+  for var N: Integer:= 1 to RowsL do
+    Result:= Result + ['L' + IntToStr(N)];
 end;
 
 initialization
