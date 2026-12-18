@@ -42,6 +42,7 @@ uses
   System.DateUtils,
   System.Math,
   DLT.Process,
+  DLT.Engine,
   DLT.Paths,
   DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e9.Common;
@@ -55,6 +56,8 @@ const
     'c7 CONTROL P2 Y before V, X does not decide', 'c8 unknown unit unplaced', 'c8 unit P1 does not reach unplaced',
     'c8 unknown program unplaced', 'c9 every program: C before A', 'c9 every program: W/Y config-dependent');
   PAIRS: array[0..9] of string = ('P1:C:A', 'P1:A:C', 'P1:A:A', 'P2:W:Y', 'P2:Y:V', 'P1:NoSuch:A', 'P1:W:A', 'P9:C:A', ':C:A', ':W:Y');
+  ENGINE_CALL_MS = 180000; { longest one engine call of this twin: index of two tiny programs, lint-all of one rule }
+  CHILD_MS = 120000; { longest the built harness / P1.exe may run }
   ORDER_FIELDS = 6;  // dl:ok unused-global@c9d0 -- REVIEWED 2026-12-08 DTEST4E-LINT: kept for 1:1 parity with the runner helper set; the runner names it, this twin may drop out of use
   F_UNITS = 5;
 
@@ -112,6 +115,7 @@ begin
     Exit;
   end;
   var Fx: TT4e9Fx:= TT4e9Fx.Create('t4e9initapi');
+  TDLEngine.ExeTimeoutMs:= ENGINE_CALL_MS; { TWINTIMEOUT 1.71: a hung engine fails the twin in minutes, not after 30 min per call }
   try
     try
       var Fix: string:= TDLPaths.Repo(FIXTURE);
@@ -122,7 +126,9 @@ begin
       TDirectory.CreateDirectory(DcuDir);
       TDirectory.CreateDirectory(OutDir);
       var Db: string:= Fx.P('initapi.sqlite');
-      Fx.Run(['index', Src, '--db', Db]);
+      var Ix: TC4Res:= Fx.Run(['index', Src, '--db', Db]);
+      if Ix.Code <> 0 then
+        raise ET4e9.Create('FATAL: index of the order fixture exited ' + IntToStr(Ix.Code) + ': ' + TT4e9.Tail(Ix.Out, 4));
       var B: TDLProcResult:= TT4e9.GatedBat(Fx.Work, 'build_InitApiHarness.bat', ['cd /d "' + Fix + '"',
         'dcc64 -B ' + TT4e9.CliDccArgs + ' -E"' + OutDir + '" -NU"' + DcuDir + '" InitApiHarness.dpr']);
       if not C4Rx(B.StdOut, 'BUILD_EXITCODE=0') then
@@ -131,7 +137,10 @@ begin
       var HArgs: TArray<string>:= [Db];
       for var Pr: string in PAIRS do
         HArgs:= HArgs + [Pr];
-      var Raw: TArray<string>:= TT4e9.Lines(TDLProcess.Run(TPath.Combine(OutDir, 'InitApiHarness.exe'), HArgs, Fx.Work).Both);
+      var Hr: TDLProcResult:= TDLProcess.Run(TPath.Combine(OutDir, 'InitApiHarness.exe'), HArgs, Fx.Work, CHILD_MS);
+      if Hr.TimedOut then
+        raise ET4e9.CreateFmt('FATAL: InitApiHarness.exe killed after %d ms (hung)', [CHILD_MS]);
+      var Raw: TArray<string>:= TT4e9.Lines(Hr.Both);
 
       var O1: TArray<string>:= OrderOf(Raw, 'P1.dpr');
       var F1: TArray<string>:= FieldsOf(O1);
@@ -171,7 +180,10 @@ begin
       if not C4Rx(B.StdOut, 'BUILD_EXITCODE=0') then
         raise ET4e9.Create('FATAL: P1.dpr did not compile: ' + TT4e9.Tail(B.StdOut, 4));  // dl:ok magic-literal@05a7 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       var Ran: string:= '';
-      for var L: string in TT4e9.Lines(TDLProcess.Run(TPath.Combine(POut, 'P1.exe'), [], Fx.Work).Both) do
+      var Pr1: TDLProcResult:= TDLProcess.Run(TPath.Combine(POut, 'P1.exe'), [], Fx.Work, CHILD_MS);
+      if Pr1.TimedOut then
+        raise ET4e9.CreateFmt('FATAL: P1.exe killed after %d ms (hung)', [CHILD_MS]);
+      for var L: string in TT4e9.Lines(Pr1.Both) do
         if L.StartsWith('INIT ', True) then
           Ran:= Ran + (if Ran = '' then '' else ',') + L.Split([' '])[1];
       FRec.Add(NAMES[2], Ran = F1[F_UNITS], Format('exe ''%s'', api ''%s''', [Ran, F1[F_UNITS]]));
@@ -196,6 +208,7 @@ begin
         TT4e9.NotReached(FRec, Ids, FRec.Count, Ex.ClassName + ': ' + Ex.Message);
     end;
   finally
+    TDLEngine.ExeTimeoutMs:= 0;
     Fx.Free;
   end;
 end;

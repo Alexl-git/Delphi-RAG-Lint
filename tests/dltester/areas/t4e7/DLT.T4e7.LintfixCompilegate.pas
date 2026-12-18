@@ -4,7 +4,8 @@ unit DLT.T4e7.LintfixCompilegate;
 /// the compile gate on tests\fixtures\refactor\gatefix: a breaking fix is refused and rolled back (also under --json), a good
 /// fix lands and the project builds, --no-compile-gate writes the break (positive control), and --compile-gate without
 /// --project / --fix is a usage error, also for lint-all, lint-project and check-ast.</summary>
-/// <remarks>ENGDCC: every `lint --fix ... --rsvars` (the engine compiles) runs through TT4eDcc.GatedRun on TDLPaths.EngineExe;
+/// <remarks>ENGDCC: every `lint --fix ... --rsvars` that compiles runs through TT4eDcc.GatedRun on TDLPaths.EngineExe (the c control,
+/// --no-compile-gate, and the e usage error compile nothing and run ungated);
 /// index and the usage-error calls run on the process route (TT4e7Fx); the b4 msbuild runs through TT4e7.GatedBat. Every case
 /// is a scratch copy with its own DB. rsvars.bat missing -> the runner's SKIP text for every id. 18 checks -> 18 tests.
 /// Category t4e7.</remarks>
@@ -99,13 +100,14 @@ begin
     raise ET4e7.CreateFmt('index %s exit %d', [pTag, R.Code]);
 end;
 
-function Fix(const pC: TGfCase; pLine: Integer; const pExtra: array of string; const pWork: string): TDLProcResult;
+{ pGated: False for a run that cannot start a compiler (--no-compile-gate, or a usage error before any work): it takes no dcc slot (DCCGATE 1.71). }
+function Fix(const pC: TGfCase; pLine: Integer; const pExtra: array of string; const pWork: string; pGated: Boolean = True): TDLProcResult;  // dl:ok boolean-flag-parameter, default-parameter -- REVIEWED 2026-12-18 DCCGATE: test helper: the flag only routes a non-compiling run around the dcc gate, all callers are in this unit
 begin
   var A: TArray<string>:= ['lint', '--in', pC.UnitPath, '--db', pC.Db, '--enable', RULE, '--fix', '--fix-rule', RULE,
     '--fix-line', pLine.ToString, '--apply', '--no-backup', '--rsvars', T4E_RSVARS];
   for var X: string in pExtra do
     A:= A + [X];
-  Result:= TT4eDcc.GatedRun(TDLPaths.EngineExe, A, pWork);
+  Result:= (if pGated then TT4eDcc.GatedRun(TDLPaths.EngineExe, A, pWork) else TDLProcess.Run(TDLPaths.EngineExe, A, pWork));
 end;
 
 function LineOf(const pPath: string; pN: Integer): string;
@@ -124,6 +126,7 @@ begin
     Exit;
   end;
   var Fx: TT4e7Fx:= TT4e7Fx.Create('t4e7lfgate');
+  TT4eDcc.BeginTwinBudget; { TWINTIMEOUT 1.71: every gated call of this twin shares ONE gate budget }
   try
     try
       var A: TGfCase:= NewCase(Fx, 'a');
@@ -149,13 +152,13 @@ begin
       FRec.Add(C_B4, C4Rx(Bb.StdOut, 'BUILD_EXITCODE=0'), TT4e7.Tail(Bb.StdOut, TAIL_LINES));
 
       var Cc: TGfCase:= NewCase(Fx, 'c');
-      R:= Fix(Cc, BAD_LINE, ['--project', Cc.Proj, '--no-compile-gate'], Fx.Work);
+      R:= Fix(Cc, BAD_LINE, ['--project', Cc.Proj, '--no-compile-gate'], Fx.Work, False);
       FRec.Add(C_C1, R.ExitCode = 0, Format('exit %d %s', [R.ExitCode, R.Both]));
       FRec.Add(C_C2, SameText(LineOf(Cc.UnitPath, BAD_LINE), 'Take(AWalk);'), LineOf(Cc.UnitPath, BAD_LINE));
 
       var E: TGfCase:= NewCase(Fx, 'e');
       var He: string:= TT4e7.Sha1(E.UnitPath);
-      R:= Fix(E, GOOD_LINE, ['--compile-gate'], Fx.Work);
+      R:= Fix(E, GOOD_LINE, ['--compile-gate'], Fx.Work, False);
       FRec.Add(C_E1, R.ExitCode = 2, Format('exit %d %s', [R.ExitCode, R.Both]));
       var U: TC4Res:= Fx.Run(['lint', '--in', E.UnitPath, '--db', E.Db, '--enable', RULE, '--project', E.Proj,
         '--compile-gate']);
@@ -173,6 +176,7 @@ begin
         TT4e7.NotReached(FRec, Ids, FRec.Count, Ex.ClassName + ': ' + Ex.Message);
     end;
   finally
+    TT4eDcc.EndTwinBudget;
     Fx.Free;
   end;
 end;

@@ -46,6 +46,11 @@ from the same tree: `build\build_draglint_win64.bat -NoStage` in a lane worktree
   `[SetupFixture]` when the fixture ends) or `TDLWorkDir.New` (under `<root>\work`, deleted at the latest at run end).
   Never a bare TEMP path: `DLT.T4as5.V166DtestHygNoBareTemp` fails on one (`// dl-hyg:ok <why>` for fixture TEXT).
 * `DLTESTER_KEEP_TEMP=1` keeps the folders of FAILED tests only (`DL_KEEP_WORKDIR` is gone).
+* Compiler gate (`TT4eDcc.Slot`, semaphore `Global\DLTester.T4e.DccSlots.2`): `DLTESTER_DCC_SLOTS` = slots (1..64; default
+  Max(3, Min(cores/4, RAM GB/4)), 8 on a 32-core / 96 GB box); `DLTESTER_DCC_MAX_WAIT_S` = the gate budget (default 600 s,
+  per twin between `BeginTwinBudget`/`EndTwinBudget`). A wait prints `DLT.T4e.Dcc: waiting for a dcc slot (n/m slots held,
+  k dcc on the machine) since hh:nn:ss` on stderr, again every minute; past the budget the test fails naming both variables.
+  The semaphore keeps the size of its FIRST creator: testers with different `DLTESTER_DCC_SLOTS` share that size.
 * A folder `TDLWorkDir.Drop` cannot delete is REPORTED: `DLT.Temp: undeleted <dir> -- left: <what>` on stderr and
   `undeleted: ...` in that test's results-line message (a cwd inside it or another process's handle holds it).
 * Results: one line per test appended to `%DLTESTER_RESULTS%` (default `<base>\results.tsv`), framed by RUN-START / RUN-END;

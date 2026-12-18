@@ -75,6 +75,8 @@ type
     class var FEngineHome: string;
     class function RunExe(const pArgs: array of string; const pWorkDir: string): TDLRunResult;
   public
+    /// <summary>Hard limit of one exe-mode engine call in ms; 0 = ENGINE_EXE_TIMEOUT_MS. A twin that must fail fast when the engine hangs sets it and restores 0 (TWINTIMEOUT 1.71).</summary>
+    class var ExeTimeoutMs: Cardinal; // dl:ok mutable-global-variable@t171 -- REVIEWED 2026-12-18 TWINTIMEOUT: test seam, set and restored by the one twin that needs a short bound
     /// <summary>Points the in-process CLI at an engine folder: argv[0] of every following Run is
     /// pExe, so the CLI's ExtractFilePath(ParamStr(0))-based lookups (drag-lint.json, rules\,
     /// companion files) read that folder exactly as a spawned pExe would, not the tester's folder.</summary>
@@ -337,13 +339,14 @@ begin
   var Exe: string:= TDLPaths.EngineExe;
   if Exe = '' then
     raise EDLEngineMode.Create('DLT.Engine: exe mode found no engine (set DLTESTER_ENGINE_EXE or build src\cli)');
-  var P: TDLProcResult:= TDLProcess.Run(Exe, pArgs, pWorkDir, ENGINE_EXE_TIMEOUT_MS);
+  var Limit: Cardinal:= if ExeTimeoutMs = 0 then ENGINE_EXE_TIMEOUT_MS else ExeTimeoutMs;
+  var P: TDLProcResult:= TDLProcess.Run(Exe, pArgs, pWorkDir, Limit);
   Result.ExitCode:= P.ExitCode;
   Result.StdOut:= P.StdOut;
   Result.StdErr:= P.StdErr;
   Result.ElapsedMs:= P.ElapsedMs;
   if P.TimedOut then
-    Result.Escaped:= Format('DLT.Engine: exe mode killed %s after %d ms', [ExtractFileName(Exe), ENGINE_EXE_TIMEOUT_MS]);
+    Result.Escaped:= Format('DLT.Engine: exe mode killed %s after %d ms', [ExtractFileName(Exe), Limit]);
 end;
 
 class function TDLEngine.Run(const pArgs: array of string; const pWorkDir: string): TDLRunResult;
