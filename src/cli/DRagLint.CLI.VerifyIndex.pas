@@ -735,7 +735,7 @@ var
 begin
   Opts:= pOpts;
   if Opts.Sample <= 0 then Opts.Sample:= VERIFY_DEFAULT_SAMPLE;
-  if Opts.Seed = 0 then Opts.Seed:= VERIFY_DEFAULT_SEED;  // dl:ok seeded-csprng@c7e5 -- REVIEWED 2026-12-18 INT2: not a crypto RNG -- verify-index samples rows reproducibly (--seed, default VERIFY_DEFAULT_SEED) so two runs compare the same rows; no key, IV, salt or token comes from it
+  if Opts.Seed = 0 then Opts.Seed:= VERIFY_DEFAULT_SEED;
   if Opts.TimeoutMs <= 0 then Opts.TimeoutMs:= VERIFY_DEFAULT_TIMEOUT;
   if Opts.WarmupMs < 0 then Opts.WarmupMs:= VERIFY_DEFAULT_WARMUP;
   Counts:= Default(TVerifyCounts);
