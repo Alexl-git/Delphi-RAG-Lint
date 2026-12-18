@@ -1,0 +1,8 @@
+VACUITY the fixture was indexed	static+runtime	1	
+T1 dfm_properties and comment_facts exist	static+runtime	1	
+T2 <*> columns match the spec	static+runtime	2	
+T3 the five indexes exist	static+runtime	1	
+T5 comment_facts: file_id CASCADE, anchor_symbol_id SET NULL	static+runtime	1	
+T5 dfm_properties: file_id CASCADE	static+runtime	1	
+T4 re-index of touched files exits 0, no exception, same file count	static+runtime	1	
+STUB <*> holds 0 rows	static	1	SKIP-ARM not printed in the seed run

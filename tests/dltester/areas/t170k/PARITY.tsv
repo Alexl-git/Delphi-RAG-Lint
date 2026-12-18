@@ -1,0 +1,37 @@
+autotest__run_lintall_infers_project_for_unit_not_in_dpr	1. Lib.Absent IS reported by a bare `lint-all --db`	TDLT170kLintAllInfersProjectTest.T1InferProjectCheck	exe	check-for-check
+autotest__run_lintall_infers_project_for_unit_not_in_dpr	2. positive control: explicit --project still reports it	TDLT170kLintAllInfersProjectTest.T1InferProjectCheck	exe	check-for-check
+autotest__run_lintall_infers_project_for_unit_not_in_dpr	3. inference does NOT scope the run (no --project scope line)	TDLT170kLintAllInfersProjectTest.T1InferProjectCheck	exe	check-for-check
+autotest__run_lintall_infers_project_for_unit_not_in_dpr	3b. explicit --project DOES scope (proves check 3 can fail)	TDLT170kLintAllInfersProjectTest.T1InferProjectCheck	exe	check-for-check
+autotest__run_lintall_infers_project_for_unit_not_in_dpr	4. an unclaimed DB reports no unit-not-in-dpr finding	TDLT170kLintAllInfersProjectTest.T1InferProjectCheck	exe	check-for-check
+autotest__run_lintall_infers_project_for_unit_not_in_dpr	5. App.Main is NOT reported (it IS in the .dpr)	TDLT170kLintAllInfersProjectTest.T1InferProjectCheck	exe	check-for-check
+autotest__run_index_project_scope	index --project --dry-run exits 0	TDLT170kIndexProjectScopeTest.T1ProjectScopeCheck	exe	check-for-check
+autotest__run_index_project_scope	no scope entry lies outside the project tree	TDLT170kIndexProjectScopeTest.T1ProjectScopeCheck	exe	check-for-check
+autotest__run_index_project_scope	no IDE library / registry path in the index scope	TDLT170kIndexProjectScopeTest.T1ProjectScopeCheck	exe	check-for-check
+autotest__run_index_project_scope	index --project exits 0	TDLT170kIndexProjectScopeTest.T1ProjectScopeCheck	exe	check-for-check
+autotest__run_index_project_scope	ZERO indexed files outside the project tree	TDLT170kIndexProjectScopeTest.T1ProjectScopeCheck	exe	check-for-check
+autotest__run_index_project_scope	UsedUnit.pas is indexed	TDLT170kIndexProjectScopeTest.T1ProjectScopeCheck	exe	check-for-check
+autotest__run_index_project_scope	Helper.pas is indexed	TDLT170kIndexProjectScopeTest.T1ProjectScopeCheck	exe	check-for-check
+autotest__run_index_project_scope	Main.pas is indexed	TDLT170kIndexProjectScopeTest.T1ProjectScopeCheck	exe	check-for-check
+autotest__run_index_project_scope	App.dpr is indexed	TDLT170kIndexProjectScopeTest.T1ProjectScopeCheck	exe	check-for-check
+autotest__run_index_project_scope	Main.dfm is indexed	TDLT170kIndexProjectScopeTest.T1ProjectScopeCheck	exe	check-for-check
+autotest__run_index_project_scope	Orphan.pas is NOT indexed	TDLT170kIndexProjectScopeTest.T1ProjectScopeCheck	exe	check-for-check
+autotest__run_forward_decl_shadow	index exits 0	TDLT170kForwardDeclShadowTest.T1ForwardDeclCheck	exe	check-for-check
+autotest__run_forward_decl_shadow	precondition: TShadowMid owns exactly 2 class rows	TDLT170kForwardDeclShadowTest.T1ForwardDeclCheck	exe	check-for-check
+autotest__run_forward_decl_shadow	precondition: exactly ONE of them is a stub by the engine's own predicate	TDLT170kForwardDeclShadowTest.T1ForwardDeclCheck	exe	check-for-check
+autotest__run_forward_decl_shadow	precondition: the stub owns NO type_ancestors rows (so a walk started there is empty)	TDLT170kForwardDeclShadowTest.T1ForwardDeclCheck	exe	check-for-check
+autotest__run_forward_decl_shadow	de-vacuator: under (qualified_name, id) ALONE the STUB would be first	TDLT170kForwardDeclShadowTest.T1ForwardDeclCheck	exe	check-for-check
+autotest__run_forward_decl_shadow	precondition: TShadowOnly owns exactly 1 row, and it is a stub	TDLT170kForwardDeclShadowTest.T1ForwardDeclCheck	exe	check-for-check
+autotest__run_forward_decl_shadow	precondition: TShadowTwin owns 2 class rows and NEITHER is a stub (the TSizeConstraints shape)	TDLT170kForwardDeclShadowTest.T1ForwardDeclCheck	exe	check-for-check
+autotest__run_forward_decl_shadow	CASE A: exit 0	TDLT170kForwardDeclShadowTest.T1ForwardDeclCheck	exe	check-for-check
+autotest__run_forward_decl_shadow	CASE A: query ancestors --name TShadowMid lists TShadowRoot	TDLT170kForwardDeclShadowTest.T1ForwardDeclCheck	exe	check-for-check
+autotest__run_forward_decl_shadow	CASE A: the text form is not (none)	TDLT170kForwardDeclShadowTest.T1ForwardDeclCheck	exe	check-for-check
+autotest__run_forward_decl_shadow	A2: TShadowMid --of TShadowRoot is True (unaffected pre-fix; iterates ALL candidates)	TDLT170kForwardDeclShadowTest.T1ForwardDeclCheck	exe	check-for-check
+autotest__run_forward_decl_shadow	A2: ...and the list verb names the same ancestor (this is the half that was RED)	TDLT170kForwardDeclShadowTest.T1ForwardDeclCheck	exe	check-for-check
+autotest__run_forward_decl_shadow	P1: TShadowLeaf reaches TShadowMid	TDLT170kForwardDeclShadowTest.T1ForwardDeclCheck	exe	check-for-check
+autotest__run_forward_decl_shadow	P1: TShadowLeaf reaches TShadowRoot (index-time step 1b already drops stubs)	TDLT170kForwardDeclShadowTest.T1ForwardDeclCheck	exe	check-for-check
+autotest__run_forward_decl_shadow	P2: exit 0	TDLT170kForwardDeclShadowTest.T1ForwardDeclCheck	exe	check-for-check
+autotest__run_forward_decl_shadow	P2: TShadowTwin lists TShadowRoot (duplicate REAL rows are not the defect)	TDLT170kForwardDeclShadowTest.T1ForwardDeclCheck	exe	check-for-check
+autotest__run_forward_decl_shadow	N1: exit 0 (the stub IS still a class-kind symbol; the name is found)	TDLT170kForwardDeclShadowTest.T1ForwardDeclCheck	exe	check-for-check
+autotest__run_forward_decl_shadow	N1: (none) -- no ancestors invented from some other class	TDLT170kForwardDeclShadowTest.T1ForwardDeclCheck	exe	check-for-check
+autotest__run_forward_decl_shadow	N1: json ancestors list is empty	TDLT170kForwardDeclShadowTest.T1ForwardDeclCheck	exe	check-for-check
+autotest__run_forward_decl_shadow	N2: an unknown name still exits 1 (type not found)	TDLT170kForwardDeclShadowTest.T1ForwardDeclCheck	exe	check-for-check

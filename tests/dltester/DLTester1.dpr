@@ -205,6 +205,7 @@ uses
   DLT.Area.T170d in 'areas\t170d\DLT.Area.T170d.pas',
   DLT.Area.T170g in 'areas\t170g\DLT.Area.T170g.pas',
   DLT.Area.T170w in 'areas\t170w\DLT.Area.T170w.pas',
+  DLT.Area.T170k in 'areas\t170k\DLT.Area.T170k.pas',
   DLT.Area.T4fs9 in 'areas\t4fs9\DLT.Area.T4fs9.pas',
   DLT.Area.T170f in 'areas\t170f\DLT.Area.T170f.pas',
   DLT.Area.T4fs11 in 'areas\t4fs11\DLT.Area.T4fs11.pas',

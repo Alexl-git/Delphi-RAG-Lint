@@ -1,0 +1,14 @@
+fixture indexes	static+runtime	1	
+F2: 0 NULL enclosing refs inside a section range	static+runtime	1	
+POSITIVE: initialization owns its refs	static+runtime	1	
+POSITIVE: finalization owns its refs	static+runtime	1	
+POSITIVE: a ref outside every section stays NULL	static+runtime	1	
+a dotted receiver in a section now binds (GThing.Ping)	static+runtime	1	
+call-path from <Unit>.initialization finds a direct callee	static+runtime	1	
+call-path from <Unit>.initialization reaches a callee	static+runtime	1	
+POSITIVE: finalization has no such path (exit 1)	static+runtime	1	
+POSITIVE: a routine nothing calls is still reported dead	static+runtime	1	
+a routine called only from a section is not dead	static+runtime	1	
+edited fixture reindexes	static+runtime	1	
+F2: 0 NULL after an incremental re-emit	static+runtime	1	
+POSITIVE: the re-emitted section still owns its refs	static+runtime	1	
