@@ -1,0 +1,20 @@
+fixture indexed into a scratch DB	static+runtime	1	
+a stub was generated	static+runtime	2	
+B1.2 the output is a whole UNIT, not a fragment	static+runtime	2	
+B1.1 no variable is declared of the unit segment "Api"	static+runtime	1	
+B1.1 nothing is constructed from a unit segment	static+runtime	1	
+B1.1 the fixture class is not named after a unit segment	static+runtime	1	
+B1.1 a free routine gets no Subject at all	static+runtime	1	
+the routine is called, qualified by its unit	static+runtime	1	
+the parameters come from the stored signature	static+runtime	1	
+B1.3 no fabricated expected value is asserted	static+runtime	1	
+B1.3 the stub fails until a human writes it	static+runtime	1	
+B1.2 the generated unit compiles (dcc64, real DUnitX)	static+runtime	3	
+the method stub DOES declare a Subject of the real class	static+runtime	1	
+the method stub constructs and frees it	static+runtime	1	
+the method is called on the instance	static+runtime	1	
+both parameters are declared from the signature	static+runtime	1	
+the string return type is captured	static+runtime	1	
+no Actual variable for a procedure	static+runtime	1	
+the call is a bare statement	static+runtime	1	
+a stub was generated for the procedure	static	1	SKIP-ARM not printed in the seed run

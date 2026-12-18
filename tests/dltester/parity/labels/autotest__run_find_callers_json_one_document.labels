@@ -1,0 +1,11 @@
+precondition: index <*> exits 0	static+runtime	2	
+exit 0 with callers	static+runtime	1	
+ASSERT: stdout is ONE JSON document	static+runtime	1	
+ASSERT: the document is an array holding BOTH stores' callers	static+runtime	1	
+CONTROL: rows keep the full file_path	static+runtime	1	
+ASSERT: --context keeps ONE document, rows carry context	static+runtime	1	
+ASSERT: ONE total line for the whole answer	static+runtime	1	
+ASSERT: the total counts both stores	static+runtime	1	
+empty answer exits 1 (documented: an EMPTY answer, not an error)	static+runtime	1	
+ASSERT: --json with no hit prints [] -- a document, not nothing	static+runtime	1	
+CONTROL: --resolved --json already printed [] -- the two paths now agree	static+runtime	1	

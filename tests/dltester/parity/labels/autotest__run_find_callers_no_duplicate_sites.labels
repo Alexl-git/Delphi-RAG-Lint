@@ -1,0 +1,7 @@
+all three fixture lines located	static+runtime	1	
+CONTROL: the UNQUALIFIED call (line <*>) is still listed	static+runtime	1	
+CONTROL: the QUALIFIED call (line <*>) is still listed	static+runtime	1	
+the QUALIFIED call (line <*>) is listed EXACTLY ONCE	static+runtime	1	
+no file:line:col is printed more than once	static+runtime	1	
+POSITIVE CONTROL: the line with TWO real calls (line <*>) reports TWO rows	static+runtime	1	
+CONTROL: the store still holds BOTH refs at the qualified site (post-filter, not a store change)	static+runtime	1	

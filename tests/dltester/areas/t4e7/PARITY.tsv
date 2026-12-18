@@ -1,0 +1,29 @@
+autotest__run_fresh_findings	files.last_compiled_unix column exists	TDLT4e7FreshFindingsTest.TT4e7FreshFindingsCheck	exe	check-for-check
+autotest__run_fresh_findings	store-freshness self-test OK	TDLT4e7FreshFindingsTest.TT4e7FreshFindingsCheck	exe	check-for-check
+autotest__run_fresh_findings	refresh-findings exits 0/1 (ran)	TDLT4e7FreshFindingsTest.TT4e7FreshFindingsCheck	exe	check-for-check
+autotest__run_fresh_findings	refresh-findings JSON has a mode field	TDLT4e7FreshFindingsTest.TT4e7FreshFindingsCheck	exe	check-for-check
+autotest__run_fresh_findings	compile ran and produced a finding (dcc64 reachable)	TDLT4e7FreshFindingsTest.TT4e7FreshFindingsCheck	exe	check-for-check
+autotest__run_fresh_findings	H2219 stored for the unused private method	TDLT4e7FreshFindingsTest.TT4e7FreshFindingsCheck	exe	check-for-check
+autotest__run_fresh_findings	refresh-findings second run is a noop (nothing stale)	TDLT4e7FreshFindingsTest.TT4e7FreshFindingsCheck	exe	check-for-check
+autotest__run_fresh_findings	1 stale -> incremental mode	TDLT4e7FreshFindingsTest.TT4e7FreshFindingsCheck	exe	check-for-check
+autotest__run_fresh_findings	0 stale after incremental -> noop mode	TDLT4e7FreshFindingsTest.TT4e7FreshFindingsCheck	exe	check-for-check
+autotest__run_generate_test_stub_guard	fixture indexed into a scratch DB	TDLT4e7GenerateTestStubGuardTest.TT4e7GenerateTestStubGuardCheck	exe	check-for-check
+autotest__run_generate_test_stub_guard	a stub was generated	TDLT4e7GenerateTestStubGuardTest.TT4e7GenerateTestStubGuardCheck	exe	check-for-check
+autotest__run_generate_test_stub_guard	B1.2 the output is a whole UNIT, not a fragment	TDLT4e7GenerateTestStubGuardTest.TT4e7GenerateTestStubGuardCheck	exe	check-for-check
+autotest__run_generate_test_stub_guard	B1.1 no variable is declared of the unit segment "Api"	TDLT4e7GenerateTestStubGuardTest.TT4e7GenerateTestStubGuardCheck	exe	check-for-check
+autotest__run_generate_test_stub_guard	B1.1 nothing is constructed from a unit segment	TDLT4e7GenerateTestStubGuardTest.TT4e7GenerateTestStubGuardCheck	exe	check-for-check
+autotest__run_generate_test_stub_guard	B1.1 the fixture class is not named after a unit segment	TDLT4e7GenerateTestStubGuardTest.TT4e7GenerateTestStubGuardCheck	exe	check-for-check
+autotest__run_generate_test_stub_guard	B1.1 a free routine gets no Subject at all	TDLT4e7GenerateTestStubGuardTest.TT4e7GenerateTestStubGuardCheck	exe	check-for-check
+autotest__run_generate_test_stub_guard	the routine is called, qualified by its unit	TDLT4e7GenerateTestStubGuardTest.TT4e7GenerateTestStubGuardCheck	exe	check-for-check
+autotest__run_generate_test_stub_guard	the parameters come from the stored signature	TDLT4e7GenerateTestStubGuardTest.TT4e7GenerateTestStubGuardCheck	exe	check-for-check
+autotest__run_generate_test_stub_guard	B1.3 no fabricated expected value is asserted	TDLT4e7GenerateTestStubGuardTest.TT4e7GenerateTestStubGuardCheck	exe	check-for-check
+autotest__run_generate_test_stub_guard	B1.3 the stub fails until a human writes it	TDLT4e7GenerateTestStubGuardTest.TT4e7GenerateTestStubGuardCheck	exe	check-for-check
+autotest__run_generate_test_stub_guard	B1.2 the generated unit compiles (dcc64, real DUnitX)	TDLT4e7GenerateTestStubGuardTest.TT4e7GenerateTestStubGuardCheck	exe	check-for-check
+autotest__run_generate_test_stub_guard	the method stub DOES declare a Subject of the real class	TDLT4e7GenerateTestStubGuardTest.TT4e7GenerateTestStubGuardCheck	exe	check-for-check
+autotest__run_generate_test_stub_guard	the method stub constructs and frees it	TDLT4e7GenerateTestStubGuardTest.TT4e7GenerateTestStubGuardCheck	exe	check-for-check
+autotest__run_generate_test_stub_guard	the method is called on the instance	TDLT4e7GenerateTestStubGuardTest.TT4e7GenerateTestStubGuardCheck	exe	check-for-check
+autotest__run_generate_test_stub_guard	both parameters are declared from the signature	TDLT4e7GenerateTestStubGuardTest.TT4e7GenerateTestStubGuardCheck	exe	check-for-check
+autotest__run_generate_test_stub_guard	the string return type is captured	TDLT4e7GenerateTestStubGuardTest.TT4e7GenerateTestStubGuardCheck	exe	check-for-check
+autotest__run_generate_test_stub_guard	no Actual variable for a procedure	TDLT4e7GenerateTestStubGuardTest.TT4e7GenerateTestStubGuardCheck	exe	check-for-check
+autotest__run_generate_test_stub_guard	the call is a bare statement	TDLT4e7GenerateTestStubGuardTest.TT4e7GenerateTestStubGuardCheck	exe	check-for-check
+autotest__run_generate_test_stub_guard	a stub was generated for the procedure	TDLT4e7GenerateTestStubGuardTest.TT4e7GenerateTestStubGuardCheck	exe	skip-arm
