@@ -1,0 +1,47 @@
+GCache: target is a unit-variable with zero value nil	static+runtime	1	
+GCache: writers = create-into (callers CallA, CallB) + := nil + FreeAndNil (assign-nil, do not count)	static+runtime	1	
+GCache: uses = Assigned(GCache) guarded-test, GCache.Free judged (FreeAndNil arg is no use)	static+runtime	1	
+GCount: assign counts; DFM-bound handler names BOTH bindings in fired_by, callers 0	static+runtime	1	
+GCount (assign-nil twin): verdict not NEVER-SET, no blocker	static+runtime	1	
+GPtr := nil: assign-nil, does not count	static+runtime	1	
+GPtr: only nil writes -> not NEVER-SET, blocker nil-write-only	static+runtime	1	
+GPtr <> nil is a guarded-test use	static+runtime	1	
+GProc :=<newline> nil (procedural, right side on the next line): assign-nil	static+runtime	1	
+GProc = nil is a guarded-test use	static+runtime	1	
+GIntf (interface): := nil in Reset and in FormCreate (fired_by MainForm.OnCreate), neither counts	static+runtime	1	
+MainForm: Application.CreateForm(.., MainForm) in the program block is a var-arg writer	static+runtime	1	
+GNever: no writer -> NEVER-SET, no blocker, its read is a use	static+runtime	1	
+TEvgCfg.CInstances is a class-var, written in Init	static+runtime	1	
+TEvgCfg.FName is an instance-field with zero value '', written in Init	static+runtime	1	
+bare GAmb: exit 2, ambiguous, both candidates printed	static+runtime	1	
+qualified evgOther.GAmb resolves (control): initialization writer	static+runtime	1	
+--at on a use: target GCache, the ONE use judged	static+runtime	1	
+--at file:line with one variable on the line resolves without a column	static+runtime	1	
+--at on the declaration: every use is judged	static+runtime	1	
+--at line with three variables: exit 2, add the column, candidates	static+runtime	1	
+QName and a --at naming another variable: exit 2	static+runtime	1	
+--at on a file the index does not hold: exit 2	static+runtime	1	
+GFillTwice: two var-arg rows, one per call	static+runtime	1	
+GConst (control): const and value arguments write nothing -> NEVER-SET, two uses	static+runtime	1	
+GPlain: NEVER-SET, no blocker	static+runtime	1	
+GPlainTwin (+ Poke(@GPlainTwin)): address-of soft writer, MAY-BE-UNSET, blocker soft-writer	static+runtime	1	
+GWith: the unresolved write inside `with` is with-opaque, soft	static+runtime	1	
+GAbs: GAlias := 4 (GAlias absolute GAbs) is a soft writer; the absolute clause is no use	static+runtime	1	
+GAlias: an absolute overlay itself (limits absolute-overlay)	static+runtime	1	
+edtName: DFM component -> dfm-stream writer (counts), published, zero nil	static+runtime	1	
+FCount (published control): private field, not streamed -> NEVER-SET, not published	static+runtime	1	
+cross-check positive control: both lists have at least 5 variables	static+runtime	1	
+cross-check: read-never-assigned <=> NEVER-SET for every fixture unit variable	static+runtime	1	
+evgData.UseIt.L: exit 2, 'is a local variable'	runtime	1	
+TEvgCfg.Name: exit 2, 'is a property'	runtime	1	
+TEvgRec.RVal: exit 2, 'is a record field'	runtime	1	
+cEvgTyped: exit 2, 'is a constant'	runtime	1	
+NoSuchVar: exit 2, 'unknown target "NoSuchVar"'	runtime	1	
+GFill: one counting argument writer	runtime	1	
+GFill: the argument is no use	runtime	1	
+GOut: one counting argument writer	runtime	1	
+GOut: the argument is no use	runtime	1	
+GInc: one counting argument writer	runtime	1	
+GInc: the argument is no use	runtime	1	
+GDpr: one counting argument writer	runtime	1	
+GDpr: the argument is no use	runtime	1	

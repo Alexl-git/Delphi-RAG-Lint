@@ -1,0 +1,7 @@
+index <*> (exit 0)	static+runtime	6	
+<*>: <*> exact	static+runtime	20	
+<*>: exit <*>	static+runtime	20	
+<*>: byte-identical JSON on a second run	static+runtime	20	
+<*>: CLI check-init --json equals the driver	static+runtime	20	
+<*>: CLI exit equals the driver	static+runtime	20	
+comparator control: a flipped verdict is reported	static+runtime	1	

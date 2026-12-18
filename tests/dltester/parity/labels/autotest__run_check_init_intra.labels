@@ -1,0 +1,7 @@
+fixture indexes (exit 0)	static+runtime	1	
+driver exit 0	static+runtime	1	
+every routine found (defProc located)	static+runtime	1	
+vacuity control: every query located	static+runtime	1	
+positive control: --entry-done makes StraightNoDom q=T	static+runtime	1	
+comparator control: a flipped row is reported	static+runtime	1	
+truth table: 30 routines exact mismatches=0	runtime	1	

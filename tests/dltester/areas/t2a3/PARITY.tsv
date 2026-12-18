@@ -91,3 +91,154 @@ autotest__run_check_init_verdicts	positive control: <*>:<*> is MAY-BE-UNSET with
 autotest__run_check_init_verdicts	twin: init-order-hazard is silent on solve-initorder-swapped	TDLT2a3CheckInitVerdictsTest.TwinSwappedIsSilent	exe	check-for-check
 autotest__run_check_init_verdicts	comparator control: a flipped verdict is reported	TDLT2a3CheckInitVerdictsTest.ControlComparatorReportsFlip	exe	check-for-check
 autotest__run_check_init_verdicts	<*>	TDLT2a3CheckInitVerdictsTest.FixtureIndexed	exe	skip-arm
+autotest__run_butterfly	index exits 0	TDLT2a3ButterflyTest.IndexExitsZero	exe	check-for-check
+autotest__run_butterfly	butterfly --format json exits 0	TDLT2a3ButterflyTest.JsonExitsZero	exe	check-for-check
+autotest__run_butterfly	butterfly --format json parses as JSON	TDLT2a3ButterflyTest.JsonParses	exe	check-for-check
+autotest__run_butterfly	schema is butterfly/1	TDLT2a3ButterflyTest.SchemaIsButterfly1	exe	check-for-check
+autotest__run_butterfly	qname matches root	TDLT2a3ButterflyTest.QnameMatchesRoot	exe	check-for-check
+autotest__run_butterfly	has callers section	TDLT2a3ButterflyTest.HasCallersSection	exe	check-for-check
+autotest__run_butterfly	has callees section	TDLT2a3ButterflyTest.HasCalleesSection	exe	check-for-check
+autotest__run_butterfly	callers.root present	TDLT2a3ButterflyTest.CallersRootPresent	exe	check-for-check
+autotest__run_butterfly	callers.root has >=1 caller node	TDLT2a3ButterflyTest.CallersRootHasCaller	exe	check-for-check
+autotest__run_butterfly	callees.root present	TDLT2a3ButterflyTest.CalleesRootPresent	exe	check-for-check
+autotest__run_butterfly	callees.root has >=1 callee node	TDLT2a3ButterflyTest.CalleesRootHasCallee	exe	check-for-check
+autotest__run_butterfly	butterfly --format dot exits 0	TDLT2a3ButterflyTest.DotExitsZero	exe	check-for-check
+autotest__run_butterfly	dot contains digraph	TDLT2a3ButterflyTest.DotHasDigraph	exe	check-for-check
+autotest__run_butterfly	dot contains root qname	TDLT2a3ButterflyTest.DotHasRoot	exe	check-for-check
+autotest__run_butterfly	dot contains caller->root edge (Top -> Middle)	TDLT2a3ButterflyTest.DotCallerEdge	exe	check-for-check
+autotest__run_butterfly	dot contains root->callee edge (Middle -> Bottom)	TDLT2a3ButterflyTest.DotCalleeEdge	exe	check-for-check
+autotest__run_butterfly	butterfly --format mermaid exits 0	TDLT2a3ButterflyTest.MermaidExitsZero	exe	check-for-check
+autotest__run_butterfly	mermaid contains graph LR	TDLT2a3ButterflyTest.MermaidGraphLr	exe	check-for-check
+autotest__run_butterfly	mermaid contains caller->root edge (Top --> Middle)	TDLT2a3ButterflyTest.MermaidCallerEdge	exe	check-for-check
+autotest__run_butterfly	mermaid contains root->callee edge (Middle --> Bottom)	TDLT2a3ButterflyTest.MermaidCalleeEdge	exe	check-for-check
+autotest__run_butterfly	bogus --qname exits 1	TDLT2a3ButterflyTest.BogusQnameExitsOne	exe	check-for-check
+autotest__run_callee_graph_outputs	seed: index	TDLT2a3CalleeGraphOutputsTest.SeedIndexExitsZero	exe	check-for-check
+autotest__run_callee_graph_outputs	1. callees dot: "Drive" -> "StepA", never the reverse	TDLT2a3CalleeGraphOutputsTest.CalleesDotOrientation	exe	check-for-check
+autotest__run_callee_graph_outputs	2. callees mermaid: Drive --> StepB, never the reverse	TDLT2a3CalleeGraphOutputsTest.CalleesMermaidOrientation	exe	check-for-check
+autotest__run_callee_graph_outputs	3. CONTROL: callers dot keeps "Drive" -> "StepA"	TDLT2a3CalleeGraphOutputsTest.CallersDotKeepsOrientation	exe	check-for-check
+autotest__run_callee_graph_outputs	4. callgraph --format dot exits 2 and names reverse-calltree	TDLT2a3CalleeGraphOutputsTest.CallgraphDotRefused	exe	check-for-check
+autotest__run_callee_graph_outputs	5. callgraph --format json prints JSON naming the root	TDLT2a3CalleeGraphOutputsTest.CallgraphJsonPrintsJson	exe	check-for-check
+autotest__run_callee_graph_outputs	6. CONTROL: default and --format text print the same tree	TDLT2a3CalleeGraphOutputsTest.CallgraphDefaultEqualsText	exe	check-for-check
+autotest__run_callee_graph_outputs	7. CONTROL: find-callees lists both callees	TDLT2a3CalleeGraphOutputsTest.FindCalleesListsBoth	exe	check-for-check
+autotest__run_callee_graph_outputs	8. --help: find-callees says per call site and names callgraph --depth 1	TDLT2a3CalleeGraphOutputsTest.HelpSaysPerCallSite	exe	check-for-check
+autotest__run_callee_graph_outputs	9. README: find-callees row says per call site and names callgraph	TDLT2a3CalleeGraphOutputsTest.ReadmeSaysPerCallSite	exe	check-for-check
+autotest__run_callee_graph_outputs	10. AI-USAGE: find-callees row says per call SITE and names callgraph	TDLT2a3CalleeGraphOutputsTest.AiUsageSaysPerCallSite	exe	check-for-check
+autotest__run_calls_pass_no_savepoint_guard	N1 positive control: an incremental index prints the nesting line, level 1	TDLT2a3CallsPassNoSavepointTest.N1IncrementalNestingOne	exe	check-for-check
+autotest__run_calls_pass_no_savepoint_guard	N2 --resolve-only: the calls pass is the outermost transaction, not a SAVEPOINT	TDLT2a3CallsPassNoSavepointTest.N2ResolveOnlyNestingOne	exe	check-for-check
+autotest__run_calls_pass_no_savepoint_guard	N3 --resolve-only ends 0 with the same rows	TDLT2a3CallsPassNoSavepointTest.N3ResolveOnlySameRows	exe	check-for-check
+autotest__run_calls_pass_no_savepoint_guard	N4 the first index of a new DB: the calls pass is the outermost transaction	TDLT2a3CallsPassNoSavepointTest.N4FirstIndexNestingOne	exe	check-for-check
+autotest__run_cap_reporting	V fixture index was built	TDLT2a3CapReportingTest.FixtureIndexBuilt	exe	check-for-check
+autotest__run_cap_reporting	T1 context header says `3 of 7`	TDLT2a3CapReportingTest.ContextHeaderThreeOfSeven	exe	check-for-check
+autotest__run_cap_reporting	T1b context prints the omitted note with the rerun hint	TDLT2a3CapReportingTest.ContextOmittedNote	exe	check-for-check
+autotest__run_cap_reporting	T1c context --format json: omitted = 4	TDLT2a3CapReportingTest.ContextJsonOmitted	exe	check-for-check
+autotest__run_cap_reporting	T1d context --format json: cap = 3 (and caller_count stays 3)	TDLT2a3CapReportingTest.ContextJsonCap	exe	check-for-check
+autotest__run_cap_reporting	P1 POSITIVE CONTROL: --max-callers 50 prints `Callers (7)` and no omitted line	TDLT2a3CapReportingTest.ControlContextCapNotReached	exe	check-for-check
+autotest__run_cap_reporting	P1b POSITIVE CONTROL: JSON omitted = 0, cap = 50	TDLT2a3CapReportingTest.ControlContextJsonNotReached	exe	check-for-check
+autotest__run_cap_reporting	V the phrase has more than 2 hits (got <*>)	TDLT2a3CapReportingTest.PhraseHasManyHits	exe	check-for-check
+autotest__run_cap_reporting	T2 query --text --limit 2 prints an omitted note	TDLT2a3CapReportingTest.QueryTextOmittedNote	exe	check-for-check
+autotest__run_cap_reporting	T2b exit code is unchanged by the cap	TDLT2a3CapReportingTest.QueryTextExitUnchanged	exe	check-for-check
+autotest__run_cap_reporting	T2c POSITIVE CONTROL: --limit 50 prints no omitted line	TDLT2a3CapReportingTest.ControlQueryTextNoNote	exe	check-for-check
+autotest__run_cap_reporting	T3 query --text --json stdout stays a parseable array of 2	TDLT2a3CapReportingTest.QueryTextJsonBareArray	exe	check-for-check
+autotest__run_cap_reporting	T3b the note goes to stderr under --json	TDLT2a3CapReportingTest.QueryTextJsonNoteOnStderr	exe	check-for-check
+autotest__run_cap_reporting	T4 top --limit 1 prints an omitted note	TDLT2a3CapReportingTest.TopOmittedNote	exe	check-for-check
+autotest__run_cap_reporting	T4b top --limit 1 prints exactly one data row	TDLT2a3CapReportingTest.TopOneDataRow	exe	check-for-check
+autotest__run_cap_reporting	T4c POSITIVE CONTROL: top --limit 500 prints no omitted line	TDLT2a3CapReportingTest.ControlTopNoNote	exe	check-for-check
+autotest__run_case_dataflow	lint emitted parseable JSON	TDLT2a3CaseDataflowTest.Case1JsonParses	exe	check-for-check
+autotest__run_case_dataflow	no function-result-not-set when the else arm assigns Result	TDLT2a3CaseDataflowTest.Case1ElseAssignsResultSilent	exe	check-for-check
+autotest__run_case_dataflow	function-result-not-set STILL fires without an else arm	TDLT2a3CaseDataflowTest.Case2NoElseStillFires	exe	check-for-check
+autotest__run_case_dataflow	no write-only-local for a variable read by the selector	TDLT2a3CaseDataflowTest.Case3SelectorReadSilent	exe	check-for-check
+autotest__run_case_dataflow	no write-only-local for a variable read only in the else body	TDLT2a3CaseDataflowTest.Case4ElseBodyReadSilent	exe	check-for-check
+autotest__run_case_dataflow	write-only-local STILL fires for a truly unread local	TDLT2a3CaseDataflowTest.Case5NeverReadStillFires	exe	check-for-check
+autotest__run_check_init_memberwrite	fixture indexed	TDLT2a3CheckInitMemberwriteTest.FixtureIndexed	exe	check-for-check
+autotest__run_check_init_memberwrite	<*> has a writer at mwData.pas:<*>	TDLT2a3CheckInitMemberwriteTest.HitsHasWriter	exe	check-for-check
+autotest__run_check_init_memberwrite	<*> member write is not a use	TDLT2a3CheckInitMemberwriteTest.HitsWriteIsNotUse	exe	check-for-check
+autotest__run_check_init_memberwrite	<*> is not NEVER-SET	TDLT2a3CheckInitMemberwriteTest.HitsNotNeverSet	exe	check-for-check
+autotest__run_check_init_memberwrite	<*> has a writer at mwData.pas:<*>	TDLT2a3CheckInitMemberwriteTest.UnitQHasWriter	exe	check-for-check
+autotest__run_check_init_memberwrite	<*> member write is not a use	TDLT2a3CheckInitMemberwriteTest.UnitQWriteIsNotUse	exe	check-for-check
+autotest__run_check_init_memberwrite	<*> is not NEVER-SET	TDLT2a3CheckInitMemberwriteTest.UnitQNotNeverSet	exe	check-for-check
+autotest__run_check_init_memberwrite	control: GNever answers NEVER-SET	TDLT2a3CheckInitMemberwriteTest.ControlNeverSetAlive	exe	check-for-check
+autotest__run_check_init_memberwrite	control: GNever has no writers	TDLT2a3CheckInitMemberwriteTest.ControlNoWriters	exe	check-for-check
+autotest__run_check_init_memberwrite	control: GNever has its use	TDLT2a3CheckInitMemberwriteTest.ControlHasUse	exe	check-for-check
+autotest__run_check_init_fields	index <*> (exit 0)	TDLT2a3CheckInitFieldsTest.FixtureIndexed	exe	check-for-check
+autotest__run_check_init_fields	<*>: <*> exact	TDLT2a3CheckInitFieldsTest.CaseExact	exe	check-for-check
+autotest__run_check_init_fields	<*>: exit <*>	TDLT2a3CheckInitFieldsTest.CaseExit	exe	check-for-check
+autotest__run_check_init_fields	<*>: byte-identical JSON on a second run	TDLT2a3CheckInitFieldsTest.CaseSecondRun	exe	check-for-check
+autotest__run_check_init_fields	<*>: CLI check-init --json equals the driver	TDLT2a3CheckInitFieldsTest.CaseCliJsonEqualsDriver	exe	check-for-check
+autotest__run_check_init_fields	<*>: CLI exit equals the driver	TDLT2a3CheckInitFieldsTest.CaseCliExitEqualsDriver	exe	check-for-check
+autotest__run_check_init_fields	comparator control: a flipped verdict is reported	TDLT2a3CheckInitFieldsTest.ControlComparatorReportsFlip	exe	check-for-check
+autotest__run_check_init_handlers_hook	build harness (log: C:\TEMP\claude\lanes\v170b\TESTCONVX\t\drag-lint-check-init-handlers-33272\build-harness.log)	TDLT2a3CheckInitHandlersTest.HarnessRan	exe	check-for-check
+autotest__run_check_init_handlers_hook	build driver (log: C:\TEMP\claude\lanes\v170b\TESTCONVX\t\drag-lint-check-init-handlers-33272\build-driver.log)	TDLT2a3CheckInitHandlersTest.DriverRan	exe	check-for-check
+autotest__run_check_init_handlers_hook	index handlers-order (exit 0) exit=0	TDLT2a3CheckInitHandlersTest.FixtureIndexed	exe	check-for-check
+autotest__run_check_init_handlers_hook	index handlers-pump (exit 0) exit=0	TDLT2a3CheckInitHandlersTest.FixtureIndexed	exe	check-for-check
+autotest__run_check_init_handlers_hook	index handlers-cond (exit 0) exit=0	TDLT2a3CheckInitHandlersTest.FixtureIndexed	exe	check-for-check
+autotest__run_check_init_handlers_hook	hoMain.TMainForm.btnGoClick: one program row rows=1	TDLT2a3CheckInitHandlersTest.ApiOneRow	exe	check-for-check
+autotest__run_check_init_handlers_hook	hoMain.TMainForm.btnGoClick: ordered=1 got ordered=1 why=[]	TDLT2a3CheckInitHandlersTest.ApiOrdered	exe	check-for-check
+autotest__run_check_init_handlers_hook	hoMain.TMainForm.btnGoClick: why empty why=[]	TDLT2a3CheckInitHandlersTest.ApiWhyEmpty	exe	check-for-check
+autotest__run_check_init_handlers_hook	hoMain.TMainForm.btnGoClick: fired_by MainForm.btnGo.OnClick order program=HandlersOrder ordered=1 handler=hoMain.TMainForm.btnGoClick class=TMainForm fired_by=MainForm.btnGo.OnClick create=15 run=17 why=	TDLT2a3CheckInitHandlersTest.ApiFiredBy	exe	check-for-check
+autotest__run_check_init_handlers_hook	hoMain.TMainForm.btnGoClick: create=15 run=17 order program=HandlersOrder ordered=1 handler=hoMain.TMainForm.btnGoClick class=TMainForm fired_by=MainForm.btnGo.OnClick create=15 run=17 why=	TDLT2a3CheckInitHandlersTest.ApiCreateRun	exe	check-for-check
+autotest__run_check_init_handlers_hook	hoMain.TMainForm.btnGoClick: relied text names handler, binding and heuristic relied=relies on handler order: hoMain.TMainForm.btnGoClick (fired by MainForm.btnGo.OnClick) runs only after the program-block prefix of HandlersOrder (Application.Run at HandlersOrder.dpr:17) -- name heuristic, OnCreate family excluded	TDLT2a3CheckInitHandlersTest.ApiRelied	exe	check-for-check
+autotest__run_check_init_handlers_hook	hoMain.TMainForm.FormCreate: one program row rows=1	TDLT2a3CheckInitHandlersTest.ApiOneRow	exe	check-for-check
+autotest__run_check_init_handlers_hook	hoMain.TMainForm.FormCreate: ordered=0 got ordered=0 why=[hoMain.TMainForm.FormCreate is bound to MainForm.OnCreate, which fires inside Application.CreateForm or outside the message loop (OnCreate family, excluded by name)]	TDLT2a3CheckInitHandlersTest.ApiOrdered	exe	check-for-check
+autotest__run_check_init_handlers_hook	hoMain.TMainForm.FormCreate: why like *OnCreate* why=[hoMain.TMainForm.FormCreate is bound to MainForm.OnCreate, which fires inside Application.CreateForm or outside the message loop (OnCreate family, excluded by name)]	TDLT2a3CheckInitHandlersTest.ApiWhyLike	exe	check-for-check
+autotest__run_check_init_handlers_hook	hoMain.TMainForm.DoShowWork: one program row rows=1	TDLT2a3CheckInitHandlersTest.ApiOneRow	exe	check-for-check
+autotest__run_check_init_handlers_hook	hoMain.TMainForm.DoShowWork: ordered=0 got ordered=0 why=[hoMain.TMainForm.DoShowWork is bound to MainForm.OnShow, which fires inside Application.CreateForm or outside the message loop (OnCreate family, excluded by name)]	TDLT2a3CheckInitHandlersTest.ApiOrdered	exe	check-for-check
+autotest__run_check_init_handlers_hook	hoMain.TMainForm.DoShowWork: why like *OnShow* why=[hoMain.TMainForm.DoShowWork is bound to MainForm.OnShow, which fires inside Application.CreateForm or outside the message loop (OnCreate family, excluded by name)]	TDLT2a3CheckInitHandlersTest.ApiWhyLike	exe	check-for-check
+autotest__run_check_init_handlers_hook	hoMain.TMainForm.btnCalledClick: one program row rows=1	TDLT2a3CheckInitHandlersTest.ApiOneRow	exe	check-for-check
+autotest__run_check_init_handlers_hook	hoMain.TMainForm.btnCalledClick: ordered=0 got ordered=0 why=[hoMain.TMainForm.btnCalledClick is referenced from code (3 site(s)): it can run outside the message loop]	TDLT2a3CheckInitHandlersTest.ApiOrdered	exe	check-for-check
+autotest__run_check_init_handlers_hook	hoMain.TMainForm.btnCalledClick: why like *referenced from code* why=[hoMain.TMainForm.btnCalledClick is referenced from code (3 site(s)): it can run outside the message loop]	TDLT2a3CheckInitHandlersTest.ApiWhyLike	exe	check-for-check
+autotest__run_check_init_handlers_hook	hoLater.TLaterForm.btnLaterClick: one program row rows=1	TDLT2a3CheckInitHandlersTest.ApiOneRow	exe	check-for-check
+autotest__run_check_init_handlers_hook	hoLater.TLaterForm.btnLaterClick: ordered=0 got ordered=0 why=[form class TLaterForm is not created by an unconditional Application.CreateForm before Application.Run in HandlersOrder (created at run time or conditionally: its handlers are unordered in 1.52)]	TDLT2a3CheckInitHandlersTest.ApiOrdered	exe	check-for-check
+autotest__run_check_init_handlers_hook	hoLater.TLaterForm.btnLaterClick: why like *TLaterForm is not created by an unconditional Application.CreateForm* why=[form class TLaterForm is not created by an unconditional Application.CreateForm before Application.Run in HandlersOrder (created at run time or conditionally: its handlers are unordered in 1.52)]	TDLT2a3CheckInitHandlersTest.ApiWhyLike	exe	check-for-check
+autotest__run_check_init_handlers_hook	hoMain.CallTheHandler: one program row rows=1	TDLT2a3CheckInitHandlersTest.ApiOneRow	exe	check-for-check
+autotest__run_check_init_handlers_hook	hoMain.CallTheHandler: ordered=0 got ordered=0 why=[hoMain.CallTheHandler has no DFM binding (not an event handler of a form)]	TDLT2a3CheckInitHandlersTest.ApiOrdered	exe	check-for-check
+autotest__run_check_init_handlers_hook	hoMain.CallTheHandler: why like *no DFM binding* why=[hoMain.CallTheHandler has no DFM binding (not an event handler of a form)]	TDLT2a3CheckInitHandlersTest.ApiWhyLike	exe	check-for-check
+autotest__run_check_init_handlers_hook	hpMain.TPumpForm.btnPumpClick: one program row rows=1	TDLT2a3CheckInitHandlersTest.ApiOneRow	exe	check-for-check
+autotest__run_check_init_handlers_hook	hpMain.TPumpForm.btnPumpClick: ordered=0 got ordered=0 why=[the program block of HandlersPump can run event handlers before Application.Run (ProcessMessages, line 15)]	TDLT2a3CheckInitHandlersTest.ApiOrdered	exe	check-for-check
+autotest__run_check_init_handlers_hook	hpMain.TPumpForm.btnPumpClick: why like *ProcessMessages* why=[the program block of HandlersPump can run event handlers before Application.Run (ProcessMessages, line 15)]	TDLT2a3CheckInitHandlersTest.ApiWhyLike	exe	check-for-check
+autotest__run_check_init_handlers_hook	hcForms.TBaseForm.btnBaseClick: one program row rows=1	TDLT2a3CheckInitHandlersTest.ApiOneRow	exe	check-for-check
+autotest__run_check_init_handlers_hook	hcForms.TBaseForm.btnBaseClick: ordered=1 got ordered=1 why=[]	TDLT2a3CheckInitHandlersTest.ApiOrdered	exe	check-for-check
+autotest__run_check_init_handlers_hook	hcForms.TBaseForm.btnBaseClick: why empty why=[]	TDLT2a3CheckInitHandlersTest.ApiWhyEmpty	exe	check-for-check
+autotest__run_check_init_handlers_hook	hcForms.TBaseForm.btnBaseClick: fired_by BaseForm.btnBase.OnClick order program=HandlersCond ordered=1 handler=hcForms.TBaseForm.btnBaseClick class=TBaseForm fired_by=BaseForm.btnBase.OnClick create=17 run=23 why=	TDLT2a3CheckInitHandlersTest.ApiFiredBy	exe	check-for-check
+autotest__run_check_init_handlers_hook	hcForms.TBaseForm.btnBaseClick: create=17 run=23 order program=HandlersCond ordered=1 handler=hcForms.TBaseForm.btnBaseClick class=TBaseForm fired_by=BaseForm.btnBase.OnClick create=17 run=23 why=	TDLT2a3CheckInitHandlersTest.ApiCreateRun	exe	check-for-check
+autotest__run_check_init_handlers_hook	hcForms.TBaseForm.btnBaseClick: relied text names handler, binding and heuristic relied=relies on handler order: hcForms.TBaseForm.btnBaseClick (fired by BaseForm.btnBase.OnClick) runs only after the program-block prefix of HandlersCond (Application.Run at HandlersCond.dpr:23) -- name heuristic, OnCreate family excluded	TDLT2a3CheckInitHandlersTest.ApiRelied	exe	check-for-check
+autotest__run_check_init_handlers_hook	hcCond.TCondForm.btnCondClick: one program row rows=1	TDLT2a3CheckInitHandlersTest.ApiOneRow	exe	check-for-check
+autotest__run_check_init_handlers_hook	hcCond.TCondForm.btnCondClick: ordered=0 got ordered=0 why=[form class TCondForm is not created by an unconditional Application.CreateForm before Application.Run in HandlersCond (created at run time or conditionally: its handlers are unordered in 1.52)]	TDLT2a3CheckInitHandlersTest.ApiOrdered	exe	check-for-check
+autotest__run_check_init_handlers_hook	hcCond.TCondForm.btnCondClick: why like *TCondForm is not created by an unconditional Application.CreateForm* why=[form class TCondForm is not created by an unconditional Application.CreateForm before Application.Run in HandlersCond (created at run time or conditionally: its handlers are unordered in 1.52)]	TDLT2a3CheckInitHandlersTest.ApiWhyLike	exe	check-for-check
+autotest__run_check_init_handlers_hook	positive control: the API orders some handlers and refuses others ordered=2 unordered=7	TDLT2a3CheckInitHandlersTest.ControlApiOrdersSomeRefusesOthers	exe	check-for-check
+autotest__run_check_init_handlers_hook	event ? unordered=1 event=? unordered=1	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers_hook	event AfterOpen unordered=1 event=AfterOpen unordered=1	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers_hook	event BeforeConnect unordered=1 event=BeforeConnect unordered=1	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers_hook	event OnActivate unordered=1 event=OnActivate unordered=1	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers_hook	event OnAfterScroll unordered=1 event=OnAfterScroll unordered=1	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers_hook	event OnChange unordered=0 event=OnChange unordered=0	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers_hook	event OnClick unordered=0 event=OnClick unordered=0	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers_hook	event OnCreate unordered=1 event=OnCreate unordered=1	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers_hook	event OnDblClick unordered=0 event=OnDblClick unordered=0	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers_hook	event OnExecute unordered=0 event=OnExecute unordered=0	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers_hook	event onshow unordered=1 event=onshow unordered=1	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers_hook	event OnTimer unordered=1 event=OnTimer unordered=1	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers_hook	name btnGoClick unordered=0 name=btnGoClick unordered=0	TDLT2a3CheckInitHandlersTest.NameUnordered	exe	check-for-check
+autotest__run_check_init_handlers_hook	name DataModuleCreate unordered=1 name=DataModuleCreate unordered=1	TDLT2a3CheckInitHandlersTest.NameUnordered	exe	check-for-check
+autotest__run_check_init_handlers_hook	name FormClose unordered=0 name=FormClose unordered=0	TDLT2a3CheckInitHandlersTest.NameUnordered	exe	check-for-check
+autotest__run_check_init_handlers_hook	name FormCreate unordered=1 name=FormCreate unordered=1	TDLT2a3CheckInitHandlersTest.NameUnordered	exe	check-for-check
+autotest__run_check_init_handlers_hook	name formshow unordered=1 name=formshow unordered=1	TDLT2a3CheckInitHandlersTest.NameUnordered	exe	check-for-check
+autotest__run_check_init_handlers_hook	button handler after prefix write: hoData.GCfg exact mismatches=0	TDLT2a3CheckInitHandlersTest.VerdictExact	exe	check-for-check
+autotest__run_check_init_handlers_hook	button handler after prefix write: exit 1 exit=1	TDLT2a3CheckInitHandlersTest.VerdictExit	exe	check-for-check
+autotest__run_check_init_handlers_hook	button handler after prefix write: answer reasons carry relied-on-handler-order [relied-on-handler-order]	TDLT2a3CheckInitHandlersTest.VerdictReasonsCarry	exe	check-for-check
+autotest__run_check_init_handlers_hook	prefix lacks the write: hoData.GLate exact mismatches=0	TDLT2a3CheckInitHandlersTest.VerdictExact	exe	check-for-check
+autotest__run_check_init_handlers_hook	prefix lacks the write: exit 1 exit=1	TDLT2a3CheckInitHandlersTest.VerdictExit	exe	check-for-check
+autotest__run_check_init_handlers_hook	prefix lacks the write: answer reasons carry relied-on-handler-order [relied-on-handler-order]	TDLT2a3CheckInitHandlersTest.VerdictReasonsCarry	exe	check-for-check
+autotest__run_check_init_handlers_hook	pump in prefix: hpData.GPump exact mismatches=0	TDLT2a3CheckInitHandlersTest.VerdictExact	exe	check-for-check
+autotest__run_check_init_handlers_hook	pump in prefix: exit 1 exit=1	TDLT2a3CheckInitHandlersTest.VerdictExit	exe	check-for-check
+autotest__run_check_init_handlers_hook	conditional CreateForm: hcData.GCond exact mismatches=0	TDLT2a3CheckInitHandlersTest.VerdictExact	exe	check-for-check
+autotest__run_check_init_handlers_hook	conditional CreateForm: exit 1 exit=1	TDLT2a3CheckInitHandlersTest.VerdictExit	exe	check-for-check
+autotest__run_check_init_handlers_hook	conditional CreateForm: answer reasons carry relied-on-handler-order [relied-on-handler-order]	TDLT2a3CheckInitHandlersTest.VerdictReasonsCarry	exe	check-for-check
+autotest__run_check_init_handlers_hook	positive control: some handler uses are SET, some MAY set=2 may=7	TDLT2a3CheckInitHandlersTest.ControlSomeSetSomeMay	exe	check-for-check
+autotest__run_check_init_handlers_hook	comparator control: a flipped verdict is reported mismatches=1	TDLT2a3CheckInitHandlersTest.ControlComparatorReportsFlip	exe	check-for-check
+autotest__run_check_init_intra	fixture indexes (exit 0)	TDLT2a3CheckInitIntraTest.FixtureIndexes	exe	check-for-check
+autotest__run_check_init_intra	driver exit 0	TDLT2a3CheckInitIntraTest.DriverCompletes	exe	check-for-check
+autotest__run_check_init_intra	truth table: 30 routines exact mismatches=0	TDLT2a3CheckInitIntraTest.TruthTableExact	exe	check-for-check
+autotest__run_check_init_intra	every routine found (defProc located)	TDLT2a3CheckInitIntraTest.EveryRoutineFound	exe	check-for-check
+autotest__run_check_init_intra	vacuity control: every query located	TDLT2a3CheckInitIntraTest.ControlEveryQueryLocated	exe	check-for-check
+autotest__run_check_init_intra	positive control: --entry-done makes StraightNoDom q=T	TDLT2a3CheckInitIntraTest.ControlEntryDoneMakesQueryTrue	exe	check-for-check
+autotest__run_check_init_intra	comparator control: a flipped row is reported	TDLT2a3CheckInitIntraTest.ControlComparatorReportsFlip	exe	check-for-check

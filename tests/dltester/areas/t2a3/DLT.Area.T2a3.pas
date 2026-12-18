@@ -14,6 +14,7 @@ uses
   DLT.T2a3.CapReporting,  // dl:ok unused-unit-in-uses@b93e -- REVIEWED 2026-12-03 DTEST2a: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2a3.CaseDataflow,  // dl:ok unused-unit-in-uses@3b8e -- REVIEWED 2026-12-03 DTEST2a: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2a3.CheckInitFields,  // dl:ok unused-unit-in-uses@aa33 -- REVIEWED 2026-12-03 DTEST2a: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.T2a3.CheckInitHandlers,  // dl:ok unused-unit-in-uses@c2ae -- REVIEWED 2026-12-18 TESTCONVX: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2a3.CheckInitIntra,  // dl:ok unused-unit-in-uses@5573 -- REVIEWED 2026-12-03 DTEST2a: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2a3.CheckInitMemberwrite,  // dl:ok unused-unit-in-uses@b570 -- REVIEWED 2026-12-03 DTEST2a: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2a3.CheckInitReceiver,  // dl:ok unused-unit-in-uses@6e9e -- REVIEWED 2026-12-03 DTEST2a: area manifest: linked for the unit's initialization (DUnitX fixture registration)

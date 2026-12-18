@@ -1,6 +1,6 @@
 unit DLT.T2a3.HbDriver;
 
-/// <summary>Builds and runs a happens-before test driver (RecvDriver / SolveDriver, tests\fixtures\happens-before\*-driver)
+/// <summary>Happens-before driver kit of the t2a3 check-init twins. TDLHbDriver builds and runs a test driver (RecvDriver / SolveDriver, tests\fixtures\happens-before\*-driver)
 /// for the t2a3 check-init twins: the compiled program calls the query unit directly and prints the same JSON the verb
 /// `check-init --json` prints, so a twin can compare the in-process answer with the CLI answer.</summary>
 /// <remarks>Twin kit of tests\autotest\run_check_init_receiver.ps1 and run_check_init_verdicts.ps1 (driver mode): the same
@@ -51,11 +51,29 @@ type
     property Note: string read FNote;
   end;
 
+  /// <summary>In-process port of tests\fixtures\happens-before\solve-driver\SolveDriver.dpr: the same call the compiled driver
+  /// makes (CheckInit, HbAnswerJson, HbExitCode) with budget.ms zeroed (--stable).</summary>
+  /// <remarks>Not thread-safe (clears the shared parse cache after each call).</remarks>
+  TDLHbInProc = class
+  public
+    /// <summary>Asks the solver exactly as SolveDriver --db D --target T [--max-routines N] --stable does.</summary>
+    /// <param name="pDb">Project database of the staged fixture.</param>
+    /// <param name="pTarget">Target QName.</param>
+    /// <param name="pMax">--max-routines value, 0 = not passed.</param>
+    /// <param name="pCode">Out: HbExitCode of the answer (0 SET, 1 otherwise).</param>
+    /// <returns>The answer JSON, trimmed.</returns>
+    /// <remarks>An unknown or ambiguous target raises EHbUsage out of CheckInit, as the compiled driver's exit 2.</remarks>
+    class function Answer(const pDb, pTarget: string; pMax: Integer; out pCode: Integer): string;
+  end;
 implementation
 
 uses
   System.IOUtils,
   System.RegularExpressions,
+  DRagLint.Diagnostics.ParseCache,
+  DRagLint.Query.HappensBefore,
+  DRagLint.Query.HappensBefore.Render,
+  DRagLint.Query.HappensBefore.Types,
   DLT.Paths,
   DLT.Process;
 
@@ -131,6 +149,21 @@ end;
 class function TDLHbDriver.Unix(const pText: string): string;
 begin
   Result:= pText.Replace(#13#10, #10);
+end;
+
+class function TDLHbInProc.Answer(const pDb, pTarget: string; pMax: Integer; out pCode: Integer): string;
+begin
+  var Opts: THbOptions:= Default(THbOptions);
+  if pMax > 0 then
+    Opts.MaxRoutines:= pMax;
+  try
+    var A:= CheckInit(pDb, pTarget, '', Opts);
+    A.Budget.Ms:= 0;
+    Result:= HbAnswerJson(A).Trim;
+    pCode:= HbExitCode(A);
+  finally
+    TAstParseCache.Clear;
+  end;
 end;
 
 end.

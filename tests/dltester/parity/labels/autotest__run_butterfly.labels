@@ -1,0 +1,21 @@
+index exits 0	static+runtime	1	
+butterfly --format json exits 0	static+runtime	1	
+butterfly --format json parses as JSON	static+runtime	1	
+schema is butterfly/1	static+runtime	1	
+qname matches root	static+runtime	1	
+has callers section	static+runtime	1	
+has callees section	static+runtime	1	
+callers.root present	static+runtime	1	
+callers.root has >=1 caller node	static+runtime	1	
+callees.root present	static+runtime	1	
+callees.root has >=1 callee node	static+runtime	1	
+butterfly --format dot exits 0	static+runtime	1	
+dot contains digraph	static+runtime	1	
+dot contains root qname	static+runtime	1	
+dot contains caller->root edge (Top -> Middle)	static+runtime	1	
+dot contains root->callee edge (Middle -> Bottom)	static+runtime	1	
+butterfly --format mermaid exits 0	static+runtime	1	
+mermaid contains graph LR	static+runtime	1	
+mermaid contains caller->root edge (Top --> Middle)	static+runtime	1	
+mermaid contains root->callee edge (Middle --> Bottom)	static+runtime	1	
+bogus --qname exits 1	static+runtime	1	

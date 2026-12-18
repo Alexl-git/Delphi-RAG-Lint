@@ -4,7 +4,7 @@ unit DLT.T2a3.CheckInitIntra;
 /// IntraShapes fixture the exact truth row exit=&lt;T|F&gt; skipped=&lt;T|F&gt; q=&lt;one letter per query site&gt; (T / F, suffix c
 /// for a site inside an anonymous-method body); controls: --entry-done turns StraightNoDom's query T, every query is
 /// located (vacuity), and a table with one flipped letter is reported.</summary>
-/// <remarks>Twin of tests\autotest\run_check_init_intra.ps1 (30 truth rows + 6 checks -> 36 tests). The runner compiled
+/// <remarks>Twin of tests\autotest\run_check_init_intra.ps1 (7 checks -> 7 tests; the 30 truth rows are one check, as in the runner: its message names every wrong row). The runner compiled
 /// tests\fixtures\happens-before\intra-driver\IntraDriver.dpr with dcc64; the twin runs the driver's logic in-process
 /// (DRagLint.Query.HappensBefore.Intra.SolveRoutine with the {M} / {Q} marker sites) against the same fixture.
 /// Category t2a3.</remarks>
@@ -16,7 +16,7 @@ uses
 
 type
   /// <summary>run_check_init_intra.ps1 twin.</summary>
-  [TestFixture]  // dl:ok high-response@1eca -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
+  [TestFixture]
   [Category('t2a3')]
   TDLT2a3CheckInitIntraTest = class
   strict private
@@ -30,6 +30,7 @@ type
     FUnlocated: string;
     FLocatedCount: Integer;
     FEntryDone: Boolean;
+    FSolveError: string;
     function Solve(const pOnly: string; pEntryDone: Boolean; out pNames, pRows: TArray<string>; out pFound: TArray<Boolean>;
       out pUnlocated: string; out pLocated: Integer): Integer;
     function ActualOf(const pName: string): string;
@@ -41,42 +42,10 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>The fixture indexes with exit 0.</summary>
     [Test] procedure FixtureIndexes;
-    /// <summary>The truth row of one routine is exact.</summary>
-    /// <param name="pIndex">Index into the truth table.</param>
-    [Test]
-    [TestCase('StraightDom', '0')]
-    [TestCase('StraightNoDom', '1')]
-    [TestCase('IfElseDom', '2')]
-    [TestCase('IfNoElseNoDom', '3')]
-    [TestCase('CaseElseDom', '4')]
-    [TestCase('CaseNoElseNoDom', '5')]
-    [TestCase('WhileDom', '6')]
-    [TestCase('WhileNoDom', '7')]
-    [TestCase('RepeatDom', '8')]
-    [TestCase('RepeatNoDom', '9')]
-    [TestCase('ForLiteralDom', '10')]
-    [TestCase('ForNoDom', '11')]
-    [TestCase('TryFinallyAfterDom', '12')]
-    [TestCase('TryFinallyInFinallyNoDom', '13')]
-    [TestCase('TryFinallyInFinallyDom', '14')]
-    [TestCase('TryExceptAfterNoDom', '15')]
-    [TestCase('TryExceptAfterDom', '16')]
-    [TestCase('TryExceptInHandlerNoDom', '17')]
-    [TestCase('TryExceptInHandlerDom', '18')]
-    [TestCase('ExitBeforeMark', '19')]
-    [TestCase('RaiseBeforeMark', '20')]
-    [TestCase('AnonMarkInside', '21')]
-    [TestCase('AnonMarkOutside', '22')]
-    [TestCase('GotoRoutine', '23')]
-    [TestCase('ShortCircuitNoDom', '24')]
-    [TestCase('ShortCircuitDom', '25')]
-    [TestCase('TernaryNoDom', '26')]
-    [TestCase('TernaryCondDom', '27')]
-    [TestCase('WithOpaqueNoDom', '28')]
-    [TestCase('SameItemNoDom', '29')]
-    procedure TruthRow(pIndex: Integer);
-    /// <summary>No routine outside the truth table was solved.</summary>
-    [Test] procedure NoUnlistedRoutines;
+    /// <summary>The driver (the in-process solve of every marked routine) completed without an exception.</summary>
+    [Test] procedure DriverCompletes;
+    /// <summary>Truth table: every routine's row is exact and no routine outside the table was solved.</summary>
+    [Test] procedure TruthTableExact;
     /// <summary>Every routine is found (its definition located).</summary>
     [Test] procedure EveryRoutineFound;
     /// <summary>Vacuity control: every query site is located (a refused CFG excepted).</summary>
@@ -249,7 +218,13 @@ begin
   FDb:= TPath.Combine(FWork, 'intra.sqlite');
   TT2a3.Verb(['index', Fix, '--db', FDb], FWork, FIndexCode);
   var Located: Integer;
-  Solve('', False, FRoutines, FActual, FFound, FUnlocated, Located);
+  FSolveError:= '';
+  try
+    Solve('', False, FRoutines, FActual, FFound, FUnlocated, Located);
+  except  // dl:ok try-except-swallowed@adab -- REVIEWED 2026-12-18 TESTCONVX: not swallowed: the exception text is stored and the test that follows asserts it is empty
+    on E: Exception do
+      FSolveError:= E.ClassName + ': ' + E.Message;
+  end;
   FLocatedCount:= Located;
   var Names, Rows: TArray<string>;
   var Found: TArray<Boolean>;
@@ -268,26 +243,27 @@ begin
   Assert.AreEqual(0, FIndexCode, 'index exit');
 end;
 
-procedure TDLT2a3CheckInitIntraTest.TruthRow(pIndex: Integer);
+procedure TDLT2a3CheckInitIntraTest.DriverCompletes;
 begin
-  if not InRange(pIndex, 0, High(TRUTH)) then
-    raise ERangeError.Create('truth row index');
-  Assert.AreEqual('', string.Join(' ;; ', Mismatches([TRUTH[pIndex]])), 'truth row');
+  Assert.AreEqual('', FSolveError, 'the in-process solve raised');
 end;
 
-procedure TDLT2a3CheckInitIntraTest.NoUnlistedRoutines;
+procedure TDLT2a3CheckInitIntraTest.TruthTableExact;
 begin
-  var Extra: string:= '';
+  var All: TArray<string>:= nil;
+  for var T: string in TRUTH do
+    All:= All + [T];
+  var Bad: TArray<string>:= Mismatches(All);
   for var R: string in FRoutines do
   begin
     var Listed: Boolean:= False;
     for var T: string in TRUTH do
       Listed:= Listed or T.StartsWith(R + '|');
     if not Listed then
-      Extra:= Extra + R + ',';
+      Bad:= Bad + ['unlisted routine ' + R];
   end;
-  Assert.AreEqual('', Extra, 'routines not in the truth table');
   Assert.AreEqual<Integer>(Length(TRUTH), Length(FRoutines), 'solved routine count');
+  Assert.AreEqual('', string.Join(' ;; ', Bad), 'truth table: ' + Length(TRUTH).ToString + ' routines exact');
 end;
 
 procedure TDLT2a3CheckInitIntraTest.EveryRoutineFound;

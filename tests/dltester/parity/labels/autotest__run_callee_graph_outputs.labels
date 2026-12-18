@@ -1,0 +1,11 @@
+seed: index	static+runtime	1	
+1. callees dot: "Drive" -> "StepA", never the reverse	static+runtime	1	
+2. callees mermaid: Drive --> StepB, never the reverse	static+runtime	1	
+3. CONTROL: callers dot keeps "Drive" -> "StepA"	static+runtime	1	
+4. callgraph --format dot exits 2 and names reverse-calltree	static+runtime	1	
+5. callgraph --format json prints JSON naming the root	static+runtime	1	
+6. CONTROL: default and --format text print the same tree	static+runtime	1	
+7. CONTROL: find-callees lists both callees	static+runtime	1	
+8. --help: find-callees says per call site and names callgraph --depth 1	static+runtime	1	
+9. README: find-callees row says per call site and names callgraph	static+runtime	1	
+10. AI-USAGE: find-callees row says per call SITE and names callgraph	static+runtime	1	

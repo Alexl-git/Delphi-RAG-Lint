@@ -6,8 +6,8 @@ unit DLT.T4e6.CheckInitEvents;
 /// read-never-assigned &lt;=&gt; NEVER-SET.</summary>
 /// <remarks>FIXDCC: the engine part (index, sql, lint) is compile-free; the harness compile goes through TT4e6.GatedBat (one TT4eDcc
 /// slot) in a TT4e6Fx scratch tree laid out like the repo (the dpr names its unit with a relative "in" path four levels up).
-/// The runner exits 2 without a Check when the harness does not compile: that is the extra first test here. Loops over fixed case
-/// lists expand to one test per case. 47 checks + the compile exit -> 48 tests. Category t4e6.</remarks>
+/// The runner exits 2 without a Check when the harness does not compile: here every check then reports not reached. Loops over
+/// fixed case lists expand to one test per case. 47 checks -> 47 tests. Category t4e6.</remarks>
 
 interface
 
@@ -56,7 +56,6 @@ const
   EXIT_USAGE = 2;
   MIN_CROSS = 5;
   LOG_LINES = 8;
-  COMPILES = 'HbEventsHarness.dpr compiles (runner exit 2 otherwise)';
   ERR_CASES: array[0..4, 0..1] of string = (('evgData.UseIt.L', 'is a local variable'), ('TEvgCfg.Name', 'is a property'),
     ('TEvgRec.RVal', 'is a record field'), ('cEvgTyped', 'is a constant'), ('NoSuchVar', 'unknown target "NoSuchVar"'));
   ARG_CASES: array[0..3, 0..1] of string = (('GFill', 'evaData.pas:42:8|evaData.Run|var-arg|true|true||1|evArgs'),
@@ -91,7 +90,7 @@ end;
 
 function BuildIds: TArray<string>;
 begin
-  Result:= [COMPILES,
+  Result:= [
     'GCache: target is a unit-variable with zero value nil',
     'GCache: writers = create-into (callers CallA, CallB) + := nil + FreeAndNil (assign-nil, do not count)',
     'GCache: uses = Assigned(GCache) guarded-test, GCache.Free judged (FreeAndNil arg is no use)',
@@ -243,10 +242,10 @@ begin
     var B: TDLProcResult:= TT4e6.GatedBat(Fx.Work, ['cd /d "' + Fx.P('repo\' + HARNESS_DIR) + '"',
       'dcc64 -B ' + Args2 + ' -E"' + Out + '" -NU"' + Fx.P('dcu') + '" HbEventsHarness.dpr']);
     var Built: Boolean:= B.Both.Contains('BUILD_EXITCODE=0');
-    FRec.Add(COMPILES, Built, 'FATAL: harness did not compile -- ' + TT4e6.Tail(B.Both, LOG_LINES));
     if not Built then
     begin
-      TT4e6.NotReached(FRec, GIds, 1, 'FATAL: harness did not compile (exit 2)');
+      // The runner exits 2 here without a Check: every check of the twin is then reported as not reached.
+      TT4e6.NotReached(FRec, GIds, 0, 'FATAL: harness did not compile (exit 2) -- ' + TT4e6.Tail(B.Both, LOG_LINES));
       Exit;
     end;
     TT4e6.CopyTreeSitterDlls(Out);
@@ -269,7 +268,7 @@ begin
         end;
       end;
 
-    var I: Integer:= 1;
+    var I: Integer:= 0;
     var Chk: TProc<Boolean, string>:= procedure(pOk: Boolean; pDetail: string)
       begin
         FRec.Add(GIds[I], pOk, pDetail);

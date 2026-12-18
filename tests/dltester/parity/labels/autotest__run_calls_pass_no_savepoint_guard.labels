@@ -1,0 +1,4 @@
+N1 positive control: an incremental index prints the nesting line, level 1	static+runtime	1	
+N2 --resolve-only: the calls pass is the outermost transaction, not a SAVEPOINT	static+runtime	1	
+N3 --resolve-only ends 0 with the same rows	static+runtime	1	
+N4 the first index of a new DB: the calls pass is the outermost transaction	static+runtime	1	
