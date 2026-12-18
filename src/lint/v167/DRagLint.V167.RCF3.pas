@@ -262,14 +262,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCF3.TV167RCF3Rules.CheckFile (DRagLint.V167.RCF3.pas)</para>
-    /// <para>Calls: Default, DRagLint.V151.CMP.Support.CmpCollect, DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V167.RCF3.CommaGap, DRagLint.V167.RCF3.TRcf3Checks.UnitNode, DRagLint.V167.RCF3.TRcf3Checks.UsesKey, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator (+8 more)</para>
-    /// <para>Returns: nil</para>
+    /// <para>Calls: CmpFinding, DRagLint.V151.CMP.Support.CmpCollect, DRagLint.V167.RCF3.CommaGap, DRagLint.V167.RCF3.TRcf3Checks.UnitNode, DRagLint.V167.RCF3.TRcf3Checks.UsesKey, DRagLint.V167.RCF3.TRcf3Checks.UsesNotAlphabetical.Flush, DRagLint.V167.RCF3.TRcf3Checks.UsesNotAlphabetical.Report, DRagLint.V167.RCF3.TRcf3Checks.UsesRoot, ExportsOf, Format (+18 more)</para>
+    /// <para>Returns: nil; LFindings.ToArray</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 109 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.CMP.Support.CmpCollect"/>
-    /// <seealso cref="DRagLint.V151.CMP.Support.CmpFinding"/>
     /// <seealso cref="DRagLint.V167.RCF3.CommaGap"/>
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.UnitNode"/>
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.UsesKey"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.UsesNotAlphabetical.Flush"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function UsesNotAlphabetical(const AFile: string; const ASrc, ARaw: TBytes; const ARoot: TTSNode;
