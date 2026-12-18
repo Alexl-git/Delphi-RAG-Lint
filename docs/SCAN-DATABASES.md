@@ -11,7 +11,7 @@ viewer (no `-wal`/`-shm` sidecars are created).
 > `index`/`scan-all` by hand is the **Indexer** page under
 > **Tools > Options > Third Party > drag-lint** (auto-index on open,
 > auto-reindex on save, scan-libraries toggle, extra DB paths,
-> auto-discover/include-library-DB toggles) -- see `docs/INSTALL.md`.
+> include-library-DB toggle) -- see `docs/INSTALL.md`.
 
 Schema: symbols (kind, name, qualified_name, signature, modifiers, **section**,
 line/col), refs (`call` / `type_use` / `event-binding`, by name), **unit_uses**

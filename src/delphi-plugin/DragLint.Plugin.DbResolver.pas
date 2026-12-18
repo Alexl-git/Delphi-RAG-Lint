@@ -887,7 +887,6 @@ function ResolverDiagnostic(const ASettings: TDragLintSettings): string;
 var
   EditorPath  : string        ;
   ProjPath    : string        ;
-  FallbackProj: string        ;
   PrimaryDb   : string        ;
   AncestorDb  : string        ;
   SB          : TStringBuilder;
@@ -896,14 +895,10 @@ begin
   try
     EditorPath:= GetActiveEditorFilePath;
     SB.AppendLine('EditorPath: "' + EditorPath + '"');
-    ProjPath:= FindOwningProject(EditorPath);
-    SB.AppendLine('FindOwningProject(editor): "' + ProjPath + '"');
-    if ProjPath = '' then
-    begin
-      FallbackProj:= GetActiveProjectFilePath;
-      SB.AppendLine('GetActiveProjectFilePath fallback: "' + FallbackProj + '"');
-      ProjPath:= FallbackProj;
-    end;
+    ProjPath:= GetActiveProjectFilePath;
+    SB.AppendLine('GetActiveProjectFilePath: "' + ProjPath + '"');
+    if ProjPath = '' then ProjPath:= FindOwningProject(EditorPath);
+    SB.AppendLine('Project used (active, else the editor file''s own .dproj): "' + ProjPath + '"');
     PrimaryDb:= PickProjectDb(ProjPath, ASettings); // template-first, then <projname>.sqlite
     SB.AppendLine('PrimaryDb: "' + PrimaryDb + '" (exists=' + BoolToStr(TFile.Exists(PrimaryDb), True) + ')');
     if (PrimaryDb = '') and (ProjPath <> '') then
@@ -913,7 +908,6 @@ begin
     end;
     SB.AppendLine('DbPathTemplate: ' + ASettings.DbPathTemplate);
     SB.AppendLine('IncludeLibraryDb: ' + BoolToStr(ASettings.IncludeLibraryDb, True));
-    SB.AppendLine('AutoDiscoverDbs: '  + BoolToStr(ASettings.AutoDiscoverDbs , True));
     Result:= SB.ToString;
   finally
     SB.Free;
@@ -934,12 +928,15 @@ var
 begin
   SetLength(Result, 0);
 
-  { Try editor view first; if no active editor (Find Usages invoked from
-    Project Manager focus, etc.), fall back to the active project group's
-    project file. Then walk up from THAT to find a .dproj. }
+  { 1.70.1 (LSPMANIFEST): the IDE's ACTIVE project first; the project owning the
+    editor file only when no project is active. It was the other way round, so with
+    no manifest section a unit of another project open in the editor (a shared
+    COMMON unit, a file browsed from a sibling folder) made THAT project's index
+    answer while the active project was something else. The manifest branch below
+    already keys on the active project; this makes the template/ancestor walk agree. }
   EditorPath:= GetActiveEditorFilePath;
-  ProjPath:= FindOwningProject(EditorPath);
-  if ProjPath = '' then ProjPath:= GetActiveProjectFilePath;
+  ProjPath:= GetActiveProjectFilePath;
+  if ProjPath = '' then ProjPath:= FindOwningProject(EditorPath);
 
   { v0.46: the manifest is the source of truth. If a manifest section covers the
     active file, use THAT clean DB and skip the per-.dproj template/ancestor/
@@ -1043,7 +1040,7 @@ begin
   end;
 
   { 1.70 row (d): no SIBLING projects' indexes any more. DiscoverSiblings added the index of
-    every project folder next to this one (AutoDiscoverDbs, on by default), so with
+    every project folder next to this one (AutoDiscoverDbs, retired in 1.70.1), so with
     C:\TEMP\demo\Shop active the language server was also given C:\TEMP\demo\IncErr's index
     once IncErr had been opened and indexed. A project's own index holds its whole compile
     closure; answers come from the current project only. }

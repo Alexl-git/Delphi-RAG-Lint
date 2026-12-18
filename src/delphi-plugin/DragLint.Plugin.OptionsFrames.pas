@@ -248,8 +248,8 @@ type
     procedure SaveControls(var ASettings: TDragLintSettings); override;
   end;
 
-  /// <summary>Tools->Options "Indexer" page: what/when/where to index (6 fields:
-  /// AutoIndex, AutoReindexOnSave, ScanLibraries, IndexDbs, AutoDiscoverDbs,
+  /// <summary>Tools->Options "Indexer" page: what/when/where to index (5 fields:
+  /// AutoIndex, AutoReindexOnSave, ScanLibraries, IndexDbs,
   /// IncludeLibraryDb).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
@@ -264,7 +264,6 @@ type
     FCbAutoReindex  : TCheckBox;
     FCbScanLibraries: TCheckBox;
     FGrpDbs         : TGroupBox;
-    FCbAutoDiscover : TCheckBox;
     FCbIncludeLib   : TCheckBox;
     FMemoIndexDbs   : TMemo;
     FGrpLibIndex    : TGroupBox;
@@ -313,7 +312,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Calls: DragLint.Plugin.OptionsFrames.DLNewCheck, DragLint.Plugin.OptionsFrames.DLNewGroup, DragLint.Plugin.OptionsFrames.DLNewLabel</para>
     /// <para>Overrides: DragLint.Plugin.OptionsFrames.TDLPageFrame.BuildControls</para>
-    /// <para>Reads: FGrpAutoIndex, FGrpDbs, FMemoIndexDbs, FGrpLibIndex, FCbLibScope, FMemoLibPaths, FLblLibWarning   Writes: FGrpAutoIndex, FCbAutoIndex, FCbAutoReindex, FCbScanLibraries, FGrpDbs, FCbAutoDiscover, FCbIncludeLib, FMemoIndexDbs (+4 more)</para>
+    /// <para>Reads: FGrpAutoIndex, FGrpDbs, FMemoIndexDbs, FGrpLibIndex, FCbLibScope, FMemoLibPaths, FLblLibWarning   Writes: FGrpAutoIndex, FCbAutoIndex, FCbAutoReindex, FCbScanLibraries, FGrpDbs, FCbIncludeLib, FMemoIndexDbs (+4 more)</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DragLint.Plugin.OptionsFrames.DLNewCheck"/>
     /// <seealso cref="DragLint.Plugin.OptionsFrames.DLNewGroup"/>
@@ -327,7 +326,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Calls: DragLint.Plugin.OptionsFrames.TDLIndexerOptionsFrame.PopulateLibPaths</para>
     /// <para>Overrides: DragLint.Plugin.OptionsFrames.TDLPageFrame.LoadControls</para>
-    /// <para>Reads: FCbAutoIndex, FCbAutoReindex, FCbScanLibraries, FCbAutoDiscover, FCbIncludeLib, FMemoIndexDbs, FCbLibScope, FSettings</para>
+    /// <para>Reads: FCbAutoIndex, FCbAutoReindex, FCbScanLibraries, FCbIncludeLib, FMemoIndexDbs, FCbLibScope, FSettings</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DragLint.Plugin.OptionsFrames.TDLIndexerOptionsFrame.PopulateLibPaths"/>
     /// <seealso cref="DragLint.Plugin.OptionsFrames.TDLIndexerOptionsFrame.BuildControls"/>
@@ -341,7 +340,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Calls: Trim</para>
     /// <para>Overrides: DragLint.Plugin.OptionsFrames.TDLPageFrame.SaveControls</para>
-    /// <para>Reads: FCbAutoIndex, FCbAutoReindex, FCbScanLibraries, FCbAutoDiscover, FCbIncludeLib, FMemoIndexDbs</para>
+    /// <para>Reads: FCbAutoIndex, FCbAutoReindex, FCbScanLibraries, FCbIncludeLib, FMemoIndexDbs</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DragLint.Plugin.OptionsFrames.TDLIndexerOptionsFrame.BuildControls"/>
     /// <seealso cref="DragLint.Plugin.OptionsFrames.TDLIndexerOptionsFrame.CbLibScopeChange"/>
@@ -842,9 +841,8 @@ begin
   FCbScanLibraries:= DLNewCheck(FGrpAutoIndex, LM, GY, 'Scan libraries (RTL + DevExpress + browsing paths) on index', False);
 
   { --- Index databases --- }
-  FGrpDbs:= DLNewGroup(Self, 'Index Databases', Y, GH + CH * 2 + MH + 12);
+  FGrpDbs:= DLNewGroup(Self, 'Index Databases', Y, GH + CH + MH + 12);  // dl:ok magic-literal@af1b -- REVIEWED 2026-12-18 LSPMANIFEST: bottom padding in pixels, as on every group of this page
   GY:= GH - 4;
-  FCbAutoDiscover:= DLNewCheck(FGrpDbs, LM, GY, 'Auto-discover sibling databases (walk project root)', False); Inc(GY, CH);
   FCbIncludeLib  := DLNewCheck(FGrpDbs, LM, GY, 'Include exe-relative library database', False); Inc(GY, CH);
 
   DLNewLabel(FGrpDbs, 'Additional index databases (one path per line):', LM, GY);
@@ -929,7 +927,6 @@ begin
   FCbAutoIndex    .Checked:= FSettings.AutoIndex;
   FCbAutoReindex  .Checked:= FSettings.AutoReindexOnSave;
   FCbScanLibraries.Checked:= FSettings.ScanLibraries;
-  FCbAutoDiscover .Checked:= FSettings.AutoDiscoverDbs;
   FCbIncludeLib   .Checked:= FSettings.IncludeLibraryDb;
   FMemoIndexDbs.Lines.BeginUpdate;
   try
@@ -952,7 +949,6 @@ begin
   ASettings.AutoIndex        := FCbAutoIndex    .Checked;
   ASettings.AutoReindexOnSave:= FCbAutoReindex  .Checked;
   ASettings.ScanLibraries    := FCbScanLibraries.Checked;
-  ASettings.AutoDiscoverDbs  := FCbAutoDiscover .Checked;
   ASettings.IncludeLibraryDb := FCbIncludeLib   .Checked;
 
   SetLength(ASettings.IndexDbs, 0);

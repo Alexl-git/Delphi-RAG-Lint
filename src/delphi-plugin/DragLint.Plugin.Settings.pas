@@ -39,7 +39,6 @@ type
       Stored as '|'-delimited string in the registry; presented as a
       one-path-per-line edit in the Settings dialog. }
     IndexDbs        : TArray<string>;
-    AutoDiscoverDbs : Boolean       ; { default True - find sibling .sqlite by walking project root }
     IncludeLibraryDb: Boolean       ; { default True - merge exe-relative drag-lint-library.sqlite }
     { v1.7: serve KAI's "local model" completion endpoint from inside the IDE.
       OFF BY DEFAULT AND OFF MEANS OFF: nothing binds, no port is opened, no
@@ -85,6 +84,18 @@ type
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure MigrateGhostTextDefault;
+/// <summary>Deletes stored values of settings the plugin no longer has, so the
+/// registry holds only what the Options pages show. Today: AutoDiscoverDbs
+/// (retired in 1.70.1 -- sibling-folder index discovery was removed in 1.70, so
+/// the check box did nothing).</summary>
+/// <param name="pKeyPath">HKCU key to clean; empty (the default) means the
+/// plugin's own settings key.</param>
+/// <remarks>Idempotent: a value that is not there is skipped. Reversible by
+/// construction: the value is deleted, not rewritten, so an older plugin that
+/// still knows the setting reads its own default again. Call from Register
+/// beside MigrateGhostTextDefault; a key that cannot be opened is left alone.
+/// Registry errors are not caught here -- the caller guards the package load.</remarks>
+procedure RetireObsoleteSettings(const pKeyPath: string = '');
 
 /// <returns><!-- drag-lint:auto -->TDragLintSettings -- Observed: DefaultSettings.</returns>
 /// <remarks>
@@ -188,7 +199,6 @@ begin
   Result.EnableWorkspaceMode  := True;
   Result.EnableHoverTooltip   := True;
   SetLength(Result.IndexDbs, 0);
-  Result.AutoDiscoverDbs := True;
   Result.IncludeLibraryDb:= True;
   { ON by default since 2026-08-19, at the owner's request, and the reasoning
     that put it off is worth keeping visible: it opens a listening socket, and a
@@ -311,7 +321,6 @@ begin
           for var I:= 0 to High(Parts) do Result.IndexDbs[I]:= Parts[I];
         end;
       end;
-      if Reg.ValueExists('AutoDiscoverDbs' ) then Result.AutoDiscoverDbs := Reg.ReadInteger('AutoDiscoverDbs' ) <> 0;
       if Reg.ValueExists('IncludeLibraryDb') then Result.IncludeLibraryDb:= Reg.ReadInteger('IncludeLibraryDb') <> 0;
       if Reg.ValueExists('EnableGhostText' ) then Result.EnableGhostText := Reg.ReadInteger('EnableGhostText' ) <> 0;
       { A port of 0 (or junk) would bind an arbitrary OS-assigned port that the
@@ -368,6 +377,28 @@ begin
   end; // try
 end; // procedure
 
+procedure RetireObsoleteSettings(const pKeyPath: string);
+const
+  /// <summary>Value names of settings the plugin no longer has.</summary>
+  RETIRED: array[0..0] of string = ('AutoDiscoverDbs'); { 1.70.1: sibling discovery removed in 1.70 }
+var
+  Reg: TRegistry;
+begin
+  Reg:= TRegistry.Create(KEY_READ or KEY_WRITE);
+  try
+    Reg.RootKey:= HKEY_CURRENT_USER;
+    if Reg.OpenKey(if pKeyPath = '' then REG_KEY else pKeyPath, False) then
+    try
+      for var Name in RETIRED do
+        if Reg.ValueExists(Name) then Reg.DeleteValue(Name);
+    finally
+      Reg.CloseKey;
+    end; // try
+  finally
+    Reg.Free;
+  end; // try
+end; // procedure
+
 procedure SaveSettings(const ASettings: TDragLintSettings);
 var
   Reg: TRegistry;
@@ -409,7 +440,6 @@ begin
         Joined:= Joined + ASettings.IndexDbs[I];
       end;
       Reg.WriteString('IndexDbs', Joined);
-      Reg.WriteInteger('AutoDiscoverDbs' , Ord(ASettings.AutoDiscoverDbs ));
       Reg.WriteInteger('IncludeLibraryDb', Ord(ASettings.IncludeLibraryDb));
       Reg.WriteInteger('EnableGhostText' , Ord(ASettings.EnableGhostText ));
       Reg.WriteInteger('GhostTextPort'   ,     ASettings.GhostTextPort    );

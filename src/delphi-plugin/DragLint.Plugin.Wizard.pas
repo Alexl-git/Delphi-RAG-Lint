@@ -160,6 +160,9 @@ begin
     EnableGhostText=0 under the old default would otherwise never see the new
     one, and KAI would keep failing to reach an unbound port. Runs once. }
   try MigrateGhostTextDefault; except end;
+  { 1.70.1: delete stored values of retired settings (AutoDiscoverDbs). Deleted, not
+    rewritten, so an older plugin reads its own default again. Best effort. }
+  try RetireObsoleteSettings; except end;  // dl:ok empty-except@a45b, try-except-swallowed@a45b -- REVIEWED 2026-12-18 LSPMANIFEST: package load must not fail on a registry error; a value left behind is read by nothing
   { Central settings folder (%LOCALAPPDATA%\drag-lint\context-defaults.json): record which
     library index this install has per platform, so the LSP and the engine resolve a loose
     unit against the same library the IDE uses. Never blocks start-up. }
