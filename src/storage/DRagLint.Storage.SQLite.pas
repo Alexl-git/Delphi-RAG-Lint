@@ -1754,20 +1754,21 @@ type
       /// this store they answer which dotted prefix of a qualified name is a unit. A name no store
       /// declares a unit for keeps the '?' row.</param>
       /// <returns>The number of rows written.</returns>
+      /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add; via System.Generics.Collections.TDictionary.SetItem</exception>
       /// <remarks>
       /// Runs inside the calls pass's transaction, after every binding stream
       /// (it reads refs.symbol_id, external_target and enclosing_symbol_id). Spec
       /// docs\superpowers\specs\2026-11-19-init-dependency-facts-design.md.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
-      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.SetMetaValue</para>
+      /// <para>Calls: DeclaredUnit, DRagLint.Storage.SQLite.TSQLiteSymbolStore.RebuildInitDeps.UnitOfQualified, DRagLint.Storage.SQLite.TSQLiteSymbolStore.SetMetaValue, FindSymbolsByExactName, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetValues, System.Generics.Collections.TDictionary.SetItem, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.StrToInt64</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: writes INIT_DEPS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.RebuildInitDeps.UnitOfQualified"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.SetMetaValue"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AbandonFileTx"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function RebuildInitDeps(const AExtraStores: TArray<ISymbolStore>): Int64;
