@@ -1,0 +1,30 @@
+<*> plan: every occurrence decided	static+runtime	4	
+<*> plan: at least <*> edits	static+runtime	4	
+<*> apply: through the gate, exit 0	static+runtime	4	
+<*> stdout identical to the untouched build	static+runtime	4	
+<*> plan names [<*>]	static+runtime	2	
+fixture compiles untouched	static+runtime	1	
+fixture prints	static+runtime	1	
+{0}: {1} -> {2}	static	1	SKIP-ARM not printed in the seed run
+p2 TList<T> in TBox<T>: not the record spelled T	static+runtime	1	
+string element: no project member binds	static+runtime	1	
+library element: a row with the text and no symbol	static+runtime	1	
+project element: a row with the symbol	static+runtime	1	
+p2 no row for a generic parameter	static+runtime	1	
+c1 the element reads are rewritten	static+runtime	1	
+p1 c1 another TThing / TOtherRec / shadow Kind stays	static+runtime	1	
+p1 c2 only the shadow record moved	static+runtime	1	
+c3 the string element Length is decided, not touched	static+runtime	1	
+p3 the call-subscript read is rewritten	static+runtime	1	
+alias param: pTokens[i].Kind -> ElemTypes.TTok.Kind	runtime	1	
+unit var alias: 'unit alias ', GToks[0] -> ElemTypes.TTok.Kind	runtime	1	
+unit var list: 'unit direct ', GDirect -> ElemTypes.TTok.Kind	runtime	1	
+inline list: 'other ', Others[0] -> ElemTypes.TOtherRec.Kind	runtime	1	
+object list: Things[0].Kind:= 4 -> ElemTypes.TThing.Kind	runtime	1	
+method no parens: Things[0].Ping; -> ElemTypes.TThing.Ping	runtime	1	
+method parens: Things[0].Ping(); -> ElemTypes.TThing.Ping	runtime	1	
+dictionary value: Dict['a'].Kind -> ElemTypes.TThing.Kind	runtime	1	
+property: Holder.Toks[0].Kind -> ElemTypes.TTok.Kind	runtime	1	
+field: Holder.FToks[0].Kind -> ElemTypes.TTok.Kind	runtime	1	
+list then member: Holders[0].Toks[0].Kind -> ElemTypes.TTok.Kind	runtime	1	
+list of arrays: GNested[0][0].Kind -> ElemTypes.TTok.Kind	runtime	1	

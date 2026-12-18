@@ -1,0 +1,13 @@
+c1 apply: exit 0	static+runtime	1	
+c1 the unit, A's caller AND B's caller are renamed	static+runtime	1	
+c1 the gate says it built both projects	static+runtime	1	
+c1 B's binary, rebuilt after the rename, still prints 42	static+runtime	1	
+c2 B dirty before: [dirty-baseline] naming B, exit 1	static+runtime	1	
+c2 nothing written	static+runtime	1	
+c3 B fails after, A alone would pass: [compile-error] naming B, exit 1	static+runtime	1	
+c3 rolled back: sources byte-identical	static+runtime	1	
+c4 B's inactive branch: exit 2, [no-ref-occurrence] in uB.pas	static+runtime	1	
+c4 nothing written	static+runtime	1	
+c5 --plan: exit 0, names project B and B's refusal, writes nothing	static+runtime	1	
+c6 control: a unit only A owns: renamed, exit 0, one project	static+runtime	1	
+c7 a library owner refuses by name, exit 2, nothing written	static+runtime	1	

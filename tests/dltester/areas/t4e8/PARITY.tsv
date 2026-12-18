@@ -27,3 +27,25 @@ autotest__run_score_cycle_playbook_selftest	T1 1-CYCLE FAILS on the untouched tr
 autotest__run_score_cycle_playbook_selftest	T2 2-BUILD PASSES (the demo compiles as shipped)	TDLT4e8ScoreCyclePlaybookSelftestTest.TT4e8ScoreCyclePlaybookSelftestCheck	exe	check-for-check
 autotest__run_score_cycle_playbook_selftest	T3 3-CUT FAILS and names all three missing units	TDLT4e8ScoreCyclePlaybookSelftestTest.TT4e8ScoreCyclePlaybookSelftestCheck	exe	check-for-check
 autotest__run_score_cycle_playbook_selftest	T4 4-SCOPE PASSES (nothing changed)	TDLT4e8ScoreCyclePlaybookSelftestTest.TT4e8ScoreCyclePlaybookSelftestCheck	exe	check-for-check
+autotest__run_rename_delegation	fixture compiles untouched	TDLT4e8RenameDelegationTest.TT4e8RenameDelegationCheck	exe	check-for-check
+autotest__run_rename_delegation	fixture prints	TDLT4e8RenameDelegationTest.TT4e8RenameDelegationCheck	exe	check-for-check
+autotest__run_rename_delegation	c1 plan: no refusal	TDLT4e8RenameDelegationTest.TT4e8RenameDelegationCheck	exe	check-for-check
+autotest__run_rename_delegation	c1 plan: the delegate class member is in the group	TDLT4e8RenameDelegationTest.TT4e8RenameDelegationCheck	exe	check-for-check
+autotest__run_rename_delegation	c1 apply: through the gate, exit 0	TDLT4e8RenameDelegationTest.TT4e8RenameDelegationCheck	exe	check-for-check
+autotest__run_rename_delegation	c1 stdout identical to the untouched build	TDLT4e8RenameDelegationTest.TT4e8RenameDelegationCheck	exe	check-for-check
+autotest__run_rename_delegation	c1 TBare.Bar renamed (declaration and implementation)	TDLT4e8RenameDelegationTest.TT4e8RenameDelegationCheck	exe	check-for-check
+autotest__run_rename_delegation	p1 plan: no refusal	TDLT4e8RenameDelegationTest.TT4e8RenameDelegationCheck	exe	check-for-check
+autotest__run_rename_delegation	p1 plan: TOther.Bar is not in the group	TDLT4e8RenameDelegationTest.TT4e8RenameDelegationCheck	exe	check-for-check
+autotest__run_rename_delegation	p2 plan names [implements-unindexed]	TDLT4e8RenameDelegationTest.TT4e8RenameDelegationCheck	exe	check-for-check
+autotest__run_rename_dotted_specifier	fixture compiles untouched	TDLT4e8RenameDottedSpecifierTest.TT4e8RenameDottedSpecifierCheck	exe	check-for-check
+autotest__run_rename_dotted_specifier	fixture prints	TDLT4e8RenameDottedSpecifierTest.TT4e8RenameDottedSpecifierCheck	exe	check-for-check
+autotest__run_rename_dotted_specifier	c1 plan: no refusal	TDLT4e8RenameDottedSpecifierTest.TT4e8RenameDottedSpecifierCheck	exe	check-for-check
+autotest__run_rename_dotted_specifier	c1 apply: through the gate, exit 0	TDLT4e8RenameDottedSpecifierTest.TT4e8RenameDottedSpecifierCheck	exe	check-for-check
+autotest__run_rename_dotted_specifier	c1 stdout identical to the untouched build	TDLT4e8RenameDottedSpecifierTest.TT4e8RenameDottedSpecifierCheck	exe	check-for-check
+autotest__run_rename_dotted_specifier	c1 both specifier tails renamed	TDLT4e8RenameDottedSpecifierTest.TT4e8RenameDottedSpecifierCheck	exe	check-for-check
+autotest__run_rename_dotted_specifier	p1 TOtherRec.Count and its specifier stay	TDLT4e8RenameDottedSpecifierTest.TT4e8RenameDottedSpecifierCheck	exe	check-for-check
+autotest__run_rename_recpath	plan ran (JSON)	TDLT4e8RenameRecpathTest.TT4e8RenameRecpathCheck	exe	check-for-check
+autotest__run_rename_recpath	c1 the library-walk sites (CWrap X x2) are decided, not refused	TDLT4e8RenameRecpathTest.TT4e8RenameRecpathCheck	exe	check-for-check
+autotest__run_rename_recpath	p1 the project field itself is edited (decl + CMine)	TDLT4e8RenameRecpathTest.TT4e8RenameRecpathCheck	exe	check-for-check
+autotest__run_rename_recpath	p2 the same path off an unknown type stays refused [receiver-untyped]	TDLT4e8RenameRecpathTest.TT4e8RenameRecpathCheck	exe	check-for-check
+autotest__run_rename_recpath	p2 nothing else is refused	TDLT4e8RenameRecpathTest.TT4e8RenameRecpathCheck	exe	check-for-check

@@ -1388,3 +1388,11 @@ autotest__run_v156_FPPR	e8ec05f98	PASS	PASS	exe
 autotest__run_v156_FP1	e8ec05f98	PASS	PASS	exe
 autotest__run_v156_FIX2A	e8ec05f98	PASS	PASS	exe
 autotest__run_v156_FB1	e8ec05f98	PASS	PASS	exe
+autotest__run_rename_delegation	e8ec05f98	PASS	PASS	exe
+autotest__run_rename_dotted_specifier	e8ec05f98	PASS	PASS	exe
+autotest__run_rename_recpath	e8ec05f98	PASS	PASS	exe
+autotest__run_rename_other_paths	e8ec05f98	PASS	PASS	exe
+autotest__run_rename_residue	e8ec05f98	PASS	PASS	exe
+autotest__run_rename_element_type	e8ec05f98	PASS	PASS	exe
+autotest__run_rename_precise	e8ec05f98	PASS	PASS	exe
+autotest__run_rename_multiproject_gate	e8ec05f98	PASS	PASS	exe
