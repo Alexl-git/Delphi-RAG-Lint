@@ -8,7 +8,7 @@ interface
 
 uses
   System.SysUtils,
-  DLT.T4e6.Common;
+  DLT.T2c4.Common;
 
 type
   /// <summary>Build / patch helpers of the t170ai twins.</summary>
@@ -30,7 +30,7 @@ type
     /// <param name="pDproj">The .dproj.</param>
     /// <param name="pErrors">The distinct error lines joined with ' | '.</param>
     /// <returns>True when the build is clean.</returns>
-    class function Build(pFx: TT4e6Fx; const pRoot, pDproj: string; out pErrors: string): Boolean;
+    class function Build(pFx: TC4Fx; const pRoot, pDproj: string; out pErrors: string): Boolean;
     /// <summary>Invoke-Program of the runners: stdout of Win64\Debug\&lt;pName&gt;.exe run in its folder, '&lt;no exe&gt;' when it is not there.</summary>
     /// <param name="pRoot">Project folder.</param>
     /// <param name="pName">Exe base name.</param>
@@ -53,12 +53,12 @@ implementation
 
 uses
   System.Classes,
-  DLT.T2c4.Common,
   System.IOUtils,
   System.Generics.Collections,
   System.RegularExpressions,
   DLT.Process,
   DLT.Paths,
+  DLT.T4e6.Common,
   DLT.T4e.Dcc;
 
 const
@@ -85,7 +85,7 @@ begin
   end;
 end;
 
-class function TT170ai.Build(pFx: TT4e6Fx; const pRoot, pDproj: string; out pErrors: string): Boolean;
+class function TT170ai.Build(pFx: TC4Fx; const pRoot, pDproj: string; out pErrors: string): Boolean;
 begin
   var Dir: string:= pFx.P('bat-' + TPath.GetFileName(pRoot));
   TDirectory.CreateDirectory(Dir);

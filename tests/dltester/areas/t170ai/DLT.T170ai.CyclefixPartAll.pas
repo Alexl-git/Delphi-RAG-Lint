@@ -90,7 +90,6 @@ type
   end;
 
 const
-  LF = #10;
   DEMO_REL = 'circular-demo';
   DPROJ = 'CircularDemo.dproj';
   C_NONE = 'none';
