@@ -1,0 +1,11 @@
+L: fixture indexed	static+runtime	1	
+L1: definition on B.Foo after four non-ASCII chars names Foo (TB.Foo among the answers)	static+runtime	1	
+L3: control -- definition on A.Foo (ASCII line) names Foo	static+runtime	1	
+L2: rename on B.Foo after non-ASCII chars renames TB.Foo (its decl lines + the call)	static+runtime	1	
+L2: the call-line edit sits on the UTF-16 column of Foo	static+runtime	1	
+N: fixture indexed	static+runtime	1	
+N1: the method after non-ASCII text is renamed (decl, impl header, call)	static+runtime	1	
+N2: control -- the ASCII-line method is renamed too	static+runtime	1	
+N3: the non-ASCII comment survives byte for byte	static+runtime	1	
+U1: the with-site is a candidate (nothing refused)	static+runtime	1	
+U2: Alpha (after the non-ASCII comment) and Beta are both bound and prefixed	static+runtime	1	

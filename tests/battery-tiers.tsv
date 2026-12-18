@@ -320,10 +320,7 @@ tests/autotest/run_v1511_RENAME_t09_gate.ps1	weekly	rule slow: 38.3 s >= 20 s	38
 tests/autotest/run_v1511_TLSPERF.ps1	release	default: fast (0.7 s)	0.7
 tests/autotest/run_v152_ATLB.ps1	weekly	rule slow: 27.1 s >= 20 s	27.1
 tests/autotest/run_v152_BK-GATE.ps1	release	default: fast (16.1 s)	16.1
-tests/autotest/run_v152_BK-PERF.ps1	weekly	rule slow: 25.5 s >= 20 s	25.5
 tests/autotest/run_v152_BK-SCOPEUI.ps1	release	default: fast (5.7 s)	5.7
-tests/autotest/run_v152_COLS.ps1	weekly	rule realdb: needs a real project or library DB	5.0
-tests/autotest/run_v152_DEFAULTS.ps1	release	default: fast (19.7 s)	19.7
 tests/autotest/run_v152_DFMDUP_single_decl.ps1	release	default: fast (7.2 s)	7.2
 tests/autotest/run_v152_FINCUT.ps1	weekly	rule slow: 22.9 s >= 20 s	22.9
 tests/autotest/run_v152_GATE2_fixers.ps1	weekly	rule slow: 34.2 s >= 20 s	34.2
@@ -696,7 +693,6 @@ tests/autotest/run_v165_ORMTC_enum_bytetag.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_v165_ORMT_A1.ps1	release	default: fast (4.8 s)	4.8
 tests/autotest/run_v165_ORMT_A2.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_v165_ORMT_A3.ps1	release	default: fast (7.3 s)	7.3
-tests/autotest/run_v152_FIXLIB.ps1	weekly	rule realdb: needs a real project or library DB	68.6
 tests/autotest/run_v152_BK-TOOLING.ps1	weekly	rule slow: 55.3 s >= 20 s	55.3
 tests/autotest/run_v152_BK-TTFINISH.ps1	release	default: fast (10.2 s)	10.2
 tests/autotest/run_v152_TTFINISH_prepare_queries.ps1	release	default: fast (7.9 s)	7.9

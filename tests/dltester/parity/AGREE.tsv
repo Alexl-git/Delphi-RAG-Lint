@@ -1417,3 +1417,6 @@ autotest__run_lint_project_db_resolution	e8ec05f98	PASS	PASS	exe
 autotest__run_lint_library_unit_project_rules_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_library_readiness	e8ec05f98	PASS	PASS	exe
 autotest__run_lint_tree_compile_probe	e8ec05f98	PASS	PASS	exe
+autotest__run_v152_DEFAULTS	e8ec05f98	PASS	PASS	exe
+autotest__run_v152_COLS	e8ec05f98	PASS	PASS	exe
+autotest__run_v152_BK-PERF	e8ec05f98	PASS	PASS	exe

@@ -9,6 +9,7 @@ implementation
 
 uses
   DLT.T4e9.BkGate,
+  DLT.T4e9.BkPerf,
   DLT.T4e9.BkScopeui,
   DLT.T4e9.CycFixHubsurface,
   DLT.T4e9.DfmrenFormRename,
