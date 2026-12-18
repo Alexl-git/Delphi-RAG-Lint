@@ -21,6 +21,9 @@ type
     /// <summary>With DLTESTER_PLANT_LEAK=1: writes dltester-plant-leak-&lt;pid&gt;.txt straight
     /// into the ORIGINAL TEMP (skipping DLT.Temp), the leak the temp-growth guard must catch.</summary>
     [Test] procedure PlantedLeak;
+    /// <summary>With DLTESTER_PLANT_CWD_LEAK=1: writes dltester-plant-cwd-leak.txt into the CURRENT directory, the stray the
+    /// DLT.Hyg.CwdStray guard must catch.</summary>
+    [Test] procedure PlantedCwdLeak;
     /// <summary>Sleeps DLTESTER_HYG_SLOW_MS ms (0 when unset).</summary>
     [Test] procedure Slow1;
     /// <summary>Sleeps DLTESTER_HYG_SLOW_MS ms (0 when unset).</summary>
@@ -51,6 +54,13 @@ begin
   if GetEnvironmentVariable('DLTESTER_PLANT_LEAK') <> '1' then Assert.Pass('SKIP: plant off');
   var Leak: string:= TPath.Combine(TDLTemp.OriginalTemp, Format('dltester-plant-leak-%d.txt', [GetCurrentProcessId]));
   TFile.WriteAllText(Leak, 'planted by DLT.Hyg.Plant (DLTESTER_PLANT_LEAK=1); the temp-growth guard must report it');
+  Assert.Pass;
+end;
+
+procedure THygPlantTests.PlantedCwdLeak;
+begin
+  if GetEnvironmentVariable('DLTESTER_PLANT_CWD_LEAK') <> '1' then Assert.Pass('SKIP: plant off');
+  TFile.WriteAllText('dltester-plant-cwd-leak.txt', 'planted by DLT.Hyg.Plant (DLTESTER_PLANT_CWD_LEAK=1)');
   Assert.Pass;
 end;
 
