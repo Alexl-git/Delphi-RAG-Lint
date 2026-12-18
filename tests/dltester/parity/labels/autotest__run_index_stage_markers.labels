@@ -1,0 +1,16 @@
+A: exit 0	static+runtime	1	
+A: C1 the pre-existing Done summary still appears	static+runtime	1	
+A: N3 stage '<*>' is named	static+runtime	4	
+A: N1 stage '<*>' reports a duration	static+runtime	4	
+A: N2 stages are announced BEFORE the summary	static+runtime	1	
+B: exit 0	static+runtime	1	
+B: C1 the pre-existing section summary still appears	static+runtime	1	
+B: N3 stage '<*>' is named	static+runtime	4	
+B: N1 stage '<*>' reports a duration	static+runtime	4	
+B: N2 stages are announced BEFORE the section summary	static+runtime	1	
+B: the section announces BEGIN before its summary	static+runtime	1	
+B: the BEGIN line carries a wall-clock start time	static+runtime	1	
+H: exit 0	static+runtime	1	
+H1 a "still running" beat is emitted when the interval is tiny	static+runtime	1	
+H2 the beat names WHICH stage is running	static+runtime	1	
+H3 NEGATIVE: no beat at the default interval on a sub-second run	static+runtime	1	

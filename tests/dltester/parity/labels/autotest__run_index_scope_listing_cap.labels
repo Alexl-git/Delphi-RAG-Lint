@@ -1,0 +1,9 @@
+dry run exits 0	static+runtime	1	
+precondition: the closure is larger than the cap	static+runtime	1	
+ASSERT: --dry-run lists EVERY scope entry	static+runtime	1	
+real run exits 0	static+runtime	1	
+the headline still carries the full count	static+runtime	1	
+ASSERT: a real run prints at most 20 scope paths	static+runtime	1	
+ASSERT: the tail says how many were left out	static+runtime	1	
+ASSERT: the tail names --dry-run as the way to see all of them	static+runtime	1	
+CONTROL: the run really indexed the whole closure	static+runtime	1	

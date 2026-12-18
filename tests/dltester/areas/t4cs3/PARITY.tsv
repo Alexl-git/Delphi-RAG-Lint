@@ -94,3 +94,113 @@ autotest__run_index_resolve_only_scope_error_guard	A: names --resolve-only and t
 autotest__run_index_resolve_only_scope_error_guard	A: names the no-scope form index --all --resolve-only	TDLT4cs3IndexResolveOnlyScopeErrorGuardTest.T1IndexResolveOnlyScopeErrorGuardCheck	exe	check-for-check
 autotest__run_index_resolve_only_scope_error_guard	B control: plain index keeps "index requires a <path>", exit 2	TDLT4cs3IndexResolveOnlyScopeErrorGuardTest.T1IndexResolveOnlyScopeErrorGuardCheck	exe	check-for-check
 autotest__run_index_resolve_only_scope_error_guard	no DB file was created	TDLT4cs3IndexResolveOnlyScopeErrorGuardTest.T1IndexResolveOnlyScopeErrorGuardCheck	exe	check-for-check
+autotest__run_index_scope_listing_cap	dry run exits 0	TDLT4cs3IndexScopeListingCapTest.T1IndexScopeListingCapCheck	exe	check-for-check
+autotest__run_index_scope_listing_cap	precondition: the closure is larger than the cap	TDLT4cs3IndexScopeListingCapTest.T1IndexScopeListingCapCheck	exe	check-for-check
+autotest__run_index_scope_listing_cap	ASSERT: --dry-run lists EVERY scope entry	TDLT4cs3IndexScopeListingCapTest.T1IndexScopeListingCapCheck	exe	check-for-check
+autotest__run_index_scope_listing_cap	real run exits 0	TDLT4cs3IndexScopeListingCapTest.T1IndexScopeListingCapCheck	exe	check-for-check
+autotest__run_index_scope_listing_cap	the headline still carries the full count	TDLT4cs3IndexScopeListingCapTest.T1IndexScopeListingCapCheck	exe	check-for-check
+autotest__run_index_scope_listing_cap	ASSERT: a real run prints at most 20 scope paths	TDLT4cs3IndexScopeListingCapTest.T1IndexScopeListingCapCheck	exe	check-for-check
+autotest__run_index_scope_listing_cap	ASSERT: the tail says how many were left out	TDLT4cs3IndexScopeListingCapTest.T1IndexScopeListingCapCheck	exe	check-for-check
+autotest__run_index_scope_listing_cap	ASSERT: the tail names --dry-run as the way to see all of them	TDLT4cs3IndexScopeListingCapTest.T1IndexScopeListingCapCheck	exe	check-for-check
+autotest__run_index_scope_listing_cap	CONTROL: the run really indexed the whole closure	TDLT4cs3IndexScopeListingCapTest.T1IndexScopeListingCapCheck	exe	check-for-check
+autotest__run_index_stage_markers	A: exit 0	TDLT4cs3IndexStageMarkersTest.T1IndexStageMarkersCheck	exe	check-for-check
+autotest__run_index_stage_markers	A: C1 the pre-existing Done summary still appears	TDLT4cs3IndexStageMarkersTest.T1IndexStageMarkersCheck	exe	check-for-check
+autotest__run_index_stage_markers	A: N3 stage '<*>' is named	TDLT4cs3IndexStageMarkersTest.T1IndexStageMarkersCheck	exe	check-for-check
+autotest__run_index_stage_markers	A: N1 stage '<*>' reports a duration	TDLT4cs3IndexStageMarkersTest.T1IndexStageMarkersCheck	exe	check-for-check
+autotest__run_index_stage_markers	A: N2 stages are announced BEFORE the summary	TDLT4cs3IndexStageMarkersTest.T1IndexStageMarkersCheck	exe	check-for-check
+autotest__run_index_stage_markers	B: exit 0	TDLT4cs3IndexStageMarkersTest.T1IndexStageMarkersCheck	exe	check-for-check
+autotest__run_index_stage_markers	B: C1 the pre-existing section summary still appears	TDLT4cs3IndexStageMarkersTest.T1IndexStageMarkersCheck	exe	check-for-check
+autotest__run_index_stage_markers	B: N3 stage '<*>' is named	TDLT4cs3IndexStageMarkersTest.T1IndexStageMarkersCheck	exe	check-for-check
+autotest__run_index_stage_markers	B: N1 stage '<*>' reports a duration	TDLT4cs3IndexStageMarkersTest.T1IndexStageMarkersCheck	exe	check-for-check
+autotest__run_index_stage_markers	B: N2 stages are announced BEFORE the section summary	TDLT4cs3IndexStageMarkersTest.T1IndexStageMarkersCheck	exe	check-for-check
+autotest__run_index_stage_markers	B: the section announces BEGIN before its summary	TDLT4cs3IndexStageMarkersTest.T1IndexStageMarkersCheck	exe	check-for-check
+autotest__run_index_stage_markers	B: the BEGIN line carries a wall-clock start time	TDLT4cs3IndexStageMarkersTest.T1IndexStageMarkersCheck	exe	check-for-check
+autotest__run_index_stage_markers	H: exit 0	TDLT4cs3IndexStageMarkersTest.T1IndexStageMarkersCheck	exe	check-for-check
+autotest__run_index_stage_markers	H1 a "still running" beat is emitted when the interval is tiny	TDLT4cs3IndexStageMarkersTest.T1IndexStageMarkersCheck	exe	check-for-check
+autotest__run_index_stage_markers	H2 the beat names WHICH stage is running	TDLT4cs3IndexStageMarkersTest.T1IndexStageMarkersCheck	exe	check-for-check
+autotest__run_index_stage_markers	H3 NEGATIVE: no beat at the default interval on a sub-second run	TDLT4cs3IndexStageMarkersTest.T1IndexStageMarkersCheck	exe	check-for-check
+autotest__run_index_target_compiler_bad_token	1. --target-compiler 99: exit 2, refused, no database made	TDLT4cs3IndexTargetCompilerBadTokenTest.T1IndexTargetCompilerBadTokenCheck	exe	check-for-check
+autotest__run_index_target_compiler_bad_token	2. CONTROL: --target-compiler 12: exit 0	TDLT4cs3IndexTargetCompilerBadTokenTest.T1IndexTargetCompilerBadTokenCheck	exe	check-for-check
+autotest__run_index_target_compiler_bad_token	3. CONTROL: --target-compiler auto on a .dpr: exit 0	TDLT4cs3IndexTargetCompilerBadTokenTest.T1IndexTargetCompilerBadTokenCheck	exe	check-for-check
+autotest__run_index_utc_stamps	fixture index built	TDLT4cs3IndexUtcStampsTest.T1IndexUtcStampsCheck	exe	check-for-check
+autotest__run_index_utc_stamps	three files stored	TDLT4cs3IndexUtcStampsTest.T1IndexUtcStampsCheck	exe	check-for-check
+autotest__run_index_utc_stamps	2-4 mtime_unix of <*> is its exact UTC instant	TDLT4cs3IndexUtcStampsTest.T1IndexUtcStampsCheck	exe	check-for-check
+autotest__run_index_utc_stamps	1 parsed_at of <*> is the real UTC clock (+-120 s)	TDLT4cs3IndexUtcStampsTest.T1IndexUtcStampsCheck	exe	check-for-check
+autotest__run_index_walk_progress	a total is announced on stderr	TDLT4cs3IndexWalkProgressTest.T1IndexWalkProgressCheck	exe	check-for-check
+autotest__run_index_walk_progress	total is 3, not 5 -- excluded files are NOT counted	TDLT4cs3IndexWalkProgressTest.T1IndexWalkProgressCheck	exe	check-for-check
+autotest__run_index_walk_progress	three counters emitted	TDLT4cs3IndexWalkProgressTest.T1IndexWalkProgressCheck	exe	check-for-check
+autotest__run_index_walk_progress	first counter is [1/3]	TDLT4cs3IndexWalkProgressTest.T1IndexWalkProgressCheck	exe	check-for-check
+autotest__run_index_walk_progress	last counter is [3/3]	TDLT4cs3IndexWalkProgressTest.T1IndexWalkProgressCheck	exe	check-for-check
+autotest__run_index_walk_progress	an ETA accompanies progress	TDLT4cs3IndexWalkProgressTest.T1IndexWalkProgressCheck	exe	check-for-check
+autotest__run_index_walk_progress	uAlpha indexed	TDLT4cs3IndexWalkProgressTest.T1IndexWalkProgressCheck	exe	check-for-check
+autotest__run_index_walk_progress	uBeta indexed	TDLT4cs3IndexWalkProgressTest.T1IndexWalkProgressCheck	exe	check-for-check
+autotest__run_index_walk_progress	uGamma indexed	TDLT4cs3IndexWalkProgressTest.T1IndexWalkProgressCheck	exe	check-for-check
+autotest__run_index_walk_progress	the .txt was never indexed	TDLT4cs3IndexWalkProgressTest.T1IndexWalkProgressCheck	exe	check-for-check
+autotest__run_index_walk_progress	the __history unit was never indexed	TDLT4cs3IndexWalkProgressTest.T1IndexWalkProgressCheck	exe	check-for-check
+autotest__run_index_walk_progress	stdout still carries the old per-file shape	TDLT4cs3IndexWalkProgressTest.T1IndexWalkProgressCheck	exe	check-for-check
+autotest__run_index_walk_progress	the counter did NOT leak into stdout	TDLT4cs3IndexWalkProgressTest.T1IndexWalkProgressCheck	exe	check-for-check
+autotest__run_index_resolve_only	the fixture indexed	TDLT4cs3IndexResolveOnlyTest.T1IndexResolveOnlyCheck	exe	check-for-check
+autotest__run_index_resolve_only	the first index produced call edges	TDLT4cs3IndexResolveOnlyTest.T1IndexResolveOnlyCheck	exe	check-for-check
+autotest__run_index_resolve_only	it says so plainly	TDLT4cs3IndexResolveOnlyTest.T1IndexResolveOnlyCheck	exe	check-for-check
+autotest__run_index_resolve_only	and does NOT print the ordinary Indexing banner	TDLT4cs3IndexResolveOnlyTest.T1IndexResolveOnlyCheck	exe	check-for-check
+autotest__run_index_resolve_only	and nothing was walked, so nothing was skipped as up-to-date	TDLT4cs3IndexResolveOnlyTest.T1IndexResolveOnlyCheck	exe	check-for-check
+autotest__run_index_resolve_only	the calls pass ran	TDLT4cs3IndexResolveOnlyTest.T1IndexResolveOnlyCheck	exe	check-for-check
+autotest__run_index_resolve_only	it was a WHOLE-DB pass, not a scoped one	TDLT4cs3IndexResolveOnlyTest.T1IndexResolveOnlyCheck	exe	check-for-check
+autotest__run_index_resolve_only	call edges exist after the resolve-only run	TDLT4cs3IndexResolveOnlyTest.T1IndexResolveOnlyCheck	exe	check-for-check
+autotest__run_index_scope_eviction	1a. initial index of project A exits 0	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	1a. both members are indexed	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	1a. Member1 has symbols	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	1a. Member2 has symbols	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	1b. Member2.pas is still on disk	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	1c. recompile after the scope change exits 0	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	1c. the run REPORTS what it evicted	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	1d. Member2 has NO files row	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	1d. Member2 has NO symbols	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	1d. no orphaned symbols were left behind	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	1e. Member1 is untouched	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	1e. the .dpr survived (it is the closure root)	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	1f. the marker WAS in the fts index before eviction	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	1f. eviction left NO stranded fts5 entries	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	2a. project B indexed	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	2a. recompiling A leaves B's DB byte-for-byte unchanged	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	2b. the shared DB holds both projects	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	2b. recompiling A did NOT evict project B from the shared DB	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	2b. and it still holds A	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	3a. initial library index exits 0	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	3a. all three units are indexed	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	3b. recompile with a new exclude exits 0	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	3c. the newly excluded unit is GONE	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	3c. its symbols went with it	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	3c. LibOne survived untouched	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	3c. LibThree survived untouched	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	3c. no orphaned symbols	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	3d. the library marker WAS in the fts index	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	3d. library eviction left NO stranded fts5 entries	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	4a. PROJECT: recompile-after-eviction == a fresh rebuild	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	4a. and the converged content is real	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	4b. LIBRARY: recompile-after-eviction == a fresh rebuild	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	4b. and the converged content is real	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	5a. the section indexed both members	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	5b. index --all --recompile exits 0	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	5b. the section DB was NOT recreated -- this run was incremental	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	5b. the section evicted the dropped member	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	5b. and kept the one still in the project	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_scope_eviction	5b. no orphaned symbols in the section DB	TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck	exe	check-for-check
+autotest__run_index_two_writers_fk	setup: first index exit 0 and call_edges present	TDLT4cs3IndexTwoWritersFkTest.T1IndexTwoWritersFkCheck	exe	check-for-check
+autotest__run_index_two_writers_fk	C0 positive control: a perpetrator commit re-issues UnitX symbol ids	TDLT4cs3IndexTwoWritersFkTest.T1IndexTwoWritersFkCheck	exe	check-for-check
+autotest__run_index_two_writers_fk	C1 perpetrator committed	TDLT4cs3IndexTwoWritersFkTest.T1IndexTwoWritersFkCheck	exe	check-for-check
+autotest__run_index_two_writers_fk	C1 victim exit 0 beside a writer re-issuing ids	TDLT4cs3IndexTwoWritersFkTest.T1IndexTwoWritersFkCheck	exe	check-for-check
+autotest__run_index_two_writers_fk	C1 no FOREIGN KEY failure	TDLT4cs3IndexTwoWritersFkTest.T1IndexTwoWritersFkCheck	exe	check-for-check
+autotest__run_index_two_writers_fk	C6 perpetrator committed after its 20 s hold	TDLT4cs3IndexTwoWritersFkTest.T1IndexTwoWritersFkCheck	exe	check-for-check
+autotest__run_index_two_writers_fk	C6 victim waited out a 20 s writer hold (exit 0)	TDLT4cs3IndexTwoWritersFkTest.T1IndexTwoWritersFkCheck	exe	check-for-check
+autotest__run_index_two_writers_fk	C6 no database-is-locked failure	TDLT4cs3IndexTwoWritersFkTest.T1IndexTwoWritersFkCheck	exe	check-for-check
+autotest__run_index_two_writers_fk	C6 victim really waited (>= 15 s)	TDLT4cs3IndexTwoWritersFkTest.T1IndexTwoWritersFkCheck	exe	check-for-check
+autotest__run_index_two_writers_fk	C2 8 of 8 victims exit 0 beside a 10 ms writer	TDLT4cs3IndexTwoWritersFkTest.T1IndexTwoWritersFkCheck	exe	check-for-check
+autotest__run_index_two_writers_fk	C2 zero FOREIGN KEY failures	TDLT4cs3IndexTwoWritersFkTest.T1IndexTwoWritersFkCheck	exe	check-for-check
+autotest__run_index_two_writers_fk	C2 zero database-is-locked failures	TDLT4cs3IndexTwoWritersFkTest.T1IndexTwoWritersFkCheck	exe	check-for-check
+autotest__run_index_two_writers_fk	C2 perpetrator really committed during the run	TDLT4cs3IndexTwoWritersFkTest.T1IndexTwoWritersFkCheck	exe	check-for-check
+autotest__run_index_two_writers_fk	C3 foreign_key_check returns 0 rows	TDLT4cs3IndexTwoWritersFkTest.T1IndexTwoWritersFkCheck	exe	check-for-check
+autotest__run_index_two_writers_fk	C3 integrity_check ok	TDLT4cs3IndexTwoWritersFkTest.T1IndexTwoWritersFkCheck	exe	check-for-check
+autotest__run_index_two_writers_fk	C3 zero orphan call_edges	TDLT4cs3IndexTwoWritersFkTest.T1IndexTwoWritersFkCheck	exe	check-for-check
+autotest__run_index_two_writers_fk	C4 undisturbed final run exit 0	TDLT4cs3IndexTwoWritersFkTest.T1IndexTwoWritersFkCheck	exe	check-for-check
+autotest__run_index_two_writers_fk	C4 call_edges rebuilt onto the new ids (same count as first index)	TDLT4cs3IndexTwoWritersFkTest.T1IndexTwoWritersFkCheck	exe	check-for-check

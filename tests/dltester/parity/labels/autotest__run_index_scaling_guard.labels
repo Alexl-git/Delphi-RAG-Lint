@@ -1,0 +1,5 @@
+both runs exit 0, write a DB and print a profile (instrument control)	static+runtime	1	
+doc-scan near-linear: ratio <= {0} or 40k under {1} s	static	1	SKIP-ARM not printed in the seed run
+TOTAL near-linear: ratio <= {0}	static	1	SKIP-ARM not printed in the seed run
+doc-scan near-linear: ratio <= 4 or 40k under 0.5 s -- ratio=1.00 40k=0.01 s	runtime	1	
+TOTAL near-linear: ratio <= 3 -- ratio=1.73	runtime	1	

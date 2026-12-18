@@ -234,3 +234,17 @@ autotest__run_index_inc_value_defines	DEBUG2=4: B.INC indexed, A.INC gone	TDLT4f
 autotest__run_index_inc_value_defines	DEBUG2=4: C.INC still indexed (4 > 1)	TDLT4fs2IndexIncValueDefinesTest.T1IndexIncValueDefinesCheck	exe	check-for-check
 autotest__run_index_inc_value_defines	delphilsp -DDEBUG2=3: A.INC indexed, B.INC not	TDLT4fs2IndexIncValueDefinesTest.T1IndexIncValueDefinesCheck	exe	check-for-check
 autotest__run_index_inc_value_defines	delphilsp -$R+: ROn.inc indexed	TDLT4fs2IndexIncValueDefinesTest.T1IndexIncValueDefinesCheck	exe	check-for-check
+autotest__run_index_wal_checkpointed	the resident run completed and stamped (read WITH sidecars)	TDLT4fs2IndexWalCheckpointedTest.T1IndexWalCheckpointedCheck	exe	check-for-check
+autotest__run_index_wal_checkpointed	CONTROL A: the LIVE database (sidecars present) still refuses a folder	TDLT4fs2IndexWalCheckpointedTest.T1IndexWalCheckpointedCheck	exe	check-for-check
+autotest__run_index_wal_checkpointed	CONTROL A: and the live scope was not widened	TDLT4fs2IndexWalCheckpointedTest.T1IndexWalCheckpointedCheck	exe	check-for-check
+autotest__run_index_wal_checkpointed	the copy really is sidecar-free (fixture integrity)	TDLT4fs2IndexWalCheckpointedTest.T1IndexWalCheckpointedCheck	exe	check-for-check
+autotest__run_index_wal_checkpointed	the .sqlite-only copy carries scan_type=project	TDLT4fs2IndexWalCheckpointedTest.T1IndexWalCheckpointedCheck	exe	check-for-check
+autotest__run_index_wal_checkpointed	the .sqlite-only copy carries the indexed rows	TDLT4fs2IndexWalCheckpointedTest.T1IndexWalCheckpointedCheck	exe	check-for-check
+autotest__run_index_wal_checkpointed	a FOLDER into the copied project DB is still refused	TDLT4fs2IndexWalCheckpointedTest.T1IndexWalCheckpointedCheck	exe	check-for-check
+autotest__run_index_wal_checkpointed	and it did NOT report the database as unstamped	TDLT4fs2IndexWalCheckpointedTest.T1IndexWalCheckpointedCheck	exe	check-for-check
+autotest__run_index_wal_checkpointed	CONTROL B: a ONE-SHOT run's .sqlite-only copy also still refuses	TDLT4fs2IndexWalCheckpointedTest.T1IndexWalCheckpointedCheck	exe	check-for-check
+autotest__run_index_scaling_guard	both runs exit 0, write a DB and print a profile (instrument control)	TDLT4fs2IndexScalingGuardTest.T1IndexScalingGuardCheck	exe	check-for-check
+autotest__run_index_scaling_guard	doc-scan near-linear: ratio <= 4 or 40k under 0.5 s -- ratio=1.00 40k=0.01 s	TDLT4fs2IndexScalingGuardTest.T1IndexScalingGuardCheck	exe	check-for-check
+autotest__run_index_scaling_guard	TOTAL near-linear: ratio <= 3 -- ratio=1.73	TDLT4fs2IndexScalingGuardTest.T1IndexScalingGuardCheck	exe	check-for-check
+autotest__run_index_scaling_guard	doc-scan near-linear: ratio <= {0} or 40k under {1} s	TDLT4fs2IndexScalingGuardTest.T1IndexScalingGuardCheck	exe	skip-arm
+autotest__run_index_scaling_guard	TOTAL near-linear: ratio <= {0}	TDLT4fs2IndexScalingGuardTest.T1IndexScalingGuardCheck	exe	skip-arm

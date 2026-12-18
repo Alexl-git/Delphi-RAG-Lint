@@ -1,0 +1,8 @@
+the fixture indexed	static+runtime	1	
+the first index produced call edges	static+runtime	1	
+it says so plainly	static+runtime	1	
+and does NOT print the ordinary Indexing banner	static+runtime	1	
+and nothing was walked, so nothing was skipped as up-to-date	static+runtime	1	
+the calls pass ran	static+runtime	1	
+it was a WHOLE-DB pass, not a scoped one	static+runtime	1	
+call edges exist after the resolve-only run	static+runtime	1	

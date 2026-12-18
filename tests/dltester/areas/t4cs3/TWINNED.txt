@@ -1,5 +1,7 @@
 DTEST4C slice 3 (1.69) -- DLTester twins, area t4cs3, 267 tests (19 twins; run result in s3 STATE)
 run_dataflow_facts.ps1 -> DLT.T4cs3.DataflowFacts   (52 checks, 1:1, one provider test, labels in parity\labels\autotest__run_dataflow_facts.labels) DELETED 1.70 TWINGAPS (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 52 of 52)
+DTEST4C slice 3 (1.69) -- DLTester twins, area t4cs3, 324 tests (21 twins, 1 PARTIAL; run result in s3 STATE)
+run_dataflow_facts.ps1 -> DLT.T4cs3.DataflowFacts   (PARTIAL (50 tests of the runner 52; the 2 restamp checks (extractor version read + a DB stamped 1.25.0 re-parses) need a sqlite writer, redesign: a FireDAC SQLite connection on the scratch DB or an engine verb that restamps the fingerprint))   AGREE
 run_hardcoded_path_sink.ps1 -> DLT.T4cs3.HardcodedPathSink   (twin (30 tests, 1:1))   AGREE
 run_hardcoded_path_stage2.ps1 -> DLT.T4cs3.HardcodedPathStage2   (twin (9 tests, 1:1))   AGREE
 DTEST4C slice 3 (1.69) -- DLTester twins, area t4cs3, 267 tests (19 twins, 1 PARTIAL; run result in s3 STATE)
@@ -14,6 +16,14 @@ run_index_stage_markers.ps1 -> DLT.T4cs3.IndexStageMarkers   (twin (28 tests, 1:
 run_index_target_compiler_bad_token.ps1 -> DLT.T4cs3.IndexTargetCompilerBadToken   (twin (3 tests, 1:1))   AGREE
 run_index_utc_stamps.ps1 -> DLT.T4cs3.IndexUtcStamps   (twin (8 tests, 1:1))   AGREE
 run_index_walk_progress.ps1 -> DLT.T4cs3.IndexWalkProgress   (twin (13 tests, 1:1))   AGREE
+run_index_resolve_only.ps1 -> DLT.T4cs3.IndexResolveOnly   (twin (8 tests, 1:1))   AGREE DELETED 1.70 TESTCONVAY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 8 of 8)
+run_index_scope_eviction.ps1 -> DLT.T4cs3.IndexScopeEviction   (twin (39 tests, 1:1; the FTS5 probe reads string_fts through the staged sqlite3.dll))   AGREE DELETED 1.70 TESTCONVAY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 39 of 39)
+run_index_scope_listing_cap.ps1 -> DLT.T4cs3.IndexScopeListingCap   (twin (9 tests, 1:1))   AGREE DELETED 1.70 TESTCONVAY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 9 of 9)
+run_index_stage_markers.ps1 -> DLT.T4cs3.IndexStageMarkers   (twin (28 tests, 1:1; stdout and stderr merged through cmd > log 2>&1 because their ORDER is the subject; the index --all arm uses a scratch-only --config))   AGREE DELETED 1.70 TESTCONVAY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 27 of 28)
+run_index_target_compiler_bad_token.ps1 -> DLT.T4cs3.IndexTargetCompilerBadToken   (twin (3 tests, 1:1))   AGREE DELETED 1.70 TESTCONVAY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 3)
+run_index_two_writers_fk.ps1 -> DLT.T4cs3.IndexTwoWritersFk   (twin (18 tests, 1:1; the second writer is a thread of the test on its own SQLite connection, the move of the symbol ids done in SQL))   AGREE DELETED 1.70 TESTCONVAY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 18 of 18)
+run_index_utc_stamps.ps1 -> DLT.T4cs3.IndexUtcStamps   (twin (8 tests, 1:1))   AGREE DELETED 1.70 TESTCONVAY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 8 of 8)
+run_index_walk_progress.ps1 -> DLT.T4cs3.IndexWalkProgress   (twin (13 tests, 1:1))   AGREE DELETED 1.70 TESTCONVAY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 13 of 13)
 run_lone_cr_line_accounting.ps1 -> DLT.T4cs3.LoneCrLineAccounting   (twin (13 tests, 1:1))   AGREE
 run_marker_malformed_advises_every_form.ps1 -> DLT.T4cs3.MarkerMalformedAdvisesEveryForm   (twin (16 tests, 1:1))   AGREE
 run_marker_metric_scope.ps1 -> DLT.T4cs3.MarkerMetricScope   (twin (26 tests, 1:1))   AGREE

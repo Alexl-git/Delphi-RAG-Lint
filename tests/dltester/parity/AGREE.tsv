@@ -1192,3 +1192,14 @@ autotest__run_unused_unit_inline_methods	e8ec05f98	PASS	PASS	exe
 autotest__run_unused_public_shared_siblings	e8ec05f98	PASS	PASS	exe
 autotest__run_uses_audit_include_anchor	e8ec05f98	PASS	PASS	exe
 autotest__run_uses_audit_include_suffix	e8ec05f98	PASS	PASS	exe
+autotest__run_index_wal_checkpointed	e8ec05f98	PASS	PASS	exe
+autotest__run_index_scope_listing_cap	e8ec05f98	PASS	PASS	exe
+autotest__run_index_stage_markers	e8ec05f98	PASS	PASS	exe
+autotest__run_index_target_compiler_bad_token	e8ec05f98	PASS	PASS	exe
+autotest__run_index_utc_stamps	e8ec05f98	PASS	PASS	exe
+autotest__run_index_walk_progress	e8ec05f98	PASS	PASS	exe
+autotest__run_index_resolve_only	e8ec05f98	PASS	PASS	exe
+autotest__run_index_scaling_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_install_vsix_missing_code_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_index_scope_eviction	e8ec05f98	PASS	PASS	exe
+autotest__run_index_two_writers_fk	e8ec05f98	PASS	PASS	exe

@@ -1,0 +1,4 @@
+fixture index built	static+runtime	1	
+three files stored	static+runtime	1	
+2-4 mtime_unix of <*> is its exact UTC instant	static+runtime	3	
+1 parsed_at of <*> is the real UTC clock (+-120 s)	static+runtime	3	
