@@ -1017,9 +1017,7 @@ procedure HarvestLive(const pArgs: TCmdArgs; const pRepo: string; out pLive: TLi
 var
   lEngine: string;
 begin
-  lEngine := pArgs.Get('engine');
-  if lEngine = '' then
-    lEngine := TPath.Combine(pRepo, LoadSiteFormat(pRepo).Engine);
+  lEngine := ResolveEngine(pRepo, pArgs.Get('engine'));
   pLive := TLiveSurface.Create;
   pHelp := TLiveHelp.Create;
   try
@@ -1195,9 +1193,7 @@ begin
   Result := '';
   if not pArgs.Switch('include-children') then
     Exit;
-  Result := pArgs.Get('engine');
-  if Result = '' then
-    Result := TPath.Combine(pRepo, LoadSiteFormat(pRepo).Engine);
+  Result := ResolveEngine(pRepo, pArgs.Get('engine'));
 end;
 
 { The hand entries, plus the importer's family children when pIncludeChildren; the caller frees pOwned. }

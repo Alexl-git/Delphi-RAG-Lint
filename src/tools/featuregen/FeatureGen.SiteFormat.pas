@@ -48,6 +48,22 @@ type
 /// <exception cref="EFeatureGen">undocumentedSource is missing, or its $UndocumentedOnPurpose block cannot be found or holds no key (never read as empty).</exception>
 function LoadSiteFormat(const pRepo: string): TSiteFormat;
 
+/// <summary>The engine every featuregen verb harvests --help / menu / rules from: ONE resolution for build, check, find, verify, audit, import-help and dump-live.</summary>
+/// <param name="pRepo">Repo root (holds features\site-format.json).</param>
+/// <param name="pExplicit">The --engine value, '' when not given.</param>
+/// <param name="pEnvEngine">The DRAGLINT_EXE value, '' when unset.</param>
+/// <returns>Full path of an existing drag-lint.exe: pExplicit, else pEnvEngine, else the repo's site-format default.</returns>
+/// <exception cref="EFeatureGen">The chosen file does not exist; or none was named in a linked git worktree (its .git is a file), where the checkout's own (deployed, possibly stale) engine is never taken silently.</exception>
+/// <remarks>Never falls back to another engine and never only warns: a missing engine stops the run. Pure apart from file tests.</remarks>
+function ResolveEngineWith(const pRepo, pExplicit, pEnvEngine: string): string;
+
+/// <summary>ResolveEngineWith with DRAGLINT_EXE read from the environment.</summary>
+/// <param name="pRepo">Repo root.</param>
+/// <param name="pExplicit">The --engine value, '' when not given.</param>
+/// <returns>See ResolveEngineWith.</returns>
+/// <exception cref="EFeatureGen">See ResolveEngineWith.</exception>
+function ResolveEngine(const pRepo, pExplicit: string): string;
+
 /// <summary>Reads the keys of the $UndocumentedOnPurpose = [ordered]@{ 'verb' = '...' } block of a PowerShell file.</summary>
 /// <param name="pFile">Full path of the file.</param>
 /// <returns>The keys, in file order.</returns>
@@ -198,6 +214,27 @@ begin
   for lS in pFmt.ExcludeAudiences do
     if lS = pAudience then
       Result := False;
+end;
+
+function ResolveEngineWith(const pRepo, pExplicit, pEnvEngine: string): string;
+begin
+  if pExplicit <> '' then
+    Result := pExplicit
+  else if pEnvEngine <> '' then
+    Result := pEnvEngine
+  else
+  begin
+    if TFile.Exists(TPath.Combine(pRepo, '.git')) then
+      raise EFeatureGen.Create('no engine named and ' + pRepo + ' is a git worktree: pass --engine <drag-lint.exe> or set DRAGLINT_EXE (a worktree never takes the checkout''s own engine silently)');
+    Result := TPath.Combine(pRepo, LoadSiteFormat(pRepo).Engine);
+  end;
+  if not TFile.Exists(Result) then
+    raise EFeatureGen.Create('engine not found: ' + Result + ' (' + (if pExplicit <> '' then '--engine' else if pEnvEngine <> '' then 'DRAGLINT_EXE' else 'the site-format default') + '); pass --engine <drag-lint.exe> or set DRAGLINT_EXE');
+end;
+
+function ResolveEngine(const pRepo, pExplicit: string): string;
+begin
+  Result := ResolveEngineWith(pRepo, pExplicit, GetEnvironmentVariable('DRAGLINT_EXE'));
 end;
 
 end.
