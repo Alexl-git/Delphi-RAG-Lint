@@ -1,0 +1,11 @@
+the summary reports all three causes	static+runtime	1	
+run 1: the causes SUM to incoherent	static+runtime	1	
+run 1: compile-stale FIRES on a never-compiled index	static+runtime	1	
+run 2: a coherent project prints ZEROS (the always-100% mode is dead)	static+runtime	1	
+run 2: scanned counts REAL rescans, not members	static+runtime	1	
+run 3: a touched member is INDEX-stale	static+runtime	1	
+run 3: it is not misattributed to not-indexed	static+runtime	1	
+run 3: the causes SUM to incoherent	static+runtime	1	
+json stdout is ONE valid object	static+runtime	1	
+json keeps `incoherent` (existing consumers)	static+runtime	1	
+json carries the three causes	static+runtime	1	

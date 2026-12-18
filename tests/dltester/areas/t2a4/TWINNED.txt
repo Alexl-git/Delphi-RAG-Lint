@@ -4,15 +4,15 @@ run_classref_type_use.ps1 -> DLT.T2a4.ClassrefTypeUse
 run_cli_error_reason.ps1 -> DLT.T2a4.CliErrorReason
 run_cli_exit_unknown.ps1 -> DLT.T2a4.CliExitUnknown
 run_cli_note_once_guard.ps1 -> DLT.T2a4.CliNoteOnceGuard
-run_cli_ux_1316.ps1 -> DLT.T2a4.CliUx1316
+run_cli_ux_1316.ps1 -> DLT.T2a4.CliUx1316 DELETED 1.70 TESTCONVZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 8 of 10)
 run_cli141_followups.ps1 -> DLT.T2a4.Cli141Followups (part-only (superseded by the full twin of its T4fs area): SERVE-ALLDBS, 3 of 16 checks, not covered here (superseded by the full twin of its T4fs area) -- serve reads stdin) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
-run_clone_anchor_stability.ps1 -> DLT.T2a4.CloneAnchorStability
+run_clone_anchor_stability.ps1 -> DLT.T2a4.CloneAnchorStability DELETED 1.70 TESTCONVZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 1 of 2)
 run_closure_mainsource.ps1 -> DLT.T2a4.ClosureMainsource
-run_closure_project_bindings.ps1 -> DLT.T2a4.ClosureProjectBindings
-run_code_after_exit_rule.ps1 -> DLT.T2a4.CodeAfterExitRule
-run_cognitive_else_if_chain.ps1 -> DLT.T2a4.CognitiveElseIfChain
-run_coherence_summary.ps1 -> DLT.T2a4.CoherenceSummary
-run_comment_anchors_survive_rewrites.ps1 -> DLT.T2a4.CommentAnchorsSurviveRewrites
+run_closure_project_bindings.ps1 -> DLT.T2a4.ClosureProjectBindings DELETED 1.70 TESTCONVZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 21 of 30)
+run_code_after_exit_rule.ps1 -> DLT.T2a4.CodeAfterExitRule DELETED 1.70 TESTCONVZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 1 of 3)
+run_cognitive_else_if_chain.ps1 -> DLT.T2a4.CognitiveElseIfChain DELETED 1.70 TESTCONVZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 5)
+run_coherence_summary.ps1 -> DLT.T2a4.CoherenceSummary DELETED 1.70 TESTCONVZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 11 of 11)
+run_comment_anchors_survive_rewrites.ps1 -> DLT.T2a4.CommentAnchorsSurviveRewrites DELETED 1.70 TESTCONVZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 6)
 
 SKIPPED
 run_cli_flag_audit_help_surface.ps1 -- pure wrapper: runs tools\cli-flag-audit.ps1 in pwsh and reads its report; no engine contract of its own

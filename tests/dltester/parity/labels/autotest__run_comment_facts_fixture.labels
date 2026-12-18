@@ -1,0 +1,5 @@
+F1 rows equal expected-comment-facts.tsv	static+runtime	1	
+F2 every row maps back: text == Substring(start, end - start)	static+runtime	1	
+F3 line / col (UTF-8 bytes) match the offset	static+runtime	1	
+F4 `///` next-declaration anchors carry a symbol_docs row	static+runtime	1	
+F5 no directive rows, no rows inside string literals	static+runtime	1	

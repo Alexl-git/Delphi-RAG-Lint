@@ -19,6 +19,8 @@ type
     Count: Integer;
     /// <summary>The listed files (the two-space-indented lines after the header).</summary>
     Files: TArray<string>;
+    /// <summary>True when the dry run left a DB file behind (it must not).</summary>
+    DbWritten: Boolean;
     /// <summary>Tells whether a path is listed (case-insensitive, full path).</summary>
     /// <param name="pPath">Absolute path.</param>
     /// <returns>True when listed.</returns>
@@ -122,6 +124,7 @@ begin
   Result.Raw:= R.StdOut + R.StdErr;
   Result.Count:= -1;
   Result.Files:= nil;
+  Result.DbWritten:= TFile.Exists(Db);
   var Lines: TArray<string>:= Result.Raw.Replace(#13#10, #10).Split([#10]);
   var Start: Integer:= -1;
   for var I: Integer:= 0 to High(Lines) do

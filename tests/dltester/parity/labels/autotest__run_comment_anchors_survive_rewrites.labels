@@ -1,0 +1,6 @@
+A positive control: the fix ran (unused local gone)	static+runtime	1	
+A bookmark dl:bk7 survives the unused-local fix	static+runtime	1	
+B positive control: a doc block was generated	static+runtime	1	
+B no <summary> carries marker prose	static+runtime	1	
+B doc block sits ABOVE the marker, marker adjacent to the method	static+runtime	1	
+B marker text appears exactly once	static+runtime	1	

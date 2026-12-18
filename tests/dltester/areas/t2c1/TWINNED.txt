@@ -1,6 +1,6 @@
 run_comment_corpus.ps1 -> DLT.T2c1.CommentCorpus
-run_comment_facts_fixture.ps1 -> DLT.T2c1.CommentFactsFixture
-run_compare_run_folder.ps1 -> DLT.T2c1.CompareRunFolder
+run_comment_facts_fixture.ps1 -> DLT.T2c1.CommentFactsFixture DELETED 1.70 TESTCONVZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 5)
+run_compare_run_folder.ps1 -> DLT.T2c1.CompareRunFolder DELETED 1.70 TESTCONVZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 7 of 9)
 run_compare_verb.ps1 -> DLT.T2c1.CompareVerb
 run_compliance_labels_guard.ps1 -> DLT.T2c1.ComplianceLabelsGuard
 run_compliance_profile.ps1 -> DLT.T2c1.ComplianceProfile

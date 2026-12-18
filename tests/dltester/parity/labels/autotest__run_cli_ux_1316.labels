@@ -1,0 +1,10 @@
+B-26 control: without --project-rules the banner says pass --project-rules	static+runtime	1	
+B-26 with --project-rules the banner has a note but no stale doc-drift claim	static+runtime	1	
+B-38 0 callers: stdout has 0 caller(s), stderr hints usages	static+runtime	1	
+B-38 IDX-U: a field lists its 2 write sites [write], no 0-caller hint	static+runtime	1	
+B-38 control: a name with callers prints no hint	static+runtime	1	
+fix-note: --fix --apply without --project-rules says doc fixes are skipped	static+runtime	1	
+fix-note control: with --project-rules no such note	static+runtime	1	
+B-25 --help compare lines list --db	static+runtime	1	
+B-25 control: unquoted --command reports the plain project path	static+runtime	1	
+B-25 quoted --command reports the same plain path (no stray backslashes)	static+runtime	1	

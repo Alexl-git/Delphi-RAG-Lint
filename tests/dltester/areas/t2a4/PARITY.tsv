@@ -1,0 +1,68 @@
+autotest__run_cli_ux_1316	B-26 control: without --project-rules the banner says pass --project-rules	TDLT2a4CliUx1316Test.B26ControlBannerSaysPass	exe	check-for-check
+autotest__run_cli_ux_1316	B-26 with --project-rules the banner has a note but no stale doc-drift claim	TDLT2a4CliUx1316Test.B26BannerNoStaleClaim	exe	check-for-check
+autotest__run_cli_ux_1316	B-38 0 callers: stdout has 0 caller(s), stderr hints usages	TDLT2a4CliUx1316Test.B38ZeroCallersHint	exe	check-for-check
+autotest__run_cli_ux_1316	B-38 IDX-U: a field lists its 2 write sites [write], no 0-caller hint	TDLT2a4CliUx1316Test.B38FieldListsWrites	exe	check-for-check
+autotest__run_cli_ux_1316	B-38 control: a name with callers prints no hint	TDLT2a4CliUx1316Test.B38ControlNoHint	exe	check-for-check
+autotest__run_cli_ux_1316	fix-note: --fix --apply without --project-rules says doc fixes are skipped	TDLT2a4CliUx1316Test.FixNoteWithoutRules	exe	check-for-check
+autotest__run_cli_ux_1316	fix-note control: with --project-rules no such note	TDLT2a4CliUx1316Test.FixNoteControlWithRules	exe	check-for-check
+autotest__run_cli_ux_1316	B-25 --help compare lines list --db	TDLT2a4CliUx1316Test.B25HelpListsDb	exe	check-for-check
+autotest__run_cli_ux_1316	B-25 control: unquoted --command reports the plain project path	TDLT2a4CliUx1316Test.B25ControlUnquotedPath	exe	check-for-check
+autotest__run_cli_ux_1316	B-25 quoted --command reports the same plain path (no stray backslashes)	TDLT2a4CliUx1316Test.B25QuotedPathPlain	exe	check-for-check
+autotest__run_clone_anchor_stability	every state reports at least 2 uKeep clone findings	TDLT2a4CloneAnchorStabilityTest.EveryStateFindsClones	exe	check-for-check
+autotest__run_clone_anchor_stability	uKeep findings identical across all 5 states	TDLT2a4CloneAnchorStabilityTest.FindingsIdenticalAcrossStates	exe	check-for-check
+autotest__run_clone_anchor_stability	uKeep findings identical across all {0} states	TDLT2a4CloneAnchorStabilityTest.EveryStateFindsClones	exe	skip-arm
+autotest__run_code_after_exit_rule	fixture statements located	TDLT2a4CodeAfterExitRuleTest.FixtureLocated	exe	check-for-check
+autotest__run_code_after_exit_rule	statement after an unconditional Exit (line <*>) MUST fire	TDLT2a4CodeAfterExitRuleTest.AfterUnconditionalExitFires	exe	check-for-check
+autotest__run_code_after_exit_rule	statement after a CONDITIONAL Exit (line <*>) must NOT fire	TDLT2a4CodeAfterExitRuleTest.AfterConditionalExitSilent	exe	check-for-check
+autotest__run_cognitive_else_if_chain	findings carry start_line (shape)	TDLT2a4CognitiveElseIfChainTest.FindingsCarryStartLine	exe	check-for-check
+autotest__run_cognitive_else_if_chain	E1 flat ladder scores linearly	TDLT2a4CognitiveElseIfChainTest.FlatLadderLinear	exe	check-for-check
+autotest__run_cognitive_else_if_chain	E2 ladder inside while scores linearly	TDLT2a4CognitiveElseIfChainTest.LadderInWhileLinear	exe	check-for-check
+autotest__run_cognitive_else_if_chain	P1 twelve nested ifs score exactly 78 (positive control)	TDLT2a4CognitiveElseIfChainTest.NestedIfsScore78	exe	check-for-check
+autotest__run_cognitive_else_if_chain	P2 nesting inside an else-if arm still costs (>= 66)	TDLT2a4CognitiveElseIfChainTest.NestInsideElseIfArmCosts	exe	check-for-check
+autotest__run_coherence_summary	the summary reports all three causes	TDLT2a4CoherenceSummaryTest.SummaryReportsCauses	exe	check-for-check
+autotest__run_coherence_summary	run 1: the causes SUM to incoherent	TDLT2a4CoherenceSummaryTest.Run1CausesSum	exe	check-for-check
+autotest__run_coherence_summary	run 1: compile-stale FIRES on a never-compiled index	TDLT2a4CoherenceSummaryTest.Run1CompileStaleFires	exe	check-for-check
+autotest__run_coherence_summary	run 2: a coherent project prints ZEROS (the always-100% mode is dead)	TDLT2a4CoherenceSummaryTest.Run2ZerosReachable	exe	check-for-check
+autotest__run_coherence_summary	run 2: scanned counts REAL rescans, not members	TDLT2a4CoherenceSummaryTest.Run2ScannedZero	exe	check-for-check
+autotest__run_coherence_summary	run 3: a touched member is INDEX-stale	TDLT2a4CoherenceSummaryTest.Run3TouchedIsIndexStale	exe	check-for-check
+autotest__run_coherence_summary	run 3: it is not misattributed to not-indexed	TDLT2a4CoherenceSummaryTest.Run3NotMisattributed	exe	check-for-check
+autotest__run_coherence_summary	run 3: the causes SUM to incoherent	TDLT2a4CoherenceSummaryTest.Run3CausesSum	exe	check-for-check
+autotest__run_coherence_summary	json stdout is ONE valid object	TDLT2a4CoherenceSummaryTest.JsonIsOneObject	exe	check-for-check
+autotest__run_coherence_summary	json keeps `incoherent` (existing consumers)	TDLT2a4CoherenceSummaryTest.JsonKeepsIncoherent	exe	check-for-check
+autotest__run_coherence_summary	json carries the three causes	TDLT2a4CoherenceSummaryTest.JsonCarriesCauses	exe	check-for-check
+autotest__run_comment_anchors_survive_rewrites	A positive control: the fix ran (unused local gone)	TDLT2a4CommentAnchorsSurviveRewritesTest.UnusedLocalFixRan	exe	check-for-check
+autotest__run_comment_anchors_survive_rewrites	A bookmark dl:bk7 survives the unused-local fix	TDLT2a4CommentAnchorsSurviveRewritesTest.BookmarkSurvivesFix	exe	check-for-check
+autotest__run_comment_anchors_survive_rewrites	B positive control: a doc block was generated	TDLT2a4CommentAnchorsSurviveRewritesTest.DocBlockGenerated	exe	check-for-check
+autotest__run_comment_anchors_survive_rewrites	B no <summary> carries marker prose	TDLT2a4CommentAnchorsSurviveRewritesTest.NoSummaryCarriesMarker	exe	check-for-check
+autotest__run_comment_anchors_survive_rewrites	B doc block sits ABOVE the marker, marker adjacent to the method	TDLT2a4CommentAnchorsSurviveRewritesTest.DocBlockAboveMarker	exe	check-for-check
+autotest__run_comment_anchors_survive_rewrites	B marker text appears exactly once	TDLT2a4CommentAnchorsSurviveRewritesTest.MarkerTextOnce	exe	check-for-check
+autotest__run_closure_project_bindings	the listing parser found files (raw shape)	TDLT2a4ClosureProjectBindingsTest.Gh13ListingParsed	exe	check-for-check
+autotest__run_closure_project_bindings	Shared\Lib.pas is listed	TDLT2a4ClosureProjectBindingsTest.Gh13SharedListed	exe	check-for-check
+autotest__run_closure_project_bindings	Other\Lib.pas is NOT listed	TDLT2a4ClosureProjectBindingsTest.Gh13OtherNotListed	exe	check-for-check
+autotest__run_closure_project_bindings	the unit has one file	TDLT2a4ClosureProjectBindingsTest.Gh13OneFile	exe	check-for-check
+autotest__run_closure_project_bindings	a dry run wrote no DB	TDLT2a4ClosureProjectBindingsTest.Gh13DryRunWroteNoDb	exe	check-for-check
+autotest__run_closure_project_bindings	Shared\Lib.pas is listed	TDLT2a4ClosureProjectBindingsTest.NoSearchPathSharedListed	exe	check-for-check
+autotest__run_closure_project_bindings	Other\Lib.pas is NOT listed	TDLT2a4ClosureProjectBindingsTest.NoSearchPathOtherNotListed	exe	check-for-check
+autotest__run_closure_project_bindings	only Shared\Lib.pas	TDLT2a4ClosureProjectBindingsTest.CaseInsensitiveName	exe	check-for-check
+autotest__run_closure_project_bindings	only Shared\My.Lib.pas	TDLT2a4ClosureProjectBindingsTest.DottedName	exe	check-for-check
+autotest__run_closure_project_bindings	only Elsewhere\Lib.pas	TDLT2a4ClosureProjectBindingsTest.AbsoluteDccReference	exe	check-for-check
+autotest__run_closure_project_bindings	.dproj entry: Shared\Y.pas is listed	TDLT2a4ClosureProjectBindingsTest.ConflictDprojSharedListed	exe	check-for-check
+autotest__run_closure_project_bindings	.dproj entry: Dup\Y.pas is NOT listed	TDLT2a4ClosureProjectBindingsTest.ConflictDprojDupNotListed	exe	check-for-check
+autotest__run_closure_project_bindings	one WARN line: the .dpr file wins, the DCCReference file is left out	TDLT2a4ClosureProjectBindingsTest.ConflictOneWarn	exe	check-for-check
+autotest__run_closure_project_bindings	.dpr entry: Shared\Y.pas is listed	TDLT2a4ClosureProjectBindingsTest.ConflictDprSharedListed	exe	check-for-check
+autotest__run_closure_project_bindings	.dpr entry: Dup\Y.pas is NOT listed	TDLT2a4ClosureProjectBindingsTest.ConflictDprDupNotListed	exe	check-for-check
+autotest__run_closure_project_bindings	only App\Shared\Lib.pas	TDLT2a4ClosureProjectBindingsTest.InPathRelativeToDpr	exe	check-for-check
+autotest__run_closure_project_bindings	Other\Lib.pas answers for the missing listing	TDLT2a4ClosureProjectBindingsTest.MissingListedFileSearchAnswers	exe	check-for-check
+autotest__run_closure_project_bindings	the missing file is not listed	TDLT2a4ClosureProjectBindingsTest.MissingListedFileNotListed	exe	check-for-check
+autotest__run_closure_project_bindings	the .dpr's `in` file missing: the DCCReference binds	TDLT2a4ClosureProjectBindingsTest.MissingInFileDccReferenceBinds	exe	check-for-check
+autotest__run_closure_project_bindings	Paths\Helper.pas came through the path	TDLT2a4ClosureProjectBindingsTest.UnlistedUnitResolvesThroughPath	exe	check-for-check
+autotest__run_closure_project_bindings	its own use Paths\Deep.pas too	TDLT2a4ClosureProjectBindingsTest.UnlistedUnitDeepToo	exe	check-for-check
+autotest__run_closure_project_bindings	and the listed unit still has one file	TDLT2a4ClosureProjectBindingsTest.UnlistedListedStillOneFile	exe	check-for-check
+autotest__run_closure_project_bindings	the used unit binds to the listed file	TDLT2a4ClosureProjectBindingsTest.DprArmBinds	exe	check-for-check
+autotest__run_closure_project_bindings	the listed but unused unit is not seeded (reconcile's EXTRA stays honest)	TDLT2a4ClosureProjectBindingsTest.DprArmNeverSeeds	exe	check-for-check
+autotest__run_closure_project_bindings	no listed path holds a ..	TDLT2a4ClosureProjectBindingsTest.RootedNoDotDot	exe	check-for-check
+autotest__run_closure_project_bindings	Y.pas is listed once	TDLT2a4ClosureProjectBindingsTest.RootedYListedOnce	exe	check-for-check
+autotest__run_closure_project_bindings	the printed count equals the distinct files	TDLT2a4ClosureProjectBindingsTest.RootedCountIsDistinct	exe	check-for-check
+autotest__run_closure_project_bindings	the tail unit came through (positive control)	TDLT2a4ClosureProjectBindingsTest.LibraryTailUnitCameThrough	exe	check-for-check
+autotest__run_closure_project_bindings	no listed path holds a ..	TDLT2a4ClosureProjectBindingsTest.LibraryTailNoDotDot	exe	check-for-check
+autotest__run_closure_project_bindings	Y.pas is listed once	TDLT2a4ClosureProjectBindingsTest.LibraryTailYListedOnce	exe	check-for-check

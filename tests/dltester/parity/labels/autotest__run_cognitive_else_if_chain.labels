@@ -1,0 +1,5 @@
+findings carry start_line (shape)	static+runtime	1	
+E1 flat ladder scores linearly	static+runtime	1	
+E2 ladder inside while scores linearly	static+runtime	1	
+P1 twelve nested ifs score exactly 78 (positive control)	static+runtime	1	
+P2 nesting inside an else-if arm still costs (>= 66)	static+runtime	1	

@@ -1,0 +1,3 @@
+fixture statements located	static+runtime	1	
+statement after an unconditional Exit (line <*>) MUST fire	static+runtime	1	
+statement after a CONDITIONAL Exit (line <*>) must NOT fire	static+runtime	1	
