@@ -1,0 +1,4 @@
+#use NewU
+#convert LibAB.TSrcA -> LibAB.TDstB, LibAB
+#link Caption <- Caption
+#convert LibG.TSrcG -> LibAB.TDstB, LibAB

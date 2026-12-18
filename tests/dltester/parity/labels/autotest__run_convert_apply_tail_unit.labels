@@ -1,0 +1,9 @@
+V the fixture index was built	static+runtime	1	
+D1 dry run: exit 0, LibNew AND Extra planned as adds	static+runtime	1	
+D2 dry run wrote nothing	static+runtime	1	
+B1 --apply: exit 0	static+runtime	1	
+B2 bytes: the interface uses holds LibNew and Extra, not LibOld	static+runtime	1	
+B3 bytes: Extra appears once	static+runtime	1	
+C1 CONTROL no tail unit in the rule: LibNew lands, Extra does not	static+runtime	1	
+C2 CONTROL a rule that converts nothing here adds no tail (Extra2 absent), the matching rule's Extra lands	static+runtime	1	
+C3 a tail unit named twice (case differs) is added once	static+runtime	1	

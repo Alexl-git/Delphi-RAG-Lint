@@ -1,0 +1,17 @@
+unit E0Form;
+
+interface
+
+uses
+  Classes, LibBase, LibOld;
+
+type
+  TE0Form = class(TComponent)
+    pic1: TPicOld;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

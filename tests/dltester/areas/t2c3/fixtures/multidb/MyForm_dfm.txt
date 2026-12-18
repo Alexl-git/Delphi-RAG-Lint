@@ -1,0 +1,6 @@
+object MyForm: TMyForm
+  object btn1: TSrcBtn
+    Caption = 'Hi'
+    Down = True
+  end
+end

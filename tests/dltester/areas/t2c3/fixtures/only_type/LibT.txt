@@ -1,0 +1,28 @@
+unit LibT;
+
+interface
+
+uses
+  Classes;
+
+type
+  TSrcBtn = class(TPersistent)
+  private
+    FCaption: string;
+  published
+    property Caption: string read FCaption write FCaption;
+  end;
+
+  TSrcLbl = class(TPersistent)
+  private
+    FCaption: string;
+  published
+    property Caption: string read FCaption write FCaption;
+  end;
+
+  TDstBtn = class(TSrcBtn);
+  TDstLbl = class(TSrcLbl);
+
+implementation
+
+end.

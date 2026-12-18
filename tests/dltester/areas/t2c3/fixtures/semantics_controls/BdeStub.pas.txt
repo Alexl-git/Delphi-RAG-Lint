@@ -1,0 +1,43 @@
+unit BdeStub;
+
+interface
+
+uses
+  System.Classes, Data.DB;
+
+type
+  TQParam = class(TCollectionItem)
+  private
+    FName     : string;
+    FDataType : TFieldType;
+    FParamType: TParamType;
+    FValue    : Variant;
+  published
+    property DataType: TFieldType read FDataType write FDataType default ftUnknown;
+    property Name: string read FName write FName;
+    property ParamType: TParamType read FParamType write FParamType default ptUnknown;
+    property Value: Variant read FValue write FValue;
+  end;
+
+  TQParams = class(TCollection)
+  private
+    function GetItem(Index: Integer): TQParam;
+  public
+    property Items[Index: Integer]: TQParam read GetItem; default;
+  end;
+
+  TQuery = class(TComponent)
+  private
+    FParams: TQParams;
+  published
+    property Params: TQParams read FParams write FParams stored False;
+  end;
+
+implementation
+
+function TQParams.GetItem(Index: Integer): TQParam;
+begin
+  Result := TQParam(inherited GetItem(Index));
+end;
+
+end.

@@ -1,0 +1,16 @@
+object TForm1: TTForm1
+  object btnOne: TSrcBtn
+    Caption = 'One'
+  end
+  object btnTwo: TSrcBtn
+    Caption = 'Two'
+  end
+  object lblOne: TSrcLbl
+    Caption = 'L'
+  end
+  object pnl: TComponent
+    object btnIn: TSrcBtn
+      Caption = 'In'
+    end
+  end
+end

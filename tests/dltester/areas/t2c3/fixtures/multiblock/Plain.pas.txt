@@ -1,0 +1,10 @@
+unit Plain;
+
+interface
+
+uses
+  Classes;
+
+implementation
+
+end.

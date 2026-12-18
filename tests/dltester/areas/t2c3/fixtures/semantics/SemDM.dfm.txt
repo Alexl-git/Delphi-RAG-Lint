@@ -1,0 +1,37 @@
+object SemDM: TSemDM
+  object db: TSrcDb
+    ReadOnly = True
+    Host = 'h'
+    Left = 24
+    Top = 16
+  end
+  object tbl: TSrcTbl
+    ReadOnly = True
+    Note = 'n'
+    Left = 120
+    Top = 16
+  end
+  object fldA: TSrcAuto
+    ReadOnly = True
+  end
+  object fldO: TSrcOwn
+    ReadOnly = True
+  end
+  object qry: TSrcQry
+    SQL = 'select 1'
+    ParamData = <
+      item
+        Name = 'ID'
+        ParamType = pkInput
+        Value = 0
+      end
+      item
+        Name = 'CODE'
+        ParamType = pkInput
+        Size = 4
+        Value = 'ab'
+      end>
+    Left = 200
+    Top = 64
+  end
+end

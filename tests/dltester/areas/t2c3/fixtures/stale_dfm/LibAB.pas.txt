@@ -1,0 +1,33 @@
+unit LibAB;
+
+interface
+
+uses
+  Classes;
+
+type
+  TSrcA = class(TPersistent)
+  private
+    FCaption: string;
+    FHint: string;
+    FTag: Integer;
+  published
+    property Caption: string read FCaption write FCaption;
+    property Hint: string read FHint write FHint;
+    property Tag: Integer read FTag write FTag;
+  end;
+
+  TDstB = class(TPersistent)
+  private
+    FCaption: string;
+    FHint: string;
+    FTag: Integer;
+  published
+    property Caption: string read FCaption write FCaption;
+    property Hint: string read FHint write FHint;
+    property Tag: Integer read FTag write FTag;
+  end;
+
+implementation
+
+end.

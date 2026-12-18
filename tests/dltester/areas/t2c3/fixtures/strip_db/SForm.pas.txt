@@ -1,0 +1,36 @@
+unit SForm;
+
+interface
+
+uses
+  Classes, LibTbl;
+
+type
+  TSForm = class(TComponent)
+    t1: TOldTable;
+    t2: TOldTable;
+    t3: TOldTable;
+    t4: TOldTable;
+    t5: TOldTable;
+    t6: TOldTable;
+    procedure Run;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TSForm.Run;
+var
+  S: string;
+begin
+  t1.TableName := 'MET1.db';
+  t2.TableName := 'Pre' + 'X.db';
+  S := t1.TableName;
+  t3.TableName := 'A.dbf';
+  t5.TableName := 'Q.Db';
+  t4.TableName := 'O''Neil.db';
+  if S = '' then Exit;
+end;
+
+end.

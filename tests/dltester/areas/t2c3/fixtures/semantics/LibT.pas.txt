@@ -1,0 +1,69 @@
+unit LibT;
+
+interface
+
+uses
+  System.Classes, LibS;
+
+type
+  TDstConn = class(TComponent)
+  private
+    FHost  : string;
+    FLocked: Boolean;
+  published
+    property Host: string read FHost write FHost;
+    property Locked: Boolean read FLocked write FLocked default False;
+  end;
+
+  TDstTbl = class(TComponent)
+  private
+    FOpts  : TOpts;
+    FNote  : string;
+    FFrozen: Boolean;
+  published
+    property UpdateOptions: TOpts read FOpts write FOpts;
+    property Note: string read FNote write FNote;
+    property Frozen: Boolean read FFrozen write FFrozen default False;
+  end;
+
+  TDstAuto = class(TBaseFld)
+  published
+    property Gen default gkAuto;
+    property Flags default [fa];
+  end;
+
+  TDstParam = class(TCollectionItem)
+  private
+    FName : string;
+    FKind : TPKind;
+    FValue: Variant;
+  published
+    property Name: string read FName write FName;
+    property Kind: TPKind read FKind write FKind default pkUnknown;
+    property Value: Variant read FValue write FValue;
+  end;
+
+  TDstParams = class(TCollection)
+  private
+    function GetItem(Index: Integer): TDstParam;
+  public
+    property Items[Index: Integer]: TDstParam read GetItem; default;
+  end;
+
+  TDstQry = class(TComponent)
+  private
+    FParams: TDstParams;
+    FSQL   : string;
+  published
+    property Params: TDstParams read FParams write FParams stored False;
+    property SQL: string read FSQL write FSQL;
+  end;
+
+implementation
+
+function TDstParams.GetItem(Index: Integer): TDstParam;
+begin
+  Result := TDstParam(inherited GetItem(Index));
+end;
+
+end.
