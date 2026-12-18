@@ -5,10 +5,10 @@ unit DLT.T2a3.CheckInitFields;
 /// the reason codes and the witness hops. Every MAY case has a SET twin that differs by one line, one receiver or one
 /// class (constructors, Init helpers, virtual call in an ancestor constructor, subclass chains, no constructor, Self
 /// escape, overload).</summary>
-/// <remarks>Twin of tests\autotest\run_check_init_fields.ps1 in its cli mode: answers come from the verb
-/// check-init &lt;QName&gt; --db &lt;db&gt; --json in-process, not from the compiled SolveDriver (same HbAnswerJson). The
-/// driver-only checks (byte-identical second run, CLI-equals-driver) are not twinned. 20 cases x 2 checks + 1 index test
-/// (6 fixtures) + 1 comparator control. Category t2a3.</remarks>
+/// <remarks>Twin of tests\autotest\run_check_init_fields.ps1 (107 checks -> 107 tests: 6 index, per case exact / exit /
+/// second run / CLI json = driver / CLI exit = driver, 1 comparator control). The runner's compiled SolveDriver is run
+/// in-process (CheckInit + HbAnswerJson with budget ms zeroed, exit HbExitCode); the exact and exit checks read the verb's
+/// answer, which the two equality checks pin to the driver's. Category t2a3.</remarks>
 
 interface
 
@@ -17,20 +17,31 @@ uses
   DLT.T2a3.Hb;
 
 type
-  /// <summary>run_check_init_fields.ps1 twin (cli mode).</summary>
+  /// <summary>run_check_init_fields.ps1 twin.</summary>
   [TestFixture]
   [Category('t2a3')]
   TDLT2a3CheckInitFieldsTest = class
   strict private
     FWork: string;
     FSuite: TDLHbSuite;
+    FDrv1: TArray<string>;
+    FDrv2: TArray<string>;
+    FDrvCode: TArray<Integer>;
   public
     /// <summary>Copies and indexes every fixture once, then asks every case once.</summary>
     [SetupFixture] procedure SetupFixture;
     /// <summary>Frees the suite and drops the scratch folder.</summary>
     [TearDownFixture] procedure TearDownFixture;
-    /// <summary>Every fixture indexes with exit 0.</summary>
-    [Test] procedure FixturesIndexed;
+    /// <summary>One fixture was staged and indexed with exit 0.</summary>
+    /// <param name="pFix">Fixture folder name.</param>
+    [Test]
+    [TestCase('fields-ctor', 'fields-ctor')]
+    [TestCase('fields-escape', 'fields-escape')]
+    [TestCase('fields-initrun', 'fields-initrun')]
+    [TestCase('fields-noctor', 'fields-noctor')]
+    [TestCase('fields-subclass', 'fields-subclass')]
+    [TestCase('fields-virtual-in-ctor', 'fields-virtual-in-ctor')]
+    procedure FixtureIndexed(const pFix: string);
     /// <summary>Per case: verdict, scope, limits, summary and every judged use match exactly.</summary>
     /// <param name="pIndex">Index into the case table.</param>
     [Test]
@@ -79,6 +90,78 @@ type
     [TestCase('overload ctor MAY', '18')]
     [TestCase('no overload SET', '19')]
     procedure CaseExit(pIndex: Integer);
+    /// <summary>Per case: the in-process driver gives the same JSON twice (budget ms zeroed).</summary>
+    /// <param name="pIndex">Index into the case table.</param>
+    [Test]
+    [TestCase('ctor all SET', '0')]
+    [TestCase('ctor half MAY', '1')]
+    [TestCase('ctor helper SET', '2')]
+    [TestCase('receiver Self SET', '3')]
+    [TestCase('receiver other MAY', '4')]
+    [TestCase('read before write MAY', '5')]
+    [TestCase('write first SET', '6')]
+    [TestCase('init/run MAY', '7')]
+    [TestCase('init in ctor SET uses', '8')]
+    [TestCase('virtual in ancestor MAY', '9')]
+    [TestCase('virtual not called SET', '10')]
+    [TestCase('subclass chains SET', '11')]
+    [TestCase('subclass skips MAY', '12')]
+    [TestCase('no ctor MAY', '13')]
+    [TestCase('no writer NEVER-SET', '14')]
+    [TestCase('declared ctor SET', '15')]
+    [TestCase('Self escapes MAY', '16')]
+    [TestCase('Self after write SET', '17')]
+    [TestCase('overload ctor MAY', '18')]
+    [TestCase('no overload SET', '19')]
+    procedure CaseSecondRun(pIndex: Integer);
+    /// <summary>Per case: the verb's JSON (ms normalised) equals the driver's.</summary>
+    /// <param name="pIndex">Index into the case table.</param>
+    [Test]
+    [TestCase('ctor all SET', '0')]
+    [TestCase('ctor half MAY', '1')]
+    [TestCase('ctor helper SET', '2')]
+    [TestCase('receiver Self SET', '3')]
+    [TestCase('receiver other MAY', '4')]
+    [TestCase('read before write MAY', '5')]
+    [TestCase('write first SET', '6')]
+    [TestCase('init/run MAY', '7')]
+    [TestCase('init in ctor SET uses', '8')]
+    [TestCase('virtual in ancestor MAY', '9')]
+    [TestCase('virtual not called SET', '10')]
+    [TestCase('subclass chains SET', '11')]
+    [TestCase('subclass skips MAY', '12')]
+    [TestCase('no ctor MAY', '13')]
+    [TestCase('no writer NEVER-SET', '14')]
+    [TestCase('declared ctor SET', '15')]
+    [TestCase('Self escapes MAY', '16')]
+    [TestCase('Self after write SET', '17')]
+    [TestCase('overload ctor MAY', '18')]
+    [TestCase('no overload SET', '19')]
+    procedure CaseCliJsonEqualsDriver(pIndex: Integer);
+    /// <summary>Per case: the verb's exit code equals the driver's.</summary>
+    /// <param name="pIndex">Index into the case table.</param>
+    [Test]
+    [TestCase('ctor all SET', '0')]
+    [TestCase('ctor half MAY', '1')]
+    [TestCase('ctor helper SET', '2')]
+    [TestCase('receiver Self SET', '3')]
+    [TestCase('receiver other MAY', '4')]
+    [TestCase('read before write MAY', '5')]
+    [TestCase('write first SET', '6')]
+    [TestCase('init/run MAY', '7')]
+    [TestCase('init in ctor SET uses', '8')]
+    [TestCase('virtual in ancestor MAY', '9')]
+    [TestCase('virtual not called SET', '10')]
+    [TestCase('subclass chains SET', '11')]
+    [TestCase('subclass skips MAY', '12')]
+    [TestCase('no ctor MAY', '13')]
+    [TestCase('no writer NEVER-SET', '14')]
+    [TestCase('declared ctor SET', '15')]
+    [TestCase('Self escapes MAY', '16')]
+    [TestCase('Self after write SET', '17')]
+    [TestCase('overload ctor MAY', '18')]
+    [TestCase('no overload SET', '19')]
+    procedure CaseCliExitEqualsDriver(pIndex: Integer);
     /// <summary>Comparator control: a flipped verdict is reported.</summary>
     [Test] procedure ControlComparatorReportsFlip;
   end;
@@ -87,10 +170,10 @@ implementation
 
 uses
   System.SysUtils,
+  System.Math,
+  System.RegularExpressions,
+  DLT.T2a3.HbDriver,
   DLT.WorkDir;
-
-const
-  FIX_COUNT: Integer = 6;
 
 function FieldCases: TArray<TDLHbCase>;
 begin
@@ -143,6 +226,15 @@ begin
   Opts.Instance:= True;
   Opts.StrictMarker:= True;
   FSuite:= TDLHbSuite.Create(FWork, FieldCases, Opts);
+  SetLength(FDrv1, Length(FSuite.Cases));
+  SetLength(FDrv2, Length(FSuite.Cases));
+  SetLength(FDrvCode, Length(FSuite.Cases));
+  for var I: Integer:= 0 to High(FSuite.Cases) do
+  begin
+    var Code: Integer;
+    FDrv1[I]:= TDLHbDriver.Answer(FSuite.DbOf(FSuite.Cases[I].Fix), FSuite.Cases[I].Target, FSuite.Cases[I].Max, FDrvCode[I]);
+    FDrv2[I]:= TDLHbDriver.Answer(FSuite.DbOf(FSuite.Cases[I].Fix), FSuite.Cases[I].Target, FSuite.Cases[I].Max, Code);
+  end;
 end;
 
 procedure TDLT2a3CheckInitFieldsTest.TearDownFixture;
@@ -151,10 +243,13 @@ begin
   TDLWorkDir.Drop(FWork);
 end;
 
-procedure TDLT2a3CheckInitFieldsTest.FixturesIndexed;
+procedure TDLT2a3CheckInitFieldsTest.FixtureIndexed(const pFix: string);
 begin
-  Assert.AreEqual<Integer>(FIX_COUNT, Length(FSuite.Fixtures), 'fixture count');
-  Assert.AreEqual('', FSuite.IndexBad, 'fixtures whose index did not exit 0');
+  var Staged: Boolean:= False;
+  for var F: string in FSuite.Fixtures do
+    Staged:= Staged or (F = pFix);
+  Assert.IsTrue(Staged, 'fixture staged: ' + pFix);
+  Assert.IsFalse(FSuite.IndexBad.Contains(pFix + '(exit'), 'index ' + pFix + ' (exit 0): ' + FSuite.IndexBad);
 end;
 
 procedure TDLT2a3CheckInitFieldsTest.CaseExact(pIndex: Integer);
@@ -165,6 +260,28 @@ end;
 procedure TDLT2a3CheckInitFieldsTest.CaseExit(pIndex: Integer);
 begin
   Assert.AreEqual(FSuite.Cases[pIndex].WantExit, FSuite.Codes[pIndex], FSuite.Cases[pIndex].Name + ': exit');
+end;
+
+procedure TDLT2a3CheckInitFieldsTest.CaseSecondRun(pIndex: Integer);
+begin
+  if not InRange(pIndex, 0, High(FDrv2)) then
+    raise ERangeError.Create('case index');
+  Assert.AreEqual(FDrv1[pIndex], FDrv2[pIndex], FSuite.Cases[pIndex].Name + ': byte-identical JSON on a second run');
+end;
+
+procedure TDLT2a3CheckInitFieldsTest.CaseCliJsonEqualsDriver(pIndex: Integer);
+begin
+  if not InRange(pIndex, 0, High(FDrv1)) then
+    raise ERangeError.Create('case index');
+  Assert.AreEqual(FDrv1[pIndex], TRegEx.Replace(FSuite.Texts[pIndex], '"ms":\d+', '"ms":0'),
+    FSuite.Cases[pIndex].Name + ': CLI check-init --json equals the driver');
+end;
+
+procedure TDLT2a3CheckInitFieldsTest.CaseCliExitEqualsDriver(pIndex: Integer);
+begin
+  if not InRange(pIndex, 0, High(FDrvCode)) then
+    raise ERangeError.Create('case index');
+  Assert.AreEqual(FDrvCode[pIndex], FSuite.Codes[pIndex], FSuite.Cases[pIndex].Name + ': CLI exit equals the driver');
 end;
 
 procedure TDLT2a3CheckInitFieldsTest.ControlComparatorReportsFlip;

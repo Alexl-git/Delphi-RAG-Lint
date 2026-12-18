@@ -1,0 +1,7 @@
+fixture indexed	static+runtime	1	
+<*> has a writer at mwData.pas:<*>	static+runtime	2	
+<*> member write is not a use	static+runtime	2	
+<*> is not NEVER-SET	static+runtime	2	
+control: GNever answers NEVER-SET	static+runtime	1	
+control: GNever has no writers	static+runtime	1	
+control: GNever has its use	static+runtime	1	

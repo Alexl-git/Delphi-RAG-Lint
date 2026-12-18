@@ -1,0 +1,6 @@
+lint emitted parseable JSON	static+runtime	1	
+no function-result-not-set when the else arm assigns Result	static+runtime	1	
+function-result-not-set STILL fires without an else arm	static+runtime	1	
+no write-only-local for a variable read by the selector	static+runtime	1	
+no write-only-local for a variable read only in the else body	static+runtime	1	
+write-only-local STILL fires for a truly unread local	static+runtime	1	

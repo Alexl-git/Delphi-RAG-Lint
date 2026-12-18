@@ -1,0 +1,69 @@
+build harness (log: C:\TEMP\claude\lanes\v170b\TESTCONVX\t\drag-lint-check-init-handlers-33272\build-harness.log)	runtime	1	
+build driver (log: C:\TEMP\claude\lanes\v170b\TESTCONVX\t\drag-lint-check-init-handlers-33272\build-driver.log)	runtime	1	
+index handlers-order (exit 0) exit=0	runtime	1	
+index handlers-pump (exit 0) exit=0	runtime	1	
+index handlers-cond (exit 0) exit=0	runtime	1	
+hoMain.TMainForm.btnGoClick: one program row rows=1	runtime	1	
+hoMain.TMainForm.btnGoClick: ordered=1 got ordered=1 why=[]	runtime	1	
+hoMain.TMainForm.btnGoClick: why empty why=[]	runtime	1	
+hoMain.TMainForm.btnGoClick: fired_by MainForm.btnGo.OnClick order program=HandlersOrder ordered=1 handler=hoMain.TMainForm.btnGoClick class=TMainForm fired_by=MainForm.btnGo.OnClick create=15 run=17 why=	runtime	1	
+hoMain.TMainForm.btnGoClick: create=15 run=17 order program=HandlersOrder ordered=1 handler=hoMain.TMainForm.btnGoClick class=TMainForm fired_by=MainForm.btnGo.OnClick create=15 run=17 why=	runtime	1	
+hoMain.TMainForm.btnGoClick: relied text names handler, binding and heuristic relied=relies on handler order: hoMain.TMainForm.btnGoClick (fired by MainForm.btnGo.OnClick) runs only after the program-block prefix of HandlersOrder (Application.Run at HandlersOrder.dpr:17) -- name heuristic, OnCreate family excluded	runtime	1	
+hoMain.TMainForm.FormCreate: one program row rows=1	runtime	1	
+hoMain.TMainForm.FormCreate: ordered=0 got ordered=0 why=[hoMain.TMainForm.FormCreate is bound to MainForm.OnCreate, which fires inside Application.CreateForm or outside the message loop (OnCreate family, excluded by name)]	runtime	1	
+hoMain.TMainForm.FormCreate: why like *OnCreate* why=[hoMain.TMainForm.FormCreate is bound to MainForm.OnCreate, which fires inside Application.CreateForm or outside the message loop (OnCreate family, excluded by name)]	runtime	1	
+hoMain.TMainForm.DoShowWork: one program row rows=1	runtime	1	
+hoMain.TMainForm.DoShowWork: ordered=0 got ordered=0 why=[hoMain.TMainForm.DoShowWork is bound to MainForm.OnShow, which fires inside Application.CreateForm or outside the message loop (OnCreate family, excluded by name)]	runtime	1	
+hoMain.TMainForm.DoShowWork: why like *OnShow* why=[hoMain.TMainForm.DoShowWork is bound to MainForm.OnShow, which fires inside Application.CreateForm or outside the message loop (OnCreate family, excluded by name)]	runtime	1	
+hoMain.TMainForm.btnCalledClick: one program row rows=1	runtime	1	
+hoMain.TMainForm.btnCalledClick: ordered=0 got ordered=0 why=[hoMain.TMainForm.btnCalledClick is referenced from code (3 site(s)): it can run outside the message loop]	runtime	1	
+hoMain.TMainForm.btnCalledClick: why like *referenced from code* why=[hoMain.TMainForm.btnCalledClick is referenced from code (3 site(s)): it can run outside the message loop]	runtime	1	
+hoLater.TLaterForm.btnLaterClick: one program row rows=1	runtime	1	
+hoLater.TLaterForm.btnLaterClick: ordered=0 got ordered=0 why=[form class TLaterForm is not created by an unconditional Application.CreateForm before Application.Run in HandlersOrder (created at run time or conditionally: its handlers are unordered in 1.52)]	runtime	1	
+hoLater.TLaterForm.btnLaterClick: why like *TLaterForm is not created by an unconditional Application.CreateForm* why=[form class TLaterForm is not created by an unconditional Application.CreateForm before Application.Run in HandlersOrder (created at run time or conditionally: its handlers are unordered in 1.52)]	runtime	1	
+hoMain.CallTheHandler: one program row rows=1	runtime	1	
+hoMain.CallTheHandler: ordered=0 got ordered=0 why=[hoMain.CallTheHandler has no DFM binding (not an event handler of a form)]	runtime	1	
+hoMain.CallTheHandler: why like *no DFM binding* why=[hoMain.CallTheHandler has no DFM binding (not an event handler of a form)]	runtime	1	
+hpMain.TPumpForm.btnPumpClick: one program row rows=1	runtime	1	
+hpMain.TPumpForm.btnPumpClick: ordered=0 got ordered=0 why=[the program block of HandlersPump can run event handlers before Application.Run (ProcessMessages, line 15)]	runtime	1	
+hpMain.TPumpForm.btnPumpClick: why like *ProcessMessages* why=[the program block of HandlersPump can run event handlers before Application.Run (ProcessMessages, line 15)]	runtime	1	
+hcForms.TBaseForm.btnBaseClick: one program row rows=1	runtime	1	
+hcForms.TBaseForm.btnBaseClick: ordered=1 got ordered=1 why=[]	runtime	1	
+hcForms.TBaseForm.btnBaseClick: why empty why=[]	runtime	1	
+hcForms.TBaseForm.btnBaseClick: fired_by BaseForm.btnBase.OnClick order program=HandlersCond ordered=1 handler=hcForms.TBaseForm.btnBaseClick class=TBaseForm fired_by=BaseForm.btnBase.OnClick create=17 run=23 why=	runtime	1	
+hcForms.TBaseForm.btnBaseClick: create=17 run=23 order program=HandlersCond ordered=1 handler=hcForms.TBaseForm.btnBaseClick class=TBaseForm fired_by=BaseForm.btnBase.OnClick create=17 run=23 why=	runtime	1	
+hcForms.TBaseForm.btnBaseClick: relied text names handler, binding and heuristic relied=relies on handler order: hcForms.TBaseForm.btnBaseClick (fired by BaseForm.btnBase.OnClick) runs only after the program-block prefix of HandlersCond (Application.Run at HandlersCond.dpr:23) -- name heuristic, OnCreate family excluded	runtime	1	
+hcCond.TCondForm.btnCondClick: one program row rows=1	runtime	1	
+hcCond.TCondForm.btnCondClick: ordered=0 got ordered=0 why=[form class TCondForm is not created by an unconditional Application.CreateForm before Application.Run in HandlersCond (created at run time or conditionally: its handlers are unordered in 1.52)]	runtime	1	
+hcCond.TCondForm.btnCondClick: why like *TCondForm is not created by an unconditional Application.CreateForm* why=[form class TCondForm is not created by an unconditional Application.CreateForm before Application.Run in HandlersCond (created at run time or conditionally: its handlers are unordered in 1.52)]	runtime	1	
+positive control: the API orders some handlers and refuses others ordered=2 unordered=7	runtime	1	
+event ? unordered=1 event=? unordered=1	runtime	1	
+event AfterOpen unordered=1 event=AfterOpen unordered=1	runtime	1	
+event BeforeConnect unordered=1 event=BeforeConnect unordered=1	runtime	1	
+event OnActivate unordered=1 event=OnActivate unordered=1	runtime	1	
+event OnAfterScroll unordered=1 event=OnAfterScroll unordered=1	runtime	1	
+event OnChange unordered=0 event=OnChange unordered=0	runtime	1	
+event OnClick unordered=0 event=OnClick unordered=0	runtime	1	
+event OnCreate unordered=1 event=OnCreate unordered=1	runtime	1	
+event OnDblClick unordered=0 event=OnDblClick unordered=0	runtime	1	
+event OnExecute unordered=0 event=OnExecute unordered=0	runtime	1	
+event onshow unordered=1 event=onshow unordered=1	runtime	1	
+event OnTimer unordered=1 event=OnTimer unordered=1	runtime	1	
+name btnGoClick unordered=0 name=btnGoClick unordered=0	runtime	1	
+name DataModuleCreate unordered=1 name=DataModuleCreate unordered=1	runtime	1	
+name FormClose unordered=0 name=FormClose unordered=0	runtime	1	
+name FormCreate unordered=1 name=FormCreate unordered=1	runtime	1	
+name formshow unordered=1 name=formshow unordered=1	runtime	1	
+button handler after prefix write: hoData.GCfg exact mismatches=0	runtime	1	
+button handler after prefix write: exit 1 exit=1	runtime	1	
+button handler after prefix write: answer reasons carry relied-on-handler-order [relied-on-handler-order]	runtime	1	
+prefix lacks the write: hoData.GLate exact mismatches=0	runtime	1	
+prefix lacks the write: exit 1 exit=1	runtime	1	
+prefix lacks the write: answer reasons carry relied-on-handler-order [relied-on-handler-order]	runtime	1	
+pump in prefix: hpData.GPump exact mismatches=0	runtime	1	
+pump in prefix: exit 1 exit=1	runtime	1	
+conditional CreateForm: hcData.GCond exact mismatches=0	runtime	1	
+conditional CreateForm: exit 1 exit=1	runtime	1	
+conditional CreateForm: answer reasons carry relied-on-handler-order [relied-on-handler-order]	runtime	1	
+positive control: some handler uses are SET, some MAY set=2 may=7	runtime	1	
+comparator control: a flipped verdict is reported mismatches=1	runtime	1	

@@ -1,0 +1,47 @@
+autotest__run_check_init_events	GCache: target is a unit-variable with zero value nil	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GCache: writers = create-into (callers CallA, CallB) + := nil + FreeAndNil (assign-nil, do not count)	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GCache: uses = Assigned(GCache) guarded-test, GCache.Free judged (FreeAndNil arg is no use)	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GCount: assign counts; DFM-bound handler names BOTH bindings in fired_by, callers 0	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GCount (assign-nil twin): verdict not NEVER-SET, no blocker	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GPtr := nil: assign-nil, does not count	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GPtr: only nil writes -> not NEVER-SET, blocker nil-write-only	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GPtr <> nil is a guarded-test use	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GProc :=<newline> nil (procedural, right side on the next line): assign-nil	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GProc = nil is a guarded-test use	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GIntf (interface): := nil in Reset and in FormCreate (fired_by MainForm.OnCreate), neither counts	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	MainForm: Application.CreateForm(.., MainForm) in the program block is a var-arg writer	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GNever: no writer -> NEVER-SET, no blocker, its read is a use	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	TEvgCfg.CInstances is a class-var, written in Init	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	TEvgCfg.FName is an instance-field with zero value '', written in Init	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	bare GAmb: exit 2, ambiguous, both candidates printed	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	qualified evgOther.GAmb resolves (control): initialization writer	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	evgData.UseIt.L: exit 2, 'is a local variable'	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	TEvgCfg.Name: exit 2, 'is a property'	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	TEvgRec.RVal: exit 2, 'is a record field'	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	cEvgTyped: exit 2, 'is a constant'	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	NoSuchVar: exit 2, 'unknown target "NoSuchVar"'	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	--at on a use: target GCache, the ONE use judged	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	--at file:line with one variable on the line resolves without a column	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	--at on the declaration: every use is judged	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	--at line with three variables: exit 2, add the column, candidates	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	QName and a --at naming another variable: exit 2	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	--at on a file the index does not hold: exit 2	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GFill: one counting argument writer	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GFill: the argument is no use	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GOut: one counting argument writer	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GOut: the argument is no use	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GInc: one counting argument writer	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GInc: the argument is no use	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GDpr: one counting argument writer	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GDpr: the argument is no use	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GFillTwice: two var-arg rows, one per call	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GConst (control): const and value arguments write nothing -> NEVER-SET, two uses	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GPlain: NEVER-SET, no blocker	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GPlainTwin (+ Poke(@GPlainTwin)): address-of soft writer, MAY-BE-UNSET, blocker soft-writer	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GWith: the unresolved write inside `with` is with-opaque, soft	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GAbs: GAlias := 4 (GAlias absolute GAbs) is a soft writer; the absolute clause is no use	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	GAlias: an absolute overlay itself (limits absolute-overlay)	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	edtName: DFM component -> dfm-stream writer (counts), published, zero nil	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	FCount (published control): private field, not streamed -> NEVER-SET, not published	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	cross-check positive control: both lists have at least 5 variables	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check
+autotest__run_check_init_events	cross-check: read-never-assigned <=> NEVER-SET for every fixture unit variable	TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	exe	check-for-check

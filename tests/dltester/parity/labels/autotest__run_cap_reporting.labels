@@ -1,0 +1,16 @@
+V fixture index was built	static+runtime	1	
+T1 context header says `3 of 7`	static+runtime	1	
+T1b context prints the omitted note with the rerun hint	static+runtime	1	
+T1c context --format json: omitted = 4	static+runtime	1	
+T1d context --format json: cap = 3 (and caller_count stays 3)	static+runtime	1	
+P1 POSITIVE CONTROL: --max-callers 50 prints `Callers (7)` and no omitted line	static+runtime	1	
+P1b POSITIVE CONTROL: JSON omitted = 0, cap = 50	static+runtime	1	
+V the phrase has more than 2 hits (got <*>)	static+runtime	1	
+T2 query --text --limit 2 prints an omitted note	static+runtime	1	
+T2b exit code is unchanged by the cap	static+runtime	1	
+T2c POSITIVE CONTROL: --limit 50 prints no omitted line	static+runtime	1	
+T3 query --text --json stdout stays a parseable array of 2	static+runtime	1	
+T3b the note goes to stderr under --json	static+runtime	1	
+T4 top --limit 1 prints an omitted note	static+runtime	1	
+T4b top --limit 1 prints exactly one data row	static+runtime	1	
+T4c POSITIVE CONTROL: top --limit 500 prints no omitted line	static+runtime	1	

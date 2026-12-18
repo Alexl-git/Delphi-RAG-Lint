@@ -1,0 +1,1 @@
+TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	a check of an absence: green on the empty output of the stub, as the same check of the runner (42 of 47 cases of the fixture red)
