@@ -1,7 +1,18 @@
 unit DLT.T3s2.LkProof;
 
-/// <summary>Twin of run_v163_LK_PROOF.ps1 (1.63 lane LK-PROOF, K5 server route proof; 36 checks): the K6 / K5 unit checks of tests\fieldrepo\LookupSourceTests.exe (24 PASS lines, one test each, plus its SUMMARY and the count), `repo lookup-source --server-unit` prints `server: route for &lt;T&gt; proved | not served | not known`, the K6 form read resolves PROVED end to end on a 1.63 index, `--tables` with --server-unit is refused, and the NO-INDEX output (text and normalised json) is byte-identical to the 1.62.0-alpha goldens expected-noindex.txt / .json (with a one-byte positive control).</summary>
-/// <remarks>36 checks -> 36 tests (24 unit-exe PASS lines, the exe's SUMMARY and count, 10 verb checks). The unit exe is built with dcc64 by build\_build_fieldrepo_lookupsrc_tests_local.bat through the dcc gate (DLT.T4e.Dcc; reused when fresh), run with the engine's folder first on PATH and the arguments of the runner (basic index, fixture, v163 index, fixture, extractor minimum, pre-1.63 index). The pre-1.63 index needs an engine older than 1.63.0: DRAGLINT_OLD_EXE when it is older, else the newest sibling rel-<ver> release engine below 1.63.0 (the runner's lib\OldEngineBelow.ps1 search, ported); none = the runner's closed-gate-only path (the unit exe then prints FAIL for its pre-1.63 lines, as for the runner). The runner uses the checkout's src\cli engine; the twin uses the engine the tester is given (DLTESTER_ENGINE_EXE), SPAWNED. The fixture tests\fixtures\fieldrepo\lookupsrc\index-v163 is copied into a scratch folder (the golden json names the fixture folder, normalised to &lt;FIX&gt; as the runner does). Lane mode (an engine stamping v below 1.63.0) is kept: the K6 verb check then expects the closed fact gate (FILTERED) as the runner. Category t3s2.</remarks>
+/// <summary>Twin of run_v163_LK_PROOF.ps1 (1.63 lane LK-PROOF, K5 server route proof; 36 checks): the K6 / K5 unit checks of tests\fieldrepo\LookupSourceTests.exe (24 PASS lines,
+/// one test each, plus its SUMMARY and the count), `repo lookup-source --server-unit` prints `server: route for &lt;T&gt; proved | not served | not known`,
+/// the K6 form read resolves PROVED end to end on a 1.63 index, `--tables` with --server-unit is refused,
+/// and the NO-INDEX output (text and normalised json) is byte-identical to the 1.62.0-alpha goldens expected-noindex.txt / .json (with a one-byte positive control).</summary>
+/// <remarks>36 checks -> 36 tests (24 unit-exe PASS lines, the exe's SUMMARY and count, 10 verb checks).
+/// The unit exe is built with dcc64 by build\_build_fieldrepo_lookupsrc_tests_local.bat through the dcc gate (DLT.T4e.Dcc; reused when fresh),
+/// run with the engine's folder first on PATH and the arguments of the runner (basic index, fixture, v163 index, fixture, extractor minimum, pre-1.63 index).
+/// The pre-1.63 index needs an engine older than 1.63.0: DRAGLINT_OLD_EXE when it is older,
+/// else the newest sibling rel-<ver> release engine below 1.63.0 (the runner's lib\OldEngineBelow.ps1 search, ported);
+/// none = the runner's closed-gate-only path (the unit exe then prints FAIL for its pre-1.63 lines, as for the runner). The runner uses the checkout's src\cli engine;
+/// the twin uses the engine the tester is given (DLTESTER_ENGINE_EXE), SPAWNED.
+/// The fixture tests\fixtures\fieldrepo\lookupsrc\index-v163 is copied into a scratch folder (the golden json names the fixture folder, normalised to &lt;FIX&gt; as the runner does).
+/// Lane mode (an engine stamping v below 1.63.0) is kept: the K6 verb check then expects the closed fact gate (FILTERED) as the runner. Category t3s2.</remarks>
 
 interface
 
@@ -45,11 +56,12 @@ uses
 
 const
   /// <summary>Releases are ordered as major * 1000000 + minor * 1000 + patch.</summary>
-  CVerMajor = 1000000;
-  CVerMinor = 1000;
+  CVerMajor = 1_000_000;
+  CVerMinor = 1_000;
   /// <summary>1.63.0: the first release that has the 1.63 facts.</summary>
   CBelowVer = 1 * CVerMajor + 63 * CVerMinor;
-  CExeTimeoutMs = 300000;
+  CExeTimeoutMs = 300_000;
+  CLogTail = 2000;
 
 /// <summary>The release number of a drag-lint.exe (its --version), 0 when it prints none.</summary>
 function ExeVersion(const pExe: string): Integer;
@@ -159,7 +171,7 @@ begin
     begin
       var B: TDLProcResult:= TT4eDcc.RunRepoBat(Bat, []);
       if not TT4eDcc.BuildOk(B.Both, ['BUILD_EXITCODE=0'], '\[dcc\w*\] Error|: error ') then
-        raise EInvalidOpException.Create('LK-PROOF: the test runner did not build: ' + Copy(B.Both, Length(B.Both) - 2000, 2000));
+        raise EInvalidOpException.Create('LK-PROOF: the test runner did not build: ' + Copy(B.Both, Length(B.Both) - CLogTail, CLogTail));
     end;
     Fx.CopyFixture('tests\fixtures\fieldrepo\lookupsrc\index-basic', 'fixb');
     var DbBasic: string:= Fx.P('index-basic.sqlite');

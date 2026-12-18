@@ -16,7 +16,6 @@ type
   TDLT4bs4ClismallPartialTest = class
   strict private
     FRec: TC4Rec;
-    procedure ProbeLintAll(const pDb: string; pNoStandDown: Boolean; pFx: TC4Fx; out pAlive, pListed: Boolean);
   public
     /// <summary>Runs the whole script once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -41,8 +40,11 @@ uses
   DLT.T4bs4.Common;
 
 
+const
+  CLintFiles = 30;
+
 /// <summary>Starts `lint-all --db pDb [--no-stand-down]` as a child that is slowed per file, waits 3 s, asks the engine listing (the shut-down dry-run) whether the child is listed, then kills it.</summary>
-procedure TDLT4bs4ClismallPartialTest.ProbeLintAll(const pDb: string; pNoStandDown: Boolean; pFx: TC4Fx; out pAlive, pListed: Boolean);
+procedure ProbeLintAll(const pDb: string; pNoStandDown: Boolean; pFx: TC4Fx; out pAlive, pListed: Boolean);
 const
   CProbeWaitMs = 3000;
   CKillWaitMs = 2000;
@@ -121,7 +123,7 @@ begin
     Fx.Put('fx\Bad.dfm', 'object Form1: TForm'#10'  Caption = '#10'end');
     var Bad: string:= TT3.Go(Fx, ['lint', Fx.P('fx\Bad.dfm'), '--db', Db]).Both;
     FRec.Add('positive control: a malformed TEXT dfm still reports parser-error', TT4s.Rx(Bad, 'parser-error'), Bad);
-    for var I: Integer:= 1 to 30 do
+    for var I: Integer:= 1 to CLintFiles do
       Fx.Put('fx\L' + I.ToString + '.pas', 'unit L' + I.ToString + ';'#10'interface'#10'implementation'#10'end.');
     TT3.Go(Fx, ['index', Fx.P('fx'), '--db', Db]);
     var Alive, Listed: Boolean;

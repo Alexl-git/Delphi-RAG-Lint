@@ -1,0 +1,12 @@
+pipemod__run_pipemod_core	build PipeModTests <*>	TDLT4e3PipemodCoreTest.T4e3PipemodCoreCheck	exe	check-for-check
+pipemod__run_pipemod_core	build dl-data-fake <*>	TDLT4e3PipemodCoreTest.T4e3PipemodCoreCheck	exe	check-for-check
+pipemod__run_pipemod_core	PipeModTests <*> (<*> checks, at least <*>, 0 failed)	TDLT4e3PipemodCoreTest.T4e3PipemodCoreCheck	exe	check-for-check
+pipemod__run_pipemod_core	<*> out-of-process: exit 0, stdout is frames only	TDLT4e3PipemodCoreTest.T4e3PipemodCoreCheck	exe	check-for-check
+pipemod__run_pipemod_core	<*> out-of-process: hello kind fake, protocol 1, bitness <*>	TDLT4e3PipemodCoreTest.T4e3PipemodCoreCheck	exe	check-for-check
+pipemod__run_pipemod_core	<*> out-of-process: 7 tables, UNICODE 6 rows, BIGBLOB 5 rows	TDLT4e3PipemodCoreTest.T4e3PipemodCoreCheck	exe	check-for-check
+pipemod__run_pipemod_core	<*> out-of-process: the 5 MiB + 70000-byte blobs travel as 7 B frames whose payloads (header included) are at most 1 MiB	TDLT4e3PipemodCoreTest.T4e3PipemodCoreCheck	exe	check-for-check
+pipemod__run_pipemod_core	<*> out-of-process: the password is in no byte of stdout or stderr	TDLT4e3PipemodCoreTest.T4e3PipemodCoreCheck	exe	check-for-check
+pipemod__run_pipemod_core	<*> --caps --json equals the hello (kind, protocol, bitness, caps)	TDLT4e3PipemodCoreTest.T4e3PipemodCoreCheck	exe	check-for-check
+pipemod__run_pipemod_core	<*> closed with stdin still open: the module exits by itself (exit 0 within 10 s)	TDLT4e3PipemodCoreTest.T4e3PipemodCoreCheck	exe	check-for-check
+pipemod__run_pipemod_core	<*> POSITIVE CONTROL stdout_noise is detected as not-a-frame	TDLT4e3PipemodCoreTest.T4e3PipemodCoreCheck	exe	check-for-check
+pipemod__run_pipemod_core	<*> POSITIVE CONTROL leak_password puts the canary on stderr	TDLT4e3PipemodCoreTest.T4e3PipemodCoreCheck	exe	check-for-check

@@ -4,7 +4,7 @@ run_v163_FOLDSTORE_bigunit.ps1 -> DLT.T3s2.FoldstoreBigunit   (6 tests; 1600 gen
 run_v163_fp_tail_facts.ps1 -> DLT.T3s2.FpTailFacts   (11 tests; P0 needs DRAGLINT_OLD_EXE -- SKIP-ONLY below) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 11 of 11)
 run_v163_fp_tail.ps1 -> DLT.T3s2.FpTail   (6 tests; the runner's H, which calls run_lint_tests.ps1 -Filter, is judged by the twin itself from the two fixtures' .expected files) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 6 of 6)
 run_v163_lint_bugs.ps1 -> DLT.T3s2.LintBugs   (13 tests; the per-FIRE-line checks are registered from the fixture as it stands, the "controls" test also fails on FIRE drift) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 6 of 13)
-run_v163_LK_PROOF.ps1 -> DLT.T3s2.LkProof   (36 tests, 1:1) DELETED 1.69.1 TESTCONV6 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 36 of 36)
+run_v163_LK_PROOF.ps1 -> DLT.T3s2.LkProof   (36 tests, 1:1) DELETED 1.70 TESTCONVB (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 36 of 36, the runner aborts on it)
 run_v163_LKMENU.ps1 -> DLT.T3s2.Lkmenu   PARTIAL (S1-S9; M0/M1 build FieldSelectTests.dpr with dcc64)
 run_v163_P1_guard_drift.ps1 -> DLT.T3s2.P1GuardDrift   (2 tests; one scratch copy of src\**\*.pas, edited for case B after case A) KEPT 1.69 TEST-CONV5 audit: stub run cannot fail the twin (parity P6) DELETED 1.69.1 TESTCONV6 (AGREE PASS/PASS; RED: 2 of 2 cases under 1 product mutation(s), same cases as the runner)
 run_v163_q2rules2.ps1 -> DLT.T3s2.Q2rules2   (29 tests; per-FIRE-line registration as lint_bugs)

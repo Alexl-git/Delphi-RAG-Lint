@@ -52,7 +52,7 @@ const
   CHECKS = 70;
   HOST_TIMEOUT_MS = 30000;
   HOST_CHECKS = 17;
-  STUDIO_BIN = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin';  // dl:ok hardcoded-absolute-path@5a10 -- REVIEWED 2026-12-18 TESTCONVB: rtl370.bpl comes from the Studio bin folder as in the IDE, copied from the runner
+  LOG_TAIL_CHARS = 1500;
   CHILD_TIMEOUT_MS = 120000;
   THREADJOIN_CHECKS = 33;
   GHOSTSTOP_CHECKS = 9;
@@ -130,7 +130,7 @@ end;
 function InvokeHost(const pTag, pMode, pWork: string): string;
 begin
   var OldPath: string:= GetEnvironmentVariable('PATH');
-  SetEnvironmentVariable('PATH', PChar(STUDIO_BIN + ';' + OldPath));
+  SetEnvironmentVariable('PATH', PChar(TPath.GetDirectoryName(T4E_RSVARS) + ';' + OldPath));
   var R: TDLProcResult;
   try
     R:= TDLProcess.Run(TPath.Combine(pWork, 'TeardownHost.exe'), [pMode], pWork, HOST_TIMEOUT_MS);
@@ -151,7 +151,7 @@ begin
   TDirectory.CreateDirectory(Work);
   var B: TDLProcResult:= TT4eDcc.RunRepoBat(TDLPaths.Repo('build\_build_teardown_tests_local.bat'), [Work]);
   var Built: Boolean:= TT4eDcc.BuildOk(B.Both, ['BUILD_EXITCODE=0'], '\) Error: ');
-  Check('teardown probe, host and tests build (Win32)', Built, Copy(B.Both, Length(B.Both) - 1500, 1500));
+  Check('teardown probe, host and tests build (Win32)', Built, Copy(B.Both, Length(B.Both) - LOG_TAIL_CHARS, LOG_TAIL_CHARS));
   var AOk: Boolean:= ChildPasses(pFx, '--t5cs4-threadjoin', THREADJOIN_CHECKS, D, ChildOut);
   for var N: string in THREADJOIN_NAMES do
     Check(N, ChildPrinted(ChildOut, N), D);

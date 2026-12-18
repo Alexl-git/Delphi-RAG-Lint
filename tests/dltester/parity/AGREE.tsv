@@ -812,3 +812,5 @@ lint-project__row10-receiver__run_row10_receiver	e8ec05f98	PASS	PASS	exe
 autotest__run_proptree_progress	e8ec05f98	PASS	PASS	exe
 autotest__run_v163_LK_PROOF	946d29043	PASS	PASS	exe
 plugin__run_v162_shutdown_av	946d29043	PASS	PASS	exe
+pipemod__run_pipemod_core	563cf0c70	PASS	PASS	exe
+autotest__run_uba_typed_method_modes	563cf0c70	PASS	PASS	exe

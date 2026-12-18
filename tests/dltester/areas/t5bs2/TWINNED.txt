@@ -5,7 +5,7 @@ run_objleak_interproc -> ObjleakInterproc
 run_lh_types -> LhTypes  PARTIAL (ref_types-dropped arm: needs writable sqlite)
 run_parameter_type_too_wide -> ParameterTypeTooWide
 run_purity_rules -> PurityRules
-run_query_oracle.ps1 -> DLT.T5bs2.QueryOracle   (32 tests, 1:1) DELETED 1.69.1 TESTCONV6 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 32 of 32)
+run_query_oracle.ps1 -> DLT.T5bs2.QueryOracle   (32 tests, 1:1) DELETED 1.70 TESTCONVB (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 32 of 32)
 run_rtti_unavailable -> RttiUnavailable
 run_unused_enum_value -> UnusedEnumValue
 run_unused_global -> UnusedGlobal
@@ -14,4 +14,4 @@ run_doc_drift_exception_fps -> DocDriftExceptionFps
 run_convert_selection_editor_wiring -> ConvertSelectionEditorWiring
 BLOCKED (not twinned): run_fb_regen_profile (dcc + embedded Firebird, measurement), run_codelens_exceptions (dcc of CodeLensExceptionsTests.dpr)
 RUNNER-RED (not twinned): run_read_never_assigned (CONTROL-UNRESOLVED needs the platform library manifest beside -Exe; the private engine-tree has none, so the runner itself gives count=6 on it)
-run_row10_receiver.ps1 -> DLT.T5bs2.Row10Receiver   (14 tests, 1:1) DELETED 1.69.1 TESTCONV6 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 14 of 14)
+run_row10_receiver.ps1 -> DLT.T5bs2.Row10Receiver   (14 tests, 1:1) DELETED 1.70 TESTCONVB (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 14 of 14)
