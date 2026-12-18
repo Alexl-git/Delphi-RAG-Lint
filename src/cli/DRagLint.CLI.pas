@@ -10985,7 +10985,22 @@ begin
     Writeln(ErrOutput, 'path not in DB: ', AArgs.InFile, ' (indexed namesake: ', NamesakePath, ') -- outlined from the file');
   end;
 
-  if (Store = nil) and (NamesakePath = '') then
+  { 1.70 STRUCTPERF: an index run writing one of these databases RIGHT NOW (a --rebuild's file
+    walk, a first index) has not reached the file yet. Answering "no index contains" left the IDE
+    Structure panel empty until the next visit fetched again; the file itself is the answer. }
+  var FromFile: Boolean:= False;
+  if (Store = nil) and (NamesakePath = '') and FileExists(AArgs.InFile) then
+    for var Db in Dbs do
+      if TFile.Exists(Db + '.indexing.lock') then
+      begin
+        Syms:= OutlineFreshParse(AArgs.InFile);
+        FromFile:= True;
+        Writeln(ErrOutput, 'outline: ', Db, ' is being written by an index run and does not hold ', AArgs.InFile,
+          ' yet -- outlined from the file');
+        Break;
+      end;
+
+  if (Store = nil) and (NamesakePath = '') and not FromFile then
   begin
     { GH #26 (1.66): a unit the last index run skipped for size says so, instead of "Index the file". }
     for var Db in Dbs do
