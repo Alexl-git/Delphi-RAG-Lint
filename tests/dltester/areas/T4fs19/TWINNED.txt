@@ -1,7 +1,7 @@
 run_v152_ATLA.ps1	TWINNED	DLT.T4fs19.V152Atla DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v156_HB5.ps1	TWINNED	DLT.T4fs19.V156Hb5 DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v156_SBOM1.ps1	TWINNED	DLT.T4fs19.V156Sbom1 DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
-run_v165_doc_cache_per_db.ps1	TWINNED	DLT.T4fs19.V165DocCachePerDb
+run_v165_doc_cache_per_db.ps1	TWINNED	DLT.T4fs19.V165DocCachePerDb DELETED 1.70 TESTCONVCD (AGREE PASS/PASS, same engine; RED n/a: no engine arm)
 run_v167_DOCLFR_nolib_keeps_library_targets.ps1	TWINNED	DLT.T4fs19.V167DoclfrNolibKeeps DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_vscode_extension_installed_guard.ps1	TWINNED	DLT.T4fs19.VscodeExtInstalledGuard
 run_v156_HB6.ps1 -> DLT.T4fs19.Hb6   TWINNED (33 labels: 32 checks + the -BaseExe arm as T2S19Hb6BaseArmCheck) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)

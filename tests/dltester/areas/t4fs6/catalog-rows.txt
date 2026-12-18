@@ -16,3 +16,4 @@ run_v152_BK-VSHOVER.ps1	DLT.T4fs6.V152BkVshover	t4fs6	23 tests	PARTIAL
 run_cli141_followups.ps1	DLT.T4fs6.Cli141Followups	t4fs6	16 tests	
 run_init_verb.ps1	DLT.T4fs6.InitVerb	t4fs6	16 tests	
 run_mcp_answers.ps1	DLT.T4fs6.McpAnswers	t4fs6	26 tests	
+run_v165_LSPA_merge_diag_no_delphilsp_publish.ps1	DLT.T4fs6.V165LspaMergeDiag	t4fs6	8 tests	full twin

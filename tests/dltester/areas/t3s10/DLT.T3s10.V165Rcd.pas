@@ -147,6 +147,10 @@ begin
   Result:= Result + [ID_ONCE, ID_DRY_ONE, ID_DRY_RISKY, ID_ACTIVE, ID_UNTOUCHED, ID_SILENT_AFTER, ID_AGAIN];
 end;
 
+// Rule-fixture positive control (run_rule_fixture_positive_control.ps1 OwnRunner map): this twin owns the fixtures of these rules since its PS runner run_v165_RCD.ps1 was retired (1.70 TESTCONVCD).
+// positive-control: loop-index-exceeds-static-array
+// positive-control: setfocus-in-formcreate
+
 initialization
   TC4Registry.Add('T1RcdCheck', Ids);  // dl:ok heavy-initialization@9b86 -- REVIEWED 2026-12-06 DTEST3: the test ids are read from the fixture folder when the unit initialises (a small directory scan, no engine, no side effect), so a new FIRE / fixture line is a new test; same pattern as t3s9
   TDUnitX.RegisterTestFixture(TDLT3s10V165RcdTest);

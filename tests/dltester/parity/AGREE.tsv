@@ -1372,3 +1372,7 @@ autotest__run_scoped_calls_all_tables_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_score_cycle_playbook_selftest	e8ec05f98	PASS	PASS	exe
 autotest__run_shared_unit_scope	e8ec05f98	PASS	PASS	exe
 autotest__run_reparse_acceptance_selftest	e8ec05f98	PASS	PASS	exe
+autotest__run_v165_doc_cache_per_db	e8ec05f98	PASS	PASS	exe
+autotest__run_v165_LSPB_vscode_hold	e8ec05f98	PASS	PASS	exe
+autotest__run_v165_LSPB_vsix_pack	e8ec05f98	PASS	PASS	exe
+autotest__run_v165_LSPA_merge_diag_no_delphilsp_publish	e8ec05f98	PASS	PASS	exe
