@@ -1,0 +1,7 @@
+built fixture indexes	static+runtime	1	
+a: no library answer	static+runtime	1	
+a: no fallback notice	static+runtime	1	
+a: stderr names the ignored library	static+runtime	1	
+b: hover resolves from the defaults library	static+runtime	1	
+b: fallback notice	static+runtime	1	
+c: hover resolves from the defaults library	static+runtime	1	

@@ -1352,3 +1352,15 @@ autotest__run_v156_TSN	e8ec05f98	PASS	PASS	exe
 autotest__run_v158_RC_worktree_peers	e8ec05f98	PASS	PASS	exe
 autotest__run_v158_INT_stage_resume_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_v156_VCS1	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_library_margin_guard	4ab13367b	PASS	PASS	exe
+autotest__run_lsp_library_private_outdir	4ab13367b	PASS	PASS	exe
+autotest__run_lsp_live_buffer_guard	4ab13367b	PASS	PASS	exe
+autotest__run_lsp_missing_uses_code_action_guard	4ab13367b	PASS	PASS	exe
+autotest__run_lsp_preprocess_guard	4ab13367b	PASS	PASS	exe
+autotest__run_lsp_proxy_lifecycle_guard	4ab13367b	PASS	PASS	exe
+autotest__run_lsp_proxy_bits_guard	4ab13367b	PASS	PASS	exe
+autotest__run_lsp_proxy_byte_identity_guard	4ab13367b	PASS	PASS	exe
+autotest__run_lsp_loose_open_scaling_guard	4ab13367b	PASS	PASS	exe
+autotest__run_lsp_per_file_defines_guard	4ab13367b	PASS	PASS	exe
+autotest__run_lsp_proxy_merge_diagnostics_guard	4ab13367b	PASS	PASS	exe
+autotest__run_lsp_proxy_merge_fullrules_guard	4ab13367b	PASS	PASS	exe

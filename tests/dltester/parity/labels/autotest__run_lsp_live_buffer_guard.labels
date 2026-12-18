@@ -1,0 +1,17 @@
+built the fixture index	static+runtime	1	
+located both probe lines	static+runtime	1	
+PREMISE: the identifier is absent from the disk line	static+runtime	1	
+PREMISE: the disk line contains no dot at all	static+runtime	1	
+disk-backed hover resolves AlreadySavedMethod	static+runtime	1	
+unsynced buffer position yields nothing	static+runtime	1	
+hover returns content for the unsaved symbol	static+runtime	1	
+names TLiveThing.Assign	static+runtime	1	
+shows the real parameter ASource	static+runtime	1	
+completion returns items at the unsaved dot	static+runtime	1	
+offers Assign	static+runtime	1	
+offers AlreadySavedMethod	static+runtime	1	
+offers LiveField	static+runtime	1	
+closed document falls back to disk (null again)	static+runtime	1	
+capabilities carry textDocumentSync	static+runtime	1	
+textDocumentSync is Full (1)	static+runtime	1	
+disk file still holds the dotless line	static+runtime	1	

@@ -362,3 +362,27 @@ autotest__run_v1523_PROXY_child_killed	stderr names the child's code and that it
 autotest__run_v1523_PROXY_child_killed	the decoy DelphiLSP is running before <*> (positive control)	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	none	check-for-check
 autotest__run_v1523_PROXY_child_killed	<*> passes	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	none	check-for-check
 autotest__run_v1523_PROXY_child_killed	the decoy survives <*>	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	none	check-for-check
+autotest__run_lsp_proxy_bits_guard	--delphi-lsp-bits 16 exits 3	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	the message says the flag takes 32 or 64	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	--merge-budget-ms <*> exits 3	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	the message names --merge-budget-ms (<*>)	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	32-bit run produced replies	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	the child image is bin\DelphiLSP.exe (positive control)	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	no 64-bit server was spawned	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	proxy@32 carries a capabilities object	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	proxy@64 carries a capabilities object	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	direct 32-bit carries a capabilities object	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	proxy@32 == proxy@64	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	proxy@32 == direct 32-bit	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	the 64-bit default spawned bin64	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	direct run 1 produced replies	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	direct run 2 produced replies	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	DelphiLSP is deterministic for this session	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	the reference produces only exit codes this guard knows about	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	proxied run produced replies	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	reply stream is byte-identical to a direct connection	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	the relay does not invent an exit code of its own	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	carries the initialize capabilities reply	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	carries a real completion result	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	carries the shutdown reply	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	framing survived: every reply has a Content-Length header	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check

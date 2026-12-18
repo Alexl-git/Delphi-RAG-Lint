@@ -1,0 +1,10 @@
+LspStubServer.exe built	static+runtime	1	
+CONTROL: `lint --json` reports missing-inherited-ctor	static+runtime	1	
+CONTROL: without --full-rules the publish arrives (the subset finds nothing here: forwarded as is)	static+runtime	1	
+CONTROL: without --full-rules the merged set lacks missing-inherited-ctor (subset)	static+runtime	1	
+(a) the last publish carries the stub diagnostic	static+runtime	1	
+(a) the last publish carries missing-inherited-ctor	static+runtime	1	
+(a) merged drag-lint count = `lint --json` count	static+runtime	1	
+(a) merged rule ids = `lint --json` rule ids	static+runtime	1	
+(b) stderr carries the full-rules cost line	static+runtime	1	
+(b) its count = `lint --json` count	static+runtime	1	

@@ -1,6 +1,6 @@
 unit DLT.T4cs1.BatteryPrepareGuard;
 
-/// <summary>Twin of run_battery_prepare_guard.ps1 (1.20.5 #3): the battery driver tests\run_battery.ps1 must call autotest\prepare_battery.ps1 by default (skipped only by -SkipPrepare / a nested run), and every gitignored prerequisite (tests\calls.sqlite for run_mcp_protocol_guard, LspStubServer.exe for run_lsp_proxy_lifecycle_guard) must have a prepare_battery row whose guard still names the artifact. Positive control: a prepare_battery text without the calls.sqlite row is reported.</summary>
+/// <summary>Twin of run_battery_prepare_guard.ps1 (1.20.5 #3): the battery driver tests\run_battery.ps1 must call autotest\prepare_battery.ps1 by default (skipped only by -SkipPrepare / a nested run), and every gitignored prerequisite (tests\calls.sqlite for run_mcp_protocol_guard, LspStubServer.exe for run_lsp_proxy_lifecycle_guard, now named by its twin DLT.T4fs4.LspProxyLifecycleGuard) must have a prepare_battery row whose guard still names the artifact. Positive control: a prepare_battery text without the calls.sqlite row is reported.</summary>
 /// <remarks>4 runner checks -> 4 tests, 1:1 (ids = the runner's Check names). Pure static text checks over the tree's scripts, no engine, no child process. Category t4cs1.</remarks>
 
 interface
@@ -49,14 +49,15 @@ const
 function MissingRows(const pPrepText: string): TArray<string>;
 begin
   Result:= nil;
-  var Guards: TArray<string>:= ['run_mcp_protocol_guard.ps1', 'run_lsp_proxy_lifecycle_guard.ps1'];
+  // the lifecycle runner was retired into its twin (1.70.1): the twin now names LspStubServer.exe
+  var Guards: TArray<string>:= ['tests\autotest\run_mcp_protocol_guard.ps1', 'tests\dltester\areas\t4fs4\DLT.T4fs4.LspProxyLifecycleGuard.pas'];
   var Leafs: TArray<string>:= ['calls.sqlite', 'LspStubServer.exe'];
   var Tokens: TArray<string>:= [CALLS_TOKEN, LSP_TOKEN];
   for var R: Integer:= 0 to High(Guards) do
   begin
     var GText: string:= '';
-    if TFile.Exists(TDLPaths.Repo('tests\autotest\' + Guards[R])) then
-      GText:= TT4cs1.RepoText('tests\autotest\' + Guards[R]);
+    if TFile.Exists(TDLPaths.Repo(Guards[R])) then
+      GText:= TT4cs1.RepoText(Guards[R]);
     if not GText.ToLower.Contains(Leafs[R].ToLower) then
       Result:= Result + [Guards[R] + ' no longer names ' + Leafs[R]];
     if not pPrepText.Contains(Tokens[R]) then

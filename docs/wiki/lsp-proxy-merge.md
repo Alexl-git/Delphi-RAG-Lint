@@ -44,7 +44,7 @@ A lint is never dropped by a full queue (1.52.3): hover, completion and
 definition jobs share one merge worker with at most 8 waiting, and a ninth is
 dropped; a lint is always queued (one per file at a time), so a burst of hovers
 right after opening a file cannot leave it without drag-lint findings.
-Guard: `run_lsp_proxy_merge_diagnostics_guard.ps1` case (n).
+Guard: DLTester twin `DLT.V170bb.LspProxyMergeDiagnostics` case (n) (`tests\dltester\areas\v170bb`; it replaced `run_lsp_proxy_merge_diagnostics_guard.ps1` in 1.70.1).
 
 Guards: `tests\autotest\run_lsp_proxy_*_guard.ps1`.
 

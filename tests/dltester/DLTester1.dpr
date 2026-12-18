@@ -322,7 +322,8 @@ uses
   DLT.Area.V171small in 'areas\v171small\DLT.Area.V171small.pas',
   DLT.Area.V170proxytwins in 'areas\v170proxytwins\DLT.Area.V170proxytwins.pas',
   DLT.Area.V170proxytwins2 in 'areas\v170proxytwins2\DLT.Area.V170proxytwins2.pas',
-  DLT.Area.V170btestconvt in 'areas\v170btestconvt\DLT.Area.V170btestconvt.pas';
+  DLT.Area.V170btestconvt in 'areas\v170btestconvt\DLT.Area.V170btestconvt.pas',
+  DLT.Area.V170bb in 'areas\v170bb\DLT.Area.V170bb.pas';
 
 const
   EXIT_FAILED = 1;

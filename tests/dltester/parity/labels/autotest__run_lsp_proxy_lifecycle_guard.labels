@@ -1,0 +1,6 @@
+the child was spawned	static+runtime	3	
+the relay exited	static+runtime	1	
+the child is gone	static+runtime	2	
+the relay exited when its client died	static+runtime	1	
+the relay is gone	static+runtime	1	
+the child was reaped by the OS, not by our cleanup code	static+runtime	1	

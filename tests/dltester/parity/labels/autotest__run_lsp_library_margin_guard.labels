@@ -1,0 +1,12 @@
+SANITY: fixture indexed into <*>	static+runtime	2	
+SANITY: the library-named store serves the file (store=True, fid>0)	static+runtime	1	
+B1 library-named store: lint does not run the type-aware checker	static+runtime	1	
+B1b library-named store: no float-equality-comparison finding	static+runtime	1	
+B2 CONTROL: a project-named store runs the type-aware checker	static+runtime	1	
+B2b CONTROL: a project-named store reports float-equality-comparison	static+runtime	1	
+SANITY: the stub child compiled (csc + FullRulesChildStub.cs)	static+runtime	1	
+B3 library store: a child answering after {0} ms is published (zz-stub-rule)	static	1	SKIP-ARM not printed in the seed run
+B3b library store: no fallback to the subset	static+runtime	1	
+B4 CONTROL: project store: the same child hits the 8 s budget and falls back	static+runtime	1	
+B4b no orphan stub left behind	static+runtime	1	
+B3 library store: a child answering after 10000 ms is published (zz-stub-rule)	runtime	1	

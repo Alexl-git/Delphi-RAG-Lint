@@ -1,0 +1,49 @@
+LspStubServer.exe built	static+runtime	1	
+positive control: the dirty fixture trips >= 1 lint finding	static+runtime	1	
+control: the clean fixture trips none	static+runtime	1	
+exactly one publishDiagnostics frame	static+runtime	1	
+it carries the stub diagnostic	static+runtime	1	
+it carries a drag-lint diagnostic	static+runtime	1	
+its Content-Length is exact	static+runtime	2	
+plain relay = the pushed bytes verbatim	static+runtime	1	
+OFF (budget flag only) = the plain relay, byte for byte	static+runtime	1	
+ON differs from the plain relay (positive control)	static+runtime	1	
+clean fixture: ON = plain relay	static+runtime	1	
+invalid JSON: ON = plain relay	static+runtime	1	
+exactly one stderr line names the merge	static+runtime	1	
+budget 0, dirty fixture: the first publish is the original bytes	static+runtime	1	
+completion reply: ON = plain relay	static+runtime	1	
+the scripted item came back	static+runtime	1	
+after didChange: the publish is the original bytes	static+runtime	1	
+after didSave: the publish is merged (drag-lint present)	static+runtime	1	
+<*>: the publish after it is the original bytes (URI dirty)	static+runtime	4	
+<*>: the publish after it is MERGED (URI not dirty)	static+runtime	1	
+<*>: the head scan took it (seam line on stderr)	static+runtime	1	
+<*>: the head scan declined it (no seam line)	static+runtime	3	
+run <*>: the first publish is merged (drag-lint present)	static+runtime	2	
+after didChange + didClose: the publish is merged	static+runtime	1	
+after didChange + didOpen: the publish is merged	static+runtime	1	
+the publish arrived during the warm-up (forwarded unmerged)	static+runtime	1	
+no "over its ... budget" line during the warm-up	static+runtime	1	
+control: the publish came while the first lint ran (forwarded unmerged)	static+runtime	1	
+no "over its ... budget" line while the first (cold) didOpen lint runs	static+runtime	1	
+positive control: no warm-up, 1 ms budget -> the line IS written	static+runtime	1	
+the frame was merged (drag-lint present)	static+runtime	1	
+Content-Length = UTF-8 byte length of the body	static+runtime	1	
+the stub message survives intact	static+runtime	1	
+the first publish went out at once, unmerged (no drag-lint set known yet)	static+runtime	1	
+a LATE publish for the URI carries both sources	static+runtime	1	
+the next (over-budget) forward carries the last known drag-lint set	static+runtime	1	
+progress: window/workDoneProgress/create was sent	static+runtime	1	
+progress: a begin naming the unit	static+runtime	1	
+progress: an end	static+runtime	1	
+progress: the client's reply to create is consumed (never echoed back by DelphiLSP)	static+runtime	1	
+control: no progress without the client capability (run a)	static+runtime	1	
+the worker's merged publish went out INSIDE the window, before the pump's frame (the race happened)	static+runtime	1	
+the LAST publish for the URI carries both sources	static+runtime	1	
+control: the Dirty.pas publish was forwarded	static+runtime	1	
+a publish for Dirty.pas carries drag-lint findings (the lint was not dropped)	static+runtime	1	
+after a disk change: the publish is merged (drag-lint present)	static+runtime	1	
+control: after a Deleted event the publish is still the original bytes	static+runtime	1	
+control: the first publish carries drag-lint findings	static+runtime	1	
+after the fix on disk: a later publish carries no drag-lint finding	static+runtime	1	

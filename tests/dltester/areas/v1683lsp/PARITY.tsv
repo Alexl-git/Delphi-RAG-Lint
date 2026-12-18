@@ -1,0 +1,7 @@
+autotest__run_lsp_loose_open_scaling_guard	CONTROL (<*>): pchar-arithmetic fires on the one PChar step, after the long block	TDLV1683lspLspLooseOpenScalingTest.T1LooseOpenCheck	exe	check-for-check
+autotest__run_lsp_loose_open_scaling_guard	CONTROL (<*>): no pchar-arithmetic on the Integer steps	TDLV1683lspLspLooseOpenScalingTest.T1LooseOpenCheck	exe	check-for-check
+autotest__run_lsp_loose_open_scaling_guard	CONTROL (<*>): semanticTokens returns tokens	TDLV1683lspLspLooseOpenScalingTest.T1LooseOpenCheck	exe	check-for-check
+autotest__run_lsp_loose_open_scaling_guard	the <*>-line open finished (not killed after <*> ms)	TDLV1683lspLspLooseOpenScalingTest.T1LooseOpenCheck	exe	check-for-check
+autotest__run_lsp_loose_open_scaling_guard	4x the lines costs under <*> x the CPU (near-linear)	TDLV1683lspLspLooseOpenScalingTest.T1LooseOpenCheck	exe	check-for-check
+autotest__run_lsp_loose_open_scaling_guard	the <*>-line open uses under <*> ms CPU	TDLV1683lspLspLooseOpenScalingTest.T1LooseOpenCheck	exe	check-for-check
+autotest__run_lsp_loose_open_scaling_guard	CONTROL: duplicate-code still streams an over-cap family (450 distinct copies -> 449 findings)	TDLV1683lspLspLooseOpenScalingTest.T1LooseOpenCheck	exe	check-for-check

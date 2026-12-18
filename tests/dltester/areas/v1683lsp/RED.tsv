@@ -1,0 +1,1 @@
+TDLV1683lspLspLooseOpenScalingTest.T1LooseOpenCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [CONTROL (2500): pchar-arithmetic fires on the one PChar step, after the long block failed: want line 2517 (7 of 10 cases of the fixture red)

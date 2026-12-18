@@ -1,0 +1,5 @@
+lint --no-preprocess reports parser-error on the alternative bodies	static+runtime	1	
+lint (preprocessed) reports none	static+runtime	1	
+<*> : parser-error count	static+runtime	3	
+<*> : parity with lint --json	static+runtime	3	
+with-statement published on line 26	static+runtime	1	

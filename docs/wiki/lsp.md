@@ -83,7 +83,7 @@ chosen when the first index that owns the file is a `library-*.sqlite`. The IDE
 plugin's live runner uses the SAME budget (16 s for a library-owned file, 8 s for a
 project file): both ask `DRagLint.Core.LintBudget.LintChildTimeoutMs` with the owning
 index. Guards: `tests\autotest\run_lsp_library_flow_timeout_guard.ps1`,
-`run_lsp_library_margin_guard.ps1`, `run_plugin_library_timeout_guard.ps1`.
+DLTester twin `DLT.T4fs4.LspLibraryMarginGuard` (`tests\dltester\areas\t4fs4`; it replaced `run_lsp_library_margin_guard.ps1` in 1.70.1), `run_plugin_library_timeout_guard.ps1`.
 Guard: `tests\autotest\run_lsp_full_rules_guard.ps1`. An in-process variant (no
 second process start) is deliberately NOT built; it can follow if the measured
 cost justifies it.
@@ -160,7 +160,7 @@ Changes to the `.dproj` / `.delphilsp.json` are seen on the next didOpen/didSave
 re-stamped on every lookup). `drag-lint pp-profile --in <file.pas> [--db DB]` prints the answer
 (`dproj=`, `platform=`, `config=`, `source=builtins|dproj|delphilsp`, `digest=`, then the symbols).
 Guards: `run_pp_profile_in_guard.ps1`, `run_parsecache_profile_resolver_guard.ps1`,
-`run_lsp_per_file_defines_guard.ps1`.
+DLTester twin `DLT.V170bb.LspPerFileDefines` (`tests\dltester\areas\v170bb`; it replaced `run_lsp_per_file_defines_guard.ps1` in 1.70.1).
 
 ## Document outline (textDocument/documentSymbol)
 
