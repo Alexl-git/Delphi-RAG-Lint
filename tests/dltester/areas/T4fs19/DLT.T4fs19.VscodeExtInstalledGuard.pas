@@ -180,6 +180,13 @@ begin
     var Txt: string:= R.Both.Trim;
     var P: Integer:= Txt.IndexOfAny([#10, #13]);
     Result:= (if P < 0 then Txt else Txt.Substring(0, P)).Trim;
+    // the engine may print '(loaded defaults from ...)' on stderr ahead of the version: prefer the 'drag-lint ' line
+    for var L: string in Txt.Split([#10]) do
+      if L.Trim.StartsWith('drag-lint ') then
+      begin
+        Result:= L.Trim;
+        Break;
+      end;
   except
     on Exception do
       Result:= '';

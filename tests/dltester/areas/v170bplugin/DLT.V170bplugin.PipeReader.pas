@@ -33,6 +33,7 @@ uses
   Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
+  DLT.WorkDir,
   System.Classes,
   DLT.Paths,
   DragLint.Plugin.ProcRun;
@@ -42,7 +43,7 @@ begin
   var Unit1: string:= 'a' + Char($00E9) + Char($4E2D) + Char($D83D) + Char($DE00) + #13#10;
   var Text: string:= '';
   for var I:= 1 to 20000 do Text:= Text + Unit1;
-  var F: string:= TPath.Combine(TPath.GetTempPath, 'plugio-utf8-' + IntToStr(GetCurrentProcessId) + '.txt');
+  var F: string:= TPath.Combine(TDLWorkDir.New('plugio'), 'utf8-' + IntToStr(GetCurrentProcessId) + '.txt');
   TFile.WriteAllText(F, Text, TUTF8Encoding.Create(False));
   try
     var Output: string;
@@ -77,7 +78,7 @@ begin
   var Wide: string:= Char($4E2D) + Char($00E9) + Char($D83D) + Char($DE00) + 'z';
   var Line1: string:= StringOfChar('a', 4094) + Wide;
   var Line2: string:= 'b' + Wide;
-  var F: string:= TPath.Combine(TPath.GetTempPath, 'plugio-stream-' + IntToStr(GetCurrentProcessId) + '.txt');
+  var F: string:= TPath.Combine(TDLWorkDir.New('plugio'), 'stream-' + IntToStr(GetCurrentProcessId) + '.txt');
   TFile.WriteAllText(F, Line1 + #13#10 + Line2 + #13#10 + Wide, TUTF8Encoding.Create(False));
   try
     var Lines: TStringList:= TStringList.Create;

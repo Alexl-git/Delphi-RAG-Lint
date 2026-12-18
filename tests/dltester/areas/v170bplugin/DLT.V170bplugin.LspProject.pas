@@ -38,8 +38,8 @@ uses
   DLT.Paths;
 
 const
-  SHOP   = 'C:\TEMP\demo\Shop\Shop.dproj';
-  INCERR = 'C:\TEMP\demo\IncErr\IncErr.dproj';
+  SHOP   = 'C:\TEMP\demo\Shop\Shop.dproj';  // dl-hyg:ok path constant naming a fixture project read by the test, never written
+  INCERR = 'C:\TEMP\demo\IncErr\IncErr.dproj';  // dl-hyg:ok path constant naming a fixture project read by the test, never written
 
 function Source(const pFile: string): string;
 begin

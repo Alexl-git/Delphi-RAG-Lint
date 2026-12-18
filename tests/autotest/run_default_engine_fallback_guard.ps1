@@ -7,6 +7,8 @@
   cyclefix_cycq guard said "FATAL: exe not found" in every fresh worktree.
 
   Checks (each has a positive control: the same probe on a tree WITHOUT the fallback file must refuse):
+    (1.70: the run_cyclefix_*.ps1 count floor is >= 1, not >= 40 -- 1.70 retired most of those runners to DLTester twins, 19 remain;
+    the floor only keeps the check non-vacuous, the per-script comparison is the real assertion.)
     A  cyclefix scripts: the `-Exe` default expression, evaluated against a scratch tree, returns the Debug exe when
        only Debug exists, the deployed exe when only that exists, and the first-choice path when neither exists.
     B  run_feature_registry_guard.ps1 run from a scratch tree with NO engine anywhere says GUARD BROKEN naming BOTH
@@ -85,7 +87,7 @@ try {
     $ok = ($onlyBuilt -like '*src\cli\Win64\Debug\drag-lint.exe') -and ($onlyDeployed -like '*third_party\dll-win64\drag-lint.exe') -and ($none -like '*drag-lint.exe')  # exe-freshness: absent (wildcard patterns matched against stub paths, not exe references)
     if (-not $ok) { $bad += $s.Name }
   }
-  Check 'A cyclefix -Exe defaults fall back both ways' (($bad.Count -eq 0) -and ($scripts.Count -ge 40)) "($($scripts.Count) scripts, bad: $($bad -join ','))"
+  Check 'A cyclefix -Exe defaults fall back both ways' (($bad.Count -eq 0) -and ($scripts.Count -ge 1)) "($($scripts.Count) scripts, bad: $($bad -join ','))"
   # ---- B: registry guard, scratch tree
   $guard = Join-Path $Repo 'tests\autotest\run_feature_registry_guard.ps1'
   $text = [IO.File]::ReadAllText($guard)

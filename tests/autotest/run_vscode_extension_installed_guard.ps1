@@ -94,7 +94,7 @@ function Test-InstalledTree([string]$pUserDir, [string]$pExtRoot, [string]$pDist
 
 # O15: the "drag-lint <version>" line of an engine exe, or '' when it cannot be run.
 function Get-EngineVersion([string]$pExe) {
-  try { return ((& { $ErrorActionPreference = 'Continue'; & $pExe --version 2>&1 | ForEach-Object { "$_" } } | Select-Object -First 1) -as [string]).Trim() } catch { return '' }
+  try { $l = @(& { $ErrorActionPreference = 'Continue'; & $pExe --version 2>&1 | ForEach-Object { "$_" } }); $v = @($l | Where-Object { $_.Trim() -match '^drag-lint ' } | Select-Object -First 1); if (-not $v) { $v = @($l | Select-Object -First 1) }; return (($v | Select-Object -First 1) -as [string]).Trim() } catch { return '' }   # the engine may print "(loaded defaults from ...)" on stderr first: prefer the "drag-lint " line
 }
 
 # O15: Fails/Notes for the private engine copies of one VS Code user dir. A copy dir is

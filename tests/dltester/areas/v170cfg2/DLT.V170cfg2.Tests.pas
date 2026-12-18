@@ -44,6 +44,7 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  DLT.WorkDir,
   System.JSON,
   Winapi.Windows,
   DRagLint.Index.Manifest,
@@ -78,12 +79,12 @@ var
   First: TIndexManifest;
   Path: string;
 begin
-  First:= TManifestIO.ParseText(pJson, TPath.GetTempPath);
-  Path:= TPath.Combine(TPath.GetTempPath, 'dl-cfg2-' + TGUID.NewGuid.ToString + '.json');
+  First:= TManifestIO.ParseText(pJson, TPath.GetTempPath);  // dl-hyg:ok base dir argument only, nothing is written there
+  Path:= TPath.Combine(TDLWorkDir.New('cfg2'), 'dl-cfg2-' + TGUID.NewGuid.ToString + '.json');
   try
     TManifestIO.Save(First, Path);
     pSaved:= TFile.ReadAllText(Path);
-    Result:= TManifestIO.ParseText(pSaved, TPath.GetTempPath);
+    Result:= TManifestIO.ParseText(pSaved, TPath.GetTempPath);  // dl-hyg:ok base dir argument only, nothing is written there
   finally
     TFile.Delete(Path);
   end;
