@@ -1747,11 +1747,16 @@ type
       /// <summary>INITDEP (1.52.1): rebuilds init_deps whole -- one row per (unit, other unit its
       /// initialization section reaches), following same-file routines the section calls; an
       /// unbound reached ref that is not a System intrinsic writes the '?' row -- and stamps
-      /// INIT_DEPS_META_KEY.</summary>
+      /// INIT_DEPS_META_KEY. 1.70 INITDEPS: an unbound ref the library bound (refs.external_target,
+      /// a qualified name), or a type / unit name read as the receiver of such a bound member, names
+      /// the unit that qualified name lives in instead of '?'.</summary>
+      /// <param name="AExtraStores">The stores the calls pass consulted (the platform library); with
+      /// this store they answer which dotted prefix of a qualified name is a unit. A name no store
+      /// declares a unit for keeps the '?' row.</param>
       /// <returns>The number of rows written.</returns>
       /// <remarks>
       /// Runs inside the calls pass's transaction, after every binding stream
-      /// (it reads refs.symbol_id and enclosing_symbol_id). Spec
+      /// (it reads refs.symbol_id, external_target and enclosing_symbol_id). Spec
       /// docs\superpowers\specs\2026-11-19-init-dependency-facts-design.md.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
@@ -1765,7 +1770,7 @@ type
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function RebuildInitDeps: Int64;
+      function RebuildInitDeps(const AExtraStores: TArray<ISymbolStore>): Int64;
       /// <summary>B9 F1 (resolver 1.20.0-alpha): the calls stage's LAST stream.
       /// Writes one ref_types row per read / write / member-access / call ref
       /// TCallResolver.RefStaticType can type.</summary>
@@ -25947,13 +25952,11 @@ begin
   end;
 end;
 
-function TSQLiteSymbolStore.RebuildInitDeps: Int64;
-begin
-  FConn.ExecSQL('DELETE FROM init_deps');  // dl:ok sql-update-delete-without-where@ae00 -- REVIEWED 2026-11-19 INITDEP: the table is rebuilt WHOLE by this pass, in its transaction
+function TSQLiteSymbolStore.RebuildInitDeps(const AExtraStores: TArray<ISymbolStore>): Int64;
+const
   { reach = the section, then every same-file routine a reached ref binds to (UNION dedupes, so a
-    recursive routine terminates); a reached ref bound to another file names that file's unit, an
-    unbound one that is not an intrinsic names '?'. }
-  Result:= FConn.ExecSQL(
+    recursive routine terminates). }
+  REACH_CTE =
     'WITH RECURSIVE reach(unit_id, file_id, sym_id) AS (' +
     '  SELECT u.id, u.file_id, s.id FROM symbols s JOIN symbols u ON u.id = s.parent_id' +
     '   WHERE s.kind = ''initialization'' AND u.kind = ''unit''' +
@@ -25962,15 +25965,102 @@ begin
     '    JOIN refs r ON r.enclosing_symbol_id = reach.sym_id' +
     '    JOIN symbols t ON t.id = r.symbol_id' +
     '   WHERE t.file_id = reach.file_id' +
-    '     AND t.kind IN (''procedure'', ''function'', ''method'', ''constructor'', ''destructor''))' +
+    '     AND t.kind IN (''procedure'', ''function'', ''method'', ''constructor'', ''destructor''))';
+var
+  UnitOf : TDictionary<string, string>;  { lower qualified prefix -> declared unit name, '' = none }
+  Rows   : TDictionary<string, TArray<string>>;  { 'unit_id|lower target' -> [unit_id, target, via] }
+  Q      : TFDQuery;
+
+  { The unit a store declares under pName, '' when none does. }
+  function DeclaredUnit(const pName: string): string;
+  begin
+    if UnitOf.TryGetValue(LowerCase(pName), Result) then Exit;
+    Result:= '';
+    { Self is read directly: an ISymbolStore(Self) temporary would drop its reference count. }
+    for var S: TSymbol in FindSymbolsByExactName(pName) do
+      if (S.Kind = skUnit) and SameText(S.Name, pName) then Result:= S.Name;
+    for var St: ISymbolStore in AExtraStores do
+      if (Result = '') and (St <> nil) then
+        for var S: TSymbol in St.FindSymbolsByExactName(pName) do
+          if (S.Kind = skUnit) and SameText(S.Name, pName) then Result:= S.Name;
+    UnitOf.Add(LowerCase(pName), Result);
+  end;
+
+  { The unit a qualified library name lives in: its LONGEST dotted prefix a store declares as a unit
+    (System.Diagnostics.TStopwatch.StartNew -> System.Diagnostics), '?' when none does. }
+  function UnitOfQualified(const pQName: string): string;
+  begin
+    var Parts: TArray<string>:= pQName.Split(['.']);
+    for var N: Integer:= High(Parts) downto 1 do
+    begin
+      Result:= DeclaredUnit(string.Join('.', Parts, 0, N));
+      if Result <> '' then Exit;
+    end;
+    Result:= '?';
+  end;
+
+begin
+  FConn.ExecSQL('DELETE FROM init_deps');  // dl:ok sql-update-delete-without-where@ae00 -- REVIEWED 2026-11-19 INITDEP: the table is rebuilt WHOLE by this pass, in its transaction
+  { A reached ref bound to another file of this index names that file's unit ('?' when it has none). }
+  Result:= FConn.ExecSQL(REACH_CTE +
     ' INSERT INTO init_deps (unit_symbol_id, target_unit, via_name)' +
     ' SELECT reach.unit_id, COALESCE(tu.name, ''?''), MIN(r.name_text)' +
     '   FROM reach JOIN refs r ON r.enclosing_symbol_id = reach.sym_id' +
-    '   LEFT JOIN symbols t  ON t.id = r.symbol_id' +
+    '   JOIN symbols t  ON t.id = r.symbol_id' +
     '   LEFT JOIN symbols tu ON tu.file_id = t.file_id AND tu.kind = ''unit''' +
-    '  WHERE (t.id IS NULL AND LOWER(r.name_text) NOT IN ' + INIT_DEPS_INTRINSICS_SQL + ')' +
-    '     OR (t.id IS NOT NULL AND t.file_id <> reach.file_id)' +
+    '  WHERE t.file_id <> reach.file_id' +
     '  GROUP BY reach.unit_id, COALESCE(tu.name, ''?'')');
+  { 1.70 INITDEPS: an unbound reached ref that is not an intrinsic names the unit of the qualified name
+    the library bound it to (refs.external_target) -- or, read as the receiver of a member bound that way
+    (TApi.Hello, System.VarClearProc), the unit of that member's qualified name, when the receiver is the
+    segment before the member. Anything else names '?'. }
+  UnitOf:= TDictionary<string, string>.Create;
+  Rows  := TDictionary<string, TArray<string>>.Create;
+  Q     := TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text  := REACH_CTE +
+      ' SELECT reach.unit_id, u.name, r.name_text, COALESCE(NULLIF(r.external_target, ''''),' +
+      '   (SELECT m.external_target FROM refs m' +
+      '     WHERE m.enclosing_symbol_id = r.enclosing_symbol_id AND m.start_line = r.start_line' +
+      '       AND m.kind = ''member-access'' AND m.symbol_id IS NULL' +
+      '       AND LOWER(m.receiver_text) = LOWER(r.name_text)' +
+      '       AND LOWER(''.'' || m.external_target) LIKE ''%.'' || LOWER(r.name_text) || ''.'' || LOWER(m.name_text)' +
+      '     LIMIT 1), '''')' +
+      '   FROM reach JOIN refs r ON r.enclosing_symbol_id = reach.sym_id' +
+      '   JOIN symbols u ON u.id = reach.unit_id' +
+      '  WHERE r.symbol_id IS NULL AND LOWER(r.name_text) NOT IN ' + INIT_DEPS_INTRINSICS_SQL;
+    Q.Open;
+    while not Q.Eof do
+    begin
+      var Target: string:= if Q.Fields[3].AsString = '' then '?' else UnitOfQualified(Q.Fields[3].AsString);
+      if not SameText(Target, Q.Fields[1].AsString) then
+      begin
+        var Key: string:= Q.Fields[0].AsString + '|' + LowerCase(Target);
+        var Row: TArray<string>;
+        if not Rows.TryGetValue(Key, Row) then Rows.Add(Key, [Q.Fields[0].AsString, Target, Q.Fields[2].AsString])
+        else if Q.Fields[2].AsString < Row[2] then Rows[Key]:= [Row[0], Row[1], Q.Fields[2].AsString];
+      end;
+      Q.Next;
+    end;
+    Q.Close;
+    Q.SQL.Text:= 'INSERT OR IGNORE INTO init_deps (unit_symbol_id, target_unit, via_name) VALUES (:u, :t, :v)';
+    var PUnit: TFDParam:= Q.ParamByName('u');
+    var PTarget: TFDParam:= Q.ParamByName('t');
+    var PVia: TFDParam:= Q.ParamByName('v');
+    for var Row: TArray<string> in Rows.Values do
+    begin
+      PUnit.AsLargeInt:= StrToInt64(Row[0]);
+      PTarget.AsString:= Row[1];
+      PVia.AsString   := Row[2];
+      Q.ExecSQL;  // dl:ok query-in-loop@6087 -- REVIEWED 2026-12-18 INITDEPS: one prepared INSERT per (unit, library unit) pair -- a handful per initialization section, computed in Delphi (the unit lookup needs the library store), inside the calls pass's transaction
+      Inc(Result, Q.RowsAffected);
+    end;
+  finally
+    Q.Free;
+    Rows.Free;
+    UnitOf.Free;
+  end;
   SetMetaValue(INIT_DEPS_META_KEY, INIT_DEPS_FORMAT);
 end;
 
@@ -27456,7 +27546,7 @@ begin
       if HostRows > 0 then
         ResolveLog(Format('calls      include hosts: %d per-host binding row(s) written for refs in multi-host includes', [HostRows]));
       { 1.52.1 INITDEP: after every binding stream -- it reads what they bound. }
-      ResolveLog(Format('calls      init-deps: %d (unit, reached unit) row(s) written', [RebuildInitDeps]));
+      ResolveLog(Format('calls      init-deps: %d (unit, reached unit) row(s) written', [RebuildInitDeps(AExtraStores)]));
       { 1.61 EMIT: what the in-place emit of this run wrote (first pass only; the counters live as long as FSymId*). }
       if (FSymIdFiles > 0) and (FScopeFollowRound = 0) then
         ResolveLog(Format('calls      in-place emit: %d symbol row(s) rewritten, %d unchanged; %d ext-fact row(s) written, %d unchanged',
