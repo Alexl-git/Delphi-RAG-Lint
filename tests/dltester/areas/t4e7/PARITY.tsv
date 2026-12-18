@@ -90,3 +90,83 @@ autotest__run_cyclefix_r2_dcc	pc0 the getter body was changed	TDLT4e7CyclefixR2D
 autotest__run_cyclefix_r2_dcc	pc1 it still compiles	TDLT4e7CyclefixR2DccTest.TT4e7CyclefixR2DccCheck	exe	check-for-check
 autotest__run_cyclefix_r2_dcc	pc2 its stdout DIFFERS from the untouched build (the compare has teeth)	TDLT4e7CyclefixR2DccTest.TT4e7CyclefixR2DccCheck	exe	check-for-check
 autotest__run_cyclefix_r2_dcc	z1 the real library DBs are unchanged (size + mtime)	TDLT4e7CyclefixR2DccTest.TT4e7CyclefixR2DccCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	a0 demo indexed	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	a1 Step 3 creates DemoSession/DemoLogger/DemoAudit.Untangle	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	a2 no `.Contracts` anywhere in the plan	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	b0 the fixture compiles as shipped	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	b1 fixture indexed	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	b2 Step 3 creates only DemoSession.Untangle and DemoLogger.Untangle	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	b3 Step 4 inserts into DemoAudit.Untangle.pas after line 15 (its last interface declaration)	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	b4 the insert carries TDemoAuditKind	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	b5 the uses clause of DemoAudit.Untangle gains System.Classes (lexer add)	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	b6 the .dproj registers the two new units, not the existing one	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	b7 the follower applies cycle 1 (exit 0)	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	b8 DemoAudit.Untangle.pas holds both enums, no DemoAudit.Untangle2.pas	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	b8b the .dpr names DemoAudit.Untangle once, as before	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	b9 the followed tree compiles	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	b10 re-indexed	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	b11 `cycles` prints the predicted implementation-only result	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	c0 control fixture indexed	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	c1 Step 3 creates DemoAudit.Untangle2 (and the other two)	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	c2 the plan says why	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	c3 nothing is inserted into the colliding unit	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	d0 DemoAudit now uses DemoAudit.Untangle in its interface	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	d1 fixture indexed	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	d2 the existing leaf is still extended (positive control: the edits are there)	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	d3 no edit of DemoAudit.Untangle.pas adds DemoAudit.Untangle to its own uses	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	d4 the follower applies cycle 1 (exit 0)	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	d5 the followed tree compiles (no F2092 self-use)	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	e1 fixture indexed	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	e2 the cycle is implementation-only (Part B)	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	e3 the existing leaf receives CSuMaxVia (positive control: the edits are there)	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	e4 no edit of SuFacts.Untangle.pas adds SuFacts.Untangle to its own uses	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	e5 the follower applies cycle 1 (exit 0)	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_untangle_catalog	e6 the followed tree compiles (no F2092 self-use)	TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck	exe	check-for-check
+autotest__run_cyclefix_r1_dcc	<*> 0 the untouched copy builds	TDLT4e7CyclefixR1DccTest.TT4e7CyclefixR1DccCheck	exe	check-for-check
+autotest__run_cyclefix_r1_dcc	<*> 1 planned (exit 0)	TDLT4e7CyclefixR1DccTest.TT4e7CyclefixR1DccCheck	exe	check-for-check
+autotest__run_cyclefix_r1_dcc	<*> 2 the follower applies cycle <*> (exit 0)	TDLT4e7CyclefixR1DccTest.TT4e7CyclefixR1DccCheck	exe	check-for-check
+autotest__run_cyclefix_r1_dcc	<*> 3 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	TDLT4e7CyclefixR1DccTest.TT4e7CyclefixR1DccCheck	exe	check-for-check
+autotest__run_cyclefix_r1_dcc	<*> 4 its stdout is byte-identical to the untouched build's	TDLT4e7CyclefixR1DccTest.TT4e7CyclefixR1DccCheck	exe	check-for-check
+autotest__run_cyclefix_r1_dcc	pc0 the assignment line was removed	TDLT4e7CyclefixR1DccTest.TT4e7CyclefixR1DccCheck	exe	check-for-check
+autotest__run_cyclefix_r1_dcc	pc1 it still compiles	TDLT4e7CyclefixR1DccTest.TT4e7CyclefixR1DccCheck	exe	check-for-check
+autotest__run_cyclefix_r1_dcc	pc2 its stdout DIFFERS from the untouched build (the compare has teeth)	TDLT4e7CyclefixR1DccTest.TT4e7CyclefixR1DccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	s0 the platform library was copied into the scratch dir	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	<*>-a0 the untouched copy builds	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	<*>-a1 planned (exit 0), cut by member hand-over	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	<*>-a2 the plan declares <*>	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	<*>-a3 a re-plan from the same DB is byte-identical	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	<*>-a4 a plan from a fresh index is byte-identical (DB name aside)	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	<*>-a5 the follower applies cycle 1 (exit 0)	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	<*>-a6 the followed consumer code names no class of the edge	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	<*>-a7 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	<*>-a8 its stdout is byte-identical to the untouched build's	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	n1 Owner is carried under the free getter name: TPersistent declares GetOwner	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	n2 the nested stdout really holds the inner class's name (the outer one's is auxname)	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	pc3 it still compiles	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	pc4 its stdout DIFFERS from the untouched build (the libwrite compare has teeth)	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	pc1 it still compiles	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	pc2 its stdout DIFFERS from the untouched build (the compare has teeth)	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	l1 planned; IDemoGagePortSurface2 and IDemoGageAuxSurface	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	l2 the follower applies it	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	l3 it builds	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	l4 its stdout is byte-identical	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	f1 --fix --apply exits 0	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	f2 compile ok and verified	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	f3 <*> equals the follower's bytes	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	f4 the fixed copy runs byte-identically	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	g1 the seam is active and the run exits 0	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	g2 one E2015 repair, compile ok	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	g3 the repaired line casts through the ancestor to the second interface	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	h0 the golden exists	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	h1 the single-class plan is byte-identical to the f70071d8 golden	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	h2 the golden really is a member hand-over plan	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	<*>1 not cut by member hand-over	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	<*>2 the plan refuses <*>	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	<*>3 the refusal names <*>	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	<*>4 no partial plan: no interface of the edge in it	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	<*>5 the follower writes nothing (exit <*>)	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	c1 the edge refuses other-ref, naming the interface and its line	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	c2 the old wording is gone	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	v1 planned by member hand-over (TComponent.FOwner does not refuse it)	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	v2 FOwner is not on the interface	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_multiclass_dcc	z9 the library DB given is unchanged (size + mtime)	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check

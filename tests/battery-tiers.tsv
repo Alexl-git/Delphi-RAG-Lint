@@ -292,7 +292,6 @@ tests/autotest/run_cyclefix_part_all.ps1	weekly	rule realdb: needs a real projec
 tests/autotest/run_cyclefix_pp_regions_identity.ps1	weekly	rule slow: 24.5 s >= 20 s	24.5
 tests/autotest/run_cyclefix_progress.ps1	weekly	rule slow: 24.7 s >= 20 s	24.7
 tests/autotest/run_cyclefix_r1_dcc_win32.ps1	release	default: fast (13.7 s)	13.7
-tests/autotest/run_cyclefix_r2_multiclass_dcc.ps1	weekly	rule realdb: needs a real project or library DB	198.3
 tests/autotest/run_cyclefix_w6_more.ps1	weekly	rule realdb: needs a real project or library DB	147.4
 tests/autotest/run_cyclefix_withself.ps1	weekly	rule slow: 31.1 s >= 20 s	31.1
 tests/autotest/run_cycles_plan_library_platform.ps1	release	default: fast (18.2 s)	18.2

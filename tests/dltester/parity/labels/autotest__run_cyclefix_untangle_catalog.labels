@@ -1,0 +1,32 @@
+a0 demo indexed	static+runtime	1	
+a1 Step 3 creates DemoSession/DemoLogger/DemoAudit.Untangle	static+runtime	1	
+a2 no `.Contracts` anywhere in the plan	static+runtime	1	
+b0 the fixture compiles as shipped	static+runtime	1	
+b1 fixture indexed	static+runtime	1	
+b2 Step 3 creates only DemoSession.Untangle and DemoLogger.Untangle	static+runtime	1	
+b3 Step 4 inserts into DemoAudit.Untangle.pas after line 15 (its last interface declaration)	static+runtime	1	
+b4 the insert carries TDemoAuditKind	static+runtime	1	
+b5 the uses clause of DemoAudit.Untangle gains System.Classes (lexer add)	static+runtime	1	
+b6 the .dproj registers the two new units, not the existing one	static+runtime	1	
+b7 the follower applies cycle 1 (exit 0)	static+runtime	1	
+b8 DemoAudit.Untangle.pas holds both enums, no DemoAudit.Untangle2.pas	static+runtime	1	
+b8b the .dpr names DemoAudit.Untangle once, as before	static+runtime	1	
+b9 the followed tree compiles	static+runtime	1	
+b10 re-indexed	static+runtime	1	
+b11 `cycles` prints the predicted implementation-only result	static+runtime	1	
+c0 control fixture indexed	static+runtime	1	
+c1 Step 3 creates DemoAudit.Untangle2 (and the other two)	static+runtime	1	
+c2 the plan says why	static+runtime	1	
+c3 nothing is inserted into the colliding unit	static+runtime	1	
+d0 DemoAudit now uses DemoAudit.Untangle in its interface	static+runtime	1	
+d1 fixture indexed	static+runtime	1	
+d2 the existing leaf is still extended (positive control: the edits are there)	static+runtime	1	
+d3 no edit of DemoAudit.Untangle.pas adds DemoAudit.Untangle to its own uses	static+runtime	1	
+d4 the follower applies cycle 1 (exit 0)	static+runtime	1	
+d5 the followed tree compiles (no F2092 self-use)	static+runtime	1	
+e1 fixture indexed	static+runtime	1	
+e2 the cycle is implementation-only (Part B)	static+runtime	1	
+e3 the existing leaf receives CSuMaxVia (positive control: the edits are there)	static+runtime	1	
+e4 no edit of SuFacts.Untangle.pas adds SuFacts.Untangle to its own uses	static+runtime	1	
+e5 the follower applies cycle 1 (exit 0)	static+runtime	1	
+e6 the followed tree compiles (no F2092 self-use)	static+runtime	1	

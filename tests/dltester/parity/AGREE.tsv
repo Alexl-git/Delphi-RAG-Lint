@@ -813,3 +813,4 @@ autotest__run_cyclefix_r2_typedecl_dcc	694636793	PASS	PASS	exe
 autotest__run_cyclefix_r2_inherited_dcc	694636793	PASS	PASS	exe
 autotest__run_cyclefix_raisecast_dcc	6a21157ff	PASS	PASS	exe
 autotest__run_cyclefix_r2_dcc	6a21157ff	PASS	PASS	exe
+autotest__run_cyclefix_r2_multiclass_dcc	358fdb60b	PASS	PASS	exe

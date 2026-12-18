@@ -1,0 +1,8 @@
+<*> 0 the untouched copy builds	static+runtime	7	
+<*> 1 planned (exit 0)	static+runtime	7	
+<*> 2 the follower applies cycle <*> (exit 0)	static+runtime	7	
+<*> 3 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	static+runtime	7	
+<*> 4 its stdout is byte-identical to the untouched build's	static+runtime	7	
+pc0 the assignment line was removed	static+runtime	1	
+pc1 it still compiles	static+runtime	1	
+pc2 its stdout DIFFERS from the untouched build (the compare has teeth)	static+runtime	1	

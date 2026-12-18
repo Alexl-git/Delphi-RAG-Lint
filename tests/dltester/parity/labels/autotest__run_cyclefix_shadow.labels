@@ -1,0 +1,42 @@
+<*>: demo indexed	static+runtime	3	
+<*>: dry run exit 0, mechanical	static+runtime	3	
+<*>: the project copy is byte-identical after the dry run	static+runtime	3	
+<*>: shadow dir exists	static+runtime	3	
+<*>: oracle applied cycle <*> (exit 0)	static+runtime	3	
+<*>: the oracle changed something (non-vacuous)	static+runtime	3	
+<*>: shadow == oracle, file by file, byte-identical (<*> file(s))	static+runtime	3	
+c2: Part A shadow holds the 3 new leaf units	static+runtime	1	
+c1: CONTROL one flipped byte in a shadow file is reported	static+runtime	1	
+c3: text output announces "Shadow tree: <product root>\draglint_cyclefix_<pid>"	static+runtime	1	
+c3: that directory exists and holds files	static+runtime	1	
+c4: the run announced a default shadow dir (SANITY) and it is gone after the run	static+runtime	1	
+c5: the run still succeeds (exit 0) and announces a DIFFERENT shadow dir than the planted name	static+runtime	1	
+c5: the planted dirs and their marker files survive	static+runtime	1	
+c5: the dir this run created is gone	static+runtime	1	
+c6: a --fix run that fails validation (no --project: exit 2) leaves the planted dir alone	static+runtime	1	
+c4: POSITIVE CONTROL an explicit --shadow-out dir survives the run, with files	static+runtime	1	
+c4: the Shadow line of a successful run says "(deleted at exit; --shadow-out keeps it)"	static+runtime	1	
+c7: SANITY the baseline fails without a dcc line: exit 1, a message citing a log in the run's _build dir	static+runtime	1	
+c7: the cited log still exists after the run (the scratch was kept)	static+runtime	1	
+c7: stderr names the kept scratch dir	static+runtime	1	
+c7b: SANITY exit 1, build-timeout	static+runtime	1	
+c7b: a cited log exists (its dir kept); with no citation the run leaves no scratch dir	static+runtime	1	
+c8: SANITY a refused dry run with a baseline build: exit 1, stale-file, baseline ok	static+runtime	1	
+c8: the refused run leaves no draglint_cyclefix_<pid>_* dir and prints no kept-scratch note	static+runtime	1	
+e1: exit 0, mechanical (no non-ascii-text refusal)	static+runtime	1	
+e1: the new unit is staged with the UTF-8 BOM	static+runtime	1	
+e1: the copied text survives as UTF-8 (S e-acute v ...)	static+runtime	1	
+e1b: exit 0, mechanical (no non-ascii-text refusal: cp1252 represents e-acute)	static+runtime	1	
+e1b: the staged DemoConfig.pas stays ANSI (no BOM) and keeps the 0xE9 byte on the rewritten uses line	static+runtime	1	
+e2: exit 0, mechanical	static+runtime	1	
+e2: staged DemoLogger.pas starts with the UTF-8 BOM	static+runtime	1	
+e2: the non-ASCII char survives as UTF-8 (C3 94 not C3 83 ..)	static+runtime	1	
+e3: CONTROL without the seam the same plan is mechanical (exit 0)	static+runtime	1	
+e3: exit 1, refusal anchor-mismatch	static+runtime	1	
+e3: shadow empty or absent	static+runtime	1	
+e3: stderr announces the seam (dry run)	static+runtime	1	
+e3: CONTROL no notice when the variable is unset	static+runtime	1	
+e3: with --apply the seam is NOT honoured: no notice, exit 2, nothing staged	static+runtime	1	
+e4: exit 2, "shadow-out dir not empty"	static+runtime	1	
+e4: the directory is untouched	static+runtime	1	
+z1: the real library DBs are unchanged (size + mtime)	static+runtime	1	
