@@ -1396,3 +1396,12 @@ autotest__run_rename_residue	e8ec05f98	PASS	PASS	exe
 autotest__run_rename_element_type	e8ec05f98	PASS	PASS	exe
 autotest__run_rename_precise	e8ec05f98	PASS	PASS	exe
 autotest__run_rename_multiproject_gate	e8ec05f98	PASS	PASS	exe
+autotest__run_v160_perf_enum_ordinal	e8ec05f98	PASS	PASS	exe
+autotest__run_v160_RACE_readdfm	e8ec05f98	PASS	PASS	exe
+autotest__run_v158_viewer	e8ec05f98	PASS	PASS	exe
+autotest__run_v159_RESOLVE_purity_chain	e8ec05f98	PASS	PASS	exe
+autotest__run_v160_fp_noise	e8ec05f98	PASS	PASS	exe
+autotest__run_v160_FRMENU_stability	e8ec05f98	PASS	PASS	exe
+autotest__run_v160_FRREAD_cli	e8ec05f98	PASS	PASS	exe
+autotest__run_v159_LINTCLI	e8ec05f98	PASS	PASS	exe
+autotest__run_v160_FRWRITE	6d1048b2a	PASS	PASS	exe

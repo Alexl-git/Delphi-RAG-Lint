@@ -9,6 +9,16 @@ run_v159_RESOLVE_purity_chain.ps1 -> DLT.T2n1.ResolvePurityChain
 run_v156_VCS1.ps1	TWINNED	TDLT2n1Vcs1Test DELETED 1.70 TESTCONVBY (exe-mode AGREE PASS/PASS, same engine, 27/27 checks; RED: stub engine fails 27 of 27 as the runner; git and hg children through TDLProcess, the engine in-process)
 run_v158_RC_worktree_peers.ps1	TWINNED	TDLT2n1RcWorktreePeersTest DELETED 1.70 TESTCONVBY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 8 of 8)
 run_v158_viewer.ps1 -> DLT.T2n1.Viewer   (the node --check arm runs when node.exe is on PATH, else it records SKIP)
+run_v158_INT_stage_resume_guard.ps1 -> DLT.T2n1.IntStageResumeGuard
+run_v160_FRREAD_cli.ps1 -> DLT.T2n1.Frread DELETED 1.70 TESTCONVBZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 35 of 35)
+run_v160_FRMENU_stability.ps1 -> DLT.T2n1.Frmenu DELETED 1.70 TESTCONVBZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 14 of 20)
+run_v159_LINTCLI.ps1 -> DLT.T2n1.Lintcli   (git child through TDLProcess; the old-baseline fingerprints are re-derived in Delphi) DELETED 1.70 TESTCONVBZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 16 of 17)
+run_v160_fp_noise.ps1 -> DLT.T2n1.FpNoise DELETED 1.70 TESTCONVBZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 5)
+run_v160_fp_orm3.ps1 -> DLT.T2n1.FpOrm3   (the runner here-string fixtures are kept verbatim in fixtures\fporm3_*.txt)
+run_v159_RESOLVE_purity_chain.ps1 -> DLT.T2n1.ResolvePurityChain DELETED 1.70 TESTCONVBZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 4)
+run_v156_VCS1.ps1 -> DLT.T2n1.Vcs1   (git and hg children through TDLProcess; the engine in-process)
+run_v158_RC_worktree_peers.ps1 -> DLT.T2n1.RcWorktreePeers
+run_v158_viewer.ps1 -> DLT.T2n1.Viewer   (the node --check arm runs when node.exe is on PATH, else it records SKIP) DELETED 1.70 TESTCONVBZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 22 of 23)
 run_v156_WIKIGEN.ps1 -> DLT.T2n1.Wikigen   part-only (superseded by the full twin of its T4fs area) (the project-section arm D1, D2, D4 needs tests\fixtures\v156\WIKIGEN\mkdb.ps1 (was mkdb.py): no twin yet; D3 is twinned) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v156_w2frame_guard.ps1 -> DLT.T2n1.W2frameGuard   (the runner copies files to a temp folder and edits them; the twin edits in-memory copies of the same texts, same 15 breaks)
 run_v159_HOLD_owners.ps1 -> DLT.T2n1.HoldOwners   part-only (superseded by the full twin of its T4fs area) (part B, the build\stage-engine.ps1 recovery behaviour B0..B4, is driven through pwsh jobs and hard-linked engine copies: no twin; part A1..A8b is twinned) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)

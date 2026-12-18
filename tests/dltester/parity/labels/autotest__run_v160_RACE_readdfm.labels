@@ -1,0 +1,8 @@
+R1a a dangling junction in the project tree: the read runs	static+runtime	1	
+R1b ... and still follows the ancestor	static+runtime	1	
+R2 <*> reads while sub-folders come and go: every one runs and follows the ancestor (<*> bad)	static+runtime	1	
+R3c control: stray .dproj two levels up in an ordinary folder: the module beside it IS found	static+runtime	1	
+R3a the same tree with that folder as the system temp folder: the walk stays in the form folder (module not found)	static+runtime	1	
+R3b ... and the read still runs	static+runtime	1	
+R4a a junction loop in the project tree: the read completes within 60 s, exit 0	static+runtime	1	
+R4b ... and the module DFM (one real copy, the loop is not walked) is found: ancestor followed	static+runtime	1	

@@ -1,0 +1,39 @@
+C0 the schema-6 repository of the fixture rows is made	static+runtime	1	
+C1 dry run: exit 0, the plan line, 7 inserts (the stored PRICE column first), the dry-run line, no file changed	static+runtime	1	
+C2 --json: one object; verb, mode dry-run, the same plan, 8 columns (1 existing + 7 new), the change set, not written	static+runtime	1	
+C3 no --to: exit 2, nothing written	static+runtime	1	
+C4 a view the form does not have: exit 1	static+runtime	1	
+C5 a --select file without the plan line: exit 2, no file changed	static+runtime	1	
+C6 --dry-run wins over --apply	static+runtime	1	
+C7 --apply: 7 applied, the DFM and the unit written, a backup of each beside it	static+runtime	1	
+C8 TDBGrid1 by --select all: mode select, 5 applied (the 2 unbound entries blocked), written	static+runtime	1	
+C9 TDBGrid2 (no persistent columns): 6 applied, the remark says it showed every field before	static+runtime	1	
+C10 a second write has nothing to do	static+runtime	1	
+C10b (1.65 FR165) --table ORDER_TOTALS: the internal-calc and the aggregate field are offered (2 changes, none blocked), the aggregate with its note (RED on 1.64: 0 changes)	static+runtime	1	
+C11 a banded view by --json: class, QTY new in Band2 col 1 with its Layout line, Band1 + Band2 added (Band2 in Band1), nothing written	static+runtime	1	
+C12 a layout view by --json: class, QTY new in lvOrdersGroup2, the group added; the unbound entry with a draw body gets its OnCustomDrawCell, nothing blocked (1.62 REV-GAP E1: the 1.61 WHY_LAYOUT_DRAW block was false and is gone)	static+runtime	1	
+C13 negative control: a schema-6 repository is refused for a banded view (exit 1, run repo migrate --apply), no file changed	static+runtime	1	
+C14 control: the same schema-6 repository still serves a TDBGrid (exit 0)	static+runtime	1	
+C15 --apply on the banded view writes the DFM and the unit	static+runtime	1	
+C16 --apply on the layout view writes the DFM and the unit	static+runtime	1	
+C17 a second write on the banded view has nothing to do	static+runtime	1	
+P1 <*> without --columns: the text is the 1.61 engine's (pinned golden) byte for byte; the JSON too, apart from the three new keys (empty)	static+runtime	2	
+P1c <*> positive control: a golden changed by one character is NOT equal to the engine output (text and JSON)	static+runtime	2	
+P12 --columns naming a column the view lacks: exit 2, the message lists its columns	static+runtime	1	
+P2 --columns tvOrdersQTY --json: the selection, one Caption row Quantity -> Qty from DL_FIELDS_INFO.DISPLAY_LABEL (id 8, unchecked), dfmText of the column	static+runtime	1	
+P9a --dry-run still wins	static+runtime	1	
+P2b --select the property row alone: applied 1, only the DFM written (the unit has nothing to change), Caption now Qty	static+runtime	1	
+P9 --apply with --columns writes the 7 inserts only: the Caption stays Quantity	static+runtime	1	
+P11a --select all on <*> --columns <*>: the inserts and the property row written	static+runtime	2	
+F1 control: the fixture form loads; 1 cxGrid column, DBGrid1 one column, DBGrid2 none	static+runtime	1	
+F2 the form the CLI wrote compiles and loads: 8 cxGrid columns, 6 in each TDBGrid	static+runtime	1	
+F3 the existing column is as before (field, caption, width, editor)	static+runtime	1	
+F4 the new columns: repository order, field, caption, width, the stored editor, published	static+runtime	1	
+F5 the unbound entries: no field, the generated handlers are assigned and the text one RUNS	static+runtime	1	
+F6 TDBGrid columns: the ID item kept, the new ones after it with caption and width	static+runtime	1	
+F7 control: the banded / layout fixture form loads; 1 band, 1 banded column in band 0, 1 layout item in lvOrdersGroup1	static+runtime	1	
+F8 the banded / layout form the CLI wrote compiles and loads: 3 bands (Band2 in Band1), QTY in band 2 with LineCount 2 (DevExpress compacts the lone ColIndex 1 to 0 on load; the DFM bytes are asserted in GridWriteTests B7), published	static+runtime	1	
+F9 the layout view: QTY has its layout item in the new group lvOrdersGroup2, published; the old item keeps its group	static+runtime	1	
+F10 (1.62) the column the repository places in no band (NOTE) is placed in band 0 after the last column, has a band and is shown	static+runtime	1	
+F10b control (the DevExpress fact): the same column with its Position lines taken out (as 1.61 wrote it) loads with no band and is not shown	static+runtime	1	
+P11 the form with the property changes compiles and loads: tvOrdersQTY caption Qty (was Quantity), DBGrid1 item 0 title Id	static+runtime	1	
