@@ -552,6 +552,52 @@ begin
   end;
 end;
 
+{ 1.70 FEATUREGEN-ENGINE: one engine resolution for build / check / find / verify / audit / import-help. }
+procedure TestResolveEngine;
+var
+  lWork, lWt, lFake, lMsg: string;
+
+  function TryResolve(const pRepo, pExplicit, pEnv: string): string;
+  begin
+    lMsg := '';
+    Result := '';
+    try
+      Result := ResolveEngineWith(pRepo, pExplicit, pEnv);
+    except
+      on E: EFeatureGen do
+        lMsg := E.Message;
+    end;
+  end;
+
+begin
+  lWork := FreshDir('resolve-engine');
+  lFake := TPath.Combine(lWork, 'my-engine.exe');
+  TFile.WriteAllText(lFake, 'x', TEncoding.ASCII);
+  // a plain checkout (no .git file): the explicit one, then the environment, then the site-format default
+  Check('Engine.ExplicitWins', TryResolve(SiteDir, lFake, 'C:\no\such.exe') = lFake, lMsg);
+  Check('Engine.EnvBeatsDefault', TryResolve(SiteDir, '', lFake) = lFake, lMsg);
+  TryResolve(SiteDir, '', '');
+  Check('Engine.DefaultMissingFailsLoudly', Pos('not found', lMsg) > 0, lMsg);
+  TryResolve(SiteDir, TPath.Combine(lWork, 'gone.exe'), '');
+  Check('Engine.ExplicitMissingFailsLoudly', Pos('gone.exe', lMsg) > 0, lMsg);
+  TryResolve(SiteDir, '', TPath.Combine(lWork, 'gone2.exe'));
+  Check('Engine.EnvMissingFailsLoudly', Pos('DRAGLINT_EXE', lMsg) > 0, lMsg);
+  // a linked worktree (.git is a FILE) never takes the checkout's own engine, even when that file exists
+  lWt := TPath.Combine(lWork, 'wt');
+  TDirectory.CreateDirectory(TPath.Combine(lWt, 'features'));
+  TFile.WriteAllText(TPath.Combine(lWt, 'features\site-format.json'),
+    TFile.ReadAllText(TPath.Combine(SiteDir, 'features\site-format.json')).Replace('none.exe', 'here.exe'), TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(lWt, 'here.exe'), 'x', TEncoding.ASCII);
+  TFile.Copy(TPath.Combine(SiteDir, 'guard.ps1'), TPath.Combine(lWt, 'guard.ps1'));
+  TFile.WriteAllText(TPath.Combine(lWt, '.git'), 'gitdir: elsewhere', TEncoding.ASCII);
+  TryResolve(lWt, '', '');
+  Check('Engine.WorktreeNoDefault', Pos('worktree', lMsg) > 0, lMsg);
+  Check('Engine.WorktreeEnvOk', TryResolve(lWt, '', lFake) = lFake, lMsg);
+  // positive control: the same tree without the .git file takes its default
+  TFile.Delete(TPath.Combine(lWt, '.git'));
+  Check('Engine.PlainCheckoutTakesDefault', TryResolve(lWt, '', '') = TPath.Combine(lWt, 'here.exe'), lMsg);
+end;
+
 procedure TestUndocumentedVerbs;
 var
   lVerbs: TArray<string>;
@@ -1241,22 +1287,20 @@ end;
 
 const
   ENGINE_ENV = 'FEATUREGEN_TEST_ENGINE';
-  MAIN_ENGINE_FALLBACK = 'C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag-lint.exe';  // dl:ok hardcoded-absolute-path@7f58 -- REVIEWED 2026-10-20: last-resort fallback only (documented in MainEngine); the engine normally comes from FEATUREGEN_TEST_ENGINE
   GOLDEN_STUB_NAME = 'golden-engine-stub.exe';
   FROZEN_SCRATCH = 'C:\TEMP\claude\featuregen-task4\scratch';  // dl:ok hardcoded-absolute-path@8adf -- REVIEWED 2026-10-20: the scratch folder the golden check captures were written under; the live per-run folder is mapped onto it before comparing
   STUB_USAGE_EXIT = 2;
   FROZEN_SUFFIX = '.frozen';
 
-{ The live engine the live-surface tests run: the file named by the environment variable
-  FEATUREGEN_TEST_ENGINE when set, else the main-tree path MAIN_ENGINE_FALLBACK (the worktree's
-  own third_party\dll-win64 copy can be stale, so it is not preferred). }
+{ The live engine the live-surface tests run: FEATUREGEN_TEST_ENGINE, else DRAGLINT_EXE, else this tree's own site-format default
+  (ResolveEngine). From a git worktree with none named it raises: the checkout's deployed engine is never taken silently
+  (1.70 FEATUREGEN-ENGINE; the old main-tree fallback path is gone). }
 function MainEngine: string;
 begin
   Result := GetEnvironmentVariable(ENGINE_ENV);
   if Result = '' then
-    Result := MAIN_ENGINE_FALLBACK;
+    Result := ResolveEngine(FindRepoRoot, '');
 end;
-
 var
   GGoldenRepo: string = '';
   GGoldenEngine: string = '';
@@ -4198,6 +4242,7 @@ begin
     TestSeedHelpBlocks;
     TestEntryTextGuardV2;
     TestUndocumentedVerbs;
+    TestResolveEngine;
     TestSite;
     TestSiteDanglingLink;
     TestGeneratedWikiPage;

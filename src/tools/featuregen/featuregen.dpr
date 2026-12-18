@@ -155,8 +155,7 @@ begin
       raise EFeatureGen.Create('no repo found (no features\entries above the current dir); pass --repo');
     lRepo := TPath.GetFullPath(lRepo);
     lFmt := LoadSiteFormat(lRepo);
-    if lEngine = '' then
-      lEngine := TPath.Combine(lRepo, lFmt.Engine);
+    lEngine := ResolveEngine(lRepo, lEngine);
     lWikiChanged := False;
     if lAll or not lSite then
     begin
@@ -236,7 +235,6 @@ var
   lDry: Boolean;
   lRepo, lEngine, lArg: string;
   lI: Integer;
-  lFmt: TSiteFormat;
   lHelp: TLiveHelp;
   lTotals: TImportTotals;
   lBlocks: Boolean;
@@ -282,11 +280,7 @@ begin
     if lRepo = '' then
       raise EFeatureGen.Create('no repo found (no features\entries above the current dir); pass --repo');
     lRepo := TPath.GetFullPath(lRepo);
-    if lEngine = '' then
-    begin
-      lFmt := LoadSiteFormat(lRepo);
-      lEngine := TPath.Combine(lRepo, lFmt.Engine);
-    end;
+    lEngine := ResolveEngine(lRepo, lEngine);
     lHelp := TLiveHelp.Create;
     try
       lHelp.Load(lEngine);
@@ -320,7 +314,6 @@ var
   lRepo, lEngine, lArg, lLevelText, lNote: string;
   lI: Integer;
   lLevel: TCheckLevel;
-  lFmt: TSiteFormat;
   lFindings: TArray<TFinding>;
   lF: TFinding;
   lNotes: TArray<string>;
@@ -372,15 +365,8 @@ begin
     if lRepo = '' then
       raise EFeatureGen.Create('no repo found (no features\entries above the current dir); pass --repo');
     lRepo := TPath.GetFullPath(lRepo);
-    if (lEngine = '') and (lLevel = clFull) then
-    begin
-      lFmt := LoadSiteFormat(lRepo);
-      lEngine := TPath.Combine(lRepo, lFmt.Engine);
-      { 1.68.2: a lane worktree has no third_party\dll-win64 engine; the live-surface checks then cannot harvest --help.
-        Say so loudly (same style as the BuildWiki fallback warning) instead of failing with a bare file error. }
-      if not TFile.Exists(lEngine) then
-        Writeln(ErrOutput, 'featuregen: warning: no --engine given and the default engine ' + lEngine + ' does not exist; the live-surface checks cannot read --help (pass --engine <drag-lint.exe> to name the engine the check runs against)');
-    end;
+    if lLevel = clFull then
+      lEngine := ResolveEngine(lRepo, lEngine);
     lFindings := RunCheckCommand(lRepo, lEngine, lLevel, lNotes);
     for lNote in lNotes do
       Writeln('  [NOTE] ', lNote);
@@ -429,8 +415,7 @@ begin
     if lRepo = '' then
       raise EFeatureGen.Create('dump-live: no repo found; pass --repo');
     lRepo := TPath.GetFullPath(lRepo);
-    if lEngine = '' then
-      lEngine := TPath.Combine(lRepo, LoadSiteFormat(lRepo).Engine);
+    lEngine := ResolveEngine(lRepo, lEngine);
     lLive := TLiveSurface.Create;
     try
       lLive.Harvest(lRepo, lEngine);
