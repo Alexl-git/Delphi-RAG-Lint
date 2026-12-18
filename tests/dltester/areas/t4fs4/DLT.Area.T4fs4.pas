@@ -8,6 +8,7 @@ interface
 implementation
 
 uses
+  DLT.T4fs4.LspC10FeatureParseGuard,
   DLT.T4fs4.LspLibraryMarginGuard,
   DLT.T4fs4.LspLibraryPrivateOutdir,
   DLT.T4fs4.LspLiveBufferGuard,

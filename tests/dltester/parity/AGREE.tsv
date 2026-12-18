@@ -808,3 +808,4 @@ autotest__run_info_verb	e8ec05f98	PASS	PASS	exe
 autotest__run_hover_qname_row_order	e8ec05f98	PASS	PASS	exe
 autotest__run_forms_csv_v8	e8ec05f98	PASS	PASS	exe
 autotest__run_forms_csv_v9	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_c10_feature_parse_guard	e34c43719	PASS	PASS	exe
