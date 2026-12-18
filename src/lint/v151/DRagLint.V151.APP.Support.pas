@@ -734,6 +734,37 @@ var
       if (Chars[J - 1] <> #10) and (Chars[J - 1] <> #13) then Chars[J - 1]:= ' ';
   end;
 
+  { Number of consecutive quotes from AFrom. }
+  function QuoteRun(AFrom: Integer): Integer;
+  begin
+    Result:= 0;
+    while (AFrom + Result <= N) and (FRaw[AFrom + Result] = '''') do Inc(Result);
+  end;
+
+  { AFrom sits on a quote that opens a Delphi 12+ multi-line string (an odd run of three or more
+    quotes ending its line): the index of the last quote of the closing run (the same count, first
+    on its line), N when it never closes, else 0 (not a multi-line opener). }
+  function TextBlockEnd(AFrom: Integer): Integer;
+  const
+    MIN_QUOTES = 3;
+  var
+    Quotes, P: Integer;
+  begin
+    Result:= 0;
+    Quotes:= QuoteRun(AFrom);
+    if (Quotes < MIN_QUOTES) or not Odd(Quotes) then Exit;
+    P:= AFrom + Quotes;
+    while (P <= N) and CharInSet(FRaw[P], [' ', #9]) do Inc(P);
+    if (P <= N) and not CharInSet(FRaw[P], [#13, #10]) then Exit;
+    while P <= N do
+    begin
+      while (P <= N) and CharInSet(FRaw[P], [' ', #9, #13, #10]) do Inc(P);
+      if QuoteRun(P) = Quotes then Exit(P + Quotes - 1);
+      while (P <= N) and not CharInSet(FRaw[P], [#13, #10]) do Inc(P);
+    end;
+    Result:= N;
+  end;
+
 begin
   N:= Length(FRaw);
   Chars:= FRaw.ToCharArray;
@@ -782,6 +813,12 @@ begin
     begin
       E:= I;
       while (E < N) and (FRaw[E + 1] <> #10) and (FRaw[E + 1] <> #13) do Inc(E);
+      Blank(I, E);
+      I:= E + 1;
+    end
+    else if (FRaw[I] = '''') and (TextBlockEnd(I) > 0) then
+    begin
+      E:= TextBlockEnd(I);  // 1.70 SMALLROWS: a ''' multi-line string is ONE literal, its content is data
       Blank(I, E);
       I:= E + 1;
     end

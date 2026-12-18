@@ -4878,6 +4878,22 @@ begin
 
 end;
 
+{ 1.70 SMALLROWS (doc-drift fixpoint): the stored <summary> text the summary arm writes BACK, else ''.
+  Mirrors the arms of the summary emitter above: a hand-written summary is kept; an engine-owned one
+  is kept only as the D-4 ownership handover (no harvest left, authored words in a managed stub).
+  An AUTO_SUM summary the harvest no longer yields -- e.g. demoted to remarks by DemoteForeignSummary
+  -- is NOT written back, so it must not count as "already present": deduplicating against it dropped
+  the demoted prose on pass 1 and pass 2 re-added it (ORM3 iLoggingServiceP.TMessageType). }
+function McKeptStoredSummary(const C: TMergeCtx): string;
+begin
+  Result:= '';
+  if (not C.StandaloneSummary.HasSummaryTag) or McIsBlankSummary(C.SummaryRaw) then Exit;
+  if not McIsEngineOwnedRegardlessOfContent(C.SummaryRaw) then Exit(C.SummaryRaw);
+  if (C.AFacts.HarvestedSummary = '') and TDocMarkers.IsManagedText(C.SummaryRaw)
+     and (not TDocMarkers.IsEngineSummaryBody(C.SummaryRaw)) then
+    Result:= C.SummaryRaw;
+end;
+
 // Computes the harvested / prose remarks inputs (150 DQ: split out of MergeComment; no logic change).
 procedure McPrepareRemarks(var C: TMergeCtx);
 begin
@@ -4998,7 +5014,7 @@ begin
   // regenerated. Reversed, it would compare against text the truncation was
   // going to delete anyway and drop harvested prose that had no duplicate.
   C.HarvestedForEmit:= DropAlreadyPresentPhrases(C.HarvestedForEmit,
-                                               C.NormProse + #10 + C.SummaryRaw);
+                                               C.NormProse + #10 + McKeptStoredSummary(C));
 end;
 
 // Emits the remarks element (150 DQ: split out of MergeComment; no logic change).

@@ -3,7 +3,8 @@ unit RcfUnit;
 { consecutive-declaration-section autofix DECLINES every finding here (each still fires):
   - the keyword shares its line with a declaration (var GB);
   - a method in the first section, a field in the second (merged: "field after method" does not compile);
-  - the first section ends with a nested type section / a class var (the field would join it);
+  - (1.70 SMALLROWS) TNest / TCls below: the first section ends with a nested type section / a class var,
+    so the second keyword ENDS it; that pair is no longer reported at all (5 -> 3 findings);
   - the second type section declares a name the first one already uses (PStamp = ^TDateTime would rebind) }
 
 interface

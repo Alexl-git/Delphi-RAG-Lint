@@ -117,7 +117,7 @@ function Run-RuleFixtures {
 
 # ---- A-H: fixers through the gate ----
 $FixCases = @(
-  @{ Id = 'consecutive-declaration-section'; Before = @{ 'before' = 6 };                      Decline = @{ 'decline' = 5 } },
+  @{ Id = 'consecutive-declaration-section'; Before = @{ 'before' = 6 };                      Decline = @{ 'decline' = 3 } },
   @{ Id = 'empty-declaration-section';       Before = @{ 'before' = 2 };                      Decline = @{ 'decline' = 3 } },
   @{ Id = 'legacy-initialization-section';   Before = @{ 'before' = 1; 'before-empty' = 1 };  Decline = @{ 'decline' = 1; 'decline-oneline' = 1 } },
   @{ Id = 'uses-not-alphabetical';           Before = @{ 'before' = 2; 'before-oneline' = 1 }; Decline = @{ 'decline' = 2 } }
