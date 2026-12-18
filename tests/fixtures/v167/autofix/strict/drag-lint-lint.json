@@ -1,0 +1,4 @@
+{
+  "_comment": "1.70.1 USESALPHA: the strict uses-not-alphabetical policy (threshold 0 = no intent gate) for the RC-F3 fixtures written before the gate; copied into each test copy as drag-lint-lint.json",
+  "thresholds": { "uses-not-alphabetical": 0 }
+}

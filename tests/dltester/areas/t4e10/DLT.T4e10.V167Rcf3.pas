@@ -1,6 +1,6 @@
 unit DLT.T4e10.V167Rcf3;
 
-/// <summary>Twin of run_v167_RCF3.ps1: lane RC-F3 (1.67, PLAN-RULES-167 P1.3), four declaration-section rules each with a `lint --fix` fixer routed through the compile gate. R: rule fixtures (finding lines equal the expected set per file and id; a plain lint reports only the two ON-by-default ids); A catalog row (+ fix_manual_only), B fires / silent without --enable, C fix through the gate (proof line, byte-identical to after*.pas), D reindex + idempotent, E every decline*.pas still fires and stays untouched, F the gate REFUSES through a sibling's project, G (uses-not-alphabetical) compile-error refusal + --no-compile-gate control, H manual-only batch fix writes nothing.</summary>
+/// <summary>Twin of run_v167_RCF3.ps1: lane RC-F3 (1.67, PLAN-RULES-167 P1.3), four declaration-section rules each with a `lint --fix` fixer routed through the compile gate. R: rule fixtures (finding lines equal the expected set per file and id; a plain lint reports only the two ON-by-default ids); A catalog row (+ fix_manual_only), B fires / silent without --enable, C fix through the gate (proof line, byte-identical to after*.pas), D reindex + idempotent, E every decline*.pas still fires and stays untouched, F the gate REFUSES through a sibling's project, G (uses-not-alphabetical) silent with the index on refuse.pas (an order-dependent pair, 1.70.1), fires without one, compile-error refusal + --no-compile-gate control, H manual-only batch fix writes nothing.</summary>
 /// <remarks>R is compile-free; A-H run `lint --fix --apply` through the compile gate, so each such engine call holds one TT4eDcc.Slot (TGate.Fix); scratch copies only. rsvars missing -> the runner's "SKIP A-H" (R still runs; A-H checks pass as SKIP here). The runner copies rules\*.scm and *.json beside the engine exe; the twin does the same into the lane-private engine folder. -Only and -RulesOnly are not twinned. 60 R + 8 A + 48 B-D + 10 E + 8 F + 5 G/H = 139 checks -> 139 tests. Category t4e10.</remarks>
 
 interface
@@ -55,21 +55,25 @@ type
   TRuleCase = record
     FileRel: string;
     Hits: TArray<string>; { 'id=11,34' }
+    Gate: Boolean; { linted without the strict config: the default intent gate (1.70.1 USESALPHA) }
   end;
 
 const
   RX = 'tests\fixtures\v167\rcf3\';
   LINT = 'tests\lint\';
   FX = 'tests\fixtures\v167\autofix\';
+  { the strict uses-not-alphabetical policy (threshold 0) the RC-F3 fixtures were written for, copied beside each copy }
+  STRICT_CFG = FX + 'strict\drag-lint-lint.json';
   RULE_IDS: array[0..3] of string = ('consecutive-declaration-section', 'empty-declaration-section', 'legacy-initialization-section',
     'uses-not-alphabetical');
   ON_NOW: array[0..1] of string = ('consecutive-declaration-section', 'empty-declaration-section');
   MANUAL = 'uses-not-alphabetical';
 
-function RC(const pFile: string; const pHits: TArray<string>): TRuleCase;
+function RC(const pFile: string; const pHits: TArray<string>; pGate: Boolean = False): TRuleCase;  // dl:ok boolean-flag-parameter -- REVIEWED 2026-12-18 USESALPHA: test twin row helper mirrors the runner's Gate key
 begin
   Result.FileRel:= pFile;
   Result.Hits:= pHits;
+  Result.Gate:= pGate;
 end;
 
 function FC(const pRule: string; const pBefore: TArray<string>; const pBeforeN: TArray<Integer>; const pDecline: TArray<string>;
@@ -92,6 +96,10 @@ begin
     RC(RX + 'EmptyUnitAggregator.pas', []),
     RC(RX + 'UsesOrder.pas', ['uses-not-alphabetical=9,17']),
     RC(RX + 'UsesSorted.pas', []),
+    RC(RX + 'UsesGroups.pas', ['uses-not-alphabetical=20,25']),
+    RC(RX + 'UsesUnsorted.pas', ['uses-not-alphabetical=10,10,11']),
+    RC(RX + 'UsesSlip.pas', ['uses-not-alphabetical=16'], True),
+    RC(RX + 'UsesUnsorted.pas', [], True),
     RC(RX + 'UsesProgram.dpr', []),
     RC(LINT + 'empty-declaration-section.pas', ['empty-declaration-section=9,16,28,53,57']),
     RC(LINT + 'legacy-initialization-section.pas', ['legacy-initialization-section=15']),
@@ -159,7 +167,7 @@ begin
   Result:= [];
   for var C: TRuleCase in RuleCases do
   begin
-    var Name: string:= TPath.GetFileName(C.FileRel);
+    var Name: string:= TPath.GetFileName(C.FileRel) + (if C.Gate then ' (default threshold)' else '');
     for var Id: string in RULE_IDS do
       Result:= Result + ['R ' + Name + ' ' + Id + ': lines [' + WantLines(C, Id) + ']'];
     Result:= Result + ['R ' + Name + ' plain lint: the two ON-by-default ids on exactly their lines, the two OFF ids silent (DEFAULTS167)'];
@@ -179,7 +187,8 @@ begin
       Result:= Result + [F.Rule + ' E ' + V + '.pas still fires', F.Rule + ' E ' + V + '.pas: no byte changed, no gate run'];
     Result:= Result + [F.Rule + ' F gate refuses: exit 1, REFUSED (not-compiled)', F.Rule + ' F unit byte-identical after the refusal'];
     if Manual then
-      Result:= Result + [F.Rule + ' G refuse.pas fires', F.Rule + ' G gate refuses: exit 1, REFUSED (compile-error)',
+      Result:= Result + [F.Rule + ' G refuse.pas silent with the index (both used units declare TThing)',
+        F.Rule + ' G positive control: refuse.pas linted without an index fires 1', F.Rule + ' G gate refuses: exit 1, REFUSED (compile-error)',
         F.Rule + ' G unit byte-identical after the refusal', F.Rule + ' G positive control: --no-compile-gate writes the sort',
         F.Rule + ' H manual-only: a batch --fix without --fix-rule changes no byte'];
   end;
@@ -187,7 +196,7 @@ end;
 
 function NewC(pG: TGate; const pRule, pVariant: string): TGateCase;
 begin
-  Result:= pG.NewCopy([FX + 'RcfThreeDemo.dpr', FX + 'RcfThreeDemo.dproj', FX + 'rcf3-support\RcfAlpha.pas', FX + 'rcf3-support\RcfZeta.pas'],
+  Result:= pG.NewCopy([FX + 'RcfThreeDemo.dpr', FX + 'RcfThreeDemo.dproj', FX + 'rcf3-support\RcfAlpha.pas', FX + 'rcf3-support\RcfZeta.pas', STRICT_CFG],
     FX + pRule + '\' + pVariant + '.pas', 'RcfUnit.pas', 'RcfThreeDemo.dproj');
 end;
 
@@ -211,11 +220,14 @@ begin
       CopyRules;
       var IdList: string:= string.Join(',', RULE_IDS);
       var RWork: string:= TPath.Combine(G.Work, 'r');
+      var GWork: string:= TPath.Combine(G.Work, 'rg');
       TDirectory.CreateDirectory(RWork);
+      TDirectory.CreateDirectory(GWork);
+      TFile.Copy(TDLPaths.Repo(STRICT_CFG), TPath.Combine(RWork, 'drag-lint-lint.json'), True);
       for var C: TRuleCase in RuleCases do
       begin
         var Name: string:= TPath.GetFileName(C.FileRel);
-        var Copy_: string:= TPath.Combine(RWork, Name);
+        var Copy_: string:= TPath.Combine(if C.Gate then GWork else RWork, Name);
         TFile.Copy(TDLPaths.Repo(C.FileRel), Copy_, True);
         var Found: string:= LintJson(G.Work, ['lint', Copy_, '--enable', IdList, '--json']);
         for var Id: string in RULE_IDS do
@@ -306,6 +318,9 @@ begin
         if Manual then
         begin
           var GC: TGateCase:= NewC(G, F.Rule, 'refuse');
+          FRec.Add(AllIds[N], G.Found(GC, F.Rule, True) = 0);
+          Inc(N);
+          GC.Db:= '';  { from here on: no index, so the rule cannot see the clash and fires (the runner's -Loose) }
           FRec.Add(AllIds[N], G.Found(GC, F.Rule, True) = 1);
           Inc(N);  // dl:ok duplicate-code@e056 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
           var HG: string:= GateHash(GC.UnitPath);
