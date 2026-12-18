@@ -158,7 +158,7 @@ function ProbeIndexFreshness(const AStore: ISymbolStore;
 /// </remarks>
 function FreshnessNote(const AReport: TFreshnessReport; const ADbPath: string): string;
 
-/// <summary>EVERY file row whose on-disk mtime differs from the recorded one --
+/// <summary>EVERY file row whose on-disk mtime (or, v170 FIXDOC, recorded size) differs from the recorded one --
 /// the full list, where ProbeIndexFreshness keeps only a few examples.</summary>
 /// <param name="AStore">An open store (read-only is enough). Not modified.</param>
 /// <returns>Changed paths in the stored form, in GetAllFileStamps order; empty
@@ -174,15 +174,15 @@ function FreshnessNote(const AReport: TFreshnessReport; const ADbPath: string): 
 /// <para>One query plus one stat per row. Store errors propagate.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CountStaleFilesWithoutCallEdges (DRagLint.CLI.pas), DRagLint.CLI.StaleFactSources (DRagLint.CLI.pas), DRagLint.Doc.Batch.DocFilesDisagreeingWithSource (DRagLint.Doc.Batch.pas), DRagLint.Lint.DocRules.StaleCalleeReads (DRagLint.Lint.DocRules.pas), DRagLint.Refactor.MultiProjectRename.StaleEvidence (DRagLint.Refactor.MultiProjectRename.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileStamps, DRagLint.Index.Freshness.StampState</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileStamps, DRagLint.Index.Freshness.SweepStampStates</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileStamps"/>
-/// <seealso cref="DRagLint.Index.Freshness.StampState"/>
+/// <seealso cref="DRagLint.Index.Freshness.SweepStampStates"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ChangedFilePaths(const AStore: ISymbolStore): TArray<string>;
 
 type
-  /// <summary>The disk state of one stored file stamp: same mtime, another mtime, or no file.</summary>
+  /// <summary>The disk state of one stored file stamp: same stamp, another mtime or recorded size, or no file.</summary>
   TStampState = (ssSame, ssChanged, ssGone);
 
 /// <summary>The disk state of every stamp, as the per-file read (TryGetFileMTimeUnix) gives it.</summary>
@@ -196,6 +196,8 @@ type
 /// ssChanged and ssGone. The listing reads the same FILETIME as the per-file read, so the answers are equal; the one
 /// window where they can differ is NTFS updating a folder entry lazily while a writer still holds the file open.
 /// The library (7207 files in 339 folders) is swept in about a fifth of the per-file time.</para>
+/// <para>v170 FIXDOC: a stamp whose recorded Size (when not 0) differs from the disk is ssChanged even when the mtime
+/// matches -- the mtime is unix seconds, so a rewrite in the second the index stamped the file keeps it.</para>
 /// <para>Never raises for a missing or unreadable file or folder.</para>
 /// </remarks>
 procedure SweepStampStates(const AStamps: TArray<TFileStamp>; out AStates: TArray<TStampState>;  // dl:ok unused-public-symbol@6cc4 -- REVIEWED 2026-12-18 LIBSPEED2: public for the DLTester white-box test v170blibspeed2
@@ -207,14 +209,23 @@ const
   { A folder holding at least this many stamps is read by one listing (SweepStampStates). }
   FOLDER_LISTING_MIN = 8;
 
+{ v170 FIXDOC: the mtime is stored in unix SECONDS, so a file rewritten in the second the index stamped it (an
+  index followed at once by `document --apply`) keeps its stamp. A recorded size that differs from the disk says
+  changed; 0 is "not recorded" and is never compared. }
+function SizeDiffers(const AStamp: TFileStamp; ADiskSize: Int64): Boolean;
+begin
+  Result:= (AStamp.Size > 0) and (AStamp.Size <> ADiskSize);
+end;
+
 { The ONE comparison rule. TryGetFileMTimeUnix, never FileAge -- see the note
   in ProbeIndexFreshness for the one-hour DST defect FileAge caused. }
 function StampState(const AStamp: TFileStamp): TStampState;
 var
   DiskUnix: Int64;
+  DiskSize: Int64;
 begin
-  if not TryGetFileMTimeUnix(AStamp.Path, DiskUnix) then Exit(ssGone);
-  Result:= if DiskUnix <> AStamp.MTimeUnix then ssChanged else ssSame;
+  if not TryGetFileMTimeAndSize(AStamp.Path, DiskUnix, DiskSize) then Exit(ssGone);
+  Result:= if (DiskUnix <> AStamp.MTimeUnix) or SizeDiffers(AStamp, DiskSize) then ssChanged else ssSame;
 end; // function
 
 procedure SweepStampStates(const AStamps: TArray<TFileStamp>; out AStates: TArray<TStampState>;
@@ -223,13 +234,15 @@ var
   Paths : TArray<string>;
   Found : TArray<Boolean>;
   MTimes: TArray<Int64>;
+  Sizes : TArray<Int64>;
 begin
   SetLength(Paths, Length(AStamps));
   for var I: Integer:= 0 to High(AStamps) do Paths[I]:= AStamps[I].Path;
-  AListedFolders:= ListFolderMTimesUnix(Paths, FOLDER_LISTING_MIN, Found, MTimes);
+  AListedFolders:= ListFolderMTimesUnix(Paths, FOLDER_LISTING_MIN, Found, MTimes, Sizes);
   SetLength(AStates, Length(AStamps));
   for var I: Integer:= 0 to High(AStamps) do  // dl:ok index-possibly-out-of-range@9efc -- REVIEWED 2026-12-18 LIBSPEED2:  Found and MTimes have one entry per path (ListFolderMTimesUnix)
-    AStates[I]:= if Found[I] and (MTimes[I] = AStamps[I].MTimeUnix) then ssSame else StampState(AStamps[I]);
+    AStates[I]:= if Found[I] and (MTimes[I] = AStamps[I].MTimeUnix) and not SizeDiffers(AStamps[I], Sizes[I]) then ssSame
+      else StampState(AStamps[I]);
 end; // procedure
 
 const

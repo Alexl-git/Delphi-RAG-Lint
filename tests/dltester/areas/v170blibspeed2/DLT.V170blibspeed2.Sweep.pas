@@ -29,6 +29,10 @@ type
     /// <summary>A file written after the listing's folder was read is still reported changed (the per-file read
     /// decides every stamp the listing does not prove unchanged).</summary>
     [Test] procedure W2_ChangedStampIsConfirmedPerFile;
+    /// <summary>v170 FIXDOC: a file rewritten in the same second the index stamped it keeps its mtime (unix
+    /// seconds), so only the recorded size can tell: a recorded size that differs from the disk is ssChanged, in a
+    /// listed folder and in a per-file one; an equal size and an unrecorded size (0) stay ssSame.</summary>
+    [Test] procedure W3_SameSecondEditIsChangedBySize;
   end;
 
 implementation
@@ -132,6 +136,42 @@ begin
   Assert.AreEqual(1, Listed);
   Assert.AreEqual(Ord(ssChanged), Ord(States[0]), 'the edited file');
   for var I: Integer:= 1 to High(Stamps) do Assert.AreEqual(Ord(ssSame), Ord(States[I]), Stamps[I].Path);
+end;
+
+procedure TDLV170bSweepTest.W3_SameSecondEditIsChangedBySize;
+const
+  UnitText = 'unit z;';
+var
+  Stamps : TArray<TFileStamp>;
+  States : TArray<TStampState>;
+  Listed : Integer;
+begin
+  Stamps:= nil;
+  for var I: Integer:= 1 to BigCount do
+  begin
+    var P: string:= TPath.Combine(FWork, Format('big\Z%d.pas', [I]));
+    TFile.WriteAllText(P, UnitText);
+    Stamps:= Stamps + [StampOf(P, 0)];
+    Stamps[High(Stamps)].Size:= Length(UnitText);                                     { recorded = disk }
+  end;
+  for var I: Integer:= 1 to SmallCount do
+  begin
+    var P: string:= TPath.Combine(FWork, Format('small\Z%d.pas', [I]));
+    TFile.WriteAllText(P, UnitText);
+    Stamps:= Stamps + [StampOf(P, 0)];
+    Stamps[High(Stamps)].Size:= Length(UnitText);
+  end;
+  Stamps[0].Size:= Length(UnitText) + 1;                                              { listed folder, edited }
+  Stamps[1].Size:= 0;                                                                 { listed folder, unrecorded }
+  Stamps[BigCount].Size:= Length(UnitText) - 1;                                       { per-file folder, edited }
+  Stamps[BigCount + 1].Size:= 0;                                                      { per-file folder, unrecorded }
+  SweepStampStates(Stamps, States, Listed);
+  Assert.AreEqual(1, Listed, 'only the big folder is listed');
+  Assert.AreEqual(Length(Stamps), Length(States));
+  Assert.AreEqual(Ord(ssChanged), Ord(States[0]), 'listed: same mtime, other size');
+  Assert.AreEqual(Ord(ssChanged), Ord(States[BigCount]), 'per-file: same mtime, other size');
+  for var I: Integer:= 1 to High(States) do
+    if I <> BigCount then Assert.AreEqual(Ord(ssSame), Ord(States[I]), Format('stamp %d', [I]));   { positive control }
 end;
 
 initialization
