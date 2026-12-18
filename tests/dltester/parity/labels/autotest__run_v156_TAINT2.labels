@@ -1,0 +1,5 @@
+positive <*> (<*> line <*>)	static+runtime	7	
+negative line <*> (<*>)	static+runtime	7	
+exactly the seven positives	static+runtime	1	
+taint-log is OFF by default	static+runtime	1	
+default run keeps the six ON findings	static+runtime	1	

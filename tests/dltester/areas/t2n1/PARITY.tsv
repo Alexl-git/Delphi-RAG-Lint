@@ -1,0 +1,37 @@
+autotest__run_v158_RC_worktree_peers	0. sanity: both registered DBs exist in their _D-RAG folders	TDLT2n1RcWorktreePeersTest.N8WorktreePeersCheck	exe	check-for-check
+autotest__run_v158_RC_worktree_peers	A1. registered: ONLY_B (named by SecB) is not reported	TDLT2n1RcWorktreePeersTest.N8WorktreePeersCheck	exe	check-for-check
+autotest__run_v158_RC_worktree_peers	A2. registered: NOBODY is reported (positive control)	TDLT2n1RcWorktreePeersTest.N8WorktreePeersCheck	exe	check-for-check
+autotest__run_v158_RC_worktree_peers	B1. worktree copy: ONLY_B is not reported (judged by the worktree copy of SecB)	TDLT2n1RcWorktreePeersTest.N8WorktreePeersCheck	exe	check-for-check
+autotest__run_v158_RC_worktree_peers	B2. worktree copy: NOBODY is still reported	TDLT2n1RcWorktreePeersTest.N8WorktreePeersCheck	exe	check-for-check
+autotest__run_v158_RC_worktree_peers	B3. the sibling is remapped to the worktree copy	TDLT2n1RcWorktreePeersTest.N8WorktreePeersCheck	exe	check-for-check
+autotest__run_v158_RC_worktree_peers	B4. no trace line opens or runs a registered R\ DB	TDLT2n1RcWorktreePeersTest.N8WorktreePeersCheck	exe	check-for-check
+autotest__run_v158_RC_worktree_peers	C1. no worktree copy of the sibling: remapped to (none)	TDLT2n1RcWorktreePeersTest.N8WorktreePeersCheck	exe	check-for-check
+autotest__run_v158_INT_stage_resume_guard	resume on recovery path only	TDLT2n1IntStageResumeGuardTest.ResumeOnRecoveryPathOnly	exe	check-for-check
+autotest__run_v158_INT_stage_resume_guard	positive control (mutant fails)	TDLT2n1IntStageResumeGuardTest.PositiveControlMutantFails	exe	check-for-check
+autotest__run_v156_VCS1	git index of the working copy	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	git CONTROL no flag = all six routines	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	git since BASE = the committed, the pending, the untracked and the renamed	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	git since BASE by a 12-digit id = the same	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	git since the tip (HEAD) = only what is not committed	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	git text run prints the note with the counts	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	git text run: the note counts the two findings on unchanged lines	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	git --project from a foreign folder finds the working copy	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	git unknown revision: exit 2	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	git unknown revision: named as such, nothing on stdout	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	git a revision that cannot be passed on: exit 2, refused	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	git no version control (foreign folder, no --project): exit 2 with the reason	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	git a folder with both .git and .hg: exit 2, the tool is not chosen	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	hg index of the working copy	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	hg CONTROL no flag = all six routines	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	hg since BASE = the committed, the pending, the untracked and the renamed	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	hg since BASE by a 12-digit id = the same	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	hg since the tip (.) = only what is not committed	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	hg text run prints the note with the counts	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	hg text run: the note counts the two findings on unchanged lines	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	hg --project from a foreign folder finds the working copy	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	hg unknown revision: exit 2	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	hg unknown revision: named as such, nothing on stdout	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	hg a revision that cannot be passed on: exit 2, refused	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	hg no version control (foreign folder, no --project): exit 2 with the reason	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	hg a revset naming two changesets: exit 2, not the first one	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check
+autotest__run_v156_VCS1	hg a folder with both .git and .hg: exit 2, the tool is not chosen	TDLT2n1Vcs1Test.N7Vcs1Check	exe	check-for-check

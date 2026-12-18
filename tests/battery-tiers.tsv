@@ -934,22 +934,15 @@ tests/autotest/run_v156_OOB2.ps1	release	default: fast (14.2 s)	14.2
 tests/autotest/run_v156_PLUG.ps1	release	default: fast (6.3 s)	6.3
 tests/autotest/run_v156_QE2.ps1	release	default: fast (15.3 s)	15.3
 tests/autotest/run_v156_RF1.ps1	release	default: fast (4.5 s)	4.5
-tests/autotest/run_v156_RF2_swallow_service_hint.ps1	release	default: fast (1.5 s)	1.5
-tests/autotest/run_v156_RULESS.ps1	release	default: fast (11.1 s)	11.1
 tests/autotest/run_v156_SBOM2.ps1	release	default: fast (5.1 s)	5.1
 tests/autotest/run_v156_TAINT1.ps1	release	default: fast (10.6 s)	10.6
-tests/autotest/run_v156_TAINT2.ps1	release	default: fast (8.1 s)	8.1
 tests/autotest/run_v156_THR-R.ps1	release	default: fast (5.2 s)	5.2
 tests/autotest/run_v156_THRS_lock_sites.ps1	release	default: fast (9.0 s)	9.0
-tests/autotest/run_v156_TSN.ps1	release	default: fast (8.4 s)	8.4
 tests/autotest/run_v156_UIM.ps1	release	default: fast (3.4 s)	3.4
 tests/autotest/run_v156_UIP.ps1	release	default: fast (1.6 s)	1.6
 tests/autotest/run_v156_USESFIX.ps1	release	default: fast (18.4 s)	18.4
-tests/autotest/run_v156_VCS1.ps1	weekly	rule slow: 37.1 s >= 20 s	37.1
 tests/autotest/run_v156_w2frame_guard.ps1	release	default: fast (16.7 s)	16.7
-tests/autotest/run_v158_INT_stage_resume_guard.ps1	release	default: fast (0.9 s)	0.9
 tests/autotest/run_v158_RC_fresh_hold.ps1	release	default: fast (8.5 s)	8.5
-tests/autotest/run_v158_RC_worktree_peers.ps1	release	default: fast (4.1 s)	4.1
 tests/autotest/run_v158_viewer_driver.ps1	release	default: fast (19.3 s)	19.3
 tests/autotest/run_v158_viewer.ps1	weekly	rule node: runs node	2.9
 tests/autotest/run_v159_LINTCLI.ps1	weekly	rule slow: 40.8 s >= 20 s	40.8

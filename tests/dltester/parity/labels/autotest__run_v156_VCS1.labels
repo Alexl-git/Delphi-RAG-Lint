@@ -1,0 +1,29 @@
+# autotest__run_v156_VCS1	static+runtime labels; seed log: vcs1-pass.log (ok lines)
+
+git index of the working copy	runtime	1	
+git CONTROL no flag = all six routines	runtime	1	
+git since BASE = the committed, the pending, the untracked and the renamed	runtime	1	
+git since BASE by a 12-digit id = the same	runtime	1	
+git since the tip (HEAD) = only what is not committed	runtime	1	
+git text run prints the note with the counts	runtime	1	
+git text run: the note counts the two findings on unchanged lines	runtime	1	
+git --project from a foreign folder finds the working copy	runtime	1	
+git unknown revision: exit 2	runtime	1	
+git unknown revision: named as such, nothing on stdout	runtime	1	
+git a revision that cannot be passed on: exit 2, refused	runtime	1	
+git no version control (foreign folder, no --project): exit 2 with the reason	runtime	1	
+git a folder with both .git and .hg: exit 2, the tool is not chosen	runtime	1	
+hg index of the working copy	runtime	1	
+hg CONTROL no flag = all six routines	runtime	1	
+hg since BASE = the committed, the pending, the untracked and the renamed	runtime	1	
+hg since BASE by a 12-digit id = the same	runtime	1	
+hg since the tip (.) = only what is not committed	runtime	1	
+hg text run prints the note with the counts	runtime	1	
+hg text run: the note counts the two findings on unchanged lines	runtime	1	
+hg --project from a foreign folder finds the working copy	runtime	1	
+hg unknown revision: exit 2	runtime	1	
+hg unknown revision: named as such, nothing on stdout	runtime	1	
+hg a revision that cannot be passed on: exit 2, refused	runtime	1	
+hg no version control (foreign folder, no --project): exit 2 with the reason	runtime	1	
+hg a revset naming two changesets: exit 2, not the first one	runtime	1	
+hg a folder with both .git and .hg: exit 2, the tool is not chosen	runtime	1	

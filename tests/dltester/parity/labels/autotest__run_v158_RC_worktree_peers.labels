@@ -1,0 +1,8 @@
+0. sanity: both registered DBs exist in their _D-RAG folders	static+runtime	1	
+A1. registered: ONLY_B (named by SecB) is not reported	static+runtime	1	
+A2. registered: NOBODY is reported (positive control)	static+runtime	1	
+B1. worktree copy: ONLY_B is not reported (judged by the worktree copy of SecB)	static+runtime	1	
+B2. worktree copy: NOBODY is still reported	static+runtime	1	
+B3. the sibling is remapped to the worktree copy	static+runtime	1	
+B4. no trace line opens or runs a registered R\ DB	static+runtime	1	
+C1. no worktree copy of the sibling: remapped to (none)	static+runtime	1	
