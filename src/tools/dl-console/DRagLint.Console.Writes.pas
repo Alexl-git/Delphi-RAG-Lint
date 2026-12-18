@@ -41,11 +41,11 @@ type
 
 /// <summary>The exceptions to the registry's writes marks (owner ruling 2026-12-16).</summary>
 /// <returns>Every exception row.</returns>
-function QuietRules: TArray<TDLQuietRule>;
+function QuietRules: TArray<TDLQuietRule>;  // dl:ok unused-public-symbol@396e -- REVIEWED 2026-12-18 CONSOLELINT: test-only API: the DLTester area v170console tests it; that project is not in this index
 
 /// <summary>The table.</summary>
 /// <returns>Every rule, in the order they are tried.</returns>
-function WriteRules: TArray<TDLWriteRule>;
+function WriteRules: TArray<TDLWriteRule>;  // dl:ok unused-public-symbol@f278 -- REVIEWED 2026-12-18 CONSOLELINT: test-only API: the DLTester area v170console tests it; that project is not in this index
 
 /// <summary>Says whether a command writes.</summary>
 /// <param name="pArgs">The arguments without 'drag-lint', as typed or built.</param>
@@ -148,7 +148,7 @@ begin
   Parts := pWords.Split([' ']);
   if Length(pTokens) < Length(Parts) then
     Exit(False);
-  for I := 0 to High(Parts) do
+  for I := 0 to High(Parts) do  // dl:ok index-possibly-out-of-range@efd6 -- REVIEWED 2026-12-18 CONSOLELINT: false positive: line 149-150 Exit when Length(pTokens) < Length(Parts), so every I <= High(Parts) is inside pTokens
     if pTokens[I].Quoted or not SameText(pTokens[I].Text, Parts[I]) then
       Exit(False);
   Result := True;

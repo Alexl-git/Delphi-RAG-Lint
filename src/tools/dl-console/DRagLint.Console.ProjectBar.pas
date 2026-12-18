@@ -65,7 +65,7 @@ type
     procedure SetRecent(const pValue: TArray<string>);
   public
     /// <summary>The projects the box offers, newest first; picking one opens it (OnOpenProject).</summary>
-    property Recent: TArray<string> write SetRecent;
+    property Recent: TArray<string> write SetRecent;  // dl:ok write-only-property@f862 -- REVIEWED 2026-12-18 CONSOLELINT: deliberate: the box is the state; the caller only pushes the list in
     /// <summary>The project file in the box.</summary>
     property Project: string read GetProject write SetProject;
     /// <summary>The index database in the box.</summary>

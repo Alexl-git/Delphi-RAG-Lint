@@ -60,7 +60,7 @@ type
 implementation
 
 uses
-  DragLint.Plugin.ProcRun;
+  DragLint.Plugin.ProcRun;  // dl:ok uses-global-census@bcb6 -- REVIEWED 2026-12-18 CONSOLELINT: only the cancel exit code is shared; the other consts of ProcRun are not this unit's
 
 const
   NO_STALL_LIMIT = 0;  // a rebuild may work in silence for hours; the user has Cancel

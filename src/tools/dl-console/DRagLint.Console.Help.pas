@@ -17,7 +17,7 @@ const
 /// <summary>The address of a wiki page.</summary>
 /// <param name="pPage">The page name as the registry writes it ('Auto-Document-Whole-Project'); '' = the wiki home.</param>
 /// <returns>WIKI_ROOT/page, a character outside letters, digits, '-', '_' and '.' written as %XX.</returns>
-function WikiUrl(const pPage: string): string;
+function WikiUrl(const pPage: string): string;  // dl:ok unused-public-symbol@4421 -- REVIEWED 2026-12-18 CONSOLELINT: test-only API: the DLTester area v170console tests it; that project is not in this index
 
 /// <summary>The address a command's "?" opens.</summary>
 /// <param name="pForm">The command.</param>
@@ -58,19 +58,13 @@ begin
   for B in Bytes do
   begin
     Ch := Char(B);
-    if CharInSet(Ch, ['A'..'Z', 'a'..'z', '0'..'9', '-', '_', '.']) then
-      Result := Result + Ch
-    else
-      Result := Result + '%' + IntToHex(B, 2);
+    Result := Result + (if CharInSet(Ch, ['A'..'Z', 'a'..'z', '0'..'9', '-', '_', '.']) then string(Ch) else '%' + IntToHex(B, 2));  // dl:ok concat-in-loop@0620 -- REVIEWED 2026-12-18 CONSOLELINT: one wiki page name, a handful of characters
   end;
 end;
 
 function CommandHelpUrl(const pForm: TDLCommandForm): string;
 begin
-  if pForm.WikiPage <> '' then
-    Result := WikiUrl(pForm.WikiPage)
-  else
-    Result := DLHelpAllUrl('');
+  Result := if pForm.WikiPage <> '' then WikiUrl(pForm.WikiPage) else DLHelpAllUrl('');
 end;
 
 procedure SetUrlLog(const pFile: string);

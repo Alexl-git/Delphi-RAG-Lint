@@ -115,7 +115,7 @@ function ExclusiveFilled(const pForm: TDLCommandForm; pGroup: Integer; const pVa
 /// <param name="pForm">The command.</param>
 /// <param name="pValues">One value per parameter, same order.</param>
 /// <returns>A sentence naming the alternatives that clash; '' when none does.</returns>
-function ExclusiveClash(const pForm: TDLCommandForm; const pValues: TArray<string>): string;
+function ExclusiveClash(const pForm: TDLCommandForm; const pValues: TArray<string>): string;  // dl:ok unused-public-symbol@6ae7 -- REVIEWED 2026-12-18 CONSOLELINT: test-only API: the DLTester area v170console tests it; that project is not in this index
 
 /// <summary>The value the project bar puts into a field.</summary>
 /// <param name="pForm">The command.</param>
