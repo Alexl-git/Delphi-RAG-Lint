@@ -1,0 +1,9 @@
+pc0 the multi-line fixture .dproj parses	static+runtime	1	
+pc1 the opening line copied inside the element does NOT parse	static+runtime	1	
+<*>0 the untouched copy builds	static+runtime	2	
+<*>1 the plan wrote something (not refused before the gate)	static+runtime	2	
+<*>2 --fix --apply passes the dcc gate (exit 0)	static+runtime	2	
+<*>3 the applied .dproj parses as XML	static+runtime	2	
+<*>4 the new unit is self-closing, after the element	static+runtime	2	
+<*>5 the applied copy builds	static+runtime	2	
+<*>6 stdout byte-identical to the untouched build's	static+runtime	2	

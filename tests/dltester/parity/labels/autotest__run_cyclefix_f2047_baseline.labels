@@ -1,0 +1,16 @@
+setup: fixture indexed	static+runtime	1	
+a: exit 0	static+runtime	1	
+a: baseline.status = f2047-in-group	static+runtime	1	
+a: verdict mechanical	static+runtime	1	
+a: text run says the after-build is the only proof	static+runtime	1	
+b: exit 0	static+runtime	1	
+b: no refusal	static+runtime	1	
+b: the leaf was created and the sources changed	static+runtime	1	
+b: no F2047 group left after the edit	static+runtime	1	
+c: F2047 in another group -> exit 1	static+runtime	1	
+c: a dirty-baseline refusal	static+runtime	1	
+c: --apply refused too, no source written	static+runtime	1	
+d: masked E2003 -> exit 1	static+runtime	1	
+d: compile-error naming the E2003 line and the F2047 note	static+runtime	1	
+d: rolled back, sources byte-identical	static+runtime	1	
+e: a non-F2047 baseline error -> run-level dirty-baseline (exit 1)	static+runtime	1	

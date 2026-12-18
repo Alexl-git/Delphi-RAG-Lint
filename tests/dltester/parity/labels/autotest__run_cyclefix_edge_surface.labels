@@ -1,0 +1,22 @@
+<*> indexed	static+runtime	2	
+cycles <*> exit 0	static+runtime	3	
+p0 three groups	static+runtime	1	
+p1 no group has an edges key	static+runtime	1	
+e0 three groups	static+runtime	1	
+e1 every group has an edges array	static+runtime	1	
+u0 edge demouiconnect -> demogageport present	static+runtime	1	
+u1 members = [LastGage, Log]	static+runtime	1	
+u2 has_construction = false	static+runtime	1	
+u3 has_write = false	static+runtime	1	
+g0 edge demogageport -> demouiconnect present	static+runtime	1	
+g1 has_construction = true	static+runtime	1	
+g2 has_write = true (GDemoUIConnect :=)	static+runtime	1	
+b0 edge demoblueprint -> demoblueprint.viewmodel present	static+runtime	1	
+b1 routine = DemoBlueprintViewModelCreate	static+runtime	1	
+b2 routine_sig verbatim	static+runtime	1	
+b3 sig_types = Integer(``,false), IDemoBlueprintViewModel(demoblueprint.interfaces,false)	static+runtime	1	
+b4 call_count = 1	static+runtime	1	
+c0 edge democontrolplan -> demoblueprint present	static+runtime	1	
+c1 has_class_method = true (CreateForFolder)	static+runtime	1	
+k0 control mutation applied	static+runtime	1	
+k1 control: has_construction flips to true	static+runtime	1	

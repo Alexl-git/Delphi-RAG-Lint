@@ -1,0 +1,9 @@
+<*> 0 the untouched copy builds	static+runtime	2	
+<*> 1 planned (exit 0), no base-class refusal	static+runtime	2	
+<*> 2 the follower applies cycle 1 (exit 0)	static+runtime	2	
+<*> 3 Customers.pas now holds TArray<TOrderBase>	static+runtime	2	
+<*> 4 the cycle is gone after a re-index	static+runtime	2	
+<*> 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	static+runtime	2	
+<*> 6 its stdout is byte-identical to the untouched build's	static+runtime	2	
+pc0 the field line was changed back	static+runtime	1	
+pc1 it does NOT compile (the build check has teeth)	static+runtime	1	

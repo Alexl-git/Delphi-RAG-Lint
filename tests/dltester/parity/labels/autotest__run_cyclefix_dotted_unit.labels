@@ -1,0 +1,7 @@
+fixture: the dotted unit is named in the .dpr and the .dproj	static+runtime	1	
+fixture indexed	static+runtime	1	
+c: --unit cfalpha selects the group (the fixture is circular)	static+runtime	1	
+a: --unit Cf.Beta selects the group	static+runtime	1	
+a: the run is the same group as --unit cfalpha (same exit)	static+runtime	1	
+b: --unit Cf.Beta.pas selects the group	static+runtime	1	
+pc: --unit Cf (no such unit) still refuses, exit 2	static+runtime	1	
