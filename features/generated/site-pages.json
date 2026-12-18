@@ -448,7 +448,7 @@
     "version": "1.66.0-alpha"
   },
   "features/field-repository-calc-gen.md": {
-    "hash": "f5f45846a483480c0017adb281a1af59a88f91e536291be432f692d24e22e799",
+    "hash": "fbe765f2bb12db5ddbdb98f64b9076e6e4e4e0db25a3c3845d07afa1df60b337",
     "version": "1.70.0-alpha"
   },
   "features/field-repository-forms.md": {
@@ -460,7 +460,7 @@
     "version": "1.66.0-alpha"
   },
   "features/field-repository.md": {
-    "hash": "f61eeb1d1a843dad6430f84a4c0a8a134b59e62222373ccd8a20e920fddd91c7",
+    "hash": "a40db2c93a5a689b11d605fff8c1e515328f213ffc63b3ec5b72d97e34230ce7",
     "version": "1.70.0-alpha"
   },
   "features/fieldrepo-describe.md": {
@@ -716,27 +716,27 @@
     "version": "1.66.0-alpha"
   },
   "features/lsp-full-rules.md": {
-    "hash": "ff83636d5ebb0f99c810828ce56f0d3f11d7049e2ccac0379f10ea7166fed026",
+    "hash": "190d825299859700887123f58eedd38920c7a44b1ee23846718ee62b678b85dc",
     "version": "1.70.0-alpha"
   },
   "features/lsp-protocol-extensions.md": {
-    "hash": "d42d06df485015d78c7ec074a887cd3cf0c511763dc0ae26de74fc28b1053e02",
+    "hash": "33bc8313421ffd841868f97fca9408b9cffb5f6ce030e4c0406bc6747ad72a54",
     "version": "1.70.0-alpha"
   },
   "features/lsp-proxy-merge.md": {
-    "hash": "eb7c9ccb1c23c35b0afc4deea6e15bcb283354bcdf62c4f0430a5d343ed8cf63",
+    "hash": "87586e830a702d1e6b7c038b17b308c40308b6b9061073c2e599b6e1de86b935",
     "version": "1.70.0-alpha"
   },
   "features/lsp-switch-delphi.md": {
-    "hash": "22d2052f674150222b218e220bf4c14c2932d4bf461db2e1d7edb81906852bdf",
+    "hash": "6719e8c016a950224b07763f59837413d8ca596cb1da950508342f196d7e123e",
     "version": "1.70.0-alpha"
   },
   "features/lsp-switch-vscode.md": {
-    "hash": "6a33329a429f8bd14a11f826ad1d32d0ad431dd7fea15d1231c5966c33bca85e",
+    "hash": "399e4df2637d411f5948f84e47e39ecf394d3bc89a52bea265ff52b0d9955e2b",
     "version": "1.70.0-alpha"
   },
   "features/lsp.md": {
-    "hash": "441e42691cd932ae026ab108c7bea5205feddfe3c1bc39f9e50c391c2d2210a4",
+    "hash": "ac99e584b4e7fc0c7e9dadd15f62480307612f3288fc5b1995971dd98c2e65e4",
     "version": "1.70.0-alpha"
   },
   "features/maintenance.md": {
@@ -996,8 +996,8 @@
     "version": "1.68.3-alpha"
   },
   "features/repo-read-grid.md": {
-    "hash": "599587732a09009a8d85e57a07563c578493a2bc1e829d3020baf952c1abaabb",
-    "version": "1.68.3-alpha"
+    "hash": "5200733c6fa68890be81b6addc6f9debde74a756440e429c400115307c284ba9",
+    "version": "1.70.0-alpha"
   },
   "features/repo-regen-db.md": {
     "hash": "04acfb4fc2cb2131a0b9b2a4af227d74cca5cb541493bbec96021dffcfaf62a6",
@@ -1164,8 +1164,8 @@
     "version": "1.70.0-alpha"
   },
   "features/target-bds-library-path.md": {
-    "hash": "c8db9a182c80e15d22a5436d3836909c0b19ab05785b64010006c32a1ac2adba",
-    "version": "1.67.0-alpha"
+    "hash": "01cf550f2a3bbc2fbc22572034abc3ed0ded46143d7e1dcb5d6b3726eaedc451",
+    "version": "1.70.0-alpha"
   },
   "features/target-compiler.md": {
     "hash": "cd3941741b83f64a22bd446704ae968286d2d410cde32b7a777f084671882628",
@@ -1180,8 +1180,8 @@
     "version": "1.68.3-alpha"
   },
   "features/tt1-dataset-homes.md": {
-    "hash": "1a34a9610301aeb7cfec43764224f9559a19f9de5fc55979445275bafbb5f419",
-    "version": "1.68.3-alpha"
+    "hash": "178ab7ab75fbf35548e1b61c35874920eb8c6995be22d2aa318b16db73ab7db2",
+    "version": "1.70.0-alpha"
   },
   "features/type-at-cursor.md": {
     "hash": "fd511abc37f755dcff9b7cf8c1a2b441126af7e4b019a90784ca50bfa06bba90",
@@ -1452,7 +1452,7 @@
     "version": "1.67.0-alpha"
   },
   "features/v167-rc-f3.md": {
-    "hash": "f4cae0d6f41d1cf08be443124c032ec98a9354ce9230346946d121c5794c172c",
+    "hash": "6d4959ee93d7c6f85bfdb67f1e7624c3f057b7a3514b5cdd715bbab2fd168896",
     "version": "1.70.0-alpha"
   },
   "features/v167-rc-g4.md": {
@@ -1504,7 +1504,7 @@
     "version": "1.68.3-alpha"
   },
   "features/v170-sonar-crypto.md": {
-    "hash": "81956083511e438942d27bdd58e1c721914e7743c5a1aa5bc6351554c46a6840",
+    "hash": "6b339a42eb63d951f011388a31621b1a577b230e719ad04609e1fa8096c944de",
     "version": "1.70.0-alpha"
   },
   "features/verify-before-write.md": {
