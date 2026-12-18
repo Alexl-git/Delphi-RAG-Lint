@@ -91,4 +91,33 @@ begin
   L.Insert(0, 'x');
   L.Strings[0] := 'y';
 end;
+
+{ 1.71 ON5EDIT: a persistent field (named <dataset><Field> by the designer) written after Append is a field write }
+procedure BadPersistentField(Frm: TForm1);
+begin
+  Frm.MemFtrs.Append;
+  Frm.MemFtrsShift.AsFloat := 1.5;
+end;
+
+procedure GoodPersistentFieldPosted(Frm: TForm1);
+begin
+  Frm.MemSamples.Append;
+  Frm.MemSamplesAvg.AsFloat := 1.5;
+  Frm.MemSamples.Post;
+end;
+
+{ M2022 DrawingReport.pas:3744 / 3751 shape: the appended record is handed to a routine
+  (AssignRecord there Edits and Posts the destination) -- not a finding }
+procedure GoodAppendHandedOn(Frm: TForm1; Src: TDataSet);
+begin
+  Frm.MemRows.Append;
+  Frm.MemRowsShift.AsFloat := 1.5;
+  AssignRecord(Src, Frm.MemRows);
+end;
+
+procedure GoodPrefixNotAField(Q: TFDQuery);
+begin
+  Q.Edit;
+  QCount.Caption := 'x';
+end;
 end.

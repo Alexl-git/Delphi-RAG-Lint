@@ -14,3 +14,8 @@ dataset-edit-without-post 34
 !dataset-edit-without-post 80
 !dataset-edit-without-post 85
 !dataset-edit-without-post 91
+# 1.71 ON5EDIT: persistent field write after Append (98); posted (104), handed to a routine (113), a name that only starts like the dataset (120).
+dataset-edit-without-post 98
+!dataset-edit-without-post 104
+!dataset-edit-without-post 113
+!dataset-edit-without-post 120

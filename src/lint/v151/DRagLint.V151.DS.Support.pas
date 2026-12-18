@@ -426,7 +426,8 @@ type
     /// <param name="ARecv"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: A.Lhs.StartsWith(ARecv + '.')
     /// or A.Lhs.StartsWith(ARecv + '['); A.Lhs.StartsWith('fieldbyname(') or
-    /// A.Lhs.StartsWith('fields').</returns>
+    /// A.Lhs.StartsWith('fields'). Since 1.71 also a persistent field of ARecv written
+    /// through As&lt;Type&gt; / Value (frm.memftrsshift.asfloat for frm.memftrs).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.CheckEdits (DRagLint.V151.DS.Support.pas)</para>
@@ -631,6 +632,34 @@ begin
   if X.StartsWith(SELF_PREFIX) then X:= Copy(X, Length(SELF_PREFIX) + 1, MaxInt);
   if Y.StartsWith(SELF_PREFIX) then Y:= Copy(Y, Length(SELF_PREFIX) + 1, MaxInt);
   Result:= (X = Y) or X.StartsWith(Y + '.') or Y.StartsWith(X + '.');
+end;
+
+{ True when every character of AText is a lower-cased identifier character (and there is one). }
+function IsIdentText(const AText: string): Boolean;
+var
+  C: Char;
+begin
+  Result:= AText <> '';
+  for C in AText do
+    if not CharInSet(C, ['a'..'z', '0'..'9', '_']) then Exit(False);
+end;
+
+{ 1.71 ON5EDIT: ALhs writes a persistent field of the dataset ARecv. The designer names such a
+  field <dataset><Field> (MemFtrs -> MemFtrsShift), so `frm.memftrsshift.asfloat` is a field of
+  `frm.memftrs`. Only a write through As<Type> or Value counts; `qcount.caption` does not. }
+function IsPersistentFieldLhs(const ALhs, ARecv: string): Boolean;
+var
+  Rest : string;
+  Dot  : Integer;
+  Prop : string;
+begin
+  Result:= False;
+  if (ARecv = '') or (not ALhs.StartsWith(ARecv)) then Exit;
+  Rest:= Copy(ALhs, Length(ARecv) + 1, MaxInt);
+  Dot := Pos('.', Rest);
+  if (Dot <= 1) or (not IsIdentText(Copy(Rest, 1, Dot - 1))) then Exit;
+  Prop:= Copy(Rest, Dot + 1, MaxInt);
+  Result:= IsIdentText(Prop) and ((Prop = 'value') or (Prop.StartsWith('as') and (Length(Prop) > Length('as'))));
 end;
 
 { TDsFacts }
@@ -1036,7 +1065,7 @@ end;
   Q['F'] := .., or the same without the receiver inside "with Q do". }
 class function TDsAnalysis.IsFieldWrite(const A: TDsAssign; const ARecv: string): Boolean;
 begin
-  Result:= A.Lhs.StartsWith(ARecv + '.') or A.Lhs.StartsWith(ARecv + '[');
+  Result:= A.Lhs.StartsWith(ARecv + '.') or A.Lhs.StartsWith(ARecv + '[') or IsPersistentFieldLhs(A.Lhs, ARecv);
   if (not Result) and (A.WithTop = ARecv) then
     Result:= A.Lhs.StartsWith('fieldbyname(') or A.Lhs.StartsWith('fields');
 end;
