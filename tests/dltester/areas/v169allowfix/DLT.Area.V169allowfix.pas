@@ -10,6 +10,7 @@ implementation
 
 uses
   DLT.V169allowfix.Neighbour,
+  DLT.V169allowfix.NonUses,
   DLT.V169allowfix.YadfMirror;
 
 end.
