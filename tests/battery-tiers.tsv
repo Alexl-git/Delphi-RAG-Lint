@@ -213,19 +213,9 @@ tests/autotest/run_cyclefix_shadow.ps1	weekly	rule realdb: needs a real project 
 tests/autotest/run_cyclefix_shop.ps1	weekly	rule slow: 51.5 s >= 20 s	51.5
 tests/autotest/run_cyclefix_untangle_catalog.ps1	weekly	rule slow: 39.8 s >= 20 s	39.8
 tests/autotest/run_cyclefix_w6_more.ps1	weekly	rule realdb: needs a real project or library DB	147.4
-tests/autotest/run_cyclefix_withself.ps1	weekly	rule slow: 31.1 s >= 20 s	31.1
-tests/autotest/run_cycles_plan_partb_speed.ps1	weekly	rule realdb: needs a real project or library DB	0.8
 tests/autotest/run_dbresolver_probe.ps1	release	default: fast (2.0 s)	2.0
-tests/autotest/run_dc_fp_152b.ps1	release	default: fast (3.5 s)	3.5
-tests/autotest/run_dead_store_overwritten_in_try.ps1	release	default: fast (2.8 s)	2.8
-tests/autotest/run_deep_expr_stack.ps1	weekly	rule slow: 20.3 s >= 20 s	20.3
-tests/autotest/run_deep_nesting_else_forms.ps1	release	default: fast (4.0 s)	4.0
-tests/autotest/run_defasgn_gen_memo.ps1	release	default: fast (13.0 s)	13.0
 tests/autotest/run_default_engine_fallback_guard.ps1	release	default: fast (8.0 s)	8.0
-tests/autotest/run_default_section_visibility.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_deployed_engine_stage_guard.ps1	release	default: fast (2.8 s)	2.8
-tests/autotest/run_deps_report.ps1	release	default: fast (2.4 s)	2.4
-tests/autotest/run_deref_call_receiver_refs.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_dfm_grammar_corpus_ab.ps1	release	default: fast (0.7 s)	0.7
 tests/autotest/run_diaglist_harness.ps1	weekly	rule realdb: needs a real project or library DB	4.1
 tests/autotest/run_docregions_equivalence.ps1	weekly	rule realdb: needs a real project or library DB	1.3

@@ -1,0 +1,13 @@
+src\cli\drag-lint.dpr declares {$MAXSTACKSIZE}	static+runtime	1	
+the declared reserve is at least 16 MB	static+runtime	1	
+index <folder> exits 0	static+runtime	1	
+no file was skipped for a stack overflow	static+runtime	1	
+folder DB was produced	static+runtime	1	
+DeepConcat.pas (900 operands) is indexed	static+runtime	1	
+ShallowConcat.pas (550 operands) is indexed	static+runtime	1	
+Plain.pas is indexed	static+runtime	1	
+both MakeBig functions landed as symbols	static+runtime	1	
+index --project exits 0 (not 0xC0000005)	static+runtime	1	
+project DB was produced	static+runtime	1	
+DeepConcat.pas is indexed via the closure	static+runtime	1	
+MakeBig landed as a symbol	static+runtime	1	

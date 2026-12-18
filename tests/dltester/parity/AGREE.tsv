@@ -1130,3 +1130,13 @@ autotest__run_lsp_proxy_trace_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_lsp_switch_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_v165_LSPB_proxy_standdown	e8ec05f98	PASS	PASS	exe
 autotest__run_v166_ORMT2_C	e8ec05f98	PASS	PASS	exe
+autotest__run_cyclefix_withself	e8ec05f98	PASS	PASS	exe
+autotest__run_dc_fp_152b	e8ec05f98	PASS	PASS	exe
+autotest__run_dead_store_overwritten_in_try	e8ec05f98	PASS	PASS	exe
+autotest__run_deep_nesting_else_forms	e8ec05f98	PASS	PASS	exe
+autotest__run_defasgn_gen_memo	e8ec05f98	PASS	PASS	exe
+autotest__run_default_section_visibility	e8ec05f98	PASS	PASS	exe
+autotest__run_deps_report	e8ec05f98	PASS	PASS	exe
+autotest__run_deref_call_receiver_refs	e8ec05f98	PASS	PASS	exe
+autotest__run_cycles_plan_partb_speed	e8ec05f98	PASS	PASS	exe
+autotest__run_deep_expr_stack	e8ec05f98	PASS	PASS	exe

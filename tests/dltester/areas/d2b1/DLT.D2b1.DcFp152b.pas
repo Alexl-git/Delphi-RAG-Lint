@@ -31,18 +31,18 @@ type
     [SetupFixture] procedure SetupFixture;
     /// <summary>Drops the scratch folder.</summary>
     [TearDownFixture] procedure TearDownFixture;
-    /// <summary>A: SetCurrentStreamWriter(nil) stays silent.</summary>
-    [Test] procedure DeiControlSetWriter;
-    /// <summary>A: SetCurrentStreamReader stays silent.</summary>
-    [Test] procedure DeiControlSetReader;
-    /// <summary>A: TStreamWriter.Create without encoding stays silent (UTF-8 by the RTL, 1.67 FP-F1).</summary>
-    [Test] procedure DeiControlUtfWriter;
-    /// <summary>A: TStreamReader.Create without encoding stays silent (UTF-8 by the RTL, 1.67 FP-F1).</summary>
-    [Test] procedure DeiControlUtfReader;
-    /// <summary>A: LoadFromFile without encoding fires.</summary>
-    [Test] procedure DeiTriggerLoad;
     /// <summary>A: an encoded call stays silent.</summary>
     [Test] procedure DeiControlEncoded;
+    /// <summary>A: SetCurrentStreamReader stays silent.</summary>
+    [Test] procedure DeiControlSetReader;
+    /// <summary>A: SetCurrentStreamWriter(nil) stays silent.</summary>
+    [Test] procedure DeiControlSetWriter;
+    /// <summary>A: TStreamReader.Create without encoding stays silent (UTF-8 by the RTL, 1.67 FP-F1).</summary>
+    [Test] procedure DeiControlUtfReader;
+    /// <summary>A: TStreamWriter.Create without encoding stays silent (UTF-8 by the RTL, 1.67 FP-F1).</summary>
+    [Test] procedure DeiControlUtfWriter;
+    /// <summary>A: LoadFromFile without encoding fires.</summary>
+    [Test] procedure DeiTriggerLoad;
     /// <summary>B: index exits 0.</summary>
     [Test] procedure RnaIndexExitsZero;
     /// <summary>B: lint-all produced findings (the rule ran).</summary>
@@ -53,18 +53,18 @@ type
     [Test] procedure RnaControlOutRef;
     /// <summary>B: field passed to a var object formal stays silent.</summary>
     [Test] procedure RnaControlVarObj;
-    /// <summary>B: field passed by value fires.</summary>
-    [Test] procedure RnaTriggerValueArg;
     /// <summary>B: field only read fires.</summary>
     [Test] procedure RnaTriggerReadOnly;
+    /// <summary>B: field passed by value fires.</summary>
+    [Test] procedure RnaTriggerValueArg;
     /// <summary>C: write through a hard cast to the field's class stays silent.</summary>
     [Test] procedure RnsControlCastWrite;
+    /// <summary>C: write through a cast inside another class stays silent.</summary>
+    [Test] procedure RnsControlOtherClass;
     /// <summary>C: field only read fires.</summary>
     [Test] procedure RnsTriggerOnlyRead;
     /// <summary>C: write only through a cast to ANOTHER class fires.</summary>
     [Test] procedure RnsTriggerOtherCast;
-    /// <summary>C: write through a cast inside another class stays silent.</summary>
-    [Test] procedure RnsControlOtherClass;
   end;
 
 implementation

@@ -1,0 +1,5 @@
+OverwrittenInTryExcept: the pre-try store is NOT reported	static+runtime	1	
+TryFinallyTwin: the finally twin STILL fires (shape F is except-only)	static+runtime	1	
+NeverReadAfterTry: no post-try read means no protection; STILL fires	static+runtime	1	
+HandlerContinues: an except that Continues does not fall through; STILL fires	static+runtime	1	
+GenuineDead: an ordinary dead store STILL fires	static+runtime	1	

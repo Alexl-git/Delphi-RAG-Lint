@@ -1,0 +1,8 @@
+V1 the fixture produces findings at all	static+runtime	1	
+V1 definite-assignment actually ran (a flow finding is present)	static+runtime	1	
+V1 the per-lattice profile line was parsed	static+runtime	1	
+V1 the fixture RE-VISITS blocks (ratio <*> > 1.0)	static+runtime	1	
+V2 no gen-set mismatch under DRAGLINT_VERIFY_GEN=1	static+runtime	1	
+V2 findings are IDENTICAL with and without the self-check	static+runtime	1	
+V3 CONTROL an injected fault IS caught (DRAGLINT_VERIFY_GEN=break)	static+runtime	1	
+V3 CONTROL the fault mode is not the default (plain run is clean)	static+runtime	1	

@@ -1,0 +1,31 @@
+index exits 0	static+runtime	1	
+deps-report --json parses as JSON	static+runtime	1	
+NotIndexedLib is in externals	static+runtime	1	
+NotIndexedLib resolved=false	static+runtime	1	
+NotIndexedLib group=unknown	static+runtime	1	
+NotIndexedLib used_by_count >= 1	static+runtime	1	
+projmain is in NotIndexedLib used_by	static+runtime	1	
+NotIndexedLib shortest_path is bare projmain>NotIndexedLib	static+runtime	1	
+LibUnit is in externals	static+runtime	1	
+LibUnit resolved=true (indexed, but under \dcc\)	static+runtime	1	
+LibUnit used_by_count >= 1	static+runtime	1	
+LibUnit group=RTL (dcc\ path trigger doubles as RTL classifier)	static+runtime	1	
+System.SysUtils is in externals	static+runtime	1	
+System.SysUtils group=RTL	static+runtime	1	
+ProjHelper is NOT in externals (resolved, non-library project unit)	static+runtime	1	
+TransOnlyLib is in externals	static+runtime	1	
+TransOnlyLib used_by is exactly [projmid, projmid2] (not the program)	static+runtime	1	
+TransOnlyLib used_by_count = 2	static+runtime	1	
+TransOnlyLib sections = [implementation]	static+runtime	1	
+summary.external_unit_count == externals.Length	static+runtime	1	
+summary.external_unit_count >= 3	static+runtime	1	
+summary.unresolved_count >= 1 (NotIndexedLib)	static+runtime	1	
+deps-report --edges --json parses as JSON	static+runtime	1	
+edges contains projmain -> NotIndexedLib	static+runtime	1	
+edges for TransOnlyLib are exactly [projmid, projmid2]	static+runtime	1	
+edges are distinct (source, external) pairs	static+runtime	1	
+summary.external_edge_count == edges.Length	static+runtime	1	
+csv header line present	static+runtime	1	
+csv has at least one data row	static+runtime	1	
+csv has a data row for a known external (NotIndexedLib)	static+runtime	1	
+two --format json runs are byte-identical	static+runtime	1	

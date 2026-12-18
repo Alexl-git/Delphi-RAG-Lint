@@ -1,6 +1,6 @@
 run_cyclefix_refusal_reasons	TWINNED
 run_cycles_plan_library_platform.ps1	TWINNED	DLT.T4fs12.CyclesPlanLibraryPlatform DELETED 1.70 TESTCONVG (exe-mode AGREE PASS/PASS, same engine; RED rows present; stub engine RED 5 of 5)
-run_cycles_plan_partb_speed	TWINNED
+run_cycles_plan_partb_speed.ps1	TWINNED	DLT.T4fs12.CyclesPlanPartbSpeed DELETED 1.70 TESTCONVAK (exe-mode AGREE PASS/PASS, same engine; the runner prints one [SKIP] without a Loader index copy; twin 1 exact + 5 skip-arms; RED rows present)
 run_forward_decl_shadow	TWINNED
 run_hover_qname_row_order.ps1	TWINNED	TDLT4fs12HoverQnameRowOrderTest DELETED 1.70 TESTCONVM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails; stub fails 12 of 14)
 run_index_all_library_first	TWINNED DELETED 1.70 TESTCONVC (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 11 of 11)

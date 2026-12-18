@@ -10,6 +10,7 @@ implementation
 uses
   DLT.D2b1.DcFp152b,  // dl:ok unused-unit-in-uses@d983 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.D2b1.DeadStoreOverwrittenInTry,  // dl:ok unused-unit-in-uses@dc6a -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.D2b1.DeepExprStack,  // dl:ok unused-unit-in-uses@a13e -- REVIEWED 2026-12-18 TESTCONVAK: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.D2b1.DeepNestingElseForms,  // dl:ok unused-unit-in-uses@5715 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.D2b1.DefasgnGenMemo,  // dl:ok unused-unit-in-uses@07be -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.D2b1.DefaultSectionVisibility,  // dl:ok unused-unit-in-uses@6bbf -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the unit's initialization (DUnitX fixture registration)

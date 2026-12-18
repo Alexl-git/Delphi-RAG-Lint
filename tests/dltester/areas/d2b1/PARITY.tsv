@@ -60,3 +60,104 @@ autotest__run_dfm_nonascii_identifier	D1f event-binding refs name btn<U>berClick
 autotest__run_dfm_nonascii_identifier	D2a Windows-1252 case: --only btn<U>ber converts it (no "could not locate .dfm object block", no instance-skipped)	TDLD2bDfmNonAsciiTest.D2aAnsiConvertOnlyUeber	exe	check-for-check
 autotest__run_dfm_nonascii_identifier	D2b positive control: --only btnPlain converts btnPlain in the same case	TDLD2bDfmNonAsciiTest.D2bAnsiConvertOnlyPlain	exe	check-for-check
 autotest__run_dfm_nonascii_identifier	D2c UTF-8+BOM case: --only btn<U>ber converts it	TDLD2bDfmNonAsciiTest.D2cUtf8ConvertOnlyUeber	exe	check-for-check
+autotest__run_dc_fp_152b	<*> <*> stays silent	TDLD2bDcFp152bTest.DeiControlEncoded	exe	check-for-check
+autotest__run_dc_fp_152b	<*> <*> stays silent	TDLD2bDcFp152bTest.DeiControlSetReader	exe	check-for-check
+autotest__run_dc_fp_152b	<*> <*> stays silent	TDLD2bDcFp152bTest.DeiControlSetWriter	exe	check-for-check
+autotest__run_dc_fp_152b	<*> <*> stays silent	TDLD2bDcFp152bTest.DeiControlUtfReader	exe	check-for-check
+autotest__run_dc_fp_152b	<*> <*> stays silent	TDLD2bDcFp152bTest.DeiControlUtfWriter	exe	check-for-check
+autotest__run_dc_fp_152b	<*> <*> fires	TDLD2bDcFp152bTest.DeiTriggerLoad	exe	check-for-check
+autotest__run_dc_fp_152b	B index exits 0	TDLD2bDcFp152bTest.RnaIndexExitsZero	exe	check-for-check
+autotest__run_dc_fp_152b	B lint-all produced findings (rule ran)	TDLD2bDcFp152bTest.RnaRuleRan	exe	check-for-check
+autotest__run_dc_fp_152b	<*> <*> stays silent	TDLD2bDcFp152bTest.RnaControlOutBytes	exe	check-for-check
+autotest__run_dc_fp_152b	<*> <*> stays silent	TDLD2bDcFp152bTest.RnaControlOutRef	exe	check-for-check
+autotest__run_dc_fp_152b	<*> <*> stays silent	TDLD2bDcFp152bTest.RnaControlVarObj	exe	check-for-check
+autotest__run_dc_fp_152b	<*> <*> fires	TDLD2bDcFp152bTest.RnaTriggerReadOnly	exe	check-for-check
+autotest__run_dc_fp_152b	<*> <*> fires	TDLD2bDcFp152bTest.RnaTriggerValueArg	exe	check-for-check
+autotest__run_dc_fp_152b	<*> <*> stays silent	TDLD2bDcFp152bTest.RnsControlCastWrite	exe	check-for-check
+autotest__run_dc_fp_152b	<*> <*> stays silent	TDLD2bDcFp152bTest.RnsControlOtherClass	exe	check-for-check
+autotest__run_dc_fp_152b	<*> <*> fires	TDLD2bDcFp152bTest.RnsTriggerOnlyRead	exe	check-for-check
+autotest__run_dc_fp_152b	<*> <*> fires	TDLD2bDcFp152bTest.RnsTriggerOtherCast	exe	check-for-check
+autotest__run_dc_fp_152b	<*> fixture has markers	TDLD2bDcFp152bTest.DeiControlEncoded	exe	skip-arm
+autotest__run_dc_fp_152b	A	TDLD2bDcFp152bTest.DeiControlEncoded	exe	skip-arm
+autotest__run_dc_fp_152b	B	TDLD2bDcFp152bTest.DeiControlEncoded	exe	skip-arm
+autotest__run_dc_fp_152b	C	TDLD2bDcFp152bTest.DeiControlEncoded	exe	skip-arm
+autotest__run_dead_store_overwritten_in_try	OverwrittenInTryExcept: the pre-try store is NOT reported	TDLD2bDeadStoreTryTest.ShapeFSilent	exe	check-for-check
+autotest__run_dead_store_overwritten_in_try	TryFinallyTwin: the finally twin STILL fires (shape F is except-only)	TDLD2bDeadStoreTryTest.TryFinallyTwinFires	exe	check-for-check
+autotest__run_dead_store_overwritten_in_try	NeverReadAfterTry: no post-try read means no protection; STILL fires	TDLD2bDeadStoreTryTest.NeverReadAfterTryFires	exe	check-for-check
+autotest__run_dead_store_overwritten_in_try	HandlerContinues: an except that Continues does not fall through; STILL fires	TDLD2bDeadStoreTryTest.HandlerContinuesFires	exe	check-for-check
+autotest__run_dead_store_overwritten_in_try	GenuineDead: an ordinary dead store STILL fires	TDLD2bDeadStoreTryTest.GenuineDeadFires	exe	check-for-check
+autotest__run_deep_nesting_else_forms	six plain ifs report 6 deep	TDLD2bDeepNestingTest.SixPlainReportsSix	exe	check-for-check
+autotest__run_deep_nesting_else_forms	seven plain ifs report 7 deep	TDLD2bDeepNestingTest.SevenPlainReportsSeven	exe	check-for-check
+autotest__run_deep_nesting_else_forms	six ifs ending in an if-with-else ALSO report 6 deep	TDLD2bDeepNestingTest.SixTrailingElseReportsSix	exe	check-for-check
+autotest__run_deep_nesting_else_forms	the else form is not scored lower than the plain form	TDLD2bDeepNestingTest.ElseNotLowerThanPlain	exe	check-for-check
+autotest__run_deep_nesting_else_forms	an 8-long else-if chain is NOT reported as deep nesting	TDLD2bDeepNestingTest.ElseIfChainNotDeep	exe	check-for-check
+autotest__run_defasgn_gen_memo	V1 the fixture produces findings at all	TDLD2bDefAsgnMemoTest.V1FixtureHasFindings	exe	check-for-check
+autotest__run_defasgn_gen_memo	V1 definite-assignment actually ran (a flow finding is present)	TDLD2bDefAsgnMemoTest.V1FlowFindingPresent	exe	check-for-check
+autotest__run_defasgn_gen_memo	V1 the per-lattice profile line was parsed	TDLD2bDefAsgnMemoTest.V1ProfileLineParsed	exe	check-for-check
+autotest__run_defasgn_gen_memo	V1 the fixture RE-VISITS blocks (ratio <*> > 1.0)	TDLD2bDefAsgnMemoTest.V1FixtureRevisitsBlocks	exe	check-for-check
+autotest__run_defasgn_gen_memo	V2 no gen-set mismatch under DRAGLINT_VERIFY_GEN=1	TDLD2bDefAsgnMemoTest.V2NoMismatchWhenVerified	exe	check-for-check
+autotest__run_defasgn_gen_memo	V2 findings are IDENTICAL with and without the self-check	TDLD2bDefAsgnMemoTest.V2FindingsIdentical	exe	check-for-check
+autotest__run_defasgn_gen_memo	V3 CONTROL an injected fault IS caught (DRAGLINT_VERIFY_GEN=break)	TDLD2bDefAsgnMemoTest.V3InjectedFaultCaught	exe	check-for-check
+autotest__run_defasgn_gen_memo	V3 CONTROL the fault mode is not the default (plain run is clean)	TDLD2bDefAsgnMemoTest.V3PlainRunClean	exe	check-for-check
+autotest__run_default_section_visibility	index exits 0	TDLD2bDefaultSectionTest.IndexExitsZero	exe	check-for-check
+autotest__run_default_section_visibility	<*> has a 'vis_explicit' field	TDLD2bDefaultSectionTest.HasVisExplicitField	exe	check-for-check
+autotest__run_default_section_visibility	<*> vis_explicit = <*>	TDLD2bDefaultSectionTest.HasVisExplicitField	exe	check-for-check
+autotest__run_default_section_visibility	<*> modifiers is still '<*>'	TDLD2bDefaultSectionTest.HasVisExplicitField	exe	check-for-check
+autotest__run_default_section_visibility	<*> has a 'vis_explicit' field	TDLD2bDefaultSectionTest.VisExplicitValue	exe	check-for-check
+autotest__run_default_section_visibility	<*> vis_explicit = <*>	TDLD2bDefaultSectionTest.VisExplicitValue	exe	check-for-check
+autotest__run_default_section_visibility	<*> modifiers is still '<*>'	TDLD2bDefaultSectionTest.VisExplicitValue	exe	check-for-check
+autotest__run_default_section_visibility	<*> has a 'vis_explicit' field	TDLD2bDefaultSectionTest.ModifiersUnchanged	exe	check-for-check
+autotest__run_default_section_visibility	<*> vis_explicit = <*>	TDLD2bDefaultSectionTest.ModifiersUnchanged	exe	check-for-check
+autotest__run_default_section_visibility	<*> modifiers is still '<*>'	TDLD2bDefaultSectionTest.ModifiersUnchanged	exe	check-for-check
+autotest__run_default_section_visibility	<*> is indexed	TDLD2bDefaultSectionTest.IndexExitsZero	exe	skip-arm
+autotest__run_deps_report	index exits 0	TDLD2bDepsReportTest.IndexExitsZero	exe	check-for-check
+autotest__run_deps_report	deps-report --json parses as JSON	TDLD2bDepsReportTest.JsonParses	exe	check-for-check
+autotest__run_deps_report	NotIndexedLib is in externals	TDLD2bDepsReportTest.NilInExternals	exe	check-for-check
+autotest__run_deps_report	NotIndexedLib resolved=false	TDLD2bDepsReportTest.NilUnresolved	exe	check-for-check
+autotest__run_deps_report	NotIndexedLib group=unknown	TDLD2bDepsReportTest.NilGroupUnknown	exe	check-for-check
+autotest__run_deps_report	NotIndexedLib used_by_count >= 1	TDLD2bDepsReportTest.NilUsedByCount	exe	check-for-check
+autotest__run_deps_report	projmain is in NotIndexedLib used_by	TDLD2bDepsReportTest.NilUsedByProjmain	exe	check-for-check
+autotest__run_deps_report	NotIndexedLib shortest_path is bare projmain>NotIndexedLib	TDLD2bDepsReportTest.NilShortestPath	exe	check-for-check
+autotest__run_deps_report	LibUnit is in externals	TDLD2bDepsReportTest.LibInExternals	exe	check-for-check
+autotest__run_deps_report	LibUnit resolved=true (indexed, but under \dcc\)	TDLD2bDepsReportTest.LibResolved	exe	check-for-check
+autotest__run_deps_report	LibUnit used_by_count >= 1	TDLD2bDepsReportTest.LibUsedByCount	exe	check-for-check
+autotest__run_deps_report	LibUnit group=RTL (dcc\ path trigger doubles as RTL classifier)	TDLD2bDepsReportTest.LibGroupRtl	exe	check-for-check
+autotest__run_deps_report	System.SysUtils is in externals	TDLD2bDepsReportTest.SysUtilsInExternals	exe	check-for-check
+autotest__run_deps_report	System.SysUtils group=RTL	TDLD2bDepsReportTest.SysUtilsGroupRtl	exe	check-for-check
+autotest__run_deps_report	ProjHelper is NOT in externals (resolved, non-library project unit)	TDLD2bDepsReportTest.ProjHelperNotExternal	exe	check-for-check
+autotest__run_deps_report	TransOnlyLib is in externals	TDLD2bDepsReportTest.TolInExternals	exe	check-for-check
+autotest__run_deps_report	TransOnlyLib used_by is exactly [projmid, projmid2] (not the program)	TDLD2bDepsReportTest.TolUsedByExact	exe	check-for-check
+autotest__run_deps_report	TransOnlyLib used_by_count = 2	TDLD2bDepsReportTest.TolUsedByCount	exe	check-for-check
+autotest__run_deps_report	TransOnlyLib sections = [implementation]	TDLD2bDepsReportTest.TolSections	exe	check-for-check
+autotest__run_deps_report	summary.external_unit_count == externals.Length	TDLD2bDepsReportTest.SummaryCountMatches	exe	check-for-check
+autotest__run_deps_report	summary.external_unit_count >= 3	TDLD2bDepsReportTest.SummaryCountAtLeastThree	exe	check-for-check
+autotest__run_deps_report	summary.unresolved_count >= 1 (NotIndexedLib)	TDLD2bDepsReportTest.SummaryUnresolved	exe	check-for-check
+autotest__run_deps_report	deps-report --edges --json parses as JSON	TDLD2bDepsReportTest.EdgesJsonParses	exe	check-for-check
+autotest__run_deps_report	edges contains projmain -> NotIndexedLib	TDLD2bDepsReportTest.EdgesHasProjmainNil	exe	check-for-check
+autotest__run_deps_report	edges for TransOnlyLib are exactly [projmid, projmid2]	TDLD2bDepsReportTest.EdgesTolExact	exe	check-for-check
+autotest__run_deps_report	edges are distinct (source, external) pairs	TDLD2bDepsReportTest.EdgesDistinct	exe	check-for-check
+autotest__run_deps_report	summary.external_edge_count == edges.Length	TDLD2bDepsReportTest.EdgesSummaryMatches	exe	check-for-check
+autotest__run_deps_report	csv header line present	TDLD2bDepsReportTest.CsvHeader	exe	check-for-check
+autotest__run_deps_report	csv has at least one data row	TDLD2bDepsReportTest.CsvHasRows	exe	check-for-check
+autotest__run_deps_report	csv has a data row for a known external (NotIndexedLib)	TDLD2bDepsReportTest.CsvHasNil	exe	check-for-check
+autotest__run_deps_report	two --format json runs are byte-identical	TDLD2bDepsReportTest.JsonDeterministic	exe	check-for-check
+autotest__run_deref_call_receiver_refs	index	TDLD2bDerefCallTest.IndexExitsZero	exe	check-for-check
+autotest__run_deref_call_receiver_refs	positive control F().L (G6) has one row	TDLD2bDerefCallTest.ControlCallReceiver	exe	check-for-check
+autotest__run_deref_call_receiver_refs	F()^.M emits one member-access	TDLD2bDerefCallTest.DerefOfCallM	exe	check-for-check
+autotest__run_deref_call_receiver_refs	G(1, 2)^.N emits one member-access	TDLD2bDerefCallTest.DerefOfCallWithArgsN	exe	check-for-check
+autotest__run_deref_call_receiver_refs	PRec(P)^.K emits one member-access (G5 rung)	TDLD2bDerefCallTest.DerefOfCastK	exe	check-for-check
+autotest__run_deref_call_receiver_refs	no duplicate rows (4 total)	TDLD2bDerefCallTest.FourRowsTotal	exe	check-for-check
+autotest__run_deref_call_receiver_refs	receiver text keeps the deref	TDLD2bDerefCallTest.ReceiverTextKeepsDeref	exe	check-for-check
+autotest__run_deep_expr_stack	src\cli\drag-lint.dpr declares {$MAXSTACKSIZE}	TDLD2bDeepExprStackTest.DprDeclaresMaxStackSize	exe	check-for-check
+autotest__run_deep_expr_stack	the declared reserve is at least 16 MB	TDLD2bDeepExprStackTest.ReserveAtLeast16Mb	exe	check-for-check
+autotest__run_deep_expr_stack	index <folder> exits 0	TDLD2bDeepExprStackTest.FolderIndexExitsZero	exe	check-for-check
+autotest__run_deep_expr_stack	no file was skipped for a stack overflow	TDLD2bDeepExprStackTest.NoFileSkippedForOverflow	exe	check-for-check
+autotest__run_deep_expr_stack	folder DB was produced	TDLD2bDeepExprStackTest.FolderDbProduced	exe	check-for-check
+autotest__run_deep_expr_stack	DeepConcat.pas (900 operands) is indexed	TDLD2bDeepExprStackTest.DeepConcatIndexed	exe	check-for-check
+autotest__run_deep_expr_stack	ShallowConcat.pas (550 operands) is indexed	TDLD2bDeepExprStackTest.ShallowConcatIndexed	exe	check-for-check
+autotest__run_deep_expr_stack	Plain.pas is indexed	TDLD2bDeepExprStackTest.PlainIndexed	exe	check-for-check
+autotest__run_deep_expr_stack	both MakeBig functions landed as symbols	TDLD2bDeepExprStackTest.BothMakeBigLanded	exe	check-for-check
+autotest__run_deep_expr_stack	index --project exits 0 (not 0xC0000005)	TDLD2bDeepExprStackTest.ProjectIndexExitsZero	exe	check-for-check
+autotest__run_deep_expr_stack	project DB was produced	TDLD2bDeepExprStackTest.ProjectDbProduced	exe	check-for-check
+autotest__run_deep_expr_stack	DeepConcat.pas is indexed via the closure	TDLD2bDeepExprStackTest.DeepConcatIndexedViaClosure	exe	check-for-check
+autotest__run_deep_expr_stack	MakeBig landed as a symbol	TDLD2bDeepExprStackTest.MakeBigLandedInProject	exe	check-for-check
