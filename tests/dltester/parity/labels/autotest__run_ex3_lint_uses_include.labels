@@ -1,0 +1,2 @@
+U1 FfIncA.pas (uses {$I FfIncUses.inc}) lints with no parser-error / syntax-error	static+runtime	1	
+C1 control: BrokenSyntax.pas still reports a parser-error / syntax-error	static+runtime	1	

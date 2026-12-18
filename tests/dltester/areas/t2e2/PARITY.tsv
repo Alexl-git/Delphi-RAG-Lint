@@ -1,0 +1,18 @@
+autotest__run_duplicate_code_marker_either_end	PRE per-file lint anchors a within-file pair in uAlpha	TDLT2fDuplicateCodeMarkerEitherEndTest.PerFileLintAnchorsWithinFilePair	exe	check-for-check
+autotest__run_duplicate_code_marker_either_end	PRE the per-file pair is AlphaTwo (L2) also at AlphaOne (L1 < L2)	TDLT2fDuplicateCodeMarkerEitherEndTest.PerFilePairIsAlphaTwo	exe	check-for-check
+autotest__run_duplicate_code_marker_either_end	PRE lint-all anchors the pair in uZeta, naming uAlpha:L2 as the other end	TDLT2fDuplicateCodeMarkerEitherEndTest.LintAllAnchorsPairInZeta	exe	check-for-check
+autotest__run_duplicate_code_marker_either_end	PRE lint-all reports NO duplicate-code anchored in uAlpha (the per-file pair is suppressed)	TDLT2fDuplicateCodeMarkerEitherEndTest.LintAllNoAnchorInAlpha	exe	check-for-check
+autotest__run_duplicate_code_marker_either_end	CONTROL a: without a marker lint-all reports uZeta:Lz	TDLT2fDuplicateCodeMarkerEitherEndTest.ControlNoMarkerReportsZeta	exe	check-for-check
+autotest__run_duplicate_code_marker_either_end	allow wrote a duplicate-code marker on uAlpha:L2	TDLT2fDuplicateCodeMarkerEitherEndTest.AllowWroteMarker	exe	check-for-check
+autotest__run_duplicate_code_marker_either_end	lint-all: the marker at uAlpha:L2 is NOT reported unused	TDLT2fDuplicateCodeMarkerEitherEndTest.PartnerMarkerNotUnused	exe	check-for-check
+autotest__run_duplicate_code_marker_either_end	lint-all: the uZeta:Lz finding is suppressed by its partner's marker	TDLT2fDuplicateCodeMarkerEitherEndTest.ZetaFindingSuppressedByPartnerMarker	exe	check-for-check
+autotest__run_duplicate_code_marker_either_end	CONTROL: the OTHER uZeta pair (partner uAlpha:L1, no marker there) is still reported	TDLT2fDuplicateCodeMarkerEitherEndTest.ControlOtherPairStillReported	exe	check-for-check
+autotest__run_duplicate_code_marker_either_end	CONTROL b: the marker on an unrelated line IS still reported unused	TDLT2fDuplicateCodeMarkerEitherEndTest.ControlUnrelatedMarkerUnused	exe	check-for-check
+autotest__run_duplicate_code_marker_either_end	CONTROL c: lint uAlpha.pas after allow reports no duplicate-code	TDLT2fDuplicateCodeMarkerEitherEndTest.ControlPerFileNoDuplicate	exe	check-for-check
+autotest__run_duplicate_code_marker_either_end	CONTROL c: lint uAlpha.pas after allow does not call the L2 marker unused	TDLT2fDuplicateCodeMarkerEitherEndTest.ControlPerFileMarkerNotUnused	exe	check-for-check
+autotest__run_duplicate_code_marker_either_end	CONTROL c: lint uZeta.pas alone reports no CROSS-file pair (single-file scope cannot see uAlpha)	TDLT2fDuplicateCodeMarkerEitherEndTest.ControlZetaAloneNoCrossFile	exe	check-for-check
+autotest__run_duplicate_code_marker_either_end	NEG setup: the anchor window hashes differently from the partner window	TDLT2fDuplicateCodeMarkerEitherEndTest.NegSetupHashesDiffer	exe	check-for-check
+autotest__run_duplicate_code_marker_either_end	NEG: the pair is still anchored at uZeta:Lz with uAlpha:L2 as partner	TDLT2fDuplicateCodeMarkerEitherEndTest.NegPairStillAnchored	exe	check-for-check
+autotest__run_duplicate_code_marker_either_end	NEG: a stale partner marker does NOT suppress the finding	TDLT2fDuplicateCodeMarkerEitherEndTest.NegStaleMarkerDoesNotSuppress	exe	check-for-check
+autotest__run_duplicate_code_marker_either_end	NEG: the partner line is reported review-marker-stale	TDLT2fDuplicateCodeMarkerEitherEndTest.NegStaleMarkerReported	exe	check-for-check
+autotest__run_duplicate_code_marker_either_end	NEG: and it is still NOT reported unused (it names a live finding)	TDLT2fDuplicateCodeMarkerEitherEndTest.NegStaleMarkerNotUnused	exe	check-for-check

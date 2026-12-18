@@ -1,0 +1,59 @@
+autotest__run_dpr_own_calls	A1 program main-block call bound to X4Prog.X4ProgHelper	TDLT2eDprOwnCallsTest.A1ProgramMainBlockCallBound	exe	check-for-check
+autotest__run_dpr_own_calls	A2 library main-block call bound to X4Lib.X4LibAdd	TDLT2eDprOwnCallsTest.A2LibraryMainBlockCallBound	exe	check-for-check
+autotest__run_dpr_own_calls	A3 library exports entry bound to X4Lib.X4LibAdd, no call edge	TDLT2eDprOwnCallsTest.A3ExportsEntryBound	exe	check-for-check
+autotest__run_dpr_own_calls	A4 find-callers X4ProgHelper: exact caller at X4Prog.dpr:25	TDLT2eDprOwnCallsTest.A4FindCallersExact	exe	check-for-check
+autotest__run_dpr_own_calls	CONTROL in-routine call still bound to X4Prog.X4ProgLocal	TDLT2eDprOwnCallsTest.ControlInRoutineCallBound	exe	check-for-check
+autotest__run_dpr_own_calls	CONTROL cross-unit call still bound to uX4Unit.X4UnitTwice	TDLT2eDprOwnCallsTest.ControlCrossUnitCallBound	exe	check-for-check
+autotest__run_dpr_own_calls	CONTROL no call edge targets X4ProgDead / X4LibDead	TDLT2eDprOwnCallsTest.ControlNoEdgeToDeadRoutines	exe	check-for-check
+autotest__run_dpr_own_calls	B1 find-deadcode does not list the program root X4Prog	TDLT2eDprOwnCallsTest.B1ProgramRootNotDead	exe	check-for-check
+autotest__run_dpr_own_calls	B1 find-deadcode does not list the library root X4Lib	TDLT2eDprOwnCallsTest.B1LibraryRootNotDead	exe	check-for-check
+autotest__run_dpr_own_calls	B2 find-deadcode does not list a routine the root calls / exports	TDLT2eDprOwnCallsTest.B2CalledRoutinesNotDead	exe	check-for-check
+autotest__run_dpr_own_calls	CONTROL find-deadcode still lists X4Prog.X4ProgDead	TDLT2eDprOwnCallsTest.ControlProgDeadStillListed	exe	check-for-check
+autotest__run_dpr_own_calls	CONTROL find-deadcode still lists X4Lib.X4LibDead	TDLT2eDprOwnCallsTest.ControlLibDeadStillListed	exe	check-for-check
+autotest__run_dpr_uses_ignores_comments	all three commented-out units are real files	TDLT2eDprUsesIgnoresCommentsTest.CommentedUnitsAreRealFiles	exe	check-for-check
+autotest__run_dpr_uses_ignores_comments	uLive is indexed (the clause parsed at all)	TDLT2eDprUsesIgnoresCommentsTest.LiveUnitIndexed	exe	check-for-check
+autotest__run_dpr_uses_ignores_comments	uAlsoLive is indexed (the clause parsed to its END, past all three comments)	TDLT2eDprUsesIgnoresCommentsTest.UnitAfterCommentsIndexed	exe	check-for-check
+autotest__run_dpr_uses_ignores_comments	uSlashOut (slash-slash) is NOT indexed	TDLT2eDprUsesIgnoresCommentsTest.SlashCommentNotIndexed	exe	check-for-check
+autotest__run_dpr_uses_ignores_comments	uBraceOut (brace) is NOT indexed	TDLT2eDprUsesIgnoresCommentsTest.BraceCommentNotIndexed	exe	check-for-check
+autotest__run_dpr_uses_ignores_comments	uParenOut (star-paren) is NOT indexed	TDLT2eDprUsesIgnoresCommentsTest.ParenStarCommentNotIndexed	exe	check-for-check
+autotest__run_ex3_lint_uses_include	U1 FfIncA.pas (uses {$I FfIncUses.inc}) lints with no parser-error / syntax-error	TDLT2eEx3LintUsesIncludeTest.IncludeUsesLintsClean	exe	check-for-check
+autotest__run_ex3_lint_uses_include	C1 control: BrokenSyntax.pas still reports a parser-error / syntax-error	TDLT2eEx3LintUsesIncludeTest.ControlBrokenSyntaxStillReports	exe	check-for-check
+autotest__run_ex3_project_facts	E2a Ex3App.dpr has a program symbol Ex3App (parent NULL)	TDLT2eEx3ProjectFactsTest.E2aProgramSymbol	exe	check-for-check
+autotest__run_ex3_project_facts	E2b <*> parented to the program, qualified Ex3App.<*>	TDLT2eEx3ProjectFactsTest.E2bCOneParented	exe	check-for-check
+autotest__run_ex3_project_facts	E2b <*> parented to the program, qualified Ex3App.<*>	TDLT2eEx3ProjectFactsTest.E2bCPlainParented	exe	check-for-check
+autotest__run_ex3_project_facts	E2b <*> parented to the program, qualified Ex3App.<*>	TDLT2eEx3ProjectFactsTest.E2bGRunParented	exe	check-for-check
+autotest__run_ex3_project_facts	E2b <*> parented to the program, qualified Ex3App.<*>	TDLT2eEx3ProjectFactsTest.E2bGCountParented	exe	check-for-check
+autotest__run_ex3_project_facts	E4a headerless .dpr gets program symbol Ex3Headerless from the file name	TDLT2eEx3ProjectFactsTest.E4aHeaderlessProgram	exe	check-for-check
+autotest__run_ex3_project_facts	E4b GBare parented to the headerless program	TDLT2eEx3ProjectFactsTest.E4bGBareParented	exe	check-for-check
+autotest__run_ex3_project_facts	E3a project_settings DCC_Namespace = System;Xml;Data;Winapi;System.Win;Vcl (order, dedup, macro dropped)	TDLT2eEx3ProjectFactsTest.E3aNamespaceSetting	exe	check-for-check
+autotest__run_ex3_project_facts	E3b control: a .dpr without a .dproj stores no setting (table present, 0 rows)	TDLT2eEx3ProjectFactsTest.E3bNoDprojNoSetting	exe	check-for-check
+autotest__run_ex3_project_facts	C1 control: both unit symbols are kind unit, parent NULL	TDLT2eEx3ProjectFactsTest.C1UnitSymbolsUnchanged	exe	check-for-check
+autotest__run_ex3_project_facts	E1a CLocal is a const symbol parented to LocalSum	TDLT2eEx3ProjectFactsTest.E1aLocalConst	exe	check-for-check
+autotest__run_ex3_project_facts	E1b both CLocal reads are bound to it	TDLT2eEx3ProjectFactsTest.E1bLocalConstReadsBound	exe	check-for-check
+autotest__run_ex3_project_facts	E7a `is uEx3Types.TEx3Runner` emits ONE type_use TEx3Runner at col 31, qualifier left of it	TDLT2eEx3ProjectFactsTest.E7aDottedIsTypeUse	exe	check-for-check
+autotest__run_ex3_project_facts	E7c control: bare `is TEx3Base` keeps its bare name_text	TDLT2eEx3ProjectFactsTest.E7cBareIsKeepsName	exe	check-for-check
+autotest__run_ex3_project_facts	E5a GRun.Go span holds one call + one member-access row (the documented twin)	TDLT2eEx3ProjectFactsTest.E5aCallPlusMemberAccessTwin	exe	check-for-check
+autotest__run_ex3_project_facts	E5b usages counts the twinned calls once (calls: 2 for 2 call sites)	TDLT2eEx3ProjectFactsTest.E5bUsagesCountsOnce	exe	check-for-check
+autotest__run_exports_clause_refs	E1 two refs on the exports lines	TDLT2eExportsClauseRefsTest.E1TwoRefsOnExportsLines	exe	check-for-check
+autotest__run_exports_clause_refs	E1 X1LibAdd export -> export ref at line 16	TDLT2eExportsClauseRefsTest.E1X1LibAddExportRef	exe	check-for-check
+autotest__run_exports_clause_refs	E1 X1Twice export -> export ref at line 17	TDLT2eExportsClauseRefsTest.E1X1TwiceExportRef	exe	check-for-check
+autotest__run_exports_clause_refs	E2 X1Twice export bound to uX1LibUnit.X1Twice, no call edge	TDLT2eExportsClauseRefsTest.E2X1TwiceBoundNoEdge	exe	check-for-check
+autotest__run_exports_clause_refs	CONTROL X1Unused has no ref	TDLT2eExportsClauseRefsTest.ControlX1UnusedNoRef	exe	check-for-check
+autotest__run_exports_clause_refs	E3 unused-public-symbol does not flag X1Twice	TDLT2eExportsClauseRefsTest.E3NotFlaggedUnused	exe	check-for-check
+autotest__run_exports_clause_refs	CONTROL unused-public-symbol still flags X1Unused	TDLT2eExportsClauseRefsTest.ControlX1UnusedStillFlagged	exe	check-for-check
+autotest__run_extractor_multi_name_fields	index exits 0	TDLT2eExtractorMultiNameFieldsTest.IndexExitsZero	exe	check-for-check
+autotest__run_extractor_multi_name_fields	CONTROL first name of its list: <*>	TDLT2eExtractorMultiNameFieldsTest.FirstA	exe	check-for-check
+autotest__run_extractor_multi_name_fields	CONTROL first name of its list: <*>	TDLT2eExtractorMultiNameFieldsTest.FirstMessage	exe	check-for-check
+autotest__run_extractor_multi_name_fields	CONTROL first name of its list: <*>	TDLT2eExtractorMultiNameFieldsTest.FirstFX	exe	check-for-check
+autotest__run_extractor_multi_name_fields	CONTROL first name of its list: <*>	TDLT2eExtractorMultiNameFieldsTest.FirstCA	exe	check-for-check
+autotest__run_extractor_multi_name_fields	CONTROL first name of its list: <*>	TDLT2eExtractorMultiNameFieldsTest.FirstGOne	exe	check-for-check
+autotest__run_extractor_multi_name_fields	CONTROL first name of its list: <*>	TDLT2eExtractorMultiNameFieldsTest.FirstLOne	exe	check-for-check
+autotest__run_extractor_multi_name_fields	CONTROL first name of its list: <*>	TDLT2eExtractorMultiNameFieldsTest.FirstP1	exe	check-for-check
+autotest__run_extractor_multi_name_fields	ASSERT later name of its list is emitted too: <*>	TDLT2eExtractorMultiNameFieldsTest.LaterB	exe	check-for-check
+autotest__run_extractor_multi_name_fields	ASSERT later name of its list is emitted too: <*>	TDLT2eExtractorMultiNameFieldsTest.LaterPlatform	exe	check-for-check
+autotest__run_extractor_multi_name_fields	ASSERT later name of its list is emitted too: <*>	TDLT2eExtractorMultiNameFieldsTest.LaterFY	exe	check-for-check
+autotest__run_extractor_multi_name_fields	ASSERT later name of its list is emitted too: <*>	TDLT2eExtractorMultiNameFieldsTest.LaterFZ	exe	check-for-check
+autotest__run_extractor_multi_name_fields	ASSERT later name of its list is emitted too: <*>	TDLT2eExtractorMultiNameFieldsTest.LaterCB	exe	check-for-check
+autotest__run_extractor_multi_name_fields	ASSERT later name of its list is emitted too: <*>	TDLT2eExtractorMultiNameFieldsTest.LaterGTwo	exe	check-for-check
+autotest__run_extractor_multi_name_fields	ASSERT later name of its list is emitted too: <*>	TDLT2eExtractorMultiNameFieldsTest.LaterLTwo	exe	check-for-check
+autotest__run_extractor_multi_name_fields	ASSERT later name of its list is emitted too: <*>	TDLT2eExtractorMultiNameFieldsTest.LaterP2	exe	check-for-check

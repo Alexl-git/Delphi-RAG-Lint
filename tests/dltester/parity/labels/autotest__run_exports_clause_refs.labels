@@ -1,0 +1,7 @@
+E1 two refs on the exports lines	static+runtime	1	
+E1 X1LibAdd export -> export ref at line 16	static+runtime	1	
+E1 X1Twice export -> export ref at line 17	static+runtime	1	
+E2 X1Twice export bound to uX1LibUnit.X1Twice, no call edge	static+runtime	1	
+CONTROL X1Unused has no ref	static+runtime	1	
+E3 unused-public-symbol does not flag X1Twice	static+runtime	1	
+CONTROL unused-public-symbol still flags X1Unused	static+runtime	1	
