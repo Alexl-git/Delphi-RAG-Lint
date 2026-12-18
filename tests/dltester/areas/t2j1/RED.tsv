@@ -1,0 +1,2 @@
+TDLT2j1Fa1Test.J1Fa1Check	engine replaced by a stub (stub-engine.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [index failed: index did not exit 0] (7 of 13 cases of the fixture red)
+TDLT2j1DfmrTest.J1DfmrCheck	engine replaced by a stub (stub-engine.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [god failed: missed: GodForm.dfm:4 dfm-god-handler extra: ] (3 of 8 cases of the fixture red)

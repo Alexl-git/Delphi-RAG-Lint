@@ -1,0 +1,1 @@
+TDLT2k1G32Test.K1G32Check	engine replaced by a stub (stub-engine.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [rule fires failed: not reported: G32Fix.pas:25 math-single-overload, G32Fix.pas:26 math-single-overload,  (2 of 5 cases of the fixture red)

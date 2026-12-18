@@ -885,13 +885,11 @@ tests/autotest/run_v156_CHA1.ps1	release	default: fast (5.3 s)	5.3
 tests/autotest/run_v156_CHB1.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_v156_CONI.ps1	weekly	rule slow: 27.7 s >= 20 s	27.7
 tests/autotest/run_v156_CONQ_e2e.ps1	release	default: fast (14.5 s)	14.5
-tests/autotest/run_v156_DFMR.ps1	release	default: fast (6.0 s)	6.0
 tests/autotest/run_v156_EXTA1_facts.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_v156_EXTATTR.ps1	release	default: fast (3.1 s)	3.1
 tests/autotest/run_v156_EXTB2_exc.ps1	release	default: fast (2.5 s)	2.5
 tests/autotest/run_v156_EXTC1_mustwrites.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_v156_EXTC2_indirect.ps1	release	default: fast (3.6 s)	3.6
-tests/autotest/run_v156_FA1.ps1	release	default: fast (9.9 s)	9.9
 tests/autotest/run_v156_FA2_cfg.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_v156_FA2.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_v156_FIX2A.ps1	release	default: fast (5.3 s)	5.3
@@ -903,7 +901,6 @@ tests/autotest/run_v156_FPINJ.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_v156_FPPR.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_v156_FPS.ps1	release	default: fast (7.6 s)	7.6
 tests/autotest/run_v156_G24R.ps1	weekly	rule slow: 22.8 s >= 20 s	22.8
-tests/autotest/run_v156_G32.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_v156_G41.ps1	release	default: fast (5.9 s)	5.9
 tests/autotest/run_v156_G46.ps1	weekly	rule slow: 65.5 s >= 20 s	65.5
 tests/autotest/run_v156_G47.ps1	release	default: fast (4.9 s)	4.9
@@ -937,9 +934,7 @@ tests/autotest/run_v156_RF1.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_v156_RF2_swallow_service_hint.ps1	release	default: fast (1.5 s)	1.5
 tests/autotest/run_v156_RULESS.ps1	release	default: fast (11.1 s)	11.1
 tests/autotest/run_v156_SBOM2.ps1	release	default: fast (5.1 s)	5.1
-tests/autotest/run_v156_TAINT1.ps1	release	default: fast (10.6 s)	10.6
 tests/autotest/run_v156_TAINT2.ps1	release	default: fast (8.1 s)	8.1
-tests/autotest/run_v156_THR-R.ps1	release	default: fast (5.2 s)	5.2
 tests/autotest/run_v156_THRS_lock_sites.ps1	release	default: fast (9.0 s)	9.0
 tests/autotest/run_v156_TSN.ps1	release	default: fast (8.4 s)	8.4
 tests/autotest/run_v156_UIM.ps1	release	default: fast (3.4 s)	3.4
@@ -1295,9 +1290,7 @@ tests/autotest/run_battery_logcount_guard.ps1	release	default: fast (0.8 s)	0.8
 tests/autotest/run_battery_pwsh7_guard.ps1	release	default: fast (9.1 s)	9.1
 tests/autotest/run_convert_glyph_strip.ps1	release	default: fast (19.0 s)	19.0
 tests/autotest/run_flow_out_arg_gate_profile.ps1	release	default: fast (12.7 s)	12.7
-tests/autotest/run_ifdef_undefined_symbol.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_marker_span.ps1	weekly	rule slow: 23.1 s >= 20 s	23.1
-tests/autotest/run_platform_divergent_define.ps1	release	default: fast (11.3 s)	11.3
 tests/autotest/run_pp_directives.ps1	release	default: fast (7.2 s)	7.2
 tests/autotest/run_readonly_then_writer_same_process.ps1	release	default: fast (11.1 s)	11.1
 tests/autotest/run_readonly_verbs.ps1	weekly	rule slow: 23.4 s >= 20 s	23.4
@@ -1306,13 +1299,11 @@ tests/autotest/run_shared_unit_scope.ps1	weekly	rule lintall: lint-all with extr
 tests/autotest/run_v151_DFMA_form_rules.ps1	weekly	rule slow: 35.0 s >= 20 s	35.0
 tests/autotest/run_v151_RTL-COLL_random-without-randomize.ps1	release	default: fast (6.8 s)	6.8
 tests/autotest/run_v152_BK-ATTRRULES.ps1	weekly	rule slow: 21.4 s >= 20 s	21.4
-tests/autotest/run_v152_MARK_remeasured.ps1	release	default: fast (11.7 s)	11.7
 tests/autotest/run_v152_PROJ2.ps1	release	default: fast (16.2 s)	16.2
 tests/autotest/run_v167_RCG1_rules.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_RCG2_rules.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_RCG3_rules.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_RCG4_rules.ps1	weekly	rule realdb: needs a real project or library DB	49.0
-tests/autotest/run_v167_RCG5.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v165_ORMTC_enum_bytetag.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_v165_ORMT_A1.ps1	release	default: fast (4.8 s)	4.8
 tests/autotest/run_v165_ORMT_A2.ps1	release	default: fast (4.5 s)	4.5

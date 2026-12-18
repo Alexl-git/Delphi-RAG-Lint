@@ -1,0 +1,27 @@
+c0 the rule is in the catalog and ON by default	static+runtime	1	
+c1 lint-all (no --rule) reports the rule	static+runtime	1	
+hit {0} ({1}) fires once	static	1	SKIP-ARM not printed in the seed run
+quiet {0} ({1}) is silent	static	1	SKIP-ARM not printed in the seed run
+c2 the findings are exactly the HIT lines	static+runtime	1	
+c3 the AB message names both locks and the other routine	static+runtime	1	
+c4 the CALL message names the called routine	static+runtime	1	
+c5 --rule gives the same lines	static+runtime	1	
+hit	runtime	10	
+quiet SAME1 (thrOrder.pas:161) is silent	runtime	1	
+quiet SAME2 (thrOrder.pas:172) is silent	runtime	1	
+quiet PARAM1 (thrOrder.pas:184) is silent	runtime	1	
+quiet PARAM2 (thrOrder.pas:192) is silent	runtime	1	
+quiet LOCAL1 (thrOrder.pas:204) is silent	runtime	1	
+quiet LOCAL2 (thrOrder.pas:216) is silent	runtime	1	
+quiet CALL-NOLOCK (thrOrder.pas:248) is silent	runtime	1	
+quiet CALL-AFTER (thrOrder.pas:253) is silent	runtime	1	
+quiet GATE1 (thrOrder.pas:295) is silent	runtime	1	
+quiet GATE2 (thrOrder.pas:308) is silent	runtime	1	
+quiet TRY1 (thrOrder.pas:322) is silent	runtime	1	
+quiet TRY2 (thrOrder.pas:333) is silent	runtime	1	
+quiet RW1 (thrOrder.pas:346) is silent	runtime	1	
+quiet RW2 (thrOrder.pas:357) is silent	runtime	1	
+quiet RE1 (thrOrder.pas:394) is silent	runtime	1	
+quiet RE2 (thrOrder.pas:405) is silent	runtime	1	
+quiet REENTER (thrOrder.pas:407) is silent	runtime	1	
+quiet SEQ (thrOrder.pas:421) is silent	runtime	1	

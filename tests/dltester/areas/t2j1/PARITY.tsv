@@ -1,0 +1,16 @@
+autotest__run_v156_FA1	index exit 0	TDLT2j1Fa1Test.J1Fa1Check	exe	check-for-check
+autotest__run_v156_FA1	the fixture has eleven firing controls	TDLT2j1Fa1Test.J1Fa1Check	exe	check-for-check
+autotest__run_v156_FA1	fires <*>	TDLT2j1Fa1Test.J1Fa1Check	exe	check-for-check
+autotest__run_v156_FA1	<*> is silent elsewhere	TDLT2j1Fa1Test.J1Fa1Check	exe	check-for-check
+autotest__run_v156_FA1	<*> reports a line once	TDLT2j1Fa1Test.J1Fa1Check	exe	check-for-check
+autotest__run_v156_FA1	code after a noreturn call is a warning	TDLT2j1Fa1Test.J1Fa1Check	exe	check-for-check
+autotest__run_v156_FA1	a routine that never returns is a hint	TDLT2j1Fa1Test.J1Fa1Check	exe	check-for-check
+autotest__run_v156_FA1	lint <file> reports the same lines as lint-all	TDLT2j1Fa1Test.J1Fa1Check	exe	check-for-check
+autotest__run_v156_FA1	<*> is silent without the facts of the callees	TDLT2j1Fa1Test.J1Fa1Check	exe	check-for-check
+autotest__run_v156_FA1	no "declare it noreturn" hint when the RTL has no directive	TDLT2j1Fa1Test.J1Fa1Check	exe	check-for-check
+autotest__run_v156_FA1	code after a noreturn call is still reported there	TDLT2j1Fa1Test.J1Fa1Check	exe	check-for-check
+autotest__run_v156_FA1	<*> is ON by default	TDLT2j1Fa1Test.J1Fa1Check	exe	check-for-check
+autotest__run_v156_FA1	rules --json lists <*>	TDLT2j1Fa1Test.J1Fa1Check	exe	check-for-check
+autotest__run_v156_DFMR	<*> has firing controls	TDLT2j1DfmrTest.J1DfmrCheck	exe	check-for-check
+autotest__run_v156_DFMR	<*> fires exactly on its controls	TDLT2j1DfmrTest.J1DfmrCheck	exe	check-for-check
+autotest__run_v156_DFMR	<*> is OFF by default	TDLT2j1DfmrTest.J1DfmrCheck	exe	check-for-check

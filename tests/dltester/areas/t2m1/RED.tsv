@@ -1,0 +1,2 @@
+TDLT2m1Taint1Test.M1Taint1Check	engine replaced by a stub (stub-engine.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [positive taint-deserialization 21 failed: got 0] (15 of 23 cases of the fixture red)
+TDLT2m1ThrRTest.M1ThrRCheck	engine replaced by a stub (stub-engine.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [c0 the rule is in the catalog and ON by default failed: missing or default off] (16 of 34 cases of the fixture red)

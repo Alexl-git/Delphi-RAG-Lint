@@ -136,6 +136,9 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// Rule-fixture positive control (run_rule_fixture_positive_control.ps1 OwnRunner map): this twin owns the fixtures of these rules since its PS runner run_v152_MARK_remeasured.ps1 was retired (1.71 POSCTLRETIRE).
+// positive-control: review-marker-remeasured
+
 initialization
   TC4Registry.Add('T1V152MarkRemeasuredCheck', ['1 deep-nesting fires on the unmarked probe',
     '2 a wrong marker is stale and names the v2 hash',

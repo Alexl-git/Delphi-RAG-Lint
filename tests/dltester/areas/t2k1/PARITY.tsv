@@ -1,0 +1,5 @@
+autotest__run_v156_G32	<*> has firing controls	TDLT2k1G32Test.K1G32Check	exe	check-for-check
+autotest__run_v156_G32	fires <*>	TDLT2k1G32Test.K1G32Check	exe	check-for-check
+autotest__run_v156_G32	<*> is silent elsewhere	TDLT2k1G32Test.K1G32Check	exe	check-for-check
+autotest__run_v156_G32	the rule does not fire without --rule	TDLT2k1G32Test.K1G32Check	exe	check-for-check
+autotest__run_v156_G32	rules lists <*>	TDLT2k1G32Test.K1G32Check	exe	check-for-check

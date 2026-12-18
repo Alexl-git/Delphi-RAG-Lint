@@ -2,7 +2,7 @@ run_v156_FPINJ.ps1 -> DLT.T2k1.Fp
 run_v156_FP2.ps1 -> DLT.T2k1.Fp
 run_v156_FPPR.ps1 -> DLT.T2k1.Fp
 run_v156_FP1.ps1 -> DLT.T2k1.Fp
-run_v156_G32.ps1 -> DLT.T2k1.Fp
+run_v156_G32.ps1 -> DLT.T2k1.Fp DELETED 1.71 POSCTLRETIRE (AGREE PASS/PASS, same engine; RED: stub engine fails 2 of 5)
 run_v156_FIXFLOW.ps1 -> DLT.T2k1.Flow
 run_v156_FPS.ps1 -> DLT.T2k1.Flow
 run_v156_FIX2A.ps1 -> DLT.T2k1.Flow

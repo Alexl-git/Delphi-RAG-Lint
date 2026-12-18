@@ -267,6 +267,9 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// Rule-fixture positive control (run_rule_fixture_positive_control.ps1 OwnRunner map): this twin owns the fixtures of these rules since its PS runner run_v156_FA1.ps1 was retired (1.71 POSCTLRETIRE).
+// positive-control: noreturn-contract
+
 initialization
   TC4Registry.Add('J1Fa1Check', ['index', 'eleven', 'fires', 'silent', 'once', 'sevWarn', 'sevHint', 'lintFile', 'lone', 'oldHint', 'oldWarn', 'default', 'rules']);
   TC4Registry.Add('J1Fa2Check', ['control', 'ctlOrdinary', 'POS-SAME', 'POS-SAME-msg', 'POS-SAME-sev', 'POS-HOPS', 'POS-HOPS-msg', 'POS-HOPS-sev', 'POS-ANCESTOR', 'POS-ANCESTOR-msg', 'POS-ANCESTOR-sev', 'POS-PARAM', 'POS-PARAM-msg', 'POS-PARAM-sev', 'POS-LOCAL', 'POS-LOCAL-msg', 'POS-LOCAL-sev', 'NEG-CLASS', 'NEG-UNREACHABLE', 'NEG-SANITISED', 'NEG-LITERAL', 'NEG-NOSINK', 'noRaise', 'six']);
