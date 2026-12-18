@@ -12,6 +12,7 @@ interface
 
 uses
   FireDAC.Comp.Client,
+  DRagLint.FieldRepo.GridColumnEvents,
   DRagLint.FieldRepo.GridReadPlan;
 
 const
@@ -78,7 +79,17 @@ function RunRepoGridReadVerb(const pSub, pPath: string; pJson: Boolean): Integer
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function GridDatasetTables(pConn: TFDConnection; const pDfmFile: string;
-  var pWarnings: TArray<string>): TArray<TFrDatasetTable>;
+  var pWarnings: TArray<string>): TArray<TFrDatasetTable>; overload;
+
+/// <summary>1.71 TTCOLEVENTS: GridDatasetTables, and the DL_LAYOUT_EVENTS changes (the column events,
+/// DRagLint.FieldRepo.GridColumnEvents) the same read planned, so that `repo read-grid` stores what `repo read-dfm` does.</summary>
+/// <param name="pConn">An open repository connection.</param>
+/// <param name="pDfmFile">The DFM.</param>
+/// <param name="pWarnings">Gets the resolver error, if any.</param>
+/// <param name="pColumnEvents">Receives the changes, every view of the form; nil when the resolver failed.</param>
+/// <returns>As the other overload.</returns>
+function GridDatasetTables(pConn: TFDConnection; const pDfmFile: string; var pWarnings: TArray<string>;
+  out pColumnEvents: TArray<TFrLayoutEventChange>): TArray<TFrDatasetTable>; overload;
 
 implementation
 
@@ -164,11 +175,21 @@ end;
 function GridDatasetTables(pConn: TFDConnection; const pDfmFile: string;
   var pWarnings: TArray<string>): TArray<TFrDatasetTable>;
 var
+  VUnused: TArray<TFrLayoutEventChange>;
+begin
+  Result := GridDatasetTables(pConn, pDfmFile, pWarnings, VUnused);
+end;
+
+function GridDatasetTables(pConn: TFDConnection; const pDfmFile: string; var pWarnings: TArray<string>;
+  out pColumnEvents: TArray<TFrLayoutEventChange>): TArray<TFrDatasetTable>;
+var
   VPlan: TDfmrPlan;
   VReport: TDfmrDatasetReport;
   VPair: TFrDatasetTable;
+  VItem: TDfmrChangeItem;
 begin
   Result := nil;
+  pColumnEvents := nil;
   try
     VPlan := PlanDfmRead(pConn, [pDfmFile], '');
   except
@@ -184,6 +205,9 @@ begin
     VPair.TableName := VReport.TableName;
     Result := Result + [VPair];
   end;
+  for VItem in VPlan.Items do
+    if VItem.RowTable = REPO_TABLE_LAYOUT_EVENTS then
+      pColumnEvents := pColumnEvents + [VItem.LayoutEvent];
 end;
 
 function ChosenChanges(const pPlan: TFrGridReadPlan; const pSelectFile: string): TArray<TFrChange>;
@@ -358,6 +382,7 @@ var
   VDfm, VBackup: string;
   VForm: TFrGridReadForm;
   VTables: TArray<TFrDatasetTable>;
+  VColumnEvents: TArray<TFrLayoutEventChange>;
   VPlan: TFrGridReadPlan;
   VChosen: TArray<TFrChange>;
   VApplied: Integer;
@@ -375,8 +400,8 @@ begin
   VBackup := '';
   VRepo := OpenRepository(pPath, not pOptions.Write);
   try
-    VTables := GridDatasetTables(VRepo, VDfm, VForm.Warnings);
-    VPlan := PlanGridRead(VRepo, VForm, VTables);
+    VTables := GridDatasetTables(VRepo, VDfm, VForm.Warnings, VColumnEvents);
+    VPlan := PlanGridRead(VRepo, VForm, VTables, VColumnEvents);
     if pOptions.Write then
     begin
       VChosen := ChosenChanges(VPlan, pOptions.SelectFile);

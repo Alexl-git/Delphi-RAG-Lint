@@ -44,6 +44,7 @@ uses
   DRagLint.FieldRepo.DfmReadSql,
   DRagLint.FieldRepo.RelationGraph,
   DRagLint.FieldRepo.GridViewEvents,
+  DRagLint.FieldRepo.GridColumnEvents,
   DRagLint.FieldRepo.DfmRead;
 
 type
@@ -166,6 +167,9 @@ type
     RowTable: string;
     /// <summary>DL_GRID_VIEW_EVENTS only: the change.</summary>
     ViewEvent: TFrViewEventChange;
+    /// <summary>1.71: DL_LAYOUT_EVENTS only (a column event, DRagLint.FieldRepo.GridColumnEvents): the change. `repo read-grid`
+    /// takes these changes of its form's read.</summary>
+    LayoutEvent: TFrLayoutEventChange;
     /// <summary>DL_RELATIONS only: the DL_RELATION_COLUMNS rows, Name = CHILD_COLUMN, Value = PARENT_COLUMN, in
     /// position order.</summary>
     SubColumns: TArray<TDfmrPair>;
@@ -842,6 +846,7 @@ type
     FGridRows: TList<TGridRow>;
     FGridSeen: TDictionary<string, Boolean>; // key of every row of FGridRows
     FGridForms: TArray<TFrGridReadForm>; // the forms with view events, in file order (ReadViewEvents)
+    FLayoutRows: TArray<TFrLayoutEvent>; // 1.71: the column events of DL_LAYOUT_EVENTS, one per key (ReadLayoutEvents)
     FEditors: Boolean;        // the repository has the editor columns of DL_GRID_COLUMNS (schema 5)
     FEditorsLeftOut: Integer; // read columns with an editor that an older repository cannot hold
     FSlice2: Boolean;         // the repository has LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS (schema 7)
@@ -921,8 +926,8 @@ type
     procedure ReadColumn(const pForm: TDfmrForm; const pView: TDfmrGridView; const pSource: TViewSource; pIndex: Integer);
     /// <summary>Stores the OnGetDisplayText / OnCustomDrawCell code of a grid column in the field row of
     /// (pTable, pField): a Firebird table or a dataset home ('@Form.Dataset', since 1.69).</summary>
-    /// <remarks>A column of a view that is not a TcxGridDBTableView, with no field or with no table is listed in a
-    /// warning and nothing is stored.</remarks>
+    /// <remarks>A column with no field or with no table is listed in a warning and nothing is stored. A banded column is
+    /// skipped: since 1.71 every event of it goes to DL_LAYOUT_EVENTS (ReadLayoutEvents).</remarks>
     procedure ReadColumnEvents(const pForm: TDfmrForm; const pView: TDfmrGridView; const pSource: TViewSource;
       const pColumn: TDfmrGridColumn; const pTable, pField: string);
     procedure WarnEvents(const pWhere, pWhy: string; const pEvents: TArray<TDfmrPair>);
@@ -942,6 +947,10 @@ type
     procedure PlanAll(const pFiles: TArray<string>; pDeletes: Boolean);
     procedure ReadViewEvents(const pForm: TDfmrForm; pFirstReport: Integer; const pDataset: string);
     procedure PlanViewEvents(pDeletes: Boolean);
+    function ViewContext(const pForm: TDfmrForm; const pViewName: string; var pTable: string): TDfmrCodeContext;
+    procedure AddLayoutRow(const pRow: TFrLayoutEvent; const pWhere: string);
+    procedure ReadLayoutEvents(const pForm: TDfmrForm; const pGrid: TFrGridReadForm);
+    procedure PlanLayoutEventChanges;
   public
     constructor Create(pRepo: TFDConnection);
     destructor Destroy; override;
@@ -2631,7 +2640,7 @@ var
 begin
   VWhere := ExtractFileName(pForm.FileName) + ' ' + pColumn.Name;
   if pView.Kind <> dvkTable then
-    WarnEvents(VWhere, 'a column event is stored for a TcxGridDBTableView only', pColumn.Events)
+    Exit // 1.71 TTCOLEVENTS: a banded column keeps every event in DL_LAYOUT_EVENTS (ReadLayoutEvents)
   else if pField = '' then
     WarnEvents(VWhere, 'the column has no field', pColumn.Events)
   else if pTable = '' then
@@ -3231,7 +3240,127 @@ begin
     VTables := VTables + [VTable];
   end;
   SetGridViewTables(VGrid, VTables);
+  ReadLayoutEvents(pForm, VGrid);
   FGridForms := FGridForms + [VGrid];
+end;
+
+{ 1.71 TTCOLEVENTS: the code context of the view named pViewName (field macros of its dataset when it is on this form); the
+  form's names only when read-dfm does not list the view. pTable '' gets the table read-dfm resolves for the view's dataset
+  (one of a data module too, as ReadView does). }
+function TDfmRead.ViewContext(const pForm: TDfmrForm; const pViewName: string; var pTable: string): TDfmrCodeContext;
+var
+  VView: TDfmrGridView;
+  VSource: TViewSource;
+begin
+  for VView in pForm.Views do
+    if SameText(VView.Name, pViewName) then
+    begin
+      VSource := ViewSource(pForm, VView);
+      if (pTable = '') and VSource.Found then
+        pTable := VSource.Source.TableName;
+      Exit(VSource.Context);
+    end;
+  Result := Default(TDfmrCodeContext);
+  Result.FormClass := pForm.FormClass;
+  Result.Components := pForm.Components;
+end;
+
+{ One row per key: the first column read wins; another column with other code for the same key is a warning. }
+procedure TDfmRead.AddLayoutRow(const pRow: TFrLayoutEvent; const pWhere: string);
+var
+  VRow: TFrLayoutEvent;
+begin
+  for VRow in FLayoutRows do
+    if SameText(VRow.TableName, pRow.TableName) and SameText(VRow.FieldName, pRow.FieldName)
+      and SameText(VRow.Layout, pRow.Layout) and SameText(VRow.Event, pRow.Event) then
+    begin
+      if VRow.Code <> pRow.Code then
+        FWarnings.Add(Format('%s: not stored: %s.%s stores other code for %s.%s %s', [pWhere, VRow.ViewName, VRow.ColumnName,
+          pRow.TableName, pRow.FieldName, pRow.Event]));
+      Exit;
+    end;
+  FLayoutRows := FLayoutRows + [pRow];
+end;
+
+{ 1.71 TTCOLEVENTS: the code of the column events DL keeps in DL_LAYOUT_EVENTS (IsLayoutColumnEvent), read as a field event
+  is (TDfmrUnit.EventBody: field macros of the view's dataset). Every view class read-grid reads, layout views included. }
+procedure TDfmRead.ReadLayoutEvents(const pForm: TDfmrForm; const pGrid: TFrGridReadForm);
+var
+  VView: TFrGridReadView;
+  VColumn: TFrGridColumnInfo;
+  VEvent: TFrColumnEvent;
+  VType: TFrViewEventType;
+  VRow: TFrLayoutEvent;
+  VUnit: TDfmrUnit;
+  VBody: TDfmrBody;
+  VWhere, VWhy, VTable: string;
+  VContext: TDfmrCodeContext;
+begin
+  for VView in pGrid.Views do
+  begin
+    VTable := VView.TableName;
+    VContext := ViewContext(pForm, VView.ViewName, VTable);
+    for VColumn in VView.Columns do
+      for VEvent in VColumn.Events do
+      begin
+        VRow := Default(TFrLayoutEvent);
+        VRow.Layout := ColumnEventLayout(VView.ViewClass);
+        if not IsLayoutColumnEvent(VRow.Layout, VEvent.Event) then
+          Continue;
+        VWhere := ExtractFileName(pForm.FileName) + ' ' + VColumn.Column.ColumnName + '.' + VEvent.Event;
+        VUnit := UnitOf(pForm.FileName);
+        VBody := Default(TDfmrBody);
+        VWhy := if VTable = '' then 'the view has no table' else if VColumn.Column.FieldName = '' then
+          'the column has no field' else if VUnit = nil then 'the form has no unit' else '';
+        if VWhy = '' then
+        begin
+          FindColumnEventType(VEvent.Event, VType);
+          VBody := VUnit.EventBody(VContext, VEvent.Handler, EventParamNames(VType.Params));
+          VWhy := if VBody.Blocked <> '' then VBody.Blocked else if VBody.Text = '' then 'the handler is empty' else '';
+        end;
+        if VWhy <> '' then
+        begin
+          FWarnings.Add(VWhere + ': not stored: ' + VWhy);
+          Continue;
+        end;
+        VRow.TableName := VTable;
+        VRow.FieldName := UpperCase(VColumn.Column.FieldName);
+        VRow.Event := VEvent.Event;
+        VRow.Code := VBody.Text;
+        VRow.ViewName := VView.ViewName;
+        VRow.ColumnName := VColumn.Column.ColumnName;
+        AddLayoutRow(VRow, VWhere);
+      end;
+  end;
+end;
+
+{ The DL_LAYOUT_EVENTS changes: inserts and updates only (a read never deletes a row: another form may assign the event). As
+  the field-row events: a field the repository has no row for, and this read plans none (no persistent field), is a warning
+  (`repo check` would report the row as layout-event-unknown-field). }
+procedure TDfmRead.PlanLayoutEventChanges;
+var
+  VEvent: TFrLayoutEventChange;
+  VRow: TFrLayoutEvent;
+  VRows: TArray<TFrLayoutEvent>;
+  VFacts: TFieldFacts;
+  VChange: Integer;
+begin
+  VRows := nil;
+  for VRow in FLayoutRows do
+    if FRows.ContainsKey(KeyOf(VRow.TableName, VRow.FieldName)) or (FFacts.TryGetValue(KeyOf(VRow.TableName, VRow.FieldName),
+      VFacts) and (Length(VFacts.Kinds) > 0)) then
+      VRows := VRows + [VRow]
+    else
+      FWarnings.Add(Format('%s.%s %s: not stored: the repository has no row for the field (%s.%s)', [VRow.TableName,
+        VRow.FieldName, VRow.Event, VRow.ViewName, VRow.ColumnName]));
+  if Length(VRows) = 0 then
+    Exit;
+  for VEvent in PlanLayoutEvents(FRepo, VRows) do
+  begin
+    VChange := AddRowChange(VEvent.Op, REPO_TABLE_LAYOUT_EVENTS, VEvent.Key, if VEvent.Op = fcoUpdate then REPO_COL_EVENT_CODE
+      else '', VEvent.OldValue, VEvent.NewValue, nil, True);
+    FItems.List[VChange].LayoutEvent := VEvent;
+  end;
 end;
 
 { The change set of the view events; without pDeletes (a read of one dataset) no stored event is proposed for deletion. }
@@ -3579,6 +3708,7 @@ begin
   UncheckOffered;
   UncheckOrphanInputs;
   PlanViewEvents(pDataset = '');
+  PlanLayoutEventChanges;
   FWarnings.AddStrings(FAncestry.Notes);
   FWarnings.AddStrings(FModules.Notes);
   FPlan.ChangeSet.Changes := FChanges.ToArray;
@@ -3845,6 +3975,8 @@ begin
           ApplyInput(VQuery, VChange, pPlan.Items[VChange.Id - 1])
         else if pPlan.Items[VChange.Id - 1].RowTable = REPO_TABLE_GRID_VIEW_EVENTS then
           ApplyViewEventChange(pRepo, pPlan.Items[VChange.Id - 1].ViewEvent)
+        else if pPlan.Items[VChange.Id - 1].RowTable = REPO_TABLE_LAYOUT_EVENTS then
+          ApplyLayoutEventChange(pRepo, pPlan.Items[VChange.Id - 1].LayoutEvent)
         else if pPlan.Items[VChange.Id - 1].FormName = '' then
           ApplyField(VQuery, VChange, pPlan.Items[VChange.Id - 1])
         else

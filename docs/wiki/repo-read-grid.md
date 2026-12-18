@@ -65,6 +65,29 @@ repository schema 11 (`repo migrate --apply`; on an older one a warning says so 
 `repo gen-events` writes the stored events into a view that lacks them. Since 1.69.1 `repo read-dfm` stores the same rows by the same
 rules.
 
+**The events of a grid column (1.71).** Every column event a form of the Micronite or the ORM3 CLIENT project assigns
+(survey 2026-12-18, 14 events) is read, stored and written back:
+
+* `OnGetDisplayText`, `OnCustomDrawCell` (a table-view column keeps them in its field row, `GRID_DISPLAYTEXT_BODY` /
+  `GRID_DRAWCELL_BODY`, as before), `OnGetDataText`, `OnGetProperties`, `OnGetCellHint`, `OnCustomDrawHeader`,
+  `OnCustomDrawGroupSummaryCell`, and the in-place editor's `Properties.OnButtonClick`, `Properties.OnValidate`,
+  `Properties.OnChange`, `Properties.OnEditValueChanged`, `Properties.OnCloseUp`, `Properties.OnPopup`,
+  `Properties.OnInitPopup`.
+* Stored in `DL_LAYOUT_EVENTS`, one row per table, field, layout and event: layout `DBTable` for a `TcxGridDBTableView`
+  column (every event above but the two field-row ones), `DBBanded` for a banded column and `DBLayout` for a layout view
+  item (every event above). The code is read as `repo read-dfm` reads a field event: the field components of the view's
+  dataset become `{{FIELD}}` macros, so the code can go into another form.
+* `repo read-dfm` and `repo read-grid` plan the same rows (read-grid takes them from the read-dfm read of the form; with
+  `--from` only those of that view). Insert, or an update of `EVENT_CODE` when the code changed; a read never deletes a
+  row (another form may assign the event). Two columns bound to one field with different code: the first is stored, the
+  second is a warning.
+* Not stored, with a warning: a column whose view has no table, a column with no field, a handler the unit lacks, an empty
+  one. An event that is not in the list is not read.
+* `repo gen-events` writes them back into a view that lacks them: the handler named as the IDE does
+  (`tvOrdersNOTEPropertiesButtonClick` for `Properties.OnButtonClick`), the declaration with the parameters of its event
+  type, the code in a `DLFR` region with the macros expanded, and the DFM line (`Properties.OnButtonClick =
+  tvOrdersNOTEPropertiesButtonClick`).
+
 **Unbound columns.** A column with no field, or with a field its dataset does not have (the dataset's persistent
 fields in the DFM; a dataset without persistent fields asks the repository's fields of the table), shows no data
 field: a picture or a generated text. It becomes an *unbound entry* of the view's table, a `DL_FIELDS_INFO` row of

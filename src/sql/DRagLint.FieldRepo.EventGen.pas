@@ -13,7 +13,9 @@ unit DRagLint.FieldRepo.EventGen;
   DL_LAYOUT_EVENTS rows of layout `DBTable` with a FIELD_NAME; a banded view (`DBBanded`) and a layout view
   (`DBLayout`) take every event from DL_LAYOUT_EVENTS of their layout. Events with a known handler signature:
   OnGetDisplayText, OnCustomDrawCell, OnGetDataText, OnGetProperties, OnGetCellHint (the R5 survey of the ORM3 CLIENT
-  DFMs); any other event is a blocked change. Variants: none in 1.61 -- two bodies for one field and event block the
+  DFMs), since 1.71 every column event of FR_COLUMN_EVENTS (DRagLint.FieldRepo.GridColumnEvents: OnCustomDrawHeader,
+  OnCustomDrawGroupSummaryCell, Properties.OnButtonClick, ...; the handler is named as the IDE does,
+  colNOTEPropertiesButtonClick); any other event is a blocked change. Variants: none in 1.61 -- two bodies for one field and event block the
   change and say so (schema 8 adds a VARIANT column when real code needs it).
 
   The planner reads the bytes of a text DFM and of its unit and renders the new bytes with the byte-level editors of
@@ -37,6 +39,7 @@ uses
   DRagLint.FieldRepo.GridCopy,
   DRagLint.FieldRepo.GridModel,
   DRagLint.FieldRepo.GridViewEvents,
+  DRagLint.FieldRepo.GridColumnEvents,
   DRagLint.FieldRepo.Handlers;
 
 type
@@ -161,9 +164,9 @@ type
 
 const
   /// <summary>DL_LAYOUT_EVENTS.LAYOUT_TYPE of a TcxGridDBTableView, a TcxGridDBBandedTableView, a TcxGridDBLayoutView.</summary>
-  EVENTGEN_LAYOUT_TABLE = 'DBTable';
-  EVENTGEN_LAYOUT_BANDED = 'DBBanded';
-  EVENTGEN_LAYOUT_LAYOUT = 'DBLayout';
+  EVENTGEN_LAYOUT_TABLE = FR_COLUMN_LAYOUT_TABLE;
+  EVENTGEN_LAYOUT_BANDED = FR_COLUMN_LAYOUT_BANDED;
+  EVENTGEN_LAYOUT_LAYOUT = FR_COLUMN_LAYOUT_LAYOUT;
 
 /// <summary>The handler parameter list of a column event.</summary>
 /// <param name="pEvent">Event name (case-insensitive).</param>
@@ -383,33 +386,11 @@ uses
   DRagLint.FieldRepo.GridWrite,
   DRagLint.FieldRepo.Schema;
 
-type
-  { A column event with a known handler signature. Units: groups separated by ';', alternatives by '|'. }
-  TEventSignature = record
-    Event: string;
-    Params: string;
-    Units: string;
-  end;
-
 const
-  SIGNATURES: array[0..4] of TEventSignature = (
-    (Event: 'OnGetDisplayText'; Params: 'Sender: TcxCustomGridTableItem; ARecord: TcxCustomGridRecord; var AText: string';
-      Units: 'cxGridCustomTableView'),
-    (Event: 'OnCustomDrawCell'; Params: 'Sender: TcxCustomGridTableView; ACanvas: TcxCanvas; ' +
-      'AViewInfo: TcxGridTableDataCellViewInfo; var ADone: Boolean'; Units: 'cxGridCustomTableView;cxGraphics'),
-    (Event: 'OnGetDataText'; Params: 'Sender: TcxCustomGridTableItem; ARecordIndex: Integer; var AText: string';
-      Units: 'cxGridCustomTableView'),
-    (Event: 'OnGetProperties'; Params: 'Sender: TcxCustomGridTableItem; ARecord: TcxCustomGridRecord; ' +
-      'var AProperties: TcxCustomEditProperties'; Units: 'cxGridCustomTableView;cxEdit'),
-    (Event: 'OnGetCellHint'; Params: 'Sender: TcxCustomGridTableItem; ARecord: TcxCustomGridRecord; ' +
-      'ACellViewInfo: TcxGridTableDataCellViewInfo; const AMousePos: TPoint; var AHintText: TCaption; ' +
-      'var AIsHintMultiLine: Boolean; var AHintTextRect: TRect';
-      Units: 'cxGridCustomTableView;System.Types|Types|Winapi.Windows|Windows;Vcl.Controls|Controls'));
   LAYOUTS: array[TFrGridViewClass] of string = (EVENTGEN_LAYOUT_TABLE, '', EVENTGEN_LAYOUT_BANDED, EVENTGEN_LAYOUT_LAYOUT);
   CRLF = #13#10;
   PLAN_ID_LENGTH = 16;
   PLAN_LINE_WORDS = 3; // # plan ID, as the tokens of a --select line
-  EVENT_PREFIX_LENGTH = 2;
   EVENTS_SCHEMA = 3; // the schema that gave DL_FIELDS_INFO its event columns
   KIND_INLINE = 'inline';
   KIND_INHERITED = 'inherited';
@@ -463,10 +444,20 @@ const
 
 function SignatureIndex(const pEvent: string): Integer;
 begin
-  for Result := 0 to High(SIGNATURES) do
-    if SameText(SIGNATURES[Result].Event, pEvent) then
+  for Result := 0 to High(FR_COLUMN_EVENTS) do
+    if SameText(FR_COLUMN_EVENTS[Result].Event, pEvent) then
       Exit;
   Result := -1;
+end;
+
+{ The events of FR_COLUMN_EVENTS, comma-separated. }
+function KnownColumnEvents: string;
+var
+  VType: TFrViewEventType;
+begin
+  Result := '';
+  for VType in FR_COLUMN_EVENTS do
+    Result := Result + (if Result = '' then '' else ', ') + VType.Event;
 end;
 
 function EventGenParams(const pEvent: string): string;
@@ -474,7 +465,7 @@ var
   VIndex: Integer;
 begin
   VIndex := SignatureIndex(pEvent);
-  Result := if VIndex < 0 then '' else SIGNATURES[VIndex].Params;
+  Result := if VIndex < 0 then '' else FR_COLUMN_EVENTS[VIndex].Params;
 end;
 
 function BytesText(const pBytes: TBytes; pFrom, pTo: Integer): string;
@@ -629,7 +620,7 @@ end;
 { The field of a column. An inherited one that no DFM read gives a field and that has an event here gets a remark. }
 function TEventGenPlanner.FieldOf(pColumn: Integer): string;
 var
-  VSignature: TEventSignature;
+  VSignature: TFrViewEventType;
   VDoc: TDfmDocument;
   VObject: Integer;
   VHandler: string;
@@ -643,7 +634,7 @@ begin
     if (VObject >= 0) and not SameText(VDoc.Objects[VObject].Kind, KIND_INHERITED) then
       Exit; // declared there without a field
   end;
-  for VSignature in SIGNATURES do
+  for VSignature in FR_COLUMN_EVENTS do
     if FDoc.TryProp(pColumn, VSignature.Event, VHandler) then
     begin
       FPlan.Remarks := FPlan.Remarks + [FDoc.Objects[pColumn].Name + ' is inherited and no DFM of an ancestor that names its '
@@ -907,11 +898,10 @@ begin
   VStep := Default(TEventGenStep);
   VStep.Column := VName;
   VStep.Event := pRow.Event;
-  VStep.Handler := VName + pRow.Event.Substring(EVENT_PREFIX_LENGTH);
+  VStep.Handler := VName + ViewEventHandlerSuffix(pRow.Event); // 1.71: Properties.OnButtonClick -> colXPropertiesButtonClick
   VBlocked := FUnitProblem;
   if (VBlocked = '') and (SignatureIndex(pRow.Event) < 0) then
-    VBlocked := 'no handler signature is known for ' + pRow.Event + ' (known: OnGetDisplayText, OnCustomDrawCell, '
-      + 'OnGetDataText, OnGetProperties, OnGetCellHint)';
+    VBlocked := 'no handler signature is known for ' + pRow.Event + ' (known: ' + KnownColumnEvents + ')';
   if (VBlocked = '') and (BodyCount(pRow.FieldName, pRow.Event) > 1) then
     VBlocked := Format(WHY_TWO_BODIES, [pRow.FieldName, pRow.Event]);
   { the ancestor's handler does not show in this DFM; a new one here would replace it at run time }
@@ -921,7 +911,7 @@ begin
     VBlocked := ExtractFileName(FForm.UnitFile) + ': the unit already has ' + VStep.Handler;
   if VBlocked = '' then
   begin
-    VUnitName := MissingUnit(SIGNATURES[SignatureIndex(pRow.Event)].Units);
+    VUnitName := MissingUnit(FR_COLUMN_EVENTS[SignatureIndex(pRow.Event)].Units);
     if VUnitName <> '' then
       VBlocked := 'the interface section of the unit does not use ' + VUnitName + ' (' + pRow.Event + ')';
   end;

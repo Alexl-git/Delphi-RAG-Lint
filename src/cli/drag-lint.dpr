@@ -357,6 +357,7 @@ uses
   DRagLint.CLI.RepoEventGen in 'DRagLint.CLI.RepoEventGen.pas', { v161 FRAME2 scaffold, lane FR2-EVENTS }
   DRagLint.FieldRepo.CalcGen in '..\sql\DRagLint.FieldRepo.CalcGen.pas', { v161 FRAME2 scaffold, lane FR2-CALC }
   DRagLint.FieldRepo.GridViewEvents in '..\sql\DRagLint.FieldRepo.GridViewEvents.pas', { v169 TT-DFM-EVENTS }
+  DRagLint.FieldRepo.GridColumnEvents in '..\sql\DRagLint.FieldRepo.GridColumnEvents.pas', { v171 TTCOLEVENTS }
   DRagLint.FieldRepo.CalcOrderCheck in '..\sql\DRagLint.FieldRepo.CalcOrderCheck.pas', { v170b TTSLICE2 }
   DRagLint.FieldRepo.GridViewEventRead in '..\sql\DRagLint.FieldRepo.GridViewEventRead.pas', { v169 TT-DFM-EVENTS }
   DRagLint.FieldRepo.GridEventRegion in '..\sql\DRagLint.FieldRepo.GridEventRegion.pas', { v169 TT-DFM-EVENTS }
