@@ -1,5 +1,5 @@
 run_marker_span.ps1	TWINNED	DLT.T4fs11.MarkerSpan DELETED 1.70 TESTCONVBD (exe-mode AGREE PASS/PASS, same engine; RED rows present; stub engine: twin fails)
-run_path_separator_guard.ps1	TWINNED	DLT.T4fs11.PathSeparatorGuard
+run_path_separator_guard.ps1	TWINNED	DLT.T4fs11.PathSeparatorGuard DELETED 1.70 TESTCONVBG (PS PASS 3/3 and twin PASS 3/3 on one tree, source scan with no engine; RED rows present in RED.tsv)
 run_resolver_advice_names_project_form.ps1	TWINNED	DLT.T4fs11.ResolverAdviceForm DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v1511_CLI_f1_copy_skips_real_peers.ps1	TWINNED	DLT.T4fs11.CliF1CopyPeers DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v1511_DOCAPPLY_y10_reindex_facts.ps1	TWINNED	DLT.T4fs11.DocapplyY10ReindexFacts DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)

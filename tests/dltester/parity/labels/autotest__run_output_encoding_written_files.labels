@@ -1,0 +1,10 @@
+fixture indexed	static+runtime	1	
+<*> default: 7-bit	static+runtime	4	
+<*> default: escapes the path	static+runtime	4	
+<*> utf8: raw UTF-8, no BOM	static+runtime	4	
+<*> utf16: raw UTF-16LE path	static+runtime	4	
+default report written	static+runtime	1	
+default report, default encoding: 7-bit	static+runtime	1	
+default report, utf8: raw UTF-8, no BOM	static+runtime	1	
+default report, utf16: raw UTF-16LE path	static+runtime	1	
+a file without the path does not hold the raw bytes	static+runtime	1	

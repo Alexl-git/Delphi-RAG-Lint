@@ -54,3 +54,57 @@ autotest__run_lint_tree_compile_shadow	compile findings are errors, not warnings
 autotest__run_lint_tree_compile_shadow	NEG unchanged buffer -> tier 3 reports nothing	TDLT4e7LintTreeCompileShadowTest.TT4e7LintTreeCompileShadowCheck	exe	check-for-check
 autotest__run_lint_tree_compile_shadow	NEG unchanged buffer -> tier 3 does not even run	TDLT4e7LintTreeCompileShadowTest.TT4e7LintTreeCompileShadowCheck	exe	check-for-check
 autotest__run_lint_tree_compile_shadow	no shadow directory is left behind	TDLT4e7LintTreeCompileShadowTest.TT4e7LintTreeCompileShadowCheck	exe	check-for-check
+autotest__run_parser_norefs	the raw shape holds rows	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	pin MakeA().Count read	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	pin MakeA().Count write	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	i1 inherited Twice in an expression	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	i2 inherited Val: a property	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	i4 inherited Run; a statement call	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	i5 inherited Take(4): args	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	i6 under a nested Run: the ancestor, not the nested one	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	i7 inherited in a condition	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	i8 inherited Make(N)	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	i9 inherited Make(N).Count	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	i10 a bare inherited: one call row named after its method	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	i11 a library parent: external, not a project symbol	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	s1 read a method	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	s2 write a method	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	s3 stored	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	s4 default const	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	s5 read + write a field: two rows	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	s6 index const	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	s7 read under index	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	s8 read a field	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	s9 implements: a second type_use of IDoer	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	f1 iterator X	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	f2 iterator Y, never read	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	f3 for var Z: a declaration, no row	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	r1 typed const	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	r2 second field	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	r3 outer field	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	r4 nested record	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	r5 field of an inline array	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	r6 field of a named array	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	r7 const of an inline array	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	r8 const of a named array	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	r9 same name, other record: only its own type answers	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	r10 var initializer	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	r11 routine-local const	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	r12 a library record: external, not TOtherPt.X	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	inc bound rows unchanged	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	plan <*> -> <*>: every occurrence decided	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	plan NrTypes.IDoer: the implements token holds a ref	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	the fixture runs and prints	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	p1 apply exit 0	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	p1 stdout unchanged	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	p1 COne and the nested sites follow	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	p1 the other record stays	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	p2 apply exit 0	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	p2 the iterator and its read follow	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	p2 stdout unchanged	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	p3 apply exit 0	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	p3 own site follows, TPoint's does not	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	p4 apply exit 0	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	p4 inherited follows	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	p5 apply exit 0	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check
+autotest__run_parser_norefs	p5 the read specifier follows	TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	exe	check-for-check

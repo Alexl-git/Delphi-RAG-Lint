@@ -1,3 +1,4 @@
+# autotest__run_path_separator_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\TESTCONVBG\scratch\area-t4fs11\logs\tests__autotest__run_path_separator_guard.ps1.log
 source files scanned	static+runtime	1	
 no platform dir literal is concatenated without its separator	static+runtime	1	
 no directory variable is concatenated without a trailing separator	static+runtime	1	
