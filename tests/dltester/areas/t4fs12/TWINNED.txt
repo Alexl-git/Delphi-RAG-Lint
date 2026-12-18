@@ -14,7 +14,7 @@ run_lintall_corrupt_library.ps1	TWINNED	DLT.T4fs12.LintallCorruptLibrary DELETED
 run_index_section_summary_reconciles.ps1	TWINNED	DLT.T4fs12.IndexSectionSummaryReconciles DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_manifest.ps1	TWINNED	DLT.T4fs12.Manifest DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_pas_uses_with_members.ps1	TWINNED	DLT.T4fs12.PasUsesWithMembers DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
-run_proptree_cache_equivalence.ps1	TWINNED	DLT.T4fs12.ProptreeCacheEquivalence
+run_proptree_cache_equivalence.ps1	TWINNED	DLT.T4fs12.ProptreeCacheEquivalence	18 tests DELETED 1.70.1 TESTCONVV (exe-mode AGREE PASS/PASS, same engine; stub engine fails 17 of 18 twin tests, the runner fails 15 check lines before it stops; RED rows present)
 run_proptree_duplicate_copy_guard.ps1	TWINNED	DLT.T4fs12.ProptreeDuplicateCopyGuard DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_proptree_framework_anchor.ps1	TWINNED	DLT.T4fs12.ProptreeFrameworkAnchor DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_proptree_output_speed.ps1	TWINNED	DLT.T4fs12.ProptreeOutputSpeed

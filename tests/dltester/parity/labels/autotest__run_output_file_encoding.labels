@@ -1,0 +1,7 @@
+<*> : non-empty	static+runtime	12	
+<*> : 7-bit ASCII	static+runtime	6	
+<*> : carries the \uXXXX escape (positive control)	static+runtime	6	
+<*> : UTF-8 bytes of the name	static+runtime	3	
+<*> : no BOM	static+runtime	6	
+<*> : no \uXXXX escape (negative control)	static+runtime	3	
+<*> : UTF-16LE bytes of the name	static+runtime	3	

@@ -13,7 +13,7 @@ run_v152_EXTR_resolve.ps1	TWINNED	DLT.T4fs18.V152ExtrResolve 21 tests DELETED 1.
 run_v152_BK-COLS2	TWINNED
 run_marker_unused_unjudgeable_rules.ps1	TWINNED	DLT.T4fs18.MarkerUnusedUnjudgeableRules	10 tests DELETED 1.70 TESTCONVB (exe-mode AGREE PASS/PASS, same engine; twin 10 tests 10 checks, stub engine fails all 10 of them, the runner aborts; RED rows present)
 run_mcp_config_verb	TWINNED
-run_v156_EXTB2_exc	TWINNED
+run_v156_EXTB2_exc.ps1	TWINNED	DLT.T4fs18.V156ExtB2Exc	29 tests DELETED 1.70.1 TESTCONVV (exe-mode AGREE PASS/PASS, same engine; stub engine fails 19 of 29 twin tests, the runner fails 19 check lines before it stops; RED rows present)
 run_v156_G24R	TWINNED
 run_v156_G47.ps1	TWINNED	TDLT4fs18V156G47Test DELETED 1.70 TESTCONVP (exe-mode AGREE PASS/PASS, same engine; 13 checks + 1 SKIP arm; RED: stub engine fails 14 of 14)
 run_v156_G51	TWINNED

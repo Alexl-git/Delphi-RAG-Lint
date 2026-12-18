@@ -1,0 +1,3 @@
+C1 Station_Name -> STATION_NAME plans without "already exists"	static+runtime	1	
+C2 positive control: Station_Name -> Other_Name (a different symbol) is refused	static+runtime	1	
+C3 positive control: Station_Name -> OTHER_NAME (case-variant of a different symbol) is refused	static+runtime	1	

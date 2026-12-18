@@ -307,7 +307,8 @@ uses
   DLT.Area.V170blibspeed2 in 'areas\v170blibspeed2\DLT.Area.V170blibspeed2.pas',
   DragLint.Plugin.SymbolRow in '..\..\src\delphi-plugin\DragLint.Plugin.SymbolRow.pas',
   DLT.Area.V170cfgiso in 'areas\v170cfgiso\DLT.Area.V170cfgiso.pas',
-  DLT.Area.V170cfg2 in 'areas\v170cfg2\DLT.Area.V170cfg2.pas';
+  DLT.Area.V170cfg2 in 'areas\v170cfg2\DLT.Area.V170cfg2.pas',
+  DLT.Area.V170tcv in 'areas\v170tcv\DLT.Area.V170tcv.pas';
 
 const
   EXIT_FAILED = 1;

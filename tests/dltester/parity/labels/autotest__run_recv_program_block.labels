@@ -1,0 +1,5 @@
+V library index built	static+runtime	1	
+V app index built	static+runtime	1	
+<*> <*> <*>.<*> -> external <*> (got ext='<*>' edge='<*>')	static+runtime	3	
+<*> CONTROL <*> <*>.<*> gets no library name (got ext='<*>' edge='<*>')	static+runtime	2	
+V the sites were read (5)	runtime	1	

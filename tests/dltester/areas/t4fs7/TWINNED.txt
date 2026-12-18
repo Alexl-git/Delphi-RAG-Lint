@@ -9,3 +9,4 @@ run_forms_csv_v9.ps1	TWINNED	TDLT4fs7FormsCsvV9Test DELETED 1.70 TESTCONVM (exe-
 run_forms_csv_v10.ps1 -> DLT.T4fs7.FormsCsvV10   (20 tests, 1:1) DELETED 1.70 TESTCONVO (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 20 of 20)
 run_ghost_ownership.ps1 -> DLT.T4fs7.GhostOwnership   (7 tests, 1:1) DELETED 1.70 TESTCONVO (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 4 of 7, the runner the same 4)
 run_ghost_dfm_overlay.ps1 -> DLT.T4fs7.GhostDfmOverlay   (19 tests, 1:1; new twin, dcc64 compile of a scratch VCL form project) DELETED 1.70 TESTCONVO (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails the same 3 of 19 as the runner)
+run_mcp_rename_refusals.ps1	TWINNED	DLT.T4fs7.McpRenameRefusals	12 tests DELETED 1.70.1 TESTCONVV (exe-mode AGREE PASS/PASS, same engine; stub engine fails 10 of 12 twin tests, the runner fails 10 check lines before it stops; RED rows present)
