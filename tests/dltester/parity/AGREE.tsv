@@ -829,3 +829,9 @@ autotest__run_v163_LK_PROOF	946d29043	PASS	PASS	exe
 plugin__run_v162_shutdown_av	946d29043	PASS	PASS	exe
 pipemod__run_pipemod_core	563cf0c70	PASS	PASS	exe
 autotest__run_uba_typed_method_modes	563cf0c70	PASS	PASS	exe
+autotest__run_grammar_shape_audit_149	e8ec05f98	PASS	PASS	exe
+autotest__run_init_dependency_facts	e8ec05f98	PASS	PASS	exe
+autotest__run_index_path_relative	e8ec05f98	PASS	PASS	exe
+autotest__run_fieldrepo_model	e8ec05f98	PASS	PASS	exe
+autotest__run_exception_class_fits	e8ec05f98	PASS	PASS	exe
+autotest__run_exception_class_naming	e8ec05f98	PASS	PASS	exe

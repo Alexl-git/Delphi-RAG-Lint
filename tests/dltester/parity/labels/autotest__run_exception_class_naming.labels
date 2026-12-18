@@ -1,0 +1,16 @@
+WrongCall -> EWrongCall (illegal literal Z1.9 dropped)	static+runtime	1	
+StatsmanCall -> EStatsmanWrongCall (short head KEPT)	static+runtime	1	
+ControlMode -> EUnknownControlMode (generic head skipped)	static+runtime	1	
+FieldNotFound -> EFieldNotFound (Ident SPACE ERROR prefix stripped)	static+runtime	1	
+SidFailed -> EConvertSidToStringSidFailed (identifier not cut)	static+runtime	1	
+InvoiceNotFound -> EInvoiceNotFound (format specifier never in the name)	static+runtime	1	
+CantIdentify -> EInternalErrorCantIdentifyButton (apostrophe deleted)	static+runtime	1	
+every derived name is a legal ASCII Pascal identifier	static+runtime	1	
+no derived name exceeds 40 characters	static+runtime	1	
+no derived name carries a format specifier or a bare digit run	static+runtime	1	
+the same message at 3 sites yields ONE name, not three	static+runtime	1	
+and that one name carries no numeric suffix	static+runtime	1	
+NoLiteral still raises a raise-bare-exception finding	static+runtime	1	
+NoLiteral is not given an invented name	static+runtime	1	
+UNCONFIGURED: no derived name appears at all	static+runtime	1	
+UNCONFIGURED: raise-bare-exception still fires	static+runtime	1	

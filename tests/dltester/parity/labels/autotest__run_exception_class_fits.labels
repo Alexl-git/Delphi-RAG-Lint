@@ -1,0 +1,6 @@
+0. SANITY: the section DB exists	static+runtime	1	
+s [int]$ok cast then throws. Collapse to one string per assertion first. $allLines = ($lines -join "`n") Check	static	1	SKIP-ARM not printed in the seed run
+2. a message matching nothing says so, and names no class	static+runtime	1	
+4. POSITIVE CONTROL: the MULTI-LINE raise is still reported	static+runtime	1	
+3. POSITIVE CONTROL: with no exceptions KEY the message is the plain rule text	static+runtime	1	
+1. the near-duplicate message reports EInvoiceNotFound -- 'Invoice was not found' must normalize onto 'Invoice not found'	runtime	1	
