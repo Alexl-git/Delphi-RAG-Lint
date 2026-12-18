@@ -56,6 +56,7 @@ uses
   DRagLint.FieldRepo.FbImport in '..\..\src\sql\DRagLint.FieldRepo.FbImport.pas',
   DRagLint.FieldRepo.OrmGen in '..\..\src\sql\DRagLint.FieldRepo.OrmGen.pas',
   DRagLint.Lint.GeneratedCode in '..\..\src\lint\DRagLint.Lint.GeneratedCode.pas',
+  DRagLint.Lint.ReviewMarker in '..\..\src\lint\DRagLint.Lint.ReviewMarker.pas',
   DRagLint.FieldRepo.OrmHeaders in '..\..\src\sql\DRagLint.FieldRepo.OrmHeaders.pas',
   DRagLint.FieldRepo.OrmUses in '..\..\src\sql\DRagLint.FieldRepo.OrmUses.pas',
   DRagLint.FieldRepo.DataServiceGen in '..\..\src\sql\DRagLint.FieldRepo.DataServiceGen.pas';
@@ -1674,6 +1675,9 @@ begin
   else if MatchText(pId, ['CL-LOAD', 'CL-SAVE', 'CL-DEL']) then
     pBody := LegacyKeyChecks(pBody);
   pBody := LegacyEnumForm(pId, pBody);
+  { v170 ORMGENLINT: the generator's rtti-unavailable review marker on a hand-streamed record column (region 2) }
+  if pId = '2' then
+    pBody := TRegEx.Replace(pBody, '[ \t]*// dl:ok rtti-unavailable@[^\r\n]*', '');
   for vLine in OrmSplitLines(pBody) do
   begin
     vT := vLine;
@@ -2128,6 +2132,76 @@ begin
   end;
 end;
 
+{ v170 ORMGENLINT: True when the line carries a generator review marker for pRule whose hash is the one the
+  lint checker computes for that line (TReviewMarkers.HashLine; the trailing comment is not part of the hash) }
+function HasGenMarker(const pLine, pRule: string): Boolean;  // dl:ok dpr-declares-routine@b75e -- REVIEWED 2026-12-18 v170 ORMGENLINT: OrmGenTests is one console program whose 61 test routines all live in the .dpr (the file's convention); a test helper beside them
+var
+  M: TMatch;
+begin
+  M := TRegEx.Match(pLine, '^(.*?)\s*// dl:ok ' + pRule + '@([0-9a-f]{4}) -- REVIEWED by the drag-lint ORM generator');
+  Result := M.Success and (M.Groups[2].Value = TReviewMarkers.HashLine(M.Groups[1].Value));
+end;
+
+{ v170 ORMGENLINT: the line of pText that matches pPattern, '' when none does }
+function LineMatching(const pText, pPattern: string): string;  // dl:ok dpr-declares-routine@9c89 -- REVIEWED 2026-12-18 v170 ORMGENLINT: OrmGenTests is one console program whose 61 test routines all live in the .dpr (the file's convention); a test helper beside them
+var
+  Line: string;
+begin
+  Result := '';
+  for Line in OrmSplitLines(pText) do
+    if TRegEx.IsMatch(Line, pPattern) then
+      Exit(Line);
+end;
+
+{ v170 ORMGENLINT: the two hints / notes the generated u unit could not avoid by its shape are reviewed IN the template:
+  component-palette-icon on RegisterComponents (the icon is the registering package's asset) and rtti-unavailable (info,
+  covered by hand) on a published record column that regions 16 / 17 stream. Control: with no regions 16 / 17 the record
+  is NOT covered, the rule warns, and no marker may hide that }
+procedure TestGenLintMarkers(pRepo: TFDConnection);  // dl:ok dpr-declares-routine@b25e -- REVIEWED 2026-12-18 v170 ORMGENLINT: OrmGenTests is one console program whose 61 test routines all live in the .dpr (the file's convention); a test helper beside them
+var
+  Gen: TOrmGenerator;
+  IntfLines, PasLines: TStringList;
+  Body: string;
+  RegionCount: Integer;
+begin
+  AddRow(pRepo, 'RECMK', 'ID', 'Int64', 'AsLargeInt', True, '');
+  AddRow(pRepo, 'RECMK', 'AMT', 'TBcd', 'AsBCD', False, '');
+  AddRow(pRepo, 'RECMK', 'STAMP', 'TSQLTimeStamp', 'AsSQLTimeStamp', False, '');
+  AddRow(pRepo, 'RECMK', 'NAME', 'string', 'AsString', False, '');
+  Gen := TOrmGenerator.Create(pRepo);
+  IntfLines := TStringList.Create;
+  PasLines := TStringList.Create;
+  try
+    Gen.GuidProvider := FixedGuid;
+    Gen.GenerateNewTableObject('RECMK', IntfLines, PasLines);
+    Body := PasLines.Text;
+    Check('GM1 fresh u unit: RegisterComponents carries the generator marker for component-palette-icon',
+      HasGenMarker(LineMatching(Body, 'RegisterComponents\('), 'component-palette-icon'), LineMatching(Body, 'RegisterComponents\('));
+    Check('GM2 fresh u unit: each published record column carries the rtti-unavailable marker',
+      HasGenMarker(LineMatching(Body, '^\s*property AMT\b'), 'rtti-unavailable') and
+      HasGenMarker(LineMatching(Body, '^\s*property STAMP\b'), 'rtti-unavailable'), LineMatching(Body, '^\s*property AMT\b'));
+    Check('GM3 fresh u unit: no marker on a column that is not a record',
+      not LineMatching(Body, '^\s*property NAME\b').Contains('dl:ok') and not LineMatching(Body, '^\s*property ID\b').Contains('dl:ok'),
+      LineMatching(Body, '^\s*property NAME\b'));
+    Check('GM4 fresh i unit: no rtti-unavailable marker (an interface property is not streamed)',
+      not IntfLines.Text.Contains('dl:ok rtti-unavailable'), LineMatching(IntfLines.Text, '^\s*property AMT\b'));
+    Body := RegionBody(Gen.UpdateRegions(Region('2', '') + Region('16', '') + Region('17', ''), 'RECMK', False, RegionCount), '2');
+    Check('GM5 update-orm region 2 with regions 16 / 17: the record columns carry the marker',
+      HasGenMarker(LineMatching(Body, '^\s*property AMT\b'), 'rtti-unavailable') and
+      HasGenMarker(LineMatching(Body, '^\s*property STAMP\b'), 'rtti-unavailable'), Body);
+    Check('GM7 LegacyForm 2 drops the marker (golden: DELIBERATE-DRIFT, not DIFFERENT)', not LegacyForm('2', Body).Contains('dl:ok') and
+      LegacyForm('2', Body).Contains(' write SetAMT;'), LegacyForm('2', Body));
+    Body := RegionBody(Gen.UpdateRegions(Region('2', ''), 'RECMK', False, RegionCount), '2');
+    Check('GM6 control: region 2 alone (no 16 / 17, the record is not streamed by hand): no marker hides the warning',
+      not Body.Contains('dl:ok rtti-unavailable') and (LineMatching(Body, '^\s*property AMT\b') <> ''), Body);
+  finally
+    PasLines.Free;
+    IntfLines.Free;
+    Gen.Free;
+    pRepo.ExecSQL('DELETE FROM DL_FIELDS_INFO WHERE TABLE_NAME = ''RECMK''');
+  end;
+end;
+
 { v158 ORMGEN S3: template bodies the lint rules accept -- one if-expression per key in regions 8 / 9,
   the row read inside try .. finally Close, FormatSettings on a date default, one Exit in a _CLIENT
   key check, SizeOf(Result) for the NextID payload; LegacyForm turns each back }
@@ -2449,6 +2523,7 @@ begin
       TestV2Names(vRepo);
       TestV2Fields(vRepo);
       TestV2Bodies(vRepo);
+      TestGenLintMarkers(vRepo);
       TestThinServices(vRepo);
       TestBytesOutsideRegions(vRepo);
       TestHeaderUpgrade(vRepo, TPath.Combine(GDir, 'fixture.dlrepo'));

@@ -80,7 +80,8 @@ foreach ($form in 'new', 'old', 'legacy') {
 # (-LibraryDb): a library that is being re-parsed (<db>.indexing.lock) is refused, never read.
 if (-not $SkipLint) {
   $ruled = 'with-hides-outer-symbol', 'with-statement', 'unused-unit-in-uses', 'doc-placeholder', 'is-not-operator', 'unused-local', 'property-accessor-name', 'raise-bare-exception'
-  $enable = @('magic-literal', 'multiple-statements-per-line', 'commented-out-code') + $ruled
+  # v170 ORMGENLINT: the generator's own review markers are checked too (a stale hash or a marker that suppresses nothing counts)
+  $enable = @('magic-literal', 'multiple-statements-per-line', 'commented-out-code', 'review-marker-stale', 'review-marker-unused') + $ruled
   # v159 ORMGEN2: S4 (base classes) closed duplicate-code, S5 (DB-RAD column mirrors) money-as-float -- no open slice left
   $openRules = @{}
   # positive control: each rule LintBad.pas must make fire (the old 8 + every class slices S1-S3 / S7 fixed)
@@ -107,21 +108,15 @@ if (-not $SkipLint) {
   Get-ChildItem -LiteralPath (Join-Path $fx 'new') -Filter *.pas -File | ForEach-Object { [IO.File]::Copy($_.FullName, (Join-Path $ld $_.Name), $true) }
   $r = Get-LintFindings $ld
   Check "lint ran on the generated units ($($r.Total) findings over the project)" ($r.Total -gt 0)
-  # 1.67 L2 T-12 (decided per finding): component-palette-icon is a DEPLOYMENT asset (.dcr added by the IDE package that registers the
-  # component), never generator output; this runner compiles the units in a bare temp tree, so the rule cannot be satisfied here.
-  $reasonedOff = @{ 'component-palette-icon' = 'icon resource belongs to the registering package, not the generated unit' }
-  # 1.67 L2C T-12: rtti-unavailable at severity info is the rule's own note on a record property the class streams by hand
-  # (regions 16 / 17: DefineBinaryProperty) -- the warning (value lost from the stream) still counts
-  function Test-Reasoned($f) { $reasonedOff.ContainsKey($f.rule) -or (($f.rule -eq 'rtti-unavailable') -and ($f.severity -eq 'info') -and ($f.message -match 'covered by hand')) }
-  $bad = @($r.Gen | Where-Object { -not $openRules.ContainsKey($_.rule) -and -not (Test-Reasoned $_) })
+  # v170 ORMGENLINT: nothing is reasoned off in the runner any more. The two findings 1.67 L2 T-12 / L2C accepted here
+  # (component-palette-icon: the .dcr is the registering package's asset; rtti-unavailable info: a record column regions
+  # 16 / 17 stream by hand) are reviewed IN the generated line by a generator marker the lint checker verifies
+  # (review-marker-stale / -unused are enabled); the lint-bad control below strips those markers and sees both rules fire.
+  $bad = @($r.Gen | Where-Object { -not $openRules.ContainsKey($_.rule) })
   Check "lint new: every rule = 0 outside the open slices ($($bad.Count))" ($bad.Count -eq 0) (@($bad | Select-Object -First 8 | ForEach-Object { "$([IO.Path]::GetFileName($_.file_path)):$($_.start_line) $($_.rule)" }) -join ' | ')
-  # 1.67 L2E positive control: the accepted rtti-unavailable is ONLY the info-level 'covered by hand' note. A warning-level finding
-  # (value lost from the stream) must still count -- Test-Reasoned must refuse it, and the note itself must be accepted.
-  $wCtl = [pscustomobject]@{ rule = 'rtti-unavailable'; severity = 'warning'; message = 'covered by hand' }
-  $iCtl = [pscustomobject]@{ rule = 'rtti-unavailable'; severity = 'info'; message = 'record property covered by hand' }
-  $w2Ctl = [pscustomobject]@{ rule = 'rtti-unavailable'; severity = 'warning'; message = 'value is lost from the stream' }
-  Check 'control: rtti-unavailable at warning level still counts (never accepted as reasoned)' ((-not (Test-Reasoned $wCtl)) -and (-not (Test-Reasoned $w2Ctl)))
-  Check 'control: only the info-level covered-by-hand note of rtti-unavailable is accepted' (Test-Reasoned $iCtl)
+  $mk = @(Select-String -LiteralPath (Join-Path $ld 'uORMFIX.PAS') -Pattern '// dl:ok (component-palette-icon|rtti-unavailable)@' | ForEach-Object { $_.Matches[0].Groups[1].Value })
+  Check "lint new: uORMFIX carries the generator markers (1 component-palette-icon, 2 rtti-unavailable; got $($mk.Count))" (
+    (@($mk | Where-Object { $_ -eq 'component-palette-icon' }).Count -eq 1) -and (@($mk | Where-Object { $_ -eq 'rtti-unavailable' }).Count -eq 2))
   foreach ($o in $openRules.Keys) { Check "lint new: open slice $o still fires ($($openRules[$o])) -- else drop it from the list" (@($r.Gen | Where-Object rule -eq $o).Count -gt 0) }
   # v159 ORMGEN2 S6 (owner Q158-ORM-4): the generator verbs computing the uses clauses with the index
   # (--db = the fixture's project DB just built, --library-db) write units that are just as lint-clean;
@@ -149,8 +144,8 @@ if (-not $SkipLint) {
   Get-ChildItem -LiteralPath (Join-Path $fx 'new') -Filter 'uMic*.PAS' -File | Where-Object { $_.Name -match '^uMic(\w+DataService|StreamFields)\.PAS$' } | ForEach-Object { [IO.File]::Copy($_.FullName, (Join-Path $li $_.Name), $true) }
   Get-ChildItem -LiteralPath $ix -Filter *.pas -File | ForEach-Object { [IO.File]::Copy($_.FullName, (Join-Path $li $_.Name), $true) }
   $ri = Get-LintFindings $li
-  # 1.67 L2C T-12: the same per-rule reasons as lint new (component-palette-icon: the registering package's asset)
-  $riBad = @($ri.Gen | Where-Object { -not (Test-Reasoned $_) })
+  # v170 ORMGENLINT: as lint new, nothing reasoned off (the generator markers review the two unavoidable findings)
+  $riBad = @($ri.Gen)
   Check "S6: the index-computed units lint clean too ($($riBad.Count))" (($ri.Total -gt 0) -and ($riBad.Count -eq 0)) (@($riBad | Select-Object -First 8 | ForEach-Object { "$([IO.Path]::GetFileName($_.file_path)):$($_.start_line) $($_.rule)" }) -join ' | ')
   # 1.67 L2E (T-12 tail): an OLD-format unit (no stream regions 16 - 19) that update-orm upgrades gets 17 / 19 where gen-orm
   # writes them (behind AssignTo), so method-order stays 0. RED before the fix: they landed behind Initialize.
@@ -197,8 +192,14 @@ if (-not $SkipLint) {
   [IO.File]::Copy((Join-Path $stubs 'LintBad.pas'), (Join-Path $lb 'LintBad.pas'), $true)
   $dpr = Join-Path $lb 'OrmGenAssignRun.dpr'
   [IO.File]::WriteAllText($dpr, [IO.File]::ReadAllText($dpr).Replace('  uFixtureRegistry;', "  uFixtureRegistry,`r`n  LintBad;"), [Text.Encoding]::ASCII)
+  # v170 ORMGENLINT positive control: without the generator markers the two rules fire on uORMFIX (else the markers are vacuous)
+  $ufx = Join-Path $lb 'uORMFIX.PAS'
+  [IO.File]::WriteAllText($ufx, [regex]::Replace([IO.File]::ReadAllText($ufx), '[ \t]*// dl:ok (component-palette-icon|rtti-unavailable)@[^\r\n]*', ''), [Text.Encoding]::ASCII)
   $c = Get-LintFindings $lb
   foreach ($cr in $controlRules) { Check "lint control: $cr fires on LintBad.pas" (@($c.Gen | Where-Object { $_.rule -eq $cr -and $_.file_path -match '(?i)\\LintBad\.pas$' }).Count -gt 0) }
+  $uc = @($c.Gen | Where-Object { $_.file_path -match '(?i)\\uORMFIX\.pas$' })
+  Check "lint control: markers stripped, uORMFIX fires component-palette-icon (1) and rtti-unavailable (2 info)" (
+    (@($uc | Where-Object rule -eq 'component-palette-icon').Count -eq 1) -and (@($uc | Where-Object { $_.rule -eq 'rtti-unavailable' -and $_.severity -eq 'info' }).Count -eq 2)) (($uc | ForEach-Object { "$($_.start_line) $($_.rule)" }) -join ' | ')
   }
 }
 Write-Host "SUMMARY pass=$($script:pass) fail=$($script:fail)"

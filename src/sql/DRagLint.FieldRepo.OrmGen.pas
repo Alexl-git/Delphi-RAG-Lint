@@ -1890,6 +1890,17 @@ begin
   Result:= not pField.ISENUM and MatchText(pField.VAR_TYPE, ['TBcd', 'TSQLTimeStamp', 'TSQLTimeStampOffset']);
 end;
 
+{ v170 ORMGENLINT: pLine with a generator review marker for pRule appended. The hash is the lint checker's own
+  (TReviewMarkers.HashLine of the line without the comment), so the marker verifies on the line as emitted and goes
+  stale when the line is edited by hand; regenerate to re-check. Used only where the unit's shape cannot avoid the
+  finding: component-palette-icon (the icon is the registering package's asset, never a generated unit's) and the
+  info-level rtti-unavailable note on a record column that regions 16 / 17 stream by hand }
+function GenReviewed(const pLine, pRule, pWhy: string): string;
+begin
+  Result:= pLine.TrimRight + '  // dl:ok ' + pRule + '@' + TReviewMarkers.HashLine(pLine) +
+    ' -- REVIEWED by the drag-lint ORM generator (a machine rule, v170 ORMGENLINT; regenerate to re-check): ' + pWhy;
+end;
+
 { 1.67 L2C T-12: True when regions 16 / 17 have something to stream (an enumeration or a record column) }
 function HasHandStreamed(pFields: TObjectList<TOrmField>): Boolean;
 var
@@ -2824,7 +2835,8 @@ begin
     PasObject.Add('                         ');
     PasObject.Add('procedure Register;     ' );
     PasObject.Add('begin						       '       );
-    PasObject.Add(Format('		RegisterComponents(''Micronite'', [Tmc%s]);', [TableId]));
+    PasObject.Add(GenReviewed(Format('		RegisterComponents(''Micronite'', [Tmc%s]);', [TableId]), 'component-palette-icon',
+      'the palette icon (.dcr) belongs to the package that registers the component, not to the generated unit'));
     PasObject.Add('end;							       ');
     PasObject.Add('									       '  );
 
@@ -4392,9 +4404,14 @@ begin
     SectionCode.Add('{$ENDREGION}                 ');
     { 1.65 ORMT-A1 (E2b): an enumeration streams as its byte (region 17), never by identifier; ORMT-A3: unless update-orm
       could not give the unit its regions 16 / 17 -- then the identifier stream stays }
-    SectionCode.Add(Format('    property %s: %s read Get%s write Set%s%s; ',
+    SS:= Format('    property %s: %s read Get%s write Set%s%s; ',
         [CurField.GetCurrentFieldName.PadRight(PAD_NAME), RealType, CurField.GetCurrentFieldName, CurField.GetCurrentFieldName,
-        if CurField.ISENUM and not FNoByteStream then ' stored False' else '']));
+        if CurField.ISENUM and not FNoByteStream then ' stored False' else '']);
+    { v170 ORMGENLINT: a record column regions 16 / 17 stream by hand gets rtti-unavailable's info note; reviewed here.
+      Without regions 16 / 17 (FNoByteStream) the rule warns (value lost from the stream) and no marker may hide that }
+    if IsRecordColumn(CurField) and not FNoByteStream then
+      SS:= GenReviewed(SS, 'rtti-unavailable', 'regions 16 / 17 stream this record column by hand (DefineProperties)');
+    SectionCode.Add(SS);
   end; // for
 end; // procedure
 
