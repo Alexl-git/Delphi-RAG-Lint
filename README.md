@@ -256,6 +256,13 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 > environment variable `DRAGLINT_NO_USER_DEFAULTS=1` (inherited by `index --all` workers), by
 > a file named `drag-lint.no-user-defaults` beside the exe (a copy-local marker for engine
 > copies), or by `"settings": {"ignoreLocalConfig": true}` in the engine's own `drag-lint.json`.
+>
+> **Engine isolation (1.70).** `"isolated": true` at the top of the `drag-lint.json` beside the
+> exe isolates that engine copy fully: no walked-up `.drag-lint.json` and no `%APPDATA%` manifest
+> (layout v2) -- only `DRAGLINT_MANIFEST` / `--manifest` can replace that file. The library
+> Studio is `"settings": {"studio": "<BDS key>"}` when set (it beats a `.dproj` ProjectVersion;
+> `--target-compiler` beats it), else BDS 37.0 (Delphi 13) when registered, else the newest
+> installed BDS.
 
 > **Exit codes of the read-only verbs follow grep -- `1` is an ANSWER.** `0` = answered with
 > results; `1` = answered, EMPTY or NOT FOUND (`query`, `query find-callers` -- `--json` prints

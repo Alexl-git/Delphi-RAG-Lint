@@ -642,6 +642,10 @@ begin
   Writeln('  --no-user-defaults   read no .drag-lint.json found by walking up from the CWD (no "(loaded defaults from ...)");');
   Writeln('                       same as env DRAGLINT_NO_USER_DEFAULTS=1, a file drag-lint.no-user-defaults beside the exe,');
   Writeln('                       or "settings": {"ignoreLocalConfig": true} in the engine''s own drag-lint.json. For engine copies.');
+  Writeln('  "isolated": true     (top-level key of the drag-lint.json beside the exe) FULL isolation: no walked-up .drag-lint.json');
+  Writeln('                       AND no %APPDATA% manifest (layout v2); only DRAGLINT_MANIFEST / --manifest can replace that file.');
+  Writeln('  "settings": {"studio": "37.0"}   the library Studio (BDS key) for every project; beats a .dproj ProjectVersion,');
+  Writeln('                       --target-compiler beats it. Unset: BDS 37.0 when registered, else the newest installed BDS.');
   WriteEnvironmentHelp;
 end; // procedure
 
@@ -32013,14 +32017,15 @@ begin
     Rungs[moAppData].Path  := TPath.Combine(AppData, 'drag-lint\drag-lint.json');
     Rungs[moAppData].Exists:= TFile.Exists(Rungs[moAppData].Path);
   end;
-  Active[moAppData]:= TInstalledLayout.Enabled and (AppData <> '');
+  Active[moAppData]:= TInstalledLayout.Enabled and (AppData <> '') and not TManifestIO.IsIsolated(EngineDir);
   Rungs[moExeDir]:= TInstalledLayout.ResolveManifest('', '', EngineDir, False);
   Active[moExeDir]:= True;
   { 1.67 MANIFEST-SAFE: the local .drag-lint.json Load would read from this folder, and what it
     does: an "indexes" block replaces the manifest's whole; without one only settings / docs. }
   var LocalPath   := TManifestIO.LocalConfigPath(EngineDir, GetCurrentDir);
   var LocalIndexes:= False;
-  var LocalEffect := if TManifestIO.IgnoresLocalConfig(EngineDir) then 'ignored (ignoreLocalConfig)' else 'none';
+  var LocalEffect := if TManifestIO.IsIsolated(EngineDir) then 'ignored (isolated)'
+    else if TManifestIO.IgnoresLocalConfig(EngineDir) then 'ignored (ignoreLocalConfig)' else 'none';
   if LocalPath <> '' then
   try
     var LocalKeys: TSettingsKeySet;
@@ -32144,6 +32149,8 @@ begin
     pCommand:= Args.Command;
     if not ApplyPreprocessCompilerVersion(Args) then Exit(2);
     SetRunTargetCompilerArg(Args.TargetCompiler);
+    { 1.70 CFGISOLATE: settings.studio of the engine's own manifest names the library Studio. }
+    SetRunConfiguredStudio(TManifestIO.ConfiguredStudio(ExtractFilePath(ParamStr(0))));
     if Args.ShowHelp then
     begin
       if Args.HelpVerb <> '' then PrintMenuVerbHelp(Args.HelpVerb)

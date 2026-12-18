@@ -39,6 +39,9 @@ type
     UsedBds: string;
     /// <summary>'Delphi 10.3' for a named target, else ''.</summary>
     TargetName: string;
+    /// <summary>Why UsedBds was chosen (1.70): 'target Delphi 10.3' (--target-compiler or the
+    /// .dproj), 'settings.studio' (the engine's manifest), 'newest installed' or 'default'.</summary>
+    Reason: string;
     /// <summary>One line naming requested and used when the target could not be
     /// honoured; '' otherwise.</summary>
     Note: string;
@@ -71,7 +74,8 @@ type
     /// </remarks>
     function OpenResolver: TProjectResolver;
     /// <summary>The line `index` prints for a foreign key.</summary>
-    /// <returns>'Library path: BDS 20.0 (target Delphi 10.3)'; '' on the default.</returns>
+    /// <returns>'Library path: BDS 20.0 (target Delphi 10.3)' -- the parenthesis is Reason, so
+    /// also '(settings.studio)' or '(newest installed)'; '' when the key read is BDS 37.0.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), DRagLint.CLI.WriteIndexStudioSummary (DRagLint.CLI.pas)</para>
@@ -99,12 +103,18 @@ type
 /// </remarks>
 procedure SetRunTargetCompilerArg(const pTargetArg: string);
 
-/// <summary>Chooses the Studio key for a project, with the precedence of the
-/// defines: --target-compiler, then the .dproj's ProjectVersion, then the default.</summary>
+/// <summary>Records the library Studio the engine's manifest names (settings.studio, 1.70
+/// CFGISOLATE) for ResolveTargetStudio.</summary>
+/// <param name="pBdsKey">A BDS key such as '37.0'; '' when the manifest names none.</param>
+/// <remarks>Set once at start-up, before any verb, from TManifestIO.ConfiguredStudio.</remarks>
+procedure SetRunConfiguredStudio(const pBdsKey: string);
+
+/// <summary>Chooses the Studio key for a project: --target-compiler, then the engine
+/// manifest's settings.studio, then the .dproj's ProjectVersion, then DefaultStudioKey.</summary>
 /// <param name="pProjectFile">The project; only a .dproj carries a ProjectVersion.
 /// '' or anything else takes the default unless --target-compiler names a version.</param>
-/// <returns>The choice. Falls back to the default with a Note when the target's key
-/// is not installed.</returns>
+/// <returns>The choice. Falls back to DefaultStudioKey with a Note when the named key
+/// (target or settings.studio) is not installed.</returns>
 /// <remarks>
 /// An absent or unmappable ProjectVersion is SILENT, as the defines are: that
 /// project has no target, so nothing was not honoured. Reads the .dproj and the
@@ -159,9 +169,15 @@ const
   PROBE_PARENT = 'x\';
   KEY_SUFFIX = '.0';
   FIRST_MAPPED_BDS = 14;
+  { DefaultStudioKey probes downward from here; well above Delphi 13's 37. }
+  LAST_PROBED_BDS = 60;
+  REASON_CONFIG = 'settings.studio';
+  REASON_NEWEST = 'newest installed';
+  REASON_DEFAULT = 'default';
 
 var
   GRunTargetArg: string;
+  GRunConfiguredStudio: string;
 
 function TTargetStudio.IsForeign: Boolean;
 begin
@@ -175,7 +191,7 @@ end;
 
 function TTargetStudio.SummaryLine: string;
 begin
-  Result:= if IsForeign then Format('Library path: BDS %s (target %s)', [UsedBds, TargetName]) else '';
+  Result:= if IsForeign then Format('Library path: BDS %s (%s)', [UsedBds, Reason]) else '';
 end;
 
 { The inverse of CompilerVersionOfStudioRoot: 33 -> '20.0'; '' when that mapping has none (XE5 and older). }
@@ -192,15 +208,54 @@ begin
   GRunTargetArg:= Trim(pTargetArg);
 end;
 
+procedure SetRunConfiguredStudio(const pBdsKey: string);
+begin
+  GRunConfiguredStudio:= Trim(pBdsKey);
+end;
+
+/// <summary>The Studio key used when nothing names one: BDS 37.0 (Delphi 13) when the
+/// registry knows it, else the newest installed BDS key (RootDir set and existing).</summary>
+/// <returns>DEFAULT_BDS_KEY when it has a RootDir or when no BDS key is installed at all;
+/// otherwise the highest installed key, e.g. '23.0'.</returns>
+/// <remarks>Reads the registry (or the DRAGLINT_TEST_BDS_REGISTRY fixture) on every call;
+/// never raises for a missing key.</remarks>
+function DefaultStudioKey: string;
+begin
+  { RootDir known (even if its folder is gone) keeps today's default: only a box without
+    Delphi 13 in the registry moves to the newest Studio it has. }
+  if IsBdsStudioRegistered(DEFAULT_BDS_KEY) then Exit(DEFAULT_BDS_KEY);
+  for var Bds: Integer:= LAST_PROBED_BDS downto FIRST_MAPPED_BDS do
+    if IsBdsStudioInstalled(IntToStr(Bds) + KEY_SUFFIX) then Exit(IntToStr(Bds) + KEY_SUFFIX);
+  Result:= DEFAULT_BDS_KEY;
+end;
+
 function ResolveTargetStudio(const pProjectFile: string): TTargetStudio;
 var
-  Tok    : string ;
-  Version: Integer;
-  Err    : string ;
+  Tok     : string ;
+  Version : Integer;
+  Err     : string ;
+  Fallback: string ;
 begin
   Result:= Default(TTargetStudio);
-  Result.UsedBds:= DEFAULT_BDS_KEY;
+  Fallback:= DefaultStudioKey;
+  Result.UsedBds:= Fallback;
+  Result.Reason := if SameText(Fallback, DEFAULT_BDS_KEY) then REASON_DEFAULT else REASON_NEWEST;
   Tok:= GRunTargetArg;
+  { 1.70 CFGISOLATE: the engine's manifest naming a Studio beats the .dproj's ProjectVersion;
+    only --target-compiler on the command line beats it. }
+  if (Tok = '') and (GRunConfiguredStudio <> '') then
+  begin
+    Result.RequestedBds:= GRunConfiguredStudio;
+    if IsBdsStudioInstalled(GRunConfiguredStudio) then
+    begin
+      Result.UsedBds:= GRunConfiguredStudio;
+      Result.Reason := REASON_CONFIG;
+    end
+    else
+      Result.Note:= Format('note: library path: settings.studio names BDS %s, which is not installed here; using BDS %s',
+        [GRunConfiguredStudio, Fallback]);
+    Exit;
+  end;
   if (Tok = '') and SameText(ExtractFileExt(pProjectFile), '.dproj') then Tok:= TARGET_COMPILER_AUTO;
   if Tok = '' then Exit;
   if not ResolveTargetCompiler(Tok, '', '', pProjectFile, Version, Err) then Exit;
@@ -209,11 +264,15 @@ begin
   Result.RequestedBds:= BdsKeyOfCompilerVersion(Version);
   if Result.RequestedBds = '' then
     Result.Note:= Format('note: library path: target %s has no BDS key this engine can map; using BDS %s',
-      [Result.TargetName, DEFAULT_BDS_KEY])
-  else if IsBdsStudioInstalled(Result.RequestedBds) then Result.UsedBds:= Result.RequestedBds
-  else if not SameText(Result.RequestedBds, DEFAULT_BDS_KEY) then
+      [Result.TargetName, Fallback])
+  else if IsBdsStudioInstalled(Result.RequestedBds) then
+  begin
+    Result.UsedBds:= Result.RequestedBds;
+    Result.Reason := 'target ' + Result.TargetName;
+  end
+  else if not SameText(Result.RequestedBds, Fallback) then
     Result.Note:= Format('note: library path: target %s wants BDS %s, which is not installed here; using BDS %s',
-      [Result.TargetName, Result.RequestedBds, DEFAULT_BDS_KEY]);
+      [Result.TargetName, Result.RequestedBds, Fallback]);
 end;
 
 function ResolveTargetClosure(pClosure: TClosureResolver; const pProjectFile: string;
