@@ -1,0 +1,12 @@
+autotest__run_parsecache_profile_resolver_guard	SETUP project index built	TDLT170dParseCacheProfileResolverTest.T1ProfileResolverCheck	exe	check-for-check
+autotest__run_parsecache_profile_resolver_guard	a uUnit.pas: 0 parser-error (active Debug config)	TDLT170dParseCacheProfileResolverTest.T1ProfileResolverCheck	exe	check-for-check
+autotest__run_parsecache_profile_resolver_guard	b uLoose.pas: >= 1 parser-error (POSITIVE CONTROL)	TDLT170dParseCacheProfileResolverTest.T1ProfileResolverCheck	exe	check-for-check
+autotest__run_parsecache_profile_resolver_guard	c --no-preprocess: >= 1 parser-error (SETUP)	TDLT170dParseCacheProfileResolverTest.T1ProfileResolverCheck	exe	check-for-check
+autotest__run_parsecache_profile_resolver_guard	d with-statement on line <*>	TDLT170dParseCacheProfileResolverTest.T1ProfileResolverCheck	exe	check-for-check
+autotest__run_v152_BK-COLS2	C0 (<*>): lint --json answered	TDLT170dBkCols2Test.T1BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	C (<*>) <*> line <*> at <*>	TDLT170dBkCols2Test.T1BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	F <*>: the non-ASCII line and its ASCII twin are both fixed	TDLT170dBkCols2Test.T1BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	F <*>: the non-ASCII text survives	TDLT170dBkCols2Test.T1BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	D line <*> <*> at <*>-<*>: <*>	TDLT170dBkCols2Test.T1BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	H1 the read after non-ASCII text (hoMain.pas:<*>) is at character column 15	TDLT170dBkCols2Test.T1BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	H2 @GCfg after non-ASCII text in a UTF-8 .dpr is an address-of writer at character column 17	TDLT170dBkCols2Test.T1BkCols2Check	exe	check-for-check
