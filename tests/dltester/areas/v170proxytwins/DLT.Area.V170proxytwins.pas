@@ -10,10 +10,10 @@ interface
 implementation
 
 uses
-  DLT.V170proxytwins.MergeCompletion,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-18 PROXYTWINS: area manifest: fixture registration
-  DLT.V170proxytwins.MergeNavigation,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-18 PROXYTWINS: area manifest: fixture registration
-  DLT.V170proxytwins.MergeHover,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-18 PROXYTWINS: area manifest: fixture registration
-  DLT.V170proxytwins.StubModes,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-18 PROXYTWINS: area manifest: fixture registration
-  DLT.V170proxytwins.MergeDefinition;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-18 PROXYTWINS: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V170proxytwins.MergeCompletion,
+  DLT.V170proxytwins.MergeNavigation,
+  DLT.V170proxytwins.MergeHover,
+  DLT.V170proxytwins.StubModes,
+  DLT.V170proxytwins.MergeDefinition;
 
 end.

@@ -143,7 +143,8 @@ function Reply7(pCtx: TPxCtx; const pOut: TBytes): THov;
 var
   F: TDLProxyFrame;
 begin
-  Result:= HovOf(pCtx.Reply(pOut, REQ_ID, True, F), F);
+  var J: TJSONObject:= pCtx.Reply(pOut, REQ_ID, True, F);
+  Result:= HovOf(J, F);
 end;
 
 // ReplyN: every reply with a result to pId.
@@ -207,7 +208,7 @@ begin
       end;
     var FieldPos: string:= '{"line":' + IntToStr(FIELD_LINE) + ',"character":' + IntToStr(FIELD_COL) + '}';
     var FieldReq: TBytes:= TDLProxyWire.Cat([DidOpen, HoverAt(REQ_ID, FieldPos)]);  // "  Foo.FI|rst:= 1;"
-    var EmptyReq: TBytes:= TDLProxyWire.Cat([DidOpen, HoverAt(REQ_ID, '{"line":1,"character":0}')]);  // the empty line 1
+    var EmptyReq: TBytes:= TDLProxyWire.Cat([DidOpen, HoverAt(REQ_ID, '{"line":1,"character":0}')]);  // the empty line 1  // dl:ok duplicate-code@57a7 -- REVIEWED 2026-12-18 PROXYTWINS: each twin mirrors its own runner setup (stub script, argument sets) line for line; a shared helper would hide which runner each twin pins
     Script:= function(pResult, pDelay: string): TArray<string>
       var
         L: string;

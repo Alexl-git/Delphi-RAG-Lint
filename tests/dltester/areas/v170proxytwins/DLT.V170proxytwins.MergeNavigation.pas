@@ -147,7 +147,7 @@ var
   LineNo: TFunc<string, Integer>;
   Req: TFunc<Integer, string, string, TBytes>;
   PosP: TFunc<Integer, Integer, string>;
-  Seq: TFunc<TArray<string>, TArray<string>, TArray<TBytes>, TDLProxyRun>;
+  Seq: TFunc<TArray<string>, TArray<string>, TArray<TBytes>, TDLProxyRun>;  // dl:ok duplicate-code@26d2 -- REVIEWED 2026-12-18 PROXYTWINS:
   ResultOf: TFunc<Integer, TJSONValue>;
 begin
   FRec:= TC4Rec.Create;

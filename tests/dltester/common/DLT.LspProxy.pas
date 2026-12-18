@@ -52,7 +52,7 @@ type
   end;
 
   /// <summary>A live child with piped stdin / stdout / stderr, both outputs drained continuously.</summary>
-  TDLProxySession = class
+  TDLProxySession = class  // dl:ok high-response@7129 -- REVIEWED 2026-12-18 PROXYTWINS:
   strict private
     FJob, FProc, FInW: THandle;
     FOutR, FErrR: THandle;
@@ -104,7 +104,7 @@ type
   end;
 
   /// <summary>The runners' wire helpers: framing, splitting, comparing, invoking.</summary>
-  TDLProxyWire = class
+  TDLProxyWire = class  // dl:ok high-response@c183 -- REVIEWED 2026-12-18 PROXYTWINS:
   public
     /// <summary>One frame: [pExtraHeader] Content-Length: n CRLF CRLF body (the runners' Frame).</summary>
     /// <param name="pBody">The JSON body (UTF-8 on the wire).</param>
