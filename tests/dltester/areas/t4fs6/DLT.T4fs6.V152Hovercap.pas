@@ -3,7 +3,7 @@ unit DLT.T4fs6.V152Hovercap;
 /// <summary>Twin of run_v152_HOVERCAP.ps1 (lane HOVERCAP, 1.52, B51 remainder): the hover 'Init:' / 'Set by:' section and check-init stay inside their
 /// wall-clock cap on the drag-lint project index, and an uncapped answer is unchanged. P0: every target resolves and has set_by; T1a/T1b: under
 /// DRAGLINT_HOVER_SETBY_MAX_SECONDS=2 the solve's own clock and the wall clock minus the process baseline B0 stay within cap + margin; T2: at least
-/// one capped hover timed out (the capped path was measured); T3/T3b: `check-init --max-seconds` is bounded and says it was stopped; T4: a capped hover
+/// one capped hover timed out (the capped path was measured); T3/T3b: `check-init --max-seconds` is bounded and says it was stopped (T3b SKIPs a target whose uncapped answer finishes inside the cap); T4: a capped hover
 /// keeps the complete writer list; V1a/V1b: uncapped check-init answers are not budget-limited and deterministic; U1: DRAGLINT_PROFILE hover prints
 /// the used-in directions line; H1: the whole hover (profile total) stays within the 5 s hover cap + 200 ms (median of 3); C1-C3: in one `serve`
 /// process the second check_init takes init orders and interface answers from the per-index-version cache and answers like a fresh CLI run.</summary>
@@ -294,7 +294,27 @@ begin
     try
       var Ms: Double:= (if J = nil then 0 else J.GetValue<Double>('budget.ms', 0));
       FRec.Add(IdT3(Q), (J <> nil) and (Ms <= Limit * MS_PER_S) and (Secs - FBase <= Limit), Format('ms %.0f, wall %.2f s', [Ms, Secs], TFormatSettings.Invariant));
-      FRec.Add(IdT3b(Q), (J <> nil) and J.GetValue<Boolean>('budget.timed_out', False) and (J.GetValue<string>('verdict', '') <> 'SET'));
+      { v170 FIXDOC: whether the cap stops a target is a property of the index and the machine (FConn finished in
+        1.8 s of a 2 s cap on the 1.70 tree, with the dab853ef0 engine as with the new one). When the UNCAPPED answer
+        itself finishes inside the cap there is nothing to stop: SKIP, as T4 does. Otherwise the capped run must say
+        it was stopped. T3 still bounds the capped run. }
+      var Stopped: Boolean:= (J <> nil) and J.GetValue<Boolean>('budget.timed_out', False);
+      var FullMs: Double:= -1;
+      if not Stopped then
+      begin
+        var Full: TJSONObject:= TS6.ObjIn(CheckInitRaw(Q, UNCAPPED_S));
+        try
+          if (Full <> nil) and not Full.GetValue<Boolean>('budget.timed_out', False) then
+            FullMs:= Full.GetValue<Double>('budget.ms', -1);
+        finally
+          Full.Free;
+        end;
+      end;
+      if (not Stopped) and (FullMs >= 0) and (FullMs < CAP_S * MS_PER_S) then
+        FRec.Add(IdT3b(Q), True, Format('SKIP: the uncapped answer finishes inside the cap on this index (%.0f ms)', [FullMs], TFormatSettings.Invariant))
+      else
+        FRec.Add(IdT3b(Q), Stopped and (J.GetValue<string>('verdict', '') <> 'SET'),
+          Format('timed_out %s, uncapped ms %.0f', [BoolToStr(Stopped, True), FullMs], TFormatSettings.Invariant));
     finally
       J.Free;
     end;
