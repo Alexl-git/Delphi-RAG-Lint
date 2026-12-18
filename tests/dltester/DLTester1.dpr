@@ -200,6 +200,7 @@ uses
   DLT.Area.T4fs7 in 'areas\t4fs7\DLT.Area.T4fs7.pas',
   DLT.Area.T4fs8 in 'areas\t4fs8\DLT.Area.T4fs8.pas',
   DLT.Area.T4fs9 in 'areas\t4fs9\DLT.Area.T4fs9.pas',
+  DLT.Area.T170r in 'areas\t170r\DLT.Area.T170r.pas',
   DLT.Area.T4fs11 in 'areas\t4fs11\DLT.Area.T4fs11.pas',
   DLT.Area.Parity in 'areas\parity\DLT.Area.Parity.pas',
   DLT.Area.Libmig in 'areas\libmig\DLT.Area.Libmig.pas',

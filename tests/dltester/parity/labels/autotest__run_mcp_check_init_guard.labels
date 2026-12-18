@@ -1,0 +1,15 @@
+index exits 0	static+runtime	1	
+control: the CLI answers (non-empty JSON)	static+runtime	1	
+C1 tools/list carries check_init	static+runtime	1	
+C1 schema names target, at, explain, max_routines	static+runtime	1	
+C2 {target} == check-init <target> --json	static+runtime	1	
+C3 {at} == check-init --at --json	static+runtime	1	
+C2 second target == its CLI text	static+runtime	1	
+C4 answer parses and verdict is one of the three literals	static+runtime	1	
+C5 control: GCount text differs from GOther text, so the compare can fail	static+runtime	1	
+C5 no target and no at is an error (not unknown-tool -32601)	static+runtime	1	
+C5 malformed at is an error (not unknown-tool -32601)	static+runtime	1	
+C6 schema names max_seconds	static+runtime	1	
+C6 {max_seconds: 0.000001} -> budget.timed_out	static+runtime	1	
+C6 control: plain {target} is not timed out	static+runtime	1	
+C6 negative max_seconds is an error (not unknown-tool -32601)	static+runtime	1	

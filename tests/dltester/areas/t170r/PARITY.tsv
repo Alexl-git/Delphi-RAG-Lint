@@ -1,0 +1,70 @@
+autotest__run_v167_L6_SQLJOIN	index exits 0	TDLT170rSqlJoinTest.T1SqlJoinCheck	exe	check-for-check
+autotest__run_v167_L6_SQLJOIN	single literal still matches (--kind literal)	TDLT170rSqlJoinTest.T1SqlJoinCheck	exe	check-for-check
+autotest__run_v167_L6_SQLJOIN	single concat operand still matches (--kind literal)	TDLT170rSqlJoinTest.T1SqlJoinCheck	exe	check-for-check
+autotest__run_v167_L6_SQLJOIN	--kind literal never returns a joined row	TDLT170rSqlJoinTest.T1SqlJoinCheck	exe	check-for-check
+autotest__run_v167_L6_SQLJOIN	SQL.Add chain: phrase across Adds	TDLT170rSqlJoinTest.T1SqlJoinCheck	exe	check-for-check
+autotest__run_v167_L6_SQLJOIN	SQL.Add chain: text is the whole statement, one space	TDLT170rSqlJoinTest.T1SqlJoinCheck	exe	check-for-check
+autotest__run_v167_L6_SQLJOIN	SQL.Add chain: row starts at the first Add	TDLT170rSqlJoinTest.T1SqlJoinCheck	exe	check-for-check
+autotest__run_v167_L6_SQLJOIN	SQL.Add chain: owner is the routine	TDLT170rSqlJoinTest.T1SqlJoinCheck	exe	check-for-check
+autotest__run_v167_L6_SQLJOIN	SQL.Add chain: --substring across Adds	TDLT170rSqlJoinTest.T1SqlJoinCheck	exe	check-for-check
+autotest__run_v167_L6_SQLJOIN	--source sql returns the joined row	TDLT170rSqlJoinTest.T1SqlJoinCheck	exe	check-for-check
+autotest__run_v167_L6_SQLJOIN	SQL.Text concatenation joined	TDLT170rSqlJoinTest.T1SqlJoinCheck	exe	check-for-check
+autotest__run_v167_L6_SQLJOIN	run after Clear joined	TDLT170rSqlJoinTest.T1SqlJoinCheck	exe	check-for-check
+autotest__run_v167_L6_SQLJOIN	interleaved receiver A joined	TDLT170rSqlJoinTest.T1SqlJoinCheck	exe	check-for-check
+autotest__run_v167_L6_SQLJOIN	interleaved receiver B joined	TDLT170rSqlJoinTest.T1SqlJoinCheck	exe	check-for-check
+autotest__run_v167_L6_SQLJOIN	one Add with a literal concatenation joined	TDLT170rSqlJoinTest.T1SqlJoinCheck	exe	check-for-check
+autotest__run_v167_L6_SQLJOIN	static segment after a dynamic operand joined	TDLT170rSqlJoinTest.T1SqlJoinCheck	exe	check-for-check
+autotest__run_v167_L6_SQLJOIN	Clear ends the run (no text across it)	TDLT170rSqlJoinTest.T1SqlJoinCheck	exe	check-for-check
+autotest__run_v167_L6_SQLJOIN	interleaved receivers never mix (B into A)	TDLT170rSqlJoinTest.T1SqlJoinCheck	exe	check-for-check
+autotest__run_v167_L6_SQLJOIN	interleaved receivers never mix (A then B)	TDLT170rSqlJoinTest.T1SqlJoinCheck	exe	check-for-check
+autotest__run_v167_L6_SQLJOIN	nothing glued across a dynamic operand	TDLT170rSqlJoinTest.T1SqlJoinCheck	exe	check-for-check
+autotest__run_v167_L6_SQLJOIN	Memo.Lines.Add is not a SQL receiver	TDLT170rSqlJoinTest.T1SqlJoinCheck	exe	check-for-check
+autotest__run_v167_L6_SQLJOIN	Open ends the run (next routine not appended)	TDLT170rSqlJoinTest.T1SqlJoinCheck	exe	check-for-check
+autotest__run_v151_STRAY_library_refusals	A1 exit 2	TDLT170rStrayLibraryRefusalsTest.T1StrayCheck	exe	check-for-check
+autotest__run_v151_STRAY_library_refusals	A2 names the project, the library root and the fix	TDLT170rStrayLibraryRefusalsTest.T1StrayCheck	exe	check-for-check
+autotest__run_v151_STRAY_library_refusals	A3 no database created	TDLT170rStrayLibraryRefusalsTest.T1StrayCheck	exe	check-for-check
+autotest__run_v151_STRAY_library_refusals	B1 exit 2	TDLT170rStrayLibraryRefusalsTest.T1StrayCheck	exe	check-for-check
+autotest__run_v151_STRAY_library_refusals	B2 says library database, names the path and the resolve-dbs fix	TDLT170rStrayLibraryRefusalsTest.T1StrayCheck	exe	check-for-check
+autotest__run_v151_STRAY_library_refusals	B3 library file untouched	TDLT170rStrayLibraryRefusalsTest.T1StrayCheck	exe	check-for-check
+autotest__run_v151_STRAY_library_refusals	C1 a normal project index exits 0 and writes its DB	TDLT170rStrayLibraryRefusalsTest.T1StrayCheck	exe	check-for-check
+autotest__run_v151_STRAY_library_refusals	C2 a FOLDER index into library-Win64.sqlite still works	TDLT170rStrayLibraryRefusalsTest.T1StrayCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	setup: fixture indexed	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	U1 usages qryCust (project): 3 dfm bindings in DmMain/FrmCust/FrmOther	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	U2 usages DmMain.TdmMain.qryCust (symbol): 2, the FrmOther homonym left out	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	U2 positive control: the FrmOther binding exists at project scope	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	U3 usages dmMain: 4 cross-file dfm bindings	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	U4 usages conn: 6 dfm bindings	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	U5 usages qryUnused: 0 dfm bindings (key present)	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	U6 a string Hint = 'qryCust' is not a binding	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	U7 usages text: "dfm bindings: 3" on its own line, counts line unchanged	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	I1 impact qryCust --json: dfm_bindings 2 in 2 files	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	I2 impact dsCust: exit 0 with "dfm bindings: 1 in 1 .dfm file(s)"	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	I3 impact qryUnused: exit 1, (no callers)	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	R1 DmMain: module, data_module, role counts	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	R2 groups: conn -> 5 members, trn -> qryCust	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	R3 qryCust: tables, fields, update object, event, code ops, dfm local + inbound	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	R4 qryOrders: Close, Open in DmMain.pas; inbound dsOrd	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	R5 unused = qryUnused only	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	R6 consumers: code DataModFx.dpr=1,FrmCust.pas=4; dfm DmOther.dfm=2,FrmCust.dfm=2	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	R7 links out: DmOther 2 (dmMain.conn, dmMain.dsCust), DmMain 0	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	R8 class and unit name find the same module	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	R9 FrmOther: a form; its qryCust bound locally only	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	R10 text report: unused 1 + the qryUnused line	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	E1 unknown module: exit 1	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	E2 no sub-verb: exit 2	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_v167_DATAMOD1	E3 unknown flag: exit 3	TDLT170rDataMod1Test.T1DataModCheck	exe	check-for-check
+autotest__run_mcp_check_init_guard	index exits 0	TDLT170rMcpCheckInitTest.T1McpCheckInitCheck	exe	check-for-check
+autotest__run_mcp_check_init_guard	control: the CLI answers (non-empty JSON)	TDLT170rMcpCheckInitTest.T1McpCheckInitCheck	exe	check-for-check
+autotest__run_mcp_check_init_guard	C1 tools/list carries check_init	TDLT170rMcpCheckInitTest.T1McpCheckInitCheck	exe	check-for-check
+autotest__run_mcp_check_init_guard	C1 schema names target, at, explain, max_routines	TDLT170rMcpCheckInitTest.T1McpCheckInitCheck	exe	check-for-check
+autotest__run_mcp_check_init_guard	C2 {target} == check-init <target> --json	TDLT170rMcpCheckInitTest.T1McpCheckInitCheck	exe	check-for-check
+autotest__run_mcp_check_init_guard	C3 {at} == check-init --at --json	TDLT170rMcpCheckInitTest.T1McpCheckInitCheck	exe	check-for-check
+autotest__run_mcp_check_init_guard	C2 second target == its CLI text	TDLT170rMcpCheckInitTest.T1McpCheckInitCheck	exe	check-for-check
+autotest__run_mcp_check_init_guard	C4 answer parses and verdict is one of the three literals	TDLT170rMcpCheckInitTest.T1McpCheckInitCheck	exe	check-for-check
+autotest__run_mcp_check_init_guard	C5 control: GCount text differs from GOther text, so the compare can fail	TDLT170rMcpCheckInitTest.T1McpCheckInitCheck	exe	check-for-check
+autotest__run_mcp_check_init_guard	C5 no target and no at is an error (not unknown-tool -32601)	TDLT170rMcpCheckInitTest.T1McpCheckInitCheck	exe	check-for-check
+autotest__run_mcp_check_init_guard	C5 malformed at is an error (not unknown-tool -32601)	TDLT170rMcpCheckInitTest.T1McpCheckInitCheck	exe	check-for-check
+autotest__run_mcp_check_init_guard	C6 schema names max_seconds	TDLT170rMcpCheckInitTest.T1McpCheckInitCheck	exe	check-for-check
+autotest__run_mcp_check_init_guard	C6 {max_seconds: 0.000001} -> budget.timed_out	TDLT170rMcpCheckInitTest.T1McpCheckInitCheck	exe	check-for-check
+autotest__run_mcp_check_init_guard	C6 control: plain {target} is not timed out	TDLT170rMcpCheckInitTest.T1McpCheckInitCheck	exe	check-for-check
+autotest__run_mcp_check_init_guard	C6 negative max_seconds is an error (not unknown-tool -32601)	TDLT170rMcpCheckInitTest.T1McpCheckInitCheck	exe	check-for-check
