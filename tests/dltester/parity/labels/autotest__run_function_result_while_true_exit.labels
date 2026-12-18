@@ -1,0 +1,7 @@
+all routine headers located	static+runtime	1	
+P1 while True + Break, no Result -> fires	static+runtime	1	
+P2 while A < 9, Exit inside, no tail -> fires	static+runtime	1	
+P3 repeat until A > 3, Exit inside -> fires	static+runtime	1	
+G1 while True do case ... Exit(x) (INBOX shape)	static+runtime	1	
+G2 repeat ... until False, Exit inside	static+runtime	1	
+G3 while True do begin ... Exit(x) end	static+runtime	1	

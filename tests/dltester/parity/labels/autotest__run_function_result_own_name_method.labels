@@ -1,0 +1,6 @@
+all four routine headers located	static+runtime	1	
+TFoo.Baz never assigns Result -> fires	static+runtime	1	
+every finding carries a start_line (shape check)	static+runtime	1	
+TFoo.Bar: Bar := 1	static+runtime	1	
+TBox<T>.Get: Get := Default(T)	static+runtime	1	
+free F: F := 1 (existing alias)	static+runtime	1	

@@ -88,3 +88,41 @@ autotest__run_extractor_multi_name_fields	ASSERT later name of its list is emitt
 autotest__run_extractor_multi_name_fields	ASSERT later name of its list is emitted too: <*>	TDLT2eExtractorMultiNameFieldsTest.LaterGTwo	exe	check-for-check
 autotest__run_extractor_multi_name_fields	ASSERT later name of its list is emitted too: <*>	TDLT2eExtractorMultiNameFieldsTest.LaterLTwo	exe	check-for-check
 autotest__run_extractor_multi_name_fields	ASSERT later name of its list is emitted too: <*>	TDLT2eExtractorMultiNameFieldsTest.LaterP2	exe	check-for-check
+autotest__run_file_includes_no_reader	R1 ISymbolStore declares no GetFileIncludes	TDLT2eFileIncludesNoReaderTest.R1InterfaceNoGetFileIncludes	exe	check-for-check
+autotest__run_file_includes_no_reader	R2 TSQLiteSymbolStore has no GetFileIncludes	TDLT2eFileIncludesNoReaderTest.R2StoreNoGetFileIncludes	exe	check-for-check
+autotest__run_file_includes_no_reader	K1 file_includes table still created	TDLT2eFileIncludesNoReaderTest.K1TableStillCreated	exe	check-for-check
+autotest__run_file_includes_no_reader	K2 file_includes still written	TDLT2eFileIncludesNoReaderTest.K2TableStillWritten	exe	check-for-check
+autotest__run_file_includes_no_reader	K3 Schema.pas names GetIncludeSites as the file_includes reader, not "no engine reader"	TDLT2eFileIncludesNoReaderTest.K3SchemaNamesGetIncludeSites	exe	check-for-check
+autotest__run_file_includes_no_reader	K4 index still fills file_includes	TDLT2eFileIncludesNoReaderTest.K4IndexFillsTable	exe	check-for-check
+autotest__run_find_callers_no_duplicate_sites	all three fixture lines located	TDLT2eFindCallersNoDuplicateSitesTest.FixtureLinesLocated	exe	check-for-check
+autotest__run_find_callers_no_duplicate_sites	CONTROL: the UNQUALIFIED call (line <*>) is still listed	TDLT2eFindCallersNoDuplicateSitesTest.ControlUnqualifiedListed	exe	check-for-check
+autotest__run_find_callers_no_duplicate_sites	CONTROL: the QUALIFIED call (line <*>) is still listed	TDLT2eFindCallersNoDuplicateSitesTest.ControlQualifiedListed	exe	check-for-check
+autotest__run_find_callers_no_duplicate_sites	the QUALIFIED call (line <*>) is listed EXACTLY ONCE	TDLT2eFindCallersNoDuplicateSitesTest.QualifiedListedExactlyOnce	exe	check-for-check
+autotest__run_find_callers_no_duplicate_sites	no file:line:col is printed more than once	TDLT2eFindCallersNoDuplicateSitesTest.NoPositionPrintedTwice	exe	check-for-check
+autotest__run_find_callers_no_duplicate_sites	POSITIVE CONTROL: the line with TWO real calls (line <*>) reports TWO rows	TDLT2eFindCallersNoDuplicateSitesTest.PositiveControlTwoCallsTwoRows	exe	check-for-check
+autotest__run_find_callers_no_duplicate_sites	CONTROL: the store still holds BOTH refs at the qualified site (post-filter, not a store change)	TDLT2eFindCallersNoDuplicateSitesTest.ControlStoreHoldsBothRefs	exe	check-for-check
+autotest__run_function_result_own_name_method	all four routine headers located	TDLT2eFunctionResultOwnNameMethodTest.HeadersLocated	exe	check-for-check
+autotest__run_function_result_own_name_method	TFoo.Baz never assigns Result -> fires	TDLT2eFunctionResultOwnNameMethodTest.PositiveBazFires	exe	check-for-check
+autotest__run_function_result_own_name_method	every finding carries a start_line (shape check)	TDLT2eFunctionResultOwnNameMethodTest.FindingsCarryStartLine	exe	check-for-check
+autotest__run_function_result_own_name_method	TFoo.Bar: Bar := 1	TDLT2eFunctionResultOwnNameMethodTest.MethodOwnNameAssignQuiet	exe	check-for-check
+autotest__run_function_result_own_name_method	TBox<T>.Get: Get := Default(T)	TDLT2eFunctionResultOwnNameMethodTest.GenericOwnNameAssignQuiet	exe	check-for-check
+autotest__run_function_result_own_name_method	free F: F := 1 (existing alias)	TDLT2eFunctionResultOwnNameMethodTest.FreeFunctionAliasQuiet	exe	check-for-check
+autotest__run_function_result_while_true_exit	all routine headers located	TDLT2eFunctionResultWhileTrueExitTest.HeadersLocated	exe	check-for-check
+autotest__run_function_result_while_true_exit	P1 while True + Break, no Result -> fires	TDLT2eFunctionResultWhileTrueExitTest.P1WhileTrueBreakFires	exe	check-for-check
+autotest__run_function_result_while_true_exit	P2 while A < 9, Exit inside, no tail -> fires	TDLT2eFunctionResultWhileTrueExitTest.P2BoundedWhileFires	exe	check-for-check
+autotest__run_function_result_while_true_exit	P3 repeat until A > 3, Exit inside -> fires	TDLT2eFunctionResultWhileTrueExitTest.P3BoundedRepeatFires	exe	check-for-check
+autotest__run_function_result_while_true_exit	G1 while True do case ... Exit(x) (INBOX shape)	TDLT2eFunctionResultWhileTrueExitTest.G1WhileTrueCaseExitQuiet	exe	check-for-check
+autotest__run_function_result_while_true_exit	G2 repeat ... until False, Exit inside	TDLT2eFunctionResultWhileTrueExitTest.G2RepeatUntilFalseQuiet	exe	check-for-check
+autotest__run_function_result_while_true_exit	G3 while True do begin ... Exit(x) end	TDLT2eFunctionResultWhileTrueExitTest.G3WhileTrueBlockExitQuiet	exe	check-for-check
+autotest__run_find_callers_json_one_document	precondition: index <*> exits 0	TDLT2eFindCallersJsonOneDocumentTest.IndexAExitsZero	exe	check-for-check
+autotest__run_find_callers_json_one_document	precondition: index <*> exits 0	TDLT2eFindCallersJsonOneDocumentTest.IndexBExitsZero	exe	check-for-check
+autotest__run_find_callers_json_one_document	exit 0 with callers	TDLT2eFindCallersJsonOneDocumentTest.TwoDbJsonExitsZero	exe	check-for-check
+autotest__run_find_callers_json_one_document	ASSERT: stdout is ONE JSON document	TDLT2eFindCallersJsonOneDocumentTest.TwoDbJsonOneDocument	exe	check-for-check
+autotest__run_find_callers_json_one_document	ASSERT: the document is an array holding BOTH stores' callers	TDLT2eFindCallersJsonOneDocumentTest.TwoDbJsonBothStores	exe	check-for-check
+autotest__run_find_callers_json_one_document	CONTROL: rows keep the full file_path	TDLT2eFindCallersJsonOneDocumentTest.ControlRowsKeepFullFilePath	exe	check-for-check
+autotest__run_find_callers_json_one_document	ASSERT: --context keeps ONE document, rows carry context	TDLT2eFindCallersJsonOneDocumentTest.ContextKeepsOneDocument	exe	check-for-check
+autotest__run_find_callers_json_one_document	ASSERT: ONE total line for the whole answer	TDLT2eFindCallersJsonOneDocumentTest.TextOneTotalLine	exe	check-for-check
+autotest__run_find_callers_json_one_document	ASSERT: the total counts both stores	TDLT2eFindCallersJsonOneDocumentTest.TextTotalCountsBothStores	exe	check-for-check
+autotest__run_find_callers_json_one_document	empty answer exits 1 (documented: an EMPTY answer, not an error)	TDLT2eFindCallersJsonOneDocumentTest.EmptyAnswerExitsOne	exe	check-for-check
+autotest__run_find_callers_json_one_document	ASSERT: --json with no hit prints [] -- a document, not nothing	TDLT2eFindCallersJsonOneDocumentTest.EmptyJsonPrintsArray	exe	check-for-check
+autotest__run_find_callers_json_one_document	CONTROL: --resolved --json already printed [] -- the two paths now agree	TDLT2eFindCallersJsonOneDocumentTest.ControlResolvedJsonPrintsArray	exe	check-for-check

@@ -1,7 +1,7 @@
 unit DLT.T2e1.FindCallersJsonOneDocument;
 
 /// <summary>`query find-callers` over two --db stores answers with ONE JSON document (an array of both stores' callers, with --context rows carrying context) and ONE total line in text mode; an empty answer exits 1 and prints [] in --json.</summary>
-/// <remarks>Twin of testsautotest${s.runner}.ps1 (10 Checks -> 10 tests).  A stateful scenario runs once in SetupFixture; each test asserts one named outcome. Category t2e1.</remarks>
+/// <remarks>Twin of testsautotest${s.runner}.ps1 (12 Checks -> 12 tests).  A stateful scenario runs once in SetupFixture; each test asserts one named outcome. Category t2e1.</remarks>
 
 interface
 
@@ -22,6 +22,10 @@ type
     [SetupFixture] procedure SetupFixture;
     /// <summary>Frees the table and drops the scratch folder.</summary>
     [TearDownFixture] procedure TearDownFixture;
+    /// <summary>Precondition: index A exits 0.</summary>
+    [Test] procedure IndexAExitsZero;
+    /// <summary>Precondition: index B exits 0.</summary>
+    [Test] procedure IndexBExitsZero;
     /// <summary>Two --db, --json: exit 0 with callers.</summary>
     [Test] procedure TwoDbJsonExitsZero;
     /// <summary>ASSERT: stdout is ONE JSON document.</summary>
@@ -89,7 +93,8 @@ begin
     TT2e.Put(TPath.Combine(D, 'u' + T + '.pas'), 'unit u' + T + ';' + sLineBreak + 'interface' + sLineBreak + 'procedure Touch;' + sLineBreak + 'procedure Caller' + T + ';' + sLineBreak +
       'implementation' + sLineBreak + 'procedure Touch;' + sLineBreak + 'begin' + sLineBreak + 'end;' + sLineBreak + 'procedure Caller' + T + ';' + sLineBreak + 'begin' + sLineBreak +
       '  Touch;' + sLineBreak + 'end;' + sLineBreak + 'end.' + sLineBreak);
-    Assert.AreEqual(0, TT2e.Idx(D, if T = 'A' then DbA else DbB).ExitCode, 'precondition: index ' + T);
+    var Ix: TDLRunResult:= TT2e.Idx(D, if T = 'A' then DbA else DbB);
+    FO.Rec('Index' + T + 'ExitsZero', Ix.ExitCode = 0, 'exit=' + IntToStr(Ix.ExitCode));
   end;
   var R: TDLRunResult:= TT2e.Eng(['query', 'find-callers', '--name', 'Touch', '--json', '--db', DbA, '--db', DbB], FWork);
   FO.Rec('TwoDbJsonExitsZero', R.ExitCode = 0, 'exit=' + IntToStr(R.ExitCode));
@@ -140,6 +145,16 @@ procedure TDLT2eFindCallersJsonOneDocumentTest.TearDownFixture;
 begin
   FO.Free;
   TDLWorkDir.Drop(FWork);
+end;
+
+procedure TDLT2eFindCallersJsonOneDocumentTest.IndexAExitsZero;
+begin
+  FO.Expect('IndexAExitsZero');
+end;
+
+procedure TDLT2eFindCallersJsonOneDocumentTest.IndexBExitsZero;
+begin
+  FO.Expect('IndexBExitsZero');
 end;
 
 procedure TDLT2eFindCallersJsonOneDocumentTest.TwoDbJsonExitsZero;

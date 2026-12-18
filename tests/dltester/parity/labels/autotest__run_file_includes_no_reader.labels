@@ -1,0 +1,6 @@
+R1 ISymbolStore declares no GetFileIncludes	static+runtime	1	
+R2 TSQLiteSymbolStore has no GetFileIncludes	static+runtime	1	
+K1 file_includes table still created	static+runtime	1	
+K2 file_includes still written	static+runtime	1	
+K3 Schema.pas names GetIncludeSites as the file_includes reader, not "no engine reader"	static+runtime	1	
+K4 index still fills file_includes	static+runtime	1	

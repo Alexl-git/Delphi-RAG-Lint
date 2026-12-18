@@ -6,7 +6,7 @@ run_dpr_own_calls.ps1 -> DLT.T2e1.DprOwnCalls
 run_dpr_uses_ignores_comments.ps1 -> DLT.T2e1.DprUsesIgnoresComments
 run_ex3_lint_uses_include.ps1 -> DLT.T2e1.Ex3LintUsesInclude
 run_ex3_project_facts.ps1 -> DLT.T2e1.Ex3ProjectFacts
-run_file_includes_no_reader.ps1 -> DLT.T2e1.FileIncludesNoReader
+run_file_includes_no_reader.ps1 -> DLT.T2e1.FileIncludesNoReader DELETED 1.70 TESTCONVAU (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 1 of 6)
 run_exports_clause_refs.ps1 -> DLT.T2e1.ExportsClauseRefs
 run_extractor_multi_name_fields.ps1 -> DLT.T2e1.ExtractorMultiNameFields
 run_heavy_init_long_receiver.ps1 -> DLT.T2e1.HeavyInitLongReceiver DELETED 1.70 TESTCONVAV (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 5)
@@ -21,10 +21,10 @@ run_ex3_project_facts.ps1 -> DLT.T2e1.Ex3ProjectFacts DELETED 1.70 TESTCONVAR (e
 run_exports_clause_refs.ps1 -> DLT.T2e1.ExportsClauseRefs DELETED 1.70 TESTCONVAR (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 6 of 7)
 run_extractor_multi_name_fields.ps1 -> DLT.T2e1.ExtractorMultiNameFields DELETED 1.70 TESTCONVAR (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 16 of 16)
 run_heavy_init_long_receiver.ps1 -> DLT.T2e1.HeavyInitLongReceiver
-run_find_callers_json_one_document.ps1 -> DLT.T2e1.FindCallersJsonOneDocument
-run_find_callers_no_duplicate_sites.ps1 -> DLT.T2e1.FindCallersNoDuplicateSites
-run_function_result_own_name_method.ps1 -> DLT.T2e1.FunctionResultOwnNameMethod
-run_function_result_while_true_exit.ps1 -> DLT.T2e1.FunctionResultWhileTrueExit
+run_find_callers_json_one_document.ps1 -> DLT.T2e1.FindCallersJsonOneDocument DELETED 1.70 TESTCONVAU (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 11 of 12)
+run_find_callers_no_duplicate_sites.ps1 -> DLT.T2e1.FindCallersNoDuplicateSites DELETED 1.70 TESTCONVAU (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 7)
+run_function_result_own_name_method.ps1 -> DLT.T2e1.FunctionResultOwnNameMethod DELETED 1.70 TESTCONVAU (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 2 of 6)
+run_function_result_while_true_exit.ps1 -> DLT.T2e1.FunctionResultWhileTrueExit DELETED 1.70 TESTCONVAU (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 7)
 
 SKIPPED
 run_flow_inline_vardef_not_a_read.ps1 -- needs compiler (dcc) -- deferred 1.67

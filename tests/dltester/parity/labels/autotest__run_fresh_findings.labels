@@ -1,0 +1,9 @@
+files.last_compiled_unix column exists	static+runtime	1	
+store-freshness self-test OK	static+runtime	1	
+refresh-findings exits 0/1 (ran)	static+runtime	1	
+refresh-findings JSON has a mode field	static+runtime	1	
+compile ran and produced a finding (dcc64 reachable)	static+runtime	1	
+H2219 stored for the unused private method	static+runtime	1	
+refresh-findings second run is a noop (nothing stale)	static+runtime	1	
+1 stale -> incremental mode	static+runtime	1	
+0 stale after incremental -> noop mode	static+runtime	1	
