@@ -1267,12 +1267,19 @@ begin
       // `constructor`, and for a parameterless constructor the indexed
       // Signature is '' so EffectiveSignature falls back to the declaration
       // line, which reads `constructor Create;`.
+      //
+      // 1.70.1 DOCFIX: the same checker/writer disagreement for the signature-less
+      // `external` completion clause (`function InitializeAcl; external ...`). It has
+      // no result type of its own (Facts.ReturnType is ''), so the writer emits no
+      // <returns>; its contract lives on the full declaration just before it. The
+      // checker agrees instead of the writer copying the declaration's result type
+      // onto a second block (IsExternalCompletionClause).
       IsCtor   := SignatureIsConstructor(Sig);
-      HasReturn:= not IsCtor
-                  and ((Facts.ReturnType <> '')
-                       or (RetType <> '')
-                       or SignatureHasReturn(Sig)
-                       or (ASym.Kind = skFunction));
+      HasReturn:= (Facts.ReturnType <> '')
+                  or (RetType <> '')
+                  or SignatureHasReturn(Sig)
+                  or (ASym.Kind = skFunction);
+      HasReturn:= HasReturn and not IsCtor and not IsExternalCompletionClause(ASym);
 
       // --- 1. ddParamRenamedOrRemoved: a documented <param> not in the sig. ----
       for DP in ADoc.Params do

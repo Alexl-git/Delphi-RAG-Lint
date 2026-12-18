@@ -32,7 +32,9 @@
   green light for an empty suite -- which is precisely the failure mode that let
   the .bat suite rot invisibly in the first place.
 
-  Usage: pwsh -File tests/run_doctests_v021.ps1 [-Exe <path>]
+  Usage: pwsh -File tests/run_doctests_v021.ps1 [-Exe <path>]   (default: DRAGLINT_EXE, else this tree's engine)
+  The engine reaches every fixture through EXE, the compiled T27 LSP client included (it used to
+  spawn ..\..\third_party\dll-win64\drag-lint.exe, which a worktree does not have).
 #>
 [CmdletBinding()]
 param(
@@ -42,7 +44,7 @@ param(
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
-if (-not $Exe) { $Exe = "$PSScriptRoot\..\third_party\dll-win64\drag-lint.exe" }
+if (-not $Exe) { $Exe = & "$PSScriptRoot\autotest\lib\RunnerDefaultExe.ps1" }   # 1.70.1 DOCFIX: DRAGLINT_EXE, this tree's dll-win64, else its own Debug build (as the other runners)
 $ErrorActionPreference = 'Stop'
 $script:Failed = $false
 function Check($n, $ok, $d = '') {
