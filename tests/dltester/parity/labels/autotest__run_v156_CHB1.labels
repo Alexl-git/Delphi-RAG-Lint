@@ -1,0 +1,14 @@
+RED <*> refused as unknown question	static	1	SKIP-ARM not printed in the seed run
+class-diagram exits 0	static+runtime	1	
+class-diagram: 3 classes	static+runtime	1	
+class-diagram: 1 ancestor edge	static+runtime	1	
+class-diagram: 2 field-type edges	static+runtime	1	
+class-diagram: 0 descendant edges	static+runtime	1	
+PC-1 variant with a third field-type class: FieldEdges=3, Classes=4	static+runtime	1	
+class-diagram TBase: 1 descendant edge, 0 field edges	static+runtime	1	
+PC-3 unknown class is refused	static+runtime	1	
+sequence exits 0	static+runtime	1	
+sequence: call order equals the refs order (<*>)	static+runtime	1	
+PC-2 the order comparer rejects the reversed refs order	static+runtime	1	
+sequence: Calls matches refs count	static+runtime	1	
+sequence: unknown routine refused	static+runtime	1	

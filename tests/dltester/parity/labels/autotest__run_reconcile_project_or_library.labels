@@ -1,0 +1,26 @@
+1a --json parses	static+runtime	1	
+1b uOwn is MISSING, owner=project, suggestedFix=project	static+runtime	1	
+1c VendorUnit is MISSING, owner=third-party, suggestedFix=library	static+runtime	1	
+1d VendorUnit carries the folder the library fix would add	static+runtime	1	
+1e LibUnit is NOT reported (its folder is a manifest library include)	static+runtime	1	
+1f control: WITHOUT the include, LibUnit IS reported as third-party	static+runtime	1	
+2a the VendorUnit line is marked third-party -> library	static+runtime	1	
+2b the uOwn line is marked project unit	static+runtime	1	
+2c the report prints the library fix command for the third-party units	static+runtime	1	
+2d the report prints the default fix command for the project units	static+runtime	1	
+3 --to <bogus> exits 2	static+runtime	1	
+4a exit 0 and applied=true	static+runtime	1	
+4b the vendor folder is now in the Library section include	static+runtime	1	
+4c the existing include and the unmodelled _comment survived	static+runtime	1	
+4d a .bak of the manifest was taken and is named in backups	static+runtime	1	
+4e edited names the manifest	static+runtime	1	
+4f the project files were NOT touched	static+runtime	1	
+4g rescan: VendorUnit is no longer reported, uOwn still is	static+runtime	1	
+5a --apply (no --to) adds uOwn to the .dpr	static+runtime	1	
+5b and to the .dproj	static+runtime	1	
+6a lint --project reports VendorUnit	static+runtime	1	
+6b and LibUnit (no include in this manifest)	static+runtime	1	
+6c and NOT uOwn (ours: that is unit-not-in-dpr's job)	static+runtime	1	
+6d lint-all reports the same third-party units	static+runtime	1	
+6e the finding names the library fix command	static+runtime	1	
+7 a library include adds exactly one library root to the plan	static+runtime	1	

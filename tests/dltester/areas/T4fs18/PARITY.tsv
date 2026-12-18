@@ -348,3 +348,17 @@ autotest__run_v156_G51	PC-2 the score comparer rejects the table with one score 
 autotest__run_v156_G51	PC-1 Branchy at 100% leaves rank 1, scores its cc (6.000); Middling is rank 1	TDLT4fs18V156G51Test.T1S18G51Check	exe	check-for-check
 autotest__run_v156_G51	PC-3 no import: CoverageImported=false, WithCoverage=0, Middling scores 20.000	TDLT4fs18V156G51Test.T1S18G51Check	exe	check-for-check
 autotest__run_v156_G51	PC-4 a file that is no coverage report is refused (exit 2) and writes no sidecar	TDLT4fs18V156G51Test.T1S18G51Check	exe	check-for-check
+autotest__run_v156_G47	architecture-delta exits 0	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	units: 1 added (F), 1 removed (E)	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	edges: 2 added, 2 removed, 2 unchanged	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	cycles: 1 introduced, 0 resolved	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	PC-3 added edge green	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	PC-3 removed edge red dashed	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	PC-3 an unchanged edge grey	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	PC-3 cycle member outlined thick red	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	PC-3 unit F (added) green fill, unit E (removed) red fill	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	PC-1 swapped: units +1/-1 swap, no new cycle, 1 resolved	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	PC-2 no closing edge: 0 cycles introduced, 1 edge added (F->A)	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	PC-4 --cap 2: 2 units drawn, the rest hidden, the label says so	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	PC-4 no counterpart db: refused, says what is missing	TDLT4fs18V156G47Test.T1S18G47Check	exe	check-for-check
+autotest__run_v156_G47	RED architecture-delta refused as unknown question	TDLT4fs18V156G47Test.T1S18G47Check	exe	skip-arm

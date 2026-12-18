@@ -1,0 +1,7 @@
+autotest__run_v156_RF1	scratch index built	TDLT2m1Rf1Test.M1Rf1Check	exe	check-for-check
+autotest__run_v156_RF1	POSITIVE: TPlain (a real duplicate) still fires and says identical	TDLT2m1Rf1Test.M1Rf1Check	exe	check-for-check
+autotest__run_v156_RF1	TLeafDiff itself says DECLARATIONS DIFFER	TDLT2m1Rf1Test.M1Rf1Check	exe	check-for-check
+autotest__run_v156_RF1	THoldDiff (equal text, named leaf differs) still fires and says DECLARATIONS DIFFER	TDLT2m1Rf1Test.M1Rf1Check	exe	check-for-check
+autotest__run_v156_RF1	THoldSame (named leaf identical) fires and says identical, not NOT compared	TDLT2m1Rf1Test.M1Rf1Check	exe	check-for-check
+autotest__run_v156_RF1	THoldGone (named type no project unit declares) is identical since v161 NITS	TDLT2m1Rf1Test.M1Rf1Check	exe	check-for-check
+autotest__run_v156_RF1	TRecHold (record bodies equal) is identical since 1.69 EXT-FP	TDLT2m1Rf1Test.M1Rf1Check	exe	check-for-check

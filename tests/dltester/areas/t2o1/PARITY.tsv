@@ -46,3 +46,19 @@ autotest__run_v160_SITE_site	BIG A1 page count = indexed units + classes / inter
 autotest__run_v160_SITE_site	BIG A1 0 dead internal links	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check-for-check
 autotest__run_v160_SITE_site	BIG A1 offline	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check-for-check
 autotest__run_v160_SITE_site	BIG A3 byte-identical second run	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check-for-check
+autotest__run_v161_FR2FIELDS	F1 lookup: LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS	TDLT2o1Fr2fieldsTest.O1Fr2fieldsCheck	exe	check-for-check
+autotest__run_v161_FR2FIELDS	F2 calc: FIELD_PROPS without DisplayLabel and OnGetText	TDLT2o1Fr2fieldsTest.O1Fr2fieldsCheck	exe	check-for-check
+autotest__run_v161_FR2FIELDS	F3 aggregate: FIELD_PROPS lines, Expression stays in CALC_BODY	TDLT2o1Fr2fieldsTest.O1Fr2fieldsCheck	exe	check-for-check
+autotest__run_v161_FR2FIELDS	F4 a data field: FIELD_PROPS = its other stated lines (1.67 TT-1 part B), LOOKUP_* only on the lookup	TDLT2o1Fr2fieldsTest.O1Fr2fieldsCheck	exe	check-for-check
+autotest__run_v161_FR2FIELDS	F5 apply; a second read has no change; the backup holds the cells	TDLT2o1Fr2fieldsTest.O1Fr2fieldsCheck	exe	check-for-check
+autotest__run_v161_FR2FIELDS	F6 LookupCache False: update LOOKUP_CACHE 1 -> 0, checked	TDLT2o1Fr2fieldsTest.O1Fr2fieldsCheck	exe	check-for-check
+autotest__run_v161_FR2FIELDS	F7a the fixture repository is schema 6	TDLT2o1Fr2fieldsTest.O1Fr2fieldsCheck	exe	check-for-check
+autotest__run_v161_FR2FIELDS	F7b schema 6: read-dfm applies, one warning, no schema-7 cell	TDLT2o1Fr2fieldsTest.O1Fr2fieldsCheck	exe	check-for-check
+autotest__run_v161_FR2FIELDS	W1 the lookup is wired to the stored dataset (two datasets read UNITS)	TDLT2o1Fr2fieldsTest.O1Fr2fieldsCheck	exe	check-for-check
+autotest__run_v161_FR2FIELDS	W2 lookup block: LookupDataSet, LookupCache, ReadOnly, Tag	TDLT2o1Fr2fieldsTest.O1Fr2fieldsCheck	exe	check-for-check
+autotest__run_v161_FR2FIELDS	W3 calc block: ProviderFlags and Tag	TDLT2o1Fr2fieldsTest.O1Fr2fieldsCheck	exe	check-for-check
+autotest__run_v161_FR2FIELDS	W4 aggregate block: GroupingLevel, IndexName, Active; Visible once	TDLT2o1Fr2fieldsTest.O1Fr2fieldsCheck	exe	check-for-check
+autotest__run_v161_FR2FIELDS	W5 round trip: no change of a non-data row of ITEMS	TDLT2o1Fr2fieldsTest.O1Fr2fieldsCheck	exe	check-for-check
+autotest__run_v161_FR2FIELDS	W6a the edited repository holds the unknown line	TDLT2o1Fr2fieldsTest.O1Fr2fieldsCheck	exe	check-for-check
+autotest__run_v161_FR2FIELDS	W6b negative: an unknown FIELD_PROPS line is not written, warned; the field and its other lines are	TDLT2o1Fr2fieldsTest.O1Fr2fieldsCheck	exe	check-for-check
+autotest__run_v161_FR2FIELDS	W7 positive control: a stored dataset not in the form leaves the 1.60 rule, named	TDLT2o1Fr2fieldsTest.O1Fr2fieldsCheck	exe	check-for-check

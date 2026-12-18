@@ -802,3 +802,12 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_v156_G47	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_RF1	e8ec05f98	PASS	PASS	exe
+autotest__run_v161_FR2FIELDS	e8ec05f98	PASS	PASS	exe
+autotest__run_v167_IGNORE_UTF8	e8ec05f98	PASS	PASS	exe
+autotest__run_v167_decide	e8ec05f98	PASS	PASS	exe
+autotest__run_overview	e8ec05f98	PASS	PASS	exe
+autotest__run_v1511_ENC_bom_invalid_byte	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_CHB1	e8ec05f98	PASS	PASS	exe
+autotest__run_reconcile_project_or_library	e8ec05f98	PASS	PASS	exe

@@ -1,0 +1,16 @@
+F1 lookup: LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS	static+runtime	1	
+F2 calc: FIELD_PROPS without DisplayLabel and OnGetText	static+runtime	1	
+F3 aggregate: FIELD_PROPS lines, Expression stays in CALC_BODY	static+runtime	1	
+F4 a data field: FIELD_PROPS = its other stated lines (1.67 TT-1 part B), LOOKUP_* only on the lookup	static+runtime	1	
+F5 apply; a second read has no change; the backup holds the cells	static+runtime	1	
+F6 LookupCache False: update LOOKUP_CACHE 1 -> 0, checked	static+runtime	1	
+F7a the fixture repository is schema 6	static+runtime	1	
+F7b schema 6: read-dfm applies, one warning, no schema-7 cell	static+runtime	1	
+W1 the lookup is wired to the stored dataset (two datasets read UNITS)	static+runtime	1	
+W2 lookup block: LookupDataSet, LookupCache, ReadOnly, Tag	static+runtime	1	
+W3 calc block: ProviderFlags and Tag	static+runtime	1	
+W4 aggregate block: GroupingLevel, IndexName, Active; Visible once	static+runtime	1	
+W5 round trip: no change of a non-data row of ITEMS	static+runtime	1	
+W6a the edited repository holds the unknown line	static+runtime	1	
+W6b negative: an unknown FIELD_PROPS line is not written, warned; the field and its other lines are	static+runtime	1	
+W7 positive control: a stored dataset not in the form leaves the 1.60 rule, named	static+runtime	1	

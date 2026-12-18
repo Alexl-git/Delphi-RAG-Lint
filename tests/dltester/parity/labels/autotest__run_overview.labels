@@ -1,0 +1,12 @@
+V both fixture indexes were built	static+runtime	1	
+T1 six section headers in the fixed order	static+runtime	1	
+T2 --json has exactly the six section keys, in order	static+runtime	1	
+T3 layers: uLeaf < uMid < uTop	static+runtime	1	
+T3b the cycle is in the cyclic row, after the layered units	static+runtime	1	
+T4 forms lists TForm1 / Form1	static+runtime	1	
+T4b entrypoints list the dfm click handler and an initialization	static+runtime	1	
+T5 --max-rows 2 text says "omitted by cap 2; rerun with --max-rows", exit unchanged	static+runtime	1	
+T5b --max-rows 2 JSON: counts.cap=2, omitted>0, rows<=2	static+runtime	1	
+T6 default output under 4000 tokens	static+runtime	1	
+P1 CONTROL --max-rows 500: no omitted line, every omitted is 0	static+runtime	1	
+P2 CONTROL empty project prints all six headers, forms/fanin/entrypoints = 0	static+runtime	1	

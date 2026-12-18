@@ -1,0 +1,67 @@
+autotest__run_v167_IGNORE_UTF8	P1 control: no ignore file -> the unit under the non-ASCII folder IS indexed	TDLT170pIgnoreUtf8Test.P1IgnoreUtf8Check	exe	check-for-check
+autotest__run_v167_IGNORE_UTF8	U1 UTF-8 .gitignore without BOM ignores the non-ASCII folder	TDLT170pIgnoreUtf8Test.P1IgnoreUtf8Check	exe	check-for-check
+autotest__run_v167_IGNORE_UTF8	U2 UTF-8 .gitignore with BOM ignores the non-ASCII folder	TDLT170pIgnoreUtf8Test.P1IgnoreUtf8Check	exe	check-for-check
+autotest__run_v167_IGNORE_UTF8	U3 Windows-1252 .gitignore (invalid UTF-8) falls back to ANSI and ignores it	TDLT170pIgnoreUtf8Test.P1IgnoreUtf8Check	exe	check-for-check
+autotest__run_v167_decide	D1 public-writable-field default OFF	TDLT170pDecide167Test.P2Decide167Check	exe	check-for-check
+autotest__run_v167_decide	D1 default run: exactly 2 findings (one per field, public-field only)	TDLT170pDecide167Test.P2Decide167Check	exe	check-for-check
+autotest__run_v167_decide	D1 no public-writable-field in the default run	TDLT170pDecide167Test.P2Decide167Check	exe	check-for-check
+autotest__run_v167_decide	D1 Writable field: writable wording	TDLT170pDecide167Test.P2Decide167Check	exe	check-for-check
+autotest__run_v167_decide	D1 control: facaded field keeps the non-writable wording	TDLT170pDecide167Test.P2Decide167Check	exe	check-for-check
+autotest__run_v167_decide	D1 --rule public-writable-field still runs	TDLT170pDecide167Test.P2Decide167Check	exe	check-for-check
+autotest__run_v167_decide	D2 hand-written local FText: TField fires local-field-prefix	TDLT170pDecide167Test.P2Decide167Check	exe	check-for-check
+autotest__run_v167_decide	D2 control: IDE published field qryItemsNAME draws nothing	TDLT170pDecide167Test.P2Decide167Check	exe	check-for-check
+autotest__run_overview	V both fixture indexes were built	TDLT170pOverviewTest.P3OverviewCheck	exe	check-for-check
+autotest__run_overview	T1 six section headers in the fixed order	TDLT170pOverviewTest.P3OverviewCheck	exe	check-for-check
+autotest__run_overview	T2 --json has exactly the six section keys, in order	TDLT170pOverviewTest.P3OverviewCheck	exe	check-for-check
+autotest__run_overview	T3 layers: uLeaf < uMid < uTop	TDLT170pOverviewTest.P3OverviewCheck	exe	check-for-check
+autotest__run_overview	T3b the cycle is in the cyclic row, after the layered units	TDLT170pOverviewTest.P3OverviewCheck	exe	check-for-check
+autotest__run_overview	T4 forms lists TForm1 / Form1	TDLT170pOverviewTest.P3OverviewCheck	exe	check-for-check
+autotest__run_overview	T4b entrypoints list the dfm click handler and an initialization	TDLT170pOverviewTest.P3OverviewCheck	exe	check-for-check
+autotest__run_overview	T5 --max-rows 2 text says "omitted by cap 2; rerun with --max-rows", exit unchanged	TDLT170pOverviewTest.P3OverviewCheck	exe	check-for-check
+autotest__run_overview	T5b --max-rows 2 JSON: counts.cap=2, omitted>0, rows<=2	TDLT170pOverviewTest.P3OverviewCheck	exe	check-for-check
+autotest__run_overview	T6 default output under 4000 tokens	TDLT170pOverviewTest.P3OverviewCheck	exe	check-for-check
+autotest__run_overview	P1 CONTROL --max-rows 500: no omitted line, every omitted is 0	TDLT170pOverviewTest.P3OverviewCheck	exe	check-for-check
+autotest__run_overview	P2 CONTROL empty project prints all six headers, forms/fanin/entrypoints = 0	TDLT170pOverviewTest.P3OverviewCheck	exe	check-for-check
+autotest__run_v1511_ENC_bom_invalid_byte	no FATAL / EEncodingError (fatal shape)	TDLT170pEncBomInvalidByteTest.P5EncBomCheck	exe	check-for-check
+autotest__run_v1511_ENC_bom_invalid_byte	control: the fatal shape is detected, the NOTE shape is not	TDLT170pEncBomInvalidByteTest.P5EncBomCheck	exe	check-for-check
+autotest__run_v1511_ENC_bom_invalid_byte	exit code 0 or 1	TDLT170pEncBomInvalidByteTest.P5EncBomCheck	exe	check-for-check
+autotest__run_v156_CHB1	class-diagram exits 0	TDLT170pChb1Test.P4Chb1Check	exe	check-for-check
+autotest__run_v156_CHB1	class-diagram: 3 classes	TDLT170pChb1Test.P4Chb1Check	exe	check-for-check
+autotest__run_v156_CHB1	class-diagram: 1 ancestor edge	TDLT170pChb1Test.P4Chb1Check	exe	check-for-check
+autotest__run_v156_CHB1	class-diagram: 2 field-type edges	TDLT170pChb1Test.P4Chb1Check	exe	check-for-check
+autotest__run_v156_CHB1	class-diagram: 0 descendant edges	TDLT170pChb1Test.P4Chb1Check	exe	check-for-check
+autotest__run_v156_CHB1	PC-1 variant with a third field-type class: FieldEdges=3, Classes=4	TDLT170pChb1Test.P4Chb1Check	exe	check-for-check
+autotest__run_v156_CHB1	class-diagram TBase: 1 descendant edge, 0 field edges	TDLT170pChb1Test.P4Chb1Check	exe	check-for-check
+autotest__run_v156_CHB1	PC-3 unknown class is refused	TDLT170pChb1Test.P4Chb1Check	exe	check-for-check
+autotest__run_v156_CHB1	sequence exits 0	TDLT170pChb1Test.P4Chb1Check	exe	check-for-check
+autotest__run_v156_CHB1	sequence: call order equals the refs order (<*>)	TDLT170pChb1Test.P4Chb1Check	exe	check-for-check
+autotest__run_v156_CHB1	PC-2 the order comparer rejects the reversed refs order	TDLT170pChb1Test.P4Chb1Check	exe	check-for-check
+autotest__run_v156_CHB1	sequence: Calls matches refs count	TDLT170pChb1Test.P4Chb1Check	exe	check-for-check
+autotest__run_v156_CHB1	sequence: unknown routine refused	TDLT170pChb1Test.P4Chb1Check	exe	check-for-check
+autotest__run_v156_CHB1	RED <*> refused as unknown question	TDLT170pChb1Test.P4Chb1Check	exe	skip-arm
+autotest__run_reconcile_project_or_library	1a --json parses	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	1b uOwn is MISSING, owner=project, suggestedFix=project	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	1c VendorUnit is MISSING, owner=third-party, suggestedFix=library	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	1d VendorUnit carries the folder the library fix would add	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	1e LibUnit is NOT reported (its folder is a manifest library include)	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	1f control: WITHOUT the include, LibUnit IS reported as third-party	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	2a the VendorUnit line is marked third-party -> library	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	2b the uOwn line is marked project unit	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	2c the report prints the library fix command for the third-party units	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	2d the report prints the default fix command for the project units	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	3 --to <bogus> exits 2	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	4a exit 0 and applied=true	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	4b the vendor folder is now in the Library section include	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	4c the existing include and the unmodelled _comment survived	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	4d a .bak of the manifest was taken and is named in backups	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	4e edited names the manifest	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	4f the project files were NOT touched	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	4g rescan: VendorUnit is no longer reported, uOwn still is	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	5a --apply (no --to) adds uOwn to the .dpr	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	5b and to the .dproj	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	6a lint --project reports VendorUnit	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	6b and LibUnit (no include in this manifest)	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	6c and NOT uOwn (ours: that is unit-not-in-dpr's job)	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	6d lint-all reports the same third-party units	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	6e the finding names the library fix command	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
+autotest__run_reconcile_project_or_library	7 a library include adds exactly one library root to the plan	TDLT170pReconcileOwnLibTest.P6ReconcileCheck	exe	check-for-check
