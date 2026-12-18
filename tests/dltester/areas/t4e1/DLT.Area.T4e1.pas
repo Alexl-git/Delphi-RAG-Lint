@@ -32,6 +32,7 @@ uses
   DLT.T4e1.V161Frame2Schema,
   DLT.T4e1.V162Gridprop,
   DLT.T4e1.V163RgModelFacts8,
-  DLT.T4e1.V163RgModelSchema8;
+  DLT.T4e1.V163RgModelSchema8,
+  DLT.T4e1.V163RevmiscCyclefixSelf;
 
 end.

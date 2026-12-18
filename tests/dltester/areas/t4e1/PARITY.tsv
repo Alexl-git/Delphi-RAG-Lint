@@ -1,0 +1,7 @@
+autotest__run_v163_REVMISC_cyclefix_self	setup: demo indexed	TDLT4e1V163RevmiscCyclefixSelfTest.T1RevmiscCheck	exe	check-for-check
+autotest__run_v163_REVMISC_cyclefix_self	C1 control: from the engine folder the dry run is exit 0 (the project builds)	TDLT4e1V163RevmiscCyclefixSelfTest.T1RevmiscCheck	exe	check-for-check
+autotest__run_v163_REVMISC_cyclefix_self	C1 control: no self-output hint	TDLT4e1V163RevmiscCyclefixSelfTest.T1RevmiscCheck	exe	check-for-check
+autotest__run_v163_REVMISC_cyclefix_self	S1 exit 1, refused dirty-baseline (F2039 on the running exe)	TDLT4e1V163RevmiscCyclefixSelfTest.T1RevmiscCheck	exe	check-for-check
+autotest__run_v163_REVMISC_cyclefix_self	S1 the refusal names the cause: the output file is the drag-lint running this check	TDLT4e1V163RevmiscCyclefixSelfTest.T1RevmiscCheck	exe	check-for-check
+autotest__run_v163_REVMISC_cyclefix_self	S1 ... and says what to do (run from a copy)	TDLT4e1V163RevmiscCyclefixSelfTest.T1RevmiscCheck	exe	check-for-check
+autotest__run_v163_REVMISC_cyclefix_self	S2 no source file written	TDLT4e1V163RevmiscCyclefixSelfTest.T1RevmiscCheck	exe	check-for-check

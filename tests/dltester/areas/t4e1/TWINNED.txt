@@ -23,3 +23,4 @@ run_fieldrepo_alter.ps1	DLT.T4e1.FieldrepoAlter	5
 run_v163_RG_MODEL_facts8.ps1	DLT.T4e1.V163RgModelFacts8	5
 run_fieldrepo_regen_proc.ps1	DLT.T4e1.FieldrepoRegenProc	5
 run_fieldrepo_regen_verify.ps1	DLT.T4e1.FieldrepoRegenVerify	5
+run_v163_REVMISC_cyclefix_self.ps1	DLT.T4e1.V163RevmiscCyclefixSelf	7 DELETED 1.70 TESTCONVCC (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 5 of 7)

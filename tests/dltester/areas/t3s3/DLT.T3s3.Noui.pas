@@ -62,6 +62,7 @@ end;
 
 procedure TDLT3s3NouiTest.SetupFixture;
 begin
+  // positive-control: form-no-ui-path
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t3s3noui');
   try
