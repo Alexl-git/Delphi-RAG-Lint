@@ -93,28 +93,28 @@ autotest__run_v156_CONI	I14b state unreadable, last_error set	TDLT4fS10V156ConiT
 autotest__run_v156_CONI	I15 missing: the note names the path, repository rows gone	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
 autotest__run_v156_CONI	I16 symbols / refs / call_edges are the same with and without a repository (control: I1 ran the step)	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
 autotest__run_v1521_INCR18	SANITY: the fixture base index holds call edges (an empty A/B proves nothing)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
-autotest__run_v1521_INCR18	*: the edit applies	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
-autotest__run_v1521_INCR18	*: run S took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
-autotest__run_v1521_INCR18	*: run W took the WHOLE-DB path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
-autotest__run_v1521_INCR18	*: run S re-derived a purity scope, run W every routine	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
-autotest__run_v1521_INCR18	*: scoped = whole-database resolve (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
-autotest__run_v1521_INCR18	*: scoped incremental = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
-autotest__run_v1521_INCR18	*: narrowing line '*'	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
-autotest__run_v1521_INCR18	*: POSITIVE CONTROL -- a files-only scope (test seam) took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
-autotest__run_v1521_INCR18	*: POSITIVE CONTROL -- a files-only scope shows diff rows	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	<*>: the edit applies	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	<*>: run S took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	<*>: run W took the WHOLE-DB path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	<*>: run S re-derived a purity scope, run W every routine	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	<*>: scoped = whole-database resolve (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	<*>: scoped incremental = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	<*>: narrowing line '*'	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	<*>: POSITIVE CONTROL -- a files-only scope (test seam) took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	<*>: POSITIVE CONTROL -- a files-only scope shows diff rows	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
 autotest__run_v1521_INCR18	PUR SANITY: the full index of the fixture ran purity over the whole database (no scope line)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
 autotest__run_v1521_INCR18	PUR SANITY: Far is effect-free and UsesGone is not, before any edit	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
-autotest__run_v1521_INCR18	*: run S resolved SCOPED	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
-autotest__run_v1521_INCR18	*: run S fell back to the whole database and said why	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
-autotest__run_v1521_INCR18	*: run S re-derived a purity scope	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
-autotest__run_v1521_INCR18	*: the scope is smaller than the database (* of *)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
-autotest__run_v1521_INCR18	*: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
-autotest__run_v1521_INCR18	*: scoped purity = whole purity (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
-autotest__run_v1521_INCR18	*: scoped purity = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
-autotest__run_v1521_INCR18	*: the verdict of *, two files away, moved to not-effect-free	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
-autotest__run_v1521_INCR18	*: POSITIVE CONTROL -- the seeds-only seam ran scoped	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
-autotest__run_v1521_INCR18	*: POSITIVE CONTROL -- a scope that does not follow callers shows diff rows	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
-autotest__run_v1521_INCR18	*: POSITIVE CONTROL -- * kept its stale effect-free verdict	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	<*>: run S resolved SCOPED	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	<*>: run S fell back to the whole database and said why	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	<*>: run S re-derived a purity scope	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	<*>: the scope is smaller than the database (* of *)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	<*>: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	<*>: scoped purity = whole purity (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	<*>: scoped purity = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	<*>: the verdict of *, two files away, moved to not-effect-free	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	<*>: POSITIVE CONTROL -- the seeds-only seam ran scoped	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	<*>: POSITIVE CONTROL -- a scope that does not follow callers shows diff rows	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	<*>: POSITIVE CONTROL -- * kept its stale effect-free verdict	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
 autotest__run_v1521_INCR18	CC: the base index ran the closure walk with the cache on and computed scans it can store	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
 autotest__run_v1521_INCR18	CC: the base closure holds uDx (include cc18on.inc defines D_ON) and not uExtra / uOpt / uIfX	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
 autotest__run_v1521_INCR18	CC: the unit whose IF asks another unit for a constant is not cacheable	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check

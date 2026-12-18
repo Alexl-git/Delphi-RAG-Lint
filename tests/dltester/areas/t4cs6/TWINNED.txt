@@ -13,14 +13,13 @@ run_v152_GH16.ps1 -> DLT.T4cs6.Gh16   (twin (6 tests, 1:1))   AGREE
 run_v152_GH17.ps1 -> DLT.T4cs6.Gh17   (twin (6 tests, 1:1))   AGREE
 run_v152_GH19.ps1 -> DLT.T4cs6.Gh19   (twin (5 tests, 1:1))   AGREE
 run_v152_Q15REN.ps1 -> DLT.T4cs6.Q15ren   (twin (10 tests, 1:1))   AGREE DELETED 1.70 TESTCONVBR (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 10)
-run_v152_USESAUD_parity.ps1 -> DLT.T4cs6.UsesaudParity   (twin (6 tests, 1:1; the optional -YadfDb real-DB arm is not in the default run and is not twinned: redesign = a scratch DB built by index from a lane fixture instead of a real project DB copy))   AGREE DELETED 1.70 TESTCONVBR (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 6)
+run_v152_USESAUD_parity.ps1 -> DLT.T4cs6.UsesaudParity   (twin (6 tests, 1:1; the optional -YadfDb real-DB arm is not in the default run and is left out of the twin: redesign = a scratch DB built by index from a lane fixture instead of a real project DB copy))   AGREE DELETED 1.70 TESTCONVBR (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 6)
 run_v152_GH14.ps1 -> DLT.T4cs6.Gh14   (twin (8 tests, 1:1))   AGREE DELETED 1.70 TESTCONVBQ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 8 of 8)
 run_v152_GH15.ps1 -> DLT.T4cs6.Gh15   (twin (6 tests, 1:1))   AGREE DELETED 1.70 TESTCONVBQ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 6)
 run_v152_GH16.ps1 -> DLT.T4cs6.Gh16   (twin (6 tests, 1:1))   AGREE DELETED 1.70 TESTCONVBQ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 6)
 run_v152_GH17.ps1 -> DLT.T4cs6.Gh17   (twin (6 tests, 1:1))   AGREE DELETED 1.70 TESTCONVBQ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 6 of 6)
 run_v152_GH19.ps1 -> DLT.T4cs6.Gh19   (twin (5 tests, 1:1))   AGREE DELETED 1.70 TESTCONVBQ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 5)
 run_v152_Q15REN.ps1 -> DLT.T4cs6.Q15ren   (twin (10 tests, 1:1))   AGREE
-run_v152_USESAUD_parity.ps1 -> DLT.T4cs6.UsesaudParity   (twin (6 tests, 1:1; the optional -YadfDb real-DB arm is not in the default run and is not twinned: redesign = a scratch DB built by index from a lane fixture instead of a real project DB copy))   AGREE
 run_v166_ORMT2_B.ps1 -> DLT.T4cs6.V166Ormt2B   (twin (17 tests, 1:1))   AGREE
 run_v166_RCE1.ps1 -> DLT.T4cs6.V166Rce1   (twin (27 tests, 1:1))   AGREE
 run_v166_RCE2.ps1 -> DLT.T4cs6.V166Rce2   (twin (31 tests, 1:1))   AGREE
