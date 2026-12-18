@@ -1,0 +1,73 @@
+autotest__run_check_init_roots	c1 roots-order chain C,B,A,D + program block, reliable (got 'CHAIN|RootsOrder.dpr|0||initialization of OrdC;initialization of OrdB;initialization of OrdA;initialization of OrdD;program block of RootsOrder.dpr')	TDLT2a3CheckInitRootsTest.C1RootsOrderChain	exe	check-for-check
+autotest__run_check_init_roots	c2 init-order-hazard: OrdB initializes after OrdC, as the chain says	TDLT2a3CheckInitRootsTest.C2BAfterC	exe	check-for-check
+autotest__run_check_init_roots	c2 init-order-hazard: OrdA initializes after OrdB, as the chain says	TDLT2a3CheckInitRootsTest.C2AAfterB	exe	check-for-check
+autotest__run_check_init_roots	c2 CONTROL: no hazard row for OrdD (rows: 2, OrdD: 0)	TDLT2a3CheckInitRootsTest.C2ControlNoRowForOrdD	exe	check-for-check
+autotest__run_check_init_roots	c3 roots-conditional chain is unreliable at CndX.pas (got 'CHAIN|RootsCond.dpr|1|CndX.pas:6|initialization of CndY;initialization of CndW;initialization of CndX;program block of RootsCond.dpr')	TDLT2a3CheckInitRootsTest.C3ConditionalChainUnreliable	exe	check-for-check
+autotest__run_check_init_roots	c4 CONTROL: no ordered root is escaped (roots: 11, escaped: )	TDLT2a3CheckInitRootsTest.C4ControlNoOrderedRootEscaped	exe	check-for-check
+autotest__run_check_init_roots	c5 EscForm.TEscMainForm.BtnGoClick -> dfm-event (got dfm-event)	TDLT2a3CheckInitRootsTest.EscapeClass	exe	check-for-check
+autotest__run_check_init_roots	c5 EscUnit.TEscPub.PubMethod -> published (got published)	TDLT2a3CheckInitRootsTest.EscapeClass	exe	check-for-check
+autotest__run_check_init_roots	c5 EscUnit.TEscMsg.WMNull -> message-handler (got message-handler)	TDLT2a3CheckInitRootsTest.EscapeClass	exe	check-for-check
+autotest__run_check_init_roots	c5 EscUnit.TEscJob.Run -> interface-method (got interface-method)	TDLT2a3CheckInitRootsTest.EscapeClass	exe	check-for-check
+autotest__run_check_init_roots	c5 EscUnit.EscAddrProc -> address-taken (got address-taken)	TDLT2a3CheckInitRootsTest.EscapeClass	exe	check-for-check
+autotest__run_check_init_roots	c5 EscUnit.TEscHolder.HandlerEvt -> address-taken (got address-taken)	TDLT2a3CheckInitRootsTest.EscapeClass	exe	check-for-check
+autotest__run_check_init_roots	c5 EscUnit.EscExported -> exported (got exported)	TDLT2a3CheckInitRootsTest.EscapeClass	exe	check-for-check
+autotest__run_check_init_roots	c5 EscUnit.TEscThread.Execute -> thread-execute (got thread-execute)	TDLT2a3CheckInitRootsTest.EscapeClass	exe	check-for-check
+autotest__run_check_init_roots	c5 EscUnit.TEscCls.CreateCls -> class-ctor-dtor (got class-ctor-dtor)	TDLT2a3CheckInitRootsTest.EscapeClass	exe	check-for-check
+autotest__run_check_init_roots	c5 EscUnit.EscOrphan -> zero-callers (got zero-callers)	TDLT2a3CheckInitRootsTest.EscapeClass	exe	check-for-check
+autotest__run_check_init_roots	c5 EscUnit.finalization -> finalization (got finalization)	TDLT2a3CheckInitRootsTest.EscapeClass	exe	check-for-check
+autotest__run_check_init_roots	c6 CONTROL EscUnit.EscPlain -> none (got none)	TDLT2a3CheckInitRootsTest.EscapeClass	exe	check-for-check
+autotest__run_check_init_roots	c6 CONTROL EscUnit.EscDriver -> none (got none)	TDLT2a3CheckInitRootsTest.EscapeClass	exe	check-for-check
+autotest__run_check_init_roots	c6 CONTROL EscUnit.TEscChild.DoIt -> none (got none)	TDLT2a3CheckInitRootsTest.EscapeClass	exe	check-for-check
+autotest__run_check_init_roots	c6 CONTROL EscUnit.TEscBase.DoIt -> none (got none)	TDLT2a3CheckInitRootsTest.EscapeClass	exe	check-for-check
+autotest__run_check_init_roots	c6 CONTROL EscUnit.EscValue -> none (got none)	TDLT2a3CheckInitRootsTest.EscapeClass	exe	check-for-check
+autotest__run_check_init_roots	c6 CONTROL EscUnit.TEscHolder.GetCount -> none (got none)	TDLT2a3CheckInitRootsTest.EscapeClass	exe	check-for-check
+autotest__run_check_init_roots	c7 EscUnit.NoSuchRoutine -> <missing> (got <missing>)	TDLT2a3CheckInitRootsTest.EscapeClass	exe	check-for-check
+autotest__run_check_init_surface	index exits 0	TDLT2a3CheckInitSurfaceTest.IndexExitsZero	exe	check-for-check
+autotest__run_check_init_surface	usage: <*> -> exit 2, stderr, empty stdout	TDLT2a3CheckInitSurfaceTest.UsageErrorExitsTwo	exe	check-for-check
+autotest__run_check_init_surface	usage: no --db and none resolves -> exit 2	TDLT2a3CheckInitSurfaceTest.UsageNoDbResolvesExitsTwo	exe	check-for-check
+autotest__run_check_init_surface	answer: exit is 0 or 1, never 2	TDLT2a3CheckInitSurfaceTest.AnswerExitIsZeroOrOne	exe	check-for-check
+autotest__run_check_init_surface	answer: stdout is one JSON document	TDLT2a3CheckInitSurfaceTest.AnswerIsJson	exe	check-for-check
+autotest__run_check_init_surface	answer: every top-level key of spec 2.1	TDLT2a3CheckInitSurfaceTest.AnswerHasEveryKey	exe	check-for-check
+autotest__run_check_init_surface	answer: verdict is one of the four literals	TDLT2a3CheckInitSurfaceTest.VerdictIsOneOfFour	exe	check-for-check
+autotest__run_check_init_surface	answer: exit agrees with the verdict (HB7)	TDLT2a3CheckInitSurfaceTest.ExitAgreesWithVerdict	exe	check-for-check
+autotest__run_check_init_surface	answer: target has qname/kind/file/line/type/zero_value	TDLT2a3CheckInitSurfaceTest.TargetHasKeys	exe	check-for-check
+autotest__run_check_init_surface	answer: target.qname echoes the question	TDLT2a3CheckInitSurfaceTest.TargetQnameEchoes	exe	check-for-check
+autotest__run_check_init_surface	answer: proven is a boolean	TDLT2a3CheckInitSurfaceTest.ProvenIsBoolean	exe	check-for-check
+autotest__run_check_init_surface	answer: scope is program|instance	TDLT2a3CheckInitSurfaceTest.ScopeIsProgramOrInstance	exe	check-for-check
+autotest__run_check_init_surface	answer: uses / writers / limits are arrays	TDLT2a3CheckInitSurfaceTest.UsesWritersLimitsAreArrays	exe	check-for-check
+autotest__run_check_init_surface	answer: roots has ordered[] + unordered	TDLT2a3CheckInitSurfaceTest.RootsShape	exe	check-for-check
+autotest__run_check_init_surface	answer: budget has routines/ms/exhausted	TDLT2a3CheckInitSurfaceTest.BudgetShape	exe	check-for-check
+autotest__run_check_init_surface	answer: MAY-BE-UNSET is never proven	TDLT2a3CheckInitSurfaceTest.MayBeUnsetNeverProven	exe	check-for-check
+autotest__run_check_init_surface	--at: answer is JSON, exit 0 or 1	TDLT2a3CheckInitSurfaceTest.AtAnswersJson	exe	check-for-check
+autotest__run_check_init_surface	--at: the judged use is file HbCfg.pas line 14 col 12	TDLT2a3CheckInitSurfaceTest.AtJudgedUse	exe	check-for-check
+autotest__run_check_init_surface	--at: every reason code is in the closed list	TDLT2a3CheckInitSurfaceTest.AtReasonCodesClosed	exe	check-for-check
+autotest__run_check_init_surface	--at file:line (no col) is accepted	TDLT2a3CheckInitSurfaceTest.AtLineOnlyAccepted	exe	check-for-check
+autotest__run_check_init_surface	--at alone names the target (exit 0 or 1)	TDLT2a3CheckInitSurfaceTest.AtAloneNamesTarget	exe	check-for-check
+autotest__run_check_init_surface	text: exit 0 or 1	TDLT2a3CheckInitSurfaceTest.TextExit	exe	check-for-check
+autotest__run_check_init_surface	text: has the verdict line	TDLT2a3CheckInitSurfaceTest.TextVerdictLine	exe	check-for-check
+autotest__run_check_init_surface	text: first line names the target	TDLT2a3CheckInitSurfaceTest.TextTargetLine	exe	check-for-check
+autotest__run_check_init_surface	text: has the limits line	TDLT2a3CheckInitSurfaceTest.TextLimitsLine	exe	check-for-check
+autotest__run_check_init_surface	text: no roots line without --explain	TDLT2a3CheckInitSurfaceTest.TextNoRootsWithoutExplain	exe	check-for-check
+autotest__run_check_init_surface	text --explain: adds the roots line	TDLT2a3CheckInitSurfaceTest.TextExplainAddsRoots	exe	check-for-check
+autotest__run_check_init_surface	--format json equals --json	TDLT2a3CheckInitSurfaceTest.FormatJsonEqualsJson	exe	check-for-check
+autotest__run_check_init_surface	control: key check fails on a document minus one key	TDLT2a3CheckInitSurfaceTest.ControlKeyCheckFailsMinusKey	exe	check-for-check
+autotest__run_check_init_surface	control: --at check fails on swapped line / col	TDLT2a3CheckInitSurfaceTest.ControlAtCheckFailsSwapped	exe	check-for-check
+autotest__run_check_init_surface	control: the closed list rejects an invented code	TDLT2a3CheckInitSurfaceTest.ControlClosedListRejectsInvented	exe	check-for-check
+autotest__run_circular_uses_detail	0. fixture indexed	TDLT2a3CircularUsesDetailTest.FixtureIndexed	exe	check-for-check
+autotest__run_circular_uses_detail	0b. a report was written	TDLT2a3CircularUsesDetailTest.ReportWritten	exe	check-for-check
+autotest__run_circular_uses_detail	1. CONTROL: a cycle is reported at all	TDLT2a3CircularUsesDetailTest.ControlCycleReported	exe	check-for-check
+autotest__run_circular_uses_detail	2. per-edge lines appear, with the uses SECTION named	TDLT2a3CircularUsesDetailTest.PerEdgeLinesNameSection	exe	check-for-check
+autotest__run_circular_uses_detail	3. the coupling SYMBOLS are named (the actual answer to "what do I move")	TDLT2a3CircularUsesDetailTest.CouplingSymbolsNamed	exe	check-for-check
+autotest__run_circular_uses_detail	4. the interface-edge cycle is marked BREAK HERE	TDLT2a3CircularUsesDetailTest.InterfaceEdgeBreakHere	exe	check-for-check
+autotest__run_circular_uses_detail	5. an implementation-only cycle says so, instead of naming a nonexistent interface edge	TDLT2a3CircularUsesDetailTest.ImplOnlyCycleSaysSo	exe	check-for-check
+autotest__run_circular_uses_detail	6. and it is NOT told to break an interface edge it does not have	TDLT2a3CircularUsesDetailTest.AdviceShapesNotMixed	exe	check-for-check
+autotest__run_circular_uses_detail	7. circular-uses still emits standard one-line findings	TDLT2a3CircularUsesDetailTest.StandardOneLineFindings	exe	check-for-check
+autotest__run_circular_uses_detail	8. no finding line carries the narrative indent (detail leaked into Message)	TDLT2a3CircularUsesDetailTest.NoDetailLeakedIntoFindings	exe	check-for-check
+autotest__run_circular_uses_message	a DOTTED, un-indexed library unit (Vendor.Phys.SQLite) creates NO edge -> no cycle	TDLT2a3CircularUsesMessageTest.DottedUnitCreatesNoEdge	exe	check-for-check
+autotest__run_circular_uses_message	CONTROL: a bare `uses SQLite` still resolves by stem -> the cycle IS reported	TDLT2a3CircularUsesMessageTest.BareUnitResolvesByStem	exe	check-for-check
+autotest__run_circular_uses_message	implementation-section cycle IS reported	TDLT2a3CircularUsesMessageTest.ImplCycleReported	exe	check-for-check
+autotest__run_circular_uses_message	interface-section cycle IS reported	TDLT2a3CircularUsesMessageTest.IntfCycleReported	exe	check-for-check
+autotest__run_circular_uses_message	impl cycle says it already routes through an implementation uses	TDLT2a3CircularUsesMessageTest.ImplSaysAlreadyRoutes	exe	check-for-check
+autotest__run_circular_uses_message	impl cycle does NOT repeat the advice already taken	TDLT2a3CircularUsesMessageTest.ImplDoesNotRepeatAdvice	exe	check-for-check
+autotest__run_circular_uses_message	interface-only cycle keeps the original advice	TDLT2a3CircularUsesMessageTest.IntfKeepsOriginalAdvice	exe	check-for-check
+autotest__run_circular_uses_message	interface-only cycle does NOT claim it already routes through implementation	TDLT2a3CircularUsesMessageTest.IntfDoesNotClaimImplementation	exe	check-for-check

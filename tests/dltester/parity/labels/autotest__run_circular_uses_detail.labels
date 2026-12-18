@@ -1,0 +1,10 @@
+0. fixture indexed	static+runtime	1	
+0b. a report was written	static+runtime	1	
+1. CONTROL: a cycle is reported at all	static+runtime	1	
+2. per-edge lines appear, with the uses SECTION named	static+runtime	1	
+3. the coupling SYMBOLS are named (the actual answer to "what do I move")	static+runtime	1	
+4. the interface-edge cycle is marked BREAK HERE	static+runtime	1	
+5. an implementation-only cycle says so, instead of naming a nonexistent interface edge	static+runtime	1	
+6. and it is NOT told to break an interface edge it does not have	static+runtime	1	
+7. circular-uses still emits standard one-line findings	static+runtime	1	
+8. no finding line carries the narrative indent (detail leaked into Message)	static+runtime	1	

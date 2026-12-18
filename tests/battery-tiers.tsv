@@ -157,17 +157,7 @@ tests/autotest/run_check_init_handlers.ps1	weekly	rule slow: 27.4 s >= 20 s	27.4
 tests/autotest/run_check_init_intra.ps1	release	default: fast (8.5 s)	8.5
 tests/autotest/run_check_init_memberwrite.ps1	release	default: fast (1.9 s)	1.9
 tests/autotest/run_check_init_receiver.ps1	weekly	rule slow: 22.7 s >= 20 s	22.7
-tests/autotest/run_check_init_roots.ps1	release	default: fast (16.9 s)	16.9
-tests/autotest/run_check_init_surface.ps1	release	default: fast (6.1 s)	6.1
 tests/autotest/run_check_init_verdicts.ps1	weekly	rule slow: 32.8 s >= 20 s	32.8
-tests/autotest/run_circular_uses_detail.ps1	release	default: fast (4.9 s)	4.9
-tests/autotest/run_circular_uses_message.ps1	release	default: fast (5.5 s)	5.5
-tests/autotest/run_class_method_flag.ps1	release	default: fast (3.8 s)	3.8
-tests/autotest/run_classref_kind.ps1	release	default: fast (3.0 s)	3.0
-tests/autotest/run_classref_type_use.ps1	release	default: fast (2.9 s)	2.9
-tests/autotest/run_cli_error_reason.ps1	release	default: fast (9.5 s)	9.5
-tests/autotest/run_cli_exit_unknown.ps1	release	default: fast (1.4 s)	1.4
-tests/autotest/run_cli_note_once_guard.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_cli_ux_1316.ps1	release	default: fast (8.2 s)	8.2
 tests/autotest/run_clone_anchor_stability.ps1	weekly	rule slow: 22.3 s >= 20 s	22.3
 tests/autotest/run_closure_mainsource.ps1	release	default: fast (12.8 s)	12.8

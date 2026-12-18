@@ -1,0 +1,3 @@
+note printed (positive control)	static+runtime	1	
+note printed exactly once	static+runtime	1	
+folder lint --project: note printed exactly once (RED pre-fix: one per file)	static+runtime	1	

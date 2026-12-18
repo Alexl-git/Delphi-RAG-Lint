@@ -1,0 +1,65 @@
+autotest__run_classref_kind	index exits 0	TDLT2a4ClassrefKindTest.IndexExitsZero	exe	check-for-check
+autotest__run_classref_kind	two TFormClass declarations indexed	TDLT2a4ClassrefKindTest.TwoDeclarations	exe	check-for-check
+autotest__run_classref_kind	<*> <*> kind=classref	TDLT2a4ClassrefKindTest.UnitKind	exe	check-for-check
+autotest__run_classref_kind	<*> signature 'class of TForm'	TDLT2a4ClassrefKindTest.UnitSignature	exe	check-for-check
+autotest__run_classref_kind	<*> heritage 'TForm'	TDLT2a4ClassrefKindTest.UnitHeritage	exe	check-for-check
+autotest__run_classref_kind	<*> CR-ANC one ordinal-0 ancestor TForm	TDLT2a4ClassrefKindTest.UnitAncestor	exe	check-for-check
+autotest__run_classref_kind	<*> <*> kind=classref	TDLT2a4ClassrefKindTest.NestedKind	exe	check-for-check
+autotest__run_classref_kind	<*> signature 'class of TForm'	TDLT2a4ClassrefKindTest.NestedSignature	exe	check-for-check
+autotest__run_classref_kind	<*> heritage 'TForm'	TDLT2a4ClassrefKindTest.NestedHeritage	exe	check-for-check
+autotest__run_classref_kind	<*> CR-ANC one ordinal-0 ancestor TForm	TDLT2a4ClassrefKindTest.NestedAncestor	exe	check-for-check
+autotest__run_classref_kind	CR-NOCLASS zero kind=class rows named TFormClass	TDLT2a4ClassrefKindTest.NoClassRows	exe	check-for-check
+autotest__run_classref_kind	NEG-<*> stays kind=class	TDLT2a4ClassrefKindTest.EFooStaysClass	exe	check-for-check
+autotest__run_classref_kind	NEG-<*> stays kind=class	TDLT2a4ClassrefKindTest.EBarStaysClass	exe	check-for-check
+autotest__run_classref_type_use	index exits 0	TDLT2a4ClassrefTypeUseTest.IndexExitsZero	exe	check-for-check
+autotest__run_classref_type_use	TU-CROSS 3 type_use refs of TItemClass	TDLT2a4ClassrefTypeUseTest.CrossThreeRefs	exe	check-for-check
+autotest__run_classref_type_use	TU-CROSS all bind to CrBase.TItemClass (classref)	TDLT2a4ClassrefTypeUseTest.CrossAllBound	exe	check-for-check
+autotest__run_classref_type_use	TU-LOCAL TLocalClass binds to CrUser.TLocalClass	TDLT2a4ClassrefTypeUseTest.LocalBound	exe	check-for-check
+autotest__run_classref_type_use	NEG-SCOPE TOtherClass (unit not used) stays unresolved	TDLT2a4ClassrefTypeUseTest.OutOfScopeStaysNull	exe	check-for-check
+autotest__run_classref_type_use	POS-CLASS TItemA type_use binds to CrBase.TItemA	TDLT2a4ClassrefTypeUseTest.PlainClassBound	exe	check-for-check
+autotest__run_classref_type_use	POS-CTOR TItemA.Create binds with an edge	TDLT2a4ClassrefTypeUseTest.CtorPositiveControl	exe	check-for-check
+autotest__run_classref_type_use	CTOR-VAR C.Create (C: TItemClass) binds to TItemA.Create	TDLT2a4ClassrefTypeUseTest.CtorViaVariable	exe	check-for-check
+autotest__run_classref_type_use	CTOR-IDX ItemClasses[I].Create (array of TItemClass) binds to TItemA.Create	TDLT2a4ClassrefTypeUseTest.CtorViaArrayIndex	exe	check-for-check
+autotest__run_cli_error_reason	control: --version exits 0, no error[ token, no error object	TDLT2a4CliErrorReasonTest.ControlVersion	exe	check-for-check
+autotest__run_cli_error_reason	unknown verb, text: exit 2, error[unknown-verb]: first token	TDLT2a4CliErrorReasonTest.UnknownVerbText	exe	check-for-check
+autotest__run_cli_error_reason	unknown verb, --json: exit 2, JSON error=unknown-verb verb=..., stdout empty	TDLT2a4CliErrorReasonTest.UnknownVerbJson	exe	check-for-check
+autotest__run_cli_error_reason	unknown flag, text: exit 3, error[unknown-flag]: first token	TDLT2a4CliErrorReasonTest.UnknownFlagText	exe	check-for-check
+autotest__run_cli_error_reason	unknown flag, --json: exit 3, JSON error=unknown-flag flag=..., stdout empty	TDLT2a4CliErrorReasonTest.UnknownFlagJson	exe	check-for-check
+autotest__run_cli_error_reason	control: menu-tree on a fresh index exits 0, no reason	TDLT2a4CliErrorReasonTest.ControlMenuTreeFresh	exe	check-for-check
+autotest__run_cli_error_reason	stale index, text: exit 3, error[stale-index]: first token	TDLT2a4CliErrorReasonTest.StaleIndexText	exe	check-for-check
+autotest__run_cli_error_reason	stale index, --json: exit 3, JSON error=stale-index, stdout empty	TDLT2a4CliErrorReasonTest.StaleIndexJson	exe	check-for-check
+autotest__run_cli_error_reason	control: ask on a fresh index exits 0, no error[ token	TDLT2a4CliErrorReasonTest.ControlAskFresh	exe	check-for-check
+autotest__run_cli_error_reason	control: compare on a fresh index exits 0, no error[ token	TDLT2a4CliErrorReasonTest.ControlCompareFresh	exe	check-for-check
+autotest__run_cli_error_reason	ask stale, text: exit 3, an error[stale-index]: line	TDLT2a4CliErrorReasonTest.AskStaleText	exe	check-for-check
+autotest__run_cli_error_reason	ask stale: the ask-report: prose still comes first (IDE prefix contract)	TDLT2a4CliErrorReasonTest.AskStaleProseFirst	exe	check-for-check
+autotest__run_cli_error_reason	ask stale: stdout stays empty	TDLT2a4CliErrorReasonTest.AskStaleStdoutEmpty	exe	check-for-check
+autotest__run_cli_error_reason	compare stale, text: exit 3, an error[stale-index]: line	TDLT2a4CliErrorReasonTest.CompareStaleText	exe	check-for-check
+autotest__run_cli_error_reason	compare stale, --format json: exit 3, stderr JSON error=stale-index	TDLT2a4CliErrorReasonTest.CompareStaleJsonError	exe	check-for-check
+autotest__run_cli_error_reason	compare stale, --format json: the compare/1 envelope still parses on stdout	TDLT2a4CliErrorReasonTest.CompareStaleEnvelope	exe	check-for-check
+autotest__run_cli_error_reason	control: compare usage refusal (exit 2) has no error[stale-index]	TDLT2a4CliErrorReasonTest.ControlCompareUsage	exe	check-for-check
+autotest__run_cli_exit_unknown	control: --version exits 0	TDLT2a4CliExitUnknownTest.VersionExitsZero	exe	check-for-check
+autotest__run_cli_exit_unknown	unknown verb exits 2 with "unknown command"	TDLT2a4CliExitUnknownTest.UnknownVerbExitsTwo	exe	check-for-check
+autotest__run_cli_exit_unknown	unknown flag exits 3 with FATAL on stderr	TDLT2a4CliExitUnknownTest.UnknownFlagExitsThree	exe	check-for-check
+autotest__run_cli_note_once_guard	note printed (positive control)	TDLT2a4CliNoteOnceGuardTest.NotePrinted	exe	check-for-check
+autotest__run_cli_note_once_guard	note printed exactly once	TDLT2a4CliNoteOnceGuardTest.NotePrintedOnceLintAll	exe	check-for-check
+autotest__run_cli_note_once_guard	folder lint --project: note printed exactly once (RED pre-fix: one per file)	TDLT2a4CliNoteOnceGuardTest.NotePrintedOnceFolderLint	exe	check-for-check
+autotest__run_class_method_flag	fixture indexed	TDLT2a4ClassMethodFlagTest.FixtureIndexed	exe	check-for-check
+autotest__run_class_method_flag	class constructor Create is kind=constructor	TDLT2a4ClassMethodFlagTest.ClassCtorKind	exe	check-for-check
+autotest__run_class_method_flag	class constructor Create is_class_method=True	TDLT2a4ClassMethodFlagTest.ClassCtorFlag	exe	check-for-check
+autotest__run_class_method_flag	class destructor Destroy is kind=destructor	TDLT2a4ClassMethodFlagTest.ClassDtorKind	exe	check-for-check
+autotest__run_class_method_flag	class destructor Destroy is_class_method=True	TDLT2a4ClassMethodFlagTest.ClassDtorFlag	exe	check-for-check
+autotest__run_class_method_flag	class routine <*> is kind=method	TDLT2a4ClassMethodFlagTest.ClassRoutineKindIsMethod	exe	check-for-check
+autotest__run_class_method_flag	class routine <*> is_class_method=True	TDLT2a4ClassMethodFlagTest.ClassRoutineKindIsMethod	exe	check-for-check
+autotest__run_class_method_flag	class routine <*> is_class_method=True	TDLT2a4ClassMethodFlagTest.ClassRoutineFlagTrue	exe	check-for-check
+autotest__run_class_method_flag	class routine <*> is kind=method	TDLT2a4ClassMethodFlagTest.ClassRoutineFlagTrue	exe	check-for-check
+autotest__run_class_method_flag	constructor CreateInst is kind=constructor	TDLT2a4ClassMethodFlagTest.InstanceCtorKind	exe	check-for-check
+autotest__run_class_method_flag	constructor CreateInst is_class_method=False	TDLT2a4ClassMethodFlagTest.InstanceCtorFlagFalse	exe	check-for-check
+autotest__run_class_method_flag	destructor DestroyInst is kind=destructor	TDLT2a4ClassMethodFlagTest.InstanceDtorKind	exe	check-for-check
+autotest__run_class_method_flag	destructor DestroyInst is_class_method=False	TDLT2a4ClassMethodFlagTest.InstanceDtorFlagFalse	exe	check-for-check
+autotest__run_class_method_flag	procedure Plain is_class_method=False	TDLT2a4ClassMethodFlagTest.PlainFlagFalse	exe	check-for-check
+autotest__run_class_method_flag	outline json: class ctor is_class_method=True	TDLT2a4ClassMethodFlagTest.OutlineJsonClassCtor	exe	check-for-check
+autotest__run_class_method_flag	outline json: instance ctor is_class_method=False	TDLT2a4ClassMethodFlagTest.OutlineJsonInstanceCtor	exe	check-for-check
+autotest__run_class_method_flag	outline text: class ctor row tagged [class]	TDLT2a4ClassMethodFlagTest.OutlineTextClassTagged	exe	check-for-check
+autotest__run_class_method_flag	outline text: instance ctor row NOT tagged [class]	TDLT2a4ClassMethodFlagTest.OutlineTextInstanceNotTagged	exe	check-for-check
+autotest__run_class_method_flag	hover: class ctor kind is "class constructor"	TDLT2a4ClassMethodFlagTest.HoverClassCtor	exe	check-for-check
+autotest__run_class_method_flag	hover: instance ctor kind is "constructor"	TDLT2a4ClassMethodFlagTest.HoverInstanceCtor	exe	check-for-check

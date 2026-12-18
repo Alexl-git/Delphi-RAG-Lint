@@ -1,0 +1,31 @@
+index exits 0	static+runtime	1	
+usage: <*> -> exit 2, stderr, empty stdout	static+runtime	7	
+usage: no --db and none resolves -> exit 2	static+runtime	1	
+answer: exit is 0 or 1, never 2	static+runtime	1	
+answer: stdout is one JSON document	static+runtime	1	
+answer: every top-level key of spec 2.1	static+runtime	1	
+answer: verdict is one of the four literals	static+runtime	1	
+answer: exit agrees with the verdict (HB7)	static+runtime	1	
+answer: target has qname/kind/file/line/type/zero_value	static+runtime	1	
+answer: target.qname echoes the question	static+runtime	1	
+answer: proven is a boolean	static+runtime	1	
+answer: scope is program|instance	static+runtime	1	
+answer: uses / writers / limits are arrays	static+runtime	1	
+answer: roots has ordered[] + unordered	static+runtime	1	
+answer: budget has routines/ms/exhausted	static+runtime	1	
+answer: MAY-BE-UNSET is never proven	static+runtime	1	
+--at: answer is JSON, exit 0 or 1	static+runtime	1	
+--at: the judged use is file HbCfg.pas line 14 col 12	static+runtime	1	
+--at: every reason code is in the closed list	static+runtime	1	
+--at file:line (no col) is accepted	static+runtime	1	
+--at alone names the target (exit 0 or 1)	static+runtime	1	
+text: exit 0 or 1	static+runtime	1	
+text: has the verdict line	static+runtime	1	
+text: first line names the target	static+runtime	1	
+text: has the limits line	static+runtime	1	
+text: no roots line without --explain	static+runtime	1	
+text --explain: adds the roots line	static+runtime	1	
+--format json equals --json	static+runtime	1	
+control: key check fails on a document minus one key	static+runtime	1	
+control: --at check fails on swapped line / col	static+runtime	1	
+control: the closed list rejects an invented code	static+runtime	1	

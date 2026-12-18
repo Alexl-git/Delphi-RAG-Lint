@@ -1,0 +1,8 @@
+a DOTTED, un-indexed library unit (Vendor.Phys.SQLite) creates NO edge -> no cycle	static+runtime	1	
+CONTROL: a bare `uses SQLite` still resolves by stem -> the cycle IS reported	static+runtime	1	
+implementation-section cycle IS reported	static+runtime	1	
+interface-section cycle IS reported	static+runtime	1	
+impl cycle says it already routes through an implementation uses	static+runtime	1	
+impl cycle does NOT repeat the advice already taken	static+runtime	1	
+interface-only cycle keeps the original advice	static+runtime	1	
+interface-only cycle does NOT claim it already routes through implementation	static+runtime	1	
