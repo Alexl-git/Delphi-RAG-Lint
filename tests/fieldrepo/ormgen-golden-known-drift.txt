@@ -14,7 +14,7 @@ uTOOLS.PAS                           same
 # DELIBERATE-DRIFT (LegacyForm in OrmGenTests.dpr reverses exactly it). Any other difference in the
 # same region is still DIFFERENT. An @region no unit shows any more is STALE and fails: delete it.
 @region 1A  1.54 TT-GENFIX: SetZNAME/GetZNAME -> SetNAME (reintroduce) / GetNAME (property-accessor-name)
-@region 2   1.54 TT-GENFIX: 'Summary here' + 'Remarks here' -> a summary built from the row; NAME accessors
+@region 2   1.54 TT-GENFIX: 'Summary here' + 'Remarks here' -> a summary built from the row; NAME accessors; v170 ORMGENLINT: a '// dl:ok rtti-unavailable@' generator marker on a record column regions 16 / 17 stream
 @region 4   1.54 TT-GENFIX: 'fX:= X' -> 'var LSource' + 'Self.fX:= LSource.X' (Assign copied nothing)
 @region 5   1.54 TT-GENFIX: fX:= Value.X -> var LX:= Value.X + a content copy of an owned list / stream (AssignI took over the list)
 @region 6   1.54 TT-GENFIX: 'X:= fX' -> 'var LDest' + 'LDest.X:= Self.fX' (AssignTo copied nothing)

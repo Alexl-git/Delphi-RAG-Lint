@@ -4,8 +4,10 @@ unit DLT.V169Orm168.GenLint;
 /// i/u units of the fieldrepo fixtures, the engine indexes them with the stub units and lint-all runs with the new-code rule
 /// set; each fixed class of finding must be 0 on the generated units, and the same run on LintBad.pas must fire (positive
 /// control: a filter that matches nothing would pass vacuously).</summary>
-/// <remarks>Accepted without a finding: component-palette-icon (a deployment asset of the registering package) and the info-level
-/// rtti-unavailable note 'covered by hand' (regions 16 / 17), the same two reasons as run_fieldrepo_ormgen_run.ps1. The engine is SPAWNED (TDLPaths.EngineExe); every scratch file lives in one temp folder that TearDownFixture
+/// <remarks>Nothing is accepted without a finding (v170 ORMGENLINT): component-palette-icon (a deployment asset of the registering
+/// package) and the info-level rtti-unavailable note on a record column regions 16 / 17 stream are reviewed IN the generated line by a
+/// generator dl:ok marker the checker verifies (review-marker-stale / -unused enabled); GeneratorMarkersAreNotVacuous strips them
+/// in the control folder and sees both rules fire, as run_fieldrepo_ormgen_run.ps1 does. The engine is SPAWNED (TDLPaths.EngineExe); every scratch file lives in one temp folder that TearDownFixture
 /// deletes. The library DB is only read. OrmGenTests.exe must be built (build\_build_fieldrepo_ormgen_tests_local.bat); the
 /// fixture builds it when it is missing. lint --json is a bare ARRAY with file_path / rule / start_line. Category v169orm168.
 /// v169 ORM-TAIL (rows ORM3S-6, L-ORMGEN6): every owner ruling of INBOX-orm3-server-153 (2026-11-23) the generator owns is
@@ -54,7 +56,7 @@ type
     [TestCase('property-accessor-name', 'property-accessor-name')]
     [TestCase('raise-bare-exception', 'raise-bare-exception')]
     procedure RuleIsZeroOnGeneratedUnits(const pRule: string);
-    /// <summary>Every enabled rule is 0 (any rule, not only the named classes), bar the reasoned asset rule.</summary>
+    /// <summary>Every enabled rule is 0 (any rule, not only the named classes), the generator's review markers included.</summary>
     [Test] procedure NoFindingOfAnyRule;
     /// <summary>The same run reports each named rule on LintBad.pas, so a 0 above is a real 0 (one control per rule of
     /// RuleIsZeroOnGeneratedUnits, v169 ORM-TAIL).</summary>
@@ -79,6 +81,9 @@ type
     /// <summary>Owner ruling 6: every generated AssignTo copies through `var LDest:= Tmc<T>(pDest);` and no generated
     /// unit holds a `with` statement.</summary>
     [Test] procedure AssignToCopiesThroughTypedLocal;
+    /// <summary>v170 ORMGENLINT control: with the generator markers stripped from uORMFIX, component-palette-icon (1) and the
+    /// info-level rtti-unavailable (2: BCD, STAMP) fire there, so the zero in NoFindingOfAnyRule is the markers' doing.</summary>
+    [Test] procedure GeneratorMarkersAreNotVacuous;
     /// <summary>The DI project indexed the unit (positive control of the DI lint: a unit outside the closure has no
     /// finding and would pass vacuously).</summary>
     /// <param name="pUnit">Unit name as the program's uses clause names it.</param>
@@ -118,10 +123,15 @@ uses
 
 const
   ENABLE_RULES = 'multiple-statements-per-line,magic-literal,commented-out-code,with-hides-outer-symbol,with-statement,' +
-    'unused-unit-in-uses,doc-placeholder,is-not-operator,unused-local,property-accessor-name,raise-bare-exception';
+    'unused-unit-in-uses,doc-placeholder,is-not-operator,unused-local,property-accessor-name,raise-bare-exception,' +
+    'review-marker-stale,review-marker-unused';
   GEN_FILE_RX = '\\([iu](ORMFIX|PLAINFIX|EMPTYFIX)(_SERVER|_CLIENT)?|uMic(Server|Client)DataService)\.pas$';
   LINTBAD_RX = '\\LintBad\.pas$';  // dl:ok hardcoded-absolute-path@d086 -- REVIEWED 2026-12-12 v169 ORM168: a regular expression over lint file_path values, not a filesystem path
-  REASONED_RULE = 'component-palette-icon';
+  UORMFIX_RX = '(^|[^\w])uORMFIX\.pas$';
+  GEN_MARKER_RX = '[ \t]*// dl:ok (component-palette-icon|rtti-unavailable)@[^\r\n]*';
+  RULE_PALETTE_ICON = 'component-palette-icon';
+  RULE_RTTI = 'rtti-unavailable';
+  RTTI_NOTES = 2;
   MS_PER_MIN = 60000;
   LIBRARY_FALLBACK = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path@9f43 -- REVIEWED 2026-12-13 INT-ROLL2: the platform library DB lives at this fixed machine path (resolve-dbs names the same file); read only
   LINT_TIMEOUT_MS = 10 * MS_PER_MIN;
@@ -207,20 +217,13 @@ begin
   end;
 end;
 
-{ the two findings the runner accepts: a deployment asset of the registering package, and the info note on a hand-streamed record }
-function Reasoned(const pRow: TArray<string>): Boolean;
-begin
-  Result:= (pRow[1] = REASONED_RULE) or ((pRow[1] = 'rtti-unavailable') and (pRow[IX_SEVERITY] = 'info') and
-    pRow[IX_MESSAGE].Contains('covered by hand'));
-end;
-
 function Matching(const pRows: TArray<string>; const pFileRx, pRule: string): TArray<string>;
 begin
   Result:= nil;
   for var Row: string in pRows do
   begin
     var P: TArray<string>:= Row.Split(['|'], FIELD_COUNT);
-    if (Length(P) = FIELD_COUNT) and TRegEx.IsMatch(P[0], pFileRx, [roIgnoreCase]) and ((pRule = '') or (P[1] = pRule)) and not Reasoned(P) then
+    if (Length(P) = FIELD_COUNT) and TRegEx.IsMatch(P[0], pFileRx, [roIgnoreCase]) and ((pRule = '') or (P[1] = pRule)) then
       Result:= Result + [Row];
   end;
 end;
@@ -260,6 +263,9 @@ begin
     CopyAll(Ld, '*.pas', Lb, '');
     CopyAll(Ld, '*.dpr', Lb, '');
     TFile.Copy(TPath.Combine(Stubs, 'LintBad.pas'), TPath.Combine(Lb, 'LintBad.pas'), True);
+    { v170 ORMGENLINT: the control folder's uORMFIX loses its generator markers (GeneratorMarkersAreNotVacuous) }
+    var Ufx: string:= TPath.Combine(Lb, 'uORMFIX.PAS');
+    TFile.WriteAllText(Ufx, TRegEx.Replace(TFile.ReadAllText(Ufx), GEN_MARKER_RX, ''), TEncoding.ASCII);
     var Dpr: string:= TPath.Combine(Lb, 'OrmGenAssignRun.dpr');
     TFile.WriteAllText(Dpr, TFile.ReadAllText(Dpr).Replace('  uFixtureRegistry;', '  uFixtureRegistry,'#13#10'  LintBad;'), TEncoding.ASCII);
     FBad:= LintFolder(Lb, Lib);
@@ -299,6 +305,17 @@ procedure TDLV169Orm168GenLint.ControlFiresOnLintBad(const pRule: string);
 begin
   Assert.AreEqual('', FSetupError, 'setup');
   Assert.IsTrue(Length(Matching(FBad, LINTBAD_RX, pRule)) > 0, pRule + ' did not fire on LintBad.pas: the filter is blind');
+end;
+
+procedure TDLV169Orm168GenLint.GeneratorMarkersAreNotVacuous;
+begin
+  Assert.AreEqual('', FSetupError, 'setup');
+  var Rtti: Integer:= 0;
+  for var Row: string in Matching(FBad, UORMFIX_RX, RULE_RTTI) do
+    if Row.Split(['|'], FIELD_COUNT)[IX_SEVERITY] = 'info' then
+      Inc(Rtti);
+  Assert.AreEqual(1, Integer(Length(Matching(FBad, UORMFIX_RX, RULE_PALETTE_ICON))), 'component-palette-icon on the stripped uORMFIX');
+  Assert.AreEqual(RTTI_NOTES, Rtti, 'info-level rtti-unavailable on the stripped uORMFIX');
 end;
 
 procedure TDLV169Orm168GenLint.ParamNamePrefixSparesValueSourceOwner;
