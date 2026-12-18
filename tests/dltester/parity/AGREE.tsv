@@ -1442,3 +1442,5 @@ autotest__run_v156_OOB1	e8ec05f98	PASS	PASS	exe
 autotest__run_v156_OOB2	e8ec05f98	PASS	PASS	exe
 autotest__run_v156_QE2	e8ec05f98	PASS	PASS	exe
 autotest__run_v156_PLUG	e8ec05f98	PASS	PASS	exe
+autotest__run_v167_noisefix_project_rules	e8ec05f98	PASS	PASS	exe
+autotest__run_v167_ORM167_T11	e8ec05f98	PASS	PASS	exe

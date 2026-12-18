@@ -1,6 +1,6 @@
 DTEST4F slice S14 helper h1 (2026-12-09): twins of realdb / python / library runners. Area t4fs14.
 run_flow_out_arg_rules.ps1	TWINNED	DLT.T4fs14.FlowOutArgRules
-run_v167_RCG4_rules.ps1	TWINNED	DLT.T4fs14.V167Rcg4Rules
+run_v167_RCG4_rules.ps1	TWINNED	TDLT4fs14V167Rcg4RulesTest DELETED 1.70 TESTCONVCG (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 14 of 27)
 run_index_resume_per_file.ps1	TWINNED	DLT.T4fs14.IndexResumePerFile
 run_helper_method_edges.ps1	TWINNED	DLT.T4fs14.HelperMethodEdges
 run_fts_targeted_patch.ps1	TWINNED	DLT.T4fs14.FtsTargetedPatch

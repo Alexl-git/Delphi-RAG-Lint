@@ -72,6 +72,9 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: class-too-large
+// positive-control: routine-nesting-depth
+
 initialization
   TC4Registry.Add('T1Rcg1RulesCheck', [
     'fires ClassSize L6',
