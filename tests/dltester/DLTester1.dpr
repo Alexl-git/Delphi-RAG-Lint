@@ -326,6 +326,7 @@ uses
   DLT.Area.V170btestconvt in 'areas\v170btestconvt\DLT.Area.V170btestconvt.pas',
   DLT.Area.V170bb in 'areas\v170bb\DLT.Area.V170bb.pas';
 
+  DLT.Area.V170tcaf in 'areas\v170tcaf\DLT.Area.V170tcaf.pas';
 const
   EXIT_FAILED = 1;
   EXIT_CRASH = 3;

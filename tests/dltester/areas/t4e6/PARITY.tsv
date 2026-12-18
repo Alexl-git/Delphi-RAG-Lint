@@ -253,3 +253,12 @@ autotest__run_convert_apply_uses_reconcile	C3 (cast refusal) <*> parses; its onl
 autotest__run_convert_apply_uses_reconcile	C2 (ruling 1) <*> does NOT compile, and the error names <*>	TDLT4e6ConvertApplyUsesReconcileTest.TT4e6ConvertApplyUsesReconcileCheck	exe	check-for-check
 autotest__run_convert_apply_uses_reconcile	I2 second run on the converted <*>: no uses add/remove/moved row, no ambiguity warning	TDLT4e6ConvertApplyUsesReconcileTest.TT4e6ConvertApplyUsesReconcileCheck	exe	check-for-check
 autotest__run_convert_apply_uses_reconcile	K info --json: capabilities.uses_reconcile is true	TDLT4e6ConvertApplyUsesReconcileTest.TT4e6ConvertApplyUsesReconcileCheck	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	<*> 0 the untouched copy builds	TDLT4e6CyclefixB4DccTest.TT4e6CyclefixB4DccCheck	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	<*> 1 planned (exit 0), no base-class refusal	TDLT4e6CyclefixB4DccTest.TT4e6CyclefixB4DccCheck	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	<*> 2 the follower applies cycle 1 (exit 0)	TDLT4e6CyclefixB4DccTest.TT4e6CyclefixB4DccCheck	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	<*> 3 Customers.pas no longer names TOrder as a type	TDLT4e6CyclefixB4DccTest.TT4e6CyclefixB4DccCheck	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	<*> 4 the cycle is gone after a re-index	TDLT4e6CyclefixB4DccTest.TT4e6CyclefixB4DccCheck	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	<*> 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	TDLT4e6CyclefixB4DccTest.TT4e6CyclefixB4DccCheck	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	<*> 6 its stdout is byte-identical to the untouched build's	TDLT4e6CyclefixB4DccTest.TT4e6CyclefixB4DccCheck	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	pc0 the field line was changed back	TDLT4e6CyclefixB4DccTest.TT4e6CyclefixB4DccCheck	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	pc1 it does NOT compile (the build check has teeth)	TDLT4e6CyclefixB4DccTest.TT4e6CyclefixB4DccCheck	exe	check-for-check

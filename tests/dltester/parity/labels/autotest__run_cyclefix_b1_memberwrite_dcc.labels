@@ -1,0 +1,16 @@
+<*> 0a the variant edits applied	static+runtime	2	
+<*> 0b the untouched copy builds	static+runtime	2	
+<*> 0c the untouched program prints the member after the write	static+runtime	2	
+<*> 1 planned (exit 0) by member hand-over with a setter, no refusal	static+runtime	2	
+<*> 2 the follower applies cycle 1 (exit 0)	static+runtime	2	
+<*> 3 the leaf carries a read/write property for <*>	static+runtime	2	
+<*> 4 the cycle is gone after a re-index	static+runtime	2	
+<*> 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	static+runtime	2	
+<*> 6 its stdout is byte-identical to the untouched build's	static+runtime	2	
+H1 the engine runs without a drag-lint.json beside it (hermetic)	static+runtime	1	
+H0 control: Get-BigFiles sees a 2 MB file at a 1 MB threshold	static+runtime	1	
+pc1a the setter body was emptied	static+runtime	1	
+pc1b it builds, and its stdout DIFFERS (the comparison sees a setter that does not write)	static+runtime	1	
+pc2a the cast line was changed back	static+runtime	1	
+pc2b it does NOT compile (the build check has teeth)	static+runtime	1	
+H2 no library copy: the work dir holds no file over 100 MB	static+runtime	1	
