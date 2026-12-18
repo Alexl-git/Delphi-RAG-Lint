@@ -271,7 +271,6 @@ tests/autotest/run_cyclefix_cyc_string_literal.ps1	weekly	rule realdb: needs a r
 tests/autotest/run_cyclefix_cyc4_dcc.ps1	weekly	rule slow: 80.7 s >= 20 s	80.7
 tests/autotest/run_cyclefix_cycq_dcc.ps1	weekly	rule slow: 190.9 s >= 20 s	190.9
 tests/autotest/run_cyclefix_dryrun.ps1	weekly	rule realdb: needs a real project or library DB	22.9
-tests/autotest/run_cyclefix_final_order_proof_dcc.ps1	weekly	rule slow: 43.9 s >= 20 s	43.9
 tests/autotest/run_cyclefix_hardcast_multiclass_dcc.ps1	weekly	rule realdb: needs a real project or library DB	71.8
 tests/autotest/run_cyclefix_hubsurface_dcc.ps1	weekly	rule realdb: needs a real project or library DB	61.7
 tests/autotest/run_cyclefix_include_aware.ps1	release	default: fast (14.0 s)	14.0
