@@ -807,3 +807,7 @@ autotest__run_lsp_proxy_merge_completion_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_lsp_proxy_merge_navigation_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_lsp_proxy_merge_hover_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_lsp_proxy_stub_modes_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_proxy_relay_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_proxy_trace_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_lsp_switch_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_v165_LSPB_proxy_standdown	e8ec05f98	PASS	PASS	exe

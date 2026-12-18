@@ -1,0 +1,15 @@
+# autotest__run_v165_LSPB_proxy_standdown	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\PROXYTWINS2\scratch\seed\tests__autotest__run_v165_LSPB_proxy_standdown.ps1.log
+LspStubServer.exe built	static+runtime	1	
+(a) proxy announces its control channel	static+runtime	1	
+(b) positive control: the proxy is alive before the request	static+runtime	1	
+(b) the proxy has its stub child	static+runtime	1	
+(c) stop-now --db <private> exits 0	static+runtime	1	
+(c) stop-now reply says exiting	static+runtime	1	
+(d) the proxy exits within 30 s	static+runtime	1	
+(d) exit code 0	static+runtime	1	
+(e) relay intact: the echo of initialize reached the client	static+runtime	1	
+(e) exactly one draglint/standDown notification	static+runtime	1	
+(e) the notification comes after the echo	static+runtime	1	
+(f) the stub child is gone	static+runtime	1	
+(b) scoped: the proxy without that --db is still running	static+runtime	1	
+no exception	static	1	SKIP-ARM not printed in the seed run

@@ -1,0 +1,72 @@
+autotest__run_lsp_proxy_relay_guard	LspStubServer.dpr builds (Win64)	TDLV170RelayTest.T1RelayCheck	exe	check-for-check
+autotest__run_lsp_proxy_relay_guard	direct run produced output	TDLV170RelayTest.T1RelayCheck	exe	check-for-check
+autotest__run_lsp_proxy_relay_guard	proxy run produced output	TDLV170RelayTest.T1RelayCheck	exe	check-for-check
+autotest__run_lsp_proxy_relay_guard	stdout is byte-identical to a direct connection	TDLV170RelayTest.T1RelayCheck	exe	check-for-check
+autotest__run_lsp_proxy_relay_guard	the child-to-client direction carried the preamble	TDLV170RelayTest.T1RelayCheck	exe	check-for-check
+autotest__run_lsp_proxy_relay_guard	the client-to-child direction carried message 1	TDLV170RelayTest.T1RelayCheck	exe	check-for-check
+autotest__run_lsp_proxy_relay_guard	the client-to-child direction carried message 2 across the split	TDLV170RelayTest.T1RelayCheck	exe	check-for-check
+autotest__run_lsp_proxy_relay_guard	the stream ended with the trailer	TDLV170RelayTest.T1RelayCheck	exe	check-for-check
+autotest__run_lsp_proxy_relay_guard	the child stderr line reached the client	TDLV170RelayTest.T1RelayCheck	exe	check-for-check
+autotest__run_lsp_proxy_relay_guard	after shutdown the proxy exits 0	TDLV170RelayTest.T1RelayCheck	exe	check-for-check
+autotest__run_lsp_proxy_relay_guard	stderr names the child's exit code 0x0000002A	TDLV170RelayTest.T1RelayCheck	exe	check-for-check
+autotest__run_lsp_proxy_relay_guard	exit code is non-zero	TDLV170RelayTest.T1RelayCheck	exe	check-for-check
+autotest__run_lsp_proxy_relay_guard	a diagnostic naming the path went to stderr	TDLV170RelayTest.T1RelayCheck	exe	check-for-check
+autotest__run_lsp_proxy_relay_guard	nothing was written to stdout	TDLV170RelayTest.T1RelayCheck	exe	check-for-check
+autotest__run_lsp_proxy_relay_guard	bin64\DelphiLSP.exe is present on this machine	TDLV170RelayTest.T1RelayCheck	exe	check-for-check
+autotest__run_lsp_proxy_relay_guard	without Studio, the relay reports bin64\DelphiLSP.exe and exits non-zero	TDLV170RelayTest.T1RelayCheck	none	check-for-check: the branch prints only on a machine without Studio bin64; the twin records the same id as the runner does on a machine with it
+autotest__run_lsp_proxy_relay_guard	the large message survived the relay intact	TDLV170RelayTest.T1RelayCheck	exe	check-for-check
+autotest__run_lsp_proxy_relay_guard	nothing was truncated	TDLV170RelayTest.T1RelayCheck	exe	check-for-check
+autotest__run_lsp_proxy_relay_guard	the whole 300 KB body came back	TDLV170RelayTest.T1RelayCheck	exe	check-for-check
+autotest__run_lsp_proxy_trace_guard	LspStubServer.exe built	TDLV170TraceTest.T1TraceCheck	exe	check-for-check
+autotest__run_lsp_proxy_trace_guard	a trace file is written	TDLV170TraceTest.T1TraceCheck	exe	check-for-check
+autotest__run_lsp_proxy_trace_guard	it is not empty	TDLV170TraceTest.T1TraceCheck	exe	check-for-check
+autotest__run_lsp_proxy_trace_guard	it records the CLIENT -> SERVER direction	TDLV170TraceTest.T1TraceCheck	exe	check-for-check
+autotest__run_lsp_proxy_trace_guard	it records the SERVER -> CLIENT direction	TDLV170TraceTest.T1TraceCheck	exe	check-for-check
+autotest__run_lsp_proxy_trace_guard	it contains the relayed payload verbatim	TDLV170TraceTest.T1TraceCheck	exe	check-for-check
+autotest__run_lsp_proxy_trace_guard	the traced run produced output at all	TDLV170TraceTest.T1TraceCheck	exe	check-for-check
+autotest__run_lsp_proxy_trace_guard	tracing OFF and ON relay identical bytes	TDLV170TraceTest.T1TraceCheck	exe	check-for-check
+autotest__run_lsp_proxy_trace_guard	the answered request is traced as C>P	TDLV170TraceTest.T1TraceCheck	exe	check-for-check
+autotest__run_lsp_proxy_trace_guard	its reply is traced as P>C	TDLV170TraceTest.T1TraceCheck	exe	check-for-check
+autotest__run_lsp_proxy_trace_guard	C>P comes BEFORE P>C in the trace	TDLV170TraceTest.T1TraceCheck	exe	check-for-check
+autotest__run_lsp_proxy_trace_guard	no trace file appears without --trace	TDLV170TraceTest.T1TraceCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	--on succeeded (exit 0)	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	the entry exists	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	--on again reports already (exit 1, not an error)	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	Name	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	FileName	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	LanguageId	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	Timeout is a DWORD of 15000	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	InitString is genuinely multi-line	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	--off succeeded (exit 0)	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	the entry is gone	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	a .reg backup was written	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	the backup path was printed	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	backup is UTF-16LE with BOM	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	reg import succeeded	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	the entry is back	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	same set of values	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	value restored exactly: <*>	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	Timeout is still a DWORD	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	multi-line InitString survived the round trip	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	--off on nothing reports already (exit 1)	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	no spurious backup file written	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	--on rejected the missing exe (exit 3)	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	no entry was created	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	--status exits 0	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	--status changed nothing	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	no drag-lint entry under the LIVE BDS key	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_lsp_switch_guard	scratch registry key cleaned up	TDLV170SwitchTest.T1SwitchCheck	exe	check-for-check
+autotest__run_v165_LSPB_proxy_standdown	LspStubServer.exe built	TDLV170StanddownTest.T1StanddownCheck	exe	check-for-check
+autotest__run_v165_LSPB_proxy_standdown	(a) proxy announces its control channel	TDLV170StanddownTest.T1StanddownCheck	exe	check-for-check
+autotest__run_v165_LSPB_proxy_standdown	(b) positive control: the proxy is alive before the request	TDLV170StanddownTest.T1StanddownCheck	exe	check-for-check
+autotest__run_v165_LSPB_proxy_standdown	(b) the proxy has its stub child	TDLV170StanddownTest.T1StanddownCheck	exe	check-for-check
+autotest__run_v165_LSPB_proxy_standdown	(c) stop-now --db <private> exits 0	TDLV170StanddownTest.T1StanddownCheck	exe	check-for-check
+autotest__run_v165_LSPB_proxy_standdown	(c) stop-now reply says exiting	TDLV170StanddownTest.T1StanddownCheck	exe	check-for-check
+autotest__run_v165_LSPB_proxy_standdown	(d) the proxy exits within 30 s	TDLV170StanddownTest.T1StanddownCheck	exe	check-for-check
+autotest__run_v165_LSPB_proxy_standdown	(d) exit code 0	TDLV170StanddownTest.T1StanddownCheck	exe	check-for-check
+autotest__run_v165_LSPB_proxy_standdown	(e) relay intact: the echo of initialize reached the client	TDLV170StanddownTest.T1StanddownCheck	exe	check-for-check
+autotest__run_v165_LSPB_proxy_standdown	(e) exactly one draglint/standDown notification	TDLV170StanddownTest.T1StanddownCheck	exe	check-for-check
+autotest__run_v165_LSPB_proxy_standdown	(e) the notification comes after the echo	TDLV170StanddownTest.T1StanddownCheck	exe	check-for-check
+autotest__run_v165_LSPB_proxy_standdown	(f) the stub child is gone	TDLV170StanddownTest.T1StanddownCheck	exe	check-for-check
+autotest__run_v165_LSPB_proxy_standdown	(b) scoped: the proxy without that --db is still running	TDLV170StanddownTest.T1StanddownCheck	exe	check-for-check
+autotest__run_v165_LSPB_proxy_standdown	no exception	TDLV170StanddownTest.T1StanddownCheck	none	check-for-check: the runner prints this only when its own try block throws; an exception in the twin fails its test run instead

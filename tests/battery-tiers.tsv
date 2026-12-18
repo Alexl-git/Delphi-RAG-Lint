@@ -591,8 +591,6 @@ tests/autotest/run_lsp_proxy_merge_diagnostics_guard.ps1	weekly	rule slow: 160.2
 tests/autotest/run_lsp_proxy_merge_fullrules_guard.ps1	weekly	rule slow: 57.3 s >= 20 s	57.3
 tests/autotest/run_lsp_proxy_notices_guard.ps1	weekly	rule slow: 27.1 s >= 20 s	27.1
 tests/autotest/run_lsp_proxy_preprocess_guard.ps1	weekly	rule slow: 20.1 s >= 20 s	20.1
-tests/autotest/run_lsp_proxy_relay_guard.ps1	release	default: fast (2.9 s)	2.9
-tests/autotest/run_lsp_proxy_trace_guard.ps1	release	default: fast (1.6 s)	1.6
 tests/autotest/run_lsp_publish_respects_defaults.ps1	release	default: fast (7.9 s)	7.9
 tests/autotest/run_lsp_reader_guard.ps1	release	default: fast (10.4 s)	10.4
 tests/autotest/run_lsp_remove_unused_imports_code_action_guard.ps1	weekly	rule slow: 20.7 s >= 20 s	20.7
@@ -600,7 +598,6 @@ tests/autotest/run_lsp_rename_guard.ps1	release	default: fast (6.0 s)	6.0
 tests/autotest/run_lsp_semantic_tokens_guard.ps1	release	default: fast (8.8 s)	8.8
 tests/autotest/run_lsp_semantic_tokens_lone_cr_guard.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_lsp_stdout_hygiene.ps1	release	default: fast (1.5 s)	1.5
-tests/autotest/run_lsp_switch_guard.ps1	release	default: fast (1.7 s)	1.7
 tests/autotest/run_lsp_switch_params_guard.ps1	release	default: fast (0.8 s)	0.8
 tests/autotest/run_lsp_switch_vscode_guard.ps1	release	default: fast (2.9 s)	2.9
 tests/autotest/run_lsp_target_compiler_guard.ps1	release	default: fast (19.7 s)	19.7
@@ -1006,7 +1003,6 @@ tests/autotest/run_v164_R1_repodfm.ps1	weekly	rule lintall: lint-all with extra 
 tests/autotest/run_v164_R2_repolookup.ps1	release	default: fast (9.2 s)	9.2
 tests/autotest/run_v165_doc_cache_per_db.ps1	weekly	rule slow: 24.5 s >= 20 s	24.5
 tests/autotest/run_v165_LSPA_merge_diag_no_delphilsp_publish.ps1	weekly	rule slow: 59.0 s >= 20 s	59.0
-tests/autotest/run_v165_LSPB_proxy_standdown.ps1	release	default: fast (3.8 s)	3.8
 tests/autotest/run_v165_LSPB_vscode_hold.ps1	weekly	rule node: runs node	2.3
 tests/autotest/run_v165_LSPB_vsix_pack.ps1	weekly	rule node: runs node	74.0
 tests/autotest/run_v165_R3a_repoext.ps1	release	default: fast (7.9 s)	7.9

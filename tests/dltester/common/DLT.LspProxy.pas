@@ -92,6 +92,9 @@ type
     /// <summary>The stdout bytes read so far.</summary>
     /// <returns>A copy.</returns>
     function OutBytes: TBytes;
+    /// <summary>The stderr bytes read so far.</summary>
+    /// <returns>A copy.</returns>
+    function ErrBytes: TBytes;
     /// <summary>Closes stdin, waits pTimeoutMs for the exit (else kills the job), joins the readers and returns everything.</summary>
     /// <param name="pTimeoutMs">The exit deadline.</param>
     /// <returns>The run; Code -999 after a kill.</returns>
@@ -517,6 +520,11 @@ end;
 function TDLProxySession.OutBytes: TBytes;
 begin
   Result:= Snapshot(FOut);
+end;
+
+function TDLProxySession.ErrBytes: TBytes;
+begin
+  Result:= Snapshot(FErr);
 end;
 
 function TDLProxySession.Pid: Cardinal;
