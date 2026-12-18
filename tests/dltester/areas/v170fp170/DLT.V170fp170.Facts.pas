@@ -138,7 +138,8 @@ end;
 procedure TDLV170NameOnlyTypeTest.K4_X1_LibraryTypeBeatsUnusedUnit;
 begin
   Assert.AreEqual('TVerInfo|', TypeOf('GVer'));
-  Assert.AreEqual('?', DepsOf('DxLike'), 'init_deps');
+  { 1.70 INITDEPS: the library-bound GVer.dwBuild names LibWin (was '?'); still no Eur. }
+  Assert.AreEqual('LibWin', DepsOf('DxLike'), 'init_deps');
 end;
 
 procedure TDLV170NameOnlyTypeTest.K4_X2_ImplementationTypeInvisible;
