@@ -3748,6 +3748,9 @@ type
     Path     : string;
     /// <summary>files.mtime_unix as recorded at parse time.</summary>
     MTimeUnix: Int64 ;
+    /// <summary>files.size in bytes as recorded at index time; 0 when the row holds none (NULL) or the file was
+    /// empty. 0 is never compared (DRagLint.Index.Freshness.SweepStampStates).</summary>
+    Size     : Int64 ;
   end;
 
   // v0.18: resolved caller entry for a context bundle (FilePath pre-resolved

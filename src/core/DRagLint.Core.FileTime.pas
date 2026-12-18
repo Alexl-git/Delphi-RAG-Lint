@@ -59,18 +59,28 @@ interface
 /// </remarks>
 function TryGetFileMTimeUnix(const APath: string; out AMTimeUnix: Int64): Boolean;
 
+/// <summary>The file's last-write time (as TryGetFileMTimeUnix) and its size in bytes, from the same one read.</summary>
+/// <param name="pPath">Full path to a file; a directory returns False.</param>
+/// <param name="pMTimeUnix">Out: unix seconds UTC on success; 0 otherwise.</param>
+/// <param name="pSize">Out: size in bytes on success; 0 otherwise.</param>
+/// <returns>False when the path does not exist, is a directory, or cannot be read at all. Never raises.</returns>
+/// <remarks>v170 FIXDOC: the freshness sweep compares the recorded size too, because a rewrite in the same second
+/// the index stamped the file keeps the unix-second mtime.</remarks>
+function TryGetFileMTimeAndSize(const pPath: string; out pMTimeUnix, pSize: Int64): Boolean;
+
 /// <summary>Write times of many files from one folder listing per folder, where the folder holds enough of them.</summary>
 /// <param name="pPaths">File paths; a path without a folder part is never listed.</param>
 /// <param name="pMinPerFolder">A folder is listed only when at least this many paths lie in it.</param>
 /// <param name="pFound">Out: per path, True when a listing named the file (name compared case-insensitively).</param>
 /// <param name="pMTimes">Out: per path, the listed write time in unix seconds UTC (0 where pFound is False), from the
 /// same FILETIME and by the same conversion as TryGetFileMTimeUnix.</param>
+/// <param name="pSizes">Out: per path, the listed size in bytes (0 where pFound is False).</param>
 /// <returns>The number of folders listed.</returns>
 /// <remarks>1.70 LIBSPEED2: a listing costs about as much as a few file queries, so a folder of many indexed files
 /// is read at a fraction of the per-file cost. pFound = False says only "not listed", never "gone": the caller asks
 /// TryGetFileMTimeUnix. Never raises for a missing or unreadable folder.</remarks>
 function ListFolderMTimesUnix(const pPaths: TArray<string>; pMinPerFolder: Integer; out pFound: TArray<Boolean>;
-  out pMTimes: TArray<Int64>): Integer;
+  out pMTimes, pSizes: TArray<Int64>): Integer;
 
 /// <summary>The real UTC clock as a TDateTime, read straight from the OS.</summary>
 /// <returns>UTC now. Never consults a time zone, so it has no daylight-saving day to get wrong.</returns>
@@ -188,16 +198,24 @@ end;
 
 function TryGetFileMTimeUnix(const APath: string; out AMTimeUnix: Int64): Boolean;
 var
+  Size: Int64;
+begin
+  Result:= TryGetFileMTimeAndSize(APath, AMTimeUnix, Size);
+end;
+
+function TryGetFileMTimeAndSize(const pPath: string; out pMTimeUnix, pSize: Int64): Boolean;
+var
   Attr    : TWin32FileAttributeData;
   FindData: TWin32FindData          ;
   Handle  : THandle                 ;
   Got     : Boolean                 ;
   Written : TFileTime               ;
 begin
-  AMTimeUnix := 0;
+  pMTimeUnix := 0;
+  pSize      := 0;
   Result     := False;
 
-  Got := GetFileAttributesEx(PChar(APath), GetFileExInfoStandard, @Attr);
+  Got := GetFileAttributesEx(PChar(pPath), GetFileExInfoStandard, @Attr);
   if Got then
     Written := Attr.ftLastWriteTime
   else
@@ -205,24 +223,33 @@ begin
     { Locked or share-exclusive: GetFileAttributesEx refuses where FindFirstFile
       still answers. The RTL's FileAge does the same dance, and dropping it here
       would quietly reclassify every file the IDE holds open as absent. }
-    Handle := FindFirstFile(PChar(APath), FindData);
+    Handle := FindFirstFile(PChar(pPath), FindData);
     if Handle = INVALID_HANDLE_VALUE then Exit;
     Winapi.Windows.FindClose(Handle);
     Attr.dwFileAttributes := FindData.dwFileAttributes;
+    Attr.nFileSizeHigh    := FindData.nFileSizeHigh;
+    Attr.nFileSizeLow     := FindData.nFileSizeLow;
     Written               := FindData.ftLastWriteTime;
   end;
 
   if (Attr.dwFileAttributes and FILE_ATTRIBUTE_DIRECTORY) <> 0 then Exit;
 
-  AMTimeUnix := FileTimeToUnix(Written);
+  pMTimeUnix := FileTimeToUnix(Written);
+  pSize      := (Int64(Attr.nFileSizeHigh) shl DWORD_BITS) or Int64(Attr.nFileSizeLow);
   Result     := True;
 end;
 
 function ListFolderMTimesUnix(const pPaths: TArray<string>; pMinPerFolder: Integer; out pFound: TArray<Boolean>;
-  out pMTimes: TArray<Int64>): Integer;
+  out pMTimes, pSizes: TArray<Int64>): Integer;
+type
+  TListed = record
+    MTime: Int64;
+    Size : Int64;
+  end;
 var
   Groups  : TObjectDictionary<string, TList<Integer>>;
-  Names   : TDictionary<string, Int64>;
+  Names   : TDictionary<string, TListed>;
+  Listed  : TListed;
   Members : TList<Integer>;
   FindData: TWin32FindData;
   Handle  : THandle;
@@ -231,13 +258,15 @@ begin
   Result:= 0;
   SetLength(pFound , Length(pPaths));
   SetLength(pMTimes, Length(pPaths));
+  SetLength(pSizes , Length(pPaths));
   Groups:= TObjectDictionary<string, TList<Integer>>.Create([doOwnsValues]);
-  Names := TDictionary<string, Int64>.Create;
+  Names := TDictionary<string, TListed>.Create;
   try
     for var I: Integer:= 0 to High(pPaths) do
     begin
       pFound[I] := False;
       pMTimes[I]:= 0;
+      pSizes[I] := 0;
       Dir:= UpperCase(ExtractFileDir(pPaths[I]));
       if Dir = '' then Continue;
       if not Groups.TryGetValue(Dir, Members) then
@@ -258,14 +287,23 @@ begin
       try
         repeat
           if (FindData.dwFileAttributes and FILE_ATTRIBUTE_DIRECTORY) = 0 then
-            Names.AddOrSetValue(UpperCase(string(FindData.cFileName)), FileTimeToUnix(FindData.ftLastWriteTime));
+          begin
+            Listed.MTime:= FileTimeToUnix(FindData.ftLastWriteTime);
+            Listed.Size := (Int64(FindData.nFileSizeHigh) shl DWORD_BITS) or Int64(FindData.nFileSizeLow);
+            Names.AddOrSetValue(UpperCase(string(FindData.cFileName)), Listed);
+          end;
         until not FindNextFile(Handle, FindData);
       finally
         Winapi.Windows.FindClose(Handle);
       end;
       Inc(Result);
       for var I: Integer in Members do
-        pFound[I]:= Names.TryGetValue(UpperCase(ExtractFileName(pPaths[I])), pMTimes[I]);
+      begin
+        pFound[I]:= Names.TryGetValue(UpperCase(ExtractFileName(pPaths[I])), Listed);
+        if not pFound[I] then Continue;
+        pMTimes[I]:= Listed.MTime;
+        pSizes[I] := Listed.Size;
+      end;
     end;
   finally
     Names .Free;

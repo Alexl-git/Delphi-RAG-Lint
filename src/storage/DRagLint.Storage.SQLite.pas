@@ -12828,14 +12828,15 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    { One scan, both columns. The freshness sweep runs on ordinary commands, so
+    { One scan, every stamp column. The freshness sweep runs on ordinary commands, so
       its cost has to be independent of how many files the index holds. }
-    Q.SQL.Text:= 'SELECT path, mtime_unix FROM files';
+    Q.SQL.Text:= 'SELECT path, mtime_unix, size FROM files';
     Q.Open;
     while not Q.Eof do
     begin
       R.Path     := Q.Fields[0].AsString;
       R.MTimeUnix:= Q.Fields[1].AsLargeInt;
+      R.Size     := if Q.Fields[2].IsNull then 0 else Q.Fields[2].AsLargeInt; { v170 FIXDOC: same-second edits }
       L.Add(R);
       Q.Next;
     end;
