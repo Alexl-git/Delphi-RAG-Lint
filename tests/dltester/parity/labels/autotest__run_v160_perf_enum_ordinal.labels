@@ -1,0 +1,4 @@
+index exits 0	static+runtime	1	
+profile line printed	static+runtime	1	
+only the sink file is read in full	static+runtime	1	
+findings unchanged: one per TRIGGER marker, all in the fixture	static+runtime	1	

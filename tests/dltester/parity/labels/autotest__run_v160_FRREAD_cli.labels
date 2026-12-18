@@ -1,0 +1,34 @@
+C0 repo init	static+runtime	1	
+C1 no --dfm = exit 2	static+runtime	1	
+C1 unknown view = exit 1	static+runtime	1	
+C1 banded view = exit 0 (1.61 reads it)	static+runtime	1	
+C1 missing DFM = exit 1	static+runtime	1	
+C2 dry run exit 0	static+runtime	1	
+C2 one JSON object	static+runtime	1	
+C2 verb / mode / form	static+runtime	1	
+C2 dfm absolute	static+runtime	1	
+C2 plan id	static+runtime	1	
+C2 three views (1.61: the banded view is read)	static+runtime	1	
+C2 tvOrders class / dataset / table	static+runtime	1	
+C2 tvOrders four columns	static+runtime	1	
+C2 QTY column cells	static+runtime	1	
+C2 QTY editor	static+runtime	1	
+C2 QTY events	static+runtime	1	
+C2 STATUS unbound text	static+runtime	1	
+C2 IMG unbound graphic	static+runtime	1	
+C2 TDBGrid	static+runtime	1	
+C2 change set dfm-to-repo, 10 changes	static+runtime	1	
+C2 two unbound entries	static+runtime	1	
+C2 nothing applied	static+runtime	1	
+C2 banded view no longer warned	static+runtime	1	
+C2 repository untouched by the dry run	static+runtime	1	
+C3 --select of another plan = exit 2	static+runtime	1	
+C3 missing --select file = exit 2	static+runtime	1	
+C3 repository untouched	static+runtime	1	
+C4 --dry-run wins over --apply	static+runtime	1	
+C5 apply exit 0	static+runtime	1	
+C5 applied 10, written, mode apply	static+runtime	1	
+C5 one backup that exists	static+runtime	1	
+C5 repository changed	static+runtime	1	
+C6 second read: no change	static+runtime	1	
+C7 text: view line, plan line, dry-run line	static+runtime	1	

@@ -1,0 +1,16 @@
+index	static+runtime	2	
+CONTROL lint finds findings (<*>)	static+runtime	1	
+CONTROL lint-all finds findings (<*>)	static+runtime	1	
+relative baseline file written	static+runtime	1	
+lint <rel> honours rel baseline (same spelling)	static+runtime	1	
+lint <full path> honours rel baseline	static+runtime	1	
+lint-all honours rel baseline for the findings lint wrote	static+runtime	1	
+lint-all honours all baseline	static+runtime	1	
+lint <rel> honours lint-all baseline	static+runtime	1	
+lint <full path> honours lint-all baseline	static+runtime	1	
+BACKCOMPAT old absolute-path baseline still matches in lint-all (<*> fingerprints)	static+runtime	1	
+BACKCOMPAT old baseline matches lint <full path>	static+runtime	1	
+BACKCOMPAT old RELATIVE-path baseline still matches lint <rel> (<*> fingerprints, <*> relative)	static+runtime	1	
+CONTROL an unrelated baseline leaves all <*> findings	static+runtime	1	
+CONTROL no flag: both stale markers reported	static+runtime	1	
+since HEAD: only the marker on the changed line	static+runtime	1	

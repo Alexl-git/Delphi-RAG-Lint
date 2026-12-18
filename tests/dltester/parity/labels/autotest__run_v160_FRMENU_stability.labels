@@ -1,0 +1,20 @@
+S0 repo init	static+runtime	1	
+S1 read-dfm pass 1 dry run exit 0	static+runtime	1	
+S1 read-dfm pass 1 apply exit 0	static+runtime	1	
+S2 read-grid pass 1 dry run exit 0	static+runtime	1	
+S2 read-grid pass 1 plans no delete of rows read-dfm stored	static+runtime	1	
+S2 read-grid pass 1 apply exit 0	static+runtime	1	
+S3 read-dfm pass 2 plans ZERO changes after read-grid	static+runtime	1	
+S4 read-grid pass 2 plans ZERO changes after read-dfm	static+runtime	1	
+S4 no unchecked delete of the other verb's rows	static+runtime	1	
+S5 read-grid first apply exit 0	static+runtime	1	
+S6 read-dfm after read-grid plans no delete of grid rows	static+runtime	1	
+S7 read-grid after read-dfm (this order) plans ZERO changes	static+runtime	1	
+S8 read-dfm pass 2 (this order) plans ZERO changes	static+runtime	1	
+P1 read-dfm plans a delete for a cx column removed from the DFM	static+runtime	1	
+P1c RED: the P1 predicate is false for the UNedited DFM (no NOTE delete)	static+runtime	1	
+P2 read-dfm plans an update for a changed binding	static+runtime	1	
+P2c RED: the P2 predicate is false for the UNedited DFM (no QTY2 update)	static+runtime	1	
+P3 a row that loses its binding is cleared (update to empty)	static+runtime	1	
+P4 a read-grid-owned row keeps its cells when the column reads unbound	static+runtime	1	
+P4c RED: the P4 predicate matches (>= 1) on a read-dfm-only repository	static+runtime	1	

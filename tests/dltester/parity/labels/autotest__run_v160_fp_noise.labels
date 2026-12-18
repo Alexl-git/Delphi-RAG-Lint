@@ -1,0 +1,5 @@
+1 deep-nesting fires on the unmarked probe (positive control)	static+runtime	1	
+2 legacy @8, measures 6, header unchanged: suppressed, no stale, one hint	static+runtime	1	
+3 legacy @5, measures 6 (growth): stale	static+runtime	1	
+4 legacy @8 over a different header: stale	static+runtime	1	
+5 legacy @6, measures 6: suppressed (unchanged behaviour)	static+runtime	1	

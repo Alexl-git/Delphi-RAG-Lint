@@ -1,0 +1,102 @@
+autotest__run_v158_viewer	fixture indexed	TDLT2n1ViewerTest.N9ViewerCheck	exe	check-for-check
+autotest__run_v158_viewer	ask who-writes exits 0	TDLT2n1ViewerTest.N9ViewerCheck	exe	check-for-check
+autotest__run_v158_viewer	page written	TDLT2n1ViewerTest.N9ViewerCheck	exe	check-for-check
+autotest__run_v158_viewer	POSITIVE CONTROL: page embeds the chart svg and its draglint links	TDLT2n1ViewerTest.N9ViewerCheck	exe	check-for-check
+autotest__run_v158_viewer	host detection	TDLT2n1ViewerTest.N9ViewerCheck	exe	check-for-check
+autotest__run_v158_viewer	bridge message ready (v1)	TDLT2n1ViewerTest.N9ViewerCheck	exe	check-for-check
+autotest__run_v158_viewer	bridge message open with file + line	TDLT2n1ViewerTest.N9ViewerCheck	exe	check-for-check
+autotest__run_v158_viewer	bridge message recentre	TDLT2n1ViewerTest.N9ViewerCheck	exe	check-for-check
+autotest__run_v158_viewer	back and forward buttons	TDLT2n1ViewerTest.N9ViewerCheck	exe	check-for-check
+autotest__run_v158_viewer	recentre button	TDLT2n1ViewerTest.N9ViewerCheck	exe	check-for-check
+autotest__run_v158_viewer	DOC-R1 kept: without a host the click is not cancelled	TDLT2n1ViewerTest.N9ViewerCheck	exe	check-for-check
+autotest__run_v158_viewer	meta.json viewer = 1	TDLT2n1ViewerTest.N9ViewerCheck	exe	check-for-check
+autotest__run_v158_viewer	old keys survive (question, regenerate)	TDLT2n1ViewerTest.N9ViewerCheck	exe	check-for-check
+autotest__run_v158_viewer	meta.json nodes[] = one per svg draglint link, same list inline in the page	TDLT2n1ViewerTest.N9ViewerCheck	exe	check-for-check
+autotest__run_v158_viewer	POSITIVE CONTROL: the nodes check fails on a page whose node list is cut	TDLT2n1ViewerTest.N9ViewerCheck	exe	check-for-check
+autotest__run_v158_viewer	a routine row resolves to its qualified name and recentres as butterfly	TDLT2n1ViewerTest.N9ViewerCheck	exe	check-for-check
+autotest__run_v158_viewer	the target row (a field, like the chart's target) keeps the chart's question	TDLT2n1ViewerTest.N9ViewerCheck	exe	check-for-check
+autotest__run_v158_viewer	recentre posts the node's target, not an SVG title	TDLT2n1ViewerTest.N9ViewerCheck	exe	check-for-check
+autotest__run_v158_viewer	tab strip in the page (host sends tabs; page posts tab / close)	TDLT2n1ViewerTest.N9ViewerCheck	exe	check-for-check
+autotest__run_v158_viewer	fills its host and re-fits on resize (spec 3.4.1)	TDLT2n1ViewerTest.N9ViewerCheck	exe	check-for-check
+autotest__run_v158_viewer	7-bit ASCII page script and style	TDLT2n1ViewerTest.N9ViewerCheck	exe	check-for-check
+autotest__run_v158_viewer	page script parses (node --check)	TDLT2n1ViewerTest.N9ViewerCheck	exe	check-for-check
+autotest__run_v158_viewer	run_v158_viewer	TDLT2n1ViewerTest.N9ViewerCheck	exe	check-for-check
+autotest__run_v159_RESOLVE_purity_chain	c1 ChainBump carries no s (got '?')	TDLT2n1ResolvePurityChainTest.N6PurityChainCheck	exe	check-for-check
+autotest__run_v159_RESOLVE_purity_chain	c1 the continued-chain .Bump has no external_target (got '')	TDLT2n1ResolvePurityChainTest.N6PurityChainCheck	exe	check-for-check
+autotest__run_v159_RESOLVE_purity_chain	c2 positive control: DirectBump carries s (got 's,?')	TDLT2n1ResolvePurityChainTest.N6PurityChainCheck	exe	check-for-check
+autotest__run_v159_RESOLVE_purity_chain	c2 the bare Bump binds externally to TLibCcList.Bump (got 'LibCcLib.TLibCcList.Bump')	TDLT2n1ResolvePurityChainTest.N6PurityChainCheck	exe	check-for-check
+autotest__run_v160_fp_noise	1 deep-nesting fires on the unmarked probe (positive control)	TDLT2n1FpNoiseTest.N4FpNoiseCheck	exe	check-for-check
+autotest__run_v160_fp_noise	2 legacy @8, measures 6, header unchanged: suppressed, no stale, one hint	TDLT2n1FpNoiseTest.N4FpNoiseCheck	exe	check-for-check
+autotest__run_v160_fp_noise	3 legacy @5, measures 6 (growth): stale	TDLT2n1FpNoiseTest.N4FpNoiseCheck	exe	check-for-check
+autotest__run_v160_fp_noise	4 legacy @8 over a different header: stale	TDLT2n1FpNoiseTest.N4FpNoiseCheck	exe	check-for-check
+autotest__run_v160_fp_noise	5 legacy @6, measures 6: suppressed (unchanged behaviour)	TDLT2n1FpNoiseTest.N4FpNoiseCheck	exe	check-for-check
+autotest__run_v160_FRMENU_stability	S0 repo init	TDLT2n1FrmenuTest.N2FrmenuCheck	exe	check-for-check
+autotest__run_v160_FRMENU_stability	S1 read-dfm pass 1 dry run exit 0	TDLT2n1FrmenuTest.N2FrmenuCheck	exe	check-for-check
+autotest__run_v160_FRMENU_stability	S1 read-dfm pass 1 apply exit 0	TDLT2n1FrmenuTest.N2FrmenuCheck	exe	check-for-check
+autotest__run_v160_FRMENU_stability	S2 read-grid pass 1 dry run exit 0	TDLT2n1FrmenuTest.N2FrmenuCheck	exe	check-for-check
+autotest__run_v160_FRMENU_stability	S2 read-grid pass 1 plans no delete of rows read-dfm stored	TDLT2n1FrmenuTest.N2FrmenuCheck	exe	check-for-check
+autotest__run_v160_FRMENU_stability	S2 read-grid pass 1 apply exit 0	TDLT2n1FrmenuTest.N2FrmenuCheck	exe	check-for-check
+autotest__run_v160_FRMENU_stability	S3 read-dfm pass 2 plans ZERO changes after read-grid	TDLT2n1FrmenuTest.N2FrmenuCheck	exe	check-for-check
+autotest__run_v160_FRMENU_stability	S4 read-grid pass 2 plans ZERO changes after read-dfm	TDLT2n1FrmenuTest.N2FrmenuCheck	exe	check-for-check
+autotest__run_v160_FRMENU_stability	S4 no unchecked delete of the other verb's rows	TDLT2n1FrmenuTest.N2FrmenuCheck	exe	check-for-check
+autotest__run_v160_FRMENU_stability	S5 read-grid first apply exit 0	TDLT2n1FrmenuTest.N2FrmenuCheck	exe	check-for-check
+autotest__run_v160_FRMENU_stability	S6 read-dfm after read-grid plans no delete of grid rows	TDLT2n1FrmenuTest.N2FrmenuCheck	exe	check-for-check
+autotest__run_v160_FRMENU_stability	S7 read-grid after read-dfm (this order) plans ZERO changes	TDLT2n1FrmenuTest.N2FrmenuCheck	exe	check-for-check
+autotest__run_v160_FRMENU_stability	S8 read-dfm pass 2 (this order) plans ZERO changes	TDLT2n1FrmenuTest.N2FrmenuCheck	exe	check-for-check
+autotest__run_v160_FRMENU_stability	P1 read-dfm plans a delete for a cx column removed from the DFM	TDLT2n1FrmenuTest.N2FrmenuCheck	exe	check-for-check
+autotest__run_v160_FRMENU_stability	P1c RED: the P1 predicate is false for the UNedited DFM (no NOTE delete)	TDLT2n1FrmenuTest.N2FrmenuCheck	exe	check-for-check
+autotest__run_v160_FRMENU_stability	P2 read-dfm plans an update for a changed binding	TDLT2n1FrmenuTest.N2FrmenuCheck	exe	check-for-check
+autotest__run_v160_FRMENU_stability	P2c RED: the P2 predicate is false for the UNedited DFM (no QTY2 update)	TDLT2n1FrmenuTest.N2FrmenuCheck	exe	check-for-check
+autotest__run_v160_FRMENU_stability	P3 a row that loses its binding is cleared (update to empty)	TDLT2n1FrmenuTest.N2FrmenuCheck	exe	check-for-check
+autotest__run_v160_FRMENU_stability	P4 a read-grid-owned row keeps its cells when the column reads unbound	TDLT2n1FrmenuTest.N2FrmenuCheck	exe	check-for-check
+autotest__run_v160_FRMENU_stability	P4c RED: the P4 predicate matches (>= 1) on a read-dfm-only repository	TDLT2n1FrmenuTest.N2FrmenuCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C0 repo init	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C1 no --dfm = exit 2	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C1 unknown view = exit 1	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C1 banded view = exit 0 (1.61 reads it)	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C1 missing DFM = exit 1	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C2 dry run exit 0	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C2 one JSON object	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C2 verb / mode / form	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C2 dfm absolute	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C2 plan id	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C2 three views (1.61: the banded view is read)	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C2 tvOrders class / dataset / table	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C2 tvOrders four columns	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C2 QTY column cells	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C2 QTY editor	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C2 QTY events	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C2 STATUS unbound text	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C2 IMG unbound graphic	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C2 TDBGrid	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C2 change set dfm-to-repo, 10 changes	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C2 two unbound entries	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C2 nothing applied	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C2 banded view no longer warned	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C2 repository untouched by the dry run	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C3 --select of another plan = exit 2	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C3 missing --select file = exit 2	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C3 repository untouched	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C4 --dry-run wins over --apply	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C5 apply exit 0	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C5 applied 10, written, mode apply	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C5 one backup that exists	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C5 repository changed	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C6 second read: no change	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v160_FRREAD_cli	C7 text: view line, plan line, dry-run line	TDLT2n1FrreadTest.N1FrreadCheck	exe	check-for-check
+autotest__run_v159_LINTCLI	index	TDLT2n1LintcliTest.N3LintcliCheck	exe	check-for-check
+autotest__run_v159_LINTCLI	CONTROL lint finds findings (<*>)	TDLT2n1LintcliTest.N3LintcliCheck	exe	check-for-check
+autotest__run_v159_LINTCLI	CONTROL lint-all finds findings (<*>)	TDLT2n1LintcliTest.N3LintcliCheck	exe	check-for-check
+autotest__run_v159_LINTCLI	relative baseline file written	TDLT2n1LintcliTest.N3LintcliCheck	exe	check-for-check
+autotest__run_v159_LINTCLI	lint <rel> honours rel baseline (same spelling)	TDLT2n1LintcliTest.N3LintcliCheck	exe	check-for-check
+autotest__run_v159_LINTCLI	lint <full path> honours rel baseline	TDLT2n1LintcliTest.N3LintcliCheck	exe	check-for-check
+autotest__run_v159_LINTCLI	lint-all honours rel baseline for the findings lint wrote	TDLT2n1LintcliTest.N3LintcliCheck	exe	check-for-check
+autotest__run_v159_LINTCLI	lint-all honours all baseline	TDLT2n1LintcliTest.N3LintcliCheck	exe	check-for-check
+autotest__run_v159_LINTCLI	lint <rel> honours lint-all baseline	TDLT2n1LintcliTest.N3LintcliCheck	exe	check-for-check
+autotest__run_v159_LINTCLI	lint <full path> honours lint-all baseline	TDLT2n1LintcliTest.N3LintcliCheck	exe	check-for-check
+autotest__run_v159_LINTCLI	BACKCOMPAT old absolute-path baseline still matches in lint-all (<*> fingerprints)	TDLT2n1LintcliTest.N3LintcliCheck	exe	check-for-check
+autotest__run_v159_LINTCLI	BACKCOMPAT old baseline matches lint <full path>	TDLT2n1LintcliTest.N3LintcliCheck	exe	check-for-check
+autotest__run_v159_LINTCLI	BACKCOMPAT old RELATIVE-path baseline still matches lint <rel> (<*> fingerprints, <*> relative)	TDLT2n1LintcliTest.N3LintcliCheck	exe	check-for-check
+autotest__run_v159_LINTCLI	CONTROL an unrelated baseline leaves all <*> findings	TDLT2n1LintcliTest.N3LintcliCheck	exe	check-for-check
+autotest__run_v159_LINTCLI	CONTROL no flag: both stale markers reported	TDLT2n1LintcliTest.N3LintcliCheck	exe	check-for-check
+autotest__run_v159_LINTCLI	since HEAD: only the marker on the changed line	TDLT2n1LintcliTest.N3LintcliCheck	exe	check-for-check
