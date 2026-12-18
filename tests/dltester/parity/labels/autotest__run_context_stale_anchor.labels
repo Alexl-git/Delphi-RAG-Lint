@@ -1,0 +1,7 @@
+V the fixture index was built	static+runtime	1	
+P1 POSITIVE CONTROL a fresh index slices the TARGET body	static+runtime	1	
+P2 POSITIVE CONTROL a fresh index carries no stale warning	static+runtime	1	
+T1 a stale anchor does NOT print another routine's body	static+runtime	1	
+T2 a stale anchor says STALE INDEX and names the reindex remedy	static+runtime	1	
+T3 the refusal is a stale-anchor chunk	static+runtime	1	
+T4 an edit below the target still slices the target (no false refusal)	static+runtime	1	

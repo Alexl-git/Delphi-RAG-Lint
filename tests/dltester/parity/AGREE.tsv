@@ -802,3 +802,15 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_context_stale_anchor	e8ec05f98	PASS	PASS	exe
+autotest__run_context_type_body_cap	e8ec05f98	PASS	PASS	exe
+autotest__run_context_via_callers_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_context_record_surface	e8ec05f98	PASS	PASS	exe
+autotest__run_context_type_surface	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_apply_backup_set	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_apply_index_precondition	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_apply_migrate_type	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_apply_migrate	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_apply_moved_tree	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_apply_inherited_retype	e8ec05f98	PASS	PASS	exe
+autotest__run_convert_apply_inherited	e8ec05f98	PASS	PASS	exe

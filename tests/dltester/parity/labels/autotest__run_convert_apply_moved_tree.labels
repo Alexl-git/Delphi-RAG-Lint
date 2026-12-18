@@ -1,0 +1,4 @@
+V the fixture index was built over the ORIGINAL folder	static+runtime	1	
+M0 sqlite3.dll (to age the resolver stamp of a DB copy) is available	static	1	SKIP-ARM not printed in the seed run
+M1 moved tree, r=1.11 DB that stores OTHER paths: REFUSED (exit 1), the reason names that DB	static+runtime	1	
+M2 positive control, the same moved tree on an up-to-date DB: converts, and the access site IS rewritten (refs found)	static+runtime	1	

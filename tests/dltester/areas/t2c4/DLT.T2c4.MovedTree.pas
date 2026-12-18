@@ -2,9 +2,8 @@ unit DLT.T2c4.MovedTree;
 
 /// <summary>`convert-apply` on a source tree that was MOVED after it was indexed: the unit's file is resolved the way its
 /// symbols were found, so the instance converts and its access site IS rewritten.</summary>
-/// <remarks>Twin of tests\autotest\run_convert_apply_moved_tree.ps1 (3 checks). M1 (an aged resolver stamp written into a
-/// DB copy with sqlite3.dll) needs a raw sqlite write the DLTester has no helper for: it is a SKIP-only test here.
-/// V and M2 are real twins. Category t2c4.</remarks>
+/// <remarks>Twin of tests\autotest\run_convert_apply_moved_tree.ps1 (3 checks). V, M1 and M2 are real twins; M1 ages the resolver
+/// stamp of a DB copy with the FireDAC SQLite (the runner uses sqlite3.dll). Category t2c4.</remarks>
 
 interface
 
@@ -29,8 +28,6 @@ type
     [Test]
     [TestCaseProvider('DLTC4Checks')]
     procedure MovedTreeCheck(const pId: string);
-    /// <summary>M1 moved tree + r=1.11 stamp: needs a raw sqlite3.dll UPDATE of a DB copy.</summary>
-    [Test] procedure M1StaleStampRefusedSkip;
   end;
 
 implementation
@@ -38,6 +35,13 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  System.RegularExpressions,
+  FireDAC.Comp.Client,
+  FireDAC.Stan.Def,
+  FireDAC.Stan.Async,
+  FireDAC.Phys.SQLite,
+  FireDAC.Stan.Param,
+  FireDAC.DApt,
   DLT.T2a1;
 
 const
@@ -48,6 +52,22 @@ const
   MOVED_PAS = 'unit MovedDM;'#10#10'interface'#10#10'uses'#10'  System.Classes, LibA;'#10#10'type'#10'  TMovedDM = class(TDataModule)'#10'    mbtn: TSrcA;'#10 +
     '    procedure Touch;'#10'  end;'#10#10'implementation'#10#10'{$R *.dfm}'#10#10'procedure TMovedDM.Touch;'#10'begin'#10'  mbtn.Caption := ''moved'';'#10'end;'#10#10'end.'#10;
   MOVED_DFM = 'object MovedDM: TMovedDM'#10'  object mbtn: TSrcA'#10'    Caption = ''m'''#10'  end'#10'end'#10;
+
+/// <summary>Writes the aged resolver stamp (r=1.11.0-alpha) into a scratch DB copy, as the runner does with sqlite3.dll.</summary>
+/// <param name="pDb">The scratch DB copy.</param>
+procedure AgeResolverStamp(const pDb: string);
+begin
+  var C: TFDConnection:= TFDConnection.Create(nil);
+  try
+    C.DriverName:= 'SQLite';
+    C.Params.Values['Database']:= pDb;
+    C.LoginPrompt:= False;
+    C.Open;
+    C.ExecSQL('UPDATE schema_meta SET value=''r=1.11.0-alpha;schema=23'' WHERE key=''resolver_fingerprint''');
+  finally
+    C.Free;
+  end;
+end;
 
 procedure TDLT2c4MovedTreeTest.SetupFixture;
 begin
@@ -64,6 +84,12 @@ begin
     // move the tree: the DB keeps the old paths
     TDirectory.Copy(Fx.P('indexed'), Fx.P('moved'));
     TDirectory.Delete(Fx.P('indexed'), True);
+    var Old: string:= Fx.P('old.sqlite');
+    TFile.Copy(Fx.Db, Old, True);
+    AgeResolverStamp(Old);
+    R:= Fx.Apply(Fx.P('moved\MovedDM.pas'), Fx.P('mv.rules'), ['--format', 'json'], Old);
+    FRec.Add('M1', (R.Code = 1) and (R.J <> nil) and (TT2a1.PathStr(R.J, 'refused') = 'true') and
+      C4Rx(TT2a1.PathStr(R.J, 'reason'), TRegEx.Escape(Old) + ': edges were derived by resolver 1\.11\.0-alpha'), R.Out);
     R:= Fx.Apply(Fx.P('moved\MovedDM.pas'), Fx.P('mv.rules'), ['--format', 'json']);
     var Hits: Integer:= 0;
     for var S: string in C4Strs(R.J, 'access_sites') do
@@ -86,13 +112,8 @@ begin
   FRec.AssertCheck(pId);
 end;
 
-procedure TDLT2c4MovedTreeTest.M1StaleStampRefusedSkip;
-begin
-  Assert.Pass('SKIP M1: needs sqlite3.dll to UPDATE schema_meta.resolver_fingerprint in a DB copy (no raw sqlite write helper in DLTester)');
-end;
-
 initialization
-  TC4Registry.Add('MovedTreeCheck', ['V', 'M2']);
+  TC4Registry.Add('MovedTreeCheck', ['V', 'M1', 'M2']);
   TDUnitX.RegisterTestFixture(TDLT2c4MovedTreeTest);
 
 end.

@@ -1,0 +1,8 @@
+V the three fixture indexes were built	static+runtime	1	
+T1 an UNINDEXED unit does not claim the .dfm block is missing	static+runtime	1	
+T2 the message names the INDEX precondition instead	static+runtime	1	
+P1 POSITIVE CONTROL the covering --db converts both instances	static+runtime	1	
+P2 POSITIVE CONTROL a successful run emits NEITHER message	static+runtime	1	
+T3pre the R3 fixture leaves exactly one unknown object, not a broken .dfm	static+runtime	1	
+T3 DISCRIMINATION an INDEXED unit whose .dfm object is unknown keeps the original message	static+runtime	1	
+T3b DISCRIMINATION that case does NOT blame the index precondition	static+runtime	1	

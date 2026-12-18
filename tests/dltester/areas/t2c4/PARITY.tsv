@@ -1,0 +1,72 @@
+autotest__run_convert_apply_migrate_type	V the fixture index was built	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	T1 file-scope dry run: exit 0, JSON parsed	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	T2 ... migrate-applied per Old (types, enum members by name, explicit override, cast/is/as, generic arg, unresolved From)	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	T3 ... scoBusy goes to the EXPLICIT scnHourGlass, never the name match scnBusy	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	T4 ... scoWait / scoDefault go by name to scnWait / scnDefault	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	T5 ... every applied item has a line and the rule line	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	T6 ... no migrate-check on the clean unit	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	B1 in-block book: the same migrate-applied plan as file scope	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	B2 ... and no migrate-check (the old "uses units after a member #migrate" refusal is gone)	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	C1 control dry run: no migrate item of any kind	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	C2 ... --apply keeps every TScreenCursorOld / scoWait / TOldThing token	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	A1 --apply exits 0	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	A2 ... field / param / result / var / generic / cast types renamed	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	A3 ... enum literals: scnWait, scnDefault x2, scnHourGlass	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	A4 ... is / as / cast and the unresolved From TGoneOld renamed	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	A5 ... comment and string literal untouched	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	A6 ... no Old token left in code (only the comment one)	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	A7 ... CvNew added to the INTERFACE uses	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	A8 ... the #convert field retype still happens	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	U1 dry run writes nothing to the unit	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	U2 --apply exits 0 and renames the implementation-only sites	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	U3 ... CvNew added exactly once	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	U4 ... into the IMPLEMENTATION uses, not the interface uses	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	U5 second --apply adds nothing more (idempotent)	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	I1 second run: no migrate-applied item	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	W1 warn dry run: exit 0, JSON parsed	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	W2 ... unmatched enum member scoOther: a migrate-check on its line	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	W3 ... unresolvable target TNoSuchType: a migrate-check on the TOldThing2 site	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	W3b ... and ONE rule-level (line 0) migrate-check for that rule (1.42 MIGTGT: the editor marks the book line)	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	W4 ... qualified CvLib.scoWait: a migrate-check, not rewritten	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	W5 POSITIVE CONTROL: the var type in the same unit IS renamed (1 migrate-applied)	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	W6 ... --apply leaves scoOther, TOldThing2 and CvLib.scoWait as written	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	N1 CvCode (no .dfm) dry run: exit 0, ok, component_part skipped-no-dfm, the three sites applied	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	N2 ... --apply renames them, adds CvNew once to the implementation uses, writes no .dfm	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	N3 CvNoInst (.dfm, no #convert instance) dry run: exit 0, ok, component_part applied, the three sites applied	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	N4 ... --apply renames them, CvNew added once, the .dfm byte-unchanged	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	N5 unit rules + #migrate, no #convert, no .dfm: --apply renames AND adds System.Types and CvNew once each	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	N6 CONTROL: no .dfm and no #migrate site -- the old refusal, exit 1, "sibling .dfm not found"	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	N7 CONTROL: a .dfm with no instance and no #migrate site -- ok false, "no convertible instances found"	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate_type	J1 the applied unit compiles with dcc64	TDLT2c4MigrateTypeTest.MigrateTypeCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	V the fixture index was built	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	K1 info --json capabilities.migrate_members is the JSON literal true	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	R1 rename dry run: exit 0, JSON parsed	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	R2 ... 4 migrate-applied items (Click x3 incl. Self. and the non-ASCII line, OnClick x1), field access_sites	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	R3 ... each carries instance btnTop, path = old member, value = new member, rule_line	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	R4 ... pas_uses Click and OnClick are status mapped	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	R5 ... no migrate-check and no deliberate-break	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	R6 rename --apply exits 0	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	R7 ... btnTop.Press / Self.btnTop.Press / btnTop.OnPress written	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	R8 ... the site after the CP1252 character renamed at the right column	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	R9 ... the unconverted receiver Other.Click is untouched	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	R10 ... no btnTop.Click / btnTop.OnClick left	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	I1 second run (rename): no migrate-applied item	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	I2 ... --apply leaves every Press/OnPress site as it was (no double rename)	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	C1 control dry run: no migrate item of any kind	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	C2 ... --apply keeps btnTop.Click / Self.btnTop.Click / btnTop.OnClick	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	D1 DL_NONE dry run: 2 deliberate-break items (Count, Hint), field todos, value DL_NONE	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	D2 ... old_value is the wrapped text	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	D3 ... pas_uses Count and Hint are status mapped	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	D4 ... --apply: N := DL_NONE(btnTop.Count); DL_NONE(btnTop.Hint) := 'h'; btnTop.Press;	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	I4 DL_NONE second run REACHES the marked sites (non-vacuous): 2 deliberate-break items saying already marked	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	I3 DL_NONE second run: no DL_NONE(DL_NONE(...)), exactly 2 markers	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	W1 with block: a migrate-check warning on the with line, field warnings	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	W2 ... the plain site below it is still renamed (1 migrate-applied)	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	W3 ... --apply leaves the with body Click untouched	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	J1 the renamed unit compiles with dcc64 (the control does not: TDstBtn has no Click)	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	J2 DL_NONE unit does NOT compile	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_migrate	J3 ... its errors are on exactly the DL_NONE lines	TDLT2c4MigrateTest.MigrateCheck	exe	check-for-check
+autotest__run_convert_apply_moved_tree	V the fixture index was built over the ORIGINAL folder	TDLT2c4MovedTreeTest.MovedTreeCheck	exe	check-for-check
+autotest__run_convert_apply_moved_tree	M1 moved tree, r=1.11 DB that stores OTHER paths: REFUSED (exit 1), the reason names that DB	TDLT2c4MovedTreeTest.MovedTreeCheck	exe	check-for-check
+autotest__run_convert_apply_moved_tree	M2 positive control, the same moved tree on an up-to-date DB: converts, and the access site IS rewritten (refs found)	TDLT2c4MovedTreeTest.MovedTreeCheck	exe	check-for-check
+autotest__run_convert_apply_moved_tree	M0 sqlite3.dll (to age the resolver stamp of a DB copy) is available	TDLT2c4MovedTreeTest.MovedTreeCheck	exe	skip-arm

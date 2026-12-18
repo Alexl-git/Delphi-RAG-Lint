@@ -1,0 +1,5 @@
+fixture indexed	static+runtime	1	
+FC find-callers --resolved: N >= 1 via rows on TWorker.DoWork	static+runtime	1	
+CX1 markdown via header = N	static+runtime	1	
+CX2 json via_dispatch names IWorker.DoWork, kind interface, sites = N	static+runtime	1	
+CX3 control: no via_dispatch key on a directly-called method	static+runtime	1	

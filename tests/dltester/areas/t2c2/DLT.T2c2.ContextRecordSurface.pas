@@ -3,7 +3,7 @@ unit DLT.T2c2.ContextRecordSurface;
 /// <summary>`context` lean surface: the DFM component-field filter applies only to a CLASS owner. A RECORD target (and a
 /// method target on a record) lists every field, documented or not; a form-like class still has its component
 /// fields stripped in lean mode (and keeps a public plain field and its handler); --full-surface shows them.</summary>
-/// <remarks>Twin of tests\autotest\run_context_record_surface.ps1 (11 checks -> 11 tests, same expectations).
+/// <remarks>Twin of tests\autotest\run_context_record_surface.ps1 (12 checks -> 12 tests, same expectations).
 /// Category t2c2.</remarks>
 
 interface
@@ -21,11 +21,14 @@ type
     FMethod: string;
     FLean: string;
     FFull: string;
+    FDbBuilt: Boolean;
     function HasField(const pText, pName, pType: string): Boolean;
     function Surface(const pDb, pDir, pTask: string; const pExtra: array of string): string;
   public
     /// <summary>Writes and indexes the fixture and builds the four surfaces.</summary>
     [SetupFixture] procedure SetupFixture;
+    /// <summary>V the fixture index was built.</summary>
+    [Test] procedure FixtureIndexBuilt;
     /// <summary>V the record target has a Class surface section.</summary>
     [Test] procedure RecordTargetHasSurface;
     /// <summary>T1a undocumented field Alpha is listed.</summary>
@@ -120,10 +123,16 @@ begin
   TC2.Put(Src, 'uRec.pas', UNIT_TEXT);
   var Db: string:= TPath.Combine(Dir, 'fx.sqlite');
   TC2.Index(Src, Db, Dir);
+  FDbBuilt:= TFile.Exists(Db);
   FRec:= Surface(Db, Dir, 'modify uRec.TPayload', []);
   FMethod:= Surface(Db, Dir, 'modify uRec.TPayload.Describe', []);
   FLean:= Surface(Db, Dir, 'modify uRec.TMainForm', []);
   FFull:= Surface(Db, Dir, 'modify uRec.TMainForm', ['--full-surface']);
+end;
+
+procedure TDLT2c2ContextRecordSurfaceTest.FixtureIndexBuilt;
+begin
+  Assert.IsTrue(FDbBuilt, 'the fixture index database was not written');
 end;
 
 procedure TDLT2c2ContextRecordSurfaceTest.RecordTargetHasSurface;
