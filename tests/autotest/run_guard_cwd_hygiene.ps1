@@ -38,7 +38,6 @@ param(
   'run_shared_unit_staleness.ps1',
   'run_unused_public_shared_siblings.ps1',
   'run_unused_unit_inline_methods.ps1',
-  'run_vm_polish_guard.ps1',
   'run_schema_read_compat.ps1',
   '..\ergonomics\run_pipeline_tests.ps1'),
   [switch]$All,

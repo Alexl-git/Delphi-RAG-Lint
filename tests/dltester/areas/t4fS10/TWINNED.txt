@@ -3,7 +3,7 @@ run_v152_FINDOC.ps1	TWINNED	DLT.T4fS10.Findoc DELETED 1.69 TEST-CONV2 (exe-mode 
 run_cond_select.ps1	TWINNED	DLT.T4fS10.CondSelect
 run_lint_dir_skips_before_parse.ps1	TWINNED	DLT.T4fS10.LintDirSkipsBeforeParse DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v1523_EXT-RES-TAILS.ps1	TWINNED	DLT.T4fS10.ExtResTails DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
-run_v167_TAILS167_LINT.ps1	TWINNED	DLT.T4fS10.Tails167Lint
+run_v167_TAILS167_LINT.ps1	TWINNED	DLT.T4fS10.Tails167Lint	DELETED 1.70 TESTCONVCH (32 of 32 checks PASS/PASS on one engine; stub-engine RED identical per check)
 run_compile_check_resolves_db.ps1	TWINNED	DLT.T4fS10.CompileCheckResolvesDb DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_docregions_equivalence.ps1	TWINNED	DLT.T4fS10.DocregionsEquivalence
 run_lint_verb_reports_unused_marker.ps1	TWINNED	DLT.T4fS10.LintVerbReportsUnusedMarker DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
