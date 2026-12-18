@@ -1,0 +1,16 @@
+f0 the fixture edit applies	static+runtime	1	
+s0 the platform library was copied into the scratch dir	static+runtime	1	
+a0 the untouched copy builds	static+runtime	1	
+a1 planned (exit 0), cut by member hand-over	static+runtime	1	
+a2 the interface carries the inherited Log	static+runtime	1	
+a3 the follower applies cycle 1 (exit 0)	static+runtime	1	
+a4 the followed consumer code (comments aside) no longer names TDemoGagePort	static+runtime	1	
+a5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	static+runtime	1	
+a6 its stdout is byte-identical to the untouched build's	static+runtime	1	
+pc0 the getter body was changed	static+runtime	1	
+pc1 it still compiles	static+runtime	1	
+pc2 its stdout DIFFERS from the untouched build (the compare has teeth)	static+runtime	1	
+<*>0 the refusal variant was prepared	static+runtime	3	
+<*>1 not cut by member hand-over	static+runtime	3	
+<*>2 the plan refuses <*>	static+runtime	3	
+z1 the library DB given is unchanged (size + mtime)	static+runtime	1	

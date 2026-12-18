@@ -1,0 +1,12 @@
+c0.1 the patched fixture builds	static+runtime	1	
+c0.2 it prints the beep line	static+runtime	1	
+c1.1 the plan cuts demouiconnect -> demogageport by member hand-over	static+runtime	1	
+c1.2 ... and routine-call inversion of GageBeep on the same edge, no edge-still-used	static+runtime	1	
+c2.1 --fix --apply: exit 0 (the dcc gate passed)	static+runtime	1	
+c2.2 DemoUIConnect calls GageBeepPtr and no longer uses DemoGagePort	static+runtime	1	
+c2.3 the applied copy builds (independent msbuild)	static+runtime	1	
+c2.4 stdout byte-identical to the untouched build	static+runtime	1	
+c2.5 no cycle after a re-index	static+runtime	1	
+pc1a it still compiles	static+runtime	1	
+pc1b its stdout DIFFERS (the compare has teeth)	static+runtime	1	
+k1 refused manual-edit naming TStrings, no composed cut	static+runtime	1	

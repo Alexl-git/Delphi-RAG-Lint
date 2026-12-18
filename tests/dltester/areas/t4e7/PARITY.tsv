@@ -20,3 +20,47 @@ autotest__run_cyclefix_shop	n2 dirty baseline: refused, exit 1	TDLT4e7CyclefixSh
 autotest__run_cyclefix_shop	n2 sources byte-identical	TDLT4e7CyclefixShopTest.TT4e7CyclefixShopCheck	exe	check-for-check
 autotest__run_cyclefix_shop	n3 var parameter: refused member-write (E2197), group stays, exit 1	TDLT4e7CyclefixShopTest.TT4e7CyclefixShopCheck	exe	check-for-check
 autotest__run_cyclefix_shop	n3 sources byte-identical, no AppMain.Hub.pas	TDLT4e7CyclefixShopTest.TT4e7CyclefixShopCheck	exe	check-for-check
+autotest__run_cyclefix_r1r2_compose_dcc	c0.1 the patched fixture builds	TDLT4e7CyclefixR1r2ComposeDccTest.TT4e7CyclefixR1r2ComposeDccCheck	exe	check-for-check
+autotest__run_cyclefix_r1r2_compose_dcc	c0.2 it prints the beep line	TDLT4e7CyclefixR1r2ComposeDccTest.TT4e7CyclefixR1r2ComposeDccCheck	exe	check-for-check
+autotest__run_cyclefix_r1r2_compose_dcc	c1.1 the plan cuts demouiconnect -> demogageport by member hand-over	TDLT4e7CyclefixR1r2ComposeDccTest.TT4e7CyclefixR1r2ComposeDccCheck	exe	check-for-check
+autotest__run_cyclefix_r1r2_compose_dcc	c1.2 ... and routine-call inversion of GageBeep on the same edge, no edge-still-used	TDLT4e7CyclefixR1r2ComposeDccTest.TT4e7CyclefixR1r2ComposeDccCheck	exe	check-for-check
+autotest__run_cyclefix_r1r2_compose_dcc	c2.1 --fix --apply: exit 0 (the dcc gate passed)	TDLT4e7CyclefixR1r2ComposeDccTest.TT4e7CyclefixR1r2ComposeDccCheck	exe	check-for-check
+autotest__run_cyclefix_r1r2_compose_dcc	c2.2 DemoUIConnect calls GageBeepPtr and no longer uses DemoGagePort	TDLT4e7CyclefixR1r2ComposeDccTest.TT4e7CyclefixR1r2ComposeDccCheck	exe	check-for-check
+autotest__run_cyclefix_r1r2_compose_dcc	c2.3 the applied copy builds (independent msbuild)	TDLT4e7CyclefixR1r2ComposeDccTest.TT4e7CyclefixR1r2ComposeDccCheck	exe	check-for-check
+autotest__run_cyclefix_r1r2_compose_dcc	c2.4 stdout byte-identical to the untouched build	TDLT4e7CyclefixR1r2ComposeDccTest.TT4e7CyclefixR1r2ComposeDccCheck	exe	check-for-check
+autotest__run_cyclefix_r1r2_compose_dcc	c2.5 no cycle after a re-index	TDLT4e7CyclefixR1r2ComposeDccTest.TT4e7CyclefixR1r2ComposeDccCheck	exe	check-for-check
+autotest__run_cyclefix_r1r2_compose_dcc	pc1a it still compiles	TDLT4e7CyclefixR1r2ComposeDccTest.TT4e7CyclefixR1r2ComposeDccCheck	exe	check-for-check
+autotest__run_cyclefix_r1r2_compose_dcc	pc1b its stdout DIFFERS (the compare has teeth)	TDLT4e7CyclefixR1r2ComposeDccTest.TT4e7CyclefixR1r2ComposeDccCheck	exe	check-for-check
+autotest__run_cyclefix_r1r2_compose_dcc	k1 refused manual-edit naming TStrings, no composed cut	TDLT4e7CyclefixR1r2ComposeDccTest.TT4e7CyclefixR1r2ComposeDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_typedecl_dcc	f0 the fixture edit applies	TDLT4e7CyclefixR2TypedeclDccTest.TT4e7CyclefixR2TypedeclDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_typedecl_dcc	s0 the platform library was copied into the scratch dir	TDLT4e7CyclefixR2TypedeclDccTest.TT4e7CyclefixR2TypedeclDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_typedecl_dcc	a0 the untouched copy builds	TDLT4e7CyclefixR2TypedeclDccTest.TT4e7CyclefixR2TypedeclDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_typedecl_dcc	a1 planned (exit 0), cut by member hand-over	TDLT4e7CyclefixR2TypedeclDccTest.TT4e7CyclefixR2TypedeclDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_typedecl_dcc	a2 the plan retypes the local to the interface	TDLT4e7CyclefixR2TypedeclDccTest.TT4e7CyclefixR2TypedeclDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_typedecl_dcc	a3 the follower applies cycle 1 (exit 0)	TDLT4e7CyclefixR2TypedeclDccTest.TT4e7CyclefixR2TypedeclDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_typedecl_dcc	a4 the followed consumer code (comments aside) no longer names TDemoGagePort	TDLT4e7CyclefixR2TypedeclDccTest.TT4e7CyclefixR2TypedeclDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_typedecl_dcc	a5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	TDLT4e7CyclefixR2TypedeclDccTest.TT4e7CyclefixR2TypedeclDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_typedecl_dcc	a6 its stdout is byte-identical to the untouched build's	TDLT4e7CyclefixR2TypedeclDccTest.TT4e7CyclefixR2TypedeclDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_typedecl_dcc	pc0 the getter body was changed	TDLT4e7CyclefixR2TypedeclDccTest.TT4e7CyclefixR2TypedeclDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_typedecl_dcc	pc1 it still compiles	TDLT4e7CyclefixR2TypedeclDccTest.TT4e7CyclefixR2TypedeclDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_typedecl_dcc	pc2 its stdout DIFFERS from the untouched build (the compare has teeth)	TDLT4e7CyclefixR2TypedeclDccTest.TT4e7CyclefixR2TypedeclDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_typedecl_dcc	<*>0 the refusal variant was prepared	TDLT4e7CyclefixR2TypedeclDccTest.TT4e7CyclefixR2TypedeclDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_typedecl_dcc	<*>1 not cut by member hand-over	TDLT4e7CyclefixR2TypedeclDccTest.TT4e7CyclefixR2TypedeclDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_typedecl_dcc	<*>2 the plan refuses type-decl	TDLT4e7CyclefixR2TypedeclDccTest.TT4e7CyclefixR2TypedeclDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_typedecl_dcc	z1 the library DB given is unchanged (size + mtime)	TDLT4e7CyclefixR2TypedeclDccTest.TT4e7CyclefixR2TypedeclDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_inherited_dcc	f0 the fixture edit applies	TDLT4e7CyclefixR2InheritedDccTest.TT4e7CyclefixR2InheritedDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_inherited_dcc	s0 the platform library was copied into the scratch dir	TDLT4e7CyclefixR2InheritedDccTest.TT4e7CyclefixR2InheritedDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_inherited_dcc	a0 the untouched copy builds	TDLT4e7CyclefixR2InheritedDccTest.TT4e7CyclefixR2InheritedDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_inherited_dcc	a1 planned (exit 0), cut by member hand-over	TDLT4e7CyclefixR2InheritedDccTest.TT4e7CyclefixR2InheritedDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_inherited_dcc	a2 the interface carries the inherited Log	TDLT4e7CyclefixR2InheritedDccTest.TT4e7CyclefixR2InheritedDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_inherited_dcc	a3 the follower applies cycle 1 (exit 0)	TDLT4e7CyclefixR2InheritedDccTest.TT4e7CyclefixR2InheritedDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_inherited_dcc	a4 the followed consumer code (comments aside) no longer names TDemoGagePort	TDLT4e7CyclefixR2InheritedDccTest.TT4e7CyclefixR2InheritedDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_inherited_dcc	a5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	TDLT4e7CyclefixR2InheritedDccTest.TT4e7CyclefixR2InheritedDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_inherited_dcc	a6 its stdout is byte-identical to the untouched build's	TDLT4e7CyclefixR2InheritedDccTest.TT4e7CyclefixR2InheritedDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_inherited_dcc	pc0 the getter body was changed	TDLT4e7CyclefixR2InheritedDccTest.TT4e7CyclefixR2InheritedDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_inherited_dcc	pc1 it still compiles	TDLT4e7CyclefixR2InheritedDccTest.TT4e7CyclefixR2InheritedDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_inherited_dcc	pc2 its stdout DIFFERS from the untouched build (the compare has teeth)	TDLT4e7CyclefixR2InheritedDccTest.TT4e7CyclefixR2InheritedDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_inherited_dcc	<*>0 the refusal variant was prepared	TDLT4e7CyclefixR2InheritedDccTest.TT4e7CyclefixR2InheritedDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_inherited_dcc	<*>1 not cut by member hand-over	TDLT4e7CyclefixR2InheritedDccTest.TT4e7CyclefixR2InheritedDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_inherited_dcc	<*>2 the plan refuses <*>	TDLT4e7CyclefixR2InheritedDccTest.TT4e7CyclefixR2InheritedDccCheck	exe	check-for-check
+autotest__run_cyclefix_r2_inherited_dcc	z1 the library DB given is unchanged (size + mtime)	TDLT4e7CyclefixR2InheritedDccTest.TT4e7CyclefixR2InheritedDccCheck	exe	check-for-check

@@ -808,3 +808,6 @@ autotest__run_cyclefix_r1_dcc	083b6460b	PASS	PASS	exe
 autotest__run_cyclefix_shadow	083b6460b	PASS	PASS	exe
 autotest__run_cyclefix_reindex_fail_scratch	083b6460b	PASS	PASS	exe
 autotest__run_cyclefix_shop	083b6460b	PASS	PASS	exe
+autotest__run_cyclefix_r1r2_compose_dcc	694636793	PASS	PASS	exe
+autotest__run_cyclefix_r2_typedecl_dcc	694636793	PASS	PASS	exe
+autotest__run_cyclefix_r2_inherited_dcc	694636793	PASS	PASS	exe
