@@ -1,1 +1,1 @@
-TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [V Win64 Release report exits 0 failed: ] (25 of 32 cases of the fixture red)
+TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck	engine replaced by a stub (stub-engine.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [V Win64 Release report exits 0 failed: ] (25 of 32 cases of the fixture red)

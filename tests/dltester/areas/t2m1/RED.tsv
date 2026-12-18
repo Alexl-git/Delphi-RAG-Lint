@@ -1,1 +1,1 @@
-TDLT2m1Rf1Test.M1Rf1Check	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [scratch index built failed: no DB] (7 of 7 cases of the fixture red)
+TDLT2m1Rf1Test.M1Rf1Check	engine replaced by a stub (stub-engine.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [scratch index built failed: no DB] (7 of 7 cases of the fixture red)
