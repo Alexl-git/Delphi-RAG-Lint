@@ -1,0 +1,7 @@
+V library index built	static+runtime	1	
+V app index built	static+runtime	1	
+V the sites were read (<*>.Count))	static	1	SKIP-ARM not printed in the seed run
+<*> <*> <*>.<*> -> <*> (got '<*>')	static+runtime	18	
+<*> CONTROL <*> <*>.<*> stays unbound (got '<*>')	static+runtime	13	
+D12a uProj FVM.LoadSettings -> a local edge to uProj.TVm.LoadSettings (got '<*>')	static+runtime	1	
+V the sites were read (32)	runtime	1	

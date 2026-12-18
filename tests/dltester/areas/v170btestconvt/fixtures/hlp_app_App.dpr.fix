@@ -1,0 +1,13 @@
+program App;
+uses
+  uIniHelp in 'uIniHelp.pas',
+  uIniHelp2 in 'uIniHelp2.pas',
+  uIniHidden in 'uIniHidden.pas',
+  uD01 in 'uD01.pas',
+  uD01No in 'uD01No.pas',
+  uD01Two in 'uD01Two.pas',
+  uD05 in 'uD05.pas',
+  uD05No in 'uD05No.pas',
+  uD05Two in 'uD05Two.pas';
+begin
+end.

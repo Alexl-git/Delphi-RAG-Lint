@@ -1,0 +1,45 @@
+unit uD03;
+interface
+uses Gen.Coll, Old.Classes, Other.Classes, uProj;
+procedure GoFree;
+implementation
+procedure GoFree;
+var
+  N: TNoParent;
+  C: TChild;
+  R: TProjRec;
+  I: IProj;
+  G: TGenChild;
+  B: TBehind;
+  S: TStrB;
+  LU: TBehindUnknown;
+  LR: TRecNoFree;
+  LI: ITalk;
+  D: TDictionary<Integer, Integer>;
+  OD: TObjDict<Integer, Integer>;
+  E: TObjDict<Integer, Integer>;
+  L: TList;
+  L2: TList;
+  W: TTwice;
+  M: TMixed;
+begin
+  N.Free;
+  C.Free;
+  N.NoSuchMember;
+  R.Free;
+  I.Free;
+  G.Free;
+  B.Free;
+  S.Free;
+  LU.Free;
+  LR.Free;
+  LI.Free;
+  D.Free;
+  OD.Free;
+  E.ToArray;
+  L.Free;
+  L2.Add(nil);
+  W.Free;
+  M.Free;
+end;
+end.

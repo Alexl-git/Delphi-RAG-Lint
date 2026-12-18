@@ -1,0 +1,13 @@
+unit uIniHidden;
+interface
+uses System.IniFiles;
+procedure Nothing;
+implementation
+type
+  TMemIniFileHelperImpl = class helper for TMemIniFile
+  public
+    function ReadHidden: Boolean;
+  end;
+function TMemIniFileHelperImpl.ReadHidden: Boolean; begin Result := False; end;
+procedure Nothing; begin end;
+end.

@@ -1,0 +1,10 @@
+unit uD02Both;
+interface
+uses Vcl.Forms, FMX.Forms;
+procedure GoBoth;
+implementation
+procedure GoBoth;
+begin
+  Application.ProcessMessages;
+end;
+end.

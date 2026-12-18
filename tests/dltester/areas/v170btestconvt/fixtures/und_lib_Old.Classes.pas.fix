@@ -1,0 +1,27 @@
+unit Old.Classes;
+interface
+type
+  TList = class
+  public
+    procedure Add(P: Pointer);
+  end;
+  TStrB = class
+  public
+    function Append(const S: string): TStrB;
+  end;
+  TBehindUnknown = class(TNotIndexedAnywhere)
+  end;
+  TRecNoFree = record
+    X: Integer;
+  end;
+  ITalk = interface
+    procedure Say;
+  end;
+  TTwice = class
+  end;
+  TMixed = class
+  end;
+implementation
+procedure TList.Add(P: Pointer); begin end;
+function TStrB.Append(const S: string): TStrB; begin Result := Self; end;
+end.

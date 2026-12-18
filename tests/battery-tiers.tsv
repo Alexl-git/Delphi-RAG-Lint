@@ -625,7 +625,6 @@ tests/autotest/run_mcp_check_init_guard.ps1	release	default: fast (3.3 s)	3.3
 tests/autotest/run_mcp_config_verb.ps1	release	default: fast (7.0 s)	7.0
 tests/autotest/run_mcp_context_cap.ps1	release	default: fast (2.5 s)	2.5
 tests/autotest/run_mcp_exception_facts_guard.ps1	release	default: fast (2.2 s)	2.2
-tests/autotest/run_mcp_neighbors_graph_export.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_mcp_readonly_db_guard.ps1	release	default: fast (6.0 s)	6.0
 tests/autotest/run_mcp_rename_refusals.ps1	release	default: fast (2.9 s)	2.9
 tests/autotest/run_member_access_refs.ps1	release	default: fast (3.8 s)	3.8
@@ -658,7 +657,6 @@ tests/autotest/run_no_python_guard.ps1	weekly	rule python: runs python	32.6
 tests/autotest/run_nodb_error_on_stderr.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_opaque_to_analysis.ps1	release	default: fast (13.8 s)	13.8
 tests/autotest/run_outline_impl_lines.ps1	release	default: fast (4.0 s)	4.0
-tests/autotest/run_output_caps.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_output_encoding_written_files.ps1	weekly	rule slow: 20.3 s >= 20 s	20.3
 tests/autotest/run_output_encoding.ps1	release	default: fast (15.6 s)	15.6
 tests/autotest/run_output_file_encoding.ps1	release	default: fast (4.0 s)	4.0
@@ -676,23 +674,18 @@ tests/autotest/run_plugin_cyclefix_args.ps1	release	default: fast (2.5 s)	2.5
 tests/autotest/run_plugin_cyclefix_summary.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_plugin_dbresolver_shared.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_plugin_help_line.ps1	release	default: fast (3.0 s)	3.0
-tests/autotest/run_plugin_library_timeout_guard.ps1	release	default: fast (1.7 s)	1.7
 tests/autotest/run_pp_declared_no_library.ps1	release	default: fast (12.9 s)	12.9
 tests/autotest/run_pp_profile_in_guard.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_profile_calls_identity.ps1	release	default: fast (9.2 s)	9.2
 tests/autotest/run_project_db_resolve.ps1	release	default: fast (14.9 s)	14.9
 tests/autotest/run_project_facts.ps1	release	default: fast (5.5 s)	5.5
 tests/autotest/run_prop_access_extract.ps1	release	default: fast (8.2 s)	8.2
-tests/autotest/run_prop_access_migrate.ps1	release	default: fast (8.3 s)	8.3
 tests/autotest/run_prop_decl_type.ps1	release	default: fast (10.9 s)	10.9
-tests/autotest/run_proptree_ancestor_climb.ps1	release	default: fast (8.4 s)	8.4
-tests/autotest/run_proptree_ancestry_bridge.ps1	release	default: fast (6.5 s)	6.5
 tests/autotest/run_proptree_cache_equivalence.ps1	release	default: fast (5.5 s)	5.5
 tests/autotest/run_proptree_polymorphic.ps1	release	default: fast (4.8 s)	4.8
 tests/autotest/run_proptree_progress.ps1	release	default: fast (5.0 s)	5.0
 tests/autotest/run_protocol_verb.ps1	release	default: fast (10.8 s)	10.8
 tests/autotest/run_publish_release_guard.ps1	weekly	rule slow: 60.3 s >= 20 s	60.3
-tests/autotest/run_purity_emit.ps1	release	default: fast (6.1 s)	6.1
 tests/autotest/run_purity_model.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_purity_storage.ps1	release	default: fast (8.0 s)	8.0
 tests/autotest/run_q2rules.ps1	weekly	rule slow: 20.6 s >= 20 s	20.6
@@ -704,11 +697,7 @@ tests/autotest/run_receiver_match.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_reconcile_project_or_library.ps1	release	default: fast (12.7 s)	12.7
 tests/autotest/run_reconcile_report_inc_and_listed_library.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_reconcile.ps1	release	default: fast (10.5 s)	10.5
-tests/autotest/run_recv_agreed_visible.ps1	release	default: fast (5.7 s)	5.7
-tests/autotest/run_recv_helper_receivers.ps1	release	default: fast (5.9 s)	5.9
-tests/autotest/run_recv_intrinsic_latebound.ps1	release	default: fast (5.5 s)	5.5
 tests/autotest/run_recv_program_block.ps1	release	default: fast (5.3 s)	5.3
-tests/autotest/run_recv_undecidable_classes.ps1	release	default: fast (7.8 s)	7.8
 tests/autotest/run_redundant_cast_multi_library.ps1	release	default: fast (13.4 s)	13.4
 tests/autotest/run_refact_channel_ei_li.ps1	weekly	rule slow: 36.7 s >= 20 s	36.7
 tests/autotest/run_refact_extract_interface.ps1	weekly	rule slow: 52.1 s >= 20 s	52.1
@@ -984,7 +973,6 @@ tests/autotest/run_v162_fp_with2.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_v162_fp_with2b.ps1	release	default: fast (8.2 s)	8.2
 tests/autotest/run_v162_fp_with2c.ps1	release	default: fast (9.2 s)	9.2
 tests/autotest/run_v162_FPDOC.ps1	release	default: fast (13.9 s)	13.9
-tests/autotest/run_v162_FR3MENU.ps1	release	default: fast (1.3 s)	1.3
 tests/autotest/run_v162_GRIDPROP.ps1	release	default: fast (1.7 s)	1.7
 tests/autotest/run_v162_INHERITDOC.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_v162_ORM3_FILL_CAPTION.ps1	release	default: fast (2.2 s)	2.2

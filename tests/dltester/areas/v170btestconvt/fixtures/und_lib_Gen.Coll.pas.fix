@@ -1,0 +1,22 @@
+unit Gen.Coll;
+interface
+type
+  TEnumerable<T> = class abstract
+  public
+    function ToArray: Integer;
+  end;
+  TList<T> = class(TEnumerable<T>)
+  public
+    procedure Add(const V: T);
+  end;
+  TDictionary<K, V> = class(TEnumerable<K>)
+  public
+    procedure AddPair(const AK: K);
+  end;
+  TObjDict<K, V> = class(TDictionary<K, V>)
+  end;
+implementation
+function TEnumerable<T>.ToArray: Integer; begin Result := 0; end;
+procedure TList<T>.Add(const V: T); begin end;
+procedure TDictionary<K, V>.AddPair(const AK: K); begin end;
+end.

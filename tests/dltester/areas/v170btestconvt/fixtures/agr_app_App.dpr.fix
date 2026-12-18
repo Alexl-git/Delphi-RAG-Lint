@@ -1,0 +1,8 @@
+program App;
+uses
+  uSee in 'uSee.pas',
+  uSeeRev in 'uSeeRev.pas',
+  uAll in 'uAll.pas',
+  uAlias in 'uAlias.pas';
+begin
+end.

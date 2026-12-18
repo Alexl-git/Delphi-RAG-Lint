@@ -1,0 +1,11 @@
+unit uGo2;
+interface
+uses System.SysUtils, SpringX, Gen.Coll;
+procedure Go2;
+implementation
+procedure Go2;
+begin
+  TArray<string>.Create('a');
+  TBytes.Create(1);
+end;
+end.

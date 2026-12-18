@@ -1,0 +1,13 @@
+unit Other.Classes;
+interface
+type
+  TTwice = class
+  public
+    procedure Free;
+  end;
+  TMixed = record
+    X: Integer;
+  end;
+implementation
+procedure TTwice.Free; begin end;
+end.

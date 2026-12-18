@@ -1,0 +1,8 @@
+unit VBIDE2000;
+interface
+type
+  Application = interface
+    procedure Quit;
+  end;
+implementation
+end.

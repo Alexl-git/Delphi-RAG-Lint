@@ -1,0 +1,10 @@
+unit Lib.B;
+interface
+type
+  TList = class(TObject)
+  public
+    procedure Add(const S: string);
+  end;
+implementation
+procedure TList.Add(const S: string); begin end;
+end.

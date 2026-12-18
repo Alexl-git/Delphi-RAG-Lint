@@ -4,3 +4,4 @@ Merged (DTEST-PARITY TC): run_rename_write_explicit_library into t3s4 (7 of 7) a
 UNTWINNED: see skipped.lst. No PowerShell runner was deleted.
 run_proptree_prop_type_scope.ps1 -> DLT.T4fs7.ProptreePropTypeScope   check-for-check, 31 tests (20 fixture units written by the twin; DTEST-PARITY TC2) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_dfm_properties_151.ps1 -> DLT.T4fs7.DfmProperties151   check-for-check, 58 tests (+2 E arm tests when DLTESTER_BASE_EXE names a base engine; corruption controls through TS8Sql, no python; DTEST-PARITY TC2) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_mcp_neighbors_graph_export.ps1 -> DLT.T4fs7.NeighborsGraphExport   check-for-check, 12 tests DELETED 1.70b TESTCONVT (exe-mode AGREE PASS/PASS, same engine; twin 12 tests (12 checks), stub engine fails 12 of 12; RED rows present)

@@ -1,7 +1,7 @@
 unit DLT.T3s1.Fr3menu;
 
-/// <summary>Twin (PARTIAL) of run_v162_FR3MENU.ps1 (FR3-MENU 1.62): the Write to Grid diff dialog is wired into the Field Repository menu. Source anchors S1-S7: dclDragLintWizard.dpk and .dproj list both GridPropDiff units, write-grid asks through ConfirmGridPropDiff, picks columns through PickGridColumns when nothing is selected, passes the SAME --columns to the dry run and the apply run, row 16 lookup-source is registered and is a pure report (no --select, no --apply).</summary>
-/// <remarks>Seven of the runner's checks (S1-S7 -> 7 tests). NOT twinned: part M (M0 builds tests\plugin\gridrepo\GridRepoModelTests.dpr with build\_build_plugin_gridrepo_tests_local.bat = dcc64, M1 runs the exe): needs a compiler build. No engine is run; the source files are read as the runner reads them. Category t3s1.</remarks>
+/// <summary>Twin of run_v162_FR3MENU.ps1 (FR3-MENU 1.62): the Write to Grid diff dialog is wired into the Field Repository menu. M0/M1 build tests\plugin\gridrepo\GridRepoModelTests.dpr with build\_build_plugin_gridrepo_tests_local.bat (dcc64) and run it: every case passes (C1-C6 included). Source anchors S1-S7: dclDragLintWizard.dpk and .dproj list both GridPropDiff units, write-grid asks through ConfirmGridPropDiff, picks columns through PickGridColumns when nothing is selected, passes the SAME --columns to the dry run and the apply run, row 16 lookup-source is registered and is a pure report (no --select, no --apply).</summary>
+/// <remarks>The runner's 9 checks (M0, M1, S1-S7 -> 9 tests), conditions as the runner's: M0 is BUILD_EXITCODE=0 in the log of the repo's own build bat (output folder = a scratch folder), M1 runs the built exe (fail=0 and PASS C6 in its output, exit 0) and never runs when the build failed. No engine is run; the source files are read as the runner reads them. Category t3s1.</remarks>
 
 interface
 
@@ -33,7 +33,12 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  DLT.Paths;
+  DLT.Paths,
+  DLT.Process,
+  DLT.WorkDir;
+
+const
+  LOG_TAIL = 400;   // characters of the build log shown when M0 fails (the runner shows its last 5 lines)
 
 /// <summary>A plugin source file as text.</summary>
 function Plug(const pName: string): string;
@@ -44,6 +49,17 @@ end;
 procedure TDLT3s1Fr3menuTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
+  var Work: string:= TDLWorkDir.New('fr3menu');
+  var Bat: string:= TDLPaths.Repo('build\_build_plugin_gridrepo_tests_local.bat');
+  var BuildOut: string:= TDLProcess.Run('cmd.exe', ['/c', Bat, Work], Work).Both;
+  var Built: Boolean:= C4Rx(BuildOut, 'BUILD_EXITCODE=0');
+  FRec.Add('M0 GridRepoModelTests builds', Built, Copy(BuildOut, Length(BuildOut) - LOG_TAIL, LOG_TAIL));
+  var Exe: string:= TPath.Combine(Work, 'GridRepoModelTests.exe');
+  if Built and TFile.Exists(Exe) then
+  begin
+    var R: TDLProcResult:= TDLProcess.Run(Exe, [], Work);
+    FRec.Add('M1 every case passes (C1-C6 included)', (R.ExitCode = 0) and C4Rx(R.Both, 'fail=0') and C4Rx(R.Both, 'PASS C6'), R.Both);
+  end;
   var Cmd: string:= Plug('DragLint.Plugin.Cmd.FieldRepo.pas');
   var Dpk: string:= Plug('dclDragLintWizard.dpk');
   var Dpj: string:= Plug('dclDragLintWizard.dproj');
@@ -58,6 +74,7 @@ begin
   FRec.Add('S6 the lookup-source row is registered',
     C4Rx(Cmd, 'RegisterRow\(''field-repository-16-lookup-source'', ''Lookup Sources of This Form\.\.\.'', True, InvokeLookupSource\)'));
   FRec.Add('S7 lookup-source is a report: no --select, no --apply', not C4Rx(Cmd, 'SUB_LOOKUP_SOURCE[^\r\n]*(--apply|SelectArg)'));
+  TDLWorkDir.Drop(Work);
 end;
 
 procedure TDLT3s1Fr3menuTest.TearDownFixture;
@@ -71,7 +88,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T1Fr3menuCheck', ['S1 dpk lists Model and Form', 'S2 dproj lists Model and Form', 'S3 write-grid asks through ConfirmGridPropDiff',
+  TC4Registry.Add('T1Fr3menuCheck', ['M0 GridRepoModelTests builds', 'M1 every case passes (C1-C6 included)', 'S1 dpk lists Model and Form', 'S2 dproj lists Model and Form', 'S3 write-grid asks through ConfirmGridPropDiff',
     'S4 no selection -> PickGridColumns over the existing columns', 'S5 dry run and apply run carry the same --columns', 'S6 the lookup-source row is registered',
     'S7 lookup-source is a report: no --select, no --apply']);
   TDUnitX.RegisterTestFixture(TDLT3s1Fr3menuTest);

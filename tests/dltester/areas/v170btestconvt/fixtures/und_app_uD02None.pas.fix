@@ -1,0 +1,9 @@
+unit uD02None;
+interface
+procedure GoNone;
+implementation
+procedure GoNone;
+begin
+  Application.ProcessMessages;
+end;
+end.

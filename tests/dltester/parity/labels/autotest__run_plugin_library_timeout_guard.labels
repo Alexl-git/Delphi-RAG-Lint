@@ -1,0 +1,11 @@
+H LintBudgetHarness.dpr builds (Win64)	static+runtime	1	
+H	static+runtime	7	
+H all <*> cases ran and passed (got <*>)	static+runtime	1	
+H harness exit code 0	static+runtime	1	
+H harness run	static	1	SKIP-ARM not printed in the seed run
+S1 live runner: the lint run is given LintChildTimeoutMs(...)	static+runtime	1	
+S1b live runner: no private CLiveLintTimeoutMs budget left	static+runtime	1	
+S2 LSP server: the --full-rules budget comes from LintChildTimeoutMs	static+runtime	1	
+S2b LSP server: no budget literal of its own	static+runtime	1	
+S3 drag-lint.dpr lists DRagLint.Core.LintBudget	static+runtime	1	
+S3b dclDragLintWizard.dpk contains DRagLint.Core.LintBudget	static+runtime	1	

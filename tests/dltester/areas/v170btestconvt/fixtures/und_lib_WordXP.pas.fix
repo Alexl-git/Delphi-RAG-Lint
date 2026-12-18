@@ -1,0 +1,8 @@
+unit WordXP;
+interface
+type
+  System = interface
+    procedure WordOnly;
+  end;
+implementation
+end.

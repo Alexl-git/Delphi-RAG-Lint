@@ -1,0 +1,39 @@
+unit uProj;
+interface
+type
+  TNoParent = class
+  public
+    procedure Own;
+  end;
+  TChild = class(TNoParent)
+  end;
+  TProjRec = record
+    X: Integer;
+  end;
+  IProj = interface
+    procedure Say;
+  end;
+  TGenChild = class(TList<Integer>)
+  end;
+  TBehind = class(TNotIndexedAnywhere)
+  end;
+  TVm = class
+  public
+    procedure LoadSettings;
+  end;
+  THolder = class
+  var
+    FVM: TVm;
+    FList: TNoParent;
+  public
+    procedure Go;
+  end;
+implementation
+procedure TNoParent.Own; begin end;
+procedure TVm.LoadSettings; begin end;
+procedure THolder.Go;
+begin
+  FVM.LoadSettings;
+  FList.Free;
+end;
+end.

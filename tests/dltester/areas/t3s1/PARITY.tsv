@@ -56,3 +56,12 @@ autotest__run_v163_FOLDRES_libreceivers	line 28: Comp.Components[0].Name (indexe
 autotest__run_v163_FOLDRES_libreceivers	line 29: DS.Arr[0].AsString (TArray<TLrField> member) -> LrLib.TLrField.AsString	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
 autotest__run_v163_FOLDRES_libreceivers	line 30: DS.Fields[0].DataSet.Fields[1].AsString (two subscripts) -> LrLib.TLrField.AsString	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
 autotest__run_v163_FOLDRES_libreceivers	line 33: POSITIVE CONTROL: DS.FieldByName(..).AsString -> LrLib.TLrField.AsString	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
+autotest__run_v162_FR3MENU	M0 GridRepoModelTests builds	TDLT3s1Fr3menuTest.T1Fr3menuCheck	exe	check-for-check
+autotest__run_v162_FR3MENU	M1 every case passes (C1-C6 included)	TDLT3s1Fr3menuTest.T1Fr3menuCheck	exe	check-for-check
+autotest__run_v162_FR3MENU	S1 dpk lists Model and Form	TDLT3s1Fr3menuTest.T1Fr3menuCheck	exe	check-for-check
+autotest__run_v162_FR3MENU	S2 dproj lists Model and Form	TDLT3s1Fr3menuTest.T1Fr3menuCheck	exe	check-for-check
+autotest__run_v162_FR3MENU	S3 write-grid asks through ConfirmGridPropDiff	TDLT3s1Fr3menuTest.T1Fr3menuCheck	exe	check-for-check
+autotest__run_v162_FR3MENU	S4 no selection -> PickGridColumns over the existing columns	TDLT3s1Fr3menuTest.T1Fr3menuCheck	exe	check-for-check
+autotest__run_v162_FR3MENU	S5 dry run and apply run carry the same --columns	TDLT3s1Fr3menuTest.T1Fr3menuCheck	exe	check-for-check
+autotest__run_v162_FR3MENU	S6 the lookup-source row is registered	TDLT3s1Fr3menuTest.T1Fr3menuCheck	exe	check-for-check
+autotest__run_v162_FR3MENU	S7 lookup-source is a report: no --select, no --apply	TDLT3s1Fr3menuTest.T1Fr3menuCheck	exe	check-for-check

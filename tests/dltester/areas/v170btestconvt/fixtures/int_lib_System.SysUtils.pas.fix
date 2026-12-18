@@ -1,0 +1,6 @@
+unit System.SysUtils;
+interface
+type
+  TBytes = TArray<Byte>;
+implementation
+end.

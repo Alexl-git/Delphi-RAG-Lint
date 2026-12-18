@@ -1,0 +1,14 @@
+unit System;
+interface
+type
+  TObject = class
+  public
+    procedure Free;
+    function ClassName: string;
+  end;
+function Pos(const A, B: string): Integer;
+implementation
+procedure TObject.Free; begin end;
+function TObject.ClassName: string; begin Result := ''; end;
+function Pos(const A, B: string): Integer; begin Result := 0; end;
+end.

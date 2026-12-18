@@ -1,0 +1,10 @@
+unit Gen.Coll;
+interface
+type
+  TArray = class(TObject)
+  public
+    class procedure Sort;
+  end;
+implementation
+class procedure TArray.Sort; begin end;
+end.

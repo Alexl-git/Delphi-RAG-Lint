@@ -1,0 +1,7 @@
+unit Lib.C;
+interface
+type
+  TList = class(TMissingBase)
+  end;
+implementation
+end.

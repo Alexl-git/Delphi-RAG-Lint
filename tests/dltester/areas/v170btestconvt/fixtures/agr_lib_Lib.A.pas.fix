@@ -1,0 +1,10 @@
+unit Lib.A;
+interface
+type
+  TList = class
+  public
+    procedure Add(P: Pointer);
+  end;
+implementation
+procedure TList.Add(P: Pointer); begin end;
+end.

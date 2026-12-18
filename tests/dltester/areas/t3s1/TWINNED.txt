@@ -5,7 +5,7 @@ run_v162_fp_with2b.ps1 -> DLT.T3s1.FpWith2b   (--rules-dir at the repo rules ins
 run_v162_fp_with2c.ps1 -> DLT.T3s1.FpWith2c   (same --rules-dir note)
 run_v162_FPDOC.ps1 -> DLT.T3s1.Fpdoc   (hermetic engine copy; D2 judges tests\lint\method-pascalcase-ide-handler.pas.expected itself instead of calling run_lint_tests.ps1)
 run_v162_FR3_DESCRIBE.ps1 -> DLT.T3s1.Fr3Describe   (39 tests; the goldens are read in place from tests\fixtures\fr3) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 39 of 39)
-run_v162_FR3MENU.ps1 -> DLT.T3s1.Fr3menu   PARTIAL (S1-S7 source anchors; M0/M1 build GridRepoModelTests.dpr with dcc64)
+run_v162_FR3MENU.ps1 -> DLT.T3s1.Fr3menu   (9 tests: M0/M1 build and run GridRepoModelTests.dpr with the repo build bat, S1-S7 source anchors) DELETED 1.70b TESTCONVT (exe-mode AGREE PASS/PASS, same engine, 9 checks 9 tests; no engine in this runner: RED = the plugin sources, the build bat and the .dpr emptied, 8 of 9 red, S7 is an absence check)
 run_v162_INHERITDOC.ps1 -> DLT.T3s1.Inheritdoc   (hermetic engine copy)
 run_v162_ORM3_FILL_CAPTION.ps1 -> DLT.T3s1.Orm3FillCaption   PARTIAL (part 2 = the runner's -SkipUnit scope; U0/U1 build CaptionRuleTests.dpr with dcc64)
 run_v162_OWEDFIX.ps1 -> DLT.T3s1.Owedfix   PARTIAL (R + N = the runner's -NoCompiler scope, 13 checks; G needs dcc, P a parked after-build through an rsvars stub, M MCP serve + the platform library DB)

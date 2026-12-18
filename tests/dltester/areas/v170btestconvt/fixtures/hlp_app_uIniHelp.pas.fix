@@ -1,0 +1,18 @@
+unit uIniHelp;
+interface
+uses System.IniFiles;
+type
+  TMemIniFileHelper = class helper for TMemINIFile
+  public
+    function ReadBoolean(const S, I: string; D: Boolean): Boolean;
+  end;
+procedure UseOwn;
+implementation
+function TMemIniFileHelper.ReadBoolean(const S, I: string; D: Boolean): Boolean; begin Result := D; end;
+procedure UseOwn;
+var
+  LIni: TMemIniFile;
+begin
+  LIni.ReadBoolean('a', 'b', False);
+end;
+end.

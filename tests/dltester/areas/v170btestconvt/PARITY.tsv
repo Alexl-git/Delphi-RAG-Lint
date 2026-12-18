@@ -1,0 +1,59 @@
+autotest__run_recv_agreed_visible	V library index built	TDLV170tRecvAgreedVisibleTest.T1V170tAgreedCheck	exe	check-for-check
+autotest__run_recv_agreed_visible	V app index built	TDLV170tRecvAgreedVisibleTest.T1V170tAgreedCheck	exe	check-for-check
+autotest__run_recv_agreed_visible	V the sites were read (6)	TDLV170tRecvAgreedVisibleTest.T1V170tAgreedCheck	exe	check-for-check
+autotest__run_recv_agreed_visible	A1 uSee L.Free -> System.TObject.Free (got '<*>')	TDLV170tRecvAgreedVisibleTest.T1V170tAgreedCheck	exe	check-for-check
+autotest__run_recv_agreed_visible	A2 CONTROL uAll L.Free stays unbound: the visible Lib.C TList has an unknown parent (got '<*>')	TDLV170tRecvAgreedVisibleTest.T1V170tAgreedCheck	exe	check-for-check
+autotest__run_recv_agreed_visible	A3 uSee L.Add (uses Lib.A, Lib.B) -> Lib.B.TList.Add: the unit used LAST declares the name (150 RS1 item 5, 4f322842b) (got '<*>')	TDLV170tRecvAgreedVisibleTest.T1V170tAgreedCheck	exe	check-for-check
+autotest__run_recv_agreed_visible	A3b CONTROL uSeeRev L.Add (uses Lib.B, Lib.A) -> Lib.A.TList.Add: the uses ORDER decides, not a fixed pick (got '<*>')	TDLV170tRecvAgreedVisibleTest.T1V170tAgreedCheck	exe	check-for-check
+autotest__run_recv_agreed_visible	A4 uAlias L.Free on a generic alias (TAccList = TList<Integer>, no ancestor row) -> System.TObject.Free (got '<*>')	TDLV170tRecvAgreedVisibleTest.T1V170tAgreedCheck	exe	check-for-check
+autotest__run_recv_agreed_visible	A5 uAlias L.Add on TList<Integer> -> Lib.G.TList.Add: only Lib.G declares a ONE-parameter TList (150 RS1 item 2 GenericArity, e08a070d6) (got '<*>')	TDLV170tRecvAgreedVisibleTest.T1V170tAgreedCheck	exe	check-for-check
+autotest__run_recv_agreed_visible	V the sites were read (<*>.Count))	TDLV170tRecvAgreedVisibleTest.T1V170tAgreedCheck	exe	check-for-check
+autotest__run_recv_helper_receivers	V library index built	TDLV170tRecvHelperReceiversTest.T1V170tHelperCheck	exe	check-for-check
+autotest__run_recv_helper_receivers	V app index built	TDLV170tRecvHelperReceiversTest.T1V170tHelperCheck	exe	check-for-check
+autotest__run_recv_helper_receivers	V the sites were read (14)	TDLV170tRecvHelperReceiversTest.T1V170tHelperCheck	exe	check-for-check
+autotest__run_recv_helper_receivers	<*> <*> <*>.<*> -> local edge <*> (got ext='<*>' edge='<*>')	TDLV170tRecvHelperReceiversTest.T1V170tHelperCheck	exe	check-for-check
+autotest__run_recv_helper_receivers	<*> <*> <*>.<*> -> external <*> (got ext='<*>' edge='<*>')	TDLV170tRecvHelperReceiversTest.T1V170tHelperCheck	exe	check-for-check
+autotest__run_recv_helper_receivers	<*> CONTROL <*> <*>.<*> stays unbound (got ext='<*>' edge='<*>')	TDLV170tRecvHelperReceiversTest.T1V170tHelperCheck	exe	check-for-check
+autotest__run_recv_helper_receivers	V the sites were read (<*>.Count))	TDLV170tRecvHelperReceiversTest.T1V170tHelperCheck	exe	check-for-check
+autotest__run_recv_intrinsic_latebound	V library index built	TDLV170tRecvIntrinsicLateboundTest.T1V170tIntrinsicCheck	exe	check-for-check
+autotest__run_recv_intrinsic_latebound	V app index built	TDLV170tRecvIntrinsicLateboundTest.T1V170tIntrinsicCheck	exe	check-for-check
+autotest__run_recv_intrinsic_latebound	V the resolve receivers line was printed	TDLV170tRecvIntrinsicLateboundTest.T1V170tIntrinsicCheck	exe	check-for-check
+autotest__run_recv_intrinsic_latebound	D08 intrinsic = 4 (TBytes.Create, TArray<Integer>.Create, TArray<string>.Create beside a non-generic TArray class, TBytes = SysUtils.TBytes in a used unit; not TBytes.Nothing, not TNope.Create) -- got <*>	TDLV170tRecvIntrinsicLateboundTest.T1V170tIntrinsicCheck	exe	check-for-check
+autotest__run_recv_intrinsic_latebound	D10 late-bound = 2 (B.OnClick property, B.FOnPing field) -- got <*>	TDLV170tRecvIntrinsicLateboundTest.T1V170tIntrinsicCheck	exe	check-for-check
+autotest__run_recv_intrinsic_latebound	V the sites were read (20)	TDLV170tRecvIntrinsicLateboundTest.T1V170tIntrinsicCheck	exe	check-for-check
+autotest__run_recv_intrinsic_latebound	<*> <*>.<*> -> external <*>, kind '<*>' (got ext='<*>' kind='<*>' edge='<*>')	TDLV170tRecvIntrinsicLateboundTest.T1V170tIntrinsicCheck	exe	check-for-check
+autotest__run_recv_intrinsic_latebound	D08d TBytes.Create in uGo2 (Spring-style TBytes = SysUtils.TBytes visible) is intrinsic too -- 2 sites, got <*>	TDLV170tRecvIntrinsicLateboundTest.T1V170tIntrinsicCheck	exe	check-for-check
+autotest__run_recv_intrinsic_latebound	<*> CONTROL <*>.<*> stays unbound (got ext='<*>' kind='<*>')	TDLV170tRecvIntrinsicLateboundTest.T1V170tIntrinsicCheck	exe	check-for-check
+autotest__run_recv_intrinsic_latebound	C5 CONTROL B.OnClick member-access twin keeps the plain property binding (got ext='<*>' kind='<*>')	TDLV170tRecvIntrinsicLateboundTest.T1V170tIntrinsicCheck	exe	check-for-check
+autotest__run_recv_intrinsic_latebound	F1 find-callers --name OnClick lists the firing site with mode event	TDLV170tRecvIntrinsicLateboundTest.T1V170tIntrinsicCheck	exe	check-for-check
+autotest__run_recv_intrinsic_latebound	F2 context labels the built-in and the event (got '<*>')	TDLV170tRecvIntrinsicLateboundTest.T1V170tIntrinsicCheck	exe	check-for-check
+autotest__run_recv_intrinsic_latebound	V the sites were read (<*>.Count))	TDLV170tRecvIntrinsicLateboundTest.T1V170tIntrinsicCheck	exe	check-for-check
+autotest__run_recv_undecidable_classes	V library index built	TDLV170tRecvUndecidableClassesTest.T1V170tUndecidableCheck	exe	check-for-check
+autotest__run_recv_undecidable_classes	V app index built	TDLV170tRecvUndecidableClassesTest.T1V170tUndecidableCheck	exe	check-for-check
+autotest__run_recv_undecidable_classes	V the sites were read (32)	TDLV170tRecvUndecidableClassesTest.T1V170tUndecidableCheck	exe	check-for-check
+autotest__run_recv_undecidable_classes	<*> <*> <*>.<*> -> <*> (got '<*>')	TDLV170tRecvUndecidableClassesTest.T1V170tUndecidableCheck	exe	check-for-check
+autotest__run_recv_undecidable_classes	<*> CONTROL <*> <*>.<*> stays unbound (got '<*>')	TDLV170tRecvUndecidableClassesTest.T1V170tUndecidableCheck	exe	check-for-check
+autotest__run_recv_undecidable_classes	D12a uProj FVM.LoadSettings -> a local edge to uProj.TVm.LoadSettings (got '<*>')	TDLV170tRecvUndecidableClassesTest.T1V170tUndecidableCheck	exe	check-for-check
+autotest__run_recv_undecidable_classes	V the sites were read (<*>.Count))	TDLV170tRecvUndecidableClassesTest.T1V170tUndecidableCheck	exe	check-for-check
+autotest__run_output_caps	SANITY: fixture indexed	TDLV170tOutputCapsTest.T1V170tCapsCheck	exe	check-for-check
+autotest__run_output_caps	C1 outline (no option): local_var and param rows are still there	TDLV170tOutputCapsTest.T1V170tCapsCheck	exe	check-for-check
+autotest__run_output_caps	C2 outline --no-locals: neither kind, the class and its method stay	TDLV170tOutputCapsTest.T1V170tCapsCheck	exe	check-for-check
+autotest__run_output_caps	C3 outline --kind method: only method rows	TDLV170tOutputCapsTest.T1V170tCapsCheck	exe	check-for-check
+autotest__run_output_caps	C4 outline --limit 2: two rows, then how many matched	TDLV170tOutputCapsTest.T1V170tCapsCheck	exe	check-for-check
+autotest__run_output_caps	C5 outline --format json --limit 2: an array of two, the note on stderr	TDLV170tOutputCapsTest.T1V170tCapsCheck	exe	check-for-check
+autotest__run_output_caps	C6 usages --json (no option): no "limit" / "totals" keys	TDLV170tOutputCapsTest.T1V170tCapsCheck	exe	check-for-check
+autotest__run_output_caps	C7 usages --json --limit 1: each group at most one row, totals carry the full counts	TDLV170tOutputCapsTest.T1V170tCapsCheck	exe	check-for-check
+autotest__run_output_caps	C8 query unit-usage (no option): every importer listed	TDLV170tOutputCapsTest.T1V170tCapsCheck	exe	check-for-check
+autotest__run_output_caps	C9 query unit-usage --limit 1: one importer, a note, the summary still counts all	TDLV170tOutputCapsTest.T1V170tCapsCheck	exe	check-for-check
+autotest__run_output_caps	C10 query unit-usage --json --limit 1: an array of one, the note on stderr	TDLV170tOutputCapsTest.T1V170tCapsCheck	exe	check-for-check
+autotest__run_plugin_library_timeout_guard	H LintBudgetHarness.dpr builds (Win64)	TDLV170tPluginLibraryTimeoutGuardTest.T1V170tTimeoutCheck	exe	check-for-check
+autotest__run_plugin_library_timeout_guard	H	TDLV170tPluginLibraryTimeoutGuardTest.T1V170tTimeoutCheck	exe	check-for-check
+autotest__run_plugin_library_timeout_guard	H all <*> cases ran and passed (got <*>)	TDLV170tPluginLibraryTimeoutGuardTest.T1V170tTimeoutCheck	exe	check-for-check
+autotest__run_plugin_library_timeout_guard	H harness exit code 0	TDLV170tPluginLibraryTimeoutGuardTest.T1V170tTimeoutCheck	exe	check-for-check
+autotest__run_plugin_library_timeout_guard	S1 live runner: the lint run is given LintChildTimeoutMs(...)	TDLV170tPluginLibraryTimeoutGuardTest.T1V170tTimeoutCheck	exe	check-for-check
+autotest__run_plugin_library_timeout_guard	S1b live runner: no private CLiveLintTimeoutMs budget left	TDLV170tPluginLibraryTimeoutGuardTest.T1V170tTimeoutCheck	exe	check-for-check
+autotest__run_plugin_library_timeout_guard	S2 LSP server: the --full-rules budget comes from LintChildTimeoutMs	TDLV170tPluginLibraryTimeoutGuardTest.T1V170tTimeoutCheck	exe	check-for-check
+autotest__run_plugin_library_timeout_guard	S2b LSP server: no budget literal of its own	TDLV170tPluginLibraryTimeoutGuardTest.T1V170tTimeoutCheck	exe	check-for-check
+autotest__run_plugin_library_timeout_guard	S3 drag-lint.dpr lists DRagLint.Core.LintBudget	TDLV170tPluginLibraryTimeoutGuardTest.T1V170tTimeoutCheck	exe	check-for-check
+autotest__run_plugin_library_timeout_guard	S3b dclDragLintWizard.dpk contains DRagLint.Core.LintBudget	TDLV170tPluginLibraryTimeoutGuardTest.T1V170tTimeoutCheck	exe	check-for-check
+autotest__run_plugin_library_timeout_guard	H harness run	TDLV170tPluginLibraryTimeoutGuardTest.T1V170tTimeoutCheck	exe	check-for-check

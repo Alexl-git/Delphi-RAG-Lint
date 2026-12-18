@@ -1,0 +1,12 @@
+unit FMX.Forms;
+interface
+type
+  TApplication = class
+  public
+    procedure ProcessMessages;
+  end;
+var
+  Application: TApplication;
+implementation
+procedure TApplication.ProcessMessages; begin end;
+end.

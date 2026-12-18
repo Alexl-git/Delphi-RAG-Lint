@@ -1,0 +1,12 @@
+unit uD05Two;
+interface
+uses System.SysUtils, Other.Helpers;
+procedure GoStrTwo;
+implementation
+procedure GoStrTwo;
+var
+  S: string;
+begin
+  S.Split(',');
+end;
+end.

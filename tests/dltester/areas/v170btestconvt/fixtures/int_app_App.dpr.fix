@@ -1,0 +1,6 @@
+program App;
+uses
+  uGo in 'uGo.pas',
+  uGo2 in 'uGo2.pas';
+begin
+end.

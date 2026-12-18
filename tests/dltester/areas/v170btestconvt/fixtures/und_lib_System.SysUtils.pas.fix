@@ -1,0 +1,8 @@
+unit System.SysUtils;
+interface
+function DeleteFile(const A: string): Boolean;
+function OnlyInSysUtils: Integer;
+implementation
+function DeleteFile(const A: string): Boolean; begin Result := False; end;
+function OnlyInSysUtils: Integer; begin Result := 0; end;
+end.

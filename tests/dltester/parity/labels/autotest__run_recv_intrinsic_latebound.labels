@@ -1,0 +1,13 @@
+V library index built	static+runtime	1	
+V app index built	static+runtime	1	
+V the resolve receivers line was printed	static+runtime	1	
+D08 intrinsic = 4 (TBytes.Create, TArray<Integer>.Create, TArray<string>.Create beside a non-generic TArray class, TBytes = SysUtils.TBytes in a used unit; not TBytes.Nothing, not TNope.Create) -- got <*>	static+runtime	1	
+D10 late-bound = 2 (B.OnClick property, B.FOnPing field) -- got <*>	static+runtime	1	
+V the sites were read (<*>.Count))	static	1	SKIP-ARM not printed in the seed run
+<*> <*>.<*> -> external <*>, kind '<*>' (got ext='<*>' kind='<*>' edge='<*>')	static+runtime	7	
+<*> CONTROL <*>.<*> stays unbound (got ext='<*>' kind='<*>')	static+runtime	2	
+D08d TBytes.Create in uGo2 (Spring-style TBytes = SysUtils.TBytes visible) is intrinsic too -- 2 sites, got <*>	static+runtime	1	
+C5 CONTROL B.OnClick member-access twin keeps the plain property binding (got ext='<*>' kind='<*>')	static+runtime	1	
+F1 find-callers --name OnClick lists the firing site with mode event	static+runtime	1	
+F2 context labels the built-in and the event (got '<*>')	static+runtime	1	
+V the sites were read (20)	runtime	1	

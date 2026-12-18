@@ -1,0 +1,7 @@
+V library index built	static+runtime	1	
+V app index built	static+runtime	1	
+V the sites were read (<*>.Count))	static	1	SKIP-ARM not printed in the seed run
+<*> <*> <*>.<*> -> external <*> (got ext='<*>' edge='<*>')	static+runtime	5	
+<*> <*> <*>.<*> -> local edge <*> (got ext='<*>' edge='<*>')	static+runtime	2	
+<*> CONTROL <*> <*>.<*> stays unbound (got ext='<*>' edge='<*>')	static+runtime	7	
+V the sites were read (14)	runtime	1	

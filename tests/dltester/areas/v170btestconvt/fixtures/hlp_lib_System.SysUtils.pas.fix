@@ -1,0 +1,19 @@
+unit System.SysUtils;
+interface
+type
+  TStringHelper = record helper for string
+  public
+    function Split(const C: Char): Integer;
+    function Trim: string;
+    function LastIndexOf(const S: string): Integer;
+  end;
+  TBooleanHelper = record helper for Boolean
+  public
+    function ToString: string;
+  end;
+implementation
+function TStringHelper.Split(const C: Char): Integer; begin Result := 0; end;
+function TStringHelper.Trim: string; begin Result := ''; end;
+function TStringHelper.LastIndexOf(const S: string): Integer; begin Result := 0; end;
+function TBooleanHelper.ToString: string; begin Result := ''; end;
+end.

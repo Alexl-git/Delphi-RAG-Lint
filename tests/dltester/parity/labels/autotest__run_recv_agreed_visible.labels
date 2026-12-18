@@ -1,0 +1,10 @@
+V library index built	static+runtime	1	
+V app index built	static+runtime	1	
+V the sites were read (<*>.Count))	static	1	SKIP-ARM not printed in the seed run
+A1 uSee L.Free -> System.TObject.Free (got '<*>')	static+runtime	1	
+A2 CONTROL uAll L.Free stays unbound: the visible Lib.C TList has an unknown parent (got '<*>')	static+runtime	1	
+A3 uSee L.Add (uses Lib.A, Lib.B) -> Lib.B.TList.Add: the unit used LAST declares the name (150 RS1 item 5, 4f322842b) (got '<*>')	static+runtime	1	
+A3b CONTROL uSeeRev L.Add (uses Lib.B, Lib.A) -> Lib.A.TList.Add: the uses ORDER decides, not a fixed pick (got '<*>')	static+runtime	1	
+A4 uAlias L.Free on a generic alias (TAccList = TList<Integer>, no ancestor row) -> System.TObject.Free (got '<*>')	static+runtime	1	
+A5 uAlias L.Add on TList<Integer> -> Lib.G.TList.Add: only Lib.G declares a ONE-parameter TList (150 RS1 item 2 GenericArity, e08a070d6) (got '<*>')	static+runtime	1	
+V the sites were read (6)	runtime	1	

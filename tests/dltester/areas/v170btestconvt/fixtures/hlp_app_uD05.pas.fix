@@ -1,0 +1,16 @@
+unit uD05;
+interface
+uses System.SysUtils;
+procedure GoStr;
+implementation
+procedure GoStr;
+var
+  S: string;
+  B: Boolean;
+begin
+  S.Split(',');
+  S.Trim.LastIndexOf('x');
+  B.ToString;
+  S.NoSuchStr;
+end;
+end.

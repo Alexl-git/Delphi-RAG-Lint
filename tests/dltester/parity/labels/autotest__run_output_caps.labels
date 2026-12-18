@@ -1,0 +1,11 @@
+SANITY: fixture indexed	static+runtime	1	
+C1 outline (no option): local_var and param rows are still there	static+runtime	1	
+C2 outline --no-locals: neither kind, the class and its method stay	static+runtime	1	
+C3 outline --kind method: only method rows	static+runtime	1	
+C4 outline --limit 2: two rows, then how many matched	static+runtime	1	
+C5 outline --format json --limit 2: an array of two, the note on stderr	static+runtime	1	
+C6 usages --json (no option): no "limit" / "totals" keys	static+runtime	1	
+C7 usages --json --limit 1: each group at most one row, totals carry the full counts	static+runtime	1	
+C8 query unit-usage (no option): every importer listed	static+runtime	1	
+C9 query unit-usage --limit 1: one importer, a note, the summary still counts all	static+runtime	1	
+C10 query unit-usage --json --limit 1: an array of one, the note on stderr	static+runtime	1	

@@ -1,0 +1,9 @@
+M0 GridRepoModelTests builds	static+runtime	1	
+M1 every case passes (C1-C6 included)	static+runtime	1	
+S1 dpk lists Model and Form	static+runtime	1	
+S2 dproj lists Model and Form	static+runtime	1	
+S3 write-grid asks through ConfirmGridPropDiff	static+runtime	1	
+S4 no selection -> PickGridColumns over the existing columns	static+runtime	1	
+S5 dry run and apply run carry the same --columns	static+runtime	1	
+S6 the lookup-source row is registered	static+runtime	1	
+S7 lookup-source is a report: no --select, no --apply	static+runtime	1	
