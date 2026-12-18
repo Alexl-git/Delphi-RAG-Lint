@@ -1,3 +1,4 @@
+# autotest__run_install_vsix_missing_code_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\TESTCONVAY\scratch\area-vsix\logs\tests__autotest__run_install_vsix_missing_code_guard.ps1.log
 missing code -> exit 1	static+runtime	1	
 message names the command	static+runtime	1	
 positive control: working code -> exit 0	static+runtime	1	

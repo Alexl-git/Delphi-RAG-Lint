@@ -1,0 +1,13 @@
+a total is announced on stderr	static+runtime	1	
+total is 3, not 5 -- excluded files are NOT counted	static+runtime	1	
+three counters emitted	static+runtime	1	
+first counter is [1/3]	static+runtime	1	
+last counter is [3/3]	static+runtime	1	
+an ETA accompanies progress	static+runtime	1	
+uAlpha indexed	static+runtime	1	
+uBeta indexed	static+runtime	1	
+uGamma indexed	static+runtime	1	
+the .txt was never indexed	static+runtime	1	
+the __history unit was never indexed	static+runtime	1	
+stdout still carries the old per-file shape	static+runtime	1	
+the counter did NOT leak into stdout	static+runtime	1	

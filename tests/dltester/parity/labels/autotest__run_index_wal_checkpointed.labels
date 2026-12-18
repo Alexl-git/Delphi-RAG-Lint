@@ -1,0 +1,9 @@
+the resident run completed and stamped (read WITH sidecars)	static+runtime	1	
+CONTROL A: the LIVE database (sidecars present) still refuses a folder	static+runtime	1	
+CONTROL A: and the live scope was not widened	static+runtime	1	
+the copy really is sidecar-free (fixture integrity)	static+runtime	1	
+the .sqlite-only copy carries scan_type=project	static+runtime	1	
+the .sqlite-only copy carries the indexed rows	static+runtime	1	
+a FOLDER into the copied project DB is still refused	static+runtime	1	
+and it did NOT report the database as unstamped	static+runtime	1	
+CONTROL B: a ONE-SHOT run's .sqlite-only copy also still refuses	static+runtime	1	

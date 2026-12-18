@@ -1,0 +1,39 @@
+1a. initial index of project A exits 0	static+runtime	1	
+1a. both members are indexed	static+runtime	1	
+1a. Member1 has symbols	static+runtime	1	
+1a. Member2 has symbols	static+runtime	1	
+1b. Member2.pas is still on disk	static+runtime	1	
+1c. recompile after the scope change exits 0	static+runtime	1	
+1c. the run REPORTS what it evicted	static+runtime	1	
+1d. Member2 has NO files row	static+runtime	1	
+1d. Member2 has NO symbols	static+runtime	1	
+1d. no orphaned symbols were left behind	static+runtime	1	
+1e. Member1 is untouched	static+runtime	1	
+1e. the .dpr survived (it is the closure root)	static+runtime	1	
+1f. the marker WAS in the fts index before eviction	static+runtime	1	
+1f. eviction left NO stranded fts5 entries	static+runtime	1	
+2a. project B indexed	static+runtime	1	
+2a. recompiling A leaves B's DB byte-for-byte unchanged	static+runtime	1	
+2b. the shared DB holds both projects	static+runtime	1	
+2b. recompiling A did NOT evict project B from the shared DB	static+runtime	1	
+2b. and it still holds A	static+runtime	1	
+3a. initial library index exits 0	static+runtime	1	
+3a. all three units are indexed	static+runtime	1	
+3b. recompile with a new exclude exits 0	static+runtime	1	
+3c. the newly excluded unit is GONE	static+runtime	1	
+3c. its symbols went with it	static+runtime	1	
+3c. LibOne survived untouched	static+runtime	1	
+3c. LibThree survived untouched	static+runtime	1	
+3c. no orphaned symbols	static+runtime	1	
+3d. the library marker WAS in the fts index	static+runtime	1	
+3d. library eviction left NO stranded fts5 entries	static+runtime	1	
+4a. PROJECT: recompile-after-eviction == a fresh rebuild	static+runtime	1	
+4a. and the converged content is real	static+runtime	1	
+4b. LIBRARY: recompile-after-eviction == a fresh rebuild	static+runtime	1	
+4b. and the converged content is real	static+runtime	1	
+5a. the section indexed both members	static+runtime	1	
+5b. index --all --recompile exits 0	static+runtime	1	
+5b. the section DB was NOT recreated -- this run was incremental	static+runtime	1	
+5b. the section evicted the dropped member	static+runtime	1	
+5b. and kept the one still in the project	static+runtime	1	
+5b. no orphaned symbols in the section DB	static+runtime	1	
