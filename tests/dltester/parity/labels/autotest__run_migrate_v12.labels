@@ -1,0 +1,10 @@
+v12 fixture DB created	static+runtime	1	
+index onto v12 db exits 0	static+runtime	1	
+refs.enclosing_symbol_id added	static+runtime	1	
+schema_version stamped >= 13	static+runtime	1	
+idx_refs_enclosing created	static+runtime	1	
+forms-csv exits 0	static+runtime	1	
+csv exists	static+runtime	1	
+forms-csv directly on v12 db is refused (exit <> 0)	static+runtime	1	
+forms-csv directly on v12 db names the reason (older than this engine reads; re-index it)	static+runtime	1	
+forms-csv directly on v12 db never dies on the old column (no such column)	static+runtime	1	

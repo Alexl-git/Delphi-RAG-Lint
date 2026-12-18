@@ -1160,3 +1160,12 @@ autotest__run_index_resolve_only_scope_error_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_index_freshness	e8ec05f98	PASS	PASS	exe
 autotest__run_index_inc_value_defines	e8ec05f98	PASS	PASS	exe
 autotest__run_index_project_nodb_sibling_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_migrate_dbs	e8ec05f98	PASS	PASS	exe
+autotest__run_migrate_gaps	e8ec05f98	PASS	PASS	exe
+autotest__run_migrate_reports	e8ec05f98	PASS	PASS	exe
+autotest__run_migrate_v12	e8ec05f98	PASS	PASS	exe
+autotest__run_missing_doc_impl_section	e8ec05f98	PASS	PASS	exe
+autotest__run_multiname_fields	e8ec05f98	PASS	PASS	exe
+autotest__run_migrate_site_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_misleading_indentation_ifelse	e8ec05f98	PASS	PASS	exe
+autotest__run_menu_drift_guard	e8ec05f98	PASS	PASS	exe

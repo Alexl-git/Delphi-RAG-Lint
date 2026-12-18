@@ -1,0 +1,51 @@
+fixture index built	static+runtime	1	
+dry-run exits 0	static+runtime	1	
+dry-run names the target	static+runtime	1	
+dry-run moved nothing	static+runtime	1	
+apply exits 0	static+runtime	1	
+db moved	static+runtime	1	
+no -wal left behind	static+runtime	1	
+gitignore written	static+runtime	1	
+gitignore ignores all	static+runtime	1	
+Save round-trip: db cleared (now derivable)	static+runtime	1	
+Save round-trip: exclude survives	static+runtime	1	
+Save round-trip: includeOnly survives	static+runtime	1	
+Save round-trip: useIgnoreFiles survives	static+runtime	1	
+Save round-trip: platforms survives	static+runtime	1	
+Save round-trip: dedupAgainst survives	static+runtime	1	
+TManifestIO.Save is atomic	static+runtime	1	
+Save does not write a UTF-8 BOM	static+runtime	1	
+Save writes CRLF line endings (no lone LF)	static+runtime	1	
+moved index still answers	static+runtime	1	
+manifest points at _D-RAG	static+runtime	1	
+second apply is a no-op	static+runtime	1	
+locked db aborts with 2	static+runtime	1	
+lock error names the file	static+runtime	1	
+dry-run is safe while a db is locked	static+runtime	1	
+batch: overall exit is 1 (a move failed)	static+runtime	1	
+batch: first section physically moved	static+runtime	1	
+batch: second section did NOT move	static+runtime	1	
+batch: A on-disk manifest entry has no stale db	static+runtime	1	
+batch: B on-disk manifest entry unchanged (still explicit)	static+runtime	1	
+batch: index --all resolves A at its new home	static+runtime	1	
+retry: exits 0	static+runtime	1	
+retry: reconciles B, not "never built"	static+runtime	1	
+retry: index --all resolves B at its new home	static+runtime	1	
+unhealthy reconcile: refused, exit 1	static+runtime	1	
+unhealthy reconcile: not claimed RECONCILED	static+runtime	1	
+unhealthy reconcile: reports the integrity failure	static+runtime	1	
+unhealthy reconcile: manifest entry left alone	static+runtime	1	
+healthy reconcile: exits 0	static+runtime	1	
+healthy reconcile: RECONCILED	static+runtime	1	
+post-move failure: overall exit is 1	static+runtime	1	
+post-move failure: file physically moved anyway	static+runtime	1	
+post-move failure: message names the destination	static+runtime	1	
+post-move failure: message says it already moved	static+runtime	1	
+post-move failure: manifest already names the destination, not the vanished source	static+runtime	1	
+post-move failure retry: exits 0 (nothing left to move)	static+runtime	1	
+post-move failure retry: no false health claim	static+runtime	1	
+pair 10a: apply exits 0	static+runtime	1	
+pair 10a: no sibling -- none fabricated	static+runtime	1	
+pair 10b: apply exits 0	static+runtime	1	
+pair 10b: win32 sibling mirrored to byte-identical	static+runtime	1	
+pair 10b: output names the mirrored sibling	static+runtime	1	

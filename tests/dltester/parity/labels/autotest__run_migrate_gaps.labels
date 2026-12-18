@@ -1,0 +1,21 @@
+V the fixture index was built	static+runtime	1	
+G8-0 DlForm dry run: exit 0, JSON parsed	static+runtime	1	
+G8-1 POSITIVE CONTROL: 2 deliberate-break items still emitted	static+runtime	1	
+G8-2 no uses-unit-unresolved item names DL_NONE	static+runtime	1	
+G8-3 no uses_unresolved[] row named DL_NONE	static+runtime	1	
+G8-4 no warnings[] line names DL_NONE	static+runtime	1	
+G9-0 POSITIVE CONTROL: every migrate item kind is present (non-vacuous)	static+runtime	1	
+G9-1 every migrate item carries from_type TSrcBtn / to_type TDstBtn	static+runtime	1	
+G11 every migrate-check item has old_value = its #migrate Old (path)	static+runtime	1	
+G4-1 DL_NONE rows Count/Hint: migrate_to DL_NONE, status still mapped	static+runtime	1	
+G4-2 rename row Click: migrate_to Press	static+runtime	1	
+G4-3 CONTROL: #link row Caption: migrate_to present and empty	static+runtime	1	
+G7 every pas_uses row carries rules_file = the document rules_file	static+runtime	1	
+G10-0 POSITIVE CONTROL: the with migrate-check is still emitted	static+runtime	1	
+G10-1 the with body site (Click, line after the with) is on the Click row lines[], beside the plain site	static+runtime	1	
+G10-2 ... still exactly 1 migrate-applied (the with body is never rewritten)	static+runtime	1	
+G3-0 convert-validate still exit 0 and OK	static+runtime	1	
+G3-1 the scoped #migrate is warned on its line	static+runtime	1	
+G3-2 the template #migrate is warned on its line	static+runtime	1	
+G3-3 CONTROL: no warning on the realised DL_NONE / rename / file-scope lines	static+runtime	1	
+G3-4 CONTROL: a book of realised #migrate rules gets no #migrate warning	static+runtime	1	

@@ -1,0 +1,5 @@
+positive control: interface routine PubNoDocFn reported	static+runtime	1	
+positive control: interface type TPubNoDoc reported	static+runtime	1	
+implementation routine ImplOnlyFn NOT reported	static+runtime	1	
+implementation type TImplOnlyType NOT reported	static+runtime	1	
+documented PubDoc NOT reported	static+runtime	1	

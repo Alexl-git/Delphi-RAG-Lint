@@ -1,0 +1,8 @@
+P1 POSITIVE CONTROL the classifier attributes a .Migrate to its top-level routine	static+runtime	1	
+P2 POSITIVE CONTROL a .Migrate inside DoUsages IS flagged as a fixed verb regressing	static+runtime	1	
+V src\cli holds .pas files to scan	static+runtime	1	
+V the scan found .Migrate sites at all (a zero here is a broken scan, not a clean tree)	static+runtime	1	
+T1 every .Migrate site sits in a listed routine (no NEW migrate-on-read)	static+runtime	1	
+T2 usages / typeat / deps-report / uses-report do not migrate (INBOX-read-verbs-migrate-the-db)	static+runtime	1	
+T3 every listed routine still contains a .Migrate (a stale entry is deleted, not kept)	static+runtime	1	
+T4 the fixed verbs are not on the exemption list	static+runtime	1	

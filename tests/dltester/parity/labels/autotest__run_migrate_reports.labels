@@ -1,0 +1,45 @@
+txt dry-run: exit 0	static+runtime	1	
+txt dry-run: the migrated list	static+runtime	1	
+txt dry-run: the left-alone list	static+runtime	1	
+txt dry-run: nothing is written	static+runtime	1	
+txt: exit 0 (a left-alone file is not an error)	static+runtime	1	
+txt: the migrated list (plain, LF, BOM, DocInsight, the auto subfolder)	static+runtime	1	
+txt: the current list	static+runtime	1	
+txt: the left-alone list	static+runtime	1	
+txt: nothing failed	static+runtime	1	
+txt: plain report out = only the COMMAND line rewritten	static+runtime	1	
+txt: LF line ends are kept	static+runtime	1	
+txt: the UTF-8 BOM is kept	static+runtime	1	
+txt: DocInsight report out keeps its /// prefix	static+runtime	1	
+txt: --to is written for the path question	static+runtime	1	
+txt: every left-alone and current file is byte-identical	static+runtime	1	
+txt reason: legacy header	static+runtime	1	
+txt reason: wrapped line	static+runtime	1	
+txt reason: mixed styles	static+runtime	1	
+txt reason: unknown argument	static+runtime	1	
+txt reason: repeated argument	static+runtime	1	
+txt reason: not a report	static+runtime	1	
+txt reason: not UTF-8	static+runtime	1	
+txt reason: not a snapshot format	static+runtime	1	
+txt second run: nothing left to migrate	static+runtime	1	
+txt second run: the migrated files are now current	static+runtime	1	
+txt second run: nothing is written	static+runtime	1	
+csv: exit 0	static+runtime	1	
+csv: nothing to migrate (a forms CSV carries no command line)	static+runtime	1	
+csv: the forms CSV is current	static+runtime	1	
+csv: the left-alone list	static+runtime	1	
+csv reason: not a forms CSV	static+runtime	1	
+csv: old in = same bytes out	static+runtime	1	
+dot: exit 0	static+runtime	1	
+dot: nothing to migrate (a chart DOT carries no command line)	static+runtime	1	
+dot: the chart DOT is current	static+runtime	1	
+dot: the left-alone list	static+runtime	1	
+dot reason: not a chart DOT	static+runtime	1	
+dot: old in = same bytes out	static+runtime	1	
+text: a single file is migrated and both lines are shown	static+runtime	1	
+text: the summary line counts	static+runtime	1	
+text: left-alone files are listed with the reason	static+runtime	1	
+usage: no path exits 2	static+runtime	1	
+usage: an unknown option exits 2	static+runtime	1	
+a missing path exits 1 and is listed as failed	static+runtime	1	
+--help exits 0 and names the flags	static+runtime	1	

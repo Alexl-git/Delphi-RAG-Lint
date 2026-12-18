@@ -1,0 +1,177 @@
+autotest__run_migrate_dbs	fixture index built	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	dry-run exits 0	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	dry-run names the target	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	dry-run moved nothing	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	apply exits 0	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	db moved	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	no -wal left behind	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	gitignore written	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	gitignore ignores all	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	Save round-trip: db cleared (now derivable)	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	Save round-trip: exclude survives	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	Save round-trip: includeOnly survives	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	Save round-trip: useIgnoreFiles survives	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	Save round-trip: platforms survives	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	Save round-trip: dedupAgainst survives	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	TManifestIO.Save is atomic	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	Save does not write a UTF-8 BOM	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	Save writes CRLF line endings (no lone LF)	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	moved index still answers	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	manifest points at _D-RAG	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	second apply is a no-op	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	locked db aborts with 2	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	lock error names the file	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	dry-run is safe while a db is locked	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	batch: overall exit is 1 (a move failed)	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	batch: first section physically moved	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	batch: second section did NOT move	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	batch: A on-disk manifest entry has no stale db	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	batch: B on-disk manifest entry unchanged (still explicit)	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	batch: index --all resolves A at its new home	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	retry: exits 0	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	retry: reconciles B, not "never built"	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	retry: index --all resolves B at its new home	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	unhealthy reconcile: refused, exit 1	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	unhealthy reconcile: not claimed RECONCILED	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	unhealthy reconcile: reports the integrity failure	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	unhealthy reconcile: manifest entry left alone	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	healthy reconcile: exits 0	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	healthy reconcile: RECONCILED	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	post-move failure: overall exit is 1	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	post-move failure: file physically moved anyway	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	post-move failure: message names the destination	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	post-move failure: message says it already moved	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	post-move failure: manifest already names the destination, not the vanished source	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	post-move failure retry: exits 0 (nothing left to move)	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	post-move failure retry: no false health claim	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	pair 10a: apply exits 0	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	pair 10a: no sibling -- none fabricated	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	pair 10b: apply exits 0	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	pair 10b: win32 sibling mirrored to byte-identical	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_dbs	pair 10b: output names the mirrored sibling	TDLT2g1MigrateDbsTest.G1MigrateDbsCheck	exe	check-for-check
+autotest__run_migrate_gaps	V the fixture index was built	TDLT2g1MigrateGapsTest.G1MigrateGapsCheck	exe	check-for-check
+autotest__run_migrate_gaps	G8-0 DlForm dry run: exit 0, JSON parsed	TDLT2g1MigrateGapsTest.G1MigrateGapsCheck	exe	check-for-check
+autotest__run_migrate_gaps	G8-1 POSITIVE CONTROL: 2 deliberate-break items still emitted	TDLT2g1MigrateGapsTest.G1MigrateGapsCheck	exe	check-for-check
+autotest__run_migrate_gaps	G8-2 no uses-unit-unresolved item names DL_NONE	TDLT2g1MigrateGapsTest.G1MigrateGapsCheck	exe	check-for-check
+autotest__run_migrate_gaps	G8-3 no uses_unresolved[] row named DL_NONE	TDLT2g1MigrateGapsTest.G1MigrateGapsCheck	exe	check-for-check
+autotest__run_migrate_gaps	G8-4 no warnings[] line names DL_NONE	TDLT2g1MigrateGapsTest.G1MigrateGapsCheck	exe	check-for-check
+autotest__run_migrate_gaps	G9-0 POSITIVE CONTROL: every migrate item kind is present (non-vacuous)	TDLT2g1MigrateGapsTest.G1MigrateGapsCheck	exe	check-for-check
+autotest__run_migrate_gaps	G9-1 every migrate item carries from_type TSrcBtn / to_type TDstBtn	TDLT2g1MigrateGapsTest.G1MigrateGapsCheck	exe	check-for-check
+autotest__run_migrate_gaps	G11 every migrate-check item has old_value = its #migrate Old (path)	TDLT2g1MigrateGapsTest.G1MigrateGapsCheck	exe	check-for-check
+autotest__run_migrate_gaps	G4-1 DL_NONE rows Count/Hint: migrate_to DL_NONE, status still mapped	TDLT2g1MigrateGapsTest.G1MigrateGapsCheck	exe	check-for-check
+autotest__run_migrate_gaps	G4-2 rename row Click: migrate_to Press	TDLT2g1MigrateGapsTest.G1MigrateGapsCheck	exe	check-for-check
+autotest__run_migrate_gaps	G4-3 CONTROL: #link row Caption: migrate_to present and empty	TDLT2g1MigrateGapsTest.G1MigrateGapsCheck	exe	check-for-check
+autotest__run_migrate_gaps	G7 every pas_uses row carries rules_file = the document rules_file	TDLT2g1MigrateGapsTest.G1MigrateGapsCheck	exe	check-for-check
+autotest__run_migrate_gaps	G10-0 POSITIVE CONTROL: the with migrate-check is still emitted	TDLT2g1MigrateGapsTest.G1MigrateGapsCheck	exe	check-for-check
+autotest__run_migrate_gaps	G10-1 the with body site (Click, line after the with) is on the Click row lines[], beside the plain site	TDLT2g1MigrateGapsTest.G1MigrateGapsCheck	exe	check-for-check
+autotest__run_migrate_gaps	G10-2 ... still exactly 1 migrate-applied (the with body is never rewritten)	TDLT2g1MigrateGapsTest.G1MigrateGapsCheck	exe	check-for-check
+autotest__run_migrate_gaps	G3-0 convert-validate still exit 0 and OK	TDLT2g1MigrateGapsTest.G1MigrateGapsCheck	exe	check-for-check
+autotest__run_migrate_gaps	G3-1 the scoped #migrate is warned on its line	TDLT2g1MigrateGapsTest.G1MigrateGapsCheck	exe	check-for-check
+autotest__run_migrate_gaps	G3-2 the template #migrate is warned on its line	TDLT2g1MigrateGapsTest.G1MigrateGapsCheck	exe	check-for-check
+autotest__run_migrate_gaps	G3-3 CONTROL: no warning on the realised DL_NONE / rename / file-scope lines	TDLT2g1MigrateGapsTest.G1MigrateGapsCheck	exe	check-for-check
+autotest__run_migrate_gaps	G3-4 CONTROL: a book of realised #migrate rules gets no #migrate warning	TDLT2g1MigrateGapsTest.G1MigrateGapsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt dry-run: exit 0	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt dry-run: the migrated list	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt dry-run: the left-alone list	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt dry-run: nothing is written	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt: exit 0 (a left-alone file is not an error)	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt: the migrated list (plain, LF, BOM, DocInsight, the auto subfolder)	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt: the current list	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt: the left-alone list	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt: nothing failed	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt: plain report out = only the COMMAND line rewritten	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt: LF line ends are kept	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt: the UTF-8 BOM is kept	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt: DocInsight report out keeps its /// prefix	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt: --to is written for the path question	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt: every left-alone and current file is byte-identical	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt reason: legacy header	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt reason: wrapped line	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt reason: mixed styles	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt reason: unknown argument	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt reason: repeated argument	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt reason: not a report	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt reason: not UTF-8	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt reason: not a snapshot format	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt second run: nothing left to migrate	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt second run: the migrated files are now current	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	txt second run: nothing is written	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	csv: exit 0	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	csv: nothing to migrate (a forms CSV carries no command line)	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	csv: the forms CSV is current	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	csv: the left-alone list	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	csv reason: not a forms CSV	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	csv: old in = same bytes out	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	dot: exit 0	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	dot: nothing to migrate (a chart DOT carries no command line)	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	dot: the chart DOT is current	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	dot: the left-alone list	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	dot reason: not a chart DOT	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	dot: old in = same bytes out	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	text: a single file is migrated and both lines are shown	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	text: the summary line counts	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	text: left-alone files are listed with the reason	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	usage: no path exits 2	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	usage: an unknown option exits 2	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	a missing path exits 1 and is listed as failed	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_reports	--help exits 0 and names the flags	TDLT2g1MigrateReportsTest.G1MigrateReportsCheck	exe	check-for-check
+autotest__run_migrate_v12	v12 fixture DB created	TDLT2g1MigrateV12Test.G1MigrateV12Check	exe	check-for-check
+autotest__run_migrate_v12	index onto v12 db exits 0	TDLT2g1MigrateV12Test.G1MigrateV12Check	exe	check-for-check
+autotest__run_migrate_v12	refs.enclosing_symbol_id added	TDLT2g1MigrateV12Test.G1MigrateV12Check	exe	check-for-check
+autotest__run_migrate_v12	schema_version stamped >= 13	TDLT2g1MigrateV12Test.G1MigrateV12Check	exe	check-for-check
+autotest__run_migrate_v12	idx_refs_enclosing created	TDLT2g1MigrateV12Test.G1MigrateV12Check	exe	check-for-check
+autotest__run_migrate_v12	forms-csv exits 0	TDLT2g1MigrateV12Test.G1MigrateV12Check	exe	check-for-check
+autotest__run_migrate_v12	csv exists	TDLT2g1MigrateV12Test.G1MigrateV12Check	exe	check-for-check
+autotest__run_migrate_v12	forms-csv directly on v12 db is refused (exit <> 0)	TDLT2g1MigrateV12Test.G1MigrateV12Check	exe	check-for-check
+autotest__run_migrate_v12	forms-csv directly on v12 db names the reason (older than this engine reads; re-index it)	TDLT2g1MigrateV12Test.G1MigrateV12Check	exe	check-for-check
+autotest__run_migrate_v12	forms-csv directly on v12 db never dies on the old column (no such column)	TDLT2g1MigrateV12Test.G1MigrateV12Check	exe	check-for-check
+autotest__run_missing_doc_impl_section	positive control: interface routine PubNoDocFn reported	TDLT2g1MissingDocImplSectionTest.G1MissingDocCheck	exe	check-for-check
+autotest__run_missing_doc_impl_section	positive control: interface type TPubNoDoc reported	TDLT2g1MissingDocImplSectionTest.G1MissingDocCheck	exe	check-for-check
+autotest__run_missing_doc_impl_section	implementation routine ImplOnlyFn NOT reported	TDLT2g1MissingDocImplSectionTest.G1MissingDocCheck	exe	check-for-check
+autotest__run_missing_doc_impl_section	implementation type TImplOnlyType NOT reported	TDLT2g1MissingDocImplSectionTest.G1MissingDocCheck	exe	check-for-check
+autotest__run_missing_doc_impl_section	documented PubDoc NOT reported	TDLT2g1MissingDocImplSectionTest.G1MissingDocCheck	exe	check-for-check
+autotest__run_multiname_fields	index exits 0	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	symbol rows were read	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TRec.A1 = field 7:5 'string' got: field 7:5 'string'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TRec.A2 = field 7:9 'string' got: field 7:9 'string'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TRec.A3 = field 7:13 'string' got: field 7:13 'string'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TRec.G1 = field 8:5 'TArray<string>' got: field 8:5 'TArray<string>'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TRec.G2 = field 8:9 'TArray<string>' got: field 8:9 'TArray<string>'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TRec.P1 = field 11:5 'Integer' got: field 11:5 'Integer'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TRec.P2 = field 11:9 'Integer' got: field 11:9 'Integer'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TRec.Q1 = var 13:5 'Integer' got: var 13:5 'Integer'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TRec.Q2 = var 13:9 'Integer' got: var 13:9 'Integer'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TRec.V1 = field 15:11 'Integer' got: field 15:11 'Integer'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TRec.V2 = field 15:15 'Integer' got: field 15:15 'Integer'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TRec.W1 = field 16:11 'Double' got: field 16:11 'Double'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TCls.FSingle = field 21:5 'Integer' got: field 21:5 'Integer'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TCls.FA = field 22:5 'Integer' got: field 22:5 'Integer'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TCls.FB = field 22:9 'Integer' got: field 22:9 'Integer'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TCls.FG1 = field 23:5 'TArray<string>' got: field 23:5 'TArray<string>'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TCls.FG2 = field 23:10 'TArray<string>' got: field 23:10 'TArray<string>'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TCls.CV1 = var 27:15 'Integer' got: var 27:15 'Integer'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TCls.CV2 = var 27:20 'Integer' got: var 27:20 'Integer'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TCls.PubA = field 29:5 'string' got: field 29:5 'string'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TCls.PubB = field 29:11 'string' got: field 29:11 'string'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TNoSemi.N1 = field 33:5 'Integer' got: field 33:5 'Integer'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TNoSemi.N2 = field 33:9 'Integer' got: field 33:9 'Integer'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TNoSemi.N3 = field 34:5 'string' got: field 34:5 'string'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	TNoSemi.N4 = field 34:9 'string' got: field 34:9 'string'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	GVar1 = var 38:3 'Integer' got: var 38:3 'Integer'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	GVar2 = var 38:10 'Integer' got: var 38:10 'Integer'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	exactly 21 field rows (no duplicates)	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	params X1,X2,S1,S2 = 4 rows	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	usages <*> has 1 declaration and >=1 use	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	check-for-check
+autotest__run_multiname_fields	{0} = {1} {2}:{3} '{4}'	TDLT2g1MultinameFieldsTest.G1MultinameCheck	exe	skip-arm
+autotest__run_migrate_site_guard	P1 POSITIVE CONTROL the classifier attributes a .Migrate to its top-level routine	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	exe	check-for-check
+autotest__run_migrate_site_guard	P2 POSITIVE CONTROL a .Migrate inside DoUsages IS flagged as a fixed verb regressing	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	exe	check-for-check
+autotest__run_migrate_site_guard	V src\cli holds .pas files to scan	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	exe	check-for-check
+autotest__run_migrate_site_guard	V the scan found .Migrate sites at all (a zero here is a broken scan, not a clean tree)	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	exe	check-for-check
+autotest__run_migrate_site_guard	T1 every .Migrate site sits in a listed routine (no NEW migrate-on-read)	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	exe	check-for-check
+autotest__run_migrate_site_guard	T2 usages / typeat / deps-report / uses-report do not migrate (INBOX-read-verbs-migrate-the-db)	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	exe	check-for-check
+autotest__run_migrate_site_guard	T3 every listed routine still contains a .Migrate (a stale entry is deleted, not kept)	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	exe	check-for-check
+autotest__run_migrate_site_guard	T4 the fixed verbs are not on the exemption list	TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck	exe	check-for-check
+autotest__run_misleading_indentation_ifelse	C1 control: plain-if line 11 fires (rule is on)	TDLT2g1MisleadingIndentationIfelseTest.G1MisleadingCheck	exe	check-for-check
+autotest__run_misleading_indentation_ifelse	E1 if..else dangling statement line 56 fires	TDLT2g1MisleadingIndentationIfelseTest.G1MisleadingCheck	exe	check-for-check
+autotest__run_misleading_indentation_ifelse	E2 aligned statement after if..else line 61 is silent	TDLT2g1MisleadingIndentationIfelseTest.G1MisleadingCheck	exe	check-for-check
+autotest__run_misleading_indentation_ifelse	E3 no other new hit (11,16,19,36,56 only)	TDLT2g1MisleadingIndentationIfelseTest.G1MisleadingCheck	exe	check-for-check
