@@ -48,3 +48,37 @@ autotest__run_extgaps2_extraction	index <*> exits 0	TDLT2fExtgaps2ExtractionTest
 autotest__run_extgaps2_extraction	COL Foo after a 2-char non-ASCII comment: start_col 8, end_col 11 (bytes gave 10 / 13)	TDLT2fExtgaps2ExtractionTest.ColAfterNonAsciiComment	exe	check-for-check
 autotest__run_extgaps2_extraction	COL Foo after a surrogate-pair comment: start_col 8 (UTF-16 units; bytes gave 10)	TDLT2fExtgaps2ExtractionTest.ColAfterSurrogateComment	exe	check-for-check
 autotest__run_extgaps2_extraction	COL control: Foo on an ASCII line keeps start_col 3	TDLT2fExtgaps2ExtractionTest.ColAsciiControl	exe	check-for-check
+autotest__run_enum_scoped_decline	TScScoped (host switch) carries scopedenums	TDLT2fEnumScopedDeclineTest.ScopedFactsFromHostIncludeNested	exe	check-for-check (grouped test)
+autotest__run_enum_scoped_decline	TScInc (ON from scon.inc) carries scopedenums	TDLT2fEnumScopedDeclineTest.ScopedFactsFromHostIncludeNested	exe	check-for-check (grouped test)
+autotest__run_enum_scoped_decline	TScNest (ON from a NESTED include) carries scopedenums	TDLT2fEnumScopedDeclineTest.ScopedFactsFromHostIncludeNested	exe	check-for-check (grouped test)
+autotest__run_enum_scoped_decline	NEG: TScPlain (before any switch) carries nothing	TDLT2fEnumScopedDeclineTest.NegativeFactsCarryNothing	exe	check-for-check (grouped test)
+autotest__run_enum_scoped_decline	NEG: TScIncOff (scoff.inc switched OFF) carries nothing	TDLT2fEnumScopedDeclineTest.NegativeFactsCarryNothing	exe	check-for-check (grouped test)
+autotest__run_enum_scoped_decline	NEG: TScIncDead (include in an inactive branch) carries nothing	TDLT2fEnumScopedDeclineTest.NegativeFactsCarryNothing	exe	check-for-check (grouped test)
+autotest__run_enum_scoped_decline	NEG: TScDeadIn (switch in an inactive branch of the include) carries nothing	TDLT2fEnumScopedDeclineTest.NegativeFactsCarryNothing	exe	check-for-check (grouped test)
+autotest__run_enum_scoped_decline	L10 bare csOne (host-scoped) is NOT bound	TDLT2fEnumScopedDeclineTest.BareScopedReadsNotBound	exe	check-for-check (grouped test)
+autotest__run_enum_scoped_decline	L13 bare ciOne (include-scoped) is NOT bound	TDLT2fEnumScopedDeclineTest.BareScopedReadsNotBound	exe	check-for-check (grouped test)
+autotest__run_enum_scoped_decline	L15 bare cnOne (nested-include-scoped) is NOT bound	TDLT2fEnumScopedDeclineTest.BareScopedReadsNotBound	exe	check-for-check (grouped test)
+autotest__run_enum_scoped_decline	L12 bare cpOne binds to the unscoped value	TDLT2fEnumScopedDeclineTest.UnscopedReadsBind	exe	check-for-check (grouped test)
+autotest__run_enum_scoped_decline	L16 bare coOne binds (switched OFF by include)	TDLT2fEnumScopedDeclineTest.UnscopedReadsBind	exe	check-for-check (grouped test)
+autotest__run_enum_scoped_decline	L18 bare cdOne binds (include in an inactive branch)	TDLT2fEnumScopedDeclineTest.UnscopedReadsBind	exe	check-for-check (grouped test)
+autotest__run_enum_scoped_decline	L19 bare cxOne binds (switch inactive inside the include)	TDLT2fEnumScopedDeclineTest.UnscopedReadsBind	exe	check-for-check (grouped test)
+autotest__run_enum_scoped_decline	L11/L14 qualified scoped values are bound (both)	TDLT2fEnumScopedDeclineTest.QualifiedScopedValuesBound	exe	check-for-check (grouped test)
+autotest__run_enum_scoped_decline	L11 TScScoped.csTwo -> member_accesses read, receiver uScTypes.TScScoped	TDLT2fEnumScopedDeclineTest.QualifiedMemberAccessRows	exe	check-for-check (grouped test)
+autotest__run_enum_scoped_decline	L14 TScInc.ciTwo -> member_accesses read, receiver uScTypes.TScInc	TDLT2fEnumScopedDeclineTest.QualifiedMemberAccessRows	exe	check-for-check (grouped test)
+autotest__run_enum_scoped_decline	WrittenValues: the store counts both qualified reads as Shape B (2), resolver and store agree	TDLT2fEnumScopedDeclineTest.WrittenValuesShapeBCount	exe	check-for-check (grouped test)
+autotest__run_enum_scoped_decline	L17 bare ccOne binds to the CONST, not the scoped value	TDLT2fEnumScopedDeclineTest.ConstBeatsScopedValue	exe	check-for-check (grouped test)
+autotest__run_enum_scoped_decline	no bare ref anywhere is bound to a scoped value	TDLT2fEnumScopedDeclineTest.NoBareRefBoundToScopedValue	exe	check-for-check (grouped test)
+autotest__run_enum_scoped_decline	the decline is COUNTED: scoped = 4 (L10, L13, L15, and L17 before the const pass binds it)	TDLT2fEnumScopedDeclineTest.DeclineIsCounted	exe	check-for-check (grouped test)
+autotest__run_enum_scoped_decline	enum-bare-read-scoped: hint at L10/L13/L15 (unbound), L17 silent (Integer const into Integer)	TDLT2fEnumScopedDeclineTest.BareReadHintsAtThreeLines	exe	check-for-check (grouped test)
+autotest__run_enum_scoped_decline	enum-bare-read-scoped: nothing else (3 findings)	TDLT2fEnumScopedDeclineTest.BareReadNothingElse	exe	check-for-check (grouped test)
+autotest__run_expr_bare_call_refs	exprUnary operand (if not X then)	TDLT2fExprBareCallRefsTest.UnaryOperandRef	exe	check-for-check
+autotest__run_expr_bare_call_refs	while condition (while X do)	TDLT2fExprBareCallRefsTest.WhileConditionRef	exe	check-for-check
+autotest__run_expr_bare_call_refs	exprBinary operand (X * 2)	TDLT2fExprBareCallRefsTest.BinaryOperandRef	exe	check-for-check
+autotest__run_expr_bare_call_refs	exprParens (if (X) then)	TDLT2fExprBareCallRefsTest.ParensRef	exe	check-for-check
+autotest__run_expr_bare_call_refs	case selector (case X of)	TDLT2fExprBareCallRefsTest.CaseSelectorRef	exe	check-for-check
+autotest__run_expr_bare_call_refs	an export nobody calls has no refs	TDLT2fExprBareCallRefsTest.UncalledExportHasNoRefs	exe	check-for-check
+autotest__run_expr_bare_call_refs	a local variable in a condition IS recorded	TDLT2fExprBareCallRefsTest.LocalConditionRecorded	exe	check-for-check
+autotest__run_expr_bare_call_refs	a local variable in a condition is NOT a call site	TDLT2fExprBareCallRefsTest.LocalConditionNotACall	exe	check-for-check
+autotest__run_expr_bare_call_refs	find-callers resolves <*>	TDLT2fExprBareCallRefsTest.FindCallersResolvesAll	exe	check-for-check (loop over 5 routines)
+autotest__run_expr_bare_call_refs	<*> is NOT called dead	TDLT2fExprBareCallRefsTest.NotCalledDead	exe	check-for-check (loop over 5 routines)
+autotest__run_expr_bare_call_refs	a genuinely uncalled export IS still reported	TDLT2fExprBareCallRefsTest.UncalledStillReported	exe	check-for-check

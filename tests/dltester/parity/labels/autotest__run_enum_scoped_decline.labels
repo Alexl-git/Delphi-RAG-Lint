@@ -1,0 +1,23 @@
+TScScoped (host switch) carries scopedenums	static+runtime	1	
+TScInc (ON from scon.inc) carries scopedenums	static+runtime	1	
+TScNest (ON from a NESTED include) carries scopedenums	static+runtime	1	
+NEG: TScPlain (before any switch) carries nothing	static+runtime	1	
+NEG: TScIncOff (scoff.inc switched OFF) carries nothing	static+runtime	1	
+NEG: TScIncDead (include in an inactive branch) carries nothing	static+runtime	1	
+NEG: TScDeadIn (switch in an inactive branch of the include) carries nothing	static+runtime	1	
+L10 bare csOne (host-scoped) is NOT bound	static+runtime	1	
+L13 bare ciOne (include-scoped) is NOT bound	static+runtime	1	
+L15 bare cnOne (nested-include-scoped) is NOT bound	static+runtime	1	
+L12 bare cpOne binds to the unscoped value	static+runtime	1	
+L16 bare coOne binds (switched OFF by include)	static+runtime	1	
+L18 bare cdOne binds (include in an inactive branch)	static+runtime	1	
+L19 bare cxOne binds (switch inactive inside the include)	static+runtime	1	
+L11/L14 qualified scoped values are bound (both)	static+runtime	1	
+L11 TScScoped.csTwo -> member_accesses read, receiver uScTypes.TScScoped	static+runtime	1	
+L14 TScInc.ciTwo -> member_accesses read, receiver uScTypes.TScInc	static+runtime	1	
+WrittenValues: the store counts both qualified reads as Shape B (2), resolver and store agree	static+runtime	1	
+L17 bare ccOne binds to the CONST, not the scoped value	static+runtime	1	
+no bare ref anywhere is bound to a scoped value	static+runtime	1	
+the decline is COUNTED: scoped = 4 (L10, L13, L15, and L17 before the const pass binds it)	static+runtime	1	
+enum-bare-read-scoped: hint at L10/L13/L15 (unbound), L17 silent (Integer const into Integer)	static+runtime	1	
+enum-bare-read-scoped: nothing else (3 findings)	static+runtime	1	

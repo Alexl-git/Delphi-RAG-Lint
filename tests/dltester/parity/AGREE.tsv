@@ -873,3 +873,12 @@ autotest__run_bind_parity	e8ec05f98	PASS	PASS	exe
 autotest__run_bookmarks	e8ec05f98	PASS	PASS	exe
 autotest__run_bookmarks_strip_restore	e8ec05f98	PASS	PASS	exe
 autotest__run_build_bat_outdir_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_index_active_config_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_cycles_plan_library_platform	e8ec05f98	PASS	PASS	exe
+autotest__run_expr_bare_call_refs	e8ec05f98	PASS	PASS	exe
+autotest__run_lintall_rule_enables	e8ec05f98	PASS	PASS	exe
+autotest__run_index_stamp_fast_path	e8ec05f98	PASS	PASS	exe
+autotest__run_index_all_no_prune	e8ec05f98	PASS	PASS	exe
+autotest__run_enum_scoped_decline	e8ec05f98	PASS	PASS	exe
+autotest__run_lintall_rule_list_narrows_project_rules	e8ec05f98	PASS	PASS	exe
+autotest__run_fresh_db_notes	e8ec05f98	PASS	PASS	exe

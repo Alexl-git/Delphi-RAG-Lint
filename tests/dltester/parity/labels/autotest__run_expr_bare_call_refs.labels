@@ -1,0 +1,11 @@
+exprUnary operand (if not X then)	static+runtime	1	
+while condition (while X do)	static+runtime	1	
+exprBinary operand (X * 2)	static+runtime	1	
+exprParens (if (X) then)	static+runtime	1	
+case selector (case X of)	static+runtime	1	
+an export nobody calls has no refs	static+runtime	1	
+a local variable in a condition IS recorded	static+runtime	1	
+a local variable in a condition is NOT a call site	static+runtime	1	
+find-callers resolves <*>	static+runtime	5	
+<*> is NOT called dead	static+runtime	5	
+a genuinely uncalled export IS still reported	static+runtime	1	

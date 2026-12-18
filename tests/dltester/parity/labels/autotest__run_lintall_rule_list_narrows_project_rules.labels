@@ -1,0 +1,5 @@
+C0 CONTROL: a bare run executes many project rules	static+runtime	1	
+C1 CONTROL: one named rule runs	static+runtime	1	
+C1 one named rule runs no other project rule	static+runtime	1	
+L0 CONTROL: both named rules run	static+runtime	1	
+L1 a two-rule list runs no unnamed project rule	static+runtime	1	

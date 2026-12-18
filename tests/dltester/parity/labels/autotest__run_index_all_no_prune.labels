@@ -1,0 +1,15 @@
+1a. initial index --all exits 0	static+runtime	1	
+1a. both members indexed	static+runtime	1	
+1a. Member2 has symbols	static+runtime	1	
+1b. index --all --no-prune exits 0	static+runtime	1	
+1c. --no-prune KEPT the out-of-scope file	static+runtime	1	
+1c. and its symbols	static+runtime	1	
+1d. the run REPORTED the would-be removal (dry look)	static+runtime	1	
+1e. Member1 is untouched	static+runtime	1	
+2a. index --all --recompile exits 0	static+runtime	1	
+2b. without --no-prune the out-of-scope file IS evicted	static+runtime	1	
+2b. its symbols went with it	static+runtime	1	
+2b. no orphaned symbols	static+runtime	1	
+3a. Member2 is back in the section	static+runtime	1	
+3b. parallel index --all --no-prune exits 0	static+runtime	1	
+3c. the child honoured --no-prune	static+runtime	1	

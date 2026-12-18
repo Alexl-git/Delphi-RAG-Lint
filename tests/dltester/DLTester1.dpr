@@ -201,6 +201,7 @@ uses
   DLT.Area.T4fs7 in 'areas\t4fs7\DLT.Area.T4fs7.pas',
   DLT.Area.T4fs8 in 'areas\t4fs8\DLT.Area.T4fs8.pas',
   DLT.Area.T170d in 'areas\t170d\DLT.Area.T170d.pas',
+  DLT.Area.T170g in 'areas\t170g\DLT.Area.T170g.pas',
   DLT.Area.T4fs9 in 'areas\t4fs9\DLT.Area.T4fs9.pas',
   DLT.Area.T170f in 'areas\t170f\DLT.Area.T170f.pas',
   DLT.Area.T4fs11 in 'areas\t4fs11\DLT.Area.T4fs11.pas',

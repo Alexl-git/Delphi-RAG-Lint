@@ -1,0 +1,8 @@
+C1 bare lint-all reports findings (the run is alive)	static+runtime	1	
+C2 bare lint-all does NOT report magic-literal (it still ships OFF)	static+runtime	1	
+C3 lint <file> --rule magic-literal reports it (the contract lint-all must match)	static+runtime	1	
+D4a lint-all --rule magic-literal reports magic-literal	static+runtime	1	
+D4b and reports NOTHING else	static+runtime	1	
+D4c the same finding lines as lint <file> --rule magic-literal	static+runtime	1	
+D4d lint-all --rule float-equality-comparison reports it	static+runtime	1	
+D4e and reports nothing else (the bare run had other rules to leak)	static+runtime	1	
