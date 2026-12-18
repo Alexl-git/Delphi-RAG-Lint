@@ -4,26 +4,20 @@ run_duplicate_code_marker_either_end
 run_duplicate_unit_on_search_path.ps1	TWINNED	TDLT2fDuplicateUnitOnSearchPathTest DELETED 1.70 TESTCONVM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails; stub fails 6 of 7)
 run_enum_ordinal_overflow
 run_enum_read_inside_with
-run_enum_scoped_decline
+run_enum_scoped_decline.ps1	TWINNED	DLT.T2e2.EnumScopedDecline DELETED 1.70 TESTCONVG (exe-mode AGREE PASS/PASS, same engine; grouped tests; RED: stub engine fails 12 of 12)
 run_exception_class_fits.ps1	TWINNED	TDLT2fExceptionClassFitsTest DELETED 1.70 TESTCONVE (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 5)
 run_exception_class_naming.ps1	TWINNED	TDLT2fExceptionClassNamingTest DELETED 1.70 TESTCONVE (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 16 of 16)
 run_exception_facts.ps1	TWINNED	TDLT2fExceptionFactsTest DELETED 1.70 TESTCONVM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails; stub fails 14 of 17; the runner's optional baseline-engine arm F (second engine) is left out of the twin)
-run_expr_bare_call_refs
-run_extgaps2_extraction.ps1	TWINNED	TDLT2fExtgaps2ExtractionTest DELETED 1.70 TESTCONVI (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 14 of 15)
-run_enum_scoped_decline.ps1	TWINNED	DLT.T2e2.EnumScopedDecline DELETED 1.70 TESTCONVG (exe-mode AGREE PASS/PASS, same engine; grouped tests; RED: stub engine fails 12 of 12)
-run_exception_class_fits
-run_exception_class_naming
 run_expr_bare_call_refs.ps1	TWINNED	DLT.T2e2.ExprBareCallRefs DELETED 1.70 TESTCONVG (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 11 of 11)
-run_extgaps2_extraction
+run_extgaps2_extraction.ps1	TWINNED	TDLT2fExtgaps2ExtractionTest DELETED 1.70 TESTCONVI (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 14 of 15)
 run_extgaps_extraction
 run_facts_init_section
 run_facts_ref_types
 run_file_facts_149
 run_file_facts_v25_tables
 run_file_lookup_8dot3 -- DELETED 1.70 TESTCONVC (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 5)
-run_finally_leading_comment
-run_file_lookup_8dot3
 run_finally_leading_comment.ps1	TWINNED	TDLT2fFinallyLeadingCommentTest DELETED 1.70 TESTCONVI (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 8)
+run_file_lookup_8dot3
 
 SKIPPED
 run_file_facts_v25_read_compat.ps1 -- needs direct sqlite write (UPDATE schema_meta / DROP TABLE; the sql verb is read-only and the tester holds no sqlite handle) -- deferred
