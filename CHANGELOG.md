@@ -3,7 +3,7 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
-## v1.70.0-alpha -- 2026-12-17
+## v1.70.0-alpha -- 2026-12-18
 
 **Re-parse release.** `DRAGLINT_EXTRACTOR_VERSION` and `DRAGLINT_RESOLVER_VERSION` move to 1.70.0: every index is parsed again on its next run (no schema change). A baseline written by `lint-all --write-baseline` before 1.70 should be written again once (circular-uses, below).
 
@@ -48,6 +48,12 @@ breaking changes** until v2.0.
 
 ### Field repository
 - OrmGen writes reviewed `dl:ok` markers into the code it generates: on `RegisterComponents` (component-palette-icon) and on streamed `TBcd` / `TSQLTimeStamp` columns (rtti-unavailable), so generated units lint clean without a filter.
+
+### Other changes and fixes
+- FIX (freshness): a file rewritten in the same second the index stamped it is now seen as changed -- freshness compares the stored file size as well as the whole-second mtime. Before, `document --apply` right after an index could miss its stale fact sources (no refusal, no D-2 retry). No extraction change.
+- `outline` answers from the file while an index run is still writing a DB that does not hold it yet (was exit 2 "no index contains"; the IDE Structure panel stayed empty until the next visit).
+- `hover --format json` carries `doc_lines`: the doc comment exactly as CLI `hover` prints it, so the IDE hover card can show it.
+- `lint-all`: the default report is written through a per-run temp file and moved into place; report-folder creation tolerates a parallel run (2-4 same-named DBs no longer clash).
 
 ## v1.69.1-alpha -- 2026-12-17
 
