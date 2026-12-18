@@ -1,0 +1,33 @@
+A1 unit tests: SUMMARY present, fail=0, exit 0, no SKIP	static+runtime	1	
+B<*>.1 <*>: restore into a temp repository	static+runtime	3	
+B<*>.2 <*>: gen-const writes the constant unit	static+runtime	3	
+B<*>.2d <*>: gen-const --datamodule writes the unit and the form	static+runtime	3	
+B<*>.3 <*>: two runs give identical bytes (unit, module, form)	static+runtime	3	
+B<*>.4 <*>: backup of the same repository	static+runtime	3	
+B<*>.5 <*> <*>: the probe compiles against the generated units	static+runtime	6	
+B<*>.6 <*> <*>: the probe ran (open, read only, same mark)	static+runtime	6	
+B<*>.7 <*> <*>: pre-filled table dump equals the backup of the four tables (<*> lines)	static+runtime	6	
+C1 unknown --table exits 2	static+runtime	1	
+C2 DL_META in --table exits 2	static+runtime	1	
+C3 DL_GENERATORS in --table exits 2	static+runtime	1	
+C4 --unit not an identifier exits 2	static+runtime	1	
+C5 no --output exits 2	static+runtime	1	
+C6 missing output folder exits 2	static+runtime	1	
+C7 no refused call wrote a file	static+runtime	1	
+C8 --dry-run exits 0, prints counts, writes nothing	static+runtime	1	
+C9 --table subset (case-insensitive, comma list) emits only those tables	static+runtime	1	
+C10 --datamodule not an identifier exits 2	static+runtime	1	
+C11 --datamodule with --unit other than the file name exits 2	static+runtime	1	
+C12 no refused data module call wrote a file	static+runtime	1	
+D1 current: both units exit 0	static+runtime	1	
+D2 negative: a change in a table that is not generated stays 0	static+runtime	1	
+D3 positive: one changed row = 1, names DL_FIELDS_INFO only (<*>)	static+runtime	2	
+D4 regenerated: current again	static+runtime	1	
+D5 an edited form = 1 and is named	static+runtime	1	
+D6 missing unit file = 2	static+runtime	1	
+D7 missing repository = 2	static+runtime	1	
+D8 a file without a mark = 2	static+runtime	1	
+D9 a repository that cannot be read = 2	static+runtime	1	
+D10 neither --repo nor --project = 2	static+runtime	1	
+D11 no --unit-file = 2	static+runtime	1	
+D12 the check writes nothing (every file beside the unit and the repositories unchanged)	static+runtime	1	

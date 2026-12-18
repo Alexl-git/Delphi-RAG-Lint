@@ -1,0 +1,28 @@
+U0 the unit tests build	static+runtime	1	
+U1 unit tests (<*>)	static+runtime	1	
+K0 control: the untouched fixture compiles and runs without calculated values	static+runtime	1	
+K1 dry run: one change, the plan line, nothing written, exit 0	static+runtime	1	
+K2a --apply writes the unit and a backup	static+runtime	1	
+K2b ONE region, volatile, no hash	static+runtime	1	
+K2c the bodies in dependency order TOTAL, VAT, GROSS (the DFM says GROSS, VAT, TOTAL)	static+runtime	1	
+K2d macros expanded to the field components	static+runtime	1	
+K2e the hand code before the region is kept	static+runtime	1	
+K2f 7-bit ASCII, CRLF only	static+runtime	1	
+K3 FORM COMPILE: the generated handler compiles (dcc64) and computes in dependency order	static+runtime	1	
+K4 a second run writes nothing	static+runtime	1	
+K5a the hand edit inside is overwritten and counted	static+runtime	1	
+K5b the hand code after the region survives	static+runtime	1	
+K5c ... and the unit still compiles and runs	static+runtime	1	
+K6 a cycle refuses the dataset and names it (exit 1), nothing written	static+runtime	1	
+K7a control: gen-handlers writes its HASHED region where there is none	static+runtime	1	
+K7b gen-calc converts it to volatile (reported)	static+runtime	1	
+K8 gen-handlers SKIPS a handler with a volatile region: no second region, file untouched	static+runtime	1	
+K9a a selection of another plan: exit 1, nothing written	static+runtime	1	
+K9b a selection without the plan line: exit 2, nothing written	static+runtime	1	
+K9c --dry-run wins over --select	static+runtime	1	
+K9d the plan line and id 1 write the region	static+runtime	1	
+K10 --json: verb, plan, one change, mode dry-run, one inserted region	static+runtime	1	
+K11a no --dfm: exit 2	static+runtime	1	
+K11b a repository that does not exist: exit 1	static+runtime	1	
+K12 an unassigned OnCalcFields is skipped and named, never created	static+runtime	1	
+runner	static	1	SKIP-ARM not printed in the seed run
