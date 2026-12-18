@@ -1,0 +1,13 @@
+engine present	static+runtime	1	
+baseline captured	static+runtime	1	
+a STALE TreeB.dcu exists before tier 3 runs	static+runtime	1	
+tier 3 ran	static+runtime	1	
+the shadow buffer BEAT the stale .dcu	static+runtime	1	
+the compile error names the removed routine	static+runtime	1	
+a compile finding comes from the DEPENDENT (makes the remap check real)	static+runtime	1	
+no finding points into the shadow directory	static+runtime	1	
+the generated probe unit never appears as a finding	static+runtime	1	
+compile findings are errors, not warnings	static+runtime	1	
+NEG unchanged buffer -> tier 3 reports nothing	static+runtime	1	
+NEG unchanged buffer -> tier 3 does not even run	static+runtime	1	
+no shadow directory is left behind	static+runtime	1	

@@ -1,0 +1,4 @@
+PC: didOpen publishes a non-empty diagnostics array	static+runtime	1	
+A: didClose publishes an empty array for the same uri	static+runtime	1	
+B: type 3 publishes an empty array for the same uri	static+runtime	1	
+NEG: type 2 publishes no empty array	static+runtime	1	

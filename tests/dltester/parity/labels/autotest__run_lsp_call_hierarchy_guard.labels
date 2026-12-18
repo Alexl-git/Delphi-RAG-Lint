@@ -1,0 +1,15 @@
+fixture indexed	static+runtime	1	
+initialize advertises callHierarchyProvider	static+runtime	1	
+prepare answered (not -32601)	static+runtime	1	
+prepare on B: one item named B	static+runtime	1	
+prepare item selectionRange is on the name (line of the declaration, width 1)	static+runtime	1	
+prepare on whitespace -> null	static+runtime	1	
+prepare on a type name -> null (not a routine)	static+runtime	1	
+prepare in an unindexed file -> null (not an error)	static+runtime	1	
+incoming(B): exactly one caller, A	static+runtime	1	
+incoming(B): two fromRanges, on the two call lines in A	static+runtime	1	
+outgoing(B): exactly one callee, C, with one fromRange on the call line	static+runtime	1	
+incoming(A): the method Run	static+runtime	1	
+incoming(Run): [] (nobody calls it)	static+runtime	1	
+outgoing(C): [] (calls nothing)	static+runtime	1	
+a stale item (unknown id) answers [] not an error	static+runtime	1	

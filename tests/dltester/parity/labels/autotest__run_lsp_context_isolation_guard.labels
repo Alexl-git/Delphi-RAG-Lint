@@ -1,0 +1,25 @@
+SETUP: three fixture indexes built	static+runtime	1	
+PC: OnlyInA (own project) answers	static+runtime	1	
+PC: LibOnly (Win64 library) answers	static+runtime	1	
+ISO: OnlyInB (project B) does NOT answer	static+runtime	1	
+ISO: hover footer names A.dproj -- Win64	static+runtime	1	
+ISO: draglint/context {project A.dproj, Win64, Debug, source dproj, notice ""}	static+runtime	1	
+ISO: no notice for a fully known context	static+runtime	1	
+PC: LibOnly (library) answers	static+runtime	2	
+UNK: OnlyInA (project A) does NOT answer	static+runtime	1	
+UNK: showMessage names the unknown project, once	static+runtime	1	
+UNK: footer "context: none -- Win64 [default]"	static+runtime	1	
+UNO: OnlyInA (project A) does NOT answer	static+runtime	1	
+UNO: with-statement finding labelled "drag-lint (unowned)"	static+runtime	1	
+PC: OwnL (its own unit) answers	static+runtime	1	
+LNX: LibOnly (Win64 library) does NOT answer	static+runtime	1	
+LNX: showMessage refuses the Linux64 library	static+runtime	1	
+LNX: footer "context: L.dpr -- Linux64"	static+runtime	1	
+LNX: draglint/context source dlcontext, notice set	static+runtime	1	
+CLI: setContext answers without error	static+runtime	1	
+CLI: draglint/context after setContext = B.dproj / Win64 / Release / client	static+runtime	1	
+CLI: footer follows setContext	static+runtime	1	
+CLI: initializationOptions.project = a .dlcontext.json -> its project + platform	static+runtime	1	
+CLI: the IDE's settingsFile (.delphilsp.json) names A.dproj, client	static+runtime	1	
+CLI: didChangeConfiguration section dragLint -> A.dproj, client	static+runtime	1	
+CLI: executeCommandProvider advertises draglint.setContext	static+runtime	1	

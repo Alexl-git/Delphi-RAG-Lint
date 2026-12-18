@@ -1,0 +1,57 @@
+autotest__run_lsp_active_stores_guard	SETUP: three fixture indexes built	TDLT4fs2LspActiveStoresGuardTest.T1LspActiveStoresGuardCheck	exe	check-for-check
+autotest__run_lsp_active_stores_guard	PC: uCallB (active project B) is a caller	TDLT4fs2LspActiveStoresGuardTest.T1LspActiveStoresGuardCheck	exe	check-for-check
+autotest__run_lsp_active_stores_guard	CALL: uCallA (project A) is NOT a caller	TDLT4fs2LspActiveStoresGuardTest.T1LspActiveStoresGuardCheck	exe	check-for-check
+autotest__run_lsp_active_stores_guard	PC: the full-rules child ran (empty-procedure-body published)	TDLT4fs2LspActiveStoresGuardTest.T1LspActiveStoresGuardCheck	exe	check-for-check
+autotest__run_lsp_active_stores_guard	LINT: uOnlyA (only in project A) is unresolvable under project B	TDLT4fs2LspActiveStoresGuardTest.T1LspActiveStoresGuardCheck	exe	check-for-check
+autotest__run_lsp_c9_preprocess_guard	raw: a semantic token on the inactive body (23-25)	TDLT4fs2LspC9PreprocessGuardTest.T1LspC9PreprocessGuardCheck	exe	check-for-check
+autotest__run_lsp_c9_preprocess_guard	raw: an inlay hint on the inactive call (24)	TDLT4fs2LspC9PreprocessGuardTest.T1LspC9PreprocessGuardCheck	exe	check-for-check
+autotest__run_lsp_c9_preprocess_guard	semantic tokens: none on the inactive body (23-25)	TDLT4fs2LspC9PreprocessGuardTest.T1LspC9PreprocessGuardCheck	exe	check-for-check
+autotest__run_lsp_c9_preprocess_guard	semantic tokens: active begin (18) kept -- POSITIVE CONTROL	TDLT4fs2LspC9PreprocessGuardTest.T1LspC9PreprocessGuardCheck	exe	check-for-check
+autotest__run_lsp_c9_preprocess_guard	semantic tokens: begin after the block keeps line 29	TDLT4fs2LspC9PreprocessGuardTest.T1LspC9PreprocessGuardCheck	exe	check-for-check
+autotest__run_lsp_c9_preprocess_guard	inlay hints: exactly lines 19 and 31 (active + after the block), not 24	TDLT4fs2LspC9PreprocessGuardTest.T1LspC9PreprocessGuardCheck	exe	check-for-check
+autotest__run_lsp_c9_preprocess_guard	documentSymbol: CurDir listed once, range line 5 col 0-24	TDLT4fs2LspC9PreprocessGuardTest.T1LspC9PreprocessGuardCheck	exe	check-for-check
+autotest__run_lsp_c9_preprocess_guard	re-casing Twice: edits 7, 11, 19, 31 (POSITIVE CONTROL: it renames)	TDLT4fs2LspC9PreprocessGuardTest.T1LspC9PreprocessGuardCheck	exe	check-for-check
+autotest__run_lsp_c9_preprocess_guard	re-casing Twice: never edits the inactive branch (24)	TDLT4fs2LspC9PreprocessGuardTest.T1LspC9PreprocessGuardCheck	exe	check-for-check
+autotest__run_lsp_c9_preprocess_guard	rename Twice -> Double: refused, the token in the inactive branch (24) is undecided	TDLT4fs2LspC9PreprocessGuardTest.T1LspC9PreprocessGuardCheck	exe	check-for-check
+autotest__run_lsp_call_hierarchy_guard	fixture indexed	TDLT4fs2LspCallHierarchyGuardTest.T1LspCallHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_call_hierarchy_guard	initialize advertises callHierarchyProvider	TDLT4fs2LspCallHierarchyGuardTest.T1LspCallHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_call_hierarchy_guard	prepare answered (not -32601)	TDLT4fs2LspCallHierarchyGuardTest.T1LspCallHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_call_hierarchy_guard	prepare on B: one item named B	TDLT4fs2LspCallHierarchyGuardTest.T1LspCallHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_call_hierarchy_guard	prepare item selectionRange is on the name (line of the declaration, width 1)	TDLT4fs2LspCallHierarchyGuardTest.T1LspCallHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_call_hierarchy_guard	prepare on whitespace -> null	TDLT4fs2LspCallHierarchyGuardTest.T1LspCallHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_call_hierarchy_guard	prepare on a type name -> null (not a routine)	TDLT4fs2LspCallHierarchyGuardTest.T1LspCallHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_call_hierarchy_guard	prepare in an unindexed file -> null (not an error)	TDLT4fs2LspCallHierarchyGuardTest.T1LspCallHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_call_hierarchy_guard	incoming(B): exactly one caller, A	TDLT4fs2LspCallHierarchyGuardTest.T1LspCallHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_call_hierarchy_guard	incoming(B): two fromRanges, on the two call lines in A	TDLT4fs2LspCallHierarchyGuardTest.T1LspCallHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_call_hierarchy_guard	outgoing(B): exactly one callee, C, with one fromRange on the call line	TDLT4fs2LspCallHierarchyGuardTest.T1LspCallHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_call_hierarchy_guard	incoming(A): the method Run	TDLT4fs2LspCallHierarchyGuardTest.T1LspCallHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_call_hierarchy_guard	incoming(Run): [] (nobody calls it)	TDLT4fs2LspCallHierarchyGuardTest.T1LspCallHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_call_hierarchy_guard	outgoing(C): [] (calls nothing)	TDLT4fs2LspCallHierarchyGuardTest.T1LspCallHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_call_hierarchy_guard	a stale item (unknown id) answers [] not an error	TDLT4fs2LspCallHierarchyGuardTest.T1LspCallHierarchyGuardCheck	exe	check-for-check
+autotest__run_lsp_caller_counts_guard	fixture indexed	TDLT4fs2LspCallerCountsGuardTest.T1LspCallerCountsGuardCheck	exe	check-for-check
+autotest__run_lsp_caller_counts_guard	the method answered	TDLT4fs2LspCallerCountsGuardTest.T1LspCallerCountsGuardCheck	exe	check-for-check
+autotest__run_lsp_caller_counts_guard	Thrice is reported with 3 callers	TDLT4fs2LspCallerCountsGuardTest.T1LspCallerCountsGuardCheck	exe	check-for-check
+autotest__run_lsp_caller_counts_guard	Once is reported with 1 caller	TDLT4fs2LspCallerCountsGuardTest.T1LspCallerCountsGuardCheck	exe	check-for-check
+autotest__run_lsp_caller_counts_guard	Never is reported with 0 callers	TDLT4fs2LspCallerCountsGuardTest.T1LspCallerCountsGuardCheck	exe	check-for-check
+autotest__run_lsp_caller_counts_guard	CONTROL: not every routine got the same count	TDLT4fs2LspCallerCountsGuardTest.T1LspCallerCountsGuardCheck	exe	check-for-check
+autotest__run_lsp_caller_counts_guard	CONTROL: the private FIELD is not reported	TDLT4fs2LspCallerCountsGuardTest.T1LspCallerCountsGuardCheck	exe	check-for-check
+autotest__run_lsp_caller_counts_guard	CONTROL: the PROPERTY is not reported	TDLT4fs2LspCallerCountsGuardTest.T1LspCallerCountsGuardCheck	exe	check-for-check
+autotest__run_lsp_caller_counts_guard	CONTROL: lines are 0-BASED (interface decl of Thrice is reported)	TDLT4fs2LspCallerCountsGuardTest.T1LspCallerCountsGuardCheck	exe	check-for-check
+autotest__run_lsp_caller_counts_guard	CONTROL: a file in no index answers an EMPTY list, not an error	TDLT4fs2LspCallerCountsGuardTest.T1LspCallerCountsGuardCheck	exe	check-for-check
+autotest__run_lsp_caller_counts_guard	S1: Thrice across two stores holding the same callers is 3, not 6	TDLT4fs2LspCallerCountsGuardTest.T1LspCallerCountsGuardCheck	exe	check-for-check
+autotest__run_lsp_caller_counts_guard	S2: 16 routines reported	TDLT4fs2LspCallerCountsGuardTest.T1LspCallerCountsGuardCheck	exe	check-for-check
+autotest__run_lsp_caller_counts_guard	S2: reply lines ascend (source order)	TDLT4fs2LspCallerCountsGuardTest.T1LspCallerCountsGuardCheck	exe	check-for-check
+autotest__run_lsp_caller_counts_perf_guard	fixture indexed	TDLT4fs2LspCallerCountsPerfGuardTest.T1LspCallerCountsPerfGuardCheck	exe	check-for-check
+autotest__run_lsp_caller_counts_perf_guard	callerCounts answered	TDLT4fs2LspCallerCountsPerfGuardTest.T1LspCallerCountsPerfGuardCheck	exe	check-for-check
+autotest__run_lsp_caller_counts_perf_guard	callerCounts + hover cost under <*> ms over the control session	TDLT4fs2LspCallerCountsPerfGuardTest.T1LspCallerCountsPerfGuardCheck	exe	check-for-check
+autotest__run_lsp_caller_counts_perf_guard	R1 (called once) reports 1	TDLT4fs2LspCallerCountsPerfGuardTest.T1LspCallerCountsPerfGuardCheck	exe	check-for-check
+autotest__run_lsp_caller_counts_perf_guard	R2 (never called) reports 0	TDLT4fs2LspCallerCountsPerfGuardTest.T1LspCallerCountsPerfGuardCheck	exe	check-for-check
+autotest__run_lsp_caller_counts_perf_guard	Run reports at least its <*> call sites	TDLT4fs2LspCallerCountsPerfGuardTest.T1LspCallerCountsPerfGuardCheck	exe	check-for-check
+autotest__run_lsp_caller_counts_perf_guard	CONTROL: every distinct routine is reported (more than one batch)	TDLT4fs2LspCallerCountsPerfGuardTest.T1LspCallerCountsPerfGuardCheck	exe	check-for-check
+autotest__run_lsp_caller_counts_perf_guard	hover answered	TDLT4fs2LspCallerCountsPerfGuardTest.T1LspCallerCountsPerfGuardCheck	exe	check-for-check
+autotest__run_lsp_caller_counts_perf_guard	hover (sent after callerCounts) is answered BEFORE it	TDLT4fs2LspCallerCountsPerfGuardTest.T1LspCallerCountsPerfGuardCheck	exe	check-for-check
+autotest__run_lsp_caller_counts_perf_guard	CONTROL: initialize first and shutdown last (non-hover requests keep their order)	TDLT4fs2LspCallerCountsPerfGuardTest.T1LspCallerCountsPerfGuardCheck	exe	check-for-check
+autotest__run_lsp_clear_diags_guard	PC: didOpen publishes a non-empty diagnostics array	TDLT4fs2LspClearDiagsGuardTest.T1LspClearDiagsGuardCheck	exe	check-for-check
+autotest__run_lsp_clear_diags_guard	A: didClose publishes an empty array for the same uri	TDLT4fs2LspClearDiagsGuardTest.T1LspClearDiagsGuardCheck	exe	check-for-check
+autotest__run_lsp_clear_diags_guard	B: type 3 publishes an empty array for the same uri	TDLT4fs2LspClearDiagsGuardTest.T1LspClearDiagsGuardCheck	exe	check-for-check
+autotest__run_lsp_clear_diags_guard	NEG: type 2 publishes no empty array	TDLT4fs2LspClearDiagsGuardTest.T1LspClearDiagsGuardCheck	exe	check-for-check

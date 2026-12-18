@@ -1,0 +1,13 @@
+fixture indexed	static+runtime	1	
+the method answered	static+runtime	1	
+Thrice is reported with 3 callers	static+runtime	1	
+Once is reported with 1 caller	static+runtime	1	
+Never is reported with 0 callers	static+runtime	1	
+CONTROL: not every routine got the same count	static+runtime	1	
+CONTROL: the private FIELD is not reported	static+runtime	1	
+CONTROL: the PROPERTY is not reported	static+runtime	1	
+CONTROL: lines are 0-BASED (interface decl of Thrice is reported)	static+runtime	1	
+CONTROL: a file in no index answers an EMPTY list, not an error	static+runtime	1	
+S1: Thrice across two stores holding the same callers is 3, not 6	static+runtime	1	
+S2: 16 routines reported	static+runtime	1	
+S2: reply lines ascend (source order)	static+runtime	1	

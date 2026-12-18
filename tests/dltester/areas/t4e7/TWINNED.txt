@@ -11,7 +11,7 @@ run_ghost_text_endpoint_guard.ps1	DLT.T4e7.GhostTextEndpointGuard	27
 run_hover_signature_guard.ps1	DLT.T4e7.HoverSignatureGuard	12
 run_indexjob_tests.ps1	DLT.T4e7.IndexjobTests	4
 run_lint_line_too_long.ps1	DLT.T4e7.LintLineTooLong	9
-run_lint_tree_compile_shadow.ps1	DLT.T4e7.LintTreeCompileShadow	13
+run_lint_tree_compile_shadow.ps1	DLT.T4e7.LintTreeCompileShadow	13	DELETED 1.70 TESTCONVBA (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 13)
 run_lintfix_compilegate.ps1	DLT.T4e7.LintfixCompilegate	18
 run_members.ps1	DLT.T4e7.Members	8
 run_menu_tree_tests.ps1	DLT.T4e7.MenuTreeTests	8

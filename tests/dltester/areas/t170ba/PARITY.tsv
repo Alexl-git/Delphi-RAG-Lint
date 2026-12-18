@@ -1,0 +1,66 @@
+autotest__run_lsp_context_isolation_guard	SETUP: three fixture indexes built	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	PC: OnlyInA (own project) answers	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	PC: LibOnly (Win64 library) answers	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	ISO: OnlyInB (project B) does NOT answer	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	ISO: hover footer names A.dproj -- Win64	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	ISO: draglint/context {project A.dproj, Win64, Debug, source dproj, notice ""}	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	ISO: no notice for a fully known context	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	PC: LibOnly (library) answers	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	UNK: OnlyInA (project A) does NOT answer	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	UNK: showMessage names the unknown project, once	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	UNK: footer "context: none -- Win64 [default]"	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	UNO: OnlyInA (project A) does NOT answer	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	UNO: with-statement finding labelled "drag-lint (unowned)"	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	PC: OwnL (its own unit) answers	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	LNX: LibOnly (Win64 library) does NOT answer	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	LNX: showMessage refuses the Linux64 library	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	LNX: footer "context: L.dpr -- Linux64"	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	LNX: draglint/context source dlcontext, notice set	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	CLI: setContext answers without error	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	CLI: draglint/context after setContext = B.dproj / Win64 / Release / client	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	CLI: footer follows setContext	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	CLI: initializationOptions.project = a .dlcontext.json -> its project + platform	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	CLI: the IDE's settingsFile (.delphilsp.json) names A.dproj, client	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	CLI: didChangeConfiguration section dragLint -> A.dproj, client	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_context_isolation_guard	CLI: executeCommandProvider advertises draglint.setContext	TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	SETUP: fixture indexes built	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	MEMB: project = the .dproj that lists it	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	MEMB: platform = its marker, source dproj	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	MEMB: neither "no project" nor "no platform"	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	NEAR+STOP: no project for a unit no project in the repository lists	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	PC: DB membership owner App.dproj, Win32	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	DPLAT <*>: platform <*>, no notice about it	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	DPR: the .dpr's own .dlcontext.json names the platform	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	DPR: the .dpr's sibling .dproj names the platform	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	DPR: a bare .dpr keeps its project and says what to do, at info level	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	WT: src\report finds src\cli\Tool.dproj, Win64	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	MANY: the first in order is used	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	MANY: an info message says which, and names the other	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	MANY: not in the per-file notice (a shared unit is normal)	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	UNK: the platform message once per folder, not per file (3 files, 2 folders)	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	UNK: the project message once per folder	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	UNK: info level (type 3)	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	UNK: the platform message says what to do	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	UNK: the project message says what to do	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	UNK: the status notice is marked level=info	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	PC: the second file still has its notice text	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	CLI: dragLint.platform -> that platform, no platform notice	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	CLI: dragLint.project -> that project, source client	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_file_context_guard	CLI: a set project beats the source search	TDLT170baLspFileContextGuardTest.T1LspFileContextCheck	exe	check-for-check
+autotest__run_lsp_context_reindex_guard	SETUP: fixture indexes built	TDLT170baLspContextReindexGuardTest.T1LspContextReindexCheck	exe	check-for-check
+autotest__run_lsp_context_reindex_guard	SAFETY: the marked DB is a fixture under the work dir	TDLT170baLspContextReindexGuardTest.T1LspContextReindexCheck	exe	check-for-check
+autotest__run_lsp_context_reindex_guard	PC: hover answers	TDLT170baLspContextReindexGuardTest.T1LspContextReindexCheck	exe	check-for-check
+autotest__run_lsp_context_reindex_guard	PC: no re-index run	TDLT170baLspContextReindexGuardTest.T1LspContextReindexCheck	exe	check-for-check
+autotest__run_lsp_context_reindex_guard	PC: no re-index notice	TDLT170baLspContextReindexGuardTest.T1LspContextReindexCheck	exe	check-for-check
+autotest__run_lsp_context_reindex_guard	OK: exactly one run	TDLT170baLspContextReindexGuardTest.T1LspContextReindexCheck	exe	check-for-check
+autotest__run_lsp_context_reindex_guard	OK: run is index --project A.dproj --db A.sqlite	TDLT170baLspContextReindexGuardTest.T1LspContextReindexCheck	exe	check-for-check
+autotest__run_lsp_context_reindex_guard	OK: showMessage "re-index in progress" exactly once	TDLT170baLspContextReindexGuardTest.T1LspContextReindexCheck	exe	check-for-check
+autotest__run_lsp_context_reindex_guard	OK: answers continue while it runs	TDLT170baLspContextReindexGuardTest.T1LspContextReindexCheck	exe	check-for-check
+autotest__run_lsp_context_reindex_guard	OK: footer says in progress while it runs	TDLT170baLspContextReindexGuardTest.T1LspContextReindexCheck	exe	check-for-check
+autotest__run_lsp_context_reindex_guard	OK: footer clean after it finished	TDLT170baLspContextReindexGuardTest.T1LspContextReindexCheck	exe	check-for-check
+autotest__run_lsp_context_reindex_guard	OK: draglint/context notice went from in-progress to ""	TDLT170baLspContextReindexGuardTest.T1LspContextReindexCheck	exe	check-for-check
+autotest__run_lsp_context_reindex_guard	OK: diagnostics republished after the run	TDLT170baLspContextReindexGuardTest.T1LspContextReindexCheck	exe	check-for-check
+autotest__run_lsp_context_reindex_guard	FAIL: exactly one run for three hovers	TDLT170baLspContextReindexGuardTest.T1LspContextReindexCheck	exe	check-for-check
+autotest__run_lsp_context_reindex_guard	FAIL: showMessage names the failure and exit 3	TDLT170baLspContextReindexGuardTest.T1LspContextReindexCheck	exe	check-for-check
+autotest__run_lsp_context_reindex_guard	FAIL: footer carries the failure	TDLT170baLspContextReindexGuardTest.T1LspContextReindexCheck	exe	check-for-check
+autotest__run_lsp_context_reindex_guard	FAIL: answers continue	TDLT170baLspContextReindexGuardTest.T1LspContextReindexCheck	exe	check-for-check
