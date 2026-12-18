@@ -1504,7 +1504,7 @@
     "version": "1.68.3-alpha"
   },
   "features/v170-sonar-crypto.md": {
-    "hash": "8b0d1b064f2d7bb671285095a776b2ca4c9b3a685f651403d2bd946cd3ac80b6",
+    "hash": "81956083511e438942d27bdd58e1c721914e7743c5a1aa5bc6351554c46a6840",
     "version": "1.70.0-alpha"
   },
   "features/verify-before-write.md": {

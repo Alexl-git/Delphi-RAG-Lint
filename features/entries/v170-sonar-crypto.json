@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "1.70.0-alpha",
   "summary": "Five Sonar parity rules: weak-hash (OFF), seeded-csprng, crypto-key-too-short, predictable-cipher-iv, web-route-any-method",
-  "intro": "Read this for the SonarQube crypto and web rules of version 1.70: MD5 / SHA-1 anywhere, a random generator seeded with a constant, DSA / DH / curve / symmetric keys that are too short, an IV from Random or the key, and web routes that accept every HTTP method.",
+  "intro": "Read this for the SonarQube crypto and web rules of version 1.70: MD5 / SHA-1 anywhere, a random generator seeded with a constant (a literal or a same-unit const), DSA / DH / curve / symmetric keys that are too short (also a size held in a const), an IV from Random or the key, and web routes that accept every HTTP method (also a WebBroker action item in a .dfm without MethodType).",
   "wikiPage": "v170-sonar-crypto",
   "surfaces": [
     {

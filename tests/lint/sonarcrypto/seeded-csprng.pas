@@ -6,6 +6,11 @@ interface
 
 implementation
 
+const
+  FIXED_SEED = 12345;
+  SEED_TEXT = 'constant seed';
+  SEED_EXPR = 3 * 7;
+
 procedure Seed(lRng: TRandomStream; lGen: TSecureRandom; const pEntropy: TBytes; pSeed: Int64);
 begin
   RAND_seed(PAnsiChar('0123456789abcdef'), 16);  {FIRE}
@@ -18,6 +23,13 @@ begin
   RandomSeed;
   lRng.Seed := pSeed;
   lGen.SetSeed(pSeed);
+  lRng.Seed := FIXED_SEED;  {FIRE}
+  lGen.SetSeed(FIXED_SEED);  {FIRE}
+  RandomSeed(SEED_TEXT, 13);  {FIRE}
+  RAND_seed(PAnsiChar(SEED_TEXT), 13);  {FIRE}
+  lGen.SetSeed(SEED_EXPR);
+  lGen.SetSeed(BUFFER_SIZE_UNKNOWN);
+  lRng.Seed := Length(pEntropy);
   lRng.Randomize;
 end;
 

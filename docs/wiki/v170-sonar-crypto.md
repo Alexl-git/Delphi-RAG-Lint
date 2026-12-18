@@ -33,14 +33,17 @@ duplicate-file test is a legitimate MD5 use. Turn it on for a security review:
 first argument is a string literal (also through a `PAnsiChar('..')` cast); `X.Seed := <literal>`
 (LockBox `TRandomStream`); `X.SetSeed(<literal>)` / `Seed` / `AddSeed` / `Reseed`. A buffer
 variable, a seed parameter and the argument-less `RandomSeed` stay silent. A seed held in a
-`const` is not recognised (the rule reads one statement).
+`const` of the same unit (`const FIXED_SEED = 12345;` ... `lRng.Seed := FIXED_SEED`, or a string const) is
+resolved through the predicate `#value-match?` (1.70 DFMROUTE); a const that is not one literal
+(`3 * 7`) and a const of another unit stay silent.
 
 **crypto-key-too-short** -- OpenSSL `DSA_generate_parameters(_ex)`, `DH_generate_parameters(_ex)`,
 `EVP_PKEY_CTX_set_dsa_paramgen_bits`, `EVP_PKEY_CTX_set_dh_paramgen_prime_len` with a literal
-size below 2048; an OpenSSL curve NID below 224 bits (`NID_secp160r1`, `NID_X9_62_prime192v1`,
+size below 2048 (also a size held in a same-unit `const`); an OpenSSL curve NID below 224 bits (`NID_secp160r1`, `NID_X9_62_prime192v1`,
 `NID_secp192k1`, `NID_sect163k1`, brainpool 160 / 192 ..), or such a curve by name through
 `OBJ_txt2nid` / `OBJ_sn2nid` / `EC_curve_nist2nid` (`'P-192'`); DCPcrypt
-`Cipher.Init(Key, Bits, IV)` with a literal size below 128. A size in a variable stays silent.
+`Cipher.Init(Key, Bits, IV)` with a literal size below 128 (also a same-unit `const`). A size in a variable,
+parameter or another unit's const stays silent.
 
 **predictable-cipher-iv** -- an IV array element assigned from `Random` / `RandomRange`
 (`lIV[I] := Random(256)`; the variable is recognised by name: IV, lIV, FIV, IVec, InitVector,
@@ -49,8 +52,12 @@ Nonce ..); the key as the IV: `Cipher.Init(Key, Bits, @Key)`, `Cipher.SetIV(Key)
 
 **web-route-any-method** -- WebBroker `Action.MethodType := mtAny`; Horse
 `THorse.All('/path', ..)` / `App.All('/path', ..)` (the first argument must be a route string).
-Not covered: a WebBroker action item in a `.dfm` that has no `MethodType` line (mtAny is the
-default and is not streamed); the rule reads `.pas` only.
+Since 1.70 DFMROUTE the rule also reads the unit's form file: an action item of a WebBroker module's
+`Actions` collection (it has a `PathInfo` or `OnAction`) with no `MethodType` line accepts every HTTP
+method (mtAny is the default and is not streamed); it is reported at its `item` line in the .dfm. A
+disabled item (`Enabled = False`), an item with `MethodType = mtGet` / `mtPost` and any collection that is
+not a route list stay silent. A form file saved in binary form is not read. This part is a form-file
+checker (no `.scm`), so `--rules-dir` does not change it.
 
 ## Measured
 
@@ -62,6 +69,11 @@ default and is not streamed); the rule reads `.pas` only.
 | drag-lint (DL itself) | 12 | 0 | 0 | 0 | 0 |
 | ORM3 CLIENT (Micronite2027) | 0 | 0 | 0 | 0 | 0 |
 | ORM3 SERVER (MicroniteMW1Service) | 0 | 0 | 0 | 0 | 0 |
+
+1.70 DFMROUTE (const resolution + form-file routes), same rules on copies of the drag-lint and Micronite (M2022)
+indexes: seeded-csprng 0 -> 1 on drag-lint (`Opts.Seed := VERIFY_DEFAULT_SEED` in erify-index: a
+deliberately reproducible sample seed, not a secret -- a false positive of the existing `Seed` property
+pattern, now also reached through a const), crypto-key-too-short 0, web-route-any-method 0; Micronite 0 / 0 / 0.
 
 All 12 `weak-hash` findings in drag-lint are fingerprints, not security: cache keys, define-profile
 stamps, a GUID derived from a name, a context-file digest (THashSHA1 / THashMD5). 12 of 12 are

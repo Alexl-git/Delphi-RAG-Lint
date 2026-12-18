@@ -1196,12 +1196,12 @@ end;
   rule to every match of the pattern. Keep it in step with EvalPredicate: a predicate added there
   and missing here makes the rules that use it fail to load (loud), never the reverse (silent). }
 const
-  KNOWN_PREDICATES: array[0..23] of string = (
+  KNOWN_PREDICATES: array[0..24] of string = (
     'eq?', 'not-eq?', 'match?', 'not-match?', 'any-of?', 'not-any-of?', 'in?', 'not-in?',
     'parent?', 'not-parent?', 'reset-in-loop?', 'not-reset-in-loop?', 'declared-numeric?',
     'not-declared-numeric?', 'in-virtual-method?', 'not-in-virtual-method?', 'declared-type?',
     'not-declared-type?', 'oracle-via?', 'not-oracle-via?', 'not-metaclass-receiver?', 'enclosing-class-descends?',
-    'not-enclosing-class-descends?', 'not-declared-var?');
+    'not-enclosing-class-descends?', 'not-declared-var?', 'value-match?');
 
 { The first predicate name in AQuery that is not in KNOWN_PREDICATES, or '' when all are known.
   A predicate's name is the string step that opens it (after a Done step, or at the start). }
@@ -2374,6 +2374,65 @@ begin
   end;
 end;
 
+{ Appends to AValues the value text of every `declConst` named AName at or below ANode, '' for a const whose
+  value is not one single expression. A const holds no declConst of its own, so the walk does not enter one. }
+procedure CollectConstValues(const ANode: TTSNode; const ASource: TBytes; const AName: string; AValues: TList<string>);
+begin
+  if ANode.NodeType = 'declConst' then
+  begin
+    var Nm: TTSNode:= ANode.ChildByField('name');
+    if Nm.IsNull or not SameText(NodeText(Nm, ASource), AName) then Exit;
+    var Dv: TTSNode:= ANode.ChildByField('defaultValue');
+    var Txt: string:= if Dv.IsNull then '' else Trim(NodeText(Dv, ASource));
+    if StartsStr('=', Txt) then Txt:= Trim(Copy(Txt, 2, MaxInt));
+    AValues.Add(Txt);
+    Exit;
+  end;
+  for var Kid: TTSNode in NamedChildrenOf(ANode) do
+    CollectConstValues(Kid, ASource, AName, AValues);
+end;
+
+{ (#value-match? @cap "regex") -- 1.70 DFMROUTE. Passes when the VALUE at @cap matches the regex: a literal's own
+  text, or -- for an identifier -- the value of the constant of that name the same file declares (any `const`
+  section, any depth). When the file declares the name more than once, every declaration must match. An
+  identifier that names no const of this file (a variable, parameter, field, another unit's const) and any
+  other node kind fail, so a rule using it stays silent on what it cannot read. Written for the Sonar
+  crypto rules: `const KEY_BITS = 512; ... DH_generate_parameters_ex(pDh, KEY_BITS, ..)`. Put it LAST in a
+  pattern: it walks the tree. Malformed arguments pass, like every predicate here. }
+function EvalValueMatch(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>): Boolean;
+const
+  OP_CAPTURE_RX = 3; // the operator + one capture + the regex
+  CAP_ARG       = 1;
+  RX_ARG        = 2;
+begin
+  if (Length(AArgs) <> OP_CAPTURE_RX) or not AArgs[CAP_ARG].IsCapture or AArgs[RX_ARG].IsCapture then Exit(True);
+  Result:= False;
+  var Node: TTSNode:= ResolveCaptureNode(AMatch, AArgs[CAP_ARG].CaptureIndex);
+  if Node.IsNull then Exit;
+  var Values: TList<string>:= TList<string>.Create;
+  try
+    if Node.NodeType = 'identifier' then
+    begin
+      var Root: TTSNode:= Node;
+      while not Root.Parent.IsNull do
+        Root:= Root.Parent;
+      CollectConstValues(Root, ASource, NodeText(Node, ASource), Values);
+    end
+    else if (Node.NodeType = 'literalNumber') or (Node.NodeType = 'literalString') then
+      Values.Add(NodeText(Node, ASource));
+    if Values.Count = 0 then Exit;
+    try
+      for var V: string in Values do
+        if not TRegEx.IsMatch(V, AArgs[RX_ARG].StringValue) then Exit;
+      Result:= True;
+    except  // dl:ok bare-except@79dc -- REVIEWED 2026-12-18 DFMROUTE: a malformed rule regex answers no match, never aborts the scan (same as match?)
+      Result:= False;
+    end;
+  finally
+    Values.Free;
+  end;
+end;
+
 function EvalOracleVia(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;
   ACache: TDeclScopeCache; ANegate: Boolean): Boolean;
 const
@@ -2503,7 +2562,7 @@ begin
 end;
 
 // Evaluate one predicate. Returns True if it passes.
-function EvalPredicate(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;  // dl:ok too-many-exit-points@f52c, cyclomatic-complexity@aff4, cognitive-complexity@9004 -- REVIEWED 2026-11-21 SLZ-S05: measured 84 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +2 predicates (not-declared-type?, not-declared-var?); still one exit per predicate
+function EvalPredicate(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;  // dl:ok too-many-exit-points@2453, cyclomatic-complexity@38af, cognitive-complexity@362f -- REVIEWED 2026-11-21 SLZ-S05: measured 84 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +2 predicates (not-declared-type?, not-declared-var?); still one exit per predicate; REVIEWED 2026-12-18 DFMROUTE: +1 predicate (value-match?), measured 27 exits / 60 / 87, one guard-free dispatch line, the work is in EvalValueMatch
   ACache: TDeclScopeCache): Boolean;
 const
   { #in? / #not-in? argument positions: (#in? @cap "nodeType" ["nameRegex"]) }
@@ -2619,6 +2678,8 @@ begin
     Exit(EvalNotMetaclassReceiver(AMatch, ASource, AArgs, ACache));
   if Op = 'not-declared-var?' then
     Exit(EvalNotDeclaredVar(AMatch, ASource, AArgs, ACache));
+  if Op = 'value-match?' then
+    Exit(EvalValueMatch(AMatch, ASource, AArgs));
   if (Op = 'enclosing-class-descends?') or (Op = 'not-enclosing-class-descends?') then
     Exit(EvalEnclosingDescends(AMatch, ASource, AArgs, ACache, Op = 'not-enclosing-class-descends?'));
 

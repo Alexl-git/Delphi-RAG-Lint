@@ -6,6 +6,13 @@ interface
 
 implementation
 
+const
+  DH_BITS_WEAK = 512;
+  DH_BITS_OK = 3072;
+  CIPHER_BITS_WEAK = 64;
+  CIPHER_BITS_OK = 256;
+  DH_BITS_EXPR = 256 * 2;
+
 procedure Keys(lCipher: TDCP_blockcipher; pDsa: PDSA; pDh: PDH; pCtx: PEVP_PKEY_CTX; const pKey: TBytes; pBits: Integer);
 var
   lEc: PEC_KEY;
@@ -25,6 +32,12 @@ begin
   lEc := EC_KEY_new_by_curve_name(OBJ_txt2nid('secp384r1'));
   lCipher.Init(pKey[0], 256, nil);
   lCipher.Init(pKey[0], pBits, nil);
+  DH_generate_parameters_ex(pDh, DH_BITS_WEAK, DH_GENERATOR_2, nil);  {FIRE}
+  lCipher.Init(pKey[0], CIPHER_BITS_WEAK, nil);  {FIRE}
+  DH_generate_parameters_ex(pDh, DH_BITS_OK, DH_GENERATOR_2, nil);
+  lCipher.Init(pKey[0], CIPHER_BITS_OK, nil);
+  DH_generate_parameters_ex(pDh, DH_BITS_EXPR, DH_GENERATOR_2, nil);
+  DH_generate_parameters_ex(pDh, DH_BITS_OTHER_UNIT, DH_GENERATOR_2, nil);
 end;
 
 end.

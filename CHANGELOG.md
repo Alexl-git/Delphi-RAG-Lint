@@ -32,6 +32,8 @@ breaking changes** until v2.0.
 - Indexing with a library, the dispatch stage and the rule-cache warm-up are about twice as fast everywhere: the hot point lookups step SQLite directly instead of through a dataset, and by-name library lookups filter symbol kinds in the database.
 
 ### Lint rules
+- web-route-any-method now also reads the form file of a unit: a WebBroker action item (`PathInfo` / `OnAction`) with no `MethodType` line accepts every HTTP method (mtAny is the default and is not streamed) and is reported at its `item` line in the .dfm. A disabled item stays silent.
+- seeded-csprng and crypto-key-too-short resolve a seed or key size held in a `const` of the same unit (`const KEY_BITS = 512; DH_generate_parameters_ex(pDh, KEY_BITS, ..)`). New .scm predicate `#value-match? @cap "regex"`.
 - taint rules: a value stored in a field of a library class (`TJSONString`, `TDictionary`) no longer reaches every routine that reads another object of that class.
 - form-object-without-field: `TOvcTabPage`, `TcxGridTableRowLayoutItem` / `Group`, `TcxGridInplaceEditFormLayoutItem` and `TcxGridInplaceEditFormGroup` are exempt (generated objects without a field).
 - `lint-all --write-baseline` records a circular-uses finding for every unit of the cycle, so the "new only" view no longer shows an old cycle as new. Write the baseline again once.
