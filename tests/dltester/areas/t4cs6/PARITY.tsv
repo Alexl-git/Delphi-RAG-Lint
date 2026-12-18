@@ -1,0 +1,15 @@
+autotest__run_v152_Q15REN	help lists stop-now	TDLT4cs6Q15renTest.T4cs6Q15_Check	exe	check-for-check
+autotest__run_v152_Q15REN	help does not list shutdown as a verb	TDLT4cs6Q15renTest.T4cs6Q15_Check	exe	check-for-check
+autotest__run_v152_Q15REN	stop-now --dry-run exits 0	TDLT4cs6Q15renTest.T4cs6Q15_Check	exe	check-for-check
+autotest__run_v152_Q15REN	shutdown --dry-run (alias) exits 0	TDLT4cs6Q15renTest.T4cs6Q15_Check	exe	check-for-check
+autotest__run_v152_Q15REN	neither says unknown command	TDLT4cs6Q15renTest.T4cs6Q15_Check	exe	check-for-check
+autotest__run_v152_Q15REN	stop-now --help is the verb help	TDLT4cs6Q15renTest.T4cs6Q15_Check	exe	check-for-check
+autotest__run_v152_Q15REN	<*> uses stop-now	TDLT4cs6Q15renTest.T4cs6Q15_Check	exe	check-for-check
+autotest__run_v152_Q15REN	<*> no longer calls shutdown verb	TDLT4cs6Q15renTest.T4cs6Q15_Check	exe	check-for-check
+autotest__run_v152_USESAUD_parity	V the fixture index was built	TDLT4cs6UsesaudParityTest.T4cs6Usesaud_Check	exe	check-for-check
+autotest__run_v152_USESAUD_parity	control: the rule flags PaC (exports nothing PaHost names)	TDLT4cs6UsesaudParityTest.T4cs6Usesaud_Check	exe	check-for-check
+autotest__run_v152_USESAUD_parity	control: neither side flags PaA (PaHost names TPaA)	TDLT4cs6UsesaudParityTest.T4cs6Usesaud_Check	exe	check-for-check
+autotest__run_v152_USESAUD_parity	verb flags PaC	TDLT4cs6UsesaudParityTest.T4cs6Usesaud_Check	exe	check-for-check
+autotest__run_v152_USESAUD_parity	verb flags PaB (only a MEMBER named Format; unbound Format call must not credit it)	TDLT4cs6UsesaudParityTest.T4cs6Usesaud_Check	exe	check-for-check
+autotest__run_v152_USESAUD_parity	verb and rule agree on the fixture	TDLT4cs6UsesaudParityTest.T4cs6Usesaud_Check	exe	check-for-check
+autotest__run_v152_USESAUD_parity	{0}: the verb misses none of the rule's project-unit findings	TDLT4cs6UsesaudParityTest.T4cs6Usesaud_Check	exe	skip-arm

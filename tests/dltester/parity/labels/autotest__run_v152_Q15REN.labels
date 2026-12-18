@@ -1,0 +1,8 @@
+help lists stop-now	static+runtime	1	
+help does not list shutdown as a verb	static+runtime	1	
+stop-now --dry-run exits 0	static+runtime	1	
+shutdown --dry-run (alias) exits 0	static+runtime	1	
+neither says unknown command	static+runtime	1	
+stop-now --help is the verb help	static+runtime	1	
+<*> uses stop-now	static+runtime	2	
+<*> no longer calls shutdown verb	static+runtime	2	
