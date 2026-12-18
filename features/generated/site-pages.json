@@ -1048,7 +1048,7 @@
     "version": "1.66.0-alpha"
   },
   "features/run-lint-all-full-report.md": {
-    "hash": "7d2fc83bcfdba78437922b684daa558c8aeeff2a740001dd20c9bab52cabd526",
+    "hash": "a8be04cdac671668e07662e6d024fb50717c77af1c67c3d29c830821873221e6",
     "version": "1.70.0-alpha"
   },
   "features/safe-delete.md": {

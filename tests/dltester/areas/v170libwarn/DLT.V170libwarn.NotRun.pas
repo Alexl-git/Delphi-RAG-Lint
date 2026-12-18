@@ -38,8 +38,8 @@ type
     /// <summary>Positive control: with --library-db the rule finds the data module's reach into the form, and no
     /// library-rules-not-run row is written.</summary>
     [Test] procedure WithLibraryFindsAndSaysNothing;
-    /// <summary>--library-db none --json: the note row names datamodule-form-global "degraded" and
-    /// ancestor-not-in-project "not-run"; no datamodule-form-global finding.</summary>
+    /// <summary>No library (isolated engine) --json: the note row names datamodule-form-global "degraded" and
+    /// ancestor-not-in-project "not-run"; no datamodule-form-global finding. --library-db none writes no row.</summary>
     [Test] procedure NoLibraryJsonRowNamesTheRules;
     /// <summary>--library-db none (text): the note line and the summary suffix say it.</summary>
     [Test] procedure NoLibraryTextSaysIt;
@@ -151,12 +151,12 @@ begin
   FWithLib := FFx.Run(['lint-all', '--db', FFx.Db, '--library-db', Lib, '--json']).Out;
   FNoneJson:= FFx.Run(['lint-all', '--db', FFx.Db, '--library-db', NO_LIB, '--json']).Out;
   FNoneText:= FFx.Run(['lint-all', '--db', FFx.Db, '--library-db', NO_LIB]).Out;
-  FRuleJson:= FFx.Run(['lint-all', '--db', FFx.Db, '--library-db', NO_LIB, '--rule', RULE, '--json']).Out;
   { the CFGISOLATE question: an isolated engine copy, Delphi 13 pinned, no library section }
   var Iso: string:= TT4.PrivateEngine(FFx, 'iso');
   FFx.Put('iso\drag-lint.json', '{ "isolated": true, "settings": { "studio": "37.0", "maxJobs": 1 }, ' +
     '"indexes": { "outDir": "' + FFx.P('iso').Replace('\', '\\') + '", "sections": [] } }');
   FDefault:= TT4.OutOf(Iso, FFx.P('proj'), ['lint-all', '--db', FFx.Db, '--json']);
+  FRuleJson:= TT4.OutOf(Iso, FFx.P('proj'), ['lint-all', '--db', FFx.Db, '--rule', RULE, '--json']);
 end;
 
 procedure TDLV170LibWarnTest.TearDownFixture;
@@ -172,10 +172,12 @@ end;
 
 procedure TDLV170LibWarnTest.NoLibraryJsonRowNamesTheRules;
 begin
-  Assert.AreEqual(0, RowCount(FNoneJson, RULE), 'without the library the form is unknown');
-  Assert.AreEqual(1, RowCount(FNoneJson, ROW), 'one note row');
-  Assert.AreEqual('degraded', StatusOf(FNoneJson, RULE));
-  Assert.AreEqual('not-run', StatusOf(FNoneJson, GATED));
+  Assert.AreEqual(0, RowCount(FDefault, RULE), 'without the library the form is unknown');
+  Assert.AreEqual(1, RowCount(FDefault, ROW), 'one note row');
+  Assert.AreEqual('degraded', StatusOf(FDefault, RULE));
+  Assert.AreEqual('not-run', StatusOf(FDefault, GATED));
+  Assert.AreEqual(0, RowCount(FNoneJson, ROW), '--library-db none declares no library: the document stays as it was');
+  Assert.AreEqual(0, RowCount(FNoneJson, RULE));
 end;
 
 procedure TDLV170LibWarnTest.NoLibraryTextSaysIt;

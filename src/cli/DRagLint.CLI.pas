@@ -23585,6 +23585,7 @@ begin
     the exit code is unchanged (a note row is not a finding). }
   var LibNotRun: TLibraryRulesNotRun:= LibraryRulesNotRun(AArgs, Cfg, (if LibStore = nil then '' else LibDb)); { a stale-schema library is not opened }
   if not LibNotRun.IsEmpty then EmitNoteLine(AArgs, LibNotRun.NoteLine); { under --json the note row says it }
+  var LibDeclined: Boolean:= (Length(AArgs.LibraryDbs) > 0) and SameText(AArgs.LibraryDbs[0], 'none');
   { Used-unit resolvability (used-unit-not-resolvable) }
   LintPhase('used-unit-resolvable');
   if LintRuleWants(Nr, ['used-unit-not-resolvable']) then
@@ -23899,7 +23900,9 @@ begin
                  NOT AArgs.DbPath. See OpenExtraStoresExcept. }
     nil, nil, MarkerUnion, OwnFilter,
     AArgs.ChangedSince, { the review-marker-* hints are narrowed to it too (v159 LINTCLI) }
-    function: TJSONObject begin Result:= LibNotRun.JsonRow; end { 1.70 LIBWARN: asked only on the --json path, which owns the row }
+    { 1.70 LIBWARN: asked only on the --json path, which owns the row. --library-db none declares "no library" and
+      keeps the JSON document as it was (the warning line is silenced the same way); the text note still says it. }
+    function: TJSONObject begin Result:= if LibDeclined then nil else LibNotRun.JsonRow; end
   );
   if MarkerUnion <> nil then
     EmitNoteLine(AArgs, Format('lint-all: --shared-db: %d marker(s) judged across %d DB(s), %d left unjudged ' +
