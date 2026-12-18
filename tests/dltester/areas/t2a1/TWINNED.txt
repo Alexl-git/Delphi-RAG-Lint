@@ -15,6 +15,15 @@ run_ansi_identifier_stored.ps1 -> DLT.T2a1.AnsiIdentifierStored
 run_apply_batch_gaps.ps1 -> DLT.T2a1.ApplyBatchGaps
 run_arch_diagram.ps1 -> DLT.T2a1.ArchDiagram
 run_argwrite_source_drift_guard.ps1 -> DLT.T2a1.ArgwriteSourceDriftGuard
+run_allow_two_markers.ps1 -> DLT.T2a1.AllowTwoMarkers
+run_ancestor_not_in_project.ps1 -> DLT.T2a1.AncestorNotInProject
+run_ancestors_alias_target_name.ps1 -> DLT.T2a1.AncestorsAliasTargetName
+run_ancestry_routine_local.ps1 -> DLT.T2a1.AncestryRoutineLocal
+run_anon_method_rhs_write_ref.ps1	TWINNED	TDLT2a1AnonMethodRhsWriteRefTest DELETED 1.70 TESTCONVU (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 4)
+run_ansi_identifier_stored.ps1	TWINNED	TDLT2a1AnsiIdentifierStoredTest DELETED 1.70 TESTCONVU (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 5)
+run_apply_batch_gaps.ps1	TWINNED	TDLT2a1ApplyBatchGapsTest DELETED 1.70 TESTCONVU (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 19 of 24)
+run_arch_diagram.ps1	TWINNED	TDLT2a1ArchDiagramTest DELETED 1.70 TESTCONVU (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 35 of 35)
+run_argwrite_source_drift_guard.ps1	TWINNED	TDLT2a1ArgwriteSourceDriftGuardTest DELETED 1.70 TESTCONVU (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 4)
 run_ask_no_graphviz.ps1 -> DLT.T2a1.AskNoGraphviz
 run_autodoc_all_labels_covers_renderer.ps1 -> DLT.T2a1.AutodocAllLabelsCoversRenderer
 

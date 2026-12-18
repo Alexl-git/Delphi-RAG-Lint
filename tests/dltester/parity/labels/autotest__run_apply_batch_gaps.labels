@@ -1,0 +1,24 @@
+V the fixture index was built	static+runtime	1	
+C1 info --json: capabilities.batch_progress is JSON true	static+runtime	1	
+P1 POSITIVE CONTROL an indexed unit converts (exit 0, ok, edits > 0)	static+runtime	1	
+G2a single dry run: an unindexed unit is REFUSED (exit 1, ok=false, refused=true)	static+runtime	1	
+G2b the reason names the index precondition	static+runtime	1	
+G2c a refused unit plans nothing (edits_count 0)	static+runtime	1	
+G2d batch: exit 1, ok=false, ok 1 / refused 1 / failed 0	static+runtime	1	
+G2e batch units[1] is the same refusal as the single run	static+runtime	1	
+P2 POSITIVE CONTROL batch units[0] (indexed) still converts	static+runtime	1	
+G3a single apply/1 carries exit_code = the process exit code (0 and 1)	static+runtime	1	
+G3b batch units[i].exit_code: 0 for the ok unit, 1 for the refusal	static+runtime	1	
+G1a without --progress: no progress line on stderr	static+runtime	1	
+G1b --progress: exactly one stderr line per unit (2)	static+runtime	1	
+G1c lines name verb, unit_done 1..N, units N, unit path in --unit order	static+runtime	1	
+G1d lines carry ok / refused / exit_code per unit	static+runtime	1	
+G1e stdout is byte-identical with and without --progress (exit identical)	static+runtime	1	
+G1f --progress never writes a progress line to stdout	static+runtime	1	
+CL6a bad castlib batch: exit 6, apply-batch/1 with 2 units each exit_code 6 naming the castlib	static+runtime	1	
+CL6b bad castlib --apply: both units (.pas and .dfm) byte-identical, no backups	static+runtime	1	
+CL6c bad castlib single --unit: exit 6, bare apply/1 exit_code 6, unit untouched	static+runtime	1	
+CL6d POSITIVE CONTROL a valid castlib batch still plans (units[0] ok, edits > 0, exit != 6)	static+runtime	1	
+G2f batch --apply: exit 1, refused_count 1	static+runtime	1	
+G2g LooseForm.pas is byte-identical (refused, nothing written)	static+runtime	1	
+P3 POSITIVE CONTROL MixForm.pas WAS written	static+runtime	1	

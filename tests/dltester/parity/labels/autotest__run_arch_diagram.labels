@@ -1,0 +1,37 @@
+exit-0	static+runtime	1	
+file-written	static+runtime	1	
+is-html-with-svg	static+runtime	1	
+self-contained	static+runtime	1	
+control:scan-can-fail	static+runtime	1	
+model-embedded	static+runtime	1	
+schema	static+runtime	1	
+counts	static+runtime	1	
+layer:foundation-is-0	static+runtime	1	
+layer:data-above-core	static+runtime	1	
+layer:ui-above-data	static+runtime	1	
+layer:rd-above-core	static+runtime	1	
+tangle:one-layer	static+runtime	1	
+edge:data->core-forward-2	static+runtime	1	
+edge:core->data-back-1	static+runtime	1	
+evidence:pair-has-file-and-line	static+runtime	1	
+tangle:three-tangle-edges	static+runtime	1	
+implied:ui->core-via-data	static+runtime	1	
+implied:direct-steps-stay	static+runtime	1	
+implied:faint-in-drawing	static+runtime	1	
+keys:graph-edge-shape	static+runtime	1	
+external:counted-not-drawn	static+runtime	1	
+escape:amp-in-text	static+runtime	1	
+escape:no-raw-amp-in-svg	static+runtime	1	
+drawing:one-box-per-zone	static+runtime	1	
+drawing:back-edge-marked	static+runtime	1	
+drawing:bottom-layer-lowest	static+runtime	1	
+panel:folder-lists-units	static+runtime	1	
+panel:arrow-lists-uses-line	static+runtime	1	
+panel:others-dimmed	static+runtime	1	
+deterministic:same-bytes	static+runtime	1	
+json:same-model-as-page	static+runtime	1	
+missing-db:exit-2	static+runtime	1	
+missing-db:not-created	static+runtime	1	
+control:graph-dot-unchanged	static+runtime	1	
+no-exception	static	1	SKIP-ARM not printed in the seed run
+ran-all-checks	static	1	SKIP-ARM not printed in the seed run

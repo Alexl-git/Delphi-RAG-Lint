@@ -1,0 +1,6 @@
+ENGINE: <*> exits 0	static+runtime	3	
+THE PIN: MutateRow's Writes: line names FRows	static+runtime	1	
+THE PIN: MutateRow does NOT render <para>Effect-free (proven)</para>	static+runtime	1	
+THE PIN: the retired <para>Pure</para> label is not rendered either	static+runtime	1	
+CONTROL: PureAdd DOES render <para>Effect-free (proven)</para> (gate is live, not vacuous)	static+runtime	1	
+CONTROL: PureAdd does NOT render the retired <para>Pure</para>	static+runtime	1	

@@ -1,0 +1,17 @@
+comma-first: the new unit is added on its own comma-first line	static+runtime	1	
+comma-first: no trailing-comma entry	static+runtime	1	
+comma-last control: the new unit is still added and the file changed	static+runtime	1	
+ladder: no joined long line	static+runtime	1	
+ladder: the else-if arms are still one per line	static+runtime	1	
+parens: the redundant outer pair after := is dropped	static+runtime	1	
+parens: the call parentheses are kept	static+runtime	1	
+parens: a doubled pair inside a call collapses to the call pair	static+runtime	1	
+parens: the pair after if is dropped	static+runtime	1	
+no-backup: the file was fixed	static+runtime	1	
+no-backup: no .bak written	static+runtime	1	
+no-backup control: the default still writes the .bak	static+runtime	1	
+bookmark: the // anchor survives	static+runtime	1	
+bookmark: the brace anchor survives	static+runtime	1	
+bookmark: the var-keyword-line anchor survives	static+runtime	1	
+bookmark control: dead declarations removed	static+runtime	1	
+bookmark control: a plain trailing comment is still deleted	static+runtime	1	

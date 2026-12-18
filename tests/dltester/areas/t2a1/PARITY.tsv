@@ -100,3 +100,78 @@ autotest__run_ancestry_routine_local	SANITY type_ancestors rows exist for all th
 autotest__run_ancestry_routine_local	NEG a heritage name matching only a ROUTINE-LOCAL record of another unit stays UNRESOLVED	TDLT2a1AncestryRoutineLocalTest.NegRoutineLocalStaysUnresolved	exe	check-for-check
 autotest__run_ancestry_routine_local	POS a unit-level ancestor in another unit still resolves	TDLT2a1AncestryRoutineLocalTest.PosUnitLevelAncestorResolves	exe	check-for-check
 autotest__run_ancestry_routine_local	POS a local class deriving from a local class of the SAME routine still resolves	TDLT2a1AncestryRoutineLocalTest.PosSameRoutineLocalResolves	exe	check-for-check
+autotest__run_anon_method_rhs_write_ref	control: LHost.Plain := <int> counted as 2 writes	TDLT2a1AnonMethodRhsWriteRefTest.ControlPlainTwoWrites	exe	check-for-check
+autotest__run_anon_method_rhs_write_ref	anonymous-method RHS: LHost.FeedHarvest := ... counted as a write writes=1	TDLT2a1AnonMethodRhsWriteRefTest.FeedHarvestIsAWrite	exe	check-for-check
+autotest__run_anon_method_rhs_write_ref	anonymous-method RHS: LHost.Counter := ... counted as a write writes=1	TDLT2a1AnonMethodRhsWriteRefTest.CounterIsAWrite	exe	check-for-check
+autotest__run_anon_method_rhs_write_ref	anonymous-method RHS: LHost.FeedPaths := ... counted as a write writes=1	TDLT2a1AnonMethodRhsWriteRefTest.FeedPathsIsAWrite	exe	check-for-check
+autotest__run_anon_method_rhs_write_ref	anonymous-method RHS: LHost.{0} := ... counted as a write	TDLT2a1AnonMethodRhsWriteRefTest.ControlPlainTwoWrites	exe	skip-arm
+autotest__run_ansi_identifier_stored	V the fixture index was built	TDLT2a1AnsiIdentifierStoredTest.IndexBuilt	exe	check-for-check
+autotest__run_ansi_identifier_stored	V2 POSITIVE CONTROL the ASCII symbol PlainName is stored	TDLT2a1AnsiIdentifierStoredTest.ControlPlainNameStored	exe	check-for-check
+autotest__run_ansi_identifier_stored	C16.4 Gr<o-umlaut><sharp-s>e is stored as UTF-8 of the same letters	TDLT2a1AnsiIdentifierStoredTest.GroesseStoredAsUtf8	exe	check-for-check
+autotest__run_ansi_identifier_stored	C16.4 Z<a-umlaut>hler is stored as UTF-8 of the same letters	TDLT2a1AnsiIdentifierStoredTest.ZaehlerStoredAsUtf8	exe	check-for-check
+autotest__run_ansi_identifier_stored	C16.4 no replacement character (EFBFBD) or literal ? in any stored name	TDLT2a1AnsiIdentifierStoredTest.NoReplacementCharacter	exe	check-for-check
+autotest__run_apply_batch_gaps	V the fixture index was built	TDLT2a1ApplyBatchGapsTest.V0FixtureIndexed	exe	check-for-check
+autotest__run_apply_batch_gaps	C1 info --json: capabilities.batch_progress is JSON true	TDLT2a1ApplyBatchGapsTest.C1BatchProgressCapability	exe	check-for-check
+autotest__run_apply_batch_gaps	P1 POSITIVE CONTROL an indexed unit converts (exit 0, ok, edits > 0)	TDLT2a1ApplyBatchGapsTest.P1IndexedUnitConverts	exe	check-for-check
+autotest__run_apply_batch_gaps	G2a single dry run: an unindexed unit is REFUSED (exit 1, ok=false, refused=true)	TDLT2a1ApplyBatchGapsTest.G2aSingleRefused	exe	check-for-check
+autotest__run_apply_batch_gaps	G2b the reason names the index precondition	TDLT2a1ApplyBatchGapsTest.G2bReasonNamesPrecondition	exe	check-for-check
+autotest__run_apply_batch_gaps	G2c a refused unit plans nothing (edits_count 0)	TDLT2a1ApplyBatchGapsTest.G2cRefusedPlansNothing	exe	check-for-check
+autotest__run_apply_batch_gaps	G2d batch: exit 1, ok=false, ok 1 / refused 1 / failed 0	TDLT2a1ApplyBatchGapsTest.G2dBatchCounts	exe	check-for-check
+autotest__run_apply_batch_gaps	G2e batch units[1] is the same refusal as the single run	TDLT2a1ApplyBatchGapsTest.G2eBatchUnitSameRefusal	exe	check-for-check
+autotest__run_apply_batch_gaps	P2 POSITIVE CONTROL batch units[0] (indexed) still converts	TDLT2a1ApplyBatchGapsTest.P2BatchUnitZeroConverts	exe	check-for-check
+autotest__run_apply_batch_gaps	G3a single apply/1 carries exit_code = the process exit code (0 and 1)	TDLT2a1ApplyBatchGapsTest.G3aSingleExitCode	exe	check-for-check
+autotest__run_apply_batch_gaps	G3b batch units[i].exit_code: 0 for the ok unit, 1 for the refusal	TDLT2a1ApplyBatchGapsTest.G3bBatchUnitExitCodes	exe	check-for-check
+autotest__run_apply_batch_gaps	G1a without --progress: no progress line on stderr	TDLT2a1ApplyBatchGapsTest.G1aNoProgressByDefault	exe	check-for-check
+autotest__run_apply_batch_gaps	G1b --progress: exactly one stderr line per unit (2)	TDLT2a1ApplyBatchGapsTest.G1bOneLinePerUnit	exe	check-for-check
+autotest__run_apply_batch_gaps	G1c lines name verb, unit_done 1..N, units N, unit path in --unit order	TDLT2a1ApplyBatchGapsTest.G1cLineFields	exe	check-for-check
+autotest__run_apply_batch_gaps	G1d lines carry ok / refused / exit_code per unit	TDLT2a1ApplyBatchGapsTest.G1dLineFlags	exe	check-for-check
+autotest__run_apply_batch_gaps	G1e stdout is byte-identical with and without --progress (exit identical)	TDLT2a1ApplyBatchGapsTest.G1eStdoutIdentical	exe	check-for-check
+autotest__run_apply_batch_gaps	G1f --progress never writes a progress line to stdout	TDLT2a1ApplyBatchGapsTest.G1fNoProgressOnStdout	exe	check-for-check
+autotest__run_apply_batch_gaps	CL6a bad castlib batch: exit 6, apply-batch/1 with 2 units each exit_code 6 naming the castlib	TDLT2a1ApplyBatchGapsTest.CL6aBadCastlibBatch	exe	check-for-check
+autotest__run_apply_batch_gaps	CL6b bad castlib --apply: both units (.pas and .dfm) byte-identical, no backups	TDLT2a1ApplyBatchGapsTest.CL6bBadCastlibWritesNothing	exe	check-for-check
+autotest__run_apply_batch_gaps	CL6c bad castlib single --unit: exit 6, bare apply/1 exit_code 6, unit untouched	TDLT2a1ApplyBatchGapsTest.CL6cBadCastlibSingle	exe	check-for-check
+autotest__run_apply_batch_gaps	CL6d POSITIVE CONTROL a valid castlib batch still plans (units[0] ok, edits > 0, exit != 6)	TDLT2a1ApplyBatchGapsTest.CL6dValidCastlibPlans	exe	check-for-check
+autotest__run_apply_batch_gaps	G2f batch --apply: exit 1, refused_count 1	TDLT2a1ApplyBatchGapsTest.G2fBatchApply	exe	check-for-check
+autotest__run_apply_batch_gaps	G2g LooseForm.pas is byte-identical (refused, nothing written)	TDLT2a1ApplyBatchGapsTest.G2gRefusedUntouched	exe	check-for-check
+autotest__run_apply_batch_gaps	P3 POSITIVE CONTROL MixForm.pas WAS written	TDLT2a1ApplyBatchGapsTest.P3IndexedWritten	exe	check-for-check
+autotest__run_arch_diagram	exit-0	TDLT2a1ArchDiagramTest.Exit0	exe	check-for-check
+autotest__run_arch_diagram	file-written	TDLT2a1ArchDiagramTest.FileWritten	exe	check-for-check
+autotest__run_arch_diagram	is-html-with-svg	TDLT2a1ArchDiagramTest.IsHtmlWithSvg	exe	check-for-check
+autotest__run_arch_diagram	self-contained	TDLT2a1ArchDiagramTest.SelfContained	exe	check-for-check
+autotest__run_arch_diagram	control:scan-can-fail	TDLT2a1ArchDiagramTest.ControlScanCanFail	exe	check-for-check
+autotest__run_arch_diagram	model-embedded	TDLT2a1ArchDiagramTest.ModelEmbedded	exe	check-for-check
+autotest__run_arch_diagram	schema	TDLT2a1ArchDiagramTest.Schema	exe	check-for-check
+autotest__run_arch_diagram	counts	TDLT2a1ArchDiagramTest.Counts	exe	check-for-check
+autotest__run_arch_diagram	layer:foundation-is-0	TDLT2a1ArchDiagramTest.LayerFoundationIsZero	exe	check-for-check
+autotest__run_arch_diagram	layer:data-above-core	TDLT2a1ArchDiagramTest.LayerDataAboveCore	exe	check-for-check
+autotest__run_arch_diagram	layer:ui-above-data	TDLT2a1ArchDiagramTest.LayerUiAboveData	exe	check-for-check
+autotest__run_arch_diagram	layer:rd-above-core	TDLT2a1ArchDiagramTest.LayerRdAboveCore	exe	check-for-check
+autotest__run_arch_diagram	tangle:one-layer	TDLT2a1ArchDiagramTest.TangleOneLayer	exe	check-for-check
+autotest__run_arch_diagram	edge:data->core-forward-2	TDLT2a1ArchDiagramTest.EdgeDataCoreForward	exe	check-for-check
+autotest__run_arch_diagram	edge:core->data-back-1	TDLT2a1ArchDiagramTest.EdgeCoreDataBack	exe	check-for-check
+autotest__run_arch_diagram	evidence:pair-has-file-and-line	TDLT2a1ArchDiagramTest.EvidencePairHasFileAndLine	exe	check-for-check
+autotest__run_arch_diagram	tangle:three-tangle-edges	TDLT2a1ArchDiagramTest.TangleThreeEdges	exe	check-for-check
+autotest__run_arch_diagram	implied:ui->core-via-data	TDLT2a1ArchDiagramTest.ImpliedUiCoreViaData	exe	check-for-check
+autotest__run_arch_diagram	implied:direct-steps-stay	TDLT2a1ArchDiagramTest.ImpliedDirectStepsStay	exe	check-for-check
+autotest__run_arch_diagram	implied:faint-in-drawing	TDLT2a1ArchDiagramTest.ImpliedFaintInDrawing	exe	check-for-check
+autotest__run_arch_diagram	keys:graph-edge-shape	TDLT2a1ArchDiagramTest.KeysGraphEdgeShape	exe	check-for-check
+autotest__run_arch_diagram	external:counted-not-drawn	TDLT2a1ArchDiagramTest.ExternalCountedNotDrawn	exe	check-for-check
+autotest__run_arch_diagram	escape:amp-in-text	TDLT2a1ArchDiagramTest.EscapeAmpInText	exe	check-for-check
+autotest__run_arch_diagram	escape:no-raw-amp-in-svg	TDLT2a1ArchDiagramTest.EscapeNoRawAmpInSvg	exe	check-for-check
+autotest__run_arch_diagram	drawing:one-box-per-zone	TDLT2a1ArchDiagramTest.DrawingOneBoxPerZone	exe	check-for-check
+autotest__run_arch_diagram	drawing:back-edge-marked	TDLT2a1ArchDiagramTest.DrawingBackEdgeMarked	exe	check-for-check
+autotest__run_arch_diagram	drawing:bottom-layer-lowest	TDLT2a1ArchDiagramTest.DrawingBottomLayerLowest	exe	check-for-check
+autotest__run_arch_diagram	panel:folder-lists-units	TDLT2a1ArchDiagramTest.PanelFolderListsUnits	exe	check-for-check
+autotest__run_arch_diagram	panel:arrow-lists-uses-line	TDLT2a1ArchDiagramTest.PanelArrowListsUsesLine	exe	check-for-check
+autotest__run_arch_diagram	panel:others-dimmed	TDLT2a1ArchDiagramTest.PanelOthersDimmed	exe	check-for-check
+autotest__run_arch_diagram	deterministic:same-bytes	TDLT2a1ArchDiagramTest.DeterministicSameBytes	exe	check-for-check
+autotest__run_arch_diagram	json:same-model-as-page	TDLT2a1ArchDiagramTest.JsonSameModelAsPage	exe	check-for-check
+autotest__run_arch_diagram	missing-db:exit-2	TDLT2a1ArchDiagramTest.MissingDbExit2	exe	check-for-check
+autotest__run_arch_diagram	missing-db:not-created	TDLT2a1ArchDiagramTest.MissingDbNotCreated	exe	check-for-check
+autotest__run_arch_diagram	control:graph-dot-unchanged	TDLT2a1ArchDiagramTest.ControlGraphDotUnchanged	exe	check-for-check
+autotest__run_arch_diagram	no-exception	TDLT2a1ArchDiagramTest.Exit0	exe	skip-arm
+autotest__run_arch_diagram	ran-all-checks	TDLT2a1ArchDiagramTest.Exit0	exe	skip-arm
+autotest__run_argwrite_source_drift_guard	D1 the engine reached gate argwrites (seam present)	TDLT2a1ArgwriteSourceDriftGuardTest.D1GateReached	exe	check-for-check
+autotest__run_argwrite_source_drift_guard	D2 a source shortened at the gate does not kill the pass (exit 0, no Range check error)	TDLT2a1ArgwriteSourceDriftGuardTest.D2DriftDoesNotKillPass	exe	check-for-check
+autotest__run_argwrite_source_drift_guard	D3 POSITIVE CONTROL: untouched uB keeps its field argout row (FCount)	TDLT2a1ArgwriteSourceDriftGuardTest.D3UntouchedKeepsFieldRow	exe	check-for-check
+autotest__run_argwrite_source_drift_guard	D4 CONTROL (no gate): exit 0 and the same FCount row	TDLT2a1ArgwriteSourceDriftGuardTest.D4ControlNoGate	exe	check-for-check

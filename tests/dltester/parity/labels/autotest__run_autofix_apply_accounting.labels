@@ -1,0 +1,14 @@
+fixture indexed	static+runtime	1	
+lint-all sees the owned drift	static+runtime	1	
+no planned edit targets the vendored root	static+runtime	1	
+the owned unit IS planned for repair	static+runtime	1	
+apply printed a parsable summary	static+runtime	1	
+applied is 0 when no file was touched	static+runtime	1	
+apply counts EDITS WRITTEN, not fixable findings	static+runtime	1	
+first pass skipped nothing	static+runtime	1	
+first pass wrote the owned file	static+runtime	1	
+the vendored file is byte-identical after --apply	static+runtime	1	
+no .bak was written into the vendored root	static+runtime	1	
+the stale fact is gone from the owned file	static+runtime	1	
+second pass converges: nothing left to skip	static+runtime	1	
+second pass is idempotent: no fixable findings left	static+runtime	1	

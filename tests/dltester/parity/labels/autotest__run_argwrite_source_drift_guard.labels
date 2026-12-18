@@ -1,0 +1,4 @@
+D1 the engine reached gate argwrites (seam present)	static+runtime	1	
+D2 a source shortened at the gate does not kill the pass (exit 0, no Range check error)	static+runtime	1	
+D3 POSITIVE CONTROL: untouched uB keeps its field argout row (FCount)	static+runtime	1	
+D4 CONTROL (no gate): exit 0 and the same FCount row	static+runtime	1	
