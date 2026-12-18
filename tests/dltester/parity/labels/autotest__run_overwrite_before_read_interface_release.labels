@@ -1,0 +1,5 @@
+ReleaseRoundTrip: LCfg := nil between two uses is NOT reported	static+runtime	1	
+ReleaseThenExit: an early release is NOT reported	static+runtime	1	
+ObjectNilDead: := nil on a CLASS local STILL fires	static+runtime	1	
+IntfNonNilDead: a non-nil interface dead store STILL fires	static+runtime	1	
+GenuineDead: an ordinary dead store STILL fires	static+runtime	1	

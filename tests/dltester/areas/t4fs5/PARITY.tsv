@@ -132,3 +132,54 @@ autotest__run_plugin_refresh_findings_queued	the CoalesceKey is keyed on the DAT
 autotest__run_plugin_refresh_findings_queued	both known call sites (save hook + idle tick) go through the enqueue path	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
 autotest__run_plugin_refresh_findings_queued	POSITIVE CONTROL: a planted CreateProcessW in that body FAILS the bypass check	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
 autotest__run_plugin_refresh_findings_queued	POSITIVE CONTROL: removing the enqueue FAILS the queue check	TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck	none	check-for-check
+autotest__run_output_encoding	index exits 0	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	files.path holds the exact UTF-8 of the path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	NEGATIVE: files.path has no ? where U+0434 was	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	stdout is 7-bit ASCII	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	the escape is \uXXXX, surrogate pair for U+1F600	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	the JSON decodes back to the exact path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	--output-encoding ascii is byte-identical to the default	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	lint text fired on the fixture	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	lint text stdout is 7-bit ASCII	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	lint text unescapes back to the path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	stderr (index progress) is 7-bit ASCII	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	stderr carries the escaped path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	lint --json has findings	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	a UTF-8 reader gets the exact path back	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	no BOM	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	carries the raw UTF-8 bytes of the path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	NEGATIVE: no \u escape in utf8 mode	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	decodes back to the exact path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	stderr in utf8 carries the raw UTF-8 path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	carries the UTF-16LE bytes of the path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	even byte count	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	ascii == utf8 byte for byte on ASCII content	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	an unknown value is an argument error (exit 3)	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	the error names the accepted values	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	the .drag-lint.json "outputEncoding" key selects utf8	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	the command line beats the defaults file	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	default: --output file is 7-bit ASCII	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	default: --output file carries the \uXXXX escape	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	default: the warning appears exactly once	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	default: the warning count is positive	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	default: the warning names the switch and the config key	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	default: a JSON file gains lossy_output > 0	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	utf8: --output file holds the raw UTF-8 path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	utf8: --output file round-trips the exact path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	utf8: NEGATIVE no \u escape in the file	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	utf8: NEGATIVE no warning, no lossy_output	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	utf16: --output file round-trips the exact path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	lint --output (utf8) writes the raw UTF-8 path	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	pure-ASCII run: NEGATIVE control, no warning on stderr	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	pure-ASCII run: no lossy_output in the file	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding	stdout-only default run also warns once	TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck	exe	check-for-check
+autotest__run_output_encoding_written_files	fixture indexed	TDLT4fs5OutputEncodingWrittenFilesTest.T1OutputEncodingWrittenFilesCheck	exe	check-for-check
+autotest__run_output_encoding_written_files	<*> default: 7-bit	TDLT4fs5OutputEncodingWrittenFilesTest.T1OutputEncodingWrittenFilesCheck	exe	check-for-check
+autotest__run_output_encoding_written_files	<*> default: escapes the path	TDLT4fs5OutputEncodingWrittenFilesTest.T1OutputEncodingWrittenFilesCheck	exe	check-for-check
+autotest__run_output_encoding_written_files	<*> utf8: raw UTF-8, no BOM	TDLT4fs5OutputEncodingWrittenFilesTest.T1OutputEncodingWrittenFilesCheck	exe	check-for-check
+autotest__run_output_encoding_written_files	<*> utf16: raw UTF-16LE path	TDLT4fs5OutputEncodingWrittenFilesTest.T1OutputEncodingWrittenFilesCheck	exe	check-for-check
+autotest__run_output_encoding_written_files	default report written	TDLT4fs5OutputEncodingWrittenFilesTest.T1OutputEncodingWrittenFilesCheck	exe	check-for-check
+autotest__run_output_encoding_written_files	default report, default encoding: 7-bit	TDLT4fs5OutputEncodingWrittenFilesTest.T1OutputEncodingWrittenFilesCheck	exe	check-for-check
+autotest__run_output_encoding_written_files	default report, utf8: raw UTF-8, no BOM	TDLT4fs5OutputEncodingWrittenFilesTest.T1OutputEncodingWrittenFilesCheck	exe	check-for-check
+autotest__run_output_encoding_written_files	default report, utf16: raw UTF-16LE path	TDLT4fs5OutputEncodingWrittenFilesTest.T1OutputEncodingWrittenFilesCheck	exe	check-for-check
+autotest__run_output_encoding_written_files	a file without the path does not hold the raw bytes	TDLT4fs5OutputEncodingWrittenFilesTest.T1OutputEncodingWrittenFilesCheck	exe	check-for-check

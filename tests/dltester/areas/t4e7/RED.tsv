@@ -1,0 +1,1 @@
+TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [the raw shape holds rows failed: rows=0] (55 of 59 cases of the fixture red)

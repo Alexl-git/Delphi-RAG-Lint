@@ -1,0 +1,7 @@
+ProtectedSingle: the nil-init before try..except is NOT reported	static+runtime	1	
+ProtectedMulti: NONE of the five inits before one shared try is reported	static+runtime	1	
+OverwrittenInBodyNowSilent: shape F, silent since the 2026-08-29 reversal	static+runtime	1	
+ProtectedAcrossLoop: inits separated from their try by an unrelated statement are NOT reported (D15)	static+runtime	1	
+GenuineDead: an ordinary dead store STILL fires	static+runtime	1	
+UnrelatedTry: a store before a try that ignores it STILL fires	static+runtime	1	
+LoopThenUnrelatedTry: an intervening statement does not excuse a handler that ignores the name (D15 control)	static+runtime	1	

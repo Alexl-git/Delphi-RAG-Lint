@@ -23,6 +23,7 @@ uses
   DLT.T4fs5.UnitMissingBoundRefs,
   DLT.T4fs5.ResolveDbsMembershipGuard,
   DLT.T4fs5.OutputEncoding,
+  DLT.T4fs5.OutputEncodingWrittenFiles,
   DLT.T4fs5.SqlVerbGuard,
   DLT.T4fs5.TypeRefGapE,
   DLT.T4fs5.RenameOtherPaths,

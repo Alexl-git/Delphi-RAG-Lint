@@ -16,6 +16,6 @@ run_marker_rules_dir.ps1 -> DLT.T4cs3.MarkerRulesDir   (twin (4 tests, 1:1))   A
 run_marker_unused_optin_gated_rules.ps1 -> DLT.T4cs3.MarkerUnusedOptinGatedRules   (twin (7 tests; the runner 6+n checks fold the n ON-rule checks into one test))   AGREE
 run_marker_unused_project_scope.ps1 -> DLT.T4cs3.MarkerUnusedProjectScope   (twin (21 tests, 1:1))   AGREE
 run_no_manifest_warning.ps1 -> DLT.T4cs3.NoManifestWarning   (twin (5 tests, 1:1))   AGREE
-run_overwrite_before_read_interface_release.ps1 -> DLT.T4cs3.OverwriteBeforeReadInterfaceRelease   (twin (5 tests, 1:1))   AGREE
-run_overwrite_before_read_pretry.ps1 -> DLT.T4cs3.OverwriteBeforeReadPretry   (twin (7 tests, 1:1))   AGREE
+run_overwrite_before_read_interface_release.ps1 -> DLT.T4cs3.OverwriteBeforeReadInterfaceRelease   (twin (5 tests, 1:1))   AGREE DELETED 1.70 TESTCONVBG (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 5)
+run_overwrite_before_read_pretry.ps1 -> DLT.T4cs3.OverwriteBeforeReadPretry   (twin (7 tests, 1:1))   AGREE DELETED 1.70 TESTCONVBG (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 7 of 7)
 UNTWINNED / skipped runners: see skipped.lst (4 mcp serve runners handed to 4F, each with a one-line redesign note)

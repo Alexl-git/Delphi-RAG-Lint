@@ -1,0 +1,41 @@
+index exits 0	static+runtime	1	
+files.path holds the exact UTF-8 of the path	static+runtime	1	
+NEGATIVE: files.path has no ? where U+0434 was	static+runtime	1	
+stdout is 7-bit ASCII	static+runtime	1	
+the escape is \uXXXX, surrogate pair for U+1F600	static+runtime	1	
+the JSON decodes back to the exact path	static+runtime	1	
+--output-encoding ascii is byte-identical to the default	static+runtime	1	
+lint text fired on the fixture	static+runtime	1	
+lint text stdout is 7-bit ASCII	static+runtime	1	
+lint text unescapes back to the path	static+runtime	1	
+stderr (index progress) is 7-bit ASCII	static+runtime	1	
+stderr carries the escaped path	static+runtime	1	
+lint --json has findings	static+runtime	1	
+a UTF-8 reader gets the exact path back	static+runtime	1	
+no BOM	static+runtime	2	
+carries the raw UTF-8 bytes of the path	static+runtime	1	
+NEGATIVE: no \u escape in utf8 mode	static+runtime	1	
+decodes back to the exact path	static+runtime	2	
+stderr in utf8 carries the raw UTF-8 path	static+runtime	1	
+carries the UTF-16LE bytes of the path	static+runtime	1	
+even byte count	static+runtime	1	
+ascii == utf8 byte for byte on ASCII content	static+runtime	1	
+an unknown value is an argument error (exit 3)	static+runtime	1	
+the error names the accepted values	static+runtime	1	
+the .drag-lint.json "outputEncoding" key selects utf8	static+runtime	1	
+the command line beats the defaults file	static+runtime	1	
+default: --output file is 7-bit ASCII	static+runtime	1	
+default: --output file carries the \uXXXX escape	static+runtime	1	
+default: the warning appears exactly once	static+runtime	1	
+default: the warning count is positive	static+runtime	1	
+default: the warning names the switch and the config key	static+runtime	1	
+default: a JSON file gains lossy_output > 0	static+runtime	1	
+utf8: --output file holds the raw UTF-8 path	static+runtime	1	
+utf8: --output file round-trips the exact path	static+runtime	1	
+utf8: NEGATIVE no \u escape in the file	static+runtime	1	
+utf8: NEGATIVE no warning, no lossy_output	static+runtime	1	
+utf16: --output file round-trips the exact path	static+runtime	1	
+lint --output (utf8) writes the raw UTF-8 path	static+runtime	1	
+pure-ASCII run: NEGATIVE control, no warning on stderr	static+runtime	1	
+pure-ASCII run: no lossy_output in the file	static+runtime	1	
+stdout-only default run also warns once	static+runtime	1	

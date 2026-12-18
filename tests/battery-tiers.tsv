@@ -659,17 +659,11 @@ tests/autotest/run_nodb_error_on_stderr.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_opaque_to_analysis.ps1	release	default: fast (13.8 s)	13.8
 tests/autotest/run_outline_impl_lines.ps1	release	default: fast (4.0 s)	4.0
 tests/autotest/run_output_caps.ps1	release	default: fast (4.5 s)	4.5
-tests/autotest/run_output_encoding_written_files.ps1	weekly	rule slow: 20.3 s >= 20 s	20.3
-tests/autotest/run_output_encoding.ps1	release	default: fast (15.6 s)	15.6
 tests/autotest/run_output_file_encoding.ps1	release	default: fast (4.0 s)	4.0
 tests/autotest/run_output_locations.ps1	release	default: fast (3.3 s)	3.3
 tests/autotest/run_overview.ps1	release	default: fast (6.4 s)	6.4
-tests/autotest/run_overwrite_before_read_interface_release.ps1	release	default: fast (2.7 s)	2.7
-tests/autotest/run_overwrite_before_read_pretry.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_pack_vcruntime_guard.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_parsecache_profile_resolver_guard.ps1	release	default: fast (9.0 s)	9.0
-tests/autotest/run_parser_norefs.ps1	weekly	rule slow: 44.5 s >= 20 s	44.5
-tests/autotest/run_path_separator_guard.ps1	weekly	rule slow: 28.1 s >= 20 s	28.1
 tests/autotest/run_pipemod_conformance.ps1	release	default: fast (0.9 s)	0.9
 tests/autotest/run_pipemod_layout_guard.ps1	release	default: fast (3.0 s)	3.0
 tests/autotest/run_plugin_cyclefix_args.ps1	release	default: fast (2.5 s)	2.5

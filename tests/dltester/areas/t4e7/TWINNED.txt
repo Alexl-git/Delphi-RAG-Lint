@@ -17,4 +17,4 @@ run_members.ps1	DLT.T4e7.Members	8
 run_menu_tree_tests.ps1	DLT.T4e7.MenuTreeTests	8
 run_naming_fix_gate.ps1	DLT.T4e7.NamingFixGate	11
 run_naming_synth.ps1	DLT.T4e7.NamingSynth	6
-run_parser_norefs.ps1	DLT.T4e7.ParserNorefs	59
+run_parser_norefs.ps1	DLT.T4e7.ParserNorefs	59	DELETED 1.70 TESTCONVBG (exe-mode AGREE PASS/PASS 59/59, same engine; one test per label; RED: stub engine fails 55 of 59)

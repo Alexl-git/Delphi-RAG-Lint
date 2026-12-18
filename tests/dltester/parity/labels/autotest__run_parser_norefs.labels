@@ -1,0 +1,54 @@
+the raw shape holds rows	static+runtime	1	
+i10 a bare inherited: one call row named after its method	static+runtime	1	
+i11 a library parent: external, not a project symbol	static+runtime	1	
+s5 read + write a field: two rows	static+runtime	1	
+s9 implements: a second type_use of IDoer	static+runtime	1	
+f3 for var Z: a declaration, no row	static+runtime	1	
+r9 same name, other record: only its own type answers	static+runtime	1	
+r12 a library record: external, not TOtherPt.X	static+runtime	1	
+inc bound rows unchanged	static+runtime	1	
+plan <*> -> <*>: every occurrence decided	static+runtime	6	
+plan NrTypes.IDoer: the implements token holds a ref	static+runtime	1	
+the fixture runs and prints	static+runtime	1	
+p1 apply exit 0	static+runtime	1	
+p1 stdout unchanged	static+runtime	1	
+p1 COne and the nested sites follow	static+runtime	1	
+p1 the other record stays	static+runtime	1	
+p2 apply exit 0	static+runtime	1	
+p2 the iterator and its read follow	static+runtime	1	
+p2 stdout unchanged	static+runtime	1	
+p3 apply exit 0	static+runtime	1	
+p3 own site follows, TPoint's does not	static+runtime	1	
+p4 apply exit 0	static+runtime	1	
+p4 inherited follows	static+runtime	1	
+p5 apply exit 0	static+runtime	1	
+p5 the read specifier follows	static+runtime	1	
+pin MakeA().Count read	runtime	1	
+pin MakeA().Count write	runtime	1	
+i1 inherited Twice in an expression	runtime	1	
+i2 inherited Val: a property	runtime	1	
+i4 inherited Run; a statement call	runtime	1	
+i5 inherited Take(4): args	runtime	1	
+i6 under a nested Run: the ancestor, not the nested one	runtime	1	
+i7 inherited in a condition	runtime	1	
+i8 inherited Make(N)	runtime	1	
+i9 inherited Make(N).Count	runtime	1	
+s1 read a method	runtime	1	
+s2 write a method	runtime	1	
+s3 stored	runtime	1	
+s4 default const	runtime	1	
+s6 index const	runtime	1	
+s7 read under index	runtime	1	
+s8 read a field	runtime	1	
+f1 iterator X	runtime	1	
+f2 iterator Y, never read	runtime	1	
+r1 typed const	runtime	1	
+r2 second field	runtime	1	
+r3 outer field	runtime	1	
+r4 nested record	runtime	1	
+r5 field of an inline array	runtime	1	
+r6 field of a named array	runtime	1	
+r7 const of an inline array	runtime	1	
+r8 const of a named array	runtime	1	
+r10 var initializer	runtime	1	
+r11 routine-local const	runtime	1	
