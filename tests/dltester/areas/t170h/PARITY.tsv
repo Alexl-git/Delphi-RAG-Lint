@@ -1,0 +1,19 @@
+autotest__run_missing_uses_memo	PRECONDITION: the fixture binds refs	TDLT170hMissingUsesMemoTest.T1MissingUsesMemoCheck	exe	check-for-check
+autotest__run_missing_uses_memo	the profile prints the memo counters	TDLT170hMissingUsesMemoTest.T1MissingUsesMemoCheck	exe	check-for-check
+autotest__run_missing_uses_memo	lookups were made (the bound-ref path ran)	TDLT170hMissingUsesMemoTest.T1MissingUsesMemoCheck	exe	check-for-check
+autotest__run_missing_uses_memo	store reads < lookups (shared across files)	TDLT170hMissingUsesMemoTest.T1MissingUsesMemoCheck	exe	check-for-check
+autotest__run_missing_uses_memo	store reads <= distinct bound symbols (one per symbol per run)	TDLT170hMissingUsesMemoTest.T1MissingUsesMemoCheck	exe	check-for-check
+autotest__run_missing_uses_memo	findings: 10 blanked units x <*> names	TDLT170hMissingUsesMemoTest.T1MissingUsesMemoCheck	exe	check-for-check
+autotest__run_missing_uses_memo	NEG: only the blanked units fire	TDLT170hMissingUsesMemoTest.T1MissingUsesMemoCheck	exe	check-for-check
+autotest__run_missing_uses_memo	uU00 lost uD03 -> F3_0 names uD03	TDLT170hMissingUsesMemoTest.T1MissingUsesMemoCheck	exe	check-for-check
+autotest__run_mcp_readonly_db_guard	index exits 0	TDLT170hMcpReadonlyDbGuardTest.T1McpReadonlyCheck	exe	check-for-check
+autotest__run_mcp_readonly_db_guard	tools/list answers	TDLT170hMcpReadonlyDbGuardTest.T1McpReadonlyCheck	exe	check-for-check
+autotest__run_mcp_readonly_db_guard	R1 coverage: >= 10 tools called	TDLT170hMcpReadonlyDbGuardTest.T1McpReadonlyCheck	exe	check-for-check
+autotest__run_mcp_readonly_db_guard	R1 every call got an answer	TDLT170hMcpReadonlyDbGuardTest.T1McpReadonlyCheck	exe	check-for-check
+autotest__run_mcp_readonly_db_guard	R1 at least 5 calls were real (non-error) answers	TDLT170hMcpReadonlyDbGuardTest.T1McpReadonlyCheck	exe	check-for-check
+autotest__run_mcp_readonly_db_guard	R2 DB bytes unchanged	TDLT170hMcpReadonlyDbGuardTest.T1McpReadonlyCheck	exe	check-for-check
+autotest__run_mcp_readonly_db_guard	R2 DB mtime unchanged	TDLT170hMcpReadonlyDbGuardTest.T1McpReadonlyCheck	exe	check-for-check
+autotest__run_mcp_readonly_db_guard	R3 no -wal/-shm/-journal sidecar	TDLT170hMcpReadonlyDbGuardTest.T1McpReadonlyCheck	exe	check-for-check
+autotest__run_mcp_readonly_db_guard	R4 control: identical copy compares equal	TDLT170hMcpReadonlyDbGuardTest.T1McpReadonlyCheck	exe	check-for-check
+autotest__run_mcp_readonly_db_guard	R4 control: a one-byte write is detected	TDLT170hMcpReadonlyDbGuardTest.T1McpReadonlyCheck	exe	check-for-check
+autotest__run_mcp_readonly_db_guard	R4 control: an mtime-only touch is detected	TDLT170hMcpReadonlyDbGuardTest.T1McpReadonlyCheck	exe	check-for-check

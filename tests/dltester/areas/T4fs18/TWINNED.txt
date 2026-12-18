@@ -9,7 +9,7 @@ run_format_verb_guard.ps1	TWINNED	DLT.T4fs18.FormatVerbGuard	29 tests DELETED 1.
 run_v1511_NAMING_accessors	TWINNED
 run_v1511_TLSPERF	TWINNED
 run_v156_CHA1	TWINNED
-run_v152_EXTR_resolve	TWINNED
+run_v152_EXTR_resolve.ps1	TWINNED	DLT.T4fs18.V152ExtrResolve 21 tests DELETED 1.70 TESTCONVH (exe-mode AGREE PASS/PASS, same engine; stub-engine RED in the twin; RED rows present)
 run_v152_BK-COLS2	TWINNED
 run_marker_unused_unjudgeable_rules	TWINNED
 run_mcp_config_verb	TWINNED

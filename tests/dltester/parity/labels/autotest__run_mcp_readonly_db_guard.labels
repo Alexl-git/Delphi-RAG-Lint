@@ -1,0 +1,12 @@
+# autotest__run_mcp_readonly_db_guard	static+runtime labels; seed log: C:\TEMP\b170t\log\tests__autotest__run_mcp_readonly_db_guard.ps1.log
+index exits 0	static+runtime	1	
+tools/list answers	static+runtime	1	
+R1 coverage: >= 10 tools called	static+runtime	1	
+R1 every call got an answer	static+runtime	1	
+R1 at least 5 calls were real (non-error) answers	static+runtime	1	
+R2 DB bytes unchanged	static+runtime	1	
+R2 DB mtime unchanged	static+runtime	1	
+R3 no -wal/-shm/-journal sidecar	static+runtime	1	
+R4 control: identical copy compares equal	static+runtime	1	
+R4 control: a one-byte write is detected	static+runtime	1	
+R4 control: an mtime-only touch is detected	static+runtime	1	
