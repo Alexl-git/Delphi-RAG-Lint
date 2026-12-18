@@ -1,1 +1,2 @@
 TDLT4e9Rtti2GenericTest.TT4e9Rtti2GenericCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [project index exits 0 failed: exit 1] (8 of 9 cases of the fixture red)
+TDLT4e9HubDefaultTest.TT4e9HubDefaultCheck	engine replaced by a stub (stub-engine.exe: prints FATAL and exits 3 for any arguments)	red: Condition is False when True expected. [j1 --causes json default = --hub-surface byte for byte (fix.part r3) failed: exit=3 part=] (13 of 15 cases of the fixture red)

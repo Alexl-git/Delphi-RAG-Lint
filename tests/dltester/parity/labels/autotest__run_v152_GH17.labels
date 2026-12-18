@@ -1,0 +1,6 @@
+fixture indexed	static+runtime	1	
+find-callees, no callee: exit 1	static+runtime	1	
+control: find-callees with a callee: exit 0	static+runtime	1	
+sql time cap: exit 2	static+runtime	1	
+control: fast sql with rows exits 0	static+runtime	1	
+control: empty sql SELECT exits 0	static+runtime	1	

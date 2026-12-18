@@ -1,0 +1,15 @@
+j1 --causes json default = --hub-surface byte for byte (fix.part r3) (RED on 1.51.1)	static+runtime	1	
+j2 control: --no-hub-surface = the planner's fix object (part is not r3)	static+runtime	1	
+j3 a knot: the default = --no-hub-surface byte for byte (its fix commands minus the flag)	static+runtime	1	
+x1 --fix default: part r3, recipe hub-surface, = --hub-surface byte for byte (RED on 1.51.1)	static+runtime	1	
+x2 control: --fix --no-hub-surface = the planner (part is not r3)	static+runtime	1	
+x3 a knot: --fix default = --no-hub-surface byte for byte (not refused not-hub-shaped)	static+runtime	1	
+x4 a hub group R3 cannot break: default --fix = --no-hub-surface byte for byte; --hub-surface still refuses it	static+runtime	1	
+x5 --fix --hub-surface --no-hub-surface: exit 2	static+runtime	1	
+a1 --plan --apply default writes R3: the same bytes as --hub-surface --apply (RED on 1.51.1)	static+runtime	1	
+a2 control: --plan --apply --no-hub-surface writes nothing	static+runtime	1	
+r1 review #1: a hub field passed to a var parameter refuses its spoke at plan time (no write, no E2197 rollback)	static+runtime	1	
+r2 review #2: the group refusal names no `:0` place	static+runtime	1	
+r3 review #3: the accessor block sits at the class's section column (2), its members at 4	static+runtime	1	
+r3b (dcc) default --fix --apply on the hub group: r3, compile ok, verified	static+runtime	1	
+r4 review #4: --help names --no-hub-surface on every cycles line and says nothing of a missing compile gate / switch-by-name	static+runtime	1	

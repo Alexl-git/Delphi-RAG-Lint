@@ -1,0 +1,5 @@
+fixture indexed	static+runtime	1	
+depth 1 callers <= <*> (no param / local callers)	static+runtime	1	
+depth 2 callers <= <*>	static+runtime	1	
+control: depth 1 > 0	static+runtime	1	
+control: narrow and wide agree on the row totals	static+runtime	1	

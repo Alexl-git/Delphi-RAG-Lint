@@ -382,13 +382,7 @@ tests/autotest/run_v152_DEFAULTS.ps1	release	default: fast (19.7 s)	19.7
 tests/autotest/run_v152_DFMDUP_single_decl.ps1	release	default: fast (7.2 s)	7.2
 tests/autotest/run_v152_FINCUT.ps1	weekly	rule slow: 22.9 s >= 20 s	22.9
 tests/autotest/run_v152_GATE2_fixers.ps1	weekly	rule slow: 34.2 s >= 20 s	34.2
-tests/autotest/run_v152_GH14.ps1	release	default: fast (2.9 s)	2.9
-tests/autotest/run_v152_GH15.ps1	release	default: fast (2.2 s)	2.2
-tests/autotest/run_v152_GH16.ps1	release	default: fast (2.8 s)	2.8
-tests/autotest/run_v152_GH17.ps1	release	default: fast (2.8 s)	2.8
-tests/autotest/run_v152_GH19.ps1	release	default: fast (4.8 s)	4.8
 tests/autotest/run_v152_HOVERCAP.ps1	weekly	rule realdb: needs a real project or library DB	239.3
-tests/autotest/run_v152_HUB_default.ps1	weekly	rule slow: 24.7 s >= 20 s	24.7
 tests/autotest/run_v152_INITAPI_order.ps1	release	default: fast (10.6 s)	10.6
 tests/autotest/run_v152_INT_menutree_cmd152.ps1	weekly	rule slow: 106.3 s >= 20 s	106.3
 tests/autotest/run_v152_PLUGCTX_menu.ps1	release	default: fast (3.4 s)	3.4

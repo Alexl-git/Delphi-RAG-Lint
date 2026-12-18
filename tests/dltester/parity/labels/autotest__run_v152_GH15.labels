@@ -1,0 +1,6 @@
+fixture indexed	static+runtime	1	
+TFormA.FormShow: FormA.dfm listed	static+runtime	1	
+TFormA.FormShow: FormA2.dfm (descendant) listed	static+runtime	1	
+TFormA.FormShow: FormB.dfm NOT listed	static+runtime	1	
+control: unknown root class (Orphan.dfm) kept	static+runtime	1	
+TFormB.FormShow: FormB.dfm listed, FormA / FormA2 not	static+runtime	1	

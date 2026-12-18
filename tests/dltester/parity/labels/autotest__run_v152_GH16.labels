@@ -1,0 +1,6 @@
+fixture indexed	static+runtime	1	
+context BOM unit: e-acute is C3 A9	static+runtime	1	
+context BOM unit: not double-encoded	static+runtime	1	
+context BOM unit: no BOM in output	static+runtime	1	
+find-callers --context BOM unit: not double-encoded	static+runtime	1	
+control: cp1252 unit still prints C3 A9	static+runtime	1	
