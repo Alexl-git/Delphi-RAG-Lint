@@ -122,7 +122,7 @@ function DLRenamePreviewRefusals(const AOutput: string): Integer;  // dl:ok unus
 /// <returns>The path of every `File: &lt;path&gt;` line, in order; empty when there is none.</returns>
 /// <remarks>Pure. DoApply refuses while one of them has unsaved editor text (UnsavedTargetRefusal):
 /// the rename rewrites the file on disk and the editor's next save would undo it.</remarks>
-function DLRenameTargetFiles(const AOutput: string): TArray<string>;
+function DLRenameTargetFiles(const AOutput: string): TArray<string>;  // dl:ok unused-public-symbol@1cb3 -- REVIEWED 2026-12-18 v170b PLUGIN: public as the test seam: DLTester area v170bplugin (not in the plugin index) drives it
 
 /// <summary>Reads what typeat says Rename may act on from its JSON answer.</summary>
 /// <param name="AOutput">Captured text of `typeat ... --format json` (stderr may

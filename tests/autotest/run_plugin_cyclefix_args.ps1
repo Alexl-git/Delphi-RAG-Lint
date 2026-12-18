@@ -98,7 +98,7 @@ try {
   $runFixA = [regex]::Match($frameA, 'procedure TCircularUsesSection\.RunFix\([\s\S]*?end; // procedure').Value
   $askAt  = $runFixA.IndexOf('MessageDlg(CycleFixApplyConfirmText(Row), mtConfirmation, [mbYes, mbNo], 0, mbNo) <> mrYes')
   Check 'A8 RunFix asks before it saves or queues anything, and only for Apply' `
-    (($askAt -gt 0) -and ($askAt -lt $runFixA.IndexOf('SaveAllModules;')) -and $runFixA.Contains('if AApply then')) ''
+    (($askAt -gt 0) -and ($askAt -lt $runFixA.IndexOf('SaveAllModules(')) -and $runFixA.Contains('if AApply then')) ''
 
   Write-Host '-- T: time limits (fix round 1, R1)' -ForegroundColor Cyan
   # A kill at the plugin's limit takes engine + msbuild/dcc down mid-apply, past the engine's own
