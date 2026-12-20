@@ -11826,6 +11826,30 @@
     },
     {
       "verb": "lint",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "sql-text-rules",
+      "title": "Lint rules on SQL text: NULL, INSERT, joined words, LIKE wildcard",
+      "about": "Finds = NULL and NULL in NOT IN, INSERT without a column list, SQL strings joined with no blank and (OFF) LIKE '%x', in Pascal strings, forms and .sql files",
+      "wikiPage": "sql-text-rules",
+      "usage": "lint <file.sql> [--rule <id>]",
+      "summary": "(runs the SQL text rules on a script; on a .pas file they read its strings and the form beside it)\nsee wiki page: sql-text-rules",
+      "params": [
+        {
+          "name": "",
+          "arg": "<file.sql>",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>",
+          "kind": "value"
+        }
+      ]
+    },
+    {
+      "verb": "lint",
       "group": "Refactoring and code generation",
       "groupId": "refactoring",
       "entry": "unwith",
