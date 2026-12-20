@@ -115,6 +115,7 @@ begin
   Assert.Contains(Index, 'README.md');
   Assert.Contains(Index, 'href="map.html#tour=1"');
   Assert.Contains(Index, 'href="reference.html"');
+  Assert.IsTrue(TRegEx.IsMatch(Index, '(?m)^<li>STOCK: .*<a href="units/[^"]+">[^<]+</a>\.</li>$'), 'a table leads to the units that use it');
   var Doc:= FFx.Run(['explorer', '--db', FFx.P('db\Shop.sqlite'), '--json', '--output', FFx.P('m.json')]);
   Assert.AreEqual(0, Doc.Code);
   var Model:= TJSONObject.ParseJSONValue(FFx.Text('m.json'));

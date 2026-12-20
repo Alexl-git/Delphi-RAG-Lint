@@ -37,6 +37,7 @@ type
     function UnitHtml(pUnit: Integer): string;
     function AreaPage(pArea: Integer): TSiteWikiPage;
     function FactHtml(const pFact: string; const pLinks: TArray<TExplorerTourLink>; var pShown: TArray<Boolean>): string;
+    function TableHtml(const pFact: string; const pTable: TExplorerTable): string;
     function StepHtml(pStep: Integer): string;
     function OrderHtml: string;
     function AreasTable: string;
@@ -88,6 +89,7 @@ const
   KIND_INTERFACE = 'interface';
   STEP_ABOUT = 'about';
   STEP_AREA = 'area';
+  STEP_DATA = 'data';
   STEP_REST = 'rest';
 
   { the tour links a unit or area of the map: the first link goes there, the added one to the page of the wiki }
@@ -378,6 +380,23 @@ begin
   Result:= HtmlEscape(pFact);
 end;
 
+{ the fact about a table, with links to the units that read or write it; the names the fact may end with become the links }
+function TExplorerWiki.TableHtml(const pFact: string; const pTable: TExplorerTable): string;
+begin
+  var Names: TArray<string>:= [];
+  var Links: TArray<string>:= [];
+  for var U in pTable.Units do
+  begin
+    Names:= Names + [FModel.Units[U].Name];
+    Links:= Links + [UnitLink(U, '')];
+  end;
+  if Links = nil then
+    Exit(HtmlEscape(pFact));
+  var Ending:= string.Join(', ', Names) + '.';
+  Result:= (if pFact.EndsWith(Ending) then HtmlEscape(pFact.Substring(0, pFact.Length - Ending.Length)) else HtmlEscape(pFact) + ' Units with most of them: ') +
+    string.Join(', ', Links) + '.';
+end;
+
 function TExplorerWiki.StepHtml(pStep: Integer): string;
 begin
   var Step:= FModel.Tour[pStep];
@@ -388,8 +407,9 @@ begin
   if Step.Facts <> nil then
   begin
     Result:= Result + '<ul class="facts">' + LF;
-    for var Fact in Step.Facts do
-      Result:= Result + '<li>' + FactHtml(Fact, Step.Links, Shown) + '</li>' + LF;
+    for var F:= 0 to High(Step.Facts) do
+      Result:= Result + '<li>' + (if (Step.Kind = STEP_DATA) and (F < Length(FModel.Facts.Tables)) then
+        TableHtml(Step.Facts[F], FModel.Facts.Tables[F]) else FactHtml(Step.Facts[F], Step.Links, Shown)) + '</li>' + LF;
     Result:= Result + '</ul>' + LF;
   end;
   var Rest: TArray<string>:= [];
