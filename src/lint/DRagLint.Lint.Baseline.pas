@@ -114,9 +114,9 @@ type
     /// </remarks>
     class function SourceLineText(const AFile: string; ALine: Integer;
       const ACache: TDictionary<string, TArray<string>>): string; static;
-    /// The trimmed source line of every finding, read from disk.
+    { The trimmed source line of every finding, read from disk. }
     class function LineTextsOf(const AFindings: TArray<TLintFinding>): TArray<string>; static;
-    /// One version 2 fingerprint per finding, with the line texts given.
+    { One version 2 fingerprint per finding, with the line texts given. }
     class function PortableWith(const AFindings: TArray<TLintFinding>; const ALineTexts: TArray<string>;
       const ARoot: string): TArray<string>; static;
   public
