@@ -74,10 +74,12 @@ type
       FFacts: TDictionary<Int64, TSymbolFacts>;
       FSpans: TList<TSpan>;
       FLocals: TDictionary<string, string>;
+      FAround: TDictionary<Integer, TArray<TSpan>>; // per line, filled on demand
       FIndexLoaded: Boolean;
     procedure LoadEdges;
     procedure LoadSymbols;
     procedure LoadIndex;
+    function SpansAround(ALine: Integer): TArray<TSpan>;
   public
     /// <summary>Wraps the parsed file of ACtx; reads the index only when first asked.</summary>
     /// <param name="ACtx">The file being linted; Store may be nil (every index question then answers "unknown").</param>
@@ -381,10 +383,12 @@ begin
   FFacts:= TDictionary<Int64, TSymbolFacts>.Create;
   FSpans:= TList<TSpan>.Create;
   FLocals:= TDictionary<string, string>.Create;
+  FAround:= TDictionary<Integer, TArray<TSpan>>.Create;
 end;
 
 destructor TV210Unit.Destroy;
 begin
+  FAround.Free;
   FLocals.Free;
   FSpans.Free;
   FFacts.Free;
@@ -484,21 +488,33 @@ begin
   FFacts.Add(ASymbolId, Result);
 end;
 
+{ The routines a line lies in, innermost first. }
+function TV210Unit.SpansAround(ALine: Integer): TArray<TSpan>;
+begin
+  Result:= nil;
+  for var LSpan: TSpan in FSpans do
+  begin
+    if (ALine < LSpan.LineFrom) or (ALine > LSpan.LineTo) then Continue;
+    var LAt: Integer:= 0;
+    while (LAt < Length(Result)) and (Result[LAt].LineTo - Result[LAt].LineFrom <= LSpan.LineTo - LSpan.LineFrom) do Inc(LAt);
+    Insert(LSpan, Result, LAt);
+  end;
+end;
+
 function TV210Unit.LocalType(const AName: string; const AAt: TTSNode): string;
 begin
   Result:= '';
   LoadIndex;
   var LLine: Integer:= Integer(AAt.StartPoint.Row) + 1;
-  var LBest: Integer:= MaxInt;
-  { the innermost routine that declares the name }
-  for var LSpan: TSpan in FSpans do
+  var LAround: TArray<TSpan>;
+  if not FAround.TryGetValue(LLine, LAround) then
   begin
-    if (LLine < LSpan.LineFrom) or (LLine > LSpan.LineTo) or (LSpan.LineTo - LSpan.LineFrom >= LBest) then Continue;
-    var LType: string;
-    if not FLocals.TryGetValue(IntToStr(LSpan.Id) + KEY_SEP + LowerCase(AName), LType) then Continue;
-    LBest:= LSpan.LineTo - LSpan.LineFrom;
-    Result:= LType;
+    LAround:= SpansAround(LLine);
+    FAround.Add(LLine, LAround);
   end;
+  { the innermost routine that declares the name }
+  for var LSpan: TSpan in LAround do
+    if FLocals.TryGetValue(IntToStr(LSpan.Id) + KEY_SEP + LowerCase(AName), Result) then Exit;
 end;
 
 function TV210Unit.Finding(const ARule, ASeverity, AMessage: string; const ANode: TTSNode): TLintFinding;
