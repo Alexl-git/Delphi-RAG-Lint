@@ -479,7 +479,7 @@ begin
       if C.Kind <> ockUnchanged then
         for S in OrmSplitLines(OrmChangeDiff(C)) do
           pOut.Add(S);
-  if MatchText(pOptions.Sub, ['gen-orm', 'gen-dataservice', 'gen-orm-tests']) then
+  if MatchText(pOptions.Sub, ['gen-orm', 'update-orm', 'gen-dataservice', 'gen-orm-tests']) then
     for C in pPlan do
       if C.Kind = ockNew then
         pOut.Add('add to project: ' + C.FileName);
