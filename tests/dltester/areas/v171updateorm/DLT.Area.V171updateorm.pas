@@ -8,7 +8,7 @@ interface
 implementation
 
 uses
-  DLT.V171updateorm.UsesRefresh,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-20 UPDATEORM: area manifest: linked for the unit's initialization (DUnitX fixture registration)
-  DLT.V171updateorm.SetColumn;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-20 UPDATEORM: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V171updateorm.UsesRefresh,  // dl:ok unused-unit-in-uses@e977 -- REVIEWED 2026-12-20 UPDATEORM: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V171updateorm.SetColumn;  // dl:ok unused-unit-in-uses@3d63 -- REVIEWED 2026-12-20 UPDATEORM: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
