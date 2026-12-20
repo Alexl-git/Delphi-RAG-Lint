@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
-  DLT.V171ruleson.DefaultsOn;
+  DLT.V171ruleson.DefaultsOn,
+  DLT.V171ruleson.DmGlobalHint;
 
 end.
