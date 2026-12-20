@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.70.0-alpha",
-  "summary": "Five rules for threads: Execute called directly, COM without CoInitialize, a shared database component, an object freed under a running task, a lock taken twice",
+  "summary": "Eight rules for threads and locks: Execute called directly, COM, shared connections, freed objects, locks taken twice, Synchronize deadlocks, read-lock writes",
   "intro": "Read this when a program hangs, crashes or fails only now and then and it uses threads or tasks: drag-lint finds a thread whose Execute is called like a method, COM used on a thread that never initialised it, the main thread's database connection used by a worker, an object freed while a task still uses it, and a lock a thread takes twice.",
   "wikiPage": "thread-safety-rules",
   "surfaces": [
@@ -23,7 +23,7 @@
   "audience": "both",
   "verified": {
     "date": "2026-12-20",
-    "by": "THREADMORE",
+    "by": "THREADMORE2",
     "build": "1.70.0-alpha",
     "surfaceHash": "e223167149cb7c42b79d517a02d23de717dc182503f6ab30e238568cc78b7f85"
   }

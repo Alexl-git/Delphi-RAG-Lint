@@ -8,6 +8,9 @@ unit DRagLint.V210.LockRules;
   lock-record-copied (warning): a lock that is a record assigned to another variable, or passed by value.
   lock-on-unsuitable-object (warning): a lock taken on a string, a class reference, the global Application or Screen, or on
     an object the routine has just created and no other code can see.
+  field-written-under-read-lock (error): a field of the class, or an element of one (FMap[K] := V), assigned (also Inc / Dec /
+    Include / Exclude) between BeginRead and
+    EndRead of a read-write lock: other readers hold the same lock and read or write the field at the same time.
   lock-taken-twice (error): a TSpinLock or TLightweightMREW taken again by the thread that holds it. Neither is re-entrant, so
     the thread waits for itself. Two read locks of one TLightweightMREW are allowed and stay silent.
 
@@ -37,13 +40,15 @@ const
   RULE_LOCK_OBJECT = 'lock-on-unsuitable-object';
   /// <summary>Rule id: a lock that is not re-entrant taken again while it is held.</summary>
   RULE_LOCK_TWICE = 'lock-taken-twice';
+  /// <summary>Rule id: a field written while only a read lock is held.</summary>
+  RULE_READ_WRITE = 'field-written-under-read-lock';
 
 type
   /// <summary>Checker entry points of the lock-misuse rules; called by TV151Dispatch.</summary>
   /// <remarks>Stateless; class methods only. The family has no form, raw-bytes or project-wide check.</remarks>
   TV210LockRules = class
   public
-    /// <summary>Declares the five rule ids (bug-patterns; lock-empty-region is OFF by default, the others ON).</summary>
+    /// <summary>Declares the six rule ids (bug-patterns; lock-empty-region is OFF by default, the others ON).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
     /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -205,7 +210,7 @@ type
   TMentionUse = (muEscapes, muNeutral, muCreates, muLocks);
 
   { The scan of one file. }
-  TLockScan = class  // dl:ok high-response@b1fc -- REVIEWED 2026-12-20: one scan object for four rules that share the lock types, the event list and the type cache
+  TLockScan = class  // dl:ok high-response@b1fc, god-class@b1fc -- REVIEWED 2026-12-20: one scan object for four rules that share the lock types, the event list and the type cache; REVIEWED 2026-12-20: one scan object for the six lock rules; they share the lock types, the event list and the type cache
   strict private
     FCtx: TV151FileCtx;
     FSrc: TBytes;                          // the parsed text: inactive conditional code is blanks
@@ -221,6 +226,7 @@ type
     FCopied: Boolean;
     FObject: Boolean;
     FTwice: Boolean;
+    FReadWrite: Boolean;
     FRoutines: TDictionary<string, TTSNode>;  // 'class.method' -> its defProc; a null node for an overloaded name
     function Between(AFrom, ATo: UInt32): string;
     function Key(const ANode: TTSNode): string;
@@ -257,13 +263,14 @@ type
     function TakesLock(const ADef: TTSNode; const AKey: string; AHeld: TLockMode): Boolean;
     procedure CheckCallsUnderLock(const ADef, AHeldFrom, AHeldTo: TTSNode; const ALock: TLockEvent);
     procedure CheckTwice(const ADef: TTSNode; AEvents: TList<TLockEvent>);
+    procedure CheckReadWrites(const ADef: TTSNode; AEvents: TList<TLockEvent>);
     procedure CheckScope(const ADef: TTSNode);
     procedure Walk(const ANode: TTSNode);
     procedure Report(const ARule, ASeverity, AMessage: string; const ANode: TTSNode);
   public
     constructor Create(const ACtx: TV151FileCtx; const AParsed: TParsedFile; const AText: string);
     destructor Destroy; override;
-    function Run(AKind, AEmpty, ACopied, AObject, ATwice: Boolean): TArray<TLintFinding>;
+    function Run(AKind, AEmpty, ACopied, AObject, ATwice, AReadWrite: Boolean): TArray<TLintFinding>;
   end;
 
 { ---------- node helpers ---------- }
@@ -996,6 +1003,67 @@ begin
   end;
 end;
 
+{ ---------- field-written-under-read-lock ---------- }
+
+{ `L.BeginRead; .. L.EndRead` in one statement list (directly or through a try): a write of a field between the two. A routine
+  that takes the write lock in between (an upgrade) is not read. }
+procedure TLockScan.CheckReadWrites(const ADef: TTSNode; AEvents: TList<TLockEvent>);
+var
+  LFrom, LTo: UInt32;
+  LClass: string;
+
+  { The field a statement node writes, or a null node. }
+  function WrittenField(const ANode: TTSNode): TTSNode;
+  begin
+    Result:= Default(TTSNode);
+    var LTarget: TTSNode:= Default(TTSNode);
+    if ANode.NodeType = N_ASSIGN then
+    begin
+      LTarget:= Unwrap(ANode.ChildByField(F_LHS));
+      { FMap[Key] := V: the element of a field is written through the field }
+      while (not LTarget.IsNull) and (LTarget.NodeType = 'exprSubscript') do LTarget:= Unwrap(LTarget.ChildByField(F_ENTITY));
+    end
+    else if (ANode.NodeType = N_CALL) and MatchStr(CmpLow(FSrc, ANode.ChildByField(F_ENTITY)), ['inc', 'dec', 'include', 'exclude']) then
+    begin
+      var LArgs: TArray<TTSNode>:= ArgsOf(ANode);
+      if Length(LArgs) > 0 then LTarget:= Unwrap(LArgs[0]);
+    end;
+    if LTarget.IsNull then Exit;
+    if (LTarget.NodeType = N_DOT) and (CmpLow(FSrc, LTarget.ChildByField(F_LHS)) = 'self') then LTarget:= LTarget.ChildByField(F_RHS);
+    if (LTarget.NodeType = N_IDENT) and not InWith(LTarget)
+      and FScope.IsFieldAt(CmpLow(FSrc, LTarget), Integer(LTarget.StartPoint.Row) + 1, LClass) then Result:= LTarget;
+  end;
+
+  procedure Visit(const ANode: TTSNode);
+  begin
+    if ANode.IsNull or IsScope(ANode) or (ANode.EndByte <= LFrom) or (ANode.StartByte >= LTo) then Exit;
+    if ANode.StartByte >= LFrom then
+    begin
+      var LField: TTSNode:= WrittenField(ANode);
+      if not LField.IsNull then
+        Report(RULE_READ_WRITE, SEV_ERROR, Format('%s is written while only the read lock is held: other threads hold the same read ' +
+          'lock and read or write %0:s at the same time (CWE-362). Take the write lock for this', [CmpText(FSrc, LField)]), LField);
+    end;
+    for var I: Integer:= 0 to Integer(ANode.NamedChildCount) - 1 do Visit(ANode.NamedChild(I));
+  end;
+
+begin
+  LClass:= '';
+  for var I: Integer:= 0 to AEvents.Count - 1 do
+  begin
+    var LOpen: TLockEvent:= AEvents[I];
+    if not LOpen.Open or LOpen.IsTry or (LOpen.Mode <> lmRead) or not IsPlainStatement(LOpen.Whole) then Continue;
+    var LNext: Integer:= I + 1;
+    while (LNext < AEvents.Count) and (AEvents[LNext].Key <> LOpen.Key) do Inc(LNext);
+    if (LNext = AEvents.Count) or AEvents[LNext].Open or (AEvents[LNext].Mode <> lmRead) then Continue;
+    if LClass = '' then LClass:= FScope.ClassAt(Integer(LOpen.Whole.StartPoint.Row) + 1);
+    if LClass = '' then Exit;
+    LFrom:= LOpen.Whole.EndByte;
+    LTo:= AEvents[LNext].Whole.StartByte;
+    for var K: Integer:= 0 to Integer(ADef.NamedChildCount) - 1 do Visit(ADef.NamedChild(K));
+  end;
+end;
+
 procedure TLockScan.CheckScope(const ADef: TTSNode);
 begin
   var LEvents: TList<TLockEvent>:= TList<TLockEvent>.Create;
@@ -1005,6 +1073,7 @@ begin
     if FKind then CheckKinds(ADef, LEvents);
     if FEmpty then CheckEmpty(ADef, LEvents);
     if FTwice then CheckTwice(ADef, LEvents);
+    if FReadWrite then CheckReadWrites(ADef, LEvents);
     if not FObject then Exit;
     for var E: TLockEvent in LEvents do
       if E.Open and E.Key.StartsWith(MONITOR_KEY) then CheckMonitorObject(E.Whole);
@@ -1022,8 +1091,9 @@ begin
   for var I: Integer:= 0 to Integer(ANode.NamedChildCount) - 1 do Walk(ANode.NamedChild(I));
 end;
 
-function TLockScan.Run(AKind, AEmpty, ACopied, AObject, ATwice: Boolean): TArray<TLintFinding>;
+function TLockScan.Run(AKind, AEmpty, ACopied, AObject, ATwice, AReadWrite: Boolean): TArray<TLintFinding>;
 begin
+  FReadWrite:= AReadWrite;
   FTwice:= ATwice;
   if FTwice then CollectRoutines(FRoot);
   FKind:= AKind;
@@ -1051,6 +1121,8 @@ begin
   ADecls.Add(V151Rule(RULE_LOCK_TWICE, CATEGORY, SEV_ERROR, 'A TSpinLock or TLightweightMREW is taken again by the routine that ' +
     'holds it, directly or in a method of the same class it calls: the lock is not re-entrant and the thread waits for itself ' +
     '(CWE-764). Needs --db'));
+  ADecls.Add(V151Rule(RULE_READ_WRITE, CATEGORY, SEV_ERROR, 'A field of the class is written between BeginRead and EndRead ' +
+    'of a read-write lock: the readers that share the lock race on it (CWE-362). Needs --db', False));
 end;
 
 class function TV210LockRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
@@ -1068,7 +1140,10 @@ begin
   var LCopied: Boolean:= Enabled(RULE_LOCK_COPIED);
   var LObject: Boolean:= Enabled(RULE_LOCK_OBJECT);
   var LTwice: Boolean:= Enabled(RULE_LOCK_TWICE);
-  if not (LKind or LEmpty or LCopied or LObject or LTwice) then Exit;
+  var LReadWrite: Boolean:= Enabled(RULE_READ_WRITE);
+  var LAny: Boolean:= LKind or LEmpty or LCopied;
+  LAny:= LAny or LObject or LTwice or LReadWrite;
+  if not LAny then Exit;
   var LParsed: TParsedFile:= TAstParseCache.Get(ACtx.Path);
   if (LParsed.Tree = nil) or (LParsed.Src = nil) then Exit;
   var LText: string:= LowerCase(TEncoding.UTF8.GetString(LParsed.Src));
@@ -1077,7 +1152,7 @@ begin
   if not LFound then Exit;
   var LScan: TLockScan:= TLockScan.Create(ACtx, LParsed, LText);
   try
-    Result:= LScan.Run(LKind, LEmpty, LCopied, LObject, LTwice);
+    Result:= LScan.Run(LKind, LEmpty, LCopied, LObject, LTwice, LReadWrite);
   finally
     LScan.Free;
   end;

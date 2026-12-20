@@ -16,6 +16,11 @@ unit DRagLint.V210.ThreadRules;
     frees that object without waiting. Silent when anything between the start and the Free looks like a wait (a name with `wait`
     in it, Value, Sleep, CheckSynchronize, ..) or does more with the task variable than start it, when the Free stands in an
     except part or in a branch the start is not in, or when the task's own code assigns the variable.
+  task-synchronize-deadlock (CWE-833): a form or frame method starts a TParallel.For, or a task it then waits for (Wait without a
+    time limit, Value, TTask.WaitForAll / WaitForAny), whose code calls TThread.Synchronize. The waiting main thread never runs
+    the synchronised call, unless the pool is Interactive (default False): silent when the project names Interactive.
+  threadvar-set-in-initialization (CWE-665): a threadvar given its value in the initialization section and assigned nowhere else
+    while a routine of the unit reads it: initialization runs on the main thread, every other thread sees the default.
 
   Called only by DRagLint.V151.Dispatch (the ONE provider mechanism). }
 
@@ -36,6 +41,10 @@ const
   RULE_SHARED_DB = 'shared-database-component-in-thread';
   /// <summary>Rule id: a local object freed while a task that uses it may still run.</summary>
   RULE_TASK_FREED = 'object-freed-while-task-runs';
+  /// <summary>Rule id: the main thread waits for a task that calls TThread.Synchronize.</summary>
+  RULE_TASK_SYNC = 'task-synchronize-deadlock';
+  /// <summary>Rule id: a threadvar that only the initialization section assigns.</summary>
+  RULE_THREADVAR_INIT = 'threadvar-set-in-initialization';
 
 type
   /// <summary>Checker entry points of the 2.1 thread rules; called by TV151Dispatch.</summary>
@@ -138,6 +147,26 @@ const
     'iscomplete', 'status', 'raise', 'synchronize');
   TASK_OWNERS: array[0..1] of string = ('ttask', 'tthread');
 
+  SYNC_CALLS: array[0..2] of string = ('tthread.synchronize', 'tthread.current.synchronize', 'tthread.currentthread.synchronize');
+  WAIT_ALL_CALLS: array[0..1] of string = ('ttask.waitforall', 'ttask.waitforany');
+  NAME_VALUE = 'value';
+  NAME_INFINITE = 'infinite';
+  NAME_INTERACTIVE = 'interactive';
+  N_INITIALIZATION = 'initialization';
+  N_THREADVAR = 'kThreadvar';
+  N_DECL_VARS = 'declVars';
+  N_DECL_VAR = 'declVar';
+  SQL_WRITES_ELSEWHERE =
+    'SELECT 1 FROM refs r JOIN files f ON f.id = r.file_id WHERE r.name_text = :n COLLATE NOCASE ' +
+    'AND (r.kind = ''write'' OR r.access_mode = ''write'') AND f.path <> :p COLLATE NOCASE LIMIT 1';
+  P_PATH = 'p';
+
+  MSG_TASK_SYNC = '%s waits for code started at line %d that calls TThread.Synchronize (line %d): Synchronize waits for this ' +
+    'main thread, which waits for the task -- the program hangs (CWE-833). Use TThread.Queue, do not wait, or make the pool ' +
+    'Interactive';
+  MSG_THREADVAR = 'The threadvar %s gets its value only here, in the initialization section, which runs on the main thread: every ' +
+    'other thread that reads it sees the default value (CWE-665). Set it where each thread starts, or make it a normal variable';
+
   MSG_TASK_FREED = '%s is freed here, but the code started at line %d still uses it and nothing waits for that code to end: it ' +
     'can run after the Free and touch freed memory (CWE-416). Wait for the task first, or let the task free the object';
 
@@ -175,6 +204,10 @@ type
     function MayHaveEnded(const ANodes: TArray<TTSNode>; const ALambda, AFree: TTSNode): Boolean;
     function FreeFollows(const ARoutine, ALambda, AFree: TTSNode): Boolean;
     procedure CheckTaskFrees(const ALambda: TTSNode);
+    function NamesIdent(const ANode: TTSNode; const AName: string): Boolean;
+    function SyncCallIn(const ABody: TThreadBody): TTSNode;
+    function WaitOn(const ARoutine, ALambda, ACall: TTSNode): TTSNode;
+    function WritesElsewhere(const AName: string): Boolean;
     procedure Emit(const ARule: string; const ANode: TTSNode; const AMessage: string);
   public
     constructor Create(const ACtx: TV151FileCtx);
@@ -183,6 +216,8 @@ type
     procedure ComWithoutInit;
     procedure SharedDatabase;
     procedure FreedWhileRunning;
+    procedure WaitedTaskSync;
+    procedure ThreadVarInInit;
     function Findings: TArray<TLintFinding>;
   end;
 
@@ -597,6 +632,160 @@ begin
     if B.Kind in [tbkTask, tbkAnonymous] then CheckTaskFrees(B.Parts[0].Scope);
 end;
 
+{ The first TThread.Synchronize call the body's code makes; a null node when there is none. }
+function TThreadChecks.SyncCallIn(const ABody: TThreadBody): TTSNode;
+begin
+  Result:= Default(TTSNode);
+  for var P: TThreadPart in ABody.Parts do
+    for var N: TTSNode in FCode.NodesOf(P.Scope) do
+      if (N.NodeType = N_CALL) and ThcInList(FCode.CallName(N), SYNC_CALLS) then Exit(N);
+end;
+
+{ True when ANode is, or holds, the identifier AName. }
+function TThreadChecks.NamesIdent(const ANode: TTSNode; const AName: string): Boolean;
+begin
+  if ANode.IsNull then Exit(False);
+  if (ANode.NodeType = N_IDENT) and (FCode.Source.Canon(ANode) = AName) then Exit(True);
+  Result:= False;
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+    if NamesIdent(ANode.NamedChild(I), AName) then Exit(True);
+end;
+
+{ True when a wait call has no time limit: no argument, or INFINITE. }
+function WithoutLimit(const ACode: TThreadCode; const ACall: TTSNode; AFirstArg: Integer): Boolean;
+begin
+  if (ACall.IsNull) or (ACall.NodeType <> N_CALL) then Exit(True);
+  var LArgs: TTSNode:= ACall.ChildByField(F_ARGS);
+  Result:= LArgs.IsNull or (Integer(LArgs.NamedChildCount) <= AFirstArg)
+    or (ACode.Source.Canon(LArgs.NamedChild(AFirstArg)) = NAME_INFINITE);
+end;
+
+{ The node where the routine waits for the task the call started; a null node when it does not wait for it. }
+function TThreadChecks.WaitOn(const ARoutine, ALambda, ACall: TTSNode): TTSNode;
+begin
+  Result:= Default(TTSNode);
+  { TTask.Run(..).Wait }
+  var LUp: TTSNode:= ACall.Parent;
+  while (not LUp.IsNull) and ((LUp.NodeType = N_DOT) or (LUp.NodeType = N_CALL)) do
+  begin
+    if (LUp.NodeType = N_DOT) and ThcInList(FCode.Source.Canon(LUp.ChildByField(F_RHS)), [NAME_WAIT, NAME_VALUE]) then
+    begin
+      var LCall: TTSNode:= LUp.Parent;
+      if (LCall.NodeType <> N_CALL) or not ThrbSameNode(LCall.ChildByField(F_ENTITY), LUp) then LCall:= Default(TTSNode);
+      if WithoutLimit(FCode, LCall, 0) then Exit(LUp.ChildByField(F_RHS));
+    end;
+    LUp:= LUp.Parent;
+  end;
+  var LTask: string:= TaskVariable(ALambda);
+  if LTask = '' then Exit;
+  for var N: TTSNode in FCode.NodesOf(ARoutine) do
+  begin
+    if N.StartByte < ALambda.EndByte then Continue;
+    if (N.NodeType = N_DOT) and (FCode.Source.Canon(N.ChildByField(F_LHS)) = LTask)
+      and ThcInList(FCode.Source.Canon(N.ChildByField(F_RHS)), [NAME_WAIT, NAME_VALUE]) then
+    begin
+      var LCall: TTSNode:= N.Parent;
+      if (LCall.NodeType <> N_CALL) or not ThrbSameNode(LCall.ChildByField(F_ENTITY), N) then LCall:= Default(TTSNode);
+      if WithoutLimit(FCode, LCall, 0) then Exit(N.ChildByField(F_RHS));
+    end
+    else if (N.NodeType = N_CALL) and ThcInList(FCode.CallName(N), WAIT_ALL_CALLS) and (ArgCount(N) > 0)
+      and WithoutLimit(FCode, N, 1) and NamesIdent(N.ChildByField(F_ARGS).NamedChild(0), LTask) then
+      Exit(N);
+  end;
+end;
+
+procedure TThreadChecks.WaitedTaskSync;
+begin
+  if not FCode.Ready or NamedInProject(NAME_INTERACTIVE) then Exit;
+  for var B: TThreadBody in FCode.Bodies do
+  begin
+    if B.Kind not in [tbkTask, tbkParallelFor] then Continue;
+    var LSync: TTSNode:= SyncCallIn(B);
+    if LSync.IsNull then Continue;
+    var LLambda: TTSNode:= B.Parts[0].Scope;
+    { the routine that starts the code, with no anonymous method between: it is the code that waits }
+    var LRoutine: TTSNode:= LLambda.Parent;
+    while (not LRoutine.IsNull) and (LRoutine.NodeType <> N_ROUTINE) and (LRoutine.NodeType <> N_LAMBDA) do LRoutine:= LRoutine.Parent;
+    if LRoutine.IsNull or (LRoutine.NodeType <> N_ROUTINE) then Continue;
+    var LClass: string;
+    FCode.RoutineAt(LLambda, LClass);
+    if (LClass = '') or not FCode.Source.IsFormClass(LClass) then Continue;
+    { a form method that thread code of this unit calls is not only on the main thread }
+    var LOnThread: Boolean:= False;
+    for var O: TThreadBody in FCode.Bodies do
+      for var I: Integer:= 1 to High(O.Parts) do LOnThread:= LOnThread or ThrbSameNode(O.Parts[I].Scope, LRoutine);
+    if LOnThread then Continue;
+    var LCall: TTSNode;
+    ThrbLambdaKind(FCode.Source, LLambda, LCall);
+    var LWait: TTSNode:= if B.Kind = tbkParallelFor then LCall.ChildByField(F_ENTITY) else WaitOn(LRoutine, LLambda, LCall);
+    if not LWait.IsNull then
+      Emit(RULE_TASK_SYNC, LWait, Format(MSG_TASK_SYNC, [Trim(FCode.Source.Text(if B.Kind = tbkParallelFor then LWait else LWait.Parent)),
+        Integer(LLambda.StartPoint.Row) + 1, Integer(LSync.StartPoint.Row) + 1]));
+  end;
+end;
+
+{ True when another unit of the project writes AName. A store that cannot be asked answers True. }
+function TThreadChecks.WritesElsewhere(const AName: string): Boolean;
+begin
+  if FStore is not TSQLiteSymbolStore then Exit(True);
+  var LQuery: TFDQuery:= TFDQuery.Create(nil);
+  try
+    LQuery.Connection:= (FStore as TSQLiteSymbolStore).GetConnection;
+    LQuery.SQL.Text:= SQL_WRITES_ELSEWHERE;
+    LQuery.ParamByName(P_NAME).AsString:= AName;
+    LQuery.ParamByName(P_PATH).AsString:= FPath;
+    LQuery.Open;
+    Result:= not LQuery.Eof;
+  finally
+    LQuery.Free;
+  end;
+end;
+
+procedure TThreadChecks.ThreadVarInInit;
+begin
+  if not FCode.Ready then Exit;
+  var LInit: TTSNode:= Default(TTSNode);
+  var LNames: TList<string>:= TList<string>.Create;
+  try
+    for var N: TTSNode in FCode.Source.Nodes do
+      if N.NodeType = N_INITIALIZATION then LInit:= N
+      else if (N.NodeType = N_DECL_VARS) and (N.ChildCount > 0) and (N.Child(0).NodeType = N_THREADVAR) then
+        for var I: Integer:= 0 to N.NamedChildCount - 1 do
+          if N.NamedChild(I).NodeType = N_DECL_VAR then
+            for var K: Integer:= 0 to N.NamedChild(I).NamedChildCount - 1 do
+              if N.NamedChild(I).NamedChild(K).NodeType = N_IDENT then LNames.Add(FCode.Source.Canon(N.NamedChild(I).NamedChild(K)));
+    if LInit.IsNull or (LNames.Count = 0) then Exit;
+    for var LName: string in LNames do
+    begin
+      var LSet: TTSNode:= Default(TTSNode);
+      var LElse, LRead: Boolean;
+      LElse:= False;
+      LRead:= False;
+      for var N: TTSNode in FCode.Source.Nodes do
+      begin
+        var LInInit: Boolean:= (N.StartByte >= LInit.StartByte) and (N.EndByte <= LInit.EndByte);
+        if N.NodeType = N_ASSIGN then
+        begin
+          if FCode.Source.Canon(N.ChildByField(F_LHS)) <> LName then Continue;
+          if LInInit and LSet.IsNull then LSet:= N.ChildByField(F_LHS) else if not LInInit then LElse:= True;
+        end
+        else if (N.NodeType = N_IDENT) and not LInInit and (FCode.Source.Canon(N) = LName) then
+        begin
+          var LDef: TTSNode:= N.Parent;
+          while (not LDef.IsNull) and (LDef.NodeType <> N_ROUTINE) do LDef:= LDef.Parent;
+          { a name passed to a routine may be set by it (FreeAndNil, a var parameter): treat it as a write }
+          if N.Parent.NodeType = N_ARGS then LElse:= True;
+          LRead:= LRead or not LDef.IsNull;
+        end;
+      end;
+      if (not LSet.IsNull) and LRead and not LElse and not WritesElsewhere(LName) then
+        Emit(RULE_THREADVAR_INIT, LSet, Format(MSG_THREADVAR, [FCode.Source.Text(LSet)]));
+    end;
+  finally
+    LNames.Free;
+  end;
+end;
+
 { TV210ThreadRules }
 
 class procedure TV210ThreadRules.Catalog(const ADecls: TList<TV151RuleDecl>);
@@ -614,6 +803,12 @@ begin
     'connection is not reported. A thread that is the only user of the module is safe, which the code cannot show. Needs --db', False));
   ADecls.Add(V151Rule(RULE_TASK_FREED, CATEGORY, SEVERITY, 'A local object used by the code of a TTask or an anonymous thread ' +
     'is freed by the routine that started it, with no wait in between: the code can run after the Free (CWE-416). Needs --db', True));
+  ADecls.Add(V151Rule(RULE_TASK_SYNC, CATEGORY, SEVERITY, 'A form or frame method waits (TParallel.For, Wait, Value, ' +
+    'TTask.WaitForAll / WaitForAny without a time limit) for a task whose code calls TThread.Synchronize: the main thread ' +
+    'cannot run the call it waits for (CWE-833). Silent when the project sets a pool Interactive. Needs --db', False));
+  ADecls.Add(V151Rule(RULE_THREADVAR_INIT, CATEGORY, SEVERITY, 'A threadvar is assigned only in the initialization section ' +
+    'and read by a routine of the unit: initialization runs on the main thread, so every other thread reads the default ' +
+    '(CWE-665). Needs --db', False));
 end;
 
 class function TV210ThreadRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
@@ -639,13 +834,19 @@ begin
     'tado', 'xmldocument', 'loadxmldata', 'remote', ' co', '=co', '(co']);
   var LShared: Boolean:= Enabled(RULE_SHARED_DB, ['tthread', 'ttask', 'tparallel', NAME_EXECUTE]);
   var LFreed: Boolean:= Enabled(RULE_TASK_FREED, ['ttask', 'createanonymousthread']);
-  if not (LDirect or LCom or LShared or LFreed) then Exit;
+  var LTaskSync: Boolean:= Enabled(RULE_TASK_SYNC, ['synchronize']);
+  var LThreadVar: Boolean:= Enabled(RULE_THREADVAR_INIT, ['threadvar']);
+  var LAny: Boolean:= LDirect or LCom or LShared;
+  LAny:= LAny or LFreed or LTaskSync or LThreadVar;
+  if not LAny then Exit;
   var LChecks: TThreadChecks:= TThreadChecks.Create(ACtx);
   try
     if LDirect then LChecks.ExecuteDirect;
     if LCom then LChecks.ComWithoutInit;
     if LShared then LChecks.SharedDatabase;
     if LFreed then LChecks.FreedWhileRunning;
+    if LTaskSync then LChecks.WaitedTaskSync;
+    if LThreadVar then LChecks.ThreadVarInInit;
     Result:= LChecks.Findings;
   finally
     LChecks.Free;

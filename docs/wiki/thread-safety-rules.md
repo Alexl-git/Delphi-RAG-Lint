@@ -1,6 +1,7 @@
 # Thread safety rules (2.1)
 
-Four lint rules about code that runs on a worker thread, and one about locks. `shared-database-component-in-thread` is OFF by default, the others are ON. All need a project index
+Six lint rules about code that runs on a worker thread, and two about locks. `shared-database-component-in-thread` and the three rules added in 2.1 later (`task-synchronize-deadlock`,
+`field-written-under-read-lock`, `threadvar-set-in-initialization`) are OFF by default, the others are ON. All need a project index
 (`--db`): types and class ancestry come from it. Without an index they report nothing. There is no automatic fix.
 
 ```
@@ -15,6 +16,9 @@ drag-lint lint-all --db <project.sqlite> --library-db <library.sqlite> --enable 
 | `shared-database-component-in-thread` | concurrency | warning | OFF | CWE-362 |
 | `object-freed-while-task-runs` | concurrency | warning | ON | CWE-416 |
 | `lock-taken-twice` | bug-patterns | error | ON | CWE-764 |
+| `task-synchronize-deadlock` | concurrency | warning | OFF | CWE-833 |
+| `field-written-under-read-lock` | bug-patterns | error | OFF | CWE-362 |
+| `threadvar-set-in-initialization` | concurrency | warning | OFF | CWE-665 |
 
 ## What counts as thread code
 
@@ -104,6 +108,54 @@ try
 Not reported: two read locks, the `Try..` calls, a method that takes the lock only under a condition, and the re-entrant locks
 (`TCriticalSection`, `TMonitor`, `TMREWSync`).
 
+## task-synchronize-deadlock
+
+A form or frame method starts a task, or a `TParallel.For`, and waits for it while the task's code calls `TThread.Synchronize`.
+`Synchronize` waits for the main thread, and the main thread waits for the task: the program hangs. The RTL's own comment on
+`TThreadPool.Interactive` (default `False`) describes this.
+
+```pascal
+Task := TTask.Run(procedure begin TThread.Synchronize(nil, ShowProgress); end);
+Task.Wait;                                    // reported
+```
+
+A wait is `Wait` without a time limit (or with `INFINITE`), `Value` of a future, `TTask.WaitForAll` / `WaitForAny` that names the
+task, a `.Wait` straight on the start, and every `TParallel.For`. The `Synchronize` call may also be in a routine of the unit the
+task calls.
+
+Not reported: `TThread.Queue`; a wait with a time limit; a method of a class that is no form or frame, or one that thread code of
+the unit also calls; any project that names `Interactive` (a pool set to pump synchronised calls while it waits).
+
+## field-written-under-read-lock
+
+A field of the class written between `BeginRead` and `EndRead`. Every reader holds the same read lock, so two readers write the
+field at the same time.
+
+```pascal
+FLock.BeginRead;
+try
+  Inc(FHits);                                 // reported: take the write lock
+```
+
+A write is an assignment, `Inc`, `Dec`, `Include` or `Exclude` of a field, also through `Self`, and an assignment to an element
+of a field (`FMap[Key] := Value`, the usual cache bug). Not reported: locals, a write after
+the routine has taken the write lock as well, method calls on a field (`FList.Add` cannot be told from a read).
+
+## threadvar-set-in-initialization
+
+A `threadvar` that gets its value only in the unit's `initialization` section while a routine of the unit reads it.
+Initialization runs on the main thread, so every other thread reads the default value (nil, 0, '').
+
+```pascal
+threadvar
+  GLog: TStringList;
+...
+initialization
+  GLog := TStringList.Create;                 // reported
+```
+
+Not reported: a threadvar that any routine, or another unit of the project, also assigns or passes to a routine (lazy creation
+per thread); one that no routine reads.
 ## Measured
 
 `lint-all` on index copies (library index attached): a large client and a large server project, a data loader, drag-lint itself,
@@ -115,6 +167,7 @@ false alarm, and also no real defect to give a true share for.
 To check that the silence is real, 176 units of real thread code were changed in scratch copies: `Start` to `Execute` (17 calls
 reported) and a read lock released with a second acquire (both reported). The unchanged units gave nothing.
 
+The three later rules had no finding in the four projects either and are OFF until real code shows them right.
 `shared-database-component-in-thread` is OFF by default because the code cannot show whether a thread is the only user of a data
 module, as it can be in a service.
 
