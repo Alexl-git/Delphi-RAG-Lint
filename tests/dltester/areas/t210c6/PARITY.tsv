@@ -35,3 +35,12 @@ autotest__run_convert_scaffold	missing --from/--to exit 2	TDLT2d1ConvertScaffold
 autotest__run_convert_scaffold	unresolved --from exit 1	TDLT2d1ConvertScaffoldTest.UnresolvedFrom_Exit1	exe	check-for-check
 autotest__run_convert_scaffold	unresolved --from names the type	TDLT2d1ConvertScaffoldTest.UnresolvedFrom_NamesType	exe	check-for-check
 autotest__run_convert_scaffold	scaffold exits 0	TDLT2d1ConvertScaffoldTest.Scaffold_ExitsZero	exe	check-for-check
+autotest__run_cycle_participant_unit	V both fixture indexes were built	TDLT2d1CycleParticipantUnitTest.V_IndexesBuilt	exe	check-for-check
+autotest__run_cycle_participant_unit	T1 exactly uA and uB, each anchored on its `unit` line (3)	TDLT2d1CycleParticipantUnitTest.T1_UaUbLine3	exe	check-for-check
+autotest__run_cycle_participant_unit	T1b both say the coupling runs through an INTERFACE	TDLT2d1CycleParticipantUnitTest.T1b_Interface	exe	check-for-check
+autotest__run_cycle_participant_unit	T1c the message names the group and points at cycles --plan	TDLT2d1CycleParticipantUnitTest.T1c_GroupAndPlan	exe	check-for-check
+autotest__run_cycle_participant_unit	T2 the bystander unit gets no finding	TDLT2d1CycleParticipantUnitTest.T2_Bystander	exe	check-for-check
+autotest__run_cycle_participant_unit	T4 an implementation-only cycle: two findings saying implementation-only	TDLT2d1CycleParticipantUnitTest.T4_ImplOnly	exe	check-for-check
+autotest__run_cycle_participant_unit	P2 CONTROL the rule is ON by default since 1.67 (a plain lint-all prints exactly the T1 findings: uA and uB at line 3)	TDLT2d1CycleParticipantUnitTest.P2_OnByDefault	exe	check-for-check
+autotest__run_cycle_participant_unit	T3 per-file lint of uB (not circular-uses' anchor) shows its finding	TDLT2d1CycleParticipantUnitTest.T3_PerFile	exe	check-for-check
+autotest__run_cycle_participant_unit	P1 CONTROL circular-uses sees the same cycle (one finding naming uA and uB)	TDLT2d1CycleParticipantUnitTest.P1_CircularUsesSame	exe	check-for-check

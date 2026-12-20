@@ -144,7 +144,6 @@ tests/autotest/run_coverage.ps1	release	default: fast (1.0 s)	1.0
 tests/autotest/run_csv_driver_tests.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_cwd_stray_file_guard.ps1	weekly	rule slow: 59.4 s >= 20 s	59.4
 tests/autotest/run_cycle_examples_fresh.ps1	weekly	rule realdb: needs a real project or library DB	23.2
-tests/autotest/run_cycle_participant_unit.ps1	release	default: fast (12.9 s)	12.9
 tests/autotest/run_cycle_plan_split_identity.ps1	weekly	rule realdb: needs a real project or library DB	11.3
 tests/autotest/run_cyclefix_a1_reindex.ps1	weekly	rule slow: 41.9 s >= 20 s	41.9
 tests/autotest/run_cyclefix_atomic.ps1	weekly	rule realdb: needs a real project or library DB	92.0

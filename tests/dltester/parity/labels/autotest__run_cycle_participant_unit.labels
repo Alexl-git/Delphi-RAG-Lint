@@ -1,0 +1,10 @@
+# autotest__run_cycle_participant_unit	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV6\scratch\seed\tests__autotest__run_cycle_participant_unit.ps1.log
+V both fixture indexes were built	static+runtime	1	
+T1 exactly uA and uB, each anchored on its `unit` line (3)	static+runtime	1	
+T1b both say the coupling runs through an INTERFACE	static+runtime	1	
+T1c the message names the group and points at cycles --plan	static+runtime	1	
+T2 the bystander unit gets no finding	static+runtime	1	
+T3 per-file lint of uB (not circular-uses' anchor) shows its finding	static+runtime	1	
+T4 an implementation-only cycle: two findings saying implementation-only	static+runtime	1	
+P1 CONTROL circular-uses sees the same cycle (one finding naming uA and uB)	static+runtime	1	
+P2 CONTROL the rule is ON by default since 1.67 (a plain lint-all prints exactly the T1 findings: uA and uB at line 3)	static+runtime	1	
