@@ -14,7 +14,7 @@ uses
 
 /// <summary>Reads the own units of a project, their classes and the links between them.</summary>
 /// <param name="pDbPath">The project index, full path; opened read-only.</param>
-/// <returns>A model with Project, Root, Fingerprint, LeftOut, Units, Links and Facts filled; Units[].Area is EXPLORER_NONE and Areas,
+/// <returns>A model with Project, Root, Fingerprint, LeftOut, Units, Links, Code and Facts filled; Units[].Area is EXPLORER_NONE and Areas,
 /// Maps and Tour are empty.</returns>
 /// <exception cref="EExplorerNoUnits">The index holds no unit of the project's own code.</exception>
 /// <exception cref="Exception">The file is not a readable index.</exception>
@@ -23,6 +23,7 @@ uses
 /// A link needs a uses entry with a resolved target or a call of confidence 'certain'; a shared method name is no link.
 /// WiredEvents counts every event of the form's .dfm, not only those of its root object. Tables of the database itself
 /// (RDB$.., MON$.., SQLITE_..) are no tables of the project. DecisionPoints is the stored cyclomatic number less one. A table counts once for a routine that reads and writes it.
+/// Code holds certain calls only; a call through an interface or a virtual method leads to the declared routine.
 /// ShownForms looks at Show, ShowModal, Run, Execute and Visible in the project file; a dialog whose class the index cannot tell ends
 /// the search, because a later form is not the first one.
 /// The result depends on the text in the index only, never on its database ids or on the source files.
@@ -40,7 +41,7 @@ const
   SQL_INDEXED = 'SELECT MAX(parsed_at) AS t FROM files';
   SQL_FINGERPRINT = 'SELECT value FROM schema_meta WHERE key = ''indexer_fingerprint''';
   SQL_UNITS = 'SELECT f.id AS fid, f.path AS path, s.name AS name, s.qualified_name AS qname, s.start_line AS line, ' +
-    'f.form_file_id AS form, s.kind AS kind FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.kind IN (' + UNIT_KINDS + ') ORDER BY f.path, s.start_line';
+    's.end_line AS last, f.form_file_id AS form, s.kind AS kind FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.kind IN (' + UNIT_KINDS + ') ORDER BY f.path, s.start_line';
   SQL_USES = 'SELECT file_id AS src, target_file_id AS dst, COUNT(*) AS n, MIN(start_line) AS line FROM unit_uses ' +
     'WHERE target_file_id IS NOT NULL AND target_file_id <> file_id GROUP BY file_id, target_file_id';
   { a class and its forward declaration have one qualified name: the row with most members comes first }
@@ -76,6 +77,12 @@ const
   SQL_ROUTINES = 'SELECT s.file_id AS fid, s.qualified_name AS qname, COALESCE(s.impl_start_line, s.start_line) AS line, ' +
     'f.cyclomatic AS n FROM symbol_facts f JOIN symbols s ON s.id = f.symbol_id JOIN files p ON p.id = s.file_id ' +
     'WHERE f.cyclomatic > 1 ORDER BY f.cyclomatic DESC, s.qualified_name, p.path, line';
+  { all routines with their own numbers; their order is made in code }
+  SQL_CODE = 'SELECT s.id AS id, s.file_id AS fid, s.qualified_name AS qname, s.start_line AS decl, COALESCE(s.impl_start_line, s.start_line) AS line, ' +
+    'f.body_loc AS loc, f.cyclomatic AS n FROM symbols s LEFT JOIN symbol_facts f ON f.symbol_id = s.id WHERE s.kind IN (''method'', ' +
+    '''function'', ''procedure'', ''constructor'', ''destructor'', ''operator'', ''initialization'', ''finalization'')';
+  SQL_CODE_CALLS = 'SELECT DISTINCT r.enclosing_symbol_id AS src, e.target_symbol_id AS dst FROM call_edges e JOIN refs r ON r.id = e.ref_id ' +
+    'WHERE e.confidence = ''certain'' AND COALESCE(e.edge_kind, '''') <> ''address'' AND r.enclosing_symbol_id <> e.target_symbol_id';
   SYSTEM_TABLE = '^(?:RDB\$|MON\$|SEC\$|SQLITE_)';
   GENERATED_MARK = 'drag-lint:auto';
   KIND_DOC = '///';
@@ -108,6 +115,9 @@ type
     procedure ReadForms(var pModel: TExplorerModel);
     procedure ReadTables(var pModel: TExplorerModel);
     procedure ReadRoutines(var pModel: TExplorerModel);
+    function CodePlace(const pUnit: TExplorerUnit; pUnitIndex: Integer; const pQName: string): TExplorerCode;
+    procedure ReadCode(var pModel: TExplorerModel);
+    procedure ReadCodeCalls(var pModel: TExplorerModel; const pPlaces: TFileMap);
   public
     constructor Create(const pDbPath: string);
     destructor Destroy; override;
@@ -388,6 +398,7 @@ begin
         Entry.Item.Name:= if pRow.S('qname') <> '' then pRow.S('qname') else pRow.S('name');
         Entry.Item.Path:= Path;
         Entry.Item.Line:= pRow.I('line');
+        Entry.Item.Measures.Lines:= pRow.I('last');
         Entry.Item.Area:= EXPLORER_NONE;
         Own.Add(Entry);
         Paths.Add(Path);
@@ -874,6 +885,96 @@ begin
   pModel.Facts.Routines:= Found;
 end;
 
+{ the class of a routine is the longest part of its qualified name that is one; the rest is its name }
+function TModelReader.CodePlace(const pUnit: TExplorerUnit; pUnitIndex: Integer; const pQName: string): TExplorerCode;
+begin
+  Result:= Default(TExplorerCode);
+  Result.UnitIndex:= pUnitIndex;
+  Result.ClassIndex:= EXPLORER_NONE;
+  var Owner:= if pQName.StartsWith(pUnit.Name + '.', True) then pUnit.Name else '';
+  var Cut:= pQName.LastIndexOf('.');
+  while Cut > Length(Owner) do
+  begin
+    var Place: TClassPlace;
+    if FClasses.TryGetValue(ClassKey(pUnitIndex, pQName.Substring(0, Cut)), Place) then
+    begin
+      Result.ClassIndex:= Place.ClassIndex;
+      Owner:= pQName.Substring(0, Cut);
+      Break;
+    end;
+    Cut:= pQName.LastIndexOf('.', Cut - 1);
+  end;
+  Result.Name:= (if Owner = '' then pQName else pQName.Substring(Length(Owner) + 1)).Replace(' ', '');
+end;
+
+procedure TModelReader.ReadCode(var pModel: TExplorerModel);
+type
+  TFound = record
+    Id, Declared: Integer;
+    Item: TExplorerCode;
+  end;
+begin
+  var Units:= pModel.Units; { the same array: a closure cannot hold a var parameter }
+  var Found:= TList<TFound>.Create;
+  var Places:= TFileMap.Create; { symbol id -> position in Code }
+  try
+    Each(SQL_CODE,
+      procedure(pRow: TIndexRow)
+      begin
+        var U: Integer;
+        if not FFiles.TryGetValue(pRow.I('fid'), U) then
+          Exit;
+        var Entry: TFound;
+        Entry.Id:= pRow.I('id');
+        Entry.Declared:= pRow.I('decl');
+        Entry.Item:= CodePlace(Units[U], U, pRow.S('qname'));
+        Entry.Item.Line:= pRow.I('line');
+        Entry.Item.BodyLines:= pRow.I('loc');
+        Entry.Item.DecisionPoints:= if pRow.I('n') > 0 then pRow.I('n') - 1 else EXPLORER_NONE;
+        if Entry.Item.DecisionPoints <> EXPLORER_NONE then
+          Inc(Units[U].Measures.Routines);
+        if Entry.Item.DecisionPoints > EXPLORER_MANY_DECISIONS then
+          Inc(Units[U].Measures.Complex);
+        Found.Add(Entry);
+      end);
+    Found.Sort(TComparer<TFound>.Construct(
+      function(const pLeft, pRight: TFound): Integer
+      begin
+        Result:= pLeft.Item.UnitIndex - pRight.Item.UnitIndex;
+        if Result = 0 then
+          Result:= pLeft.Declared - pRight.Declared;
+        if Result = 0 then
+          Result:= pLeft.Item.Line - pRight.Item.Line;
+        if Result = 0 then
+          Result:= CompareStr(pLeft.Item.Name, pRight.Item.Name);
+      end));
+    SetLength(pModel.Code, Found.Count);
+    for var I:= 0 to Found.Count - 1 do
+    begin
+      pModel.Code[I]:= Found[I].Item;
+      Places.Add(Found[I].Id, I);
+    end;
+    ReadCodeCalls(pModel, Places);
+  finally
+    Places.Free;
+    Found.Free;
+  end;
+end;
+
+procedure TModelReader.ReadCodeCalls(var pModel: TExplorerModel; const pPlaces: TFileMap);
+begin
+  var Code:= pModel.Code;
+  Each(SQL_CODE_CALLS,
+    procedure(pRow: TIndexRow)
+    begin
+      var Source, Target: Integer;
+      if pPlaces.TryGetValue(pRow.I('src'), Source) and pPlaces.TryGetValue(pRow.I('dst'), Target) then
+        Code[Source].Calls:= Code[Source].Calls + [Target];
+    end);
+  for var I:= 0 to High(Code) do
+    TArray.Sort<Integer>(Code[I].Calls);
+end;
+
 procedure TModelReader.Fill(var pModel: TExplorerModel);
 begin
   var Fingerprint:= '';
@@ -893,6 +994,7 @@ begin
   ReadUnits(pModel);
   ReadClasses(pModel);
   ReadLinks(pModel);
+  ReadCode(pModel);
   ReadDocs(pModel);
   ReadHeaders(pModel);
   SummariesFromClasses(pModel); { goes before an ordinary comment, not before the unit's own DocInsight text }

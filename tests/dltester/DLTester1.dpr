@@ -376,7 +376,8 @@ uses
   DLT.Area.V200explide in 'areas\v200explide\DLT.Area.V200explide.pas',
   DLT.Area.V200ruleres in 'areas\v200ruleres\DLT.Area.V200ruleres.pas',
   DLT.Area.V200genowned in 'areas\v200genowned\DLT.Area.V200genowned.pas',
-  DLT.Area.V171factspeed in 'areas\v171factspeed\DLT.Area.V171factspeed.pas';
+  DLT.Area.V171factspeed in 'areas\v171factspeed\DLT.Area.V171factspeed.pas',
+  DLT.Area.V210expldeep in 'areas\v210expldeep\DLT.Area.V210expldeep.pas';
 
 const
   EXIT_FAILED = 1;

@@ -1,6 +1,6 @@
 # Project Explorer
 
-Writes one HTML file that shows what a project consists of: its units in areas, their classes, and a link to each source file. Open the file in any browser. It needs no server, no network and no Graphviz.
+Writes one HTML file that shows what a project consists of: its units in areas, their classes and routines, who calls what, and a link to each source file. Open the file in any browser. It needs no server, no network and no Graphviz.
 
 ## Running it from the CLI
 
@@ -10,11 +10,13 @@ drag-lint explorer --db <project.sqlite> --output <file.html> --no-source-links
 drag-lint explorer --db <project.sqlite> --json
 ```
 
-`--project` finds the index of the project. Without `--output` the page goes to stdout. The verb only reads. The same index and the same README give the same bytes.
+`--project` finds the index of the project. Without `--output` the page goes to stdout. The verb only reads. The same index, README, coverage and findings give the same bytes.
 
 | option | effect |
 |---|---|
 | `--output <file.html>` | the file to write; its folder must exist |
+| `--findings <lint.json>` | adds the lint findings as a colour of the map; write the file with `drag-lint lint-all --db <project.sqlite> --json --output <lint.json>` |
+| `--changes-since <rev or YYYY-MM-DD>` | adds the number of commits since then as a colour of the map; works in a git or hg working copy |
 | `--json` | prints the data instead of the page, schema `drag-lint.explorer/1` |
 | `--no-source-links` | leaves out every full path and every source link; paths inside comments become `[path]` |
 
@@ -48,7 +50,9 @@ The normal page holds the full path of every source file, so its links open the 
 | **Map** | The whole project on one screen. A box is an area: units that belong together, with their number. The second line of a box names the folder and the most used unit. What others build on is at the bottom. **Larger map** makes the boxes bigger; **Whole map** goes back. |
 | **Folder** | A project with more than 40 areas shows folders first. Such a box has a second edge behind it and opens a map of its own. |
 | **Area** | Its units, most used first, between the areas that use it and the areas it uses. |
-| **Unit** | Its classes and interfaces, between the units that use it and the units it uses. A row shows the number of calls. |
+| **Unit** | Its classes and interfaces, and the routines outside them, between the units that use it and the units it uses. A row shows the number of calls. |
+| **Class** | Its routines, between the classes that call them and the classes they call. |
+| **Routine** | The routines that call it on the left, the routines it calls on the right. Select one to go a step further; Back returns. |
 | **Tour** | A guided walk in steps. A link back to your step stays on the page when you leave the tour. |
 
 An arrow goes from the user to the used; a thicker arrow stands for more `uses` entries. A dashed red arrow is the weaker direction when two areas use each other. An orange arrow is part of a circle. A full map starts with the strongest arrow of each box: select a box to see all of its arrows, or choose **Show all arrows**. Select an arrow to see the `uses` lines behind it.
@@ -57,12 +61,26 @@ The panel on the right describes what is selected. It has the link to the source
 
 | key | effect |
 |---|---|
-| `/` | search a unit, class or area |
+| `/` | search a unit, class, routine or area |
 | Esc | one level up |
 | Tab, Enter | go to a box and select it; Enter again opens it |
 | arrow keys | next box, or next step of the tour |
 
 Every view has its own address, so Back and bookmarks work. The page follows the light or dark setting of the system.
+
+## Colouring the map
+
+Choose a measure at **Colour by** above the map. A stronger colour stands for more; every box also shows its number, and the line above the map explains the steps. The panel says what the measure means and lists the units or routines that stand out. An area lists the value of each of its units.
+
+| measure | what it shows | where it comes from |
+|---|---|---|
+| size | all lines of the files, comments and blank lines too | the index |
+| complexity | the share of routines with more than 10 decision points: places where the code can go two ways | the index |
+| lint findings | findings per 1,000 lines | `--findings` |
+| test coverage | the lines that the tests ran; a strong colour means few, a dashed box is not in the report | [import-coverage](import-coverage), without a flag |
+| changes | commits that changed a file, as the average of the units; merges and commits with more than 40 files are not counted | `--changes-since` |
+
+Only measures with data can be chosen. The choice is part of the address, for example `#colour=size`.
 
 ## What the page shows
 
@@ -71,6 +89,7 @@ Every view has its own address, so Back and bookmarks work. The page follows the
 * **The README.** The tour begins with the title and the first paragraph of the nearest README. It looks in the folder of the project file, then in the folders above it up to the version-control root, and names the file.
 * **The main window** is the form with most events among those the project file creates with `Application.CreateForm`. If it creates none, it is the first form the project file shows or runs. When neither is certain, the tour says that the project file does not show which window opens first, and links the units it calls.
 * **Links between units** come from the `uses` entries that the index resolved. Two units that only have a method of the same name are not linked.
+* **Calls between routines** are those the index is certain of. A call through an interface or a virtual method is shown at the routine that is declared there. An event that a form fires is not shown, so an event handler often has no caller on the page.
 
 ## Read it carefully
 
@@ -83,7 +102,7 @@ Every view has its own address, so Back and bookmarks work. The page follows the
 |---|---|
 | 0 | written |
 | 1 | the index cannot be read, or the file cannot be written |
-| 2 | wrong use, no index, or an index without own units; nothing is written |
+| 2 | wrong use, no index, an index without own units, or findings or a history that cannot be read; nothing is written |
 | 3 | unknown flag |
 
 See also: [arch-diagram](arch-diagram), [site](site).
