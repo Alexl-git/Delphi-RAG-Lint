@@ -30,7 +30,6 @@ interface
 uses
   System.SysUtils
   , System.Classes
-  , System.DateUtils
   , System  .Generics.Collections
   , FireDAC .Comp    .Client
   , FireDAC .Stan    .Intf
@@ -67,6 +66,10 @@ type
   /// </remarks>
   TFbSnapshot = class
     public
+      /// <summary>The time a snapshot is stamped with.</summary>
+      /// <returns>Unix epoch seconds of the real UTC clock. Before 2.0 the LOCAL clock was read as UTC, so an older stamp is off by
+      /// the zone offset; Run deletes every older row, so the two never stand side by side.</returns>
+      class function StampNow: Int64; static;
       /// <param name="AConnectionString"><!-- drag-lint:auto type -->const string</param>
       /// <param name="ASqliteStore"><!-- drag-lint:auto type -->const TSQLiteSymbolStore</param>
       /// <returns><!-- drag-lint:auto -->TFbSnapshotStats -- Observed: Default
@@ -95,6 +98,7 @@ implementation
 uses
   Data.DB
   , FireDAC.Stan.Param
+  , DRagLint.Core.FileTime { NowUnixUtc }
   , DRagLint.Sql.FbConnString
   ;
 
@@ -152,6 +156,11 @@ begin
   end; // try
 end; // procedure
 
+class function TFbSnapshot.StampNow: Int64;
+begin
+  Result:= NowUnixUtc;
+end;
+
 class function TFbSnapshot.Run(const AConnectionString: string; const ASqliteStore: TSQLiteSymbolStore): TFbSnapshotStats;  // dl:ok method-too-long@5080 -- REVIEWED SLZ-S11 2026-11-22: measured 275 lines (max 250); one linear snapshot script, a split is outside the mechanical SLZ batch
 var
   FbConn    : TFDConnection             ;
@@ -190,7 +199,7 @@ var
 
 begin
   Result    := Default       (TFbSnapshotStats);
-  SnapshotAt:= DateTimeToUnix(Now             );
+  SnapshotAt:= StampNow;
   Result.SnapshotAt:= SnapshotAt;
 
   FbConn:= nil;

@@ -5912,8 +5912,9 @@ begin
     the plugin's one-line header shows it. }
   if OnForwardStub then
     MdValue:= Format('_forward declaration -> line %d_'#10#10, [Sel.StartLine]) + MdValue;
-  { 1.71 TYPEATGUESS: nothing but the spelling links the cursor to this symbol. Last, so the header line stays first. }
-  if Selection.HasTypeAt and (Selection.TypeAt.ByNameOnly or not Selection.TypeAt.HasResolved) then
+  { 1.71 TYPEATGUESS: nothing but the spelling links the cursor to this symbol. Last, so the header line stays first.
+    Not with ADeclFile: the declaration link names the symbol, and SelectDeclaredAt leaves TypeAt empty. }
+  if (ADeclFile = '') and Selection.HasTypeAt and (Selection.TypeAt.ByNameOnly or not Selection.TypeAt.HasResolved) then
     MdValue:= MdValue.TrimRight + Format(#10#10'_By name only: the index does not say which "%s" this is._', [Ident]);
   AOut.MdValue:= MdValue;
   { On the owner-type floor the markdown deliberately names the OWNER TYPE,
