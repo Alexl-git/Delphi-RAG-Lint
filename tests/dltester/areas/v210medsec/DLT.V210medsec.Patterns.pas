@@ -46,9 +46,6 @@ type
 
 implementation
 
-// positive-control: db-transport-not-secured
-// positive-control: ssh-host-key-not-checked
-
 uses
   System.SysUtils,
   System.IOUtils,

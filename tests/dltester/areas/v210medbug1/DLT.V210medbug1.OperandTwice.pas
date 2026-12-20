@@ -18,8 +18,6 @@ type
 
 implementation
 
-// positive-control: operand-applied-twice
-
 uses
   DLT.V210medbug1.Common;
 
