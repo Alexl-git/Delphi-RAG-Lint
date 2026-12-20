@@ -4,6 +4,7 @@ unit DRagLint.Explorer.Types;
 
   Order of work (DRagLint.CLI.Explorer), each step reads what the steps before it filled:
     1. DRagLint.Explorer.Store     LoadExplorerModel   Project, Root, Fingerprint, LeftOut, Units, Links, Facts
+    1a. DRagLint.Explorer.Readme   FindReadme         the README fields of Facts, from the disk
     2. DRagLint.Explorer.Share     MakeShareable       only for --no-source-links: removes every full path
     3. DRagLint.Explorer.Areas     GroupUnits          Areas, Units[].Area
     4. DRagLint.Explorer.Map       LayOutMap           Maps
@@ -12,7 +13,7 @@ unit DRagLint.Explorer.Types;
     7. DRagLint.Explorer.Page      ExplorerPageHtml    the page (DRagLint.Explorer.Html.ExplorerJson for --json)
 
   Rules for every part:
-    * Same index, same bytes: no clock, no file system, no dictionary order, no database id in the output.
+    * Same index and same README, same bytes: no clock, no other file, no dictionary order, no database id in the output.
     * A position in an array is the identity inside the model; Units are ordered by lower-case path.
     * Texts are plain text. Only Html, TourHtml and Page write markup, and they escape with HtmlEscape. }
 
@@ -179,8 +180,10 @@ type
     Name: string;
     /// <summary>The unit that declares it: position in Units.</summary>
     UnitIndex: Integer;
-    /// <summary>Wired events on the root object of its .dfm.</summary>
+    /// <summary>Wired events in its .dfm.</summary>
     WiredEvents: Integer;
+    /// <summary>It descends from TDataModule, so it is no window.</summary>
+    IsDataModule: Boolean;
   end;
 
   /// <summary>A database table the project's routines use.</summary>
@@ -208,9 +211,12 @@ type
 
   /// <summary>Facts for the tour that cannot be read from Units and Links.</summary>
   TExplorerFacts = record
-    /// <summary>First heading of the README.md beside the project file; '' when the index has none.</summary>
+    /// <summary>The README the next two fields come from, seen from the folder of the project file with '/' separators, for example
+    /// '../README.md'; '' when there is none.</summary>
+    ReadmeFile: string;
+    /// <summary>Its first heading; '' when it has none.</summary>
     ReadmeTitle: string;
-    /// <summary>First paragraph under that heading, plain text; '' when there is none.</summary>
+    /// <summary>Its first paragraph of prose, plain text; '' when it has none.</summary>
     ReadmeText: string;
     /// <summary>The program file: position in Units, or EXPLORER_NONE.</summary>
     ProgramUnit: Integer;
@@ -218,6 +224,9 @@ type
     FormCount: Integer;
     /// <summary>Classes passed to Application.CreateForm, in source order.</summary>
     CreatedForms: TArray<TExplorerForm>;
+    /// <summary>The first form the project file shows or runs itself (one element), or empty when there is none or when the index
+    /// cannot say which form it is.</summary>
+    ShownForms: TArray<TExplorerForm>;
     /// <summary>The most used tables, at most EXPLORER_TOP_FACTS; ties by name.</summary>
     Tables: TArray<TExplorerTable>;
     /// <summary>The own routines with most decision points, at most EXPLORER_TOP_FACTS; ties by name.</summary>

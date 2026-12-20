@@ -115,6 +115,8 @@ end;
 
 function MakeFacts: TExplorerFacts;
 begin
+  Result:= Default(TExplorerFacts);
+  Result.ReadmeFile:= 'README.md';
   Result.ReadmeTitle:= 'Sample';
   Result.ReadmeText:= 'A sample with <b>markup</b>, see C:\Work\notes.txt.';
   Result.ProgramUnit:= 2;

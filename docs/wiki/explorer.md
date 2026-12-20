@@ -10,7 +10,7 @@ drag-lint explorer --db <project.sqlite> --output <file.html> --no-source-links
 drag-lint explorer --db <project.sqlite> --json
 ```
 
-`--project` finds the index of the project. Without `--output` the page goes to stdout. The verb only reads the index. The same index gives the same bytes.
+`--project` finds the index of the project. Without `--output` the page goes to stdout. The verb only reads. The same index and the same README give the same bytes.
 
 | option | effect |
 |---|---|
@@ -44,6 +44,8 @@ The normal page holds the full path of every source file, so its links open the 
 ## What the page shows
 
 * **Own code only.** These are the units the project file names, outside library folders. The header counts the units left out.
+* **The README.** The tour begins with the title and the first paragraph of the nearest README. It looks in the folder of the project file, then in the folders above it up to the version-control root, and names the file.
+* **The main window** is the form with most events among those the project file creates with `Application.CreateForm`. If it creates none, it is the first form the project file shows or runs. When neither is certain, the tour says `Main window not found`.
 * **Links between units** come from the `uses` entries that the index resolved. Two units that only have a method of the same name are not linked.
 
 ## Read it carefully

@@ -430,6 +430,7 @@ uses
   DRagLint.CLI.Explorer in 'DRagLint.CLI.Explorer.pas', { v200 EXPLFRAME }
   DRagLint.Explorer.Types in '..\explorer\DRagLint.Explorer.Types.pas',
   DRagLint.Explorer.Html in '..\explorer\DRagLint.Explorer.Html.pas',
+  DRagLint.Explorer.Readme in '..\explorer\DRagLint.Explorer.Readme.pas',
   DRagLint.Explorer.Share in '..\explorer\DRagLint.Explorer.Share.pas',
   DRagLint.Explorer.Store in '..\explorer\DRagLint.Explorer.Store.pas',
   DRagLint.Explorer.Areas in '..\explorer\DRagLint.Explorer.Areas.pas',

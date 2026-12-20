@@ -136,7 +136,7 @@ procedure TDLExplorerTourTest.SampleTour;
 const
   EXPECTED: array[0..7] of string = (
     'about|What Sample is'#10'First the size: 6 units of its own code in 3 areas.'#10 +
-    '* README, Sample: A sample with <b>markup</b>, see C:\Work\notes.txt.'#10'* It declares 5 classes.'#10 +
+    '* README.md, Sample: A sample with <b>markup</b>, see C:\Work\notes.txt.'#10'* It declares 5 classes.'#10 +
     '* 2 forms, frames and data modules.'#10'> Sample.dpr'#10,
     'start|Where it starts: Sample.dpr'#10 +
     'Sample.dpr is the project file: it names 2 of the 5 other units and creates 2 forms, TLogin first.'#10 +

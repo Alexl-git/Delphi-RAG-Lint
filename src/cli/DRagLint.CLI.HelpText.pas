@@ -809,7 +809,7 @@ begin
   Writeln('                               Own code only: the units the project file names; the header counts the units left out.');
   Writeln('                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).');
   Writeln('                               --no-source-links leaves out every full path and source link, for a file that leaves the team.');
-  Writeln('                               Same index -> byte-identical output. Read-only for the index; needs no Graphviz.');
+  Writeln('                               Same index and README -> byte-identical output. Read-only for the index; needs no Graphviz.');
   Writeln('                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or an index without');
   Writeln('                               own units (nothing is written); 3 = unknown flag.');
   Writeln('  drag-lint ask round-trip --target <Form>.<Control> --mode full|data-flow (which picture of the trace is drawn; full is the default, the text answer is the same)');
@@ -2216,7 +2216,7 @@ begin
     Writeln('                               Own code only: the units the project file names; the header counts the units left out.');
     Writeln('                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).');
     Writeln('                               --no-source-links leaves out every full path and source link, for a file that leaves the team.');
-    Writeln('                               Same index -> byte-identical output. Read-only for the index; needs no Graphviz.');
+    Writeln('                               Same index and README -> byte-identical output. Read-only for the index; needs no Graphviz.');
     Writeln('                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or an index without');
     Writeln('                               own units (nothing is written); 3 = unknown flag.');
     Exit;
