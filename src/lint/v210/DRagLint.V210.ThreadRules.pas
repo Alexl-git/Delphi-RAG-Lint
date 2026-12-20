@@ -44,10 +44,6 @@ type
     /// <param name="ACtx">The file being linted; Store nil means no finding.</param>
     /// <returns>Findings; nil when none, without an index or when the unit does not parse.</returns>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
-    /// <summary>Project-wide check; the lane has none.</summary>
-    /// <param name="ACtx">The project.</param>
-    /// <returns>Always nil.</returns>
-    class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 
 implementation
@@ -450,11 +446,6 @@ begin
   finally
     LChecks.Free;
   end;
-end;
-
-class function TV210ThreadRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
-begin
-  Result:= nil;
 end;
 
 end.

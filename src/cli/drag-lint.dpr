@@ -262,6 +262,7 @@ uses
   DRagLint.V169.Sonar4 in '..\lint\v169\DRagLint.V169.Sonar4.pas',
   DRagLint.V210.ThreadCode in '..\lint\v210\DRagLint.V210.ThreadCode.pas',
   DRagLint.V210.ThreadRules in '..\lint\v210\DRagLint.V210.ThreadRules.pas',
+  DRagLint.V210.LockRules in '..\lint\v210\DRagLint.V210.LockRules.pas',
   DRagLint.V165.Sonar2 in '..\lint\v165\DRagLint.V165.Sonar2.pas',
   DRagLint.V166.R4 in '..\lint\v166\DRagLint.V166.R4.pas',
   DRagLint.V165.DivZeroFlow in '..\lint\v165\DRagLint.V165.DivZeroFlow.pas',

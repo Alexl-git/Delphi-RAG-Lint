@@ -7146,6 +7146,35 @@
       }
     },
     {
+      "id": "lock-misuse-rules",
+      "title": "Lock misuse rules",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.70.0-alpha",
+      "summary": "Four rules for locks that cannot work: wrong release kind, nothing protected, a copied lock record, an unsuitable lock object",
+      "intro": "Read this when threads hang or data is corrupted although there is a lock: drag-lint finds a read lock given back as a write lock, a lock with nothing inside, a lock record passed by value or copied, and a lock on a string, a class reference, a shared global or a private local object.",
+      "wikiPage": "lock-misuse-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --db <db> --rule lock-release-kind-mismatch"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --enable lock-empty-region --rule lock-empty-region"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "alexanderl",
+        "build": "1.70.0-alpha"
+      }
+    },
+    {
       "id": "v156-lock-order-rule",
       "title": "Lock order inversion rule",
       "group": "linting",
@@ -29097,6 +29126,46 @@
         "wikiAnchor": "locale-sensitive-conversion"
       },
       {
+        "id": "rule.lock-empty-region",
+        "title": "lock-empty-region",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A lock is taken and given back at once, with nothing in between. A destructor and a pair with a comment between the calls are not rep... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule lock-empty-region"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "lock-empty-region"
+      },
+      {
+        "id": "rule.lock-on-unsuitable-object",
+        "title": "lock-on-unsuitable-object",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A lock is taken on a string, a class reference, the global Application or Screen, or on an object that only this call of the routine... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule lock-on-unsuitable-object"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "lock-on-unsuitable-object"
+      },
+      {
         "id": "rule.lock-order-inversion",
         "title": "lock-order-inversion",
         "group": "linting",
@@ -29115,6 +29184,46 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "lock-order-inversion"
+      },
+      {
+        "id": "rule.lock-record-copied",
+        "title": "lock-record-copied",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A lock that is a record (TRTLCriticalSection, TSpinLock, TLightweightMREW, Spring Lock / ReadWriteLock) is assigned to another variab... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule lock-record-copied"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "lock-record-copied"
+      },
+      {
+        "id": "rule.lock-release-kind-mismatch",
+        "title": "lock-release-kind-mismatch",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A read lock is given back with the write release of the same read-write lock, or a write lock with the read release. Needs --db (bug-patterns, error)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule lock-release-kind-mismatch"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "lock-release-kind-mismatch"
       },
       {
         "id": "rule.lookup-source-filtered",

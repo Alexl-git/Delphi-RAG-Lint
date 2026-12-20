@@ -273,6 +273,7 @@ uses
   , DRagLint.V169.AliasRules
   , DRagLint.V169.Sonar4
   , DRagLint.V210.ThreadRules
+  , DRagLint.V210.LockRules
   ;
 
 type
@@ -340,6 +341,12 @@ end;
 
 { Raw-byte entry point of a lane that checks the project only (v164 REPODFM). }
 function NoBytesCheck(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;
+begin
+  Result:= nil;
+end;
+
+{ Project-wide entry point of a lane that checks single files only. }
+function NoProjectCheck(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
 begin
   Result:= nil;
 end;
@@ -441,7 +448,9 @@ begin
     // v169 lane SONAR-4 (1.69): secret-in-config-file (SQ-4), sent-not-handled (G-71, lint-all --counterpart-db).
     Lane('SONAR4',   TV169Sonar4Rules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV169Sonar4Rules.CheckProject),
     // 2.1 thread rules (need --db).
-    Lane('THREADS',  TV210ThreadRules.Catalog, TV210ThreadRules.CheckFile, NoFileCheck, NoBytesCheck, TV210ThreadRules.CheckProject)];
+    Lane('THREADS',  TV210ThreadRules.Catalog, TV210ThreadRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
+    // 2.1 lock misuse: lock-release-kind-mismatch, lock-empty-region, lock-record-copied, lock-on-unsuitable-object (need --db).
+    Lane('LOCKS',    TV210LockRules.Catalog, TV210LockRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck)];
 end;
 
 procedure BuildDecls;

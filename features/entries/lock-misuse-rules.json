@@ -1,0 +1,29 @@
+{
+  "id": "lock-misuse-rules",
+  "title": "Lock misuse rules",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.70.0-alpha",
+  "summary": "Four rules for locks that cannot work: wrong release kind, nothing protected, a copied lock record, an unsuitable lock object",
+  "intro": "Read this when threads hang or data is corrupted although there is a lock: drag-lint finds a read lock given back as a write lock, a lock with nothing inside, a lock record passed by value or copied, and a lock on a string, a class reference, a shared global or a private local object.",
+  "wikiPage": "lock-misuse-rules",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --db <db> --rule lock-release-kind-mismatch"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --enable lock-empty-region --rule lock-empty-region"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-20",
+    "by": "alexanderl",
+    "build": "1.70.0-alpha"
+  }
+}

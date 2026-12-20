@@ -451,6 +451,7 @@
         <DCCReference Include="..\lint\v169\DRagLint.V169.Sonar4.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.ThreadCode.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.ThreadRules.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.LockRules.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext2.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.ContainerMap.pas"/>
