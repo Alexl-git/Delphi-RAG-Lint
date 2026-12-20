@@ -153,7 +153,7 @@ begin
   Result:= 0;
   while (Length(Text) < Length(ATerm)) and (AAt + Result < Length(ATokens)) do
   begin
-    Text:= Text + ATokens[AAt + Result].Text;
+    Text:= Text + ATokens[AAt + Result].Text;  // dl:ok concat-in-loop@a53c -- RULESCHEMA: a terminator of one or two tokens
     Inc(Result);
   end;
   if not SameText(Text, ATerm) then Result:= 0;
@@ -164,7 +164,7 @@ function NewTerminator(const AStatement: TSqlTokens): string;
 begin
   Result:= '';
   if TokenAt(AStatement, 0).IsWord('SET') and TokenAt(AStatement, 1).IsWord('TERM') then
-    for var I: Integer:= SET_TERM_WORDS to High(AStatement) do Result:= Result + AStatement[I].Text;
+    for var I: Integer:= SET_TERM_WORDS to High(AStatement) do Result:= Result + AStatement[I].Text;  // dl:ok concat-in-loop@bbc2 -- RULESCHEMA: a terminator of one or two tokens
 end;
 
 function SplitSqlStatements(const ATokens: TSqlTokens): TArray<TSqlTokens>;

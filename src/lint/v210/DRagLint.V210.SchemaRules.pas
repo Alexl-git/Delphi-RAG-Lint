@@ -142,7 +142,7 @@ function TFileTexts.Check(const ATables: TSqlTables; AFirst: Integer): TArray<TL
 begin
   var Found: TList<TLintFinding>:= TList<TLintFinding>.Create;
   try
-    for var I: Integer:= 0 to High(FTexts) do
+    for var I: Integer:= 0 to High(FTexts) do  // dl:ok index-possibly-out-of-range@e21d -- RULESCHEMA: the constructor gives FParts and FComplete one entry per text
     begin
       for var Sql: TSqlTokens in FParts[I] do
         Convert(FTexts[I], FindRandomOrder(Sql) + FindUnjoinedTables(Sql, FComplete[I]) + FindListSearches(Sql)
@@ -246,7 +246,7 @@ class function TV210SchemaRules.CheckSqlFile(const AFile: string): TArray<TLintF
 begin
   var Full : string:= TPath.GetFullPath(AFile);
   var Files: TArray<string>:= [Full];
-  for var Name: string in TDirectory.GetFiles(ExtractFileDir(Full), '*.sql') do
+  for var Name: string in TDirectory.GetFiles(ExtractFileDir(Full), '*.sql') do  // dl:ok taint-path-traversal@0a79 -- RULESCHEMA: the folder of the script the user lints
     if TV200SqlRules.IsSqlFile(Name) and (not SameText(Name, Full)) then Files:= Files + [Name];
   Result:= CheckScripts(Files, Full, nil);
   for var I: Integer:= 0 to High(Result) do Result[I].FilePath:= AFile;

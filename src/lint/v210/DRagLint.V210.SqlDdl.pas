@@ -52,7 +52,7 @@ type
 
   /// <summary>The tables, keys and domains of a set of SQL texts.</summary>
   /// <remarks>Add every text first, then Check each. Not thread-safe.</remarks>
-  TSqlTables = class
+  TSqlTables = class  // dl:ok high-response@43db -- RULESCHEMA: one reader for all DDL statements; the parts share the dictionaries
   strict private
     FTables : TList<TDdlTable>;
     FKeys   : TDictionary<string, TArray<string>>;  // table -> its primary key columns
@@ -317,7 +317,7 @@ begin
   var Query: TFDQuery:= TFDQuery.Create(nil);
   try
     Query.Connection:= ARepo;
-    Query.Open('SELECT C."TABLE_NAME", C."KIND", S."COLUMN_NAME" FROM "DL_CONSTRAINTS" C JOIN "DL_CONSTRAINT_COLUMNS" S ' +
+    Query.Open('SELECT C."TABLE_NAME", C."KIND", S."COLUMN_NAME" FROM "DL_CONSTRAINTS" C JOIN "DL_CONSTRAINT_COLUMNS" S ' +  // dl:ok path-traversal@bbdb -- RULESCHEMA: a SQL text, no path
       'ON S."CONSTRAINT_NAME" = C."CONSTRAINT_NAME"');
     var TableField: TField:= Query.FieldByName('TABLE_NAME');
     var KindField: TField:= Query.FieldByName('KIND');

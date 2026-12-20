@@ -62,6 +62,7 @@ const
   CONDITION_KEYWORDS: array[0..33] of string = ('AND', 'OR', 'NOT', 'IN', 'IS', 'NULL', 'LIKE', 'BETWEEN', 'EXISTS', 'CONTAINING', 'STARTING',
     'WITH', 'SIMILAR', 'TO', 'ESCAPE', 'ANY', 'ALL', 'SOME', 'DISTINCT', 'FROM', 'TRUE', 'FALSE', 'UNKNOWN', 'CURRENT_DATE', 'CURRENT_TIME',
     'CURRENT_TIMESTAMP', 'CURRENT_USER', 'CASE', 'WHEN', 'THEN', 'ELSE', 'END', 'AS', 'CAST');
+  ITEM_AFTER_LIKE = 3;  // LIKE '%,' || <3>
   ONE_ROW_TABLES: array[0..2] of string = ('RDB$DATABASE', 'MON$DATABASE', 'DUAL');
   LIST_MARK = '^''(%[,;|]|[,;|]%?)''$';   // the text before or after the item: '%,'  ',%'  ','
   LIST_CONSTANT = '^''%([,;|]).*\1%''$';  // the whole pattern as one text: '%,5,%'
@@ -140,8 +141,8 @@ begin
       Continue;
     end;
     { '%,' || X || ',%' }
-    var Item : TSqlToken:= TokenAt(ASql, I + 3);
-    var Right: Integer:= I + 4;
+    var Item : TSqlToken:= TokenAt(ASql, I + ITEM_AFTER_LIKE);
+    var Right: Integer:= I + ITEM_AFTER_LIKE + 1;
     if TokenAt(ASql, Right).IsSymbol('(') then Right:= GroupEnd(ASql, Right) + 1;
     while TokenAt(ASql, Right).IsSymbol('.') do Inc(Right, 2);
     if TRegEx.IsMatch(Left.Text, LIST_MARK) and TokenAt(ASql, I + 2).IsSymbol('||') and TokenAt(ASql, Right).IsSymbol('||')
@@ -169,8 +170,9 @@ end;
 function TQueryReader.IsClauseEnd(AAt: Integer): Boolean;
 begin
   var T: TSqlToken:= TokenAt(FSql, AAt);
-  Result:= (AAt >= Length(FSql)) or T.IsSymbol(')') or T.IsSymbol(';')
-    or (InWords(T, CLAUSE_ENDS) and (not TokenAt(FSql, AAt - 1).IsSymbol('.')) and (not TokenAt(FSql, AAt - 1).IsWord('STARTING')));
+  if (AAt >= Length(FSql)) or T.IsSymbol(')') or T.IsSymbol(';') then Exit(True);
+  { T.ORDER is a column, STARTING WITH a comparison }
+  Result:= InWords(T, CLAUSE_ENDS) and (not TokenAt(FSql, AAt - 1).IsSymbol('.')) and (not TokenAt(FSql, AAt - 1).IsWord('STARTING'));
 end;
 
 { The first token at this depth that ends the clause, is one of AWords or, with AComma, a comma. }
@@ -306,7 +308,7 @@ end;
 { Joins the tables one condition names. False: it holds a name that could belong to any table. }
 function TQueryReader.Apply(const ACond: TRange): Boolean;
 begin
-  var Only : Integer:= -1;
+  var Only : Integer:= -1;  // dl:ok index-possibly-out-of-range@eba8 -- RULESCHEMA: Only comes from ItemOf and is tested against -1 first
   var Binds: Boolean:= False;
   var Names: Integer:= 0;
   var Several: Boolean:= False;
@@ -326,7 +328,7 @@ begin
       begin
         if Only >= 0 then Join(FItems[Item].Group, FItems[Only].Group);
         Several:= Several or ((Only >= 0) and (Only <> Item));
-        Only:= Item;
+        Only:= Item;  // dl:ok index-possibly-out-of-range@f1df -- RULESCHEMA: Only comes from ItemOf and is tested against -1 first
       end;
     end;
     Inc(I);
