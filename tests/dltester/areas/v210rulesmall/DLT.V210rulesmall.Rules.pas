@@ -18,6 +18,12 @@ type
     /// <summary>write-to-read-only-open: writes after fmOpenRead and OpenKeyReadOnly are reported; another mode, a second
     /// assignment, a reading call and a second writable open are silent.</summary>
     [Test] procedure WriteToReadOnlyOpen;
+    /// <summary>thread-com-without-coinitialize: COM, ADO and XML in Execute and in an anonymous thread are reported; a
+    /// synchronized method, another method and a class that is no thread are silent.</summary>
+    [Test] procedure ThreadCom;
+    /// <summary>thread-com-without-coinitialize: a unit that calls CoInitialize is silent, an index proves a thread whose
+    /// parent is declared in another unit.</summary>
+    [Test] procedure ThreadComIndexed;
   end;
 
 implementation
@@ -140,6 +146,97 @@ begin
     '  R.OpenKeyReadOnly(''\X'');',
     '  Reopen(R);',
     '  R.WriteString(''a'', ''b'');',
+    'end;',
+    'end.']);
+end;
+
+// positive-control: thread-com-without-coinitialize
+procedure TDLV210RuleSmallTest.ThreadCom;
+begin
+  TRuleTextFixture.Check('thread-com-without-coinitialize', HIT, [
+    'unit uFx;',
+    'interface',
+    'type',
+    '  TW = class(TThread)',
+    '    procedure Execute; override;',
+    '    procedure Show;',
+    '  end;',
+    '  TJob = class(TObject)',
+    '    procedure Execute;',
+    '  end;',
+    'implementation',
+    'procedure TW.Execute;',
+    'begin',
+    '  V:= CreateOleObject(''Excel.Application'');  // HIT',
+    '  Q:= TADOQuery.Create(nil);  // HIT',
+    '  D:= LoadXMLDocument(''a.xml'');  // HIT',
+    '  L:= TStringList.Create(True);',
+    '  Synchronize(procedure begin V:= CreateOleObject(''Excel.Application''); end);',
+    'end;',
+    'procedure TW.Show;',
+    'begin',
+    '  V:= CreateOleObject(''Excel.Application'');',
+    'end;',
+    'procedure TJob.Execute;',
+    'begin',
+    '  V:= CreateOleObject(''Excel.Application'');',
+    'end;',
+    'procedure P;',
+    'begin',
+    '  TThread.CreateAnonymousThread(',
+    '    procedure',
+    '    begin',
+    '      CreateComObject(CLASS_X);  // HIT',
+    '    end).Start;',
+    'end;',
+    'end.']);
+end;
+
+// positive-control: thread-com-without-coinitialize
+procedure TDLV210RuleSmallTest.ThreadComIndexed;
+begin
+  TRuleTextFixture.Check('thread-com-without-coinitialize', HIT, [
+    'unit uFx;',
+    'interface',
+    'uses uOther;',
+    'type',
+    '  TW = class(TBaseWorker)',
+    '    procedure Execute; override;',
+    '  end;',
+    '  TI = class(TBaseWorker)',
+    '    procedure Execute; override;',
+    '  end;',
+    'implementation',
+    'procedure TW.Execute;',
+    'begin',
+    '  CreateOleObject(''Excel.Application'');  // HIT',
+    'end;',
+    'procedure TI.Execute;',
+    'begin',
+    '  inherited Execute;',
+    '  CreateOleObject(''Excel.Application'');',
+    'end;',
+    'end.'], [
+    'unit uOther;',
+    'interface',
+    'uses System.Classes;',
+    'type',
+    '  TBaseWorker = class(TThread)',
+    '  end;',
+    'implementation',
+    'end.']);
+  TRuleTextFixture.CheckSilent('thread-com-without-coinitialize', [
+    'unit uFx;',
+    'interface',
+    'type',
+    '  TW = class(TThread)',
+    '    procedure Execute; override;',
+    '  end;',
+    'implementation',
+    'procedure TW.Execute;',
+    'begin',
+    '  CoInitialize(nil);',
+    '  CreateOleObject(''Excel.Application'');',
     'end;',
     'end.']);
 end;

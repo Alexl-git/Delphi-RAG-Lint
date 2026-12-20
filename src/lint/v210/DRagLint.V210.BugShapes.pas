@@ -51,6 +51,7 @@ uses
   , DRagLint.V210.NestedComment
   , DRagLint.V210.DanglingElse
   , DRagLint.V210.ReadOnlyWrite
+  , DRagLint.V210.ThreadCom
   ;
 
 const
@@ -102,6 +103,7 @@ begin
   Add(RULE_NESTED_COMMENT, CheckNestedComment, 'Block comment was not closed before the next one of its kind: the code between is commented out', False);
   Add(RULE_DANGLING_ELSE, CheckDanglingElse, 'An else indented like an outer if belongs to the inner one');
   Add(RULE_WRITE_TO_READ_ONLY, CheckReadOnlyWrite, 'Write to a file or a registry key that was opened for reading only', False);
+  Add(RULE_THREAD_COM_NO_INIT, CheckThreadCom, 'COM object, ADO component or MSXML document created in a worker thread without CoInitialize', False);
 end;
 
 class procedure TV210BugShapeRules.Catalog(const ADecls: TList<TV151RuleDecl>);

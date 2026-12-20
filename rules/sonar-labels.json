@@ -554,6 +554,7 @@
   "taint-ssrf": {"type": "security", "owasp": ["A10:2021"]},
   "task-captures-modified-local": {"type": "reliability"},
   "task-exception-unobserved": {"type": "reliability"},
+  "thread-com-without-coinitialize": {"type": "reliability"},
   "thread-configured-after-start": {"type": "reliability"},
   "thread-loop-without-terminated": {"type": "reliability"},
   "thread-start-in-constructor": {"type": "reliability"},

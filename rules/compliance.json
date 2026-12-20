@@ -554,6 +554,7 @@
   "taint-ssrf": {"cwe": ["CWE-918"]},
   "task-captures-modified-local": {"cwe": ["CWE-362"]},
   "task-exception-unobserved": {"cwe": ["CWE-391"]},
+  "thread-com-without-coinitialize": {"cwe": ["CWE-665"]},
   "thread-configured-after-start": {"cwe": ["CWE-362"]},
   "thread-loop-without-terminated": {"cwe": ["CWE-835"]},
   "thread-start-in-constructor": {"cwe": ["CWE-362"]},
