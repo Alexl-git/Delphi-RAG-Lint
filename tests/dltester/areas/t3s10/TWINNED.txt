@@ -11,7 +11,7 @@ run_v165_RCA.ps1 -> DLT.T3s10.V165Rca   (13 tests; twin (13 tests, 1:1; the FIRE
 run_v165_RCB.ps1 -> DLT.T3s10.V165Rcb   (26 tests; twin (26 tests, 1:1; the FIRE scan recurses into Deadlock))   AGREE DELETED 1.70 TESTCONVCD (AGREE PASS/PASS, same engine; RED: stub engine fails 17 of 26)
 run_v165_RCC.ps1 -> DLT.T3s10.V165Rcc   (7 tests; twin (7 tests, 1:1))   AGREE DELETED 1.70 TESTCONVCD (AGREE PASS/PASS, same engine; RED: stub engine fails 5 of 7)
 run_v165_RCD.ps1 -> DLT.T3s10.V165Rcd   (22 tests; twin (22 tests, 1:1; FocusBom.pas / .dfm built in the scratch folder as the runner does; the four catalogue ids are the runner hashtable keys, whose order the runner leaves open))   AGREE DELETED 1.70 TESTCONVCD (AGREE PASS/PASS, same engine; RED: stub engine fails 16 of 22)
-run_v165_S2a_sonar2.ps1 -> DLT.T3s10.V165S2aSonar2   (19 tests; twin (19 tests, 1:1))   AGREE
+run_v165_S2a_sonar2.ps1 -> DLT.T3s10.V165S2aSonar2   (19 tests, 1:1) DELETED 2.1 CONV9 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v165_S2b_divzflow.ps1 -> DLT.T3s10.V165S2bDivzflow   (13 tests; twin (13 tests, 1:1))   AGREE
 run_v165_W2_orphan_owner_perf.ps1 -> DLT.T3s10.V165W2OrphanOwnerPerf   (4 tests; twin (4 tests, 1:1; the slow / fast ratio check times two 40000-block indexes, as the runner does))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 3 of 4)
 run_v165_X11_nested_include.ps1 -> DLT.T3s10.V165X11NestedInclude   (9 tests; twin (9 tests, 1:1))   AGREE DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 2 of 9)

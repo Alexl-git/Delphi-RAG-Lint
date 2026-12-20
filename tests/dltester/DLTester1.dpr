@@ -369,7 +369,8 @@ uses
   DLT.Area.V200rulesec1 in 'areas\v200rulesec1\DLT.Area.V200rulesec1.pas',
   DLT.Area.V200rulesql in 'areas\v200rulesql\DLT.Area.V200rulesql.pas',
   DLT.Area.V171updateorm in 'areas\v171updateorm\DLT.Area.V171updateorm.pas',
-  DLT.Area.V200schemadoc in 'areas\v200schemadoc\DLT.Area.V200schemadoc.pas';
+  DLT.Area.V200schemadoc in 'areas\v200schemadoc\DLT.Area.V200schemadoc.pas',
+  DLT.Area.T210c9 in 'areas\t210c9\DLT.Area.T210c9.pas';
 
 const
   EXIT_FAILED = 1;

@@ -1503,3 +1503,6 @@ autotest__run_cyclefix_hardcast_multiclass_dcc	cee9974cd	PASS	PASS	exe
 autotest__run_cyclefix_part_all	cee9974cd	PASS	PASS	exe
 autotest__run_cyclefix_initorder_proof_dcc	cee9974cd	PASS	PASS	exe
 autotest__run_ask_no_graphviz	16c4aa9cd	PASS	PASS	exe
+autotest__run_v153_SETTINGS_LINT	2e385ec02	PASS	PASS	exe
+autotest__run_v163_X71_usages_modes	2e385ec02	PASS	PASS	exe
+autotest__run_v167_L1_SENTINEL	2e385ec02	PASS	PASS	exe

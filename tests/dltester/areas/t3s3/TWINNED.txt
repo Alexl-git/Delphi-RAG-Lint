@@ -7,7 +7,7 @@ run_v163_X61_member_mode.ps1 -> DLT.T3s3.X61MemberMode   (9 tests) DELETED 1.69 
 run_v163_X62_concat.ps1 -> DLT.T3s3.X62Concat   (4 tests) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 4 of 4)
 run_v163_X63_sql_text.ps1 -> DLT.T3s3.X63SqlText   (32 tests; three fixtures: x63-sql-text, x63-sql-scope, v165 x65-parse-scope) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 32 of 32)
 run_v163_X67a_connection.ps1 -> DLT.T3s3.X67aConnection   (4 tests) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 4 of 4)
-run_v163_X71_usages_modes.ps1 -> DLT.T3s3.X71UsagesModes   (10 tests; part A needs DRAGLINT_OLD_EXE -- SKIP-ONLY below)
+run_v163_X71_usages_modes.ps1 -> DLT.T3s3.X71UsagesModes   (10 tests, 1:1) DELETED 2.1 CONV9 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v163_X9_two_tfoo.ps1 -> DLT.T3s3.X9TwoTfoo   (5 tests) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 5 of 5)
 run_v164_budget_scale.ps1 -> DLT.T3s3.BudgetScale   (4 tests; the 800 KB pad is built in the scratch folder, DRAGLINT_TEST_RULE_SLEEP_MS is set for one spawned call at a time) DELETED 1.69 TEST-CONV4 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 3 of 4)
 run_v164_D2_di_ast.ps1 -> DLT.T3s3.D2DiAst   (24 tests; per-FIRE-line checks are registered from the fixture as it stands, the "firing controls" test also fails on FIRE drift) DELETED 1.70 TESTCONVCC (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 22 of 28)

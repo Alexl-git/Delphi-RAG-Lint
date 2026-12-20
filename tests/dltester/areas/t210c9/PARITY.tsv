@@ -1,0 +1,14 @@
+autotest__run_v163_X71_usages_modes	A pre-1.63 DB: usages Filtered equals 1.61	TDLT3s3X71UsagesModesTest.T1X71UsagesModesCheck	exe	check-for-check
+autotest__run_v163_X71_usages_modes	A pre-1.63 DB: usages Count equals 1.61	TDLT3s3X71UsagesModesTest.T1X71UsagesModesCheck	exe	check-for-check
+autotest__run_v163_X71_usages_modes	A pre-1.63 DB: usages Tag equals 1.61	TDLT3s3X71UsagesModesTest.T1X71UsagesModesCheck	exe	check-for-check
+autotest__run_v163_X71_usages_modes	B 1.63 DB: usages Filtered	TDLT3s3X71UsagesModesTest.T1X71UsagesModesCheck	exe	check-for-check
+autotest__run_v163_X71_usages_modes	B 1.63 DB: usages Count	TDLT3s3X71UsagesModesTest.T1X71UsagesModesCheck	exe	check-for-check
+autotest__run_v163_X71_usages_modes	B 1.63 DB: usages Tag	TDLT3s3X71UsagesModesTest.T1X71UsagesModesCheck	exe	check-for-check
+autotest__run_v163_X71_usages_modes	C mode/access_mode/accessor_kind line 38 = read/readwrite/ (X7-1 Inc(P.Count): readwrite in refs, read in member_accesses)	TDLT3s3X71UsagesModesTest.T1X71UsagesModesCheck	exe	check-for-check
+autotest__run_v163_X71_usages_modes	C mode/access_mode/accessor_kind line 39 = read/var/var-arg (X7-1 TakeVar(P.Filtered): the var-arg write persisted)	TDLT3s3X71UsagesModesTest.T1X71UsagesModesCheck	exe	check-for-check
+autotest__run_v163_X71_usages_modes	C mode/access_mode/accessor_kind line 35 = read/read/ (control if P.Filtered)	TDLT3s3X71UsagesModesTest.T1X71UsagesModesCheck	exe	check-for-check
+autotest__run_v163_X71_usages_modes	C mode/access_mode/accessor_kind line 37 = write/write/ (control P.Filtered :=)	TDLT3s3X71UsagesModesTest.T1X71UsagesModesCheck	exe	check-for-check
+autotest__run_v167_L1_SENTINEL	S1 detector flags a bare TryGetValue (positive control)	TDLT210c9V167L1SentinelTest.S1_DetectorFlagsBareTryGetValue	exe	check-for-check
+autotest__run_v167_L1_SENTINEL	S2 MergeIncVariantV163Facts found	TDLT210c9V167L1SentinelTest.S2_RoutineFound	exe	check-for-check
+autotest__run_v167_L1_SENTINEL	S3 no bare TryGetValue statement in MergeIncVariantV163Facts	TDLT210c9V167L1SentinelTest.S3_NoBareTryGetValue	exe	check-for-check
+autotest__run_v167_L1_SENTINEL	S4 SeSeen miss keeps the -1 sentinel	TDLT210c9V167L1SentinelTest.S4_SeSeenMissKeepsSentinel	exe	check-for-check
