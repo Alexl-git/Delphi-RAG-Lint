@@ -115,11 +115,11 @@ begin
   for var C: string in pCategories do
     Src:= Src + '  [Category(''' + C + ''')] TFake' + C + ' = class end;'#13#10;
   TFile.WriteAllText(TPath.Combine(Here, 'areas\fake\DLT.Fake.pas'), Src + 'implementation'#13#10'end.'#13#10, TEncoding.ASCII);
-  var WhereExe: string:= TPath.Combine(GetEnvironmentVariable('SystemRoot'), 'System32\where.exe');
-  Assert.IsTrue(TFile.Exists(WhereExe), 'premise: ' + WhereExe + ' exists');
-  TFile.Copy(WhereExe, TPath.Combine(Here, 'Win64\Debug\' + FAKE_TESTER + '.exe'));
+  var StubExe: string:= TPath.Combine(TDLPaths.ExeDir, 'stub-engine.exe');
+  Assert.IsTrue(TFile.Exists(StubExe), 'premise: ' + StubExe + ' exists (built by build_dltester.ps1)');
+  TFile.Copy(StubExe, TPath.Combine(Here, 'Win64\Debug\' + FAKE_TESTER + '.exe'));
   TDLTemp.EnsureDir(TPath.Combine(Result, 'src\cli\Win64\Debug'));
-  TFile.Copy(WhereExe, TPath.Combine(Result, 'src\cli\Win64\Debug\drag-lint.exe'));
+  TFile.Copy(StubExe, TPath.Combine(Result, 'src\cli\Win64\Debug\drag-lint.exe'));
 end;
 
 function THygShardDeathTests.RunFake(const pRoot: string; const pArgs: array of string): TDLProcResult;

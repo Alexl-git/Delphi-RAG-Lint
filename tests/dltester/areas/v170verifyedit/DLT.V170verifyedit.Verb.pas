@@ -252,7 +252,7 @@ end;
 
 procedure TDLV170VerifyEditTest.X1_ServerDies;
 begin
-  var R: TC4Res:= Verify(UNIT_BASE, ['--delphi-lsp', GetEnvironmentVariable('SystemRoot') + '\System32\where.exe']);
+  var R: TC4Res:= Verify(UNIT_BASE, ['--delphi-lsp', TDLPaths.ExeDir + '\stub-engine.exe']);
   Assert.AreEqual('not-checked', Str(R.J, 'verdict'), R.Out);
   Assert.AreEqual(2, R.Code, R.Out);
 end;
