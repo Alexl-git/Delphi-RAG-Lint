@@ -53,9 +53,18 @@
   a different plat= or cfg= are not comparable (ACCEPT-167 Cli: a Win32 1.65 OLD vs a Win64 NEW gave 27 red rows
   that meant nothing): exit 2.
 
+  1.71 ACCEPTEXPL: an explain file may name the release its reasons were written for, in a comment line
+    # release: 1.69.0-alpha. The FIRST file of -Explain (the release base) is compared with the extractor version
+    (v=) of the NEW DB's indexer_fingerprint: a base written for an OLDER release prints a [warn] line (its reasons may
+    not be true for this release); under -StrictExplain it is a [FAIL] (exit 1), and so is a base with no header or
+    a new DB with no readable v=. -WriteExplain drafts carry the header of the NEW DB. -PairLayerRows <N> (default 0
+    = off): a table whose |delta| is over N rows and is explained by the BASE file alone (no later pair layer
+    row) prints a [warn] line, a [FAIL] under -StrictExplain -- a new release cannot pass on the old reasons alone.
+
   Exit: 0 every row green, 1 any UNEXPLAINED / FAIL, 2 setup.
   Run: pwsh -File tests\autotest\reparse_acceptance.ps1 -Exe <drag-lint.exe> -OldDb <1.61 copy> -NewDb <1.63 copy>
          [-OldLog <f>] [-NewLog <f>] [-Explain <base>[,<pair>...]] [-WriteExplain <draft>] [-Controls <f>] [-Out <report.txt>]
+         [-StrictExplain] [-PairLayerRows <N>]
        pwsh -File ... -Snapshot <file> -RealDb <db>[,<db>...]     (before the re-parse)
        pwsh -File ... -Compare  <file>                             (after it)
 #>
@@ -63,7 +72,8 @@
 param(
   [string]$Exe = '', [string]$OldDb = '', [string]$NewDb = '', [string]$OldLog = '', [string]$NewLog = '',
   [string[]]$Explain = @(), [string]$WriteExplain = '', [string]$Controls = '', [string]$Out = '',
-  [string]$Snapshot = '', [string]$Compare = '', [string[]]$RealDb = @()
+  [string]$Snapshot = '', [string]$Compare = '', [string[]]$RealDb = @(),
+  [switch]$StrictExplain, [int]$PairLayerRows = 0
 )
 $ErrorActionPreference = 'Stop'
 $script:Bad = 0
@@ -236,6 +246,12 @@ function Get-ShaSplit([string]$Table, [long]$OldN, [long]$NewN) {
   }
   return @{ Unchanged = $u; Changed = $c; ChangedFiles = $cf; Unlinked = $cn.Unlinked - $co.Unlinked }
 }
+# 'v=1.70.0-alpha' / '1.69.0-alpha' -> [version] of the numeric part, $null when it has none.
+function Get-VersionKey([string]$s) {
+  $m = [regex]::Match($s, '^v?(?<n>\d+(?:\.\d+){1,3})')
+  if (-not $m.Success) { return $null }
+  $v = $null; if ([version]::TryParse($m.Groups['n'].Value, [ref]$v)) { return $v } else { return $null }
+}
 function Read-Rules([string]$Path) {
   if (-not $Path) { return @() }
   if (-not (Test-Path -LiteralPath $Path)) { Setup "not found: $Path" }
@@ -245,9 +261,11 @@ function Read-Rules([string]$Path) {
 # ---- 0. the file set and the project copies (1.67 COND-SEL) ------------------------------------------------
 $ot = Get-Tables $oldFull; $nt = Get-Tables $newFull
 # 1.68 REPARSE-FINDINGS: a pair parsed for a different platform / config is not comparable (ACCEPT-167 Cli).
+$newExtV = ''
 if ($ot.Contains('schema_meta') -and $nt.Contains('schema_meta')) {
   $fpq = "SELECT value FROM schema_meta WHERE key = 'indexer_fingerprint'"
   $fo = @(Get-Rows $oldFull $fpq); $fn = @(Get-Rows $newFull $fpq)
+  if ($fn.Count -gt 0) { $mv = [regex]::Match([string]$fn[0][0], '(?:^|;)v=(?<v>[^;]*)'); if ($mv.Success) { $newExtV = $mv.Groups['v'].Value } }
   if ($fo.Count -gt 0 -and $fn.Count -gt 0) {
     foreach ($fk in @('plat', 'cfg')) {
       $mo = [regex]::Match([string]$fo[0][0], "(?:^|;)$fk=(?<v>[^;]*)"); $mn = [regex]::Match([string]$fn[0][0], "(?:^|;)$fk=(?<v>[^;]*)")
@@ -314,6 +332,20 @@ Say '== 1. per-table row counts =='
 if ($ot.Count -eq 0 -or $nt.Count -eq 0) { Bad "a DB reports no tables (old=$($ot.Count) new=$($nt.Count))" }
 $expl = @{}
 $explFiles = @($Explain | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+if ($explFiles.Count -gt 0) {
+  $bf = $explFiles[0]
+  if (-not (Test-Path -LiteralPath $bf)) { Setup "not found: $bf" }
+  $hm = [regex]::Match([IO.File]::ReadAllText($bf), '(?m)^#\s*release:\s*(?<r>\S+)')
+  $msg = $null
+  if (-not $hm.Success) { $msg = "explain base $([IO.Path]::GetFileName($bf)) names no release (add '# release: <version>'); its reasons cannot be tied to this release" }
+  elseif (-not $newExtV) { $msg = "explain base says release $($hm.Groups['r'].Value), but the new DB has no readable indexer_fingerprint v=" }
+  else {
+    $vb = Get-VersionKey $hm.Groups['r'].Value; $vn = Get-VersionKey $newExtV
+    if ($vb -and $vn -and $vb -lt $vn) { $msg = "explain base $([IO.Path]::GetFileName($bf)) was written for release $($hm.Groups['r'].Value), the new DB is ${newExtV}: its reasons may not be true for this release" }
+    elseif (-not $vb -or -not $vn) { $msg = "explain base release '$($hm.Groups['r'].Value)' / new DB v '$newExtV' cannot be compared" }
+  }
+  if ($msg) { if ($StrictExplain) { Bad $msg } else { Say ('  [warn] ' + $msg) } }
+}
 foreach ($xf in $explFiles) {
   foreach ($r in (Read-Rules $xf)) {
     $f = $r.Split('|'); if ($f.Count -lt 3) { Setup "bad Explain line: $r" }
@@ -339,7 +371,13 @@ foreach ($name in (@($ot.Keys) + @($nt.Keys) | Sort-Object -Unique)) {
   elseif ($tag -ne 'same') {
     $e = $expl[$name.ToLowerInvariant()]
     $dirOk = $e -and ($e.Dir -eq 'any' -or ($e.Dir -eq 'up' -and $d -gt 0) -or ($e.Dir -eq 'down' -and $d -lt 0))
-    if ($dirOk) { $verdict = "$tag explained by $($e.X)"; $usedExpl[$name.ToLowerInvariant()] = $true }
+    if ($dirOk) {
+      $verdict = "$tag explained by $($e.X)"; $usedExpl[$name.ToLowerInvariant()] = $true
+      if ($PairLayerRows -gt 0 -and [Math]::Abs($d) -gt $PairLayerRows -and $explFiles.Count -gt 0 -and $e.File -eq $explFiles[0]) {
+        $pm = "table $name delta $d (over $PairLayerRows rows) is explained by the base layer alone ($($e.X)): add a per-pair row for this release"
+        if ($StrictExplain) { Bad $pm } else { Say ('  [warn] ' + $pm) }
+      }
+    }
     else {
       $verdict = if ($e) { "$tag UNEXPLAINED (X row $($e.X) says $($e.Dir), got delta $d)" } else { "$tag UNEXPLAINED" }
       $script:Bad++
@@ -357,7 +395,8 @@ foreach ($name in (@($ot.Keys) + @($nt.Keys) | Sort-Object -Unique)) {
 }
 foreach ($k in $expl.Keys) { if (-not $usedExpl.ContainsKey($k)) { Say "  note: Explain row for '$k' ($($expl[$k].X)) matched no changed table" } }
 if ($WriteExplain) {
-  $hdr = @("# reparse_acceptance.ps1 -WriteExplain DRAFT $(Get-Date -Format s): review, then pass as this pair's -Explain layer",
+  $hdr = @($(if ($newExtV) { "# release: $newExtV" }),
+           "# reparse_acceptance.ps1 -WriteExplain DRAFT $(Get-Date -Format s): review, then pass as this pair's -Explain layer",
            "# old $oldFull", "# new $newFull", '# active rows: delta only on source-changed / new / gone files; # TODO rows need a human X row')
   [IO.File]::WriteAllText($WriteExplain, ((@($hdr) + @($draft)) -join "`r`n") + "`r`n", [Text.Encoding]::ASCII)
   Say "  draft Explain written: $WriteExplain ($($draft.Count) row(s), $(@($draft | Where-Object { -not $_.StartsWith('#') }).Count) active)"
