@@ -5583,7 +5583,7 @@ begin
     [AName, AName, if AOut.IntrinsicSig <> '' then AOut.IntrinsicSig else AName]);
 end;
 
-function TLSPServer.ComputeHoverAt(const APath: string; ALine, ACol: Integer; out AOut: THoverComputation; const ADeclFile: string; ADeclLine: Integer): Boolean;  // dl:ok cyclomatic-complexity@37c4, cognitive-complexity@0034, method-too-long@2e99 -- REVIEWED 2026-12-20 v171 HOVERLINK (the symbol choice gained the declaration-link branch, still one rendering pass); S0: the hover RENDERING half of the former ComputeHover (54 before); the selection half moved to SelectSymbolAt, further splitting is out of S0 scope (re-reviewed A5 fix: now 35; still one rendering pass, a split stays out of scope here; 151 INT re-review: 37 / 270 lines after CF's one-TypeAt-per-hover reuse, same single pass; 1.52 BK-VSHOVER re-review: 41 / 310 lines after ASYNC fast-step, HBHOVER and the Set by: lines, still one rendering pass; deep-nesting no longer fires); REVIEWED 2026-12-15 v169 INT-ROLL7: the handler-note summary (FPORM-B) was added; still one rendering pass; REVIEWED 2026-12-20 v200 SELFLINT: re-read after TESTREDS (linked hover without the by-name note): 331 lines, CC 55, cognitive 126, same one-pass hover shape
+function TLSPServer.ComputeHoverAt(const APath: string; ALine, ACol: Integer; out AOut: THoverComputation; const ADeclFile: string; ADeclLine: Integer): Boolean;  // dl:ok cyclomatic-complexity@37c4, cognitive-complexity@0034, method-too-long@2e99 -- REVIEWED 2026-12-20 v200 SELFLINT: 331 lines, CC 55, cognitive 126; one rendering pass for the hover (symbol choice, declaration link, linked hover); splitting it would scatter shared state
 var
   Path    : string         ;
   Ident   : string         ;
