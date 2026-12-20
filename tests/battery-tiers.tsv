@@ -320,7 +320,6 @@ tests/autotest/run_v156_GCS.ps1	release	default: fast (8.2 s)	8.2
 tests/autotest/run_v156_GCW.ps1	release	default: fast (14.6 s)	14.6
 tests/autotest/run_v156_SBOM2.ps1	release	default: fast (5.1 s)	5.1
 tests/autotest/run_v156_THRS_lock_sites.ps1	release	default: fast (9.0 s)	9.0
-tests/autotest/run_v156_UIM.ps1	release	default: fast (3.4 s)	3.4
 tests/autotest/run_v156_UIP.ps1	release	default: fast (1.6 s)	1.6
 tests/autotest/run_v156_USESFIX.ps1	release	default: fast (18.4 s)	18.4
 tests/autotest/run_v156_w2frame_guard.ps1	release	default: fast (16.7 s)	16.7

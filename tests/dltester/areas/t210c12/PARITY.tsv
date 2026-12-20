@@ -28,3 +28,13 @@ autotest__run_v156_LIN1	no SKIP line	TDLT4e2V156Lin1Test.T4e2V156Lin1Check	exe	c
 autotest__run_v156_LIN1	a SUMMARY line (the test exe did not crash)	TDLT4e2V156Lin1Test.T4e2V156Lin1Check	exe	check-for-check
 autotest__run_v156_LIN1	exit 0 and fail=0	TDLT4e2V156Lin1Test.T4e2V156Lin1Check	exe	check-for-check
 autotest__run_v156_LIN1	the summary reports passes (pass>0)	TDLT4e2V156Lin1Test.T4e2V156Lin1Check	exe	check-for-check
+autotest__run_v156_UIM	the test runner builds (gated dcc)	TDLT4e2V156UimTest.T4e2V156UimCheck	exe	check-for-check
+autotest__run_v156_UIM	the test exe exists	TDLT4e2V156UimTest.T4e2V156UimCheck	exe	check-for-check
+autotest__run_v156_UIM	the engine exists	TDLT4e2V156UimTest.T4e2V156UimCheck	exe	check-for-check
+autotest__run_v156_UIM	the UIM fixture indexes	TDLT4e2V156UimTest.T4e2V156UimCheck	exe	check-for-check
+autotest__run_v156_UIM	the real-index cases ran (PASS R1)	TDLT4e2V156UimTest.T4e2V156UimCheck	exe	check-for-check
+autotest__run_v156_UIM	a SUMMARY line	TDLT4e2V156UimTest.T4e2V156UimCheck	exe	check-for-check
+autotest__run_v156_UIM	exit 0 and fail=0	TDLT4e2V156UimTest.T4e2V156UimCheck	exe	check-for-check
+autotest__run_v156_UIM	the UIP fixture indexes (a DB is written)	TDLT4e2V156UimTest.T4e2V156UimCheck	exe	check-for-check
+autotest__run_v156_UIM	a SUMMARY line from the indexed case	TDLT4e2V156UimTest.T4e2V156UimCheck	exe	check-for-check
+autotest__run_v156_UIM	indexed case: exit 0 and fail=0	TDLT4e2V156UimTest.T4e2V156UimCheck	exe	check-for-check

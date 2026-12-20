@@ -1,0 +1,11 @@
+# autotest__run_v156_UIM	static+labels written by hand from the runner's own checks (the runner prints no per-check lines); the twin's case ids are the labels
+the test runner builds (gated dcc)	static+runtime	1	
+the test exe exists	static+runtime	1	
+the engine exists	static+runtime	1	
+the UIM fixture indexes	static+runtime	1	
+the real-index cases ran (PASS R1)	static+runtime	1	
+a SUMMARY line	static+runtime	1	
+exit 0 and fail=0	static+runtime	1	
+the UIP fixture indexes (a DB is written)	static+runtime	1	
+a SUMMARY line from the indexed case	static+runtime	1	
+indexed case: exit 0 and fail=0	static+runtime	1	
