@@ -804,13 +804,16 @@ begin
   Writeln('                               Text shows the --top biggest units (default 20, 0 = all); --json is never cut: schema "map-report/1", map, total_bytes,');
   Writeln('                               unit_count, units[{unit, bytes, segments}] biggest first (equal sizes by name). The same reader feeds sbom --map.');
   Writeln('                               Exit 0 = written; 1 = map missing, not a detailed map or names no linked unit; 2 = no --map, bad --top; 3 = unknown flag.');
-  Writeln('  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links]');
+  Writeln('  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links] [--wiki <dir>]');
   Writeln('                               Project Explorer: one offline HTML file with the units and classes of the project by area.');
   Writeln('                               Own code only: the units the project file names; the header counts the units left out.');
   Writeln('                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).');
   Writeln('                               --no-source-links leaves out every full path and source link, for a file that leaves the team.');
-  Writeln('                               Same index and README -> byte-identical output. Read-only for the index; needs no Graphviz.');
-  Writeln('                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or an index without');
+  Writeln('                               --wiki writes a folder of linked pages instead: index.html = project overview, areas\<area>.html,');
+  Writeln('                               map.html = map and tour, and the pages of `site` for every unit and class (needs Graphviz). The folder');
+  Writeln('                               must be new, empty or an earlier wiki or site; a re-run writes only changed files.');
+  Writeln('                               Same index and README -> byte-identical output. Read-only for the index; needs Graphviz only for --wiki.');
+  Writeln('                               Exit 0 = written; 1 = index unreadable, file not writable or no Graphviz for --wiki; 2 = usage, no index or an index without');
   Writeln('                               own units (nothing is written); 3 = unknown flag.');
   Writeln('  drag-lint ask round-trip --target <Form>.<Control> --mode full|data-flow (which picture of the trace is drawn; full is the default, the text answer is the same)');
   Writeln('       see wiki page: round-trip-data-flow');
@@ -2211,13 +2214,16 @@ begin
   end;
   if pVerb = 'explorer' then
   begin
-    Writeln('  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links]');
+    Writeln('  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links] [--wiki <dir>]');
     Writeln('                               Project Explorer: one offline HTML file with the units and classes of the project by area.');
     Writeln('                               Own code only: the units the project file names; the header counts the units left out.');
     Writeln('                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).');
     Writeln('                               --no-source-links leaves out every full path and source link, for a file that leaves the team.');
-    Writeln('                               Same index and README -> byte-identical output. Read-only for the index; needs no Graphviz.');
-    Writeln('                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or an index without');
+    Writeln('                               --wiki writes a folder of linked pages instead: index.html = project overview, areas\<area>.html,');
+    Writeln('                               map.html = map and tour, and the pages of `site` for every unit and class (needs Graphviz). The folder');
+    Writeln('                               must be new, empty or an earlier wiki or site; a re-run writes only changed files.');
+    Writeln('                               Same index and README -> byte-identical output. Read-only for the index; needs Graphviz only for --wiki.');
+    Writeln('                               Exit 0 = written; 1 = index unreadable, file not writable or no Graphviz for --wiki; 2 = usage, no index or an index without');
     Writeln('                               own units (nothing is written); 3 = unknown flag.');
     Exit;
   end;

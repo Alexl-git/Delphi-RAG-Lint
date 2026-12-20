@@ -736,7 +736,7 @@ Described in:
 Writes one offline HTML page that shows the units and classes of a project by area, with links to the source.
 
 ```text
-drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links]
+drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links] [--wiki <dir>]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -746,6 +746,7 @@ drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file
 | `--output` | `<file.html>` |  |  |
 | `--json` |  |  |  |
 | `--no-source-links` |  |  |  |
+| `--wiki` | `<dir>` |  |  |
 
 Described in [Project Explorer](../../docs/wiki/explorer.md).
 
@@ -1453,7 +1454,9 @@ Described in:
 * [SetLength uninitialised read and thread global write rules](../../docs/wiki/v169-rch2-rules.md)
 * [Web and crypto Sonar rules, secrets in config files, sent-not-handled](../../docs/wiki/v169-sonar-4.md)
 * [Crypto and web Sonar rules: weak hash, seeded RNG, short keys, IV, routes](../../docs/wiki/v170-sonar-crypto.md)
+* [Data-sized allocations, open kernel objects, unchecked privileged actions](../../docs/wiki/v200-access-rules.md)
 * [Credentials in URLs, logs and errors; SQL macro text](../../docs/wiki/v200-credential-rules.md)
+* [Lost object and local time rules](../../docs/wiki/v200-lost-object-and-local-time-rules.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
@@ -1556,6 +1559,7 @@ Described in:
 * [metrics duplication percentage, taint-ssrf](../../docs/wiki/v169-sonar-3.md)
 * [Web and crypto Sonar rules, secrets in config files, sent-not-handled](../../docs/wiki/v169-sonar-4.md)
 * [Crypto and web Sonar rules: weak hash, seeded RNG, short keys, IV, routes](../../docs/wiki/v170-sonar-crypto.md)
+* [Data-sized allocations, open kernel objects, unchecked privileged actions](../../docs/wiki/v200-access-rules.md)
 * [Credentials in URLs, logs and errors; SQL macro text](../../docs/wiki/v200-credential-rules.md)
 
 ### lint-project

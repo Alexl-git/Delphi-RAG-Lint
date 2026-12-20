@@ -604,6 +604,7 @@
         <DCCReference Include="..\site\DRagLint.Site.Html.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Model.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Chart.pas"/>
+        <DCCReference Include="..\site\DRagLint.Site.Wiki.pas"/>
         <DCCReference Include="DRagLint.CLI.Explorer.pas"/>
         <DCCReference Include="..\explorer\DRagLint.Explorer.Types.pas"/>
         <DCCReference Include="..\explorer\DRagLint.Explorer.Html.pas"/>
@@ -614,6 +615,7 @@
         <DCCReference Include="..\explorer\DRagLint.Explorer.Map.pas"/>
         <DCCReference Include="..\explorer\DRagLint.Explorer.Tour.pas"/>
         <DCCReference Include="..\explorer\DRagLint.Explorer.TourHtml.pas"/>
+        <DCCReference Include="..\explorer\DRagLint.Explorer.Wiki.pas"/>
         <DCCReference Include="..\explorer\DRagLint.Explorer.Script.pas"/>
         <DCCReference Include="..\explorer\DRagLint.Explorer.Page.pas"/>
         <DCCReference Include="DRagLint.CLI.Coverage.pas"/>

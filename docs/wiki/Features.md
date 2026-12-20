@@ -148,11 +148,11 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**637 rules. 161 have an auto-fix. 496 are on by default.** 486 are built-in checks; 151 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**644 rules. 161 have an auto-fix. 499 are on by default.** 494 are built-in checks; 150 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 219 | 48 |
+| bug-patterns | 220 | 48 |
 | complexity | 18 | 3 |
 | concurrency | 2 | - |
 | data-flow | 13 | 3 |
@@ -169,12 +169,12 @@ Rules, autofix, suppression markers and project-wide checks.
 | policy | 7 | - |
 | project-wide | 74 | 9 |
 | refactoring | 41 | 19 |
-| resource-lifetime | 25 | 9 |
+| resource-lifetime | 27 | 9 |
 | review-markers | 6 | 2 |
-| security | 62 | 2 |
+| security | 66 | 2 |
 | structure | 36 | 17 |
 | ui | 1 | 1 |
-| **Total** | **637** | **161** |
+| **Total** | **644** | **161** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -197,6 +197,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Data module reaching a global form (lint rule)](datamodule-form-global) | `lint-all` |  |
 | [Data-flow rules that know a parameter's mode](flow-out-arg-rules) | `lint-all` |  |
 | [Data-module rules](datamodule-rules) | `lint-all`; `lint-all`; `lint-all`; `lint-all` |  |
+| [Data-sized allocations, open kernel objects, unchecked privileged actions](v200-access-rules) | `lint`; `lint-all` |  |
 | [Dataset and transaction lint rules](dataset-rules-v151) | `lint` |  |
 | [debug-display-placeholder + attribute-aware member-could-be-private](v152-attrrules) | `lint` |  |
 | [Declaration-section tidy-ups with a gated --fix](v167-rc-f3) | `lint`; `lint`; `lint`; `lint`; `lint` |  |
@@ -254,10 +255,11 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 637 rules, 161 fixable; `rules` |  |
+| [Lint rules](rules) | 644 rules, 161 fixable; `rules` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock order inversion rule](v156-lock-order-rule) | `lint-all` |  |
+| [Lost object and local time rules](v200-lost-object-and-local-time-rules) | `lint`; `lint`; `lint` |  |
 | [member-could-be-private lint rule](v152-atlb-rules) | `lint-all` |  |
 | [Memory and string-pointer lint rules (PChar, raw memory, leaks, byte counts)](memory-string-pointer-rules) | `lint-all` |  |
 | [metrics duplication percentage, taint-ssrf](v169-sonar-3) | `metrics`; `lint-all` |  |
@@ -422,7 +424,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [metrics](metrics) | `metrics` |  |
 | [Migrate saved reports](migrate-reports) | `migrate-reports` |  |
 | [Overview (first-turn summary)](Overview-first-turn) | `overview` |  |
-| [Project Explorer](explorer) | `explorer` | experimental |
+| [Project Explorer](explorer) | drag-lint > Generate & Export > Project Explorer...; `explorer` | experimental |
 | [Reverse Call Tree (clickable, Messages window)](Reverse-Call-Tree-clickable-Messages-window) | `reverse-calltree`; drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)... |  |
 | [Reverse Call Tree (who calls this, N-deep)](Reverse-Call-Tree-who-calls-this-N-deep) | drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)...; `reverse-calltree` |  |
 | [sbom](sbom) | `sbom` |  |

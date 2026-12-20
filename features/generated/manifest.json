@@ -14769,7 +14769,7 @@
       "status": "experimental",
       "since": "2.0.0",
       "summary": "Writes one offline HTML page that shows the units and classes of a project by area, with links to the source",
-      "intro": "Read this when a project is new to you. explorer writes one HTML file from the index: the units of the project in areas, their classes and a link to each source file. It needs no server, no network and no Graphviz, and the same index and README give the same bytes.",
+      "intro": "Read this when a project is new to you. explorer writes one HTML file from the index: the units of the project in areas, their classes and a link to each source file. It needs no server, no network and no Graphviz, and the same index and README give the same bytes. With --wiki it writes a folder of linked pages: an overview, a page for each area, the map, and a page for each unit and class.",
       "wikiPage": "explorer",
       "surfaces": [
         {
@@ -14780,7 +14780,7 @@
         {
           "type": "cli",
           "verb": "explorer",
-          "usage": "drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links]",
+          "usage": "drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links] [--wiki <dir>]",
           "flags": [
             {
               "name": "--db",
@@ -14799,10 +14799,14 @@
             },
             {
               "name": "--no-source-links"
+            },
+            {
+              "name": "--wiki",
+              "arg": "<dir>"
             }
           ],
           "helpOrder": 143,
-          "help": ["  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links]", "                               Project Explorer: one offline HTML file with the units and classes of the project by area.", "                               Own code only: the units the project file names; the header counts the units left out.", "                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).", "                               --no-source-links leaves out every full path and source link, for a file that leaves the team.", "                               Same index and README -> byte-identical output. Read-only for the index; needs no Graphviz.", "                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or an index without", "                               own units (nothing is written); 3 = unknown flag."]
+          "help": ["  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links] [--wiki <dir>]", "                               Project Explorer: one offline HTML file with the units and classes of the project by area.", "                               Own code only: the units the project file names; the header counts the units left out.", "                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).", "                               --no-source-links leaves out every full path and source link, for a file that leaves the team.", "                               --wiki writes a folder of linked pages instead: index.html = project overview, areas\\<area>.html,", "                               map.html = map and tour, and the pages of `site` for every unit and class (needs Graphviz). The folder", "                               must be new, empty or an earlier wiki or site; a re-run writes only changed files.", "                               Same index and README -> byte-identical output. Read-only for the index; needs Graphviz only for --wiki.", "                               Exit 0 = written; 1 = index unreadable, file not writable or no Graphviz for --wiki; 2 = usage, no index or an index without", "                               own units (nothing is written); 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -14815,13 +14819,17 @@
         {
           "ask": "How do I send the project page to somebody outside the team?",
           "command": "drag-lint explorer --project <App.dproj> --output <file.html> --no-source-links"
+        },
+        {
+          "ask": "How do I get a wiki of my project, from an overview down to each class?",
+          "command": "drag-lint explorer --project <App.dproj> --wiki <dir>   (then open <dir>\\index.html)"
         }
       ],
       "verified": {
         "date": "2026-12-20",
         "by": "ENGINE",
         "build": "1.70.0-alpha",
-        "surfaceHash": "281940bd0ce40a19defbae8f1880ac0f4e08eb0d9ea0081bab5bb4da447bc09e"
+        "surfaceHash": "31000cfc6bafbf91ab954abbb454b278979cdf2205326cdba48b96c3a85845c0"
       }
     },
     {
@@ -24350,26 +24358,6 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "credential-exposure"
-      },
-      {
-        "id": "rule.credential-in-url-or-header",
-        "title": "credential-in-url-or-header",
-        "group": "linting",
-        "owner": "ENGINE",
-        "status": "shipped",
-        "since": "0.2.0-alpha",
-        "summary": "Credential written in the source (CWE-798) -- a URL that carries user:password@ or a literal Authorization header value; read it from con... (security, warning)",
-        "wikiPage": "rules",
-        "surfaces": [
-          {
-            "type": "cli",
-            "verb": "lint",
-            "example": "drag-lint lint <file.pas> --rule credential-in-url-or-header"
-          }
-        ],
-        "audience": "both",
-        "parent": "lint-rules",
-        "wikiAnchor": "credential-in-url-or-header"
       },
       {
         "id": "rule.criticalsection-not-released",
