@@ -363,8 +363,9 @@ drag-lint repo migrate (--repo <file> | --project <project file>) [--apply]
 Without `--apply` it prints the plan and changes no byte: `v4 -> v5: add DL_FIELDS_INFO.NOTES, DERIVED_KIND, add DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME, PROPERTIES, ALIGNMENT -2 to NULL in N rows, user_version 5` (one `add` per table that gets columns; `create ...` only when a table is new; from schema 3 also `create DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS`); from schema 2 also `add DL_FIELDS_INFO.ONGETTEXT_BODY, ...`, `DL_GRID_COLUMNS`,
 `move N Field events into columns`; from schema 1 also the columns and tables of schema 2 and `FIELD_KIND 2 for N ISCALCULATED
 rows` (kind NULL or 1). With `--apply` it first writes
-`<repo>.before-migrate-<yyyymmdd-hhnnss>.txt` (the text backup in the old schema), then runs one transaction. A schema-6
-file prints `already at schema 6` (exit 0). A `Field` event whose field has no row, or that has no column, stays where it is.
+`<repo>.before-migrate-<yyyymmdd-hhnnss>.txt` (the text backup in the old schema), then runs one transaction. A schema-12
+file prints `already at schema 12` (exit 0). To schema 12 (1.71) the plan has `widen DL_FIELDS_INFO.DESTTABLE 35 to 68`: the
+rows go into a new table of the same name. A `Field` event whose field has no row, or that has no column, stays where it is.
 
 ### `repo check`
 
@@ -376,7 +377,7 @@ Read-only. Reports kind/flag mismatches, lookup wiring that is incomplete or poi
 or field (a `DESTKEY` that is not the lookup table's primary key is a warning), calc macros that name an
 unknown field, calc dependency cycles (named once, `A -> B -> A`; a read of the own field counts unless every path before it has written the field), event code (columns and layout events) whose macros are
 malformed or name an unknown field, layout-event rows for an unknown field; as warnings an `ALIGNMENT` outside NULL / 0 / 1 / 2 and
-a grid column that names a field without a row. On schema 4 also the cross-table rules (below). Exit 0 when clean, 1 when there are findings.
+a grid column that names a field without a row. On schema 4 also the cross-table rules (below). Exit 0 when clean, 1 when there are findings. A NOTE (1.71: `lookup-origin-unknown`, see [lookup caches](repo-lookup-caches.md)) is no finding.
 
 ### Cross-table fields (1.55, schema 4)
 

@@ -9,12 +9,12 @@ B4 repo backup carries the layout-event rows and the exception	static+runtime	1
 B5 restore of a #DLREPO 1 backup into a missing file creates a schema-1 file	static+runtime	1	
 B6 migrate dry run prints the plan and changes no byte	static+runtime	1	
 B7 a #DLREPO 2 backup into a schema-1 file is refused (exit 2, migrate first)	static+runtime	1	
-B8 migrate --apply writes the before-migrate backup and reaches schema 11	static+runtime	1	
-B9 a second migrate says already at schema 11	static+runtime	1	
+B8 migrate --apply writes the before-migrate backup and reaches schema 12	static+runtime	1	
+B9 a second migrate says already at schema 12	static+runtime	1	
 B10 positive control: the migrated golden checks clean (exit 0, no kind mismatch)	static+runtime	1	
 B11 restore of a #DLREPO 2 backup into a missing file creates schema 2	static+runtime	1	
 B13 a schema-2 file still backs up as #DLREPO 2, byte for byte	static+runtime	1	
-B14 v2 -> v11 dry run: plan, no byte changed	static+runtime	1	
-B15 v2 -> v11 apply: schema 11, the backup is the schema-2 text	static+runtime	1	
+B14 v2 -> v12 dry run: plan, no byte changed	static+runtime	1	
+B15 v2 -> v12 apply: schema 12, the backup is the schema-2 text	static+runtime	1	
 B16 restore of a #DLREPO 3 backup into a missing file creates schema 3	static+runtime	1	
 B12 the unknown-sub-verb message lists migrate and check	static+runtime	1	

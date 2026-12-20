@@ -560,6 +560,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [Grid column editors in the field repository](grid-column-editors) | procedure: `docs\wiki\grid-column-editors.md` |  |
 | [info](info) | `info` |  |
 | [Library Drift Check](Library-Drift-Check) | drag-lint > Index & Maintenance > Library Drift Check...; `library-drift` |  |
+| [Lookup caches and what fills them](repo-lookup-caches) | `repo read-dfm`; `repo migrate`; `repo check` |  |
 | [Lookup layer SDK (interface, fake, conformance suite)](lookup-layer-sdk) | `sdk\pascal\lookup\tests\run_lookup_conformance_selftest.ps1` |  |
 | [Maintenance](Maintenance) | procedure: `docs\wiki\Maintenance.md` |  |
 | [manifest where / migrate (installed layout v2)](installed-layout-v2) | `manifest where`; `manifest migrate` |  |

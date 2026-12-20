@@ -509,6 +509,7 @@ type
     Refusal: string; // it holds only some rows of its table: no target at all; '' = no reason
     Doubt: string; // why it is no new target and why changes of a lookup that has it are unchecked; '' = none
     InFrame: Boolean; // no new target; an existing lookup into it stays
+    Home: string; // 1.71: its dataset home when it has no table and no SQL (a lookup cache); '' = it has one
     Dataset: TDfmrDataset;
     Source: TSource;
   end;
@@ -1354,6 +1355,9 @@ begin
   Result := if VMatch.Success then 'has a SELECT that may not return all rows (' + UpperCase(VMatch.Value) + ')' else '';
 end;
 
+const
+  DOUBT_CODE_ROWS = 'has no SELECT in the DFM: its rows are set in code';
+
 { Why the DFM does not show that a dataset holds every row of its table; '' = it does. }
 function TargetDoubt(const pDataset: TDfmrDataset; const pSource: TSource; pDoc: TDfmDocument; pObject: Integer): string;
 var
@@ -1367,7 +1371,7 @@ begin
   else if pSource.HasSql then
     Result := SelectDoubt(pDataset.Sql, pSource)
   else if pDataset.TableName = '' then
-    Result := 'has no SELECT in the DFM: its rows are set in code';
+    Result := DOUBT_CODE_ROWS;
 end;
 
 { Why a dataset is no lookup target at all: it holds the rows of a parameter or of a master record. }
@@ -1406,6 +1410,8 @@ begin
     VTarget.InFrame := VParent > 0;
     VTarget.Dataset := VDataset;
     VTarget.Source := SourceOf(VDataset);
+    VTarget.Home := if (VTarget.Source.TableName = '') and not VTarget.Source.HasSql
+      then DatasetHomeName(pForm.FormName, VDataset.Name) else '';
     VTarget.Refusal := TargetRefusal(VDataset, pDoc, VNext);
     VTarget.Doubt := TargetDoubt(VDataset, VTarget.Source, pDoc, VNext);
     Result := Result + [VTarget];
@@ -1454,6 +1460,19 @@ begin
   FModulesRead := True;
   Result := FModuleTargets;
 end;
+{ 1.71 LOOKUPCACHE: a target as a lookup into pTable sees it. A DESTTABLE that is the dataset home of the target reads the
+  home; that code sets its rows is then what the repository says, no doubt. }
+function AsTargetOf(const pTarget: TLookupTarget; const pTable: string): TLookupTarget;
+begin
+  Result := pTarget;
+  if (pTarget.Home = '') or not SameText(pTarget.Home, pTable) then
+    Exit;
+  Result.Source.TableName := pTarget.Home;
+  Result.Source.Reason := '';
+  if Result.Doubt = DOUBT_CODE_ROWS then
+    Result.Doubt := '';
+end;
+
 { The datasets a lookup into pTable can use: this form's, or else those of the modules its unit names. }
 function TDfmWritePlanner.TargetsOf(const pTable: string): TArray<TLookupTarget>;
 var
@@ -1461,13 +1480,13 @@ var
 begin
   Result := nil;
   for VTarget in DatasetTargets(FForm, FDoc, '') do
-    if SameText(VTarget.Source.TableName, pTable) and (not SameText(VTarget.Dataset.Name, FDataset.Name)) then
-      Result := Result + [VTarget];
+    if SameText(AsTargetOf(VTarget, pTable).Source.TableName, pTable) and (not SameText(VTarget.Dataset.Name, FDataset.Name)) then
+      Result := Result + [AsTargetOf(VTarget, pTable)];
   if Length(Result) > 0 then
     Exit;
   for VTarget in ModuleTargets do
-    if SameText(VTarget.Source.TableName, pTable) then
-      Result := Result + [VTarget];
+    if SameText(AsTargetOf(VTarget, pTable).Source.TableName, pTable) then
+      Result := Result + [AsTargetOf(VTarget, pTable)];
 end;
 
 function TDfmWritePlanner.TryCurrentTarget(const pName: string; out pTarget: TLookupTarget): Boolean;
@@ -1537,6 +1556,7 @@ var
 begin
   Result := '';
   VFound := TryCurrentTarget(pField.LookupDataSet, pTarget);
+  pTarget := AsTargetOf(pTarget, pRow.DestTable);
   if VFound and SameText(pTarget.Source.TableName, pRow.DestTable) then
   begin
     if pTarget.Refusal <> '' then
@@ -1615,8 +1635,10 @@ var
   VI: Integer;
   VTarget: TLookupTarget;
 begin
-  if (pFirst = FChanges.Count) or not TryCurrentTarget(pField.LookupDataSet, VTarget) or (VTarget.Doubt = '')
-    or not SameText(VTarget.Source.TableName, pRow.DestTable) then
+  if (pFirst = FChanges.Count) or not TryCurrentTarget(pField.LookupDataSet, VTarget) then
+    Exit;
+  VTarget := AsTargetOf(VTarget, pRow.DestTable);
+  if (VTarget.Doubt = '') or not SameText(VTarget.Source.TableName, pRow.DestTable) then
     Exit;
   FWarnings.Add(Format('%s: the lookup changes are unchecked: the current lookup dataset %s %s', [Where(pField), VTarget.RefName, VTarget.Doubt]));
   for VI := pFirst to FChanges.Count - 1 do

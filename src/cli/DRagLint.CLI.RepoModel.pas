@@ -122,7 +122,7 @@ begin
   else
     for VLine in RenderCheckText(VFindings) do
       Writeln(VLine);
-  Result := if Length(VFindings) = 0 then EXIT_OK else EXIT_FAIL;
+  Result := if CheckProblems(VFindings) = 0 then EXIT_OK else EXIT_FAIL; // a note (1.71) is no failure
 end;
 
 function RunRepoModelVerb(const pSub, pPath: string; pJson: Boolean): Integer;
