@@ -49,3 +49,377 @@ autotest__run_rename_recpath	c1 the library-walk sites (CWrap X x2) are decided,
 autotest__run_rename_recpath	p1 the project field itself is edited (decl + CMine)	TDLT4e8RenameRecpathTest.TT4e8RenameRecpathCheck	exe	check-for-check
 autotest__run_rename_recpath	p2 the same path off an unknown type stays refused [receiver-untyped]	TDLT4e8RenameRecpathTest.TT4e8RenameRecpathCheck	exe	check-for-check
 autotest__run_rename_recpath	p2 nothing else is refused	TDLT4e8RenameRecpathTest.TT4e8RenameRecpathCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	CycleFixArgsHarness.dpr builds (Win64)	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	harness ran to completion	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	A1 Dry run for cycle 2	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	A2 Apply = the dry run + --apply	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	A3 the menu runs a text dry run (engine-picked SCC), never --apply	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	A4 the list query carries --causes (the fix object lives there)	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	A5 no platform known: the flag is left out (the engine's win64 default)	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	A6 the tab's list, Dry run and Apply and the menu pass the active platform	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	A7 the Apply question names the group, its units, the backups and the rollback	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	A8 RunFix asks before it saves or queues anything, and only for Apply	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	T1 CYCLE_FIX_TIMEOUT_MS is 0 = no limit (owner ruling 2026-10-26; DLTester DLT.T4bs1.CyclefixTimeouts)	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	T2 ... and the engine runs IDE jobs without --build-timeout (unbounded builds, Cancel stops them)	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	T3 the other Uses & Deps sections keep 180 s (ENGINE_TIMEOUT_MS, on all three off-main-thread runs)	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	T4 the tab's Dry run / Apply job runs under CYCLE_FIX_TIMEOUT_MS	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	T5 the menu dry run passes CYCLE_FIX_TIMEOUT_MS; other menu reports keep 180 s	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	T6 Dry run / Apply go through the JobQueue, not the blocking RunEngine	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	T7 a second start is refused while a run is in flight	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	T8 both fix buttons follow the in-flight state	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	T9 OnDone re-enables first, before any outcome branch (completion, failure, timeout)	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	L1 one row per SCC (3 on circular-demo), banner + note tolerated	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	L2 rows are numbered 1..n, the --cycle value	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	L3 units joined in engine order	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	L4 fix.available + part read	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	L5 fixable caption	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	L6 an unfixable SCC carries fix.reason	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	L7 unfixable caption says why	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	L8 an empty array -> no rows	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	L9 no JSON at all -> no rows, no exception	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	O1 dirty baseline: readable, refused, baseline error	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	O2 dirty baseline reads "refused: dirty-baseline -- <first dcc line>"	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	O3 ... and wrote nothing	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	O4 per-cycle refusals: kind + file, verdict, baseline, repairs	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	O5 a clean dry run says nothing was written	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	O6 ... and leaves nothing to reload	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	O7 an apply: verified, files written	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	O8 ... and every written[] path is handed to the reload	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	O9 no document: unreadable, and NOT reported as nothing written	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	O10 another verb's document is not a cycle-fix/1 outcome	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_args	runner: <*>	TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	CycleFixHarness.dpr builds (Win64)	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	harness ran to completion	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	SANITY the dry run edits at least one file	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	S1 applied	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	S2 refused dirty-baseline names the first dcc line	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	S3 dry run mechanical	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	S4 a Part A recipe has no single edge: no " cut "	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	S5 stderr notes around the document are ignored	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	S6 rolled back	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	S7 a refusal on the group	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	S8 no JSON -> unreadable	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	S9 another schema -> unreadable	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	G1 mechanical dry run, baseline ok -> TRUE	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	G2 an apply document -> FALSE	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	G3 refused dirty-baseline -> FALSE (no dialog)	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	C1 the question names the cycle units	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	C2 recipe and edge	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	C3 files edited = distinct edits[].file of the fixture	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	C4 no new unit -> none	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	C5 baseline status and time	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	C6 says what a failed build does	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	C7 Part A: the new unit names	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	C8 unreadable -> empty	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	W1 applied: every written[] path	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	W2 ... in the engine order	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	W3 a dry run wrote nothing	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	E1 the distinct edits[].file of the dry run	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	E2 unreadable -> none	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	T0 SANITY the two cycle-fix job procedures are found	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	T1 both cycle-fix jobs set Job.TimeoutMs := CYCLE_FIX_TIMEOUT_MS	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	T2 ... and no other TimeoutMs assignment there	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_cyclefix_summary	T3 no private cycle-fix timeout constant or literal in StructureForm	TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck	exe	check-for-check
+autotest__run_plugin_dbresolver_shared	LiveDbChoiceHarness.dpr builds (Win64)	TDLT4e8PluginDbresolverSharedTest.TT4e8PluginDbresolverSharedCheck	exe	check-for-check
+autotest__run_plugin_dbresolver_shared	all <*> cases ran and passed (got <*>)	TDLT4e8PluginDbresolverSharedTest.TT4e8PluginDbresolverSharedCheck	exe	check-for-check
+autotest__run_plugin_dbresolver_shared	harness exit code 0	TDLT4e8PluginDbresolverSharedTest.TT4e8PluginDbresolverSharedCheck	exe	check-for-check
+autotest__run_plugin_dbresolver_shared	harness run	TDLT4e8PluginDbresolverSharedTest.TT4e8PluginDbresolverSharedCheck	exe	check-for-check
+autotest__run_plugin_dbresolver_shared	single-owner file -> that DB	TDLT4e8PluginDbresolverSharedTest.TT4e8PluginDbresolverSharedCheck	exe	check-for-check
+autotest__run_plugin_dbresolver_shared	shared unit, active project among candidates -> active DB	TDLT4e8PluginDbresolverSharedTest.TT4e8PluginDbresolverSharedCheck	exe	check-for-check
+autotest__run_plugin_dbresolver_shared	active DB matches case-insensitively	TDLT4e8PluginDbresolverSharedTest.TT4e8PluginDbresolverSharedCheck	exe	check-for-check
+autotest__run_plugin_dbresolver_shared	active not a candidate, declared owner is -> owner	TDLT4e8PluginDbresolverSharedTest.TT4e8PluginDbresolverSharedCheck	exe	check-for-check
+autotest__run_plugin_dbresolver_shared	shared unit, no tiebreak -> ALL candidates, not empty	TDLT4e8PluginDbresolverSharedTest.TT4e8PluginDbresolverSharedCheck	exe	check-for-check
+autotest__run_plugin_dbresolver_shared	no candidates, declared owner known -> owner	TDLT4e8PluginDbresolverSharedTest.TT4e8PluginDbresolverSharedCheck	exe	check-for-check
+autotest__run_plugin_dbresolver_shared	nothing known -> empty	TDLT4e8PluginDbresolverSharedTest.TT4e8PluginDbresolverSharedCheck	exe	check-for-check
+autotest__run_plugin_dbresolver_shared	parse: stderr note before the array	TDLT4e8PluginDbresolverSharedTest.TT4e8PluginDbresolverSharedCheck	exe	check-for-check
+autotest__run_plugin_dbresolver_shared	parse: empty array spliced into a note -> empty	TDLT4e8PluginDbresolverSharedTest.TT4e8PluginDbresolverSharedCheck	exe	check-for-check
+autotest__run_plugin_dbresolver_shared	parse: no JSON at all -> empty	TDLT4e8PluginDbresolverSharedTest.TT4e8PluginDbresolverSharedCheck	exe	check-for-check
+autotest__run_prop_decl_type	generic Map = TDictionary<string, Integer>	TDLT4e8PropDeclTypeTest.TT4e8PropDeclTypeCheck	exe	check-for-check
+autotest__run_prop_decl_type	indexed Items = TFoo	TDLT4e8PropDeclTypeTest.TT4e8PropDeclTypeCheck	exe	check-for-check
+autotest__run_prop_decl_type	indexed generic Cells = TArray<string>	TDLT4e8PropDeclTypeTest.TT4e8PropDeclTypeCheck	exe	check-for-check
+autotest__run_prop_decl_type	CONTROL plain Count = Integer	TDLT4e8PropDeclTypeTest.TT4e8PropDeclTypeCheck	exe	check-for-check
+autotest__run_prop_decl_type	re-published Map = TDictionary<string, Integer>	TDLT4e8PropDeclTypeTest.TT4e8PropDeclTypeCheck	exe	check-for-check
+autotest__run_prop_decl_type	re-published Map declared in PdtBase.TPBase	TDLT4e8PropDeclTypeTest.TT4e8PropDeclTypeCheck	exe	check-for-check
+autotest__run_prop_decl_type	CONTROL re-published Count = Integer	TDLT4e8PropDeclTypeTest.TT4e8PropDeclTypeCheck	exe	check-for-check
+autotest__run_prop_decl_type	PREMISE orphan Text unresolved before TPLate is indexed	TDLT4e8PropDeclTypeTest.TT4e8PropDeclTypeCheck	exe	check-for-check
+autotest__run_prop_decl_type	orphan Text = string once TPLate is indexed	TDLT4e8PropDeclTypeTest.TT4e8PropDeclTypeCheck	exe	check-for-check
+autotest__run_prop_decl_type	orphan Text = WideString after the ancestor changed + cache cleared	TDLT4e8PropDeclTypeTest.TT4e8PropDeclTypeCheck	exe	check-for-check
+autotest__run_purity_model	empty summary is effect-free	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	empty encodes as ""	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	params sorted and distinct	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	first blocker is the witness	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	a param write is NOT effect-free	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	re-adding changes nothing	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	encode order g,h,s,p,?	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	decode round-trips flags	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	decode round-trips params	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	decode "" is empty	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	decode h,s	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	Exit is an axiom	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	length is an axiom (case-insensitive)	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	Integer cast is an axiom	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	PChar cast is an axiom	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	Inc is NOT an axiom	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	SetLength is NOT an axiom	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	Halt is NOT an axiom	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	Assert is NOT an axiom	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	Format is NOT an axiom	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	SetLength -> p0	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	Inc -> p0	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	Insert -> p1	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	Delete -> p0	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	Val -> p1,p2	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	Str -> p1	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	Move -> p1	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	FillChar -> p0	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	New -> p0	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	GetMem -> p0	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	Dispose -> h	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	FreeMem -> h	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	Include -> p0	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	Exclude -> p0	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	Trim is not built in	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	simple two args	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	nested call, string comma, set comma	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	multi-line list	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	no parenthesis = zero args, lexed	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	brace comment skipped	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	a directive inside the list is UNLEXABLE	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	unbalanced is UNLEXABLE	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	empty parentheses = zero args	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	only the FIRST group after the name	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	doubled quote inside a literal	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	paren-star comment skipped	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	address-of and typecast are single arguments	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	var block seen	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	with seen	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	bare inherited seen	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	no inline var	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	inline var seen	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	with inside comment/string NOT seen	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	inherited inside comment/string NOT seen; explicit inherited Create is not BARE	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	no var block	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	for var is an inline var	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	non-escaping local	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	escaping local is unknown	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	local with a suffix is unknown	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	parameter -> its ordinal	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	member of a parameter is still the parameter	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	field -> self	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	Self -> self	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	member of a field -> self	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	numeric literal	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	string literal	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	unclassified name is unknown	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	address-of is unknown	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	RHS of := escapes	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	LHS of := does not	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	argument position is reported, not an escape	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	address-of escapes	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	address-of inside a call escapes (no := present)	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	an @ on ANOTHER argument does not escape this one	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	condition does not escape	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	receiver position does not escape	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	p0 through a local: caller stays effect-free	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	p0 through a field: s	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	witness names callee, ordinal and field	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	p0 through param #1: p1	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	unlexed arguments: unknown	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	unlexed witness	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	g propagates through a local argument	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	g witness	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	s with Self receiver: s	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	s with a parameter receiver: p0	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	s with a non-escaping local receiver: nothing	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	s with an unknown receiver: ?	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	h and ? propagate	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	two names, modifiers stripped	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	capped list is flagged	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	capped list still yields the shown names	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_purity_model	empty	TDLT4e8PurityModelTest.TT4e8PurityModelCheck	exe	check-for-check
+autotest__run_receiver_match	M1 two too-long receivers do not match	TDLT4e8ReceiverMatchTest.TT4e8ReceiverMatchCheck	exe	check-for-check
+autotest__run_receiver_match	M2 a too-long receiver does not match a short one	TDLT4e8ReceiverMatchTest.TT4e8ReceiverMatchCheck	exe	check-for-check
+autotest__run_receiver_match	M3 a short one does not match a too-long receiver	TDLT4e8ReceiverMatchTest.TT4e8ReceiverMatchCheck	exe	check-for-check
+autotest__run_receiver_match	PC1 equal receivers match	TDLT4e8ReceiverMatchTest.TT4e8ReceiverMatchCheck	exe	check-for-check
+autotest__run_receiver_match	PC2 receivers match ignoring case	TDLT4e8ReceiverMatchTest.TT4e8ReceiverMatchCheck	exe	check-for-check
+autotest__run_receiver_match	PC3 different receivers do not match	TDLT4e8ReceiverMatchTest.TT4e8ReceiverMatchCheck	exe	check-for-check
+autotest__run_receiver_match	PC4 two bare names ('') match, as plain equality had it	TDLT4e8ReceiverMatchTest.TT4e8ReceiverMatchCheck	exe	check-for-check
+autotest__run_reconcile_report_inc_and_listed_library	0 --json parses	TDLT4e8ReconcileReportIncTest.TT4e8ReconcileReportIncCheck	exe	check-for-check
+autotest__run_reconcile_report_inc_and_listed_library	1a the include is still in the report	TDLT4e8ReconcileReportIncTest.TT4e8ReconcileReportIncCheck	exe	check-for-check
+autotest__run_reconcile_report_inc_and_listed_library	1b the include has suggestedFix none	TDLT4e8ReconcileReportIncTest.TT4e8ReconcileReportIncCheck	exe	check-for-check
+autotest__run_reconcile_report_inc_and_listed_library	1c control: uOwn is missing with suggestedFix project	TDLT4e8ReconcileReportIncTest.TT4e8ReconcileReportIncCheck	exe	check-for-check
+autotest__run_reconcile_report_inc_and_listed_library	2a a listed, used library unit is NOT an extra	TDLT4e8ReconcileReportIncTest.TT4e8ReconcileReportIncCheck	exe	check-for-check
+autotest__run_reconcile_report_inc_and_listed_library	2b control: the listed project unit listed only in the dproj and unused uStray IS an extra	TDLT4e8ReconcileReportIncTest.TT4e8ReconcileReportIncCheck	exe	check-for-check
+autotest__run_refact_channel_ei_li	<*>0 setup: the after-build parked	TDLT4e8RefactChannelEiLiTest.TT4e8RefactChannelEiLiCheck	exe	check-for-check
+autotest__run_refact_channel_ei_li	<*>1 shutdown stops it: exit 1 (rolled back), not killed	TDLT4e8RefactChannelEiLiTest.TT4e8RefactChannelEiLiCheck	exe	check-for-check
+autotest__run_refact_channel_ei_li	<*>2 the tree is byte-identical to before	TDLT4e8RefactChannelEiLiTest.TT4e8RefactChannelEiLiCheck	exe	check-for-check
+autotest__run_refact_channel_ei_li	<*>3 the parked build is gone	TDLT4e8RefactChannelEiLiTest.TT4e8RefactChannelEiLiCheck	exe	check-for-check
+autotest__run_refact_channel_ei_li	<*>-C POSITIVE CONTROL: the same --apply without shutdown writes (exit 0, tree changed)	TDLT4e8RefactChannelEiLiTest.TT4e8RefactChannelEiLiCheck	exe	check-for-check
+autotest__run_refact_extract_interface	D1 the plan exits 0	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	D2 the document is extract-interface/1	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	C1 control: the markers hold every outcome	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	D3 every member gets its marked outcome	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	P1 control: the comparer sees a wrong outcome	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	D4 a directive the interface cannot hold is gone, overload stays	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	D5 the accessors of a used property join it, private as they are	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	D6 the own class in a signature gets a forward	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	D7 the heritage entry is planned	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	D8 the GUID is the same on a second plan	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	D9 --members replaces the set, --name names it, an unknown member is named	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	D10 --members cannot widen visibility	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	D11 <*> refuses <*>	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	D12 no IInterface: refused, the flag named	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	D13 --reparent-interfaced stops at a direct TObject parent	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	D15 norefcount without System.Generics.Defaults in the unit: refused base-unit-missing	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	D16 norefcount keeps the TObject-parent-only rule (control)	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	D17 norefcount: the parent is TSingletonImplementation	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	D18 the bare flag still writes TInterfacedObject (control)	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	D14 the plans wrote nothing	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	S1 no --class exits 2	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	S2 --apply without --project exits 2	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	S3 --apply --no-compile exits 2	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	S4 an unknown class exits 2	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	S5 --apply on a refusal exits 1	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	S6 none of them wrote anything	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	A0 the untouched program builds	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	A1 --apply exits 0, applied	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	A2 the file holds the planned text, byte for byte	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	A3 the plan text and the heritage entry are the ONLY change	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	A4 the interface stands before the class and its doc comment	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	A5 a backup and recovery.txt	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	A6 CRLF kept	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	A7 the program prints what it printed	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	P2 control: the comparison sees a changed output	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	A8 a NEW program compiles against the interface	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	A9 a call through the interface reaches the override and the class	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	A10 fixed point: a second run after a re-index is name-taken	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	A11 --reparent-interfaced applies	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	A12 the parent is written	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	A13 the program still prints what it printed	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	G1 a rewrite only a build rejects: exit 1, scratch-compile-error	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	G2 the first dcc line is named	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	G3 the tree is byte- and time-identical, no backup	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	G4 the real tree was never built	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	G5 a project the mirror cannot build: exit 1, scratch-unusable	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	G6 the tree is identical	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	G7 the scratch build passed, the real baseline failed by construction	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	G8 the scratch build linked nothing into an absolute output folder	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	R1 past the scratch, a failed after build rolls back	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_extract_interface	R2 the tree is byte- and time-identical	TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck	exe	check-for-check
+autotest__run_refact_lazy_init	D1 the plan exits 0	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	D2 the document is lazy-init/1	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	D3 five top-level statements	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	C1 control: one statement heavy, four light	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	D4 the heavy statement is the file access	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	D5 a private global read only in its unit is a candidate	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	D6 an interface global read elsewhere is not	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	D7 a light section says so	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	D8 <*> refuses <*>	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	D9 --all lists only the sections the rule reports	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	D10 --name names the routine	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	C3 control: without --defer LiHeavy and LiCrossReader plan with no refusal	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	F1 --defer refuses a section writing a global another unit reads	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	F2 --defer refuses a section that writes no global	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	F3 --defer with --all exits 2	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	D11 the plans wrote nothing	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	S1 no scope exits 2	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	S2 --unit and --all together exit 2	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	S3 --all --apply exits 2	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	S4 --apply without --project exits 2	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	S5 --apply --no-compile exits 2	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	S6 an unknown unit exits 2	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	S7 --apply on a refusal exits 1	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	S8 none of them wrote anything	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	A0 the untouched program builds	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	C2 control: the program prints sections, main and finalization	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	A1 --apply exits 0, applied	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	A2 the body moved verbatim	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	A3 the section only calls the routine	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	A4 the code above the section is untouched	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	A5 finalization is untouched	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	A6 a backup and recovery.txt	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	A7 CRLF kept	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	A8 the program prints the same lines in the same order	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	P1 control: the comparison sees a swap	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	A9 fixed point: a second run after a re-index is name-taken	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	A10 a second unit in the same program applies	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	A11 still the same output	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	R1 past the scratch, a failed after build rolls back	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	R2 the tree is byte- and time-identical	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	G1 a program the mirror cannot build: exit 1, scratch-unusable	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	G2 the tree is identical, never built	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	E0 the untouched program builds	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	C4 control: untouched, the work runs at unit init, before main	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	E1 the plan names the entry points: the routines touching what the section writes	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	E2 the plan wrote nothing	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	E3 --apply --defer exits 0, applied	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	E4 forward declaration after the implementation uses clause	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	E5 each entry point calls the routine first	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	E6 a routine touching nothing the section writes is left alone	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	E7 the section no longer calls it; finalization runs only after the work ran	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	E8 CRLF kept, a backup written	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	E9 the work no longer runs at unit init: main starts first	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	E10 it runs exactly once, on first use	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	E11 the same lines as before, only moved	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	E12 never used: the work and its finalization never run, exit 0	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_lazy_init	E13 fixed point: a second --defer after a re-index is empty-section (the section no longer calls anything; refusal order)	TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck	exe	check-for-check
+autotest__run_refact_narrow_param	D1 the plan exits 0	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	D2 the document is narrow-param/1	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	C1 control: the markers hold every outcome	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	D3 every routine gets its marked outcome	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	P1 control: the comparer sees a wrong type	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	H1 hidden non-virtual: narrows to the class that hides, never past it	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	D4 uses are told: TRoot lives in a unit NpUse does not use	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	D5 every refusal has a name and a reason	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	D6 the plan wrote nothing	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	D7 --routine narrows the scope	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	D8 the text form names counts and refusals	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	S1 no scope exits 2	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	S2 --apply without --project exits 2	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	S3 --apply --no-compile exits 2	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	S4 an unknown routine exits 2	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	S5 none of them wrote anything	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	A1 --all --apply exits 0, applied	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	A2 both headers of a method are retyped	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	A3 hidden: TMid in both headers	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	A4 a free routine: declaration and body	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	A5 the unit of TRoot joined the interface uses	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	A6 refused routines keep their type	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	A7 a backup and recovery.txt	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	A8 CRLF kept	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	A9 fixed point: nothing left to narrow after a re-index	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	R1 a failed after build exits 1, refusal compile-error, rolled back	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_narrow_param	R2 the tree is byte- and time-identical	TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	D1 the dry run exits 0	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	D2 the document is redundant-cast/1	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	C1 control: the markers hold every outcome	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	D3 every cast line gets the marked outcome, in column order	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	P1 control: the comparer sees a dropped fix	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	D4 the real conversions are counted, not listed	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	D4b not_identity_by adds up to not_identity, one example each	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	D4c an upcast and a downcast are named	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	D5 every refusal has a name and a reason	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	D6 the dry run wrote nothing	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	D7 the text form names the counts and each refusal	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	D8 --fix-line narrows to the line	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	S1 --apply without --project exits 2	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	S2 --apply --no-compile exits 2	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	S3 neither wrote anything	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	S4 a batch lint --fix leaves the casts to the gated path, and says so	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	A1 --apply exits 0	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	A2 applied = true, the gate reports no refusal	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	A3 line count unchanged	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	A4 the identity forms are gone	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	A5 a nested cast loses its inner half	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	A6 every refused line is byte-identical	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	A7 a backup per changed file, and recovery.txt	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	A8 CRLF kept	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	A9 after a re-index the nested outer half is a fix	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	A10 the third pass finds nothing left to fix (fixed point)	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	I1 control: the old command, no --project, exits 2 and writes nothing	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	I2 with --project it exits 0 and removes that cast	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	I3 the plugin sends --project for this rule	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	R1 a failed after build exits 1, refusal compile-error	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	R2 the tree is byte- and time-identical, no backup, no recovery.txt	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	B1 a project that does not build refuses: exit 1, dirty-baseline	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check
+autotest__run_refact_redundant_cast	B2 nothing was written	TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck	exe	check-for-check

@@ -1,0 +1,52 @@
+# autotest__run_refact_extract_interface	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV16\scratch\logs\tests__autotest__run_refact_extract_interface.ps1.log
+D1 the plan exits 0	static+runtime	1	
+D2 the document is extract-interface/1	static+runtime	1	
+C1 control: the markers hold every outcome	static+runtime	1	
+D3 every member gets its marked outcome	static+runtime	1	
+P1 control: the comparer sees a wrong outcome	static+runtime	1	
+D4 a directive the interface cannot hold is gone, overload stays	static+runtime	1	
+D5 the accessors of a used property join it, private as they are	static+runtime	1	
+D6 the own class in a signature gets a forward	static+runtime	1	
+D7 the heritage entry is planned	static+runtime	1	
+D8 the GUID is the same on a second plan	static+runtime	1	
+D9 --members replaces the set, --name names it, an unknown member is named	static+runtime	1	
+D10 --members cannot widen visibility	static+runtime	1	
+D11 <*> refuses <*>	static+runtime	5	
+D12 no IInterface: refused, the flag named	static+runtime	1	
+D13 --reparent-interfaced stops at a direct TObject parent	static+runtime	1	
+D15 norefcount without System.Generics.Defaults in the unit: refused base-unit-missing	static+runtime	1	
+D16 norefcount keeps the TObject-parent-only rule (control)	static+runtime	1	
+D17 norefcount: the parent is TSingletonImplementation	static+runtime	1	
+D18 the bare flag still writes TInterfacedObject (control)	static+runtime	1	
+D14 the plans wrote nothing	static+runtime	1	
+S1 no --class exits 2	static+runtime	1	
+S2 --apply without --project exits 2	static+runtime	1	
+S3 --apply --no-compile exits 2	static+runtime	1	
+S4 an unknown class exits 2	static+runtime	1	
+S5 --apply on a refusal exits 1	static+runtime	1	
+S6 none of them wrote anything	static+runtime	1	
+A0 the untouched program builds	static+runtime	1	
+A1 --apply exits 0, applied	static+runtime	1	
+A2 the file holds the planned text, byte for byte	static+runtime	1	
+A3 the plan text and the heritage entry are the ONLY change	static+runtime	1	
+A4 the interface stands before the class and its doc comment	static+runtime	1	
+A5 a backup and recovery.txt	static+runtime	1	
+A6 CRLF kept	static+runtime	1	
+A7 the program prints what it printed	static+runtime	1	
+P2 control: the comparison sees a changed output	static+runtime	1	
+A8 a NEW program compiles against the interface	static+runtime	1	
+A9 a call through the interface reaches the override and the class	static+runtime	1	
+A10 fixed point: a second run after a re-index is name-taken	static+runtime	1	
+A11 --reparent-interfaced applies	static+runtime	1	
+A12 the parent is written	static+runtime	1	
+A13 the program still prints what it printed	static+runtime	1	
+G1 a rewrite only a build rejects: exit 1, scratch-compile-error	static+runtime	1	
+G2 the first dcc line is named	static+runtime	1	
+G3 the tree is byte- and time-identical, no backup	static+runtime	1	
+G4 the real tree was never built	static+runtime	1	
+G5 a project the mirror cannot build: exit 1, scratch-unusable	static+runtime	1	
+G6 the tree is identical	static+runtime	1	
+G7 the scratch build passed, the real baseline failed by construction	static+runtime	1	
+G8 the scratch build linked nothing into an absolute output folder	static+runtime	1	
+R1 past the scratch, a failed after build rolls back	static+runtime	1	
+R2 the tree is byte- and time-identical	static+runtime	1	

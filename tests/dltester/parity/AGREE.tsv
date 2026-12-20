@@ -1574,3 +1574,15 @@ autotest__run_v164_R0_repofacts	71b7aba51	PASS	PASS	exe
 autotest__run_v153_SETTINGS_LINT	2e385ec02	PASS	PASS	exe
 autotest__run_v163_X71_usages_modes	2e385ec02	PASS	PASS	exe
 autotest__run_v167_L1_SENTINEL	2e385ec02	PASS	PASS	exe
+autotest__run_plugin_cyclefix_args	c331cf352	PASS	PASS	exe
+autotest__run_plugin_cyclefix_summary	c331cf352	PASS	PASS	exe
+autotest__run_plugin_dbresolver_shared	c331cf352	PASS	PASS	exe
+autotest__run_prop_decl_type	c331cf352	PASS	PASS	exe
+autotest__run_purity_model	c331cf352	PASS	PASS	exe
+autotest__run_receiver_match	c331cf352	PASS	PASS	exe
+autotest__run_reconcile_report_inc_and_listed_library	c331cf352	PASS	PASS	exe
+autotest__run_refact_channel_ei_li	c331cf352	PASS	PASS	exe
+autotest__run_refact_extract_interface	c331cf352	PASS	PASS	exe
+autotest__run_refact_lazy_init	c331cf352	PASS	PASS	exe
+autotest__run_refact_narrow_param	c331cf352	PASS	PASS	exe
+autotest__run_refact_redundant_cast	c331cf352	PASS	PASS	exe

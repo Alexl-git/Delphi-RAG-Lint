@@ -1,0 +1,34 @@
+# autotest__run_refact_redundant_cast	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV16\scratch\logs\tests__autotest__run_refact_redundant_cast.ps1.log
+D1 the dry run exits 0	static+runtime	1	
+D2 the document is redundant-cast/1	static+runtime	1	
+C1 control: the markers hold every outcome	static+runtime	1	
+D3 every cast line gets the marked outcome, in column order	static+runtime	1	
+P1 control: the comparer sees a dropped fix	static+runtime	1	
+D4 the real conversions are counted, not listed	static+runtime	1	
+D4b not_identity_by adds up to not_identity, one example each	static+runtime	1	
+D4c an upcast and a downcast are named	static+runtime	1	
+D5 every refusal has a name and a reason	static+runtime	1	
+D6 the dry run wrote nothing	static+runtime	1	
+D7 the text form names the counts and each refusal	static+runtime	1	
+D8 --fix-line narrows to the line	static+runtime	1	
+S1 --apply without --project exits 2	static+runtime	1	
+S2 --apply --no-compile exits 2	static+runtime	1	
+S3 neither wrote anything	static+runtime	1	
+S4 a batch lint --fix leaves the casts to the gated path, and says so	static+runtime	1	
+A1 --apply exits 0	static+runtime	1	
+A2 applied = true, the gate reports no refusal	static+runtime	1	
+A3 line count unchanged	static+runtime	1	
+A4 the identity forms are gone	static+runtime	1	
+A5 a nested cast loses its inner half	static+runtime	1	
+A6 every refused line is byte-identical	static+runtime	1	
+A7 a backup per changed file, and recovery.txt	static+runtime	1	
+A8 CRLF kept	static+runtime	1	
+A9 after a re-index the nested outer half is a fix	static+runtime	1	
+A10 the third pass finds nothing left to fix (fixed point)	static+runtime	1	
+I1 control: the old command, no --project, exits 2 and writes nothing	static+runtime	1	
+I2 with --project it exits 0 and removes that cast	static+runtime	1	
+I3 the plugin sends --project for this rule	static+runtime	1	
+R1 a failed after build exits 1, refusal compile-error	static+runtime	1	
+R2 the tree is byte- and time-identical, no backup, no recovery.txt	static+runtime	1	
+B1 a project that does not build refuses: exit 1, dirty-baseline	static+runtime	1	
+B2 nothing was written	static+runtime	1	

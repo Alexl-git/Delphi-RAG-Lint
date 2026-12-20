@@ -5,7 +5,7 @@ unit DLT.T4e8.PropDeclType;
 /// tests\PropDeclTypeTests.dpr with the CLI dcc64 args, stages the tree-sitter DLLs and runs it; verdict = exit 0 and an
 /// 'N passed, 0 failed' line.</summary>
 /// <remarks>FIXDCC: build through TT4e8.BuildRun (gated, scratch). Without rsvars.bat the tests pass with a SKIP text.
-/// 3 runner outcomes (compile, exit code, summary line) -> 3 tests. Category t4e8.</remarks>
+/// 3 runner outcomes (compile, exit code, summary line) + one test per [PASS] label the exe prints (10), checked by its PASS line. Category t4e8.</remarks>
 
 interface
 
@@ -47,10 +47,40 @@ const
   C_BUILD = 'PropDeclTypeTests.dpr compiled and produced its exe';
   C_EXIT = 'PropDeclTypeTests.exe exit 0';
   C_SUM = 'output holds an N passed, 0 failed summary';
+  LABELS: array[0..9] of string = (
+    'generic Map = TDictionary<string, Integer>',
+    'indexed Items = TFoo',
+    'indexed generic Cells = TArray<string>',
+    'CONTROL plain Count = Integer',
+    're-published Map = TDictionary<string, Integer>',
+    're-published Map declared in PdtBase.TPBase',
+    'CONTROL re-published Count = Integer',
+    'PREMISE orphan Text unresolved before TPLate is indexed',
+    'orphan Text = string once TPLate is indexed',
+    'orphan Text = WideString after the ancestor changed + cache cleared');
 
 function Ids: TArray<string>;
 begin
   Result:= [C_BUILD, C_EXIT, C_SUM];
+  for var L: string in LABELS do
+    Result:= Result + [L];
+end;
+
+function HasPass(const pOut, pLabel: string): Boolean;
+begin
+  Result:= False;
+  for var L: string in TT4e8.Lines(pOut) do
+  begin
+    var T: string:= L.Trim;
+    if T.StartsWith('[PASS]') then
+      T:= T.Substring(Length('[PASS]')).TrimLeft
+    else if T.StartsWith('PASS ') then
+      T:= T.Substring(Length('PASS')).TrimLeft
+    else
+      Continue;
+    if (T = pLabel) or T.StartsWith(pLabel + '  ') then
+      Exit(True);
+  end;
 end;
 
 procedure TDLT4e8PropDeclTypeTest.SetupFixture;
@@ -75,6 +105,8 @@ begin
       end;
       FRec.Add(C_EXIT, R.ExitCode = 0, 'exit=' + R.ExitCode.ToString + ' ' + TT4e8.Tail(R.Both, TAIL_LINES));
       FRec.Add(C_SUM, C4Rx(R.Both, '(\d+) passed, 0 failed'), TT4e8.Tail(R.Both, TAIL_LINES));
+      for var L: string in LABELS do
+        FRec.Add(L, HasPass(R.Both, L), TT4e8.Tail(R.Both, TAIL_LINES));
     except
       on E: Exception do
         TT4e8.NotReached(FRec, Ids, FRec.Count, E.ClassName + ': ' + E.Message);

@@ -1,0 +1,15 @@
+# autotest__run_plugin_dbresolver_shared	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV16\scratch\logs\tests__autotest__run_plugin_dbresolver_shared.ps1.log
+LiveDbChoiceHarness.dpr builds (Win64)	static+runtime	1	
+all <*> cases ran and passed (got <*>)	static+runtime	1	
+harness exit code 0	static+runtime	1	
+harness run	static	1	SKIP-ARM not printed in the seed run
+single-owner file -> that DB	runtime	1	
+shared unit, active project among candidates -> active DB	runtime	1	
+active DB matches case-insensitively	runtime	1	
+active not a candidate, declared owner is -> owner	runtime	1	
+shared unit, no tiebreak -> ALL candidates, not empty	runtime	1	
+no candidates, declared owner known -> owner	runtime	1	
+nothing known -> empty	runtime	1	
+parse: stderr note before the array	runtime	1	
+parse: empty array spliced into a note -> empty	runtime	1	
+parse: no JSON at all -> empty	runtime	1	

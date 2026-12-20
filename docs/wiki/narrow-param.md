@@ -46,7 +46,7 @@ Without `--project` the plan is bounded by the project the index belongs to (the
 
 ## See also
 
-[Remove redundant casts](redundant-cast-fix), same gate. Guard: `tests\autotest\run_refact_narrow_param.ps1`.
+[Remove redundant casts](redundant-cast-fix), same gate. Guard: `tests\dltester\areas\t4e8\DLT.T4e8.RefactNarrowParam.pas`.
 
 ## Cancel
 

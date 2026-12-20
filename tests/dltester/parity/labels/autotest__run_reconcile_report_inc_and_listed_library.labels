@@ -1,0 +1,7 @@
+# autotest__run_reconcile_report_inc_and_listed_library	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV16\scratch\logs\tests__autotest__run_reconcile_report_inc_and_listed_library.ps1.log
+0 --json parses	static+runtime	1	
+1a the include is still in the report	static+runtime	1	
+1b the include has suggestedFix none	static+runtime	1	
+1c control: uOwn is missing with suggestedFix project	static+runtime	1	
+2a a listed, used library unit is NOT an extra	static+runtime	1	
+2b control: the listed project unit listed only in the dproj and unused uStray IS an extra	static+runtime	1	

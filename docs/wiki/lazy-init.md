@@ -39,7 +39,7 @@ initialization
 
 ## The two gates
 
-As in [extract-interface](extract-interface): a build on a scratch mirror, then the ordinary compile gate. A build says the code compiles, not that it behaves the same; the extraction keeps the order by construction, and `tests\autotest\run_refact_lazy_init.ps1` compares a program's output before and after.
+As in [extract-interface](extract-interface): a build on a scratch mirror, then the ordinary compile gate. A build says the code compiles, not that it behaves the same; the extraction keeps the order by construction, and `tests\dltester\areas\t4e8\DLT.T4e8.RefactLazyInit.pas` compares a program's output before and after.
 
 ## --defer: start the work on first use (phase 2)
 
