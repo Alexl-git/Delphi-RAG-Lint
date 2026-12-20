@@ -525,6 +525,8 @@ type
       FClaims                : TObject;
       FQUpdateSymbol         : TFDQuery;
       FQUpdateSymbolPos      : TFDQuery; { 1.63 X1: positions-only rewrite of a claimed row, built by UpsertSymbol on first use }
+      FQUpdateSymbolPosNoFk  : TFDQuery     ; { 2.1 FACTSPEED: FQUpdateSymbolPos without impl_file_id, tried first }
+      FQUpdateSymbolNoFk     : TFDQuery     ; { 2.1 FACTSPEED: FQUpdateSymbol without file_id / parent_id, tried first }
       { Run counters for the calls-stage log line; cleared by ResetResolveScope. }
       FSymIdKept, FSymIdChanged, FSymIdAdded, FSymIdRemoved, FSymIdFiles: Integer;
       { 1.61 EMIT: in-place emit writes -- kept symbol rows rewritten / left alone, fact rows written
@@ -11124,6 +11126,8 @@ begin
   FQInsertSymbol.Free;
   FQUpdateSymbol.Free;
   FQUpdateSymbolPos.Free;
+  FQUpdateSymbolPosNoFk.Free;
+  FQUpdateSymbolNoFk.Free;
   FClaims.Free;
   FQInsertTrigram.Free;
   FQInsertRef.Free;
@@ -15260,7 +15264,24 @@ begin
           FQUpdateSymbolPos.ParamByName('isl').AsInteger := ASymbol.ImplStartLine;
           FQUpdateSymbolPos.ParamByName('iel').AsInteger := ASymbol.ImplEndLine;
           FQUpdateSymbolPos.ParamByName('id' ).AsLargeInt:= OldId;
-          FQUpdateSymbolPos.ExecSQL;
+          { 2.1 FACTSPEED: the same UPDATE without impl_file_id first, for the rows whose pairing it leaves as it is
+            (none, or no own body). A foreign-key column in SET gives the statement a savepoint of its own, whose
+            release walks the file's sub-journal: 470 us instead of 6 us a row on a big index. }
+          if FQUpdateSymbolPosNoFk = nil then
+          begin
+            FQUpdateSymbolPosNoFk:= TFDQuery.Create(nil);
+            FQUpdateSymbolPosNoFk.Connection:= FConn;
+            FQUpdateSymbolPosNoFk.SQL.Text:= 'UPDATE symbols SET start_line = :sl, start_col = :sc, end_line = :el, ' +
+              'end_col = :ec, ' +
+              'impl_start_line = CASE WHEN :isl = 0 AND impl_file_id IS NOT NULL THEN impl_start_line ELSE :isl END, ' +
+              'impl_end_line = CASE WHEN :isl = 0 AND impl_file_id IS NOT NULL THEN impl_end_line ELSE :iel END ' +
+              'WHERE id = :id AND (impl_file_id IS NULL OR :isl = 0)';
+          end;
+          for var PN: string in ['sl', 'sc', 'el', 'ec', 'isl', 'iel'] do
+            FQUpdateSymbolPosNoFk.ParamByName(PN).AsInteger:= FQUpdateSymbolPos.ParamByName(PN).AsInteger;
+          FQUpdateSymbolPosNoFk.ParamByName('id').AsLargeInt:= OldId;
+          FQUpdateSymbolPosNoFk.ExecSQL;
+          if FQUpdateSymbolPosNoFk.RowsAffected = 0 then FQUpdateSymbolPos.ExecSQL;
           Inc(FEmitSymWritten);
         end;
       end
@@ -15276,8 +15297,27 @@ begin
           NoteGoneSymbolNames('id = ' + IntToStr(OldId));
           if TableExists('symbol_names') then FConn.ExecSQL('INSERT OR IGNORE INTO symbol_names(name) VALUES (?)', [ASymbol.Name]);
         end;
-        FQUpdateSymbol.ExecSQL;
-        if FQUpdateSymbol.RowsAffected > 0 then Inc(FEmitSymWritten) else Inc(FEmitSymSame);
+        { 2.1 FACTSPEED: the row keeps its file (claims are per file) and usually its parent: then the UPDATE without
+          those two foreign-key columns does it, with no statement savepoint (see FQUpdateSymbolPosNoFk) }
+        if FQUpdateSymbolNoFk = nil then
+        begin
+          FQUpdateSymbolNoFk:= TFDQuery.Create(nil);
+          FQUpdateSymbolNoFk.Connection:= FConn;
+          FQUpdateSymbolNoFk.SQL.Text:= StringReplace(StringReplace(FQUpdateSymbol.SQL.Text,
+            'UPDATE symbols SET file_id = :fid, parent_id = :pid, ', 'UPDATE symbols SET ', []),
+            'WHERE id = :id AND (', 'WHERE id = :id AND file_id IS :fid AND parent_id IS :pid AND (', []);
+          for var P: Integer:= 0 to FQUpdateSymbol.Params.Count - 1 do
+            FQUpdateSymbolNoFk.ParamByName(FQUpdateSymbol.Params[P].Name).DataType:= FQUpdateSymbol.Params[P].DataType;
+        end;
+        for var P: Integer:= 0 to FQUpdateSymbol.Params.Count - 1 do
+          FQUpdateSymbolNoFk.ParamByName(FQUpdateSymbol.Params[P].Name).Value:= FQUpdateSymbol.Params[P].Value;
+        FQUpdateSymbolNoFk.ExecSQL;
+        if FQUpdateSymbolNoFk.RowsAffected > 0 then Inc(FEmitSymWritten)
+        else
+        begin
+          FQUpdateSymbol.ExecSQL; { another parent, or nothing to write at all }
+          if FQUpdateSymbol.RowsAffected > 0 then Inc(FEmitSymWritten) else Inc(FEmitSymSame);
+        end;
       end;
       { inc_variant defaults to 0 on an insert and TagSymbolIncVariant sets it next. }
       if Claims.FOldIncNonZero.ContainsKey(OldId) then
@@ -15868,7 +15908,9 @@ begin
     Q.SQL.Add('    JOIN chain ON ta.symbol_id = chain.sid');
     Q.SQL.Add('   WHERE ta.ancestor_symbol_id IS NOT NULL');
     Q.SQL.Add(')');
-    Q.SQL.Add('SELECT DISTINCT s.name FROM symbols s JOIN chain ON s.parent_id = chain.sid');
+    { 2.1 FACTSPEED: chain first. With `symbols s JOIN chain` SQLite walked the whole name index for the DISTINCT
+      (1.4 s a type on the 2.36 M-symbol library, 890 s of a 100-file update); now idx_symbols_parent per chain row. }
+    Q.SQL.Add('SELECT DISTINCT s.name FROM chain CROSS JOIN symbols s ON s.parent_id = chain.sid');
     Q.ParamByName('n').DataType:= ftString;
     Q.Prepare;
     for N in FScopeTypesAfter.Keys do
@@ -15962,7 +16004,9 @@ begin
     Q.SQL.Add('    JOIN chain ON ta.symbol_id = chain.sid');
     Q.SQL.Add('   WHERE ta.ancestor_symbol_id IS NOT NULL');
     Q.SQL.Add(')');
-    Q.SQL.Add('SELECT DISTINCT s.name FROM symbols s JOIN chain ON s.parent_id = chain.sid');
+    { 2.1 FACTSPEED: chain first. With `symbols s JOIN chain` SQLite walked the whole name index for the DISTINCT
+      (1.4 s a type on the 2.36 M-symbol library, 890 s of a 100-file update); now idx_symbols_parent per chain row. }
+    Q.SQL.Add('SELECT DISTINCT s.name FROM chain CROSS JOIN symbols s ON s.parent_id = chain.sid');
     Q.ParamByName('n').DataType:= ftString;
     Q.Prepare;
     for N in FScopeTypesBefore.Keys do
