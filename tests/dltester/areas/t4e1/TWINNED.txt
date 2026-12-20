@@ -1,7 +1,7 @@
 # runner<TAB>twin unit<TAB>tests (DTEST4E slice 1; every twin RED-proven, AGREE with its runner 2026-12-06)
 run_fieldrepo_csv.ps1	DLT.T4e1.FieldrepoCsv	3
 run_v156_UIP.ps1	DLT.T4e1.V156Uip	5
-run_v151_wants.ps1	DLT.T4e1.V151Wants	5
+run_v151_wants.ps1	TWINNED	DLT.T4e1.V151Wants	5 tests (the runner's 5 failure exits; the test exe's own checks are unchanged) DELETED 1.71 CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: build script and exe moved away, twin fails 5 of 5, runner fails at its first check)
 run_v162_GRIDPROP.ps1	DLT.T4e1.V162Gridprop	5
 run_fieldrepo_schema.ps1	DLT.T4e1.FieldrepoSchema	5
 run_fieldrepo_paramarray.ps1	DLT.T4e1.FieldrepoParamarray	5
