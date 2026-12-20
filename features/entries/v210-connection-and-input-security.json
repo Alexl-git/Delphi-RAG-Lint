@@ -5,23 +5,26 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.70.0-alpha",
-  "summary": "db-transport-not-secured and ssh-host-key-not-checked: connections without encryption or without a server check",
-  "intro": "Read this for the security rules of version 2.1: a database connection without encryption or with any server certificate accepted (code and form files), and an SSH connection that accepts any host key.",
+  "summary": "db-transport-not-secured, ssh-host-key-not-checked, taint-mail-header (all OFF by default)",
+  "intro": "Read this for the security rules of version 2.1: a database connection without encryption or with any server certificate accepted (code and form files), an SSH connection that accepts any host key, and request text in a mail header.",
   "wikiPage": "v210-connection-and-input-security",
   "surfaces": [
     {
       "type": "cli",
-      "verb": "lint-all"
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --enable db-transport-not-secured,ssh-host-key-not-checked,taint-mail-header"
     },
     {
       "type": "cli",
-      "verb": "lint"
+      "verb": "lint",
+      "example": "drag-lint lint DataModule.pas --enable db-transport-not-secured"
     }
   ],
   "audience": "both",
   "verified": {
     "date": "2026-12-20",
-    "by": "alexanderl",
-    "build": "1.70.0-alpha"
+    "by": "ENGINE",
+    "build": "1.70.0-alpha",
+    "surfaceHash": "69a7059198282cad08502435b7faca58be3dd4ecf81e23122f8b310ab9c073d9"
   }
 }

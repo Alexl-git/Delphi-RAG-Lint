@@ -4,8 +4,13 @@ Rules for code that talks to another machine, or that uses a name or a text anot
 
 | Rule | CWE | OWASP | Default | What it reports |
 |---|---|---|---|---|
-| `db-transport-not-secured` | CWE-319, CWE-295 | A02:2021 | ON | a database connection with encryption switched off, or one that accepts any server certificate |
-| `ssh-host-key-not-checked` | CWE-295, CWE-322 | A07:2021 | ON | an SSH / SFTP connection that accepts any host key |
+| `db-transport-not-secured` | CWE-319, CWE-295 | A02:2021 | OFF | a database connection with encryption switched off, or one that accepts any server certificate |
+| `ssh-host-key-not-checked` | CWE-295, CWE-322 | A07:2021 | OFF | an SSH / SFTP connection that accepts any host key |
+| `taint-mail-header` | CWE-93 | A03:2021 | OFF | text from an HTTP request in a mail header |
+
+All three ship OFF: the projects they were measured on hold no such code, so their share of true findings is not proven
+yet. Turn them on with `--enable` (or in the profile). File names from archives and uploads are read by
+`taint-path-traversal`, see [taint analysis](taint-analysis).
 
 `cleartext-transport` and `tls-verification-disabled` cover the same two mistakes for HTTP, mail and other Indy
 connections.
@@ -54,9 +59,28 @@ libraries are not read.
 
 Fix: keep the check on and deliver a `known_hosts` file with the program, or pass the expected host key.
 
+## taint-mail-header
+
+A value from an HTTP request (or a downloaded response body) flows, also across routines, into a header of an Indy mail:
+`TIdMessage.Subject`, `.Organization`, `.References`, `.InReplyTo`, `.MsgId`, `.ContentType`, `.ExtraHeaders`,
+`.AddHeader`, the `Address` of an address item, or the subject of `TIdSMTP.QuickSend`. Indy writes a line break in
+these values as it is, so `Hello` + CR LF + `Reply-To: other@host` becomes a second header. The rule needs a project
+index, like every taint rule.
+
+Silent on purpose:
+
+* `From.Text`, `From.Name` and `Recipients.EMailAddresses`: Indy parses or encodes the value, and no extra header
+  comes out;
+* the message body;
+* an edit box, the command line or a database column: the rule reads only values another machine sent;
+* a routine that tests for a line break or replaces it (`IndexOfAny([#13, #10])`, `StringReplace(S, sLineBreak, ..)`)
+  before the header is set, and a project function that does so.
+
+Fix: refuse a value that holds `#13` or `#10`, or replace both with a space.
+
 ## Examples
 
 ```
-drag-lint lint-all --db <db> --rule db-transport-not-secured,ssh-host-key-not-checked
-drag-lint lint DataModule.pas --rule db-transport-not-secured
+drag-lint lint-all --db <db> --enable db-transport-not-secured,ssh-host-key-not-checked,taint-mail-header
+drag-lint lint DataModule.pas --enable db-transport-not-secured
 ```

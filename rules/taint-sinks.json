@@ -152,6 +152,18 @@
     {"id": "ssrf-nethttpclient-options", "rule": "taint-ssrf", "name": "Options", "kind": "call", "args": [0], "type": "TNetHTTPClient", "cwe": "CWE-918"},
     {"id": "ssrf-nethttpclient-patch", "rule": "taint-ssrf", "name": "Patch", "kind": "call", "args": [0], "type": "TNetHTTPClient", "cwe": "CWE-918"},
     {"id": "ssrf-nethttpclient-trace", "rule": "taint-ssrf", "name": "Trace", "kind": "call", "args": [0], "type": "TNetHTTPClient", "cwe": "CWE-918"},
-    {"id": "ssrf-nethttprequest-url", "rule": "taint-ssrf", "name": "URL", "kind": "write", "args": [], "type": "TNetHTTPRequest", "cwe": "CWE-918"}
+    {"id": "ssrf-nethttprequest-url", "rule": "taint-ssrf", "name": "URL", "kind": "write", "args": [], "type": "TNetHTTPRequest", "cwe": "CWE-918"},
+    {"id": "mail-subject", "rule": "taint-mail-header", "name": "Subject", "kind": "write", "args": [], "type": "TIdMessage", "cwe": "CWE-93"},
+    {"id": "mail-organization", "rule": "taint-mail-header", "name": "Organization", "kind": "write", "args": [], "type": "TIdMessage", "cwe": "CWE-93"},
+    {"id": "mail-references", "rule": "taint-mail-header", "name": "References", "kind": "write", "args": [], "type": "TIdMessage", "cwe": "CWE-93"},
+    {"id": "mail-inreplyto", "rule": "taint-mail-header", "name": "InReplyTo", "kind": "write", "args": [], "type": "TIdMessage", "cwe": "CWE-93"},
+    {"id": "mail-msgid", "rule": "taint-mail-header", "name": "MsgId", "kind": "write", "args": [], "type": "TIdMessage", "cwe": "CWE-93"},
+    {"id": "mail-contenttype", "rule": "taint-mail-header", "name": "ContentType", "kind": "write", "args": [], "type": "TIdMessage", "cwe": "CWE-93"},
+    {"id": "mail-address", "rule": "taint-mail-header", "name": "Address", "kind": "write", "args": [], "type": "TIdEMailAddressItem", "cwe": "CWE-93"},
+    {"id": "mail-addheader", "rule": "taint-mail-header", "name": "AddHeader", "kind": "call", "args": [0], "type": "TIdMessage", "cwe": "CWE-93"},
+    {"id": "mail-extraheaders-values", "rule": "taint-mail-header", "name": "Values", "kind": "write", "args": [], "receiver_suffix": ".ExtraHeaders", "cwe": "CWE-93"},
+    {"id": "mail-extraheaders-add", "rule": "taint-mail-header", "name": "Add", "kind": "call", "args": [0], "receiver_suffix": ".ExtraHeaders", "cwe": "CWE-93"},
+    {"id": "mail-extraheaders-addvalue", "rule": "taint-mail-header", "name": "AddValue", "kind": "call", "args": [0, 1], "receiver_suffix": ".ExtraHeaders", "type": "TIdHeaderList", "cwe": "CWE-93"},
+    {"id": "mail-quicksend", "rule": "taint-mail-header", "name": "QuickSend", "kind": "call", "args": [1], "type": "TIdSMTP", "cwe": "CWE-93"}
   ]
 }

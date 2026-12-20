@@ -35,7 +35,7 @@ type
     /// three Fire* components report; a secured, a local and a file-database connection stay silent.</summary>
     [Test]
     procedure FormFileConnections;
-    /// <summary>Both rules are in the catalog, category security, ON, with their CWE.</summary>
+    /// <summary>Both rules are in the catalog, category security, OFF (no project with such code to measure them on), with their CWE.</summary>
     /// <param name="pRule">Rule id.</param>
     /// <param name="pCwe">CWE id the compliance block must name.</param>
     [Test]
@@ -153,7 +153,7 @@ begin
         Hit:= R as TJSONObject;
     Assert.IsNotNull(Hit, pRule + ' is in rules --json');
     Assert.AreEqual('security', Hit.GetValue<string>('category'), 'category');
-    Assert.IsTrue(Hit.GetValue<Boolean>('default_enabled'), pRule + ' is ON by default');
+    Assert.IsFalse(Hit.GetValue<Boolean>('default_enabled'), pRule + ' is OFF by default');
     Assert.Contains(Hit.GetValue('compliance').ToJSON, pCwe);
   finally
     Cat.Free;

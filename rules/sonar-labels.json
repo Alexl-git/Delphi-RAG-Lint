@@ -531,6 +531,7 @@
   "taint-format-string": {"type": "security", "owasp": ["A03:2021"]},
   "taint-html-output": {"type": "security", "owasp": ["A03:2021"]},
   "taint-log": {"type": "security", "owasp": ["A09:2021"]},
+  "taint-mail-header": {"type": "security", "owasp": ["A03:2021"]},
   "taint-open-redirect": {"type": "security", "owasp": ["A01:2021"]},
   "taint-path-traversal": {"type": "security", "owasp": ["A01:2021"]},
   "taint-regex-injection": {"type": "security", "owasp": ["A05:2021"]},

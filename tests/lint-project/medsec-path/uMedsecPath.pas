@@ -22,6 +22,7 @@ type
     procedure SaveUploadSafe(const APart: TAbstractWebRequestFile; const ADest: string);
     procedure SaveUploadInside(const APart: TAbstractWebRequestFile; const ADest: string);
     procedure SaveUploadOther(const APart: TAbstractWebRequestFile; const ADest, AMode: string);
+    procedure SaveUploadContent(const APart: TAbstractWebRequestFile; const ADest, AHead: string);
     procedure ExtractKnown(const AZip: TZipFile; const ADest: string);
   end;
 
@@ -152,6 +153,16 @@ begin
   if AMode.StartsWith(ClassName) or LName.StartsWith('tmp') then
     Exit;
   LStream.SaveToFile(ADest + LName); // HIT
+end;
+
+procedure TUnpack.SaveUploadContent(const APart: TAbstractWebRequestFile; const ADest, AHead: string);
+var
+  LText: string;
+begin
+  LText := AHead;
+  if not LText.StartsWith(ClassName) then
+    Exit;
+  TFile.WriteAllText(ADest + APart.FileName, LText); // HIT
 end;
 
 procedure TUnpack.ExtractKnown(const AZip: TZipFile; const ADest: string);

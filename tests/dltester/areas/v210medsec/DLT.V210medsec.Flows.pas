@@ -1,7 +1,7 @@
 unit DLT.V210medsec.Flows;
 
 /// <summary>The data-flow half of the v210medsec rules: taint-path-traversal for a file name taken from an archive entry or
-/// an upload (CWE-22 / CWE-434).</summary>
+/// an upload (CWE-22 / CWE-434), taint-mail-header for request text in a mail header (CWE-93).</summary>
 /// <remarks>Each fixture folder under tests\lint-project is indexed on its own with stand-ins for the RTL units, then
 /// lint-all runs with an empty config. A line marked HIT must carry the rule; every other line must not: the unmarked
 /// lines are the safe forms (last path part only, folder test before use, checked by a helper, literal entry name).
@@ -24,7 +24,8 @@ type
     /// <param name="pRule">Rule id.</param>
     /// <param name="pCount">Number of HIT marks, so an emptied fixture fails.</param>
     [Test]
-    [TestCase('ArchiveAndUpload', 'medsec-path,uMedsecPath,taint-path-traversal,5')]
+    [TestCase('ArchiveAndUpload', 'medsec-path,uMedsecPath,taint-path-traversal,6')]
+    [TestCase('MailHeader', 'medsec-mail,uMedsecMail,taint-mail-header,6')]
     procedure ReportsHitLinesOnly(const pFolder, pUnit, pRule: string; pCount: Integer);
   end;
 
@@ -68,6 +69,7 @@ begin
 end;
 
 // positive-control: taint-path-traversal
+// positive-control: taint-mail-header
 procedure TDLTV210MedsecFlowsTest.ReportsHitLinesOnly(const pFolder, pUnit, pRule: string; pCount: Integer);
 begin
   var Work: string:= TDLWorkDir.New('v210medsec');

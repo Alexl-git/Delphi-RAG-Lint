@@ -2,6 +2,7 @@
   "id": "db-transport-not-secured",
   "severity": "warning",
   "category": "security",
+  "enabled": false,
   "message": "Database connection without transport protection (CWE-319, CWE-295) -- encryption is switched off or any server certificate is accepted, so the login and the data can be read or changed on the network; require encryption and validate the server certificate.",
   "warn_capture": "warn"
 }
