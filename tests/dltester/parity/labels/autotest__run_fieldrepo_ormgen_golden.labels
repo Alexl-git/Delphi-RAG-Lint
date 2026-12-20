@@ -1,2 +1,0 @@
-# autotest__run_fieldrepo_ormgen_golden	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV1\scratch\seed\tests__autotest__run_fieldrepo_ormgen_golden.ps1.log
-golden (no -RepoFile and no -Connection / DL_TEST_FB_CONNECTION)	runtime	1	SKIP-ARM skipped in the seed run

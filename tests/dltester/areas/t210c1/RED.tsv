@@ -32,4 +32,3 @@ TDLT2d1ConvertTagDirectiveTest.Orphan_NotUnknown	engine replaced by stub-engine.
 TDLT2d1ConvertTagDirectiveTest.Bare_IsError	engine replaced by stub-engine.exe (FATAL, exit 3)	red: Condition is False when True expected. [exit=3 FATAL: stub engine ] (5 of 7 cases of the fixture red)
 TDLT2c4OnlyTypeTest.OnlyTypeCheck	engine replaced by stub-engine.exe (FATAL, exit 3)	red: stub engine FATAL exit 3, the cases fail (11 of 11 cases of the fixture red)
 TDLT4e1FieldrepoSchemafactsTest.TT4e1FieldrepoSchemafactsCheck	a check forced red in SchemaFactsTests.dpr (the runner uses no engine, so a stub cannot fail it)	red: exit 0 and fail=0 failed: exit=1 summary=[SUMMARY pass=86 fail=1] (1 of 5 cases of the fixture red)
-TDLT4e3FieldrepoOrmgenGoldenTest.T4e3FieldrepoOrmgenGoldenCheck	a check forced red in OrmGenTests.dpr (the runner uses no engine, so a stub cannot fail it)	red: ORMGEN UNIT: SUMMARY fail=0 and exit 0 failed (1 of 5 cases of the fixture red)

@@ -1511,4 +1511,3 @@ autotest__run_lintall_no_library_warning	c17408d39	PASS	PASS	exe
 autotest__run_readonly_then_writer_same_process	343592e86	PASS	PASS	exe
 autotest__run_fieldrepo_backup	9bc141d6d	PASS	PASS	exe
 autotest__run_fieldrepo_schemafacts	2d8191e8c	PASS	PASS	exe
-autotest__run_fieldrepo_ormgen_golden	426569b58	PASS	PASS	exe
