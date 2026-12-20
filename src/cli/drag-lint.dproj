@@ -443,6 +443,14 @@
         <DCCReference Include="..\lint\v167\DRagLint.V167.RCF1.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V167.RCF1.pas"/>
         <DCCReference Include="..\lint\v169\DRagLint.V169.ConstStr.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.BugShape.Support.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.PCharCompare.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.OperandTwice.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.MinMaxConst.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.CharRange.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.EpsilonNoAbs.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.EqualsRules.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.BugShapes.pas"/>
         <DCCReference Include="..\lint\v168\DRagLint.V168.SCA.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V168.SCA.pas"/>
         <DCCReference Include="..\lint\v169\DRagLint.V169.RcH1.pas"/>
