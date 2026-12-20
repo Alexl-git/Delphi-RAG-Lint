@@ -14,7 +14,6 @@ unit DRagLint.FieldRepo.GridColumnEvents;
 interface
 
 uses
-  System.SysUtils,
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.ChangeSet,
   DRagLint.FieldRepo.GridModel,
@@ -121,6 +120,7 @@ procedure ApplyLayoutEventChange(pConn: TFDConnection; const pChange: TFrLayoutE
 implementation
 
 uses
+  System.SysUtils,
   System.StrUtils,
   Data.DB,
   FireDAC.Stan.Param,

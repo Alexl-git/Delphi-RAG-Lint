@@ -4250,7 +4250,7 @@ end;
 // each step's own rules. AProc/ABody are the SAME defProc/body nodes
 // Analyze already matched for Cyclomatic/AnalyzeReadsWrites/
 // AnalyzeSqlTables -- no second AST scan.
-function AnalyzeReturnsOwner(const ABody: TTSNode; const ASrc: TBytes;  // dl:ok too-many-exit-points@4c80 -- REVIEWED 2026-11-22 (SLZ-S07 re-read after the layout/if-expression passes; exit count unchanged): the nine guard exits predate the index-throughput change, which only threaded the shared TRoutineVarTable through this signature
+function AnalyzeReturnsOwner(const ABody: TTSNode; const ASrc: TBytes;  // dl:ok too-many-exit-points@5bdc -- REVIEWED 2026-11-22 (SLZ-S07 re-read after the layout/if-expression passes; exit count unchanged): the nine guard exits predate the index-throughput change, which only threaded the shared TRoutineVarTable through this signature; REVIEWED 2026-12-20 v200 SELFLINT: now 8 guard exits (one fewer than the nine above), same guard shape
   const ASym: TSymbol; AScope: TSymbolFactsScope; AVars: TRoutineVarTable; out AReturnTypeGate: string): string;
 var
   RetTypeName: string             ;
@@ -4328,7 +4328,7 @@ begin
   end;
 end;
 
-class function TSymbolFactsAnalyzer.Analyze(const ASym: TSymbol; const AFilePath: string; const ABody: TArray<string>; AScope: TSymbolFactsScope;  // dl:ok unused-parameter@6d83 -- v167 LOOPZERO-DL: reserved by the documented public contract (see the ABody param doc: a later fact group reads the body); callers already pass it
+class function TSymbolFactsAnalyzer.Analyze(const ASym: TSymbol; const AFilePath: string; const ABody: TArray<string>; AScope: TSymbolFactsScope;  // dl:ok unused-parameter@054c -- v167 LOOPZERO-DL: reserved by the documented public contract (see the ABody param doc: a later fact group reads the body); callers already pass it; REVIEWED 2026-12-20 v200 SELFLINT: the signature line changed; ABody is still unread and still reserved by the documented contract
   out APending: TSymbolFactsPending; out AAst: TSymbolFactsAst; const AFileSymbols: TArray<TSymbol>): TSymbolFacts;
 var
   Mark : Int64           ;
