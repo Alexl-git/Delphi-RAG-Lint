@@ -92,6 +92,7 @@
   "cycle-edge-in-include": {},
   "cycle-participant-unit": {"cwe": ["CWE-1047"], "weak": ["CWE-1047"]},
   "cyclomatic-complexity": {"cwe": ["CWE-1121"]},
+  "dangling-else": {"cwe": ["CWE-483"]},
   "data-clump": {},
   "datamodule-component-unused": {"cwe": ["CWE-1164"]},
   "datamodule-form-global": {"cwe": ["CWE-1054"]},

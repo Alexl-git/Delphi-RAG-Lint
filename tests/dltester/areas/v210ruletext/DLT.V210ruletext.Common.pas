@@ -26,6 +26,10 @@ type
     /// <param name="pLines">The unit uFx.</param>
     /// <param name="pOther">The unit uOther.</param>
     class procedure Check(const pRule, pMark: string; const pLines, pOther: array of string); overload; static;
+    /// <summary>Asserts that nothing is reported.</summary>
+    /// <param name="pRule">Rule id.</param>
+    /// <param name="pLines">The unit uFx.</param>
+    class procedure CheckSilent(const pRule: string; const pLines: array of string); static;
   end;
 
 implementation
@@ -100,6 +104,11 @@ end;
 class procedure TRuleTextFixture.Check(const pRule, pMark: string; const pLines, pOther: array of string);
 begin
   Run(pRule, Marked(pMark, pLines, 0), pLines, pOther);
+end;
+
+class procedure TRuleTextFixture.CheckSilent(const pRule: string; const pLines: array of string);
+begin
+  Run(pRule, '', pLines, []);
 end;
 
 end.

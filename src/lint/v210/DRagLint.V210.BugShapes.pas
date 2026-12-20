@@ -49,7 +49,11 @@ uses
   , DRagLint.V210.NilCheckOther
   , DRagLint.V210.SelfNil
   , DRagLint.V210.NestedComment
+  , DRagLint.V210.DanglingElse
   ;
+
+const
+  LEVEL_HINT = 'hint';
 
 type
   TUnitCheck = function(AUnit: TBugShapeUnit): TArray<TLintFinding>;
@@ -59,12 +63,14 @@ type
     Check  : TUnitCheck;
     Title  : string;
     Enabled: Boolean;
+    Level  : string;
   end;
 
 var
   GRules: TArray<TShapeRule>;
 
-procedure Add(const AId: string; const ACheck: TUnitCheck; const ATitle: string; AEnabled: Boolean = True);
+procedure Add(const AId: string; const ACheck: TUnitCheck; const ATitle: string; AEnabled: Boolean = True;
+  const ALevel: string = BUG_SHAPE_SEVERITY);
 var
   LRule: TShapeRule;
 begin
@@ -72,6 +78,7 @@ begin
   LRule.Check:= ACheck;
   LRule.Title:= ATitle;
   LRule.Enabled:= AEnabled;
+  LRule.Level:= ALevel;
   GRules:= GRules + [LRule];
 end;
 
@@ -92,13 +99,14 @@ begin
   Add(RULE_NIL_CHECK_OTHER, CheckNilCheckOther, 'Nil test after a lookup reads another variable than the one that was assigned', False);
   Add(RULE_SELF_NIL_TEST, CheckSelfNil, 'Self tested for nil in a virtual method, where it never is nil');
   Add(RULE_NESTED_COMMENT, CheckNestedComment, 'Block comment was not closed before the next one of its kind: the code between is commented out', False);
+  Add(RULE_DANGLING_ELSE, CheckDanglingElse, 'An else indented like an outer if belongs to the inner one');
 end;
 
 class procedure TV210BugShapeRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   if GRules = nil then BuildRules;
   for var LRule: TShapeRule in GRules do
-    ADecls.Add(V151Rule(LRule.Id, BUG_SHAPE_CATEGORY, BUG_SHAPE_SEVERITY, LRule.Title, LRule.Enabled));
+    ADecls.Add(V151Rule(LRule.Id, BUG_SHAPE_CATEGORY, LRule.Level, LRule.Title, LRule.Enabled));
 end;
 
 class function TV210BugShapeRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
@@ -112,7 +120,9 @@ begin
     begin
       if not ((SameText(ACtx.NarrowRule, LRule.Id) or ACtx.Cfg.IsEnabled(LRule.Id)) and ACtx.Wants(LRule.Id)) then Continue;
       if LUnit = nil then LUnit:= TBugShapeUnit.Create(ACtx, LParsed.Src, LParsed.Tree.RootNode);
-      Result:= Result + LRule.Check(LUnit);
+      var LFound: TArray<TLintFinding>:= LRule.Check(LUnit);
+      for var I: Integer:= 0 to High(LFound) do LFound[I].Severity:= LRule.Level;
+      Result:= Result + LFound;
     end;
   finally
     LUnit.Free;
