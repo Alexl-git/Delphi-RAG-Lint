@@ -1,6 +1,6 @@
 unit DeepLib;
 
-{ Fixture of tests\autotest\run_v166_SBOM_VEX.ps1: the "vulnerable" library. Every Vuln* routine is referenced
+{ Fixture of DLTester twin DLT.T4cs7.V166SbomVex: the "vulnerable" library. Every Vuln* routine is referenced
   by name in the closure; the call graph decides whether project code reaches it.
   NOT reachable (not_affected/code_not_reachable): VulnDead (only DeadHelper calls it, nothing calls DeadHelper),
   VulnDeep (Dead2 -> Dead1 -> VulnDeep), VulnCyc (CycA <-> CycB, nothing outside the cycle calls either).

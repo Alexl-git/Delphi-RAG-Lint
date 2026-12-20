@@ -1,6 +1,6 @@
 program OrdNo;
 
-{ Fixture of run_v156_HB5.ps1, O2: the twin of ord-yes with the two statements swapped -- the Random
+{ Fixture of DLTester twin DLT.T2l1.Hb, O2: the twin of ord-yes with the two statements swapped -- the Random
   inside RunGame runs before the one Randomize -> NO (b-first, program-order). }
 
 uses

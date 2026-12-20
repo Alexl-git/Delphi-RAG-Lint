@@ -1,5 +1,5 @@
 run_v153_SLZ-IDXFP.ps1	DLT.T2i1.SlzIdxFp	t2i1	3 tests	twin green+RED-proven
-run_v154_DFM.ps1	DLT.T2i1.Dfm	t2i1	27 tests	twin green+RED-proven
+run_v154_DFM.ps1	DLT.T2i1.Dfm	t2i1	28 tests	twin green+RED-proven
 run_v154_EXPR.ps1	DLT.T2i1.Expr	t2i1	25 tests	twin green+RED-proven
 run_v154_FLOW.ps1	DLT.T2i1.Flow	t2i1	53 tests	twin green+RED-proven
 run_v154_ormrules.ps1	DLT.T2i1.OrmRules	t2i1	14 tests	twin green+RED-proven

@@ -1,6 +1,6 @@
 unit uFpf3Base;
 
-{ Fixture v167 FP-F3 (run_v167_FPF3_oracle.ps1): the declarations the other unit reaches only through the index --
+{ Fixture v167 FP-F3 (retired runner run_v167_FPF3_oracle): the declarations the other unit reaches only through the index --
   string constants, a string[1] alias, a TThread descendant, a plain base class. }
 
 interface

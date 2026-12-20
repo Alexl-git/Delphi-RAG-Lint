@@ -14,5 +14,5 @@ run_v152_GENPAIMPL_cli.ps1	DLT.T4ds6.V152GenpaimplCli	t4ds6	22 tests	PARTIAL (22
 run_v152_HBHOVER.ps1	DLT.T4ds6.V152Hbhover	t4ds6	23 tests	twin (23 tests, 1:1; DRAGLINT_HOVER_SETBY_* set around single spawned calls; generated 120-routine chain for C5)
 run_v152_MARK_remeasured.ps1	DLT.T4ds6.V152MarkRemeasured	t4ds6	8 tests	twin (8 tests, 1:1; DRAGLINT_TEST_METRIC_ALGO_BUMP set around single spawned calls)
 run_v152_PROJ2.ps1	DLT.T4ds6.V152Proj2	t4ds6	13 tests	twin (13 tests, 1:1; hermetic engine)
-run_v152_RTTI5.ps1	DLT.T4ds6.V152Rtti5	t4ds6	9 tests	twin (9 tests, 1:1; hermetic engine, repository root as working directory)
+run_v152_RTTI5.ps1	DLT.T4ds6.V152Rtti5	t4ds6	10 tests	twin (9 tests, 1:1; hermetic engine, repository root as working directory)
 run_v1523_IDXRANGE-TP.ps1	DLT.T4ds6.V1523IdxrangeTp	t4ds6	10 tests	twin (10 tests, 1:1)

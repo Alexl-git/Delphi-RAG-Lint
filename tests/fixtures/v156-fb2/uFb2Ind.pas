@@ -1,6 +1,6 @@
 unit uFb2Ind;
 
-{ Fixture of tests\autotest\run_v156_FB2.ps1 (1.56 lane FB-2): check-init reads indirect_edges.
+{ Fixture of retired runner run_v156_FB2 (1.56 lane FB-2): check-init reads indirect_edges.
   Each routine that READS a unit variable is reached only through a procedural slot. The expected
   verdict of every case is in the runner. A SET case and its twin differ by one construct. }
 

@@ -3,7 +3,7 @@ unit uExtsA;
 interface
 
 type
-  /// <summary>Fixture class of run_v156_EXTS_schema.ps1: two method bodies.</summary>
+  /// <summary>Fixture class of DLTester twin DLT.T4ds7.ExtsSchema: two method bodies.</summary>
   TExtsA = class
   private
     FTotal: Integer;

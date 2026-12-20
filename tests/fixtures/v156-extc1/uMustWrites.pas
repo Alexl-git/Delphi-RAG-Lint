@@ -1,6 +1,6 @@
 unit uMustWrites;
 
-{ Fixture of tests\autotest\run_v156_EXTC1_mustwrites.ps1 (1.56 B5, lane EXT-C1): one routine per
+{ Fixture of DLTester twin DLT.T2j1.Ext (1.56 B5, lane EXT-C1): one routine per
   must-write shape. The expected symbol_facts.must_writes value of every routine is in the runner,
   not here, so that this file stays plain compilable Pascal. Each "proven" routine has a twin
   that differs by one construct and must NOT be proven. }

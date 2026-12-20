@@ -4,7 +4,7 @@ interface
 
 type
   /// <summary>Demo class for v0.16 doc extraction</summary>
-  /// <remarks>Used by tests/run_v016_doctests.bat</remarks>
+  /// <remarks>Used by the retired runner run_v016_doctests.bat</remarks>
   TDocDemo = class
   public
     /// <summary>Computes the baz</summary>
