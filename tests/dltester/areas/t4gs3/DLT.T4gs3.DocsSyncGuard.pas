@@ -103,7 +103,7 @@ type
   end;
 
 const
-  SELF_PARSING: array[0..10] of TSelfParsing = (
+  SELF_PARSING: array[0..11] of TSelfParsing = (
     (Verb: 'ask'; Rel: 'src\charts\DRagLint.Charts.AskVerb.pas'; ConstName: 'FLAG_NAMES'; TypeName: 'TAskFlag'; MinCount: 20),
     (Verb: 'protocol'; Rel: 'src\core\DRagLint.Core.ProtocolReg.pas'; ConstName: 'PROTOCOL_FLAG_NAMES'; TypeName: 'TProtocolFlag'; MinCount: 4),
     (Verb: 'mcp-config'; Rel: 'src\mcp\DRagLint.MCP.ClientConfig.pas'; ConstName: 'MCP_CONFIG_FLAG_NAMES'; TypeName: 'TMcpConfigFlag'; MinCount: 12),
@@ -114,6 +114,7 @@ const
     (Verb: 'map-report'; Rel: 'src\cli\DRagLint.CLI.MapReport.pas'; ConstName: 'MAP_REPORT_FLAG_NAMES'; TypeName: 'TMapReportFlag'; MinCount: 4),
     (Verb: 'happens-before'; Rel: 'src\cli\DRagLint.CLI.HappensBefore.pas'; ConstName: 'HAPPENS_BEFORE_FLAG_NAMES'; TypeName: 'THappensBeforeFlag'; MinCount: 6),
     (Verb: 'site'; Rel: 'src\cli\DRagLint.CLI.Site.pas'; ConstName: 'SITE_FLAG_NAMES'; TypeName: 'TSiteFlag'; MinCount: 5),
+    (Verb: 'team-site'; Rel: 'src\cli\DRagLint.CLI.TeamSite.pas'; ConstName: 'TEAM_SITE_FLAG_NAMES'; TypeName: 'TTeamSiteFlag'; MinCount: 4),
     (Verb: 'data'; Rel: 'src\cli\DRagLint.CLI.Data.pas'; ConstName: 'DATA_FLAG_NAMES'; TypeName: 'TPmDataFlag'; MinCount: 10));
 
 type

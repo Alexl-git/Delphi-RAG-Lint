@@ -107,6 +107,8 @@ uses
   , DRagLint.CLI.Sbom { v156 W2FRAME: sbom verb (lane SBOM-1): own flags }
   , DRagLint.CLI.MapReport { v169 MAPREPORT (G-49b): map-report verb: own flags }
   , DRagLint.CLI.Site { v160 FRAME: site verb (lane SITE): own flags }
+  , DRagLint.CLI.TeamExport { team-export verb: the bundle of a lint-all run }
+  , DRagLint.CLI.TeamSite { team-site verb: own flags }
   , DRagLint.CLI.DataModule { v167 DATAMOD-1: datamodule verb (slice D1): own flags }
   , DRagLint.Query.DfmRefs { v167 DATAMOD-1 G1: usages counts the .dfm properties that name a component }
   , DRagLint.CLI.Data { v167 PIPEMOD-HOST: data verb (plug-in data modules): own flags }
@@ -992,6 +994,7 @@ const
   /// <remarks>GH #31 (1.66): the warning is about LINT RULES. A verb that runs none (query, wiring, context, ...)
   /// answers the same with or without the manifest, so it no longer prints it. Kept: the verbs that run rules or
   /// whose answer IS the manifest. Pinned by tests\autotest\run_v166_GH31.ps1 and run_no_manifest_warning.ps1.</remarks>
+  TEAM_EXPORT_VERB = 'team-export';
   NO_MANIFEST_NOTE_VERBS: array[0..13] of string = ('lint', 'lint-all', 'lint-project', 'lint-tree', 'index', 'check-unit',
     'check-ast', 'check-init', 'refresh-findings', 'warm-rule-cache', 'serve', 'lsp', 'resolve-dbs', 'manifest');
 
@@ -1081,7 +1084,7 @@ begin
   end;
   var SelfParsing:= MatchStr(Result.Command, ['ask', 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
     'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'happens-before', 'import-coverage' { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
-      'site' { v160 FRAME: DRagLint.CLI.Site }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }, 'data' { v167 PIPEMOD-HOST: DRagLint.CLI.Data }]);
+      'site' { v160 FRAME: DRagLint.CLI.Site }, 'team-site' { DRagLint.CLI.TeamSite }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }, 'data' { v167 PIPEMOD-HOST: DRagLint.CLI.Data }]);
   TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested
     or not MatchStr(Result.Command, NO_MANIFEST_NOTE_VERBS); { GH #31: no lint rules, no lint warning }
   if SelfParsing then Exit;
@@ -1291,6 +1294,11 @@ begin
     else if A = '--lint-third-party' then Result.LintThirdParty:= True
     else if A = '--no-stand-down' then Result.NoStandDown:= True
     else if A = '--no-budget' then Result.NoBudget:= True  { 1.52 BUDGET (D9): lint / lint-all without the per-rule time budget }
+    else if (Result.Command = TEAM_EXPORT_VERB) and (A = '--revision') and (i < ParamCount) then begin Inc(i); Result.Team.Revision:= ParamStr(i); end
+    else if (Result.Command = TEAM_EXPORT_VERB) and (A = '--branch') and (i < ParamCount) then begin Inc(i); Result.Team.Branch:= ParamStr(i); end
+    else if (Result.Command = TEAM_EXPORT_VERB) and (A = '--commit-time') and (i < ParamCount) then begin Inc(i); Result.Team.CommitTime:= ParamStr(i); end
+    else if (Result.Command = TEAM_EXPORT_VERB) and (A = '--author') then Result.Team.Author:= True
+    else if (Result.Command = TEAM_EXPORT_VERB) and (A = '--no-messages') then Result.Team.NoMessages:= True
     else if (A = '--shared-db') and (i < ParamCount) then
     begin
       { lint-all only: a verb that accepted and ignored it would read as "judged". }
@@ -12252,12 +12260,14 @@ end; // function
 
   ARulesDir is the --rules-dir value ('' = rules beside the exe): the rule ids a dl:ok may name are read from the
   same catalogue the linter runs, so review-marker-malformed never calls a loaded external rule "not a rule id".
-  Pinned by run_marker_rules_dir.ps1. }
+  Pinned by run_marker_rules_dir.ps1.
+
+  AAccepted, when given, receives every finding a marker or an ignore directive suppressed (team-export). }
 function ApplyLineMarkers(const AFindings: TArray<TLintFinding>;
   const AScannedFiles: TArray<string> = nil;
   AReviewMaxAgeDays: Integer = REVIEW_STAMP_DEFAULT_MAX_AGE_DAYS;
   const AUnjudgedRules: TArray<string> = nil; AUnion: TMarkerUnion = nil;
-  const ARulesDir: string = ''): TArray<TLintFinding>;
+  const ARulesDir: string = ''; AAccepted: TList<TLintFinding> = nil): TArray<TLintFinding>;
 const
   { Rules that count a comment as content, so the marker itself stops them
     firing. Measured, not assumed -- see the note at the unused-marker scan. }
@@ -12652,7 +12662,8 @@ begin
                    'Re-review the type, then re-mark it as %s@%s.',
                    [M.RuleId, M.Hash, F.ScopeLine, Want, M.RuleId, Want]), M.RuleId);
       end;
-      if not Suppressed then Kept.Add(F);
+      if not Suppressed then Kept.Add(F)
+      else if AAccepted <> nil then AAccepted.Add(F);
     end; // for
 
     { Markers that suppress nothing. Scanned files are walked in full, because a
@@ -13172,6 +13183,10 @@ var
   GRunTargetGate: TTargetRuleGate;
 
   GLegacyAssumptionNoted: Boolean = False;
+  { team-export: takes the finished run instead of the report; set by DoTeamExport for the length of its run, nil in every
+    other verb. A hook, not a read of Args.Team in FinalizeAndOutput: that read would make lint, lint-project and check-ast
+    accept team-export's flags. }
+  GLintRunSink: TFunc<TTeamExportRun, Integer>;
 
 /// <summary>D5-COMPILERVER: says on stderr, once per run, that "auto" found nothing
 /// naming the compiler and assumed Delphi 5.</summary>
@@ -14435,6 +14450,39 @@ var
     Result:= Cfg.ShouldKeep(MRule, MDefDis);
   end;
 
+  { team-export: the run goes into a bundle instead of a report. An accepted finding counts under the same filter as an open one. }
+  function HandOverRun(const AAccepted: TArray<TLintFinding>; const ARoot: string): Integer;
+  begin
+    var Run: TTeamExportRun:= Default(TTeamExportRun);
+    Run.DbPath:= if APrimaryDb <> '' then APrimaryDb else AArgs.DbPath;
+    Run.ProjectFile:= IfdefProjectFile(AArgs, Run.DbPath);
+    Run.Root:= ARoot;
+    Run.Open:= Survivors;
+    for var Item: TLintFinding in AAccepted do
+    begin
+      var OffByDefault: Boolean:= MatchText(Item.RuleId, ADefaultDisabled) and not GRunTargetGate.ForcesOn(Item.RuleId);
+      if GRunTargetGate.Drops(Item.RuleId) or not Cfg.ShouldKeep(Item.RuleId, OffByDefault)
+         or DRagLint.Lint.GeneratedCode.DropForGeneratedCode(Item.RuleId, Item.FilePath, Item.StartLine) then Continue;
+      MF:= Item;
+      MF.Severity:= Cfg.ApplySeverity(Item.RuleId, Item.Severity);
+      Run.Accepted:= Run.Accepted + [MF];
+    end;
+    Run.Config:= Cfg;
+    Run.RulesDir:= AArgs.RulesDir;
+    Run.TargetCompiler:= GRunTargetGate.Target;
+    for var Info: TRuleInfo in TRuleCatalog.BuildCatalog(AArgs.RulesDir, '', False) do
+      if not GRunTargetGate.Drops(Info.Id) and Cfg.ShouldKeep(Info.Id, not RuleActiveAtRunTarget(Info)) then
+        Run.Rules:= Run.Rules + [Info.Id];
+    Run.HasLibrary:= (Length(AArgs.LibraryDbs) = 0) or not SameText(AArgs.LibraryDbs[0], 'none');
+    if Run.HasLibrary and Assigned(ARunNoteRow) then
+    begin
+      var LibraryNote: TJSONObject:= ARunNoteRow();
+      Run.HasLibrary:= LibraryNote = nil;
+      LibraryNote.Free;
+    end;
+    Result:= GLintRunSink(Run);
+  end;
+
 begin
   RemeasuredSeen:= 0;
   { 0-: SCOPE THE WALK. A directory walk reaches files no project compiles --
@@ -14535,9 +14583,16 @@ begin
   { Config is loaded BEFORE the marker pass only for review-marker-reason-
     unreviewed's age limit; the filter that USES the config stays at step 1. }
   Cfg:= LoadLintConfig(AArgs);
-  AFindings:= ApplyLineMarkers(AFindings, ScopedScan,
-    Cfg.ThresholdFor('review-marker-reason-unreviewed', REVIEW_STAMP_DEFAULT_MAX_AGE_DAYS), AUnjudgedRules, AMarkerUnion,
-    AArgs.RulesDir);
+  var Accepted: TArray<TLintFinding>:= nil;
+  var AcceptedList: TList<TLintFinding>:= if Assigned(GLintRunSink) then TList<TLintFinding>.Create else nil;
+  try
+    AFindings:= ApplyLineMarkers(AFindings, ScopedScan,
+      Cfg.ThresholdFor('review-marker-reason-unreviewed', REVIEW_STAMP_DEFAULT_MAX_AGE_DAYS), AUnjudgedRules, AMarkerUnion,
+      AArgs.RulesDir, AcceptedList);
+    if AcceptedList <> nil then Accepted:= AcceptedList.ToArray;
+  finally
+    AcceptedList.Free;
+  end;
 
   { v159 LINTCLI: the review-marker-* hints are made by ApplyLineMarkers, AFTER lint-all's --changed-since
     narrowing, so they came out unfiltered (INT: 2433 CLI / 85 plugin). Narrow them the same way. The
@@ -14632,6 +14687,8 @@ begin
   var IsSarif: Boolean:= SameText(AArgs.Format, 'sarif');
   var PrintRoot: string:= if IsSarif or (AArgs.WriteBaseline + AArgs.Baseline <> '') then
     FingerprintRoot(AArgs, if APrimaryDb <> '' then APrimaryDb else AArgs.DbPath) else '';
+
+  if Assigned(GLintRunSink) then Exit(HandOverRun(Accepted, PrintRoot));
 
   { 2a: --write-baseline records the current (config-filtered) state and exits. }
   if AArgs.WriteBaseline <> '' then
@@ -32394,6 +32451,57 @@ begin
   else Write(Text);
 end;
 
+/// <summary>One lint-all run with the memos that live as long as the run.</summary>
+/// <param name="AArgs">Parsed CLI args.</param>
+/// <returns>The exit code.</returns>
+function RunLintAll(const AArgs: TArgs): Integer;
+begin
+  V151BeginRun;  { 1.68 LINTPERF3: the v151 lanes may reuse a store answer across the files of this run }
+  DRagLint.Diagnostics.AstChecks.TAstChecker.BeginRunMemo; { v170b LINTPERF: enum-bare-read-scoped, same scope }
+  try
+    Result:= DoLintAll(AArgs);
+  finally
+    DRagLint.Diagnostics.AstChecks.TAstChecker.EndRunMemo;
+    V151EndRun;
+    BatchChannelClose;
+  end;
+end;
+
+/// <summary>`team-export`: a lint-all run whose findings go into a bundle (DRagLint.CLI.TeamExport).</summary>
+/// <param name="AArgs">Parsed CLI args; Output is the store folder.</param>
+/// <returns>0 = written; 1 = failure; 2 = usage error.</returns>
+/// <remarks>A flag that narrows the run or writes something else is refused: a bundle always holds the whole result. The
+/// per-rule time budget is off, because a rule skipped on a slow machine would look like fixed findings.</remarks>
+function DoTeamExport(const AArgs: TArgs): Integer;
+begin
+  if (AArgs.Output = '') or ((AArgs.ProjectPath = '') and (AArgs.DbPath = '')) then
+  begin
+    Writeln(ErrOutput, 'ERROR: team-export: give --project <x.dproj> (or --db <project.sqlite>) and --output <store folder>');
+    Exit(2);
+  end;
+  if (AArgs.Rule + AArgs.RuleList + AArgs.ChangedSince + AArgs.Baseline + AArgs.WriteBaseline <> '') or AArgs.Fix then
+  begin
+    Writeln(ErrOutput, 'ERROR: team-export: a bundle holds the whole result: drop --rule, --changed-since, --baseline, --write-baseline and --fix');
+    Exit(2);
+  end;
+  var Run: TArgs:= AArgs;
+  Run.Format:= 'sarif'; { keeps stdout for the one result line, and makes the fingerprint root }
+  Run.NoBudget:= True;
+  GLintRunSink:=
+    function(pRun: TTeamExportRun): Integer
+    begin
+      pRun.Options:= Run.Team;
+      pRun.Store:= ExpandFileName(Run.Output);
+      pRun.Name:= Run.Name;
+      Result:= ExportTeamBundle(pRun);
+    end;
+  try
+    Result:= RunLintAll(Run);
+  finally
+    GLintRunSink:= nil;
+  end;
+end;
+
 { The whole command line run; Run below adds the closed-stdout verdict.
   pCommand receives the parsed verb (empty when ParseArgs never returned). }
 function RunCommand(var pCommand: string): Integer;
@@ -32635,6 +32743,7 @@ begin
     else if Args.Command = 'uses-recover'      then Result:= RunUsesRecoverVerb { 148 HP: own flags, DRagLint.CLI.UsesRecover }
     else if Args.Command = 'metrics'           then Result:= RunMetricsVerb { v156 W2FRAME: own flags, DRagLint.CLI.Metrics (lane MET-1) }
     else if Args.Command = 'site'              then Result:= RunSiteVerb { v160 FRAME: own flags, DRagLint.CLI.Site (lane SITE) }
+    else if Args.Command = 'team-site'         then Result:= RunTeamSiteVerb { own flags, DRagLint.CLI.TeamSite }
     else if Args.Command = 'data'              then Result:= RunDataVerb { v167 PIPEMOD-HOST: own flags, DRagLint.CLI.Data }
     else if Args.Command = 'import-coverage'   then Result:= RunCoverageVerb { v156 G51: own flags, DRagLint.CLI.Coverage }
     else if Args.Command = 'datamodule'        then Result:= RunDataModuleVerb { v167 DATAMOD-1: own flags, DRagLint.CLI.DataModule (slice D1) }
@@ -32682,18 +32791,8 @@ begin
     else if Args.Command = 'ghost-check'       then Result:= DoGhostCheck      (Args)
     else if Args.Command = 'ghost-recover'     then Result:= DoGhostRecover    (Args)
     else if Args.Command = 'check-unit'        then Result:= DoCheckUnit       (Args)
-    else if Args.Command = 'lint-all'          then
-    begin
-      V151BeginRun;  { 1.68 LINTPERF3: the v151 lanes may reuse a store answer across the files of this run }
-      DRagLint.Diagnostics.AstChecks.TAstChecker.BeginRunMemo; { v170b LINTPERF: enum-bare-read-scoped, same scope }
-      try
-        Result:= DoLintAll(Args);
-      finally
-        DRagLint.Diagnostics.AstChecks.TAstChecker.EndRunMemo;
-        V151EndRun;
-        BatchChannelClose;
-      end;
-    end
+    else if Args.Command = 'lint-all'          then Result:= RunLintAll(Args)
+    else if Args.Command = 'team-export'       then Result:= DoTeamExport      (Args)
   else if Args.Command = 'lint-tree'         then Result:= DoLintTree        (Args)
     else if Args.Command = 'exceptions-sync'   then Result:= DoExceptionsSync  (Args)
     else if Args.Command = 'lint-project'      then Result:= DoLintProject     (Args)

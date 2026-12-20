@@ -244,6 +244,17 @@ function ResolveRevision(const pCopy: TVcsWorkingCopy; const pRevision: string; 
 function ChangedLinesSince(const pCopy: TVcsWorkingCopy; const pRevision: string; out pChanged: IVcsChangedLines;
   out pRefusal: string): Boolean;
 
+/// <summary>Reads when and by whom a changeset was committed.</summary>
+/// <param name="pCopy">A working copy FindWorkingCopy returned.</param>
+/// <param name="pRevisionId">A full id ResolveRevision returned.</param>
+/// <param name="pTimeUnix">The commit time in seconds since 1970, UTC, when the result is True.</param>
+/// <param name="pAuthor">The author's name, without the address.</param>
+/// <param name="pRefusal">Why not, as a clause without a final period; '' when the result is True.</param>
+/// <returns>False when the tool fails or its answer holds no time.</returns>
+/// <remarks>Runs one `git log` or `hg log`; read-only.</remarks>
+function ReadRevisionStamp(const pCopy: TVcsWorkingCopy; const pRevisionId: string; out pTimeUnix: Int64;
+  out pAuthor, pRefusal: string): Boolean;
+
 type
   /// <summary>One file a commit touched, as the tool lists it (no rename detection: a rename is a deletion
   /// plus an addition).</summary>
@@ -324,6 +335,8 @@ const
   HG_RESOLVE = 'hg log -r "%s" --template "{node}\n"';
   HG_DIFF = 'hg diff -r %s --unified 0 --nodates --config diff.git=false --config diff.noprefix=false';
   HG_UNTRACKED = 'hg status --unknown --no-status';
+  GIT_STAMP = GIT_BASE + '-c i18n.logOutputEncoding=UTF-8 log -1 --no-show-signature --format=%%ct%%x20%%an "%s"';
+  HG_STAMP = 'hg log -r "%s" --template "{word(0, date|hgdate)} {author|person}\n"';
 
 type
   TDiffSide = (dsNone, dsDeleted, dsFile);
@@ -852,6 +865,21 @@ begin
   else
     pRefusal:= Format('%s could not be started in %s (Windows error %d; is it on PATH?)',
       [VcsKindName(pCopy.Kind), pCopy.Root, StartError]);
+end;
+
+function ReadRevisionStamp(const pCopy: TVcsWorkingCopy; const pRevisionId: string; out pTimeUnix: Int64;
+  out pAuthor, pRefusal: string): Boolean;
+begin
+  pTimeUnix:= 0;
+  pAuthor:= '';
+  var Output: TBytes;
+  if not RunFor(pCopy, Format(if pCopy.Kind = vkGit then GIT_STAMP else HG_STAMP, [pRevisionId]), 'the commit time', Output,
+    pRefusal) then Exit(False);
+  var Line: string:= FirstLine(Output, pCopy.Kind);
+  var Gap: Integer:= Pos(' ', Line + ' ');
+  Result:= TryStrToInt64(Copy(Line, 1, Gap - 1), pTimeUnix);
+  if Result then pAuthor:= Trim(Copy(Line, Gap, MaxInt))
+  else pRefusal:= Format('%s gave no commit time for %s', [VcsKindName(pCopy.Kind), pRevisionId]);
 end;
 
 function ChangedLinesSince(const pCopy: TVcsWorkingCopy; const pRevision: string; out pChanged: IVcsChangedLines;

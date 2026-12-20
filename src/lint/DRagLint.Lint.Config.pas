@@ -320,6 +320,10 @@ type
     /// <summary>Folder of the loaded config file, with a trailing path delimiter; empty for an
     /// unloaded (default) config. Relative paths in string options resolve against it.</summary>
     ConfigDir: string;
+    /// <summary>The text of the loaded config file; empty when none was loaded.</summary>
+    LoadedText: string;
+    /// <summary>The profile name Load was given; empty for none.</summary>
+    LoadedProfile: string;
     /// <summary>Naming conventions parsed from the "naming" block; always
     /// populated with TNamingConfig.Default when no block is present.</summary>
     Naming: TNamingConfig;
@@ -1528,9 +1532,11 @@ var
 begin
   Result:= Default(TLintConfig);
   Result.Naming:= TNamingConfig.Default;
+  Result.LoadedProfile:= AProfile;
   if (APath = '') or (not TFile.Exists(APath)) then Exit;
   Result.ConfigDir:= ExtractFilePath(ExpandFileName(APath));
   RawText:= TFile.ReadAllText(APath, TEncoding.UTF8);
+  Result.LoadedText:= RawText;
   RootVal:= TJSONObject.ParseJSONValue(RawText);
   if (RootVal is not TJSONObject) then begin RootVal.Free;
   Exit; end;

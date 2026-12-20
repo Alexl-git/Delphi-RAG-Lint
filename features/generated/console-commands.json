@@ -10566,6 +10566,73 @@
       ]
     },
     {
+      "verb": "team-export",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "team-export",
+      "title": "team-export",
+      "about": "Writes the lint result, metrics and coverage of one revision as a small zip into a shared folder, without full paths or user names",
+      "wikiPage": "team-results",
+      "usage": "team-export --project <x.dproj> [--db <db>] --output <store folder> [--revision <rev>] [--commit-time <iso time>]",
+      "summary": "[--branch <name>] [--name <project>] [--author] [--no-messages] [the configuration flags of lint-all]\nruns lint-all and writes its result as one zip per project and revision into a shared folder; team-site makes pages of it.\nThe zip holds bundle.json, findings.jsonl (rule, severity, relative path, line, message, fingerprint, state open | ok-marker),\nmetrics.jsonl (the metrics --save line) and coverage.json (totals, when import-coverage ran after the index).\nNo source text, full path, machine or user name goes in: --author adds the commit author, --no-messages leaves out the\nmessages, which can quote names and literals. --revision is a git or hg revision (default: the one checked out), or any text\nwith --commit-time. --branch keeps the trends of branches apart. A second export of a revision replaces the first.\n--rule, --changed-since, --baseline, --write-baseline and --fix are refused: a bundle holds the whole result.\nExit 0 = written; 1 = the store or the index failed; 2 = usage, or no revision or commit time; 3 = unknown flag.",
+      "writes": true,
+      "params": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj>",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--db",
+          "arg": "<db>",
+          "kind": "db"
+        },
+        {
+          "name": "--output",
+          "arg": "<store folder>",
+          "kind": "path-dir",
+          "required": true
+        },
+        {
+          "name": "--revision",
+          "arg": "<rev>",
+          "kind": "value"
+        },
+        {
+          "name": "--commit-time",
+          "arg": "<iso time>",
+          "kind": "value"
+        }
+      ]
+    },
+    {
+      "verb": "team-site",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "team-site",
+      "title": "team-site",
+      "about": "Makes static HTML pages from the results team-export stored: trend, new and fixed findings, top rules and units per project",
+      "wikiPage": "team-results",
+      "usage": "team-site --store <store folder> --output <html folder>",
+      "summary": "static HTML pages of every bundle in a store (no server, no index, offline): the project list, and per project and branch\nthe trend by severity, new and fixed findings since the previous revision, top rules and units, size, coverage, all revisions.\nRuns that were checked differently (engine version, rules, lint configuration, library index) are not compared: the trend\nbreaks there and names the reason. Same bundles -> byte-identical pages; only changed files are written.\n--output must be new, empty or an earlier result of team-site. A bundle that cannot be read is named and left out.\nExit 0 = written; 1 = no store or no readable bundle; 2 = usage, or --output holds other files; 3 = unknown flag.",
+      "writes": true,
+      "params": [
+        {
+          "name": "--store",
+          "arg": "<store folder>",
+          "kind": "path-dir",
+          "required": true
+        },
+        {
+          "name": "--output",
+          "arg": "<html folder>",
+          "kind": "path-dir",
+          "required": true
+        }
+      ]
+    },
+    {
       "verb": "ask round-trip",
       "group": "Diagrams and charts",
       "groupId": "diagrams-charts",

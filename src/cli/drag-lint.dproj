@@ -593,6 +593,10 @@
         <DCCReference Include="..\charts\DRagLint.Charts.Q.DataModuleMap.pas"/>
         <DCCReference Include="..\lint\v167\DRagLint.V167.DataModule.pas"/>
         <DCCReference Include="DRagLint.CLI.Data.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.TeamBundle.pas"/>
+        <DCCReference Include="DRagLint.CLI.TeamExport.pas"/>
+        <DCCReference Include="DRagLint.CLI.TeamSite.pas"/>
+        <DCCReference Include="..\site\DRagLint.Site.Team.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Generator.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Html.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Model.pas"/>

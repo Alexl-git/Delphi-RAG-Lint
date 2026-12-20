@@ -12,6 +12,10 @@ unit DRagLint.CLI.Metrics;
 
 interface
 
+uses
+  System.SysUtils,
+  DRagLint.Query.Metrics; // dl:unit DRagLint.Query.Metrics accepted -- metric_not_measured and the two param-group thresholds are what the verb prints and passes on; the metrics unit owns them
+
 /// <summary>Runs the `metrics` verb from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = answered; 1 = the history file could not be read or written; 2 = usage error or
 /// refusal (no --db, an index that is missing or unreadable, an unknown --level, --save / --trend
@@ -32,15 +36,22 @@ interface
 /// </remarks>
 function RunMetricsVerb: Integer;
 
+/// <summary>One line of the metrics history: the snapshot --save appends.</summary>
+/// <param name="pReport">The rows LoadMetrics read.</param>
+/// <param name="pSavedAt">The time the snapshot carries (ISO 8601).</param>
+/// <param name="pShowPath">Writes a unit's path as the line shows it; nil keeps the full path. With it the line leaves out
+/// the time of the index, so two checkouts of one revision give the same line.</param>
+/// <returns>One JSON object (schema metrics-snapshot/1) without a line break.</returns>
+function MetricsSnapshotLine(const pReport: TMetricsReport; const pSavedAt: string; const pShowPath: TFunc<string, string>): string;
+
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.DateUtils, System.Math,
+  System.Classes, System.IOUtils, System.JSON, System.DateUtils, System.Math,
   System.Generics.Collections, System.Generics.Defaults,
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses; the other CliError consts are other verbs' errors
   DRagLint.CLI.HelpText,
-  DRagLint.Diagnostics.CloneChecks, // dl:unit DRagLint.Diagnostics.CloneChecks accepted -- the text line prints the DUPLICATE_CODE_MIN_TOKENS the scan used
-  DRagLint.Query.Metrics; // dl:unit DRagLint.Query.Metrics accepted -- metric_not_measured and the two param-group thresholds are what the verb prints and passes on; the metrics unit owns them
+  DRagLint.Diagnostics.CloneChecks; // dl:unit DRagLint.Diagnostics.CloneChecks accepted -- the text line prints the DUPLICATE_CODE_MIN_TOKENS the scan used
 
 const
   CVerb = 'metrics';
@@ -328,7 +339,7 @@ begin
 end;
 
 { The numbers of one row a snapshot keeps. }
-function SnapshotRow(const pRow: TMetricRow): TJSONObject;
+function SnapshotRow(const pRow: TMetricRow; const pShowPath: TFunc<string, string>): TJSONObject;
 var
   LFull: TJSONObject;
   LValue: TJSONValue;
@@ -337,7 +348,7 @@ begin
   LFull:= MetricRowToJson(pRow);
   try
     Result.AddPair('name', pRow.Name);
-    Result.AddPair('file', pRow.FilePath);
+    Result.AddPair('file', if Assigned(pShowPath) then pShowPath(pRow.FilePath) else pRow.FilePath);
     for var LMember in TREND_MEMBERS do
     begin
       LValue:= LFull.GetValue(LMember);
@@ -348,11 +359,28 @@ begin
   end;
 end;
 
+function MetricsSnapshotLine(const pReport: TMetricsReport; const pSavedAt: string; const pShowPath: TFunc<string, string>): string;
+begin
+  var LSnap:= TJSONObject.Create;
+  try
+    LSnap.AddPair('schema', CSnapshotSchema);
+    LSnap.AddPair('saved_at', pSavedAt);
+    if not Assigned(pShowPath) then
+      LSnap.AddPair('indexed_at_unix', TJSONNumber.Create(pReport.IndexedAtUnix));
+    LSnap.AddPair('total', SnapshotRow(pReport.Total, pShowPath));
+    var LUnits:= TJSONArray.Create;
+    LSnap.AddPair('units', LUnits);
+    for var LUnit in pReport.Units do
+      LUnits.AddElement(SnapshotRow(LUnit, pShowPath));
+    Result:= LSnap.ToJSON;
+  finally
+    LSnap.Free;
+  end;
+end;
+
 { Appends one snapshot line; returns how many snapshots the file holds afterwards. }
 function SaveSnapshot(const pReport: TMetricsReport; out pCount: Integer; out pError: string): Boolean;
 var
-  LSnap: TJSONObject;
-  LUnits: TJSONArray;
   LBytes: TBytes;
   LStream: TFileStream;
   LPath: string;
@@ -361,20 +389,8 @@ begin
   pError:= '';
   pCount:= 0;
   LPath:= HistoryPath(pReport.DbPath);
-  LSnap:= TJSONObject.Create;
-  try
-    LSnap.AddPair('schema', CSnapshotSchema);
-    LSnap.AddPair('saved_at', DateToISO8601(TTimeZone.Local.ToUniversalTime(Now), True));
-    LSnap.AddPair('indexed_at_unix', TJSONNumber.Create(pReport.IndexedAtUnix));
-    LSnap.AddPair('total', SnapshotRow(pReport.Total));
-    LUnits:= TJSONArray.Create;
-    LSnap.AddPair('units', LUnits);
-    for var LUnit in pReport.Units do
-      LUnits.AddElement(SnapshotRow(LUnit));
-    LBytes:= TEncoding.UTF8.GetBytes(LSnap.ToJSON + sLineBreak);
-  finally
-    LSnap.Free;
-  end;
+  LBytes:= TEncoding.UTF8.GetBytes(MetricsSnapshotLine(pReport, DateToISO8601(TTimeZone.Local.ToUniversalTime(Now), True), nil) +
+    sLineBreak);
   try
     LMode:= if FileExists(LPath) then fmOpenReadWrite or fmShareDenyWrite else fmCreate;
     LStream:= TFileStream.Create(LPath, LMode);

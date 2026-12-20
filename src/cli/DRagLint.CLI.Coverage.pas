@@ -109,6 +109,11 @@ type
 /// </remarks>
 function RunCoverageVerb: Integer;
 
+/// <summary>The file import-coverage writes for an index.</summary>
+/// <param name="pDbPath">The index file.</param>
+/// <returns>The path beside the index; the file need not exist.</returns>
+function CoverageSidecarPath(const pDbPath: string): string;
+
 /// <summary>Reads the sidecar of an index.</summary>
 /// <param name="pDbPath">The index file.</param>
 /// <param name="pData">The stored records on success.</param>

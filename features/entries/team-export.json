@@ -1,0 +1,75 @@
+{
+  "id": "team-export",
+  "title": "team-export",
+  "group": "graphs-reports",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.70.0-alpha",
+  "summary": "Writes the lint result, metrics and coverage of one revision as a small zip into a shared folder, without full paths or user names",
+  "intro": "Read this when several developers or build machines should see one result. team-export runs lint-all and puts what it found, with the revision it belongs to, into a store folder. The same revision gives the same content from every checkout.",
+  "wikiPage": "team-results",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "team-export",
+      "usage": "drag-lint team-export --project <x.dproj> [--db <db>] --output <store folder> [--revision <rev>] [--commit-time <iso time>] [--branch <name>] [--name <project>] [--author] [--no-messages]",
+      "flags": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj>"
+        },
+        {
+          "name": "--db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--output",
+          "arg": "<store folder>"
+        },
+        {
+          "name": "--revision",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--commit-time",
+          "arg": "<iso time>"
+        },
+        {
+          "name": "--branch",
+          "arg": "<name>"
+        },
+        {
+          "name": "--name",
+          "arg": "<project>"
+        },
+        {
+          "name": "--author"
+        },
+        {
+          "name": "--no-messages"
+        }
+      ],
+      "helpOrder": 143,
+      "help": ["  drag-lint team-export        --project <x.dproj> [--db <db>] --output <store folder> [--revision <rev>] [--commit-time <iso time>]", "                               [--branch <name>] [--name <project>] [--author] [--no-messages] [the configuration flags of lint-all]", "                               runs lint-all and writes its result as one zip per project and revision into a shared folder; team-site makes pages of it.", "                               The zip holds bundle.json, findings.jsonl (rule, severity, relative path, line, message, fingerprint, state open | ok-marker),", "                               metrics.jsonl (the metrics --save line) and coverage.json (totals, when import-coverage ran after the index).", "                               No source text, full path, machine or user name goes in: --author adds the commit author, --no-messages leaves out the", "                               messages, which can quote names and literals. --revision is a git or hg revision (default: the one checked out), or any text", "                               with --commit-time. --branch keeps the trends of branches apart. A second export of a revision replaces the first.", "                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: a bundle holds the whole result.", "                               Exit 0 = written; 1 = the store or the index failed; 2 = usage, or no revision or commit time; 3 = unknown flag."]
+    }
+  ],
+  "audience": "both",
+  "related": ["finding-fingerprints", "import-coverage", "metrics", "team-site"],
+  "questions": [
+    {
+      "ask": "How do I keep the result of every build for the team?",
+      "command": "drag-lint team-export --project <App.dproj> --db <db> --output <share>\\results"
+    },
+    {
+      "ask": "How do I export without the finding texts?",
+      "command": "drag-lint team-export --project <App.dproj> --db <db> --output <share>\\results --no-messages"
+    }
+  ],
+  "access": "cli-only",
+  "verified": {
+    "date": "2026-12-20",
+    "by": "ENGINE",
+    "build": "1.70.0-alpha",
+    "surfaceHash": "ddfb1672acb1675825698df85cef8805bb9d80d05b1efb3495974b7c9f3bb32c"
+  }
+}

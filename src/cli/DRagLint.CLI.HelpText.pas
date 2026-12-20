@@ -804,6 +804,23 @@ begin
   Writeln('                               Text shows the --top biggest units (default 20, 0 = all); --json is never cut: schema "map-report/1", map, total_bytes,');
   Writeln('                               unit_count, units[{unit, bytes, segments}] biggest first (equal sizes by name). The same reader feeds sbom --map.');
   Writeln('                               Exit 0 = written; 1 = map missing, not a detailed map or names no linked unit; 2 = no --map, bad --top; 3 = unknown flag.');
+  Writeln('  drag-lint team-export        --project <x.dproj> [--db <db>] --output <store folder> [--revision <rev>] [--commit-time <iso time>]');
+  Writeln('                               [--branch <name>] [--name <project>] [--author] [--no-messages] [the configuration flags of lint-all]');
+  Writeln('                               runs lint-all and writes its result as one zip per project and revision into a shared folder; team-site makes pages of it.');
+  Writeln('                               The zip holds bundle.json, findings.jsonl (rule, severity, relative path, line, message, fingerprint, state open | ok-marker),');
+  Writeln('                               metrics.jsonl (the metrics --save line) and coverage.json (totals, when import-coverage ran after the index).');
+  Writeln('                               No source text, full path, machine or user name goes in: --author adds the commit author, --no-messages leaves out the');
+  Writeln('                               messages, which can quote names and literals. --revision is a git or hg revision (default: the one checked out), or any text');
+  Writeln('                               with --commit-time. --branch keeps the trends of branches apart. A second export of a revision replaces the first.');
+  Writeln('                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: a bundle holds the whole result.');
+  Writeln('                               Exit 0 = written; 1 = the store or the index failed; 2 = usage, or no revision or commit time; 3 = unknown flag.');
+  Writeln('  drag-lint team-site          --store <store folder> --output <html folder>');
+  Writeln('                               static HTML pages of every bundle in a store (no server, no index, offline): the project list, and per project and branch');
+  Writeln('                               the trend by severity, new and fixed findings since the previous revision, top rules and units, size, coverage, all revisions.');
+  Writeln('                               Runs that were checked differently (engine version, rules, lint configuration, library index) are not compared: the trend');
+  Writeln('                               breaks there and names the reason. Same bundles -> byte-identical pages; only changed files are written.');
+  Writeln('                               --output must be new, empty or an earlier result of team-site. A bundle that cannot be read is named and left out.');
+  Writeln('                               Exit 0 = written; 1 = no store or no readable bundle; 2 = usage, or --output holds other files; 3 = unknown flag.');
   Writeln('  drag-lint ask round-trip --target <Form>.<Control> --mode full|data-flow (which picture of the trace is drawn; full is the default, the text answer is the same)');
   Writeln('       see wiki page: round-trip-data-flow');
   Writeln('  drag-lint bookmarks --in <file.pas|dir> [--name <code>] [--format text|json] [--json] (list / find the // dl:bk<N> and // dl:bk:<CODE> comment anchors; read-only; exit 3 = none)');
@@ -2197,6 +2214,31 @@ begin
     Writeln('                               Text shows the --top biggest units (default 20, 0 = all); --json is never cut: schema "map-report/1", map, total_bytes,');
     Writeln('                               unit_count, units[{unit, bytes, segments}] biggest first (equal sizes by name). The same reader feeds sbom --map.');
     Writeln('                               Exit 0 = written; 1 = map missing, not a detailed map or names no linked unit; 2 = no --map, bad --top; 3 = unknown flag.');
+    Exit;
+  end;
+  if pVerb = 'team-export' then
+  begin
+    Writeln('  drag-lint team-export        --project <x.dproj> [--db <db>] --output <store folder> [--revision <rev>] [--commit-time <iso time>]');
+    Writeln('                               [--branch <name>] [--name <project>] [--author] [--no-messages] [the configuration flags of lint-all]');
+    Writeln('                               runs lint-all and writes its result as one zip per project and revision into a shared folder; team-site makes pages of it.');
+    Writeln('                               The zip holds bundle.json, findings.jsonl (rule, severity, relative path, line, message, fingerprint, state open | ok-marker),');
+    Writeln('                               metrics.jsonl (the metrics --save line) and coverage.json (totals, when import-coverage ran after the index).');
+    Writeln('                               No source text, full path, machine or user name goes in: --author adds the commit author, --no-messages leaves out the');
+    Writeln('                               messages, which can quote names and literals. --revision is a git or hg revision (default: the one checked out), or any text');
+    Writeln('                               with --commit-time. --branch keeps the trends of branches apart. A second export of a revision replaces the first.');
+    Writeln('                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: a bundle holds the whole result.');
+    Writeln('                               Exit 0 = written; 1 = the store or the index failed; 2 = usage, or no revision or commit time; 3 = unknown flag.');
+    Exit;
+  end;
+  if pVerb = 'team-site' then
+  begin
+    Writeln('  drag-lint team-site          --store <store folder> --output <html folder>');
+    Writeln('                               static HTML pages of every bundle in a store (no server, no index, offline): the project list, and per project and branch');
+    Writeln('                               the trend by severity, new and fixed findings since the previous revision, top rules and units, size, coverage, all revisions.');
+    Writeln('                               Runs that were checked differently (engine version, rules, lint configuration, library index) are not compared: the trend');
+    Writeln('                               breaks there and names the reason. Same bundles -> byte-identical pages; only changed files are written.');
+    Writeln('                               --output must be new, empty or an earlier result of team-site. A bundle that cannot be read is named and left out.');
+    Writeln('                               Exit 0 = written; 1 = no store or no readable bundle; 2 = usage, or --output holds other files; 3 = unknown flag.');
     Exit;
   end;
   Result := False;

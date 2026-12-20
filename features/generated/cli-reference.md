@@ -2625,6 +2625,43 @@ drag-lint syntax-count (--db <file.sqlite> | --in <path>...) [--feature <a,b>|al
 
 Described in [syntax-count](../../docs/wiki/syntax-count.md).
 
+### team-export
+
+Writes the lint result, metrics and coverage of one revision as a small zip into a shared folder, without full paths or user names.
+
+```text
+drag-lint team-export --project <x.dproj> [--db <db>] --output <store folder> [--revision <rev>] [--commit-time <iso time>] [--branch <name>] [--name <project>] [--author] [--no-messages]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--project` | `<x.dproj>` |  |  |
+| `--db` | `<db>` |  |  |
+| `--output` | `<store folder>` |  |  |
+| `--revision` | `<rev>` |  |  |
+| `--commit-time` | `<iso time>` |  |  |
+| `--branch` | `<name>` |  |  |
+| `--name` | `<project>` |  |  |
+| `--author` |  |  |  |
+| `--no-messages` |  |  |  |
+
+Described in [team-export](../../docs/wiki/team-results.md).
+
+### team-site
+
+Makes static HTML pages from the results team-export stored: trend, new and fixed findings, top rules and units per project.
+
+```text
+drag-lint team-site --store <store folder> --output <html folder>
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--store` | `<store folder>` |  |  |
+| `--output` | `<html folder>` |  |  |
+
+Described in [team-site](../../docs/wiki/team-results.md).
+
 ### todos
 
 Scans source for TODO/FIXME/HACK/XXX/REVIEW/NOTE markers.
