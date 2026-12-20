@@ -163,7 +163,6 @@ const
   F_RHS = 'rhs';
   F_ENTITY = 'entity';
   F_ARGS = 'args';
-  F_NAME = 'name';
   NAME_SELF = 'self';
   NAME_NIL = 'nil';
   NAME_ASSIGNED = 'assigned';
@@ -302,7 +301,7 @@ begin
   Result:= Escapes(LLeft);
 end;
 
-function THeldFlow.Escapes(const ANode: TTSNode): Boolean;
+function THeldFlow.Escapes(const ANode: TTSNode): Boolean;  // dl:ok too-many-exit-points@9e85 -- REVIEWED 2026-12-20 v171 RULERES: one guard clause per node shape the routine decides
 begin
   Result:= False;
   if ANode.IsNull then Exit;
@@ -332,7 +331,7 @@ begin
   if (AIn <> 0) and MatchStr(FSubject.Name, ABlock.EntryDefs) then Result:= HELD_UNKNOWN;
 end;
 
-function THeldFlow.Step(const AItem: TCfgItem; const AIn: UInt64): UInt64;
+function THeldFlow.Step(const AItem: TCfgItem; const AIn: UInt64): UInt64;  // dl:ok too-many-exit-points@6873 -- REVIEWED 2026-12-20 v171 RULERES: one guard clause per node shape the routine decides
 begin
   { a block no path reaches stays at bottom }
   if AIn = 0 then Exit(0);
@@ -363,7 +362,7 @@ begin
   for var LItem: TCfgItem in ABlock.Items do Result:= Step(LItem, Result);
 end;
 
-function THeldFlow.TouchesOf(const ANode: TTSNode): THeldTouches;
+function THeldFlow.TouchesOf(const ANode: TTSNode): THeldTouches;  // dl:ok too-many-exit-points@3a14 -- REVIEWED 2026-12-20 v171 RULERES: one guard clause per node shape the routine decides
 
   { Assigned(X), X = nil, X <> nil }
   function IsNilTest(const N: TTSNode): Boolean;

@@ -67,8 +67,8 @@ uses
   , DRagLint.Lint.RefTypeRules
   , DRagLint.V151.CMP.Support
   , DRagLint.V169.RcH2
-  , DRagLint.V171.HeldFlow
-  , DRagLint.V171.LocalTime
+  , DRagLint.V171.HeldFlow  // dl:ok uses-global-census@9ab7 -- REVIEWED 2026-12-20 v171 RULERES: shared constants of the rule units, no state
+  , DRagLint.V171.LocalTime  // dl:ok uses-global-census@4ece -- REVIEWED 2026-12-20 v171 RULERES: shared constants of the rule units, no state
   ;
 
 const
@@ -165,7 +165,7 @@ type
   { What the flow says about one assignment. }
   TResVerdict = (rvSilent, rvAlways, rvLoop, rvBranch, rvEntry);
 
-  TResScan = class
+  TResScan = class  // dl:ok high-response@7896 -- REVIEWED 2026-12-20 v171 RULERES: one scan and its caches; the checks share the routine and field tables
   strict private
     FCtx: TV151FileCtx;
     FSrc: TBytes;
@@ -641,7 +641,7 @@ begin
   if FTouches.TryGetValue(AKey, Result) then Exit;
   var LSubject: THeldSubject:= FieldSubject(AKey);
   var LFlow: THeldFlow:= THeldFlow.Create(FSrc, LSubject, HELD_ENTRY);
-  var LKeep: IDataFlowAnalysis<UInt64>:= LFlow;
+  var LKeep: IDataFlowAnalysis<UInt64>:= LFlow;  // dl:ok write-only-local@6bb9 -- REVIEWED 2026-12-20 v171 RULERES: the interface reference keeps the flow object alive while it is used as a class
   SetLength(Result, FRoutines.Count);
   for var I: Integer:= 0 to FRoutines.Count - 1 do
     if FRoutines[I].NamesAny([LSubject.Name] + LSubject.Aliases) then Result[I]:= LFlow.TouchesOf(FRoutines[I].Body);
@@ -773,7 +773,7 @@ begin
     for var I: Integer:= 0 to AStores.Count - 1 do
       if (I < HELD_MAX_SITES) and IsOwnedNew(AStores[I].ChildByField(F_RHS)) then LSites.Add(AStores[I].StartByte, I);
     var LFlow: THeldFlow:= THeldFlow.Create(FSrc, SubjectIn(AKey, ARoutine, LSites), HELD_ENTRY);
-    var LKeep: IDataFlowAnalysis<UInt64>:= LFlow;
+    var LKeep: IDataFlowAnalysis<UInt64>:= LFlow;  // dl:ok write-only-local@6bb9 -- REVIEWED 2026-12-20 v171 RULERES: the interface reference keeps the flow object alive while it is used as a class
     var LStates: TArray<UInt64>:= StatesBefore(ARoutine, LFlow, AStores);
     for var I: Integer:= 0 to AStores.Count - 1 do
     begin
@@ -839,7 +839,7 @@ begin
   LSubject.Sites:= TDictionary<UInt32, Integer>.Create;
   try
     var LProbe: THeldFlow:= THeldFlow.Create(FSrc, LSubject, HELD_NIL);
-    var LKeep: IDataFlowAnalysis<UInt64>:= LProbe;
+    var LKeep: IDataFlowAnalysis<UInt64>:= LProbe;  // dl:ok write-only-local@2f3d -- REVIEWED 2026-12-20 v171 RULERES: the interface reference keeps the flow object alive while it is used as a class
     for var LAssign: TTSNode in ARoutine.Assigns do
       if LProbe.StoresFresh(LAssign) and (HeldText(FSrc, LAssign.ChildByField(F_RHS)) <> NAME_NIL) and (LStores.Count < HELD_MAX_SITES) then
       begin
@@ -985,7 +985,7 @@ begin
   if LInstant then Result:= Result + TLocalTimeCheck.Check(ACtx, LParsed.Src, LParsed.Tree.RootNode);
 end;
 
-class function TV171RuleResRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
+class function TV171RuleResRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@fe7a -- REVIEWED 2026-12-20 v171 RULERES: fixed TV151 frame hook signature; the lane has no project-wide check
 begin
   Result:= nil;
 end;

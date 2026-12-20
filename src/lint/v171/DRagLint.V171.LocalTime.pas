@@ -56,7 +56,7 @@ uses
   System.StrUtils
   , System.Generics.Collections
   , DRagLint.Analysis.Flow.Lattices
-  , DRagLint.Lint.Config
+  , DRagLint.Lint.Config  // dl:ok uses-global-census@8a02 -- REVIEWED 2026-12-20 v171 RULERES: shared constants of the rule units, no state
   , DRagLint.Lint.RefTypeRules
   , DRagLint.V151.CMP.Support
   , DRagLint.V169.RcH2
@@ -72,20 +72,16 @@ const
   N_BINARY = 'exprBinary';
   N_SUBSCRIPT = 'exprSubscript';
   N_ROUTINE = 'defProc';
-  N_GENERIC_DOT = 'genericDot';
   F_LHS = 'lhs';
   F_RHS = 'rhs';
   F_OP = 'operator';
   F_ENTITY = 'entity';
   F_ARGS = 'args';
-  F_HEADER = 'header';
-  F_NAME = 'name';
   OP_SUB = 'kSub';
   OP_ADD = 'kAdd';
   ORDER_OPS: array[0..3] of string = ('kLt', 'kGt', 'kLte', 'kGte');
   SELF_DOT = 'self.';
   NAME_NOW = 'now';
-  NAME_FALSE = 'false';
   CLOCK_SYMBOLS: array[0..1] of string = ('System.SysUtils.Now', 'System.DateUtils.TDateTimeHelper.Now');
   NOW_FORMS: array[0..3] of string = ('now', 'sysutils.now', 'system.sysutils.now', 'tdatetime.now');
   { unit prefixes a DateUtils routine may be written with }
@@ -115,7 +111,7 @@ type
   { How a field is filled from the clock. }
   TClockField = (cfOther, cfNow, cfDeadline);
 
-  TLocalTimeScan = class
+  TLocalTimeScan = class  // dl:ok high-response@57b1 -- REVIEWED 2026-12-20 v171 RULERES: one scan and its caches; the checks share the routine and field tables
   strict private
     FCtx: TV151FileCtx;
     FSrc: TBytes;
@@ -479,7 +475,7 @@ begin
   end;
 end;
 
-procedure TLocalTimeScan.CheckCall(const ANode: TTSNode);
+procedure TLocalTimeScan.CheckCall(const ANode: TTSNode);  // dl:ok too-many-exit-points@3a06 -- REVIEWED 2026-12-20 v171 RULERES: one guard clause per node shape the routine decides
 const
   UTC_FLAG = 1;
   DIFF_ARGS = 2;
