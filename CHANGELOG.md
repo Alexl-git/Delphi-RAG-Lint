@@ -3,7 +3,7 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
-## v2.0.0 -- {{DATE}}
+## v2.0.0 -- 2026-12-20
 
 **First stable release.** The command line and the MCP tools are the stable interface: from 2.0 a command, an option or a tool is not removed and does not change its meaning without a notice here; they only grow. Commands marked experimental can still change. The index file (`.sqlite`) is internal: its layout is described in `docs\INDEX-SCHEMA.md` but may change in any release, so ask through the command line or MCP instead of reading the tables. **Re-parse release:** every index is parsed again on its next run. The field repository moves to schema 12 (`drag-lint repo migrate` shows and applies it; the new table and column width are created when a repository is migrated).
 
@@ -37,7 +37,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `update-orm` repairs generated units that replace an owned list or stream by reference (a leak and possible double free in old units), reads a commented-out `uses` clause, and checks that code you wrote is preserved.
 
 ### Lint rules
-- {{RULES_TOTAL}} rules, {{RULES_ON}} on by default (1.70.0: 631 and 490).
+- 645 rules, 500 on by default (1.70.0: 631 and 490).
 - New security rules: `credential-in-url-or-header`, `credential-exposure` (taint category `secret`; FireDAC macro and line sinks in `taint-sinks.json`; CodeSite sinks), `alloc-size-from-data`, `world-access-dacl`, `named-pipe-default-security` (all ON); `decompress-without-limit`, `privileged-action-without-check` (OFF; the second reads an `authorization` block of the lint config). On an application project `credential-exposure` reported 1 finding (true); in this repository's own code `alloc-size-from-data` found 5 sites (5 true), `world-access-dacl` 2 of 2, `named-pipe-default-security` 2 of 2.
 - New SQL text rules, which read the SQL in your strings and in `.sql` files (`drag-lint lint <file.sql>` runs them on a script): `sql-insert-without-columns`, `sql-joined-without-space`, `sql-null-comparison` (ON); `sql-like-leading-wildcard` (OFF). Details: `docs\wiki\sql-text-rules.md`.
 - New: `field-object-overwritten` (ON; an owned field object, picture or stream replaced without freeing the old one), `guarded-variable-reassigned` and `local-time-as-instant` (OFF).

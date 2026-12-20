@@ -48,7 +48,7 @@ Guard: DLTester twin `DLT.V170bb.LspProxyMergeDiagnostics` case (n) (`tests\dlte
 
 Guards: `tests\autotest\run_lsp_proxy_*_guard.ps1`.
 
-### Which symbol the merged hover describes (1.71)
+### Which symbol the merged hover describes (2.0)
 
 DelphiLSP's hover starts with a link to the declaration. `--merge-hover` looks that file and line up in the index and
 appends the facts of the symbol with the name under the cursor that is declared or implemented there. Up to 1.70 the
