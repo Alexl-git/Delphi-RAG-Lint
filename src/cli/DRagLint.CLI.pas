@@ -23271,7 +23271,7 @@ begin
         { v12 (M1): the precise store-path string-equality built-in (in CheckTypeAware
           below) supersedes the broad .scm rule when a store is present -- drop the
           .scm findings so we don't double-report and so its type-blind FPs are gone. }
-        var ScanFid: Int64:= Store.FindFileIdByPath(PasPath); { 2.0 LINTSPEED: one lookup per file, every check below takes it }
+        var ScanFid: Int64:= if Store <> nil then Store.FindFileIdByPath(PasPath) else 0; { 2.0 LINTSPEED: one lookup per file, every check below takes it }
         GScanTgt := ScanList;               { B2 attribution -- see ScanAdd }
         GScanPrev:= TStopwatch.GetTimeStamp;
         var LintF: TArray<TLintFinding>;
@@ -23326,7 +23326,7 @@ begin
         if LintGateOpen(Nr, FlowKeep, ['global-form-variable']) then
           ScanAdd(14, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckGlobalFormVars           (PasPath));
         if LintGateOpen(Nr, FlowKeep, ['mutable-global-variable']) then
-          ScanAdd(15, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckMutableGlobalVars        (PasPath, Store, ScanFid));  // dl:ok magic-literal@71cd -- REVIEWED 2026-11-06: the scan-slot number and threshold default every sibling call on this list spells inline; this wave only added an argument
+          ScanAdd(15, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckMutableGlobalVars        (PasPath, Store, ScanFid));  // dl:ok magic-literal@896d -- REVIEWED 2026-11-06: the scan-slot number and threshold default every sibling call on this list spells inline; this wave only added an argument; REVIEWED 2026-12-20 v200 LINTSPEED: re-stamped, the line only takes the file id from ScanFid now
         if LintGateOpen(Nr, FlowKeep, ['separate-query-from-modifier']) then
           ScanAdd(16, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSeparateQueryFromModifier(PasPath)); { v0.83: CQS (OFF) }
         if LintGateOpen(Nr, FlowKeep, ['unsafe-shellexecute']) then
@@ -23343,9 +23343,9 @@ begin
         if LintGateOpen(Nr, FlowKeep, ['try-except-swallowed']) then
           ScanAdd(22, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSwallowedExcept(PasPath));
         if LintGateOpen(Nr, FlowKeep, ['dataset-open-without-close']) then
-          ScanAdd(23, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen    (PasPath, Store, ScanFid, LibStore));  // dl:ok magic-literal@7ba0, large-magic-number@7ba0 -- REVIEWED 2026-11-06: the scan-slot number and threshold default every sibling call on this list spells inline; this wave only added an argument
+          ScanAdd(23, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen    (PasPath, Store, ScanFid, LibStore));  // dl:ok magic-literal@7909, large-magic-number@7909 -- REVIEWED 2026-11-06: the scan-slot number and threshold default every sibling call on this list spells inline; this wave only added an argument; REVIEWED 2026-12-20 v200 LINTSPEED: re-stamped, the line only takes the file id from ScanFid now
         if LintGateOpen(Nr, FlowKeep, ['criticalsection-not-released']) then
-          ScanAdd(24, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection(PasPath, Store, ScanFid, LibStore));  // dl:ok magic-literal@5e91 -- the scan-slot number every sibling call on this list spells inline (146 int)
+          ScanAdd(24, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection(PasPath, Store, ScanFid, LibStore));  // dl:ok magic-literal@7b2c -- the scan-slot number every sibling call on this list spells inline (146 int); REVIEWED 2026-12-20 v200 LINTSPEED: re-stamped, the line only takes the file id from ScanFid now
         if LintGateOpen(Nr, FlowKeep, ['too-many-exit-points']) then
           ScanAdd(25, RoutineMetricFindings(PasPath, 'too-many-exit-points', Cfg));  // dl:ok magic-literal@0d24, large-magic-number@0d24 -- REVIEWED 2026-10-18 profiler scan-slot id of the ScanAdd table, not a quantity
         if LintGateOpen(Nr, FlowKeep, ['stat-gated-destructive']) then
@@ -23357,14 +23357,14 @@ begin
         if LintGateOpen(Nr, FlowKeep, ['virtual-method-in-constructor']) then
           ScanAdd(28, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckVirtualInConstructor(PasPath, Store, ScanFid)); { v12 (M1): cross-unit }
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_FLOW) then
-          ScanAdd(29, DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check(PasPath, Store, ScanFid, LibStore, FlowKeep)); { M2: flow checks, store-exact managed types, ownership via library store }  // dl:ok magic-literal@8ade, large-magic-number@8ade -- REVIEWED 2026-11-08 profiler scan-slot id of the ScanAdd table, not a quantity
+          ScanAdd(29, DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check(PasPath, Store, ScanFid, LibStore, FlowKeep)); { M2: flow checks, store-exact managed types, ownership via library store }  // dl:ok magic-literal@969d, large-magic-number@969d -- REVIEWED 2026-11-08 profiler scan-slot id of the ScanAdd table, not a quantity; REVIEWED 2026-12-20 v200 LINTSPEED: re-stamped, the line only takes the file id from ScanFid now
         { with-hides-outer-symbol: the SAME library store, and it is not
           optional here -- the owner's own case (Width/Height on a form)
           lives on TCustomForm, which no project index can resolve. }
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_WITH_HIDING) then
-          ScanAdd(30, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckWithHiding(PasPath, Store, LibStore, ScanFid));  // dl:ok magic-literal@4eaf -- REVIEWED 2026-12-03 INT-165: ScanAdd slot number: the fixed order of the per-file checks (LAZYQ list append), same as every sibling line
+          ScanAdd(30, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckWithHiding(PasPath, Store, LibStore, ScanFid));  // dl:ok magic-literal@b262 -- REVIEWED 2026-12-03 INT-165: ScanAdd slot number: the fixed order of the per-file checks (LAZYQ list append), same as every sibling line; REVIEWED 2026-12-20 v200 LINTSPEED: re-stamped, the line only takes the file id from ScanFid now
         if LintGateOpen(Nr, FlowKeep, ['enum-bare-read-scoped']) then { X4 }
-          ScanAdd(31, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckEnumBareReadScoped(PasPath, Store, ScanFid));  // dl:ok magic-literal@0fe1, large-magic-number@0fe1 -- profiler scan-slot id of the ScanAdd table, not a quantity
+          ScanAdd(31, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckEnumBareReadScoped(PasPath, Store, ScanFid));  // dl:ok magic-literal@0658, large-magic-number@0658 -- profiler scan-slot id of the ScanAdd table, not a quantity; REVIEWED 2026-12-20 v200 LINTSPEED: re-stamped, the line only takes the file id from ScanFid now
         if LintGateOpen(Nr, FlowKeep, [MISSING_USES_RULE]) then
           for F in TMissingUsesChecker.Check(PasPath, Store, ScanFid, [Store, LibStore], MissingMemo) do ScanList.Add(F);
         ScanMark(32);  // dl:ok magic-literal@605a -- REVIEWED 2026-11-09 PF2: profiler scan-slot id of the SCAN_NAMES table, not a quantity

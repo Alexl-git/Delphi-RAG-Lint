@@ -512,6 +512,7 @@ type
 
   { 2.0 LINTSPEED: one file's refs by position, shared by the readers of a run (TExprTypeReader.BeginRunMemo). }
   IRefMap = interface
+    ['{6E0B2F4A-9C1D-4E57-B3A8-2D7F51C0E964}']
     function Map: TDictionary<Int64, TRefFact>;
   end;
 

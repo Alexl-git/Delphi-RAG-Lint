@@ -878,8 +878,7 @@ end;
 
 class procedure TDocDrift.EndRunMemo;
 begin
-  GRaiseMemo.Free;
-  GRaiseMemo:= nil;
+  FreeAndNil(GRaiseMemo);
 end;
 
 { ACompute's answer to AKey, from the run memo when there is one. }

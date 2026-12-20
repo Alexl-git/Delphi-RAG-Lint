@@ -222,7 +222,7 @@ type
       FNeeds       : TArray<TPatternNeeds>;
       { 2.0 LINTSPEED: the .scm text, kept for TQueryBatch, which compiles several rules into one query. }
       FScmText     : string            ;
-      property OwnQuery: TTSQuery read FQuery;
+      property Query: TTSQuery read FQuery; { 2.0 LINTSPEED: the compiled query, for TQueryBatch }
       { Which of this rule's patterns AText allows; nil = none, the rule cannot report here. }
       function PossibleIn(const AText: TSourceTextIndex): TArray<Boolean>;
       { One match of FQuery: evaluates its predicates (APlan) and the sidecar's exemptions and appends the finding,
@@ -728,7 +728,7 @@ type
 /// callers must read as "may match any text".</returns>
 /// <remarks>Never claims a literal it cannot prove: look-arounds, back-references, inline flag groups and
 /// non-ASCII characters all answer nil.</remarks>
-function RegexNeedsOneOf(const APattern: string): TArray<string>;
+function RegexNeedsOneOf(const APattern: string): TArray<string>;  // dl:ok unused-public-symbol -- REVIEWED 2026-12-20 v200 LINTSPEED: public for its DLTester area (DLT.V171lintspeed.QueryFilter), outside the project index
 
 /// <summary>Per-rule .scm query cost, most expensive first.</summary>
 /// <returns>One entry per rule that ran; empty when DRAGLINT_PROFILE was unset.</returns>
@@ -1205,15 +1205,17 @@ const
   TEXT_GRAM_LEN  = 3;        { the sequence length the bitmap is keyed on, and the shortest usable literal }
   TEXT_GRAM_BITS = 1 shl 18; { 32 KB per file: a 2 MB unit holds a few ten thousand distinct sequences }
   BITS_PER_WORD  = 64;
-  GRAM_HASH      = 2654435761; { Knuth's multiplicative constant }
+  GRAM_HASH      = 2_654_435_761; { Knuth's multiplicative constant }
   GRAM_SHIFT     = 14;
   ASCII_LOWER_BIT = $20;
+  BYTE_BITS      = 8;  { the second and third byte of a gram sit above the first }
+  ASCII_MAX      = $7F;
 
 { The bitmap slot of three text bytes. }
 function GramSlot(A, B, C: Byte): Cardinal; inline;
 begin
   { 64-bit product, so no overflow check can fire; the modulus keeps 18 well-mixed bits }
-  Result:= Cardinal((UInt64(Cardinal(A) or (Cardinal(B) shl 8) or (Cardinal(C) shl 16)) * GRAM_HASH shr GRAM_SHIFT) mod TEXT_GRAM_BITS);
+  Result:= Cardinal((UInt64(Cardinal(A) or (Cardinal(B) shl BYTE_BITS) or (Cardinal(C) shl (2 * BYTE_BITS))) * GRAM_HASH shr GRAM_SHIFT) mod TEXT_GRAM_BITS);
 end;
 
 constructor TSourceTextIndex.Create(const ASource: TBytes);
@@ -1227,7 +1229,7 @@ begin
   for var I: Integer:= 0 to High(ASource) do
   begin
     var B: Byte:= ASource[I];
-    if (B >= Ord('A')) and (B <= Ord('Z')) then B:= B or ASCII_LOWER_BIT;
+    if B in [Ord('A')..Ord('Z')] then B:= B or ASCII_LOWER_BIT;
     Lowered^:= B;
     Inc(Lowered);
     var Slot: Cardinal:= GramSlot(B1, B2, B); { the first two windows hold zero bytes and only set a spare bit }
@@ -1244,7 +1246,8 @@ begin
     var Slot: Cardinal:= GramSlot(Ord(ALiteral[I - 2]), Ord(ALiteral[I - 1]), Ord(ALiteral[I]));
     if FGrams[Slot div BITS_PER_WORD] and (UInt64(1) shl (Slot mod BITS_PER_WORD)) = 0 then Exit(False);
   end;
-  Result:= Pos(RawByteString(ALiteral), FText) > 0;
+  { ALiteral is ASCII (PatternNeeds keeps no other), so the narrowing loses nothing; RawByteString has no Contains }
+  Result:= Pos(RawByteString(ALiteral), FText) > 0;  // dl:ok lossy-cast, pos-for-contains -- REVIEWED 2026-12-20 v200 LINTSPEED: ASCII-only literal; byte search over the lowered file bytes
 end;
 
 { 2.0 LINTSPEED: reads a predicate regex just far enough to say which literals a matching text must hold.
@@ -1330,7 +1333,7 @@ var
 
   procedure TakeLiteral(C: Char);
   begin
-    if Ord(C) > $7F then Failed:= True;
+    if Ord(C) > ASCII_MAX then Failed:= True;
     Inc(FPos);
     var Had: Boolean;
     var Optional: Boolean:= SkipQuantifier(Had);
@@ -1342,7 +1345,7 @@ begin
   Best:= nil;
   BestLen:= 0;
   Lit:= '';
-  while not (Failed or AtEnd) and not CharInSet(FPat[FPos], ['|', ')']) do
+  while not (Failed or AtEnd) and not CharInSet(FPat[FPos], ['|', ')']) do  // dl:ok loop-control-flag -- REVIEWED 2026-12-20 v200 LINTSPEED: Failed is set three levels down (nested readers); the loop must stop wherever it was set
   begin
     var Had: Boolean;
     case FPat[FPos] of
@@ -1445,7 +1448,7 @@ var
     begin
       if Length(S) < TEXT_GRAM_LEN then Exit;
       for var C: Char in S do
-        if Ord(C) > $7F then Exit;
+        if Ord(C) > ASCII_MAX then Exit;
     end;
     Result:= Result + [ASet];
   end;
@@ -3137,7 +3140,7 @@ begin
         Pred.Negated:= Pred.Args[0].StringValue = 'not-match?';
         Pred.IsRegex:= Pred.Negated or (Pred.Args[0].StringValue = 'match?');
       end;
-      FPatterns[APattern]:= FPatterns[APattern] + [Pred];
+      FPatterns[APattern]:= FPatterns[APattern] + [Pred];  // dl:ok index-possibly-out-of-range -- REVIEWED 2026-12-20 v200 LINTSPEED: FPatterns and FDecoded have PatternCount entries and APattern / pattern_index come from that query
       Pred:= Default(TPlannedPredicate);
     end
     else
@@ -3166,7 +3169,7 @@ end;
 
 function TPredicatePlan.Passes(const AMatch: TTSQueryMatch; const ASource: TBytes; ACache: TDeclScopeCache): Boolean;
 begin
-  var P: Integer:= AMatch.pattern_index;
+  var P: Integer:= AMatch.pattern_index;  // dl:ok index-possibly-out-of-range -- REVIEWED 2026-12-20 v200 LINTSPEED: FPatterns and FDecoded have PatternCount entries and APattern / pattern_index come from that query
   if not FDecoded[P] then Decode(P);
   for var I: Integer:= 0 to High(FPatterns[P]) do
     if FPatterns[P][I].IsRegex then
@@ -3188,7 +3191,7 @@ begin
   if not Any then Result:= nil;
 end;
 
-procedure TQueryRule.TakeMatch(const AMatch: TTSQueryMatch; APlan, ADecls: TObject; const ASource, AColSource: TBytes;
+procedure TQueryRule.TakeMatch(const AMatch: TTSQueryMatch; APlan, ADecls: TObject; const ASource, AColSource: TBytes;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-20 v200 LINTSPEED: the loop body of Run moved out unchanged; each Exit was a Continue, one per exemption
   const AFilePath: string; AFound: TList<TLintFinding>);
 var
   Captures   : TTSQueryCaptureArray;
@@ -3302,7 +3305,7 @@ begin
     if R.CompileState = qcsReady then
     begin
       FRules:= FRules + [R];
-      FPlans:= FPlans + [TPredicatePlan.Create(R.OwnQuery)];
+      FPlans:= FPlans + [TPredicatePlan.Create(R.Query)];
     end;
   SetLength(FGroups, BATCH_GROUPS);
   TParallel.For(0, BATCH_GROUPS - 1,
@@ -3329,11 +3332,11 @@ begin
   var Text: TStringBuilder:= TStringBuilder.Create;
   var Merged: TTSQuery:= nil;
   try
-    var R: Integer:= AFirst;
+    var R: Integer:= AFirst;  // dl:ok index-possibly-out-of-range -- REVIEWED 2026-12-20 v200 LINTSPEED: R walks AFirst, AFirst + AStep .. while R <= High(FRules)
     while R <= High(FRules) do
     begin
       Text.Append(FRules[R].FScmText).Append(sLineBreak); { a file may end in a comment }
-      for var P: Integer:= 0 to Integer(FRules[R].OwnQuery.PatternCount) - 1 do
+      for var P: Integer:= 0 to Integer(FRules[R].Query.PatternCount) - 1 do
       begin
         AGroup.RuleOf := AGroup.RuleOf + [R];
         AGroup.LocalOf:= AGroup.LocalOf + [P];
@@ -3346,7 +3349,7 @@ begin
     ErrType:= Default(TTSQueryError);
     Merged:= TTSQuery.Create(ALanguage, Text.ToString, ErrOff, ErrType);
     if (Merged.Query = nil) or (Integer(Merged.PatternCount) <> Length(AGroup.RuleOf)) then Exit;
-    R:= AFirst;
+    R:= AFirst;  // dl:ok index-possibly-out-of-range -- REVIEWED 2026-12-20 v200 LINTSPEED: R walks AFirst, AFirst + AStep .. while R <= High(FRules)
     while R <= High(FRules) do
     begin
       var Ids: TArray<Integer>;
@@ -3354,8 +3357,8 @@ begin
       for var C: Integer:= 0 to High(Ids) do
       begin
         Ids[C]:= -1;
-        for var Own: Integer:= 0 to Integer(FRules[R].OwnQuery.CaptureCount) - 1 do
-          if FRules[R].OwnQuery.CaptureNameForID(Own) = Merged.CaptureNameForID(C) then Ids[C]:= Own;
+        for var Own: Integer:= 0 to Integer(FRules[R].Query.CaptureCount) - 1 do
+          if FRules[R].Query.CaptureNameForID(Own) = Merged.CaptureNameForID(C) then Ids[C]:= Own;
       end;
       AGroup.CapOf:= AGroup.CapOf + [Ids];
       Ids:= nil;
@@ -3399,7 +3402,7 @@ begin
     RuleNo[A]:= -1;
     for var Step: Integer:= 0 to High(FRules) do
     begin
-      var R: Integer:= (Next + Step) mod Length(FRules);
+      var R: Integer:= (Next + Step) mod Length(FRules);  // dl:ok index-possibly-out-of-range -- REVIEWED 2026-12-20 v200 LINTSPEED: mod Length(FRules)
       if FRules[R] <> AActive[A] then Continue;
       RuleNo[A]:= R;
       Next:= R + 1;
@@ -3423,7 +3426,7 @@ begin
       while Cursor.NextMatch(Match) do
       begin
         var P: Integer:= Match.pattern_index;
-        var R: Integer:= FGroups[G].RuleOf[P];
+        var R: Integer:= FGroups[G].RuleOf[P];  // dl:ok index-possibly-out-of-range -- REVIEWED 2026-12-20 v200 LINTSPEED: RuleOf holds indexes of FRules only (BuildGroup)
         var Own: Integer:= FGroups[G].LocalOf[P];
         if (Possible[R] = nil) or not Possible[R][Own] then Continue;
         var T0: Int64:= if Profiled then TStopwatch.GetTimeStamp else 0;
