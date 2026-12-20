@@ -1504,3 +1504,5 @@ autotest__run_cyclefix_part_all	cee9974cd	PASS	PASS	exe
 autotest__run_cyclefix_initorder_proof_dcc	cee9974cd	PASS	PASS	exe
 autotest__run_ask_no_graphviz	16c4aa9cd	PASS	PASS	exe
 autotest__run_v152_VSTOAST	2ce0cecf2	PASS	PASS	exe
+autotest__run_v156_BKZ	a8fb771ff	PASS	PASS	exe
+autotest__run_v156_UIP	a8fb771ff	PASS	PASS	exe

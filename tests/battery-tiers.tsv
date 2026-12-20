@@ -311,7 +311,6 @@ tests/autotest/run_v154_SQL.ps1	release	default: fast (13.4 s)	13.4
 tests/autotest/run_v155_GRIDCOL.ps1	release	default: fast (8.6 s)	8.6
 tests/autotest/run_v155_XTABLE.ps1	weekly	rule slow: 50.5 s >= 20 s	50.5
 tests/autotest/run_v156_ANCDFM.ps1	release	default: fast (2.8 s)	2.8
-tests/autotest/run_v156_BKZ.ps1	release	default: fast (4.9 s)	4.9
 tests/autotest/run_v156_CONI.ps1	weekly	rule slow: 27.7 s >= 20 s	27.7
 tests/autotest/run_v156_GCPM.ps1	release	default: fast (11.8 s)	11.8
 tests/autotest/run_v156_GCPP.ps1	release	default: fast (6.8 s)	6.8
@@ -322,7 +321,6 @@ tests/autotest/run_v156_LIN1.ps1	release	default: fast (4.1 s)	4.1
 tests/autotest/run_v156_SBOM2.ps1	release	default: fast (5.1 s)	5.1
 tests/autotest/run_v156_THRS_lock_sites.ps1	release	default: fast (9.0 s)	9.0
 tests/autotest/run_v156_UIM.ps1	release	default: fast (3.4 s)	3.4
-tests/autotest/run_v156_UIP.ps1	release	default: fast (1.6 s)	1.6
 tests/autotest/run_v156_USESFIX.ps1	release	default: fast (18.4 s)	18.4
 tests/autotest/run_v156_w2frame_guard.ps1	release	default: fast (16.7 s)	16.7
 tests/autotest/run_v158_RC_fresh_hold.ps1	release	default: fast (8.5 s)	8.5
