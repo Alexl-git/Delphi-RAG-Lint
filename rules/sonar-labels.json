@@ -438,6 +438,7 @@
   "redundant-not-not": {"type": "reliability"},
   "redundant-parentheses": {"type": "reliability"},
   "referenced-never-set": {"type": "reliability"},
+  "regex-created-in-loop": {"type": "maintainability"},
   "regex-redos-literal": {"type": "security", "owasp": ["A05:2021"]},
   "registry-hklm-write": {"type": "reliability"},
   "repeated-else-if-condition": {"type": "reliability"},

@@ -438,6 +438,7 @@
   "redundant-not-not": {"cwe": ["CWE-1041"]},
   "redundant-parentheses": {"cwe": ["CWE-1041"], "weak": ["CWE-1041"]},
   "referenced-never-set": {"cwe": ["CWE-457"], "weak": ["CWE-457"]},
+  "regex-created-in-loop": {},
   "regex-redos-literal": {"cwe": ["CWE-1333"]},
   "registry-hklm-write": {},
   "repeated-else-if-condition": {"cwe": ["CWE-561"]},

@@ -262,6 +262,7 @@ uses
   DRagLint.V169.Sonar4 in '..\lint\v169\DRagLint.V169.Sonar4.pas',
   DRagLint.V210.Ast in '..\lint\v210\DRagLint.V210.Ast.pas',
   DRagLint.V210.RootDelete in '..\lint\v210\DRagLint.V210.RootDelete.pas',
+  DRagLint.V210.RegexInLoop in '..\lint\v210\DRagLint.V210.RegexInLoop.pas',
   DRagLint.V165.Sonar2 in '..\lint\v165\DRagLint.V165.Sonar2.pas',
   DRagLint.V166.R4 in '..\lint\v166\DRagLint.V166.R4.pas',
   DRagLint.V165.DivZeroFlow in '..\lint\v165\DRagLint.V165.DivZeroFlow.pas',

@@ -273,6 +273,7 @@ uses
   , DRagLint.V169.AliasRules
   , DRagLint.V169.Sonar4
   , DRagLint.V210.RootDelete
+  , DRagLint.V210.RegexInLoop
   ;
 
 type
@@ -447,7 +448,8 @@ begin
     // v169 lane SONAR-4 (1.69): secret-in-config-file (SQ-4), sent-not-handled (G-71, lint-all --counterpart-db).
     Lane('SONAR4',   TV169Sonar4Rules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV169Sonar4Rules.CheckProject),
     // 2.1: one rule per lane, each in DRagLint.V210.*; per-file checks only.
-    Lane('ROOTDEL', TV210RootDelete.Catalog, TV210RootDelete.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck)];
+    Lane('ROOTDEL', TV210RootDelete.Catalog, TV210RootDelete.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
+    Lane('REGEXLOOP', TV210RegexInLoop.Catalog, TV210RegexInLoop.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck)];
 end;
 
 procedure BuildDecls;
