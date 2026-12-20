@@ -490,7 +490,7 @@ begin
 end;
 
 { Reads AFile's ALine (1-based) and returns the identifier the finding at [AStartCol, AEndCol) names:
-  AStartCol is the checker's tree-sitter BYTE column, AEndCol - AStartCol the name's length in
+  AStartCol is the finding's CHARACTER column, AEndCol - AStartCol the name's length in
   characters (DRagLint.Diagnostics.NamingChecks.EmitAt). Empty string on any out-of-range condition. }
 function ReadIdentifierAt(const AFile: string; ALine, AStartCol, AEndCol: Integer): string;
 var
@@ -605,7 +605,7 @@ var
   begin Result:= Integer(N.StartPoint.Row) + 1; end;
 
   function NColOf(const N: TTSNode): Integer;
-  begin Result:= Integer(N.StartPoint.Column) + 1; end;
+  begin Result:= TAstParseCache.CharCol(AFile, N.StartPoint); end;
 
   { Find the identifier node at (ALine,ACol). Returns null node if none. }
   function FindIdentAt(const N: TTSNode): TTSNode;
@@ -738,7 +738,7 @@ var
   begin
     Result:= Default(TTSNode);
     if N.IsNull or (Integer(N.StartPoint.Row) + 1 > ALine) or (Integer(N.EndPoint.Row) + 1 < ALine) then Exit;
-    if (N.NodeType = 'identifier') and (Integer(N.StartPoint.Column) + 1 = ACol) then Exit(N);
+    if (N.NodeType = 'identifier') and (Integer(N.StartPoint.Row) + 1 = ALine) and (TAstParseCache.CharCol(AFile, N.StartPoint) = ACol) then Exit(N);
     for var I:= 0 to N.NamedChildCount - 1 do
     begin
       Result:= FindIdent(N.NamedChild(I));
@@ -1121,15 +1121,15 @@ var
   end;
 
   { The parameter identifier: on ALine, named AName; the one at ACol when
-    several share the line (byte or character column -- equal on ASCII). }
+    several share the line (ACol is the finding's character column). }
   function FindParam(const pNode: TTSNode; var ABest: TTSNode): Boolean;
   begin
     Result:= False;
     if pNode.IsNull or (Integer(pNode.StartPoint.Row) + 1 > ALine) then Exit;
     if (pNode.NodeType = 'identifier') and (Integer(pNode.StartPoint.Row) + 1 = ALine) and SameText(NStr(pNode), AName) then
     begin
-      if ABest.IsNull or (Integer(pNode.StartPoint.Column) + 1 = ACol) then ABest:= pNode;
-      Result:= Integer(pNode.StartPoint.Column) + 1 = ACol;
+      Result:= TAstParseCache.CharCol(AFile, pNode.StartPoint) = ACol;
+      if ABest.IsNull or Result then ABest:= pNode;
     end;
     for var I:= 0 to pNode.NamedChildCount - 1 do
       if (not Result) and FindParam(pNode.NamedChild(I), ABest) then Result:= True;
@@ -1269,7 +1269,7 @@ var
     Result:= False;
     if pNode.IsNull or (Integer(pNode.StartPoint.Row) + 1 > ALine) then Exit;
     if (pNode.NodeType = 'identifier') and (Integer(pNode.StartPoint.Row) + 1 = ALine)
-      and (Integer(pNode.StartPoint.Column) + 1 = ACol) and SameText(NStr(pNode), AName) then
+      and (TAstParseCache.CharCol(AFile, pNode.StartPoint) = ACol) and SameText(NStr(pNode), AName) then
     begin
       ABest:= pNode;
       Exit(True);
@@ -1333,7 +1333,7 @@ begin
       if (not Cls.IsNull) and ImplFor(PF.Tree.RootNode, NStr(Cls.ChildByField('name')), NStr(Routine.ChildByField('name')), Impl) then
       begin
         AImplLine:= Integer(Impl.StartPoint.Row) + 1;
-        AImplCol := Integer(Impl.StartPoint.Column) + 1;
+        AImplCol := TAstParseCache.CharCol(AFile, Impl.StartPoint);
         Result:= True;
       end;
     end;
@@ -1461,8 +1461,6 @@ var
   F         : TLintFinding;
   RenLine   : Integer; { where BuildLocal binds: the finding, or its implementation header's parameter }
   RenCol    : Integer;
-  ProveCol  : Integer;
-  Redirected: Boolean;
   FindLn    : string;
   FindCol   : Integer; { the finding's start as a CHARACTER column of the decoded line (1.52 COLS) }
   FindEndCol: Integer;
@@ -1493,20 +1491,18 @@ begin
       Exit;
     end;
   end;
-  { 1.52 COLS: the finding carries the checker's tree-sitter BYTE column; the edits, the span guard and the
-    applier count characters. BuildLocal (tree-based) keeps the byte column. }
+  { The finding, the edits, the span guard and the applier all count characters. }
   if not FindingLine(F.FilePath, F.StartLine, F.StartCol, FindLn, FindCol) then FindCol:= F.StartCol;
   FindEndCol:= FindCol + (F.EndCol - F.StartCol);
   RenLine:= F.StartLine;
   RenCol := F.StartCol;
-  Redirected:= SameText(F.RuleId, 'param-name-prefix') and ParamImplHeaderPos(F.FilePath, F.StartLine, F.StartCol, ATarget.OldName, RenLine, RenCol);
-  ProveCol:= if Redirected then RenCol else FindCol;
+  if SameText(F.RuleId, 'param-name-prefix') then ParamImplHeaderPos(F.FilePath, F.StartLine, F.StartCol, ATarget.OldName, RenLine, RenCol);
 
   Edits:= TList<TTextEdit>.Create;
   Cache:= TDictionary<string, TStringList>.Create;
   try
     if ATarget.Scope = nsLocal then
-      EmitRenameEdits(TRenameRefactoring.BuildLocal(F.FilePath, RenLine, RenCol, ANewName),
+      EmitRenameEdits(TRenameRefactoring.BuildLocal(F.FilePath, RenLine, RenCol, ANewName, rcCharacter),
         F.StartLine, FindCol, FindEndCol, ATarget.OldName)
     else if SameText(F.RuleId, 'property-accessor-name') then
     begin
@@ -1550,7 +1546,7 @@ begin
       proof or not at all: the proof's columns are the identifier tokens', so no finding span overrides them. }
     if (ASkipped = 0) and (Edits.Count > 0) and not SameText(ATarget.OldName, ANewName) then
     begin
-      var Proof: TRenameProof:= if ATarget.Scope = nsLocal then ProveLocalRename(AStore, F.FilePath, RenLine, ProveCol, ANewName)
+      var Proof: TRenameProof:= if ATarget.Scope = nsLocal then ProveLocalRename(AStore, F.FilePath, RenLine, RenCol, ANewName, rcCharacter)
                                 else ProveRename(AStore, ALibraries, ATarget.QName, ANewName);
       Edits.Clear;
       if Length(Proof.Refusals) > 0 then

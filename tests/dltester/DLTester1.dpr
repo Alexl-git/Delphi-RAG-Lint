@@ -340,7 +340,8 @@ uses
   DLT.Area.V171reparsea in 'areas\v171reparsea\DLT.Area.V171reparsea.pas',
   DLT.Area.V171ruleson in 'areas\v171ruleson\DLT.Area.V171ruleson.pas',
   DLT.Area.V171usagesw in 'areas\v171usagesw\DLT.Area.V171usagesw.pas',
-  DLT.Area.V171fpsweepa in 'areas\v171fpsweepa\DLT.Area.V171fpsweepa.pas';
+  DLT.Area.V171fpsweepa in 'areas\v171fpsweepa\DLT.Area.V171fpsweepa.pas',
+  DLT.Area.V171renlsp in 'areas\v171renlsp\DLT.Area.V171renlsp.pas';
 
 const
   EXIT_FAILED = 1;

@@ -24528,7 +24528,7 @@ begin
         LocalStore:= OpenReadOnlyStore(AArgs.DbPath, LOk);
         if not LOk then Exit(2);
       end;
-      Proof:= ProveLocalRename(LocalStore, AArgs.InFile, AArgs.RefLine, AArgs.RefCol, AArgs.RenameTo);
+      Proof:= ProveLocalRename(LocalStore, AArgs.InFile, AArgs.RefLine, AArgs.RefCol, AArgs.RenameTo, rcEither);
       if not Proof.Found then
       begin
         Writeln('No edits computed.');
