@@ -1,6 +1,6 @@
 # Using drag-lint with your AI agent (CLI + MCP)
 
-> **Under active development.** Windows-only, RAD Studio 13 / Delphi 13 focus.
+> Windows-only, RAD Studio 13 / Delphi 13 focus.
 > Feedback shapes it ? see warnings at the bottom. Suggestions welcome:
 > https://github.com/Alexl-git/Delphi-RAG-Lint/issues
 
@@ -1231,6 +1231,7 @@ have a `cli` surface). Do not edit it by hand; edit the entry and regenerate.
 | `lint` | [Remove redundant casts (compile-gated)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/redundant-cast-fix) | Removes hard casts whose operand already has exactly the target type, proved from the index's static types and written through the compile gate |  |
 | `lint` | [Smell rules: replace temp with query, primitive obsession, derived variable](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/smell-rules-g60-and-halstead) | Three refactoring smells as per-file lint rules, OFF by default: temp to query, primitive signatures, derived fields (G-60) |  |
 | `lint` | [Lint rule: SQL built with Format (sql-injection-format)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/sonar-security-rules) | Security rule, ON: a Format(..) string whose %s lands in a value position of SQL text; identifier positions are not reported |  |
+| `lint` | [Lint rules on SQL text: NULL, INSERT, joined words, LIKE wildcard](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/sql-text-rules) | Finds = NULL and NULL in NOT IN, INSERT without a column list, SQL strings joined with no blank and (OFF) LIKE '%x', in Pascal strings, forms and .sql files |  |
 | `lint` | [Target compiler (--target-compiler)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/target-compiler) | Names the Delphi the code is for: lint drops advice needing a newer compiler; index parses `VER<N>0` / `CompilerVersion` branches for it |  |
 | `lint` | [type-name-prefix: expected letter from the ancestor chain](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Type-Name-Prefix-Origin) | type-name-prefix picks E or T from the ancestor chain (project, then library index); untraceable ancestors are an index gap; autofix uses the finding's letter |  |
 | `lint` | [type-name-prefix: expected letter from the ancestor chain](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Type-Name-Prefix-Origin) | type-name-prefix picks E or T from the ancestor chain (project, then library index); untraceable ancestors are an index gap; autofix uses the finding's letter |  |
@@ -1822,8 +1823,11 @@ either miss rules or fail a build on the wrong threshold:
 
 ## 5. Warnings (please read)
 
-- **Under active development.** Commands, flags and the index format can change between
-  versions (CHANGELOG.md lists each change). Try it on your own code before you rely on it unattended.
+- **Stability.** The command line and the MCP tools are the supported interface, and they only
+  grow: a command, an option or a tool is not removed, and does not change its meaning, without
+  notice in CHANGELOG.md. Commands marked experimental can still change. The index file is an
+  internal format: documented (docs\INDEX-SCHEMA.md), but it may change between versions, so do
+  not read the file directly. A query for the `sql` command may need a change after an update.
 - **Windows only.** Built for RAD Studio 13 / Delphi 13; the grammar targets
   modern Delphi (also parses DFM and Firebird SQL).
 - **Paths are absolute.** The index stores absolute file paths; jump-to-source

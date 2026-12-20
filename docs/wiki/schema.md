@@ -3,6 +3,8 @@
 Prints the live schema of an index database: schema_version, every table
 and column, and row counts. Reach for it when you need to know exactly what
 an index DB contains before querying it, or to check its schema_version.
+The index is an internal format: it may change between versions, so do not read the
+file directly; query it with [sql](sql).
 
 ## Running it from the CLI
 

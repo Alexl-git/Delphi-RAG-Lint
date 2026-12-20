@@ -371,7 +371,11 @@ uses
   DLT.Area.V172fprint in 'areas\v172fprint\DLT.Area.V172fprint.pas',
   DLT.Area.V210importcov in 'areas\v210importcov\DLT.Area.V210importcov.pas',
   DLT.Area.V210medsec in 'areas\v210medsec\DLT.Area.V210medsec.pas',
-  DLT.Area.V210medbug1 in 'areas\v210medbug1\DLT.Area.V210medbug1.pas';
+  DLT.Area.V210medbug1 in 'areas\v210medbug1\DLT.Area.V210medbug1.pas',
+  DLT.Area.V200rulesql in 'areas\v200rulesql\DLT.Area.V200rulesql.pas',
+  DLT.Area.V171updateorm in 'areas\v171updateorm\DLT.Area.V171updateorm.pas',
+  DLT.Area.V200schemadoc in 'areas\v200schemadoc\DLT.Area.V200schemadoc.pas',
+  DLT.Area.V171renelem in 'areas\v171renelem\DLT.Area.V171renelem.pas';
 
 const
   EXIT_FAILED = 1;

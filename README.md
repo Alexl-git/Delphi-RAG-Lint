@@ -2,7 +2,7 @@
 
 > **As of 2026-11-16 this GitHub page is no longer kept up to date, except for Releases, bug reports (Issues), pull requests and the Discussions forum. Current documentation, instructions and articles are at [www.delphi-rag-lint.com](https://www.delphi-rag-lint.com).**
 
-[![Release](https://img.shields.io/github/v/release/Alexl-git/Delphi-RAG-Lint?include_prereleases)](https://github.com/Alexl-git/Delphi-RAG-Lint/releases)
+[![Release](https://img.shields.io/github/v/release/Alexl-git/Delphi-RAG-Lint)](https://github.com/Alexl-git/Delphi-RAG-Lint/releases)
 [![License](https://img.shields.io/github/license/Alexl-git/Delphi-RAG-Lint)](LICENSE)
 [![Website](https://img.shields.io/static/v1?label=website&message=delphi-rag-lint.com&color=blue)](https://www.delphi-rag-lint.com)
 
@@ -10,15 +10,12 @@
 > [help](https://www.delphi-rag-lint.com/help/), [articles](https://www.delphi-rag-lint.com/articles/) and
 > [downloads](https://www.delphi-rag-lint.com/downloads/). This README can lag behind it.
 
-> **Under active development, released often.** Commands, flags, rules and the
-> index format can still change between versions; [CHANGELOG.md](CHANGELOG.md)
-> lists each change. Try it on your own code before you rely on it unattended,
-> and keep your sources in version control before you run a command that writes
-> to them. **Feedback and suggestions are very welcome** -- please open an
+> Keep your sources in version control before you run a command that writes to
+> them. **Feedback and suggestions are very welcome** -- please open an
 > [Issue](https://github.com/Alexl-git/Delphi-RAG-Lint/issues) with ideas, bugs,
 > or "I wish it could...".
 
-A Delphi code index + linter + refactorer (current release 1.70.0-alpha: 644 lint rules, 499 on by default, 161 auto-fixable) that AI assistants and the IDE query instead of grepping.
+A Delphi code index + linter + refactorer (631 lint rules, 491 on by default, 161 auto-fixable) that AI assistants and the IDE query instead of grepping.
 Pure Object Pascal at runtime -- no Python, Node, or Rust. No cloud AI.
 
 **Use it as:** CLI tool &middot; LSP server (Zed / VS Code) &middot; MCP server (Claude / Cursor) &middot; RAD Studio 13 plugin.
@@ -32,6 +29,19 @@ Pure Object Pascal at runtime -- no Python, Node, or Rust. No cloud AI.
 > release** and an **upcoming roadmap** of everything currently planned.
 > [Features](docs/wiki/Features.md) (generated from the feature registry), and Word, [`docs/drag-lint-features-2026-09-16.docx`](docs/drag-lint-features-2026-09-16.docx).
 > Every count in it is read from the shipping build, not from the previous edition.
+
+## Stability
+
+The command line and the MCP tools are the supported interface, and they only grow:
+a command, an option or a tool is not removed, and does not change its meaning,
+without notice in [CHANGELOG.md](CHANGELOG.md). Commands marked experimental can
+still change.
+
+The index file is an internal format. It is documented
+([docs/INDEX-SCHEMA.md](docs/INDEX-SCHEMA.md)), but it may change between versions, so
+do not read the file directly: ask through the command line or MCP.
+
+---
 
 Built on [`tree-sitter-delphi13`](https://github.com/Alexl-git/tree-sitter-delphi13)
 (sibling project) and a vendored Pascal binding for libtree-sitter.
@@ -790,16 +800,17 @@ rule language: [docs/converter/convrules-dsl.md](docs/converter/convrules-dsl.md
 
 ### Consuming the index from another tool
 
-The SQLite index is documented for external consumers in
-[docs/INDEX-SCHEMA.md](docs/INDEX-SCHEMA.md) -- every table, the
-project-vs-external boundary, and the stability contract. Introspect any index
-live with:
+Use the commands (most have `--json`) or the MCP tools; do not open the index file
+yourself ([Stability](#stability)). [docs/INDEX-SCHEMA.md](docs/INDEX-SCHEMA.md)
+describes every table and the project-vs-external boundary. To see the layout of one
+index:
 
 ```
 drag-lint schema --db myapp.sqlite --format json        # schema_version + tables + columns + row counts
 ```
 
-When no verb answers the question you actually have, query the index directly.
+When no verb answers the question you actually have, use the `sql` command. The query
+names tables and columns of the internal format, so it may need a change after an update.
 `sql` is read-only by construction -- an sqlite3 authorizer refuses ATTACH,
 PRAGMA, DDL and every write, a row cap (default 200; `--limit 0` = none; `--output <file>` without `--limit` writes every row; `--json` reports `truncated`, `total_rows` and `row_limit`) and a wall-clock cap bound the answer,
 and exactly one statement is allowed:
@@ -955,7 +966,7 @@ be written and writes nothing. This verb replaces `Register-DragLintProtocol.ps1
 |---|---:|---|
 | [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 21 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
 | [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 41 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
-| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 128 (+ 644 rules, 161 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
+| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 126 (+ 637 rules, 161 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
 | [Documentation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation) | 14 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation) |
 | [Refactoring and code generation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#refactoring-and-code-generation) | 25 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#refactoring-and-code-generation) |
 | [Component conversion](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#component-conversion) | 26 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#component-conversion) |
@@ -1451,8 +1462,8 @@ CLI-only verbs).
 ### Lint rule pack (644 rules)
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
-external `.scm`). As of v2.1.0: **644 rules across 22 categories -- 491
-built-in and 153 external `.scm`, 499 enabled by default, and 161 with an
+external `.scm`). Today: **631 rules across 22 categories -- 481
+built-in and 150 external `.scm`, 491 enabled by default, and 161 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 
 | Rule id | Severity | Description |
@@ -1751,8 +1762,8 @@ for the IDE tests as part of our test battery. It is not included in this reposi
 
 ## Version history
 
-See [CHANGELOG.md](CHANGELOG.md) for the detailed history. The current release is
-**v1.69.1-alpha**; development continues daily.
+See [CHANGELOG.md](CHANGELOG.md) for the detailed history and
+[Releases](https://github.com/Alexl-git/Delphi-RAG-Lint/releases) for the current release.
 
 ---
 
