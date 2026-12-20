@@ -1,7 +1,7 @@
 # Changelog
 
-All notable changes to Delphi-RAG-Lint. Commands, flags and the index format can
-change between versions: read the sections between your version and the new one.
+All notable changes to Delphi-RAG-Lint. When you update, read the sections between
+your version and the new one. What stays stable: "Stability" in README.md.
 Most releases before 2.0 carry an `-alpha` suffix.
 
 ## v2.0.0 -- unreleased
