@@ -58,7 +58,7 @@ uses
   Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, System.IOUtils,
   System.NetEncoding, System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs, System.Math, Data.DB,
   FireDAC.Comp.Client, FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.Stan.Option, FireDAC.DApt, TreeSitter,
-  DRagLint.Storage.SQLite, DRagLint.Sql.Guarded;
+  DRagLint.Storage.SQLite, DRagLint.Storage.IndexAge, DRagLint.Sql.Guarded;
 
 const
   JSON_INDENT     = 2;      { the indentation of the whole JSON answer }
@@ -404,7 +404,9 @@ begin
             begin
               TimedOut:= Guard.TimedOut;
               Refused := Guard.Denied or TimedOut;
-              Failure:= if Refused then Guard.Explain else E.Message;
+              Failure:= if Refused then Guard.Explain
+                        else if E is EIndexTooOld then EIndexTooOld(E).SqlError + ' -- ' + E.Message { the caller's own SQL: name the table too }
+                        else E.Message;
             end;
           end; // try
         finally

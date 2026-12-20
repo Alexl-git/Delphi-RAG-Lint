@@ -1050,7 +1050,7 @@ end;
 
 function SchemaUnreadableReason(AFound: Integer): string;
 begin
-  Result:= Format('index schema v%d is older than this engine reads (v%d..v%d); re-index it',
+  Result:= Format('index schema v%d is older than this engine reads (v%d..v%d); re-index it with: drag-lint index --project <file.dproj> --db <db>',
     [AFound, SCHEMA_READ_MIN, SCHEMA_VERSION]);
 end;
 

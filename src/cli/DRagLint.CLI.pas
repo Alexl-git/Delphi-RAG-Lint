@@ -169,6 +169,7 @@ uses
   , DRagLint.Analysis.LintTree
   , DRagLint.Analysis.PurityStage { Purity v2: TPurityStage.Run after the `calls` stage at every index site }
   , DRagLint.Storage.SQLite
+  , DRagLint.Storage.IndexAge { EIndexTooOld: the sentence for an index of an older version }
   , DRagLint.Storage.Schema { 150 SC: IsSchemaReadable / SchemaUnreadableReason -- the schema read gate of the library openers }  // dl:unit DRagLint.Storage.Schema accepted -- 150 SC: SCHEMA_READ_MIN (and SCHEMA_VERSION) are the read-compat bounds every read gate compares; they travel with the schema
   , DRagLint.Storage.FileMembership { DbContainsFile: membership probe for resolve-dbs --in; ConnectReadOnly: the raw reader open }
   , DRagLint.Parser .Delphi13
@@ -23434,6 +23435,7 @@ begin
           end;
         ScanMark(37);  // dl:ok magic-literal@96e9, large-magic-number@96e9 -- REVIEWED 2026-11-09 PF2: profiler scan-slot id of the SCAN_NAMES table, not a quantity; REVIEWED 2026-12-15 v169 INT-ROLL7: SCAN_NAMES slot id, checked against the table
       except
+        on E: EIndexTooOld do raise; { every file would be skipped for it: say it once and report nothing }
         on E: Exception do Writeln(ErrOutput, Format('lint-all: skip %s (%s: %s)', [ExtractFileName(PasPath), E.ClassName, E.Message]));
       end; // try
       { Free cached tree for this file before moving to the next }
@@ -33117,6 +33119,12 @@ begin
       var BadFlag:= '';
       if E.Message.StartsWith(UNKNOWN_ARG_PREFIX) then BadFlag:= E.Message.Substring(Length(UNKNOWN_ARG_PREFIX));
       if BadFlag <> '' then WriteCliError(CLI_ERR_UNKNOWN_FLAG, E.Message, CommandLineWantsJson, 'flag', BadFlag);
+      { An index built by an older version is no fault of the engine: one sentence, nothing in the fatal log, exit 2 (nothing was answered). }
+      if E is EIndexTooOld then
+      begin
+        WriteCliError(CLI_ERR_STALE_INDEX, E.Message, CommandLineWantsJson, '', '');
+        Exit(2);
+      end;
       if (BadFlag = '') or not CommandLineWantsJson then
         Writeln(ErrOutput, 'FATAL: ', E.ClassName, ': ', E.Message);
       { A breadcrumb that survives a broken transport. Without this, a TRANSIENT
