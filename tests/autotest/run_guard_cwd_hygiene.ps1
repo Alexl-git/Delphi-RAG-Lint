@@ -21,7 +21,6 @@
 param(
   [string[]]$Guards = @(
   'run_lintfix_compilegate.ps1',
-  'run_schema_read_compat.ps1',
   '..\ergonomics\run_pipeline_tests.ps1'),
   [switch]$All,
   [int]$Jobs = 4,

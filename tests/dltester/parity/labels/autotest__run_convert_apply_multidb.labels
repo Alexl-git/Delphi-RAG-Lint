@@ -1,0 +1,11 @@
+# autotest__run_convert_apply_multidb	static+runtime labels; seed log: C:/TEMP/claude/lanes/v171/CONV5/scratch/seed\tests__autotest__run_convert_apply_multidb.ps1.log
+index libA exits 0	static+runtime	1	
+index libB exits 0	static+runtime	1	
+index app exits 0	static+runtime	1	
+<*>: exits 0	static+runtime	2	
+<*>: prints 1 instance(s) converted (instance located -- Bug 1)	static+runtime	2	
+<*>: does NOT report freshness 'not indexed' (Bug 2, guard)	static+runtime	2	
+<*>: does NOT report 'could not resolve a unit declaring' (Bug 2, uses-add)	static+runtime	2	
+<*>: no hard ERROR line	static+runtime	2	
+<*>: re-emitted .dfm header is bare (object btn1: TDstBtn, not LibB.TDstBtn)	static+runtime	2	
+<*>: re-emitted .dfm header is NOT qualified	static+runtime	2	

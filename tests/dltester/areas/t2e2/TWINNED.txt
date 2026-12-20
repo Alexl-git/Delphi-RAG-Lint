@@ -1,4 +1,4 @@
-run_dotted_lhs_ref_kind
+run_dotted_lhs_ref_kind.ps1	TWINNED	DLT.T2e2.DottedLhsRefKind	32 test cases (one per runner check; expanded from 12 grouped tests) DELETED 1.71 CONV5 (exe-mode AGREE PASS/PASS, same engine, 32 checks; RED: stub engine fails 32 of 32 twin cases, the runner fails its first check and dies)
 run_double_free_loops_and_members.ps1	TWINNED	TDLT2fDoubleFreeLoopsAndMembersTest DELETED 1.70 TESTCONVK (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 7)
 run_duplicate_code_marker_either_end
 run_duplicate_unit_on_search_path.ps1	TWINNED	TDLT2fDuplicateUnitOnSearchPathTest DELETED 1.70 TESTCONVM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails; stub fails 6 of 7)

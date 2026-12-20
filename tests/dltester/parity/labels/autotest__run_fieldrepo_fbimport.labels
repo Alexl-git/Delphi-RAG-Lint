@@ -1,0 +1,6 @@
+# autotest__run_fieldrepo_fbimport	static labels (runner-level failure exits; the test exe is unchanged)
+the test runner builds (gated dcc)	static	1	
+the test exe exists	static	1	
+no unexpected SKIP line	static	1	
+a summary line (the runner did not crash)	static	1	
+exit 0 and fail=0	static	1	

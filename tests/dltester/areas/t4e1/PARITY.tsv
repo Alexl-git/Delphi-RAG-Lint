@@ -5,3 +5,18 @@ autotest__run_v163_REVMISC_cyclefix_self	S1 exit 1, refused dirty-baseline (F203
 autotest__run_v163_REVMISC_cyclefix_self	S1 the refusal names the cause: the output file is the drag-lint running this check	TDLT4e1V163RevmiscCyclefixSelfTest.T1RevmiscCheck	exe	check-for-check
 autotest__run_v163_REVMISC_cyclefix_self	S1 ... and says what to do (run from a copy)	TDLT4e1V163RevmiscCyclefixSelfTest.T1RevmiscCheck	exe	check-for-check
 autotest__run_v163_REVMISC_cyclefix_self	S2 no source file written	TDLT4e1V163RevmiscCyclefixSelfTest.T1RevmiscCheck	exe	check-for-check
+autotest__run_v151_wants	the test runner builds (gated dcc)	TDLT4e1V151WantsTest.TT4e1V151WantsCheck	exe	check-for-check
+autotest__run_v151_wants	the test exe exists	TDLT4e1V151WantsTest.TT4e1V151WantsCheck	exe	check-for-check
+autotest__run_v151_wants	no unexpected SKIP line	TDLT4e1V151WantsTest.TT4e1V151WantsCheck	exe	check-for-check
+autotest__run_v151_wants	a summary line (the runner did not crash)	TDLT4e1V151WantsTest.TT4e1V151WantsCheck	exe	check-for-check
+autotest__run_v151_wants	exit 0 and fail=0	TDLT4e1V151WantsTest.TT4e1V151WantsCheck	exe	check-for-check
+autotest__run_fieldrepo_fbimport	the test runner builds (gated dcc)	TDLT4e1FieldrepoFbimportTest.TT4e1FieldrepoFbimportCheck	exe	check-for-check
+autotest__run_fieldrepo_fbimport	the test exe exists	TDLT4e1FieldrepoFbimportTest.TT4e1FieldrepoFbimportCheck	exe	check-for-check
+autotest__run_fieldrepo_fbimport	no unexpected SKIP line	TDLT4e1FieldrepoFbimportTest.TT4e1FieldrepoFbimportCheck	exe	check-for-check
+autotest__run_fieldrepo_fbimport	a summary line (the runner did not crash)	TDLT4e1FieldrepoFbimportTest.TT4e1FieldrepoFbimportCheck	exe	check-for-check
+autotest__run_fieldrepo_fbimport	exit 0 and fail=0	TDLT4e1FieldrepoFbimportTest.TT4e1FieldrepoFbimportCheck	exe	check-for-check
+autotest__run_fieldrepo_regen_proc	the test runner builds (gated dcc)	TDLT4e1FieldrepoRegenProcTest.TT4e1FieldrepoRegenProcCheck	exe	check-for-check
+autotest__run_fieldrepo_regen_proc	the test exe exists	TDLT4e1FieldrepoRegenProcTest.TT4e1FieldrepoRegenProcCheck	exe	check-for-check
+autotest__run_fieldrepo_regen_proc	no unexpected SKIP line	TDLT4e1FieldrepoRegenProcTest.TT4e1FieldrepoRegenProcCheck	exe	check-for-check
+autotest__run_fieldrepo_regen_proc	a summary line (the runner did not crash)	TDLT4e1FieldrepoRegenProcTest.TT4e1FieldrepoRegenProcCheck	exe	check-for-check
+autotest__run_fieldrepo_regen_proc	exit 0 and fail=0	TDLT4e1FieldrepoRegenProcTest.TT4e1FieldrepoRegenProcCheck	exe	check-for-check

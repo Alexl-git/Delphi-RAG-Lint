@@ -1524,3 +1524,10 @@ autotest__run_fieldrepo_editor	324c667ef	PASS	PASS	exe
 autotest__run_fieldrepo_sqlbackup	324c667ef	PASS	PASS	exe
 autotest__run_mcp_config_verb	324c667ef	PASS	PASS	exe
 autotest__run_v1511_TLSPERF	324c667ef	PASS	PASS	exe
+autotest__run_schema_read_compat	324c667ef	PASS	PASS	exe
+autotest__run_convert_apply_multidb	324c667ef	PASS	PASS	exe
+autotest__run_convert_apply_target_freshness	324c667ef	PASS	PASS	exe
+autotest__run_v151_wants	324c667ef	PASS	PASS	exe
+autotest__run_fieldrepo_fbimport	324c667ef	PASS	PASS	exe
+autotest__run_fieldrepo_regen_proc	324c667ef	PASS	PASS	exe
+autotest__run_dotted_lhs_ref_kind	324c667ef	PASS	PASS	exe

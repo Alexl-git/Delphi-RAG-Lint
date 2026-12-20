@@ -221,3 +221,15 @@ autotest__run_duplicate_code_marker_either_end	NEG: the pair is still anchored a
 autotest__run_duplicate_code_marker_either_end	NEG: a stale partner marker does NOT suppress the finding	TDLT2fDuplicateCodeMarkerEitherEndTest.NegStaleMarkerDoesNotSuppress	exe	check-for-check
 autotest__run_duplicate_code_marker_either_end	NEG: the partner line is reported review-marker-stale	TDLT2fDuplicateCodeMarkerEitherEndTest.NegStaleMarkerReported	exe	check-for-check
 autotest__run_duplicate_code_marker_either_end	NEG: and it is still NOT reported unused (it names a live finding)	TDLT2fDuplicateCodeMarkerEitherEndTest.NegStaleMarkerNotUnused	exe	check-for-check
+autotest__run_dotted_lhs_ref_kind	index exits 0	TDLT2fDottedLhsRefKindTest.DottedCheck	exe	check-for-check
+autotest__run_dotted_lhs_ref_kind	control: 'Obj := ...' base is a write	TDLT2fDottedLhsRefKindTest.DottedCheck	exe	check-for-check
+autotest__run_dotted_lhs_ref_kind	<*> base '<*>' is a read	TDLT2fDottedLhsRefKindTest.DottedCheck	exe	check-for-check
+autotest__run_dotted_lhs_ref_kind	<*> member '<*>' is member-access, receiver '<*>'	TDLT2fDottedLhsRefKindTest.DottedCheck	exe	check-for-check
+autotest__run_dotted_lhs_ref_kind	<*> member access mode is '<*>'	TDLT2fDottedLhsRefKindTest.DottedCheck	exe	check-for-check
+autotest__run_dotted_lhs_ref_kind	<*> emits no 'write' row	TDLT2fDottedLhsRefKindTest.DottedCheck	exe	check-for-check
+autotest__run_dotted_lhs_ref_kind	R.Inner.K := 1; leaf 'K' has receiver 'R.Inner'	TDLT2fDottedLhsRefKindTest.DottedCheck	exe	check-for-check
+autotest__run_dotted_lhs_ref_kind	control: used-before-assignment fires on UseI(Y)	TDLT2fDottedLhsRefKindTest.DottedCheck	exe	check-for-check
+autotest__run_dotted_lhs_ref_kind	control: overwrite-before-read fires on the dead X := 1	TDLT2fDottedLhsRefKindTest.DottedCheck	exe	check-for-check
+autotest__run_dotted_lhs_ref_kind	control: unused-local fires on Unused	TDLT2fDottedLhsRefKindTest.DottedCheck	exe	check-for-check
+autotest__run_dotted_lhs_ref_kind	control: referenced-never-set fires on FNever	TDLT2fDottedLhsRefKindTest.DottedCheck	exe	check-for-check
+autotest__run_dotted_lhs_ref_kind	no flow/dead-code finding on '<*>'	TDLT2fDottedLhsRefKindTest.DottedCheck	exe	check-for-check
