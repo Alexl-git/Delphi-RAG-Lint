@@ -1,2 +1,3 @@
 # CONV11 (2.1) -- runners retired into their twins
 run_v152_BK-ATTRRULES.ps1 -> DLT.T4bs4.AttrRules DELETED 2.1 CONV11 (22 tests, 1:1; exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 11 of 22 test cases, the runner exits 1)
+run_v152_VSTOAST.ps1 -> DLT.T4fs17.V152Vstoast DELETED 2.1 CONV11 (3 checks = 3 checks; exe-mode AGREE PASS/PASS; RED: node hidden from PATH fails 3 of 3 in the runner, twin RED row flip-build-run 3/3)
