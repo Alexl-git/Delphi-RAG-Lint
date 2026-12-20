@@ -12790,7 +12790,7 @@ begin
   // v0.20: completion helpers
   // LIKE pattern: escape _ and % in user input, then append %.
   // SQLite LIKE is case-insensitive for ASCII by default.
-  FQFindByPrefix:= NewQuery( 'SELECT * FROM symbols WHERE name LIKE :prefixLike ORDER BY name, qualified_name, ' + SQL_BY_FILE_PATH + ', start_line LIMIT :lim');
+  FQFindByPrefix:= NewQuery( 'SELECT * FROM symbols WHERE name LIKE :prefixLike ORDER BY name, qualified_name, ' + SQL_BY_FILE_PATH + ', start_line LIMIT :lim');  // dl:ok sql-injection-concat@4188 -- SQL_BY_FILE_PATH is a compile-time const, no input reaches it
 
   FQFindAllChildren:= NewQuery(SQL_ALL_CHILDREN);
 

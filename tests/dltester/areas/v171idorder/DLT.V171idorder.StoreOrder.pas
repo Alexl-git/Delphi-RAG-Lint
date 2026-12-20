@@ -82,7 +82,7 @@ const
   SECOND_DB = 'SECOND.sqlite';
   TAIL_LEN  = '10'; { characters of a path that tell a\uDup.pas from b\uDup.pas }
   TWIN_LEN  = '11'; { the same for a\uTwin.pas }
-  SQL_FILE_IDS = 'SELECT group_concat(v, '','') AS v FROM (SELECT substr(path, -' + TAIL_LEN + ') AS v FROM files ORDER BY id)';
+  SQL_FILE_IDS = 'SELECT group_concat(v, '','') AS v FROM (SELECT substr(path, -' + TAIL_LEN + ') AS v FROM files ORDER BY id)';  // dl:ok sql-injection-concat@983c -- TAIL_LEN is a compile-time const, no input reaches it
   SQL_TARGET   = 'SELECT substr(f.path, -' + TAIL_LEN + ') AS v FROM unit_uses u JOIN files f ON f.id = u.target_file_id ' +
     'WHERE u.unit_name = ''uDup''';
   SQL_CALL     = 'SELECT substr(f.path, -' + TAIL_LEN + ') AS v FROM call_edges c JOIN refs r ON r.id = c.ref_id ' +
