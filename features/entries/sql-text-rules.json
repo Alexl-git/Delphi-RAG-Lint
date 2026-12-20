@@ -4,7 +4,7 @@
   "group": "linting",
   "owner": "ENGINE",
   "status": "shipped",
-  "since": "1.70.0-alpha",
+  "since": "2.0.0",
   "summary": "Finds = NULL and NULL in NOT IN, INSERT without a column list, SQL strings joined with no blank and (OFF) LIKE '%x', in Pascal strings, forms and .sql files",
   "intro": "Read this to see which SQL texts the four rules read, what each one reports, and why an assignment of NULL or a computed table name stays silent.",
   "wikiPage": "sql-text-rules",
