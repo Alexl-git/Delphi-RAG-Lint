@@ -865,7 +865,7 @@ begin
 end;
 
 { An experimental entry may have no since: the site builds, its leaf has no since line, and What's new (grouped by version) leaves it out. }
-procedure TestEntryWithoutSince;
+procedure TestEntryWithoutSince;  // dl:ok dpr-declares-routine@1cd6 -- REVIEWED 2026-12-20: every test of this runner is a routine of the program file
 var
   lRepo, lOut, lMsg, lLeaf, lNew: string;
 begin
@@ -884,10 +884,10 @@ begin
   if lMsg <> '' then
     Exit;
   lLeaf := ReadSiteFile(lOut, 'features/trial.md');
-  Check('Site.EntryWithoutSinceLeaf', (Pos('title: Trial thing', lLeaf) > 0) and (Pos(#10'since:', lLeaf) = 0), lLeaf);
+  Check('Site.EntryWithoutSinceLeaf', lLeaf.Contains('title: Trial thing') and not lLeaf.Contains(#10'since:'), lLeaf);
   lNew := ReadSiteFile(lOut, 'whats-new.md');
   Check('Site.EntryWithoutSinceNotInWhatsNew',
-    (Pos('Trial thing', lNew) = 0) and (Pos('## '#10, lNew) = 0) and (Pos('[Find callers]', lNew) > 0), lNew);
+    lNew.Contains('[Find callers]') and not lNew.Contains('Trial thing') and not lNew.Contains('## '#10), lNew);
 end;
 
 procedure TestEntryTextGuard;
