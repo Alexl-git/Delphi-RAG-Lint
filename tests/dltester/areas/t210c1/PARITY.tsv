@@ -42,3 +42,4 @@ autotest__run_convert_apply_only_type	T7 info --json: capabilities.only_type is 
 autotest__run_convert_apply_only_type	T8 --apply --only-type TSrcLbl: dfm has lblOne: TDstLbl and every TSrcBtn untouched	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check
 autotest__run_convert_apply_only_type	E1a --only btn<U-umlaut>ber on a UTF-8+BOM .dfm: the name is MATCHED (was: unmatched, ANSI mojibake)	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check
 autotest__run_fieldrepo_schemafacts	3k live reader against a real Firebird (set DL_TEST_FB_CONNECTION to a read-only test database)	TDLT4e1FieldrepoSchemafactsTest.TT4e1FieldrepoSchemafactsCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_golden	golden (no -RepoFile and no -Connection / DL_TEST_FB_CONNECTION)	TDLT4e3FieldrepoOrmgenGoldenTest.T4e3FieldrepoOrmgenGoldenCheck	exe	check-for-check
