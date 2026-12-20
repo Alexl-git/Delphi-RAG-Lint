@@ -414,12 +414,12 @@ const
         Ids[I]:= FStore.UpsertSymbol(Tok, S);
       end;
       F:= Default(TExtFileFacts);
-      for var I: Integer:= 0 to High(pOwners) do
+      for var I: Integer:= 0 to High(pOwners) do  // dl:ok index-possibly-out-of-range@8b38 -- REVIEWED 2026-12-20 FACTSPEED2: equal lengths are asserted above the loop
       begin
         var Lp: TLoopFactRow:= Default(TLoopFactRow);
         Lp.SymbolId := Ids[pOwners[I]];
         Lp.Kind     := 'for';
-        Lp.StartLine:= pLines[I];  // dl:ok index-possibly-out-of-range -- REVIEWED 2026-12-20 FACTSPEED: equal lengths are asserted above
+        Lp.StartLine:= pLines[I];
         F.LoopFacts:= F.LoopFacts + [Lp];
         var E: TAliasEventRow:= Default(TAliasEventRow);
         E.SymbolId:= Ids[pOwners[I]];
