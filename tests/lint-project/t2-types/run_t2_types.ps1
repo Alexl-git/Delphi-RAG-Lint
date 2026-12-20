@@ -57,7 +57,7 @@ try {
 
   # Today = the markers whose line the OLD logic reports (no fact): controls, and triggers that need no fact.
   $cases = @(
-    @{ Rule = 'criticalsection-not-released'; Tag = 'LOCK'; Today = @('TRIGGER-T2-LOCK', 'CONTROL-T2-LOCK') }
+    @{ Rule = 'criticalsection-not-released'; Tag = 'LOCK'; Today = @('TRIGGER-T2-LOCK') }
   )
   foreach ($c in $cases) {
     $r = $c.Rule

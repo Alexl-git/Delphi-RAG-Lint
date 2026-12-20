@@ -2,7 +2,7 @@ unit uT2Use;
 
 { Fixture for 1.46 t2 (criticalsection-not-released on the F1 receiver type).  Both routines acquire
   without a finally release.  TRIGGER = fires WITH the type fact; CONTROL = silent WITH the fact
-  (the receiver is a TSemaphore, provably not a lock) but fires without it. }
+  (the receiver is a TSemaphore, not a lock), and since 2.1 without it too: the declared type name is no lock. }
 
 interface
 

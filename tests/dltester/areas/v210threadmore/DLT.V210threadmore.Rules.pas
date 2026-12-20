@@ -46,6 +46,9 @@ uses
 const
   FIX_DIR = 'tests\fixtures\v210\threadmore';
   MARK_FIRE = '// FIRE';
+  RULE_NOT_RELEASED = 'criticalsection-not-released';
+  CHECK_LOCK_DB = 'criticalsection-not-released: only a receiver with a lock type reports';
+  CHECK_LOCK_NODB = 'criticalsection-not-released without --db: only a receiver declared with a known lock type reports';
 
 type
   /// One rule: its fixture and its catalog row.
@@ -86,6 +89,17 @@ begin
   for var W: string in Words do Result:= Result + ' ' + W.Substring(6) + ':' + IntToStr(StrToInt(W.Substring(0, 5)));
 end;
 
+/// The findings of one rule as ' rule:line' words in line order.
+function ReportedOf(pFx: TC4Fx; const pArgs: array of string; const pRule: string): string;
+begin
+  Result:= '';
+  var Lines: TArray<Integer>:= nil;
+  for var F: TTwinFind in TT3.Finds(pFx, pArgs) do
+    if F.Rule = pRule then Lines:= Lines + [F.Line];
+  TArray.Sort<Integer>(Lines);
+  for var L: Integer in Lines do Result:= Result + ' ' + pRule + ':' + IntToStr(L);
+end;
+
 // positive-control: object-freed-while-task-runs
 // positive-control: lock-taken-twice
 // positive-control: shared-database-component-in-thread
@@ -117,6 +131,20 @@ begin
       TT6Rcg.Catalog(FRec, Fx, [TT6Rcg.Mk(C.Rule, '', '', C.Category, C.Severity, 1, C.Enabled, [], '', '')], False);
     end;
     FRec.Add('without --db nothing reports', Silent = '', 'got:' + Silent);
+    var LockFile: string:= TPath.Combine(Src, 'LockNames.pas');
+    var LockWant: string:= Expected(LockFile, RULE_NOT_RELEASED);
+    var LockGot: string:= ReportedOf(Fx, ['lint', LockFile, '--db', Db], RULE_NOT_RELEASED);
+    FRec.Add(CHECK_LOCK_DB, (LockWant <> '') and (LockGot = LockWant), 'want:' + LockWant + ' got:' + LockGot);
+    LockGot:= ReportedOf(Fx, ['lint', LockFile], RULE_NOT_RELEASED);
+    { without an index only the written type names count: neither the alias nor the descendant }
+    LockWant:= '';
+    for var I: Integer:= 0 to High(TFile.ReadAllLines(LockFile)) do
+    begin
+      var L: string:= TFile.ReadAllLines(LockFile)[I];
+      if L.EndsWith(MARK_FIRE) and not L.Contains('FGate') and not L.Contains('FAlias') then
+        LockWant:= LockWant + ' ' + RULE_NOT_RELEASED + ':' + IntToStr(I + 1);
+    end;
+    FRec.Add(CHECK_LOCK_NODB, LockGot = LockWant, 'want:' + LockWant + ' got:' + LockGot);
   finally
     Fx.Free;
   end;
@@ -135,7 +163,7 @@ end;
 /// The check ids: two per rule plus the two common ones.
 function CheckIds: TArray<string>;
 begin
-  Result:= ['index of the fixtures exits 0', 'without --db nothing reports'];
+  Result:= ['index of the fixtures exits 0', 'without --db nothing reports', CHECK_LOCK_DB, CHECK_LOCK_NODB];
   for var C: TRuleCase in CASES do
     Result:= Result + [C.Rule + ': exactly the marked lines report',
       Format('rules lists %s (%s, %s, enabled=%s)', [C.Rule, C.Category, C.Severity, LowerCase(BoolToStr(C.Enabled, True))])];
