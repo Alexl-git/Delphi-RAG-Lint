@@ -7740,7 +7740,8 @@ begin
         ArgId  := FSiteArgTypeIds[I];
         if (TypeId > 0) and (ArgId > 0) then
         begin
-          if TypeId <> ArgId then Exact:= False;
+          { 1.71 USESSUFFIX: Winapi.Windows' `TRect = System.Types.TRect` is the same type as System.Types.TRect }
+          if (TypeId <> ArgId) and (ReExportedType(TypeId) <> ArgId) and (ReExportedType(ArgId) <> TypeId) then Exact:= False;
         end
         else if (TypeId > 0) or (ArgId > 0) then
         begin
