@@ -908,7 +908,7 @@ var
       Stmt:= SoleStatement(Body);
       if Stmt.IsNull then Exit;
 
-      Delegate:= Default(TTSNode);  // dl:ok overwrite-before-read@88cb -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+      Delegate:= Default(TTSNode);
       if Stmt.NodeType = 'assignment' then
       begin
         Lhs:= Stmt.ChildByField('lhs');
