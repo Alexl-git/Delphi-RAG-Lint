@@ -170,6 +170,7 @@
   "dunitx-expected-exception-without-fail": {"type": "maintainability"},
   "dunitx-test-without-assert": {"type": "maintainability"},
   "duplicate-code": {"type": "reliability"},
+  "duplicate-dictionary-key": {"type": "reliability"},
   "duplicate-exception-handler": {"type": "reliability"},
   "duplicate-global-decl": {"type": "maintainability"},
   "duplicate-interface-guid": {"type": "reliability"},

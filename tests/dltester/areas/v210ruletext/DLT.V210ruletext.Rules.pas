@@ -15,6 +15,11 @@ type
     /// <summary>replace-without-effect: an empty pattern and a text replaced by itself are reported; a case-insensitive
     /// replacement, unreadable flags, a global and a receiver that is no string are silent.</summary>
     [Test] procedure ReplaceWithoutEffect;
+    /// <summary>duplicate-dictionary-key: the second Add or AddOrSetValue of a constant key is reported; another key, a
+    /// variable key, another dictionary, a use in between and a class that is no dictionary are silent.</summary>
+    [Test] procedure DuplicateDictionaryKey;
+    /// <summary>duplicate-dictionary-key with an index: an enum value of another unit is a constant, a function is not.</summary>
+    [Test] procedure DuplicateDictionaryKeyIndexed;
   end;
 
 implementation
@@ -55,6 +60,84 @@ begin
     '  S:= StringReplace(S, G, G, []);',
     '  S:= R.Replace(''a'', ''a'');',
     '  S:= StringReplace(S, A, B, []);',
+    'end;',
+    'end.']);
+end;
+
+// positive-control: duplicate-dictionary-key
+procedure TDLV210RuleTextTest.DuplicateDictionaryKey;
+begin
+  TRuleTextFixture.Check('duplicate-dictionary-key', HIT, [
+    'unit uFx;',
+    'interface',
+    'uses System.Generics.Collections;',
+    'type',
+    '  TE = (eA, eB);',
+    '  TFoo = class',
+    '    FMap: TDictionary<string, Integer>;',
+    '    procedure P(D: TDictionary<string, Integer>; E: IDictionary<TE, Integer>; L: TPairs; K: string);',
+    '  end;',
+    'implementation',
+    'const',
+    '  KEY_ONE = ''one'';',
+    'procedure TFoo.P(D: TDictionary<string, Integer>; E: IDictionary<TE, Integer>; L: TPairs; K: string);',
+    'begin',
+    '  D.Add(''a'', 1);',
+    '  D.Add(''b'', 2);',
+    '  K:= ''x'';',
+    '  D.Add(''a'', 3);  // HIT',
+    '  D.Add(''A'', 3);',
+    '  D.Add(KEY_ONE, 1);',
+    '  D.Add(KEY_ONE, 2);  // HIT',
+    '  D.Add(K, 1);',
+    '  D.Add(K, 2);',
+    '  E.Add(eA, 1);',
+    '  E.Add(TE.eB, 1);',
+    '  E.AddOrSetValue(eA, 1);  // HIT',
+    '  FMap.Add(''a'', 1);',
+    '  FMap.Add(''a'', 1);  // HIT',
+    '  Refill;',
+    '  FMap.Add(''a'', 1);',
+    '  L.Add(''a'', 1);',
+    '  L.Add(''a'', 1);',
+    '  D.Clear;',
+    '  D.Add(''a'', 1);',
+    '  if K = '''' then',
+    '  begin',
+    '    E.Add(eB, 1);',
+    '  end;',
+    '  E.Add(eB, 1);',
+    'end;',
+    'end.']);
+end;
+
+// positive-control: duplicate-dictionary-key
+procedure TDLV210RuleTextTest.DuplicateDictionaryKeyIndexed;
+begin
+  TRuleTextFixture.Check('duplicate-dictionary-key', HIT, [
+    'unit uFx;',
+    'interface',
+    'implementation',
+    'uses uOther, System.Generics.Collections;',
+    'procedure P(D: TDictionary<Integer, Integer>);',
+    'begin',
+    '  D.Add(otOne, 1);',
+    '  D.Add(otOne, 1);  // HIT',
+    '  D.Add(NextKey, 1);',
+    '  D.Add(NextKey, 1);',
+    '  D.Add(Unknown, 1);',
+    '  D.Add(Unknown, 1);',
+    'end;',
+    'end.'], [
+    'unit uOther;',
+    'interface',
+    'type',
+    '  TOther = (otOne, otTwo);',
+    'function NextKey: Integer;',
+    'implementation',
+    'function NextKey: Integer;',
+    'begin',
+    '  Result:= Random(9);',
     'end;',
     'end.']);
 end;

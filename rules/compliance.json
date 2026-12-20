@@ -170,6 +170,7 @@
   "dunitx-expected-exception-without-fail": {},
   "dunitx-test-without-assert": {},
   "duplicate-code": {"cwe": ["CWE-1041"]},
+  "duplicate-dictionary-key": {"cwe": ["CWE-694"], "weak": ["CWE-694"]},
   "duplicate-exception-handler": {"cwe": ["CWE-561"], "weak": ["CWE-561"]},
   "duplicate-global-decl": {},
   "duplicate-interface-guid": {},
