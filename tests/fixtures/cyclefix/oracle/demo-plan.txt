@@ -46,17 +46,17 @@ After it, these units still form a cycle, but only through IMPLEMENTATION uses. 
    - Used by (each needs `DemoLogger.Untangle` in the uses clause of that section; the edit step does it):
      - `DemoLogger.pas` interface (first use: line 20)
      - `DemoLogger.pas` implementation (first use: line 46)
+     - `CircularDemo.dpr` program uses (first use: line 56)
      - `DemoConfig.pas` interface (first use: line 23)
      - `DemoConfig.pas` implementation (first use: line 52)
-     - `CircularDemo.dpr` program uses (first use: line 56)
 3. `TDemoAuditKind` -- **enum**, declared at `DemoAudit.pas` lines 23-24.
    - Recipe: an enum has no code of its own -- move the declaration, unchanged, into `DemoAudit.Untangle`.
    - Used by (each needs `DemoAudit.Untangle` in the uses clause of that section; the edit step does it):
      - `DemoAudit.pas` interface (first use: line 45)
      - `DemoAudit.pas` implementation (first use: line 71)
+     - `CircularDemo.dpr` program uses (first use: line 55)
      - `DemoSession.pas` interface (first use: line 35)
      - `DemoSession.pas` implementation (first use: line 72)
-     - `CircularDemo.dpr` program uses (first use: line 55)
 
 ### Step 2: uses clauses -- keep, move or remove the old unit
 For each unit of the cycle that uses a unit whose declarations move. A unit can be removed from a section only when nothing else from it is used there.

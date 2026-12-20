@@ -478,7 +478,7 @@ const
 /// one line per variable.</summary>
 procedure WriteEnvironmentHelp;
 const
-  NAME_COL = 38;
+  NAME_COL = 40;  { longer than every name: PadRight adds nothing to a name that fills the column }
 begin
   Writeln('');
   Writeln('Environment variables (every DRAGLINT_* a drag-lint binary reads; "test hook" = for guards, never set in production):');
