@@ -19,6 +19,9 @@ type
     [Test] procedure SameNodeAsNative;
     /// <summary>Trees parsed and freed in turn, so addresses are reused: each answers from itself.</summary>
     [Test] procedure FreedTreeIsForgotten;
+    /// <summary>Threads that parse, walk and free their own trees while all of them also read one shared tree:
+    /// every answer is the native one.</summary>
+    [Test] procedure ThreadsDoNotShareLists;
     /// <summary>Walking a node of many children costs about the same per child as walking one of few.</summary>
     [Test] procedure WideNodeIsLinear;
   end;
@@ -29,6 +32,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.Diagnostics,
+  System.Threading,
   TreeSitter,
   TreeSitterLib,
   DRagLint.Parser.Delphi13,
@@ -127,6 +131,54 @@ begin
   finally
     Parser.Free;
   end;
+end;
+
+procedure TDLTV171lintspeedChildListsTest.ThreadsDoNotShareLists;
+const
+  WORKERS = 8;
+  ROUNDS  = 60;
+  KIDS    = 60;
+begin
+  var Parser: TTSParser:= TTSParser.Create;
+  var Shared: TTSTree:= nil;
+  var Wrong : Integer:= 0;
+  var Walked: Integer:= 0;
+  try
+    Parser.Language:= tree_sitter_delphi13;
+    Shared:= ParseUtf8(Parser, WideUnit(KIDS, 'S'));
+    var Common: TTSNode:= Widest(Shared.RootNode); { this thread owns the shared tree's lists }
+    TParallel.For(1, WORKERS,
+      procedure(Worker: Integer)
+      begin
+        var Own: TTSParser:= TTSParser.Create;
+        try
+          Own.Language:= tree_sitter_delphi13;
+          for var Round: Integer:= 1 to ROUNDS do
+          begin
+            var Tree: TTSTree:= ParseUtf8(Own, WideUnit(KIDS + (Worker + Round) mod 7, 'W'));
+            try
+              var N: TTSNode:= Widest(Tree.RootNode);
+              for var I: Integer:= 0 to N.NamedChildCount do
+              begin
+                if not Same(N.NamedChild(I), ts_node_named_child(N, I)) then AtomicIncrement(Wrong);
+                if not Same(Common.NamedChild(I), ts_node_named_child(Common, I)) then AtomicIncrement(Wrong);
+                if (I < N.NamedChildCount) and not Same(N.NamedChild(I).Parent, ts_node_parent(N.NamedChild(I))) then AtomicIncrement(Wrong);
+              end;
+              AtomicIncrement(Walked);
+            finally
+              Tree.Free;
+            end;
+          end;
+        finally
+          Own.Free;
+        end;
+      end);
+  finally
+    Shared.Free;
+    Parser.Free;
+  end;
+  Assert.AreEqual(WORKERS * ROUNDS, Walked, 'positive control: trees walked');
+  Assert.AreEqual(0, Wrong, 'answers that differ from the native call');
 end;
 
 { Milliseconds to read every named child of a section of pCount constants, best of three. }
