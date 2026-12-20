@@ -85,6 +85,7 @@
     {"id": "path-mkdir", "rule": "taint-path-traversal", "name": "MkDir", "kind": "call", "args": [0], "cwe": "CWE-22"},
     {"id": "path-loadfromfile", "rule": "taint-path-traversal", "name": "LoadFromFile", "kind": "call", "args": [0], "cwe": "CWE-22"},
     {"id": "path-savetofile", "rule": "taint-path-traversal", "name": "SaveToFile", "kind": "call", "args": [0], "cwe": "CWE-22"},
+    {"id": "path-zipfile-extract", "rule": "taint-path-traversal", "name": "Extract", "kind": "call", "args": [0], "type": "TZipFile", "cwe": "CWE-22", "safe_last_arg": "False"},
     {"id": "path-loadlibrary", "rule": "taint-path-traversal", "name": "LoadLibrary", "kind": "call", "args": [0], "cwe": "CWE-22"},
     {"id": "xpath-selectnodes", "rule": "taint-command-injection", "name": "selectNodes", "kind": "call", "args": [0], "cwe": "CWE-643"},
     {"id": "xpath-selectsinglenode", "rule": "taint-command-injection", "name": "selectSingleNode", "kind": "call", "args": [0], "cwe": "CWE-643"},
@@ -179,6 +180,18 @@
     {"id": "cred-tfile-writealltext", "rule": "credential-exposure", "name": "WriteAllText", "kind": "call", "args": [1], "type": "TFile", "proven": true, "cwe": "CWE-312"},
     {"id": "cred-tfile-appendalltext", "rule": "credential-exposure", "name": "AppendAllText", "kind": "call", "args": [1], "type": "TFile", "proven": true, "cwe": "CWE-312"},
     {"id": "cred-streamwriter-writeline", "rule": "credential-exposure", "name": "WriteLine", "kind": "call", "args": [0], "type": "TStreamWriter", "proven": true, "cwe": "CWE-312"},
-    {"id": "cred-streamwriter-write", "rule": "credential-exposure", "name": "Write", "kind": "call", "args": [0], "type": "TStreamWriter", "proven": true, "cwe": "CWE-312"}
+    {"id": "cred-streamwriter-write", "rule": "credential-exposure", "name": "Write", "kind": "call", "args": [0], "type": "TStreamWriter", "proven": true, "cwe": "CWE-312"},
+    {"id": "mail-subject", "rule": "taint-mail-header", "name": "Subject", "kind": "write", "args": [], "type": "TIdMessage", "cwe": "CWE-93"},
+    {"id": "mail-organization", "rule": "taint-mail-header", "name": "Organization", "kind": "write", "args": [], "type": "TIdMessage", "cwe": "CWE-93"},
+    {"id": "mail-references", "rule": "taint-mail-header", "name": "References", "kind": "write", "args": [], "type": "TIdMessage", "cwe": "CWE-93"},
+    {"id": "mail-inreplyto", "rule": "taint-mail-header", "name": "InReplyTo", "kind": "write", "args": [], "type": "TIdMessage", "cwe": "CWE-93"},
+    {"id": "mail-msgid", "rule": "taint-mail-header", "name": "MsgId", "kind": "write", "args": [], "type": "TIdMessage", "cwe": "CWE-93"},
+    {"id": "mail-contenttype", "rule": "taint-mail-header", "name": "ContentType", "kind": "write", "args": [], "type": "TIdMessage", "cwe": "CWE-93"},
+    {"id": "mail-address", "rule": "taint-mail-header", "name": "Address", "kind": "write", "args": [], "type": "TIdEMailAddressItem", "cwe": "CWE-93"},
+    {"id": "mail-addheader", "rule": "taint-mail-header", "name": "AddHeader", "kind": "call", "args": [0], "type": "TIdMessage", "cwe": "CWE-93"},
+    {"id": "mail-extraheaders-values", "rule": "taint-mail-header", "name": "Values", "kind": "write", "args": [], "receiver_suffix": ".ExtraHeaders", "cwe": "CWE-93"},
+    {"id": "mail-extraheaders-add", "rule": "taint-mail-header", "name": "Add", "kind": "call", "args": [0], "receiver_suffix": ".ExtraHeaders", "cwe": "CWE-93"},
+    {"id": "mail-extraheaders-addvalue", "rule": "taint-mail-header", "name": "AddValue", "kind": "call", "args": [0, 1], "receiver_suffix": ".ExtraHeaders", "type": "TIdHeaderList", "cwe": "CWE-93"},
+    {"id": "mail-quicksend", "rule": "taint-mail-header", "name": "QuickSend", "kind": "call", "args": [1], "type": "TIdSMTP", "cwe": "CWE-93"}
   ]
 }

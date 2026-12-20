@@ -52,6 +52,27 @@ not a sanitizer. A check on another value (a config file) does not count.
 
 `credential-exposure` follows a password, API key or token to a log, an exception text or a file, and FireDAC macro text is a SQL sink: see [Credential rules](v200-credential-rules.md). Sink rows accept the optional keys `proven` and `unless_mentions`.
 
+## Archive entries, uploads and the folder test (2.1)
+
+Two more sources feed `taint-path-traversal`, because the other side chooses the name and may write `..\..\` or a drive
+letter into it:
+
+* the entry names of an archive: `TZipFile.FileNames` and `TZipFile.FileName[I]` (path rule only);
+* the file name of an upload: `TAbstractWebRequestFile.FileName`. The RTL hands it over as the client sent it.
+
+`TZipFile.Extract(Name, Folder)` is a new sink for the name. The RTL joins the two without a check, so an entry
+`../x.txt` is written outside the folder. `Extract(Name, Folder, False)` drops the folders of the entry and is silent.
+
+A finding is dropped when the routine tests the path first: `Full.StartsWith(Root)`, `StartsText(Root, Full)`,
+`Pos(Root, Full) = 1`, `Name.Contains('..')`, `TPath.HasValidFileNameChars(Name)`, or a call whose name says so
+(`IsInsideFolder(Root, Full)`). The tested variable must be linked to the one the sink uses by assignments in that
+routine. A prefix that is a string literal (`Name.StartsWith('tmp')`) is no test. A project function that makes the test
+itself returns a checked path. `ExtractFileName` and `TPath.GetFileName` clean a name as before.
+
+Not read: `TZipFile.ExtractAll` and `TZipFile.ExtractZipFile`. They write outside the folder in the same way, but the
+call does not say where the archive comes from. For an archive from another party, loop over `FileNames`, test each
+target, then extract. The attachment names of Indy's MIME decoder are no source: Indy replaces the path characters.
+
 ## Reaching it in the IDE
 No dedicated IDE surface. The findings appear with the other lint findings of the project.
 

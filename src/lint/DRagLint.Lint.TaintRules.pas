@@ -32,6 +32,8 @@ unit DRagLint.Lint.TaintRules;
 ///                case-insensitively is TRUSTED: `0` = ParamStr(0), the module path;
 ///                `'APPDATA'` = an OS known folder; an argument list that does not close on
 ///                the call's line never matches),
+///                "remote": bool (optional, default false; the value comes from another machine and
+///                can hold line breaks. taint-mail-header reads ONLY these rows),
 ///                "note": str (optional) }                                 -> TTaintSourceEntry
 ///   SINK       { "id": str (unique), "rule": one of the TAINT_RULE_* ids, "name": str (leaf
 ///                name of the call or written member), "kind": "call"|"write",
@@ -41,7 +43,9 @@ unit DRagLint.Lint.TaintRules;
 ///                resolved target's owner must be it or a descendant), "proven": bool (optional,
 ///                default false; true = a receiver of unknown type never matches by name),
 ///                "unless_mentions": str (optional; no sink in a routine whose code names this
-///                identifier: a macro whose DataType the routine sets), "cwe": "CWE-89" }
+///                identifier: a macro whose DataType the routine sets), "cwe": "CWE-89",
+///                "safe_last_arg": str (optional; a call whose LAST argument is written exactly so is
+///                no sink: TZipFile.Extract(Name, Path, False) drops the folders of the entry name) }
 ///                                                                         -> TTaintSinkEntry
 ///   PROPAGATOR { "name": str, "args": [int, ...] (0-based; -1 = every argument),
 ///                "to": "result"|"receiver"|"outparam" (default "result"),
@@ -123,6 +127,11 @@ const
   TAINT_RULE_CRED     = 'credential-exposure';
   /// <summary>Sanitizer category of TAINT_RULE_CRED.</summary>
   TAINT_CAT_CRED   = 'secret';
+  /// <summary>Rule id: text from another machine reaches a mail header -- TIdMessage.Subject / .References / .ExtraHeaders, an address item, TIdSMTP.QuickSend (warning, CWE-93); OFF by default.</summary>
+  /// <remarks>Only sources marked remote count: a desktop user who types a subject is the sender. A routine that tests for or removes line breaks is clean.</remarks>
+  TAINT_RULE_MAIL     = 'taint-mail-header';
+  /// <summary>Sanitizer category of TAINT_RULE_MAIL.</summary>
+  TAINT_CAT_MAIL      = 'mail';
   /// <summary>Sanitizer category of TAINT_RULE_DESER.</summary>
   TAINT_CAT_DESER  = 'deser';
   /// <summary>Sanitizer category of TAINT_RULE_HTML.</summary>
@@ -179,6 +188,9 @@ type
     /// 'call' source trusted: `0` for ParamStr (the module path), `'APPDATA'` for
     /// GetEnvironmentVariable (an OS known folder). Empty = every call is a source.</summary>
     TrustedArgs: TArray<string>;
+    /// <summary>JSON remote: the value comes from another machine and can hold line breaks;
+    /// TAINT_RULE_MAIL reads only these sources.</summary>
+    Remote     : Boolean;
   end;
 
   /// <summary>One SINK catalogue row (rules\taint-sinks.json "sinks"[]).</summary>
@@ -211,6 +223,8 @@ type
     UnlessMentions: string ;
     /// <summary>'CWE-89' etc.</summary>
     Cwe           : string ;
+    /// <summary>JSON safe_last_arg: a call whose last argument is written exactly so is no sink ('' = no such form).</summary>
+    SafeLastArg   : string ;
   end;
 
   /// <summary>One PROPAGATOR row (rules\taint-propagators.json "propagators"[]).</summary>
@@ -452,6 +466,26 @@ const
   { 1.68 FP151-5: an existence test on one identifier (FileExists / DirectoryExists /
     TFile.Exists / TDirectory.Exists of X); group 1 = X }
   EXISTS_GUARD_RX = '\b(?:FileExists|DirectoryExists|T(?:File|Directory)\s*\.\s*Exists)\s*\(\s*([A-Za-z_]\w*)\s*\)';
+  { a test that a path stays inside a folder; the groups name the tested value. A prefix that is a literal
+    (S.StartsWith('tmp')) proves nothing and does not match. }
+  FOLDER_GUARD_RX = '\b([A-Za-z_]\w*)\s*\.\s*(?:(?:ToLower|ToUpper)(?:\(\))?\s*\.\s*)?StartsWith\s*\(\s*[^''\s]'
+    + '|\b(?:Ansi)?Starts(?:Text|Str)\s*\(\s*[^''\s][^;]*,\s*([A-Za-z_]\w*)\s*\)'
+    + '|\b(?:Ansi)?Pos\s*\(\s*[^''\s][^;]*,\s*([A-Za-z_]\w*)\s*\)\s*=\s*1\b'
+    + '|\bSame(?:Text|Str|FileName)\s*\(\s*Copy\s*\(\s*([A-Za-z_]\w*)\s*,\s*1\s*,'
+    + '|\bHasValidFileNameChars\s*\(\s*([A-Za-z_]\w*)'
+    + '|\b\w*(?:Inside|Within|IsSafe|SubPath|SubFolder|SubDir|Traversal)\w*\s*\(([^;]*)\)';
+  { a test for the parent folder text '..'; read on the raw line, because CodeOnly blanks literals }
+  DOTDOT_GUARD_RX = '\b([A-Za-z_]\w*)\s*\.\s*(?:Contains|IndexOf)\s*\(\s*''[\\/]?\.\.[\\/]?'''
+    + '|\b(?:Ansi)?Pos\s*\(\s*''[\\/]?\.\.[\\/]?''\s*,\s*([A-Za-z_]\w*)'
+    + '|\b(?:Ansi)?Contains(?:Text|Str)\s*\(\s*([A-Za-z_]\w*)\s*,\s*''[\\/]?\.\.[\\/]?''';
+  { `V := ..`, `var V := ..`, `var V: T := ..` at the start of a line; group 1 = V }
+  ANY_ASSIGN_RX = '^\s*(?:var\s+)?([A-Za-z_]\w*)(?:\s*:\s*[\w.<>]+)?\s*:=';
+  { a variable named in an expression: no member, called routine, type qualifier or keyword }
+  VALUE_RX = '(?<![\w.])(?!T[A-Z]\w*\s*\.)(?!(?i:not|and|or|xor|nil|True|False|if|then|else|div|mod|as|is|in|shl|shr|do|begin|end|Self)\b)[A-Za-z_]\w*\b(?!\s*\()';
+  { a line break named in code (literals are blanked), and a line that looks for one or replaces one }
+  BREAK_RX = '#(?:13|10|\$0?[DA])(?![0-9A-Fa-f])|\bsLineBreak\b|\bCR\b|\bLF\b|\bCRLF\b|\bEOL\b';
+  BREAK_TEST_RX = '\b(?:StringReplace|ReplaceStr|ReplaceText|Replace|Pos|AnsiPos|Contains|ContainsStr|ContainsText'
+    + '|ContainsAny|IndexOf|IndexOfAny|CharInSet|Split|SplitString|Remove)\b|\bin\s*\[';
   { 1.68 FP151-5: `V := ...` at the start of a line; group 1 = V }
   ASSIGN_LHS_RX   = '^\s*([A-Za-z_]\w*)\s*:=';
   CONF_CERTAIN   = 'certain';
@@ -493,6 +527,7 @@ const
   LITERAL_RX      = '''([^'']*)''';
   { `Name :=` / `Name: string :=` right before a value; group 1 = the name }
   ASSIGNED_TO_RX  = '([A-Za-z_]\w*)\s*(?::\s*[\w.]+\s*)?:=\s*(?:[\w.]+\.)?$';
+  CWE_TEXT_MAIL     = 'CWE-93 mail header injection: remove line breaks first';
 
 var
   GMissingNoted: Boolean = False;
@@ -560,6 +595,12 @@ type
     ExtTarget: string;
   end;
 
+  { One folder test in a routine body: its line and the text that names the tested value (FolderTestsOf). }
+  TFolderTest = record
+    Line : Integer;
+    Names: string ;
+  end;
+
   TTaintWalker = class  // dl:ok god-class@700f, high-response@700f, class-too-large@700f -- REVIEWED 2026-10-27: ONE demand-driven fixpoint; its fields are the per-run caches (refs, edges, symbols, rows, memo, stack) every slot evaluator shares, and its methods are the mutually recursive evaluators of plan section 4 (ref, call, slot, callers, field, global). Splitting them would hand the memo and the cycle stack a second owner.; REVIEWED 2026-12-09 LINTPERF2: the per-run read-through caches and the site memo are walker state the mutually recursive evaluators share (see god-class review on this line); moving them out would give the memo a second owner
   private
     FStores      : array[STORE_PROJECT..STORE_LIB] of ISymbolStore;
@@ -577,6 +618,11 @@ type
     FSyms        : TDictionary<string, TSymbol>;
     FPaths       : TDictionary<string, string>;
     FLines       : TDictionary<string, TArray<string>>;
+    FFolderTests : TDictionary<string, TArray<TFolderTest>>;  { FolderTestsOf, per routine }
+    FFolderRx    : TRegEx;
+    FDotDotRx    : TRegEx;
+    FAssignRx    : TRegEx;
+    FValueRx     : TRegEx;
     FRoutineRows : TDictionary<string, TArray<TDataFlowRow>>;
     FMembers     : TDictionary<Int64, Int64>;
     FProjNames   : TDictionary<string, Boolean>;
@@ -664,6 +710,10 @@ type
     function  FieldTagOf(AStore: Integer; const T: TSymbol; const ARow: TDataFlowRow): string;
     function  FieldPruned(const H: THit; const ASink: TSymbol): Boolean;
     function  ExistsGuarded(const X: TSymbol; const ARow: TDataFlowRow): Boolean;
+    function  FolderTestsOf(AStore: Integer; const X: TSymbol): TArray<TFolderTest>;
+    function  FolderChecked(AStore: Integer; const X: TSymbol; ALastLine: Integer; const AUse: string): Boolean;
+    function  BreaksHandled(AStore: Integer; const X: TSymbol; ALastLine: Integer): Boolean;
+    function  Trusts(const ASource: TTaintSourceEntry): Boolean;
     class procedure AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; AVia: Boolean = False); static;
     class function  Tagged(const ASum: TSummary; const ATag: string): TSummary; static;
     function  PathOf(AStore: Integer; AFileId: Int64): string;
@@ -785,6 +835,7 @@ begin
   else if SameText(ARule, TAINT_RULE_REGEX) then Result:= TAINT_CAT_REGEX
   else if SameText(ARule, TAINT_RULE_SSRF) then Result:= TAINT_CAT_SSRF
   else if SameText(ARule, TAINT_RULE_CRED) then Result:= TAINT_CAT_CRED
+  else if SameText(ARule, TAINT_RULE_MAIL) then Result:= TAINT_CAT_MAIL
   else Result:= TAINT_CAT_SQL;
 end;
 
@@ -800,6 +851,7 @@ begin
   else if SameText(ARule, TAINT_RULE_REGEX) then Result:= CWE_TEXT_REGEX
   else if SameText(ARule, TAINT_RULE_SSRF) then Result:= CWE_TEXT_SSRF
   else if SameText(ARule, TAINT_RULE_CRED) then Result:= CWE_TEXT_LOGGED
+  else if SameText(ARule, TAINT_RULE_MAIL) then Result:= CWE_TEXT_MAIL
   else Result:= 'CWE-89 SQL injection';
 end;
 
@@ -823,12 +875,13 @@ begin
   else if SameText(ACwe, CWE_ID_LOGGED) then Result:= CWE_TEXT_LOGGED
   else if SameText(ACwe, 'CWE-209') then Result:= 'CWE-209 credential in an error message'
   else if SameText(ACwe, 'CWE-312') then Result:= 'CWE-312 credential written in clear text'
+  else if SameText(ACwe, 'CWE-93') then Result:= CWE_TEXT_MAIL
   else Result:= ACwe;
 end;
 
 function RuleBaseSeverity(const ARule: string): string;
 begin
-  Result:= if MatchText(ARule, [TAINT_RULE_PATH, TAINT_RULE_LOG, TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX, TAINT_RULE_SSRF, TAINT_RULE_CRED])
+  Result:= if MatchText(ARule, [TAINT_RULE_PATH, TAINT_RULE_LOG, TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX, TAINT_RULE_SSRF, TAINT_RULE_CRED, TAINT_RULE_MAIL])
            then SEV_WARNING else SEV_ERROR;
 end;
 
@@ -947,9 +1000,10 @@ begin
       Src.Note      := JStr(O, 'note', '');
       Src.Categories:= JStrs(O, 'categories');
       Src.TrustedArgs:= JStrs(O, 'trusted_args');
+      Src.Remote     := JBool(O, 'remote', False);
       for Cat in Src.Categories do
         if not MatchText(Cat, [TAINT_CAT_SQL, TAINT_CAT_CMD, TAINT_CAT_PATH, TAINT_CAT_DESER, TAINT_CAT_HTML, TAINT_CAT_LOG,
-                               TAINT_CAT_FMT, TAINT_CAT_REDIRECT, TAINT_CAT_REGEX, TAINT_CAT_SSRF, TAINT_CAT_CRED]) then
+                               TAINT_CAT_FMT, TAINT_CAT_REDIRECT, TAINT_CAT_REGEX, TAINT_CAT_SSRF, TAINT_CAT_CRED, TAINT_CAT_MAIL]) then
           raise ELintConfigError.CreateFmt('taint: source "%s" in %s names unknown category "%s"', [Src.Id, AWhat, Cat]);
       if Src.Name <> '' then ACfg.Sources:= ACfg.Sources + [Src];
     end;
@@ -976,8 +1030,9 @@ begin
       Snk.Proven        := JBool(O, 'proven', False);
       Snk.UnlessMentions:= JStr(O, 'unless_mentions', '');
       Snk.Cwe           := JStr(O, 'cwe', '');
+      Snk.SafeLastArg   := JStr(O, 'safe_last_arg', '');
       if not MatchText(Snk.Rule, [TAINT_RULE_SQL, TAINT_RULE_CMD, TAINT_RULE_PATH, TAINT_RULE_DESER, TAINT_RULE_HTML, TAINT_RULE_LOG,
-                                  TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX, TAINT_RULE_SSRF, TAINT_RULE_CRED]) then
+                                  TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX, TAINT_RULE_SSRF, TAINT_RULE_CRED, TAINT_RULE_MAIL]) then
         raise ELintConfigError.CreateFmt('taint: sink "%s" in %s names unknown rule "%s"', [Snk.Id, AWhat, Snk.Rule]);
       if Snk.Name <> '' then ACfg.Sinks:= ACfg.Sinks + [Snk];
     end;
@@ -1205,6 +1260,11 @@ begin
   FSyms        := TDictionary<string, TSymbol>.Create;
   FPaths       := TDictionary<string, string>.Create;
   FLines       := TDictionary<string, TArray<string>>.Create;
+  FFolderTests := TDictionary<string, TArray<TFolderTest>>.Create;
+  FFolderRx    := TRegEx.Create(FOLDER_GUARD_RX, [roIgnoreCase]);
+  FDotDotRx    := TRegEx.Create(DOTDOT_GUARD_RX, [roIgnoreCase]);
+  FAssignRx    := TRegEx.Create(ANY_ASSIGN_RX, [roIgnoreCase]);
+  FValueRx     := TRegEx.Create(VALUE_RX);
   FRoutineRows := TDictionary<string, TArray<TDataFlowRow>>.Create;
   FMembers     := nil;
   FProjNames   := TDictionary<string, Boolean>.Create;
@@ -1255,6 +1315,7 @@ begin
   FSyms.Free;
   FPaths.Free;
   FLines.Free;
+  FFolderTests.Free;
   FRoutineRows.Free;
   FMembers.Free;
   FProjNames.Free;
@@ -1632,6 +1693,120 @@ begin
     end;
 end;
 
+{ Argument AIndex (0-based) of an argument list as CallArgText gives it, literals blanked; '' when there is none. }
+function ArgText(const AArgs: string; AIndex: Integer): string;
+begin
+  Result:= '';
+  var S: string:= CodeOnly([AArgs], 0, 0)[0];
+  var Depth: Integer:= 0;
+  var Arg: Integer:= 0;
+  for var C: Char in S do
+  begin
+    if CharInSet(C, ['(', '[']) then Inc(Depth)
+    else if CharInSet(C, [')', ']']) then Dec(Depth);
+    if (C = ',') and (Depth = 0) then Inc(Arg)
+    else if Arg = AIndex then Result:= Result + C;  // dl:ok concat-in-loop@2a56 -- one call argument, tens of characters
+  end;
+end;
+
+{ The folder tests in the body of X (FOLDER_GUARD_RX, DOTDOT_GUARD_RX): the line of each and the text that names the tested
+  value. Read once per routine. }
+function TTaintWalker.FolderTestsOf(AStore: Integer; const X: TSymbol): TArray<TFolderTest>;
+var
+  Found: TArray<TFolderTest>;
+
+  procedure Note(ALine: Integer; const AMatch: TMatch);
+  begin
+    var T: TFolderTest:= Default(TFolderTest);
+    T.Line:= ALine;
+    for var G: Integer:= 1 to AMatch.Groups.Count - 1 do
+      if AMatch.Groups[G].Success then T.Names:= T.Names + ' ' + AMatch.Groups[G].Value;
+    Found:= Found + [T];
+  end;
+
+begin
+  var Key: string:= Format('%d|%d', [AStore, X.Id]);
+  if FFolderTests.TryGetValue(Key, Result) then Exit;
+  Found:= nil;
+  var Lines: TArray<string>:= LinesOf(AStore, X.FileId);
+  if (X.ImplStartLine > 0) and (X.ImplEndLine >= X.ImplStartLine) and (X.ImplEndLine <= Length(Lines)) then
+  begin
+    var Code: TArray<string>:= CodeOnly(Lines, X.ImplStartLine - 1, X.ImplEndLine - 1);
+    for var I: Integer:= 0 to High(Code) do
+    begin
+      for var M: TMatch in FFolderRx.Matches(Code[I]) do Note(X.ImplStartLine + I, M);
+      for var M: TMatch in FDotDotRx.Matches(Lines[X.ImplStartLine - 1 + I]) do
+        if Copy(Code[I], M.Index, 1) = Copy(M.Value, 1, 1) then Note(X.ImplStartLine + I, M);  { not inside a comment }
+    end;
+  end;
+  Result:= Found;
+  FFolderTests.Add(Key, Result);
+end;
+
+{ True when the body of X, up to line ALastLine, tests that a path stays inside a folder, or holds no parent-folder part,
+  and the tested value is connected with the text AUse: named in it, or linked to a name in it by assignments in either
+  direction (`Full := TPath.Combine(Dest, N)` -- testing Full covers a sink that names N). AUse = 'Result' asks whether
+  the value X hands back is tested. Text-level, and it leans to silence: a wrong link hides a finding, it never invents one. }
+function TTaintWalker.FolderChecked(AStore: Integer; const X: TSymbol; ALastLine: Integer; const AUse: string): Boolean;
+var
+  Code  : TArray<string>;
+  Linked: TArray<string>;
+  M     : TMatch;
+  I     : Integer;
+
+  function Touches(const S: string): Boolean;
+  begin
+    Result:= False;
+    for var W: TMatch in FValueRx.Matches(S) do
+      if InStrs(W.Value, Linked) then Exit(True);
+  end;
+
+  procedure Link(const S: string);
+  begin
+    for var W: TMatch in FValueRx.Matches(S) do
+      if not InStrs(W.Value, Linked) then Linked:= Linked + [W.Value];
+  end;
+
+begin
+  Result:= False;
+  var Tests: TArray<TFolderTest>:= FolderTestsOf(AStore, X);
+  if (Tests = nil) or (Tests[0].Line > ALastLine) or (ALastLine > X.ImplEndLine) then Exit;
+  Code:= CodeOnly(LinesOf(AStore, X.FileId), X.ImplStartLine - 1, ALastLine - 1);
+  Linked:= nil;
+  Link(AUse);
+  { backwards: what the used values were built from; then forwards: what was built from those }
+  for I:= High(Code) downto 0 do
+  begin
+    M:= FAssignRx.Match(Code[I]);
+    if M.Success and InStrs(M.Groups[1].Value, Linked) then Link(Copy(Code[I], M.Length + 1, MaxInt));
+  end;
+  for var S: string in Code do
+  begin
+    M:= FAssignRx.Match(S);
+    if M.Success and Touches(Copy(S, M.Length + 1, MaxInt)) then Link(M.Groups[1].Value);
+  end;
+  for var T: TFolderTest in Tests do
+    if (T.Line <= ALastLine) and Touches(T.Names) then Exit(True);
+end;
+{ True when the body of X, up to line ALastLine, looks for a line break or replaces one: the header text it builds is
+  taken as checked. Text-level and for the whole routine, so it leans to silence. }
+function TTaintWalker.BreaksHandled(AStore: Integer; const X: TSymbol; ALastLine: Integer): Boolean;
+begin
+  Result:= False;
+  var Lines: TArray<string>:= LinesOf(AStore, X.FileId);
+  if (X.ImplStartLine <= 0) or (ALastLine < X.ImplStartLine) or (ALastLine > Length(Lines)) then Exit;
+  for var S: string in CodeOnly(Lines, X.ImplStartLine - 1, ALastLine - 1) do
+    if TRegEx.IsMatch(S, BREAK_RX, [roIgnoreCase]) and TRegEx.IsMatch(S, BREAK_TEST_RX, [roIgnoreCase]) then Exit(True);
+end;
+
+{ True when the rule being evaluated takes a value of ASource as harmless: the row names other categories, or the rule is
+  about mail headers and the value does not come from another machine. }
+function TTaintWalker.Trusts(const ASource: TTaintSourceEntry): Boolean;
+begin
+  Result:= ((ASource.Categories <> nil) and not InStrs(FCat, ASource.Categories))
+    or (SameText(FCat, TAINT_CAT_MAIL) and not ASource.Remote);
+end;
+
 { SLZ-TAINTFP: the fields of out parameter ARow.DstName that the sources of the 'outparam'
   row ARow are written into inside T, when T writes that parameter ONLY field by field
   ('pUnits[I].Error := Line'); '' (the whole value) otherwise: a library routine, a source
@@ -1808,7 +1983,7 @@ begin
   for var Src: TTaintSourceEntry in FCfg.Sources do
     if SameText(Src.Kind, KIND_READ) and (OwnerSeg(Src.Name) <> '') and NameMatches(Src.Name, R, ARow.FileId, Weak) then
     begin
-      if (Src.Categories = nil) or InStrs(FCat, Src.Categories) then
+      if not Trusts(Src) then
       begin
         var TailRow: TDataFlowRow:= ARow;
         TailRow.SrcCol:= TailCol;
@@ -2720,7 +2895,7 @@ begin
       if FCat = TAINT_CAT_CRED then Exit;
       { a source this rule trusts (ParamStr under path-traversal), or a trusted argument
         (ParamStr(0)): clean, not walked into }
-      if (Src.Categories <> nil) and not InStrs(FCat, Src.Categories) then Exit;
+      if Trusts(Src) then Exit;
       if (Src.TrustedArgs <> nil) and InStrs(CallArgText(AStore, ARow.FileId, ARow.SrcLine, ARow.SrcCol), Src.TrustedArgs) then Exit;
       AddHit(Result, SourceHit(AStore, X, ARow,
         if OwnerSeg(Src.Name) <> '' then OwnerSeg(Src.Name) + '.' + LastSeg(Src.Name) else LastSeg(Src.Name),
@@ -2731,8 +2906,8 @@ begin
     `Q.FieldByName('N').AsString`, a database column (second-order) source by default }
   if (FCat <> TAINT_CAT_CRED) and ChainTailHit(AStore, X, ARow, Result) then Exit;
   { e. an unresolved `X.Text` on a receiver named like an input control }
-  var Unbound: Boolean:= (FCat <> TAINT_CAT_CRED) and not R.Found;
-  if Unbound and (FCfg.WeakReceiverRegex <> '') and SameText(R.Name, WEAK_TEXT_LEAF) and (R.Receiver <> '')
+  var ReadsControls: Boolean:= (FCfg.WeakReceiverRegex <> '') and not MatchText(FCat, [TAINT_CAT_CRED, TAINT_CAT_MAIL]);
+  if (not R.Found) and ReadsControls and SameText(R.Name, WEAK_TEXT_LEAF) and (R.Receiver <> '')
      and FWeakRegex.IsMatch(R.Receiver) then
   begin
     { F1: a receiver of known type is no longer judged by its spelling. An input control is
@@ -2748,6 +2923,9 @@ begin
   for San in FCfg.Sanitizers do
     if (InStrs(FCat, San.Sanitizes) or InStrs(TAINT_CAT_ALL, San.Sanitizes)) and NameMatches(San.Name, R, ARow.FileId, Weak) then
       Exit;
+  { b2. a call that names a line break (StringReplace(S, #13#10, ' ', ..)) cleans a mail header }
+  if SameText(FCat, TAINT_CAT_MAIL) and TRegEx.IsMatch(R.Name, '^' + BREAK_TEST_RX, [roIgnoreCase])
+     and TRegEx.IsMatch(CallArgText(AStore, ARow.FileId, ARow.SrcLine, ARow.SrcCol), BREAK_RX, [roIgnoreCase]) then Exit;
   { c. a propagator: the listed arguments at this site (not a path hop: the value
     stays in the same routine) }
   for Prp in FCfg.Propagators do
@@ -2759,6 +2937,11 @@ begin
         for I:= 0 to High(Result.Hits) do Result.Hits[I].Weak:= True;
       Exit;
     end;
+  { c2. a project routine that tests the folder itself hands back a checked path }
+  if SameText(FCat, TAINT_CAT_PATH) and R.Found and (R.Store = STORE_PROJECT) and IsRoutine(R.Sym)
+     and FolderChecked(R.Store, R.Sym, R.Sym.ImplEndLine, SLOT_RESULT) then Exit;
+  if SameText(FCat, TAINT_CAT_MAIL) and R.Found and (R.Store = STORE_PROJECT) and IsRoutine(R.Sym)
+     and BreaksHandled(R.Store, R.Sym, R.Sym.ImplEndLine) then Exit;
   { d. a routine whose own facts say what its Result derives from }
   Result:= CallSummary(AStore, X, ARow, R, SLOT_RESULT, -1);
 end;
@@ -3029,7 +3212,7 @@ begin
     if SameText(Src.Kind, KIND_CALL) and NameMatches(Src.Name, R, ARow.FileId, Weak) then
     begin
       if FCat = TAINT_CAT_CRED then Exit;
-      if (Src.Categories <> nil) and not InStrs(FCat, Src.Categories) then Exit;
+      if Trusts(Src) then Exit;
       AddHit(Result, SourceHit(AStore, X, ARow, LastSeg(Src.Name), Src.Kind, ' (out argument)',
         Weak or R.Weak or SameText(Src.Confidence, CONF_WEAK)));
       Exit;
@@ -3339,6 +3522,8 @@ begin
   AWeak:= False;
   if not SinkShapeMatches(AEntry, ARow) then Exit(False);
   if (AEntry.UnlessMentions <> '') and BodyMentions(STORE_PROJECT, X, AEntry.UnlessMentions) then Exit(False);
+  if (AEntry.SafeLastArg <> '') and TRegEx.IsMatch(CallArgText(STORE_PROJECT, ARow.FileId, ARow.DstLine, ARow.DstCol),
+     ',\s*' + TRegEx.Escape(AEntry.SafeLastArg) + '$', [roIgnoreCase]) then Exit(False);
   R:= Resolve(STORE_PROJECT, X, ARow.FileId, ARow.DstLine, ARow.DstCol, ARow.DstName);
   { a resolved PROJECT routine of that name is project code, not the catalogued API }
   { an external import declared in the project IS the catalogued API (v156 FIX-TAINT) }
@@ -3563,6 +3748,10 @@ begin
   for H in AHits do
     if not FieldPruned(H, X) then Hits:= Hits + [H];
   if Hits = nil then Exit;
+  if SameText(ARule, TAINT_RULE_MAIL) and BreaksHandled(STORE_PROJECT, X, ARow.DstLine) then Exit;
+  { a path the routine tests against its folder first is no traversal }
+  if SameText(ARule, TAINT_RULE_PATH) and FolderChecked(STORE_PROJECT, X, ARow.DstLine,
+     ArgText(CallArgText(STORE_PROJECT, ARow.FileId, ARow.DstLine, ARow.DstCol), ARow.DstIndex)) then Exit;
   TArray.Sort<THit>(Hits, TComparer<THit>.Construct(
     function(const A, B: THit): Integer
     begin

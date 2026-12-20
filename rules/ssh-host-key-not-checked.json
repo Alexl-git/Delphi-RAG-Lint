@@ -1,0 +1,8 @@
+{
+  "id": "ssh-host-key-not-checked",
+  "severity": "warning",
+  "category": "security",
+  "enabled": false,
+  "message": "SSH host key accepted without a check (CWE-295) -- any machine that answers is taken for the server; keep StrictHostKeyChecking on with a known_hosts file, or pass the expected host key.",
+  "warn_capture": "warn"
+}

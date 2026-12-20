@@ -30,6 +30,8 @@ const
   RULE_HOST_DISALLOWED   = 'disallowed-dfm-property';
   /// <summary>Host rule widened by 1.70 DFMROUTE: a WebBroker action item streamed without a MethodType line (mtAny is the default and is not streamed) or with MethodType = mtAny accepts every HTTP method.</summary>
   RULE_HOST_ANY_METHOD   = 'web-route-any-method';
+  /// <summary>Host rule widened to form files: a connection component whose stored parameters or connection string switch encryption off or accept any server certificate.</summary>
+  RULE_HOST_DB_TRANSPORT = 'db-transport-not-secured';
 
 type
   /// <summary>Checker entry points of v154 lane DFM; every method is called by TV151Dispatch.</summary>
@@ -203,6 +205,7 @@ begin
     'A control stores a Hint but ShowHint is False and ParentShowHint is False -- the hint is never shown', False));
   ADecls.Add(V151Host(RULE_HOST_DISALLOWED));
   ADecls.Add(V151Host(RULE_HOST_ANY_METHOD));
+  ADecls.Add(V151Host(RULE_HOST_DB_TRANSPORT));
 end;
 
 { ---------------------------------------------------------------------------
@@ -533,6 +536,50 @@ begin
 end;
 
 { ---------------------------------------------------------------------------
+  db-transport-not-secured on a form file
+  --------------------------------------------------------------------------- }
+
+const
+  { the keys and values of rules\db-transport-not-secured.scm; here the component is known to be a connection,
+    so Encrypt and UseSSL need no second connection keyword }
+  DB_PLAIN_RX = '\b(Encrypt|UseSSL|Use Encryption for Data)\s*=\s*(no|false|0|optional)\b|\bWireCrypt\s*=\s*Disabled\b'
+    + '|\bSslMode\s*=\s*(disabled?|none|allow|prefer|preferred)\b';
+  DB_TRUST_RX = '\bTrust ?Server ?Certificate\s*=\s*(yes|true|1)\b|\bSSL_(WeakValidation|AllowInvHost)\s*=\s*(true|yes)\b';
+  { a server on the same machine, or a file database: nothing crosses the network }
+  DB_LOCAL_RX = '\b(Server|Data Source|Host)\s*=\s*(localhost|127\.|::1|\(local|\.(\\|;|$))|\bDriverID\s*=\s*SQLite';
+
+{ FireDAC stores its parameters as Params.Strings (one literal per line), ADO as ConnectionString (one literal, split
+  over lines with '+'). One finding per offending parameter line / connection string. }
+procedure CheckDbTransport(var ARun: TFormRun);
+begin
+  for var K: TDfmObj in ARun.Model.All do
+  begin
+    if not IsDbAccessClass(K.ClsName) or not ContainsText(ClassLeaf(K.ClsName), 'Connection') then Continue;
+    for var Prop: string in ['Params.Strings', 'ConnectionString'] do
+    begin
+      var P: Integer:= K.IndexOfProp(Prop);
+      if P < 0 then Continue;
+      var Lines: TArray<string>:= [DecodeDfmString(K.Props[P].Value)];
+      if SameText(Prop, 'Params.Strings') then
+      begin
+        Lines:= K.Props[P].Value.Split([#10]);
+        for var I: Integer:= 0 to High(Lines) do
+          Lines[I]:= DecodeDfmString(Lines[I].Trim([' ', '(', ')', #13, #9]));
+      end;
+      if TRegEx.IsMatch(string.Join(';', Lines), DB_LOCAL_RX, [roIgnoreCase]) then Continue;
+      for var I: Integer:= 0 to High(Lines) do
+      begin
+        var Trusts: Boolean:= TRegEx.IsMatch(Lines[I], DB_TRUST_RX, [roIgnoreCase]);
+        if Trusts or TRegEx.IsMatch(Lines[I], DB_PLAIN_RX, [roIgnoreCase]) then
+          ARun.Add(RULE_HOST_DB_TRANSPORT, SEV_WARNING, K.Props[P].Line + I, 1,
+            Format('%s: %s %s -- the login and the data can be read or changed on the network; require encryption and validate the server certificate.',
+              [K.ObjName, K.ClsName, if Trusts then 'accepts any server certificate (CWE-295)' else 'connects without encryption (CWE-319)']));
+      end;
+    end;
+  end;
+end;
+
+{ ---------------------------------------------------------------------------
   entry points
   --------------------------------------------------------------------------- }
 
@@ -565,6 +612,7 @@ begin
     if ACtx.Wants(RULE_HINT_INACTIVE) then CheckHintInactive(Run);
     if ACtx.Wants(RULE_HOST_DISALLOWED) then CheckDefaultPolicy(Run);
     if ACtx.Wants(RULE_HOST_ANY_METHOD) then CheckWebRoutes(Run);
+    if ACtx.Wants(RULE_HOST_DB_TRANSPORT) then CheckDbTransport(Run);
     Result:= Run.Found.ToArray;
   finally
     Run.Found.Free;

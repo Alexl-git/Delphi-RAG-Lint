@@ -434,7 +434,8 @@ begin
       Prop.Col:= Length(Raw) - Length(TrimLeft(Raw)) + 1;
       Depth:= 0;
       InStr:= False;
-      More:= ScanSegment(Prop.Value, Depth, InStr);
+      { the designer starts a long string on the line after '=' }
+      More:= ScanSegment(Prop.Value, Depth, InStr) or (Prop.Value = '');
       while ((Depth > 0) or More) and (I < Lines.Count) do
       begin
         T:= Trim(Lines[I]);
