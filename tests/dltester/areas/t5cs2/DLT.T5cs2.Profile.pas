@@ -85,12 +85,14 @@ begin
   var P: Integer:= Pos('{', Raw);
   Result:= nil;
   if P > 0 then
-    Result:= TJSONObject.ParseJSONValue(Copy(Raw, P, MaxInt)) as TJSONObject;
+    Result:= TJSONObject.ParseJSONValue(Copy(Raw, P, MaxInt)) as TJSONObject;  // nil when project-facts printed no JSON: the Fact* readers below read nil as empty, so each facts check fails
 end;
 
 function FactNames(pF: TJSONObject): TArray<string>;
 begin
   Result:= nil;
+  if pF = nil then
+    Exit;
   var Defs: TJSONArray:= pF.GetValue('defines') as TJSONArray;
   if Defs <> nil then
     for var V in Defs do
@@ -100,7 +102,7 @@ end;
 function FactStr(pF: TJSONObject; const pKey: string): string;
 begin
   Result:= '';
-  if pF.GetValue(pKey) <> nil then
+  if (pF <> nil) and (pF.GetValue(pKey) <> nil) then
     Result:= pF.GetValue(pKey).Value;
 end;
 
@@ -108,6 +110,8 @@ end;
 function FactDefs(pF: TJSONObject; const pName: string): TArray<TJSONObject>;
 begin
   Result:= nil;
+  if pF = nil then
+    Exit;
   var Defs: TJSONArray:= pF.GetValue('defines') as TJSONArray;
   if Defs <> nil then
     for var V in Defs do
@@ -118,6 +122,8 @@ end;
 function SourcesHave(pO: TJSONObject; const pSrc: string): Boolean;
 begin
   Result:= False;
+  if pO = nil then
+    Exit;
   var Arr: TJSONArray:= pO.GetValue('sources') as TJSONArray;
   if Arr <> nil then
     for var V in Arr do
@@ -209,9 +215,9 @@ begin
   var Fp: TJSONObject:= Facts(Cust, 'Win64', 'Profiling');
   var Plat2: TJSONObject:= Facts(Plat, 'Win64', 'Debug');
   try
-    Check('facts repl Win64/Debug NOT base_a (Base_Win64 replaces)', not Has(FactNames(Fr), 'base_a'));
+    Check('facts repl Win64/Debug NOT base_a (Base_Win64 replaces)', (Fr <> nil) and not Has(FactNames(Fr), 'base_a'));
     Check('facts repl Win64/Debug CONTAINS w64_only + debug', Has(FactNames(Fr), 'w64_only') and Has(FactNames(Fr), 'debug'));
-    Check('facts repl Win32/Release NOT release / base_a (Cfg_2_Win32 replaces)', not (Has(FactNames(Fr32), 'release') or Has(FactNames(Fr32), 'base_a')));
+    Check('facts repl Win32/Release NOT release / base_a (Cfg_2_Win32 replaces)', (Fr32 <> nil) and not (Has(FactNames(Fr32), 'release') or Has(FactNames(Fr32), 'base_a')));
     Check('facts cust Win64/Debug cfg = Cfg_2 (swapped alias)', FactStr(Fc, 'cfg') = 'Cfg_2');
     Check('facts cust Win64/Debug CONTAINS debug, NOT release', Has(FactNames(Fc), 'debug') and not Has(FactNames(Fc), 'release'));
     Check('facts cust Win64/Profiling cfg = Cfg_3, config = Profiling', (FactStr(Fp, 'cfg') = 'Cfg_3') and (FactStr(Fp, 'config') = 'Profiling'));

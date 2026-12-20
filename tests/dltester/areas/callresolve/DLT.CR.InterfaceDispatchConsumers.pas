@@ -88,12 +88,14 @@ implementation
 
 uses
   System.SysUtils,
+  System.Math,
   System.IOUtils,
   System.JSON,
   System.Generics.Collections,
   System.RegularExpressions,
   DLT.CR,
   DLT.Engine,
+  DLT.Json,
   DLT.WorkDir;
 
 const
@@ -256,10 +258,10 @@ end;
 procedure TDLCrInterfaceDispatchConsumersTest.Fc3JsonSixteenViaRows;
 begin
   var Raw: string:= TDLEngine.Run(['query', 'find-callers', '--name', 'TransferFile', '--resolved', '--json', '--db', FDb], FWork).StdOut;
-  var Arr: TJSONValue:= TJSONObject.ParseJSONValue(Raw.Substring(Raw.IndexOf('[')));
+  var Arr: TJSONArray:= TDLJson.RequireArray(Raw.Substring(Max(0, Raw.IndexOf('['))), 'find-callers --json');
   try
     var N: Integer:= 0;
-    for var Item: TJSONValue in TJSONArray(Arr) do
+    for var Item: TJSONValue in Arr do
       if Item.FindValue('via') <> nil then
         Inc(N);
     Assert.AreEqual(16, N, 'n');
@@ -271,11 +273,11 @@ end;
 procedure TDLCrInterfaceDispatchConsumersTest.Fc3JsonViaNamesInterface;
 begin
   var Raw: string:= TDLEngine.Run(['query', 'find-callers', '--name', 'TransferFile', '--resolved', '--json', '--db', FDb], FWork).StdOut;
-  var Arr: TJSONValue:= TJSONObject.ParseJSONValue(Raw.Substring(Raw.IndexOf('[')));
+  var Arr: TJSONArray:= TDLJson.RequireArray(Raw.Substring(Max(0, Raw.IndexOf('['))), 'find-callers --json');
   try
     var N: Integer:= 0;
     var Bad: Integer:= 0;
-    for var Item: TJSONValue in TJSONArray(Arr) do
+    for var Item: TJSONValue in Arr do
       if Item.FindValue('via') <> nil then
       begin
         Inc(N);
@@ -291,11 +293,11 @@ end;
 procedure TDLCrInterfaceDispatchConsumersTest.Fc3JsonInterfaceRowHasNoVia;  // dl:ok duplicate-code@ea7c -- REVIEWED 2026-12-03 DTEST1a-3: fixture/test scaffolding repeated per twin on purpose; each twin stays standalone like its old runner
 begin
   var Raw: string:= TDLEngine.Run(['query', 'find-callers', '--name', 'TransferFile', '--resolved', '--json', '--db', FDb], FWork).StdOut;
-  var Arr: TJSONValue:= TJSONObject.ParseJSONValue(Raw.Substring(Raw.IndexOf('[')));
+  var Arr: TJSONArray:= TDLJson.RequireArray(Raw.Substring(Max(0, Raw.IndexOf('['))), 'find-callers --json');
   try
     var N: Integer:= 0;
     var Rows: Integer:= 0;
-    for var Item: TJSONValue in TJSONArray(Arr) do
+    for var Item: TJSONValue in Arr do
       if Item.GetValue<string>('target_qname', '') = IFACE then
       begin
         Inc(Rows);

@@ -38,6 +38,8 @@ type
     function AtUseOk(const pDoc: TJSONObject; pLine, pCol: Integer): Boolean;
     function ClosedList: TArray<string>;
     function AllCodes(const pDoc: TJSONObject): TArray<string>;
+    function Doc: TJSONObject;
+    function AtDoc: TJSONObject;
   public
     /// <summary>Builds and indexes the fixture and runs every positive call once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -209,6 +211,18 @@ begin
       Result:= Result + [R.Value];
 end;
 
+function TDLT2a3CheckInitSurfaceTest.Doc: TJSONObject;
+begin
+  Assert.IsNotNull(FDoc, 'check-init --json printed no JSON object (exit ' + IntToStr(FAnswerCode) + '): ' + FAnswerErr);
+  Result:= FDoc;
+end;
+
+function TDLT2a3CheckInitSurfaceTest.AtDoc: TJSONObject;
+begin
+  Assert.IsNotNull(FAtDoc, 'check-init --at --json printed no JSON object (exit ' + IntToStr(FAtCode) + ')');
+  Result:= FAtDoc;
+end;
+
 procedure TDLT2a3CheckInitSurfaceTest.SetupFixture;
 begin
   FWork:= TDLWorkDir.New('t2a3-hbsurface');
@@ -232,8 +246,8 @@ end;
 
 procedure TDLT2a3CheckInitSurfaceTest.TearDownFixture;
 begin
-  FDoc.Free;
-  FAtDoc.Free;
+  Doc.Free;
+  AtDoc.Free;
   FFormatDoc.Free;
   TDLWorkDir.Drop(FWork);
 end;
@@ -282,57 +296,57 @@ end;
 
 procedure TDLT2a3CheckInitSurfaceTest.VerdictIsOneOfFour;
 begin
-  var V: string:= FDoc.GetValue<string>('verdict');
+  var V: string:= Doc.GetValue<string>('verdict');
   Assert.IsTrue((V = 'SET') or (V = 'NEVER-SET') or (V = 'MAY-BE-UNSET') or (V = 'UNKNOWN-CALLEE'), 'verdict=' + V);
 end;
 
 procedure TDLT2a3CheckInitSurfaceTest.ExitAgreesWithVerdict;
 begin
-  var Want: Integer:= (if FDoc.GetValue<string>('verdict') = 'SET' then 0 else 1);
-  Assert.AreEqual(Want, FAnswerCode, 'verdict=' + FDoc.GetValue<string>('verdict'));
+  var Want: Integer:= (if Doc.GetValue<string>('verdict') = 'SET' then 0 else 1);
+  Assert.AreEqual(Want, FAnswerCode, 'verdict=' + Doc.GetValue<string>('verdict'));
 end;
 
 procedure TDLT2a3CheckInitSurfaceTest.TargetHasKeys;
 begin
-  Assert.IsTrue(HasKeys(FDoc.GetValue('target'), ['qname', 'kind', 'file', 'line', 'type', 'zero_value']), 'target keys');
+  Assert.IsTrue(HasKeys(Doc.GetValue('target'), ['qname', 'kind', 'file', 'line', 'type', 'zero_value']), 'target keys');
 end;
 
 procedure TDLT2a3CheckInitSurfaceTest.TargetQnameEchoes;
 begin
-  Assert.AreEqual('HbCfg.GCount', (FDoc.GetValue('target') as TJSONObject).GetValue<string>('qname'), 'qname');
+  Assert.AreEqual('HbCfg.GCount', (Doc.GetValue('target') as TJSONObject).GetValue<string>('qname'), 'qname');
 end;
 
 procedure TDLT2a3CheckInitSurfaceTest.ProvenIsBoolean;
 begin
-  Assert.IsTrue(FDoc.GetValue('proven') is TJSONBool, 'proven type');
+  Assert.IsTrue(Doc.GetValue('proven') is TJSONBool, 'proven type');
 end;
 
 procedure TDLT2a3CheckInitSurfaceTest.ScopeIsProgramOrInstance;
 begin
-  var S: string:= FDoc.GetValue<string>('scope');
+  var S: string:= Doc.GetValue<string>('scope');
   Assert.IsTrue((S = 'program') or (S = 'instance'), 'scope=' + S);
 end;
 
 procedure TDLT2a3CheckInitSurfaceTest.UsesWritersLimitsAreArrays;
 begin
-  Assert.IsTrue((FDoc.GetValue('uses') is TJSONArray) and (FDoc.GetValue('writers') is TJSONArray)
-    and (FDoc.GetValue('limits') is TJSONArray), 'uses / writers / limits');
+  Assert.IsTrue((Doc.GetValue('uses') is TJSONArray) and (Doc.GetValue('writers') is TJSONArray)
+    and (Doc.GetValue('limits') is TJSONArray), 'uses / writers / limits');
 end;
 
 procedure TDLT2a3CheckInitSurfaceTest.RootsShape;
 begin
-  var R: TJSONValue:= FDoc.GetValue('roots');
+  var R: TJSONValue:= Doc.GetValue('roots');
   Assert.IsTrue(HasKeys(R, ['ordered', 'unordered']) and ((R as TJSONObject).GetValue('ordered') is TJSONArray), 'roots shape');
 end;
 
 procedure TDLT2a3CheckInitSurfaceTest.BudgetShape;
 begin
-  Assert.IsTrue(HasKeys(FDoc.GetValue('budget'), ['routines', 'ms', 'exhausted']), 'budget keys');
+  Assert.IsTrue(HasKeys(Doc.GetValue('budget'), ['routines', 'ms', 'exhausted']), 'budget keys');
 end;
 
 procedure TDLT2a3CheckInitSurfaceTest.MayBeUnsetNeverProven;
 begin
-  Assert.IsTrue((FDoc.GetValue<string>('verdict') <> 'MAY-BE-UNSET') or not FDoc.GetValue<Boolean>('proven'), 'MAY-BE-UNSET proven');
+  Assert.IsTrue((Doc.GetValue<string>('verdict') <> 'MAY-BE-UNSET') or not Doc.GetValue<Boolean>('proven'), 'MAY-BE-UNSET proven');
 end;
 
 procedure TDLT2a3CheckInitSurfaceTest.AtAnswersJson;
@@ -342,19 +356,19 @@ end;
 
 procedure TDLT2a3CheckInitSurfaceTest.AtJudgedUse;
 begin
-  Assert.IsTrue(AtUseOk(FAtDoc, AT_LINE, AT_COL), 'uses=' + FAtDoc.GetValue('uses').ToJSON);
+  Assert.IsTrue(AtUseOk(FAtDoc, AT_LINE, AT_COL), 'uses=' + (if AtDoc.GetValue('uses') = nil then '(none)' else AtDoc.GetValue('uses').ToJSON));
 end;
 
 procedure TDLT2a3CheckInitSurfaceTest.AtReasonCodesClosed;
 begin
-  var Codes: TArray<string>:= AllCodes(FAtDoc);
+  var Codes: TArray<string>:= AllCodes(AtDoc);
   var Bad: string:= '';
   var Closed: TArray<string>:= ClosedList;
   for var C: string in Codes do
     if (C <> '') and not TArray.Contains<string>(Closed, C) then
       Bad:= Bad + C + ',';
   // 1.52 INT (HBSOLVER wired): a SET answer carries no reason codes; any other verdict must carry one.
-  Assert.IsTrue((Length(Codes) > 0) or (FAtDoc.GetValue<string>('verdict') = 'SET'), 'no reason code on a non-SET verdict');
+  Assert.IsTrue((Length(Codes) > 0) or (AtDoc.GetValue<string>('verdict') = 'SET'), 'no reason code on a non-SET verdict');
   Assert.AreEqual('', Bad, 'codes outside the closed list');
 end;
 
@@ -420,7 +434,7 @@ end;
 
 procedure TDLT2a3CheckInitSurfaceTest.ControlKeyCheckFailsMinusKey;
 begin
-  var Minus: TJSONObject:= FDoc.Clone as TJSONObject;
+  var Minus: TJSONObject:= Doc.Clone as TJSONObject;
   try
     Minus.RemovePair('budget').Free;
     Assert.IsFalse(HasKeys(Minus, TOP_KEYS), 'the key check passed a document minus one key');

@@ -218,9 +218,13 @@ begin
     var ZText: string:= TFile.ReadAllText(Zeta);
     TT2e.Eng(['allow', Zeta, '--fix-line', IntToStr(Lz), '--fix-rule', 'duplicate-code', '--apply']);
     var AnchorHash: string:= '';
-    var AM: TMatch:= TRegEx.Match(TFile.ReadAllLines(Zeta)[Lz - 1], 'dl:ok duplicate-code@([0-9a-f]{4})');
-    if AM.Success then
-      AnchorHash:= AM.Groups[1].Value;
+    var ZLines: TArray<string>:= TFile.ReadAllLines(Zeta);
+    if (Lz > 0) and (Lz <= Length(ZLines)) then  // Lz = 0: no Zeta finding (ControlNoMarkerReportsZeta already failed)
+    begin
+      var AM: TMatch:= TRegEx.Match(ZLines[Lz - 1], 'dl:ok duplicate-code@([0-9a-f]{4})');
+      if AM.Success then
+        AnchorHash:= AM.Groups[1].Value;
+    end;
     TFile.WriteAllText(Zeta, ZText, TEncoding.ASCII);
     var PartnerHash: string:= '';
     var PM: TMatch:= TRegEx.Match(MarkerLine, 'dl:ok duplicate-code@([0-9a-f]{4})');
@@ -230,7 +234,8 @@ begin
     Ls.Free;
     Ls:= TList<string>.Create;
     Ls.AddRange(TFile.ReadAllLines(Alpha));
-    Ls[L2 - 1]:= Ls[L2 - 1].Replace('duplicate-code@' + PartnerHash, 'duplicate-code@' + AnchorHash);
+    if (L2 > 0) and (L2 <= Ls.Count) then  // L2 = 0: no per-file pair (PerFilePairIsAlphaTwo already failed)
+      Ls[L2 - 1]:= Ls[L2 - 1].Replace('duplicate-code@' + PartnerHash, 'duplicate-code@' + AnchorHash);
     WriteLines(Alpha, Ls);
     TT2e.Eng(['index', FWork, '--db', Db]);
     var All2: string:= TT2e.Eng(['lint-all', '--db', Db, '--quiet']).Both;

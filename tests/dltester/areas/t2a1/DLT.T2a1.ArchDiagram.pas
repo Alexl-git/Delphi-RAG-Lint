@@ -210,7 +210,10 @@ begin
     var R: TDLProcResult:= TDLProcess.Run(EDGE_EXE, ['--headless=new', '--disable-gpu', '--user-data-dir=' + TPath.Combine(FWork, 'edge'),
       '--dump-dom', 'file:///' + Probe.Replace('\', '/')], FWork, EDGE_TIMEOUT_MS);
     if R.StdOut.Contains('</html>') then
-      FPanel:= TRegEx.Match(R.StdOut, '<title>(PANEL\|[^<]*)</title>').Groups[1].Value
+    begin
+      var PM: TMatch:= TRegEx.Match(R.StdOut, '<title>(PANEL\|[^<]*)</title>');
+      FPanel:= if PM.Success then PM.Groups[1].Value else '(the probe page set no PANEL title)';
+    end
     else
       FPanelSkip:= 'the browser did not finish in 60 s';
   end;

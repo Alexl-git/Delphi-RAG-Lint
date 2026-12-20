@@ -105,7 +105,8 @@ end;
 
 function PlanOf(const pText: string): string;
 begin
-  Result:= TRegEx.Match(pText, '# plan ([0-9a-f]{16})').Groups[1].Value;
+  var M: TMatch:= TRegEx.Match(pText, '# plan ([0-9a-f]{16})');
+  Result:= if M.Success then M.Groups[1].Value else '';  // no plan line: '' (the plan checks then fail)
 end;
 
 function BuildForm(const pDir: string): string;

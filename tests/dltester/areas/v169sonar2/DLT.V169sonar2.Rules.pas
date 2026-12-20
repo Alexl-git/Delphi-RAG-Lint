@@ -52,11 +52,13 @@ implementation
 
 uses
   System.SysUtils,
+  System.Math,
   System.IOUtils,
   System.Classes,
   System.Generics.Collections,
   System.RegularExpressions,
   DLT.Engine,
+  DLT.Json,
   DLT.Paths,
   DLT.WorkDir;
 
@@ -71,6 +73,7 @@ end;
 function CatalogHas(pCat: TJSONObject; const pId: string): Boolean;
 begin
   Result:= False;
+  Assert.IsNotNull(pCat, 'rules --json printed no JSON object');
   for var R: TJSONValue in (pCat.GetValue('rules') as TJSONArray) do
     if (R as TJSONObject).GetValue<string>('id') = pId then
       Exit(True);
@@ -96,8 +99,9 @@ function TDLTV169Sonar2Test.FindLines(const pRule, pFixture: string): string;
 begin
   var Lines: TList<Integer>:= TList<Integer>.Create;
   try
-    var Doc: TJSONArray:= ParseAt(TDLEngine.Run(['lint', '--json', '--rules-dir', FRules,
-      TDLPaths.Repo('tests\lint\sonar2\' + pFixture + '.pas')], FWork).StdOut, '[') as TJSONArray;
+    var Raw: string:= TDLEngine.Run(['lint', '--json', '--rules-dir', FRules,
+      TDLPaths.Repo('tests\lint\sonar2\' + pFixture + '.pas')], FWork).StdOut;
+    var Doc: TJSONArray:= TDLJson.RequireArray(Raw.Substring(Max(0, Raw.IndexOf('['))), 'lint --json ' + pFixture);
     try
       for var F: TJSONValue in Doc do
         if (F as TJSONObject).GetValue<string>('rule') = pRule then

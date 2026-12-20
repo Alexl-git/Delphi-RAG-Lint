@@ -159,7 +159,7 @@ begin
     IndexFixture(Exe, TDLPaths.Repo('tests\fixtures\v163\x61-member-mode'), 'x61', Db61);
     var Ver: string:= Stamp(Db61);
     var Min: string:= '-';
-    var VerParts: TArray<string>:= Ver.Split(['-'])[0].Split(['.']);
+    var VerParts: TArray<string>:= (Ver + '-').Split(['-'])[0].Split(['.']);
     if (Length(VerParts) >= 2) and ((StrToIntDef(VerParts[0], 99) < 1) or ((StrToIntDef(VerParts[0], 99) = 1) and (StrToIntDef(VerParts[1], 99) < 63))) then  // dl:ok magic-literal@42a8, large-magic-number@42a8 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       Min:= Ver;
     var A: TAnswer:= Ask(Db61, Min, ['member', 'Filtered']);

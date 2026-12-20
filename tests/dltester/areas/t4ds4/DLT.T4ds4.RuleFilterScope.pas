@@ -92,7 +92,8 @@ begin
     FRec.Add(IDS[5], U.ExitCode = 2, 'exit=' + IntToStr(U.ExitCode));
     FRec.Add(IDS[6], TT4s4.Rx(U.Both, 'bare-except'), '');
     FRec.Add(IDS[7], TT4s4.Rx(U.Both, 'write-only-local'), '');
-    var Decl: string:= TRegEx.Match(U.Both, 'known rules \((\d+)\)', [roIgnoreCase]).Groups[1].Value;
+    var DeclM: TMatch:= TRegEx.Match(U.Both, 'known rules \((\d+)\)', [roIgnoreCase]);
+    var Decl: string:= if DeclM.Success then DeclM.Groups[1].Value else '';  // no "known rules (N)": the count check fails on ''
     FRec.Add(IDS[8], StrToIntDef(Decl, 0) > KNOWN_MIN, 'declared=' + Decl);
   finally
     Fx.Free;
