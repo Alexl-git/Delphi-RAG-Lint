@@ -71,6 +71,17 @@
   A resumed -Fresh run counts its library total as the old library's files less the ones the
   part-built file already holds, so `parsed n/total` never exceeds the total (1.70 FIXACC).
 
+  1.71 REPARSEA (plan docs\PLAN-171-parallel-reparse-FABLE.md, phase A):
+    A1  children are checked every -PollSec (default 5 s, was 60); SUMMARY.txt is still rewritten
+        only every -SummarySec (60 s) and at once when a step starts or ends, so a phase change
+        shows within one poll.
+    A2  a platform's project sections start as soon as THAT platform's library closes. A section's
+        platform is the engine's `index --dry-run --json` platform, else its .dproj default
+        <Platform>; a section whose platform cannot be told, or whose library is not rebuilt in
+        this run, waits for every library (the old behaviour). If the dry run fails, all sections wait.
+    A3  -ProjectJobs 0 (default) = min(sections, cores - 2), shared between the groups by size;
+        the projects ETA scales with it (-ProjectsMin still overrides when given).
+
   -Platforms takes a comma list (win32,win64,d5). Both forms work: from a pwsh prompt
     & tools\reparse-libraries.ps1 -Platforms win32,win64 -OutDir <dir>
   and through -File (one comma string, split inside the script):
@@ -85,8 +96,9 @@ param(
   [string]$D5Root = '\\alex9-1\D5Source',   # used only when -Platforms contains 'd5' (Delphi 5 source copy; wave 151 OPS)
   [string]$D5Db = 'C:\Projects\.drag-lint\library-D5.sqlite',
   [string]$ProjectsCsv = '',
-  [int]$ProjectJobs = 4,
-  [int]$PollSec = 60,
+  [int]$ProjectJobs = 0,          # 0 = auto: min(sections, cores - 2) (1.71 A3); was 4
+  [int]$PollSec = 5,              # how often children are checked (1.71 A1; was 60)
+  [int]$SummarySec = 60,          # SUMMARY.txt is rewritten at most this often, plus on every step start/end
   [double]$PostParseMin = 60,
   [double]$ProjectsMin = 75,
   [double]$CatchUpMin = 3,
@@ -246,9 +258,11 @@ if ($ProjectsCsv -eq '') {
   $ProjectsCsv = (@($j.indexes.sections | Where-Object { $_.name -ne 'Library' } | ForEach-Object { $_.name })) -join ','
 }
 $ProjectCount = @($ProjectsCsv -split ',').Count
+# 1.71 A3: the jobs default follows the machine. 16 children + 2 libraries stayed far under 64 GB (v170 run 2).
+if ($ProjectJobs -le 0) { $ProjectJobs = [Math]::Max(1, [Math]::Min($ProjectCount, [Environment]::ProcessorCount - 2)) }
 $Steps.Add([pscustomobject]@{ Name = 'projects'; Phase = 'projects'; Platform = ''
   Args = @('index', '--all', '--only', $ProjectsCsv, '--jobs', "$ProjectJobs", '--rule-cache-warm', 'off')
-  Proc = $null; Exit = $null; Started = $null; Ended = $null; Total = $ProjectCount })
+  Proc = $null; Exit = $null; Started = $null; Ended = $null; Total = $ProjectCount; Jobs = $ProjectJobs; Dep = @() })
 $Steps.Add([pscustomobject]@{ Name = 'catchup'; Phase = 'catchup'; Platform = ''
   Args = @('index', '--all', '--jobs', "$ProjectJobs", '--rule-cache-warm', 'off')
   Proc = $null; Exit = $null; Started = $null; Ended = $null; Total = 0 })
@@ -332,6 +346,19 @@ if ($Fresh) {
 
 $T0 = Get-Date
 
+# 1.71 A3 (base P4): the projects ETA no longer assumes 4 jobs. v170 run 2 (16 jobs): the 41 sections
+# summed 1183 s and the largest took 195 s, so wall = max(largest, work / jobs). -ProjectsMin wins when given.
+$ProjectsMinGiven = $PSBoundParameters.ContainsKey('ProjectsMin')
+$ProjectsWorkSec = 1183.0
+$ProjectsLargestSec = 195.0
+
+function Get-ProjectsEstimateSec($Step) {
+  if ($ProjectsMinGiven) { return $ProjectsMin * 60 }
+  $share = if ($ProjectCount -gt 0) { [Math]::Max(1, $Step.Total) / $ProjectCount } else { 1.0 }
+  $jobs = [Math]::Max(1, $Step.Jobs)
+  return [Math]::Max($ProjectsLargestSec, ($ProjectsWorkSec * $share) / $jobs)
+}
+
 function Start-Step($Step) {
   $log = Join-Path $OutDir "$($Step.Name).log"
   foreach ($f in @($log, "$log.err")) { if (Test-Path $f) { [IO.File]::Delete($f) } }
@@ -357,8 +384,9 @@ function Get-StepLeft($Step) {
       return ([Math]::Max(0, $Step.Total - $p.Parsed) * $el / $p.Parsed) + ($PostParseMin * 60) + $search
     }
     'projects' {
-      if ($null -eq $Step.Started) { return ($ProjectsMin * 60) }
-      return [Math]::Max(60, ($ProjectsMin * 60) - ((Get-Date) - $Step.Started).TotalSeconds)
+      $est = Get-ProjectsEstimateSec $Step
+      if ($null -eq $Step.Started) { return $est }
+      return [Math]::Max(30, $est - ((Get-Date) - $Step.Started).TotalSeconds)
     }
     default {
       if ($null -eq $Step.Started) { return ($CatchUpMin * 60) }
@@ -392,12 +420,31 @@ function Get-StepLine($Step) {
 function Write-Summary([string]$Phase, [string]$Tail) {
   $left = 0.0; $unknown = $false
   $libLeft = 0.0
+  $libByName = @{}
   foreach ($s in $Steps) {
+    if ($s.Phase -ne 'libraries') { continue }
     $l = Get-StepLeft $s
-    if ($l -lt 0) { $unknown = $true; continue }
-    if ($s.Phase -eq 'libraries') { $libLeft = [Math]::Max($libLeft, $l) } else { $left += $l }
+    if ($l -lt 0) { $unknown = $true; $l = 0.0 }
+    $libByName[$s.Name] = $l
+    $libLeft = [Math]::Max($libLeft, $l)
   }
-  $left += $libLeft
+  # A project group ends at (its library's remaining time) + (its own time); the groups run side by side.
+  $projEnd = 0.0
+  foreach ($s in $Steps) {
+    if ($s.Phase -ne 'projects') { continue }
+    $l = Get-StepLeft $s
+    $dep = 0.0
+    if ($null -eq $s.Started) {
+      $dep = if ($s.Dep.Count -eq 0) { $libLeft } else { ($s.Dep | ForEach-Object { if ($libByName.ContainsKey($_)) { $libByName[$_] } else { 0.0 } } | Measure-Object -Maximum).Maximum }
+    }
+    $projEnd = [Math]::Max($projEnd, $dep + $l)
+  }
+  foreach ($s in $Steps) {
+    if ($s.Phase -ne 'catchup') { continue }
+    $l = Get-StepLeft $s
+    if ($l -ge 0) { $left += $l }
+  }
+  $left += [Math]::Max($libLeft, $projEnd)
   $elapsed = Format-Span ((Get-Date) - $T0).TotalSeconds
   $eta = if ($unknown) { 'eta=unknown (no rate yet)' }
          elseif ($Phase -in 'done', 'failed') { 'eta=-' }
@@ -415,42 +462,121 @@ function Write-Summary([string]$Phase, [string]$Tail) {
   [IO.File]::Delete($tmp)
 }
 
-# Starts the steps of one phase, waits for them all, returns the failed names.
-function Invoke-Phase([string]$Phase) {
-  $mine = @($Steps | Where-Object { $_.Phase -eq $Phase })
-  foreach ($s in $mine) { Start-Step $s }
+# 1.71 A2: which platform's library does a section bind to? The engine's own dry run first
+# (`platform` is empty when the engine decides later), else the .dproj's default <Platform>.
+# '' = cannot tell: that section waits for every library, as before.
+function Get-SectionPlatforms([string]$Csv) {
+  $map = @{}
+  try {
+    $raw = (& $Engine index --all --only $Csv --dry-run --json 2>$null) -join "`n"
+    $dry = $raw.Substring($raw.IndexOf('{')) | ConvertFrom-Json
+    foreach ($sec in @($dry.sections)) {
+      $plat = ([string]$sec.platform).Trim().ToLowerInvariant()
+      if ($plat -eq '') {
+        $root = @($sec.roots | Where-Object { $_ -match '\.dproj$' } | Select-Object -First 1)[0]
+        if ($root -and (Test-Path -LiteralPath $root)) {
+          $m = [regex]::Match([IO.File]::ReadAllText($root), "<Platform Condition=""'\`$\(Platform\)'==''"">([^<]+)</Platform>")
+          if ($m.Success) { $plat = $m.Groups[1].Value.Trim().ToLowerInvariant() }
+        }
+      }
+      $map[[string]$sec.name] = $plat
+    }
+  } catch { $map = @{} }
+  return $map
+}
+
+# Splits the single 'projects' step into one step per library platform plus a remainder
+# ('projects') that waits for every library. Returns nothing; edits $Steps in place.
+function Split-ProjectSteps {
+  $proj = @($Steps | Where-Object { $_.Name -eq 'projects' })[0]
+  $libNames = @($Steps | Where-Object { $_.Phase -eq 'libraries' } | ForEach-Object { $_.Name })
+  $map = Get-SectionPlatforms $ProjectsCsv
+  $groups = @{}; $rest = New-Object System.Collections.Generic.List[string]
+  foreach ($name in @($ProjectsCsv -split ',')) {
+    $plat = if ($map.ContainsKey($name)) { $map[$name] } else { '' }
+    if ($plat -ne '' -and ($libNames -contains "library-$plat")) {
+      if (-not $groups.ContainsKey($plat)) { $groups[$plat] = New-Object System.Collections.Generic.List[string] }
+      $groups[$plat].Add($name)
+    } else { $rest.Add($name) }
+  }
+  if ($groups.Count -eq 0) { return }
+  foreach ($plat in @($groups.Keys | Sort-Object)) {
+    $names = $groups[$plat]
+    $jobs = [Math]::Max(1, [Math]::Min($names.Count, [int][Math]::Floor($ProjectJobs * $names.Count / $ProjectCount)))
+    $Steps.Insert($Steps.IndexOf($proj), [pscustomobject]@{ Name = "projects-$plat"; Phase = 'projects'; Platform = $plat
+      Args = @('index', '--all', '--only', ($names -join ','), '--jobs', "$jobs", '--rule-cache-warm', 'off')
+      Proc = $null; Exit = $null; Started = $null; Ended = $null; Total = $names.Count; Jobs = $jobs; Dep = @("library-$plat") })
+  }
+  if ($rest.Count -eq 0) { [void]$Steps.Remove($proj) }
+  else {
+    $proj.Args = @('index', '--all', '--only', ($rest -join ','), '--jobs', "$([Math]::Max(1, [Math]::Min($rest.Count, $ProjectJobs)))", '--rule-cache-warm', 'off')
+    $proj.Total = $rest.Count; $proj.Jobs = [Math]::Max(1, [Math]::Min($rest.Count, $ProjectJobs)); $proj.Dep = $libNames
+  }
+  $Notes.Add("PROJECTS by library: " + ((@($Steps | Where-Object { $_.Phase -eq 'projects' } | ForEach-Object { "$($_.Name)=$($_.Total)" })) -join ', ') + " (a group starts when its library closes)")
+}
+
+# One scheduler for the three phases. A step starts when every step it depends on has ended
+# with exit 0 (libraries: none; project groups: their library; catch-up: everything). A failed
+# step starts nothing further; steps already running finish. Returns the failed names.
+function Invoke-Steps {
+  $lastSummary = [datetime]::MinValue
+  $failed = New-Object System.Collections.Generic.List[string]
   while ($true) {
-    $running = 0
-    foreach ($s in $mine) {
-      if ($null -ne $s.Exit) { continue }
+    $changed = $false
+    foreach ($s in $Steps) {
+      if ($null -ne $s.Exit -or $null -eq $s.Started) { continue }
       if ($s.Proc.HasExited) {
         $s.Proc.WaitForExit()
         $s.Exit = $s.Proc.ExitCode
         $s.Ended = Get-Date
+        $changed = $true
+        if ($s.Exit -ne 0) { $failed.Add("$($s.Name)=$($s.Exit)") }
         continue
       }
-      $running++
       if ($s.Phase -eq 'libraries' -and $s.ParseSec -eq 0) {
         $p = Read-LibraryProgress (Join-Path $OutDir "$($s.Name).log")
         if ($p.Stage -ne '') { $s.ParseSec = ((Get-Date) - $s.Started).TotalSeconds }
       }
     }
-    Write-Summary $Phase ''
-    if ($running -eq 0) { break }
+    if ($failed.Count -eq 0) {
+      foreach ($s in $Steps) {
+        if ($null -ne $s.Started) { continue }
+        $deps = switch ($s.Phase) {
+          'libraries' { @() }
+          'projects' { @($s.Dep) }
+          default { @($Steps | Where-Object { $_.Name -ne $s.Name } | ForEach-Object { $_.Name }) }
+        }
+        $ready = $true
+        foreach ($d in $deps) {
+          $ds = @($Steps | Where-Object { $_.Name -eq $d })[0]
+          if ($null -eq $ds -or $null -eq $ds.Exit) { $ready = $false; break }
+        }
+        if ($ready) { Start-Step $s; $changed = $true }
+      }
+    }
+    $running = @($Steps | Where-Object { $null -ne $_.Started -and $null -eq $_.Exit }).Count
+    $waiting = @($Steps | Where-Object { $null -eq $_.Started }).Count
+    $phase = if (@($Steps | Where-Object { $_.Phase -eq 'libraries' -and $null -eq $_.Exit }).Count -gt 0) { 'libraries' }
+             elseif (@($Steps | Where-Object { $_.Phase -eq 'projects' -and $null -eq $_.Exit }).Count -gt 0) { 'projects' }
+             else { 'catchup' }
+    if ($changed -or $running -eq 0 -or ((Get-Date) - $lastSummary).TotalSeconds -ge $SummarySec) {
+      Write-Summary $phase ''
+      $lastSummary = Get-Date
+    }
+    if ($running -eq 0 -and ($failed.Count -gt 0 -or $waiting -eq 0)) { break }
     Start-Sleep -Seconds $PollSec
   }
-  return @($mine | Where-Object { $_.Exit -ne 0 } | ForEach-Object { "$($_.Name)=$($_.Exit)" })
+  return @($failed)
 }
 
 foreach ($s in $Steps) { $s | Add-Member -NotePropertyName ParseSec -NotePropertyValue 0.0 }
+Split-ProjectSteps
 
-foreach ($phase in @('libraries', 'projects', 'catchup')) {
-  $failed = @(Invoke-Phase $phase)
-  if ($failed.Count -gt 0) {
-    Write-Summary 'failed' "REPARSE FAILED in phase $phase`: $($failed -join ', ') (per-file resume: fix, then re-run with the same -OutDir)"
-    Write-Host "REPARSE FAILED in phase $phase`: $($failed -join ', ')"
-    exit 1
-  }
+$failed = @(Invoke-Steps)
+if ($failed.Count -gt 0) {
+  Write-Summary 'failed' "REPARSE FAILED: $($failed -join ', ') (per-file resume: fix, then re-run with the same -OutDir)"
+  Write-Host "REPARSE FAILED: $($failed -join ', ')"
+  exit 1
 }
 Write-Summary 'done' 'REPARSE DONE'
 Write-Host 'REPARSE DONE'
