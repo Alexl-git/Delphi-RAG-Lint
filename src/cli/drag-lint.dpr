@@ -261,6 +261,7 @@ uses
   DRagLint.V210.CharRange in '..\lint\v210\DRagLint.V210.CharRange.pas',
   DRagLint.V210.EpsilonNoAbs in '..\lint\v210\DRagLint.V210.EpsilonNoAbs.pas',
   DRagLint.V210.EqualsRules in '..\lint\v210\DRagLint.V210.EqualsRules.pas',
+  DRagLint.V210.ReplaceNoEffect in '..\lint\v210\DRagLint.V210.ReplaceNoEffect.pas',
   DRagLint.V210.BugShapes in '..\lint\v210\DRagLint.V210.BugShapes.pas',
   DRagLint.V168.SCA in '..\lint\v168\DRagLint.V168.SCA.pas',
   DRagLint.Fix.V168.SCA in '..\lint\fixers\DRagLint.Fix.V168.SCA.pas',

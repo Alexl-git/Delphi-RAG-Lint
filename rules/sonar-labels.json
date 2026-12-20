@@ -453,6 +453,7 @@
   "repeated-string-literal": {"type": "reliability"},
   "repeated-type-switch": {"type": "maintainability"},
   "replace-temp-with-query": {"type": "maintainability"},
+  "replace-without-effect": {"type": "maintainability"},
   "repo-caption-drift": {"type": "maintainability"},
   "repo-constraint-without-message": {"type": "maintainability"},
   "repo-derived-field-editable": {"type": "maintainability"},

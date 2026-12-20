@@ -453,6 +453,7 @@
   "repeated-string-literal": {"cwe": ["CWE-1106"]},
   "repeated-type-switch": {},
   "replace-temp-with-query": {},
+  "replace-without-effect": {},
   "repo-caption-drift": {},
   "repo-constraint-without-message": {},
   "repo-derived-field-editable": {},

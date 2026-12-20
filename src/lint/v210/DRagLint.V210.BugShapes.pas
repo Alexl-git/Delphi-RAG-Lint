@@ -42,6 +42,7 @@ uses
   , DRagLint.V210.CharRange
   , DRagLint.V210.EpsilonNoAbs
   , DRagLint.V210.EqualsRules
+  , DRagLint.V210.ReplaceNoEffect
   ;
 
 type
@@ -78,6 +79,7 @@ begin
   Add(RULE_EQUALS_CONSTANT, CheckEqualsConstant, 'Equals override always returns the same answer', False);
   Add(RULE_EQUALS_NO_NIL_CHECK, CheckEqualsNoNil, 'Equals override reads its argument without a nil or class test');
   Add(RULE_EQUALS_UNRELATED, CheckEqualsUnrelated, 'Objects of unrelated classes compared (A.Equals(B), A.ClassType = TFoo): never equal');
+  Add(RULE_REPLACE_NO_EFFECT, CheckReplaceNoEffect, 'Replacement with an empty pattern, or of a text by itself: the result is the input', False);
 end;
 
 class procedure TV210BugShapeRules.Catalog(const ADecls: TList<TV151RuleDecl>);

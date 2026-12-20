@@ -367,7 +367,8 @@ uses
   DLT.Area.Expltour in 'areas\expltour\DLT.Area.Expltour.pas',
   DLT.Area.V171idorder in 'areas\v171idorder\DLT.Area.V171idorder.pas',
   DLT.Area.V200rulesec1 in 'areas\v200rulesec1\DLT.Area.V200rulesec1.pas',
-  DLT.Area.V210medbug1 in 'areas\v210medbug1\DLT.Area.V210medbug1.pas';
+  DLT.Area.V210medbug1 in 'areas\v210medbug1\DLT.Area.V210medbug1.pas',
+  DLT.Area.V210ruletext in 'areas\v210ruletext\DLT.Area.V210ruletext.pas';
 
 const
   EXIT_FAILED = 1;
