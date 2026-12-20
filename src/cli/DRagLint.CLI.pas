@@ -8233,6 +8233,29 @@ begin
     BASE_HINT + pName + '. A property getter/setter is reached through its property: try find-callers --resolved --name ' + pName;
 end; // function
 
+{ 1.71 IDORDER: ASyms by file path, then position. FindSymbolsByKind answers in row-id order, which is the order the
+  files were stored in; the sort is here and not in its SQL because the purity stage reads every parameter of a library
+  through the same statement and needs no order. }
+function InPathOrder(const AStore: ISymbolStore; const ASyms: TArray<TSymbol>): TArray<TSymbol>;
+begin
+  Result:= ASyms;
+  var Paths: TDictionary<Int64, string>:= TDictionary<Int64, string>.Create;
+  try
+    for var S: TSymbol in ASyms do
+      if not Paths.ContainsKey(S.FileId) then Paths.Add(S.FileId, AStore.GetFilePath(S.FileId));
+    TArray.Sort<TSymbol>(Result, TComparer<TSymbol>.Construct(
+      function(const L, R: TSymbol): Integer
+      begin
+        Result:= if L.FileId = R.FileId then 0 else CompareText(Paths[L.FileId], Paths[R.FileId]);
+        if Result = 0 then Result:= CompareValue(L.StartLine, R.StartLine);
+        if Result = 0 then Result:= CompareValue(L.StartCol, R.StartCol);
+        if Result = 0 then Result:= CompareValue(L.Id, R.Id);
+      end));
+  finally
+    Paths.Free;
+  end;
+end;
+
 { v(A2): the --decl-contains arm of `query find`.
 
   Answers "which declarations SAY this?" for the clauses the extractor does not
@@ -8297,7 +8320,7 @@ begin
     { A qualified name begins with its unit, so a prefix scan IS the unit's
       symbol set -- no new store query for a narrowing that already has one. }
     Cands:= AStore.FindSymbolsByPrefix(AArgs.UnitName + '.', DECL_SCAN_CAP)
-  else Cands:= AStore.FindSymbolsByKind(AArgs.Kind, AArgs.PublicOnly, DECL_SCAN_CAP);
+  else Cands:= InPathOrder(AStore, AStore.FindSymbolsByKind(AArgs.Kind, AArgs.PublicOnly, DECL_SCAN_CAP));
 
   Reader:= TDeclTextReader.Create(AStore);
   try
@@ -10493,13 +10516,20 @@ begin
           end;
           Refs:= Refs + [Wr];
         end;
+        { 1.71 IDORDER: the files in the order the store answered them (by path), never by row id }
+        var FileRank: TDictionary<Int64, Integer>:= TDictionary<Int64, Integer>.Create;
+        try
+        for var Raw: TReference in RawRefs do FileRank.TryAdd(Raw.FileId, FileRank.Count);
         TArray.Sort<TReference>(Refs, TComparer<TReference>.Construct(
           function(const L, R: TReference): Integer
           begin
-            Result:= CompareValue(L.FileId, R.FileId);
+            Result:= CompareValue(FileRank[L.FileId], FileRank[R.FileId]);
             if Result = 0 then Result:= CompareValue(L.StartLine, R.StartLine);
             if Result = 0 then Result:= CompareValue(L.StartCol, R.StartCol);
           end));
+        finally
+          FileRank.Free;
+        end;
         Refs:= CollapseRefsAtSameSite(Refs); { one row per call site -- see the note on the function }
         Refs:= KeepRefs(Shadow, DbPath, Store, Refs); { 1.67 COND-READ }
         if AArgs.AsJson then AppendReferencesJson(Store, Refs, JRefs)
@@ -10786,7 +10816,7 @@ begin
         if StaleDbRefusesRun(AArgs, 'query', DbPath) then Exit(2);
         Continue; { manifest-resolved: stale DB reported, scan the rest }
       end;
-      for S in KeepSymbols(Shadow, DbPath, Store, Store.FindSymbolsByKind(AArgs.Kind, AArgs.PublicOnly, MaxInt)) do
+      for S in KeepSymbols(Shadow, DbPath, Store, InPathOrder(Store, Store.FindSymbolsByKind(AArgs.Kind, AArgs.PublicOnly, MaxInt))) do
       begin
         SetLength(AllSymbols, Length(AllSymbols) + 1);
         AllSymbols[High(AllSymbols)]:= S;

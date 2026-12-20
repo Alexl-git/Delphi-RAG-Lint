@@ -7324,6 +7324,12 @@ uses
   ;
 
 const
+  { 1.71 IDORDER: the order key of a row that may sit in ANOTHER file. Row ids follow the order the files were stored
+    in, so a sort by file_id gave two builds of one source two answers; the path does not. For a statement that reads
+    file_id from one table only (files has no such column, so the name binds outside the subquery). }
+  SQL_BY_FILE_PATH       = '(SELECT fo.path FROM files fo WHERE fo.id = file_id) COLLATE NOCASE';
+  { the same for the row of the table aliased s }
+  SQL_BY_S_PATH          = '(SELECT fo.path FROM files fo WHERE fo.id = s.file_id) COLLATE NOCASE';
   { the statements the TFDQuery readers and their raw twins (RawSymbolRows) share }
   SQL_FIND_BY_NAME       = 'SELECT * FROM symbols WHERE name = :name ';
   SQL_FIND_BY_NAME_CI    = 'SELECT * FROM symbols WHERE name = :name COLLATE NOCASE ';
@@ -7333,7 +7339,7 @@ const
     '            AND end_line <= start_line THEN 1 ELSE 0 END), ' +
     'qualified_name, ' +
     '(CASE WHEN impl_start_line IS NOT NULL AND impl_start_line > 0 THEN 0 ELSE 1 END), ' +
-    'file_id, start_line, id';
+    SQL_BY_FILE_PATH + ', start_line, start_col, id';
   SQL_ALL_CHILDREN       = 'SELECT * FROM symbols WHERE parent_id = :pid ORDER BY start_line, start_col, id';
   SQL_SYMBOL_BY_ID       = 'SELECT * FROM symbols WHERE id = :id LIMIT 1';
   SQL_FIND_BY_QNAME      = 'SELECT * FROM symbols WHERE qualified_name = :qname ';
@@ -7343,7 +7349,7 @@ const
     '            AND COALESCE(TRIM(heritage), '''') = '''' ' +
     '            AND end_line <= start_line THEN 1 ELSE 0 END), ' +
     '(CASE WHEN impl_start_line IS NOT NULL AND impl_start_line > 0 THEN 0 ELSE 1 END), ' +
-    'file_id, start_line, id';
+    SQL_BY_FILE_PATH + ', start_line, start_col, id';
   SQL_SYMBOLS_OF_FILE    = 'SELECT * FROM symbols WHERE file_id = :fid ORDER BY start_line, start_col';
   SQL_SYMBOLS_BESIDE     = 'SELECT * FROM symbols WHERE file_id = (SELECT file_id FROM symbols WHERE id = :id)';
   SQL_REFS_OF_FILE       = 'SELECT * FROM refs WHERE file_id = :fid ORDER BY start_line, start_col';
@@ -7583,7 +7589,7 @@ const
   SQL_FIELD_WRITERS_HEAD = 'SELECT ' + DATA_FLOWS_COLS + ' FROM data_flows WHERE (dst_kind = ''' + DF_DST_FIELD +
                            ''' OR (dst_kind = ''' + DF_DST_WRITE + ''' AND dst_receiver = ''''))' +
                            ' AND dst_name = :n COLLATE NOCASE AND owner_id IN (';
-  SQL_FIELD_WRITERS_TAIL = ') ORDER BY file_id, dst_line, dst_col';
+  SQL_FIELD_WRITERS_TAIL = ') ORDER BY ' + SQL_BY_FILE_PATH + ', dst_line, dst_col';
   SQL_PUT_DATA_FLOWS = 'INSERT INTO data_flows(' + DATA_FLOWS_COLS + ') VALUES (:fid, :sid, :own, :dk, ' +
                        ':dl, :dc, :di, :dn, :dr, :sk, :si, :sl, :sc, :sn, :vl, :cd)';
   SQL_PUT_DATA_FLOWS_VAL = 'INSERT INTO data_flows(' + DATA_FLOWS_COLS + DATA_FLOWS_VAL_COL + ') VALUES (:fid, :sid, :own, :dk, ' +
@@ -7938,7 +7944,8 @@ const
     'AND NOT (COALESCE(s.heritage, '''') = '''' AND NOT EXISTS (SELECT 1 FROM symbols k WHERE k.parent_id = s.id) ' +
     'AND EXISTS (SELECT 1 FROM symbols w WHERE w.file_id = s.file_id AND w.kind = ''class'' AND w.start_line > s.start_line ' +
     'AND w.qualified_name = s.qualified_name COLLATE NOCASE)) ' +
-    'ORDER BY (LOWER(sf.path) = LOWER(SUBSTR(df.path, 1, LENGTH(df.path) - 4) || ''.pas'')) DESC, s.id LIMIT 1) ' +
+    'ORDER BY (LOWER(sf.path) = LOWER(SUBSTR(df.path, 1, LENGTH(df.path) - 4) || ''.pas'')) DESC, sf.path COLLATE NOCASE, ' +
+    's.start_line, s.id LIMIT 1) ' +
     'WHERE depth = 0';
   { a child: the field of its name on the root class, else on the nearest resolved ancestor }
   SQL_CHILD = 'UPDATE dfm_objects SET pas_symbol_id = (SELECT f.id FROM dfm_objects r JOIN symbols f ' +
@@ -8870,7 +8877,7 @@ begin
   try
     Q.Connection:= FConn;
     Q.SQL.Text  := 'SELECT ' + CALL_LITERAL_ARGS_COLS + ' FROM call_literal_args WHERE callee_name = :n COLLATE NOCASE ' +
-                   'AND (:v = '''' OR value = :v COLLATE NOCASE) ORDER BY file_id, ordinal';
+                   'AND (:v = '''' OR value = :v COLLATE NOCASE) ORDER BY ' + SQL_BY_FILE_PATH + ', ordinal';
     Q.ParamByName('n').AsWideString:= ACalleeName;
     Q.ParamByName('v').AsWideString:= AValue;
     Q.Open;
@@ -8937,7 +8944,7 @@ begin
   if not HasIndirectEdges then Exit;
   L:= TList<TIndirectEdgeRow>.Create;
   Q:= NewExtQuery(SQL_INDIRECT_EDGES_SELECT + ByRoutineWhere(ACallerId, ATargetId, 'caller_symbol_id', 'target_symbol_id', Params) +
-    ' ORDER BY id', Params);
+    ' ORDER BY (SELECT fo.path FROM files fo WHERE fo.id = bind_file_id) COLLATE NOCASE, bind_line, bind_col, id', Params);
   try
     Q.Open;
     while not Q.Eof do
@@ -9955,7 +9962,8 @@ begin
     Q.Connection:= FConn;
     { Driven from inc_variants: only an include parsed in two or more contexts has tagged rows. }
     Q.SQL.Text:= 'SELECT t.id, v.file_id, v.host_file_id FROM inc_variants v JOIN ' + ATable +
-                 ' t ON t.file_id = v.file_id AND t.inc_variant = v.variant ORDER BY t.id, v.host_file_id';
+                 ' t ON t.file_id = v.file_id AND t.inc_variant = v.variant ORDER BY t.id, ' +
+                 '(SELECT h.path FROM files h WHERE h.id = v.host_file_id) COLLATE NOCASE, v.host_file_id';
     Q.Open;
     while not Q.Eof do
     begin
@@ -10200,7 +10208,8 @@ begin
                    '  (SELECT u.id FROM symbols u WHERE u.file_id = fi.file_id AND u.parent_id IS NULL ' +
                    '     AND u.kind IN (''unit'', ''program'', ''package'') ORDER BY u.id LIMIT 1) AS unit_id ' +
                    'FROM file_includes fi LEFT JOIN files f ON LOWER(f.path) = LOWER(fi.inc_path) ' +
-                   'ORDER BY fi.file_id, fi.ordinal';
+                   { 1.71 IDORDER: hosts by path -- the first host of an include is the one its declarations belong to }
+                   'ORDER BY (SELECT h.path FROM files h WHERE h.id = fi.file_id) COLLATE NOCASE, fi.file_id, fi.ordinal';
     Q.Open;
     ColHost   := Q.FieldByName('file_id');
     ColDepth  := Q.FieldByName('depth');
@@ -10588,7 +10597,7 @@ begin
   try
     Q.Connection:= FConn;
     Q.SQL.Text:= 'SELECT ' + DataFlowSelectCols + ' FROM data_flows WHERE dst_kind = ''' + DF_DST_GLOBAL + ''' AND ' +
-      'dst_name = :n COLLATE NOCASE AND (:f <= 0 OR file_id = :f) ORDER BY file_id, dst_line, dst_col';
+      'dst_name = :n COLLATE NOCASE AND (:f <= 0 OR file_id = :f) ORDER BY ' + SQL_BY_FILE_PATH + ', dst_line, dst_col';
     Q.ParamByName('n').AsWideString:= AName;
     Q.ParamByName('f').AsLargeInt  := AFileId;
     Result:= ReadDataFlowRows(Q);
@@ -12622,10 +12631,10 @@ begin
   //      implemented one. It discriminates for 398 of the 71258 duplicates
   //      (0.56%) and for ZERO of the 23664 type ones, because a
   //      class/interface/record row never carries an impl span.
-  //   3. then file_id, start_line, id. `id` is unique, so no two rows can tie and
+  //   3. then path, start_line, start_col, id. `id` is unique, so no two rows can tie and
   //      the order is TOTAL -- one database always answers the same first row.
-  //      What that does NOT buy, said plainly: file_id and id are reassigned by a
-  //      rebuild, so two rows separated only by those can swap between rebuilds.
+  //      Since 1.71 the file term is the PATH: file_id is reassigned by a rebuild, so
+  //      two rows separated only by it swapped between rebuilds.
   //
   // This does NOT make duplicate rows correct, and it does not pick the RIGHT
   // duplicate when two files each hold a full definition: it only orders them
@@ -12716,11 +12725,13 @@ begin
     '   OR (:tag = ''example''   AND COALESCE(d.example_text   , '''') <> '''') ' +
     '   OR (:tag = ''param''     AND COALESCE(d.params_json    , '''') NOT IN ('''', ''[]'')) ' +
     '   OR (:tag = ''exception'' AND COALESCE(d.exceptions_json, '''') NOT IN ('''', ''[]'')) ' +
-    '   OR (:tag = ''seealso''   AND COALESCE(d.seealso_json   , '''') NOT IN ('''', ''[]''))');
+    '   OR (:tag = ''seealso''   AND COALESCE(d.seealso_json   , '''') NOT IN ('''', ''[]'')) ' +
+    'ORDER BY ' + SQL_BY_S_PATH + ', s.start_line, s.start_col');
 
   FQFindUndocumented:= NewQuery(
     'SELECT s.* FROM symbols s ' + 'LEFT JOIN symbol_docs d ON d.symbol_id = s.id ' + 'WHERE d.symbol_id IS NULL ' + '  AND (:kind = '''' OR s.kind = :kind) ' +
-    '  AND (:publicOnly = 0 OR (s.modifiers IS NULL ' + '       OR (s.modifiers NOT LIKE ''%private%'' AND ' + '           s.modifiers NOT LIKE ''%protected%'')))');
+    '  AND (:publicOnly = 0 OR (s.modifiers IS NULL ' + '       OR (s.modifiers NOT LIKE ''%private%'' AND ' + '           s.modifiers NOT LIKE ''%protected%''))) ' +
+    'ORDER BY ' + SQL_BY_S_PATH + ', s.start_line, s.start_col');
 
   // v(A2): candidates for `query find --decl-contains`. Same publicOnly
   // predicate as FQFindUndocumented above, deliberately -- two different
@@ -12735,7 +12746,8 @@ begin
     'LIMIT :lim');
 
   FQFindByDocContains:= NewQuery(
-    'SELECT s.* FROM symbols s INNER JOIN symbol_docs d ON d.symbol_id = s.id ' + 'WHERE d.summary LIKE :pat OR d.remarks LIKE :pat OR d.example_text LIKE :pat');
+    'SELECT s.* FROM symbols s INNER JOIN symbol_docs d ON d.symbol_id = s.id ' + 'WHERE d.summary LIKE :pat OR d.remarks LIKE :pat OR d.example_text LIKE :pat ' +
+    'ORDER BY ' + SQL_BY_S_PATH + ', s.start_line, s.start_col');
 
   // v(ADP3 T3d, register D4): the 'WHERE d.summary IS NOT NULL' filter this
   // query used to carry is GONE. A symbol_docs row exists at all ONLY when
@@ -12752,7 +12764,8 @@ begin
   // facts block on such a decl even though `document --apply` cleans it
   // correctly -- the two routes diverged. The INNER JOIN alone is now the
   // whole predicate, which is the exact complement of FQFindUndocumented's.
-  FQListDocumentedSymbols:= NewQuery( 'SELECT s.* FROM symbols s ' + 'INNER JOIN symbol_docs d ON d.symbol_id = s.id ' + 'LIMIT :lim');
+  FQListDocumentedSymbols:= NewQuery( 'SELECT s.* FROM symbols s ' + 'INNER JOIN symbol_docs d ON d.symbol_id = s.id ' +
+    'ORDER BY ' + SQL_BY_S_PATH + ', s.start_line, s.start_col LIMIT :lim');
 
   FQFindContaining:= NewQuery( 'SELECT * FROM symbols ' + 'WHERE file_id = :fid AND start_line <= :line AND end_line >= :line ' + 'ORDER BY start_line DESC LIMIT 1');
 
@@ -12764,7 +12777,7 @@ begin
     single-column indexes return equal keys in rowid order, so `id` keeps the
     pick the old byte-exact statement made among exact-case children. }
   FQFindChildByName:= NewQuery( 'SELECT * FROM symbols WHERE parent_id = :pid AND name = :name COLLATE NOCASE ' +
-    'ORDER BY (CASE WHEN name = :exact THEN 0 ELSE 1 END), id LIMIT 1');
+    'ORDER BY (CASE WHEN name = :exact THEN 0 ELSE 1 END), start_line, start_col, id LIMIT 1');
 
   // v0.94 (hover scope fix): innermost routine whose IMPL BODY span contains
   // the cursor line -- ORDER BY impl_start_line DESC so a nested routine
@@ -12779,7 +12792,7 @@ begin
   // v0.20: completion helpers
   // LIKE pattern: escape _ and % in user input, then append %.
   // SQLite LIKE is case-insensitive for ASCII by default.
-  FQFindByPrefix:= NewQuery( 'SELECT * FROM symbols WHERE name LIKE :prefixLike ORDER BY name LIMIT :lim');
+  FQFindByPrefix:= NewQuery( 'SELECT * FROM symbols WHERE name LIKE :prefixLike ORDER BY name, qualified_name, ' + SQL_BY_FILE_PATH + ', start_line LIMIT :lim');  // dl:ok sql-injection-concat@4188 -- SQL_BY_FILE_PATH is a compile-time const, no input reaches it
 
   FQFindAllChildren:= NewQuery(SQL_ALL_CHILDREN);
 
@@ -12791,7 +12804,8 @@ begin
       name, and since EX3 / T2 every .dpr / .dpk has one -- so it is never a candidate. }
     'SELECT s.* FROM symbols s ' + 'LEFT JOIN refs r ON r.name_text = s.name COLLATE NOCASE ' + 'WHERE r.id IS NULL ' + '  AND (:kind = '''' OR s.kind = :kind) ' +
     '  AND s.name NOT IN (''Main'', ''Register'', ''initialization'', ''finalization'') ' + '  AND s.kind NOT IN (''constructor'', ''destructor'', ''program'', ''package'') ' +
-    '  AND (:includePrivate = 1 OR (s.modifiers IS NULL ' + '       OR s.modifiers NOT LIKE ''%private%''))');
+    '  AND (:includePrivate = 1 OR (s.modifiers IS NULL ' + '       OR s.modifiers NOT LIKE ''%private%'')) ' +
+    'ORDER BY ' + SQL_BY_S_PATH + ', s.start_line, s.start_col');
 
   // v0.26: compiler findings helpers
   FQFindCompilerFindings:= NewQuery(
@@ -12851,7 +12865,8 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.SQL.Text:= 'SELECT id FROM files ORDER BY id';
+    { 1.71 IDORDER: by path, so a run over the files reports (and stops at a cap) alike whatever order they were stored in }
+    Q.SQL.Text:= 'SELECT id FROM files ORDER BY path COLLATE NOCASE, path';
     Q.Open;
     var LIdField := Q.FieldByName('id');
     while not Q.Eof do
@@ -16566,7 +16581,8 @@ begin
       // value is ever introduced, it must be slotted into this CASE on purpose --
       // it will otherwise fall into the ELSE bucket (sorted last, alongside
       // 'ambiguous') rather than silently reordering the existing two.
-      ') ORDER BY CASE confidence WHEN ''certain'' THEN 0 ELSE 1 END, encl_qname', Owned);
+      ') ORDER BY CASE confidence WHEN ''certain'' THEN 0 ELSE 1 END, encl_qname, ' +
+      'file_path COLLATE NOCASE, start_line, start_col', Owned); { 1.71 IDORDER: total, so no tie falls to row ids }
     Q.ParamByName('x').AsLargeInt:= ATargetSymbolId;
     Q.Open;
     var LEnclosing_symbol_idField := Q.FieldByName('enclosing_symbol_id');
@@ -17057,7 +17073,7 @@ begin
     Q.SQL.Text:=
       'SELECT d.' + FarCol + ' AS far_id, s.qualified_name AS far_q, d.kind AS k, d.confidence AS c ' +
       'FROM dispatch_edges d JOIN symbols s ON s.id = d.' + FarCol + ' ' +
-      'WHERE d.' + NearCol + ' = :x ORDER BY s.qualified_name, d.' + FarCol;
+      'WHERE d.' + NearCol + ' = :x ORDER BY s.qualified_name, ' + SQL_BY_S_PATH + ', s.start_line, d.' + FarCol;
     Q.ParamByName('x').AsLargeInt:= ASymbolId;
     Q.Open;
     FldId:= Q.FieldByName('far_id');
@@ -18482,7 +18498,7 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.SQL.Text:= 'SELECT * FROM di_bindings WHERE interface_name = :intf ' + 'ORDER BY file_id, start_line';
+    Q.SQL.Text:= 'SELECT * FROM di_bindings WHERE interface_name = :intf ORDER BY ' + SQL_BY_FILE_PATH + ', start_line, start_col';
     Q.ParamByName('intf').AsWideString:= AInterfaceName;
     Q.Open;
     var LIdField := Q.FieldByName('id'            );
@@ -18531,7 +18547,7 @@ begin
   try
     Q.Connection:= FConn;
     Q.SQL.Text:= 'SELECT * FROM di_bindings WHERE impl_name = :impl COLLATE NOCASE ' +
-                 'ORDER BY file_id, start_line';
+                 'ORDER BY ' + SQL_BY_FILE_PATH + ', start_line, start_col';
     Q.ParamByName('impl').AsWideString:= AImplName;
     Q.Open;
     var LIdField := Q.FieldByName('id'            );
@@ -18642,7 +18658,7 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.SQL.Text:= 'SELECT * FROM refs WHERE kind = ''di-resolve'' AND name_text = :intf ' + 'ORDER BY file_id, start_line';
+    Q.SQL.Text:= 'SELECT * FROM refs WHERE kind = ''di-resolve'' AND name_text = :intf ORDER BY ' + SQL_BY_FILE_PATH + ', start_line, start_col';
     Q.ParamByName('intf').AsWideString:= AInterfaceName;
     Q.Open;
     var LIdField := Q.FieldByName('id');
@@ -18686,7 +18702,7 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.SQL.Text:= 'SELECT * FROM refs WHERE kind = ''di-unresolved'' ' + 'ORDER BY name_text, file_id, start_line';
+    Q.SQL.Text:= 'SELECT * FROM refs WHERE kind = ''di-unresolved'' ' + 'ORDER BY name_text, ' + SQL_BY_FILE_PATH + ', start_line, start_col';
     Q.Open;
     var LIdField := Q.FieldByName('id');
     var LSymbol_idField := Q.FieldByName('symbol_id');
@@ -19641,7 +19657,7 @@ begin
       '  (receiver_text IS NOT NULL AND lower(trim(CASE WHEN instr(receiver_text, ''<'') > 0 ' +
       '     THEN substr(receiver_text, 1, instr(receiver_text, ''<'') - 1) ELSE receiver_text END, ' +
       '     '' '' || char(9) || char(10) || char(13))) IN (' + Names + '))) ' +
-      'ORDER BY file_id, start_line, start_col';
+      'ORDER BY ' + SQL_BY_FILE_PATH + ', start_line, start_col';
     Q.Open;
     var FId       := Q.FieldByName('id');
     var FSymbolId := Q.FieldByName('symbol_id');
@@ -19802,7 +19818,7 @@ begin
       'field'), so those refs are that field's references too -- the owner's
       ruling. A METHOD accessor is not listed here: its accesses are call_edges
       rows, and FindResolvedCallers reports them. }
-    Q.SQL.Text:= if HasMemberAccesses then 'SELECT * FROM refs WHERE symbol_id = :sid ' + 'UNION SELECT refs.* FROM refs JOIN member_accesses ma ON ma.ref_id = refs.id ' + '  WHERE ma.accessor_symbol_id = :sid AND ma.accessor_kind = ''field'' ' + 'ORDER BY file_id, start_line' else 'SELECT * FROM refs WHERE symbol_id = :sid ORDER BY file_id, start_line';
+    Q.SQL.Text:= if HasMemberAccesses then 'SELECT * FROM (SELECT * FROM refs WHERE symbol_id = :sid ' + 'UNION SELECT refs.* FROM refs JOIN member_accesses ma ON ma.ref_id = refs.id ' + '  WHERE ma.accessor_symbol_id = :sid AND ma.accessor_kind = ''field'') ' + 'ORDER BY ' + SQL_BY_FILE_PATH + ', start_line, start_col, id' else 'SELECT * FROM refs WHERE symbol_id = :sid ORDER BY ' + SQL_BY_FILE_PATH + ', start_line, start_col, id';
     Q.ParamByName('sid').AsLargeInt:= ASymbolId;
     Q.Open;
     var LIdField := Q.FieldByName('id');
@@ -19917,7 +19933,9 @@ begin
     Scored.Sort(
       TComparer<TPair<Integer,
       TSymbol>>.Construct( function(const L, R: TPair<Integer, TSymbol>): Integer begin Result:= L.Key - R.Key; if Result = 0 then Result:= CompareText(L.Value.QualifiedName,
-            R.Value.QualifiedName); end));
+            R.Value.QualifiedName);
+            if (Result = 0) and (L.Value.FileId <> R.Value.FileId) then Result:= CompareText(GetFilePath(L.Value.FileId), GetFilePath(R.Value.FileId));
+            if Result = 0 then Result:= L.Value.StartLine - R.Value.StartLine; end));
     if Scored.Count > ATopK then Scored.Count:= ATopK;
     SetLength(Result, Scored.Count);
     for i:= 0 to Scored.Count - 1 do Result[i]:= Scored[i].Value;
@@ -19972,11 +19990,11 @@ begin
         'SELECT refs.*, ma.mode AS ma_mode, ce.confidence AS edge_conf' + HostCols + ' FROM refs ' +
         'LEFT JOIN member_accesses ma ON ma.ref_id = refs.id ' +
         'LEFT JOIN call_edges ce ON ce.ref_id = refs.id ' +
-        'WHERE (refs.name_text = :name COLLATE NOCASE' + ATTR_BOUND_TO_NAME + ')' + NoBareInh + ' ORDER BY refs.file_id, refs.start_line'
+        'WHERE (refs.name_text = :name COLLATE NOCASE' + ATTR_BOUND_TO_NAME + ')' + NoBareInh + ' ORDER BY ' + SQL_BY_FILE_PATH + ', refs.start_line, refs.start_col, refs.id'
       else
         'SELECT refs.*, ce.confidence AS edge_conf' + HostCols + ' FROM refs ' +
         'LEFT JOIN call_edges ce ON ce.ref_id = refs.id ' +
-        'WHERE (refs.name_text = :name COLLATE NOCASE' + ATTR_BOUND_TO_NAME + ')' + NoBareInh + ' ORDER BY refs.file_id, refs.start_line';
+        'WHERE (refs.name_text = :name COLLATE NOCASE' + ATTR_BOUND_TO_NAME + ')' + NoBareInh + ' ORDER BY ' + SQL_BY_FILE_PATH + ', refs.start_line, refs.start_col, refs.id';
     Q.ParamByName('name').AsWideString:= ACalleeName;
     Q.Open;
     var LIdField := Q.FieldByName('id');
@@ -20953,7 +20971,7 @@ var
       for I:= 0 to High(Kinds) do Sql:= Sql + IfThen(I = 0, '', ',') + ':k' + IntToStr(I);
       Sql:= Sql + ')';
     end;
-    Sql:= Sql + ' ORDER BY sc DESC, s.qualified_name LIMIT :n';
+    Sql:= Sql + ' ORDER BY sc DESC, s.qualified_name, ' + SQL_BY_S_PATH + ', s.start_line LIMIT :n';
     Q:= TFDQuery.Create(nil);
     try
       Q.Connection:= FConn;
@@ -22065,7 +22083,7 @@ begin
       // whole list up front so the per-hop query can reuse the connection.
       QCls.Connection:= FConn;
       QCls.SQL.Text  := 'SELECT id, qualified_name FROM symbols ' +
-                        'WHERE file_id = :fid AND kind = ''class'' ORDER BY id';
+                        'WHERE file_id = :fid AND kind = ''class'' ORDER BY start_line, start_col, id';
       QCls.ParamByName('fid').AsLargeInt:= AFileId;
       QCls.Open;
       while not QCls.Eof do
@@ -22800,7 +22818,7 @@ begin
     row than TdxSVGImageCollectionHelperInternal. Name and qualified_name break
     ties so the order is total and the output is reproducible. }
   Grams:= DRagLint.Query.Fuzzy.Trigrams(Term);
-  SqlText:= if Length(Grams) > 0 then 'SELECT s.* FROM symbol_trigrams t JOIN symbols s ON s.id = t.symbol_id' + ' WHERE t.trigram = :tg AND LOWER(s.name) LIKE :pat' + KindIn + ' ORDER BY LENGTH(s.name), s.name, s.qualified_name LIMIT :lim' else 'SELECT s.* FROM symbols s' + ' WHERE LOWER(s.name) LIKE :pat' + KindIn + ' ORDER BY LENGTH(s.name), s.name, s.qualified_name LIMIT :lim';
+  SqlText:= if Length(Grams) > 0 then 'SELECT s.* FROM symbol_trigrams t JOIN symbols s ON s.id = t.symbol_id' + ' WHERE t.trigram = :tg AND LOWER(s.name) LIKE :pat' + KindIn + ' ORDER BY LENGTH(s.name), s.name, s.qualified_name, ' + SQL_BY_S_PATH + ', s.start_line LIMIT :lim' else 'SELECT s.* FROM symbols s' + ' WHERE LOWER(s.name) LIKE :pat' + KindIn + ' ORDER BY LENGTH(s.name), s.name, s.qualified_name, ' + SQL_BY_S_PATH + ', s.start_line LIMIT :lim';
 
   List:= TList<TSymbol>.Create;
   Q   := TFDQuery.Create(nil);
@@ -23761,7 +23779,8 @@ const
     'WHERE (nv + nc) > 0 ' +
     '  AND EXISTS (SELECT 1 FROM unit_uses uu' +
     '              WHERE uu.file_id = agg.a AND uu.target_file_id = agg.b) ' +
-    'ORDER BY (nv + nc) DESC, a, b';
+    'ORDER BY (nv + nc) DESC, (SELECT fo.path FROM files fo WHERE fo.id = a) COLLATE NOCASE, ' +
+    '(SELECT fo.path FROM files fo WHERE fo.id = b) COLLATE NOCASE';
 var
   Q   : TFDQuery              ;
   List: TList<TUsesCensusEdge>;
@@ -24000,7 +24019,8 @@ const
     'WHERE ng > 0 AND nother = 0 ' +
     '  AND EXISTS (SELECT 1 FROM unit_uses uu' +
     '              WHERE uu.file_id = agg.a AND uu.target_file_id = agg.b) ' +
-    'ORDER BY ngn, a, b';
+    'ORDER BY ngn, (SELECT fo.path FROM files fo WHERE fo.id = a) COLLATE NOCASE, ' +
+    '(SELECT fo.path FROM files fo WHERE fo.id = b) COLLATE NOCASE';
 
   { RULE E's universe: what `uses B` can actually hand you -- interface section,
     top level, or an enum member (classic Delphi imports those unqualified). A
@@ -24328,7 +24348,10 @@ begin
     FConn.StartTransaction;
     try
     QFiles.Connection:= FConn;
-    QFiles.SQL.Text:= 'SELECT id, path, language FROM files';
+    { 1.71 IDORDER: the LAST row of a stem wins (AddOrSetValue), so a descending walk binds two files of one unit
+      name to the first path -- the row FindSymbolsByQualifiedName answers first too. In rowid order the target
+      changed with the order the files were stored in. }
+    QFiles.SQL.Text:= 'SELECT id, path, language FROM files ORDER BY path COLLATE NOCASE DESC, path DESC';
     QFiles.Open;
     var LPathField := QFiles.FieldByName('path');
     var LLanguageField := QFiles.FieldByName('language');

@@ -364,7 +364,8 @@ uses
   DLT.Area.Explframe in 'areas\explframe\DLT.Area.Explframe.pas',
   DLT.Area.Explareas in 'areas\explareas\DLT.Area.Explareas.pas',
   DLT.Area.Explpage in 'areas\explpage\DLT.Area.Explpage.pas',
-  DLT.Area.Expltour in 'areas\expltour\DLT.Area.Expltour.pas';
+  DLT.Area.Expltour in 'areas\expltour\DLT.Area.Expltour.pas',
+  DLT.Area.V171idorder in 'areas\v171idorder\DLT.Area.V171idorder.pas';
 
 const
   EXIT_FAILED = 1;

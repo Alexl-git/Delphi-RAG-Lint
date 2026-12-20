@@ -924,14 +924,14 @@ const
     'WHERE r.symbol_id = :s AND r.kind = ''property-spec'' AND p.parent_id = :c ORDER BY p.id';
   SQL_LOCAL_NAMED =
     'SELECT id FROM symbols WHERE parent_id = :p AND name = :n COLLATE NOCASE AND kind IN (''param'', ''local_var'') ' +
-    'ORDER BY id';
+    'ORDER BY start_line, start_col, id';
   SQL_MEMBER_NAMED =
-    'SELECT id FROM symbols WHERE parent_id = :p AND name = :n COLLATE NOCASE ORDER BY id';
+    'SELECT id FROM symbols WHERE parent_id = :p AND name = :n COLLATE NOCASE ORDER BY start_line, start_col, id';
   SQL_ANCESTOR =
     'SELECT ancestor_symbol_id FROM type_ancestors WHERE symbol_id = :s AND ancestor_symbol_id IS NOT NULL ORDER BY ordinal';
   SQL_UNIT_LEVEL =
     'SELECT s.id FROM symbols s JOIN symbols u ON u.id = s.parent_id ' +
-    'WHERE s.file_id = :f AND s.name = :n COLLATE NOCASE AND u.parent_id IS NULL ORDER BY s.id';
+    'WHERE s.file_id = :f AND s.name = :n COLLATE NOCASE AND u.parent_id IS NULL ORDER BY s.start_line, s.start_col, s.id';
   SQL_USED_VARS =
     'SELECT s.id FROM symbols s JOIN symbols u ON u.id = s.parent_id ' +
     'WHERE s.name = :n COLLATE NOCASE AND s.kind = ''var'' AND s.section = ''interface'' AND u.parent_id IS NULL ' +
@@ -964,7 +964,7 @@ const
     'WHERE s.name = :n COLLATE NOCASE AND s.kind = ''class'' ORDER BY s.id';
   SQL_ROUTINE_NAMED =
     'SELECT id FROM symbols WHERE parent_id = :p AND name = :n COLLATE NOCASE ' +
-    'AND kind IN (''method'', ''procedure'', ''function'') ORDER BY id';
+    'AND kind IN (''method'', ''procedure'', ''function'') ORDER BY start_line, start_col, id';
   { Where a slot's VALUE is read: the copies `Other:= Slot` and `Callee(.., Slot, ..)` start here. }
   SQL_READS_OF =
     'SELECT file_id, start_line, start_col, name_text FROM refs WHERE symbol_id = :s AND kind = ''read'' ORDER BY id';
