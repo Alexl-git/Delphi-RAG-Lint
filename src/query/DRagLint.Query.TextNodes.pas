@@ -247,6 +247,7 @@ var
   Edges   : TList<TGraphTextEdge>         ;
   Cache   : TDictionary<string, string>   ; { lower(name) -> declaring path, '' = none or ambiguous }
   LitCache: TDictionary<string, TArray<string>>; { 'k:'|'w:' + lower(word) -> LiteralPaths result }
+  Dotted  : TList<TPair<string, string>>  ; { lower(name) + path of each symbol whose name holds a dot; nil = not read yet }
   Node    : TGraphTextNode                ;
   Name    : string                        ;
   Target  : string                        ;
@@ -260,21 +261,60 @@ var
   FldLine   : TField                        ;
   FldSource : TField                        ;
 
+  { The symbols whose own name holds a dot (units, method resolution clauses) and ends in '.' + AName, added to APaths. }
+  procedure AddDottedSymbols(const AName: string; APaths: TList<string>);
+  begin
+    if Dotted = nil then
+    begin
+      Dotted:= TList<TPair<string, string>>.Create;
+      QName.Sql.Text:= 'SELECT DISTINCT LOWER(s.name) AS lname, f.path AS path FROM symbols s JOIN files f ON f.id = s.file_id ' +
+        'WHERE s.kind IN (' + LINK_KINDS + ') AND instr(s.name, ''.'') > 0';
+      QName.Open;
+      while not QName.Eof do
+      begin
+        Dotted.Add(TPair<string, string>.Create(QName.Fields[0].AsString, QName.Fields[1].AsString));
+        QName.Next;
+      end;
+      QName.Close;
+    end;
+    var Tail: string:= '.' + LowerCase(AName);
+    for var Symbol: TPair<string, string> in Dotted do
+      if EndsStr(Tail, Symbol.Key) and not APaths.Contains(Symbol.Value) then APaths.Add(Symbol.Value);
+  end;
+
+  { The query for a dotted name: qualified_name is it or ends in '.' + it. A qualified name always ends in the symbol's
+    own name, so that name is a dotted tail of AName (looked up here, on the name index) or longer than AName
+    (AddDottedSymbols). The LIKE alone scanned every symbol once per name. }
+  function DottedNameSql(const AName: string): string;
+  begin
+    var Tails: string:= ':n';
+    for var i: Integer:= 1 to AName.CountChar('.') do Tails:= Tails + ', :t' + IntToStr(i);
+    Result:= 'SELECT DISTINCT f.path AS path FROM symbols s JOIN files f ON f.id = s.file_id ' +
+      'WHERE s.kind IN (' + LINK_KINDS + ') AND s.name COLLATE NOCASE IN (' + Tails + ') ' +
+      'AND (s.qualified_name = :n COLLATE NOCASE OR s.qualified_name LIKE :tail) LIMIT 2';
+  end;
+
   function Resolve(const AName: string): string;
   var
     Paths: TList<string>;
   begin
     if Cache.TryGetValue(LowerCase(AName), Result) then Exit;
     Result:= '';
-    QName.Sql.Text:= if ContainsStr(AName, '.') then
-      'SELECT DISTINCT f.path AS path FROM symbols s JOIN files f ON f.id = s.file_id ' +
-        'WHERE s.kind IN (' + LINK_KINDS + ') AND (s.qualified_name = :n COLLATE NOCASE ' +
-        'OR s.qualified_name LIKE :tail) LIMIT 2'
+    QName.Sql.Text:= if ContainsStr(AName, '.') then DottedNameSql(AName)
     else
       'SELECT DISTINCT f.path AS path FROM symbols s JOIN files f ON f.id = s.file_id ' +
         'WHERE s.kind IN (' + LINK_KINDS + ') AND s.name = :n COLLATE NOCASE LIMIT 2';
     QName.ParamByName('n').AsWideString:= AName;
-    if QName.FindParam('tail') <> nil then QName.ParamByName('tail').AsWideString:= '%.' + AName;
+    if QName.FindParam('tail') <> nil then
+    begin
+      QName.ParamByName('tail').AsWideString:= '%.' + AName;
+      var Rest: string:= AName;
+      for var i: Integer:= 1 to AName.CountChar('.') do
+      begin
+        Rest:= Copy(Rest, Pos('.', Rest) + 1);
+        QName.ParamByName('t' + IntToStr(i)).AsWideString:= Rest;
+      end;
+    end;
     QName.Open;
     Paths:= TList<string>.Create;
     try
@@ -283,6 +323,8 @@ var
         Paths.Add(QName.Fields[0].AsString); { the one column: path }
         QName.Next;
       end;
+      QName.Close;
+      if ContainsStr(AName, '.') and (Paths.Count <= 1) then AddDottedSymbols(AName, Paths);
       if Paths.Count = 1 then Result:= Paths[0];
     finally
       Paths.Free;
@@ -365,6 +407,7 @@ begin
   ANodes:= nil;
   AEdges:= nil;
   Root:= LowerCase(ARootSubstr);
+  Dotted:= nil;
   Q:= TFDQuery.Create(nil);
   QName:= TFDQuery.Create(nil);
   QLit:= TFDQuery.Create(nil);
@@ -427,6 +470,7 @@ begin
     AEdges:= Edges.ToArray;
   finally
     LitCache.Free;
+    Dotted.Free;
     Cache.Free;
     NodeEdge.Free;
     Edges.Free;

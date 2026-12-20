@@ -159,6 +159,24 @@ begin
     end;
 end;
 
+{ The edge query of DoGraph: from_path, to_path, weight = the references in from_path whose name a drawable symbol of
+  to_path declares. Refs resolve by name_text -> symbols.name, not by symbol_id, without regard to case.
+  Both sides are grouped by lower-case name BEFORE the join. Joining the tables themselves on LOWER() = LOWER() has no
+  index to use: SQLite compared every symbol with every reference (29 billion pairs on a 760-file index, hours). Each
+  reference has one name and sn holds a (name, file) pair once, so SUM(refs) is the count of distinct references.
+  The ORDER BY ends in the file ids: equal weights keep one fixed order. }
+function UnitEdgeSql(AByRoot: Boolean): string;
+const
+  DRAWN_KINDS = '''class'', ''interface'', ''record'', ''method'', ''procedure'', ''function'', ''constructor'', ''destructor'', ''enum'', ''unit''';
+begin
+  Result:= 'WITH rn AS MATERIALIZED (SELECT file_id, LOWER(name_text) AS lname, COUNT(*) AS refs FROM refs GROUP BY file_id, LOWER(name_text)), ' +
+    'sn AS MATERIALIZED (SELECT DISTINCT LOWER(name) AS lname, file_id FROM symbols WHERE kind IN (' + DRAWN_KINDS + ')) ' +
+    'SELECT f1.path AS from_path, f2.path AS to_path, SUM(rn.refs) AS weight ' +
+    'FROM rn JOIN files f1 ON f1.id = rn.file_id JOIN sn ON sn.lname = rn.lname JOIN files f2 ON f2.id = sn.file_id ' +
+    'WHERE f1.id <> f2.id' + (if AByRoot then ' AND (f1.path LIKE :root OR f2.path LIKE :root)' else '') +
+    ' GROUP BY f1.id, f2.id ORDER BY weight DESC, f1.id, f2.id';
+end;
+
 // v0.10: emit a unit-level dependency graph in Graphviz DOT or Mermaid
 // syntax. One node per indexed source file; one edge per (referring-file
 // -> defining-file) pair, weighted by reference count. Edge labels and
@@ -169,8 +187,6 @@ var
   Q          : TFDQuery      ;
   Format     : string        ;
   RootSubstr : string        ;
-  WhereClause: string        ;
-  Sql        : string        ;
   FromPath   : string        ;
   ToPath     : string        ;
   FromUnit   : string        ;
@@ -224,16 +240,7 @@ begin
     ConnectReadOnly(Conn, AArgs.DbPath); { a reader: never FireDAC's Exclusive/Delete defaults }
     Q   .Connection := Conn;
 
-    // Resolve refs by name_text -> symbols.name (the indexer leaves
-    // symbol_id NULL today; that's a future cleanup but doesn't gate this
-    // query). Restrict to symbol kinds worth drawing an arrow at.
-    WhereClause:= 'f1.id <> f2.id AND s.kind IN (' + '''class'', ''interface'', ''record'', ''method'', ''procedure'', ' +
-    '''function'', ''constructor'', ''destructor'', ''enum'', ''unit'')';
-    if RootSubstr <> '' then WhereClause:= WhereClause + ' AND (f1.path LIKE :root OR f2.path LIKE :root)';
-    Sql:= 'SELECT f1.path AS from_path, f2.path AS to_path, ' + '       COUNT(DISTINCT r.id) AS weight ' + 'FROM refs r ' + 'JOIN files f1 ON r.file_id = f1.id ' +
-    'JOIN symbols s ON LOWER(s.name) = LOWER(r.name_text) ' + 'JOIN files f2 ON s.file_id = f2.id ' + 'WHERE ' + WhereClause + ' ' + 'GROUP BY f1.id, f2.id ' +
-    'ORDER BY weight DESC';
-    Q.Sql.Text:= Sql;
+    Q.Sql.Text:= UnitEdgeSql(RootSubstr <> '');
     if RootSubstr <> '' then Q.ParamByName('root').AsString:= '%' + RootSubstr + '%';
     Q.Open;
 
