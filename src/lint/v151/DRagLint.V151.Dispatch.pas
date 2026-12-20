@@ -278,6 +278,7 @@ uses
   , DRagLint.V210.LastError
   , DRagLint.V210.HResult
   , DRagLint.V210.EvalOrder
+  , DRagLint.V210.DroppedFresh
   ;
 
 type
@@ -457,7 +458,8 @@ begin
     Lane('NOTIMPL', TV210NotImplemented.Catalog, TV210NotImplemented.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('LASTERR', TV210LastError.Catalog, TV210LastError.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('HRESULT', TV210HResult.Catalog, TV210HResult.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
-    Lane('EVALORDER', TV210EvalOrder.Catalog, TV210EvalOrder.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck)];
+    Lane('EVALORDER', TV210EvalOrder.Catalog, TV210EvalOrder.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
+    Lane('FRESHDROP', TV210DroppedFresh.Catalog, TV210DroppedFresh.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck)];
 end;
 
 procedure BuildDecls;

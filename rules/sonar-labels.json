@@ -373,6 +373,7 @@
   "nested-try-depth": {"type": "maintainability"},
   "nested-with": {"type": "maintainability"},
   "network-client-without-timeout": {"type": "security", "owasp": ["A05:2021"]},
+  "new-object-read-and-dropped": {"type": "reliability"},
   "nil-check-after-dereference": {"type": "reliability"},
   "nil-comparison": {"type": "reliability"},
   "nil-returning-call-dereferenced": {"type": "reliability"},

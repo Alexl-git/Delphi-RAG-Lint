@@ -373,6 +373,7 @@
   "nested-try-depth": {},
   "nested-with": {},
   "network-client-without-timeout": {"cwe": ["CWE-1088"]},
+  "new-object-read-and-dropped": {"cwe": ["CWE-401"], "cert": ["MEM31-C"]},
   "nil-check-after-dereference": {"cwe": ["CWE-476"], "cert": ["EXP34-C"], "weak": ["EXP34-C"]},
   "nil-comparison": {},
   "nil-returning-call-dereferenced": {"cwe": ["CWE-476"], "cert": ["EXP34-C"]},

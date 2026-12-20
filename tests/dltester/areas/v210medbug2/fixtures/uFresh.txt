@@ -1,0 +1,150 @@
+unit uFresh;
+
+interface
+
+type
+  TNames = class
+  public
+    Total: Integer;
+    procedure Add(const AText: string);
+    function Count: Integer;
+    function Also(const AText: string): TNames;
+  end;
+
+  TPart = class(TInterfacedObject)
+  public
+    function Size: Integer;
+  end;
+
+  TOwned = class
+  public
+    constructor Create(AOwner: TObject);
+    function Size: Integer;
+  end;
+
+  TBag = class
+  private
+    FKept: TNames;
+    FAll: TArray<TNames>;
+    function GetNames: TNames;
+    function GetKept: TNames;
+  public
+    function Make: TNames;
+    function MakePart: TPart;
+    function Register: TNames;
+    function RegisterLocal: TNames;
+    function Stored: TNames;
+    function Child: TOwned;
+    property Names: TNames read GetNames;
+    property Kept: TNames read GetKept;
+  end;
+
+procedure Run(B: TBag);
+
+implementation
+
+procedure TNames.Add(const AText: string);
+begin
+  Inc(Total);
+end;
+
+function TNames.Count: Integer;
+begin
+  Result := Total;
+end;
+
+function TNames.Also(const AText: string): TNames;
+begin
+  Result := Self;
+end;
+
+function TPart.Size: Integer;
+begin
+  Result := 1;
+end;
+
+function TBag.GetNames: TNames;
+begin
+  Result := TNames.Create;
+  Result.Add('a');
+end;
+
+function TBag.GetKept: TNames;
+begin
+  if FKept = nil then FKept := TNames.Create;
+  Result := FKept;
+end;
+
+function TBag.Make: TNames;
+begin
+  Result := TNames.Create;
+end;
+
+function TBag.MakePart: TPart;
+begin
+  Result := TPart.Create;
+end;
+
+constructor TOwned.Create(AOwner: TObject);
+begin
+  inherited Create;
+end;
+
+function TOwned.Size: Integer;
+begin
+  Result := 2;
+end;
+
+procedure Keep(AItem: TNames);
+begin
+end;
+
+function TBag.Register: TNames;
+begin
+  Result := TNames.Create;
+  Keep(Result);
+end;
+
+function TBag.RegisterLocal: TNames;
+var
+  Item: TNames;
+begin
+  Item := TNames.Create;
+  Keep(Item);
+  Result := Item;
+end;
+
+function TBag.Stored: TNames;
+begin
+  Result := TNames.Create;
+  FKept := Result;
+end;
+
+function TBag.Child: TOwned;
+begin
+  Result := TOwned.Create(Self);
+end;
+
+procedure Run(B: TBag);
+var
+  L: TNames;
+  N: Integer;
+begin
+  B.Names.Add('x'); // FIRE change is lost
+  N := B.Names.Count; // FIRE read through the property
+  N := B.Make.Count; // FIRE read through the function
+  B.Kept.Add('x'); // QUIET one kept object
+  L := B.Names; // QUIET kept in a variable
+  L.Add('x'); // QUIET the variable
+  L.Free;
+  B.Make.Free; // QUIET freed here
+  L := B.Make.Also('x'); // QUIET handed on
+  L.Free;
+  N := B.Register.Count; // QUIET passed to a call
+  N := B.RegisterLocal.Count; // QUIET passed to a call through a local
+  N := B.Stored.Count; // QUIET kept in a field
+  N := B.Child.Size; // QUIET owned by the bag
+  N := B.MakePart.Size; // QUIET reference-counted class
+end;
+
+end.
