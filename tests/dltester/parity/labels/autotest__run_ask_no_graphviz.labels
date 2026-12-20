@@ -1,0 +1,6 @@
+fixture indexed	static+runtime	1	
+POSITIVE CONTROL: a real dot.exe answers, exit 0	static+runtime	1	
+missing dot: exit 2 (setup)	static+runtime	1	
+missing dot: stderr names DRAGLINT_DOT and the file	static+runtime	1	
+missing dot: no answer on stdout	static+runtime	1	
+missing dot: no bundle written (an empty --out-root folder is tolerated)	static+runtime	1	

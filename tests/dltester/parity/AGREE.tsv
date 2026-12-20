@@ -1422,7 +1422,7 @@ autotest__run_library_readiness	e8ec05f98	PASS	PASS	exe
 autotest__run_lint_tree_compile_probe	e8ec05f98	PASS	PASS	exe
 autotest__run_fieldrepo_lookup_local	800d30ec5	PASS	PASS	exe
 autotest__run_fieldrepo_lookup_source	800d30ec5	PASS	PASS	exe
-autotest__run_fieldrepo_ormgen_run	800d30ec5	PASS	PASS	exe
+autotest__run_fieldrepo_ormgen_run	16c4aa9cd	PASS	PASS	exe
 autotest__run_v152_DEFAULTS	e8ec05f98	PASS	PASS	exe
 autotest__run_v152_COLS	e8ec05f98	PASS	PASS	exe
 autotest__run_v152_BK-PERF	e8ec05f98	PASS	PASS	exe
@@ -1502,3 +1502,4 @@ autotest__run_cyclefix_r1_dcc_win32	f46503684	PASS	PASS	exe
 autotest__run_cyclefix_hardcast_multiclass_dcc	cee9974cd	PASS	PASS	exe
 autotest__run_cyclefix_part_all	cee9974cd	PASS	PASS	exe
 autotest__run_cyclefix_initorder_proof_dcc	cee9974cd	PASS	PASS	exe
+autotest__run_ask_no_graphviz	16c4aa9cd	PASS	PASS	exe
