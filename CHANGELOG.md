@@ -11,6 +11,7 @@ Most releases before 2.0 carry an `-alpha` suffix.
 - Lint: `db-transport-not-secured`, `ssh-host-key-not-checked` and `taint-mail-header` (all OFF by default). `taint-path-traversal` also reads archive entry names and upload file names, and stays silent when the routine tests the folder first.
 - A finding baseline written in one checkout holds in every other one (old baselines are still read); SARIF results carry the same value as `partialFingerprints`.
 - The OWASP Top 10 2021 category of a rule is shown in `rules --json`, `lint --json` and as a SARIF rule tag.
+- MCP server: seven more tools (28 in all): `find_unit`, `search_text`, `outline`, `get_unit_usage`, `find_callees`, `index_status`, `reindex`.
 - `import-coverage` matches the reports real coverage runs write (free routines, dotted unit names).
 
 ## v2.0.0 -- unreleased

@@ -912,9 +912,9 @@ Or add it to your MCP config by hand (e.g. `~/.claude/claude_desktop_config.json
 }
 ```
 
-21 tools are then available to Claude: `find_symbol`, `find_callers`,
+28 tools are then available to Claude: `find_symbol`, `find_callers`,
 `get_symbol_doc`, `get_context_bundle`, `rename_symbol`, `run_compile_check`,
-and more (see [MCP tools](#mcp-tools-21) below).
+and more (see [MCP tools](#mcp-tools-28) below).
 
 ### Click-to-source links (draglint://)
 
@@ -974,7 +974,7 @@ be written and writes nothing. This verb replaces `Register-DragLintProtocol.ps1
 | [Diagrams and charts](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#diagrams-and-charts) | 8 (+ 46 questions) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#diagrams-and-charts) |
 | [Compiler integration](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#compiler-integration) | 14 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#compiler-integration) |
 | [Database and Firebird](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#database-and-firebird) | 2 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#database-and-firebird) |
-| [Editor integration](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#editor-integration) | 34 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#editor-integration) |
+| [Editor integration](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#editor-integration) | 35 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#editor-integration) |
 | [Maintenance and diagnostics](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#maintenance-and-diagnostics) | 57 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#maintenance-and-diagnostics) |
 | [Uses and Dependencies](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#uses-and-dependencies) | 2 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#uses-and-dependencies) |
 <!-- dl:registry:end feature-summary -->
@@ -1428,7 +1428,7 @@ A verb's usage line names the canonical flag only. Each alias is accepted wherev
 
 <!-- dl:registry:end flag-aliases -->
 
-### MCP tools (21)
+### MCP tools (28)
 
 Verified against `src\mcp\DRagLint.MCP.Server.pas` (`HandleToolsList`) -- this
 is the complete set the server registers; it does not expose `import_log`,
@@ -1458,6 +1458,13 @@ CLI-only verbs).
 | `run_ast_checks` | Compiler-less AST diagnostics on a file (unbalanced begin/end, undeclared identifiers) |
 | `run_compile_check` | Spawn dcc/msbuild against a file or project; return H/W/E/F diagnostics as JSON |
 | `check_init` | Is a unit variable or field set before it is used: SET, NEVER-SET or MAY-BE-UNSET (scaffold answer in 1.52 until the happens-before solver lands) |
+| `find_unit` | Which unit declares a symbol, and the uses-clause edit that adds it to one file (returned, never applied): the JSON of `find-unit --json` |
+| `search_text` | Where a message, caption or SQL text comes from; `any_order`, `substring`, `source`, `kind`, `place`, `limit`: the JSON of `query --text --json` |
+| `outline` | Every symbol of one source file in file order; `kind`, `no_locals`, `limit`: the JSON of `outline --json` |
+| `get_unit_usage` | Which files use a unit, or (`in`) what one file uses of it: the JSON of `query unit-usage --json` |
+| `find_callees` | What a routine calls, one row per call site; `calls_only`, `limit`: the JSON of `find-callees --json` |
+| `index_status` | Is the index up to date: the verdict, the changed-file count and the repair command: the JSON of `info --json` |
+| `reindex` | Writes the index, never a source file: an incremental run for one project; refuses another project's index and one that needs a rebuild |
 
 ### Lint rule pack (660 rules)
 

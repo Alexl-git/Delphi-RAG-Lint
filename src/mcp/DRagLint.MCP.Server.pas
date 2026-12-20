@@ -284,7 +284,11 @@ type
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      class function ToolDescriptor(const AName, ADesc: string; const ASchemaJSON: string): TJSONObject     ; static;
+      class function ToolDescriptor(const AName, ADesc: string; const ASchemaJSON: string): TJSONObject     ; overload; static;
+      /// <summary>The tools/list entry of a command-line tool, its text and schema taken from DRagLint.MCP.CliTools.</summary>
+      /// <param name="ACliTool">A name IsCliTool accepts.</param>
+      /// <returns>A new object; the caller owns it.</returns>
+      class function ToolDescriptor(const ACliTool: string): TJSONObject; overload; static;
       /// <param name="AText"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto -->TJSONArray -- Observed: TJSONArray .Create.</returns>
       /// <remarks>
@@ -617,6 +621,7 @@ uses
   , DRagLint.Index.Freshness { Gitea #34: the freshness note of the store a tool reads }
   , DRagLint.Query.UsageScope { find_usages (1.52 FUSCOPE): the four scopes, shared with the CLI and the LSP }
   , DRagLint.Query.CallPath { shortest_path (1.69 GRAPHIFY-5): the call-path walk, shared with the CLI }
+  , DRagLint.MCP.CliTools { 2.1 MCPTOOLS: the tools that are a command-line verb (find_unit, search_text, outline ...) }
   , DRagLint.Query.HandlerNotes { get_symbol_doc (1.69 FPORM-B): the note of an undocumented form handler }
   ;
 
@@ -723,11 +728,13 @@ const
   MCP_INSTRUCTIONS =
     'drag-lint first: for any question about Delphi/Pascal code in this project (where a symbol is declared, '
     + 'who calls it, what a change would break, which unit to add to uses, what a message says), ask this server '
-    + '(find_symbol, find_callers, get_neighbors, get_impact, get_context_bundle) BEFORE grepping or reading '
-    + 'whole files. Which unit to add to uses and message/caption/SQL text search have no tool here yet: use '
-    + 'the CLI (drag-lint find-unit --name X --in <file> --db <db>; drag-lint query --text "<phrase>" --db <db>). '
-    + 'If an answer looks short or empty, the index may be stale: say so and reindex rather than '
-    + 'falling back to grep silently.';
+    + 'BEFORE grepping or reading whole files. Where is X: find_symbol. Who calls X: find_callers; what X calls: '
+    + 'find_callees. What a change breaks: get_impact, get_neighbors. Before editing X: get_context_bundle. Which unit to '
+    + 'add to uses: find_unit. Message, caption or SQL text: search_text. What a file contains: outline. Who uses a '
+    + 'unit: get_unit_usage. If an answer looks short or empty, or carries a note that files changed, the index may be '
+    + 'stale: ask index_status, call reindex with the .dproj (it writes the index, never a source file), then ask again '
+    + 'rather than falling back to grep silently. Never open the .sqlite file yourself: these tools and the drag-lint '
+    + 'command line are the supported ways to read it.';
 
 /// <summary>The get_neighbors answer: the call-graph neighbourhood of AQName as JSON.</summary>
 /// <param name="AStore">The store to read; must not be nil.</param>
@@ -983,6 +990,11 @@ begin
   Result.AddPair('inputSchema', Schema);
 end;
 
+class function TMCPServer.ToolDescriptor(const ACliTool: string): TJSONObject;
+begin
+  Result:= ToolDescriptor(ACliTool, CliToolDescription(ACliTool), CliToolSchema(ACliTool));
+end;
+
 procedure TMCPServer.HandleToolsList(const AId: TJSONValue);
 var
   Res  : TJSONObject;
@@ -1177,6 +1189,15 @@ begin
       '{"type":"object","properties":{' + '"target":{"type":"string","description":"Absolute path to a .pas file or .dproj project"},'
         + '"msbuild_path":{"type":"string","description":"Absolute path to msbuild.exe (optional)"},'
         + '"db":{"type":"string","description":"Path to .sqlite database (optional -- stores findings)"}' + '},"required":["target"],"additionalProperties":false}'));
+
+  { 2.1 MCPTOOLS: the command-line verbs offered as tools; name, text and schema come from their table. }
+  Tools.AddElement(ToolDescriptor('find_unit'));
+  Tools.AddElement(ToolDescriptor('search_text'));
+  Tools.AddElement(ToolDescriptor('outline'));
+  Tools.AddElement(ToolDescriptor('get_unit_usage'));
+  Tools.AddElement(ToolDescriptor('find_callees'));
+  Tools.AddElement(ToolDescriptor('index_status'));
+  Tools.AddElement(ToolDescriptor('reindex'));
 
   Res.AddPair('tools', Tools);
   SendResult(AId, Res);
@@ -1687,7 +1708,24 @@ begin
   var ArgsVal:= AParams.GetValue('arguments');
   Args:= if ArgsVal is TJSONObject then TJSONObject(ArgsVal) else TJSONObject.Create;
   try
-    if ToolName = 'find_symbol' then
+    if IsCliTool(ToolName) then
+    begin
+      if (FStore = nil) and (Args.GetValue('db') = nil) then
+      begin
+        SendError(AId, JSONRPC_SERVER_ERROR, NoStoreMessage);
+        Exit;
+      end;
+      var CliAnswer: TCliToolAnswer:= RunCliTool(ToolName, Args, FDbPaths);
+      if CliAnswer.ArgError <> '' then
+      begin
+        SendError(AId, JSONRPC_INVALID_PARAMS, ToolName + ': ' + CliAnswer.ArgError);
+        Exit;
+      end;
+      ResultText:= CliAnswer.Text;
+      FCallNote := CliAnswer.Note;
+      FProbeDb  := ''; { a reindex may just have run: the next call probes the freshness again }
+    end // if
+    else if ToolName = 'find_symbol' then
     begin
       if Length(FDbPaths) > 0 then FCallNote:= NoteFor(FDbPaths[0], FStore);
       if FStore = nil then

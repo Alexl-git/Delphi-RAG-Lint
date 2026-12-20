@@ -18048,8 +18048,8 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "0.4.0-alpha",
-      "summary": "Exposes the index to MCP clients as 21 tools",
-      "intro": "The drag-lint MCP server lets an MCP client (an AI assistant) query the index and run checks through 21 tools. It opens every index read-only (an old schema is refused, never migrated), find_callers answers from the call graph, a tool that fails answers isError instead of ending the server, and a stale index adds a freshness note. get_context_bundle counts library calls through the served library stores by default, like `context` (library_db none opts out).",
+      "summary": "Exposes the index to MCP clients as 28 tools",
+      "intro": "The drag-lint MCP server lets an MCP client (an AI assistant) query the index and run checks through 28 tools. It opens every index read-only (an old schema is refused, never migrated), find_callers answers from the call graph, a tool that fails answers isError instead of ending the server, and a stale index adds a freshness note. get_context_bundle counts library calls through the served library stores by default, like `context` (library_db none opts out).",
       "wikiPage": "Register-MCP-Server",
       "surfaces": [
         {
@@ -18146,10 +18146,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-13",
+        "date": "2026-12-20",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
-        "surfaceHash": "8362907b669df8e6357dc8f5b26585f9e9b533b8736f321e5353c2eed27a2700"
+        "build": "1.70.0-alpha",
+        "surfaceHash": "a4781e8a835097bd16e4bb803f55c27775780a360dd0951e50bff309aa4973fa"
       }
     },
     {
@@ -18181,6 +18181,65 @@
         "by": "ENGINE",
         "build": "1.68.3-alpha",
         "surfaceHash": "a6cb9bdd968052c29c41abfbeceeb9a5cccc07de50d2fce288f873f4b92d7ba9"
+      }
+    },
+    {
+      "id": "mcp-cli-tools",
+      "title": "MCP tools of the command line",
+      "group": "editor-integration",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.1.0",
+      "summary": "MCP tools: which unit to add, text search, outline, unit usage, callees, index status and reindex",
+      "intro": "An assistant connected over MCP can ask which unit to add to uses, where a message, caption or SQL text comes from, what a file contains, who uses a unit, what a routine calls and whether the index is up to date, and can bring the index up to date. Each tool returns the JSON of its command-line verb, bounded, so nobody has to open the index file.",
+      "wikiPage": "MCP-CLI-Tools",
+      "surfaces": [
+        {
+          "type": "mcp",
+          "tool": "find_unit"
+        },
+        {
+          "type": "mcp",
+          "tool": "search_text"
+        },
+        {
+          "type": "mcp",
+          "tool": "outline"
+        },
+        {
+          "type": "mcp",
+          "tool": "get_unit_usage"
+        },
+        {
+          "type": "mcp",
+          "tool": "find_callees"
+        },
+        {
+          "type": "mcp",
+          "tool": "index_status"
+        },
+        {
+          "type": "mcp",
+          "tool": "reindex"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "How does my assistant find the unit to add to uses?",
+          "command": "drag-lint serve --db <index>  (then tools/call find_unit {\"name\":\"TStringList\",\"in\":\"uMain.pas\"})"
+        },
+        {
+          "ask": "How does my assistant bring the index up to date?",
+          "command": "drag-lint serve --db <index>  (then tools/call reindex {\"project\":\"MyApp.dproj\"})"
+        }
+      ],
+      "access": "cli-only",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "82088510d1923d2b9e3ef374470a169679bfa6320cb8233b7bd0676ce1b0bd9b"
       }
     },
     {
@@ -19379,7 +19438,7 @@
         "build": "1.66.0-alpha",
         "surfaceHash": "722be0bded395a00777b1955b869c340095e55879c34a5be1c8bbd3167276080"
       },
-      "tests": ["tests\\dltester\\areas\\t4bs6\\DLT.T4bs6.RgD.pas", "tests\\autotest\\run_fieldrepo_regen_plan.ps1", "tests\\autotest\\run_fieldrepo_regen_verify.ps1", "tests\\dltester\\areas\\t4cs4\\DLT.T4cs4.RegenVerifyExitCodes.pas", "tests\\autotest\\run_v165_RG_B.ps1", "tests\\dltester\\areas\\t4e3\\DLT.T4e3.V166RgCLegacy.pas", "tests\\autotest\\run_v167_PIPEMOD_fb.ps1"]
+      "tests": ["tests\\dltester\\areas\\t4bs6\\DLT.T4bs6.RgD.pas", "tests\\autotest\\run_fieldrepo_regen_plan.ps1", "tests\\dltester\\areas\\t4e1\\DLT.T4e1.FieldrepoRegenVerify.pas", "tests\\dltester\\areas\\t4cs4\\DLT.T4cs4.RegenVerifyExitCodes.pas", "tests\\autotest\\run_v165_RG_B.ps1", "tests\\dltester\\areas\\t4e3\\DLT.T4e3.V166RgCLegacy.pas", "tests\\autotest\\run_v167_PIPEMOD_fb.ps1"]
     },
     {
       "id": "tt1-dataset-homes",

@@ -763,20 +763,24 @@
     "hash": "a56f969899fbfb2b9e7ddff99deb8ea5d81e7d62f78dca60ef7f37d23363918b",
     "version": "1.70.0-alpha"
   },
+  "features/mcp-cli-tools.md": {
+    "hash": "8832b56498f943f10e030783633cb7b6e04e48dc8b621f4d347fda7fa987905d",
+    "version": "1.70.0-alpha"
+  },
   "features/mcp-config-writer.md": {
-    "hash": "0f3733c76e61131085511b75060660965bcea7e2f99c484ae8fac2bfc549be57",
+    "hash": "608290e96dc31c6f55b50d43744b8be6448ec25c8ec231cf400ea8a24137ce5d",
     "version": "1.70.0-alpha"
   },
   "features/mcp-get-neighbors.md": {
-    "hash": "6c2e92586e090c976278b58ac9fb59aed6488617a15df6b0372f486d88244758",
+    "hash": "eb60422f39a927bd01a9bff88367b947122a3aa5a5a8c7cac88b778545fe433d",
     "version": "1.70.0-alpha"
   },
   "features/mcp-server.md": {
-    "hash": "4d38746794a602d26cb3f1d16dc465fd93689d942cc20344b47344ea652b5736",
+    "hash": "118744c2eab2347c29fa3ae719a60c67c675697ddde5f8fb86c1ebdf15eaf778",
     "version": "1.70.0-alpha"
   },
   "features/mcp-shortest-path.md": {
-    "hash": "1aa35bd4fa83f2172c7e4c09283ea122e56b22342202085f782fdc34502be70b",
+    "hash": "b365df7c23081048e25fb0f66b236bb6cae909d56c015fd6ed141160234579fd",
     "version": "1.70.0-alpha"
   },
   "features/menu-tree.md": {
@@ -808,7 +812,7 @@
     "version": "1.66.0-alpha"
   },
   "features/no-user-defaults.md": {
-    "hash": "0494ca9aea6a634b99c26743b4f1e67aa0e414f772e1ca018ed83c331b1fc9ae",
+    "hash": "287f8d141224cd8f6f4960a83faee5378814378cd31702577e96bff39efaff55",
     "version": "1.70.0-alpha"
   },
   "features/opaque-to-analysis.md": {
@@ -824,7 +828,7 @@
     "version": "1.70.0-alpha"
   },
   "features/output-encoding.md": {
-    "hash": "83d076ad92f483f796edb6d3f677fada55f4e38e3b22e71873f6be8999df8452",
+    "hash": "13bbd62cf4f2fff46b76b2cf395fc2f80e9a8b495cbe212ddefc24927e28049a",
     "version": "1.70.0-alpha"
   },
   "features/parameter-type-too-wide.md": {
@@ -840,7 +844,7 @@
     "version": "1.51.0-alpha"
   },
   "features/project-context.md": {
-    "hash": "b0e31b1a9173037f74dd2f941ffd7f5d018528aedba3898e5aead84f6ff4358c",
+    "hash": "333b516ee797e1360d8cae9fd6313524642a8ed42faf80699b7d5533eaf89ff6",
     "version": "1.70.0-alpha"
   },
   "features/project-facts.md": {
@@ -1092,11 +1096,11 @@
     "version": "1.70.0-alpha"
   },
   "features/serve.md": {
-    "hash": "5f69eb44520c087998184c8b0031b12ec664d53e122e6568ca4814fb9ed093ec",
+    "hash": "244f3ae0fcc948e56adbd7d962f8c332b05c656510ddcde340e6c48e5bb2b291",
     "version": "1.70.0-alpha"
   },
   "features/setup-installer.md": {
-    "hash": "4d9dbe3f3dae39f5c5bda6d5f23d44784437e97e48aabdcde2d082c1cb3e2d5e",
+    "hash": "e971a6a67851d260b049deda80fa4acd6cd5a0f3662a865c52348bb3c2e16969",
     "version": "1.70.0-alpha"
   },
   "features/shared-unit.md": {
@@ -1164,7 +1168,7 @@
     "version": "1.70.0-alpha"
   },
   "features/structure-live-metrics.md": {
-    "hash": "bbc2aabc0cce2c716550f9d6daa6b6589e95227dd68547745fb36f30fff70e9d",
+    "hash": "b905dc4eb668842faa8470328b0eae01e82e79a8d9049cb42d13c26cd636025d",
     "version": "1.70.0-alpha"
   },
   "features/structure-new-only.md": {
@@ -1556,7 +1560,7 @@
     "version": "1.70.0-alpha"
   },
   "features/vscode-extension.md": {
-    "hash": "a2d740e467370f8987885e182e6ed4a038dbc40a5f084ef3354f9c7d81ce7e7c",
+    "hash": "796926bbc091979e04a1a5e2ea98b3b468ec26369827ff827c0dcfd7ca94da27",
     "version": "1.70.0-alpha"
   },
   "features/warm-rule-cache.md": {
@@ -1580,15 +1584,15 @@
     "version": "1.70.0-alpha"
   },
   "features/workspace-add.md": {
-    "hash": "7854c95cf25af04608a4adf424a9e1e39da4261af8c370c63b6c2d0d14c88173",
+    "hash": "f5ce7a27ecf9d44e5df794b9376d662dac1f80b802b89120c9140aa49f31a61c",
     "version": "1.70.0-alpha"
   },
   "features/workspace-index.md": {
-    "hash": "8672e570c225304f5e6b80afcf9ff8128e125536a4d2adc66d2a49c708160f2d",
+    "hash": "01f19a39a89e417a90a49b591db4e22ea8fb2e3cc75c0ee0b64d5c5b402651c5",
     "version": "1.70.0-alpha"
   },
   "features/workspace-status.md": {
-    "hash": "be03d4a242a7b18749942f5c4203ba58e8fa551fca68a9a05f9e4ace247a1647",
+    "hash": "1e9cc8182170f13d4a60431a6916b7bae3e683cf4b25a86cbb2d1ad045903a2d",
     "version": "1.70.0-alpha"
   }
 }

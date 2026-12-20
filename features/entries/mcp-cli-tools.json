@@ -1,0 +1,59 @@
+{
+  "id": "mcp-cli-tools",
+  "title": "MCP tools of the command line",
+  "group": "editor-integration",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.1.0",
+  "summary": "MCP tools: which unit to add, text search, outline, unit usage, callees, index status and reindex",
+  "intro": "An assistant connected over MCP can ask which unit to add to uses, where a message, caption or SQL text comes from, what a file contains, who uses a unit, what a routine calls and whether the index is up to date, and can bring the index up to date. Each tool returns the JSON of its command-line verb, bounded, so nobody has to open the index file.",
+  "wikiPage": "MCP-CLI-Tools",
+  "surfaces": [
+    {
+      "type": "mcp",
+      "tool": "find_unit"
+    },
+    {
+      "type": "mcp",
+      "tool": "search_text"
+    },
+    {
+      "type": "mcp",
+      "tool": "outline"
+    },
+    {
+      "type": "mcp",
+      "tool": "get_unit_usage"
+    },
+    {
+      "type": "mcp",
+      "tool": "find_callees"
+    },
+    {
+      "type": "mcp",
+      "tool": "index_status"
+    },
+    {
+      "type": "mcp",
+      "tool": "reindex"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "How does my assistant find the unit to add to uses?",
+      "command": "drag-lint serve --db <index>  (then tools/call find_unit {\"name\":\"TStringList\",\"in\":\"uMain.pas\"})"
+    },
+    {
+      "ask": "How does my assistant bring the index up to date?",
+      "command": "drag-lint serve --db <index>  (then tools/call reindex {\"project\":\"MyApp.dproj\"})"
+    }
+  ],
+  "access": "cli-only",
+  "verified": {
+    "date": "2026-12-20",
+    "by": "ENGINE",
+    "build": "1.70.0-alpha",
+    "surfaceHash": "82088510d1923d2b9e3ef374470a169679bfa6320cb8233b7bd0676ce1b0bd9b"
+  }
+}

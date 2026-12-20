@@ -207,5 +207,5 @@
     "build": "1.66.0-alpha",
     "surfaceHash": "722be0bded395a00777b1955b869c340095e55879c34a5be1c8bbd3167276080"
   },
-  "tests": ["tests\\dltester\\areas\\t4bs6\\DLT.T4bs6.RgD.pas", "tests\\autotest\\run_fieldrepo_regen_plan.ps1", "tests\\autotest\\run_fieldrepo_regen_verify.ps1", "tests\\dltester\\areas\\t4cs4\\DLT.T4cs4.RegenVerifyExitCodes.pas", "tests\\autotest\\run_v165_RG_B.ps1", "tests\\dltester\\areas\\t4e3\\DLT.T4e3.V166RgCLegacy.pas", "tests\\autotest\\run_v167_PIPEMOD_fb.ps1"]
+  "tests": ["tests\\dltester\\areas\\t4bs6\\DLT.T4bs6.RgD.pas", "tests\\autotest\\run_fieldrepo_regen_plan.ps1", "tests\\dltester\\areas\\t4e1\\DLT.T4e1.FieldrepoRegenVerify.pas", "tests\\dltester\\areas\\t4cs4\\DLT.T4cs4.RegenVerifyExitCodes.pas", "tests\\autotest\\run_v165_RG_B.ps1", "tests\\dltester\\areas\\t4e3\\DLT.T4e3.V166RgCLegacy.pas", "tests\\autotest\\run_v167_PIPEMOD_fb.ps1"]
 }

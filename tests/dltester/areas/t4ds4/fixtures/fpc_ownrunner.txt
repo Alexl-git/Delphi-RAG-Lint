@@ -1,7 +1,7 @@
 container-items-leak	tests\dltester\areas\t2l1\DLT.T2l1.Marks.pas
 fresh-instance-as-argument	tests\dltester\areas\t2m1\DLT.T2m1.Memb.pas
 class-passed-as-interface	tests\dltester\areas\t2m1\DLT.T2m1.Memb.pas
-enum-read-inside-with	tests\autotest\run_enum_read_inside_with.ps1
+enum-read-inside-with	tests\dltester\areas\t2e2\DLT.T2e2.EnumReadInsideWith.pas
 ifdef-undefined-symbol	tests\dltester\areas\t4e5\DLT.T4e5.IfdefUndefinedSymbol.pas
 platform-divergent-define	tests\dltester\areas\t4e5\DLT.T4e5.PlatformDivergentDefine.pas
 assert-with-side-effect	tests\lint-project\assert-side-effect\run_assert_side_effect.ps1

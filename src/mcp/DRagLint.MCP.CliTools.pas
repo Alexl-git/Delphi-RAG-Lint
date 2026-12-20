@@ -1,0 +1,508 @@
+unit DRagLint.MCP.CliTools;
+
+{ The MCP tools that ARE a command-line verb: find_unit, search_text, outline, get_unit_usage,
+  find_callees, index_status and reindex.
+
+  Each one runs this same engine as a child process with the verb's own switches and hands back the
+  verb's own --json document. That is deliberate: the verbs write to the console, and a second
+  implementation beside them would drift from the answer the command line gives. The tool table
+  (TOOLS / ARGS) is the only place a tool or an argument is declared; the JSON schema a client sees,
+  the argument check and the command line are all derived from it.
+
+  No tool here can write a source file: --apply is never passed, and a value holding a double quote
+  is refused, because the RTL's ParamStr ends a quoted argument at the next quote whatever precedes
+  it, so such a value could smuggle in a switch. Only reindex writes, and only an index. }
+
+interface
+
+uses
+  System.SysUtils
+  , System.JSON
+  ;
+
+type
+  /// <summary>A command-line verb behind a tool that did not finish: a crash, a timeout or a refused reindex.</summary>
+  /// <remarks>The server answers it as that call's isError result and keeps serving.</remarks>
+  ECliToolError = class(Exception);
+
+  /// <summary>What a tool call produced.</summary>
+  TCliToolAnswer = record
+    /// <summary>'' when the call was answered; else why its arguments were refused (JSON-RPC -32602).</summary>
+    ArgError: string;
+    /// <summary>The verb's stdout: one JSON document, except reindex, which returns the run's log tail.</summary>
+    Text    : string;
+    /// <summary>What the verb said beside its answer (stale index, rows cut, "already in the uses clause"), or ''.</summary>
+    Note    : string;
+  end;
+
+/// <summary>Whether a tool is one of this unit's.</summary>
+/// <param name="pTool">The tool name of a tools/call.</param>
+/// <returns>True for a name of the tool table (exact case, as every MCP tool name).</returns>
+function IsCliTool(const pTool: string): Boolean;
+
+/// <summary>The text a client shows its model for a tool.</summary>
+/// <param name="pTool">A name IsCliTool accepts.</param>
+/// <returns>The description, '' for another name.</returns>
+function CliToolDescription(const pTool: string): string;
+
+/// <summary>The inputSchema of a tool, generated from the argument table.</summary>
+/// <param name="pTool">A name IsCliTool accepts.</param>
+/// <returns>A JSON object schema with additionalProperties false.</returns>
+function CliToolSchema(const pTool: string): string;
+
+/// <summary>Checks the arguments, runs the verb and bounds its answer.</summary>
+/// <param name="pTool">A name IsCliTool accepts.</param>
+/// <param name="pArgs">The call's arguments; must not be nil.</param>
+/// <param name="pServed">The databases the server was started with, the project's own first. May be
+/// empty when the call carries "db".</param>
+/// <returns>The answer, or ArgError when an argument is missing, unknown, of the wrong type, or refused
+/// by the verb itself (exit code 2).</returns>
+/// <exception cref="ECliToolError">The verb could not be started, timed out or failed, or the reindex
+/// was refused.</exception>
+/// <remarks>Read tools never write an index. An array answer holds at most `limit` rows (default 100,
+/// at most 500) and stops at about 100,000 characters; Note says how many rows were left out.</remarks>
+function RunCliTool(const pTool: string; pArgs: TJSONObject; const pServed: TArray<string>): TCliToolAnswer;
+
+implementation
+
+uses
+  System.Classes
+  , System.IOUtils
+  , System.StrUtils
+  , System.Generics.Collections
+  , System.Math
+  , DRagLint.Core.Interfaces
+  , DRagLint.Storage.SQLite
+  , DRagLint.Charts.Process
+  , DRagLint.Query.PlaceRows
+  ;
+
+type
+  TArgKind = (akText, akFlag, akCount);
+
+  TToolSpec = record
+    Name: string;
+    Verb: string; { the command line up to the arguments, already split by blanks }
+    Help: string;
+  end;
+
+  TArgSpec = record
+    Tool    : string  ;
+    Name    : string  ;
+    Switch  : string  ;
+    Kind    : TArgKind;
+    Required: Boolean ;
+    Choices : string  ; { '' or the accepted words, comma separated }
+    Help    : string  ;
+  end;
+
+const
+  T_FIND_UNIT    = 'find_unit'     ;
+  T_SEARCH_TEXT  = 'search_text'   ;
+  T_OUTLINE      = 'outline'       ;
+  T_UNIT_USAGE   = 'get_unit_usage';
+  T_FIND_CALLEES = 'find_callees'  ;
+  T_INDEX_STATUS = 'index_status'  ;
+  T_REINDEX      = 'reindex'       ;
+
+  A_DB     = 'db'   ;
+  A_LIMIT  = 'limit';
+  A_NAME   = 'name' ;
+  A_QNAME  = 'qname';
+
+  LIMIT_DEFAULT = 100;
+  LIMIT_MAX     = 500;
+
+  TOOLS: array[0..6] of TToolSpec = (
+    (Name: T_FIND_UNIT; Verb: 'find-unit';
+     Help: 'USE FOR "which unit must I add to uses for X". Names the unit that declares a symbol and the edit that adds it '
+       + 'to the uses clause of one file. Read-only: the edit is returned, never applied. An empty array with a note means the '
+       + 'unit is already used, or no index declares the symbol. Returns the JSON of drag-lint find-unit --json.'),
+    (Name: T_SEARCH_TEXT; Verb: 'query';
+     Help: 'USE FOR "where does this message / caption / SQL text come from" -- instead of grep. Full-text search in the string '
+       + 'literals of Pascal code, the captions and properties of forms, and SQL. Default: the exact phrase. Returns the JSON '
+       + 'of drag-lint query --text --json: file, line, text, and the routine or component holding it.'),
+    (Name: T_OUTLINE; Verb: 'outline';
+     Help: 'USE FOR "what does this file contain" -- instead of reading the whole file. Every symbol of one source file with its '
+       + 'kind, line and body span, in file order. Pass no_locals true to leave out parameters and local variables. Returns the '
+       + 'JSON of drag-lint outline --json.'),
+    (Name: T_UNIT_USAGE; Verb: 'query unit-usage';
+     Help: 'USE FOR "who uses unit U". With unit alone: every file whose uses clause names it, and whether the file really '
+       + 'references anything of it. With in: which symbols of the unit that one file uses. Returns the JSON of '
+       + 'drag-lint query unit-usage --json.'),
+    (Name: T_FIND_CALLEES; Verb: 'find-callees';
+     Help: 'USE FOR "what does X call" -- the opposite of find_callers. The resolved outgoing calls of a routine, one row per call '
+       + 'site, calls into the served library included. Returns the JSON of drag-lint find-callees --json.'),
+    (Name: T_INDEX_STATUS; Verb: 'info';
+     Help: 'Is the index up to date. The verdict (current, files-changed, reparse-owed, resolve-owed, missing ...), the number '
+       + 'of files changed since the build and the command that repairs it, in "indexes". Read-only. Returns the JSON of '
+       + 'drag-lint info --json.'),
+    (Name: T_REINDEX; Verb: 'index';
+     Help: 'WRITES THE INDEX (never a source file). Brings the index of one project up to date: an incremental run that parses only '
+       + 'the files that changed. Call it when index_status says files-changed, or after editing. It refuses an index that '
+       + 'belongs to another project or is not a project index, and one that needs a full rebuild; the refusal names the command. '
+       + 'Returns the end of the run''s log.')
+  );
+
+  ARGS: array[0..21] of TArgSpec = (
+    (Tool: T_FIND_UNIT; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The symbol, bare name (e.g. TStringList)'),
+    (Tool: T_FIND_UNIT; Name: 'in'; Switch: '--in'; Kind: akText; Required: True; Help: 'The source file that needs the symbol'),
+    (Tool: T_FIND_UNIT; Name: 'place'; Switch: '--place'; Kind: akText; Help: 'Comma list of library, project, repository: where the unit may be declared (optional, default all)'),
+
+    (Tool: T_SEARCH_TEXT; Name: 'text'; Switch: '--text'; Kind: akText; Required: True; Help: 'The phrase to find; leave double quotes out'),
+    (Tool: T_SEARCH_TEXT; Name: 'any_order'; Switch: '--any-order'; Kind: akFlag; Help: 'All the words, in any order (optional)'),
+    (Tool: T_SEARCH_TEXT; Name: 'substring'; Switch: '--substring'; Kind: akFlag; Help: 'Match inside words, at least 3 characters (optional)'),
+    (Tool: T_SEARCH_TEXT; Name: 'source'; Switch: '--source'; Kind: akText; Choices: 'pas,dfm,sql,md'; Help: 'Only this kind of source (optional)'),
+    (Tool: T_SEARCH_TEXT; Name: 'kind'; Switch: '--kind'; Kind: akText; Help: 'Only this kind of text row (optional)'),
+    (Tool: T_SEARCH_TEXT; Name: 'place'; Switch: '--place'; Kind: akText; Help: 'Comma list of library, project, repository (optional, default all)'),
+    (Tool: T_SEARCH_TEXT; Name: A_LIMIT; Switch: '--limit'; Kind: akCount),
+
+    (Tool: T_OUTLINE; Name: 'in'; Switch: '--in'; Kind: akText; Required: True; Help: 'The source file'),
+    (Tool: T_OUTLINE; Name: 'kind'; Switch: '--kind'; Kind: akText; Help: 'Comma list of symbol kinds, e.g. class,method (optional)'),
+    (Tool: T_OUTLINE; Name: 'no_locals'; Switch: '--no-locals'; Kind: akFlag; Help: 'Leave out parameters and local variables (optional)'),
+    (Tool: T_OUTLINE; Name: A_LIMIT; Switch: '--limit'; Kind: akCount),
+
+    (Tool: T_UNIT_USAGE; Name: 'unit'; Switch: '--unit'; Kind: akText; Required: True; Help: 'The unit name, without path or extension'),
+    (Tool: T_UNIT_USAGE; Name: 'in'; Switch: '--in'; Kind: akText; Help: 'One using file: list what it uses of the unit (optional)'),
+    (Tool: T_UNIT_USAGE; Name: A_LIMIT; Switch: '--limit'; Kind: akCount),
+
+    (Tool: T_FIND_CALLEES; Name: A_QNAME; Switch: '--qname'; Kind: akText; Help: 'Qualified routine name (e.g. Unit.TClass.Method); qname or name is required'),
+    (Tool: T_FIND_CALLEES; Name: A_NAME; Switch: '--name'; Kind: akText; Help: 'Bare routine name: every routine of that name'),
+    (Tool: T_FIND_CALLEES; Name: 'calls_only'; Switch: '--calls-only'; Kind: akFlag; Help: 'Leave out routines that are only assigned or passed (optional)'),
+
+    (Tool: T_REINDEX; Name: 'project'; Switch: '--project'; Kind: akText; Required: True; Help: 'The .dproj (or .dpr) whose index is brought up to date'),
+    (Tool: T_REINDEX; Name: 'dry_run'; Switch: '--dry-run'; Kind: akFlag; Help: 'Report what would be indexed, write nothing (optional)')
+  );
+
+  { Every tool takes db; find_callees has a row cap of this unit's own (the verb has no --limit). }
+  DB_HELP        = 'Path to .sqlite database (optional, default: the served one)';
+  DB_HELP_UNIT   = 'Path to the .sqlite database of the project (optional); the served library databases are still asked';
+  LIMIT_HELP     = 'Most rows returned, 1..500 (optional, default 100); the rows left out are counted in a note';
+
+  QUOTE = '"';
+  EMPTY_ARRAY     = '[]';
+  EXIT_EMPTY      = 1; { the verb found nothing }
+  EXIT_USAGE      = 2; { the verb refused its arguments or a database }
+  READ_TIMEOUT_MS = 120000;
+  NO_TIMEOUT      = 0; { a reindex is never killed half-way; it ends by itself }
+  ANSWER_MAX_CHARS = 100000;
+  NOTE_MAX_CHARS   = 2000;
+  LOG_TAIL_LINES   = 25;
+
+  { schema_meta scan_type, as DRagLint.CLI.Common writes it (this unit cannot use the CLI unit). }
+  SCAN_TYPE_KEY     = 'scan_type';
+  SCAN_TYPE_PROJECT = 'project'  ;
+
+function CliToolNames: TArray<string>;
+begin
+  Result:= nil;
+  for var T: TToolSpec in TOOLS do Result:= Result + [T.Name];
+end;
+
+function IsCliTool(const pTool: string): Boolean;
+begin
+  Result:= MatchStr(pTool, CliToolNames);
+end;
+
+function SpecOf(const pTool: string): TToolSpec;
+begin
+  for var T: TToolSpec in TOOLS do
+    if T.Name = pTool then Exit(T);
+  Result:= Default(TToolSpec);
+end;
+
+function CliToolDescription(const pTool: string): string;
+begin
+  Result:= SpecOf(pTool).Help;
+end;
+
+{ The arguments of one tool: its table rows, then the ones this unit adds. }
+function ArgsOf(const pTool: string): TArray<TArgSpec>;
+var
+  Extra: TArgSpec;
+begin
+  Result:= nil;
+  for var A: TArgSpec in ARGS do
+    if A.Tool = pTool then Result:= Result + [A];
+  Extra:= Default(TArgSpec);
+  if pTool = T_FIND_CALLEES then
+  begin
+    Extra.Name:= A_LIMIT;
+    Extra.Kind:= akCount;
+    Result:= Result + [Extra];
+  end;
+  Extra.Name:= A_DB;
+  Extra.Kind:= akText;
+  Extra.Help:= if pTool = T_FIND_UNIT then DB_HELP_UNIT else DB_HELP;
+  Result:= Result + [Extra];
+end;
+
+function CliToolSchema(const pTool: string): string;
+const
+  TYPE_WORDS: array[TArgKind] of string = ('string', 'boolean', 'integer');
+var
+  Root, Props, Prop: TJSONObject;
+  Required, Words  : TJSONArray ;
+begin
+  Root:= TJSONObject.Create;
+  try
+    Root.AddPair('type', 'object');
+    Props:= TJSONObject.Create;
+    Root.AddPair('properties', Props);
+    Required:= TJSONArray.Create;
+    Root.AddPair('required', Required);
+    for var A: TArgSpec in ArgsOf(pTool) do
+    begin
+      Prop:= TJSONObject.Create;
+      Props.AddPair(A.Name, Prop);
+      Prop.AddPair('type', TYPE_WORDS[A.Kind]);
+      if A.Kind = akCount then
+      begin
+        Prop.AddPair('minimum', TJSONNumber.Create(1));
+        Prop.AddPair('maximum', TJSONNumber.Create(LIMIT_MAX));
+      end;
+      if A.Choices <> '' then
+      begin
+        Words:= TJSONArray.Create;
+        Prop.AddPair('enum', Words);
+        for var W: string in A.Choices.Split([',']) do Words.Add(W);
+      end;
+      Prop.AddPair('description', (if A.Kind = akCount then LIMIT_HELP else A.Help));
+      if A.Required then Required.Add(A.Name);
+    end;
+    Root.AddPair('additionalProperties', TJSONBool.Create(False));
+    Result:= Root.ToJSON;
+  finally
+    Root.Free;
+  end;
+end;
+
+{ Why one given value does not fit its argument; '' when it does. }
+function ValueError(const pArg: TArgSpec; pValue: TJSONValue): string;
+var
+  Count: Integer;
+begin
+  Result:= '';
+  case pArg.Kind of
+    akText:
+      { TJSONNumber descends from TJSONString }
+      if (pValue is not TJSONString) or (pValue is TJSONNumber) then Result:= pArg.Name + ' must be a string'
+      else if Trim(pValue.Value) = '' then Result:= pArg.Name + ' must not be empty'
+      else if pValue.Value.Contains(QUOTE) then Result:= pArg.Name + ' must not contain a double quote'
+      else if (pArg.Choices <> '') and not MatchStr(pValue.Value, pArg.Choices.Split([','])) then
+        Result:= Format('%s must be one of: %s', [pArg.Name, pArg.Choices.Replace(',', ', ')]);
+    akFlag:
+      if pValue is not TJSONBool then Result:= pArg.Name + ' must be true or false';
+    akCount:
+      if (pValue is not TJSONNumber) or not TryStrToInt(pValue.Value, Count) or not InRange(Count, 1, LIMIT_MAX) then
+        Result:= Format('%s must be a whole number from 1 to %d', [pArg.Name, LIMIT_MAX]);
+  end;
+end;
+
+{ Why the arguments are refused; '' when they are complete and well formed. }
+function ArgsError(const pTool: string; pArgs: TJSONObject): string;
+var
+  Known: TArray<string>;
+begin
+  Result:= '';
+  Known:= nil;
+  for var A: TArgSpec in ArgsOf(pTool) do
+  begin
+    Known:= Known + [A.Name];
+    var V: TJSONValue:= pArgs.GetValue(A.Name);
+    if V <> nil then Result:= ValueError(A, V)
+    else if A.Required then Result:= 'requires ' + A.Name;
+    if Result <> '' then Exit;
+  end;
+  for var P: TJSONPair in pArgs do
+    if not MatchStr(P.JsonString.Value, Known) then
+      Exit(Format('unknown argument "%s"; it accepts: %s', [P.JsonString.Value, string.Join(', ', Known)]));
+  if (pTool = T_FIND_CALLEES) and (pArgs.GetValue(A_QNAME) = nil) and (pArgs.GetValue(A_NAME) = nil) then
+    Result:= 'requires qname or name';
+end;
+
+{ The argument in double quotes. Not the CommandLineToArgvW escaping: the engine reads ParamStr,
+  which ends at the next quote and keeps backslashes; ValueError has refused quotes. }
+function Quoted(const pValue: string): string;
+begin
+  Result:= QUOTE + pValue + QUOTE;
+end;
+
+{ The --db / --library-db part of the command line. }
+function DbSwitches(const pTool: string; pArgs: TJSONObject; const pServed: TArray<string>): string;
+var
+  Dbs: TArray<string>;
+begin
+  Dbs:= pServed;
+  var Given: string:= pArgs.GetValue<string>(A_DB, '');
+  if Given <> '' then
+  begin
+    Dbs:= [Given];
+    if pTool = T_FIND_UNIT then
+      for var S: string in pServed do
+        if (PlaceOfDb(S) = spLibrary) and not SameText(S, Given) then Dbs:= Dbs + [S];
+  end;
+  if MatchStr(pTool, [T_INDEX_STATUS, T_REINDEX]) then Dbs:= Copy(Dbs, 0, 1);
+  Result:= '';
+  for var D: string in Dbs do
+    if pTool <> T_FIND_CALLEES then Result:= Result + ' --db ' + Quoted(D)
+    else if Result = '' then Result:= ' --db ' + Quoted(D)
+    else if PlaceOfDb(D) = spLibrary then
+    begin
+      Result:= Result + ' --library-db ' + Quoted(D);
+      Break; { the verb opens one library }
+    end;
+end;
+
+function LimitOf(pArgs: TJSONObject): Integer;
+begin
+  Result:= pArgs.GetValue<Integer>(A_LIMIT, LIMIT_DEFAULT);
+end;
+
+{ The verb's command line after the executable, without the output switches. }
+function VerbLine(const pTool: string; pArgs: TJSONObject; const pServed: TArray<string>): string;
+begin
+  Result:= SpecOf(pTool).Verb;
+  for var A: TArgSpec in ArgsOf(pTool) do
+  begin
+    if A.Switch = '' then Continue; { db and the cap this unit applies itself }
+    var V: TJSONValue:= pArgs.GetValue(A.Name);
+    case A.Kind of
+      akText : if V <> nil then Result:= Result + ' ' + A.Switch + ' ' + Quoted(V.Value);
+      akFlag : if V is TJSONTrue then Result:= Result + ' ' + A.Switch;
+      akCount: Result:= Result + ' ' + A.Switch + ' ' + IntToStr(LimitOf(pArgs));
+    end;
+  end;
+  Result:= Result + DbSwitches(pTool, pArgs, pServed);
+end;
+
+{ Runs this engine; raises when it cannot start, is killed on the timeout or crashes. }
+function RunVerb(const pLine: string; pTimeoutMs: Cardinal): TProcessResult;
+const
+  EXIT_LAST_ORDERLY = EXIT_USAGE;
+begin
+  if not RunCapture(Quoted(ParamStr(0)) + ' ' + pLine + ' --output-encoding utf8', '', pTimeoutMs, Result) then
+    raise ECliToolError.Create('the engine could not be started: ' + SysErrorMessage(GetLastError));
+  if Result.TimedOut then
+    raise ECliToolError.CreateFmt('no answer within %d seconds', [pTimeoutMs div MSecsPerSec]);
+  if not InRange(Result.ExitCode, 0, EXIT_LAST_ORDERLY) then
+    raise ECliToolError.CreateFmt('exit code %d: %s', [Result.ExitCode, Trim(Result.StdErr + sLineBreak + Result.StdOut)]);
+end;
+
+{ At most pLimit rows and about ANSWER_MAX_CHARS characters of a JSON array; the first row is always kept.
+  Any other document, and an array within the bounds, comes back as the verb wrote it; a long one loses its layout. }
+function Bounded(const pJson: string; pLimit: Integer; out pLeftOut: Integer): string;
+var
+  Doc : TJSONValue;
+  Rows: TStringBuilder;
+begin
+  Result:= pJson;
+  pLeftOut:= 0;
+  Doc:= TJSONObject.ParseJSONValue(pJson);
+  try
+    if Doc is not TJSONArray then Exit;
+    var All: TJSONArray:= TJSONArray(Doc);
+    var Kept: Integer:= 0;
+    Rows:= TStringBuilder.Create;
+    try
+      while (Kept < Min(All.Count, pLimit)) do
+      begin
+        var Row: string:= All.Items[Kept].ToJSON;
+        if (Kept > 0) and (Rows.Length + Length(Row) > ANSWER_MAX_CHARS) then Break;
+        if Kept > 0 then Rows.Append(',');
+        Rows.Append(Row);
+        Inc(Kept);
+      end;
+      pLeftOut:= All.Count - Kept;
+      if (pLeftOut > 0) or (Length(pJson) > ANSWER_MAX_CHARS) then Result:= '[' + Rows.ToString + ']';
+    finally
+      Rows.Free;
+    end;
+  finally
+    Doc.Free;
+  end;
+end;
+
+{ The last lines of a run's log. }
+function LogTail(const pLog: string): string;
+var
+  Lines: TStringList;
+begin
+  Lines:= TStringList.Create;
+  try
+    Lines.Text:= Trim(pLog);
+    while Lines.Count > LOG_TAIL_LINES do Lines.Delete(0);
+    Result:= Trim(Lines.Text);
+  finally
+    Lines.Free;
+  end;
+end;
+
+{ Raises unless pDb is the up-to-date-able index of a project: a missing, foreign-scope or
+  wrong-version index means hours of parsing or a widened database, never a tool call's side effect.
+  Another PROJECT's index is refused by the index verb itself, before it writes. }
+procedure CheckReindexTarget(const pDb, pProject: string);
+const
+  REBUILD = '%s. Run it from a command line: drag-lint index --project "%s" --db "%s"';
+var
+  Info: TJSONValue;
+begin
+  if not TFile.Exists(pDb) then raise ECliToolError.CreateFmt(REBUILD, ['there is no index ' + pDb + ' yet', pProject, pDb]);
+  var Status: TProcessResult:= RunVerb('info --json --db ' + Quoted(pDb), READ_TIMEOUT_MS);
+  var Verdict: string:= '';
+  Info:= TJSONObject.ParseJSONValue(Status.StdOut);
+  try
+    if Info <> nil then Verdict:= Info.GetValue<string>('indexes[0].verdict', '');
+  finally
+    Info.Free;
+  end;
+  if not MatchStr(Verdict, ['current', 'files-changed', 'resolve-owed', 'library-resolve-owed']) then
+    raise ECliToolError.CreateFmt(REBUILD, ['the index needs more than an incremental run (' + Verdict + ')', pProject, pDb]);
+  var Store: ISymbolStore:= TSQLiteSymbolStore.Create(pDb, {AReadOnly=}True);
+  if not SameText(Store.GetMetaValue(SCAN_TYPE_KEY), SCAN_TYPE_PROJECT) then
+    raise ECliToolError.Create(pDb + ' is not a project index; indexing a project into it would replace what it holds');
+end;
+
+function RunReindex(pArgs: TJSONObject; const pServed: TArray<string>): TCliToolAnswer;
+begin
+  Result:= Default(TCliToolAnswer);
+  var Project: string:= pArgs.GetValue<string>('project', '');
+  if not MatchText(TPath.GetExtension(Project), ['.dproj', '.dpr']) or not TFile.Exists(Project) then
+  begin
+    Result.ArgError:= 'project must name an existing .dproj or .dpr file: ' + Project;
+    Exit;
+  end;
+  if not pArgs.GetValue<Boolean>('dry_run', False) then
+    CheckReindexTarget(pArgs.GetValue<string>(A_DB, (if pServed = nil then '' else pServed[0])), Project);
+  var Run: TProcessResult:= RunVerb(VerbLine(T_REINDEX, pArgs, pServed), NO_TIMEOUT);
+  if Run.ExitCode <> 0 then raise ECliToolError.Create(LogTail(Run.StdOut + sLineBreak + Run.StdErr));
+  Result.Text:= LogTail(Run.StdOut);
+  Result.Note:= LogTail(Run.StdErr);
+end;
+
+function RunCliTool(const pTool: string; pArgs: TJSONObject; const pServed: TArray<string>): TCliToolAnswer;
+var
+  LeftOut: Integer;
+begin
+  Result:= Default(TCliToolAnswer);
+  Result.ArgError:= ArgsError(pTool, pArgs);
+  if Result.ArgError <> '' then Exit;
+  if pTool = T_REINDEX then Exit(RunReindex(pArgs, pServed));
+
+  var Run: TProcessResult:= RunVerb(VerbLine(pTool, pArgs, pServed) + ' --json', READ_TIMEOUT_MS);
+  var Said: string:= Trim(Run.StdErr);
+  if Run.ExitCode = EXIT_USAGE then
+  begin
+    Result.ArgError:= Trim(Said + sLineBreak + Trim(Run.StdOut));
+    Exit;
+  end;
+  Result.Text:= Trim(Run.StdOut);
+  { Nothing found: the verb says so on stderr and may print no document. }
+  if (Run.ExitCode = EXIT_EMPTY) and (Result.Text = '') then Result.Text:= EMPTY_ARRAY;
+  Result.Text:= Bounded(Result.Text, LimitOf(pArgs), LeftOut);
+  if LeftOut > 0 then
+    Said:= Trim(Format('%d more row(s) left out; narrow the question or raise limit (at most %d)', [LeftOut, LIMIT_MAX]) + sLineBreak + Said);
+  Result.Note:= Copy(Said, 1, NOTE_MAX_CHARS);
+end;
+
+end.

@@ -64,6 +64,8 @@ type
 
 implementation
 
+// positive-control: enum-read-inside-with
+
 uses
   System.SysUtils,
   System.IOUtils,

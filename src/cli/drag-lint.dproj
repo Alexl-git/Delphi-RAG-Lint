@@ -216,6 +216,7 @@
         <DCCReference Include="..\forms\DRagLint.MenuTree.Dfm.pas"/>
         <DCCReference Include="..\forms\DRagLint.MenuDrift.pas"/>
         <DCCReference Include="..\mcp\DRagLint.MCP.Server.pas"/>
+        <DCCReference Include="..\mcp\DRagLint.MCP.CliTools.pas"/>
         <DCCReference Include="..\mcp\DRagLint.MCP.ClientConfig.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Server.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Deferred.pas"/>
