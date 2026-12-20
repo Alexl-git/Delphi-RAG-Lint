@@ -97,6 +97,22 @@ type
     /// <param name="ANode">Any node.</param>
     /// <returns>'' for a node at the start of a line.</returns>
     function TextBefore(const ANode: TTSNode): string;
+    /// <summary>The text on a node's last line that stands after it.</summary>
+    /// <param name="ANode">Any node.</param>
+    /// <returns>'' for a node at the end of a line.</returns>
+    function TextAfter(const ANode: TTSNode): string;
+    /// <summary>True when a compiler directive stands inside a node.</summary>
+    /// <param name="ANode">Any node.</param>
+    /// <returns>Read from the file as it is on disk; the parsed text has its directives blanked.</returns>
+    function HasDirective(const ANode: TTSNode): Boolean;
+    /// <summary>The blanks the node's first line starts with.</summary>
+    /// <param name="ANode">Any node.</param>
+    /// <returns>The blanks as written; tabs stay tabs.</returns>
+    function Indent(const ANode: TTSNode): string;
+    /// <summary>True when the unit holds a text anywhere, comments included.</summary>
+    /// <param name="AText">The text, lower case.</param>
+    /// <returns>False when it does not occur in any case.</returns>
+    function SourceHas(const AText: string): Boolean;
     /// <summary>Name of the class a declClass node declares, lower case, generic parameters cut off.</summary>
     /// <param name="AClass">A declClass node.</param>
     /// <returns>'' when it declares no named type.</returns>
@@ -154,17 +170,25 @@ type
     property Ctx: TV151FileCtx read FCtx;
   end;
 
+/// <summary>The first named child of one type.</summary>
+/// <param name="ANode">The parent.</param>
+/// <param name="AType">The node type.</param>
+/// <returns>A null node when there is none.</returns>
+function ShapeChild(const ANode: TTSNode; const AType: string): TTSNode;
+
 implementation
 
 uses
   System.StrUtils
+  , System.Math
+  , DRagLint.Diagnostics.ParseCache
   , DRagLint.Core.Interfaces
   , DRagLint.V151.CMP.Support
   ;
 
 const
-  COLLECTED: array[0..17] of string = ('exprBinary', 'exprCall', 'assignment', 'range', 'declClass', 'defProc', 'declConst',
-    'literalString', 'if', 'ifElse', 'exprIf', 'for', 'raise', 'declType', 'declProc', 'statement', 'comment', 'declEnumValue');
+  COLLECTED: array[0..18] of string = ('exprBinary', 'exprCall', 'assignment', 'range', 'declClass', 'defProc', 'declConst',
+    'literalString', 'if', 'ifElse', 'exprIf', 'for', 'raise', 'declType', 'declProc', 'statement', 'comment', 'declEnumValue', 'try');
   STRING_TYPES: array[0..5] of string = ('string', 'ansistring', 'unicodestring', 'rawbytestring', 'widestring', 'utf8string');
   NUMBER_TYPES: array[0..23] of string = ('integer', 'int64', 'cardinal', 'word', 'byte', 'smallint', 'shortint', 'longint',
     'longword', 'nativeint', 'nativeuint', 'uint64', 'fixedint', 'fixeduint', 'dword', 'single', 'double', 'extended', 'real',
@@ -287,6 +311,41 @@ begin
   var LStart: Integer:= LEnd;
   while (LStart > 0) and (FSrc[LStart - 1] <> Ord(#10)) do Dec(LStart);
   Result:= TEncoding.UTF8.GetString(FSrc, LStart, LEnd - LStart);
+end;
+
+function TBugShapeUnit.TextAfter(const ANode: TTSNode): string;
+begin
+  var LStart: Integer:= Integer(ANode.EndByte);
+  Result:= TEncoding.UTF8.GetString(FSrc, LStart, Length(FSrc) - LStart);
+  var LBreak: Integer:= Result.IndexOf(#10);
+  if LBreak >= 0 then Result:= Result.Substring(0, LBreak);
+  Result:= Result.TrimRight;
+end;
+
+function TBugShapeUnit.HasDirective(const ANode: TTSNode): Boolean;
+begin
+  Result:= False;
+  var LRaw: TBytes:= TAstParseCache.Get(FCtx.Path).RawSrc;
+  for var I: Integer:= Integer(ANode.StartByte) + 1 to Min(Integer(ANode.EndByte), Length(LRaw)) - 1 do
+    if (LRaw[I] = Ord('$')) and (LRaw[I - 1] in [Ord('{'), Ord('*')]) then Exit(True);
+end;
+
+function TBugShapeUnit.Indent(const ANode: TTSNode): string;
+begin
+  var LBefore: string:= TextBefore(ANode);
+  Result:= Copy(LBefore, 1, Length(LBefore) - Length(LBefore.TrimLeft));
+end;
+
+function TBugShapeUnit.SourceHas(const AText: string): Boolean;
+begin
+  Result:= TEncoding.UTF8.GetString(FSrc).ToLower.Contains(AText);
+end;
+
+function ShapeChild(const ANode: TTSNode; const AType: string): TTSNode;
+begin
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+    if ANode.NamedChild(I).NodeType = AType then Exit(ANode.NamedChild(I));
+  Result:= Default(TTSNode);
 end;
 
 function TBugShapeUnit.ClassKey(const AClass: TTSNode): string;
