@@ -1,0 +1,7 @@
+m1 --repo --json -> exit 1	static+runtime	1	
+m2 ... does not speak of a database backup nobody asked for	static+runtime	1	
+m3 ... names the flag and says to drop it	static+runtime	1	
+m4 ... names what the text backup takes	static+runtime	1	
+m5 ... wrote no text backup	static+runtime	1	
+m6 --repo with --connection -> exit 1, says which to drop	static+runtime	1	
+m7 positive control: --repo alone is still the text backup	static+runtime	1	

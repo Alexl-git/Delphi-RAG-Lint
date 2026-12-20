@@ -309,16 +309,10 @@ tests/autotest/run_v1531_AUTODOCFIX.ps1	weekly	rule slow: 54.9 s >= 20 s	54.9
 tests/autotest/run_v154_DFM.ps1	weekly	rule slow: 40.6 s >= 20 s	40.6
 tests/autotest/run_v154_EXPR.ps1	release	default: fast (5.4 s)	5.4
 tests/autotest/run_v154_FLOW.ps1	weekly	rule lintall: lint-all with extra rules, 19.0 s >= 15 s	19.0
-tests/autotest/run_v154_ormrules.ps1	release	default: fast (3.9 s)	3.9
 tests/autotest/run_v154_OWNFILTER.ps1	weekly	rule slow: 83.9 s >= 20 s	83.9
 tests/autotest/run_v154_SCHEMA.ps1	weekly	rule slow: 42.3 s >= 20 s	42.3
 tests/autotest/run_v154_SQL.ps1	release	default: fast (13.4 s)	13.4
-tests/autotest/run_v1541_CONSOLE.ps1	weekly	rule slow: 91.7 s >= 20 s	91.7
-tests/autotest/run_v1541_REPOBKMSG.ps1	release	default: fast (2.8 s)	2.8
-tests/autotest/run_v1541_UICALL.ps1	weekly	rule slow: 47.2 s >= 20 s	47.2
-tests/autotest/run_v155_DFMWRITE2.ps1	weekly	rule slow: 25.2 s >= 20 s	25.2
 tests/autotest/run_v155_GRIDCOL.ps1	release	default: fast (8.6 s)	8.6
-tests/autotest/run_v155_UPDORM.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_v155_XTABLE.ps1	weekly	rule slow: 50.5 s >= 20 s	50.5
 tests/autotest/run_v156_ANCDFM.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_v156_BKZ.ps1	release	default: fast (4.9 s)	4.9
