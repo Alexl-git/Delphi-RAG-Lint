@@ -38,3 +38,8 @@ autotest__run_v156_UIM	exit 0 and fail=0	TDLT4e2V156UimTest.T4e2V156UimCheck	exe
 autotest__run_v156_UIM	the UIP fixture indexes (a DB is written)	TDLT4e2V156UimTest.T4e2V156UimCheck	exe	check-for-check
 autotest__run_v156_UIM	a SUMMARY line from the indexed case	TDLT4e2V156UimTest.T4e2V156UimCheck	exe	check-for-check
 autotest__run_v156_UIM	indexed case: exit 0 and fail=0	TDLT4e2V156UimTest.T4e2V156UimCheck	exe	check-for-check
+autotest__run_v156_GCS	the test runner builds (gated dcc)	TDLT4e1V156GcsTest.TT4e1V156GcsCheck	exe	check-for-check
+autotest__run_v156_GCS	the test exe exists	TDLT4e1V156GcsTest.TT4e1V156GcsCheck	exe	check-for-check
+autotest__run_v156_GCS	no unexpected SKIP line	TDLT4e1V156GcsTest.TT4e1V156GcsCheck	exe	check-for-check
+autotest__run_v156_GCS	a summary line (the runner did not crash)	TDLT4e1V156GcsTest.TT4e1V156GcsCheck	exe	check-for-check
+autotest__run_v156_GCS	exit 0 and fail=0	TDLT4e1V156GcsTest.TT4e1V156GcsCheck	exe	check-for-check

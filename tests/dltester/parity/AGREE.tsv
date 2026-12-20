@@ -1507,3 +1507,4 @@ autotest__run_v161_fp_scope	2e385ec02	PASS	PASS	exe
 autotest__run_v152_VSRESTART_plannedstop	6600e9b3a	PASS	PASS	exe
 autotest__run_v156_LIN1	af39d5bc4	PASS	PASS	exe
 autotest__run_v156_UIM	9b176d772	PASS	PASS	exe
+autotest__run_v156_GCS	c60c0cc07	PASS	PASS	exe

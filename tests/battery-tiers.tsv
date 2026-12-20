@@ -316,7 +316,6 @@ tests/autotest/run_v156_CONI.ps1	weekly	rule slow: 27.7 s >= 20 s	27.7
 tests/autotest/run_v156_GCPM.ps1	release	default: fast (11.8 s)	11.8
 tests/autotest/run_v156_GCPP.ps1	release	default: fast (6.8 s)	6.8
 tests/autotest/run_v156_GCR2.ps1	weekly	rule slow: 31.2 s >= 20 s	31.2
-tests/autotest/run_v156_GCS.ps1	release	default: fast (8.2 s)	8.2
 tests/autotest/run_v156_GCW.ps1	release	default: fast (14.6 s)	14.6
 tests/autotest/run_v156_SBOM2.ps1	release	default: fast (5.1 s)	5.1
 tests/autotest/run_v156_THRS_lock_sites.ps1	release	default: fast (9.0 s)	9.0
