@@ -219,6 +219,7 @@ uses
   DLT.Area.TwinTool in 'areas\twintool\DLT.Area.TwinTool.pas',
   DLT.Area.AsyncProc in 'areas\asyncproc\DLT.Area.AsyncProc.pas',
   DLT.Area.T170n in 'areas\t170n\DLT.Area.T170n.pas',
+  DLT.Area.V171g41g46 in 'areas\v171g41g46\DLT.Area.V171g41g46.pas',
   DLT.Area.Parity in 'areas\parity\DLT.Area.Parity.pas',
   DLT.Area.Libmig in 'areas\libmig\DLT.Area.Libmig.pas',
   DLT.Area.T170a in 'areas\t170a\DLT.Area.T170a.pas',
