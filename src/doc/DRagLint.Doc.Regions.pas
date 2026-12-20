@@ -742,7 +742,7 @@ type
     /// OVERRIDDENBY_CAP with a ' (+N more)' suffix from the *Total fields.
     /// Sourced from ISymbolStore.FindDescendantNamesOfKind -- NOT
     /// FindDescendantNames, which cannot traverse an interface chain. Pinned by
-    /// tests\autotest\run_hover_interface_implementors.ps1.</para></summary>
+    /// DLTester DLT.T4fs2.HoverInterfaceImplementors.</para></summary>
     /// <param name="AFacts"><!-- drag-lint:auto type -->const TDocFacts</param>
     /// <param name="AComplexityMin">Same threshold/semantics as
     /// RenderFactsBlock's own AComplexityMin param (see its comment): the
@@ -790,7 +790,7 @@ type
     /// hoverBundle) appends it to its fact lines -- so the doc block and the
     /// popup cannot disagree. Entries are sorted with
     /// TSharedFacts.CompareInboundEntries, after the cap, like every inbound
-    /// list. Guard: tests\autotest\run_used_in_render.ps1.
+    /// list. Guard: DLTester DLT.T4as4.UsedInRender.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.TDocRegions.FormatUsedInLines (DRagLint.Doc.Regions.pas)</para>
     /// <para>Calls: DRagLint.Doc.Regions.EscXml, DRagLint.Doc.Regions.JoinUsedInEntries, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>

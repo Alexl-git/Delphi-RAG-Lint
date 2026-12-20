@@ -1122,7 +1122,7 @@ var
     ACCEPTED IMPRECISION. Matching is by BARE NAME, so a method sharing a name
     with an addr-taken free routine is suppressed as well. That is exactly the
     trade-off ContractMethods already makes one screen above, and it is pinned
-    by case A5 of run_unused_param_addr_taken.ps1 so it is found as documented
+    by case A5 of DLTester DLT.T4ds5.UnusedParamAddrTaken so it is found as documented
     behaviour rather than discovered as a surprise. Note the set is keyed on
     ROUTINE names at the point of USE: an ordinary `Writeln(S)` adds 's' to it,
     which can only ever matter if a routine in the same file is also called S. }
@@ -1175,7 +1175,7 @@ var
   { THE TREE CANNOT SEE A REGISTRATION INSIDE A DEAD BRANCH, and one of the four
     real registrations this suppression exists for is exactly that shape
     (EExtraExceptionInfo.pas:533; pinned as case A4 of
-    run_unused_param_addr_taken.ps1).
+    DLTester DLT.T4ds5.UnusedParamAddrTaken).
 
     That case regressed on 2026-08-30 in f1a7973, which made the lint walk
     preprocess: dead branches are now BLANKED to spaces before parsing, so
@@ -1908,7 +1908,7 @@ var
     and fired (docs\INBOX-default-encoding-io-name-match-and-out-arg-writes.md).
     The LAST segment must be one of the method names, or a TStreamReader /
     TStreamWriter segment must be followed by `Create`. Fixture:
-    tests\fixtures\dc-fp-152b\dei, guard run_dc_fp_152b.ps1. }
+    tests\fixtures\dc-fp-152b\dei, guard DLTester DLT.D2b1.DcFp152b. }
   function IsDefaultEncodingApi(const AText: string): Boolean;
   var
     Segs: TArray<string>;
@@ -3531,7 +3531,7 @@ var
     only the direct `<Class>(<one arg>).<field> :=` shape whose <Class> is a
     collected class owning <field>, so a cast to another class credits that
     class, never a same-named field elsewhere.
-    (docs\INBOX-referenced-never-set-cast-write.md; guard run_dc_fp_152b.ps1.) }
+    (docs\INBOX-referenced-never-set-cast-write.md; guard DLTester DLT.D2b1.DcFp152b.) }
   procedure CreditCastFieldWrites(const ANode: TTSNode;
     AClassMap: TDictionary<string, Integer>;
     AWriteMaps: TArray<TDictionary<string, Integer>>;

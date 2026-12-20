@@ -3,7 +3,7 @@
   row-level test of DRagLint.Core.ForwardStub (design section 2 of
   docs\superpowers\specs\2026-09-17-forward-stub-is-not-a-class-design.md).
 
-  The end-to-end guard is run_forward_stub_is_not_a_class.ps1; this one pins the
+  The end-to-end guard is DLTester DLT.T4fs1.ForwardStubIsNotAClass; this one pins the
   pairing rule itself with rows built in memory, so a regression in the RULE is
   reported here as a named case rather than as a changed count over a fixture.
 #>

@@ -1,6 +1,6 @@
 unit uCalc;
 
-{ Fixture of run_fieldrepo_calcgen.ps1 (lane FR2-CALC, drag-lint 1.61): `repo gen-calc` writes the calc bodies of LINES
+{ Fixture of DLTester DLT.T4e3.Calcgen (lane FR2-CALC, drag-lint 1.61): `repo gen-calc` writes the calc bodies of LINES
   into memLinesCalcFields. The DFM lists GROSS before VAT before TOTAL, the reverse of the dependency order. }
 
 interface

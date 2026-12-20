@@ -865,7 +865,7 @@ begin
 
             ONLY FOR THE LIVE KEY. RAD Studio flushes the key it owns; it has
             never heard of a scratch --reg-root, and blocking there made
-            run_lsp_switch_guard.ps1 fail for the single reason that someone had
+            DLTester DLT.V170proxytwins2.Switch fail for the single reason that someone had
             the IDE open -- which it did, in the battery of 2026-08-19. A test
             whose result depends on whether the owner happens to be working is
             not a test, and an intermittently red battery costs more than the

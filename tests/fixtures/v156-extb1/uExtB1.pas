@@ -1,7 +1,7 @@
 unit uExtB1;
 
 { drag-lint 1.56 lane EXT-B1 (B3) fixture: data flows of numeric / Boolean / date-time values.
-  Read by tests\autotest\run_v156_EXTB1_valclass.ps1, which finds lines by the M-... markers.
+  Read by DLTester DLT.T4ds7.ExtB1Valclass, which finds lines by the M-... markers.
   Index-only: the unit is parsed, never compiled. 7-bit ASCII, CRLF. }
 
 interface

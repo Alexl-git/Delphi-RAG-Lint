@@ -3,7 +3,7 @@ program OrmBinTestsRun;
 {$APPTYPE CONSOLE}
 
 { drag-lint 1.66 lane ORMT2-C (ORM redo T11) -- DUnitX console runner for the round-trip test units that
-  `repo gen-orm-tests` writes for the fixture tables of tests\autotest\run_v166_ORMT2_C.ps1 (BINALL, EN, DT, NOCOL),
+  `repo gen-orm-tests` writes for the fixture tables of DLTester DLT.T4e10.V166OrmT2C (BINALL, EN, DT, NOCOL),
   compiled with the stub units of this folder and the units `repo gen-orm` writes. Prints the DUnitX console log, then
   "<n> passed, <m> failed"; exit code 1 when a test fails, 2 when the run itself raises. }
 

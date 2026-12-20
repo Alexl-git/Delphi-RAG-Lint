@@ -365,7 +365,7 @@ function ComputeCoveredBy(const AStore: ISymbolStore; const ASym: TSymbol): stri
 /// <remarks>
 /// Pure. 152b O7: Doc.Facts asks it at READ time with AFileId = 0, so a
 /// non-T/I class declared in another unit (Widget) is accepted and a
-/// HWND / DWORD-like alias is not. Guard: tests\autotest\run_returns_owner_order.ps1.
+/// HWND / DWORD-like alias is not. Guard: DLTester DLT.T4as3.ReturnsOwnerOrder.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas)</para>
 /// <para>Calls: Copy, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Doc.SymbolFacts.IsBuiltinValueTypeName, System.SysUtils.CharInSet/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.LastDelimiter/1</para>
@@ -2448,7 +2448,7 @@ end;
 // 'INTO FIB$ENUMVALUES' stored the write 'FIB', and a SELECT FROM one was
 // rejected outright by SelectFromIsSqlShaped's prose gate ('$ENUMVALUES'
 // after the table is not a clause boundary), so its read was lost. Pinned by
-// tests\autotest\run_sql_dollar_identifier.ps1. '$' is a CONTINUATION
+// DLTester DLT.T4gs1.SqlDollarIdentifier. '$' is a CONTINUATION
 // character only: ScanSqlIdent still requires a letter/underscore first.
 // '.' (a schema-qualified name's separator) is handled separately by
 // ScanSqlIdent, not here, since it is valid mid-token but never as the first
@@ -3844,7 +3844,7 @@ end;
 //      doc-drift flagged the full-index block. Cross-file names now always go
 //      to tier 2 (store-free); a record/enum the prefix accepts is still
 //      dropped at read time by Doc.Facts ReturnsValueTypeNow (150 X2).
-//      Guard: tests\autotest\run_returns_owner_order.ps1.
+//      Guard: DLTester DLT.T4as3.ReturnsOwnerOrder.
 function IsReferenceTypeName(const AStore: ISymbolStore; const ATypeName: string;
   const AFileId: Int64): Boolean;
 var

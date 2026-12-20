@@ -33,7 +33,7 @@ with the platform built-ins, or with the defines of the `.dproj` that owns the
 file (`--project` wins), so an inactive branch never adds a parser error. Both
 modes run one shared setup; the proxy runs it on its merge worker the first time
 it lints, so its startup still opens no index.
-Guard: `tests\autotest\run_lsp_proxy_preprocess_guard.ps1`.
+Guard: `DLTester DLT.T4fs4.LspProxyPreprocessGuard`.
 
 `--proxy --merge-diagnostics --full-rules` (1.52.3): after each quick lint the
 full rule set runs out of process, as plain `lsp --full-rules` does, and its

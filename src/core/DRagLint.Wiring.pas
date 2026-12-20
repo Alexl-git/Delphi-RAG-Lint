@@ -25,7 +25,7 @@ uses
 /// belongs to the DFM's ROOT object class. A binding is kept when that root class is AOwnerClass or descends from it,
 /// or when the index cannot tell (no root row, root class not indexed); it is dropped when the root class is a known
 /// class that is not a descendant. Shared by `context` (Context.Bundler) and `wiring` / get_wiring so the verbs stay
-/// in step. Pinned by run_v152_GH15.ps1 and run_v1523_GH21.ps1. A descendant that redeclares the handler is kept.
+/// in step. Pinned by run_v152_GH15.ps1 and DLTester DLT.T4fs7.V1523Gh21. A descendant that redeclares the handler is kept.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Context.Bundler.TContextBundler.Build (DRagLint.Context.Bundler.pas), DRagLint.Wiring.FormEventHandlers (DRagLint.Wiring.pas)</para>
 /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetDfmObjects, DRagLint.Core.Interfaces.ISymbolStore.IsDescendantOf, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.SameText/2</para>
@@ -70,7 +70,7 @@ function FormEventHandlers(const AStore: ISymbolStore; const AQName: string): TA
 /// that reaches it; a site with no enclosing routine counts per file and is not walked on. Shared by the CLI
 /// `impact` and the MCP get_impact. GitHub #23: a property / field seeds the walk with its bound member
 /// accesses, so a same-named member reached through an unresolved type is not a caller (pinned by
-/// tests\autotest\run_v166_GH23.ps1).
+/// DLTester DLT.T4as5.V166Gh23).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Wiring.ResolvedImpactLevels (DRagLint.CLI.Wiring.pas), DRagLint.Wiring.ImpactLevelsForQName (DRagLint.Wiring.pas)</para>
 /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.FreeAndNil, System.SysUtils.IntToStr/1, System.SysUtils.LowerCase/1</para>

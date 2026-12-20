@@ -1,6 +1,6 @@
 unit uShellExec;
 
-{ Fixture for run_shellexec_precision.ps1.
+{ Fixture for DLTester DLT.T4ds4.ShellexecPrecision.
 
   Every routine is named for what the rule MUST do with it. The suppressed and
   the flagged cases sit in one file on purpose: a rule change that silences the

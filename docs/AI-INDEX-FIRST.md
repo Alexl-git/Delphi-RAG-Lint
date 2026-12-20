@@ -120,7 +120,7 @@ you know is called, is a DEFECT to report — not a small answer. Measured
 2026-09-15: a bare-name bundle resolved correctly, said so in its header, and
 silently omitted the body; an agent trusting it would have edited a routine it
 never saw. (Fixed same-day; guard:
-`tests\autotest\run_context_bare_name_body.ps1`.) Bare names resolve when
+`DLTester DLT.T2c2.ContextBareNameBody`.) Bare names resolve when
 UNAMBIGUOUS; an ambiguous one returns nothing on purpose — qualify and re-ask.
 
 ### Discipline

@@ -1,5 +1,5 @@
 unit uFiUse;
-{ run_forin_enumerator_refs.ps1: the for-in sites. }
+{ DLTester DLT.CR.ForinEnumeratorRefs: the for-in sites. }
 interface
 procedure Run;
 implementation

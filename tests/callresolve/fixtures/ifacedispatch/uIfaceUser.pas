@@ -1,6 +1,6 @@
 unit uIfaceUser;
 
-{ Fixture for run_interface_dispatch_bind.ps1 -- the CALL SITES. Each call is on
+{ Fixture for DLTester DLT.CR.InterfaceDispatchBind -- the CALL SITES. Each call is on
   its own line, found by the guard through its exact trimmed text. }
 
 interface

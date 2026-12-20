@@ -16,7 +16,7 @@
     reader  TSQLiteSymbolStore.GetAmbiguousCalls          -> `ambiguous-calls`
     reader  TSQLiteSymbolStore.FindUnresolvedNameCallers  -> `document` Called-from
 
-  run_ambiguous_calls.ps1 and run_calledfrom_resolved.ps1 already pin the
+  DLTester DLT.CR.AmbiguousCalls and DLTester DLT.CR.CalledFromResolved already pin the
   headline symptom (a call resolved CERTAIN to a DIFFERENT same-named method was
   reported as unverified as well). THIS runner pins the rest of the class, which
   neither of them reaches, plus the one shape the fix deliberately gives up:

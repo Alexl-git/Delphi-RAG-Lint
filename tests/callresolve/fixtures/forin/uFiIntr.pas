@@ -1,5 +1,5 @@
 unit uFiIntr;
-{ run_forin_enumerator_refs.ps1: for-in over an array, a dynamic array type, a string and a set:
+{ DLTester DLT.CR.ForinEnumeratorRefs: for-in over an array, a dynamic array type, a string and a set:
   the compiler enumerates these itself, so the three implied members bind to the intrinsic. }
 interface
 procedure RunIntr;

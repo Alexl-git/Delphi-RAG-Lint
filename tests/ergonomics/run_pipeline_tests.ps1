@@ -95,7 +95,7 @@ Ok "lint-all --json stdout has no scanning banner"  (-not ($rawJson -match 'lint
 # The banner is not deleted -- prove it still reaches stderr in TEXT mode, or the
 # next reader "fixes" this by silencing progress output altogether. Under --json
 # the success path writes nothing to stderr since LINTJSON-STDERR (1.40;
-# run_lintall_json_stdout_clean.ps1), so this check runs without --json.
+# DLTester DLT.T4fs8.LintallJsonStdoutClean), so this check runs without --json.
 # NB: `2>&1 1>$null` does NOT isolate stderr in PowerShell -- 2>&1 merges the
 # streams first, so 1>$null then discards both. Merge, then keep only the
 # records that came from stderr (a native command's stderr surfaces as

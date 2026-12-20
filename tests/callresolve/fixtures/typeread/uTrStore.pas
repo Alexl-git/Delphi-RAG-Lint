@@ -1,6 +1,6 @@
 unit uTrStore;
 
-{ Fixture for tests\callresolve\run_type_read_bind.ps1 -- the type side. }
+{ Fixture for tests\callresolve\DLTester DLT.CR.TypeReadBind -- the type side. }
 
 interface
 

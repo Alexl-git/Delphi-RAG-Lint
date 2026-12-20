@@ -158,7 +158,7 @@ $rs = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat'
 $tests = (Resolve-Path "$PSScriptRoot\..").Path
 $dcu = Join-Path $WorkDir 'dcu'
 New-Item -ItemType Directory $dcu | Out-Null
-# mirrors the CLI .dproj's DCC_UnitSearchPath (same list as run_v154_SQLTEXT.ps1)
+# mirrors the CLI .dproj's DCC_UnitSearchPath (same list as DLTester DLT.TwinTool.V154SqlText)
 $units = (@('preprocess','core','context','diagnostics','doc','forms','index','lint','lsp','mcp','output','parser','project','query','refactor',
   'report','resolver','sql','storage','workspace','analysis','cli','lint\v151','lint\v152','lint\v153','lint\v154') | ForEach-Object { "..\src\$_" }) -join ';'
 $bat = Join-Path $WorkDir 'build.bat'

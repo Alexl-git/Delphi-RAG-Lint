@@ -1138,7 +1138,7 @@ const
 /// <param name="AJson">The verb's own JSON test -- AsJson, SameText(Format, 'json'), or both, whichever the verb accepts.</param>
 /// <param name="AMsg">The diagnostic line.</param>
 /// <remarks>
-/// The caller passes the test so each verb reads only the output flags it documents (run_flag_verb_map.ps1 attributes a field read to every verb that reaches it).
+/// The caller passes the test so each verb reads only the output flags it documents (DLTester DLT.T4gs3.RunFlagVerbMap attributes a field read to every verb that reaches it).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.Common.ReportNotFound (DRagLint.CLI.Common.pas), DRagLint.CLI.Convert.DoPropTree (DRagLint.CLI.Convert.pas), DRagLint.CLI.DoBookmarks (DRagLint.CLI.pas) (+11 more)</para>
 /// <para>Calls: Writeln</para>
@@ -1751,7 +1751,7 @@ var GInProgressNoted: string = ''; { lower-cased db paths already noted, ';'-joi
   told so, once per database, on stderr. <db>.indexing.lock is opened DELETE_ON_CLOSE by every
   index run (AcquireIndexLock), so it exists only while a holder lives -- the file walk commits
   every 256 files / 5 s, and between those commits and the end of the calls pass a re-emitted
-  file's refs are unresolved. No stdout, no exit code. Guard run_index_halfread_guard.ps1 HR3/HR4. }
+  file's refs are unresolved. No stdout, no exit code. Guard DLTester DLT.T2f1.IndexHalfreadGuard HR3/HR4. }
 procedure NoteIndexRunInProgressOnce(const ADbPath: string);
 begin
   var Key: string:= LowerCase(ExpandFileName(ADbPath));
@@ -1771,7 +1771,7 @@ var GIncompleteNoted: string = ''; { lower-cased db paths already noted, ';'-joi
   later run read the half index as complete. The evidence is what CommitIndexerFingerprint writes
   last: no indexer_fingerprint, or rebuild_in_progress still '1'. Silent while an index run holds
   the lock (NoteIndexRunInProgressOnce speaks then, or it is this process's own run). No stdout,
-  no exit code. Guard run_autocreate_project_db.ps1 arm N. }
+  no exit code. Guard DLTester DLT.T4fs1.AutocreateProjectDb arm N. }
 procedure NoteIndexIncompleteOnce(const AStore: ISymbolStore; const ADbPath: string);
 begin
   var Key: string:= LowerCase(ExpandFileName(ADbPath));

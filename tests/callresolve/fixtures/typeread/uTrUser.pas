@@ -1,6 +1,6 @@
 unit uTrUser;
 
-{ Fixture for tests\callresolve\run_type_read_bind.ps1 -- the sites. The class
+{ Fixture for tests\callresolve\DLTester DLT.CR.TypeReadBind -- the sites. The class
   name in each marked line is a `read` ref the guard expects bound to TTrStore. }
 
 interface

@@ -43,7 +43,7 @@ param(
 if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\src\cli\Win64\Debug\drag-lint.exe" }
 $ErrorActionPreference = 'Stop'
 # E-RENAME-OTHER-PATHS (146 r2): a naming fix runs the rename proof, and these fixtures have no library: the proof's own test seam,
-# as in run_const_casing_word_fix.ps1. The property-accessor-name case was refused (applied false) without it.
+# as in DLTester DLT.T2c2.ConstCasingWordFix. The property-accessor-name case was refused (applied false) without it.
 $env:DRAGLINT_RENAME_TEST_UNGATED = '1'
 $script:pass = 0; $script:fail = 0; $script:skip = 0
 function Check([string]$Name, [bool]$Ok, [string]$Detail = '') {

@@ -62,9 +62,9 @@ never fresh mid-keystroke. The light bulb already works while typing.
 3. Avoid **Developer: Reload Window** when Claude Code sessions run in that window: the reload
    ends them. Refresh Problems and Restart Language Server do not touch other extensions.
 
-Guard: `tests\autotest\run_lsp_watch_pascal_guard.ps1` (drives the LSP over stdio: Changed on a
+Guard: `DLTester DLT.T4fs6.LspWatchPascalGuard` (drives the LSP over stdio: Changed on a
 closed file with a finding publishes it, rewritten clean publishes an empty array, an open file
-and a non-source file publish nothing). Related guards: `run_lsp_clear_diags_guard.ps1`,
+and a non-source file publish nothing). Related guards: `DLTester DLT.T4fs2.LspClearDiagsGuard`,
 `run_vscode_extension_contract.ps1`.
 
 ## Automatic engine-copy swap (opt-in, 1.6.14)

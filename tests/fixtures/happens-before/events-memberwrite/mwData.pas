@@ -2,7 +2,7 @@ unit mwData;
 
 { check-init fixture events-memberwrite (INT H-F1): a target written ONLY through a member access
   (`TCounter.Hits := ..`, `mwData.GUnitQ := ..`) has a writer, never NEVER-SET. Positions are
-  asserted by tests\autotest\run_check_init_memberwrite.ps1 -- do not reflow. }
+  asserted by DLTester DLT.T2a3.CheckInitMemberwrite -- do not reflow. }
 
 interface
 

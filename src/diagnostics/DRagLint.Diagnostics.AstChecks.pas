@@ -7257,7 +7257,7 @@ var
               occur. It is now SILENT.
 
               WHAT THIS GIVES UP, stated plainly rather than discovered later.
-              tests\autotest\run_shellexec_fixed_scheme.ps1 previously required
+              DLTester DLT.T4ds4.ShellexecFixedScheme previously required
               three of these to fire -- a bare runtime path, a `file://` + data
               URI, and a variable reassigned after a safe value -- on the
               reasoning that a runtime path can still CHOOSE THE PROGRAM
@@ -7533,7 +7533,7 @@ class function TAstChecker.CheckHardcodedPath(const AFile: string; const AStore:
   HONESTLY: a sink MISSING from SinkOf is a FALSE NEGATIVE NOBODY NOTICES --
   the rule simply says nothing, and silence looks like health. So when a real
   sink turns up, add it HERE, in the plan doc, and as a fixture line for its
-  FAMILY in tests\autotest\run_hardcoded_path_sink.ps1, in the same change.
+  FAMILY in DLTester DLT.T4cs3.HardcodedPathSink, in the same change.
 
   NOT DONE HERE, DELIBERATELY: following the operand into a callee body (the
   owner's "2 lines back we see ABC(Filename, XYZ) then we need to examine ABC")

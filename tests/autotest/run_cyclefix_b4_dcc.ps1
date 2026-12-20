@@ -1,9 +1,9 @@
 <#
   run_cyclefix_b4_dcc.ps1 -- plan 2026-10-25 B4-a / B4-b: the F5 base-class plan for a LOCAL or a PLAIN
-  FIELD of the class type (run_cyclefix_b4.ps1), followed, COMPILES and the program behaves exactly as
+  FIELD of the class type (DLTester DLT.T4e5.CyclefixB4), followed, COMPILES and the program behaves exactly as
   before. Needs RAD Studio (msbuild via rsvars). The run_cyclefix_f5_field_dcc.ps1 pattern.
 
-  Trees (docs\examples\circular-uses-demo, Customers.pas edited as run_cyclefix_b4.ps1 does):
+  Trees (docs\examples\circular-uses-demo, Customers.pas edited as DLTester DLT.T4e5.CyclefixB4 does):
   'local' (LLast: TOrder in OrderCount, read from FOrders[High(FOrders)]), 'localfor' (for var O: TOrder
   in FOrders), 'plainfield' (FLast: TOrder, FLast := AOrder, Assigned(FLast), FLast.Id) and
   'plainfieldfree' (the same plus a destructor calling FLast.Free), 'list' (FList: TList<TOrder> -- B4-c), 'accessor' (plainfield with Orders.pas

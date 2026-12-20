@@ -118,7 +118,7 @@ Check 'E2 unreadable -> none' ($kv['edited.garbage'] -eq '0') "got: $($kv['edite
 
 Write-Host '-- the cycle-fix jobs use the ONE plugin time limit (fix round 1)' -ForegroundColor Cyan
 # CYCLE_FIX_TIMEOUT_MS (DragLint.Plugin.CycleFix) is 0 = no limit since the owner ruling of 2026-10-26 (lane X-BT;
-# run_cyclefix_timeouts.ps1): Cancel stands the engine down instead, so nothing kills an --apply mid-write.
+# DLTester DLT.T4bs1.CyclefixTimeouts): Cancel stands the engine down instead, so nothing kills an --apply mid-write.
 $sf = [IO.File]::ReadAllText((Join-Path $PluginDir 'DragLint.Plugin.StructureForm.pas'))
 $a  = $sf.IndexOf('procedure EnqueueCycleFixApply')
 $b  = $sf.IndexOf('function TDragLintStructureForm.NodeIsCycleFinding')

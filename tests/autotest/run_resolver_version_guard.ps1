@@ -51,7 +51,7 @@ $ErrorActionPreference = 'Stop'; $script:fail = $false
 # v165 EXT-PIN X16: every hashed span is reduced to its CODE first (comments dropped, directives and
 # strings kept, whitespace collapsed) -- a comment-only edit no longer forces a re-pin. See the PascalCodeOnly block below.
 # >>> PascalCodeOnly (v165 EXT-PIN X16) -- kept IDENTICAL in run_extractor_version_guard.ps1 and
-# run_resolver_version_guard.ps1 (run_v165_X16_comment_edit_guard.ps1 asserts it). Inline, not a lib: runners copy
+# run_resolver_version_guard.ps1 (DLTester DLT.T3s5.X16CommentEditGuard asserts it). Inline, not a lib: runners copy
 # a guard alone into a scratch tree (P1_guard_drift, v156_FIXRA, BK-TOOLING). Comments dropped ( // { } (* *) ),
 # {$..} / (*$..*) directives and '...' strings kept verbatim, whitespace + comment runs collapse to one space.
 $script:PascalCodeOnlyRx = [regex]::new(

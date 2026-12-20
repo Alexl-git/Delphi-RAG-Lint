@@ -86,6 +86,6 @@ The waiter does not advance its own beat while it waits. Guard:
 
 ## Verified by
 
-`tests\autotest\run_engine_heartbeat_guard.ps1` (engine side),
+`DLTester DLT.T4ds1b.EngineHeartbeatGuard` (engine side),
 `tests\plugin\run_procrun_heartbeat.ps1` and the HB1-HB3 checks of
 `tests\plugin\run_lsp_nonblocking.ps1` (plugin side).

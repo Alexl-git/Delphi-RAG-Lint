@@ -389,13 +389,13 @@ agreeing):
 Task 3f first "corrected" the `autotest` column to 66/68 by counting every `.ps1`; that was itself
 the miscount this table was settled to eliminate. `tests/autotest` holds 68 `.ps1` files but only
 **67 runners** -- the 68th, `_manifest_common.ps1`, is a dot-sourced helper (`run_coverage.ps1`,
-`run_drift.ps1`, `run_manifest.ps1` all source it for `$Exe` + `Check`). The table above is
+`DLTester DLT.T4bs1.Drift`, `run_manifest.ps1` all source it for `$Exe` + `Check`). The table above is
 correct as written. Task 3f adds one runner
 (`tests/autodoc/run_doc_p3_residual_lines.ps1`), taking on-disk runners to **112** and tracked to
 **110** once committed.
 
-The 2 untracked runners are both in `tests/autotest/`: `run_hover_callsite.ps1` and
-`run_typeat_generic_member.ps1`. Both are real, substantial (133 and 198 lines), self-hermetic
+The 2 untracked runners are both in `tests/autotest/`: `DLTester DLT.T4fs1.HoverCallsite` and
+`DLTester DLT.T4ds5.TypeatGenericMember`. Both are real, substantial (133 and 198 lines), self-hermetic
 regression tests for a PRIOR, unrelated session's work (LSP hover call-site resolution and
 generic/inherited member resolution -- matches the "LATEST-63" hover session in the project's own
 memory notes), not scratch. Both currently **PASS**. Left uncommitted here, deliberately -- not
@@ -405,7 +405,7 @@ its own scope creep. Flagged here so they are not mistaken for abandoned or brok
 
 **The true red set, re-verified 2026-07-27** (on-disk total = 111):
 
-- `tests/autotest/run_smoke.ps1` -- **pre-existing, unrelated to this task.** Uses the **Win32**
+- `DLTester DLT.T2h1.Smoke` -- **pre-existing, unrelated to this task.** Uses the **Win32**
   exe (`third_party/dll-win32/drag-lint.exe`), which this task never builds or touches (only Win64
   is built/deployed here). Current concrete symptoms: a `--version` string mismatch (test expects
   `0.46.0-alpha`, the stale Win32 binary reports `0.86.0-alpha` -- many versions behind) and an LSP
@@ -422,7 +422,7 @@ its own scope creep. Flagged here so they are not mistaken for abandoned or brok
   pinned-known-defect idiom (PASSES again, loudly, as of 2026-07-27 -- see "New finding" above).
 
 So, against the 109 TRACKED runners: 106 reliably pass, 1 reliably fails
-(`run_smoke.ps1`, pre-existing/unrelated), 1 is flaky (`run_fresh_findings.ps1`,
+(`DLTester DLT.T2h1.Smoke`, pre-existing/unrelated), 1 is flaky (`run_fresh_findings.ps1`,
 pre-existing/unrelated), 1 (`run_doc_p3_valuetag_caller.ps1`) is a pinned known-defect that
 currently passes. Against the 111 ON-DISK runners, add the 2 untracked, both currently passing:
 108 reliably pass, 1 reliably fails, 1 flaky, 1 pinned-known-defect-passing.

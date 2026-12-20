@@ -147,7 +147,7 @@ end;
   DragLint.Plugin.DbResolver.pas:89-92) and dll-win64\drag-lint.json (every
   engine process the plugin spawns is the win64 CLI, which reads its OWN
   sibling copy -- DRagLint.Index.Manifest.pas:546). See
-  tests\autotest\run_manifest_parity.ps1's header for the full mechanism.
+  DLTester DLT.T4bs2.ManifestParity's header for the full mechanism.
   DoMigrateDbs resolves and rewrites exactly ONE of the pair (CfgPath); this
   bit the user for real (a live migration desynced them, repaired by hand),
   and nothing stopped the next --apply from doing it again.
@@ -176,7 +176,7 @@ end;
 /// <remarks>Chosen over a loud warning: CfgPath is, by construction, the copy
 /// this run deliberately just wrote, so there is no ambiguity about which
 /// side is "intended" -- mirroring it is exactly the fix
-/// run_manifest_parity.ps1's own failure text recommends ("copy the intended
+/// DLTester DLT.T4bs2.ManifestParity's own failure text recommends ("copy the intended
 /// file over the other so both are identical"). No-ops (silently) when there
 /// is no sibling to pair with, or the sibling already matches
 /// byte-for-byte.</remarks>

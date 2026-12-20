@@ -83,7 +83,7 @@ drag-lint: note: with-statement fix at UwCases.pas:92 declined -- rebind-after: 
 
 `after-proof-unavailable: ...` in place of `rebind-after` means the re-index failed (its log is named) or was cancelled.
 The fix stays tagged *risky*: each `with` is proven alone, against the file as indexed. The compile gate (`--apply`
-with a project) still runs on the combined edit afterwards. Guards: `tests\autotest\run_with_fix_after_proof.ps1`,
+with a project) still runs on the combined edit afterwards. Guards: `DLTester DLT.T3s12.WithFixAfterProof`,
 `tests\autotest\run_unwith_disk_proof.ps1` (no write event on the source during a dry run or a declined apply).
 
 A **class** target needs its ancestors (`TObject` at least), so the fix-all run opens the platform library exactly as

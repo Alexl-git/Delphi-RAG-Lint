@@ -1,6 +1,6 @@
 unit RfTypes;
 
-{ Fixture of tests\autotest\run_v152_RENFACT.ps1 (E-RENAME-RESIDUE, lane v152 RENFACT):
+{ Fixture of DLTester DLT.T170n.V152Renfact (E-RENAME-RESIDUE, lane v152 RENFACT):
   default properties reached WITHOUT their name (`Bag[0]`), next to indexed properties
   reached with it (`Shelf.Bags[0]`), arrays, strings and a library list heritage. }
 

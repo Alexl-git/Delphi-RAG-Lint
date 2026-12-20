@@ -1,4 +1,4 @@
-# mkdb.ps1 -- builds the hand-filled project index fixture for run_v156_WIKIGEN.ps1 (replaces mkdb.py;
+# mkdb.ps1 -- builds the hand-filled project index fixture for DLTester DLT.T2n1.Wikigen (replaces mkdb.py;
 # no python: the engine's sqlite3.dll through tests\autotest\SqliteHelper.ps1).
 # usage: pwsh -NoProfile -File mkdb.ps1 -DbFile <db file> -SqliteDll <sqlite3.dll>   (scratch DB only; exit 1 on failure)
 param(

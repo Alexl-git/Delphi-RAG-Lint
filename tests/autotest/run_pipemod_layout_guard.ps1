@@ -7,7 +7,7 @@
     <engine dir>\modules\x86\dl-data-paradox.exe   PE32  (x86): BDE is 32-bit
   dl-data-fake.exe is TEST-ONLY and is never staged, packed or installed.
   third_party\dll-win32\ and third_party\dll\ win bare-name resolution ahead of dll-win64\ (the stale-Win32-engine
-  trap, run_no_engine_beside_bpl.ps1): no dl-data-*.exe and no 32-bit drag-lint*.exe may sit in either.
+  trap, DLTester DLT.T4fs8.NoEngineBesideBpl): no dl-data-*.exe and no 32-bit drag-lint*.exe may sit in either.
 
   Sections
     A  positive / negative controls: the layout checks of build\PipeModLayout.ps1 run on synthetic folders (x64 and

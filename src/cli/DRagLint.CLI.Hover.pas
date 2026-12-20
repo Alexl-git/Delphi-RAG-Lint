@@ -17,7 +17,7 @@ uses
 /// usage error or a missing --db.</returns>
 /// <remarks>
 /// <para>GitHub #27: an overloaded qname without --line shows its first declaration and prints a stderr NOTE
-/// naming the overload count and their lines. Pinned by tests\autotest\run_v166_GH27.ps1.</para>
+/// naming the overload count and their lines. Pinned by DLTester DLT.T4as5.V166Gh27.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.ConsumerDbs.ManifestNoteDbs, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Hover.PickHoverOverload, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc (+15 more)</para>

@@ -31,7 +31,7 @@ type
   /// is set, and it fires only when a memoised answer has stopped matching the
   /// uncached path, which is a code or invalidation defect rather than a data
   /// condition. DRAGLINT_VERIFY_ORACLE=break injects a fault so the check is
-  /// SEEN to fail; run_flow_oracle_memo.ps1 asserts both directions.
+  /// SEEN to fail; DLTester DLT.T4ds1.FlowOracleMemo asserts both directions.
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: DRagLint.Diagnostics.FlowChecks.OracleCheck (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.OracleCheckPM (DRagLint.Diagnostics.FlowChecks.pas)</para>
   /// <para>Used in units: DRagLint.Diagnostics.FlowChecks</para>
@@ -1393,7 +1393,7 @@ end;
   two different points in the routine. }
 { `X <> nil` / `X = nil` (either operand order) with X a bare local identifier,
   normalised to 'x#<>nil' / 'x#=nil'; '' for anything else. YADF FP 2026-11-03
-  (`if View <> nil then` twice, run_flow_nil_guard_predicate.ps1): a comparison of
+  (`if View <> nil then` twice, DLTester DLT.T4ds1.FlowNilGuardPredicate): a comparison of
   ONE variable with the constant nil means the same thing at two points exactly
   when that variable is not rewritten in between -- the same argument, and the
   same AssignedInRange check, as a bare boolean predicate. The variable is the
@@ -1486,7 +1486,7 @@ begin
     arm -- so matching stays a plain string compare AND a then-arm assignment can
     never excuse an else-arm read. That pairing is a genuine
     used-before-assignment and goes on being reported; it is the positive control
-    in run_flow_correlated_else_arms.ps1. }
+    in DLTester DLT.T4ds1.FlowCorrelatedElseArms. }
   var InThen: Boolean := (AChild.StartByte >= AIf.Child(ThenIx).StartByte)
                      and (AChild.EndByte   <= AIf.Child(ThenIx).EndByte  );
   var InElse: Boolean := False;
@@ -1627,7 +1627,7 @@ end;
   instead: the finding survives, lint-all still counts it, and the message names
   the flag so a human can check the pairing in seconds.
 
-  Pinned by tests\autotest\run_witness_flag_tiering.ps1, whose controls assert
+  Pinned by DLTester DLT.T3s11.WitnessFlagTiering, whose controls assert
   that a NON-witness read stays at warning and a DEFINITE read stays an error. }
 function WitnessFlagForRead(const ANode, ARoutine: TTSNode; const ASrc: TBytes;
   const AVar: string; AReadStart: Integer; AGuards: TList<string>): string;
@@ -4095,7 +4095,7 @@ end;
   path. Under try..FINALLY the exception propagates onward and the statements
   after the try are UNREACHABLE on that path, so the pre-try store really IS
   dead there and MUST still be reported. OverwrittenInsideFollowingTry is
-  therefore EXCEPT-ONLY, and run_dead_store_overwritten_in_try.ps1's
+  therefore EXCEPT-ONLY, and DLTester DLT.D2b1.DeadStoreOverwrittenInTry's
   TryFinallyTwin control exists to fail the moment that stops being true. }
 function ProtectedByFollowingTry(const AAsg: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
 const
@@ -4134,7 +4134,7 @@ begin
     it still ends the run: the store is then read or overwritten before the
     try, and the handler is not what keeps it live. The handler test below is
     unchanged, so a try whose handler ignores the name still reports
-    (run_overwrite_before_read_pretry.ps1, LoopThenUnrelatedTry). }
+    (DLTester DLT.T4cs3.OverwriteBeforeReadPretry, LoopThenUnrelatedTry). }
   Cur   := Unwrap(AAsg.NextNamedSibling);
   Guard := 0;
   while (not Cur.IsNull) and (Guard < MAX_SIBLINGS_TO_TRY) and ((Cur.NodeType = 'assignment')
@@ -4181,7 +4181,7 @@ end;
   FOUR CONJUNCTS, and dropping any one of them turns this into the cheap
   "stop reporting near a try" fix that is the banned failure mode for this whole
   rule family. Each has a positive control in
-  tests\autotest\run_dead_store_overwritten_in_try.ps1:
+  DLTester DLT.D2b1.DeadStoreOverwrittenInTry:
 
   1. THE HANDLER IS `except`, NOT `finally` (control: TryFinallyTwin). Under
      try..finally the exception propagates and the post-try code is unreachable
@@ -5276,7 +5276,7 @@ var
                 for a record, whose storage is the local itself -- so only a base
                 the store classifies as tcClass is added. tcUnknown stays silent:
                 no `T`-prefix fallback, since records and classes share it.
-                Pinned by tests\autotest\run_uba_class_local_deref_write.ps1. }
+                Pinned by DLTester DLT.T4as4.UbaClassLocalDerefWrite. }
               var BaseIx: Integer := AssignmentBaseIndex(It.Node, PF.Src, Vars);
               var QualifiedLocalWrite: Boolean := (BaseIx >= 0)
                  and (AssignmentTargetIndex(It.Node, PF.Src, Vars) < 0)
@@ -5447,7 +5447,7 @@ var
 
                       The severity no longer distinguishes this case from the plain
                       may-case below -- both are warning -- so THE MESSAGE is now
-                      the discriminator, and run_witness_flag_tiering.ps1 asserts on
+                      the discriminator, and DLTester DLT.T3s11.WitnessFlagTiering asserts on
                       it rather than on the level. Do not "tidy" the two messages
                       together; naming the flag is what makes the finding checkable
                       in seconds instead of minutes. }
@@ -6441,7 +6441,7 @@ begin
               inside TBnRun means TBnRun.Lookup(...; out AInfo), while a free
               Lookup(const AClassQName, AMember: string) in another unit said
               "const" and reported Info at error severity on the line that
-              fills it (run_uba_method_homonym.ps1). A method whose mode at
+              fills it (DLTester DLT.T4as4.UbaMethodHomonym). A method whose mode at
               this position differs makes the call ambiguous -> pmUnknown. }
             if Syms[I].Signature = '' then Continue;
             if Syms[I].Kind = skMethod then
