@@ -273,6 +273,7 @@ uses
   , DRagLint.V169.AliasRules
   , DRagLint.V169.Sonar4
   , DRagLint.V200.SqlRules
+  , DRagLint.V210.SchemaRules
   ;
 
 type
@@ -441,7 +442,9 @@ begin
     // v169 lane SONAR-4 (1.69): secret-in-config-file (SQ-4), sent-not-handled (G-71, lint-all --counterpart-db).
     Lane('SONAR4',   TV169Sonar4Rules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV169Sonar4Rules.CheckProject),
     // 2.0: SQL text rules over Pascal strings, form properties and .sql files.
-    Lane('SQLTEXT',  TV200SqlRules.Catalog, TV200SqlRules.CheckFile, TV200SqlRules.CheckDfm, NoBytesCheck, TV200SqlRules.CheckProject)];
+    Lane('SQLTEXT',  TV200SqlRules.Catalog, TV200SqlRules.CheckFile, TV200SqlRules.CheckDfm, NoBytesCheck, TV200SqlRules.CheckProject),
+    // 2.1: SQL queries, Firebird procedure code and table definitions in the same texts.
+    Lane('SQLSCHEMA', TV210SchemaRules.Catalog, TV210SchemaRules.CheckFile, TV210SchemaRules.CheckDfm, NoBytesCheck, TV210SchemaRules.CheckProject)];
 end;
 
 procedure BuildDecls;

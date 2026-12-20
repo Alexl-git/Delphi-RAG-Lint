@@ -452,6 +452,10 @@
         <DCCReference Include="..\lint\v200\DRagLint.V200.SqlShape.pas"/>
         <DCCReference Include="..\lint\v200\DRagLint.V200.SqlSource.pas"/>
         <DCCReference Include="..\lint\v200\DRagLint.V200.SqlRules.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.SqlScript.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.SqlQuery.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.SqlDdl.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.SchemaRules.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext2.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.ContainerMap.pas"/>
