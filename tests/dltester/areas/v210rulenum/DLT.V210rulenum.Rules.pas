@@ -40,6 +40,7 @@ type
     [TestCase('NaN', 'uNumNan.pas,nan-comparison,-bad },5')]
     [TestCase('NaNOwnName', 'uNumNanOwn.pas,nan-comparison,-bad },0')]
     [TestCase('Abs', 'uNumAbs.pas,abs-of-smallest-integer,-bad },6')]
+    [TestCase('Xor', 'uNumXor.pas,xor-used-as-power,-bad },3')]
     [TestCase('RandomRange', 'uNumRandom.pas,random-constant-range,-bad },5')]
     [TestCase('RandomizeLoop', 'uNumRandom.pas,randomize-in-loop,-seed },3')]
     procedure MarkedLines(const pUnit, pRule, pMark: string; pExpected: Integer);
@@ -63,6 +64,7 @@ type
     [TestCase('Checked', 'overflow-test-after-arithmetic,uNumOver.pas,checked-bad,EIntOverflow')]
     [TestCase('Equal', 'nan-comparison,uNumNan.pas,equal-bad,always False')]
     [TestCase('Unequal', 'nan-comparison,uNumNan.pas,unequal-bad,always True')]
+    [TestCase('Xor', 'xor-used-as-power,uNumXor.pas,two-bad,is 10')]
     procedure MessageSays(const pRule, pUnit, pMark, pText: string);
   end;
 
@@ -79,6 +81,7 @@ uses
 // positive-control: math-argument-out-of-domain
 // positive-control: nan-comparison
 // positive-control: abs-of-smallest-integer
+// positive-control: xor-used-as-power
 // positive-control: random-constant-range
 // positive-control: randomize-in-loop
 const

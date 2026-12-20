@@ -638,5 +638,6 @@
   "writeln-in-gui-app": {},
   "writeln-in-source": {"cwe": ["CWE-489"], "weak": ["CWE-489"]},
   "wrong-size-memory-op": {"cwe": ["CWE-805"], "cert": ["ARR38-C"]},
-  "xml-external-entities-enabled": {"cwe": ["CWE-611"]}
+  "xml-external-entities-enabled": {"cwe": ["CWE-611"]},
+  "xor-used-as-power": {"cwe": ["CWE-480"]}
 }

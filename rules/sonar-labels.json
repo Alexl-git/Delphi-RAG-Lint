@@ -638,5 +638,6 @@
   "writeln-in-gui-app": {"type": "reliability"},
   "writeln-in-source": {"type": "reliability"},
   "wrong-size-memory-op": {"type": "reliability"},
-  "xml-external-entities-enabled": {"type": "security", "owasp": ["A05:2021"]}
+  "xml-external-entities-enabled": {"type": "security", "owasp": ["A05:2021"]},
+  "xor-used-as-power": {"type": "reliability"}
 }
