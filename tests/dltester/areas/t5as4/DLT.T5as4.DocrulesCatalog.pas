@@ -45,7 +45,7 @@ type
     [TestCase('doc-param-not-in-signature category=documentation', 'c20')]
     [TestCase('doc-param-not-in-signature default_enabled=true', 'c21')]
     [TestCase('doc-param-not-in-signature default_severity=error', 'c22')]
-    [TestCase('built-in rule count = 467', 'c23')]
+    [TestCase('built-in rule count = 494', 'c23')]
     [TestCase('exactly 8 documentation-category built-ins', 'c24')]
     procedure Check(const pId: string);
   end;
@@ -59,7 +59,7 @@ uses
   DLT.T5as4.Common;
 
 const
-  EXPECTED_BUILTINS = 395 + 27 + 17 + 28 + 4 + 1 + 2 + 1 + 2 + 1 + 2 + 1;   // 1.70: +1 TABLETOOLS calc-field-read-before-calculated; 1.69: +1 const-string-param-mutated (CONSTSTR), +2 RC-H-1, +1 INT-ROLL2 (taint-ssrf, a built-in taint rule), +2 RC-H-2 (setlength-uninitialized-read, thread-writes-global-unlocked), +1 READ169-ALIAS (interface-object-mixing-across-routines)  // dl:ok magic-literal@655c -- REVIEWED 2026-12-15 v169 INT-ROLL5: one addend per release batch, the last +2 is SONAR-4
+  EXPECTED_BUILTINS = 494;   // 2.0.0 freeze: rules --json built-ins (was 395 + 27 + 17 + 28 + 4 + 1 + 2 + 1 + 2 + 1 + 2 + 1 = 481 at 1.70); the PS twin run_docrules_catalog.ps1 pins the same number. 1.70: +1 TABLETOOLS calc-field-read-before-calculated; 1.69: +1 const-string-param-mutated (CONSTSTR), +2 RC-H-1, +1 INT-ROLL2 (taint-ssrf, a built-in taint rule), +2 RC-H-2 (setlength-uninitialized-read, thread-writes-global-unlocked), +1 READ169-ALIAS (interface-object-mixing-across-routines)  // dl:ok magic-literal@655c -- REVIEWED 2026-12-15 v169 INT-ROLL5: one addend per release batch, the last +2 is SONAR-4
   EXPECTED_DOC_BUILTINS = 9;
 
 procedure TDLT5as4DocrulesCatalogTest.SetupFixture;

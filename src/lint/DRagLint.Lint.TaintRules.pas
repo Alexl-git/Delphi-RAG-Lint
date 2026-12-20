@@ -2649,7 +2649,7 @@ begin
   if DepthCapped(X.QualifiedName) then Exit;
   Inc(FEvalDepth);
   try
-    { 2.0 LINTSPEED: by reference. A row holds about ten strings, and or Row in ARows copied every one of
+    { 2.0 LINTSPEED: by reference. A row holds about ten strings, and for Row in ARows copied every one of
       them for each row of each step of every walk }
     for var RowNo: Integer:= 0 to High(ARows) do
     begin

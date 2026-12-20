@@ -190,6 +190,14 @@ begin
       end;
       Inc(M);
     end;
+    // 2.0.0: no minor of major 2 sorts below '2.0.0' as a string -- step up the major ('10.0.0' sorts below '2.0.0')
+    var J: Integer:= Maj + 1;
+    while (J <= Maj + TrapMinorSpan) and (Trap = '') do
+    begin
+      var CandJ: string:= Format('%d.0.0%s', [J, Suffix]);
+      if CompareStr(CandJ, EngineVer) < 0 then Trap:= CandJ;
+      Inc(J);
+    end;
     FRec.Add('R2 precondition: found a version that sorts BELOW the engine as a string yet is numerically ABOVE it', Trap <> '', 'engine=' + EngineVer + ' trap=' + Trap);
     if Trap <> '' then
     begin

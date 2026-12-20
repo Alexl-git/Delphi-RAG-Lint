@@ -59,6 +59,7 @@ uses
   FireDAC.Stan.Async,
   FireDAC.Phys.SQLite,
   FireDAC.DApt,
+  DLT.Temp,
   DLT.T3s1.Common,
   DLT.T4f.Common;
 
@@ -79,7 +80,7 @@ const
 
 procedure TDLV200Upgrade20Test.SetupFixture;
 begin
-  FWork:= TPath.Combine(TPath.GetTempPath, 'dlt-v200upgrade20-' + TPath.GetGUIDFileName);
+  FWork:= TDLTemp.NewTestDir('V200Upgrade20', 'old-index');
   TDirectory.CreateDirectory(TPath.Combine(FWork, 'proj'));
   TFile.WriteAllText(TPath.Combine(FWork, 'proj\App.dpr'), DPR);
   TFile.WriteAllText(TPath.Combine(FWork, 'proj\uLogic.pas'), LOGIC);
