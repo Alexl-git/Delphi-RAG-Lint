@@ -1,0 +1,23 @@
+# autotest__run_v161_fp_scope	static+runtime labels; seed log: seed\tests__autotest__run_v161_fp_scope.ps1.log
+a1 A32Bit (digit after prefix A) is silent	static+runtime	1	
+a2 p1Value and A2 are silent	static+runtime	1	
+a3 control: Count (no prefix) still fires	static+runtime	1	
+a4 control: P1 (capital P is not the prefix p) still fires	static+runtime	1	
+a5 control: Z1 still fires	static+runtime	1	
+d1 SetBounds(8, AY + 3, 210, 17): 210 silent	static+runtime	1	
+d2 Rect(10, 20, 310, 417): 310 / 417 silent	static+runtime	1	
+d3 table cells GTab[3, 4] := 37814080 silent	static+runtime	1	
+d4 control: X := 86400 still fires	static+runtime	1	
+d5 control: Compute(5000) nested in SetBounds still fires	static+runtime	1	
+e1 0.0 / 1.0 silent	static+runtime	1	
+e2 $0 / $01 / 00 silent	static+runtime	1	
+e3 control: 1.5 and $FF still fire	static+runtime	1	
+e4 Initialize field defaults (200, 1.5, $10) silent	static+runtime	1	
+e5 control: part of an rhs (200 + 3) and a local (300) in Initialize still fire	static+runtime	1	
+e6 control: the same default outside Initialize still fires	static+runtime	1	
+b1 cxGraphics in uForm (sibling dfm instantiates TcxGrid) is silent	static+runtime	1	
+b2 control: UtilsX in uForm still fires	static+runtime	1	
+b3 control: cxGraphics in a DFM unit with no Tcx/Tdx component still fires	static+runtime	1	
+b4 control: cxGraphics in a unit with no DFM still fires	static+runtime	1	
+c1 interface consts of Foo_TLB.pas (Type Library import) are silent	static+runtime	1	
+c2 control: interface consts of an ordinary unit still fire (2)	static+runtime	1	

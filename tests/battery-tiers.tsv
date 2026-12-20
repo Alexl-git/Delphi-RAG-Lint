@@ -333,7 +333,6 @@ tests/autotest/run_v160_FRREAD_gridread.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_v160_viewhost_stage.ps1	weekly	rule gui: GUI driver (window handles / a GUI exe)	3.0
 tests/autotest/run_v160_viewhost.ps1	weekly	rule gui: GUI driver (window handles / a GUI exe)	0.6
 tests/autotest/run_v161_FIBINV.ps1	release	default: fast (3.0 s)	3.0
-tests/autotest/run_v161_fp_scope.ps1	release	default: fast (13.0 s)	13.0
 tests/autotest/run_v161_FR2EVENTS.ps1	release	default: fast (1.5 s)	1.5
 tests/autotest/run_v161_FRAME2_schema.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_v162_GRIDPROP.ps1	release	default: fast (1.7 s)	1.7

@@ -1,0 +1,1 @@
+TDLT2o1FpScopeTest.O1FpScopeCheck	engine replaced by stub-engine.exe (prints FATAL, exits 3, no index / sql output)	red: 12 of 22 cases red under the stub (the 12 control checks that need a finding); the 10 silence checks stay green, the same 12 checks of the runner
