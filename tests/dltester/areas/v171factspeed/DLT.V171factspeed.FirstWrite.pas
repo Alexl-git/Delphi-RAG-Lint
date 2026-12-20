@@ -62,6 +62,9 @@ type
     [Test] procedure R2_RollbackDropsBoundRefs;
     /// <summary>R3: the include variant lands on the ref just written, bound or not.</summary>
     [Test] procedure R3_VariantTagsLastRef;
+    /// <summary>U1 (2.1): a rewrite of a file that has rows: a row whose routine keeps its id is updated in place, a row
+    /// that moves to another routine gets that routine's id, a new row is added -- the stored rows are the new ones.</summary>
+    [Test] procedure U1_RewriteMovesRowsBetweenRoutines;
     /// <summary>D1: the bindings are read once: they outlive the form file's deletion.</summary>
     [Test] procedure D1_FormFileReadOnce;
     /// <summary>D2: "no form file" is remembered too, and another source file is asked afresh.</summary>
@@ -380,6 +383,71 @@ begin
     raise;
   end;
   Assert.AreEqual('a0|b2|c0', Scalar('SELECT group_concat(name_text || inc_variant, ''|'') FROM (SELECT * FROM refs ORDER BY id)'));
+end;
+
+procedure TDLV171FactSpeedTest.U1_RewriteMovesRowsBetweenRoutines;
+const
+  LINE_A = 10;
+  LINE_B = 20;
+
+  { One file with routines P0 and P1; one loop_facts row and one alias_events row per entry of pOwners (0 = P0,
+    1 = P1), with the line beside it. }
+  procedure Write(const pOwners, pLines: TArray<Integer>);
+  var
+    Tok: TFileTxToken;
+    F  : TExtFileFacts;
+    Ids: array[0..1] of Int64;
+  begin
+    Assert.AreEqual(Length(pOwners), Length(pLines), 'one line per row');
+    Tok:= FStore.OpenFileTx('v171u1.pas', 0, 'sha', 'delphi13');
+    try
+      for var I: Integer:= 0 to 1 do
+      begin
+        var S: TSymbol:= Default(TSymbol);
+        S.Kind         := skProcedure;
+        S.Name         := 'P' + IntToStr(I);
+        S.QualifiedName:= 'v171u1.P' + IntToStr(I);
+        S.ParentId     := -1;
+        S.StartLine    := I + 1;
+        S.EndLine      := I + 1;
+        S.StartCol     := 1;
+        Ids[I]:= FStore.UpsertSymbol(Tok, S);
+      end;
+      F:= Default(TExtFileFacts);
+      for var I: Integer:= 0 to High(pOwners) do
+      begin
+        var Lp: TLoopFactRow:= Default(TLoopFactRow);
+        Lp.SymbolId := Ids[pOwners[I]];
+        Lp.Kind     := 'for';
+        Lp.StartLine:= pLines[I];  // dl:ok index-possibly-out-of-range -- REVIEWED 2026-12-20 FACTSPEED: equal lengths are asserted above
+        F.LoopFacts:= F.LoopFacts + [Lp];
+        var E: TAliasEventRow:= Default(TAliasEventRow);
+        E.SymbolId:= Ids[pOwners[I]];
+        E.EvKind  := 'free';
+        E.ViaKind := 'obj';
+        E.Line    := pLines[I];
+        F.AliasEvents:= F.AliasEvents + [E];
+      end;
+      FStore.PutExtFacts(Tok, F, nil);
+      FStore.CommitFileTx(Tok);
+    except
+      FStore.RollbackFileTx(Tok);
+      raise;
+    end;
+  end;
+
+  function Rows(const pTable, pLineCol: string): string;
+  begin
+    Result:= Scalar('SELECT group_concat(t.ordinal || '':'' || s.name || '':'' || t.' + pLineCol + ', ''|'') FROM ' +
+      '(SELECT * FROM ' + pTable + ' ORDER BY ordinal) t JOIN symbols s ON s.id = t.symbol_id');
+  end;
+
+begin
+  Write([0, 0], [LINE_A, LINE_A]);
+  Assert.AreEqual('0:P0:10|1:P0:10', Rows('loop_facts', 'start_line'), 'positive control: the first write');
+  Write([0, 1, 1], [LINE_B, LINE_A, LINE_B]);
+  Assert.AreEqual('0:P0:20|1:P1:10|2:P1:20', Rows('loop_facts', 'start_line'), 'loop_facts after the rewrite');
+  Assert.AreEqual('0:P0:20|1:P1:10|2:P1:20', Rows('alias_events', 'line'), 'alias_events after the rewrite');
 end;
 
 procedure TDLV171FactSpeedTest.D1_FormFileReadOnce;
