@@ -239,20 +239,10 @@ tests/autotest/run_v152_ATLB.ps1	weekly	rule slow: 27.1 s >= 20 s	27.1
 tests/autotest/run_v152_BK-GATE.ps1	release	default: fast (16.1 s)	16.1
 tests/autotest/run_v152_BK-SCOPEUI.ps1	release	default: fast (5.7 s)	5.7
 tests/autotest/run_v152_FINCUT.ps1	weekly	rule slow: 22.9 s >= 20 s	22.9
-tests/autotest/run_v152_GATE2_fixers.ps1	weekly	rule slow: 34.2 s >= 20 s	34.2
 tests/autotest/run_v152_HOVERCAP.ps1	weekly	rule realdb: needs a real project or library DB	239.3
-tests/autotest/run_v152_INITAPI_order.ps1	release	default: fast (10.6 s)	10.6
-tests/autotest/run_v152_PLUGCTX_menu.ps1	release	default: fast (3.4 s)	3.4
-tests/autotest/run_v152_PLUGUI.ps1	release	default: fast (6.3 s)	6.3
 tests/autotest/run_v152_PS5STDERR.ps1	weekly	rule slow: 62.4 s >= 20 s	62.4
-tests/autotest/run_v152_PTW.ps1	weekly	rule slow: 30.9 s >= 20 s	30.9
-tests/autotest/run_v152_RENRES.ps1	weekly	rule slow: 41.6 s >= 20 s	41.6
-tests/autotest/run_v152_REPPROG.ps1	release	default: fast (13.3 s)	13.3
 tests/autotest/run_v152_XCONST_fix.ps1	weekly	rule slow: 35.8 s >= 20 s	35.8
 tests/autotest/run_v1522_INCRPP_incremental.ps1	weekly	rule slow: 27.1 s >= 20 s	27.1
-tests/autotest/run_v1523_FIXCOMPILE.ps1	release	default: fast (4.4 s)	4.4
-tests/autotest/run_v1523_FIXER2.ps1	release	default: fast (5.4 s)	5.4
-tests/autotest/run_v1523_FIXER2B.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_v1523_INCR_incremental.ps1	weekly	rule slow: 31.5 s >= 20 s	31.5
 tests/autotest/run_v1523_PROXY_shutdown.ps1	weekly	rule slow: 50.2 s >= 20 s	50.2
 tests/autotest/run_v1523_RENAME_GATE_sibling.ps1	weekly	rule slow: 22.1 s >= 20 s	22.1

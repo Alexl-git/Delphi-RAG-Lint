@@ -1,0 +1,9 @@
+# autotest__run_v152_PLUGUI	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV18\scratch\p_runner-v152_PLUGUI.log
+PlugUiCore in .dpk contains	runtime	1	
+PlugUiCore in .dproj	runtime	1	
+UsagesForm applies the IDE theme	runtime	1	
+UsagesForm draws rows with themed colours	runtime	1	
+custom draw has no bare system colours	runtime	1	
+frame has clear button, timer, wait cursor	runtime	1	
+PlugUiHarness builds	runtime	1	
+harness all pass	runtime	1	

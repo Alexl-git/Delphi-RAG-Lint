@@ -1,0 +1,12 @@
+# CONV18 (2.1) -- compiler-needing runners retired into twins; proof rows (PARITY / RED) in this area, AGREE rows in tests\dltester\parity\AGREE.tsv
+run_v152_GATE2_fixers.ps1 -> DLT.T210c18.V152Gate2Fixers   (11 tests, 1:1; new twin written by CONV18) DELETED 2.1 CONV18 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 11 of 11)
+run_v152_RENRES.ps1 -> DLT.T210c18.V152Renres   (14 tests, 1:1; new twin written by CONV18; the T arm samples the child's streams every 50 ms) DELETED 2.1 CONV18 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 9 of 14 in runner and twin alike)
+run_v152_PTW.ps1 -> DLT.T210c18.V152Ptw   (43 tests, 1:1; new twin written by CONV18) DELETED 2.1 CONV18 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 26 of 43, runner fails the same index-dependent checks)
+run_v152_INITAPI_order.ps1 -> DLT.T4e9.InitapiOrder   (14 tests) DELETED 2.1 CONV18 (AGREE PASS/PASS; RED: stub engine fails 14 of 14)
+run_v152_PLUGCTX_menu.ps1 -> DLT.T4e9.PlugctxMenu   (20 tests; the twin splits the runner's silent-unless-Bad checks into named cases) DELETED 2.1 CONV18 (AGREE PASS/PASS; RED: mutated dclDragLintWizard.dpk fails 12 of 20, runner FAIL)
+run_v152_PLUGUI.ps1 -> DLT.T4e9.Plugui   (8 tests) DELETED 2.1 CONV18 (AGREE PASS/PASS; RED: mutated dclDragLintWizard.dpk fails 1 of 8, runner 1 failure)
+run_v152_REPPROG.ps1 -> DLT.T4e9.Repprog   (11 tests) DELETED 2.1 CONV18 (AGREE PASS/PASS; RED: mutated DragLint.Plugin.Reports.pas fails 2 of 11, runner 2 failed)
+run_v1523_FIXCOMPILE.ps1 -> DLT.T4e9.Fixcompile   (14 tests) DELETED 2.1 CONV18 (AGREE PASS/PASS; RED: stub engine fails 4 of 14, runner 4 failed)
+run_v1523_FIXER2.ps1 -> DLT.T4e9.Fixer2   (22 tests) DELETED 2.1 CONV18 (AGREE PASS/PASS; RED: stub engine fails 14 of 22, runner 14 failed)
+run_v1523_FIXER2B.ps1 -> DLT.T4e9.Fixer2b   (22 tests) DELETED 2.1 CONV18 (AGREE PASS/PASS; RED: stub engine fails 14 of 22; the runner stays green under the stub, vacuous)
+# SKIPPED by CONV18: run_v152_XCONST_fix (twin DLT.T3s7.V152XconstFix exists, but DLT.T4ds4.RuleFixturePositiveControl reads the runner's path from fixtures\fpc_ownrunner.txt and needs the file), run_v152_PS5STDERR (guards the PowerShell test scripts themselves under powershell.exe 5.1; no compiler, goes with the PS retirement end-game)

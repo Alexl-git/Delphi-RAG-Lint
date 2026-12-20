@@ -1,0 +1,21 @@
+# autotest__run_v152_PLUGCTX_menu	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV18\scratch\p_runner-v152_PLUGCTX_menu.log
+DragLint.Plugin.EditorLocalMenu in .dpk contains	runtime	1	
+DragLint.Plugin.EditorLocalMenu in .dproj	runtime	1	
+Editor.pas: one RegisterDragLintEditorLocalMenu	runtime	1	
+Editor.pas teardown unregisters	runtime	1	
+wizard Destroyed unregisters	runtime	1	
+the hook unit registers / unregisters its action list and filters the table (5 patterns)	runtime	1	
+the hook unit has EDITOR_SUBMENU_CAPTION = 'drag-lint'	runtime	1	
+the hook unit's Destroyed is not an override	runtime	1	
+the 6 Cmd stubs set Surfaces and Needs	runtime	1	
+the headless CtxCheck compiles	runtime	1	
+table shape check-init	runtime	1	
+table shape disable-rule	runtime	1	
+table shape extract-constant	runtime	1	
+table shape field-repository	runtime	1	
+table shape fix-marker	runtime	1	
+table shape idx-range	runtime	1	
+headless check: exit 0	runtime	1	
+headless check: a pass/fail summary with 0 failed	runtime	1	
+registry: editor-context-menu carries ide-context Editor 'drag-lint'	runtime	1	
+registry: every visible editor row has an ide-context Editor surface	runtime	1	

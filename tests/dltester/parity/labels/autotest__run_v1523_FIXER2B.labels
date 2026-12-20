@@ -1,0 +1,23 @@
+# autotest__run_v1523_FIXER2B	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV18\scratch\p_runner-v1523_FIXER2B.log
+fixture compiles before the fix	runtime	1	
+positive control: local-field-prefix reports FIn	runtime	1	
+positive control: local-field-prefix reports FRes	runtime	1	
+positive control: local-field-prefix reports FTotal	runtime	1	
+positive control: local-field-prefix reports FSize	runtime	1	
+positive control: local-field-prefix reports FValue	runtime	1	
+positive control: local-field-prefix reports FLimit	runtime	1	
+positive control: local-field-prefix reports FTemp	runtime	1	
+the fixed unit compiles	runtime	1	
+FIn -> In (reserved word) is declined: FIn stays	runtime	1	
+FIn decline names the reason	runtime	1	
+FRes -> Res (a parameter of the same routine) stays declined	runtime	1	
+FRes decline names the reason	runtime	1	
+FTotal -> Total (a method of the enclosing class) is declined	runtime	1	
+FTotal decline names the class member	runtime	1	
+FSize -> Size (a property inherited from TBase) is declined	runtime	1	
+FSize decline names the inherited member	runtime	1	
+FValue -> Value (a local of the outer routine) is declined	runtime	1	
+FValue decline names the outer routine	runtime	1	
+FLimit -> Limit (a parameter of the outer routine) is declined	runtime	1	
+FLimit decline names the outer routine	runtime	1	
+positive control: FTemp -> Temp is renamed (decl + both uses)	runtime	1	

@@ -1,0 +1,15 @@
+# autotest__run_v152_INITAPI_order	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV18\scratch\p_runner-v152_INITAPI_order.log
+c1 P1 order C,B,A,D, reliable, program block	runtime	1	
+c2 init-order-hazard's order (A after C in P1.dpr) equals the API's	runtime	1	
+c3 P1.exe initializes in the API's order	runtime	1	
+c4 P2 order Y,V,W,X, unreliable at X.pas	runtime	1	
+c5 P1 C before A	runtime	1	
+c5 P1 A not before C	runtime	1	
+c5 P1 A not before itself	runtime	1	
+c6 P2 W/Y config-dependent: X reaches W	runtime	1	
+c7 CONTROL P2 Y before V, X does not decide	runtime	1	
+c8 unknown unit unplaced	runtime	1	
+c8 unit P1 does not reach unplaced	runtime	1	
+c8 unknown program unplaced	runtime	1	
+c9 every program: C before A	runtime	1	
+c9 every program: W/Y config-dependent	runtime	1	

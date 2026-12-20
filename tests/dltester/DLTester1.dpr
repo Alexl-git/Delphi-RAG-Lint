@@ -394,6 +394,7 @@ uses
   DLT.Area.T210c4 in 'areas\t210c4\DLT.Area.T210c4.pas',
   DLT.Area.V210expldeep in 'areas\v210expldeep\DLT.Area.V210expldeep.pas',
   DLT.Area.T210c9 in 'areas\t210c9\DLT.Area.T210c9.pas',
+  DLT.Area.T210c18 in 'areas\t210c18\DLT.Area.T210c18.pas',
   DLT.Area.V210ruleschema in 'areas\v210ruleschema\DLT.Area.V210ruleschema.pas',
   DLT.Area.V200ownbugs in 'areas\v200ownbugs\DLT.Area.V200ownbugs.pas',
   DLT.Area.V171usessuffix in 'areas\v171usessuffix\DLT.Area.V171usessuffix.pas';
