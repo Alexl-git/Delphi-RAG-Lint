@@ -34,6 +34,7 @@ type
     [Test]
     [TestCase('P1_OnlyInTheEarlierUnit', 'CaseEarlier,OnlyA,Lib.A.OnlyA')]
     [TestCase('P2_OverloadsPickedByCount', 'CaseOverload,Ov,Lib.A.Ov')]
+    [TestCase('P3_HelperOfATypeOfTheLastUnit', 'CaseHelper,Hop,CaseHelper.TFwdHelper.Hop')]
     [TestCase('X1_LastUnitWins', 'CaseLast,Plain,Lib.B.Plain')]
     [TestCase('X2_OrderNotName', 'CaseSwapped,Plain,Lib.A.Plain')]
     [TestCase('X3_ImplementationUsesComeLater', 'CaseImpl,Plain,Lib.A.Plain')]
@@ -122,6 +123,12 @@ const
              'procedure TNode.Step;'#13#10'begin'#13#10'end;'#13#10 +
              'procedure TNode.Walk;'#13#10'begin'#13#10'  FHold.FNode.Step;'#13#10'end;'#13#10 +
              'procedure Go(P: TObject);'#13#10'begin'#13#10'  TNode(P).Walk;'#13#10'end;'#13#10'end.'#13#10;
+  { a helper for a type that two used units declare, one of them with a forward }
+  HELPER_TEXT = 'unit CaseHelper;'#13#10'interface'#13#10'uses Lib.B, Lib.A;'#13#10'type'#13#10 +
+                '  TFwdHelper = class helper for TFwd'#13#10'    procedure Hop(X: Integer);'#13#10'  end;'#13#10 +
+                'procedure Go(P: TFwd);'#13#10'implementation'#13#10 +
+                'procedure TFwdHelper.Hop(X: Integer);'#13#10'begin'#13#10'end;'#13#10 +
+                'procedure Go(P: TFwd);'#13#10'begin'#13#10'  P.Hop(1);'#13#10'end;'#13#10'end.'#13#10;
   USES_AB   = 'uses Lib.A, Lib.B;';
   TARGET_SQL = 'SELECT COALESCE(s.qualified_name, ''' + UNBOUND + ''') FROM refs r JOIN files f ON f.id = r.file_id ' +
                'LEFT JOIN symbols s ON s.id = r.symbol_id WHERE r.kind = ''call'' AND r.name_text = ''%s'' ' +
@@ -141,6 +148,7 @@ begin
   TFile.WriteAllText(TPath.Combine(Dir, 'Lib.A.pas'), LIB_A, TEncoding.ASCII);
   TFile.WriteAllText(TPath.Combine(Dir, 'Lib.B.pas'), LIB_B, TEncoding.ASCII);
   TFile.WriteAllText(TPath.Combine(Dir, 'Lib.T.pas'), LIB_T, TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(Dir, 'CaseHelper.pas'), HELPER_TEXT, TEncoding.ASCII);
   TFile.WriteAllText(TPath.Combine(Dir, 'CaseOwn.pas'), OWN_TEXT, TEncoding.ASCII);
   WriteCase('CaseForward', 'uses Lib.B, Lib.A;', '', 'TFwd.Tell' + CALL_ONE);
   WriteCase('CaseEarlier', USES_AB, '', 'OnlyA' + CALL_ONE);

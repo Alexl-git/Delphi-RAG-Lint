@@ -15403,8 +15403,10 @@ begin
     hold, and a PROJECT helper for that name in scope (`LIni.ReadBoolean`, MSCTYPES'
     TMemIniFileHelper on the library's TMemIniFile). Before rung 5 on purpose: in Delphi
     a helper's method hides a same-named method of the type it helps, so the library is
-    asked only for what the helper does not declare. }
-  if (Result.TargetSymbolId = 0) and (TypeId = 0) and (Rcv <> '') and (RcvType.Pending = '') then
+    asked only for what the helper does not declare.
+    1.71 USESSUFFIX: also for a receiver typed to a type of that very name whose helper edge names no symbol
+    (Vcl.Skia's TSkBitmapHelper): no method or member of the type answered above. }
+  if (Result.TargetSymbolId = 0) and ((TypeId = 0) or SameText(SymbolById(TypeId).Name, RcvType.Text)) and (Rcv <> '') and (RcvType.Pending = '') then
   begin
     Target:= LookupLibraryTypeHelper(ACallRef, RcvType.Text, ArgCount, ArgsKnown, Conf);
     if Target > 0 then
