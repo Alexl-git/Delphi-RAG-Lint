@@ -4314,6 +4314,10 @@ type
     MemberStringWrites: TArray<TMemberStringWriteRow>;
     // 1.63 X6-5: call_arg_counts rows, one per 'call' ref whose argument list the parser saw.
     CallArgCounts: TArray<TCallArgCountRow>;
+    // 1.71: the syntax tree the rows were read from, Delphi parser only (query it for ISourceTree,
+    // DRagLint.Parser.Delphi13); nil from every other parser. Freed with the last reference, so a
+    // holder that is done with it sets this to nil. The merge of an include's contexts keeps the first one.
+    SourceTree: IInterface;
   end;
 
   /// <summary>1.56 B5 (lane EXT-C2): computes every indirect-call edge of the index after the calls

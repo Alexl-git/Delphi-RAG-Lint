@@ -3690,6 +3690,7 @@ begin
       here and a whole-tree run never accumulates one per file. }
     TAstParseCache.Clear;
     ResetSymbolFactsFileCaches; { the facts analyses' per-file memos end with the file too }
+    AOut.Parse.SourceTree:= nil; { the parser's own tree: the store pass needs rows only }
     Src.DocRegions.Free;
   end;
 end;
