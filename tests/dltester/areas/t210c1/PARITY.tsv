@@ -7,3 +7,19 @@ autotest__run_alias_rhs_refs	alias NAME gets no type_use	TDLT2a1AliasRhsRefsTest
 autotest__run_alias_rhs_refs	plain alias emits type_use TBase exactly once	TDLT2a1AliasRhsRefsTest.PlainAliasEmitsTBaseOnce	exe	check-for-check
 autotest__run_alias_rhs_refs	strong alias emits type_use TBase2 exactly once	TDLT2a1AliasRhsRefsTest.StrongAliasEmitsTBase2Once	exe	check-for-check
 autotest__run_alias_rhs_refs	the three alias symbols are still emitted	TDLT2a1AliasRhsRefsTest.AliasSymbolsStillEmitted	exe	check-for-check
+autotest__run_comment_corpus	the fixture indexed	TDLT2cCommentCorpusTest.FixtureIndexed	exe	check-for-check
+autotest__run_comment_corpus	a // comment inside a routine BODY is found	TDLT2cCommentCorpusTest.SlashCommentInBodyFound	exe	check-for-check
+autotest__run_comment_corpus	...and is reported as kind comment	TDLT2cCommentCorpusTest.SlashCommentKindComment	exe	check-for-check
+autotest__run_comment_corpus	a { } block comment is found	TDLT2cCommentCorpusTest.BraceCommentFound	exe	check-for-check
+autotest__run_comment_corpus	a (* *) comment is found	TDLT2cCommentCorpusTest.ParenStarCommentFound	exe	check-for-check
+autotest__run_comment_corpus	a trailing // comment after a field declaration is found	TDLT2cCommentCorpusTest.TrailingCommentFound	exe	check-for-check
+autotest__run_comment_corpus	a /// doc comment is found	TDLT2cCommentCorpusTest.DocCommentFoundAsDoc	exe	check-for-check
+autotest__run_comment_corpus	...and is reported as kind doc, NOT comment	TDLT2cCommentCorpusTest.DocCommentKindDoc	exe	check-for-check
+autotest__run_comment_corpus	a string literal is still found	TDLT2cCommentCorpusTest.LiteralStillFound	exe	check-for-check
+autotest__run_comment_corpus	...still as kind literal	TDLT2cCommentCorpusTest.LiteralKindLiteral	exe	check-for-check
+autotest__run_comment_corpus	--kind literal does NOT return a comment phrase	TDLT2cCommentCorpusTest.KindLiteralExcludesComment	exe	check-for-check
+autotest__run_comment_corpus	--kind comment does NOT return a literal phrase	TDLT2cCommentCorpusTest.KindCommentExcludesLiteral	exe	check-for-check
+autotest__run_comment_corpus	--kind comment DOES return the comment phrase	TDLT2cCommentCorpusTest.KindCommentReturnsComment	exe	check-for-check
+autotest__run_comment_corpus	--kind literal still returns the literal phrase	TDLT2cCommentCorpusTest.KindLiteralReturnsLiteral	exe	check-for-check
+autotest__run_comment_corpus	{$R ...} is NOT indexed as comment text	TDLT2cCommentCorpusTest.DirectiveNotIndexed	exe	check-for-check
+autotest__run_comment_corpus	--substring finds a fragment of a comment	TDLT2cCommentCorpusTest.SubstringReachesComment	exe	check-for-check

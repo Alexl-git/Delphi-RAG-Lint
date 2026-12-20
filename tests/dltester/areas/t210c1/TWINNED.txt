@@ -1,1 +1,2 @@
 run_alias_rhs_refs.ps1 -> DLT.T2a1.AliasRhsRefs DELETED 2.1 CONV1 (exe-mode AGREE PASS/PASS, same engine, 9 checks = 9 tests; RED: stub engine fails 9 of 9, the runner stops at its first failed check)
+run_comment_corpus.ps1 -> DLT.T2c1.CommentCorpus DELETED 2.1 CONV1 (exe-mode AGREE PASS/PASS, same engine, 16 checks = 16 tests; RED: stub engine fails 13 of 16 (the 3 absence checks stay green, as the runner never reaches them: it stops at the failed index))
