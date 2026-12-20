@@ -351,7 +351,8 @@ uses
   DLT.Area.V171g41g46 in 'areas\v171g41g46\DLT.Area.V171g41g46.pas',
   DLT.Area.T170ag in 'areas\t170ag\DLT.Area.T170ag.pas',
   DLT.Area.V171hoverlink in 'areas\v171hoverlink\DLT.Area.V171hoverlink.pas',
-  DLT.Area.V171smallfix in 'areas\v171smallfix\DLT.Area.V171smallfix.pas';
+  DLT.Area.V171smallfix in 'areas\v171smallfix\DLT.Area.V171smallfix.pas',
+  DLT.Area.V171fpsweepb in 'areas\v171fpsweepb\DLT.Area.V171fpsweepb.pas';
 
 const
   EXIT_FAILED = 1;
