@@ -248,6 +248,9 @@ type
       { Everything that follows from the file's bytes. An exception of the facts part comes back in
         ErrClass / ErrText (the file fails, the run goes on); EStandDownTaken passes through. }
       class procedure ExtractFile(const AJob: TFileJob; out AOut: TFileExtract); static;
+      { F1: COUNTED, and on STDERR. Flushes stdout first so the line lands after the progress lines it
+        follows when both streams share a pipe. }
+      procedure ReportFailedFile(const APath, AClass, AMessage: string);
       { Writes one extracted file in one file transaction, or reports why it could not. }
       procedure StoreFile(const AJob: TFileJob; var AFile: TFileExtract);
     strict private
@@ -3368,6 +3371,12 @@ begin
   AOut.Parse.CommentFacts:= ExtractCommentFacts(AJob.Path, SourceText, AOut.Parse.Symbols);
 end;
 
+{ The routine whose body holds ALine (AEnclosing: BuildEnclosingLineMap); AOwner, what the producer said, when the line is in none. }
+function OwnerAt(const AEnclosing: TArray<Int64>; ALine: Integer; AOwner: Int64): Int64;
+begin
+  Result:= if InRange(ALine, 0, High(AEnclosing)) and (AEnclosing[ALine] > 0) then AEnclosing[ALine] else AOwner;
+end;
+
 class procedure TIndexer.ExtractFacts(const AJob: TFileJob; const ASrc: TFileText; var AOut: TFileExtract);
 var
   Syms         : TArray<TSymbol>                     ;
@@ -3459,11 +3468,9 @@ var
     for var K: Integer:= 0 to High(AOut.Parse.References) do
     begin
       Line:= AOut.Parse.References[K].StartLine;
-      if (Line >= 0) and (Line <= High(AOut.Enclosing)) then Encl:= AOut.Enclosing[Line]
-      else
-        { Out of the mapped range (a ref past the last source line -- should not
-          happen, but the old path handled any line, so keep that contract). }
-        Encl:= ResolveEnclosingSymbolId(Syms, LocalIds, Line);
+      { Out of the mapped range = a ref past the last source line: should not
+        happen, but the old path handled any line, so keep that contract. }
+      Encl:= if InRange(Line, 0, High(AOut.Enclosing)) then AOut.Enclosing[Line] else ResolveEnclosingSymbolId(Syms, LocalIds, Line);
       var RefVar: Integer:= if K < Length(AOut.Parse.RefIncVariants) then AOut.Parse.RefIncVariants[K] else 0;
       if (RefVar > 0) and (RefVar <= High(VarEncl)) and (Line >= 0) and (Line <= High(VarEncl[RefVar])) then
         Encl:= VarEncl[RefVar][Line];
@@ -3583,24 +3590,18 @@ var
     Routines.Add(R);
   end;
 
-  { The routine whose body holds ALine; AOwner (what the producer said) when the line is in none. }
-  function OwnerAt(ALine: Integer; AOwner: Int64): Int64;
-  begin
-    Result:= if InRange(ALine, 0, High(AOut.Enclosing)) and (AOut.Enclosing[ALine] > 0) then AOut.Enclosing[ALine] else AOwner;
-  end;
-
 begin
   Syms         := AOut.Parse.Symbols;
   Globals      := nil;
   Callees      := nil;
   Scope        := nil;
   FieldsByClass:= nil;
-  Docs         := nil;
   Routines     := nil;
-  LocalIds:= TDictionary<Integer, Int64>.Create;
+  LocalIds     := nil;
+  Docs         := TList<TDocLink>.Create;
   try
-    Docs    := TList<TDocLink>.Create;
     Routines:= TList<TRoutineExtract>.Create;
+    LocalIds:= TDictionary<Integer, Int64>.Create;
     AOut.LineCount:= Length(ASrc.Lines);
     { 1.65 EXT165-STORE: the include placeholder is no declaration; it gets no id. }
     SetLength(AOut.Stored, Length(Syms));
@@ -3649,11 +3650,11 @@ begin
       (the refs' own rule). 1.63 X6-2 / X6-3: string_exprs and member_string_writes the same way. }
     for var I: Integer:= 0 to High(AOut.Ext.CallLiteralArgs) do
       if AOut.Ext.CallLiteralArgs[I].SymbolId <= 0 then
-        AOut.Ext.CallLiteralArgs[I].SymbolId:= OwnerAt(AOut.Ext.CallLiteralArgs[I].CallLine, AOut.Ext.CallLiteralArgs[I].SymbolId);
+        AOut.Ext.CallLiteralArgs[I].SymbolId:= OwnerAt(AOut.Enclosing, AOut.Ext.CallLiteralArgs[I].CallLine, AOut.Ext.CallLiteralArgs[I].SymbolId);
     for var I: Integer:= 0 to High(AOut.Ext.StringExprs) do
-      AOut.Ext.StringExprs[I].SymbolId:= OwnerAt(AOut.Ext.StringExprs[I].Line, AOut.Ext.StringExprs[I].SymbolId);
+      AOut.Ext.StringExprs[I].SymbolId:= OwnerAt(AOut.Enclosing, AOut.Ext.StringExprs[I].Line, AOut.Ext.StringExprs[I].SymbolId);
     for var I: Integer:= 0 to High(AOut.Ext.MemberStringWrites) do
-      AOut.Ext.MemberStringWrites[I].SymbolId:= OwnerAt(AOut.Ext.MemberStringWrites[I].Line, AOut.Ext.MemberStringWrites[I].SymbolId);
+      AOut.Ext.MemberStringWrites[I].SymbolId:= OwnerAt(AOut.Enclosing, AOut.Ext.MemberStringWrites[I].Line, AOut.Ext.MemberStringWrites[I].SymbolId);
     AOut.Ticks.Facts:= ProfNow - TProf;
   finally
     Scope.Free;
@@ -3691,6 +3692,14 @@ begin
     ResetSymbolFactsFileCaches; { the facts analyses' per-file memos end with the file too }
     Src.DocRegions.Free;
   end;
+end;
+
+procedure TIndexer.ReportFailedFile(const APath, AClass, AMessage: string);
+begin
+  Inc(FFailedFiles);
+  Flush(Output);
+  Writeln(ErrOutput, Format('  ERROR indexing %s: %s: %s', [APath, AClass, AMessage]));
+  Flush(ErrOutput);
 end;
 
 procedure TIndexer.StoreFile(const AJob: TFileJob; var AFile: TFileExtract);
@@ -3764,17 +3773,6 @@ var
     { doclit: the implementation headers second, so a region a DECLARATION already claimed keeps its
       owner (PaintDocOwner is first-wins). }
     for var L: TDocLink in AFile.ImplDocs do PaintDocOwner(DocOwnerByLine, L.FromLine, L.ToLine, Ids[L.SymIdx]);
-  end;
-
-  procedure StoreRefs;
-  begin
-    for var I: Integer:= 0 to High(AFile.Parse.References) do
-    begin
-      var Ref: TReference:= AFile.Parse.References[I];
-      Ref.EnclosingSymbolId:= DbId(Ref.EnclosingSymbolId);
-      FStore.UpsertReference(Token, Ref);
-      FStore.TagLastRefIncVariant(Token, if I < Length(AFile.Parse.RefIncVariants) then AFile.Parse.RefIncVariants[I] else 0);
-    end;
   end;
 
   procedure StoreFileRows;
@@ -3919,16 +3917,6 @@ var
     if FStoreSelfCheck then VerifyStoreSelfCheck(Token.FileId, AJob.Path, AFile.Ext, IdxToId);
   end;
 
-  { F1: COUNTED, and on STDERR. Flush stdout first so the line lands after
-    the progress lines it follows when both streams share a pipe. }
-  procedure ReportFailedFile(const AClass, AMessage: string);
-  begin
-    Inc(FFailedFiles);
-    Flush(Output);
-    Writeln(ErrOutput, Format('  ERROR indexing %s: %s: %s', [AJob.Path, AClass, AMessage]));
-    Flush(ErrOutput);
-  end;
-
 begin
   Inc(GProfPre    , AFile.Ticks.Pre    );
   Inc(GProfParse  , AFile.Ticks.Parse  );
@@ -3951,7 +3939,7 @@ begin
   try
     if AFile.ErrClass <> '' then
     begin
-      ReportFailedFile(AFile.ErrClass, AFile.ErrText); { nothing was written: the file keeps its previous rows }
+      ReportFailedFile(AJob.Path, AFile.ErrClass, AFile.ErrText); { nothing was written: the file keeps its previous rows }
       Exit;
     end;
     UiTypes:= TDictionary<string, Boolean>.Create;
@@ -3973,7 +3961,13 @@ begin
       StoreSymbols;
       Inc(GProfSymbols, ProfNow - TProf);
       TProf:= ProfNow;
-      StoreRefs;
+      for var I: Integer:= 0 to High(AFile.Parse.References) do
+      begin
+        var Ref: TReference:= AFile.Parse.References[I];
+        Ref.EnclosingSymbolId:= DbId(Ref.EnclosingSymbolId);
+        FStore.UpsertReference(Token, Ref);
+        FStore.TagLastRefIncVariant(Token, if I < Length(AFile.Parse.RefIncVariants) then AFile.Parse.RefIncVariants[I] else 0);
+      end;
       Inc(GProfRefs, ProfNow - TProf);
       TProf:= ProfNow;
       StoreFileRows;
@@ -4023,7 +4017,7 @@ begin
           see IIndexer.FailedFiles. 1.68 EXT168-STORE: the ORIGINAL error is printed BEFORE the
           rollback, and the rollback can never replace it (INBOX index-no-transaction-active: a
           ROLLBACK on a transaction SQLite had already ended died FATAL and E was never shown). }
-        ReportFailedFile(E.ClassName, E.Message);
+        ReportFailedFile(AJob.Path, E.ClassName, E.Message);
         try
           FStore.RollbackFileTx(Token);
         except
