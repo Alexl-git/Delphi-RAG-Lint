@@ -1078,7 +1078,7 @@ begin
   Result:= BuildLocalScan(AFile, ALine, ACol, ANewName, AColumn, WithSites, NewSites, ColumnNote);
 end;
 
-class function TRenameRefactoring.BuildLocalScan(const AFile: string; ALine, ACol: Integer; const ANewName: string; AColumn: TRenameColumn; // dl:ok too-many-parameters -- one walk: five inputs and the three separately reported outcomes; two callers
+class function TRenameRefactoring.BuildLocalScan(const AFile: string; ALine, ACol: Integer; const ANewName: string; AColumn: TRenameColumn; // dl:ok too-many-parameters@18aa -- one walk: five inputs and the three separately reported outcomes; two callers
   out AWithSites, ANewNameSites: TArray<TRenameEdit>; out AColumnNote: string): TArray<TRenameEdit>;
 var
   PF       : TParsedFile        ;
@@ -1172,7 +1172,7 @@ var
     begin
       Decl:= ASection.NamedChild(K);
       NameN:= Decl.ChildByField('name');
-      { a declVar's 'name' field answers only the first of `a, b: T }
+      { a declVar's 'name' field answers only the first of "a, b: T" }
       if not NameN.IsNull and (Decl.NodeType <> 'declVar') then
       begin
         if SameText(Trim(NStr(NameN)), Target) then Exit(True);
