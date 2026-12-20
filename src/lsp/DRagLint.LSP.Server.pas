@@ -2583,6 +2583,18 @@ type
       property Context: ILspServerContext read FContext;
   end;
 
+/// <summary>Deletes the ephemeral hover stores (drag-lint-lsp-ephem-&lt;pid&gt;-&lt;seq&gt;.sqlite and its -wal,
+/// -shm and -journal siblings) that a drag-lint process which no longer runs left in pDir.</summary>
+/// <param name="pDir">Folder to sweep, normally TPath.GetTempPath. Empty or missing sweeps nothing.</param>
+/// <returns>Number of files deleted.</returns>
+/// <remarks>A file is stale when the pid in its name is not this process and either no process runs under that
+/// pid, or the process running under it was created after the file (the pid was reused). A file of a running
+/// owner, of this process, or whose name is not exactly an ephemeral store's is left alone. Best effort: a file
+/// that will not delete stays and is not counted; nothing is raised. TLSPServer.Create calls it on %TEMP% because
+/// the hard exits -- the --parent-pid watchdog's TerminateProcess, the proxy stand-down's ExitProcess, a killed
+/// engine -- never reach DropEphemeralStore, so the next server start removes what they left.</remarks>
+function SweepStaleEphemeralStores(const pDir: string): Integer;  // dl:ok unused-public-symbol@e7cc -- EPHEMTEMP 1.71: public so the DLTester area v171ephemtemp drives the sweep white-box; the tester is outside this project
+
 implementation
 
 uses
@@ -2887,6 +2899,7 @@ constructor TLSPServer.Create(const ADbPaths: TArray<string>);var
   S   : ISymbolStore;
 begin
   inherited Create;
+  SweepStaleEphemeralStores(TPath.GetTempPath); { EPHEMTEMP: what a hard-exited server left in %TEMP% }
   FExceptionFacts:= True; { D1: owner ruling, default ON }
   FStdIn:= THandleStream.Create(GetStdHandle(STD_INPUT_HANDLE));
   FLinter:= nil;
@@ -4002,6 +4015,54 @@ begin
   for var St in FStores do
     if St.FindFileIdByPath(APath) > 0 then Exit(True);
 end; // function
+
+const
+  { BuildEphemeralStore's name, exactly: pid, sequence, .sqlite, and SQLite's own siblings. }
+  EPHEM_NAME_PATTERN = '^drag-lint-lsp-ephem-([0-9]+)-[0-9]+\.sqlite(-wal|-shm|-journal)?$';
+  { WinNT.h; Winapi.Windows does not declare it. Enough for GetExitCodeProcess and
+    GetProcessTimes, and granted on processes PROCESS_QUERY_INFORMATION is not. }
+  PROCESS_QUERY_LIMITED_INFORMATION = $1000;
+
+{ Is the pid in an ephemeral store's name no longer its owner? A pid nobody runs
+  (OpenProcess says ERROR_INVALID_PARAMETER), a process that has exited, or a
+  running process created after the file -- Windows reuses pids. Access denied
+  means the process exists: kept. }
+function EphemOwnerGone(pPid: Cardinal; const pFile: string): Boolean;
+var
+  H: THandle;
+  Code: DWORD;
+  Created, Exited, Kernel, User: TFileTime;
+  St: TSystemTime;
+begin
+  if pPid = GetCurrentProcessId then Exit(False);
+  H:= OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pPid);
+  if H = 0 then Exit(GetLastError = ERROR_INVALID_PARAMETER);
+  try
+    if GetExitCodeProcess(H, Code) and (Code <> STILL_ACTIVE) then Exit(True);
+    if not (GetProcessTimes(H, Created, Exited, Kernel, User) and FileTimeToSystemTime(Created, St)) then Exit(False);
+    Result:= SystemTimeToDateTime(St) > TFile.GetCreationTimeUtc(pFile);
+  finally
+    CloseHandle(H);
+  end;
+end;
+
+function SweepStaleEphemeralStores(const pDir: string): Integer;
+begin
+  Result:= 0;
+  if (pDir = '') or not TDirectory.Exists(pDir) then Exit;
+  try
+    for var F: string in TDirectory.GetFiles(pDir, 'drag-lint-lsp-ephem-*') do
+    begin
+      var M: TMatch:= TRegEx.Match(TPath.GetFileName(F), EPHEM_NAME_PATTERN, [roIgnoreCase]);
+      if not M.Success then Continue;
+      var Pid: Int64:= StrToInt64Def(M.Groups[1].Value, 0);
+      if (Pid <= 0) or (Pid > High(Cardinal)) then Continue;
+      if EphemOwnerGone(Cardinal(Pid), F) and System.SysUtils.DeleteFile(F) then Inc(Result);
+    end;
+  except
+    { Best effort, see the declaration: a folder that cannot be listed or a file that vanished mid-sweep must not stop the LSP from starting. }
+  end;
+end;
 
 procedure TLSPServer.DropEphemeralStore;
 { Releasing the interface closes the connection; the -wal/-shm companions are
