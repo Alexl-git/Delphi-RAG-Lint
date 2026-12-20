@@ -18,6 +18,8 @@ type
 
 implementation
 
+// positive-control: pchar-address-compare
+
 uses
   DLT.V210medbug1.Common;
 

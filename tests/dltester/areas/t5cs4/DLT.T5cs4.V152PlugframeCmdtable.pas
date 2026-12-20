@@ -74,6 +74,8 @@ const
   { CLIIDE-3 (owner 2026-12-15): seven items moved to the Refactor submenu; their lines leave both sides of the compare. Where they are now: area v169renamefix. }
   MOVED_LINE = '\bInvoke(Rename|ConvertFieldToProperty|ExtractMethodMenu|SafeDelete|CreateEnumHelper|HelpersOf|AllowFinding)\b|\bSubRefactor\b';
   SHOW_GRAPH_LINE = '\bSubShowGraph\b|\bInvokeExportGraphAsGraph\b';
+  { 2.0: the Project Explorer item and the caption of its progress window, added after the base commit. Area v200explide pins the item. }
+  EXPLORER_LINE = '\bInvokeProjectExplorer\b|^if ACaption <> '''' then Form\.Caption:= ACaption;$';
 
 procedure Check(pCond: Boolean; const pWhat: string);
 begin
@@ -99,7 +101,7 @@ begin
     if C4Rx(L, MENU_LINE) and not C4Rx(L, MOVED_LINE) then
     begin
       var T: string:= L.Trim;
-      if pDropHookLines and ((T = HOOK_FACTORY_LINE) or (T = PROGRESS_FORM_LINE) or C4Rx(T, SHOW_GRAPH_LINE)) then
+      if pDropHookLines and ((T = HOOK_FACTORY_LINE) or (T = PROGRESS_FORM_LINE) or C4Rx(T, SHOW_GRAPH_LINE) or C4Rx(T, EXPLORER_LINE)) then
         Continue;
       Result:= Result + [T];
     end;

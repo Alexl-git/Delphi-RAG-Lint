@@ -18,6 +18,8 @@ type
 
 implementation
 
+// positive-control: char-range-almost-complete
+
 uses
   DLT.V210medbug1.Common;
 

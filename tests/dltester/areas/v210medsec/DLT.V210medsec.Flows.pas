@@ -31,6 +31,8 @@ type
 
 implementation
 
+// positive-control: taint-mail-header
+
 uses
   System.SysUtils,
   System.IOUtils,

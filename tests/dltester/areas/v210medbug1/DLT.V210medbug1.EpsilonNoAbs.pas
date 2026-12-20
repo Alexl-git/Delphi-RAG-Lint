@@ -19,6 +19,8 @@ type
 
 implementation
 
+// positive-control: epsilon-compare-without-abs
+
 uses
   DLT.V210medbug1.Common;
 

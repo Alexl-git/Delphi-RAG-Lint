@@ -73,6 +73,7 @@ else {
   $now = @(($editor -split "`r?`n") | Where-Object { $_ -match $menuLine -and $_ -notmatch $moved } | ForEach-Object { $_.Trim() } |
            Where-Object { $_ -ne 'Result:= AddWrappedItem(AParent, ACaption, AClick);' } |   # the hook's own factory line
   Where-Object { $_ -ne "Form.Caption:= 'drag-lint Call Graph';" } |   # BK-SCOPEUI B39: a progress FORM's caption, not a menu item
+  Where-Object { $_ -notmatch '\bInvokeProjectExplorer\b|^if ACaption <> '''' then Form\.Caption:= ACaption;$' } |   # 2.0: the Project Explorer item, pinned by DLTester area v200explide
   Where-Object { $_ -notmatch '\bSubShowGraph\b|\bInvokeExportGraphAsGraph\b' })   # 1.69 SHOW-GRAPH: the 6 Show as Graph items (featuregen show-graph), added after the base
   # positive control: the extraction must see the real menu (dozens of lines), or the compare is vacuous
   if ($was.Count -lt 50) { Bad "menu-line extraction saw only $($was.Count) lines at $BaseRef" }

@@ -275,6 +275,8 @@ uses
   , DRagLint.V200.SqlRules
   , DRagLint.V210.BugShapes
   , DRagLint.V210.LockRules
+  , DRagLint.V200.RuleSec2
+  , DRagLint.V171.RuleRes
   ;
 
 type
@@ -453,7 +455,11 @@ begin
     // v210 (2.1) bug shapes: one unit per rule behind one provider.
     Lane('BUGSHAPE', TV210BugShapeRules.Catalog, TV210BugShapeRules.CheckFile, NoFileCheck, NoBytesCheck, TV210BugShapeRules.CheckProject),
     // 2.1 lock misuse: lock-release-kind-mismatch, lock-empty-region, lock-record-copied, lock-on-unsuitable-object (need --db).
-    Lane('LOCKS',    TV210LockRules.Catalog, TV210LockRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck)];
+    Lane('LOCKS',    TV210LockRules.Catalog, TV210LockRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
+    // v200 security rules: data-sized allocations, kernel-object access, authorization of privileged actions.
+    Lane('RULESEC2', TV200RuleSec2Rules.Catalog, TV200RuleSec2Rules.CheckFile, NoFileCheck, NoBytesCheck, TV200RuleSec2Rules.CheckProject),
+    // v171 lane RULERES: field-object-overwritten, guarded-variable-reassigned, local-time-as-instant (all need --db).
+    Lane('RULERES',  TV171RuleResRules.Catalog, TV171RuleResRules.CheckFile, NoFileCheck, NoBytesCheck, TV171RuleResRules.CheckProject)];
 end;
 
 procedure BuildDecls;

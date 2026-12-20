@@ -109,6 +109,13 @@ function HtmlEscape(const pText: string): string;
 /// </remarks>
 function SiteSlug(const pQName: string): string;
 
+/// <summary>A doc text as one short plain line, for a list, a search index or a tooltip.</summary>
+/// <param name="pXml">The XMLDoc text as symbol_docs stores it.</param>
+/// <param name="pMaxChars">Longest result; a longer text is cut and ends with '...'.</param>
+/// <returns>The text without comments and tags, a see / seealso as the name it points to, every run of white space as one
+/// blank, the four XML entities decoded. It is plain text: escape it (HtmlEscape) before it goes into a page.</returns>
+function PlainSummary(const pXml: string; pMaxChars: Integer): string;
+
 /// <summary>Renders the whole DocInsight block of one symbol.</summary>
 /// <param name="pDoc">The doc fields.</param>
 /// <param name="pResolve">Resolves a see / seealso / exception cref to a site-root-relative URL; nil = no links.</param>
@@ -193,6 +200,20 @@ end;
 function SiteSlug(const pQName: string): string;
 begin
   Result:= TRegEx.Replace(pQName, '[^A-Za-z0-9._-]', '_');
+end;
+
+function PlainSummary(const pXml: string; pMaxChars: Integer): string;
+const
+  ELLIPSIS = '...';
+begin
+  var S:= TRegEx.Replace(pXml, '(?s)<!--.*?-->', '');
+  S:= TRegEx.Replace(S, '<(?:see|seealso)\s+cref="([^"]*)"\s*/>', '$1');
+  S:= TRegEx.Replace(S, '<[^>]+>', ' ');
+  S:= TRegEx.Replace(S, '\s+', ' ').Trim;
+  S:= S.Replace('&lt;', '<').Replace('&gt;', '>').Replace('&quot;', '"').Replace('&amp;', '&');
+  if Length(S) > pMaxChars then
+    S:= S.Substring(0, pMaxChars - Length(ELLIPSIS)).TrimRight + ELLIPSIS;
+  Result:= S;
 end;
 
 { the XML entities of a text run decoded: the five named ones and numeric references }

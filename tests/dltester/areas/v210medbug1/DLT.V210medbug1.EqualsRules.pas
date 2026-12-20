@@ -22,6 +22,10 @@ type
 
 implementation
 
+// positive-control: equals-constant-result
+// positive-control: equals-unrelated-types
+// positive-control: equals-without-nil-check
+
 uses
   DLT.V210medbug1.Common;
 

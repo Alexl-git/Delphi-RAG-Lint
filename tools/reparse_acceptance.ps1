@@ -157,6 +157,9 @@ function Get-CopyPred([string]$Db, [string]$Table, $Fts) {
   $copyVariant = 'SELECT variant_id FROM pp_inc_hosts GROUP BY variant_id HAVING sum(CASE WHEN file_id IN (SELECT id FROM cf) THEN 0 ELSE 1 END) = 0'
   if ($Table -eq 'pp_inc_variants') { return "id IN ($copyVariant)" }
   if ($Table -eq 'pp_inc_regions') { return "variant_id IN ($copyVariant)" }
+  # 1.71 NAMESTABLE: one row per distinct symbol name. A name only copy symbols carry exists because of the copies; a name no
+  # symbol carries is not a copy row and stays judged.
+  if ($Table -eq 'symbol_names') { return '(name IN (SELECT name FROM symbols WHERE file_id IN (SELECT id FROM cf)) AND name NOT IN (SELECT name FROM symbols WHERE file_id NOT IN (SELECT id FROM cf)))' }
   $symCols = @($cols | Where-Object { $_ -eq 'symbol_id' -or $_ -like '*_symbol_id' })
   if ($Table -like '*_edges') {
     $parts = @($cols | ForEach-Object {

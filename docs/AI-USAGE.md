@@ -1178,6 +1178,7 @@ have a `cli` surface). Do not edit it by hand; edit the entry and regenerate.
 | `lint-all` | [metrics duplication percentage, taint-ssrf](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v169-sonar-3) | metrics --duplication adds the duplicated-lines percentage; taint-ssrf (CWE-918, OFF) flags a tainted URL reaching Indy / System.Net HTTP clients |  |
 | `lint-all` | [Web and crypto Sonar rules, secrets in config files, sent-not-handled](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v169-sonar-4) | Six Sonar parity rules (cookies, CORS, Server header, unsalted hash, RSA padding), secrets in config files, sent-not-handled via --counterpart-db |  |
 | `lint-all` | [Crypto and web Sonar rules: weak hash, seeded RNG, short keys, IV, routes](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v170-sonar-crypto) | Five Sonar parity rules: weak-hash (OFF), seeded-csprng, crypto-key-too-short, predictable-cipher-iv, web-route-any-method |  |
+| `lint-all` | [Data-sized allocations, open kernel objects, unchecked privileged actions](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v200-access-rules) | Five security rules: alloc-size-from-data, world-access-dacl, named-pipe-default-security, and (OFF) decompress-without-limit, privileged-action-without-check |  |
 | `lint-all` | [Credentials in URLs, logs and errors; SQL macro text](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v200-credential-rules) | credential-in-url-or-header, credential-exposure (logs, exception text, files) and FireDAC macro sinks for taint-sql-injection |  |
 | `lint-all` | [Connection and input security rules](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v210-connection-and-input-security) | db-transport-not-secured, ssh-host-key-not-checked, taint-mail-header (all OFF by default) |  |
 | `lint-project` | [lint-project](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/lint-project) | Runs project-scoped structural lint rules against an index -- checks such as god-class, unused-public-symbol | index |
@@ -1313,7 +1314,11 @@ have a `cli` surface). Do not edit it by hand; edit the entry and regenerate.
 | `lint` | [SetLength uninitialised read and thread global write rules](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v169-rch2-rules) | setlength-uninitialized-read and thread-writes-global-unlocked: two OFF rules that read declared types and TThread ancestry from the index (need --db) |  |
 | `lint` | [Web and crypto Sonar rules, secrets in config files, sent-not-handled](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v169-sonar-4) | Six Sonar parity rules (cookies, CORS, Server header, unsalted hash, RSA padding), secrets in config files, sent-not-handled via --counterpart-db |  |
 | `lint` | [Crypto and web Sonar rules: weak hash, seeded RNG, short keys, IV, routes](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v170-sonar-crypto) | Five Sonar parity rules: weak-hash (OFF), seeded-csprng, crypto-key-too-short, predictable-cipher-iv, web-route-any-method |  |
+| `lint` | [Data-sized allocations, open kernel objects, unchecked privileged actions](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v200-access-rules) | Five security rules: alloc-size-from-data, world-access-dacl, named-pipe-default-security, and (OFF) decompress-without-limit, privileged-action-without-check |  |
 | `lint` | [Credentials in URLs, logs and errors; SQL macro text](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v200-credential-rules) | credential-in-url-or-header, credential-exposure (logs, exception text, files) and FireDAC macro sinks for taint-sql-injection |  |
+| `lint` | [Lost object and local time rules](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v200-lost-object-and-local-time-rules) | field-object-overwritten, guarded-variable-reassigned, local-time-as-instant: an object lost by overwriting its variable; the local clock used as an instant |  |
+| `lint` | [Lost object and local time rules](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v200-lost-object-and-local-time-rules) | field-object-overwritten, guarded-variable-reassigned, local-time-as-instant: an object lost by overwriting its variable; the local clock used as an instant |  |
+| `lint` | [Lost object and local time rules](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v200-lost-object-and-local-time-rules) | field-object-overwritten, guarded-variable-reassigned, local-time-as-instant: an object lost by overwriting its variable; the local clock used as an instant |  |
 | `lint` | [Connection and input security rules](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v210-connection-and-input-security) | db-transport-not-secured, ssh-host-key-not-checked, taint-mail-header (all OFF by default) |  |
 | `lint` | [--verify-edits: compile check before a rename or fix is written](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/verify-before-write) | rename --apply and lint --fix --apply show the new texts to DelphiLSP first; a new compile error means nothing is written |  |
 | `lint` | [Lint rule: weak TLS version (weak-tls-version)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/sonar-security-rules) | Security rule, ON: a weak protocol constant (SSL 2 / SSL 3 / TLS 1.0 / TLS 1.1) used as a TLS version |  |
@@ -1655,6 +1660,13 @@ Switch an autofix off by adding its rule id, e.g. in `drag-lint-lint.json`:
 { "autofix_off": ["method-pascalcase", "param-name-prefix"] }
 ```
 See the **v0.96 / v0.97** CHANGELOG entries for the full behaviour notes.
+
+Name the time functions a project uses on purpose with `accepted_time_source` (a string or an array of strings, read by
+`local-time-as-instant`): with `Now` in it stored and sent local times are accepted, any other name is what the message
+recommends:
+```json
+{ "enabled": ["local-time-as-instant"], "accepted_time_source": ["Now"] }
+```
 
 ### A naming fix in a unit several projects compile (1.29.0)
 

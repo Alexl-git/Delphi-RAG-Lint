@@ -36,7 +36,7 @@
     "version": "1.42.0-alpha"
   },
   "features/auto-uses-on-save.md": {
-    "hash": "a296ae0204255cf82f1b2e909ddba8a7607c7d793dc0bee0cb754baab4b4b39a",
+    "hash": "5b2ea4672b9318c1906cb67cb886017a8a16d27d6490b10d2a870315be078d15",
     "version": "1.70.0-alpha"
   },
   "features/autofix-wave.md": {
@@ -360,7 +360,7 @@
     "version": "1.70.0-alpha"
   },
   "features/drag-lint-options.md": {
-    "hash": "a1ba8c29aecfbaa5df7b342f9c837d9800e5acd6e646fc6ba630c40cc8d1dd84",
+    "hash": "85fe6f0b4a4ff9c85eb5ac31bf9825f3060bce30b1dd239633a8a979f04ae442",
     "version": "1.70.0-alpha"
   },
   "features/drag-lint-panel-dockable.md": {
@@ -424,7 +424,7 @@
     "version": "1.70.0-alpha"
   },
   "features/explorer.md": {
-    "hash": "4d09fa7d61f2ed0e591236c41a0bd55aea04ab17d52d694844a6683b8c05ac41",
+    "hash": "7119b4f5a5f905dc05fd4373faf22ba24c427552738316ad8ca2a22f74be24f2",
     "version": "1.70.0-alpha"
   },
   "features/export-enums-delphi-const.md": {
@@ -512,7 +512,7 @@
     "version": "1.70.0-alpha"
   },
   "features/fix-all-in-unit.md": {
-    "hash": "062d4f420e5c8f7eb960efb090e4da573cb6e7a7d73481d0533aa9708e2db65a",
+    "hash": "4b085fb06d4810dd845de460736024f9d63587d610398a95cf131949279bf68c",
     "version": "1.70.0-alpha"
   },
   "features/fix-all-reliability.md": {
@@ -520,7 +520,7 @@
     "version": "1.70.0-alpha"
   },
   "features/fix-it.md": {
-    "hash": "b3886d6b12603e0d4d409271f001fdac862eaa9cf224fea6faeb099604017892",
+    "hash": "d7ee56eee6b1885f3a68ce5de8372cd110405dba250c93b331a2b366a686ddb5",
     "version": "1.70.0-alpha"
   },
   "features/flow-out-arg-rules.md": {
@@ -716,7 +716,7 @@
     "version": "1.70.0-alpha"
   },
   "features/lint-rules.md": {
-    "hash": "720fd7e7f6f6d111a50ce1846b7e3c9a4f549ad67ead12516d4a15f0c41de06d",
+    "hash": "684acb4b438198989740c01fb787c80ad6bab94a2c2ebb635d444d6a7b0851ed",
     "version": "1.70.0-alpha"
   },
   "features/lint-tree.md": {
@@ -1068,7 +1068,7 @@
     "version": "1.70.0-alpha"
   },
   "features/run-lint-all-full-report.md": {
-    "hash": "a49becd2d92328b2c8be8a343a04c489d3c582ab0a38197b59318ecc6a4644ac",
+    "hash": "f3bba40d0c96485eaf44013d975f2cacb9a33d77dba6a4ee57bd1c3754de75d5",
     "version": "1.70.0-alpha"
   },
   "features/safe-delete.md": {
@@ -1531,12 +1531,20 @@
     "hash": "12b4f05e09a20201048db4b6cb6077abc05c18ba93be5a4f2bd9ae5252544690",
     "version": "1.70.0-alpha"
   },
+  "features/v200-access-rules.md": {
+    "hash": "5df7b3ad3b96acc10be8e8a402823d642dd24391a063ccf1b6632a66ebc431be",
+    "version": "1.70.0-alpha"
+  },
   "features/v200-credential-rules.md": {
-    "hash": "a974185d6d97c623ada8965aea88cd301d928cd78cf319d1a2735c4ee86f0903",
+    "hash": "1a42fcc4eeccd2a6b213f3a7c4a28d5e0bd88f5bf10a9d5515ea26cef71a506b",
+    "version": "1.70.0-alpha"
+  },
+  "features/v200-lost-object-local-time-rules.md": {
+    "hash": "3f22ffad12f427ee0d4604bab88b8115ddcab23e704dd44ea6e283d9c4c18a8f",
     "version": "1.70.0-alpha"
   },
   "features/v210-connection-and-input-security.md": {
-    "hash": "df7313f44bc7b4af33250a1da15ebbf8697559fe8329ded2dca94ce30e7c00f9",
+    "hash": "72315790963fc2f9c8705fa88166d9c702c8cf37d1bd6d27f1d1c389bcfaa0b8",
     "version": "1.70.0-alpha"
   },
   "features/verify-before-write.md": {
@@ -1548,15 +1556,15 @@
     "version": "1.70.0-alpha"
   },
   "features/vscode-extension.md": {
-    "hash": "c76ccaad7278edfe94228888a29558a9e38af784b91e443d15df0dfbb0a33a6c",
+    "hash": "a2d740e467370f8987885e182e6ed4a038dbc40a5f084ef3354f9c7d81ce7e7c",
     "version": "1.70.0-alpha"
   },
   "features/warm-rule-cache.md": {
-    "hash": "0cec2e02321cbdeb79341780b81ad09bfa38523bb8d754102beec3eba54abb5b",
+    "hash": "71d80b48009ed37902c68d5fd925cddb03825be1d4b437071ce3d710ac885139",
     "version": "1.70.0-alpha"
   },
   "features/weak-tls-version.md": {
-    "hash": "25c3d3ce1a230b671fb9d26fe541760e2275d56a7d7af0e1b205e9a2a0fc4d08",
+    "hash": "167e3598282de11572a7d302834aa8e000eee6d19115486a85948786e81b5ec0",
     "version": "1.70.0-alpha"
   },
   "features/wiki-blocks-authoring.md": {

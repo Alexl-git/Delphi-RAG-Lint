@@ -18,6 +18,8 @@ type
 
 implementation
 
+// positive-control: min-max-constant-result
+
 uses
   DLT.V210medbug1.Common;
 

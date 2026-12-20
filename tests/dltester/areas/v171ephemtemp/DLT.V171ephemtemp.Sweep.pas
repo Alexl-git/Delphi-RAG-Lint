@@ -172,7 +172,7 @@ end;
 procedure TDLV171EphemSweepTest.LspStartSweepsTemp;
 begin
   var Work: string:= TDLTemp.NewTestDir(CFixture, 'lspstart');
-  var Tmp: string:= ExcludeTrailingPathDelimiter(TPath.GetTempPath);
+  var Tmp: string:= TPath.Combine(TDLTemp.Run.Root, 'tmp');  { the TEMP every child of this run inherits }
   var Dead: TPidHolder:= TPidHolder.Start(True);
   try
     WriteStore(Tmp, Dead.Pid);

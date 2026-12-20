@@ -4463,6 +4463,36 @@
       }
     },
     {
+      "id": "v200-access-rules",
+      "title": "Data-sized allocations, open kernel objects, unchecked privileged actions",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.70.0-alpha",
+      "summary": "Five security rules: alloc-size-from-data, world-access-dacl, named-pipe-default-security, and (OFF) decompress-without-limit, privileged-action-without-check",
+      "intro": "Find memory sized by a number from the data with no upper limit, pipes and other kernel objects every user may open, and privileged actions a command handler reaches with no role check.",
+      "wikiPage": "v200-access-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule alloc-size-from-data"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule privileged-action-without-check"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "ad7fb6718b465b358bc30dd613bafa34ed171b0468cdd442d26aaffaba7df993"
+      }
+    },
+    {
       "id": "v151-ds-rules",
       "title": "Dataset and transaction lint rules",
       "group": "linting",
@@ -7284,6 +7314,41 @@
         "by": "ENGINE",
         "build": "1.55.0-alpha",
         "surfaceHash": "5633f914b1bc613874c2983cee813bcfdf0401bb54476d1d55a417654c30dba5"
+      }
+    },
+    {
+      "id": "v200-lost-object-local-time-rules",
+      "title": "Lost object and local time rules",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.70.0-alpha",
+      "summary": "field-object-overwritten, guarded-variable-reassigned, local-time-as-instant: an object lost by overwriting its variable; the local clock used as an instant",
+      "intro": "Read this when an object leaks because its field or guarded variable is given another one, or when times are stored, sent or measured with the local clock.",
+      "wikiPage": "v200-lost-object-and-local-time-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --db <db> --rule field-object-overwritten"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --db <db> --enable guarded-variable-reassigned --rule guarded-variable-reassigned"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --db <db> --enable local-time-as-instant --rule local-time-as-instant"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "96ac9a4531b4b92ccf811a15b5a9a074e346f4eca5ccbdbfb4641c1c6aa2f520"
       }
     },
     {
@@ -14820,9 +14885,14 @@
       "status": "experimental",
       "since": "2.0.0",
       "summary": "Writes one offline HTML page that shows the units and classes of a project by area, with links to the source",
-      "intro": "Read this when a project is new to you. explorer writes one HTML file from the index: the units of the project in areas, their classes and a link to each source file. It needs no server, no network and no Graphviz, and the same index gives the same bytes.",
+      "intro": "Read this when a project is new to you. explorer writes one HTML file from the index: the units of the project in areas, their classes and a link to each source file. It needs no server, no network and no Graphviz, and the same index and README give the same bytes.",
       "wikiPage": "explorer",
       "surfaces": [
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Generate & Export > Project Explorer...",
+          "steps": ["Open the project", "Choose drag-lint > Generate & Export > Project Explorer...", "When the index is missing or old, choose whether to build or update it first", "The page opens in the drag-lint Chart window, or in the browser when that window is not available"]
+        },
         {
           "type": "cli",
           "verb": "explorer",
@@ -14848,7 +14918,7 @@
             }
           ],
           "helpOrder": 143,
-          "help": ["  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links]", "                               Project Explorer: one offline HTML file with the units and classes of the project by area.", "                               Own code only: the units the project file names; the header counts the units left out.", "                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).", "                               --no-source-links leaves out every full path and source link, for a file that leaves the team.", "                               Same index -> byte-identical output. Read-only for the index; needs no Graphviz.", "                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or an index without", "                               own units (nothing is written); 3 = unknown flag."]
+          "help": ["  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links]", "                               Project Explorer: one offline HTML file with the units and classes of the project by area.", "                               Own code only: the units the project file names; the header counts the units left out.", "                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).", "                               --no-source-links leaves out every full path and source link, for a file that leaves the team.", "                               Same index and README -> byte-identical output. Read-only for the index; needs no Graphviz.", "                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or an index without", "                               own units (nothing is written); 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -14863,12 +14933,11 @@
           "command": "drag-lint explorer --project <App.dproj> --output <file.html> --no-source-links"
         }
       ],
-      "access": "cli-only",
       "verified": {
         "date": "2026-12-20",
         "by": "ENGINE",
         "build": "1.70.0-alpha",
-        "surfaceHash": "f916b6dbbad976463c67fee22d8e3ad7548b74eb9e381567f627ca046fa2df99"
+        "surfaceHash": "281940bd0ce40a19defbae8f1880ac0f4e08eb0d9ea0081bab5bb4da447bc09e"
       }
     },
     {
@@ -22799,6 +22868,26 @@
         "wikiAnchor": "address-of-nested-routine"
       },
       {
+        "id": "rule.alloc-size-from-data",
+        "title": "alloc-size-from-data",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Memory is sized (SetLength, GetMem, AllocMem, ReallocMem, Stream.Size) by a number read from a stream, reader or handle in the same routi... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule alloc-size-from-data"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "alloc-size-from-data"
+      },
+      {
         "id": "rule.ambiguous-unit-reference",
         "title": "ambiguous-unit-reference",
         "group": "linting",
@@ -24777,6 +24866,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "debug-display-placeholder"
+      },
+      {
+        "id": "rule.decompress-without-limit",
+        "title": "decompress-without-limit",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Compressed data is expanded whole (ZDecompress, ZDecompressStream, CopyFrom / LoadFromStream of a decompression stream) with no limit on... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule decompress-without-limit"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "decompress-without-limit"
       },
       {
         "id": "rule.deep-inheritance",
@@ -27099,6 +27208,26 @@
         "wikiAnchor": "field-name-prefix"
       },
       {
+        "id": "rule.field-object-overwritten",
+        "title": "field-object-overwritten",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A class field that still holds an object the class made is given a new one, so the old object is never freed: created twice on o... (resource-lifetime, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule field-object-overwritten"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "field-object-overwritten"
+      },
+      {
         "id": "rule.field-ownership-unclear",
         "title": "field-ownership-unclear",
         "group": "linting",
@@ -27897,6 +28026,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "grouped-declaration"
+      },
+      {
+        "id": "rule.guarded-variable-reassigned",
+        "title": "guarded-variable-reassigned",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The local variable a try .. finally frees is given another object inside the block: the first object is never freed, or the fina... (resource-lifetime, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule guarded-variable-reassigned"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "guarded-variable-reassigned"
       },
       {
         "id": "rule.guid-on-generic-interface",
@@ -29319,6 +29468,26 @@
         "wikiAnchor": "local-shadows-field"
       },
       {
+        "id": "rule.local-time-as-instant",
+        "title": "local-time-as-instant",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The local clock (Now) used as a point in time: stored in a dataset, parameter or ini file, sent in JSON, written as UTC by DateToISO8601... (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule local-time-as-instant"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "local-time-as-instant"
+      },
+      {
         "id": "rule.local-var-casing",
         "title": "local-var-casing",
         "group": "linting",
@@ -30259,6 +30428,26 @@
         "wikiAnchor": "mutable-global-variable"
       },
       {
+        "id": "rule.named-pipe-default-security",
+        "title": "named-pipe-default-security",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "CreateNamedPipe with no security attributes, or with a nil security descriptor: the default one lets every user read the pipe (CWE-276).... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule named-pipe-default-security"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "named-pipe-default-security"
+      },
+      {
         "id": "rule.nativeint-truncation",
         "title": "nativeint-truncation",
         "group": "linting",
@@ -31177,6 +31366,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "primitive-obsession"
+      },
+      {
+        "id": "rule.privileged-action-without-check",
+        "title": "privileged-action-without-check",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A privileged action named in the authorization block of the lint configuration is reached from an entry routine with none of the configur... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule privileged-action-without-check"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "privileged-action-without-check"
       },
       {
         "id": "rule.process-bare-exe-name",
@@ -35617,6 +35826,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "with-statement"
+      },
+      {
+        "id": "rule.world-access-dacl",
+        "title": "world-access-dacl",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A security descriptor lets every user write to or control a pipe, file or other kernel object: a NULL DACL, an SDDL text that allows Ever... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule world-access-dacl"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "world-access-dacl"
       },
       {
         "id": "rule.write-only-local",

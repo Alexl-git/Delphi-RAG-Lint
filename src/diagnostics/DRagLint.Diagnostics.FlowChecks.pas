@@ -13,6 +13,7 @@ uses
   System.IOUtils,
   System.Generics.Collections,
   System.Character,
+  TreeSitter,
   System.RegularExpressions,
   DRagLint.Core.Model,
   DRagLint.Core.Interfaces,
@@ -232,10 +233,21 @@ type
     class function OracleCount: Integer; static;
   end;
 
+/// <summary>True when a constructor call builds an object that something else frees: a component given an owner, or a thread
+/// whose constructor sets FreeOnTerminate.</summary>
+/// <param name="ANode">The constructor expression: `TFoo.Create` or `TFoo.Create(..)`.</param>
+/// <param name="ASrc">The bytes the node was parsed from.</param>
+/// <param name="AStore">The project index, or nil (then only an argument named Self / Owner / AOwner / Application counts).</param>
+/// <param name="ALibStore">The platform library index, or nil.</param>
+/// <param name="AFileId">The unit's id in AStore.</param>
+/// <returns>False for any other expression, for Create(nil) and when no owner can be shown.</returns>
+/// <remarks>The ownership test object-leak uses, shared with the rules of DRagLint.V171.RuleRes.</remarks>
+function ConstructedObjectHasOtherOwner(const ANode: TTSNode; const ASrc: TBytes; const AStore, ALibStore: ISymbolStore;
+  AFileId: Int64): Boolean;
+
 implementation
 
 uses
-  TreeSitter,
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Analysis.Cfg,
   DRagLint.Analysis.DataFlow,
@@ -1125,6 +1137,13 @@ begin
   { the nil-literal check IS case-insensitive (Pascal keyword) -- NodeText's
     lowercasing is correct and safe here, unlike for the type name above. }
   Result := NodeText(FirstArg, ASrc) <> 'nil';
+end;
+
+function ConstructedObjectHasOtherOwner(const ANode: TTSNode; const ASrc: TBytes; const AStore, ALibStore: ISymbolStore;
+  AFileId: Int64): Boolean;
+begin
+  Result:= ExprIsConstructor(ANode, ASrc) and (ConstructorTransfersOwnership(ANode, ASrc, AStore, AFileId, ALibStore)
+    or ConstructedThreadFreesItself(ConstructedTypeText(ANode, ASrc), TEncoding.UTF8.GetString(ASrc), AStore));
 end;
 
 { True for the Try-pattern: a FUNCTION whose name begins with `Try`.

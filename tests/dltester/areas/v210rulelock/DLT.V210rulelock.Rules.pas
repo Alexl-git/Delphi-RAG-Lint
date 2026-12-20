@@ -33,6 +33,11 @@ type
 
 implementation
 
+// positive-control: lock-empty-region
+// positive-control: lock-on-unsuitable-object
+// positive-control: lock-record-copied
+// positive-control: lock-release-kind-mismatch
+
 uses
   System.SysUtils,
   System.IOUtils,
