@@ -54,13 +54,15 @@ type
     FileName: string;
     Severity: string;
     Enabled: Boolean;
+    Category: string;
   end;
 
 const
-  CASES: array[0..2] of TRuleCase = (
-    (Rule: 'shared-database-component-in-thread'; FileName: 'SharedDb.pas'; Severity: 'warning'; Enabled: True),
-    (Rule: 'com-in-thread-without-coinitialize'; FileName: 'ComThread.pas'; Severity: 'warning'; Enabled: True),
-    (Rule: 'thread-execute-called-directly'; FileName: 'ExecDirect.pas'; Severity: 'warning'; Enabled: True));
+  CASES: array[0..3] of TRuleCase = (
+    (Rule: 'lock-taken-twice'; FileName: 'LockTwice.pas'; Severity: 'error'; Enabled: True; Category: 'bug-patterns'),
+    (Rule: 'shared-database-component-in-thread'; FileName: 'SharedDb.pas'; Severity: 'warning'; Enabled: True; Category: 'concurrency'),
+    (Rule: 'com-in-thread-without-coinitialize'; FileName: 'ComThread.pas'; Severity: 'warning'; Enabled: True; Category: 'concurrency'),
+    (Rule: 'thread-execute-called-directly'; FileName: 'ExecDirect.pas'; Severity: 'warning'; Enabled: True; Category: 'concurrency'));
 
 /// The marked lines of pPath as ' rule:line' words.
 function Expected(const pPath, pRule: string): string;
@@ -83,6 +85,7 @@ begin
   for var W: string in Words do Result:= Result + ' ' + W.Substring(6) + ':' + IntToStr(StrToInt(W.Substring(0, 5)));
 end;
 
+// positive-control: lock-taken-twice
 // positive-control: shared-database-component-in-thread
 // positive-control: com-in-thread-without-coinitialize
 // positive-control: thread-execute-called-directly
@@ -109,7 +112,7 @@ begin
       var Got: string:= Reported(Fx, ['lint', Path, '--db', Db, '--config', Cfg]);
       FRec.Add(C.Rule + ': exactly the marked lines report', (Want <> '') and (Got = Want), 'want:' + Want + ' got:' + Got);
       Silent:= Silent + Reported(Fx, ['lint', Path, '--config', Cfg]);
-      TT6Rcg.Catalog(FRec, Fx, [TT6Rcg.Mk(C.Rule, '', '', 'concurrency', C.Severity, 1, C.Enabled, [], '', '')], False);
+      TT6Rcg.Catalog(FRec, Fx, [TT6Rcg.Mk(C.Rule, '', '', C.Category, C.Severity, 1, C.Enabled, [], '', '')], False);
     end;
     FRec.Add('without --db nothing reports', Silent = '', 'got:' + Silent);
   finally
@@ -133,7 +136,7 @@ begin
   Result:= ['index of the fixtures exits 0', 'without --db nothing reports'];
   for var C: TRuleCase in CASES do
     Result:= Result + [C.Rule + ': exactly the marked lines report',
-      Format('rules lists %s (concurrency, %s, enabled=%s)', [C.Rule, C.Severity, LowerCase(BoolToStr(C.Enabled, True))])];
+      Format('rules lists %s (%s, %s, enabled=%s)', [C.Rule, C.Category, C.Severity, LowerCase(BoolToStr(C.Enabled, True))])];
 end;
 
 initialization

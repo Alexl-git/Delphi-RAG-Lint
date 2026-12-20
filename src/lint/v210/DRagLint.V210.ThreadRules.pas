@@ -79,7 +79,8 @@ const
   NAME_CREATE = 'create';
   P_NAME = 'n';
   { refs.name_text has a NOCASE index }
-  SQL_NAMED = 'SELECT 1 FROM refs WHERE name_text = :n COLLATE NOCASE LIMIT 1';
+  SQL_NAMED = 'SELECT 1 FROM refs r JOIN files f ON f.id = r.file_id WHERE r.name_text = :n COLLATE NOCASE ' +
+    'AND f.path NOT LIKE ''%\Embarcadero\Studio\%'' LIMIT 1';
   SQL_INIT_OWNERS =
     'SELECT DISTINCT LOWER(s.name), LOWER(COALESCE(c.name, '''')) FROM refs r JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
     'LEFT JOIN symbols c ON c.id = s.parent_id AND c.kind = ''class'' ' +
@@ -133,6 +134,7 @@ type
     FLibStore: ISymbolStore;
     FInitOwners: TStringList;  // lower-case routine and class names of the project that initialise COM; nil until asked
     function NamedInProject(const AName: string): Boolean;
+    function HasOwnRoutine(const AName: string): Boolean;
     function InitOwners: TStringList;
     function IsCoClass(const AName: string): Boolean;
     function CreatesCom(const ANode: TTSNode; out AWhat: string): Boolean;
@@ -226,6 +228,15 @@ begin
   end;
 end;
 
+{ True when code of the project declares a routine AName that hides the RTL's one. }
+function TThreadChecks.HasOwnRoutine(const AName: string): Boolean;
+begin
+  Result:= False;
+  for var S: TSymbol in FStore.FindSymbolsByNameOfKinds(AName, [skProcedure, skFunction, skMethod]) do
+    if not (StartsText('System.', S.QualifiedName) or StartsText('Winapi.', S.QualifiedName) or StartsText('Xml.', S.QualifiedName)) then
+      Exit(True);
+end;
+
 function TThreadChecks.InitOwners: TStringList;
 begin
   if FInitOwners <> nil then Exit(FInitOwners);
@@ -280,10 +291,9 @@ begin
       or ((LReceiver = XML_CLASS) and not (NamedInProject(DOM_VENDOR[0]) or NamedInProject(DOM_VENDOR[1]))) or IsCoClass(LReceiver))
   else if ThcInList(LLeaf, COM_CALLS) then
     { a routine of the project with the same name is not the RTL's }
-    Result:= FStore.FindSymbolsByNameOfKinds(LLeaf, [skProcedure, skFunction, skMethod]) = nil
+    Result:= not HasOwnRoutine(LLeaf)
   else if ThcInList(LLeaf, XML_CALLS) then
-    Result:= (FStore.FindSymbolsByNameOfKinds(LLeaf, [skProcedure, skFunction, skMethod]) = nil)
-      and not (NamedInProject(DOM_VENDOR[0]) or NamedInProject(DOM_VENDOR[1]));
+    Result:= not (HasOwnRoutine(LLeaf) or NamedInProject(DOM_VENDOR[0]) or NamedInProject(DOM_VENDOR[1]));
 end;
 
 { True when the body may have initialised COM: it calls an initialiser, names a routine or class of the project that does, or
