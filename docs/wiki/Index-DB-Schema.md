@@ -168,7 +168,7 @@ Indexes: `idx_symbols_name`, `_qname`, `_file`, `_parent`, plus `COLLATE NOCASE`
 | name | TEXT | bare name (generic parameters are NOT in it since v23) |
 | qualified_name | TEXT | `Unit.TType.Member` |
 | signature | TEXT | declaration text (parameters, result) |
-| modifiers | TEXT | visibility word: `private`, `strict private`, `protected`, `public`, `published`; may carry `message`; '' = none |
+| modifiers | TEXT | visibility word: `private`, `strict private`, `protected`, `public`, `published`; may carry `message`; a `const` row: `typed` (declared type) and / or `inline` (a statement in a body); '' = none |
 | section | TEXT | `interface`, `implementation`, or '' (unit symbol, non-sectioned rows) |
 | heritage | TEXT | raw ancestor list `'TBar, IBaz'` for class/interface; for a helper, the target text; for `classref`, the target |
 | is_virtual | INTEGER | 1 for virtual/dynamic/override methods |
@@ -650,6 +650,9 @@ sql_table sql_column sql_index sql_trigger sql_generator sql_procedure sql_view 
 sql_domain sql_constraint initialization finalization local_var param classref`.
 In a real index `local_var`/`param` dominate the row count (typed locals and parameters are
 emitted so receivers can be typed), then `field` and `method`.
+A constant declared by a statement in a routine body (`const C: Integer = F(X);`) is a `const` row under its
+routine (1.71), like a constant of the routine's own `const` section; its `modifiers` hold `inline`: the value may
+be computed at run time, and it is visible only in its block, from the declaration on.
 
 **refs.kind** (curated in `DoSchema`; every literal passed to `EmitRef`/`AddRef`):
 `attribute call di-resolve di-unresolved event-binding export handle handle-all member-access property-spec raise

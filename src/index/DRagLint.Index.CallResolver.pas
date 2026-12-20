@@ -8723,7 +8723,7 @@ begin
 end;
 
 { Review 2026-10-23: whether the local declared at (ALine, ACol) is an INLINE
-  `var` -- `var` right before its name, past earlier names of the same list
+  `var` or `const` -- the keyword right before its name, past earlier names of the same list
   (`var A, B: T`). AIsFor: it is a `for var` loop variable. }
 function InlineVarAt(ALines: TStringList; ALine, ACol: Integer; out AIsFor: Boolean): Boolean;
 var
@@ -8733,7 +8733,7 @@ begin
   Head:= CodeTokens(ALines, ALine, 1, ALine, ACol);
   K   := High(Head);
   while (K >= 1) and (Head[K].Text = ',') do Dec(K, 2);
-  Result:= (K >= 0) and (Head[K].Text = 'var');
+  Result:= (K >= 0) and ((Head[K].Text = 'var') or (Head[K].Text = 'const'));
   AIsFor:= Result and (K >= 1) and (Head[K - 1].Text = 'for');
 end;
 
@@ -11285,7 +11285,14 @@ begin
   var ConstScope: TSymbol:= Encl;
   while (ConstScope.Id > 0) and (ConstScope.Kind in METHOD_KINDS) do
   begin
-    Member:= FindChildOfKind(ConstScope.Id, AReceiverExpr, [skConstDecl]);
+    { 1.71: the nearest const of the name that covers the site -- two blocks can each declare one. }
+    Member:= Default(TSymbol);
+    var ScopeKids: TList<TSymbol>:= ChildrenOf(ConstScope.Id);
+    if ScopeKids <> nil then
+      for var Kid: TSymbol in ScopeKids do
+        if (Kid.Kind = skConstDecl) and SameText(Kid.Name, AReceiverExpr)
+           and ((Member.Id = 0) or (CompareValue(Kid.StartLine, Member.StartLine) * 2 + CompareValue(Kid.StartCol, Member.StartCol) > 0))
+           and LocalScopeCovers(Kid, ACallRef.FileId, ACallRef.StartLine, ACallRef.StartCol) then Member:= Kid;
     if Member.Id > 0 then
     begin
       var ConstType: string:= ConstTypeText(Member.Signature);
@@ -12395,7 +12402,8 @@ var
   IsFor: Boolean    ;
 begin
   APending:= False;
-  if ADecl.Kind <> skLocalVar then Exit(True);
+  { 1.71: an inline const lives in its block like an inline var; a section const covers its routine. }
+  if (ADecl.Kind <> skLocalVar) and not IsInlineConst(ADecl) then Exit(True);
   Lines:= LinesOf(AFileId);
   if (Lines = nil) or (ADecl.StartLine < 1) or (ADecl.StartLine > Lines.Count) then Exit(False);
   { Never a declaration after the site -- an anonymous method's var section

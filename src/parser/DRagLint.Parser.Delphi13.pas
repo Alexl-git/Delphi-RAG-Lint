@@ -2885,6 +2885,19 @@ begin
   else Result:= 'Integer';
 end;
 
+{ The value node of a constInline statement: the first child after `=` that is no comment; null without one. }
+function InlineConstValueOf(const ANode: TTSNode): TTSNode;
+begin
+  Result:= Default(TTSNode);
+  var Seen: Boolean:= False;
+  for var I: Integer:= 0 to ANode.ChildCount - 1 do
+  begin
+    var C: TTSNode:= ANode.Child(I);
+    if C.NodeType = '=' then Seen:= True
+    else if Seen and (C.NodeType <> 'comment') then Exit(C);
+  end;
+end;
+
 function ConstSignatureOf(const ANode: TTSNode; const ASource: TBytes): string;
 const
   { A value is a popup slot, not a source listing. A 200-entry array initializer
@@ -2915,6 +2928,8 @@ begin
         ValNode:= DefNode.NamedChild(i);
         Break;
       end;
+  { An inline constant has no defaultValue node: its value is the child after the `=`. }
+  if ANode.NodeType = 'constInline' then ValNode:= InlineConstValueOf(ANode);
 
   if not ValNode.IsNull then
   begin
@@ -3784,6 +3799,22 @@ procedure EmitRoutineLocals(const ADefProcNode: TTSNode; const AState: TWalkStat
     end;
   end;
 
+  { 1.71: an inline constant statement -- dumpnode:
+        (constInline (kConst) (identifier) ":" (typeref) "=" <value>)
+    Same row as a const section's constant, with two differences. The range is the NAME, as for an
+    inline var, so a call in the value stays the routine's. The modifier says inline: the value may
+    be computed at run time and the scope is a block, which no reader may take for a section constant. }
+  procedure EmitInlineConst(const AConst: TTSNode);
+  begin
+    var NameNode: TTSNode:= FindNamedChildOfType(AConst, 'identifier');
+    if NameNode.IsNull then Exit;
+    var ConstName: string:= NodeText(NameNode, AState.Source);
+    if ConstName = '' then Exit;
+    var ConstQN: string:= if ARoutineQualifiedName <> '' then ARoutineQualifiedName + '.' + ConstName else ConstName;
+    var ConstMods: string:= if AConst.ChildByField('type').IsNull then CONST_MOD_INLINE else 'typed ' + CONST_MOD_INLINE;
+    AState.Emit(skConstDecl, ConstName, ConstQN, ARoutineIdx, NameNode, ConstSignatureOf(AConst, AState.Source), ConstMods);
+  end;
+
   function IsInlineDecl(const ANodeType: string): Boolean;
   var
     s: string;
@@ -3811,6 +3842,8 @@ procedure EmitRoutineLocals(const ADefProcNode: TTSNode; const AState: TWalkStat
       routine, like its locals above, so `O.Field` inside the lambda has a typed receiver and a rename
       of pA reaches it. Guard: DLTester DLT.T4bs5.ExtpRefs A1/A2. }
     if ANode.NodeType = 'lambda' then EmitRoutineParams(ANode, AState, ARoutineIdx, ARoutineQualifiedName);
+    if ANode.NodeType = 'constInline' then
+      EmitInlineConst(ANode); // no Exit: its value can hold an anonymous method with declarations of its own
     if IsInlineDecl(ANode.NodeType) or (ANode.NodeType = 'declVar') then
     begin
       EmitDeclVar(ANode, False); // the body walk emits the type refs
@@ -4433,7 +4466,7 @@ begin
     for Word in NOT_CONSTANT_WORDS do Declared.AddOrSetValue(Word, True);
     for Sym in AState.Symbols do
       if Sym.Kind in NOT_CONSTANT_KINDS then Declared.AddOrSetValue(LowerCase(Sym.Name), True)
-      else if Sym.Kind in CONSTANT_KINDS then Constant.AddOrSetValue(LowerCase(Sym.Name), True);
+      else if (Sym.Kind in CONSTANT_KINDS) and not IsInlineConst(Sym) then Constant.AddOrSetValue(LowerCase(Sym.Name), True);
     for Row in AState.LiteralArgs do
     begin
       Fixed:= Row;
@@ -6080,7 +6113,7 @@ begin
   FStringExprs := TList<TStringExprPartRow>.Create;
   FMemberWrites:= TList<TMemberStringWriteRow>.Create;
   for var Sym: TSymbol in FState.Symbols do
-    if Sym.Kind in CONSTANT_KINDS then FConstNm.AddOrSetValue(LowerCase(Sym.Name), True);
+    if (Sym.Kind in CONSTANT_KINDS) and not IsInlineConst(Sym) then FConstNm.AddOrSetValue(LowerCase(Sym.Name), True);
 end;
 
 destructor TV163Collector.Destroy;

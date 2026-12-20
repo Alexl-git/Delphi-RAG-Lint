@@ -4261,6 +4261,11 @@ const
   /// <remarks>Binds refs.symbol_id or refs.external_target only, like REF_KIND_PROP_SPEC.
   /// Emitted only by a deep (usage-ref) parse.</remarks>
   REF_KIND_REC_FIELD = 'record-field';
+  /// <summary>symbols.modifiers token of a constant declared by a statement in a routine body
+  /// (`const C = F(X);`).</summary>
+  /// <remarks>1.71. Its value may be computed at run time and its scope is the enclosing block, from the
+  /// declaration on; its parent is the routine, as for an inline var. Test it with IsInlineConst.</remarks>
+  CONST_MOD_INLINE = 'inline';
   /// <summary>1.52 EXTGAPS2 (HB6): one entry of an `exports` clause (`exports Foo, U.Bar name 'b';`): the
   /// routine is named, not called. name_text = the routine's last name segment, receiver_text = its
   /// qualifier ('' when bare).</summary>
@@ -4834,6 +4839,13 @@ function IncludeUsesRefusal(const AVerb: string; const AUse: TUnitUse; const AHo
 function IncludeEditRefusal(const AKind, ASymbol, AIncPath: string; AIncLine: Integer;
   const AHostPath: string; AHostLine: Integer): string;
 
+/// <summary>Whether a symbol is a constant declared by a statement in a routine body.</summary>
+/// <param name="ASym">Any symbol; Kind and Modifiers are read.</param>
+/// <returns>True for a const row whose modifiers hold CONST_MOD_INLINE.</returns>
+/// <remarks>A reader that takes a const for a compile-time value, or for visible in its whole routine,
+/// must leave these out.</remarks>
+function IsInlineConst(const ASym: TSymbol): Boolean;
+
 implementation
 
 uses
@@ -5348,6 +5360,11 @@ begin
   if Trim(ARefAlias) = '' then
     raise EArgumentException.Create('CallSiteRefKindSql: ARefAlias must name a table or alias');
   Result:= ARefAlias + '.kind = ' + QuotedStr(REF_KIND_CALL);
+end;
+
+function IsInlineConst(const ASym: TSymbol): Boolean;
+begin
+  Result:= (ASym.Kind = skConstDecl) and (' ' + ASym.Modifiers.ToLower + ' ').Contains(' ' + CONST_MOD_INLINE + ' ');
 end;
 
 function CanBeCallTarget(AKind: TSymbolKind): Boolean;
