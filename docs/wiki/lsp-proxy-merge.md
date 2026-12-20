@@ -16,7 +16,7 @@ flags tune the proxy itself:
 |---|---|
 | `--merge-diagnostics` | drag-lint findings appended to `publishDiagnostics`, tagged `source: "drag-lint"` |
 | `--merge-completion` | drag-lint items unioned into the completion reply, keyed on label and kind |
-| `--merge-hover` | drag-lint hover facts appended after a `---` rule |
+| `--merge-hover` | drag-lint hover facts of the same symbol appended after a `---` rule |
 | `--merge-definition` | drag-lint locations when DelphiLSP answers null or empty; also references and workspace symbols |
 | `--merge-navigation` | type and call hierarchy, type definition, document highlight and folding answered from the index, for each provider DelphiLSP does not advertise |
 | `--merge-budget-ms` | per-frame time budget, default 300 |
@@ -48,6 +48,23 @@ Guard: DLTester twin `DLT.V170bb.LspProxyMergeDiagnostics` case (n) (`tests\dlte
 
 Guards: `tests\autotest\run_lsp_proxy_*_guard.ps1`.
 
+### Which symbol the merged hover describes (1.71)
+
+DelphiLSP's hover starts with a link to the declaration. `--merge-hover` looks that file and line up in the index and
+appends the facts of the symbol with the name under the cursor that is declared or implemented there. Up to 1.70 the
+symbol was chosen by name, and a method, `Result` or `Length` could get the facts of a namesake.
+
+* No link, no such symbol in the index, or two of them on that line: nothing is appended.
+* After you insert or delete lines, the index still has the old line numbers. Symbols below the edit then get no
+  drag-lint part until the file is saved and indexed again.
+* The summary, parameter, return, remark and `Called from` lines that DelphiLSP already shows are not repeated.
+* DelphiLSP has no hover at all: drag-lint's own hover stands alone, as before.
+* The work starts when DelphiLSP's reply arrives, and `--merge-budget-ms` counts from then.
+
+`--db` names the whole index set for the proxy, as for plain `lsp`. An engine with `"isolated": true` in its own
+`drag-lint.json` also ignores the libraries of the user's context defaults.
+
+Guard: `tests\dltester\areas\v171hoverlink`.
 ## Protocol extensions
 
 Without a proxy, `drag-lint lsp` answers from the index: `textDocument/documentSymbol`,

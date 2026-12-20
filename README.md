@@ -1033,9 +1033,10 @@ items (from the `--db` index, or the indexes plain `lsp` would resolve) are
 appended to DelphiLSP's reply when their (label, kind) is not already there;
 DelphiLSP's items stay first. No drag-lint items, no index, or drag-lint over
 the budget forwards DelphiLSP's reply byte-identical. Add --merge-hover and
-drag-lint's hover facts (the same text plain `lsp` shows) follow DelphiLSP's
-hover after a `---` rule, or stand alone when DelphiLSP has none; no drag-lint
-hover forwards DelphiLSP's reply (or its `null`) byte-identical. Add
+drag-lint's hover facts of the symbol that DelphiLSP's declaration link names
+follow DelphiLSP's hover after a `---` rule, without the lines it already shows,
+or stand alone when DelphiLSP has none; no single indexed symbol there
+forwards DelphiLSP's reply (or its `null`) byte-identical. Add
 `--merge-definition` and a `textDocument/definition` that DelphiLSP answers
 with `null` or `[]` gets drag-lint's locations instead (a non-empty answer is
 forwarded untouched); DelphiLSP's `initialize` reply gains `referencesProvider`

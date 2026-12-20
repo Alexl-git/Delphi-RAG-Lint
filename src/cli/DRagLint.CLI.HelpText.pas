@@ -306,7 +306,7 @@ begin
   Writeln('                               the proxy gives DelphiLSP the settings of the open file''s project (its .delphilsp.json) while the client sends none; --no-project-settings switches that off.');
   Writeln('                               --merge-diagnostics: append drag-lint''s lint findings to DelphiLSP''s publishDiagnostics (one notification, source-tagged); OFF by default.');
   Writeln('                               --merge-completion: union drag-lint''s completion items into DelphiLSP''s reply, keyed on (label, kind); DelphiLSP''s items first; OFF by default.');
-  Writeln('                               --merge-hover: append drag-lint''s hover facts to DelphiLSP''s hover after a --- rule, or answer with them alone when DelphiLSP has none; OFF by default.');
+  Writeln('                               --merge-hover: append drag-lint''s hover facts of the symbol DelphiLSP''s declaration link names to its hover after a --- rule (no such symbol in the index: nothing), or answer alone when DelphiLSP has none; OFF by default.');
   Writeln('                               --merge-definition: drag-lint''s definition when DelphiLSP''s is null or empty; answer references and workspace/symbol in the proxy (DelphiLSP has neither); OFF by default.');
   Writeln('                               --merge-navigation: answer type and call hierarchy, typeDefinition, documentHighlight and foldingRange in the proxy, for each of those providers DelphiLSP does not advertise; OFF by default.');
   Writeln('                               --merge-budget-ms <n>: per-frame budget for a merge handler; over budget forwards DelphiLSP''s bytes untouched (default 300).');
@@ -1334,7 +1334,7 @@ begin
     Writeln('                               the proxy gives DelphiLSP the settings of the open file''s project (its .delphilsp.json) while the client sends none; --no-project-settings switches that off.');
     Writeln('                               --merge-diagnostics: append drag-lint''s lint findings to DelphiLSP''s publishDiagnostics (one notification, source-tagged); OFF by default.');
     Writeln('                               --merge-completion: union drag-lint''s completion items into DelphiLSP''s reply, keyed on (label, kind); DelphiLSP''s items first; OFF by default.');
-    Writeln('                               --merge-hover: append drag-lint''s hover facts to DelphiLSP''s hover after a --- rule, or answer with them alone when DelphiLSP has none; OFF by default.');
+    Writeln('                               --merge-hover: append drag-lint''s hover facts of the symbol DelphiLSP''s declaration link names to its hover after a --- rule (no such symbol in the index: nothing), or answer alone when DelphiLSP has none; OFF by default.');
     Writeln('                               --merge-definition: drag-lint''s definition when DelphiLSP''s is null or empty; answer references and workspace/symbol in the proxy (DelphiLSP has neither); OFF by default.');
     Writeln('                               --merge-navigation: answer type and call hierarchy, typeDefinition, documentHighlight and foldingRange in the proxy, for each of those providers DelphiLSP does not advertise; OFF by default.');
     Writeln('                               --merge-budget-ms <n>: per-frame budget for a merge handler; over budget forwards DelphiLSP''s bytes untouched (default 300).');

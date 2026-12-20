@@ -22,10 +22,13 @@ unit DRagLint.LSP.Proxy.Merge;
   live-document overlay, so completion sees the buffer, not the disk.
 
   A4 adds the HOVER merge on the same request-id table: with --merge-hover, a
-  client textDocument/hover request is recorded by id and drag-lint's hover
-  markdown (TLSPServer.ComputeHoverMarkdown, the plain server's own hover) is
-  computed at once on the merge worker; DelphiLSP's reply for that id gets it
-  appended after a '---' rule, or carries it alone when DelphiLSP has none.
+  client textDocument/hover request is recorded by id; DelphiLSP's reply for that
+  id gets drag-lint's hover markdown appended after a '---' rule, or carries it
+  alone when DelphiLSP has none. 1.71 HOVERLINK: the markdown is computed on the
+  merge worker when the reply ARRIVES, for the symbol its declaration link names
+  (file and line; TLSPServer.ComputeHoverMarkdownOf) -- by name alone, about 23 %
+  of the merged hovers described another symbol. No link or no single indexed
+  symbol there: nothing is appended. Text the reply already shows is dropped.
 
   A5 adds the DEFINITION fallback and the requests DelphiLSP does not serve:
   with --merge-definition, a recorded textDocument/definition whose reply is
@@ -238,6 +241,14 @@ type
       NavMethod  : string;    { --merge-navigation: the feature method; '' = references / symbols }
       NavParams  : string;    { its params, as JSON }
       Hover      : Boolean;   { 1.52.2: the deferred hover's whole step -- drag-lint's hover part alone }
+      First      : TObject;   { 1.71: the fast step's TPendingRequest when its reply is still out; this job's reference, released by AnswerOnWorker }
+    end;
+    /// <summary>drag-lint's part of the hover at one position (1.71): DelphiLSP's text it
+    /// was made for, and the markdown once Ready.</summary>
+    THoverPart = record
+      Theirs: string;    { '' = DelphiLSP had no hover }
+      Md    : string;    { '' = nothing to append }
+      Ready : Boolean;
     end;
   private
     FOptions    : TLspProxyOptions;
@@ -282,7 +293,7 @@ type
     { 1.52.2 PROXYMERGE: drag-lint's part is delivered late, never dropped. }
     FDiagStates      : TDictionary<string, TObject>;   { DocKey -> TDiagState; under FDiagLock; freed by Destroy }
     FDiagLock        : TCriticalSection;
-    FHoverCache      : TDictionary<string, string>;    { HoverKey -> drag-lint hover markdown; under FPendingLock }
+    FHoverCache      : TDictionary<string, THoverPart>;    { HoverKey -> drag-lint's hover part; under FPendingLock }
     FProgressIds     : TDictionary<string, Boolean>;   { ids of our window/workDoneProgress/create requests, as JSON; under FPendingLock }
     FClientProgress  : Integer;   { 1 once the client's initialize advertised window.workDoneProgress }
     FProgressSeq     : Integer;
@@ -561,8 +572,34 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ForgetHovers(const APath: string);
+    /// <summary>S>C pump: records which text DelphiLSP answered for one position, so every later
+    /// request there describes the same symbol. A part already made for that text is kept.</summary>
+    /// <param name="AKey">HoverKey of the position.</param>
+    /// <param name="ATheirs">DelphiLSP's hover markdown; '' for none.</param>
+    procedure NoteHover(const AKey, ATheirs: string);
+    /// <summary>S>C pump: gets drag-lint's part for a hover whose reply has arrived -- from the
+    /// cache, or queued on the merge worker (ComputeHover).</summary>
+    /// <param name="APending">The TPendingRequest; FTheirs is set.</param>
+    /// <returns>False when there is nothing to wait for: DelphiLSP's text has no declaration
+    /// link, or the worker's queue is full.</returns>
+    function  QueueHover(APending: TObject): Boolean;
+    /// <summary>Worker thread: drag-lint's hover part for one position, given DelphiLSP's text
+    /// there; cached.</summary>
+    /// <param name="AServer">The index side; not nil.</param>
+    /// <param name="APath">Local path of the document.</param>
+    /// <param name="ALine1">1-based line.</param>
+    /// <param name="ACol1">1-based column.</param>
+    /// <param name="ATheirs">DelphiLSP's hover markdown. '' = none: the plain server's hover
+    /// answers. Otherwise its declaration link chooses the symbol.</param>
+    /// <returns>The markdown without what ATheirs shows; '' for nothing to append.</returns>
+    function  HoverText(const AServer: TLSPServer; const APath: string; ALine1, ACol1: Integer; const ATheirs: string): string;
+    /// <summary>C>S pump: the recorded hover at AKey whose reply is still out.</summary>
+    /// <param name="AKey">HoverKey of the position.</param>
+    /// <returns>The TPendingRequest with a reference for the caller, or nil.</returns>
+    function  PendingHover(const AKey: string): TObject;
     /// <summary>Caches drag-lint's hover markdown for one position.</summary>
     /// <param name="AKey"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="ATheirs">DelphiLSP's text the markdown was made for.</param>
     /// <param name="AMarkdown"><!-- drag-lint:auto type -->const string</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -576,10 +613,10 @@ type
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure CacheHover(const AKey, AMarkdown: string);
-    /// <summary>The cached drag-lint hover markdown for one position.</summary>
+    procedure CacheHover(const AKey, ATheirs, AMarkdown: string);
+    /// <summary>The recorded hover part of one position; its markdown is valid only when Ready.</summary>
     /// <param name="AKey"><!-- drag-lint:auto type -->const string</param>
-    /// <param name="AMarkdown"><!-- drag-lint:auto type -->out string</param>
+    /// <param name="APart">Receives the part on True.</param>
     /// <returns>True on a hit.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -594,7 +631,7 @@ type
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ApplyFullRules"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function  CachedHover(const AKey: string; out AMarkdown: string): Boolean;
+    function  CachedHover(const AKey: string; out APart: THoverPart): Boolean;
     /// <summary>Worker thread: the reply result (JSON) to the deferred hover's
     /// whole step: drag-lint's hover part alone, or null.</summary>
     /// <param name="AServer"><!-- drag-lint:auto type -->const TLSPServer</param>
@@ -942,9 +979,8 @@ type
     procedure ComputeCompletion(APending: TObject);
     /// <param name="APending"><!-- drag-lint:auto type -->TObject</param>
     /// <remarks>
-    /// <!-- drag-lint:auto -->Worker thread: drag-lint's hover markdown for one recorded request,
-    /// the same text plain `lsp` answers (TLSPServer.ComputeHoverMarkdown, which reads the
-    /// live-document overlay). Publishes only through the record, like ComputeCompletion. No index
+    /// Worker thread: drag-lint's hover part (HoverText) for one recorded request whose reply
+    /// has arrived. Publishes only through the record, like ComputeCompletion. No index
     /// turns hover merging off for the session (Server reports the failure once).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RecordRequest (DRagLint.LSP.Proxy.Merge.pas)</para>
@@ -1367,6 +1403,8 @@ implementation
 uses
     Winapi.Windows
   , System.IOUtils
+  , System.NetEncoding
+  , System.RegularExpressions
   , DRagLint.Core.Interfaces
   , DRagLint.Core.LintBudget
   , DRagLint.Core.LiveDocs
@@ -1398,6 +1436,8 @@ type
     FErr      : string;
     FDone     : TEvent;
     FReplied  : TEvent;   { set once the S>C pump has merged / forwarded DelphiLSP's reply }
+    FTheirs   : string;   { hover: DelphiLSP's text; written before FLinked is set }
+    FLinked   : TEvent;   { hover: set once DelphiLSP's reply has been read (its declaration link is known) }
     FKind     : TRequestKind;
   public
     constructor Create(const APath: string; ALine1, ACol1: Integer);
@@ -1554,10 +1594,12 @@ begin
   FStartTick:= GetTickCount64;
   FDone     := TEvent.Create(nil, True, False, '');
   FReplied  := TEvent.Create(nil, True, False, '');
+  FLinked   := TEvent.Create(nil, True, False, '');
 end;
 
 destructor TPendingRequest.Destroy;
 begin
+  FLinked.Free;
   FReplied.Free;
   FDone.Free;
   inherited Destroy;
@@ -1627,6 +1669,7 @@ const
   PROGRESS_ID_PREFIX    = 'drag-lint-progress-';
   PROGRESS_TOKEN_PREFIX = 'drag-lint-lint-';
   HOVER_CACHE_MAX = 512;
+  HOVER_LINK_WAIT_MS = 2000;    { the whole step waits this long for the fast step's reply, which names the symbol }
   TEST_HOVER_GATE_MS = 30000;   { the hover seam's upper bound: a reply that never comes does not hang the worker }
   PROGRESS_IDS_MAX = 256;
 
@@ -1800,6 +1843,111 @@ begin
   else if (AContents is TJSONString) and (AContents is not TJSONNumber) then Result:= AContents.Value;
 end;
 
+{ DelphiLSP's hover markdown in a reply; '' for null, an error or an empty hover. }
+function TheirHover(const AReply: TJSONObject): string;
+begin
+  var Res: TJSONValue:= AReply.GetValue('result');
+  Result:= if Res is TJSONObject then HoverContentsToMarkdown(TJSONObject(Res).GetValue('contents')) else '';
+end;
+
+{ The declaration link DelphiLSP's hover starts with, `[Unit.pas:12](file:///c%3A/dir/Unit.pas#12)`:
+  the local path and the 1-based line. Not TLSPServer.FileFromUri: that notes the CLIENT's URI form. }
+function DeclarationLink(const ATheirs: string; out AFile: string; out ALine: Integer): Boolean;
+const
+  GROUP_FILE = 1;
+  GROUP_LINE = 2;
+begin
+  AFile := '';
+  ALine := 0;
+  var M: TMatch:= TRegEx.Match(ATheirs, '^\s*\[[^\]]*\]\(file:///([^)#\s]+)#L?(\d+)\)', [roIgnoreCase]);
+  Result:= M.Success and TryStrToInt(M.Groups[GROUP_LINE].Value, ALine);
+  { a plus sign is itself in a URI path; the form decoder would make it a blank }
+  if Result then AFile:= TNetEncoding.URL.Decode(M.Groups[GROUP_FILE].Value.Replace('+', '%2B')).Replace('/', '\');
+end;
+
+{ What a reader sees of a markdown text, for comparing: letters and digits, lower case, no tags. }
+function TextKey(const AText: string): string;
+begin
+  Result:= TRegEx.Replace(TRegEx.Replace(AText, '<[^<>]*>', ''), '[^\p{L}\p{Nd}]+', '').ToLower;
+end;
+
+{ drag-lint's hover markdown AOurs without the lines DelphiLSP's ATheirs already shows (summary,
+  parameters, returns, remarks, callers) and without the headings that leaves empty; '' when
+  nothing but the title would be left. The declaration rows (`- qname - line N` and the indented
+  line below) always stay: the IDE popup navigates by them. }
+function DropShownText(const AOurs, ATheirs: string): string;
+const
+  MIN_PART = 12;          { a shorter text must equal a whole line of theirs, not just occur in it }
+  CALLED_FROM = 'calledfrom';
+  INDENT = '    ';
+  GROUP_NAME = 1;
+  GROUP_TYPE = 2;
+var
+  AllKey: string;
+  Keys  : TArray<string>;
+
+  function Shown(const AKey: string): Boolean;
+  begin
+    if AKey.Length >= MIN_PART then Exit(AllKey.Contains(AKey));
+    for var K: string in Keys do
+      if K = AKey then Exit(True);
+    Result:= False;
+  end;
+
+  { `Name` : [const] Type, or **Returns:** Type, as the signature DelphiLSP prints has it }
+  function InSignature(const ALine: string): Boolean;
+  begin
+    var M: TMatch:= TRegEx.Match(ALine, '^- `(\w+)` : (?:(?:const|var|out|constref) )?(.+)$');
+    if M.Success then
+      Exit(TRegEx.IsMatch(ATheirs, '\b' + M.Groups[GROUP_NAME].Value + ':\s*' + TRegEx.Escape(M.Groups[GROUP_TYPE].Value) + '\s*(?:[;)=]|$)', [roIgnoreCase, roMultiLine]));
+    M:= TRegEx.Match(ALine, '^\*\*Returns:\*\* (.+)$');
+    Result:= M.Success and (Shown(TextKey(M.Groups[GROUP_NAME].Value)) or
+      TRegEx.IsMatch(ATheirs, ':\s*' + TRegEx.Escape(M.Groups[GROUP_NAME].Value) + '\s*$', [roIgnoreCase, roMultiLine]));
+  end;
+
+begin
+  AllKey:= TextKey(ATheirs);
+  Keys  := nil;
+  var HasCallers: Boolean:= False;
+  for var L: string in ATheirs.Split([#10]) do
+  begin
+    Keys:= Keys + [TextKey(L)];
+    HasCallers:= HasCallers or Keys[High(Keys)].StartsWith(CALLED_FROM);
+  end;
+  var Kept   : string := '';
+  var Heading: string := '';      { held back until a line of its section is kept }
+  var Content: Boolean:= False;
+  var Dropped: Boolean:= False;
+  for var Raw: string in AOurs.Split([#10]) do
+  begin
+    var Line: string:= Raw.Trim;
+    var Key : string:= TextKey(Line);
+    if Line.StartsWith('## ') or TRegEx.IsMatch(Line, '^\*\*[^*]+:\*\*$') then
+    begin
+      Heading:= Raw + #10;
+      Continue;
+    end;
+    if Line.StartsWith('**Returns') then Heading:= '';   { a section of its own, heading and text in one line }
+    var Title: Boolean:= Line.StartsWith('# ');
+    var Row  : Boolean:= Raw.StartsWith(INDENT) or TRegEx.IsMatch(Line, '^- `[^`]+` - line \d+$');
+    if (Key <> '') and not Title and not Row and
+       (Shown(Key) or InSignature(Line) or (HasCallers and Key.StartsWith(CALLED_FROM))) then
+    begin
+      Dropped:= True;
+      Continue;
+    end;
+    if Key <> '' then
+    begin
+      Kept   := Kept + Heading;
+      Heading:= '';
+      Content:= Content or not Title;
+    end;
+    Kept:= Kept + Raw + #10;
+  end;
+  if not Content then Result:= ''
+  else Result:= if Dropped then TRegEx.Replace(Kept, '(?:\r?\n){3,}', #10#10).TrimRight + #10 else AOurs;
+end;
+
 { Puts drag-lint's hover markdown AOurs (non-empty) into AReply's result:
   a null result becomes a markdown MarkupContent of AOurs alone; an object
   result gets its contents replaced by a markdown MarkupContent of DelphiLSP's
@@ -1813,7 +1961,7 @@ var
 begin
   Res:= AReply.GetValue('result');
   if not ((Res is TJSONNull) or (Res is TJSONObject)) then Exit(False);
-  Theirs:= if Res is TJSONObject then HoverContentsToMarkdown(TJSONObject(Res).GetValue('contents')) else '';
+  Theirs:= TheirHover(AReply);
   Contents:= TJSONObject.Create;
   Contents.AddPair('kind', 'markdown');
   Contents.AddPair('value', if Theirs = '' then AOurs else Theirs + HOVER_SEPARATOR + AOurs);
@@ -2052,7 +2200,7 @@ begin
   FTestHoverAfterReply := GetEnvironmentVariable('DRAGLINT_MERGE_TEST_HOVER_AFTER_REPLY') = '1';
   FDiagStates := TDictionary<string, TObject>.Create;
   FDiagLock   := TCriticalSection.Create;
-  FHoverCache := TDictionary<string, string>.Create;
+  FHoverCache := TDictionary<string, THoverPart>.Create;
   FProgressIds:= TDictionary<string, Boolean>.Create;
   FAnsweredIds         := TDictionary<string, Boolean>.Create;
   FDirty    := TDictionary<string, Boolean>.Create;
@@ -2194,6 +2342,7 @@ begin
             MergeErrLine('drag-lint lsp --proxy: merge index database(s) not found, skipped (' +
                          string.Join(', ', Gone) + '); merging from the rest.');
           FServer:= TLSPServer.Create(Found);
+          FServer.ExplicitDbs:= Length(FOptions.DbPaths) > 0;   { as plain lsp: --db names the whole set }
         end;
       except
         on E: Exception do
@@ -2408,7 +2557,8 @@ end;
 { C>S: records a textDocument/completion (MergeCompletion) or
   textDocument/hover (MergeHover) request by id and queues drag-lint's answer
   for it on the worker at once, so it is usually ready before DelphiLSP
-  answers. Never delays the frame beyond one JSON parse. }
+  answers. A hover is only recorded: its symbol is known once DelphiLSP has
+  answered (QueueHover). Never delays the frame beyond one JSON parse. }
 procedure TProxyMergeEngine.RecordRequest(const AFrame: TBytes; ALen: Integer);  // dl:ok too-many-exit-points@4474, cyclomatic-complexity@c075 -- each Exit is a decline (nothing recorded, relay unchanged); one flat guard sequence reads better than nesting (re-reviewed A5: 8 exits; INT-FINAL 1.52.3 re-stamp: 9 exits, cyclomatic 41 after LSP-MERGE; the four request kinds share one parse, so the kind selection adds branches, not state)
 var
   Json  : TJSONValue;
@@ -2488,20 +2638,12 @@ begin
         P.Release;
         Exit;
       end;
-      if Kind = rkInitialize then Exit;
-      { 1.52.2: a position whose drag-lint part was computed before (often
-        late, past the budget) answers from the cache, at once. }
-      if (Kind = rkHover) and CachedHover(HoverKey(Path, Line0 + 1, Col0 + 1), P.FItems) then
-      begin
-        P.FDone.SetEvent;
-        Exit;
-      end;
+      if Kind in [rkInitialize, rkHover] then Exit;
       P.AddRef;   { the job's reference }
       if not Enqueue(
         procedure
         begin
           case P.FKind of
-            rkHover     : ComputeHover(P);
             rkDefinition: ComputeDefinition(P);
             else ComputeCompletion(P);
           end;
@@ -2720,6 +2862,7 @@ begin
       Job.NavMethod  := '';
       Job.NavParams  := '';
       Job.Hover      := False;
+      Job.First      := nil;
       if Hov then
       begin
         { The first hover there is the fast step (forwarded and merged as
@@ -2777,12 +2920,14 @@ begin
   finally
     FStateLock.Leave;
   end;
+  if Job.Hover then Job.First:= PendingHover(HoverKey(Job.Path, Job.Line0 + 1, Job.Col0 + 1));
   if FTestAnswerInline or not Enqueue(
     procedure
     begin
       AnswerOnWorker(Job);
     end) then
   begin
+    if Job.First <> nil then TPendingRequest(Job.First).Release;
     SendAnswer(Job.Id, '[]');
     EndAnswer;
   end;
@@ -2827,6 +2972,7 @@ begin
     end;
     SendAnswer(AJob.Id, Body);
   finally
+    if AJob.First <> nil then TPendingRequest(AJob.First).Release;
     EndAnswer;
   end;
 end;
@@ -2884,9 +3030,66 @@ begin
   Result:= FAnswersIdle.WaitFor(ATimeoutMs) = wrSignaled;
 end;
 
-{ Worker thread: drag-lint's hover markdown for one recorded request, the
-  same text plain `lsp` answers (TLSPServer.ComputeHoverMarkdown, which reads
-  the live-document overlay). Publishes only through the record, like
+function TProxyMergeEngine.QueueHover(APending: TObject): Boolean;
+var
+  P       : TPendingRequest;
+  Part    : THoverPart;
+  DeclFile: string;
+  DeclLine: Integer;
+begin
+  P:= TPendingRequest(APending);
+  if (P.FTheirs <> '') and not DeclarationLink(P.FTheirs, DeclFile, DeclLine) then Exit(False);
+  { 1.52.2: a part computed before (often late, past the budget) answers at once. }
+  if CachedHover(HoverKey(P.FPath, P.FLine1, P.FCol1), Part) and Part.Ready then
+  begin
+    P.FItems:= Part.Md;
+    P.FDone.SetEvent;
+    Exit(True);
+  end;
+  P.AddRef;   { the job's reference; ComputeHover releases it }
+  Result:= Enqueue(
+    procedure
+    begin
+      ComputeHover(P);
+    end);
+  if not Result then P.Release;
+end;
+
+function TProxyMergeEngine.HoverText(const AServer: TLSPServer; const APath: string; ALine1, ACol1: Integer; const ATheirs: string): string;
+var
+  Key     : string;
+  Part    : THoverPart;
+  DeclFile: string;
+  DeclLine: Integer;
+begin
+  Key:= HoverKey(APath, ALine1, ACol1);
+  if CachedHover(Key, Part) and Part.Ready and (Part.Theirs = ATheirs) then Exit(Part.Md);
+  Result:= '';
+  if ATheirs = '' then Result:= AServer.ComputeHoverMarkdown(APath, ALine1 - 1, ACol1 - 1)
+  else if DeclarationLink(ATheirs, DeclFile, DeclLine) then
+    Result:= DropShownText(AServer.ComputeHoverMarkdownOf(APath, ALine1 - 1, ACol1 - 1, DeclFile, DeclLine), ATheirs);
+  CacheHover(Key, ATheirs, Result);   { a late answer serves the next hover }
+end;
+
+function TProxyMergeEngine.PendingHover(const AKey: string): TObject;
+begin
+  Result:= nil;
+  FPendingLock.Enter;
+  try
+    for var Obj: TObject in FPending.Values do
+    begin
+      var P: TPendingRequest:= TPendingRequest(Obj);
+      if (P.FKind <> rkHover) or (HoverKey(P.FPath, P.FLine1, P.FCol1) <> AKey) then Continue;
+      P.AddRef;
+      Exit(P);
+    end;
+  finally
+    FPendingLock.Leave;
+  end;
+end;
+
+{ Worker thread: drag-lint's hover part for one recorded request whose reply
+  has arrived (HoverText). Publishes only through the record, like
   ComputeCompletion. No index turns hover merging off for the session (Server
   reports the failure once). }
 procedure TProxyMergeEngine.ComputeHover(APending: TObject);
@@ -2903,10 +3106,7 @@ begin
       S:= Server;
       if S = nil then TInterlocked.Exchange(FHoverOff, 1)
       else
-      begin
-        P.FItems:= S.ComputeHoverMarkdown(P.FPath, P.FLine1 - 1, P.FCol1 - 1);
-        CacheHover(HoverKey(P.FPath, P.FLine1, P.FCol1), P.FItems);   { a late answer serves the next hover }
-      end;
+        P.FItems:= HoverText(S, P.FPath, P.FLine1, P.FCol1, P.FTheirs);
     except   { not swallowed: the message is published through P.FErr and logged by the S>C side }
       on E: Exception do P.FErr:= E.ClassName + ': ' + E.Message;
     end;
@@ -3002,6 +3202,13 @@ begin
         begin
           FPending.Remove(IdVal.ToJSON);
           P:= TPendingRequest(Obj);
+          { in one step with the removal: a whole step finds the pending hover or this note }
+          if P.FKind = rkHover then
+          begin
+            P.FTheirs:= TheirHover(TJSONObject(Json));
+            NoteHover(HoverKey(P.FPath, P.FLine1, P.FCol1), P.FTheirs);
+            P.FLinked.SetEvent;
+          end;
         end;
       finally
         FPendingLock.Leave;
@@ -3031,6 +3238,12 @@ begin
       end;
       { definition: a non-empty reply wins outright, without waiting for ours }
       if (P.FKind = rkDefinition) and not IsEmptyLocations(TJSONObject(Json).GetValue('result')) then Exit;
+      { a hover's part starts with the reply (its link names the symbol), and so does its budget }
+      if P.FKind = rkHover then
+      begin
+        P.FStartTick:= GetTickCount64;
+        if not QueueHover(P) then Exit;   { nothing of ours: original bytes }
+      end;
       Remain:= Int64(P.FStartTick) + FOptions.MergeBudgetMs - Int64(GetTickCount64);
       if Remain < 0 then Remain:= 0;
       { A hover whose part is ready (cached, or done late) is merged whatever it took. }
@@ -3879,22 +4092,43 @@ begin
   end;
 end;
 
-procedure TProxyMergeEngine.CacheHover(const AKey, AMarkdown: string);
+procedure TProxyMergeEngine.NoteHover(const AKey, ATheirs: string);
+var
+  Part: THoverPart;
 begin
   FPendingLock.Enter;
   try
+    if FHoverCache.TryGetValue(AKey, Part) and (Part.Theirs = ATheirs) then Exit;
     if FHoverCache.Count >= HOVER_CACHE_MAX then FHoverCache.Clear;
-    FHoverCache.AddOrSetValue(AKey, AMarkdown);
+    Part       := Default(THoverPart);
+    Part.Theirs:= ATheirs;
+    FHoverCache.AddOrSetValue(AKey, Part);
   finally
     FPendingLock.Leave;
   end;
 end;
 
-function TProxyMergeEngine.CachedHover(const AKey: string; out AMarkdown: string): Boolean;
+procedure TProxyMergeEngine.CacheHover(const AKey, ATheirs, AMarkdown: string);
+var
+  Part: THoverPart;
+begin
+  Part.Theirs:= ATheirs;
+  Part.Md    := AMarkdown;
+  Part.Ready := True;
+  FPendingLock.Enter;
+  try
+    if FHoverCache.Count >= HOVER_CACHE_MAX then FHoverCache.Clear;
+    FHoverCache.AddOrSetValue(AKey, Part);
+  finally
+    FPendingLock.Leave;
+  end;
+end;
+
+function TProxyMergeEngine.CachedHover(const AKey: string; out APart: THoverPart): Boolean;
 begin
   FPendingLock.Enter;
   try
-    Result:= FHoverCache.TryGetValue(AKey, AMarkdown);
+    Result:= FHoverCache.TryGetValue(AKey, APart);
   finally
     FPendingLock.Leave;
   end;
@@ -3902,17 +4136,15 @@ end;
 
 function TProxyMergeEngine.HoverAnswer(const AServer: TLSPServer; const AJob: TAnswerJob): string;
 var
-  Md : string;
-  Key: string;
-  Res: TJSONObject;
-  Con: TJSONObject;
+  Md  : string;
+  Part: THoverPart;
+  Res : TJSONObject;
+  Con : TJSONObject;
 begin
-  Key:= HoverKey(AJob.Path, AJob.Line0 + 1, AJob.Col0 + 1);
-  if not CachedHover(Key, Md) then
-  begin
-    Md:= AServer.ComputeHoverMarkdown(AJob.Path, AJob.Line0, AJob.Col0);
-    CacheHover(Key, Md);
-  end;
+  { the fast step's reply names the symbol; without it there is only the name, a guess }
+  if AJob.First <> nil then TPendingRequest(AJob.First).FLinked.WaitFor(HOVER_LINK_WAIT_MS);
+  if not CachedHover(HoverKey(AJob.Path, AJob.Line0 + 1, AJob.Col0 + 1), Part) then Exit('null');
+  Md:= HoverText(AServer, AJob.Path, AJob.Line0 + 1, AJob.Col0 + 1, Part.Theirs);
   if Md = '' then Exit('null');
   Res:= TJSONObject.Create;
   try

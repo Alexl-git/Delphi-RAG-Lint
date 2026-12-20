@@ -460,7 +460,7 @@
     "version": "1.66.0-alpha"
   },
   "features/field-repository.md": {
-    "hash": "6c2bf4ab093707abdc80ac8ffc951772474e90f031edd44c4e450d06fc220e1b",
+    "hash": "635e4f274eb0028ad8fa4042d286ed25d97420636a1747af1e0861394ec7cb06",
     "version": "1.70.0-alpha"
   },
   "features/fieldrepo-describe.md": {
@@ -716,23 +716,23 @@
     "version": "1.66.0-alpha"
   },
   "features/lsp-full-rules.md": {
-    "hash": "190d825299859700887123f58eedd38920c7a44b1ee23846718ee62b678b85dc",
+    "hash": "8330605c028142e5a0a5112f27751119ae0f8f1badbb68afda3bcbf87f548a2c",
     "version": "1.70.0-alpha"
   },
   "features/lsp-protocol-extensions.md": {
-    "hash": "33bc8313421ffd841868f97fca9408b9cffb5f6ce030e4c0406bc6747ad72a54",
+    "hash": "6b5b21f8894f5e7f74df35f23c668ba0fab863179c20b462e54fd6eb1990596f",
     "version": "1.70.0-alpha"
   },
   "features/lsp-proxy-merge.md": {
-    "hash": "87586e830a702d1e6b7c038b17b308c40308b6b9061073c2e599b6e1de86b935",
+    "hash": "81c0f6859d84b64e6b5660ea17093945f239f7971faf101708fe12e00ca64c2e",
     "version": "1.70.0-alpha"
   },
   "features/lsp-switch-delphi.md": {
-    "hash": "6719e8c016a950224b07763f59837413d8ca596cb1da950508342f196d7e123e",
+    "hash": "52545bc9153e39d735ef41d7ef909f2b950fa5c1a495ae147951b036a6e119fd",
     "version": "1.70.0-alpha"
   },
   "features/lsp-switch-vscode.md": {
-    "hash": "399e4df2637d411f5948f84e47e39ecf394d3bc89a52bea265ff52b0d9955e2b",
+    "hash": "4994fd2c2c68a56c816154edd99ec174610bb2849f794897a3b6f5caf830f0ca",
     "version": "1.70.0-alpha"
   },
   "features/lsp.md": {
@@ -988,12 +988,12 @@
     "version": "1.66.0-alpha"
   },
   "features/repo-read-dfm-ancestor.md": {
-    "hash": "ff072ca26326195713cbad5a7c080e787d53cd10ceb3a037e8f537a229f9f80c",
-    "version": "1.68.3-alpha"
+    "hash": "37b48fa866aa0002183234eed322811b24c3ecb5d4729d25fc622293a2f0253a",
+    "version": "1.70.0-alpha"
   },
   "features/repo-read-dfm.md": {
-    "hash": "11186b56a8bb9523c9682055731f478d34e66638933acfb232ad7d1c52bd7982",
-    "version": "1.68.3-alpha"
+    "hash": "3e99fcd44fc96855317c5c99e569c7c555e36f959a18d32f99f919eb1f2c4470",
+    "version": "1.70.0-alpha"
   },
   "features/repo-read-grid.md": {
     "hash": "78bf64a155046bd0acefc1b88d34a4d85553e5662f71aa720dd22351f96bcdab",
@@ -1180,7 +1180,7 @@
     "version": "1.68.3-alpha"
   },
   "features/tt1-dataset-homes.md": {
-    "hash": "178ab7ab75fbf35548e1b61c35874920eb8c6995be22d2aa318b16db73ab7db2",
+    "hash": "bc4af64cf1418d1278fef52a252a50e673c60074d5b11229a8f72937855c1bbc",
     "version": "1.70.0-alpha"
   },
   "features/type-at-cursor.md": {
