@@ -147,7 +147,6 @@ function LoadCoverageSidecar(const pDbPath: string; out pData: TCoverageData): B
 /// <param name="pIndexedFiles">The file paths of the index, for the unmatched-file list.</param>
 /// <param name="pData">The report.</param>
 /// <returns>One entry per routine plus the lists of what did not match; no record is dropped.</returns>
-/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// A record is used at most once. A name that more than one routine has is unknown, never given to the first one. When
 /// several records match one routine (the instances of a generic), the routine keeps the record with the largest
