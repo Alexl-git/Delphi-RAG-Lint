@@ -801,6 +801,11 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_cyclefix_b4d	e8ec05f98	PASS	PASS	exe
+autotest__run_cyclefix_classref_dcc	e8ec05f98	PASS	PASS	exe
+autotest__run_cyclefix_c3_false_positives	79aa31426	PASS	PASS	exe
+autotest__run_cyclefix_ctorinv_default_dcc	79aa31426	PASS	PASS	exe
+autotest__run_cyclefix_ctorw4_default_dcc	316d81a26	PASS	PASS	exe
 autotest__run_lint_own_roots	e8ec05f98	PASS	PASS	exe
 autotest__run_compare_verb	e8ec05f98	PASS	PASS	exe
 autotest__run_library_fresh	e8ec05f98	PASS	PASS	exe

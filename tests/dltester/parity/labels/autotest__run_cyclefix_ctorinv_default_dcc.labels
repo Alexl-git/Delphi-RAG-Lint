@@ -1,0 +1,12 @@
+<*>0 the untouched copy builds	static+runtime	4	
+<*>1 the plan says mechanical, by constructor inversion	static+runtime	4	
+<*>2 --fix --apply passes the dcc gate (exit 0)	static+runtime	4	
+<*>3 the consumer calls the pointer	static+runtime	4	
+<*>4 the applied copy builds	static+runtime	4	
+<*>5 stdout byte-identical to the untouched build's	static+runtime	4	
+pc1a it still compiles	static+runtime	1	
+pc1b its stdout DIFFERS (the compare has teeth)	static+runtime	1	
+pc-<*> a real use of the slot (line <*>) still refuses ctor-inversion-surface, naming that line	static+runtime	4	
+pb1 the plan is not mechanical	static+runtime	1	
+pb2 it refuses because the field is published	static+runtime	1	
+op1 a public `Execute; override` still refuses: carries directives (override)	static+runtime	1	

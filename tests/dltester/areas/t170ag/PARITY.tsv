@@ -1,0 +1,46 @@
+autotest__run_cyclefix_b4d	plain a0 planned (exit 0), no refusal, TOrder = class(TOrderBase)	TDLT170agCyclefixB4dTest.TT170agCyclefixB4dCheck	exe	check-for-check
+autotest__run_cyclefix_b4d	plain c9 the Fix it line names the base-class recipe, not "move globals"	TDLT170agCyclefixB4dTest.TT170agCyclefixB4dCheck	exe	check-for-check
+autotest__run_cyclefix_b4d	<*> a0 planned (exit 0)	TDLT170agCyclefixB4dTest.TT170agCyclefixB4dCheck	exe	check-for-check
+autotest__run_cyclefix_b4d	<*> a1 no base-class refusal	TDLT170agCyclefixB4dTest.TT170agCyclefixB4dCheck	exe	check-for-check
+autotest__run_cyclefix_b4d	<*> a2 the plan is mechanical (no refusal of any kind)	TDLT170agCyclefixB4dTest.TT170agCyclefixB4dCheck	exe	check-for-check
+autotest__run_cyclefix_b4d	<*> a3 the field switches to TOrderBase	TDLT170agCyclefixB4dTest.TT170agCyclefixB4dCheck	exe	check-for-check
+autotest__run_cyclefix_b4d	<*> a<*> the plan says: <*>	TDLT170agCyclefixB4dTest.TT170agCyclefixB4dCheck	exe	check-for-check
+autotest__run_cyclefix_b4d	<*> ctl the {BAD} marker is in <*>	TDLT170agCyclefixB4dTest.TT170agCyclefixB4dCheck	exe	check-for-check
+autotest__run_cyclefix_b4d	<*> r0 planned (exit 0)	TDLT170agCyclefixB4dTest.TT170agCyclefixB4dCheck	exe	check-for-check
+autotest__run_cyclefix_b4d	<*> r1 TOrder is refused with base-class	TDLT170agCyclefixB4dTest.TT170agCyclefixB4dCheck	exe	check-for-check
+autotest__run_cyclefix_b4d	<*> r2 the refusal names <*>:<*>	TDLT170agCyclefixB4dTest.TT170agCyclefixB4dCheck	exe	check-for-check
+autotest__run_cyclefix_b4d	<*> r3 the refusal says '<*>'	TDLT170agCyclefixB4dTest.TT170agCyclefixB4dCheck	exe	check-for-check
+autotest__run_cyclefix_b4d	<*> r4 TOrder gets no base class	TDLT170agCyclefixB4dTest.TT170agCyclefixB4dCheck	exe	check-for-check
+autotest__run_cyclefix_classref_dcc	c0 the untouched copy builds	TDLT170agCyclefixClassrefDccTest.TT170agCyclefixClassrefDccCheck	exe	check-for-check
+autotest__run_cyclefix_classref_dcc	c1 the plan moves TLabClsWidgetClass and TLabClsWidget into LabClsWidget.Untangle (RED on 1.48.0: a classref cannot be moved mechanically)	TDLT170agCyclefixClassrefDccTest.TT170agCyclefixClassrefDccCheck	exe	check-for-check
+autotest__run_cyclefix_classref_dcc	c2 --fix --apply passes the dcc gate (exit 0)	TDLT170agCyclefixClassrefDccTest.TT170agCyclefixClassrefDccCheck	exe	check-for-check
+autotest__run_cyclefix_classref_dcc	c2b the leaf exists and declares both	TDLT170agCyclefixClassrefDccTest.TT170agCyclefixClassrefDccCheck	exe	check-for-check
+autotest__run_cyclefix_classref_dcc	c3 the applied copy builds (independent msbuild)	TDLT170agCyclefixClassrefDccTest.TT170agCyclefixClassrefDccCheck	exe	check-for-check
+autotest__run_cyclefix_classref_dcc	c4 stdout byte-identical to the untouched build's	TDLT170agCyclefixClassrefDccTest.TT170agCyclefixClassrefDccCheck	exe	check-for-check
+autotest__run_cyclefix_classref_dcc	c5 no cycle after a re-index	TDLT170agCyclefixClassrefDccTest.TT170agCyclefixClassrefDccCheck	exe	check-for-check
+autotest__run_cyclefix_classref_dcc	k1 the classref is refused with its class's reason, never moved alone	TDLT170agCyclefixClassrefDccTest.TT170agCyclefixClassrefDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_default_dcc	<*>0 the untouched copy builds	TDLT170agCyclefixCtorinvDefaultDccTest.TT170agCyclefixCtorinvDefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_default_dcc	<*>1 the plan says mechanical, by constructor inversion	TDLT170agCyclefixCtorinvDefaultDccTest.TT170agCyclefixCtorinvDefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_default_dcc	<*>2 --fix --apply passes the dcc gate (exit 0)	TDLT170agCyclefixCtorinvDefaultDccTest.TT170agCyclefixCtorinvDefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_default_dcc	<*>3 the consumer calls the pointer	TDLT170agCyclefixCtorinvDefaultDccTest.TT170agCyclefixCtorinvDefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_default_dcc	<*>4 the applied copy builds	TDLT170agCyclefixCtorinvDefaultDccTest.TT170agCyclefixCtorinvDefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_default_dcc	<*>5 stdout byte-identical to the untouched build's	TDLT170agCyclefixCtorinvDefaultDccTest.TT170agCyclefixCtorinvDefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_default_dcc	pc1a it still compiles	TDLT170agCyclefixCtorinvDefaultDccTest.TT170agCyclefixCtorinvDefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_default_dcc	pc1b its stdout DIFFERS (the compare has teeth)	TDLT170agCyclefixCtorinvDefaultDccTest.TT170agCyclefixCtorinvDefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_default_dcc	pc-<*> a real use of the slot (line <*>) still refuses ctor-inversion-surface, naming that line	TDLT170agCyclefixCtorinvDefaultDccTest.TT170agCyclefixCtorinvDefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_default_dcc	pb1 the plan is not mechanical	TDLT170agCyclefixCtorinvDefaultDccTest.TT170agCyclefixCtorinvDefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_default_dcc	pb2 it refuses because the field is published	TDLT170agCyclefixCtorinvDefaultDccTest.TT170agCyclefixCtorinvDefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_default_dcc	op1 a public `Execute; override` still refuses: carries directives (override)	TDLT170agCyclefixCtorinvDefaultDccTest.TT170agCyclefixCtorinvDefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	<*> <*> alone plans mechanical without the flag	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	acc1 the plan says mechanical, by constructor inversion of TW4Worker	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	acc0 the untouched copy builds	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	acc0b the untouched run prints the hub lines	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	acc2 --fix --apply passes the dcc gate (exit 0)	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	acc3 the list holds the base class and Add takes the pointer	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	acc4 Execute stays an override in the class	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	acc5 the cycle is gone	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	acc6 the applied copy builds	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	acc7 stdout byte-identical to the untouched build's	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	pc1a it still compiles	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	pc1b its stdout DIFFERS (the compare has teeth)	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorw4_default_dcc	<*>1 the plan refuses ctor-inversion-surface naming W4Hub.pas	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
