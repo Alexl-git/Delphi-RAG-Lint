@@ -1,21 +1,59 @@
-# Using drag-lint with your AI agent (CLI + MCP)
+# Using drag-lint with your AI agent (MCP + CLI)
 
 > **Under active development.** Windows-only, RAD Studio 13 / Delphi 13 focus.
-> Feedback shapes it ? see warnings at the bottom. Suggestions welcome:
-> https://github.com/Alexl-git/Delphi-RAG-Lint/issues
+> Suggestions welcome: https://github.com/Alexl-git/Delphi-RAG-Lint/issues
 
-drag-lint builds a **symbol-exact index** of your Delphi/Pascal code in a SQLite
-file. Instead of your AI reading whole `.pas` files (expensive, noisy), it
-**queries the index for exactly the symbol or context it needs** ? typically
-**10-60x fewer tokens**, AST-exact (no string-literal / comment / backup-copy
-noise).
+drag-lint builds a **symbol-exact index** of your Delphi/Pascal code. Instead of your AI
+reading whole `.pas` files, it asks the index for the symbol or context it needs: AST-exact
+(no string-literal, comment or backup-copy noise) and far fewer tokens. The index is read
+through the **MCP tools** (28 of them) or the **command line**, never by opening the
+`.sqlite` file: its layout changes between versions, the tools and verbs are the supported
+way in. Section 3 lists the tools, section 2 the command line in full.
 
-You can drive it two ways, both backed by the same engine:
-- **CLI** ? your agent runs `drag-lint <cmd>` and reads stdout. **Most
-  token-efficient** (no tool schema sits resident in the model's context).
-- **MCP** ? a stdio JSON-RPC server exposing structured tools. More ergonomic,
-  but every tool's schema stays resident, so it costs more context. Prefer the
-  CLI unless you specifically want MCP tool-calling.
+## Paste this to your AI
+
+> This Delphi project has a drag-lint index. Ask the index; do not read whole `.pas` files
+> first and never open the `.sqlite` file. Use the `drag-lint` MCP tools when they are
+> registered; otherwise run the same question on the command line:
+> `drag-lint <verb> --db <db>` (find `<db>` with `drag-lint resolve-dbs --in <file.pas>`).
+>
+> | Question | MCP tool | Command line |
+> |---|---|---|
+> | Where is `X`, its signature | `find_symbol` | `query --name X` |
+> | Who calls `X` (bare name: `Bar`, not `TFoo.Bar`) | `find_callers` | `query find-callers --name X` |
+> | Where is `X` read, written, used | `find_usages` | `usages --name X` |
+> | What does `X` call | `find_callees` | `find-callees --name X` |
+> | What breaks if `X` changes | `get_impact`, `get_neighbors` | `impact --qname Unit.TType.X` |
+> | Call path from `A` to `B` | `shortest_path` | `call-path --from A --to B` |
+> | Understand or change `X` (use the qualified name) | `get_context_bundle` | `context --task "modify Unit.TType.X" --format markdown` |
+> | Members of a type / one body | `get_surface` / `get_slice` | `surface --qname ...` / `slice --qname ...` |
+> | What is in this file | `outline` | `outline --in F.pas` |
+> | Which unit goes in `uses` | `find_unit` | `find-unit --name X --in F.pas` |
+> | Where does this message, caption or SQL text come from | `search_text` | `query --text "<phrase>"` |
+> | Who uses unit `U` | `get_unit_usage` | `query unit-usage --unit U` |
+> | Who implements an interface, DI and form events | `get_implementors`, `get_wiring` | `implementors --target IFoo`, `wiring --qname IFoo` |
+> | Raise / handler sites | `get_exception_facts` | `exception-facts --target X` |
+> | Type under the cursor | `get_type_at_position` | `typeat F.pas:L:C --db <db>` |
+> | Syntax check without the compiler | `run_ast_checks` | `check-ast F.pas --db <db>` |
+> | Lint one file / the whole project | `lint` / (CLI only) | `lint F.pas` / `lint-all --db <db>` |
+> | Rename | `rename_symbol` with `dry_run` first | `rename --kind symbol --name Unit.X --to Y` (previews; `--apply` writes) |
+> | Anything else (a join, a count) | (CLI only) | `sql --query "SELECT ..." --db <db> --json`; run `schema --format json` first |
+>
+> Rules that avoid silent zeros:
+> - Exit code `1` of a read verb means "answered, nothing found", not an error. `lint` / `lint-all`
+>   exit `1` when findings survive. Never report a per-file `lint` as "clean": the project-wide
+>   rules fire only in `lint-all`.
+> - A `modify X` bundle with no `## Impl slice`, an empty class surface, or zero callers for a
+>   symbol you know is called is a defect: say so, do not treat it as a small answer.
+> - Read a source file only after `outline` / `get_slice` named the lines, and only that range.
+>
+> **When an answer looks stale or short.** A `note: N of M indexed file(s) changed since this
+> index was built` line, or an empty answer for something you just wrote, means the index is
+> behind the source. Call `index_status` (CLI: `drag-lint info --db <db>`): any verdict other
+> than `current` (for example `files-changed`) comes with a remedy line. Then call `reindex` with the project's
+> `.dproj` (CLI: `drag-lint index --project X.dproj --db <db>`, incremental, parses only the
+> changed files) and ask again. A refusal that names `--rebuild` is the owner's decision. Do
+> not fall back to grep silently: say what was asked, what came back, and that you reindexed.
 
 ---
 
@@ -48,12 +86,12 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 | Repair what the linter can repair | `drag-lint lint-all --db <db> --fix` (preview), then `--fix --apply` |
 
 > **A git worktree is a different project, on purpose.** The manifest keys on the
-> absolute .dproj path, so a worktree (e.g. C:\Projects\Delphi-RAG-lint-wt\<lane>\src\cli\drag-lint.dproj)
+> absolute .dproj path, so a worktree (e.g. C:\work\wt\feature\src\App.dproj)
 > resolves to out-of-scope and never to the main checkout's DB: mapping it onto
-> the main DB would answer with the wrong tree and let a lane's index writes land in
+> the main DB would answer with the wrong tree and let another checkout's index writes land in
 > the shared DB. Index a worktree into a COPY: drag-lint index --project <wt>\...\x.dproj --db <scratch.sqlite>,
 > or give it a private manifest section via --config. Reads of the main checkout
-> (C:\Projects\Delphi-RAG-lint\src\...) resolve normally (sections DragLint-Cli, DragLint-Switch, ...).
+> (the folder the manifest section names) resolve normally.
 
 > **Pass only databases `resolve-dbs` printed.** An explicit `--db` that does not
 > exist is exit 2, never a narrower answer: the verb names the path and its
@@ -230,7 +268,7 @@ A routine with a body also carries `[impl A-B]` in the text row (`impl_start_lin
 2. Build an index. **Prefer one DB per project** -- `index --project` the
    `.dproj`, and it stores exactly that project's compile closure:
    ```
-   drag-lint index --project C:\path\to\MyApp.dproj --db C:\path\to\MyApp.sqlite
+   drag-lint index --project C:\path\to\MyApp.dproj --db C:\path\to\_D-RAG\MyApp.sqlite
    ```
    - The **target declares the scan type**: `--project <.dpr|.dproj>` gives a
      *project* scan (compile closure -- members + transitively-used
@@ -277,11 +315,13 @@ A routine with a body also carries `[impl A-B]` in the text row (`impl_start_lin
 
 ---
 
-## 2. Paste this to your AI (CLI mode ? recommended)
+## 2. The command line in full
 
-> You have a drag-lint index of this Delphi codebase at `<DB_PATH>`. **Before
-> reading whole `.pas` files, query the index** ? it is AST-exact and ~10-60x
-> cheaper in tokens. Use:
+The short block at the top is what to paste. This section is the longer text for an AI that
+runs `drag-lint` as a command (or needs a verb that has no MCP tool). `<DB>` is a path that
+`resolve-dbs` printed.
+
+> Use:
 >
 > - **Find a symbol:** `drag-lint query --name <Name> --db <DB> --json`
 >   (or `--qname <Unit.TClass.Member>`). Adds kind, signature, section
@@ -289,7 +329,7 @@ A routine with a body also carries `[impl A-B]` in the text row (`impl_start_lin
 > - **Who calls it:** `drag-lint query find-callers --name <Name> --db <DB> [--context N]`
 > - **Which unit do I add to `uses`?** `drag-lint resolve-uses --name <Name> --db <DB>`
 >   (won't suggest implementation-only symbols).
-> - **Understand or modify a symbol ? get a lean context bundle, do NOT open the
+> - **Understand or modify a symbol -- get a lean context bundle, do NOT open the
 >   files:** `drag-lint context --task "modify <Unit.TClass.Method>" --db <DB> --format markdown`
 >   If the task phrase is a project WORD rather than an identifier, the bundle
 >   answers with the matching `dl:wiki` topic and its symbols instead of nothing.
@@ -309,13 +349,10 @@ A routine with a body also carries `[impl A-B]` in the text row (`impl_start_lin
 >   no `## Impl slice`, an empty class surface on a type, or zero callers on a
 >   symbol you know is called, is a defect worth reporting - not a small answer.
 > - **ORIENT with the index, ACT with a targeted read.** The big cost is reading a
->   Delphi unit WHOLE, not reading at all: measured on `DRagLint.CLI.pas` (25,198
->   lines), **~338,500 tokens to read it whole, ~1,259 for the context bundle,
->   ~1,009 to read just the 76 lines that mattered**. So a targeted read is
->   *cheaper than the bundle* and gives exact bytes for an edit. Use
->   `drag-lint outline --in <F.pas>` to get every type/method and its line
->   without opening the file, then read only that range. **Never read a `.pas`
->   over ~2,000 lines without first knowing which lines you want.**
+>   Delphi unit WHOLE, not reading at all. Use `drag-lint outline --in <F.pas> --db <DB>`
+>   to get every type/method and its line without opening the file, then read only
+>   that range. **Never read a `.pas` over ~2,000 lines without first knowing which
+>   lines you want.** (Numbers: Measurements, near the end.)
 > - **Class shape / member signatures:** `drag-lint surface --qname <Unit.TClass> --db <DB>`
 > - **One symbol's source body:** `drag-lint slice --qname <Unit.TClass.Method> --db <DB>`
 > - **Blast radius before a refactor:** `drag-lint impact --qname <...> --db <DB>`
@@ -335,13 +372,13 @@ A routine with a body also carries `[impl A-B]` in the text row (`impl_start_lin
 >   resolved in any DB, `2` = usage error or bad `--db`. Also available in the
 >   IDE: the top **drag-lint** menu (or **Ctrl+Alt+K**) runs **"Reverse Call
 >   Tree (clickable, Messages window)"**, which posts each node as a clickable
->   row in the IDE Messages window ? double-click a row to jump to that call
+>   row in the IDE Messages window -- double-click a row to jump to that call
 >   site (a richer in-dock tree/graph rendering is still a filed TODO).
 > - **Introspect the index (for other tools):** `drag-lint schema --db <DB> [--format json]`
 >   Dumps the live schema -- schema_version + every table with its columns + row
 >   counts (read-only). See [docs/INDEX-SCHEMA.md](INDEX-SCHEMA.md) for the full
->   index reference and the project-vs-external boundary rule if you want to
->   consume the SQLite index directly.
+>   index reference and the project-vs-external boundary rule. Read the index through
+>   `sql` (below) or the verbs, never by opening the file.
 >   With `--format json` each column may also carry `description` and an
 >   enumerated `values` list where the vocabulary is closed -- `refs.kind`
 >   is exactly {read, call, member-access, write, type_use}, and
@@ -439,7 +476,7 @@ A routine with a body also carries `[impl A-B]` in the text row (`impl_start_lin
 >   component event -> handler method) in one call. `--coverage` lists DI
 >   registrations not resolved into an interface->impl edge (named / instance /
 >   delegate / factory).
-> - **Syntax check without the compiler:** `drag-lint check-ast <file.pas>`
+> - **Syntax check without the compiler:** `drag-lint check-ast <file.pas> --db <DB>`
 >   (reports `(line,col): error syntax-error`).
 > - **Type at a cursor position:** `drag-lint typeat <file>:<line>:<col> --db <DB>`
 > - **Dead code:** `drag-lint find-deadcode --db <DB>`
@@ -491,7 +528,7 @@ define further codes.
 | `query --name X` / `query --qname U.T.M` | locate a symbol (text rows end in ` place=<p>`, JSON rows gain `place`; repository rows (repo-field / repo-table) come from the field-repository copy in the project index with id 0 / start_line 0 -- a reader that requires id>0 must filter place=repository; `--place library,project,repository` narrows; notes on stderr (`--quiet` drops them); kind, signature, section, `usable_from_other_units`); auto-fuzzy on a miss, `--exact` suppresses the fallback so 0 rows means "no such symbol", `--case-sensitive` opts out of the NOCASE retry. Exit 0 = hits / 1 = zero hits / 2 = bad usage (no selector, or an explicit `--db` that is missing or at an old schema) / 3 = fatal (unrecognised argument). **A same-named VCL/FMX tie is ordered by the framework the run's own project uses** -- see below. **Generics (schema v23 / extractor 1.17.0):** a generic is indexed under its BARE name; rows carry `generic_params` as the source spells it (`T`, `K, V`, `T: class`, `I: IMicObject`; `''` for a non-generic) and `--name` accepts a generic written as in source (`TList<T>`) -- it matches the bare name and prefers a row of the same arity, so `TList<X>` finds the same row. The text table shows `TList<T>`; `name`/`qualified_name` are bare. A forward stub (`TFoo = class;`) is folded into the real declaration -- one row, with `forward_line` (JSON) / `forward at line N` (text). |
 | `query --text "<phrase>"` | full-text search (`--place library,project,repository`; every row carries `place=<p>`, `--source repo` reads the field-repository copy in the project index) over `.pas`/`.dfm`/`.sql` constants AND COMMENT PROSE: messages, DFM captions, SQL exception text, and `//` / `{ }` / `(* *)` / `///` comment text (`--any-order`, `--substring`, `--source pas\|dfm\|sql\|md` (md = Markdown text nodes: the `.md` files beside a project file), `--kind literal\|const\|resourcestring\|format\|comment\|doc\|dfm-prop\|sql-exception\|sql-joined\|name-ref`; a phrase must sit inside ONE string literal / comment -- a message built as `'a ' + 'b'` over several literals is not one phrase (search one piece, or `--any-order`) -- except SQL built over several `SQL.Add` lines or a `SQL.Text` / `CommandText` concatenation, which is also stored joined (`--kind sql-joined`, also under `--source sql`), `--near <QName> [--hops 1..3] [--hops-uses] [--near-boost]` to keep only hits in routines near a symbol, `--limit N`) |
 | `query --concept "<words>"` | ranked BM25 concept search over identifier words (camelCase split) + doc-comment prose, porter-stemmed; also finds fields by their screen caption (repository copy made by `index --project`) and lists where each field is shown, edited and used; each hit carries its place (text lines end in ` place=<p>`; JSON `place`, `tier`; searches the project index, the field-repository copy inside it and the library index; notes on stderr and in `places[]`) (`--place library,project,repository`, `--links N`, `--limit N`, `--kind k,...` also `repo-field` / `repo-table` / `dfm-caption`, `--json`); exit 0 hits / 1 none / 3 no concept table yet (run `index` once, no re-parse) |
-| `query find-callers --name X` | callers of a symbol (lists field write sites too, tagged `[read]` / `[write]`; `--context N`; `--resolved` for precise call-edge callers; a routine only assigned or passed there is a `[callback]` row, json `"edge": "address"`, 1.68). **Every `--resolved` row names the CALL SITE** (since 2026-09-23): text prints `(<full path>:<site line>)` (Q-RESOLVED-PATH, 1.42: it opens), JSON `line` is the same number, and the caller routine's declaration line is the separate key `caller_line` (omitted at unit level); JSON key order `caller_qname, file, confidence, target_qname, line, caller_line, mode, path, resolution` (`file` is the bare name; `path` the full path of the caller file, 1.42) (`resolution` = `exact` / `ambiguous` / `external` / `name-only`, derived, always last -- also on the name path, `find-callees`, `usages` and the `context` bundle (`caller_resolution` counts); trust `name-only` rows least). Before that, JSON `line` was the caller's DECLARATION line on every row except a callback. `--resolved` also reports routines **reached as a callback** -- handed somewhere by bare name, `@X`, or an event assignment -- marked `[callback]` rather than `[certain]`/`[ambiguous]`, because that is a reach, not a call. Without it a live predicate passed to e.g. `TDirectory.GetFiles` read as dead. **A PROPERTY or FIELD name works too (2026-09-16):** each bound access is a row tagged `[certain, read]` / `[certain, write]` (JSON `mode`) -- since resolver 1.8.0-alpha BARE reads count too: a member of a `with` target, a property of the enclosing class, `Self.X`, and -- since resolver 1.12.0-alpha (DEC-19) -- a bare FIELD read of the enclosing class or an ancestor (`if FConnected`, the receiver `tblFtrs` of `tblFtrs.Post`), unless a local/parameter/`with` member of the name shadows it; a property READ is also a resolved call to its getter and a WRITE to its setter, and a field that backs an accessor lists those accesses as its own uses. Indexes resolved before resolver 1.3.0-alpha answer 0 for properties until re-resolved (`index --all --resolve-only`). **An ENUM VALUE name works too (2026-09-23, resolver 1.6.0-alpha):** each bound read -- bare (`cmdDelta`) or qualified (`TCommandID.cmdDelta`) -- is a row tagged `[certain, read]` (JSON `mode`); a read the resolver could not bind with certainty (two visible candidates, or a same-named local/const in scope) is NOT listed. **Rows are per SITE, not per caller** (as for properties/fields): one routine reading the value three times yields THREE rows carrying the same `caller_qname`, so a consumer counting callers must dedupe on `caller_qname` (or `caller_qname`+`file`) rather than taking the row count. Indexes resolved before 1.6.0-alpha answer 0 for enum values until re-resolved (`index --all --resolve-only`). **Two known wrong-bind risks, both on BARE enum reads only, neither detectable from the row itself:** (1) a **`with` whose target the index cannot type** -- since resolver 1.8.0-alpha the `with` scope IS modelled: where the target types, a with member wins and the read binds to it, and a bare CALL under an untypable target (a library class, a form descending from `TForm`) binds nothing; only an enum read under such a target keeps its binding, and `enum-read-inside-with` reports the collisions it can prove (measured: 0 such bindings inside with bodies on ORM3 CLIENT -- the 178 counted at 1.6.0 were in `with`-bearing routines, outside the bodies); (2) a **`{$SCOPEDENUMS ON}`** unit -- measured **0** across all 33 project databases, but **NOT measured on the platform LIBRARY indexes**, where RTL/VCL scoped enums live; since X4 the extractor records the switch on each enum type (`symbols.directives = 'scopedenums'`) and the lint rule `enum-bare-read-scoped` reports every bare read bound to such a value, once the DB is re-parsed. In either place verify a bare-name binding against the declaration before trusting it. A QUALIFIED read (`TEnum.Value`, `Unit.Value`) is unaffected by both, because the source qualified the name itself. Numbers and method: the enum-value bullet in `CHANGELOG.md`, detail in `docs/MEASURED-enum-value-refs-2026-09-23.md`. **Bound WRITES are rows too (1.18.0-alpha, D31):** a bare write the resolver bound (`FFlag := True`, a local, a unit var) is a row tagged `[certain, write]` (JSON `mode` `write`); before D31 it was bound but reported by no arm. **A UNIT-QUALIFIED var or const works too (resolver 1.9.0-alpha, D22):** `uStyles.SkipRefresh` read or written through its unit is a row tagged `[certain, read]` / `[certain, write]` by its `member_accesses` mode (a const is always `read`); indexes resolved before 1.9.0-alpha answer 0 for these until re-resolved (`index --all --resolve-only`). **Known gap:** `Self.FField := X` is still reported as a `read` (`docs/INBOX-self-qualified-field-write-indexed-as-read.md`) |
+| `query find-callers --name X` | callers of a symbol (lists field write sites too, tagged `[read]` / `[write]`; `--context N`; `--resolved` for precise call-edge callers; a routine only assigned or passed there is a `[callback]` row, json `"edge": "address"`, 1.68). **Every `--resolved` row names the CALL SITE** (since 2026-09-23): text prints `(<full path>:<site line>)` (Q-RESOLVED-PATH, 1.42: it opens), JSON `line` is the same number, and the caller routine's declaration line is the separate key `caller_line` (omitted at unit level); JSON key order `caller_qname, file, confidence, target_qname, line, caller_line, mode, path, resolution` (`file` is the bare name; `path` the full path of the caller file, 1.42) (`resolution` = `exact` / `ambiguous` / `external` / `name-only`, derived, always last -- also on the name path, `find-callees`, `usages` and the `context` bundle (`caller_resolution` counts); trust `name-only` rows least). Before that, JSON `line` was the caller's DECLARATION line on every row except a callback. `--resolved` also reports routines **reached as a callback** -- handed somewhere by bare name, `@X`, or an event assignment -- marked `[callback]` rather than `[certain]`/`[ambiguous]`, because that is a reach, not a call. Without it a live predicate passed to e.g. `TDirectory.GetFiles` read as dead. **A PROPERTY or FIELD name works too (2026-09-16):** each bound access is a row tagged `[certain, read]` / `[certain, write]` (JSON `mode`) -- since resolver 1.8.0-alpha BARE reads count too: a member of a `with` target, a property of the enclosing class, `Self.X`, and -- since resolver 1.12.0-alpha (DEC-19) -- a bare FIELD read of the enclosing class or an ancestor (`if FConnected`, the receiver `tblFtrs` of `tblFtrs.Post`), unless a local/parameter/`with` member of the name shadows it; a property READ is also a resolved call to its getter and a WRITE to its setter, and a field that backs an accessor lists those accesses as its own uses. Indexes resolved before resolver 1.3.0-alpha answer 0 for properties until re-resolved (`index --all --resolve-only`). **An ENUM VALUE name works too (2026-09-23, resolver 1.6.0-alpha):** each bound read -- bare (`cmdDelta`) or qualified (`TCommandID.cmdDelta`) -- is a row tagged `[certain, read]` (JSON `mode`); a read the resolver could not bind with certainty (two visible candidates, or a same-named local/const in scope) is NOT listed. **Rows are per SITE, not per caller** (as for properties/fields): one routine reading the value three times yields THREE rows carrying the same `caller_qname`, so a consumer counting callers must dedupe on `caller_qname` (or `caller_qname`+`file`) rather than taking the row count. Indexes resolved before 1.6.0-alpha answer 0 for enum values until re-resolved (`index --all --resolve-only`). **Two known wrong-bind risks, both on BARE enum reads only, neither detectable from the row itself:** (1) a **`with` whose target the index cannot type** -- since resolver 1.8.0-alpha the `with` scope IS modelled: where the target types, a with member wins and the read binds to it, and a bare CALL under an untypable target (a library class, a form descending from `TForm`) binds nothing; only an enum read under such a target keeps its binding, and `enum-read-inside-with` reports the collisions it can prove (measured: 0 such bindings inside with bodies on a large client project -- the 178 counted at 1.6.0 were in `with`-bearing routines, outside the bodies); (2) a **`{$SCOPEDENUMS ON}`** unit -- measured **0** across all 33 project databases, but **NOT measured on the platform LIBRARY indexes**, where RTL/VCL scoped enums live; since X4 the extractor records the switch on each enum type (`symbols.directives = 'scopedenums'`) and the lint rule `enum-bare-read-scoped` reports every bare read bound to such a value, once the DB is re-parsed. In either place verify a bare-name binding against the declaration before trusting it. A QUALIFIED read (`TEnum.Value`, `Unit.Value`) is unaffected by both, because the source qualified the name itself. Numbers and method: the enum-value bullet in `CHANGELOG.md`, detail in `docs/MEASURED-enum-value-refs-2026-09-23.md`. **Bound WRITES are rows too (1.18.0-alpha, D31):** a bare write the resolver bound (`FFlag := True`, a local, a unit var) is a row tagged `[certain, write]` (JSON `mode` `write`); before D31 it was bound but reported by no arm. **A UNIT-QUALIFIED var or const works too (resolver 1.9.0-alpha, D22):** `uStyles.SkipRefresh` read or written through its unit is a row tagged `[certain, read]` / `[certain, write]` by its `member_accesses` mode (a const is always `read`); indexes resolved before 1.9.0-alpha answer 0 for these until re-resolved (`index --all --resolve-only`). **Known gap:** `Self.FField := X` is still reported as a `read` (`docs/INBOX-self-qualified-field-write-indexed-as-read.md`) |
 | `query regions` | Indexed symbols per `{$REGION}` id (DB-RAD regions of generated code): `--in <unit mask> --region <id> [--list]`; a body-fragment region names its enclosing routine (1.65) |
 | `query find-callers --name X --receiver-type <mask>` | Only the call sites whose receiver's static type matches; library-bound sites included (1.65) |
 | `repo adopt-regions` | Wraps generator-identical members of existing ORM units in hashed DB-RAD A- regions; `--include-edited`, `--json`, dry run unless `--apply` (1.65) |
@@ -817,7 +854,7 @@ define further codes.
 |------|--------------|
 | `rules` | list every lint rule (`--category`, `--json`; marks `fixable`; `fix_opt_in` is deprecated and always false -- every fix is on by default, `"autofix_off": [...]` in drag-lint-lint.json is the only brake; `--rules-dir <dir>` loads the external `.scm` pack from another folder -- `lint` takes it too; each rule shows its CWE/CERT/MISRA ids, `--json` adds a `compliance` object, `--standard cwe|cert|misra` lists only rules labelled under one standard; `lint` / `lint-all` take `--labels` to append the ids to text findings -- see `docs\wiki\compliance-labels.md`; `--target-compiler <ver\|auto>` (with `--project` for auto) answers for that target: each row carries `needs_compiler`, `compat_since`, `target_active`, the root `target_compiler`) |
 | `rules` (1.56 additions) | catalog now 482 rules (386 ON by default, 370 built-in + 112 external `.scm`, 132 fixable, 18 categories). New ids: `ambiguous-unit-reference`, `assignment-narrows` (needs `ref_types`), `abstract-method-not-overridden`, `handler-type-never-raised` (all ON); `noreturn-contract`, `lock-order-inversion` (`lint-all` only) (ON); `container-items-leak` (ON), `class-passed-as-interface` (OFF), `fresh-instance-as-argument` (OFF; now built-in, needs an index); security taint ids `taint-sql-injection`, `taint-command-injection`, `taint-path-traversal` plus `taint-deserialization`, `taint-html-output` (ON) and `taint-log` (OFF); `variant-in-loop` (OFF) |
-| `repo` | field repository: `init`, `info`, `import-fb`, `seed-fb`, `refresh-schema`, `backup`, `restore`, `migrate`, `check`, `paths`, `gen-const`, `check-const`, `read-dfm`, `reconcile`, `write-dfm`, `read-grid`, `write-grid`, `gen-memtable`, `gen-param-array`, `gen-orm`, `gen-orm-tests` (1.66), `update-orm`, `upgrade-orm-headers`, `gen-dataservice`, `alter-table`, `gen-handlers`, `gen-maxlen`, `renumber-regions`, `copy-grid`, `field-usage`, `fib-readers`, `gen-calc`, `gen-events`, `gen-wiki`, `describe`, `lookup-source`, `gen-lookup-layer`, `gen-fib-consumer`, `enum-candidates`, `enum-gen`, `regen-plan`, `regen-build`, `regen-verify` (`--repo <file>` / `--project`, `--replace`, `--dry-run`; `backup` / `restore` take `--format text\|sql\|zip` (text = the default diffable file, sql = DDL + one INSERT per row, zip = a consistent copy of the repository file); copy-grid (events of a grid view, its columns and their events to another view of the SAME form, or with `--event` ONE event; dry run unless `--apply`; `--list` shows the views): `--dfm <file.dfm>`, `--unit <file.pas>`, `--from <view>`, `--to <view>`, `--event <name>`, `--from-column <col>`, `--to-column <col>`, `--list`, `--select <id file>` (needs the `# plan` line of its dry run), `--json`; field-usage `--fields "A,B,C" [--json] [--db <index> | --project <proj>]` (where the project index finds a field: dfm, grid, lookup, code); gen-wiki `(--repo <file> | --project <file>) --output <dir> [--per-field] [--table <T,...>] [--db <project db>] [--dry-run] [--json]` (one Markdown page per repository table, one anchored section per field; `--per-field` = one page per field, the table page becomes an index; a second run with no change writes nothing, a stale page is listed, never deleted); paths (read-only: the relation paths UP from one table to another, each with its default alias and the choosing rule; ambiguous = several paths, none picked): `--from <table>`, `--to <table>`, `--depth <n>` (default 3), `--stats` (reachable / ambiguous pairs at depth 1..n), `--json`; seed-fb / refresh-schema: `--ddl <file.sql>` instead of `--connection`, `--select <id file>` (a change set; `--apply` writes it); read-dfm (a form's persistent fields into the repository, dry run unless `--apply`): `--dfm <file.dfm>[;...]` or (1.67) `--project-dfms --db <project index>` (1.71: with `--db` a lookup on a memory table is stored with the tables or SQL, unit and routine that fill it, repository schema 12) (every DFM of the project index; datasets with no table go to a dataset home `@<Form>.<Dataset>`, schema 9), `--dataset <Name>`, `--direction dfm-to-repo`, `--select <id file>`, `--json` (with `--dataset` also the field lists); write-dfm (the repository into a form: persistent fields and their declarations, dry run unless `--apply`): `--dfm <file.dfm>[;...]`, `--dataset <Name>`, `--names <FIELD,...>\|all`, `--direction repo-to-dfm`, `--select <id file>` (needs the `# plan` line of its dry run), `--json`; gen-const: `--unit`, `--output`, `--table`, `--datamodule <Name>` (a pre-filled data module + .dfm); check-const: `--unit-file <file.pas>`; gen-param-array needs no repository: `--in <unit.pas>` or `--project <X.dproj> --all`, `--dfm`, `--only`, `--query`, `--table`, `--step-size`, `--progress-form`, `--plan` / `--apply` (compile gate: `--no-backup`, `--platform`, `--rsvars`, `--build-timeout`), `--prepare-queries`, `--json`; gen-orm / update-orm / upgrade-orm-headers / gen-dataservice: `--code-dir`, `--server-dir`, `--client-dir`, `--table`, `--save-form legacy\|current` (default legacy = the ORM3 form), dry-run diff unless `--apply`, `--no-backup`, update-orm `--overwrite-edited <id,...\|all>` (overwrite hand-edited regions; else kept and REFUSED, 1.55); upgrade-orm-headers `--fix-callers --db <index>` (1.66, T5: also rewrites the calls of `AssignI` the index resolves onto a converted pair's `Tmc<T>` / `Imc<T>`, in any file; other receivers and untyped calls stay, a file that no longer matches the index is listed as stale); gen-orm / update-orm / gen-dataservice `--db <index>` / `--library-db <db>` (1.59: uses clauses from the index; update-orm removes a TableTools unit only on positive evidence and lists a clause with `{$IFDEF}` / comments as `uses ?-X` / `?+X` instead of rewriting it); alter-table: `--safe-path`, `--order`, `--hook`, `--backup-dir`, `--backup-name <name>`, `--verify full\|quick`; `backup` with `--connection` is a backup of the DATABASE (`--verify`, `--table`, `--backup-dir`, `--backup-name <name>`; `backup list`, `backup purge --keep <N>` dry run unless `--apply` with `--connection`), without it the text backup of the repository; gen-handlers: `--dfm`, `--dataset`; gen-maxlen / renumber-regions: `--code-dir`, `--table`, `--in <file.pas>[;...]`; all three dry run unless `--apply`; `gen-calc` writes a dataset's stored calc bodies into one volatile `OnCalcFields` region (dependency order, macros expanded, calc cycles refused; `gen-handlers` skips it); `gen-events` writes stored grid column event code into new hashed DLFR handlers and assigns the DFM event (table, banded and layout views; add only); `fib-readers` lists every routine that names a FIB$ table or generator, classed write / read / pipe / name / message (read-only); `read-grid` / `write-grid` also handle TcxGridDBBandedTableView (bands, Position.BandIndex / ColIndex / RowIndex) and TcxGridDBLayoutView (layout groups): these need schema 7, a band or group the form lacks is built from DL_GRID_CONTAINERS, write stays add-only; at schema 7 read-dfm / write-dfm also keep LOOKUP_DATASET, LOOKUP_CACHE and FIELD_PROPS of non-data fields; `gen-dataservice` adds the base units only when absent from the target folder, `--code-dir` and the index; gen-calc: `--dfm`, `--unit`, `--dataset`, `--select`, `--apply`, `--json`; gen-events: `--dfm`, `--unit`, `--to <view>`, `--table`, `--select`, `--apply`, `--json`; fib-readers: `--db` \| `--project`, `--all`, `--json`, `--output`; describe (1.62; read-only, the field repository's per-field attributes of one table, the reader contract of the FDGridProvider): `--table <T>`, `--form <F> --view <V>` (overlay the grid rows), `--kinds <list>` (default data,calc,lookup,unbound), `--json`; lookup-source (1.62; read-only, which dataset feeds each lookup field of a form): `--table <T>`, `--form <file.dfm>`, `--tables`, `--field <Dataset.Field>`, `--explain`, `--fail-on blocked\|ranked`, `--db <index>`, `--json`; gen-lookup-layer (1.62; dry run unless `--apply`): `--client-dir`, `--server-dir`, `--impl none\|orm3`, `--table <T,...>`, `--no-backup`, `--json`; write-grid `--columns <names\|*>` (1.62: differing properties of the chosen existing columns as unchecked changes, written only via `--select`; `--apply` alone still only adds); lookup-source `--server-unit <file>` (1.63: the ORM3 server cache unit whose region DL-LOOKUP-TABLES proves the server route per table; refused with `--tables`); gen-fib-consumer (1.63; the consumer of one FIB$ table, `const` = constant array + Find<Stem>Row, `dfm` = pre-filled data module + Locate<Stem>Row): `--table <DL_ or FIB$ table>`, `--mode const\|dfm`, `--unit <name>`, `--datamodule <name>`, `--output <file.pas>`; write-grid (1.63) also writes into an FDGridProvider TFDGPGridTableView (new columns are TFDGPGridColumn, the table from DescribeKey TABLE=, handler macros of unbound entries expanded in the provider dialect); repository schema 8 (1.63): `migrate` takes a schema-7 file to 8, `seed-fb` / `refresh-schema` capture the column / index / constraint facts, `check` has 9 schema-8 rules; `enum-candidates` (1.64; read-only: the columns, fields and properties that are really enums, scored from code, DFMs, the repository and the database; `--db <index>` (repeatable), `--project`, `--repo` (reads the ISENUM column), `--connection`, `--fields`, `--json`, `--output`), `enum-gen` (1.64; writes Delphi enums, record helpers and DUnitX round-trip tests from the candidates, ordinal = stored code; `--in <enum-candidates.json>`, `--legacy <file or folder>`, `--output <Unit.pas>`; docs\wiki\enum-gen.md) and `regen-plan` / `regen-build` / `regen-verify` (1.64 / 1.65, public since 1.67: plan a NEW Firebird database from the schema-8 repository, build it into a NEW local file, verify it; never replaces a live database -- `--for-swap` prints the owner's swap card; `--output`, `--plan-dir`, `--seed-dir`, `--select`, `--apply`, `--discard`, `--for-swap`, `--backup-manifest`, `--source`, `--target`; docs\wiki\repo-regen-db.md); `gen-events` / `read-grid` also take an FDGridProvider TFDGPGridTableView and `write-grid` writes a calculated field's column read-only (1.64); `reconcile` (1.69; per field x property every value the forms and grids state, with sources, votes, a status and a majority preselect; `--dfm` or `--project-dfms --db <project index>`, `--table <T,...>`, `--property <P,...>`, `--only-status <status,...>`, `--include-agree`, `--absent-votes`, `--json`; `--apply --select <picks file>` writes the picks into DL_FIELDS_INFO and DL_FIELD_PROVENANCE, schema 10; docs\wiki\repo-reconcile.md)) |
+| `repo` | field repository: `init`, `info`, `import-fb`, `seed-fb`, `refresh-schema`, `backup`, `restore`, `migrate`, `check`, `paths`, `gen-const`, `check-const`, `read-dfm`, `reconcile`, `write-dfm`, `read-grid`, `write-grid`, `gen-memtable`, `gen-param-array`, `gen-orm`, `gen-orm-tests` (1.66), `update-orm`, `upgrade-orm-headers`, `gen-dataservice`, `alter-table`, `gen-handlers`, `gen-maxlen`, `renumber-regions`, `copy-grid`, `field-usage`, `fib-readers`, `gen-calc`, `gen-events`, `gen-wiki`, `describe`, `lookup-source`, `gen-lookup-layer`, `gen-fib-consumer`, `enum-candidates`, `enum-gen`, `regen-plan`, `regen-build`, `regen-verify` (`--repo <file>` / `--project`, `--replace`, `--dry-run`; `backup` / `restore` take `--format text\|sql\|zip` (text = the default diffable file, sql = DDL + one INSERT per row, zip = a consistent copy of the repository file); copy-grid (events of a grid view, its columns and their events to another view of the SAME form, or with `--event` ONE event; dry run unless `--apply`; `--list` shows the views): `--dfm <file.dfm>`, `--unit <file.pas>`, `--from <view>`, `--to <view>`, `--event <name>`, `--from-column <col>`, `--to-column <col>`, `--list`, `--select <id file>` (needs the `# plan` line of its dry run), `--json`; field-usage `--fields "A,B,C" [--json] [--db <index> | --project <proj>]` (where the project index finds a field: dfm, grid, lookup, code); gen-wiki `(--repo <file> | --project <file>) --output <dir> [--per-field] [--table <T,...>] [--db <project db>] [--dry-run] [--json]` (one Markdown page per repository table, one anchored section per field; `--per-field` = one page per field, the table page becomes an index; a second run with no change writes nothing, a stale page is listed, never deleted); paths (read-only: the relation paths UP from one table to another, each with its default alias and the choosing rule; ambiguous = several paths, none picked): `--from <table>`, `--to <table>`, `--depth <n>` (default 3), `--stats` (reachable / ambiguous pairs at depth 1..n), `--json`; seed-fb / refresh-schema: `--ddl <file.sql>` instead of `--connection`, `--select <id file>` (a change set; `--apply` writes it); read-dfm (a form's persistent fields into the repository, dry run unless `--apply`): `--dfm <file.dfm>[;...]` or (1.67) `--project-dfms --db <project index>` (1.71: with `--db` a lookup on a memory table is stored with the tables or SQL, unit and routine that fill it, repository schema 12) (every DFM of the project index; datasets with no table go to a dataset home `@<Form>.<Dataset>`, schema 9), `--dataset <Name>`, `--direction dfm-to-repo`, `--select <id file>`, `--json` (with `--dataset` also the field lists); write-dfm (the repository into a form: persistent fields and their declarations, dry run unless `--apply`): `--dfm <file.dfm>[;...]`, `--dataset <Name>`, `--names <FIELD,...>\|all`, `--direction repo-to-dfm`, `--select <id file>` (needs the `# plan` line of its dry run), `--json`; gen-const: `--unit`, `--output`, `--table`, `--datamodule <Name>` (a pre-filled data module + .dfm); check-const: `--unit-file <file.pas>`; gen-param-array needs no repository: `--in <unit.pas>` or `--project <X.dproj> --all`, `--dfm`, `--only`, `--query`, `--table`, `--step-size`, `--progress-form`, `--plan` / `--apply` (compile gate: `--no-backup`, `--platform`, `--rsvars`, `--build-timeout`), `--prepare-queries`, `--json`; gen-orm / update-orm / upgrade-orm-headers / gen-dataservice: `--code-dir`, `--server-dir`, `--client-dir`, `--table`, `--save-form legacy\|current` (default legacy = the older form), dry-run diff unless `--apply`, `--no-backup`, update-orm `--overwrite-edited <id,...\|all>` (overwrite hand-edited regions; else kept and REFUSED, 1.55); upgrade-orm-headers `--fix-callers --db <index>` (1.66, T5: also rewrites the calls of `AssignI` the index resolves onto a converted pair's `Tmc<T>` / `Imc<T>`, in any file; other receivers and untyped calls stay, a file that no longer matches the index is listed as stale); gen-orm / update-orm / gen-dataservice `--db <index>` / `--library-db <db>` (1.59: uses clauses from the index; update-orm removes a TableTools unit only on positive evidence and lists a clause with `{$IFDEF}` / comments as `uses ?-X` / `?+X` instead of rewriting it); alter-table: `--safe-path`, `--order`, `--hook`, `--backup-dir`, `--backup-name <name>`, `--verify full\|quick`; `backup` with `--connection` is a backup of the DATABASE (`--verify`, `--table`, `--backup-dir`, `--backup-name <name>`; `backup list`, `backup purge --keep <N>` dry run unless `--apply` with `--connection`), without it the text backup of the repository; gen-handlers: `--dfm`, `--dataset`; gen-maxlen / renumber-regions: `--code-dir`, `--table`, `--in <file.pas>[;...]`; all three dry run unless `--apply`; `gen-calc` writes a dataset's stored calc bodies into one volatile `OnCalcFields` region (dependency order, macros expanded, calc cycles refused; `gen-handlers` skips it); `gen-events` writes stored grid column event code into new hashed DLFR handlers and assigns the DFM event (table, banded and layout views; add only); `fib-readers` lists every routine that names a FIB$ table or generator, classed write / read / pipe / name / message (read-only); `read-grid` / `write-grid` also handle TcxGridDBBandedTableView (bands, Position.BandIndex / ColIndex / RowIndex) and TcxGridDBLayoutView (layout groups): these need schema 7, a band or group the form lacks is built from DL_GRID_CONTAINERS, write stays add-only; at schema 7 read-dfm / write-dfm also keep LOOKUP_DATASET, LOOKUP_CACHE and FIELD_PROPS of non-data fields; `gen-dataservice` adds the base units only when absent from the target folder, `--code-dir` and the index; gen-calc: `--dfm`, `--unit`, `--dataset`, `--select`, `--apply`, `--json`; gen-events: `--dfm`, `--unit`, `--to <view>`, `--table`, `--select`, `--apply`, `--json`; fib-readers: `--db` \| `--project`, `--all`, `--json`, `--output`; describe (1.62; read-only, the field repository's per-field attributes of one table, the reader contract of the FDGridProvider): `--table <T>`, `--form <F> --view <V>` (overlay the grid rows), `--kinds <list>` (default data,calc,lookup,unbound), `--json`; lookup-source (1.62; read-only, which dataset feeds each lookup field of a form): `--table <T>`, `--form <file.dfm>`, `--tables`, `--field <Dataset.Field>`, `--explain`, `--fail-on blocked\|ranked`, `--db <index>`, `--json`; gen-lookup-layer (1.62; dry run unless `--apply`): `--client-dir`, `--server-dir`, `--impl none\|orm3`, `--table <T,...>`, `--no-backup`, `--json`; write-grid `--columns <names\|*>` (1.62: differing properties of the chosen existing columns as unchecked changes, written only via `--select`; `--apply` alone still only adds); lookup-source `--server-unit <file>` (1.63: the server cache unit whose region DL-LOOKUP-TABLES proves the server route per table; refused with `--tables`); gen-fib-consumer (1.63; the consumer of one FIB$ table, `const` = constant array + Find<Stem>Row, `dfm` = pre-filled data module + Locate<Stem>Row): `--table <DL_ or FIB$ table>`, `--mode const\|dfm`, `--unit <name>`, `--datamodule <name>`, `--output <file.pas>`; write-grid (1.63) also writes into an FDGridProvider TFDGPGridTableView (new columns are TFDGPGridColumn, the table from DescribeKey TABLE=, handler macros of unbound entries expanded in the provider dialect); repository schema 8 (1.63): `migrate` takes a schema-7 file to 8, `seed-fb` / `refresh-schema` capture the column / index / constraint facts, `check` has 9 schema-8 rules; `enum-candidates` (1.64; read-only: the columns, fields and properties that are really enums, scored from code, DFMs, the repository and the database; `--db <index>` (repeatable), `--project`, `--repo` (reads the ISENUM column), `--connection`, `--fields`, `--json`, `--output`), `enum-gen` (1.64; writes Delphi enums, record helpers and DUnitX round-trip tests from the candidates, ordinal = stored code; `--in <enum-candidates.json>`, `--legacy <file or folder>`, `--output <Unit.pas>`; docs\wiki\enum-gen.md) and `regen-plan` / `regen-build` / `regen-verify` (1.64 / 1.65, public since 1.67: plan a NEW Firebird database from the schema-8 repository, build it into a NEW local file, verify it; never replaces a live database -- `--for-swap` prints the owner's swap card; `--output`, `--plan-dir`, `--seed-dir`, `--select`, `--apply`, `--discard`, `--for-swap`, `--backup-manifest`, `--source`, `--target`; docs\wiki\repo-regen-db.md); `gen-events` / `read-grid` also take an FDGridProvider TFDGPGridTableView and `write-grid` writes a calculated field's column read-only (1.64); `reconcile` (1.69; per field x property every value the forms and grids state, with sources, votes, a status and a majority preselect; `--dfm` or `--project-dfms --db <project index>`, `--table <T,...>`, `--property <P,...>`, `--only-status <status,...>`, `--include-agree`, `--absent-votes`, `--json`; `--apply --select <picks file>` writes the picks into DL_FIELDS_INFO and DL_FIELD_PROVENANCE, schema 10; docs\wiki\repo-reconcile.md)) |
 | `settings` | per-project settings: `list`, `get`, `set`, `unset` (`--project <.dproj>` / `--db` / `--in`, `--local` = this machine only, `--json`) |
 | `lint <path>` | lint a file/dir -- a dir reports the union of `lint <file>` over every scanned .pas/.inc/.dpr, built-in checkers included (`--rule`, `--disable`, `--fix`, `--output <file>` for `--json` / `--format sarif`; see 4b). Conditionals are resolved the way the indexer resolves them, so code inside a branch the compiler never sees is NOT reported; `--no-preprocess` lints the raw bytes instead. Add `--db <index>` to enable the store-backed checks and this file's project rules (incl. the ON opt-in `discarded-effect-free-result`; the OFF opt-in project rules need `--rule`) -- without it type resolution and exception ancestry degrade conservatively. `--library-db <lib.sqlite>` overrides the manifest-resolved library index (the cross-store hop that lets a project class reach `TCustomForm`); absent, it resolves as before |
 | `lint <f> --db <db> --project-rules` | adds per-file `doc-drift`/`missing-doc`; off by default (per-decl cost can exceed the IDE's 8s budget) |
@@ -1492,9 +1529,9 @@ expanded (families included) for a tool that would rather read JSON than this ta
 
 ## 3. MCP mode (structured tools)
 
-Start the server (one per index):
+Start the server (one per project; an MCP client does this from its config):
 ```
-drag-lint serve --db C:\path\to\project\drag-lint.sqlite
+drag-lint serve --db C:\path\to\_D-RAG\MyApp.sqlite
 ```
 Register it with Claude Code / VS Code / Cursor instead of editing their config by hand:
 `drag-lint mcp-config --all [--db <index>] [--dry-run]` (merged, backed up, idempotent; see the
@@ -1553,7 +1590,7 @@ of the CLI -- exactly **28 tools**:
 | `index_status` | is the index up to date, and the command that repairs it; same JSON as `info --json` |
 | `reindex` | incremental reindex of one project; writes the index, never a source file |
 
-> **Bounded and checked.** The seven tools above run the verb itself, so the answer is the verb's own
+> **Bounded and checked.** The seven newest tools (`find_unit` to `reindex`) run the verb itself, so the answer is the verb's own
 > document. An array holds at most `limit` rows (default 100, at most 500) and about 100,000 characters; a
 > note in the second text item counts the rows left out. A missing, unknown or wrongly typed argument is
 > refused with `-32602`. Use these tools or the command line; do not open the `.sqlite` file. Which verb has
@@ -1573,24 +1610,16 @@ Example MCP client config (Claude Desktop / Cursor style):
   "mcpServers": {
     "drag-lint": {
       "command": "C:\\tools\\drag-lint\\drag-lint.exe",
-      "args": ["serve", "--db", "C:\\path\\to\\project\\drag-lint.sqlite"]
+      "args": ["serve", "--db", "C:\\path\\to\\_D-RAG\\MyApp.sqlite"]
     }
   }
 }
 ```
 
-> **Token note:** MCP keeps all tool schemas resident in the model's context.
-> The CLI does not. For heavy/automated use, the CLI is cheaper; use MCP when you
-> want structured tool-calling ergonomics.
-
----
-
-## 4. Why it saves tokens
-
-`drag-lint bench-context` measures a context bundle vs reading the source files.
-On a real Delphi project (ORM3, 20 symbols): **~556 vs ~33,762 tokens (~60x)**.
-A single "where is X / what calls Y / what's the signature" query is a few
-hundred tokens versus tens of thousands to read the relevant 2,000-line units.
+> **MCP first, command line for the rest.** Use the tools when the server is registered (they
+> take the same arguments as the verbs and answer with the same JSON); run `drag-lint <verb>`
+> for a verb with no tool. A tool schema stays resident in the model's context, so a script
+> that runs thousands of queries is cheaper on the command line.
 
 ---
 
@@ -1621,11 +1650,11 @@ per-rule "auto-fix" checkbox in the IDE is a save-time auto-apply preference, no
 the batch gate.)
 
 **Risky fixes.** Most fixes are behaviour-preserving (they rewrite redundant code
-to an equivalent). One rule ? `off-by-one-count` ? is behaviour-**changing**: it
+to an equivalent). One rule -- `off-by-one-count` -- is behaviour-**changing**: it
 assumes `for I := 0 to List.Count do` is a bug and rewrites the bound to
 `... - 1`. Its fix is still applied by `--fix`, but the `--json` output flags it
 `"risky": true` and the text preview prints a `[risky]` note. Review a risky fix
-before trusting it in a batch apply ? a deliberately-inclusive loop would break.
+before trusting it in a batch apply -- a deliberately-inclusive loop would break.
 
 ### Naming-convention autofixes (on by default since 1.37.0)
 
@@ -1663,8 +1692,8 @@ See the **v0.96 / v0.97** CHANGELOG entries for the full behaviour notes.
 
 ### A naming fix in a unit several projects compile (1.29.0)
 
-A unit can be a member of several project indexes (ORM3's `COMMON\BASICS.PAS`
-is in four). A naming fix there renames the symbol in EVERY owning project, or
+A unit can be a member of several project indexes (a shared `Basics.pas`
+can be in four). A naming fix there renames the symbol in EVERY owning project, or
 in none:
 
 - **Owners are found by FULL PATH** in every DB the manifest lists for the
@@ -1839,7 +1868,7 @@ either miss rules or fail a build on the wrong threshold:
 - **Re-index after big changes** (or use `--watch`); a stale index gives stale
   answers.
 - **Writing commands** (`rename`, `generate-docs`, `format`) modify your source
-  ? keep it under version control / back up first.
+  -- keep it under version control / back up first.
 - **Symbol-level "who calls THIS exact overload"** is matched by name and can
   be approximate for common/overloaded names; unit-level uses (`resolve-uses`,
   uses-clause data) are exact.
@@ -1953,7 +1982,7 @@ There is a companion **standalone VCL graph viewer** over the same index:
 An interactive symbol graph with drill-in, a left **Structure panel** (units ->
 interface/implementation -> types/consts/routines, initialization/finalization,
 uses / used-by), symbol search, and click-to-jump into a running RAD Studio (via
-a named pipe). Separate and even-more-experimental ? feedback welcome there too.
+a named pipe). Separate and even-more-experimental -- feedback welcome there too.
 
 ## 7. Report questions (charts)
 
@@ -1974,6 +2003,21 @@ A path or set across units, forms or processes -> the verb first. One member in 
 `find-callers` or Grep. Question ids, target forms, output and exit codes: `charts\README.md`
 ("For AI agents") and `charts\question-catalogue.md`.
 
+## Measurements
+
+The numbers behind "far fewer tokens". They are from 2026 measurements of one engine version
+and are not a promise for your project.
+
+* `drag-lint bench-context` measures a context bundle against reading the source files. On a real
+  Delphi project (20 symbols): **~556 vs ~33,762 tokens (~60x)**. A single "where is X / what calls
+  Y / what's the signature" query is a few hundred tokens against tens of thousands to read the
+  relevant 2,000-line units.
+* On the engine's own 25,198-line `DRagLint.CLI.pas`: **~338,500 tokens to read it whole, ~1,259 for
+  the context bundle, ~1,009 to read just the 76 lines that mattered.** A targeted read is cheaper
+  than the bundle and gives exact bytes for an edit; the whole-file read is what costs.
+
+---
+
 ## Rule history
 
 The always-loaded instruction files were trimmed on 2026-10-16 (owner ruling: keep every
@@ -1983,7 +2027,7 @@ only edit is non-ASCII punctuation mapped to ASCII (em dash -> `--`, middle dot 
 arrow -> `->`; in one placeholder menu path the top level reads `<Top>` instead of the plugin's name, so the docs-sync menu-path check does not read the example as a real caption). The live rules are now in: `~/.claude/CLAUDE.md` (drag-lint index, shell /
 approval), the workspace `CLAUDE.md` (shared Delphi context) and this repo's `CLAUDE.md`.
 
-### 2026-11-14 -- MCP first, post-edit lint, conservative usage numbers (lane CLAUDE-INT)
+### 2026-11-14 -- MCP first, post-edit lint, conservative usage numbers
 
 * **MCP first.** `.mcp.json` at the repo root registers the deployed `drag-lint serve --db
   src\cli\_D-RAG\drag-lint.sqlite` for Claude Code. `serve` opens every store read-only
@@ -2026,7 +2070,7 @@ For ANY Delphi/Pascal symbol lookup ("find X", "where is Y called/used", "what i
 - index manifest: named-DB config in `...\dll-win64\drag-lint.json` (`settings`+`indexes`). Build all: `drag-lint index --all --jobs 0`; preview: `... index --all --dry-run`; one section: `... index --all --only <Section>`. Consumers (query/lsp/serve/graph) auto-select DBs from the manifest + platform when no `--db` is given.
 - usage: `drag-lint query --name <Sym> --db <db>` | `... query find-callers --name <Sym> --db <db>` | `... find-unit --name <Sym> --in <file> --db <db>` (which unit declares `<Sym>` -> add to `uses`) | add `--json`. Do NOT repeat `--db` across projects -- see the authoritative-set rule above.
 - **Text / message / caption / string-constant search** (error messages, DFM captions, SQL exception text) is *also* an index job, **not Grep** -- `drag-lint query --text "<phrase>"` (default exact phrase; `--any-order`, `--substring`; `--source pas|dfm|sql`; `--limit N`). Hits are ranked before the limit cuts: a literal whose whole text is the query first, then string literals before comment/doc prose, then path/line; a Pascal-quoted query (`"'null'"`) is unquoted first (1.31.6, B-27). `--near <QName>` (with `--hops N`, default 2, max 3, call edges both ways; `--hops-uses` adds unit-uses edges; `--near-boost` keeps every row, nearest first) restricts hits to routines in that call-graph neighbourhood and prints `hop=N`; an unknown or ambiguous seed exits 2. _Status:_ **shipped v0.58.0-alpha** (FTS5 unicode61+trigram over `.pas`/`.dfm`/`.sql`). Caveat: SQL `CREATE EXCEPTION` messages are indexed only from `MS*.sql` files by default (migration-script convention; pass `--no-sql-ms` to index every `.sql`). Spec: `C:\Projects\Delphi-RAG-lint\docs\superpowers\specs\2026-06-23-text-constant-index-design.md`.
-- **Understand/modify a specific symbol -- context bundle, NOT whole files.** Before reading one or more large `.pas` files to work on a symbol, run `drag-lint context --task "modify <QualifiedName>" --db <db> --format markdown`. It returns doc + class surface (signatures) + the target's own body + capped callers -- measured **269x leaner** than reading `DRagLint.CLI.pas` (~1,259 vs ~338,500 tokens; `bench-context` on ORM3: ~556 vs ~33,762). The MCP `get_context_bundle` tool wraps the same engine; prefer the CLI (no resident tool-schema overhead).
+- **Understand/modify a specific symbol -- context bundle, NOT whole files.** Before reading one or more large `.pas` files to work on a symbol, run `drag-lint context --task "modify <QualifiedName>" --db <db> --format markdown`. It returns doc + class surface (signatures) + the target's own body + capped callers -- measured **269x leaner** than reading `DRagLint.CLI.pas` (~1,259 vs ~338,500 tokens; `bench-context` on a real project: ~556 vs ~33,762). The MCP `get_context_bundle` tool wraps the same engine; prefer the CLI (no resident tool-schema overhead).
 - **UNBOUNDED `Read` IS THE BIGGEST SINGLE TOKEN COST -- bigger than Grep.** Never `Read` a `.pas`/`.dfm` over ~2,000 lines without first knowing which lines you want. **Orient with the index, act with a targeted Read:** `outline --in X` (or `context --task`) gives the offsets; then `Read` with `offset`/`limit`. A targeted Read of the 76 lines that mattered above cost ~1,009 tokens -- *cheaper than the bundle* -- and gives the exact bytes `Edit` requires. The 300x saving is from not reading the file WHOLE, not from preferring one tool over the other. A whole-file Read of a large Delphi unit needs a stated reason in the same message, exactly like a Grep.
 - **Check the bundle contains what you asked for.** A `modify X` bundle with no `## Impl slice`, an empty class surface on a type, or zero callers on a symbol you know is called, is a DEFECT to report -- not a small answer. Measured 2026-09-15: a bare-name bundle resolved correctly, named the right symbol in its header, and silently omitted the body (fixed same day; guard `tests\autotest\run_context_bare_name_body.ps1`). Bare names resolve when UNAMBIGUOUS; an ambiguous one returns nothing on purpose -- qualify and re-ask. A `> **WARNING: STALE INDEX**` line and a `stale-anchor` chunk mean the unit changed since it was indexed and the recorded line no longer holds the symbol: no body is shown (before 2026-10-23 another routine's body was), so reindex and ask again (guard `tests\autotest\run_context_stale_anchor.ps1`).
   - **Surface switch (DFM component fields):** default is **lean** -- the auto-generated published `Name: TType;` component dump of a form class is stripped (methods/properties/events/non-published fields kept). Add `--full-surface` (MCP `full_surface:true`) **only** when the task is about the form's components / DFM / layout / event-wiring; keep it lean for logic/method edits. (Form worst case: lean ~2.2k vs full ~9.4k tokens.)
