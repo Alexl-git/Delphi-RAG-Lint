@@ -395,6 +395,7 @@
   "overflow-before-widening": {"type": "reliability"},
   "override-only-inherited": {"type": "maintainability"},
   "overwrite-before-read": {"type": "reliability"},
+  "owning-record-copied": {"type": "reliability"},
   "parallel-for-shared-write": {"type": "reliability"},
   "param-name-mismatch": {"type": "maintainability"},
   "param-name-prefix": {"type": "maintainability"},

@@ -40,6 +40,7 @@ uses
   , DRagLint.V210.ExceptionFlow
   , DRagLint.V210.KeyRules
   , DRagLint.V210.RecordBytes
+  , DRagLint.V210.OwningCopy
   ;
 
 type
@@ -73,6 +74,7 @@ begin
   Add(RULE_RECORD_KEY, CheckRecordKey, 'Dictionary with a record key and no comparer: strings and alignment holes are compared as bytes');
   Add(RULE_MUTABLE_KEY, CheckMutableKey, 'Dictionary key whose GetHashCode reads a field that can change after the key was added', False);
   Add(RULE_RAW_RECORD_WRITE, CheckRawRecordWrite, 'Record with alignment holes or pointers written to a file, stream or pipe as raw bytes');
+  Add(RULE_OWNING_COPY, CheckOwningCopy, 'Record that frees a resource is copied with := -- both copies free the same resource', False);
 end;
 
 class procedure TV210DataShapeRules.Catalog(const ADecls: TList<TV151RuleDecl>);
