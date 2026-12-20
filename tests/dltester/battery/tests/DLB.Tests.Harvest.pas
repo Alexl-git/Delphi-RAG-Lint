@@ -56,8 +56,12 @@ type
     /// <summary>A runner that only builds and runs a .dpr and prints no check lines counts its exit code as ONE check: the last bare PASS / FAIL line.</summary>
     [Test] procedure ExitContractVerdict;
     /// <summary>Run writes the exit-code label for a script with no Check literal and a log with only a verdict; a script with real labels does not get it.</summary>
-    [Test] procedure RunUsesExitContract;  end;
-
+    [Test] procedure RunUsesExitContract;
+    /// <summary>A label with two blanks INSIDE it (run_v156_TSN T-A5: `<file>:0:0  [repo/caption]  <text>`) is not cut at the first double blank: the printed line credits the static label, no runtime-only prefix label appears.</summary>
+    [Test] procedure MergeDoubleBlankInsideLabel;
+    /// <summary>An ok-line-only runner whose labels start with a variable (run_v156_VCS1: Check "$pTool index ...", `  ok    git index ...`) is credited per tool; a FAIL line with a detail too.</summary>
+    [Test] procedure MergeOkLinesLeadingTemplate;
+  end;
   /// <summary>Auto-matcher: tokens, twin targets read from a unit, one-to-one assignment.</summary>
   [TestFixture]
   [Category('battery')]
@@ -73,6 +77,8 @@ type
     [Test] procedure BelowThresholdUnmatched;
     /// <summary>A provider case literal equal to the label matches the provider test.</summary>
     [Test] procedure ProviderCaseExact;
+    /// <summary>Provider cases given as string CONSTANTS (TC4Registry.Add('Test', [ID_A, ...]) and recorder adds by constant, the shape of every TC4 twin) are read through the constant's value: each label matches the provider test, the registry's test-name argument is not a case.</summary>
+    [Test] procedure ProviderCaseConstants;
   end;
 
 implementation
@@ -84,6 +90,28 @@ uses
   DLB.Parity;
 
 const
+  UNIT_CONST =
+    'type'#13#10 +
+    '  [TestFixture]'#13#10 +
+    '  TDLGateTest = class'#13#10 +
+    '  public'#13#10 +
+    '    [SetupFixture] procedure SetupFixture;'#13#10 +
+    '    [Test]'#13#10 +
+    '    [TestCaseProvider(''DLTC4Checks'')]'#13#10 +
+    '    procedure T1GateCheck(const pId: string);'#13#10 +
+    '  end;'#13#10 +
+    'implementation'#13#10 +
+    'const'#13#10 +
+    '  ID_S1 = ''S1 ControlChannelEnabledFor names ''''lint --fix'''''';'#13#10 +
+    '  ID_P1B = ''P1b shutdown stops it: exit 1 (rolled back), not killed'';'#13#10 +
+    '  ID_G1B = ''G1b shutdown stops it: exit 1 (rolled back), not killed'';'#13#10 +
+    'procedure TDLGateTest.SetupFixture;'#13#10 +
+    'begin'#13#10 +
+    '  FRec.Add(ID_S1, True, '''');'#13#10 +
+    '  FRec.Add(ID_P1B, True, '''');'#13#10 +
+    'end;'#13#10 +
+    'initialization'#13#10 +
+    '  TC4Registry.Add(''T1GateCheck'', [ID_S1, ID_P1B, ID_G1B]);'#13#10;
   UNIT_TEXT =
     'type'#13#10 +
     '  [TestFixture]'#13#10 +
@@ -325,8 +353,32 @@ begin
     TDirectory.Delete(D, True);
   end;
 end;
-{ TMatcherTests }
+procedure THarvestTests.MergeDoubleBlankInsideLabel;
+begin
+  var St: TArray<string>:= TDLBHarvest.StaticLabels('Check ''T-A5 text line: <file>:0:0  [repo/caption]  <text> -> C.N place=repository'' ($ok) "d"');
+  var L: TArray<TDLPLabel>:= TDLBHarvest.Merge(St,
+    TDLBHarvest.RuntimeLabels('  PASS  T-A5 text line: <file>:0:0  [repo/caption]  <text> -> C.N place=repository'#13#10 +
+      '  FAIL  T-A5 text line: <file>:0:0  [repo/caption]  <text> -> C.N place=repository  (got x | y)'#13#10), True);
+  Assert.AreEqual(1, Integer(Length(L)), 'no runtime-only prefix label: ' + L[High(L)].Text);
+  Assert.AreEqual('static+runtime', L[0].Source);
+  Assert.AreEqual(2, L[0].Multiplicity, 'both printed lines credited');
+end;
 
+procedure THarvestTests.MergeOkLinesLeadingTemplate;
+begin
+  var St: TArray<string>:= TDLBHarvest.StaticLabels('function Check([string]$pName, [bool]$pOk) { }'#13#10 +
+    'Check "$pTool index of the working copy" ($ix.Code -eq 0) "exit $($ix.Code)"'#13#10 +
+    'Check "hg a revset naming two changesets: exit 2, not the first one" ($r.Code -eq 2)'#13#10);
+  var L: TArray<TDLPLabel>:= TDLBHarvest.Merge(St,
+    TDLBHarvest.RuntimeLabels('-- git --'#13#10'  ok    git index of the working copy'#13#10'-- hg --'#13#10 +
+      '  FAIL  hg index of the working copy  exit 1'#13#10'  ok    hg a revset naming two changesets: exit 2, not the first one'#13#10), True);
+  Assert.AreEqual(2, Integer(Length(L)), 'labels: ' + L[High(L)].Text);
+  Assert.AreEqual(2, L[0].Multiplicity, 'git and hg');
+  Assert.AreEqual('SEED-FAIL', L[0].Flags);
+  Assert.AreEqual('', L[1].Flags);
+end;
+
+{ TMatcherTests }
 procedure TMatcherTests.TokensSplitCamelCase;
 begin
   var T: TArray<string>:= TDLBMatcher.Tokens('PreviewHasCalledFrom: the JSON_action');
@@ -372,6 +424,19 @@ begin
   var M: TArray<TDLBMatch>:= TDLBMatcher.MatchOneToOne(['the stray was not even OPENED'], TDLBMatcher.Targets(UNIT_TEXT), Un);
   Assert.AreEqual(1, Integer(Length(M)), 'matched: ' + string.Join('|', Un));
   Assert.AreEqual('TDLProvTest.Check', M[0].FixtureTest);
+end;
+
+procedure TMatcherTests.ProviderCaseConstants;
+begin
+  var Un: TArray<string>;
+  var Labels: TArray<string>:= ['S1 ControlChannelEnabledFor names ''lint --fix''',
+    'P1b shutdown stops it: exit 1 (rolled back), not killed', 'G1b shutdown stops it: exit 1 (rolled back), not killed'];
+  var M: TArray<TDLBMatch>:= TDLBMatcher.MatchOneToOne(Labels, TDLBMatcher.Targets(UNIT_CONST), Un);
+  Assert.AreEqual(Integer(Length(Labels)), Integer(Length(M)), 'unmatched: ' + string.Join('|', Un));
+  for var X: TDLBMatch in M do
+    Assert.AreEqual('TDLGateTest.T1GateCheck', X.FixtureTest, X.LabelText);
+  for var T: TDLBTarget in TDLBMatcher.Targets(UNIT_CONST) do
+    Assert.AreNotEqual('T1GateCheck', T.CaseLabel, 'the registry test-name argument is not a case');
 end;
 
 initialization
