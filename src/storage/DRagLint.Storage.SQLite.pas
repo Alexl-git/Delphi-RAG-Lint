@@ -19751,9 +19751,10 @@ begin
   try
     Q.Connection:= FConn;
     { One line only (a multi-line ref is not an identifier under a cursor); the narrowest span
-      wins so `A.B` never answers the receiver for the member. idx_refs_file narrows first. }
+      wins so `A.B` never answers the receiver for the member, and of a call's two refs (the call,
+      its member access) the bound one. idx_refs_file narrows first. }
     Q.SQL.Text:= 'SELECT * FROM refs WHERE file_id = :fid AND start_line = :ln AND end_line = :ln'
-               + ' AND start_col <= :c AND end_col > :c ORDER BY end_col - start_col, id LIMIT 1';
+               + ' AND start_col <= :c AND end_col > :c ORDER BY end_col - start_col, symbol_id IS NULL, id LIMIT 1';
     Q.ParamByName('fid').AsLargeInt:= AFileId;
     Q.ParamByName('ln' ).AsInteger := ALine;
     Q.ParamByName('c'  ).AsInteger := ACol;
@@ -19774,6 +19775,8 @@ begin
     if (ExtF <> nil) and not ExtF.IsNull then Result.ExternalTarget:= ExtF.AsString;
     var XkF: TField:= Q.FindField('external_kind');
     if (XkF <> nil) and not XkF.IsNull then Result.ExternalKind:= XkF.AsString;
+    var RtyF: TField:= Q.FindField('receiver_type_text');
+    if (RtyF <> nil) and not RtyF.IsNull then Result.ReceiverTypeText:= RtyF.AsString;
   finally
     Q.Free;
   end; // try
