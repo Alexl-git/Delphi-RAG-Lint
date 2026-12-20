@@ -1,0 +1,7 @@
+# autotest__run_csv_driver_tests	static+runtime labels; seed log: (none)
+control: SUMMARY fail=1 is rejected	static+runtime	1	
+control: SUMMARY below the floor is rejected	static+runtime	1	
+control: SUMMARY at the floor is accepted	static+runtime	1	
+build CsvDriverTests Win64	static+runtime	1	
+CsvDriverTests.exe exists	static	1	SKIP-ARM not printed in the seed run
+CsvDriverTests (at least <*> checks, 0 failed)	static+runtime	1	

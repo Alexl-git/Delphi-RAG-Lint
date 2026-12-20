@@ -1557,3 +1557,11 @@ autotest__run_v156_BKZ	a8fb771ff	PASS	PASS	exe
 autotest__run_v156_UIP	a8fb771ff	PASS	PASS	exe
 autotest__run_v155_XTABLE	1d3ee2c75	PASS	PASS	exe
 autotest__run_v162_GRIDPROP	1d3ee2c75	PASS	PASS	exe
+autotest__run_bare_call_in_exprif_refs	324c667ef	PASS	PASS	exe
+autotest__run_convert_apply_multiblock	324c667ef	PASS	PASS	exe
+autotest__run_convert_apply_tail_unit	324c667ef	PASS	PASS	exe
+autotest__run_csv_driver_tests	324c667ef	PASS	PASS	exe
+autotest__run_fieldrepo_fbconn	324c667ef	PASS	PASS	exe
+autotest__run_fieldrepo_regen_plan	324c667ef	PASS	PASS	exe
+autotest__run_fieldrepo_textbackup	324c667ef	PASS	PASS	exe
+autotest__run_nodb_error_on_stderr	324c667ef	PASS	PASS	exe

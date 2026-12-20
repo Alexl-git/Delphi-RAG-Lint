@@ -1,0 +1,83 @@
+autotest__run_bare_call_in_exprif_refs	index exits 0	TT2a2BareCallInExprifRefsTest.IndexExitsZero	exe	check-for-check
+autotest__run_bare_call_in_exprif_refs	refs were read for the fixture	TT2a2BareCallInExprifRefsTest.RefsWereRead	exe	check-for-check
+autotest__run_bare_call_in_exprif_refs	<*> has exactly one ref, kind call	TT2a2BareCallInExprifRefsTest.ControlIsOneCall	exe	check-for-check
+autotest__run_bare_call_in_exprif_refs	<*> has exactly one ref, kind call	TT2a2BareCallInExprifRefsTest.BranchIsOneCall	exe	check-for-check
+autotest__run_bare_call_in_exprif_refs	<*> is read, not a call site	TT2a2BareCallInExprifRefsTest.SiblingIsReadNotCall	exe	check-for-check
+autotest__run_bare_call_in_exprif_refs	Obj.DotThen in an exprIf branch is a call (3 sites)	TT2a2BareCallInExprifRefsTest.DotThenIsThreeCalls	exe	check-for-check
+autotest__run_bare_call_in_exprif_refs	find-callers resolves <*>	TT2a2BareCallInExprifRefsTest.FindCallersResolves	exe	check-for-check
+autotest__run_convert_apply_multiblock	V the fixture index was built	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	M1 two-block book dry run exits 0	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	M2 no "not found in" line anywhere	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	M3 both blocks' instances are converted (2 instance(s) converted)	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	B1 bad block-2 link exits 1	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	B2 exactly two rule errors, both on line 5 (the bad link), none on line 4	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	B3 the FromPath error names Down	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	B4 the ToPath error names Down	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	W1 bad #when path in an applied mapping exits 1	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	W2 exactly one rule error, on the mapping line 2, naming NoKind	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	O1 book with an unapplied mapping exits 0	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	O2 no "not found in" line for the unapplied mapping	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	S1 default: the bogus link in block 10 (no instance) fails -> exit 1	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	S2 the bogus link on line 11 fails on both sides	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	S3 (C13 d) unresolved types on line 12 REFUSE the unit as an index gap, naming both, before any rule error	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	S4 nothing is listed as not validated	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	S5 json: ok=false, no blocks_not_validated key, the line-11 errors carried	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	S6 --validate-all-blocks is an unknown option (exit 3)	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	T1 bare header + bogus link: exit 1, the link fails on line 2	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	T2 (C13 d) qualified type that does not exist: REFUSED naming it and its #convert line 1	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	P1 exit 1 with exactly four errors	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	P2 line 2 (valid in C/D only) fails twice against block line 4 (TSrcA -> TDstB)	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	P3 line 3 (valid in A/B only) fails twice against block line 7 (TSrcC -> TDstD)	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	C1 shared-type book dry run ok (json ok=true)	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	C2 classes_built = 3 (TSrcA, TSrcE, TDstB once) across validation AND plan	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	C3 both instances converted	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	I1 json dry run: exit 0, ok=true, refused=false, no R6 text	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	I2 json: inherited[] reports btn1 (TSrcA) declared in MyForm, unconverted	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	I3a (C9) default: Classes no --db knows is KEPT with unit-rule-unverified	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	I3 --apply --no-reconcile-uses: exit 0, no REFUSED line; the #unuse Classes ran (Classes gone from InhForm.pas)	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	I4 InhForm.dfm is byte-identical (the inherited block is not touched)	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	I6 control: a rule-validation failure is ok=false with refused=false (a [bool]) and reason ''	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	I7 control: text mode keeps "ERROR: conversion rules failed validation:" and prints no REFUSED line	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	I8 control: a successful run has refused=false (a [bool]) and reason ''	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	I9 control: an unreadable rules file is an ERROR (exit 2), never a refusal	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	G1 a stale unit behind a block no instance uses WARNS on a dry run, naming LibG.pas	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	G2 a unit-rules-only --apply is REFUSED over that stale type (exit 1, Plain.pas untouched)	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	F0 control: freshly indexed, no freshness warning	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	F1 dry run warns that block 2's unit is stale	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	F2 --apply refuses (exit 1, freshness guard) on block 2's stale unit	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	F3 the refused --apply wrote nothing	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_multiblock	F4 block 1's fresh unit is not reported	TDLT2c4MultiblockTest.MultiblockCheck	exe	check-for-check
+autotest__run_convert_apply_tail_unit	V the fixture index was built	TDLT2c4TailUnitTest.TailUnitCheck	exe	check-for-check
+autotest__run_convert_apply_tail_unit	D1 dry run: exit 0, LibNew AND Extra planned as adds	TDLT2c4TailUnitTest.TailUnitCheck	exe	check-for-check
+autotest__run_convert_apply_tail_unit	D2 dry run wrote nothing	TDLT2c4TailUnitTest.TailUnitCheck	exe	check-for-check
+autotest__run_convert_apply_tail_unit	B1 --apply: exit 0	TDLT2c4TailUnitTest.TailUnitCheck	exe	check-for-check
+autotest__run_convert_apply_tail_unit	B2 bytes: the interface uses holds LibNew and Extra, not LibOld	TDLT2c4TailUnitTest.TailUnitCheck	exe	check-for-check
+autotest__run_convert_apply_tail_unit	B3 bytes: Extra appears once	TDLT2c4TailUnitTest.TailUnitCheck	exe	check-for-check
+autotest__run_convert_apply_tail_unit	C1 CONTROL no tail unit in the rule: LibNew lands, Extra does not	TDLT2c4TailUnitTest.TailUnitCheck	exe	check-for-check
+autotest__run_convert_apply_tail_unit	C2 CONTROL a rule that converts nothing here adds no tail (Extra2 absent), the matching rule's Extra lands	TDLT2c4TailUnitTest.TailUnitCheck	exe	check-for-check
+autotest__run_convert_apply_tail_unit	C3 a tail unit named twice (case differs) is added once	TDLT2c4TailUnitTest.TailUnitCheck	exe	check-for-check
+autotest__run_csv_driver_tests	control: SUMMARY fail=1 is rejected	TDLT210c4CsvDriverTestsTest.ControlFailIsRejected	exe	check-for-check
+autotest__run_csv_driver_tests	control: SUMMARY below the floor is rejected	TDLT210c4CsvDriverTestsTest.ControlBelowFloorIsRejected	exe	check-for-check
+autotest__run_csv_driver_tests	control: SUMMARY at the floor is accepted	TDLT210c4CsvDriverTestsTest.ControlAtFloorIsAccepted	exe	check-for-check
+autotest__run_csv_driver_tests	build CsvDriverTests Win64	TDLT210c4CsvDriverTestsTest.T210c4CsvDriverCheck	exe	check-for-check
+autotest__run_csv_driver_tests	CsvDriverTests.exe exists	TDLT210c4CsvDriverTestsTest.T210c4CsvDriverCheck	exe	check-for-check
+autotest__run_csv_driver_tests	CsvDriverTests (at least <*> checks, 0 failed)	TDLT210c4CsvDriverTestsTest.T210c4CsvDriverCheck	exe	check-for-check
+autotest__run_nodb_error_on_stderr	<*> finished	TDLT210c4NodbErrorOnStderrTest.Finished	exe	check-for-check
+autotest__run_nodb_error_on_stderr	P <*> exit 2 and the refusal is printed somewhere	TDLT210c4NodbErrorOnStderrTest.ExitTwoAndRefusalPrinted	exe	check-for-check
+autotest__run_nodb_error_on_stderr	S <*> refusal is on stderr	TDLT210c4NodbErrorOnStderrTest.RefusalOnStderr	exe	check-for-check
+autotest__run_nodb_error_on_stderr	O <*> stdout has no ERROR line	TDLT210c4NodbErrorOnStderrTest.StdoutHasNoErrorLine	exe	check-for-check
+autotest__run_fieldrepo_fbconn	the test runner builds (gated dcc)	TDLT4e2FieldrepoFbconnTest.T4e2FieldrepoFbconnCheck	exe	check-for-check
+autotest__run_fieldrepo_fbconn	the test exe exists	TDLT4e2FieldrepoFbconnTest.T4e2FieldrepoFbconnCheck	exe	check-for-check
+autotest__run_fieldrepo_fbconn	the live part is not skipped although Firebird 4 is here	TDLT4e2FieldrepoFbconnTest.T4e2FieldrepoFbconnCheck	exe	check-for-check
+autotest__run_fieldrepo_fbconn	a SUMMARY line (the runner did not crash)	TDLT4e2FieldrepoFbconnTest.T4e2FieldrepoFbconnCheck	exe	check-for-check
+autotest__run_fieldrepo_fbconn	exit 0 and fail=0	TDLT4e2FieldrepoFbconnTest.T4e2FieldrepoFbconnCheck	exe	check-for-check
+autotest__run_fieldrepo_regen_plan	the test runner builds (gated dcc)	TDLT4e1FieldrepoRegenPlanTest.TT4e1FieldrepoRegenPlanCheck	exe	check-for-check
+autotest__run_fieldrepo_regen_plan	the test exe exists	TDLT4e1FieldrepoRegenPlanTest.TT4e1FieldrepoRegenPlanCheck	exe	check-for-check
+autotest__run_fieldrepo_regen_plan	no unexpected SKIP line	TDLT4e1FieldrepoRegenPlanTest.TT4e1FieldrepoRegenPlanCheck	exe	check-for-check
+autotest__run_fieldrepo_regen_plan	a summary line (the runner did not crash)	TDLT4e1FieldrepoRegenPlanTest.TT4e1FieldrepoRegenPlanCheck	exe	check-for-check
+autotest__run_fieldrepo_regen_plan	exit 0 and fail=0	TDLT4e1FieldrepoRegenPlanTest.TT4e1FieldrepoRegenPlanCheck	exe	check-for-check
+autotest__run_fieldrepo_textbackup	the test runner builds (gated dcc)	TDLT4e1FieldrepoTextbackupTest.TT4e1FieldrepoTextbackupCheck	exe	check-for-check
+autotest__run_fieldrepo_textbackup	the test exe exists	TDLT4e1FieldrepoTextbackupTest.TT4e1FieldrepoTextbackupCheck	exe	check-for-check
+autotest__run_fieldrepo_textbackup	no unexpected SKIP line	TDLT4e1FieldrepoTextbackupTest.TT4e1FieldrepoTextbackupCheck	exe	check-for-check
+autotest__run_fieldrepo_textbackup	a summary line (the runner did not crash)	TDLT4e1FieldrepoTextbackupTest.TT4e1FieldrepoTextbackupCheck	exe	check-for-check
+autotest__run_fieldrepo_textbackup	exit 0 and fail=0	TDLT4e1FieldrepoTextbackupTest.TT4e1FieldrepoTextbackupCheck	exe	check-for-check

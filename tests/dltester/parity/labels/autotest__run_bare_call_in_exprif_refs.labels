@@ -1,0 +1,7 @@
+# autotest__run_bare_call_in_exprif_refs	static+runtime labels; seed log: (none)
+index exits 0	static+runtime	1	
+refs were read for the fixture	static+runtime	1	
+<*> has exactly one ref, kind call	static+runtime	19	
+<*> is read, not a call site	static+runtime	5	
+Obj.DotThen in an exprIf branch is a call (3 sites)	static+runtime	1	
+find-callers resolves <*>	static+runtime	3	

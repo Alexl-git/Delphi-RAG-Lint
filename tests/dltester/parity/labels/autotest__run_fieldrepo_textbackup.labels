@@ -1,0 +1,6 @@
+# autotest__run_fieldrepo_textbackup	static+runtime labels; seed log: (none)
+the test runner builds (gated dcc)	static+runtime	1	
+the test exe exists	static+runtime	1	
+no unexpected SKIP line	static+runtime	1	
+a summary line (the runner did not crash)	static+runtime	1	
+exit 0 and fail=0	static+runtime	1	
