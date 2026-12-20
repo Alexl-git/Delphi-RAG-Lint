@@ -1,0 +1,184 @@
+# autotest__run_menu_tree_tests	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV15\scratch\logs\tests__autotest__run_menu_tree_tests.ps1.log
+key: && and ...	runtime	1	
+key: trailing ...	runtime	1	
+key: plain	runtime	1	
+key: trim ) only at the end	runtime	1	
+key: quote chars and whitespace	runtime	1	
+path key	runtime	1	
+path key drops empty segments	runtime	1	
+ToPaths: two leaf lines	runtime	1	
+ToPaths line 1	runtime	1	
+ToPaths line 2	runtime	1	
+node key	runtime	1	
+graft: no way before the graft (positive control)	runtime	1	
+graft: a TMainMenu is not a graft target	runtime	1	
+graft: FindMenuItem is case-insensitive	runtime	1	
+graft: item path	runtime	1	
+graft: item click	runtime	1	
+graft: code submenu path	runtime	1	
+graft: design-time child unchanged	runtime	1	
+dfm api: fixture loaded	runtime	1	
+dfm api: BarSurfaces in .dfm order	runtime	1	
+dfm api: ItemByName barLists has a line	runtime	1	
+dfm api: LinksOf barLists (BeginGroup +)	runtime	1	
+dfm api: LinksOf backstage = Buttons	runtime	1	
+dfm api: LinksOf sub-item	runtime	1	
+dfm api: ItemByName class	runtime	1	
+dfm api: SurfacePrefixes of a sub-item	runtime	1	
+dfm api: ItemByName unknown = nil	runtime	1	
+dfm api: Bars[0] = the first TdxBar, derived	runtime	1	
+dfm api: Self.barLists by name, not derived	runtime	1	
+dfm api: MainMenuBar	runtime	1	
+dfm api: BarByCaption	runtime	1	
+dfm api: Bars[9] = nil	runtime	1	
+dfm api: code link appended	runtime	1	
+dfm api: code button way	runtime	1	
+dfm api: code sub-item inserted at 0	runtime	1	
+dfm api: code sub-item child way	runtime	1	
+root: one root for the two-branch if	runtime	1	
+root: caption	runtime	1	
+inline-var submenu is a child of the root	runtime	1	
+inline-var submenu kind	runtime	1	
+Format caption keeps the pattern	runtime	1	
+const-identifier caption evaluates	runtime	1	
+literal + literal caption evaluates	runtime	1	
+Insert(0, X) puts X first	runtime	1	
+separator helper: two separators	runtime	1	
+header helper (Enabled := False) gives a header	runtime	1	
+item helper: handler through the wrapper	runtime	1	
+--root: only the one builder (no external roots)	runtime	1	
+golden: row count	runtime	1	
+golden: row 1	runtime	1	
+golden: row 2	runtime	1	
+golden: row 3	runtime	1	
+golden: row 4	runtime	1	
+golden: row 5	runtime	1	
+golden: row 6	runtime	1	
+golden: row 7	runtime	1	
+golden: row 8	runtime	1	
+golden: row 9	runtime	1	
+golden: row 10	runtime	1	
+golden: row 11	runtime	1	
+golden: row 12	runtime	1	
+golden: row 13	runtime	1	
+golden: row 14	runtime	1	
+golden: row 15	runtime	1	
+golden: row 16	runtime	1	
+golden: row 17	runtime	1	
+golden: row 18	runtime	1	
+golden: row 19	runtime	1	
+golden: row 20	runtime	1	
+golden: row 21	runtime	1	
+golden: row 22	runtime	1	
+dynamic caption -> a note	runtime	1	
+unparented item -> a note, in no root	runtime	1	
+catalog: one header per case arm	runtime	1	
+DFM mnuTools children land under external-root TFixtureForm.mnuTools	runtime	1	
+two classes, same field names: four roots, none merged	runtime	1	
+TFirstMenu.FMenu holds only First Alpha	runtime	1	
+TSecondMenu.FMenu holds only Second Gamma	runtime	1	
+TFirstMenu.FPopup (Items.Add) holds only First Beta	runtime	1	
+TSecondMenu.FPopup (Items.Add) holds only Second Delta	runtime	1	
+unseeded: counts	runtime	1	
+unseeded: no drift	runtime	1	
+entry deleted: counts	runtime	1	
+entry deleted: skeleton	runtime	1	
+caption changed: counts	runtime	1	
+caption changed: renamed hint	runtime	1	
+parent changed: counts	runtime	1	
+parent changed: nowAt	runtime	1	
+exempt live caption: counts	runtime	1	
+stale-looking exemption (a submenu) -> one more note	runtime	1	
+a submenu caption is never unregistered: counts	runtime	1	
+registered submenu path: counts	runtime	1	
+family child registers an item: counts	runtime	1	
+dynamic node: counts	runtime	1	
+dynamic node: notes	runtime	1	
+dxbar: external roots (code links before the graft)	runtime	1	
+dxbar: with-receiver BeginGroup + Insert(0) order	runtime	1	
+dxbar: --with-dfm paths: row count	runtime	1	
+dxbar: --with-dfm paths: row 1	runtime	1	
+dxbar: --with-dfm paths: row 2	runtime	1	
+dxbar: --with-dfm paths: row 3	runtime	1	
+dxbar: --with-dfm paths: row 4	runtime	1	
+dxbar: --with-dfm paths: row 5	runtime	1	
+dxbar: --with-dfm paths: row 6	runtime	1	
+dxbar: --with-dfm paths: row 7	runtime	1	
+dxbar: --with-dfm paths: row 8	runtime	1	
+dxbar: --with-dfm paths: row 9	runtime	1	
+dxbar: --with-dfm paths: row 10	runtime	1	
+dxbar: --with-dfm paths: row 11	runtime	1	
+dxbar: --with-dfm paths: row 12	runtime	1	
+dxbar: --with-dfm paths: row 13	runtime	1	
+dxbar: --with-dfm paths: row 14	runtime	1	
+dxbar: --with-dfm paths: row 15	runtime	1	
+dxbar: --with-dfm paths: row 16	runtime	1	
+dxbar: --with-dfm paths: row 17	runtime	1	
+dxbar: --with-dfm paths: row 18	runtime	1	
+dxbar: --with-dfm paths: row 19	runtime	1	
+dxbar: --with-dfm paths: row 20	runtime	1	
+dxbar: --with-dfm paths: row 21	runtime	1	
+dxbar: --with-dfm paths: row 22	runtime	1	
+dxbar: --with-dfm paths: row 23	runtime	1	
+dxbar: --with-dfm paths: row 24	runtime	1	
+dxbar: --with-dfm paths: row 25	runtime	1	
+dxbar: --with-dfm paths: row 26	runtime	1	
+dxbar: --with-dfm paths: row 27	runtime	1	
+dxbar: --with-dfm paths: row 28	runtime	1	
+dxbar: --with-dfm paths: row 29	runtime	1	
+dxbar renamed helper: external roots (code links before the graft)	runtime	1	
+dxbar renamed helper: with-receiver BeginGroup + Insert(0) order	runtime	1	
+dxbar renamed helper: --with-dfm paths: row count	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 1	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 2	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 3	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 4	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 5	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 6	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 7	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 8	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 9	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 10	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 11	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 12	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 13	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 14	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 15	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 16	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 17	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 18	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 19	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 20	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 21	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 22	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 23	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 24	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 25	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 26	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 27	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 28	runtime	1	
+dxbar renamed helper: --with-dfm paths: row 29	runtime	1	
+renamed helper: row count	runtime	1	
+renamed helper: row 1	runtime	1	
+renamed helper: row 2	runtime	1	
+renamed helper: row 3	runtime	1	
+renamed helper: row 4	runtime	1	
+renamed helper: row 5	runtime	1	
+renamed helper: row 6	runtime	1	
+renamed helper: row 7	runtime	1	
+renamed helper: row 8	runtime	1	
+renamed helper: row 9	runtime	1	
+renamed helper: row 10	runtime	1	
+renamed helper: row 11	runtime	1	
+renamed helper: row 12	runtime	1	
+renamed helper: row 13	runtime	1	
+renamed helper: row 14	runtime	1	
+renamed helper: row 15	runtime	1	
+renamed helper: row 16	runtime	1	
+renamed helper: row 17	runtime	1	
+renamed helper: row 18	runtime	1	
+renamed helper: row 19	runtime	1	
+renamed helper: row 20	runtime	1	
+renamed helper: row 21	runtime	1	
+renamed helper: row 22	runtime	1	
+run_menu_tree_tests (menutree-tests: 182 passed, 0 failed)	runtime	1	

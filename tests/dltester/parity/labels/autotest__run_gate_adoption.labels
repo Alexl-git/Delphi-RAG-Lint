@@ -1,0 +1,19 @@
+# autotest__run_gate_adoption	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV15\scratch\logs\tests__autotest__run_gate_adoption.ps1.log
+N0 setup: the after-build parked	static+runtime	1	
+N1 shutdown stops it: exit 1 (rolled back), not killed	static+runtime	1	
+N2 the tree is byte-identical to before	static+runtime	1	
+N3 the parked build is gone	static+runtime	1	
+R0 setup: the after-build parked	static+runtime	1	
+R1 shutdown stops it: exit 1 (rolled back)	static+runtime	1	
+R2 the tree is byte-identical to before	static+runtime	1	
+U0 control: the unwith plan is a real plan (not an error)	static+runtime	1	
+U1 lint --fix --fix-rule with-statement prints the same plan, same exit	static+runtime	1	
+U2 --apply without --project exits 2 (the gate needs a project), like unwith	static+runtime	1	
+U3 nothing was written	static+runtime	1	
+G1 gated, clean project: exit 0, the method was extracted, a .BCK backup was made	static+runtime	1	
+G2 gated, project does not build: exit 1, REFUSED (dirty-baseline)	static+runtime	1	
+G3 nothing was written	static+runtime	1	
+G4 control: --no-compile-gate writes unbuilt (1.52 GATE2: the gate is the default)	static+runtime	1	
+E1 control: the enum is found and a helper is planned	static+runtime	1	
+E2 gated, project does not build: exit 1, REFUSED (dirty-baseline), nothing written	static+runtime	1	
+E3 control: --no-compile-gate writes the helper unbuilt (1.52 GATE2)	static+runtime	1	

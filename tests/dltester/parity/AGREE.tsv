@@ -1574,3 +1574,8 @@ autotest__run_v164_R0_repofacts	71b7aba51	PASS	PASS	exe
 autotest__run_v153_SETTINGS_LINT	2e385ec02	PASS	PASS	exe
 autotest__run_v163_X71_usages_modes	2e385ec02	PASS	PASS	exe
 autotest__run_v167_L1_SENTINEL	2e385ec02	PASS	PASS	exe
+autotest__run_gate_adoption	c331cf352	PASS	PASS	exe
+autotest__run_lintfix_compilegate	c331cf352	PASS	PASS	exe
+autotest__run_naming_fix_gate	c331cf352	PASS	PASS	exe
+autotest__run_menu_tree_tests	c331cf352	PASS	PASS	exe
+autotest__run_indexjob_tests	c331cf352	PASS	PASS	exe

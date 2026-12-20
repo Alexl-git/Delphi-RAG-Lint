@@ -173,7 +173,6 @@ tests/autotest/run_fieldrepo_seed.ps1	release	default: fast (7.6 s)	7.6
 tests/autotest/run_fieldrepo_textbackup.ps1	release	default: fast (15.6 s)	15.6
 tests/autotest/run_forin_site.ps1	release	default: fast (1.3 s)	1.3
 tests/autotest/run_forward_stub_pairing.ps1	release	default: fast (1.2 s)	1.2
-tests/autotest/run_gate_adoption.ps1	weekly	rule slow: 38.5 s >= 20 s	38.5
 tests/autotest/run_generated_output_current_guard.ps1	release	default: fast (13.6 s)	13.6
 tests/autotest/run_ghost_no_inplace_write.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_ghost_text_endpoint_guard.ps1	release	default: fast (14.3 s)	14.3
@@ -183,16 +182,12 @@ tests/autotest/run_hermetic_engine_guard.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_hover_callers_scope_guard.ps1	release	default: fast (1.4 s)	1.4
 tests/autotest/run_hover_signature_guard.ps1	release	default: fast (1.0 s)	1.0
 tests/autotest/run_index_db_diff_coverage_guard.ps1	release	default: fast (1.5 s)	1.5
-tests/autotest/run_indexjob_tests.ps1	release	default: fast (1.5 s)	1.5
 tests/autotest/run_library_platform_tokens.ps1	release	default: fast (6.0 s)	6.0
 tests/autotest/run_lint_dependent_project_not_recompiled.ps1	release	default: fast (4.4 s)	4.4
-tests/autotest/run_lintfix_compilegate.ps1	weekly	rule slow: 27.8 s >= 20 s	27.8
 tests/autotest/run_markerless_dproj_platform_guard.ps1	release	default: fast (0.9 s)	0.9
 tests/autotest/run_members.ps1	release	default: fast (1.1 s)	1.1
-tests/autotest/run_menu_tree_tests.ps1	weekly	rule slow: 20.0 s >= 20 s	20.0
 tests/autotest/run_migrate_ddl_raises.ps1	release	default: fast (7.2 s)	7.2
 tests/autotest/run_multi_project_rename.ps1	weekly	rule realdb: needs a real project or library DB	184.9
-tests/autotest/run_naming_fix_gate.ps1	weekly	rule slow: 37.8 s >= 20 s	37.8
 tests/autotest/run_naming_synth.ps1	release	default: fast (13.8 s)	13.8
 tests/autotest/run_nodb_error_on_stderr.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_pack_vcruntime_guard.ps1	release	default: fast (4.2 s)	4.2

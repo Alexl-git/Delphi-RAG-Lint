@@ -1,0 +1,12 @@
+# autotest__run_naming_fix_gate	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV15\scratch\logs\tests__autotest__run_naming_fix_gate.ps1.log
+g1 broken baseline + --project: exit 1	static+runtime	1	
+g1 REFUSED named	static+runtime	1	
+g1 bytes identical	static+runtime	1	
+g2 clean baseline: exit 0	static+runtime	1	
+g2 local renamed	static+runtime	1	
+g2 written project builds	static+runtime	1	
+c1 POSITIVE CONTROL: no --project writes the rename (exit 0)	static+runtime	1	
+c2 CONTROL: a non-naming fix with --project --no-compile-gate is ungated (writes)	static+runtime	1	
+g3 naming fix + --no-compile-gate stays gated: exit 1	static+runtime	1	
+g3 bytes identical	static+runtime	1	
+g3 note names the rename gate	static+runtime	1	

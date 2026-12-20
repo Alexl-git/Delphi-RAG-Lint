@@ -289,3 +289,234 @@ autotest__run_cyclefix_r2_multiclass_dcc	c2 the old wording is gone	TDLT4e7Cycle
 autotest__run_cyclefix_r2_multiclass_dcc	v1 planned by member hand-over (TComponent.FOwner does not refuse it)	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
 autotest__run_cyclefix_r2_multiclass_dcc	v2 FOwner is not on the interface	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
 autotest__run_cyclefix_r2_multiclass_dcc	z9 the library DB given is unchanged (size + mtime)	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_gate_adoption	N0 setup: the after-build parked	TDLT4e7GateAdoptionTest.TT4e7GateAdoptionCheck	exe	check-for-check
+autotest__run_gate_adoption	N1 shutdown stops it: exit 1 (rolled back), not killed	TDLT4e7GateAdoptionTest.TT4e7GateAdoptionCheck	exe	check-for-check
+autotest__run_gate_adoption	N2 the tree is byte-identical to before	TDLT4e7GateAdoptionTest.TT4e7GateAdoptionCheck	exe	check-for-check
+autotest__run_gate_adoption	N3 the parked build is gone	TDLT4e7GateAdoptionTest.TT4e7GateAdoptionCheck	exe	check-for-check
+autotest__run_gate_adoption	R0 setup: the after-build parked	TDLT4e7GateAdoptionTest.TT4e7GateAdoptionCheck	exe	check-for-check
+autotest__run_gate_adoption	R1 shutdown stops it: exit 1 (rolled back)	TDLT4e7GateAdoptionTest.TT4e7GateAdoptionCheck	exe	check-for-check
+autotest__run_gate_adoption	R2 the tree is byte-identical to before	TDLT4e7GateAdoptionTest.TT4e7GateAdoptionCheck	exe	check-for-check
+autotest__run_gate_adoption	U0 control: the unwith plan is a real plan (not an error)	TDLT4e7GateAdoptionTest.TT4e7GateAdoptionCheck	exe	check-for-check
+autotest__run_gate_adoption	U1 lint --fix --fix-rule with-statement prints the same plan, same exit	TDLT4e7GateAdoptionTest.TT4e7GateAdoptionCheck	exe	check-for-check
+autotest__run_gate_adoption	U2 --apply without --project exits 2 (the gate needs a project), like unwith	TDLT4e7GateAdoptionTest.TT4e7GateAdoptionCheck	exe	check-for-check
+autotest__run_gate_adoption	U3 nothing was written	TDLT4e7GateAdoptionTest.TT4e7GateAdoptionCheck	exe	check-for-check
+autotest__run_gate_adoption	G1 gated, clean project: exit 0, the method was extracted, a .BCK backup was made	TDLT4e7GateAdoptionTest.TT4e7GateAdoptionCheck	exe	check-for-check
+autotest__run_gate_adoption	G2 gated, project does not build: exit 1, REFUSED (dirty-baseline)	TDLT4e7GateAdoptionTest.TT4e7GateAdoptionCheck	exe	check-for-check
+autotest__run_gate_adoption	G3 nothing was written	TDLT4e7GateAdoptionTest.TT4e7GateAdoptionCheck	exe	check-for-check
+autotest__run_gate_adoption	G4 control: --no-compile-gate writes unbuilt (1.52 GATE2: the gate is the default)	TDLT4e7GateAdoptionTest.TT4e7GateAdoptionCheck	exe	check-for-check
+autotest__run_gate_adoption	E1 control: the enum is found and a helper is planned	TDLT4e7GateAdoptionTest.TT4e7GateAdoptionCheck	exe	check-for-check
+autotest__run_gate_adoption	E2 gated, project does not build: exit 1, REFUSED (dirty-baseline), nothing written	TDLT4e7GateAdoptionTest.TT4e7GateAdoptionCheck	exe	check-for-check
+autotest__run_gate_adoption	E3 control: --no-compile-gate writes the helper unbuilt (1.52 GATE2)	TDLT4e7GateAdoptionTest.TT4e7GateAdoptionCheck	exe	check-for-check
+autotest__run_lintfix_compilegate	a1 exit 1	TDLT4e7LintfixCompilegateTest.TT4e7LintfixCompilegateCheck	exe	check-for-check
+autotest__run_lintfix_compilegate	a2 REFUSED named	TDLT4e7LintfixCompilegateTest.TT4e7LintfixCompilegateCheck	exe	check-for-check
+autotest__run_lintfix_compilegate	a3 bytes identical	TDLT4e7LintfixCompilegateTest.TT4e7LintfixCompilegateCheck	exe	check-for-check
+autotest__run_lintfix_compilegate	d1 json exit 1	TDLT4e7LintfixCompilegateTest.TT4e7LintfixCompilegateCheck	exe	check-for-check
+autotest__run_lintfix_compilegate	d2 json bytes identical	TDLT4e7LintfixCompilegateTest.TT4e7LintfixCompilegateCheck	exe	check-for-check
+autotest__run_lintfix_compilegate	b1 exit 0	TDLT4e7LintfixCompilegateTest.TT4e7LintfixCompilegateCheck	exe	check-for-check
+autotest__run_lintfix_compilegate	b2 line 27 rewritten	TDLT4e7LintfixCompilegateTest.TT4e7LintfixCompilegateCheck	exe	check-for-check
+autotest__run_lintfix_compilegate	b3 line 35 untouched	TDLT4e7LintfixCompilegateTest.TT4e7LintfixCompilegateCheck	exe	check-for-check
+autotest__run_lintfix_compilegate	b4 written project builds	TDLT4e7LintfixCompilegateTest.TT4e7LintfixCompilegateCheck	exe	check-for-check
+autotest__run_lintfix_compilegate	c1 control exit 0	TDLT4e7LintfixCompilegateTest.TT4e7LintfixCompilegateCheck	exe	check-for-check
+autotest__run_lintfix_compilegate	c2 control wrote the breaking fix	TDLT4e7LintfixCompilegateTest.TT4e7LintfixCompilegateCheck	exe	check-for-check
+autotest__run_lintfix_compilegate	e1 no --project exit 2	TDLT4e7LintfixCompilegateTest.TT4e7LintfixCompilegateCheck	exe	check-for-check
+autotest__run_lintfix_compilegate	e2 no --fix exit 2	TDLT4e7LintfixCompilegateTest.TT4e7LintfixCompilegateCheck	exe	check-for-check
+autotest__run_lintfix_compilegate	e3 nothing written	TDLT4e7LintfixCompilegateTest.TT4e7LintfixCompilegateCheck	exe	check-for-check
+autotest__run_lintfix_compilegate	f <*> --compile-gate without --fix exit 2	TDLT4e7LintfixCompilegateTest.TT4e7LintfixCompilegateCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_lintfix_compilegate	f control: lint-all without the flag is not exit 2	TDLT4e7LintfixCompilegateTest.TT4e7LintfixCompilegateCheck	exe	check-for-check
+autotest__run_naming_fix_gate	g1 broken baseline + --project: exit 1	TDLT4e7NamingFixGateTest.TT4e7NamingFixGateCheck	exe	check-for-check
+autotest__run_naming_fix_gate	g1 REFUSED named	TDLT4e7NamingFixGateTest.TT4e7NamingFixGateCheck	exe	check-for-check
+autotest__run_naming_fix_gate	g1 bytes identical	TDLT4e7NamingFixGateTest.TT4e7NamingFixGateCheck	exe	check-for-check
+autotest__run_naming_fix_gate	g2 clean baseline: exit 0	TDLT4e7NamingFixGateTest.TT4e7NamingFixGateCheck	exe	check-for-check
+autotest__run_naming_fix_gate	g2 local renamed	TDLT4e7NamingFixGateTest.TT4e7NamingFixGateCheck	exe	check-for-check
+autotest__run_naming_fix_gate	g2 written project builds	TDLT4e7NamingFixGateTest.TT4e7NamingFixGateCheck	exe	check-for-check
+autotest__run_naming_fix_gate	c1 POSITIVE CONTROL: no --project writes the rename (exit 0)	TDLT4e7NamingFixGateTest.TT4e7NamingFixGateCheck	exe	check-for-check
+autotest__run_naming_fix_gate	c2 CONTROL: a non-naming fix with --project --no-compile-gate is ungated (writes)	TDLT4e7NamingFixGateTest.TT4e7NamingFixGateCheck	exe	check-for-check
+autotest__run_naming_fix_gate	g3 naming fix + --no-compile-gate stays gated: exit 1	TDLT4e7NamingFixGateTest.TT4e7NamingFixGateCheck	exe	check-for-check
+autotest__run_naming_fix_gate	g3 bytes identical	TDLT4e7NamingFixGateTest.TT4e7NamingFixGateCheck	exe	check-for-check
+autotest__run_naming_fix_gate	g3 note names the rename gate	TDLT4e7NamingFixGateTest.TT4e7NamingFixGateCheck	exe	check-for-check
+autotest__run_menu_tree_tests	key: && and ...	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	key: trailing ...	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	key: plain	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	key: trim ) only at the end	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	key: quote chars and whitespace	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	path key	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	path key drops empty segments	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	ToPaths: two leaf lines	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	ToPaths line 1	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	ToPaths line 2	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	node key	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	graft: no way before the graft (positive control)	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	graft: a TMainMenu is not a graft target	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	graft: FindMenuItem is case-insensitive	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	graft: item path	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	graft: item click	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	graft: code submenu path	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	graft: design-time child unchanged	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dfm api: fixture loaded	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dfm api: BarSurfaces in .dfm order	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dfm api: ItemByName barLists has a line	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dfm api: LinksOf barLists (BeginGroup +)	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dfm api: LinksOf backstage = Buttons	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dfm api: LinksOf sub-item	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dfm api: ItemByName class	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dfm api: SurfacePrefixes of a sub-item	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dfm api: ItemByName unknown = nil	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dfm api: Bars[0] = the first TdxBar, derived	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dfm api: Self.barLists by name, not derived	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dfm api: MainMenuBar	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dfm api: BarByCaption	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dfm api: Bars[9] = nil	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dfm api: code link appended	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dfm api: code button way	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dfm api: code sub-item inserted at 0	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dfm api: code sub-item child way	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	root: one root for the two-branch if	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	root: caption	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	inline-var submenu is a child of the root	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	inline-var submenu kind	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	Format caption keeps the pattern	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	const-identifier caption evaluates	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	literal + literal caption evaluates	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	Insert(0, X) puts X first	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	separator helper: two separators	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	header helper (Enabled := False) gives a header	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	item helper: handler through the wrapper	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	--root: only the one builder (no external roots)	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	golden: row count	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	golden: row 1	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	golden: row 2	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	golden: row 3	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	golden: row 4	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	golden: row 5	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	golden: row 6	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	golden: row 7	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	golden: row 8	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	golden: row 9	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	golden: row 10	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	golden: row 11	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	golden: row 12	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	golden: row 13	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	golden: row 14	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	golden: row 15	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	golden: row 16	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	golden: row 17	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	golden: row 18	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	golden: row 19	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	golden: row 20	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	golden: row 21	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	golden: row 22	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dynamic caption -> a note	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	unparented item -> a note, in no root	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	catalog: one header per case arm	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	DFM mnuTools children land under external-root TFixtureForm.mnuTools	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	two classes, same field names: four roots, none merged	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	TFirstMenu.FMenu holds only First Alpha	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	TSecondMenu.FMenu holds only Second Gamma	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	TFirstMenu.FPopup (Items.Add) holds only First Beta	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	TSecondMenu.FPopup (Items.Add) holds only Second Delta	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	unseeded: counts	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	unseeded: no drift	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	entry deleted: counts	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	entry deleted: skeleton	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	caption changed: counts	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	caption changed: renamed hint	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	parent changed: counts	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	parent changed: nowAt	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	exempt live caption: counts	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	stale-looking exemption (a submenu) -> one more note	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	a submenu caption is never unregistered: counts	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	registered submenu path: counts	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	family child registers an item: counts	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dynamic node: counts	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dynamic node: notes	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: external roots (code links before the graft)	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: with-receiver BeginGroup + Insert(0) order	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row count	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 1	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 2	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 3	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 4	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 5	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 6	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 7	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 8	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 9	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 10	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 11	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 12	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 13	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 14	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 15	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 16	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 17	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 18	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 19	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 20	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 21	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 22	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 23	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 24	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 25	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 26	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 27	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 28	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar: --with-dfm paths: row 29	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: external roots (code links before the graft)	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: with-receiver BeginGroup + Insert(0) order	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row count	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 1	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 2	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 3	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 4	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 5	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 6	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 7	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 8	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 9	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 10	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 11	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 12	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 13	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 14	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 15	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 16	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 17	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 18	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 19	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 20	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 21	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 22	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 23	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 24	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 25	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 26	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 27	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 28	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	dxbar renamed helper: --with-dfm paths: row 29	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	renamed helper: row count	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	renamed helper: row 1	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	renamed helper: row 2	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	renamed helper: row 3	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	renamed helper: row 4	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	renamed helper: row 5	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	renamed helper: row 6	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	renamed helper: row 7	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	renamed helper: row 8	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	renamed helper: row 9	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	renamed helper: row 10	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	renamed helper: row 11	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	renamed helper: row 12	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	renamed helper: row 13	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	renamed helper: row 14	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	renamed helper: row 15	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	renamed helper: row 16	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	renamed helper: row 17	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	renamed helper: row 18	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	renamed helper: row 19	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	renamed helper: row 20	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	renamed helper: row 21	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	renamed helper: row 22	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_menu_tree_tests	run_menu_tree_tests (menutree-tests: 182 passed, 0 failed)	TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_indexjob_tests	1d the db is passed explicitly	TDLT4e7IndexjobTestsTest.TT4e7IndexjobTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_indexjob_tests	1e the platform is passed when known	TDLT4e7IndexjobTestsTest.TT4e7IndexjobTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner
+autotest__run_indexjob_tests	run_indexjob_tests (50 passed, 0 failed)	TDLT4e7IndexjobTestsTest.TT4e7IndexjobTestsCheck	exe	harness line: the twin runs the same harness and checks the run verdict, as the runner

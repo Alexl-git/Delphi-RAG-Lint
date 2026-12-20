@@ -5,17 +5,17 @@ run_cyclefix_withself.ps1	DLT.T4e7.CyclefixWithself	13 DELETED 1.70 TESTCONVAK (
 run_dbresolver_probe.ps1	DLT.T4e7.DbresolverProbe	4
 run_diaglist_harness.ps1	DLT.T4e7.DiaglistHarness	113
 run_fresh_findings.ps1	DLT.T4e7.FreshFindings	9
-run_gate_adoption.ps1	DLT.T4e7.GateAdoption	18
+run_gate_adoption.ps1	DLT.T4e7.GateAdoption	18	DELETED 2.1 CONV15 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 18 of 18 twin cases, the runner dies at its first index)
 run_generate_test_stub_guard.ps1	DLT.T4e7.GenerateTestStubGuard	23
 run_ghost_text_endpoint_guard.ps1	DLT.T4e7.GhostTextEndpointGuard	27
 run_hover_signature_guard.ps1	DLT.T4e7.HoverSignatureGuard	12
-run_indexjob_tests.ps1	DLT.T4e7.IndexjobTests	4
+run_indexjob_tests.ps1	DLT.T4e7.IndexjobTests	4	DELETED 2.1 CONV15 (exe-mode AGREE PASS/PASS, same engine; RED: mutated SaveNotifier.pas fails the static check in runner and twin)
 run_lint_line_too_long.ps1	TWINNED	TDLT4e7LintLineTooLongTest DELETED 1.70 TESTCONVAZ (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 7 of 9)
 run_lint_tree_compile_shadow.ps1	DLT.T4e7.LintTreeCompileShadow	13	DELETED 1.70 TESTCONVBA (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 13)
-run_lintfix_compilegate.ps1	DLT.T4e7.LintfixCompilegate	18
+run_lintfix_compilegate.ps1	DLT.T4e7.LintfixCompilegate	18	DELETED 2.1 CONV15 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 18 of 18 twin cases, the runner dies at its first index)
 run_members.ps1	DLT.T4e7.Members	8
-run_menu_tree_tests.ps1	DLT.T4e7.MenuTreeTests	8
-run_naming_fix_gate.ps1	DLT.T4e7.NamingFixGate	11
+run_menu_tree_tests.ps1	DLT.T4e7.MenuTreeTests	8	DELETED 2.1 CONV15 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 8 of 8 twin cases, the runner dies at its first index)
+run_naming_fix_gate.ps1	DLT.T4e7.NamingFixGate	11	DELETED 2.1 CONV15 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 8 of 11 twin cases, the runner dies at its first index)
 run_naming_synth.ps1	DLT.T4e7.NamingSynth	6
 run_parser_norefs.ps1	DLT.T4e7.ParserNorefs	59	DELETED 1.70 TESTCONVBG (exe-mode AGREE PASS/PASS 59/59, same engine; one test per label; RED: stub engine fails 55 of 59)
 run_cyclefix_reindex_fail_scratch.ps1	TWINNED	DLT.T4e7.CyclefixReindexFailScratch	4 tests DELETED 1.70.1 TESTCONVAJ (exe-mode AGREE PASS/PASS, same engine; stub engine fails 3 of 4 twin tests, the runner fails 3 check lines before it stops; RED rows present)
