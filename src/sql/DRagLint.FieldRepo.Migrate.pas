@@ -189,7 +189,7 @@ begin
   pConn.ExecSQL('INSERT INTO ' + QuoteRepoIdent(pName) + ' (' + VList + ') SELECT ' + VList + ' FROM ' + VOldName + ' ORDER BY rowid');
   pConn.ExecSQL('DROP TABLE ' + VOldName);
   for VSql in VExtras do
-    pConn.ExecSQL(VSql);
+    pConn.ExecSQL(VSql);  // dl:ok taint-sql-injection@88fb -- REVIEWED 2026-12-20 LOOKUPCACHE: the CREATE INDEX / CREATE TRIGGER text sqlite_master of the same file holds, run again as it was; the command line gives only the file name
 end;
 
 function NewTables(pFrom: Integer): TArray<TRepoTable>;
@@ -243,7 +243,7 @@ begin
   for VTable in WidenedTables(pFrom) do
     for VCol in VTable.Columns do
       if FindTable(RepoTablesFor(pFrom), VTable.Name, VOld) and VOld.FindColumn(VCol.Name, VOldCol) then
-        Result := Result + Format('widen %s.%s %d to %d, ', [VTable.Name, VCol.Name, VOldCol.MaxLen, VCol.MaxLen]);
+        Result := Result + Format('widen %s.%s %d to %d, ', [VTable.Name, VCol.Name, VOldCol.MaxLen, VCol.MaxLen]);  // dl:ok concat-in-loop@6933 -- REVIEWED 2026-12-20 LOOKUPCACHE: one piece per widened column (one in schema 12)
   VTables := nil;
   for VTable in NewTables(pFrom) do
     VTables := VTables + [VTable.Name];

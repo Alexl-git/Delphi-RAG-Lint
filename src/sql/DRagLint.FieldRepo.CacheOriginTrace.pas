@@ -19,6 +19,7 @@ type
   /// <summary>Traces the origin of memory tables in one project index.</summary>
   /// <remarks>Holds one read-only connection; the trace never writes. Not thread-safe.</remarks>
   IFrCacheOriginTracer = interface
+    ['{5D119D09-97E3-476A-AD05-762DA020ACE3}']
     /// <summary>Where the rows of a dataset come from.</summary>
     /// <param name="pDfmFile">The DFM that declares the dataset.</param>
     /// <param name="pDataset">The component name.</param>
@@ -140,7 +141,7 @@ type
     Path: string;
   end;
 
-  TCacheOriginTracer = class(TInterfacedObject, IFrCacheOriginTracer)
+  TCacheOriginTracer = class(TInterfacedObject, IFrCacheOriginTracer)  // dl:ok high-response@3733 -- REVIEWED 2026-12-20 LOOKUPCACHE: one trace over one index; private to the unit, its response set is query helpers, text checks and one method per fact
   strict private
     FConn: TFDConnection;
     FWhyNot: string; // why there is no index; '' = FConn is open

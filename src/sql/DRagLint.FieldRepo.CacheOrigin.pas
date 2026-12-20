@@ -165,6 +165,14 @@ begin
 end;
 
 function LoadCacheOrigins(pRepo: TFDConnection; const pHome: string): TArray<TFrCacheOrigin>;
+const // the fields of SQL_LOAD
+  C_PATTERN = 0;
+  C_SOURCE_DATASET = 1;
+  C_SOURCE_TABLES = 2;
+  C_SOURCE_SQL = 3;
+  C_FILL_UNIT = 4;
+  C_FILL_ROUTINE = 5;
+  C_NOTE = 6;
 var
   VQuery: TFDQuery;
   VOrigin: TFrCacheOrigin;
@@ -178,13 +186,13 @@ begin
     VQuery.Open(SQL_LOAD, [pHome]);
     while not VQuery.Eof do
     begin
-      VOrigin.Pattern := VQuery.FieldByName(REPO_COL_PATTERN).AsString;
-      VOrigin.SourceDataset := VQuery.FieldByName(REPO_COL_SOURCE_DATASET).AsString;
-      VOrigin.SourceTables := VQuery.FieldByName(REPO_COL_SOURCE_TABLES).AsString;
-      VOrigin.SourceSql := VQuery.FieldByName(REPO_COL_SOURCE_SQL).AsString;
-      VOrigin.FillUnit := VQuery.FieldByName(REPO_COL_FILL_UNIT).AsString;
-      VOrigin.FillRoutine := VQuery.FieldByName(REPO_COL_FILL_ROUTINE).AsString;
-      VOrigin.Note := VQuery.FieldByName(REPO_COL_NOTE).AsString;
+      VOrigin.Pattern := VQuery.Fields[C_PATTERN].AsString;
+      VOrigin.SourceDataset := VQuery.Fields[C_SOURCE_DATASET].AsString;
+      VOrigin.SourceTables := VQuery.Fields[C_SOURCE_TABLES].AsString;
+      VOrigin.SourceSql := VQuery.Fields[C_SOURCE_SQL].AsString;
+      VOrigin.FillUnit := VQuery.Fields[C_FILL_UNIT].AsString;
+      VOrigin.FillRoutine := VQuery.Fields[C_FILL_ROUTINE].AsString;
+      VOrigin.Note := VQuery.Fields[C_NOTE].AsString;
       Result := Result + [VOrigin];
       VQuery.Next;
     end;
@@ -199,7 +207,7 @@ var
 begin
   pRepo.ExecSQL(SQL_DELETE, [pHome]);
   for VI := 0 to High(pOrigins) do
-    pRepo.ExecSQL(SQL_INSERT, [pHome, VI + 1, pOrigins[VI].Pattern, pOrigins[VI].SourceDataset, pOrigins[VI].SourceTables,
+    pRepo.ExecSQL(SQL_INSERT, [pHome, VI + 1, pOrigins[VI].Pattern, pOrigins[VI].SourceDataset, pOrigins[VI].SourceTables,  // dl:ok query-in-loop@b494 -- REVIEWED 2026-12-20 LOOKUPCACHE: one insert per place that fills one cache, a handful, in the transaction of the caller
       pOrigins[VI].SourceSql, pOrigins[VI].FillUnit, pOrigins[VI].FillRoutine, pOrigins[VI].Note],
       [ftWideString, ftInteger, ftWideString, ftWideString, ftWideMemo, ftWideMemo, ftWideString, ftWideString, ftWideMemo]);
 end;
