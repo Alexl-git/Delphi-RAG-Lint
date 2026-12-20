@@ -1,0 +1,17 @@
+# autotest__run_lintfix_compilegate	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV15\scratch\logs\tests__autotest__run_lintfix_compilegate.ps1.log
+a1 exit 1	static+runtime	1	
+a2 REFUSED named	static+runtime	1	
+a3 bytes identical	static+runtime	1	
+d1 json exit 1	static+runtime	1	
+d2 json bytes identical	static+runtime	1	
+b1 exit 0	static+runtime	1	
+b2 line 27 rewritten	static+runtime	1	
+b3 line 35 untouched	static+runtime	1	
+b4 written project builds	static+runtime	1	
+c1 control exit 0	static+runtime	1	
+c2 control wrote the breaking fix	static+runtime	1	
+e1 no --project exit 2	static+runtime	1	
+e2 no --fix exit 2	static+runtime	1	
+e3 nothing written	static+runtime	1	
+f <*> --compile-gate without --fix exit 2	static+runtime	3	
+f control: lint-all without the flag is not exit 2	static+runtime	1	

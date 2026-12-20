@@ -1,0 +1,4 @@
+# autotest__run_indexjob_tests	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV15\scratch\logs\tests__autotest__run_indexjob_tests.ps1.log
+1d the db is passed explicitly	runtime	1	
+1e the platform is passed when known	runtime	1	
+run_indexjob_tests (50 passed, 0 failed)	runtime	1	
