@@ -46,6 +46,7 @@ uses
   , DRagLint.V210.DuplicateKey
   , DRagLint.V210.EmptyMessage
   , DRagLint.V210.ArgumentName
+  , DRagLint.V210.NilCheckOther
   ;
 
 type
@@ -86,6 +87,7 @@ begin
   Add(RULE_DUPLICATE_DICT_KEY, CheckDuplicateKey, 'The same constant key is added to a dictionary twice: Add raises, AddOrSetValue loses a value', False);
   Add(RULE_EXCEPTION_EMPTY_MESSAGE, CheckEmptyMessage, 'Exception raised with an empty message');
   Add(RULE_ARGUMENT_UNKNOWN_PARAM, CheckArgumentName, 'Argument exception names a parameter the routine does not have', False);
+  Add(RULE_NIL_CHECK_OTHER, CheckNilCheckOther, 'Nil test after a lookup reads another variable than the one that was assigned', False);
 end;
 
 class procedure TV210BugShapeRules.Catalog(const ADecls: TList<TV151RuleDecl>);

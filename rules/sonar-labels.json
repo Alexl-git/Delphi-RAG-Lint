@@ -382,6 +382,7 @@
   "nested-with": {"type": "maintainability"},
   "network-client-without-timeout": {"type": "security", "owasp": ["A05:2021"]},
   "nil-check-after-dereference": {"type": "reliability"},
+  "nil-check-wrong-variable": {"type": "reliability"},
   "nil-comparison": {"type": "reliability"},
   "nil-returning-call-dereferenced": {"type": "reliability"},
   "nonminimal-bool": {"type": "reliability"},

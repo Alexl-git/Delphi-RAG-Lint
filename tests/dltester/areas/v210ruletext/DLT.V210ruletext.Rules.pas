@@ -26,6 +26,9 @@ type
     /// <summary>argument-exception-unknown-parameter: a parameter-shaped word that is nowhere in the routine is reported; a
     /// parameter, one of the enclosing routine, plain words and other exception classes are silent.</summary>
     [Test] procedure ArgumentExceptionUnknownParameter;
+    /// <summary>nil-check-wrong-variable: a test of another variable after a lookup is reported; the right variable, the
+    /// source of a cast and a tested variable that is used are silent.</summary>
+    [Test] procedure NilCheckWrongVariable;
   end;
 
 implementation
@@ -201,6 +204,42 @@ begin
     '  if pCount = 4 then raise EArgumentException.Create(''API and ASCII: Parameter missing, PDF, foo.AItem'');',
     '  if pCount = 5 then raise Exception.Create(''AItem'');',
     '  if pCount = 6 then raise EArgumentException.CreateRes(@SArgumentNil);',
+    'end;',
+    'end.']);
+end;
+
+// positive-control: nil-check-wrong-variable
+procedure TDLV210RuleTextTest.NilCheckWrongVariable;
+begin
+  TRuleTextFixture.Check('nil-check-wrong-variable', HIT, [
+    'unit uFx;',
+    'interface',
+    'implementation',
+    'procedure P(X, G: TObject; Q: TDataSet);',
+    'var',
+    '  F: TField;',
+    'begin',
+    '  F:= Q.FindField(''A'');',
+    '  if Assigned(G) then F.Clear;  // HIT',
+    '  F:= TField(FindComponent(''A''));',
+    '  if G <> nil then  // HIT',
+    '  begin',
+    '    F.Clear;',
+    '  end;',
+    '  var C:= X as TField;',
+    '  if Assigned(G) then C.Clear;  // HIT',
+    '  F:= Q.FindField(''A'');',
+    '  if Assigned(F) then F.Clear;',
+    '  F:= X as TField;',
+    '  if Assigned(X) then F.Clear;',
+    '  F:= Q.FindField(''A'');',
+    '  if Assigned(G) then F.Assign(G);',
+    '  F:= Q.FindField(''A'');',
+    '  if Assigned(G) and Assigned(F) then F.Clear;',
+    '  F:= Q.FindField(''A'');',
+    '  if Assigned(G) then Beep;',
+    '  F:= NewField;',
+    '  if Assigned(G) then F.Clear;',
     'end;',
     'end.']);
 end;
