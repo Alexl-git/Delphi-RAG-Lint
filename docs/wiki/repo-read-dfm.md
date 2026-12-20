@@ -14,7 +14,7 @@ never written. The direction is required, there is no default. The repository mu
 | FieldKind (or the old `Calculated` / `Lookup` properties) | `FIELD_KIND`, with `ISCALCULATED` / `ISLOOKUP` |
 | DisplayLabel, Visible, DisplayFormat, EditFormat, DisplayWidth, Alignment | the column of that name, only when the DFM states the property |
 | field class, Size | `FIELD_AS_TYPE`, `VAR_TYPE`, `STRING_SIZE`, for a NEW row only (the schema owns them afterwards) |
-| KeyFields, LookupDataSet, LookupKeyFields, LookupResultField | `SOURCEKEY`, `DESTTABLE` (the table of the lookup dataset, also in a data module of the same folder), `DESTKEY`, `DESTVALUE`, as columns (a SELECT alias is followed; a computed result is BLOCKED); a key that is not the primary key is a warning |
+| KeyFields, LookupDataSet, LookupKeyFields, LookupResultField | `SOURCEKEY`, `DESTTABLE` (the table of the lookup dataset, also in a data module of the same folder; of a memory table its dataset home, with what fills it, see [lookup caches](repo-lookup-caches.md)), `DESTKEY`, `DESTVALUE`, as columns (a SELECT alias is followed; a computed result is BLOCKED); a key that is not the primary key is a warning |
 | TAggregateField.Expression | `CALC_BODY` |
 | OnCalcFields | `CALC_BODY` of each calc / internal-calc field, see below |
 | OnGetText, OnSetText, OnValidate, OnChange | `ONGETTEXT_BODY`, `ONSETTEXT_BODY`, `ONVALIDATE_BODY`, `ONCHANGE_BODY` of the field row |
