@@ -23433,6 +23433,7 @@ begin
           end;
         ScanMark(37);  // dl:ok magic-literal@96e9, large-magic-number@96e9 -- REVIEWED 2026-11-09 PF2: profiler scan-slot id of the SCAN_NAMES table, not a quantity; REVIEWED 2026-12-15 v169 INT-ROLL7: SCAN_NAMES slot id, checked against the table
       except
+        on E: EIndexTooOld do raise; { every file would be skipped for it: say it once and report nothing }
         on E: Exception do Writeln(ErrOutput, Format('lint-all: skip %s (%s: %s)', [ExtractFileName(PasPath), E.ClassName, E.Message]));
       end; // try
       { Free cached tree for this file before moving to the next }

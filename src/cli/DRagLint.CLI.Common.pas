@@ -1313,7 +1313,7 @@ implementation
 uses
   Winapi.Windows, System.IOUtils, DRagLint.CLI.LibraryMarker, DRagLint.Core.Versions, System.NetEncoding,
   System.StrUtils, System.DateUtils, System.Diagnostics, System.SyncObjs, System.Math, Data.DB,
-  FireDAC.Stan.Async, FireDAC.DApt, DRagLint.Lint.RuleCache, DRagLint.Storage.SQLite, DRagLint.Storage.Schema,
+  FireDAC.Stan.Async, FireDAC.DApt, DRagLint.Lint.RuleCache, DRagLint.Storage.SQLite, DRagLint.Storage.Schema, DRagLint.Storage.IndexAge,
   DRagLint.Core.ControlChannel, DRagLint.Project.Resolver, DRagLint.Index.Freshness;
 
 const
@@ -1719,7 +1719,13 @@ begin
     the exe while `--version` said 1.18.0-alpha. }
   var PrevVer: string:= ResolverVersionOfFingerprint(Prev);
   var Engine : string:= 'drag-lint ' + DRAGLINT_VERSION;
-  if Prev = '' then
+  var StoredSchema, EngineSchema: Integer;
+  AStore.IsSchemaCurrent(StoredSchema, EngineSchema);
+  var Built: string:= AStore.GetMetaValue(INDEXER_FINGERPRINT_META_KEY);
+  { an index of an older VERSION needs the parse, so the cheap --resolve-only below would be the wrong advice }
+  if IsOlderIndex(StoredSchema, Built) then
+    Writeln(ErrOutput, 'drag-lint: note: ' + OlderIndexSentence(ADbPath, StoredSchema, Built, ScanType, OLDER_INDEX_ANSWERS))
+  else if Prev = '' then
     Writeln(ErrOutput, Format('  resolver: this index carries NO resolver stamp; this engine (%s) resolves with %s -- its edges will be re-derived on the next index run.', [Engine, Cur]))
   else if (PrevVer <> '') and (CompareDottedVersions(DRAGLINT_RESOLVER_VERSION, PrevVer) < 0) then
     Writeln(ErrOutput, Format('  resolver: edges were derived by a NEWER resolver (%s) than this engine''s (%s, resolver %s) -- reads are fine; ' +

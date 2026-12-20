@@ -606,7 +606,8 @@ uses
   , DRagLint.Query.ProjectNotes { 1.67 COND-DOC: get_symbol_doc lists every build's notes + the divergence line }
   , System.Math
   , System.Generics.Defaults
-  , DRagLint.Storage.IndexAge { EIndexTooOld }
+  , DRagLint.Storage.IndexAge { EIndexTooOld, the note on an index of an older version }
+  , DRagLint.Core.Versions { INDEXER_FINGERPRINT_META_KEY }
   , DRagLint.Storage.Schema { 150 SC: IsSchemaReadable, the read gate of OpenStore }  // dl:unit DRagLint.Storage.Schema accepted -- 150 SC: SCHEMA_READ_MIN (and SCHEMA_VERSION) are the read-compat bounds every read gate compares; they travel with the schema
   , DRagLint.Doc.Regions
   , DRagLint.Query.Implementors { get_implementors (interface report, 1.40) }
@@ -1364,7 +1365,11 @@ begin
     Exit;
   end;
   var Rep: TFreshnessReport:= ProbeIndexFreshness(AStore);
-  if Rep.Verdict = fvStale then Result:= FreshnessNote(Rep, ADbPath);
+  var StoredSchema, EngineSchema: Integer;
+  AStore.IsSchemaCurrent(StoredSchema, EngineSchema);
+  var Built: string:= AStore.GetMetaValue(INDEXER_FINGERPRINT_META_KEY);
+  if IsOlderIndex(StoredSchema, Built) then Result:= 'drag-lint: note: ' + OlderIndexSentence(ADbPath, StoredSchema, Built, AStore.GetMetaValue('scan_type'), OLDER_INDEX_ANSWERS)
+  else if Rep.Verdict = fvStale then Result:= FreshnessNote(Rep, ADbPath);
   FProbeDb  := ADbPath;
   FProbeTick:= NowTick;
   FProbeNote:= Result;

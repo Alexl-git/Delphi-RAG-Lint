@@ -41,15 +41,22 @@ procedure AttachIndexAgeGuard(pConn: TFDConnection; const pDbPath: string);
 /// <returns>False without a schema stamp: such a file is not old, it is no finished index.</returns>
 function IsOlderIndex(pSchema: Integer; const pFingerprint: string): Boolean;
 
-/// <summary>The sentence of EIndexTooOld.</summary>
+const
+  /// <summary>pEffect of OlderIndexSentence when a statement failed.</summary>
+  OLDER_INDEX_LACKS = 'lacks what this question needs';
+  /// <summary>pEffect of OlderIndexSentence when the verb goes on and answers.</summary>
+  OLDER_INDEX_ANSWERS = 'answers with what that version recorded';
+
+/// <summary>The sentence of EIndexTooOld, and the note a reader prints before an answer.</summary>
 /// <param name="pDbPath">The index file.</param>
 /// <param name="pSchema">The stored schema_version.</param>
 /// <param name="pFingerprint">The stored indexer fingerprint; may be ''.</param>
 /// <param name="pScanType">The stored scan type; '' in an index too old to have one.</param>
+/// <param name="pEffect">What follows from the age: OLDER_INDEX_LACKS or OLDER_INDEX_ANSWERS.</param>
 /// <returns>'this index was built by an older drag-lint (...) and lacks what this question needs; update it with: drag-lint
 /// index ...'. The command names the project file when it stands where the naming rule puts it
 /// (`X\App.dproj` for `X\_D-RAG\App.sqlite`), else a placeholder.</returns>
-function OlderIndexSentence(const pDbPath: string; pSchema: Integer; const pFingerprint, pScanType: string): string;
+function OlderIndexSentence(const pDbPath: string; pSchema: Integer; const pFingerprint, pScanType, pEffect: string): string;
 
 implementation
 
@@ -105,7 +112,7 @@ begin
   if not SameText(ExtractFileName(Folder), INDEX_FOLDER) or not FileExists(Result) then Result:= '';
 end;
 
-function OlderIndexSentence(const pDbPath: string; pSchema: Integer; const pFingerprint, pScanType: string): string;
+function OlderIndexSentence(const pDbPath: string; pSchema: Integer; const pFingerprint, pScanType, pEffect: string): string;
 const
   SCAN_PROJECT = 'project';
 begin
@@ -119,8 +126,8 @@ begin
     if SameText(pScanType, SCAN_PROJECT) or (ProjectFile <> '') then ForProject
     else if pScanType <> '' then ForLibrary
     else ForProject + ' (for a library index: ' + ForLibrary + ')';
-  Result:= Format('this index was built by an older drag-lint (%sschema v%d) and lacks what this question needs; update it with: %s',
-    [Version, pSchema, Command]);
+  Result:= Format('this index was built by an older drag-lint (%sschema v%d) and %s; update it with: %s',
+    [Version, pSchema, pEffect, Command]);
 end;
 
 constructor TIndexAgeGuard.Create(pConn: TFDConnection; const pDbPath: string);
@@ -151,7 +158,7 @@ begin
       var Schema: Integer:= StrToIntDef(Stamp(Conn, 'schema_version'), 0);
       var Fingerprint: string:= Stamp(Conn, INDEXER_FINGERPRINT_META_KEY);
       if IsOlderIndex(Schema, Fingerprint) then
-        pException:= EIndexTooOld.Create(OlderIndexSentence(FDbPath, Schema, Fingerprint, Stamp(Conn, 'scan_type')), pException.Message);
+        pException:= EIndexTooOld.Create(OlderIndexSentence(FDbPath, Schema, Fingerprint, Stamp(Conn, 'scan_type'), OLDER_INDEX_LACKS), pException.Message);
     except
       on Exception do { no readable stamps: the first error is the one to report }
     end;
