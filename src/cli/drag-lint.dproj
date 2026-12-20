@@ -446,6 +446,7 @@
         <DCCReference Include="..\lint\v210\DRagLint.V210.BugShape.Support.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.PCharCompare.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.OperandTwice.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.MinMaxConst.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.BugShapes.pas"/>
         <DCCReference Include="..\lint\v168\DRagLint.V168.SCA.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V168.SCA.pas"/>

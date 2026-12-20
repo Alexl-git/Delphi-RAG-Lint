@@ -350,6 +350,7 @@
   "method-pascalcase": {"type": "maintainability"},
   "method-too-long": {"type": "reliability"},
   "middle-man": {"type": "maintainability"},
+  "min-max-constant-result": {"type": "reliability"},
   "misleading-indentation": {"type": "reliability"},
   "mismatched-alloc-free": {"type": "reliability"},
   "missing-begin-end": {"type": "reliability"},

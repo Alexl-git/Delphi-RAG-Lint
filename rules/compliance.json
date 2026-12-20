@@ -350,6 +350,7 @@
   "method-pascalcase": {},
   "method-too-long": {"cwe": ["CWE-1120"], "weak": ["CWE-1120"]},
   "middle-man": {},
+  "min-max-constant-result": {"cwe": ["CWE-682"], "weak": ["CWE-682"]},
   "misleading-indentation": {"cwe": ["CWE-483"]},
   "mismatched-alloc-free": {"cwe": ["CWE-762"], "cert": ["MEM51-CPP"], "misra": ["MISRA-C-2012-R22.2"], "weak": ["MISRA-C-2012-R22.2"]},
   "missing-begin-end": {"cwe": ["CWE-483"]},

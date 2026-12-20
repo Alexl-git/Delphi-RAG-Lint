@@ -38,6 +38,7 @@ uses
   , DRagLint.V210.BugShape.Support
   , DRagLint.V210.PCharCompare
   , DRagLint.V210.OperandTwice
+  , DRagLint.V210.MinMaxConst
   ;
 
 type
@@ -68,6 +69,7 @@ procedure BuildRules;
 begin
   Add(RULE_PCHAR_ADDRESS_COMPARE, CheckPCharCompare, 'PChar(A) = PChar(B) compares addresses, not texts');
   Add(RULE_OPERAND_APPLIED_TWICE, CheckOperandTwice, 'The updated variable is added to itself again: Total:= Total + X + Total');
+  Add(RULE_MIN_MAX_CONSTANT, CheckMinMaxConst, 'Nested Min / Max with swapped bounds: the result is always the outer bound');
 end;
 
 class procedure TV210BugShapeRules.Catalog(const ADecls: TList<TV151RuleDecl>);
