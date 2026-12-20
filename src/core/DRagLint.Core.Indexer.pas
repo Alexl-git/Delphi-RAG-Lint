@@ -1198,7 +1198,7 @@ end;
 /// default code page), lexed by the same LexDirectives, and Line / Col are
 /// computed by the same rules (Line + 1; bytes since the last LF of the
 /// UTF-8 re-encoding). The lint table path rebuilds its scan from these rows
-/// and must give the scan's answer byte for byte (run_pp_directives.ps1).</remarks>
+/// and must give the scan's answer byte for byte (DLTester DLT.T4e5.PpDirectives).</remarks>
 function BuildPpDirectiveRows(const ASource: TBytes; const ARegions: TArray<TPPRegion>): TArray<TPpDirectiveRow>;
 var
   Enc   : TEncoding;
@@ -1578,7 +1578,7 @@ begin
   { v0.45: default filter preserves prior behaviour -- only MS*.SQL indexed. }
   FWalkFilter:= TWalkFilter.Create;
   FTestFailFileName:= GetEnvironmentVariable('DRAGLINT_INDEX_TEST_FAIL_FILE');
-  { 1.56 EXT-S: the store self-check of tests\autotest\run_v156_EXTS_schema.ps1 (never set in production) }
+  { 1.56 EXT-S: the store self-check of DLTester DLT.T4ds7.ExtsSchema (never set in production) }
   FStoreSelfCheck:= GetEnvironmentVariable(SELF_CHECK_ENV) = '1';
   if FStoreSelfCheck then
   begin
@@ -2118,7 +2118,7 @@ var
   Eta    : Double;
 begin
   { The stdout line is UNCHANGED and must stay so -- several suites regex it
-    (run_index_fingerprint_commit.ps1 among them), and breaking them to add a
+    (DLTester DLT.T2f1.IndexFingerprintCommit among them), and breaking them to add a
     counter would be a poor trade. The counter goes to stderr instead, where it
     reaches a human watching the run without entering any suite's captured
     stdout. }
@@ -3790,7 +3790,7 @@ begin
       // sites (DRagLint.CLI.pas, DRagLint.MCP.Server.pas): a stdout that
       // cannot be written is not a condition this loop can meaningfully
       // continue through.
-      // Guarded by tests\autotest\run_index_progress_flush.ps1.
+      // Guarded by DLTester DLT.T4cs2.IndexProgressFlush.
       Flush(Output);
     end; // try
   finally

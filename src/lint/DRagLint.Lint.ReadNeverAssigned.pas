@@ -1075,7 +1075,7 @@ var
       svUsedElsewhere: Result:= True;
       svUndecided:
         begin
-          NoteUndecidedSite(UPath, ASym.StartLine, READ_NEVER_ASSIGNED_RULE);
+          NoteUndecidedSite(UPath, ASym.StartLine, READ_NEVER_ASSIGNED_RULE, AShared.Blocker);
           Result:= True;
         end;
     end;

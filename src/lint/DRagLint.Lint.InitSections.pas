@@ -135,7 +135,9 @@ function CollectHeavyInitialization(const AStore: ISymbolStore; const ALibrarySt
 /// Not thread-safe. Counts a section's assignment and one in a routine of the unit the section
 /// calls. Silent on an interface-typed variable, a type not proven a class, a factory call (only `.Create` proves a new
 /// object), an owner argument, FreeOnTerminate, a variable handed to a container or a Register* call, and
-/// any text that frees it: the check is lexical, so a free in a comment also silences it.
+/// any text that frees it: the check is lexical, so a free in a comment also silences it. Also silent when the
+/// variable is an argument of a call whose resolved routine (project, or the library when ALibraryStore is given)
+/// frees that parameter; that routine's comments do not count, and what it calls in turn is not followed.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
 /// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.InitSections.AcquireGraph, DRagLint.Lint.InitSections.IsInterfaceTyped, DRagLint.Lint.InitSections.IsProvenClass, DRagLint.Lint.InitSections.ReleaseGraph, DRagLint.Lint.InitSections.TextFreesVariable (+20 more)</para>
@@ -319,6 +321,7 @@ uses
   , System.Generics.Collections
   , System.Generics.Defaults
   , DRagLint.Core.DeclText
+  , DRagLint.Lint.ProjectChecks.Parse { StripPasCommentsKeepLayout }
   , DRagLint.Lint.SharedScope { TSiblingRefsByName -- v170b LINTPERF }
   ;
 
@@ -1845,6 +1848,175 @@ begin
     [roIgnoreCase]);
 end;
 
+{ The object AName holds is freed by this text, AName possibly cast: TObject(X).Free, (X as TFoo).Free,
+  FreeAndNil(TObject(X)). A free of a member of it (X.Items[0].Free) is not a match. }
+function TextFreesObject(const AText, AName: string): Boolean;
+begin
+  var N: string:= '(?<![\w.])' + TRegEx.Escape(AName) + '\b';
+  Result:= TRegEx.IsMatch(AText,
+    '(?:\bT\w+\s*\(\s*' + N + '\s*\)|\(\s*' + N + '\s+as\s+[\w.]+\s*\)|' + N + ')\s*\.\s*(?:Free|Destroy|DisposeOf)\b'
+    + '|\bFreeAndNil\s*\(\s*(?:T\w+\s*\(\s*)?' + N + '\s*\)',
+    [roIgnoreCase]);
+end;
+
+{ A routine's text frees its parameter, directly or through a local it copied the parameter to. }
+function BodyFreesParam(const ABody, AParam: string): Boolean;
+begin
+  var Body: string:= StripPasCommentsKeepLayout(ABody);
+  if TextFreesObject(Body, AParam) then Exit(True);
+  Result:= False;
+  for var M in TRegEx.Matches(Body, '(?<![\w.])(\w+)\s*:=\s*(?:T\w+\s*\(\s*)?' + TRegEx.Escape(AParam) + '\s*\)?\s*;', [roIgnoreCase]) do
+    if TextFreesObject(Body, M.Groups[1].Value) then Exit(True);
+end;
+
+type
+  { Where a name stands as a whole argument: the routine it is passed to and the argument's position. }
+  TArgumentSite = record
+    Callee   : string;
+    CalleeCol: Integer;  { 1-based column of Callee's last name part }
+    Index    : Integer;  { 0-based }
+  end;
+
+{ The call ALine makes with the name at ACol..AEndCol (1-based, AEndCol exclusive) as one whole argument, a cast of
+  it included. False when the name is part of a larger expression or the call opens on another line. }
+function ArgumentSiteAt(const ALine: string; ACol, AEndCol: Integer; out ASite: TArgumentSite): Boolean;
+begin
+  ASite:= Default(TArgumentSite);
+  Result:= False;
+  var Before: string:= TrimRight(Copy(ALine, 1, ACol - 1));
+  var After : string:= TrimLeft(Copy(ALine, AEndCol, MaxInt));
+  if (Before = '') or (After = '') or not CharInSet(Before[Length(Before)], ['(', ',']) or not CharInSet(After[1], [')', ',']) then Exit;
+  var Depth: Integer:= 0;
+  var InText: Boolean:= False;
+  var I: Integer:= Length(Before);
+  while I > 0 do
+  begin
+    var C: Char:= Before[I];
+    Dec(I);
+    if C = '''' then InText:= not InText;
+    if InText then Continue;
+    if CharInSet(C, [')', ']']) then Inc(Depth)
+    else if (C = ',') and (Depth = 0) then Inc(ASite.Index)
+    else if (C = ';') and (Depth = 0) then Exit
+    else if CharInSet(C, ['(', '[']) then
+    begin
+      if Depth > 0 then
+      begin
+        Dec(Depth);
+        Continue;
+      end;
+      if C = '[' then Exit;
+      while (I > 0) and (Before[I] <= ' ') do Dec(I);
+      var Last: Integer:= I;
+      while (I > 0) and CharInSet(Before[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Dec(I);
+      ASite.Callee:= Copy(Before, I + 1, Last - I);
+      ASite.CalleeCol:= I + 1;
+      { TObject(G): a cast, the argument goes to the call around it }
+      if (ASite.Index = 0) and TRegEx.IsMatch(ASite.Callee, '^T[A-Z]') then Continue;
+      Exit(ASite.Callee <> '');
+    end;
+  end;
+end;
+
+type
+  { Answers whether a call frees the variable it is given, from the routine the index resolved it to. }
+  TFreeingCalls = class
+  private
+    FGraph  : TInitGraph;
+    FLibrary: ISymbolStore;
+    FAnswers: TDictionary<string, Boolean>;  { routine + parameter position -> frees it }
+    function LibraryRoutine(const ACaller, ACall: TReference): TSymbol;
+    function Frees(const ARoutine: TSymbol; AIndex: Integer; AInLibrary: Boolean): Boolean;
+  public
+    constructor Create(AGraph: TInitGraph; const ALibrary: ISymbolStore);
+    destructor Destroy; override;
+    { AUse, a reference to the variable, is an argument of a resolved call that frees that parameter. }
+    function FreesAt(const AUse: TReference): Boolean;
+  end;
+
+{ The implementation text of a library routine; '' when it has none or the source is not on this machine. }
+function LibraryBody(const ALibrary: ISymbolStore; const ARoutine: TSymbol): string;
+begin
+  Result:= '';
+  var Path: string:= ALibrary.GetFilePath(ARoutine.FileId);
+  if (ARoutine.ImplStartLine <= 0) or not TFile.Exists(Path) then Exit;
+  try
+    var Lines: TArray<string>:= TFile.ReadAllLines(Path);
+    Result:= string.Join(sLineBreak, Copy(Lines, ARoutine.ImplStartLine - 1, ARoutine.ImplEndLine - ARoutine.ImplStartLine + 1));
+  except
+    on EInOutError do Result:= '';
+    on EEncodingError do Result:= '';
+  end;
+end;
+
+constructor TFreeingCalls.Create(AGraph: TInitGraph; const ALibrary: ISymbolStore);
+begin
+  inherited Create;
+  FGraph  := AGraph;
+  FLibrary:= ALibrary;
+  FAnswers:= TDictionary<string, Boolean>.Create;
+end;
+
+destructor TFreeingCalls.Destroy;
+begin
+  FAnswers.Free;
+  inherited Destroy;
+end;
+
+{ The one library routine the index bound ACall to; Id 0 when unbound or the name is overloaded. }
+function TFreeingCalls.LibraryRoutine(const ACaller, ACall: TReference): TSymbol;
+begin
+  Result:= Default(TSymbol);
+  if FLibrary = nil then Exit;
+  var Hits: Integer:= 0;
+  for var B in FGraph.Store.GetUnresolvedCallsFromSymbol(ACaller.EnclosingSymbolId) do
+    if (B.Id = ACall.Id) and (B.ExternalTarget <> '') and (B.ExternalKind = '') then
+      for var S in FLibrary.FindSymbolsByExactName(ACall.NameText) do
+        if SameText(S.QualifiedName, B.ExternalTarget) then
+        begin
+          Inc(Hits);
+          Result:= S;
+        end;
+  if Hits <> 1 then Result:= Default(TSymbol);
+end;
+
+function TFreeingCalls.Frees(const ARoutine: TSymbol; AIndex: Integer; AInLibrary: Boolean): Boolean;
+begin
+  var Key: string:= Format('%d|%d|%d', [Ord(AInLibrary), ARoutine.Id, AIndex]);
+  if FAnswers.TryGetValue(Key, Result) then Exit;
+  Result:= False;
+  var Children: TArray<TSymbol>:= if AInLibrary then FLibrary.FindAllChildSymbols(ARoutine.Id) else FGraph.Children(ARoutine.Id);
+  var Position: Integer:= 0;
+  for var Ch in Children do
+  begin
+    if Ch.Kind <> skParam then Continue;
+    if Position = AIndex then
+    begin
+      var Body: string:= if AInLibrary then LibraryBody(FLibrary, ARoutine) else FGraph.BodyText(ARoutine);
+      Result:= BodyFreesParam(Body, Ch.Name);
+      Break;
+    end;
+    Inc(Position);
+  end;
+  FAnswers.Add(Key, Result);
+end;
+
+function TFreeingCalls.FreesAt(const AUse: TReference): Boolean;
+begin
+  Result:= False;
+  var Site: TArgumentSite;
+  if (AUse.EnclosingSymbolId = 0)
+    or not ArgumentSiteAt(FGraph.LineText(AUse.FileId, AUse.StartLine, 1), AUse.StartCol, AUse.EndCol, Site) then Exit;
+  for var R in FGraph.RefsOf(FGraph.Symbol(AUse.EnclosingSymbolId)) do
+  begin
+    if (R.Kind <> REF_CALL) or (R.StartLine <> AUse.StartLine) or (R.StartCol <> Site.CalleeCol) then Continue;
+    for var E in FGraph.EdgesOf(AUse.EnclosingSymbolId) do
+      if E.RefId = R.Id then Exit(Frees(FGraph.Symbol(E.TargetSymbolId), Site.Index, False));
+    var Routine: TSymbol:= LibraryRoutine(AUse, R);
+    Exit((Routine.Id <> 0) and Frees(Routine, Site.Index, True));
+  end;
+end;
+
 type
   { A section-reached assignment that passed every cheap gate; only the who-frees-it scan is left. }
   TGlobalNeverFreedCandidate = record
@@ -1918,6 +2090,7 @@ begin
     for var I:= 0 to Candidates.Count - 1 do Names[I]:= Candidates[I].Key;
     var ByName: TSiblingRefsByName:= TSiblingRefsByName.Create(Names);
     var Named: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
+    var Calls: TFreeingCalls:= TFreeingCalls.Create(Graph, ALibraryStore);
     try
       for var C in Candidates do
       begin
@@ -1926,11 +2099,18 @@ begin
         for var Other in ByName.RefsNaming(AStore, C.Key) do Named.AddOrSetValue(Other.FileId, True);
         var Freed: Boolean:= False;
         for var Fid in Named.Keys do
-          if TextFreesVariable(Graph.FileText(Fid), C.Variable.Name) then
+          if TextFreesVariable(Graph.FileText(Fid), C.Variable.Name) or TextFreesObject(Graph.FileText(Fid), C.Variable.Name) then
           begin
             Freed:= True;
             Break;
           end;
+        if not Freed then
+          for var Other in ByName.RefsNaming(AStore, C.Key) do
+            if SameText(Other.NameText, C.Key) and Calls.FreesAt(Other) then
+            begin
+              Freed:= True;
+              Break;
+            end;
         if Freed then Continue;
         var F: TLintFinding:= Default(TLintFinding);
         F.RuleId    := GLOBAL_NEVER_FREED_RULE;
@@ -1948,6 +2128,7 @@ begin
         Findings.Add(F);
       end;
     finally
+      Calls.Free;
       Named.Free;
       ByName.Free;
     end;

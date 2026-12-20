@@ -6,7 +6,7 @@ run_cond_doc.ps1	DLT.T4fs1.CondDoc	t4fs1	21 tests
 run_cond_read.ps1	DLT.T4fs1.CondRead	t4fs1	30 tests	
 run_const_and_type_detail_guard.ps1	DLT.T4fs1.ConstAndTypeDetailGuard	t4fs1	32 tests	
 run_dbselect_all_library_sections.ps1	DLT.T4fs1.DbselectAllLibrarySections	t4fs1	11 tests	
-run_exception_unit_writer.ps1	DLT.T4fs1.ExceptionUnitWriter	t4fs1	51 tests	
+run_exception_unit_writer.ps1	DLT.T4fs1.ExceptionUnitWriter	t4fs1	53 tests	
 run_explicit_db_strict.ps1	DLT.T4fs1.ExplicitDbStrict	t4fs1	24 tests	
 run_extractor_version_guard.ps1	DLT.T4fs1.ExtractorVersionGuard	t4fs1	14 tests	PARTIAL in one respect 
 run_find_callers_kind_blind.ps1	DLT.T4fs1.FindCallersKindBlind	t4fs1	7 tests	

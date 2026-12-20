@@ -2,7 +2,7 @@ program TS152;
 
 { 152b ST / O5 fixture: string values with trailing (and leading) spaces must be
   stored as written. Indexed into a SCRATCH DB by
-  tests\autotest\run_store_trailing_space.ps1; never run. }
+  DLTester DLT.T2h1.StoreTrailingSpace; never run. }
 
 uses
   Vcl.Forms,

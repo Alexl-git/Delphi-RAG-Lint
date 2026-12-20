@@ -1,6 +1,6 @@
 unit uLogin;
 
-{ Fixture of run_v168_HBLOGIN.ps1: the modal login, two calls below the program block. }
+{ Fixture of retired runner run_v168_HBLOGIN: the modal login, two calls below the program block. }
 
 interface
 

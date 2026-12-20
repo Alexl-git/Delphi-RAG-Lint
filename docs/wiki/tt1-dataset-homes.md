@@ -27,4 +27,7 @@ drag-lint repo check --project <App.dproj>                                 datas
   internal-calculated, lookup and aggregate columns; `read-dfm` stores the grid columns of such views under the home
   or the linked table, so `read-grid` and `read-dfm` agree.
 
+* A lookup field on a dataset with no table stores the home as its lookup table, and what fills that dataset (schema 12,
+  1.71): see [lookup caches](repo-lookup-caches.md).
+
 Covered by the regression tests.

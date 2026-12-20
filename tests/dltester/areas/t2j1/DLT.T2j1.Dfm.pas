@@ -99,6 +99,10 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// Rule-fixture positive control (run_rule_fixture_positive_control.ps1 OwnRunner map): this twin owns the fixtures of these rules since its PS runner run_v156_DFMR.ps1 was retired (1.71 POSCTLRETIRE).
+// positive-control: dfm-god-handler
+// positive-control: dfm-control-overlap
+
 initialization
   TC4Registry.Add('J1DfmrCheck', ['god-ctl', 'god', 'thr3-ctl', 'thr3', 'overlap-ctl', 'overlap', 'off-god', 'off-overlap']);
   TDUnitX.RegisterTestFixture(TDLT2j1DfmrTest);

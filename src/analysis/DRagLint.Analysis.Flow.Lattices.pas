@@ -1154,7 +1154,7 @@ procedure CollectReadsAndCallDefs(const ANode: TTSNode; const ASrc: TBytes;
 /// CLASS entity (`with Obj do`) dereferences Obj, so it never qualifies and an
 /// unassigned class local in a `with` keeps being reported. Only a bare
 /// `identifier` entity qualifies; `with A.B do` / `with TFoo.Create do` are left
-/// alone. Pinned by tests\autotest\run_uba_with_record.ps1.
+/// alone. Pinned by DLTester DLT.T4fs9.UbaWithRecord.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Analysis.Flow.Lattices.TDefiniteAssignment.TransferDirect (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine (DRagLint.Diagnostics.FlowChecks.pas)</para>
 /// <para>Calls: AIsRecordMethodDef, DRagLint.Analysis.Flow.Lattices.NodeStr, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.IndexOfAt, Integer, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.IndexOf, System.Generics.Collections.TList.Remove, System.SysUtils.LowerCase/1, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
@@ -1798,7 +1798,7 @@ procedure CollectReadsAndCallDefs(const ANode: TTSNode; const ASrc: TBytes;
       bounds and generic arguments are constant expressions, and a value read
       lives in the initialiser, which is a sibling of this node, not a child.
 
-      Pinned by tests\autotest\run_flow_typeref_not_a_read.ps1, whose K1/K2
+      Pinned by DLTester DLT.T4fs1.FlowTyperefNotARead, whose K1/K2
       cases are genuine reads of the SAME name and must keep firing. }
     if (K = 'type') or (K = 'typeref') then Exit;
     { AN INLINE DECLARATION IS NOT A READ OF THE NAME IT DECLARES. `var Why:
@@ -2058,7 +2058,7 @@ end;
   sets, a scrub whose mismatch branch returned its raw input and so never ran at
   all. There is no way to plant a fault from OUTSIDE this unit (the property
   under test is a property of this source file), so the fault injection lives
-  here, behind a value nobody sets by accident, and run_defasgn_gen_memo.ps1
+  here, behind a value nobody sets by accident, and DLTester DLT.D2b1.DefasgnGenMemo
   asserts that it does fail.
 
   Read once and cached: the check is the expensive part, not the env lookup. }
@@ -2148,7 +2148,7 @@ end;
 
   IF YOU ADD A `:= False` HERE, OR MAKE A WRITE DEPEND ON AIn, THE MEMO IS
   WRONG. Set DRAGLINT_VERIFY_GEN=1 and the mismatch raises instead of silently
-  producing a wrong fixpoint; run_defasgn_gen_memo.ps1 does exactly that. }
+  producing a wrong fixpoint; DLTester DLT.D2b1.DefasgnGenMemo does exactly that. }
 function TDefiniteAssignment.TransferDirect(const ABlock: TCfgBlock; const AIn: TDefAsgnVal): TDefAsgnVal;
 var
   I, J, Tgt, Idx: Integer; It: TCfgItem; Reads, CallDefs: TList<Integer>;

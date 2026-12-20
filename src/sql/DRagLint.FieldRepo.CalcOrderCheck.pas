@@ -20,6 +20,20 @@ uses
   System.Generics.Collections;
 
 type
+  /// <summary>One read of a calculated field that a hand-written OnCalcFields handler makes before it assigns the field.</summary>
+  TFrEarlyCalcRead = record
+    /// <summary>The dataset component.</summary>
+    Dataset: string;
+    /// <summary>FieldName of the field read too early.</summary>
+    Field: string;
+    /// <summary>1-based unit line of the read.</summary>
+    Line: Integer;
+  end;
+
+  /// <summary>Finds the early reads of one unit (its DFM is beside it). The caller of CheckRepository gives it: the engine passes
+  /// the scan of the lint rule calc-field-read-before-calculated, so this layer does not depend on the lint units.</summary>
+  TFrCalcReadScan = reference to function(const pUnitFile: string): TArray<TFrEarlyCalcRead>;
+
   /// <summary>One dataset of a DFM whose OnCalcFields is assigned.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
@@ -100,6 +114,16 @@ function CalcHandlersOf(const pDfmBytes: TBytes; const pFileName: string): TArra
 /// </remarks>
 function CalcOrderIssues(const pDfmBytes: TBytes; const pFileName, pUnitText: string; const pHandler: TFrCalcHandler;
   pDeps: TDictionary<string, TArray<string>>): TArray<TFrCalcOrderIssue>;
+
+/// <summary>The first early read of each field of a dataset that no issue covers and that is not in a DLFR region.</summary>
+/// <param name="pReads">What the scan found in the unit.</param>
+/// <param name="pUnitText">The unit's text.</param>
+/// <param name="pDataset">The dataset component.</param>
+/// <param name="pIssues">The issues of CalcOrderIssues for the same handler: a read of an issue's Input is left out from the
+/// line of the issue on.</param>
+/// <returns>One read per field, in the order of pReads.</returns>
+function UncoveredReads(const pReads: TArray<TFrEarlyCalcRead>; const pUnitText, pDataset: string;
+  const pIssues: TArray<TFrCalcOrderIssue>): TArray<TFrEarlyCalcRead>;
 
 implementation
 
@@ -214,6 +238,31 @@ begin
       Inc(VI);
   end;
   Result := string.Create(VChars);
+end;
+
+function UncoveredReads(const pReads: TArray<TFrEarlyCalcRead>; const pUnitText, pDataset: string;
+  const pIssues: TArray<TFrCalcOrderIssue>): TArray<TFrEarlyCalcRead>;
+var
+  VLines: TArray<string>;
+  VRead, VDone: TFrEarlyCalcRead;
+  VIssue: TFrCalcOrderIssue;
+  VCovered: Boolean;
+begin
+  Result := nil;
+  if Length(pReads) = 0 then
+    Exit;
+  VLines := Masked(pUnitText).Split([#10]);
+  for VRead in pReads do
+  begin
+    { a blank masked line = the read stands in a DLFR region }
+    VCovered := not SameText(VRead.Dataset, pDataset) or (VRead.Line < 1) or (VRead.Line > Length(VLines)) or (Trim(VLines[VRead.Line - 1]) = '');
+    for VIssue in pIssues do
+      VCovered := VCovered or (SameText(VIssue.Input, VRead.Field) and (VRead.Line >= VIssue.FieldLine));
+    for VDone in Result do
+      VCovered := VCovered or SameText(VDone.Field, VRead.Field);
+    if not VCovered then
+      Result := Result + [VRead];
+  end;
 end;
 
 { The masked body of `procedure Class.Method(` up to the next routine that starts a line; '' when the unit has none. }

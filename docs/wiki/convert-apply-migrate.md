@@ -75,7 +75,7 @@ in the code, not a member of a converted instance:
 Gate: `info --json` -> `capabilities.migrate_identifiers: true`.
 Guards: `tests\autotest\run_convert_apply_migrate_type.ps1`; inherited `[n]` headers, a
 whole-streamed collection and a file-scope `#migrate` in one D5-shaped child:
-`tests\autotest\run_convert_apply_inherited_collection.ps1`.
+`DLTester DLT.T2c3.InheritedCollection`.
 ## Output contract for consumers (G1, G2, G5)
 
 The engine stands behind these statements for the `#migrate` items of `convert-apply --json`

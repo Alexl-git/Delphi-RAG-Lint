@@ -4,7 +4,7 @@ unit IntraShapes;
   query / it does not). Markers for the driver (tests\fixtures\happens-before\intra-driver):
   a MARK comment right before a token makes that token a MARK site, a QUERY comment makes it a
   QUERY site (line + 1-based column of the token that follows the comment). The expected truth
-  table lives in tests\autotest\run_check_init_intra.ps1. }
+  table lives in DLTester DLT.T2a3.CheckInitIntra. }
 
 interface
 

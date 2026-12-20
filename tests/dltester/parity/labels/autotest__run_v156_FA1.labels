@@ -1,0 +1,13 @@
+index exit 0	static+runtime	1	
+the fixture has eleven firing controls	static+runtime	1	
+fires <*>	static+runtime	11	
+<*> is silent elsewhere	static+runtime	1	
+<*> reports a line once	static+runtime	1	
+code after a noreturn call is a warning	static+runtime	1	
+a routine that never returns is a hint	static+runtime	1	
+lint <file> reports the same lines as lint-all	static+runtime	1	
+<*> is silent without the facts of the callees	static+runtime	1	
+no "declare it noreturn" hint when the RTL has no directive	static+runtime	1	
+code after a noreturn call is still reported there	static+runtime	1	
+<*> is ON by default	static+runtime	1	
+rules --json lists <*>	static+runtime	1	

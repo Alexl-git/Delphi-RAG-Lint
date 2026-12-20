@@ -10,16 +10,17 @@ unit DRagLint.FieldRepo.Check;
 interface
 
 uses
-  FireDAC.Comp.Client;
+  FireDAC.Comp.Client,
+  DRagLint.FieldRepo.CalcOrderCheck;
 
 type
-  /// <summary>How serious a finding is; both make `repo check` exit 1.</summary>
+  /// <summary>How serious a finding is; an error and a warning make `repo check` exit 1, a note (1.71) does not.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.Add (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.FactRule (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.SeverityName (DRagLint.FieldRepo.Check.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TFrCheckSeverity = (fcsError, fcsWarn);
+  TFrCheckSeverity = (fcsError, fcsWarn, fcsNote);
 
   /// <summary>One finding of `repo check`.</summary>
   /// <remarks>
@@ -29,7 +30,7 @@ type
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrCheckFinding = record
-    /// <summary>fcsError or fcsWarn.</summary>
+    /// <summary>fcsError, fcsWarn or fcsNote.</summary>
     Severity: TFrCheckSeverity;
     /// <summary>Stable code: kind-flag-mismatch, unknown-kind, lookup-incomplete, lookup-unknown-table,
     /// lookup-unknown-value, lookup-key-not-pk, calc-macro-error, calc-unknown-field, calc-cycle,
@@ -44,7 +45,9 @@ type
     /// provenance-orphan (WARN: a DL_FIELD_PROVENANCE row whose field row is gone); schema 11: view-event-unknown (ERROR: a
     /// DL_GRID_VIEW_EVENTS event without a known handler signature), view-event-empty (ERROR: no code), view-event-orphan
     /// (WARN: DL_GRID_COLUMNS holds no column of the view); 1.70: calc-order (WARN: a hand-written OnCalcFields handler
-    /// assigns a calc field before a field its CALC_BODY reads).</summary>
+    /// assigns a calc field before a field its CALC_BODY reads, or, 1.71, reads a calc field before it assigns it); schema 12
+    /// (1.71): lookup-origin-unknown (NOTE: a lookup field
+    /// takes its values from a memory table and the repository does not know what fills it).</summary>
     Code: string;
     /// <summary>Where: `TABLE.FIELD`, `TABLE.FIELD COLUMN` for an event body, `layout TYPE TABLE.FIELD EVENT` for a
     /// layout-event row, `grid FORM.VIEW.COLUMN` for a grid column row, `input TABLE.FIELD [BINDING] ALIAS` for an input row,
@@ -58,6 +61,8 @@ type
 /// <param name="pConn">Open repository connection (read-only is enough).</param>
 /// <param name="pDfms">1.70: DFM files (`repo check --dfm`) whose hand-written OnCalcFields handlers are compared with the
 /// stored calc dependencies (calc-order); nil = only the DFMs of the dataset homes (schema 9).</param>
+/// <param name="pScan">1.71: finds the calculated fields such a handler reads before it assigns them; each is a calc-order
+/// WARN too, also for a dataset whose table the repository does not have. nil = only the stored dependencies.</param>
 /// <returns>Every finding, in the order kind/flag, lookup wiring, calc bodies, cycles, layout events, event bodies,
 /// alignment, grid columns; empty = clean.</returns>
 /// <remarks>
@@ -86,12 +91,18 @@ type
 /// <seealso cref="DRagLint.FieldRepo.Check.CheckCalcOrder"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function CheckRepository(pConn: TFDConnection; const pDfms: TArray<string> = nil): TArray<TFrCheckFinding>;
+function CheckRepository(pConn: TFDConnection; const pDfms: TArray<string> = nil; const pScan: TFrCalcReadScan = nil): TArray<TFrCheckFinding>;
+
+/// <summary>How many findings are errors or warnings.</summary>
+/// <param name="pFindings">The findings from CheckRepository.</param>
+/// <returns>The number without the notes; 0 = `repo check` exits 0.</returns>
+function CheckProblems(const pFindings: TArray<TFrCheckFinding>): Integer;
 
 /// <summary>Renders findings as text lines plus a summary line.</summary>
 /// <param name="pFindings">The findings from CheckRepository.</param>
-/// <returns>One line per finding `ERROR|WARN code where: message`, then `check: clean` or
-/// `check: N findings (E errors, W warnings)`.</returns>
+/// <returns>One line per finding `ERROR|WARN|NOTE code where: message`, then `check: clean` or
+/// `check: N findings (E errors, W warnings)`, followed by `, N notes` when there are notes (they are no findings of
+/// N).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoModel.RunCheck (DRagLint.CLI.RepoModel.pas)</para>
@@ -105,7 +116,7 @@ function RenderCheckText(const pFindings: TArray<TFrCheckFinding>): TArray<strin
 
 /// <summary>Renders findings as one JSON object.</summary>
 /// <param name="pFindings">The findings from CheckRepository.</param>
-/// <returns>`{"findings":[{"severity","code","where","message"}],"errors":E,"warnings":W}`.</returns>
+/// <returns>`{"findings":[{"severity","code","where","message"}],"errors":E,"warnings":W,"notes":N}`.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoModel.RunCheck (DRagLint.CLI.RepoModel.pas)</para>
@@ -134,8 +145,8 @@ uses
   Data.DB,
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.DatasetHome,
+  DRagLint.FieldRepo.CacheOrigin,  // dl:ok uses-global-census@2b21 -- REVIEWED 2026-12-20 LOOKUPCACHE: two pattern names of the unit that owns them
   DRagLint.FieldRepo.GridViewEvents,
-  DRagLint.FieldRepo.CalcOrderCheck,
   DRagLint.FieldRepo.DfmWrite,
   DRagLint.FieldRepo.Kinds, // dl:unit DRagLint.FieldRepo.Kinds accepted -- fr_event_columns is the event column list the kinds unit owns; Check reads nothing else of it
   DRagLint.FieldRepo.CrossTable;
@@ -153,7 +164,10 @@ const
   MSG_CALC_ORDER = '%s (%s line %d) last assigns %s before it first assigns %s (line %d), which its CALC_BODY reads ({{%s}}): OnCalcFields ' +
     'starts with every calculated field cleared, so %s is computed from Null; assign %s first (repo gen-calc writes the ' +
     'calc code in dependency order)';
+  MSG_CALC_READ = '%s (%s line %d) reads %s before it assigns it: OnCalcFields starts with every calculated field cleared, so the ' +
+    'read sees Null; assign %s first (repo gen-calc writes the calc code in dependency order)';
   CODE_PROVENANCE_ORPHAN = 'provenance-orphan';
+  CODE_ORIGIN_UNKNOWN = 'lookup-origin-unknown';
   CODE_VIEW_EVENT_UNKNOWN = 'view-event-unknown';
   CODE_VIEW_EVENT_EMPTY = 'view-event-empty';
   CODE_VIEW_EVENT_ORPHAN = 'view-event-orphan';
@@ -278,7 +292,7 @@ begin
   end;
 end;
 
-procedure CheckLookups(const pRows: TArray<TFieldRow>; pFields: TDictionary<string, string>;
+procedure CheckLookups(const pRows: TArray<TFieldRow>; pFields: TDictionary<string, string>; const pHomes: TArray<string>;
   var pOut: TArray<TFrCheckFinding>);
 var
   VRow, VOther: TFieldRow;
@@ -305,7 +319,9 @@ begin
         VTableKnown := True;
         Break;
       end;
-    if not VTableKnown then
+    if (not VTableKnown) and MatchText(VRow.DestTable, pHomes) then
+      Continue; // a cache whose own fields the repository does not hold (they are copies of a table's)
+    if (not VTableKnown) or (IsDatasetHome(VRow.DestTable) and not MatchText(VRow.DestTable, pHomes)) then
     begin
       Add(pOut, fcsError, 'lookup-unknown-table', VWhere, 'DESTTABLE ' + VRow.DestTable + ' is not a repository table');
       Continue;
@@ -1015,6 +1031,35 @@ begin
 end;
 
 { Schema 10 (1.69 TT-RECON-ENG): a DL_FIELD_PROVENANCE row whose field row is gone (WARN); the row is kept. }
+{ 1.71 LOOKUPCACHE: the caches the lookup fields use whose origin is not known, one NOTE per cache. }
+procedure CheckOrigins(pConn: TFDConnection; const pRows: TArray<TFieldRow>; const pHomes: TArray<string>;
+  var pOut: TArray<TFrCheckFinding>);
+var
+  VHome: string;
+  VRow: TFieldRow;
+  VFields, VNotes: TArray<string>;
+  VOrigin: TFrCacheOrigin;
+  VOrigins: TArray<TFrCacheOrigin>;
+begin
+  for VHome in pHomes do
+  begin
+    VFields := nil;
+    for VRow in pRows do
+      if VRow.IsLookup and SameText(VRow.DestTable, VHome) then
+        VFields := VFields + [VRow.TableName + '.' + VRow.FieldName];
+    if VFields = nil then
+      Continue;
+    VOrigins := LoadCacheOrigins(pConn, VHome);
+    VNotes := if VOrigins = nil then ['no origin is stored (run repo read-dfm with --db)'] else nil;
+    for VOrigin in VOrigins do
+      if not (VOrigin.SourceKnown or MatchText(VOrigin.Pattern, [FR_ORIGIN_FILE, FR_ORIGIN_ROWS])) then
+        VNotes := VNotes + [(if VOrigin.FillRoutine = '' then '' else VOrigin.FillRoutine + ': ') + VOrigin.Note];
+    if VNotes <> nil then
+      Add(pOut, fcsNote, CODE_ORIGIN_UNKNOWN, 'home ' + VHome, 'the source of this lookup cache is not known: ' +
+        string.Join('; ', VNotes) + '; used by ' + string.Join(', ', VFields));
+  end;
+end;
+
 procedure CheckProvenance(pConn: TFDConnection; pFields: TDictionary<string, string>; var pOut: TArray<TFrCheckFinding>);
 var
   VQuery: TFDQuery;
@@ -1080,16 +1125,20 @@ begin
   end;
 end;
 
-{ 1.70 TTSLICE2: calc-order. pTables = upper-case table names the repository has rows of; pEdges = CheckBodies' edges. }
+{ 1.70 TTSLICE2: calc-order. pTables = upper-case table names the repository has rows of; pEdges = CheckBodies' edges.
+  1.71: pScan's early reads; a read that a dependency finding covers is not reported again. }
 procedure CheckCalcOrder(const pDfms: TArray<string>; pTables: TDictionary<string, Boolean>;
-  pEdges: TDictionary<string, TArray<string>>; var pOut: TArray<TFrCheckFinding>);
+  pEdges: TDictionary<string, TArray<string>>; const pScan: TFrCalcReadScan; var pOut: TArray<TFrCheckFinding>);
 var
-  VDfm, VUnit, VUnitText, VTable, VCandidate, VPrefix, VEdgeKey, VDep: string;
+  VDfm, VUnit, VUnitText, VTable, VCandidate, VPrefix, VEdgeKey, VDep, VWhere: string;
   VBytes: TBytes;
   VHandler: TFrCalcHandler;
   VDeps: TDictionary<string, TArray<string>>;
   VSame: TArray<string>;
   VIssue: TFrCalcOrderIssue;
+  VIssues: TArray<TFrCalcOrderIssue>;
+  VRead: TFrEarlyCalcRead;
+  VReads: TArray<TFrEarlyCalcRead>;
   VHandlers: TArray<TFrCalcHandler>;
 begin
   for VDfm in pDfms do
@@ -1107,14 +1156,14 @@ begin
     if Length(VHandlers) = 0 then
       Continue;
     VUnitText := TFile.ReadAllText(VUnit, TEncoding.ANSI);
+    VReads := if Assigned(pScan) then pScan(VUnit) else nil;
     for VHandler in VHandlers do
     begin
       VTable := '';
       for VCandidate in VHandler.Tables do
         if (VTable = '') and pTables.ContainsKey(UpperCase(VCandidate)) then
           VTable := VCandidate;
-      if VTable = '' then
-        Continue;
+      VWhere := 'handler ' + ExtractFileName(VDfm) + ' ' + VHandler.Dataset + '.OnCalcFields ' + (if VTable = '' then '' else VTable + '.');
       VPrefix := UpperCase(VTable) + '.';
       VDeps := TDictionary<string, TArray<string>>.Create;
       try
@@ -1127,10 +1176,13 @@ begin
                 VSame := VSame + [VDep.Substring(Length(VPrefix))];
             VDeps.AddOrSetValue(VEdgeKey.Substring(Length(VPrefix)), VSame);
           end;
-        for VIssue in CalcOrderIssues(VBytes, VDfm, VUnitText, VHandler, VDeps) do
-          Add(pOut, fcsWarn, CODE_CALC_ORDER, 'handler ' + ExtractFileName(VDfm) + ' ' + VHandler.Dataset + '.OnCalcFields ' +
-            VTable + '.' + VIssue.Field, Format(MSG_CALC_ORDER, [VHandler.Handler, ExtractFileName(VUnit), VIssue.FieldLine,
+        VIssues := CalcOrderIssues(VBytes, VDfm, VUnitText, VHandler, VDeps); // no table = no dependencies = no issue
+        for VIssue in VIssues do
+          Add(pOut, fcsWarn, CODE_CALC_ORDER, VWhere + VIssue.Field, Format(MSG_CALC_ORDER, [VHandler.Handler, ExtractFileName(VUnit), VIssue.FieldLine,
             VIssue.Field, VIssue.Input, VIssue.InputLine, VIssue.Input, VIssue.Field, VIssue.Input]));
+        for VRead in UncoveredReads(VReads, VUnitText, VHandler.Dataset, VIssues) do
+          Add(pOut, fcsWarn, CODE_CALC_ORDER, VWhere + VRead.Field, Format(MSG_CALC_READ, [VHandler.Handler, ExtractFileName(VUnit),
+            VRead.Line, VRead.Field, VRead.Field]));
       finally
         VDeps.Free;
       end;
@@ -1138,7 +1190,7 @@ begin
   end;
 end;
 
-function CheckRepository(pConn: TFDConnection; const pDfms: TArray<string> = nil): TArray<TFrCheckFinding>;
+function CheckRepository(pConn: TFDConnection; const pDfms: TArray<string> = nil; const pScan: TFrCalcReadScan = nil): TArray<TFrCheckFinding>;
 var
   VVersion: Integer;
   VRows: TArray<TFieldRow>;
@@ -1155,9 +1207,14 @@ var
   VEvent: TFrEventColumn;
   VMaps: TInputMaps;
   VTables: TDictionary<string, Boolean>;
+  VHome: TFrDatasetHome;
+  VHomes: TArray<string>;
 begin
   Result := nil;
   VVersion := RepoSchemaVersion(pConn);
+  VHomes := nil;
+  for VHome in LoadDatasetHomes(pConn) do
+    VHomes := VHomes + [VHome.Name];
   VRows := LoadRows(pConn, VVersion >= VERSION_MODEL);
   VFields := TDictionary<string, string>.Create;
   VEdges := TDictionary<string, TArray<string>>.Create;
@@ -1186,7 +1243,7 @@ begin
     VMaps.Aliases := VAliases;
     VMaps.Targets := VTargets;
     CheckKindFlags(VRows, Result);
-    CheckLookups(VRows, VFields, Result);
+    CheckLookups(VRows, VFields, VHomes, Result);
     CheckBodies(VRows, VFields, VAliases, VTargets, VEdges, Result);
     CheckCycles(VEdges, VFields, Result);
     if VVersion >= VERSION_MODEL then
@@ -1213,9 +1270,11 @@ begin
       CheckProvenance(pConn, VFields, Result);
     if VVersion >= REPO_SCHEMA_VERSION_VIEW_EVENTS then
       CheckViewEvents(pConn, Result);
+    if VVersion >= REPO_SCHEMA_VERSION_ORIGINS then
+      CheckOrigins(pConn, VRows, VHomes, Result);
     for VRow in VRows do
       VTables.AddOrSetValue(UpperCase(VRow.TableName), True);
-    CheckCalcOrder(CalcOrderDfms(pConn, pDfms, VVersion >= REPO_SCHEMA_VERSION_HOMES), VTables, VEdges, Result);
+    CheckCalcOrder(CalcOrderDfms(pConn, pDfms, VVersion >= REPO_SCHEMA_VERSION_HOMES), VTables, VEdges, pScan, Result);
   finally
     VTables.Free;
     VConstraints.Free;
@@ -1228,29 +1287,44 @@ begin
 end;
 
 function SeverityName(pSeverity: TFrCheckSeverity): string;
+const
+  NAMES: array[TFrCheckSeverity] of string = ('ERROR', 'WARN', 'NOTE');
 begin
-  Result := if pSeverity = fcsError then 'ERROR' else 'WARN';
+  Result := NAMES[pSeverity];
+end;
+
+function CountSeverity(const pFindings: TArray<TFrCheckFinding>; pSeverity: TFrCheckSeverity): Integer;
+var
+  VFinding: TFrCheckFinding;
+begin
+  Result := 0;
+  for VFinding in pFindings do
+    if VFinding.Severity = pSeverity then
+      Inc(Result);
+end;
+
+function CheckProblems(const pFindings: TArray<TFrCheckFinding>): Integer;
+begin
+  Result := Length(pFindings) - CountSeverity(pFindings, fcsNote);
 end;
 
 function RenderCheckText(const pFindings: TArray<TFrCheckFinding>): TArray<string>;
 var
   VFinding: TFrCheckFinding;
-  VErrors, VWarns: Integer;
+  VNotes: Integer;
+  VSummary: string;
 begin
   Result := nil;
-  VErrors := 0;
-  VWarns := 0;
   for VFinding in pFindings do
-  begin
     Result := Result + [Format('%s %s %s: %s', [SeverityName(VFinding.Severity), VFinding.Code, VFinding.Where,
       VFinding.Message])];
-    if VFinding.Severity = fcsError then
-      Inc(VErrors)
-    else
-      Inc(VWarns);
-  end;
-  Result := Result + [if Length(pFindings) = 0 then 'check: clean'
-    else Format('check: %d findings (%d errors, %d warnings)', [Length(pFindings), VErrors, VWarns])];
+  VNotes := CountSeverity(pFindings, fcsNote);
+  VSummary := if CheckProblems(pFindings) = 0 then 'check: clean'
+    else Format('check: %d findings (%d errors, %d warnings)', [CheckProblems(pFindings), CountSeverity(pFindings, fcsError),
+      CountSeverity(pFindings, fcsWarn)]);
+  if VNotes > 0 then
+    VSummary := VSummary + Format(', %d note%s', [VNotes, if VNotes = 1 then '' else 's']);
+  Result := Result + [VSummary];
 end;
 
 function RenderCheckJson(const pFindings: TArray<TFrCheckFinding>): string;
@@ -1258,10 +1332,7 @@ var
   VRoot, VItem: TJSONObject;
   VList: TJSONArray;
   VFinding: TFrCheckFinding;
-  VErrors, VWarns: Integer;
 begin
-  VErrors := 0;
-  VWarns := 0;
   VRoot := TJSONObject.Create;
   try
     VList := TJSONArray.Create;
@@ -1274,13 +1345,10 @@ begin
       VItem.AddPair('where', VFinding.Where);
       VItem.AddPair('message', VFinding.Message);
       VList.AddElement(VItem);
-      if VFinding.Severity = fcsError then
-        Inc(VErrors)
-      else
-        Inc(VWarns);
     end;
-    VRoot.AddPair('errors', TJSONNumber.Create(VErrors));
-    VRoot.AddPair('warnings', TJSONNumber.Create(VWarns));
+    VRoot.AddPair('errors', TJSONNumber.Create(CountSeverity(pFindings, fcsError)));
+    VRoot.AddPair('warnings', TJSONNumber.Create(CountSeverity(pFindings, fcsWarn)));
+    VRoot.AddPair('notes', TJSONNumber.Create(CountSeverity(pFindings, fcsNote)));
     Result := VRoot.ToJSON;
   finally
     VRoot.Free;

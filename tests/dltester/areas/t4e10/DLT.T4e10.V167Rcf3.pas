@@ -1,6 +1,6 @@
 unit DLT.T4e10.V167Rcf3;
 
-/// <summary>Twin of run_v167_RCF3.ps1: lane RC-F3 (1.67, PLAN-RULES-167 P1.3), four declaration-section rules each with a `lint --fix` fixer routed through the compile gate. R: rule fixtures (finding lines equal the expected set per file and id; a plain lint reports only the two ON-by-default ids); A catalog row (+ fix_manual_only), B fires / silent without --enable, C fix through the gate (proof line, byte-identical to after*.pas), D reindex + idempotent, E every decline*.pas still fires and stays untouched, F the gate REFUSES through a sibling's project, G (uses-not-alphabetical) silent with the index on refuse.pas (an order-dependent pair, 1.70.1), fires without one, compile-error refusal + --no-compile-gate control, H manual-only batch fix writes nothing.</summary>
+/// <summary>Twin of run_v167_RCF3.ps1: lane RC-F3 (1.67, PLAN-RULES-167 P1.3), four declaration-section rules each with a `lint --fix` fixer routed through the compile gate. R: rule fixtures (finding lines equal the expected set per file and id; a plain lint reports only the three ON-by-default ids); A catalog row (+ fix_manual_only), B fires / silent without --enable, C fix through the gate (proof line, byte-identical to after*.pas), D reindex + idempotent, E every decline*.pas still fires and stays untouched, F the gate REFUSES through a sibling's project, G (uses-not-alphabetical) silent with the index on refuse.pas (an order-dependent pair, 1.70.1), fires without one, compile-error refusal + --no-compile-gate control, H manual-only batch fix writes nothing.</summary>
 /// <remarks>R is compile-free; A-H run `lint --fix --apply` through the compile gate, so each such engine call holds one TT4eDcc.Slot (TGate.Fix); scratch copies only. rsvars missing -> the runner's "SKIP A-H" (R still runs; A-H checks pass as SKIP here). The runner copies rules\*.scm and *.json beside the engine exe; the twin does the same into the lane-private engine folder. -Only and -RulesOnly are not twinned. 60 R + 8 A + 48 B-D + 10 E + 8 F + 5 G/H = 139 checks -> 139 tests. Category t4e10.</remarks>
 
 interface
@@ -66,7 +66,7 @@ const
   STRICT_CFG = FX + 'strict\drag-lint-lint.json';
   RULE_IDS: array[0..3] of string = ('consecutive-declaration-section', 'empty-declaration-section', 'legacy-initialization-section',
     'uses-not-alphabetical');
-  ON_NOW: array[0..1] of string = ('consecutive-declaration-section', 'empty-declaration-section');
+  ON_NOW: array[0..2] of string = ('consecutive-declaration-section', 'empty-declaration-section', 'legacy-initialization-section');
   MANUAL = 'uses-not-alphabetical';
 
 function RC(const pFile: string; const pHits: TArray<string>; pGate: Boolean = False): TRuleCase;  // dl:ok boolean-flag-parameter -- REVIEWED 2026-12-18 USESALPHA: test twin row helper mirrors the runner's Gate key
@@ -170,7 +170,7 @@ begin
     var Name: string:= TPath.GetFileName(C.FileRel) + (if C.Gate then ' (default threshold)' else '');
     for var Id: string in RULE_IDS do
       Result:= Result + ['R ' + Name + ' ' + Id + ': lines [' + WantLines(C, Id) + ']'];
-    Result:= Result + ['R ' + Name + ' plain lint: the two ON-by-default ids on exactly their lines, the two OFF ids silent (DEFAULTS167)'];
+    Result:= Result + ['R ' + Name + ' plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)'];
   end;
   for var F: TFixCase in FixCases do
   begin

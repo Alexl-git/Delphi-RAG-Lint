@@ -140,7 +140,7 @@ try {
     $raw = Run $Exe (@('lint-all', '--db', $ixl.Db, '--project', (Join-Path $ixl.Dir 'RepoLint.dproj')) + $Extra + @('--json'))
     $txt = $raw -join "`n"; $i = $txt.IndexOf('[')
     if ($i -lt 0) { return ,@() }
-    return ,@($txt.Substring($i) | ConvertFrom-Json | ForEach-Object { $_ } | Where-Object { $_.rule -ne 'library-rules-not-run' } | ForEach-Object { "$($_.rule)" })
+    return ,@($txt.Substring($i) | ConvertFrom-Json | ForEach-Object { $_ } | Where-Object { $_.rule -notin 'library-rules-not-run', 'shared-unit-checks-withheld' } | ForEach-Object { "$($_.rule)" })
   }
   $la = LintAll @()
   $offIds = @($RPF, $RRQ, $RUT)   # 1.67 DEFAULTS167 flipped repo-caption-drift + repo-grid-column-unknown-field ON; three stay OFF

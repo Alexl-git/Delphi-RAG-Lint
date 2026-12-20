@@ -181,7 +181,7 @@ at lines **73, 89, 103, 118, 121, 123, 143, 146, 170, 175, 180**.
       That message must list **all four** accepted forms, including the colon
       form you use. It omitted the colon form until **2026-09-03**; it is now
       pinned by
-      `tests\autotest\run_marker_malformed_advises_every_form.ps1`.
+      `DLTester DLT.T4cs3.MarkerMalformedAdvisesEveryForm`.
 
 - [ ] **4.4 A hash-less marker also raises `review-marker-stale`** -- *"carries
       no @hash, so it cannot be checked against the code"*. That is a **different

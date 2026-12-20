@@ -45,6 +45,7 @@ uses
   DRagLint.FieldRepo.RelationGraph,
   DRagLint.FieldRepo.GridViewEvents,
   DRagLint.FieldRepo.GridColumnEvents,
+  DRagLint.FieldRepo.CacheOrigin,
   DRagLint.FieldRepo.DfmRead;
 
 type
@@ -170,6 +171,8 @@ type
     /// <summary>1.71: DL_LAYOUT_EVENTS only (a column event, DRagLint.FieldRepo.GridColumnEvents): the change. `repo read-grid`
     /// takes these changes of its form's read.</summary>
     LayoutEvent: TFrLayoutEventChange;
+    /// <summary>1.71: DL_DATASET_ORIGINS only: the rows of the home TableName after the change (all of them).</summary>
+    CacheOrigins: TArray<TFrCacheOrigin>;
     /// <summary>DL_RELATIONS only: the DL_RELATION_COLUMNS rows, Name = CHILD_COLUMN, Value = PARENT_COLUMN, in
     /// position order.</summary>
     SubColumns: TArray<TDfmrPair>;
@@ -586,7 +589,8 @@ procedure RegisterDfmrPlanExtension(const pExtension: TDfmrPlanExtension);
 /// <param name="pRepo">Open repository connection, schema 4; only SELECTs run.</param>
 /// <param name="pFiles">DFM files; the unit of the same name is read for handler code when it exists.</param>
 /// <param name="pDataset">Dataset component name (case-insensitive); '' = every dataset of every file.</param>
-/// <returns>The plan. Every change is checked, except alternatives that contradict each other, a data field the
+/// <returns>The plan. 1.71: a lookup whose dataset has no table gets the dataset home as DESTTABLE, the home row and one
+/// DL_DATASET_ORIGINS change that says what fills it (traced in the index --db names; unknown is stored as unknown). Every change is checked, except alternatives that contradict each other, a data field the
 /// repository knows as calc / lookup, a body or lookup wiring of a field that does not become that kind, and the delete
 /// of a grid column that is gone from the form; a value that cannot be stored is blocked.</returns>
 /// <exception cref="EDfmReadError">A file cannot be read, or no file holds the dataset.</exception>
@@ -697,6 +701,7 @@ uses
   DRagLint.FieldRepo.GridReadPlan,
   DRagLint.FieldRepo.GridViewEventRead,
   DRagLint.FieldRepo.CaptionRule,
+  DRagLint.FieldRepo.CacheOriginTrace,
   DRagLint.FieldRepo.DatasetHome;
 
 const
@@ -736,6 +741,7 @@ const
   COL_COLUMN = 'COLUMN_NAME';
   COL_INDEX = 'COLUMN_INDEX';
   OBJECT_KIND = 'object';
+  PROP_ORIGIN = 'ORIGIN'; // the one change of DL_DATASET_ORIGINS: all rows of a home
   SQL_FIELD_ROW = 'SELECT * FROM "DL_FIELDS_INFO" WHERE "TABLE_NAME" = :T AND "FIELD_NAME" = :F';
   SQL_HOME_ROW = 'SELECT * FROM "DL_DATASET_HOMES" WHERE "HOME_NAME" = :H';
   SQL_TABLE_FIELDS = 'SELECT "FIELD_NAME", "FIELD_KIND", "SOURCEKEY", "CALC_BODY" FROM "DL_FIELDS_INFO" ' +
@@ -831,6 +837,13 @@ type
     Context: TDfmrCodeContext;
   end;
 
+  { A lookup cache: a dataset home some lookup field names. }
+  TCacheRef = record
+    Home: string;
+    DfmFile: string;
+    Dataset: string;
+  end;
+
   TDfmRead = class(TDfmrPlanHost)  // dl:ok high-response@327f, god-class@327f -- REVIEWED 2026-11-23 TT-DFMREAD (2026-11-27 GCR-2: re-read with the nine one-line TDfmrPlanHost overrides): one read = collect facts + compare; private to the unit, its response set is FireDAC, dictionary and string calls
   strict private
     FRepo: TFDConnection;
@@ -855,6 +868,8 @@ type
     FHomesLeftOut: Integer;   // datasets with no table that an older repository cannot give a home
     FHomeList: TList<TFrDatasetHome>; // the homes of the read, first DFM first
     FHomeSeen: TDictionary<string, string>; // upper home name -> DFM that gave it
+    FOrigins: Boolean;        // DESTTABLE holds a home name, DL_DATASET_ORIGINS exists (schema 12, 1.71)
+    FCaches: TList<TCacheRef>; // the homes a lookup field of the read takes its values from
     FChanges: TList<TFrChange>;
     FItems: TList<TDfmrChangeItem>;
     FColumns: TDfmrColumnCheck; // the repository's schema facts, for SqlFieldColumn
@@ -896,6 +911,8 @@ type
     procedure PlanInputs;
     procedure AddHome(const pForm: TDfmrForm; const pDataset: TDfmrDataset; const pSource: TDatasetSource);
     procedure PlanHomes;
+    procedure AddCacheLookup(const pForm: TDfmrForm; const pField: TDfmrField; pFacts: TFieldFacts; const pSource: string);
+    procedure PlanOrigins;
     procedure UncheckOffered;
     procedure UncheckOrphanInputs;
     function HasSchemaColumn(const pTable, pColumn: string; out pKnown: Boolean): Boolean;
@@ -1252,6 +1269,8 @@ begin
   FHomes := RepoSchemaVersion(pRepo) >= REPO_SCHEMA_VERSION_HOMES;
   FHomeList := TList<TFrDatasetHome>.Create;
   FHomeSeen := TDictionary<string, string>.Create;
+  FOrigins := RepoSchemaVersion(pRepo) >= REPO_SCHEMA_VERSION_ORIGINS;
+  FCaches := TList<TCacheRef>.Create;
   FChanges := TList<TFrChange>.Create;
   FItems := TList<TDfmrChangeItem>.Create;
   FColumns := HasSchemaColumn;
@@ -1277,6 +1296,7 @@ end;
 
 destructor TDfmRead.Destroy;
 begin
+  FCaches.Free;
   FHomeSeen.Free;
   FHomeList.Free;
   FUnchecked.Free;
@@ -2132,6 +2152,8 @@ begin
   end;
   if VTable <> '' then
     pFacts.Add(COL_DEST_TABLE, VTable, '', pSource)
+  else if VSource.Homeless then
+    AddCacheLookup(pForm, pField, pFacts, pSource)
   else if pField.LookupDataSet <> '' then
     pFacts.Add(COL_DEST_TABLE, pField.LookupDataSet, 'unresolved lookup dataset ' + pField.LookupDataSet + ': ' + VSource.Reason, pSource)
   else
@@ -2142,6 +2164,37 @@ begin
   if (Length(VPk) > 0) and ((Length(VPk) > 1) or (not SameText(VPk[0], VKey))) then
     FWarnings.Add(Format('%s: lookup key %s is not the primary key of %s (%s)', [pSource, pField.LookupKeyFields, VTable,
       string.Join(',', VPk)]));
+end;
+
+{ 1.71 LOOKUPCACHE: the lookup dataset has no table of its own (a memory table code fills). DESTTABLE is its dataset home,
+  which gets a row even when its own fields are read as copies of a table; PlanOrigins says what fills it. }
+procedure TDfmRead.AddCacheLookup(const pForm: TDfmrForm; const pField: TDfmrField; pFacts: TFieldFacts; const pSource: string);
+var
+  VOwner: TDfmrForm;
+  VDataset: TDfmrDataset;
+  VHome: TDatasetSource;
+  VCache: TCacheRef;
+  VLocal, VBlock: string;
+begin
+  OwnerForm(pForm, pField.LookupDataSet, VOwner, VLocal); // ReadLookup found the dataset through both calls
+  FAncestry.FindDataset(VOwner, VLocal, VDataset);
+  VCache.Home := DatasetHomeName(VOwner.FormName, VDataset.Name);
+  VCache.DfmFile := VOwner.FileName;
+  VCache.Dataset := VDataset.Name;
+  if not FOrigins then
+  begin
+    pFacts.Add(COL_DEST_TABLE, pField.LookupDataSet, Format('the lookup dataset %s has no table; a repository of schema %d stores ' +
+      'it with its origin (run repo migrate --apply)', [pField.LookupDataSet, REPO_SCHEMA_VERSION_ORIGINS]), pSource);
+    Exit;
+  end;
+  VBlock := DatasetHomeBlock(VCache.Home);
+  pFacts.Add(COL_DEST_TABLE, VCache.Home, VBlock, pSource);
+  if VBlock <> '' then
+    Exit;
+  VHome := LinkedSource(VOwner, VDataset, [LowerCase(VOwner.FileName + '|' + VDataset.Name)], [VDataset.Name]);
+  VHome.TableName := VCache.Home;
+  AddHome(VOwner, VDataset, VHome);
+  FCaches.Add(VCache);
 end;
 
 procedure TDfmRead.WarnForm(const pWhere: string; const pBody: TDfmrBody);
@@ -2941,6 +2994,10 @@ begin
     for VI := VFirst to FChanges.Count - 1 do
     begin
       FChanges.List[VI].Checked := FChanges.List[VI].Checked and KindHasColumn(VKind, FChanges.List[VI].Prop);
+      { 1.71: a table somebody stored for a lookup on a cache is kept; the cache is the unchecked alternative }
+      if (FChanges.List[VI].Prop = COL_DEST_TABLE) and IsDatasetHome(FChanges.List[VI].NewValue)
+        and (FChanges.List[VI].OldValue <> '') and not IsDatasetHome(FChanges.List[VI].OldValue) then
+        FChanges.List[VI].Checked := False;
       if Reconciled(pFacts, FChanges.List[VI].Prop, VWhy) then
       begin
         FChanges.List[VI].Checked := False; // 1.69 TT-RECON-ENG (E6): never auto-checked again
@@ -3175,6 +3232,57 @@ begin
   end;
 end;
 
+{ The value of --db on the command line; '' = the read has no project index (as DRagLint.FieldRepo.DfmReadDerived). }
+function IndexOfCommandLine: string;
+const
+  INDEX_FLAG = '--db';
+var
+  VI: Integer;
+begin
+  Result := '';
+  for VI := 1 to ParamCount - 1 do
+    if SameText(ParamStr(VI), INDEX_FLAG) then
+      Exit(ParamStr(VI + 1));
+end;
+
+{ 1.71 LOOKUPCACHE: the origins of every lookup cache of the read, all rows of a home as one change. An origin that is
+  stored is not replaced by an unknown one: without an index nothing is planned, with one the change is unchecked. }
+procedure TDfmRead.PlanOrigins;
+var
+  VCache: TCacheRef;
+  VTracer: IFrCacheOriginTracer;
+  VIndex: string;
+  VSeen: TArray<string>;
+  VNew, VOld: TArray<TFrCacheOrigin>;
+  VI: Integer;
+  VLost: Boolean;
+begin
+  if FCaches.Count = 0 then
+    Exit;
+  VIndex := IndexOfCommandLine;
+  VTracer := NewCacheOriginTracer(VIndex,
+    function(const pName: string): Boolean
+    begin
+      Result := FSchemaTables.ContainsKey(UpperCase(pName));
+    end);
+  VSeen := nil;
+  for VCache in FCaches do
+  begin
+    if MatchText(VCache.Home, VSeen) then
+      Continue;
+    VSeen := VSeen + [VCache.Home];
+    VNew := VTracer.Trace(VCache.DfmFile, VCache.Dataset);
+    VOld := LoadCacheOrigins(FRepo, VCache.Home);
+    VLost := CacheOriginsUnknown(VNew) and not CacheOriginsUnknown(VOld);
+    if (VLost and (VIndex = '')) or ((VOld <> nil) and (CacheOriginsText(VNew) = CacheOriginsText(VOld))) then
+      Continue;
+    VI := AddRowChange(if VOld = nil then fcoInsert else fcoUpdate, REPO_TABLE_DATASET_ORIGINS, VCache.Home,
+      if VOld = nil then '' else PROP_ORIGIN, CacheOriginsText(VOld), CacheOriginsText(VNew), nil, not VLost);
+    FItems.List[VI].TableName := VCache.Home;
+    FItems.List[VI].CacheOrigins := VNew;
+  end;
+end;
+
 procedure TDfmRead.PlanAll(const pFiles: TArray<string>; pDeletes: Boolean);
 var
   VFacts: TFieldFacts;
@@ -3195,6 +3303,7 @@ begin
       PlanGridForm(Form(VFile).FormName, pDeletes);
     end;
   PlanHomes;
+  PlanOrigins;
   PlanRelations;
   PlanInputs;
 end;
@@ -3969,6 +4078,8 @@ begin
       begin
         if pPlan.Items[VChange.Id - 1].RowTable = REPO_TABLE_DATASET_HOMES then
           ApplyHome(VQuery, VChange, pPlan.Items[VChange.Id - 1])
+        else if pPlan.Items[VChange.Id - 1].RowTable = REPO_TABLE_DATASET_ORIGINS then
+          SaveCacheOrigins(pRepo, pPlan.Items[VChange.Id - 1].TableName, pPlan.Items[VChange.Id - 1].CacheOrigins)
         else if pPlan.Items[VChange.Id - 1].RowTable = REPO_TABLE_RELATIONS then
           ApplyRelation(VQuery, VChange, pPlan.Items[VChange.Id - 1])
         else if pPlan.Items[VChange.Id - 1].RowTable = REPO_TABLE_FIELD_INPUTS then

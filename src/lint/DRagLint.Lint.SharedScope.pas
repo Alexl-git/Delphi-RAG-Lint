@@ -87,6 +87,8 @@ type
     FWhyNot  : TDictionary<string, string>;
     FUsable  : TDictionary<string, Boolean>;
     FBlocked : TDictionary<string, Integer>;  { listing project whose index could not be asked -> verdicts withheld }
+    FWhyProj : TDictionary<string, string>;   { unit path -> the project FWhyNot is about }
+    FBlocker : string;
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->ISymbolStore -- Observed: nil;
     /// FResolve(Trim(AName)).</returns>
@@ -215,6 +217,19 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Judge(const AUnitPath: string; const AUsed: TSiblingUse; out AProjects: string): TSharedVerdict;
+    /// <summary>The project whose missing or stale index made the last Judge answer svUndecided; '' after any other
+    /// verdict. Pass it to NoteUndecidedSite.</summary>
+    property Blocker: string read FBlocker;
+  end;
+
+  /// <summary>One withheld finding site (NoteUndecidedSite).</summary>
+  TUndecidedSite = record
+    /// <summary>The unit path as the own store records it.</summary>
+    FilePath: string;
+    /// <summary>The rule id that would have fired.</summary>
+    Rule: string;
+    /// <summary>The listing project whose index could not be asked.</summary>
+    Project: string;
   end;
 
   /// <summary>The refs of a sibling store that name each of a fixed set of lower-cased names,
@@ -354,8 +369,9 @@ type
 /// <param name="AFile">The unit path as the own store records it.</param>
 /// <param name="ALine">The line the finding would have been anchored on.</param>
 /// <param name="ARule">The rule id that would have fired.</param>
+/// <param name="AProject">The project that could not be asked (TSharedScope.Blocker).</param>
 /// <remarks>
-/// Thread-safe. Process-wide; consulted by the review-marker-unused pass so a marker
+/// Thread-safe. Process-wide until ResetUndecidedSites; consulted by the review-marker-unused pass so a marker
 /// whose finding was withheld for want of a fresh sibling index reads as "cannot judge", not
 /// "suppresses nothing" (DLOK-UNDECIDED).
 /// <!-- drag-lint:auto BEGIN -->
@@ -365,7 +381,16 @@ type
 /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure NoteUndecidedSite(const AFile: string; ALine: Integer; const ARule: string);
+procedure NoteUndecidedSite(const AFile: string; ALine: Integer; const ARule, AProject: string);
+
+/// <summary>Forgets every recorded site: a lint-all run starts with none, also in a process that ran one before.</summary>
+/// <remarks>Thread-safe.</remarks>
+procedure ResetUndecidedSites;
+
+/// <summary>The sites recorded since the last ResetUndecidedSites, one per file, line and rule, in no order.</summary>
+/// <returns>The sites; nil when nothing was withheld.</returns>
+/// <remarks>Thread-safe (a copy).</remarks>
+function UndecidedSites: TArray<TUndecidedSite>;
 
 /// <summary>Was NoteUndecidedSite called for this site in this process?</summary>
 /// <param name="AFile">A file path; compared after slash and case normalisation.</param>
@@ -485,7 +510,7 @@ const
   SEARCH_DIR_KEY = 'dir:';
 
 var
-  GUndecided: TDictionary<string, Boolean>;
+  GUndecided: TDictionary<string, TUndecidedSite>;
   { 1.52 BK-TAILS-ENG: lowercased full unit path -> the .dproj of a .groupproj peer that LISTS the unit
     but has no index; rebuilt by every AddDiscoveredPeers. }
   GUnindexedPeerOf: TDictionary<string, string>;
@@ -506,11 +531,36 @@ begin
   Result:= LowerCase(P) + '|' + IntToStr(ALine) + '|' + LowerCase(ARule);
 end;
 
-procedure NoteUndecidedSite(const AFile: string; ALine: Integer; const ARule: string);
+procedure NoteUndecidedSite(const AFile: string; ALine: Integer; const ARule, AProject: string);
+var
+  Site: TUndecidedSite;
+begin
+  Site.FilePath:= AFile;
+  Site.Rule    := ARule;
+  Site.Project := AProject;
+  TMonitor.Enter(GUndecided);
+  try
+    GUndecided.AddOrSetValue(SiteKey(AFile, ALine, ARule), Site);
+  finally
+    TMonitor.Exit(GUndecided);
+  end;
+end;
+
+procedure ResetUndecidedSites;
 begin
   TMonitor.Enter(GUndecided);
   try
-    GUndecided.AddOrSetValue(SiteKey(AFile, ALine, ARule), True);
+    GUndecided.Clear;
+  finally
+    TMonitor.Exit(GUndecided);
+  end;
+end;
+
+function UndecidedSites: TArray<TUndecidedSite>;
+begin
+  TMonitor.Enter(GUndecided);
+  try
+    Result:= GUndecided.Values.ToArray;
   finally
     TMonitor.Exit(GUndecided);
   end;
@@ -1051,6 +1101,7 @@ begin
   FWhyNot := TDictionary<string, string>.Create;
   FUsable := TDictionary<string, Boolean>.Create;
   FBlocked:= TDictionary<string, Integer>.Create;
+  FWhyProj:= TDictionary<string, string>.Create;
 end;
 
 destructor TSharedScope.Destroy;
@@ -1059,6 +1110,7 @@ begin
     for var Blocked: TPair<string, Integer> in FBlocked do
       AnnounceBlocked(Blocked.Key, Blocked.Value);
   if IsConsole then AnnounceScanWithheld;
+  FWhyProj.Free;
   FBlocked.Free;
   FUsable.Free;
   FWhyNot.Free;
@@ -1106,12 +1158,14 @@ var
   Names: TList<string>;
   Seen : TDictionary<string, Boolean>;
   Why  : string;
+  WhyOf: string;
   St   : ISymbolStore;
 begin
   Names:= TList<string>.Create;
   Seen := TDictionary<string, Boolean>.Create;
   try
     Why:= '';
+    WhyOf:= '';
     { 1. the header: a declared relationship, so an index that cannot answer blocks the verdict }
     for var N in TSharedUnit.ProjectsOf(APath) do
     begin
@@ -1120,7 +1174,11 @@ begin
       St:= Open(N);
       if St = nil then
       begin
-        if Why = '' then Why:= Format('the index of %s (named on its dl:shared header) could not be opened', [Trim(N)]);
+        if Why = '' then
+        begin
+          Why  := Format('the index of %s (named on its dl:shared header) could not be opened', [Trim(N)]);
+          WhyOf:= Trim(N);
+        end;
         Continue;
       end;
       if IsSelf(St) then Continue;
@@ -1156,6 +1214,7 @@ begin
       var Peer: string:= UnindexedPeerListing(APath, ViaSearchPath);
       if Peer <> '' then
       begin
+        WhyOf:= ChangeFileExt(ExtractFileName(Peer), '');
         Why:= Format('project %s %s but has no index (%s)', [ChangeFileExt(ExtractFileName(Peer), ''),
           (if ViaSearchPath then 'may compile the unit through its search path' else 'lists the unit'), Peer]);
         if not NoteScanWithheld(Peer) then AnnounceUnindexedPeer(Peer);
@@ -1163,6 +1222,7 @@ begin
     end;
     FListing.AddOrSetValue(LowerCase(APath), Names.ToArray);
     FWhyNot.AddOrSetValue(LowerCase(APath), Why);
+    FWhyProj.AddOrSetValue(LowerCase(APath), WhyOf);
   finally
     Seen.Free;
     Names.Free;
@@ -1176,6 +1236,7 @@ var
   St     : ISymbolStore;
 begin
   AProjects:= '';
+  FBlocker := '';
   if AUnitPath = '' then Exit(svNotShared);
   if not FListing.ContainsKey(LowerCase(AUnitPath)) then ResolvePath(AUnitPath);
   Listing:= FListing[LowerCase(AUnitPath)];
@@ -1183,6 +1244,7 @@ begin
   if Why <> '' then
   begin
     AProjects:= Why;
+    if not FWhyProj.TryGetValue(LowerCase(AUnitPath), FBlocker) then FBlocker:= '';
     Exit(svUndecided);
   end;
   if Length(Listing) = 0 then Exit(svNotShared);
@@ -1196,6 +1258,7 @@ begin
       if not FBlocked.TryGetValue(N, Withheld) then Withheld:= 0;
       FBlocked.AddOrSetValue(N, Withheld + 1);
       AProjects:= Format('the index of %s is missing or not fresh', [N]);
+      FBlocker := N;
       Exit(svUndecided);
     end;
     if AUsed(St) then Exit(svUsedElsewhere);
@@ -1321,7 +1384,7 @@ begin
 end;
 
 initialization
-  GUndecided:= TDictionary<string, Boolean>.Create;
+  GUndecided:= TDictionary<string, TUndecidedSite>.Create;
   GUnindexedPeerOf:= TDictionary<string, string>.Create;
   GPeerAnnounced:= TDictionary<string, Boolean>.Create;
   GScannedRoots:= TDictionary<string, Boolean>.Create;

@@ -99,7 +99,7 @@ const
     so the second bump is what makes them re-parse. Before the fix an imported
     unit whose type appeared only in such a signature read as unused
     (unused-unit-in-uses false positive). Guard:
-    tests\autotest\run_impl_only_signature_type_uses.ps1 }
+    DLTester DLT.T4cs2.ImplOnlySignatureTypeUses }
   { 1.21.1 -> 1.22.0 (2026-10-14, two fixes, one re-parse):
     (1) a statement-level `if C then Foo else Bar;` parses as
     (statement (exprIf ..)) -- the inline if-EXPRESSION -- and its bare-call
@@ -109,22 +109,22 @@ const
     tests\autotest\run_bare_call_in_exprif_refs.ps1.
     (2) symbol_facts SQL tables were cut at '$' (FIB$ENUMVALUES -> 'FIB', and
     a SELECT FROM such a table lost its read entirely). Guard:
-    tests\autotest\run_sql_dollar_identifier.ps1. }
+    DLTester DLT.T4gs1.SqlDollarIdentifier. }
   { 1.22.0 -> 1.23.0 (2026-10-23, e3d/extractor-batch, one re-parse):
     (1) a type alias's target emits type_use refs (TTokList = TList<TTok>;
     plain and strong alias). Guard: tests\autotest\run_alias_rhs_refs.ps1.
     (2) routine-local type/const sections emit symbols + refs, and a local
     enum's values are scoped to their routine (TEnumValueDecl.OwnerRoutineId).
-    Guard: tests\autotest\run_routine_local_decls.ps1.
+    Guard: DLTester DLT.T4gs1.RoutineLocalDecls.
     (3) the member of Self.X records receiver_text 'Self' at insert (read and
-    write). Guard: tests\autotest\run_self_member_receiver.ps1. }
+    write). Guard: DLTester DLT.T4as3.SelfMemberReceiver. }
   { 1.23.0 -> 1.24.0 (2026-10-25, X batch, ONE re-parse for five lanes):
     (X1) the parser takes a postfix ^ before a member access (P^.K) and a
     member chain off an array element (A[0].K, R.Arr[1].K) records its
-    receiver. Guard: tests\callresolve\run_local_read_chain_bind.ps1.
+    receiver. Guard: tests\callresolve\DLTester DLT.CR.LocalReadChainBind.
     (X4) an enum type declared under the SCOPEDENUMS ON directive carries the fact
     symbols.directives = 'scopedenums'. Guard:
-    tests\autotest\run_enum_bare_read_scoped.ps1.
+    DLTester DLT.T4ds1.EnumBareReadScoped.
     (X5) the .dproj define reader REPLACES per config group and maps a
     custom config through its own groups, so which IFDEF branches parse
     can change. Guard: tests\preprocess\run_profile.ps1.
@@ -133,13 +133,13 @@ const
   { 1.24.0 -> 1.25.0 (2026-10-26, extract-136 = the 1.36.0 release, ONE re-parse for
     the EXTRACT base, XT-RAISE, XT-POLY, XT-T11 and A7-I):
     (E) a multi-line SQL.Add chain emits its table reads; non-ANSI identifiers and
-    paths index. Guards: tests\autotest\run_sql_reads_multiline_add.ps1,
-    run_index_nonansi_identifiers.ps1, run_index_nonansi_path.ps1.
+    paths index. Guards: DLTester DLT.T4gs2.SqlReadsMultilineAdd,
+    DLTester DLT.T4cs2.IndexNonansiIdentifiers, DLTester DLT.T4cs2.IndexNonansiPath.
     (RAISE) `raise E` and an `on E: T do` handler emit refs of kind raise / handle.
-    Guard: tests\autotest\run_raise_handle_refs.ps1.
+    Guard: DLTester DLT.T4bs2.RaiseHandleRefs.
     (POLY) a class-reference type emits kind classref; new tables dispatch_edges and
     classref_args (additive, no schema bump). Guards: run_classref_kind.ps1,
-    tests\callresolve\run_dispatch_edges.ps1, run_forms_csv_v10.ps1.
+    tests\callresolve\DLTester DLT.CR.DispatchEdges, DLTester DLT.T4fs7.FormsCsvV10.
     (T11) untypable receivers record their receiver CST text. Guard:
     tests\callresolve\run_receiver_cst_capture.ps1.
     (A7-I) a PROJECT index preprocesses with the project's ACTIVE build config
@@ -153,7 +153,7 @@ const
     extractor lands under it; no DB may be re-parsed under 1.26.0 before T1 is
     merged (an engine built from T0 alone stores EMPTY data_flows under this
     fingerprint). Plan: docs\superpowers\plans\2026-10-27-taint-interprocedural-plan.md.
-    Guard: tests\autotest\run_dataflow_facts.ps1 (T1).
+    Guard: DLTester DLT.T4cs3.DataflowFacts (T1).
     Later lanes ride the SAME 1.26.0-alpha (no further bump, baseline re-pinned
     within it): INC/INC2/INC3 index only the ACTIVE include files under the
     includer's exact define values ($IF value defines, CompilerVersion, IFOPT,
@@ -180,7 +180,7 @@ const
       branch);
     * the define profile names the Delphi the environment names (VERxxx), and
       CompilerVersion / RTLVersion follow it.
-    Guards: run_overload_impl_shape.ps1, run_index_facts_use_preprocessed_parse.ps1,
+    Guards: run_overload_impl_shape.ps1, DLTester DLT.T2f1.IndexFactsUsePreprocessedParse,
     run_preprocess_compiler_version.ps1. }
   { 1.27.0 -> 1.28.0 (2026-11-01, release 1.39.2): the grammar DLL is rebuilt from
     tree-sitter-delphi13 v1.4.0 (12088ad), which changes the trees every file
@@ -189,7 +189,7 @@ const
     `var X: T library;` carries a kLibrary child; Delphi 12+ multi-line strings
     ('''...''') are a token of their own and an ordinary '...' string no longer
     runs past end of line. No extractor code change rides on it (a multi-name
-    declaration already emitted every name: run_extractor_multi_name_fields.ps1). }
+    declaration already emitted every name: DLTester DLT.T2e1.ExtractorMultiNameFields). }
   { 1.28.0 -> 1.29.0 (2026-11-01, 1.40 Phase B, feat/x129 -- ONE bump for the batch):
     * call: a method-resolution clause (`procedure IJob.Execute = RunJob;`) is a
       symbols row 'IJob.Execute' (directives 'resolution', signature '= RunJob'),
@@ -568,7 +568,7 @@ const
   /// skipped), and narrows same-arity overload ties to the implementing method with
   /// the same parameter type list (ORM3 CLIENT: 454 ambiguous implements rows).
   /// Remedy: index --all --resolve-only; guard
-  /// tests\callresolve\run_interface_dispatch_generic.ps1.</para>
+  /// tests\callresolve\DLTester DLT.CR.InterfaceDispatchGeneric.</para>
   /// <para>1.17.0-alpha -&gt; 1.18.0-alpha (2026-11-03, 1.42 wave 1, rides the 1.30.0
   /// extractor re-parse): a routine named as a procedure VALUE binds its identity with
   /// no call edge (GAP-CALLERS, guard tests\callresolve\run_proc_value_bind.ps1);
@@ -581,10 +581,10 @@ const
   /// through the outer routine's locals (RECV-UNDECIDABLE slice; guards
   /// tests\callresolve\run_inline_var_ctor_bind.ps1, run_nested_outer_local_bind.ps1); a with
   /// target whose surface leaves the index falls through when the library proves it lacks
-  /// the name (WITH-SELF-PROP, guard tests\autotest\run_with_self_prop.ps1).</para>
+  /// the name (WITH-SELF-PROP, guard DLTester DLT.T3s11.WithSelfProp).</para>
   /// <para>1.20.0-alpha -&gt; 1.21.0-alpha (2026-11-07, 1.46): A[i].X by element type
   /// (E-RENAME-ELEMENT-TYPE); the nearest override binds certain (E-BIND-NEAREST-WINS, guards
-  /// tests\callresolve\run_bind_nearest_wins.ps1, run_bind_nearest_dcc.ps1); redeclared property
+  /// tests\callresolve\DLTester DLT.CR.BindNearestWins, run_bind_nearest_dcc.ps1); redeclared property
   /// accessors; library globals, unit-qualified routines, the TObject root and class-var fields
   /// (E-RECV-UNDECIDABLE D02/D03/D04/D12); exception types bind.</para>
   /// <para>1.21.0-alpha -&gt; 1.22.0-alpha (2026-11-08, 1.47, rides the 1.34.0 extractor
@@ -4168,7 +4168,7 @@ function DocRegionFitsDecl(AEndLine, ADeclLine, AAllowGap: Integer;
   discriminates exactly as its name says.
 
   Why the earlier claim was wrong is worth keeping: the mutation that "proved"
-  it was applied to a Win64 build, while run_formsmap.ps1 (and run_wiring.ps1)
+  it was applied to a Win64 build, while DLTester DLT.T3s6.Formsmap (and DLTester DLT.T3s11.Wiring)
   default to src\cli\Win32\Debug\drag-lint.exe, which no Win64 build refreshes.
   The mutated code was never executed. An under-claim is safer than an
   over-claim but it is not free -- as written it would have sent a later
@@ -4261,6 +4261,11 @@ const
   /// <remarks>Binds refs.symbol_id or refs.external_target only, like REF_KIND_PROP_SPEC.
   /// Emitted only by a deep (usage-ref) parse.</remarks>
   REF_KIND_REC_FIELD = 'record-field';
+  /// <summary>symbols.modifiers token of a constant declared by a statement in a routine body
+  /// (`const C = F(X);`).</summary>
+  /// <remarks>1.71. Its value may be computed at run time and its scope is the enclosing block, from the
+  /// declaration on; its parent is the routine, as for an inline var. Test it with IsInlineConst.</remarks>
+  CONST_MOD_INLINE = 'inline';
   /// <summary>1.52 EXTGAPS2 (HB6): one entry of an `exports` clause (`exports Foo, U.Bar name 'b';`): the
   /// routine is named, not called. name_text = the routine's last name segment, receiver_text = its
   /// qualifier ('' when bare).</summary>
@@ -4270,7 +4275,7 @@ const
   /// rename, the unused-symbol rules, find-deadcode) still see the bound ref, so an exported routine is
   /// never dead; check-init roots read it as the 'exported' escape class. Was REF_KIND_CALL with a
   /// certain call edge (150 X1) until 1.52. Emitted only by a deep (usage-ref) parse. Pinned by
-  /// tests\autotest\run_exports_clause_refs.ps1 and run_extgaps2_extraction.ps1.</remarks>
+  /// DLTester DLT.T2e1.ExportsClauseRefs and run_extgaps2_extraction.ps1.</remarks>
   REF_KIND_EXPORT = 'export';
   /// <summary>1.61 EXT item 10: refs.receiver_text of a receiver longer than the parser's 4096-char
   /// cap. A receiver IS there (so it is never '', which means "bare name"), but its text was not kept.</summary>
@@ -4286,7 +4291,7 @@ const
   /// find-callers of the accessor and unused-public-symbol see the implicit site. An array, a string, a
   /// library type and an indexed property's own index leave it unbound. Its name never matches an
   /// identifier, so rename never edits one. Emitted only by a deep (usage-ref) parse. Pinned by
-  /// tests\autotest\run_v152_RENFACT.ps1.</remarks>
+  /// DLTester DLT.T170n.V152Renfact.</remarks>
   REF_KIND_INDEX_ACCESS = 'index-access';
   /// <summary>The name_text of every REF_KIND_INDEX_ACCESS ref: not an identifier, by design.</summary>
   REF_NAME_INDEX_ACCESS = '[]';
@@ -4355,7 +4360,7 @@ const
 /// NOT begin with it as a whole word -- the span holds the iterable, which is the for-in marker.</returns>
 /// <remarks>
 /// An explicit `L.GetEnumerator` is spanned on its own name and answers False.
-/// Case-insensitive, like Delphi. Pure. Pinned by tests\callresolve\run_forin_enumerator_refs.ps1.
+/// Case-insensitive, like Delphi. Pure. Pinned by tests\callresolve\DLTester DLT.CR.ForinEnumeratorRefs.
 /// TEXT ONLY: an iterable whose first word IS the member's name (`for X in Current do`) reads as
 /// explicit here. Callers that hold the ref's receiver_text use the overload that takes it.
 /// <!-- drag-lint:auto BEGIN -->
@@ -4384,7 +4389,7 @@ function IsForInImplicitSite(const ANameText, ALineText: string; ACol: Integer):
 /// The iterable's own read (receiver ''), an explicit `E.Current` (receiver `E`) and an explicit
 /// `L.GetEnumerator().Current` (after a '.') answer False. A REF_RECEIVER_TOO_LONG receiver answers as the
 /// text-only overload does. Case-insensitive. Pure. Pinned by tests\autotest\run_forin_site.ps1 (unit) and
-/// tests\callresolve\run_forin_named_iterable.ps1 (index / rename).
+/// tests\callresolve\DLTester DLT.CR.ForinNamedIterable (index / rename).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Analysis.PurityStage.UnfollowedForInSite (DRagLint.Analysis.PurityStage.pas), DRagLint.Index.CallResolver.TCallResolver.ForInIntrinsicTarget (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas), DRagLint.Refactor.Rename.TRenameRefactoring.Build (DRagLint.Refactor.Rename.pas), DRagLint.Refactor.RenameProof.TProver.CheckForInSites (DRagLint.Refactor.RenameProof.pas) (+1 more)</para>
 /// <para>Calls: CharInSet, Copy, DRagLint.Core.Model.IsForInImplicitSite.AfterDot, DRagLint.Core.Model.IsForInImplicitSite.StartsWithWord, DRagLint.Core.Model.IsForInImplicitSite/3, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.EndsWith/2</para>
@@ -4833,6 +4838,13 @@ function IncludeUsesRefusal(const AVerb: string; const AUse: TUnitUse; const AHo
 /// </remarks>
 function IncludeEditRefusal(const AKind, ASymbol, AIncPath: string; AIncLine: Integer;
   const AHostPath: string; AHostLine: Integer): string;
+
+/// <summary>Whether a symbol is a constant declared by a statement in a routine body.</summary>
+/// <param name="ASym">Any symbol; Kind and Modifiers are read.</param>
+/// <returns>True for a const row whose modifiers hold CONST_MOD_INLINE.</returns>
+/// <remarks>A reader that takes a const for a compile-time value, or for visible in its whole routine,
+/// must leave these out.</remarks>
+function IsInlineConst(const ASym: TSymbol): Boolean;
 
 implementation
 
@@ -5348,6 +5360,11 @@ begin
   if Trim(ARefAlias) = '' then
     raise EArgumentException.Create('CallSiteRefKindSql: ARefAlias must name a table or alias');
   Result:= ARefAlias + '.kind = ' + QuotedStr(REF_KIND_CALL);
+end;
+
+function IsInlineConst(const ASym: TSymbol): Boolean;
+begin
+  Result:= (ASym.Kind = skConstDecl) and (' ' + ASym.Modifiers.ToLower + ' ').Contains(' ' + CONST_MOD_INLINE + ' ');
 end;
 
 function CanBeCallTarget(AKind: TSymbolKind): Boolean;

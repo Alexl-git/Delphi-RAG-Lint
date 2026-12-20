@@ -1,5 +1,5 @@
 unit uFnArr;
-{ run_forin_named_iterable.ps1: arrays whose names are the three implied members. The
+{ DLTester DLT.CR.ForinNamedIterable: arrays whose names are the three implied members. The
   compiler enumerates an array itself, so all nine implied refs bind the intrinsic. }
 interface
 type

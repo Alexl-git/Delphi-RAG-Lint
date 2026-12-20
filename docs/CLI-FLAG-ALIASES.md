@@ -54,7 +54,7 @@ Each alias group has exactly one **canonical** spelling. Today's table:
 
 ## Guards
 
-* `tests\autotest\run_flag_verb_map.ps1` -- the table equals the parser's alias groups
+* `DLTester DLT.T4gs3.RunFlagVerbMap` -- the table equals the parser's alias groups
   (two-way); no `--help` line outside the alias rows names an alias; every alias is
   listed under its canonical flag; the per-verb gap counts an OPTION, so a verb that
   reads `TArgs.Output` and names `--output` is documented (planted controls prove an

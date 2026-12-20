@@ -2,7 +2,7 @@ unit PMain;
 
 { 1.67 PTR167 fixture: subscripts of a NON-generic TList (Items: Pointer), and P / Result declared with the BUILT-IN
   type Pointer beside the project's generic Pointer<T> (Spring.pas). Markers P1..P8 (statements) and D1..D6 (type
-  uses) name the lines tests\autotest\run_v167_PTR167.ps1 reads. }
+  uses) name the lines DLTester DLT.T4ds7.Ptr167 reads. }
 
 interface
 

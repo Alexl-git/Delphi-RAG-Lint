@@ -61,12 +61,12 @@ const
   IdF5c = 'F5c control: with coverage imported there is no note and real percentages are drawn';
   IdF7a = 'F7a every github/bitbucket purl is lowercase';
   IdF7b = 'F7b control: the predicate flags an upper-case purl';
-  IdN1 = 'N1 README line 1 names tests\autotest\run_v156_SBOM1.ps1 and has no control character';
+  IdN1 = 'N1 README line 1 names DLT.T2m1.Sbom1 and has no control character';
   NoCoverageNote = 'no coverage imported -- complexity only';
   RowText = '[DL_FIELDS_INFO ORDERS|TOTAL]'#13#10'VISIBLE=true'#13#10'TRIGGERED=false'#13#10'DISPLAY_WIDTH=0'#13#10'BG_COLOR=false'#13#10'FG_COLOR=false'#13#10'UNIQUE_FLAG=false'#13#10 +
     'FIELD_KIND=1'#13#10'PRIMARY_KEY=false'#13#10'CUSTOM_TYPE=false'#13#10'ISCALCULATED=false'#13#10'ISLOOKUP=false'#13#10'ISENUM=false'#13#10'UI_TAG=0'#13#10#13#10'#end DL_FIELDS_INFO 9';
   SkipLine = '^warning: lineage: skipped \(the repository is schema 4: derived fields need schema 5; run repo migrate --apply\)\r?$';
-  ReadmeLine1 = 'CycloneDX 1.6 JSON schema, vendored unchanged for tests\autotest\run_v156_SBOM1.ps1.';
+  ReadmeLine1 = 'CycloneDX 1.6 JSON schema, vendored unchanged for DLTester DLT.T2m1.Sbom1.';
 
 /// <summary>The runner's Run: an engine call with stdout and stderr merged.</summary>
 function RunEngine(pFx: TC4Fx; const pArgs: array of string): TDLProcResult;

@@ -1,0 +1,10 @@
+default: <*> exempt (setter/ctor/plain/const/var/out/case)	static+runtime	5	
+default: NewValue still reported	static+runtime	1	
+default: SourceFile still reported	static+runtime	1	
+default: Foo still reported (decl + impl of Controls, Plain)	static+runtime	1	
+default: AOwner accepted by prefix A	static+runtime	1	
+override: Foo exempt	static+runtime	1	
+override: Value reported again	static+runtime	1	
+override: Source reported again	static+runtime	1	
+override: Owner reported again	static+runtime	1	
+empty list: Value reported	static+runtime	1	

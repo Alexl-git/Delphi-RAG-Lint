@@ -32,7 +32,7 @@ const
 /// <param name="ALibraryStore">The platform library index, or nil. It answers which library classes
 /// are forms, so a form descending from TdxRibbonForm counts (measured: the only form of Loader2025).
 /// Without it such a form is unknown and stays silent.</param>
-/// <returns>One 'datamodule-form-global' warning per (data module unit, form variable), anchored at
+/// <returns>One 'datamodule-form-global' hint per (data module unit, form variable), anchored at
 /// the first reference; the message counts the references.</returns>
 /// <remarks>
 /// Not thread-safe. A form variable named only inside an inactive {$IFDEF} branch has no
@@ -210,7 +210,7 @@ var
         if not VarVisibleFrom(AFileId, FormVars[Pair.Key], V) then Continue;
         var F: TLintFinding:= Default(TLintFinding);
         F.RuleId   := DATAMODULE_FORM_GLOBAL_RULE;
-        F.Severity := 'warning';
+        F.Severity := 'hint';
         F.FilePath := Path;
         F.StartLine:= Pair.Value.StartLine;
         F.StartCol := Pair.Value.StartCol;

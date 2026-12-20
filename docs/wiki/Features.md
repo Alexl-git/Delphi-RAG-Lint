@@ -148,11 +148,11 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**631 rules. 161 have an auto-fix. 490 are on by default.** 481 are built-in checks; 150 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**637 rules. 161 have an auto-fix. 496 are on by default.** 486 are built-in checks; 151 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 215 | 48 |
+| bug-patterns | 219 | 48 |
 | complexity | 18 | 3 |
 | concurrency | 2 | - |
 | data-flow | 13 | 3 |
@@ -171,10 +171,10 @@ Rules, autofix, suppression markers and project-wide checks.
 | refactoring | 41 | 19 |
 | resource-lifetime | 25 | 9 |
 | review-markers | 6 | 2 |
-| security | 60 | 2 |
+| security | 62 | 2 |
 | structure | 36 | 17 |
 | ui | 1 | 1 |
-| **Total** | **631** | **161** |
+| **Total** | **637** | **161** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -190,6 +190,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Copy All Diagnostics](Copy-All-Diagnostics) | Structure form: Copy All Diagnostics; `lint` |  |
 | [Copy Diagnostics (Current File)](Copy-Diagnostics-Current-File) | About window: Copy Diagnostics (Current File); `lint` |  |
 | [Copy Selected Diagnostics](Copy-Selected-Diagnostics) | Structure form: Copy |  |
+| [Credentials in URLs, logs and errors; SQL macro text](v200-credential-rules) | `lint-all`; `lint` |  |
 | [Crypto and web Sonar rules: weak hash, seeded RNG, short keys, IV, routes](v170-sonar-crypto) | `lint-all`; `lint` |  |
 | [Cycle edge written in an include (lint rule)](cycle-edge-in-include) | `lint-all`; `lint` |  |
 | [Data clump (lint rule)](smell-rules-and-repair-time) | `lint-all` |  |
@@ -245,6 +246,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules new in 1.65](lint-rules-165) | `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules new in 1.66](lint-rules-166) | `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint-all` |  |
 | [Lint rules new in 1.67](lint-rules-167) | `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint` |  |
+| [Lint rules on SQL text: NULL, INSERT, joined words, LIKE wildcard](sql-text-rules) | `lint` |  |
 | [Lint rules on the static type of a reference](ref-type-rules) | `lint-all` |  |
 | [Lint rules schema-unknown-column, -type-mismatch and -required-not-set](v154-schema-rules) | `lint-all` |  |
 | [Lint rules sql-param-mismatch and query-in-loop](v154-sql-rules) | `lint` |  |
@@ -252,7 +254,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 631 rules, 161 fixable; `rules` |  |
+| [Lint rules](rules) | 637 rules, 161 fixable; `rules` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock order inversion rule](v156-lock-order-rule) | `lint-all` |  |
@@ -420,6 +422,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [metrics](metrics) | `metrics` |  |
 | [Migrate saved reports](migrate-reports) | `migrate-reports` |  |
 | [Overview (first-turn summary)](Overview-first-turn) | `overview` |  |
+| [Project Explorer](explorer) | `explorer` | experimental |
 | [Reverse Call Tree (clickable, Messages window)](Reverse-Call-Tree-clickable-Messages-window) | `reverse-calltree`; drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)... |  |
 | [Reverse Call Tree (who calls this, N-deep)](Reverse-Call-Tree-who-calls-this-N-deep) | drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)...; `reverse-calltree` |  |
 | [sbom](sbom) | `sbom` |  |
@@ -560,6 +563,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [Grid column editors in the field repository](grid-column-editors) | procedure: `docs\wiki\grid-column-editors.md` |  |
 | [info](info) | `info` |  |
 | [Library Drift Check](Library-Drift-Check) | drag-lint > Index & Maintenance > Library Drift Check...; `library-drift` |  |
+| [Lookup caches and what fills them](repo-lookup-caches) | `repo read-dfm`; `repo migrate`; `repo check` |  |
 | [Lookup layer SDK (interface, fake, conformance suite)](lookup-layer-sdk) | `sdk\pascal\lookup\tests\run_lookup_conformance_selftest.ps1` |  |
 | [Maintenance](Maintenance) | procedure: `docs\wiki\Maintenance.md` |  |
 | [manifest where / migrate (installed layout v2)](installed-layout-v2) | `manifest where`; `manifest migrate` |  |

@@ -9,7 +9,7 @@ program ConstProbe;
   array's, and prints the rows of the mem tables in the `repo backup` text form (#DLREPO records and
   the "#end TABLE n" trailers) so the runner can compare the output with the backup of the same repository.
   Argument 1: the repository schema version (1 or 2), which selects the column lists.
-  Not part of the product; built only by tests\autotest\run_fieldrepo_constgen.ps1. }
+  Not part of the product; built only by DLTester DLT.T4e3.Constgen. }
 
 uses
   System.SysUtils,

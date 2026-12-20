@@ -201,7 +201,7 @@ begin
         end;
         FRec.Add('S4 the copy is indexed with the project defines (XOnly present, QOnly absent, a project profile digest)',
           (NX >= 1) and (NQ = 0) and (Length(Bd) = 1) and TRegEx.IsMatch(Bd[0][0], '^[0-9a-f]{8}$'));
-        FRec.Add('S5 the copy row names the library it was compared with', (Length(CA) = 1) and SameText(CA[0][2], S.LibDb), 'lib=''' + (if Length(CA) > 0 then CA[0][2] else '') + '''');
+        FRec.Add('S5 the copy row names the library it was compared with', (Length(CA) = 1) and (Length(CA[0]) > 2) and SameText(CA[0][2], S.LibDb), 'lib=''' + (if (Length(CA) > 0) and (Length(CA[0]) > 2) then CA[0][2] else '') + '''');
 
         var RA2: TRun:= S.IndexProject('ProjA.dproj', DbA, []);
         FRec.Add('S6 a second run with nothing changed reuses the selection (stamp) and keeps the copy',
@@ -224,10 +224,12 @@ begin
         // S: eviction and back
         var Pa: string:= TPath.Combine(S.Work, 'ProjA.dproj');
         var PaText: string:= TFile.ReadAllText(Pa);
-        var FilesBefore: Integer:= StrToIntDef(TT4S10.SqlRows(DbA, 'SELECT COUNT(*) AS n FROM files', S.Work)[0][0], -1);
+        var FilesBeforeRows: TArray<TArray<string>>:= TT4S10.SqlRows(DbA, 'SELECT COUNT(*) AS n FROM files', S.Work);
+        var FilesBefore: Integer:= if (Length(FilesBeforeRows) > 0) and (Length(FilesBeforeRows[0]) > 0) then StrToIntDef(FilesBeforeRows[0][0], -1) else -1;  // no row (sql failed): -1 fails the count check
         TFile.WriteAllText(Pa, PaText.Replace('PROJ_X;PROJ_Q;', 'PROJ_Q;'), TEncoding.ASCII);
         var RE: TRun:= S.IndexProject('ProjA.dproj', DbA, []);
-        var FilesAfter: Integer:= StrToIntDef(TT4S10.SqlRows(DbA, 'SELECT COUNT(*) AS n FROM files', S.Work)[0][0], -1);
+        var FilesAfterRows: TArray<TArray<string>>:= TT4S10.SqlRows(DbA, 'SELECT COUNT(*) AS n FROM files', S.Work);
+        var FilesAfter: Integer:= if (Length(FilesAfterRows) > 0) and (Length(FilesAfterRows[0]) > 0) then StrToIntDef(FilesAfterRows[0][0], -1) else -1;  // no row (sql failed): -1 fails the count check
         FRec.Add('S10 PROJ_X removed from ProjA: the copy is evicted (row gone, LibUnit gone, files= one less)',
           (RE.Code = 0) and (Length(S.Copies(DbA)) = 0) and not S.HasFile(DbA, 'LibUnit.pas') and (FilesAfter = FilesBefore - 1) and TT4S10.Rx(RE.Out, 'cond-select: evicted 1 copy'),
           'files ' + IntToStr(FilesBefore) + ' -> ' + IntToStr(FilesAfter) + #10 + RE.Out);

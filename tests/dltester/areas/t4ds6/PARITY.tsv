@@ -213,3 +213,4 @@ autotest__run_v152_DOCPOL	p2 real summary silent for both rules	TDLT4ds6V152Docp
 autotest__run_v152_DOCPOL	p3 doc-malformed-summary OFF by default	TDLT4ds6V152DocpolTest.T1V152DocpolCheck	exe	check-for-check
 autotest__run_v152_DOCPOL	p4 doc-malformed-summary fires once enabled	TDLT4ds6V152DocpolTest.T1V152DocpolCheck	exe	check-for-check
 autotest__run_v152_DOCPOL	p5 placeholder is not reported as malformed	TDLT4ds6V152DocpolTest.T1V152DocpolCheck	exe	check-for-check
+autotest__run_v152_PROJ2	index exit 0	TDLT4ds6V152Proj2Test.T1V152Proj2Check	exe	skip-arm

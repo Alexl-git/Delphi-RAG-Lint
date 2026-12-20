@@ -264,6 +264,8 @@ begin
     var Width: Integer:= CFactMax + Pass;
     Lines:= TD1.Lines(TD1.Get(Shared));
     CalledFromRange(Lines, F, L);
+    if F < 0 then
+      Break;  // no Called-from block (document failed): E3b's fields stay unset and its checks fail
     var L1: string:= TRegEx.Replace(Lines[F], ',\s+', ', ');
     var At: Integer:= L1.IndexOf(', ') + 2;
     Lines[F]:= L1.Substring(0, At) + StringOfChar(' ', Width - L1.Length) + L1.Substring(At);

@@ -294,7 +294,7 @@ const
   CBreakRaise      = 4;    // DRAGLINT_CYCLEFIX_BREAK=4 (--apply): the after gate raises once the files are written
   { No default limit on a build (owner ruling 2026-10-26, lane X-BT): the IDE shows progress and has
     Cancel, and a slow machine must not abort a result the user waits for. --build-timeout <s> sets one;
-    tests\autotest\run_cyclefix_timeouts.ps1 pins this default. }
+    DLTester DLT.T4bs1.CyclefixTimeouts pins this default. }
   CDefaultBuildTimeoutS = 0; // seconds; 0 = no limit
   CMsPerSec         = 1000;
   CMaxBuildTimeoutS = High(Cardinal) div CMsPerSec - 1; // --build-timeout ceiling (~49 days): below INFINITE in ms

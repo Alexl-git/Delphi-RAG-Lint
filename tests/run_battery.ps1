@@ -59,7 +59,7 @@
   -----------------------------------------------------------------------
   A clean checkout of c4b78d0 enumerates 192 executed / 193 found; the working
   tree this phase was done in enumerates 194 / 195, because two runners
-  (run_hover_callsite.ps1, run_typeat_generic_member.ps1) are UNTRACKED files
+  (DLTester DLT.T4fs1.HoverCallsite, DLTester DLT.T4ds5.TypeatGenericMember) are UNTRACKED files
   that exist only there. Every report in the phase quoted the larger pair as if
   it described the commit. So this script now prints WHICH TREE it counted in --
   the path, the commit, whether the tree is dirty, and how many of the runners it

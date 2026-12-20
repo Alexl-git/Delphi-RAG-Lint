@@ -1,5 +1,5 @@
 # concept_search_drop_tables.ps1 -- drop the concept-search tables + triggers from a drag-lint index DB.
-# Used by run_concept_search.ps1 to simulate an index built before the feature existed (replaces
+# Used by DLTester DLT.T2c1.ConceptSearch to simulate an index built before the feature existed (replaces
 # concept_search_drop_tables.py; goes through the engine's sqlite3.dll, no python).
 # Usage: pwsh -File concept_search_drop_tables.ps1 -DbFile <db> -SqliteDll <sqlite3.dll>
 # Prints DROPPED triggers=<n> left=<names> on success; exit 1 if anything concept-search remains,

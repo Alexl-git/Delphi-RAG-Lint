@@ -1,11 +1,5 @@
-index RootInput	static+runtime	1	
-index DefaultProp	static+runtime	1	
-index Guard	static+runtime	1	
-index DfmUnused	static+runtime	1	
-rules --json: dfm-input-control-on-form-root	static+runtime	1	
-rules --json: explicit-default-property-reference	static+runtime	1	
-rules --json: unused-guard-interface	static+runtime	1	
-rules --json: dfm-component-unused	static+runtime	1	
+index <*>	static+runtime	4	
+rules --json: <*>	static+runtime	4	
 G4.1 fires on the five root input controls, nothing else (panel children, button, label, TcxLabel silent)	static+runtime	1	
 G4.1 near-miss: an edit on a frame root is silent	static+runtime	1	
 G4.1 positive control: rule OFF -> 0	static+runtime	1	

@@ -1,0 +1,8 @@
+# autotest__run_v161_GATE	static+runtime labels; seed log: C:\TEMP\b170t\log\tests__autotest__run_v161_GATE.ps1.log
+S1 ControlChannelEnabledFor names 'lint --fix'	static+runtime	1	
+P1a setup: the after-build parked	static+runtime	1	
+P1b shutdown stops it: exit 1 (rolled back), not killed	static+runtime	1	
+P1c the tree is byte-identical to before	static+runtime	1	
+G1a setup: the after-build parked	static+runtime	1	
+G1b shutdown stops it: exit 1 (rolled back), not killed	static+runtime	1	
+G1c the tree is byte-identical to before	static+runtime	1	

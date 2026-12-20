@@ -3,7 +3,8 @@ unit DRagLint.Charts.Q.TableRelations;
 { drag-lint 1.66 -- lane CH2a: the chart question `table-relations` (`ask table-relations --target <x>`).
   An entity-relation page of the project's field repository: tables as nodes, the N:1 relations of the
   cross-table design as edges (FK constraints, and stored FORM / HAND relations) and the lookup fields
-  (DL_FIELDS_INFO.DESTTABLE) as dotted edges.
+  (DL_FIELDS_INFO.DESTTABLE) as dotted edges; a lookup on a cache (1.71: DESTTABLE is a dataset home) goes to the tables the cache
+  is filled from, or to the cache itself when they are not known.
 
   No second relation reader: the edges are exactly DRagLint.FieldRepo.RelationRepo.LoadRelationGraph's (the
   graph `repo paths` walks), read-only; the lookups are one SELECT on DL_FIELDS_INFO. The repository is the one
@@ -38,7 +39,7 @@ uses
   DRagLint.Charts.Question, DRagLint.Charts.Index, DRagLint.Charts.Text, DRagLint.Charts.Dot,
   DRagLint.Charts.FormData,
   DRagLint.FieldRepo.Schema, DRagLint.FieldRepo.Locate, DRagLint.FieldRepo.RelationGraph,
-  DRagLint.FieldRepo.RelationRepo;
+  DRagLint.FieldRepo.RelationRepo, DRagLint.FieldRepo.Kinds, DRagLint.FieldRepo.CacheOrigin;
 
 const
   DEFAULT_CAP = 40;
@@ -217,12 +218,26 @@ begin
         var E: TTrEdge;
         E.Kind:= KIND_LOOKUP;
         E.Child:= UpperCase(TableFld.AsString.Trim);
-        E.Parent:= UpperCase(DestFld.AsString.Trim);
         E.Name:= NameFld.AsString.Trim;
+        var Dest:= DestFld.AsString.Trim;
         E.Detail:= '';
         if (Src <> nil) and (Dst <> nil) then
           E.Detail:= Format('(%s) -> (%s)', [Src.AsString.Trim, Dst.AsString.Trim]);
-        FEdges.Add(E);
+        var Tables: TArray<string>:= [UpperCase(Dest)];
+        if IsDatasetHome(Dest) then
+        begin
+          var Filled:= CacheSourceTables(LoadCacheOrigins(Conn, Dest));
+          if Filled <> nil then
+          begin
+            Tables:= Filled;
+            E.Detail:= Trim(E.Detail + ' through ' + Dest);
+          end;
+        end;
+        for var T in Tables do
+        begin
+          E.Parent:= T;
+          FEdges.Add(E);
+        end;
         Q.Next;
       end;
       Q.Close;

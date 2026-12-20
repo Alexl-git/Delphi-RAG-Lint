@@ -1,6 +1,6 @@
 unit LintBad;
 
-{ Positive control of run_fieldrepo_ormgen_run.ps1: every rule the generated units must be clean of
+{ Positive control of the DLTester twin DLT.T170at.FieldrepoOrmgenRun: every rule the generated units must be clean of
   fires here. Never compiled into the test program. }
 
 interface

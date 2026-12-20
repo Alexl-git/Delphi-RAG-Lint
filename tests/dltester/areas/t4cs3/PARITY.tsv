@@ -283,3 +283,7 @@ autotest__run_overwrite_before_read_pretry	ProtectedAcrossLoop: inits separated 
 autotest__run_overwrite_before_read_pretry	GenuineDead: an ordinary dead store STILL fires	TDLT4cs3OverwriteBeforeReadPretryTest.T1OverwriteBeforeReadPretryCheck	exe	check-for-check
 autotest__run_overwrite_before_read_pretry	UnrelatedTry: a store before a try that ignores it STILL fires	TDLT4cs3OverwriteBeforeReadPretryTest.T1OverwriteBeforeReadPretryCheck	exe	check-for-check
 autotest__run_overwrite_before_read_pretry	LoopThenUnrelatedTry: an intervening statement does not excuse a handler that ignores the name (D15 control)	TDLT4cs3OverwriteBeforeReadPretryTest.T1OverwriteBeforeReadPretryCheck	exe	check-for-check
+autotest__run_marker_rules_dir	C1 control: the rule fires with --rules-dir (marker absent)	TDLT4cs3MarkerRulesDirTest.T1MarkerRulesDirCheck	exe	check-for-check
+autotest__run_marker_rules_dir	M1 a dl:ok for a --rules-dir rule is not malformed	TDLT4cs3MarkerRulesDirTest.T1MarkerRulesDirCheck	exe	check-for-check
+autotest__run_marker_rules_dir	C2 control: a bogus id is still malformed	TDLT4cs3MarkerRulesDirTest.T1MarkerRulesDirCheck	exe	check-for-check
+autotest__run_marker_rules_dir	C3 control: without --rules-dir the copy knows no rule (setup is real)	TDLT4cs3MarkerRulesDirTest.T1MarkerRulesDirCheck	exe	check-for-check

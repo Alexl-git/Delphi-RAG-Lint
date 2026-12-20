@@ -19,26 +19,6 @@ autotest__run_cycles_plan_partb_speed	the plan prints a Part B section	TDLT4fs12
 autotest__run_cycles_plan_partb_speed	DRAGLINT_CYCLE_TIMING printed the RenderPartB stage	TDLT4fs12CyclesPlanPartbSpeedTest.T1CyclesPlanPartbSpeedCheck	none	skip-arm
 autotest__run_cycles_plan_partb_speed	RenderPartB * ms <= budget * ms	TDLT4fs12CyclesPlanPartbSpeedTest.T1CyclesPlanPartbSpeedCheck	none	skip-arm
 autotest__run_cycles_plan_partb_speed	plan stdout byte-identical to *	TDLT4fs12CyclesPlanPartbSpeedTest.T1CyclesPlanPartbSpeedCheck	none	skip-arm
-autotest__run_forward_decl_shadow	index exits 0	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
-autotest__run_forward_decl_shadow	precondition: TShadowMid owns exactly 2 class rows	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
-autotest__run_forward_decl_shadow	precondition: exactly ONE of them is a stub by the engine's own predicate	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
-autotest__run_forward_decl_shadow	precondition: the stub owns NO type_ancestors rows (so a walk started there is empty)	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
-autotest__run_forward_decl_shadow	de-vacuator: under (qualified_name, id) ALONE the STUB would be first	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
-autotest__run_forward_decl_shadow	precondition: TShadowOnly owns exactly 1 row, and it is a stub	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
-autotest__run_forward_decl_shadow	precondition: TShadowTwin owns 2 class rows and NEITHER is a stub (the TSizeConstraints shape)	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
-autotest__run_forward_decl_shadow	CASE A: exit 0	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
-autotest__run_forward_decl_shadow	CASE A: query ancestors --name TShadowMid lists TShadowRoot	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
-autotest__run_forward_decl_shadow	CASE A: the text form is not (none)	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
-autotest__run_forward_decl_shadow	A2: TShadowMid --of TShadowRoot is True (unaffected pre-fix; iterates ALL candidates)	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
-autotest__run_forward_decl_shadow	A2: ...and the list verb names the same ancestor (this is the half that was RED)	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
-autotest__run_forward_decl_shadow	P1: TShadowLeaf reaches TShadowMid	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
-autotest__run_forward_decl_shadow	P1: TShadowLeaf reaches TShadowRoot (index-time step 1b already drops stubs)	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
-autotest__run_forward_decl_shadow	P2: exit 0	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
-autotest__run_forward_decl_shadow	P2: TShadowTwin lists TShadowRoot (duplicate REAL rows are not the defect)	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
-autotest__run_forward_decl_shadow	N1: exit 0 (the stub IS still a class-kind symbol; the name is found)	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
-autotest__run_forward_decl_shadow	N1: (none) -- no ancestors invented from some other class	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
-autotest__run_forward_decl_shadow	N1: json ancestors list is empty	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
-autotest__run_forward_decl_shadow	N2: an unknown name still exits 1 (type not found)	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
 autotest__run_hover_qname_row_order	PRECONDITION: the fixture spells the stub ABOVE the body	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	exact
 autotest__run_hover_qname_row_order	PRECONDITION: the index holds exactly TWO rows for qrowfix.TThing	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	exact
 autotest__run_hover_qname_row_order	PRECONDITION: exactly ONE of those rows is a forward-declaration stub (empty heritage, single line) and ONE is a real declaration	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	exact
@@ -466,36 +446,6 @@ autotest__run_proptree_output_speed	b: * depth 5 best of 2 = * s < * s	TDLT4fs12
 autotest__run_proptree_output_speed	c: SHA256 equal (new * B, * nodes)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	skip-arm
 autotest__run_proptree_output_speed	e *: stdout identical to the old engine (exit * vs *)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	skip-arm
 autotest__run_proptree_output_speed	k: proptree --json to a console exits 0 (TQuery depth 3, ~180 KB)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	skip-arm
-autotest__run_index_all_library_first	fixture libraries built	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
-autotest__run_index_all_library_first	dry-run: all three sections planned	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
-autotest__run_index_all_library_first	dry-run (text): library listed before both project sections	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
-autotest__run_index_all_library_first	dry-run (json): first section is the library	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
-autotest__run_index_all_library_first	--only <project>: not delayed, planned alone	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
-autotest__run_index_all_library_first	Win64 .dproj: library-Win64 is opened	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
-autotest__run_index_all_library_first	Win64 .dproj: library-Win32 is NOT opened	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
-autotest__run_index_all_library_first	explicit --platform Win32 wins over the .dproj	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
-autotest__run_index_all_library_first	explicit --platform Win32: the pre-walk library: line names library-Win32 too	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
-autotest__run_index_all_library_first	unknown platform: a visible NOTE names the section	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
-autotest__run_index_all_library_first	known platform: no such NOTE	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	check-for-check
-autotest__run_cycles_plan_library_platform	w1 Win32 project, --plan: library-Win32	TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck	exe	check-for-check
-autotest__run_cycles_plan_library_platform	w2 Win32 project, --causes --format json: library-Win32	TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck	exe	check-for-check
-autotest__run_cycles_plan_library_platform	pc1 Win64 project, --plan: library-Win64	TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck	exe	check-for-check
-autotest__run_cycles_plan_library_platform	pc2 --platform win64 on a Win32 project: library-Win64	TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck	exe	check-for-check
-autotest__run_cycles_plan_library_platform	pc3 a named --library-db wins	TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck	exe	check-for-check
-autotest__run_hover_qname_row_order	PRECONDITION: the fixture spells the stub ABOVE the body	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
-autotest__run_hover_qname_row_order	PRECONDITION: the index holds exactly TWO rows for qrowfix.TThing	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
-autotest__run_hover_qname_row_order	PRECONDITION: exactly ONE of those rows is a forward-declaration stub (empty heritage, single line) and ONE is a real declaration	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
-autotest__run_hover_qname_row_order	PRECONDITION: the stub row is the one the fixture declares first, and the real row is the body	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
-autotest__run_hover_qname_row_order	PRECONDITION: the TIE-BREAKERS ALONE (file_id, start_line, id) reach the STUB first -- so the leading predicate is what decides	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
-autotest__run_hover_qname_row_order	K29: hover --qname on a forward-declared class answers the REAL declaration, not the stub	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
-autotest__run_hover_qname_row_order	PRECONDITION: the fixture declares the ABSTRACT overload above the implemented one	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
-autotest__run_hover_qname_row_order	PRECONDITION: the index holds exactly TWO rows for qrowfix.TThing.Doubled	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
-autotest__run_hover_qname_row_order	PRECONDITION: exactly ONE of them carries an implementation span and ONE does not	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
-autotest__run_hover_qname_row_order	PRECONDITION: the TIE-BREAKERS ALONE reach the BODYLESS row first -- so the impl term is what decides	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
-autotest__run_hover_qname_row_order	K29: hover --qname on an overload pair answers the row that HAS a body	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
-autotest__run_hover_qname_row_order	K29: that row brings its body's facts with it -- the mined return is "FValue * 2"	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
-autotest__run_hover_qname_row_order	PRECONDITION: qrowfix.THolder owns exactly ONE row (no ordering to do)	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
-autotest__run_hover_qname_row_order	CONTROL: hover --qname still answers a symbol that owns a single row	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	check-for-check
 autotest__run_index_project_nodb_sibling_guard	resolve-dbs names only paths under the temp root, loads no global defaults, and resolves Hello to the fixture DB	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	check-for-check
 autotest__run_index_project_nodb_sibling_guard	eng2: resolve-dbs names only temp-root paths, and sees ITS manifest (Hello2 claimed twice)	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	check-for-check
 autotest__run_index_project_nodb_sibling_guard	fixture: library-Win64.sqlite and FolderSec.sqlite exist	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	check-for-check

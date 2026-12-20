@@ -1,5 +1,5 @@
 unit uFiNone;
-{ run_forin_enumerator_refs.ps1: a class with NO GetEnumerator (does not compile in Delphi):
+{ DLTester DLT.CR.ForinEnumeratorRefs: a class with NO GetEnumerator (does not compile in Delphi):
   the implied members must stay unresolved, never bound to the intrinsic. }
 interface
 type

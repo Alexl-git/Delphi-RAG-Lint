@@ -2395,7 +2395,7 @@ begin
     end;
   finally
     { 1.39.1: free the stand-in whenever `arguments` was not an object -- missing,
-      a string, an array -- not only when missing (run_mcp_args_leak.ps1). }
+      a string, an array -- not only when missing (DLTester DLT.T4fs6.McpArgsLeak). }
     if ArgsVal is not TJSONObject then Args.Free;
   end; // try
 
@@ -2450,7 +2450,7 @@ begin
       // with ITS OWN key. Sharing one branch made resources/list reply
       // {"prompts":[]}: a SUCCESS carrying no `resources` member, which is
       // harder on a client than a clean -32601, because it walks straight into
-      // result.resources.length. Guarded by run_mcp_protocol_guard.ps1.
+      // result.resources.length. Guarded by DLTester DLT.T4fs5.McpProtocolGuard.
       else if Method = 'prompts/list' then
         SendResult(Id, TJSONObject.Create.AddPair('prompts'  , TJSONArray.Create))
       else if Method = 'resources/list' then

@@ -1,0 +1,4 @@
+<*> lint App.dpr: <*> -> <*>	static+runtime	6	
+<*> lint-all: <*> -> <*>	static+runtime	6	
+u1 loose console .dpr, no --db: fires	static+runtime	1	
+u2 loose .dpr, $APPTYPE only in a comment: silent	static+runtime	1	

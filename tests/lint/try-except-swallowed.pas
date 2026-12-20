@@ -76,7 +76,7 @@ end;
 // else would silently renumber all of them.
 // Note what this does NOT accept: a handler that RUNS something and merely
 // carries a comment, and a body whose only comment is a dl:ok marker. The full
-// matrix lives in tests\autotest\run_swallow_documented.ps1.
+// matrix lives in DLTester DLT.T2h1.SwallowDocumented.
 procedure DocumentedSwallow;
 begin
   try

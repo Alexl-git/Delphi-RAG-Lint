@@ -1,7 +1,7 @@
 program MenuTreeFixture;
 
-{ menu-tree fixture project (tests\autotest\run_menu_tree_guard.ps1,
-  run_menu_drift_guard.ps1, tests\MenuTreeTests.dpr). Indexed into a SCRATCH
+{ menu-tree fixture project (DLTester DLT.T4bs2.MenuTreeGuard,
+  DLTester DLT.T4fs8.MenuDriftGuard, tests\MenuTreeTests.dpr). Indexed into a SCRATCH
   DB by each guard; compiled once to prove it is real Delphi; never run. }
 
 {$APPTYPE CONSOLE}

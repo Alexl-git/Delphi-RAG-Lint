@@ -13,8 +13,8 @@ autotest__run_v162_FR3_DESCRIBE	E3 --form without --view: exit 2	TDLT3s1Fr3Descr
 autotest__run_v162_FR3_DESCRIBE	E4 unknown --kinds word: exit 2	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
 autotest__run_v162_FR3_DESCRIBE	E5 missing repository: exit 1, error object	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
 autotest__run_v162_FR3_DESCRIBE	E6 text mode: TABLE line, FIELD lines, REMARK line	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
-autotest__run_v162_FR3_DESCRIBE	B3a schema-7 backup restores to schema 11 (describe says 11)	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
-autotest__run_v162_FR3_DESCRIBE	B3b info reports schema 11 and the 7 -> 11 data is intact (11 field rows, 8 described FOLDERS fields)	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
+autotest__run_v162_FR3_DESCRIBE	B3a schema-7 backup restores to schema 12 (describe says 12)	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
+autotest__run_v162_FR3_DESCRIBE	B3b info reports schema 12 and the 7 -> 12 data is intact (11 field rows, 8 described FOLDERS fields)	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
 autotest__run_v162_FR3_DESCRIBE	B3c control: the schema-6 fixture is not migrated by a restore	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
 autotest__run_v162_FR3_DESCRIBE	B1a control: the repository really holds CR in PROPERTIES (the backup escapes it as \r)	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
 autotest__run_v162_FR3_DESCRIBE	B1b describe --json emits LF, never CR, inside PROPERTIES	TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck	exe	check-for-check
@@ -56,6 +56,52 @@ autotest__run_v163_FOLDRES_libreceivers	line 28: Comp.Components[0].Name (indexe
 autotest__run_v163_FOLDRES_libreceivers	line 29: DS.Arr[0].AsString (TArray<TLrField> member) -> LrLib.TLrField.AsString	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
 autotest__run_v163_FOLDRES_libreceivers	line 30: DS.Fields[0].DataSet.Fields[1].AsString (two subscripts) -> LrLib.TLrField.AsString	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
 autotest__run_v163_FOLDRES_libreceivers	line 33: POSITIVE CONTROL: DS.FieldByName(..).AsString -> LrLib.TLrField.AsString	TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck	exe	check-for-check
+autotest__run_v162_FPDOC	SANITY: lint-all JSON parsed	TDLT3s1FpdocTest.T1FpdocCheck	exe	check-for-check
+autotest__run_v162_FPDOC	D1: GetBare (accessor of undocumented property) not missing-doc	TDLT3s1FpdocTest.T1FpdocCheck	exe	check-for-check
+autotest__run_v162_FPDOC	D1: SetBare (accessor of undocumented property) not missing-doc	TDLT3s1FpdocTest.T1FpdocCheck	exe	check-for-check
+autotest__run_v162_FPDOC	D1+ CONTROL: the undocumented property Bare itself still missing-doc	TDLT3s1FpdocTest.T1FpdocCheck	exe	check-for-check
+autotest__run_v162_FPDOC	D1+ CONTROL: GetOrphan (no property Orphan) still missing-doc	TDLT3s1FpdocTest.T1FpdocCheck	exe	check-for-check
+autotest__run_v162_FPDOC	D1b: public GetHidden of a PROTECTED undocumented property still missing-doc (property never reported)	TDLT3s1FpdocTest.T1FpdocCheck	exe	check-for-check
+autotest__run_v162_FPDOC	D3 SANITY: lint-all JSON parsed	TDLT3s1FpdocTest.T1FpdocCheck	exe	check-for-check
+autotest__run_v162_FPDOC	D3: DFM-bound handleClick (public section) not method-pascalcase	TDLT3s1FpdocTest.T1FpdocCheck	exe	check-for-check
+autotest__run_v162_FPDOC	D3 CONTROL: unbound notBound(Sender: TObject) still method-pascalcase	TDLT3s1FpdocTest.T1FpdocCheck	exe	check-for-check
+autotest__run_v162_FPDOC	D2: method-pascalcase IDE handler fixture (negatives + setPAR1 control)	TDLT3s1FpdocTest.T1FpdocCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	R1 with inside DB-RAD: refused generated-region	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	R2 with inside DLFR: refused generated-region	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	R3 DB-RAD region inside the with body: refused generated-region	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	R4 control: with in a region of another name stays a candidate	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	R5 control: a plain with stays a candidate	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	R6 lint --fix --fix-rule with-statement (the unwith route) refuses it too	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	N1 find-unit --apply, no project: exit 2	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	N1 ... says REFUSED (no-project)	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	N1 ... file unchanged	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	N2 control: --no-compile-gate writes the uses clause	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	N3 safe-delete --apply, no project: exit 2, REFUSED (no-project)	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	N3 ... file unchanged	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	N4 control: --no-compile-gate deletes	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	G1 find-unit on a project that does not build before: kept (exit 0)	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	G1 ... through the compile gate (note on stderr)	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	G1 ... OwLib is in the uses clause	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	G2 find-unit, after-build broken (seam): exit 1, REFUSED (compile-error)	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	G2 ... tree byte-identical	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	G3 safe-delete through the gate: kept (exit 0), deleted	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	G4 safe-delete, after-build broken (seam): exit 1, REFUSED (compile-error)	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	G4 ... tree byte-identical	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	P1a unwith: the after-build parked	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	P1b unwith: shutdown stops it, exit 1 (rolled back), not killed	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	P1c unwith: tree byte-identical	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	P2a find-unit: the after-build parked	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	P2b find-unit: exit 1, not killed	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	P2c find-unit: tree byte-identical	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	P3a safe-delete: the after-build parked	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	P3b safe-delete: exit 1, not killed	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	P3c safe-delete: tree byte-identical	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	M1 dirty project: applied=false, refused [dirty-baseline]	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	M1 ... tree byte-identical	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	M2 after-build broken (seam): applied=false, refused [compile-error]	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	M2 ... tree byte-identical	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	M3 control: a clean project: applied=true, the file holds LiveProc2	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
+autotest__run_v162_OWEDFIX	M4 the guard can fail: the ungated seam writes the M2 request	TDLT3s1OwedfixTest.T1OwedfixCheck	exe	check-for-check
 autotest__run_v161_perf_heavy_init	both indexes exit 0	TDLT3s1PerfHeavyInitTest.T1PerfHeavyInitCheck	exe	check-for-check
 autotest__run_v161_perf_heavy_init	profile line printed	TDLT3s1PerfHeavyInitTest.T1PerfHeavyInitCheck	exe	check-for-check
 autotest__run_v161_perf_heavy_init	each library name read once: 1 read for 10 lookups	TDLT3s1PerfHeavyInitTest.T1PerfHeavyInitCheck	exe	check-for-check

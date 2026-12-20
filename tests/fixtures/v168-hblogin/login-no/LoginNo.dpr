@@ -1,6 +1,6 @@
 program LoginNo;
 
-{ Fixture of run_v168_HBLOGIN.ps1, L2 (twin of L1, statements swapped): the login is shown before LoadConfig -> NO b-first. }
+{ Fixture of retired runner run_v168_HBLOGIN, L2 (twin of L1, statements swapped): the login is shown before LoadConfig -> NO b-first. }
 
 uses
   Vcl.Forms,

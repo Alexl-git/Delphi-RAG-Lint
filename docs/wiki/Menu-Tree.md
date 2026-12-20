@@ -99,7 +99,7 @@ Keys are (form, path); an `ide-menu` surface has no form. Any `app-menu`
 surface makes menu-drift read the `.dfm` menus too (as `--with-dfm`). An item
 linked in N places is N paths: register each, or the others are `UNREGISTERED`;
 the `UNREGISTERED` skeleton of a `.dfm` leaf is an `app-menu` surface.
-Guarded by `tests\autotest\run_menu_drift_app.ps1`.
+Guarded by `DLTester DLT.T4fs8.MenuDriftApp`.
 
 ```
 drag-lint menu-drift --project <X.dproj> --db <db> --registry <features dir> [--format text|json] [--output <f>]
@@ -126,7 +126,7 @@ Summary line: `menu-drift: missing=N unregistered=N moved=N notes=N`. Exit 0 no
 drift, 1 drift, 2 usage / setup, 3 stale index. `--format json` writes
 `menu-drift/1` (`missing`, `moved`, `unregistered`, `notes`, `summary`).
 
-The battery runs it on the IDE plugin itself (`tests\autotest\run_menu_drift_guard.ps1`):
+The battery runs it on the IDE plugin itself (`DLTester DLT.T4fs8.MenuDriftGuard`):
 positive controls on the fixture (a deleted entry -> `UNREGISTERED`, a changed
 caption -> `MISSING` with `renamed?`, a changed parent -> `MOVED`, a renamed
 helper -> no drift, a caption made dynamic -> a note, a touched unit -> exit 3),
@@ -140,7 +140,7 @@ caption).
 
 ## Controls
 
-`tests\fixtures\menutree` holds every shape above; `tests\autotest\run_menu_tree_guard.ps1`
+`tests\fixtures\menutree` holds every shape above; `DLTester DLT.T4bs2.MenuTreeGuard`
 compares `--format paths` with the hand-written `expected-paths.txt` cell by
 cell, checks the JSON schema, exit 2 without `--db` and exit 3 on a touched
 unit. `tests\autotest\run_menu_tree_tests.ps1` runs the unit tests, including

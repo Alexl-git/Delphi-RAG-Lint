@@ -71,7 +71,7 @@ decision. Consequences:
 
 ## Fixture and runner
 
-- Runner: `tests\autotest\run_type_prefix_exception_ancestor.ps1`
+- Runner: `DLTester DLT.T4gs2.TypePrefixExceptionAncestor`
 - Fixture: `tests\lint-project\typeprefix-split`, with two folders, `app` (the
   project) and `lib` (the library), so the cross-store hop is exercised for real.
 - Sections:

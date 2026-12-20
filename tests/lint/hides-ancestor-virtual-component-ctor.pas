@@ -6,7 +6,7 @@ unit hides_ancestor_virtual_component_ctor;
   through the class reference, so the descendant's constructor never runs for a
   component created from a form file. The ancestor stands in for TComponent
   here, in the same file, because this harness runs without an index; the
-  cross-unit case is in tests\autotest\run_v151_CMP_store_rules.ps1.
+  cross-unit case is in DLTester DLT.T4cs5.V151CmpStoreRules.
   (+) must fire, (-) must not. }
 
 interface

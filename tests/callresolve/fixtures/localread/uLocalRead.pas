@@ -1,6 +1,6 @@
 unit uLocalRead;
 
-{ Fixture for tests\callresolve\run_local_read_chain_bind.ps1 -- reads of a
+{ Fixture for tests\callresolve\DLTester DLT.CR.LocalReadChainBind -- reads of a
   local / parameter and the member chain hanging off it, through an array
   element (`A[0].K`) and a pointer (`P^.K`, `p.K`). Three types declare a K
   (TInner, TRec, TFix) and two routines are named Ping (TInner.Ping and

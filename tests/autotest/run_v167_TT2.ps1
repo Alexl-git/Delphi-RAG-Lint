@@ -67,11 +67,11 @@ function Text($f) { [IO.File]::ReadAllText($f, [Text.Encoding]::Latin1) }
 function BlockOf($t, $name) { $m = [regex]::Match($t, '(?ms)^( *)object ' + [regex]::Escape($name) + ':.*?^\1end\r?$'); if ($m.Success) { $m.Value } else { '' } }
 # the item of a TDBGrid Columns collection whose FieldName is $field
 function ItemOf($t, $field) { $m = [regex]::Match($t, "(?ms)^( +)item\r?\n(?:(?!^\1item\r?\n).)*?FieldName = '" + [regex]::Escape($field) + "'.*?^\1end"); if ($m.Success) { $m.Value } else { '' } }
-# a schema-8 copy of the EMPTY repository $from (as run_v167_TT1.ps1 makes it)
+# a schema-8 copy of the EMPTY repository $from (as DLTester DLT.T4e10.V167Tt1 makes it)
 function Schema8($from, $to) {
   $f = Join-Path $work ('s8-' + [guid]::NewGuid().ToString('N') + '.sql')
   $null = Run @('repo', 'backup', '--repo', $from, '--format', 'sql', '--output', $f)
-  $t = (Text $f) -replace '(?m)^-- DLREPO-SQL 11', '-- DLREPO-SQL 8' -replace '(?m)^CREATE TABLE "DL_DATASET_HOMES"[^\n]*\n', '' -replace '(?m)^-- end DL_DATASET_HOMES 0\r?\n', '' -replace '(?m)^CREATE TABLE "DL_FIELD_PROVENANCE"[^\n]*\n', '' -replace '(?m)^-- end DL_FIELD_PROVENANCE 0\r?\n', '' -replace '(?m)^CREATE TABLE "DL_GRID_VIEW_EVENTS"[^\n]*\n', '' -replace '(?m)^-- end DL_GRID_VIEW_EVENTS 0\r?\n', '' -replace "VALUES \('schema_version', '11'\)", "VALUES ('schema_version', '8')"
+  $t = (Text $f) -replace '(?m)^-- DLREPO-SQL 12', '-- DLREPO-SQL 8' -replace '(?m)^CREATE TABLE "DL_DATASET_HOMES"[^\n]*\n', '' -replace '(?m)^-- end DL_DATASET_HOMES 0\r?\n', '' -replace '(?m)^CREATE TABLE "DL_FIELD_PROVENANCE"[^\n]*\n', '' -replace '(?m)^-- end DL_FIELD_PROVENANCE 0\r?\n', '' -replace '(?m)^CREATE TABLE "DL_GRID_VIEW_EVENTS"[^\n]*\n', '' -replace '(?m)^-- end DL_GRID_VIEW_EVENTS 0\r?\n', '' -replace '(?m)^CREATE TABLE "DL_DATASET_ORIGINS"[^\n]*\n', '' -replace '(?m)^-- end DL_DATASET_ORIGINS 0\r?\n', '' -replace '"DESTTABLE" VARCHAR\(68\) CHECK \(length\("DESTTABLE"\) <= 68\)', '"DESTTABLE" VARCHAR(35) CHECK (length("DESTTABLE") <= 35)' -replace "VALUES \('schema_version', '11'\)", "VALUES ('schema_version', '8')"
   [IO.File]::WriteAllText($f, $t)
   Run @('repo', 'restore', '--repo', $to, '--in', $f, '--format', 'sql')
 }

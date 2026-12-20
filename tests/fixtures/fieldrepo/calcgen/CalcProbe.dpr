@@ -1,6 +1,6 @@
 program CalcProbe;
 
-{ Runs the generated OnCalcFields handler of uCalc; run_fieldrepo_calcgen.ps1 compares the output. }
+{ Runs the generated OnCalcFields handler of uCalc; DLTester DLT.T4e3.Calcgen compares the output. }
 
 {$APPTYPE CONSOLE}
 

@@ -61,4 +61,4 @@ counts as the library. If none is listed for the file's active platform, the lan
 `libraries.<Platform>.libraryDb` of these defaults for that platform only, never another platform's, and the
 `draglint/context` notice reads `using the <Platform> library from context defaults`. A listed library wins and
 gives no notice; no library for the platform at all keeps the "no library index" notice. A `.dlcontext.json`
-`projectDb` override is unchanged. Guard: `tests\autotest\run_lsp_library_fallback_guard.ps1`.
+`projectDb` override is unchanged. Guard: `DLTester DLT.T4fs3.LspLibraryFallbackGuard`.

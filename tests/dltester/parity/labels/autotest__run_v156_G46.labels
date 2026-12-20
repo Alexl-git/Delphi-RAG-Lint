@@ -1,0 +1,12 @@
+RED change-coupling refused as unknown question	static	1	SKIP-ARM not printed in the seed run
+<*> index	static+runtime	2	
+<*> since rev, min-support 2: one pair AB w 0.75	static+runtime	2	
+<*> meta: Commits 6, Excluded 1, Gone 2, Unindexed 0, Units 4, Vcs	static+runtime	2	
+<*> since date 2026-01-15 equals since rev	static+runtime	2	
+<*> min-support 1: four pairs in weight order	static+runtime	2	
+<*> cap 2 lists the two heaviest	static+runtime	2	
+<*> whole history: AB 0.80, BC 0.57, AC 0.44, 7 commits	static+runtime	2	
+PC-2 the pair comparer rejects one weight changed	static+runtime	2	
+<*> unknown revision is refused with a reason	static+runtime	2	
+<*> --min-support 0 is refused	static+runtime	2	
+PC-1 <*> one more AB commit: co 4, supports 6/4, w 0.80 (was 0.75)	static+runtime	2	

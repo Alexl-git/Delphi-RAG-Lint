@@ -403,16 +403,3 @@ autotest__run_unit_uses_targets	fixture sanity: the poison took (Gamma now has a
 autotest__run_unit_uses_targets	repair: a WRONG target is corrected by the next pass	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
 autotest__run_unit_uses_targets	repair: a target that should not exist is cleared back to NULL	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
 autotest__run_unit_uses_targets	I/N premise: in the resolver's own iles scan order, DFKIT.dfm comes AFTER DFKIT.PAS	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
-autotest__run_redundant_cast_multi_library	SANITY: library A indexed	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
-autotest__run_redundant_cast_multi_library	SANITY: library B indexed	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
-autotest__run_redundant_cast_multi_library	SANITY: project indexed	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
-autotest__run_redundant_cast_multi_library	SANITY M0: plan parsed	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
-autotest__run_redundant_cast_multi_library	M0 no manifest: NOTE says no platform library is named	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
-autotest__run_redundant_cast_multi_library	M0b no manifest: the library cast is NOT fixed	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
-autotest__run_redundant_cast_multi_library	SANITY: explicit A+B fixes the library cast	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
-autotest__run_redundant_cast_multi_library	M1 two Win32 library sections, type only in the 2nd: default plan fixes the cast	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
-autotest__run_redundant_cast_multi_library	M2 default plan equals the explicit A+B plan	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
-autotest__run_redundant_cast_multi_library	M3 NOTE names both library DBs	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
-autotest__run_redundant_cast_multi_library	M4 section order does not change the plan	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
-autotest__run_redundant_cast_multi_library	M5 CONTROL: --library-db none does not fix the library cast	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
-autotest__run_redundant_cast_multi_library	M5b CONTROL: string(N) of an Integer is never a fix	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check

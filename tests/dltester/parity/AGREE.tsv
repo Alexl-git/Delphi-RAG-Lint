@@ -522,7 +522,7 @@ autotest__run_manual_inrange_char	1cc8e7e3d	PASS	PASS	exe
 autotest__run_project_context_guard	1cc8e7e3d	PASS	PASS	exe
 autotest__run_project_rules_profile_laps	1cc8e7e3d	PASS	PASS	exe
 autotest__run_report_encoding	1cc8e7e3d	PASS	PASS	exe
-autotest__run_rule_cache_warm_background	1cc8e7e3d	PASS	PASS	exe
+autotest__run_rule_cache_warm_background	a267949b2	PASS	PASS	exe
 autotest__run_rule_filter_scope	371847b8b	PASS	PASS	exe
 autotest__run_rule_repeated_refused	371847b8b	PASS	PASS	exe
 autotest__run_shared_unit_marker	371847b8b	PASS	PASS	exe
@@ -801,6 +801,17 @@ callresolve__run_self_qualified_write	cc96fac15	PASS	PASS	exe
 callresolve__run_type_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_value_read_bind	cc96fac15	PASS	PASS	exe
 callresolve__run_with_cast_rung	cc96fac15	PASS	PASS	exe
+autotest__run_v154_ormrules	e8ec05f98	PASS	PASS	exe
+autotest__run_v1541_REPOBKMSG	e8ec05f98	PASS	PASS	exe
+autotest__run_v1541_UICALL	e8ec05f98	PASS	PASS	exe
+autotest__run_v155_UPDORM	e8ec05f98	PASS	PASS	exe
+autotest__run_v1541_CONSOLE	e8ec05f98	PASS	PASS	exe
+autotest__run_v155_DFMWRITE2	e8ec05f98	PASS	PASS	exe
+autotest__run_cyclefix_b4d	e8ec05f98	PASS	PASS	exe
+autotest__run_cyclefix_classref_dcc	e8ec05f98	PASS	PASS	exe
+autotest__run_cyclefix_c3_false_positives	79aa31426	PASS	PASS	exe
+autotest__run_cyclefix_ctorinv_default_dcc	79aa31426	PASS	PASS	exe
+autotest__run_cyclefix_ctorw4_default_dcc	316d81a26	PASS	PASS	exe
 autotest__run_lint_own_roots	e8ec05f98	PASS	PASS	exe
 autotest__run_compare_verb	e8ec05f98	PASS	PASS	exe
 autotest__run_library_fresh	e8ec05f98	PASS	PASS	exe
@@ -816,7 +827,6 @@ autotest__run_file_lookup_8dot3	e8ec05f98	PASS	PASS	exe
 autotest__run_lintall_scan_slot_labels	04f08cade	PASS	PASS	exe
 autotest__run_parsecache_profile_resolver_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_v152_BK-COLS2	e8ec05f98	PASS	PASS	exe
-autotest__run_v152_BK-CLISMALL	e8ec05f98	PASS	PASS	exe
 autotest__run_marker_unused_unjudgeable_rules	e8ec05f98	PASS	PASS	exe
 autotest__run_stage_stall_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_v1511_NAMING_accessors	e8ec05f98	PASS	PASS	exe
@@ -862,7 +872,6 @@ autotest__run_v151_GR11_grammar_shapes	e8ec05f98	PASS	PASS	exe
 autotest__run_missing_uses_memo	e8ec05f98	PASS	PASS	exe
 autotest__run_mcp_readonly_db_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_v168_HBLOGIN	e8ec05f98	PASS	PASS	exe
-autotest__run_v152_DOCPOL	e8ec05f98	PASS	PASS	exe
 autotest__run_v161_nits	e8ec05f98	PASS	PASS	exe
 autotest__run_bare_except_anchor	e8ec05f98	PASS	PASS	exe
 autotest__run_bare_ident_uses_scope_guard	e8ec05f98	PASS	PASS	exe
@@ -883,6 +892,7 @@ autotest__run_lintall_rule_list_narrows_project_rules	e8ec05f98	PASS	PASS	exe
 autotest__run_fresh_db_notes	e8ec05f98	PASS	PASS	exe
 autotest__run_v154_PARAMMODES	6f7e89ed5	PASS	PASS	exe
 autotest__run_v154_SQLTEXT	6f7e89ed5	PASS	PASS	exe
+autotest__run_v161_GATE	2397084fd	PASS	PASS	exe
 autotest__run_duplicate_unit_on_search_path	e8ec05f98	PASS	PASS	exe
 autotest__run_exception_facts	e8ec05f98	PASS	PASS	exe
 autotest__run_info_verb	e8ec05f98	PASS	PASS	exe
@@ -927,7 +937,6 @@ autotest__run_mcp_context_cap	e8ec05f98	PASS	PASS	exe
 autotest__run_mcp_exception_facts_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_facts_ref_types	0157158e8	PASS	PASS	exe
 autotest__run_dataflow_facts	0157158e8	PASS	PASS	exe
-autotest__run_convert_glyph_strip	0157158e8	PASS	PASS	exe
 autotest__run_v156_HB4	e8ec05f98	PASS	PASS	exe
 autotest__run_v156_CHA1	e8ec05f98	PASS	PASS	exe
 autotest__run_pp_declared_no_library	e8ec05f98	PASS	PASS	exe
@@ -1174,7 +1183,6 @@ autotest__run_find_callers_no_duplicate_sites	e8ec05f98	PASS	PASS	exe
 autotest__run_function_result_own_name_method	e8ec05f98	PASS	PASS	exe
 autotest__run_function_result_while_true_exit	e8ec05f98	PASS	PASS	exe
 autotest__run_find_callers_json_one_document	e8ec05f98	PASS	PASS	exe
-autotest__run_flow_out_arg_gate_profile	e8ec05f98	PASS	PASS	exe
 autotest__run_fresh_findings	e8ec05f98	PASS	PASS	exe
 autotest__run_generate_test_stub_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_fieldrepo_constgen	e8ec05f98	PASS	PASS	exe
@@ -1188,8 +1196,6 @@ autotest__run_readonly_concurrency_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_type_ref_gap_e	e8ec05f98	PASS	PASS	exe
 autotest__run_typeat_index_first	e8ec05f98	PASS	PASS	exe
 autotest__run_unwith_disk_proof	e8ec05f98	PASS	PASS	exe
-autotest__run_unused_unit_inline_methods	e8ec05f98	PASS	PASS	exe
-autotest__run_unused_public_shared_siblings	e8ec05f98	PASS	PASS	exe
 autotest__run_uses_audit_include_anchor	e8ec05f98	PASS	PASS	exe
 autotest__run_uses_audit_include_suffix	e8ec05f98	PASS	PASS	exe
 autotest__run_index_wal_checkpointed	e8ec05f98	PASS	PASS	exe
@@ -1287,6 +1293,15 @@ autotest__run_overwrite_before_read_interface_release	e8ec05f98	PASS	PASS	exe
 autotest__run_overwrite_before_read_pretry	e8ec05f98	PASS	PASS	exe
 autotest__run_parser_norefs	e8ec05f98	PASS	PASS	exe
 autotest__run_path_separator_guard	e8ec05f98	PASS	PASS	exe
+autotest__run_opaque_to_analysis	a267949b2	PASS	PASS	exe
+autotest__run_marker_rules_dir	a267949b2	PASS	PASS	exe
+autotest__run_v152_UNWITH_rows	a267949b2	PASS	PASS	exe
+autotest__run_v162_FPDOC	a267949b2	PASS	PASS	exe
+autotest__run_v162_OWEDFIX	a267949b2	PASS	PASS	exe
+autotest__run_cyclefix_w6_more	a267949b2	PASS	PASS	exe
+autotest__run_docregions_equivalence	a267949b2	PASS	PASS	exe
+autotest__run_v152_INT_menutree_cmd152	a267949b2	PASS	PASS	exe
+autotest__run_v156_G46	a267949b2	PASS	PASS	exe
 autotest__run_v152_GH14	e8ec05f98	PASS	PASS	exe
 autotest__run_v152_GH15	e8ec05f98	PASS	PASS	exe
 autotest__run_v152_GH16	e8ec05f98	PASS	PASS	exe
@@ -1346,8 +1361,6 @@ autotest__run_lsp_live_buffer_guard	4ab13367b	PASS	PASS	exe
 autotest__run_lsp_missing_uses_code_action_guard	4ab13367b	PASS	PASS	exe
 autotest__run_lsp_preprocess_guard	4ab13367b	PASS	PASS	exe
 autotest__run_lsp_proxy_lifecycle_guard	4ab13367b	PASS	PASS	exe
-autotest__run_lsp_proxy_bits_guard	4ab13367b	PASS	PASS	exe
-autotest__run_lsp_proxy_byte_identity_guard	4ab13367b	PASS	PASS	exe
 autotest__run_lsp_loose_open_scaling_guard	4ab13367b	PASS	PASS	exe
 autotest__run_lsp_per_file_defines_guard	4ab13367b	PASS	PASS	exe
 autotest__run_lsp_proxy_merge_diagnostics_guard	4ab13367b	PASS	PASS	exe
@@ -1358,12 +1371,16 @@ autotest__run_rf_lint_false_positives	e8ec05f98	PASS	PASS	exe
 autotest__run_rule_load_parallel	e8ec05f98	PASS	PASS	exe
 autotest__run_scoped_calls_all_tables_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_score_cycle_playbook_selftest	e8ec05f98	PASS	PASS	exe
-autotest__run_shared_unit_scope	e8ec05f98	PASS	PASS	exe
 autotest__run_reparse_acceptance_selftest	e8ec05f98	PASS	PASS	exe
 autotest__run_v165_doc_cache_per_db	e8ec05f98	PASS	PASS	exe
 autotest__run_v165_LSPB_vscode_hold	e8ec05f98	PASS	PASS	exe
 autotest__run_v165_LSPB_vsix_pack	e8ec05f98	PASS	PASS	exe
 autotest__run_v165_LSPA_merge_diag_no_delphilsp_publish	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_TAINT1	289db94de	PASS	PASS	exe
+autotest__run_v156_THR-R	289db94de	PASS	PASS	exe
+autotest__run_v156_G32	289db94de	PASS	PASS	exe
+autotest__run_v156_FA1	289db94de	PASS	PASS	exe
+autotest__run_v156_DFMR	289db94de	PASS	PASS	exe
 autotest__run_v163_REVMISC_cyclefix_self	e8ec05f98	PASS	PASS	exe
 autotest__run_v156_FA2	e8ec05f98	PASS	PASS	exe
 autotest__run_v156_FPINJ	e8ec05f98	PASS	PASS	exe
@@ -1375,7 +1392,6 @@ autotest__run_v156_G24R	e8ec05f98	PASS	PASS	exe
 autotest__run_v156_FPPR	e8ec05f98	PASS	PASS	exe
 autotest__run_v156_FP1	e8ec05f98	PASS	PASS	exe
 autotest__run_v156_FIX2A	e8ec05f98	PASS	PASS	exe
-autotest__run_v156_FB1	e8ec05f98	PASS	PASS	exe
 autotest__run_rename_delegation	e8ec05f98	PASS	PASS	exe
 autotest__run_rename_dotted_specifier	e8ec05f98	PASS	PASS	exe
 autotest__run_rename_recpath	e8ec05f98	PASS	PASS	exe
@@ -1397,7 +1413,6 @@ autotest__run_json_stdout_parses_on_stale_index	e8ec05f98	PASS	PASS	exe
 autotest__run_lint_circular_uses_per_file	e8ec05f98	PASS	PASS	exe
 autotest__run_lint_schema_rules	e8ec05f98	PASS	PASS	exe
 autotest__run_library_ancestry_rules	e8ec05f98	PASS	PASS	exe
-autotest__run_lint_dfm_property_not_declared	e8ec05f98	PASS	PASS	exe
 autotest__run_lint_line_too_long	e8ec05f98	PASS	PASS	exe
 autotest__run_json_error_stdout	e8ec05f98	PASS	PASS	exe
 autotest__run_lint_all_output_json_guard	e8ec05f98	PASS	PASS	exe
@@ -1405,6 +1420,9 @@ autotest__run_lint_project_db_resolution	e8ec05f98	PASS	PASS	exe
 autotest__run_lint_library_unit_project_rules_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_library_readiness	e8ec05f98	PASS	PASS	exe
 autotest__run_lint_tree_compile_probe	e8ec05f98	PASS	PASS	exe
+autotest__run_fieldrepo_lookup_local	800d30ec5	PASS	PASS	exe
+autotest__run_fieldrepo_lookup_source	800d30ec5	PASS	PASS	exe
+autotest__run_fieldrepo_ormgen_run	16c4aa9cd	PASS	PASS	exe
 autotest__run_v152_DEFAULTS	e8ec05f98	PASS	PASS	exe
 autotest__run_v152_COLS	e8ec05f98	PASS	PASS	exe
 autotest__run_v152_BK-PERF	e8ec05f98	PASS	PASS	exe
@@ -1422,9 +1440,6 @@ autotest__run_v156_QE2	e8ec05f98	PASS	PASS	exe
 autotest__run_v156_PLUG	e8ec05f98	PASS	PASS	exe
 autotest__run_v167_noisefix_project_rules	e8ec05f98	PASS	PASS	exe
 autotest__run_v167_ORM167_T11	e8ec05f98	PASS	PASS	exe
-autotest__run_uses_fix_include_skip	e8ec05f98	PASS	PASS	exe
-autotest__run_v151_DFMA_form_rules	e8ec05f98	PASS	PASS	exe
-autotest__run_v151_RTL-COLL_random-without-randomize	e8ec05f98	PASS	PASS	exe
 autotest__run_v151_TXT_chars	e8ec05f98	PASS	PASS	exe
 autotest__run_v1511_DOCLINT_missingdoc	e8ec05f98	PASS	PASS	exe
 autotest__run_v151_GATE_compile_gate	e8ec05f98	PASS	PASS	exe
@@ -1487,3 +1502,4 @@ autotest__run_cyclefix_r1_dcc_win32	f46503684	PASS	PASS	exe
 autotest__run_cyclefix_hardcast_multiclass_dcc	cee9974cd	PASS	PASS	exe
 autotest__run_cyclefix_part_all	cee9974cd	PASS	PASS	exe
 autotest__run_cyclefix_initorder_proof_dcc	cee9974cd	PASS	PASS	exe
+autotest__run_ask_no_graphviz	16c4aa9cd	PASS	PASS	exe

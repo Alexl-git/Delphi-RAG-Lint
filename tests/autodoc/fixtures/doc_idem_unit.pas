@@ -1,6 +1,6 @@
 unit doc_idem_unit;
 
-{ Fixture for run_doc_idempotent_unit.ps1 -- the UNIT-SCALE idempotency lock.
+{ Fixture for DLTester DLT.Doc1.IdempotentUnit -- the UNIT-SCALE idempotency lock.
 
   The existing run_doc_idempotent.ps1 locks ONE symbol via --qname in a
   two-symbol fixture, and that is why a corpus-scale convergence failure got

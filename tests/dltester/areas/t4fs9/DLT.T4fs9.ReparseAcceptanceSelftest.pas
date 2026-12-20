@@ -10,7 +10,7 @@ unit DLT.T4fs9.ReparseAcceptanceSelftest;
 /// a '?' row gone with no row into a copy fails);
 /// I 1.68 REPARSE-FINDINGS (layered per-pair Explain files, the -WriteExplain draft, a Win32 vs Win64 index refused);
 /// F the real-DB fingerprint (-Snapshot, -Compare unchanged 0, after a write 1).</summary>
-/// <remarks>Twin of run_reparse_acceptance_selftest.ps1, check for check (37 labels, loop-free). The SUBJECT of this guard is the PowerShell product tool tests\autotest\reparse_acceptance.ps1, so the twin spawns pwsh.exe -NoProfile -File on that tool with -Exe = the private engine, exactly as the runner does (the tool is not ported: porting it would test a different product; this is the PWSH-ALLOW case of the parity gate P5). Every scratch DB, fixture copy and registry file lives in the TC4Fx folder; the real-DB fingerprint arm (F) runs on the scratch OLD DB. DRAGLINT_TEST_BDS_REGISTRY is set to a scratch registry JSON for the engine calls of G and H and restored afterwards. Category t4fs9.</remarks>
+/// <remarks>Twin of run_reparse_acceptance_selftest.ps1, check for check (37 labels, loop-free). The SUBJECT of this guard is the PowerShell product tool tools\reparse_acceptance.ps1, so the twin spawns pwsh.exe -NoProfile -File on that tool with -Exe = the private engine, exactly as the runner does (the tool is not ported: porting it would test a different product; this is the PWSH-ALLOW case of the parity gate P5). Every scratch DB, fixture copy and registry file lives in the TC4Fx folder; the real-DB fingerprint arm (F) runs on the scratch OLD DB. DRAGLINT_TEST_BDS_REGISTRY is set to a scratch registry JSON for the engine calls of G and H and restored afterwards. Category t4fs9.</remarks>
 
 interface
 
@@ -162,7 +162,7 @@ begin
   FFx:= pFx;
   FWork:= pFx.Work;
   FExe:= TT3.Exe;
-  FTool:= TDLPaths.Repo('tests\autotest\reparse_acceptance.ps1');
+  FTool:= TDLPaths.Repo('tools\reparse_acceptance.ps1');
 end;
 
 function TReparseScript.Work: string;

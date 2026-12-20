@@ -1,7 +1,10 @@
 unit DLT.T3s5b.CyclefixW6More;
 
-/// <summary>Twin of run_cyclefix_w6_more.ps1 (lane CYCC, the W6 items w6_rest left open): C6 declaration block headers (c6d indented, c6e same-line form), C2 duplicate-identifier on R2 (c2d reused interface, c2e suffix, c2f reused getter, controls c2g / c2h), C7 indexed property (c7i), the refusal label (lbl) and Part B base class (b4f).</summary>
-/// <remarks>PARTIAL: 56 of the runner's checks, one test per Check line, the sections c6 c2 c7i lbl b4f (the runner's -Only '^(c6|c2|c7i|lbl|b4f)$' without RAD Studio). NOT twinned (they build with dcc / msbuild): the "followed copy builds" check of every accepted case (8), na (the --fix dry run builds the shadow tree) and rsv (3). `cycles --plan` runs against the ONE scratch copy of the platform library DB (DLT.T3s5b.Common TT3s5bLib); every engine call is a spawned hermetic engine; the follower runs in a pwsh child; every write lands in a TC4Fx scratch copy of tests\fixtures\cyclefix. Without the platform library DB every test passes as SKIP. Category t3s5b.</remarks>
+/// <summary>Twin of run_cyclefix_w6_more.ps1 (lane CYCC, the W6 items w6_rest left open): C6 declaration block headers (c6d indented, c6e same-line form), C2 duplicate-identifier on R2 (c2d reused interface, c2e suffix, c2f reused getter, controls c2g / c2h), C7 indexed property (c7i), the refusal label (lbl), Part B base class (b4f), the non-ascii-text dry run (na) and the --rsvars no-compiler arms (rsv).</summary>
+/// <remarks>COMPLETE (1.71 PARTIALTWINS): all 68 of the runner's checks, one test per Check line, in the runner's order.
+/// The 56 plan / follow checks of the sections c6 c2 c7i lbl b4f,
+/// plus the 12 that need the compiler: the "followed copy builds" check of every accepted case (8, TT4eDcc.MsBuild: the gated msbuild of the followed copy, Win64 Debug, BUILD_EXITCODE=0 and no `error E` / `fatal F` line), na (1, the --fix dry run builds the shadow tree) and rsv (3, --rsvars; the engine is run through TT4eDcc.GatedRun so its dcc child holds one gate slot).
+/// Without RAD Studio (rsvars.bat) those 12 tests pass as SKIP (the runner omits the build checks and skips rsv; its na would only fail there). `cycles --plan` runs against the ONE scratch copy of the platform library DB (DLT.T3s5b.Common TT3s5bLib); every engine call is a spawned hermetic engine; the follower runs in a pwsh child; every write lands in a TC4Fx scratch copy of tests\fixtures\cyclefix. Without the platform library DB every test passes as SKIP. Category t3s5b.</remarks>
 
 interface
 
@@ -34,8 +37,12 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
+  Winapi.Windows,
+  DLT.Process,
+  DLT.T3s1.Common,
   DLT.T3s5.Common,
-  DLT.T3s5b.Common;
+  DLT.T3s5b.Common,
+  DLT.T4e.Dcc;
 
 const
   LF = #10;
@@ -46,6 +53,10 @@ const
   FieldLine = '    FLastGage: Integer;';
   /// <summary>The three units of tiebreak (every candidate edge moves a global out of one of them).</summary>
   TieUnits: array[0..2] of string = ('TieA.pas', 'TieB.pas', 'TieC.pas');
+  /// <summary>cp1252 code of the o-umlaut the na case plants in a summary.</summary>
+  CpOUml = $F6;
+  /// <summary>cp1252 code of the sharp s the na case plants in a summary.</summary>
+  CpSzlig = $DF;
 
 type
   /// <summary>The run state of one script run.</summary>
@@ -54,10 +65,13 @@ type
     function Tie(const pTag: string; const pEdit: TProc<string>): TW6Plan;
     function R2(const pTag: string; const pEdit: TProc<string>): TW6Plan;
     procedure Accepted(const pTag: string; const pPl: TW6Plan; const pKind: string);
+    procedure TestBuilds(const pTag: string; const pPl: TW6Plan);
     function TieText(const pRoot: string): string;
     procedure RunC6;
     procedure RunC2;
     procedure RunC7iLblB4f;
+    procedure RunNa;
+    procedure RunRsv;
   public
     procedure Run; override;
   end;
@@ -144,6 +158,20 @@ procedure TW6More.Accepted(const pTag: string; const pPl: TW6Plan; const pKind: 
 begin
   FW.Mechanical(pTag, pPl, pKind);
   FW.FollowedCheck(pTag + ' followed (exit 0) and no cycle remains', FW.FollowAndCycles(pPl, pTag));
+  if TT4eDcc.Available then
+    TestBuilds(pTag, pPl);
+end;
+
+/// <summary>The runner's Test-Builds: msbuild of the followed copy (Win64 Debug, under the dcc gate): BUILD_EXITCODE=0 and no `error E` / `fatal F` line.</summary>
+procedure TW6More.TestBuilds(const pTag: string; const pPl: TW6Plan);
+begin
+  var B: TDLProcResult:= TT4eDcc.MsBuild(pPl.Dproj, 'Debug', 'Win64');
+  var Text: string:= B.Both;
+  var Errors: string:= '';
+  for var M: TMatch in TRegEx.Matches(Text, '(?m)^.*\b(error|fatal) [EF]\d{4}\b.*$') do
+    if not Errors.Contains(M.Value.Trim) then
+      Errors:= Errors + (if Errors = '' then '' else ' | ') + M.Value.Trim;
+  FRec.Add(pTag + ' the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)', C4Rx(Text, 'BUILD_EXITCODE=0') and (Errors = ''), Errors);
 end;
 
 function TW6More.TieText(const pRoot: string): string;
@@ -309,11 +337,63 @@ begin
     B4fCast.Text.Contains('through a base class: `TBfShape` (class): refused: base-class -- `BfCanvas.pas:31`'), B4fCast.Detail);
 end;
 
+/// <summary>(na) non-ascii-text: a new unit holding cp1252 text copied from the sources compiles (UTF-8 + BOM); the `--fix` dry run BUILDS the shadow tree.</summary>
+procedure TW6More.RunNa;
+begin
+  var Root: string:= TT3s5.Tree(FW.Fx, 'tests\fixtures\cyclefix\tiebreak', 'na-tie', True);
+  for var U: string in TieUnits do
+  begin
+    var F: string:= TPath.Combine(Root, U);
+    var S: string:= TT3s5bTx.Latin1(TFile.ReadAllBytes(F)).Replace('<summary>Read', '<summary>Gr' + Char(CpOUml) + Char(CpSzlig) + 'e: read');
+    var B: TBytes:= nil;
+    SetLength(B, Length(S));
+    for var I: Integer:= 1 to Length(S) do
+      B[I - 1]:= Byte(S[I]);
+    TFile.WriteAllBytes(F, B);
+  end;
+  var Dproj: string:= TPath.Combine(Root, 'TieBreak.dproj');
+  var Db: string:= FW.Fx.P('na.sqlite');
+  TT3s5.IndexProject(FW.Fx, Dproj, Db);
+  var R: TDLProcResult:= TT4eDcc.GatedRun(TT3.HermeticExe, ['cycles', '--fix', '--build-timeout', '1800', '--project', Dproj, '--db', Db,
+    '--library-db', 'none', '--format', 'json'], FW.Fx.Work);
+  var Out: string:= R.Both;
+  FRec.Add('na the dry run (it BUILDS the shadow tree) is exit 0 with no non-ascii-text refusal', (R.ExitCode = 0) and not Out.Contains('non-ascii-text'),
+    'exit=' + IntToStr(R.ExitCode) + ' ' + TRegEx.Replace(Out.Trim, '\r?\n', ' '));
+end;
+
+/// <summary>(rsv) no-compiler: --rsvars names the Studio build environment the registry / BDS does not.</summary>
+procedure TW6More.RunRsv;
+begin
+  var Root: string:= TT3s5.Tree(FW.Fx, 'tests\fixtures\cyclefix\tiebreak', 'rsv-tie', True);
+  var Dproj: string:= TPath.Combine(Root, 'TieBreak.dproj');
+  var Db: string:= FW.Fx.P('rsv.sqlite');
+  TT3s5.IndexProject(FW.Fx, Dproj, Db);
+  var Fix: TArray<string>:= ['cycles', '--fix', '--build-timeout', '1800', '--project', Dproj, '--db', Db, '--library-db', 'none', '--format', 'json'];
+  var Saved: string:= GetEnvironmentVariable('BDS');
+  // TStudioEnv takes the root from BDS first: a root without rsvars.bat
+  SetEnvironmentVariable('BDS', PChar(FW.Fx.P('no-studio-here')));
+  try
+    var R0: TDLProcResult:= TT4eDcc.GatedRun(TT3.HermeticExe, Fix, FW.Fx.Work);
+    FRec.Add('rsv-control without --rsvars: refused no-compiler', R0.Both.Contains('no-compiler'), 'exit=' + IntToStr(R0.ExitCode));
+    var R1: TDLProcResult:= TT4eDcc.GatedRun(TT3.HermeticExe, Fix + ['--rsvars', T4E_RSVARS], FW.Fx.Work);
+    FRec.Add('rsv with --rsvars <real rsvars.bat>: exit 0, built, no no-compiler refusal', (R1.ExitCode = 0) and not R1.Both.Contains('no-compiler'), 'exit=' + IntToStr(R1.ExitCode));
+    var R2: TDLProcResult:= TT4eDcc.GatedRun(TT3.HermeticExe, Fix + ['--rsvars', FW.Fx.P('missing\rsvars.bat')], FW.Fx.Work);
+    FRec.Add('rsv-missing --rsvars <no such file>: exit 2, named', (R2.ExitCode = 2) and R2.Both.Contains('--rsvars: no such file'), 'exit=' + IntToStr(R2.ExitCode));
+  finally
+    SetEnvironmentVariable('BDS', (if Saved = '' then nil else PChar(Saved)));
+  end;
+end;
+
 procedure TW6More.Run;
 begin
   RunC6;
   RunC2;
   RunC7iLblB4f;
+  if TT4eDcc.Available then
+  begin
+    RunNa;
+    RunRsv;
+  end;
 end;
 
 procedure TDLT3s5bCyclefixW6MoreTest.SetupFixture;
@@ -332,6 +412,8 @@ procedure TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck(const pId: string);
 begin
   if not TT3s5bLib.Available then
     Assert.Pass('SKIP: no platform library DB at ' + TT3s5bLib.Source);
+  if (not TT4eDcc.Available) and (pId.Contains('the followed copy builds') or pId.StartsWith('na ') or pId.StartsWith('rsv')) then
+    Assert.Pass('SKIP: RAD Studio not installed (no ' + T4E_RSVARS + ')');
   FRec.AssertCheck(pId);
 end;
 
@@ -339,32 +421,35 @@ initialization
   //REGISTRY-BEGIN
   TC4Registry.Add('T1CyclefixW6MoreCheck', [
     'c6d-indent m0 planned (exit 0)', 'c6d-indent m1 no refused: manual-edit', 'c6d-indent m2 verdict mechanical',
-    'c6d-indent followed (exit 0) and no cycle remains', 'c6d-indent the plan names no unrecognised block',
+    'c6d-indent followed (exit 0) and no cycle remains', 'c6d-indent the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)', 'c6d-indent the plan names no unrecognised block',
     'c6d-same (header at the declarations'' indent) still not recognised',
     'c6e-sameline m0 planned (exit 0)', 'c6e-sameline m1 no refused: manual-edit', 'c6e-sameline m2 verdict mechanical',
-    'c6e-sameline followed (exit 0) and no cycle remains', 'c6e-sameline the leaf declares the moved global under its own keyword line',
+    'c6e-sameline followed (exit 0) and no cycle remains', 'c6e-sameline the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)', 'c6e-sameline the leaf declares the moved global under its own keyword line',
     'c6e-sameline no unit keeps an emptied keyword line',
     'c6e-keep m0 planned (exit 0)', 'c6e-keep m1 no refused: manual-edit', 'c6e-keep m2 verdict mechanical',
-    'c6e-keep followed (exit 0) and no cycle remains', 'c6e-keep a keyword line stays above the global that remains',
+    'c6e-keep followed (exit 0) and no cycle remains', 'c6e-keep the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)', 'c6e-keep a keyword line stays above the global that remains',
     'c6e-two (two declarations on the keyword line) still refused',
     'c2-clean the plan emits IDemoGagePortSurface (the text c2d copies)',
     'c2d-same m0 planned (exit 0)', 'c2d-same m1 no refused: duplicate-identifier', 'c2d-same m2 verdict mechanical',
-    'c2d-same followed (exit 0) and no cycle remains', 'c2d-same the plan says the interface is reused', 'c2d-same the leaf still declares it exactly once',
+    'c2d-same followed (exit 0) and no cycle remains', 'c2d-same the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)', 'c2d-same the plan says the interface is reused', 'c2d-same the leaf still declares it exactly once',
     'c2e-diff m0 planned (exit 0)', 'c2e-diff m1 no refused: duplicate-identifier', 'c2e-diff m2 verdict mechanical',
-    'c2e-diff followed (exit 0) and no cycle remains', 'c2e-diff IDemoGagePortSurface2 is declared, implemented and cast to',
+    'c2e-diff followed (exit 0) and no cycle remains', 'c2e-diff the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)', 'c2e-diff IDemoGagePortSurface2 is declared, implemented and cast to',
     'c2f-getter m0 planned (exit 0)', 'c2f-getter m1 no refused: duplicate-identifier', 'c2f-getter m2 verdict mechanical',
-    'c2f-getter followed (exit 0) and no cycle remains', 'c2f-getter the class keeps ONE GetLog (declaration and body), GetLastGage is added',
+    'c2f-getter followed (exit 0) and no cycle remains', 'c2f-getter the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)', 'c2f-getter the class keeps ONE GetLog (declaration and body), GetLastGage is added',
     'c2g-notread (the property reads FLog, not GetLog) r0 planned (exit 0)', 'c2g-notread (the property reads FLog, not GetLog) r1 refused: duplicate-identifier',
     'c2h-sig (another signature) r0 planned (exit 0)', 'c2h-sig (another signature) r1 refused: duplicate-identifier',
     'c7i-indexed m0 planned (exit 0)', 'c7i-indexed m1 no refused: member-unsupported', 'c7i-indexed m2 verdict mechanical',
-    'c7i-indexed followed (exit 0) and no cycle remains', 'c7i-indexed the interface declares the indexed property and its getter verbatim',
+    'c7i-indexed followed (exit 0) and no cycle remains', 'c7i-indexed the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)', 'c7i-indexed the interface declares the indexed property and its getter verbatim',
     'c7i-default (a default array property) r0 planned (exit 0)', 'c7i-default (a default array property) r1 refused: member-unsupported',
     'c7i-write (a write to the indexed property) is never mechanical',
     'lbl-record r0 planned (exit 0)', 'lbl-record r1 refused: signature-in-cycle',
     'lbl-record the refusal names `TR1TitleKind` (record), not (var)',
     'b4f-base m0 planned (exit 0)', 'b4f-base m1 no refused: base-class', 'b4f-base m2 verdict mechanical',
-    'b4f-base followed (exit 0) and no cycle remains', 'b4f-base TBfShapeBase carries Name; `is` and `(X as ...)` switch to it',
-    'b4f-cast (a hard cast) refused, naming the site BfCanvas.pas:31']);
+    'b4f-base followed (exit 0) and no cycle remains', 'b4f-base the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)', 'b4f-base TBfShapeBase carries Name; `is` and `(X as ...)` switch to it',
+    'b4f-cast (a hard cast) refused, naming the site BfCanvas.pas:31',
+    'na the dry run (it BUILDS the shadow tree) is exit 0 with no non-ascii-text refusal',
+    'rsv-control without --rsvars: refused no-compiler', 'rsv with --rsvars <real rsvars.bat>: exit 0, built, no no-compiler refusal',
+    'rsv-missing --rsvars <no such file>: exit 2, named']);
   //REGISTRY-END
   TDUnitX.RegisterTestFixture(TDLT3s5bCyclefixW6MoreTest);
 

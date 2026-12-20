@@ -29,7 +29,7 @@ const
   /// rather than dmNotMember (B-23). Written by TSQLiteSymbolStore.ClearAllFiles;
   /// cleared by DRagLint.CLI.CommitIndexerFingerprint. A killed rebuild leaves it
   /// set, which is right: that DB cannot vouch for a file until a walk completes.
-  /// Pinned by tests\autotest\run_rename_owners_harness.ps1 (M9-M11).</remarks>
+  /// Pinned by DLTester DLT.T3s4.RenameOwnersHarness (M9-M11).</remarks>
   REBUILD_IN_PROGRESS_META_KEY = 'rebuild_in_progress';
 
   /// <summary>schema_meta key holding the CONTENT identity of the tree-sitter DLLs the
@@ -70,7 +70,7 @@ const
 /// Exists for the never-downgrade gate on the extractor stamp
 /// (PLAN-multi-client-index-safety, ruling 1): the pair that would let an old
 /// engine through a lexical comparison -- a stamp of 1.10.0 against an engine at
-/// 1.9.0 -- is the pair tests\autotest\run_index_never_downgrades.ps1 plants.
+/// 1.9.0 -- is the pair DLTester DLT.T4fs8.IndexNeverDowngrades plants.
 /// Pure; no allocation beyond the split.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts (DRagLint.Analysis.V163Facts.pas), DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas), DRagLint.CLI.ComputeInfoIndexVerdict (DRagLint.CLI.pas), DRagLint.CLI.ConvertApply.ResolverRefusal (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.LibraryReady.ClassifyLibraryStamps (DRagLint.CLI.LibraryReady.pas) (+2 more)</para>

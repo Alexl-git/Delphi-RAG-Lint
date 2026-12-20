@@ -568,7 +568,7 @@ Next to the pool search box (`FPoolFind`), for the currently highlighted pool le
   `model-tests: N pass / 0 fail`.
 - CLI: `build/build_draglint_win64.bat` (relative-path safe) -> stages
   `third_party/dll-win64/drag-lint.exe`.
-- Autotests: `tests/autotest/run_proptree.ps1` / `run_convert_rules.ps1`
+- Autotests: `tests/autotest/run_proptree.ps1` / `DLTester DLT.T2d3.ConvertRules`
   `-Exe <deployed drag-lint.exe>` (the `src/cli/Win64/Debug/` copy crashes -- missing
   tree-sitter DLL beside it). Both flip `$ErrorActionPreference='Continue'` for the
   exe's `(loaded defaults)` stderr note.

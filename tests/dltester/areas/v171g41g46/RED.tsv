@@ -1,0 +1,1 @@
+TDLTV171g46Test.T1V156G46Check	engine replaced by a stub (stub-engine.exe: prints FATAL and exits 3 for any arguments)	red: Condition is False when True expected. [git index failed: FATAL: EEncodingError: invalid UTF-8 byte] (18 of 22 cases of the fixture red; the 4 green are the checks of an absence: PC-2 x2 and --min-support 0 refused x2, same as the runner under the stub)

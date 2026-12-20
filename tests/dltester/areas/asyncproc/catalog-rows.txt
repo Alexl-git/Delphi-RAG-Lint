@@ -1,0 +1,2 @@
+run_v161_GATE.ps1	DLT.AsyncProc.V161Gate	asyncproc	7 tests	twin green+RED-proven
+TDLAsyncProcess (DLT.Process)	DLT.AsyncProc.Process	asyncproc	9 tests	helper unit tests; compile-RED then green

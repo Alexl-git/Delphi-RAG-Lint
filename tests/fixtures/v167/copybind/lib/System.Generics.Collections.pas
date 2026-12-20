@@ -3,7 +3,7 @@ unit System.Generics.Collections;
 { COPYBIND-167 fixture (1.67): a library-like generic container unit named like the RTL one, whose
   active code depends on a project define (PROJ_G), so COND-SEL copies it into ProjG's index. The
   shapes mirror the RTL unit: TList<T> / TObjectList<T> with a default Items[Index]: T, and
-  TDictionary<TKey, TValue> with a default Items[Key]: TValue. Read by run_v167_COPYBIND.ps1. }
+  TDictionary<TKey, TValue> with a default Items[Key]: TValue. Read by DLTester DLT.T4bs6.Copybind. }
 
 interface
 

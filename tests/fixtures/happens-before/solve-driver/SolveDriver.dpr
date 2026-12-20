@@ -1,6 +1,6 @@
 program SolveDriver;
 
-{ check-init lane HBSOLVER test driver (built and run by tests\autotest\run_check_init_verdicts.ps1).
+{ check-init lane HBSOLVER test driver (built and run by retired runner run_check_init_verdicts).
 
   Usage: SolveDriver --db <db> [--target <QName>] [--at <file>:<line>[:<col>]] [--max-routines N] [--stable]
 

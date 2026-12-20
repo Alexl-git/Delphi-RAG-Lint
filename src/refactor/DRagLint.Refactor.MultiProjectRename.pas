@@ -8,7 +8,7 @@ unit DRagLint.Refactor.MultiProjectRename;
 /// There is NO disk sweep of project files and no folder-derived candidate
 /// subset: the manifest lists every DB, and each DB's files table -- built from
 /// its compile closure -- is the authority (owner ruling 2026-10-13).
-/// Pinned by tests\autotest\run_rename_owners_harness.ps1.
+/// Pinned by DLTester DLT.T3s4.RenameOwnersHarness.
 /// All .pas source: strict 7-bit ASCII, CRLF line endings, no BOM.</remarks>
 
 interface
@@ -508,7 +508,7 @@ function OwnerFreshnessText(AFreshness: TOwnerFreshness): string;
 /// conflict (criterion 8). Every surviving edit's FilePath is rewritten to the
 /// file's one canonical spelling (Ruling 13): two owners store BASICS.PAS and
 /// Basics.pas, and the applier must see one file, back it up once and check
-/// its edits together. Pure; pinned by run_rename_owners_harness.ps1 P1-P2.
+/// its edits together. Pure; pinned by DLTester DLT.T3s4.RenameOwnersHarness P1-P2.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.MultiProjectRename.PlanGlobal (DRagLint.Refactor.MultiProjectRename.pas)</para>
 /// <para>Calls: System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.Format/2, System.SysUtils.IntToStr/1, System.SysUtils.LowerCase/1</para>
@@ -540,7 +540,7 @@ function MergeEdits(const AParts: TArray<TArray<TTextEdit>>; const APreferredPat
 /// <returns>How many plans were turned from rdApply to rdDropped.</returns>
 /// <remarks>
 /// Reads the files the edits name (via FindStaleEdit); writes
-/// nothing. Pinned by run_rename_owners_harness.ps1 checks AW1-AW4.
+/// nothing. Pinned by DLTester DLT.T3s4.RenameOwnersHarness checks AW1-AW4.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.GuardRenameWrites (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.Refactor.MultiProjectRename.FindStaleEdit, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2</para>
@@ -570,7 +570,7 @@ function GuardPlansAtWrite(var APlans: TArray<TTargetPlan>; AAllOrNothing: Boole
 /// that crosses projects that is a half-rename, so the caller checks the
 /// WHOLE set first and writes none of it when this returns True (fix round 1,
 /// ruling 8). Reads each file once (ANSI); writes nothing. Pinned by
-/// run_rename_owners_harness.ps1 checks G1-G4.
+/// DLTester DLT.T3s4.RenameOwnersHarness checks G1-G4.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.MultiProjectRename.GuardPlansAtWrite (DRagLint.Refactor.MultiProjectRename.pas)</para>
 /// <para>Calls: Default, DRagLint.Core.Encoding.ReadSourceFileLines, DRagLint.Refactor.MultiProjectRename.SpanHolds, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1</para>

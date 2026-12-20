@@ -1,0 +1,345 @@
+unit uCaseTable;
+
+interface
+
+type
+  TRec = record
+    Name: string;
+  end;
+
+implementation
+
+const
+  CName = 'x';
+
+procedure Work(N: Integer);
+begin
+end;
+
+function NameOf(N: Integer): string; // T1
+begin
+  case N of
+    1: Result:= 'cmd1';
+    2: Result:= 'cmd2';
+    3: Result:= 'cmd3';
+    4: Result:= 'cmd4';
+    5: Result:= 'cmd5';
+    6: Result:= 'cmd6';
+    7: Result:= 'cmd7';
+    8: Result:= 'cmd8';
+    9: Result:= 'cmd9';
+    10: Result:= 'cmd10';
+    11: Result:= 'cmd11';
+    12: Result:= 'cmd12';
+    13: Result:= 'cmd13';
+    14: Result:= 'cmd14';
+    15: Result:= 'cmd15';
+    16: Result:= 'cmd16';
+    17: Result:= 'cmd17';
+    18: Result:= 'cmd18';
+    19: Result:= 'cmd19';
+    20: Result:= 'cmd20';
+    21: Result:= 'cmd21';
+    22: Result:= 'cmd22';
+    23: Result:= 'cmd23';
+    24: Result:= 'cmd24';
+    25: Result:= 'cmd25';
+    26: Result:= 'cmd26';
+    27: Result:= 'cmd27';
+    28: Result:= 'cmd28';
+    29: Result:= 'cmd29';
+    30: Result:= 'cmd30';
+    31: Result:= 'cmd31';
+    32: Result:= 'cmd32';
+    33: Result:= 'cmd33';
+    34: Result:= 'cmd34';
+    35: Result:= 'cmd35';
+    36: Result:= 'cmd36';
+    37: Result:= 'cmd37';
+    38: Result:= 'cmd38';
+    39: Result:= 'cmd39';
+    40: Result:= 'cmd40';
+  else
+    Result:= '';
+  end;
+end;
+
+function NameExit(N: Integer): string; // T2
+begin
+  case N of
+    1: Exit('cmd1');
+    2: Exit('cmd2');
+    3: Exit('cmd3');
+    4: Exit('cmd4');
+    5: Exit('cmd5');
+    6: Exit('cmd6');
+    7: Exit('cmd7');
+    8: Exit('cmd8');
+    9: Exit('cmd9');
+    10: Exit('cmd10');
+    11: Exit('cmd11');
+    12: Exit('cmd12');
+    13: Exit('cmd13');
+    14: Exit('cmd14');
+    15: Exit('cmd15');
+    16: Exit('cmd16');
+    17: Exit('cmd17');
+    18: Exit('cmd18');
+    19: Exit('cmd19');
+    20: Exit('cmd20');
+    21: Exit('cmd21');
+    22: Exit('cmd22');
+    23: Exit('cmd23');
+    24: Exit('cmd24');
+    25: Exit('cmd25');
+    26: Exit('cmd26');
+    27: Exit('cmd27');
+    28: Exit('cmd28');
+    29: Exit('cmd29');
+    30: Exit('cmd30');
+    31: Exit('cmd31');
+    32: Exit('cmd32');
+    33: Exit('cmd33');
+    34: Exit('cmd34');
+    35: Exit('cmd35');
+    36: Exit('cmd36');
+    37: Exit('cmd37');
+    38: Exit('cmd38');
+    39: Exit('cmd39');
+    40: Exit('cmd40');
+  end;
+  Result:= CName;
+end;
+
+procedure FillRec(N: Integer; var R: TRec); // T3
+begin
+  if N < 0 then
+    Exit;
+  case N of
+    1: R.Name:= CName + '1' { c };
+    2: R.Name:= CName + '2' { c };
+    3: R.Name:= CName + '3' { c };
+    4: R.Name:= CName + '4' { c };
+    5: R.Name:= CName + '5' { c };
+    6: R.Name:= CName + '6' { c };
+    7: R.Name:= CName + '7' { c };
+    8: R.Name:= CName + '8' { c };
+    9: R.Name:= CName + '9' { c };
+    10: R.Name:= CName + '10' { c };
+    11: R.Name:= CName + '11' { c };
+    12: R.Name:= CName + '12' { c };
+    13: R.Name:= CName + '13' { c };
+    14: R.Name:= CName + '14' { c };
+    15: R.Name:= CName + '15' { c };
+    16: R.Name:= CName + '16' { c };
+    17: R.Name:= CName + '17' { c };
+    18: R.Name:= CName + '18' { c };
+    19: R.Name:= CName + '19' { c };
+    20: R.Name:= CName + '20' { c };
+    21: R.Name:= CName + '21' { c };
+    22: R.Name:= CName + '22' { c };
+    23: R.Name:= CName + '23' { c };
+    24: R.Name:= CName + '24' { c };
+    25: R.Name:= CName + '25' { c };
+    26: R.Name:= CName + '26' { c };
+    27: R.Name:= CName + '27' { c };
+    28: R.Name:= CName + '28' { c };
+    29: R.Name:= CName + '29' { c };
+    30: R.Name:= CName + '30' { c };
+    31: R.Name:= CName + '31' { c };
+    32: R.Name:= CName + '32' { c };
+    33: R.Name:= CName + '33' { c };
+    34: R.Name:= CName + '34' { c };
+    35: R.Name:= CName + '35' { c };
+    36: R.Name:= CName + '36' { c };
+    37: R.Name:= CName + '37' { c };
+    38: R.Name:= CName + '38' { c };
+    39: R.Name:= CName + '39' { c };
+    40: R.Name:= CName + '40' { c };
+  end;
+end;
+
+procedure Dispatch(N: Integer); // C1
+begin
+  case N of
+    1: Work(1);
+    2: Work(2);
+    3: Work(3);
+    4: Work(4);
+    5: Work(5);
+    6: Work(6);
+    7: Work(7);
+    8: Work(8);
+    9: Work(9);
+    10: Work(10);
+    11: Work(11);
+    12: Work(12);
+    13: Work(13);
+    14: Work(14);
+    15: Work(15);
+    16: Work(16);
+    17: Work(17);
+    18: Work(18);
+    19: Work(19);
+    20: Work(20);
+    21: Work(21);
+    22: Work(22);
+    23: Work(23);
+    24: Work(24);
+    25: Work(25);
+    26: Work(26);
+    27: Work(27);
+    28: Work(28);
+    29: Work(29);
+    30: Work(30);
+    31: Work(31);
+    32: Work(32);
+    33: Work(33);
+    34: Work(34);
+    35: Work(35);
+    36: Work(36);
+    37: Work(37);
+    38: Work(38);
+    39: Work(39);
+    40: Work(40);
+  end;
+end;
+
+function OneBusyArm(N: Integer): Integer; // C2
+begin
+  Result:= 0;
+  case N of
+    1: Result:= 1;
+    2: Result:= 2;
+    3: Result:= 3;
+    4: Result:= 4;
+    5: Result:= 5;
+    6: Result:= 6;
+    7: Result:= 7;
+    8: Result:= 8;
+    9: Result:= 9;
+    10: Result:= 10;
+    11: Result:= 11;
+    12: Result:= 12;
+    13: Result:= 13;
+    14: Result:= 14;
+    15: Result:= 15;
+    16: Result:= 16;
+    17: Result:= 17;
+    18: Result:= 18;
+    19: Result:= 19;
+    20: Result:= 20;
+    21: Result:= 21;
+    22: Result:= 22;
+    23: Result:= 23;
+    24: Result:= 24;
+    25: Result:= 25;
+    26: Result:= 26;
+    27: Result:= 27;
+    28: Result:= 28;
+    29: Result:= 29;
+    30: Result:= 30;
+    31: Result:= 31;
+    32: Result:= 32;
+    33: Result:= 33;
+    34: Result:= 34;
+    35: Result:= 35;
+    36: Result:= 36;
+    37: Result:= 37;
+    38: Result:= 38;
+    39: Result:= 39;
+    40: Result:= 40;
+    41: if N > 2 then Result:= 1;
+  end;
+end;
+
+function TableAndBranches(N: Integer): Integer; // C3
+begin
+  Result:= 0;
+  case N of
+    1: Result:= 1;
+    2: Result:= 2;
+    3: Result:= 3;
+    4: Result:= 4;
+    5: Result:= 5;
+  end;
+  if N > 1 then Result:= 1;
+  if N > 2 then Result:= 2;
+  if N > 3 then Result:= 3;
+  if N > 4 then Result:= 4;
+  if N > 5 then Result:= 5;
+  if N > 6 then Result:= 6;
+  if N > 7 then Result:= 7;
+  if N > 8 then Result:= 8;
+  if N > 9 then Result:= 9;
+  if N > 10 then Result:= 10;
+  if N > 11 then Result:= 11;
+  if N > 12 then Result:= 12;
+  if N > 13 then Result:= 13;
+  if N > 14 then Result:= 14;
+  if N > 15 then Result:= 15;
+  if N > 16 then Result:= 16;
+  if N > 17 then Result:= 17;
+  if N > 18 then Result:= 18;
+  if N > 19 then Result:= 19;
+  if N > 20 then Result:= 20;
+  if N > 21 then Result:= 21;
+  if N > 22 then Result:= 22;
+  if N > 23 then Result:= 23;
+  if N > 24 then Result:= 24;
+  if N > 25 then Result:= 25;
+  if N > 26 then Result:= 26;
+  if N > 27 then Result:= 27;
+  if N > 28 then Result:= 28;
+  if N > 29 then Result:= 29;
+  if N > 30 then Result:= 30;
+  if N > 31 then Result:= 31;
+end;
+
+function CalledValue(N: Integer): string; // C4
+begin
+  case N of
+    1: Result:= UpperCase('1');
+    2: Result:= UpperCase('2');
+    3: Result:= UpperCase('3');
+    4: Result:= UpperCase('4');
+    5: Result:= UpperCase('5');
+    6: Result:= UpperCase('6');
+    7: Result:= UpperCase('7');
+    8: Result:= UpperCase('8');
+    9: Result:= UpperCase('9');
+    10: Result:= UpperCase('10');
+    11: Result:= UpperCase('11');
+    12: Result:= UpperCase('12');
+    13: Result:= UpperCase('13');
+    14: Result:= UpperCase('14');
+    15: Result:= UpperCase('15');
+    16: Result:= UpperCase('16');
+    17: Result:= UpperCase('17');
+    18: Result:= UpperCase('18');
+    19: Result:= UpperCase('19');
+    20: Result:= UpperCase('20');
+    21: Result:= UpperCase('21');
+    22: Result:= UpperCase('22');
+    23: Result:= UpperCase('23');
+    24: Result:= UpperCase('24');
+    25: Result:= UpperCase('25');
+    26: Result:= UpperCase('26');
+    27: Result:= UpperCase('27');
+    28: Result:= UpperCase('28');
+    29: Result:= UpperCase('29');
+    30: Result:= UpperCase('30');
+    31: Result:= UpperCase('31');
+    32: Result:= UpperCase('32');
+    33: Result:= UpperCase('33');
+    34: Result:= UpperCase('34');
+    35: Result:= UpperCase('35');
+    36: Result:= UpperCase('36');
+    37: Result:= UpperCase('37');
+    38: Result:= UpperCase('38');
+    39: Result:= UpperCase('39');
+    40: Result:= UpperCase('40');
+  end;
+end;
+
+end.

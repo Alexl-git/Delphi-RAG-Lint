@@ -1,6 +1,6 @@
 unit IdxFp3Lib;
 
-{ Fixture for run_v152_IDXRANGE3.ps1: a routine of ANOTHER unit that sizes its Result by a
+{ Fixture for DLTester DLT.T4as5.V152Idxrange3: a routine of ANOTHER unit that sizes its Result by a
   parameter (YADF.LineScan.ComputeBlockCommentLock), read from the index by lint --db. }
 
 interface

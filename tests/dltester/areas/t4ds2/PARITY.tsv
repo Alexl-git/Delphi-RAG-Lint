@@ -371,10 +371,3 @@ autotest__run_ide_mainthread_cli_guard	DragLint.Plugin.Reports	TDLT4ds2IdeMainth
 autotest__run_ide_mainthread_cli_guard	DragLint.Plugin.Diagnose	TDLT4ds2IdeMainthreadCliGuardTest.T1MainthreadCheck	none	check-for-check
 autotest__run_ide_mainthread_cli_guard	DragLint.Plugin.StructureForm	TDLT4ds2IdeMainthreadCliGuardTest.T1MainthreadCheck	none	check-for-check
 autotest__run_ide_mainthread_cli_guard	DragLint.Plugin.Editor	TDLT4ds2IdeMainthreadCliGuardTest.T1MainthreadCheck	none	check-for-check
-autotest__run_flow_out_arg_gate_profile	index built	TDLT4ds2FlowOutArgGateProfileTest.T1FlowGateCheck	exe	check-for-check
-autotest__run_flow_out_arg_gate_profile	profile printed the flow breakdown (default run)	TDLT4ds2FlowOutArgGateProfileTest.T1FlowGateCheck	exe	check-for-check
-autotest__run_flow_out_arg_gate_profile	profile printed the flow breakdown (--enable run)	TDLT4ds2FlowOutArgGateProfileTest.T1FlowGateCheck	exe	check-for-check
-autotest__run_flow_out_arg_gate_profile	GATE default run skips the out-aware liveness solve	TDLT4ds2FlowOutArgGateProfileTest.T1FlowGateCheck	exe	check-for-check
-autotest__run_flow_out_arg_gate_profile	CONTROL --enable runs the out-aware liveness solve	TDLT4ds2FlowOutArgGateProfileTest.T1FlowGateCheck	exe	check-for-check
-autotest__run_flow_out_arg_gate_profile	CONTROL --enable still reports local-only-out-arg	TDLT4ds2FlowOutArgGateProfileTest.T1FlowGateCheck	exe	check-for-check
-autotest__run_flow_out_arg_gate_profile	CONTROL default reports neither OFF rule	TDLT4ds2FlowOutArgGateProfileTest.T1FlowGateCheck	exe	check-for-check

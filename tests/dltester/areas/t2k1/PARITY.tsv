@@ -36,3 +36,8 @@ autotest__run_v156_FIX2A	F2 <*> <*> -> <*>	TDLT2k1Fix2aTest.K1Fix2aCheck	exe	che
 autotest__run_v156_FIX2A	F8 hit <*> (line <*>) fires once	TDLT2k1Fix2aTest.K1Fix2aCheck	exe	check-for-check
 autotest__run_v156_FIX2A	F8 quiet <*> (line <*>) silent	TDLT2k1Fix2aTest.K1Fix2aCheck	exe	check-for-check
 autotest__run_v156_FIX2A	F8 nothing but the HIT line	TDLT2k1Fix2aTest.K1Fix2aCheck	exe	check-for-check
+autotest__run_v156_G32	<*> has firing controls	TDLT2k1G32Test.K1G32Check	exe	check-for-check
+autotest__run_v156_G32	fires <*>	TDLT2k1G32Test.K1G32Check	exe	check-for-check
+autotest__run_v156_G32	<*> is silent elsewhere	TDLT2k1G32Test.K1G32Check	exe	check-for-check
+autotest__run_v156_G32	the rule does not fire without --rule	TDLT2k1G32Test.K1G32Check	exe	check-for-check
+autotest__run_v156_G32	rules lists <*>	TDLT2k1G32Test.K1G32Check	exe	check-for-check

@@ -1,0 +1,6 @@
+# DTEST 1.70.1 TESTCONVAG: twins of the run_cyclefix_* runners of chunk 013, under the parity gate. Area t170ag.
+run_cyclefix_b4d.ps1 -> DLT.T170ag.CyclefixB4d DELETED 1.70.1 TESTCONVAG (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 31 of 45)
+run_cyclefix_classref_dcc.ps1 -> DLT.T170ag.CyclefixClassref DELETED 1.70.1 TESTCONVAG (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 8 of 8)
+run_cyclefix_ctorinv_default_dcc.ps1 -> DLT.T170ag.CyclefixCtorinvDefault DELETED 1.70.1 TESTCONVAG (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 33 of 33)
+run_cyclefix_ctorw4_default_dcc.ps1 -> DLT.T170ag.CyclefixCtorw4Default DELETED 1.70.1 TESTCONVAG (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 17 of 17)
+# 1.71 TESTMERGE: run_cyclefix_c1_guarded_dcc, run_cyclefix_c7_typecast_dcc and run_cyclefix_cyc_string_literal keep their runner: their twins spawned pwsh (tools\follow-cycle-plan.ps1), which the owner ruling of 2026-12-18 does not accept.

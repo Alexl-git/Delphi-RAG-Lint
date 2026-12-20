@@ -1,5 +1,5 @@
 unit uFnColl;
-{ run_forin_named_iterable.ps1: the iterable is literally named Current -- the name of the
+{ DLTester DLT.CR.ForinNamedIterable: the iterable is literally named Current -- the name of the
   member the compiler reads on the enumerator. The loop's three implied refs are spanned on
   that iterable, so the text at their column IS the word Current. }
 interface

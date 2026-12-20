@@ -41,7 +41,7 @@ const
     sites: lint cycle-edge-in-include, unused-unit-in-uses' include-declared symbols and
     the lint-all filter that keeps a uses-fragment include from reporting parse errors);
     the indexer still writes it (PutFileFacts) and it stays SQL-facing (`drag-lint sql`,
-    `schema`). Guard: run_file_includes_no_reader.ps1 (R1/R2: GetFileIncludes stays gone).
+    `schema`). Guard: DLTester DLT.T2e1.FileIncludesNoReader (R1/R2: GetFileIncludes stays gone).
     150 INT (2026-11-09): 23 -> 24 again, now SAFE on a 23 library: lane SC's read-compat range
     (SCHEMA_READ_MIN = 23) opens a v23 store for reading with the additive 150 tables probed
     (file_includes / dfm_objects / pp_regions, project_settings, pp_directives); a writer at

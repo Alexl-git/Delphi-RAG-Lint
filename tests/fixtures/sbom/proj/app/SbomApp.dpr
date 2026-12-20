@@ -1,6 +1,6 @@
 program SbomApp;
 
-{ Fixture of tests\autotest\run_v156_SBOM1.ps1: the application. Never compiled. }
+{ Fixture of DLTester DLT.T2m1.Sbom1: the application. Never compiled. }
 
 uses
   AppMain in 'AppMain.pas',

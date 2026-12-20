@@ -144,22 +144,22 @@ autotest__run_convert_apply	no-backup: no MyForm.pas.BCK1	TDLT4ds1bConvertApplyR
 autotest__run_convert_apply	no-backup: no MyForm.dfm.BCK1	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
 autotest__run_convert_apply	no-backup: no recovery.txt	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
 autotest__run_convert_apply	<*>: CRLF (0 bare LF)	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
-autotest__run_convert_apply	cast: dry-run exits 0	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
-autotest__run_convert_apply	cast: warns that the link was SKIPPED on the .pas side	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
-autotest__run_convert_apply	cast: warning names the cast (Round)	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
-autotest__run_convert_apply	cast: warning names the rule (Text <- Caption)	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
-autotest__run_convert_apply	cast: warning names the rule line number	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
-autotest__run_convert_apply	cast: ZERO replace-to-Text edits (rename refused, not half-applied)	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
-autotest__run_convert_apply	cast: the instance is still converted (Edit1 TOldEdit -> TNewEdit)	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
-autotest__run_convert_apply	cast: MyForm.pas byte-unchanged after dry-run	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
-autotest__run_convert_apply	json: exits 0	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
-autotest__run_convert_apply	json: output parses as JSON (no stray text on stdout)	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
-autotest__run_convert_apply	json: schema is apply/1	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
-autotest__run_convert_apply	json: mode is dry-run	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
-autotest__run_convert_apply	json: ok is true	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
-autotest__run_convert_apply	json: freshness.fresh is true	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
-autotest__run_convert_apply	json: edits_count is positive	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
-autotest__run_convert_apply	json: all six report arrays present	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
+autotest__run_convert_apply	cast: dry-run exits 0	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	cast: warns that the link was SKIPPED on the .pas side	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	cast: warning names the cast (Round)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	cast: warning names the rule (Text <- Caption)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	cast: warning names the rule line number	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	cast: ZERO replace-to-Text edits (rename refused, not half-applied)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	cast: the instance is still converted (Edit1 TOldEdit -> TNewEdit)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	cast: MyForm.pas byte-unchanged after dry-run	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	json: exits 0	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	json: output parses as JSON (no stray text on stdout)	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	json: schema is apply/1	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	json: mode is dry-run	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	json: ok is true	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	json: freshness.fresh is true	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	json: edits_count is positive	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
+autotest__run_convert_apply	json: all six report arrays present	TDLT4ds1bConvertApplyDryTest.T1ConvertApplyDryCheck	exe	check-for-check
 autotest__run_convert_apply	json: resolved_defaults is present too (always, [] when empty)	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
 autotest__run_convert_apply	json: items.Count equals the sum of the six arrays	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check
 autotest__run_convert_apply	json: every item has a real kind (no blank, no "?")	TDLT4ds1bConvertApplyRemaindersTest.T1ConvertApplyRemaindersCheck	exe	check-for-check

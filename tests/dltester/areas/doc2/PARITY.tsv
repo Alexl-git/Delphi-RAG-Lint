@@ -11,7 +11,7 @@ autotest__run_doc_reap_cross_project	B3 TShared.Work keeps ProjA's XWork (a call
 autotest__run_doc_reap_cross_project	B4 TShared.Work keeps ProjA's Mid (a caller ProjB compiles, whose CALL ProjB compiles out)	TDLD2ReapCrossProjectTest.B4CallCompiledOut	exe	check-for-check
 autotest__run_doc_reap_cross_project	B5 control: TShared.Work gains ProjB's own callers (YWork, main block (ProjB.dpr)) under ProjB's tag	TDLD2ReapCrossProjectTest.B5ProjBAdds	exe	check-for-check
 autotest__run_doc_reap_cross_project	B7 outbound: ProjB does not delete ProjA's "Calls: ...Work" on Mid (a call ProjB's defines compile out): it REFUSES the declaration	TDLD2ReapCrossProjectTest.B6GoneKept	exe	check-for-check
-autotest__run_doc_reap_cross_project	B6 Gone keeps ProjA's "main block (ProjA.dpr)" and "main block (Other.dpr)"	TDLD2ReapCrossProjectTest.B7OutboundRefused	exe	check-for-check
+autotest__run_doc_reap_cross_project	B6 Gone keeps ProjA's "main block (ProjA.dpr)" and "main block (Other.dpr)"	TDLD2ReapCrossProjectTest.B6GoneKept	exe	check-for-check
 autotest__run_doc_reap_cross_project	C1 ProjA again: TShared.Work holds both projects' callers, each under its own tag	TDLD2ReapCrossProjectTest.C1BothTagged	exe	check-for-check
 autotest__run_doc_reap_cross_project	D1 fixed point: ProjB then ProjA again change neither shared unit	TDLD2ReapCrossProjectTest.D1FixedPoint	exe	check-for-check
 autotest__run_doc_reap_cross_project	E1 ProjB's checker still reports Mid's block but does NOT offer it as fixable: document REFUSES it (B7)	TDLD2ReapCrossProjectTest.E1RefusedNotFixable	exe	check-for-check

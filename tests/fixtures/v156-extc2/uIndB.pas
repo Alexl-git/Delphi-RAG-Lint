@@ -1,7 +1,7 @@
 unit uIndB;
 
 { 1.56 EXT-C2 fixture: an EVENT bound through a property from another unit, and a routine passed
-  as a CALLBACK ARGUMENT. Pinned by tests\autotest\run_v156_EXTC2_indirect.ps1 -- append only. }
+  as a CALLBACK ARGUMENT. Pinned by DLTester DLT.T2j1.ExtB -- append only. }
 
 interface
 

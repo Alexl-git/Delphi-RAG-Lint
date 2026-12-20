@@ -339,7 +339,7 @@ drag-lint convert-apply     --unit <Form.pas> --rules c.rules --db <appdb> --db 
   PART'S OWN trees, and MEASURED 2026-09-14 a part's absent-because-default
   property IS resolved, carried, and reported -- exactly once, under the part's
   own instance name (`resolved_defaults[].instance = "Col1"`), with the value
-  written into its block. Pinned by `run_convert_apply.ps1` Phase 9.
+  written into its block. Pinned by `DLTester DLT.T4ds1b.ConvertApplyDry` Phase 9.
 - **Semantics behind an access rewrite.** Surface #4 renames `.AsInteger` ->
   `.Value` at the token level per your `#link`; if the *semantics* differ
   (integer vs float), the compiler or your tests must catch it. This is why the

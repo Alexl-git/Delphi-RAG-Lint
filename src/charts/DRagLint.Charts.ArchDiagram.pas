@@ -146,6 +146,29 @@ type
     Edges: TArray<TArchEdge>;
   end;
 
+  /// <summary>The measured layers of a set of boxes. Positions are those of the names given to MeasureLayers.</summary>
+  TArchLayers = record
+    /// <summary>Highest layer + 1.</summary>
+    LayerCount: Integer;
+    /// <summary>The layer of each box; 0 = the foundation.</summary>
+    Layer: TArray<Integer>;
+    /// <summary>The place of each box in the row of its layer, from the left, from 0.</summary>
+    Order: TArray<Integer>;
+    /// <summary>[from][to]: what an arrow means; only of use where the weight is above 0.</summary>
+    Kind: TArray<TArray<TArchEdgeKind>>;
+    /// <summary>[from][to]: a forward arrow that a longer forward path also implies.</summary>
+    Implied: TArray<TArray<Boolean>>;
+  end;
+
+/// <summary>The layer rule of this diagram, for any set of boxes.</summary>
+/// <param name="pNames">The boxes, each name once, the largest box first: on a tie between the two directions of a pair the
+/// later box is the source of the back-edge.</param>
+/// <param name="pWeight">[from][to]: number of `uses` entries; square, as long as pNames.</param>
+/// <returns>Layer, place and arrow kinds.</returns>
+/// <remarks>Layer = longest forward path down to a box that uses nothing, over the strongly connected components of the
+/// forward arrows. Inside a row: two barycentre sweeps, ties by name. Pure.</remarks>
+function MeasureLayers(const pNames: TArray<string>; const pWeight: TArray<TArray<Integer>>): TArchLayers;
+
 /// <summary>Reads the units and their resolved `uses` from an index and measures the layers.</summary>
 /// <param name="pDbPath">The index; opened read-only. Must exist: the caller checks.</param>
 /// <returns>The model.</returns>
@@ -307,10 +330,10 @@ type
     function RowZones(pLayer: Integer): TArray<Integer>;
     procedure SweepRow(pLayer: Integer);
   public
-    Layer: TArray<Integer>; // dl:ok public-field@4fc7 -- the class is private to this implementation section; BuildArchModel reads the result once
-    Order: TArray<Integer>; // dl:ok public-field@298c -- the class is private to this implementation section; BuildArchModel reads the result once
-    LayerCount: Integer; // dl:ok public-field@26ac -- the class is private to this implementation section; BuildArchModel reads the result once
-    Names: TArray<string>; // dl:ok public-field@b3bf -- the class is private to this implementation section; BuildArchModel reads the result once
+    Layer: TArray<Integer>; // dl:ok public-field@4fc7 -- the class is private to this implementation section; MeasureLayers reads the result once
+    Order: TArray<Integer>; // dl:ok public-field@298c -- the class is private to this implementation section; MeasureLayers reads the result once
+    LayerCount: Integer; // dl:ok public-field@26ac -- the class is private to this implementation section; MeasureLayers reads the result once
+    Names: TArray<string>; // dl:ok public-field@b3bf -- the class is private to this implementation section; MeasureLayers reads the result once
     constructor Create(const pNames: TArray<string>; const pWeight: TArray<TArray<Integer>>);
     destructor Destroy; override;
     procedure Run;
@@ -491,6 +514,31 @@ begin
   end;
 end;
 
+function MeasureLayers(const pNames: TArray<string>; const pWeight: TArray<TArray<Integer>>): TArchLayers;
+begin
+  var N:= Length(pWeight);
+  var Layering:= TLayering.Create(pNames, pWeight);
+  try
+    Layering.Run;
+    Result.LayerCount:= Layering.LayerCount;
+    Result.Layer:= Layering.Layer;
+    Result.Order:= Layering.Order;
+    Result.Kind:= nil;
+    Result.Implied:= nil;
+    SetLength(Result.Kind, N, N);
+    SetLength(Result.Implied, N, N);
+    for var I:= 0 to N - 1 do
+      for var J:= 0 to N - 1 do
+        if pWeight[I][J] > 0 then
+        begin
+          Result.Kind[I][J]:= Layering.KindOf(I, J);
+          Result.Implied[I][J]:= (Result.Kind[I][J] = aekForward) and Layering.IsImplied(I, J);
+        end;
+  finally
+    Layering.Free;
+  end;
+end;
+
 { ---------- reading the index ---------- }
 
 function SegmentsFrom(const pPath: string; pFirst: Integer; const pSep: string): string;
@@ -575,7 +623,6 @@ begin
   var UsedBy:= TDictionary<Integer, Integer>.Create;
   var FileZoneName:= TDictionary<Integer, string>.Create;
   var Pairs:= TObjectDictionary<Integer, TList<TArchUsesPair>>.Create([doOwnsValues]);
-  var Layering: TLayering:= nil;
   try
     Result.Fingerprint:= MetaValue(Index, META_KEY_FINGERPRINT);
     UnitRows:= Index.AllRows(
@@ -659,8 +706,7 @@ begin
       List.Add(P);
     end;
 
-    Layering:= TLayering.Create(Names, Weight);
-    Layering.Run;
+    var Layering:= MeasureLayers(Names, Weight);
     Result.LayerCount:= Layering.LayerCount;
     for var I:= 0 to N - 1 do
     begin
@@ -675,8 +721,8 @@ begin
           Edge.FromZone:= Names[I];
           Edge.ToZone:= Names[J];
           Edge.Weight:= Weight[I][J];
-          Edge.Kind:= Layering.KindOf(I, J);
-          Edge.Implied:= (Edge.Kind = aekForward) and Layering.IsImplied(I, J);
+          Edge.Kind:= Layering.Kind[I][J];
+          Edge.Implied:= Layering.Implied[I][J];
           Edge.Pairs:= Pairs[I * N + J].ToArray;
           Edge.InterfaceUses:= 0;
           for var P in Edge.Pairs do
@@ -692,7 +738,6 @@ begin
           Result:= pA.Order - pB.Order;
       end));
   finally
-    Layering.Free;
     Pairs.Free;
     FileZoneName.Free;
     UsedBy.Free;

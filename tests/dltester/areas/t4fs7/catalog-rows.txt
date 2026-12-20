@@ -8,7 +8,7 @@ run_v151_SERVE_all_dbs.ps1	DLT.T4fs7.V151ServeAllDbs	t4fs7	16 tests
 run_v1523_GH20.ps1	DLT.T4fs7.V1523Gh20	t4fs7	6 tests	
 run_v1523_GH21.ps1	DLT.T4fs7.V1523Gh21	t4fs7	7 tests	
 run_v165_ORMQ.ps1	DLT.T4fs7.V165OrmqMcp	t4fs7	2 tests	PARTIAL unit (fixture + the MCP arm; the other 32 checks are in t3s10 V165Ormq); union covers all 33
-run_v166_TAILS_F.ps1	DLT.T4fs7.V166TailsF	t4fs7	8 tests	all 8 runner checks (N13 x4, N12 x4)
+run_v166_TAILS_F.ps1	DLT.T4fs7.V166TailsF	t4fs7	10 tests	all 8 runner checks (N13 x4, N12 x4)
 run_forms_csv_v10.ps1	DLT.T4fs7.FormsCsvV10	t4fs7	20 tests	
 run_forms_csv_v9.ps1	DLT.T4fs7.FormsCsvV9	t4fs7	19 tests	
 run_forms_csv_v8.ps1	DLT.T4fs7.FormsCsvV8	t4fs7	26 tests	

@@ -154,6 +154,8 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: unit-missing-from-uses
+
 initialization
   TC4Registry.Add('T1UnitMissingFromUsesCheck', IDS);
   TDUnitX.RegisterTestFixture(TDLT4ds5UnitMissingFromUsesTest);

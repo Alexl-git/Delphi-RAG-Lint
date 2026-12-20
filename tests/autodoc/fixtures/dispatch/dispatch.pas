@@ -1,6 +1,6 @@
 unit dispatch;
 
-// Fixture for run_doc_covered_by_dispatch.ps1 -- the TARGETS.
+// Fixture for DLTester DLT.Doc1.CoveredByDispatch -- the TARGETS.
 //
 // Two classes implement the same interface method, so the reverse walk has more
 // than one same-named candidate to attribute a call to. That is the shape

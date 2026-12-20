@@ -50,10 +50,6 @@ autotest__run_vscode_extension_contract	node_modules absent: the declared range 
 autotest__run_vscode_extension_contract	dragLint.fullRules is contributed as a boolean	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
 autotest__run_vscode_extension_contract	dragLint.fullRules defaults to true (the old default was none)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
 autotest__run_vscode_extension_contract	lib/serverargs.js exists and extension.js uses it	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
-autotest__run_vscode_extension_contract	unset setting (nothing saved) runs the server WITH --full-rules	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
-autotest__run_vscode_extension_contract	true runs the server with --full-rules	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
-autotest__run_vscode_extension_contract	false (user switched it off) runs the plain lsp with NO --full-rules	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
-autotest__run_vscode_extension_contract	databases still become --db pairs beside --full-rules	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
 autotest__run_vscode_extension_contract	changing dragLint.fullRules restarts the server (a running server keeps its old argv)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
 autotest__run_vscode_extension_contract	package-lock.json exists	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check
 autotest__run_vscode_extension_contract	lock top-level version == package.json version (regen: npm install --package-lock-only)	TDLT3s11VscodeExtensionContractTest.T1ContractCheck	none	check-for-check

@@ -171,7 +171,6 @@ autotest__run_v153_GH18_SYMID	R3: the id was handed out again in the same run (e
 autotest__run_v153_GH18_SYMID	R3: no row of the untouched caller, no ORM link and no ancestor edge names the re-issued id	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	exact
 autotest__run_v153_GH18_SYMID	R3: incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	exact
 autotest__run_v153_GH18_SYMID	POSITIVE CONTROL (A5): the NO_FP seam shows diff rows on at least one fingerprint-only edit (* of *)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	pattern
-autotest__run_v153_GH18_SYMID	SANITY: the fixture base index holds call edges (an empty A/B proves nothing)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
 autotest__run_v153_GH18_SYMID	S1 blank line at the top of a leaf unit: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
 autotest__run_v153_GH18_SYMID	S1 blank line at the top of a leaf unit: reuse = 1.52 delete + insert (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
 autotest__run_v153_GH18_SYMID	S1 blank line at the top of a leaf unit: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
@@ -262,15 +261,6 @@ autotest__run_v153_GH18_SYMID	CHAIN after S12: cumulative reuse = full reindex (
 autotest__run_v153_GH18_SYMID	CHAIN after S13: cumulative reuse = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
 autotest__run_v153_GH18_SYMID	CHAIN after S14: cumulative reuse = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
 autotest__run_v153_GH18_SYMID	CHAIN after REVERT: cumulative reuse = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
-autotest__run_v153_GH18_SYMID	R5: the edit applies	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
-autotest__run_v153_GH18_SYMID	R5: the write of uChain failed and was reported (else nothing rolled back)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
-autotest__run_v153_GH18_SYMID	R5: the rolled-back file kept its symbols, ids, foreign refs and call edges byte for byte; no FK violation	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
-autotest__run_v153_GH18_SYMID	R5: the run after the failed one = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
-autotest__run_v153_GH18_SYMID	R3: the highest symbol id of the base is uZLast.ZLast	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
-autotest__run_v153_GH18_SYMID	R3: the run took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
-autotest__run_v153_GH18_SYMID	R3: the id was handed out again in the same run (else this proves nothing)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
-autotest__run_v153_GH18_SYMID	R3: no row of the untouched caller, no ORM link and no ancestor edge names the re-issued id	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
-autotest__run_v153_GH18_SYMID	R3: incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
 autotest__run_v153_GH18_SYMID	POSITIVE CONTROL (A5): the NO_FP seam shows diff rows on at least one fingerprint-only edit (2 of 2)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
 autotest__run_v156_FUSAGE	A exit 0	TDLT4fs16FusageTest.T1FusageS16Check	exe	check id = label
 autotest__run_v156_FUSAGE	A one line	TDLT4fs16FusageTest.T1FusageS16Check	exe	check id = label

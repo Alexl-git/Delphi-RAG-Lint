@@ -108,7 +108,7 @@ Write-Host 'Runners measured flaky under -Jobs 8 stay quarantined' -ForegroundCo
 # run_score_cycle_playbook_selftest.ps1 left in 1.70 (TESTCONVBJ): retired into its DLTester twin.
 $loadSensitive = @('run_readonly_then_writer_same_process.ps1',
                    # v163 TESTINFRA4: the five 1.62 battery flakes (-Jobs 4 only; each passed serially)
-                   'run_fieldrepo_lookup_orm3_cache.ps1', 'run_fieldrepo_ormgen_run.ps1')
+                   'run_fieldrepo_lookup_orm3_cache.ps1')
 # run_lsp_project_created_mid_session_guard.ps1 left in 1.70 TESTCONVA (DLT.T170a.LspProjectCreatedMidSession); run_uses_fix_include_skip.ps1 left in 1.70 TESTCONVBN (DLT.T4gs2.UsesFixIncludeSkip; the twin is not a PS runner, so its marker left with it).
 $unmarkedLoad = @($loadSensitive | Where-Object {
   $f = Join-Path $RepoRoot "tests\autotest\$_"
@@ -118,7 +118,7 @@ Check 'every load-sensitive runner carries dl:serial' ($unmarkedLoad.Count -eq 0
 
 Write-Host 'The LSP proxy family is quarantined -- it interfered even SERIALLY' -ForegroundColor Cyan
 # Match the family by FILENAME. Matching on file CONTENT would sweep in
-# run_flow_typeref_not_a_read.ps1, whose fixture merely quotes the identifier
+# DLTester DLT.T4fs1.FlowTyperefNotARead, whose fixture merely quotes the identifier
 # TLspProxyOptions in a Pascal sample -- a text scan reading prose as code,
 # which is the same mistake that produced the phantom "eight writers".
 $proxyFamily = @($runners | Where-Object { $_.Name -match 'lsp_proxy' })
@@ -263,7 +263,7 @@ $plant = Join-Path ([IO.Path]::GetTempPath()) ("jobs-guard-plant-{0}" -f $PID)
 try {
   New-Item -ItemType Directory -Path $plant -Force | Out-Null
   [IO.File]::WriteAllText((Join-Path $plant 'run_plant_a.ps1'), "`$d = Join-Path `$env:TEMP 'x'`r`n`$w = 'C:\TEMP\planted_shared'`r`n", [Text.Encoding]::ASCII)
-  # Split so run_scratch_dirs_are_per_run.ps1 does not read THIS line as a fixed path.
+  # Split so DLTester DLT.T4ds4.ScratchDirsArePerRun does not read THIS line as a fixed path.
   [IO.File]::WriteAllText((Join-Path $plant 'run_plant_b.ps1'), ("`$w = `"`$env:TEMP" + '\planted_shared' + "`"`r`n"), [Text.Encoding]::ASCII)
   [IO.File]::WriteAllText((Join-Path $plant 'run_plant_c.ps1'), "`$w = `"C:\TEMP\planted_safe_`$PID`"`r`n", [Text.Encoding]::ASCII)
   $pl = Get-FixedScratchNames $plant

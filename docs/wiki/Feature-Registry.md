@@ -56,7 +56,7 @@ Surface specs: `cli:<verb>[/<sub>][|<example>]`,
 `ide-about:<caption>`, `tool-window:<View > Tool Windows > X>`, `shortcut:<keys>`,
 `lsp:<method>`, `mcp:<tool>`, `script:<repo path>[|<args>]`, `exe:<name.exe>[|<menu>]`,
 `workflow:<repo .md>`. Exit codes: 0 ok, 1 refused / check failed / no hits, 2 usage.
-### `tools\publish-release.ps1 -Version <X.Y.Z-alpha>`
+### `tools\publish-release.ps1 -Version <X.Y.Z>`
 
 | Flag | Does |
 |---|---|
