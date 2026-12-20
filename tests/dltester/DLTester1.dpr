@@ -324,6 +324,7 @@ uses
   DLT.Area.T170j in 'areas\t170j\DLT.Area.T170j.pas',
   DLT.Area.T170i in 'areas\t170i\DLT.Area.T170i.pas',
   DLT.Area.V171small in 'areas\v171small\DLT.Area.V171small.pas',
+  DLT.Area.V171acceptexpl in 'areas\v171acceptexpl\DLT.Area.V171acceptexpl.pas',
   DLT.Area.V171ephemtemp in 'areas\v171ephemtemp\DLT.Area.V171ephemtemp.pas',
   DLT.Area.V170proxytwins in 'areas\v170proxytwins\DLT.Area.V170proxytwins.pas',
   DLT.Area.V170proxytwins2 in 'areas\v170proxytwins2\DLT.Area.V170proxytwins2.pas',
