@@ -115,6 +115,8 @@ end;
 
 function MakeFacts: TExplorerFacts;
 begin
+  Result:= Default(TExplorerFacts);
+  Result.ReadmeFile:= 'README.md';
   Result.ReadmeTitle:= 'Sample';
   Result.ReadmeText:= 'A sample with <b>markup</b>, see C:\Work\notes.txt.';
   Result.ProgramUnit:= 2;
@@ -129,6 +131,7 @@ begin
   SetLength(Result.Tables, 1);
   Result.Tables[0].Name:= 'STOCK';
   Result.Tables[0].Routines:= 2;
+  Result.Tables[0].Units:= [2, 0];
   SetLength(Result.Routines, 1);
   Result.Routines[0].Name:= 'Book.TBook.Add';
   Result.Routines[0].UnitIndex:= 0;

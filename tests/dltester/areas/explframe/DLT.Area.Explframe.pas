@@ -7,6 +7,6 @@ interface
 implementation
 
 uses
-  DLT.Explframe.Verb, DLT.Explframe.Fixture;
+  DLT.Explframe.Verb, DLT.Explframe.Start, DLT.Explframe.Fixture;
 
 end.

@@ -434,8 +434,9 @@ begin
     UniqueString(WideCmd);
     if not CreateProcessW(nil, PWideChar(WideCmd), nil, nil, True, CREATE_NO_WINDOW, AEnvBlock, nil, SI, PI) then  // dl:ok taint-command-injection@ae6d -- REVIEWED 2026-11-19 SLZ-MARK: spawns a fixed tool (git, yadf or dcc) with a caller-built command line; the only environment input is the manifest out-dir expansion
     begin
+      var LCode: Cardinal:= GetLastError; { before CloseHandle, which can replace it }
       CloseHandle(WritePipe);
-      raise Exception.CreateFmt('CreateProcessW failed: %d', [GetLastError]);  // dl:ok raise-bare-exception@65a3 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+      raise Exception.CreateFmt('CreateProcessW failed: %d', [LCode]);  // dl:ok raise-bare-exception@2b82 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
     end;
     CloseHandle(WritePipe);
     SB:= TStringBuilder.Create;

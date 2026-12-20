@@ -367,7 +367,18 @@ uses
   DLT.Area.Explpage in 'areas\explpage\DLT.Area.Explpage.pas',
   DLT.Area.Expltour in 'areas\expltour\DLT.Area.Expltour.pas',
   DLT.Area.V171idorder in 'areas\v171idorder\DLT.Area.V171idorder.pas',
-  DLT.Area.V200rulesec1 in 'areas\v200rulesec1\DLT.Area.V200rulesec1.pas';
+  DLT.Area.V200rulesec1 in 'areas\v200rulesec1\DLT.Area.V200rulesec1.pas',
+  DLT.Area.V200rulesql in 'areas\v200rulesql\DLT.Area.V200rulesql.pas',
+  DLT.Area.V171updateorm in 'areas\v171updateorm\DLT.Area.V171updateorm.pas',
+  DLT.Area.V200schemadoc in 'areas\v200schemadoc\DLT.Area.V200schemadoc.pas',
+  DLT.Area.V171renelem in 'areas\v171renelem\DLT.Area.V171renelem.pas',
+  DLT.Area.V200RuleSec2 in 'areas\v200rulesec2\DLT.Area.V200RuleSec2.pas',
+  DragLint.Plugin.ExplorerPage in '..\..\src\delphi-plugin\DragLint.Plugin.ExplorerPage.pas',
+  DLT.Area.V200explide in 'areas\v200explide\DLT.Area.V200explide.pas',
+  DLT.Area.V200ruleres in 'areas\v200ruleres\DLT.Area.V200ruleres.pas',
+  DLT.Area.V200genowned in 'areas\v200genowned\DLT.Area.V200genowned.pas',
+  DLT.Area.V171factspeed in 'areas\v171factspeed\DLT.Area.V171factspeed.pas',
+  DLT.Area.V200ownbugs in 'areas\v200ownbugs\DLT.Area.V200ownbugs.pas';
 
 const
   EXIT_FAILED = 1;

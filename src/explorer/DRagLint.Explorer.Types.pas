@@ -4,6 +4,7 @@ unit DRagLint.Explorer.Types;
 
   Order of work (DRagLint.CLI.Explorer), each step reads what the steps before it filled:
     1. DRagLint.Explorer.Store     LoadExplorerModel   Project, Root, Fingerprint, LeftOut, Units, Links, Facts
+    1a. DRagLint.Explorer.Readme   FindReadme         the README fields of Facts, from the disk
     2. DRagLint.Explorer.Share     MakeShareable       only for --no-source-links: removes every full path
     3. DRagLint.Explorer.Areas     GroupUnits          Areas, Units[].Area
     4. DRagLint.Explorer.Map       LayOutMap           Maps
@@ -12,7 +13,7 @@ unit DRagLint.Explorer.Types;
     7. DRagLint.Explorer.Page      ExplorerPageHtml    the page (DRagLint.Explorer.Html.ExplorerJson for --json)
 
   Rules for every part:
-    * Same index, same bytes: no clock, no file system, no dictionary order, no database id in the output.
+    * Same index and same README, same bytes: no clock, no other file, no dictionary order, no database id in the output.
     * A position in an array is the identity inside the model; Units are ordered by lower-case path.
     * Texts are plain text. Only Html, TourHtml and Page write markup, and they escape with HtmlEscape. }
 
@@ -28,6 +29,8 @@ const
   EXPLORER_SUMMARY_CHARS = 200;
   /// <summary>How many tables and how many routines TExplorerFacts lists at most.</summary>
   EXPLORER_TOP_FACTS = 5;
+  /// <summary>How many units TExplorerTable.Units names at most.</summary>
+  EXPLORER_TABLE_UNITS = 5;
   /// <summary>Most boxes one map draws.</summary>
   EXPLORER_MAP_BOXES = 40;
   /// <summary>Most steps of the tour.</summary>
@@ -45,7 +48,7 @@ type
     eskNone,
     /// <summary>The DocInsight summary of the item itself.</summary>
     eskDoc,
-    /// <summary>A unit without its own text: the summary of its most used class, named in Source.</summary>
+    /// <summary>A unit without its own text: the summary of its main class, named in Source.</summary>
     eskClass,
     /// <summary>First sentence of the ordinary comment at the top of the unit.</summary>
     eskHeader);
@@ -177,8 +180,10 @@ type
     Name: string;
     /// <summary>The unit that declares it: position in Units.</summary>
     UnitIndex: Integer;
-    /// <summary>Wired events on the root object of its .dfm.</summary>
+    /// <summary>All wired events in its .dfm, those of its components included.</summary>
     WiredEvents: Integer;
+    /// <summary>It descends from TDataModule, so it is no window.</summary>
+    IsDataModule: Boolean;
   end;
 
   /// <summary>A database table the project's routines use.</summary>
@@ -187,6 +192,9 @@ type
     Name: string;
     /// <summary>Number of own routines that read or write it.</summary>
     Routines: Integer;
+    /// <summary>The units of those routines: positions in TExplorerModel.Units, each once, the unit with most of them first, ties by
+    /// position; at most EXPLORER_TABLE_UNITS.</summary>
+    Units: TArray<Integer>;
   end;
 
   /// <summary>A routine with many decision points.</summary>
@@ -203,9 +211,12 @@ type
 
   /// <summary>Facts for the tour that cannot be read from Units and Links.</summary>
   TExplorerFacts = record
-    /// <summary>First heading of the README.md beside the project file; '' when the index has none.</summary>
+    /// <summary>The README the next two fields come from, seen from the folder of the project file with '/' separators, for example
+    /// '../README.md'; '' when there is none.</summary>
+    ReadmeFile: string;
+    /// <summary>Its first heading; '' when it has none.</summary>
     ReadmeTitle: string;
-    /// <summary>First paragraph under that heading, plain text; '' when there is none.</summary>
+    /// <summary>Its first paragraph of prose, plain text; '' when it has none.</summary>
     ReadmeText: string;
     /// <summary>The program file: position in Units, or EXPLORER_NONE.</summary>
     ProgramUnit: Integer;
@@ -213,6 +224,9 @@ type
     FormCount: Integer;
     /// <summary>Classes passed to Application.CreateForm, in source order.</summary>
     CreatedForms: TArray<TExplorerForm>;
+    /// <summary>The first form the project file shows or runs itself (one element), or empty when there is none or when the index
+    /// cannot say which form it is.</summary>
+    ShownForms: TArray<TExplorerForm>;
     /// <summary>The most used tables, at most EXPLORER_TOP_FACTS; ties by name.</summary>
     Tables: TArray<TExplorerTable>;
     /// <summary>The own routines with most decision points, at most EXPLORER_TOP_FACTS; ties by name.</summary>
@@ -259,6 +273,8 @@ type
     Root: string;
     /// <summary>Indexer fingerprint of the index.</summary>
     Fingerprint: string;
+    /// <summary>When the index last took in a file, in seconds since 1970 (UTC), read from the index; 0 when unknown.</summary>
+    IndexedUnix: Int64;
     /// <summary>Units in the index that are not the project's own code.</summary>
     LeftOut: Integer;
     /// <summary>The own units, by lower-case path (ordinal).</summary>

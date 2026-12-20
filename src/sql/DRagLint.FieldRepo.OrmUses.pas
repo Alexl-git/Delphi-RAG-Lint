@@ -165,7 +165,7 @@ function OrmComputeUses(const pText: string; const pResolver: TOrmUnitResolver; 
 /// the table cannot see; update-orm does not call this then.</param>
 /// <param name="pMap">The generator's table.</param>
 /// <param name="pChanges">Receives one 'uses -X' / 'uses +X' entry per unit removed / added, or
-/// 'uses ?-X' / 'uses ?+X' for a change it suggests but did not make (a clause with directives or comments).</param>
+/// 'uses ?-X (kept: why)' for a removal it suggests but did not make.</param>
 /// <returns>The unit text; byte-identical when nothing changes.</returns>
 /// <remarks>
 /// Removal needs POSITIVE evidence (REV-159 S1): a unit is removed only when every identifier
@@ -173,9 +173,14 @@ function OrmComputeUses(const pText: string; const pResolver: TOrmUnitResolver; 
 /// unit declares it, or no index has it) and nothing is removed, only added. A unit named as a
 /// qualifier (`Data.DB.TField`) is kept, and so is the unit of a name the code may declare itself
 /// (`Name:` is a field, a parameter -- or a case label such as `mtError:`).
-/// A clause holding a compiler directive or a comment (`{$IFDEF}`, `{ }`, `(* *)`, `//`) is never
-/// rewritten (REV-159 S2): its changes are reported as 'uses ?-X' / 'uses ?+X' and the clause is left
-/// byte-identical.
+/// Existing code compiles with the units it lists (1.71): a symbol the table places in a listed unit stays there
+/// whatever the index answers (DWORD, declared by a third-party unit of the project too), and a name either section
+/// declares (a field, a property, a constant, a parameter) never adds a unit.
+/// A clause holding a compiler directive or a comment (`{$IFDEF}`, `{ }`, `(* *)`, `//`) is edited entry by
+/// entry (1.71): a removed unit goes with one comma of its own, every other byte stays, so no comment is lost or
+/// moved -- one on the line of a removed unit, or above it, is left as a comment line. An entry is kept and
+/// reported as 'uses ?-X (kept: why)' when a comment on its line may belong to another unit, or when it (or its
+/// comma) is part of a conditional block; conditional blocks stay byte-identical.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.UpdateRegions (DRagLint.FieldRepo.OrmGen.pas)</para>
 /// <para>Calls: Copy, DRagLint.FieldRepo.OrmUses.ClauseHasNonCode, DRagLint.FieldRepo.OrmUses.CodeOnly, DRagLint.FieldRepo.OrmUses.FindUses, DRagLint.FieldRepo.OrmUses.OrmRefreshUses.Refresh, DRagLint.FieldRepo.OrmUses.OrmRefreshUses.Report, DRagLint.FieldRepo.OrmUses.ReplaceClause, DRagLint.FieldRepo.OrmUses.ScanSection, DRagLint.FieldRepo.OrmUses.UnitName, DRagLint.FieldRepo.OrmUses.WithoutUses, MatchText, Qualified, SameText</para>
@@ -193,6 +198,7 @@ function OrmRefreshUses(const pText: string; const pResolver: TOrmUnitResolver; 
 implementation
 
 uses
+  System.Math,
   System.StrUtils,
   System.Generics.Defaults,
   System.RegularExpressions;
@@ -257,10 +263,10 @@ const
     'FireDAC.Comp.Client', 'Data.DB', 'Vcl.Graphics', 'System.Variants', 'MStreams', 'CommonExceptions',
     'iLoggingServiceP', 'Winapi.Windows', 'Pipes.Protocol');
 
-  PASCAL_WORDS: array [0 .. 92] of string = ('and', 'array', 'as', 'asm', 'begin', 'case', 'class', 'const',
+  PASCAL_WORDS: array [0 .. 93] of string = ('and', 'array', 'as', 'asm', 'begin', 'case', 'class', 'const',
     'constructor', 'destructor', 'dispinterface', 'div', 'do', 'downto', 'else', 'end', 'except', 'exports',
     'file', 'finalization', 'finally', 'for', 'function', 'goto', 'if', 'implementation', 'in', 'inherited',
-    'initialization', 'inline', 'interface', 'is', 'label', 'library', 'mod', 'nil', 'not', 'object', 'of', 'or',
+    'initialization', 'inline', 'interface', 'is', 'label', 'library', 'mod', 'nil', 'not', 'object', 'of', 'on', 'or',
     'out', 'packed', 'procedure', 'program', 'property', 'raise', 'record', 'repeat', 'resourcestring', 'set',
     'shl', 'shr', 'string', 'then', 'threadvar', 'to', 'try', 'type', 'unit', 'until', 'uses', 'var', 'while',
     'with', 'xor', 'abstract', 'override', 'overload', 'reintroduce', 'virtual', 'dynamic', 'private',
@@ -424,6 +430,23 @@ begin
     Result.AddOrSetValue(M.Groups[1].Value, True);
 end;
 
+{ 1.71 UPDATEORM: adds what DeclaredNames does not see: the constants of a const section, and (pWithLists) every name of
+  an A, B: T list but the last. Only ScanSection asks: a wrong name here keeps a unit, it never removes one it knows. }
+procedure AddConstAndListNames(const pCode: string; pWithLists: Boolean; pNames: TDictionary<string, Boolean>);
+const
+  CONST_DECL = '([A-Za-z_]\w*)\s*(?::[^=;()]+)?=[^;]*;';
+var
+  M, N: TMatch;
+begin
+  for M in TRegEx.Matches(pCode, '(?i)\bconst\s+(?:' + CONST_DECL + '\s*)+') do
+    for N in TRegEx.Matches(M.Value.Substring('const'.Length), '(?i)\s*' + CONST_DECL) do
+      pNames.AddOrSetValue(N.Groups[1].Value, True);
+  if not pWithLists then
+    Exit;
+  for M in TRegEx.Matches(pCode, '([A-Za-z_]\w*)(?=(?:\s*,\s*[A-Za-z_]\w*)+\s*:(?!=))') do
+    pNames.AddOrSetValue(M.Groups[1].Value, True);
+end;
+
 function UnitOf(const pSymbol: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap): string;
 begin
   Result:= '';
@@ -441,11 +464,13 @@ end;
 /// <param name="pOwnUnit">The unit the section belongs to; never listed.</param>
 /// <param name="pResolver">The index; nil = the table only.</param>
 /// <param name="pMap">The generator's table; nil = the index only.</param>
+/// <param name="pAlsoDeclared">Names declared outside pCode (the unit's other section); nil = none.</param>
 /// <returns>Unit names, no duplicates (case-insensitive), never System or pOwnUnit.</returns>
 /// <remarks>Symbols are the identifiers the code names (not after a '.', not declared in the code
 /// itself, no keyword), plus the type a member access needs in scope (a string helper for `.Trim`,
 /// TStrings for `.SQL.Add`, the TFDParam setters, the enumeration helpers of MSCTYPES ...).</remarks>
-function OrmNeededUnits(const pCode, pOwnUnit: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap): TArray<string>;
+function OrmNeededUnits(const pCode, pOwnUnit: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap;
+  pAlsoDeclared: TDictionary<string, Boolean> = nil): TArray<string>;
 var
   Code: string;
   Declared, Seen, Listed: TDictionary<string, Boolean>;
@@ -474,7 +499,8 @@ begin
     for M in TRegEx.Matches(Code, '(?<![\w.&])&?([A-Za-z_]\w*)') do
     begin
       Ident:= M.Groups[1].Value;
-      if Seen.ContainsKey(Ident) or Declared.ContainsKey(Ident) or MatchText(Ident, PASCAL_WORDS) then
+      if Seen.ContainsKey(Ident) or Declared.ContainsKey(Ident) or MatchText(Ident, PASCAL_WORDS) or
+        ((pAlsoDeclared <> nil) and pAlsoDeclared.ContainsKey(Ident)) then
         Continue;
       Seen.Add(Ident, True);
       Need(M.Index, Ident);
@@ -516,24 +542,37 @@ const
   UNKNOWN_SHOWN = 5;
 
 { pUnitCode = the whole unit's code (CodeOnly, no uses): a name declared in the other section -- a field the
-  interface declares and the implementation uses -- is declared all the same }
-function ScanSection(const pCode, pUnitCode, pOwnUnit: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap): TNeedScan;
+  interface declares and the implementation uses -- is declared all the same. pListed = the units of both clauses: the
+  first word of a listed unit's qualified name (Spring.Container.Common.Inject) is that unit, no unknown name }
+function ScanSection(const pCode, pUnitCode, pOwnUnit: string; const pListed: TArray<string>; const pResolver: TOrmUnitResolver;
+  pMap: TOrmUnitMap): TNeedScan;
 var
   Code, Ident, U, Mapped: string;
   Strong, Colon, Seen: TDictionary<string, Boolean>;
   M: TMatch;
+
+  function NamesListedUnit(pAt: Integer): Boolean;
+  begin
+    Result:= False;
+    for var U1: string in pListed do
+      if U1.Contains('.') and (StrLIComp(PChar(Code) + pAt - 1, PChar(U1 + '.'), U1.Length + 1) = 0) then
+        Exit(True);
+  end;
+
 begin
   Result:= Default(TNeedScan);
-  Result.Need:= OrmNeededUnits(pCode, pOwnUnit, pResolver, pMap);
   Code:= WithoutUses(CodeOnly(pCode));
   Strong:= DeclaredNames(pUnitCode, {pWithColon=}False);
   Colon:= DeclaredNames(pUnitCode);
+  AddConstAndListNames(pUnitCode, {pWithLists=}False, Strong);
+  AddConstAndListNames(pUnitCode, {pWithLists=}True, Colon);
   Seen:= TDictionary<string, Boolean>.Create(TIStringComparer.Ordinal);
   try
+    Result.Need:= OrmNeededUnits(pCode, pOwnUnit, pResolver, pMap, Colon);
     for M in TRegEx.Matches(Code, '(?<![\w.&])&?([A-Za-z_]\w*)') do
     begin
       Ident:= M.Groups[1].Value;
-      if Seen.ContainsKey(Ident) or Strong.ContainsKey(Ident) or MatchText(Ident, PASCAL_WORDS) then
+      if Seen.ContainsKey(Ident) or Strong.ContainsKey(Ident) or MatchText(Ident, PASCAL_WORDS) or NamesListedUnit(M.Index) then
         Continue;
       Seen.Add(Ident, True);
       U:= UnitOf(Ident, pResolver, pMap);
@@ -582,8 +621,12 @@ begin
   Result.Start:= Result.Keyword + TRegEx.Match(U.Value, '(?i)\buses\b').Index - 1;
   Result.Finish:= Result.Keyword + U.Length;
   for var S: string in U.Groups[1].Value.Split([',']) do
-    if TRegEx.Replace(S, '(?i)\s+in\s+.*', '').Trim <> '' then
-      Result.Units:= Result.Units + [TRegEx.Replace(S, '(?is)\s+in\s+.*', '').Trim];
+  begin
+    { blanks around a dot are legal: `FireDAC.Comp     .Client` is FireDAC.Comp.Client }
+    var Listed: string:= TRegEx.Replace(TRegEx.Replace(S, '(?is)\s+in\s+.*', '').Trim, '\s*\.\s*', '.');
+    if Listed <> '' then
+      Result.Units:= Result.Units + [Listed];
+  end;
 end;
 
 function UsesText(const pUnits: TArray<string>): string;
@@ -645,7 +688,7 @@ begin
 end;
 
 { True when the clause of pSpan holds a compiler directive or a comment, which a rewrite from the parsed
-  unit list would lose (REV-159 S2: an IFDEF DEBUG around FastMM4 became an unconditional FastMM4). }
+  unit list would lose (REV-159 S2: an IFDEF DEBUG around FastMM4 became an unconditional FastMM4): EditClause then. }
 function ClauseHasNonCode(const pText: string; const pSpan: TUsesSpan): Boolean;
 begin
   if pSpan.Start = 0 then
@@ -654,13 +697,282 @@ begin
   Result:= S.Contains('{') or S.Contains('(*') or S.Contains('//');
 end;
 
+const
+  KEPT_COMMENT = ' (kept: a comment on its line may belong to another unit)';
+  KEPT_CONDITIONAL = ' (kept: part of a conditional block or its comma is)';
+
+type
+  { one unit of a uses clause; positions are 1-based in the clause text (from the word uses to the semicolon) }
+  TUsesEntry = record
+    Name: string;         { blanks around the dots removed }
+    First, Last: Integer;
+    CommaBefore, CommaAfter: Integer; { the commas that go with the entry; 0 = none, or a directive lies between }
+    Conditional: Boolean; { inside an IFDEF block }
+    Locked: Boolean;      { a comment, a directive or a path inside the entry: never removed }
+  end;
+
+  { one comment of a clause (a compiler directive is none), both ends inclusive }
+  TClauseComment = record
+    First, Last: Integer;
+  end;
+
+{ The units and the comments of a clause; pDirectives = it holds a compiler directive. }
+function ParseClause(const pClause: string; out pComments: TArray<TClauseComment>; out pDirectives: Boolean): TArray<TUsesEntry>;
+const
+  TOKENS = '(?s)(\{\$[^}]*\}|\(\*\$.*?\*\))|(\{[^}]*\}|\(\*.*?\*\)|//[^\r\n]*)|(''[^'']*'')|([,;])|([\w.&]+)';
+  G_DIRECTIVE = 1;
+  G_COMMENT = 2;
+  G_PATH = 3;
+  G_SEPARATOR = 4;
+  G_WORD = 5;
+var
+  M: TMatch;
+  Cur: TUsesEntry;
+  Comment: TClauseComment;
+  Depth, Comma: Integer;
+  Interrupted, Cut: Boolean; { since the last word of Cur: a comment or a directive / a directive }
+
+  function Has(pGroup: Integer): Boolean;
+  begin
+    Result:= (M.Groups.Count > pGroup) and (M.Groups[pGroup].Length > 0); { Success is True for a group that took no part }
+  end;
+
+begin
+  Result:= nil;
+  pComments:= nil;
+  pDirectives:= False;
+  Cur:= Default(TUsesEntry);
+  Depth:= 0;
+  Comma:= 0;
+  Interrupted:= False;
+  Cut:= False;
+  for M in TRegEx.Matches(pClause, TOKENS) do
+    if Has(G_DIRECTIVE) then
+    begin
+      pDirectives:= True;
+      Interrupted:= True;
+      Cut:= True;
+      Comma:= 0;
+      if TRegEx.IsMatch(M.Value, '(?i)^(?:\{|\(\*)\$\s*(?:IF|IFDEF|IFNDEF|IFOPT)\b') then
+        Inc(Depth)
+      else if TRegEx.IsMatch(M.Value, '(?i)^(?:\{|\(\*)\$\s*(?:ENDIF|IFEND)\b') then
+        Dec(Depth);
+    end
+    else if Has(G_COMMENT) then
+    begin
+      Interrupted:= True;
+      Comment.First:= M.Index;
+      Comment.Last:= M.Index + M.Length - 1;
+      pComments:= pComments + [Comment];
+    end
+    else if Has(G_PATH) then
+      Cur.Locked:= True
+    else if Has(G_SEPARATOR) then
+    begin
+      if (Cur.First > 0) and (M.Value = ',') and (Depth = 0) and not Cut then
+        Cur.CommaAfter:= M.Index;
+      if Cur.First > 0 then
+        Result:= Result + [Cur];
+      Cur:= Default(TUsesEntry);
+      Comma:= if (M.Value = ',') and (Depth = 0) then M.Index else 0;
+    end
+    else if Has(G_WORD) and (M.Index > 1) then { the word at 1 is uses itself }
+    begin
+      if Cur.First = 0 then
+      begin
+        Cur.First:= M.Index;
+        Cur.CommaBefore:= Comma;
+        Cur.Conditional:= Depth > 0;
+      end
+      else if Interrupted or SameText(M.Value, 'in') then
+        Cur.Locked:= True;
+      if not Cur.Locked then
+        Cur.Name:= Cur.Name + M.Value;
+      Cur.Last:= M.Index + M.Length - 1;
+      Interrupted:= False;
+      Cut:= False;
+    end;
+end;
+
+{ Deletes pLen characters of pText at pAt and tidies that line only: a line left blank goes, blanks left at either end go. }
+procedure CutCode(var pText: string; pAt, pLen: Integer);
+var
+  LineStart, LineEnd: Integer;
+  Left, Right: string;
+begin
+  Delete(pText, pAt, pLen);
+  LineStart:= pAt;
+  while (LineStart > 1) and (pText[LineStart - 1] <> #10) do
+    Dec(LineStart);
+  LineEnd:= pAt;
+  while (LineEnd <= Length(pText)) and not CharInSet(pText[LineEnd], [#13, #10]) do
+    Inc(LineEnd);
+  Left:= Copy(pText, LineStart, pAt - LineStart);
+  Right:= Copy(pText, pAt, LineEnd - pAt);
+  if Right.Trim = '' then
+    Right:= '';
+  if (Left.Trim = '') or CharInSet(Left[Length(Left)], [' ', #9]) then
+    Right:= Right.TrimLeft;
+  if Right = '' then
+    Left:= Left.TrimRight;
+  if Left + Right = '' then
+  begin
+    { the line end goes with the line: its own, or the one before it at the end of the text }
+    if LineEnd <= Length(pText) then
+      Inc(LineEnd, if Copy(pText, LineEnd, 2) = #13#10 then 2 else 1)
+    else if LineStart > 1 then
+      Dec(LineStart, if Copy(pText, LineStart - 2, 2) = #13#10 then 2 else 1);
+  end;
+  pText:= Copy(pText, 1, LineStart - 1) + Left + Right + Copy(pText, LineEnd, MaxInt);
+end;
+
+{ Cuts one entry and the comma that goes with it: the one on its own line first, then the one before it. }
+procedure CutEntry(var pClause: string; const pEntry: TUsesEntry);
+var
+  Comma: Integer;
+
+  function OnItsLine(pComma: Integer): Boolean;
+  begin
+    Result:= (pComma > 0) and
+      not Copy(pClause, Min(pComma, pEntry.First), Abs(pComma - pEntry.First)).Contains(#10);
+  end;
+
+begin
+  Comma:= if OnItsLine(pEntry.CommaBefore) then pEntry.CommaBefore else if OnItsLine(pEntry.CommaAfter) then pEntry.CommaAfter
+    else if pEntry.CommaBefore > 0 then pEntry.CommaBefore else pEntry.CommaAfter;
+  { the later position first: the earlier one still holds }
+  if Comma > pEntry.First then
+    CutCode(pClause, Comma, 1);
+  CutCode(pClause, pEntry.First, pEntry.Last - pEntry.First + 1);
+  if (Comma > 0) and (Comma < pEntry.First) then
+    CutCode(pClause, Comma, 1);
+end;
+
+{ Adds a unit behind the last one: on a line of its own in front of a semicolon that stands alone, else behind a comma. }
+procedure AppendUnit(var pClause: string; const pUnit: string);
+var
+  LineStart: Integer;
+  Indent: string;
+begin
+  LineStart:= Length(pClause); { the semicolon }
+  while (LineStart > 1) and (pClause[LineStart - 1] <> #10) do
+    Dec(LineStart);
+  Indent:= Copy(pClause, LineStart, Length(pClause) - LineStart);
+  if Indent.Trim = '' then
+    Insert((if Indent = '' then '  ' else Indent) + ', ' + pUnit + #13#10, pClause, LineStart)
+  else
+    pClause:= Copy(pClause, 1, Length(pClause) - 1) + ','#13#10'  ' + pUnit + ';';
+end;
+
+{ The entries of pRemove a clause must keep, as Name + reason: a conditional block or a path holds them, or a comment on
+  their line is shared with a unit that stays (which may be one kept here: repeated until nothing changes). }
+function EntriesToKeep(const pClause: string; const pRemove: TArray<string>): TArray<TPair<string, string>>;
+var
+  Entries: TArray<TUsesEntry>;
+  Comments: TArray<TClauseComment>;
+  Directives, Again: Boolean;
+  Kept: TArray<string>;
+
+  function LineOf(pAt: Integer): Integer;
+  begin
+    Result:= Copy(pClause, 1, pAt).CountChar(#10);
+  end;
+
+  function Goes(const pEntry: TUsesEntry): Boolean;
+  begin
+    Result:= MatchText(pEntry.Name, pRemove) and not MatchText(pEntry.Name, Kept);
+  end;
+
+  function SharesAComment(const pEntry: TUsesEntry): Boolean;
+  begin
+    Result:= False;
+    for var C: TClauseComment in Comments do
+      if InRange(LineOf(pEntry.First), LineOf(C.First), LineOf(C.Last)) then
+        for var Other: TUsesEntry in Entries do
+          if not Goes(Other) and InRange(LineOf(Other.First), LineOf(C.First), LineOf(C.Last)) then
+            Exit(True);
+  end;
+
+  { the only entry of a clause without directives needs no comma: the clause goes with it }
+  function NoCommaOfItsOwn(const pEntry: TUsesEntry): Boolean;
+  begin
+    Result:= (pEntry.CommaBefore = 0) and (pEntry.CommaAfter = 0) and (Directives or (Length(Entries) > 1));
+  end;
+
+  procedure Keep(const pName, pWhy: string);
+  begin
+    Kept:= Kept + [pName];
+    Result:= Result + [TPair<string, string>.Create(pName, pWhy)];
+    Again:= True;
+  end;
+
+begin
+  Result:= nil;
+  Kept:= nil;
+  Entries:= ParseClause(pClause, Comments, Directives);
+  repeat
+    Again:= False;
+    for var E: TUsesEntry in Entries do
+      if Goes(E) then
+        if E.Conditional or E.Locked or NoCommaOfItsOwn(E) then
+          Keep(E.Name, KEPT_CONDITIONAL)
+        else if SharesAComment(E) then
+          Keep(E.Name, KEPT_COMMENT);
+  until not Again;
+end;
+
+{ A clause with comments or directives, edited entry by entry (1.71 UPDATEORM; the rules: OrmRefreshUses remarks).
+  pRemove = the units to remove, none of them in EntriesToKeep. A clause left without a unit leaves only its comments. }
+function EditClause(const pClause: string; const pRemove, pAdd: TArray<string>): string;
+var
+  Entries: TArray<TUsesEntry>;
+  Comments: TArray<TClauseComment>;
+  Directives, Found: Boolean;
+begin
+  Result:= pClause;
+  for var U: string in pAdd do
+    AppendUnit(Result, U);
+  repeat
+    Found:= False;
+    Entries:= ParseClause(Result, Comments, Directives);
+    for var E: TUsesEntry in Entries do
+      if MatchText(E.Name, pRemove) and ((E.CommaBefore > 0) or (E.CommaAfter > 0)) then
+      begin
+        CutEntry(Result, E);
+        Found:= True;
+        Break; { every position moved }
+      end;
+  until not Found;
+  if (Length(Entries) = 1) and not Directives and MatchText(Entries[0].Name, pRemove) then
+  begin
+    CutCode(Result, Length(Result), 1);
+    CutEntry(Result, Entries[0]);
+    CutCode(Result, 1, 'uses'.Length);
+  end;
+end;
+
+{ the units a clause lists only inside a conditional block }
+function ConditionalUnits(const pText: string; const pSpan: TUsesSpan): TArray<string>;
+var
+  Comments: TArray<TClauseComment>;
+  Directives: Boolean;
+begin
+  Result:= nil;
+  if pSpan.Start > 0 then
+    for var E: TUsesEntry in ParseClause(Copy(pText, pSpan.Start, pSpan.Finish - pSpan.Start), Comments, Directives) do
+      if E.Conditional then
+        Result:= Result + [E.Name];
+end;
+
 function OrmRefreshUses(const pText: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap;
   out pChanges: TArray<string>): string;
 var
   Code, Own, AllCode: string;
   Intf, Impl: TUsesSpan;
   ScanIntf, ScanImpl: TNeedScan;
-  NewIntf, NewImpl, Keep, IntfChanges, ImplChanges, Notes: TArray<string>;
+  NewIntf, NewImpl, Keep, IntfChanges, ImplChanges, IntfReport, ImplReport, Notes: TArray<string>;
+  Listed, IntfSometimes: TArray<string>;
+  Resolver: TOrmUnitResolver;
   MayRemove: Boolean;
   Why: string;
 
@@ -674,7 +986,7 @@ var
   begin
     Result:= nil;
     for var U: string in pOld do
-      if MatchText(U, pOther) then
+      if MatchText(U, pOther) and not MatchText(U, IntfSometimes) then
         pLog:= pLog + ['-' + U]
       else if MatchText(U, pNeed) or not MatchText(U, REMOVABLE_UNITS) or SameText(U, NEVER_REMOVED) or
         MatchText(U, Keep) or Qualified(U) then
@@ -695,13 +1007,49 @@ var
       end;
   end;
 
-  { the clause's changes into pChanges: made ('uses -X') or, for a clause with non-code, suggested ('uses ?-X') }
-  procedure Report(const pLog: TArray<string>; pSuggestOnly: Boolean);
+  { Writes the new clause of pSpan into Result and its changes into pReport ('uses -X', 'uses +X'). A clause with comments
+    or directives is edited entry by entry; what must stay goes back into pNew and is reported ('uses ?-X (kept: why)'). }
+  procedure Write(const pSpan: TUsesSpan; const pLog: TArray<string>; var pNew, pReport: TArray<string>);
+  var
+    Remove, Add: TArray<string>;
+    Clause: string;
   begin
+    pReport:= nil;
+    if pLog = nil then
+      Exit;
+    if not ClauseHasNonCode(Result, pSpan) then
+    begin
+      for var S: string in pLog do
+        pReport:= pReport + ['uses ' + S];
+      Result:= ReplaceClause(Result, pSpan, pNew);
+      Exit;
+    end;
     for var S: string in pLog do
-      pChanges:= pChanges + [(if pSuggestOnly then 'uses ?' else 'uses ') + S];
+      if S.StartsWith('-') then
+        Remove:= Remove + [S.Substring(1)]
+      else
+        Add:= Add + [S.Substring(1)];
+    Clause:= Copy(Result, pSpan.Start, pSpan.Finish - pSpan.Start);
+    var Why: TDictionary<string, string>:= TDictionary<string, string>.Create(EntriesToKeep(Clause, Remove), TIStringComparer.Ordinal);
+    try
+      Remove:= nil;
+      for var S: string in pLog do
+        if S.StartsWith('-') and Why.ContainsKey(S.Substring(1)) then
+        begin
+          pReport:= pReport + ['uses ?' + S + Why[S.Substring(1)]];
+          pNew:= pNew + [S.Substring(1)];
+        end
+        else
+        begin
+          pReport:= pReport + ['uses ' + S];
+          if S.StartsWith('-') then
+            Remove:= Remove + [S.Substring(1)];
+        end;
+    finally
+      Why.Free;
+    end;
+    Result:= Copy(Result, 1, pSpan.Start - 1) + EditClause(Clause, Remove, Add) + Copy(Result, pSpan.Finish, MaxInt);
   end;
-
 begin
   pChanges:= nil;
   Result:= pText;
@@ -714,8 +1062,14 @@ begin
   if Impl.Keyword = 0 then
     Exit;
   AllCode:= WithoutUses(Code);
-  ScanIntf:= ScanSection(Copy(pText, Intf.Keyword, Impl.Keyword - Intf.Keyword), AllCode, Own, pResolver, pMap);
-  ScanImpl:= ScanSection(Copy(pText, Impl.Keyword, MaxInt), AllCode, Own, pResolver, pMap);
+  Listed:= Intf.Units + Impl.Units;
+  Resolver:= function(const pSymbol: string): string
+    begin
+      if not (pMap.TryGetValue(pSymbol, Result) and MatchText(Result, Listed)) then
+        Result:= pResolver(pSymbol);
+    end;
+  ScanIntf:= ScanSection(Copy(pText, Intf.Keyword, Impl.Keyword - Intf.Keyword), AllCode, Own, Listed, Resolver, pMap);
+  ScanImpl:= ScanSection(Copy(pText, Impl.Keyword, MaxInt), AllCode, Own, Listed, Resolver, pMap);
   { an interface unit serves the implementation too, so one unsure section stops every removal }
   MayRemove:= not ScanIntf.Unsure and not ScanImpl.Unsure;
   Why:= ' (kept: no unit is known for ' + string.Join(', ', ScanIntf.Unknown + ScanImpl.Unknown) + ')';
@@ -723,19 +1077,20 @@ begin
   Keep:= ScanIntf.Keep + ScanImpl.Keep;
   IntfChanges:= nil;
   ImplChanges:= nil;
+  IntfSometimes:= nil;
   NewIntf:= Refresh(Intf.Units, ScanIntf.Need, nil, IntfChanges);
-  { a clause with directives / comments stays as written: the implementation then sees the old list }
-  if ClauseHasNonCode(pText, Intf) then
-    NewIntf:= Intf.Units;
-  { a unit the interface lists serves the implementation too }
+  IntfSometimes:= ConditionalUnits(pText, Intf);
+  { the implementation sees the interface clause as it will be, so that one is written first and moves the other }
+  Write(Intf, IntfChanges, NewIntf, IntfReport);
+  Inc(Impl.Keyword, Length(Result) - Length(pText));
+  if Impl.Start > 0 then
+  begin
+    Inc(Impl.Start, Length(Result) - Length(pText));
+    Inc(Impl.Finish, Length(Result) - Length(pText));
+  end;
+  { a unit the interface lists serves the implementation too, but not one it lists only inside a conditional block }
   NewImpl:= Refresh(Impl.Units, ScanImpl.Need, NewIntf, ImplChanges);
-  Report(IntfChanges, ClauseHasNonCode(pText, Intf));
-  Report(ImplChanges, ClauseHasNonCode(pText, Impl));
-  pChanges:= pChanges + Notes;
-  if (Length(ImplChanges) > 0) and not ClauseHasNonCode(pText, Impl) then
-    Result:= ReplaceClause(Result, Impl, NewImpl);
-  if (Length(IntfChanges) > 0) and not ClauseHasNonCode(pText, Intf) then
-    Result:= ReplaceClause(Result, Intf, NewIntf);
+  Write(Impl, ImplChanges, NewImpl, ImplReport);
+  pChanges:= IntfReport + ImplReport + Notes;
 end;
-
 end.

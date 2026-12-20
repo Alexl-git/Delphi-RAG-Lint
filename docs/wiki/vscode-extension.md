@@ -15,6 +15,7 @@ Open the Command Palette (Ctrl+Shift+P) and type `drag-lint`.
 | `drag-lint: Update Engine Copy Now` (`dragLint.updateEngine`) | You rebuilt or redeployed the engine and want the extension's private engine copy refreshed now instead of on the next window start. |
 | `drag-lint: Apply RAD Studio Colours (Pascal only)` (`dragLint.applyRadStudioColours`) | You want Pascal files coloured like your RAD Studio editor. Instant, leaves other languages alone. |
 | `drag-lint: Generate Theme From RAD Studio Colours` (`dragLint.generateTheme`) | You changed your RAD Studio colour scheme and want the **Delphi IDE (drag-lint)** theme rebuilt. VS Code reads a theme once, so it offers a window reload. |
+| `drag-lint: Open Project Explorer` (`dragLint.openProjectExplorer`) | A project is new to you. Opens [Project Explorer](explorer), one page with its units and classes, in your browser. Offers to build or update the index when it is missing or old. Needs drag-lint 2.0. |
 | `drag-lint: Select Platform` / `Select Project` (`dragLint.selectPlatform`, `dragLint.selectProject`) | You want a different platform or project index to answer lookups. Also reachable from the status-bar context item. |
 
 ## Problems follow files edited on disk

@@ -1,10 +1,18 @@
-# drag-lint index database schema (reference for external consumers)
+# drag-lint index database schema (description of the internal format)
 
 This document describes the SQLite database that `drag-lint index` produces --
 a durable, queryable index of a Delphi/Pascal codebase (symbols, references,
-uses-clauses, type ancestry, DI bindings, and more). It is written for anyone
-building a tool OTHER than drag-lint itself that wants to read this database
-directly.
+uses-clauses, type ancestry, DI bindings, and more).
+
+**This is an internal format.** It is documented here, but it may change between
+versions, so do not read the file directly: use the command line or the MCP tools,
+which are the supported interface (README, section Stability). This description helps
+you to write a query for `drag-lint sql` and to understand what an index holds.
+
+**The table-by-table, column-by-column reference (meaning, keys, which pass fills it)
+is [Index-DB-Schema](wiki/Index-DB-Schema.md)**; the field repository file is described
+in [field-repository-schema](wiki/field-repository-schema.md). Both are held against the
+engine by a test. This page is the history and the reading rules.
 
 Current schema version at time of writing: **30** (`SCHEMA_VERSION` in
 `src/storage/DRagLint.Storage.Schema.pas`, verified 2026-12-14 against the
@@ -117,18 +125,16 @@ New columns/tables are migration-safe: `CREATE TABLE IF NOT EXISTS` +
 so a DB indexed by an OLDER engine simply lacks the newer table/columns (facts
 read as absent, never wrong) until it is re-indexed with a current engine.
 
-## 1. Purpose and stability contract
+## 1. Purpose and how the format changes
 
-- The index is a single-file SQLite database (`.sqlite`). Open it **read-only**
-  from another tool -- do not write to it; drag-lint owns the write path
-  (incremental per-file reindexing, resolve passes, FTS trigger maintenance).
-- **Tables and columns are stable within a schema version.** New columns are
-  added additively (via `ALTER TABLE ... ADD COLUMN` in `Migrate()`, never by
-  renaming or removing an existing column); new tables may appear across
-  versions. A consumer should not assume anything about a FUTURE schema
-  version beyond what is documented here.
-- **Always check `schema_meta.schema_version` first**, before reading any
-  other table:
+- The index is a single-file SQLite database (`.sqlite`). Query it with
+  `drag-lint sql`, which is read-only. Never write to it; drag-lint owns the write
+  path (incremental per-file reindexing, resolve passes, FTS trigger maintenance).
+- **The format may change between versions.** Changes so far mostly add tables and
+  columns (`ALTER TABLE ... ADD COLUMN` in `Migrate()`), some without a new schema
+  version. Do not assume anything about a later version.
+- **Check `schema_meta.schema_version` first** when you keep a query, before you
+  read any other table:
   ```sql
   SELECT value FROM schema_meta WHERE key = 'schema_version';
   ```

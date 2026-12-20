@@ -448,7 +448,14 @@
         <DCCReference Include="..\lint\v169\DRagLint.V169.RcH1.pas"/>
         <DCCReference Include="..\lint\v169\DRagLint.V169.RcH2.pas"/>
         <DCCReference Include="..\lint\v169\DRagLint.V169.AliasRules.pas"/>
+        <DCCReference Include="..\lint\v200\DRagLint.V200.RuleSec2.pas"/>
         <DCCReference Include="..\lint\v169\DRagLint.V169.Sonar4.pas"/>
+        <DCCReference Include="..\lint\v200\DRagLint.V200.SqlShape.pas"/>
+        <DCCReference Include="..\lint\v200\DRagLint.V200.SqlSource.pas"/>
+        <DCCReference Include="..\lint\v200\DRagLint.V200.SqlRules.pas"/>
+        <DCCReference Include="..\lint\v171\DRagLint.V171.HeldFlow.pas"/>
+        <DCCReference Include="..\lint\v171\DRagLint.V171.LocalTime.pas"/>
+        <DCCReference Include="..\lint\v171\DRagLint.V171.RuleRes.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext2.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.ContainerMap.pas"/>
@@ -600,6 +607,7 @@
         <DCCReference Include="DRagLint.CLI.Explorer.pas"/>
         <DCCReference Include="..\explorer\DRagLint.Explorer.Types.pas"/>
         <DCCReference Include="..\explorer\DRagLint.Explorer.Html.pas"/>
+        <DCCReference Include="..\explorer\DRagLint.Explorer.Readme.pas"/>
         <DCCReference Include="..\explorer\DRagLint.Explorer.Share.pas"/>
         <DCCReference Include="..\explorer\DRagLint.Explorer.Store.pas"/>
         <DCCReference Include="..\explorer\DRagLint.Explorer.Areas.pas"/>

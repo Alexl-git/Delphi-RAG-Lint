@@ -559,5 +559,5 @@ stderr: `rules\` is not beside the exe. Move it back, or pass
 
 ---
 
-drag-lint is under active development: commands, flags and the index format can change between versions (see CHANGELOG.md).
+What stays stable between versions: see "Stability" in README.md.
 Issues & feedback: https://github.com/Alexl-git/Delphi-RAG-Lint/issues

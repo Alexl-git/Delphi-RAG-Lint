@@ -181,6 +181,10 @@ if (-not $Exe -and -not $env:DLTESTER_ENGINE_EXE) {
 # 1.69: the engine the caller asked for must exist. Without this the tester used the tree's own build and the run judged another engine.
 $asked = if ($Exe) { $Exe } else { $env:DLTESTER_ENGINE_EXE }
 if ($asked -and -not (Test-Path -LiteralPath $asked -PathType Leaf)) { Write-Host "FATAL: engine not found: $asked" -ForegroundColor Red; exit 2 }
+# 1.71: an engine without rules\ beside it loads no .scm rule, and hundreds of lint twins then fail (or pass a "no finding" check) for that reason alone.
+$engineUsed = if ($asked) { (Resolve-Path -LiteralPath $asked).Path } else { Join-Path $repo @($own)[0] }
+$rulesDir = Join-Path (Split-Path -Parent $engineUsed) 'rules'
+if (-not (Test-Path -LiteralPath $rulesDir -PathType Container)) { Write-Host "FATAL: no rules folder beside the engine: $rulesDir (engine $engineUsed): copy rules\ there" -ForegroundColor Red; exit 2 }
 $work = Join-Path ([IO.Path]::GetTempPath()) ("dltester-run-{0}-{1}" -f $PID, [guid]::NewGuid().ToString('N').Substring(0, 8))
 [void][IO.Directory]::CreateDirectory($work)
 # A machine drag-lint.json beside -Exe would outrank the ported guards' fixtures (run_hermetic_engine_guard H1): run a manifest-less copy.

@@ -344,6 +344,8 @@ is newer than the engine's `tree-sitter-delphi13.dll`.
   - `--enable id1,id2` and `--disable id1,id2` compose with the config.
   - `--profile <name>` merges a named profile's `disabled`/`enabled` over the top level.
   - A `.scm` rule whose sidecar `.json` has `"enabled": false` ships off-by-default; list its id under `enabled` (or `--enable`) to turn it on.
+  - `authorization` names the check routines, the privileged actions and optionally the handlers of the project for the rule
+    `privileged-action-without-check`: `{ "checks": [..], "actions": [..], "handlers": [..] }`; without it the rule reports nothing.
   - **From the IDE:** right-click a project node in the Project Manager and choose
     **"drag-lint: Project Rules..."** to open the drag-lint dock's Lint Options tab,
     scoped to that project's `drag-lint-lint.json` -- an alternative to hand-editing

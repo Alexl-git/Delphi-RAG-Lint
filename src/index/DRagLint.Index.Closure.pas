@@ -1506,6 +1506,7 @@ begin
   try
     ReUses := TRegEx.Create('\buses\b'               , [roIgnoreCase]);
     ReIdent:= TRegEx.Create('[A-Za-z_][A-Za-z0-9_.]*', [            ]);
+    var ReDot: TRegEx:= TRegEx.Create('\s*\.\s*');
 
     UsesMatch:= ReUses.Match(Stripped);
     while UsesMatch.Success do
@@ -1540,7 +1541,7 @@ begin
         separates entries with commas, so a dot between two identifiers is by
         definition part of one qualified name. Strings and comments are already
         gone (StripCommentsAndStrings above), so no path literal is affected. }
-      Clause:= TRegEx.Replace(Clause, '\s*\.\s*', '.');
+      Clause:= ReDot.Replace(Clause, '.');
 
       Matches:= ReIdent.Matches(Clause);
       for M in Matches do

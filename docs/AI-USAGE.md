@@ -1,6 +1,6 @@
 # Using drag-lint with your AI agent (CLI + MCP)
 
-> **Under active development.** Windows-only, RAD Studio 13 / Delphi 13 focus.
+> Windows-only, RAD Studio 13 / Delphi 13 focus.
 > Feedback shapes it ? see warnings at the bottom. Suggestions welcome:
 > https://github.com/Alexl-git/Delphi-RAG-Lint/issues
 
@@ -1176,6 +1176,7 @@ have a `cli` surface). Do not edit it by hand; edit the entry and regenerate.
 | `lint-all` | [Web and crypto Sonar rules, secrets in config files, sent-not-handled](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v169-sonar-4) | Six Sonar parity rules (cookies, CORS, Server header, unsalted hash, RSA padding), secrets in config files, sent-not-handled via --counterpart-db |  |
 | `lint-all` | [Crypto and web Sonar rules: weak hash, seeded RNG, short keys, IV, routes](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v170-sonar-crypto) | Five Sonar parity rules: weak-hash (OFF), seeded-csprng, crypto-key-too-short, predictable-cipher-iv, web-route-any-method |  |
 | `lint-all` | [Credentials in URLs, logs and errors; SQL macro text](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v200-credential-rules) | credential-in-url-or-header, credential-exposure (logs, exception text, files) and FireDAC macro sinks for taint-sql-injection |  |
+| `lint-all` | [Data-sized allocations, open kernel objects, unchecked privileged actions](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v200-access-rules) | Five security rules: alloc-size-from-data, world-access-dacl, named-pipe-default-security, and (OFF) decompress-without-limit, privileged-action-without-check |  |
 | `lint-project` | [lint-project](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/lint-project) | Runs project-scoped structural lint rules against an index -- checks such as god-class, unused-public-symbol | index |
 | `lint-tree` | [lint-tree](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/lint-tree) | Answers one question lint-all cannot: does an interface edit to this unit reach any dependent? |  |
 | `lint` | [Autofix for fixable rules](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/autofix-wave) | lint --fix repairs findings of the 161 fixable rules; --json reports per finding whether it was applied; lint accepts a folder |  |
@@ -1227,6 +1228,7 @@ have a `cli` surface). Do not edit it by hand; edit the entry and regenerate.
 | `lint` | [Remove redundant casts (compile-gated)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/redundant-cast-fix) | Removes hard casts whose operand already has exactly the target type, proved from the index's static types and written through the compile gate |  |
 | `lint` | [Smell rules: replace temp with query, primitive obsession, derived variable](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/smell-rules-g60-and-halstead) | Three refactoring smells as per-file lint rules, OFF by default: temp to query, primitive signatures, derived fields (G-60) |  |
 | `lint` | [Lint rule: SQL built with Format (sql-injection-format)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/sonar-security-rules) | Security rule, ON: a Format(..) string whose %s lands in a value position of SQL text; identifier positions are not reported |  |
+| `lint` | [Lint rules on SQL text: NULL, INSERT, joined words, LIKE wildcard](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/sql-text-rules) | Finds = NULL and NULL in NOT IN, INSERT without a column list, SQL strings joined with no blank and (OFF) LIKE '%x', in Pascal strings, forms and .sql files |  |
 | `lint` | [Target compiler (--target-compiler)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/target-compiler) | Names the Delphi the code is for: lint drops advice needing a newer compiler; index parses `VER<N>0` / `CompilerVersion` branches for it |  |
 | `lint` | [type-name-prefix: expected letter from the ancestor chain](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Type-Name-Prefix-Origin) | type-name-prefix picks E or T from the ancestor chain (project, then library index); untraceable ancestors are an index gap; autofix uses the finding's letter |  |
 | `lint` | [type-name-prefix: expected letter from the ancestor chain](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Type-Name-Prefix-Origin) | type-name-prefix picks E or T from the ancestor chain (project, then library index); untraceable ancestors are an index gap; autofix uses the finding's letter |  |
@@ -1307,6 +1309,10 @@ have a `cli` surface). Do not edit it by hand; edit the entry and regenerate.
 | `lint` | [Web and crypto Sonar rules, secrets in config files, sent-not-handled](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v169-sonar-4) | Six Sonar parity rules (cookies, CORS, Server header, unsalted hash, RSA padding), secrets in config files, sent-not-handled via --counterpart-db |  |
 | `lint` | [Crypto and web Sonar rules: weak hash, seeded RNG, short keys, IV, routes](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v170-sonar-crypto) | Five Sonar parity rules: weak-hash (OFF), seeded-csprng, crypto-key-too-short, predictable-cipher-iv, web-route-any-method |  |
 | `lint` | [Credentials in URLs, logs and errors; SQL macro text](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v200-credential-rules) | credential-in-url-or-header, credential-exposure (logs, exception text, files) and FireDAC macro sinks for taint-sql-injection |  |
+| `lint` | [Data-sized allocations, open kernel objects, unchecked privileged actions](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v200-access-rules) | Five security rules: alloc-size-from-data, world-access-dacl, named-pipe-default-security, and (OFF) decompress-without-limit, privileged-action-without-check |  |
+| `lint` | [Lost object and local time rules](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v200-lost-object-and-local-time-rules) | field-object-overwritten, guarded-variable-reassigned, local-time-as-instant: an object lost by overwriting its variable; the local clock used as an instant |  |
+| `lint` | [Lost object and local time rules](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v200-lost-object-and-local-time-rules) | field-object-overwritten, guarded-variable-reassigned, local-time-as-instant: an object lost by overwriting its variable; the local clock used as an instant |  |
+| `lint` | [Lost object and local time rules](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v200-lost-object-and-local-time-rules) | field-object-overwritten, guarded-variable-reassigned, local-time-as-instant: an object lost by overwriting its variable; the local clock used as an instant |  |
 | `lint` | [--verify-edits: compile check before a rename or fix is written](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/verify-before-write) | rename --apply and lint --fix --apply show the new texts to DelphiLSP first; a new compile error means nothing is written |  |
 | `lint` | [Lint rule: weak TLS version (weak-tls-version)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/sonar-security-rules) | Security rule, ON: a weak protocol constant (SSL 2 / SSL 3 / TLS 1.0 / TLS 1.1) used as a TLS version |  |
 | `lsp` | [Exception facts in the editor](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/editor-exception-facts) | Hover, code lens and an MCP tool show which exception types a routine raises and handles |  |
@@ -1648,6 +1654,13 @@ Switch an autofix off by adding its rule id, e.g. in `drag-lint-lint.json`:
 ```
 See the **v0.96 / v0.97** CHANGELOG entries for the full behaviour notes.
 
+Name the time functions a project uses on purpose with `accepted_time_source` (a string or an array of strings, read by
+`local-time-as-instant`): with `Now` in it stored and sent local times are accepted, any other name is what the message
+recommends:
+```json
+{ "enabled": ["local-time-as-instant"], "accepted_time_source": ["Now"] }
+```
+
 ### A naming fix in a unit several projects compile (1.29.0)
 
 A unit can be a member of several project indexes (ORM3's `COMMON\BASICS.PAS`
@@ -1817,8 +1830,11 @@ either miss rules or fail a build on the wrong threshold:
 
 ## 5. Warnings (please read)
 
-- **Under active development.** Commands, flags and the index format can change between
-  versions (CHANGELOG.md lists each change). Try it on your own code before you rely on it unattended.
+- **Stability.** The command line and the MCP tools are the supported interface, and they only
+  grow: a command, an option or a tool is not removed, and does not change its meaning, without
+  notice in CHANGELOG.md. Commands marked experimental can still change. The index file is an
+  internal format: documented (docs\INDEX-SCHEMA.md), but it may change between versions, so do
+  not read the file directly. A query for the `sql` command may need a change after an update.
 - **Windows only.** Built for RAD Studio 13 / Delphi 13; the grammar targets
   modern Delphi (also parses DFM and Firebird SQL).
 - **Paths are absolute.** The index stores absolute file paths; jump-to-source
