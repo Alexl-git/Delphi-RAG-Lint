@@ -1,0 +1,24 @@
+{
+  "id": "simplification-rules",
+  "title": "Simplification and platform-call rules: shorter code with the same result, and risky Windows calls",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.1.0",
+  "summary": "Ten lint rules: Min/Max/EnsureRange, CreateFmt, RTL loops, default arguments; RWX memory, COM strings, root certificates",
+  "intro": "Read this when code spells out what the RTL has a word for: a hand-written clamp, Create(Format(..)), a loop that repeats a character, a counter beside the loop variable, an argument that equals its default. These rules are OFF and fix only what is proven equal. Four more find writable and executable memory, SysFreeString on a Delphi string, a certificate added to the root store and an unused generic parameter.",
+  "wikiPage": "simplification-rules",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint MyUnit.pas --rule manual-min-max --fix --apply"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --enable comparison-plus-one,exception-create-format"
+    }
+  ],
+  "audience": "both"
+}
