@@ -1,0 +1,9 @@
+autotest__run_alias_rhs_refs	index exits 0	TDLT2a1AliasRhsRefsTest.IndexExitsZero	exe	check-for-check
+autotest__run_alias_rhs_refs	control: field emits type_use TList	TDLT2a1AliasRhsRefsTest.ControlFieldEmitsTList	exe	check-for-check
+autotest__run_alias_rhs_refs	control: field emits type_use TTok	TDLT2a1AliasRhsRefsTest.ControlFieldEmitsTTok	exe	check-for-check
+autotest__run_alias_rhs_refs	alias rhs emits type_use TList exactly once	TDLT2a1AliasRhsRefsTest.GenericAliasEmitsTListOnce	exe	check-for-check
+autotest__run_alias_rhs_refs	alias rhs emits type_use TTok exactly once	TDLT2a1AliasRhsRefsTest.GenericAliasEmitsTTokOnce	exe	check-for-check
+autotest__run_alias_rhs_refs	alias NAME gets no type_use	TDLT2a1AliasRhsRefsTest.AliasNameGetsNoTypeUse	exe	check-for-check
+autotest__run_alias_rhs_refs	plain alias emits type_use TBase exactly once	TDLT2a1AliasRhsRefsTest.PlainAliasEmitsTBaseOnce	exe	check-for-check
+autotest__run_alias_rhs_refs	strong alias emits type_use TBase2 exactly once	TDLT2a1AliasRhsRefsTest.StrongAliasEmitsTBase2Once	exe	check-for-check
+autotest__run_alias_rhs_refs	the three alias symbols are still emitted	TDLT2a1AliasRhsRefsTest.AliasSymbolsStillEmitted	exe	check-for-check
