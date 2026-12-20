@@ -971,7 +971,7 @@ begin
       if pPlaces.TryGetValue(pRow.I('src'), Source) and pPlaces.TryGetValue(pRow.I('dst'), Target) then
         Code[Source].Calls:= Code[Source].Calls + [Target];
     end);
-  for var I:= 0 to High(Code) do
+  for var I:= 0 to High(Code) do  // dl:ok index-loop-to-for-in@8793 -- REVIEWED 2026-12-20 Sort needs a variable; a for-in element is read-only
     TArray.Sort<Integer>(Code[I].Calls);
 end;
 

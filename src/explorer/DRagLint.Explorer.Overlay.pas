@@ -7,7 +7,7 @@ unit DRagLint.Explorer.Overlay;
 interface
 
 uses
-  DRagLint.Explorer.Types;
+  DRagLint.Explorer.Types; // dl:unit DRagLint.Explorer.Types accepted -- the model records of every explorer part, EXPLORER_NONE among them
 
 type
   /// <summary>A measure was asked for and cannot be read; the message says why.</summary>
@@ -39,7 +39,7 @@ implementation
 
 uses
   System.SysUtils, System.IOUtils, System.JSON, System.Generics.Collections, DRagLint.Query.Metrics, DRagLint.Query.Vcs, DRagLint.CLI.Coverage,
-  DRagLint.Charts.Q.ChangeCoupling;
+  DRagLint.Charts.Q.ChangeCoupling; // dl:unit DRagLint.Charts.Q.ChangeCoupling accepted -- the same limit for a mechanical commit as the chart
 
 type
   TNames = TDictionary<string, Integer>;
