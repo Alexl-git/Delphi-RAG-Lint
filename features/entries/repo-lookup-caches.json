@@ -1,0 +1,49 @@
+{
+  "id": "repo-lookup-caches",
+  "title": "Lookup caches and what fills them",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.0.0",
+  "summary": "repo read-dfm stores a lookup on a memory table with the tables or SQL, unit and routine that fill it; write-dfm makes the field again",
+  "intro": "Read this when a lookup field of a form takes its values from a memory table that code fills. repo read-dfm stores the memory table as the lookup table and traces in the project index what fills it: the source tables or SQL, the unit, the routine and the way it is filled. What the code does not say is stored as unknown, and repo check shows it as a note.",
+  "wikiPage": "repo-lookup-caches",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "read-dfm",
+      "example": "drag-lint repo read-dfm --dfm <form.dfm> --db <project index> --direction dfm-to-repo --project <App.dproj>"
+    },
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "migrate",
+      "example": "drag-lint repo migrate --project <App.dproj> --apply"
+    },
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "check",
+      "example": "drag-lint repo check --project <App.dproj>"
+    }
+  ],
+  "audience": "both",
+  "related": ["repo-read-dfm", "repo-write-dfm", "tt1-dataset-homes"],
+  "questions": [
+    {
+      "ask": "Which table, SQL and routine fill the memory table a lookup field uses?",
+      "command": "drag-lint repo read-dfm --dfm <form.dfm> --db <project index> --direction dfm-to-repo --repo <file>"
+    },
+    {
+      "ask": "Which lookup caches have an unknown source?",
+      "command": "drag-lint repo check --repo <file>"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-20",
+    "by": "ENGINE",
+    "build": "1.70.0-alpha",
+    "surfaceHash": "5be63f4caea136034970aecd25a8f7e7adf1d99326d2d226a4487beec64bebf9"
+  }
+}

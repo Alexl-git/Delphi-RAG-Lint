@@ -89,7 +89,7 @@ autotest__run_v156_FIX2B	F5b no coverage: the chart carries the note and no node
 autotest__run_v156_FIX2B	F5c control: with coverage imported there is no note and real percentages are drawn	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
 autotest__run_v156_FIX2B	F7a every github/bitbucket purl is lowercase	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
 autotest__run_v156_FIX2B	F7b control: the predicate flags an upper-case purl	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
-autotest__run_v156_FIX2B	N1 README line 1 names tests\autotest\run_v156_SBOM1.ps1 and has no control character	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
+autotest__run_v156_FIX2B	N1 README line 1 names DLT.T2m1.Sbom1 and has no control character	TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck	exe	check id = label
 autotest__run_v152_VSTOAST	node available	TDLT4fs17V152VstoastTest.T1S17V152VstoastCheck	native	native Delphi port
 autotest__run_v152_VSTOAST	restartguard.test.js passes	TDLT4fs17V152VstoastTest.T1S17V152VstoastCheck	native	native Delphi port
 autotest__run_v152_VSTOAST	plannedstop.test.js passes	TDLT4fs17V152VstoastTest.T1S17V152VstoastCheck	native	native Delphi port

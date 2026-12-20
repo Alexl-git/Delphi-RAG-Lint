@@ -11,7 +11,7 @@
 // advertising hover, definition, references, workspaceSymbol, completion and
 // signatureHelp.
 
-const { workspace, window, commands, languages, ConfigurationTarget, StatusBarAlignment, ThemeColor, Uri, Position, Range, Hover, MarkdownString } = require('vscode');
+const { workspace, window, commands, languages, env, ConfigurationTarget, ProgressLocation, StatusBarAlignment, ThemeColor, Uri, Position, Range, Hover, MarkdownString } = require('vscode');
 const { LanguageClient, TransportKind, CloseAction, ErrorAction, RevealOutputChannelOn } = require('vscode-languageclient/node');
 const { execFile } = require('child_process');
 const fs = require('fs');
@@ -29,6 +29,7 @@ const exceptionfacts = require('./lib/exceptionfacts');
 const deferredhover = require('./lib/deferredhover');
 const disablerule = require('./lib/disablerule');
 const projectsettings = require('./lib/projectsettings');
+const explorer = require('./lib/explorer');
 
 // Set once in activate(). restartServer() and updateEngineNow() both need the
 // extension context to locate the private engine copy, and neither is called
@@ -800,6 +801,38 @@ async function projectSettings() {
   if (projectsettings.affectsLint(row.key)) await refreshProblems();
 }
 
+// "Open Project Explorer": lib\explorer.js decides, this half runs the engine and talks to the window.
+// An index run has no time limit; every step but that one can be cancelled (half an index
+// would look like a small project).
+const EXPLORER_MAX_OUTPUT = 64 * 1024 * 1024;
+
+async function openProjectExplorer() {
+  const ed = window.activeTextEditor;
+  const project = explorer.projectFrom(lastCtx && lastCtx.project, workspace.getConfiguration('dragLint').get('project'), ed && ed.document.fileName);
+  if (!project) { window.showWarningMessage('drag-lint: no project -- run "drag-lint: Select Project" first.'); return; }
+  if (!serverExe || !fs.existsSync(serverExe)) { window.showErrorMessage('drag-lint: engine not found; set "dragLint.serverPath".'); return; }
+  const exe = serverExe;
+  let cancelled = false;
+  const run = (argv, title) => cancelled ? Promise.resolve({ code: 1, out: '' }) : window.withProgress(
+    { location: ProgressLocation.Notification, title: 'drag-lint: ' + title, cancellable: argv[0] !== 'index' },
+    (progress, token) => new Promise((resolve) => {
+      log('project explorer: ' + argv.join(' '));
+      const child = execFile(exe, argv, { cwd: path.dirname(project), windowsHide: true, maxBuffer: EXPLORER_MAX_OUTPUT }, (err, so, se) =>
+        // resolve-dbs: stdout alone, parseDb reads it as one JSON text
+        resolve({ out: argv[0] === 'resolve-dbs' && !err ? String(so) : String(so || '') + String(se || '') + (err && typeof err.code !== 'number' ? '\n' + err.message : ''),
+          code: err ? (typeof err.code === 'number' ? err.code : 1) : 0 }));
+      token.onCancellationRequested(() => { cancelled = true; child.kill(); });
+    }));
+  try {
+    await explorer.openExplorer({ project, exe, run,
+      ask: async (text, buttons) => (cancelled ? undefined : window.showWarningMessage('drag-lint: ' + text, ...buttons)),
+      fail: (text) => { if (!cancelled) window.showErrorMessage('drag-lint: ' + text); },
+      open: async (file) => cancelled || env.openExternal(Uri.file(file)) });
+  } catch (e) {
+    window.showErrorMessage('drag-lint: Project Explorer failed: ' + e.message);
+  }
+}
+
 async function selectProject() {
   const items = [{ label: '$(file) Browse for .dproj / .dpr...', browse: true }, { label: '(auto-detect)', value: '' }];
   try {
@@ -988,6 +1021,7 @@ function activate(context) {
   context.subscriptions.push(commands.registerCommand('dragLint.selectPlatform', selectPlatform));
   context.subscriptions.push(commands.registerCommand('dragLint.selectProject', selectProject));
   context.subscriptions.push(commands.registerCommand('dragLint.projectSettings', projectSettings));
+  context.subscriptions.push(commands.registerCommand('dragLint.openProjectExplorer', openProjectExplorer));
 
   const exe = resolveExe();
   log('language server exe: ' + exe);

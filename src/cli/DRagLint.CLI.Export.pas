@@ -479,7 +479,7 @@ begin
         QRefs.Connection:= Conn;
         QRefs.Sql.Text:= 'SELECT DISTINCT u2.name AS by_unit, COUNT(*) AS hits ' + 'FROM refs r ' + 'JOIN files f2 ON f2.id = r.file_id ' +
         'JOIN symbols u2 ON u2.kind = ''unit'' AND u2.file_id = f2.id ' + 'JOIN symbols s ON s.name = r.name_text ' + 'WHERE s.file_id = (SELECT u.file_id FROM symbols u ' +
-        '                    WHERE u.kind = ''unit'' AND u.name = :u LIMIT 1) ' + '  AND u2.name <> :u ' + 'GROUP BY u2.name ORDER BY hits DESC LIMIT 20';
+        '                    WHERE u.kind = ''unit'' AND u.name = :u LIMIT 1) ' + '  AND u2.name <> :u ' + 'GROUP BY u2.name ORDER BY hits DESC, u2.name LIMIT 20';
 
         while not Q.Eof do
         begin
@@ -598,6 +598,8 @@ end; // begin
 function DoTop(const AArgs: TArgs): Integer;
 const
   TOP_DEFAULT_LIMIT = 50; // rows printed when --limit is absent
+  { 1.71 IDORDER: one sample for both columns, the same whatever order the files were stored in }
+  SAMPLE_ORDER = ' ORDER BY f.path COLLATE NOCASE, s.start_line, s.start_col LIMIT 1';
 var
   Conn : TFDConnection;
   Q    : TFDQuery     ;
@@ -623,9 +625,10 @@ begin
     // is what users actually want from a "what's referenced most" question.
     // Until v0.6 lands index-time symbol resolution (refs.symbol_id), this
     // is the most honest aggregation.
-    Q.Sql.Text:= 'WITH ref_counts AS (' + '  SELECT name_text, COUNT(*) AS fanin FROM refs ' + '  GROUP BY name_text ORDER BY fanin DESC LIMIT :lim' + ') ' +
-    'SELECT rc.name_text AS name, rc.fanin, ' + '       (SELECT kind FROM symbols WHERE name = rc.name_text LIMIT 1) ' + '         AS kind, ' +
-    '       (SELECT qualified_name FROM symbols WHERE name = rc.name_text ' + '        ORDER BY id LIMIT 1) AS sample_qname ' + 'FROM ref_counts rc ORDER BY rc.fanin DESC';
+    Q.Sql.Text:= 'WITH ref_counts AS (' + '  SELECT name_text, COUNT(*) AS fanin FROM refs ' + '  GROUP BY name_text ORDER BY fanin DESC, name_text LIMIT :lim' + ') ' +
+    'SELECT rc.name_text AS name, rc.fanin, ' + '       (SELECT s.kind FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.name = rc.name_text ' + SAMPLE_ORDER + ') AS kind, ' +
+    '       (SELECT s.qualified_name FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.name = rc.name_text ' + SAMPLE_ORDER + ') AS sample_qname ' +
+    'FROM ref_counts rc ORDER BY rc.fanin DESC, rc.name_text';
     Q.ParamByName('lim').AsInteger:= Limit + 1; { cap + 1: one extra row proves the cap hid something }
     Q.Open;
     Rows:= 0;
@@ -739,7 +742,7 @@ begin
     Q.Params.ParamByName('msg' ).DataType:= ftString;
     Q.Params.ParamByName('t'   ).DataType:= ftLargeint;
     FileQ.Connection:= Conn;
-    FileQ.Sql.Text:= 'SELECT id FROM files WHERE path = :p OR ' + '  path LIKE :p2 LIMIT 1';
+    FileQ.Sql.Text:= 'SELECT id FROM files WHERE path = :p OR ' + '  path LIKE :p2 ORDER BY (path = :p) DESC, path COLLATE NOCASE LIMIT 1';
     FileQ.Params.ParamByName('p' ).DataType:= ftString;
     FileQ.Params.ParamByName('p2').DataType:= ftString;
 

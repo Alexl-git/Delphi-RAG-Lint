@@ -1253,7 +1253,9 @@ begin
   InScope:= TList<Int64>.Create;
   try
     Q.Connection:= FConn;
-    Q.SQL.Text  := 'SELECT id, file_id FROM symbols WHERE kind = ''class'' AND name = :n COLLATE NOCASE ORDER BY id';
+    { 1.71 IDORDER: by path -- an ambiguous name answers its first class, and id order is the order the files were stored in }
+    Q.SQL.Text  := 'SELECT s.id, s.file_id FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.kind = ''class'' ' +
+                   'AND s.name = :n COLLATE NOCASE ORDER BY f.path COLLATE NOCASE, s.start_line, s.id';
     Q.ParamByName('n').AsWideString:= AName;
     Q.Open;
     if not FUsedFiles.TryGetValue(ASiteFile, Used) then Used:= nil;

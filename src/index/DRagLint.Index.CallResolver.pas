@@ -1877,6 +1877,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure BuildIncludeScope;
+    procedure OrderCandidates;
     /// <summary>152c RINC: the unit file a declaration of AFileId belongs to -- the host of a
     /// code include, else AFileId itself.</summary>
     /// <param name="AFileId">files.id of the declaration.</param>
@@ -3208,10 +3209,12 @@ type
     /// <param name="ACallRef">The ref whose receiver is typed; supplies the file and enclosing routine.</param>
     /// <param name="AReceiverExpr">The receiver text holding at least one '[' or '^'.</param>
     /// <param name="AText"><!-- drag-lint:auto type -->out TRcvTypeText</param>
+    /// <param name="AOwnerType">When above 0, the first segment is a MEMBER of this type (the
+    /// `.Arr[0]` after a call or a cast) instead of a name in scope.</param>
     /// <returns>The receiver type id, or 0 when any step cannot be read (a
-    /// call or cast inside the chain, a subscript on a type with no known default
-    /// property such as a project class, an indexed property or a string, an
-    /// untypable head). A subscript on an array or on a library collection
+    /// call inside the chain, a subscript on a type with no known default
+    /// property or on a string, an untypable head). `A[i, j]` takes one array
+    /// dimension per index and answers 0 when the array has fewer. A subscript on an array or on a library collection
     /// (LibraryIndexedElementText) answers its element; a generic parameter of the
     /// declaring or the calling scope answers 0.</returns>
     /// <remarks>
@@ -3233,7 +3236,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TypeOfSelectorChain(const ACallRef: TReference; const AReceiverExpr: string;
-      out AText: TRcvTypeText): Int64;
+      out AText: TRcvTypeText; AOwnerType: Int64 = 0): Int64;
     /// <summary>T-11 kind 12: types a receiver whose chain holds a CALL or a
     /// parenthesised segment -- `O.Mk('a').Leaf`, `(O as TInner).Leaf`,
     /// `SB.Append(x)` -- by typing everything left of the LAST top-level dot
@@ -5484,6 +5487,7 @@ implementation
 uses
   DRagLint.Core.FileTime,
   System.Diagnostics, // TStopwatch -- the 151 PF calls-stage profile
+  System.Generics.Defaults, // IComparer -- OrderCandidates
   System.Math,     // Min -- ResolveAccessor's declaring-line range
   System.StrUtils, // B1: StartsText / SplitString, used by SignatureArityRange
   System.RegularExpressions, // rb5-ovl: ArgShapeOfText's number literals
@@ -6310,6 +6314,42 @@ begin
     FFileScope[E.FileId].Add(E.TargetFileId);
   end;
   BuildIncludeScope;  { 152c RINC }
+  OrderCandidates;
+end;
+
+{ 1.71 IDORDER: an ambiguous name binds to the FIRST candidate of its list (PickFromMatches), and the bulk reads answer
+  in row-id order, the order the files were stored in. The lists are put in file-path order, so one source gives one
+  answer. Sorted here by an integer rank and not in the SQL: only a name with several candidates pays. }
+procedure TCallResolver.OrderCandidates;
+begin
+  var Rank: TDictionary<Int64, Integer>:= TDictionary<Int64, Integer>.Create;
+  try
+    var RankOf: TFunc<Int64, Integer>:= function(AFileId: Int64): Integer
+      begin
+        if not Rank.TryGetValue(AFileId, Result) then Result:= MaxInt;
+      end;
+    for var FileId: Int64 in FStore.GetAllFileIds do Rank.Add(FileId, Rank.Count); { by path }
+    var BySymbol: IComparer<TSymbol>:= TComparer<TSymbol>.Construct(
+      function(const L, R: TSymbol): Integer
+      begin
+        Result:= CompareValue(RankOf(L.FileId), RankOf(R.FileId));
+        if Result = 0 then Result:= CompareValue(L.StartLine, R.StartLine);
+        if Result = 0 then Result:= CompareValue(L.Id, R.Id);
+      end);
+    for var Map: TObjectDictionary<string, TList<TSymbol>> in [FNameToCands, FNameToRoutines, FNameToUnitValues] do
+      for var List: TList<TSymbol> in Map.Values do
+        if List.Count > 1 then List.Sort(BySymbol);
+    var ByEnumValue: IComparer<TEnumValueDecl>:= TComparer<TEnumValueDecl>.Construct(
+      function(const L, R: TEnumValueDecl): Integer
+      begin
+        Result:= CompareValue(RankOf(L.FileId), RankOf(R.FileId));
+        if Result = 0 then Result:= CompareValue(L.Id, R.Id);
+      end);
+    for var Values: TList<TEnumValueDecl> in FNameToEnumValues.Values do
+      if Values.Count > 1 then Values.Sort(ByEnumValue);
+  finally
+    Rank.Free;
+  end;
 end;
 
 procedure TCallResolver.BuildIncludeScope;
@@ -7666,7 +7706,7 @@ begin
   // B1: several candidates share the name -- an OVERLOAD SET, or a class and an
   // ancestor both declaring the method. Argument count separates the first kind
   // and says nothing about the second, which is exactly the intended reach:
-  // before this, `First` won, so for an overload set the LOWEST-id declaration
+  // before this, `First` won, so for an overload set the first-listed declaration
   // answered every call site. In YADF that made a 2-arg delegator whose body
   // calls the 3-arg implementation resolve to ITSELF, documenting a phantom
   // self-recursion while the real 603-line function recorded no callers at all.
@@ -8723,7 +8763,7 @@ begin
 end;
 
 { Review 2026-10-23: whether the local declared at (ALine, ACol) is an INLINE
-  `var` -- `var` right before its name, past earlier names of the same list
+  `var` or `const` -- the keyword right before its name, past earlier names of the same list
   (`var A, B: T`). AIsFor: it is a `for var` loop variable. }
 function InlineVarAt(ALines: TStringList; ALine, ACol: Integer; out AIsFor: Boolean): Boolean;
 var
@@ -8733,7 +8773,7 @@ begin
   Head:= CodeTokens(ALines, ALine, 1, ALine, ACol);
   K   := High(Head);
   while (K >= 1) and (Head[K].Text = ',') do Dec(K, 2);
-  Result:= (K >= 0) and (Head[K].Text = 'var');
+  Result:= (K >= 0) and ((Head[K].Text = 'var') or (Head[K].Text = 'const'));
   AIsFor:= Result and (K >= 1) and (Head[K - 1].Text = 'for');
 end;
 
@@ -10104,8 +10144,8 @@ end;
 
 { X1: the ELEMENT type text of an array type text, or '' when ATypeText is not
   one this pass reads. `array[0..1] of T` / `packed array of T` / `array of T`
-  / `TArray<T>` -> `T`. A multi-dimensional `array[a, b] of T` and
-  `array of const` answer '' (one subscript does not reach a T we can name). }
+  / `TArray<T>` -> `T`. One subscript of a multi-dimensional `array[a, b] of T`
+  leaves `array[b] of T`. `array of const` answers ''. }
 function ArrayElementTypeText(const ATypeText: string): string;
 const
   TARRAY_OPEN = 'TArray<';
@@ -10114,10 +10154,13 @@ const
   KW_OF       = 'of ';
 var
   T    : string ;
+  Rest : string ; // the index types after the first one
   Depth: Integer;
+  Comma: Integer;
   i    : Integer;
 begin
   Result:= '';
+  Rest  := '';
   T:= Trim(ATypeText);
   if T.StartsWith(TARRAY_OPEN, True) and T.EndsWith('>') then
     Exit(Trim(Copy(T, Length(TARRAY_OPEN) + 1, Length(T) - Length(TARRAY_OPEN) - 1)));
@@ -10127,15 +10170,17 @@ begin
   if T.StartsWith('[') then
   begin
     Depth:= 0;
+    Comma:= 0;
     for i:= 1 to Length(T) do
     begin
       if T[i] = '[' then Inc(Depth)
-      else if (T[i] = ',') and (Depth = 1) then Exit // multi-dimensional
+      else if (T[i] = ',') and (Depth = 1) and (Comma = 0) then Comma:= i
       else if T[i] = ']' then
       begin
         Dec(Depth);
         if Depth = 0 then
         begin
+          if Comma > 0 then Rest:= Trim(Copy(T, Comma + 1, i - Comma - 1));
           T:= Trim(Copy(T, i + 1, MaxInt));
           Break;
         end;
@@ -10144,7 +10189,8 @@ begin
   end;
   if not T.StartsWith(KW_OF, True) then Exit;
   Result:= Trim(Copy(T, Length(KW_OF) + 1, MaxInt));
-  if SameText(Result, 'const') then Result:= '';
+  if SameText(Result, 'const') then Result:= ''
+  else if Rest <> '' then Result:= 'array[' + Rest + '] of ' + Result;
 end;
 
 function TCallResolver.DerefPointerAlias(ATypeId: Int64): Int64;
@@ -10304,8 +10350,28 @@ begin
     else Result:= Result + AMarks[I]; // dl:ok concat-in-loop@d313 -- 1.65 X5: one short mark per selector of ONE receiver segment (a handful at most)
 end;
 
+{ The parameter names of a generic_params text, in order (constraints after a ':' dropped). }
+function GenericParamNames(const AParams: string): TArray<string>;
+begin
+  Result:= nil;
+  var PText: string:= Trim(AParams);
+  if PText.StartsWith('<') and PText.EndsWith('>') then PText:= Copy(PText, 2, Length(PText) - 2);
+  for var Group: string in PText.Split([';'], TStringSplitOptions.ExcludeEmpty) do
+  begin
+    var Colon: Integer:= Group.IndexOf(':');
+    var Names: string:= if Colon >= 0 then Group.Substring(0, Colon) else Group;
+    for var N: string in Names.Split([',', ' '], TStringSplitOptions.ExcludeEmpty) do
+      Result:= Result + [N];
+  end;
+end;
+
+function SplitTypeArgList(const AText: string): TArray<string>; forward;
+function IsPlainTypeRef(const AText: string): Boolean; forward;
+function IsPostfixChain(const AExpr: string): Boolean; forward;
+function TypeTextNamesParam(const AText: string; const AParams: TArray<string>): Boolean; forward;
+
 function TCallResolver.TypeOfSelectorChain(const ACallRef: TReference; const AReceiverExpr: string;
-  out AText: TRcvTypeText): Int64;
+  out AText: TRcvTypeText; AOwnerType: Int64): Int64;
 const
   MAX_ALIAS_HOPS = 4; // `TMsgs = TArray<TMsg>` is one; a longer alias chain declines
 var
@@ -10321,6 +10387,10 @@ var
   TextScope: Int64 ; // the scope that wrote it: its generic parameters are not types
   Indexed  : Boolean; // E-RENAME-RESIDUE: the segment named an indexed property, so its first '[' is the property's own
   CurSeg   : string ; // 1.65 X3: the segment Sels was read from (a call head without its paren group)
+  ArrayStep: Boolean; // 1.71: the last '[' took a dimension of an array (not a default property)
+  HeadTyped: Boolean; // 1.71: TypeText already holds the head's type (`(X as T)[0]`)
+
+  function TypeMember(const AName: string): Boolean; forward;
 
   { The text names a generic parameter of the scope that wrote it or of the site. }
   function NamesGenericHere(const AText: string): Boolean;
@@ -10389,7 +10459,8 @@ var
     that is an alias, read again through its signature. }
   function ApplySelector(ASel: Char): Boolean;
   begin
-    Result:= False;
+    Result   := False;
+    ArrayStep:= False;
     for var Hop:= 0 to MAX_ALIAS_HOPS do
     begin
       if TypeText = '' then
@@ -10410,6 +10481,17 @@ var
         TextFile := Alias.FileId;
         TextScope:= Alias.Id;
       end;
+      if (ASel = '[') and TypeText.StartsWith('^') then
+      begin
+        { 1.71: `P[i]` on a typed pointer: an element of the pointed-to array (implicit dereference), else the
+          pointee itself (pointer math) }
+        TypeText:= Trim(Copy(TypeText, 2, MaxInt));
+        if NamesGenericHere(TypeText) then Exit;
+        var Pointee: TSymbol:= SymbolById(ResolveTypeNameToSymbol(TypeText, TextFile));
+        if (Pointee.Kind = skTypeAlias) and (ArrayElementTypeText(Pointee.Signature) <> '') then Continue;
+        Exit(True);
+      end;
+      ArrayStep:= (ASel = '[') and (ArrayElementTypeText(TypeText) <> '');
       var Next: string:= if ASel = '^' then (if TypeText.StartsWith('^') then Trim(Copy(TypeText, 2, MaxInt)) else '')
                          else ArrayElementTypeText(TypeText);
       if (Next = '') and (ASel = '[') then Next:= LibraryIndexedElementText(TypeText, TextFile);
@@ -10446,15 +10528,73 @@ var
     Result:= DerefPointerAlias(Result);
   end;
 
+  { 1.71: the declared result type of function AName as the value a subscript reads. A generic or array result
+    (`TArray<TRec>`) keeps its written text; any other is TypeOfFunctionResult's. }
+  procedure TypeFunctionHead(const AName: string);
+  var
+    RawFile, RawScope: Int64;
+    FnText           : string;
+  begin
+    var Raw: string:= InitBareResultText(ACallRef, AName, RawFile, RawScope);
+    if Raw.Contains('<') or (ArrayElementTypeText(Raw) <> '') then
+    begin
+      TypeText := Raw;
+      TextFile := RawFile;
+      TextScope:= RawScope;
+      Exit;
+    end;
+    TypeId:= TypeOfFunctionResult(ACallRef, AName, FnText);
+    if TypeId = 0 then TypeText:= FnText;
+  end;
+
+  { 1.71: the typed const AName of an enclosing routine, nearest first; Id 0 when none declares it. }
+  function LocalConst(const AName: string): TSymbol;
+  begin
+    Result:= Default(TSymbol);
+    var Scope: TSymbol:= SymbolById(ACallRef.EnclosingSymbolId);
+    while (Result.Id <= 0) and (Scope.Id > 0) and (Scope.Kind in METHOD_KINDS) do
+    begin
+      var Kids: TList<TSymbol>:= ChildrenOf(Scope.Id);
+      if Kids <> nil then
+        for var S: TSymbol in Kids do
+          if (S.Kind = skConstDecl) and SameText(S.Name, AName)
+             and LocalScopeCovers(S, ACallRef.FileId, ACallRef.StartLine, ACallRef.StartCol) then Result:= S;
+      Scope:= SymbolById(Scope.ParentId);
+    end;
+  end;
+
   { Type the HEAD identifier as a value, in the order TypeReceiverCore uses. }
   function TypeHead(const AName: string): Boolean;
   var
     Declared, AnonDeclined: Boolean;
+    WithType              : Int64;
+    WithKind              : TWithMemberKind;
   begin
     TypeText:= '';
     TypeId  := 0;
+    if SameText(AName, 'Self') then
+    begin
+      EnclosingClassChainDeclares(ACallRef.EnclosingSymbolId, '', TypeId);
+      Exit(TypeId > 0);
+    end;
+    { 1.71: a member a `with` target supplies is nearer than any local. An UNDECIDED with scope keeps the
+      ordinary lookup, as before. }
+    if (WithScopeAt(ACallRef, ACallRef.StartLine, ACallRef.StartCol, AName, WithType, WithKind) = wvMember)
+       and (WithType > 0) and (WithKind in [wmValue, wmRoutine]) then
+    begin
+      TypeId:= WithType;
+      Exit(TypeMember(AName));
+    end;
     var Encl: TSymbol:= SymbolById(ACallRef.EnclosingSymbolId);
     var Decl: TSymbol:= LocalInScopeAt(ACallRef, AName, Declared);
+    var Fixed: TSymbol:= if Decl.Id <= 0 then LocalConst(AName) else Default(TSymbol);
+    if Fixed.Id > 0 then
+    begin
+      TypeText := ConstTypeText(Fixed.Signature);
+      TextFile := Fixed.FileId;
+      TextScope:= Fixed.ParentId;
+      Exit(TypeText <> '');
+    end;
     if (Decl.Id <= 0) and (not Declared) and (Encl.ParentId > 0) and not SameText(AName, 'Result') then
       Decl:= FindChildOfKind(Encl.ParentId, AName, [skField, skProperty, skVarDecl]); // 149-RB1: + class-level var (D12)
     if Decl.Id > 0 then
@@ -10490,9 +10630,65 @@ var
           TextFile := Value.FileId;
           TextScope:= Value.ParentId;
         end;
+      end
+      else if (TypeId = 0) and (OrdText = '') then TypeFunctionHead(AName) // 1.71: `MakeArr[0]`, no parens
+      else if OrdText.Contains('<') then
+      begin
+        { 1.71: a unit-level value of a PROJECT generic keeps its arguments, read in the unit that wrote them }
+        var Value: TSymbol;
+        var ValueText: string:= ValueDeclaredText(ACallRef, AName, True, Value);
+        if (ValueText = '') and (Value.Kind = skConstDecl) then ValueText:= ConstTypeText(Value.Signature);
+        if (Value.Id > 0) and (ValueText = OrdText) and (ResolveTypeNameToSymbol(OrdText, Value.FileId) = TypeId) then
+        begin
+          TypeText := OrdText;
+          TypeId   := 0;
+          TextFile := Value.FileId;
+          TextScope:= Value.ParentId;
+        end;
       end;
     end;
     Result:= (TypeText <> '') or (TypeId > 0);
+  end;
+
+  { 1.71: `Unit.GArr[0]` / `My.Unit.GArr[0]` -- no value is named like the first segment: the shortest prefix that is
+    a unit whose next segment is a unit-level value. Moves SegIx onto that segment and sets Name / Sels / CurSeg. }
+  function TypeUnitQualifiedHead: Boolean;
+  begin
+    Result:= False;
+    var Prefix: string:= '';
+    for var K: Integer:= 0 to High(Segs) - 1 do
+    begin
+      if not IsIdentChain([Segs[K]]) then Exit;
+      Prefix:= if K = 0 then Segs[K] else Prefix + '.' + Segs[K];
+      if not SplitSelectorSegment(Segs[K + 1], Name, Sels) then Exit;
+      var Probe: TReference:= ACallRef;
+      Probe.NameText:= Name;
+      var Value: TSymbol:= SymbolById(LookupUnitQualifiedValue(Probe, Prefix, 0));
+      if Value.Id <= 0 then Continue;
+      TypeText := if Value.Kind = skConstDecl then ConstTypeText(Value.Signature) else Trim(Value.Signature);
+      TypeId   := 0;
+      TextFile := Value.FileId;
+      TextScope:= Value.ParentId;
+      SegIx    := K + 1;
+      CurSeg   := Segs[SegIx];
+      Exit(TypeText <> '');
+    end;
+  end;
+
+  { 1.71: member text AText of the generic instance AOwnerText (`TGen<TRec>`) whose type AOwner declares the
+    member: a text that IS a parameter, or an array of one, with the argument in its place; '' otherwise. }
+  function InstanceMemberText(const AOwnerText: string; AOwner: Int64; const AText: string): string;
+  begin
+    Result:= '';
+    var Open: Integer:= Pos('<', AOwnerText);
+    if (Open <= 1) or AOwnerText.StartsWith('^') or not AOwnerText.EndsWith('>') then Exit;
+    var Params: TArray<string>:= GenericParamNames(SymbolById(AOwner).GenericParams);
+    var Args  : TArray<string>:= SplitTypeArgList(Copy(AOwnerText, Open + 1, Length(AOwnerText) - Open - 1));
+    if Length(Params) <> Length(Args) then Exit;
+    var Element: string:= ArrayElementTypeText(AText);
+    for var I: Integer:= 0 to High(Params) do
+      if SameText(AText, Params[I]) then Exit(Args[I])
+      else if SameText(Element, Params[I]) then Exit('array of ' + Args[I]);
   end;
 
   { Type member AName of the current type: a field / property, or (149-RB1, 146 b8) a parameterless function
@@ -10537,11 +10733,20 @@ var
         Exit(not NamesGenericHere(Sub));
       end;
     end;
+    Indexed:= (Member.Kind = skProperty) and StartsText(PROPERTY_INDEXED_DIRECTIVE, Member.Directives);
+    { 1.71: `G.Data[0]` on G: TGen<TRec>, Data: TArray<T> -- the argument, read where TypeText was written }
+    var Inst: string:= if (Member.Id > 0) and (Member.ParentId = Owner)
+                       then InstanceMemberText(TypeText, Owner, Trim(Member.Signature)) else '';
+    if Inst <> '' then
+    begin
+      TypeText:= Inst;
+      TypeId  := 0;
+      Exit(not NamesGenericHere(Inst));
+    end;
     TypeText := Trim(Member.Signature);
     TypeId   := 0;
     TextFile := Member.FileId;
     TextScope:= Member.ParentId;
-    Indexed  := (Member.Kind = skProperty) and StartsText(PROPERTY_INDEXED_DIRECTIVE, Member.Directives);
     Result   := (Member.Id > 0) and (TypeText <> '');
   end;
 
@@ -10564,11 +10769,10 @@ var
       if (Depth = 0) and (PClose = 0) then PClose:= I;
     end;
     var Stripped: string:= Trim(Copy(ASeg, 1, POpen - 1)) + Copy(ASeg, PClose + 1, MaxInt);
-    if (PClose = 0) or not SplitSelectorSegment(Stripped, Name, Sels) or (Sels = '') then Exit;
-    var FnText: string;
+    if (PClose = 0) or not SplitSelectorSegment(Stripped, Name, Sels) or ((Sels = '') and (High(Segs) = 0)) then Exit;
     TypeText:= '';
-    TypeId  := TypeOfFunctionResult(ACallRef, Name, FnText);
-    if (TypeId = 0) and (FnText <> '') then TypeText:= FnText;
+    TypeId  := 0;
+    TypeFunctionHead(Name);
     { 150-RS1 (1): no function of the name -> a HARD CAST `PRec(P)^.K`: the value has the named type. }
     if (TypeId = 0) and (TypeText = '') then TypeId:= ResolveTypeNameToSymbol(Name, ACallRef.FileId);
     { 1.65 EXT165-RES X2/X3: nor a project type -- a LIBRARY function's declared result, else the library type the
@@ -10635,15 +10839,69 @@ var
     AText.Pending:= if AText.Text = '' then '' else string.Join('.', Names);
   end;
 
+  { 1.71: a parenthesised head followed by selectors only. `(X as T)[0]` types the head as T (Segs / TypeText /
+    HeadTyped); `(B.Arr)[0]` and `(P^)` answer the chain without the parentheses; '' for anything else. }
+  function UnwrapParenHead: string;
+  const
+    KW_AS      = ' as ';
+    HEAD_STUB  = 'Head'; // stands for the typed head: only the selectors after it are read
+  begin
+    Result:= '';
+    var Close: Integer:= 1;
+    while (Close <= Length(AReceiverExpr)) and not IsOneParenGroup(Copy(AReceiverExpr, 1, Close)) do Inc(Close);
+    var Inner: string:= Trim(Copy(AReceiverExpr, 2, Close - 2));
+    var Rest : string:= Copy(AReceiverExpr, Close + 1, MaxInt);
+    var Probe: string;
+    var Marks: TArray<string>;
+    if not SelectorMarks(HEAD_STUB + Rest, Probe, Marks) or (Probe <> HEAD_STUB) then Exit;
+    var CastType: string;
+    if TryParseCastTarget(Copy(AReceiverExpr, 1, Close), CastType) then
+    begin
+      CastType:= Trim(Inner.Substring(Inner.ToLower.LastIndexOf(KW_AS) + Length(KW_AS)));
+      if not IsPlainTypeRef(CastType) then Exit;
+      TypeText := CastType;
+      Segs     := [HEAD_STUB + Rest];
+      HeadTyped:= True;
+      Exit;
+    end;
+    if IsPostfixChain(Inner) or (IsOneParenGroup(Inner) and (Rest <> '')) then Result:= Inner + Rest;
+  end;
+
+  { The first segment: a call or cast head, a name in scope, or (1.71) a unit name before a unit-level value. }
+  function TypeFirstSegment: Boolean;
+  begin
+    Result:= TypeCallHead(Segs[0]);
+    if not Result then Result:= SplitSelectorSegment(Segs[0], Name, Sels) and TypeHead(Name);
+    if not Result then Result:= TypeUnitQualifiedHead;
+  end;
+
+  { 1.71: how many indexes the selector ASelIx of CurSeg holds: 2 for `[i, j]`. }
+  function SelectorArity(ASelIx: Integer): Integer;
+  begin
+    var OwnName : string;
+    var OwnMarks: TArray<string>;
+    Result:= 1;
+    if SelectorMarks(CurSeg, OwnName, OwnMarks) and (Length(OwnMarks) = Length(Sels)) then
+      Result:= 1 + OwnMarks[ASelIx].CountChar(',');
+  end;
+
 begin
   var PfMark: Int64:= ProfBegin(cpsTypeOfSelectorChain); { 151 PF: DRAGLINT_PROFILE_CALLS }
   try
   AText    := Default(TRcvTypeText);
   TypeText := '';
-  TypeId   := 0;
+  TypeId   := AOwnerType;
   TextFile := ACallRef.FileId;
   TextScope:= ACallRef.EnclosingSymbolId;
+  ArrayStep:= False;
+  HeadTyped:= False;
   Ok       := SplitTopLevelDots(AReceiverExpr, Segs);
+  if AReceiverExpr.StartsWith('(') then
+  begin
+    var Unwrapped: string:= UnwrapParenHead;
+    if Unwrapped <> '' then Exit(TypeReceiverCore(ACallRef, Unwrapped, AText));
+    Ok:= HeadTyped;
+  end;
   SegIx   := 0;
   while Ok and (SegIx <= High(Segs)) do
   begin
@@ -10651,10 +10909,11 @@ begin
     Indexed := False;
     FIndexDefaultProp:= 0;
     CurSeg  := Segs[SegIx];
-    Ok:= ((SegIx = 0) and TypeCallHead(Segs[0]))
-         or (SplitSelectorSegment(Segs[SegIx], Name, Sels)
-             and (if SegIx = 0 then TypeHead(Name) else TypeMember(Name)));
-    if (not Ok) and (SegIx > 0) and (PrevText <> '') then StopAt(SegIx);
+    var IsHead: Boolean:= (SegIx = 0) and (AOwnerType <= 0);
+    Ok:= if HeadTyped then SplitSelectorSegment(Segs[SegIx], Name, Sels)
+         else if IsHead then TypeFirstSegment
+         else SplitSelectorSegment(Segs[SegIx], Name, Sels) and TypeMember(Name);
+    if (not Ok) and (not IsHead) and (PrevText <> '') then StopAt(SegIx);
     for var SelIx: Integer:= 0 to Length(Sels) - 1 do
     begin
       var Sel: Char:= Sels.Chars[SelIx];
@@ -10665,6 +10924,10 @@ begin
         var Before: string:= TypeText; { 1.63 F5: a library text the selector may fail on }
         Ok:= ApplySelector(Sel);
         if (not Ok) and CharInSet(Sel, ['[', '^']) then StopAtSelector(Before, SelIx, Sel);
+        { 1.71: `A[i, j]` is `A[i][j]` on an array: every further index must take an array dimension too }
+        if Ok and ArrayStep then
+          for var Dim: Integer:= 2 to SelectorArity(SelIx) do
+            Ok:= Ok and ApplySelector(Sel) and ArrayStep;
       end;
     end;
     Inc(SegIx);
@@ -10793,7 +11056,7 @@ var
     end
     else if not IsOneParenGroup(Args) then
     begin
-      Found:= True; // `Items[0]`, `F(x)[1]`: a subscript step is not modelled here
+      Found:= True; // `F(x)[1]`: a subscript on a call step is not modelled here
       Exit;
     end;
     { A method -- `Mk('a')`, or the parenless `Leaf` -- types to its declared
@@ -10857,7 +11120,11 @@ begin
   if (not AHandled) or HasEmpty then Exit;
   OwnerType:= TypeReceiver(ACallRef, string.Join('.', Segs, 0, High(Segs)), OwnerText); // shorter text -> the recursion ends
   StepName := SegName(Segs[High(Segs)]);
-  if OwnerType > 0 then
+  var SubName : string;
+  var SubMarks: TArray<string>;
+  if (OwnerType > 0) and SelectorMarks(Segs[High(Segs)], SubName, SubMarks) and (SubMarks <> nil) then
+    Result:= TypeOfSelectorChain(ACallRef, Segs[High(Segs)], AText, OwnerType) // 1.71: `MakeBox().Arr[0]`
+  else if OwnerType > 0 then
   begin
     Result:= ChainStep(OwnerType, Segs[High(Segs)], AText.Text);
     { Not on the project chain: the owner's text with this segment pending,
@@ -10905,6 +11172,38 @@ function TCallResolver.TypeReceiver(const ACallRef: TReference; const AReceiverE
   out AText: TRcvTypeText): Int64;
 begin
   Result:= DerefPointerAlias(TypeReceiverCore(ACallRef, AReceiverExpr, AText));
+end;
+
+{ 1.71: True when AExpr is one selector chain: an identifier, then only `.Name`, `(..)`, `[..]` and `^` steps. }
+function IsPostfixChain(const AExpr: string): Boolean;
+var
+  Segs : TArray<string>;
+  Paren: Boolean;
+begin
+  Result:= SplitChainSegments(AExpr, Segs, Paren);
+  for var Seg: string in Segs do
+  begin
+    if not Result then Exit;
+    var P: Integer:= 1;
+    while (P <= Length(Seg)) and IsIdentPart(Seg[P]) do Inc(P);
+    Result:= (P > 1) and IsIdentStart(Seg[1]);
+    var Depth: Integer:= 0;
+    var InLit: Boolean:= False;
+    while Result and (P <= Length(Seg)) do
+    begin
+      if Seg[P] = '''' then
+      begin
+        InLit := not InLit;
+        Result:= Depth > 0;
+      end
+      else if not InLit then
+        if CharInSet(Seg[P], ['(', '[']) then Inc(Depth)
+        else if CharInSet(Seg[P], [')', ']']) then Dec(Depth)
+        else if Depth = 0 then Result:= Seg[P] = '^';
+      Inc(P);
+    end;
+    Result:= Result and (Depth = 0) and not InLit;
+  end;
 end;
 
 { 1.52 EXTR (1512-RECV): True when AExpr is a GENERIC TYPE written as a receiver -- `TObjectList<TItem>`,
@@ -11075,6 +11374,16 @@ begin
     Exit;
   end;
 
+  // --- 1.71: a receiver wholly in parentheses, `(MakeA())` / `(B.Pt)` / `((B))`: a cast answered above, so a
+  //     plain name / member / call chain inside reads exactly as it does without them. An operator, an
+  //     address-of or a literal inside is not such a chain and stays untyped.
+  if IsOneParenGroup(AReceiverExpr) then
+  begin
+    var Inner: string:= Trim(Copy(AReceiverExpr, 2, Length(AReceiverExpr) - 2));
+    if IsPostfixChain(Inner) or IsOneParenGroup(Inner) then Result:= TypeReceiverCore(ACallRef, Inner, AText);
+    Exit;
+  end;
+
   // --- Kind 12 (T-11, resolver 1.15.0): a chain with a CALL or parenthesised
   //     segment -- `O.Mk('a').Mk('b').Leaf`, `(O as TInner).Leaf`,
   //     `SB.Append(x)`. The receiver text is a parse fact now, so a fluent
@@ -11217,6 +11526,18 @@ begin
       begin
         CurText:= NormalizeTypeLeaf(SegMember.Signature);
         StopIx := SegIx + 1;
+        { 1.71: `CG.Val.X` -- the member is typed by a parameter of its generic type: the selector walk carries the
+          arguments the value was declared with }
+        if TypeTextNamesParam(SegMember.Signature, GenericParamNames(SymbolById(SegMember.ParentId).GenericParams)) then
+        begin
+          var InstText: TRcvTypeText;
+          var InstType: Int64:= TypeOfSelectorChain(ACallRef, AReceiverExpr, InstText);
+          if InstType > 0 then
+          begin
+            AText:= InstText;
+            Exit(InstType);
+          end;
+        end;
       end;
       ChainType:= if SegMember.Id > 0 then DerefPointerAlias(DeclaredTypeId(SegMember.Signature, SegMember, SegFile)) else 0; { 1.68 ANONREC }
       Inc(SegIx);
@@ -11285,13 +11606,20 @@ begin
   var ConstScope: TSymbol:= Encl;
   while (ConstScope.Id > 0) and (ConstScope.Kind in METHOD_KINDS) do
   begin
-    Member:= FindChildOfKind(ConstScope.Id, AReceiverExpr, [skConstDecl]);
+    { 1.71: the nearest const of the name that covers the site -- two blocks can each declare one. }
+    Member:= Default(TSymbol);
+    var ScopeKids: TList<TSymbol>:= ChildrenOf(ConstScope.Id);
+    if ScopeKids <> nil then
+      for var Kid: TSymbol in ScopeKids do
+        if (Kid.Kind = skConstDecl) and SameText(Kid.Name, AReceiverExpr)
+           and ((Member.Id = 0) or (CompareValue(Kid.StartLine, Member.StartLine) * 2 + CompareValue(Kid.StartCol, Member.StartCol) > 0))
+           and LocalScopeCovers(Kid, ACallRef.FileId, ACallRef.StartLine, ACallRef.StartCol) then Member:= Kid;
     if Member.Id > 0 then
     begin
       var ConstType: string:= ConstTypeText(Member.Signature);
       if ConstType = '' then Exit;
       AText.Text:= NormalizeTypeLeaf(ConstType);
-      Exit(KeepArgs(ResolveTypeNameToSymbol(ConstType, ACallRef.FileId), ConstType, Member));
+      Exit(KeepArgs(DeclaredTypeId(ConstType, Member, ACallRef.FileId), ConstType, Member)); { 1.71: an inline record is its own type }
     end;
     ConstScope:= SymbolById(ConstScope.ParentId);
   end;
@@ -12395,7 +12723,8 @@ var
   IsFor: Boolean    ;
 begin
   APending:= False;
-  if ADecl.Kind <> skLocalVar then Exit(True);
+  { 1.71: an inline const lives in its block like an inline var; a section const covers its routine. }
+  if (ADecl.Kind <> skLocalVar) and not IsInlineConst(ADecl) then Exit(True);
   Lines:= LinesOf(AFileId);
   if (Lines = nil) or (ADecl.StartLine < 1) or (ADecl.StartLine > Lines.Count) then Exit(False);
   { Never a declaration after the site -- an anonymous method's var section
@@ -12955,17 +13284,7 @@ begin
   for var Hop: Integer:= 0 to MAX_ANCESTOR_HOPS do
   begin
     if (Owner.Id <= 0) or (Owner.Kind not in TYPE_KINDS) then Exit;
-    { the generic parameter names, in order (constraints after a depth-0 ':' dropped) }
-    var Params: TArray<string>:= nil;
-    var PText: string:= Trim(Owner.GenericParams);
-    if PText.StartsWith('<') and PText.EndsWith('>') then PText:= Copy(PText, 2, Length(PText) - 2);
-    for var Group: string in PText.Split([';'], TStringSplitOptions.ExcludeEmpty) do
-    begin
-      var Colon: Integer:= Group.IndexOf(':');
-      var Names: string:= if Colon >= 0 then Group.Substring(0, Colon) else Group;
-      for var N: string in Names.Split([',', ' '], TStringSplitOptions.ExcludeEmpty) do
-        Params:= Params + [N];
-    end;
+    var Params: TArray<string>:= GenericParamNames(Owner.GenericParams);
     if Length(Params) <> Length(Args) then Exit;
     { the default indexed property this type declares itself }
     var Prop: TSymbol:= Default(TSymbol);
@@ -14136,18 +14455,19 @@ begin
 end;
 
 function TCallResolver.ScopeSymbolAt(const ARef: TReference): TSymbol;
-var
-  S   : TSymbol;
-  Root: TSymbol;
 begin
   if ARef.EnclosingSymbolId > 0 then Exit(SymbolById(ARef.EnclosingSymbolId));
   Result:= Default(TSymbol);
-  Root  := Default(TSymbol);
-  for S in FileTypesOf(ARef.FileId) do
-    if S.ParentId <= 0 then Root:= S
-    else if (S.StartLine <= ARef.StartLine) and (ARef.StartLine <= S.EndLine)
-            and (S.StartLine >= Result.StartLine) then Result:= S;
-  if Result.Id <= 0 then Result:= Root;
+  var Types : TArray<TSymbol>:= FileTypesOf(ARef.FileId);
+  var RootAt: Integer:= -1;
+  var BestAt: Integer:= -1;
+  { 1.71 LOOKUPSPEED: compared in place -- the enumerator copied every type of the file, strings and all, per ref }
+  for var I: Integer:= 0 to High(Types) do
+    if Types[I].ParentId <= 0 then RootAt:= I
+    else if InRange(ARef.StartLine, Types[I].StartLine, Types[I].EndLine)
+            and ((BestAt < 0) or (Types[I].StartLine >= Types[BestAt].StartLine)) then BestAt:= I;
+  if BestAt < 0 then BestAt:= RootAt;
+  if BestAt >= 0 then Result:= Types[BestAt];
 end;
 
 function TCallResolver.ResolveTypeUse(const ARef: TReference; out AReason: string): Int64;
@@ -14259,6 +14579,25 @@ var
     Result:= DropGen and (Trim(SymbolById(AId).GenericParams) <> '');
   end;
 
+  { 1.71 LOOKUPSPEED: FindChildOfKind(AParentId, the name, TYPE_LIKE, False).Id, answered from the name's own
+    candidates. FNameToCands holds every symbol of the TYPE_LIKE kinds with the parent_id its row stores, so no
+    candidate under AParentId means no such child, and one is the answer; only two or more (a forward and its
+    completion, generic twins) need the ordered walk. Walking the children instead read a whole unit's
+    declarations for every type mention -- up to tens of thousands for an import unit. }
+  function ChildType(AParentId: Int64): Int64;
+  var
+    Named: TList<TSymbol>;
+  begin
+    Result:= 0;
+    if not FNameToCands.TryGetValue(Lc, Named) then Exit;
+    for var I: Integer:= 0 to Named.Count - 1 do
+      if Named.List[I].ParentId = AParentId then
+      begin
+        if Result > 0 then Exit(FindChildOfKind(AParentId, ARef.NameText, TYPE_LIKE, False).Id);
+        Result:= Named.List[I].Id;
+      end;
+  end;
+
   function DropForwardsAndTwins(const ACands: TArray<Int64>; const ASite: TReference;
     ASiteLines: TStringList): TArray<Int64>;
   begin
@@ -14343,14 +14682,14 @@ begin
       AReason:= 'unlisted'
     else
     begin
-      Result:= FindChildOfKind(Cur.Id, ARef.NameText, TYPE_LIKE, False).Id;
+      Result:= ChildType(Cur.Id);
       { Review 2026-10-23: an ancestor's nested type is in scope too, nearest
         ancestor first, before any enclosing or used-unit type. }
       if (Result = 0) and (Cur.Kind in [skClass, skRecord, skInterface]) then
         for Anc in AncestorsOf(Cur.Id) do
           if Anc.Resolved and (Anc.SymbolId > 0) then
           begin
-            Result:= FindChildOfKind(Anc.SymbolId, ARef.NameText, TYPE_LIKE, False).Id;
+            Result:= ChildType(Anc.SymbolId);
             if Result > 0 then Break;
           end;
       if (Result > 0) and GenericTwinOfBuiltin(Result) then Result:= 0; { 1.67 PTR167: look further out }
@@ -14418,7 +14757,12 @@ begin
   Result  := 0;
   BestLine:= -1;
   BestCol := -1;
-  var UsesList: TArray<TUnitUse>:= FStore.GetUnitUsesForFile(AFile);
+  var UsesList: TArray<TUnitUse>;
+  if not FDeclFileUses.TryGetValue(AFile, UsesList) then { 1.71 LOOKUPSPEED: one read per file, not one per ambiguous mention }
+  begin
+    UsesList:= FStore.GetUnitUsesForFile(AFile);
+    FDeclFileUses.Add(AFile, UsesList);
+  end;
   for var Id: Int64 in ACandIds do
   begin
     var UnitName: string:= ChangeFileExt(ExtractFileName(FStore.GetFilePath(UnitFileOfDecl(SymbolById(Id).FileId))), '');
@@ -14568,17 +14912,62 @@ begin
     Result:= ResolveTypeNameToSymbol(SignatureReturnType(SymbolById(Target).Signature), SymbolById(Target).FileId);
 end;
 
+{ 1.71: a type text that is an inline `record ..` (packed or not), not a name. }
+function IsInlineRecordText(const AText: string): Boolean;
+begin
+  Result:= AText.StartsWith('record ', True) or AText.StartsWith('packed record ', True);
+end;
+
 function TCallResolver.TypeOfRecordFieldPath(const ARef: TReference; var AText: TRcvTypeText): Int64;
 const
-  CMark = '[]';
+  CMark  = '[]';
+  KW_END = ' end';
 var
-  FileId: Int64;
+  FileId : Int64;
+  Params : TArray<string>; // 1.71: the generic parameters of the type the next field belongs to
+  Args   : TArray<string>; // and the arguments the constant's type gave them, written in ArgFile
+  ArgFile: Int64;
+
+  { 1.71: a leaf that IS a parameter becomes its argument. }
+  procedure TakeArgument(var ALeaf: string);
+  begin
+    for var I: Integer:= 0 to Min(High(Params), High(Args)) do
+      if SameText(ALeaf, Params[I]) then
+      begin
+        ALeaf := Args[I];
+        FileId:= ArgFile;
+        Params:= nil;
+        Args  := nil;
+        Exit;
+      end;
+  end;
+
+  { 1.71: Params / Args for the fields of AType, whose type text was ALeaf (`TGen<TPt>`, or `TGen<T>` inside a
+    generic); none when the arguments cannot be carried. }
+  procedure EnterInstance(AType: Int64; const ALeaf: string);
+  begin
+    var Own: TArray<string>:= GenericParamNames(SymbolById(AType).GenericParams);
+    var Up: TArray<string>:= nil;
+    var Passed: Boolean:= False;
+    var Open: Integer:= Pos('<', ALeaf);
+    if (Open > 1) and ALeaf.EndsWith('>')
+       and HeritageArgsUp(Copy(ALeaf, Open + 1, Length(ALeaf) - Open - 1), Params, Args, Up, Passed) and not Passed then
+      ArgFile:= FileId;
+    if Length(Own) <> Length(Up) then
+    begin
+      Own:= nil;
+      Up := nil;
+    end;
+    Params:= Own;
+    Args  := Up;
+  end;
 
   { Takes AMarks array levels off ATypeText, through named array types; the leaf's id. }
   function Step(const ATypeText: string; AMarks: Integer; out ALeaf: string): Int64;
   begin
     Result:= 0;
     ALeaf := Trim(ATypeText);
+    TakeArgument(ALeaf);
     var Depth:= 0;
     while (AMarks > 0) or ALeaf.StartsWith('array', True) do
     begin
@@ -14588,7 +14977,11 @@ var
         ALeaf:= '';
         Exit;
       end;
-      if TakeInlineArray(ALeaf, AMarks) then Continue;
+      if TakeInlineArray(ALeaf, AMarks) then
+      begin
+        TakeArgument(ALeaf);
+        Continue;
+      end;
       var Named:= ResolveTypeNameToSymbol(ALeaf, FileId);
       if (Named <= 0) or (AMarks <= 0) then
       begin
@@ -14603,8 +14996,32 @@ var
       end;
       ALeaf := Trim(Sym.Signature);
       FileId:= Sym.FileId;
+      Params:= nil;
+      Args  := nil;
     end;
     Result:= ResolveTypeNameToSymbol(ALeaf, FileId);
+    EnterInstance(Result, ALeaf);
+  end;
+
+  { 1.71: the constant or variable whose initializer holds ARef, when its type is an inline record that owns its
+    fields: the last declaration of the scope that starts before ARef. 0 otherwise. }
+  function InlineRecordOwner: Int64;
+
+    function Before(ALine1, ACol1, ALine2, ACol2: Integer): Boolean;
+    begin
+      Result:= (ALine1 < ALine2) or ((ALine1 = ALine2) and (ACol1 < ACol2));
+    end;
+
+  begin
+    Result:= 0;
+    var Last: TSymbol:= Default(TSymbol);
+    var Kids: TList<TSymbol>:= ChildrenOf(ScopeSymbolAt(ARef).Id);
+    if Kids = nil then Exit;
+    for var S: TSymbol in Kids do
+      if (S.Kind in [skConstDecl, skVarDecl, skLocalVar]) and (S.FileId = ARef.FileId)
+         and Before(S.StartLine, S.StartCol, ARef.StartLine, ARef.StartCol)
+         and Before(Last.StartLine, Last.StartCol, S.StartLine, S.StartCol) then Last:= S;
+    if (Last.Id > 0) and (DeclaredTypeId(Last.Signature, Last, Last.FileId) = Last.Id) then Result:= Last.Id;
   end;
 
   function Marks(const ASeg: string; out AName: string): Integer;
@@ -14621,11 +15038,23 @@ var
 begin
   Result:= 0;
   if ARef.ReceiverText = '' then Exit;
-  FileId:= ARef.FileId;
-  var Segs:= ARef.ReceiverText.Split(['.']);
+  FileId := ARef.FileId;
+  ArgFile:= FileId;
+  Params := nil;
+  Args   := nil;
   var Name, Leaf: string;
-  var Mk:= Marks(Segs[0], Name);
-  Result:= Step(Name, Mk, Leaf);
+  var Mk: Integer;
+  { 1.71: `record .. end` / `record .. end.P`: no type name, the declaration itself is the type }
+  var InlineEnd: Integer:= ARef.ReceiverText.ToLower.LastIndexOf(KW_END) + Length(KW_END);
+  var AsInline: Boolean:= IsInlineRecordText(ARef.ReceiverText) and (InlineEnd >= Length(KW_END))
+    and ((InlineEnd = Length(ARef.ReceiverText)) or (ARef.ReceiverText.Chars[InlineEnd] = '.'));
+  var Segs:= (if AsInline then 'record' + ARef.ReceiverText.Substring(InlineEnd) else ARef.ReceiverText).Split(['.']);
+  if AsInline then Result:= InlineRecordOwner
+  else
+  begin
+    Mk    := Marks(Segs[0], Name);
+    Result:= Step(Name, Mk, Leaf);
+  end;
   for var i:= 1 to High(Segs) do
   begin
     if Result <= 0 then
@@ -14658,7 +15087,7 @@ begin
   FIndexDefaultOwner:= 0;
   if SameText(ARef.ReceiverText, 'Self') then
   begin
-    { `Self[0]`: TypeOfSelectorChain does not type a Self head, so read the enclosing class's chain here. }
+    { `Self[0]`: the enclosing class's own chain, with no library fallback. }
     var Owner: Int64:= SymbolById(ARef.EnclosingSymbolId).ParentId;
     var Chain: TArray<Int64>:= [Owner];
     for var A: TTypeAncestor in AncestorsOf(Owner) do

@@ -100,10 +100,9 @@ is repeatable. Only public entries (not `internal` / `planned` / removed) take b
 `FeatureGenTests` pins the claim order, and the frozen fixture
 `src\tools\featuregen\tests\fixtures\help-verb-reference-1.33.0.txt` is checked by Help.FrozenBannerPreserved: every line of it must still appear, in order, in featuregen's own verb-reference render (insertions are allowed; no exe is read).
 
-## Entries with no IDE surface (ccess)
+## Entries with no IDE surface (`access`)
 
-A shipped or experimental entry that no IDE menu, context menu, About button or tool window reaches must say WHY, so a missing menu is a decision and not an oversight. eaturegen review-access sets two optional entry fields: ccess (cli-only = a verb only, epo-tooling = a script or gate run from a clone, standalone-app = a separate program with its own UI) and ccessReviewed {date, by}. udit reports 
-o-access until one is set. An entry that gets an IDE surface later drops the field.
+A shipped or experimental entry that no IDE menu, context menu, About button or tool window reaches must say WHY, so a missing menu is a decision and not an oversight. `featuregen review-access` sets two optional entry fields: `access` (cli-only = a verb only, repo-tooling = a script or gate run from a clone, standalone-app = a separate program with its own UI) and `accessReviewed` {date, by}. `audit` reports `no-access` until one is set. An entry that gets an IDE surface later drops the field.
 
 ## Verbs that take no flags (noFlags)
 

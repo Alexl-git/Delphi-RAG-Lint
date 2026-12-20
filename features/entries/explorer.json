@@ -4,11 +4,16 @@
   "group": "graphs-reports",
   "owner": "ENGINE",
   "status": "experimental",
-  "since": "1.70.0-alpha",
+  "since": "2.0.0",
   "summary": "Writes one offline HTML page that shows the units and classes of a project by area, with links to the source",
   "intro": "Read this when a project is new to you. explorer writes one HTML file from the index: the units of the project in areas, their classes and a link to each source file. It needs no server, no network and no Graphviz, and the same index gives the same bytes.",
   "wikiPage": "explorer",
   "surfaces": [
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Generate & Export > Project Explorer...",
+      "steps": ["Open the project", "Choose drag-lint > Generate & Export > Project Explorer...", "When the index is missing or old, choose whether to build or update it first", "The page opens in the drag-lint Chart window, or in the browser when that window is not available"]
+    },
     {
       "type": "cli",
       "verb": "explorer",
@@ -49,11 +54,10 @@
       "command": "drag-lint explorer --project <App.dproj> --output <file.html> --no-source-links"
     }
   ],
-  "access": "cli-only",
   "verified": {
     "date": "2026-12-20",
     "by": "ENGINE",
     "build": "1.70.0-alpha",
-    "surfaceHash": "f916b6dbbad976463c67fee22d8e3ad7548b74eb9e381567f627ca046fa2df99"
+    "surfaceHash": "281940bd0ce40a19defbae8f1880ac0f4e08eb0d9ea0081bab5bb4da447bc09e"
   }
 }

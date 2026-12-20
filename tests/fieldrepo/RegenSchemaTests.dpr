@@ -184,8 +184,8 @@ begin
   Check('S14 control: schema 7 is unchanged (no DL_TABLES_INFO, no FIB_VERSION, no ORDINAL)',
     (not TableNames(V7).Contains('DL_TABLES_INFO')) and (not ColumnNames(V7, 'DL_FIELDS_INFO').Contains('FIB_VERSION')) and
     (not ColumnNames(V7, 'DL_ENUMVALUES').Contains('ORDINAL')) and (ColumnNames(V7, 'DL_ENUMVALUES') <> ''));
-  Check('S15 RepoTablesFor(12) raises (the range ends at 11 since 1.69 TT-DFM-EVENTS)', RaisedClass(procedure begin RepoTablesFor(REPO_SCHEMA_VERSION + 1); end) = 'ERepoError');
-  Check('S16 RG-MODEL.1: schema 8 is followed by schema 9 (1.67 TT-1), then schema 10 and the current schema 11 (1.69)', (REPO_SCHEMA_VERSION_HOMES = V8 + 1) and (REPO_SCHEMA_VERSION = V8 + 3), IntToStr(REPO_SCHEMA_VERSION));
+  Check('S15 RepoTablesFor(13) raises (the range ends at 12, 1.71 LOOKUPCACHE)', RaisedClass(procedure begin RepoTablesFor(REPO_SCHEMA_VERSION + 1); end) = 'ERepoError');
+  Check('S16 RG-MODEL.1: schema 8 is followed by schema 9 (1.67 TT-1), then schemas 10 and 11 (1.69) and the current schema 12 (1.71)', (REPO_SCHEMA_VERSION_HOMES = V8 + 1) and (REPO_SCHEMA_VERSION = V8 + 4), IntToStr(REPO_SCHEMA_VERSION));
 end;
 
 function RawConnection(const pPath: string): TFDConnection;
@@ -256,22 +256,22 @@ begin
   end;
   vBefore := TFile.ReadAllText(vPath, TEncoding.ANSI);
   vRes := MigrateRepository(vPath, False);
-  Check('M1 v7 -> v11 dry run plan: seven ADD lists, seven CREATEs (the four of schema 8, then DL_DATASET_HOMES, DL_FIELD_PROVENANCE, DL_GRID_VIEW_EVENTS), user_version 11', vRes.Plan =
-    'v7 -> v11: add DL_FIELDS_INFO.' + Copy(FIELDS_ADD, 2, MaxInt).Replace(',', ', ') +
+  Check('M1 v7 -> v12 dry run plan: seven ADD lists, one widened column, eight CREATEs (the four of schema 8, then DL_DATASET_HOMES, DL_FIELD_PROVENANCE, DL_GRID_VIEW_EVENTS, DL_DATASET_ORIGINS), user_version 12', vRes.Plan =
+    'v7 -> v12: add DL_FIELDS_INFO.' + Copy(FIELDS_ADD, 2, MaxInt).Replace(',', ', ') +
     ', add DL_DATASETS_INFO.FIB_VERSION, add DL_ENUMVALUES.ORDINAL, LEGACY_CODE, CAPTION, IS_FILLER, add DL_ERROR_MESSAGES.FIB_VERSION, ' +
     'add DL_DOMAINS.COLLATION, DB_DESCRIPTION, add DL_CONSTRAINTS.CHECK_SOURCE, INDEX_NAME, INDEX_DESCENDING, ' +
-    'add DL_GENERATORS.INITIAL_VALUE, INCREMENT_BY, DB_DESCRIPTION, create DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, ' +
-    'DL_ENUM_TYPES, DL_DATASET_HOMES, DL_FIELD_PROVENANCE, DL_GRID_VIEW_EVENTS, ALIGNMENT -2 to NULL in 0 rows, user_version 11', vRes.Plan);
+    'add DL_GENERATORS.INITIAL_VALUE, INCREMENT_BY, DB_DESCRIPTION, widen DL_FIELDS_INFO.DESTTABLE 35 to 68, create DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, ' +
+    'DL_ENUM_TYPES, DL_DATASET_HOMES, DL_FIELD_PROVENANCE, DL_GRID_VIEW_EVENTS, DL_DATASET_ORIGINS, ALIGNMENT -2 to NULL in 0 rows, user_version 12', vRes.Plan);
   Check('M2 the dry run changes no byte', TFile.ReadAllText(vPath, TEncoding.ANSI) = vBefore);
   vRes := MigrateRepository(vPath, True);
-  Check('M3 v7 -> v11 apply', vRes.Applied);
+  Check('M3 v7 -> v12 apply', vRes.Applied);
   vConn := nil;
   try
     Check('M4 the migrated file opens and validates', RaisedClass(procedure begin vConn := OpenRepository(vPath, False); end) = '');
     if vConn <> nil then
     begin
-      Check('M5 user_version 11, DL_META 11, the rows kept with NULL in the new cells',
-        (RepoSchemaVersion(vConn) = V8 + 3) and (GetRepoMeta(vConn, 'schema_version') = '11') and
+      Check('M5 user_version 12, DL_META 12, the rows kept with NULL in the new cells',
+        (RepoSchemaVersion(vConn) = V8 + 4) and (GetRepoMeta(vConn, 'schema_version') = '12') and
         (Cell(vConn, 'SELECT COUNT(*) FROM "DL_ENUMVALUES" WHERE "NAME" = ''vdA'' AND "ORDINAL" IS NULL AND ' +
           '"LEGACY_CODE" IS NULL AND "CAPTION" IS NULL AND "IS_FILLER" IS NULL') = '1') and
         (Cell(vConn, 'SELECT COUNT(*) FROM "DL_GENERATORS" WHERE "INITIAL_VALUE" IS NULL AND "INCREMENT_BY" IS NULL') = '1'));

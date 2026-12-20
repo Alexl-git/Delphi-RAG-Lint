@@ -18,6 +18,25 @@ drag-lint explorer --db <project.sqlite> --json
 | `--json` | prints the data instead of the page, schema `drag-lint.explorer/1` |
 | `--no-source-links` | leaves out every full path and every source link; paths inside comments become `[path]` |
 
+## Opening it from RAD Studio
+
+Choose **drag-lint > Generate & Export > Project Explorer...**. The page of the active project opens in the drag-lint Chart window. It opens in your browser instead when that window is not available, for example without the WebView2 runtime.
+
+## Opening it from VS Code
+
+Open the Command Palette (Ctrl+Shift+P) and choose **drag-lint: Open Project Explorer**. The page of the current project opens in your browser. Its source links start with VS Code as the editor, unless you chose another editor on the page before.
+
+## When the index is missing or old
+
+Both editors check the index first.
+
+| state | RAD Studio | VS Code |
+|---|---|---|
+| no index | offers to build it in the background; choose the menu item again afterwards | offers to build it, then opens the page |
+| source files changed after the index was built | **Yes** updates the index in the background, **No** opens the page with the old state | **Update index, then open** or **Open anyway** |
+
+The page stands beside the index: `<App>.explorer.html` for RAD Studio, `<App>.explorer.vscode.html` for VS Code. It is written again only when the index or the engine is newer than the page.
+
 ## Sending the page to others
 
 The normal page holds the full path of every source file, so its links open the file in your editor. Add `--no-source-links` for a copy that leaves the team. Paths below the project folder, such as `core/Orders.pas`, stay.

@@ -78,6 +78,9 @@ type
     IsIntrinsic  : Boolean;
     IntrinsicName: string ;
     IntrinsicSig : string ;
+    /// <summary>The qualified name of what the cursor is on when HasSymbol is False: a System name, the routine's Result,
+    /// or a library symbol no open index holds.</summary>
+    UnindexedQName: string;
     /// <summary>v152 ASYNC: True when ComputeHoverAt already built the Phase-2
     /// facts (Facts) and the Raises: lines (ExceptionLines) of the symbol
     /// FactsSymId for the markdown, so hoverBundle reuses them instead of
@@ -5566,6 +5569,20 @@ begin
   Result:= Asm_.FactLines;
 end;
 
+{ The hover of a name System supplies. Real markdown, but NO indexed symbol behind it -- HasSymbol stays False so a
+  bundle built from this never describes symbol id 0. The name and signature are carried separately so a client can
+  still render a structured view; see THoverComputation.IsIntrinsic. }
+procedure FillIntrinsicHover(const AName: string; var AOut: THoverComputation);
+begin
+  AOut.IsIntrinsic   := True;
+  AOut.IntrinsicName := AName;
+  AOut.IntrinsicSig  := IntrinsicSignature(AName);
+  AOut.UnindexedQName:= 'System.' + AName;
+  AOut.MdValue:= Format(
+    '**%s** `intrinsic`'#10#10 + '- `System.%s` - line 1'#10 + '    %s'#10#10 + '_Delphi compiler built-in (System unit)._',
+    [AName, AName, if AOut.IntrinsicSig <> '' then AOut.IntrinsicSig else AName]);
+end;
+
 function TLSPServer.ComputeHoverAt(const APath: string; ALine, ACol: Integer; out AOut: THoverComputation; const ADeclFile: string; ADeclLine: Integer): Boolean;  // dl:ok cyclomatic-complexity@8b33, cognitive-complexity@e053, method-too-long@ba7c -- REVIEWED 2026-12-20 v171 HOVERLINK (the symbol choice gained the declaration-link branch, still one rendering pass); S0: the hover RENDERING half of the former ComputeHover (54 before); the selection half moved to SelectSymbolAt, further splitting is out of S0 scope (re-reviewed A5 fix: now 35; still one rendering pass, a split stays out of scope here; 151 INT re-review: 37 / 270 lines after CF's one-TypeAt-per-hover reuse, same single pass; 1.52 BK-VSHOVER re-review: 41 / 310 lines after ASYNC fast-step, HBHOVER and the Set by: lines, still one rendering pass; deep-nesting no longer fires); REVIEWED 2026-12-15 v169 INT-ROLL7: the handler-note summary (FPORM-B) was added; still one rendering pass
 var
   Path    : string         ;
@@ -5603,16 +5620,7 @@ begin
     1.71: not when the declaration is known -- TFoo.Length is not the intrinsic. }
   if (ADeclFile = '') and IsCompilerIntrinsic(Ident) then
   begin
-    MdValue:= Format(
-      '**%s** `intrinsic`'#10#10 + '- `System.%s` - line 1'#10 + '    %s'#10#10 + '_Delphi compiler built-in (System unit)._', [Ident, Ident, IntrinsicSignature(Ident)]);
-    { Real markdown, but NO indexed symbol behind it -- HasSymbol stays False
-      so a bundle built from this never describes symbol id 0. The name and
-      signature are carried separately so a client can still render a structured
-      view; see THoverComputation.IsIntrinsic. }
-    AOut.MdValue     := MdValue;
-    AOut.IsIntrinsic := True   ;
-    AOut.IntrinsicName:= Ident ;
-    AOut.IntrinsicSig := IntrinsicSignature(Ident);
+    FillIntrinsicHover(Ident, AOut);
     Exit(True);
   end;
   { INBOX-lsp-hover-unindexed-file-resolves-library-symbol: EVERY store lookup
@@ -5630,6 +5638,18 @@ begin
           else SelectSymbolAt(Stores, Path, Ident, Line, Col, Selection)) then
     Exit;
   LapHoverTiming(HT, 'select');
+  { 1.71 TYPEATGUESS: the resolver knows the name but no index holds a row for it. Sel is then merely the first symbol
+    spelled the same (`TArray.Copy` for the System routine), so it is not shown. }
+  if Selection.HasTypeAt and Selection.TypeAt.HasResolved and (Selection.TypeAt.Resolved.Id <= 0) then
+  begin
+    if Selection.TypeAt.IsIntrinsic then FillIntrinsicHover(Ident, AOut)
+    else
+    begin
+      AOut.UnindexedQName:= Selection.TypeAt.Resolved.QualifiedName;
+      AOut.MdValue:= Format('**%s**'#10#10 + '- `%s`'#10 + '    %s: %s', [Ident, AOut.UnindexedQName, Ident, Selection.TypeAt.Resolved.Signature]).TrimRight([' ', ':']);
+    end;
+    Exit(True);
+  end;
   Symbols       := Selection.Symbols       ;
   var HitStore: ISymbolStore:= Selection.HitStore;
   var Sel     : TSymbol     := Selection.Sel     ;
@@ -5892,6 +5912,9 @@ begin
     the plugin's one-line header shows it. }
   if OnForwardStub then
     MdValue:= Format('_forward declaration -> line %d_'#10#10, [Sel.StartLine]) + MdValue;
+  { 1.71 TYPEATGUESS: nothing but the spelling links the cursor to this symbol. Last, so the header line stays first. }
+  if Selection.HasTypeAt and (Selection.TypeAt.ByNameOnly or not Selection.TypeAt.HasResolved) then
+    MdValue:= MdValue.TrimRight + Format(#10#10'_By name only: the index does not say which "%s" this is._', [Ident]);
   AOut.MdValue:= MdValue;
   { On the owner-type floor the markdown deliberately names the OWNER TYPE,
     because the member was not found on it or any base. Report that same type
@@ -6002,6 +6025,8 @@ begin
   if not SelectSymbolAt(StoresForFile(APath), APath, Ident, ALine0, ACol0, Selection) then Exit;
   { The owner-type floor names a TYPE, not the symbol under the cursor. }
   if Selection.HaveOwnerFloor then Exit;
+  { Several same-named symbols and no way to choose, or a name no index holds: Sel is an arbitrary one of them. }
+  if Selection.HasTypeAt and (Selection.TypeAt.Ambiguous or (Selection.TypeAt.HasResolved and (Selection.TypeAt.Resolved.Id <= 0))) then Exit;
   ASym:= Selection.Sel;
   { Nothing narrowed: Sel is merely Symbols[0]. Prefer the source declaration
     over a generated DFM row, as the hover listing does. }
@@ -6813,7 +6838,7 @@ begin
         a model from what IS known so an intrinsic gets the same coloured
         signature every other symbol gets. Empty arrays rather than omitted
         keys, so a client can tell "nothing to show" from "field missing". }
-      Res.AddPair('qname', 'System.' + Comp.IntrinsicName);
+      Res.AddPair('qname', Comp.UnindexedQName);
       if Comp.IsIntrinsic then
       begin
         { IntrinsicSignature returns the WHOLE declaration

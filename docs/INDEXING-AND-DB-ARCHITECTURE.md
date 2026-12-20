@@ -36,7 +36,7 @@ obsolete, because every index in the estate has since been rebuilt past v17.
 > version above 21** or a **grammar version above 14**, treat the details below
 > as possibly stale and re-verify with `drag-lint schema --db <file> --format json`
 > and `drag-lint info --json` before trusting them -- then refresh this doc's
-> header stamp. The stability contract (additive columns, `schema_meta` first) is
+> header stamp. How the format changes (it is internal; `schema_meta` first) is
 > in INDEX-SCHEMA.md section 1.
 
 ---
@@ -341,8 +341,10 @@ Field-by-field semantics, defaults, and worked examples:
 
 ---
 
-## 7. Reading the DB directly (don't reinvent the reader)
+## 7. Asking the DB with SQL (don't reinvent the reader)
 
+- **The file is an internal format** and may change between versions: use the command
+  line or the MCP tools, and `drag-lint sql` when no command answers the question.
 - **Always check the version first:**
   `SELECT value FROM schema_meta WHERE key='schema_version';`
 - **Introspect live, don't hardcode columns:**

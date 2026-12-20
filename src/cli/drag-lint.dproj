@@ -448,7 +448,11 @@
         <DCCReference Include="..\lint\v169\DRagLint.V169.RcH1.pas"/>
         <DCCReference Include="..\lint\v169\DRagLint.V169.RcH2.pas"/>
         <DCCReference Include="..\lint\v169\DRagLint.V169.AliasRules.pas"/>
+        <DCCReference Include="..\lint\v200\DRagLint.V200.RuleSec2.pas"/>
         <DCCReference Include="..\lint\v169\DRagLint.V169.Sonar4.pas"/>
+        <DCCReference Include="..\lint\v200\DRagLint.V200.SqlShape.pas"/>
+        <DCCReference Include="..\lint\v200\DRagLint.V200.SqlSource.pas"/>
+        <DCCReference Include="..\lint\v200\DRagLint.V200.SqlRules.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext2.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.ContainerMap.pas"/>
@@ -645,6 +649,8 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadLinks.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadSelection.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DatasetHome.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.CacheOrigin.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.CacheOriginTrace.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.SchemaFactsEx.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmWrite.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmWritePlan.pas"/>
