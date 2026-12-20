@@ -295,7 +295,7 @@ type
       FHasFileFramework      : Integer      ; { 1.69 EXT169-STORE2 FWREC-2: -1 unprobed, 0 absent, 1 present -- see HasFileFramework }
       FHasDfmPasSymbol       : Integer      ;
       FHasClassRefQName      : Integer      ; { 1.69 CLASSREF-LIB: -1 unprobed, 0 absent, 1 present -- see HasClassRefQName } { 1.69 EXT169-STORE DFMOBJ-FIELD: -1 unprobed, 0 absent, 1 present -- see HasDfmPasSymbol }
-      FQExtFacts             : array[0..22] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@a071 -- REVIEWED 2026-12-11 EXT169-STORE: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 1.69 resize (alias statements)
+      FQExtFacts             : array[0..68] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@a071 -- REVIEWED 2026-12-11 EXT169-STORE: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 1.69 resize (alias statements)
       FQPutMustWrites        : TFDQuery     ; { 1.56 EXT-S (B5): symbol_facts.must_writes UPDATE, prepared on first use }
     FQInsSymbolFacts       : TFDQuery     ; { 1.63 F4: FQPutSymbolFacts' INSERT OR IGNORE twin, prepared on first use }
       FQInsSymbolDoc         : TFDQuery     ; { 1.65 X13: FQUpsertSymbolDoc's INSERT OR IGNORE twin, prepared on first use }
@@ -7600,6 +7600,20 @@ begin
   Result:= FHasDataFlows = 1;
 end;
 
+{ 1.71 FACTSPEED: the store's share of the indexer's 'facts' phase, which no FACTS PROFILE row named.
+  Ticks of every store of the process; printed at exit, on stderr, under DRAGLINT_PROFILE. }
+var
+  GPutDataFlowsTicks: Int64;
+  GPutExtFactsTicks : Int64;
+
+procedure WriteStoreProfile;
+begin
+  if (GPutExtFactsTicks = 0) or (GetEnvironmentVariable('DRAGLINT_PROFILE') = '') then Exit;
+  Writeln(ErrOutput, 'STORE PROFILE (inside facts)');
+  Writeln(ErrOutput, Format('  %-16s %8.2f s', ['put data-flows', GPutDataFlowsTicks / TStopwatch.Frequency]));
+  Writeln(ErrOutput, Format('  %-16s %8.2f s', ['put ext-facts', GPutExtFactsTicks / TStopwatch.Frequency]));
+end;
+
 { 1.68 STORE2: one array-DML execution per DF_PUT_CHUNK rows instead of one ExecSQL per row (the
   rows, their order and so their ids are unchanged -- golden_store_diff proves it). The params are
   fetched once per call, not by name per row. }
@@ -7615,6 +7629,7 @@ var
   Val : Boolean;
 begin
   if (Length(ARows) = 0) or not HasDataFlows then Exit;
+  var Mark: Int64:= TStopwatch.GetTimeStamp;
   Val:= HasDataFlowValClass;
   if FQPutDataFlows = nil then
   begin
@@ -7687,6 +7702,7 @@ begin
     FQPutDataFlows.Execute(N);
     Inc(Done, N);
   end;
+  AtomicIncrement(GPutDataFlowsTicks, TStopwatch.GetTimeStamp - Mark);
 end;
 
 { ---- 1.56 store seam (lane EXT-S, S1) ------------------------------------------
@@ -7725,6 +7741,14 @@ const
   EXT_INS_AEV   = 20;
   EXT_TRIM_ASM  = 21;
   EXT_INS_ASM   = 22;
+  { 1.71 FACTSPEED: two statements derived from the ones above, for a file that has no rows in a table
+    yet. EXT_PLAIN + EXT_INS_x = the same INSERT without its ON CONFLICT clause; EXT_PROBE + EXT_TRIM_x
+    = does the file hold any row with ordinal >= :n. An upsert whose DO UPDATE sets a foreign-key column
+    (symbol_id, file_id) runs each row in its own statement savepoint, and with temp_store = MEMORY
+    SQLite walks the file savepoint's whole in-memory sub-journal when it releases one: 0.3 ms per row
+    at 8000 journalled pages against 1.2 us for the plain INSERT (two thirds of the facts phase). }
+  EXT_PLAIN     = 23;
+  EXT_PROBE     = 46;
   EXT_ASL_COLS  = 'file_id, ordinal, symbol_id, set_no, slot_kind, slot_name, slot_index, slot_sym, ref_kind, ' +
     'type_text, line, col';
   EXT_ASL_PARAMS = ':fid, :ord, :sid, :sn, :sk, :snm, :six, :ssy, :rfk, :tyt, :ln, :col';
@@ -7779,6 +7803,12 @@ end;
 { The SQL of FQExtFacts[AIdx] (EXT_SEL_SYX .. EXT_INS_CAC). }
 function ExtFactsSql(AIdx: Integer): string;
 begin
+  if AIdx >= EXT_PROBE then Exit(ExtFactsSql(AIdx - EXT_PROBE).Replace('DELETE FROM', 'SELECT 1 FROM') + ' LIMIT 1');
+  if AIdx >= EXT_PLAIN then
+  begin
+    Result:= ExtFactsSql(AIdx - EXT_PLAIN);
+    Exit(Copy(Result, 1, Pos(' ON CONFLICT', Result) - 1));
+  end;
   case AIdx of
     EXT_SEL_SYX  : Result:= 'SELECT symbol_id FROM symbol_extras WHERE file_id = :fid';
     EXT_DEL_SYX  : Result:= 'DELETE FROM symbol_extras WHERE symbol_id = :sid';
@@ -8119,6 +8149,7 @@ const
 { A statement PutExtFacts runs once per row, through TExtBatch. }
 function IsExtUpsert(AIdx: Integer): Boolean;
 begin
+  if (AIdx >= EXT_PLAIN) and (AIdx < EXT_PROBE) then Exit(True);
   Result:= AIdx in [EXT_INS_SYX, EXT_INS_DFA, EXT_INS_LOOP, EXT_INS_CLA, EXT_INS_SE, EXT_INS_MSW, EXT_INS_CAC,
     EXT_INS_ASL, EXT_INS_AEV, EXT_INS_ASM];
 end;
@@ -8228,6 +8259,39 @@ var
     Result:= FQExtFacts[AIdx];
   end;
 
+  { The insert of one ordinal-keyed table for this file: the plain INSERT when the file has no rows there
+    (the ordinals are 0 .. n-1, so nothing can conflict), else the upsert. Same rows either way. }
+  function InsertFor(AInsIdx, ATrimIdx: Integer): TFDQuery;
+  var
+    PQ: TFDQuery;
+  begin
+    PQ:= Prepared(EXT_PROBE + ATrimIdx);
+    PQ.ParamByName('fid').AsLargeInt:= AToken.FileId;
+    PQ.ParamByName('n'  ).AsLargeInt:= 0;
+    PQ.Open;
+    try
+      Result:= Prepared(if PQ.IsEmpty then EXT_PLAIN + AInsIdx else AInsIdx);
+    finally
+      PQ.Close;
+    end;
+  end;
+
+  { True when two symbol_extras rows of the file name one stored symbol (the later must win: upsert). }
+  function ExtrasRepeatASymbol: Boolean;
+  var
+    Seen: TDictionary<Int64, Boolean>;
+    Id  : Int64;
+  begin
+    Result:= False;
+    if ASymbolIds = nil then Exit;
+    Seen:= TDictionary<Int64, Boolean>.Create;
+    try
+      for var X in AFacts.SymbolExtras do
+        if ASymbolIds.TryGetValue(X.SymbolIdx, Id) and not Seen.TryAdd(Id, True) then Exit(True);
+    finally
+      Seen.Free;
+    end;
+  end;
 
   { Delete the file's rows of one ordinal-keyed table past the new row count. }
   procedure TrimTail(AIdx, ACount: Integer);
@@ -8315,7 +8379,7 @@ var
   begin
     if Length(AFacts.MemberStringWrites) > 0 then
     begin
-      Batch.Start(Prepared(EXT_INS_MSW));
+      Batch.Start(InsertFor(EXT_INS_MSW, EXT_TRIM_MSW));
       for J:= 0 to High(AFacts.MemberStringWrites) do
       begin
         var W: TMemberStringWriteRow:= AFacts.MemberStringWrites[J];
@@ -8396,7 +8460,7 @@ var
     N: Integer;
   begin
     N:= 0;
-    Batch.Start(Prepared(EXT_INS_ASL));
+    Batch.Start(InsertFor(EXT_INS_ASL, EXT_TRIM_ASL));
     for var S: TAliasSlotRow in AFacts.AliasSlots do
     begin
       if S.SymbolId <= 0 then Continue;
@@ -8425,7 +8489,7 @@ var
     N: Integer;
   begin
     N:= 0;
-    Batch.Start(Prepared(EXT_INS_AEV));
+    Batch.Start(InsertFor(EXT_INS_AEV, EXT_TRIM_AEV));
     for var E: TAliasEventRow in AFacts.AliasEvents do
     begin
       if E.SymbolId <= 0 then Continue;
@@ -8454,7 +8518,7 @@ var
     N: Integer;
   begin
     N:= 0;
-    Batch.Start(Prepared(EXT_INS_ASM));
+    Batch.Start(InsertFor(EXT_INS_ASM, EXT_TRIM_ASM));
     for var M: TAliasSummaryRow in AFacts.AliasSummaries do
     begin
       if (M.SymbolId <= 0) or (M.Depth <> 0) then Continue;
@@ -8482,6 +8546,7 @@ var
   OldSyx: TDictionary<Int64, Boolean>;
 begin
   if not HasV156Facts then Exit;
+  var Mark: Int64:= TStopwatch.GetTimeStamp;
   Batch:= Default(TExtBatch);
   OldSyx:= TDictionary<Int64, Boolean>.Create;
   try
@@ -8497,7 +8562,8 @@ begin
     finally
       Q.Close;
     end;
-    Batch.Start(Prepared(EXT_INS_SYX));
+    { keyed on the symbol id, which belongs to one file: no old row of this file = nothing to conflict with }
+    Batch.Start(Prepared(if (OldSyx.Count = 0) and not ExtrasRepeatASymbol then EXT_PLAIN + EXT_INS_SYX else EXT_INS_SYX));
     for var X in AFacts.SymbolExtras do
     begin
       if (ASymbolIds = nil) or not ASymbolIds.TryGetValue(X.SymbolIdx, Sid) then Continue;
@@ -8526,7 +8592,7 @@ begin
   end;
   if Length(AFacts.DsFieldAccesses) > 0 then
   begin
-    Batch.Start(Prepared(EXT_INS_DFA));
+    Batch.Start(InsertFor(EXT_INS_DFA, EXT_TRIM_DFA));
     for I:= 0 to High(AFacts.DsFieldAccesses) do
     begin
       var A: TDsFieldAccessRow:= AFacts.DsFieldAccesses[I];
@@ -8560,7 +8626,7 @@ begin
   TrimTail(EXT_TRIM_DFA, Length(AFacts.DsFieldAccesses));
   if Length(AFacts.LoopFacts) > 0 then
   begin
-    Batch.Start(Prepared(EXT_INS_LOOP));
+    Batch.Start(InsertFor(EXT_INS_LOOP, EXT_TRIM_LOOP));
     for I:= 0 to High(AFacts.LoopFacts) do
     begin
       var L: TLoopFactRow:= AFacts.LoopFacts[I];
@@ -8584,7 +8650,7 @@ begin
   TrimTail(EXT_TRIM_LOOP, Length(AFacts.LoopFacts));
   if Length(AFacts.CallLiteralArgs) > 0 then
   begin
-    Batch.Start(Prepared(EXT_INS_CLA));
+    Batch.Start(InsertFor(EXT_INS_CLA, EXT_TRIM_CLA));
     for I:= 0 to High(AFacts.CallLiteralArgs) do
     begin
       var C: TCallLiteralArgRow:= AFacts.CallLiteralArgs[I];
@@ -8620,6 +8686,7 @@ begin
   end;
   Inc(FEmitExtWritten, Batch.Written);
   Inc(FEmitExtSame, Batch.Same);
+  AtomicIncrement(GPutExtFactsTicks, TStopwatch.GetTimeStamp - Mark);
 end;
 
 { The WHERE clause of a by-routine reader: one col = :param term per GIVEN (> 0) filter, so SQLite
@@ -28587,4 +28654,11 @@ begin
   var Guard: TQueryReuseGuard:= TQueryReuseGuard.Create(pQuery, pLimit);
   pQuery.AfterClose  := Guard.Used;
   pQuery.AfterExecute:= Guard.Executed;
-end;end.
+end;
+
+initialization
+
+finalization
+  WriteStoreProfile;
+
+end.
