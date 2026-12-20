@@ -22,49 +22,58 @@ function ExplorerPageHtml(const pModel: TExplorerModel; const pTourHtml: string)
 implementation
 
 uses
-  System.SysUtils, System.Types, System.Math, System.Generics.Collections, System.Generics.Defaults, DRagLint.Charts.Text, DRagLint.Site.Html,
+  System.SysUtils, System.DateUtils, System.Types, System.Math, System.Generics.Collections, System.Generics.Defaults, DRagLint.Charts.Text, DRagLint.Site.Html,
   DRagLint.Explorer.Html, DRagLint.Explorer.Script;
 
 const
   LF = #10;
 
-  { geometry of a map, in SVG units }
-  MAP_WIDTH = 1000;
-  GUTTER = 72;
+  { geometry of a map, in SVG units. The map is drawn to fit one screen, so a box has two lines; a small project has room for the
+    most used units too }
+  GUTTER = 64;
   MAP_MARGIN = 4;
-  WIDE_COLUMNS = 4;
-  MANY_COLUMNS = 5;
-  WIDE_BOX = 208;
-  SMALL_BOX = 166;
-  WIDE_CHARS = 33;
-  SMALL_CHARS = 25;
-  WIDE_NAME_CHARS = 26;
-  SMALL_NAME_CHARS = 20;
-  BOX_HEIGHT = 92;
-  ROW_GAP = 44;
-  BAND_PAD = 12;
-  BAND_GAP = 22;
+  BOX_WIDTH = 168;
+  COLUMN_GAP = 12;
+  FLAT_BOX = 34;
+  TALL_BOX = 82;
+  LEAST_COLUMNS = 3;
+  MOST_COLUMNS = 8;
+  { the room of the map in a window of 1366 x 768 }
+  ROOM_WIDTH = 960;
+  ROOM_HEIGHT = 620;
+  PERCENT = 100;
+  MOST_SCALE = 160;
+  ROW_GAP = 18;
+  BAND_PAD = 7;
+  BAND_GAP = 5;
   { from this many layers on, every second row moves half a place, so that an arrow over a layer can be seen }
   STAGGER_LAYERS = 3;
-  LABEL_X = 10;
-  LABEL_Y = 24;
-  TEXT_X = 11;
-  NAME_Y = 20;
-  COUNT_Y = 36;
-  RULE_Y = 43;
-  LINE_Y = 57;
-  LINE_STEP = 14;
+  LABEL_X = 8;
+  LABEL_Y = 21;
+  TEXT_X = 9;
+  NAME_Y = 15;
+  NOTE_Y = 28;
+  RULE_Y = 35;
+  LINE_Y = 48;
+  LINE_STEP = 13;
   LINES_SHOWN = 3;
+  { text widths in tenths of a small letter, see TextWidth }
+  LETTER = 10;
+  CAPITAL = 13;
+  THIN = 5;
+  NAME_WIDTH = 205;
+  NOTE_WIDTH = 255;
+  FOLDER_WIDTH = 110;
   ELLIPSIS = '...';
-  STACK_SHIFT = 4;
+  STACK_SHIFT = 3;
   HALF = 2;
   PORT_INSET = 18;
   PORT_LANES = 7;
   PORT_STEP = 4;
-  ARROW_ROOM = 2;
-  BACK_SHIFT = 14;
+  ARROW_ROOM = 1;
+  BACK_SHIFT = 12;
   BEND_SHARE = 0.5;
-  SIDE_BEND = 34;
+  SIDE_BEND = 16;
   { arrow width: 1 entry, 2-5, 6-20, more }
   WIDTH_STEPS: array[0..2] of Integer = (1, 5, 20);
   { a map with more arrows shows only the strongest of each box until something is selected }
@@ -73,7 +82,7 @@ const
 
   MARKS: array[0..4] of string = ('rest', 'back', 'tangle', 'out', 'in');
   KIND_CLASS: array[TExplorerArrowKind] of string = ('forward', 'back', 'tangle');
-  MARK = '<marker id="mk-%s" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path class="mk-%0:s" d="M0 1L10 5L0 9z"/></marker>';
+  MARK = '<marker id="mk-%s" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-%0:s" d="M0 1L10 5L0 9z"/></marker>';
 
   PAGE_STYLE =
     ':root{color-scheme:light dark;--bg:#f4f6f9;--card:#fff;--ink:#1b2430;--muted:#566274;--line:#d5dbe4;--soft:#e9edf3;--accent:#1d5fc2;--onaccent:#fff;--in:#0c7364;--back:#b92c3b;--tangle:#985000;--rest:#8b96a7}' + LF +
@@ -103,15 +112,15 @@ const
     'kbd{font:12px Consolas,monospace;padding:1px 6px;border:1px solid var(--line);border-radius:4px;background:var(--soft)}' + LF +
     '.keys kbd{justify-self:start}.keys{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;align-items:baseline}.lines{display:grid;grid-template-columns:44px 1fr;gap:5px 10px;align-items:center}.lines svg{display:block}' + LF +
     '#mapbar{display:none;gap:4px 18px;align-items:center;flex-wrap:wrap;margin:0 0 8px;font-size:13px}.js #mapbar{display:flex}#mapbar label{cursor:pointer}' + LF +
-    '.map{margin:0 auto;max-width:1340px}.js .map{display:none}.js .map.on{display:block}.map svg{display:block;width:100%;height:auto}' + LF +
+    '.map{margin:0 auto}.js .map{display:none}.js .map.on{display:block}.map svg{display:block;width:100%;height:auto;max-width:calc(var(--w)*1.8px);margin:0 auto}.map.big{overflow-x:auto}.map.big svg{width:calc(var(--w)*1.5px);max-width:none}' + LF +
     '.band{fill:var(--soft)}.lay{fill:var(--muted);font-size:11px}' + LF +
     '.box{cursor:pointer}.box:hover{text-decoration:none}.box rect{fill:var(--card);stroke:var(--line);stroke-width:1}.box:hover rect{stroke:var(--accent)}.box:focus{outline:none}.box:focus-visible rect{stroke:var(--accent);stroke-width:2.5}' + LF +
     '.box.sel rect{stroke:var(--accent);stroke-width:2.5}' + LF +
-    '.box text{fill:var(--ink);font-size:11.5px}.box .bn{font-size:13.5px;font-weight:600}.box .bc{fill:var(--muted);font-size:11.5px}.box .many{fill:var(--soft);stroke:var(--line)}.box .rule{stroke:var(--soft)}' + LF +
+    '.box text{fill:var(--ink);font-size:11px}.box .bn{font-size:12.5px;font-weight:600}.box .bc{fill:var(--muted);font-size:11px}.box .many{fill:var(--soft);stroke:var(--line)}.box .rule{stroke:var(--soft)}' + LF +
     '.focus .box text{opacity:.45}.focus .box.near text,.focus .box.sel text{opacity:1}.box.near rect{stroke:var(--rest)}' + LF +
     '.e{cursor:pointer}.e path{fill:none}.e .hit{stroke:transparent;stroke-width:11}.e .l{stroke:var(--rest);opacity:.75;marker-end:url(#mk-rest)}' + LF +
     '.e.back .l{stroke:var(--back);stroke-dasharray:6 4;marker-end:url(#mk-back)}.e.tangle .l{stroke:var(--tangle);marker-end:url(#mk-tangle)}' + LF +
-    '.w1{stroke-width:1}.w2{stroke-width:1.8}.w3{stroke-width:2.8}.w4{stroke-width:4}' + LF +
+    '.w1{stroke-width:1}.w2{stroke-width:1.5}.w3{stroke-width:2.2}.w4{stroke-width:3}' + LF +
     '.js .e{display:none}.js .e.rest,.js .all .e{display:inline}.js .focus .e{display:none}.js .focus .e.out,.js .focus .e.in,.js .focus .e.one{display:inline}' + LF +
     '.e.out .l,.e.in .l,.e.one .l{opacity:1}.e.out .l{stroke:var(--accent);marker-end:url(#mk-out)}.e.in .l{stroke:var(--in);marker-end:url(#mk-in)}.e:hover .l{opacity:1;stroke-width:4}' + LF +
     '#marks{position:absolute;width:0;height:0}.mk-rest{fill:var(--rest)}.mk-back{fill:var(--back)}.mk-tangle{fill:var(--tangle)}.mk-out{fill:var(--accent)}.mk-in{fill:var(--in)}' + LF +
@@ -123,13 +132,13 @@ const
     '#steps{display:none}.js #steps{display:block;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px}#steps a{display:block;padding:6px 10px;border-radius:5px;color:var(--ink)}#steps a.on{background:var(--accent);color:var(--onaccent);font-weight:600}' + LF +
     '.step{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px 24px;margin:0 0 16px;font-size:15px}.js .step{display:none}.js .step.on{display:block}.step h2{font-size:21px;margin-bottom:8px}.step ul{list-style:disc;padding-left:20px;margin:10px 0}.step li{padding:2px 0}.step p{max-width:75ch}' + LF +
     '#move{display:none}.js #move{display:flex;align-items:center;gap:14px}#move .btn[aria-disabled]{opacity:.4;pointer-events:none}' + LF +
-    '@media (min-width:900px) and (min-height:420px){.js body{display:flex;flex-direction:column;height:100vh;overflow:hidden}.js #body{flex:1;min-height:0;display:flex;gap:16px;padding-bottom:0}.js #stage{flex:1;min-width:0;overflow:auto;padding:2px 4px 20px 2px}.js #panel{flex:0 0 clamp(310px,25vw,460px);overflow:auto;align-self:flex-start;max-height:calc(100% - 16px)}}' + LF +
+    '@media (min-width:900px) and (min-height:420px){.js body{display:flex;flex-direction:column;height:100vh;overflow:hidden}.js #body{flex:1;min-height:0;display:flex;gap:16px;padding-bottom:0}.js #stage{flex:1;min-width:0;overflow:auto;padding:2px 4px 20px 2px}.js #panel{flex:0 0 clamp(310px,25vw,460px);overflow:auto;align-self:flex-start;max-height:calc(100% - 16px)}.js #map:not([hidden]):not(.big){display:flex;flex-direction:column;height:100%}.js #map:not(.big) .map.on{flex:1;min-height:0;width:100%}.js #map:not(.big) .map svg{height:100%}.js #stage{padding-bottom:12px}}' + LF +
     '@media (min-width:2200px){body{font-size:16px}h2{font-size:20px}h3,.n,#mapbar,header p{font-size:15px}#find{flex-basis:520px}.js #panel{flex-basis:560px}.cols{max-width:1700px;margin:0 auto}.step{font-size:17px}}' + LF +
     '@media (max-width:899px){.cols,.js #tour.on{grid-template-columns:minmax(0,1fr)}.col.mid{order:-1}#panel{margin-top:16px}}';
 
   GUIDE_READ =
     '<h3>How to read the map</h3><div class="lines">' +
-    '<svg width="44" height="22" viewBox="0 0 44 22"><rect x="1" y="1" width="42" height="20" rx="4" fill="none" stroke="currentColor"/></svg><span>An area: units that belong together</span>' +
+    '<svg width="44" height="22" viewBox="0 0 44 22"><rect x="1" y="1" width="42" height="20" rx="4" fill="none" stroke="currentColor"/><text x="37" y="15" text-anchor="end" font-size="11" fill="currentColor">12</text></svg><span>An area and its number of units. Below its name: its folder and its most used unit</span>' +
     '<svg width="44" height="12" viewBox="0 0 44 12"><path class="w2" d="M1 6L42 6" style="stroke:var(--rest);marker-end:url(#mk-rest)"/></svg><span>Uses: from the user to the used. Thicker is more</span>';
   GUIDE_BACK = '<svg width="44" height="12" viewBox="0 0 44 12"><path class="w2" d="M1 6L42 6" style="stroke:var(--back);stroke-dasharray:6 4;marker-end:url(#mk-back)"/></svg><span>Dashed: the weaker direction when two use each other</span>';
   GUIDE_TANGLE = '<svg width="44" height="12" viewBox="0 0 44 12"><path class="w2" d="M1 6L42 6" style="stroke:var(--tangle);marker-end:url(#mk-tangle)"/></svg><span>Part of a circle of areas that use each other</span>';
@@ -145,10 +154,13 @@ type
     FModel: TExplorerModel;
     FMap: TExplorerMap;
     FColumns: Integer;
-    FBoxWidth: Integer;
+    FBoxHeight: Integer;
     FRects: TArray<TRect>;
     FBands: TArray<TRect>;
     FHeight: Integer;
+    function MapWidth: Integer;
+    function Scale: Integer;
+    function Note(const pBox: TExplorerBox): string;
     procedure PlaceBoxes;
     procedure PlaceRow(const pRow: TArray<Integer>; pTop, pShift: Integer);
     function LayerBoxes(pLayer: Integer): TArray<Integer>;
@@ -169,30 +181,56 @@ begin
   Result:= IntToStr(pCount) + ' ' + (if pCount = 1 then pOne else pMany);
 end;
 
-{ '#map=' and the folder. A folder can have a second map (see LayOutMap): its place is added }
-function MapHash(const pModel: TExplorerModel; pMap: Integer): string;
+{ about how wide a text is drawn, in tenths of a small letter }
+function TextWidth(const pText: string): Integer;
 begin
-  var Folder:= Default(TExplorerArea);
-  Folder.Id:= pModel.Maps[pMap].Folder;
-  for var M:= 0 to pMap - 1 do
-    if pModel.Maps[M].Folder = Folder.Id then
-    begin
-      Folder.Id:= Folder.Id + '~' + IntToStr(pMap);
-      Break;
-    end;
-  Result:= AreaHash(Folder).Replace('#area=', '#map=');
+  Result:= 0;
+  for var C in pText do
+    if CharInSet(C, ['A'..'Z', '_', 'm', 'w']) then
+      Inc(Result, CAPITAL)
+    else if CharInSet(C, ['i', 'j', 'l', 'f', 'r', 't', 'I', '.', ',', ':', ' ', '/', '*', '(', ')']) then
+      Inc(Result, THIN)
+    else
+      Inc(Result, LETTER);
 end;
 
 { a name that fits: a dotted name loses its first parts, any other its end }
-function Fitted(const pName: string; pChars: Integer): string;
+function Fitted(const pName: string; pWidth: Integer): string;
 begin
   Result:= pName;
-  while (Result.Length > pChars) and (Result.IndexOf('.') >= 0) do
+  while (TextWidth(Result) > pWidth) and (Result.IndexOf('.') >= 0) do
     Result:= Result.Substring(Result.IndexOf('.') + 1);
-  if Result.Length > pChars then
-    Result:= Result.Substring(0, pChars - Length(ELLIPSIS)) + ELLIPSIS;
+  if TextWidth(Result) <= pWidth then
+    Exit;
+  while (Result <> '') and (TextWidth(Result + ELLIPSIS) > pWidth) do
+    SetLength(Result, Length(Result) - 1);
+  Result:= Result + ELLIPSIS;
 end;
 
+{ the name in a box; 'Tool* units' that does not fit loses its last word, the number beside it says the same }
+function BoxName(const pName: string): string;
+const
+  FAMILY_END = '* units';
+begin
+  Result:= pName;
+  if (TextWidth(Result) > NAME_WIDTH) and Result.EndsWith(FAMILY_END) then
+    SetLength(Result, Length(Result) - Length(FAMILY_END) + 1);
+  Result:= Fitted(Result, NAME_WIDTH);
+end;
+
+{ the folder of an area as far as its name does not say it: the folder above a name that is a folder; nothing when the name
+  starts with the folder; a long folder by its last part }
+function FolderNote(const pArea: TExplorerArea): string;
+begin
+  Result:= pArea.Folder;
+  if Result.EndsWith('/' + pArea.Name) then
+    Result:= Result.Substring(0, Result.Length - Length(pArea.Name) - 1);
+  var Last:= Result.Substring(Result.LastIndexOf('/') + 1);
+  if (Result = '.') or (Result = pArea.Name) or pArea.Name.StartsWith(Last + ':') or pArea.Name.StartsWith(Result + ':') then
+    Exit('');
+  if TextWidth(Result) > FOLDER_WIDTH then
+    Result:= Fitted(Last, FOLDER_WIDTH);
+end;
 { ---------- the drawing of one map ---------- }
 
 constructor TMapDrawing.Create(const pModel: TExplorerModel; pMap: Integer);
@@ -200,11 +238,39 @@ begin
   inherited Create;
   FModel:= pModel;
   FMap:= pModel.Maps[pMap];
-  FColumns:= if Length(FMap.Boxes) > WIDE_COLUMNS * WIDE_COLUMNS then MANY_COLUMNS else WIDE_COLUMNS;
-  FBoxWidth:= if FColumns = WIDE_COLUMNS then WIDE_BOX else SMALL_BOX;
+  var Best:= 0;
+  var BestColumns:= LEAST_COLUMNS;
+  var BestHeight:= FLAT_BOX;
+  { tall boxes only where they can be read without zooming; else the number of columns with the largest text }
+  for var Height in [TALL_BOX, FLAT_BOX] do
+    if Best < PERCENT then
+      for var Columns:= LEAST_COLUMNS to MOST_COLUMNS do
+      begin
+        FBoxHeight:= Height;
+        FColumns:= Columns;
+        PlaceBoxes;
+        if Scale > Best then
+        begin
+          Best:= Scale;
+          BestColumns:= Columns;
+          BestHeight:= Height;
+        end;
+      end;
+  FColumns:= BestColumns;
+  FBoxHeight:= BestHeight;
   PlaceBoxes;
 end;
 
+function TMapDrawing.MapWidth: Integer;
+begin
+  Result:= GUTTER + FColumns * (BOX_WIDTH + COLUMN_GAP) + MAP_MARGIN;
+end;
+
+{ how large the map is on a small screen when all of it shows, in percent }
+function TMapDrawing.Scale: Integer;
+begin
+  Result:= Min(MOST_SCALE, Min(ROOM_WIDTH * PERCENT div MapWidth, ROOM_HEIGHT * PERCENT div FHeight));
+end;
 { the boxes of a layer from the left }
 function TMapDrawing.LayerBoxes(pLayer: Integer): TArray<Integer>;
 begin
@@ -222,10 +288,10 @@ end;
 { pShift: half places to the right }
 procedure TMapDrawing.PlaceRow(const pRow: TArray<Integer>; pTop, pShift: Integer);
 begin
-  var Pitch:= (MAP_WIDTH - GUTTER - MAP_MARGIN) div FColumns;
-  var Left:= GUTTER + (Pitch * (FColumns - Length(pRow) + pShift) + Pitch - FBoxWidth) div HALF;
+  var Pitch:= BOX_WIDTH + COLUMN_GAP;
+  var Left:= GUTTER + (Pitch * (FColumns - Length(pRow) + pShift) + COLUMN_GAP) div HALF;
   for var I:= 0 to High(pRow) do
-    FRects[pRow[I]]:= TRect.Create(TPoint.Create(Left + I * Pitch, pTop), FBoxWidth, BOX_HEIGHT);
+    FRects[pRow[I]]:= TRect.Create(TPoint.Create(Left + I * Pitch, pTop), BOX_WIDTH, FBoxHeight);
 end;
 
 { layers from the top down; a layer that is wider than the map gets more rows of about the same length }
@@ -250,9 +316,9 @@ begin
       var Row:= Copy(Boxes, First, (R + 1) * Length(Boxes) div Rows - First);
       PlaceRow(Row, Y, if Length(Row) < FColumns then Shift else 0);
       Shift:= -Shift;
-      Inc(Y, BOX_HEIGHT + (if R < Rows - 1 then ROW_GAP else BAND_PAD));
+      Inc(Y, FBoxHeight + (if R < Rows - 1 then ROW_GAP else BAND_PAD));
     end;
-    FBands[Layer]:= Rect(0, BandTop, MAP_WIDTH, Y);
+    FBands[Layer]:= Rect(0, BandTop, MapWidth, Y);
     Inc(Y, BAND_GAP);
   end;
   FHeight:= Max(1, Y - BAND_GAP);
@@ -279,7 +345,7 @@ function TMapDrawing.ArrowPath(const pArrow: TExplorerArrow; pIndex: Integer): s
   function PortX(const pBox, pOther: TRect): Integer;
   begin
     var Reach:= pBox.Width div HALF - PORT_INSET;
-    Result:= pBox.CenterPoint.X + Round(Reach * (pOther.CenterPoint.X - pBox.CenterPoint.X) / MAP_WIDTH) +
+    Result:= pBox.CenterPoint.X + Round(Reach * (pOther.CenterPoint.X - pBox.CenterPoint.X) / MapWidth) +
       (pIndex mod PORT_LANES - PORT_LANES div HALF) * PORT_STEP +
       (if pArrow.Kind = eakBack then BACK_SHIFT else 0);
   end;
@@ -305,7 +371,7 @@ begin
   begin
     var Name:= if L = 0 then 'Foundation' else 'Layer ' + IntToStr(L);
     pSb.AppendFormat('<rect class="band" x="0" y="%d" width="%d" height="%d" rx="8"/><text class="lay" x="%d" y="%d">%s</text>' + LF,
-      [FBands[L].Top, MAP_WIDTH, FBands[L].Height, LABEL_X, FBands[L].Top + LABEL_Y, Name]);
+      [FBands[L].Top, MapWidth, FBands[L].Height, LABEL_X, FBands[L].Top + LABEL_Y, Name]);
   end;
 end;
 
@@ -348,6 +414,22 @@ begin
   end;
 end;
 
+{ the second line of a box: what an area name alone does not say. The folder, without the part that is the name, and the most
+  used unit; a tall box lists its units anyway }
+function TMapDrawing.Note(const pBox: TExplorerBox): string;
+begin
+  if pBox.Area = EXPLORER_NONE then
+    Exit(Counted(Length(pBox.Areas), 'area', 'areas'));
+  var Area:= FModel.Areas[pBox.Area];
+  Result:= FolderNote(Area);
+  if FBoxHeight = TALL_BOX then
+    Exit((if Result = '' then '' else Result + ', ') + Counted(Length(Area.Units), 'unit', 'units'));
+  if Area.Units = nil then
+    Exit;
+  if Result <> '' then
+    Result:= Result + ': ';
+  Result:= Result + Fitted(FModel.Units[Area.Units[0]].Name, NOTE_WIDTH - TextWidth(Result));
+end;
 function TMapDrawing.BoxHref(const pBox: TExplorerBox): string;
 begin
   if pBox.Area <> EXPLORER_NONE then
@@ -365,27 +447,31 @@ begin
   var Count:= Counted(Units, 'unit', 'units');
   if pBox.Area = EXPLORER_NONE then
     Count:= Counted(Length(pBox.Areas), 'area', 'areas') + ', ' + Count;
-  var Narrow:= FColumns = MANY_COLUMNS;
-  pSb.AppendFormat('<a class="box" href="%s" data-b="%d" aria-label="%s, %s"><title>%2:s, %3:s</title>', [BoxHref(pBox), pIndex, HtmlEscape(pBox.Name), Count]);
+  var Tip:= '';
+  if pBox.Area <> EXPLORER_NONE then
+    Tip:= '. ' + HtmlEscape(FModel.Areas[pBox.Area].Rule);
+  pSb.AppendFormat('<a class="box" href="%s" data-b="%d" aria-label="%s, %s"><title>%2:s, %3:s%s</title>', [BoxHref(pBox), pIndex, HtmlEscape(pBox.Name), Count, Tip]);
   if pBox.Area = EXPLORER_NONE then
     pSb.AppendFormat('<rect class="many" x="%d" y="%d" width="%d" height="%d" rx="6"/>', [pRect.Left + STACK_SHIFT, pRect.Top + STACK_SHIFT, pRect.Width, pRect.Height]);
   pSb.AppendFormat('<rect x="%d" y="%d" width="%d" height="%d" rx="6"/>', [pRect.Left, pRect.Top, pRect.Width, pRect.Height]);
-  pSb.AppendFormat('<text class="bn" x="%d" y="%d">%s</text>', [pRect.Left + TEXT_X, pRect.Top + NAME_Y,
-    HtmlEscape(Fitted(pBox.Name, if Narrow then SMALL_NAME_CHARS else WIDE_NAME_CHARS))]);
-  pSb.AppendFormat('<text class="bc" x="%d" y="%d">%s</text><path class="rule" d="M%d %dH%d"/>', [pRect.Left + TEXT_X, pRect.Top + COUNT_Y, Count,
-    pRect.Left + TEXT_X, pRect.Top + RULE_Y, pRect.Right - TEXT_X]);
-  var Lines:= BoxLines(pBox);
-  for var I:= 0 to High(Lines) do
-    pSb.AppendFormat('<text x="%d" y="%d">%s</text>', [pRect.Left + TEXT_X, pRect.Top + LINE_Y + I * LINE_STEP,
-      HtmlEscape(Fitted(Lines[I], if Narrow then SMALL_CHARS else WIDE_CHARS))]);
-  pSb.Append('</a>' + LF);
+  pSb.AppendFormat('<text class="bn" x="%d" y="%d">%s</text><text class="bc" text-anchor="end" x="%d" y="%d">%d</text>',
+    [pRect.Left + TEXT_X, pRect.Top + NAME_Y, HtmlEscape(BoxName(pBox.Name)), pRect.Right - TEXT_X, pRect.Top + NAME_Y, Units]);
+  pSb.AppendFormat('<text class="bc" x="%d" y="%d">%s</text>', [pRect.Left + TEXT_X, pRect.Top + NOTE_Y, HtmlEscape(Note(pBox))]);
+  if FBoxHeight = TALL_BOX then
+  begin
+    pSb.AppendFormat('<path class="rule" d="M%d %dH%d"/>', [pRect.Left + TEXT_X, pRect.Top + RULE_Y, pRect.Right - TEXT_X]);
+    var Lines:= BoxLines(pBox);
+    for var I:= 0 to High(Lines) do
+      pSb.AppendFormat('<text x="%d" y="%d">%s</text>', [pRect.Left + TEXT_X, pRect.Top + LINE_Y + I * LINE_STEP,
+        HtmlEscape(Fitted(Lines[I], NOTE_WIDTH))]);
+  end;  pSb.Append('</a>' + LF);
 end;
 
 function TMapDrawing.Svg: string;
 begin
   var SB:= TStringBuilder.Create;
   try
-    SB.AppendFormat('<svg viewBox="0 0 %d %d" role="group" aria-label="Map of %s">' + LF, [MAP_WIDTH, FHeight + STACK_SHIFT,
+    SB.AppendFormat('<svg viewBox="0 0 %d %d" style="--w:%0:d" preserveAspectRatio="xMidYMin" role="group" aria-label="Map of %2:s">' + LF, [MapWidth, FHeight + STACK_SHIFT,
       HtmlEscape(if FMap.Folder = '.' then FModel.Project else FMap.Folder)]);
     AddBands(SB);
     AddArrows(SB);
@@ -463,7 +549,7 @@ end;
 procedure AddMaps(const pSb: TStringBuilder; const pModel: TExplorerModel);
 begin
   pSb.Append('<main id="map">' + LF + '<div id="mapbar"><span class="muted"><span id="quiet">Each box shows its strongest arrow. </span>Select a box to see all it uses and all that use it.</span>' +
-    '<label><input type="checkbox" id="every"> Show all arrows</label></div>' + LF);
+    '<label><input type="checkbox" id="every"> Show all arrows</label><button type="button" id="zoom" class="link" aria-pressed="false">Larger map</button></div>' + LF);
   for var M:= 0 to High(pModel.Maps) do
   begin
     var Drawing:= TMapDrawing.Create(pModel, M);
@@ -493,6 +579,12 @@ begin
         Exit(True);
 end;
 
+{ the day in words, the same on every computer }
+function DateText(pUnix: Int64): string;
+begin
+  Result:= FormatDateTime('d mmmm yyyy', UnixToDateTime(pUnix, True), TFormatSettings.Invariant);
+end;
+
 { what the details panel shows before anything is selected }
 procedure AddGuide(const pSb: TStringBuilder; const pModel: TExplorerModel; pHasTour: Boolean);
 begin
@@ -511,7 +603,10 @@ begin
   if pModel.LeftOut > 0 then
     pSb.AppendFormat(' %s of the index left out: library code, or not named in the project file. To find a missing unit run drag-lint reconcile-project.',
       [Counted(pModel.LeftOut, 'unit', 'units')]);
-  pSb.Append('</p><p class="muted name">Index: ').Append(HtmlEscape(pModel.Fingerprint)).Append('</p></aside>' + LF);
+  pSb.Append('</p>');
+  if pModel.IndexedUnix > 0 then
+    pSb.Append('<p class="muted">Indexed on ').Append(DateText(pModel.IndexedUnix)).Append(' (UTC).</p>');
+  pSb.Append('</aside>' + LF);
 end;
 
 procedure AddMarks(const pSb: TStringBuilder);

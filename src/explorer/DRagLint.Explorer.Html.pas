@@ -22,6 +22,13 @@ function UnitHash(const pUnit: TExplorerUnit): string;
 /// <returns>'#area=' and the percent-encoded Id ('/' stays); safe in an attribute.</returns>
 function AreaHash(const pArea: TExplorerArea): string;
 
+/// <summary>The address of a map inside the page.</summary>
+/// <param name="pModel">The finished model.</param>
+/// <param name="pMap">Position in Maps.</param>
+/// <returns>'#map=' and the percent-encoded Folder ('/' stays), with '~' and pMap behind it when an earlier map has the same Folder;
+/// safe in an attribute.</returns>
+function MapHash(const pModel: TExplorerModel; pMap: Integer): string;
+
 /// <summary>The address of a tour step inside the page.</summary>
 /// <param name="pStep">The step, counted from 1.</param>
 /// <returns>'#tour=' and the number.</returns>
@@ -70,6 +77,15 @@ end;
 function AreaHash(const pArea: TExplorerArea): string;
 begin
   Result:= '#area=' + HashText(pArea.Id);
+end;
+
+function MapHash(const pModel: TExplorerModel; pMap: Integer): string;
+begin
+  var Folder:= pModel.Maps[pMap].Folder;
+  Result:= '#map=' + HashText(Folder);
+  for var M:= 0 to pMap - 1 do
+    if pModel.Maps[M].Folder = Folder then
+      Exit(Result + '~' + IntToStr(pMap));
 end;
 
 function TourHash(pStep: Integer): string;

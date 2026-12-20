@@ -41,8 +41,32 @@ The page stands beside the index: `<App>.explorer.html` for RAD Studio, `<App>.e
 
 The normal page holds the full path of every source file, so its links open the file in your editor. Add `--no-source-links` for a copy that leaves the team. Paths below the project folder, such as `core/Orders.pas`, stay.
 
+## The views
+
+| view | what it shows |
+|---|---|
+| **Map** | The whole project on one screen. A box is an area: units that belong together, with their number. The second line of a box names the folder and the most used unit. What others build on is at the bottom. **Larger map** makes the boxes bigger; **Whole map** goes back. |
+| **Folder** | A project with more than 40 areas shows folders first. Such a box has a second edge behind it and opens a map of its own. |
+| **Area** | Its units, most used first, between the areas that use it and the areas it uses. |
+| **Unit** | Its classes and interfaces, between the units that use it and the units it uses. A row shows the number of calls. |
+| **Tour** | A guided walk in steps. A link back to your step stays on the page when you leave the tour. |
+
+An arrow goes from the user to the used; a thicker arrow stands for more `uses` entries. A dashed red arrow is the weaker direction when two areas use each other. An orange arrow is part of a circle. A full map starts with the strongest arrow of each box: select a box to see all of its arrows, or choose **Show all arrows**. Select an arrow to see the `uses` lines behind it.
+
+The panel on the right describes what is selected. It has the link to the source and, for a unit or class, `drag-lint ask` commands that draw a chart. Choose RAD Studio or VS Code at the top of the page.
+
+| key | effect |
+|---|---|
+| `/` | search a unit, class or area |
+| Esc | one level up |
+| Tab, Enter | go to a box and select it; Enter again opens it |
+| arrow keys | next box, or next step of the tour |
+
+Every view has its own address, so Back and bookmarks work. The page follows the light or dark setting of the system.
+
 ## What the page shows
 
+* **The day of the index.** The panel beside the map says when the index last took in a file, in UTC.
 * **Own code only.** These are the units the project file names, outside library folders. The header counts the units left out.
 * **The README.** The tour begins with the title and the first paragraph of the nearest README. It looks in the folder of the project file, then in the folders above it up to the version-control root, and names the file.
 * **The main window** is the form with most events among those the project file creates with `Application.CreateForm`. If it creates none, it is the first form the project file shows or runs. When neither is certain, the tour says that the project file does not show which window opens first, and links the units it calls.

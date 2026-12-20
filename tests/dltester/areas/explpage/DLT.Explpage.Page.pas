@@ -19,6 +19,13 @@ type
     [Test] procedure NamesAreEscaped;
     /// <summary>A full map shows one arrow for each box at first; a small map shows all.</summary>
     [Test] procedure FullMapStartsWithTheStrongestArrows;
+    /// <summary>40 areas in ten layers fit a window of 1366 x 768 with letters that can be read; the second line of a box names
+    /// the folder and the most used unit.</summary>
+    [Test] procedure WholeMapFitsOneScreen;
+    /// <summary>The day of the index is there in words, and nothing when it is unknown; the raw fingerprint is not shown.</summary>
+    [Test] procedure IndexDateInWords;
+    /// <summary>Two maps of one folder have two addresses.</summary>
+    [Test] procedure MapAddressesDiffer;
     /// <summary>Without paths there is no choice of an editor; with paths there is.</summary>
     [Test] procedure EditorChoiceNeedsPaths;
     /// <summary>Without a tour there is no tour tab, no button and no empty tour.</summary>
@@ -43,6 +50,7 @@ uses
   DRagLint.Explorer.Map,
   DRagLint.Explorer.Share,
   DRagLint.Explorer.Script,
+  DRagLint.Explorer.Html,
   DRagLint.Explorer.TourHtml,
   DRagLint.Explorer.Page;
 
@@ -70,6 +78,8 @@ const
     '$("#editor").selectedIndex=1;$("#editor").onchange();ok("other editor",$("#panel a.src").getAttribute("href")==="vscode:"+"//file/C:/Work/Sample/core/Book.pas:10");' +
     'history.back();await wait();await wait();ok("back",location.hash==="#unit=core/Book.pas"&&$("#panel h2").textContent==="Book");' +
     'key("Escape");await wait();ok("up to the area",location.hash==="#area=core");key("Escape");await wait();ok("up to the map",!$("#map").hidden&&$(".box.sel"));' +
+    'await click("#zoom");ok("larger map",$("#map").classList.contains("big")&&$("#zoom").textContent==="Whole map");await click("#zoom");' +
+    'ok("whole map on one screen",$(".map.on svg").getBoundingClientRect().bottom<=innerHeight);' +
     'key("/");ok("search has the focus",document.activeElement.id==="search");$("#search").value="mainw";$("#search").oninput();' +
     'ok("found",$("#hits li").textContent.startsWith("MainWindow"));key("Enter",$("#search"));await wait();ok("search opens it",location.hash==="#unit=ui/MainWindow.pas");' +
     'await click("#tab-tour");ok("tour",$("#step-1").classList.contains("on")&&$("#panel").hidden);key("ArrowRight");await wait();ok("next step",location.hash==="#tour=2"&&$("#step-2").classList.contains("on"));' +
@@ -96,7 +106,7 @@ begin
   Assert.AreEqual(Integer(Length(Model.Maps[0].Boxes)), TRegEx.Matches(Page, '<a class="box"').Count, 'boxes');
   Assert.AreEqual(Integer(Length(Model.Maps[0].Arrows)), TRegEx.Matches(Page, '<g class="e ').Count, 'arrows');
   Assert.Contains(Page, 'href="#area=core" data-b="1" aria-label="core, 3 units"');
-  Assert.IsTrue(TRegEx.IsMatch(Page, 'core, 3 units</title>.*>Book</text>.*>Price</text>.*>Store</text>'), 'the most used units');
+  Assert.IsTrue(TRegEx.IsMatch(Page, 'core, 3 units\. Folder core\.</title>.*>Book</text>.*>Price</text>.*>Store</text>'), 'the most used units');
   Assert.Contains(Page, '<title>. uses ui: 2 uses entries</title>');
   Assert.Contains(Page, '>Foundation</text>');
 end;
@@ -154,6 +164,53 @@ begin
   Assert.IsTrue(TRegEx.IsMatch(Full, 'e forward rest"[^>]*><title>a0 uses a9:'), 'the strongest');
 end;
 
+procedure TDLExplorerPageTest.WholeMapFitsOneScreen;
+const
+  LAYERS = 10;
+  LEAST_SCALE = 0.75; { a hard case: 31 of the boxes are in one layer }
+begin
+  var Model:= ChainModel(LAYERS);
+  for var A:= LAYERS to 39 do
+  begin
+    Model.Units:= Model.Units + [Model.Units[0]];
+    Model.Units[A].Area:= A;
+    Model.Units[A].Name:= 'Deep.Name.Of.Unit' + IntToStr(A);
+    Model.Areas:= Model.Areas + [Model.Areas[0]];
+    Model.Areas[A].Name:= 'v' + IntToStr(A);
+    Model.Areas[A].Folder:= 'src/lint/v' + IntToStr(A);
+    Model.Areas[A].Units:= [A];
+  end;
+  LayOutMap(Model);
+  var Page:= MarkupOf(PageOf(Model));
+  var Box:= TRegEx.Match(Page, 'viewBox="0 0 (\d+) (\d+)" style');
+  Assert.IsTrue((StrToInt(Box.Groups[1].Value) * LEAST_SCALE <= 960) and (StrToInt(Box.Groups[2].Value) * LEAST_SCALE <= 620), Box.Value);
+  Assert.Contains(Page, '>v39</text>');
+  Assert.IsTrue(TRegEx.IsMatch(Page, '>src/lint: [A-Za-z.]*Unit39</text>'), 'folder and most used unit');
+end;
+
+procedure TDLExplorerPageTest.IndexDateInWords;
+const
+  NOON = 1797768000; { 2026-12-20 12:00 UTC }
+begin
+  var Model:= TExplorerFixture.SampleModel;
+  Model.Fingerprint:= 'v=1;schema=2';
+  Assert.DoesNotContain(MarkupOf(PageOf(Model)), 'Indexed on');
+  Model.IndexedUnix:= NOON;
+  Assert.Contains(MarkupOf(PageOf(Model)), 'Indexed on 20 December 2026 (UTC).');
+  Assert.DoesNotContain(MarkupOf(PageOf(Model)), 'v=1;schema');
+end;
+
+procedure TDLExplorerPageTest.MapAddressesDiffer;
+begin
+  var Model:= TExplorerFixture.SampleModel;
+  Model.Maps:= [Model.Maps[0], Model.Maps[0]];
+  Model.Maps[0].Folder:= 'a b/c';
+  Model.Maps[1].Folder:= 'a b/c';
+  Assert.AreEqual('#map=a%20b/c', MapHash(Model, 0));
+  Assert.AreEqual('#map=a%20b/c~1', MapHash(Model, 1));
+  Assert.Contains(PageOf(Model), '<section class="map" id="map=a%20b/c~1">');
+end;
+
 procedure TDLExplorerPageTest.EditorChoiceNeedsPaths;
 begin
   var Model:= TExplorerFixture.SampleModel;
@@ -196,7 +253,7 @@ begin
   var Fx:= TT4e7Fx.Create('explpage');
   try
     Fx.Put('walk.html', PageOf(Model).Replace(WALK_END, WALK + WALK_END));
-    var Res:= TDLProcess.Run(EDGE, ['--headless=new', '--disable-gpu', '--no-first-run', '--user-data-dir=' + Fx.P('edge'),
+    var Res:= TDLProcess.Run(EDGE, ['--headless=new', '--disable-gpu', '--window-size=1366,768', '--no-first-run', '--user-data-dir=' + Fx.P('edge'),
       '--virtual-time-budget=20000', '--dump-dom', 'file:///' + Fx.P('walk.html').Replace('\', '/')], Fx.P(''), WALK_LIMIT_MS);
     var Title:= TRegEx.Match(Res.Both, '<title>[^<]*</title>').Value;
     Assert.AreEqual('<title>WALK passed</title>', Title, 'the title the walk wrote; another title: it did not finish');

@@ -273,6 +273,8 @@ type
     Root: string;
     /// <summary>Indexer fingerprint of the index.</summary>
     Fingerprint: string;
+    /// <summary>When the index last took in a file, in seconds since 1970 (UTC), read from the index; 0 when unknown.</summary>
+    IndexedUnix: Int64;
     /// <summary>Units in the index that are not the project's own code.</summary>
     LeftOut: Integer;
     /// <summary>The own units, by lower-case path (ordinal).</summary>

@@ -34,6 +34,8 @@ const
     'function link(text,href,cls){const a=el("a",cls||"name");text.split(/(?<=[.\/_])/).forEach((p,i)=>{if(i)a.append(document.createElement("wbr"));a.append(p);});a.href=href;return a;}' + LF +
     'function button(text,cls,run){const b=el("button",cls,text);b.type="button";b.onclick=run;return b;}' + LF +
     'function num(n,one,many){return n+" "+(n===1?one:many||one+"s");}' + LF +
+    '/* an area name can say little: its folder is the tip */' + LF +
+    'function areaLink(a){const l=link(A[a].name,areaRef(a));if(A[a].folder!==".")l.title="Folder "+A[a].folder;return l;}' + LF +
     'const enc=s=>encodeURIComponent(s).replace(/%2F/g,"/");' + LF +
     'const unitRef=u=>"#unit="+enc(U[u].id),areaRef=a=>"#area="+enc(A[a].id),mapRef=m=>m?"#"+svgs[m].id:"#";' + LF +
     'const classRef=(u,c)=>unitRef(u)+"&class="+enc(c.name);' + LF +
@@ -121,7 +123,7 @@ const
     'function unpick(){picked=null;paint();showGuide();}' + LF +
     'function openBox(b){const x=MAPS[now.at].boxes[b];if(x.area>=0)location.hash=areaRef(x.area);else if(x.opensMap>=0)location.hash=mapRef(x.opensMap);else pickBox(b);}' + LF +
     'function unitRow(u){return put(el("li"),el("span","n",num(U[u].users,"user")),link(U[u].name,unitRef(u)));}' + LF +
-    'function areaRow(a){return put(el("li"),el("span","n",num(A[a].units.length,"unit")),link(A[a].name,areaRef(a)));}' + LF +
+    'function areaRow(a){return put(el("li"),el("span","n",num(A[a].units.length,"unit")),areaLink(a));}' + LF +
     'function arrowList(head,cls,m,rows,other){' + LF +
     '  if(!rows.length)return null;' + LF +
     '  rows.sort((a,b)=>m.arrows[b].uses-m.arrows[a].uses||a-b);' + LF +
@@ -132,9 +134,10 @@ const
     '}' + LF +
     'function pickBox(b){' + LF +
     '  const m=MAPS[now.at],x=m.boxes[b],units=sumOf(x.areas,a=>A[a].units.length);picked={box:b};paint();' + LF +
-    '  svgOf().querySelector(".box.sel").scrollIntoView({block:"nearest"});' + LF +
+    '  svgOf().querySelector(".box.sel").scrollIntoView({block:"nearest",inline:"nearest"});' + LF +
     '  const out=[],inn=[];m.arrows.forEach((a,i)=>{if(a.from===b)out.push(i);if(a.to===b)inn.push(i);});' + LF +
     '  const one=x.area>=0,nodes=[title(x.name,(one?"Area, ":x.opensMap>=0?"Folder, "+num(x.areas.length,"area")+", ":num(x.areas.length,"area")+", ")+num(units,"unit"))];' + LF +
+    '  if(one&&A[x.area].folder!==".")nodes.push(el("p","name","Folder "+A[x.area].folder));' + LF +
     '  if(one||x.opensMap>=0)nodes.push(put(el("div","act"),button(one?"Open this area":"Open this folder","btn main",()=>openBox(b))));' + LF +
     '  if(one){' + LF +
     '    nodes.push(el("h3","","Most used units"),list(A[x.area].units.slice(0,5),unitRow,5));' + LF +
@@ -181,6 +184,11 @@ const
     '  });' + LF +
     '});' + LF +
     'const every=$("every");if(every)every.onchange=()=>svgs.forEach(s=>s.classList.toggle("all",every.checked));' + LF +
+    '$("zoom").onclick=()=>{' + LF +
+    '  const big=$("map").classList.toggle("big");svgs.forEach(s=>s.classList.toggle("big",big));' + LF +
+    '  $("zoom").textContent=big?"Whole map":"Larger map";$("zoom").setAttribute("aria-pressed",big);' + LF +
+    '  if(picked&&picked.box!==undefined)pickBox(picked.box);' + LF +
+    '};' + LF +
     'function showMap(k){' + LF +
     '  $("map").hidden=false;svgs.forEach((s,i)=>s.classList.toggle("on",i===k));' + LF +
     '  if(every)$("quiet").hidden=every.parentNode.hidden=!svgs[k].querySelector(".e:not(.rest)");' + LF +
@@ -192,7 +200,7 @@ const
     'function column(head,body,cls,note){const c=el("section","col "+(cls||""));if(head)c.append(put(el("h3","",head),note?el("small","",note):null));return put(c,body);}' + LF +
     'function areaSide(head,map,none){' + LF +
     '  const rows=Array.from(map).sort((a,b)=>b[1]-a[1]||a[0]-b[0]);' + LF +
-    '  return column(head+(rows.length?" "+num(rows.length,"area"):""),rows.length?list(rows,r=>put(el("li"),el("span","n",r[1]),link(A[r[0]].name,areaRef(r[0]))),SIDE):el("p","muted",none),"",rows.length?"with the number of uses entries":"");' + LF +
+    '  return column(head+(rows.length?" "+num(rows.length,"area"):""),rows.length?list(rows,r=>put(el("li"),el("span","n",r[1]),areaLink(r[0])),SIDE):el("p","muted",none),"",rows.length?"with the number of uses entries":"");' + LF +
     '}' + LF +
     'function showArea(a){' + LF +
     '  const x=A[a],classes=sumOf(x.units,u=>U[u].classes.length),mid=column("",null,"mid");' + LF +
@@ -223,14 +231,14 @@ const
     '  put(mid,el("h2","",x.name),summary(x),el("h3","",x.classes.length?"Classes and interfaces ("+x.classes.length+")":"No classes or interfaces"));' + LF +
     '  if(x.classes.length)mid.append(list(x.classes,c=>classRow(u,c,c===cls),cls?x.classes.length:SIDE));' + LF +
     '  view.replaceChildren(put(el("div","cols"),unitSide("Used by",users[u],l=>l.from,"No unit of this project uses it."),mid,unitSide("Uses",uses[u],l=>l.to,"It uses no other unit of this project.")));' + LF +
-    '  const where=put(el("p"),link(A[x.area].name,areaRef(x.area)));' + LF +
+    '  const where=put(el("p"),areaLink(x.area));' + LF +
     '  if(cls)setPanel([title(cls.name,(cls.kind==="interface"?"Interface":"Class")+", "+num(cls.members,"member")),summary(cls)||el("p","muted","No DocInsight summary in the source."),' + LF +
     '    put(el("div","act"),source(u,cls.line,"Open the source","btn main")),el("h3","","Unit"),put(el("p"),link(x.name,unitRef(u))),el("p","muted name",x.id+", line "+cls.line),el("h3","","Charts"),' + LF +
     '    charts(x.name+"."+cls.name,[["class-surface","What it offers"],["hierarchy","Ancestors and descendants"],["class-diagram","Class diagram"]])||el("p","muted","None for this name.")]);' + LF +
     '  else setPanel([title(x.name,"Unit, used by "+x.users+", uses "+sumOf(uses[u],l=>l.uses?1:0)),summary(x)||el("p","muted","No summary in the source."),' + LF +
     '    put(el("div","act"),source(u,x.line,"Open the source","btn main")),el("h3","","Area"),where,el("h3","","File"),el("p","name",x.id),el("h3","","Charts"),' + LF +
     '    charts(x.name,[["deps","Dependencies of this unit"]])||el("p","muted","None for this name.")]);' + LF +
-    '  const on=mid.querySelector("li.on");if(on&&!first)on.scrollIntoView({block:"nearest"});' + LF +
+    '  const on=mid.querySelector("li.on");if(on&&!first)on.scrollIntoView({block:"nearest",inline:"nearest"});' + LF +
     '}' + LF +
     '' + LF +
     '/* ---- tour ---- */' + LF +
@@ -293,7 +301,7 @@ const
     'function mark(i){' + LF +
     '  const rows=hits.querySelectorAll("[role=option]");if(!rows.length)return;' + LF +
     '  at=(i+rows.length)%rows.length;rows.forEach((r,k)=>{r.classList.toggle("on",k===at);r.setAttribute("aria-selected",k===at);});' + LF +
-    '  rows[at].scrollIntoView({block:"nearest"});search.setAttribute("aria-activedescendant",rows[at].id);' + LF +
+    '  rows[at].scrollIntoView({block:"nearest",inline:"nearest"});search.setAttribute("aria-activedescendant",rows[at].id);' + LF +
     '}' + LF +
     'function go(i){const h=found[i].n.href;search.value="";closeHits();search.blur();location.hash=h;}' + LF +
     'search.oninput=()=>{' + LF +
