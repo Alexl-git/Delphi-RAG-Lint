@@ -9,6 +9,7 @@ implementation
 uses
   DLT.V210ruledata.BooleanEval,
   DLT.V210ruledata.ExceptionFlow,
+  DLT.V210ruledata.KeyRules,
   DLT.V210ruledata.Common;
 
 end.

@@ -447,6 +447,7 @@
         <DCCReference Include="..\lint\v210\DRagLint.V210.RecordFacts.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.BooleanEval.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.ExceptionFlow.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.KeyRules.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.DataShapes.pas"/>
         <DCCReference Include="..\lint\v168\DRagLint.V168.SCA.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V168.SCA.pas"/>
