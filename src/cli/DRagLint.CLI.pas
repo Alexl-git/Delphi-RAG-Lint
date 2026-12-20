@@ -13569,6 +13569,19 @@ begin
   end;
 end; // function
 
+/// <summary>The root this run's portable fingerprints are relative to (TBaseline.RootFor).</summary>
+/// <param name="AArgs">Parsed CLI args (project, path).</param>
+/// <param name="ADbPath">The index of the run; '' for none.</param>
+/// <returns>The root of the run's project; without one the repository of the linted path, else the index's root, else the
+/// path's folder; '' when nothing is known.</returns>
+function FingerprintRoot(const AArgs: TArgs; const ADbPath: string): string;
+begin
+  Result:= DRagLint.Lint.Baseline.TBaseline.RootFor(IfdefProjectFile(AArgs, ADbPath));
+  if Result <> '' then Exit;
+  if AArgs.Path <> '' then Result:= DRagLint.Lint.Baseline.TBaseline.RepositoryRootOf(ExpandFileName(AArgs.Path));
+  if Result = '' then Result:= DRagLint.Lint.Baseline.TBaseline.RootFor(if ADbPath <> '' then ADbPath else AArgs.Path);
+end;
+
 /// <summary>Shared output tail for the finding-producing commands. Applies line
 /// suppressions, config (severity remap + enable/disable), and the baseline, then
 /// emits the survivors as SARIF, JSON, or -- via AEmitText -- the command's own
@@ -14651,18 +14664,36 @@ begin
     SurvivorList.Free;
   end;
 
+  var IsSarif: Boolean:= SameText(AArgs.Format, 'sarif');
+  var PrintRoot: string:= if IsSarif or (AArgs.WriteBaseline + AArgs.Baseline <> '') then
+    FingerprintRoot(AArgs, if APrimaryDb <> '' then APrimaryDb else AArgs.DbPath) else '';
+
   { 2a: --write-baseline records the current (config-filtered) state and exits. }
   if AArgs.WriteBaseline <> '' then
   begin
     var Recorded: TArray<TLintFinding>:= Survivors;
     if SameText(AArgs.Command, 'lint-all') then Recorded:= Recorded + CycleMemberFindings(Survivors, AStore);
-    DRagLint.Lint.Baseline.TBaseline.Write(AArgs.WriteBaseline, Recorded);
+    DRagLint.Lint.Baseline.TBaseline.Write(AArgs.WriteBaseline, Recorded, PrintRoot);
     EmitStatusLine(AArgs, Format('baseline written: %d fingerprint(s) -> %s', [Length(Recorded), AArgs.WriteBaseline]));
     Exit(0);
   end;
 
-  { 2b: --baseline keeps only findings absent from the baseline. }
-  if AArgs.Baseline <> '' then Survivors:= DRagLint.Lint.Baseline.TBaseline.Filter(AArgs.Baseline, Survivors);
+  { 2b: --baseline keeps only findings absent from the baseline. The SARIF fingerprints are taken BEFORE it: the ordinal of
+    a repeated line counts over the whole run, so a filtered run names a finding as an unfiltered one does. }
+  var Prints: TArray<string>:= nil;
+  if IsSarif then Prints:= DRagLint.Lint.Baseline.TBaseline.PortableFingerprintsOf(Survivors, PrintRoot);
+  if AArgs.Baseline <> '' then
+  begin
+    var Kept: TArray<TLintFinding>:= nil;
+    var KeptPrints: TArray<string>:= nil;
+    for var KeptIndex: Integer in DRagLint.Lint.Baseline.TBaseline.KeptIndexes(AArgs.Baseline, Survivors, PrintRoot) do
+    begin
+      Kept:= Kept + [Survivors[KeptIndex]];
+      if IsSarif then KeptPrints:= KeptPrints + [Prints[KeptIndex]];
+    end;
+    Survivors:= Kept;
+    Prints:= KeptPrints;
+  end;
 
   { 2c: --fix -- apply (or preview) quick-fixes for the config-surviving findings.
     Dry-run by default; --apply writes (with .bak unless --no-backup). }
@@ -15286,7 +15317,7 @@ begin
       CompTbl.TryGet(Survivors[LI].RuleId, Lb);
       Survivors[LI].Message:= Survivors[LI].Message + Lb.Suffix;
     end;
-  if SameText(AArgs.Format, 'sarif') then EmitFindingsDoc(AArgs, DRagLint.Output.Sarif.TSarifWriter.ToJson(Survivors, VERSION, SarifMetaLookup(AArgs.RulesDir)))
+  if SameText(AArgs.Format, 'sarif') then EmitFindingsDoc(AArgs, DRagLint.Output.Sarif.TSarifWriter.ToJson(Survivors, VERSION, SarifMetaLookup(AArgs.RulesDir), Prints))
   else if AArgs.AsJson or SameText(AArgs.Format, 'json') then
   begin
     JArr:= TJSONArray.Create;

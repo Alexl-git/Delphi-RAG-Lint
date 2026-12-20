@@ -34,6 +34,7 @@ has an id in the run (CWE / MITRE, CERT / SEI, MISRA / MISRA; `taxa[]` ids only,
 `properties["security-severity"]` for CWE-labelled rules (error 8.0, warning 5.0, else 2.0) and
 `relationships[]` (`kinds: ["relevant"]`) pointing into the taxonomy. A rule without labels has no
 `relationships` key. Weak ids are emitted like confident ones (SARIF has no per-relationship confidence).
+Each result's `partialFingerprints` is described in [finding-fingerprints](finding-fingerprints).
 
 ## Built-in profiles
 
