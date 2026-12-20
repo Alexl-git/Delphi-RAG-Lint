@@ -178,7 +178,6 @@ tests/autotest/run_extractor_version_guard.ps1	release	default: fast (4.3 s)	4.3
 tests/autotest/run_feature_registry_guard.ps1	weekly	rule realdb: needs a real project or library DB	107.2
 tests/autotest/run_featuregen_tests.ps1	weekly	rule slow: 571.1 s >= 20 s	571.1
 tests/autotest/run_fieldrepo_alter.ps1	weekly	rule slow: 20.6 s >= 20 s	20.6
-tests/autotest/run_fieldrepo_backup.ps1	weekly	rule slow: 21.9 s >= 20 s	21.9
 tests/autotest/run_fieldrepo_csv.ps1	release	default: fast (1.4 s)	1.4
 tests/autotest/run_fieldrepo_editor.ps1	release	default: fast (8.5 s)	8.5
 tests/autotest/run_fieldrepo_fbconn.ps1	release	default: fast (3.9 s)	3.9
