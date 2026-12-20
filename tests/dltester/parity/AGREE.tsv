@@ -1506,3 +1506,6 @@ autotest__run_ask_no_graphviz	16c4aa9cd	PASS	PASS	exe
 autotest__run_v152_VSTOAST	2ce0cecf2	PASS	PASS	exe
 autotest__run_v156_BKZ	a8fb771ff	PASS	PASS	exe
 autotest__run_v156_UIP	a8fb771ff	PASS	PASS	exe
+autotest__run_v155_XTABLE	1d3ee2c75	PASS	PASS	exe
+autotest__run_v156_GCW	1d3ee2c75	PASS	PASS	exe
+autotest__run_v162_GRIDPROP	1d3ee2c75	PASS	PASS	exe

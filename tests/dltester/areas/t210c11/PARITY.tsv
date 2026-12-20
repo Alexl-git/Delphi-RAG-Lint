@@ -1,0 +1,100 @@
+autotest__run_v155_XTABLE	A0 CrossTableTests build	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	A1 CrossTableTests SUMMARY fail=0	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	B0 engine exe exists	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	B1 repo init creates a current-schema (10) file with the three cross-table tables	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	B2 restore of the clean fixture	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	B3 positive control: the IPCHART -> INSPRSLT -> MSCLIST fixture checks clean	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	B4 backup of the restored #DLREPO 4 fixture differs only by the schema number (#DLREPO 12, schema_version 12) and the empty schema-7, -8, -9 and -10 trailers	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	B5 the planted copy differs from the fixture (positive control of the plant)	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	B6 the planted copy: exit 1, input-path-broken and input-alias-undeclared named	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	B7 repo check --json lists both codes	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	B8 a #DLREPO 3 backup into a missing file creates schema 3	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	B9 v3 -> v12 dry run: the schema-5, -6 and -7 columns, four CREATEs, nothing else, no byte changed	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	B10 v3 -> v12 apply: schema 12, the backup is the schema-3 text, check clean	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	B11 a second migrate says already at schema 12	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	C0 RelationGraphTests build	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	C1 RelationGraphTests SUMMARY fail=0	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	D1 two paths IPCHART -> MSCLIST: listed with aliases MSCLIST / MSCLIST_2, ambiguous, exit 0	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	D2 one path is taken: choice single	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	D3 an FK onto a parent with no key is no edge: 0 paths, exit 1	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	D4 roles: the stored IS_DEFAULT (renamed FOLDERS_CLOSER) decides	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	D5 a confirmed FORM relation is an edge (XQ6)	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	D6 depth limit: --depth 1 finds no 2-step path	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	D7 --json: paths with alias, path and steps; choice ambiguous, chosen 0	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	D8 --stats on the fixture: 7 edges, 2 not edges, depth 2 = 7 pairs / 2 ambiguous	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	D9 usage: --from without --to exits 2	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	D10 usage: --depth 0 exits 2	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E0 the X3 fixture schema seeds (FKs, keys, a keyless table, a 1:1 pair)	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E1 calc over IPCHART + MSCLIST: home IPCHART (the child end), foreign input as {{MSCLIST.DECIMALS}}	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E2 the ON conditions choose the path through INSPRSLT (rule 2, form); checked	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E3 WHERE equalities between two FROM tables choose the path through IINSP	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E4 a WHERE with OR gives no condition: two paths, unresolved, never picked	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E5 an input that is a calc field of the home table stays {{DOUBLED}}; NOTATION is {{MSCLIST.NOTATION}}	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E6 a join on a parent key with no FK is OFFERED as a FORM relation (unchecked, XQ6); its input is unchecked	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E7 a join onto a keyless table: no child end, unresolved with the reason	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E8 a 1:1 pair: two child ends, unresolved (asked)	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E9 a table joined twice: unresolved, not merged	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E10 the FK steps the bindings use are inserted once each (2.3: created when a binding first uses the step)	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E11 summary line of the cross-table calc fields	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E12 AttachedTo (DFM) gives the source's table; a calc field of the memtable is read into it	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E13 AttachedTo chain of two memtables	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E14 an AttachedTo cycle is guarded and unresolved	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E15 literal AttachTable followed; the array form (no table, no SQL) is a dataset HOME since 1.67 TT-1, no longer UNRESOLVED	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E16 CopyDataSet with a comment in the argument; a field written after the copy keeps no origin	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E17 CloneCursor of a join: the memtable is that join	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E18 Data :=, CopyData, AppendData, Self.CloneCursor	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E19 two different sources for one target: reported, never picked	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E20 links summary line per source kind	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E21 --json: via of a dataset, totals.crossTable and totals.links	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E22 apply the checked changes: repo check is clean (inputs, FK relations, field rows agree)	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E23 three inputs and four FK relations stored; the offered FORM relation is not	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E24 a second read proposes no input or FK relation again (the stored binding, rule 1)	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E25 gen-handlers: a body with {{MSCLIST.DECIMALS}} is BLOCKED with the reason, no exception	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E26 write-dfm: inserting that field is BLOCKED with the reason, no macro exception	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E27 read-dfm and gen-handlers refuse schema 3 (run repo migrate)	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E28a control: the over-long field insert is blocked or unchecked, so its input is too	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	E28b plain --apply of a plan with an unchecked field insert does not abort on its input	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	D11 MICRONITEV6A: 297 relations; pairs 274 / 1089 / 1653; more than one path 10 / 332 / 1165	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	D12 the original repository is unchanged (size + mtime)	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v156_GCW	E0 repository <*> restored	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	U0 the unit tests build	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	U1 unit tests (<*>), none skipped	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E1a one change per column, the whole editor on one line, unchecked: the form does not load the class yet	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E1b the warning names the class and the unit that registers it	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E1c a row whose column the form lacks: a warning, no change; a row without an editor: nothing	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E1d a dry run writes no byte	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E2a --apply leaves the unchecked editors out	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E2b --select writes the one it names: after DataBinding, class first	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E2c nothing else in the DFM, the unit untouched	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E3a the unit uses cxCurrencyEdit and cxDropDownEdit: both changes are checked, no warning	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E3b --apply writes both: golden bytes of the two columns	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E3c nothing else in the DFM, the unit untouched, a backup of the DFM	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E4a a second plan reads the written file: nothing more to do for the editors	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E4b convert.exe: to binary and back gives the same text	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E5 the form compiles and loads: both columns have their editor class and its properties	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E6a the same class, other properties: old -> new, checked without the unit; the class is in the form now, so the combo box is still unchecked	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E6b --apply replaces the stated lines, nothing else	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E7a the new column shows its editor; a warning names cxLabel	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E7b the block: binding, class, properties	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E7c a second plan has nothing to do for it	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E8a PROPERTIES with a line that is not a Properties line: BLOCKED	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E8b a column of a field the selection removes gets no editor	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E9a the column exists: one unchecked handler per missing event, no column insert	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E9b --apply never writes them	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E9c --select of one handler needs no column: the DFM assigns it, the unit declares and holds it	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E9d the assigned handler is not planned again; the other one still is	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v162_GRIDPROP	P10a caption + width + three editor lines of one column: composed = applied (5 property rows, 32 combinations)	TDLT4e1V162GridpropTest.TT4e1V162GridpropCheck	none	the 15 checks run inside the child test exe; the twin asserts its SUMMARY (pass >= 15, fail=0) and exit code, as the runner
+autotest__run_v162_GRIDPROP	P10b a class change (rows that require each other) next to a Caption row: composed = applied (3 property rows, 8 combinations)	TDLT4e1V162GridpropTest.TT4e1V162GridpropCheck	none	the 15 checks run inside the child test exe; the twin asserts its SUMMARY (pass >= 15, fail=0) and exit code, as the runner
+autotest__run_v162_GRIDPROP	P10c TDBGrid: Title.Caption insert and Width update inside the Columns item: composed = applied (2 property rows, 4 combinations)	TDLT4e1V162GridpropTest.TT4e1V162GridpropCheck	none	the 15 checks run inside the child test exe; the twin asserts its SUMMARY (pass >= 15, fail=0) and exit code, as the runner
+autotest__run_v162_GRIDPROP	P10d banded: Caption, Width, ColIndex, RowIndex, LineCount: composed = applied (5 property rows, 32 combinations)	TDLT4e1V162GridpropTest.TT4e1V162GridpropCheck	none	the 15 checks run inside the child test exe; the twin asserts its SUMMARY (pass >= 15, fail=0) and exit code, as the runner
+autotest__run_v162_GRIDPROP	M1 the plan read: the new column ticked (ruling O1), the property rows unticked, the selection and the texts	TDLT4e1V162GridpropTest.TT4e1V162GridpropCheck	none	the 15 checks run inside the child test exe; the twin asserts its SUMMARY (pass >= 15, fail=0) and exit code, as the runner
+autotest__run_v162_GRIDPROP	M2 ticking the class row ticks the line it requires	TDLT4e1V162GridpropTest.TT4e1V162GridpropCheck	none	the 15 checks run inside the child test exe; the twin asserts its SUMMARY (pass >= 15, fail=0) and exit code, as the runner
+autotest__run_v162_GRIDPROP	M3 unticking the line unticks the class row that requires it	TDLT4e1V162GridpropTest.TT4e1V162GridpropCheck	none	the 15 checks run inside the child test exe; the twin asserts its SUMMARY (pass >= 15, fail=0) and exit code, as the runner
+autotest__run_v162_GRIDPROP	M4 the --select text: the plan line, then the ticked ids	TDLT4e1V162GridpropTest.TT4e1V162GridpropCheck	none	the 15 checks run inside the child test exe; the twin asserts its SUMMARY (pass >= 15, fail=0) and exit code, as the runner
+autotest__run_v162_GRIDPROP	M5 a column page holds its property rows, the "New columns" page the inserts	TDLT4e1V162GridpropTest.TT4e1V162GridpropCheck	none	the 15 checks run inside the child test exe; the twin asserts its SUMMARY (pass >= 15, fail=0) and exit code, as the runner
+autotest__run_v162_GRIDPROP	M6 a blocked row never ticks	TDLT4e1V162GridpropTest.TT4e1V162GridpropCheck	none	the 15 checks run inside the child test exe; the twin asserts its SUMMARY (pass >= 15, fail=0) and exit code, as the runner
+autotest__run_v162_GRIDPROP	M7 an output without a plan is refused	TDLT4e1V162GridpropTest.TT4e1V162GridpropCheck	none	the 15 checks run inside the child test exe; the twin asserts its SUMMARY (pass >= 15, fail=0) and exit code, as the runner
+autotest__run_v162_GRIDPROP	D1 the dialog loads its DFM: three tabs, every change in All changes, a page per column + New columns, Write 1	TDLT4e1V162GridpropTest.TT4e1V162GridpropCheck	none	the 15 checks run inside the child test exe; the twin asserts its SUMMARY (pass >= 15, fail=0) and exit code, as the runner
+autotest__run_v162_GRIDPROP	D2 ticking a row in All changes ticks the model, the column page and the Write count	TDLT4e1V162GridpropTest.TT4e1V162GridpropCheck	none	the 15 checks run inside the child test exe; the twin asserts its SUMMARY (pass >= 15, fail=0) and exit code, as the runner
+autotest__run_v162_GRIDPROP	D3 DFM text: Before is the column as the DFM has it, After shows the new Caption	TDLT4e1V162GridpropTest.TT4e1V162GridpropCheck	none	the 15 checks run inside the child test exe; the twin asserts its SUMMARY (pass >= 15, fail=0) and exit code, as the runner
+autotest__run_v162_GRIDPROP	D4 Untick all on this page: nothing ticked, Write disabled	TDLT4e1V162GridpropTest.TT4e1V162GridpropCheck	none	the 15 checks run inside the child test exe; the twin asserts its SUMMARY (pass >= 15, fail=0) and exit code, as the runner

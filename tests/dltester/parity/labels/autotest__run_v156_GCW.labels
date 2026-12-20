@@ -1,0 +1,28 @@
+# autotest__run_v156_GCW	static+runtime labels; seed log: C:/TEMP/claude/lanes/v171/CONV11/scratch/seed\tests__autotest__run_v156_GCW.ps1.log
+E0 repository <*> restored	static+runtime	5	
+U0 the unit tests build	static+runtime	1	
+U1 unit tests (<*>), none skipped	static+runtime	1	
+E1a one change per column, the whole editor on one line, unchecked: the form does not load the class yet	static+runtime	1	
+E1b the warning names the class and the unit that registers it	static+runtime	1	
+E1c a row whose column the form lacks: a warning, no change; a row without an editor: nothing	static+runtime	1	
+E1d a dry run writes no byte	static+runtime	1	
+E2a --apply leaves the unchecked editors out	static+runtime	1	
+E2b --select writes the one it names: after DataBinding, class first	static+runtime	1	
+E2c nothing else in the DFM, the unit untouched	static+runtime	1	
+E3a the unit uses cxCurrencyEdit and cxDropDownEdit: both changes are checked, no warning	static+runtime	1	
+E3b --apply writes both: golden bytes of the two columns	static+runtime	1	
+E3c nothing else in the DFM, the unit untouched, a backup of the DFM	static+runtime	1	
+E4a a second plan reads the written file: nothing more to do for the editors	static+runtime	1	
+E4b convert.exe: to binary and back gives the same text	static+runtime	1	
+E5 the form compiles and loads: both columns have their editor class and its properties	static+runtime	1	
+E6a the same class, other properties: old -> new, checked without the unit; the class is in the form now, so the combo box is still unchecked	static+runtime	1	
+E6b --apply replaces the stated lines, nothing else	static+runtime	1	
+E7a the new column shows its editor; a warning names cxLabel	static+runtime	1	
+E7b the block: binding, class, properties	static+runtime	1	
+E7c a second plan has nothing to do for it	static+runtime	1	
+E8a PROPERTIES with a line that is not a Properties line: BLOCKED	static+runtime	1	
+E8b a column of a field the selection removes gets no editor	static+runtime	1	
+E9a the column exists: one unchecked handler per missing event, no column insert	static+runtime	1	
+E9b --apply never writes them	static+runtime	1	
+E9c --select of one handler needs no column: the DFM assigns it, the unit declares and holds it	static+runtime	1	
+E9d the assigned handler is not planned again; the other one still is	static+runtime	1	

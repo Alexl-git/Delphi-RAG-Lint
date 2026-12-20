@@ -1,0 +1,16 @@
+# autotest__run_v162_GRIDPROP	static+runtime labels; seed log: C:/TEMP/claude/lanes/v171/CONV11/scratch/seed\tests__autotest__run_v162_GRIDPROP.ps1.log
+P10a caption + width + three editor lines of one column: composed = applied (5 property rows, 32 combinations)	runtime	1	
+P10b a class change (rows that require each other) next to a Caption row: composed = applied (3 property rows, 8 combinations)	runtime	1	
+P10c TDBGrid: Title.Caption insert and Width update inside the Columns item: composed = applied (2 property rows, 4 combinations)	runtime	1	
+P10d banded: Caption, Width, ColIndex, RowIndex, LineCount: composed = applied (5 property rows, 32 combinations)	runtime	1	
+M1 the plan read: the new column ticked (ruling O1), the property rows unticked, the selection and the texts	runtime	1	
+M2 ticking the class row ticks the line it requires	runtime	1	
+M3 unticking the line unticks the class row that requires it	runtime	1	
+M4 the --select text: the plan line, then the ticked ids	runtime	1	
+M5 a column page holds its property rows, the "New columns" page the inserts	runtime	1	
+M6 a blocked row never ticks	runtime	1	
+M7 an output without a plan is refused	runtime	1	
+D1 the dialog loads its DFM: three tabs, every change in All changes, a page per column + New columns, Write 1	runtime	1	
+D2 ticking a row in All changes ticks the model, the column page and the Write count	runtime	1	
+D3 DFM text: Before is the column as the DFM has it, After shows the new Caption	runtime	1	
+D4 Untick all on this page: nothing ticked, Write disabled	runtime	1	

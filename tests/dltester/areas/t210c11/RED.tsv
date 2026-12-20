@@ -1,0 +1,3 @@
+TDLT4e3V155XtableTest.T4e3V155XtableCheck	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	54 of 58 cases failed (the 4 that hold need no engine output: fixture and file checks); the runner under the stub: 51 FAIL lines, exit 1
+TDLT4e3V156GcwTest.T4e3V156GcwCheck	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	29 of 32 cases failed (the runner under the stub passes vacuously: exit 0, 2 checks, its engine-error text is never read: a guard incapable of failing, reported to the controller)
+TDLT4e1V162GridpropTest.TT4e1V162GridpropCheck	a check forced red in the test exe source (Check('RED mutation', False))	failed at 'exit 0 and fail=0' (1 of 5 cases; the runner exits 1 with SUMMARY pass=15 fail=1)
