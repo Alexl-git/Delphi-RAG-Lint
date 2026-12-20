@@ -255,6 +255,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules](rules) | 631 rules, 161 fixable; `rules` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
+| [Lock misuse rules](lock-misuse-rules) | `lint`; `lint-all` |  |
 | [Lock order inversion rule](v156-lock-order-rule) | `lint-all` |  |
 | [member-could-be-private lint rule](v152-atlb-rules) | `lint-all` |  |
 | [Memory and string-pointer lint rules (PChar, raw memory, leaks, byte counts)](memory-string-pointer-rules) | `lint-all` |  |
