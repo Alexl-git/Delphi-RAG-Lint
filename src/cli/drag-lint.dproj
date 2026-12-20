@@ -452,6 +452,7 @@
         <DCCReference Include="..\lint\v210\DRagLint.V210.Ast.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.RootDelete.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.RegexInLoop.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.NotImplemented.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext2.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.ContainerMap.pas"/>

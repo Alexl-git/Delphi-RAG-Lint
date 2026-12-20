@@ -377,6 +377,7 @@
   "noreturn-contract": {"type": "reliability"},
   "not-assigned-interface": {"type": "reliability"},
   "not-comparison-precedence": {"type": "reliability"},
+  "not-implemented-stub": {"type": "maintainability"},
   "not-in-precedence": {"type": "reliability"},
   "null-compare": {"type": "reliability"},
   "object-leak": {"type": "reliability"},

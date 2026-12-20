@@ -1,0 +1,86 @@
+unit uStub;
+
+interface
+
+uses
+  System.SysUtils;
+
+type
+  ENotImplementedYet = class(Exception);
+
+  TStub = class
+  public
+    procedure Save;
+    procedure Load; virtual;
+    function Count: Integer;
+    procedure Seek;
+    procedure Pick(A: Integer);
+    procedure Named;
+    procedure Fmt;
+  end;
+
+  TStubBase<T> = class
+  public
+    procedure Write; virtual;
+    procedure Flush;
+  end;
+
+implementation
+
+procedure TStubBase<T>.Write;
+begin
+  raise ENotImplementedYet.Create('Write'); // QUIET virtual method of a generic class
+end;
+
+procedure TStubBase<T>.Flush;
+begin
+  raise ENotImplementedYet.Create('Flush'); // FIRE method of a generic class
+end;
+
+procedure RaiseNotImplemented;
+begin
+  raise ENotImplementedYet.Create('x'); // QUIET a helper that raises for others
+end;
+
+procedure TStub.Save;
+begin
+  raise Exception.Create('Save is not implemented'); // FIRE message
+end;
+
+procedure TStub.Load;
+begin
+  raise Exception.Create('Not implemented'); // QUIET virtual
+end;
+
+function TStub.Count: Integer;
+begin
+  Result := 0;
+  raise ENotImplementedYet.Create('Count'); // FIRE class name, after a default result
+end;
+
+procedure TStub.Seek;
+begin
+  raise Exception.Create('Seek is not supported'); // QUIET a decision
+end;
+
+procedure TStub.Pick(A: Integer);
+begin
+  case A of
+    1: Save;
+  else
+    raise Exception.Create('Kind not implemented'); // QUIET one branch
+  end;
+end;
+
+procedure TStub.Named;
+begin
+  Save;
+  raise Exception.Create('not implemented'); // QUIET the body does more
+end;
+
+procedure TStub.Fmt;
+begin
+  raise Exception.CreateFmt('%s: not yet implemented', [ClassName]); // FIRE CreateFmt
+end;
+
+end.

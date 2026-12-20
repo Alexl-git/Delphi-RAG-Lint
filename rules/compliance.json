@@ -377,6 +377,7 @@
   "noreturn-contract": {"cwe": ["CWE-561"]},
   "not-assigned-interface": {"cwe": ["CWE-476"], "cert": ["EXP34-C"]},
   "not-comparison-precedence": {"cwe": ["CWE-783"], "misra": ["MISRA-C-2012-R12.1"]},
+  "not-implemented-stub": {},
   "not-in-precedence": {"cwe": ["CWE-783"], "misra": ["MISRA-C-2012-R12.1"]},
   "null-compare": {},
   "object-leak": {"cwe": ["CWE-401"], "cert": ["MEM31-C"], "misra": ["MISRA-C-2012-R22.1"]},
