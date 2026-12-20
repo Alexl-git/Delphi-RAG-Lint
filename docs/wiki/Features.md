@@ -190,6 +190,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Copy All Diagnostics](Copy-All-Diagnostics) | Structure form: Copy All Diagnostics; `lint` |  |
 | [Copy Diagnostics (Current File)](Copy-Diagnostics-Current-File) | About window: Copy Diagnostics (Current File); `lint` |  |
 | [Copy Selected Diagnostics](Copy-Selected-Diagnostics) | Structure form: Copy |  |
+| [Credentials in URLs, logs and errors; SQL macro text](v200-credential-rules) | `lint-all`; `lint` |  |
 | [Crypto and web Sonar rules: weak hash, seeded RNG, short keys, IV, routes](v170-sonar-crypto) | `lint-all`; `lint` |  |
 | [Cycle edge written in an include (lint rule)](cycle-edge-in-include) | `lint-all`; `lint` |  |
 | [Data clump (lint rule)](smell-rules-and-repair-time) | `lint-all` |  |

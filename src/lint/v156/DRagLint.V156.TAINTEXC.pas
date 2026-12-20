@@ -368,7 +368,8 @@ begin
         if (Row.SrcKind <> DF_SRC_EXCEPT) or not Scope.ContainsKey(Row.FileId) then Continue;
         for Entry in FCfg.Sinks do
         begin
-          if not SinkShapeMatches(Entry, Row) then Continue;
+          { v200: a credential in exception text is reported at the raise itself }
+          if SameText(Entry.Rule, TAINT_RULE_CRED) or not SinkShapeMatches(Entry, Row) then Continue;
           if S.Id = 0 then S:= FStore.GetSymbolById(Id);
           AddHit(S, Row, Entry);
         end;
