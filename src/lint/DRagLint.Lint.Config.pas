@@ -38,6 +38,9 @@ const
   /// of a template file (relative to the config file's folder). Absent or empty: file-header
   /// falls back to drag-lint-header.txt found from the unit's folder upwards.</summary>
   STROPT_HEADER = 'header';
+  /// <summary>String option `accepted_time_source`: the time functions the project uses on purpose (a string, or an array of
+  /// strings). Read by local-time-as-instant; "Now" in it accepts stored and sent local times.</summary>
+  STROPT_TIME_SOURCE = 'accepted_time_source';
   /// <summary>Prefix that marks a "disallowed"."names" entry as a form-file property policy
   /// (disallowed-dfm-property). Kept as the fallback of the dedicated key
   /// "disallowed"."dfm_properties" (INBOX-151 #3).</summary>
@@ -1651,7 +1654,7 @@ end;
 procedure TLintConfig.ApplyStringOptions(const AObj: TJSONObject);
 const
   { the top-level keys read as string options; one row per option }
-  STRING_OPTION_KEYS: array[0..0] of string = (STROPT_HEADER);
+  STRING_OPTION_KEYS: array[0..1] of string = (STROPT_HEADER, STROPT_TIME_SOURCE);
 begin
   for var Key: string in STRING_OPTION_KEYS do
   begin
