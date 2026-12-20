@@ -36,15 +36,17 @@ const
   STEP_LINKS = 5;
   AREA_UNITS = 3;
   AREA_CLASSES = 2;
+  AREA_CLASS_LINKS = 1; { with the area itself and its units: STEP_LINKS }
 
 type
-  TTourPlanner = class
+  TTourPlanner = class  // dl:ok high-response@726f -- REVIEWED 2026-12-20 one method for each kind of step over one model; splitting it would only spread the steps
   strict private
     FModel: TExplorerModel;
     FSteps: TArray<TExplorerTourStep>;
     FVisited: TArray<Boolean>;
     FMainForm: Integer;
     function UnitLink(pUnit: Integer; const pText: string = ''): TExplorerTourLink;
+    function AreaLink(pArea: Integer): TExplorerTourLink;
     function UnitFact(pUnit: Integer): string;
     function CallTargets(pUnit: Integer): TArray<Integer>;
     function FormFact(const pForm: TExplorerForm): string;
@@ -124,6 +126,17 @@ begin
     Result:= Result + (if Result <> '' then ', ' else '') + Counted(Interfaces, 'interface');
 end;
 
+{ what a unit without a comment can say about itself; '' without a class that has members }
+function LargestClass(const pUnit: TExplorerUnit): string;
+begin
+  var Members: TArray<Integer>;
+  for var C in pUnit.Classes do
+    Members:= Members + [C.Members];
+  Result:= '';
+  for var P in TopPositions(Members, 1) do
+    Result:= Format(' Largest: %s with %s.', [pUnit.Classes[P].Name, Counted(Members[P], 'member')]);
+end;
+
 function NewStep(const pKind, pTitle, pWhy: string): TExplorerTourStep;
 begin
   Result:= Default(TExplorerTourStep);
@@ -152,6 +165,13 @@ begin
   Result.Index:= pUnit;
 end;
 
+function TTourPlanner.AreaLink(pArea: Integer): TExplorerTourLink;
+begin
+  Result.Text:= FModel.Areas[pArea].Name;
+  Result.Target:= extArea;
+  Result.Index:= pArea;
+end;
+
 function TTourPlanner.UnitFact(pUnit: Integer): string;
 begin
   var Item:= FModel.Units[pUnit];
@@ -159,7 +179,7 @@ begin
   var Types:= TypeCounts([Item]);
   if Types <> '' then
     Result:= Result + ', ' + Types;
-  Result:= Result + '.' + Described(Item.Summary);
+  Result:= Result + '.' + (if Item.Summary.Kind <> eskNone then Described(Item.Summary) else LargestClass(Item));
 end;
 
 { the units that pUnit calls, most calls first }
@@ -233,10 +253,18 @@ begin
       Step.Links:= Step.Links + [UnitLink(U)];
       Step.Facts:= Step.Facts + [UnitFact(U)];
     end;
+    { often the project file calls one unit only: go one call further }
+    if Length(Called) = 1 then
+      for var U in CallTargets(Called[0]) do
+        if U <> Root then
+        begin
+          Step.Links:= Step.Links + [UnitLink(U)];
+          Step.Facts:= Step.Facts + [FModel.Units[Called[0]].Name + ' calls ' + UnitFact(U)];
+        end;
   end;
   FSteps:= FSteps + [Step];
   { an area with nothing but the project file is done with this step }
-  var Area:= FModel.Units[Root].Area;
+  var Area:= FModel.Units[Root].Area;  // dl:ok index-possibly-out-of-range@a528 -- REVIEWED 2026-12-20 an area position of the model: GroupUnits puts every unit in one area and FVisited has one entry for each area
   FVisited[Area]:= Length(FModel.Areas[Area].Units) = 1;
 end;
 
@@ -325,12 +353,13 @@ end;
 { the area left that the visited areas use most; EXPLORER_NONE when nothing leads on }
 function TTourPlanner.NextArea(out pWhy: string): Integer;
 begin
+  pWhy:= '';
   var Entries, Named: TArray<Integer>;
   SetLength(Entries, Length(FModel.Areas));
   SetLength(Named, Length(FModel.Areas));
   for var L in FModel.Links do
   begin
-    var Target:= FModel.Units[L.ToUnit].Area;
+    var Target:= FModel.Units[L.ToUnit].Area;  // dl:ok index-possibly-out-of-range@15f3 -- REVIEWED 2026-12-20 an area position of the model: GroupUnits puts every unit in one area and FVisited has one entry for each area
     if FVisited[Target] then
       Continue;
     if L.FromUnit = FModel.Facts.ProgramUnit then
@@ -364,10 +393,13 @@ begin
         Places:= Places + [C];
         Members:= Members + [FModel.Units[U].Classes[C].Members];
       end;
-  for var P in TopPositions(Members, AREA_CLASSES) do
+  var Top:= TopPositions(Members, AREA_CLASSES);
+  for var T:= 0 to High(Top) do
   begin
+    var P:= Top[T];
     var Item:= FModel.Units[Owners[P]].Classes[Places[P]];
-    pStep.Links:= pStep.Links + [UnitLink(Owners[P], Item.Name)];
+    if T < AREA_CLASS_LINKS then
+      pStep.Links:= pStep.Links + [UnitLink(Owners[P], Item.Name)];
     pStep.Facts:= pStep.Facts + [Format('%s: %s with %s in %s.', [Item.Name, Item.Kind, Counted(Item.Members, 'member'),
       FModel.Units[Owners[P]].Name]) + Described(Item.Summary)];
   end;
@@ -375,13 +407,14 @@ end;
 
 procedure TTourPlanner.AddArea(pArea: Integer; const pWhy: string);
 begin
-  FVisited[pArea]:= True;
+  FVisited[pArea]:= True;  // dl:ok index-possibly-out-of-range@d9e4 -- REVIEWED 2026-12-20 an area position of the model: GroupUnits puts every unit in one area and FVisited has one entry for each area
   var Area:= FModel.Areas[pArea];
   var Step:= NewStep('area', 'Area: ' + Area.Name, pWhy);
-  Step.Facts:= [Format('%s. It uses %s and is used by %d.', [Counted(Length(Area.Units), 'unit'), Counted(UsedAreas(pArea, False), 'other area'),
-    UsedAreas(pArea, True)])];
-  if Area.Rule <> '' then
-    Step.Facts:= Step.Facts + [Area.Rule];
+  Step.Facts:= [Counted(Length(Area.Units), 'unit') + '.'];
+  if Length(FModel.Areas) > 1 then
+    Step.Facts[0]:= Step.Facts[0] + Format(' It uses %s and is used by %d.', [Counted(UsedAreas(pArea, False), 'other area'),
+      UsedAreas(pArea, True)]);
+  Step.Links:= [AreaLink(pArea)]; { its rule stands there }
   var Row:= MapRow(pArea);
   if Row <> '' then
     Step.Facts:= Step.Facts + [Row];
@@ -401,6 +434,8 @@ begin
     Exit;
   var Why: string;
   var Area:= FirstArea(Why);
+  if Length(FModel.Areas) = 1 then
+    Why:= 'The whole project is one area. Its most used units come first.';
   var Count:= 0;
   while (Area <> EXPLORER_NONE) and (Count < AREA_STEPS) do
   begin
@@ -412,6 +447,8 @@ end;
 
 procedure TTourPlanner.AddBase;
 begin
+  if Length(FModel.Areas) = 1 then
+    Exit; { its area step lists the same units }
   var Users: TArray<Integer>;
   for var U in FModel.Units do
     Users:= Users + [U.Users];
@@ -472,11 +509,7 @@ begin
     [Left, Counted(Length(FModel.Areas), 'area')]));
   for var A in TopPositions(Sizes, STEP_LINKS) do
   begin
-    var Link: TExplorerTourLink;
-    Link.Text:= FModel.Areas[A].Name;
-    Link.Target:= extArea;
-    Link.Index:= A;
-    Step.Links:= Step.Links + [Link];
+    Step.Links:= Step.Links + [AreaLink(A)];
     Step.Facts:= Step.Facts + [FModel.Areas[A].Name + ': ' + Counted(Sizes[A], 'unit') + '.'];
   end;
   if Left > STEP_LINKS then

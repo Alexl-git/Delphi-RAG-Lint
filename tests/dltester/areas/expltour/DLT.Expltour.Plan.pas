@@ -147,22 +147,22 @@ const
     '* TMainWindow in MainWindow: 3 wired events. The main window.'#10 +
     '* It calls Book: used by 2 units, 2 classes. Keeps <script>alert(1)</script> orders & more.'#10'> TMainWindow'#10'> Book'#10,
     'area|Area: ui'#10'The walk through the areas begins here, because TMainWindow is in this area.'#10 +
-    '* 2 units. It uses 1 other area and is used by 1.'#10'* Folder ui.'#10'* Row 2 of 3 on the map, counted from the foundation at the bottom.'#10 +
-    '* Login: used by 1 unit, 1 class.'#10'* MainWindow: used by 1 unit, 1 class.'#10 +
+    '* 2 units. It uses 1 other area and is used by 1.'#10'* Row 2 of 3 on the map, counted from the foundation at the bottom.'#10 +
+    '* Login: used by 1 unit, 1 class. Largest: TLogin with 2 members.'#10'* MainWindow: used by 1 unit, 1 class. Largest: TMainWindow with 6 members.'#10 +
     '* TMainWindow: class with 6 members in MainWindow. The main window.'#10'* TLogin: class with 2 members in Login.'#10 +
-    '> Login'#10'> MainWindow'#10'> TMainWindow'#10'> TLogin'#10,
+    '> ui'#10'> Login'#10'> MainWindow'#10'> TMainWindow'#10,
     'area|Area: core'#10'Used 1 time by the areas you have seen; no area left is used more.'#10 +
-    '* 3 units. It uses 0 other areas and is used by 1.'#10'* Folder core.'#10'* Row 1 of 3 on the map, counted from the foundation at the bottom.'#10 +
+    '* 3 units. It uses 0 other areas and is used by 1.'#10'* Row 1 of 3 on the map, counted from the foundation at the bottom.'#10 +
     '* Book: used by 2 units, 2 classes. Keeps <script>alert(1)</script> orders & more.'#10 +
     '* Price: used by 1 unit. Prices, first kept in C:\Work\prices.txt. (header comment)'#10 +
     '* Store: used by 1 unit, 1 class. Reads the tables. (from class TStore)'#10 +
     '* TBook: class with 5 members in Book. One order book.'#10'* TStore: class with 3 members in Store. Reads the tables.'#10 +
-    '> Book'#10'> Price'#10'> Store'#10'> TBook'#10'> TStore'#10,
+    '> core'#10'> Book'#10'> Price'#10'> Store'#10'> TBook'#10,
     'base|What everything rests on'#10'Book is used by 2 of the 5 other units; no unit is used by more.'#10 +
     '* Book: used by 2 units, 2 classes. Keeps <script>alert(1)</script> orders & more.'#10 +
     '* Price: used by 1 unit. Prices, first kept in C:\Work\prices.txt. (header comment)'#10 +
-    '* Store: used by 1 unit, 1 class. Reads the tables. (from class TStore)'#10'* Login: used by 1 unit, 1 class.'#10 +
-    '* MainWindow: used by 1 unit, 1 class.'#10'> Book'#10'> Price'#10'> Store'#10'> Login'#10'> MainWindow'#10,
+    '* Store: used by 1 unit, 1 class. Reads the tables. (from class TStore)'#10'* Login: used by 1 unit, 1 class. Largest: TLogin with 2 members.'#10 +
+    '* MainWindow: used by 1 unit, 1 class. Largest: TMainWindow with 6 members.'#10'> Book'#10'> Price'#10'> Store'#10'> Login'#10'> MainWindow'#10,
     'data|The data'#10'The database table STOCK is read or written by 2 routines; no table by more.'#10'* STOCK: 2 routines.'#10,
     'care|Handle with care'#10'Book.TBook.Add has 7 decision points; no routine has more.'#10 +
     '* Book.TBook.Add: 7 decision points, line 40.'#10'> Book.TBook.Add'#10);
@@ -200,6 +200,13 @@ begin
   Assert.AreEqual('U0_1.pas is the project file: it names 2 of the 4 other units. These are the units it calls.', Start.Why);
   Assert.AreEqual('U2_1', Start.Links[0].Text, 'most calls first');
   Assert.AreEqual('a1 a2', Walk(Model), 'the area with nothing but the project file is no stop');
+  Model:= AreasModel([1, 2, 2]);
+  Model.Facts.ProgramUnit:= 0;
+  Link(Model, 0, 1, 1, 3);
+  Link(Model, 1, 2, 1, 4);
+  Start:= StepOf(Planned(Model), 'start');
+  Assert.AreEqual('U1_1 U2_1', Start.Links[0].Text + ' ' + Start.Links[1].Text, 'one called unit: its own calls follow');
+  Assert.AreEqual('U1_1 calls U2_1: used by 1 unit.', Start.Facts[1]);
 end;
 
 procedure TDLExplorerTourTest.ProjectWithoutComments;
@@ -284,6 +291,13 @@ begin
   Model:= Planned(Model);
   Assert.AreEqual('about area rest', Kinds(Model));
   Assert.AreEqual('a1', Walk(Model), 'no project file: the largest area');
+  Model:= AreasModel([3]);
+  Model.Facts.ProgramUnit:= 0;
+  Link(Model, 0, 0, 1);
+  Model.Links[0].ToUnit:= 1;
+  Model:= Planned(Model);
+  Assert.AreEqual('about start area', Kinds(Model), 'one area: its units are not listed twice');
+  Assert.AreEqual('3 units.', StepOf(Model, 'area').Facts[0]);
 end;
 
 { the first number in the tour that does not count anything in the sample model, '' when there is none }
@@ -380,7 +394,7 @@ begin
     var Page:= Fx.Text('1.html');
     Assert.AreEqual(Page, Fx.Text('2.html'));
     Assert.Contains(Page, 'First the size: 8 units of its own code');
-    Assert.Contains(Page, 'Shop.Types is used by 5 of the 7 other units; no unit is used by more.');
+    Assert.Contains(Page, 'Shop.Types: used by 5 units.');
   finally
     Fx.Free;
   end;
