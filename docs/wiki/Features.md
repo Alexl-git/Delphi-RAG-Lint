@@ -148,11 +148,11 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**631 rules. 161 have an auto-fix. 491 are on by default.** 481 are built-in checks; 150 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**644 rules. 161 have an auto-fix. 499 are on by default.** 491 are built-in checks; 153 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 215 | 48 |
+| bug-patterns | 223 | 48 |
 | complexity | 18 | 3 |
 | concurrency | 2 | - |
 | data-flow | 13 | 3 |
@@ -171,10 +171,10 @@ Rules, autofix, suppression markers and project-wide checks.
 | refactoring | 41 | 19 |
 | resource-lifetime | 25 | 9 |
 | review-markers | 6 | 2 |
-| security | 60 | 2 |
+| security | 65 | 2 |
 | structure | 36 | 17 |
 | ui | 1 | 1 |
-| **Total** | **631** | **161** |
+| **Total** | **644** | **161** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -182,10 +182,12 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Application-level lint rules](application-level-rules) | `lint-all`; `lint`; `lint-all` |  |
 | [Array index possibly out of range lint rule (index-possibly-out-of-range)](index-possibly-out-of-range) | `lint` |  |
 | [Autofix for fixable rules](autofix-wave) | `lint` |  |
+| [Bug-shape rules: comparisons and calculations that cannot mean what they say](bug-shape-rules) | `lint`; `lint-all` |  |
 | [CLI fixes in 1.51.1](v1511-cli-fixes) | `lint-all`; `rules`; `info`; `index`; `find-deadcode` |  |
 | [Complexity counts the if-expression](complexity-if-expression) | `lint-all` |  |
 | [Compliance labels (CWE, CERT, MISRA)](compliance-labels) | `rules`; `lint-all` |  |
 | [Component-authoring lint rules](component-authoring-rules) | `lint`; `lint-all` |  |
+| [Connection and input security rules](v210-connection-and-input-security) | `lint-all`; `lint` |  |
 | [const-string-param-mutated: const string parameter mutated in place](v169-const-string-param-mutated) | `lint` |  |
 | [Copy All Diagnostics](Copy-All-Diagnostics) | Structure form: Copy All Diagnostics; `lint` |  |
 | [Copy Diagnostics (Current File)](Copy-Diagnostics-Current-File) | About window: Copy Diagnostics (Current File); `lint` |  |
@@ -253,7 +255,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 631 rules, 161 fixable; `rules` |  |
+| [Lint rules](rules) | 644 rules, 161 fixable; `rules` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock order inversion rule](v156-lock-order-rule) | `lint-all` |  |
@@ -266,6 +268,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Parameter type too wide (lint rule)](parameter-type-too-wide) | `lint-all` |  |
 | [parameter-type-too-wide ON by default, with an autofix](v152-ptw) | `lint-all`; `lint` |  |
 | [Per-rule time budget in the rule frame (rule-skipped-budget)](rule-time-budget) | `lint`; `lint-all`; `index` |  |
+| [Portable finding fingerprints](finding-fingerprints) | `lint-all` |  |
 | [Read but never assigned (lint rule)](read-never-assigned) | `lint-all` |  |
 | [Rename across every project that compiles a shared unit](Multi-Project-Rename) | `lint`; Structure form: Fix it; Structure form: Fix all in unit |  |
 | [Rescan this unit](Rescan-this-unit) | Structure form: Rescan this unit; `index` |  |

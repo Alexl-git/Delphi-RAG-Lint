@@ -4,7 +4,7 @@
   "group": "linting",
   "owner": "ENGINE",
   "status": "shipped",
-  "since": "1.70.0-alpha",
+  "since": "2.1.0",
   "summary": "db-transport-not-secured, ssh-host-key-not-checked, taint-mail-header (all OFF by default)",
   "intro": "Read this for the security rules of version 2.1: a database connection without encryption or with any server certificate accepted (code and form files), an SSH connection that accepts any host key, and request text in a mail header.",
   "wikiPage": "v210-connection-and-input-security",

@@ -20,5 +20,11 @@
       "example": "drag-lint lint-all --db <db> --rule pchar-address-compare,equals-unrelated-types"
     }
   ],
-  "audience": "both"
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-20",
+    "by": "ENGINE",
+    "build": "1.70.0-alpha",
+    "surfaceHash": "e223167149cb7c42b79d517a02d23de717dc182503f6ab30e238568cc78b7f85"
+  }
 }

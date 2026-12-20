@@ -3864,6 +3864,30 @@
       }
     },
     {
+      "id": "bug-shape-rules",
+      "title": "Bug-shape rules: comparisons and calculations that cannot mean what they say",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.1.0",
+      "summary": "Eight lint rules: PChar address compare, operand applied twice, constant Min/Max, a..y ranges, missing Abs, Equals mistakes",
+      "intro": "Read this when an expression compiles and gives the wrong answer: PChar(A) = PChar(B) compares addresses, Total:= Total + X + Total adds the total twice, Min(Max(V, 5), 3) is always 3, ['a'..'y'] misses z, (A - B) < Eps lacks Abs, and an Equals override is constant, reads its argument unchecked or compares unrelated classes.",
+      "wikiPage": "bug-shape-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint MyUnit.pas --rule operand-applied-twice"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule pchar-address-compare,equals-unrelated-types"
+        }
+      ],
+      "audience": "both"
+    },
+    {
       "id": "v1511-cli-fixes",
       "title": "CLI fixes in 1.51.1",
       "group": "linting",
@@ -3939,8 +3963,8 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.37.0-alpha",
-      "summary": "Rules carry CWE / CERT / MISRA ids; --labels prints them, rules --standard filters by standard, JSON gains a compliance field",
-      "intro": "Read this when you must show which lint rules map to CWE, CERT or MISRA, or restrict a run to one standard. Labelled findings print their ids with --labels, and the cwe, cert, misra and cwe-top25 profiles select the labelled rules.",
+      "summary": "Rules carry CWE / CERT / MISRA ids; --labels prints them, rules --standard filters by standard, JSON gains a compliance field, with the OWASP Top 10 2021 category beside the ids (also a SARIF rule tag)",
+      "intro": "Read this when you must show which lint rules map to CWE, CERT or MISRA, or restrict a run to one standard. Labelled findings print their ids with --labels, and the cwe, cert, misra and cwe-top25 profiles select the labelled rules. The OWASP Top 10 2021 category of each security rule shows as compliance.owasp in rules --json and as an external/owasp tag in SARIF.",
       "wikiPage": "compliance-labels",
       "surfaces": [
         {
@@ -3990,6 +4014,36 @@
         "by": "ENGINE",
         "build": "1.51.0-alpha",
         "surfaceHash": "274839f13d00cd88a96a34c1f16b90d87bc39c6d2c163b291492016dc2ed6a12"
+      }
+    },
+    {
+      "id": "v210-connection-and-input-security",
+      "title": "Connection and input security rules",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.1.0",
+      "summary": "db-transport-not-secured, ssh-host-key-not-checked, taint-mail-header (all OFF by default)",
+      "intro": "Read this for the security rules of version 2.1: a database connection without encryption or with any server certificate accepted (code and form files), an SSH connection that accepts any host key, and request text in a mail header.",
+      "wikiPage": "v210-connection-and-input-security",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --enable db-transport-not-secured,ssh-host-key-not-checked,taint-mail-header"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint DataModule.pas --enable db-transport-not-secured"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "69a7059198282cad08502435b7faca58be3dd4ecf81e23122f8b310ab9c073d9"
       }
     },
     {
@@ -7469,6 +7523,32 @@
         "by": "ENGINE",
         "build": "1.51.1-alpha",
         "surfaceHash": "64ada12f82122fda3d58a94be503c63f416b6084b863cc9b213ca279b3c6c49b"
+      }
+    },
+    {
+      "id": "finding-fingerprints",
+      "title": "Portable finding fingerprints",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.1.0",
+      "summary": "A baseline written in one checkout holds in every other one; SARIF results carry the same value as partialFingerprints; old baselines keep working",
+      "intro": "Read this to commit a lint baseline and share it between developers and the build machine. The fingerprint of a finding hashes the rule, the path relative to the repository or project root, and the line text, so it is equal in every checkout.",
+      "wikiPage": "finding-fingerprints",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --write-baseline <file>"
+        }
+      ],
+      "audience": "both",
+      "related": ["lint-changed-since", "structure-new-only"],
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "68095b8bc65bda2abc7b5723e2cbd084e3d450bb58d336223d7b518f1aafecd9"
       }
     },
     {
@@ -14320,7 +14400,7 @@
         {
           "type": "cli",
           "verb": "import-coverage",
-          "usage": "drag-lint import-coverage --in <report.xml> --db <file.sqlite> [--json] (internal: accepted, not advertised; the EMMA reader is unverified against a real DelphiCodeCoverage report)",
+          "usage": "drag-lint import-coverage --in <report.xml> --db <file.sqlite> [--json] (internal: accepted, not advertised; reads text XML: DelphiCodeCoverage -xml or Cobertura)",
           "flags": [
             {
               "name": "--in",
@@ -14349,9 +14429,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-11-27",
+        "date": "2026-12-20",
         "by": "ENGINE",
-        "build": "1.55.0-alpha",
+        "build": "1.70.0-alpha",
         "surfaceHash": "68edf21445f9755beb7984afb0f306fad03bfbfcf398e4e5e81c536fbc7e927a"
       }
     },
@@ -16547,7 +16627,7 @@
             }
           ],
           "helpOrder": 100,
-          "help": ["  drag-lint project-facts --dproj PATH [--platform win32|win64] [--config Release|Debug] [--db PATH] [--json]   (what the BUILD does: defines ON and what sets each, <Import>s, output paths, packages; flags a post-processor define with no build step imported)", "", "  Output/CI (lint, lint-all, check-ast):", "    --format sarif            emit SARIF 2.1.0 (in addition to text|json)", "    --fail-on <level>         exit nonzero iff a surviving finding is >= error|warning|info|hint (none: always 0).", "                              Without it ANY surviving finding exits 1 (= --fail-on hint); only a clean run exits 0.", "    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then the CWD)", "    --enable id1,id2          re-include disabled / off-by-default rules", "    --profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning; a config profile of the same name wins)", "    --target-compiler <v>     index: the Delphi the PREPROCESSOR describes (VER<N>0, CompilerVersion, RTLVersion; default: --project's ProjectVersion (index --all: each section's own .dproj), then the installed RAD Studio, then 37). lint / lint-all / rules / lsp: the oldest compiler the code must compile on -- 13, 12, 11, 10.4, 10.3, XE7 ..., a CompilerVersion (37, 36 ...) or auto (the .dproj ProjectVersion); modernize findings whose fix needs a newer compiler are not reported; default 37 = Delphi 13 (config key target_compiler, profile-overridable)", "    --baseline <file>         report only findings absent from the baseline", "    --write-baseline <file>   record current findings as the baseline and exit 0", "    --changed-since <rev>     lint-all only: keep the findings on lines changed since a git or hg revision (the working copy on disk", "                              against <rev>; a file the revision does not hold counts whole; a renamed file is a new file). The working", "                              copy is the one holding --project's folder, else the current directory. Refused with exit 2 BEFORE the", "                              scan, never guessed: unknown revision, no .git/.hg, both in one folder, an hg revset naming several", "                              changesets, git/hg not on PATH. Text mode prints one note line with the kept and dropped counts."]
+          "help": ["  drag-lint project-facts --dproj PATH [--platform win32|win64] [--config Release|Debug] [--db PATH] [--json]   (what the BUILD does: defines ON and what sets each, <Import>s, output paths, packages; flags a post-processor define with no build step imported)", "", "  Output/CI (lint, lint-all, check-ast):", "    --format sarif            emit SARIF 2.1.0 (in addition to text|json)", "    --fail-on <level>         exit nonzero iff a surviving finding is >= error|warning|info|hint (none: always 0).", "                              Without it ANY surviving finding exits 1 (= --fail-on hint); only a clean run exits 0.", "    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then the CWD)", "    --enable id1,id2          re-include disabled / off-by-default rules", "    --profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning; a config profile of the same name wins)", "    --target-compiler <v>     index: the Delphi the PREPROCESSOR describes (VER<N>0, CompilerVersion, RTLVersion; default: --project's ProjectVersion (index --all: each section's own .dproj), then the installed RAD Studio, then 37). lint / lint-all / rules / lsp: the oldest compiler the code must compile on -- 13, 12, 11, 10.4, 10.3, XE7 ..., a CompilerVersion (37, 36 ...) or auto (the .dproj ProjectVersion); modernize findings whose fix needs a newer compiler are not reported; default 37 = Delphi 13 (config key target_compiler, profile-overridable)", "    --baseline <file>         report only findings absent from the baseline (one written in another checkout of the project works too)", "    --write-baseline <file>   record current findings as the baseline and exit 0", "    --changed-since <rev>     lint-all only: keep the findings on lines changed since a git or hg revision (the working copy on disk", "                              against <rev>; a file the revision does not hold counts whole; a renamed file is a new file). The working", "                              copy is the one holding --project's folder, else the current directory. Refused with exit 2 BEFORE the", "                              scan, never guessed: unknown revision, no .git/.hg, both in one folder, an hg revset naming several", "                              changesets, git/hg not on PATH. Text mode prints one note line with the kept and dropped counts."]
         }
       ],
       "audience": "both",
@@ -23257,6 +23337,26 @@
         "wikiAnchor": "char-count-as-bytes"
       },
       {
+        "id": "rule.char-range-almost-complete",
+        "title": "char-range-almost-complete",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Character range misses the last of its class: a..y, A..Y, 0..8 (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule char-range-almost-complete"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "char-range-almost-complete"
+      },
+      {
         "id": "rule.char-to-pchar",
         "title": "char-to-pchar",
         "group": "linting",
@@ -24555,6 +24655,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "db-component-on-form"
+      },
+      {
+        "id": "rule.db-transport-not-secured",
+        "title": "db-transport-not-secured",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Database connection without transport protection (CWE-319, CWE-295) -- encryption is switched off or any server certificate is accepted,... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule db-transport-not-secured"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "db-transport-not-secured"
       },
       {
         "id": "rule.dead-store-before-out-arg",
@@ -26437,6 +26557,66 @@
         "wikiAnchor": "enum-read-inside-with"
       },
       {
+        "id": "rule.epsilon-compare-without-abs",
+        "title": "epsilon-compare-without-abs",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A - B < Eps without Abs is also True when A is far below B (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule epsilon-compare-without-abs"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "epsilon-compare-without-abs"
+      },
+      {
+        "id": "rule.equals-constant-result",
+        "title": "equals-constant-result",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Equals override always returns the same answer (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule equals-constant-result"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "equals-constant-result"
+      },
+      {
+        "id": "rule.equals-unrelated-types",
+        "title": "equals-unrelated-types",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Objects of unrelated classes compared (A.Equals(B), A.ClassType = TFoo): never equal (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule equals-unrelated-types"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "equals-unrelated-types"
+      },
+      {
         "id": "rule.equals-without-gethashcode",
         "title": "equals-without-gethashcode",
         "group": "linting",
@@ -26455,6 +26635,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "equals-without-gethashcode"
+      },
+      {
+        "id": "rule.equals-without-nil-check",
+        "title": "equals-without-nil-check",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Equals override reads its argument without a nil or class test (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule equals-without-nil-check"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "equals-without-nil-check"
       },
       {
         "id": "rule.event-call-without-assigned",
@@ -29617,6 +29817,26 @@
         "wikiAnchor": "middle-man"
       },
       {
+        "id": "rule.min-max-constant-result",
+        "title": "min-max-constant-result",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Nested Min / Max with swapped bounds: the result is always the outer bound (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule min-max-constant-result"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "min-max-constant-result"
+      },
+      {
         "id": "rule.misleading-indentation",
         "title": "misleading-indentation",
         "group": "linting",
@@ -30297,6 +30517,26 @@
         "wikiAnchor": "opaque-to-analysis"
       },
       {
+        "id": "rule.operand-applied-twice",
+        "title": "operand-applied-twice",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The updated variable is added to itself again: Total:= Total + X + Total (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule operand-applied-twice"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "operand-applied-twice"
+      },
+      {
         "id": "rule.ota-notifier-not-removed",
         "title": "ota-notifier-not-removed",
         "group": "linting",
@@ -30595,6 +30835,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "path-traversal"
+      },
+      {
+        "id": "rule.pchar-address-compare",
+        "title": "pchar-address-compare",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "PChar(A) = PChar(B) compares addresses, not texts (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule pchar-address-compare"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "pchar-address-compare"
       },
       {
         "id": "rule.pchar-arithmetic",
@@ -32797,6 +33057,26 @@
         "wikiAnchor": "sql-update-delete-without-where"
       },
       {
+        "id": "rule.ssh-host-key-not-checked",
+        "title": "ssh-host-key-not-checked",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "SSH host key accepted without a check (CWE-295) -- any machine that answers is taken for the server; keep StrictHostKeyChecking on with a... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule ssh-host-key-not-checked"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "ssh-host-key-not-checked"
+      },
+      {
         "id": "rule.stat-gated-destructive",
         "title": "stat-gated-destructive",
         "group": "linting",
@@ -33195,6 +33475,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "taint-log"
+      },
+      {
+        "id": "rule.taint-mail-header",
+        "title": "taint-mail-header",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Text from another machine reaches a mail header -- a request field or a response body flows across routines into TIdMessage.Subject / .Or... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule taint-mail-header"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "taint-mail-header"
       },
       {
         "id": "rule.taint-open-redirect",

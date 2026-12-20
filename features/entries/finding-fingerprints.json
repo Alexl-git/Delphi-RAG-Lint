@@ -4,7 +4,7 @@
   "group": "linting",
   "owner": "ENGINE",
   "status": "shipped",
-  "since": "1.70.0-alpha",
+  "since": "2.1.0",
   "summary": "A baseline written in one checkout holds in every other one; SARIF results carry the same value as partialFingerprints; old baselines keep working",
   "intro": "Read this to commit a lint baseline and share it between developers and the build machine. The fingerprint of a finding hashes the rule, the path relative to the repository or project root, and the line text, so it is equal in every checkout.",
   "wikiPage": "finding-fingerprints",
