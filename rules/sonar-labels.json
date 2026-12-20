@@ -192,6 +192,7 @@
   "enum-ordinal-persisted": {"type": "maintainability"},
   "enum-raw-literal": {"type": "reliability"},
   "enum-read-inside-with": {"type": "reliability"},
+  "epsilon-compare-without-abs": {"type": "reliability"},
   "equals-without-gethashcode": {"type": "reliability"},
   "event-call-without-assigned": {"type": "reliability"},
   "except-handler-order": {"type": "reliability"},

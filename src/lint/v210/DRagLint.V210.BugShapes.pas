@@ -40,6 +40,7 @@ uses
   , DRagLint.V210.OperandTwice
   , DRagLint.V210.MinMaxConst
   , DRagLint.V210.CharRange
+  , DRagLint.V210.EpsilonNoAbs
   ;
 
 type
@@ -72,6 +73,7 @@ begin
   Add(RULE_OPERAND_APPLIED_TWICE, CheckOperandTwice, 'The updated variable is added to itself again: Total:= Total + X + Total');
   Add(RULE_MIN_MAX_CONSTANT, CheckMinMaxConst, 'Nested Min / Max with swapped bounds: the result is always the outer bound');
   Add(RULE_CHAR_RANGE_ALMOST, CheckCharRange, 'Character range misses the last of its class: a..y, A..Y, 0..8');
+  Add(RULE_EPSILON_WITHOUT_ABS, CheckEpsilonNoAbs, 'A - B < Eps without Abs is also True when A is far below B');
 end;
 
 class procedure TV210BugShapeRules.Catalog(const ADecls: TList<TV151RuleDecl>);

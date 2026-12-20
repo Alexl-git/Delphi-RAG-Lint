@@ -192,6 +192,7 @@
   "enum-ordinal-persisted": {},
   "enum-raw-literal": {},
   "enum-read-inside-with": {},
+  "epsilon-compare-without-abs": {"cwe": ["CWE-697"], "weak": ["CWE-697"]},
   "equals-without-gethashcode": {"cwe": ["CWE-581"]},
   "event-call-without-assigned": {"cwe": ["CWE-476"]},
   "except-handler-order": {"cwe": ["CWE-561"]},

@@ -11,6 +11,7 @@ uses
   DLT.V210medbug1.OperandTwice,
   DLT.V210medbug1.MinMaxConst,
   DLT.V210medbug1.CharRange,
+  DLT.V210medbug1.EpsilonNoAbs,
   DLT.V210medbug1.Common;
 
 end.
