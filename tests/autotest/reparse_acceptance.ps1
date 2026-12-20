@@ -341,7 +341,7 @@ if ($explFiles.Count -gt 0) {
   elseif (-not $newExtV) { $msg = "explain base says release $($hm.Groups['r'].Value), but the new DB has no readable indexer_fingerprint v=" }
   else {
     $vb = Get-VersionKey $hm.Groups['r'].Value; $vn = Get-VersionKey $newExtV
-    if ($vb -and $vn -and $vb -lt $vn) { $msg = "explain base $([IO.Path]::GetFileName($bf)) was written for release $($hm.Groups['r'].Value), the new DB is $newExtV: its reasons may not be true for this release" }
+    if ($vb -and $vn -and $vb -lt $vn) { $msg = "explain base $([IO.Path]::GetFileName($bf)) was written for release $($hm.Groups['r'].Value), the new DB is ${newExtV}: its reasons may not be true for this release" }
     elseif (-not $vb -or -not $vn) { $msg = "explain base release '$($hm.Groups['r'].Value)' / new DB v '$newExtV' cannot be compared" }
   }
   if ($msg) { if ($StrictExplain) { Bad $msg } else { Say ('  [warn] ' + $msg) } }
