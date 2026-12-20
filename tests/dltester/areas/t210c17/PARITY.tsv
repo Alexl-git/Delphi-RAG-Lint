@@ -1,0 +1,55 @@
+autotest__run_shared_unit_addproject	compile of SharedUnitAddProjectTests.dpr passed	TDLT4e8SharedUnitAddprojectTest.TT4e8SharedUnitAddprojectCheck	exe	check-for-check
+autotest__run_shared_unit_addproject	SharedUnitAddProjectTests.exe exit 0	TDLT4e8SharedUnitAddprojectTest.TT4e8SharedUnitAddprojectCheck	exe	check-for-check
+autotest__run_v152_BK-SCOPEUI	B39 butterfly runs under the progress window	TDLT4e9BkScopeuiTest.TT4e9BkScopeuiCheck	exe	check-for-check
+autotest__run_v152_BK-SCOPEUI	B39 butterfly no longer blocks on an uncancellable thread	TDLT4e9BkScopeuiTest.TT4e9BkScopeuiCheck	exe	check-for-check
+autotest__run_v152_BK-SCOPEUI	B39 stage holds the DB for the run and releases it on done/cancel	TDLT4e9BkScopeuiTest.TT4e9BkScopeuiCheck	exe	check-for-check
+autotest__run_v152_BK-SCOPEUI	B39 finalization frees the open report text windows	TDLT4e9BkScopeuiTest.TT4e9BkScopeuiCheck	exe	check-for-check
+autotest__run_v152_BK-SCOPEUI	B39 report text window is not owned by Application	TDLT4e9BkScopeuiTest.TT4e9BkScopeuiCheck	exe	check-for-check
+autotest__run_v152_BK-SCOPEUI	B31 Search page passes --scope from its scope combo	TDLT4e9BkScopeuiTest.TT4e9BkScopeuiCheck	exe	check-for-check
+autotest__run_v152_BK-SCOPEUI	B31 Location column shows the full path	TDLT4e9BkScopeuiTest.TT4e9BkScopeuiCheck	exe	check-for-check
+autotest__run_v152_BK-SCOPEUI	ScopeUiHarness builds	TDLT4e9BkScopeuiTest.TT4e9BkScopeuiCheck	exe	check-for-check
+autotest__run_v152_BK-SCOPEUI	harness all pass	TDLT4e9BkScopeuiTest.TT4e9BkScopeuiCheck	exe	check-for-check
+autotest__run_sharedcache_private_pin	SharedCachePinTests.dpr compiled and produced its exe	TDLT210c17SharedcachePinTest.T210c17SharedcachePinCheck	exe	check-for-check
+autotest__run_sharedcache_private_pin	SharedCachePinTests.exe exit 0	TDLT210c17SharedcachePinTest.T210c17SharedcachePinCheck	exe	check-for-check
+autotest__run_v152_BK-GATE	B20a REFACTOR_APPLY_STALL_MS is declared and larger than REFACTOR_STALL_MS	TDLT4e9BkGateTest.TT4e9BkGateCheck	exe	check-for-check
+autotest__run_v152_BK-GATE	B20b Rename apply and Extract Method apply pass it	TDLT4e9BkGateTest.TT4e9BkGateCheck	exe	check-for-check
+autotest__run_v152_BK-GATE	S0 setup: the after-build parked	TDLT4e9BkGateTest.TT4e9BkGateCheck	exe	check-for-check
+autotest__run_v152_BK-GATE	S1 shutdown stops it: exit 1 (rolled back), not killed	TDLT4e9BkGateTest.TT4e9BkGateCheck	exe	check-for-check
+autotest__run_v152_BK-GATE	S2 the tree is byte-identical to before	TDLT4e9BkGateTest.TT4e9BkGateCheck	exe	check-for-check
+autotest__run_v152_BK-GATE	M1 gated write: exit 0, the message says ".BCK backup written" and not ".bak"	TDLT4e9BkGateTest.TT4e9BkGateCheck	exe	check-for-check
+autotest__run_v152_BK-GATE	F1 with --db, no project names the unit: exit 2, REFUSED (no-project), nothing written	TDLT4e9BkGateTest.TT4e9BkGateCheck	exe	check-for-check
+autotest__run_v152_BK-GATE	F2 control: --no-compile-gate writes unbuilt (exit 0, parens stripped)	TDLT4e9BkGateTest.TT4e9BkGateCheck	exe	check-for-check
+autotest__run_v152_BK-GATE	F3 control: a loose file with no index is unchanged (exit 0, parens stripped)	TDLT4e9BkGateTest.TT4e9BkGateCheck	exe	check-for-check
+autotest__run_v152_FINCUT	a.1 the plan cuts fp3a -> fp3b (no finalization-order refusal)	TDLT4e9FincutTest.TT4e9FincutCheck	exe	check-for-check
+autotest__run_v152_FINCUT	a.2 the step says the finalization order is unchanged and names the .dpr	TDLT4e9FincutTest.TT4e9FincutCheck	exe	check-for-check
+autotest__run_v152_FINCUT	a.3 JSON: the chosen edge carries final_order with the unchanged line	TDLT4e9FincutTest.TT4e9FincutCheck	exe	check-for-check
+autotest__run_v152_FINCUT	a.4 the untouched copy builds	TDLT4e9FincutTest.TT4e9FincutCheck	exe	check-for-check
+autotest__run_v152_FINCUT	a.5 --fix --apply: exit 0, no refusal (compile gate passed)	TDLT4e9FincutTest.TT4e9FincutCheck	exe	check-for-check
+autotest__run_v152_FINCUT	a.6 the cut is applied and the copy builds (independent msbuild)	TDLT4e9FincutTest.TT4e9FincutCheck	exe	check-for-check
+autotest__run_v152_FINCUT	a.7 the applied program keeps its init and fin order	TDLT4e9FincutTest.TT4e9FincutCheck	exe	check-for-check
+autotest__run_v152_FINCUT	a.8 stdout byte-identical; FP3B's name already empty at FP3A's finalization before and after	TDLT4e9FincutTest.TT4e9FincutCheck	exe	check-for-check
+autotest__run_v152_FINCUT	b.1 the plan cuts fp3a -> fp3b (no finalization-order refusal)	TDLT4e9FincutTest.TT4e9FincutCheck	exe	check-for-check
+autotest__run_v152_FINCUT	b.2 the step says the finalization order is unchanged and names the .dpr	TDLT4e9FincutTest.TT4e9FincutCheck	exe	check-for-check
+autotest__run_v152_FINCUT	b.3 JSON: the chosen edge carries final_order with the unchanged line	TDLT4e9FincutTest.TT4e9FincutCheck	exe	check-for-check
+autotest__run_v152_FINCUT	b.4 the untouched copy builds	TDLT4e9FincutTest.TT4e9FincutCheck	exe	check-for-check
+autotest__run_v152_FINCUT	b.5 --fix --apply: exit 0, no refusal (compile gate passed)	TDLT4e9FincutTest.TT4e9FincutCheck	exe	check-for-check
+autotest__run_v152_FINCUT	b.6 the cut is applied and the copy builds (independent msbuild)	TDLT4e9FincutTest.TT4e9FincutCheck	exe	check-for-check
+autotest__run_v152_FINCUT	b.7 the applied program keeps its init and fin order	TDLT4e9FincutTest.TT4e9FincutCheck	exe	check-for-check
+autotest__run_v152_FINCUT	b.8 stdout byte-identical; FP3B's name already empty at FP3A's finalization before and after	TDLT4e9FincutTest.TT4e9FincutCheck	exe	check-for-check
+autotest__run_v152_FINCUT	c.1 fp3a -> fp3b refused: "after the cut `FP3B` is finalized first"	TDLT4e9FincutTest.TT4e9FincutCheck	exe	check-for-check
+autotest__run_v152_FINCUT	c.2 no unchanged-order line on the refused twin	TDLT4e9FincutTest.TT4e9FincutCheck	exe	check-for-check
+autotest__run_v152_FINCUT	d.1 refused: the order depends on a conditional uses entry (FP3C.pas:N)	TDLT4e9FincutTest.TT4e9FincutCheck	exe	check-for-check
+autotest__run_textedit_sameline	SameLineHarness.dpr builds (Win64 Debug)	TDLT4e8TexteditSamelineTest.TT4e8TexteditSamelineCheck	exe	check-for-check
+autotest__run_textedit_sameline	Same-line edits apply back-to-front (right edit first)	TDLT4e8TexteditSamelineTest.TT4e8TexteditSamelineCheck	exe	check-for-check
+autotest__run_textedit_encoding	T1 edit on UTF-8+BOM keeps the BOM, edits after it, writes UTF-8	TDLT4e8TexteditEncodingTest.TT4e8TexteditEncodingCheck	exe	check-for-check
+autotest__run_textedit_encoding	T2 edit on an LF-only file stays LF	TDLT4e8TexteditEncodingTest.TT4e8TexteditEncodingCheck	exe	check-for-check
+autotest__run_textedit_encoding	T3 CONTROL edit on ANSI+CRLF is byte-identical to the historical output	TDLT4e8TexteditEncodingTest.TT4e8TexteditEncodingCheck	exe	check-for-check
+autotest__run_textedit_encoding	T4 edit on UTF-8 without BOM: no BOM added, U+00EF written as UTF-8, rest intact	TDLT4e8TexteditEncodingTest.TT4e8TexteditEncodingCheck	exe	check-for-check
+autotest__run_textedit_encoding	T5 CONTROL edit on pure ASCII stays ANSI (U+00EF written as one cp1252 byte)	TDLT4e8TexteditEncodingTest.TT4e8TexteditEncodingCheck	exe	check-for-check
+autotest__run_textedit_encoding	T6 CONTROL high bytes that are not valid UTF-8 stay ANSI	TDLT4e8TexteditEncodingTest.TT4e8TexteditEncodingCheck	exe	check-for-check
+autotest__run_textedit_encoding	S1 stamp on UTF-8+BOM: BOM first, header, original text	TDLT4e8TexteditEncodingTest.TT4e8TexteditEncodingCheck	exe	check-for-check
+autotest__run_textedit_encoding	S2 stamp on LF-only: header lines end in LF	TDLT4e8TexteditEncodingTest.TT4e8TexteditEncodingCheck	exe	check-for-check
+autotest__run_textedit_encoding	S3 CONTROL stamp on ANSI+CRLF: header + original bytes	TDLT4e8TexteditEncodingTest.TT4e8TexteditEncodingCheck	exe	check-for-check
+autotest__run_textedit_encoding	S4 stamp on UTF-8 without BOM: header + original bytes, no BOM	TDLT4e8TexteditEncodingTest.TT4e8TexteditEncodingCheck	exe	check-for-check
+autotest__run_textedit_encoding	A1 allow --apply line 1 of UTF-8+BOM: exit 0, BOM kept, only line 1 changed, non-ASCII line intact	TDLT4e8TexteditEncodingTest.TT4e8TexteditEncodingCheck	exe	check-for-check
+autotest__run_textedit_encoding	A2 CONTROL allow --apply on ANSI+CRLF: only the target line changed	TDLT4e8TexteditEncodingTest.TT4e8TexteditEncodingCheck	exe	check-for-check

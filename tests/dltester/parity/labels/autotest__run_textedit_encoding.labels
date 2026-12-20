@@ -1,0 +1,13 @@
+# autotest__run_textedit_encoding	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.1 CONV17 AGREE run
+T1 edit on UTF-8+BOM keeps the BOM, edits after it, writes UTF-8	static+runtime	1	
+T2 edit on an LF-only file stays LF	static+runtime	1	
+T3 CONTROL edit on ANSI+CRLF is byte-identical to the historical output	static+runtime	1	
+T4 edit on UTF-8 without BOM: no BOM added, U+00EF written as UTF-8, rest intact	static+runtime	1	
+T5 CONTROL edit on pure ASCII stays ANSI (U+00EF written as one cp1252 byte)	static+runtime	1	
+T6 CONTROL high bytes that are not valid UTF-8 stay ANSI	static+runtime	1	
+S1 stamp on UTF-8+BOM: BOM first, header, original text	static+runtime	1	
+S2 stamp on LF-only: header lines end in LF	static+runtime	1	
+S3 CONTROL stamp on ANSI+CRLF: header + original bytes	static+runtime	1	
+S4 stamp on UTF-8 without BOM: header + original bytes, no BOM	static+runtime	1	
+A1 allow --apply line 1 of UTF-8+BOM: exit 0, BOM kept, only line 1 changed, non-ASCII line intact	static+runtime	1	
+A2 CONTROL allow --apply on ANSI+CRLF: only the target line changed	static+runtime	1	

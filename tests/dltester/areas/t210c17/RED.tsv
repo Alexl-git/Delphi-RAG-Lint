@@ -1,0 +1,7 @@
+TDLT4e8SharedUnitAddprojectTest.TT4e8SharedUnitAddprojectCheck	src\lint\DRagLint.Lint.SharedUnit.pas with a stray identifier before the final end. (compile broken; mutated copy swapped in for the run, restored after)	failed 2 of 2: compile and exit 0 (runner: exit 2)
+TDLT4e8TexteditEncodingTest.TT4e8TexteditEncodingCheck	engine replaced by stub-engine.exe (prints FATAL, exits 3)	failed 2 of 13 (runner exit 1)
+TDLT4e8TexteditSamelineTest.TT4e8TexteditSamelineCheck	src\refactor\DRagLint.Refactor.TextEdit.pas with a stray identifier before the final end. (compile broken; restored after)	failed 2 of 2 (runner exit 1)
+TDLT4e9BkGateTest.TT4e9BkGateCheck	engine replaced by stub-engine.exe	failed 7 of 9 (runner exit 1)
+TDLT4e9BkScopeuiTest.TT4e9BkScopeuiCheck	src\delphi-plugin\DragLint.Plugin.Editor.pas with ReleaseDb renamed ReleaseDx (restored after)	failed 1 of 9: the B39 stage check (runner exit 1, same check)
+TDLT4e9FincutTest.TT4e9FincutCheck	engine replaced by stub-engine.exe	failed 16 of 19 (runner exit 1)
+TDLT210c17SharedcachePinTest.T210c17SharedcachePinCheck	src\storage\DRagLint.Storage.FileMembership.pas with both SharedCache=False flipped to True (restored after)	failed the exit-0 check (runner: FAIL T1 PIN, exit 1)

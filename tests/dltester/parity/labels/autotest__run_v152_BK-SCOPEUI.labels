@@ -1,0 +1,10 @@
+# autotest__run_v152_BK-SCOPEUI	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.1 CONV17 AGREE run
+B39 butterfly runs under the progress window	static+runtime	1	
+B39 butterfly no longer blocks on an uncancellable thread	static+runtime	1	
+B39 stage holds the DB for the run and releases it on done/cancel	static+runtime	1	
+B39 finalization frees the open report text windows	static+runtime	1	
+B39 report text window is not owned by Application	static+runtime	1	
+B31 Search page passes --scope from its scope combo	static+runtime	1	
+B31 Location column shows the full path	static+runtime	1	
+ScopeUiHarness builds	static+runtime	1	
+harness all pass	static+runtime	1	

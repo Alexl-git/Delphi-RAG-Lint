@@ -1,0 +1,20 @@
+# autotest__run_v152_FINCUT	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.1 CONV17 AGREE run
+a.1 the plan cuts fp3a -> fp3b (no finalization-order refusal)	static+runtime	1	
+a.2 the step says the finalization order is unchanged and names the .dpr	static+runtime	1	
+a.3 JSON: the chosen edge carries final_order with the unchanged line	static+runtime	1	
+a.4 the untouched copy builds	static+runtime	1	
+a.5 --fix --apply: exit 0, no refusal (compile gate passed)	static+runtime	1	
+a.6 the cut is applied and the copy builds (independent msbuild)	static+runtime	1	
+a.7 the applied program keeps its init and fin order	static+runtime	1	
+a.8 stdout byte-identical; FP3B's name already empty at FP3A's finalization before and after	static+runtime	1	
+b.1 the plan cuts fp3a -> fp3b (no finalization-order refusal)	static+runtime	1	
+b.2 the step says the finalization order is unchanged and names the .dpr	static+runtime	1	
+b.3 JSON: the chosen edge carries final_order with the unchanged line	static+runtime	1	
+b.4 the untouched copy builds	static+runtime	1	
+b.5 --fix --apply: exit 0, no refusal (compile gate passed)	static+runtime	1	
+b.6 the cut is applied and the copy builds (independent msbuild)	static+runtime	1	
+b.7 the applied program keeps its init and fin order	static+runtime	1	
+b.8 stdout byte-identical; FP3B's name already empty at FP3A's finalization before and after	static+runtime	1	
+c.1 fp3a -> fp3b refused: "after the cut `FP3B` is finalized first"	static+runtime	1	
+c.2 no unchanged-order line on the refused twin	static+runtime	1	
+d.1 refused: the order depends on a conditional uses entry (FP3C.pas:N)	static+runtime	1	

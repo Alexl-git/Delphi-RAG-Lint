@@ -1,0 +1,3 @@
+# autotest__run_textedit_sameline	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.1 CONV17 AGREE run
+SameLineHarness.dpr builds (Win64 Debug)	static+runtime	1	
+Same-line edits apply back-to-front (right edit first)	static+runtime	1	

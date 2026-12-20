@@ -1589,3 +1589,10 @@ autotest__run_convert_apply_strip_db	c331cf352	PASS	PASS	exe
 autotest__run_coherence	c331cf352	PASS	PASS	exe
 autotest__run_comment_facts_parity	c331cf352	PASS	PASS	exe
 autotest__run_config_build	c331cf352	PASS	PASS	exe
+autotest__run_shared_unit_addproject	c331cf352	PASS	PASS	exe
+autotest__run_textedit_encoding	c331cf352	PASS	PASS	exe
+autotest__run_textedit_sameline	c331cf352	PASS	PASS	exe
+autotest__run_v152_BK-GATE	c331cf352	PASS	PASS	exe
+autotest__run_v152_BK-SCOPEUI	c331cf352	PASS	PASS	exe
+autotest__run_v152_FINCUT	c331cf352	PASS	PASS	exe
+autotest__run_sharedcache_private_pin	c331cf352	PASS	PASS	exe
