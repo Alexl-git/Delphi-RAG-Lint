@@ -1,0 +1,94 @@
+# autotest__run_purity_model	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV16\scratch\logs\tests__autotest__run_purity_model.ps1.log
+empty summary is effect-free	runtime	1	
+empty encodes as ""	runtime	1	
+params sorted and distinct	runtime	1	
+first blocker is the witness	runtime	1	
+a param write is NOT effect-free	runtime	1	
+re-adding changes nothing	runtime	1	
+encode order g,h,s,p,?	runtime	1	
+decode round-trips flags	runtime	1	
+decode round-trips params	runtime	1	
+decode "" is empty	runtime	1	
+decode h,s	runtime	1	
+Exit is an axiom	runtime	1	
+length is an axiom (case-insensitive)	runtime	1	
+Integer cast is an axiom	runtime	1	
+PChar cast is an axiom	runtime	1	
+Inc is NOT an axiom	runtime	1	
+SetLength is NOT an axiom	runtime	1	
+Halt is NOT an axiom	runtime	1	
+Assert is NOT an axiom	runtime	1	
+Format is NOT an axiom	runtime	1	
+SetLength -> p0	runtime	1	
+Inc -> p0	runtime	1	
+Insert -> p1	runtime	1	
+Delete -> p0	runtime	1	
+Val -> p1,p2	runtime	1	
+Str -> p1	runtime	1	
+Move -> p1	runtime	1	
+FillChar -> p0	runtime	1	
+New -> p0	runtime	1	
+GetMem -> p0	runtime	1	
+Dispose -> h	runtime	1	
+FreeMem -> h	runtime	1	
+Include -> p0	runtime	1	
+Exclude -> p0	runtime	1	
+Trim is not built in	runtime	1	
+simple two args	runtime	1	
+nested call, string comma, set comma	runtime	1	
+multi-line list	runtime	1	
+no parenthesis = zero args, lexed	runtime	1	
+brace comment skipped	runtime	1	
+a directive inside the list is UNLEXABLE	runtime	1	
+unbalanced is UNLEXABLE	runtime	1	
+empty parentheses = zero args	runtime	1	
+only the FIRST group after the name	runtime	1	
+doubled quote inside a literal	runtime	1	
+paren-star comment skipped	runtime	1	
+address-of and typecast are single arguments	runtime	1	
+var block seen	runtime	1	
+with seen	runtime	1	
+bare inherited seen	runtime	1	
+no inline var	runtime	1	
+inline var seen	runtime	1	
+with inside comment/string NOT seen	runtime	1	
+inherited inside comment/string NOT seen; explicit inherited Create is not BARE	runtime	1	
+no var block	runtime	1	
+for var is an inline var	runtime	1	
+non-escaping local	runtime	1	
+escaping local is unknown	runtime	1	
+local with a suffix is unknown	runtime	1	
+parameter -> its ordinal	runtime	1	
+member of a parameter is still the parameter	runtime	1	
+field -> self	runtime	1	
+Self -> self	runtime	1	
+member of a field -> self	runtime	1	
+numeric literal	runtime	1	
+string literal	runtime	1	
+unclassified name is unknown	runtime	1	
+address-of is unknown	runtime	1	
+RHS of := escapes	runtime	1	
+LHS of := does not	runtime	1	
+argument position is reported, not an escape	runtime	1	
+address-of escapes	runtime	1	
+address-of inside a call escapes (no := present)	runtime	1	
+an @ on ANOTHER argument does not escape this one	runtime	1	
+condition does not escape	runtime	1	
+receiver position does not escape	runtime	1	
+p0 through a local: caller stays effect-free	runtime	1	
+p0 through a field: s	runtime	1	
+witness names callee, ordinal and field	runtime	1	
+p0 through param #1: p1	runtime	1	
+unlexed arguments: unknown	runtime	1	
+unlexed witness	runtime	1	
+g propagates through a local argument	runtime	1	
+g witness	runtime	1	
+s with Self receiver: s	runtime	1	
+s with a parameter receiver: p0	runtime	1	
+s with a non-escaping local receiver: nothing	runtime	1	
+s with an unknown receiver: ?	runtime	1	
+h and ? propagate	runtime	1	
+two names, modifiers stripped	runtime	1	
+capped list is flagged	runtime	1	
+capped list still yields the shown names	runtime	1	
+empty	runtime	1	

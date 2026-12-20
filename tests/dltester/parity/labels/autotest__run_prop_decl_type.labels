@@ -1,0 +1,11 @@
+# autotest__run_prop_decl_type	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV16\scratch\logs\tests__autotest__run_prop_decl_type.ps1.log
+generic Map = TDictionary<string, Integer>	runtime	1	
+indexed Items = TFoo	runtime	1	
+indexed generic Cells = TArray<string>	runtime	1	
+CONTROL plain Count = Integer	runtime	1	
+re-published Map = TDictionary<string, Integer>	runtime	1	
+re-published Map declared in PdtBase.TPBase	runtime	1	
+CONTROL re-published Count = Integer	runtime	1	
+PREMISE orphan Text unresolved before TPLate is indexed	runtime	1	
+orphan Text = string once TPLate is indexed	runtime	1	
+orphan Text = WideString after the ancestor changed + cache cleared	runtime	1	

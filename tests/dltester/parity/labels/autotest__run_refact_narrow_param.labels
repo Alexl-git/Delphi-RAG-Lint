@@ -1,0 +1,28 @@
+# autotest__run_refact_narrow_param	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV16\scratch\logs\tests__autotest__run_refact_narrow_param.ps1.log
+D1 the plan exits 0	static+runtime	1	
+D2 the document is narrow-param/1	static+runtime	1	
+C1 control: the markers hold every outcome	static+runtime	1	
+D3 every routine gets its marked outcome	static+runtime	1	
+P1 control: the comparer sees a wrong type	static+runtime	1	
+H1 hidden non-virtual: narrows to the class that hides, never past it	static+runtime	1	
+D4 uses are told: TRoot lives in a unit NpUse does not use	static+runtime	1	
+D5 every refusal has a name and a reason	static+runtime	1	
+D6 the plan wrote nothing	static+runtime	1	
+D7 --routine narrows the scope	static+runtime	1	
+D8 the text form names counts and refusals	static+runtime	1	
+S1 no scope exits 2	static+runtime	1	
+S2 --apply without --project exits 2	static+runtime	1	
+S3 --apply --no-compile exits 2	static+runtime	1	
+S4 an unknown routine exits 2	static+runtime	1	
+S5 none of them wrote anything	static+runtime	1	
+A1 --all --apply exits 0, applied	static+runtime	1	
+A2 both headers of a method are retyped	static+runtime	1	
+A3 hidden: TMid in both headers	static+runtime	1	
+A4 a free routine: declaration and body	static+runtime	1	
+A5 the unit of TRoot joined the interface uses	static+runtime	1	
+A6 refused routines keep their type	static+runtime	1	
+A7 a backup and recovery.txt	static+runtime	1	
+A8 CRLF kept	static+runtime	1	
+A9 fixed point: nothing left to narrow after a re-index	static+runtime	1	
+R1 a failed after build exits 1, refusal compile-error, rolled back	static+runtime	1	
+R2 the tree is byte- and time-identical	static+runtime	1	

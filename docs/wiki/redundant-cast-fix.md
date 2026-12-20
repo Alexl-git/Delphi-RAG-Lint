@@ -50,7 +50,7 @@ A plain `lint --fix` no longer touches `redundant-cast`: it says so on stderr an
 ## See also
 
 The compile gate: `DRagLint.Refactor.CompileGate`, shared with [`cycles --fix`](Circular-Uses-Report-cycles-fix-plan). Guard:
-`tests\autotest\run_refact_redundant_cast.ps1`.
+`tests\dltester\areas\t4e8\DLT.T4e8.RefactRedundantCast.pas`.
 
 ## Cancel
 

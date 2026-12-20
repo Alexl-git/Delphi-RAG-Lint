@@ -1,0 +1,6 @@
+# autotest__run_refact_channel_ei_li	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV16\scratch\logs\tests__autotest__run_refact_channel_ei_li.ps1.log
+<*>0 setup: the after-build parked	static+runtime	2	
+<*>1 shutdown stops it: exit 1 (rolled back), not killed	static+runtime	2	
+<*>2 the tree is byte-identical to before	static+runtime	2	
+<*>3 the parked build is gone	static+runtime	2	
+<*>-C POSITIVE CONTROL: the same --apply without shutdown writes (exit 0, tree changed)	static+runtime	2	

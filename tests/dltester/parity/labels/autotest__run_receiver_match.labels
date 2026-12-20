@@ -1,0 +1,8 @@
+# autotest__run_receiver_match	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV16\scratch\logs\tests__autotest__run_receiver_match.ps1.log
+M1 two too-long receivers do not match	runtime	1	
+M2 a too-long receiver does not match a short one	runtime	1	
+M3 a short one does not match a too-long receiver	runtime	1	
+PC1 equal receivers match	runtime	1	
+PC2 receivers match ignoring case	runtime	1	
+PC3 different receivers do not match	runtime	1	
+PC4 two bare names ('') match, as plain equality had it	runtime	1	

@@ -1,0 +1,40 @@
+# autotest__run_plugin_cyclefix_args	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV16\scratch\logs\tests__autotest__run_plugin_cyclefix_args.ps1.log
+CycleFixArgsHarness.dpr builds (Win64)	static+runtime	1	
+harness ran to completion	static+runtime	1	
+A1 Dry run for cycle 2	static+runtime	1	
+A2 Apply = the dry run + --apply	static+runtime	1	
+A3 the menu runs a text dry run (engine-picked SCC), never --apply	static+runtime	1	
+A4 the list query carries --causes (the fix object lives there)	static+runtime	1	
+A5 no platform known: the flag is left out (the engine's win64 default)	static+runtime	1	
+A6 the tab's list, Dry run and Apply and the menu pass the active platform	static+runtime	1	
+A7 the Apply question names the group, its units, the backups and the rollback	static+runtime	1	
+A8 RunFix asks before it saves or queues anything, and only for Apply	static+runtime	1	
+T1 CYCLE_FIX_TIMEOUT_MS is 0 = no limit (owner ruling 2026-10-26; DLTester DLT.T4bs1.CyclefixTimeouts)	static+runtime	1	
+T2 ... and the engine runs IDE jobs without --build-timeout (unbounded builds, Cancel stops them)	static+runtime	1	
+T3 the other Uses & Deps sections keep 180 s (ENGINE_TIMEOUT_MS, on all three off-main-thread runs)	static+runtime	1	
+T4 the tab's Dry run / Apply job runs under CYCLE_FIX_TIMEOUT_MS	static+runtime	1	
+T5 the menu dry run passes CYCLE_FIX_TIMEOUT_MS; other menu reports keep 180 s	static+runtime	1	
+T6 Dry run / Apply go through the JobQueue, not the blocking RunEngine	static+runtime	1	
+T7 a second start is refused while a run is in flight	static+runtime	1	
+T8 both fix buttons follow the in-flight state	static+runtime	1	
+T9 OnDone re-enables first, before any outcome branch (completion, failure, timeout)	static+runtime	1	
+L1 one row per SCC (3 on circular-demo), banner + note tolerated	static+runtime	1	
+L2 rows are numbered 1..n, the --cycle value	static+runtime	1	
+L3 units joined in engine order	static+runtime	1	
+L4 fix.available + part read	static+runtime	1	
+L5 fixable caption	static+runtime	1	
+L6 an unfixable SCC carries fix.reason	static+runtime	1	
+L7 unfixable caption says why	static+runtime	1	
+L8 an empty array -> no rows	static+runtime	1	
+L9 no JSON at all -> no rows, no exception	static+runtime	1	
+O1 dirty baseline: readable, refused, baseline error	static+runtime	1	
+O2 dirty baseline reads "refused: dirty-baseline -- <first dcc line>"	static+runtime	1	
+O3 ... and wrote nothing	static+runtime	1	
+O4 per-cycle refusals: kind + file, verdict, baseline, repairs	static+runtime	1	
+O5 a clean dry run says nothing was written	static+runtime	1	
+O6 ... and leaves nothing to reload	static+runtime	1	
+O7 an apply: verified, files written	static+runtime	1	
+O8 ... and every written[] path is handed to the reload	static+runtime	1	
+O9 no document: unreadable, and NOT reported as nothing written	static+runtime	1	
+O10 another verb's document is not a cycle-fix/1 outcome	static+runtime	1	
+runner: <*>	static	1	SKIP-ARM not printed in the seed run

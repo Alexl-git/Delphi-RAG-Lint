@@ -183,23 +183,11 @@ tests/autotest/run_nodb_error_on_stderr.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_pack_vcruntime_guard.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_pipemod_conformance.ps1	release	default: fast (0.9 s)	0.9
 tests/autotest/run_pipemod_layout_guard.ps1	release	default: fast (3.0 s)	3.0
-tests/autotest/run_plugin_cyclefix_args.ps1	release	default: fast (2.5 s)	2.5
-tests/autotest/run_plugin_cyclefix_summary.ps1	release	default: fast (2.3 s)	2.3
-tests/autotest/run_plugin_dbresolver_shared.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_plugin_help_line.ps1	release	default: fast (3.0 s)	3.0
 tests/autotest/run_pp_profile_in_guard.ps1	release	default: fast (2.7 s)	2.7
-tests/autotest/run_prop_decl_type.ps1	release	default: fast (10.9 s)	10.9
 tests/autotest/run_protocol_verb.ps1	release	default: fast (10.8 s)	10.8
 tests/autotest/run_publish_release_guard.ps1	weekly	rule slow: 60.3 s >= 20 s	60.3
-tests/autotest/run_purity_model.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_q2rules.ps1	weekly	rule slow: 20.6 s >= 20 s	20.6
-tests/autotest/run_receiver_match.ps1	release	default: fast (2.8 s)	2.8
-tests/autotest/run_reconcile_report_inc_and_listed_library.ps1	release	default: fast (2.0 s)	2.0
-tests/autotest/run_refact_channel_ei_li.ps1	weekly	rule slow: 36.7 s >= 20 s	36.7
-tests/autotest/run_refact_extract_interface.ps1	weekly	rule slow: 52.1 s >= 20 s	52.1
-tests/autotest/run_refact_lazy_init.ps1	weekly	rule slow: 55.0 s >= 20 s	55.0
-tests/autotest/run_refact_narrow_param.ps1	release	default: fast (19.7 s)	19.7
-tests/autotest/run_refact_redundant_cast.ps1	weekly	rule slow: 36.5 s >= 20 s	36.5
 tests/autotest/run_rename_form_component.ps1	release	default: fast (11.1 s)	11.1
 tests/autotest/run_reparse_libraries_guard.ps1	weekly	rule slow: 105.9 s >= 20 s	105.9
 tests/autotest/run_repo_cli_import_fb_live.ps1	release	default: fast (2.0 s)	2.0
