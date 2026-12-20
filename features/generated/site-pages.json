@@ -448,7 +448,7 @@
     "version": "1.66.0-alpha"
   },
   "features/field-repository-calc-gen.md": {
-    "hash": "fbe765f2bb12db5ddbdb98f64b9076e6e4e4e0db25a3c3845d07afa1df60b337",
+    "hash": "a972354c62bd965b38a6eaeb5b5ec890efe98f356f59ffc4cf269abcf45a3df6",
     "version": "1.70.0-alpha"
   },
   "features/field-repository-forms.md": {
@@ -460,7 +460,7 @@
     "version": "1.66.0-alpha"
   },
   "features/field-repository.md": {
-    "hash": "6c2bf4ab093707abdc80ac8ffc951772474e90f031edd44c4e450d06fc220e1b",
+    "hash": "fd7fadb2568695fe9abef50c0e68f3fad64f734fdf841e56ec3d13b8c3cc8246",
     "version": "1.70.0-alpha"
   },
   "features/fieldrepo-describe.md": {
@@ -988,12 +988,12 @@
     "version": "1.66.0-alpha"
   },
   "features/repo-read-dfm-ancestor.md": {
-    "hash": "ff072ca26326195713cbad5a7c080e787d53cd10ceb3a037e8f537a229f9f80c",
-    "version": "1.68.3-alpha"
+    "hash": "37b48fa866aa0002183234eed322811b24c3ecb5d4729d25fc622293a2f0253a",
+    "version": "1.70.0-alpha"
   },
   "features/repo-read-dfm.md": {
-    "hash": "11186b56a8bb9523c9682055731f478d34e66638933acfb232ad7d1c52bd7982",
-    "version": "1.68.3-alpha"
+    "hash": "3e99fcd44fc96855317c5c99e569c7c555e36f959a18d32f99f919eb1f2c4470",
+    "version": "1.70.0-alpha"
   },
   "features/repo-read-grid.md": {
     "hash": "78bf64a155046bd0acefc1b88d34a4d85553e5662f71aa720dd22351f96bcdab",
@@ -1008,8 +1008,8 @@
     "version": "1.66.0-alpha"
   },
   "features/repo-write-dfm.md": {
-    "hash": "06926c3b63224c143dbd437c1e72bfee6c7edf427b00b2ca8d7cb82ba8d45150",
-    "version": "1.66.0-alpha"
+    "hash": "4cb6f1da8038a3753f1fc6357220afe396f2792aae7cf489895eabf6ac1662ac",
+    "version": "1.70.0-alpha"
   },
   "features/repo-write-grid.md": {
     "hash": "b9507ef773c6cdfd3cde4d0c5a0b192a8f095ae187116bb475a4db3276f7c5e7",
@@ -1180,7 +1180,7 @@
     "version": "1.68.3-alpha"
   },
   "features/tt1-dataset-homes.md": {
-    "hash": "178ab7ab75fbf35548e1b61c35874920eb8c6995be22d2aa318b16db73ab7db2",
+    "hash": "5b5c8f67cb7d9745f91eef74dc52f306cd873945ceb9e0122bce993f4ca57c7a",
     "version": "1.70.0-alpha"
   },
   "features/type-at-cursor.md": {

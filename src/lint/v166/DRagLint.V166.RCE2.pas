@@ -28,8 +28,8 @@ unit DRagLint.V166.RCE2;
     a persistent field with FieldKind = fkCalculated in the .dfm is read (<Field>.As* / .Value / .IsNull / .Text /
     .DisplayText, or <DS>.FieldByName('<literal>').<same> not followed by :=) before the handler's FIRST assignment to it.
     The dataset clears every calculated field before the handler runs, so the read sees Null. A field the handler never
-    assigns, reads at or after the first assignment (its own right-hand side included), lookup / internal-calc / data
-    fields and non-literal names are not reported. }
+    assigns, reads at or after the first assignment (its own right-hand side included) or after a call of a routine of the
+    unit that assigns the field (1.71), lookup / internal-calc / data fields and non-literal names are not reported. }
 interface
 
 uses
@@ -55,6 +55,18 @@ const
   RULE_CALC_READ_BEFORE_CALC = 'calc-field-read-before-calculated';
 
 type
+  /// <summary>One read of a calculated field before the OnCalcFields handler assigns it.</summary>
+  TRceEarlyCalcRead = record
+    /// <summary>The dataset component.</summary>
+    Dataset: string;
+    /// <summary>The field component.</summary>
+    Component: string;
+    /// <summary>Its FieldName; the component name when the .dfm states none.</summary>
+    FieldName: string;
+    /// <summary>1-based unit line of the read.</summary>
+    Line: Integer;
+  end;
+
   /// <summary>The RC-E rules of the second unit over one parsed unit.</summary>
   /// <remarks>
   /// Stateless; class methods only. Never touches the index.
@@ -85,6 +97,10 @@ type
     /// </remarks>
     class function Check(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode;
       const AWanted: TArray<string>): TArray<TLintFinding>; static;
+    /// <summary>The reads calc-field-read-before-calculated reports, as data (`repo check` calc-order uses them).</summary>
+    /// <param name="AFile">Path of the unit; its text-format .dfm is looked up beside it.</param>
+    /// <returns>The reads by dataset, then field; nil when the unit does not parse or has no text .dfm.</returns>
+    class function EarlyCalcReads(const AFile: string): TArray<TRceEarlyCalcRead>; static;
   end;
 
   /// <summary>Checker entry points of v166 lane RC-E, second unit; every method is called by TV151Dispatch.</summary>
@@ -245,7 +261,8 @@ type
     procedure CheckCalc(const ADfm: TRceDfm);
     procedure CheckCalcRoutine(const ARoutine: TRceRoutine; const ADfm: TRceDfm; ADs: Integer);
     procedure CheckCalcOrder(const ADfm: TRceDfm);
-    procedure CheckCalcOrderRoutine(const ARoutine: TRceRoutine; const ADfm: TRceDfm; ADs: Integer);
+    function CalledWriterAt(const ARoutine: TRceRoutine; const AComponent: string): Integer;
+    function EarlyReadsOf(const ARoutine: TRceRoutine; const ADfm: TRceDfm; ADs: Integer): TArray<TRceEarlyCalcRead>;
     procedure CheckChange(const ADfm: TRceDfm);
     procedure CheckChangeRoutine(const ARoutine: TRceRoutine; const AControl: string);
     function GuardedBefore(const ARoutine: TRceRoutine; AAt: Integer; const AControl, AProp: string): Boolean;
@@ -253,6 +270,7 @@ type
     constructor Create(const AFile, AUnitRaw: string; const ARoutines: TArray<TRceRoutine>);
     destructor Destroy; override;
     function Run(const AWanted: TArray<string>): TArray<TLintFinding>;
+    function EarlyCalcReads(const ADfm: TRceDfm): TArray<TRceEarlyCalcRead>;
   end;
 
 constructor TRce2Run.Create(const AFile, AUnitRaw: string; const ARoutines: TArray<TRceRoutine>);
@@ -511,9 +529,26 @@ begin
   end;
 end;
 
-{ Reports every read of a calculated field of dataset ADs that comes before the routine's first assignment to that field. }
-procedure TRce2Run.CheckCalcOrderRoutine(const ARoutine: TRceRoutine; const ADfm: TRceDfm; ADs: Integer);
+{ Offset of the first place where ARoutine names another routine of the unit that assigns field component AComponent itself
+  (1.71: a handler that calls its helpers before it reads the field); MaxInt = none. One level of calls. }
+function TRce2Run.CalledWriterAt(const ARoutine: TRceRoutine; const AComponent: string): Integer;
 begin
+  Result := MaxInt;
+  for var Q: TRceRoutine in FRoutines do
+  begin
+    if (Q.BodyLine = ARoutine.BodyLine) or
+       not TRegEx.IsMatch(Q.Masked, '(?<!\w)' + TRegEx.Escape(AComponent) + '\s*\.\s*(?:As\w+|Value|Text)\s*:=', RX_OPTS) then Continue;
+    var LName: TMatch := TRegEx.Match(Q.Header, '^\s*(?:class\s+)?(?:procedure|function)\s+(?:\w+\s*\.\s*)*(\w+)', RX_OPTS);
+    if not LName.Success then Continue;
+    var LCall: TMatch := TRegEx.Match(ARoutine.Masked, '\b' + LName.Groups[1].Value + '\b', RX_OPTS);
+    if LCall.Success then Result := Min(Result, LCall.Index);
+  end;
+end;
+
+{ Every read of a calculated field of dataset ADs that comes before the routine's first assignment to that field. }
+function TRce2Run.EarlyReadsOf(const ARoutine: TRceRoutine; const ADfm: TRceDfm; ADs: Integer): TArray<TRceEarlyCalcRead>;
+begin
+  Result := nil;
   var LDs: string := ADfm.Objs[ADs].Name;
   for var I: Integer := 0 to ADfm.Objs.Count - 1 do
   begin
@@ -526,10 +561,15 @@ begin
       var LFirstWrite: Integer := MaxInt;
       for var M: TMatch in TRegEx.Matches(ARoutine.Masked, '(?<![\w.])(?:Self\s*\.\s*)?' + TRegEx.Escape(O.Name) + CALC_ACCESS, RX_OPTS) do
         if RceGroup(M, 1) <> '' then LFirstWrite := Min(LFirstWrite, M.Index) else LReads.Add(M.Index);
+      var LRead: TRceEarlyCalcRead;
+      LRead.Dataset := LDs;
+      LRead.Component := O.Name;
+      LRead.FieldName := O.Name;
       var LFieldName: string;
       if O.Props.TryGetValue('fieldname', LFieldName) then
       begin
         LFieldName := StringReplace(AnsiDequotedStr(LFieldName, ''''), '''''', '''', [rfReplaceAll]);
+        LRead.FieldName := LFieldName;
         var LRx: string := '(?<![\w.])(?:Self\s*\.\s*)?(?:' + TRegEx.Escape(LDs) + '|DataSet)\s*\.\s*FieldByName\s*\(\s*''' +
           TRegEx.Escape(LFieldName) + '''\s*\)' + CALC_ACCESS;
         for var M: TMatch in TRegEx.Matches(ARoutine.Body, LRx, RX_OPTS) do
@@ -537,8 +577,13 @@ begin
             if RceGroup(M, 1) <> '' then LFirstWrite := Min(LFirstWrite, M.Index) else LReads.Add(M.Index);
       end;
       if LFirstWrite = MaxInt then Continue;  // never assigned here: another rule's business, not an order fault
+      if LReads.Count > 0 then LFirstWrite := Min(LFirstWrite, CalledWriterAt(ARoutine, O.Name));
       for var R: Integer in LReads do
-        if R < LFirstWrite then Report(ARoutine, R, RULE_CALC_READ_BEFORE_CALC, Format(MSG_CALC_ORDER, [O.Name, LDs, O.Name]));
+        if R < LFirstWrite then
+        begin
+          LRead.Line := RceLine(ARoutine, R);
+          Result := Result + [LRead];
+        end;
     finally
       LReads.Free;
     end;
@@ -547,11 +592,18 @@ end;
 
 procedure TRce2Run.CheckCalcOrder(const ADfm: TRceDfm);
 begin
+  for var R: TRceEarlyCalcRead in EarlyCalcReads(ADfm) do
+    FOut.Add(RceFinding(FFile, RULE_CALC_READ_BEFORE_CALC, SEV_WARNING, Format(MSG_CALC_ORDER, [R.Component, R.Dataset, R.Component]), R.Line));
+end;
+
+function TRce2Run.EarlyCalcReads(const ADfm: TRceDfm): TArray<TRceEarlyCalcRead>;
+begin
+  Result := nil;
   for var I: Integer := 0 to ADfm.Objs.Count - 1 do
   begin
     var LHandler: string := ADfm.Handler(I, 'oncalcfields');
     if LHandler = '' then Continue;
-    for var R: TRceRoutine in RoutinesOf(LHandler) do CheckCalcOrderRoutine(R, ADfm, I);
+    for var R: TRceRoutine in RoutinesOf(LHandler) do Result := Result + EarlyReadsOf(R, ADfm, I);
   end;
 end;
 
@@ -643,6 +695,25 @@ begin
     Result := LRun.Run(AWanted);
   finally
     LRun.Free;
+  end;
+end;
+
+class function TRce2Checks.EarlyCalcReads(const AFile: string): TArray<TRceEarlyCalcRead>;
+begin
+  Result := nil;
+  var LParsed: TParsedFile := TAstParseCache.Get(AFile);
+  if (LParsed.Tree = nil) or (LParsed.Src = nil) then Exit;
+  var LDfm: TRceDfm := TRceDfm.LoadBeside(AFile);
+  if LDfm = nil then Exit;
+  try
+    var LRun: TRce2Run := TRce2Run.Create(AFile, CmpText(LParsed.Src, LParsed.Tree.RootNode), RceRoutines(LParsed.Src, LParsed.Tree.RootNode));
+    try
+      Result := LRun.EarlyCalcReads(LDfm);
+    finally
+      LRun.Free;
+    end;
+  finally
+    LDfm.Free;
   end;
 end;
 

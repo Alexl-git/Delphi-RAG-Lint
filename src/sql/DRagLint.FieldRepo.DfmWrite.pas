@@ -1222,6 +1222,12 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Mentions(const pText: string): Integer;
+    /// <summary>True when the code of the unit may declare an identifier: as a field, variable, parameter, constant, type,
+    /// routine, property or unit.</summary>
+    /// <param name="pName">The identifier (case-insensitive).</param>
+    /// <returns>False only when every occurrence is a use (or there is none).</returns>
+    /// <remarks>Decided by the neighbouring tokens, so a case label `Name:` counts as a declaration too.</remarks>
+    function MayDeclare(const pName: string): Boolean;
     /// <summary>True when a string literal of the code that REFERS to a field has the name as a word: the name alone, an
     /// entry of a list `A;B` or `A:D`, a part of a filter. A reference is a literal anywhere in the argument list of
     /// FieldByName / FindField / Locate / Lookup (a nested call or a concatenation included), anywhere in the value given
@@ -2820,6 +2826,34 @@ begin
   for VToken in FTokens do
     if SameText(VToken.Text, pText) then
       Inc(Result);
+end;
+
+function TDfmUnitDocument.MayDeclare(const pName: string): Boolean;
+const
+  DECLARING_WORDS: array[0..12] of string = ('procedure', 'function', 'constructor', 'destructor', 'property', 'var', 'const', 'type',
+    'label', 'uses', 'unit', 'threadvar', 'resourcestring');
+var
+  VI, VNext: Integer;
+  VBefore: string;
+begin
+  Result := False;
+  for VI := 1 to High(FTokens) do
+  begin
+    if not SameText(FTokens[VI].Text, pName) then
+      Continue;
+    VBefore := FTokens[VI - 1].Text;
+    if MatchText(VBefore, DECLARING_WORDS) then
+      Exit(True);
+    { `A, Name, B: T` -- the list ends in a colon that is not the one of `:=` }
+    VNext := VI + 1;
+    while (VNext < High(FTokens)) and (FTokens[VNext].Text = ',') do
+      Inc(VNext, 2); // the comma and the next name
+    if (VNext < High(FTokens)) and (FTokens[VNext].Text = ':') and (FTokens[VNext + 1].Text <> '=') then
+      Exit(True);
+    { `Name = 1;` after another constant or type }
+    if (VBefore = ';') and (VI < High(FTokens)) and (FTokens[VI + 1].Text = '=') then
+      Exit(True);
+  end;
 end;
 
 { Raises when other code is on the lines of pStart..pFinish; a comment after it may be. }
