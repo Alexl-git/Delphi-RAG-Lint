@@ -2463,7 +2463,8 @@ type
       function FileStampIsCurrent(const APath: string; AMtimeUnix, ASize: Int64): Boolean;
       /// <summary>Implements ISymbolStore.RecordFileSize.</summary>
       /// <param name="APath">The file, any spelling.</param>
-      /// <param name="ASize">The byte size of the content the row describes; negative sets it NULL (stamp not settled).</param>
+      /// <param name="ASize">The byte size of the content the row describes.</param>
+      /// <param name="ASettled">False: read inside the write time's second; stored as -(ASize + 1).</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: DRagLint.Storage.SQLite.NormalizeStoredPath</para>
@@ -2477,7 +2478,7 @@ type
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      procedure RecordFileSize(const APath: string; ASize: Int64);
+      procedure RecordFileSize(const APath: string; ASize: Int64; ASettled: Boolean = True);
       /// <summary>Starts a bulk load with the string_literals FTS5 sync triggers
       /// dropped, recording the owed rebuild in schema_meta in the same
       /// transaction.</summary>
@@ -13020,6 +13021,7 @@ begin
       R.Path     := Q.Fields[0].AsString;
       R.MTimeUnix:= Q.Fields[1].AsLargeInt;
       R.Size     := if Q.Fields[2].IsNull then 0 else Q.Fields[2].AsLargeInt; { v170 FIXDOC: same-second edits }
+      if R.Size < 0 then R.Size:= -R.Size - 1; { 2.1 STAMPHASH: unsettled stamp, see RecordFileSize }
       L.Add(R);
       Q.Next;
     end;
@@ -13067,17 +13069,14 @@ begin
   end;
 end; // function
 
-procedure TSQLiteSymbolStore.RecordFileSize(const APath: string; ASize: Int64);
+procedure TSQLiteSymbolStore.RecordFileSize(const APath: string; ASize: Int64; ASettled: Boolean);
 begin
   if FReadOnly then Exit;
-  if ASize < 0 then { 2.1 STAMPHASH: unsettled stamp -- the next run hashes the bytes }
-  begin
-    FConn.ExecSQL('UPDATE files SET size = NULL WHERE LOWER(path) = LOWER(?) AND size IS NOT NULL',
-                  [NormalizeStoredPath(APath)]);
-    Exit;
-  end;
+  { 2.1 STAMPHASH: an unsettled size is stored as -(size + 1): never equal to a real size, so
+    FileStampIsCurrent misses and the next run hashes; GetAllFileStamps decodes it for the freshness sweep. }
+  var Stored: Int64:= if ASettled then ASize else -ASize - 1;
   FConn.ExecSQL('UPDATE files SET size = ? WHERE LOWER(path) = LOWER(?) AND (size IS NULL OR size <> ?)',
-                [ASize, NormalizeStoredPath(APath), ASize]);
+                [Stored, NormalizeStoredPath(APath), Stored]);
 end; // procedure
 
 function TSQLiteSymbolStore.FileShaMatches(const APath: string; const ASha: string): Boolean;

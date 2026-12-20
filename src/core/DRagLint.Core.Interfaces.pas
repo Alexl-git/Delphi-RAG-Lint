@@ -417,7 +417,7 @@ type
     /// A rewrite that keeps both the second and the byte count is not seen by
     /// this test alone; since 2.1 the indexer records a size only from a read that
     /// started after the write time's second (git's racy-index rule), so such a
-    /// rewrite always finds the row without a size and is hashed.
+    /// rewrite always finds the row's size unsettled and is hashed.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Lint.IfdefUndefined.CurrentDirectiveRows (DRagLint.Lint.IfdefUndefined.pas)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
@@ -431,12 +431,14 @@ type
     /// <summary>Records the byte size of the content the files row of APath
     /// describes (a no-op when it already says so). Arms FileStampIsCurrent.</summary>
     /// <param name="APath">The file, any spelling.</param>
-    /// <param name="ASize">The byte size of the bytes last hashed for the row; a negative value clears the
-    /// recorded size (NULL), which disarms FileStampIsCurrent for the row until a later call records one.</param>
+    /// <param name="ASize">The byte size of the bytes last hashed for the row (0 or more).</param>
+    /// <param name="ASettled">False when the bytes were read before the second of the file's write time had
+    /// ended. The size is still kept (GetAllFileStamps reports it, so the freshness sweep still sees a
+    /// length change), but FileStampIsCurrent answers False for the row until a settled call records it.</param>
     /// <remarks>
-    /// <para>2.1 STAMPHASH: the indexer passes -1 when it read the file before the second of its write time
-    /// had ended -- a same-length rewrite inside that second keeps both stamp halves, so the next run must
-    /// hash the bytes instead of trusting the stamp.</para>
+    /// <para>2.1 STAMPHASH: a same-length rewrite inside the second of the stored write time keeps both stamp
+    /// halves, so a row read inside that second must not arm the no-read test; the next run hashes the bytes.
+    /// Storage detail: an unsettled size is stored as -(ASize + 1).</para>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
@@ -446,7 +448,7 @@ type
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.Checkpoint"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure RecordFileSize(const APath: string; ASize: Int64);
+    procedure RecordFileSize(const APath: string; ASize: Int64; ASettled: Boolean = True);
     /// <summary>Content-hash skip: True when APath is stored with this sha256, whatever its mtime.</summary>
     /// <param name="APath">The file, as for FileIsUpToDate.</param>
     /// <param name="ASha">sha256 of the file's current raw bytes.</param>

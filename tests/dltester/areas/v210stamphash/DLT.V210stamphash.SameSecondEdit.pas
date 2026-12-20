@@ -27,7 +27,8 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>C1 first index parses both units; C2 the same-second same-length edit is re-parsed (RED before the fix);
     /// C3 the new name is in the index and the old one is gone; C4 positive control: a run with nothing changed parses
-    /// nothing; C5 the settled unit has its size recorded (stamp fast path armed), the unsettled one has none.</summary>
+    /// nothing; C5 the settled unit has its size recorded (stamp fast path armed), the unsettled one is stored unsettled
+    /// (negative, so the fast path cannot match it).</summary>
     /// <param name="pId">Check id.</param>
     [Test]
     [TestCaseProvider('DLTC4Checks')]
@@ -48,7 +49,7 @@ const
   OLD_NAME = 'AlphaOne';
   NEW_NAME = 'BravoTwo';
   SQL_CALM_SIZED = 'SELECT COUNT(*) AS n FROM files WHERE path LIKE ''%uCalm.pas'' AND size > 0';
-  SQL_RACE_UNSIZED = 'SELECT COUNT(*) AS n FROM files WHERE path LIKE ''%uRace.pas'' AND size IS NULL';
+  SQL_RACE_UNSETTLED = 'SELECT COUNT(*) AS n FROM files WHERE path LIKE ''%uRace.pas'' AND size < 0';
 
 function UnitText(const pProc: string): string;
 begin
@@ -89,7 +90,7 @@ begin
     var R3: string:= Fx.Index(Fx.P('src'), Fx.P('s.sqlite')).Out;
     FRec.Add('C4', (TT2f.Attempted(R3) = 0) and (TT2f.UpToDate(R3) = 2), R3);
     var Calm: string:= CountSql(Fx, SQL_CALM_SIZED);
-    var Race: string:= CountSql(Fx, SQL_RACE_UNSIZED);
+    var Race: string:= CountSql(Fx, SQL_RACE_UNSETTLED);
     FRec.Add('C5', C4Rx(Calm, '\[\s*\[\s*1\s*\]\s*\]') and C4Rx(Race, '\[\s*\[\s*1\s*\]\s*\]'), Calm + ' | ' + Race);
   finally
     Fx.Free;
