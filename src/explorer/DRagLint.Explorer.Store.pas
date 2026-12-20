@@ -80,7 +80,7 @@ begin
     for var R in Rows do
     begin
       var Path:= R.S('path');
-      if IsLibraryPath(Path) or ((Members.Count > 0) and not Members.ContainsKey(R.I('fid'))) then
+      if InLibraryFolder(Path) or ((Members.Count > 0) and not Members.ContainsKey(R.I('fid'))) then
         Inc(pModel.LeftOut)
       else
       begin

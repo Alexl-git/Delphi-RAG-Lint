@@ -25,7 +25,7 @@ const
 /// <summary>Whether a path lies under an installed-library or a vendored-source folder.</summary>
 /// <param name="pPath">Full path.</param>
 /// <returns>True for library code, which is never the project's own.</returns>
-function IsLibraryPath(const pPath: string): Boolean;
+function InLibraryFolder(const pPath: string): Boolean;
 
 /// <summary>The longest common folder of some files.</summary>
 /// <param name="pPaths">Full paths; compared without case.</param>
@@ -71,7 +71,7 @@ const
   /// <summary>Cluster name of the root folder itself.</summary>
   ROOT_CLUSTER = '.';
 
-function IsLibraryPath(const pPath: string): Boolean;
+function InLibraryFolder(const pPath: string): Boolean;
 var
   Lower, Marker: string;
 begin
@@ -176,7 +176,7 @@ begin
     for FileId in Paths.Keys do
     begin
       FilePath:= Paths[FileId];
-      if (not IsLibraryPath(FilePath)) and ((not UseMembers) or Members.ContainsKey(FileId)) then
+      if (not InLibraryFolder(FilePath)) and ((not UseMembers) or Members.ContainsKey(FileId)) then
       begin
         Own.Add(FileId, True);
         OwnPaths.Add(FilePath);
