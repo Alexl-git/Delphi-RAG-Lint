@@ -199,3 +199,8 @@ taint-log	tests\dltester\areas\t2m1\DLT.T2m1.Taint1.pas
 taint-format-string	tests\dltester\areas\t4bs6\DLT.T4bs6.Rcg5.pas
 taint-open-redirect	tests\dltester\areas\t4bs6\DLT.T4bs6.Rcg5.pas
 taint-regex-injection	tests\dltester\areas\t4bs6\DLT.T4bs6.Rcg5.pas
+alloc-size-from-data	tests\dltester\areas\v200rulesec2\DLT.V200RuleSec2.Rules.pas
+decompress-without-limit	tests\dltester\areas\v200rulesec2\DLT.V200RuleSec2.Rules.pas
+world-access-dacl	tests\dltester\areas\v200rulesec2\DLT.V200RuleSec2.Rules.pas
+named-pipe-default-security	tests\dltester\areas\v200rulesec2\DLT.V200RuleSec2.Rules.pas
+privileged-action-without-check	tests\dltester\areas\v200rulesec2\DLT.V200RuleSec2.Rules.pas

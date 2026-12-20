@@ -272,6 +272,7 @@ uses
   , DRagLint.V169.RcH2
   , DRagLint.V169.AliasRules
   , DRagLint.V169.Sonar4
+  , DRagLint.V200.RuleSec2
   ;
 
 type
@@ -438,7 +439,9 @@ begin
     // v169 lane READ169-ALIAS (1.69): interface-object-mixing-across-routines (OFF, needs --db; reads the G-57 alias facts).
     Lane('ALIASMIX', TV169AliasRules.Catalog, TV169AliasRules.CheckFile, NoFileCheck, NoBytesCheck, TV169AliasRules.CheckProject),
     // v169 lane SONAR-4 (1.69): secret-in-config-file (SQ-4), sent-not-handled (G-71, lint-all --counterpart-db).
-    Lane('SONAR4',   TV169Sonar4Rules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV169Sonar4Rules.CheckProject)];
+    Lane('SONAR4',   TV169Sonar4Rules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV169Sonar4Rules.CheckProject),
+    // v200 security rules: data-sized allocations, kernel-object access, authorization of privileged actions.
+    Lane('RULESEC2', TV200RuleSec2Rules.Catalog, TV200RuleSec2Rules.CheckFile, NoFileCheck, NoBytesCheck, TV200RuleSec2Rules.CheckProject)];
 end;
 
 procedure BuildDecls;
