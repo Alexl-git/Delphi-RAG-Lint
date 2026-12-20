@@ -6,8 +6,13 @@ uses-clauses, type ancestry, DI bindings, and more).
 
 **This is an internal format.** It is documented here, but it may change between
 versions, so do not read the file directly: use the command line or the MCP tools,
-which are the supported interface. This description helps you to write a query for
-`drag-lint sql` and to understand what an index holds.
+which are the supported interface (README, section Stability). This description helps
+you to write a query for `drag-lint sql` and to understand what an index holds.
+
+**The table-by-table, column-by-column reference (meaning, keys, which pass fills it)
+is [Index-DB-Schema](wiki/Index-DB-Schema.md)**; the field repository file is described
+in [field-repository-schema](wiki/field-repository-schema.md). Both are held against the
+engine by a test. This page is the history and the reading rules.
 
 Current schema version at time of writing: **30** (`SCHEMA_VERSION` in
 `src/storage/DRagLint.Storage.Schema.pas`, verified 2026-12-14 against the
