@@ -71,8 +71,8 @@ type
   [Category('hyg')]
   THygSkipVisibleTests = class
   public
-    /// <summary>run_dltester.ps1 over the hygplant shard (its PlantedLeak skips while DLTESTER_PLANT_LEAK is unset): a [SKIP] line with the
-    /// reason, no [PASS] line for it, `pass=4 fail=0` and `skip=1` in the summary, exit 0. Control: Slow1 (a pass without a text) is a [PASS].</summary>
+    /// <summary>run_dltester.ps1 over the hygplant shard (its PlantedLeak and PlantedCwdLeak skip while DLTESTER_PLANT_LEAK is unset): a [SKIP] line with the
+    /// reason, no [PASS] line for it, `pass=4 fail=0` and `skip=2` in the summary, exit 0. Control: Slow1 (a pass without a text) is a [PASS].</summary>
     [Test] procedure SkippedTestIsNotAPass;
     /// <summary>TDLRunLogger.SkipLine: the prefix, the name with the fixture once, a tab and the one-line reason.</summary>
     [Test] procedure SkipLineFormat;
@@ -312,7 +312,7 @@ begin
   Assert.IsTrue(TRegEx.IsMatch(R.Both, '\[SKIP\] \S*' + PLANT + '  SKIP: plant off'), 'a [SKIP] line with the reason; ' + R.Both);
   Assert.IsFalse(TRegEx.IsMatch(R.Both, '\[PASS\] \S*' + PLANT), 'no [PASS] line for it; ' + R.Both);
   Assert.IsTrue(TRegEx.IsMatch(R.Both, '\[PASS\] \S*THygPlantTests\.Slow1'), 'control: a real pass stays a pass; ' + R.Both);
-  Assert.IsTrue(TRegEx.IsMatch(R.Both, 'tests=5 pass=4 fail=0 seconds=\S+ skip=1'), 'the summary counts it apart; ' + R.Both);
+  Assert.IsTrue(TRegEx.IsMatch(R.Both, 'tests=6 pass=4 fail=0 seconds=\S+ skip=2'), 'the summary counts it apart; ' + R.Both);
 end;
 
 procedure THygSkipVisibleTests.SkipLineFormat;
