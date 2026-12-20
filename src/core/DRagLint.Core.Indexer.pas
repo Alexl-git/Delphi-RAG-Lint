@@ -3297,6 +3297,9 @@ begin
     var IncPaired: TList<Integer>:= TList<Integer>.Create; { 1.69 INC-QNAME: body halves paired }
     DfFieldsByParent:= nil; { taint T1: built lazily by the facts loop, freed below }
     DfCallees:= nil;
+    var Pending: TSymbolFactsPending;
+    var FactsScope: TSymbolFactsScope:= nil;
+    var UiTypes: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
     try
       try
         { 1.68 EXT168-STORE: these three write in the file's transaction, so they sit under the
@@ -3512,6 +3515,7 @@ begin
         { SourceLines was split once, right after SourceText was decoded. }
         Inc(GProfLiterals, ProfNow - TProf);
         TProf:= ProfNow;
+        FactsScope:= TSymbolFactsScope.Create(ParseRes.Symbols, IdxToId);
         for I:= 0 to High(ParseRes.Symbols) do
         begin
           RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE: one big file's facts run ~40 s; stop-now lands per routine }
@@ -3537,7 +3541,8 @@ begin
           Sym.FileId:= Token.FileId;
           Sym.ParentId:= if (Sym.ParentId >= 0) and IdxToId.TryGetValue(Integer(Sym.ParentId), ResolvedParent) then ResolvedParent else -1;
           FactsBody:= SliceBodyLines(SourceLines, Sym.ImplStartLine, Sym.ImplEndLine);
-          Facts:= TSymbolFactsAnalyzer.Analyze(Sym, AFilePath, FactsBody, FStore, FactsAst, ParseRes.Symbols); { EXT-DFMEV: class context for DfmEvent }
+          Facts:= TSymbolFactsAnalyzer.Analyze(Sym, AFilePath, FactsBody, FactsScope, Pending, FactsAst, ParseRes.Symbols); { EXT-DFMEV: class context for DfmEvent }
+          CompleteSymbolFacts(FStore, Token.FileId, Pending, UiTypes, Facts);
           Facts.SymbolId:= NewSymId;
           RaiseIfBatchStandDownTaken; { after the analysis of one routine, which can run seconds on a huge one }
           var TPut: Int64:= ProfNow;
@@ -3741,6 +3746,8 @@ begin
       ResetSymbolFactsFileCaches; { the facts analyses' per-file memos end with the file too }
       IdxToId.Free;
       IncPaired.Free;
+      UiTypes.Free;
+      FactsScope.Free;
       // v(ADP3 T4e): flush the progress stream once per file, so an abnormal
       // termination cannot swallow COMPLETED lines from the tail of this log.
       //
