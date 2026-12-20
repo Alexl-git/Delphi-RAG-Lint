@@ -1,7 +1,7 @@
 unit DLT.T2o1.Fibinv;
 
-/// <summary>Twin of run_v161_FIBINV.ps1 part R: `repo fib-readers` on a real index of tests\fixtures\v161\FIBINV lists exactly the planted FIB$ readers (read, write, pipe, name, message, the DFM TableName) and nothing from the clean / mention units; --all adds the mention; the text summary line; --output writes the file and keeps stdout empty; the verb leaves the index byte-identical in size and mtime; no --db and no --project is exit 2; a missing --db file is exit 1.</summary>
-/// <remarks>PARTIAL: part K of the runner builds and runs tests\fieldrepo\FibReadersTests.dpr with the build bat (dcc64) -- no twin. Part R is twinned check for check (R1a, R1b x5, R1c-R1f, R2-R7). The fixture folder is indexed read-only into a scratch DB. The engine runs in-process (TDLEngine). Category t2o1.</remarks>
+/// <summary>Twin of run_v161_FIBINV.ps1 (part K and part R): `repo fib-readers` on a real index of tests\fixtures\v161\FIBINV lists exactly the planted FIB$ readers (read, write, pipe, name, message, the DFM TableName) and nothing from the clean / mention units; --all adds the mention; the text summary line; --output writes the file and keeps stdout empty; the verb leaves the index byte-identical in size and mtime; no --db and no --project is exit 2; a missing --db file is exit 1.</summary>
+/// <remarks>Part K builds tests\fieldrepo\FibReadersTests.dpr with the build bat (dcc64, through the dcc gate) and runs it (exit 0, fail=0, pass>0). Part R is twinned check for check (R1a, R1b x5, R1c-R1f, R2-R7). The fixture folder is indexed read-only into a scratch DB. The engine runs in-process (TDLEngine). Category t2o1.</remarks>
 
 interface
 
@@ -10,7 +10,7 @@ uses
   DLT.T2c4.Common;
 
 type
-  /// <summary>run_v161_FIBINV.ps1 (part R) twin.</summary>
+  /// <summary>run_v161_FIBINV.ps1 (parts K and R) twin.</summary>
   [TestFixture]
   [Category('t2o1')]
   TDLT2o1FibinvTest = class
@@ -37,7 +37,10 @@ uses
   System.DateUtils,
   System.Generics.Collections,
   DLT.Engine,
-  DLT.Paths;
+  DLT.Paths,
+  DLT.Process,
+  DLT.T4e.Dcc,
+  DLT.T4e2.Common;
 
 const
   SummaryLine = 'readers: 6 (write 1, read 1, pipe 1, name 2, message 1, mention 0)';
@@ -102,10 +105,32 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t2ofibinv');
   try
+    var KBat: string:= TDLPaths.Repo('build\_build_fieldrepo_fibreaders_tests_local.bat');
+    var KBin: string:= Fx.P('FibReadersTests.exe');
+    var KOk: Boolean:= False;
+    var KDetail: string:= 'build script missing: ' + KBat;
+    if TFile.Exists(KBat) then
+    begin
+      var KB: TDLProcResult:= TT4eDcc.RunRepoBat(KBat, [Fx.Work]);
+      if not TT4eDcc.BuildOk(KB.Both, ['BUILD_EXITCODE=0'], '\[dcc\w*\] Error|Error: E\d+') then
+        KDetail:= 'the test runner did not build'
+      else if not TFile.Exists(KBin) then
+        KDetail:= 'test exe not found: ' + KBin
+      else
+      begin
+        var KRun: TDLProcResult:= TT4e2.RunExe(KBin, [], Fx.Work);
+        var KSum: string:= TT4e2.LastLine(KRun.StdOut, '^SUMMARY ');
+        KOk:= (KRun.ExitCode = 0) and (KSum <> '') and TT4e2.Rx(KSum, 'fail=0\b') and not TT4e2.Rx(KSum, 'pass=0\b');
+        KDetail:= KSum;
+      end;
+    end;
+    FRec.Add('K unit tests', KOk, KDetail);
     var Db: string:= Fx.P('fibinv-fixture.sqlite');
     var Ix: TDLRunResult:= TDLEngine.Run(['index', TDLPaths.Repo('tests\fixtures\v161\FIBINV'), '--db', Db], Fx.Work);
     var Fix: Boolean:= (Ix.ExitCode = 0) and TFile.Exists(Db);
     FRec.Add('the fixture indexes', Fix, 'exit=' + IntToStr(Ix.ExitCode));
+    if not Fix then
+      Exit;  // the runner stops at a fixture that did not index (FAIL, exit 1): the later checks are not reached
     var SizeBefore: Int64:= TFile.GetSize(Db);
     var TimeBefore: TDateTime:= TFile.GetLastWriteTimeUtc(Db);
 
@@ -180,7 +205,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('O1FibinvCheck', ['the fixture indexes', 'R1a exit 0 + JSON', 'R1b TReaderA.LoadSql is read', 'R1b TReaderA.SaveSql is write', 'R1b PipeSpec is pipe',
+  TC4Registry.Add('O1FibinvCheck', ['K unit tests', 'the fixture indexes', 'R1a exit 0 + JSON', 'R1b TReaderA.LoadSql is read', 'R1b TReaderA.SaveSql is write', 'R1b PipeSpec is pipe',
     'R1b GeneratorSql is name', 'R1b FailNoRow is message', 'R1c DFM TableName is a name reader', 'R1d nothing from uFbClean / uFbMention', 'R1e exactly 6 readers, not capped',
     'R1f tables of the write reader', 'R2 --all adds the mention', 'R3 text summary', 'R4 --output writes the file', 'R5 index unchanged (size + mtime)',
     'R6 no --db / --project -> exit 2', 'R7 missing --db file -> exit 1']);

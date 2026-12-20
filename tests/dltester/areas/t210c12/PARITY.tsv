@@ -43,3 +43,20 @@ autotest__run_v156_GCS	the test exe exists	TDLT4e1V156GcsTest.TT4e1V156GcsCheck	
 autotest__run_v156_GCS	no unexpected SKIP line	TDLT4e1V156GcsTest.TT4e1V156GcsCheck	exe	check-for-check
 autotest__run_v156_GCS	a summary line (the runner did not crash)	TDLT4e1V156GcsTest.TT4e1V156GcsCheck	exe	check-for-check
 autotest__run_v156_GCS	exit 0 and fail=0	TDLT4e1V156GcsTest.TT4e1V156GcsCheck	exe	check-for-check
+autotest__run_v161_FIBINV	K unit tests	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R1a exit 0 + JSON	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R1b TReaderA.LoadSql is read	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R1b TReaderA.SaveSql is write	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R1b PipeSpec is pipe	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R1b GeneratorSql is name	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R1b FailNoRow is message	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R1c DFM TableName is a name reader	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R1d nothing from uFbClean / uFbMention	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R1e exactly 6 readers, not capped	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R1f tables of the write reader	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R2 --all adds the mention	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R3 text summary	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R4 --output writes the file	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R5 index unchanged (size + mtime)	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R6 no --db / --project -> exit 2	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R7 missing --db file -> exit 1	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
