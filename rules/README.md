@@ -38,7 +38,7 @@ Id formats (checked by `tests\autotest\run_compliance_labels_guard.ps1` and by t
 
 ## Sonar-style labels (1.69)
 
-`rules\sonar-labels.json` gives every rule a Sonar-style label, one line per rule, sorted by id: `{"type": "security", "owasp": ["A03:2021"]}`. `type` is security (rule category security), reliability (a bug-prone category, or any rule with a CWE label) or maintainability (the rest). `owasp` is required for a security rule and lists OWASP Top 10 2021 categories (A01:2021 .. A10:2021) derived from the rule's CWE. Like compliance.json it is label data, not a rule sidecar (no `id` key, so the catalog skips it). Every rule must have an entry; guard: DLTester category v169sonar2. Data only in 1.69: `rules --json` does not print it yet.
+`rules\sonar-labels.json` gives every rule a Sonar-style label, one line per rule, sorted by id: `{"type": "security", "owasp": ["A03:2021"]}`. `type` is security (rule category security), reliability (a bug-prone category, or any rule with a CWE label) or maintainability (the rest). `owasp` is required for a security rule and lists OWASP Top 10 2021 categories (A01:2021 .. A10:2021) derived from the rule's CWE. Like compliance.json it is label data, not a rule sidecar (no `id` key, so the catalog skips it). Every rule must have an entry; guard: DLTester category v169sonar2. `rules --json` prints the OWASP categories as `compliance.owasp` and the SARIF rule tags carry `external/owasp/<id>` (see `docs\wiki\compliance-labels.md`); guard: DLTester category v172owasp.
 
 ## Rule files
 
