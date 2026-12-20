@@ -280,7 +280,7 @@ begin
         var LNext: TThreadPart:= Default(TThreadPart);
         LNext.Scope:= LDef;
         RoutineKey(LDef, LNext.ClassKey);
-        LNext.Path:= LPart.Path + PATH_SEP + ThrbLeaf(CallName(N));
+        LNext.Path:= LPart.Path + PATH_SEP + ThrbLeaf(Trim(FFile.Text(LDef.ChildByField(F_HEADER).ChildByField(F_NAME))));
         LNext.Depth:= LPart.Depth + 1;
         LNext.Locked:= LPart.Locked;
         LParts.Add(LNext);
@@ -330,7 +330,7 @@ begin
   Result:= False;
   if ATypeLeaf = '' then Exit;
   for var S: string in AAncestors do
-    if FReader.Descends(ATypeLeaf, S) = tdYes then Exit(True);
+    if SameText(ATypeLeaf, S) or (FReader.Descends(ATypeLeaf, S) = tdYes) then Exit(True);
 end;
 
 function TThreadCode.IsOfType(const ANode: TTSNode; const AAncestors: array of string): Boolean;

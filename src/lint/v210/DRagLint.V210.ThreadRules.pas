@@ -8,6 +8,10 @@ unit DRagLint.V210.ThreadRules;
     CoInitialize / CoInitializeEx / OleInitialize. An initialising call in the thread's constructor does not count: it runs on
     the creating thread. Silent when the body names a routine or class of the project that initialises COM, when the project sets
     InitializeCOM of a task pool (tasks), or chooses its own DOM vendor (XML).
+  shared-database-component-in-thread (CWE-362): a thread body uses a connection or dataset (TCustomConnection, TDataSet) of a
+    data module or form that is reached through a unit-level variable, `DM.Conn`. FireDAC and the other VCL data layers allow
+    one thread at a time per connection, its datasets included. Silent under a lock, for a module the body creates itself, for
+    settings a thread reads to open its own connection (Params, ConnectionDefName, ..) and for `Assigned` / `= nil` tests.
 
   Called only by DRagLint.V151.Dispatch (the ONE provider mechanism). }
 
@@ -24,6 +28,8 @@ const
   RULE_EXECUTE_DIRECT = 'thread-execute-called-directly';
   /// <summary>Rule id: a COM object created on a worker thread that never initialised COM.</summary>
   RULE_COM_INIT = 'com-in-thread-without-coinitialize';
+  /// <summary>Rule id: a connection or dataset of a global data module used on a worker thread.</summary>
+  RULE_SHARED_DB = 'shared-database-component-in-thread';
 
 type
   /// <summary>Checker entry points of the 2.1 thread rules; called by TV151Dispatch.</summary>
@@ -88,11 +94,29 @@ const
     'cocreateinstanceex', 'cogetclassobject');
   XML_CALLS: array[0..2] of string = ('loadxmldocument', 'loadxmldata', 'newxmldocument');
   XML_CLASS = 'txmldocument';
-  ADO_CLASSES: array[0..2] of string = ('tadoconnection', 'tadocommand', 'tcustomadodataset');
+  ADO_CLASSES: array[0..6] of string = ('tadoconnection', 'tadocommand', 'tcustomadodataset', 'tadoquery', 'tadodataset',
+    'tadotable', 'tadostoredproc');
   DOM_VENDOR: array[0..1] of string = ('defaultdomvendor', 'domvendor');
   NAME_INIT_COM_POOL = 'initializecom';
   COCLASS_PREFIX = 'co';
   COCLASS_REMOTE = 'CreateRemote';  { only a type library import gives a class this method }
+
+  N_ASSIGN = 'assignment';
+  N_BINARY = 'exprBinary';
+  N_ARGS = 'exprArgs';
+  NAME_ASSIGNED = 'assigned';
+  { the two ancestors, then the usual components by name: their ancestry is known only with a library index }
+  DB_CLASSES: array[0..14] of string = ('tcustomconnection', 'tdataset', 'tfdcustomcommand', 'tfdconnection', 'tfdquery',
+    'tfdtable', 'tfdstoredproc', 'tfdcommand', 'tfdmemtable', 'tadoconnection', 'tadoquery', 'tadodataset', 'tsqlconnection',
+    'tsqlquery', 'tclientdataset');
+  MODULE_CLASSES: array[0..2] of string = ('tdatamodule', 'tcustomform', 'tcustomframe');
+  { what a thread reads to set up its own connection, and plain state }
+  DB_READ_ONLY: array[0..9] of string = ('params', 'connectiondefname', 'drivername', 'connectionstring', 'connectionname',
+    'name', 'tag', 'classname', 'connected', 'active');
+
+  MSG_SHARED_DB = '%s belongs to the global module %s and is used on a worker thread (%s): a connection and its datasets can ' +
+    'serve one thread at a time, so this races with the main thread and every other thread (CWE-362). Give the thread its own ' +
+    'connection and query (FireDAC: ConnectionDefName of a pooled definition)';
 
   MSG_COM = '%s creates a COM object on a worker thread (%s), and nothing on the way there calls CoInitialize: COM is ' +
     'initialised per thread, so the call fails with "CoInitialize has not been called" (CWE-665). Call CoInitializeEx at the ' +
@@ -116,6 +140,9 @@ type
     function InitOwners: TStringList;
     function IsCoClass(const AName: string): Boolean;
     function CreatesCom(const ANode: TTSNode; out AWhat: string): Boolean;
+    function IsGlobalModule(const ANode: TTSNode; const APart: TThreadPart): Boolean;
+    function CreatedIn(const ABody: TThreadBody; const AName: string): Boolean;
+    function IsHarmlessUse(const ANode: TTSNode): Boolean;
     function InitialisesCom(const ABody: TThreadBody): Boolean;
     procedure Emit(const ARule: string; const ANode: TTSNode; const AMessage: string);
   public
@@ -123,6 +150,7 @@ type
     destructor Destroy; override;
     procedure ExecuteDirect;
     procedure ComWithoutInit;
+    procedure SharedDatabase;
     function Findings: TArray<TLintFinding>;
   end;
 
@@ -250,7 +278,7 @@ begin
   Result:= False;
   if LLeaf = '' then Exit;
   var LReceiver: string:= ThrbLeaf(ThrbReceiver(LName));
-  AWhat:= if LReceiver = '' then LLeaf else LReceiver + '.' + LLeaf;
+  AWhat:= Trim(FCode.Source.Text(if ANode.NodeType = N_CALL then ANode.ChildByField(F_ENTITY) else ANode));
   if LLeaf = NAME_CREATE then
     Result:= (LReceiver <> '') and not FCode.IsLocalAt(ANode, LReceiver) and (FCode.Descends(LReceiver, ADO_CLASSES)
       or ((LReceiver = XML_CLASS) and not (NamedInProject(DOM_VENDOR[0]) or NamedInProject(DOM_VENDOR[1]))) or IsCoClass(LReceiver))
@@ -312,6 +340,67 @@ begin
   end;
 end;
 
+{ True when ANode is the bare name of a unit-level variable that holds a data module, form or frame. }
+function TThreadChecks.IsGlobalModule(const ANode: TTSNode; const APart: TThreadPart): Boolean;
+begin
+  Result:= False;
+  if ANode.IsNull or (ANode.NodeType <> N_IDENT) then Exit;
+  var LName: string:= FCode.Source.Canon(ANode);
+  Result:= not FCode.IsLocalAt(ANode, LName) and not FCode.Source.IsFieldOf(APart.ClassKey, LName)
+    and FCode.IsOfType(ANode, MODULE_CLASSES) and (FStore.FindSymbolsByNameOfKinds(LName, [skVarDecl]) <> nil);
+end;
+
+{ True when the body itself assigns AName: the module is the thread's own. }
+function TThreadChecks.CreatedIn(const ABody: TThreadBody; const AName: string): Boolean;
+begin
+  Result:= False;
+  for var P: TThreadPart in ABody.Parts do
+    for var N: TTSNode in FCode.NodesOf(P.Scope) do
+      if (N.NodeType = N_ASSIGN) and (FCode.Source.Canon(N.ChildByField(F_LHS)) = AName) then Exit(True);
+end;
+
+{ True for a use that does not work with the connection: a read of a setting, an Assigned test, a comparison. }
+function TThreadChecks.IsHarmlessUse(const ANode: TTSNode): Boolean;
+begin
+  Result:= False;
+  var LParent: TTSNode:= ANode.Parent;
+  if LParent.IsNull then Exit;
+  if LParent.NodeType = N_BINARY then Exit(True);
+  if LParent.NodeType = N_ARGS then Exit(FCode.CallName(LParent.Parent) = NAME_ASSIGNED);
+  if LParent.NodeType <> N_DOT then Exit;
+  if not ThcInList(FCode.Source.Canon(LParent.ChildByField(F_RHS)), DB_READ_ONLY) then Exit;
+  var LUp: TTSNode:= LParent.Parent;
+  { DM.Conn.Connected := True is a use; DM.Conn.Params.Assign(..) cannot be told from a read and stays silent }
+  Result:= LUp.IsNull or (LUp.NodeType <> N_ASSIGN) or not ThrbSameNode(LUp.ChildByField(F_LHS), LParent);
+end;
+
+procedure TThreadChecks.SharedDatabase;
+begin
+  if not FCode.Ready then Exit;
+  var LReported: TStringList:= TStringList.Create(dupIgnore, True, False);
+  try
+    for var B: TThreadBody in FCode.Bodies do
+      for var P: TThreadPart in B.Parts do
+      begin
+        if P.Locked then Continue;
+        for var N: TTSNode in FCode.NodesOf(P.Scope) do
+        begin
+          if N.NodeType <> N_DOT then Continue;
+          var LRoot: TTSNode:= N.ChildByField(F_LHS);
+          if not IsGlobalModule(LRoot, P) or not FCode.IsOfType(N, DB_CLASSES) or IsHarmlessUse(N)
+            or CreatedIn(B, FCode.Source.Canon(LRoot)) then Continue;
+          { once per component and routine }
+          var LKey: string:= Format('%d %s', [P.Scope.StartByte, FCode.Source.Canon(N)]);
+          if LReported.IndexOf(LKey) >= 0 then Continue;
+          LReported.Add(LKey);
+          Emit(RULE_SHARED_DB, N, Format(MSG_SHARED_DB, [FCode.Source.Text(N), FCode.Source.Text(LRoot), P.Path]));
+        end;
+      end;
+  finally
+    LReported.Free;
+  end;
+end;
+
 { TV210ThreadRules }
 
 class procedure TV210ThreadRules.Catalog(const ADecls: TList<TV151RuleDecl>);
@@ -323,6 +412,10 @@ begin
     'an anonymous thread, a task, or a routine of the same unit it calls) creates a COM object -- CreateOleObject, ' +
     'CreateComObject, CoCreateInstance, CoXxx.Create, an ADO component, the default XML document -- and nothing it reaches ' +
     'calls CoInitialize: COM is initialised per thread (CWE-665). Needs --db', True));
+  ADecls.Add(V151Rule(RULE_SHARED_DB, CATEGORY, SEVERITY, 'Code that runs on a worker thread uses a connection or dataset ' +
+    '(TCustomConnection, TDataSet descendant) of a data module or form reached through a unit-level variable, with no lock: ' +
+    'a connection and its datasets serve one thread at a time (CWE-362). Reading Params or ConnectionDefName to open an own ' +
+    'connection is not reported. Needs --db', True));
 end;
 
 class function TV210ThreadRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
@@ -346,11 +439,13 @@ begin
   var LDirect: Boolean:= Enabled(RULE_EXECUTE_DIRECT, ['.' + NAME_EXECUTE]);
   var LCom: Boolean:= Enabled(RULE_COM_INIT, ['createoleobject', 'getactiveoleobject', 'createcomobject', 'cocreateinstance', 'cogetclassobject',
     'tado', 'xmldocument', 'loadxmldata', 'remote', ' co', '=co', '(co']);
-  if not (LDirect or LCom) then Exit;
+  var LShared: Boolean:= Enabled(RULE_SHARED_DB, ['tthread', 'ttask', 'tparallel', NAME_EXECUTE]);
+  if not (LDirect or LCom or LShared) then Exit;
   var LChecks: TThreadChecks:= TThreadChecks.Create(ACtx);
   try
     if LDirect then LChecks.ExecuteDirect;
     if LCom then LChecks.ComWithoutInit;
+    if LShared then LChecks.SharedDatabase;
     Result:= LChecks.Findings;
   finally
     LChecks.Free;

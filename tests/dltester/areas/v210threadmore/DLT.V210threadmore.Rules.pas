@@ -57,7 +57,8 @@ type
   end;
 
 const
-  CASES: array[0..1] of TRuleCase = (
+  CASES: array[0..2] of TRuleCase = (
+    (Rule: 'shared-database-component-in-thread'; FileName: 'SharedDb.pas'; Severity: 'warning'; Enabled: True),
     (Rule: 'com-in-thread-without-coinitialize'; FileName: 'ComThread.pas'; Severity: 'warning'; Enabled: True),
     (Rule: 'thread-execute-called-directly'; FileName: 'ExecDirect.pas'; Severity: 'warning'; Enabled: True));
 
@@ -82,6 +83,7 @@ begin
   for var W: string in Words do Result:= Result + ' ' + W.Substring(6) + ':' + IntToStr(StrToInt(W.Substring(0, 5)));
 end;
 
+// positive-control: shared-database-component-in-thread
 // positive-control: com-in-thread-without-coinitialize
 // positive-control: thread-execute-called-directly
 procedure TDLV210ThreadMoreTest.SetupFixture;
