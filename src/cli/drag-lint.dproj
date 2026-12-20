@@ -448,6 +448,7 @@
         <DCCReference Include="..\lint\v169\DRagLint.V169.RcH1.pas"/>
         <DCCReference Include="..\lint\v169\DRagLint.V169.RcH2.pas"/>
         <DCCReference Include="..\lint\v169\DRagLint.V169.AliasRules.pas"/>
+        <DCCReference Include="..\lint\v200\DRagLint.V200.RuleSec2.pas"/>
         <DCCReference Include="..\lint\v169\DRagLint.V169.Sonar4.pas"/>
         <DCCReference Include="..\lint\v200\DRagLint.V200.SqlShape.pas"/>
         <DCCReference Include="..\lint\v200\DRagLint.V200.SqlSource.pas"/>

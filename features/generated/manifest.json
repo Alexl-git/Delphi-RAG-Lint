@@ -4403,6 +4403,36 @@
       }
     },
     {
+      "id": "v200-access-rules",
+      "title": "Data-sized allocations, open kernel objects, unchecked privileged actions",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.70.0-alpha",
+      "summary": "Five security rules: alloc-size-from-data, world-access-dacl, named-pipe-default-security, and (OFF) decompress-without-limit, privileged-action-without-check",
+      "intro": "Find memory sized by a number from the data with no upper limit, pipes and other kernel objects every user may open, and privileged actions a command handler reaches with no role check.",
+      "wikiPage": "v200-access-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule alloc-size-from-data"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule privileged-action-without-check"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "ad7fb6718b465b358bc30dd613bafa34ed171b0468cdd442d26aaffaba7df993"
+      }
+    },
+    {
       "id": "v151-ds-rules",
       "title": "Dataset and transaction lint rules",
       "group": "linting",
@@ -22683,6 +22713,26 @@
         "wikiAnchor": "address-of-nested-routine"
       },
       {
+        "id": "rule.alloc-size-from-data",
+        "title": "alloc-size-from-data",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Memory is sized (SetLength, GetMem, AllocMem, ReallocMem, Stream.Size) by a number read from a stream, reader or handle in the same routi... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule alloc-size-from-data"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "alloc-size-from-data"
+      },
+      {
         "id": "rule.ambiguous-unit-reference",
         "title": "ambiguous-unit-reference",
         "group": "linting",
@@ -24621,6 +24671,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "debug-display-placeholder"
+      },
+      {
+        "id": "rule.decompress-without-limit",
+        "title": "decompress-without-limit",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Compressed data is expanded whole (ZDecompress, ZDecompressStream, CopyFrom / LoadFromStream of a decompression stream) with no limit on... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule decompress-without-limit"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "decompress-without-limit"
       },
       {
         "id": "rule.deep-inheritance",
@@ -29923,6 +29993,26 @@
         "wikiAnchor": "mutable-global-variable"
       },
       {
+        "id": "rule.named-pipe-default-security",
+        "title": "named-pipe-default-security",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "CreateNamedPipe with no security attributes, or with a nil security descriptor: the default one lets every user read the pipe (CWE-276).... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule named-pipe-default-security"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "named-pipe-default-security"
+      },
+      {
         "id": "rule.nativeint-truncation",
         "title": "nativeint-truncation",
         "group": "linting",
@@ -30801,6 +30891,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "primitive-obsession"
+      },
+      {
+        "id": "rule.privileged-action-without-check",
+        "title": "privileged-action-without-check",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A privileged action named in the authorization block of the lint configuration is reached from an entry routine with none of the configur... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule privileged-action-without-check"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "privileged-action-without-check"
       },
       {
         "id": "rule.process-bare-exe-name",
@@ -35201,6 +35311,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "with-statement"
+      },
+      {
+        "id": "rule.world-access-dacl",
+        "title": "world-access-dacl",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A security descriptor lets every user write to or control a pipe, file or other kernel object: a NULL DACL, an SDDL text that allows Ever... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule world-access-dacl"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "world-access-dacl"
       },
       {
         "id": "rule.write-only-local",

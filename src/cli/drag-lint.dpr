@@ -259,6 +259,7 @@ uses
   DRagLint.V169.RcH1 in '..\lint\v169\DRagLint.V169.RcH1.pas',
   DRagLint.V169.RcH2 in '..\lint\v169\DRagLint.V169.RcH2.pas',
   DRagLint.V169.AliasRules in '..\lint\v169\DRagLint.V169.AliasRules.pas',
+  DRagLint.V200.RuleSec2 in '..\lint\v200\DRagLint.V200.RuleSec2.pas',
   DRagLint.V169.Sonar4 in '..\lint\v169\DRagLint.V169.Sonar4.pas',
   DRagLint.V200.SqlShape in '..\lint\v200\DRagLint.V200.SqlShape.pas',
   DRagLint.V200.SqlSource in '..\lint\v200\DRagLint.V200.SqlSource.pas',
