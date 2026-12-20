@@ -90,6 +90,8 @@ type
       FOnlyRuleId: string                                                  ;
       { See the DisabledRuleIds property. Empty = nothing switched off. }
       FDisabledRuleIds: TArray<string>                                         ;
+      FManyFiles: Boolean                                                  ; { see the ManyFiles property }
+      FBatch    : TQueryBatch                                              ; { the merged queries of a ManyFiles run, made at its first unit }
       { True when a run narrowed to FOnlyRuleId wants ARuleId computed and
         FDisabledRuleIds does not switch it off. }
       /// <summary><!-- drag-lint:auto sum -->True when a run narrowed to FOnlyRuleId
@@ -282,6 +284,10 @@ type
       /// --stand-in-for.
       /// </remarks>
       property WalkFilter: TPredicate<string> read FWalkFilter write FWalkFilter;
+      /// <summary>Set by a sweep over many files (lint-all) before the first LintFile: the query rules then run as
+      /// TQueryBatch, a few tree walks per file instead of one per rule (2.0 LINTSPEED). Same findings, same
+      /// order. False (the default) suits one file: nothing is compiled twice.</summary>
+      property ManyFiles: Boolean read FManyFiles write FManyFiles;
       /// <summary>Narrows EXECUTION to one rule id, or to a comma list of ids (v1511 B16,
       /// lint-all --rule a,b): when non-empty, only the .scm query rules with these ids and
       /// the built-in walks that emit them run,
@@ -1128,6 +1134,7 @@ destructor TLinter.Destroy;
 var
   R: TQueryRule;
 begin
+  FBatch.Free; { before the rules it refers to }
   for R in FQueryRules do R.Free;
   inherited;
 end;
@@ -1251,8 +1258,10 @@ var
   Source  : TBytes             ;
   Findings: TList<TLintFinding>;
   IsDfm   : Boolean            ;
+  TextIndex: TSourceTextIndex  ;
 begin
   Findings:= TList<TLintFinding>.Create;
+  TextIndex:= nil;
   Tree  := nil;
   Parser:= nil;
   try
@@ -1361,9 +1370,22 @@ begin
       var R: TQueryRule;
       var ToRun: TArray<TQueryRule>:= QueryRulesFor(Source); { v165 LAZYQ: pick first, compile once per batch }
       TQueryRuleLoader.CompilePending(ToRun);
-      for R in ToRun do
+      TextIndex:= TSourceTextIndex.Create(Source); { 2.0 LINTSPEED: lets a query that cannot match this text be skipped }
+      if FManyFiles and (FBatch = nil) then
       begin
-        var QFindings:= R.Run(Tree.RootNode, Source, AFilePath, nil, ColSource);
+        var Batched: TArray<TQueryRule>:= nil;
+        for R in FQueryRules do
+          if Wants(R.Id) then Batched:= Batched + [R];
+        TQueryRuleLoader.CompilePending(Batched);
+        FBatch:= TQueryBatch.Create(FLanguage, Batched);
+      end;
+      var FromBatch: TArray<TArray<TLintFinding>>:= nil;
+      if FBatch <> nil then FromBatch:= FBatch.Run(Tree.RootNode, Source, AFilePath, ColSource, TextIndex, ToRun);
+      for var RunNo: Integer:= 0 to High(ToRun) do
+      begin
+        R:= ToRun[RunNo];
+        var QFindings: TArray<TLintFinding>:= if (FBatch <> nil) and FBatch.Holds(R) then FromBatch[RunNo]
+          else R.Run(Tree.RootNode, Source, AFilePath, nil, ColSource, TextIndex);
         var F: TLintFinding;
         for F in QFindings do
         begin
@@ -1379,6 +1401,7 @@ begin
     end;
     Result:= Findings.ToArray;
   finally
+    TextIndex.Free;
     Tree.Free;
     Parser.Free;
     Findings.Free;

@@ -1216,6 +1216,8 @@ var
   GTypeCount: Integer;
   GTypeLock : TObject;
 
+function GetCurrentThreadId: Cardinal; stdcall; external 'kernel32.dll'; { declared here: this wrapper does not use the Windows unit }
+
 { The slot holding AName, or the free slot where its probe ends. }
 function TypeSlot(AName: PAnsiChar): Integer;
 begin
@@ -1243,6 +1245,102 @@ begin
   end;
 end;
 
+{ 2.0 LINTSPEED: child lists of wide nodes. ts_node_child / ts_node_named_child walk the sibling list from its
+  first entry on EVERY call, so the usual `for I:= 0 to N.NamedChildCount - 1 do N.NamedChild(I)` costs O(n^2) on
+  a node with n children -- the implementation section of a unit with thousands of routines, a long block.
+  From index DIRECT_CHILDREN on, the node's whole list is read with one cursor walk and kept here.
+
+  Keyed by (tree, node id), direct-mapped. A slot is valid only for the tree generation it was filled in:
+  TTSTree.Destroy moves GTreeEpoch on BEFORE the tree's memory is released, so an address that is handed out
+  again can never meet a list of the old tree. Main thread only, hence no lock; any other thread takes the
+  native call as before. }
+const
+  DIRECT_CHILDREN  = 8;   { below this index the native walk is as cheap as a lookup }
+  CHILD_SLOTS      = 256; { a power of two }
+  CHILD_HASH_SHIFT = 3;   { node ids are pointer-aligned }
+
+type
+  PChildSlot = ^TChildSlot;
+  TChildSlot = record
+    Id   : Pointer          ;
+    Tree : PTSTree          ;
+    Epoch: Integer          ;
+    Kids : TArray<TTSNode>  ;
+  end;
+
+var
+  GTreeEpoch : Integer = 1; { never 0: a zeroed slot is not valid }
+  GChildSlots: array[Boolean, 0..CHILD_SLOTS - 1] of TChildSlot; { [named only?] }
+
+{ The same idea for ts_node_parent, which descends from the ROOT on every call, scanning the children of each
+  level on the way: an ancestor walk repeats that descent per step, and walks from neighbouring nodes share
+  almost all their steps. Same key, same validity rule, main thread only. }
+const
+  PARENT_SLOTS = 4096; { a power of two }
+
+type
+  PParentSlot = ^TParentSlot;
+  TParentSlot = record
+    Id    : Pointer ;
+    Tree  : PTSTree ;
+    Epoch : Integer ;
+    Parent: TTSNode ;
+  end;
+
+var
+  GParentSlots: array[0..PARENT_SLOTS - 1] of TParentSlot;
+
+function KeptParent(const ANode: TTSNode): TTSNode;
+begin
+  var S: PParentSlot:= @GParentSlots[(NativeUInt(ANode.id) shr CHILD_HASH_SHIFT) and (PARENT_SLOTS - 1)];
+  if (S.Id <> ANode.id) or (S.Tree <> ANode.tree) or (S.Epoch <> GTreeEpoch) then
+  begin
+    S.Parent:= ts_node_parent(ANode);
+    S.Id:= ANode.id;
+    S.Tree:= ANode.tree;
+    S.Epoch:= GTreeEpoch;
+  end;
+  Result:= S.Parent;
+end;
+
+{ ANode's children (named ones only with ANamed) in order, from one cursor walk. }
+function ReadChildren(const ANode: TTSNode; ANamed: Boolean): TArray<TTSNode>;
+var
+  Cursor: TTSTreeCursor;
+  Count : Integer      ;
+begin
+  SetLength(Result, if ANamed then ANode.NamedChildCount else ANode.ChildCount);
+  Count:= 0;
+  Cursor:= TTSTreeCursor.Create(ANode);
+  try
+    if Cursor.GotoFirstChild then
+      repeat
+        var Kid: TTSNode:= Cursor.CurrentNode;
+        if ANamed and not Kid.IsNamed then Continue;
+        if Count < Length(Result) then Result[Count]:= Kid;
+        Inc(Count);
+      until not Cursor.GotoNextSibling;
+  finally
+    Cursor.Free;
+  end;
+  if Count < Length(Result) then SetLength(Result, Count);
+end;
+
+{ Child AIndex (>= DIRECT_CHILDREN) of ANode through the kept list; a null node past the end. }
+function WideNodeChild(const ANode: TTSNode; AIndex: Integer; ANamed: Boolean): TTSNode;
+begin
+  var Slot: Integer:= Integer((NativeUInt(ANode.id) shr CHILD_HASH_SHIFT) and (CHILD_SLOTS - 1));
+  var S: PChildSlot:= @GChildSlots[ANamed, Slot];
+  if (S.Id <> ANode.id) or (S.Tree <> ANode.tree) or (S.Epoch <> GTreeEpoch) then
+  begin
+    S.Epoch:= 0; { not valid while it is being refilled }
+    S.Kids:= ReadChildren(ANode, ANamed);
+    S.Id:= ANode.id;
+    S.Tree:= ANode.tree;
+    S.Epoch:= GTreeEpoch;
+  end;
+  Result:= if AIndex < Length(S.Kids) then S.Kids[AIndex] else Default(TTSNode);
+end;
 { TTSParser }
 
 constructor TTSParser.Create;
@@ -1324,7 +1422,11 @@ end;
 
 destructor TTSTree.Destroy;
 begin
-  if FTree <> nil then ts_tree_delete(FTree);
+  if FTree <> nil then
+  begin
+    AtomicIncrement(GTreeEpoch); { before the memory can be reused: see GChildSlots }
+    ts_tree_delete(FTree);
+  end;
   inherited;
 end;
 
@@ -1347,6 +1449,7 @@ end;
 
 function TTSNodeHelper.Child(AIndex: Integer): TTSNode;
 begin
+  if (AIndex >= DIRECT_CHILDREN) and (GetCurrentThreadId = MainThreadID) then Exit(WideNodeChild(Self, AIndex, {ANamed=}False));
   Result:= ts_node_child(Self, AIndex);
 end;
 
@@ -1459,6 +1562,7 @@ end;
 
 function TTSNodeHelper.NamedChild(AIndex: Integer): TTSNode;
 begin
+  if (AIndex >= DIRECT_CHILDREN) and (GetCurrentThreadId = MainThreadID) then Exit(WideNodeChild(Self, AIndex, {ANamed=}True));
   Result:= ts_node_named_child(Self, AIndex);
 end;
 
@@ -1484,6 +1588,7 @@ end;
 
 function TTSNodeHelper.Parent: TTSNode;
 begin
+  if GetCurrentThreadId = MainThreadID then Exit(KeptParent(Self));
   Result:= ts_node_parent(Self);
 end;
 

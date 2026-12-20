@@ -23232,6 +23232,7 @@ begin
   Linter:= DRagLint.Lint.Linter.TLinter.Create(AArgs.RulesDir);
   Linter.OnlyRuleId:= Nr;
   Linter.DisabledRuleIds:= Cfg.ExplicitlyDisabledIds; { DISABLEFIX-167: --disable narrows execution too }
+  Linter.ManyFiles:= Nr = ''; { 2.0 LINTSPEED: merged .scm queries; a run narrowed to a few rules has nothing to merge }
   { exception-class-unit stage 1. Empty unless the lint config carries an
     "exceptions" block with a "unit" key; empty means the harvest never runs. }
   Linter.ExceptionsUnit:= Cfg.ExceptionsUnit;
@@ -23268,11 +23269,12 @@ begin
         { v12 (M1): the precise store-path string-equality built-in (in CheckTypeAware
           below) supersedes the broad .scm rule when a store is present -- drop the
           .scm findings so we don't double-report and so its type-blind FPs are gone. }
+        var ScanFid: Int64:= Store.FindFileIdByPath(PasPath); { 2.0 LINTSPEED: one lookup per file, every check below takes it }
         GScanTgt := ScanList;               { B2 attribution -- see ScanAdd }
         GScanPrev:= TStopwatch.GetTimeStamp;
         var LintF: TArray<TLintFinding>;
         var QueryOracle: ITypeOracle:= nil;
-        if Store <> nil then QueryOracle:= CreateStoreTypeOracle(Store, Store.FindFileIdByPath(PasPath), LibStore); { O2 (1.45) }
+        if Store <> nil then QueryOracle:= CreateStoreTypeOracle(Store, ScanFid, LibStore); { O2 (1.45) }
         var QueryScope:= TQueryTypeOracleScope.Create(QueryOracle);
         try
           LintF:= Linter.LintFile(PasPath);
@@ -23286,7 +23288,7 @@ begin
             if not SameText(LF.RuleId, 'string-equality-comparison') then KeptSE:= KeptSE + [LF];
           LintF:= KeptSE;
           { R11: drop concat-in-loop on a proven non-string target, as lint and the LSP do. }
-          LintF:= DRagLint.Diagnostics.AstChecks.TAstChecker.DropNonStringConcat(PasPath, Store, Store.FindFileIdByPath(PasPath), LintF);
+          LintF:= DRagLint.Diagnostics.AstChecks.TAstChecker.DropNonStringConcat(PasPath, Store, ScanFid, LintF);
         end;
         ScanAdd( 0, LintF);
         if LintGateOpen(Nr, FlowKeep, ['unused-local']) then
@@ -23308,7 +23310,7 @@ begin
           for F in RoutineMetricFindings(PasPath, 'method-too-long', Cfg) do ScanList.Add(F);
         ScanMark(8);
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_TYPE_AWARE) then
-          for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware(PasPath, Store, Store.FindFileIdByPath(PasPath), LibStore) do { v11 (M1): exact type resolution }
+          for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware(PasPath, Store, ScanFid, LibStore) do { v11 (M1): exact type resolution }
             ScanList.Add(F);
         ScanMark(9);
         if LintGateOpen(Nr, FlowKeep, ['firedac-open-execsql-mismatch']) then
@@ -23322,7 +23324,7 @@ begin
         if LintGateOpen(Nr, FlowKeep, ['global-form-variable']) then
           ScanAdd(14, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckGlobalFormVars           (PasPath));
         if LintGateOpen(Nr, FlowKeep, ['mutable-global-variable']) then
-          ScanAdd(15, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckMutableGlobalVars        (PasPath, Store, Store.FindFileIdByPath(PasPath)));  // dl:ok magic-literal@71cd -- REVIEWED 2026-11-06: the scan-slot number and threshold default every sibling call on this list spells inline; this wave only added an argument
+          ScanAdd(15, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckMutableGlobalVars        (PasPath, Store, ScanFid));  // dl:ok magic-literal@71cd -- REVIEWED 2026-11-06: the scan-slot number and threshold default every sibling call on this list spells inline; this wave only added an argument
         if LintGateOpen(Nr, FlowKeep, ['separate-query-from-modifier']) then
           ScanAdd(16, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSeparateQueryFromModifier(PasPath)); { v0.83: CQS (OFF) }
         if LintGateOpen(Nr, FlowKeep, ['unsafe-shellexecute']) then
@@ -23339,9 +23341,9 @@ begin
         if LintGateOpen(Nr, FlowKeep, ['try-except-swallowed']) then
           ScanAdd(22, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSwallowedExcept(PasPath));
         if LintGateOpen(Nr, FlowKeep, ['dataset-open-without-close']) then
-          ScanAdd(23, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen    (PasPath, Store, Store.FindFileIdByPath(PasPath), LibStore));  // dl:ok magic-literal@7ba0, large-magic-number@7ba0 -- REVIEWED 2026-11-06: the scan-slot number and threshold default every sibling call on this list spells inline; this wave only added an argument
+          ScanAdd(23, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen    (PasPath, Store, ScanFid, LibStore));  // dl:ok magic-literal@7ba0, large-magic-number@7ba0 -- REVIEWED 2026-11-06: the scan-slot number and threshold default every sibling call on this list spells inline; this wave only added an argument
         if LintGateOpen(Nr, FlowKeep, ['criticalsection-not-released']) then
-          ScanAdd(24, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection(PasPath, Store, Store.FindFileIdByPath(PasPath), LibStore));  // dl:ok magic-literal@5e91 -- the scan-slot number every sibling call on this list spells inline (146 int)
+          ScanAdd(24, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection(PasPath, Store, ScanFid, LibStore));  // dl:ok magic-literal@5e91 -- the scan-slot number every sibling call on this list spells inline (146 int)
         if LintGateOpen(Nr, FlowKeep, ['too-many-exit-points']) then
           ScanAdd(25, RoutineMetricFindings(PasPath, 'too-many-exit-points', Cfg));  // dl:ok magic-literal@0d24, large-magic-number@0d24 -- REVIEWED 2026-10-18 profiler scan-slot id of the ScanAdd table, not a quantity
         if LintGateOpen(Nr, FlowKeep, ['stat-gated-destructive']) then
@@ -23351,70 +23353,70 @@ begin
         if LintGateOpen(Nr, FlowKeep, ['cognitive-complexity']) then
           ScanAdd(27, RoutineMetricFindings(PasPath, 'cognitive-complexity', Cfg));  // dl:ok magic-literal@283d, large-magic-number@283d -- REVIEWED 2026-10-18 profiler scan-slot id of the ScanAdd table, not a quantity
         if LintGateOpen(Nr, FlowKeep, ['virtual-method-in-constructor']) then
-          ScanAdd(28, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckVirtualInConstructor(PasPath, Store, Store.FindFileIdByPath(PasPath))); { v12 (M1): cross-unit }
+          ScanAdd(28, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckVirtualInConstructor(PasPath, Store, ScanFid)); { v12 (M1): cross-unit }
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_FLOW) then
-          ScanAdd(29, DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check(PasPath, Store, Store.FindFileIdByPath(PasPath), LibStore, FlowKeep)); { M2: flow checks, store-exact managed types, ownership via library store }  // dl:ok magic-literal@8ade, large-magic-number@8ade -- REVIEWED 2026-11-08 profiler scan-slot id of the ScanAdd table, not a quantity
+          ScanAdd(29, DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check(PasPath, Store, ScanFid, LibStore, FlowKeep)); { M2: flow checks, store-exact managed types, ownership via library store }  // dl:ok magic-literal@8ade, large-magic-number@8ade -- REVIEWED 2026-11-08 profiler scan-slot id of the ScanAdd table, not a quantity
         { with-hides-outer-symbol: the SAME library store, and it is not
           optional here -- the owner's own case (Width/Height on a form)
           lives on TCustomForm, which no project index can resolve. }
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_WITH_HIDING) then
-          ScanAdd(30, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckWithHiding(PasPath, Store, LibStore, Store.FindFileIdByPath(PasPath)));  // dl:ok magic-literal@4eaf -- REVIEWED 2026-12-03 INT-165: ScanAdd slot number: the fixed order of the per-file checks (LAZYQ list append), same as every sibling line
+          ScanAdd(30, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckWithHiding(PasPath, Store, LibStore, ScanFid));  // dl:ok magic-literal@4eaf -- REVIEWED 2026-12-03 INT-165: ScanAdd slot number: the fixed order of the per-file checks (LAZYQ list append), same as every sibling line
         if LintGateOpen(Nr, FlowKeep, ['enum-bare-read-scoped']) then { X4 }
-          ScanAdd(31, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckEnumBareReadScoped(PasPath, Store, Store.FindFileIdByPath(PasPath)));  // dl:ok magic-literal@0fe1, large-magic-number@0fe1 -- profiler scan-slot id of the ScanAdd table, not a quantity
+          ScanAdd(31, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckEnumBareReadScoped(PasPath, Store, ScanFid));  // dl:ok magic-literal@0fe1, large-magic-number@0fe1 -- profiler scan-slot id of the ScanAdd table, not a quantity
         if LintGateOpen(Nr, FlowKeep, [MISSING_USES_RULE]) then
-          for F in TMissingUsesChecker.Check(PasPath, Store, Store.FindFileIdByPath(PasPath), [Store, LibStore], MissingMemo) do ScanList.Add(F);
+          for F in TMissingUsesChecker.Check(PasPath, Store, ScanFid, [Store, LibStore], MissingMemo) do ScanList.Add(F);
         ScanMark(32);  // dl:ok magic-literal@605a -- REVIEWED 2026-11-09 PF2: profiler scan-slot id of the SCAN_NAMES table, not a quantity
         if LintGateOpen(Nr, FlowKeep, [ENUM_ORDINAL_CAST_RULE]) then { B-ENUM }
-          for F in TEnumOrdinalCastChecker.Check(PasPath, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
+          for F in TEnumOrdinalCastChecker.Check(PasPath, Store, ScanFid) do ScanList.Add(F);
         ScanMark(33);  // dl:ok magic-literal@0301, large-magic-number@0301 -- REVIEWED 2026-11-09 PF2: profiler scan-slot id of the SCAN_NAMES table, not a quantity
         { v0.68: naming-convention prefix rules (store-optional; store enables exception-ancestry sub-check, + library store continues the chain) }
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_NAMING) then
-          for F in DRagLint.Diagnostics.NamingChecks.TNamingChecker.Check(PasPath, Cfg.Naming, Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);
+          for F in DRagLint.Diagnostics.NamingChecks.TNamingChecker.Check(PasPath, Cfg.Naming, Store, ScanFid, LibStore) do ScanList.Add(F);
         ScanMark(34);  // dl:ok magic-literal@6e09, large-magic-number@6e09 -- REVIEWED 2026-11-09 PF2: profiler scan-slot id of the SCAN_NAMES table, not a quantity
         { v0.68: dead-code checks (unused-parameter, identical-then-else, referenced-never-set);
           v0.70-72: + redundant-parens/commented-out-code/function-result-ignored + #5/#6/#7 rules }
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_DEAD_CODE) then
           for F in DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check(
             PasPath, Cfg.ThresholdFor('case-with-too-few-branches', 2), Cfg.ThresholdFor('boolean-expression-complexity', 4), Cfg.ThresholdFor('unit-too-large', 2000),  // dl:ok large-magic-number@489a -- REVIEWED 2026-12-03 INT-165: catalog default thresholds passed through ThresholdFor (the config overrides them)
-            Cfg.ThresholdFor('message-chain', 4), Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);
+            Cfg.ThresholdFor('message-chain', 4), Store, ScanFid, LibStore) do ScanList.Add(F);
         ScanMark(35);  // dl:ok magic-literal@4d39, large-magic-number@4d39 -- REVIEWED 2026-12-09 LINTPERF3: profiler scan-slot id of the SCAN_NAMES table, not a quantity; REVIEWED 2026-12-15 v169 INT-ROLL7: SCAN_NAMES slot id, checked against the table
         { Clippy-parity wave (L0): the seven new per-file checker units. }
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_CONTROL_FLOW) then
-          for F in DRagLint.Diagnostics.ControlFlowChecks.TControlFlowChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
+          for F in DRagLint.Diagnostics.ControlFlowChecks.TControlFlowChecker.Check(PasPath, Cfg, Store, ScanFid) do ScanList.Add(F);
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_EXPR) then
-          for F in DRagLint.Diagnostics.ExprChecks.TExprChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);
+          for F in DRagLint.Diagnostics.ExprChecks.TExprChecker.Check(PasPath, Cfg, Store, ScanFid, LibStore) do ScanList.Add(F);
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_DECL) then
-          for F in DRagLint.Diagnostics.DeclChecks.TDeclChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
+          for F in DRagLint.Diagnostics.DeclChecks.TDeclChecker.Check(PasPath, Cfg, Store, ScanFid) do ScanList.Add(F);
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_SIZE) then
-          for F in DRagLint.Diagnostics.SizeChecks.TSizeChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
+          for F in DRagLint.Diagnostics.SizeChecks.TSizeChecker.Check(PasPath, Cfg, Store, ScanFid) do ScanList.Add(F);
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_CONCURRENCY) then
-          for F in DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);
+          for F in DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check(PasPath, Cfg, Store, ScanFid, LibStore) do ScanList.Add(F);
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_DISALLOWED) then
-          for F in DRagLint.Diagnostics.DisallowedChecks.TDisallowedChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
+          for F in DRagLint.Diagnostics.DisallowedChecks.TDisallowedChecker.Check(PasPath, Cfg, Store, ScanFid) do ScanList.Add(F);
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_MODERNIZE) then
-          for F in DRagLint.Diagnostics.ModernizeChecks.TModernizeChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
+          for F in DRagLint.Diagnostics.ModernizeChecks.TModernizeChecker.Check(PasPath, Cfg, Store, ScanFid) do ScanList.Add(F);
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_PP) then
-          for F in DRagLint.Diagnostics.PpChecks.TPpChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
+          for F in DRagLint.Diagnostics.PpChecks.TPpChecker.Check(PasPath, Cfg, Store, ScanFid) do ScanList.Add(F);
         { Gap-rules wave (G0): the five new per-file checker units. }
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_OWNERSHIP) then
-          for F in DRagLint.Diagnostics.OwnershipChecks.TOwnershipChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
+          for F in DRagLint.Diagnostics.OwnershipChecks.TOwnershipChecker.Check(PasPath, Cfg, Store, ScanFid) do ScanList.Add(F);
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_BOUNDS_NIL) then
-          for F in DRagLint.Diagnostics.BoundsNilChecks.TBoundsNilChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
+          for F in DRagLint.Diagnostics.BoundsNilChecks.TBoundsNilChecker.Check(PasPath, Cfg, Store, ScanFid) do ScanList.Add(F);
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_EXCEPTION_THREAD) then
-          for F in DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);
+          for F in DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check(PasPath, Cfg, Store, ScanFid, LibStore) do ScanList.Add(F);
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_DECL_PARITY) then
-          for F in DRagLint.Diagnostics.DeclParityChecks.TDeclParityChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);
+          for F in DRagLint.Diagnostics.DeclParityChecks.TDeclParityChecker.Check(PasPath, Cfg, Store, ScanFid, LibStore) do ScanList.Add(F);
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_PARITY_EXT) then
-          for F in DRagLint.Diagnostics.ParityExtChecks.TParityExtChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
+          for F in DRagLint.Diagnostics.ParityExtChecks.TParityExtChecker.Check(PasPath, Cfg, Store, ScanFid) do ScanList.Add(F);
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_LIFETIME_SHAPE) then
-          for F in TLifetimeShapeChecker.Check(PasPath, Store, Store.FindFileIdByPath(PasPath),
+          for F in TLifetimeShapeChecker.Check(PasPath, Store, ScanFid,
               (Nr = IDENTIFIER_CASE_MISMATCH_RULE) or Cfg.ShouldKeep(IDENTIFIER_CASE_MISMATCH_RULE, {ADefaultDisabled=}True)) do ScanList.Add(F);
         ScanMark(36);  // dl:ok magic-literal@e974, large-magic-number@e974 -- REVIEWED 2026-12-09 LINTPERF3: profiler scan-slot id of the SCAN_NAMES table, not a quantity; REVIEWED 2026-12-15 v169 INT-ROLL7: SCAN_NAMES slot id, checked against the table
         { v151 lane FRAME: the v151 rule lanes, per file (same hook as DoLint). }
         if V151Wanted then
           for var V151Nr: string in V151Runs do
           begin
-            var FileCtx: TV151FileCtx:= TV151FileCtx.Make(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore, V151Nr);
+            var FileCtx: TV151FileCtx:= TV151FileCtx.Make(PasPath, Cfg, Store, ScanFid, LibStore, V151Nr);
             FileCtx.ProgramHasConsole:= HasConsole;
             for F in TV151Dispatch.CheckFile(FileCtx) do
               if (Length(V151Runs) = 1) or SameText(F.RuleId, V151Nr) then ScanList.Add(F);
@@ -32810,9 +32812,11 @@ begin
     begin
       V151BeginRun;  { 1.68 LINTPERF3: the v151 lanes may reuse a store answer across the files of this run }
       DRagLint.Diagnostics.AstChecks.TAstChecker.BeginRunMemo; { v170b LINTPERF: enum-bare-read-scoped, same scope }
+      DRagLint.Lint.RefTypeRules.TExprTypeReader.BeginRunMemo; { 2.0 LINTSPEED: one load of a file's refs per file, same scope }
       try
         Result:= DoLintAll(Args);
       finally
+        DRagLint.Lint.RefTypeRules.TExprTypeReader.EndRunMemo;
         DRagLint.Diagnostics.AstChecks.TAstChecker.EndRunMemo;
         V151EndRun;
         BatchChannelClose;

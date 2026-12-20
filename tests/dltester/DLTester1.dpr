@@ -341,6 +341,7 @@ uses
   DLT.Area.V171ruleson in 'areas\v171ruleson\DLT.Area.V171ruleson.pas',
   DLT.Area.V171usagesw in 'areas\v171usagesw\DLT.Area.V171usagesw.pas',
   DLT.Area.V171fpsweepa in 'areas\v171fpsweepa\DLT.Area.V171fpsweepa.pas',
+  DLT.Area.V171lintspeed in 'areas\v171lintspeed\DLT.Area.V171lintspeed.pas',
   DLT.Area.V171renlsp in 'areas\v171renlsp\DLT.Area.V171renlsp.pas',
   DLT.Area.V171renrefs in 'areas\v171renrefs\DLT.Area.V171renrefs.pas',
   DLT.Area.V171idxrange in 'areas\v171idxrange\DLT.Area.V171idxrange.pas',

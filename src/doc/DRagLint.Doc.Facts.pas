@@ -1055,6 +1055,12 @@ procedure ResetSourceFilesRead;
 /// </remarks>
 function SourceFilesRead: TArray<string>;
 
+/// <summary>Counts APaths as read since the last ResetSourceFilesRead (2.0 LINTSPEED): a caller that answers from
+/// a kept result instead of mining again passes the files that result was read from.</summary>
+/// <param name="APaths">Paths as SourceFilesRead returned them.</param>
+/// <remarks>Not thread-safe, as ResetSourceFilesRead.</remarks>
+procedure NoteSourceFilesRead(const APaths: TArray<string>);
+
 /// <summary>True when pSym is the signature-less `external` completion clause of a routine declared in
 /// full just before it (`function InitializeAcl; external advapi32 name 'InitializeAcl';`).</summary>
 /// <param name="pSym">An indexed symbol; any kind.</param>
@@ -3317,10 +3323,22 @@ end;
   the files this cache describes. A path-only key would serve pre-edit lines to
   a post-edit run and quietly produce facts for source that no longer exists.
   Cost is one stat per call against a full read and decode. }
+{ 2.0 LINTSPEED: SRC_CACHE_FILES entries instead of one, replaced in turn. Since the raise miners follow calls
+  into callees, consecutive reads alternate between the units of those callees; with a single entry each
+  alternation read, decoded and split a whole unit again. Still bounded, still keyed on the write time. }
+const
+  SRC_CACHE_FILES = 16;
+
+type
+  TSrcCacheEntry = record
+    Path : string         ;
+    Stamp: TDateTime      ;
+    Lines: TArray<string> ;
+  end;
+
 var
-  GSrcCachePath : string         ;
-  GSrcCacheStamp: TDateTime      ;
-  GSrcCacheLines: TArray<string> ;
+  GSrcCache     : array[0..SRC_CACHE_FILES - 1] of TSrcCacheEntry;
+  GSrcCacheNext : Integer        ; { the entry the next new file replaces }
   GSrcFilesRead : TStringList    ; { 152b DOCU: see ResetSourceFilesRead }
 
 procedure ResetSourceFilesRead;
@@ -3333,9 +3351,15 @@ begin
   Result:= GSrcFilesRead.ToStringArray;
 end;
 
+procedure NoteSourceFilesRead(const APaths: TArray<string>);
+begin
+  for var P: string in APaths do GSrcFilesRead.Add(P);
+end;
+
 function SourceLines(const AFilePath: string): TArray<string>;
 var
   Stamp: TDateTime;
+  Slot : Integer  ;
 begin
   Result:= nil;
   if AFilePath = '' then Exit;
@@ -3352,16 +3376,28 @@ begin
     serve stale lines. (drag-lint's own float-equality rule flags the plain `=`
     on a TDateTime, correctly: comparing two COMPUTED times that way is a bug.
     This is not that, and the cast says so.) }
-  if (GSrcCachePath = AFilePath) and (PInt64(@GSrcCacheStamp)^ = PInt64(@Stamp)^) then Exit(GSrcCacheLines);
-  try
-    GSrcCacheLines:= ReadSourceFileLines(AFilePath);
-  except  // dl:ok bare-except@5298, try-except-swallowed@5298 -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
-    GSrcCachePath:= '';
-    Exit;
+  Slot:= -1;
+  for var I: Integer:= 0 to High(GSrcCache) do
+    if GSrcCache[I].Path = AFilePath then
+    begin
+      if PInt64(@GSrcCache[I].Stamp)^ = PInt64(@Stamp)^ then Exit(GSrcCache[I].Lines);
+      Slot:= I; { the file was rewritten: its entry is replaced }
+      Break;
+    end;
+  if Slot < 0 then
+  begin
+    Slot:= GSrcCacheNext;
+    GSrcCacheNext:= (GSrcCacheNext + 1) mod SRC_CACHE_FILES;
   end;
-  GSrcCachePath := AFilePath;
-  GSrcCacheStamp:= Stamp;
-  Result        := GSrcCacheLines;
+  try
+    Result:= ReadSourceFileLines(AFilePath);
+  except  // dl:ok bare-except@5298, try-except-swallowed@5298 -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
+    GSrcCache[Slot].Path:= '';
+    Exit(nil);
+  end;
+  GSrcCache[Slot].Path := AFilePath;
+  GSrcCache[Slot].Stamp:= Stamp;
+  GSrcCache[Slot].Lines:= Result;
 end;
 
 // Reads the 1-based ALine of AFilePath, trimmed. '' on any error (missing

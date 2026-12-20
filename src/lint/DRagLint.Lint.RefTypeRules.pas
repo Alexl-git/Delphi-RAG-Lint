@@ -214,7 +214,14 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor Create(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const ASrc: TBytes);
-      /// <remarks>
+      /// <summary>Starts a run over many files (lint-all): every reader of one file created on this thread then
+      /// shares one load of the file's refs (2.0 LINTSPEED). About thirty checks of the per-file scan open
+      /// their own reader. The answers are the same with and without it.</summary>
+      /// <remarks>Pair with EndRunMemo in a finally. Only while the index does not change: a kept load is not
+      /// checked again. The load of the file read last is kept, so memory does not grow with the run.</remarks>
+      class procedure BeginRunMemo; static;
+      /// <summary>Ends the run BeginRunMemo opened and drops what it kept; does nothing without one.</summary>
+      class procedure EndRunMemo; static;      /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Reads: FScan</para>
       /// <para>Directives: override</para>
@@ -320,6 +327,7 @@ implementation
 uses
   System.Generics.Collections
   , System.StrUtils
+  , System.Classes { TThread -- the thread an open run belongs to }
   , DRagLint.Core.Encoding { 1.52 EXTGAPS2: Utf8ByteColToCharCol }
   , System.RegularExpressions
   , FireDAC.Comp.Client
@@ -502,6 +510,20 @@ type
     Facts: TTypeFacts;
   end;
 
+  { 2.0 LINTSPEED: one file's refs by position, shared by the readers of a run (TExprTypeReader.BeginRunMemo). }
+  IRefMap = interface
+    function Map: TDictionary<Int64, TRefFact>;
+  end;
+
+  TRefMap = class(TInterfacedObject, IRefMap)
+  strict private
+    FMap: TDictionary<Int64, TRefFact>;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    function Map: TDictionary<Int64, TRefFact>;
+  end;
+
   /// <summary>One run over a project index.</summary>
   TRefTypeScan = class  // dl:ok god-class@9eb0, high-response@9eb0 -- REVIEWED 2026-11-05: one scan and its caches; the rules share the type closure and the per-file ref map, and splitting them would only pass that state around
     strict private
@@ -509,7 +531,8 @@ type
       FLib     : ISymbolStore;
       FRules   : TArray<string>;
       FFindings: TList<TLintFinding>;
-      FRefs    : TDictionary<Int64, TRefFact>;
+      FRefs    : TDictionary<Int64, TRefFact>; { the map of FRefMap; never changed once loaded }
+      FRefMap  : IRefMap;
       FByName  : TDictionary<string, TTypeFacts>;
       FById    : TDictionary<Int64, TTypeFacts>;
       FLibName : TDictionary<string, TTypeFacts>;
@@ -704,6 +727,60 @@ begin
   Result:= (Int64(ALine) shl POS_LINE_SHIFT) or Int64(ACol);
 end;
 
+constructor TRefMap.Create;
+begin
+  inherited Create;
+  FMap:= TDictionary<Int64, TRefFact>.Create;
+end;
+
+destructor TRefMap.Destroy;
+begin
+  FMap.Free;
+  inherited Destroy;
+end;
+
+function TRefMap.Map: TDictionary<Int64, TRefFact>;
+begin
+  Result:= FMap;
+end;
+
+{ The open run (TExprTypeReader.BeginRunMemo): the last file's loaded refs and whether the store has the
+  ref_types table. Belongs to the thread that opened it; a scan on any other thread loads for itself. }
+type
+  TRefRun = record
+    Thread  : TThreadID   ; { 0 = no run open }
+    Store   : ISymbolStore; { the store Refs and HasFact are about }
+    FileId  : Int64       ;
+    Refs    : IRefMap     ;
+    FactSeen: Boolean     ; { HasFact was asked of Store }
+    HasFact : Boolean     ;
+  end;
+
+var
+  GRefRun: TRefRun;
+
+{ True while a run is open on this thread; what it kept about another store is dropped. }
+function RefRunFor(const AStore: ISymbolStore): Boolean;
+begin
+  Result:= (GRefRun.Thread <> 0) and (GRefRun.Thread = TThread.CurrentThread.ThreadID);
+  if not Result or (GRefRun.Store = AStore) then Exit;
+  GRefRun.Store   := AStore;
+  GRefRun.FileId  := 0;
+  GRefRun.Refs    := nil;
+  GRefRun.FactSeen:= False;
+end;
+
+class procedure TExprTypeReader.BeginRunMemo;
+begin
+  EndRunMemo;
+  GRefRun.Thread:= TThread.CurrentThread.ThreadID;
+end;
+
+class procedure TExprTypeReader.EndRunMemo;
+begin
+  GRefRun:= Default(TRefRun);
+end;
+
 constructor TRefTypeScan.Create(const AStore, ALibStore: ISymbolStore; const ARules: TArray<string>);
 begin
   inherited Create;
@@ -711,7 +788,8 @@ begin
   FLib     := ALibStore;
   FRules   := ARules;
   FFindings:= TList<TLintFinding>.Create;
-  FRefs    := TDictionary<Int64, TRefFact>.Create;
+  FRefMap  := TRefMap.Create;
+  FRefs    := FRefMap.Map;
   FByName  := TDictionary<string, TTypeFacts>.Create;
   FById    := TDictionary<Int64, TTypeFacts>.Create;
   FLibName := TDictionary<string, TTypeFacts>.Create;
@@ -746,13 +824,14 @@ begin
   FLibName.Free;
   FById.Free;
   FByName.Free;
-  FRefs.Free;
   FFindings.Free;
   inherited Destroy;
 end;
 
 function TRefTypeScan.HasFact: Boolean;
 begin
+  var InRun: Boolean:= RefRunFor(FStore);
+  if InRun and GRefRun.FactSeen then Exit(GRefRun.HasFact);
   FQuery.SQL.Text:= 'SELECT 1 FROM sqlite_master WHERE type = ''table'' AND name = ''ref_types''';
   FQuery.Open;
   try
@@ -760,6 +839,9 @@ begin
   finally
     FQuery.Close;
   end;
+  if not InRun then Exit;
+  GRefRun.HasFact := Result;
+  GRefRun.FactSeen:= True;
 end;
 
 function TRefTypeScan.Findings: TArray<TLintFinding>;
@@ -795,7 +877,15 @@ const
   PROBE_YES = 1;
   PROBE_NO = 2;
 begin
-  FRefs.Clear;
+  var InRun: Boolean:= RefRunFor(FStore);
+  if InRun and (GRefRun.Refs <> nil) and (GRefRun.FileId = AFileId) then
+  begin
+    FRefMap:= GRefRun.Refs;
+    FRefs  := FRefMap.Map;
+    Exit;
+  end;
+  FRefMap:= TRefMap.Create; { a new one, not Clear: another reader may hold the old map }
+  FRefs  := FRefMap.Map;
   if FSubProbe = 0 then
   begin
     FQuery.SQL.Text:= 'SELECT 1 FROM sqlite_master WHERE type = ''table'' AND name = ''ref_subscript_types''';
@@ -859,6 +949,9 @@ begin
   finally
     FQuery.Close;
   end;
+  if not InRun then Exit;
+  GRefRun.Refs  := FRefMap;
+  GRefRun.FileId:= AFileId;
 end;
 
 function TRefTypeScan.FactAt(const ANode: TTSNode; out AFact: TRefFact): Boolean;

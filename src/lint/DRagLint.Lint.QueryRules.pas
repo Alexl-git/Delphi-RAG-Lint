@@ -106,6 +106,29 @@ type
   /// </remarks>
   TQueryCompileState = (qcsPending, qcsReady, qcsFailed);
 
+  /// <summary>Answers "does this file's text contain the literal X" for many literals over one file,
+  /// ASCII case-insensitively, without scanning the text for a literal that cannot be there.</summary>
+  /// <remarks>2.0 LINTSPEED: a bitmap of the text's 3-byte sequences rejects almost every absent literal in a few
+  /// probes; only a literal whose every sequence occurs is searched for. Never answers False for a
+  /// literal that is present. Immutable after Create, so it may be read from several threads.</remarks>
+  TSourceTextIndex = class
+    strict private
+      FText : RawByteString  ; { the file's bytes, ASCII letters lowercased }
+      FGrams: TArray<UInt64> ; { bit per hashed 3-byte sequence of FText }
+    public
+      /// <summary>Indexes one file's text.</summary>
+      /// <param name="ASource">The bytes the queries run over (after preprocessing).</param>
+      constructor Create(const ASource: TBytes);
+      /// <summary>Whether the text contains ALiteral.</summary>
+      /// <param name="ALiteral">A lowercase ASCII literal of at least three characters.</param>
+      /// <returns>True when it occurs, ignoring ASCII case.</returns>
+      function Contains(const ALiteral: string): Boolean;
+  end;
+
+  /// <summary>What one query pattern needs from a file's text: every element is a list of literals of which
+  /// at least one must occur. Empty = the pattern can match any file.</summary>
+  TPatternNeeds = TArray<TArray<string>>;
+
   // A loaded external lint rule expressed as a tree-sitter S-expression query.
   // Sister .json file (same basename) supplies metadata: id, severity, message.
   /// <summary><!-- drag-lint:auto sum -->A loaded external lint rule expressed as a
@@ -195,6 +218,17 @@ type
       FLanguage    : PTSLanguage       ;
       FQuerySource : string            ;
       FCompileState: TQueryCompileState;
+      { 2.0 LINTSPEED: per pattern of FQuery, the literals the file text must hold (PatternNeeds); set with the query. }
+      FNeeds       : TArray<TPatternNeeds>;
+      { 2.0 LINTSPEED: the .scm text, kept for TQueryBatch, which compiles several rules into one query. }
+      FScmText     : string            ;
+      property OwnQuery: TTSQuery read FQuery;
+      { Which of this rule's patterns AText allows; nil = none, the rule cannot report here. }
+      function PossibleIn(const AText: TSourceTextIndex): TArray<Boolean>;
+      { One match of FQuery: evaluates its predicates (APlan) and the sidecar's exemptions and appends the finding,
+        if any, to AFound. APlan and ADecls are the private TPredicatePlan and TDeclScopeCache of this unit. }
+      procedure TakeMatch(const AMatch: TTSQueryMatch; APlan, ADecls: TObject; const ASource, AColSource: TBytes;
+        const AFilePath: string; AFound: TList<TLintFinding>);
       { Everything CreateCompiled does except the query: id, severity, message and every sidecar key. }
       /// <summary><!-- drag-lint:auto sum -->Everything CreateCompiled does except the
       /// query: id, severity, message and every sidecar key.</summary>
@@ -456,6 +490,7 @@ type
       /// <param name="AFilePath"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AOracle">Optional (O2): static facts for #declared-type?, #oracle-via? and #enclosing-class-descends?. nil asks TQueryTypeOracleScope.Current; none = the rule decides as before.</param>
       /// <param name="AColSource">Optional (1.52 BK-TAILS-ENG): the UTF-8 bytes BEFORE the preprocessor blanked inactive branches, same length as ASource; finding columns are counted on it, because a blanked non-ASCII character is one space per BYTE. nil = ASource.</param>
+      /// <param name="AText">Optional (2.0 LINTSPEED): the text index of ASource. With it, a query none of whose patterns can match this text is not run, and a match of a pattern that cannot pass is dropped before its predicates are evaluated. nil = no such filter; the findings are the same.</param>
       /// <returns><!-- drag-lint:auto -->TArray&lt;TLintFinding&gt; -- Observed:
       /// FoundList.ToArray.</returns>
       /// <remarks>
@@ -472,7 +507,7 @@ type
       /// <seealso cref="DRagLint.Lint.QueryRules.TDeclScopeCache.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function Run(const ARootNode: TTSNode; const ASource: TBytes; const AFilePath: string; const AOracle: ITypeOracle = nil; const AColSource: TBytes = nil): TArray<TLintFinding>;
+      function Run(const ARootNode: TTSNode; const ASource: TBytes; const AFilePath: string; const AOracle: ITypeOracle = nil; const AColSource: TBytes = nil; const AText: TSourceTextIndex = nil): TArray<TLintFinding>;
       /// <summary>A literal the FILE TEXT must contain for this rule's query to
       /// be capable of matching -- a cheap pre-filter the caller may use to skip
       /// running the query at all. '' when no such literal could be proven.</summary>
@@ -513,6 +548,48 @@ type
       property Fixes     : TArray<TSidecarFix> read FFixes;
   end;
 
+  /// <summary>Runs many query rules over a file in a few tree walks instead of one walk per rule.</summary>
+  /// <remarks>2.0 LINTSPEED, for a sweep over many files. The rules' .scm texts are compiled into a few merged
+  /// queries; each match is handed to the rule whose pattern it is, renumbered to that rule's own query, so
+  /// predicates, exemptions, messages and fixes are the rule's own code. The findings per rule are those of
+  /// TQueryRule.Run, in the same order. Costs a second compile, so it does not pay for a single file. Does
+  /// not own the rules, which must outlive it. Not thread-safe.</remarks>
+  TQueryBatch = class
+    strict private
+      type
+        TGroup = record
+          Query  : TTSQuery              ;
+          RuleOf : TArray<Integer>       ; { merged pattern -> index in FRules }
+          LocalOf: TArray<Integer>       ; { merged pattern -> pattern of that rule's query }
+          CapOf  : TArray<TArray<Integer>>; { [position of the rule in this group][merged capture] -> its own id, -1 = none }
+          SlotOf : TArray<Integer>       ; { merged pattern -> first index of CapOf }
+        end;
+      var
+        FRules : TArray<TQueryRule>      ;
+        FPlans : TArray<TObject>         ; { TPredicatePlan per rule: decoded once, regexes compiled once }
+        FGroups: TArray<TGroup>          ;
+      procedure BuildGroup(const ALanguage: PTSLanguage; AFirst, AStep: Integer; var AGroup: TGroup);
+    public
+      /// <summary>Compiles the merged queries.</summary>
+      /// <param name="ALanguage">The grammar the rules are for.</param>
+      /// <param name="ARules">The rules; one that is not CompileState ready is left out.</param>
+      constructor Create(const ALanguage: PTSLanguage; const ARules: TArray<TQueryRule>);
+      destructor Destroy; override;
+      /// <summary>Whether ARule can be asked through this batch.</summary>
+      /// <param name="ARule">A rule of the caller's set.</param>
+      /// <returns>False for a rule that was not ready or whose merged query did not compile: call its Run.</returns>
+      function Holds(const ARule: TQueryRule): Boolean;
+      /// <summary>Runs the active rules over one tree.</summary>
+      /// <param name="ARootNode">The tree.</param>
+      /// <param name="ASource">The bytes the tree was parsed from.</param>
+      /// <param name="AFilePath">The path findings carry.</param>
+      /// <param name="AColSource">As TQueryRule.Run.</param>
+      /// <param name="AText">The text index of ASource.</param>
+      /// <param name="AActive">The rules to run on this file; those the batch does not hold are skipped.</param>
+      /// <returns>One element per element of AActive: its findings.</returns>
+      function Run(const ARootNode: TTSNode; const ASource: TBytes; const AFilePath: string; const AColSource: TBytes;
+        const AText: TSourceTextIndex; const AActive: TArray<TQueryRule>): TArray<TArray<TLintFinding>>;
+  end;
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: DRagLint.Lint.Linter.TLinter.CheckFileImpl (DRagLint.Lint.Linter.pas), DRagLint.Lint.Linter.TLinter.Create (DRagLint.Lint.Linter.pas), DRagLint.Lint.QueryRules.finalization (DRagLint.Lint.QueryRules.pas), DRagLint.Lint.QueryRules.TQueryRule.Run (DRagLint.Lint.QueryRules.pas)</para>
@@ -644,6 +721,14 @@ type
     /// <summary>Times Run was entered -- normally once per scanned file.</summary>
     Calls  : Int64  ;
   end;
+
+/// <summary>The literals of which at least one must occur in any text APattern matches (2.0 LINTSPEED).</summary>
+/// <param name="APattern">A rule predicate's regex, optionally starting with (?i).</param>
+/// <returns>Lowercase ASCII literals of three or more characters; nil when none can be PROVEN, which
+/// callers must read as "may match any text".</returns>
+/// <remarks>Never claims a literal it cannot prove: look-arounds, back-references, inline flag groups and
+/// non-ASCII characters all answer nil.</remarks>
+function RegexNeedsOneOf(const APattern: string): TArray<string>;
 
 /// <summary>Per-rule .scm query cost, most expensive first.</summary>
 /// <returns>One entry per rule that ran; empty when DRAGLINT_PROFILE was unset.</returns>
@@ -818,6 +903,7 @@ uses
   , DRagLint.Lint.RuleCatalog { RegisterSidecarFixRule -- a rule with a "fix" key is fixable }
   , DRagLint.Lint.TargetCompiler { per-entry needs_compiler gate in AttachFix }
   , System.Generics.Defaults { TComparer -- sorting that table by cost }
+  , System.Math            { Min }
   , System.RegularExpressionsCore { ERegularExpressionError -- a bad rule regex }
   ;
 
@@ -1113,6 +1199,313 @@ begin
   end;
 end;
 
+{ TSourceTextIndex }
+
+const
+  TEXT_GRAM_LEN  = 3;        { the sequence length the bitmap is keyed on, and the shortest usable literal }
+  TEXT_GRAM_BITS = 1 shl 18; { 32 KB per file: a 2 MB unit holds a few ten thousand distinct sequences }
+  BITS_PER_WORD  = 64;
+  GRAM_HASH      = 2654435761; { Knuth's multiplicative constant }
+  GRAM_SHIFT     = 14;
+  ASCII_LOWER_BIT = $20;
+
+{ The bitmap slot of three text bytes. }
+function GramSlot(A, B, C: Byte): Cardinal; inline;
+begin
+  { 64-bit product, so no overflow check can fire; the modulus keeps 18 well-mixed bits }
+  Result:= Cardinal((UInt64(Cardinal(A) or (Cardinal(B) shl 8) or (Cardinal(C) shl 16)) * GRAM_HASH shr GRAM_SHIFT) mod TEXT_GRAM_BITS);
+end;
+
+constructor TSourceTextIndex.Create(const ASource: TBytes);
+begin
+  inherited Create;
+  SetLength(FText, Length(ASource));
+  SetLength(FGrams, TEXT_GRAM_BITS div BITS_PER_WORD);
+  var Lowered: PByte:= PByte(PAnsiChar(FText)); { through a pointer: FText[I]:= checks uniqueness per byte }
+  var B1: Byte:= 0;
+  var B2: Byte:= 0;
+  for var I: Integer:= 0 to High(ASource) do
+  begin
+    var B: Byte:= ASource[I];
+    if (B >= Ord('A')) and (B <= Ord('Z')) then B:= B or ASCII_LOWER_BIT;
+    Lowered^:= B;
+    Inc(Lowered);
+    var Slot: Cardinal:= GramSlot(B1, B2, B); { the first two windows hold zero bytes and only set a spare bit }
+    B1:= B2;
+    B2:= B;
+    FGrams[Slot div BITS_PER_WORD]:= FGrams[Slot div BITS_PER_WORD] or (UInt64(1) shl (Slot mod BITS_PER_WORD));
+  end;
+end;
+
+function TSourceTextIndex.Contains(const ALiteral: string): Boolean;
+begin
+  for var I: Integer:= TEXT_GRAM_LEN to Length(ALiteral) do
+  begin
+    var Slot: Cardinal:= GramSlot(Ord(ALiteral[I - 2]), Ord(ALiteral[I - 1]), Ord(ALiteral[I]));
+    if FGrams[Slot div BITS_PER_WORD] and (UInt64(1) shl (Slot mod BITS_PER_WORD)) = 0 then Exit(False);
+  end;
+  Result:= Pos(RawByteString(ALiteral), FText) > 0;
+end;
+
+{ 2.0 LINTSPEED: reads a predicate regex just far enough to say which literals a matching text must hold.
+  Same bar as ExtractRequiredLiteral: PROVEN, NOT GUESSED. Anything it does not know (a look-around, a
+  back-reference, an inline flag group, a counted quantifier on an unknown shape, a non-ASCII character) sets
+  Failed and the regex then yields no requirement, so the rule runs as before. }
+type
+  TRegexNeedReader = record
+  strict private
+    FPat: string ;
+    FPos: Integer;
+    function AtEnd: Boolean;
+    { Steps over a quantifier; True when it allows ZERO occurrences of the atom before it. }
+    function SkipQuantifier(out AHad: Boolean): Boolean;
+    procedure SkipClass;
+    function ReadSequence: TArray<string>;
+    function ReadAlternation: TArray<string>;
+  public
+    Failed: Boolean;
+    function Read(const APattern: string): TArray<string>;
+  end;
+
+function TRegexNeedReader.AtEnd: Boolean;
+begin
+  Result:= FPos > Length(FPat);
+end;
+
+function TRegexNeedReader.SkipQuantifier(out AHad: Boolean): Boolean;
+begin
+  Result:= False;
+  AHad:= False;
+  if AtEnd or not CharInSet(FPat[FPos], ['*', '+', '?', '{']) then Exit;
+  AHad:= True;
+  Result:= FPat[FPos] <> '+'; { a counted quantifier is read as "may be absent": the weaker claim }
+  if FPat[FPos] = '{' then
+  begin
+    while not AtEnd and (FPat[FPos] <> '}') do Inc(FPos);
+    if AtEnd then Failed:= True;
+  end;
+  Inc(FPos);
+  if not AtEnd and CharInSet(FPat[FPos], ['?', '+']) then Inc(FPos); { lazy / possessive }
+end;
+
+{ FPos is on the opening bracket; leaves it behind the closing one. }
+procedure TRegexNeedReader.SkipClass;
+begin
+  Inc(FPos);
+  if not AtEnd and (FPat[FPos] = '^') then Inc(FPos);
+  if not AtEnd and (FPat[FPos] = ']') then Inc(FPos); { a leading ] is a member }
+  while not AtEnd and (FPat[FPos] <> ']') do
+  begin
+    if FPat[FPos] = '[' then Failed:= True; { [:alpha:] and friends: not read }
+    if FPat[FPos] = '\' then Inc(FPos);
+    Inc(FPos);
+  end;
+  if AtEnd then Failed:= True;
+  Inc(FPos);
+end;
+
+{ One branch: the longest literal run, or the literal set of a mandatory group, that every match of the branch
+  holds. nil = none. }
+function TRegexNeedReader.ReadSequence: TArray<string>;
+var
+  Best   : TArray<string>;
+  BestLen: Integer       ;
+  Lit    : string        ; { the run being collected }
+
+  procedure Offer(const ASet: TArray<string>);
+  begin
+    if Length(ASet) = 0 then Exit;
+    var Shortest: Integer:= MaxInt;
+    for var S: string in ASet do Shortest:= Min(Shortest, Length(S));
+    if (Shortest < TEXT_GRAM_LEN) or (Shortest <= BestLen) then Exit;
+    Best:= ASet;
+    BestLen:= Shortest;
+  end;
+
+  procedure EndRun;
+  begin
+    Offer([Lit]);
+    Lit:= '';
+  end;
+
+  procedure TakeLiteral(C: Char);
+  begin
+    if Ord(C) > $7F then Failed:= True;
+    Inc(FPos);
+    var Had: Boolean;
+    var Optional: Boolean:= SkipQuantifier(Had);
+    if not Optional then Lit:= Lit + LowerCase(C);
+    if Had then EndRun; { what follows need not touch the run }
+  end;
+
+begin
+  Best:= nil;
+  BestLen:= 0;
+  Lit:= '';
+  while not (Failed or AtEnd) and not CharInSet(FPat[FPos], ['|', ')']) do
+  begin
+    var Had: Boolean;
+    case FPat[FPos] of
+      '(':
+        begin
+          EndRun;
+          Inc(FPos);
+          if not AtEnd and (FPat[FPos] = '?') then
+          begin
+            if Copy(FPat, FPos, 2) <> '?:' then Failed:= True;
+            Inc(FPos, 2);
+          end;
+          var Group: TArray<string>:= ReadAlternation;
+          if AtEnd or (FPat[FPos] <> ')') then Failed:= True;
+          Inc(FPos);
+          if not SkipQuantifier(Had) then Offer(Group);
+        end;
+      '[':
+        begin
+          EndRun;
+          SkipClass;
+          SkipQuantifier(Had);
+        end;
+      '.', '^', '$':
+        begin
+          EndRun;
+          Inc(FPos);
+          SkipQuantifier(Had);
+        end;
+      '*', '+', '?', '{': Failed:= True;
+      '\':
+        begin
+          Inc(FPos);
+          if AtEnd then Failed:= True
+          else if CharInSet(FPat[FPos], ['d', 'D', 's', 'S', 'w', 'W', 'b', 'B', 'r', 'n', 't']) then
+          begin
+            EndRun;
+            Inc(FPos);
+            SkipQuantifier(Had);
+          end
+          else if CharInSet(FPat[FPos], ['A'..'Z', 'a'..'z', '0'..'9']) then Failed:= True
+          else TakeLiteral(FPat[FPos]);
+        end;
+    else
+      TakeLiteral(FPat[FPos]);
+    end;
+  end;
+  EndRun;
+  Result:= Best;
+end;
+
+{ Every branch must need something, else the alternation needs nothing. }
+function TRegexNeedReader.ReadAlternation: TArray<string>;
+begin
+  Result:= ReadSequence;
+  var Open: Boolean:= Length(Result) = 0;
+  while not (Failed or AtEnd) and (FPat[FPos] = '|') do
+  begin
+    Inc(FPos);
+    var Branch: TArray<string>:= ReadSequence;
+    Open:= Open or (Length(Branch) = 0);
+    Result:= Result + Branch;
+  end;
+  if Open then Result:= nil;
+end;
+
+function TRegexNeedReader.Read(const APattern: string): TArray<string>;
+const
+  CASELESS_PREFIX = '(?i)';
+begin
+  FPat:= APattern;
+  FPos:= 1;
+  Failed:= False;
+  if StartsStr(CASELESS_PREFIX, FPat) then FPos:= Length(CASELESS_PREFIX) + 1;
+  Result:= ReadAlternation;
+  if Failed or not AtEnd then Result:= nil;
+end;
+
+function RegexNeedsOneOf(const APattern: string): TArray<string>;
+var
+  Reader: TRegexNeedReader;
+begin
+  Result:= Reader.Read(APattern);
+end;
+
+{ What pattern APattern of AQuery needs from the file text: one literal set per positive #match? / #eq? /
+  #any-of? predicate that proves one. A match needs EVERY predicate to pass, and a captured text is a slice
+  of the file, so a file missing one whole set cannot hold a reportable match. }
+function PatternNeeds(const AQuery: TTSQuery; APattern: UInt32): TPatternNeeds;
+const
+  VALUES_FROM = 2; { op, capture, then the value(s) }
+var
+  Args : TArray<string>; { the current predicate: '' stands for a capture }
+  AnyCapValue: Boolean;
+
+  procedure Take(const ASet: TArray<string>);
+  begin
+    if Length(ASet) = 0 then Exit;
+    for var S: string in ASet do
+    begin
+      if Length(S) < TEXT_GRAM_LEN then Exit;
+      for var C: Char in S do
+        if Ord(C) > $7F then Exit;
+    end;
+    Result:= Result + [ASet];
+  end;
+
+  procedure ClosePredicate;
+  begin
+    if (Length(Args) > VALUES_FROM) and not AnyCapValue and (Args[1] = '') then
+      if Args[0] = 'match?' then
+      begin
+        if Length(Args) = VALUES_FROM + 1 then Take(RegexNeedsOneOf(Args[VALUES_FROM]));
+      end
+      else if (Args[0] = 'any-of?') or ((Args[0] = 'eq?') and (Length(Args) = VALUES_FROM + 1)) then
+      begin
+        var Values: TArray<string>:= Copy(Args, VALUES_FROM);
+        for var I: Integer:= 0 to High(Values) do Values[I]:= LowerCase(Values[I]);
+        Take(Values);
+      end;
+    Args:= nil;
+    AnyCapValue:= False;
+  end;
+
+begin
+  Result:= nil;
+  Args:= nil;
+  AnyCapValue:= False;
+  for var Step: TTSQueryPredicateStep in AQuery.PredicatesForPattern(APattern) do
+    case Step.&type of
+      TSQueryPredicateStepTypeDone: ClosePredicate;
+      TSQueryPredicateStepTypeCapture:
+        begin
+          AnyCapValue:= AnyCapValue or (Length(Args) >= VALUES_FROM);
+          Args:= Args + [''];
+        end;
+      TSQueryPredicateStepTypeString:
+        begin
+          var Value: string:= AQuery.StringValueForID(Step.value_id);
+          { a literal in the CAPTURE position is no capture: keep the predicate unread }
+          AnyCapValue:= AnyCapValue or (Length(Args) = 1);
+          Args:= Args + [Value];
+        end;
+    end;
+end;
+
+{ Whether a file with this text can hold a match of a pattern with these needs. }
+function NeedsMet(const ANeeds: TPatternNeeds; const AText: TSourceTextIndex): Boolean;
+begin
+  for var OneOf: TArray<string> in ANeeds do
+  begin
+    var Found: Boolean:= False;
+    for var Literal: string in OneOf do
+      if AText.Contains(Literal) then
+      begin
+        Found:= True;
+        Break;
+      end;
+    if not Found then Exit(False);
+  end;
+  Result:= True;
+end;
+
 { Parses a sidecar "fix" value (one object or an array of objects) into its
   entries, in order; malformed objects are dropped. Grammar: TSidecarFix. }
 function ParseSidecarFix(const AValue: TJSONValue): TArray<TSidecarFix>;
@@ -1245,6 +1638,7 @@ begin
   inherited Create;
   FQuery:= AQuery; { first: Destroy frees it if anything below raises }
   FOwnsQuery:= AOwnsQuery;
+  FScmText:= AQuerySource;
   InitFromSidecar(AQuerySource, AScmPath, AJsonPath);
   var Err: string:= AdoptQuery(AQuery, AErrOff, AErrType, AOwnsQuery);
   if Err <> '' then raise Exception.Create(Err); // dl:ok raise-bare-exception@5e2a -- REVIEWED 2026-12-02 v165 LAZYQ: a rule-load failure is only shown as text by the loader (RULE-LOAD-FAIL), which catches Exception; a subclass would add nothing for any caller
@@ -1255,6 +1649,7 @@ begin
   inherited Create;
   FLanguage:= ALanguage;
   FQuerySource:= AQuerySource;
+  FScmText:= AQuerySource;
   FOwnsQuery:= True;
   FCompileState:= qcsPending;
   InitFromSidecar(AQuerySource, AScmPath, AJsonPath);
@@ -1271,6 +1666,9 @@ begin
   { v165 LAZYQ: an unknown predicate is a load failure, not a pass (see KNOWN_PREDICATES). }
   var Unknown: string:= UnknownPredicate(FQuery);
   if Unknown <> '' then Exit(Format('unknown predicate "#%s" in rule "%s" (source %s)', [Unknown, FId, FSourcePath]));
+  FNeeds:= nil;
+  SetLength(FNeeds, FQuery.PatternCount);
+  for var P: Integer:= 0 to High(FNeeds) do FNeeds[P]:= PatternNeeds(FQuery, P);
   FCompileState:= qcsReady;
   Result:= '';
 end; // function
@@ -2688,72 +3086,176 @@ begin
   Result:= True;
 end; // function
 
-function AllPredicatesPass(const AQuery: TTSQuery; const AMatch: TTSQueryMatch; const ASource: TBytes;
-  ACache: TDeclScopeCache): Boolean;
-var
-  Steps  : TTSQueryPredicateStepArray;
-  Current: TList<TPredicateArg>      ;
-  Arg    : TPredicateArg             ;
-  i      : Integer                   ;
-begin
-  Steps:= AQuery.PredicatesForPattern(AMatch.pattern_index);
-  if Length(Steps) = 0 then Exit(True);
-  Current:= TList<TPredicateArg>.Create;
-  try
-    for i:= 0 to Length(Steps) - 1 do
-    begin
-      case Steps[i].&type of
-        TSQueryPredicateStepTypeCapture:
-        begin
-          Arg.IsCapture:= True;
-          Arg.CaptureIndex:= Steps[i].value_id;
-          Arg.StringValue:= '';
-          Current.Add(Arg);
-        end;
-        TSQueryPredicateStepTypeString:
-        begin
-          Arg.IsCapture   := False;
-          Arg.CaptureIndex:= 0;
-          Arg.StringValue:= AQuery.StringValueForID(Steps[i].value_id);
-          Current.Add(Arg);
-        end;
-        TSQueryPredicateStepTypeDone:
-        begin
-          // End of one predicate. Evaluate; if false, the whole match
-          // fails. Then reset Current for the next predicate (if any).
-          if not EvalPredicate(AMatch, ASource, Current.ToArray, ACache) then Exit(False);
-          Current.Clear;
-        end;
-      end; // case
-    end; // for
-    Result:= True;
-  finally
-    Current.Free;
-  end; // try
-end; // function
+{ 2.0 LINTSPEED: the predicates of one query, decoded once per Run instead of once per match, with each
+  #match? regex compiled once. The static TRegEx.IsMatch compiles its pattern on every call, and a rule on
+  `(identifier)` or `(comment)` asks once per such node of the unit -- that compile was the bulk of the .scm time.
+  Lives inside one Run, so no regex object is ever shared between threads. }
+type
+  TPlannedPredicate = record
+    Args    : TArray<TPredicateArg>;
+    IsRegex : Boolean; { #match? / #not-match? on one capture and one literal pattern }
+    Negated : Boolean;
+    Compiled: Boolean;
+    Regex   : TRegEx ;
+  end;
 
-function TQueryRule.Run(const ARootNode: TTSNode; const ASource: TBytes; const AFilePath: string; const AOracle: ITypeOracle; const AColSource: TBytes): TArray<TLintFinding>;
+  TPredicatePlan = class
+  strict private
+    FQuery   : TTSQuery                          ;
+    FPatterns: TArray<TArray<TPlannedPredicate>> ;
+    FDecoded : TArray<Boolean>                   ;
+    procedure Decode(APattern: Integer);
+    class function RegexPasses(var APred: TPlannedPredicate; const AMatch: TTSQueryMatch; const ASource: TBytes): Boolean; static;
+  public
+    constructor Create(const AQuery: TTSQuery);
+    { Every predicate of AMatch's pattern holds. }
+    function Passes(const AMatch: TTSQueryMatch; const ASource: TBytes; ACache: TDeclScopeCache): Boolean;
+  end;
+
+constructor TPredicatePlan.Create(const AQuery: TTSQuery);
+begin
+  inherited Create;
+  FQuery:= AQuery;
+  SetLength(FPatterns, AQuery.PatternCount);
+  SetLength(FDecoded, AQuery.PatternCount);
+end;
+
+procedure TPredicatePlan.Decode(APattern: Integer);
+const
+  REGEX_ARGS = 3; { op, capture, pattern }
+var
+  Pred: TPlannedPredicate;
+  Arg : TPredicateArg    ;
+begin
+  FDecoded[APattern]:= True;
+  Pred:= Default(TPlannedPredicate);
+  for var Step: TTSQueryPredicateStep in FQuery.PredicatesForPattern(APattern) do
+    if Step.&type = TSQueryPredicateStepTypeDone then
+    begin
+      if (Length(Pred.Args) = REGEX_ARGS) and not Pred.Args[0].IsCapture and Pred.Args[1].IsCapture and not Pred.Args[2].IsCapture then
+      begin
+        Pred.Negated:= Pred.Args[0].StringValue = 'not-match?';
+        Pred.IsRegex:= Pred.Negated or (Pred.Args[0].StringValue = 'match?');
+      end;
+      FPatterns[APattern]:= FPatterns[APattern] + [Pred];
+      Pred:= Default(TPlannedPredicate);
+    end
+    else
+    begin
+      Arg:= Default(TPredicateArg);
+      Arg.IsCapture:= Step.&type = TSQueryPredicateStepTypeCapture;
+      if Arg.IsCapture then Arg.CaptureIndex:= Step.value_id else Arg.StringValue:= FQuery.StringValueForID(Step.value_id);
+      Pred.Args:= Pred.Args + [Arg];
+    end;
+end;
+
+class function TPredicatePlan.RegexPasses(var APred: TPlannedPredicate; const AMatch: TTSQueryMatch; const ASource: TBytes): Boolean;
+begin
+  try
+    if not APred.Compiled then
+    begin
+      APred.Regex:= TRegEx.Create(APred.Args[2].StringValue);
+      APred.Compiled:= True;
+    end;
+    Result:= APred.Regex.IsMatch(ResolveCaptureText(AMatch, APred.Args[1].CaptureIndex, ASource));
+  except
+    on ERegularExpressionError do Result:= False; { a malformed rule regex matches nothing, as in EvalPredicate }
+  end;
+  Result:= Result <> APred.Negated;
+end;
+
+function TPredicatePlan.Passes(const AMatch: TTSQueryMatch; const ASource: TBytes; ACache: TDeclScopeCache): Boolean;
+begin
+  var P: Integer:= AMatch.pattern_index;
+  if not FDecoded[P] then Decode(P);
+  for var I: Integer:= 0 to High(FPatterns[P]) do
+    if FPatterns[P][I].IsRegex then
+    begin
+      if not RegexPasses(FPatterns[P][I], AMatch, ASource) then Exit(False);
+    end
+    else if not EvalPredicate(AMatch, ASource, FPatterns[P][I].Args, ACache) then Exit(False);
+  Result:= True;
+end;
+function TQueryRule.PossibleIn(const AText: TSourceTextIndex): TArray<Boolean>;
+begin
+  SetLength(Result, Length(FNeeds));
+  var Any: Boolean:= False;
+  for var P: Integer:= 0 to High(FNeeds) do
+  begin
+    Result[P]:= NeedsMet(FNeeds[P], AText);
+    Any:= Any or Result[P];
+  end;
+  if not Any then Result:= nil;
+end;
+
+procedure TQueryRule.TakeMatch(const AMatch: TTSQueryMatch; APlan, ADecls: TObject; const ASource, AColSource: TBytes;
+  const AFilePath: string; AFound: TList<TLintFinding>);
+var
+  Captures   : TTSQueryCaptureArray;
+  Finding    : TLintFinding        ;
+  Picked     : TTSNode             ;
+  HasWarn    : Boolean             ;
+begin
+  // v0.3: evaluate predicates before emitting a finding.
+  if not TPredicatePlan(APlan).Passes(AMatch, ASource, TDeclScopeCache(ADecls)) then Exit;
+
+  Captures:= AMatch.CapturesArray;
+  if Length(Captures) = 0 then Exit;
+  // Prefer the capture named @<FWarnCapture>; otherwise pin to the
+  // first capture.
+  Picked := Captures[0].node;
+  HasWarn:= False;
+  for var I: Integer:= 0 to High(Captures) do
+    if (not HasWarn) and SameText(FQuery.CaptureNameForID(Captures[I].index), FWarnCapture) then
+    begin
+      Picked := Captures[I].node;
+      HasWarn:= True;
+    end;
+
+  { Structural exemption (JSON "exclude_if_ancestor"): drop the match when the
+    picked node lives inside one of the excluded node kinds. }
+  if InExcludedAncestor(Picked) then Exit;
+  { Callee exemption (JSON "exclude_if_argument_of"): drop the match when
+    it is an argument of a call this rule declares uninteresting. }
+  if IsArgumentOfExcludedCallee(Picked, ASource) then Exit;
+  if IsPrecededByExcludedText(Picked, Captures, ASource) then Exit;
+  if not HasRequiredAncestor(Picked) then Exit;
+
+  Finding:= Default(TLintFinding);
+  Finding.RuleId  := FId;
+  Finding.Severity:= FSeverity;
+  Finding.FilePath:= AFilePath;
+  Finding.Message := FMessage;
+  if (FMessageWritable <> '') and not HasReadOnlyFacade(Picked, ASource) then Finding.Message:= FMessageWritable;
+  Finding.StartLine:= Integer(Picked.StartPoint.row   ) + 1;
+  Finding.StartCol := Utf8ByteColToCharCol(AColSource, Picked.StartByte, Picked.StartPoint.column) + 1; { 1.52 BK-COLS2: character column }
+  Finding.EndLine  := Integer(Picked.EndPoint  .row   ) + 1;
+  Finding.EndCol   := Utf8ByteColToCharCol(AColSource, Picked.EndByte, Picked.EndPoint.column) + 1;
+  if (Length(FFixes) > 0) and not AttachFix(Finding, Captures, ASource) then Exit;
+  AFound.Add(Finding);
+end;
+
+function TQueryRule.Run(const ARootNode: TTSNode; const ASource: TBytes; const AFilePath: string; const AOracle: ITypeOracle; const AColSource: TBytes; const AText: TSourceTextIndex): TArray<TLintFinding>;
 var
   Cursor     : TTSQueryCursor      ;
   Match      : TTSQueryMatch       ;
-  Captures   : TTSQueryCaptureArray;
-  CapIdx     : UInt32              ;
   FoundList  : TList<TLintFinding> ;
-  Finding    : TLintFinding        ;
-  CapNode    : TTSNode             ;
-  CaptureName: string              ;
-  Picked     : TTSNode             ;
-  HasWarn    : Boolean             ;
-  HasFirst   : Boolean             ;
-  i          : Integer             ;
   ProfT0     : Int64               ;
   Profiled   : Boolean             ;
   DeclCache  : TDeclScopeCache     ; { X-23: #declared-type? scope tables, this tree only }
+  Plan       : TPredicatePlan      ; { 2.0 LINTSPEED: the decoded predicates of FQuery }
   ColSrc     : TBytes              ; { 1.52 BK-TAILS-ENG: the bytes finding columns are counted on }
+  Possible   : TArray<Boolean>     ; { 2.0 LINTSPEED: the patterns this file's text allows; nil = not asked }
 begin
   { v165 LAZYQ: a deferred rule compiles here if no batch compiled it first; a failed one reports nothing. }
   if FCompileState = qcsPending then TQueryRuleLoader.CompilePending([Self]);
   if FCompileState <> qcsReady then Exit(nil);
+  Possible:= nil;
+  if AText <> nil then
+  begin
+    Possible:= PossibleIn(AText);
+    if Possible = nil then Exit(nil); { nothing to report here: the query is not run }
+  end;
   ColSrc:= if Length(AColSource) = Length(ASource) then AColSource else ASource;
   { P3 MEASUREMENT. Off unless DRAGLINT_PROFILE is set -- see QueryRuleTimings.
     try/finally rather than a tail call: several Exit paths below would otherwise
@@ -2765,64 +3267,17 @@ begin
     FoundList:= TList<TLintFinding>.Create;
     Cursor:= TTSQueryCursor.Create;
     DeclCache:= TDeclScopeCache.Create;
+    Plan:= TPredicatePlan.Create(FQuery);
     try
       DeclCache.Oracle:= AOracle;
       if DeclCache.Oracle = nil then DeclCache.Oracle:= TQueryTypeOracleScope.Current;
       Cursor.Execute(FQuery, ARootNode);
       while Cursor.NextMatch(Match) do
-      begin
-        // v0.3: evaluate predicates before emitting a finding.
-        if not AllPredicatesPass(FQuery, Match, ASource, DeclCache) then Continue;
-
-        Captures:= Match.CapturesArray;
-        // Prefer the capture named @<FWarnCapture>; otherwise pin to the
-        // first capture.
-        Picked:= Default(TTSNode);
-        HasWarn := False;
-        HasFirst:= False;
-        for i:= 0 to Length(Captures) - 1 do
-        begin
-          CapIdx:= Captures[i].index;
-          CaptureName:= FQuery.CaptureNameForID(CapIdx);
-          CapNode:= Captures[i].node;
-          if (not HasFirst) then
-          begin
-            Picked  := CapNode;
-            HasFirst:= True;
-          end;
-          if SameText(CaptureName, FWarnCapture) then
-          begin
-            Picked := CapNode;
-            HasWarn:= True;
-            Break;
-          end;
-        end; // for
-        if not (HasWarn or HasFirst) then Continue;
-
-        { Structural exemption (JSON "exclude_if_ancestor"): drop the match when the
-          picked node lives inside one of the excluded node kinds. }
-        if InExcludedAncestor(Picked) then Continue;
-        { Callee exemption (JSON "exclude_if_argument_of"): drop the match when
-          it is an argument of a call this rule declares uninteresting. }
-        if IsArgumentOfExcludedCallee(Picked, ASource) then Continue;
-        if IsPrecededByExcludedText(Picked, Captures, ASource) then Continue;
-        if not HasRequiredAncestor(Picked) then Continue;
-
-        Finding:= Default(TLintFinding);
-        Finding.RuleId  := FId;
-        Finding.Severity:= FSeverity;
-        Finding.FilePath:= AFilePath;
-        Finding.Message := FMessage;
-        if (FMessageWritable <> '') and not HasReadOnlyFacade(Picked, ASource) then Finding.Message:= FMessageWritable;
-        Finding.StartLine:= Integer(Picked.StartPoint.row   ) + 1;
-        Finding.StartCol := Utf8ByteColToCharCol(ColSrc, Picked.StartByte, Picked.StartPoint.column) + 1; { 1.52 BK-COLS2: character column }
-        Finding.EndLine  := Integer(Picked.EndPoint  .row   ) + 1;
-        Finding.EndCol   := Utf8ByteColToCharCol(ColSrc, Picked.EndByte, Picked.EndPoint.column) + 1;
-        if (Length(FFixes) > 0) and not AttachFix(Finding, Captures, ASource) then Continue;
-        FoundList.Add(Finding);
-      end; // while
+        if (Possible = nil) or Possible[Match.pattern_index] then
+          TakeMatch(Match, Plan, DeclCache, ASource, ColSrc, AFilePath, FoundList);
       Result:= FoundList.ToArray;
     finally
+      Plan.Free;
       DeclCache.Free;
       Cursor.Free;
       FoundList.Free;
@@ -2832,6 +3287,173 @@ begin
   end; // try
 end; // function
 
+{ TQueryBatch }
+
+const
+  { Merged queries per batch. One would need the fewest walks but compiles on one thread; four compile in
+    parallel in about the time the rules themselves take. }
+  BATCH_GROUPS = 4;
+  BATCH_PROFILE_ROW = '(shared tree walk)';
+
+constructor TQueryBatch.Create(const ALanguage: PTSLanguage; const ARules: TArray<TQueryRule>);
+begin
+  inherited Create;
+  for var R: TQueryRule in ARules do
+    if R.CompileState = qcsReady then
+    begin
+      FRules:= FRules + [R];
+      FPlans:= FPlans + [TPredicatePlan.Create(R.OwnQuery)];
+    end;
+  SetLength(FGroups, BATCH_GROUPS);
+  TParallel.For(0, BATCH_GROUPS - 1,
+    procedure(AGroup: Integer)
+    begin
+      BuildGroup(ALanguage, AGroup, BATCH_GROUPS, FGroups[AGroup]);
+    end);
+end;
+
+destructor TQueryBatch.Destroy;
+begin
+  for var G: Integer:= 0 to High(FGroups) do FGroups[G].Query.Free;
+  for var P: TObject in FPlans do P.Free;
+  inherited Destroy;
+end;
+
+{ The merged query of rules AFirst, AFirst + AStep, ... and its number tables. Left without a query when the
+  merged text does not compile or does not have the sum of the rules' patterns: those rules then run alone. }
+procedure TQueryBatch.BuildGroup(const ALanguage: PTSLanguage; AFirst, AStep: Integer; var AGroup: TGroup);
+var
+  ErrOff : UInt32       ;
+  ErrType: TTSQueryError;
+begin
+  var Text: TStringBuilder:= TStringBuilder.Create;
+  var Merged: TTSQuery:= nil;
+  try
+    var R: Integer:= AFirst;
+    while R <= High(FRules) do
+    begin
+      Text.Append(FRules[R].FScmText).Append(sLineBreak); { a file may end in a comment }
+      for var P: Integer:= 0 to Integer(FRules[R].OwnQuery.PatternCount) - 1 do
+      begin
+        AGroup.RuleOf := AGroup.RuleOf + [R];
+        AGroup.LocalOf:= AGroup.LocalOf + [P];
+        AGroup.SlotOf := AGroup.SlotOf + [(R - AFirst) div AStep];
+      end;
+      Inc(R, AStep);
+    end;
+    if Text.Length = 0 then Exit;
+    ErrOff:= 0;
+    ErrType:= Default(TTSQueryError);
+    Merged:= TTSQuery.Create(ALanguage, Text.ToString, ErrOff, ErrType);
+    if (Merged.Query = nil) or (Integer(Merged.PatternCount) <> Length(AGroup.RuleOf)) then Exit;
+    R:= AFirst;
+    while R <= High(FRules) do
+    begin
+      var Ids: TArray<Integer>;
+      SetLength(Ids, Merged.CaptureCount);
+      for var C: Integer:= 0 to High(Ids) do
+      begin
+        Ids[C]:= -1;
+        for var Own: Integer:= 0 to Integer(FRules[R].OwnQuery.CaptureCount) - 1 do
+          if FRules[R].OwnQuery.CaptureNameForID(Own) = Merged.CaptureNameForID(C) then Ids[C]:= Own;
+      end;
+      AGroup.CapOf:= AGroup.CapOf + [Ids];
+      Ids:= nil;
+      Inc(R, AStep);
+    end;
+    AGroup.Query:= Merged;
+    Merged:= nil;
+  finally
+    Merged.Free;
+    Text.Free;
+  end;
+end;
+
+function TQueryBatch.Holds(const ARule: TQueryRule): Boolean;
+begin
+  for var R: Integer:= 0 to High(FRules) do
+    if FRules[R] = ARule then Exit(FGroups[R mod BATCH_GROUPS].Query <> nil);
+  Result:= False;
+end;
+
+function TQueryBatch.Run(const ARootNode: TTSNode; const ASource: TBytes; const AFilePath: string; const AColSource: TBytes;
+  const AText: TSourceTextIndex; const AActive: TArray<TQueryRule>): TArray<TArray<TLintFinding>>;
+var
+  Possible: TArray<TArray<Boolean>>    ; { per rule: its patterns this file allows; nil = not run here }
+  Found   : TArray<TList<TLintFinding>>; { per rule, made on its first match }
+  Ticks   : TArray<Int64>              ; { per rule, while profiled }
+  Match   : TTSQueryMatch              ;
+  Caps    : TTSQueryCaptureArray       ;
+begin
+  SetLength(Result, Length(AActive));
+  SetLength(Possible, Length(FRules));
+  SetLength(Found, Length(FRules));
+  SetLength(Ticks, Length(FRules));
+  var InGroup: array[0..BATCH_GROUPS - 1] of Boolean;
+  for var G: Integer:= 0 to BATCH_GROUPS - 1 do InGroup[G]:= False;
+  var RuleNo: TArray<Integer>; { per active rule: its index in FRules, -1 = not held }
+  SetLength(RuleNo, Length(AActive));
+  var Next: Integer:= 0; { both lists are in load order }
+  for var A: Integer:= 0 to High(AActive) do
+  begin
+    RuleNo[A]:= -1;
+    for var Step: Integer:= 0 to High(FRules) do
+    begin
+      var R: Integer:= (Next + Step) mod Length(FRules);
+      if FRules[R] <> AActive[A] then Continue;
+      RuleNo[A]:= R;
+      Next:= R + 1;
+      Possible[R]:= FRules[R].PossibleIn(AText);
+      if Possible[R] <> nil then InGroup[R mod BATCH_GROUPS]:= True;
+      Break;
+    end;
+  end;
+
+  var ColSrc: TBytes:= if Length(AColSource) = Length(ASource) then AColSource else ASource;
+  var Profiled: Boolean:= RuleProfileArmed;
+  var Start: Int64:= if Profiled then TStopwatch.GetTimeStamp else 0;
+  var Cursor: TTSQueryCursor:= TTSQueryCursor.Create;
+  var Decls: TDeclScopeCache:= TDeclScopeCache.Create; { one tree, one oracle: shared by the rules }
+  try
+    Decls.Oracle:= TQueryTypeOracleScope.Current;
+    for var G: Integer:= 0 to BATCH_GROUPS - 1 do
+    begin
+      if not InGroup[G] or (FGroups[G].Query = nil) then Continue;
+      Cursor.Execute(FGroups[G].Query, ARootNode);
+      while Cursor.NextMatch(Match) do
+      begin
+        var P: Integer:= Match.pattern_index;
+        var R: Integer:= FGroups[G].RuleOf[P];
+        var Own: Integer:= FGroups[G].LocalOf[P];
+        if (Possible[R] = nil) or not Possible[R][Own] then Continue;
+        var T0: Int64:= if Profiled then TStopwatch.GetTimeStamp else 0;
+        { the same match in the numbers of the rule's own query }
+        Caps:= Match.CapturesArray;
+        for var C: Integer:= 0 to High(Caps) do Caps[C].index:= FGroups[G].CapOf[FGroups[G].SlotOf[P]][Caps[C].index];
+        Match.pattern_index:= Own;
+        if Length(Caps) > 0 then Match.captures:= @Caps[0];
+        if Found[R] = nil then Found[R]:= TList<TLintFinding>.Create;
+        FRules[R].TakeMatch(Match, FPlans[R], Decls, ASource, ColSrc, AFilePath, Found[R]);
+        if Profiled then Inc(Ticks[R], TStopwatch.GetTimeStamp - T0);
+      end;
+    end;
+    for var A: Integer:= 0 to High(AActive) do
+      if (RuleNo[A] >= 0) and (Found[RuleNo[A]] <> nil) then Result[A]:= Found[RuleNo[A]].ToArray;
+  finally
+    for var L: TList<TLintFinding> in Found do L.Free;
+    Decls.Free;
+    Cursor.Free;
+  end;
+  if not Profiled then Exit;
+  var InRules: Int64:= 0;
+  for var R: Integer:= 0 to High(FRules) do
+    if Possible[R] <> nil then
+    begin
+      NoteRuleTicks(FRules[R].RuleId, Ticks[R]);
+      Inc(InRules, Ticks[R]);
+    end;
+  NoteRuleTicks(BATCH_PROFILE_ROW, TStopwatch.GetTimeStamp - Start - InRules);
+end;
 { Autofix wave A0: the FIRST fix entry that applies to this match is expanded
   onto the finding. An entry applies when its when_capture (if any) is bound
   and its template expands with no placeholder left over. }
