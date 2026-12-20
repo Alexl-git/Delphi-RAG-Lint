@@ -606,6 +606,7 @@ uses
   , DRagLint.Query.ProjectNotes { 1.67 COND-DOC: get_symbol_doc lists every build's notes + the divergence line }
   , System.Math
   , System.Generics.Defaults
+  , DRagLint.Storage.IndexAge { EIndexTooOld }
   , DRagLint.Storage.Schema { 150 SC: IsSchemaReadable, the read gate of OpenStore }  // dl:unit DRagLint.Storage.Schema accepted -- 150 SC: SCHEMA_READ_MIN (and SCHEMA_VERSION) are the read-compat bounds every read gate compares; they travel with the schema
   , DRagLint.Doc.Regions
   , DRagLint.Query.Implementors { get_implementors (interface report, 1.40) }
@@ -1336,7 +1337,7 @@ begin
   Result.IsSchemaCurrent(Found, Expected);
   if not IsSchemaReadable(Found) then // 150 SC: the schema read gate
   begin
-    AError:= Format('index schema v%d < v%d in %s -- nothing was answered. Rebuild it: ' +
+    AError:= Format('index schema v%d < v%d in %s: the index was built by an older drag-lint -- nothing was answered. Update it: ' +
       '"drag-lint index --project <file.dproj> --db <db>" for a project index, or ' +
       '"drag-lint index <dir> --db <db>" for a library index', [Found, SCHEMA_READ_MIN, ADbPath]);
     Result:= nil;
@@ -1655,7 +1656,8 @@ begin
       var ToolName: string:= '';
       if (AParams <> nil) and (AParams.GetValue('name') <> nil) then ToolName:= AParams.GetValue('name').Value;
       var Reply: TJSONObject:= TJSONObject.Create;
-      Reply.AddPair('content', TextContent(Format('drag-lint: tool %s failed: %s: %s', [ToolName, E.ClassName, E.Message])));
+      Reply.AddPair('content', TextContent(if E is EIndexTooOld then Format('drag-lint: %s: %s', [ToolName, E.Message])
+        else Format('drag-lint: tool %s failed: %s: %s', [ToolName, E.ClassName, E.Message])));
       Reply.AddPair('isError', TJSONBool.Create(True));
       try
         SendResult(AId, Reply);

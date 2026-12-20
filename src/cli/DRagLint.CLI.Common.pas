@@ -1813,9 +1813,8 @@ begin
         opt-out -- and where the 11 verbs measured printing it to stdout stop
         corrupting machine-readable output. AQuiet is kept: it still lets a
         caller that reports the schema gap ITSELF avoid saying it twice. }
-      Writeln(ErrOutput, Format('index schema v%d < v%d (%s): to migrate, run "drag-lint index --project <file.dproj> --db <db>"'
-                   + ' for a project index, or "drag-lint index <dir> --db <db>" for a library index',
-                   [Found, SCHEMA_READ_MIN, SchemaUnreadableReason(Found)]));
+      Writeln(ErrOutput, Format('index schema v%d < v%d: built by an older drag-lint; %s'
+                   + ' (a library index: drag-lint index <dir> --db <db>)', [Found, SCHEMA_READ_MIN, SchemaUnreadableReason(Found)]));
   end;
   { INDEX FRESHNESS -- the 2026-08-13 owner ruling, warn-only half.
     "A stale DB is not authoritative; the answer is to rescan, not to report."
