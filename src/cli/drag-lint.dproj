@@ -454,6 +454,7 @@
         <DCCReference Include="..\lint\v210\DRagLint.V210.Modern.Support.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.PlusOneCompare.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.ManualMinMax.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.LoopCounter.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.Modern.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V210.Modern.pas"/>
         <DCCReference Include="..\lint\v168\DRagLint.V168.SCA.pas"/>

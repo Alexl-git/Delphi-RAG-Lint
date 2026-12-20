@@ -9,6 +9,7 @@ implementation
 uses
   DLT.V210rulemod.PlusOneCompare,
   DLT.V210rulemod.ManualMinMax,
+  DLT.V210rulemod.LoopCounter,
   DLT.V210rulemod.Common;
 
 end.

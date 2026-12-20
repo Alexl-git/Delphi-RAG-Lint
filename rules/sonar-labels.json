@@ -261,6 +261,7 @@
   "grouped-declaration": {"type": "maintainability"},
   "guid-on-generic-interface": {"type": "reliability"},
   "halt-in-library": {"type": "maintainability"},
+  "hand-kept-loop-counter": {"type": "maintainability"},
   "handle-leak": {"type": "reliability"},
   "handler-type-never-raised": {"type": "reliability"},
   "hanging-handler": {"type": "reliability"},

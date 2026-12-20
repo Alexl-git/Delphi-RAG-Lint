@@ -261,6 +261,7 @@
   "grouped-declaration": {},
   "guid-on-generic-interface": {},
   "halt-in-library": {"cert": ["ENV32-C"], "misra": ["MISRA-C-2012-R21.8"], "weak": ["ENV32-C"]},
+  "hand-kept-loop-counter": {},
   "handle-leak": {"cwe": ["CWE-775"]},
   "handler-type-never-raised": {},
   "hanging-handler": {"cwe": ["CWE-561"], "weak": ["CWE-561"]},

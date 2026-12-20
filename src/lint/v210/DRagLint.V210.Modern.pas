@@ -47,6 +47,7 @@ uses
   , DRagLint.V210.BugShape.Support
   , DRagLint.V210.PlusOneCompare
   , DRagLint.V210.ManualMinMax
+  , DRagLint.V210.LoopCounter
   ;
 
 type
@@ -94,6 +95,7 @@ begin
   begin
     AddSimpler(RULE_COMPARISON_PLUS_ONE, CheckPlusOneCompare, 'X >= Y + 1 on whole numbers is X > Y');
     AddSimpler(RULE_MANUAL_MIN_MAX, CheckManualMinMax, 'An if that picks the smaller or larger number, or clamps one: Min, Max, EnsureRange');
+    AddSimpler(RULE_HAND_KEPT_COUNTER, CheckLoopCounter, 'A counter raised by one on every pass of a for loop repeats the loop variable', False);
   end;
   Result:= GRules;
 end;
