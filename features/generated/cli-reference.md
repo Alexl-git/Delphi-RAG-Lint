@@ -1480,6 +1480,7 @@ Described in:
 * [doc-engine-refresh: engine-written doc text is behind the index](../../docs/wiki/doc-engine-refresh.md)
 * [Effect-free call in a loop that could move out (lint rule)](../../docs/wiki/effect-free-in-loop-invariant.md)
 * [Finalization reaching a unit already finalized (lint rule)](../../docs/wiki/finalization-after-dependency.md)
+* [Portable finding fingerprints](../../docs/wiki/finding-fingerprints.md)
 * [Fix all in project](../../docs/wiki/Fix-all-in-project.md)
 * [Data-flow rules that know a parameter's mode](../../docs/wiki/flow-out-arg-rules.md)
 * [Lint rule: form no menu or click reaches (form-no-ui-path)](../../docs/wiki/form-no-ui-path.md)
