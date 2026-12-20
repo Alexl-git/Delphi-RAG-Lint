@@ -1,0 +1,26 @@
+# autotest__run_convert_apply_semantics_controls	static+runtime labels; seed log: seed\tests__autotest__run_convert_apply_semantics_controls.ps1.log
+V the fixture index was built	static+runtime	1	
+V the load checker is available (lib\DfmLoadCheck.ps1)	static+runtime	1	
+V the FireDAC loader is available (lib\FireDacLoad.ps1)	static+runtime	1	
+F4-0 --apply exits 0	static+runtime	1	
+F4-1 the converted ParDM.dfm loads into real FireDAC classes with no reader error	static+runtime	1	
+F4-2 TFDQuery qry has Params.Count = 3	static+runtime	1	
+F4-3 param 0: CODE ftString ptInput ab	static+runtime	1	
+F4-4 param 1: ID ftInteger ptInput 7	static+runtime	1	
+F4-5 param 2: RATE ftFloat ptInputOutput, no value	static+runtime	1	
+F4-6 positive control: a malformed ParamData item (Bogus = 1) FAILS the real load	static+runtime	1	
+S0 dry run: apply/1 JSON, ok	static+runtime	1	
+S1 --apply exits 0	static+runtime	1	
+F1a the #mapping #apply'd in the TSrcDb block fires there: db Kind = gkMan	static+runtime	1	
+F1a ... and NOT in the TSrcTbl block: tbl has no Kind	static+runtime	1	
+F1b the file-scope #link Remark <- Hint applies in every block: db and tbl	static+runtime	1	
+F1c/d the file-scope (no preceding #convert) #link rewrites EVERY instance's .pas site, once each	static+runtime	1	
+F6a visual (published Left/Top) with #link: exactly one Left = 5 and one Top = 6	static+runtime	1	
+F6b visual with NO #link: the DesignInfo fallback does not carry them	static+runtime	1	
+F6c ... they are reported unlinked instead (rules decide)	static+runtime	1	
+F6d non-visual control: db keeps Left = 10, Top = 20 once each	static+runtime	1	
+F2a target chain over THREE units (LibT.TDstAuto2 -> LibM.TMidFld -> LibS.TBaseFld): no Gen written on fa	static+runtime	1	
+F2b ... and the skip is reported	static+runtime	1	
+G1 generic ancestor (TDstG = class(TGenBase<Integer>)): no Gen written on fg, and reported	static+runtime	1	
+L the converted .dfm files LOAD (text -> binary -> text -> binary)	static+runtime	1	
+C the converted ScopeDM and ParDM compile with dcc64 (private -E/-NU)	static+runtime	1	

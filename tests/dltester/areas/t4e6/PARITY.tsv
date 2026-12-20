@@ -444,3 +444,32 @@ autotest__run_cyclefix_initorder_proof_dcc	d.2 no .dpr in the index: refused "no
 autotest__run_cyclefix_initorder_proof_dcc	e.1 predicted Part B: init-order kept, "re-checked against the program order once Part A is applied"	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
 autotest__run_cyclefix_initorder_proof_dcc	e.2 Part A applied (exit 0)	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
 autotest__run_cyclefix_initorder_proof_dcc	e.3 after Part A + reindex the same edge is planned with the proof line	TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck	exe	check-for-check
+autotest__run_coherence	CoherenceHarness.dpr builds (Win64 Debug)	TDLT4e6CoherenceTest.TT4e6CoherenceCheck	exe	check-for-check
+autotest__run_coherence	harness overall exit code 0	TDLT4e6CoherenceTest.TT4e6CoherenceCheck	exe	check-for-check
+autotest__run_coherence	PASS 3 results returned	TDLT4e6CoherenceTest.TT4e6CoherenceCheck	exe	check-for-check
+autotest__run_coherence	PASS fresh member Indexed	TDLT4e6CoherenceTest.TT4e6CoherenceCheck	exe	check-for-check
+autotest__run_coherence	PASS fresh member IndexFresh	TDLT4e6CoherenceTest.TT4e6CoherenceCheck	exe	check-for-check
+autotest__run_coherence	PASS fresh member CompiledFresh	TDLT4e6CoherenceTest.TT4e6CoherenceCheck	exe	check-for-check
+autotest__run_coherence	PASS fresh member NOT incoherent	TDLT4e6CoherenceTest.TT4e6CoherenceCheck	exe	check-for-check
+autotest__run_coherence	PASS stale-compile member Indexed	TDLT4e6CoherenceTest.TT4e6CoherenceCheck	exe	check-for-check
+autotest__run_coherence	PASS stale-compile member IndexFresh	TDLT4e6CoherenceTest.TT4e6CoherenceCheck	exe	check-for-check
+autotest__run_coherence	PASS stale-compile member CompiledFresh=False	TDLT4e6CoherenceTest.TT4e6CoherenceCheck	exe	check-for-check
+autotest__run_coherence	PASS stale-compile member IS incoherent	TDLT4e6CoherenceTest.TT4e6CoherenceCheck	exe	check-for-check
+autotest__run_coherence	PASS absent member NOT Indexed	TDLT4e6CoherenceTest.TT4e6CoherenceCheck	exe	check-for-check
+autotest__run_coherence	PASS absent member IS incoherent	TDLT4e6CoherenceTest.TT4e6CoherenceCheck	exe	check-for-check
+autotest__run_coherence	fresh member Indexed	TDLT4e6CoherenceTest.TT4e6CoherenceCheck	exe	check-for-check
+autotest__run_coherence	fresh member IndexFresh	TDLT4e6CoherenceTest.TT4e6CoherenceCheck	exe	check-for-check
+autotest__run_coherence	fresh member CompiledFresh	TDLT4e6CoherenceTest.TT4e6CoherenceCheck	exe	check-for-check
+autotest__run_coherence	fresh member NOT incoherent	TDLT4e6CoherenceTest.TT4e6CoherenceCheck	exe	check-for-check
+autotest__run_coherence	stale-compile member Indexed	TDLT4e6CoherenceTest.TT4e6CoherenceCheck	exe	check-for-check
+autotest__run_coherence	stale-compile member IndexFresh	TDLT4e6CoherenceTest.TT4e6CoherenceCheck	exe	check-for-check
+autotest__run_coherence	stale-compile member CompiledFresh=False	TDLT4e6CoherenceTest.TT4e6CoherenceCheck	exe	check-for-check
+autotest__run_coherence	stale-compile member IS incoherent	TDLT4e6CoherenceTest.TT4e6CoherenceCheck	exe	check-for-check
+autotest__run_coherence	absent member NOT Indexed	TDLT4e6CoherenceTest.TT4e6CoherenceCheck	exe	check-for-check
+autotest__run_coherence	absent member IS incoherent	TDLT4e6CoherenceTest.TT4e6CoherenceCheck	exe	check-for-check
+autotest__run_comment_facts_parity	P1 CommentFactsParity.dpr builds (dcc64)	TDLT4e6CommentFactsParityTest.TT4e6CommentFactsParityCheck	exe	check-for-check
+autotest__run_comment_facts_parity	P2 parity: no tuple on one side only	TDLT4e6CommentFactsParityTest.TT4e6CommentFactsParityCheck	exe	check-for-check
+autotest__run_comment_facts_parity	P3 non-vacuous (doc >= 1000, ok >= 50, bk >= 1 on both sides)	TDLT4e6CommentFactsParityTest.TT4e6CommentFactsParityCheck	exe	check-for-check
+autotest__run_comment_facts_parity	PC1 dropping '//' rows makes OK parity FAIL	TDLT4e6CommentFactsParityTest.TT4e6CommentFactsParityCheck	exe	check-for-check
+autotest__run_comment_facts_parity	PC2 dropping '///' rows makes DOC parity FAIL	TDLT4e6CommentFactsParityTest.TT4e6CommentFactsParityCheck	exe	check-for-check
+autotest__run_config_build	(drag-lint-config 1.70.0-alpha)	TDLT4e6ConfigBuildTest.TT4e6ConfigBuildCheck	exe	check-for-check

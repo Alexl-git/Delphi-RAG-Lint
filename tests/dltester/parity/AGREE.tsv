@@ -1583,3 +1583,9 @@ autotest__run_lintfix_compilegate	c331cf352	PASS	PASS	exe
 autotest__run_naming_fix_gate	c331cf352	PASS	PASS	exe
 autotest__run_menu_tree_tests	c331cf352	PASS	PASS	exe
 autotest__run_indexjob_tests	c331cf352	PASS	PASS	exe
+autotest__run_convert_apply_semantics_controls	c331cf352	PASS	PASS	exe
+autotest__run_convert_apply_semantics	c331cf352	PASS	PASS	exe
+autotest__run_convert_apply_strip_db	c331cf352	PASS	PASS	exe
+autotest__run_coherence	c331cf352	PASS	PASS	exe
+autotest__run_comment_facts_parity	c331cf352	PASS	PASS	exe
+autotest__run_config_build	c331cf352	PASS	PASS	exe

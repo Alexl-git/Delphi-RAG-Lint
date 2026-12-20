@@ -1,9 +1,9 @@
 # runner	twin unit	tests (DTEST4E sub-slice t4e6: FIXDCC/ENGDCC runners; compiles gated through DLT.T4e.Dcc in scratch; engine on the process route)
 run_check_init_events.ps1	DLT.T4e6.CheckInitEvents	47 tests DELETED 1.70.1 TESTCONVX (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 42 of 47)
-run_coherence.ps1	DLT.T4e6.Coherence	13
-run_comment_facts_parity.ps1	DLT.T4e6.CommentFactsParity	5
+run_coherence.ps1	DLT.T4e6.Coherence	13 DELETED 2.1 CONV13 (exe-mode AGREE PASS/PASS, same engine, 13 checks; RED: src\core\DRagLint.Project.Coherence.pas with IsIncoherent rewritten to Result:= False (mutated copy swapped in for the run, restored after); red: 3 of 13 cases failed (stale-compile member IS incoherent, absent member IS incoherent, and the harness exit code); the runner fails the same checks)
+run_comment_facts_parity.ps1	DLT.T4e6.CommentFactsParity	5 DELETED 2.1 CONV13 (exe-mode AGREE PASS/PASS, same engine, 5 checks; RED: src\index\DRagLint.Index.CommentFacts.pas with ExtractCommentFacts returning nil at once (mutated copy swapped in for the run, restored after); red: 2 of 5 cases failed (P2 parity, P3 non-vacuous); the runner: 3 passed, 2 failed)
 run_completion_text_guard.ps1	DLT.T4e6.CompletionTextGuard	16
-run_config_build.ps1	DLT.T4e6.ConfigBuild	3
+run_config_build.ps1	DLT.T4e6.ConfigBuild	3 DELETED 2.1 CONV13 (exe-mode AGREE PASS/PASS, same engine, 3 checks; RED: src\config\Config.ManifestSession.pas with the unit name changed (mutated copy swapped in for the run, restored after); red: 3 of 3 cases failed (build fails, the later two not reached); the runner: FAIL build, exit 1)
 run_config_save_guard.ps1	DLT.T4e6.ConfigSaveGuard	73 DELETED 1.70 TESTCONVAB (exe-mode AGREE PASS/PASS 73/73, same engine; RED: Config.ManifestSession load-error guard disabled -> PS and twin fail the same 8 checks in the same places)
 run_convert_apply_inherited_retype.ps1	TWINNED	TDLT4e6ConvertApplyInheritedRetypeTest DELETED 1.70 TESTCONVAC (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 54 of 54)
 run_convert_apply_uses_reconcile.ps1	DLT.T4e6.ConvertApplyUsesReconcile	114

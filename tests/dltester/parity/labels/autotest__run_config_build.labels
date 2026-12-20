@@ -1,0 +1,2 @@
+# autotest__run_config_build	static+runtime labels; seed log: seed\tests__autotest__run_config_build.ps1.log
+(drag-lint-config 1.70.0-alpha)	runtime	1	

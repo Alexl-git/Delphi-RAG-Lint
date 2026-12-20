@@ -1,0 +1,24 @@
+# autotest__run_coherence	static+runtime labels; seed log: seed\tests__autotest__run_coherence.ps1.log
+CoherenceHarness.dpr builds (Win64 Debug)	static+runtime	1	
+harness overall exit code 0	static+runtime	1	
+PASS 3 results returned	runtime	1	
+PASS fresh member Indexed	runtime	1	
+PASS fresh member IndexFresh	runtime	1	
+PASS fresh member CompiledFresh	runtime	1	
+PASS fresh member NOT incoherent	runtime	1	
+PASS stale-compile member Indexed	runtime	1	
+PASS stale-compile member IndexFresh	runtime	1	
+PASS stale-compile member CompiledFresh=False	runtime	1	
+PASS stale-compile member IS incoherent	runtime	1	
+PASS absent member NOT Indexed	runtime	1	
+PASS absent member IS incoherent	runtime	1	
+fresh member Indexed	runtime	1	
+fresh member IndexFresh	runtime	1	
+fresh member CompiledFresh	runtime	1	
+fresh member NOT incoherent	runtime	1	
+stale-compile member Indexed	runtime	1	
+stale-compile member IndexFresh	runtime	1	
+stale-compile member CompiledFresh=False	runtime	1	
+stale-compile member IS incoherent	runtime	1	
+absent member NOT Indexed	runtime	1	
+absent member IS incoherent	runtime	1	

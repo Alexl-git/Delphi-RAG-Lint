@@ -1,0 +1,6 @@
+# autotest__run_comment_facts_parity	static+runtime labels; seed log: seed\tests__autotest__run_comment_facts_parity.ps1.log
+P1 CommentFactsParity.dpr builds (dcc64)	static+runtime	1	
+P2 parity: no tuple on one side only	static+runtime	1	
+P3 non-vacuous (doc >= 1000, ok >= 50, bk >= 1 on both sides)	static+runtime	1	
+PC1 dropping '//' rows makes OK parity FAIL	static+runtime	1	
+PC2 dropping '///' rows makes DOC parity FAIL	static+runtime	1	
