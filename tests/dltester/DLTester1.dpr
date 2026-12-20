@@ -370,7 +370,8 @@ uses
   DLT.Area.V172owasp in 'areas\v172owasp\DLT.Area.V172owasp.pas',
   DLT.Area.V172fprint in 'areas\v172fprint\DLT.Area.V172fprint.pas',
   DLT.Area.V210importcov in 'areas\v210importcov\DLT.Area.V210importcov.pas',
-  DLT.Area.V210medsec in 'areas\v210medsec\DLT.Area.V210medsec.pas';
+  DLT.Area.V210medsec in 'areas\v210medsec\DLT.Area.V210medsec.pas',
+  DLT.Area.V210medbug1 in 'areas\v210medbug1\DLT.Area.V210medbug1.pas';
 
 const
   EXIT_FAILED = 1;

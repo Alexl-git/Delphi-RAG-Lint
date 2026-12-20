@@ -1,0 +1,351 @@
+unit DRagLint.V210.BugShape.Support;
+
+{ Shared reader of the 2.1 bug-shape rules: one parsed unit, its nodes by type, the declared type of a name and the
+  value of a constant. Every lookup answers "unknown" instead of guessing; a rule that gets "unknown" stays silent. }
+
+interface
+
+uses
+  System.SysUtils
+  , System.Generics.Collections
+  , TreeSitter
+  , DRagLint.Core.Model
+  , DRagLint.V151.Api
+  , DRagLint.Lint.RefTypeRules
+  ;
+
+const
+  /// <summary>Category of every bug-shape rule.</summary>
+  BUG_SHAPE_CATEGORY = 'bug-patterns';
+  /// <summary>Severity of every bug-shape rule.</summary>
+  BUG_SHAPE_SEVERITY = 'warning';
+
+type
+  /// <summary>One unit as the bug-shape rules read it.</summary>
+  /// <remarks>Not thread-safe; lives for one CheckFile call. Must not outlive the stores of its context.</remarks>
+  TBugShapeUnit = class  // dl:ok high-response@5f6f -- REVIEWED 2026-12-20 v210 MEDBUG1: the one shared reader of the bug-shape rules; small lookup methods
+  strict private
+    FCtx: TV151FileCtx;
+    FSrc: TBytes;
+    FRoot: TTSNode;
+    FNodes: TObjectDictionary<string, TList<TTSNode>>;
+    FConsts: TDictionary<string, Extended>;
+    FUnitTypes: TDictionary<string, string>;
+    FRoutineTypes: TObjectDictionary<Cardinal, TDictionary<string, string>>;
+    FReader: TExprTypeReader;
+    procedure Collect(const ANode: TTSNode);
+    procedure AddNames(const ADecl: TTSNode; ATypes: TDictionary<string, string>);
+    procedure AddDecls(const ANode: TTSNode; ATypes: TDictionary<string, string>; AInRoutine: Boolean);
+    function RoutineTypes(const ARoutine: TTSNode): TDictionary<string, string>;
+    function UnitTypes: TDictionary<string, string>;
+    function Consts: TDictionary<string, Extended>;
+    function DeclaredType(const AIdent: TTSNode): string;
+  public
+    /// <summary>Reads the node lists of a parsed unit.</summary>
+    /// <param name="ACtx">The file being linted; the stores may be nil.</param>
+    /// <param name="ASrc">The bytes the tree was parsed from (UTF-8).</param>
+    /// <param name="ARoot">Root node of the parse tree.</param>
+    constructor Create(const ACtx: TV151FileCtx; const ASrc: TBytes; const ARoot: TTSNode);
+    destructor Destroy; override;
+    /// <summary>Every node of one type, in source order.</summary>
+    /// <param name="AType">One of the collected node types (see COLLECTED).</param>
+    /// <returns>The nodes; nil when there is none.</returns>
+    function Nodes(const AType: string): TArray<TTSNode>;
+    /// <summary>Source text of a node.</summary>
+    /// <param name="ANode">Any node; a null node gives ''.</param>
+    /// <returns>The text as written.</returns>
+    function Text(const ANode: TTSNode): string;
+    /// <summary>Source text of a node, lower case, blanks removed: the key two equal expressions share.</summary>
+    /// <param name="ANode">Any node; a null node gives ''.</param>
+    /// <returns>The normalised text.</returns>
+    function Key(const ANode: TTSNode): string;
+    /// <summary>The expression inside any number of parentheses.</summary>
+    /// <param name="ANode">An expression node.</param>
+    /// <returns>ANode itself when it is not parenthesised.</returns>
+    class function Strip(const ANode: TTSNode): TTSNode; static;
+    /// <summary>Node type of the operator of a binary or unary expression.</summary>
+    /// <param name="ANode">The expression.</param>
+    /// <returns>`kAdd`, `kEq` ..; '' when ANode has no operator.</returns>
+    class function Op(const ANode: TTSNode): string; static;
+    /// <summary>One argument of a call.</summary>
+    /// <param name="ACall">An exprCall node.</param>
+    /// <param name="AIndex">Zero-based position.</param>
+    /// <returns>The argument; a null node when there is none.</returns>
+    class function Arg(const ACall: TTSNode; AIndex: Integer): TTSNode; static;
+    /// <summary>Number of arguments of a call.</summary>
+    /// <param name="ACall">An exprCall node.</param>
+    /// <returns>0 for a call without an argument list.</returns>
+    class function ArgCount(const ACall: TTSNode): Integer; static;
+    /// <summary>The nearest enclosing routine.</summary>
+    /// <param name="ANode">Any node.</param>
+    /// <returns>The defProc node; a null node outside every routine.</returns>
+    class function Routine(const ANode: TTSNode): TTSNode; static;
+    /// <summary>Type leaf of an expression, case as written in its declaration.</summary>
+    /// <param name="ANode">The expression.</param>
+    /// <returns>The index's answer, else the type written in this unit for a plain name; '' when unknown.</returns>
+    function TypeOf(const ANode: TTSNode): string;
+    /// <summary>True when the expression is proven to be a long string.</summary>
+    /// <param name="ANode">The expression; a string literal counts.</param>
+    /// <returns>False when the type is unknown.</returns>
+    function IsString(const ANode: TTSNode): Boolean;
+    /// <summary>True when the expression is proven to be a number.</summary>
+    /// <param name="ANode">The expression.</param>
+    /// <returns>False when the type is unknown.</returns>
+    function IsNumber(const ANode: TTSNode): Boolean;
+    /// <summary>Value of a constant number: a literal, a signed literal or a constant of this unit.</summary>
+    /// <param name="ANode">The expression.</param>
+    /// <param name="AValue">Out: the value; 0 when the result is False.</param>
+    /// <returns>False for anything else, and for a name two constants of the unit share.</returns>
+    function ConstValue(const ANode: TTSNode; out AValue: Extended): Boolean;
+    /// <summary>The index-backed type reader of this unit.</summary>
+    /// <returns>Owned by this object; Ready is False without an index.</returns>
+    function Reader: TExprTypeReader;
+    /// <summary>Builds one finding.</summary>
+    /// <param name="ARule">Rule id.</param>
+    /// <param name="ANode">The node the finding spans.</param>
+    /// <param name="AMessage">The message.</param>
+    /// <returns>The finding.</returns>
+    function Finding(const ARule: string; const ANode: TTSNode; const AMessage: string): TLintFinding;
+    /// <summary>The file being linted.</summary>
+    property Ctx: TV151FileCtx read FCtx;
+  end;
+
+implementation
+
+uses
+  System.StrUtils
+  , DRagLint.V151.CMP.Support
+  ;
+
+const
+  COLLECTED: array[0..7] of string = ('exprBinary', 'exprCall', 'assignment', 'range', 'declClass', 'defProc', 'declConst',
+    'literalString');
+  STRING_TYPES: array[0..5] of string = ('string', 'ansistring', 'unicodestring', 'rawbytestring', 'widestring', 'utf8string');
+  NUMBER_TYPES: array[0..23] of string = ('integer', 'int64', 'cardinal', 'word', 'byte', 'smallint', 'shortint', 'longint',
+    'longword', 'nativeint', 'nativeuint', 'uint64', 'fixedint', 'fixeduint', 'dword', 'single', 'double', 'extended', 'real',
+    'currency', 'comp', 'tdatetime', 'tdate', 'ttime');
+  N_IDENT = 'identifier';
+  N_PARENS = 'exprParens';
+  N_ROUTINE = 'defProc';
+  N_LITERAL_STRING = 'literalString';
+  F_TYPE = 'type';
+  F_OPERATOR = 'operator';
+  F_ARGS = 'args';
+
+constructor TBugShapeUnit.Create(const ACtx: TV151FileCtx; const ASrc: TBytes; const ARoot: TTSNode);
+begin
+  inherited Create;
+  FCtx:= ACtx;
+  FSrc:= ASrc;
+  FRoot:= ARoot;
+  FNodes:= TObjectDictionary<string, TList<TTSNode>>.Create([doOwnsValues]);
+  for var LType: string in COLLECTED do FNodes.Add(LType, TList<TTSNode>.Create);
+  FRoutineTypes:= TObjectDictionary<Cardinal, TDictionary<string, string>>.Create([doOwnsValues]);
+  Collect(ARoot);
+end;
+
+destructor TBugShapeUnit.Destroy;
+begin
+  FReader.Free;
+  FRoutineTypes.Free;
+  FUnitTypes.Free;
+  FConsts.Free;
+  FNodes.Free;
+  inherited Destroy;
+end;
+
+procedure TBugShapeUnit.Collect(const ANode: TTSNode);
+var
+  LList: TList<TTSNode>;
+begin
+  if ANode.IsNull then Exit;
+  if FNodes.TryGetValue(ANode.NodeType, LList) then LList.Add(ANode);
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do Collect(ANode.NamedChild(I));
+end;
+
+function TBugShapeUnit.Nodes(const AType: string): TArray<TTSNode>;
+var
+  LList: TList<TTSNode>;
+begin
+  Result:= if FNodes.TryGetValue(AType, LList) then LList.ToArray else nil;
+end;
+
+function TBugShapeUnit.Text(const ANode: TTSNode): string;
+begin
+  Result:= CmpText(FSrc, ANode);
+end;
+
+function TBugShapeUnit.Key(const ANode: TTSNode): string;
+begin
+  Result:= CmpLow(FSrc, ANode);
+end;
+
+class function TBugShapeUnit.Strip(const ANode: TTSNode): TTSNode;
+begin
+  Result:= ANode;
+  while (not Result.IsNull) and (Result.NodeType = N_PARENS) and (Result.NamedChildCount = 1) do Result:= Result.NamedChild(0);
+end;
+
+class function TBugShapeUnit.Op(const ANode: TTSNode): string;
+begin
+  Result:= '';
+  if ANode.IsNull then Exit;
+  var LOp: TTSNode:= ANode.ChildByField(F_OPERATOR);
+  if not LOp.IsNull then Result:= LOp.NodeType;
+end;
+
+class function TBugShapeUnit.ArgCount(const ACall: TTSNode): Integer;
+begin
+  var LArgs: TTSNode:= ACall.ChildByField(F_ARGS);
+  Result:= if LArgs.IsNull then 0 else LArgs.NamedChildCount;
+end;
+
+class function TBugShapeUnit.Arg(const ACall: TTSNode; AIndex: Integer): TTSNode;
+begin
+  Result:= if AIndex < ArgCount(ACall) then ACall.ChildByField(F_ARGS).NamedChild(AIndex) else Default(TTSNode);
+end;
+
+class function TBugShapeUnit.Routine(const ANode: TTSNode): TTSNode;
+begin
+  Result:= ANode.Parent;
+  while (not Result.IsNull) and (Result.NodeType <> N_ROUTINE) do Result:= Result.Parent;
+end;
+
+{ Adds the names of one declaration (`A, B: T`); a name declared twice with different types becomes ''. }
+procedure TBugShapeUnit.AddNames(const ADecl: TTSNode; ATypes: TDictionary<string, string>);
+var
+  LKnown: string;
+begin
+  var LTypeNode: TTSNode:= ADecl.ChildByField(F_TYPE);
+  var LType: string:= CmpLeaf(Text(LTypeNode).Trim);
+  for var I: Integer:= 0 to ADecl.NamedChildCount - 1 do
+  begin
+    var LName: TTSNode:= ADecl.NamedChild(I);
+    if LName.NodeType <> N_IDENT then Continue;
+    if ATypes.TryGetValue(Key(LName), LKnown) and not SameText(LKnown, LType) then ATypes[Key(LName)]:= ''
+    else ATypes.AddOrSetValue(Key(LName), LType);
+  end;
+end;
+
+{ Walks the declarations under ANode: those of one routine without its nested routines, or those outside every routine. }
+procedure TBugShapeUnit.AddDecls(const ANode: TTSNode; ATypes: TDictionary<string, string>; AInRoutine: Boolean);
+begin
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+  begin
+    var LChild: TTSNode:= ANode.NamedChild(I);
+    var LKind: string:= LChild.NodeType;
+    if LKind = N_ROUTINE then Continue;
+    if MatchStr(LKind, ['declVar', 'declField']) or (AInRoutine and MatchStr(LKind, ['declArg', 'varDef', 'varAssignDef'])) then
+      AddNames(LChild, ATypes);
+    if (LKind <> 'declProc') or AInRoutine then AddDecls(LChild, ATypes, AInRoutine);
+  end;
+end;
+
+function TBugShapeUnit.RoutineTypes(const ARoutine: TTSNode): TDictionary<string, string>;
+begin
+  if FRoutineTypes.TryGetValue(ARoutine.StartByte, Result) then Exit;
+  Result:= TDictionary<string, string>.Create;
+  FRoutineTypes.Add(ARoutine.StartByte, Result);
+  AddDecls(ARoutine, Result, True);
+end;
+
+function TBugShapeUnit.UnitTypes: TDictionary<string, string>;
+begin
+  if FUnitTypes = nil then
+  begin
+    FUnitTypes:= TDictionary<string, string>.Create;
+    AddDecls(FRoot, FUnitTypes, False);
+  end;
+  Result:= FUnitTypes;
+end;
+
+function TBugShapeUnit.DeclaredType(const AIdent: TTSNode): string;
+begin
+  var LName: string:= Key(AIdent);
+  var LRoutine: TTSNode:= Routine(AIdent);
+  while not LRoutine.IsNull do
+  begin
+    if RoutineTypes(LRoutine).TryGetValue(LName, Result) then Exit;
+    LRoutine:= Routine(LRoutine);
+  end;
+  if not UnitTypes.TryGetValue(LName, Result) then Result:= '';
+end;
+
+function TBugShapeUnit.Reader: TExprTypeReader;
+begin
+  if FReader = nil then FReader:= TExprTypeReader.Create(FCtx.Store, FCtx.LibStore, FCtx.FileId, FSrc);
+  Result:= FReader;
+end;
+
+function TBugShapeUnit.TypeOf(const ANode: TTSNode): string;
+var
+  LLeaf: string;
+begin
+  var LNode: TTSNode:= Strip(ANode);
+  if LNode.IsNull then Exit('');
+  if Reader.Ready and Reader.TypeLeafOf(LNode, LLeaf) then Exit(CmpLeaf(LLeaf));
+  Result:= if LNode.NodeType = N_IDENT then DeclaredType(LNode) else '';
+end;
+
+function TBugShapeUnit.IsString(const ANode: TTSNode): Boolean;
+begin
+  var LNode: TTSNode:= Strip(ANode);
+  Result:= (not LNode.IsNull) and ((LNode.NodeType = N_LITERAL_STRING) or MatchText(TypeOf(LNode), STRING_TYPES));
+end;
+
+function TBugShapeUnit.IsNumber(const ANode: TTSNode): Boolean;
+begin
+  Result:= MatchText(TypeOf(ANode), NUMBER_TYPES);
+end;
+
+function NumberOf(const AText: string; out AValue: Extended): Boolean;
+var
+  LInt: Int64;
+begin
+  var LText: string:= AText.Replace('_', '');
+  Result:= CmpIntLiteral(LText, LInt);
+  if Result then AValue:= LInt
+  else Result:= TryStrToFloat(LText, AValue, TFormatSettings.Invariant);
+  if not Result then AValue:= 0;
+end;
+
+function TBugShapeUnit.Consts: TDictionary<string, Extended>;
+var
+  LValue: Extended;
+begin
+  if FConsts = nil then
+  begin
+    FConsts:= TDictionary<string, Extended>.Create;
+    var LClash: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+    try
+      for var LDecl: TTSNode in Nodes('declConst') do
+      begin
+        var LName: string:= Key(LDecl.NamedChild(0));
+        var LInit: TTSNode:= LDecl.NamedChild(LDecl.NamedChildCount - 1);
+        var LNumber: Boolean:= (LInit.NodeType = 'defaultValue') and NumberOf(Key(LInit).TrimLeft(['=']), LValue);
+        if (not LNumber) or FConsts.ContainsKey(LName) then LClash.AddOrSetValue(LName, True)
+        else FConsts.AddOrSetValue(LName, LValue);
+      end;
+      for var LName: string in LClash.Keys do FConsts.Remove(LName);
+    finally
+      LClash.Free;
+    end;
+  end;
+  Result:= FConsts;
+end;
+
+function TBugShapeUnit.ConstValue(const ANode: TTSNode; out AValue: Extended): Boolean;
+begin
+  AValue:= 0;
+  var LNode: TTSNode:= Strip(ANode);
+  if LNode.IsNull then Exit(False);
+  if LNode.NodeType = N_IDENT then Exit((DeclaredType(LNode) = '') and Consts.TryGetValue(Key(LNode), AValue));
+  Result:= ((LNode.NodeType = 'literalNumber') or (LNode.NodeType = 'exprUnary')) and NumberOf(Key(LNode), AValue);
+end;
+
+function TBugShapeUnit.Finding(const ARule: string; const ANode: TTSNode; const AMessage: string): TLintFinding;
+begin
+  Result:= CmpFinding(FCtx.Path, ARule, BUG_SHAPE_SEVERITY, AMessage, ANode, ANode);
+end;
+
+end.

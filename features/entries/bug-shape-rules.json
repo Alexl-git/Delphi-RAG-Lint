@@ -1,0 +1,24 @@
+{
+  "id": "bug-shape-rules",
+  "title": "Bug-shape rules: comparisons and calculations that cannot mean what they say",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.1.0",
+  "summary": "Eight lint rules: PChar address compare, operand applied twice, constant Min/Max, a..y ranges, missing Abs, Equals mistakes",
+  "intro": "Read this when an expression compiles and gives the wrong answer: PChar(A) = PChar(B) compares addresses, Total:= Total + X + Total adds the total twice, Min(Max(V, 5), 3) is always 3, ['a'..'y'] misses z, (A - B) < Eps lacks Abs, and an Equals override is constant, reads its argument unchecked or compares unrelated classes.",
+  "wikiPage": "bug-shape-rules",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint MyUnit.pas --rule operand-applied-twice"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --rule pchar-address-compare,equals-unrelated-types"
+    }
+  ],
+  "audience": "both"
+}

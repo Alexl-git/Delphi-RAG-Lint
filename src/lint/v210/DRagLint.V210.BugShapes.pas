@@ -1,0 +1,113 @@
+unit DRagLint.V210.BugShapes;
+
+{ Provider of the 2.1 bug-shape rules: the catalog rows and the one per-file entry point. The checks live in one unit per
+  rule; TBugShapeUnit parses the unit once for all of them. No extraction change: everything is read from the parse tree
+  and, for equals-unrelated-types, from the existing type facts. }
+
+interface
+
+uses
+  System.Generics.Collections
+  , DRagLint.Core.Model
+  , DRagLint.V151.Api
+  ;
+
+type
+  /// <summary>Provider entry points of the bug-shape rules; every method is called by TV151Dispatch.</summary>
+  /// <remarks>Stateless; class methods only.</remarks>
+  TV210BugShapeRules = class
+  public
+    /// <summary>Declares the rule ids.</summary>
+    /// <param name="ADecls">List to append to; owned by the caller.</param>
+    class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
+    /// <summary>Per-file check of one .pas.</summary>
+    /// <param name="ACtx">The file being linted; the stores may be nil.</param>
+    /// <returns>Findings of the enabled rules; nil when none or when the unit does not parse.</returns>
+    class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
+    /// <summary>Project-wide check; there is none.</summary>
+    /// <param name="ACtx">The project.</param>
+    /// <returns>Always nil.</returns>
+    class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
+  end;
+
+implementation
+
+uses
+  System.SysUtils
+  , DRagLint.Diagnostics.ParseCache
+  , DRagLint.V210.BugShape.Support
+  , DRagLint.V210.PCharCompare
+  , DRagLint.V210.OperandTwice
+  , DRagLint.V210.MinMaxConst
+  , DRagLint.V210.CharRange
+  , DRagLint.V210.EpsilonNoAbs
+  , DRagLint.V210.EqualsRules
+  ;
+
+type
+  TUnitCheck = function(AUnit: TBugShapeUnit): TArray<TLintFinding>;
+
+  TShapeRule = record
+    Id     : string;
+    Check  : TUnitCheck;
+    Title  : string;
+    Enabled: Boolean;
+  end;
+
+var
+  GRules: TArray<TShapeRule>;
+
+procedure Add(const AId: string; const ACheck: TUnitCheck; const ATitle: string; AEnabled: Boolean = True);
+var
+  LRule: TShapeRule;
+begin
+  LRule.Id:= AId;
+  LRule.Check:= ACheck;
+  LRule.Title:= ATitle;
+  LRule.Enabled:= AEnabled;
+  GRules:= GRules + [LRule];
+end;
+
+procedure BuildRules;
+begin
+  Add(RULE_PCHAR_ADDRESS_COMPARE, CheckPCharCompare, 'PChar(A) = PChar(B) compares addresses, not texts');
+  Add(RULE_OPERAND_APPLIED_TWICE, CheckOperandTwice, 'The updated variable is added to itself again: Total:= Total + X + Total');
+  Add(RULE_MIN_MAX_CONSTANT, CheckMinMaxConst, 'Nested Min / Max with swapped bounds: the result is always the outer bound');
+  Add(RULE_CHAR_RANGE_ALMOST, CheckCharRange, 'Character range misses the last of its class: a..y, A..Y, 0..8');
+  Add(RULE_EPSILON_WITHOUT_ABS, CheckEpsilonNoAbs, 'A - B < Eps without Abs is also True when A is far below B', False);
+  Add(RULE_EQUALS_CONSTANT, CheckEqualsConstant, 'Equals override always returns the same answer', False);
+  Add(RULE_EQUALS_NO_NIL_CHECK, CheckEqualsNoNil, 'Equals override reads its argument without a nil or class test');
+  Add(RULE_EQUALS_UNRELATED, CheckEqualsUnrelated, 'Objects of unrelated classes compared (A.Equals(B), A.ClassType = TFoo): never equal');
+end;
+
+class procedure TV210BugShapeRules.Catalog(const ADecls: TList<TV151RuleDecl>);
+begin
+  if GRules = nil then BuildRules;
+  for var LRule: TShapeRule in GRules do
+    ADecls.Add(V151Rule(LRule.Id, BUG_SHAPE_CATEGORY, BUG_SHAPE_SEVERITY, LRule.Title, LRule.Enabled));
+end;
+
+class function TV210BugShapeRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
+begin
+  Result:= nil;
+  var LParsed: TParsedFile:= TAstParseCache.Get(ACtx.Path);
+  if (LParsed.Tree = nil) or (LParsed.Src = nil) then Exit;
+  var LUnit: TBugShapeUnit:= nil;
+  try
+    for var LRule: TShapeRule in GRules do
+    begin
+      if not ((SameText(ACtx.NarrowRule, LRule.Id) or ACtx.Cfg.IsEnabled(LRule.Id)) and ACtx.Wants(LRule.Id)) then Continue;
+      if LUnit = nil then LUnit:= TBugShapeUnit.Create(ACtx, LParsed.Src, LParsed.Tree.RootNode);
+      Result:= Result + LRule.Check(LUnit);
+    end;
+  finally
+    LUnit.Free;
+  end;
+end;
+
+class function TV210BugShapeRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@57bf -- REVIEWED 2026-12-20 v210 MEDBUG1: fixed TV151 frame hook signature; no project-wide check here
+begin
+  Result:= nil;
+end;
+
+end.
