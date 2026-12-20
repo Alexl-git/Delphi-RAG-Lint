@@ -399,6 +399,7 @@
   "password-hash-no-salt": {"cwe": ["CWE-759", "CWE-916"]},
   "path-concat-without-delimiter": {},
   "path-traversal": {"cwe": ["CWE-22"]},
+  "pchar-address-compare": {"cwe": ["CWE-597"]},
   "pchar-arithmetic": {"cwe": ["CWE-468"]},
   "pchar-of-temporary": {"cwe": ["CWE-825"]},
   "platform-divergent-define": {},

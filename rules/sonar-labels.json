@@ -399,6 +399,7 @@
   "password-hash-no-salt": {"type": "security", "owasp": ["A02:2021"]},
   "path-concat-without-delimiter": {"type": "reliability"},
   "path-traversal": {"type": "security", "owasp": ["A01:2021"]},
+  "pchar-address-compare": {"type": "reliability"},
   "pchar-arithmetic": {"type": "reliability"},
   "pchar-of-temporary": {"type": "reliability"},
   "platform-divergent-define": {"type": "maintainability"},
