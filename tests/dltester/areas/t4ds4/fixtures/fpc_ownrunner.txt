@@ -204,3 +204,4 @@ taint-regex-injection	tests\dltester\areas\t4bs6\DLT.T4bs6.Rcg5.pas
 overflow-test-after-arithmetic	tests\dltester\areas\v210rulenum\DLT.V210rulenum.Rules.pas
 float-loop-counter	tests\dltester\areas\v210rulenum\DLT.V210rulenum.Rules.pas
 math-argument-out-of-domain	tests\dltester\areas\v210rulenum\DLT.V210rulenum.Rules.pas
+nan-comparison	tests\dltester\areas\v210rulenum\DLT.V210rulenum.Rules.pas

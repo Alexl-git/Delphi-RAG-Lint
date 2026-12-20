@@ -628,6 +628,7 @@ begin
     'with no exact binary value (0.1)'));
   ADecls.Add(V151Rule(RULE_MATH_DOMAIN, CATEGORY, SEV_WARNING, 'Sqrt, Ln, Log10, ArcSin and similar with a constant argument the function is ' +
     'not defined for, also through a local that always holds it'));
+  ADecls.Add(V151Rule(RULE_NAN, CATEGORY, SEV_WARNING, 'A comparison with NaN, whose answer is always the same; use IsNan'));
 end;
 
 class function TV210NumRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
@@ -651,6 +652,7 @@ begin
   Ask(RULE_OVERFLOW_TEST, RX_OVERFLOW);
   if TRegEx.IsMatch(LText, RX_FLOAT_STEP) then Ask(RULE_FLOAT_LOOP, RX_FLOAT_LOOP);
   Ask(RULE_MATH_DOMAIN, RX_DOMAIN);
+  Ask(RULE_NAN, RX_NAN);
   if LRules = nil then Exit;
   var LScan: TNumScan:= TNumScan.Create(ACtx, LParsed.Src, LParsed.Tree.RootNode, LRules);
   try

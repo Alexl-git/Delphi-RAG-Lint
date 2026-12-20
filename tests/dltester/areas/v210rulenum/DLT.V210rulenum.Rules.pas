@@ -37,6 +37,8 @@ type
     [TestCase('FloatLoop', 'uNumLoop.pas,float-loop-counter,-bad },4')]
     [TestCase('Domain', 'uNumDomain.pas,math-argument-out-of-domain,-bad },11')]
     [TestCase('DomainSqrt', 'uNumSqrt.pas,math-argument-out-of-domain,-bad },1')]
+    [TestCase('NaN', 'uNumNan.pas,nan-comparison,-bad },5')]
+    [TestCase('NaNOwnName', 'uNumNanOwn.pas,nan-comparison,-bad },0')]
     procedure MarkedLines(const pUnit, pRule, pMark: string; pExpected: Integer);
     /// <summary>A lint of the single file without an index reports the same lines.</summary>
     /// <param name="pUnit">Fixture unit file name.</param>
@@ -55,6 +57,8 @@ type
     [TestCase('Domain', 'math-argument-out-of-domain,uNumDomain.pas,ln-bad,EInvalidOp')]
     [TestCase('Narrow', 'overflow-test-after-arithmetic,uNumOver.pas,narrow-bad,never true')]
     [TestCase('Checked', 'overflow-test-after-arithmetic,uNumOver.pas,checked-bad,EIntOverflow')]
+    [TestCase('Equal', 'nan-comparison,uNumNan.pas,equal-bad,always False')]
+    [TestCase('Unequal', 'nan-comparison,uNumNan.pas,unequal-bad,always True')]
     procedure MessageSays(const pRule, pUnit, pMark, pText: string);
   end;
 
@@ -69,6 +73,7 @@ uses
 // positive-control: overflow-test-after-arithmetic
 // positive-control: float-loop-counter
 // positive-control: math-argument-out-of-domain
+// positive-control: nan-comparison
 const
   BAD_MARK = '-bad }';
 

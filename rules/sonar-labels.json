@@ -368,6 +368,7 @@
   "monitor-wait-not-in-loop": {"type": "reliability"},
   "multiple-statements-per-line": {"type": "maintainability"},
   "mutable-global-variable": {"type": "reliability"},
+  "nan-comparison": {"type": "reliability"},
   "nativeint-truncation": {"type": "reliability"},
   "needless-exit": {"type": "reliability"},
   "negated-condition-with-else": {"type": "maintainability"},
