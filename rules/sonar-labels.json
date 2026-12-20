@@ -9,6 +9,7 @@
   "anonymous-thread-not-started": {"type": "reliability"},
   "application-terminate-in-library": {"type": "maintainability"},
   "approx-constant": {"type": "maintainability"},
+  "argument-exception-unknown-parameter": {"type": "reliability"},
   "argument-narrows": {"type": "reliability"},
   "asm-without-win64-variant": {"type": "reliability"},
   "assert-call": {"type": "maintainability"},

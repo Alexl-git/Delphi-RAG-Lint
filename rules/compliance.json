@@ -9,6 +9,7 @@
   "anonymous-thread-not-started": {},
   "application-terminate-in-library": {"misra": ["MISRA-C-2012-R21.8"], "weak": ["MISRA-C-2012-R21.8"]},
   "approx-constant": {},
+  "argument-exception-unknown-parameter": {},
   "argument-narrows": {"cwe": ["CWE-197"]},
   "asm-without-win64-variant": {},
   "assert-call": {},

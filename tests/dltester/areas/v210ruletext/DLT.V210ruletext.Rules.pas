@@ -23,6 +23,9 @@ type
     /// <summary>exception-empty-message: RTL classes and plain descendants are reported; EAbort, a class with its own
     /// constructor and an unknown class are silent.</summary>
     [Test] procedure ExceptionEmptyMessage;
+    /// <summary>argument-exception-unknown-parameter: a parameter-shaped word that is nowhere in the routine is reported; a
+    /// parameter, one of the enclosing routine, plain words and other exception classes are silent.</summary>
+    [Test] procedure ArgumentExceptionUnknownParameter;
   end;
 
 implementation
@@ -173,6 +176,31 @@ begin
     '  if S = ''8'' then raise EOwn.Create('''');',
     '  if S = ''9'' then raise EUnknown.Create('''');',
     '  if S = ''a'' then raise Exception.Create(S);',
+    'end;',
+    'end.']);
+end;
+
+// positive-control: argument-exception-unknown-parameter
+procedure TDLV210RuleTextTest.ArgumentExceptionUnknownParameter;
+begin
+  TRuleTextFixture.Check('argument-exception-unknown-parameter', HIT, [
+    'unit uFx;',
+    'interface',
+    'implementation',
+    'uses System.SysUtils;',
+    'procedure P(AValue: TObject; pCount: Integer);',
+    '  procedure Inner(AIndex: Integer);',
+    '  begin',
+    '    raise EArgumentException.Create(''AIndex does not fit pCount'');',
+    '    raise EArgumentException.Create(''AOffset does not fit'');  // HIT',
+    '  end;',
+    'begin',
+    '  if pCount = 1 then raise EArgumentNilException.Create(''AItem'');  // HIT',
+    '  if pCount = 2 then raise EArgumentOutOfRangeException.CreateFmt(''%s is %d'', [''pSize'', pCount]);  // HIT',
+    '  if pCount = 3 then raise EArgumentNilException.Create(''AValue'');',
+    '  if pCount = 4 then raise EArgumentException.Create(''API and ASCII: Parameter missing, PDF, foo.AItem'');',
+    '  if pCount = 5 then raise Exception.Create(''AItem'');',
+    '  if pCount = 6 then raise EArgumentException.CreateRes(@SArgumentNil);',
     'end;',
     'end.']);
 end;
