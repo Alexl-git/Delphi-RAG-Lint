@@ -10,7 +10,7 @@ unit DRagLint.Explorer.Wiki;
 interface
 
 uses
-  System.Generics.Collections, DRagLint.Site.Model, DRagLint.Site.Chart, DRagLint.Site.Wiki, DRagLint.Explorer.Types;
+  System.Generics.Collections, DRagLint.Site.Model, DRagLint.Site.Chart, DRagLint.Site.Wiki, DRagLint.Explorer.Types;  // dl:ok uses-global-census@0447 -- names of files, versions and limits that their own unit owns; nothing to move
 
 type
   /// <summary>The pages and links Project Explorer adds to the site.</summary>
@@ -254,13 +254,16 @@ function TExplorerWiki.Neighbours(pArea: Integer; pUsers: Boolean): TArray<Integ
 begin
   Result:= [];
   for var Other:= 0 to High(FModel.Areas) do
-    if UsesBetween(pArea, Other, pUsers) > 0 then
+  begin
+    var Count:= UsesBetween(pArea, Other, pUsers);
+    if Count > 0 then
     begin
       var At:= Length(Result);
-      while (At > 0) and (UsesBetween(pArea, Result[At - 1], pUsers) < UsesBetween(pArea, Other, pUsers)) do
+      while (At > 0) and (UsesBetween(pArea, Result[At - 1], pUsers) < Count) do
         Dec(At);
       Insert(Other, Result, At);
     end;
+  end;
 end;
 
 function TExplorerWiki.NeighbourLine(pArea: Integer; pUsers: Boolean): string;

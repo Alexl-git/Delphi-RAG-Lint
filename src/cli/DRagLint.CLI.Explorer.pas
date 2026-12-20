@@ -37,7 +37,7 @@ uses
   System.SysUtils, System.IOUtils, System.Math, DRagLint.Core.CliError, DRagLint.Index.Manifest, DRagLint.CLI.Common,
   DRagLint.CLI.HelpText, DRagLint.Explorer.Store, DRagLint.Explorer.Readme, DRagLint.Explorer.Share, DRagLint.Explorer.Areas, DRagLint.Explorer.Map,
   DRagLint.Explorer.Tour, DRagLint.Explorer.TourHtml, DRagLint.Explorer.Html, DRagLint.Explorer.Page,
-  DRagLint.Explorer.Wiki, DRagLint.Core.Model, DRagLint.Charts.Tools, DRagLint.Site.Generator;
+  DRagLint.Explorer.Wiki, DRagLint.Core.Model, DRagLint.Charts.Tools, DRagLint.Site.Generator;  // dl:ok uses-global-census@7ba5 -- names of files, versions and limits that their own unit owns; nothing to move
 
 const
   CVerb = 'explorer';
