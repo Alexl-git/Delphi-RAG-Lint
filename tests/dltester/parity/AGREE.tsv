@@ -1506,3 +1506,4 @@ autotest__run_ask_no_graphviz	16c4aa9cd	PASS	PASS	exe
 autotest__run_convert_apply_old_platform_enum	324c667ef	PASS	PASS	exe
 autotest__run_convert_scaffold	e14661cb3	PASS	PASS	exe
 autotest__run_cycle_participant_unit	aaa00207b	PASS	PASS	exe
+autotest__run_fieldrepo_lookup_layer	5bc8d899b	PASS	PASS	exe
