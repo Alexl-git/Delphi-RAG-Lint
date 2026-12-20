@@ -1574,3 +1574,9 @@ autotest__run_v164_R0_repofacts	71b7aba51	PASS	PASS	exe
 autotest__run_v153_SETTINGS_LINT	2e385ec02	PASS	PASS	exe
 autotest__run_v163_X71_usages_modes	2e385ec02	PASS	PASS	exe
 autotest__run_v167_L1_SENTINEL	2e385ec02	PASS	PASS	exe
+autotest__run_convert_apply_semantics_controls	c331cf352	PASS	PASS	exe
+autotest__run_convert_apply_semantics	c331cf352	PASS	PASS	exe
+autotest__run_convert_apply_strip_db	c331cf352	PASS	PASS	exe
+autotest__run_coherence	c331cf352	PASS	PASS	exe
+autotest__run_comment_facts_parity	c331cf352	PASS	PASS	exe
+autotest__run_config_build	c331cf352	PASS	PASS	exe

@@ -234,3 +234,87 @@ autotest__run_convert_apply_target_freshness	F2 fresh --apply: exit 0, ok=true, 
 autotest__run_convert_apply_target_freshness	F3 fresh: the .dfm now holds the To type	TDLT2c4TargetFreshnessTest.TargetFreshnessCheck	exe	check-for-check
 autotest__run_convert_apply_target_freshness	T1 type unit edited: fresh=false, a reason names LibAB.pas, none names Frm.*	TDLT2c4TargetFreshnessTest.TargetFreshnessCheck	exe	check-for-check
 autotest__run_convert_apply_target_freshness	T2 type unit edited --apply: exit 1, freshness error, files untouched	TDLT2c4TargetFreshnessTest.TargetFreshnessCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	V the fixture index was built	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	V the load checker is available (lib\DfmLoadCheck.ps1)	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	V the FireDAC loader is available (lib\FireDacLoad.ps1)	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	F4-0 --apply exits 0	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	F4-1 the converted ParDM.dfm loads into real FireDAC classes with no reader error	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	F4-2 TFDQuery qry has Params.Count = 3	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	F4-3 param 0: CODE ftString ptInput ab	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	F4-4 param 1: ID ftInteger ptInput 7	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	F4-5 param 2: RATE ftFloat ptInputOutput, no value	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	F4-6 positive control: a malformed ParamData item (Bogus = 1) FAILS the real load	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	S0 dry run: apply/1 JSON, ok	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	S1 --apply exits 0	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	F1a the #mapping #apply'd in the TSrcDb block fires there: db Kind = gkMan	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	F1a ... and NOT in the TSrcTbl block: tbl has no Kind	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	F1b the file-scope #link Remark <- Hint applies in every block: db and tbl	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	F1c/d the file-scope (no preceding #convert) #link rewrites EVERY instance's .pas site, once each	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	F6a visual (published Left/Top) with #link: exactly one Left = 5 and one Top = 6	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	F6b visual with NO #link: the DesignInfo fallback does not carry them	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	F6c ... they are reported unlinked instead (rules decide)	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	F6d non-visual control: db keeps Left = 10, Top = 20 once each	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	F2a target chain over THREE units (LibT.TDstAuto2 -> LibM.TMidFld -> LibS.TBaseFld): no Gen written on fa	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	F2b ... and the skip is reported	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	G1 generic ancestor (TDstG = class(TGenBase<Integer>)): no Gen written on fg, and reported	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	L the converted .dfm files LOAD (text -> binary -> text -> binary)	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics_controls	C the converted ScopeDM and ParDM compile with dcc64 (private -E/-NU)	TDLT2c4SemanticsControlsTest.SemanticsControlsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	V the fixture index was built	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	V the load checker is available (lib\DfmLoadCheck.ps1)	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	A0 dry run parses as apply/1 JSON	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	A1 --apply exits 0	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	F1a positive control: the TSrcDb block's OWN #ignore ReadOnly still suppresses (no ReadOnly on db)	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	F1b another block's #ignore does NOT suppress: tbl keeps UpdateOptions.ReadOnly = True	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	F1c the TSrcAuto block's OWN #link wins: fldA gets ReadOnly = True, not UpdateOptions.ReadOnly	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	F1d a #ignore of one block is not reported as ignored for another (tbl Note: its own #ignore, nothing dropped)	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	F2a the target's redeclared default wins: fldA has no Gen = gkNone and no Flags line	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	F2b a SHARED declaration is still written (D3): fldA Level = 3	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	F2c a default the SOURCE redeclared is the source's real value and is written: fldO Gen = gkMan	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	F2d the skipped default is REPORTED, not silent (reemit note names Gen and Flags on fldA)	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	F6a Left/Top carried on a converted non-visual component (db, tbl, qry)	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	F6b Left/Top are not reported as unlinked	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	F4a ParamData carried: both items, Name and Value kept	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	F4b an item member is mapped through the block's renaming #link Params.Items.Kind <- Params.Items.ParamType	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	F4c a member the target item lacks (Size) is NOT carried	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	F4d ... and is REPORTED item by item (item 2 CODE: Size = 4)	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	F4e ParamData is no longer reported unlinked	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	F5a exactly ONE access-site rewrite per site: db and tbl one each (2 in all)	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	F5b each instance gets its OWN block's target: db.Locked, tbl.Frozen	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	F5c the converted SemDM and SiteDM compile with dcc64 (private -E/-NU)	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	V1 convert-validate with no --from/--to prints OK and a NOTE that it only parsed	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	V2 ... and no such NOTE when both are given	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_semantics	L the converted .dfm LOADS (text -> binary -> text -> binary)	TDLT2c4SemanticsTest.SemanticsCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	S0 the SHIPPED castlib declares cast StripDB with value strip-db	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	S0b StripDB accepts TFileName (string alias)	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	S0b control: StripDB still accepts string	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	S0b control: StripDB does not accept an unrelated type (TStrings)	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	S0b control: the parser finds a different cast (non-vacuous)	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	V the run converts all six instances	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	D1 .dfm t1: TableName MET1.db -> MET1, one value-cast-applied item with old_value/value	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	D2 .dfm t2: MIXED CASE X.DB -> X	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	D3 .dfm: A.dbf, A.db.bak, MET1 and '' are NOT changed -- exactly two .dfm items	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	P1 .pas literal assignments rewritten: lines 27 (MET1.db), 31 (Q.Db), 32 (O''Neil.db) -- and nothing else	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	P2 the concatenation (line 28) and the read (line 29) are warnings naming their line, no edit	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	P3 a literal with no .db (line 30, A.dbf): no edit, no item	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	R1 the CLASS-cast refusal does not fire for a value cast: no cast-not-applied	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	U1 pas_uses: TableName covered by the StripDB link is mapped, for every instance it is used on	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	T1 text: a per-unit value-cast count	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	A1 --apply exit 0; .dfm t1 = MET1, t2 = X, and t3..t6 untouched	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	A2 .pas: the three literals rewritten, escaping kept; the concatenation, the read and A.dbf untouched	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	I1 a second --apply changes no byte of the .pas or the .dfm	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	C1 the converted unit compiles (dcc64)	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	PC POSITIVE CONTROL: the same fixture without : StripDB converts and keeps MET1.db / X.DB in the .dfm and the .pas	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	L1 a castlib with an unknown value keyword fails the run with exit 6, naming the line and the keyword	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	E0 the edge fixture converts all nine instances	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	E1 a continuation HIDDEN behind a comment line (28-30) is a check, not a rewrite	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	E2 a literal followed by a #nn char code (31) is a check	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	E3 a two-line assignment (32-33) is a check	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	E4 a {comment} and a TAB before := are still assignments, and literal + comment + ; is rewritten: 34, 35, 36, 38 applied -- nothing else	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	E5 a statement ended by else, not ;, (40) is a check	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	E6 a `with e7 do TableName := ...` site is EXACTLY ONE value-cast-check naming line 37, no edit	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	E7 the .pas checks are exactly lines 28, 31, 32, 37, 40	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	E8 .dfm: a MULTI-LINE value (e1) and a #nn char-code value (e2) are value-cast-check, not rewritten; e3..e9 are applied	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	E9 --apply: the .dfm keeps e1's two-line value and e2's #0; the .pas keeps every checked site byte for byte	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	B0 the extra line is an UNMAPPED pas_uses row (t6.OldOnly, line 33)	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	B1 identical .dfm bytes and identical .pas bytes (apart from the extra line) with and without the pas_uses row	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
+autotest__run_convert_apply_strip_db	K info --json: capabilities.value_cast_strip_db is true	TDLT2c4StripDbTest.StripDbCheck	exe	check-for-check
