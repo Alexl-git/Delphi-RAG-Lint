@@ -10079,9 +10079,9 @@ var
     alias of one. The word `lock` in a name proves nothing: any class may have a method Enter. }
   function IsLockType(const ALeaf: string): Boolean;
   const
-    LOCK_TYPES: array[0..7] of string = (
+    LOCK_TYPES: array[0..9] of string = (
       'tcriticalsection', 'tmutex', 'tspinlock', 'trtlcriticalsection', '_rtl_critical_section', 'rtl_critical_section',
-      'icriticalsection', 'tinterfacedcriticalsection');
+      'icriticalsection', 'tinterfacedcriticalsection', 'tomnics', 'iomnicriticalsection');  // Spring4D, OmniThreadLibrary
     LOCK_BASES = 2;  // the first entries are the classes a project class may descend from
     MAX_HOPS = 4;
   begin

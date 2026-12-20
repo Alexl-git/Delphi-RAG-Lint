@@ -32,6 +32,7 @@ type
     FAlias: TGateAlias;
     FSpin: TSpinLock;
     FMutex: TMutex;
+    FOmni: TOmniCS;
     FCount: Integer;
   public
     procedure OwnEnter;
@@ -73,6 +74,7 @@ begin
   FAlias.Enter; // FIRE
   FSpin.Enter; // FIRE
   FMutex.Acquire; // FIRE
+  FOmni.Acquire; // FIRE
   Inc(FCount);
 end;
 
