@@ -1574,3 +1574,7 @@ autotest__run_v164_R0_repofacts	71b7aba51	PASS	PASS	exe
 autotest__run_v153_SETTINGS_LINT	2e385ec02	PASS	PASS	exe
 autotest__run_v163_X71_usages_modes	2e385ec02	PASS	PASS	exe
 autotest__run_v167_L1_SENTINEL	2e385ec02	PASS	PASS	exe
+autotest__run_forin_site	c331cf352	PASS	PASS	exe
+autotest__run_forward_stub_pairing	c331cf352	PASS	PASS	exe
+autotest__run_dbresolver_probe	c331cf352	PASS	PASS	exe
+autotest__run_diaglist_harness	c331cf352	PASS	PASS	exe

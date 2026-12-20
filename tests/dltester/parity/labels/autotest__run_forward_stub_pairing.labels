@@ -1,0 +1,25 @@
+# autotest__run_forward_stub_pairing	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV14\scratch\seed\tests__autotest__run_forward_stub_pairing.ps1.log
+one index per row	runtime	1	
+S1: class stub (id 2) pairs with the real TFoo (id 5)	runtime	1	
+S7: interface stub (id 3) pairs with the real IFoo (id 7)	runtime	1	
+the real TFoo is not itself a stub	runtime	1	
+the real IFoo (heritage-less but WITH a member) is not a stub	runtime	1	
+S2: lone TOnlyStub is not a stub	runtime	1	
+S3: empty TEmpty is not a stub	runtime	1	
+members are never stubs	runtime	1	
+two rows fewer	runtime	1	
+stub id 2 is gone	runtime	1	
+stub id 3 is gone	runtime	1	
+real TFoo survives	runtime	1	
+S1: real TFoo carries ForwardLine = 4	runtime	1	
+S7: real IFoo carries ForwardLine = 5	runtime	1	
+S2: lone stub survives with ForwardLine 0	runtime	1	
+S3: empty class survives with ForwardLine 0	runtime	1	
+input array untouched (fold returns a copy)	runtime	1	
+single row returned as is	runtime	1	
+nil in, nil out	runtime	1	
+a row the callback calls parented is never folded	runtime	1	
+nil callback = no children known = fold happens	runtime	1	
+nearest later twin in the SAME file wins (line 9, id 3)	runtime	1	
+a twin in another file is not a target	runtime	1	
+tfoo completes TFoo	runtime	1	

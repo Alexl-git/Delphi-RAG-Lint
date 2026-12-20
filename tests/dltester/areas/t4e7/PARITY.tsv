@@ -289,3 +289,120 @@ autotest__run_cyclefix_r2_multiclass_dcc	c2 the old wording is gone	TDLT4e7Cycle
 autotest__run_cyclefix_r2_multiclass_dcc	v1 planned by member hand-over (TComponent.FOwner does not refuse it)	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
 autotest__run_cyclefix_r2_multiclass_dcc	v2 FOwner is not on the interface	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
 autotest__run_cyclefix_r2_multiclass_dcc	z9 the library DB given is unchanged (size + mtime)	TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck	exe	check-for-check
+autotest__run_dbresolver_probe	DbProbeHarness.dpr builds (Win64 Debug)	TDLT4e7DbresolverProbeTest.TT4e7DbresolverProbeCheck	exe	check-for-check
+autotest__run_dbresolver_probe	CASE A: only <projname>.sqlite -> chosen	TDLT4e7DbresolverProbeTest.TT4e7DbresolverProbeCheck	exe	check-for-check
+autotest__run_dbresolver_probe	CASE B: both present -> template wins	TDLT4e7DbresolverProbeTest.TT4e7DbresolverProbeCheck	exe	check-for-check
+autotest__run_dbresolver_probe	CASE C: neither present -> empty	TDLT4e7DbresolverProbeTest.TT4e7DbresolverProbeCheck	exe	check-for-check
+autotest__run_diaglist_harness	DiagListHarness.dpr builds (Win64 Debug)	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	harness ran to completion	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	O1 order is by (line, col, index), not the rule-grouped input order	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	O2 lines read top-to-bottom	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	N1 exact line -> first row on it	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	N2 exact line 11 -> its row	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	N3 caret above every finding -> first	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	N4 caret below every finding -> first row of the last line	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	N5 caret in a gap -> nearer row (11 beats 227 from 100)	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	N6 equal distance -> the row ABOVE	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	N7 no rows -> -1	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	N8 non-positive line -> -1	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	C1 one row format	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	C2 header + 5 rows	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	C3 first row after header is line 10	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	C4 last row is the last line	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	C5 ends in CRLF	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	C6 a selection copies only its rows, no header when none given	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	C7 nothing emitted -> empty text (no lone header)	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	F1 two fixable findings counted (rule-id compared case-insensitively)	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	F2 no fixable rule -> 0 (item disabled)	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	F3 no findings -> 0	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	S1 equal sets -> equal signature	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	S2 same COUNT, changed message -> differs	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	S3 same COUNT, changed line -> differs	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	S4 empty vs non-empty -> differs	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	A1 applied line extracted	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	A2 nothing-fixable line extracted	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	A3 no summary -> empty	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	A4 applied N>0 -> True	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	A5 applied 0 -> False	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	A6 nothing fixable -> False	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	A7 a summary split INTO a stderr note is still found (the IDE reported nothing, 2026-10-13)	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	A8 the not-opted-in naming rules are read from the engine note	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	A9 ... and no note means none	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	U1 the unit name is read from the finding	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	U2 another rule's message yields no unit	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	U3 a verified remove is reported as applied (unit compared case-insensitively)	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	U4 a verified move says where it went	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	U5 a skipped unit says why, and is not applied	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	U6 a unit not in the document is a no-change	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	U7 no JSON at all -> empty (caller reports the failure)	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	U8 the shared completion path sees a move as applied	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	U9 ... and a skip as not applied	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R1 owners read from rename-owners	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R2 probed read from "of N indexes"	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R3 four project lines (2 rename-project + 2 named only in the apply counts)	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R4 project line shape	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R5 reindexed state carried	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R6 a project only in the counts says its index state was not reported	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R7 no refusal in a plain preview	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R8 old/new from the first applied target	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R9 one applied rename	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R10 dropped target with its reason	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R11 rename-unknown kept as text	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R12 4 owners -> confirm first (criterion 16)	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R13 confirmation says only indexed projects were checked (criterion 19)	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R14 confirmation names every owning project	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R15 confirmation names the rename and the unit	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R16 confirmation lists the dropped target	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R17 confirmation lists the unknown index	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R18 confirmation gives owners and indexes checked	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R19 refusal text after "rename refused -- "	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R20 a refusal -> refuse, nothing applied (criterion 18)	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R21 single-project output -> owners=0	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R22 ... no project lines	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R23 ... apply at once, as before	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R24 a tag split into a stderr note is still read	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R25 references summed over every applied target	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R26 a rename-project reason suffix is kept	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R27 a library owner line	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R28 every applied rename listed	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R29 ... and the confirmation lists both	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R30 3 owners -> confirm	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R31 "0 of 0" (manifest did not load) read	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R32 free-text rename-unknown kept whole	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R33 0 owners + refusal -> refuse, NOT apply	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R34 0 owners + unknown, no refusal (batch) -> confirm, NOT apply	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R35 apply run: the refusal is the Diagnostics summary (last autofix: line)	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R36 ... which by itself reads as not applied	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R37 ... but the earlier applied line is seen, so the buffer is reloaded	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R38 rename-dropped-at-write is parsed	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R39 applied 0 -> nothing to reload	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R40 80 applied renames parsed	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R41 the confirmation lists the first 10 renames	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R42 ... then "... and 70 more"	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R43 dropped list capped the same way (10 + "... and 5 more")	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R44 project lines stay complete	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R45 rename-local: N read	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R46 single-project renames -> confirm (local) before applying	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R47 local confirmation text	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R48 rename-local: 0 -> apply as before	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R49 2 owners with rename-local: 0 -> the multi-project confirm	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R50 index=stale owners counted once per project (Ruling 12)	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R51 rename-unindexed read, one entry per section (Ruling 14)	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R52 a stale project line keeps its changed-file count	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R53 confirmation warns that stale indexes are reindexed before writing	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R54 confirmation names the configured project that has no index	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R55 no stale owner -> no reindex warning	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R56 rename-unindexed turns a single-project fix into a confirm (owner 2026-10-14)	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R57 single-owner confirm names every unindexed section	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R58 single-owner confirm does not claim 0 owners / 0 renames	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R59 no rename-unindexed -> single-owner fix applies as before	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R60 refusal + rename-unindexed -> refuse	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R61 Fix all (rename-local) + rename-unindexed -> the unindexed confirm	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R62 unindexed section list capped at 10	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R63 a tag-mismatch owner keeps its unverified reason verbatim	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R64 a missing-member owner keeps its stale reason verbatim	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R65 ... and counts as stale (unverified does not)	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R66 ... and the refusal wins -> refuse	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R67 one stale owner adds one reindex budget to the apply timeout	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R68 no deadline stays no deadline	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check
+autotest__run_diaglist_harness	R69 no stale owner -> the fix's own timeout	TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck	exe	check-for-check

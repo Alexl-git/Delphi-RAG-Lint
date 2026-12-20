@@ -1,0 +1,5 @@
+# autotest__run_dbresolver_probe	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV14\scratch\seed\tests__autotest__run_dbresolver_probe.ps1.log
+DbProbeHarness.dpr builds (Win64 Debug)	static+runtime	1	
+CASE A: only <projname>.sqlite -> chosen	static+runtime	1	
+CASE B: both present -> template wins	static+runtime	1	
+CASE C: neither present -> empty	static+runtime	1	

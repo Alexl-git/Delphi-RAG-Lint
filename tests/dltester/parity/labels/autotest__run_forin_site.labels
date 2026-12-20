@@ -1,0 +1,19 @@
+# autotest__run_forin_site	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV14\scratch\seed\tests__autotest__run_forin_site.ps1.log
+N1 member-access Current over an iterable named Current is implicit	runtime	1	
+N2 call MoveNext over an iterable named MoveNext is implicit	runtime	1	
+N3 call GetEnumerator over an iterable named GetEnumerator is implicit	runtime	1	
+N4 member-access Current over Current.Items is implicit	runtime	1	
+NC1 the iterable's own read of Current (receiver '') is not implicit	runtime	1	
+NC2 explicit E.Current (receiver E) is not implicit	runtime	1	
+NC3 explicit E.MoveNext (receiver E) is not implicit	runtime	1	
+NC4 explicit L.GetEnumerator().Current (after a dot) is not implicit	runtime	1	
+NC5 explicit Current.GetEnumerator().Current (after a dot) is not implicit	runtime	1	
+NC6 explicit GetEnumerator.GetEnumerator, second word (after a dot) is not implicit	runtime	1	
+NC7 a bare GetEnumerator call (receiver '') is not implicit	runtime	1	
+NC8 a too-long receiver answers as the text-only test (False here)	runtime	1	
+NC9 MoveNext whose receiver lacks the enumerator suffix is not implicit	runtime	1	
+NC10 an iterable that merely starts with the word (Currently) does not count	runtime	1	
+PC1 Current over FItems is implicit	runtime	1	
+PC2 Current over CurrentList is implicit	runtime	1	
+PC3 another name is never implicit	runtime	1	
+PC4 text-only overload unchanged: Current over FItems	runtime	1	

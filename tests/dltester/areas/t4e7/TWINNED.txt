@@ -2,8 +2,8 @@
 run_cyclefix_r1_dcc.ps1	TWINNED	DLT.T4e7.CyclefixR1Dcc	38 tests DELETED 1.70.1 TESTCONVAJ (exe-mode AGREE PASS/PASS, same engine; stub engine fails 16 of 38 twin tests, the runner fails 16 check lines before it stops; RED rows present)
 run_cyclefix_untangle_catalog.ps1	TWINNED	DLT.T4e7.CyclefixUntangleCatalog	32 tests DELETED 1.70.1 TESTCONVAJ (exe-mode AGREE PASS/PASS, same engine; stub engine fails 22 of 32 twin tests, the runner fails 22 check lines before it stops; RED rows present)
 run_cyclefix_withself.ps1	DLT.T4e7.CyclefixWithself	13 DELETED 1.70 TESTCONVAK (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 11 of 13)
-run_dbresolver_probe.ps1	DLT.T4e7.DbresolverProbe	4
-run_diaglist_harness.ps1	DLT.T4e7.DiaglistHarness	113
+run_dbresolver_probe.ps1	DLT.T4e7.DbresolverProbe	4	DELETED 2.1 CONV14 (AGREE PASS/PASS same engine; RED: template test disabled fails CASE B in runner and twin)
+run_diaglist_harness.ps1	DLT.T4e7.DiaglistHarness	113	DELETED 2.1 CONV14 (AGREE PASS/PASS same engine; RED: NearestDiagRow '<=' fails N1, N3, N4, N6 in runner and twin)
 run_fresh_findings.ps1	DLT.T4e7.FreshFindings	9
 run_gate_adoption.ps1	DLT.T4e7.GateAdoption	18
 run_generate_test_stub_guard.ps1	DLT.T4e7.GenerateTestStubGuard	23

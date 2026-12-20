@@ -399,7 +399,8 @@ uses
   DLT.Area.V171usessuffix in 'areas\v171usessuffix\DLT.Area.V171usessuffix.pas',
   DLT.Area.V210explsite in 'areas\v210explsite\DLT.Area.V210explsite.pas',
   DLT.Area.V210threadmore in 'areas\v210threadmore\DLT.Area.V210threadmore.pas',
-  DLT.Area.V210rulesmall in 'areas\v210rulesmall\DLT.Area.V210rulesmall.pas';
+  DLT.Area.V210rulesmall in 'areas\v210rulesmall\DLT.Area.V210rulesmall.pas',
+  DLT.Area.T210c14 in 'areas\t210c14\DLT.Area.T210c14.pas';
 
 const
   EXIT_FAILED = 1;
