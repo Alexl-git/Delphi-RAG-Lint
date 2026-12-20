@@ -34,6 +34,7 @@ type
   end;
 
 procedure RunAll(pWorker: TWorker; pDeep: TDeepWorker; pCommand: TCommand; pJob: TJobThread);
+procedure StartRoutine(const pThread: TThread);
 
 implementation
 
@@ -63,6 +64,12 @@ end;
 
 procedure TJobThread.Execute(pCount: Integer);
 begin
+end;
+
+{ how the RTL starts a thread: not the mistake }
+procedure StartRoutine(const pThread: TThread);
+begin
+  pThread.Execute;
 end;
 
 procedure RunAll(pWorker: TWorker; pDeep: TDeepWorker; pCommand: TCommand; pJob: TJobThread);

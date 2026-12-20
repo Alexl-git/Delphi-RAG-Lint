@@ -61,7 +61,7 @@ const
   CASES: array[0..4] of TRuleCase = (
     (Rule: 'object-freed-while-task-runs'; FileName: 'TaskFree.pas'; Severity: 'warning'; Enabled: True; Category: 'concurrency'),
     (Rule: 'lock-taken-twice'; FileName: 'LockTwice.pas'; Severity: 'error'; Enabled: True; Category: 'bug-patterns'),
-    (Rule: 'shared-database-component-in-thread'; FileName: 'SharedDb.pas'; Severity: 'warning'; Enabled: True; Category: 'concurrency'),
+    (Rule: 'shared-database-component-in-thread'; FileName: 'SharedDb.pas'; Severity: 'warning'; Enabled: False; Category: 'concurrency'),
     (Rule: 'com-in-thread-without-coinitialize'; FileName: 'ComThread.pas'; Severity: 'warning'; Enabled: True; Category: 'concurrency'),
     (Rule: 'thread-execute-called-directly'; FileName: 'ExecDirect.pas'; Severity: 'warning'; Enabled: True; Category: 'concurrency'));
 

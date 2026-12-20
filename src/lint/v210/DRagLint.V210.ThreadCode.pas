@@ -10,8 +10,7 @@ unit DRagLint.V210.ThreadCode;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , TreeSitter
   , DRagLint.Lint.RefTypeRules
   , DRagLint.V151.Api
@@ -50,7 +49,7 @@ type
   /// <remarks>Not thread-safe; one instance per linted file. Reads the index, never writes it.</remarks>
   TThreadCode = class
   strict private
-    FFile: TThrbFile;
+    FSource: TThrbFile;
     FReader: TExprTypeReader;
     FRoutines: TObjectDictionary<string, TList<TTSNode>>;
     FBodies: TArray<TThreadBody>;
@@ -59,7 +58,6 @@ type
     function RoutineKey(const ADef: TTSNode; out AClassKey: string): string;
     function CalleeOf(const ANode: TTSNode; const AClassKey: string; out ADef: TTSNode): Boolean;
     function BodyFrom(AKind: TThreadBodyKind; const AScope: TTSNode; const AClassKey, APath: string): TThreadBody;
-    function Contains(const AParts: TList<TThreadPart>; const ADef: TTSNode): Boolean;
   public
     /// <summary>Reads the unit of ACtx and finds its thread bodies.</summary>
     /// <param name="ACtx">The file being linted; Store must not be nil.</param>
@@ -70,13 +68,13 @@ type
     /// <returns>True when Bodies and the type questions can be used.</returns>
     function Ready: Boolean;
     /// <summary>The source model of the unit.</summary>
-    property Source: TThrbFile read FFile;
+    property Source: TThrbFile read FSource;
     /// <summary>The thread bodies in source order of their starts (Execute bodies first).</summary>
     property Bodies: TArray<TThreadBody> read FBodies;
     /// <summary>The nodes of a part: the body of a routine, the whole of an anonymous method, without anything inside a nested routine or anonymous method.</summary>
     /// <param name="AScope">A defProc or lambda node.</param>
     /// <returns>The nodes in source order; AScope itself is not among them.</returns>
-    function NodesOf(const AScope: TTSNode): TArray<TTSNode>;
+    class function NodesOf(const AScope: TTSNode): TArray<TTSNode>; static;
     /// <summary>The name a call node calls.</summary>
     /// <param name="ANode">Any node.</param>
     /// <returns>Lower-case dotted name without `self.`, blanks and generics; '' when ANode is no call. A bare or dotted
@@ -92,6 +90,11 @@ type
     /// <param name="AAncestors">Class names.</param>
     /// <returns>True only when the index knows the type and proves the ancestry.</returns>
     function IsOfType(const ANode: TTSNode; const AAncestors: array of string): Boolean;
+    /// <summary>Whether the static type of an expression is one type and not a descendant.</summary>
+    /// <param name="ANode">The expression.</param>
+    /// <param name="ATypeLeaf">Type name without unit and generics.</param>
+    /// <returns>True only when the index knows the type and it has that name.</returns>
+    function IsExactly(const ANode: TTSNode; const ATypeLeaf: string): Boolean;
     /// <summary>The routine a node stands in and its class.</summary>
     /// <param name="ANode">Any node.</param>
     /// <param name="AClassKey">Out: lower-case class name of the method around ANode; '' outside a method.</param>
@@ -113,7 +116,8 @@ function ThcInList(const AText: string; const AList: array of string): Boolean;
 implementation
 
 uses
-  DRagLint.Diagnostics.ParseCache
+  System.SysUtils
+  , DRagLint.Diagnostics.ParseCache
   ;
 
 const
@@ -149,8 +153,8 @@ constructor TThreadCode.Create(const ACtx: TV151FileCtx);
 begin
   inherited Create;
   FRoutines:= TObjectDictionary<string, TList<TTSNode>>.Create([doOwnsValues]);
-  FFile:= TThrbFile.Create(ACtx.Path, ACtx.Store, ACtx.FileId, ACtx.LibStore);
-  if not FFile.Ok then Exit;
+  FSource:= TThrbFile.Create(ACtx.Path, ACtx.Store, ACtx.FileId, ACtx.LibStore);
+  if not FSource.Ok then Exit;
   FReader:= TExprTypeReader.Create(ACtx.Store, ACtx.LibStore, ACtx.FileId, TAstParseCache.Get(ACtx.Path).Src);
   if not FReader.Ready then Exit;
   CollectRoutines;
@@ -160,14 +164,14 @@ end;
 destructor TThreadCode.Destroy;
 begin
   FReader.Free;
-  FFile.Free;
+  FSource.Free;
   FRoutines.Free;
   inherited;
 end;
 
 function TThreadCode.Ready: Boolean;
 begin
-  Result:= FFile.Ok and FReader.Ready;
+  Result:= FSource.Ok and FReader.Ready;
 end;
 
 { 'class.method' or 'routine', lower case; '' when the header has no plain name. }
@@ -181,15 +185,15 @@ begin
   if LName.IsNull then Exit;
   if LName.NodeType = N_GENERIC_DOT then
   begin
-    AClassKey:= ThrbLeaf(FFile.Canon(LName.ChildByField(F_LHS)));
-    Result:= AClassKey + '.' + FFile.Canon(LName.ChildByField(F_RHS));
+    AClassKey:= ThrbLeaf(FSource.Canon(LName.ChildByField(F_LHS)));
+    Result:= AClassKey + '.' + FSource.Canon(LName.ChildByField(F_RHS));
   end
-  else if LName.NodeType = N_IDENT then Result:= FFile.Canon(LName);
+  else if LName.NodeType = N_IDENT then Result:= FSource.Canon(LName);
 end;
 
 procedure TThreadCode.CollectRoutines;
 begin
-  for var N: TTSNode in FFile.Nodes do
+  for var N: TTSNode in FSource.Nodes do
     if N.NodeType = N_ROUTINE then
     begin
       var LClass: string;
@@ -207,32 +211,32 @@ end;
 
 procedure TThreadCode.CollectBodies;
 begin
-  for var N: TTSNode in FFile.Nodes do
+  for var N: TTSNode in FSource.Nodes do
   begin
     var LClass: string;
     if N.NodeType = N_ROUTINE then
     begin
       if RoutineKey(N, LClass).EndsWith(METHOD_EXECUTE) and Descends(LClass, [CLASS_THREAD]) then
-        FBodies:= FBodies + [BodyFrom(tbkExecute, N, LClass, Trim(FFile.Text(N.ChildByField(F_HEADER).ChildByField(F_NAME))))];
+        FBodies:= FBodies + [BodyFrom(tbkExecute, N, LClass, Trim(FSource.Text(N.ChildByField(F_HEADER).ChildByField(F_NAME))))];
     end
     else if N.NodeType = N_LAMBDA then
     begin
       var LCall: TTSNode;
       var LKind: TThreadBodyKind;
-      case ThrbLambdaKind(FFile, N, LCall) of
+      case ThrbLambdaKind(FSource, N, LCall) of
         tlkParallelFor: LKind:= tbkParallelFor;
         tlkTask, tlkTaskInLoop:
-          LKind:= if FFile.Canon(LCall.ChildByField(F_ENTITY)) = CALL_ANONYMOUS then tbkAnonymous else tbkTask;
+          LKind:= if FSource.Canon(LCall.ChildByField(F_ENTITY)) = CALL_ANONYMOUS then tbkAnonymous else tbkTask;
       else
         Continue;
       end;
       RoutineAt(N, LClass);
-      FBodies:= FBodies + [BodyFrom(LKind, N, LClass, Trim(FFile.Text(LCall.ChildByField(F_ENTITY))))];
+      FBodies:= FBodies + [BodyFrom(LKind, N, LClass, Trim(FSource.Text(LCall.ChildByField(F_ENTITY))))];
     end;
   end;
 end;
 
-function TThreadCode.Contains(const AParts: TList<TThreadPart>; const ADef: TTSNode): Boolean;
+function HasPart(const AParts: TList<TThreadPart>; const ADef: TTSNode): Boolean;
 begin
   Result:= False;
   for var P: TThreadPart in AParts do
@@ -245,10 +249,9 @@ begin
   Result:= False;
   ADef:= Default(TTSNode);
   var LName: string:= CallName(ANode);
-  if (LName = '') or (Pos('.', LName) > 0) or IsLocalAt(ANode, LName) then Exit;
+  if (LName = '') or LName.Contains('.') or IsLocalAt(ANode, LName) then Exit;
   var LList: TList<TTSNode>:= nil;
-  if (AClassKey = '') or not FRoutines.TryGetValue(AClassKey + '.' + LName, LList) then
-    if not FRoutines.TryGetValue(LName, LList) then Exit;
+  if ((AClassKey = '') or not FRoutines.TryGetValue(AClassKey + '.' + LName, LList)) and not FRoutines.TryGetValue(LName, LList) then Exit;
   Result:= LList.Count = 1;
   if Result then ADef:= LList[0];
 end;
@@ -269,18 +272,18 @@ begin
     begin
       LPart:= LParts[I];
       var LNodes: TArray<TTSNode>:= NodesOf(LPart.Scope);
-      for var N: TTSNode in LNodes do LPart.Locked:= LPart.Locked or ((CallName(N) <> '') and ThrbTakesLock(FFile, N));
+      for var N: TTSNode in LNodes do LPart.Locked:= LPart.Locked or ((CallName(N) <> '') and ThrbTakesLock(FSource, N));
       LParts[I]:= LPart;
       Inc(I);
       if LPart.Depth >= MAX_CALL_DEPTH then Continue;
       for var N: TTSNode in LNodes do
       begin
         var LDef: TTSNode;
-        if not CalleeOf(N, LPart.ClassKey, LDef) or Contains(LParts, LDef) then Continue;
+        if not CalleeOf(N, LPart.ClassKey, LDef) or HasPart(LParts, LDef) then Continue;
         var LNext: TThreadPart:= Default(TThreadPart);
         LNext.Scope:= LDef;
         RoutineKey(LDef, LNext.ClassKey);
-        LNext.Path:= LPart.Path + PATH_SEP + ThrbLeaf(Trim(FFile.Text(LDef.ChildByField(F_HEADER).ChildByField(F_NAME))));
+        LNext.Path:= LPart.Path + PATH_SEP + ThrbLeaf(Trim(FSource.Text(LDef.ChildByField(F_HEADER).ChildByField(F_NAME))));
         LNext.Depth:= LPart.Depth + 1;
         LNext.Locked:= LPart.Locked;
         LParts.Add(LNext);
@@ -292,7 +295,7 @@ begin
   end;
 end;
 
-function TThreadCode.NodesOf(const AScope: TTSNode): TArray<TTSNode>;
+class function TThreadCode.NodesOf(const AScope: TTSNode): TArray<TTSNode>;
 var
   LOut: TList<TTSNode>;
 
@@ -319,10 +322,10 @@ end;
 function TThreadCode.CallName(const ANode: TTSNode): string;
 begin
   Result:= '';
-  if ANode.NodeType = N_CALL then Exit(FFile.Canon(ANode.ChildByField(F_ENTITY)));
+  if ANode.NodeType = N_CALL then Exit(FSource.Canon(ANode.ChildByField(F_ENTITY)));
   if (ANode.NodeType <> N_DOT) and (ANode.NodeType <> N_IDENT) then Exit;
   var LParent: TTSNode:= ANode.Parent;
-  if (not LParent.IsNull) and (LParent.NodeType = N_STATEMENT) then Result:= FFile.Canon(ANode);
+  if (not LParent.IsNull) and (LParent.NodeType = N_STATEMENT) then Result:= FSource.Canon(ANode);
 end;
 
 function TThreadCode.Descends(const ATypeLeaf: string; const AAncestors: array of string): Boolean;
@@ -337,6 +340,12 @@ function TThreadCode.IsOfType(const ANode: TTSNode; const AAncestors: array of s
 begin
   var LLeaf: string;
   Result:= (not ANode.IsNull) and FReader.TypeLeafOf(ANode, LLeaf) and Descends(LLeaf, AAncestors);
+end;
+
+function TThreadCode.IsExactly(const ANode: TTSNode; const ATypeLeaf: string): Boolean;
+begin
+  var LLeaf: string;
+  Result:= (not ANode.IsNull) and FReader.TypeLeafOf(ANode, LLeaf) and SameText(LLeaf, ATypeLeaf);
 end;
 
 function TThreadCode.RoutineAt(const ANode: TTSNode; out AClassKey: string): TTSNode;
@@ -364,7 +373,7 @@ begin
     var LUp: TTSNode:= ANode.Parent;
     while not LUp.IsNull do
     begin
-      if (LUp.NodeType = N_ROUTINE) or (LUp.NodeType = N_LAMBDA) then ThrbDeclaredNames(FFile, LUp, LNames);
+      if (LUp.NodeType = N_ROUTINE) or (LUp.NodeType = N_LAMBDA) then ThrbDeclaredNames(FSource, LUp, LNames);
       LUp:= LUp.Parent;
     end;
     Result:= LNames.Contains(AName);

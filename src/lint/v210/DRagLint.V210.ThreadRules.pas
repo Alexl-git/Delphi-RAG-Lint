@@ -90,7 +90,7 @@ const
   SQL_INIT_OWNERS =
     'SELECT DISTINCT LOWER(s.name), LOWER(COALESCE(c.name, '''')) FROM refs r JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
     'LEFT JOIN symbols c ON c.id = s.parent_id AND c.kind = ''class'' ' +
-    'WHERE r.name_text = :n COLLATE NOCASE AND r.kind = ''call''';
+    'WHERE r.name_text COLLATE NOCASE IN (''coinitialize'', ''coinitializeex'', ''oleinitialize'') AND r.kind = ''call''';
 
   COM_INIT: array[0..2] of string = ('coinitialize', 'coinitializeex', 'oleinitialize');
   COM_CALLS: array[0..5] of string = ('createoleobject', 'getactiveoleobject', 'createcomobject', 'cocreateinstance',
@@ -163,6 +163,7 @@ type
     function HasOwnRoutine(const AName: string): Boolean;
     function InitOwners: TStringList;
     function IsCoClass(const AName: string): Boolean;
+    function UsesMsXml: Boolean;
     function CreatesCom(const ANode: TTSNode; out AWhat: string): Boolean;
     function IsGlobalModule(const ANode: TTSNode; const APart: TThreadPart): Boolean;
     function CreatedIn(const ABody: TThreadBody; const AName: string): Boolean;
@@ -240,7 +241,8 @@ begin
     if (ThrbLeaf(FCode.CallName(N)) <> NAME_EXECUTE) or (ArgCount(N) > 0) then Continue;
     var LReceiver: TTSNode:= Receiver(N);
     if LReceiver.IsNull or SameText(FCode.Source.Text(LReceiver), 'Self') then Continue;
-    if FCode.IsOfType(LReceiver, [CLASS_THREAD]) then
+    { a variable declared as TThread itself: Execute is protected there, so this is a thread's own start routine }
+    if FCode.IsOfType(LReceiver, [CLASS_THREAD]) and not FCode.IsExactly(LReceiver, CLASS_THREAD) then
       Emit(RULE_EXECUTE_DIRECT, N, Format(MSG_EXECUTE, [FCode.Source.Text(LReceiver)]));
   end;
 end;
@@ -280,18 +282,13 @@ begin
   try
     LQuery.Connection:= (FStore as TSQLiteSymbolStore).GetConnection;
     LQuery.SQL.Text:= SQL_INIT_OWNERS;
-    for var LName: string in COM_INIT do
+    LQuery.Open;
+    while not LQuery.Eof do
     begin
-      LQuery.Close;
-      LQuery.ParamByName(P_NAME).AsString:= LName;
-      LQuery.Open;
-      while not LQuery.Eof do
-      begin
-        { a constructor is found through its class: the name Create says nothing }
-        if LQuery.Fields[0].AsString <> NAME_CREATE then FInitOwners.Add(LQuery.Fields[0].AsString);
-        if LQuery.Fields[1].AsString <> '' then FInitOwners.Add(LQuery.Fields[1].AsString);
-        LQuery.Next;
-      end;
+      { a constructor is found through its class: the name Create says nothing }
+      if LQuery.Fields[0].AsString <> NAME_CREATE then FInitOwners.Add(LQuery.Fields[0].AsString);
+      if LQuery.Fields[1].AsString <> '' then FInitOwners.Add(LQuery.Fields[1].AsString);
+      LQuery.Next;
     end;
   finally
     LQuery.Free;
@@ -310,23 +307,32 @@ begin
         if EndsText(LEnd, '.' + LSymbol.QualifiedName) then Exit(True);
 end;
 
+{ True unless the project chooses a DOM vendor: the default one is MSXML, a COM library. }
+function TThreadChecks.UsesMsXml: Boolean;
+begin
+  Result:= not (NamedInProject(DOM_VENDOR[0]) or NamedInProject(DOM_VENDOR[1]));
+end;
+
 { True when a call node creates a COM object; AWhat names the call. }
 function TThreadChecks.CreatesCom(const ANode: TTSNode; out AWhat: string): Boolean;
 begin
   var LName: string:= FCode.CallName(ANode);
   var LLeaf: string:= ThrbLeaf(LName);
   Result:= False;
+  AWhat:= '';
   if LLeaf = '' then Exit;
   var LReceiver: string:= ThrbLeaf(ThrbReceiver(LName));
   AWhat:= Trim(FCode.Source.Text(if ANode.NodeType = N_CALL then ANode.ChildByField(F_ENTITY) else ANode));
   if LLeaf = NAME_CREATE then
-    Result:= (LReceiver <> '') and not FCode.IsLocalAt(ANode, LReceiver) and (FCode.Descends(LReceiver, ADO_CLASSES)
-      or ((LReceiver = XML_CLASS) and not (NamedInProject(DOM_VENDOR[0]) or NamedInProject(DOM_VENDOR[1]))) or IsCoClass(LReceiver))
+  begin
+    if (LReceiver = '') or FCode.IsLocalAt(ANode, LReceiver) then Exit;
+    Result:= if LReceiver = XML_CLASS then UsesMsXml else FCode.Descends(LReceiver, ADO_CLASSES) or IsCoClass(LReceiver);
+  end
   else if ThcInList(LLeaf, COM_CALLS) then
     { a routine of the project with the same name is not the RTL's }
     Result:= not HasOwnRoutine(LLeaf)
   else if ThcInList(LLeaf, XML_CALLS) then
-    Result:= not (HasOwnRoutine(LLeaf) or NamedInProject(DOM_VENDOR[0]) or NamedInProject(DOM_VENDOR[1]));
+    Result:= UsesMsXml and not HasOwnRoutine(LLeaf);
 end;
 
 { True when the body may have initialised COM: it calls an initialiser, names a routine or class of the project that does, or
@@ -605,7 +611,7 @@ begin
   ADecls.Add(V151Rule(RULE_SHARED_DB, CATEGORY, SEVERITY, 'Code that runs on a worker thread uses a connection or dataset ' +
     '(TCustomConnection, TDataSet descendant) of a data module or form reached through a unit-level variable, with no lock: ' +
     'a connection and its datasets serve one thread at a time (CWE-362). Reading Params or ConnectionDefName to open an own ' +
-    'connection is not reported. Needs --db', True));
+    'connection is not reported. A thread that is the only user of the module is safe, which the code cannot show. Needs --db', False));
   ADecls.Add(V151Rule(RULE_TASK_FREED, CATEGORY, SEVERITY, 'A local object used by the code of a TTask or an anonymous thread ' +
     'is freed by the routine that started it, with no wait in between: the code can run after the Free (CWE-416). Needs --db', True));
 end;

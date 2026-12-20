@@ -1,0 +1,30 @@
+{
+  "id": "thread-safety-rules",
+  "title": "Thread safety rules",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.70.0-alpha",
+  "summary": "Five rules for threads: Execute called directly, COM without CoInitialize, a shared database component, an object freed under a running task, a lock taken twice",
+  "intro": "Read this when a program hangs, crashes or fails only now and then and it uses threads or tasks: drag-lint finds a thread whose Execute is called like a method, COM used on a thread that never initialised it, the main thread's database connection used by a worker, an object freed while a task still uses it, and a lock a thread takes twice.",
+  "wikiPage": "thread-safety-rules",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --db <db> --rule com-in-thread-without-coinitialize"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --rule object-freed-while-task-runs"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-20",
+    "by": "THREADMORE",
+    "build": "1.70.0-alpha",
+    "surfaceHash": "e223167149cb7c42b79d517a02d23de717dc182503f6ab30e238568cc78b7f85"
+  }
+}

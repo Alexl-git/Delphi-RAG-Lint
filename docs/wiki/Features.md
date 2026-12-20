@@ -296,6 +296,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Third-party code in a project lint-all](v154-own-filter) | `lint-all` |  |
 | [Thread lifetime lint rules (v151 THR-A)](v151-thr-a-rules) | `lint`; `lint-all` |  |
 | [Thread race and blocking rules](v151-thread-race-rules) | `lint` |  |
+| [Thread safety rules](thread-safety-rules) | `lint`; `lint-all` |  |
 | [Type-level dl:ok review](Type-Level-Review-Marker) | procedure: `docs\wiki\Type-Level-Review-Marker.md` |  |
 | [type-name-prefix: expected letter from the ancestor chain](Type-Name-Prefix-Origin) | `lint`; `lint-all`; `lint` |  |
 | [Typing and ownership lint rules (casts, Self as interface, destructors)](typing-and-ownership-rules) | `lint-all`; `lint` |  |

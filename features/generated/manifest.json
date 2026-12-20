@@ -8608,6 +8608,36 @@
       }
     },
     {
+      "id": "thread-safety-rules",
+      "title": "Thread safety rules",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.70.0-alpha",
+      "summary": "Five rules for threads: Execute called directly, COM without CoInitialize, a shared database component, an object freed under a running task, a lock taken twice",
+      "intro": "Read this when a program hangs, crashes or fails only now and then and it uses threads or tasks: drag-lint finds a thread whose Execute is called like a method, COM used on a thread that never initialised it, the main thread's database connection used by a worker, an object freed while a task still uses it, and a lock a thread takes twice.",
+      "wikiPage": "thread-safety-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --db <db> --rule com-in-thread-without-coinitialize"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule object-freed-while-task-runs"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "THREADMORE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "e223167149cb7c42b79d517a02d23de717dc182503f6ab30e238568cc78b7f85"
+      }
+    },
+    {
       "id": "type-level-review-marker",
       "title": "Type-level dl:ok review",
       "group": "linting",
@@ -23566,6 +23596,26 @@
         "wikiAnchor": "collection-modified-in-loop"
       },
       {
+        "id": "rule.com-in-thread-without-coinitialize",
+        "title": "com-in-thread-without-coinitialize",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Code that runs on a worker thread (Execute of a TThread descendant, an anonymous thread, a task, or a routine of the same unit it call... (concurrency, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule com-in-thread-without-coinitialize"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "com-in-thread-without-coinitialize"
+      },
+      {
         "id": "rule.commented-out-code",
         "title": "commented-out-code",
         "group": "linting",
@@ -29226,6 +29276,26 @@
         "wikiAnchor": "lock-release-kind-mismatch"
       },
       {
+        "id": "rule.lock-taken-twice",
+        "title": "lock-taken-twice",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A TSpinLock or TLightweightMREW is taken again by the routine that holds it, directly or in a method of the same class it calls: the lo... (bug-patterns, error)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule lock-taken-twice"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "lock-taken-twice"
+      },
+      {
         "id": "rule.lookup-source-filtered",
         "title": "lookup-source-filtered",
         "group": "linting",
@@ -30304,6 +30374,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "null-compare"
+      },
+      {
+        "id": "rule.object-freed-while-task-runs",
+        "title": "object-freed-while-task-runs",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A local object used by the code of a TTask or an anonymous thread is freed by the routine that started it, with no wait in between: th... (concurrency, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule object-freed-while-task-runs"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "object-freed-while-task-runs"
       },
       {
         "id": "rule.object-leak",
@@ -32586,6 +32676,26 @@
         "wikiAnchor": "setlength-uninitialized-read"
       },
       {
+        "id": "rule.shared-database-component-in-thread",
+        "title": "shared-database-component-in-thread",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Code that runs on a worker thread uses a connection or dataset (TCustomConnection, TDataSet descendant) of a data module or form reach... (concurrency, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule shared-database-component-in-thread"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "shared-database-component-in-thread"
+      },
+      {
         "id": "rule.shared-marker-legacy-shape",
         "title": "shared-marker-legacy-shape",
         "group": "linting",
@@ -33464,6 +33574,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "thread-configured-after-start"
+      },
+      {
+        "id": "rule.thread-execute-called-directly",
+        "title": "thread-execute-called-directly",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Execute of a TThread descendant is called like a plain method (T.Execute): the body runs on the calling thread and no thread starts (C... (concurrency, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule thread-execute-called-directly"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "thread-execute-called-directly"
       },
       {
         "id": "rule.thread-loop-without-terminated",

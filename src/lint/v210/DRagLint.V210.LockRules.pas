@@ -926,8 +926,8 @@ begin
       if E.Key = AKey then
       begin
         var LStatement: TTSNode:= if E.Whole.Parent.NodeType = N_STATEMENT then E.Whole.Parent else E.Whole;
-        Exit(E.Open and not E.IsTry and Conflicts(AHeld, E.Mode) and SameSpan(LStatement.Parent, LBody)
-          and not ContainsStr(Between(LBody.StartByte, LStatement.StartByte), 'exit'));
+        if not E.Open or E.IsTry or not Conflicts(AHeld, E.Mode) then Exit;
+        Exit(SameSpan(LStatement.Parent, LBody) and not ContainsStr(Between(LBody.StartByte, LStatement.StartByte), 'exit'));
       end;
   finally
     LEvents.Free;
