@@ -24360,6 +24360,26 @@
         "wikiAnchor": "credential-exposure"
       },
       {
+        "id": "rule.credential-in-url-or-header",
+        "title": "credential-in-url-or-header",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Credential written in the source (CWE-798) -- a URL that carries user:password@ or a literal Authorization header value; read it from con... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule credential-in-url-or-header"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "credential-in-url-or-header"
+      },
+      {
         "id": "rule.criticalsection-not-released",
         "title": "criticalsection-not-released",
         "group": "linting",

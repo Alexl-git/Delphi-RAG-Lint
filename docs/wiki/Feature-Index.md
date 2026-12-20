@@ -657,6 +657,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [create-inside-try](rules#create-inside-try) -- resource-lifetime, warning, fixable
 * [createprocess-readonly-commandline](rules#createprocess-readonly-commandline) -- bug-patterns, warning
 * [credential-exposure](rules#credential-exposure) -- security, warning
+* [credential-in-url-or-header](rules#credential-in-url-or-header) -- security, warning
 * [criticalsection-not-released](rules#criticalsection-not-released) -- bug-patterns, error, fixable
 * [crypto-key-too-short](rules#crypto-key-too-short) -- security, warning
 * [ctor-dtor-name](rules#ctor-dtor-name) -- naming, info
