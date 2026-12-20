@@ -210,7 +210,7 @@ type
   TMentionUse = (muEscapes, muNeutral, muCreates, muLocks);
 
   { The scan of one file. }
-  TLockScan = class  // dl:ok high-response@b1fc -- REVIEWED 2026-12-20: one scan object for four rules that share the lock types, the event list and the type cache
+  TLockScan = class  // dl:ok high-response@b1fc, god-class@b1fc -- REVIEWED 2026-12-20: one scan object for four rules that share the lock types, the event list and the type cache; REVIEWED 2026-12-20: one scan object for the six lock rules; they share the lock types, the event list and the type cache
   strict private
     FCtx: TV151FileCtx;
     FSrc: TBytes;                          // the parsed text: inactive conditional code is blanks
@@ -1141,7 +1141,9 @@ begin
   var LObject: Boolean:= Enabled(RULE_LOCK_OBJECT);
   var LTwice: Boolean:= Enabled(RULE_LOCK_TWICE);
   var LReadWrite: Boolean:= Enabled(RULE_READ_WRITE);
-  if not (LKind or LEmpty or LCopied or LObject or LTwice or LReadWrite) then Exit;
+  var LAny: Boolean:= LKind or LEmpty or LCopied;
+  LAny:= LAny or LObject or LTwice or LReadWrite;
+  if not LAny then Exit;
   var LParsed: TParsedFile:= TAstParseCache.Get(ACtx.Path);
   if (LParsed.Tree = nil) or (LParsed.Src = nil) then Exit;
   var LText: string:= LowerCase(TEncoding.UTF8.GetString(LParsed.Src));

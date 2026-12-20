@@ -689,8 +689,8 @@ begin
       if WithoutLimit(FCode, LCall, 0) then Exit(N.ChildByField(F_RHS));
     end
     else if (N.NodeType = N_CALL) and ThcInList(FCode.CallName(N), WAIT_ALL_CALLS) and (ArgCount(N) > 0)
-      and WithoutLimit(FCode, N, 1) then
-      if NamesIdent(N.ChildByField(F_ARGS).NamedChild(0), LTask) then Exit(N);
+      and WithoutLimit(FCode, N, 1) and NamesIdent(N.ChildByField(F_ARGS).NamedChild(0), LTask) then
+      Exit(N);
   end;
 end;
 
@@ -699,7 +699,7 @@ begin
   if not FCode.Ready or NamedInProject(NAME_INTERACTIVE) then Exit;
   for var B: TThreadBody in FCode.Bodies do
   begin
-    if not (B.Kind in [tbkTask, tbkParallelFor]) then Continue;
+    if B.Kind not in [tbkTask, tbkParallelFor] then Continue;
     var LSync: TTSNode:= SyncCallIn(B);
     if LSync.IsNull then Continue;
     var LLambda: TTSNode:= B.Parts[0].Scope;
@@ -836,7 +836,9 @@ begin
   var LFreed: Boolean:= Enabled(RULE_TASK_FREED, ['ttask', 'createanonymousthread']);
   var LTaskSync: Boolean:= Enabled(RULE_TASK_SYNC, ['synchronize']);
   var LThreadVar: Boolean:= Enabled(RULE_THREADVAR_INIT, ['threadvar']);
-  if not (LDirect or LCom or LShared or LFreed or LTaskSync or LThreadVar) then Exit;
+  var LAny: Boolean:= LDirect or LCom or LShared;
+  LAny:= LAny or LFreed or LTaskSync or LThreadVar;
+  if not LAny then Exit;
   var LChecks: TThreadChecks:= TThreadChecks.Create(ACtx);
   try
     if LDirect then LChecks.ExecuteDirect;
