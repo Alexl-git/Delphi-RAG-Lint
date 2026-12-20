@@ -1,0 +1,86 @@
+unit uLastError;
+
+interface
+
+uses
+  Winapi.Windows, System.SysUtils;
+
+var
+  GLog: string;
+
+procedure LogLine(const AText: string);
+function Twice(A: Integer): Integer;
+procedure Run(H: THandle);
+
+implementation
+
+procedure LogLine(const AText: string);
+begin
+  GLog := GLog + AText;
+end;
+
+function Twice(A: Integer): Integer;
+begin
+  Result := A * 2;
+end;
+
+procedure Run(H: THandle);
+var
+  E, N: Cardinal;
+  Ok: Boolean;
+  F: THandle;
+begin
+  if not SetEndOfFile(H) then
+  begin
+    CloseHandle(H);
+    RaiseLastOSError; // FIRE cleanup before the raise
+  end;
+  if not SetEndOfFile(H) then
+  begin
+    LogLine('failed');
+    E := GetLastError; // FIRE logging first
+  end;
+  F := CreateEvent(nil, True, False, nil);
+  LogLine('created');
+  if F = 0 then
+    RaiseLastOSError; // FIRE tested through a variable
+  Ok := SetEvent(H);
+  CloseHandle(F);
+  if not Ok then RaiseLastOSError; // FIRE result kept, cleanup between
+  SetEvent(H);
+  LogLine('set');
+  E := GetLastError; // FIRE straight line
+  if not SetEndOfFile(H) then
+  begin
+    E := GetLastError; // QUIET read first
+    CloseHandle(H);
+    raise EOSError.Create(SysErrorMessage(E));
+  end;
+  if not SetEndOfFile(H) then
+  begin
+    N := Twice(3);
+    E := GetLastError; // QUIET an effect-free call between
+  end;
+  F := CreateEvent(nil, True, False, nil);
+  if F = 0 then RaiseLastOSError; // QUIET directly tested
+  LogLine('x');
+  if not SetEvent(F) then RaiseLastOSError; // QUIET the log runs before the call
+  CloseHandle(F);
+  E := GetLastError; // QUIET nearest call
+  if SetEvent(H) then
+  begin
+    LogLine('done');
+    E := GetLastError; // QUIET success branch
+  end;
+  if not SetEvent(H) then
+  begin
+    F := CreateEvent(nil, True, False, nil);
+    E := GetLastError; // QUIET belongs to CreateEvent
+  end;
+  SetEvent(H);
+  if E > N then LogLine('y');
+  E := GetLastError; // QUIET an if with calls between: not judged
+  RaiseLastOSError(E); // QUIET explicit code
+end;
+
+end.

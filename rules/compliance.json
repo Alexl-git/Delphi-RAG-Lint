@@ -243,6 +243,7 @@
   "function-name-reads-itself": {"cwe": ["CWE-674"], "weak": ["CWE-674"]},
   "function-result-ignored": {"cwe": ["CWE-252"], "misra": ["MISRA-C-2012-R17.7"], "weak": ["CWE-252"]},
   "function-result-not-set": {"cwe": ["CWE-457"], "cert": ["MSC37-C"], "weak": ["CWE-457"]},
+  "getlasterror-after-other-call": {"cert": ["ERR30-C"]},
   "gettickcount-wraparound": {"cwe": ["CWE-190"]},
   "global-form-variable": {"cwe": ["CWE-1108"], "weak": ["CWE-1108"]},
   "global-formatsettings-modified": {},

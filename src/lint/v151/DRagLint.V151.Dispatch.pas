@@ -275,6 +275,7 @@ uses
   , DRagLint.V210.RootDelete
   , DRagLint.V210.RegexInLoop
   , DRagLint.V210.NotImplemented
+  , DRagLint.V210.LastError
   ;
 
 type
@@ -451,7 +452,8 @@ begin
     // 2.1: one rule per lane, each in DRagLint.V210.*; per-file checks only.
     Lane('ROOTDEL', TV210RootDelete.Catalog, TV210RootDelete.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('REGEXLOOP', TV210RegexInLoop.Catalog, TV210RegexInLoop.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
-    Lane('NOTIMPL', TV210NotImplemented.Catalog, TV210NotImplemented.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck)];
+    Lane('NOTIMPL', TV210NotImplemented.Catalog, TV210NotImplemented.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
+    Lane('LASTERR', TV210LastError.Catalog, TV210LastError.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck)];
 end;
 
 procedure BuildDecls;

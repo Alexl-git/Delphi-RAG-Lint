@@ -243,6 +243,7 @@
   "function-name-reads-itself": {"type": "reliability"},
   "function-result-ignored": {"type": "reliability"},
   "function-result-not-set": {"type": "reliability"},
+  "getlasterror-after-other-call": {"type": "reliability"},
   "gettickcount-wraparound": {"type": "reliability"},
   "global-form-variable": {"type": "reliability"},
   "global-formatsettings-modified": {"type": "reliability"},
