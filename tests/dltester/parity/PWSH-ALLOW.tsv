@@ -55,3 +55,4 @@ areas\v1691win32sql\DLT.V1691win32sql.SmokeEngine.pas	SUBJECT	build\smoke-engine
 areas\t170ai\DLT.T170ai.CyclefixInstmethodDcc.pas	SUBJECT	tools\follow-cycle-plan.ps1	runs the cycle-plan follower
 areas\t170ai\DLT.T170ai.CyclefixIntfMoveDown.pas	SUBJECT	tools\follow-cycle-plan.ps1	runs the cycle-plan follower
 areas\t170ai\DLT.T170ai.CyclefixPartAll.pas	SUBJECT	tools\score-cycle-playbook.ps1	runs the playbook scorer
+areas\v171reparsea\DLT.V171reparsea.Scheduler.pas	SUBJECT	tools\reparse-libraries.ps1	runs the re-parse scheduler with a stub engine (the script is the subject)
