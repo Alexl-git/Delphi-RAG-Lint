@@ -3200,11 +3200,13 @@ const
 function WithoutTypeArgs(const AText: string): string;
 begin
   Result:= AText;
+  if not AText.Contains('<') then Exit;
+  var ReArgs: TRegEx:= TRegEx.Create('<[^<>]*>');
   var Before: string:= '';
   while Result <> Before do
   begin
     Before:= Result;
-    Result:= TRegEx.Replace(Result, '<[^<>]*>', '');
+    Result:= ReArgs.Replace(Result, '');
   end;
 end;
 
