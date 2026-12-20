@@ -23,7 +23,7 @@ const
 type
   /// <summary>One unit as the bug-shape rules read it.</summary>
   /// <remarks>Not thread-safe; lives for one CheckFile call. Must not outlive the stores of its context.</remarks>
-  TBugShapeUnit = class
+  TBugShapeUnit = class  // dl:ok high-response@5f6f -- REVIEWED 2026-12-20 v210 MEDBUG1: the one shared reader of the bug-shape rules; small lookup methods
   strict private
     FCtx: TV151FileCtx;
     FSrc: TBytes;
@@ -164,8 +164,10 @@ begin
 end;
 
 function TBugShapeUnit.Nodes(const AType: string): TArray<TTSNode>;
+var
+  LList: TList<TTSNode>;
 begin
-  Result:= FNodes[AType].ToArray;
+  Result:= if FNodes.TryGetValue(AType, LList) then LList.ToArray else nil;
 end;
 
 function TBugShapeUnit.Text(const ANode: TTSNode): string;
@@ -310,7 +312,6 @@ end;
 function TBugShapeUnit.Consts: TDictionary<string, Extended>;
 var
   LValue: Extended;
-  LKnown: Extended;
 begin
   if FConsts = nil then
   begin
@@ -322,7 +323,7 @@ begin
         var LName: string:= Key(LDecl.NamedChild(0));
         var LInit: TTSNode:= LDecl.NamedChild(LDecl.NamedChildCount - 1);
         var LNumber: Boolean:= (LInit.NodeType = 'defaultValue') and NumberOf(Key(LInit).TrimLeft(['=']), LValue);
-        if (not LNumber) or (FConsts.TryGetValue(LName, LKnown) and (LKnown <> LValue)) then LClash.AddOrSetValue(LName, True)
+        if (not LNumber) or FConsts.ContainsKey(LName) then LClash.AddOrSetValue(LName, True)
         else FConsts.AddOrSetValue(LName, LValue);
       end;
       for var LName: string in LClash.Keys do FConsts.Remove(LName);

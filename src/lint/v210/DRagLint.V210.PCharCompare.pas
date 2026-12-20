@@ -49,11 +49,13 @@ var
 begin
   Result:= nil;
   for var LNode: TTSNode in AUnit.Nodes('exprBinary') do
-    if MatchStr(TBugShapeUnit.Op(LNode), ['kEq', 'kNeq']) and CastArg(AUnit, LNode.ChildByField('lhs'), LLeft)
-        and CastArg(AUnit, LNode.ChildByField('rhs'), LRight) and (AUnit.Key(LLeft) <> AUnit.Key(LRight))
-        and AUnit.IsString(LLeft) and AUnit.IsString(LRight) then
+  begin
+    if not MatchStr(TBugShapeUnit.Op(LNode), ['kEq', 'kNeq']) then Continue;
+    if not (CastArg(AUnit, LNode.ChildByField('lhs'), LLeft) and CastArg(AUnit, LNode.ChildByField('rhs'), LRight)) then Continue;
+    if (AUnit.Key(LLeft) <> AUnit.Key(LRight)) and AUnit.IsString(LLeft) and AUnit.IsString(LRight) then
       Result:= Result + [AUnit.Finding(RULE_PCHAR_ADDRESS_COMPARE, LNode,
         Format(MSG, [AUnit.Text(LNode), AUnit.Text(LLeft), AUnit.Text(LRight)]))];
+  end;
 end;
 
 end.

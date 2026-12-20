@@ -105,7 +105,7 @@ begin
   end;
 end;
 
-class function TV210BugShapeRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;  // dl:ok unused-parameter -- REVIEWED 2026-12-20 v210 MEDBUG1: fixed TV151 frame hook signature; no project-wide check here
+class function TV210BugShapeRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@57bf -- REVIEWED 2026-12-20 v210 MEDBUG1: fixed TV151 frame hook signature; no project-wide check here
 begin
   Result:= nil;
 end;
