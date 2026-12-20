@@ -41,6 +41,8 @@ type
     [Test] procedure OnlyTheMainClassSpeaks;
     /// <summary>README, program file, created forms with all events of the .dfm, tables and routines.</summary>
     [Test] procedure FactsOfTheShop;
+    /// <summary>A table names the units of its routines, most routines first, ties by position, at most five.</summary>
+    [Test] procedure TableNamesItsUnits;
     /// <summary>A console program without README and tables has empty facts, not wrong ones.</summary>
     [Test] procedure FactsAreEmptyWithoutData;
   end;
@@ -209,6 +211,35 @@ begin
     '    OnClick = FormShow'#10'  end'#10'end'#10);
   Load;
   Assert.AreEqual(2, FModel.Facts.CreatedForms[0].WiredEvents, 'form and button');
+end;
+
+procedure TDLExplorerStoreTest.TableNamesItsUnits;
+const
+  ROUTINES: array[0..5] of Integer = (1, 1, 3, 1, 1, 1);
+  FIRST = 'Shop.Sql2';
+  ALL_ROUTINES = 8;
+begin
+  var Members:= '';
+  for var I:= 0 to High(ROUTINES) do
+  begin
+    var Name:= 'Shop.Sql' + IntToStr(I);
+    Members:= Members + (if I = 0 then '' else ', ') + Name + ' in ''' + Name + '.pas''';
+    var Text:= 'unit ' + Name + ';'#10'interface'#10'implementation'#10'uses FireDAC.Comp.Client;'#10;
+    for var R:= 1 to ROUTINES[I] do
+      Text:= Text + 'procedure Run' + IntToStr(R) + '(Q: TFDQuery);'#10'begin'#10'  Q.SQL.Text:= ''SELECT A FROM CRATES'';'#10 +
+        '  Q.Open;'#10'end;'#10;
+    FFx.Put('src\' + Name + '.pas', Text + 'end.'#10);
+  end;
+  FFx.Put('src\Shop.dpr', 'program Shop;'#10'uses ' + Members + ';'#10'begin'#10'end.'#10);
+  Load;
+  Assert.AreEqual<Integer>(1, Length(FModel.Facts.Tables), 'tables');
+  Assert.AreEqual('CRATES', FModel.Facts.Tables[0].Name);
+  Assert.AreEqual(ALL_ROUTINES, FModel.Facts.Tables[0].Routines);
+  var Units:= FModel.Facts.Tables[0].Units;
+  Assert.AreEqual<Integer>(EXPLORER_TABLE_UNITS, Length(Units), 'six units, five shown');
+  Assert.AreEqual(FIRST, FModel.Units[Units[0]].Name, 'most routines');
+  for var I:= 2 to High(Units) do
+    Assert.IsTrue(Units[I - 1] < Units[I], 'ties by position');
 end;
 
 procedure TDLExplorerStoreTest.FactsAreEmptyWithoutData;
