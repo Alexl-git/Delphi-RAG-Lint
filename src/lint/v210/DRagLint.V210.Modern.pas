@@ -51,6 +51,7 @@ uses
   , DRagLint.V210.RtlLoop
   , DRagLint.V210.ExceptionFormat
   , DRagLint.V210.DefaultArgument
+  , DRagLint.V210.ExecMemory
   ;
 
 type
@@ -102,6 +103,7 @@ begin
     AddSimpler(RULE_HAND_WRITTEN_RTL_LOOP, CheckRtlLoop, 'A loop that copies, clears, searches or repeats one element at a time where the RTL has one call');
     AddSimpler(RULE_EXCEPTION_CREATE_FORMAT, CheckExceptionFormat, 'E.Create(Format(..)) is E.CreateFmt(..)');
     AddSimpler(RULE_ARGUMENT_EQUALS_DEFAULT, CheckDefaultArgument, 'The last arguments of a call repeat the default values of their parameters');
+    AddPlatform(RULE_WRITABLE_EXECUTABLE, CheckExecMemory, 'Memory requested writable and executable at the same time', 'security', True);
   end;
   Result:= GRules;
 end;

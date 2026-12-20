@@ -458,6 +458,7 @@
         <DCCReference Include="..\lint\v210\DRagLint.V210.RtlLoop.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.ExceptionFormat.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.DefaultArgument.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.ExecMemory.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.Modern.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V210.Modern.pas"/>
         <DCCReference Include="..\lint\v168\DRagLint.V168.SCA.pas"/>

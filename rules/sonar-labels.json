@@ -640,6 +640,7 @@
   "with-multiple-items": {"type": "maintainability"},
   "with-on-temporary": {"type": "reliability"},
   "with-statement": {"type": "maintainability"},
+  "writable-executable-memory": {"type": "security", "owasp": ["A05:2021"]},
   "write-only-local": {"type": "reliability"},
   "write-only-property": {"type": "maintainability"},
   "writeln-in-gui-app": {"type": "reliability"},
