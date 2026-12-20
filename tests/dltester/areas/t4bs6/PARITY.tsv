@@ -224,3 +224,18 @@ autotest__run_v167_EXT_PARAMCHAIN	c9 taint-html-output fires on pc-web-param-htm
 autotest__run_v167_EXT_PARAMCHAIN	c10 taint-html-output fires on pc-indy-param-html from TIdHTTPRequestInfo.Params (1)	TDLT4bs6ExtParamchainTest.T1ExtParamchainCheck	exe	check-for-check
 autotest__run_v167_EXT_PARAMCHAIN	c11 instrument: taint-html-output fires on the field-rooted pc-web-field-html (1)	TDLT4bs6ExtParamchainTest.T1ExtParamchainCheck	exe	check-for-check
 autotest__run_v167_EXT_PARAMCHAIN	c12 negative: pc-param-nonsource-html is silent (0)	TDLT4bs6ExtParamchainTest.T1ExtParamchainCheck	exe	check-for-check
+autotest__run_v167_RCG5	positive <*> (<*> line <*>)	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	severity warning <*>	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	message names <*> <*>	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	negative <*> (line <*>)	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	overlap: taint-html-output owns the tainted Content write	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	overlap: taint-open-redirect silent on the Content write	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	overlap: taint-html-output silent on <*>	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	exactly the thirteen positives of the three ids	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	step-0: no near rule fires on a BAD line	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	step-0 positive control: format-argument-count fires on its literal line	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	near-control line: no taint finding	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	positive control: the three ids disabled -> 0 findings	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	rule listed: <*>	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	--rule <*> narrows to <*>	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check
+autotest__run_v167_RCG5	default run: the three ids are OFF	TDLT4bs6Rcg5Test.T1Rcg5Check	exe	check-for-check

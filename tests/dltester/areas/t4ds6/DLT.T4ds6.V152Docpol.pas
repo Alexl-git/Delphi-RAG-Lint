@@ -93,6 +93,9 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: doc-placeholder
+// positive-control: doc-malformed-summary
+
 initialization
   TC4Registry.Add('T1V152DocpolCheck', ['m1 bound handler with code in a published section: silent (1.69 FPORM-B owner ruling)',
     'm2 empty bound handler: silent',

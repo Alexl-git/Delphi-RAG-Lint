@@ -296,6 +296,13 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: bidi-control
+// positive-control: invisible-char
+// positive-control: control-char
+// positive-control: file-header
+// positive-control: source-utf8-without-bom
+// positive-control: source-non-ascii
+
 initialization
   TC4Registry.Add('T1TxtCharsCheck', [ID_PROBE, ID_BIDI_FIRES, ID_BIDI_ONLY, ID_BIDI_DIS, ID_BIDI_TWO, ID_INV_FIRES, ID_INV_DIS, ID_ACC, ID_FEFF,
     ID_NUL_FIRES, ID_NUL_DIS, ID_TOLERATED, ID_CTRLZ_MID, ID_BOM_BAD, ID_ANSI, ID_U16, ID_DFM_TEXT, ID_DFM_BIN, ID_HDR_GOOD, ID_HDR_MISS, ID_HDR_DIFF,

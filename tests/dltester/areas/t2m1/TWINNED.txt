@@ -2,7 +2,6 @@ run_v156_MEMB.ps1	TWINNED	TDLT2m1MembTest DELETED 1.70 TESTCONVBX (exe-mode AGRE
 run_v156_MET1.ps1	TWINNED	TDLT2m1Met1Test DELETED 1.70 TESTCONVBX (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 45 of 45)
 run_v156_NITSP.ps1 -> DLT.T2m1.Nitsp   (part-only (superseded by the full twin of its T4fs area) (the -BaseExe emission-identity arm has no twin; the N14 VACUITY row counts, N11 plans and N11b self-check are twinned)) DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v156_NITSX.ps1 -> DLT.T2m1.Nitsx
-run_v156_OOA1.ps1 -> DLT.T2m1.Ooa1
 run_v156_OOA2.ps1 -> DLT.T2m1.Ooa2
 run_v156_OOB1.ps1 -> DLT.T2m1.Oob1
 run_v156_OOB2.ps1 -> DLT.T2m1.Oob2

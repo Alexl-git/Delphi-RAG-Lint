@@ -139,6 +139,8 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: debug-display-placeholder
+
 initialization
   TC4Registry.Add('T1AttrRulesCheck', ['fixture folder indexed',
     'debug-display-placeholder is a catalog row',
