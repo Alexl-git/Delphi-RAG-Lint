@@ -6,14 +6,28 @@ Most releases before 2.0 carry an `-alpha` suffix.
 
 ## v2.1.0 -- unreleased
 
-- Lint: eight bug-shape rules (comparisons and calculations that cannot mean what they say), six of them ON: `pchar-address-compare`, `operand-applied-twice`, `min-max-constant-result`, `char-range-almost-complete`, `equals-without-nil-check`, `equals-unrelated-types`; OFF: `epsilon-compare-without-abs`, `equals-constant-result`.
-- Lint: four lock misuse rules: `lock-release-kind-mismatch`, `lock-empty-region`, `lock-record-copied`, `lock-on-unsuitable-object` (they need an index; three are ON).
-- Lint: `db-transport-not-secured`, `ssh-host-key-not-checked` and `taint-mail-header` (all OFF by default). `taint-path-traversal` also reads archive entry names and upload file names, and stays silent when the routine tests the folder first.
-- A finding baseline written in one checkout holds in every other one (old baselines are still read); SARIF results carry the same value as `partialFingerprints`.
-- The OWASP Top 10 2021 category of a rule is shown in `rules --json`, `lint --json` and as a SARIF rule tag.
-- MCP server: seven more tools (28 in all): `find_unit`, `search_text`, `outline`, `get_unit_usage`, `find_callees`, `index_status`, `reindex`.
-- `import-coverage` matches the reports real coverage runs write (free routines, dotted unit names).
+No change to extraction or resolution by the 2.1 work itself: an index written by 2.0 is used as it is.
 
+### Lint rules
+- New, bug shapes (read the syntax tree; silent where a type is not proven). ON: `pchar-address-compare`, `operand-applied-twice`, `min-max-constant-result`, `char-range-almost-complete` (`'a'..'y'`), `equals-without-nil-check`, `equals-unrelated-types`. OFF: `epsilon-compare-without-abs`, `equals-constant-result`.
+- New, locks (need an index). ON: `lock-release-kind-mismatch`, `lock-record-copied`, `lock-on-unsuitable-object`. OFF: `lock-empty-region`. No finding on the Delphi RTL and data sources or on Spring4D for the three that are ON.
+- New, security, all OFF: `db-transport-not-secured` (CWE-319 / CWE-295; code and form files), `ssh-host-key-not-checked` (CWE-295), `taint-mail-header` (CWE-93).
+- `taint-path-traversal` also follows archive entry names and upload file names, and is silent when the routine tests the folder first.
+- `rules --json` and `lint --json` show the OWASP Top 10 (2021) class of a rule as `compliance.owasp`; SARIF carries it as the tag `external/owasp`.
+
+### Baselines and SARIF
+- A baseline written in one checkout holds in every other one: paths are kept relative to the repository or project root. Baselines written before 2.1 are still read.
+- SARIF results carry the same value as `partialFingerprints`.
+
+### Graph export
+- `graph --format graphify` (new) writes one `graph.json` in the node-link form that graphify reads, from resolved facts only. `--level unit|symbol`, `--members`, `--root <dir>`, `--name <text>`; `--with-report` adds `GRAPH_REPORT.md`. The same sources give the same bytes. This repository (739 files): 67 MB at symbol level, 4.5 MB at unit level.
+- `graph --format json` and `dot` say what backs each edge: `EXTRACTED` (a resolved fact) or `INFERRED` (the name alone; dashed in `dot`).
+
+### MCP server
+- Seven more tools, 28 in all: `find_unit`, `search_text`, `outline`, `get_unit_usage`, `find_callees`, `index_status`, `reindex`. Only `reindex` writes.
+
+### Coverage
+- `import-coverage` matches the reports that real Delphi coverage runs write: free routines, dotted unit names, class operators, class constructors.
 ## v2.0.0 -- unreleased
 
 **First stable release.** The command line (every verb, flag, exit code and `--json` shape) and the MCP tools are the stable interface: from 2.0 they only expand. The index file (`.sqlite`) is internal: its layout is documented in `docs\INDEX-SCHEMA.md` but may change in any release. **Re-parse release:** every index is parsed again on its next run. The field repository moves to schema 12 (the new table and column width are created when a repository is migrated).

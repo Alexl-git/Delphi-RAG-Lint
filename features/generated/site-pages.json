@@ -424,7 +424,7 @@
     "version": "1.70.0-alpha"
   },
   "features/explorer.md": {
-    "hash": "7119b4f5a5f905dc05fd4373faf22ba24c427552738316ad8ca2a22f74be24f2",
+    "hash": "94b7821a3e790d452a41a3f2c688784b00cb5dc19655c45a9329ed22e13f13e4",
     "version": "1.70.0-alpha"
   },
   "features/export-enums-delphi-const.md": {
@@ -432,7 +432,7 @@
     "version": "1.70.0-alpha"
   },
   "features/export-graph-dot.md": {
-    "hash": "57d953034de3b179d857ff7245daac43102ba6aa02c267f9b2cb77728d5ecd13",
+    "hash": "5ae515870b853a6e41460695ef34322ccc2295c7b90e8939029998c3da0c1a61",
     "version": "1.70.0-alpha"
   },
   "features/export-to-obsidian.md": {

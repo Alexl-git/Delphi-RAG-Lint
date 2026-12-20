@@ -738,6 +738,7 @@
         <DCCReference Include="..\report\DRagLint.Report.CycleEdge.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.Health.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.HealthStore.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.Graphify.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.Overview.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormsReach.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.UntangleCatalog.pas"/>

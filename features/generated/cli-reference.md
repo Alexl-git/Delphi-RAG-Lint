@@ -1036,10 +1036,10 @@ Described in [glyph-vacuum](../../docs/wiki/glyph-vacuum.md).
 
 ### graph
 
-Uses graph to export the call/reference graph as DOT, whole or rooted at a name; json / html add Markdown, SQL, .ini / .json and PDF text nodes linked to units.
+Exports the call/reference graph as DOT, Mermaid, JSON or HTML, or (graphify) as one graph.json of resolved units, symbols and links for AI clients.
 
 ```text
-drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html] [--name <root-substr>] [--output <file>] [--render <folder>]
+drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphify] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1048,6 +1048,10 @@ drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html] [--name <roo
 | `--format` |  |  |  |
 | `--name` | `<root-substr>` |  |  |
 | `--output` | `<file>` |  |  |
+| `--level` | `unit\|symbol` |  |  |
+| `--root` | `<dir>` |  |  |
+| `--members` |  |  |  |
+| `--with-report` |  |  |  |
 
 Described in [Export Graph (DOT)](../../docs/wiki/Export-Graph-DOT.md).
 

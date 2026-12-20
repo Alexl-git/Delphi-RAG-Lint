@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "0.6.0-alpha",
-  "summary": "Uses graph to export the call/reference graph as DOT, whole or rooted at a name; json / html add Markdown, SQL, .ini / .json and PDF text nodes linked to units",
+  "summary": "Exports the call/reference graph as DOT, Mermaid, JSON or HTML, or (graphify) as one graph.json of resolved units, symbols and links for AI clients",
   "intro": "Read this when you want a picture of the indexed call/reference graph in Graphviz or Mermaid. drag-lint graph writes DOT (or Mermaid) for the whole index or rooted at a name substring; also on the IDE Generate & Export menu.",
   "wikiPage": "Export-Graph-DOT",
   "surfaces": [
@@ -17,7 +17,7 @@
     {
       "type": "cli",
       "verb": "graph",
-      "usage": "drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html] [--name <root-substr>] [--output <file>] [--render <folder>]",
+      "usage": "drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphify] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report]",
       "flags": [
         {
           "name": "--db",
@@ -33,10 +33,24 @@
         {
           "name": "--output",
           "arg": "<file>"
+        },
+        {
+          "name": "--level",
+          "arg": "unit|symbol"
+        },
+        {
+          "name": "--root",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--members"
+        },
+        {
+          "name": "--with-report"
         }
       ],
       "helpOrder": 33,
-      "help": ["  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html] [--name <root-substr>] [--output <file>] [--render <folder>]"]
+      "help": ["  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphify] [--name <root-substr>] [--output <file>] [--render <folder>]", "                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output"]
     }
   ],
   "audience": "both",
@@ -55,14 +69,18 @@
       "command": "drag-lint graph --db <db> --format html --output <file>"
     },
     {
+      "ask": "How do I give an AI client my whole project as one graph file?",
+      "command": "drag-lint graph --db <db> --format graphify --output graph.json --with-report"
+    },
+    {
       "ask": "How do I root the graph at one name?",
       "command": "drag-lint graph --db <db> --name <root-substr>"
     }
   ],
   "verified": {
-    "date": "2026-12-14",
+    "date": "2026-12-20",
     "by": "ENGINE",
-    "build": "1.68.3-alpha",
-    "surfaceHash": "d5f7ee641c19c16ccdd44b8636194b84ccacda9e5203dfaf85b36ccf10e04ce3"
+    "build": "1.70.0-alpha",
+    "surfaceHash": "42753d3dfc14297aaf63d0045d60c8052f1e391bc0c127f565f6634ef1b8686f"
   }
 }

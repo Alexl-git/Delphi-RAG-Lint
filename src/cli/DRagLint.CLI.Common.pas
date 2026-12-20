@@ -320,7 +320,10 @@ type
     // v0.34: workspace
     WorkspaceConfig: string; // --config <path>
     // forms-csv
-    RootForm: string; // forms-csv: --root <TfrmMAIN> (auto-detect if '')
+    RootForm: string; // forms-csv: --root <TfrmMAIN> (auto-detect if ''); graph --format graphify: --root <dir>
+    GraphLevel: string; // graph --format graphify: --level unit|symbol ('' = symbol)
+    GraphMembers: Boolean; // graph --format graphify: --members (fields and properties too)
+    GraphReport: Boolean; // graph --format graphify: --with-report (GRAPH_REPORT.md beside --output)
     UnprovedOut: string; // forms-csv: --unproved <f.csv> (FORMS-REACH-1: the UNPROVED list with reasons)
     RegistryDir: string; // menu-drift: --registry <features dir>
     // library-drift / selftest drift

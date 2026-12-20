@@ -7,9 +7,50 @@ dependency structure with Graphviz.
 ## Running it from the CLI
 ```
 drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html] [--name <root-substr>] [--output <file>]
+drag-lint graph --db <file.sqlite> --format graphify [--level unit|symbol] [--root <dir>] [--members] [--name <substr>] [--output <file>] [--with-report]
 ```
 `--format` selects `dot`, `mermaid`, `json` (`drag-lint.graph/1`: an edges list of from/to/weight) or `html` (one self-contained page). `json` and `html` also carry the **Markdown text nodes** of the index: `text_nodes` (one per heading, paragraph or list item of the `.md` files beside the project file: `id`, `file`, `path`, `line`, `kind` md-heading|md-text, `section`, `text`) and `text_edges` (`from` a node `to` the unit declaring a `` `backticked` `` name it mentions, with that `name`; a name declared in more than one file, or in none, makes no edge). Since 1.69 (GDK-1) the text nodes also cover the **SQL scripts, `.ini` / `.json` configuration files and PDF documents** beside the project file: kinds `ini-section` / `ini-entry` (`key=value`, section = the ini section), `json-value` (`key=value`, section = the dotted key path), `pdf-text` (the text of one content stream, in pieces of at most 1,000 characters; line = the piece number; encrypted PDFs, CID-font text and images give none) and `sql-table` (one node per table a `.sql` script creates). Every edge carries `via`: `name` (a Markdown `backticked` name, or a code-like token of a config / PDF node -- camel case such as TWidget, an underscore or a dotted chain -- declared in exactly one file), `key` (a unit's Pascal string literal equals the ini section / key or json key; a key found in more than 5 units links nowhere) or `table` (a unit's string literal names the .sql table as a whole word; first 20 units by path). A plain word never links. A directory index admits none of these files; only `index --project` does. In `html` the text nodes are DRAWN as well as listed: one note box per node, a dashed line from each note to the unit box it mentions, a legend (note box = Markdown text node, dashed line = mentions by name, box = unit declaring the name) and a "Show text nodes" checkbox, on by default, that hides or shows the whole layer (pure CSS, no script). An index with no Markdown gets neither the layer nor the checkbox. `--name` roots the graph at a
 substring match; `--output` writes to a file instead of stdout.
+
+### Which edges are facts
+The edges of `dot`, `mermaid`, `json` and `html` match names: a unit that mentions a word another unit declares gets an edge.
+Since 2.1 `json` and `dot` say what backs each edge. `"provenance":"EXTRACTED","confidence":1.00` = the index holds a resolved
+`uses`, ancestor, certain call or bound handler from the one file to the other. `"provenance":"INFERRED","confidence":0.25`
+(dashed in `dot`) = the name alone. On drag-lint's own index about 3 of 100 edges are EXTRACTED.
+
+## One graph file for AI clients: `--format graphify`
+Writes one `graph.json` in the node-link form that graphify reads (schema version 1). Any client that can read a JSON file
+can use it; no MCP server is needed. Only resolved facts become links; calls without a known target are counted on stderr and
+in the header (`graph.drag_lint.no_link`).
+
+| In the index | In the file |
+|---|---|
+| unit, form file, document | node |
+| class, record, interface, enum, other type, routine, enum value | node (`--level symbol`, the default) |
+| field, property | node only with `--members` |
+| owner and its symbol | `contains`, `method`, `case_of` |
+| `uses` | `imports` |
+| ancestor of a class or interface | `inherits` |
+| call | `calls`: EXTRACTED when certain, AMBIGUOUS when several candidates remain |
+| form component to its handler | `references`, context `event`, EXTRACTED |
+| event, callback, method pointer | `references`, INFERRED |
+| document that names a unit's symbol | `references`, INFERRED |
+| library unit or class outside the index | one stub node with `external` |
+
+Local variables, parameters, constants and global variables are never exported. Links of the same kind between the same two
+nodes are one link; `weight` counts the places and `source_location` is the first one. `dl_confidence` is the index's own word
+and `dl_qname` the full name of the target.
+
+* `--level unit` keeps files only and adds up the calls between them.
+* `--root <dir>` sets the folder the paths are relative to. Default: the version-control root above the project file, else the
+  project folder. A file outside keeps its full path, and a warning counts those files.
+* `--name <substr>` keeps the links that touch a path or full name containing the text.
+* `--with-report` also writes `GRAPH_REPORT.md` beside the output file: the text of `drag-lint report`.
+
+The file is large: drag-lint itself (739 files) gives 67 MB at symbol level and 4.5 MB at unit level. That does not fit into
+the context of an AI model. Let it read `GRAPH_REPORT.md` first, cut a part with `--name`, or use the MCP server instead.
+
+The same sources give the same bytes: nothing in the file depends on the time of the run.
 
 ## Reaching it in the IDE
 drag-lint > Generate & Export > Export Graph (DOT)...

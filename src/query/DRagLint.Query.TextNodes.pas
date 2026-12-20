@@ -44,6 +44,8 @@ type
   /// </remarks>
   TGraphTextEdge = record
     FromId: string; { TGraphTextNode.Id }
+    FromIndex: Integer; { the node's position in the ANodes of the same LoadGraphTextNodes call }
+    ToPath: string; { files.path of the declaring file }
     ToUnit: string; { the declaring file's base name without extension: the graph's unit node }
     Name  : string; { the backticked name as written; for via 'key' the key, for via 'table' the table }
     Via   : string; { 1.69 GDK-1: 'name' (mentions a declared name), 'key' (a unit literal equals the config key),
@@ -377,6 +379,8 @@ var
   begin
     if (Root <> '') and ContainsStr(LowerCase(ATarget), Root) then Keep:= True;
     Edge.FromId:= Node.Id;
+    Edge.FromIndex:= Nodes.Count; { where Collect puts the node }
+    Edge.ToPath:= ATarget;
     Edge.ToUnit:= ChangeFileExt(ExtractFileName(ATarget), '');
     Edge.Name  := AName;
     Edge.Via   := AVia;
