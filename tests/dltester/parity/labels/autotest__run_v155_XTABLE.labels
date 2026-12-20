@@ -1,0 +1,59 @@
+# autotest__run_v155_XTABLE	static+runtime labels; seed log: C:/TEMP/claude/lanes/v171/CONV11/scratch/seed\tests__autotest__run_v155_XTABLE.ps1.log
+A0 CrossTableTests build	static+runtime	1	
+A1 CrossTableTests SUMMARY fail=0	static+runtime	1	
+B0 engine exe exists	static	1	SKIP-ARM not printed in the seed run
+B1 repo init creates a current-schema (10) file with the three cross-table tables	static+runtime	1	
+B2 restore of the clean fixture	static+runtime	1	
+B3 positive control: the IPCHART -> INSPRSLT -> MSCLIST fixture checks clean	static+runtime	1	
+B4 backup of the restored #DLREPO 4 fixture differs only by the schema number (#DLREPO 12, schema_version 12) and the empty schema-7, -8, -9 and -10 trailers	static+runtime	1	
+B5 the planted copy differs from the fixture (positive control of the plant)	static+runtime	1	
+B6 the planted copy: exit 1, input-path-broken and input-alias-undeclared named	static+runtime	1	
+B7 repo check --json lists both codes	static+runtime	1	
+B8 a #DLREPO 3 backup into a missing file creates schema 3	static+runtime	1	
+B9 v3 -> v12 dry run: the schema-5, -6 and -7 columns, four CREATEs, nothing else, no byte changed	static+runtime	1	
+B10 v3 -> v12 apply: schema 12, the backup is the schema-3 text, check clean	static+runtime	1	
+B11 a second migrate says already at schema 12	static+runtime	1	
+C0 RelationGraphTests build	static+runtime	1	
+C1 RelationGraphTests SUMMARY fail=0	static+runtime	1	
+D1 two paths IPCHART -> MSCLIST: listed with aliases MSCLIST / MSCLIST_2, ambiguous, exit 0	static+runtime	1	
+D2 one path is taken: choice single	static+runtime	1	
+D3 an FK onto a parent with no key is no edge: 0 paths, exit 1	static+runtime	1	
+D4 roles: the stored IS_DEFAULT (renamed FOLDERS_CLOSER) decides	static+runtime	1	
+D5 a confirmed FORM relation is an edge (XQ6)	static+runtime	1	
+D6 depth limit: --depth 1 finds no 2-step path	static+runtime	1	
+D7 --json: paths with alias, path and steps; choice ambiguous, chosen 0	static+runtime	1	
+D8 --stats on the fixture: 7 edges, 2 not edges, depth 2 = 7 pairs / 2 ambiguous	static+runtime	1	
+D9 usage: --from without --to exits 2	static+runtime	1	
+D10 usage: --depth 0 exits 2	static+runtime	1	
+E0 the X3 fixture schema seeds (FKs, keys, a keyless table, a 1:1 pair)	static+runtime	1	
+E1 calc over IPCHART + MSCLIST: home IPCHART (the child end), foreign input as {{MSCLIST.DECIMALS}}	static+runtime	1	
+E2 the ON conditions choose the path through INSPRSLT (rule 2, form); checked	static+runtime	1	
+E3 WHERE equalities between two FROM tables choose the path through IINSP	static+runtime	1	
+E4 a WHERE with OR gives no condition: two paths, unresolved, never picked	static+runtime	1	
+E5 an input that is a calc field of the home table stays {{DOUBLED}}; NOTATION is {{MSCLIST.NOTATION}}	static+runtime	1	
+E6 a join on a parent key with no FK is OFFERED as a FORM relation (unchecked, XQ6); its input is unchecked	static+runtime	1	
+E7 a join onto a keyless table: no child end, unresolved with the reason	static+runtime	1	
+E8 a 1:1 pair: two child ends, unresolved (asked)	static+runtime	1	
+E9 a table joined twice: unresolved, not merged	static+runtime	1	
+E10 the FK steps the bindings use are inserted once each (2.3: created when a binding first uses the step)	static+runtime	1	
+E11 summary line of the cross-table calc fields	static+runtime	1	
+E12 AttachedTo (DFM) gives the source's table; a calc field of the memtable is read into it	static+runtime	1	
+E13 AttachedTo chain of two memtables	static+runtime	1	
+E14 an AttachedTo cycle is guarded and unresolved	static+runtime	1	
+E15 literal AttachTable followed; the array form (no table, no SQL) is a dataset HOME since 1.67 TT-1, no longer UNRESOLVED	static+runtime	1	
+E16 CopyDataSet with a comment in the argument; a field written after the copy keeps no origin	static+runtime	1	
+E17 CloneCursor of a join: the memtable is that join	static+runtime	1	
+E18 Data :=, CopyData, AppendData, Self.CloneCursor	static+runtime	1	
+E19 two different sources for one target: reported, never picked	static+runtime	1	
+E20 links summary line per source kind	static+runtime	1	
+E21 --json: via of a dataset, totals.crossTable and totals.links	static+runtime	1	
+E22 apply the checked changes: repo check is clean (inputs, FK relations, field rows agree)	static+runtime	1	
+E23 three inputs and four FK relations stored; the offered FORM relation is not	static+runtime	1	
+E24 a second read proposes no input or FK relation again (the stored binding, rule 1)	static+runtime	1	
+E25 gen-handlers: a body with {{MSCLIST.DECIMALS}} is BLOCKED with the reason, no exception	static+runtime	1	
+E26 write-dfm: inserting that field is BLOCKED with the reason, no macro exception	static+runtime	1	
+E27 read-dfm and gen-handlers refuse schema 3 (run repo migrate)	static+runtime	1	
+E28a control: the over-long field insert is blocked or unchecked, so its input is too	static+runtime	1	
+E28b plain --apply of a plan with an unchecked field insert does not abort on its input	static+runtime	1	
+D11 MICRONITEV6A: 297 relations; pairs 274 / 1089 / 1653; more than one path 10 / 332 / 1165	static+runtime	1	
+D12 the original repository is unchanged (size + mtime)	static+runtime	1	

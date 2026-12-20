@@ -1552,3 +1552,8 @@ autotest__run_v153_SETTINGS_LINT	324c667ef	PASS	PASS	exe
 autotest__run_v165_S2b_divzflow	2e385ec02	PASS	PASS	exe
 autotest__run_v152_DFMDUP_single_decl	2e385ec02	PASS	PASS	exe
 autotest__run_v1523_workdir_cleanup	2e385ec02	PASS	PASS	exe
+autotest__run_v152_VSTOAST	2ce0cecf2	PASS	PASS	exe
+autotest__run_v156_BKZ	a8fb771ff	PASS	PASS	exe
+autotest__run_v156_UIP	a8fb771ff	PASS	PASS	exe
+autotest__run_v155_XTABLE	1d3ee2c75	PASS	PASS	exe
+autotest__run_v162_GRIDPROP	1d3ee2c75	PASS	PASS	exe
