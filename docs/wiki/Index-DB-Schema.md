@@ -14,7 +14,7 @@ row counts, curated value domains). Ad-hoc reads: `drag-lint sql --query "SELECT
 
 Never open a real DB with a writer to "look": copy it first, or use the read-only verbs.
 
-**This layout is internal.** drag-lint is used through its command line and its MCP server; the tables below are described so that a result can be understood and a defect reported, not as an interface to build on. What is promised and what is not: see the Stability section of the README. The field repository (epo init) is a separate SQLite file with its own tables: [[field-repository-schema]]. A test (	ests\dltester\areas\v200schemadoc) fails when a table or a column of a fresh index or repository is missing from these two pages.
+**This layout is internal.** drag-lint is used through its command line and its MCP server; the tables below are described so that a result can be understood and a defect reported, not as an interface to build on. What is promised and what is not: see the Stability section of the README. The field repository (`repo init`) is a separate SQLite file with its own tables: [[field-repository-schema]]. A test fails when a table or a column of a fresh index or repository is missing from these two pages.
 
 ## 1. Overview
 
