@@ -112,11 +112,6 @@ type
     /// <param name="AText">The text, lower case.</param>
     /// <returns>False when it does not occur in any case.</returns>
     function SourceHas(const AText: string): Boolean;
-    /// <summary>The first named child of one type.</summary>
-    /// <param name="ANode">The parent.</param>
-    /// <param name="AType">The node type.</param>
-    /// <returns>A null node when there is none.</returns>
-    class function ChildOfType(const ANode: TTSNode; const AType: string): TTSNode; static;
     /// <summary>Name of the class a declClass node declares, lower case, generic parameters cut off.</summary>
     /// <param name="AClass">A declClass node.</param>
     /// <returns>'' when it declares no named type.</returns>
@@ -163,6 +158,12 @@ type
     /// <summary>The file being linted.</summary>
     property Ctx: TV151FileCtx read FCtx;
   end;
+
+/// <summary>The first named child of one type.</summary>
+/// <param name="ANode">The parent.</param>
+/// <param name="AType">The node type.</param>
+/// <returns>A null node when there is none.</returns>
+function ShapeChild(const ANode: TTSNode; const AType: string): TTSNode;
 
 implementation
 
@@ -305,9 +306,10 @@ end;
 function TBugShapeUnit.TextAfter(const ANode: TTSNode): string;
 begin
   var LStart: Integer:= Integer(ANode.EndByte);
-  var LEnd: Integer:= LStart;
-  while (LEnd < Length(FSrc)) and (FSrc[LEnd] <> Ord(#10)) do Inc(LEnd);
-  Result:= TEncoding.UTF8.GetString(FSrc, LStart, LEnd - LStart).TrimRight;
+  Result:= TEncoding.UTF8.GetString(FSrc, LStart, Length(FSrc) - LStart);
+  var LBreak: Integer:= Result.IndexOf(#10);
+  if LBreak >= 0 then Result:= Result.Substring(0, LBreak);
+  Result:= Result.TrimRight;
 end;
 
 function TBugShapeUnit.HasDirective(const ANode: TTSNode): Boolean;
@@ -329,7 +331,7 @@ begin
   Result:= TEncoding.UTF8.GetString(FSrc).ToLower.Contains(AText);
 end;
 
-class function TBugShapeUnit.ChildOfType(const ANode: TTSNode; const AType: string): TTSNode;
+function ShapeChild(const ANode: TTSNode; const AType: string): TTSNode;
 begin
   for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
     if ANode.NamedChild(I).NodeType = AType then Exit(ANode.NamedChild(I));

@@ -60,7 +60,7 @@ function IsThread(AUnit: TBugShapeUnit; const AClass: string): Boolean;
 begin
   for var LClass: TTSNode in AUnit.Nodes('declClass') do
   begin
-    var LParent: TTSNode:= TBugShapeUnit.ChildOfType(LClass, 'typeref');
+    var LParent: TTSNode:= ShapeChild(LClass, 'typeref');
     if (AUnit.ClassKey(LClass) = AClass) and (not LParent.IsNull) and SameText(CmpLeaf(AUnit.Key(LParent)), THREAD_CLASS) then Exit(True);
   end;
   Result:= AUnit.Reader.Ready and (AUnit.Reader.Descends(AClass, THREAD_CLASS) = tdYes);
@@ -69,13 +69,13 @@ end;
 { True for the method `TFoo.Execute` of a thread class that does not call inherited. }
 function IsThreadBody(AUnit: TBugShapeUnit; const ARoutine: TTSNode): Boolean;
 begin
-  var LHeader: TTSNode:= TBugShapeUnit.ChildOfType(ARoutine, 'declProc');
+  var LHeader: TTSNode:= ShapeChild(ARoutine, 'declProc');
   if LHeader.IsNull then Exit(False);
-  var LName: TTSNode:= TBugShapeUnit.ChildOfType(LHeader, 'genericDot');
+  var LName: TTSNode:= ShapeChild(LHeader, 'genericDot');
   if LName.IsNull then Exit(False);
   var LParts: TArray<string>:= AUnit.Key(LName).Split(['.']);
   Result:= (Length(LParts) = METHOD_PARTS) and (LParts[1] = 'execute') and IsThread(AUnit, LParts[0])
-    and not AUnit.Key(TBugShapeUnit.ChildOfType(ARoutine, 'block')).Contains('inherited');
+    and not AUnit.Key(ShapeChild(ARoutine, 'block')).Contains('inherited');
 end;
 
 { True when the call runs in a worker thread: directly in Execute, or in the method given to CreateAnonymousThread. }

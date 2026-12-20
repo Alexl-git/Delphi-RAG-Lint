@@ -76,7 +76,7 @@ begin
     for var LDecl: TTSNode in AUnit.Nodes(LKind) do
     begin
       if (not TBugShapeUnit.Routine(LDecl).IsNull) or not GDeprecated.IsMatch(CommentAbove(AUnit, LDecl)) then Continue;
-      var LName: TTSNode:= TBugShapeUnit.ChildOfType(LDecl, 'identifier');
+      var LName: TTSNode:= ShapeChild(LDecl, 'identifier');
       if LName.IsNull or HasDirective(LDecl) then Continue;
       if not (AUnit.TextAfter(LName) + AUnit.TextAfter(LDecl)).ToLower.Contains(DEPRECATED_WORD) then
         Result:= Result + [AUnit.Finding(RULE_DOC_DEPRECATED, LName, Format(MSG_DEPRECATED, [AUnit.Text(LName)]))];

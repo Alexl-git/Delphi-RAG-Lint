@@ -91,7 +91,7 @@ end;
 function AssignedName(AUnit: TBugShapeUnit; const AAssign: TTSNode): string;
 begin
   var LTarget: TTSNode:= AAssign.NamedChild(0);
-  if LTarget.NodeType = N_INLINE_VAR then LTarget:= TBugShapeUnit.ChildOfType(LTarget, N_IDENT);
+  if LTarget.NodeType = N_INLINE_VAR then LTarget:= ShapeChild(LTarget, N_IDENT);
   Result:= if LTarget.IsNull or (LTarget.NodeType <> N_IDENT) then '' else AUnit.Key(LTarget);
 end;
 

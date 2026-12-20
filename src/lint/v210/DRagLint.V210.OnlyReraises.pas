@@ -51,7 +51,7 @@ begin
   Result:= nil;
   for var LTry: TTSNode in AUnit.Nodes('try') do
   begin
-    var LExcept: TTSNode:= TBugShapeUnit.ChildOfType(LTry, 'kExcept');
+    var LExcept: TTSNode:= ShapeChild(LTry, 'kExcept');
     if LExcept.IsNull then Continue;
     var LRaises: Integer:= 0;
     var LBare: Boolean:= True;

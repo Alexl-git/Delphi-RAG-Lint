@@ -49,7 +49,7 @@ begin
   Result:= nil;
   for var LInner: TTSNode in AUnit.Nodes('ifElse') do
   begin
-    var LElse: TTSNode:= TBugShapeUnit.ChildOfType(LInner, 'kElse');
+    var LElse: TTSNode:= ShapeChild(LInner, 'kElse');
     if LElse.IsNull or (AUnit.TextBefore(LElse).Trim <> '') then Continue;
     var LIndent: string:= AUnit.TextBefore(LElse);
     var LInnerIndent: string:= AUnit.Indent(LInner);
