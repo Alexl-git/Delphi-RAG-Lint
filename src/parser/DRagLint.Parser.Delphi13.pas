@@ -4903,6 +4903,8 @@ begin
   // never be answered from the index (resolve-uses).
   if NodeType = 'declConst' then
   begin
+    var KIdx  : Integer:= -1; // the constant, and its qualified name, for its inline record's members
+    var KOwner: string := '';
     var KNameNode:= ANode.ChildByField('name');
     if not KNameNode.IsNull then
     begin
@@ -4914,11 +4916,20 @@ begin
         { EXT-E4: a TYPED constant (a `type` field) carries the 'typed' modifier;
           the signature text stays as it was, so no consumer re-pins. }
         var KMods: string:= if ANode.ChildByField('type').IsNull then '' else 'typed';
-        AState.Emit(skConstDecl, KName, KQName, AParentSymbolIdx, ANode, ConstSignatureOf(ANode, AState.Source), KMods);
+        KIdx  := AState.Emit(skConstDecl, KName, KQName, AParentSymbolIdx, ANode, ConstSignatureOf(ANode, AState.Source), KMods);
+        KOwner:= KQName;
       end;
     end;
-    // Walk children so a typed const's type emits a type_use ref.
-    for i:= 0 to ANode.NamedChildCount - 1 do Walk(ANode.NamedChild(i), AState, AParentSymbolIdx, AParentQualifiedName);
+    // Walk children so a typed const's type emits a type_use ref. 1.71: the members of an inline
+    // `CA: record ... end = (..)` hang under the constant, as a variable's do (WalkAnonRecordMembers).
+    for i:= 0 to ANode.NamedChildCount - 1 do
+    begin
+      var KChild:= ANode.NamedChild(i);
+      var KAnonRec:= Default(TTSNode);
+      if (KIdx >= 0) and (KChild.NodeType = 'type') then KAnonRec:= FindNamedChildOfType(KChild, 'declClass');
+      if KAnonRec.IsNull then Walk(KChild, AState, AParentSymbolIdx, AParentQualifiedName)
+      else WalkAnonRecordMembers(KAnonRec, AState, KIdx, KOwner);
+    end;
     Exit;
   end; // if
 

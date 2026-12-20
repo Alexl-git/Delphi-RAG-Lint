@@ -333,7 +333,8 @@ uses
   DLT.Area.V171dccgate in 'areas\v171dccgate\DLT.Area.V171dccgate.pas',
   DLT.Area.V170libwarn in 'areas\v170libwarn\DLT.Area.V170libwarn.pas',
   DLT.Area.V170bnamestable in 'areas\v170bnamestable\DLT.Area.V170bnamestable.pas',
-  DLT.Area.V171ttcolevents in 'areas\v171ttcolevents\DLT.Area.V171ttcolevents.pas';
+  DLT.Area.V171ttcolevents in 'areas\v171ttcolevents\DLT.Area.V171ttcolevents.pas',
+  DLT.Area.V171renelem in 'areas\v171renelem\DLT.Area.V171renelem.pas';
 
 const
   EXIT_FAILED = 1;
