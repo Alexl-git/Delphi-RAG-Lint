@@ -123,18 +123,15 @@ tests/autotest/run_cond_select_guard.ps1	weekly	rule slow: 39.7 s >= 20 s	39.7
 tests/autotest/run_cond_select.ps1	weekly	rule lintall: lint-all with extra rules, 44.3 s >= 15 s	44.3
 tests/autotest/run_config_build.ps1	release	default: fast (5.7 s)	5.7
 tests/autotest/run_convert_apply_multiblock.ps1	release	default: fast (5.6 s)	5.6
-tests/autotest/run_convert_apply_old_platform_enum.ps1	release	default: fast (4.1 s)	4.1
 tests/autotest/run_convert_apply_only.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_convert_apply_semantics_controls.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_convert_apply_semantics.ps1	release	default: fast (5.6 s)	5.6
 tests/autotest/run_convert_apply_strip_db.ps1	release	default: fast (11.7 s)	11.7
 tests/autotest/run_convert_apply_tail_unit.ps1	release	default: fast (7.2 s)	7.2
 tests/autotest/run_convert_scaffold_assignability.ps1	release	default: fast (3.2 s)	3.2
-tests/autotest/run_convert_scaffold.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_csv_driver_tests.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_cwd_stray_file_guard.ps1	weekly	rule slow: 59.4 s >= 20 s	59.4
 tests/autotest/run_cycle_examples_fresh.ps1	weekly	rule realdb: needs a real project or library DB	23.2
-tests/autotest/run_cycle_participant_unit.ps1	release	default: fast (12.9 s)	12.9
 tests/autotest/run_cycle_plan_split_identity.ps1	weekly	rule realdb: needs a real project or library DB	11.3
 tests/autotest/run_cyclefix_a1_reindex.ps1	weekly	rule slow: 41.9 s >= 20 s	41.9
 tests/autotest/run_cyclefix_atomic.ps1	weekly	rule realdb: needs a real project or library DB	92.0
@@ -170,7 +167,6 @@ tests/autotest/run_fieldrepo_alter.ps1	weekly	rule slow: 20.6 s >= 20 s	20.6
 tests/autotest/run_fieldrepo_csv.ps1	release	default: fast (1.4 s)	1.4
 tests/autotest/run_fieldrepo_fbconn.ps1	release	default: fast (3.9 s)	3.9
 tests/autotest/run_fieldrepo_handlers.ps1	release	default: fast (1.6 s)	1.6
-tests/autotest/run_fieldrepo_lookup_layer.ps1	release	default: fast (6.1 s)	6.1
 tests/autotest/run_fieldrepo_lookup_orm3_cache.ps1	release	default: fast (13.6 s)	13.6
 tests/autotest/run_fieldrepo_lookup_orm3_compile.ps1	weekly	rule slow: 76.9 s >= 20 s	76.9
 tests/autotest/run_fieldrepo_lookup_tier.ps1	release	default: fast (1.4 s)	1.4
@@ -178,7 +174,6 @@ tests/autotest/run_fieldrepo_ormgen_golden.ps1	weekly	rule slow: 22.3 s >= 20 s	
 tests/autotest/run_fieldrepo_paramarray_golden.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_fieldrepo_paramarray.ps1	release	default: fast (1.5 s)	1.5
 tests/autotest/run_fieldrepo_regen_plan.ps1	release	default: fast (4.8 s)	4.8
-tests/autotest/run_fieldrepo_regen_verify.ps1	weekly	rule slow: 21.7 s >= 20 s	21.7
 tests/autotest/run_fieldrepo_schema.ps1	release	default: fast (6.3 s)	6.3
 tests/autotest/run_fieldrepo_seed.ps1	release	default: fast (7.6 s)	7.6
 tests/autotest/run_fieldrepo_textbackup.ps1	release	default: fast (15.6 s)	15.6
@@ -231,7 +226,6 @@ tests/autotest/run_rename_form_component.ps1	release	default: fast (11.1 s)	11.1
 tests/autotest/run_reparse_libraries_guard.ps1	weekly	rule slow: 105.9 s >= 20 s	105.9
 tests/autotest/run_repo_cli_import_fb_live.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_repo_cli_seed_live.ps1	release	default: fast (7.0 s)	7.0
-tests/autotest/run_serve_wire_utf8.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_shared_unit_addproject.ps1	release	default: fast (1.4 s)	1.4
 tests/autotest/run_sharedcache_private_pin.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_sql_verb_guard.ps1	weekly	rule realdb: needs a real project or library DB	6.1

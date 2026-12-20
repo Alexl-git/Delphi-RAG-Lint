@@ -1,0 +1,11 @@
+# autotest__run_fieldrepo_lookup_layer	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV6\scratch\seed\tests__autotest__run_fieldrepo_lookup_layer.ps1.log
+V1 dry run exit 0	runtime	1	
+V1 dry run lists the new unit, the project line, the owner step, the summary	runtime	1	
+V1 dry run writes nothing	runtime	1	
+V2 --apply exit 0, 1 written	runtime	1	
+V2 the written unit is byte-equal to the golden fixture	runtime	1	
+V3 second run: unchanged	runtime	1	
+V4 --json: one object with summary.unchanged = 1 and the owner step	runtime	1	
+V5 --impl orm3 in COMMON\OBJECTS: exit 1 naming the folder	runtime	1	
+V6 no --client-dir: exit 1	runtime	1	
+V7 the sub-verb list names gen-lookup-layer	runtime	1	

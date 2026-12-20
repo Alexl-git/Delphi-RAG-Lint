@@ -1531,3 +1531,9 @@ autotest__run_v151_wants	324c667ef	PASS	PASS	exe
 autotest__run_fieldrepo_fbimport	324c667ef	PASS	PASS	exe
 autotest__run_fieldrepo_regen_proc	324c667ef	PASS	PASS	exe
 autotest__run_dotted_lhs_ref_kind	324c667ef	PASS	PASS	exe
+autotest__run_convert_apply_old_platform_enum	324c667ef	PASS	PASS	exe
+autotest__run_convert_scaffold	e14661cb3	PASS	PASS	exe
+autotest__run_cycle_participant_unit	aaa00207b	PASS	PASS	exe
+autotest__run_fieldrepo_lookup_layer	5bc8d899b	PASS	PASS	exe
+autotest__run_fieldrepo_regen_verify	fffe07c23	PASS	PASS	exe
+autotest__run_serve_wire_utf8	6ff0945fa	PASS	PASS	exe
