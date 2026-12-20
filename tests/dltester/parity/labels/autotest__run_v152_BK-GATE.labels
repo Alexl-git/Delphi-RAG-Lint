@@ -1,0 +1,10 @@
+# autotest__run_v152_BK-GATE	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.1 CONV17 AGREE run
+B20a REFACTOR_APPLY_STALL_MS is declared and larger than REFACTOR_STALL_MS	static+runtime	1	
+B20b Rename apply and Extract Method apply pass it	static+runtime	1	
+S0 setup: the after-build parked	static+runtime	1	
+S1 shutdown stops it: exit 1 (rolled back), not killed	static+runtime	1	
+S2 the tree is byte-identical to before	static+runtime	1	
+M1 gated write: exit 0, the message says ".BCK backup written" and not ".bak"	static+runtime	1	
+F1 with --db, no project names the unit: exit 2, REFUSED (no-project), nothing written	static+runtime	1	
+F2 control: --no-compile-gate writes unbuilt (exit 0, parens stripped)	static+runtime	1	
+F3 control: a loose file with no index is unchanged (exit 0, parens stripped)	static+runtime	1	

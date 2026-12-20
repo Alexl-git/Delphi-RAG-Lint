@@ -1574,3 +1574,10 @@ autotest__run_v164_R0_repofacts	71b7aba51	PASS	PASS	exe
 autotest__run_v153_SETTINGS_LINT	2e385ec02	PASS	PASS	exe
 autotest__run_v163_X71_usages_modes	2e385ec02	PASS	PASS	exe
 autotest__run_v167_L1_SENTINEL	2e385ec02	PASS	PASS	exe
+autotest__run_shared_unit_addproject	c331cf352	PASS	PASS	exe
+autotest__run_textedit_encoding	c331cf352	PASS	PASS	exe
+autotest__run_textedit_sameline	c331cf352	PASS	PASS	exe
+autotest__run_v152_BK-GATE	c331cf352	PASS	PASS	exe
+autotest__run_v152_BK-SCOPEUI	c331cf352	PASS	PASS	exe
+autotest__run_v152_FINCUT	c331cf352	PASS	PASS	exe
+autotest__run_sharedcache_private_pin	c331cf352	PASS	PASS	exe

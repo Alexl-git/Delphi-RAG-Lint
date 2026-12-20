@@ -1,0 +1,3 @@
+# autotest__run_sharedcache_private_pin	static+runtime labels; the retired runner outcomes (compile, exit code)
+SharedCachePinTests.dpr compiled and produced its exe	static+runtime	1	
+SharedCachePinTests.exe exit 0	static+runtime	1	

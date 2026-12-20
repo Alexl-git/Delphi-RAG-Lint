@@ -6,9 +6,9 @@ run_plugin_help_line.ps1	DLT.T4e8.PluginHelpLine	100
 run_project_facts.ps1	DLT.T4e8.ProjectFacts	32 DELETED 1.70.1 TESTCONVBH (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 25 of 32)
 run_prop_decl_type.ps1	DLT.T4e8.PropDeclType	3
 run_score_cycle_playbook_selftest.ps1	DLT.T4e8.ScoreCyclePlaybookSelftest	7   DELETED 1.70 TESTCONVBJ (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails the twin where the runner fails)
-run_shared_unit_addproject.ps1	DLT.T4e8.SharedUnitAddproject	2
-run_textedit_encoding.ps1	DLT.T4e8.TexteditEncoding	13
-run_textedit_sameline.ps1	DLT.T4e8.TexteditSameline	2
+run_shared_unit_addproject.ps1	DLT.T4e8.SharedUnitAddproject	2  DELETED 2.1 CONV17 (exe-mode AGREE PASS/PASS, same engine; RED rows in area t210c17)
+run_textedit_encoding.ps1	DLT.T4e8.TexteditEncoding	13  DELETED 2.1 CONV17 (exe-mode AGREE PASS/PASS, same engine; RED rows in area t210c17)
+run_textedit_sameline.ps1	DLT.T4e8.TexteditSameline	2  DELETED 2.1 CONV17 (exe-mode AGREE PASS/PASS, same engine; RED rows in area t210c17)
 run_stale_compile_error_guard.ps1	DLT.T4e8.StaleCompileErrorGuard	8
 run_rename_recpath.ps1	DLT.T4e8.RenameRecpath	5 DELETED 1.70.1 TESTCONVBI (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 4 of 5)
 run_rename_dotted_specifier.ps1	DLT.T4e8.RenameDottedSpecifier	7 DELETED 1.70.1 TESTCONVBI (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 7 of 7)
