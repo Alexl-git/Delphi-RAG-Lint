@@ -12,6 +12,10 @@ unit DRagLint.V210.ThreadRules;
     data module or form that is reached through a unit-level variable, `DM.Conn`. FireDAC and the other VCL data layers allow
     one thread at a time per connection, its datasets included. Silent under a lock, for a module the body creates itself, for
     settings a thread reads to open its own connection (Params, ConnectionDefName, ..) and for `Assigned` / `= nil` tests.
+  object-freed-while-task-runs (CWE-416): a routine starts a task or an anonymous thread whose code uses a local object, and
+    frees that object without waiting. Silent when anything between the start and the Free looks like a wait (a name with `wait`
+    in it, Value, Sleep, CheckSynchronize, ..) or does more with the task variable than start it, when the Free stands in an
+    except part or in a branch the start is not in, or when the task's own code assigns the variable.
 
   Called only by DRagLint.V151.Dispatch (the ONE provider mechanism). }
 
@@ -30,6 +34,8 @@ const
   RULE_COM_INIT = 'com-in-thread-without-coinitialize';
   /// <summary>Rule id: a connection or dataset of a global data module used on a worker thread.</summary>
   RULE_SHARED_DB = 'shared-database-component-in-thread';
+  /// <summary>Rule id: a local object freed while a task that uses it may still run.</summary>
+  RULE_TASK_FREED = 'object-freed-while-task-runs';
 
 type
   /// <summary>Checker entry points of the 2.1 thread rules; called by TV151Dispatch.</summary>
@@ -115,6 +121,26 @@ const
     'serve one thread at a time, so this races with the main thread and every other thread (CWE-362). Give the thread its own ' +
     'connection and query (FireDAC: ConnectionDefName of a pooled definition)';
 
+  N_LAMBDA = 'lambda';
+  N_ROUTINE = 'defProc';
+  N_TRY = 'try';
+  N_EXCEPT = 'kExcept';
+  N_FINALLY = 'kFinally';
+  BRANCH_NODES: array[0..3] of string = ('if', 'ifElse', 'case', 'exceptionHandler');
+  CALL_RUN = 'ttask.run';
+  NAME_START = 'start';
+  NAME_EXIT = 'exit';
+  NAME_WAIT = 'wait';
+  NAME_FREE_AND_NIL = 'freeandnil';
+  FREE_MEMBERS: array[0..2] of string = ('free', 'disposeof', 'destroy');
+  { names that mean the routine knows the task has ended, or gives it time to }
+  SYNC_NAMES: array[0..9] of string = ('value', 'join', 'sleep', 'checksynchronize', 'processmessages', 'finished',
+    'iscomplete', 'status', 'raise', 'synchronize');
+  TASK_OWNERS: array[0..1] of string = ('ttask', 'tthread');
+
+  MSG_TASK_FREED = '%s is freed here, but the code started at line %d still uses it and nothing waits for that code to end: it ' +
+    'can run after the Free and touch freed memory (CWE-416). Wait for the task first, or let the task free the object';
+
   MSG_COM = '%s creates a COM object on a worker thread (%s), and nothing on the way there calls CoInitialize: COM is ' +
     'initialised per thread, so the call fails with "CoInitialize has not been called" (CWE-665). Call CoInitializeEx at the ' +
     'start of the thread code and CoUninitialize in its finally%s';
@@ -142,6 +168,12 @@ type
     function CreatedIn(const ABody: TThreadBody; const AName: string): Boolean;
     function IsHarmlessUse(const ANode: TTSNode): Boolean;
     function InitialisesCom(const ABody: TThreadBody): Boolean;
+    function FreedName(const ANode: TTSNode): string;
+    function UsesCaptured(const ALambda: TTSNode; const AName: string): Boolean;
+    function TaskVariable(const ALambda: TTSNode): string;
+    function MayHaveEnded(const ANodes: TArray<TTSNode>; const ALambda, AFree: TTSNode): Boolean;
+    function FreeFollows(const ARoutine, ALambda, AFree: TTSNode): Boolean;
+    procedure CheckTaskFrees(const ALambda: TTSNode);
     procedure Emit(const ARule: string; const ANode: TTSNode; const AMessage: string);
   public
     constructor Create(const ACtx: TV151FileCtx);
@@ -149,6 +181,7 @@ type
     procedure ExecuteDirect;
     procedure ComWithoutInit;
     procedure SharedDatabase;
+    procedure FreedWhileRunning;
     function Findings: TArray<TLintFinding>;
   end;
 
@@ -407,6 +440,157 @@ begin
   end;
 end;
 
+{ The variable a node frees (`X.Free`, `FreeAndNil(X)`), lower case; '' for anything else. }
+function TThreadChecks.FreedName(const ANode: TTSNode): string;
+begin
+  Result:= '';
+  var LName: string:= FCode.CallName(ANode);
+  if LName = '' then Exit;
+  if LName = NAME_FREE_AND_NIL then
+  begin
+    if ArgCount(ANode) = 1 then Result:= FCode.Source.Canon(ANode.ChildByField(F_ARGS).NamedChild(0));
+  end
+  else if ThcInList(ThrbLeaf(LName), FREE_MEMBERS) then Result:= ThrbReceiver(LName);
+end;
+
+{ True when the anonymous method reads AName of the routine around it and never assigns it. }
+function TThreadChecks.UsesCaptured(const ALambda: TTSNode; const AName: string): Boolean;
+var
+  LUsed, LWritten: Boolean;
+
+  procedure Visit(const ANode: TTSNode);
+  begin
+    if ANode.IsNull then Exit;
+    if (ANode.NodeType = N_ASSIGN) and (FCode.Source.Canon(ANode.ChildByField(F_LHS)) = AName) then LWritten:= True;
+    if (ANode.NodeType = N_IDENT) and (FCode.Source.Canon(ANode) = AName) then
+    begin
+      var LParent: TTSNode:= ANode.Parent;
+      { the X of `Y.X` is another thing }
+      if (LParent.NodeType <> N_DOT) or ThrbSameNode(LParent.ChildByField(F_LHS), ANode) then LUsed:= True;
+    end;
+    for var I: Integer:= 0 to ANode.NamedChildCount - 1 do Visit(ANode.NamedChild(I));
+  end;
+
+begin
+  LUsed:= False;
+  LWritten:= False;
+  Visit(ALambda);
+  Result:= LUsed and not LWritten;
+  if not Result then Exit;
+  var LOwn: TList<string>:= TList<string>.Create;
+  try
+    ThrbDeclaredNames(FCode.Source, ALambda, LOwn);
+    Result:= not LOwn.Contains(AName);
+  finally
+    LOwn.Free;
+  end;
+end;
+
+{ The leftmost name of the statement that starts the code: the variable or list that keeps the task; '' when it is not kept. }
+function TThreadChecks.TaskVariable(const ALambda: TTSNode): string;
+
+  function FirstName(const ANode: TTSNode): string;
+  begin
+    Result:= '';
+    if ANode.IsNull then Exit;
+    if ANode.NodeType = N_IDENT then Exit(FCode.Source.Canon(ANode));
+    for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+    begin
+      Result:= FirstName(ANode.NamedChild(I));
+      if Result <> '' then Exit;
+    end;
+  end;
+
+begin
+  var LUp: TTSNode:= ALambda.Parent;
+  while (not LUp.IsNull) and (LUp.NodeType <> 'statement') and (LUp.NodeType <> N_ASSIGN) do LUp:= LUp.Parent;
+  Result:= FirstName(LUp);
+  if ThcInList(Result, TASK_OWNERS) then Result:= '';
+end;
+
+{ True when something between the start and the Free waits, or could. }
+function TThreadChecks.MayHaveEnded(const ANodes: TArray<TTSNode>; const ALambda, AFree: TTSNode): Boolean;
+begin
+  Result:= False;
+  var LTask: string:= TaskVariable(ALambda);
+  for var N: TTSNode in ANodes do
+  begin
+    if (N.NodeType <> N_IDENT) or (N.StartByte < ALambda.EndByte) or (N.StartByte >= AFree.StartByte) then Continue;
+    var LName: string:= FCode.Source.Canon(N);
+    if ContainsStr(LName, NAME_WAIT) or ThcInList(LName, SYNC_NAMES) then Exit(True);
+    if (LTask = '') or (LName <> LTask) then Continue;
+    { starting it is the one harmless thing to do with the task }
+    var LParent: TTSNode:= N.Parent;
+    if (LParent.NodeType <> N_DOT) or not ThcInList(FCode.Source.Canon(LParent.ChildByField(F_RHS)), [NAME_START, 'freeonterminate']) then
+      Exit(True);
+  end;
+end;
+
+{ True when control that started the code also comes to AFree: AFree is in no except part and in no branch without the start,
+  and an Exit between the two does not jump over it. }
+function TThreadChecks.FreeFollows(const ARoutine, ALambda, AFree: TTSNode): Boolean;
+begin
+  Result:= False;
+  var LInFinally: Boolean:= False;
+  var LPath: TTSNode:= AFree;
+  var LUp: TTSNode:= AFree.Parent;
+  while (not LUp.IsNull) and not ThrbSameNode(LUp, ARoutine) do
+  begin
+    var LHasStart: Boolean:= (LUp.StartByte <= ALambda.StartByte) and (LUp.EndByte >= ALambda.EndByte);
+    { the start must be in the same branch, not only in the same if }
+    if ThcInList(LUp.NodeType, BRANCH_NODES) and ((LPath.StartByte > ALambda.StartByte) or (LPath.EndByte < ALambda.EndByte)) then Exit;
+    LPath:= LUp;
+    if LUp.NodeType = N_TRY then
+      for var I: Integer:= 0 to LUp.ChildCount - 1 do
+      begin
+        var LPart: TTSNode:= LUp.Child(I);
+        if LPart.StartByte > AFree.StartByte then Break;
+        if LPart.NodeType = N_EXCEPT then Exit;
+        if (LPart.NodeType = N_FINALLY) and LHasStart then LInFinally:= True;
+      end;
+    LUp:= LUp.Parent;
+  end;
+  if not LInFinally then
+    for var N: TTSNode in FCode.NodesOf(ARoutine) do
+      if (N.NodeType = N_IDENT) and (N.StartByte >= ALambda.EndByte) and (N.StartByte < AFree.StartByte)
+        and (FCode.Source.Canon(N) = NAME_EXIT) then Exit;
+  Result:= True;
+end;
+
+procedure TThreadChecks.CheckTaskFrees(const ALambda: TTSNode);
+begin
+  var LRoutine: TTSNode:= ALambda.Parent;
+  while (not LRoutine.IsNull) and (LRoutine.NodeType <> N_ROUTINE) and (LRoutine.NodeType <> N_LAMBDA) do LRoutine:= LRoutine.Parent;
+  if LRoutine.IsNull then Exit;
+  var LNodes: TArray<TTSNode>:= FCode.NodesOf(LRoutine);
+  var LLocals: TList<string>:= TList<string>.Create;
+  try
+    ThrbDeclaredNames(FCode.Source, LRoutine, LLocals);
+    var LLambdaKind: TTSNode;
+    ThrbLambdaKind(FCode.Source, ALambda, LLambdaKind);
+    var LRuns: Boolean:= FCode.Source.Canon(LLambdaKind.ChildByField(F_ENTITY)) = CALL_RUN;
+    for var N: TTSNode in LNodes do
+    begin
+      { everything but TTask.Run only runs once Start is called }
+      if (N.EndByte > ALambda.EndByte) and (ThrbLeaf(FCode.CallName(N)) = NAME_START) then LRuns:= True;
+      if not LRuns or (N.StartByte < ALambda.EndByte) then Continue;
+      var LName: string:= FreedName(N);
+      if (LName = '') or not LLocals.Contains(LName) or not UsesCaptured(ALambda, LName) then Continue;
+      if FreeFollows(LRoutine, ALambda, N) and not MayHaveEnded(LNodes, ALambda, N) then
+        Emit(RULE_TASK_FREED, N, Format(MSG_TASK_FREED, [LName, Integer(ALambda.StartPoint.Row) + 1]));
+    end;
+  finally
+    LLocals.Free;
+  end;
+end;
+
+procedure TThreadChecks.FreedWhileRunning;
+begin
+  if not FCode.Ready then Exit;
+  for var B: TThreadBody in FCode.Bodies do
+    if B.Kind in [tbkTask, tbkAnonymous] then CheckTaskFrees(B.Parts[0].Scope);
+end;
+
 { TV210ThreadRules }
 
 class procedure TV210ThreadRules.Catalog(const ADecls: TList<TV151RuleDecl>);
@@ -422,6 +606,8 @@ begin
     '(TCustomConnection, TDataSet descendant) of a data module or form reached through a unit-level variable, with no lock: ' +
     'a connection and its datasets serve one thread at a time (CWE-362). Reading Params or ConnectionDefName to open an own ' +
     'connection is not reported. Needs --db', True));
+  ADecls.Add(V151Rule(RULE_TASK_FREED, CATEGORY, SEVERITY, 'A local object used by the code of a TTask or an anonymous thread ' +
+    'is freed by the routine that started it, with no wait in between: the code can run after the Free (CWE-416). Needs --db', True));
 end;
 
 class function TV210ThreadRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
@@ -446,12 +632,14 @@ begin
   var LCom: Boolean:= Enabled(RULE_COM_INIT, ['createoleobject', 'getactiveoleobject', 'createcomobject', 'cocreateinstance', 'cogetclassobject',
     'tado', 'xmldocument', 'loadxmldata', 'remote', ' co', '=co', '(co']);
   var LShared: Boolean:= Enabled(RULE_SHARED_DB, ['tthread', 'ttask', 'tparallel', NAME_EXECUTE]);
-  if not (LDirect or LCom or LShared) then Exit;
+  var LFreed: Boolean:= Enabled(RULE_TASK_FREED, ['ttask', 'createanonymousthread']);
+  if not (LDirect or LCom or LShared or LFreed) then Exit;
   var LChecks: TThreadChecks:= TThreadChecks.Create(ACtx);
   try
     if LDirect then LChecks.ExecuteDirect;
     if LCom then LChecks.ComWithoutInit;
     if LShared then LChecks.SharedDatabase;
+    if LFreed then LChecks.FreedWhileRunning;
     Result:= LChecks.Findings;
   finally
     LChecks.Free;

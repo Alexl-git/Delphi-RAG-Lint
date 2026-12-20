@@ -58,7 +58,8 @@ type
   end;
 
 const
-  CASES: array[0..3] of TRuleCase = (
+  CASES: array[0..4] of TRuleCase = (
+    (Rule: 'object-freed-while-task-runs'; FileName: 'TaskFree.pas'; Severity: 'warning'; Enabled: True; Category: 'concurrency'),
     (Rule: 'lock-taken-twice'; FileName: 'LockTwice.pas'; Severity: 'error'; Enabled: True; Category: 'bug-patterns'),
     (Rule: 'shared-database-component-in-thread'; FileName: 'SharedDb.pas'; Severity: 'warning'; Enabled: True; Category: 'concurrency'),
     (Rule: 'com-in-thread-without-coinitialize'; FileName: 'ComThread.pas'; Severity: 'warning'; Enabled: True; Category: 'concurrency'),
@@ -85,6 +86,7 @@ begin
   for var W: string in Words do Result:= Result + ' ' + W.Substring(6) + ':' + IntToStr(StrToInt(W.Substring(0, 5)));
 end;
 
+// positive-control: object-freed-while-task-runs
 // positive-control: lock-taken-twice
 // positive-control: shared-database-component-in-thread
 // positive-control: com-in-thread-without-coinitialize
