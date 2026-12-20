@@ -11683,10 +11683,10 @@ begin
   //     scope already types through, in Delphi's order: the class chain, then
   //     exactly ONE visible unit-level var (two -> nothing, uses-clause order is
   //     not modelled), and only then the name as a TYPE -- so the kind-7 type
-  //     rung is still the last word when no value of the name is in scope. Pinned by
-  //     tests\callresolve\run_unit_var_receiver_bind.ps1.
+  //     rung is still the last word when no value of the name is in scope. Pinned by tests\callresolve\run_unit_var_receiver_bind.ps1.
   var OrdText: string;
-  Result:= KeepArgs(TypeOfOrdinaryName(ACallRef, AReceiverExpr, OrdText), OrdText, Default(TSymbol));
+  var OrdId: Int64:= TypeOfOrdinaryName(ACallRef, AReceiverExpr, OrdText); { fills OrdText first }
+  Result:= KeepArgs(OrdId, OrdText, Default(TSymbol));
   AText.Text:= NormalizeTypeLeaf(OrdText);
   if Result > 0 then Exit;
 

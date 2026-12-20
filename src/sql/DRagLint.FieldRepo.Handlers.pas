@@ -1041,7 +1041,8 @@ begin
   Result := FindMethodSpot(pNew, pFile, pJob.Method, ScanPascal(pNew), VSpot);
   if Result <> '' then
     Exit;
-  if not DlfrRegionUsable(FindDlfrRegion(pNew, pJob.RegionId, VRegion, Result), VRegion, pJob.Volatile) then
+  var VState: TDlfrRegionState := FindDlfrRegion(pNew, pJob.RegionId, VRegion, Result); { fills VRegion first }
+  if not DlfrRegionUsable(VState, VRegion, pJob.Volatile) then
     Exit(if Result = '' then 'the region is lost' else Result);
   Result := '';
   if (VSpot.MethodCount <> pMethodCount) or not IsInMethod(VRegion, VSpot) then
@@ -1228,7 +1229,8 @@ var
   VRegion: TDlfrRegion;
   VReason: string;
 begin
-  if DlfrRegionUsable(FindDlfrRegion(pText, pJob.RegionId, VRegion, VReason), VRegion, pJob.Volatile)
+  var VState: TDlfrRegionState := FindDlfrRegion(pText, pJob.RegionId, VRegion, VReason); { fills VRegion first }
+  if DlfrRegionUsable(VState, VRegion, pJob.Volatile)
     and (FindMethodSpot(pText, pFile, pJob.Method, ScanPascal(pText), VSpot) = '') then
     pItem.Notes := HandNotes(pText, pJob, VSpot, VRegion);
 end;
@@ -1652,7 +1654,8 @@ var
   VReason: string;
 begin
   VRegion := Default(TDlfrRegion);
-  Result := DlfrRegionUsable(FindDlfrRegion(pText, pId, VRegion, VReason), VRegion, True);
+  var VState: TDlfrRegionState := FindDlfrRegion(pText, pId, VRegion, VReason); { fills VRegion first }
+  Result := DlfrRegionUsable(VState, VRegion, True);
 end;
 
 { What the handler already does by hand is left out of the fields; the rest is what the region assigns. }

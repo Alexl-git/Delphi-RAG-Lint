@@ -1492,7 +1492,11 @@ begin
         Q:= Stack.Last;
         Stack.Delete(Stack.Count - 1);
         if Q.IsNull or (Q.EndByte <= AFor.EndByte) or (Q.StartByte >= W.StartByte) or (IsLoopNode(Q) and not (Q = L)) then Continue;  // dl:ok nonminimal-bool@c1b4 -- REVIEWED 2026-11-18 IDXRANGE3: TTSNode declares Equal but no NotEqual; <> does not compile
-        if TRegEx.IsMatch(LowerCase(Trim(Txt(Q))), '^continue\b') and (Q.NamedChildCount = 0) then Exit(False);
+        if Q.NamedChildCount = 0 then
+        begin
+          var QText: string:= LowerCase(Trim(Txt(Q)));
+          if StartsStr('continue', QText) and TRegEx.IsMatch(QText, '^continue\b') then Exit(False);
+        end;
         for I:= 0 to Q.ChildCount - 1 do Stack.Add(Q.Child(I));
       end;
     finally
@@ -5114,13 +5118,14 @@ var
     try
       CollectParams(AProc.ChildByField('header'));
       Done:= False;
+      var ReSize: TRegEx:= TRegEx.Create('^\s*setlength\s*\(\s*(\w+)\s*,\s*(?:(\w+)\s*\.\s*count|length\s*\(\s*(\w+)\s*\))\s*\)\s*$', [roIgnoreCase]);
       for I:= 0 to Body.NamedChildCount - 1 do
       begin
         if Done then Break;
         St:= Body.NamedChild(I);
         if IsTrivia(St) then Continue;
         while (not St.IsNull) and (St.NodeType <> 'exprCall') and (St.NamedChildCount = 1) do St:= St.NamedChild(0);
-        M:= TRegEx.Match(TxtIn(St, ASrc), '^\s*setlength\s*\(\s*(\w+)\s*,\s*(?:(\w+)\s*\.\s*count|length\s*\(\s*(\w+)\s*\))\s*\)\s*$', [roIgnoreCase]);
+        M:= ReSize.Match(TxtIn(St, ASrc));
         if St.IsNull or (St.NodeType <> 'exprCall') or not M.Success then
         begin
           Done:= True;
@@ -7617,9 +7622,10 @@ begin
   end;
   if (FAccess.StartByte >= SX.EndByte) and (FAccess.EndByte <= SY.StartByte) then Exit(False);
   T:= SX.NextNamedSibling;
+  var ReLeave: TRegEx:= TRegEx.Create('(?i)\b(exit|raise|continue|break|goto)\b');
   while (not T.IsNull) and (T.StartByte < SY.StartByte) do
   begin
-    if TRegEx.IsMatch(Txt(T), '(?i)\b(exit|raise|continue|break|goto)\b') then Exit(False);
+    if ReLeave.IsMatch(Txt(T)) then Exit(False);
     T:= T.NextNamedSibling;
   end;
   Result:= True;

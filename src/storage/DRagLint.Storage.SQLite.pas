@@ -8850,8 +8850,8 @@ begin
   Result:= nil;
   if ((AFileId <= 0) and (ASymbolId <= 0)) or not HasV156Facts then Exit;
   L:= TList<TDsFieldAccessRow>.Create;
-  Q:= NewExtQuery('SELECT ' + DS_FIELD_ACCESSES_COLS + ' FROM ds_field_accesses' +
-    ByRoutineWhere(AFileId, ASymbolId, 'file_id', 'symbol_id', Params) + ' ORDER BY file_id, ordinal', Params);
+  var Where: string:= ByRoutineWhere(AFileId, ASymbolId, 'file_id', 'symbol_id', Params); { fills Params first }
+  Q:= NewExtQuery('SELECT ' + DS_FIELD_ACCESSES_COLS + ' FROM ds_field_accesses' + Where + ' ORDER BY file_id, ordinal', Params);
   try
     Q.Open;
     while not Q.Eof do
@@ -8902,8 +8902,8 @@ begin
   Result:= nil;
   if ((AFileId <= 0) and (ASymbolId <= 0)) or not HasV156Facts then Exit;
   L:= TList<TLoopFactRow>.Create;
-  Q:= NewExtQuery('SELECT ' + LOOP_FACTS_COLS + ' FROM loop_facts' +
-    ByRoutineWhere(AFileId, ASymbolId, 'file_id', 'symbol_id', Params) + ' ORDER BY file_id, ordinal', Params);
+  var Where: string:= ByRoutineWhere(AFileId, ASymbolId, 'file_id', 'symbol_id', Params); { fills Params first }
+  Q:= NewExtQuery('SELECT ' + LOOP_FACTS_COLS + ' FROM loop_facts' + Where + ' ORDER BY file_id, ordinal', Params);
   try
     Q.Open;
     while not Q.Eof do
@@ -9059,7 +9059,8 @@ begin
   Result:= nil;
   if not HasIndirectEdges then Exit;
   L:= TList<TIndirectEdgeRow>.Create;
-  Q:= NewExtQuery(SQL_INDIRECT_EDGES_SELECT + ByRoutineWhere(ACallerId, ATargetId, 'caller_symbol_id', 'target_symbol_id', Params) +
+  var Where: string:= ByRoutineWhere(ACallerId, ATargetId, 'caller_symbol_id', 'target_symbol_id', Params); { fills Params first }
+  Q:= NewExtQuery(SQL_INDIRECT_EDGES_SELECT + Where +
     ' ORDER BY (SELECT fo.path FROM files fo WHERE fo.id = bind_file_id) COLLATE NOCASE, bind_line, bind_col, id', Params);
   try
     Q.Open;
