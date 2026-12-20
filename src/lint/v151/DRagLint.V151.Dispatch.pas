@@ -275,9 +275,6 @@ uses
   , DRagLint.V200.SqlRules
   , DRagLint.V200.RuleSec2
   , DRagLint.V171.RuleRes
-  , DRagLint.V171.RuleRes
-  , DRagLint.V200.SqlRules
-  , DRagLint.V200.RuleSec2
   ;
 
 type
@@ -450,13 +447,7 @@ begin
     // v200 security rules: data-sized allocations, kernel-object access, authorization of privileged actions.
     Lane('RULESEC2', TV200RuleSec2Rules.Catalog, TV200RuleSec2Rules.CheckFile, NoFileCheck, NoBytesCheck, TV200RuleSec2Rules.CheckProject),
     // v171 lane RULERES: field-object-overwritten, guarded-variable-reassigned, local-time-as-instant (all need --db).
-    Lane('RULERES',  TV171RuleResRules.Catalog, TV171RuleResRules.CheckFile, NoFileCheck, NoBytesCheck, TV171RuleResRules.CheckProject),
-    // v171 lane RULERES: field-object-overwritten, guarded-variable-reassigned, local-time-as-instant (all need --db).
-    Lane('RULERES',  TV171RuleResRules.Catalog, TV171RuleResRules.CheckFile, NoFileCheck, NoBytesCheck, TV171RuleResRules.CheckProject),
-    // 2.0: SQL text rules over Pascal strings, form properties and .sql files.
-    Lane('SQLTEXT',  TV200SqlRules.Catalog, TV200SqlRules.CheckFile, TV200SqlRules.CheckDfm, NoBytesCheck, TV200SqlRules.CheckProject),
-    // v200 security rules: data-sized allocations, kernel-object access, authorization of privileged actions.
-    Lane('RULESEC2', TV200RuleSec2Rules.Catalog, TV200RuleSec2Rules.CheckFile, NoFileCheck, NoBytesCheck, TV200RuleSec2Rules.CheckProject)];
+    Lane('RULERES',  TV171RuleResRules.Catalog, TV171RuleResRules.CheckFile, NoFileCheck, NoBytesCheck, TV171RuleResRules.CheckProject)];
 end;
 
 procedure BuildDecls;
