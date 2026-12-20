@@ -804,6 +804,14 @@ begin
   Writeln('                               Text shows the --top biggest units (default 20, 0 = all); --json is never cut: schema "map-report/1", map, total_bytes,');
   Writeln('                               unit_count, units[{unit, bytes, segments}] biggest first (equal sizes by name). The same reader feeds sbom --map.');
   Writeln('                               Exit 0 = written; 1 = map missing, not a detailed map or names no linked unit; 2 = no --map, bad --top; 3 = unknown flag.');
+  Writeln('  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links]');
+  Writeln('                               Project Explorer: one offline HTML file with the units and classes of the project by area.');
+  Writeln('                               Own code only: the units the project file names; the header counts the units left out.');
+  Writeln('                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).');
+  Writeln('                               --no-source-links leaves out every full path and source link, for a file that leaves the team.');
+  Writeln('                               Same index -> byte-identical output. Read-only for the index; needs no Graphviz.');
+  Writeln('                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or an index without');
+  Writeln('                               own units (nothing is written); 3 = unknown flag.');
   Writeln('  drag-lint ask round-trip --target <Form>.<Control> --mode full|data-flow (which picture of the trace is drawn; full is the default, the text answer is the same)');
   Writeln('       see wiki page: round-trip-data-flow');
   Writeln('  drag-lint bookmarks --in <file.pas|dir> [--name <code>] [--format text|json] [--json] (list / find the // dl:bk<N> and // dl:bk:<CODE> comment anchors; read-only; exit 3 = none)');
@@ -2197,6 +2205,18 @@ begin
     Writeln('                               Text shows the --top biggest units (default 20, 0 = all); --json is never cut: schema "map-report/1", map, total_bytes,');
     Writeln('                               unit_count, units[{unit, bytes, segments}] biggest first (equal sizes by name). The same reader feeds sbom --map.');
     Writeln('                               Exit 0 = written; 1 = map missing, not a detailed map or names no linked unit; 2 = no --map, bad --top; 3 = unknown flag.');
+    Exit;
+  end;
+  if pVerb = 'explorer' then
+  begin
+    Writeln('  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links]');
+    Writeln('                               Project Explorer: one offline HTML file with the units and classes of the project by area.');
+    Writeln('                               Own code only: the units the project file names; the header counts the units left out.');
+    Writeln('                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).');
+    Writeln('                               --no-source-links leaves out every full path and source link, for a file that leaves the team.');
+    Writeln('                               Same index -> byte-identical output. Read-only for the index; needs no Graphviz.');
+    Writeln('                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or an index without');
+    Writeln('                               own units (nothing is written); 3 = unknown flag.');
     Exit;
   end;
   Result := False;

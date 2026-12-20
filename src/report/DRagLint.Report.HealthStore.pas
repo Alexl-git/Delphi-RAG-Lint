@@ -13,6 +13,25 @@ unit DRagLint.Report.HealthStore;
 
 interface
 
+uses
+  System.Generics.Collections;
+
+const
+  /// <summary>Files a project file names in its uses clause, as the index resolved them (an `in 'path'` clause is
+  /// not required), and the project files themselves; column fid. No rows = an index without a project file.</summary>
+  PROJECT_MEMBERS_SQL = 'SELECT target_file_id AS fid FROM unit_uses WHERE section = ''program'' ' +
+    'AND target_file_id IS NOT NULL UNION SELECT file_id FROM unit_uses WHERE section = ''program''';
+
+/// <summary>Whether a path lies under an installed-library or a vendored-source folder.</summary>
+/// <param name="pPath">Full path.</param>
+/// <returns>True for library code, which is never the project's own.</returns>
+function IsLibraryPath(const pPath: string): Boolean;
+
+/// <summary>The longest common folder of some files.</summary>
+/// <param name="pPaths">Full paths; compared without case.</param>
+/// <returns>The folder with a trailing backslash; '' when they share none.</returns>
+function CommonFolder(const pPaths: TList<string>): string;
+
 /// <summary>`drag-lint report`: loads, analyses and formats the codebase health summary.</summary>
 /// <param name="pDbPath">The project index; '' or missing = exit 2.</param>
 /// <param name="pTop">Rows per section; below 1 = HEALTH_DEFAULT_TOP.</param>
@@ -29,7 +48,6 @@ uses
   DRagLint.Report.Health,
   System.SysUtils,
   System.IOUtils,
-  System.Generics.Collections,
   FireDAC.Comp.Client,
   FireDAC.Stan.Param,
   DRagLint.Storage.FileMembership;
@@ -38,10 +56,6 @@ const
   /// <summary>Every routine (the call-graph node kinds), in id order.</summary>
   NODES_SQL = 'SELECT s.id, s.qualified_name, s.file_id, s.start_line FROM symbols s WHERE s.kind IN (''function'', ' +
     '''procedure'', ''method'', ''constructor'', ''destructor'', ''initialization'', ''finalization'') ORDER BY s.id';
-  /// <summary>Files a project file names in its uses clause, as the index resolved them (an `in 'path'` clause is
-  /// not required), and the project files themselves.</summary>
-  MEMBERS_SQL = 'SELECT target_file_id FROM unit_uses WHERE section = ''program'' ' +
-    'AND target_file_id IS NOT NULL UNION SELECT file_id FROM unit_uses WHERE section = ''program''';
   /// <summary>Distinct caller -> callee pairs with their first call line.</summary>
   EDGES_SQL = 'SELECT r.enclosing_symbol_id, e.target_symbol_id, MIN(r.start_line) FROM call_edges e ' +
     'JOIN refs r ON r.id = e.ref_id WHERE r.enclosing_symbol_id IS NOT NULL GROUP BY 1, 2';
@@ -57,7 +71,6 @@ const
   /// <summary>Cluster name of the root folder itself.</summary>
   ROOT_CLUSTER = '.';
 
-/// <summary>True when the path lies under an installed-library or a vendored-source folder.</summary>
 function IsLibraryPath(const pPath: string): Boolean;
 var
   Lower, Marker: string;
@@ -68,7 +81,6 @@ begin
   Result:= False;
 end;
 
-/// <summary>The longest common folder of the paths, with a trailing backslash; '' when they share none.</summary>
 function CommonFolder(const pPaths: TList<string>): string;
 var
   P, Dir, Parent: string;
@@ -151,7 +163,7 @@ begin
     end;
     Q.Close;
 
-    Q.Open(MEMBERS_SQL);
+    Q.Open(PROJECT_MEMBERS_SQL);
     while not Q.Eof do
     begin
       Members.AddOrSetValue(Q.Fields[0].AsLargeInt, True);

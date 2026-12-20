@@ -355,7 +355,11 @@ uses
   DLT.Area.V171fpsweepb in 'areas\v171fpsweepb\DLT.Area.V171fpsweepb.pas',
   DLT.Area.V171ttreaddfm in 'areas\v171ttreaddfm\DLT.Area.V171ttreaddfm.pas',
   DLT.Area.V171graphjson in 'areas\v171graphjson\DLT.Area.V171graphjson.pas',
-  DLT.Area.V171obrpath in 'areas\v171obrpath\DLT.Area.V171obrpath.pas';
+  DLT.Area.V171obrpath in 'areas\v171obrpath\DLT.Area.V171obrpath.pas',
+  DLT.Area.Explframe in 'areas\explframe\DLT.Area.Explframe.pas',
+  DLT.Area.Explareas in 'areas\explareas\DLT.Area.Explareas.pas',
+  DLT.Area.Explpage in 'areas\explpage\DLT.Area.Explpage.pas',
+  DLT.Area.Expltour in 'areas\expltour\DLT.Area.Expltour.pas';
 
 const
   EXIT_FAILED = 1;
