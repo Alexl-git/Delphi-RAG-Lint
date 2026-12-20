@@ -273,6 +273,7 @@ uses
   , DRagLint.V169.AliasRules
   , DRagLint.V169.Sonar4
   , DRagLint.V210.BugShapes
+  , DRagLint.V210.Modern
   ;
 
 type
@@ -441,7 +442,9 @@ begin
     // v169 lane SONAR-4 (1.69): secret-in-config-file (SQ-4), sent-not-handled (G-71, lint-all --counterpart-db).
     Lane('SONAR4',   TV169Sonar4Rules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV169Sonar4Rules.CheckProject),
     // v210 (2.1) bug shapes: one unit per rule behind one provider.
-    Lane('BUGSHAPE', TV210BugShapeRules.Catalog, TV210BugShapeRules.CheckFile, NoFileCheck, NoBytesCheck, TV210BugShapeRules.CheckProject)];
+    Lane('BUGSHAPE', TV210BugShapeRules.Catalog, TV210BugShapeRules.CheckFile, NoFileCheck, NoBytesCheck, TV210BugShapeRules.CheckProject),
+    // v210 (2.1) simplifications (OFF) and platform calls: one unit per rule behind one provider.
+    Lane('MODERN', TV210ModernRules.Catalog, TV210ModernRules.CheckFile, NoFileCheck, NoBytesCheck, TV210ModernRules.CheckProject)];
 end;
 
 procedure BuildDecls;

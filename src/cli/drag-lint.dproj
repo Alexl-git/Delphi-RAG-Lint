@@ -451,6 +451,10 @@
         <DCCReference Include="..\lint\v210\DRagLint.V210.EpsilonNoAbs.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.EqualsRules.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.BugShapes.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.Modern.Support.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.PlusOneCompare.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.Modern.pas"/>
+        <DCCReference Include="..\lint\fixers\DRagLint.Fix.V210.Modern.pas"/>
         <DCCReference Include="..\lint\v168\DRagLint.V168.SCA.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V168.SCA.pas"/>
         <DCCReference Include="..\lint\v169\DRagLint.V169.RcH1.pas"/>

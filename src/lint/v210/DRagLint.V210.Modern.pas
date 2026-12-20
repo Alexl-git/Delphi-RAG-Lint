@@ -1,0 +1,148 @@
+unit DRagLint.V210.Modern;
+
+{ Provider of the 2.1 simplification and platform-call rules: the catalog rows, the one per-file entry point and the lookup
+  the fixer uses. The checks live in one unit per rule. No extraction change: everything is read from the parse tree and from
+  facts the index already has. }
+
+interface
+
+uses
+  System.Generics.Collections
+  , DRagLint.Core.Model
+  , DRagLint.V151.Api
+  , DRagLint.V210.Modern.Support
+  ;
+
+type
+  /// <summary>Provider entry points of the simplification and platform-call rules; called by TV151Dispatch.</summary>
+  /// <remarks>Stateless; class methods only.</remarks>
+  TV210ModernRules = class
+  public
+    /// <summary>Declares the rule ids.</summary>
+    /// <param name="ADecls">List to append to; owned by the caller.</param>
+    class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
+    /// <summary>Per-file check of one .pas.</summary>
+    /// <param name="ACtx">The file being linted; the stores may be nil.</param>
+    /// <returns>Findings of the enabled rules; nil when none or when the unit does not parse.</returns>
+    class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
+    /// <summary>Project-wide check; there is none.</summary>
+    /// <param name="ACtx">The project.</param>
+    /// <returns>Always nil.</returns>
+    class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
+    /// <summary>Runs one rule over one unit, whatever the configuration says.</summary>
+    /// <param name="ACtx">The file; only Path, Store, FileId and LibStore are read.</param>
+    /// <param name="ARule">Rule id.</param>
+    /// <returns>The hits with their replacements; nil for an unknown id or a unit that does not parse.</returns>
+    class function HitsOf(const ACtx: TV151FileCtx; const ARule: string): TArray<TModernHit>; static;
+    /// <summary>The rules whose hits can carry a replacement.</summary>
+    /// <returns>Rule ids.</returns>
+    class function FixableRules: TArray<string>; static;
+  end;
+
+implementation
+
+uses
+  System.SysUtils
+  , DRagLint.Diagnostics.ParseCache
+  , DRagLint.V210.BugShape.Support
+  , DRagLint.V210.PlusOneCompare
+  ;
+
+type
+  TModernRule = record
+    Id      : string;
+    Category: string;
+    Severity: string;
+    Check   : TModernCheck;
+    Title   : string;
+    Enabled : Boolean;
+    HasFix  : Boolean;
+  end;
+
+var
+  GRules: TArray<TModernRule>;
+
+{ A simplification: OFF by default. }
+procedure AddSimpler(const AId: string; const ACheck: TModernCheck; const ATitle: string; AHasFix: Boolean = True);
+var
+  LRule: TModernRule;
+begin
+  LRule.Id:= AId;
+  LRule.Check:= ACheck;
+  LRule.Title:= ATitle;
+  LRule.Category:= MODERN_CATEGORY;
+  LRule.Severity:= MODERN_SEVERITY;
+  LRule.Enabled:= False;
+  LRule.HasFix:= AHasFix;
+  GRules:= GRules + [LRule];
+end;
+
+{ A platform-call or declaration rule: no fix. }
+procedure AddPlatform(const AId: string; const ACheck: TModernCheck; const ATitle, ACategory: string; AEnabled: Boolean);
+begin
+  AddSimpler(AId, ACheck, ATitle, False);
+  GRules[High(GRules)].Category:= ACategory;
+  GRules[High(GRules)].Severity:= PLATFORM_SEVERITY;
+  GRules[High(GRules)].Enabled:= AEnabled;
+end;
+
+{ The rule table, built on first use. }
+function Rules: TArray<TModernRule>;
+begin
+  if GRules = nil then
+  begin
+    AddSimpler(RULE_COMPARISON_PLUS_ONE, CheckPlusOneCompare, 'X >= Y + 1 on whole numbers is X > Y');
+  end;
+  Result:= GRules;
+end;
+
+class procedure TV210ModernRules.Catalog(const ADecls: TList<TV151RuleDecl>);
+begin
+  for var LRule: TModernRule in Rules do ADecls.Add(V151Rule(LRule.Id, LRule.Category, LRule.Severity, LRule.Title, LRule.Enabled));
+end;
+
+class function TV210ModernRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
+begin
+  Result:= nil;
+  var LParsed: TParsedFile:= TAstParseCache.Get(ACtx.Path);
+  if (LParsed.Tree = nil) or (LParsed.Src = nil) then Exit;
+  var LUnit: TBugShapeUnit:= nil;
+  try
+    for var LRule: TModernRule in Rules do
+    begin
+      if not ((SameText(ACtx.NarrowRule, LRule.Id) or ACtx.Cfg.IsEnabled(LRule.Id)) and ACtx.Wants(LRule.Id)) then Continue;
+      if LUnit = nil then LUnit:= TBugShapeUnit.Create(ACtx, LParsed.Src, LParsed.Tree.RootNode);
+      for var LHit: TModernHit in LRule.Check(LUnit) do Result:= Result + [LHit.Finding];
+    end;
+  finally
+    LUnit.Free;
+  end;
+end;
+
+class function TV210ModernRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@f1b1 -- REVIEWED 2026-12-20 v210 RULEMOD: fixed TV151 frame hook signature; no project-wide check here
+begin
+  Result:= nil;
+end;
+
+class function TV210ModernRules.HitsOf(const ACtx: TV151FileCtx; const ARule: string): TArray<TModernHit>;
+begin
+  Result:= nil;
+  var LParsed: TParsedFile:= TAstParseCache.Get(ACtx.Path);
+  if (LParsed.Tree = nil) or (LParsed.Src = nil) then Exit;
+  var LUnit: TBugShapeUnit:= TBugShapeUnit.Create(ACtx, LParsed.Src, LParsed.Tree.RootNode);
+  try
+    for var LRule: TModernRule in Rules do
+      if SameText(LRule.Id, ARule) then Exit(LRule.Check(LUnit));
+  finally
+    LUnit.Free;
+  end;
+end;
+
+class function TV210ModernRules.FixableRules: TArray<string>;
+begin
+  Result:= nil;
+  for var LRule: TModernRule in Rules do
+    if LRule.HasFix then Result:= Result + [LRule.Id];
+end;
+
+end.

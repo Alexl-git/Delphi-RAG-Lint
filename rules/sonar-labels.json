@@ -51,6 +51,7 @@
   "collection-modified-in-loop": {"type": "reliability"},
   "commented-out-code": {"type": "reliability"},
   "compare-result-equals-literal": {"type": "reliability"},
+  "comparison-plus-one": {"type": "maintainability"},
   "comparison-same-operands": {"type": "reliability"},
   "compiler-magic-comments": {"type": "reliability"},
   "component-default-mismatch": {"type": "reliability"},

@@ -51,6 +51,7 @@
   "collection-modified-in-loop": {},
   "commented-out-code": {"cwe": ["CWE-1085"], "misra": ["MISRA-C-2012-D4.4"]},
   "compare-result-equals-literal": {},
+  "comparison-plus-one": {},
   "comparison-same-operands": {"cwe": ["CWE-571", "CWE-570"]},
   "compiler-magic-comments": {"cwe": ["CWE-546"]},
   "component-default-mismatch": {},

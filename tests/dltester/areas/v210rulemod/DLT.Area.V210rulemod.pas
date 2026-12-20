@@ -1,0 +1,13 @@
+unit DLT.Area.V210rulemod;
+
+/// <summary>Area manifest "v210rulemod": tests of the 2.1 simplification and platform-call lint rules.</summary>
+
+interface
+
+implementation
+
+uses
+  DLT.V210rulemod.PlusOneCompare,
+  DLT.V210rulemod.Common;
+
+end.
