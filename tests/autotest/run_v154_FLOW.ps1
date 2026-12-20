@@ -35,7 +35,7 @@ function Get-Found([string[]]$Argv) {
   $raw = & { $ErrorActionPreference = 'Continue'; & $Exe @Argv --json 2>$null }
   $txt = ($raw | Where-Object { $_ -is [string] }) -join "`n"
   $i = $txt.IndexOf('['); if ($i -lt 0) { return @() }
-  return ,@($txt.Substring($i) | ConvertFrom-Json | ForEach-Object { $_ } | Where-Object { $_.rule -ne 'library-rules-not-run' } | ForEach-Object {
+  return ,@($txt.Substring($i) | ConvertFrom-Json | ForEach-Object { $_ } | Where-Object { $_.rule -notin 'library-rules-not-run', 'shared-unit-checks-withheld' } | ForEach-Object {
     $r = if ($_.rule_id) { $_.rule_id } else { $_.rule }
     $p = if ($_.file_path) { $_.file_path } elseif ($_.path) { $_.path } else { $_.file }
     "{0}:{1} {2}" -f (Split-Path $p -Leaf), $_.start_line, $r })

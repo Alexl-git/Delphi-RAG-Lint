@@ -14395,7 +14395,7 @@ function FinalizeAndOutput(const AArgs: TArgs; AFindings: TArray<TLintFinding>; 
   const AStore: ISymbolStore = nil; const AScannedFiles: TArray<string> = nil;
   const APrimaryDb: string = ''; const AWalkSkipped: TArray<string> = nil;
   const AUnjudgedRules: TArray<string> = nil; AMarkerUnion: TMarkerUnion = nil; const AOwnFilter: IOwnFilter = nil;
-  const AHintChangedSince: string = ''; const ARunNoteRow: TFunc<TJSONObject> = nil): Integer;
+  const AHintChangedSince: string = ''; const ARunNoteRows: TFunc<TArray<TJSONObject>> = nil): Integer;
 var
   Cfg      : TLintConfig         ;
   Survivors: TArray<TLintFinding>;
@@ -15290,9 +15290,10 @@ begin
       if SkipRow <> nil then JArr.AddElement(SkipRow);
       var BadRow: TJSONObject:= if AOwnFilter = nil then nil else AOwnFilter.MalformedRow;
       if BadRow <> nil then JArr.AddElement(BadRow);
-      { 1.70 LIBWARN: a run-level note row (library-rules-not-run); nil = nothing to say }
-      var RunRow: TJSONObject:= if Assigned(ARunNoteRow) then ARunNoteRow() else nil;
-      if RunRow <> nil then JArr.AddElement(RunRow);
+      { 1.70 LIBWARN, 1.71 DOCFIX: run-level note rows (library-rules-not-run, shared-unit-checks-withheld); nil = nothing to say }
+      if Assigned(ARunNoteRows) then
+        for var RunRow: TJSONObject in ARunNoteRows() do
+          if RunRow <> nil then JArr.AddElement(RunRow);
       EmitFindingsDoc(AArgs, JArr.Format(2));
     finally
       JArr.Free;
@@ -21757,6 +21758,18 @@ type
     function JsonRow: TJSONObject;
   end;
 
+{ The members every run-level --json note row starts with: a finding row's shape, no file and no position, plus the reason. }
+procedure AddNoteRowPairs(const ARow: TJSONObject; const ARule, AMessage, AReason: string);
+begin
+  ARow.AddPair('rule', ARule);
+  ARow.AddPair('severity', 'info');
+  ARow.AddPair('file_path', '');
+  for var Key: string in TArray<string>.Create('start_line', 'start_col', 'end_line', 'end_col') do
+    ARow.AddPair(Key, TJSONNumber.Create(0));
+  ARow.AddPair('message', AMessage);
+  ARow.AddPair('reason', AReason);
+end;
+
 function TLibraryRulesNotRun.IsEmpty: Boolean;
 begin
   Result:= (Length(NotRun) = 0) and (Length(Degraded) = 0);
@@ -21783,17 +21796,20 @@ function TLibraryRulesNotRun.JsonRow: TJSONObject;
 begin
   if IsEmpty then Exit(nil);
   Result:= TJSONObject.Create;
-  Result.AddPair('rule', LIBRARY_RULES_ROW);
-  Result.AddPair('severity', 'info');
-  Result.AddPair('file_path', '');
-  for var Key: string in TArray<string>.Create('start_line', 'start_col', 'end_line', 'end_col') do
-    Result.AddPair(Key, TJSONNumber.Create(0));
-  Result.AddPair('message', NoteLine);
-  Result.AddPair('reason', 'no-platform-library');
+  AddNoteRowPairs(Result, LIBRARY_RULES_ROW, NoteLine, 'no-platform-library');
   var Rules: TJSONObject:= TJSONObject.Create;
   for var Id: string in NotRun do Rules.AddPair(Id, 'not-run');
   for var Id: string in Degraded do Rules.AddPair(Id, 'degraded');
   Result.AddPair('rules', Rules);
+end;
+
+{ The ids --rules / --rule narrows the run to; nil = not narrowed. }
+function AskedRuleIds(const AArgs: TArgs): TArray<string>;
+begin
+  Result:= nil;
+  var Asked: string:= if AArgs.RuleList <> '' then AArgs.RuleList else AArgs.Rule;
+  for var Id: string in Asked.Split([','], TStringSplitOptions.ExcludeEmpty) do
+    Result:= Result + [Trim(Id)];
 end;
 
 /// <summary>1.70 LIBWARN: the library-dependent rules this lint-all run wants while it has no platform library.</summary>
@@ -21806,10 +21822,7 @@ function LibraryRulesNotRun(const AArgs: TArgs; const ACfg: TLintConfig; const A
 begin
   Result:= Default(TLibraryRulesNotRun);
   if ALibDb <> '' then Exit;
-  var Listed: TArray<string>:= nil;
-  var Asked: string:= if AArgs.RuleList <> '' then AArgs.RuleList else AArgs.Rule;
-  for var Id: string in Asked.Split([','], TStringSplitOptions.ExcludeEmpty) do
-    Listed:= Listed + [Trim(Id)];
+  var Listed: TArray<string>:= AskedRuleIds(AArgs);
   for var Info: TRuleInfo in TRuleCatalog.BuiltinRegistry do
   begin
     var Gated: Boolean:= MatchText(Info.Id, LIBRARY_GATED_RULES);
@@ -21817,6 +21830,101 @@ begin
     var Wanted: Boolean:= if Listed <> nil then MatchText(Info.Id, Listed) else ACfg.ShouldKeep(Info.Id, not Info.DefaultEnabled);
     if not Wanted then Continue;
     if Gated then Result.NotRun:= Result.NotRun + [Info.Id] else Result.Degraded:= Result.Degraded + [Info.Id];
+  end;
+end;
+
+const
+  { The --json note row for checks withheld on shared units: a note, not a finding (as LIBRARY_RULES_ROW). }
+  SHARED_WITHHELD_ROW = 'shared-unit-checks-withheld';
+
+type
+  /// <summary>1.71 DOCFIX: the checks a lint-all run withheld because another project that lists the unit has no
+  /// current index (DRagLint.Lint.SharedScope svUndecided), counted per project.</summary>
+  TSharedChecksWithheld = record
+    /// <summary>The rules with at least one withheld check, sorted.</summary>
+    Rules: TArray<string>;
+    /// <summary>The projects whose index is missing or not fresh (lower case, sorted), each with its withheld checks.</summary>
+    Projects: TArray<TPair<string, Integer>>;
+    /// <summary>All withheld checks.</summary>
+    Total: Integer;
+    /// <summary>The report line (and the JSON row's message): the count, the rules, each project with its count, the remedy.</summary>
+    /// <returns>'' when nothing was withheld.</returns>
+    function NoteLine: string;
+    /// <summary>The summary-line suffix ' -- N check(s) on shared units withheld (named in the report)'; '' when none.</summary>
+    /// <returns>The suffix.</returns>
+    function SummarySuffix: string;
+    /// <summary>The --json note row: rule 'shared-unit-checks-withheld', severity info, reason 'sibling-index-not-current',
+    /// "rules": {"&lt;id&gt;": "withheld"} and "projects": {"&lt;name&gt;": count}. The caller owns the object.</summary>
+    /// <returns>The row; nil when nothing was withheld.</returns>
+    function JsonRow: TJSONObject;
+  end;
+
+function TSharedChecksWithheld.NoteLine: string;
+begin
+  if Total = 0 then Exit('');
+  var Named: TArray<string>:= nil;
+  for var P: TPair<string, Integer> in Projects do
+    Named:= Named + [Format('%s (%d)', [P.Key, P.Value])];
+  Result:= Format('lint-all: note: %d check(s) on shared units withheld (%s): the index of another project that lists the unit is missing '
+    + 'or not fresh: %s -- reindex the named project(s), then lint again', [Total, string.Join(', ', Rules), string.Join(', ', Named)]);
+end;
+
+function TSharedChecksWithheld.SummarySuffix: string;
+begin
+  Result:= if Total = 0 then '' else Format(' -- %d check(s) on shared units withheld (named in the report)', [Total]);
+end;
+
+function TSharedChecksWithheld.JsonRow: TJSONObject;
+begin
+  if Total = 0 then Exit(nil);
+  Result:= TJSONObject.Create;
+  AddNoteRowPairs(Result, SHARED_WITHHELD_ROW, NoteLine, 'sibling-index-not-current');
+  var RuleMap: TJSONObject:= TJSONObject.Create;
+  for var Id: string in Rules do RuleMap.AddPair(Id, 'withheld');
+  Result.AddPair('rules', RuleMap);
+  var ProjectMap: TJSONObject:= TJSONObject.Create;
+  for var P: TPair<string, Integer> in Projects do ProjectMap.AddPair(P.Key, TJSONNumber.Create(P.Value));
+  Result.AddPair('projects', ProjectMap);
+end;
+
+/// <summary>1.71 DOCFIX: counts the undecided sites this run would have reported.</summary>
+/// <param name="AArgs">The run's arguments: --rule / --rules narrow the rules.</param>
+/// <param name="ACfg">The run's lint config (enable / disable over the catalog default).</param>
+/// <param name="AReported">True for a file whose findings the run reports (exclude paths, ownership, --project scope).</param>
+/// <returns>The counts; Total = 0 when nothing was withheld.</returns>
+function SharedChecksWithheld(const AArgs: TArgs; const ACfg: TLintConfig; const AReported: TFunc<string, Boolean>): TSharedChecksWithheld;
+begin
+  Result:= Default(TSharedChecksWithheld);
+  var Sites: TArray<TUndecidedSite>:= UndecidedSites;
+  if Length(Sites) = 0 then Exit;
+  var Listed: TArray<string>:= AskedRuleIds(AArgs);
+  var Wanted: TArray<string>:= nil;
+  for var Info: TRuleInfo in TRuleCatalog.BuiltinRegistry do
+    if (if Listed <> nil then MatchText(Info.Id, Listed) else ACfg.ShouldKeep(Info.Id, not Info.DefaultEnabled)) then
+      Wanted:= Wanted + [Info.Id];
+  var PerProject: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
+  try
+    for var Site: TUndecidedSite in Sites do
+    begin
+      if not MatchText(Site.Rule, Wanted) or not AReported(Site.FilePath) then Continue;
+      var N: Integer;
+      var Key: string:= LowerCase(Site.Project); { a header and the manifest may spell one project differently }
+      if not PerProject.TryGetValue(Key, N) then N:= 0;
+      PerProject.AddOrSetValue(Key, N + 1);
+      if not MatchText(Site.Rule, Result.Rules) then Result.Rules:= Result.Rules + [Site.Rule];
+      Inc(Result.Total);
+    end;
+    TArray.Sort<string>(Result.Rules);
+    var Names: TArray<string>:= PerProject.Keys.ToArray;
+    TArray.Sort<string>(Names);
+    for var Name: string in Names do
+    begin
+      var Checks: Integer;
+      if PerProject.TryGetValue(Name, Checks) then
+        Result.Projects:= Result.Projects + [TPair<string, Integer>.Create(Name, Checks)];
+    end;
+  finally
+    PerProject.Free;
   end;
 end;
 
@@ -22763,6 +22871,7 @@ var
 begin
   SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
   RuleBudgetResetSummary;
+  ResetUndecidedSites;  { 1.71 DOCFIX: the withheld-checks note counts this run only }
   TV151Dispatch.SetProfiling(GetEnvironmentVariable('DRAGLINT_PROFILE') <> '');  { 1.68 LINTPERF3: per-lane rows of the profile }
   if RefuseCompileGateWithoutFix(AArgs, 'lint-all') then Exit(2);
   { wave 148 RO: an unknown --rule id was a silent empty report here (lint and lint-project already refuse it). }
@@ -23871,6 +23980,14 @@ begin
     class, clone detection, layering, doc rules, used-unit-not-resolvable), so
     without this the non-member noise walks straight back in through them.
     A finding carrying no file path is kept -- it belongs to the run, not a file. }
+  { 1.71 DOCFIX: counted here, while the scope set is alive, over the files whose findings the filters above and below keep }
+  var Withheld: TSharedChecksWithheld:= SharedChecksWithheld(AArgs, Cfg,
+    function(AFile: string): Boolean
+    begin
+      var Ours: Boolean:= AArgs.LintThirdParty or (not Own.Active) or (OwnFilter.Judge(AFile) = srOwn);
+      var InScope: Boolean:= (ScopeSet = nil) or ScopeSet.ContainsKey(ScopeKey(AFile));
+      Result:= Ours and InScope and not Cfg.IsPathExcluded(AFile);
+    end);
   LintPhase('--project scope filter');
   if ScopeSet <> nil then
   begin
@@ -23969,7 +24086,8 @@ begin
       Summary:= Format('lint-all: %d finding(s) -- %d error(s), %d warning(s), %d info, %d hint -- %d file(s) scanned',
         [Length(ASurv), EC, WC, IC, HC, Length(FilePaths)]) + OwnFilter.SummarySuffix
         + (if Length(NotRun.Ids) > 0 then Format(' -- %d project rule(s) not run', [Length(NotRun.Ids)]) else '') { 1.67 TAILS167-LINT T1 }
-        + LibNotRun.SummarySuffix; { 1.70 LIBWARN }
+        + LibNotRun.SummarySuffix { 1.70 LIBWARN }
+        + Withheld.SummarySuffix; { 1.71 DOCFIX }
       OL:= TStringBuilder.Create;
       try
         { CIRCULAR USES SECTION, at the TOP of the report (owner request).
@@ -24044,6 +24162,7 @@ begin
         for FF in ASurv do OL.AppendLine(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol, FF.Severity, FF.RuleId, FF.Message]));
         OL.AppendLine(Summary);
         if not LibNotRun.IsEmpty then OL.AppendLine(LibNotRun.NoteLine); { 1.70 LIBWARN: the rules, by name }
+        if Withheld.Total > 0 then OL.AppendLine(Withheld.NoteLine); { 1.71 DOCFIX: rules and projects, by name }
         { Fix 1 (2026-08-11 review): the skip-block ("N file(s) outside the
           project's own roots skipped" + per-root breakdown) used to reach only
           the console. The report is the archived artifact -- it gets diffed
@@ -24083,7 +24202,7 @@ begin
     AArgs.ChangedSince, { the review-marker-* hints are narrowed to it too (v159 LINTCLI) }
     { 1.70 LIBWARN: asked only on the --json path, which owns the row. --library-db none declares "no library" and
       keeps the JSON document as it was (the warning line is silenced the same way); the text note still says it. }
-    function: TJSONObject begin Result:= if LibDeclined then nil else LibNotRun.JsonRow; end
+    function: TArray<TJSONObject> begin Result:= [(if LibDeclined then nil else LibNotRun.JsonRow), Withheld.JsonRow]; end
   );
   if MarkerUnion <> nil then
     EmitNoteLine(AArgs, Format('lint-all: --shared-db: %d marker(s) judged across %d DB(s), %d left unjudged ' +

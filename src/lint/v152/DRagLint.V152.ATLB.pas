@@ -184,7 +184,7 @@ begin
             for var R in SibRefs.RefsNaming(S, Low) do
               if not SameText(S.GetFilePath(R.FileId), Decl) then Exit(True);
           end, Projs);
-        if Verdict = svUndecided then NoteUndecidedSite(Decl, F.StartLine, RULE_MEMBER_PRIVATE);
+        if Verdict = svUndecided then NoteUndecidedSite(Decl, F.StartLine, RULE_MEMBER_PRIVATE, Shared.Blocker);
         if Verdict in [svUsedElsewhere, svUndecided] then Continue;
         Result:= Result + [F];
       end;

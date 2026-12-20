@@ -305,6 +305,9 @@ begin
     if Arr is TJSONArray then
       for var V: TJSONValue in TJSONArray(Arr) do
       begin
+        var RowRule: string:= V.GetValue<string>('rule', '');
+        if (RowRule = 'library-rules-not-run') or (RowRule = 'shared-unit-checks-withheld') then
+          Continue;  // run-level note rows, not findings
         var U: string:= TPath.GetFileNameWithoutExtension(V.GetValue<string>('file_path', ''));
         var N: Integer:= 0;
         if not OwnCount.TryGetValue(U, N) then

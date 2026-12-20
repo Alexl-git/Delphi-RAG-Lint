@@ -491,7 +491,7 @@ begin
                 Siblings:= Siblings + [S];
               end, Projs);
             if (Verdict = svUnusedEverywhere) and NamedInAnySibling(Siblings, Low) then Continue;
-            if Verdict = svUndecided then NoteUndecidedSite(Path, DeclLine, UNUSED_GLOBAL_RULE);
+            if Verdict = svUndecided then NoteUndecidedSite(Path, DeclLine, UNUSED_GLOBAL_RULE, AShared.Blocker);
             if Verdict in [svUsedElsewhere, svUndecided] then Continue;
           end;
         end;

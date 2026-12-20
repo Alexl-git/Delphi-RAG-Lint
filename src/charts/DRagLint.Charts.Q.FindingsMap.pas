@@ -69,6 +69,8 @@ const
   { The run-level note row lint-all --json appends when no platform library is attached (rule id, empty file_path):
     not a finding, so it is skipped by its rule id. Mirrors LIBRARY_RULES_ROW in DRagLint.CLI. }
   NOTE_ROW_LIBRARY_RULES = 'library-rules-not-run';
+  { The note row for checks withheld on shared units; skipped the same way. Mirrors SHARED_WITHHELD_ROW in DRagLint.CLI. }
+  NOTE_ROW_SHARED_WITHHELD = 'shared-unit-checks-withheld';
   BAND_GREEN = 'green';
   BAND_YELLOW = 'yellow';
   BAND_ORANGE = 'orange';
@@ -313,7 +315,8 @@ begin
     if V is not TJSONObject then
       Continue;
     var O:= TJSONObject(V);
-    if JsonStr(O, 'rule') = NOTE_ROW_LIBRARY_RULES then Continue; { 1.71 LIBWARN2: a run note, not a finding }
+    var RuleId: string:= JsonStr(O, 'rule');
+    if (RuleId = NOTE_ROW_LIBRARY_RULES) or (RuleId = NOTE_ROW_SHARED_WITHHELD) then Continue; { 1.71: run notes, not findings }
     var K:= TileOf(JsonStr(O, 'file_path'));
     if K < 0 then
     begin
