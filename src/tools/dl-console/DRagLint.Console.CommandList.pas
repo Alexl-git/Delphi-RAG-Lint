@@ -74,7 +74,7 @@ begin
     for Group in BuildGroups(FForms, Filter) do
     begin
       Node := trvCommands.Items.Add(nil, Format('%s (%d)', [Group.Name, Length(Group.Items)]));
-      for I in Group.Items do  // dl:ok index-possibly-out-of-range@8ada -- REVIEWED 2026-12-18 CONSOLELINT: false positive: I iterates Group.Items, indexes BuildGroups produced from FForms itself
+      for I in Group.Items do
         trvCommands.Items.AddChildObject(Node, FForms[I].Title, Pointer(I + 1));  // Data = index + 1: nil is a group
     end;
     if Filter <> '' then

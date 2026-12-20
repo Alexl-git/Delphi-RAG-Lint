@@ -1,0 +1,144 @@
+unit uUse;
+
+interface
+
+uses
+  uGroups;
+
+type
+  TView = class
+  strict private
+    FForms: TArray<TForm>;
+    FOther: TArray<TForm>;
+    procedure Put(const pText: string);
+  public
+    procedure Fill(const pFilter: string);
+    procedure FillLocal;
+    procedure FillOneTooFar;
+    procedure FillMixed(const pExtra: TArray<Integer>);
+    procedure FillLeaky;
+    procedure FillWrongArray;
+    procedure FillShrunk;
+    procedure FillRewritten(const pGroup: TGroup);
+    procedure FillForeign(const pGroups: TArray<TGroup>);
+  end;
+
+implementation
+
+function LocalGroups(const pForms: TArray<TForm>): TArray<TGroup>;
+var
+  Group: TGroup;
+  I: Integer;
+begin
+  Result := [];
+  for I := 0 to High(pForms) do
+    Group.Items := Group.Items + [I];
+  Result := Result + [Group];
+end;
+
+procedure TView.Put(const pText: string);
+begin
+  Writeln(pText);
+end;
+
+procedure TView.Fill(const pFilter: string);
+var
+  Group: TGroup;
+  I: Integer;
+begin
+  for Group in BuildGroups(FForms, pFilter) do
+  begin
+    Put(Group.Name);
+    if Length(Group.Items) > 0 then
+      for I in Group.Items do  // G1
+        Put(FForms[I].Title);  // G1
+  end;
+end;
+
+procedure TView.FillLocal;
+var
+  Group: TGroup;
+  I: Integer;
+begin
+  for Group in LocalGroups(FForms) do
+    for I in Group.Items do  // G2
+      Put(FForms[I].Title);  // G2
+end;
+
+procedure TView.FillOneTooFar;
+var
+  Group: TGroup;
+  I: Integer;
+begin
+  for Group in OneTooFar(FForms) do
+    for I in Group.Items do  // C1
+      Put(FForms[I].Title);  // C1
+end;
+
+procedure TView.FillMixed(const pExtra: TArray<Integer>);
+var
+  Group: TGroup;
+  I: Integer;
+begin
+  for Group in MixedIn(FForms, pExtra) do
+    for I in Group.Items do  // C2
+      Put(FForms[I].Title);  // C2
+end;
+
+procedure TView.FillLeaky;
+var
+  Group: TGroup;
+  I: Integer;
+begin
+  for Group in Leaky(FForms) do
+    for I in Group.Items do  // C3
+      Put(FForms[I].Title);  // C3
+end;
+
+procedure TView.FillWrongArray;
+var
+  Group: TGroup;
+  I: Integer;
+begin
+  for Group in BuildGroups(FOther, '') do
+    for I in Group.Items do  // C4
+      Put(FForms[I].Title);  // C4
+end;
+
+procedure TView.FillShrunk;
+var
+  Group: TGroup;
+  I: Integer;
+begin
+  for Group in BuildGroups(FForms, '') do
+  begin
+    for I in Group.Items do  // C5
+      Put(FForms[I].Title);  // C5
+    SetLength(FForms, 1);
+  end;
+end;
+
+procedure TView.FillRewritten(const pGroup: TGroup);
+var
+  Group: TGroup;
+  I: Integer;
+begin
+  for Group in BuildGroups(FForms, '') do
+  begin
+    Group := pGroup;
+    for I in Group.Items do  // C6
+      Put(FForms[I].Title);  // C6
+  end;
+end;
+
+procedure TView.FillForeign(const pGroups: TArray<TGroup>);
+var
+  Group: TGroup;
+  I: Integer;
+begin
+  for Group in pGroups do
+    for I in Group.Items do  // C7
+      Put(FForms[I].Title);  // C7
+end;
+
+end.
