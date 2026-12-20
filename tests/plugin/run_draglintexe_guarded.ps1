@@ -73,7 +73,7 @@ Check 'DRAGLINT_VERSION located' $pv.Success
 $want = 'v' + $pv.Groups[1].Value
 $ed = [regex]::Match([IO.File]::ReadAllText((Join-Path $dir 'DragLint.Plugin.Editor.pas')), "PLUGIN_VERSION\s*=\s*'([^']+)'")
 Check "Editor.pas PLUGIN_VERSION = $want" ($ed.Success -and $ed.Groups[1].Value -eq $want) ("got " + $ed.Groups[1].Value)
-$uf = [regex]::Matches([IO.File]::ReadAllText((Join-Path $dir 'DragLint.Plugin.UsagesForm.pas')), "'(v\d+\.\d+\.\d+-alpha)[ ']")
+$uf = [regex]::Matches([IO.File]::ReadAllText((Join-Path $dir 'DragLint.Plugin.UsagesForm.pas')), "'(v\d+\.\d+\.\d+(?:-\w+)?)[ ']")
 $bad = @($uf | Where-Object { $_.Groups[1].Value -ne $want })
 Check "UsagesForm.pas version literals = $want" ($uf.Count -gt 0 -and $bad.Count -eq 0) ("literals=" + $uf.Count + " stale=" + $bad.Count)
 $synth = "unit X;`r`n{ DragLintExe in a brace comment }`r`n// DragLintExe in a line comment`r`nvar s: string = 'DragLintExe';`r`nbegin`r`n  e:= DragLintExe;`r`n  f:= DragLintExe;`r`nend."

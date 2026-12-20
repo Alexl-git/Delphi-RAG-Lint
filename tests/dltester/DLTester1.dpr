@@ -355,7 +355,26 @@ uses
   DLT.Area.V171fpsweepb in 'areas\v171fpsweepb\DLT.Area.V171fpsweepb.pas',
   DLT.Area.V171ttreaddfm in 'areas\v171ttreaddfm\DLT.Area.V171ttreaddfm.pas',
   DLT.Area.V171graphjson in 'areas\v171graphjson\DLT.Area.V171graphjson.pas',
-  DLT.Area.V200ruleres in 'areas\v200ruleres\DLT.Area.V200ruleres.pas';
+  DLT.Area.V200ruleres in 'areas\v200ruleres\DLT.Area.V200ruleres.pas',
+  DLT.Area.V171obrpath in 'areas\v171obrpath\DLT.Area.V171obrpath.pas',
+  DLT.Area.V171lookupcache in 'areas\v171lookupcache\DLT.Area.V171lookupcache.pas',
+  ConvRules.CapabilityProbe in '..\..\src\tools\convrules-editor\ConvRules.CapabilityProbe.pas',
+  DLT.Area.V171version20 in 'areas\v171version20\DLT.Area.V171version20.pas',
+  DLT.Area.V171lookupspeed in 'areas\v171lookupspeed\DLT.Area.V171lookupspeed.pas',
+  DLT.Area.V171typeat in 'areas\v171typeat\DLT.Area.V171typeat.pas',
+  DLT.Area.Explframe in 'areas\explframe\DLT.Area.Explframe.pas',
+  DLT.Area.Explareas in 'areas\explareas\DLT.Area.Explareas.pas',
+  DLT.Area.Explpage in 'areas\explpage\DLT.Area.Explpage.pas',
+  DLT.Area.Expltour in 'areas\expltour\DLT.Area.Expltour.pas',
+  DLT.Area.V171idorder in 'areas\v171idorder\DLT.Area.V171idorder.pas',
+  DLT.Area.V200rulesec1 in 'areas\v200rulesec1\DLT.Area.V200rulesec1.pas',
+  DLT.Area.V200rulesql in 'areas\v200rulesql\DLT.Area.V200rulesql.pas',
+  DLT.Area.V171updateorm in 'areas\v171updateorm\DLT.Area.V171updateorm.pas',
+  DLT.Area.V200schemadoc in 'areas\v200schemadoc\DLT.Area.V200schemadoc.pas',
+  DLT.Area.V171renelem in 'areas\v171renelem\DLT.Area.V171renelem.pas',
+  DLT.Area.V200RuleSec2 in 'areas\v200rulesec2\DLT.Area.V200RuleSec2.pas',
+  DragLint.Plugin.ExplorerPage in '..\..\src\delphi-plugin\DragLint.Plugin.ExplorerPage.pas',
+  DLT.Area.V200explide in 'areas\v200explide\DLT.Area.V200explide.pas';
 
 const
   EXIT_FAILED = 1;

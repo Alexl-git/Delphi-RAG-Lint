@@ -15,8 +15,8 @@ T13a repo check reads home rows like table rows: only the code-set lookup of mem
 T5a the fixture repository is schema 8	static+runtime	1	
 T5b schema 8: no home, ONE warning, memX unresolved as in 1.65	static+runtime	1	
 T4a migrate 8 -> 11 dry run: create DL_DATASET_HOMES, DL_FIELD_PROVENANCE, nothing else	static+runtime	1	
-T4b migrate --apply: schema 11, every row kept (the backup differs by the version and the new empty table only)	static+runtime	1	
-T4c #DLREPO 11 backup with homes restores and backs up byte-equal	static+runtime	1	
+T4b migrate --apply: schema 12, every row kept (the backup differs by the version and the new empty table only)	static+runtime	1	
+T4c #DLREPO 12 backup with homes restores and backs up byte-equal	static+runtime	1	
 T6a write-dfm adds TOTAL back to memX only	static+runtime	1	
 T6b the written DFM loads (Delphi text reader)	static+runtime	1	
 T7a gen-calc writes the volatile region of memX, DOUBLED before TOTAL	static+runtime	1	

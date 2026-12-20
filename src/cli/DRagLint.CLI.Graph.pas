@@ -164,7 +164,7 @@ end;
   Both sides are grouped by lower-case name BEFORE the join. Joining the tables themselves on LOWER() = LOWER() has no
   index to use: SQLite compared every symbol with every reference (29 billion pairs on a 760-file index, hours). Each
   reference has one name and sn holds a (name, file) pair once, so SUM(refs) is the count of distinct references.
-  The ORDER BY ends in the file ids: equal weights keep one fixed order. }
+  The ORDER BY ends in the file paths: equal weights keep one order that no row id decides. }
 function UnitEdgeSql(AByRoot: Boolean): string;
 const
   DRAWN_KINDS = '''class'', ''interface'', ''record'', ''method'', ''procedure'', ''function'', ''constructor'', ''destructor'', ''enum'', ''unit''';
@@ -174,7 +174,7 @@ begin
     'SELECT f1.path AS from_path, f2.path AS to_path, SUM(rn.refs) AS weight ' +
     'FROM rn JOIN files f1 ON f1.id = rn.file_id JOIN sn ON sn.lname = rn.lname JOIN files f2 ON f2.id = sn.file_id ' +
     'WHERE f1.id <> f2.id' + (if AByRoot then ' AND (f1.path LIKE :root OR f2.path LIKE :root)' else '') +
-    ' GROUP BY f1.id, f2.id ORDER BY weight DESC, f1.id, f2.id';
+    ' GROUP BY f1.id, f2.id ORDER BY weight DESC, f1.path COLLATE NOCASE, f2.path COLLATE NOCASE';
 end;
 
 // v0.10: emit a unit-level dependency graph in Graphviz DOT or Mermaid
@@ -372,7 +372,8 @@ begin
     ConnectReadOnly(ConnB, DbB);
     QA   .Connection := ConnA;
     QB   .Connection := ConnB;
-    QA.Sql.Text:= 'SELECT qualified_name, kind, COALESCE(signature, '''') AS sig ' + 'FROM symbols WHERE qualified_name <> '''' ';
+    QA.Sql.Text:= 'SELECT qualified_name, kind, COALESCE(signature, '''') AS sig ' + 'FROM symbols WHERE qualified_name <> '''' ' +
+      'ORDER BY qualified_name, kind, sig'; { 1.71 IDORDER: the last row of a name (an overload) is the one compared }
     QB.Sql.Text:= QA.Sql.Text;
     QA.Open;
     while not QA.Eof do

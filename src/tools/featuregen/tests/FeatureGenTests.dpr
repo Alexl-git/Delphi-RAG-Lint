@@ -864,6 +864,32 @@ begin
   end;
 end;
 
+{ An experimental entry may have no since: the site builds, its leaf has no since line, and What's new (grouped by version) leaves it out. }
+procedure TestEntryWithoutSince;  // dl:ok dpr-declares-routine@1cd6 -- REVIEWED 2026-12-20: every test of this runner is a routine of the program file
+var
+  lRepo, lOut, lMsg, lLeaf, lNew: string;
+begin
+  lRepo := CopySiteRepo('nosince-repo');
+  TFile.WriteAllText(TPath.Combine(lRepo, 'features\entries\trial.json'),
+    '{ "id": "trial", "title": "Trial thing", "group": "g-search", "owner": "ENGINE", "status": "experimental",'
+    + ' "summary": "Has no version yet", "wikiPage": "Ask", "surfaces": [ { "type": "cli", "verb": "trialverb" } ], "audience": "both" }', TEncoding.ASCII);
+  lOut := TPath.Combine(SCRATCH, 'nosince-out');
+  try
+    lMsg := TryBuild(lRepo, lOut);
+  except
+    on E: Exception do
+      lMsg := E.ClassName + ': ' + E.Message;
+  end;
+  Check('Site.EntryWithoutSinceBuilds', lMsg = '', lMsg);
+  if lMsg <> '' then
+    Exit;
+  lLeaf := ReadSiteFile(lOut, 'features/trial.md');
+  Check('Site.EntryWithoutSinceLeaf', lLeaf.Contains('title: Trial thing') and not lLeaf.Contains(#10'since:'), lLeaf);
+  lNew := ReadSiteFile(lOut, 'whats-new.md');
+  Check('Site.EntryWithoutSinceNotInWhatsNew',
+    lNew.Contains('[Find callers]') and not lNew.Contains('Trial thing') and not lNew.Contains('## '#10), lNew);
+end;
+
 procedure TestEntryTextGuard;
 var
   lRepo, lPath, lMsg, lTxt: string;
@@ -4282,6 +4308,7 @@ begin
     TestSite;
     TestSiteDanglingLink;
     TestGeneratedWikiPage;
+    TestEntryWithoutSince;
     TestRemoteImages;
     TestEntryTextGuard;
     TestOutDirRefusal;

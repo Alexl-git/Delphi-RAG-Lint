@@ -9,6 +9,9 @@ It exists so that "there is no verb for that" stops being the end of the
 conversation. Every canned verb costs its own flags, its own `--help` line and
 its own documentation, paid per question; this one pays that cost once.
 
+The tables and columns belong to the internal index format, which may change between
+versions, so a query you keep may need a change after an update.
+
 ## Running it from the CLI
 
 ```

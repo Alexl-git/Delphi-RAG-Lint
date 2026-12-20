@@ -259,10 +259,14 @@ uses
   DRagLint.V169.RcH1 in '..\lint\v169\DRagLint.V169.RcH1.pas',
   DRagLint.V169.RcH2 in '..\lint\v169\DRagLint.V169.RcH2.pas',
   DRagLint.V169.AliasRules in '..\lint\v169\DRagLint.V169.AliasRules.pas',
+  DRagLint.V200.RuleSec2 in '..\lint\v200\DRagLint.V200.RuleSec2.pas',
   DRagLint.V169.Sonar4 in '..\lint\v169\DRagLint.V169.Sonar4.pas',
   DRagLint.V171.HeldFlow in '..\lint\v171\DRagLint.V171.HeldFlow.pas',
   DRagLint.V171.LocalTime in '..\lint\v171\DRagLint.V171.LocalTime.pas',
   DRagLint.V171.RuleRes in '..\lint\v171\DRagLint.V171.RuleRes.pas',
+  DRagLint.V200.SqlShape in '..\lint\v200\DRagLint.V200.SqlShape.pas',
+  DRagLint.V200.SqlSource in '..\lint\v200\DRagLint.V200.SqlSource.pas',
+  DRagLint.V200.SqlRules in '..\lint\v200\DRagLint.V200.SqlRules.pas',
   DRagLint.V165.Sonar2 in '..\lint\v165\DRagLint.V165.Sonar2.pas',
   DRagLint.V166.R4 in '..\lint\v166\DRagLint.V166.R4.pas',
   DRagLint.V165.DivZeroFlow in '..\lint\v165\DRagLint.V165.DivZeroFlow.pas',
@@ -426,6 +430,18 @@ uses
   DRagLint.Site.Html in '..\site\DRagLint.Site.Html.pas', { v160 lane SITE }
   DRagLint.Site.Model in '..\site\DRagLint.Site.Model.pas', { v160 lane SITE }
   DRagLint.Site.Chart in '..\site\DRagLint.Site.Chart.pas', { v160 lane SITE }
+  DRagLint.CLI.Explorer in 'DRagLint.CLI.Explorer.pas', { v200 EXPLFRAME }
+  DRagLint.Explorer.Types in '..\explorer\DRagLint.Explorer.Types.pas',
+  DRagLint.Explorer.Html in '..\explorer\DRagLint.Explorer.Html.pas',
+  DRagLint.Explorer.Readme in '..\explorer\DRagLint.Explorer.Readme.pas',
+  DRagLint.Explorer.Share in '..\explorer\DRagLint.Explorer.Share.pas',
+  DRagLint.Explorer.Store in '..\explorer\DRagLint.Explorer.Store.pas',
+  DRagLint.Explorer.Areas in '..\explorer\DRagLint.Explorer.Areas.pas',
+  DRagLint.Explorer.Map in '..\explorer\DRagLint.Explorer.Map.pas',
+  DRagLint.Explorer.Tour in '..\explorer\DRagLint.Explorer.Tour.pas',
+  DRagLint.Explorer.TourHtml in '..\explorer\DRagLint.Explorer.TourHtml.pas',
+  DRagLint.Explorer.Script in '..\explorer\DRagLint.Explorer.Script.pas',
+  DRagLint.Explorer.Page in '..\explorer\DRagLint.Explorer.Page.pas',
   DRagLint.CLI.Coverage in 'DRagLint.CLI.Coverage.pas', { v156 G51 }
   DRagLint.Charts.Q.Risk in '..\charts\DRagLint.Charts.Q.Risk.pas', { v156 G51 }
   DRagLint.CLI.Sbom in 'DRagLint.CLI.Sbom.pas',
@@ -463,6 +479,8 @@ uses
   DRagLint.FieldRepo.DfmReadLinks in '..\sql\DRagLint.FieldRepo.DfmReadLinks.pas',
   DRagLint.FieldRepo.DfmReadSelection in '..\sql\DRagLint.FieldRepo.DfmReadSelection.pas',
   DRagLint.FieldRepo.DatasetHome in '..\sql\DRagLint.FieldRepo.DatasetHome.pas',
+  DRagLint.FieldRepo.CacheOrigin in '..\sql\DRagLint.FieldRepo.CacheOrigin.pas',
+  DRagLint.FieldRepo.CacheOriginTrace in '..\sql\DRagLint.FieldRepo.CacheOriginTrace.pas',
   DRagLint.FieldRepo.SchemaFactsEx in '..\sql\DRagLint.FieldRepo.SchemaFactsEx.pas',
   DRagLint.FieldRepo.DfmWrite in '..\sql\DRagLint.FieldRepo.DfmWrite.pas',
   DRagLint.FieldRepo.DfmWritePlan in '..\sql\DRagLint.FieldRepo.DfmWritePlan.pas',

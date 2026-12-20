@@ -898,7 +898,7 @@ begin
   lSinces := TList<string>.Create;
   try
     for lE in pInc do
-      if not lSinces.Contains(lE.Since) then
+      if (lE.Since <> '') and not lSinces.Contains(lE.Since) then  // no since = in no version yet
         lSinces.Add(lE.Since);
     lSinces.Sort(TComparer<string>.Construct(
       function(const pA, pB: string): Integer

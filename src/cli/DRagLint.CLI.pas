@@ -107,6 +107,7 @@ uses
   , DRagLint.CLI.Sbom { v156 W2FRAME: sbom verb (lane SBOM-1): own flags }
   , DRagLint.CLI.MapReport { v169 MAPREPORT (G-49b): map-report verb: own flags }
   , DRagLint.CLI.Site { v160 FRAME: site verb (lane SITE): own flags }
+  , DRagLint.CLI.Explorer { v200 EXPLFRAME: explorer verb: own flags }
   , DRagLint.CLI.DataModule { v167 DATAMOD-1: datamodule verb (slice D1): own flags }
   , DRagLint.Query.DfmRefs { v167 DATAMOD-1 G1: usages counts the .dfm properties that name a component }
   , DRagLint.CLI.Data { v167 PIPEMOD-HOST: data verb (plug-in data modules): own flags }
@@ -266,6 +267,7 @@ uses
   , DRagLint.V151.DFMA.Support { 1.66 INPROC: ResetDfmaRunCaches }
   , DRagLint.V151.Dispatch  { v151 lane FRAME: the one entry to the v151 rule lanes }
   , DRagLint.V169.Sonar4  { 1.69 SONAR-4: lint <config file> goes to the secret scan }
+  , DRagLint.V200.SqlRules  { 2.0: lint <file.sql> goes to the SQL text rules }
   , DRagLint.Core.LintBudget  { 1.52 BUDGET: --no-budget, lint-all's rule-budget summary line }
   , DRagLint.Lint.RepairTime  { v162 Q2RULES G-52: lint-all's estimated-repair-time line }
   , DRagLint.Diagnostics.FlowChecks
@@ -476,7 +478,7 @@ const
 /// one line per variable.</summary>
 procedure WriteEnvironmentHelp;
 const
-  NAME_COL = 38;
+  NAME_COL = 40;  { longer than every name: PadRight adds nothing to a name that fills the column }
 begin
   Writeln('');
   Writeln('Environment variables (every DRAGLINT_* a drag-lint binary reads; "test hook" = for guards, never set in production):');
@@ -1081,7 +1083,7 @@ begin
   end;
   var SelfParsing:= MatchStr(Result.Command, ['ask', 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
     'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'happens-before', 'import-coverage' { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
-      'site' { v160 FRAME: DRagLint.CLI.Site }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }, 'data' { v167 PIPEMOD-HOST: DRagLint.CLI.Data }]);
+      'site' { v160 FRAME: DRagLint.CLI.Site }, 'explorer' { v200 EXPLFRAME: DRagLint.CLI.Explorer }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }, 'data' { v167 PIPEMOD-HOST: DRagLint.CLI.Data }]);
   TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested
     or not MatchStr(Result.Command, NO_MANIFEST_NOTE_VERBS); { GH #31: no lint rules, no lint warning }
   if SelfParsing then Exit;
@@ -8232,6 +8234,29 @@ begin
     BASE_HINT + pName + '. A property getter/setter is reached through its property: try find-callers --resolved --name ' + pName;
 end; // function
 
+{ 1.71 IDORDER: ASyms by file path, then position. FindSymbolsByKind answers in row-id order, which is the order the
+  files were stored in; the sort is here and not in its SQL because the purity stage reads every parameter of a library
+  through the same statement and needs no order. }
+function InPathOrder(const AStore: ISymbolStore; const ASyms: TArray<TSymbol>): TArray<TSymbol>;
+begin
+  Result:= ASyms;
+  var Paths: TDictionary<Int64, string>:= TDictionary<Int64, string>.Create;
+  try
+    for var S: TSymbol in ASyms do
+      if not Paths.ContainsKey(S.FileId) then Paths.Add(S.FileId, AStore.GetFilePath(S.FileId));
+    TArray.Sort<TSymbol>(Result, TComparer<TSymbol>.Construct(
+      function(const L, R: TSymbol): Integer
+      begin
+        Result:= if L.FileId = R.FileId then 0 else CompareText(Paths[L.FileId], Paths[R.FileId]);
+        if Result = 0 then Result:= CompareValue(L.StartLine, R.StartLine);
+        if Result = 0 then Result:= CompareValue(L.StartCol, R.StartCol);
+        if Result = 0 then Result:= CompareValue(L.Id, R.Id);
+      end));
+  finally
+    Paths.Free;
+  end;
+end;
+
 { v(A2): the --decl-contains arm of `query find`.
 
   Answers "which declarations SAY this?" for the clauses the extractor does not
@@ -8296,7 +8321,7 @@ begin
     { A qualified name begins with its unit, so a prefix scan IS the unit's
       symbol set -- no new store query for a narrowing that already has one. }
     Cands:= AStore.FindSymbolsByPrefix(AArgs.UnitName + '.', DECL_SCAN_CAP)
-  else Cands:= AStore.FindSymbolsByKind(AArgs.Kind, AArgs.PublicOnly, DECL_SCAN_CAP);
+  else Cands:= InPathOrder(AStore, AStore.FindSymbolsByKind(AArgs.Kind, AArgs.PublicOnly, DECL_SCAN_CAP));
 
   Reader:= TDeclTextReader.Create(AStore);
   try
@@ -10492,13 +10517,20 @@ begin
           end;
           Refs:= Refs + [Wr];
         end;
+        { 1.71 IDORDER: the files in the order the store answered them (by path), never by row id }
+        var FileRank: TDictionary<Int64, Integer>:= TDictionary<Int64, Integer>.Create;
+        try
+        for var Raw: TReference in RawRefs do FileRank.TryAdd(Raw.FileId, FileRank.Count);
         TArray.Sort<TReference>(Refs, TComparer<TReference>.Construct(
           function(const L, R: TReference): Integer
           begin
-            Result:= CompareValue(L.FileId, R.FileId);
+            Result:= CompareValue(FileRank[L.FileId], FileRank[R.FileId]);
             if Result = 0 then Result:= CompareValue(L.StartLine, R.StartLine);
             if Result = 0 then Result:= CompareValue(L.StartCol, R.StartCol);
           end));
+        finally
+          FileRank.Free;
+        end;
         Refs:= CollapseRefsAtSameSite(Refs); { one row per call site -- see the note on the function }
         Refs:= KeepRefs(Shadow, DbPath, Store, Refs); { 1.67 COND-READ }
         if AArgs.AsJson then AppendReferencesJson(Store, Refs, JRefs)
@@ -10785,7 +10817,7 @@ begin
         if StaleDbRefusesRun(AArgs, 'query', DbPath) then Exit(2);
         Continue; { manifest-resolved: stale DB reported, scan the rest }
       end;
-      for S in KeepSymbols(Shadow, DbPath, Store, Store.FindSymbolsByKind(AArgs.Kind, AArgs.PublicOnly, MaxInt)) do
+      for S in KeepSymbols(Shadow, DbPath, Store, InPathOrder(Store, Store.FindSymbolsByKind(AArgs.Kind, AArgs.PublicOnly, MaxInt))) do
       begin
         SetLength(AllSymbols, Length(AllSymbols) + 1);
         AllSymbols[High(AllSymbols)]:= S;
@@ -15591,11 +15623,12 @@ const
   LINT_GATE_LIFETIME_SHAPE: array[0..2] of string = (
     STREAM_BUFFER_AFTER_FREE_RULE, INTERFACED_OBJECT_NIL_LEAK_RULE, IDENTIFIER_CASE_MISMATCH_RULE);
   { taint wave T2: the store-backed interprocedural taint rules (DRagLint.Lint.TaintRules) }
-  LINT_GATE_TAINT: array[0..9] of string = (
+  LINT_GATE_TAINT: array[0..10] of string = (
     'taint-sql-injection', 'taint-command-injection', 'taint-path-traversal',
     'taint-deserialization', 'taint-html-output', 'taint-log', { v156 TAINT-1 }
     'taint-format-string', 'taint-open-redirect', 'taint-regex-injection', { v167 RC-G5 }
-    'taint-ssrf'); { v169 SONAR-3 }
+    'taint-ssrf', { v169 SONAR-3 }
+    'credential-exposure'); { v200 SEC-012 }
   { lane INC3: the preprocessor's own report (DRagLint.Diagnostics.PpChecks) }
   LINT_GATE_PP: array[0..0] of string = ('pp-unresolved-if');
 { See the forward declaration before ApplyLineMarkers. }
@@ -17053,8 +17086,9 @@ begin
   if (EffPath = '') and (AArgs.ProjectPath = '') then begin ReportNotFound(AArgs, 'ERROR: lint requires a <path> or --project <file.dproj>'); Exit(2); end;
   { 1.69 SONAR-4 (SQ-4): a configuration file (.ini .json .dproj .env ..) is not Pascal -- the parser answered
     parser-error. It goes to the secret scan instead, and to nothing else. }
-  if (EffPath <> '') and TFile.Exists(EffPath) and TSonar4Checks.IsConfigFile(EffPath) then
-    Exit(FinalizeAndOutput(AArgs, TSonar4Checks.ScanConfigFile(EffPath), nil,
+  var IsSql: Boolean:= TV200SqlRules.IsSqlFile(EffPath);  { 2.0: a .sql file goes to the SQL text rules the same way }
+  if (EffPath <> '') and TFile.Exists(EffPath) and (IsSql or TSonar4Checks.IsConfigFile(EffPath)) then
+    Exit(FinalizeAndOutput(AArgs, if IsSql then TV200SqlRules.CheckSqlFile(EffPath) else TSonar4Checks.ScanConfigFile(EffPath), nil,
       procedure(ASurv: TArray<TLintFinding>) begin for var CF: TLintFinding in ASurv do Writeln(Format('%s:%d:%d  [%s] %s: %s',
         [CF.FilePath, CF.StartLine, CF.StartCol, CF.Severity, CF.RuleId, CF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)])); end));
   { --stand-in-for: analyse the snapshot's TEXT under the REAL file's IDENTITY.
@@ -32726,6 +32760,7 @@ begin
     else if Args.Command = 'uses-recover'      then Result:= RunUsesRecoverVerb { 148 HP: own flags, DRagLint.CLI.UsesRecover }
     else if Args.Command = 'metrics'           then Result:= RunMetricsVerb { v156 W2FRAME: own flags, DRagLint.CLI.Metrics (lane MET-1) }
     else if Args.Command = 'site'              then Result:= RunSiteVerb { v160 FRAME: own flags, DRagLint.CLI.Site (lane SITE) }
+    else if Args.Command = 'explorer'          then Result:= RunExplorerVerb { v200 EXPLFRAME: own flags, DRagLint.CLI.Explorer }
     else if Args.Command = 'data'              then Result:= RunDataVerb { v167 PIPEMOD-HOST: own flags, DRagLint.CLI.Data }
     else if Args.Command = 'import-coverage'   then Result:= RunCoverageVerb { v156 G51: own flags, DRagLint.CLI.Coverage }
     else if Args.Command = 'datamodule'        then Result:= RunDataModuleVerb { v167 DATAMOD-1: own flags, DRagLint.CLI.DataModule (slice D1) }

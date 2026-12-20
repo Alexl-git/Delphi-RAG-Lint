@@ -10,6 +10,7 @@ uses
   DRagLint.Index.Manifest in '..\index\DRagLint.Index.Manifest.pas',
   DRagLint.Index.Plan in '..\index\DRagLint.Index.Plan.pas',
   DRagLint.Index.Coverage in '..\index\DRagLint.Index.Coverage.pas',
+  DRagLint.Core.Model in '..\core\DRagLint.Core.Model.pas', // dl:unit DRagLint.Core.Model accepted -- DRAGLINT_VERSION is the version --version prints
   DRagLint.Core.StudioEnv in '..\core\DRagLint.Core.StudioEnv.pas',
   DRagLint.Project.Resolver in '..\project\DRagLint.Project.Resolver.pas',
   Config.ManifestSession in 'Config.ManifestSession.pas',
@@ -18,14 +19,11 @@ uses
   Config.SettingsFrame in 'Config.SettingsFrame.pas' {SettingsFrame: TFrame},
   Config.EngineRunner in 'Config.EngineRunner.pas';
 
-const
-  VERSION = '0.45.1-alpha';
-
 begin
   if FindCmdLineSwitch('version') or (ParamStr(1) = '--version') then
   begin
     AllocConsole;
-    Writeln('drag-lint-config ' + VERSION);
+    Writeln('drag-lint-config ' + DRAGLINT_VERSION);
     ExitCode := 0;
     Exit;
   end;

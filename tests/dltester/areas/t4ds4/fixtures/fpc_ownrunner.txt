@@ -173,6 +173,8 @@ empty-db-password	tests\dltester\areas\v169sonar2\DLT.V169sonar2.Rules.pas
 process-bare-exe-name	tests\dltester\areas\v169sonar2\DLT.V169sonar2.Rules.pas
 cleartext-protocol	tests\dltester\areas\v169sonar2\DLT.V169sonar2.Rules.pas
 taint-ssrf	tests\dltester\areas\v169sonar3\DLT.V169sonar3.Ssrf.pas
+credential-exposure	tests\dltester\areas\v200rulesec1\DLT.V200rulesec1.Rules.pas
+credential-in-url-or-header	tests\dltester\areas\v200rulesec1\DLT.V200rulesec1.Rules.pas
 interface-object-mixing-across-routines	tests\dltester\areas\v169aliasrule\DLT.V169AliasRule.Rules.pas
 cookie-not-secure	tests\dltester\areas\v169sonar4\DLT.V169sonar4.Rules.pas
 cookie-not-httponly	tests\dltester\areas\v169sonar4\DLT.V169sonar4.Rules.pas
@@ -202,3 +204,12 @@ taint-regex-injection	tests\dltester\areas\t4bs6\DLT.T4bs6.Rcg5.pas
 field-object-overwritten	tests\dltester\areas\v200ruleres\DLT.V200ruleres.Rules.pas
 guarded-variable-reassigned	tests\dltester\areas\v200ruleres\DLT.V200ruleres.Rules.pas
 local-time-as-instant	tests\dltester\areas\v200ruleres\DLT.V200ruleres.Rules.pas
+sql-insert-without-columns	tests\dltester\areas\v200rulesql\DLT.V200rulesql.SqlRules.pas
+sql-joined-without-space	tests\dltester\areas\v200rulesql\DLT.V200rulesql.SqlRules.pas
+sql-like-leading-wildcard	tests\dltester\areas\v200rulesql\DLT.V200rulesql.SqlRules.pas
+sql-null-comparison	tests\dltester\areas\v200rulesql\DLT.V200rulesql.SqlRules.pas
+alloc-size-from-data	tests\dltester\areas\v200rulesec2\DLT.V200RuleSec2.Rules.pas
+decompress-without-limit	tests\dltester\areas\v200rulesec2\DLT.V200RuleSec2.Rules.pas
+world-access-dacl	tests\dltester\areas\v200rulesec2\DLT.V200RuleSec2.Rules.pas
+named-pipe-default-security	tests\dltester\areas\v200rulesec2\DLT.V200RuleSec2.Rules.pas
+privileged-action-without-check	tests\dltester\areas\v200rulesec2\DLT.V200RuleSec2.Rules.pas

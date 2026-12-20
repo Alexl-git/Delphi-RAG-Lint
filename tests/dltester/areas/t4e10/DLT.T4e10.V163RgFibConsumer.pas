@@ -58,7 +58,7 @@ const
 function Ids: TArray<string>;
 begin
   Result:= ['A0 FibTests.dpr builds', 'A1 unit tests: SUMMARY present, fail=0, exit 0', 'B1 restore of the schema-8 fixture',
-    'B2 backup gives the fixture back byte for byte bar #DLREPO 11, META_VALUE=11 and the empty DL_DATASET_HOMES, DL_FIELD_PROVENANCE and DL_GRID_VIEW_EVENTS trailers',
+    'B2 backup gives the fixture back byte for byte bar #DLREPO 12, META_VALUE=12 and the empty DL_DATASET_HOMES, DL_FIELD_PROVENANCE and DL_GRID_VIEW_EVENTS trailers',
     'B3 positive control: the fixture carries three FIB_VERSION lines', 'C1 gen-fib-consumer writes 8 units + 4 forms (exit 0 each)',
     'C2 two runs give identical bytes (12 files)', 'C3 every file is 7-bit ASCII with CRLF', 'C4 repo check-const: every consumer is current'];
   for var Dcc: string in ['dcc32', 'dcc64'] do
@@ -132,7 +132,7 @@ begin
       var Bk: string:= TPath.Combine(Work, 'r8.txt');
       C:= RunBin(Bin, Work, ['repo', 'backup', '--repo', Rf, '--output', Bk], O);
       var FixText: string:= TFile.ReadAllText(Fixture, TEncoding.UTF8);
-      var Expect: string:= FixText.Replace('#DLREPO 8', '#DLREPO 11').Replace('META_VALUE=8', 'META_VALUE=11') + '#end DL_DATASET_HOMES 0'#13#10 + '#end DL_FIELD_PROVENANCE 0'#13#10 + '#end DL_GRID_VIEW_EVENTS 0'#13#10;
+      var Expect: string:= FixText.Replace('#DLREPO 8', '#DLREPO 12').Replace('META_VALUE=8', 'META_VALUE=12') + '#end DL_DATASET_HOMES 0'#13#10 + '#end DL_FIELD_PROVENANCE 0'#13#10 + '#end DL_GRID_VIEW_EVENTS 0'#13#10 + '#end DL_DATASET_ORIGINS 0'#13#10;
       FRec.Add(Mine[N], (C = 0) and TFile.Exists(Bk) and (TFile.ReadAllText(Bk, TEncoding.UTF8) = Expect) and FixText.StartsWith('#DLREPO 8'), O);
       Inc(N);
       FRec.Add(Mine[N], TRegEx.Matches(FixText, '(?m)^FIB_VERSION=').Count = 3);  // dl:ok magic-literal@5b8f -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario

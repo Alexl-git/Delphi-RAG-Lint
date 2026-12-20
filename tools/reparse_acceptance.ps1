@@ -62,7 +62,7 @@
     row) prints a [warn] line, a [FAIL] under -StrictExplain -- a new release cannot pass on the old reasons alone.
 
   Exit: 0 every row green, 1 any UNEXPLAINED / FAIL, 2 setup.
-  Run: pwsh -File tests\autotest\reparse_acceptance.ps1 -Exe <drag-lint.exe> -OldDb <1.61 copy> -NewDb <1.63 copy>
+  Run: pwsh -File tools\reparse_acceptance.ps1 -Exe <drag-lint.exe> -OldDb <1.61 copy> -NewDb <1.63 copy>
          [-OldLog <f>] [-NewLog <f>] [-Explain <base>[,<pair>...]] [-WriteExplain <draft>] [-Controls <f>] [-Out <report.txt>]
          [-StrictExplain] [-PairLayerRows <N>]
        pwsh -File ... -Snapshot <file> -RealDb <db>[,<db>...]     (before the re-parse)
@@ -157,6 +157,9 @@ function Get-CopyPred([string]$Db, [string]$Table, $Fts) {
   $copyVariant = 'SELECT variant_id FROM pp_inc_hosts GROUP BY variant_id HAVING sum(CASE WHEN file_id IN (SELECT id FROM cf) THEN 0 ELSE 1 END) = 0'
   if ($Table -eq 'pp_inc_variants') { return "id IN ($copyVariant)" }
   if ($Table -eq 'pp_inc_regions') { return "variant_id IN ($copyVariant)" }
+  # 1.71 NAMESTABLE: one row per distinct symbol name. A name only copy symbols carry exists because of the copies; a name no
+  # symbol carries is not a copy row and stays judged.
+  if ($Table -eq 'symbol_names') { return '(name IN (SELECT name FROM symbols WHERE file_id IN (SELECT id FROM cf)) AND name NOT IN (SELECT name FROM symbols WHERE file_id NOT IN (SELECT id FROM cf)))' }
   $symCols = @($cols | Where-Object { $_ -eq 'symbol_id' -or $_ -like '*_symbol_id' })
   if ($Table -like '*_edges') {
     $parts = @($cols | ForEach-Object {

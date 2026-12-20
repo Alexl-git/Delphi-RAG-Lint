@@ -196,6 +196,10 @@ $Tables = [ordered]@{
     'symbol_facts x JOIN symbols s ON s.id = x.symbol_id JOIN files f ON f.id = s.file_id' $LP
   'symbol_trigrams' = T ("lower(f.path), " + (SK 's' 'f') + ", g.trigram") `
     'symbol_trigrams g JOIN symbols s ON s.id = g.symbol_id JOIN files f ON f.id = s.file_id' $LP
+  # 1.71 NAMESTABLE: one row per distinct symbols.name. Compared per file that declares the name, so a changed source excludes
+  # its own names; a name no symbol carries (a trigger that missed a delete) falls in group '*'.
+  'symbol_names' = T "coalesce(lower(f.path), '*'), n.name" `
+    'symbol_names n LEFT JOIN symbols s ON s.name = n.name LEFT JOIN files f ON f.id = s.file_id' "coalesce(lower(f.path), '*')"
   'type_ancestors' = T ("lower(f.path), " + (SK 's' 'f') + ", a.ordinal, a.ancestor_name, a.ancestor_kind, " + (SK 't' 'tf') +
       ", lower(af.path), a.ancestor_type_args") `
     ("type_ancestors a JOIN symbols s ON s.id = a.symbol_id JOIN files f ON f.id = s.file_id " +

@@ -246,7 +246,7 @@ Each has a TDD fixture under `tests/lint/` verified by `tests/lint/run_lint_test
 | `used-before-assignment` | error/warning/hint | unmanaged local read before assignment (error = on every path; warning = on some path; hint = only when a `case` without `else` matches none of its arms). Delphi starts a managed local itself, so strings, interfaces, variants and dynamic arrays (`array of T`, `TArray<T>`, a named one, `TBytes`: nil, the empty array) are never reported |
 | `function-result-not-set` | warning/info | function `Result` not assigned (warning = never; info = not on every path) |
 | `out-param-not-set` | warning/info | `out` parameter not assigned on every path |
-| `overwrite-before-read` | info | local assigned then overwritten/discarded before any read (dead store) |
+| `overwrite-before-read` | warning | local assigned, then overwritten on every path before any read, or never read afterwards (dead store); silent when only some paths overwrite it |
 | `write-only-local` | info | local assigned at least once but never read |
 | `loop-var-after-loop` | warning | a `for` loop control variable is read after the loop (value undefined) |
 | `object-leak` | info | a local object created via a constructor is neither freed nor transferred on some path |
@@ -344,6 +344,8 @@ is newer than the engine's `tree-sitter-delphi13.dll`.
   - `--enable id1,id2` and `--disable id1,id2` compose with the config.
   - `--profile <name>` merges a named profile's `disabled`/`enabled` over the top level.
   - A `.scm` rule whose sidecar `.json` has `"enabled": false` ships off-by-default; list its id under `enabled` (or `--enable`) to turn it on.
+  - `authorization` names the check routines, the privileged actions and optionally the handlers of the project for the rule
+    `privileged-action-without-check`: `{ "checks": [..], "actions": [..], "handlers": [..] }`; without it the rule reports nothing.
   - **From the IDE:** right-click a project node in the Project Manager and choose
     **"drag-lint: Project Rules..."** to open the drag-lint dock's Lint Options tab,
     scoped to that project's `drag-lint-lint.json` -- an alternative to hand-editing

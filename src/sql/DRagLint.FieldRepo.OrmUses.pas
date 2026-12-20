@@ -173,6 +173,9 @@ function OrmComputeUses(const pText: string; const pResolver: TOrmUnitResolver; 
 /// unit declares it, or no index has it) and nothing is removed, only added. A unit named as a
 /// qualifier (`Data.DB.TField`) is kept, and so is the unit of a name the code may declare itself
 /// (`Name:` is a field, a parameter -- or a case label such as `mtError:`).
+/// Existing code compiles with the units it lists (1.71): a symbol the table places in a listed unit stays there
+/// whatever the index answers (DWORD, declared by a third-party unit of the project too), and a name either section
+/// declares (a field, a property, a constant, a parameter) never adds a unit.
 /// A clause holding a compiler directive or a comment (`{$IFDEF}`, `{ }`, `(* *)`, `//`) is never
 /// rewritten (REV-159 S2): its changes are reported as 'uses ?-X' / 'uses ?+X' and the clause is left
 /// byte-identical.
@@ -257,10 +260,10 @@ const
     'FireDAC.Comp.Client', 'Data.DB', 'Vcl.Graphics', 'System.Variants', 'MStreams', 'CommonExceptions',
     'iLoggingServiceP', 'Winapi.Windows', 'Pipes.Protocol');
 
-  PASCAL_WORDS: array [0 .. 92] of string = ('and', 'array', 'as', 'asm', 'begin', 'case', 'class', 'const',
+  PASCAL_WORDS: array [0 .. 93] of string = ('and', 'array', 'as', 'asm', 'begin', 'case', 'class', 'const',
     'constructor', 'destructor', 'dispinterface', 'div', 'do', 'downto', 'else', 'end', 'except', 'exports',
     'file', 'finalization', 'finally', 'for', 'function', 'goto', 'if', 'implementation', 'in', 'inherited',
-    'initialization', 'inline', 'interface', 'is', 'label', 'library', 'mod', 'nil', 'not', 'object', 'of', 'or',
+    'initialization', 'inline', 'interface', 'is', 'label', 'library', 'mod', 'nil', 'not', 'object', 'of', 'on', 'or',
     'out', 'packed', 'procedure', 'program', 'property', 'raise', 'record', 'repeat', 'resourcestring', 'set',
     'shl', 'shr', 'string', 'then', 'threadvar', 'to', 'try', 'type', 'unit', 'until', 'uses', 'var', 'while',
     'with', 'xor', 'abstract', 'override', 'overload', 'reintroduce', 'virtual', 'dynamic', 'private',
@@ -424,6 +427,23 @@ begin
     Result.AddOrSetValue(M.Groups[1].Value, True);
 end;
 
+{ 1.71 UPDATEORM: adds what DeclaredNames does not see: the constants of a const section, and (pWithLists) every name of
+  an A, B: T list but the last. Only ScanSection asks: a wrong name here keeps a unit, it never removes one it knows. }
+procedure AddConstAndListNames(const pCode: string; pWithLists: Boolean; pNames: TDictionary<string, Boolean>);
+const
+  CONST_DECL = '([A-Za-z_]\w*)\s*(?::[^=;()]+)?=[^;]*;';
+var
+  M, N: TMatch;
+begin
+  for M in TRegEx.Matches(pCode, '(?i)\bconst\s+(?:' + CONST_DECL + '\s*)+') do
+    for N in TRegEx.Matches(M.Value.Substring('const'.Length), '(?i)\s*' + CONST_DECL) do
+      pNames.AddOrSetValue(N.Groups[1].Value, True);
+  if not pWithLists then
+    Exit;
+  for M in TRegEx.Matches(pCode, '([A-Za-z_]\w*)(?=(?:\s*,\s*[A-Za-z_]\w*)+\s*:(?!=))') do
+    pNames.AddOrSetValue(M.Groups[1].Value, True);
+end;
+
 function UnitOf(const pSymbol: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap): string;
 begin
   Result:= '';
@@ -441,11 +461,13 @@ end;
 /// <param name="pOwnUnit">The unit the section belongs to; never listed.</param>
 /// <param name="pResolver">The index; nil = the table only.</param>
 /// <param name="pMap">The generator's table; nil = the index only.</param>
+/// <param name="pAlsoDeclared">Names declared outside pCode (the unit's other section); nil = none.</param>
 /// <returns>Unit names, no duplicates (case-insensitive), never System or pOwnUnit.</returns>
 /// <remarks>Symbols are the identifiers the code names (not after a '.', not declared in the code
 /// itself, no keyword), plus the type a member access needs in scope (a string helper for `.Trim`,
 /// TStrings for `.SQL.Add`, the TFDParam setters, the enumeration helpers of MSCTYPES ...).</remarks>
-function OrmNeededUnits(const pCode, pOwnUnit: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap): TArray<string>;
+function OrmNeededUnits(const pCode, pOwnUnit: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap;
+  pAlsoDeclared: TDictionary<string, Boolean> = nil): TArray<string>;
 var
   Code: string;
   Declared, Seen, Listed: TDictionary<string, Boolean>;
@@ -474,7 +496,8 @@ begin
     for M in TRegEx.Matches(Code, '(?<![\w.&])&?([A-Za-z_]\w*)') do
     begin
       Ident:= M.Groups[1].Value;
-      if Seen.ContainsKey(Ident) or Declared.ContainsKey(Ident) or MatchText(Ident, PASCAL_WORDS) then
+      if Seen.ContainsKey(Ident) or Declared.ContainsKey(Ident) or MatchText(Ident, PASCAL_WORDS) or
+        ((pAlsoDeclared <> nil) and pAlsoDeclared.ContainsKey(Ident)) then
         Continue;
       Seen.Add(Ident, True);
       Need(M.Index, Ident);
@@ -516,24 +539,37 @@ const
   UNKNOWN_SHOWN = 5;
 
 { pUnitCode = the whole unit's code (CodeOnly, no uses): a name declared in the other section -- a field the
-  interface declares and the implementation uses -- is declared all the same }
-function ScanSection(const pCode, pUnitCode, pOwnUnit: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap): TNeedScan;
+  interface declares and the implementation uses -- is declared all the same. pListed = the units of both clauses: the
+  first word of a listed unit's qualified name (Spring.Container.Common.Inject) is that unit, no unknown name }
+function ScanSection(const pCode, pUnitCode, pOwnUnit: string; const pListed: TArray<string>; const pResolver: TOrmUnitResolver;
+  pMap: TOrmUnitMap): TNeedScan;
 var
   Code, Ident, U, Mapped: string;
   Strong, Colon, Seen: TDictionary<string, Boolean>;
   M: TMatch;
+
+  function NamesListedUnit(pAt: Integer): Boolean;
+  begin
+    Result:= False;
+    for var U1: string in pListed do
+      if U1.Contains('.') and (StrLIComp(PChar(Code) + pAt - 1, PChar(U1 + '.'), U1.Length + 1) = 0) then
+        Exit(True);
+  end;
+
 begin
   Result:= Default(TNeedScan);
-  Result.Need:= OrmNeededUnits(pCode, pOwnUnit, pResolver, pMap);
   Code:= WithoutUses(CodeOnly(pCode));
   Strong:= DeclaredNames(pUnitCode, {pWithColon=}False);
   Colon:= DeclaredNames(pUnitCode);
+  AddConstAndListNames(pUnitCode, {pWithLists=}False, Strong);
+  AddConstAndListNames(pUnitCode, {pWithLists=}True, Colon);
   Seen:= TDictionary<string, Boolean>.Create(TIStringComparer.Ordinal);
   try
+    Result.Need:= OrmNeededUnits(pCode, pOwnUnit, pResolver, pMap, Colon);
     for M in TRegEx.Matches(Code, '(?<![\w.&])&?([A-Za-z_]\w*)') do
     begin
       Ident:= M.Groups[1].Value;
-      if Seen.ContainsKey(Ident) or Strong.ContainsKey(Ident) or MatchText(Ident, PASCAL_WORDS) then
+      if Seen.ContainsKey(Ident) or Strong.ContainsKey(Ident) or MatchText(Ident, PASCAL_WORDS) or NamesListedUnit(M.Index) then
         Continue;
       Seen.Add(Ident, True);
       U:= UnitOf(Ident, pResolver, pMap);
@@ -582,8 +618,12 @@ begin
   Result.Start:= Result.Keyword + TRegEx.Match(U.Value, '(?i)\buses\b').Index - 1;
   Result.Finish:= Result.Keyword + U.Length;
   for var S: string in U.Groups[1].Value.Split([',']) do
-    if TRegEx.Replace(S, '(?i)\s+in\s+.*', '').Trim <> '' then
-      Result.Units:= Result.Units + [TRegEx.Replace(S, '(?is)\s+in\s+.*', '').Trim];
+  begin
+    { blanks around a dot are legal: `FireDAC.Comp     .Client` is FireDAC.Comp.Client }
+    var Listed: string:= TRegEx.Replace(TRegEx.Replace(S, '(?is)\s+in\s+.*', '').Trim, '\s*\.\s*', '.');
+    if Listed <> '' then
+      Result.Units:= Result.Units + [Listed];
+  end;
 end;
 
 function UsesText(const pUnits: TArray<string>): string;
@@ -661,6 +701,8 @@ var
   Intf, Impl: TUsesSpan;
   ScanIntf, ScanImpl: TNeedScan;
   NewIntf, NewImpl, Keep, IntfChanges, ImplChanges, Notes: TArray<string>;
+  Listed: TArray<string>;
+  Resolver: TOrmUnitResolver;
   MayRemove: Boolean;
   Why: string;
 
@@ -714,8 +756,14 @@ begin
   if Impl.Keyword = 0 then
     Exit;
   AllCode:= WithoutUses(Code);
-  ScanIntf:= ScanSection(Copy(pText, Intf.Keyword, Impl.Keyword - Intf.Keyword), AllCode, Own, pResolver, pMap);
-  ScanImpl:= ScanSection(Copy(pText, Impl.Keyword, MaxInt), AllCode, Own, pResolver, pMap);
+  Listed:= Intf.Units + Impl.Units;
+  Resolver:= function(const pSymbol: string): string
+    begin
+      if not (pMap.TryGetValue(pSymbol, Result) and MatchText(Result, Listed)) then
+        Result:= pResolver(pSymbol);
+    end;
+  ScanIntf:= ScanSection(Copy(pText, Intf.Keyword, Impl.Keyword - Intf.Keyword), AllCode, Own, Listed, Resolver, pMap);
+  ScanImpl:= ScanSection(Copy(pText, Impl.Keyword, MaxInt), AllCode, Own, Listed, Resolver, pMap);
   { an interface unit serves the implementation too, so one unsure section stops every removal }
   MayRemove:= not ScanIntf.Unsure and not ScanImpl.Unsure;
   Why:= ' (kept: no unit is known for ' + string.Join(', ', ScanIntf.Unknown + ScanImpl.Unknown) + ')';

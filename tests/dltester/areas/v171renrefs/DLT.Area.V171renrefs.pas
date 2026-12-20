@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
-  DLT.V171renrefs.InlineConst;
+  DLT.V171renrefs.InlineConst,
+  DLT.V171renrefs.InlineConstSymbol;
 
 end.

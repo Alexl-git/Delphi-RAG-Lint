@@ -83,8 +83,8 @@ function New-StubTree([string]$Root) {
   Copy-Item -LiteralPath $orch -Destination (Join-Path $Root 'tools\publish-release.ps1')
   Copy-Item -LiteralPath $lib -Destination (Join-Path $Root 'tools\lib\ReleaseGuard.ps1')
 }
-function Invoke-Stub([string]$Root, [string[]]$Extra) {
-  $o = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File (Join-Path $Root 'tools\publish-release.ps1') -Version '9.9.9-alpha' -Repo $Root @Extra 2>&1 | ForEach-Object { "$_" } } | Out-String
+function Invoke-Stub([string]$Root, [string[]]$Extra, [string]$Version = '9.9.9-alpha') {
+  $o = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File (Join-Path $Root 'tools\publish-release.ps1') -Version $Version -Repo $Root @Extra 2>&1 | ForEach-Object { "$_" } } | Out-String
   $steps = if (Test-Path -LiteralPath (Join-Path $Root 'steps.log')) { @(Get-Content -LiteralPath (Join-Path $Root 'steps.log') | ForEach-Object { $_.Trim() }) -join ',' } else { '' }
   return [pscustomobject]@{ Exit = $LASTEXITCODE; Out = $o; Steps = $steps; EngineSha = (Sha (Join-Path $Root 'third_party\dll-win64\drag-lint.exe')) }
 }
@@ -107,6 +107,14 @@ $s4 = Join-Path $WorkDir 'stub-dry'; New-StubTree $s4
 $x = Invoke-Stub $s4 @('-DryRun')
 Check 'a dry run executes the gate and nothing else' (($x.Exit -eq 0) -and ($x.Steps -eq 'gate') -and ($x.EngineSha -eq $stubSha)) "exit=$($x.Exit) steps=$($x.Steps)"
 
+$s5 = Join-Path $WorkDir 'stub-plain'; New-StubTree $s5
+Write-Ascii (Join-Path $s5 'src\core\DRagLint.Core.Model.pas') "const DRAGLINT_VERSION = '2.0.0';`n"
+Write-Ascii (Join-Path $s5 'CHANGELOG.md') "# Changelog`n`n## v2.0.0-alpha`n`n- stub`n"
+$x = Invoke-Stub $s5 @('-DryRun') '2.0.0'
+Check 'version 2.0.0: a v2.0.0-alpha heading is not the v2.0.0 heading' (($x.Exit -eq 1) -and ($x.Out -match "no '## v2\.0\.0' heading")) "exit=$($x.Exit)"
+Write-Ascii (Join-Path $s5 'CHANGELOG.md') "# Changelog`n`n## v2.0.0 -- 2026-12-21`n`n- stub`n"
+$x = Invoke-Stub $s5 @('-DryRun') '2.0.0'
+Check 'POSITIVE CONTROL: version 2.0.0 with its own heading passes the preflight' (($x.Exit -eq 0) -and ($x.Out -match 'drag-lint-setup-2\.0\.0\.exe')) "exit=$($x.Exit)"
 # --- the migrated gates, executed (the real scripts, copied beside a stub gate) -----
 $g = Join-Path $WorkDir 'gates'
 Write-Ascii (Join-Path $g 'tools\featuregen-gate.ps1') "if (Test-Path -LiteralPath '$(Join-Path $g 'fail-gate')') { Write-Host 'feature pages: 1 output(s) would change'; exit 1 }`nWrite-Host 'feature pages: current'; exit 0`n"

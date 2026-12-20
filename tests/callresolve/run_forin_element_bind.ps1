@@ -954,7 +954,7 @@ TextOnly 'NI1' 'Bar' 'TArray' 'an indexed property: its signature IS the element
 Declines 'NI2'  'Bar' 'a string subscript'
 Declines 'NI3'  'Bar' 'a default property of a generic class'
 TextOnly 'NI4' 'Bar' 'TInner' 'a member after the subscript: TInner, which has no Bar (1.70)'
-Declines 'NI5'  'Bar' 'two subscripts in one group'
+Binds 'NI5' 'Bar' $Foo    # two subscripts in one group (2.0: one subscript per dimension)
 Declines 'NI6'  'Bar' 'the element is itself array of T'
 Declines 'NI7'  'Bar' 'a dereference after the subscript'
 Declines 'NI8'  'Bar' 'an operator after the subscript'
