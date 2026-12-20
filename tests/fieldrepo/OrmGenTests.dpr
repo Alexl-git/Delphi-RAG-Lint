@@ -18,7 +18,7 @@ program OrmGenTests;
                                      per unit: byte-identical / identical-ignoring-blanks /
                                      identical-ignoring-blanks-and-case / different, region ids that
                                      differ, and a check that every byte outside the regions is kept
-    --emit-fixture <dir>             the units tests\autotest\run_fieldrepo_ormgen_run.ps1 compiles and runs }
+    --emit-fixture <dir>             the units the DLTester twin DLT.T170at.FieldrepoOrmgenRun compiles and runs }
 
 uses
   Winapi.Windows,
@@ -1887,7 +1887,7 @@ begin
   end;
 end;
 
-{ ---- fixture for tests\fieldrepo\ormgen (run_fieldrepo_ormgen_run.ps1) ---- }
+{ ---- fixture for tests\fieldrepo\ormgen (DLT.T170at.FieldrepoOrmgenRun) ---- }
 
 { The Assign / AssignTo header TableTools wrote around regions 4 and 6, put back into a freshly
   generated unit: the region text must also be right under it. }

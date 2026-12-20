@@ -18,3 +18,13 @@ autotest__run_fieldrepo_model	B15 v2 -> v11 apply: schema 11, the backup is the 
 autotest__run_fieldrepo_model	B16 restore of a #DLREPO 3 backup into a missing file creates schema 3	TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck	exe	check-for-check
 autotest__run_fieldrepo_model	B12 the unknown-sub-verb message lists migrate and check	TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck	exe	check-for-check
 autotest__run_fieldrepo_model	B0 engine exe exists	TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck	exe	skip-arm
+autotest__run_fieldrepo_lookup_local	U0 the unit tests build	TDLT4e2FieldrepoLookupLocalTest.T4e2FieldrepoLookupLocalCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_local	U1 unit tests	TDLT4e2FieldrepoLookupLocalTest.T4e2FieldrepoLookupLocalCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_local	C1 <*> compiles	TDLT4e2FieldrepoLookupLocalTest.T4e2FieldrepoLookupLocalCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_local	C2 <*> loads: <*>	TDLT4e2FieldrepoLookupLocalTest.T4e2FieldrepoLookupLocalCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_source	CLI form + index: PROVED dmMain.qryUnits, exit 0	TDLT4e2FieldrepoLookupSourceTest.T4e2FieldrepoLookupSourceCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_source	CLI form + index: qryLocal filtered	TDLT4e2FieldrepoLookupSourceTest.T4e2FieldrepoLookupSourceCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_source	CLI json: schema lookup-source/1, status proved, checked	TDLT4e2FieldrepoLookupSourceTest.T4e2FieldrepoLookupSourceCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_source	CLI no index: BLOCKED (1.61 parity: the module is in another folder) and --fail-on ranked -> exit 2	TDLT4e2FieldrepoLookupSourceTest.T4e2FieldrepoLookupSourceCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_source	CLI --table UNITS: 2 holders	TDLT4e2FieldrepoLookupSourceTest.T4e2FieldrepoLookupSourceCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_source	CLI no --table/--form/--tables: exit 1	TDLT4e2FieldrepoLookupSourceTest.T4e2FieldrepoLookupSourceCheck	exe	check-for-check
