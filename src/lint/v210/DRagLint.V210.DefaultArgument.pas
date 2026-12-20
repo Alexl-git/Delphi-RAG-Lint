@@ -172,7 +172,7 @@ begin
     var LCount: Integer:= TBugShapeUnit.ArgCount(LCall);
     if (LCount = 0) or not MatchStr(TBugShapeUnit.Arg(LCall, LCount - 1).NodeType, ARGUMENT_KINDS) then Continue;
     var LRoutine: TSymbol:= CalledRoutine(AUnit, LCall);
-    if (LRoutine.Id = 0) or not (LRoutine.Kind in [skProcedure, skFunction, skMethod, skConstructor])
+    if (LRoutine.Id = 0) or (LRoutine.Kind not in [skProcedure, skFunction, skMethod, skConstructor])
         or not LRoutine.Signature.Contains('=') or LRoutine.Directives.ToLower.Contains('overload') then Continue;
     var LDefaults: TArray<string>:= LReader.Defaults(LRoutine.Signature);
     if LCount > Length(LDefaults) then Continue;
