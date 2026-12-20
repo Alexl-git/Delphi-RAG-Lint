@@ -34,6 +34,10 @@ type
     /// <param name="pPattern">Pattern.</param>
     /// <returns>The match (check Success).</returns>
     class function Cs(const pText, pPattern: string): TMatch;
+    /// <summary>Every product version literal of DragLint.Plugin.UsagesForm.pas ('v1.70.0-alpha ...', 'v2.0.0 ...').</summary>
+    /// <param name="pText">The unit's text.</param>
+    /// <returns>The versions with their 'v', in file order; a pre-release suffix is kept and is optional.</returns>
+    class function UsagesFormVersions(const pText: string): TArray<string>;
     /// <summary>Like Cs with the Singleline option (dot matches LF), the runners' [regex]::Match(..., 'Singleline').</summary>
     /// <param name="pText">Subject.</param>
     /// <param name="pPattern">Pattern.</param>
@@ -90,6 +94,13 @@ uses
 class function TT5.Src(const pRel: string): string;
 begin
   Result:= TFile.ReadAllText(TDLPaths.Repo(pRel));
+end;
+
+class function TT5.UsagesFormVersions(const pText: string): TArray<string>;
+begin
+  Result:= nil;
+  for var M: TMatch in TRegEx.Matches(pText, '''(v\d+\.\d+\.\d+(?:-\w+)?)[ '']') do
+    Result:= Result + [M.Groups[1].Value];
 end;
 
 class function TT5.Cs(const pText, pPattern: string): TMatch;

@@ -74,12 +74,12 @@ begin
   var Want: string:= 'v' + TT5.GrpI(Pv, 1);
   var Ed: TMatch:= TT5.Cs(TT5.Src(Dir + '\DragLint.Plugin.Editor.pas'), 'PLUGIN_VERSION\s*=\s*''([^'']+)''');
   FRec.Add(ID_06, Ed.Success and (TT5.GrpI(Ed, 1) = Want), 'want ' + Want + ' got ' + TT5.GrpI(Ed, 1));
-  var Uf: TMatchCollection:= TRegEx.Matches(TT5.Src(Dir + '\DragLint.Plugin.UsagesForm.pas'), '''(v\d+\.\d+\.\d+-alpha)[ '']');
+  var Uf: TArray<string>:= TT5.UsagesFormVersions(TT5.Src(Dir + '\DragLint.Plugin.UsagesForm.pas'));
   var Stale: Integer:= 0;
-  for var M: TMatch in Uf do
-    if TT5.GrpI(M, 1) <> Want then
+  for var V: string in Uf do
+    if V <> Want then
       Inc(Stale);
-  FRec.Add(ID_07, (Uf.Count > 0) and (Stale = 0), 'literals=' + IntToStr(Uf.Count) + ' stale=' + IntToStr(Stale));
+  FRec.Add(ID_07, (Length(Uf) > 0) and (Stale = 0), 'literals=' + IntToStr(Length(Uf)) + ' stale=' + IntToStr(Stale));
   var Synth: string:= 'unit X;'#13#10'{ DragLintExe in a brace comment }'#13#10'// DragLintExe in a line comment'#13#10
     + 'var s: string = ''DragLintExe'';'#13#10'begin'#13#10'  e:= DragLintExe;'#13#10'  f:= DragLintExe;'#13#10'end.';
   var Sc: Integer:= TT5.CsCount(TT5.StripPas(Synth), '\bDragLintExe\b');

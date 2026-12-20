@@ -1,7 +1,7 @@
 # Using drag-lint with your AI agent (CLI + MCP)
 
-> **Alpha / work in progress.** Windows-only, RAD Studio 13 / Delphi 13 focus.
-> Shared early for feedback ? see warnings at the bottom. Suggestions welcome:
+> **Under active development.** Windows-only, RAD Studio 13 / Delphi 13 focus.
+> Feedback shapes it ? see warnings at the bottom. Suggestions welcome:
 > https://github.com/Alexl-git/Delphi-RAG-Lint/issues
 
 drag-lint builds a **symbol-exact index** of your Delphi/Pascal code in a SQLite
@@ -1813,8 +1813,8 @@ either miss rules or fail a build on the wrong threshold:
 
 ## 5. Warnings (please read)
 
-- **Alpha software.** Expect rough edges and breaking changes between versions.
-  Not recommended for unattended or production use yet.
+- **Under active development.** Commands, flags and the index format can change between
+  versions (CHANGELOG.md lists each change). Try it on your own code before you rely on it unattended.
 - **Windows only.** Built for RAD Studio 13 / Delphi 13; the grammar targets
   modern Delphi (also parses DFM and Firebird SQL).
 - **Paths are absolute.** The index stores absolute file paths; jump-to-source

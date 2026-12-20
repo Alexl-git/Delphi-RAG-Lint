@@ -10,12 +10,13 @@
 > [help](https://www.delphi-rag-lint.com/help/), [articles](https://www.delphi-rag-lint.com/articles/) and
 > [downloads](https://www.delphi-rag-lint.com/downloads/). This README can lag behind it.
 
-> **Alpha / work in progress.** This is an early alpha under active, daily
-> development -- expect rough edges, unfinished corners, and breaking changes
-> between versions. It is shared early so the Delphi community can try it and
-> shape it. **Feedback and suggestions are very welcome** -- please open an
+> **Under active development, released often.** Commands, flags, rules and the
+> index format can still change between versions; [CHANGELOG.md](CHANGELOG.md)
+> lists each change. Try it on your own code before you rely on it unattended,
+> and keep your sources in version control before you run a command that writes
+> to them. **Feedback and suggestions are very welcome** -- please open an
 > [Issue](https://github.com/Alexl-git/Delphi-RAG-Lint/issues) with ideas, bugs,
-> or "I wish it could...". Not yet recommended for unattended/production use.
+> or "I wish it could...".
 
 A Delphi code index + linter + refactorer (current release 1.70.0-alpha: 631 lint rules, 491 on by default, 161 auto-fixable) that AI assistants and the IDE query instead of grepping.
 Pure Object Pascal at runtime -- no Python, Node, or Rust. No cloud AI.

@@ -1,6 +1,6 @@
 #Requires -Version 7.3
 <#
-  publish-release.ps1 -Version <X.Y.Z-alpha> [-DryRun] [-SkipBuild] [-SkipBattery] [-BuildPlugin] [-SkipWiki] [-Repo <root>]
+  publish-release.ps1 -Version <X.Y.Z> [-DryRun] [-SkipBuild] [-SkipBattery] [-BuildPlugin] [-SkipWiki] [-Repo <root>]
 
   The publish pipeline of spec section 12, in one place, stopping at the first
   failure (owner decision 15.6). Steps:
@@ -59,7 +59,7 @@ function Invoke-Step([int]$N, [string]$Name, [string[]]$Cmd, [bool]$Skip = $fals
 Write-Host '== step 0/7: preflight' -ForegroundColor Cyan
 $src = [regex]::Match((Get-Content -LiteralPath (Join-Path $Repo 'src\core\DRagLint.Core.Model.pas') -Raw), "DRAGLINT_VERSION\s*=\s*'([^']+)'").Groups[1].Value
 if ($src -ne $Version) { Stop-At 0 "-Version $Version but DRAGLINT_VERSION in src\core\DRagLint.Core.Model.pas is '$src' -- bump the constant (and CHANGELOG) first, then rebuild" }
-if (-not ((Get-Content -LiteralPath (Join-Path $Repo 'CHANGELOG.md') -Raw) -match ('(?m)^## v' + [regex]::Escape($Version) + '\b'))) { Stop-At 0 "CHANGELOG.md has no '## v$Version' heading" }
+if (-not ((Get-Content -LiteralPath (Join-Path $Repo 'CHANGELOG.md') -Raw) -match ('(?m)^## v' + [regex]::Escape($Version) + '(?=\s|$)'))) { Stop-At 0 "CHANGELOG.md has no '## v$Version' heading" }
 if (-not (Test-Path -LiteralPath $engine)) { Stop-At 0 "deployed engine not found: $engine" }
 $pluginBat = Join-Path $Repo 'src\delphi-plugin\_bpl_build.bat'
 if ($BuildPlugin -and -not (Test-Path -LiteralPath $pluginBat)) { Stop-At 0 "-BuildPlugin but the plugin build script is missing: $pluginBat" }
