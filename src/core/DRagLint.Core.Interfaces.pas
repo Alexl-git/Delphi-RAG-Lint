@@ -2882,9 +2882,9 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function PurgeLocals: Int64;
-    /// <summary>v14 (D5): every class/interface/record symbol (id, file_id, kind,
-    /// name populated). Bulk read that backs TCallResolver's name-candidate map
-    /// for receiver typing -- the same candidate set ResolveAncestry builds
+    /// <summary>v14 (D5): every class/interface/record/type/enum/classref symbol (id, file_id,
+    /// parent_id, kind, name populated; parent_id 0 = no parent). Bulk read that backs
+    /// TCallResolver's name-candidate map for receiver typing -- the same candidate set ResolveAncestry builds
     /// inline, exposed so the resolver can prepare it once.</summary>
     /// <returns><!-- drag-lint:auto type -->TArray&lt;TSymbol&gt;</returns>
     /// <remarks>

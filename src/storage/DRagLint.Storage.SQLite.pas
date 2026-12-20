@@ -302,6 +302,7 @@ type
       FRawStmts              : TObject      ; { 1.70 LIBSPEED: TRawStmtCache -- the hot point readers' statements, stepped without a TDataSet (RawSymbolRows) }
       FPassMemoDepth         : Integer      ; { 1.65 X13: > 0 while ResolveCallTargets runs -- see BeginPassReadMemo }
       FPassSymRows           : TDictionary<Int64, TSymbol>; { 1.65 X13: GetSymbolById rows read a FILE at a time during the pass }
+      FPassSymSingles        : TDictionary<Int64, Integer>; { 1.71 LOOKUPSPEED: file id -> rows of it read singly since the memo last started }
       FPassHelpers           : TDictionary<Int64, TArray<THelperEdge>>; { 1.65 X13: FindHelpersOfTypeSymbol answers during the pass }
       FQSymFileBlock         : TFDQuery     ; { 1.65 X13: every symbols row of the file that holds :id, prepared on first use }
       FQFileFacts            : array[0..13] of TFDQuery; { 149 EX2: 3 deletes + 3 inserts (150 PP: + pp_directives delete / insert; 151 ST: + dfm_properties, comment_facts; 1.52 BK-EXTRA: + attributes), prepared on first use (FF_* in PutFileFacts) }  // dl:ok referenced-never-set@592a -- FP: the array ELEMENTS are assigned in PutFileFacts.Prepared (FQFileFacts[AIdx]:= Result)
@@ -11008,6 +11009,7 @@ begin
   FQInsSymbolDoc.Free;
   FQSymFileBlock.Free;
   FPassSymRows.Free;
+  FPassSymSingles.Free;
   FPassHelpers.Free;
   FQGetSymbolFacts.Free;
   FQFindByDocTag.Free;
@@ -17239,11 +17241,13 @@ begin
       'classref' joined 1.63 (FOLD-PROBE): `TXClass = class of TX` is a type name, so a
       type_use of it binds and a `C: TXClass` receiver types to it; its ordinal-0
       type_ancestors row (TX) carries the climb to TX's constructors and class methods. }
-    Q.SQL.Text  := 'SELECT id, file_id, kind, name FROM symbols ' +
+    { parent_id joined 1.71 (LOOKUPSPEED): TCallResolver.LookupTypeName finds the types of one scope by it. }
+    Q.SQL.Text  := 'SELECT id, file_id, parent_id, kind, name FROM symbols ' +
                    'WHERE kind IN (''class'',''interface'',''record'',''type'',''enum'',''classref'')';
     Q.Open;
     var LIdField := Q.FieldByName('id'     );
     var LFile_idField := Q.FieldByName('file_id');
+    var LParentField := Q.FieldByName('parent_id');
     var LKindField := Q.FieldByName('kind');
     var LNameField := Q.FieldByName('name'   );
     while not Q.Eof do
@@ -17251,6 +17255,7 @@ begin
       S:= Default(TSymbol);
       S.Id    := LIdField.AsLargeInt;
       S.FileId:= LFile_idField.AsLargeInt;
+      if not LParentField.IsNull then S.ParentId:= LParentField.AsLargeInt;
       S.Kind  := TSymbolKind.FromText(LKindField.AsString);
       S.Name  := LNameField.AsString;
       List.Add(S);
@@ -21314,7 +21319,8 @@ end;
   ref binds to (the resolver memoizes per id, so the cost is one FireDAC open per DISTINCT
   id): 35k bare value reads on a 1,226-file corpus, ~10 s of one fresh index -- almost all of
   them locals and parameters of the file being resolved. During the pass a miss reads the
-  WHOLE file that holds the id in one statement and answers its other rows from memory.
+  WHOLE file that holds the id (after PASS_SYM_SINGLES_MAX single rows of it, 1.71) in one
+  statement and answers its other rows from memory.
   Sound because nothing the pass runs writes the symbols or type_helpers tables (both are
   final before the calls stage; the pass writes refs, edges and derived rows only); the
   rows come from the same SELECT * and the same mapper, so each answer is the row the
@@ -21322,12 +21328,14 @@ end;
   End frees it. Bounded: above PASS_SYM_ROWS_MAX rows the row memo starts again. }
 const
   PASS_SYM_ROWS_MAX = 200000;
+  PASS_SYM_SINGLES_MAX = 16; { single-row reads per file before its whole block is read }
 
 procedure TSQLiteSymbolStore.BeginPassReadMemo;
 begin
   Inc(FPassMemoDepth);
   if FPassMemoDepth > 1 then Exit;
   FPassSymRows:= TDictionary<Int64, TSymbol>.Create;
+  FPassSymSingles:= TDictionary<Int64, Integer>.Create;
   FPassHelpers:= TDictionary<Int64, TArray<THelperEdge>>.Create;
 end;
 
@@ -21337,6 +21345,7 @@ begin
   Dec(FPassMemoDepth);
   if FPassMemoDepth > 0 then Exit;
   FreeAndNil(FPassSymRows);
+  FreeAndNil(FPassSymSingles);
   FreeAndNil(FPassHelpers);
 end;
 
@@ -21347,9 +21356,29 @@ var
   S: TSymbol;
 begin
   if FPassSymRows.TryGetValue(AId, ASymbol) then Exit(True);
-  if FPassSymRows.Count >= PASS_SYM_ROWS_MAX then FPassSymRows.Clear;
+  if FPassSymRows.Count >= PASS_SYM_ROWS_MAX then
+  begin
+    FPassSymRows.Clear;
+    FPassSymSingles.Clear;
+  end;
   var Beside: TList<TSymbol>:= TList<TSymbol>.Create;
   try
+    { 1.71 LOOKUPSPEED: the first rows of a file are read one by one, its block only once the pass keeps asking. A
+      type looked up for a mention in another file is one row of a file of thousands; a block for each such row
+      filled the memo, cleared it, and the same files were read again. }
+    if RawSymbolRows(SQL_SYMBOL_BY_ID, '', AId, False, Beside) and (Beside.Count > 0) then
+    begin
+      ASymbol:= Beside[0];
+      var Singles: Integer:= 0;
+      FPassSymSingles.TryGetValue(ASymbol.FileId, Singles);
+      FPassSymSingles.AddOrSetValue(ASymbol.FileId, Singles + 1);
+      if Singles < PASS_SYM_SINGLES_MAX then
+      begin
+        FPassSymRows.Add(AId, ASymbol);
+        Exit(True);
+      end;
+    end;
+    Beside.Clear;
     if RawSymbolRows(SQL_SYMBOLS_BESIDE, '', AId, False, Beside) then
     begin
       for var I: Integer:= 0 to Beside.Count - 1 do FPassSymRows.AddOrSetValue(Beside.List[I].Id, Beside.List[I]);
