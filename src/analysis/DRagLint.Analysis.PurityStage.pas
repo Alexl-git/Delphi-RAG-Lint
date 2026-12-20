@@ -2345,6 +2345,11 @@ begin
   FStats:= Default(TPurityStats);
   Sw:= TStopwatch.StartNew;
   BeatStep('purity load');
+  { 2.1 FACTSPEED: the scope, the contexts and the scan ask for the ancestors of every class of the index (one query per
+    hop each, 13 s of a one-file library update); one copy of type_ancestors serves them. No type_ancestors
+    row is written before WriteVerdicts. }
+  FStore.BeginAncestorBulk;
+  try
   Load;
   var SwScope: TStopwatch:= TStopwatch.StartNew;
   DetermineScope;
@@ -2361,6 +2366,9 @@ begin
   FixPoint;
   CanonicalWitnesses;
   TFix:= SecondsOf(Sw);
+  finally
+    FStore.EndAncestorBulk;
+  end;
   Sw:= TStopwatch.StartNew;
   BeatStep('purity write', Length(FRoutines));
   WriteVerdicts;

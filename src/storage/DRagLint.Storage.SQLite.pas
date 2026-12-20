@@ -412,6 +412,8 @@ type
         call edge. The clear is DEFENSIVE: the sequence is reachable in code and
         was not reproduced as an observed wrong answer. }
       FLateAncCache: TDictionary<string, TSymbol>;
+      FAncRows               : TDictionary<Int64, TArray<TTypeAncestor>>; { 2.1 FACTSPEED: BeginAncestorBulk's copy of type_ancestors, symbol id -> direct rows by ordinal; nil = off }
+      FAncBulkDepth          : Integer      ;
       // Task 3c: ancestry-derived GUI-framework anchor (see
       // FrameworkAnchorForFile). Pure derivations of what is already in the
       // index -- no writes, so --no-write-back is unaffected.
@@ -6245,6 +6247,10 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetTransitiveAncestors(ASymbolId: Int64): TArray<TTypeAncestor>;
+      /// <summary>Implements ISymbolStore.BeginAncestorBulk.</summary>
+      procedure BeginAncestorBulk;
+      /// <summary>Implements ISymbolStore.EndAncestorBulk.</summary>
+      procedure EndAncestorBulk;
       /// <param name="AClassName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AAncestorName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
@@ -11230,6 +11236,7 @@ begin
   FScopeTypeUsers.Free;
   FScopeReshaped.Free;
   FLateAncCache.Free;
+  FAncRows.Free;
   FQInsertFile.Free;
   FQUpsertFile.Free;
   FQFileStamp.Free;
@@ -28471,6 +28478,64 @@ begin
   ResetResolveScope;
 end; // procedure
 
+{ The rows one GetTransitiveAncestors hop reads, exactly as that loop maps them (resolved / unresolved, no
+  ResolvedName), for every symbol at once. }
+procedure TSQLiteSymbolStore.BeginAncestorBulk;
+var
+  Q      : TFDQuery;
+  Grouped: TObjectDictionary<Int64, TList<TTypeAncestor>>;
+  L      : TList<TTypeAncestor>;
+begin
+  Inc(FAncBulkDepth);
+  if FAncRows <> nil then Exit;
+  Grouped:= TObjectDictionary<Int64, TList<TTypeAncestor>>.Create([doOwnsValues]);
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text  := 'SELECT symbol_id, ordinal, ancestor_name, ancestor_kind, ancestor_symbol_id, ancestor_file_id, ' +
+                   'ancestor_type_args FROM type_ancestors ORDER BY symbol_id, ordinal';
+    Q.Open;
+    var FSid : TField:= Q.FieldByName('symbol_id');
+    var FOrd : TField:= Q.FieldByName('ordinal');
+    var FName: TField:= Q.FieldByName('ancestor_name');
+    var FKind: TField:= Q.FieldByName('ancestor_kind');
+    var FAid : TField:= Q.FieldByName('ancestor_symbol_id');
+    var FAfid: TField:= Q.FieldByName('ancestor_file_id');
+    var FArgs: TField:= Q.FindField('ancestor_type_args');
+    while not Q.Eof do
+    begin
+      var A: TTypeAncestor;
+      A.Ordinal     := FOrd.AsInteger;
+      A.Name        := FName.AsString;
+      A.Kind        := FKind.AsString;
+      A.TypeArgs    := if FArgs <> nil then FArgs.AsString else '';
+      A.ResolvedName:= '';
+      A.Resolved    := not FAid.IsNull;
+      A.SymbolId    := if A.Resolved then FAid.AsLargeInt else 0;
+      A.FileId      := if A.Resolved then FAfid.AsLargeInt else 0;
+      var Sid: Int64:= FSid.AsLargeInt;
+      if not Grouped.TryGetValue(Sid, L) then
+      begin
+        L:= TList<TTypeAncestor>.Create;
+        Grouped.Add(Sid, L);
+      end;
+      L.Add(A);
+      Q.Next;
+    end;
+    FAncRows:= TDictionary<Int64, TArray<TTypeAncestor>>.Create(Grouped.Count);
+    for var P in Grouped do FAncRows.Add(P.Key, P.Value.ToArray);
+  finally
+    Q.Free;
+    Grouped.Free;
+  end;
+end;
+
+procedure TSQLiteSymbolStore.EndAncestorBulk;
+begin
+  if FAncBulkDepth > 0 then Dec(FAncBulkDepth);
+  if FAncBulkDepth = 0 then FreeAndNil(FAncRows);
+end;
+
 function TSQLiteSymbolStore.GetTransitiveAncestors(ASymbolId: Int64): TArray<TTypeAncestor>;
 { BFS over type_ancestors. Resolved edges are expanded (recurse into the
   ancestor's own edges). An edge the INDEX left unresolved is no longer an
@@ -28509,6 +28574,12 @@ begin
       var Cur:= Queue.Dequeue;
       var Direct: TArray<TTypeAncestor>;
       SetLength(Direct, 0);
+      if FAncRows <> nil then { 2.1 FACTSPEED: BeginAncestorBulk's copy -- the same rows the query below reads }
+      begin
+        if not FAncRows.TryGetValue(Cur, Direct) then Direct:= nil;
+      end
+      else
+      begin
       Q.ParamByName('sid').AsLargeInt:= Cur;
       Q.Open;
       while not Q.Eof do
@@ -28539,6 +28610,7 @@ begin
         Q.Next;
       end;
       Q.Close;
+      end;
       for var LItem in Direct do
       begin
         var A  : TTypeAncestor:= LItem;

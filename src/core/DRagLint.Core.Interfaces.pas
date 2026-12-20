@@ -1790,6 +1790,15 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function GetTransitiveAncestors(ASymbolId: Int64): TArray<TTypeAncestor>;
+    /// <summary>2.1 FACTSPEED: until the matching EndAncestorBulk, GetTransitiveAncestors reads the direct ancestor
+    /// rows of every symbol from one in-memory copy of type_ancestors, loaded here, instead of one query per hop.
+    /// The walk and its answers are unchanged.</summary>
+    /// <remarks>For a phase that asks for the ancestors of very many types and writes no type_ancestors row
+    /// meanwhile (a write is not seen until EndAncestorBulk). Calls nest; the copy goes with the outermost End.
+    /// Owning writer thread only.</remarks>
+    procedure BeginAncestorBulk;
+    /// <summary>Ends the BeginAncestorBulk it matches; the outermost one drops the copy.</summary>
+    procedure EndAncestorBulk;
     /// <summary>True when class/interface AClassName (resolved in-scope of
     /// AFileId) has AAncestorName anywhere in its transitive ancestor closure.</summary>
     /// <param name="AClassName"><!-- drag-lint:auto type -->const string</param>

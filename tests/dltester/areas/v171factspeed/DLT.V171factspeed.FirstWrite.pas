@@ -65,6 +65,9 @@ type
     /// <summary>U1 (2.1): a rewrite of a file that has rows: a row whose routine keeps its id is updated in place, a row
     /// that moves to another routine gets that routine's id, a new row is added -- the stored rows are the new ones.</summary>
     [Test] procedure U1_RewriteMovesRowsBetweenRoutines;
+    /// <summary>A1 (2.1): GetTransitiveAncestors answers the same inside BeginAncestorBulk / EndAncestorBulk as outside:
+    /// a resolved chain, an unresolved leaf, and a class with no ancestor.</summary>
+    [Test] procedure A1_AncestorBulkSameAnswer;
     /// <summary>D1: the bindings are read once: they outlive the form file's deletion.</summary>
     [Test] procedure D1_FormFileReadOnce;
     /// <summary>D2: "no form file" is remembered too, and another source file is asked afresh.</summary>
@@ -448,6 +451,56 @@ begin
   Write([0, 1, 1], [LINE_B, LINE_A, LINE_B]);
   Assert.AreEqual('0:P0:20|1:P1:10|2:P1:20', Rows('loop_facts', 'start_line'), 'loop_facts after the rewrite');
   Assert.AreEqual('0:P0:20|1:P1:10|2:P1:20', Rows('alias_events', 'line'), 'alias_events after the rewrite');
+end;
+
+procedure TDLV171FactSpeedTest.A1_AncestorBulkSameAnswer;
+
+  function Text(const pAncs: TArray<TTypeAncestor>): string;
+  begin
+    Result:= '';
+    for var A: TTypeAncestor in pAncs do
+      Result:= Result + Format('%s/%s/%s/%d|', [A.Name, A.Kind, BoolToStr(A.Resolved, True), Ord(A.SymbolId > 0)]);  // dl:ok concat-in-loop -- REVIEWED 2026-12-20 FACTSPEED2: three ancestors at most
+  end;
+
+var
+  Ids: array[0..2] of Int64;
+  Tok: TFileTxToken;
+begin
+  Tok:= FStore.OpenFileTx('v171a1.pas', 0, 'sha', 'delphi13');
+  try
+    for var I: Integer:= 0 to 2 do
+    begin
+      var S: TSymbol:= Default(TSymbol);
+      S.Kind         := skClass;
+      S.Name         := 'TA' + IntToStr(I);
+      S.QualifiedName:= 'v171a1.TA' + IntToStr(I);
+      S.ParentId     := -1;
+      S.StartLine    := I + 1;
+      S.EndLine      := I + 1;
+      S.StartCol     := 1;
+      Ids[I]:= FStore.UpsertSymbol(Tok, S);
+    end;
+    FStore.CommitFileTx(Tok);
+  except
+    FStore.RollbackFileTx(Tok);
+    raise;
+  end;
+  { TA2 -> TA1 -> TA0 resolved, TA0 -> TObjectGone unresolved }
+  FObj.GetConnection.ExecSQL('INSERT INTO type_ancestors(symbol_id, ordinal, ancestor_name, ancestor_kind, ancestor_symbol_id, ancestor_file_id) ' +
+    'SELECT ?, 0, ''TA1'', ''class'', ?, file_id FROM symbols WHERE id = ?', [Ids[2], Ids[1], Ids[1]]);
+  FObj.GetConnection.ExecSQL('INSERT INTO type_ancestors(symbol_id, ordinal, ancestor_name, ancestor_kind, ancestor_symbol_id, ancestor_file_id) ' +
+    'SELECT ?, 0, ''TA0'', ''class'', ?, file_id FROM symbols WHERE id = ?', [Ids[1], Ids[0], Ids[0]]);
+  FObj.GetConnection.ExecSQL('INSERT INTO type_ancestors(symbol_id, ordinal, ancestor_name, ancestor_kind) VALUES (?, 0, ''TObjectGone'', ''class'')', [Ids[0]]);
+  var Outside: string:= Text(FStore.GetTransitiveAncestors(Ids[2])) + '#' + Text(FStore.GetTransitiveAncestors(Ids[0]));
+  Assert.AreEqual('TA1/class/True/1|TA0/class/True/1|TObjectGone/class/False/0|#TObjectGone/class/False/0|', Outside,
+    'positive control: the walk itself');
+  FStore.BeginAncestorBulk;
+  try
+    Assert.AreEqual(Outside, Text(FStore.GetTransitiveAncestors(Ids[2])) + '#' + Text(FStore.GetTransitiveAncestors(Ids[0])), 'inside the bulk');
+    Assert.AreEqual('', Text(FStore.GetTransitiveAncestors(High(Int64))), 'a symbol without rows');
+  finally
+    FStore.EndAncestorBulk;
+  end;
 end;
 
 procedure TDLV171FactSpeedTest.D1_FormFileReadOnce;
