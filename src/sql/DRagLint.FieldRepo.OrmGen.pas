@@ -1603,7 +1603,9 @@ function RefuseTypeless(pRepo: TFDConnection; const pTable, pUnitFile: string; p
 /// <param name="pSkipped">Receives one '&lt;file&gt;: WARNING, &lt;names&gt; declared outside the DB-RAD regions ...' line per existing
 /// unit that holds such a type (a warning, not a refusal: the pair is still planned); nil = the warning is dropped. Also receives
 /// the REFUSED line of a table with an untyped column.</param>
-/// <returns>Two entries per table (interface, implementation); none for a table with an untyped column.</returns>
+/// <returns>Two entries per table (interface, implementation); none for a table with an untyped column. Then uMicStreamFields
+/// when needed, and -- when any table was planned -- the design-time pair uMicOrmRegister.PAS and dclMicOrm.dpk (v170
+/// REGSPLIT, see remarks).</returns>
 /// <exception cref="EOrmGenError">A named table is not in the repository; or pSkipped is nil and a table has an untyped column.</exception>
 /// <remarks>
 /// <para>Hand-written types outside the regions (v161 ORMGEN4.2, ORM3 iFOLDERS TLotStatusCode): gen-orm writes a
@@ -1615,6 +1617,12 @@ function RefuseTypeless(pRepo: TFDConnection; const pTable, pUnitFile: string; p
 /// summary. Not carried over: copying hand-written text into a fresh unit would make gen-orm a second, partial update-orm
 /// (which text, which section, which order) for the one case update-orm already handles byte for byte. A hand-written type the generated code does not name is no reason
 /// to refuse (the fresh unit compiles without it); a name the generated code declares itself is not hand-written.</para>
+/// <para>Design time (v170 REGSPLIT, owner ruling 2026-12-06, ORMGEN8): the ORM units are runtime units, linked statically into
+/// CLIENT and SERVER, and declare no Register. uMicOrmRegister.PAS holds the one Register: RegisterComponents('Micronite', ...)
+/// over every Tmc&lt;T&gt; of pCodeDir once the plan is applied (the folder's units and this run's), as few lines as
+/// line-too-long allows, each carrying the generator's component-palette-icon review. A unit that still declares its own
+/// Register (generated before 1.70) is not registered again. dclMicOrm.dpk is design-only, requires the RTL / VCL / FireDAC packages the IDE loads, and contains
+/// uMicOrmRegister and every i / u pair (no runtime ORM package exists to require). Both are rewritten on every run.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.OrmGen.CheckedTables, DRagLint.FieldRepo.OrmGen.GenerateStreamFieldsUnit, DRagLint.FieldRepo.OrmGen.HandDeclsNamedByNew, DRagLint.FieldRepo.OrmGen.OrmPlanFile, DRagLint.FieldRepo.OrmGen.RefuseTypeless, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject, pResolver, System.Classes.TStringList.Clear, System.Classes.TStringList.Create/0 (+7 more)</para>
@@ -2701,7 +2709,7 @@ begin
   end; // try
 end; // procedure
 
-procedure TOrmGenerator.GenerateNewTableObject(const TableName0: string; InterfaceObject, PasObject: TStringList);  // dl:ok method-too-long@8abd -- REVIEWED 2026-11-17 v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22); REVIEWED 2026-11-23 v154 GENFIX-3: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; grew by the Assign overload lines; REVIEWED 2026-12-02 v165 ORMT-A1: re-hashed, grew by the DB-RAD 16 / 17 enumeration regions (294 lines); REVIEWED 2026-12-07 v167 L2C T-12: re-hashed, the bodies now follow the class declaration (method-order) and the region-only sections get their marker (310 lines)
+procedure TOrmGenerator.GenerateNewTableObject(const TableName0: string; InterfaceObject, PasObject: TStringList);  // dl:ok method-too-long@4273 -- REVIEWED 2026-11-17 v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22); REVIEWED 2026-11-23 v154 GENFIX-3: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; grew by the Assign overload lines; REVIEWED 2026-12-02 v165 ORMT-A1: re-hashed, grew by the DB-RAD 16 / 17 enumeration regions (294 lines); REVIEWED 2026-12-07 v167 L2C T-12: re-hashed, the bodies now follow the class declaration (method-order) and the region-only sections get their marker (310 lines); REVIEWED 2026-12-18 v170 REGSPLIT: re-hashed, Register moved to uMicOrmRegister (304 lines)
 var
   IntfGUID    : TGUID;
   TableId   : string;
@@ -2823,8 +2831,7 @@ begin
     GenerateInterfaceFooter(InterfaceObject);
     PasObject.Add('  end;		               ');
     PasObject.Add('									       '       );
-    PasObject.Add('procedure Register;     ');
-    PasObject.Add('									       '        );
+    { v170 REGSPLIT (owner 2026-12-06, ORMGEN8): a runtime unit carries no Register; uMicOrmRegister (PlanGenOrm) registers it }
     PasObject.Add('implementation		       ' );
     PasObject.Add('									       '        );
     Units.Clear;
@@ -2832,12 +2839,6 @@ begin
       Units.Add('System.SysUtils');
     if not HasVarType(FFieldList, 'TBytes') then { TBytes put it into the interface list }
       AddUsesClause(PasObject, Units);
-    PasObject.Add('                         ');
-    PasObject.Add('procedure Register;     ' );
-    PasObject.Add('begin						       '       );
-    PasObject.Add(GenReviewed(Format('		RegisterComponents(''Micronite'', [Tmc%s]);', [TableId]), 'component-palette-icon',
-      'the palette icon (.dcr) belongs to the package that registers the component, not to the generated unit'));
-    PasObject.Add('end;							       ');
     PasObject.Add('									       '  );
 
     PasObject.Add('                                                                                                                  ');
@@ -6053,6 +6054,216 @@ begin
   pOut.Add('end.');
 end;
 
+const
+  { v170 REGSPLIT (owner 2026-12-06, ORMGEN8): the one design-time registration unit, the design-only package that
+    contains it, and the Tool Palette page TableTools registered on }
+  ORM_REGISTER_UNIT = 'uMicOrmRegister';
+  ORM_DESIGN_PACKAGE = 'dclMicOrm';
+  ORM_PACKAGE_EXT = '.dpk';
+  ORM_PALETTE_PAGE = 'Micronite';
+  { line-too-long reports a line above 1020 characters: a RegisterComponents line with its marker stays below it }
+  ORM_REGISTER_LINE_MAX = 1000;
+
+type
+  { v170 REGSPLIT: one ORM unit of the code folder as the design-time pair sees it }
+  TOrmDesignUnit = record
+    Ident: string;           { the spelling of Tmc<Ident> in the unit }
+    UnitFile: string;        { u<Ident>.PAS as the folder / the plan spells it }
+    IntfFile: string;        { i<Ident>.PAS, '' when the folder holds none }
+    SelfRegisters: Boolean;  { the unit still declares its own Register (generated before 1.70) }
+  end;
+
+{ v170 REGSPLIT: the ORM units pCodeDir holds once pPlan is applied, sorted by file name: every u<X>.PAS that declares
+  Tmc<X> as a class, read from the plan where the plan writes it, else from the disk }
+function OrmDesignUnits(const pCodeDir: string; pPlan: TList<TOrmFileChange>): TArray<TOrmDesignUnit>;
+var
+  Names, Texts: TDictionary<string, string>;
+  Keys: TArray<string>;
+  M: TMatch;
+  U: TOrmDesignUnit;
+begin
+  Result:= nil;
+  Names:= TDictionary<string, string>.Create;
+  Texts:= TDictionary<string, string>.Create;
+  try
+    if TDirectory.Exists(pCodeDir) then
+      for var F: string in TDirectory.GetFiles(pCodeDir, '*' + ORM_FILE_EXT) do
+      begin
+        Names.AddOrSetValue(UpperCase(TPath.GetFileName(F)), TPath.GetFileName(F));
+        Texts.AddOrSetValue(UpperCase(TPath.GetFileName(F)), ReadUnitText(F));
+      end;
+    for var C: TOrmFileChange in pPlan do
+    begin
+      if not Names.ContainsKey(UpperCase(TPath.GetFileName(C.FileName))) then
+        Names.Add(UpperCase(TPath.GetFileName(C.FileName)), TPath.GetFileName(C.FileName));
+      Texts.AddOrSetValue(UpperCase(TPath.GetFileName(C.FileName)), C.NewText);
+    end;
+    Keys:= Texts.Keys.ToArray;
+    TArray.Sort<string>(Keys);
+    for var K: string in Keys do
+    begin
+      if not K.StartsWith(UpperCase(ORM_PAS_PREFIX)) then
+        Continue;
+      U.Ident:= Copy(TPath.GetFileNameWithoutExtension(K), Length(ORM_PAS_PREFIX) + 1, MaxInt);
+      M:= TRegEx.Match(Texts[K], '(?im)^\s*Tmc(' + TRegEx.Escape(U.Ident) + ')\s*=\s*class\b');
+      if not M.Success then
+        Continue;
+      U.Ident:= M.Groups[1].Value;
+      U.UnitFile:= Names[K];
+      U.IntfFile:= if Names.ContainsKey(UpperCase(ORM_INTF_PREFIX) + U.Ident.ToUpper + ORM_FILE_EXT) then
+        Names[UpperCase(ORM_INTF_PREFIX) + U.Ident.ToUpper + ORM_FILE_EXT] else '';
+      U.SelfRegisters:= TRegEx.IsMatch(Texts[K], '(?im)^\s*procedure\s+Register\s*;');
+      Result:= Result + [U];
+    end;
+  finally
+    Texts.Free;
+    Names.Free;
+  end;
+end;
+
+{ v170 REGSPLIT: pLine with the generator's one component-palette-icon review }
+function PaletteReviewed(const pLine: string): string;
+begin
+  Result:= GenReviewed(pLine, 'component-palette-icon', 'the palette icon (.dcr) belongs to the design-time package ' +
+    ORM_DESIGN_PACKAGE + ', not to a generated unit');
+end;
+
+{ v170 REGSPLIT: the RegisterComponents calls of pClasses, as few lines as line-too-long allows, each reviewed once }
+procedure AddRegisterLines(pOut: TStrings; const pClasses: TArray<string>);
+const
+  CALL_HEAD = '  RegisterComponents(''' + ORM_PALETTE_PAGE + ''', [';
+  CALL_TAIL = ']);';
+  SEP = ', ';
+var
+  Chunk: TList<string>;
+  Budget, Used: Integer;
+begin
+  Budget:= ORM_REGISTER_LINE_MAX - (Length(PaletteReviewed('x')) - 1) - Length(CALL_HEAD) - Length(CALL_TAIL);
+  Used:= 0;
+  Chunk:= TList<string>.Create;
+  try
+    for var C: string in pClasses do
+    begin
+      if (Chunk.Count > 0) and (Used + Length(SEP) + Length(C) > Budget) then
+      begin
+        pOut.Add(PaletteReviewed(CALL_HEAD + string.Join(SEP, Chunk.ToArray) + CALL_TAIL));
+        Chunk.Clear;
+        Used:= 0;
+      end;
+      Used:= if Chunk.Count = 0 then Length(C) else Used + Length(SEP) + Length(C);
+      Chunk.Add(C);
+    end;
+    if Chunk.Count > 0 then
+      pOut.Add(PaletteReviewed(CALL_HEAD + string.Join(SEP, Chunk.ToArray) + CALL_TAIL));
+  finally
+    Chunk.Free;
+  end;
+end;
+
+{ v170 REGSPLIT: uMicOrmRegister -- Register puts every Tmc<T> of pUnits on the palette, except a unit that still
+  registers itself (the package contains it, so the IDE calls its own Register; a second registration would raise) }
+procedure GenerateRegisterUnit(const pUnits: TArray<TOrmDesignUnit>; pOut: TStrings);
+var
+  RegClasses, Units: TArray<string>;
+begin
+  RegClasses:= nil;
+  Units:= nil;
+  for var U: TOrmDesignUnit in pUnits do
+    if not U.SelfRegisters then
+    begin
+      RegClasses:= RegClasses + ['Tmc' + U.Ident];
+      Units:= Units + [TPath.GetFileNameWithoutExtension(U.UnitFile)];
+    end;
+  pOut.Add('unit ' + ORM_REGISTER_UNIT + ';');
+  pOut.Add('');
+  pOut.Add('{ Generated by the drag-lint ORM generator (repo gen-orm) and rewritten on every run: do not edit.');
+  pOut.Add('  The one design-time unit with a Register procedure (owner ruling 2026-12-06): the ORM units are runtime units,');
+  pOut.Add('  linked statically into CLIENT and SERVER, and register nothing. Only the design-time package ' + ORM_DESIGN_PACKAGE +
+    ORM_PACKAGE_EXT + ' lists it. }');
+  pOut.Add('');
+  pOut.Add('interface');
+  pOut.Add('');
+  pOut.Add('/// <summary>Puts every generated ORM component of the folder on the ' + ORM_PALETTE_PAGE + ' page of the Tool Palette.</summary>');
+  pOut.Add('/// <remarks>Called by the IDE when it loads the design-time package ' + ORM_DESIGN_PACKAGE + '; CLIENT and SERVER never call it.</remarks>');
+  pOut.Add('procedure Register;');
+  pOut.Add('');
+  pOut.Add('implementation');
+  pOut.Add('');
+  if Units <> nil then
+  begin
+    pOut.Add('uses');
+    pOut.Add('  System.Classes,');
+    for var I: Integer:= 0 to High(Units) do
+      pOut.Add('  ' + Units[I] + (if I = High(Units) then ';' else ','));
+    pOut.Add('');
+  end;
+  pOut.Add('procedure Register;');
+  pOut.Add('begin');
+  AddRegisterLines(pOut, RegClasses);
+  pOut.Add('end;');
+  pOut.Add('');
+  pOut.Add('end.');
+end;
+
+{ v170 REGSPLIT: dclMicOrm.dpk -- design-only; contains the registration unit and every ORM unit pair. There is no
+  runtime ORM package to require (CLIENT / SERVER link the units statically), so the package holds the units itself }
+procedure GenerateDesignPackage(const pUnits: TArray<TOrmDesignUnit>; pOut: TStrings);
+var
+  Entries: TArray<string>;
+begin
+  Entries:= [ORM_REGISTER_UNIT + ' in ''' + ORM_REGISTER_UNIT + ORM_FILE_EXT + ''''];
+  for var U: TOrmDesignUnit in pUnits do
+  begin
+    if U.IntfFile <> '' then
+      Entries:= Entries + [TPath.GetFileNameWithoutExtension(U.IntfFile) + ' in ''' + U.IntfFile + ''''];
+    Entries:= Entries + [TPath.GetFileNameWithoutExtension(U.UnitFile) + ' in ''' + U.UnitFile + ''''];
+  end;
+  pOut.Add('package ' + ORM_DESIGN_PACKAGE + ';');
+  pOut.Add('');
+  pOut.Add('{ Generated by the drag-lint ORM generator (repo gen-orm) and rewritten on every run: do not edit.');
+  pOut.Add('  Design time only (owner ruling 2026-12-06): the Tool Palette and a compile check of the ORM units. CLIENT and');
+  pOut.Add('  SERVER link the units statically, so no runtime ORM package exists to require: the package contains them. }');
+  pOut.Add('');
+  pOut.Add('{$DESCRIPTION ''' + ORM_PALETTE_PAGE + ' ORM components (design time)''}');
+  pOut.Add('{$DESIGNONLY}');
+  pOut.Add('{$IMPLICITBUILD ON}');
+  pOut.Add('');
+  pOut.Add('requires');
+  { the IDE loads these packages itself: a unit of theirs implicitly imported here would collide at load (W1033) }
+  pOut.Add('  rtl,');
+  pOut.Add('  vcl,');
+  pOut.Add('  dbrtl,');
+  pOut.Add('  FireDACCommon,');
+  pOut.Add('  FireDACCommonDriver,');
+  pOut.Add('  FireDAC;');
+  pOut.Add('');
+  pOut.Add('contains');
+  for var I: Integer:= 0 to High(Entries) do
+    pOut.Add('  ' + Entries[I] + (if I = High(Entries) then ';' else ','));
+  pOut.Add('');
+  pOut.Add('end.');
+end;
+
+{ v170 REGSPLIT: plans uMicOrmRegister.PAS and dclMicOrm.dpk into pCodeDir over the ORM units the folder holds once
+  pPlan is applied (a gen-orm run over one table keeps the others registered) }
+procedure PlanDesignTimePair(const pCodeDir: string; pPlan: TList<TOrmFileChange>);
+var
+  Units: TArray<TOrmDesignUnit>;
+  Text: TStringList;
+begin
+  Units:= OrmDesignUnits(pCodeDir, pPlan);
+  Text:= TStringList.Create;
+  try
+    GenerateRegisterUnit(Units, Text);
+    pPlan.Add(OrmPlanFile(TPath.Combine(pCodeDir, ORM_REGISTER_UNIT + ORM_FILE_EXT), Text));
+    Text.Clear;
+    GenerateDesignPackage(Units, Text);
+    pPlan.Add(OrmPlanFile(TPath.Combine(pCodeDir, ORM_DESIGN_PACKAGE + ORM_PACKAGE_EXT), Text));
+  finally
+    Text.Free;
+  end;
+end;
+
 function PlanGenOrm(pRepo: TFDConnection; const pCodeDir: string; const pTables: TArray<string>;
   const pGuidProvider: TFunc<TGUID>; const pResolver: TOrmUnitResolver; pSkipped: TStrings): TArray<TOrmFileChange>;
 var
@@ -6104,6 +6315,9 @@ begin
       GenerateStreamFieldsUnit(Pas);
       L.Add(OrmPlanFile(TPath.Combine(pCodeDir, ORM_STREAM_UNIT + ORM_FILE_EXT), Pas));
     end;
+    { v170 REGSPLIT (owner 2026-12-06, ORMGEN8): the units register nothing; one design-time unit + package do }
+    if L.Count > 0 then
+      PlanDesignTimePair(pCodeDir, L);
     Result:= L.ToArray;
   finally
     Pas.Free;

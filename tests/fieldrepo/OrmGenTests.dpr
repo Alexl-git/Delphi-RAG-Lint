@@ -690,9 +690,9 @@ begin
     LBody := TRegEx.Match(LText, '(?s)function TmcFLAT\.Reader\(.*?\nend;').Value;
     Check('FS2 Reader holds no `and`: one StreamIn per column', (LBody <> '') and not TRegEx.IsMatch(LBody, '\band\b') and
       LBody.Contains('  StreamIn(Result, AStream, fC1);'), LBody);
-    Check('FS3 gen-orm plans the helper unit once, after the table units', (Length(LPlan) = 3) and
+    Check('FS3 gen-orm plans the helper unit once, after the table units (v170 REGSPLIT: the design-time pair follows)', (Length(LPlan) = 5) and
       LPlan[2].FileName.EndsWith('uMicStreamFields.PAS', True), KindsOf(LPlan));
-    LBody := if Length(LPlan) = 3 then LPlan[2].NewText else '';
+    LBody := if Length(LPlan) = 5 then LPlan[2].NewText else '';
     Check('FS4 each helper is the old line: no call once pOk is False, else pOk:= the call',
       LBody.Contains('procedure StreamOut(var pOk: Boolean; pStream: TABZMemoryStream; const pValue: string);'#13#10 +
         'begin'#13#10'  if pOk then'#13#10'    pOk:= pStream.WriteB(pValue);'#13#10'end;') and
@@ -701,7 +701,7 @@ begin
     Check('FS5 the data unit names uMicStreamFields in its uses', TRegEx.IsMatch(LText, '(?s)unit uFLAT;.*?uMicStreamFields.*?implementation'));
     ApplyOrmChanges(LPlan, True);
     LPlan := PlanGenOrm(LConn, TPath.Combine(GDir, 'FLAT'), ['FLAT'], FixedGuid);
-    Check('FS6 an existing helper unit is kept, not planned again', Length(LPlan) = 2, KindsOf(LPlan));
+    Check('FS6 an existing helper unit is kept, not planned again (the two units + the design-time pair)', Length(LPlan) = 4, KindsOf(LPlan));
   finally
     LConn.Free;
   end;
@@ -722,12 +722,12 @@ begin
       TDirectory.Delete(vText, True);
   { gen-orm into an empty folder: 4 new files }
   vPlan := PlanGenOrm(pRepo, vCode, [], FixedGuid);
-  Check('P1 gen-orm plans 4 new files + v166 uMicStreamFields', (Length(vPlan) = 5) and (vPlan[0].Kind = ockNew), KindsOf(vPlan));
-  Check('P2 interface unit header', (Length(vPlan) = 5) and vPlan[2].NewText.StartsWith('unit iORDERS;'), Copy(vPlan[2].NewText, 1, 40));
-  Check('P3 pinned GUID in interface', (Length(vPlan) = 5) and (Pos('[''{11111111-2222-3333-4444-555555555555}'']', vPlan[2].NewText) > 0));
+  Check('P1 gen-orm plans 4 new files + v166 uMicStreamFields + v170 REGSPLIT uMicOrmRegister / dclMicOrm.dpk', (Length(vPlan) = 7) and (vPlan[0].Kind = ockNew), KindsOf(vPlan));
+  Check('P2 interface unit header', (Length(vPlan) = 7) and vPlan[2].NewText.StartsWith('unit iORDERS;'), Copy(vPlan[2].NewText, 1, 40));
+  Check('P3 pinned GUID in interface', (Length(vPlan) = 7) and (Pos('[''{11111111-2222-3333-4444-555555555555}'']', vPlan[2].NewText) > 0));
   Check('P4 dry-run diff of a new file is all +', OrmChangeDiff(vPlan[0]).Contains('@@ new file,'));
   vWritten := ApplyOrmChanges(vPlan, True);
-  Check('P5 apply writes 5', vWritten = 5, IntToStr(vWritten));
+  Check('P5 apply writes 7', vWritten = 7, IntToStr(vWritten));
   Check('P6 written text is the planned text', TFile.ReadAllText(vPlan[0].FileName) = vPlan[0].NewText);
   { gen-dataservice: 2 tables x (server, client) + 2 DI units }
   vPlan := PlanGenDataService(pRepo, vSrv, vCli, []);
@@ -1258,14 +1258,14 @@ begin
       LOpt.RepoPath := LFile;
       LOpt.CodeDir := LDir;
       LOpt.Tables := 'LOTS';
-      Check('HT1 control: into an empty folder both units (+ v166 uMicStreamFields) are new, nothing refused',
-        (RunOrmGenVerb(LOpt, LOut) = 0) and LOut[LOut.Count - 1].Contains('3 new, 0 changed, 0 unchanged, 0 skipped'), LOut.Text);
+      Check('HT1 control: into an empty folder both units (+ v166 uMicStreamFields, v170 uMicOrmRegister + dclMicOrm.dpk) are new, nothing refused',
+        (RunOrmGenVerb(LOpt, LOut) = 0) and LOut[LOut.Count - 1].Contains('5 new, 0 changed, 0 unchanged, 0 skipped'), LOut.Text);
       TFile.WriteAllText(LIntf, I_HAND, TEncoding.ASCII);
       LOut.Clear;
       Check('HT2 dry run (v169 ORM168, OQ14: warn, never refuse): the table is planned and the WARNING line names the file, the type and update-orm',
         (RunOrmGenVerb(LOpt, LOut) = 0) and LOut.Text.Contains('iLOTS.PAS: WARNING') and LOut.Text.Contains('TLotStatusCode') and  // dl:ok boolean-expression-complexity@92ca -- REVIEWED 2026-12-15 v169 INT-ROLL6: one check of one WARNING line: every part is an expected text of the same output
         LOut.Text.Contains('update-orm') and not LOut.Text.Contains('REFUSED') and LOut.Text.Contains('changed ' + LIntf) and
-        LOut[LOut.Count - 1].Contains('2 new, 1 changed, 0 unchanged, 0 skipped, 1 warned'), LOut.Text);
+        LOut[LOut.Count - 1].Contains('4 new, 1 changed, 0 unchanged, 0 skipped, 1 warned'), LOut.Text);
       LOut.Clear;
       LOpt.Apply := True;
       LOpt.Backup := True;
@@ -1289,8 +1289,8 @@ begin
       TFile.WriteAllText(LIntf, I_OTHER, TEncoding.ASCII);
       LOut.Clear;
       LOpt.Apply := False;
-      Check('HT5 control: an unnamed hand-written type does not refuse (iLOTS changed, uLOTS new)',
-        (RunOrmGenVerb(LOpt, LOut) = 0) and LOut[LOut.Count - 1].Contains('2 new, 1 changed, 0 unchanged, 0 skipped'), LOut.Text);
+      Check('HT5 control: an unnamed hand-written type does not refuse (iLOTS changed, uLOTS new; the design-time pair HT3 wrote unchanged)',
+        (RunOrmGenVerb(LOpt, LOut) = 0) and LOut[LOut.Count - 1].Contains('2 new, 1 changed, 2 unchanged, 0 skipped'), LOut.Text);
     finally
       LOut.Free;
     end;
@@ -1324,14 +1324,14 @@ begin
     AddRow(LConn, 'BADA', 'LAYOUT', 'string', '', False, '');
     { positive control: the typed table is planned, nothing refused }
     LPlan := PlanGenOrm(LConn, TPath.Combine(GDir, 'TYPELESS'), ['GOOD'], FixedGuid, nil, LSkip);
-    Check('TL1 control: a fully typed table plans 2 units (+ v166 uMicStreamFields), nothing refused', (Length(LPlan) = 3) and (LSkip.Count = 0), LSkip.Text);
+    Check('TL1 control: a fully typed table plans 2 units (+ v166 uMicStreamFields, v170 the design-time pair), nothing refused', (Length(LPlan) = 5) and (LSkip.Count = 0), LSkip.Text);
     Check('TL2 TypelessColumns of a typed table is empty', Length(TypelessColumns(LConn, 'GOOD')) = 0);
     Check('TL3 TypelessColumns names LAYOUT (empty VAR_TYPE and AS_TYPE)',
       (Length(TypelessColumns(LConn, 'BADT')) = 1) and (TypelessColumns(LConn, 'BADT')[0] = 'LAYOUT'));
     Check('TL4 an empty FIELD_AS_TYPE alone also counts', (Length(TypelessColumns(LConn, 'BADA')) = 1));
     LPlan := PlanGenOrm(LConn, TPath.Combine(GDir, 'TYPELESS'), ['BADT', 'GOOD'], FixedGuid, nil, LSkip);
     Check('TL5 gen-orm refuses BADT naming table and column, plans only GOOD (+ v166 uMicStreamFields)',
-      (Length(LPlan) = 3) and (LSkip.Count = 1) and LSkip[0].Contains('REFUSED') and LSkip[0].Contains('BADT') and
+      (Length(LPlan) = 5) and (LSkip.Count = 1) and LSkip[0].Contains('REFUSED') and LSkip[0].Contains('BADT') and
       LSkip[0].Contains('LAYOUT') and LSkip[0].Contains('no VAR_TYPE / FIELD_AS_TYPE'), LSkip.Text);
     LRaised := '';
     try
@@ -2154,7 +2154,7 @@ begin
 end;
 
 { v170 ORMGENLINT: the two hints / notes the generated u unit could not avoid by its shape are reviewed IN the template:
-  component-palette-icon on RegisterComponents (the icon is the registering package's asset) and rtti-unavailable (info,
+  component-palette-icon on RegisterComponents (moved to uMicOrmRegister by v170 REGSPLIT) and rtti-unavailable (info,
   covered by hand) on a published record column that regions 16 / 17 stream. Control: with no regions 16 / 17 the record
   is NOT covered, the rule warns, and no marker may hide that }
 procedure TestGenLintMarkers(pRepo: TFDConnection);  // dl:ok dpr-declares-routine@b25e -- REVIEWED 2026-12-18 v170 ORMGENLINT: OrmGenTests is one console program whose 61 test routines all live in the .dpr (the file's convention); a test helper beside them
@@ -2175,8 +2175,9 @@ begin
     Gen.GuidProvider := FixedGuid;
     Gen.GenerateNewTableObject('RECMK', IntfLines, PasLines);
     Body := PasLines.Text;
-    Check('GM1 fresh u unit: RegisterComponents carries the generator marker for component-palette-icon',
-      HasGenMarker(LineMatching(Body, 'RegisterComponents\('), 'component-palette-icon'), LineMatching(Body, 'RegisterComponents\('));
+    { v170 REGSPLIT: the u unit is a runtime unit and registers nothing; the one palette review sits in uMicOrmRegister (RS3) }
+    Check('GM1 fresh u unit: no RegisterComponents and no component-palette-icon marker (v170 REGSPLIT)',
+      (LineMatching(Body, 'RegisterComponents\(') = '') and not Body.Contains('component-palette-icon'), LineMatching(Body, 'RegisterComponents\('));
     Check('GM2 fresh u unit: each published record column carries the rtti-unavailable marker',
       HasGenMarker(LineMatching(Body, '^\s*property AMT\b'), 'rtti-unavailable') and
       HasGenMarker(LineMatching(Body, '^\s*property STAMP\b'), 'rtti-unavailable'), LineMatching(Body, '^\s*property AMT\b'));
@@ -2199,6 +2200,103 @@ begin
     IntfLines.Free;
     Gen.Free;
     pRepo.ExecSQL('DELETE FROM DL_FIELDS_INFO WHERE TABLE_NAME = ''RECMK''');
+  end;
+end;
+
+{ v170 REGSPLIT (owner 2026-12-06, ORMGEN8): the ORM units are runtime units, linked statically into CLIENT and SERVER, and
+  carry no Register. gen-orm plans ONE design-time unit uMicOrmRegister.PAS whose Register puts every Tmc<T> of the code
+  folder on the palette, and the design-only package dclMicOrm.dpk that contains it and the ORM units (no runtime
+  package exists to require). A unit that still registers itself is contained but never registered twice. }
+procedure TestDesignTimeSplit;  // dl:ok dpr-declares-routine@f0a9 -- REVIEWED 2026-12-18 v170 REGSPLIT: OrmGenTests is one console program whose test routines all live in the .dpr (the file's convention); a test beside them
+const
+  REG_FILE = 'uMicOrmRegister.PAS';
+  DPK_FILE = 'dclMicOrm.dpk';
+  WIDE_UNITS = 60;
+  LINE_MAX = 1020;
+  { iRSA, uRSA, iRSB, uRSB, uMicStreamFields, then the design-time pair }
+  PLAN_WITH_PAIR = 7;
+var
+  LConn: TFDConnection;
+  LFile, LDir, LReg, LDpk, LLines: string;
+  LPlan: TArray<TOrmFileChange>;
+  LMarked, LLong: Integer;
+  LAllIn: Boolean;
+
+  function Planned(const pName: string): TOrmFileChange;
+  begin
+    Result := Default(TOrmFileChange);
+    for var C: TOrmFileChange in LPlan do
+      if SameText(ExtractFileName(C.FileName), pName) then
+        Exit(C);
+  end;
+
+begin
+  LFile := TPath.Combine(GDir, 'regsplit.dlrepo');
+  if not DeleteFile(LFile) and TFile.Exists(LFile) then
+    raise EInOutError.Create('cannot remove ' + LFile);
+  CreateRepository(LFile);
+  LConn := OpenRepository(LFile, False);
+  try
+    AddRow(LConn, 'RSA', 'ID', 'Int64', 'AsLargeInt', True, '');
+    AddRow(LConn, 'RSB', 'ID', 'Int64', 'AsLargeInt', True, '');
+    LDir := TPath.Combine(GDir, 'REGSPLIT');
+    LPlan := PlanGenOrm(LConn, LDir, ['RSA', 'RSB'], FixedGuid);
+    Check('RS1 a fresh u unit declares no Register and calls no RegisterComponents (a runtime unit)',
+      (Planned('uRSA.PAS').NewText <> '') and not TRegEx.IsMatch(Planned('uRSA.PAS').NewText, '(?i)procedure\s+Register\s*;|RegisterComponents\('),
+      Planned('uRSA.PAS').NewText);
+    LReg := Planned(REG_FILE).NewText;
+    Check('RS2 gen-orm plans the one registration unit: Register in the interface, both tables on one RegisterComponents line',
+      LReg.StartsWith('unit uMicOrmRegister;') and TRegEx.IsMatch(LReg, '(?s)interface.*procedure Register;.*implementation') and
+      (TRegEx.Matches(LReg, 'RegisterComponents\(').Count = 1) and
+      LineMatching(LReg, 'RegisterComponents\(').Contains('RegisterComponents(''Micronite'', [TmcRSA, TmcRSB]);'), LReg);
+    Check('RS3 the registration line carries the ONE component-palette-icon generator marker the checker verifies',
+      HasGenMarker(LineMatching(LReg, 'RegisterComponents\('), 'component-palette-icon'), LineMatching(LReg, 'RegisterComponents\('));
+    Check('RS4 the registration unit uses System.Classes and the u units of the classes it registers',
+      TRegEx.IsMatch(LReg, '(?s)implementation\s+uses\s+System\.Classes,\s+uRSA,\s+uRSB;'), LReg);
+    LDpk := Planned(DPK_FILE).NewText;
+    Check('RS5 the design-only package contains the registration unit and the i / u units and requires no ORM runtime package',
+      LDpk.StartsWith('package dclMicOrm;') and LDpk.Contains('{$DESIGNONLY}') and TRegEx.IsMatch(LDpk, '(?s)requires\s+rtl,\s+vcl,\s+dbrtl,\s+FireDACCommon,\s+FireDACCommonDriver,\s+FireDAC;') and
+      LDpk.Contains('  uMicOrmRegister in ''uMicOrmRegister.PAS'','#13#10'  iRSA in ''iRSA.PAS'','#13#10'  uRSA in ''uRSA.PAS'',') and
+      LDpk.Contains('  uRSB in ''uRSB.PAS'';'#13#10#13#10'end.'), LDpk);
+    Check('RS6 the pair is planned after the table units and the stream helper', (Length(LPlan) = PLAN_WITH_PAIR) and
+      SameText(ExtractFileName(LPlan[PLAN_WITH_PAIR - 2].FileName), REG_FILE) and SameText(ExtractFileName(LPlan[PLAN_WITH_PAIR - 1].FileName), DPK_FILE), KindsOf(LPlan));
+    ApplyOrmChanges(LPlan, False);
+    LPlan := PlanGenOrm(LConn, LDir, ['RSB'], FixedGuid);
+    Check('RS7 gen-orm over one table keeps the units already in the folder registered: the pair is unchanged',
+      (Planned(REG_FILE).Kind = ockUnchanged) and (Planned(DPK_FILE).Kind = ockUnchanged) and
+      Planned(REG_FILE).NewText.Contains('[TmcRSA, TmcRSB]'), KindsOf(LPlan) + Planned(REG_FILE).NewText);
+    TFile.WriteAllText(TPath.Combine(LDir, 'uRSOLD.PAS'), 'unit uRSOLD;'#13#10#13#10'interface'#13#10#13#10'uses'#13#10 +
+      '  System.Classes;'#13#10#13#10'type'#13#10'  TmcRSOLD = class(TComponent)'#13#10'  end;'#13#10#13#10'procedure Register;' +
+      #13#10#13#10'implementation'#13#10#13#10'procedure Register;'#13#10'begin'#13#10 +
+      '  RegisterComponents(''Micronite'', [TmcRSOLD]);'#13#10'end;'#13#10#13#10'end.'#13#10, TEncoding.ASCII);
+    LPlan := PlanGenOrm(LConn, LDir, ['RSB'], FixedGuid);
+    Check('RS8 a unit that still registers itself (generated before 1.70) is contained, never registered a second time',
+      Planned(DPK_FILE).NewText.Contains('  uRSOLD in ''uRSOLD.PAS'';') and not Planned(REG_FILE).NewText.Contains('TmcRSOLD') and
+      Planned(REG_FILE).NewText.Contains('[TmcRSA, TmcRSB]'), Planned(REG_FILE).NewText + Planned(DPK_FILE).NewText);
+    TFile.Delete(TPath.Combine(LDir, 'uRSOLD.PAS'));
+    for var I: Integer := 1 to WIDE_UNITS do
+      TFile.WriteAllText(TPath.Combine(LDir, Format('uRSWIDE%.2d.PAS', [I])), Format('unit uRSWIDE%.2d;'#13#10#13#10'interface'#13#10 +
+        #13#10'uses'#13#10'  System.Classes;'#13#10#13#10'type'#13#10'  TmcRSWIDE%.2d = class(TComponent)'#13#10'  end;'#13#10#13#10 +
+        'implementation'#13#10#13#10'end.'#13#10, [I, I]), TEncoding.ASCII);
+    LPlan := PlanGenOrm(LConn, LDir, ['RSB'], FixedGuid);
+    LReg := Planned(REG_FILE).NewText;
+    LMarked := 0;
+    LLong := 0;
+    LLines := '';
+    for var Line: string in OrmSplitLines(LReg) do
+    begin
+      if Line.Length > LINE_MAX then
+        Inc(LLong);
+      if Line.Contains('RegisterComponents(') and HasGenMarker(Line, 'component-palette-icon') then
+        Inc(LMarked);
+      if Line.Contains('RegisterComponents(') then
+        LLines := LLines + Line + #10;
+    end;
+    LAllIn := LReg.Contains('TmcRSWIDE01') and LReg.Contains('TmcRSWIDE60') and LReg.Contains('TmcRSA') and LReg.Contains('TmcRSB');
+    Check('RS9 many units: every line stays within line-too-long (1020), each RegisterComponents line is reviewed, all registered',
+      (LLong = 0) and (LMarked = TRegEx.Matches(LReg, 'RegisterComponents\(').Count) and (LMarked > 1) and LAllIn, LLines);
+  finally
+    LConn.Free;
   end;
 end;
 
@@ -2524,6 +2622,7 @@ begin
       TestV2Fields(vRepo);
       TestV2Bodies(vRepo);
       TestGenLintMarkers(vRepo);
+      TestDesignTimeSplit;
       TestThinServices(vRepo);
       TestBytesOutsideRegions(vRepo);
       TestHeaderUpgrade(vRepo, TPath.Combine(GDir, 'fixture.dlrepo'));
