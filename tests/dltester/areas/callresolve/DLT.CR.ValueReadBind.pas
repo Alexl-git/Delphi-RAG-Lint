@@ -47,6 +47,7 @@ type
     [TestCase('R-USED-UNIT', 'R-USED-UNIT,GShared,uValLib.GShared')]
     [TestCase('R-SHADOW-LOCAL', 'R-SHADOW-LOCAL,GOwn,uValUse.TVal.Run.GOwn')]
     [TestCase('R-OUTER-LOCAL', 'R-OUTER-LOCAL,L,uValUse.TVal.Run.L')]
+    [TestCase('NEG-MIDLINE-CONST', 'NEG-MIDLINE-CONST,CHECK_OK,uValUse.TVal.Calc2.CHECK_OK')] { 1.71: an inline const has a row; never the unit's CHECK_OK }
     procedure ReadBinds(const pMarker, pName, pWant: string);
     /// <summary>The read at a marker stays unbound.</summary>
     /// <param name="pMarker">Fixture marker.</param>
@@ -56,7 +57,6 @@ type
     [TestCase('NEG-NOT-FOUND', 'NEG-NOT-FOUND,GMissing')]
     [TestCase('NEG-WITH', 'NEG-WITH,L')]
     [TestCase('NEG-RESULT', 'NEG-RESULT,Result')]
-    [TestCase('NEG-MIDLINE-CONST', 'NEG-MIDLINE-CONST,CHECK_OK')]
     procedure ReadStaysUnbound(const pMarker, pName: string);
     /// <summary>The read stays unbound or binds its own local const.</summary>
     /// <param name="pMarker">Fixture marker.</param>
