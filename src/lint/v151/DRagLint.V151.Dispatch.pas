@@ -286,6 +286,7 @@ uses
   , DRagLint.V210.EvalOrder
   , DRagLint.V210.DroppedFresh
   , DRagLint.V210.DataShapes
+  , DRagLint.V210.NumRules
   ;
 
 type
@@ -359,6 +360,7 @@ end;
 
 { Project-wide entry point of a lane that checks single files only. }
 { Project entry point of a lane that checks single files only (2.1 rules). }
+{ Project-wide entry point of a lane that checks single files only (2.1 NUM210). }
 function NoProjectCheck(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
 begin
   Result:= nil;
@@ -481,7 +483,9 @@ begin
     Lane('EVALORDER', TV210EvalOrder.Catalog, TV210EvalOrder.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('FRESHDROP', TV210DroppedFresh.Catalog, TV210DroppedFresh.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     // v210 (2.1) data shapes: record layout, dictionary keys, guards under full evaluation, exceptions as jumps.
-    Lane('DATASHAPE', TV210DataShapeRules.Catalog, TV210DataShapeRules.CheckFile, NoFileCheck, NoBytesCheck, TV210DataShapeRules.CheckProject)];
+    Lane('DATASHAPE', TV210DataShapeRules.Catalog, TV210DataShapeRules.CheckFile, NoFileCheck, NoBytesCheck, TV210DataShapeRules.CheckProject),
+    // 2.1 number rules: overflow test, floating-point counter, domain, NaN, smallest integer, xor, random.
+    Lane('NUM210',   TV210NumRules.Catalog, TV210NumRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck)];
 end;
 
 procedure BuildDecls;

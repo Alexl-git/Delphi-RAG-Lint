@@ -502,6 +502,8 @@
         <DCCReference Include="..\lint\v210\DRagLint.V210.HResult.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.EvalOrder.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.DroppedFresh.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.NumFacts.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.NumRules.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext2.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.ContainerMap.pas"/>

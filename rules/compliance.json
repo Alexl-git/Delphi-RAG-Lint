@@ -1,4 +1,5 @@
 {
+  "abs-of-smallest-integer": {"cwe": ["CWE-190"], "cert": ["INT32-C"]},
   "absolute-overlay": {},
   "abstract-method-instantiation": {},
   "abstract-method-not-overridden": {},
@@ -242,6 +243,7 @@
   "fixed-cipher-iv": {"cwe": ["CWE-329"]},
   "fixed-random-seed": {"cwe": ["CWE-336"], "cert": ["MSC32-C"]},
   "float-equality-comparison": {"cwe": ["CWE-1077"], "misra": ["MISRA-CPP-2008-6-2-2"]},
+  "float-loop-counter": {"cwe": ["CWE-1077"], "weak": ["CWE-1077"], "cert": ["FLP30-C"], "misra": ["MISRA-C-2012-R14.1"]},
   "for-bound-modified-in-body": {"cwe": ["CWE-1095"], "misra": ["MISRA-C-2012-R14.2"]},
   "foreign-form-control-access": {},
   "form-access-before-create": {"cwe": ["CWE-476"]},
@@ -373,6 +375,7 @@
   "manual-inrange": {},
   "manual-min-max": {},
   "manual-rounding": {},
+  "math-argument-out-of-domain": {"cwe": ["CWE-682"], "cert": ["FLP32-C"]},
   "math-single-overload": {},
   "member-could-be-private": {"cwe": ["CWE-1061"]},
   "memory-op-count-exceeds-buffer": {"cwe": ["CWE-787","CWE-805"]},
@@ -400,6 +403,7 @@
   "mutable-dictionary-key": {},
   "mutable-global-variable": {"cwe": ["CWE-1108"]},
   "named-pipe-default-security": {"cwe": ["CWE-276"]},
+  "nan-comparison": {"cwe": ["CWE-1077"], "weak": ["CWE-1077"]},
   "nativeint-truncation": {"cwe": ["CWE-197"], "cert": ["INT31-C"]},
   "needless-exit": {"cwe": ["CWE-1041"], "weak": ["CWE-1041"]},
   "negated-condition-with-else": {},
@@ -429,6 +433,7 @@
   "out-param-not-set": {"cwe": ["CWE-457"], "weak": ["CWE-457"]},
   "outputdebugstring": {"cwe": ["CWE-489"]},
   "overflow-before-widening": {"cwe": ["CWE-190"], "cert": ["INT30-C", "INT32-C"]},
+  "overflow-test-after-arithmetic": {"cwe": ["CWE-190"], "cert": ["INT30-C", "INT32-C"]},
   "override-only-inherited": {},
   "overwrite-before-read": {"cwe": ["CWE-563"]},
   "owning-record-copied": {"cwe": ["CWE-415"]},
@@ -469,7 +474,9 @@
   "raise-in-except-without-inner": {},
   "raise-in-finally": {"cwe": ["CWE-584"], "weak": ["CWE-584"]},
   "raise-in-hash-or-tostring": {},
+  "random-constant-range": {"cwe": ["CWE-682"], "weak": ["CWE-682"]},
   "random-without-randomize": {"cwe": ["CWE-336"]},
+  "randomize-in-loop": {"cwe": ["CWE-335"], "weak": ["CWE-335"]},
   "raw-memory-leak": {"cwe": ["CWE-401"]},
   "raw-record-write": {"cwe": ["CWE-188"]},
   "read-never-assigned": {"cwe": ["CWE-457"], "weak": ["CWE-457"]},
@@ -689,5 +696,6 @@
   "writeln-in-gui-app": {},
   "writeln-in-source": {"cwe": ["CWE-489"], "weak": ["CWE-489"]},
   "wrong-size-memory-op": {"cwe": ["CWE-805"], "cert": ["ARR38-C"]},
-  "xml-external-entities-enabled": {"cwe": ["CWE-611"]}
+  "xml-external-entities-enabled": {"cwe": ["CWE-611"]},
+  "xor-used-as-power": {"cwe": ["CWE-480"]}
 }

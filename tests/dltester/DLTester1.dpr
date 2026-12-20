@@ -388,7 +388,8 @@ uses
   DLT.Area.V210rulemod in 'areas\v210rulemod\DLT.Area.V210rulemod.pas',
   DLT.Area.V210ruletext in 'areas\v210ruletext\DLT.Area.V210ruletext.pas',
   DLT.Area.V210medbug2 in 'areas\v210medbug2\DLT.Area.V210medbug2.pas',
-  DLT.Area.V210ruledata in 'areas\v210ruledata\DLT.Area.V210ruledata.pas';
+  DLT.Area.V210ruledata in 'areas\v210ruledata\DLT.Area.V210ruledata.pas',
+  DLT.Area.V210rulenum in 'areas\v210rulenum\DLT.Area.V210rulenum.pas';
 
 const
   EXIT_FAILED = 1;

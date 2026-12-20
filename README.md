@@ -1525,6 +1525,14 @@ Counts above are the live catalog (`drag-lint rules --json`). New ids, with cate
 | `taint-log` | security / warning, OFF | Tainted data reaches a log sink (CWE-117 log forging) |
 | `credential-exposure` | security / warning | A credential value reaches a log, an exception text or a file (CWE-532, CWE-209, CWE-312) |
 | `credential-in-url-or-header` | security / warning | A URL literal with user and password, or a literal Authorization header value (CWE-798) |
+| `overflow-test-after-arithmetic` | bug-patterns / warning | `A + B < A` tested after the sum it should guard (CWE-190) |
+| `float-loop-counter` | bug-patterns / warning | A while / repeat loop that counts in steps of 0.1 |
+| `math-argument-out-of-domain` | bug-patterns / warning | `Ln(0)`, `Sqrt(-1)`, `ArcSin(2)` with a constant or proven argument |
+| `nan-comparison` | bug-patterns / warning | `X = NaN` is always False; use `IsNan` |
+| `abs-of-smallest-integer` | bug-patterns / warning | `Abs(Low(Integer))` and `Abs` of a hash can stay negative (CWE-190) |
+| `xor-used-as-power` | bug-patterns / warning | `2 xor 8` where a power was meant |
+| `random-constant-range` | bug-patterns / warning | `Random(1)`, `RandomRange(5, 6)`: always the same value |
+| `randomize-in-loop` | bug-patterns / hint | `Randomize` inside a loop |
 | `variant-in-loop` | refactoring / hint, OFF | Arithmetic on a Variant inside a loop (late-bound calls) |
 
 #### Compliance labels

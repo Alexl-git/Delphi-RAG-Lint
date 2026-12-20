@@ -312,6 +312,8 @@ uses
   DRagLint.V210.HResult in '..\lint\v210\DRagLint.V210.HResult.pas',
   DRagLint.V210.EvalOrder in '..\lint\v210\DRagLint.V210.EvalOrder.pas',
   DRagLint.V210.DroppedFresh in '..\lint\v210\DRagLint.V210.DroppedFresh.pas',
+  DRagLint.V210.NumFacts in '..\lint\v210\DRagLint.V210.NumFacts.pas',
+  DRagLint.V210.NumRules in '..\lint\v210\DRagLint.V210.NumRules.pas',
   DRagLint.V165.Sonar2 in '..\lint\v165\DRagLint.V165.Sonar2.pas',
   DRagLint.V166.R4 in '..\lint\v166\DRagLint.V166.R4.pas',
   DRagLint.V165.DivZeroFlow in '..\lint\v165\DRagLint.V165.DivZeroFlow.pas',

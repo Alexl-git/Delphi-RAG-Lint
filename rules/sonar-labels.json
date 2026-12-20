@@ -1,4 +1,5 @@
 {
+  "abs-of-smallest-integer": {"type": "reliability"},
   "absolute-overlay": {"type": "reliability"},
   "abstract-method-instantiation": {"type": "reliability"},
   "abstract-method-not-overridden": {"type": "reliability"},
@@ -242,6 +243,7 @@
   "fixed-cipher-iv": {"type": "security", "owasp": ["A02:2021"]},
   "fixed-random-seed": {"type": "security", "owasp": ["A02:2021"]},
   "float-equality-comparison": {"type": "reliability"},
+  "float-loop-counter": {"type": "reliability"},
   "for-bound-modified-in-body": {"type": "reliability"},
   "foreign-form-control-access": {"type": "maintainability"},
   "form-access-before-create": {"type": "reliability"},
@@ -373,6 +375,7 @@
   "manual-inrange": {"type": "maintainability"},
   "manual-min-max": {"type": "maintainability"},
   "manual-rounding": {"type": "reliability"},
+  "math-argument-out-of-domain": {"type": "reliability"},
   "math-single-overload": {"type": "reliability"},
   "member-could-be-private": {"type": "reliability"},
   "memory-op-count-exceeds-buffer": {"type": "reliability"},
@@ -400,6 +403,7 @@
   "mutable-dictionary-key": {"type": "reliability"},
   "mutable-global-variable": {"type": "reliability"},
   "named-pipe-default-security": {"type": "security", "owasp": ["A01:2021"]},
+  "nan-comparison": {"type": "reliability"},
   "nativeint-truncation": {"type": "reliability"},
   "needless-exit": {"type": "reliability"},
   "negated-condition-with-else": {"type": "maintainability"},
@@ -429,6 +433,7 @@
   "out-param-not-set": {"type": "reliability"},
   "outputdebugstring": {"type": "reliability"},
   "overflow-before-widening": {"type": "reliability"},
+  "overflow-test-after-arithmetic": {"type": "reliability"},
   "override-only-inherited": {"type": "maintainability"},
   "overwrite-before-read": {"type": "reliability"},
   "owning-record-copied": {"type": "reliability"},
@@ -469,7 +474,9 @@
   "raise-in-except-without-inner": {"type": "reliability"},
   "raise-in-finally": {"type": "reliability"},
   "raise-in-hash-or-tostring": {"type": "reliability"},
+  "random-constant-range": {"type": "reliability"},
   "random-without-randomize": {"type": "security", "owasp": ["A02:2021"]},
+  "randomize-in-loop": {"type": "reliability"},
   "raw-memory-leak": {"type": "reliability"},
   "raw-record-write": {"type": "reliability"},
   "read-never-assigned": {"type": "reliability"},
@@ -689,5 +696,6 @@
   "writeln-in-gui-app": {"type": "reliability"},
   "writeln-in-source": {"type": "reliability"},
   "wrong-size-memory-op": {"type": "reliability"},
-  "xml-external-entities-enabled": {"type": "security", "owasp": ["A05:2021"]}
+  "xml-external-entities-enabled": {"type": "security", "owasp": ["A05:2021"]},
+  "xor-used-as-power": {"type": "reliability"}
 }

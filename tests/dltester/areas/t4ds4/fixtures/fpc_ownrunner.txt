@@ -235,3 +235,11 @@ getlasterror-after-other-call	tests\dltester\areas\v210medbug2\DLT.V210medbug2.R
 hresult-tested-wrongly	tests\dltester\areas\v210medbug2\DLT.V210medbug2.Rules.pas
 evaluation-order-dependence	tests\dltester\areas\v210medbug2\DLT.V210medbug2.Rules.pas
 new-object-read-and-dropped	tests\dltester\areas\v210medbug2\DLT.V210medbug2.Rules.pas
+overflow-test-after-arithmetic	tests\dltester\areas\v210rulenum\DLT.V210rulenum.Rules.pas
+float-loop-counter	tests\dltester\areas\v210rulenum\DLT.V210rulenum.Rules.pas
+math-argument-out-of-domain	tests\dltester\areas\v210rulenum\DLT.V210rulenum.Rules.pas
+nan-comparison	tests\dltester\areas\v210rulenum\DLT.V210rulenum.Rules.pas
+abs-of-smallest-integer	tests\dltester\areas\v210rulenum\DLT.V210rulenum.Rules.pas
+xor-used-as-power	tests\dltester\areas\v210rulenum\DLT.V210rulenum.Rules.pas
+random-constant-range	tests\dltester\areas\v210rulenum\DLT.V210rulenum.Rules.pas
+randomize-in-loop	tests\dltester\areas\v210rulenum\DLT.V210rulenum.Rules.pas
