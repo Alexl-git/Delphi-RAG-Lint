@@ -136,7 +136,6 @@ tests/autotest/run_convert_apply_semantics.ps1	release	default: fast (5.6 s)	5.6
 tests/autotest/run_convert_apply_stale_dfm.ps1	release	default: fast (8.9 s)	8.9
 tests/autotest/run_convert_apply_strip_db.ps1	release	default: fast (11.7 s)	11.7
 tests/autotest/run_convert_apply_tail_unit.ps1	release	default: fast (7.2 s)	7.2
-tests/autotest/run_convert_apply_target_freshness.ps1	release	default: fast (10.2 s)	10.2
 tests/autotest/run_convert_scaffold_assignability.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_convert_scaffold.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_convert_tag_directive.ps1	release	default: fast (2.3 s)	2.3

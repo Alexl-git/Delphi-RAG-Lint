@@ -1505,3 +1505,4 @@ autotest__run_cyclefix_initorder_proof_dcc	cee9974cd	PASS	PASS	exe
 autotest__run_ask_no_graphviz	16c4aa9cd	PASS	PASS	exe
 autotest__run_schema_read_compat	324c667ef	PASS	PASS	exe
 autotest__run_convert_apply_multidb	324c667ef	PASS	PASS	exe
+autotest__run_convert_apply_target_freshness	324c667ef	PASS	PASS	exe

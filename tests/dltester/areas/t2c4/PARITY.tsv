@@ -222,3 +222,15 @@ autotest__run_convert_apply_multidb	<*>: does NOT report 'could not resolve a un
 autotest__run_convert_apply_multidb	<*>: no hard ERROR line	TDLT2c4MultidbTest.MultidbCheck	exe	check-for-check
 autotest__run_convert_apply_multidb	<*>: re-emitted .dfm header is bare (object btn1: TDstBtn, not LibB.TDstBtn)	TDLT2c4MultidbTest.MultidbCheck	exe	check-for-check
 autotest__run_convert_apply_multidb	<*>: re-emitted .dfm header is NOT qualified	TDLT2c4MultidbTest.MultidbCheck	exe	check-for-check
+autotest__run_convert_apply_target_freshness	V <*> fixture index built	TDLT2c4TargetFreshnessTest.TargetFreshnessCheck	exe	check-for-check
+autotest__run_convert_apply_target_freshness	V edit anchor present in <*>	TDLT2c4TargetFreshnessTest.TargetFreshnessCheck	exe	check-for-check
+autotest__run_convert_apply_target_freshness	<*>1 json dry run: freshness.fresh=false, a reason names <*>, not refused	TDLT2c4TargetFreshnessTest.TargetFreshnessCheck	exe	check-for-check
+autotest__run_convert_apply_target_freshness	<*>2 text dry run: WARNING freshness line + the reason	TDLT2c4TargetFreshnessTest.TargetFreshnessCheck	exe	check-for-check
+autotest__run_convert_apply_target_freshness	<*>3 json --apply: exit 1, ok=false, refused=true, reason names <*>	TDLT2c4TargetFreshnessTest.TargetFreshnessCheck	exe	check-for-check
+autotest__run_convert_apply_target_freshness	<*>4 text --apply: exit 1, one REFUSED line naming the file	TDLT2c4TargetFreshnessTest.TargetFreshnessCheck	exe	check-for-check
+autotest__run_convert_apply_target_freshness	<*>5 .pas and .dfm byte-identical after both --apply runs	TDLT2c4TargetFreshnessTest.TargetFreshnessCheck	exe	check-for-check
+autotest__run_convert_apply_target_freshness	F1 fresh dry run: fresh=true, no reasons	TDLT2c4TargetFreshnessTest.TargetFreshnessCheck	exe	check-for-check
+autotest__run_convert_apply_target_freshness	F2 fresh --apply: exit 0, ok=true, refused=false, converted	TDLT2c4TargetFreshnessTest.TargetFreshnessCheck	exe	check-for-check
+autotest__run_convert_apply_target_freshness	F3 fresh: the .dfm now holds the To type	TDLT2c4TargetFreshnessTest.TargetFreshnessCheck	exe	check-for-check
+autotest__run_convert_apply_target_freshness	T1 type unit edited: fresh=false, a reason names LibAB.pas, none names Frm.*	TDLT2c4TargetFreshnessTest.TargetFreshnessCheck	exe	check-for-check
+autotest__run_convert_apply_target_freshness	T2 type unit edited --apply: exit 1, freshness error, files untouched	TDLT2c4TargetFreshnessTest.TargetFreshnessCheck	exe	check-for-check

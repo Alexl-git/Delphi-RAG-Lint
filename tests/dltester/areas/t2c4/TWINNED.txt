@@ -4,7 +4,7 @@ run_convert_apply_moved_tree.ps1	TWINNED	TDLT2c4MovedTreeTest DELETED 1.70 TESTC
 run_convert_apply_only.ps1 -> DLT.T2c4.Only
 run_convert_apply_only_type.ps1 -> DLT.T2c4.OnlyType
 run_convert_apply_multidb.ps1	TWINNED	DLT.T2c4.Multidb	17 tests DELETED 1.71 CONV5 (exe-mode AGREE PASS/PASS, same engine, 17 checks; RED: stub engine fails 9 of 17 twin tests, the runner fails 9 of 17 checks)
-run_convert_apply_target_freshness.ps1 -> DLT.T2c4.TargetFreshness
+run_convert_apply_target_freshness.ps1	TWINNED	DLT.T2c4.TargetFreshness	19 tests (15 runner checks + 4 fixture-index arms the runner prints only on failure) DELETED 1.71 CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 17 of 19 twin tests, the runner fails its 15 checks)
 run_convert_apply_old_platform_enum.ps1 -> DLT.T2c4.OldPlatformEnum
 run_convert_apply_migrate.ps1	TWINNED	TDLT2c4MigrateTest DELETED 1.70 TESTCONVAC (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 24 of 28)
 run_convert_apply_semantics.ps1 -> DLT.T2c4.Semantics
