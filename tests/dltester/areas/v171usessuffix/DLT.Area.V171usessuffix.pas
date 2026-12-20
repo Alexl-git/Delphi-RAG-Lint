@@ -10,6 +10,7 @@ interface
 implementation
 
 uses
+  DLT.V171usessuffix.UsesOrder,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-20 USESSUFFIX: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V171usessuffix.ScopeOrder;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-20 USESSUFFIX: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
