@@ -1,0 +1,42 @@
+autotest__run_forin_site	N1 member-access Current over an iterable named Current is implicit	TDLT210c14ForinSiteTest.TT210c14ForinSiteCheck	exe	check-for-check
+autotest__run_forin_site	N2 call MoveNext over an iterable named MoveNext is implicit	TDLT210c14ForinSiteTest.TT210c14ForinSiteCheck	exe	check-for-check
+autotest__run_forin_site	N3 call GetEnumerator over an iterable named GetEnumerator is implicit	TDLT210c14ForinSiteTest.TT210c14ForinSiteCheck	exe	check-for-check
+autotest__run_forin_site	N4 member-access Current over Current.Items is implicit	TDLT210c14ForinSiteTest.TT210c14ForinSiteCheck	exe	check-for-check
+autotest__run_forin_site	NC1 the iterable's own read of Current (receiver '') is not implicit	TDLT210c14ForinSiteTest.TT210c14ForinSiteCheck	exe	check-for-check
+autotest__run_forin_site	NC2 explicit E.Current (receiver E) is not implicit	TDLT210c14ForinSiteTest.TT210c14ForinSiteCheck	exe	check-for-check
+autotest__run_forin_site	NC3 explicit E.MoveNext (receiver E) is not implicit	TDLT210c14ForinSiteTest.TT210c14ForinSiteCheck	exe	check-for-check
+autotest__run_forin_site	NC4 explicit L.GetEnumerator().Current (after a dot) is not implicit	TDLT210c14ForinSiteTest.TT210c14ForinSiteCheck	exe	check-for-check
+autotest__run_forin_site	NC5 explicit Current.GetEnumerator().Current (after a dot) is not implicit	TDLT210c14ForinSiteTest.TT210c14ForinSiteCheck	exe	check-for-check
+autotest__run_forin_site	NC6 explicit GetEnumerator.GetEnumerator, second word (after a dot) is not implicit	TDLT210c14ForinSiteTest.TT210c14ForinSiteCheck	exe	check-for-check
+autotest__run_forin_site	NC7 a bare GetEnumerator call (receiver '') is not implicit	TDLT210c14ForinSiteTest.TT210c14ForinSiteCheck	exe	check-for-check
+autotest__run_forin_site	NC8 a too-long receiver answers as the text-only test (False here)	TDLT210c14ForinSiteTest.TT210c14ForinSiteCheck	exe	check-for-check
+autotest__run_forin_site	NC9 MoveNext whose receiver lacks the enumerator suffix is not implicit	TDLT210c14ForinSiteTest.TT210c14ForinSiteCheck	exe	check-for-check
+autotest__run_forin_site	NC10 an iterable that merely starts with the word (Currently) does not count	TDLT210c14ForinSiteTest.TT210c14ForinSiteCheck	exe	check-for-check
+autotest__run_forin_site	PC1 Current over FItems is implicit	TDLT210c14ForinSiteTest.TT210c14ForinSiteCheck	exe	check-for-check
+autotest__run_forin_site	PC2 Current over CurrentList is implicit	TDLT210c14ForinSiteTest.TT210c14ForinSiteCheck	exe	check-for-check
+autotest__run_forin_site	PC3 another name is never implicit	TDLT210c14ForinSiteTest.TT210c14ForinSiteCheck	exe	check-for-check
+autotest__run_forin_site	PC4 text-only overload unchanged: Current over FItems	TDLT210c14ForinSiteTest.TT210c14ForinSiteCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	one index per row	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	S1: class stub (id 2) pairs with the real TFoo (id 5)	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	S7: interface stub (id 3) pairs with the real IFoo (id 7)	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	the real TFoo is not itself a stub	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	the real IFoo (heritage-less but WITH a member) is not a stub	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	S2: lone TOnlyStub is not a stub	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	S3: empty TEmpty is not a stub	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	members are never stubs	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	two rows fewer	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	stub id 2 is gone	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	stub id 3 is gone	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	real TFoo survives	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	S1: real TFoo carries ForwardLine = 4	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	S7: real IFoo carries ForwardLine = 5	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	S2: lone stub survives with ForwardLine 0	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	S3: empty class survives with ForwardLine 0	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	input array untouched (fold returns a copy)	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	single row returned as is	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	nil in, nil out	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	a row the callback calls parented is never folded	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	nil callback = no children known = fold happens	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	nearest later twin in the SAME file wins (line 9, id 3)	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	a twin in another file is not a target	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check
+autotest__run_forward_stub_pairing	tfoo completes TFoo	TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck	exe	check-for-check

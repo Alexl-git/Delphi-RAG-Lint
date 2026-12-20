@@ -143,11 +143,9 @@ tests/autotest/run_cyclefix_ctorinv_dcc.ps1	weekly	rule realdb: needs a real pro
 tests/autotest/run_cyclefix_ctorwide_dcc.ps1	weekly	rule realdb: needs a real project or library DB	94.9
 tests/autotest/run_cyclefix_cyc_string_literal.ps1	weekly	rule realdb: needs a real project or library DB	41.5
 tests/autotest/run_cyclefix_dryrun.ps1	weekly	rule realdb: needs a real project or library DB	22.9
-tests/autotest/run_dbresolver_probe.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_default_engine_fallback_guard.ps1	release	default: fast (8.0 s)	8.0
 tests/autotest/run_deployed_engine_stage_guard.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_dfm_grammar_corpus_ab.ps1	release	default: fast (0.7 s)	0.7
-tests/autotest/run_diaglist_harness.ps1	weekly	rule realdb: needs a real project or library DB	4.1
 tests/autotest/run_docs_surface_harvest_lib.ps1	weekly	rule realdb: needs a real project or library DB	15.0
 tests/autotest/run_encoding_guard_barecr_control.ps1	release	default: fast (6.8 s)	6.8
 tests/autotest/run_encoding_guard_ps51_parity.ps1	weekly	rule slow: 36.4 s >= 20 s	36.4
@@ -171,8 +169,6 @@ tests/autotest/run_fieldrepo_paramarray.ps1	release	default: fast (1.5 s)	1.5
 tests/autotest/run_fieldrepo_regen_plan.ps1	release	default: fast (4.8 s)	4.8
 tests/autotest/run_fieldrepo_seed.ps1	release	default: fast (7.6 s)	7.6
 tests/autotest/run_fieldrepo_textbackup.ps1	release	default: fast (15.6 s)	15.6
-tests/autotest/run_forin_site.ps1	release	default: fast (1.3 s)	1.3
-tests/autotest/run_forward_stub_pairing.ps1	release	default: fast (1.2 s)	1.2
 tests/autotest/run_gate_adoption.ps1	weekly	rule slow: 38.5 s >= 20 s	38.5
 tests/autotest/run_generated_output_current_guard.ps1	release	default: fast (13.6 s)	13.6
 tests/autotest/run_ghost_no_inplace_write.ps1	release	default: fast (2.8 s)	2.8

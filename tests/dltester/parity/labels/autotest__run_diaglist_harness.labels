@@ -1,0 +1,114 @@
+# autotest__run_diaglist_harness	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV14\scratch\seed\tests__autotest__run_diaglist_harness.ps1.log
+DiagListHarness.dpr builds (Win64 Debug)	static+runtime	1	
+harness ran to completion	static+runtime	1	
+O1 order is by (line, col, index), not the rule-grouped input order	static+runtime	1	
+O2 lines read top-to-bottom	static+runtime	1	
+N1 exact line -> first row on it	static+runtime	1	
+N2 exact line 11 -> its row	static+runtime	1	
+N3 caret above every finding -> first	static+runtime	1	
+N4 caret below every finding -> first row of the last line	static+runtime	1	
+N5 caret in a gap -> nearer row (11 beats 227 from 100)	static+runtime	1	
+N6 equal distance -> the row ABOVE	static+runtime	1	
+N7 no rows -> -1	static+runtime	1	
+N8 non-positive line -> -1	static+runtime	1	
+C1 one row format	static+runtime	1	
+C2 header + 5 rows	static+runtime	1	
+C3 first row after header is line 10	static+runtime	1	
+C4 last row is the last line	static+runtime	1	
+C5 ends in CRLF	static+runtime	1	
+C6 a selection copies only its rows, no header when none given	static+runtime	1	
+C7 nothing emitted -> empty text (no lone header)	static+runtime	1	
+F1 two fixable findings counted (rule-id compared case-insensitively)	static+runtime	1	
+F2 no fixable rule -> 0 (item disabled)	static+runtime	1	
+F3 no findings -> 0	static+runtime	1	
+S1 equal sets -> equal signature	static+runtime	1	
+S2 same COUNT, changed message -> differs	static+runtime	1	
+S3 same COUNT, changed line -> differs	static+runtime	1	
+S4 empty vs non-empty -> differs	static+runtime	1	
+A1 applied line extracted	static+runtime	1	
+A2 nothing-fixable line extracted	static+runtime	1	
+A3 no summary -> empty	static+runtime	1	
+A4 applied N>0 -> True	static+runtime	1	
+A5 applied 0 -> False	static+runtime	1	
+A6 nothing fixable -> False	static+runtime	1	
+A7 a summary split INTO a stderr note is still found (the IDE reported nothing, 2026-10-13)	static+runtime	1	
+A8 the not-opted-in naming rules are read from the engine note	static+runtime	1	
+A9 ... and no note means none	static+runtime	1	
+U1 the unit name is read from the finding	static+runtime	1	
+U2 another rule's message yields no unit	static+runtime	1	
+U3 a verified remove is reported as applied (unit compared case-insensitively)	static+runtime	1	
+U4 a verified move says where it went	static+runtime	1	
+U5 a skipped unit says why, and is not applied	static+runtime	1	
+U6 a unit not in the document is a no-change	static+runtime	1	
+U7 no JSON at all -> empty (caller reports the failure)	static+runtime	1	
+U8 the shared completion path sees a move as applied	static+runtime	1	
+U9 ... and a skip as not applied	static+runtime	1	
+R1 owners read from rename-owners	static+runtime	1	
+R2 probed read from "of N indexes"	static+runtime	1	
+R3 four project lines (2 rename-project + 2 named only in the apply counts)	static+runtime	1	
+R4 project line shape	static+runtime	1	
+R5 reindexed state carried	static+runtime	1	
+R6 a project only in the counts says its index state was not reported	static+runtime	1	
+R7 no refusal in a plain preview	static+runtime	1	
+R8 old/new from the first applied target	static+runtime	1	
+R9 one applied rename	static+runtime	1	
+R10 dropped target with its reason	static+runtime	1	
+R11 rename-unknown kept as text	static+runtime	1	
+R12 4 owners -> confirm first (criterion 16)	static+runtime	1	
+R13 confirmation says only indexed projects were checked (criterion 19)	static+runtime	1	
+R14 confirmation names every owning project	static+runtime	1	
+R15 confirmation names the rename and the unit	static+runtime	1	
+R16 confirmation lists the dropped target	static+runtime	1	
+R17 confirmation lists the unknown index	static+runtime	1	
+R18 confirmation gives owners and indexes checked	static+runtime	1	
+R19 refusal text after "rename refused -- "	static+runtime	1	
+R20 a refusal -> refuse, nothing applied (criterion 18)	static+runtime	1	
+R21 single-project output -> owners=0	static+runtime	1	
+R22 ... no project lines	static+runtime	1	
+R23 ... apply at once, as before	static+runtime	1	
+R24 a tag split into a stderr note is still read	static+runtime	1	
+R25 references summed over every applied target	static+runtime	1	
+R26 a rename-project reason suffix is kept	static+runtime	1	
+R27 a library owner line	static+runtime	1	
+R28 every applied rename listed	static+runtime	1	
+R29 ... and the confirmation lists both	static+runtime	1	
+R30 3 owners -> confirm	static+runtime	1	
+R31 "0 of 0" (manifest did not load) read	static+runtime	1	
+R32 free-text rename-unknown kept whole	static+runtime	1	
+R33 0 owners + refusal -> refuse, NOT apply	static+runtime	1	
+R34 0 owners + unknown, no refusal (batch) -> confirm, NOT apply	static+runtime	1	
+R35 apply run: the refusal is the Diagnostics summary (last autofix: line)	static+runtime	1	
+R36 ... which by itself reads as not applied	static+runtime	1	
+R37 ... but the earlier applied line is seen, so the buffer is reloaded	static+runtime	1	
+R38 rename-dropped-at-write is parsed	static+runtime	1	
+R39 applied 0 -> nothing to reload	static+runtime	1	
+R40 80 applied renames parsed	static+runtime	1	
+R41 the confirmation lists the first 10 renames	static+runtime	1	
+R42 ... then "... and 70 more"	static+runtime	1	
+R43 dropped list capped the same way (10 + "... and 5 more")	static+runtime	1	
+R44 project lines stay complete	static+runtime	1	
+R45 rename-local: N read	static+runtime	1	
+R46 single-project renames -> confirm (local) before applying	static+runtime	1	
+R47 local confirmation text	static+runtime	1	
+R48 rename-local: 0 -> apply as before	static+runtime	1	
+R49 2 owners with rename-local: 0 -> the multi-project confirm	static+runtime	1	
+R50 index=stale owners counted once per project (Ruling 12)	static+runtime	1	
+R51 rename-unindexed read, one entry per section (Ruling 14)	static+runtime	1	
+R52 a stale project line keeps its changed-file count	static+runtime	1	
+R53 confirmation warns that stale indexes are reindexed before writing	static+runtime	1	
+R54 confirmation names the configured project that has no index	static+runtime	1	
+R55 no stale owner -> no reindex warning	static+runtime	1	
+R56 rename-unindexed turns a single-project fix into a confirm (owner 2026-10-14)	static+runtime	1	
+R57 single-owner confirm names every unindexed section	static+runtime	1	
+R58 single-owner confirm does not claim 0 owners / 0 renames	static+runtime	1	
+R59 no rename-unindexed -> single-owner fix applies as before	static+runtime	1	
+R60 refusal + rename-unindexed -> refuse	static+runtime	1	
+R61 Fix all (rename-local) + rename-unindexed -> the unindexed confirm	static+runtime	1	
+R62 unindexed section list capped at 10	static+runtime	1	
+R63 a tag-mismatch owner keeps its unverified reason verbatim	static+runtime	1	
+R64 a missing-member owner keeps its stale reason verbatim	static+runtime	1	
+R65 ... and counts as stale (unverified does not)	static+runtime	1	
+R66 ... and the refusal wins -> refuse	static+runtime	1	
+R67 one stale owner adds one reindex budget to the apply timeout	static+runtime	1	
+R68 no deadline stays no deadline	static+runtime	1	
+R69 no stale owner -> the fix's own timeout	static+runtime	1	
