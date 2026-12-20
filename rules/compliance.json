@@ -432,6 +432,7 @@
   "raise-in-hash-or-tostring": {},
   "random-without-randomize": {"cwe": ["CWE-336"]},
   "raw-memory-leak": {"cwe": ["CWE-401"]},
+  "raw-record-write": {"cwe": ["CWE-188"]},
   "read-never-assigned": {"cwe": ["CWE-457"], "weak": ["CWE-457"]},
   "record-key-compared-as-bytes": {"cwe": ["CWE-1025"]},
   "redundant-as-tobject": {"cwe": ["CWE-1041"]},
