@@ -73,7 +73,7 @@ type
     property Source: TThrbFile read FFile;
     /// <summary>The thread bodies in source order of their starts (Execute bodies first).</summary>
     property Bodies: TArray<TThreadBody> read FBodies;
-    /// <summary>The nodes of a part, without anything inside a nested routine or anonymous method.</summary>
+    /// <summary>The nodes of a part: the body of a routine, the whole of an anonymous method, without anything inside a nested routine or anonymous method.</summary>
     /// <param name="AScope">A defProc or lambda node.</param>
     /// <returns>The nodes in source order; AScope itself is not among them.</returns>
     function NodesOf(const AScope: TTSNode): TArray<TTSNode>;
@@ -306,7 +306,10 @@ var
 begin
   LOut:= TList<TTSNode>.Create;
   try
-    for var I: Integer:= 0 to AScope.NamedChildCount - 1 do Visit(AScope.NamedChild(I));
+    { of a routine only the body: its header and declarations are not code that runs }
+    var LFrom: TTSNode:= if AScope.NodeType = N_ROUTINE then AScope.ChildByField(F_BODY) else AScope;
+    if not LFrom.IsNull then
+      for var I: Integer:= 0 to LFrom.NamedChildCount - 1 do Visit(LFrom.NamedChild(I));
     Result:= LOut.ToArray;
   finally
     LOut.Free;
