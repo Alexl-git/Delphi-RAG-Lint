@@ -375,7 +375,8 @@ uses
   DragLint.Plugin.ExplorerPage in '..\..\src\delphi-plugin\DragLint.Plugin.ExplorerPage.pas',
   DLT.Area.V200explide in 'areas\v200explide\DLT.Area.V200explide.pas',
   DLT.Area.V200ruleres in 'areas\v200ruleres\DLT.Area.V200ruleres.pas',
-  DLT.Area.V200genowned in 'areas\v200genowned\DLT.Area.V200genowned.pas';
+  DLT.Area.V200genowned in 'areas\v200genowned\DLT.Area.V200genowned.pas',
+  DLT.Area.V171factspeed in 'areas\v171factspeed\DLT.Area.V171factspeed.pas';
 
 const
   EXIT_FAILED = 1;
