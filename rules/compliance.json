@@ -204,6 +204,7 @@
   "equals-without-nil-check": {"cwe": ["CWE-476"]},
   "event-call-without-assigned": {"cwe": ["CWE-476"]},
   "except-handler-order": {"cwe": ["CWE-561"]},
+  "except-only-reraises": {},
   "exception-constructed-but-not-raised": {},
   "exception-empty-message": {},
   "exception-escapes-thread": {"cwe": ["CWE-248"]},

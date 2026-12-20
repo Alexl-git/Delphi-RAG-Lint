@@ -271,6 +271,7 @@ uses
   DRagLint.V210.DanglingElse in '..\lint\v210\DRagLint.V210.DanglingElse.pas',
   DRagLint.V210.ReadOnlyWrite in '..\lint\v210\DRagLint.V210.ReadOnlyWrite.pas',
   DRagLint.V210.ThreadCom in '..\lint\v210\DRagLint.V210.ThreadCom.pas',
+  DRagLint.V210.OnlyReraises in '..\lint\v210\DRagLint.V210.OnlyReraises.pas',
   DRagLint.V210.BugShapes in '..\lint\v210\DRagLint.V210.BugShapes.pas',
   DRagLint.V168.SCA in '..\lint\v168\DRagLint.V168.SCA.pas',
   DRagLint.Fix.V168.SCA in '..\lint\fixers\DRagLint.Fix.V168.SCA.pas',

@@ -24,6 +24,9 @@ type
     /// <summary>thread-com-without-coinitialize: a unit that calls CoInitialize is silent, an index proves a thread whose
     /// parent is declared in another unit.</summary>
     [Test] procedure ThreadComIndexed;
+    /// <summary>except-only-reraises: an except part of bare raises is reported; a raise beside a working handler, a logged
+    /// and a new exception are silent.</summary>
+    [Test] procedure ExceptOnlyReraises;
   end;
 
 implementation
@@ -237,6 +240,71 @@ begin
     'begin',
     '  CoInitialize(nil);',
     '  CreateOleObject(''Excel.Application'');',
+    'end;',
+    'end.']);
+end;
+
+// positive-control: except-only-reraises
+procedure TDLV210RuleSmallTest.ExceptOnlyReraises;
+begin
+  TRuleTextFixture.Check('except-only-reraises', HIT, [
+    'unit uFx;',
+    'interface',
+    'implementation',
+    'procedure P;',
+    'begin',
+    '  try',
+    '    X;',
+    '  except  // HIT',
+    '    raise;',
+    '  end;',
+    '  try',
+    '    X;',
+    '  except  // HIT',
+    '    on E: EFoo do raise;',
+    '    on EBar do begin raise; end;',
+    '  else',
+    '    raise;',
+    '  end;',
+    '  try',
+    '    X;',
+    '  except',
+    '    on EAbort do raise;',
+    '    on E: Exception do Log(E);',
+    '  end;',
+    '  try',
+    '    X;',
+    '  except',
+    '    on EAbort do ;',
+    '  else',
+    '    raise;',
+    '  end;',
+    '  try',
+    '    X;',
+    '  except',
+    '    Rollback;',
+    '    raise;',
+    '  end;',
+    '  try',
+    '    X;',
+    '  except',
+    '    raise EFoo.Create(''a'');',
+    '  end;',
+    '  try',
+    '    X;',
+    '  except',
+    '    {$IFDEF LOGGING} Log; {$ENDIF}',
+    '    raise;',
+    '  end;',
+    '  try',
+    '    X;',
+    '  except',
+    '  end;',
+    '  try',
+    '    X;',
+    '  finally',
+    '    Y;',
+    '  end;',
     'end;',
     'end.']);
 end;
