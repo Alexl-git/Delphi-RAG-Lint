@@ -271,6 +271,7 @@ uses
   DRagLint.V200.SqlShape in '..\lint\v200\DRagLint.V200.SqlShape.pas',
   DRagLint.V200.SqlSource in '..\lint\v200\DRagLint.V200.SqlSource.pas',
   DRagLint.V200.SqlRules in '..\lint\v200\DRagLint.V200.SqlRules.pas',
+  DRagLint.V210.LockRules in '..\lint\v210\DRagLint.V210.LockRules.pas',
   DRagLint.V165.Sonar2 in '..\lint\v165\DRagLint.V165.Sonar2.pas',
   DRagLint.V166.R4 in '..\lint\v166\DRagLint.V166.R4.pas',
   DRagLint.V165.DivZeroFlow in '..\lint\v165\DRagLint.V165.DivZeroFlow.pas',

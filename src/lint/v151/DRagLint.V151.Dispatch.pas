@@ -274,6 +274,7 @@ uses
   , DRagLint.V169.Sonar4
   , DRagLint.V200.SqlRules
   , DRagLint.V210.BugShapes
+  , DRagLint.V210.LockRules
   ;
 
 type
@@ -341,6 +342,12 @@ end;
 
 { Raw-byte entry point of a lane that checks the project only (v164 REPODFM). }
 function NoBytesCheck(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;
+begin
+  Result:= nil;
+end;
+
+{ Project-wide entry point of a lane that checks single files only. }
+function NoProjectCheck(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
 begin
   Result:= nil;
 end;
@@ -444,7 +451,9 @@ begin
     // 2.0: SQL text rules over Pascal strings, form properties and .sql files.
     Lane('SQLTEXT',  TV200SqlRules.Catalog, TV200SqlRules.CheckFile, TV200SqlRules.CheckDfm, NoBytesCheck, TV200SqlRules.CheckProject),
     // v210 (2.1) bug shapes: one unit per rule behind one provider.
-    Lane('BUGSHAPE', TV210BugShapeRules.Catalog, TV210BugShapeRules.CheckFile, NoFileCheck, NoBytesCheck, TV210BugShapeRules.CheckProject)];
+    Lane('BUGSHAPE', TV210BugShapeRules.Catalog, TV210BugShapeRules.CheckFile, NoFileCheck, NoBytesCheck, TV210BugShapeRules.CheckProject),
+    // 2.1 lock misuse: lock-release-kind-mismatch, lock-empty-region, lock-record-copied, lock-on-unsuitable-object (need --db).
+    Lane('LOCKS',    TV210LockRules.Catalog, TV210LockRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck)];
 end;
 
 procedure BuildDecls;
