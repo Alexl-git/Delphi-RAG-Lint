@@ -12,6 +12,13 @@ No change to extraction or resolution by the 2.1 work itself: an index written b
 - New, bug shapes (read the syntax tree; silent where a type is not proven). ON: `pchar-address-compare`, `operand-applied-twice`, `min-max-constant-result`, `char-range-almost-complete` (`'a'..'y'`), `equals-without-nil-check`, `equals-unrelated-types`. OFF: `epsilon-compare-without-abs`, `equals-constant-result`.
 - New, locks (need an index). ON: `lock-release-kind-mismatch`, `lock-record-copied`, `lock-on-unsuitable-object`. OFF: `lock-empty-region`. No finding on the Delphi RTL and data sources or on Spring4D for the three that are ON.
 - New, security, all OFF: `db-transport-not-secured` (CWE-319 / CWE-295; code and form files), `ssh-host-key-not-checked` (CWE-295), `taint-mail-header` (CWE-93).
+- New, error codes and call order, all ON: `getlasterror-after-other-call`, `hresult-tested-wrongly`, `evaluation-order-dependence`, `new-object-read-and-dropped`, `not-implemented-stub`, `regex-created-in-loop`, `recursive-delete-of-root-folder`.
+- New, numbers, all ON: `overflow-test-after-arithmetic`, `float-loop-counter`, `nan-comparison`, `math-argument-out-of-domain`, `abs-of-smallest-integer`, `random-constant-range`, `randomize-in-loop`, `xor-used-as-power`. `fillchar-args-swapped` is more exact.
+- New, records, keys and guards. ON: `raw-record-write`, `record-key-compared-as-bytes`, `exception-as-loop-control`. OFF: `mutable-dictionary-key`, `owning-record-copied`, `full-evaluation-defeats-guard`, `hides-rtl-name`.
+- New, texts and nil tests. ON: `exception-empty-message`, `self-nil-test`. OFF: `replace-without-effect`, `duplicate-dictionary-key`, `argument-exception-unknown-parameter`, `nil-check-wrong-variable`, `nested-comment-marker`.
+- New, simplification, OFF, with a fix: `manual-min-max`, `comparison-plus-one`, `exception-create-format`, `argument-equals-default`, `hand-written-rtl-loop`. Without a fix: `unused-type-parameter` and `writable-executable-memory` (ON), `hand-kept-loop-counter`, `com-string-ownership`, `root-certificate-added` (OFF).
+- New, SQL and Firebird. ON: `sql-join-without-condition`, `sql-table-without-primary-key`, `sql-hidden-exception`, `sql-unused-variable`. OFF: `sql-foreign-key-missing`, `sql-date-primary-key`, `sql-list-in-column`, `sql-random-order`, `sql-cursor-not-closed`.
+- `overwrite-before-read` and `double-free` also see a pair of statements with a comment between them.
 - `taint-path-traversal` also follows archive entry names and upload file names, and is silent when the routine tests the folder first.
 - `rules --json` and `lint --json` show the OWASP Top 10 (2021) class of a rule as `compliance.owasp`; SARIF carries it as the tag `external/owasp`.
 
@@ -19,6 +26,11 @@ No change to extraction or resolution by the 2.1 work itself: an index written b
 - A baseline written in one checkout holds in every other one: paths are kept relative to the repository or project root. Baselines written before 2.1 are still read.
 - SARIF results carry the same value as `partialFingerprints`.
 
+### Team results (new)
+- `team-export` writes the lint result of one revision as a bundle into a shared folder; `team-site` makes plain HTML pages from that folder: open, new and fixed findings, trend, rules, units, size and coverage. No server; paths are relative and no user names are stored unless `--author` is given.
+
+### Project Explorer
+- A third level shows the routines of a unit. `--findings <lint.json>` colours the map by findings, `--changes-since <rev|date>` by commits; stored coverage is used without a flag.
 ### Graph export
 - `graph --format graphify` (new) writes one `graph.json` in the node-link form that graphify reads, from resolved facts only. `--level unit|symbol`, `--members`, `--root <dir>`, `--name <text>`; `--with-report` adds `GRAPH_REPORT.md`. The same sources give the same bytes. This repository (739 files): 67 MB at symbol level, 4.5 MB at unit level.
 - `graph --format json` and `dot` say what backs each edge: `EXTRACTED` (a resolved fact) or `INFERRED` (the name alone; dashed in `dot`).
@@ -34,7 +46,7 @@ No change to extraction or resolution by the 2.1 work itself: an index written b
 
 ### Faster
 - Type-name lookups while indexing with a library: 315 s -> 80 s on the Win64 library copy; the resolve stage 807 s -> 572 s, the whole run 996 s -> 745 s. Rows are identical (0 differences in refs, call_edges, ref_types, ref_receivers, symbols); peak memory 5135 -> 5147 MB.
-- Symbol Search scans a table of distinct names (`symbol_names`, kept by triggers; +0.55 % on a library) instead of `symbols`: slowest query on the library 207 -> 141 ms, p90 126 -> 30 ms, 90 of 90 cases return the same rows. An index written before 2.0 is filled once on its first open.
+- Symbol Search scans a table of distinct names (`symbol_names`, updated in sets with each file; +0.55 % on a library) instead of `symbols`: slowest query on the library 207 -> 141 ms, p90 126 -> 30 ms, 90 of 90 cases return the same rows. An index written before 2.0 is filled once on its first open.
 - `graph --json` finishes on large indexes: this repository's own index more than 240 s (stopped) -> 6 to 10 s; smaller graphs 120 s -> 0.4 to 1.4 s and 7.5 s -> 0.1 s. Output is byte-identical where the old build finishes. An `_` in a dotted name is now literal.
 
 ### More correct answers (re-parse / resolution)

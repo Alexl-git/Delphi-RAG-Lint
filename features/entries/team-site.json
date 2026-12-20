@@ -4,7 +4,7 @@
   "group": "graphs-reports",
   "owner": "ENGINE",
   "status": "shipped",
-  "since": "1.70.0-alpha",
+  "since": "2.1.0",
   "summary": "Makes static HTML pages from the results team-export stored: trend, new and fixed findings, top rules and units per project",
   "intro": "Read this to see whether a project gets better or worse, and since which revision, without a server. The pages are plain files for a share or any web server. A trend breaks, with the reason, where two revisions were checked differently.",
   "wikiPage": "team-results",

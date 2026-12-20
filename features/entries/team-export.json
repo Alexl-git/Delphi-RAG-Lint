@@ -4,7 +4,7 @@
   "group": "graphs-reports",
   "owner": "ENGINE",
   "status": "shipped",
-  "since": "1.70.0-alpha",
+  "since": "2.1.0",
   "summary": "Writes the lint result, metrics and coverage of one revision as a small zip into a shared folder, without full paths or user names",
   "intro": "Read this when several developers or build machines should see one result. team-export runs lint-all and puts what it found, with the revision it belongs to, into a store folder. The same revision gives the same content from every checkout.",
   "wikiPage": "team-results",

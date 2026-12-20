@@ -4,7 +4,7 @@
   "group": "linting",
   "owner": "ENGINE",
   "status": "shipped",
-  "since": "1.70.0-alpha",
+  "since": "2.1.0",
   "summary": "Late GetLastError, wrong HRESULT tests, evaluation order, getters that build new objects, and three more",
   "intro": "Read this when a 2.1 lint run reports one of these seven rule ids: what each one proves, an example, how to repair it, and what it leaves alone.",
   "wikiPage": "lint-rules-210",
@@ -50,6 +50,6 @@
     "date": "2026-12-20",
     "by": "ENGINE",
     "build": "1.70.0-alpha",
-    "surfaceHash": "dfae410f2751ede05805456efe75e4136b3beb3c8e126e394ffb1082eeec150a"
+    "surfaceHash": "50acc3f12f0628c3f5c9606309a2ed7a37f62f75688f1b728441dc16f87955fb"
   }
 }

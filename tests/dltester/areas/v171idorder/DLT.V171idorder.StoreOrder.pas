@@ -63,7 +63,7 @@ type
     [Test] procedure X15_UsesReport;
     /// <summary>diff of the two databases finds no change.</summary>
     [Test] procedure X16_Diff;
-    /// <summary>A call two used units can answer binds (ambiguous) to the first path.</summary>
+    /// <summary>A call two used units can answer binds to the LAST unit of the uses list, as the compiler does (2.0), in either store order.</summary>
     [Test] procedure X17_AmbiguousCall;
     /// <summary>Resolved callers of one qualified name in two files are listed by path.</summary>
     [Test] procedure X18_ResolvedCallers;
@@ -85,15 +85,15 @@ const
   FIRST_DB  = 'FIRST.sqlite';
   SECOND_DB = 'SECOND.sqlite';
   TAIL_LEN  = '10'; { characters of a path that tell a\uDup.pas from b\uDup.pas }
-  TWIN_LEN  = '11'; { the same for a\uTwin.pas }
+  TWIN_LEN  = '11'; { the same for \uTwin2.pas }
   SQL_FILE_IDS = 'SELECT group_concat(v, '','') AS v FROM (SELECT substr(path, -' + TAIL_LEN + ') AS v FROM files ORDER BY id)';  // dl:ok sql-injection-concat@983c -- TAIL_LEN is a compile-time const, no input reaches it
   SQL_TARGET   = 'SELECT substr(f.path, -' + TAIL_LEN + ') AS v FROM unit_uses u JOIN files f ON f.id = u.target_file_id ' +
     'WHERE u.unit_name = ''uDup''';
   SQL_CALL     = 'SELECT substr(f.path, -' + TAIL_LEN + ') AS v FROM call_edges c JOIN refs r ON r.id = c.ref_id ' +
     'JOIN symbols s ON s.id = c.target_symbol_id JOIN files f ON f.id = s.file_id WHERE r.name_text = ''Plain''';
-  SQL_AMBIGUOUS = 'SELECT substr(f.path, -' + TWIN_LEN + ') AS v FROM call_edges c JOIN refs r ON r.id = c.ref_id ' +
-    'JOIN symbols s ON s.id = c.target_symbol_id JOIN files f ON f.id = s.file_id WHERE c.confidence = ''ambiguous'' ' +
-    'AND r.name_text = ''Twin''';
+  SQL_LAST_USED = 'SELECT substr(f.path, -' + TWIN_LEN + ') AS v FROM call_edges c JOIN refs r ON r.id = c.ref_id ' +
+    'JOIN symbols s ON s.id = c.target_symbol_id JOIN files f ON f.id = s.file_id JOIN files u ON u.id = r.file_id WHERE c.confidence = ''certain'' ' +
+    'AND r.name_text = ''Twin'' AND u.path LIKE ''%uTwinUser.pas''';
   SQL_DFM      = 'SELECT s.qualified_name AS v FROM dfm_objects d JOIN symbols s ON s.id = d.pas_symbol_id WHERE d.depth = 0';
   SQL_CLASSREF = 'SELECT s.qualified_name AS v FROM classref_args c JOIN symbols s ON s.id = c.class_symbol_id';
 
@@ -243,7 +243,7 @@ end;
 
 procedure TDLV171StoreOrderTest.X17_AmbiguousCall;
 begin
-  SameRows(SQL_AMBIGUOUS, 'a\uTwin.pas');
+  SameRows(SQL_LAST_USED, '\uTwin2.pas');
 end;
 
 procedure TDLV171StoreOrderTest.X18_ResolvedCallers;

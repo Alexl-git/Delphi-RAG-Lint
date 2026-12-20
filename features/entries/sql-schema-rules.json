@@ -4,7 +4,7 @@
   "group": "linting",
   "owner": "ENGINE",
   "status": "shipped",
-  "since": "1.70.0-alpha",
+  "since": "2.1.0",
   "summary": "Finds unjoined tables, missing keys, date keys, lists in a column and, in Firebird code, hidden errors, unused variables and open cursors",
   "intro": "Read this to see what the nine rules report in SQL strings, forms and .sql files, where they look for a key before they call it missing, and when they stay silent.",
   "wikiPage": "sql-schema-rules",
@@ -25,6 +25,6 @@
     "date": "2026-12-20",
     "by": "ENGINE",
     "build": "1.70.0-alpha",
-    "surfaceHash": "07a75a0c9883e757d3f9d2b11de900a97dc25def2fd6eb7c6a727adb8f1779dd"
+    "surfaceHash": "d03f24caa2872454c1aa53eb27cf8f9fde832b363b09ab66a01c7d3f49e00b91"
   }
 }

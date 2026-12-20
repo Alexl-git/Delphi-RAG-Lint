@@ -17,6 +17,7 @@ type
   strict private
     FFx: TT4e7Fx;
     FModel: TExplorerModel;
+    FLoads: Integer;
     procedure Load;
     function Named(const pName: string): Integer;
     function SummaryOf(const pName: string): string;
@@ -43,6 +44,9 @@ type
     [Test] procedure FactsOfTheShop;
     /// <summary>A table names the units of its routines, most routines first, ties by position, at most five.</summary>
     [Test] procedure TableNamesItsUnits;
+    /// <summary>A unit that only the .dproj names, and a unit that no project file names but that stands below the project's
+    /// folders, are own units; vendored code and a unit of another folder are left out and counted.</summary>
+    [Test] procedure OwnUnitsBeyondTheProgramFile;
     /// <summary>A console program without README and tables has empty facts, not wrong ones.</summary>
     [Test] procedure FactsAreEmptyWithoutData;
   end;
@@ -70,8 +74,11 @@ end;
 
 procedure TDLExplorerStoreTest.Load;
 begin
-  TExplorerFixture.Reindex(FFx, FFx.P('Shop.sqlite'));
-  FModel:= LoadExplorerModel(FFx.P('Shop.sqlite'));
+  { a new index each time: an edit of the same length within one second looks unchanged to an incremental run }
+  Inc(FLoads);
+  var Db:= FFx.P('db' + IntToStr(FLoads) + '\Shop.sqlite');
+  TExplorerFixture.Reindex(FFx, Db);
+  FModel:= LoadExplorerModel(Db);
 end;
 
 function TDLExplorerStoreTest.Named(const pName: string): Integer;
@@ -240,6 +247,44 @@ begin
   Assert.AreEqual(FIRST, FModel.Units[Units[0]].Name, 'most routines');
   for var I:= 2 to High(Units) do
     Assert.IsTrue(Units[I - 1] < Units[I], 'ties by position');
+end;
+
+procedure TDLExplorerStoreTest.OwnUnitsBeyondTheProgramFile;
+const
+  LEFT_OUT = 2;
+
+  function UnitText(const pName, pUses: string): string;
+  begin
+    Result:= 'unit ' + pName + ';'#10'interface'#10 + pUses + #10'implementation'#10'end.'#10;
+  end;
+
+  function Has(const pName: string): Boolean;
+  begin
+    Result:= False;
+    for var Item in FModel.Units do
+      Result:= Result or (Item.Name = pName);
+  end;
+
+begin
+  FFx.Put('src\Shop.dpr', 'program Shop;'#10'uses'#10'  Shop.Types in ''Shop.Types.pas'';'#10'begin'#10'end.'#10);
+  FFx.Put('src\Shop.dproj', '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"><PropertyGroup>' +
+    '<MainSource>Shop.dpr</MainSource><DCC_UnitSearchPath>sub;third_party\kit;..\other</DCC_UnitSearchPath></PropertyGroup>' +
+    '<ItemGroup><DelphiCompile Include="Shop.dpr"><MainSource>MainSource</MainSource></DelphiCompile>' +
+    '<DCCReference Include="Shop.Types.pas"/><DCCReference Include="extra\Shop.Extra.pas"/></ItemGroup></Project>'#10);
+  FFx.Put('src\Shop.Types.pas', UnitText('Shop.Types', 'uses Shop.Below, Kit, Other;'));
+  FFx.Put('src\extra\Shop.Extra.pas', UnitText('Shop.Extra', 'uses Shop.Types;'));
+  FFx.Put('src\sub\Shop.Below.pas', UnitText('Shop.Below', ''));
+  FFx.Put('src\third_party\kit\Kit.pas', UnitText('Kit', ''));
+  FFx.Put('other\Other.pas', UnitText('Other', ''));
+  var Res:= FFx.IndexProj(FFx.P('src\Shop.dproj'), FFx.P('Shop.sqlite'), ['--library-db', 'none']);
+  Assert.AreEqual(0, Res.Code, Res.Out);
+  FModel:= LoadExplorerModel(FFx.P('Shop.sqlite'));
+  Assert.IsTrue(Has('Shop.Types'), 'control: named in the .dpr');
+  Assert.IsTrue(Has('Shop.Extra'), 'named only in the .dproj');
+  Assert.IsTrue(Has('Shop.Below'), 'used, below the project folder');
+  Assert.IsFalse(Has('Kit'), 'vendored');
+  Assert.IsFalse(Has('Other'), 'another folder');
+  Assert.AreEqual(LEFT_OUT, FModel.LeftOut);
 end;
 
 procedure TDLExplorerStoreTest.FactsAreEmptyWithoutData;

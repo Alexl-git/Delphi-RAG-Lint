@@ -125,8 +125,9 @@ begin
     UniqueString(WideCmd);
     if not CreateProcessW(nil, PWideChar(WideCmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, SI, PI) then
     begin
+      var LCode: Cardinal:= GetLastError; { before CloseHandle, which can replace it }
       CloseHandle(WritePipe);
-      raise EOSError.CreateFmt('CreateProcessW failed: %d', [GetLastError]);
+      raise EOSError.CreateFmt('CreateProcessW failed: %d', [LCode]);
     end;
     // Close the parent's write end so the read loop EOFs when git exits.
     CloseHandle(WritePipe);

@@ -23,6 +23,8 @@ type
     FDir  : string;
     FObj  : TSQLiteSymbolStore;
     FStore: ISymbolStore;
+    function Scalar(const pSql: string): string;
+    function PutFile(const pFile: string; const pNames: TArray<string>; pRefs: Integer; pCommit: Boolean): Int64;
     function Put(const pIdx, pParamIndex: TArray<Integer>): string;
   public
     /// <summary>A fresh migrated store per test.</summary>
@@ -38,6 +40,28 @@ type
     /// <summary>E4: string_exprs: every part lands on a first write, and a repeated (Ordinal, PartIndex)
     /// keeps the later text instead of raising.</summary>
     [Test] procedure E4_StringPartsRepeatLaterWins;
+    /// <summary>N1: a walk into an empty index drops symbol_names and fills it at the checkpoint: the distinct
+    /// names, and the next file keeps it exact.</summary>
+    [Test] procedure N1_NamesFilledAfterFreshWalk;
+    /// <summary>N2: a walk that died before the checkpoint: the next writer's Migrate brings the names back.</summary>
+    [Test] procedure N2_InterruptedWalkHealed;
+    /// <summary>N3: later files keep the table exact, in a walk and outside one: added, removed, re-cased names.</summary>
+    [Test] procedure N3_LaterFilesKeepItExact;
+    /// <summary>N4: a file killed (rolled back) after its symbols changes neither table.</summary>
+    [Test] procedure N4_RolledBackFileChangesNothing;
+    /// <summary>N5: the triggers of an unreleased 2.0 index go, and symbols written behind the table's back
+    /// (an engine that does not know it) are found by the next Migrate.</summary>
+    [Test] procedure N5_MigrateDropsTriggersAndHeals;
+    /// <summary>N6: an evicted file and purged locals take their names along; a full clear empties the table.</summary>
+    [Test] procedure N6_EvictPurgeAndClear;
+    /// <summary>N7: no row trigger on symbols is left in a fresh index.</summary>
+    [Test] procedure N7_NoTriggerOnSymbols;
+    /// <summary>R1: refs over several batches land in order, a NULL column never inherits a neighbour's value.</summary>
+    [Test] procedure R1_RefsCrossBatches;
+    /// <summary>R2: a rolled back file leaves no bound refs behind for the next one.</summary>
+    [Test] procedure R2_RollbackDropsBoundRefs;
+    /// <summary>R3: the include variant lands on the ref just written, bound or not.</summary>
+    [Test] procedure R3_VariantTagsLastRef;
     /// <summary>D1: the bindings are read once: they outlive the form file's deletion.</summary>
     [Test] procedure D1_FormFileReadOnce;
     /// <summary>D2: "no form file" is remembered too, and another source file is asked afresh.</summary>
@@ -176,6 +200,186 @@ procedure TDLV171FactSpeedTest.E4_StringPartsRepeatLaterWins;
 begin
   Assert.AreEqual('0:a|1:b', PutParts('v171parts.pas', ['a', 'b'], [0, 1]), 'distinct parts');
   Assert.AreEqual('0:c|1:b', PutParts('v171repeat.pas', ['a', 'b', 'c'], [0, 1, 0]), 'the later part 0 wins');
+end;
+
+function TDLV171FactSpeedTest.Scalar(const pSql: string): string;
+begin
+  Result:= VarToStrDef(FObj.GetConnection.ExecSQLScalar(pSql), '<null>');
+end;
+
+{ One file: a procedure per name, then pRefs refs named r0, r1, .. (an odd one has a receiver text, an even
+  one an enclosing symbol). Committed or rolled back. Returns the first symbol's id. }
+function TDLV171FactSpeedTest.PutFile(const pFile: string; const pNames: TArray<string>; pRefs: Integer; pCommit: Boolean): Int64;
+var
+  Tok: TFileTxToken;
+begin
+  Result:= 0;
+  Tok:= FStore.OpenFileTx(pFile, 0, 'sha', 'delphi13');
+  try
+    for var I: Integer:= 0 to High(pNames) do
+    begin
+      var S: TSymbol:= Default(TSymbol);
+      S.Kind         := skProcedure;
+      S.Name         := pNames[I];
+      S.QualifiedName:= ExtractFileName(pFile) + '.' + pNames[I];
+      S.ParentId     := -1;
+      S.StartLine    := I + 1;
+      S.EndLine      := I + 1;
+      S.StartCol     := 1;
+      var Id: Int64:= FStore.UpsertSymbol(Tok, S);
+      if Result = 0 then Result:= Id;
+    end;
+    for var I: Integer:= 0 to pRefs - 1 do
+    begin
+      var R: TReference:= Default(TReference);
+      R.Kind     := 'call';
+      R.NameText := 'r' + IntToStr(I);
+      R.StartLine:= I + 1;
+      if Odd(I) then R.ReceiverText:= 'Recv' else R.EnclosingSymbolId:= Result;
+      FStore.UpsertReference(Tok, R);
+    end;
+    if pCommit then FStore.CommitFileTx(Tok) else FStore.RollbackFileTx(Tok);
+  except
+    FStore.RollbackFileTx(Tok);
+    raise;
+  end;
+end;
+
+const
+  SQL_NAMES    = 'SELECT group_concat(name, ''|'') FROM (SELECT name FROM symbol_names ORDER BY name)';
+  SQL_TABLE    = 'SELECT COUNT(*) FROM sqlite_master WHERE name = ''symbol_names''';
+  SQL_TRIGGERS = 'SELECT COUNT(*) FROM sqlite_master WHERE type = ''trigger'' AND tbl_name = ''symbols''';
+  { 0 = symbol_names is exactly the distinct names of symbols }
+  SQL_OFF      = 'SELECT (SELECT COUNT(*) FROM (SELECT DISTINCT name FROM symbols EXCEPT SELECT name FROM symbol_names)) + ' +
+                 '(SELECT COUNT(*) FROM (SELECT name FROM symbol_names EXCEPT SELECT name FROM symbols))';
+
+procedure TDLV171FactSpeedTest.N1_NamesFilledAfterFreshWalk;
+begin
+  FStore.BeginFileBatch;
+  PutFile('v171n1.pas', ['Beta', 'Alpha', 'Beta'], 0, True);
+  Assert.AreEqual('0', Scalar(SQL_TABLE), 'no table while the walk runs');
+  FStore.Checkpoint;
+  Assert.AreEqual('Alpha|Beta', Scalar(SQL_NAMES));
+  PutFile('v171n1b.pas', ['Gamma'], 0, True);
+  Assert.AreEqual('Alpha|Beta|Gamma', Scalar(SQL_NAMES), 'settled with the next file');
+end;
+
+procedure TDLV171FactSpeedTest.N2_InterruptedWalkHealed;
+begin
+  FStore.BeginFileBatch;
+  PutFile('v171n2.pas', ['Beta', 'Alpha'], 0, True);
+  FStore.EndFileBatch; { the files are stored, the fill is not }
+  Assert.AreEqual('0', Scalar(SQL_TABLE), 'still owed');
+  FStore.Migrate;
+  Assert.AreEqual('Alpha|Beta', Scalar(SQL_NAMES));
+end;
+
+procedure TDLV171FactSpeedTest.N3_LaterFilesKeepItExact;
+begin
+  PutFile('v171n3.pas', ['Alpha', 'Shared'], 0, True);
+  Assert.AreEqual('Alpha|Shared', Scalar(SQL_NAMES), 'one file outside a walk');
+  FStore.BeginFileBatch;
+  PutFile('v171n3b.pas', ['Beta', 'Shared'], 0, True);
+  FStore.Checkpoint;
+  Assert.AreEqual('Alpha|Beta|Shared', Scalar(SQL_NAMES), 'a walk');
+  PutFile('v171n3.pas', ['ALPHA', 'New'], 0, True);
+  Assert.AreEqual('ALPHA|Beta|New|Shared', Scalar(SQL_NAMES), 're-cased, added; Shared stays through the other file');
+  PutFile('v171n3b.pas', ['Beta'], 0, True);
+  Assert.AreEqual('ALPHA|Beta|New', Scalar(SQL_NAMES), 'Shared left with its last symbol');
+  Assert.AreEqual('0', Scalar(SQL_OFF));
+end;
+
+procedure TDLV171FactSpeedTest.N4_RolledBackFileChangesNothing;
+begin
+  PutFile('v171n4.pas', ['Alpha', 'Beta'], 0, True);
+  PutFile('v171n4.pas', ['Alpha', 'Gamma'], 0, False);
+  Assert.AreEqual('Alpha|Beta', Scalar(SQL_NAMES));
+  Assert.AreEqual('0', Scalar(SQL_OFF));
+  PutFile('v171n4b.pas', ['Delta'], 0, True);
+  Assert.AreEqual('Alpha|Beta|Delta', Scalar(SQL_NAMES), 'nothing of the rolled back file leaks into the next one');
+end;
+
+procedure TDLV171FactSpeedTest.N5_MigrateDropsTriggersAndHeals;
+begin
+  PutFile('v171n5.pas', ['Alpha'], 0, True);
+  FObj.GetConnection.ExecSQL('CREATE TRIGGER symbol_names_ai AFTER INSERT ON symbols BEGIN ' +
+    'INSERT OR IGNORE INTO symbol_names(name) VALUES (new.name); END');
+  FStore.Migrate;
+  Assert.AreEqual('0', Scalar(SQL_TRIGGERS), 'the trigger is gone');
+  FObj.GetConnection.ExecSQL('INSERT INTO symbols(file_id, kind, name, qualified_name, start_line, start_col, end_line, end_col) ' +
+    'SELECT file_id, kind, ''Behind'', ''v171n5.Behind'', 1, 1, 1, 1 FROM symbols LIMIT 1');
+  Assert.AreEqual('Alpha', Scalar(SQL_NAMES), 'positive control: the foreign row is not in the table');
+  FStore.Migrate;
+  Assert.AreEqual('Alpha|Behind', Scalar(SQL_NAMES));
+end;
+
+procedure TDLV171FactSpeedTest.N6_EvictPurgeAndClear;
+var
+  Gone: string;
+begin
+  Gone:= TPath.Combine(FDir, 'gone');
+  TDirectory.CreateDirectory(Gone); { a root that is not there is not pruned }
+  PutFile(TPath.Combine(Gone, 'n6a.pas'), ['Alpha', 'Shared'], 0, True);
+  PutFile(TPath.Combine(Gone, 'n6b.pas'), ['Beta'], 0, True);
+  PutFile('v171n6.pas', ['Shared', 'Local'], 0, True);
+  Assert.AreEqual(2, Integer(Length(FStore.PruneMissingFiles([Gone]))), 'positive control: both files go');
+  Assert.AreEqual('Local|Shared', Scalar(SQL_NAMES), 'evicted');
+  FObj.GetConnection.ExecSQL('UPDATE symbols SET kind = ''local_var'' WHERE name = ''Local''');
+  FObj.PurgeLocals;
+  Assert.AreEqual('Shared', Scalar(SQL_NAMES), 'purged');
+  FStore.ClearAllFiles;
+  Assert.AreEqual('<null>', Scalar(SQL_NAMES), 'cleared');
+end;
+
+procedure TDLV171FactSpeedTest.N7_NoTriggerOnSymbols;
+begin
+  Assert.AreEqual('0', Scalar(SQL_TRIGGERS));
+end;
+
+procedure TDLV171FactSpeedTest.R1_RefsCrossBatches;
+const
+  REFS_MANY = 1100; { two full batches of 512 and a part }
+begin
+  PutFile('v171r1.pas', ['P'], REFS_MANY, True);
+  Assert.AreEqual(IntToStr(REFS_MANY), Scalar('SELECT COUNT(*) FROM refs'));
+  Assert.AreEqual('0', Scalar('SELECT COUNT(*) FROM refs a JOIN refs b ON b.id = a.id + 1 WHERE b.start_line <> a.start_line + 1'), 'ids in order');
+  Assert.AreEqual('0', Scalar('SELECT COUNT(*) FROM refs WHERE (start_line % 2 = 0) <> (receiver_text IS NOT NULL)'), 'receiver_text');
+  Assert.AreEqual('0', Scalar('SELECT COUNT(*) FROM refs WHERE (start_line % 2 = 1) <> (enclosing_symbol_id IS NOT NULL)'), 'enclosing_symbol_id');
+  Assert.AreEqual('0', Scalar('SELECT COUNT(*) FROM refs WHERE symbol_id IS NOT NULL OR access_mode IS NOT NULL'), 'never set');
+end;
+
+procedure TDLV171FactSpeedTest.R2_RollbackDropsBoundRefs;
+const
+  REFS_FEW = 3;
+begin
+  PutFile('v171r2.pas', ['P'], REFS_FEW, False);
+  PutFile('v171r2b.pas', ['Q'], 1, True);
+  Assert.AreEqual('1', Scalar('SELECT COUNT(*) FROM refs'));
+end;
+
+procedure TDLV171FactSpeedTest.R3_VariantTagsLastRef;
+const
+  VARIANT_NO = 2;
+var
+  Tok: TFileTxToken;
+  R  : TReference;
+begin
+  Tok:= FStore.OpenFileTx('v171r3.pas', 0, 'sha', 'delphi13');
+  try
+    R:= Default(TReference);
+    R.Kind:= 'call';
+    for var N: string in ['a', 'b', 'c'] do
+    begin
+      R.NameText:= N;
+      FStore.UpsertReference(Tok, R);
+      if N = 'b' then FStore.TagLastRefIncVariant(Tok, VARIANT_NO);
+    end;
+    FStore.CommitFileTx(Tok);
+  except
+    FStore.RollbackFileTx(Tok);
+    raise;
+  end;
+  Assert.AreEqual('a0|b2|c0', Scalar('SELECT group_concat(name_text || inc_variant, ''|'') FROM (SELECT * FROM refs ORDER BY id)'));
 end;
 
 procedure TDLV171FactSpeedTest.D1_FormFileReadOnce;

@@ -4,7 +4,7 @@
   "group": "linting",
   "owner": "ENGINE",
   "status": "shipped",
-  "since": "2.0.0",
+  "since": "2.1.0",
   "summary": "eight rules for number code: overflow tests after the sum, 0.1 loop steps, Ln(0), NaN comparisons, Abs of the smallest integer, xor as power, Random(1)",
   "intro": "Read this to find number code that compiles, runs and gives a wrong answer: an overflow check that can never fire, a loop that makes one pass too many, a hash bucket with a negative index.",
   "wikiPage": "v210-number-rules",
@@ -20,6 +20,6 @@
     "date": "2026-12-20",
     "by": "ENGINE",
     "build": "1.70.0-alpha",
-    "surfaceHash": "211200063edc421a4908008275a819e3db5826375c8c59a2f124dea7cabcf3c3"
+    "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
   }
 }

@@ -85,7 +85,7 @@ Only measures with data can be chosen. The choice is part of the address, for ex
 ## What the page shows
 
 * **The day of the index.** The panel beside the map says when the index last took in a file, in UTC.
-* **Own code only.** These are the units the project file names, outside library folders. The header counts the units left out.
+* **Own code only.** These are the units the project file names and all indexed units below their folders, so also a unit that only the `.dproj` names. Library and vendored folders stay out. The header counts the units left out. A unit that only the `.dproj` names, alone in a folder outside the project, is not found: name it in the `.dpr` too.
 * **The README.** The tour begins with the title and the first paragraph of the nearest README. It looks in the folder of the project file, then in the folders above it up to the version-control root, and names the file.
 * **The main window** is the form with most events among those the project file creates with `Application.CreateForm`. If it creates none, it is the first form the project file shows or runs. When neither is certain, the tour says that the project file does not show which window opens first, and links the units it calls.
 * **Links between units** come from the `uses` entries that the index resolved. Two units that only have a method of the same name are not linked.
@@ -93,7 +93,7 @@ Only measures with data can be chosen. The choice is part of the address, for ex
 
 ## Read it carefully
 
-* **A missing unit.** A unit that the project file does not name is not on the page. Run `reconcile-project` to find such units.
+* **A missing unit.** A unit outside the folders of the project that the `.dpr` does not name is not on the page. Run `reconcile-project` to find such units.
 * **An old index gives an old page.** Index the project again, then write the page again.
 
 ## Exit codes

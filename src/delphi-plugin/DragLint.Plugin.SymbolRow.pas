@@ -65,13 +65,17 @@ const
 /// NAME_SCAN_ABOVE rows, or the trigram fill is owed) pick at most SYMBOL_RESULT_CAP + 1 names from symbol_names
 /// (0.74 M rows in the library, not 2.36 M) and then read their symbols through the name index. Same rows: each name
 /// has at least one symbol, so the first SYMBOL_RESULT_CAP + 1 rows lie within the first that many names
-/// (tests\dltester\areas\v170bnamestable).</remarks>
+/// (tests\dltester\areas\v170bnamestable).
+/// 2.0 FACTSPEED: the table is believed only while schema_meta.symbol_names_upto is the highest symbols.id; an engine
+/// that does not know it (1.70) may have written the index since. A tier that reads the table then ends the statement
+/// with an error, and the caller asks the fallback statement (SymbolSqlNeedsFallback): slower, never short.</remarks>
 function BuildSymbolSql(const pText: string; pMode: TSymbolMatchMode; pNames: Boolean = True): string;
 
-/// <summary>True when a `drag-lint sql` answer says the index has no symbol_names table (built before 1.71).</summary>
+/// <summary>True when a `drag-lint sql` answer says the index has no symbol_names table (built before 1.71), or one
+/// that an engine not knowing it has left behind the symbols.</summary>
 /// <param name="pOutput">The engine's output (stdout + stderr) for a BuildSymbolSql statement.</param>
 /// <returns>True when the caller must run BuildSymbolSql(.., False) on that index instead.</returns>
-/// <remarks>Pure. Matches SQLite's "no such table: symbol_names".</remarks>
+/// <remarks>Pure. Matches SQLite's "no such table: symbol_names" and the "malformed JSON" BuildSymbolSql provokes.</remarks>
 function SymbolSqlNeedsFallback(const pOutput: string): Boolean;
 
 /// <summary>Reads the rows of a `drag-lint sql --json` answer built by BuildSymbolSql.</summary>
@@ -162,7 +166,7 @@ end;
 
 function SymbolSqlNeedsFallback(const pOutput: string): Boolean;
 begin
-  Result:= ContainsText(pOutput, 'no such table: symbol_names');
+  Result:= ContainsText(pOutput, 'no such table: symbol_names') or ContainsText(pOutput, 'malformed JSON');
 end;
 
 function BuildSymbolSql(const pText: string; pMode: TSymbolMatchMode; pNames: Boolean): string;
@@ -170,6 +174,11 @@ const
   LIMIT_ONE_MORE = SYMBOL_RESULT_CAP + 1;
   TRIGRAM_LEN    = 3;
   OWED           = 'EXISTS (SELECT 1 FROM schema_meta WHERE key = ''trigram_fill_pending'')';
+  UPTO           = '(SELECT value FROM schema_meta WHERE key = ''symbol_names_upto'')';
+  HIGHEST        = '(SELECT CAST(coalesce(max(id), 0) AS TEXT) FROM symbols)';
+  { 1, or the statement ends with the error 'malformed JSON': SQL has no other way to refuse an answer. A subquery,
+    so it is asked once and not per name }
+  SETTLED        = '(SELECT CASE WHEN ' + UPTO + ' IS ' + HIGHEST + ' THEN 1 ELSE json(''symbol_names is not settled'') END)';
   ORDER_KEY      = ' ORDER BY r, length(name), name, id LIMIT ';
   NAME_KEY       = ' ORDER BY r, length(name), name LIMIT ';
 var
@@ -206,8 +215,8 @@ var
   function ScanTier(const pName, pWhere, pLimit: string): string;
   begin
     if not pNames then Exit(', ' + pName + ' AS (' + LTier + pWhere + ORDER_KEY + pLimit + ')');
-    Result:= ', ' + pName + 'names AS (SELECT ' + RankOf('n.name') + ' AS r, n.name FROM symbol_names n WHERE' + pWhere
-      + NAME_KEY + pLimit + '), ' + pName + ' AS (SELECT x.r, s.id, s.name FROM ' + pName + 'names x'
+    Result:= ', ' + pName + 'names AS (SELECT ' + RankOf('n.name') + ' AS r, n.name FROM symbol_names n WHERE ' + SETTLED
+      + ' AND' + pWhere + NAME_KEY + pLimit + '), ' + pName + ' AS (SELECT x.r, s.id, s.name FROM ' + pName + 'names x'
       + ' JOIN symbols s ON s.name = x.name)';
   end;
 
