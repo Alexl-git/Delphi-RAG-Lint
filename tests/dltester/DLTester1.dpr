@@ -353,7 +353,8 @@ uses
   DLT.Area.V171hoverlink in 'areas\v171hoverlink\DLT.Area.V171hoverlink.pas',
   DLT.Area.V171smallfix in 'areas\v171smallfix\DLT.Area.V171smallfix.pas',
   DLT.Area.V171fpsweepb in 'areas\v171fpsweepb\DLT.Area.V171fpsweepb.pas',
-  DLT.Area.V171ttreaddfm in 'areas\v171ttreaddfm\DLT.Area.V171ttreaddfm.pas';
+  DLT.Area.V171ttreaddfm in 'areas\v171ttreaddfm\DLT.Area.V171ttreaddfm.pas',
+  DLT.Area.V171graphjson in 'areas\v171graphjson\DLT.Area.V171graphjson.pas';
 
 const
   EXIT_FAILED = 1;
