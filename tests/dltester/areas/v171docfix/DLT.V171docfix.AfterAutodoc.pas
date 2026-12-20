@@ -25,6 +25,13 @@ type
     FShared: string;
     FEditsA: string;
     FEditsB: string;
+    FJsonStale: string;
+    FJsonAfter: string;
+    FReportStale: string;
+    FReportAfter: string;
+    FExitStale: Integer;
+    FMapStale: string;
+    FMapAfter: string;
   public
     /// <summary>Indexes both projects, lints, documents, reindexes P1, lints, reindexes P2, lints, documents again.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -38,6 +45,17 @@ type
     [Test] procedure ReportedAfterAutodoc;
     /// <summary>Control: the const, routine and var that code uses are silent before and after.</summary>
     [Test] procedure UsedSymbolsStaySilent;
+    /// <summary>GATE, P2 stale: `--json` carries one shared-unit-checks-withheld row (severity info, empty file_path)
+    /// that names p2 (lower case) with its count and the rule, and nothing else.</summary>
+    [Test] procedure WithheldRowInJson;
+    /// <summary>GATE: the row is no finding: `--fail-on hint` still exits 0.</summary>
+    [Test] procedure WithheldRowIsNotAFinding;
+    /// <summary>GATE, P2 stale: the report file names the project, the count and the rules.</summary>
+    [Test] procedure WithheldLineInReport;
+    /// <summary>The findings map skips the row (0 findings, none outside the index); control: it counts the two real findings.</summary>
+    [Test] procedure FindingsMapSkipsTheRow;
+    /// <summary>Control, both current: no row and no report line, and the two findings are in the document.</summary>
+    [Test] procedure NoRowWhenBothCurrent;
     /// <summary>GATE: the second `document-all` proposes 0 edits.</summary>
     [Test] procedure SecondDocumentNoEdits;
   end;
@@ -45,9 +63,13 @@ type
 implementation
 
 uses
+  System.IOUtils,
+  System.JSON,
   System.SysUtils,
+  DUnitX.Exceptions,
   DLT.Doc1.Util,
   DLT.Paths,
+  DLT.Process,
   DLT.T2c4.Common,
   DLT.T3s1.Common,
   DLT.T4e5.Common;
@@ -55,6 +77,9 @@ uses
 const
   CDead: array[0..2] of string = ('MachineEpsilon', 'GDeadCounter', 'UTF8CEncode');
   CUsed: array[0..2] of string = ('CLiveLimit', 'GLiveCounter', 'ScaleValue');
+  ROW = 'shared-unit-checks-withheld';
+  LINT_RULE = 'unused-global';
+  DEAD_GLOBALS = 2;  { MachineEpsilon, GDeadCounter }
   CProjects: array[0..1] of string = ('P1', 'P2');
 
 { One project that lists the shared unit and its own main unit. }
@@ -97,6 +122,42 @@ begin
       Result:= Result + Line + #10;
 end;
 
+{ The unused-global findings of P1 as --json; --library-db none keeps the platform-library note row out. }
+function LintJson(pFx: TC4Fx; out pExit: Integer): string;
+begin
+  var R: TDLProcResult:= TT3.Go(pFx, ['lint-all', '--db', pFx.P('P1.sqlite'), '--config', pFx.P('drag-lint.json'), '--rules-dir', TDLPaths.Repo('rules'),
+    '--rule', LINT_RULE, '--library-db', 'none', '--fail-on', 'hint', '--json']);
+  pExit := R.ExitCode;
+  Result:= R.StdOut;
+end;
+
+{ The parsed document; fails the test when it is no array. The caller frees it. }
+function DocOf(const pText: string): TJSONArray;
+begin
+  var V: TJSONValue:= TJSONObject.ParseJSONValue(pText.Trim);
+  if V is TJSONArray then Exit(TJSONArray(V));
+  V.Free;
+  raise ETestFailure.Create('no JSON array: ' + pText);
+end;
+
+{ 'findings/outside' of ask findings-map over a saved lint-all --json document; the engine's output when it wrote no meta.json. }
+function MapCounts(pFx: TC4Fx; const pName, pJson: string): string;
+begin
+  TD1.Put(pFx.P(pName + '.json'), pJson);
+  var OutRoot: string:= pFx.P(pName);
+  Result:= TT3.Go(pFx, ['ask', 'findings-map', '--target', pFx.P(pName + '.json'), '--db', pFx.P('P1.sqlite'), '--plain', '--out-root', OutRoot]).Both;
+  if not TDirectory.Exists(OutRoot) then Exit;
+  for var F: string in TDirectory.GetFiles(OutRoot, 'meta.json', TSearchOption.soAllDirectories) do
+  begin
+    var Meta: TJSONValue:= TJSONObject.ParseJSONValue(TFile.ReadAllText(F));
+    try
+      Result:= Meta.GetValue<string>('emitter.Findings', '?') + '/' + Meta.GetValue<string>('emitter.OutsideIndex', '?');
+    finally
+      Meta.Free;
+    end;
+  end;
+end;
+
 function DocumentEdits(pFx: TC4Fx; const pExtra: array of string): string;
 begin
   var Args: TArray<string>:= ['document-all', '--db', pFx.P('P1.sqlite'), '--json'];
@@ -125,8 +186,15 @@ begin
     FShared:= TD1.Get(Fx.P('shared\SharedMath.pas'));
     IndexProject(Fx, 'P1');
     FSibStale:= LintShared(Fx);
+    FReportStale:= TFile.ReadAllText(Fx.P('lintall.txt'));
+    FJsonStale  := LintJson(Fx, FExitStale);
     IndexProject(Fx, 'P2');
     FAfter := LintShared(Fx);
+    FReportAfter:= TFile.ReadAllText(Fx.P('lintall.txt'));
+    var ExitAfter: Integer;
+    FJsonAfter:= LintJson(Fx, ExitAfter);
+    FMapStale:= MapCounts(Fx, 'mapstale', FJsonStale);
+    FMapAfter:= MapCounts(Fx, 'mapafter', FJsonAfter);
     FEditsB:= DocumentEdits(Fx, []);
   finally
     Fx.Free;
@@ -164,6 +232,53 @@ procedure TDLV171docfixAfterAutodocTest.UsedSymbolsStaySilent;
 begin
   for var N: string in CUsed do
     Assert.IsFalse(C4Rx(FBefore + FAfter, '\b' + N + '\b'), N + ': ' + FBefore + FAfter);
+end;
+
+procedure TDLV171docfixAfterAutodocTest.WithheldRowInJson;
+begin
+  var Doc: TJSONArray:= DocOf(FJsonStale);
+  try
+    Assert.AreEqual(1, Doc.Count, 'rows: ' + FJsonStale);
+    var R: TJSONValue:= Doc[0];
+    Assert.AreEqual(ROW, R.GetValue<string>('rule', ''));
+    Assert.AreEqual('info', R.GetValue<string>('severity', ''));
+    Assert.AreEqual('', R.GetValue<string>('file_path', '(none)'));
+    Assert.AreEqual('sibling-index-not-current', R.GetValue<string>('reason', ''));
+    Assert.AreEqual('withheld', R.GetValue<string>('rules.' + LINT_RULE, ''));
+    Assert.AreEqual(DEAD_GLOBALS, R.GetValue<Integer>('projects.p2', 0), 'checks P2 withheld: ' + FJsonStale);
+  finally
+    Doc.Free;
+  end;
+end;
+
+procedure TDLV171docfixAfterAutodocTest.WithheldRowIsNotAFinding;
+begin
+  Assert.Contains(FJsonStale, ROW);
+  Assert.AreEqual(0, FExitStale, 'exit code with only the note row');
+end;
+
+procedure TDLV171docfixAfterAutodocTest.WithheldLineInReport;
+begin
+  Assert.IsTrue(C4Rx(FReportStale, 'lint-all: note: \d+ check\(s\) on shared units withheld[^\n]*\bp2 \(\d+\)'), 'report: ' + FReportStale);
+  Assert.IsTrue(C4Rx(FReportStale, 'on shared units withheld[^\n]*unused-public-symbol'), 'rules named: ' + FReportStale);
+end;
+
+procedure TDLV171docfixAfterAutodocTest.FindingsMapSkipsTheRow;
+begin
+  Assert.AreEqual('0/0', FMapStale, 'only the note row');
+  Assert.AreEqual('2/0', FMapAfter, 'two findings');
+end;
+
+procedure TDLV171docfixAfterAutodocTest.NoRowWhenBothCurrent;
+begin
+  Assert.IsFalse(FReportAfter.Contains('on shared units withheld'), 'report: ' + FReportAfter);
+  Assert.IsFalse(FJsonAfter.Contains(ROW), 'row: ' + FJsonAfter);
+  var Doc: TJSONArray:= DocOf(FJsonAfter);
+  try
+    Assert.AreEqual(DEAD_GLOBALS, Doc.Count, 'findings: ' + FJsonAfter);
+  finally
+    Doc.Free;
+  end;
 end;
 
 procedure TDLV171docfixAfterAutodocTest.SecondDocumentNoEdits;

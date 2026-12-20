@@ -198,6 +198,12 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
   library is attached and a library-dependent rule was wanted (`--library-db none` writes no row). It takes no part in
   `--fail-on`, the baseline or the exit code. A consumer that counts or iterates the rows must skip it by its `rule` id
   (the same goes for the `third-party-skipped` row), never by position.
+  Since 1.71 a second note row, `shared-unit-checks-withheld` (same shape, `reason` = `sibling-index-not-current`,
+  `rules` = {id: `withheld`}, `projects` = {project name in lower case: checks withheld}), is written when an unused-symbol
+  check on a unit that other projects list could not be decided because the index of one of them is missing or not fresh.
+  A drop in unused-global / unused-public-symbol findings beside this row is not a fix: reindex the named projects and lint
+  again. Skip it by its `rule` id too; the report has the same line and the summary a ` -- N check(s) on shared units
+  withheld` suffix.
 
 Add `--json` to any query for machine-readable output.
 
