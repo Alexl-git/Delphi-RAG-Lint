@@ -287,6 +287,7 @@ uses
   DLT.Area.V170tcg in 'areas\v170tcg\DLT.Area.V170tcg.pas',
   DLT.Area.V170exta in 'areas\v170exta\DLT.Area.V170exta.pas',
   DLT.Area.V170fixr1 in 'areas\v170fixr1\DLT.Area.V170fixr1.pas',
+  DLT.Area.V171usessuffix in 'areas\v171usessuffix\DLT.Area.V171usessuffix.pas',
   DLT.Area.V170extb in 'areas\v170extb\DLT.Area.V170extb.pas',
   DLT.Area.V170fp170 in 'areas\v170fp170\DLT.Area.V170fp170.pas',
   DLT.Area.V170initdeps in 'areas\v170initdeps\DLT.Area.V170initdeps.pas',
