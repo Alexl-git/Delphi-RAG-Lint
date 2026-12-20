@@ -1,0 +1,67 @@
+autotest__run_enum_read_inside_with	RESIDUAL: line 63 cmdOther (with GetEwObj do, a function result) is still bound to the enum value	TDLT2fEnumReadInsideWithTest.ResidualFunctionResultBoundToEnum	exe	check-for-check
+autotest__run_enum_read_inside_with	UNDECIDABLE TARGET: with GetEwObj do X := cmdOther fires once	TDLT2fEnumReadInsideWithTest.UndecidableTargetFiresOnce	exe	check-for-check
+autotest__run_enum_read_inside_with	and it names the enum value it is NOT	TDLT2fEnumReadInsideWithTest.NamesEnumValue	exe	check-for-check
+autotest__run_enum_read_inside_with	and it is a warning	TDLT2fEnumReadInsideWithTest.IsWarning	exe	check-for-check
+autotest__run_enum_read_inside_with	NO MEMBER: an enum read in a with body with no same-named member is SILENT	TDLT2fEnumReadInsideWithTest.NoMemberSilent	exe	check-for-check
+autotest__run_enum_read_inside_with	QUALIFIED: TEwCmd.cmdDelta inside the with is SILENT	TDLT2fEnumReadInsideWithTest.QualifiedSilent	exe	check-for-check
+autotest__run_enum_read_inside_with	NO WITH: a bare enum read outside any with is SILENT	TDLT2fEnumReadInsideWithTest.NoWithSilent	exe	check-for-check
+autotest__run_enum_read_inside_with	exactly the one positive, nothing else	TDLT2fEnumReadInsideWithTest.ExactlyOnePositive	exe	check-for-check
+autotest__run_enum_read_inside_with	with-hides-outer-symbol is silent on the positive and the R7-closed sites	TDLT2fEnumReadInsideWithTest.OlderRuleSilentOnSites	exe	check-for-check
+autotest__run_enum_read_inside_with	lint <file> --rule enum-read-inside-with reports the positive	TDLT2fEnumReadInsideWithTest.PerFileRulePathReports	exe	check-for-check
+autotest__run_enum_read_inside_with	a disabling config reports nothing	TDLT2fEnumReadInsideWithTest.DisablingConfigReportsNothing	exe	check-for-check
+autotest__run_enum_read_inside_with	POSITIVE CONTROL: the off run still produced other findings	TDLT2fEnumReadInsideWithTest.PositiveControlOffRunHasFindings	exe	check-for-check
+autotest__run_enum_read_inside_with	R7 CLOSED: line 15 cmdDelta is bound to the FIELD TEwRec.cmdDelta, not the enum value	TDLT2fEnumReadInsideWithTest.R7RecordFieldBoundToField	exe	check-for-check
+autotest__run_enum_read_inside_with	and it names the with-target member that wins	TDLT2fEnumReadInsideWithTest.NamesWithMember	exe	check-for-check
+autotest__run_enum_read_inside_with	B5 DECIDED: line 56 cmdPlain binds the last-used unit's member uEwTypes2.TEwDup.cmdPlain (Delphi tie-break)	TDLT2fEnumReadInsideWithTest.B5TieBreakBindsLastUnit	exe	check-for-check
+autotest__run_autodoc_all_labels_covers_renderer	P1 the extractor finds a planted AppendFact label	TDLT2a1AutodocAllLabelsCoversRendererTest.P1AppendFactLabel	none	check-for-check
+autotest__run_autodoc_all_labels_covers_renderer	P1 the extractor finds a planted Format label, cut at its first %	TDLT2a1AutodocAllLabelsCoversRendererTest.P1FormatLabelCutAtPercent	none	check-for-check
+autotest__run_autodoc_all_labels_covers_renderer	P1 the extractor finds both RefVerb:= literals	TDLT2a1AutodocAllLabelsCoversRendererTest.P1BothRefVerbLiterals	none	check-for-check
+autotest__run_autodoc_all_labels_covers_renderer	P1 the extractor finds both RWLine:= literals (plain and RWLine + ...)	TDLT2a1AutodocAllLabelsCoversRendererTest.P1BothRwLineLiterals	none	check-for-check
+autotest__run_autodoc_all_labels_covers_renderer	P1 the extractor finds both arms of a RefVerb:= if-expression	TDLT2a1AutodocAllLabelsCoversRendererTest.P1BothIfExpressionArms	none	check-for-check
+autotest__run_autodoc_all_labels_covers_renderer	N1 a label inside { }, // or (* *) is NOT collected	TDLT2a1AutodocAllLabelsCoversRendererTest.N1CommentedLabelsIgnored	none	check-for-check
+autotest__run_autodoc_all_labels_covers_renderer	N1 the synthetic yields exactly the 9 planted labels	TDLT2a1AutodocAllLabelsCoversRendererTest.N1ExactlyNinePlanted	none	check-for-check
+autotest__run_autodoc_all_labels_covers_renderer	P2 the ALL_LABELS reader finds every literal in the array and nothing else	TDLT2a1AutodocAllLabelsCoversRendererTest.P2RegisteredReader	none	check-for-check
+autotest__run_autodoc_all_labels_covers_renderer	E0 the renderer scan found labels at all	TDLT2a1AutodocAllLabelsCoversRendererTest.E0RendererLabelsFound	none	check-for-check
+autotest__run_autodoc_all_labels_covers_renderer	E0 the ALL_LABELS array was found and is non-empty	TDLT2a1AutodocAllLabelsCoversRendererTest.E0AllLabelsFound	none	check-for-check
+autotest__run_autodoc_all_labels_covers_renderer	E1 every emitted label is registered in ALL_LABELS or on the exemption list	TDLT2a1AutodocAllLabelsCoversRendererTest.E1EveryEmittedRegistered	none	check-for-check
+autotest__run_autodoc_all_labels_covers_renderer	E2 every registered label is still emitted by the renderer (no stale registration)	TDLT2a1AutodocAllLabelsCoversRendererTest.E2NoStaleRegistration	none	check-for-check
+autotest__run_autodoc_all_labels_covers_renderer	E3 every exempt bare word IS emitted and is NOT registered (the exemption is live, two-way)	TDLT2a1AutodocAllLabelsCoversRendererTest.E3ExemptionIsLive	none	check-for-check
+autotest__run_autodoc_all_labels_covers_renderer	E4 every legacy label IS registered and is NOT emitted (the retirement is live, two-way)	TDLT2a1AutodocAllLabelsCoversRendererTest.E4LegacyRetirementIsLive	none	check-for-check
+autotest__run_autodoc_all_labels_covers_renderer	E5 CONTROL the replacement label "Effect-free (proven)" IS emitted AND IS registered	TDLT2a1AutodocAllLabelsCoversRendererTest.E5ReplacementLabelBoth	none	check-for-check
+autotest__run_coverage	inB indexed by B	TDLT2d2CoverageTest.InB_IndexedByB	exe	check-for-check
+autotest__run_coverage	copy excluded	TDLT2d2CoverageTest.Copy_Excluded	exe	check-for-check
+autotest__run_coverage	unassigned flagged	TDLT2d2CoverageTest.Unassigned_Flagged	exe	check-for-check
+autotest__run_enum_read_inside_with	R7 CLOSED: the RECORD site (15) is silent -- the index binds the member now	TDLT2fEnumReadInsideWithTest.RecordSiteSilent	exe	check-for-check
+autotest__run_enum_read_inside_with	R7 CLOSED: the CLASS site (22) is silent -- the index binds the member now	TDLT2fEnumReadInsideWithTest.ClassSiteSilent	exe	check-for-check
+autotest__run_enum_read_inside_with	NOT ENUM: a with-member read that names no enum value is SILENT	TDLT2fEnumReadInsideWithTest.NotEnumSilent	exe	check-for-check
+autotest__run_enum_read_inside_with	B5 DECIDED: the two-declaration target (56) is SILENT -- the index binds the member now	TDLT2fEnumReadInsideWithTest.TwoDeclarationTargetSilent	exe	check-for-check
+autotest__run_autodoc_all_labels_covers_renderer	P1 the extractor cuts a label at " -- "	TDLT2a1AutodocAllLabelsCoversRendererTest.P1CutAtDoubleDash	none	check-for-check
+autotest__run_coverage	inA indexed by A	TDLT2d2CoverageTest.InA_IndexedByA	exe	check-for-check
+autotest__run_convert_apply_stale_dfm	V <*> fixture index built	TDLT2c4StaleDfmTest.StaleDfmCheck	exe	check-for-check
+autotest__run_convert_apply_stale_dfm	<*>1 text --apply: exit 1, one 'REFUSED: <stale .dfm>' line, no ERROR: line	TDLT2c4StaleDfmTest.StaleDfmCheck	exe	check-for-check
+autotest__run_convert_apply_stale_dfm	<*>2 json --apply: exit 1, ok=false, refused=true, reason names the stale .dfm	TDLT2c4StaleDfmTest.StaleDfmCheck	exe	check-for-check
+autotest__run_convert_apply_stale_dfm	<*>3 .pas and .dfm byte-identical	TDLT2c4StaleDfmTest.StaleDfmCheck	exe	check-for-check
+autotest__run_convert_apply_stale_dfm	<*>4 json dry run is refused by the span check	TDLT2c4StaleDfmTest.StaleDfmCheck	exe	check-for-check
+autotest__run_convert_apply_stale_dfm	F1 fresh: exit 0, ok=true, refused=false, converted	TDLT2c4StaleDfmTest.StaleDfmCheck	exe	check-for-check
+autotest__run_convert_apply_stale_dfm	F2 fresh: the .dfm now holds the To type	TDLT2c4StaleDfmTest.StaleDfmCheck	exe	check-for-check
+autotest__run_convert_apply_stale_dfm	L5 the sibling btnB block is still in the .dfm	TDLT2c4StaleDfmTest.StaleDfmCheck	exe	check-for-check
+autotest__run_fieldrepo_editor	DevEx: DevExpress library present	TDLT4e2FieldrepoEditorTest.T4e2FieldrepoEditorCheck	none	check-for-check
+autotest__run_fieldrepo_editor	DevEx: the build succeeds (gated dcc)	TDLT4e2FieldrepoEditorTest.T4e2FieldrepoEditorCheck	none	check-for-check
+autotest__run_fieldrepo_editor	DevEx: the exe exists	TDLT4e2FieldrepoEditorTest.T4e2FieldrepoEditorCheck	none	check-for-check
+autotest__run_fieldrepo_editor	DevEx: no SKIP line	TDLT4e2FieldrepoEditorTest.T4e2FieldrepoEditorCheck	none	check-for-check
+autotest__run_fieldrepo_editor	DevEx: a SUMMARY line	TDLT4e2FieldrepoEditorTest.T4e2FieldrepoEditorCheck	none	check-for-check
+autotest__run_fieldrepo_editor	DevEx: the exe reports GRID DevExpress cxGrid	TDLT4e2FieldrepoEditorTest.T4e2FieldrepoEditorCheck	none	check-for-check
+autotest__run_fieldrepo_editor	DevEx: PASS tabs=4	TDLT4e2FieldrepoEditorTest.T4e2FieldrepoEditorCheck	none	check-for-check
+autotest__run_fieldrepo_editor	DevEx: exit 0 and fail=0	TDLT4e2FieldrepoEditorTest.T4e2FieldrepoEditorCheck	none	check-for-check
+autotest__run_fieldrepo_editor	Std: the build succeeds (gated dcc)	TDLT4e2FieldrepoEditorTest.T4e2FieldrepoEditorCheck	none	check-for-check
+autotest__run_fieldrepo_editor	Std: the exe exists	TDLT4e2FieldrepoEditorTest.T4e2FieldrepoEditorCheck	none	check-for-check
+autotest__run_fieldrepo_editor	Std: no SKIP line	TDLT4e2FieldrepoEditorTest.T4e2FieldrepoEditorCheck	none	check-for-check
+autotest__run_fieldrepo_editor	Std: a SUMMARY line	TDLT4e2FieldrepoEditorTest.T4e2FieldrepoEditorCheck	none	check-for-check
+autotest__run_fieldrepo_editor	Std: the exe reports GRID TDBGrid	TDLT4e2FieldrepoEditorTest.T4e2FieldrepoEditorCheck	none	check-for-check
+autotest__run_fieldrepo_editor	Std: PASS tabs=4	TDLT4e2FieldrepoEditorTest.T4e2FieldrepoEditorCheck	none	check-for-check
+autotest__run_fieldrepo_editor	Std: exit 0 and fail=0	TDLT4e2FieldrepoEditorTest.T4e2FieldrepoEditorCheck	none	check-for-check
+autotest__run_fieldrepo_sqlbackup	the test runner builds (gated dcc)	TDLT4e1FieldrepoSqlbackupTest.TT4e1FieldrepoSqlbackupCheck	none	check-for-check
+autotest__run_fieldrepo_sqlbackup	the test exe exists	TDLT4e1FieldrepoSqlbackupTest.TT4e1FieldrepoSqlbackupCheck	none	check-for-check
+autotest__run_fieldrepo_sqlbackup	no unexpected SKIP line	TDLT4e1FieldrepoSqlbackupTest.TT4e1FieldrepoSqlbackupCheck	none	check-for-check
+autotest__run_fieldrepo_sqlbackup	a summary line (the runner did not crash)	TDLT4e1FieldrepoSqlbackupTest.TT4e1FieldrepoSqlbackupCheck	none	check-for-check
+autotest__run_fieldrepo_sqlbackup	exit 0 and fail=0	TDLT4e1FieldrepoSqlbackupTest.TT4e1FieldrepoSqlbackupCheck	none	check-for-check

@@ -1,0 +1,16 @@
+P1 the extractor finds a planted AppendFact label	static+runtime	1	
+P1 the extractor finds a planted Format label, cut at its first %	static+runtime	1	
+P1 the extractor finds both RefVerb:= literals	static+runtime	1	
+P1 the extractor finds both RWLine:= literals (plain and RWLine + ...)	static+runtime	1	
+P1 the extractor finds both arms of a RefVerb:= if-expression	static+runtime	1	
+P1 the extractor cuts a label at " -- "	static+runtime	1	
+N1 a label inside { }, // or (* *) is NOT collected	static+runtime	1	
+N1 the synthetic yields exactly the 9 planted labels	static+runtime	1	
+P2 the ALL_LABELS reader finds every literal in the array and nothing else	static+runtime	1	
+E0 the renderer scan found labels at all	static+runtime	1	
+E0 the ALL_LABELS array was found and is non-empty	static+runtime	1	
+E1 every emitted label is registered in ALL_LABELS or on the exemption list	static+runtime	1	
+E2 every registered label is still emitted by the renderer (no stale registration)	static+runtime	1	
+E3 every exempt bare word IS emitted and is NOT registered (the exemption is live, two-way)	static+runtime	1	
+E4 every legacy label IS registered and is NOT emitted (the retirement is live, two-way)	static+runtime	1	
+E5 CONTROL the replacement label "Effect-free (proven)" IS emitted AND IS registered	static+runtime	1	

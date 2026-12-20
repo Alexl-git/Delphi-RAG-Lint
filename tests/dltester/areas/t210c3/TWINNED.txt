@@ -1,0 +1,8 @@
+run_autodoc_all_labels_covers_renderer.ps1	TWINNED	TDLT2a1AutodocAllLabelsCoversRendererTest DELETED 2.1 CONV3 (exe-mode AGREE PASS/PASS, same engine; 16 checks; RED: E1 and E2 flipped in DRagLint.Doc.SharedFacts.pas, runner and twin fail the same check each)
+run_convert_apply_stale_dfm.ps1	TWINNED	TDLT2c4StaleDfmTest DELETED 2.1 CONV3 (exe-mode AGREE PASS/PASS, same engine; 28 checks; RED: stub engine, runner 6 PASS / 24 FAIL and twin 6 PASS / 23 FAIL plus the fixture check, same 6 green)
+run_coverage.ps1	TWINNED	TDLT2d2CoverageTest DELETED 2.1 CONV3 (exe-mode AGREE PASS/PASS, same engine; 4 checks; RED: stub engine, runner and twin 4 of 4 FAIL)
+run_enum_read_inside_with.ps1	TWINNED	TDLT2fEnumReadInsideWithTest DELETED 2.1 CONV3 (exe-mode AGREE PASS/PASS, same engine; 19 checks; RED: stub engine, the runner stops at its first FATAL (index not created), the twin fails 19 of 19)
+run_fieldrepo_editor.ps1	TWINNED	TDLT4e2FieldrepoEditorTest DELETED 2.1 CONV3 (exe-mode AGREE PASS/PASS, same engine; 15 checks; RED: EXPECTED_TABS flipped, runner FAIL on both builds, twin red at PASS tabs=4 and exit 0 and fail=0 of both builds)
+run_fieldrepo_sqlbackup.ps1	TWINNED	TDLT4e1FieldrepoSqlbackupTest DELETED 2.1 CONV3 (exe-mode AGREE PASS/PASS, same engine; 5 checks; RED: SQL_MAGIC flipped, runner FAIL summary fail=3, twin red at exit 0 and fail=0)
+run_mcp_config_verb.ps1	TWINNED	TDLT4fs18McpConfigVerbTest DELETED 2.1 CONV3 (exe-mode AGREE PASS/PASS, same engine; 134 checks; RED: stub engine, runner 50 PASS / 85 FAIL and twin 50 PASS / 84 FAIL)
+run_v1511_TLSPERF.ps1	TWINNED	TDLT4fs18TlsperfTest DELETED 2.1 CONV3 (exe-mode AGREE PASS/PASS, same engine; 2 arms; RED: stub engine, runner FAIL behaviour and twin red at behaviour, timing green in both)

@@ -1,0 +1,4 @@
+inA indexed by A	static+runtime	1	
+inB indexed by B	static+runtime	1	
+copy excluded	static+runtime	1	
+unassigned flagged	static+runtime	1	
