@@ -1,0 +1,4 @@
+C1 baseline parses both files	runtime	1	
+C2 touch only: nothing re-parsed, both up-to-date	runtime	1	
+C3 mtime refreshed: still nothing re-parsed	runtime	1	
+C4 real content change re-parses exactly that file	runtime	1	

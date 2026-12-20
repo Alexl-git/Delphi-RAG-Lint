@@ -1,0 +1,21 @@
+index exits 0	runtime	1	
+scaffold (default) exits 0	runtime	1	
+default: Color gets a concrete #link	runtime	1	
+default: KMax (read-only) NOT mentioned at all	runtime	1	
+default: Caption gets NO #link line	runtime	1	
+default: Caption gets NO #default line	runtime	1	
+default: Caption (FROM side) correctly reported DROPPED	runtime	1	
+default: FThing (writable field) gets NO #link line	runtime	1	
+default: FThing (writable field) gets NO #default line	runtime	1	
+default: FThing (FROM side) correctly reported DROPPED	runtime	1	
+--surface dfm exits 0	runtime	1	
+--surface dfm output == default output	runtime	1	
+--surface pas exits 0	runtime	1	
+pas: Color still gets a concrete #link	runtime	1	
+pas: Caption (public-only) NOW INCLUDED with a concrete #link	runtime	1	
+pas: KMax (read-only) STILL NOT mentioned at all	runtime	1	
+pas: FThing (writable field) NOW INCLUDED with a concrete #link	runtime	1	
+scaffold --out exits 0	runtime	1	
+emitted file exists	runtime	1	
+round-trip convert-validate: exit 0, OK, and ONLY 3 unreachable warnings on stdout (Caption public in TTo, FThing public in TTo, FThing public in TFrom)	runtime	1	
+bad --surface value exits 2	runtime	1	

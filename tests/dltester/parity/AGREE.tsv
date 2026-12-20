@@ -1503,3 +1503,15 @@ autotest__run_cyclefix_hardcast_multiclass_dcc	cee9974cd	PASS	PASS	exe
 autotest__run_cyclefix_part_all	cee9974cd	PASS	PASS	exe
 autotest__run_cyclefix_initorder_proof_dcc	cee9974cd	PASS	PASS	exe
 autotest__run_ask_no_graphviz	16c4aa9cd	PASS	PASS	exe
+autotest__run_closure_mainsource	324c667ef	PASS	PASS	exe
+autotest__run_convert_apply_only	324c667ef	PASS	PASS	exe
+autotest__run_convert_scaffold_assignability	324c667ef	PASS	PASS	exe
+autotest__run_index_content_hash_skip	324c667ef	PASS	PASS	exe
+autotest__run_v156_ANCDFM	324c667ef	PASS	PASS	exe
+autotest__run_v156_GCW	324c667ef	PASS	PASS	exe
+autotest__run_fieldrepo_alter	324c667ef	PASS	PASS	exe
+autotest__run_fieldrepo_lookup_tier	324c667ef	PASS	PASS	exe
+autotest__run_fieldrepo_schema	324c667ef	PASS	PASS	exe
+autotest__run_v163_RG_MODEL_facts8	324c667ef	PASS	PASS	exe
+autotest__run_v152_DFMDUP_single_decl	324c667ef	PASS	PASS	exe
+autotest__run_v153_SETTINGS_LINT	324c667ef	PASS	PASS	exe
