@@ -9,7 +9,7 @@ run_v161_fp_orm3b_ansi.ps1	DLT.T2o1.FpOrm3bAnsi	t2o1	2 tests	twin green+RED-prov
 run_v161_fp_scope.ps1	DLT.T2o1.FpScope	t2o1	22 tests	twin green+RED-proven
 run_v161_fp_with.ps1	DLT.T2o1.FpWith	t2o1	8 tests	twin green+RED-proven
 run_v161_FR2FIELDS.ps1	DLT.T2o1.Fr2fields	t2o1	16 tests	twin green+RED-proven
-run_v161_GATE.ps1	DLT.T2o1.Gate	t2o1	1 test	twin green+RED-proven; PARTIAL
+run_v161_GATE.ps1	DLT.T2o1.Gate	t2o1	1 test	twin green+RED-proven; PARTIAL; runner retired by DLT.AsyncProc.V161Gate
 run_v161_LINTSCOPE.ps1	DLT.T2o1.Lintscope	t2o1	16 tests	twin green+RED-proven
 run_v161_nits.ps1	DLT.T2o1.Nits	t2o1	13 tests	twin green+RED-proven
 run_v161_NORETURN.ps1	DLT.T2o1.Noreturn	t2o1	8 tests	twin green+RED-proven

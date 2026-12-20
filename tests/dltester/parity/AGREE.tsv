@@ -883,6 +883,7 @@ autotest__run_lintall_rule_list_narrows_project_rules	e8ec05f98	PASS	PASS	exe
 autotest__run_fresh_db_notes	e8ec05f98	PASS	PASS	exe
 autotest__run_v154_PARAMMODES	6f7e89ed5	PASS	PASS	exe
 autotest__run_v154_SQLTEXT	6f7e89ed5	PASS	PASS	exe
+autotest__run_v161_GATE	2397084fd	PASS	PASS	exe
 autotest__run_duplicate_unit_on_search_path	e8ec05f98	PASS	PASS	exe
 autotest__run_exception_facts	e8ec05f98	PASS	PASS	exe
 autotest__run_info_verb	e8ec05f98	PASS	PASS	exe
