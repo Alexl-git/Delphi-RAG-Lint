@@ -40,7 +40,8 @@ the method by-value arm of `used-before-assignment` reports nothing.
 * A second mention of the local in the same statement: `G.Two(X, X)`.
 * An `out` argument that may not run: right of `and` / `or`, or in a branch of an `if` expression.
 * A local a nested routine captures, and the stores `overwrite-before-read` also forgives: a nil
-  initialisation before a `try`, `X := nil` on an interface.
+  initialisation before a `try`, `X := nil` on an interface, and a default that only some paths to the
+  end of the routine overwrite.
 * For the by-value arm: a managed local, a static array (Delphi passes its address, and the callee may
   fill it), an untyped parameter, a pointer-typed parameter (`^T`, `Pointer`, `PChar`, `P` + capital,
   `LP` + capital), an assignment under the same guard, a statement that already reports the local as
