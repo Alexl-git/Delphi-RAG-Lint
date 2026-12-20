@@ -1,7 +1,7 @@
 unit DLT.V170bnamestable.Names;
 
-/// <summary>1.71 NAMESTABLE: symbol_names holds every distinct symbols.name exactly (three triggers on symbols keep
-/// it, Migrate creates and fills it on an older index), and the Symbol Search SQL scans it instead of symbols for
+/// <summary>1.71 NAMESTABLE: symbol_names holds every distinct symbols.name exactly (the store settles it
+/// in the transaction that changes symbols, Migrate creates and fills it on an older index), and the Symbol Search SQL scans it instead of symbols for
 /// the slow tiers -- with the rows of the single-scan reference (DLT.V170blibspeed2.SymbolSql) unchanged.</summary>
 /// <remarks>No PowerShell runner: Delphi-only. The row-equality cases of BuildSymbolSql live in
 /// DLT.V170blibspeed2.SymbolSql (Q1 / Q2 now run the names path); this unit pins the table itself, the fallback
@@ -39,6 +39,9 @@ type
     /// <summary>Without symbol_names the names statement fails with "no such table" (the plugin then asks
     /// BuildSymbolSql(.., False)) and the fallback statement still returns the reference rows.</summary>
     [Test] procedure N4_IndexWithoutTheTableTakesTheFallback;
+    /// <summary>Symbols written by an engine that does not know symbol_names: the names statement refuses (the marker
+    /// no longer matches), the fallback finds them, and the next writer settles the table.</summary>
+    [Test] procedure N7_ForeignWriterIsNoticed;
     /// <summary>The shape: the slow tiers read symbol_names, the fallback never names it, starts-with needs neither.</summary>
     [Test] procedure N5_NamesInTheStatement;
     /// <summary>A text whose starts-with rows alone fill the list (the contains tiers are then skipped): both
@@ -59,8 +62,7 @@ uses
   DLT.T4fS10.Common;
 
 const
-  DropNames = 'DROP TRIGGER IF EXISTS symbol_names_ai; DROP TRIGGER IF EXISTS symbol_names_ad; ' +
-    'DROP TRIGGER IF EXISTS symbol_names_au; DROP TABLE IF EXISTS symbol_names';
+  DropNames = 'DROP TABLE IF EXISTS symbol_names';
   DistinctNames = 'SELECT DISTINCT name FROM symbols ORDER BY name';
   TableNames    = 'SELECT name FROM symbol_names ORDER BY name';
   ManyRoutines  = 30;
@@ -210,8 +212,8 @@ begin
   Assert.AreEqual(0, TT4.Exec(Old, DropNames));
   Assert.AreEqual('0', Rows(Old, 'SELECT count(*) FROM sqlite_master WHERE name LIKE ''symbol_names%'''), 'the copy is "older"');
   IndexInto(FRoot, Old);
-  Assert.AreEqual('4', Rows(Old, 'SELECT count(*) FROM sqlite_master WHERE name LIKE ''symbol_names%'''),
-    'the table and its three triggers');
+  Assert.AreEqual('1', Rows(Old, 'SELECT count(*) FROM sqlite_master WHERE name LIKE ''symbol_names%'''),
+    'the table, and no trigger');
   AssertNamesExact(Old, 'migrated index');
 end;
 
@@ -228,6 +230,24 @@ begin
     for var T: string in ['od', 'odx', 'shared', 'a_b', 'zzz'] do
       Assert.AreEqual(Rows(FLib, BuildSymbolSql(T, M)), Rows(Old, BuildSymbolSql(T, M, False)), False,
         Format('fallback "%s" mode %d', [T, Ord(M)]));
+end;
+
+procedure TDLV170bNamesTableTest.N7_ForeignWriterIsNoticed;
+begin
+  var Db: string:= TPath.Combine(FFx.Work, 'names-foreign.sqlite');
+  TFile.Copy(FLib, Db, True);
+  Assert.AreEqual(0, TT4.Exec(Db, 'INSERT INTO symbols(file_id, kind, name, qualified_name, start_line, start_col, end_line, end_col) ' +
+    'SELECT file_id, kind, ''Qz_Foreign'', ''NamesLibA.Qz_Foreign'', 1, 1, 1, 1 FROM symbols LIMIT 1'));
+  Assert.AreEqual('', Rows(Db, 'SELECT name FROM symbol_names WHERE name = ''Qz_Foreign'''), 'positive control: the table does not hold it');
+  for var M: TSymbolMatchMode in [smmAnywhere, smmContains] do
+    for var T: string in ['qfgn', 'z_', 'od', 'shared'] do { the bare INSERT wrote no trigrams: no 3-letter piece of the new name }
+      Assert.AreEqual(Rows(Db, ReferenceSql(T, M)), Rows(Db, BuildSymbolSql(T, M, False)), False, Format('"%s" mode %d', [T, Ord(M)]));
+  var R: TDLProcResult:= TT4S10.Eng(['sql', '--query', BuildSymbolSql('z_', smmContains), '--db', Db, '--json'], FFx.Work);
+  Assert.AreNotEqual(0, R.ExitCode, 'the names statement refuses');
+  Assert.IsTrue(SymbolSqlNeedsFallback(R.Both), 'the plugin recognises the refusal: ' + R.Both);
+  Assert.Contains(Rows(Db, BuildSymbolSql('z_', smmContains, False)), 'Qz_Foreign');
+  IndexInto(FRoot, Db);
+  AssertNamesExact(Db, 'settled by the next writer');
 end;
 
 procedure TDLV170bNamesTableTest.N5_NamesInTheStatement;

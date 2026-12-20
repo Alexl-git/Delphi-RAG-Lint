@@ -601,7 +601,7 @@ begin
     pSb.Append(GUIDE_TANGLE);
   pSb.Append(GUIDE_LAYERS + LF + GUIDE_KEYS + LF + '<h3>What is on this page</h3><p class="muted">The own code of the project.');
   if pModel.LeftOut > 0 then
-    pSb.AppendFormat(' %s of the index left out: library code, or not named in the project file. To find a missing unit run drag-lint reconcile-project.',
+    pSb.AppendFormat(' %s of the index left out: library code, or outside the folders of the project. To find a missing unit run drag-lint reconcile-project.',
       [Counted(pModel.LeftOut, 'unit', 'units')]);
   pSb.Append('</p>');
   if pModel.IndexedUnix > 0 then

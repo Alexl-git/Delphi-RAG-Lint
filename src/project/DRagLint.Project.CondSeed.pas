@@ -474,6 +474,8 @@ var
   begin
     Conn.StartTransaction;
     try
+      { 2.0 FACTSPEED: the copied symbols would leave it short; absent, the walk's end or the next Migrate fills it }
+      Conn.ExecSQL('DROP TABLE IF EXISTS main.symbol_names');
       for var T: TSeedTable in ATables do CopyTable(T);  // dl:ok query-in-loop@7a71 -- REVIEWED 2026-12-16 LIBSPEED: one INSERT..SELECT per table of the schema (about 45), each moving the whole set
       Conn.ExecSQL(ADD_META);
       Conn.Commit;

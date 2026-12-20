@@ -1404,7 +1404,8 @@ begin
   if VOptions.Facts = nil then
     VOptions.Facts := TNoLookupFacts.Create;
   VWarnings := nil;
-  VAll := ScanDfm(pFormFile, '', loSameForm, VWarnings) + ModuleCandidates(pFormFile, VOptions, False, VWarnings);
+  VAll := ScanDfm(pFormFile, '', loSameForm, VWarnings); { the form first: both add to VWarnings }
+  VAll := VAll + ModuleCandidates(pFormFile, VOptions, False, VWarnings);
   VI := IndexOfRef(VAll, pRefName);
   if VI = NO_CHOICE then
   begin
