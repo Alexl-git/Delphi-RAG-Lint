@@ -4,3 +4,4 @@ TDLT2c4MovedTreeTest.MovedTreeCheck	engine replaced by a stub (stub-engine.exe: 
 TDLT2c4UnitRulesTest.UnitRulesCheck	engine replaced by a stub (stub-engine.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [V failed: ] (67 of 82 cases of the fixture red)
 TDLT2c4UnlinkedTest.UnlinkedCheck	engine replaced by a stub (stub-engine.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [idx failed: ] (28 of 30 cases of the fixture red)
 TDLT2c4BookDepthTest.BookDepthCheck	engine replaced by a stub (stub-engine.exe: prints the host name, exits 0, no index / sql output)	red: Condition is False when True expected. [fx failed: ] (39 of 40 cases of the fixture red)
+TDLT2c4MultidbTest.MultidbCheck	engine replaced by stub-engine.exe (prints FATAL, exits 3, no index / sql output)	red: 9 of 17 cases failed, first: IA failed: exit=3; FATAL: stub engine (the runner: 8 PASS, 9 FAIL)
