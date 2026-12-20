@@ -526,7 +526,7 @@ type
   /// </remarks>
   TSymbolFactsScope = class
     strict private
-      const PROFILE_ROWS = 12;
+      const PROFILE_ROWS = 12; { one per FP_* row of this unit }
     strict private
       FSymbols    : TArray<TSymbol>                           ;
       FFieldIdx   : TObjectDictionary<Int64, TList<Integer>>  ; { class id -> its fields' indices }
@@ -837,7 +837,7 @@ end;
 
 destructor TSymbolFactsScope.Destroy;
 begin
-  for var K: Integer:= 0 to High(FProfile) do
+  for var K: Integer:= 0 to High(FProfile) do  // dl:ok index-possibly-out-of-range -- REVIEWED 2026-12-20 FACTSPEED: both arrays have one cell per FP_* row
     if FProfile[K] <> 0 then AtomicIncrement(GFactsProf[K], FProfile[K]);
   FDfmMap.Free;
   FTypes.Free;

@@ -35,6 +35,9 @@ type
     [Test] procedure E2_RepeatedSymbolLaterWins;
     /// <summary>E3: a rewrite updates the changed row and drops the one not emitted again.</summary>
     [Test] procedure E3_RewriteUpdatesAndTrims;
+    /// <summary>E4: string_exprs: every part lands on a first write, and a repeated (Ordinal, PartIndex)
+    /// keeps the later text instead of raising.</summary>
+    [Test] procedure E4_StringPartsRepeatLaterWins;
     /// <summary>D1: the bindings are read once: they outlive the form file's deletion.</summary>
     [Test] procedure D1_FormFileReadOnce;
     /// <summary>D2: "no form file" is remembered too, and another source file is asked afresh.</summary>
@@ -53,6 +56,10 @@ uses
 
 const
   SYMBOLS_MAX = 2;
+  PX_OLD_0 = 7; { param_index values, one per write and symbol }
+  PX_OLD_1 = 8;
+  PX_LATER = 9;
+  PX_NEW = 5;
   DFM_TEXT = 'object frmOne: TfrmOne'#13#10'  OnCreate = FormCreate'#13#10'end'#13#10;
 
 procedure TDLV171FactSpeedTest.Setup;
@@ -96,7 +103,8 @@ begin
         Ids.Add(I, FStore.UpsertSymbol(Tok, S));
       end;
       F:= Default(TExtFileFacts);
-      for var I: Integer:= 0 to High(pIdx) do
+      Assert.AreEqual(Length(pIdx), Length(pParamIndex), 'one param_index per row');
+      for var I: Integer:= 0 to High(pIdx) do  // dl:ok index-possibly-out-of-range -- REVIEWED 2026-12-20 FACTSPEED: equal lengths are asserted above
       begin
         var X: TSymbolExtraRow:= Default(TSymbolExtraRow);
         X.SymbolIdx := pIdx[I];
@@ -120,18 +128,54 @@ end;
 
 procedure TDLV171FactSpeedTest.E1_FirstWrite;
 begin
-  Assert.AreEqual('P0:7|P1:8', Put([0, 1], [7, 8]));
+  Assert.AreEqual('P0:7|P1:8', Put([0, 1], [PX_OLD_0, PX_OLD_1]));
 end;
 
 procedure TDLV171FactSpeedTest.E2_RepeatedSymbolLaterWins;
 begin
-  Assert.AreEqual('P0:9|P1:8', Put([0, 1, 0], [7, 8, 9]));
+  Assert.AreEqual('P0:9|P1:8', Put([0, 1, 0], [PX_OLD_0, PX_OLD_1, PX_LATER]));
 end;
 
 procedure TDLV171FactSpeedTest.E3_RewriteUpdatesAndTrims;
 begin
-  Put([0, 1], [7, 8]);
-  Assert.AreEqual('P1:5', Put([1], [5]));
+  Put([0, 1], [PX_OLD_0, PX_OLD_1]);
+  Assert.AreEqual('P1:5', Put([1], [PX_NEW]));
+end;
+
+procedure TDLV171FactSpeedTest.E4_StringPartsRepeatLaterWins;
+
+  { Writes one file whose only expression has the given part texts at the given part indexes. }
+  function PutParts(const pFile: string; const pTexts: TArray<string>; const pParts: TArray<Integer>): string;
+  var
+    Tok: TFileTxToken;
+    F  : TExtFileFacts;
+  begin
+    Assert.AreEqual(Length(pTexts), Length(pParts), 'one index per text');
+    Tok:= FStore.OpenFileTx(pFile, 0, 'sha', 'delphi13');
+    try
+      F:= Default(TExtFileFacts);
+      for var I: Integer:= 0 to High(pTexts) do  // dl:ok index-possibly-out-of-range -- REVIEWED 2026-12-20 FACTSPEED: equal lengths are asserted above
+      begin
+        var S: TStringExprPartRow:= Default(TStringExprPartRow);
+        S.PartIndex:= pParts[I];
+        S.PartText := pTexts[I];
+        S.PartKind := 'lit';
+        S.Shape    := 'concat';
+        F.StringExprs:= F.StringExprs + [S];
+      end;
+      FStore.PutExtFacts(Tok, F, nil);
+      FStore.CommitFileTx(Tok);
+    except
+      FStore.RollbackFileTx(Tok);
+      raise;
+    end;
+    Result:= VarToStrDef(FObj.GetConnection.ExecSQLScalar('SELECT group_concat(part_index || '':'' || part_text, ''|'') FROM ' +
+      '(SELECT e.* FROM string_exprs e JOIN files f ON f.id = e.file_id WHERE f.path LIKE ''%' + pFile + ''' ORDER BY part_index)'), '');
+  end;
+
+begin
+  Assert.AreEqual('0:a|1:b', PutParts('v171parts.pas', ['a', 'b'], [0, 1]), 'distinct parts');
+  Assert.AreEqual('0:c|1:b', PutParts('v171repeat.pas', ['a', 'b', 'c'], [0, 1, 0]), 'the later part 0 wins');
 end;
 
 procedure TDLV171FactSpeedTest.D1_FormFileReadOnce;
