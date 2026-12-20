@@ -104,6 +104,11 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// Rule-fixture positive control (run_rule_fixture_positive_control.ps1 OwnRunner map): this twin owns the fixtures of these rules since its PS runner run_v156_TAINT1.ps1 was retired (1.71 POSCTLRETIRE).
+// positive-control: taint-deserialization
+// positive-control: taint-html-output
+// positive-control: taint-log
+
 initialization
   TC4Registry.Add('M1Taint1Check', ['positive taint-deserialization 21', 'severity taint-deserialization 21', 'positive taint-deserialization 26', 'severity taint-deserialization 26', 'positive taint-html-output 46', 'severity taint-html-output 46', 'positive taint-html-output 56', 'severity taint-html-output 56', 'positive taint-log 66', 'severity taint-log 66', 'negative line 36', 'negative line 41', 'negative line 51', 'negative line 61', 'negative line 71', 'negative line 76', 'exactly the five positives', 'taint-log is OFF by default', 'default run keeps the two ON rules', 'positive control no sources', 'rule listed taint-deserialization', 'rule listed taint-html-output', 'rule listed taint-log']);
   TDUnitX.RegisterTestFixture(TDLT2m1Taint1Test);

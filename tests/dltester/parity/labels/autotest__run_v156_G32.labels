@@ -1,0 +1,5 @@
+<*> has firing controls	static+runtime	1	
+fires <*>	static+runtime	3	
+<*> is silent elsewhere	static+runtime	1	
+the rule does not fire without --rule	static+runtime	1	
+rules lists <*>	static+runtime	1	

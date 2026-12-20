@@ -1,4 +1,4 @@
-run_v156_FA1.ps1	DLT.T2j1.Fa	t2j1	13 tests	twin green+RED-proven
+run_v156_FA1.ps1	DLT.T2j1.Fa	t2j1	23 tests	twin green+RED-proven
 run_v156_FA2.ps1	DLT.T2j1.Fa	t2j1	24 tests	twin green+RED-proven
 run_v156_FA2_cfg.ps1	DLT.T2j1.Fa	t2j1	5 tests	twin green+RED-proven
 run_v156_DFMR.ps1	DLT.T2j1.Dfm	t2j1	8 tests	twin green+RED-proven

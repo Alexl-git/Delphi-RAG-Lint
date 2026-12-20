@@ -1,12 +1,12 @@
-run_v156_FA1.ps1 -> DLT.T2j1.Fa
 run_v156_FA2.ps1 -> DLT.T2j1.Fa
 run_v156_FA2_cfg.ps1 -> DLT.T2j1.Fa DELETED 1.70 TESTCONVBU (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 5)
 run_v156_FA2.ps1 -> DLT.T2j1.Fa DELETED 1.70 TESTCONVBV (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 18 of 24)
 run_v156_FA2_cfg.ps1 -> DLT.T2j1.Fa
-run_v156_DFMR.ps1 -> DLT.T2j1.Dfm
+run_v156_DFMR.ps1 -> DLT.T2j1.Dfm DELETED 1.71 POSCTLRETIRE (AGREE PASS/PASS, same engine; RED: stub engine fails 3 of 8)
 run_v156_EXTC1_mustwrites.ps1 -> DLT.T2j1.Ext DELETED 1.70 TESTCONVBU (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 25 of 25)
 run_v156_CHA1.ps1 -> DLT.T2j1.Cha   (PARTIAL (the -ExpectRed base-engine mode has no twin))
 run_v156_EXTA1_facts.ps1 -> DLT.T2j1.ExtA DELETED 1.70 TESTCONVBU (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 41 of 48)
 run_v156_EXTATTR.ps1 -> DLT.T2j1.ExtA DELETED 1.70 TESTCONVBU (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 18 of 20)
 run_v156_EXTB2_exc.ps1 -> DLT.T2j1.ExtB   (PARTIAL (section O, -BaseExe comparison, not twinned))
 run_v156_EXTC2_indirect.ps1 -> DLT.T2j1.ExtB DELETED 1.70 TESTCONVBU (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 23 of 32)
+run_v156_FA1.ps1 -> DLT.T2j1.Fa DELETED 1.71 POSCTLRETIRE (AGREE PASS/PASS, same engine; RED: stub engine fails 7 of 13)

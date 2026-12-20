@@ -174,6 +174,11 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// Rule-fixture positive control (run_rule_fixture_positive_control.ps1 OwnRunner map): this twin owns the fixtures of these rules since its PS runner run_v167_RCG5.ps1 was retired (1.71 POSCTLRETIRE).
+// positive-control: taint-format-string
+// positive-control: taint-open-redirect
+// positive-control: taint-regex-injection
+
 initialization
   TC4Registry.Add('T1Rcg5Check', [
     'positive fmt-direct-bad (taint-format-string)',

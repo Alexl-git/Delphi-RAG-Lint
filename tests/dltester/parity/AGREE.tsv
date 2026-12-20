@@ -1371,6 +1371,11 @@ autotest__run_v165_doc_cache_per_db	e8ec05f98	PASS	PASS	exe
 autotest__run_v165_LSPB_vscode_hold	e8ec05f98	PASS	PASS	exe
 autotest__run_v165_LSPB_vsix_pack	e8ec05f98	PASS	PASS	exe
 autotest__run_v165_LSPA_merge_diag_no_delphilsp_publish	e8ec05f98	PASS	PASS	exe
+autotest__run_v156_TAINT1	289db94de	PASS	PASS	exe
+autotest__run_v156_THR-R	289db94de	PASS	PASS	exe
+autotest__run_v156_G32	289db94de	PASS	PASS	exe
+autotest__run_v156_FA1	289db94de	PASS	PASS	exe
+autotest__run_v156_DFMR	289db94de	PASS	PASS	exe
 autotest__run_v163_REVMISC_cyclefix_self	e8ec05f98	PASS	PASS	exe
 autotest__run_v156_FA2	e8ec05f98	PASS	PASS	exe
 autotest__run_v156_FPINJ	e8ec05f98	PASS	PASS	exe
