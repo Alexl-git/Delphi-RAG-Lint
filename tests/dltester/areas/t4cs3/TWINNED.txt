@@ -23,7 +23,7 @@ run_index_target_compiler_bad_token.ps1 -> DLT.T4cs3.IndexTargetCompilerBadToken
 run_index_two_writers_fk.ps1 -> DLT.T4cs3.IndexTwoWritersFk   (twin (18 tests, 1:1; the second writer is a thread of the test on its own SQLite connection, the move of the symbol ids done in SQL))   AGREE DELETED 1.70 TESTCONVAY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 18 of 18)
 run_index_utc_stamps.ps1 -> DLT.T4cs3.IndexUtcStamps   (twin (8 tests, 1:1))   AGREE DELETED 1.70 TESTCONVAY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 8 of 8)
 run_index_walk_progress.ps1 -> DLT.T4cs3.IndexWalkProgress   (twin (13 tests, 1:1))   AGREE DELETED 1.70 TESTCONVAY (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 13 of 13)
-run_lone_cr_line_accounting.ps1 -> DLT.T4cs3.LoneCrLineAccounting   (twin (13 tests, 1:1))   AGREE
+run_lone_cr_line_accounting.ps1 -> DLT.T4cs3.LoneCrLineAccounting   (twin (13 tests, 1:1))   AGREE DELETED 2.1 CONV2 (rows in t210c2)
 run_marker_malformed_advises_every_form.ps1 -> DLT.T4cs3.MarkerMalformedAdvisesEveryForm   (twin (16 tests, 1:1))   AGREE DELETED 1.70 TESTCONVBD (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 16 of 16)
 run_marker_metric_scope.ps1 -> DLT.T4cs3.MarkerMetricScope   (twin (26 tests, 1:1))   AGREE DELETED 1.70 TESTCONVBD (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 26 of 26)
 run_marker_rules_dir.ps1 -> DLT.T4cs3.MarkerRulesDir   (twin (4 tests, 1:1))   AGREE DELETED 1.71 OKLINES (exe-mode AGREE PASS/PASS, same engine, 4 ok lines = 4 tests; RED: stub engine errors 4 of 4 and the runner fails under it)

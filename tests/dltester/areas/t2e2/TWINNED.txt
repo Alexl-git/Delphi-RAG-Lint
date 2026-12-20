@@ -2,7 +2,7 @@ run_dotted_lhs_ref_kind
 run_double_free_loops_and_members.ps1	TWINNED	TDLT2fDoubleFreeLoopsAndMembersTest DELETED 1.70 TESTCONVK (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 7)
 run_duplicate_code_marker_either_end
 run_duplicate_unit_on_search_path.ps1	TWINNED	TDLT2fDuplicateUnitOnSearchPathTest DELETED 1.70 TESTCONVM (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails; stub fails 6 of 7)
-run_enum_ordinal_overflow
+run_enum_ordinal_overflow DELETED 2.1 CONV2 (rows in t210c2)
 run_enum_read_inside_with
 run_enum_scoped_decline.ps1	TWINNED	DLT.T2e2.EnumScopedDecline DELETED 1.70 TESTCONVG (exe-mode AGREE PASS/PASS, same engine; grouped tests; RED: stub engine fails 12 of 12)
 run_exception_class_fits.ps1	TWINNED	TDLT2fExceptionClassFitsTest DELETED 1.70 TESTCONVE (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 5)

@@ -1,0 +1,14 @@
+# autotest__run_lone_cr_line_accounting	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV2\scratch\logs\tests__autotest__run_lone_cr_line_accounting.ps1.log
+clean.pas contains NO lone CR	static+runtime	1	
+lonecr.pas contains EXACTLY one	static+runtime	1	
+withlf.pas contains NO lone CR	static+runtime	1	
+lonecr and withlf are the same LENGTH (one byte differs, 13 vs 10)	static+runtime	1	
+lonecr is exactly one byte longer than clean	static+runtime	1	
+clean.pas yields two empty-procedure-body findings	static+runtime	1	
+lonecr.pas yields two	static+runtime	1	
+withlf.pas yields two	static+runtime	1	
+clean.pas reports 13 and 17 (regression control -- no lone CR, nothing must shift)	static+runtime	1	
+withlf.pas reports 14 and 18 (the ORACLE -- an ordinary LF, always numbered correctly)	static+runtime	1	
+lonecr.pas reports 14 and 18 -- THE FIX	static+runtime	1	
+lonecr and withlf report the SAME lines	static+runtime	1	
+and they differ from clean by exactly one line each	static+runtime	1	

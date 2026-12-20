@@ -14,7 +14,7 @@ run_convert_apply_migrate_type.ps1 -> DLT.T2c4.MigrateType
 run_convert_apply_unlinked.ps1 -> DLT.T2c4.Unlinked DELETED 1.70 TESTCONVAE (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 28 of 30)
 run_convert_apply_strip_db.ps1 -> DLT.T2c4.StripDb
 run_convert_book_depth.ps1 -> DLT.T2c4.BookDepth DELETED 1.70 TESTCONVAE (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 39 of 40)
-run_convert_apply_pas_uses.ps1 -> DLT.T2c4.PasUses
+run_convert_apply_pas_uses.ps1 -> DLT.T2c4.PasUses DELETED 2.1 CONV2 (rows in t210c2)
 run_convert_apply_multiblock.ps1 -> DLT.T2c4.Multiblock
 run_convert_apply_semantics_controls.ps1 -> DLT.T2c4.SemanticsControls
 run_convert_apply_unit_rules.ps1 -> DLT.T2c4.UnitRules DELETED 1.70 TESTCONVAE (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 67 of 82)

@@ -106,7 +106,6 @@ tests/autofix/run_store_fixes.ps1	weekly	rule slow: 49.8 s >= 20 s	49.8
 tests/autofix/run_v151_wid_scm_fixers.ps1	release	default: fast (4.5 s)	4.5
 tests/autofix/v151-FIX-OLD/run_v151_FIX-OLD_fixers.ps1	weekly	rule realdb: needs a real project or library DB	98.9
 tests/autotest/run_alias_rhs_refs.ps1	release	default: fast (2.8 s)	2.8
-tests/autotest/run_allow_supersedes_marker.ps1	release	default: fast (7.2 s)	7.2
 tests/autotest/run_autodoc_all_labels_covers_renderer.ps1	release	default: fast (1.7 s)	1.7
 tests/autotest/run_backlog_index_guard.ps1	release	default: fast (1.0 s)	1.0
 tests/autotest/run_bare_call_in_exprif_refs.ps1	release	default: fast (2.8 s)	2.8
@@ -131,7 +130,6 @@ tests/autotest/run_convert_apply_multidb.ps1	release	default: fast (3.7 s)	3.7
 tests/autotest/run_convert_apply_old_platform_enum.ps1	release	default: fast (4.1 s)	4.1
 tests/autotest/run_convert_apply_only_type.ps1	release	default: fast (4.0 s)	4.0
 tests/autotest/run_convert_apply_only.ps1	release	default: fast (3.6 s)	3.6
-tests/autotest/run_convert_apply_pas_uses.ps1	release	default: fast (11.1 s)	11.1
 tests/autotest/run_convert_apply_semantics_controls.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_convert_apply_semantics.ps1	release	default: fast (5.6 s)	5.6
 tests/autotest/run_convert_apply_stale_dfm.ps1	release	default: fast (8.9 s)	8.9
@@ -141,7 +139,6 @@ tests/autotest/run_convert_apply_target_freshness.ps1	release	default: fast (10.
 tests/autotest/run_convert_scaffold_assignability.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_convert_scaffold.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_convert_tag_directive.ps1	release	default: fast (2.3 s)	2.3
-tests/autotest/run_convert_validate_raw_arrow.ps1	release	default: fast (0.9 s)	0.9
 tests/autotest/run_coverage.ps1	release	default: fast (1.0 s)	1.0
 tests/autotest/run_csv_driver_tests.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_cwd_stray_file_guard.ps1	weekly	rule slow: 59.4 s >= 20 s	59.4
@@ -174,7 +171,6 @@ tests/autotest/run_encoding_guard.ps1	weekly	rule node: runs node	11.9
 tests/autotest/run_engine_companion_dlls_guard.ps1	release	default: fast (19.3 s)	19.3
 tests/autotest/run_engine_companions_guard.ps1	release	default: fast (1.5 s)	1.5
 tests/autotest/run_engine_hold.ps1	release	default: fast (6.0 s)	6.0
-tests/autotest/run_enum_ordinal_overflow.ps1	release	default: fast (4.5 s)	4.5
 tests/autotest/run_enum_read_inside_with.ps1	release	default: fast (9.0 s)	9.0
 tests/autotest/run_exe_freshness.ps1	weekly	rule slow: 22.9 s >= 20 s	22.9
 tests/autotest/run_exe_start_hint_guard.ps1	weekly	rule slow: 57.3 s >= 20 s	57.3
@@ -220,7 +216,6 @@ tests/autotest/run_indexjob_tests.ps1	release	default: fast (1.5 s)	1.5
 tests/autotest/run_library_platform_tokens.ps1	release	default: fast (6.0 s)	6.0
 tests/autotest/run_lint_dependent_project_not_recompiled.ps1	release	default: fast (4.4 s)	4.4
 tests/autotest/run_lintfix_compilegate.ps1	weekly	rule slow: 27.8 s >= 20 s	27.8
-tests/autotest/run_lone_cr_line_accounting.ps1	release	default: fast (10.3 s)	10.3
 tests/autotest/run_markerless_dproj_platform_guard.ps1	release	default: fast (0.9 s)	0.9
 tests/autotest/run_mcp_config_verb.ps1	release	default: fast (7.0 s)	7.0
 tests/autotest/run_members.ps1	release	default: fast (1.1 s)	1.1

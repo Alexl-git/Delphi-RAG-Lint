@@ -1,0 +1,20 @@
+# autotest__run_enum_ordinal_overflow	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV2\scratch\logs\tests__autotest__run_enum_ordinal_overflow.ps1.log
+uOvfMax.pas carries the UPPER-case hex form exactly once	static+runtime	1	
+uOvfMax.pas carries the lower-case hex form exactly once	static+runtime	1	
+uOvfMax.pas carries the decimal form exactly once	static+runtime	1	
+uCtl.pas carries NONE of the three forms	static+runtime	1	
+index exits 0 and the DB exists	static+runtime	1	
+no EIntOverflow SKIP for uOvfMax.pas	static+runtime	1	
+no SKIP of any kind for uCtl.pas	static+runtime	1	
+{0} -> {1}	static	1	SKIP-ARM not printed in the seed run
+--exact does not match a symbol that does not exist	static+runtime	1	
+OvfMarkerConst is present	static+runtime	1	
+the uOvfMax unit row is present	static+runtime	1	
+ctA -> 0 hits=1 signature='0' positional ordinal	runtime	1	
+ctB -> 128 hits=1 signature='128' explicit initializer resets the counter	runtime	1	
+ctC -> 129 hits=1 signature='129' reset-then-continue semantics -- the fix must not disturb this	runtime	1	
+ohA -> 0 hits=1 signature='0' members BEFORE the terminal one were lost WITH THE FILE, not just the terminal one	runtime	1	
+ohB -> 5 hits=1 signature='5' explicit initializer, still below the hazard	runtime	1	
+ohForce -> 2147483647 hits=1 signature='2147483647' UPPER-case hex -- the D3DCommon / dxFontFile form	runtime	1	
+olForce -> 2147483647 hits=1 signature='2147483647' lower-case hex -- the Winapi.D3D10 form	runtime	1	
+odOnly -> 2147483647 hits=1 signature='2147483647' decimal -- the WinAPI.Media / WinAPI.UI.Core form	runtime	1	

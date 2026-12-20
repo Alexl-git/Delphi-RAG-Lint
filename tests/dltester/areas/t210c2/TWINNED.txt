@@ -1,0 +1,7 @@
+# CONV2 (2.1) -- runners retired into twins whose proof rows (PARITY / RED) live in this area
+run_allow_supersedes_marker.ps1 -> DLT.T2a1.AllowSupersedesMarker   (11 tests, 1:1) DELETED 2.1 CONV2 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails the twin where the runner fails)
+run_convert_apply_pas_uses.ps1 -> DLT.T2c4.PasUses   (41 cases) DELETED 2.1 CONV2 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails the twin where the runner fails)
+run_convert_validate_raw_arrow.ps1 -> DLT.T2d1.ConvertValidateRawArrow   (4 tests, 1:1) DELETED 2.1 CONV2 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails the twin where the runner fails)
+run_enum_ordinal_overflow.ps1 -> DLT.T2e2.EnumOrdinalOverflow   (18 tests; the {0} -> {1} template label maps with ctA) DELETED 2.1 CONV2 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails the twin where the runner fails); the runner stops at its first red index check, the twin runs every test
+run_lone_cr_line_accounting.ps1 -> DLT.T4cs3.LoneCrLineAccounting   (13 cases, 1:1) DELETED 2.1 CONV2 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails the twin where the runner fails) (stub exe named drag-lint.exe in its own folder, the twin copies the engine by that name)
+run_cyclefix_dryrun.ps1 -> DLT.T2d3.CyclefixDryrun   (41 tests; proof rows only, NOT retired: spawned by run_v1523_workdir_cleanup.ps1 and the T4fs13 twin as the sample real runner)

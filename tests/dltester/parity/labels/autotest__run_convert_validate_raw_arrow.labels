@@ -1,0 +1,5 @@
+# autotest__run_convert_validate_raw_arrow	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV2\scratch\logs\tests__autotest__run_convert_validate_raw_arrow.ps1.log
+R1 a raw line warns at its own line number	static+runtime	1	
+R2 exit code unchanged (0) and the book still reads OK	static+runtime	1	
+C1 CONTROL a clean book (a #note containing -> included) prints no raw warning	static+runtime	1	
+C2 CONTROL the duplicate-From warning still prints beside the raw one	static+runtime	1	

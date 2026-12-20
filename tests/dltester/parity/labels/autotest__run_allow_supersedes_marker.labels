@@ -1,0 +1,12 @@
+# autotest__run_allow_supersedes_marker	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV2\scratch\logs\tests__autotest__run_allow_supersedes_marker.ps1.log
+fixture indexed	static+runtime	1	
+fixture lines located	static+runtime	1	
+precondition: the anchor is a WRAPPED statement (it does not end in ";")	static+runtime	1	
+precondition: the wrapped statement reports concat-in-loop before allow	static+runtime	1	
+allow --apply exits 0	static+runtime	1	
+1. the wrapped statement's concat-in-loop is SUPPRESSED (line <*>)	static+runtime	1	
+2. no review-marker-unused on the reviewed statement (lines <*>-<*>)	static+runtime	1	
+3. exactly ONE dl:ok concat-in-loop on the reviewed statement	static+runtime	1	
+4. CONTROL: the same rule's marker on a DIFFERENT statement is byte-identical (line <*>)	static+runtime	1	
+4b. CONTROL: and that statement still reports concat-in-loop	static+runtime	1	
+5. CONTROL: the unrelated dead marker is STILL reported stale-or-unused (line <*>)	static+runtime	1	
