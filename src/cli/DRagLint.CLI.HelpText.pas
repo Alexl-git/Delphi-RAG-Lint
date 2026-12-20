@@ -807,7 +807,7 @@ begin
   Writeln('                               Exit 0 = written; 1 = map missing, not a detailed map or names no linked unit; 2 = no --map, bad --top; 3 = unknown flag.');
   Writeln('  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links]');
   Writeln('                               Project Explorer: one offline HTML file with the units and classes of the project by area.');
-  Writeln('                               Own code only: the units the project file names; the header counts the units left out.');
+  Writeln('                               Own code only: the units the project file names and those below their folders; the header counts the units left out.');
   Writeln('                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).');
   Writeln('                               --no-source-links leaves out every full path and source link, for a file that leaves the team.');
   Writeln('                               Same index and README -> byte-identical output. Read-only for the index; needs no Graphviz.');
@@ -2215,7 +2215,7 @@ begin
   begin
     Writeln('  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links]');
     Writeln('                               Project Explorer: one offline HTML file with the units and classes of the project by area.');
-    Writeln('                               Own code only: the units the project file names; the header counts the units left out.');
+    Writeln('                               Own code only: the units the project file names and those below their folders; the header counts the units left out.');
     Writeln('                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).');
     Writeln('                               --no-source-links leaves out every full path and source link, for a file that leaves the team.');
     Writeln('                               Same index and README -> byte-identical output. Read-only for the index; needs no Graphviz.');

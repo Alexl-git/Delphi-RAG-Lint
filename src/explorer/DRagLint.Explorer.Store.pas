@@ -19,7 +19,10 @@ uses
 /// <exception cref="EExplorerNoUnits">The index holds no unit of the project's own code.</exception>
 /// <exception cref="Exception">The file is not a readable index.</exception>
 /// <remarks>
-/// Own code is what `report` counts as own (DRagLint.Report.HealthStore): the units the project file names, outside library folders.
+/// Own code = the units the .dpr / .dpk names, and every other indexed unit below a folder that holds one of them, so also a unit
+/// that only the .dproj names. A folder above the program file counts without its subfolders: next to the project there can be
+/// other people's code. Library and vendored folders (InLibraryFolder) are never own. The index does not say what the .dproj
+/// names: a unit that only the .dproj names and that stands in a folder without any other own unit is left out.
 /// A link needs a uses entry with a resolved target or a call of confidence 'certain'; a shared method name is no link.
 /// WiredEvents counts every event of the form's .dfm, not only those of its root object. Tables of the database itself
 /// (RDB$.., MON$.., SQLITE_..) are no tables of the project. DecisionPoints is the stored cyclomatic number less one. A table counts once for a routine that reads and writes it.
@@ -353,6 +356,61 @@ begin
   Result:= IntToStr(pUnit) + '|' + LowerCase(pQName);
 end;
 
+type
+  { the folders of the units that the program files name }
+  TOwnFolders = class
+  private
+    FFolders: TDictionary<string, Boolean>;   { small letters, closing backslash -> its subfolders belong to it }
+    FPrograms: TList<string>;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Add(const pPath: string; pIsProgram: Boolean);
+    procedure Close;
+    function Holds(const pPath: string): Boolean;
+  end;
+
+constructor TOwnFolders.Create;
+begin
+  inherited Create;
+  FFolders:= TDictionary<string, Boolean>.Create;
+  FPrograms:= TList<string>.Create;
+end;
+
+destructor TOwnFolders.Destroy;
+begin
+  FPrograms.Free;
+  FFolders.Free;
+  inherited;
+end;
+
+procedure TOwnFolders.Add(const pPath: string; pIsProgram: Boolean);
+begin
+  var Folder:= LowerCase(ExtractFilePath(pPath));
+  FFolders.AddOrSetValue(Folder, True);
+  if pIsProgram then
+    FPrograms.Add(Folder);
+end;
+
+{ after the last Add: a folder above a program file loses its subfolders }
+procedure TOwnFolders.Close;
+begin
+  for var Folder in FFolders.Keys.ToArray do
+    for var Start in FPrograms do
+      if (Folder <> Start) and Start.StartsWith(Folder) then
+        FFolders[Folder]:= False;
+end;
+
+function TOwnFolders.Holds(const pPath: string): Boolean;
+begin
+  Result:= True;
+  var Folder:= LowerCase(ExtractFilePath(pPath));
+  for var Pair in FFolders do
+    if (Folder = Pair.Key) or (Pair.Value and Folder.StartsWith(Pair.Key)) then
+      Exit;
+  Result:= False;
+end;
+
 { the own units in their final order; FFiles maps a file id of the index to the position in Units }
 procedure TModelReader.ReadUnits(var pModel: TExplorerModel);
 type
@@ -365,18 +423,26 @@ begin
   var Own:= TList<TOwn>.Create;
   var Paths:= TList<string>.Create;
   var Members:= TDictionary<Integer, Boolean>.Create;
+  var Folders:= TOwnFolders.Create;
   try
     Each(PROJECT_MEMBERS_SQL,
       procedure(pRow: TIndexRow)
       begin
         Members.AddOrSetValue(pRow.I('fid'), True);
       end);
+    Each(SQL_UNITS,
+      procedure(pRow: TIndexRow)
+      begin
+        if Members.ContainsKey(pRow.I('fid')) and not InLibraryFolder(pRow.S('path')) then
+          Folders.Add(pRow.S('path'), pRow.S('kind') <> 'unit');
+      end);
+    Folders.Close;
     var LeftOut:= 0;
     Each(SQL_UNITS,
       procedure(pRow: TIndexRow)
       begin
         var Path:= pRow.S('path');
-        if InLibraryFolder(Path) or ((Members.Count > 0) and not Members.ContainsKey(pRow.I('fid'))) then
+        if InLibraryFolder(Path) or ((Members.Count > 0) and not Folders.Holds(Path)) then
         begin
           Inc(LeftOut);
           Exit;
@@ -425,6 +491,7 @@ begin
     SetLength(pModel.Units, FFiles.Count);
     pModel.Facts.FormCount:= FForms.Count;
   finally
+    Folders.Free;
     Members.Free;
     Paths.Free;
     Own.Free;
