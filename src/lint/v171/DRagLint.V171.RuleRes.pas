@@ -23,8 +23,7 @@ unit DRagLint.V171.RuleRes;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.V151.Api
   ;
@@ -57,7 +56,8 @@ type
 implementation
 
 uses
-  System.StrUtils
+  System.SysUtils
+  , System.StrUtils
   , TreeSitter
   , DRagLint.Core.Interfaces
   , DRagLint.Analysis.Cfg
@@ -757,7 +757,7 @@ begin
     for var LAssign: TTSNode in ARoutine.Assigns do
       if (LSites.Count < HELD_MAX_SITES) and (FieldKeyOf(ARoutine, LAssign.ChildByField(F_LHS)) = AKey) and
         IsOwnedNew(LAssign.ChildByField(F_RHS)) then
-        LSites.Add(LAssign.StartByte, Integer(LSites.Count));
+        LSites.Add(LAssign.StartByte, Integer(LSites.Count));  // dl:ok nativeint-truncation@8ae7 -- REVIEWED 2026-12-20 v200 SELFLINT: false alarm -- the same condition checks Count < HELD_MAX_SITES first, so this is the explicit narrowing after a range check that assignment-narrows asks for
     if LSites.Count = 0 then Exit;
     var LState: UInt64:= ExitState(ARoutine, THeldFlow.Create(FSrc, SubjectIn(AKey, ARoutine, LSites), HELD_ENTRY));
     Result:= (LState <> 0) and (LState and HELD_SITES = LState);
@@ -1057,7 +1057,7 @@ begin
     for var LAssign: TTSNode in ARoutine.Assigns do
       if LProbe.StoresFresh(LAssign) and (HeldText(FSrc, LAssign.ChildByField(F_RHS)) <> NAME_NIL) and (LStores.Count < HELD_MAX_SITES) then
       begin
-        LSubject.Sites.Add(LAssign.StartByte, Integer(LStores.Count));
+        LSubject.Sites.Add(LAssign.StartByte, Integer(LStores.Count));  // dl:ok nativeint-truncation@085f -- REVIEWED 2026-12-20 v200 SELFLINT: false alarm -- the same condition checks Count < HELD_MAX_SITES first, so this is the explicit narrowing after a range check that assignment-narrows asks for
         LStores.Add(LAssign);
       end;
     var LStates: TArray<UInt64>:= StatesBefore(ARoutine, LProbe, LStores, FSrc);
