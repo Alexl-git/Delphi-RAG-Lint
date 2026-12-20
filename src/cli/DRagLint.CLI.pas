@@ -17000,6 +17000,14 @@ begin
     if (ARule = '') or not SameText(Id, ARule) then Result:= Result + [Id];
 end;
 
+{ The rules of the rule lanes that are OFF by default. A .sql file skips the lanes' own Wants test. }
+function LaneRulesOff: TArray<string>;
+begin
+  Result:= nil;
+  for var Decl: TV151RuleDecl in TV151Dispatch.Decls do
+    if (Decl.Kind = vdkNewRule) and (not Decl.Enabled) then Result:= Result + [Decl.Id];
+end;
+
 function DoLint(const AArgs: TArgs): Integer;
 var
   Linter      : DRagLint.Lint.Linter.TLinter;
@@ -17088,7 +17096,8 @@ begin
     parser-error. It goes to the secret scan instead, and to nothing else. }
   var IsSql: Boolean:= TV200SqlRules.IsSqlFile(EffPath);  { 2.0: a .sql file goes to the SQL text rules the same way }
   if (EffPath <> '') and TFile.Exists(EffPath) and (IsSql or TSonar4Checks.IsConfigFile(EffPath)) then
-    Exit(FinalizeAndOutput(AArgs, if IsSql then TV200SqlRules.CheckSqlFile(EffPath) else TSonar4Checks.ScanConfigFile(EffPath), nil,
+    Exit(FinalizeAndOutput(AArgs, if IsSql then TV200SqlRules.CheckSqlFile(EffPath) else TSonar4Checks.ScanConfigFile(EffPath),
+      if IsSql then ExceptRuleId(LaneRulesOff, AArgs.Rule) else nil,
       procedure(ASurv: TArray<TLintFinding>) begin for var CF: TLintFinding in ASurv do Writeln(Format('%s:%d:%d  [%s] %s: %s',
         [CF.FilePath, CF.StartLine, CF.StartCol, CF.Severity, CF.RuleId, CF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)])); end));
   { --stand-in-for: analyse the snapshot's TEXT under the REAL file's IDENTITY.

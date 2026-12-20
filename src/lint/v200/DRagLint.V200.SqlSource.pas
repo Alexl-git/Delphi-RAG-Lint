@@ -141,8 +141,6 @@ const
   MAX_SQL_FILE_BYTES = 8 * 1024 * 1024;
   BINARY_DFM_BYTE = $FF;
   KIND_LIST = 'list';
-  OPERANDS = 3;                         // left + right
-  RIGHT_OPERAND = OPERANDS - 1;
   LIST_NODES: array[0..1] of string = ('block', 'statements');
 
 { ---- TSqlSourceText ---- }
@@ -257,9 +255,22 @@ begin
   for var I: Integer:= 0 to ANode.NamedChildCount - 1 do CollectConsts(ANode.NamedChild(I));
 end;
 
+{ By field, not by position: a comment between the parts is a child as well. }
 function IsSum(const ANode: TTSNode): Boolean;
 begin
-  Result:= (ANode.NodeType = 'exprBinary') and (ANode.ChildCount = OPERANDS) and (ANode.Child(1).NodeType = 'kAdd');
+  if ANode.NodeType <> 'exprBinary' then Exit(False);
+  var Sign: TTSNode:= ANode.ChildByField('operator');
+  Result:= (not Sign.IsNull) and (Sign.NodeType = 'kAdd');
+end;
+
+function LeftOf(const ASum: TTSNode): TTSNode;
+begin
+  Result:= ASum.ChildByField('lhs');
+end;
+
+function RightOf(const ASum: TTSNode): TTSNode;
+begin
+  Result:= ASum.ChildByField('rhs');
 end;
 
 { A literal, or a sum with a literal in it. }
@@ -268,7 +279,7 @@ begin
   if ANode.IsNull then Exit(False);
   if ANode.NodeType = 'literalString' then Exit(True);
   if ANode.NodeType = 'exprParens' then Exit(IsText(ANode.NamedChild(0)));
-  Result:= IsSum(ANode) and (IsOperandText(ANode.Child(0)) or IsOperandText(ANode.Child(RIGHT_OPERAND)));
+  Result:= IsSum(ANode) and (IsOperandText(LeftOf(ANode)) or IsOperandText(RightOf(ANode)));
 end;
 
 { In a sum the name of a string constant counts as its literal. }
@@ -306,8 +317,8 @@ begin
   else if ANode.NodeType = 'exprParens' then Append(ANode.NamedChild(0), ADepth, AText)
   else if IsSum(ANode) then
   begin
-    Append(ANode.Child(0), ADepth, AText);
-    Append(ANode.Child(RIGHT_OPERAND), ADepth, AText);
+    Append(LeftOf(ANode), ADepth, AText);
+    Append(RightOf(ANode), ADepth, AText);
   end
   else if ANode.NodeType = 'identifier' then AppendName(ANode, ADepth, AText)
   else AText.AddHole;
@@ -345,8 +356,8 @@ begin
   if ANode.NodeType = 'exprParens' then VisitComputed(ANode.NamedChild(0))
   else if IsSum(ANode) then
   begin
-    VisitComputed(ANode.Child(0));
-    VisitComputed(ANode.Child(RIGHT_OPERAND));
+    VisitComputed(LeftOf(ANode));
+    VisitComputed(RightOf(ANode));
   end
   else Visit(ANode);
 end;
@@ -379,8 +390,8 @@ end;
 function SplitSelfAppend(const ARhs: TTSNode; const AIsSelf: TPredicate<TTSNode>; var AParts: TArray<TTSNode>): Boolean;
 begin
   if not IsSum(ARhs) then Exit(False);
-  Result:= AIsSelf(ARhs.Child(0)) or SplitSelfAppend(ARhs.Child(0), AIsSelf, AParts);
-  if Result then AParts:= AParts + [ARhs.Child(RIGHT_OPERAND)];
+  Result:= AIsSelf(LeftOf(ARhs)) or SplitSelfAppend(LeftOf(ARhs), AIsSelf, AParts);
+  if Result then AParts:= AParts + [RightOf(ARhs)];
 end;
 
 { S := X and S := S + X }
