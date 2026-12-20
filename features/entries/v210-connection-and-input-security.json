@@ -1,0 +1,27 @@
+{
+  "id": "v210-connection-and-input-security",
+  "title": "Connection and input security rules",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.70.0-alpha",
+  "summary": "db-transport-not-secured and ssh-host-key-not-checked: connections without encryption or without a server check",
+  "intro": "Read this for the security rules of version 2.1: a database connection without encryption or with any server certificate accepted (code and form files), and an SSH connection that accepts any host key.",
+  "wikiPage": "v210-connection-and-input-security",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all"
+    },
+    {
+      "type": "cli",
+      "verb": "lint"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-20",
+    "by": "alexanderl",
+    "build": "1.70.0-alpha"
+  }
+}
