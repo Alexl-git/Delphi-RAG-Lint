@@ -12,6 +12,7 @@ uses
   DLT.V210ruledata.KeyRules,
   DLT.V210ruledata.RecordBytes,
   DLT.V210ruledata.OwningCopy,
+  DLT.V210ruledata.HidesRtl,
   DLT.V210ruledata.Common;
 
 end.

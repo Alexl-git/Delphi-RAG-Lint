@@ -450,6 +450,7 @@
         <DCCReference Include="..\lint\v210\DRagLint.V210.KeyRules.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.RecordBytes.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.OwningCopy.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.HidesRtl.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.DataShapes.pas"/>
         <DCCReference Include="..\lint\v168\DRagLint.V168.SCA.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V168.SCA.pas"/>

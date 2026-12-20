@@ -268,6 +268,7 @@
   "hardcoded-string": {"type": "maintainability"},
   "heavy-initialization": {"type": "maintainability"},
   "hides-ancestor-virtual": {"type": "reliability"},
+  "hides-rtl-name": {"type": "maintainability"},
   "high-coupling": {"type": "reliability"},
   "high-response": {"type": "maintainability"},
   "homoglyph-identifier": {"type": "security", "owasp": ["A04:2021"]},

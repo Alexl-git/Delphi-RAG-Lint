@@ -261,6 +261,7 @@ uses
   DRagLint.V210.KeyRules in '..\lint\v210\DRagLint.V210.KeyRules.pas',
   DRagLint.V210.RecordBytes in '..\lint\v210\DRagLint.V210.RecordBytes.pas',
   DRagLint.V210.OwningCopy in '..\lint\v210\DRagLint.V210.OwningCopy.pas',
+  DRagLint.V210.HidesRtl in '..\lint\v210\DRagLint.V210.HidesRtl.pas',
   DRagLint.V210.DataShapes in '..\lint\v210\DRagLint.V210.DataShapes.pas',
   DRagLint.V168.SCA in '..\lint\v168\DRagLint.V168.SCA.pas',
   DRagLint.Fix.V168.SCA in '..\lint\fixers\DRagLint.Fix.V168.SCA.pas',
