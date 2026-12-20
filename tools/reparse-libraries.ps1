@@ -76,11 +76,21 @@
         only every -SummarySec (60 s) and at once when a step starts or ends, so a phase change
         shows within one poll.
     A2  a platform's project sections start as soon as THAT platform's library closes. A section's
-        platform is the engine's `index --dry-run --json` platform, else its .dproj default
-        <Platform>; a section whose platform cannot be told, or whose library is not rebuilt in
-        this run, waits for every library (the old behaviour). If the dry run fails, all sections wait.
-    A3  -ProjectJobs 0 (default) = min(sections, cores - 2), shared between the groups by size;
-        the projects ETA scales with it (-ProjectsMin still overrides when given).
+        platform is the one stamped in its project DB (schema_meta indexer_fingerprint plat=), the
+        engine's own second choice after --platform; the .dproj default is not used (on the real
+        manifest it agreed with the stamp for all 32 sections that have one, but 9 have none).
+        A section without a stamp, or whose library is not rebuilt in this run, waits for every
+        library (the old behaviour); so does everything when the dry run fails.    A3  -ProjectJobs 0 (default) = min(sections, cores - 2). The cap counts EVERY running child
+        of the run (a library counts 1, a project step counts its --jobs): a step starts only while
+        fewer than the cap run, with min(its sections, cap - running) jobs, so libraries, project
+        groups and the remainder together never exceed cores - 2 (-Cores = a test hook, default the
+        machine's). An explicit -ProjectJobs N is the cap in the same way.
+        The projects ETA scales with the jobs. -ProjectsMin APPLIES ONLY WHEN PASSED (its default
+        75 is not used any more); passed, it is the whole projects estimate, as before 1.71.
+    A failed step (exit not 0) starts nothing further -- not its platform's group, not the
+        remainder, not the catch-up; steps already running finish; the run exits 1 and the last
+        SUMMARY line is `REPARSE FAILED: <step>=<exit>[, ...]`.
+    -ShowSections prints section -> platform -> how it was decided, and exits (read-only).
 
   -Platforms takes a comma list (win32,win64,d5). Both forms work: from a pwsh prompt
     & tools\reparse-libraries.ps1 -Platforms win32,win64 -OutDir <dir>
@@ -97,6 +107,8 @@ param(
   [string]$D5Db = 'C:\Projects\.drag-lint\library-D5.sqlite',
   [string]$ProjectsCsv = '',
   [int]$ProjectJobs = 0,          # 0 = auto: min(sections, cores - 2) (1.71 A3); was 4
+  [int]$Cores = 0,                # test hook: 0 = this machine's logical processors
+  [switch]$ShowSections,
   [int]$PollSec = 5,              # how often children are checked (1.71 A1; was 60)
   [int]$SummarySec = 60,          # SUMMARY.txt is rewritten at most this often, plus on every step start/end
   [double]$PostParseMin = 60,
@@ -243,12 +255,12 @@ foreach ($plat in $Platforms) {
     # library-D5 is not a manifest section (the Library section excludes Delphi5): index the source root into its own DB.
     $Steps.Add([pscustomobject]@{ Name = 'library-d5'; Phase = 'libraries'; Platform = 'd5'
       Args = @('index', $D5Root, '--db', $D5Db, '--target-compiler', '5', '--library-db', 'none')
-      Proc = $null; Exit = $null; Started = $null; Ended = $null; Total = 0 })
+      Proc = $null; Exit = $null; Started = $null; Ended = $null; Total = 0; Jobs = 1 })
     continue
   }
   $Steps.Add([pscustomobject]@{ Name = "library-$plat"; Phase = 'libraries'; Platform = $plat
     Args = @('index', '--all', '--only', 'Library', '--platform', $plat, '--jobs', '1', '--rule-cache-warm', 'off')
-    Proc = $null; Exit = $null; Started = $null; Ended = $null; Total = 0 })
+    Proc = $null; Exit = $null; Started = $null; Ended = $null; Total = 0; Jobs = 1 })
 }
 
 if ($ProjectsCsv -eq '' -and -not (Test-Path $Engine)) { throw "engine not found: $Engine" }
@@ -259,13 +271,56 @@ if ($ProjectsCsv -eq '') {
 }
 $ProjectCount = @($ProjectsCsv -split ',').Count
 # 1.71 A3: the jobs default follows the machine. 16 children + 2 libraries stayed far under 64 GB (v170 run 2).
-if ($ProjectJobs -le 0) { $ProjectJobs = [Math]::Max(1, [Math]::Min($ProjectCount, [Environment]::ProcessorCount - 2)) }
+if ($Cores -le 0) { $Cores = [Environment]::ProcessorCount }
+if ($ProjectJobs -le 0) { $ProjectJobs = [Math]::Max(1, [Math]::Min($ProjectCount, $Cores - 2)) }
 $Steps.Add([pscustomobject]@{ Name = 'projects'; Phase = 'projects'; Platform = ''
   Args = @('index', '--all', '--only', $ProjectsCsv, '--jobs', "$ProjectJobs", '--rule-cache-warm', 'off')
   Proc = $null; Exit = $null; Started = $null; Ended = $null; Total = $ProjectCount; Jobs = $ProjectJobs; Dep = @() })
 $Steps.Add([pscustomobject]@{ Name = 'catchup'; Phase = 'catchup'; Platform = ''
   Args = @('index', '--all', '--jobs', "$ProjectJobs", '--rule-cache-warm', 'off')
-  Proc = $null; Exit = $null; Started = $null; Ended = $null; Total = 0 })
+  Proc = $null; Exit = $null; Started = $null; Ended = $null; Total = 0; Jobs = 1 })
+
+# 1.71 A2: which platform's library does a section bind to? The engine takes --platform, then the
+# project DB's own stamp, then the .dproj (index --help). The real manifest showed the .dproj is NOT
+# a safe predictor: 12 of 32 existing project DBs are stamped with a platform other than their
+# .dproj default, and the engine follows the stamp. So only a section whose project DB exists and
+# carries `plat=win32|win64` in schema_meta indexer_fingerprint is grouped (by that stamp); the
+# dry run's own `platform` counts too. Anything else ('' = no DB, no stamp, an engine error) waits
+# for every library -- the old behaviour. Returns name -> @{Platform; How}.
+function Get-SectionPlatforms([string]$Csv) {
+  $map = @{}
+  try {
+    $raw = (& $Engine index --all --only $Csv --dry-run --json 2>$null) -join "`n"
+    $dry = $raw.Substring($raw.IndexOf('{')) | ConvertFrom-Json
+    foreach ($sec in @($dry.sections)) {
+      $plat = ([string]$sec.platform).Trim().ToLowerInvariant(); $how = 'section platform'
+      if ($plat -eq '') {
+        $how = 'no stamp (no project DB, or no plat= in it)'
+        $db = [string]$sec.db
+        if ($db -ne '' -and (Test-Path -LiteralPath $db)) {
+          try {
+            $q = (& $Engine sql --db $db --query "select value from schema_meta where key='indexer_fingerprint'" --json 2>$null) -join '' | ConvertFrom-Json
+            $m = [regex]::Match([string]$q.rows[0][0], '\bplat=(win32|win64)\b')    # sql --json rows are positional
+            if ($m.Success) { $plat = $m.Groups[1].Value; $how = 'project DB stamp plat=' }
+          } catch { $plat = '' }
+        }
+      }
+      $map[[string]$sec.name] = [pscustomobject]@{ Platform = $plat; How = $how }
+    }
+  } catch { $map = @{} }
+  return $map
+}
+if ($ShowSections) {
+  $libs = @($Steps | Where-Object { $_.Phase -eq 'libraries' } | ForEach-Object { $_.Name })
+  $map = Get-SectionPlatforms $ProjectsCsv
+  foreach ($name in @($ProjectsCsv -split ',')) {
+    $e = $map[$name]
+    $plat = if ($e) { $e.Platform } else { '' }
+    $group = if ($plat -ne '' -and ($libs -contains "library-$plat")) { "projects-$plat" } else { 'projects (remainder)' }
+    '{0,-34} {1,-6} {2,-22} {3}' -f $name, $plat, $group, $(if ($e) { $e.How } else { 'not in the dry run' })
+  }
+  exit 0
+}
 
 if ($DryRun) {
   foreach ($s in $Steps) { '{0,-10} {1,-14} {2} {3}' -f $s.Phase, $s.Name, $Engine, (($s.Args | ForEach-Object { if ($_.Length -gt 60) { $_.Substring(0, 57) + '...' } else { $_ } }) -join ' ') }
@@ -462,29 +517,6 @@ function Write-Summary([string]$Phase, [string]$Tail) {
   [IO.File]::Delete($tmp)
 }
 
-# 1.71 A2: which platform's library does a section bind to? The engine's own dry run first
-# (`platform` is empty when the engine decides later), else the .dproj's default <Platform>.
-# '' = cannot tell: that section waits for every library, as before.
-function Get-SectionPlatforms([string]$Csv) {
-  $map = @{}
-  try {
-    $raw = (& $Engine index --all --only $Csv --dry-run --json 2>$null) -join "`n"
-    $dry = $raw.Substring($raw.IndexOf('{')) | ConvertFrom-Json
-    foreach ($sec in @($dry.sections)) {
-      $plat = ([string]$sec.platform).Trim().ToLowerInvariant()
-      if ($plat -eq '') {
-        $root = @($sec.roots | Where-Object { $_ -match '\.dproj$' } | Select-Object -First 1)[0]
-        if ($root -and (Test-Path -LiteralPath $root)) {
-          $m = [regex]::Match([IO.File]::ReadAllText($root), "<Platform Condition=""'\`$\(Platform\)'==''"">([^<]+)</Platform>")
-          if ($m.Success) { $plat = $m.Groups[1].Value.Trim().ToLowerInvariant() }
-        }
-      }
-      $map[[string]$sec.name] = $plat
-    }
-  } catch { $map = @{} }
-  return $map
-}
-
 # Splits the single 'projects' step into one step per library platform plus a remainder
 # ('projects') that waits for every library. Returns nothing; edits $Steps in place.
 function Split-ProjectSteps {
@@ -493,7 +525,7 @@ function Split-ProjectSteps {
   $map = Get-SectionPlatforms $ProjectsCsv
   $groups = @{}; $rest = New-Object System.Collections.Generic.List[string]
   foreach ($name in @($ProjectsCsv -split ',')) {
-    $plat = if ($map.ContainsKey($name)) { $map[$name] } else { '' }
+    $plat = if ($map.ContainsKey($name)) { $map[$name].Platform } else { '' }
     if ($plat -ne '' -and ($libNames -contains "library-$plat")) {
       if (-not $groups.ContainsKey($plat)) { $groups[$plat] = New-Object System.Collections.Generic.List[string] }
       $groups[$plat].Add($name)
@@ -551,7 +583,20 @@ function Invoke-Steps {
           $ds = @($Steps | Where-Object { $_.Name -eq $d })[0]
           if ($null -eq $ds -or $null -eq $ds.Exit) { $ready = $false; break }
         }
-        if ($ready) { Start-Step $s; $changed = $true }
+        if ($ready -and $s.Phase -eq 'libraries') { Start-Step $s; $changed = $true }
+        elseif ($ready) {
+          # The job budget (A3): every running child counts; start only while under the cap.
+          $used = 0
+          foreach ($r in $Steps) { if ($null -ne $r.Started -and $null -eq $r.Exit) { $used += $r.Jobs } }
+          $cap = $ProjectJobs
+          if ($used -ge $cap) { continue }
+          $jobs = [Math]::Max(1, [Math]::Min([Math]::Max(1, $s.Total), $cap - $used))
+          if ($s.Phase -eq 'catchup') { $jobs = [Math]::Max(1, $cap - $used) }
+          $ji = [Array]::IndexOf($s.Args, '--jobs')
+          if ($ji -ge 0) { $s.Args[$ji + 1] = "$jobs" }
+          $s.Jobs = $jobs
+          Start-Step $s; $changed = $true
+        }
       }
     }
     $running = @($Steps | Where-Object { $null -ne $_.Started -and $null -eq $_.Exit }).Count
