@@ -1270,6 +1270,8 @@ is the boundary of the guarantee.)
 
 **Generated units are exempt from the size rules (1.62).** A unit carrying a generator `DB-RAD` region marker with `hash=` (gen-orm / gen-dataservice output) is skipped by `cyclomatic-complexity`, `cognitive-complexity`, `god-class`, `duplicate-code`, `unit-too-large` and `method-too-long`; every other rule still runs.
 
+**A constant table is one decision (1.71).** `cyclomatic-complexity` does not report a routine that passes the threshold only because of a `case` whose every arm stores one constant or named value (`cmdLoad: Result:= 'cmdLoad';`) or leaves with `Exit(<value>)`: such a case counts as one decision against the threshold. One arm that calls a routine, branches or has a second statement makes the whole case count in full. The number in the message, `metrics` and the autodoc `Complexity:` fact still count every arm.
+
 **Whole-routine metric reviews are bound to the number.** For the seven rules
 whose subject is an entire routine -- `too-many-exit-points`,
 `cyclomatic-complexity`, `cognitive-complexity`, `method-too-long`,
