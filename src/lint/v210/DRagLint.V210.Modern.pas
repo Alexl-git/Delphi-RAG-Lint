@@ -50,6 +50,7 @@ uses
   , DRagLint.V210.LoopCounter
   , DRagLint.V210.RtlLoop
   , DRagLint.V210.ExceptionFormat
+  , DRagLint.V210.DefaultArgument
   ;
 
 type
@@ -100,6 +101,7 @@ begin
     AddSimpler(RULE_HAND_KEPT_COUNTER, CheckLoopCounter, 'A counter raised by one on every pass of a for loop repeats the loop variable', False);
     AddSimpler(RULE_HAND_WRITTEN_RTL_LOOP, CheckRtlLoop, 'A loop that copies, clears, searches or repeats one element at a time where the RTL has one call');
     AddSimpler(RULE_EXCEPTION_CREATE_FORMAT, CheckExceptionFormat, 'E.Create(Format(..)) is E.CreateFmt(..)');
+    AddSimpler(RULE_ARGUMENT_EQUALS_DEFAULT, CheckDefaultArgument, 'The last arguments of a call repeat the default values of their parameters');
   end;
   Result:= GRules;
 end;

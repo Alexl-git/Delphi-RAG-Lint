@@ -12,6 +12,7 @@ uses
   DLT.V210rulemod.LoopCounter,
   DLT.V210rulemod.RtlLoop,
   DLT.V210rulemod.ExceptionFormat,
+  DLT.V210rulemod.DefaultArgument,
   DLT.V210rulemod.Common;
 
 end.
