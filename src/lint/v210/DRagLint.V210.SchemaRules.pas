@@ -246,7 +246,7 @@ class function TV210SchemaRules.CheckSqlFile(const AFile: string): TArray<TLintF
 begin
   var Full : string:= TPath.GetFullPath(AFile);
   var Files: TArray<string>:= [Full];
-  for var Name: string in TDirectory.GetFiles(ExtractFileDir(Full), '*.sql') do  // dl:ok taint-path-traversal@0a79 -- RULESCHEMA: the folder of the script the user lints
+  for var Name: string in TDirectory.GetFiles(ExtractFileDir(Full), '*.sql') do
     if TV200SqlRules.IsSqlFile(Name) and (not SameText(Name, Full)) then Files:= Files + [Name];
   Result:= CheckScripts(Files, Full, nil);
   for var I: Integer:= 0 to High(Result) do Result[I].FilePath:= AFile;

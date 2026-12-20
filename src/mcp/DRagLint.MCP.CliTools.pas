@@ -407,7 +407,7 @@ begin
     try
       while (Kept < Min(All.Count, pLimit)) do
       begin
-        var Row: string:= All.Items[Kept].ToJSON;
+        var Row: string:= All[Kept].ToJSON;
         if (Kept > 0) and (Rows.Length + Length(Row) > ANSWER_MAX_CHARS) then Break;
         if Kept > 0 then Rows.Append(',');
         Rows.Append(Row);

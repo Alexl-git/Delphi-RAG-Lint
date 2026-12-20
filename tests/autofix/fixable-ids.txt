@@ -159,3 +159,8 @@ free-then-nil-to-freeandnil
 pascal-style-result
 use-last-element
 param-name-mismatch
+argument-equals-default
+comparison-plus-one
+exception-create-format
+hand-written-rtl-loop
+manual-min-max

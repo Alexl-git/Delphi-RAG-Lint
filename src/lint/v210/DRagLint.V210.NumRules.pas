@@ -119,9 +119,11 @@ const
   POWER_TWO = 2;
   POWER_TEN = 10;
   { a cheap look at the text: no match, no tree walk }
-  RX_OVERFLOW = '([a-z_]\w*)\s*[+-][^;<>=]{1,80}[<>]=?\s*\(*\1\b|([a-z_]\w*)\s*\)?\s*[<>]=?\s*\(*(?:\2\s*[+-]|[^;<>=]{1,80}\+\s*\2\b)';
+  { a name starts at a word start and takes the whole word at once: on a long word (a comment line of x's) a name that may give back
+    characters made the look quadratic per word }
+  RX_OVERFLOW = '\b([a-z_]\w*+)\s*[+-][^;<>=]{1,80}[<>]=?\s*\(*\1\b|\b([a-z_]\w*+)\s*\)?\s*[<>]=?\s*\(*(?:\2\s*[+-]|[^;<>=]{1,80}\+\s*\2\b)';
   RX_FLOAT_LOOP = '\b(?:while|repeat)\b';
-  RX_FLOAT_STEP = '([a-z_]\w*)\s*:=\s*(?:\1\s*[+-]|[^;]{1,60}\+\s*\1\b)';
+  RX_FLOAT_STEP = '\b([a-z_]\w*+)\s*:=\s*(?:\1\s*[+-]|[^;]{1,60}\+\s*\1\b)';
   RX_DOMAIN = '\b(?:sqrt|ln|log10|log2|logn|lnxp1|arcsin|arccos|arccosh|arctanh|power)\s*\(';
   RX_NAN = '\bnan\b';
   RX_ABS = '\babs\s*\(|\blow\s*\(\s*(?:integer|longint|fixedint|int32|int64)\s*\)';

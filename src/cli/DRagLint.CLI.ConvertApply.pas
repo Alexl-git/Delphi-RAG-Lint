@@ -287,7 +287,7 @@ begin
     try
       if SameBytes(TFile.ReadAllBytes(AFiles[I]), AOriginals[I]) then Continue;
       if GetEnvironmentVariable(TEST_FAIL_ROLLBACK) = '1' then
-        raise EInOutError.CreateFmt('%s=1: simulated restore failure', [TEST_FAIL_ROLLBACK]);
+        raise EInOutError.CreateFmt('%s=1: simulated restore failure', [TEST_FAIL_ROLLBACK]);  // dl:ok exception-as-loop-control@a93e -- REVIEWED 2026-12-20 INT21: deliberate test seam; DRAGLINT_TEST_FAIL_ROLLBACK makes the restore fail so the rollback-failed report can be tested, and the handler below turns it into that report
       var Bck: string:= BackupOf(AMappings, AFiles[I]);
       Src:= if (Bck <> '') and TFile.Exists(Bck) then TFile.ReadAllBytes(Bck) else AOriginals[I];
       TFile.WriteAllBytes(AFiles[I], Src);
