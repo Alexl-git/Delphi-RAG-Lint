@@ -30,3 +30,4 @@ TDLT2d1ConvertTagDirectiveTest.Control_UnknownStillErrors	engine replaced by stu
 TDLT2d1ConvertTagDirectiveTest.Orphan_IsError	engine replaced by stub-engine.exe (FATAL, exit 3)	red: Condition is False when True expected. [exit=3 FATAL: stub engine ] (5 of 7 cases of the fixture red)
 TDLT2d1ConvertTagDirectiveTest.Orphan_NotUnknown	engine replaced by stub-engine.exe (FATAL, exit 3)	a check of an absence: green on the empty output of the stub, as the same check of the runner (5 of 7 cases of the fixture red)
 TDLT2d1ConvertTagDirectiveTest.Bare_IsError	engine replaced by stub-engine.exe (FATAL, exit 3)	red: Condition is False when True expected. [exit=3 FATAL: stub engine ] (5 of 7 cases of the fixture red)
+TDLT2c4OnlyTypeTest.OnlyTypeCheck	engine replaced by stub-engine.exe (FATAL, exit 3)	red: stub engine FATAL exit 3, the cases fail (11 of 11 cases of the fixture red)

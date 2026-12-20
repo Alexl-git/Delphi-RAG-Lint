@@ -30,3 +30,14 @@ autotest__run_convert_tag_directive	an unknown directive STILL errors	TDLT2d1Con
 autotest__run_convert_tag_directive	a #tag BEFORE any #convert is an error, not a silent no-op	TDLT2d1ConvertTagDirectiveTest.Orphan_IsError	exe	check-for-check
 autotest__run_convert_tag_directive	...and it is NOT reported as an unknown directive	TDLT2d1ConvertTagDirectiveTest.Orphan_NotUnknown	exe	check-for-check
 autotest__run_convert_tag_directive	a bare #tag with no name is an error	TDLT2d1ConvertTagDirectiveTest.Bare_IsError	exe	check-for-check
+autotest__run_convert_apply_only_type	V the fixture index was built	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check
+autotest__run_convert_apply_only_type	C0 control, no filter: exit 0, all four instances convert	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check
+autotest__run_convert_apply_only_type	T1 --only-type TSrcLbl: exit 0, only lblOne converts	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check
+autotest__run_convert_apply_only_type	T2 --only-type TSrcBtn: exit 0, btnOne btnTwo and nested btnIn convert (3), no label	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check
+autotest__run_convert_apply_only_type	T3 --only-type tsrclbl,TSrcBtn (case-insensitive, two types): all four convert	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check
+autotest__run_convert_apply_only_type	T4 --only-type TNoSuch: nothing converts (the zero-instance exit 1, as --only Nope), only_unmatched = [TNoSuch]	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check
+autotest__run_convert_apply_only_type	T5 --only-type TSrcLbl,TNoSuch: lblOne converts, only_unmatched = [TNoSuch]	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check
+autotest__run_convert_apply_only_type	T6 --only-type with --only: exit 2	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check
+autotest__run_convert_apply_only_type	T7 info --json: capabilities.only_type is JSON true	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check
+autotest__run_convert_apply_only_type	T8 --apply --only-type TSrcLbl: dfm has lblOne: TDstLbl and every TSrcBtn untouched	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check
+autotest__run_convert_apply_only_type	E1a --only btn<U-umlaut>ber on a UTF-8+BOM .dfm: the name is MATCHED (was: unmatched, ANSI mojibake)	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check

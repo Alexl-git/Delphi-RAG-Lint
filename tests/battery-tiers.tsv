@@ -127,7 +127,6 @@ tests/autotest/run_config_build.ps1	release	default: fast (5.7 s)	5.7
 tests/autotest/run_convert_apply_multiblock.ps1	release	default: fast (5.6 s)	5.6
 tests/autotest/run_convert_apply_multidb.ps1	release	default: fast (3.7 s)	3.7
 tests/autotest/run_convert_apply_old_platform_enum.ps1	release	default: fast (4.1 s)	4.1
-tests/autotest/run_convert_apply_only_type.ps1	release	default: fast (4.0 s)	4.0
 tests/autotest/run_convert_apply_only.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_convert_apply_pas_uses.ps1	release	default: fast (11.1 s)	11.1
 tests/autotest/run_convert_apply_semantics_controls.ps1	release	default: fast (3.5 s)	3.5
