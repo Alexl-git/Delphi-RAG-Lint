@@ -28587,4 +28587,6 @@ begin
   var Guard: TQueryReuseGuard:= TQueryReuseGuard.Create(pQuery, pLimit);
   pQuery.AfterClose  := Guard.Used;
   pQuery.AfterExecute:= Guard.Executed;
-end;end.
+end;
+
+end.
