@@ -30,6 +30,7 @@ begin
     Result := FItems[pIndex];
     FHits := FHits + 1; // FIRE
     Inc(FCount); // FIRE
+    FItems[pIndex] := Result; // FIRE
   finally
     FRw.EndRead;
   end;

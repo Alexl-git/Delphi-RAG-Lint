@@ -8,7 +8,8 @@ unit DRagLint.V210.LockRules;
   lock-record-copied (warning): a lock that is a record assigned to another variable, or passed by value.
   lock-on-unsuitable-object (warning): a lock taken on a string, a class reference, the global Application or Screen, or on
     an object the routine has just created and no other code can see.
-  field-written-under-read-lock (error): a field of the class assigned (also Inc / Dec / Include / Exclude) between BeginRead and
+  field-written-under-read-lock (error): a field of the class, or an element of one (FMap[K] := V), assigned (also Inc / Dec /
+    Include / Exclude) between BeginRead and
     EndRead of a read-write lock: other readers hold the same lock and read or write the field at the same time.
   lock-taken-twice (error): a TSpinLock or TLightweightMREW taken again by the thread that holds it. Neither is re-entrant, so
     the thread waits for itself. Two read locks of one TLightweightMREW are allowed and stay silent.
@@ -1016,7 +1017,12 @@ var
   begin
     Result:= Default(TTSNode);
     var LTarget: TTSNode:= Default(TTSNode);
-    if ANode.NodeType = N_ASSIGN then LTarget:= Unwrap(ANode.ChildByField(F_LHS))
+    if ANode.NodeType = N_ASSIGN then
+    begin
+      LTarget:= Unwrap(ANode.ChildByField(F_LHS));
+      { FMap[Key] := V: the element of a field is written through the field }
+      while (not LTarget.IsNull) and (LTarget.NodeType = 'exprSubscript') do LTarget:= Unwrap(LTarget.ChildByField(F_ENTITY));
+    end
     else if (ANode.NodeType = N_CALL) and MatchStr(CmpLow(FSrc, ANode.ChildByField(F_ENTITY)), ['inc', 'dec', 'include', 'exclude']) then
     begin
       var LArgs: TArray<TTSNode>:= ArgsOf(ANode);

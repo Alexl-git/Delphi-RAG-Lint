@@ -137,7 +137,8 @@ try
   Inc(FHits);                                 // reported: take the write lock
 ```
 
-A write is an assignment, `Inc`, `Dec`, `Include` or `Exclude` of a field, also through `Self`. Not reported: locals, a write after
+A write is an assignment, `Inc`, `Dec`, `Include` or `Exclude` of a field, also through `Self`, and an assignment to an element
+of a field (`FMap[Key] := Value`, the usual cache bug). Not reported: locals, a write after
 the routine has taken the write lock as well, method calls on a field (`FList.Add` cannot be told from a read).
 
 ## threadvar-set-in-initialization
