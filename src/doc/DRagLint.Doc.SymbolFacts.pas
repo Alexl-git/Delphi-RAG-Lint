@@ -124,7 +124,7 @@ unit DRagLint.Doc.SymbolFacts;  // dl:ok unit-too-large@d456 -- REVIEWED 2026-11
 // ExtractDfmEventBindings) that reuses the SAME WalkObject/WalkProperty tree
 // walk but also threads the enclosing object's own name down to the
 // property scan, yielding the full (ObjectName, EventProp, HandlerName)
-// triple. See DfmEventMapFor's header comment (implementation section) for
+// triple. See TSymbolFactsScope.LoadDfm's header comment (implementation section) for
 // the per-.dfm memoization (mirrors TAstParseCache's per-file memoization,
 // but deliberately a SINGLE-entry cache, not a growing dictionary -- see
 // its own comment for why that is both sufficient and safe) and
@@ -516,14 +516,17 @@ type
     ReturnTypeGate: string          ;
   end;
 
-  /// <summary>One file's own-class field lookups for the facts analyses: the fields of a class by
-  /// lowercased name, from the symbols the file's parse emitted.</summary>
+  /// <summary>What the facts analyses of one file keep between its routines: the fields of a class by
+  /// lowercased name (from the symbols the file's parse emitted), the tree's defProc nodes, the event
+  /// bindings of the form file beside it, and the time each analysis took.</summary>
   /// <remarks>
-  /// Holds what ISymbolStore.FindAllChildSymbols(class) would answer once the file is stored: the
+  /// The fields are what ISymbolStore.FindAllChildSymbols(class) would answer once the file is stored: the
   /// same rows in the same order (start line, start column, emission order). Owned by the caller,
   /// one per file; not thread-safe, so one per worker.
   /// </remarks>
   TSymbolFactsScope = class
+    strict private
+      const PROFILE_ROWS = 12;
     strict private
       FSymbols    : TArray<TSymbol>                           ;
       FFieldIdx   : TObjectDictionary<Int64, TList<Integer>>  ; { class id -> its fields' indices }
@@ -531,13 +534,20 @@ type
       FNames      : TDictionary<string, string>               ; { lower name -> declared name }
       FTypesParent: Int64                                     ;
       FTypes      : TDictionary<string, TPair<string, string>>; { lower name -> (declared name, type text) }
+      FProcsTree  : TTSTree                                   ; { the tree FProcs was collected from }
+      FProcs      : TArray<TTSNode>                           ;
+      FDfmFor     : string                                    ; { the source file FDfmMap answers for; '' = none yet }
+      FDfmMap     : TDictionary<string, string>               ; { nil = no form file }
+      FDfmRoot    : string                                    ; { EXT-DFMEV: the form file's root object class }
+      FProfile    : array[0..PROFILE_ROWS - 1] of Int64       ;
+      procedure LoadDfm(const ADfmPath: string);
     public
       /// <summary>Builds the class -> fields map of one file.</summary>
       /// <param name="AFileSymbols">The parse's symbols; ParentId is an index into this array.</param>
       /// <param name="AIds">Array index -> the id Analyze is given for that symbol. An index without
       /// an entry is a symbol the store does not get, and is left out.</param>
       constructor Create(const AFileSymbols: TArray<TSymbol>; const AIds: TDictionary<Integer, Int64>);
-      /// <summary>Frees the maps.</summary>
+      /// <summary>Frees the maps and adds the file's times to the process totals (FACTS PROFILE).</summary>
       destructor Destroy; override;
       /// <summary>The fields of one class: lowercased name -> declared name; the first spelling wins.</summary>
       /// <param name="AParentId">The class's id (an AIds value); 0 or less gives an empty map.</param>
@@ -547,6 +557,20 @@ type
       /// <param name="AParentId">The class's id (an AIds value); 0 or less gives an empty map.</param>
       /// <returns>A map this object owns, valid until the next call. Never nil; read only.</returns>
       function FieldTypes(AParentId: Int64): TDictionary<string, TPair<string, string>>;
+      /// <summary>Every defProc node of the file's tree; collected once per tree.</summary>
+      /// <param name="ATree">The file's tree; not nil, not owned. The nodes live as long as it does.</param>
+      /// <returns>The nodes, in the order CfgFindProcs gives them.</returns>
+      function Procs(ATree: TTSTree): TArray<TTSNode>;
+      /// <summary>The event bindings of the form file beside a source file (.dfm, else .fmx). The disk
+      /// is asked once per file.</summary>
+      /// <param name="AFilePath">The source file.</param>
+      /// <param name="ARootClass">Receives the form file's root object class; '' without bindings.</param>
+      /// <returns>Lowercased handler name -> its wirings; a map this object owns. nil without a form file.</returns>
+      function DfmEvents(const AFilePath: string; out ARootClass: string): TDictionary<string, string>;
+      /// <summary>Adds the time since AMark to one FACTS PROFILE row and restarts AMark.</summary>
+      /// <param name="ARow">The row (an FP_* index of this unit).</param>
+      /// <param name="AMark">TStopwatch time stamp of the start; receives the current one.</param>
+      procedure Clock(ARow: Integer; var AMark: Int64);
   end;
 
   /// <summary>Index-time analyzer that derives a TSymbolFacts row for one
@@ -610,7 +634,7 @@ type
       /// not exist on disk (most units are not forms), or no On*-property in
       /// that .dfm is wired to ASym.Name, or (EXT-DFMEV, 1.65) ASym's owning class is not the .dfm root
       /// class nor the nearest same-unit ancestor of it declaring that method -- see AnalyzeDfmEvent/
-      /// DfmEventMapFor (this unit's implementation section) for the
+      /// TSymbolFactsScope.LoadDfm (this unit's implementation section) for the
       /// memoized per-.dfm parse and the first-wiring-wins tie-break
       /// rule. ADP2 T7: SqlReads/SqlWrites are '' under the SAME no-defProc
       /// condition, plus whenever the routine builds no string that looks
@@ -664,16 +688,11 @@ type
 procedure CompleteSymbolFacts(const AStore: ISymbolStore; AFileId: Int64; const APending: TSymbolFactsPending;
   AUiTypes: TDictionary<string, Boolean>; var AFacts: TSymbolFacts);
 
-/// <summary>Forgets every per-FILE memo the facts analyses keep between
-/// routines. The indexer calls it once a file's facts pass is over, beside
-/// TAstParseCache.Clear, so a file re-indexed later in the same process can
-/// never be answered from rows its previous pass read.</summary>
+/// <summary>Does nothing since 1.71: the memos the facts analyses keep between the routines of one
+/// file belong to that file's TSymbolFactsScope and end with it. Kept for its two callers.</summary>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Doc.Batch.ReleaseDocParseCaches (DRagLint.Doc.Batch.pas)</para>
-/// <para>Calls: DRagLint.Doc.SymbolFacts.ResetProcsForFileCache, System.Generics.Collections.TDictionary.Clear</para>
-/// <seealso cref="DRagLint.Doc.SymbolFacts.ResetProcsForFileCache"/>
-/// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ResetSymbolFactsFileCaches;
@@ -751,6 +770,31 @@ uses
   , DRagLint.Core.Encoding            { 1.67 L6-SQLJOIN: Utf8ByteColToCharCol -- joined rows store character columns }
   ;
 
+{ PERF INSTRUMENTATION (2026-09-28) -- the indexer's INDEX PROFILE reports the whole facts pass as one
+  number; these rows split the part spent in Analyze / CompleteSymbolFacts per analysis, under the same
+  DRAGLINT_PROFILE switch and print-at-exit-on-stderr rule, so a normal run stays byte-identical. The
+  REST of 'facts' is not analysis: data_flows, the routine-facts hooks, and the store -- which prints
+  its own STORE PROFILE rows (1.71 FACTSPEED: it was two thirds of the phase and no row named it).
+  A file counts in its own scope; the scope adds its counts to these process totals when it is freed. }
+const
+  FP_PARSE = 0; FP_PROCS = 1; FP_DFM = 2; FP_CYCLO = 3; FP_RW = 4; FP_PARAMS = 5;
+  FP_UI = 6; FP_TOUCH = 7; FP_SQL = 8; FP_OWNER = 9; FP_MUST = 10; FP_VARS = 11;
+  FP_NAMES: array[0..FP_VARS] of string = ('ast re-parse', 'find procs', 'dfm event', 'cyclomatic',
+    'reads/writes', 'mutates params', 'ui affinity', 'touches', 'sql tables', 'returns owner', 'must writes', 'var table');
+var
+  GFactsProf: array[0..FP_VARS] of Int64;
+
+procedure WriteFactsProfile;
+var
+  K: Integer;
+begin
+  if GetEnvironmentVariable('DRAGLINT_PROFILE') = '' then Exit;
+  if GFactsProf[FP_PARSE] = 0 then Exit;
+  Writeln(ErrOutput, 'FACTS PROFILE');
+  for K:= 0 to High(GFactsProf) do
+    Writeln(ErrOutput, Format('  %-16s %8.2f s', [FP_NAMES[K], GFactsProf[K] / TStopwatch.Frequency]));
+end;
+
 { The owning class's FIELD MAPS. AnalyzeReadsWrites, AnalyzeUiAffinity and AnalyzeReturnsOwner each
   need them once per ROUTINE; they are built once per class (single entry: the routines of one class
   are analysed consecutively). Until 1.71 the rows came from the store (FindAllChildSymbols of the
@@ -793,6 +837,9 @@ end;
 
 destructor TSymbolFactsScope.Destroy;
 begin
+  for var K: Integer:= 0 to High(FProfile) do
+    if FProfile[K] <> 0 then AtomicIncrement(GFactsProf[K], FProfile[K]);
+  FDfmMap.Free;
   FTypes.Free;
   FNames.Free;
   FFieldIdx.Free;
@@ -834,15 +881,10 @@ begin
   end;
 end;
 
-{ Declared below the ProcsForFile memo it clears. }
-procedure ResetProcsForFileCache; forward;
-
 procedure ResetSymbolFactsFileCaches;
 begin
-  { 1.51.1 Y10: the defProc memo is keyed on (path, tree POINTER); once
-    TAstParseCache.Clear frees the tree, a re-parse of the same path can be
-    allocated at the same address and be answered with the freed tree's nodes. }
-  ResetProcsForFileCache;
+  { Nothing left to forget: since 1.71 every per-file memo lives in the file's TSymbolFactsScope. The
+    routine stays until its two callers (TIndexer.IndexFileBody, ReleaseDocParseCaches) drop the call. }
 end;
 
 function SymbolFactsCsvJoin(const AItems: TArray<string>): string;
@@ -2220,24 +2262,8 @@ begin
   Result:= Res + '|' + Txn;
 end;
 
-// ADP2 T6: process-wide, SINGLE-ENTRY memoized cache of one .dfm's parsed
-// event-binding map: HandlerName (lowercased key) -> display 'ObjectName.
-// EventProp'. Re-parses ONLY when GDfmCachePath differs from the requested
-// ADfmPath -- deliberately NOT a per-path TDictionary (unlike TAstParseCache,
-// DRagLint.Diagnostics.ParseCache, which keeps one entry PER FILE until its
-// own Clear is called): a routine's own .dfm sibling never changes mid-file,
-// and the indexer's facts loop (DRagLint.Core.Indexer.IndexFile) processes
-// one file's routines CONSECUTIVELY before moving to the next file's ('--jobs'
-// parallelizes across whole SECTIONS/DBs, never within one file's own
-// sequential symbol loop -- the SAME sequential-processing assumption
-// TAstParseCache's per-process cache already relies on, see its own header
-// comment), so in practice this parses each distinct .dfm exactly ONCE per
-// index run: every OTHER routine in the SAME unit reuses the cached map: the
-// analyzer moves on to a DIFFERENT file's .dfm only after the current file's
-// last routine, at which point the single entry is simply overwritten (never
-// grows, so no per-file Clear is needed to bound memory -- unlike
-// TAstParseCache, which DOES accumulate one tree per file until the indexer
-// calls Clear after each file's facts pass).
+// ADP2 T6: one .dfm's parsed event-binding map: HandlerName (lowercased key) -> display
+// 'ObjectName.EventProp'.
 //
 // Reads the .dfm's bytes directly (TFile.ReadAllBytes, UNTRANSCODED) rather
 // than via EnsureUtf8Bytes (DRagLint.Core.Encoding, what the indexer's OWN
@@ -2252,24 +2278,17 @@ end;
 // binary-DFM guard on the UNMODIFIED first byte is the safer choice; event-
 // binding identifiers are always plain ASCII regardless, so no real-world
 // text DFM loses fidelity here.
-var
-  GDfmCachePath: string                    ;
-  GDfmCacheMap : TDictionary<string,string>;
-  GDfmCacheRoot: string                    ; { EXT-DFMEV: the cached .dfm's root object class }
-
-function DfmEventMapFor(const ADfmPath: string): TDictionary<string,string>;
+//
+// 1.71 FACTSPEED: the map lives in the file's TSymbolFactsScope (it was a unit-global single entry),
+// and so does the answer "this unit has no form file" -- every routine of every plain unit used to ask
+// the disk twice (.dfm, then .fmx), which was 97 % of this analysis.
+procedure TSymbolFactsScope.LoadDfm(const ADfmPath: string);
 var
   Bindings: TArray<TDfmEventBinding>;
   EB      : TDfmEventBinding        ;
   Key     : string                  ;
 begin
-  if (GDfmCacheMap <> nil) and SameText(GDfmCachePath, ADfmPath) then Exit(GDfmCacheMap);
-
-  FreeAndNil(GDfmCacheMap);
-  GDfmCachePath:= ADfmPath;
-  GDfmCacheMap := TDictionary<string,string>.Create;
-  GDfmCacheRoot:= '';
-
+  FDfmMap := TDictionary<string,string>.Create;
   Bindings:= nil;
   try
     Bindings:= ExtractDfmEventBindings(TFile.ReadAllBytes(ADfmPath));
@@ -2279,17 +2298,53 @@ begin
   for EB in Bindings do
   begin
     Key:= LowerCase(EB.HandlerName);
-    GDfmCacheRoot:= EB.RootClass;
+    FDfmRoot:= EB.RootClass;
     // EVERY wiring, in DOCUMENT order (ExtractDfmEventBindings' order), joined
     // ', ' -- 1.52 EXTGAPS: a handler shared by two controls kept only the first
     // ('btnGo.OnClick'), so check-init could not see btnAgain.OnClick fire it.
     // A repeat of the same Object.Event is not added twice.
     var Wire: string:= EB.ObjectName + '.' + EB.EventProp;
     var Prev: string;
-    if not GDfmCacheMap.TryGetValue(Key, Prev) then GDfmCacheMap.Add(Key, Wire)
-    else if not MatchText(Wire, Prev.Split([', '])) then GDfmCacheMap[Key]:= Prev + ', ' + Wire;
+    if not FDfmMap.TryGetValue(Key, Prev) then FDfmMap.Add(Key, Wire)
+    else if not MatchText(Wire, Prev.Split([', '])) then FDfmMap[Key]:= Prev + ', ' + Wire;
   end;
-  Result:= GDfmCacheMap;
+end;
+
+function TSymbolFactsScope.DfmEvents(const AFilePath: string; out ARootClass: string): TDictionary<string, string>;
+var
+  DfmPath: string;
+begin
+  if FDfmFor <> AFilePath then
+  begin
+    FreeAndNil(FDfmMap);
+    FDfmRoot:= '';
+    FDfmFor := AFilePath;
+    DfmPath := ChangeFileExt(AFilePath, '.dfm');
+    if not TFile.Exists(DfmPath) then DfmPath:= ChangeFileExt(AFilePath, '.fmx'); { 1.69 FWREC-3: an FMX form }
+    if TFile.Exists(DfmPath) then LoadDfm(DfmPath);
+  end;
+  ARootClass:= FDfmRoot;
+  Result    := FDfmMap;
+end;
+
+function TSymbolFactsScope.Procs(ATree: TTSTree): TArray<TTSNode>;
+begin
+  { v0.85: CfgFindProcs walks the whole tree, so it runs once per tree, not once per routine }
+  if FProcsTree <> ATree then
+  begin
+    FProcs    := CfgFindProcs(ATree.RootNode);
+    FProcsTree:= ATree;
+  end;
+  Result:= FProcs;
+end;
+
+procedure TSymbolFactsScope.Clock(ARow: Integer; var AMark: Int64);
+var
+  Stamp: Int64;
+begin
+  Stamp:= TStopwatch.GetTimeStamp;
+  Inc(FProfile[ARow], Stamp - AMark);
+  AMark:= Stamp;
 end;
 
 function LastDotSegment(const AName: string): string;
@@ -2379,24 +2434,21 @@ end;
 // component (`cds`) or a constant (`clBtnFace`) -- never a routine of that
 // class -- gets no fact. The text stays '<object>.<full dotted property>'
 // (`ed1.Properties.OnChange`, `tmr.Tick`).
-function AnalyzeDfmEvent(const ASym: TSymbol; const AFilePath: string; const AFileSymbols: TArray<TSymbol>): string;
+function AnalyzeDfmEvent(const ASym: TSymbol; const AFilePath: string; AScope: TSymbolFactsScope; const AFileSymbols: TArray<TSymbol>): string;
 var
-  DfmPath: string;
+  RootCls: string;
   Map    : TDictionary<string,string>;
   Wire   : string;
   OwnCls : string;
 begin
   Result:= '';
   if ASym.ParentId <= 0 then Exit;
-  DfmPath:= ChangeFileExt(AFilePath, '.dfm');
-  if not TFile.Exists(DfmPath) then DfmPath:= ChangeFileExt(AFilePath, '.fmx'); { 1.69 FWREC-3: an FMX form }
-  if not TFile.Exists(DfmPath) then Exit;
-  Map:= DfmEventMapFor(DfmPath);
+  Map:= AScope.DfmEvents(AFilePath, RootCls);
   if Map = nil then Exit;
   if not Map.TryGetValue(LowerCase(ASym.Name), Wire) then Exit;
   { The owning class is the segment before '.Name' in the qualified name (Unit.TClass.Method). }
   OwnCls:= LowerCase(LastDotSegment(Copy(ASym.QualifiedName, 1, Length(ASym.QualifiedName) - Length(ASym.Name) - 1)));
-  if (OwnCls <> '') and (OwnCls = DfmHandlerClass(GDfmCacheRoot, ASym.Name, AFileSymbols)) then Result:= Wire;
+  if (OwnCls <> '') and (OwnCls = DfmHandlerClass(RootCls, ASym.Name, AFileSymbols)) then Result:= Wire;
 end;
 
 // ADP2 T7: SQL tables touched -- for a routine whose body builds a SQL
@@ -4276,83 +4328,6 @@ begin
   end;
 end;
 
-{ v0.85 PERF -- memoize CfgFindProcs per file.
-
-  Analyze is called once per ROUTINE, and it called CfgFindProcs(RootNode) each
-  time. CfgFindProcs walks the WHOLE tree to collect every defProc, so a file with
-  N routines walked its entire AST N times: O(routines x AST nodes) per file.
-  The comment below correctly notes the O(routines) linear MATCH, but the
-  COLLECTION it scans was being rebuilt on every call.
-
-  Measured before this change, with the per-phase profiler (DRAGLINT_PROFILE=1) on
-  Studio\37.0\source\Internet (54 files): facts = 32.56 s of a 47.60 s accounted
-  total -- 68%, against parse 1.34 s and commit 6.73 s.
-
-  A single-entry cache is enough and is the safest possible shape: the indexer
-  processes one file at a time and calls Analyze for all of that file's routines
-  consecutively, which is precisely the lifetime TAstParseCache already assumes.
-  The tree pointer is part of the key, so a re-parse (new tree, same path) cannot
-  hand back TTSNodes belonging to a freed tree.
-
-  NOT THREAD-SAFE, deliberately -- it inherits the shared-parse-cache constraint
-  stated in this unit's banner. Parallel indexing must give each worker its own
-  cache (or key this per thread) before using it. }
-var
-  GProcsCacheFile: string          ;
-  GProcsCacheTree: Pointer         ;
-  GProcsCache    : TArray<TTSNode> ;
-
-
-function ProcsForFile(const AFilePath: string; const APF: TParsedFile): TArray<TTSNode>;
-begin
-  if (GProcsCacheFile = AFilePath) and (GProcsCacheTree = Pointer(APF.Tree)) then Exit(GProcsCache);
-  GProcsCache    := CfgFindProcs(APF.Tree.RootNode);
-  GProcsCacheFile:= AFilePath;
-  GProcsCacheTree:= Pointer(APF.Tree);
-  Result         := GProcsCache;
-end;
-
-procedure ResetProcsForFileCache;
-begin
-  GProcsCacheFile:= '';
-  GProcsCacheTree:= nil;
-  GProcsCache    := nil;
-end;
-
-{ PERF INSTRUMENTATION (2026-09-28) -- the indexer's INDEX PROFILE reports the
-  whole facts pass as one number (147 s of a 1,661 s loop on a 2,245-file
-  closure), which says nothing about WHICH analysis spends it. These split it
-  per analysis, under the same DRAGLINT_PROFILE switch and the same
-  print-at-exit-on-stderr rule, so a normal run stays byte-identical. Cost when
-  unarmed: two QueryPerformanceCounter reads per analysis per routine. }
-const
-  FP_PARSE = 0; FP_PROCS = 1; FP_DFM = 2; FP_CYCLO = 3; FP_RW = 4; FP_PARAMS = 5;
-  FP_UI = 6; FP_TOUCH = 7; FP_SQL = 8; FP_OWNER = 9; FP_MUST = 10;
-  FP_NAMES: array[0..FP_MUST] of string = ('ast re-parse', 'find procs', 'dfm event', 'cyclomatic',
-    'reads/writes', 'mutates params', 'ui affinity', 'touches', 'sql tables', 'returns owner', 'must writes');
-var
-  GFactsProf: array[0..FP_MUST] of Int64;
-
-procedure FactsProfAdd(ASlot: Integer; var AMark: Int64); inline;
-var
-  Now: Int64;
-begin
-  Now:= TStopwatch.GetTimeStamp;
-  Inc(GFactsProf[ASlot], Now - AMark);
-  AMark:= Now;
-end;
-
-procedure WriteFactsProfile;
-var
-  K: Integer;
-begin
-  if GetEnvironmentVariable('DRAGLINT_PROFILE') = '' then Exit;
-  if GFactsProf[FP_PARSE] = 0 then Exit;
-  Writeln(ErrOutput, 'FACTS PROFILE');
-  for K:= 0 to High(GFactsProf) do
-    Writeln(ErrOutput, Format('  %-16s %8.2f s', [FP_NAMES[K], GFactsProf[K] / TStopwatch.Frequency]));
-end;
-
 class function TSymbolFactsAnalyzer.Analyze(const ASym: TSymbol; const AFilePath: string; const ABody: TArray<string>; AScope: TSymbolFactsScope;  // dl:ok unused-parameter@6d83 -- v167 LOOPZERO-DL: reserved by the documented public contract (see the ABody param doc: a later fact group reads the body); callers already pass it
   out APending: TSymbolFactsPending; out AAst: TSymbolFactsAst; const AFileSymbols: TArray<TSymbol>): TSymbolFacts;
 var
@@ -4382,11 +4357,11 @@ begin
   // ADP2 T6: DfmEvent -- deliberately computed HERE, independent of the
   // Cyclomatic/ReadsWrites block below: unlike those two, this fact does not
   // need ASym's OWN .pas file AST at all (it needs the SIBLING .dfm's own
-  // tree, via AnalyzeDfmEvent/DfmEventMapFor), so it must not be skipped
+  // tree, via AnalyzeDfmEvent), so it must not be skipped
   // just because AFilePath's OWN parse happens to fail (PF.Tree = nil).
   Mark:= TStopwatch.GetTimeStamp;
-  Result.DfmEvent:= AnalyzeDfmEvent(ASym, AFilePath, AFileSymbols);
-  FactsProfAdd(FP_DFM, Mark);
+  Result.DfmEvent:= AnalyzeDfmEvent(ASym, AFilePath, AScope, AFileSymbols);
+  AScope.Clock(FP_DFM, Mark);
 
   // Cyclomatic: find the defProc node whose OWN StartPoint matches
   // ASym.ImplStartLine -- the EXACT provenance the parser used to stamp
@@ -4403,11 +4378,11 @@ begin
   // positional (point-based) node lookup is exposed by the TTSNode API, and
   // this walk is accepted as index-time cost (see the Phase 2 design).
   PF:= TAstParseCache.Get(AFilePath);
-  FactsProfAdd(FP_PARSE, Mark);
+  AScope.Clock(FP_PARSE, Mark);
   if PF.Tree <> nil then
   begin
-    Procs:= ProcsForFile(AFilePath, PF); { was CfgFindProcs(PF.Tree.RootNode) per routine }
-    FactsProfAdd(FP_PROCS, Mark);
+    Procs:= AScope.Procs(PF.Tree);
+    AScope.Clock(FP_PROCS, Mark);
     for Proc in Procs do
       if Integer(Proc.StartPoint.Row) + 1 = ASym.ImplStartLine then
       begin
@@ -4417,7 +4392,7 @@ begin
         AAst.Body := Body;
         AAst.Src  := PF.Src;
         Result.Cyclomatic:= TAstChecker.CyclomaticOf(Body);
-        FactsProfAdd(FP_CYCLO, Mark);
+        AScope.Clock(FP_CYCLO, Mark);
         { 2026-09-28 PERF: the routine's var table, built ONCE here and read by
           the four analyses below. Each used to build its own from the same
           Proc -- four identical walks of the declaration section per routine.
@@ -4425,6 +4400,7 @@ begin
           exits on a null Body before touching it, which is why it is built only
           for a non-null Body. }
         Vars:= if Body.IsNull then nil else TRoutineVarTable.Build(Proc, PF.Src);
+        AScope.Clock(FP_VARS, Mark);
         try
         // ADP2 T4: Reads/Writes fields -- the SAME matched Proc/Body, no 2nd
         // AST scan. See AnalyzeReadsWrites' header comment (above, this
@@ -4432,44 +4408,44 @@ begin
         // rules.
         AnalyzeReadsWrites(Proc, Body, PF.Src, ASym, AScope, Vars, Result.ReadsFields, Result.WritesFields,
           Result.OwnReads, Result.OwnWrites, Result.HeldReads, Result.HeldWrites);
-        FactsProfAdd(FP_RW, Mark);
+        AScope.Clock(FP_RW, Mark);
         // v(ADP3 T11): var/out parameter writes -- same matched Proc/Body, no
         // 2nd AST scan. Complements the line above: that one resolves against
         // the owning class's FIELDS, this one against the routine's own
         // parameter list, so a free routine is covered too. See
         // WalkMutatedParams' header for the classification rules.
         Result.MutatesParams:= AnalyzeMutatesParams(Body, PF.Src, Vars);
-        FactsProfAdd(FP_PARAMS, Mark);
+        AScope.Clock(FP_PARAMS, Mark);
         // 1.56 B5: must-write facts -- what is written on EVERY normally-returning
         // path (Result, var / out parameters, own fields). A proof fact for
         // check-init; see the header above TMustWriteSolver. Own fields only, so
         // a free or nested routine (ParentId <= 0 / a routine parent) passes none.
         Result.MustWrites:= AnalyzeMustWrites(Proc, PF.Src, Vars,
           if ASym.ParentId > 0 then AScope.FieldNames(ASym.ParentId) else nil);
-        FactsProfAdd(FP_MUST, Mark);
+        AScope.Clock(FP_MUST, Mark);
         // v(ADP3 T12): UI affinity -- same matched Proc/Body, no 2nd AST scan.
         // POSITIVE FINDINGS ONLY; see AnalyzeUiAffinity's header for why the
         // empty result must never be rendered as a thread-safety claim.
         APending.UiTouches:= AnalyzeUiAffinity(Body, PF.Src, ASym, AScope, Vars);
-        FactsProfAdd(FP_UI, Mark);
+        AScope.Clock(FP_UI, Mark);
         // v(ADP3 T13): external surfaces + transaction verbs -- same matched
         // Body, no 2nd AST scan. Stored as 'resources|transactions'; see
         // AnalyzeTouches' header for the wire format and the match-shape rules.
         Result.Touches:= AnalyzeTouches(Body, PF.Src);
-        FactsProfAdd(FP_TOUCH, Mark);
+        AScope.Clock(FP_TOUCH, Mark);
         // ADP2 T7: SQL tables touched -- same matched Body node, no 2nd AST
         // scan. See AnalyzeSqlTables' header comment (above, this unit's
         // implementation section) for the full literal-concatenation +
         // conservative FROM/JOIN/INSERT/UPDATE/DELETE table-name extraction
         // pipeline.
         AnalyzeSqlTables(Body, PF.Src, Result.SqlReads, Result.SqlWrites);
-        FactsProfAdd(FP_SQL, Mark);
+        AScope.Clock(FP_SQL, Mark);
         // ADP2 T8: returned-object ownership -- same matched Proc/Body, no
         // 2nd AST scan. See AnalyzeReturnsOwner's header comment (above,
         // this unit's implementation section) for the full site-collection
         // + unanimity + object-type-gate ruleset.
         Result.ReturnsOwner:= AnalyzeReturnsOwner(Body, PF.Src, ASym, AScope, Vars, APending.ReturnTypeGate);
-        FactsProfAdd(FP_OWNER, Mark);
+        AScope.Clock(FP_OWNER, Mark);
         finally
           Vars.Free;
         end; // try
@@ -4500,12 +4476,14 @@ begin
       Hits.Free;
     end;
   end;
-  FactsProfAdd(FP_UI, Mark);
+  var Split: Int64:= TStopwatch.GetTimeStamp;
+  AtomicIncrement(GFactsProf[FP_UI], Split - Mark);
   if (APending.ReturnTypeGate <> '') and IsDefiniteValueTypeName(AStore, APending.ReturnTypeGate, AFileId) then AFacts.ReturnsOwner:= '';
-  FactsProfAdd(FP_OWNER, Mark);
+  AtomicIncrement(GFactsProf[FP_OWNER], TStopwatch.GetTimeStamp - Split);
 end;
 
-// ADP2 T5: display cap + bounded reverse-hop depth/walk-size for the// Covered-by-tests fact -- see ComputeCoveredBy's own header comment
+// ADP2 T5: display cap + bounded reverse-hop depth/walk-size for the
+// Covered-by-tests fact -- see ComputeCoveredBy's own header comment
 // (interface section) and this unit's banner "TASK 5 OVERRIDE" +
 // "IMPLEMENTATION NOTE" for the full rationale. COVERED_BY_CAP mirrors
 // FIELD_RW_CAP's convention (a dedicated const per fact, not shared) but is
