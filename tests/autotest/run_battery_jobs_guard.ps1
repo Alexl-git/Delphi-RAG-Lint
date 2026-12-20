@@ -121,11 +121,14 @@ Write-Host 'The LSP proxy family is quarantined -- it interfered even SERIALLY' 
 # DLTester DLT.T4fs1.FlowTyperefNotARead, whose fixture merely quotes the identifier
 # TLspProxyOptions in a Pascal sample -- a text scan reading prose as code,
 # which is the same mistake that produced the phantom "eight writers".
-$proxyFamily = @($runners | Where-Object { $_.Name -match 'lsp_proxy' })
+# The word 'proxy' anywhere in the name, not only lsp_proxy: run_v1523_PROXY_shutdown.ps1 is the last member that
+# is still a PowerShell runner (2.0), and the narrow pattern had never covered it.
+$proxyNameRe = '(^|_)proxy(_|\.)'
+$proxyFamily = @($runners | Where-Object { $_.Name -match $proxyNameRe })
 Check 'the proxy family was found at all' ($proxyFamily.Count -gt 0) `
   "found $($proxyFamily.Count)"
 $unmarkedProxy = @($proxyFamily | Where-Object { (SerialReason $_.FullName) -eq '' })
-Check 'every lsp_proxy runner carries dl:serial' ($unmarkedProxy.Count -eq 0) `
+Check 'every proxy runner carries dl:serial' ($unmarkedProxy.Count -eq 0) `
   ("unmarked: " + (($unmarkedProxy | ForEach-Object { $_.Name }) -join ', '))
 
 Write-Host ''
@@ -288,7 +291,7 @@ $controlCaught = $false
 try {
   Set-Content -LiteralPath $plant -Value "Write-Host 'control'`r`nexit 0" -Encoding Ascii
   $replanted = @(Get-ChildItem -Path $testsRoot -Recurse -File -Filter 'run_*.ps1' |
-                 Where-Object { $_.Name -match 'lsp_proxy' })
+                 Where-Object { $_.Name -match $proxyNameRe })
   $stillUnmarked = @($replanted | Where-Object { (SerialReason $_.FullName) -eq '' })
   $controlCaught = ($stillUnmarked.Count -eq 1 -and $stillUnmarked[0].Name -eq 'run_lsp_proxy_zz_guard_control.ps1')
 } finally {
