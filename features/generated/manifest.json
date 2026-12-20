@@ -14734,7 +14734,7 @@
       "status": "experimental",
       "since": "2.0.0",
       "summary": "Writes one offline HTML page that shows the units and classes of a project by area, with links to the source",
-      "intro": "Read this when a project is new to you. explorer writes one HTML file from the index: the units of the project in areas, their classes and a link to each source file. It needs no server, no network and no Graphviz, and the same index gives the same bytes.",
+      "intro": "Read this when a project is new to you. explorer writes one HTML file from the index: the units of the project in areas, their classes and a link to each source file. It needs no server, no network and no Graphviz, and the same index and README give the same bytes.",
       "wikiPage": "explorer",
       "surfaces": [
         {
@@ -14767,7 +14767,7 @@
             }
           ],
           "helpOrder": 143,
-          "help": ["  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links]", "                               Project Explorer: one offline HTML file with the units and classes of the project by area.", "                               Own code only: the units the project file names; the header counts the units left out.", "                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).", "                               --no-source-links leaves out every full path and source link, for a file that leaves the team.", "                               Same index -> byte-identical output. Read-only for the index; needs no Graphviz.", "                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or an index without", "                               own units (nothing is written); 3 = unknown flag."]
+          "help": ["  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links]", "                               Project Explorer: one offline HTML file with the units and classes of the project by area.", "                               Own code only: the units the project file names; the header counts the units left out.", "                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).", "                               --no-source-links leaves out every full path and source link, for a file that leaves the team.", "                               Same index and README -> byte-identical output. Read-only for the index; needs no Graphviz.", "                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or an index without", "                               own units (nothing is written); 3 = unknown flag."]
         }
       ],
       "audience": "both",

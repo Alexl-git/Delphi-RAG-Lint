@@ -96,7 +96,7 @@
     "version": "1.67.0-alpha"
   },
   "features/circular-uses-report-cycles-fix-plan.md": {
-    "hash": "197518944be9138114f9fd0089f093757eb2b99b8d5d3542303a0e44cba0eeb7",
+    "hash": "84bff2de7f4a4d7e14adc36f7c11c5a037d4e3d009ace149e98a8dddf016d415",
     "version": "1.70.0-alpha"
   },
   "features/class-surface.md": {
@@ -272,7 +272,7 @@
     "version": "1.68.3-alpha"
   },
   "features/cycles-fix.md": {
-    "hash": "b94b78c45b21e931dc38222e09a802be7c7d3539d0abae337067cc5677513dbc",
+    "hash": "de64f9dcc1be6e205cace5d3d8d5dd35520adc70a618314f3de3ad6a5ec3587e",
     "version": "1.70.0-alpha"
   },
   "features/data-clump.md": {
@@ -420,7 +420,7 @@
     "version": "1.64.0-alpha"
   },
   "features/explorer.md": {
-    "hash": "4d09fa7d61f2ed0e591236c41a0bd55aea04ab17d52d694844a6683b8c05ac41",
+    "hash": "62fd7f3b0b1c5e99836c5c5195f029f43bd52fd91a1fd58446a6581271b0f14c",
     "version": "1.70.0-alpha"
   },
   "features/export-enums-delphi-const.md": {
@@ -464,7 +464,7 @@
     "version": "1.66.0-alpha"
   },
   "features/field-repository.md": {
-    "hash": "27bd57c365e9aa8812066bd7546bd4a6634f0d6753d53d7c51ebbb3a32773598",
+    "hash": "6a172f73b111b3bd48fedaf2d71c5d6db895a7b7f0c919e3189087a12c73d622",
     "version": "1.70.0-alpha"
   },
   "features/fieldrepo-describe.md": {
@@ -628,7 +628,7 @@
     "version": "1.65.0-alpha"
   },
   "features/index-db-schema.md": {
-    "hash": "a68e0b852916d1778fc23c02bac911739b832a52d0f3e933143baa4aea0a2201",
+    "hash": "5c925dac5e64f98e456e9afcd34918da844eb7e12bf7784c4708dcec64107bfd",
     "version": "1.70.0-alpha"
   },
   "features/info.md": {
@@ -1316,7 +1316,7 @@
     "version": "1.70.0-alpha"
   },
   "features/v1511-cyc-fixes.md": {
-    "hash": "5e0ed0d23f43d041df836e5e342627c111ab88315cbbaf51629704e7ca10a6e8",
+    "hash": "6b83d65749834a22f8a532365ef2027f3f439d11e13debf3a71a4a3bc940e409",
     "version": "1.70.0-alpha"
   },
   "features/v1511-ext-fixes.md": {
@@ -1340,7 +1340,7 @@
     "version": "1.70.0-alpha"
   },
   "features/v152-attributes-fact.md": {
-    "hash": "12b71fdf4892d4a03b973380d358ce530bc5e91ce2bcf4daa4ca1821a85cf06c",
+    "hash": "23fe29eb262eb8acc23e1ff2423f0e723e9c233cb0aeb379b08ea82987f4acbb",
     "version": "1.70.0-alpha"
   },
   "features/v152-attrrules.md": {
