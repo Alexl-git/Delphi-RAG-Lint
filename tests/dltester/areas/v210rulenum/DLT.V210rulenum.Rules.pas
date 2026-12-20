@@ -33,6 +33,7 @@ type
     /// <param name="pMark">Text that marks a line to report.</param>
     /// <param name="pExpected">Number of marked lines in the unit (guards against an empty run).</param>
     [Test]
+    [TestCase('Overflow', 'uNumOver.pas,overflow-test-after-arithmetic,-bad },11')]
     [TestCase('Domain', 'uNumDomain.pas,math-argument-out-of-domain,-bad },11')]
     [TestCase('DomainSqrt', 'uNumSqrt.pas,math-argument-out-of-domain,-bad },1')]
     procedure MarkedLines(const pUnit, pRule, pMark: string; pExpected: Integer);
@@ -50,6 +51,8 @@ type
     /// <param name="pText">Text the message must contain.</param>
     [Test]
     [TestCase('Domain', 'math-argument-out-of-domain,uNumDomain.pas,ln-bad,EInvalidOp')]
+    [TestCase('Narrow', 'overflow-test-after-arithmetic,uNumOver.pas,narrow-bad,never true')]
+    [TestCase('Checked', 'overflow-test-after-arithmetic,uNumOver.pas,checked-bad,EIntOverflow')]
     procedure MessageSays(const pRule, pUnit, pMark, pText: string);
   end;
 
@@ -61,6 +64,7 @@ uses
   DLT.T3s1.Common,
   DLT.T4bs4.Common;
 
+// positive-control: overflow-test-after-arithmetic
 // positive-control: math-argument-out-of-domain
 const
   BAD_MARK = '-bad }';

@@ -391,6 +391,7 @@
   "out-param-not-set": {"type": "reliability"},
   "outputdebugstring": {"type": "reliability"},
   "overflow-before-widening": {"type": "reliability"},
+  "overflow-test-after-arithmetic": {"type": "reliability"},
   "override-only-inherited": {"type": "maintainability"},
   "overwrite-before-read": {"type": "reliability"},
   "parallel-for-shared-write": {"type": "reliability"},

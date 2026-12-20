@@ -622,6 +622,8 @@ end;
 
 class procedure TV210NumRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
+  ADecls.Add(V151Rule(RULE_OVERFLOW_TEST, CATEGORY, SEV_WARNING, 'An overflow test on the result of the arithmetic (`A + B < A`): it never ' +
+    'fires when the sum is wider than the operands, and with overflow checks on the sum raises first'));
   ADecls.Add(V151Rule(RULE_MATH_DOMAIN, CATEGORY, SEV_WARNING, 'Sqrt, Ln, Log10, ArcSin and similar with a constant argument the function is ' +
     'not defined for, also through a local that always holds it'));
 end;
@@ -644,6 +646,7 @@ begin
   if (LParsed.Tree = nil) or (LParsed.Src = nil) then Exit;
   LText:= TNumUnit.TextOf(LParsed.Src);
   LRules:= nil;
+  Ask(RULE_OVERFLOW_TEST, RX_OVERFLOW);
   Ask(RULE_MATH_DOMAIN, RX_DOMAIN);
   if LRules = nil then Exit;
   var LScan: TNumScan:= TNumScan.Create(ACtx, LParsed.Src, LParsed.Tree.RootNode, LRules);
