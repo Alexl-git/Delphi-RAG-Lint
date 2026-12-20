@@ -1378,7 +1378,20 @@ type
       /// <seealso cref="DRagLint.Core.Model.IntrinsicSignature"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function ComputeHoverAt(const APath: string; ALine, ACol: Integer; out AOut: THoverComputation): Boolean;
+      /// <param name="ADeclFile">'' = the symbol the position means to the index (SelectSymbolAt).
+      /// Otherwise the local path of the declaration the hover must describe (SelectDeclaredAt); no
+      /// indexed symbol there, or more than one, makes the result False.</param>
+      /// <param name="ADeclLine">1-based line in ADeclFile; read only with ADeclFile.</param>
+      function ComputeHoverAt(const APath: string; ALine, ACol: Integer; out AOut: THoverComputation; const ADeclFile: string = ''; ADeclLine: Integer = 0): Boolean;
+      /// <summary>1.71 HOVERLINK: the one symbol named AIdent whose declaration, forward
+      /// declaration or implementation starts at a given line of a given file.</summary>
+      /// <param name="AStores">Searched in order; the first store with a match decides.</param>
+      /// <param name="AIdent">The name under the cursor; case does not matter.</param>
+      /// <param name="ADeclFile">Local path of the declaring file.</param>
+      /// <param name="ADeclLine">1-based line in ADeclFile.</param>
+      /// <param name="ASel">Receives the symbol as a narrowed, single-candidate selection.</param>
+      /// <returns>False when no symbol matches, or more than one does.</returns>
+      class function SelectDeclaredAt(const AStores: TArray<ISymbolStore>; const AIdent, ADeclFile: string; ADeclLine: Integer; out ASel: TSymbolSelection): Boolean; static;
       /// <param name="AId"><!-- drag-lint:auto type -->const TJSONValue</param>
       /// <param name="AParams"><!-- drag-lint:auto type -->const TJSONObject</param>
       /// <remarks>
@@ -2552,6 +2565,16 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ComputeHoverMarkdown(const APath: string; ALine0, ACol0: Integer): string;
+      /// <summary>The hover markdown for a position whose declaration is already known (from
+      /// DelphiLSP's declaration link): that symbol is described, never a namesake (1.71).</summary>
+      /// <param name="APath">Local path of the document hovered.</param>
+      /// <param name="ALine0">0-based line.</param>
+      /// <param name="ACol0">0-based column.</param>
+      /// <param name="ADeclFile">Local path of the declaring file; must not be ''.</param>
+      /// <param name="ADeclLine">1-based line of the declaration or of the implementation.</param>
+      /// <returns>The markdown; '' when no single indexed symbol of the name under the cursor
+      /// starts at that line.</returns>
+      function ComputeHoverMarkdownOf(const APath: string; ALine0, ACol0: Integer; const ADeclFile: string; ADeclLine: Integer): string;
       /// <summary>The single symbol a position refers to -- the selection hover
       /// makes (SelectSymbolAt), with DedupAndPreferSource applied when the
       /// cursor did not narrow it.</summary>
@@ -4251,15 +4274,18 @@ end;
 { E-PLATLIB-PRIVATE-OUTDIR: the central defaults belong to the USER, not to this engine. A
   private engine that names its own outDir must not reach through them to the real library,
   so a defaults library outside that outDir is dropped, and stderr says so. A deployed engine
-  keeps every entry. Pinned by tests\autotest\run_lsp_library_private_outdir.ps1. }
+  keeps every entry. Pinned by tests\dltester\areas\t4fs4 (LspLibraryPrivateOutdir).
+  1.71: an isolated engine ("isolated": true) reads no configuration of the user either, so
+  without an outDir every defaults library is dropped. Pinned by areas\v171hoverlink. }
 function LibrariesVisibleToThisEngine(const ALibraries: TArray<TLibraryDefault>): TArray<TLibraryDefault>;
 begin
   Result:= ALibraries;
   var OutDir: string:= PrivateEngineOutDir;
-  if OutDir = '' then Exit;
+  if (OutDir = '') and not TManifestIO.IsIsolated(ExtractFilePath(ParamStr(0))) then Exit;
   Result:= nil;
   for var L: TLibraryDefault in ALibraries do
-    if (L.LibraryDb = '') or StartsText(OutDir, TPath.GetFullPath(L.LibraryDb)) then Result:= Result + [L]
+    if (L.LibraryDb = '') or ((OutDir <> '') and StartsText(OutDir, TPath.GetFullPath(L.LibraryDb))) then Result:= Result + [L]
+    else if OutDir = '' then Writeln(ErrOutput, 'drag-lint LSP: isolated engine: defaults library ', L.LibraryDb, ' ignored')
     else Writeln(ErrOutput, 'drag-lint LSP: private engine: defaults library ', L.LibraryDb, ' ignored, it is outside the outDir of this engine''s drag-lint.json (', OutDir, ')');
 end;
 
@@ -5502,6 +5528,33 @@ begin
   Result:= True;
 end; // function
 
+class function TLSPServer.SelectDeclaredAt(const AStores: TArray<ISymbolStore>; const AIdent, ADeclFile: string; ADeclLine: Integer; out ASel: TSymbolSelection): Boolean;
+begin
+  Result:= False;
+  ASel  := Default(TSymbolSelection);
+  for var St: ISymbolStore in AStores do
+  begin
+    var FileId: Int64:= St.FindFileIdByPath(ADeclFile);
+    if FileId <= 0 then Continue;
+    for var Sym: TSymbol in St.FindSymbolsByExactName(AIdent) do
+    begin
+      if (Sym.FileId <> FileId) or not ((Sym.StartLine = ADeclLine) or (Sym.ImplStartLine = ADeclLine) or (Sym.ForwardLine = ADeclLine)) then Continue;
+      { a second row of the same declaration is not a second symbol }
+      if Result and (ASel.Sel.StartLine = Sym.StartLine) and SameText(ASel.Sel.QualifiedName, Sym.QualifiedName) and (ASel.Sel.Signature = Sym.Signature) then Continue;
+      if Result then Exit(False);
+      ASel.Sel          := Sym;
+      ASel.OnForwardStub:= Sym.ForwardLine = ADeclLine;
+      Result            := True;
+    end;
+    if not Result then Continue;
+    ASel.Symbols  := [ASel.Sel];
+    ASel.HitStore := St;
+    ASel.Narrowed := True;
+    ASel.HasTypeAt:= True;   { TypeAt stays empty: the single candidate needs no filter }
+    Exit;
+  end;
+end;
+
 { v152 BK-VSHOVER (B51): the check-init 'Init:' / 'Set by:' lines of a variable or field for the
   markdown hover -- the same AttachHoverSetBy the hoverBundle model uses (cached per index file,
   so the bundle's second call is free). Empty for any other symbol. Slow on a first solve: only
@@ -5513,7 +5566,7 @@ begin
   Result:= Asm_.FactLines;
 end;
 
-function TLSPServer.ComputeHoverAt(const APath: string; ALine, ACol: Integer; out AOut: THoverComputation): Boolean;  // dl:ok cyclomatic-complexity@335a, cognitive-complexity@7bca, method-too-long@5167 -- REVIEWED S0: the hover RENDERING half of the former ComputeHover (54 before); the selection half moved to SelectSymbolAt, further splitting is out of S0 scope (re-reviewed A5 fix: now 35; still one rendering pass, a split stays out of scope here; 151 INT re-review: 37 / 270 lines after CF's one-TypeAt-per-hover reuse, same single pass; 1.52 BK-VSHOVER re-review: 41 / 310 lines after ASYNC fast-step, HBHOVER and the Set by: lines, still one rendering pass; deep-nesting no longer fires); REVIEWED 2026-12-15 v169 INT-ROLL7: the handler-note summary (FPORM-B) was added; still one rendering pass
+function TLSPServer.ComputeHoverAt(const APath: string; ALine, ACol: Integer; out AOut: THoverComputation; const ADeclFile: string; ADeclLine: Integer): Boolean;  // dl:ok cyclomatic-complexity@8b33, cognitive-complexity@e053, method-too-long@ba7c -- REVIEWED 2026-12-20 v171 HOVERLINK (the symbol choice gained the declaration-link branch, still one rendering pass); S0: the hover RENDERING half of the former ComputeHover (54 before); the selection half moved to SelectSymbolAt, further splitting is out of S0 scope (re-reviewed A5 fix: now 35; still one rendering pass, a split stays out of scope here; 151 INT re-review: 37 / 270 lines after CF's one-TypeAt-per-hover reuse, same single pass; 1.52 BK-VSHOVER re-review: 41 / 310 lines after ASYNC fast-step, HBHOVER and the Set by: lines, still one rendering pass; deep-nesting no longer fires); REVIEWED 2026-12-15 v169 INT-ROLL7: the handler-note summary (FPORM-B) was added; still one rendering pass
 var
   Path    : string         ;
   Ident   : string         ;
@@ -5546,8 +5599,9 @@ begin
   { v0.46: a compiler intrinsic has no real indexed symbol -- show it as a
     built-in with its System-unit signature (like the IDE) instead of falling
     through to a wrong library match. The "- `System.X` - line 1" row keeps the
-    clickable shape the popup parses (opens System.pas if on the source path). }
-  if IsCompilerIntrinsic(Ident) then
+    clickable shape the popup parses (opens System.pas if on the source path).
+    1.71: not when the declaration is known -- TFoo.Length is not the intrinsic. }
+  if (ADeclFile = '') and IsCompilerIntrinsic(Ident) then
   begin
     MdValue:= Format(
       '**%s** `intrinsic`'#10#10 + '- `System.%s` - line 1'#10 + '    %s'#10#10 + '_Delphi compiler built-in (System unit)._', [Ident, Ident, IntrinsicSignature(Ident)]);
@@ -5572,7 +5626,8 @@ begin
     that decides which sections a deferred hover answers later. }
   var HT: TStopwatch:= TStopwatch.StartNew;
   Stores:= StoresForFile(Path);
-  if not SelectSymbolAt(Stores, Path, Ident, Line, Col, Selection) then
+  if not (if ADeclFile <> '' then SelectDeclaredAt(Stores, Ident, ADeclFile, ADeclLine, Selection)
+          else SelectSymbolAt(Stores, Path, Ident, Line, Col, Selection)) then
     Exit;
   LapHoverTiming(HT, 'select');
   Symbols       := Selection.Symbols       ;
@@ -5924,6 +5979,13 @@ var
   Comp: THoverComputation;
 begin
   Result:= if ComputeHoverAt(APath, ALine0, ACol0, Comp) then Comp.MdValue else '';
+end;
+
+function TLSPServer.ComputeHoverMarkdownOf(const APath: string; ALine0, ACol0: Integer; const ADeclFile: string; ADeclLine: Integer): string;
+var
+  Comp: THoverComputation;
+begin
+  Result:= if (ADeclFile <> '') and ComputeHoverAt(APath, ALine0, ACol0, Comp, ADeclFile, ADeclLine) then Comp.MdValue else '';
 end;
 
 function TLSPServer.ResolveSymbolAt(const APath: string; ALine0, ACol0: Integer; out ASym: TSymbol; out AStore: ISymbolStore): Boolean;
