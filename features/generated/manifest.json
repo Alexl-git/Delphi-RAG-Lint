@@ -8614,7 +8614,7 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.70.0-alpha",
-      "summary": "Five rules for threads: Execute called directly, COM without CoInitialize, a shared database component, an object freed under a running task, a lock taken twice",
+      "summary": "Eight rules for threads and locks: Execute called directly, COM, shared connections, freed objects, locks taken twice, Synchronize deadlocks, read-lock writes",
       "intro": "Read this when a program hangs, crashes or fails only now and then and it uses threads or tasks: drag-lint finds a thread whose Execute is called like a method, COM used on a thread that never initialised it, the main thread's database connection used by a worker, an object freed while a task still uses it, and a lock a thread takes twice.",
       "wikiPage": "thread-safety-rules",
       "surfaces": [
@@ -8632,7 +8632,7 @@
       "audience": "both",
       "verified": {
         "date": "2026-12-20",
-        "by": "THREADMORE",
+        "by": "THREADMORE2",
         "build": "1.70.0-alpha",
         "surfaceHash": "e223167149cb7c42b79d517a02d23de717dc182503f6ab30e238568cc78b7f85"
       }
@@ -26936,6 +26936,26 @@
         "wikiAnchor": "field-ownership-unclear"
       },
       {
+        "id": "rule.field-written-under-read-lock",
+        "title": "field-written-under-read-lock",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A field of the class is written between BeginRead and EndRead of a read-write lock: the readers that share the lock race on it (CWE-362... (bug-patterns, error)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule field-written-under-read-lock"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "field-written-under-read-lock"
+      },
+      {
         "id": "rule.file-exists-toctou",
         "title": "file-exists-toctou",
         "group": "linting",
@@ -33556,6 +33576,26 @@
         "wikiAnchor": "task-exception-unobserved"
       },
       {
+        "id": "rule.task-synchronize-deadlock",
+        "title": "task-synchronize-deadlock",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A form or frame method waits (TParallel.For, Wait, Value, TTask.WaitForAll / WaitForAny without a time limit) for a task whose code ca... (concurrency, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule task-synchronize-deadlock"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "task-synchronize-deadlock"
+      },
+      {
         "id": "rule.thread-configured-after-start",
         "title": "thread-configured-after-start",
         "group": "linting",
@@ -33714,6 +33754,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "threadvar-managed"
+      },
+      {
+        "id": "rule.threadvar-set-in-initialization",
+        "title": "threadvar-set-in-initialization",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A threadvar is assigned only in the initialization section and read by a routine of the unit: initialization runs on the main thread,... (concurrency, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule threadvar-set-in-initialization"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "threadvar-set-in-initialization"
       },
       {
         "id": "rule.tls-verification-disabled",

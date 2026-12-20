@@ -1184,7 +1184,7 @@
     "version": "1.70.0-alpha"
   },
   "features/thread-safety-rules.md": {
-    "hash": "cec3929727f516b0be19d191d488d46235076d6fe19a185520e3401e07c35769",
+    "hash": "a28ec32a3d7a147d606bef586d5d021f0c1bb9a732310e9926cb6fcef1251a31",
     "version": "1.70.0-alpha"
   },
   "features/top-symbols-fan-in.md": {

@@ -786,6 +786,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [field-free-without-nil](rules#field-free-without-nil) -- resource-lifetime, warning, fixable
 * [field-name-prefix](rules#field-name-prefix) -- naming, info, fixable
 * [field-ownership-unclear](rules#field-ownership-unclear) -- resource-lifetime, hint
+* [field-written-under-read-lock](rules#field-written-under-read-lock) -- bug-patterns, error
 * [file-exists-toctou](rules#file-exists-toctou) -- security, hint
 * [file-header](rules#file-header) -- policy, hint
 * [filename-compare-case](rules#filename-compare-case) -- bug-patterns, warning
@@ -1117,6 +1118,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [taint-ssrf](rules#taint-ssrf) -- security, warning
 * [task-captures-modified-local](rules#task-captures-modified-local) -- bug-patterns, warning
 * [task-exception-unobserved](rules#task-exception-unobserved) -- bug-patterns, warning
+* [task-synchronize-deadlock](rules#task-synchronize-deadlock) -- concurrency, warning
 * [thread-configured-after-start](rules#thread-configured-after-start) -- bug-patterns, warning
 * [thread-execute-called-directly](rules#thread-execute-called-directly) -- concurrency, warning
 * [thread-loop-without-terminated](rules#thread-loop-without-terminated) -- bug-patterns, warning
@@ -1125,6 +1127,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [thread-use-after-free-on-terminate](rules#thread-use-after-free-on-terminate) -- bug-patterns, warning
 * [thread-writes-global-unlocked](rules#thread-writes-global-unlocked) -- bug-patterns, warning
 * [threadvar-managed](rules#threadvar-managed) -- bug-patterns, warning
+* [threadvar-set-in-initialization](rules#threadvar-set-in-initialization) -- concurrency, warning
 * [tls-verification-disabled](rules#tls-verification-disabled) -- security, warning
 * [todo-comment](rules#todo-comment) -- other, hint
 * [too-many-bool-fields](rules#too-many-bool-fields) -- refactoring, info

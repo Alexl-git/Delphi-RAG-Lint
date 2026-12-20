@@ -184,6 +184,9 @@ lock-taken-twice	tests\dltester\areas\v210threadmore\DLT.V210threadmore.Rules.pa
 object-freed-while-task-runs	tests\dltester\areas\v210threadmore\DLT.V210threadmore.Rules.pas
 shared-database-component-in-thread	tests\dltester\areas\v210threadmore\DLT.V210threadmore.Rules.pas
 thread-execute-called-directly	tests\dltester\areas\v210threadmore\DLT.V210threadmore.Rules.pas
+field-written-under-read-lock	tests\dltester\areas\v210threadmore\DLT.V210threadmore.Rules.pas
+task-synchronize-deadlock	tests\dltester\areas\v210threadmore\DLT.V210threadmore.Rules.pas
+threadvar-set-in-initialization	tests\dltester\areas\v210threadmore\DLT.V210threadmore.Rules.pas
 interface-object-mixing-across-routines	tests\dltester\areas\v169aliasrule\DLT.V169AliasRule.Rules.pas
 cookie-not-secure	tests\dltester\areas\v169sonar4\DLT.V169sonar4.Rules.pas
 cookie-not-httponly	tests\dltester\areas\v169sonar4\DLT.V169sonar4.Rules.pas
