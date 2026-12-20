@@ -14,6 +14,33 @@ const
   HALVES_MARK = '|';
 
 type
+  /// <summary>What a token of a SQL text is; a hole is a part the program computes.</summary>
+  TSqlTokenKind = (stkWord, stkQuoted, stkString, stkNumber, stkParam, stkHole, stkSymbol);
+
+  /// <summary>One token of a SQL text; comments and blanks are none.</summary>
+  TSqlToken = record
+    /// <summary>What it is.</summary>
+    Kind: TSqlTokenKind;
+    /// <summary>Its first character, 1-based, in the text.</summary>
+    Pos : Integer;
+    /// <summary>As written, quotes included.</summary>
+    Text: string;
+    /// <summary>True for this bare word, in any case.</summary>
+    /// <param name="AWord">The word.</param>
+    /// <returns>False for a quoted name.</returns>
+    function IsWord(const AWord: string): Boolean;
+    /// <summary>True for this symbol.</summary>
+    /// <param name="ASymbol">One or two characters.</param>
+    /// <returns>False for any other kind of token.</returns>
+    function IsSymbol(const ASymbol: string): Boolean;
+    /// <summary>The position after its last character.</summary>
+    /// <returns>1-based.</returns>
+    function EndPos: Integer;
+  end;
+
+  /// <summary>The tokens of a text in order.</summary>
+  TSqlTokens = TArray<TSqlToken>;
+
   /// <summary>What is wrong at one place of a SQL text.</summary>
   TSqlIssueKind = (sikNullCompare, sikNullNotIn, sikInsertNoColumns, sikJoinedWords, sikLeadingWildcard);
 
@@ -50,6 +77,23 @@ function FindSqlIssues(const ASql: string): TArray<TSqlIssue>;
 /// <returns>The defects in text order; nil when none.</returns>
 function FindJoinedWords(const ASql: string; const ASeams: TArray<Integer>): TArray<TSqlIssue>;
 
+/// <summary>Splits a SQL text into tokens.</summary>
+/// <param name="ASql">The text; may hold SQL_HOLE.</param>
+/// <returns>The tokens; nil for an empty text.</returns>
+function TokeniseSql(const ASql: string): TSqlTokens;
+
+/// <summary>The token at an index.</summary>
+/// <param name="ATokens">The tokens.</param>
+/// <param name="AIndex">Any number.</param>
+/// <returns>An empty symbol outside the text.</returns>
+function TokenAt(const ATokens: TSqlTokens; AIndex: Integer): TSqlToken;
+
+/// <summary>True for a bare word of the list, in any case.</summary>
+/// <param name="AToken">The token.</param>
+/// <param name="AWords">The words.</param>
+/// <returns>False for any other kind of token.</returns>
+function InWords(const AToken: TSqlToken; const AWords: array of string): Boolean;
+
 implementation
 
 uses
@@ -60,19 +104,6 @@ uses
   ;
 
 type
-  TSqlTokenKind = (stkWord, stkQuoted, stkString, stkNumber, stkParam, stkHole, stkSymbol);
-
-  TSqlToken = record
-    Kind: TSqlTokenKind;
-    Pos : Integer;
-    Text: string;
-    function IsWord(const AWord: string): Boolean;
-    function IsSymbol(const ASymbol: string): Boolean;
-    function EndPos: Integer;
-  end;
-
-  TSqlTokens = TArray<TSqlToken>;
-
   { Splits one SQL text; comments and blanks are dropped. One use per text. }
   TSqlLexer = record
   private
@@ -234,7 +265,7 @@ begin
   Result:= FTokens;
 end;
 
-function Tokenise(const ASql: string): TSqlTokens;
+function TokeniseSql(const ASql: string): TSqlTokens;
 begin
   var Lexer: TSqlLexer:= Default(TSqlLexer);
   Result:= Lexer.Run(ASql);
@@ -289,7 +320,7 @@ begin
 end;
 function LooksLikeSql(const ASql: string): Boolean;
 begin
-  Result:= IsSqlTokens(Tokenise(ASql));
+  Result:= IsSqlTokens(TokeniseSql(ASql));
 end;
 
 { ---- the checks ---- }
@@ -442,7 +473,7 @@ var
   Found: TSqlIssue;
 begin
   Result:= nil;
-  var Tokens: TSqlTokens:= Tokenise(ASql);
+  var Tokens: TSqlTokens:= TokeniseSql(ASql);
   for var I: Integer:= 0 to High(Tokens) do
     if IssueAt(Tokens, I, Found) then Result:= Result + [Found];
 end;
@@ -470,7 +501,7 @@ var
 begin
   Result:= nil;
   if Length(ASeams) = 0 then Exit;
-  for var T: TSqlToken in Tokenise(ASql) do
+  for var T: TSqlToken in TokeniseSql(ASql) do
     for var Seam: Integer in ASeams do
       if JoinedAt(T, Seam, Found) then Result:= Result + [Found];
 end;

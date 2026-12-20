@@ -287,6 +287,7 @@ uses
   , DRagLint.V210.DroppedFresh
   , DRagLint.V210.DataShapes
   , DRagLint.V210.NumRules
+  , DRagLint.V210.SchemaRules
   ;
 
 type
@@ -485,7 +486,9 @@ begin
     // v210 (2.1) data shapes: record layout, dictionary keys, guards under full evaluation, exceptions as jumps.
     Lane('DATASHAPE', TV210DataShapeRules.Catalog, TV210DataShapeRules.CheckFile, NoFileCheck, NoBytesCheck, TV210DataShapeRules.CheckProject),
     // 2.1 number rules: overflow test, floating-point counter, domain, NaN, smallest integer, xor, random.
-    Lane('NUM210',   TV210NumRules.Catalog, TV210NumRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck)];
+    Lane('NUM210',   TV210NumRules.Catalog, TV210NumRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
+    // 2.1: SQL queries, Firebird procedure code and table definitions in the same texts.
+    Lane('SQLSCHEMA', TV210SchemaRules.Catalog, TV210SchemaRules.CheckFile, TV210SchemaRules.CheckDfm, NoBytesCheck, TV210SchemaRules.CheckProject)];
 end;
 
 procedure BuildDecls;

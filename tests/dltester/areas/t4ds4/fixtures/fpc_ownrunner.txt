@@ -243,3 +243,12 @@ abs-of-smallest-integer	tests\dltester\areas\v210rulenum\DLT.V210rulenum.Rules.p
 xor-used-as-power	tests\dltester\areas\v210rulenum\DLT.V210rulenum.Rules.pas
 random-constant-range	tests\dltester\areas\v210rulenum\DLT.V210rulenum.Rules.pas
 randomize-in-loop	tests\dltester\areas\v210rulenum\DLT.V210rulenum.Rules.pas
+sql-random-order	tests\dltester\areas\v210ruleschema\DLT.V210ruleschema.SchemaRules.pas
+sql-join-without-condition	tests\dltester\areas\v210ruleschema\DLT.V210ruleschema.SchemaRules.pas
+sql-table-without-primary-key	tests\dltester\areas\v210ruleschema\DLT.V210ruleschema.SchemaRules.pas
+sql-date-primary-key	tests\dltester\areas\v210ruleschema\DLT.V210ruleschema.SchemaRules.pas
+sql-foreign-key-missing	tests\dltester\areas\v210ruleschema\DLT.V210ruleschema.SchemaRules.pas
+sql-list-in-column	tests\dltester\areas\v210ruleschema\DLT.V210ruleschema.SchemaRules.pas
+sql-hidden-exception	tests\dltester\areas\v210ruleschema\DLT.V210ruleschema.SchemaRules.pas
+sql-unused-variable	tests\dltester\areas\v210ruleschema\DLT.V210ruleschema.SchemaRules.pas
+sql-cursor-not-closed	tests\dltester\areas\v210ruleschema\DLT.V210ruleschema.SchemaRules.pas

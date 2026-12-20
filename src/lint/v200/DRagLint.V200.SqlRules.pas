@@ -51,6 +51,10 @@ type
     /// <param name="APath">The file.</param>
     /// <returns>True for the .sql extension.</returns>
     class function IsSqlFile(const APath: string): Boolean; static;
+    /// <summary>The .sql files among the project's files and beside its sources.</summary>
+    /// <param name="ACtx">The project.</param>
+    /// <returns>Full paths, sorted; nil when none.</returns>
+    class function SqlFilesOf(const ACtx: TV151ProjectCtx): TArray<string>; static;
   end;
 
 implementation
@@ -229,7 +233,7 @@ begin
 end;
 
 { The .sql files among the project's files and beside its sources, sorted. }
-function SqlFilesOf(const ACtx: TV151ProjectCtx): TArray<string>;
+class function TV200SqlRules.SqlFilesOf(const ACtx: TV151ProjectCtx): TArray<string>;
 begin
   var Dirs : TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create(TIStringComparer.Ordinal);
   var Files: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create(TIStringComparer.Ordinal);
