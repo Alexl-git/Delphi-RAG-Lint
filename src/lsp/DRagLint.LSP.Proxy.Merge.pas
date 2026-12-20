@@ -1914,7 +1914,7 @@ begin
     Keys:= Keys + [TextKey(L)];
     HasCallers:= HasCallers or Keys[High(Keys)].StartsWith(CALLED_FROM);
   end;
-  var Kept   : string := '';
+  var Kept   : TArray<string>:= nil;
   var Heading: string := '';      { held back until a line of its section is kept }
   var Content: Boolean:= False;
   var Dropped: Boolean:= False;
@@ -1924,28 +1924,28 @@ begin
     var Key : string:= TextKey(Line);
     if Line.StartsWith('## ') or TRegEx.IsMatch(Line, '^\*\*[^*]+:\*\*$') then
     begin
-      Heading:= Raw + #10;
+      Heading:= Raw;
       Continue;
     end;
     if Line.StartsWith('**Returns') then Heading:= '';   { a section of its own, heading and text in one line }
-    var Title: Boolean:= Line.StartsWith('# ');
-    var Row  : Boolean:= Raw.StartsWith(INDENT) or TRegEx.IsMatch(Line, '^- `[^`]+` - line \d+$');
-    if (Key <> '') and not Title and not Row and
-       (Shown(Key) or InSignature(Line) or (HasCallers and Key.StartsWith(CALLED_FROM))) then
+    var Title : Boolean:= Line.StartsWith('# ');
+    var Stays : Boolean:= (Key = '') or Title or Raw.StartsWith(INDENT) or TRegEx.IsMatch(Line, '^- `[^`]+` - line \d+$');
+    var Repeats: Boolean:= HasCallers and Key.StartsWith(CALLED_FROM);
+    if not Stays and (Repeats or Shown(Key) or InSignature(Line)) then
     begin
       Dropped:= True;
       Continue;
     end;
     if Key <> '' then
     begin
-      Kept   := Kept + Heading;
+      if Heading <> '' then Kept:= Kept + [Heading];
       Heading:= '';
       Content:= Content or not Title;
     end;
-    Kept:= Kept + Raw + #10;
+    Kept:= Kept + [Raw];
   end;
-  if not Content then Result:= ''
-  else Result:= if Dropped then TRegEx.Replace(Kept, '(?:\r?\n){3,}', #10#10).TrimRight + #10 else AOurs;
+  if Content and not Dropped then Exit(AOurs);
+  Result:= if Content then TRegEx.Replace(string.Join(#10, Kept), '(?:\r?\n){3,}', #10#10).TrimRight + #10 else '';
 end;
 
 { Puts drag-lint's hover markdown AOurs (non-empty) into AReply's result:
@@ -2559,7 +2559,7 @@ end;
   for it on the worker at once, so it is usually ready before DelphiLSP
   answers. A hover is only recorded: its symbol is known once DelphiLSP has
   answered (QueueHover). Never delays the frame beyond one JSON parse. }
-procedure TProxyMergeEngine.RecordRequest(const AFrame: TBytes; ALen: Integer);  // dl:ok too-many-exit-points@4474, cyclomatic-complexity@c075 -- each Exit is a decline (nothing recorded, relay unchanged); one flat guard sequence reads better than nesting (re-reviewed A5: 8 exits; INT-FINAL 1.52.3 re-stamp: 9 exits, cyclomatic 41 after LSP-MERGE; the four request kinds share one parse, so the kind selection adds branches, not state)
+procedure TProxyMergeEngine.RecordRequest(const AFrame: TBytes; ALen: Integer);  // dl:ok too-many-exit-points@5302, cyclomatic-complexity@6870 -- re-reviewed 2026-12-20 v171 HOVERLINK (a hover is only recorded: 8 exits, 38); each Exit is a decline (nothing recorded, relay unchanged); one flat guard sequence reads better than nesting (re-reviewed A5: 8 exits; INT-FINAL 1.52.3 re-stamp: 9 exits, cyclomatic 41 after LSP-MERGE; the four request kinds share one parse, so the kind selection adds branches, not state)
 var
   Json  : TJSONValue;
   Method: string;
@@ -3165,7 +3165,7 @@ end;
   unioned in; a reply to a recorded hover request gets drag-lint's markdown
   merged in (see Intercept). Waits for drag-lint's answer at most the part of
   the budget left since the request. Runs on the S>C pump thread. }
-function TProxyMergeEngine.MergeReply(const AFrame: TBytes; ALen: Integer;  // dl:ok too-many-exit-points@d2c1 -- each Exit is a fail-open decline (forward the original frame); one flat guard sequence reads better than nesting (re-reviewed A5: 13, INT-FINAL 1.52.3 re-stamp: 14; the initialize and definition branches decline early so a reply never waits needlessly)
+function TProxyMergeEngine.MergeReply(const AFrame: TBytes; ALen: Integer;  // dl:ok too-many-exit-points@468f -- re-reviewed 2026-12-20 v171 HOVERLINK (15: nothing of ours to queue); each Exit is a fail-open decline (forward the original frame); one flat guard sequence reads better than nesting (re-reviewed A5: 13, INT-FINAL 1.52.3 re-stamp: 14; the initialize and definition branches decline early so a reply never waits needlessly)
   out AReplacement: TBytes): Boolean;
 var
   Json  : TJSONValue;
