@@ -28,6 +28,8 @@ const
   EXPLORER_SUMMARY_CHARS = 200;
   /// <summary>How many tables and how many routines TExplorerFacts lists at most.</summary>
   EXPLORER_TOP_FACTS = 5;
+  /// <summary>How many units TExplorerTable.Units names at most.</summary>
+  EXPLORER_TABLE_UNITS = 5;
   /// <summary>Most boxes one map draws.</summary>
   EXPLORER_MAP_BOXES = 40;
   /// <summary>Most steps of the tour.</summary>
@@ -187,6 +189,9 @@ type
     Name: string;
     /// <summary>Number of own routines that read or write it.</summary>
     Routines: Integer;
+    /// <summary>The units of those routines: positions in TExplorerModel.Units, each once, the unit with most of them first, ties by
+    /// position; at most EXPLORER_TABLE_UNITS.</summary>
+    Units: TArray<Integer>;
   end;
 
   /// <summary>A routine with many decision points.</summary>

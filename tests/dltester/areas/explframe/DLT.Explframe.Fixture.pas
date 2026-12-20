@@ -129,6 +129,7 @@ begin
   SetLength(Result.Tables, 1);
   Result.Tables[0].Name:= 'STOCK';
   Result.Tables[0].Routines:= 2;
+  Result.Tables[0].Units:= [2, 0];
   SetLength(Result.Routines, 1);
   Result.Routines[0].Name:= 'Book.TBook.Add';
   Result.Routines[0].UnitIndex:= 0;
