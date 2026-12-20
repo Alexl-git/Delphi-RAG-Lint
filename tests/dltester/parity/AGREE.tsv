@@ -1507,3 +1507,4 @@ autotest__run_alias_rhs_refs	324c667ef	PASS	PASS	exe
 autotest__run_comment_corpus	cf1242642	PASS	PASS	exe
 autotest__run_convert_tag_directive	ac3ede10a	PASS	PASS	exe
 autotest__run_convert_apply_only_type	574a3b94a	PASS	PASS	exe
+autotest__run_lintall_no_library_warning	c17408d39	PASS	PASS	exe

@@ -2,3 +2,4 @@ run_alias_rhs_refs.ps1 -> DLT.T2a1.AliasRhsRefs DELETED 2.1 CONV1 (exe-mode AGRE
 run_comment_corpus.ps1 -> DLT.T2c1.CommentCorpus DELETED 2.1 CONV1 (exe-mode AGREE PASS/PASS, same engine, 16 checks = 16 tests; RED: stub engine fails 13 of 16 (the 3 absence checks stay green, as the runner never reaches them: it stops at the failed index))
 run_convert_tag_directive.ps1 -> DLT.T2d1.ConvertTagDirective DELETED 2.1 CONV1 (exe-mode AGREE PASS/PASS, same engine, 7 checks = 7 tests; RED: stub engine fails 5 of 7, the runner fails 6 of its 8 lines)
 run_convert_apply_only_type.ps1 -> DLT.T2c4.OnlyType DELETED 2.1 CONV1 (exe-mode AGREE PASS/PASS, same engine, 11 checks = 11 cases of one test; RED: stub engine fails 11 of 11, the runner 12 of 12)
+run_lintall_no_library_warning.ps1 -> DLT.T4as1.LintallNoLibWarnRedcast DELETED 2.1 CONV1 (exe-mode AGREE PASS/PASS, same engine, 7 checks = 7 tests; RED: stub engine fails 7 of 7 (RED row in t4as1))

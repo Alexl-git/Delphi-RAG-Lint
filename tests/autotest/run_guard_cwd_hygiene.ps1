@@ -21,7 +21,6 @@
 param(
   [string[]]$Guards = @(
   'run_allow_supersedes_marker.ps1',
-  'run_lintall_no_library_warning.ps1',
   'run_lintfix_compilegate.ps1',
   'run_schema_read_compat.ps1',
   '..\ergonomics\run_pipeline_tests.ps1'),
