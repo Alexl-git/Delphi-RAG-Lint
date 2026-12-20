@@ -453,8 +453,11 @@ begin
   TFile.Copy(TPath.Combine(FStubs, 'LintBad.pas'), TPath.Combine(Lb, 'LintBad.pas'), True);
   var Dpr: string:= TPath.Combine(Lb, 'OrmGenAssignRun.dpr');
   WriteAscii(Dpr, TFile.ReadAllText(Dpr).Replace('  uFixtureRegistry;', '  uFixtureRegistry,'#13#10'  LintBad;'));
-  var Ufx: string:= TPath.Combine(Lb, 'uORMFIX.PAS');
-  WriteAscii(Ufx, TRegEx.Replace(TFile.ReadAllText(Ufx), MARKER_STRIP_RX, ''));
+  for var Marked: string in [UNIT_ORMFIX, UNIT_REGISTER] do
+  begin
+    var Ufx: string:= TPath.Combine(Lb, Marked);
+    WriteAscii(Ufx, TRegEx.Replace(TFile.ReadAllText(Ufx), MARKER_STRIP_RX, ''));
+  end;
   var C: TOrmLint:= Lint(Lb);
   for var Rule: string in CONTROL_RULES do
     FSeq.Add((C.Error = '') and (Length(OfRule(C.Gen, Rule, LINTBAD_RX)) > 0), Rule + ' did not fire on LintBad.pas ' + C.Error);
