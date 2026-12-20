@@ -1,0 +1,24 @@
+{
+  "id": "data-shape-rules",
+  "title": "Data-shape rules: records, dictionary keys, guards and exceptions",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.1.0",
+  "summary": "Seven lint rules: record keys compared as bytes, records written raw or copied with a resource, guards under $B+",
+  "intro": "Read this when a dictionary does not find a key that is there, a record written to a stream reads back wrong, a copied record is freed twice, a nil test does not protect the test beside it under {$B+}, a loop steers itself with exceptions, or a declaration named Pos or Copy hides the System routine.",
+  "wikiPage": "data-shape-rules",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint MyUnit.pas --db <db> --rule record-key-compared-as-bytes"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --rule raw-record-write,owning-record-copied"
+    }
+  ],
+  "audience": "both"
+}

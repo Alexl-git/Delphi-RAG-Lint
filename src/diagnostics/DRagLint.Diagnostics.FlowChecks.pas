@@ -5047,6 +5047,18 @@ var
     Result := True;
   end;
 
+  { 2.1 (PAS-128): True when ASegs is Result or a var / out parameter stored twice in a row, AFirst then ASecond. The
+    lattices leave these to the caller, who sees only the second value. `X := nil` first may release an interface, and a
+    second store that reads the variable is no overwrite. }
+  function SlCallerVisible(const ASegs: TArray<string>; const AFirst, ASecond: TTSNode; AVars: TRoutineVarTable): Boolean;
+  begin
+    if Length(ASegs) <> 1 then Exit(False);
+    var Index: Integer := AVars.IndexOf(ASegs[0]);
+    Result := (Index >= 0) and (AVars.Get(Index).Kind in [vkResult, vkParamVar, vkParamOut])
+              and (AFirst.ChildByField('rhs').NodeType <> 'kNil')
+              and not SameText(Trim(NodeStr(ASecond.ChildByField('rhs'), PF.Src)), ASegs[0]);
+  end;
+
   { True when ATypeName (as written) is a class whose discarded construction is
     a certain leak: a class (not a record / interface), and not one whose
     lifetime is managed elsewhere -- a thread (the self-freeing idiom), a
@@ -5128,9 +5140,12 @@ var
                    'is not stored, so nothing can ever free it.', [TypeName]),
             Integer(A1.StartPoint.Row) + 1, Integer(A1.StartPoint.Column) + 1);
 
-        if I = ACfg.Blocks[B].Items.Count - 1 then Continue;
-        if ACfg.Blocks[B].Items[I + 1].Opaque then Continue;
-        A2 := ACfg.Blocks[B].Items[I + 1].Node;
+        { a comment between two statements is an item of its own (2.1): step over it }
+        var Next: Integer := I + 1;
+        while (Next < ACfg.Blocks[B].Items.Count) and (ACfg.Blocks[B].Items[Next].Node.NodeType = 'comment') do Inc(Next);
+        if Next >= ACfg.Blocks[B].Items.Count then Continue;
+        if ACfg.Blocks[B].Items[Next].Opaque then Continue;
+        A2 := ACfg.Blocks[B].Items[Next].Node;
 
         { overwrite-before-read: two adjacent stores to one member path }
         if (A1.NodeType = 'assignment') and (A2.NodeType = 'assignment')
@@ -5141,9 +5156,10 @@ var
           P2 := SlPathSegments(A2.ChildByField('lhs'), PF.Src);
           if (Length(P1) > 0) and (string.Join('.', P1) = string.Join('.', P2))
              and SlPlainValue(A2.ChildByField('rhs'), PF.Src, AVars)
-             and SlMemberPathOk(P1, AVars) then
+             and (SlMemberPathOk(P1, AVars) or SlCallerVisible(P1, A1, A2, AVars)) then
             Emit('overwrite-before-read', 'warning',
-              Format('Member "%s" is assigned again on the next line before the first value is read (dead store).',
+              Format(if Length(P1) = 1 then 'Assignment to "%s" is overwritten before it is read (dead store).'
+                else 'Member "%s" is assigned again on the next line before the first value is read (dead store).',
                 [Trim(NodeStr(A1.ChildByField('lhs'), PF.Src))]),
               Integer(A1.StartPoint.Row) + 1, Integer(A1.StartPoint.Column) + 1);
         end;
