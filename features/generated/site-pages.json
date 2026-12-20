@@ -464,7 +464,7 @@
     "version": "1.66.0-alpha"
   },
   "features/field-repository.md": {
-    "hash": "27bd57c365e9aa8812066bd7546bd4a6634f0d6753d53d7c51ebbb3a32773598",
+    "hash": "553a1e50f81a92e2030b1d396da3dc671405e83f0fce8d4420c9036c4db51364",
     "version": "1.70.0-alpha"
   },
   "features/fieldrepo-describe.md": {
@@ -1012,7 +1012,7 @@
     "version": "1.70.0-alpha"
   },
   "features/repo-verify-preserve.md": {
-    "hash": "ae64d45415e583c5d4acf8b899f04baa82c44ae973b0362ecc5a2b2385091eb7",
+    "hash": "60a434e39922e9a767b40ffe86bb6ea3b8c5e984a1ba4c2124a88c985da82437",
     "version": "1.70.0-alpha"
   },
   "features/repo-write-dfm.md": {
