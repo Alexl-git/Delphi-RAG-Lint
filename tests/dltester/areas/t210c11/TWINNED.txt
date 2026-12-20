@@ -1,0 +1,2 @@
+# CONV11 (2.1) -- runners retired into their twins
+run_v152_BK-ATTRRULES.ps1 -> DLT.T4bs4.AttrRules DELETED 2.1 CONV11 (22 tests, 1:1; exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 11 of 22 test cases, the runner exits 1)

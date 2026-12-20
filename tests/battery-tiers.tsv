@@ -577,7 +577,6 @@ tests/autotest/run_battery_logcount_guard.ps1	release	default: fast (0.8 s)	0.8
 tests/autotest/run_battery_pwsh7_guard.ps1	release	default: fast (9.1 s)	9.1
 tests/autotest/run_readonly_then_writer_same_process.ps1	release	default: fast (11.1 s)	11.1
 tests/autotest/run_regen_verify_exit_codes.ps1	release	default: fast (3.7 s)	3.7
-tests/autotest/run_v152_BK-ATTRRULES.ps1	weekly	rule slow: 21.4 s >= 20 s	21.4
 tests/autotest/run_v165_ORMTC_enum_bytetag.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_v165_ORMT_A1.ps1	release	default: fast (4.8 s)	4.8
 tests/autotest/run_v165_ORMT_A2.ps1	release	default: fast (4.5 s)	4.5
