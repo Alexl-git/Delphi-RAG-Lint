@@ -23,3 +23,10 @@ autotest__run_comment_corpus	--kind comment DOES return the comment phrase	TDLT2
 autotest__run_comment_corpus	--kind literal still returns the literal phrase	TDLT2cCommentCorpusTest.KindLiteralReturnsLiteral	exe	check-for-check
 autotest__run_comment_corpus	{$R ...} is NOT indexed as comment text	TDLT2cCommentCorpusTest.DirectiveNotIndexed	exe	check-for-check
 autotest__run_comment_corpus	--substring finds a fragment of a comment	TDLT2cCommentCorpusTest.SubstringReachesComment	exe	check-for-check
+autotest__run_convert_tag_directive	#tag inside a #convert block validates OK	TDLT2d1ConvertTagDirectiveTest.Tag_ValidatesOk	exe	check-for-check
+autotest__run_convert_tag_directive	...and no unknown-directive error is reported for it	TDLT2d1ConvertTagDirectiveTest.Tag_NoUnknownDirective	exe	check-for-check
+autotest__run_convert_tag_directive	TOLERATE INVENTS NO RULE: tagged and untagged parse to the same count	TDLT2d1ConvertTagDirectiveTest.Tag_InventsNoRule	exe	check-for-check
+autotest__run_convert_tag_directive	an unknown directive STILL errors	TDLT2d1ConvertTagDirectiveTest.Control_UnknownStillErrors	exe	check-for-check
+autotest__run_convert_tag_directive	a #tag BEFORE any #convert is an error, not a silent no-op	TDLT2d1ConvertTagDirectiveTest.Orphan_IsError	exe	check-for-check
+autotest__run_convert_tag_directive	...and it is NOT reported as an unknown directive	TDLT2d1ConvertTagDirectiveTest.Orphan_NotUnknown	exe	check-for-check
+autotest__run_convert_tag_directive	a bare #tag with no name is an error	TDLT2d1ConvertTagDirectiveTest.Bare_IsError	exe	check-for-check

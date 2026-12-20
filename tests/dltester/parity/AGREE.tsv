@@ -1505,3 +1505,4 @@ autotest__run_cyclefix_initorder_proof_dcc	cee9974cd	PASS	PASS	exe
 autotest__run_ask_no_graphviz	16c4aa9cd	PASS	PASS	exe
 autotest__run_alias_rhs_refs	324c667ef	PASS	PASS	exe
 autotest__run_comment_corpus	cf1242642	PASS	PASS	exe
+autotest__run_convert_tag_directive	ac3ede10a	PASS	PASS	exe

@@ -1,0 +1,8 @@
+# autotest__run_convert_tag_directive	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV1\scratch\seed\tests__autotest__run_convert_tag_directive.ps1.log
+#tag inside a #convert block validates OK	static+runtime	1	
+...and no unknown-directive error is reported for it	static+runtime	1	
+TOLERATE INVENTS NO RULE: tagged and untagged parse to the same count	static+runtime	1	
+an unknown directive STILL errors	static+runtime	1	
+a #tag BEFORE any #convert is an error, not a silent no-op	static+runtime	1	
+...and it is NOT reported as an unknown directive	static+runtime	1	
+a bare #tag with no name is an error	static+runtime	1	
