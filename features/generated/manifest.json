@@ -6719,6 +6719,36 @@
       }
     },
     {
+      "id": "sql-schema-rules",
+      "title": "Lint rules on SQL joins, keys and Firebird procedures",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.70.0-alpha",
+      "summary": "Finds unjoined tables, missing keys, date keys, lists in a column and, in Firebird code, hidden errors, unused variables and open cursors",
+      "intro": "Read this to see what the nine rules report in SQL strings, forms and .sql files, where they look for a key before they call it missing, and when they stay silent.",
+      "wikiPage": "sql-schema-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint script.sql --rule sql-join-without-condition"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule sql-table-without-primary-key,sql-foreign-key-missing"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "07a75a0c9883e757d3f9d2b11de900a97dc25def2fd6eb7c6a727adb8f1779dd"
+      }
+    },
+    {
       "id": "sql-text-rules",
       "title": "Lint rules on SQL text: NULL, INSERT, joined words, LIKE wildcard",
       "group": "linting",
@@ -32723,6 +32753,86 @@
         "wikiAnchor": "sql-add-without-clear"
       },
       {
+        "id": "rule.sql-cursor-not-closed",
+        "title": "sql-cursor-not-closed",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Firebird cursor that is opened and never closed (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule sql-cursor-not-closed"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "sql-cursor-not-closed"
+      },
+      {
+        "id": "rule.sql-date-primary-key",
+        "title": "sql-date-primary-key",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "SQL primary key is a date or a time (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule sql-date-primary-key"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "sql-date-primary-key"
+      },
+      {
+        "id": "rule.sql-foreign-key-missing",
+        "title": "sql-foreign-key-missing",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "SQL column is named after the key of another table and has no foreign key (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule sql-foreign-key-missing"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "sql-foreign-key-missing"
+      },
+      {
+        "id": "rule.sql-hidden-exception",
+        "title": "sql-hidden-exception",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Firebird WHEN ANY DO handler that does nothing hides every error (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule sql-hidden-exception"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "sql-hidden-exception"
+      },
+      {
         "id": "rule.sql-injection-concat",
         "title": "sql-injection-concat",
         "group": "linting",
@@ -32783,6 +32893,26 @@
         "wikiAnchor": "sql-insert-without-columns"
       },
       {
+        "id": "rule.sql-join-without-condition",
+        "title": "sql-join-without-condition",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "SQL FROM lists two tables and no condition joins them (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule sql-join-without-condition"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "sql-join-without-condition"
+      },
+      {
         "id": "rule.sql-joined-without-space",
         "title": "sql-joined-without-space",
         "group": "linting",
@@ -32821,6 +32951,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "sql-like-leading-wildcard"
+      },
+      {
+        "id": "rule.sql-list-in-column",
+        "title": "sql-list-in-column",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "SQL column holds a list of values in one text (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule sql-list-in-column"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "sql-list-in-column"
       },
       {
         "id": "rule.sql-null-comparison",
@@ -32863,6 +33013,26 @@
         "wikiAnchor": "sql-param-mismatch"
       },
       {
+        "id": "rule.sql-random-order",
+        "title": "sql-random-order",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "SQL ORDER BY of a random value sorts the whole table (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule sql-random-order"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "sql-random-order"
+      },
+      {
         "id": "rule.sql-select-star",
         "title": "sql-select-star",
         "group": "linting",
@@ -32881,6 +33051,46 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "sql-select-star"
+      },
+      {
+        "id": "rule.sql-table-without-primary-key",
+        "title": "sql-table-without-primary-key",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "SQL table is created without a primary key (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule sql-table-without-primary-key"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "sql-table-without-primary-key"
+      },
+      {
+        "id": "rule.sql-unused-variable",
+        "title": "sql-unused-variable",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Firebird procedure variable that is never used (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule sql-unused-variable"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "sql-unused-variable"
       },
       {
         "id": "rule.sql-update-delete-without-where",
