@@ -1,4 +1,5 @@
 {
+  "abs-of-smallest-integer": {"cwe": ["CWE-190"], "cert": ["INT32-C"]},
   "absolute-overlay": {},
   "abstract-method-instantiation": {},
   "abstract-method-not-overridden": {},

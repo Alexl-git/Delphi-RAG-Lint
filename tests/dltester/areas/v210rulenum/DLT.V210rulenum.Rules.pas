@@ -39,6 +39,7 @@ type
     [TestCase('DomainSqrt', 'uNumSqrt.pas,math-argument-out-of-domain,-bad },1')]
     [TestCase('NaN', 'uNumNan.pas,nan-comparison,-bad },5')]
     [TestCase('NaNOwnName', 'uNumNanOwn.pas,nan-comparison,-bad },0')]
+    [TestCase('Abs', 'uNumAbs.pas,abs-of-smallest-integer,-bad },6')]
     procedure MarkedLines(const pUnit, pRule, pMark: string; pExpected: Integer);
     /// <summary>A lint of the single file without an index reports the same lines.</summary>
     /// <param name="pUnit">Fixture unit file name.</param>
@@ -47,6 +48,7 @@ type
     [Test]
     [TestCase('FloatLoop', 'uNumLoop.pas,float-loop-counter,4')]
     [TestCase('Domain', 'uNumDomain.pas,math-argument-out-of-domain,11')]
+    [TestCase('Abs', 'uNumAbs.pas,abs-of-smallest-integer,6')]
     procedure NoIndex(const pUnit, pRule: string; pExpected: Integer);
     /// <summary>The message says what happens: the state of the overflow check, the constant answer, the xor value.</summary>
     /// <param name="pRule">Rule id.</param>
@@ -74,6 +76,7 @@ uses
 // positive-control: float-loop-counter
 // positive-control: math-argument-out-of-domain
 // positive-control: nan-comparison
+// positive-control: abs-of-smallest-integer
 const
   BAD_MARK = '-bad }';
 

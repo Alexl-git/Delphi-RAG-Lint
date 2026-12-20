@@ -1,4 +1,5 @@
 {
+  "abs-of-smallest-integer": {"type": "reliability"},
   "absolute-overlay": {"type": "reliability"},
   "abstract-method-instantiation": {"type": "reliability"},
   "abstract-method-not-overridden": {"type": "reliability"},
