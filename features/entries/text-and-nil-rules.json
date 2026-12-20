@@ -1,0 +1,24 @@
+{
+  "id": "text-and-nil-rules",
+  "title": "Text, message and nil-test rules: calls and tests that do nothing",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.1.0",
+  "summary": "Seven lint rules: empty exception message, dead Self = nil test, replacement without effect, duplicate dictionary key and more",
+  "intro": "Read this when code compiles and silently does nothing: an exception raised with an empty message, Self tested for nil in a virtual method, StringReplace of a text by itself, the same key added to a dictionary twice, an argument exception that names a parameter that does not exist, a nil test on the wrong variable, and a comment that was not closed and swallowed code.",
+  "wikiPage": "text-and-nil-rules",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint MyUnit.pas --rule exception-empty-message"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --rule duplicate-dictionary-key,replace-without-effect"
+    }
+  ],
+  "audience": "both"
+}
