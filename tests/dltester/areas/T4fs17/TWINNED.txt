@@ -10,7 +10,7 @@ run_v152_INT_menutree_cmd152	TWINNED DELETED 1.71 TWINS171 (exe-mode AGREE PASS/
 run_grammar_shape_audit	TWINNED DELETED 1.70 TESTCONVC (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 12 of 18, the 5 extra cases are the sibling 149 twin sharing the --run prefix)
 run_v1512_chartzoom	TWINNED DELETED 1.70 TESTCONVBO (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 17 of 17)
 run_grammar_shape_audit_149.ps1	TWINNED	TDLT4fs17GrammarShapeAudit149Test DELETED 1.70 TESTCONVE (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 2 of 5)
-run_v152_DFMDUP_single_decl	TWINNED
+run_v152_DFMDUP_single_decl	TWINNED DLT.T4fs17.V152DfmdupSingleDecl DELETED 2.1 CONV8 (rows in t210c8; exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails the twin where the runner fails)
 DTEST4F slice S17 helper h3 (2026-12-09): twins of node / VS Code blocked runners. Area T4fs17.
 run_large_magic_number_date_args.ps1	TWINNED	DLT.T4fs17.LargeMagicDateArgs DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_proptree_visibility.ps1	TWINNED	DLT.T4fs17.ProptreeVisibility DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)

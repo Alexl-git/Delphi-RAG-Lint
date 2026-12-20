@@ -258,7 +258,6 @@ tests/autotest/run_v1523_FIXER2B.ps1	release	default: fast (3.2 s)	3.2
 tests/autotest/run_v1523_INCR_incremental.ps1	weekly	rule slow: 31.5 s >= 20 s	31.5
 tests/autotest/run_v1523_PROXY_shutdown.ps1	weekly	rule slow: 50.2 s >= 20 s	50.2
 tests/autotest/run_v1523_RENAME_GATE_sibling.ps1	weekly	rule slow: 22.1 s >= 20 s	22.1
-tests/autotest/run_v1523_workdir_cleanup.ps1	weekly	rule realdb: needs a real project or library DB	25.8
 tests/autotest/run_v153_AUTODOC.ps1	release	default: fast (13.8 s)	13.8
 tests/autotest/run_v153_GH18_SYMID.ps1	weekly	rule slow: 244.8 s >= 20 s	244.8
 tests/autotest/run_v1531_AUTODOCFIX.ps1	weekly	rule slow: 54.9 s >= 20 s	54.9
@@ -527,7 +526,6 @@ tests/autotest/run_battery_temp_growth_guard.ps1	release	default: fast (1.3 s)	1
 tests/autotest/run_docs_sync_guard.ps1	weekly	rule slow: 84.4 s >= 20 s	84.4
 tests/autotest/run_v161_SITE2_depth.ps1	release	default: fast (10.0 s)	10.0
 tests/autotest/run_v165_S2a_sonar2.ps1	release	default: fast (6.5 s)	6.5
-tests/autotest/run_v165_S2b_divzflow.ps1	release	default: fast (5.5 s)	5.5
 tests/autotest/run_battery_logcount_guard.ps1	release	default: fast (0.8 s)	0.8
 tests/autotest/run_battery_pwsh7_guard.ps1	release	default: fast (9.1 s)	9.1
 tests/autotest/run_regen_verify_exit_codes.ps1	release	default: fast (3.7 s)	3.7
