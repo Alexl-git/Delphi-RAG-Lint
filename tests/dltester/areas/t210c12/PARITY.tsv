@@ -20,3 +20,11 @@ autotest__run_v161_fp_scope	b3 control: cxGraphics in a DFM unit with no Tcx/Tdx
 autotest__run_v161_fp_scope	b4 control: cxGraphics in a unit with no DFM still fires	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
 autotest__run_v161_fp_scope	c1 interface consts of Foo_TLB.pas (Type Library import) are silent	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
 autotest__run_v161_fp_scope	c2 control: interface consts of an ordinary unit still fire (2)	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v156_LIN1	the engine exists	TDLT4e2V156Lin1Test.T4e2V156Lin1Check	exe	check-for-check
+autotest__run_v156_LIN1	the test runner builds (gated dcc)	TDLT4e2V156Lin1Test.T4e2V156Lin1Check	exe	check-for-check
+autotest__run_v156_LIN1	the test exe exists	TDLT4e2V156Lin1Test.T4e2V156Lin1Check	exe	check-for-check
+autotest__run_v156_LIN1	the fixture index succeeds	TDLT4e2V156Lin1Test.T4e2V156Lin1Check	exe	check-for-check
+autotest__run_v156_LIN1	no SKIP line	TDLT4e2V156Lin1Test.T4e2V156Lin1Check	exe	check-for-check
+autotest__run_v156_LIN1	a SUMMARY line (the test exe did not crash)	TDLT4e2V156Lin1Test.T4e2V156Lin1Check	exe	check-for-check
+autotest__run_v156_LIN1	exit 0 and fail=0	TDLT4e2V156Lin1Test.T4e2V156Lin1Check	exe	check-for-check
+autotest__run_v156_LIN1	the summary reports passes (pass>0)	TDLT4e2V156Lin1Test.T4e2V156Lin1Check	exe	check-for-check

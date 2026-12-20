@@ -1,0 +1,9 @@
+# autotest__run_v156_LIN1	static+labels written by hand from the runner's own checks (the runner prints no per-check lines); the twin's case ids are the labels
+the engine exists	static+runtime	1	
+the test runner builds (gated dcc)	static+runtime	1	
+the test exe exists	static+runtime	1	
+the fixture index succeeds	static+runtime	1	
+no SKIP line	static+runtime	1	
+a SUMMARY line (the test exe did not crash)	static+runtime	1	
+exit 0 and fail=0	static+runtime	1	
+the summary reports passes (pass>0)	static+runtime	1	
