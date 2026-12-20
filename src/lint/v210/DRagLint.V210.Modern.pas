@@ -46,6 +46,7 @@ uses
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V210.BugShape.Support
   , DRagLint.V210.PlusOneCompare
+  , DRagLint.V210.ManualMinMax
   ;
 
 type
@@ -92,6 +93,7 @@ begin
   if GRules = nil then
   begin
     AddSimpler(RULE_COMPARISON_PLUS_ONE, CheckPlusOneCompare, 'X >= Y + 1 on whole numbers is X > Y');
+    AddSimpler(RULE_MANUAL_MIN_MAX, CheckManualMinMax, 'An if that picks the smaller or larger number, or clamps one: Min, Max, EnsureRange');
   end;
   Result:= GRules;
 end;

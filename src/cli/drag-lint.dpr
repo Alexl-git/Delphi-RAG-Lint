@@ -264,6 +264,7 @@ uses
   DRagLint.V210.BugShapes in '..\lint\v210\DRagLint.V210.BugShapes.pas',
   DRagLint.V210.Modern.Support in '..\lint\v210\DRagLint.V210.Modern.Support.pas',
   DRagLint.V210.PlusOneCompare in '..\lint\v210\DRagLint.V210.PlusOneCompare.pas',
+  DRagLint.V210.ManualMinMax in '..\lint\v210\DRagLint.V210.ManualMinMax.pas',
   DRagLint.V210.Modern in '..\lint\v210\DRagLint.V210.Modern.pas',
   DRagLint.Fix.V210.Modern in '..\lint\fixers\DRagLint.Fix.V210.Modern.pas',
   DRagLint.V168.SCA in '..\lint\v168\DRagLint.V168.SCA.pas',

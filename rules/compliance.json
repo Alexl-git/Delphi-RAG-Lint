@@ -347,6 +347,7 @@
   "managed-result-read-first": {"cwe": ["CWE-457"], "weak": ["CWE-457"]},
   "managed-type-raw-memory": {"cwe": ["CWE-665"], "weak": ["CWE-665"]},
   "manual-inrange": {},
+  "manual-min-max": {},
   "manual-rounding": {},
   "math-single-overload": {},
   "member-could-be-private": {"cwe": ["CWE-1061"]},
