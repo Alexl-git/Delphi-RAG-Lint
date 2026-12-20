@@ -502,6 +502,7 @@
   "self-as-interface-in-constructor": {"cwe": ["CWE-416"], "weak": ["CWE-416"]},
   "self-assignment": {"cwe": ["CWE-1164"], "weak": ["CWE-1164"]},
   "self-free-in-event-handler": {"cwe": ["CWE-416"]},
+  "self-nil-test": {"cwe": ["CWE-570"]},
   "sent-not-handled": {},
   "separate-query-from-modifier": {},
   "server-header-version": {"cwe": ["CWE-200"]},

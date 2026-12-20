@@ -29,6 +29,9 @@ type
     /// <summary>nil-check-wrong-variable: a test of another variable after a lookup is reported; the right variable, the
     /// source of a cast and a tested variable that is used are silent.</summary>
     [Test] procedure NilCheckWrongVariable;
+    /// <summary>self-nil-test: virtual, dynamic and overriding methods are reported; static methods, message handlers, final
+    /// methods, sealed classes and helpers, which a nil reference can enter, are silent.</summary>
+    [Test] procedure SelfNilTest;
   end;
 
 implementation
@@ -241,6 +244,53 @@ begin
     '  F:= NewField;',
     '  if Assigned(G) then F.Clear;',
     'end;',
+    'end.']);
+end;
+
+// positive-control: self-nil-test
+procedure TDLV210RuleTextTest.SelfNilTest;
+begin
+  TRuleTextFixture.Check('self-nil-test', HIT, [
+    'unit uFx;',
+    'interface',
+    'type',
+    '  TFoo = class(TBase)',
+    '    procedure V; virtual;',
+    '    procedure D; dynamic;',
+    '  public',
+    '    function O: Boolean; override;',
+    '    procedure S;',
+    '    procedure M(var Msg: TMessage); message 1024;',
+    '    procedure W(var Msg: TMessage); override;',
+    '    procedure E; override; final;',
+    '    procedure L; overload; virtual;',
+    '    procedure L(I: Integer); overload;',
+    '  end;',
+    '  TShut = class sealed(TFoo)',
+    '    procedure V; override;',
+    '  end;',
+    '  THelp = class helper for TFoo',
+    '    procedure H;',
+    '  end;',
+    'implementation',
+    'procedure TFoo.V;',
+    '  procedure Inner;',
+    '  begin',
+    '    if Assigned(Self) then Beep;  // HIT',
+    '  end;',
+    'begin',
+    '  if Self = nil then Exit;  // HIT',
+    'end;',
+    'procedure TFoo.D; begin if Self <> nil then Beep; end;  // HIT',
+    'function TFoo.O: Boolean; begin Result:= Assigned(Self); end;  // HIT',
+    'procedure TFoo.S; begin if Self = nil then Exit; end;',
+    'procedure TFoo.M(var Msg: TMessage); begin if Self = nil then Exit; end;',
+    'procedure TFoo.W(var Msg: TMessage); begin if Self = nil then Exit; end;',
+    'procedure TFoo.E; begin if Self = nil then Exit; end;',
+    'procedure TFoo.L; begin if Self = nil then Exit; end;',
+    'procedure TFoo.L(I: Integer); begin if Self = nil then Exit; end;',
+    'procedure TShut.V; begin if Self = nil then Exit; end;',
+    'procedure THelp.H; begin if Self = nil then Exit; end;',
     'end.']);
 end;
 

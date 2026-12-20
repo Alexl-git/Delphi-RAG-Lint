@@ -502,6 +502,7 @@
   "self-as-interface-in-constructor": {"type": "reliability"},
   "self-assignment": {"type": "reliability"},
   "self-free-in-event-handler": {"type": "reliability"},
+  "self-nil-test": {"type": "maintainability"},
   "sent-not-handled": {"type": "maintainability"},
   "separate-query-from-modifier": {"type": "maintainability"},
   "server-header-version": {"type": "security", "owasp": ["A05:2021"]},

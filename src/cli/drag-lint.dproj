@@ -455,6 +455,7 @@
         <DCCReference Include="..\lint\v210\DRagLint.V210.EmptyMessage.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.ArgumentName.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.NilCheckOther.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.SelfNil.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.BugShapes.pas"/>
         <DCCReference Include="..\lint\v168\DRagLint.V168.SCA.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V168.SCA.pas"/>
