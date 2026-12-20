@@ -353,7 +353,8 @@ begin
   FCtes:= CteNames(FSql);
   if (not ReadFrom) or (Length(FItems) < 2) then Exit(False);
   ReadConditions;
-  if (FAt >= Length(FSql)) and (not AComplete) then Exit(False);
+  { beyond the end: a bracket is closed in a text that is not here }
+  if (FAt > Length(FSql)) or ((FAt = Length(FSql)) and (not AComplete)) then Exit(False);
   for var Cond: TRange in FConds do
     if not Apply(Cond) then Exit(False);
   { two groups in which nothing limits the rows }

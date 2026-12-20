@@ -15,6 +15,7 @@ begin
   Run('select A.ID from PART A, LOT B'); // FIRE sql-join-without-condition
   Run('select A.ID from PART A, LOT B where A.AGE > 1 ' + AMore);
   Run('select A.ID from PART A, LOT B ' + AMore + ' order by A.ID');
+  Run('select A.ID from PART A, LOT B where A.AGE > 1 and (B.AGE > 2'); // the bracket is closed elsewhere
   Run('select A.ID from PART A, ' + ATable + ' B where A.AGE > 1');
   S:= 'select A.ID from PART A, LOT B';
   if AMore <> '' then S:= S + AMore;
