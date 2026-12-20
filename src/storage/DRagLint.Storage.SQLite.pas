@@ -2463,7 +2463,7 @@ type
       function FileStampIsCurrent(const APath: string; AMtimeUnix, ASize: Int64): Boolean;
       /// <summary>Implements ISymbolStore.RecordFileSize.</summary>
       /// <param name="APath">The file, any spelling.</param>
-      /// <param name="ASize">The byte size of the content the row describes.</param>
+      /// <param name="ASize">The byte size of the content the row describes; negative sets it NULL (stamp not settled).</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: DRagLint.Storage.SQLite.NormalizeStoredPath</para>
@@ -13070,6 +13070,12 @@ end; // function
 procedure TSQLiteSymbolStore.RecordFileSize(const APath: string; ASize: Int64);
 begin
   if FReadOnly then Exit;
+  if ASize < 0 then { 2.1 STAMPHASH: unsettled stamp -- the next run hashes the bytes }
+  begin
+    FConn.ExecSQL('UPDATE files SET size = NULL WHERE LOWER(path) = LOWER(?) AND size IS NOT NULL',
+                  [NormalizeStoredPath(APath)]);
+    Exit;
+  end;
   FConn.ExecSQL('UPDATE files SET size = ? WHERE LOWER(path) = LOWER(?) AND (size IS NULL OR size <> ?)',
                 [ASize, NormalizeStoredPath(APath), ASize]);
 end; // procedure

@@ -414,8 +414,10 @@ type
     /// <param name="ASize">The file's byte size.</param>
     /// <returns>True when both match the stored row.</returns>
     /// <remarks>
-    /// A rewrite that keeps both the second and the byte count is the one
-    /// change this does not see -- the same trade make and git's index make.
+    /// A rewrite that keeps both the second and the byte count is not seen by
+    /// this test alone; since 2.1 the indexer records a size only from a read that
+    /// started after the write time's second (git's racy-index rule), so such a
+    /// rewrite always finds the row without a size and is hashed.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Lint.IfdefUndefined.CurrentDirectiveRows (DRagLint.Lint.IfdefUndefined.pas)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
@@ -429,8 +431,12 @@ type
     /// <summary>Records the byte size of the content the files row of APath
     /// describes (a no-op when it already says so). Arms FileStampIsCurrent.</summary>
     /// <param name="APath">The file, any spelling.</param>
-    /// <param name="ASize">The byte size of the bytes last hashed for the row.</param>
+    /// <param name="ASize">The byte size of the bytes last hashed for the row; a negative value clears the
+    /// recorded size (NULL), which disarms FileStampIsCurrent for the row until a later call records one.</param>
     /// <remarks>
+    /// <para>2.1 STAMPHASH: the indexer passes -1 when it read the file before the second of its write time
+    /// had ended -- a same-length rewrite inside that second keeps both stamp halves, so the next run must
+    /// hash the bytes instead of trusting the stamp.</para>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>

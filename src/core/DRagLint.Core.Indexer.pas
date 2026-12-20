@@ -3017,7 +3017,8 @@ begin
     taken as unchanged without a read, as make and git's index take it. A row
     without a size (written before this) falls through to the full test, which
     records the size for next time. A rewrite that keeps both the second and
-    the byte count is the one change this does not see. }
+    the byte count is seen since 2.1: a size is only recorded from a read that
+    started after the write time's second (STAMPHASH, below). }
   { Same guards as the full test below: an .inc carrying its host's context
     (Lane INC) and a file whose include origins moved (N-06) never skip here. }
   Mtime:= FileMTimeUnix(AFilePath);
@@ -3036,7 +3037,14 @@ begin
     Exit;
   end;
   var TPre: Int64:= ProfNow;
+  { 2.1 STAMPHASH (racy stamp, as git's index calls it). A read that starts inside the second of the
+    file's write time can be followed by a same-length rewrite in that same second: the stamp (second,
+    size) does not move, and the fast path above would skip the edit forever. Such a row gets no size
+    (RecordFileSize -1 = NULL), so the next run hashes the bytes; once a read starts after that second,
+    every later write must move the stamp, and the size is recorded. Mtime was sampled before the read. }
+  var StampSettled: Boolean:= NowUnixUtc > Mtime;
   Source:= TFile.ReadAllBytes(AFilePath);
+  var StampSize: Int64:= if StampSettled then Length(Source) else -1;
   // Sha/Mtime/up-to-date stay computed over the RAW on-disk bytes so file
   // identity + the incremental-skip contract are byte-identical to before the
   // v0.86 encoding fix (changing the sha basis would invalidate every already
@@ -3077,7 +3085,7 @@ begin
     and not FStore.IncludeOriginsChanged(AFilePath) then
   begin
     if not FStore.FileIsUpToDate(AFilePath, Mtime, Sha) then FStore.RefreshFileMtime(AFilePath, Mtime);
-    FStore.RecordFileSize(AFilePath, Length(Source)); { arms the stamp fast path above }
+    FStore.RecordFileSize(AFilePath, StampSize); { arms the stamp fast path above, once the stamp is settled }
     Inc(FSkippedUpToDate);
     Exit;
   end;
@@ -3305,7 +3313,7 @@ begin
         { 1.68 EXT168-STORE: these three write in the file's transaction, so they sit under the
           handler that rolls it back. Above the try, a failure left the file's savepoint OPEN and
           shifted every later nesting level of the batch (a file commit then released the batch). }
-        FStore.RecordFileSize(AFilePath, Length(Source)); { in the file's transaction: the bytes just hashed }
+        FStore.RecordFileSize(AFilePath, StampSize); { in the file's transaction: the bytes just hashed (-1: unsettled) }
         // v0.16: clear stale doc rows for this file before emitting fresh ones
         // (OpenFileTx already cleared refs; symbols are deleted, or under 1.53.0
         // symbol-id reuse rewritten in place -- UpsertSymbol may return an OLD id).

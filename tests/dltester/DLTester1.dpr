@@ -379,7 +379,8 @@ uses
   DLT.Area.V171factspeed in 'areas\v171factspeed\DLT.Area.V171factspeed.pas',
   DLT.Area.V200ownbugs in 'areas\v200ownbugs\DLT.Area.V200ownbugs.pas',
   DLT.Area.V171usessuffix in 'areas\v171usessuffix\DLT.Area.V171usessuffix.pas',
-  DLT.Area.V200sqlfix in 'areas\v200sqlfix\DLT.Area.V200sqlfix.pas';
+  DLT.Area.V200sqlfix in 'areas\v200sqlfix\DLT.Area.V200sqlfix.pas',
+  DLT.Area.V210stamphash in 'areas\v210stamphash\DLT.Area.V210stamphash.pas';
 
 const
   EXIT_FAILED = 1;
