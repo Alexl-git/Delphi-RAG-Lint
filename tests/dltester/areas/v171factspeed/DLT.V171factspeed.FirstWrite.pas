@@ -104,7 +104,7 @@ begin
       end;
       F:= Default(TExtFileFacts);
       Assert.AreEqual(Length(pIdx), Length(pParamIndex), 'one param_index per row');
-      for var I: Integer:= 0 to High(pIdx) do  // dl:ok index-possibly-out-of-range -- REVIEWED 2026-12-20 FACTSPEED: equal lengths are asserted above
+      for var I: Integer:= 0 to High(pIdx) do  // dl:ok index-possibly-out-of-range@fee2 -- REVIEWED 2026-12-20 FACTSPEED: equal lengths are asserted above
       begin
         var X: TSymbolExtraRow:= Default(TSymbolExtraRow);
         X.SymbolIdx := pIdx[I];
@@ -154,7 +154,7 @@ procedure TDLV171FactSpeedTest.E4_StringPartsRepeatLaterWins;
     Tok:= FStore.OpenFileTx(pFile, 0, 'sha', 'delphi13');
     try
       F:= Default(TExtFileFacts);
-      for var I: Integer:= 0 to High(pTexts) do  // dl:ok index-possibly-out-of-range -- REVIEWED 2026-12-20 FACTSPEED: equal lengths are asserted above
+      for var I: Integer:= 0 to High(pTexts) do  // dl:ok index-possibly-out-of-range@0205 -- REVIEWED 2026-12-20 FACTSPEED: equal lengths are asserted above
       begin
         var S: TStringExprPartRow:= Default(TStringExprPartRow);
         S.PartIndex:= pParts[I];
