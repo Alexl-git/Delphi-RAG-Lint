@@ -1,6 +1,6 @@
 unit DLT.V171acceptexpl.Header;
 
-/// <summary>1.71 ACCEPTEXPL: the explain-base release header of tests\autotest\reparse_acceptance.ps1. Two tiny scratch DBs (OLD one unit, NEW two units) drive the tool: a base written for an older release warns, and fails under -StrictExplain; a base with no header fails under the flag; a base with the NEW release header adds no finding (positive control); -PairLayerRows N warns / fails for a delta over N explained by the base alone and is silent below N; -WriteExplain writes the release header.</summary>
+/// <summary>1.71 ACCEPTEXPL: the explain-base release header of tools\reparse_acceptance.ps1. Two tiny scratch DBs (OLD one unit, NEW two units) drive the tool: a base written for an older release warns, and fails under -StrictExplain; a base with no header fails under the flag; a base with the NEW release header adds no finding (positive control); -PairLayerRows N warns / fails for a delta over N explained by the base alone and is silent below N; -WriteExplain writes the release header.</summary>
 /// <remarks>The tool under test is the PowerShell product script (not ported); env DLT_ACCEPTEXPL_TOOL overrides its path (used to show RED against the base version). Category v171acceptexpl.</remarks>
 
 interface
@@ -69,7 +69,7 @@ begin
     var Eng: string:= TT3.Exe;
     var Tool: string:= GetEnvironmentVariable('DLT_ACCEPTEXPL_TOOL');
     if Tool = '' then
-      Tool:= TDLPaths.Repo('tests\autotest\reparse_acceptance.ps1');
+      Tool:= TDLPaths.Repo('tools\reparse_acceptance.ps1');
     var Fa: string:= Fx.P('fxa');
     var Fb: string:= Fx.P('fxb');
     TDirectory.CreateDirectory(Fa);
