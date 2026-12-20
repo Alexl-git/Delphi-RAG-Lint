@@ -14,6 +14,8 @@ One hint per variable, at the assignment. The assignment is in the section, or i
 
 ## What stays silent
 - Any unit that names the variable and frees it: `G.Free`, `G.Destroy`, `G.DisposeOf`, `G.Release`, `FreeAndNil(G)` or any `Free...(G)`. The check is on the text, so a free in a comment also silences it.
+- A cast in one of these: `TObject(G).Free`, `FreeAndNil(TObject(G))`.
+- `G` as an argument of a call, when the index resolved the call to one routine and that routine's source frees the parameter (`dxFreeGlobalObject(G)`), directly or through a local copy. The routine can be in the project or in the platform library index. Comments in it do not count, the argument and the name it is passed to must be on one line, and the calls it makes in turn are not followed.
 - `G.FreeOnTerminate`, and a variable handed to `Add`, `AddObject`, `Insert`, `Push`, `Enqueue` or a `Register...` call: something else owns it.
 - A constructor with an owner argument: a first argument that is an identifier other than `nil`, `True` or `False`.
 - An interface-typed variable, and a type not proven to be a class: a record has a `Create` too, such as `TRegEx`. The project index and the platform library answer; with no library loaded only project classes and a short list of common RTL classes count.

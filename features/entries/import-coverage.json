@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "internal",
   "since": "1.56.0-alpha",
-  "summary": "Imports a Delphi code-coverage report (EMMA or Cobertura XML) beside the index, names records matching no routine, and feeds the ask risk chart",
+  "summary": "Imports a Delphi code-coverage report (DelphiCodeCoverage -xml or Cobertura XML) beside the index, names records matching no routine, and feeds the ask risk chart",
   "intro": "Read this when your tests already produce a coverage report and you want to know which complex routines they leave untested. import-coverage matches the report to the indexed routines by file and routine name, stores the records next to the index, and lists everything that did not match; ask risk then ranks the routines by complexity times missing coverage.",
   "wikiPage": "import-coverage",
   "surfaces": [

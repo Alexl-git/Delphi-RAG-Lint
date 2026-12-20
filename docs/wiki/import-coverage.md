@@ -9,8 +9,9 @@ drag-lint import-coverage --in <report.xml> --db <file.sqlite> [--json]
 
 ## Formats
 
-* DelphiCodeCoverage EMMA XML: `srcfile` / `class` / `method` with a `coverage type="line, %" value="75% (3/4)"`
+* DelphiCodeCoverage XML, the report its `-xml` switch writes: `srcfile` / `class` / `method` with a `coverage type="line, %" value="75% (3/4)"`
   child. The `(covered/total)` part is the data; a line figure wins over block, which wins over method.
+  The `-emma` switch of that tool writes a binary file, which this verb cannot read: it reads text XML only.
 * Cobertura XML: `class filename=".."` / `method` with `line number=".." hits=".."` children.
 
 ## Where it is stored
