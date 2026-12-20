@@ -371,7 +371,9 @@ uses
   DLT.Area.V171updateorm in 'areas\v171updateorm\DLT.Area.V171updateorm.pas',
   DLT.Area.V200schemadoc in 'areas\v200schemadoc\DLT.Area.V200schemadoc.pas',
   DLT.Area.V171renelem in 'areas\v171renelem\DLT.Area.V171renelem.pas',
-  DLT.Area.V200RuleSec2 in 'areas\v200rulesec2\DLT.Area.V200RuleSec2.pas';
+  DLT.Area.V200RuleSec2 in 'areas\v200rulesec2\DLT.Area.V200RuleSec2.pas',
+  DragLint.Plugin.ExplorerPage in '..\..\src\delphi-plugin\DragLint.Plugin.ExplorerPage.pas',
+  DLT.Area.V200explide in 'areas\v200explide\DLT.Area.V200explide.pas';
 
 const
   EXIT_FAILED = 1;
