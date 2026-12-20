@@ -1,0 +1,13 @@
+<*> <*> alone plans mechanical without the flag	static+runtime	4	
+acc1 the plan says mechanical, by constructor inversion of TW4Worker	static+runtime	1	
+acc0 the untouched copy builds	static+runtime	1	
+acc0b the untouched run prints the hub lines	static+runtime	1	
+acc2 --fix --apply passes the dcc gate (exit 0)	static+runtime	1	
+acc3 the list holds the base class and Add takes the pointer	static+runtime	1	
+acc4 Execute stays an override in the class	static+runtime	1	
+acc5 the cycle is gone	static+runtime	1	
+acc6 the applied copy builds	static+runtime	1	
+acc7 stdout byte-identical to the untouched build's	static+runtime	1	
+pc1a it still compiles	static+runtime	1	
+pc1b its stdout DIFFERS (the compare has teeth)	static+runtime	1	
+<*>1 the plan refuses ctor-inversion-surface naming W4Hub.pas	static+runtime	2	

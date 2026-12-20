@@ -1,6 +1,6 @@
 unit hlLogin;
 
-{ check-init fixture of run_v168_HBLOGIN.ps1: the login routine the program block calls; it pumps no messages. }
+{ check-init fixture of retired runner run_v168_HBLOGIN: the login routine the program block calls; it pumps no messages. }
 
 interface
 

@@ -1,6 +1,6 @@
 unit hlMain;
 
-{ check-init fixture of run_v168_HBLOGIN.ps1: the auto-created main form whose button handler reads
+{ check-init fixture of retired runner run_v168_HBLOGIN: the auto-created main form whose button handler reads
   GCfg. }
 
 interface

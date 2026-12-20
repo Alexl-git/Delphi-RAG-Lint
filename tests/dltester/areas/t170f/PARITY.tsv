@@ -22,11 +22,3 @@ autotest__run_v168_HBLOGIN	T1 --help names the preset before-login and the event
 autotest__run_v168_HBLOGIN	I <*> indexes	TDLT170fHbLoginTest.T1HbLoginCheck	exe	skip-arm
 autotest__run_v168_HBLOGIN	BASE L1 the engine before the lane does not know --preset before-login (exit 2)	TDLT170fHbLoginTest.T1HbLoginCheck	exe	skip-arm
 autotest__run_v168_HBLOGIN	BASE H1 the engine before the lane orders the handler across the login pump: SET	TDLT170fHbLoginTest.T1HbLoginCheck	exe	skip-arm
-autotest__run_v152_DOCPOL	m1 bound handler with code in a published section: silent (1.69 FPORM-B owner ruling)	TDLT170fDocPolTest.T1DocPolCheck	exe	check-for-check
-autotest__run_v152_DOCPOL	m2 empty bound handler: silent	TDLT170fDocPolTest.T1DocPolCheck	exe	check-for-check
-autotest__run_v152_DOCPOL	m3 control: unbound undocumented method fires	TDLT170fDocPolTest.T1DocPolCheck	exe	check-for-check
-autotest__run_v152_DOCPOL	p1 doc-placeholder fires on "Summary here ..."	TDLT170fDocPolTest.T1DocPolCheck	exe	check-for-check
-autotest__run_v152_DOCPOL	p2 real summary silent for both rules	TDLT170fDocPolTest.T1DocPolCheck	exe	check-for-check
-autotest__run_v152_DOCPOL	p3 doc-malformed-summary OFF by default	TDLT170fDocPolTest.T1DocPolCheck	exe	check-for-check
-autotest__run_v152_DOCPOL	p4 doc-malformed-summary fires once enabled	TDLT170fDocPolTest.T1DocPolCheck	exe	check-for-check
-autotest__run_v152_DOCPOL	p5 placeholder is not reported as malformed	TDLT170fDocPolTest.T1DocPolCheck	exe	check-for-check

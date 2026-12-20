@@ -9,7 +9,7 @@ All `.bat`/`.ps1` here are 7-bit ASCII, CRLF. Build the engine and plugin throug
 |---|---|---|
 | `dll-win64\` | x64 `tree-sitter.dll`, `tree-sitter-delphi13.dll`, `tree-sitter-dfm.dll` and the Win64 `drag-lint.exe` | every 64-bit build (`_buildgrammar.bat`, `_buildgrammar64_manual.bat`, `_builddfm64_manual.bat`, `_buildruntime64.bat`, `build_draglint_win64.bat` via `stage-engine.ps1`) |
 | `dll-win32\` | x86 tree-sitter DLLs, the IDE BPL/DCP (`dclDragLintWizard.*`) | every 32-bit build (`_buildgrammar32*.bat`, `_builddfm32*.bat`, `_buildruntime32.bat`, `deploy-staged.bat`) |
-| `dll\` | LEGACY. Tracked x86 tree-sitter DLLs that `deploy-staged.bat` (`DLL32`) copies into `dll-win32\`, plus an old BPL and `rules\` | nothing new. Never write an x64 DLL or an engine exe here (`tests\autotest\run_no_engine_beside_bpl.ps1`) |
+| `dll\` | LEGACY. Tracked x86 tree-sitter DLLs that `deploy-staged.bat` (`DLL32`) copies into `dll-win32\`, plus an old BPL and `rules\` | nothing new. Never write an x64 DLL or an engine exe here (`DLTester DLT.T4fs8.NoEngineBesideBpl`) |
 
 Why: the 64-bit grammar bat used to default its output to `dll\`, overwriting the canonical
 x86 copies with x64 ones and breaking the Win32 stage. A bare-name lookup that reaches `dll\`

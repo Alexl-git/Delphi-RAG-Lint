@@ -1,3 +1,100 @@
 autotest__run_v153_SLZ-IDXFP	the index was read (a database exists)	TDLT2i1SlzIdxFpTest.I1SlzIdxFpCheck	exe	check-for-check
 autotest__run_v153_SLZ-IDXFP	CountRuns: silent	TDLT2i1SlzIdxFpTest.I1SlzIdxFpCheck	exe	check-for-check
 autotest__run_v153_SLZ-IDXFP	CtlCountRuns: reported	TDLT2i1SlzIdxFpTest.I1SlzIdxFpCheck	exe	check-for-check
+autotest__run_v154_ormrules	default: <*> exempt (setter/ctor/plain/const/var/out/case)	TDLT2i1OrmRulesTest.I1OrmRulesCheck	exe	check-for-check
+autotest__run_v154_ormrules	default: NewValue still reported	TDLT2i1OrmRulesTest.I1OrmRulesCheck	exe	check-for-check
+autotest__run_v154_ormrules	default: SourceFile still reported	TDLT2i1OrmRulesTest.I1OrmRulesCheck	exe	check-for-check
+autotest__run_v154_ormrules	default: Foo still reported (decl + impl of Controls, Plain)	TDLT2i1OrmRulesTest.I1OrmRulesCheck	exe	check-for-check
+autotest__run_v154_ormrules	default: AOwner accepted by prefix A	TDLT2i1OrmRulesTest.I1OrmRulesCheck	exe	check-for-check
+autotest__run_v154_ormrules	override: Foo exempt	TDLT2i1OrmRulesTest.I1OrmRulesCheck	exe	check-for-check
+autotest__run_v154_ormrules	override: Value reported again	TDLT2i1OrmRulesTest.I1OrmRulesCheck	exe	check-for-check
+autotest__run_v154_ormrules	override: Source reported again	TDLT2i1OrmRulesTest.I1OrmRulesCheck	exe	check-for-check
+autotest__run_v154_ormrules	override: Owner reported again	TDLT2i1OrmRulesTest.I1OrmRulesCheck	exe	check-for-check
+autotest__run_v154_ormrules	empty list: Value reported	TDLT2i1OrmRulesTest.I1OrmRulesCheck	exe	check-for-check
+autotest__run_v1541_REPOBKMSG	m1 --repo --json -> exit 1	TDLT2i1RepoBkMsgTest.I1RepoBkMsgCheck	exe	check-for-check
+autotest__run_v1541_REPOBKMSG	m2 ... does not speak of a database backup nobody asked for	TDLT2i1RepoBkMsgTest.I1RepoBkMsgCheck	exe	check-for-check
+autotest__run_v1541_REPOBKMSG	m3 ... names the flag and says to drop it	TDLT2i1RepoBkMsgTest.I1RepoBkMsgCheck	exe	check-for-check
+autotest__run_v1541_REPOBKMSG	m4 ... names what the text backup takes	TDLT2i1RepoBkMsgTest.I1RepoBkMsgCheck	exe	check-for-check
+autotest__run_v1541_REPOBKMSG	m5 ... wrote no text backup	TDLT2i1RepoBkMsgTest.I1RepoBkMsgCheck	exe	check-for-check
+autotest__run_v1541_REPOBKMSG	m6 --repo with --connection -> exit 1, says which to drop	TDLT2i1RepoBkMsgTest.I1RepoBkMsgCheck	exe	check-for-check
+autotest__run_v1541_REPOBKMSG	m7 positive control: --repo alone is still the text backup	TDLT2i1RepoBkMsgTest.I1RepoBkMsgCheck	exe	check-for-check
+autotest__run_v1541_UICALL	<*> lint App.dpr: <*> -> <*>	TDLT2i1UiCallTest.I1UiCallCheck	exe	check-for-check
+autotest__run_v1541_UICALL	<*> lint-all: <*> -> <*>	TDLT2i1UiCallTest.I1UiCallCheck	exe	check-for-check
+autotest__run_v1541_UICALL	u1 loose console .dpr, no --db: fires	TDLT2i1UiCallTest.I1UiCallCheck	exe	check-for-check
+autotest__run_v1541_UICALL	u2 loose .dpr, $APPTYPE only in a comment: silent	TDLT2i1UiCallTest.I1UiCallCheck	exe	check-for-check
+autotest__run_v155_UPDORM	U1 an unknown region beside a known one: exit 0, no REFUSED, the unknown region kept, region 2 regenerated	TDLT2i1UpdOrmTest.I1UpdOrmCheck	exe	check-for-check
+autotest__run_v155_UPDORM	U2 a second run writes nothing	TDLT2i1UpdOrmTest.I1UpdOrmCheck	exe	check-for-check
+autotest__run_v155_UPDORM	U6 the legacy marker got the hash of its new body	TDLT2i1UpdOrmTest.I1UpdOrmCheck	exe	check-for-check
+autotest__run_v155_UPDORM	U7 a hand-edited region: kept, REFUSED region 2, exit 1	TDLT2i1UpdOrmTest.I1UpdOrmCheck	exe	check-for-check
+autotest__run_v155_UPDORM	U7b stdin = NUL: no question is printed, the region is kept, REFUSED, exit 1	TDLT2i1UpdOrmTest.I1UpdOrmCheck	exe	check-for-check
+autotest__run_v155_UPDORM	U8 --overwrite-edited <*>: overwritten, exit 0	TDLT2i1UpdOrmTest.I1UpdOrmCheck	exe	check-for-check
+autotest__run_v155_UPDORM	U9 --overwrite-edited of another id: kept, exit 1	TDLT2i1UpdOrmTest.I1UpdOrmCheck	exe	check-for-check
+autotest__run_v155_UPDORM	U3 one unit refused: exit 1, REFUSED named, that unit unchanged, the other unit written	TDLT2i1UpdOrmTest.I1UpdOrmCheck	exe	check-for-check
+autotest__run_v155_UPDORM	U4 dry run with a refused unit: REFUSED listed, exit 0, nothing written	TDLT2i1UpdOrmTest.I1UpdOrmCheck	exe	check-for-check
+autotest__run_v155_UPDORM	U5 control: no refused unit, dry run exits 0	TDLT2i1UpdOrmTest.I1UpdOrmCheck	exe	check-for-check
+autotest__run_v155_UPDORM	U10 dry run: the legacy region whose body differs is listed with its line count	TDLT2i1UpdOrmTest.I1UpdOrmCheck	exe	check-for-check
+autotest__run_v155_UPDORM	U11 dry run: a region whose body is current (only the hash is new) is not listed	TDLT2i1UpdOrmTest.I1UpdOrmCheck	exe	check-for-check
+autotest__run_v155_UPDORM	U12a dry run: a region reformatted (whitespace only) is unchanged, not listed	TDLT2i1UpdOrmTest.I1UpdOrmCheck	exe	check-for-check
+autotest__run_v155_UPDORM	U12b --apply: whitespace-only region kept byte for byte, hash still valid, exit 0	TDLT2i1UpdOrmTest.I1UpdOrmCheck	exe	check-for-check
+autotest__run_v155_UPDORM	U13a legacy region (no hash) differing only in whitespace: not listed	TDLT2i1UpdOrmTest.I1UpdOrmCheck	exe	check-for-check
+autotest__run_v155_UPDORM	U13b legacy: the whitespace-blind hash is stored, the body is kept byte for byte	TDLT2i1UpdOrmTest.I1UpdOrmCheck	exe	check-for-check
+autotest__run_v1541_CONSOLE	<*> lint: <*> -> <*>	TDLT2i1ConsoleTest.I1ConsoleCheck	exe	check-for-check
+autotest__run_v1541_CONSOLE	<*> lint-all: <*> -> <*>	TDLT2i1ConsoleTest.I1ConsoleCheck	exe	check-for-check
+autotest__run_v1541_CONSOLE	r1 lint-all --rule: console silent, GUI fires	TDLT2i1ConsoleTest.I1ConsoleCheck	exe	check-for-check
+autotest__run_v1541_CONSOLE	n1 GUI project beside a console .dpr: lint fires	TDLT2i1ConsoleTest.I1ConsoleCheck	exe	check-for-check
+autotest__run_v1541_CONSOLE	n2 GUI project beside a console .dpr: lint-all fires	TDLT2i1ConsoleTest.I1ConsoleCheck	exe	check-for-check
+autotest__run_v1541_CONSOLE	p1 LSP: GUI program fires (positive control)	TDLV1683CycleV1541ConsoleLspTest.T1V1541ConsoleLspCheck	exe	check-for-check
+autotest__run_v1541_CONSOLE	p2 LSP: console program is silent, the full rule set ran	TDLV1683CycleV1541ConsoleLspTest.T1V1541ConsoleLspCheck	exe	check-for-check
+autotest__run_v1541_CONSOLE	u1 loose file, --db of a console project it is not in: fires	TDLT2i1ConsoleTest.I1ConsoleCheck	exe	check-for-check
+autotest__run_v1541_CONSOLE	u2 folder index (names no program): fires	TDLT2i1ConsoleTest.I1ConsoleCheck	exe	check-for-check
+autotest__run_v1541_CONSOLE	j1 lint --project <console .dproj>: silent	TDLT2i1ConsoleTest.I1ConsoleCheck	exe	check-for-check
+autotest__run_v1541_CONSOLE	j2 lint --project <GUI .dproj>: fires	TDLT2i1ConsoleTest.I1ConsoleCheck	exe	check-for-check
+autotest__run_v1541_CONSOLE	e1 the .dpr loses $APPTYPE CONSOLE (no reindex): lint fires	TDLT2i1ConsoleTest.I1ConsoleCheck	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E0 the repository with two OnGetText bodies	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E1a a missing handler is an unchecked insert	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E1b only for a field with a body	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E2 --apply leaves the event out	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E3a --select: the DFM assigns the handler	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E3b the declaration after the components	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E3c the method: DLFR region, the macro is the component	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E3d nothing else in the unit and the DFM	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E3e a second plan: the handler is there, no event change	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E3g repo gen-handlers finds the new region current	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E3f the form compiles, loads and the handler runs	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E4a the new field and its event, the event unchecked	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E4b the event without its field is refused	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E4c field and event written	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E4d the form loads, the new field has its handler	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E5 a name the unit already has: BLOCKED	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E11a two fields with one handler name: the second event is BLOCKED naming both	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E11b selecting the blocked event is refused, the files stay as they were	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E12 <*>: the method is written before the block, the block is whole	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E7 the tree-list column is a linked unchecked delete, the field is free	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E8 the field without its column is refused	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E9a column and field go from the DFM and the unit, nothing else	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E9b the form loads with one tree column	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	E10 a column another property names: column and field BLOCKED	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B1a BDE <*> : a field insert is planned as for FireDAC	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B1b BDE <*> : the new handler and the grid item removal are unchecked, not blocked	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B1c BDE <*> : --apply writes the checked field insert (positive control of B2d)	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B2a BDE <*>: the field insert is BLOCKED	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B2b BDE <*>: the new handler is BLOCKED	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B2c BDE <*>: the grid item removal is BLOCKED	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B2d BDE <*>: --apply writes none of them	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B3 positive control: readonly leaves a FireDAC dataset alone	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B5 BDE <*>: deleting a persistent field is <*>	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B5c positive control: readonly leaves the field delete of a FireDAC dataset alone	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B4 an unknown fieldrepo.bde value is refused (exit 1, names the key)	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B6a a form outside the project tree: the project of the repository decides (insert BLOCKED)	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B6b the plan names the policy and where it is from	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B6c control: no project anywhere -> full, and the plan SAYS it is the default for want of a project	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B6d --json carries it: bde[].dfm / policy / source	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B8 fieldrepo.bde = <*> (not a string) is refused: exit 1, names the key, plans nothing	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B9a the first form (full): its new handler is offered	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B9b the second form (readonly): its new handler is BLOCKED -- the first file does not decide for it	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B9c both policies are named	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B10a TMyQuery2 = class(TMyQuery) = class(TQuery), policy none: the insert is BLOCKED	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B10b the plan says the index was asked	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B10c control: TMyMem = class(TFDMemTable) in the same index is left alone	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B10d no index: the descendant is NOT known, and the plan says the classes are by name only	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v155_DFMWRITE2	B10e no index: a well-known third-party BDE descendant (TwwTable) is known by name	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check

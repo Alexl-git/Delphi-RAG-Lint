@@ -1,0 +1,7 @@
+autotest__run_v161_GATE	S1 ControlChannelEnabledFor names 'lint --fix'	TDLAsyncProcV161GateTest.T1GateCheck	none	check-for-check
+autotest__run_v161_GATE	P1a setup: the after-build parked	TDLAsyncProcV161GateTest.T1GateCheck	none	check-for-check
+autotest__run_v161_GATE	P1b shutdown stops it: exit 1 (rolled back), not killed	TDLAsyncProcV161GateTest.T1GateCheck	none	check-for-check
+autotest__run_v161_GATE	P1c the tree is byte-identical to before	TDLAsyncProcV161GateTest.T1GateCheck	none	check-for-check
+autotest__run_v161_GATE	G1a setup: the after-build parked	TDLAsyncProcV161GateTest.T1GateCheck	none	check-for-check
+autotest__run_v161_GATE	G1b shutdown stops it: exit 1 (rolled back), not killed	TDLAsyncProcV161GateTest.T1GateCheck	none	check-for-check
+autotest__run_v161_GATE	G1c the tree is byte-identical to before	TDLAsyncProcV161GateTest.T1GateCheck	none	check-for-check

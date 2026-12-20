@@ -1,0 +1,30 @@
+autotest__run_fieldrepo_ormgen_run	fixture emitted	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	upgrade: legacy units + upgrade-orm-headers equal named\ (generated, pre-v2 names) byte for byte	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	upgrade: update-orm and upgrade-orm-headers over the legacy units skipped nothing	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	new: no with statement in the full unit	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	<*>: generated units compile	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	new: no compiler hint or warning in a generated unit	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	<*>: the program passes (<*>)	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	old: the with headers are there	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	legacy: AssignI, the old with headers and the regenerated regions are there	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	lint ran on the generated units (<*> findings over the project)	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	lint new: every rule = 0 outside the open slices (<*>)	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	lint new: uORMFIX carries 2 rtti-unavailable markers and no palette marker, uMicOrmRegister the one component-palette-icon marker (got <*> / <*>)	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	S6: repo gen-orm / gen-dataservice with --db / --library-db write the units	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	Q160-8: gen-dataservice does not re-plan base units the index already holds	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	S6: the index-computed units lint clean too (<*>)	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	upgrade-order: the fixture units were turned into the old format (regions 16 - 19 removed)	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	upgrade-order: update-orm gave the old unit its regions 17 / 19 again	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	upgrade-order: the upgraded old units lint method-order = 0 (<*>)	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	S6: the uses clauses computed with the index equal the ones without (no stray unit)	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	S6: update-orm with the index removes the unused TableTools units and keeps a hand-written one	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	S6: update-orm without an index leaves the uses clauses alone (control)	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	lint control: <*> fires on LintBad.pas	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	lint control: markers stripped, uMicOrmRegister fires component-palette-icon (3: one per class, one line), uORMFIX rtti-unavailable (2 info) and no palette finding	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	<*>: program built	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	skip-arm
+autotest__run_fieldrepo_ormgen_run	lint: a Win64 library DB is given (-LibraryDb)	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	skip-arm
+autotest__run_fieldrepo_ormgen_run	lint: the library is not being re-parsed	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	skip-arm
+autotest__run_fieldrepo_ormgen_run	lint new: open slice <*> still fires (<*>) -- else drop it from the list	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	skip-arm
+autotest__run_fieldrepo_ormgen_run	new: the u unit declares no Register and calls no RegisterComponents	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	new: the design-time package dclMicOrm.dpk compiles	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	new: the package imports no RTL / VCL / FireDAC unit implicitly (its requires cover them)	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check

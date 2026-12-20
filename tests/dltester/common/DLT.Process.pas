@@ -11,7 +11,8 @@ unit DLT.Process;
 interface
 
 uses
-  System.SysUtils;
+  System.SysUtils,
+  System.Diagnostics;
 
 const
   /// <summary>Default hard limit of one child: 10 minutes.</summary>
@@ -81,11 +82,80 @@ type
     class procedure NoteSpawn;
   end;
 
+  /// <summary>One child process started WITHOUT waiting (the asynchronous twin of TDLProcess.Run): the caller polls or waits with a
+  /// timeout, reads the output produced so far at any time, and kills the whole process tree. Needed by tests that talk to a running
+  /// child (a parked build that a `shutdown` must stop) or that need the child alive while they act.</summary>
+  /// <remarks>Same plumbing as Run: stdout / stderr go to two temp files (no pipe, so a chatty child can never stall on a full pipe
+  /// and the reader needs no thread), the child sits in a Job Object whose close kills every descendant. Not thread-safe: one
+  /// owner thread per instance. Free it (or call Kill) at the end of the test; Destroy kills a child that is still running and
+  /// deletes the two files.</remarks>
+  TDLAsyncProcess = class
+  strict private
+    FJob: THandle;
+    FProc: THandle;
+    FOutPath: string;
+    FErrPath: string;
+    FSw: TStopwatch;
+    FExited: Boolean;
+    FExitCode: Integer;
+    FKilled: Boolean;
+    FCpuMs: Int64;
+    FEndMs: Int64;
+    procedure Reap;
+    procedure TerminateTree;
+  public
+    /// <summary>Starts pExe with pArgs and returns at once.</summary>
+    /// <param name="pExe">Full path of the executable (or a name on PATH).</param>
+    /// <param name="pArgs">Arguments, quoted as in TDLProcess.Run.</param>
+    /// <param name="pWorkDir">Child's current directory ('' = this process's).</param>
+    /// <exception cref="EOSError">CreateProcess or the job set-up failed.</exception>
+    constructor Create(const pExe: string; const pArgs: array of string; const pWorkDir: string = '');
+    /// <summary>Starts a child and returns the handle object (see Create).</summary>
+    /// <param name="pExe">Full path of the executable (or a name on PATH).</param>
+    /// <param name="pArgs">Arguments, quoted as in TDLProcess.Run.</param>
+    /// <param name="pWorkDir">Child's current directory ('' = this process's).</param>
+    /// <returns>The running child; the caller owns and frees it.</returns>
+    /// <exception cref="EOSError">CreateProcess or the job set-up failed.</exception>
+    class function Start(const pExe: string; const pArgs: array of string; const pWorkDir: string = ''): TDLAsyncProcess;
+    /// <summary>Kills a child that still runs (with its descendants) and deletes the capture files.</summary>
+    destructor Destroy; override;
+    /// <summary>Non-blocking poll.</summary>
+    /// <returns>True while the child has not ended.</returns>
+    function Running: Boolean;
+    /// <summary>Waits for the child to end, at most pTimeoutMs.</summary>
+    /// <param name="pTimeoutMs">How long to wait; 0 = just poll.</param>
+    /// <returns>True when the child has ended, False when the wait ran out (the child is left running).</returns>
+    function WaitFor(pTimeoutMs: Cardinal): Boolean;
+    /// <summary>Waits like WaitFor and, when the time runs out, kills the whole process tree.</summary>
+    /// <param name="pTimeoutMs">The hard limit.</param>
+    /// <returns>True when the child ended by itself; False when it was killed (TimedOut becomes True).</returns>
+    function WaitOrKill(pTimeoutMs: Cardinal): Boolean;
+    /// <summary>Terminates the child and every descendant now; a no-op once the child has ended.</summary>
+    procedure Kill;
+    /// <summary>Exit code of the child.</summary>
+    /// <returns>The code; -1 while it runs or when it was killed.</returns>
+    function ExitCode: Integer;
+    /// <summary>True when WaitOrKill or Kill terminated a child that was still running.</summary>
+    /// <returns>The flag.</returns>
+    function TimedOut: Boolean;
+    /// <summary>Everything the child has written to stdout so far, as UTF-8; safe while it runs.</summary>
+    /// <returns>The text.</returns>
+    function StdOutSoFar: string;
+    /// <summary>Everything the child has written to stderr so far, as UTF-8; safe while it runs.</summary>
+    /// <returns>The text.</returns>
+    function StdErrSoFar: string;
+    /// <summary>Wall time from Start to the end of the child (or to now while it runs), in milliseconds.</summary>
+    /// <returns>The milliseconds.</returns>
+    function ElapsedMs: Int64;
+    /// <summary>The result record of a finished child, the shape TDLProcess.Run returns.</summary>
+    /// <returns>Exit code, output, elapsed time, timeout flag, CPU time.</returns>
+    function Outcome: TDLProcResult;
+  end;
+
 implementation
 
 uses
   Winapi.Windows,
-  System.Diagnostics,
   System.IOUtils,
   System.SyncObjs,
   DLT.WorkDir;
@@ -249,6 +319,160 @@ begin
   Result.StdErr:= ReadAndDrop(ErrPath) + StartFailureHint(pExe, Result.ExitCode);
 end;
 
+{ TDLAsyncProcess }
+
+constructor TDLAsyncProcess.Create(const pExe: string; const pArgs: array of string; const pWorkDir: string);
+var
+  Si  : TStartupInfo;
+  Pi  : TProcessInformation;
+  Limit: TJobExtendedLimit;
+  HOut, HErr, HIn: THandle;
+begin
+  inherited Create;
+  FExitCode:= -1;
+  var CmdLine: string:= TDLProcess.QuoteArg(pExe);
+  for var A: string in pArgs do CmdLine:= CmdLine + ' ' + TDLProcess.QuoteArg(A);
+  var Tag: string:= Format('dltester-a%d-%s', [GetCurrentProcessId, TDLWorkDir.UniqueTag]);
+  FOutPath:= TPath.Combine(TDLWorkDir.Root, Tag + '.out');
+  FErrPath:= TPath.Combine(TDLWorkDir.Root, Tag + '.err');
+  FJob:= CreateJobObjectW(nil, nil);
+  if FJob = 0 then RaiseLastOSError;
+  Limit:= Default(TJobExtendedLimit);
+  Limit.BasicLimitInformation.LimitFlags:= JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE_FLAG;
+  if not SetInformationJobObject(FJob, JOB_OBJECT_EXTENDED_LIMIT_INFO_CLASS, @Limit, SizeOf(Limit)) then RaiseLastOSError;
+  HOut:= OpenInheritable(FOutPath, GENERIC_WRITE, CREATE_ALWAYS);
+  HErr:= INVALID_HANDLE_VALUE;
+  HIn:= INVALID_HANDLE_VALUE;
+  try
+    HErr:= OpenInheritable(FErrPath, GENERIC_WRITE, CREATE_ALWAYS);
+    HIn:= OpenInheritable('NUL', GENERIC_READ, OPEN_EXISTING);
+    Si:= Default(TStartupInfo);
+    Si.cb:= SizeOf(Si);
+    Si.dwFlags:= STARTF_USESTDHANDLES;
+    Si.hStdInput:= HIn;
+    Si.hStdOutput:= HOut;
+    Si.hStdError:= HErr;
+    UniqueString(CmdLine); { CreateProcessW may write into the buffer }
+    FSw:= TStopwatch.StartNew;
+    if not CreateProcess(PChar(ResolveExe(pExe)), PChar(CmdLine), nil, nil, True, CREATE_SUSPENDED or CREATE_NO_WINDOW, nil,
+      if pWorkDir = '' then nil else PChar(pWorkDir), Si, Pi) then RaiseLastOSError;
+    TInterlocked.Increment(GSpawnCount);
+    FProc:= Pi.hProcess;
+    AssignProcessToJobObject(FJob, FProc);
+    ResumeThread(Pi.hThread);
+    CloseHandle(Pi.hThread);
+  finally
+    CloseHandle(HOut); { the child holds its own inherited copies }
+    if HErr <> INVALID_HANDLE_VALUE then CloseHandle(HErr);
+    if HIn <> INVALID_HANDLE_VALUE then CloseHandle(HIn);
+  end;
+end;
+
+class function TDLAsyncProcess.Start(const pExe: string; const pArgs: array of string; const pWorkDir: string): TDLAsyncProcess;
+begin
+  Result:= TDLAsyncProcess.Create(pExe, pArgs, pWorkDir);
+end;
+
+destructor TDLAsyncProcess.Destroy;
+begin
+  if FProc <> 0 then
+  begin
+    Kill;
+    CloseHandle(FProc);
+  end;
+  if FJob <> 0 then CloseHandle(FJob); { KILL_ON_JOB_CLOSE: a straggler dies here }
+  if FOutPath <> '' then Winapi.Windows.DeleteFile(PChar(FOutPath));
+  if FErrPath <> '' then Winapi.Windows.DeleteFile(PChar(FErrPath));
+  inherited;
+end;
+
+procedure TDLAsyncProcess.Reap;
+var
+  Code: DWORD;
+  Created, Exited, Kernel, User: TFileTime;
+begin
+  if FExited or (FProc = 0) then Exit;
+  if WaitForSingleObject(FProc, 0) <> WAIT_OBJECT_0 then Exit;
+  FExited:= True;
+  FEndMs:= FSw.ElapsedMilliseconds;
+  if GetExitCodeProcess(FProc, Code) then FExitCode:= Integer(Code);
+  if GetProcessTimes(FProc, Created, Exited, Kernel, User) then
+    FCpuMs:= ((Int64(Kernel.dwHighDateTime) shl 32 or Kernel.dwLowDateTime) + (Int64(User.dwHighDateTime) shl 32 or User.dwLowDateTime)) div FILETIME_TICKS_PER_MS;  // dl:ok magic-literal@f7f5 -- REVIEWED 2026-12-18 ASYNCPROC: 32 = bit width of FILETIME.dwHighDateTime, as in RunStdIn
+end;
+
+procedure TDLAsyncProcess.TerminateTree;
+begin
+  TerminateJobObject(FJob, Cardinal(-1));
+  WaitForSingleObject(FProc, KILL_WAIT_MS);
+end;
+
+function TDLAsyncProcess.Running: Boolean;
+begin
+  Reap;
+  Result:= not FExited;
+end;
+
+function TDLAsyncProcess.WaitFor(pTimeoutMs: Cardinal): Boolean;
+begin
+  if (not FExited) and (FProc <> 0) then WaitForSingleObject(FProc, pTimeoutMs);
+  Result:= not Running;
+end;
+
+function TDLAsyncProcess.WaitOrKill(pTimeoutMs: Cardinal): Boolean;
+begin
+  Result:= WaitFor(pTimeoutMs);
+  if not Result then Kill;
+end;
+
+procedure TDLAsyncProcess.Kill;
+begin
+  Reap;
+  if FExited then Exit;
+  TerminateTree;
+  FKilled:= True;
+  FExited:= True;
+  FExitCode:= -1;
+  FEndMs:= FSw.ElapsedMilliseconds;
+end;
+
+function TDLAsyncProcess.ExitCode: Integer;
+begin
+  Reap;
+  Result:= if FExited then FExitCode else -1;
+end;
+
+function TDLAsyncProcess.TimedOut: Boolean;
+begin
+  Result:= FKilled;
+end;
+
+function TDLAsyncProcess.StdOutSoFar: string;
+begin
+  Result:= TDLWorkDir.ReadShared(FOutPath);
+end;
+
+function TDLAsyncProcess.StdErrSoFar: string;
+begin
+  Result:= TDLWorkDir.ReadShared(FErrPath);
+end;
+
+function TDLAsyncProcess.ElapsedMs: Int64;
+begin
+  Reap;
+  Result:= if FExited then FEndMs else FSw.ElapsedMilliseconds;
+end;
+
+function TDLAsyncProcess.Outcome: TDLProcResult;
+begin
+  Reap;
+  Result:= Default(TDLProcResult);
+  Result.ExitCode:= ExitCode;
+  Result.StdOut:= StdOutSoFar;
+  Result.StdErr:= StdErrSoFar;
+  Result.ElapsedMs:= ElapsedMs;
+  Result.TimedOut:= FKilled;
+  Result.CpuMs:= FCpuMs;
+end;
 class function TDLProcess.StartFailureHint(const pExe: string; pExitCode: Integer): string;
 begin
   if (Cardinal(pExitCode) = STATUS_INVALID_IMAGE) or (Cardinal(pExitCode) = STATUS_DLL_MISSING) then

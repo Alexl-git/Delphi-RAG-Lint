@@ -1,11 +1,12 @@
-run_v153_SLZ-IDXFP.ps1 -> DLT.T2i1.SlzIdxFp DELETED 1.70 TESTCONVW (exe-mode AGREE PASS/PASS, same engine; 3 tests; RED: stub engine fails 2 of 3)
-run_v154_DFM.ps1 -> DLT.T2i1.Dfm
-run_v154_EXPR.ps1 -> DLT.T2i1.Expr
-run_v154_FLOW.ps1 -> DLT.T2i1.Flow
-run_v154_ormrules.ps1 -> DLT.T2i1.OrmRules
 run_v154_OWNFILTER.ps1 -> DLT.T2i1.OwnFilter   (PARTIAL: section L (capture_rule_baseline.ps1 via a fake PowerShell engine, L1-L3) not twinned)
-run_v154_SQL.ps1 -> DLT.T2i1.Sql
-run_v1541_CONSOLE.ps1 -> DLT.T2i1.Console   (PARTIAL: the two LSP checks p1/p2 (lsp over stdin) not twinned)
-run_v1541_REPOBKMSG.ps1 -> DLT.T2i1.RepoBkMsg
-run_v1541_UICALL.ps1 -> DLT.T2i1.UiCall
-run_v155_UPDORM.ps1 -> DLT.T2i1.UpdOrm
+run_v153_SLZ-IDXFP.ps1 -> DLT.T2i1.SlzIdxFp DELETED 1.70 TESTCONVW (exe-mode AGREE PASS/PASS, same engine; 3 tests; RED: stub engine fails 2 of 3)
+run_v154_DFM.ps1 -> DLT.T2i1.Dfm KEPT 1.70 TESTCONVBT (named by run_rule_fixture_positive_control.ps1 OwnRunner map and t4ds4 fpc_ownrunner.txt: the guard needs the PowerShell file and its positive-control marker)
+run_v154_EXPR.ps1 -> DLT.T2i1.Expr KEPT 1.70 TESTCONVBT (named by run_rule_fixture_positive_control.ps1 OwnRunner map and t4ds4 fpc_ownrunner.txt: the guard needs the PowerShell file and its positive-control marker)
+run_v154_FLOW.ps1 -> DLT.T2i1.Flow KEPT 1.70 TESTCONVBT (named by run_rule_fixture_positive_control.ps1 OwnRunner map and t4ds4 fpc_ownrunner.txt: the guard needs the PowerShell file and its positive-control marker)
+run_v154_ormrules.ps1 -> DLT.T2i1.OrmRules DELETED 1.70 TESTCONVBT (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 7 of 14)
+run_v154_SQL.ps1 -> DLT.T2i1.Sql KEPT 1.70 TESTCONVBT (named by run_rule_fixture_positive_control.ps1 OwnRunner map and t4ds4 fpc_ownrunner.txt: the guard needs the PowerShell file and its positive-control marker)
+run_v1541_CONSOLE.ps1 -> DLT.T2i1.Console DELETED 1.70 TESTCONVBT (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 40 of 53; p1/p2 (lsp over stdin) are the two tests of DLT.V1683Cycle.V1541ConsoleLsp, red under the stub too)
+run_v1541_REPOBKMSG.ps1 -> DLT.T2i1.RepoBkMsg DELETED 1.70 TESTCONVBT (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 7)
+run_v1541_UICALL.ps1 -> DLT.T2i1.UiCall DELETED 1.70 TESTCONVBT (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 13 of 20)
+run_v155_UPDORM.ps1 -> DLT.T2i1.UpdOrm DELETED 1.70 TESTCONVBT (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 17 of 17)
+run_v155_DFMWRITE2.ps1 -> DLT.T2i1.V155Dfmwrite2 DELETED 1.70 TESTCONVBT (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 62 of 62)

@@ -309,13 +309,13 @@ New-Item -ItemType Directory $dirA | Out-Null
 New-Item -ItemType Directory $dirB | Out-Null
 New-Item -ItemType Directory (Join-Path $dirB 'dup') | Out-Null
 
-# `W` as in run_property_refs_resolve.ps1 (ASCII + CRLF), with the target
+# `W` as in DLTester DLT.CR.PropertyRefsResolve (ASCII + CRLF), with the target
 # directory as a parameter because this guard writes TWO fixture projects.
 function W([string]$dir, [string]$name, [string]$body) {
   [IO.File]::WriteAllText((Join-Path $dir $name), ($body -replace "`r?`n", "`r`n"), [Text.Encoding]::ASCII)
 }
 
-# `Sql` as in run_property_refs_resolve.ps1 lines 249-262 -- `sql --json`
+# `Sql` as in DLTester DLT.CR.PropertyRefsResolve lines 249-262 -- `sql --json`
 # returns columns[] + POSITIONAL rows[][], so each row is mapped onto its
 # column names. A failed query (empty stdout) is an EMPTY array. The only
 # change is the leading $db parameter: this guard queries two databases.
@@ -708,7 +708,7 @@ CheckN 14 'the resolver/store reconciliation line is present and is NOT the WARN
 
 Write-Host ''
 Write-Host '== check 9: R-A -- find-callers --resolved reports an enum-value READ as a caller ==' -ForegroundColor Cyan
-# ONE ROW PER SITE, not per caller. MEASURED on run_property_refs_resolve.ps1's
+# ONE ROW PER SITE, not per caller. MEASURED on DLTester DLT.CR.PropertyRefsResolve's
 # `Count` case (2026-09-23, engine 1.16.0-alpha): Count returns 3 rows across
 # 2 callers because CountIt holds two accesses on one line. So UseIt owns
 # A1 + A3 + B2 = 3 rows and Both owns A5 = 1 row. Both counts are DERIVED from

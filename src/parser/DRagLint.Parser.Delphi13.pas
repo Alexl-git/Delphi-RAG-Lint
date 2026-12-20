@@ -924,7 +924,7 @@ end;
   -- gets one extra ref of kind write-through beside the row it already has (read / member-access).
   An intermediate carries the same receiver text as its member-access row. Only a pure dotted chain
   of identifiers (IsDottedIdentChain); a call or indexed receiver is left alone. Guard:
-  tests\autotest\run_v152_EXTP_refs.ps1 (W1-W3). }
+  DLTester DLT.T4bs5.ExtpRefs (W1-W3). }
 procedure EmitWriteThroughRefs(const ALhs: TTSNode; const AState: TWalkState);
 begin
   if ALhs.IsNull or (ALhs.NodeType <> 'exprDot') then Exit;
@@ -946,7 +946,7 @@ end;
   TBag.Items without naming it, so before this the site had no ref at all; the resolver decides which
   subscripts reach a default property. Nothing when the entity is missing, is or holds an ERROR node;
   an entity past RECEIVER_TEXT_MAX gets REF_RECEIVER_TOO_LONG as receiver (1.61 EXT item 10; was no
-  ref). Pinned by tests\autotest\run_v152_RENFACT.ps1 and tests\callresolve\run_receiver_text_long.ps1. }
+  ref). Pinned by DLTester DLT.T170n.V152Renfact and tests\callresolve\run_receiver_text_long.ps1. }
 procedure EmitIndexAccessRef(const ASub: TTSNode; const AState: TWalkState);
 begin
   var Entity:= ASub.ChildByField('entity');
@@ -1400,7 +1400,7 @@ end; // procedure
     (exceptionHandler kOn [variable: identifier :] exception: (typeref ..) kDo body: ..)
     (try kTry try: .. except: kExcept except: exceptionHandler* except: exceptionElse? kEnd)
     (exceptionElse kElse <statement>)
-  Pinned by tests\autotest\run_raise_handle_refs.ps1. }
+  Pinned by DLTester DLT.T4bs2.RaiseHandleRefs. }
 
 { The leftmost identifier of an expression: `E` -> E, `FErrors.Pop` -> FErrors,
   `Make(..).X` -> Make. Null when the root is not an identifier (a literal, a
@@ -1524,7 +1524,7 @@ end; // procedure
 { Item 4: on E: T do declares E for the handler clause. Emitted as a local_var
   (Signature = the type text as written) parented to the enclosing named routine,
   range = the handler clause, so E.Message can be typed from it. on T do has no
-  variable and emits nothing. Guard: tests\autotest\run_handler_var_symbol.ps1. }
+  variable and emits nothing. Guard: DLTester DLT.T4as1.HandlerVarSymbol. }
 procedure EmitHandlerVarSymbol(const ANode: TTSNode; const AState: TWalkState);
 var
   VarNode, TypeRef: TTSNode;
@@ -1540,7 +1540,7 @@ begin
   AState.Emit(skLocalVar, VarName, RoutineQN + '.' + VarName, AState.CurrentRoutineIdx, ANode, NodeText(TypeRef, AState.Source));
   { 1.52 EXTP: the E token itself is a write of E (the handler assigns it the exception object). The
     symbol's range is the whole clause, so without this ref the token had no occurrence and a rename of
-    any other E refused with no-ref-occurrence (YADF TXTok.E). Guard: run_v152_EXTP_refs.ps1 E1/E2. }
+    any other E refused with no-ref-occurrence (YADF TXTok.E). Guard: DLTester DLT.T4bs5.ExtpRefs E1/E2. }
   AState.EmitRef('write', VarName, VarNode);
 end; // procedure
 
@@ -1652,7 +1652,7 @@ end; // procedure
   site instead of editing the iterable. Nothing when the iterable is missing, is or
   holds an ERROR node; when <iterable>FORIN_ENUMERATOR_SUFFIX passes RECEIVER_TEXT_MAX all three receivers are
   REF_RECEIVER_TOO_LONG (REVFIX-161: one cap -- an iterable that fit alone kept its text on GetEnumerator only).
-  Pinned by tests\callresolve\run_forin_enumerator_refs.ps1. }
+  Pinned by tests\callresolve\DLTester DLT.CR.ForinEnumeratorRefs. }
 procedure EmitForInEnumeratorRefs(const AForEach: TTSNode; const AState: TWalkState);
 begin
   var Iter:= AForEach.ChildByField('iterable');
@@ -3209,7 +3209,7 @@ end; // procedure
   dropped); '' for every other property. The grammar puts the names as the
   expressions after kImplements up to the next keyword child or `;`.
   DispatchResolver turns it into `delegates` edges. Pinned by
-  tests\callresolve\run_implements_delegation.ps1. }
+  tests\callresolve\DLTester DLT.CR.ImplementsDelegation. }
 function PropImplementsDirective(const ANode: TTSNode; const ASource: TBytes): string;
 var
   i    : Integer;
@@ -3282,7 +3282,7 @@ begin
     phantom TJob.Execute that a by-name dispatch join then matched. The clause
     row keeps the dotted name (`IJob.Execute`), carries `= RunJob` as its
     signature and the directive `resolution`; DispatchResolver reads those.
-    Pinned by tests\callresolve\run_method_resolution_dispatch.ps1. }
+    Pinned by tests\callresolve\DLTester DLT.CR.MethodResolutionDispatch. }
   var ResAssign:= ANode.ChildByField('assign');
   var IsResolution:= AAsMethod and (not ResAssign.IsNull) and (Seg <> RawName);
   if IsResolution then
@@ -3315,7 +3315,7 @@ begin
     a method and every attributed class routine without IsClassMethod. Step over the leading
     rttiAttributes children first. The symbol's range (start_line) still starts at the attribute
     list: doc-comment attribution and the attributes table read that span. Guard:
-    run_v165_EXT_CTOR.ps1 N1-N5. }
+    DLTester DLT.T3s9.V165ExtCtor N1-N5. }
   Kind:= skProcedure;
   IsClassRoutine:= False;
   var TokIdx:= 0;
@@ -3377,7 +3377,7 @@ end; // procedure
   A same-name routine that already has a body is not this body's declaration: an
   implementation-only overload twin (every overload pair in a .dpr) or an earlier
   NESTED routine of that name. Name-only matching collapsed both into one symbol,
-  so redundant-cast's HasOverloads saw no overload (run_redcast_dpr.ps1). }
+  so redundant-cast's HasOverloads saw no overload (DLTester DLT.T4cs4.RedcastDpr). }
 function FreeRoutineSymbolExists(const AState: TWalkState; const AName: string): Boolean;
 var
   Cands: TList<Integer>;
@@ -3535,7 +3535,7 @@ end;
   `constructor Create(pA: Integer)` (or `class destructor Destroy` and `destructor Destroy; override`)
   share a name, and the empty / equal signature sent the class constructor's body to the instance
   constructor and back (impl ranges swapped, locals parented to the wrong routine). Only when no
-  candidate of that class-ness waits does the old name-order match run. Guard: run_v152_EXTP_refs.ps1 C1. }
+  candidate of that class-ness waits does the old name-order match run. Guard: DLTester DLT.T4bs5.ExtpRefs C1. }
 procedure SetRoutineImplRange(const AState: TWalkState; const AName: string; AStartLine, AEndLine: Integer; const ASignature: string; AIsClass: Boolean);
 var
   i          : Integer;
@@ -3597,7 +3597,7 @@ begin
       if (ShapeIdx < 0) and (ShapeKey <> '') and (ParamShapeKey(Sym.Signature) = ShapeKey) then ShapeIdx:= i;
       { 1.65 EXT-CTOR: a header with no parameter list (`constructor TFoo.Create;`) is the
         parameterless overload -- an overloaded body must repeat its list. Name order alone gave
-        it the LAST waiting overload and swapped both bodies. Guard: run_v165_EXT_CTOR.ps1 N6-N9. }
+        it the LAST waiting overload and swapped both bodies. Guard: DLTester DLT.T3s9.V165ExtCtor N6-N9. }
       if (ShapeIdx < 0) and (ASignature = '') and ((not Sym.Signature.StartsWith('(')) or (Sym.Signature.Replace(' ', '') = '()')) then ShapeIdx:= i;
       if FallbackIdx < 0 then FallbackIdx:= i;
     end;
@@ -3809,7 +3809,7 @@ procedure EmitRoutineLocals(const ADefProcNode: TTSNode; const AState: TWalkStat
     if ANode.NodeType = 'defProc' then Exit;
     { 1.52 EXTP (Q-EXT1): an anonymous method's parameters are skParam symbols of the enclosing named
       routine, like its locals above, so `O.Field` inside the lambda has a typed receiver and a rename
-      of pA reaches it. Guard: run_v152_EXTP_refs.ps1 A1/A2. }
+      of pA reaches it. Guard: DLTester DLT.T4bs5.ExtpRefs A1/A2. }
     if ANode.NodeType = 'lambda' then EmitRoutineParams(ANode, AState, ARoutineIdx, ARoutineQualifiedName);
     if IsInlineDecl(ANode.NodeType) or (ANode.NodeType = 'declVar') then
     begin
@@ -4045,7 +4045,7 @@ end;
   counted from the OUTERMOST variant part, so two fields with different non-zero values may
   share storage. Grammar: (declVariant kCase [name: identifier] type: typeref kOf
   (declVariantClause caseLabel (declField ..)* [declVariant])*); a variant field arrives as
-  declField (alias of declVariantField). Pinned by tests\autotest\run_v156_EXTA1_facts.ps1. }
+  declField (alias of declVariantField). Pinned by DLTester DLT.T2j1.ExtA. }
 function VariantBranchOf(const ANode: TTSNode): Integer;
 var
   Clause: TTSNode;
@@ -4072,7 +4072,7 @@ end;
   the branch); a NAME step is the field whose ANONYMOUS record type holds the node (`Pair: record
   .. end`; its first name). '' when no step is a branch. Two fields of one record overlap iff their
   paths first differ at two NUMBER steps. The walk stops at the named type / var / const / routine
-  declaration. Pinned by tests\autotest\run_v163_VREC_variant_path.ps1. }
+  declaration. Pinned by DLTester DLT.T3s2.VrecVariantPath. }
 function VariantPathOf(const ANode: TTSNode; const AState: TWalkState): string;
 var
   Node     : TTSNode;
@@ -4321,7 +4321,7 @@ end;
   a reader joins refs on (file_id, call_line, call_col) and always finds the ref. arg_count
   counts every argument, literal or not. A subscript gets string and constant rows only (a
   numeric index, `A[0]`, names nothing). Entities that are neither `Name` nor `X.Name` are
-  skipped, like EmitCallReference. Pinned by tests\autotest\run_v156_EXTA1_facts.ps1. }
+  skipped, like EmitCallReference. Pinned by DLTester DLT.T2j1.ExtA. }
 procedure EmitCallLiteralArgs(const ANode: TTSNode; const AState: TWalkState; const ARef: TReference; AIsSubscript: Boolean);
 var
   Entity  : TTSNode;
@@ -4797,7 +4797,7 @@ begin
     `type` child is a field. The FIRST name keeps the whole-declaration span it
     always had (single-name fields are byte-identical); names 2..n start at
     their own identifier and share the declaration's end and type text.
-    Pinned by tests\autotest\run_multiname_fields.ps1. }
+    Pinned by DLTester DLT.T2g1.MultinameFields. }
   { 1.56 EXT-A1 (B2): the tag field of a variant part; no Exit, the default recursion below
     still walks the part. }
   if NodeType = 'declVariant' then EmitVariantTag(ANode, AState, AParentSymbolIdx, AParentQualifiedName);
@@ -4829,7 +4829,7 @@ begin
         site left every field in an unlabelled section reading True -- which is
         the wrong answer for exactly the population the column exists to
         describe, since a published component field is the commonest case of
-        all. Caught by run_default_section_visibility.ps1: DefaultMethod said
+        all. Caught by DLTester DLT.D2b1.DefaultSectionVisibility: DefaultMethod said
         False while FDefaultField, three lines above it in the same section,
         said True. }
       var FIdx:= AState.Emit(skField, FName, FQName, AParentSymbolIdx, ANode, FTypeText, AState.CurrentVisibility,
@@ -5062,7 +5062,7 @@ begin
             same emission for implementation-only free routines and for nested
             routines, after WalkDeclProc. This walk subsumes both, so theirs was
             dropped: two emitters would write each type_use row twice. Pinned by
-            run_impl_only_signature_type_uses.ps1 and run_impl_header_type_refs.ps1. }
+            DLTester DLT.T4cs2.ImplOnlySignatureTypeUses and run_impl_header_type_refs.ps1. }
           { #39 (2026-10-08): the param and return types of EVERY implementation
             header, not only a method's. A free routine's header -- declared in
             the interface or implementation-only -- emitted no type_use for
@@ -5184,7 +5184,7 @@ begin
       are its own defProc's children and are reached by the nested walk below,
       parented to it. No routine symbol (SelfIdx < 0) -> skipped: a parent of the
       class or unit would publish a local name at the wrong scope.
-      Guard: run_routine_local_decls.ps1. }
+      Guard: DLTester DLT.T4gs1.RoutineLocalDecls. }
     if SelfIdx >= 0 then
       for i:= 0 to ANode.NamedChildCount - 1 do
         if (ANode.NamedChild(i).NodeType = 'declTypes') or (ANode.NamedChild(i).NodeType = 'declConsts') then
@@ -5977,12 +5977,12 @@ end;
   finished CST once, after Walk, so no Walk branch changes:
     X6-1  refs.access_mode of every 'member-access' ref (REF_ACCESS_*), see V163SetMode callers;
           1.65 X18: also of a 'read' / 'write' ref to a field / property of the method's own class,
-          bare or through Self (SetFieldMode / DefaultFieldMode; run_v165_X18_bare_field_mode.ps1);
+          bare or through Self (SetFieldMode / DefaultFieldMode; DLTester DLT.T3s11.V165X18BareFieldMode);
     X6-2  string_exprs: a `+` chain with >= 1 string literal operand, a Format( / FormatSQL( call
           whose format argument is a literal or a constant this file declares;
     X6-3  member_string_writes: `X.Member := <string>`.
-  Pinned by tests\autotest\run_v163_X61_member_mode.ps1, run_v163_X62_concat.ps1,
-  run_v163_X63_sql_text.ps1. --------------------------------------------------------------------- }
+  Pinned by DLTester DLT.T3s3.X61MemberMode, DLTester DLT.T3s3.X62Concat,
+  DLTester DLT.T3s3.X63SqlText. --------------------------------------------------------------------- }
 const
   { X6-1: callees that take every argument by value -- a member path handed to one is READ. Any other
     callee may declare a var / out parameter the parser cannot see: such an argument is

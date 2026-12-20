@@ -272,7 +272,7 @@ type
       /// (line and col as the index records them).</returns>
       /// <remarks>
       /// Reads the store only. Guard:
-      /// tests\autotest\run_rename_unresolved_by_name.ps1.
+      /// DLTester DLT.T4cs5.RenameUnresolvedByName.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
       /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Model.CanBeCallTarget, DRagLint.Refactor.Rename.LastDotSegment, DRagLint.Refactor.Rename.UnresolvedCandidates, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.Format/2</para>
@@ -297,7 +297,7 @@ type
       /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
       /// <remarks>
       /// Reads the store only. Guard:
-      /// tests\autotest\run_rename_qname_local_hints.ps1.
+      /// DLTester DLT.T3s4.RenameQnameLocalHints.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoRename (DRagLint.CLI.pas)</para>
       /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Refactor.Rename.LastDotSegment, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.Sort/1, System.SysUtils.CompareStr/2, System.SysUtils.ExtractFilePath, System.SysUtils.Format/2, System.SysUtils.SameText/2</para>

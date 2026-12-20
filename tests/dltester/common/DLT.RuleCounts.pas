@@ -6,7 +6,7 @@ unit DLT.RuleCounts;
 /// summary.total, the rows with fixable = true, the rows with default_enabled = true. They are
 /// pinned, not derived: a count taken from the engine under test would make the guard unable to
 /// fail. After adding a rule, edit the three constants below (and the PS runners'
-/// run_v151_frame_guard.ps1 / run_v152_frame_guard.ps1 defaults) and nothing else.</remarks>
+/// DLTester DLT.T4cs5.V151FrameGuard / DLTester DLT.T4as4.V152FrameGuard defaults) and nothing else.</remarks>
 
 interface
 

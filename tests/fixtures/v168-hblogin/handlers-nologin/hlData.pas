@@ -1,6 +1,6 @@
 unit hlData;
 
-{ check-init fixture of run_v168_HBLOGIN.ps1: the unit variable the handler reads. }
+{ check-init fixture of retired runner run_v168_HBLOGIN: the unit variable the handler reads. }
 
 interface
 

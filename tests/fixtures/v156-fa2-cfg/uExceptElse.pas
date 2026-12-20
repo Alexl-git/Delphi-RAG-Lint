@@ -1,7 +1,7 @@
 unit uExceptElse;
 
 { drag-lint 1.56 lane FA-2 fixture: the ELSE part of an except block is in the flow graph, so the
-  data-flow walk emits rows from it. Read by tests\autotest\run_v156_FA2_cfg.ps1 through the M-*
+  data-flow walk emits rows from it. Read by DLTester DLT.T2j1.Fa through the M-*
   markers (one per line). Not compiled; 7-bit ASCII, CRLF. }
 
 interface

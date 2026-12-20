@@ -17,7 +17,7 @@ autotest__run_convert_glyph_expr	OK: <*>	TDLT2d1ConvertGlyphExprTest.Ok05_ReOrde
 autotest__run_convert_glyph_expr	OK: <*>	TDLT2d1ConvertGlyphExprTest.Ok06_OnePerNFormPlus	exe	check-for-check
 autotest__run_convert_glyph_expr	OK: <*>	TDLT2d1ConvertGlyphExprTest.Ok07_GIBesideGI	exe	check-for-check
 autotest__run_convert_glyph_expr	OK: <*>	TDLT2d1ConvertGlyphExprTest.Ok08_NoGExpressionAtAll	exe	check-for-check
-autotest__run_convert_glyph_expr	print-parsed shows FromPath=Picture, the expression and the cast as separate fields	TDLT2d1ConvertGlyphExprTest.Err09_UnterminatedTerm	exe	check-for-check
+autotest__run_convert_glyph_expr	print-parsed shows FromPath=Picture, the expression and the cast as separate fields	TDLT2d1ConvertGlyphExprTest.PrintParsed_SplitFields	exe	check-for-check
 autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.Err10_NonNumericSlot	exe	check-for-check
 autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.Err11_WhitespaceInsideG	exe	check-for-check
 autotest__run_convert_glyph_expr	ERR: <*>	TDLT2d1ConvertGlyphExprTest.Err12_NonNumericCount	exe	check-for-check
@@ -48,34 +48,34 @@ autotest__run_convert_glyph_expr	CONTROL: convert-apply converts the same book W
 autotest__run_convert_glyph_expr	convert-apply refuses a G-linked book (exit 1), naming the line and CV-2	TDLT2d1ConvertGlyphExprTest.Apply_RefusesGLinked	exe	check-for-check
 autotest__run_convert_glyph_expr	...and writes no converted instance	TDLT2d1ConvertGlyphExprTest.Apply_NoConvertedInstance	exe	check-for-check
 autotest__run_convert_glyph_expr	the design's worked example (3.4)	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
-autotest__run_convert_glyph_expr	single glyph G[1/1]	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	single glyph G[1/1]	TDLT2d1ConvertGlyphExprTest.Ok02_SingleGlyphG11	exe	skip-arm
 autotest__run_convert_glyph_expr	denominator-less G[1]G[2]	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
-autotest__run_convert_glyph_expr	whitespace between terms/commas	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
-autotest__run_convert_glyph_expr	re-ordered stitch G[2/2]G[1/2]	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
-autotest__run_convert_glyph_expr	one per-N form plus one denominator-less	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
-autotest__run_convert_glyph_expr	G[I] beside G[I/N] in one alternative, I <= N	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
-autotest__run_convert_glyph_expr	no G-expression at all (unchanged behaviour)	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
-autotest__run_convert_glyph_expr	unterminated term	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
-autotest__run_convert_glyph_expr	non-numeric slot	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
-autotest__run_convert_glyph_expr	whitespace inside G[..]	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
-autotest__run_convert_glyph_expr	non-numeric count	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
-autotest__run_convert_glyph_expr	junk after a term	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
-autotest__run_convert_glyph_expr	trailing comma = empty alternative	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
-autotest__run_convert_glyph_expr	double comma = empty alternative	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
-autotest__run_convert_glyph_expr	bare star without /N	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	whitespace between terms/commas	TDLT2d1ConvertGlyphExprTest.Ok04_WhitespaceBetweenTermsAndCommas	exe	skip-arm
+autotest__run_convert_glyph_expr	re-ordered stitch G[2/2]G[1/2]	TDLT2d1ConvertGlyphExprTest.Ok05_ReOrderedStitchG2	exe	skip-arm
+autotest__run_convert_glyph_expr	one per-N form plus one denominator-less	TDLT2d1ConvertGlyphExprTest.Ok06_OnePerNFormPlus	exe	skip-arm
+autotest__run_convert_glyph_expr	G[I] beside G[I/N] in one alternative, I <= N	TDLT2d1ConvertGlyphExprTest.Ok07_GIBesideGI	exe	skip-arm
+autotest__run_convert_glyph_expr	no G-expression at all (unchanged behaviour)	TDLT2d1ConvertGlyphExprTest.Ok08_NoGExpressionAtAll	exe	skip-arm
+autotest__run_convert_glyph_expr	unterminated term	TDLT2d1ConvertGlyphExprTest.Err09_UnterminatedTerm	exe	skip-arm
+autotest__run_convert_glyph_expr	non-numeric slot	TDLT2d1ConvertGlyphExprTest.Err10_NonNumericSlot	exe	skip-arm
+autotest__run_convert_glyph_expr	whitespace inside G[..]	TDLT2d1ConvertGlyphExprTest.Err11_WhitespaceInsideG	exe	skip-arm
+autotest__run_convert_glyph_expr	non-numeric count	TDLT2d1ConvertGlyphExprTest.Err12_NonNumericCount	exe	skip-arm
+autotest__run_convert_glyph_expr	junk after a term	TDLT2d1ConvertGlyphExprTest.Err13_JunkAfterATerm	exe	skip-arm
+autotest__run_convert_glyph_expr	trailing comma = empty alternative	TDLT2d1ConvertGlyphExprTest.Err14_TrailingCommaEmptyAlternative	exe	skip-arm
+autotest__run_convert_glyph_expr	double comma = empty alternative	TDLT2d1ConvertGlyphExprTest.Err15_DoubleCommaEmptyAlternative	exe	skip-arm
+autotest__run_convert_glyph_expr	bare star without /N	TDLT2d1ConvertGlyphExprTest.Err16_BareStarWithoutN	exe	skip-arm
 autotest__run_convert_glyph_expr	I > N	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
 autotest__run_convert_glyph_expr	I < 1	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
 autotest__run_convert_glyph_expr	N < 1	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
 autotest__run_convert_glyph_expr	G[*/0]	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
 autotest__run_convert_glyph_expr	G[I] beyond the alternative's N	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
-autotest__run_convert_glyph_expr	mixed denominators	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
-autotest__run_convert_glyph_expr	two alternatives for one N	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
-autotest__run_convert_glyph_expr	two denominator-less alternatives	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
-autotest__run_convert_glyph_expr	G[count] mixed with a slot	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	mixed denominators	TDLT2d1ConvertGlyphExprTest.Err22_MixedDenominators	exe	skip-arm
+autotest__run_convert_glyph_expr	two alternatives for one N	TDLT2d1ConvertGlyphExprTest.Err23_TwoAlternativesForOneN	exe	skip-arm
+autotest__run_convert_glyph_expr	two denominator-less alternatives	TDLT2d1ConvertGlyphExprTest.Err24_TwoDenominatorLessAlternatives	exe	skip-arm
+autotest__run_convert_glyph_expr	G[count] mixed with a slot	TDLT2d1ConvertGlyphExprTest.Err25_GCountMixedWithA	exe	skip-arm
 autotest__run_convert_glyph_expr	G[count] with no image link	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
-autotest__run_convert_glyph_expr	G[count] with two image links	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
-autotest__run_convert_glyph_expr	G[count] only counts its OWN #convert block	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
-autotest__run_convert_glyph_expr	G[count] counts only the SAME FromPath	TDLT2d1ConvertGlyphExprTest.Ok01_TheDesignWorkedExample3	exe	skip-arm
+autotest__run_convert_glyph_expr	G[count] with two image links	TDLT2d1ConvertGlyphExprTest.Err27_GCountWithTwoImage	exe	skip-arm
+autotest__run_convert_glyph_expr	G[count] only counts its OWN #convert block	TDLT2d1ConvertGlyphExprTest.Err28_GCountOnlyCountsIts	exe	skip-arm
+autotest__run_convert_glyph_expr	G[count] counts only the SAME FromPath	TDLT2d1ConvertGlyphExprTest.Err29_GCountCountsOnlyThe	exe	skip-arm
 autotest__run_convert_single_pass	H1a chained book: exit 0	TDLT2d1ConvertSinglePassTest.H1a_ChainExit0	exe	check-for-check
 autotest__run_convert_single_pass	H1b chained book: the .pas says TB (not TC)	TDLT2d1ConvertSinglePassTest.H1b_PasTb	exe	check-for-check
 autotest__run_convert_single_pass	H1c chained book: the .dfm says TB (not TC)	TDLT2d1ConvertSinglePassTest.H1c_DfmTb	exe	check-for-check
@@ -131,3 +131,11 @@ autotest__run_cyclefix_include_refuse	c: every source byte-identical after --app
 autotest__run_cyclefix_include_refuse	<*> indexed	TDLT2d1CyclefixIncludeRefuseTest.IndexedInlined	exe	check-for-check
 autotest__run_cyclefix_include_refuse	d: control (inlined): verdict mechanical	TDLT2d1CyclefixIncludeRefuseTest.D_ControlMechanical	exe	check-for-check
 autotest__run_cyclefix_include_refuse	d: control (inlined): no uses-in-include	TDLT2d1CyclefixIncludeRefuseTest.D_ControlNoRefusal	exe	check-for-check
+autotest__run_cyclefix_c3_false_positives	<*> m0 planned (exit 0)	TDLT2d1CyclefixC3FalsePositivesTest.TT2d1CyclefixC3Check	exe	check-for-check
+autotest__run_cyclefix_c3_false_positives	<*> m1 no refused: <*>	TDLT2d1CyclefixC3FalsePositivesTest.TT2d1CyclefixC3Check	exe	check-for-check
+autotest__run_cyclefix_c3_false_positives	<*> m2 verdict mechanical	TDLT2d1CyclefixC3FalsePositivesTest.TT2d1CyclefixC3Check	exe	check-for-check
+autotest__run_cyclefix_c3_false_positives	<*> r0 planned (exit 0)	TDLT2d1CyclefixC3FalsePositivesTest.TT2d1CyclefixC3Check	exe	check-for-check
+autotest__run_cyclefix_c3_false_positives	<*> r1 refused: <*>	TDLT2d1CyclefixC3FalsePositivesTest.TT2d1CyclefixC3Check	exe	check-for-check
+autotest__run_cyclefix_c3_false_positives	inherited m3 the inherited R1Note is not inverted (no R1NotePtr)	TDLT2d1CyclefixC3FalsePositivesTest.TT2d1CyclefixC3Check	exe	check-for-check
+autotest__run_cyclefix_c3_false_positives	not-in-chain r0 planned (exit 0)	TDLT2d1CyclefixC3FalsePositivesTest.TT2d1CyclefixC3Check	exe	check-for-check
+autotest__run_cyclefix_c3_false_positives	not-in-chain r1 R1Note binds to the unit routine: it is inverted with R1TitleOf (R1NotePtr := R1Note)	TDLT2d1CyclefixC3FalsePositivesTest.TT2d1CyclefixC3Check	exe	check-for-check

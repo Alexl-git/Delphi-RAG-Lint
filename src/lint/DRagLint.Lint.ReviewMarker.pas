@@ -439,7 +439,7 @@ type
     /// The stamp lives in the `//` comment, which NormalizeLine drops, so adding
     /// or refreshing a stamp never changes the marker's @hash and never makes it
     /// stale -- pinned by ReviewMarkerTests R7/R7b and
-    /// run_review_marker_reason_unreviewed.ps1. Pure.
+    /// DLTester DLT.T4as3.ReviewMarkerReasonUnreviewed. Pure.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas)</para>
     /// <para>Calls: CharInSet, DRagLint.Lint.ReviewMarker.TryParseIsoDateAt, Pos</para>

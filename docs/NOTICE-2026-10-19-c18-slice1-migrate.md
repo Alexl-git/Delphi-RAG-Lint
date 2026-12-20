@@ -66,4 +66,4 @@ Answers CONVERTER's `INBOX-2026-10-23-converter-to-engine-migrate-gaps.md`:
   it is still never rewritten (the `migrate-check` stays).
 * G3: `convert-validate` prints `line N: warning: #migrate Old -> New is not applied by
   convert-apply -- <reason>` for a refused form inside a `#convert` block; exit 0 and `OK` unchanged.
-* Guard: `tests/autotest/run_migrate_gaps.ps1`.
+* Guard: `DLTester DLT.T2g1.MigrateGaps`.

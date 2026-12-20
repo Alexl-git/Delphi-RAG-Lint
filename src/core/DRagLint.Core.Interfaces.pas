@@ -790,7 +790,7 @@ type
     /// source ('TList&lt;T&gt;'); the lookup matches the BARE name and, when
     /// more than one row matches, prefers rows of the same arity, falling back
     /// to every row when none has that arity. Pinned by
-    /// tests\autotest\run_generic_symbol_names.ps1.
+    /// DLTester DLT.T4ds2.GenericSymbolNames.
     /// A DOTTED AName is tried VERBATIM first (generics stripped per segment,
     /// dots kept): a unit's name carries its dots ('A.Lib', 'Vcl.Controls'),
     /// so 'A.Lib' answers the unit row. Only when that finds nothing is it
@@ -4565,7 +4565,7 @@ type
     /// the count in its <c>Done.</c> line and exits 1, and an <c>index --all</c>
     /// section with a failure is reported in the FAILED sections roll-up.
     /// A parse that raises is NOT counted here -- it propagates out of IndexFile.
-    /// Guarded by tests\autotest\run_index_file_failure_exit.ps1.
+    /// Guarded by DLTester DLT.T2f1.IndexFileFailureExit.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.IIndexer.AddExcludeRoot"/>
@@ -4584,7 +4584,7 @@ type
     /// GH #26 (1.66): each skip is also a stderr warning. <c>index</c> counts this run's entries in
     /// its <c>Done.</c> line and stores them in schema_meta (OVERSIZE_SKIPPED_META_KEY) so outline, query and
     /// find-callers can say a unit was skipped for size instead of answering as if it did not exist.
-    /// A skip is not a failure: the exit code is unchanged. Pinned by tests\autotest\run_v166_GH26.ps1.
+    /// A skip is not a failure: the exit code is unchanged. Pinned by DLTester DLT.T4as5.V166Gh26.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoIndex (DRagLint.CLI.pas)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.IIndexer.AddExcludeRoot"/>

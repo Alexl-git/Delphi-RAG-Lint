@@ -26,6 +26,7 @@ type
     FCat: TJSONObject;
     FLabels: TJSONObject;
     function RuleOf(const pId: string): TJSONObject;
+    function Cat: TJSONObject;
     function ListOf(const pObj: TJSONObject; const pKey: string): TArray<string>;
     function LintJson(const pExtra: array of string; const pFile: string): TJSONArray;
     function SarifText: string;
@@ -138,10 +139,16 @@ begin
       Result:= Result + [E.Value];
 end;
 
+function TDLT2cComplianceLabelsTest.Cat: TJSONObject;
+begin
+  Assert.IsNotNull(FCat, 'rules --json printed no JSON object (exit ' + IntToStr(FRulesExit) + ')');
+  Result:= FCat;
+end;
+
 function TDLT2cComplianceLabelsTest.RuleOf(const pId: string): TJSONObject;
 begin
   Result:= nil;
-  for var R: TJSONValue in (FCat.GetValue('rules') as TJSONArray) do
+  for var R: TJSONValue in (Cat.GetValue('rules') as TJSONArray) do
     if (R as TJSONObject).GetValue<string>('id') = pId then
       Exit(R as TJSONObject);
 end;
@@ -191,7 +198,7 @@ begin
   Assert.IsNotNull(FCat, 'rules --json parsed');
   var Missing: string:= '';
   var Count: Integer:= 0;
-  for var R: TJSONValue in (FCat.GetValue('rules') as TJSONArray) do
+  for var R: TJSONValue in (Cat.GetValue('rules') as TJSONArray) do
   begin
     var Id: string:= (R as TJSONObject).GetValue<string>('id');
     if FLabels.GetValue(Id) = nil then
@@ -292,7 +299,7 @@ procedure TDLT2cComplianceLabelsTest.EveryRuleHasComplianceObject;
 begin
   Assert.IsNotNull(FCat, 'rules --json parsed');
   var Count: Integer:= 0;
-  for var R: TJSONValue in (FCat.GetValue('rules') as TJSONArray) do
+  for var R: TJSONValue in (Cat.GetValue('rules') as TJSONArray) do
     if (R as TJSONObject).GetValue('compliance') = nil then
       Inc(Count);
   Assert.AreEqual(0, Count, 'rules without a compliance object');

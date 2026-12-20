@@ -126,6 +126,8 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: unit-used-by-no-unit
+
 initialization
   TC4Registry.Add('T1V152Proj2Check', ['C1 catalog row: project-wide, warning, default ON',
     'F1 UDeadUnit fires',

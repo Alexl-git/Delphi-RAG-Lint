@@ -7,7 +7,7 @@
 
   dl-data-fake.exe is TEST-ONLY: never staged, packed or installed. Engine discovery (SPEC 5.6) probes exactly these two
   folders after the manifest, never PATH, so a module anywhere else is dead weight -- or worse, in third_party\dll-win32\
-  or third_party\dll\, the folders that win bare-name resolution ahead of dll-win64\ (run_no_engine_beside_bpl.ps1).
+  or third_party\dll\, the folders that win bare-name resolution ahead of dll-win64\ (DLTester DLT.T4fs8.NoEngineBesideBpl).
 
     Get-PipeModShipped                          the shipped set: Kind, Platform (Win32|Win64), Machine (x86|x64), Rel
     Get-PipeModBuildOutput <repo> <m> [config]  src\tools\data-modules\<kind>\<Platform>\<config>\dl-data-<kind>.exe

@@ -617,7 +617,7 @@ begin
     settles it without a symbol table, because `Low(T)`/`High(T)` on a
     dynamic-array or string TYPE is not legal Delphi (those need an instance):
     if the unit compiles and T is a variable's declared type, T is ordinal.
-    run_for_over_ordinal_type_executes.ps1 pins both arms. }
+    DLTester DLT.T4as1.ForOverOrdinalTypeExecutes pins both arms. }
   if IsDownto then
   begin
     ArgA := SingleIdentArgOf(LowN  , 'High', ASrc);

@@ -7,9 +7,14 @@ unit DLT.Json;
 /// finding's line is start_line (never "line"), and a sql row is read by COLUMN NAME
 /// through the columns list (a $row.n lookup on a positional array is always empty).
 /// Unparseable or empty input gives an empty result, never nil access; the Parsed flag
-/// tells a test whether the text was JSON at all, so "no rows" and "no JSON" differ.</remarks>
+/// tells a test whether the text was JSON at all, so "no rows" and "no JSON" differ.
+/// RequireArray / RequireObject are for tests that need the raw tree: output of the wrong shape
+/// (empty, a FATAL line) fails the test via Assert.Fail instead of a nil-node access violation.</remarks>
 
 interface
+
+uses
+  System.JSON;
 
 type
   /// <summary>One `lint --json` finding.</summary>
@@ -63,7 +68,9 @@ type
     /// <param name="pRow">0-based row.</param>
     /// <param name="pColumn">Column name, case-insensitive.</param>
     /// <returns>The cell text.</returns>
-    /// <exception cref="EArgumentOutOfRangeException">No such row or column -- a test asking for a
+    /// <exception cref="ETestFailure">Parsed is False: the engine printed no sql JSON (e.g. it failed), so
+    /// the running test fails with a check message instead of an index error.</exception>
+    /// <exception cref="EArgumentOutOfRangeException">Parsed, but no such row or column -- a test asking for a
     /// column the query does not return is a broken test, not an empty answer.</exception>
     function Cell(pRow: Integer; const pColumn: string): string;
     /// <summary>Number of rows.</summary>
@@ -82,13 +89,26 @@ type
     /// <param name="pText">The captured stdout.</param>
     /// <returns>Columns and rows; Parsed = False when pText is not the sql/1 object.</returns>
     class function Sql(const pText: string): TDLSqlResult;
+    /// <summary>Parses engine output that must be a JSON array.</summary>
+    /// <param name="pText">The captured text; surrounding whitespace is ignored.</param>
+    /// <param name="pWhat">What produced it (e.g. 'find-callers --json'), for the failure message.</param>
+    /// <returns>The array; the caller owns it and frees it.</returns>
+    /// <exception cref="ETestFailure">pText is empty, not JSON, or JSON of another shape: the running test
+    /// fails with a check message naming pWhat and the start of pText, never a nil or wrongly-cast node.</exception>
+    class function RequireArray(const pText, pWhat: string): TJSONArray;
+    /// <summary>Parses engine output that must be a JSON object.</summary>
+    /// <param name="pText">The captured text; surrounding whitespace is ignored.</param>
+    /// <param name="pWhat">What produced it, for the failure message.</param>
+    /// <returns>The object; the caller owns it and frees it.</returns>
+    /// <exception cref="ETestFailure">pText is not a JSON object (see RequireArray).</exception>
+    class function RequireObject(const pText, pWhat: string): TJSONObject;
   end;
 
 implementation
 
 uses
   System.SysUtils,
-  System.JSON;
+  DUnitX.TestFramework;
 
 function ValueText(pValue: TJSONValue): string;
 begin
@@ -132,6 +152,8 @@ end;
 
 function TDLSqlResult.Cell(pRow: Integer; const pColumn: string): string;
 begin
+  if not Parsed then
+    Assert.Fail(Format('DLT.Json: sql output was not sql JSON (the engine failed?); asked row %d column "%s"', [pRow, pColumn]));
   if (pRow < 0) or (pRow > High(Rows)) then
     raise EArgumentOutOfRangeException.CreateFmt('DLT.Json: sql row %d of %d', [pRow, Length(Rows)]);
   for var I: Integer:= 0 to High(Columns) do
@@ -199,6 +221,28 @@ begin
   finally
     Root.Free;
   end;
+end;
+
+const
+  CEchoChars = 200;  { how much of the unexpected text a failure message quotes }
+
+function ParseOrFail(const pText, pWhat, pShape: string; pClass: TClass): TJSONValue;
+begin
+  Result:= TJSONObject.ParseJSONValue(pText.Trim);
+  if (Result <> nil) and Result.InheritsFrom(pClass) then
+    Exit;
+  Result.Free;
+  Assert.Fail(Format('%s: output is not a JSON %s: "%s"', [pWhat, pShape, pText.Trim.Substring(0, CEchoChars)]));
+end;
+
+class function TDLJson.RequireArray(const pText, pWhat: string): TJSONArray;
+begin
+  Result:= TJSONArray(ParseOrFail(pText, pWhat, 'array', TJSONArray));
+end;
+
+class function TDLJson.RequireObject(const pText, pWhat: string): TJSONObject;
+begin
+  Result:= TJSONObject(ParseOrFail(pText, pWhat, 'object', TJSONObject));
 end;
 
 end.

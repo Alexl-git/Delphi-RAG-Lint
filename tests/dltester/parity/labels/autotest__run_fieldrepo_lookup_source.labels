@@ -1,0 +1,6 @@
+CLI form + index: PROVED dmMain.qryUnits, exit 0	runtime	1	
+CLI form + index: qryLocal filtered	runtime	1	
+CLI json: schema lookup-source/1, status proved, checked	runtime	1	
+CLI no index: BLOCKED (1.61 parity: the module is in another folder) and --fail-on ranked -> exit 2	runtime	1	
+CLI --table UNITS: 2 holders	runtime	1	
+CLI no --table/--form/--tables: exit 1	runtime	1	

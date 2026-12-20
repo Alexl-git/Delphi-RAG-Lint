@@ -193,4 +193,4 @@ a kill only as the last resort:
    against the previous install's `drag-lint.exe` before Restart Manager is
    consulted; an old engine without the channel is a no-op.
 
-Guard: `tests\autotest\run_control_channel_guard.ps1` (sections W and ST).
+Guard: `DLTester DLT.T4fs6.ControlChannelGuard` (sections W and ST).

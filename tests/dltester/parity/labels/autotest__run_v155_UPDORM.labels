@@ -1,0 +1,16 @@
+U1 an unknown region beside a known one: exit 0, no REFUSED, the unknown region kept, region 2 regenerated	static+runtime	1	
+U2 a second run writes nothing	static+runtime	1	
+U6 the legacy marker got the hash of its new body	static+runtime	1	
+U7 a hand-edited region: kept, REFUSED region 2, exit 1	static+runtime	1	
+U7b stdin = NUL: no question is printed, the region is kept, REFUSED, exit 1	static+runtime	1	
+U8 --overwrite-edited <*>: overwritten, exit 0	static+runtime	2	
+U9 --overwrite-edited of another id: kept, exit 1	static+runtime	1	
+U3 one unit refused: exit 1, REFUSED named, that unit unchanged, the other unit written	static+runtime	1	
+U4 dry run with a refused unit: REFUSED listed, exit 0, nothing written	static+runtime	1	
+U5 control: no refused unit, dry run exits 0	static+runtime	1	
+U10 dry run: the legacy region whose body differs is listed with its line count	static+runtime	1	
+U11 dry run: a region whose body is current (only the hash is new) is not listed	static+runtime	1	
+U12a dry run: a region reformatted (whitespace only) is unchanged, not listed	static+runtime	1	
+U12b --apply: whitespace-only region kept byte for byte, hash still valid, exit 0	static+runtime	1	
+U13a legacy region (no hash) differing only in whitespace: not listed	static+runtime	1	
+U13b legacy: the whitespace-blind hash is stored, the body is kept byte for byte	static+runtime	1	

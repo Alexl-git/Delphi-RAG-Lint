@@ -1,6 +1,6 @@
 unit uOverloadImpl;
 
-{ Fixture for run_interface_dispatch_generic.ps1 (P3) -- an interface whose
+{ Fixture for DLTester DLT.CR.InterfaceDispatchGeneric (P3) -- an interface whose
   OVERLOADS share an arity and differ only by parameter TYPE. Arity alone ties
   every pair, so before resolver 1.17.0-alpha each interface method got an
   'ambiguous' implements edge to EVERY same-arity overload of the class.

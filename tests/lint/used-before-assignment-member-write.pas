@@ -3,7 +3,7 @@ unit UbaMemberWrite;
 { used-before-assignment on a member WRITE through a never-assigned CLASS local,
   linted WITHOUT a symbol store (`lint <file>`, the IDE / fixture path).
   With a store, FlowChecks asks ResolveTypeCategory (ef4ba821,
-  tests\autotest\run_uba_class_local_deref_write.ps1). Without one, only a
+  DLTester DLT.T4as4.UbaClassLocalDerefWrite). Without one, only a
   class the SAME unit declares can be classified -- a type from another unit
   stays silent, because a `T` prefix names records and classes alike. }
 

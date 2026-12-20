@@ -1,6 +1,6 @@
 unit LibFxLib;
 
-{ Library side of run_v151_LIBFX_lib_effects.ps1. Indexed as a folder into its
+{ Library side of DLTester DLT.T4cs5.V151LibfxLibEffects. Indexed as a folder into its
   own library DB; the project fixture only calls into it. }
 
 interface

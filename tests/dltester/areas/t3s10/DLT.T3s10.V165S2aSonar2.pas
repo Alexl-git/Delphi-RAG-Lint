@@ -82,6 +82,9 @@ begin
     [ID_SECRET_DEFAULT, ID_CATCH_DEFAULT, ID_CAT_SECRET, ID_CAT_CATCH];
 end;
 
+// positive-control: secret-literal-value
+// positive-control: catch-all-not-handled
+
 initialization
   TC4Registry.Add('T1S2aCheck', Ids);  // dl:ok heavy-initialization@d2b2 -- REVIEWED 2026-12-06 DTEST3: the test ids are read from the fixture folder when the unit initialises (a small directory scan, no engine, no side effect), so a new FIRE / fixture line is a new test; same pattern as t3s9
   TDUnitX.RegisterTestFixture(TDLT3s10V165S2aSonar2Test);

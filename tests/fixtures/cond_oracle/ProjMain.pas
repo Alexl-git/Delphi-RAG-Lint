@@ -1,7 +1,7 @@
 unit ProjMain;
 
 { COND-ORACLE fixture: project code whose calls reach the copied LibUnit only THROUGH library units
-  (LibDerived, LibMaker), so the resolve pass asks the library oracle. run_cond_oracle.ps1 names the
+  (LibDerived, LibMaker), so the resolve pass asks the library oracle. DLTester DLT.T4ds1.CondOracle names the
   lines below by their marker comment (O1 ... O11); keep each marker on its call's line. }
 
 interface

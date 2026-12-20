@@ -95,6 +95,8 @@ function HeaderByte18(const pDb: string): Integer;
 begin
   var S: TFileStream:= TFileStream.Create(pDb, fmOpenRead or fmShareDenyNone);
   try
+    if S.Size <= WalByte then
+      Exit(-1);  // no SQLite header (the index never wrote one): -1 matches no journal mode, so the check fails
     S.Position:= WalByte;
     var B: Byte:= 0;
     S.ReadBuffer(B, 1);
@@ -223,7 +225,7 @@ begin
         var B18: Integer:= HeaderByte18(Db);
         FRec.Add(pLabel + ' leaves md5 unchanged', Now5 = Before, 'was=' + Before + ' now=' + Now5);
         FRec.Add(pLabel + ' leaves trigger count intact', Trig = TrigBase, 'was=' + TrigBase + ' now=' + Trig);
-        FRec.Add(pLabel + ' leaves header byte 18 (WAL)', B18 = B18Base, 'was=' + IntToStr(B18Base) + ' now=' + IntToStr(B18));
+        FRec.Add(pLabel + ' leaves header byte 18 (WAL)', (B18 = B18Base) and (B18 = WalValue), 'was=' + IntToStr(B18Base) + ' now=' + IntToStr(B18));
       end;
     // --- D24: verbs that only READ the index but opened it writable + Migrate ---
     var ExcCfg: string:= Fx.P('exc-on.json');

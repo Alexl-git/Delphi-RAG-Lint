@@ -1,6 +1,6 @@
 unit transitive_caught;
 
-{ Fixture for run_doc_exception_transitive_caught.ps1 -- a one-hop callee raise
+{ Fixture for DLTester DLT.Doc1.ExceptionTransitiveCaught -- a one-hop callee raise
   that the CALLER CATCHES must not become an <exception cref> on the caller
   (INBOX-2026-09-29-engine-followups-from-1.20.4 #5: the false
   <exception cref="EManifestError"> on TManifestIO.Load, whose ParseTextEx

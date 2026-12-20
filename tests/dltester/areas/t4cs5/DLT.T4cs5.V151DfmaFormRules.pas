@@ -147,6 +147,11 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: inherited-form-handler-without-inherited
+// positive-control: form-access-before-create
+// positive-control: form-autocreate-and-manual
+// positive-control: foreign-form-control-access
+
 initialization
   TC4Registry.Add('T1DfmaCheck', IDS);
   TDUnitX.RegisterTestFixture(TDLT4cs5V151DfmaFormRulesTest);

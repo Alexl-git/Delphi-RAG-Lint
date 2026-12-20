@@ -1813,7 +1813,7 @@ function UnitHasIdentifierMigrateSites(const ATrees: TConvertTreeCache; const AU
 /// <remarks>
 /// Reads the unit and the .dfm; writes nothing. The uses clauses are
 /// lexed from the unit's own bytes; the index is consulted only for R26's
-/// declaring unit. Pinned by run_convert_apply_unit_rules.ps1 (arm R).
+/// declaring unit. Pinned by DLTester DLT.T2c4.UnitRules (arm R).
 /// AReconcile (C9, 1.27.0): the uses are RECONCILED instead -- the .dfm as it
 /// stands is re-indexed, a watched unit one of its components needs is KEPT
 /// (a 'kept' row and a warning, never the R26 refusal), one only .pas code
@@ -7394,7 +7394,7 @@ var
 
       A nested part arrives here under its OWN instance name, because the
       instance loop converts a part with the part's own trees (MEASURED
-      2026-09-14; run_convert_apply.ps1 Phase 9 pins it, and AI-CONVERT-RUNBOOK's
+      2026-09-14; DLTester DLT.T4ds1b.ConvertApplyDry Phase 9 pins it, and AI-CONVERT-RUNBOOK's
       caveat is about HandleNested, a different path). }
     for var DR in AReport.DefaultsResolved do
     begin
@@ -7618,7 +7618,7 @@ var
   // The parent's re-emit already holds a converted copy of the child (the
   // owned-part recursion, run with the PARENT's trees). The child's OWN
   // re-emit (AReemit, its own trees: defaults resolved, remainder reported
-  // under its own name -- run_convert_apply.ps1 Phase 9) is the better text,
+  // under its own name -- DLTester DLT.T4ds1b.ConvertApplyDry Phase 9) is the better text,
   // so it REPLACES that copy inside the parent's insert. One delete + insert
   // for the whole parent, the child's report and .pas surfaces as before.
   // When the parent's text holds no `object <Name>: <ToType>` block the child

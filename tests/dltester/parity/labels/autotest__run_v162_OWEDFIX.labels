@@ -1,0 +1,36 @@
+R1 with inside DB-RAD: refused generated-region	static+runtime	1	
+R2 with inside DLFR: refused generated-region	static+runtime	1	
+R3 DB-RAD region inside the with body: refused generated-region	static+runtime	1	
+R4 control: with in a region of another name stays a candidate	static+runtime	1	
+R5 control: a plain with stays a candidate	static+runtime	1	
+R6 lint --fix --fix-rule with-statement (the unwith route) refuses it too	static+runtime	1	
+N1 find-unit --apply, no project: exit 2	static+runtime	1	
+N1 ... says REFUSED (no-project)	static+runtime	1	
+N1 ... file unchanged	static+runtime	1	
+N2 control: --no-compile-gate writes the uses clause	static+runtime	1	
+N3 safe-delete --apply, no project: exit 2, REFUSED (no-project)	static+runtime	1	
+N3 ... file unchanged	static+runtime	1	
+N4 control: --no-compile-gate deletes	static+runtime	1	
+G1 find-unit on a project that does not build before: kept (exit 0)	static+runtime	1	
+G1 ... through the compile gate (note on stderr)	static+runtime	1	
+G1 ... OwLib is in the uses clause	static+runtime	1	
+G2 find-unit, after-build broken (seam): exit 1, REFUSED (compile-error)	static+runtime	1	
+G2 ... tree byte-identical	static+runtime	1	
+G3 safe-delete through the gate: kept (exit 0), deleted	static+runtime	1	
+G4 safe-delete, after-build broken (seam): exit 1, REFUSED (compile-error)	static+runtime	1	
+G4 ... tree byte-identical	static+runtime	1	
+P1a unwith: the after-build parked	static+runtime	1	
+P1b unwith: shutdown stops it, exit 1 (rolled back), not killed	static+runtime	1	
+P1c unwith: tree byte-identical	static+runtime	1	
+P2a find-unit: the after-build parked	static+runtime	1	
+P2b find-unit: exit 1, not killed	static+runtime	1	
+P2c find-unit: tree byte-identical	static+runtime	1	
+P3a safe-delete: the after-build parked	static+runtime	1	
+P3b safe-delete: exit 1, not killed	static+runtime	1	
+P3c safe-delete: tree byte-identical	static+runtime	1	
+M1 dirty project: applied=false, refused [dirty-baseline]	static+runtime	1	
+M1 ... tree byte-identical	static+runtime	1	
+M2 after-build broken (seam): applied=false, refused [compile-error]	static+runtime	1	
+M2 ... tree byte-identical	static+runtime	1	
+M3 control: a clean project: applied=true, the file holds LiveProc2	static+runtime	1	
+M4 the guard can fail: the ungated seam writes the M2 request	static+runtime	1	

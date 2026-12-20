@@ -116,7 +116,7 @@ const
 /// Warnings: the things a human still has to do).
 ///
 /// Each block is preceded by a BLANK LINE. Consumers slice a block with
-/// 'Heading:([\s\S]*?)(\r?\n\r?\n|\z)' (tests\autotest\run_convert_apply.ps1);
+/// 'Heading:([\s\S]*?)(\r?\n\r?\n|\z)' (DLTester DLT.T4ds1b.ConvertApplyDry);
 /// without a blank terminator every such slice ran to end-of-output and so
 /// silently included every later block, which made those assertions pass for the
 /// wrong reason. Empty surfaces print nothing at all, as before.

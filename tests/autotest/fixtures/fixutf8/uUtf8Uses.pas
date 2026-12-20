@@ -1,6 +1,6 @@
 unit uUtf8Uses;
 
-{ Fixture for run_fixutf8_uses.ps1. The guard replaces each {{AE}} / {{UE}} marker by the
+{ Fixture for DLTester DLT.T4cs1.FixUtf8Uses. The guard replaces each {{AE}} / {{UE}} marker by the
   UTF-8 bytes of a-umlaut / u-umlaut before indexing, so this checked-in source stays 7-bit ASCII. }
 
 interface

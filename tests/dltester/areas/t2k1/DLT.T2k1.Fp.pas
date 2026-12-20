@@ -306,6 +306,9 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// Rule-fixture positive control (run_rule_fixture_positive_control.ps1 OwnRunner map): this twin owns the fixtures of these rules since its PS runner run_v156_G32.ps1 was retired (1.71 POSCTLRETIRE).
+// positive-control: math-single-overload
+
 initialization
   TC4Registry.Add('K1FpinjCheck', ['I1-FInjBare', 'I1-FInjQual', 'I1-FInjNamed', 'I1-SetDep', 'P1-FWeakUnused', 'P1-FPlainUnused', 'P2-FUsed']);
   TC4Registry.Add('K1Fp2Check', ['index', 'real', 'near', 'alias']);

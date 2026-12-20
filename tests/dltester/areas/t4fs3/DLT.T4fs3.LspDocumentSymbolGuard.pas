@@ -84,7 +84,7 @@ begin
       FRec.Add('kind of ' + KindNames[I] + ' is ' + KindWant[I], TT4s1.Str(TT4s3.SymFind(Top, KindNames[I]), 'kind') = KindWant[I],
         'got=' + TT4s1.Str(TT4s3.SymFind(Top, KindNames[I]), 'kind'));
     var Thing: TJSONValue:= TT4s3.SymFind(Top, 'TThing');
-    var Ch: TArray<TJSONValue>:= TT4s3.Elems(Thing.FindValue('children'));
+    var Ch: TArray<TJSONValue>:= TT4s3.Elems(TT4s3.Path(Thing, 'children'));
     FRec.Add('TThing.children names', TT4s3.Join(Ch, 'name') = 'FCount,Thrice,Once,Never,Count', 'got=' + TT4s3.Join(Ch, 'name'));
     FRec.Add('TThing.children kinds 8,6,6,6,7', TT4s3.Join(Ch, 'kind') = '8,6,6,6,7', 'got=' + TT4s3.Join(Ch, 'kind'));
     var DeclThing: Integer:= TT4s3.LineRx(SymSrc, '^\s*TThing = class');
@@ -107,7 +107,7 @@ begin
     var All: string:= ',' + TT4s3.AllNames(Top) + ',';
     FRec.Add('no local variable T anywhere', not All.Contains(',T,'), 'all=' + All);
     FRec.Add('CONTROL: the routine Driver does appear', All.Contains(',Driver,'));
-    FRec.Add('Driver has no children', Drv.FindValue('children') = nil);
+    FRec.Add('Driver has no children', (Drv <> nil) and (TT4s3.Path(Drv, 'children') = nil));
     FRec.Add('range contains selectionRange for every symbol (uLens)', TT4s3.ContainmentBad(Top) = '', 'bad=' + TT4s3.ContainmentBad(Top));
   finally
     R.Free;
@@ -118,7 +118,7 @@ begin
     Buf:= Buf + (if TT4s3.LineRx(L, '^\s*procedure Thrice;') = 0 then '      ' else '') + L + #13#10;
   var Rb: TT4fRpcResult:= Session(pFx, Uri, Buf);
   try
-    var BThr: TJSONValue:= TT4s3.SymFind(TT4s3.Elems(TT4s3.SymFind(TT4s3.Elems(Rb.ResultOf(ReqId)), 'TThing').FindValue('children')), 'Thrice');
+    var BThr: TJSONValue:= TT4s3.SymFind(TT4s3.Elems(TT4s3.Path(TT4s3.SymFind(TT4s3.Elems(Rb.ResultOf(ReqId)), 'TThing'), 'children')), 'Thrice');
     var Want: Integer:= TT4s1.LineAt(SymSrc, TT4s3.LineRx(SymSrc, '^\s*procedure Thrice;')).IndexOf('Thrice') + 6;  // dl:ok magic-literal@d0b3 -- REVIEWED 2026-12-08 DTEST4F: expected fixture literal, line number, column or LSP request id copied from the runner check
     FRec.Add('S6: selectionRange follows the OPEN BUFFER, not the disk file', TT4s1.Str(BThr, 'selectionRange.start.character') = IntToStr(Want),
       'want=' + IntToStr(Want) + ' got=' + TT4s1.Str(BThr, 'selectionRange.start.character'));
@@ -128,6 +128,8 @@ begin
 end;
 
 procedure TDLT4fs3LspDocumentSymbolGuardTest.CheckEdge(pFx: TC4Fx);
+const
+  EdgeKids: array[0..2] of string = ('Over', 'Over', 'Make');
 begin
   var R: TT4fRpcResult:= Session(pFx, TT4s3.VsCodeUri(pFx.P('src\uEdge.pas')), '');
   try
@@ -135,8 +137,10 @@ begin
     var Top: TArray<TJSONValue>:= TT4s3.Elems(R.ResultOf(ReqId));
     FRec.Add('edge control: top level = TEdge,Spare,Wrapped2', TT4s3.Join(Top, 'name') = 'TEdge,Spare,Wrapped2', 'got=' + TT4s3.Join(Top, 'name'));
     FRec.Add('range contains selectionRange for every symbol (uEdge)', TT4s3.ContainmentBad(Top) = '', 'bad=' + TT4s3.ContainmentBad(Top));
-    var Ech: TArray<TJSONValue>:= TT4s3.Elems(TT4s3.SymFind(Top, 'TEdge').FindValue('children'));
+    var Ech: TArray<TJSONValue>:= TT4s3.Elems(TT4s3.Path(TT4s3.SymFind(Top, 'TEdge'), 'children'));
     FRec.Add('overload pair: two Over children plus Make', TT4s3.Join(Ech, 'name') = 'Over,Over,Make', 'got=' + TT4s3.Join(Ech, 'name'));
+    while Length(Ech) < Length(EdgeKids) do  // too few children (the pair check above already failed): pad with nil, the nil-safe reads below then fail their checks
+      Ech:= Ech + [nil];
     var O1: Integer:= TT4s3.LineRx(EdgeSrc, '^\s*procedure Over\(A');
     var O2: Integer:= TT4s3.LineRx(EdgeSrc, '^\s*procedure Over\(const');
     FRec.Add('overload 1 on its own declaration line', TT4s1.Str(Ech[0], 'range.start.line') = IntToStr(O1), 'want=' + IntToStr(O1));

@@ -191,3 +191,38 @@ autotest__run_v156_QE2	Q2-GRAPH-DIFF <*>: exit 1, exactly the Reset node added, 
 autotest__run_v156_QE2	Q2-GRAPH-DIFF the same nodes and edges whichever style and form	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
 autotest__run_v156_QE2	all <*> checks ran	TDLT2m1Qe2Test.M1Qe2Check	exe	check-for-check
 autotest__run_v156_QE2	fixture tests\fixtures\compare-verb\Cmp.dproj present	TDLT2m1Qe2Test.M1Qe2Check	exe	skip-arm
+autotest__run_v156_TAINT1	positive <*> line <*>	TDLT2m1Taint1Test.M1Taint1Check	exe	check-for-check
+autotest__run_v156_TAINT1	severity <*> line <*>	TDLT2m1Taint1Test.M1Taint1Check	exe	check-for-check
+autotest__run_v156_TAINT1	negative line <*> (literal / sanitised)	TDLT2m1Taint1Test.M1Taint1Check	exe	check-for-check
+autotest__run_v156_TAINT1	exactly the five positives	TDLT2m1Taint1Test.M1Taint1Check	exe	check-for-check
+autotest__run_v156_TAINT1	taint-log is OFF by default	TDLT2m1Taint1Test.M1Taint1Check	exe	check-for-check
+autotest__run_v156_TAINT1	default run keeps the two ON rules	TDLT2m1Taint1Test.M1Taint1Check	exe	check-for-check
+autotest__run_v156_TAINT1	positive control: no sources -> 0 findings	TDLT2m1Taint1Test.M1Taint1Check	exe	check-for-check
+autotest__run_v156_TAINT1	rule listed: <*>	TDLT2m1Taint1Test.M1Taint1Check	exe	check-for-check
+autotest__run_v156_THR-R	c0 the rule is in the catalog and ON by default	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	c1 lint-all (no --rule) reports the rule	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	hit	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet SAME1 (thrOrder.pas:161) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet SAME2 (thrOrder.pas:172) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet PARAM1 (thrOrder.pas:184) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet PARAM2 (thrOrder.pas:192) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet LOCAL1 (thrOrder.pas:204) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet LOCAL2 (thrOrder.pas:216) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet CALL-NOLOCK (thrOrder.pas:248) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet CALL-AFTER (thrOrder.pas:253) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet GATE1 (thrOrder.pas:295) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet GATE2 (thrOrder.pas:308) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet TRY1 (thrOrder.pas:322) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet TRY2 (thrOrder.pas:333) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet RW1 (thrOrder.pas:346) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet RW2 (thrOrder.pas:357) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet RE1 (thrOrder.pas:394) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet RE2 (thrOrder.pas:405) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet REENTER (thrOrder.pas:407) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	quiet SEQ (thrOrder.pas:421) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	c2 the findings are exactly the HIT lines	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	c3 the AB message names both locks and the other routine	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	c4 the CALL message names the called routine	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	c5 --rule gives the same lines	TDLT2m1ThrRTest.M1ThrRCheck	exe	check-for-check
+autotest__run_v156_THR-R	hit {0} ({1}) fires once	TDLT2m1ThrRTest.M1ThrRCheck	exe	skip-arm
+autotest__run_v156_THR-R	quiet {0} ({1}) is silent	TDLT2m1ThrRTest.M1ThrRCheck	exe	skip-arm

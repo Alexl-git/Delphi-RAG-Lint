@@ -1,6 +1,6 @@
 unit uGenStore;
 
-{ Fixture for run_interface_dispatch_generic.ps1 -- the TARGETS.
+{ Fixture for DLTester DLT.CR.InterfaceDispatchGeneric -- the TARGETS.
   IStore<T> is a GENERIC interface with two implementors: TIntStore lists the
   closed instance IStore<Integer>, TListStore<T> lists the open IStore<T>.
   IOther is a NON-generic interface declaring the same member names, implemented

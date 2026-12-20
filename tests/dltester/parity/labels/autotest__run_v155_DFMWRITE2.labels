@@ -1,0 +1,48 @@
+E0 the repository with two OnGetText bodies	static+runtime	1	
+E1a a missing handler is an unchecked insert	static+runtime	1	
+E1b only for a field with a body	static+runtime	1	
+E2 --apply leaves the event out	static+runtime	1	
+E3a --select: the DFM assigns the handler	static+runtime	1	
+E3b the declaration after the components	static+runtime	1	
+E3c the method: DLFR region, the macro is the component	static+runtime	1	
+E3d nothing else in the unit and the DFM	static+runtime	1	
+E3e a second plan: the handler is there, no event change	static+runtime	1	
+E3g repo gen-handlers finds the new region current	static+runtime	1	
+E3f the form compiles, loads and the handler runs	static+runtime	1	
+E4a the new field and its event, the event unchecked	static+runtime	1	
+E4b the event without its field is refused	static+runtime	1	
+E4c field and event written	static+runtime	1	
+E4d the form loads, the new field has its handler	static+runtime	1	
+E5 a name the unit already has: BLOCKED	static+runtime	1	
+E11a two fields with one handler name: the second event is BLOCKED naming both	static+runtime	1	
+E11b selecting the blocked event is refused, the files stay as they were	static+runtime	1	
+E12 <*>: the method is written before the block, the block is whole	static+runtime	2	
+E7 the tree-list column is a linked unchecked delete, the field is free	static+runtime	1	
+E8 the field without its column is refused	static+runtime	1	
+E9a column and field go from the DFM and the unit, nothing else	static+runtime	1	
+E9b the form loads with one tree column	static+runtime	1	
+E10 a column another property names: column and field BLOCKED	static+runtime	1	
+B1a BDE <*> : a field insert is planned as for FireDAC	static+runtime	2	
+B1b BDE <*> : the new handler and the grid item removal are unchecked, not blocked	static+runtime	2	
+B1c BDE <*> : --apply writes the checked field insert (positive control of B2d)	static+runtime	2	
+B2a BDE <*>: the field insert is BLOCKED	static+runtime	2	
+B2b BDE <*>: the new handler is BLOCKED	static+runtime	2	
+B2c BDE <*>: the grid item removal is BLOCKED	static+runtime	2	
+B2d BDE <*>: --apply writes none of them	static+runtime	2	
+B3 positive control: readonly leaves a FireDAC dataset alone	static+runtime	1	
+B5 BDE <*>: deleting a persistent field is <*>	static+runtime	3	
+B5c positive control: readonly leaves the field delete of a FireDAC dataset alone	static+runtime	1	
+B4 an unknown fieldrepo.bde value is refused (exit 1, names the key)	static+runtime	1	
+B6a a form outside the project tree: the project of the repository decides (insert BLOCKED)	static+runtime	1	
+B6b the plan names the policy and where it is from	static+runtime	1	
+B6c control: no project anywhere -> full, and the plan SAYS it is the default for want of a project	static+runtime	1	
+B6d --json carries it: bde[].dfm / policy / source	static+runtime	1	
+B8 fieldrepo.bde = <*> (not a string) is refused: exit 1, names the key, plans nothing	static+runtime	5	
+B9a the first form (full): its new handler is offered	static+runtime	1	
+B9b the second form (readonly): its new handler is BLOCKED -- the first file does not decide for it	static+runtime	1	
+B9c both policies are named	static+runtime	1	
+B10a TMyQuery2 = class(TMyQuery) = class(TQuery), policy none: the insert is BLOCKED	static+runtime	1	
+B10b the plan says the index was asked	static+runtime	1	
+B10c control: TMyMem = class(TFDMemTable) in the same index is left alone	static+runtime	1	
+B10d no index: the descendant is NOT known, and the plan says the classes are by name only	static+runtime	1	
+B10e no index: a well-known third-party BDE descendant (TwwTable) is known by name	static+runtime	1	

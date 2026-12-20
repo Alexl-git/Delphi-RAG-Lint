@@ -232,6 +232,8 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: rule-skipped-budget
+
 initialization
   //REGISTRY-BEGIN
   TC4Registry.Add('T1V152BudgetCheck', [

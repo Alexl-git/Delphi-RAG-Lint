@@ -13,7 +13,7 @@ unit DRagLint.Query.Callers;
   now renders from these functions rather than owning them.
 
   The CLI's rendered output -- text and --json alike -- is unchanged by the
-  move, which is what run_query_callers_shared_guard.ps1 pins. }
+  move, which is what DLTester DLT.T4fs5.QueryCallersSharedGuard pins. }
 
 interface
 
@@ -329,7 +329,7 @@ function UsageRefsForName(const AStore: ISymbolStore; const AName: string; const
 /// The ref row itself stays kind 'call': enum-ordinal-persisted
 /// selects those rows. Only the usages bucket changes. A call ref bound to a
 /// routine, or unbound, is untouched. Shared by the CLI verb and the LSP
-/// draglint/usages reply. Pinned by run_refs_142_shapes.ps1.
+/// draglint/usages reply. Pinned by DLTester DLT.T4fs5.Refs142Shapes.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoUsages.GroupFor (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.HandleUsages.GroupFor (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.UsagesText (DRagLint.MCP.Server.pas)</para>
 /// <para>Calls: DRagLint.Query.Callers.UsageBucketOf</para>
@@ -1197,10 +1197,10 @@ end; // function
 /// mode, and every unknown kind, stays in 'calls' as before. The exception facts
 /// (1.36.0): raise / raise-expr / reraise -> 'raises', handle / handle-all ->
 /// 'handles', so an exception class's raise and handler sites never inflate its
-/// call count. Pinned by run_raise_handle_refs.ps1 (E).</returns>
+/// call count. Pinned by DLTester DLT.T4bs2.RaiseHandleRefs (E).</returns>
 /// <remarks>Before 2026-10-19 the kind alone decided, so every qualified field
 /// access (`AJob.Streaming`) was a CALL and `reads` read 0 for a field read
-/// all over the plugin. Pinned by run_usages_field_access.ps1.</remarks>
+/// all over the plugin. Pinned by DLTester DLT.T4ds6.UsagesFieldAccess.</remarks>
 function UsageBucketOf(const ARef: TReference): string;
 begin
   if ARef.Kind      = 'read'          then Result:= 'reads'
@@ -1312,7 +1312,7 @@ end;
   KEYED ON file+line+COL, NOT file+line. Two calls on one line is legal Pascal
   (`A.Run; B.Run;`) and they are two real sites at two columns; a line-keyed
   collapse would delete one, turning an over-report into an UNDER-report.
-  run_find_callers_no_duplicate_sites.ps1 case 5 is the positive control for
+  DLTester DLT.T2e1.FindCallersNoDuplicateSites case 5 is the positive control for
   exactly that, and no ref in a 12,725-row sample of this index carries col 0,
   so a position identifies one token.
 

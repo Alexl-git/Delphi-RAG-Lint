@@ -90,7 +90,7 @@ uses
   (DRagLint.Storage.SQLite) now expands stored paths to a full path, so a root
   still spelled 'tests\autotest\..\fixtures\reconcile' no longer prefix-matches
   the stored 'tests\fixtures\reconcile\X.pas' -- and every file under it reads as
-  drift, i.e. as a source folder someone forgot to index. run_drift.ps1 caught
+  drift, i.e. as a source folder someone forgot to index. DLTester DLT.T4bs1.Drift caught
   exactly that. Folding case and separators but not '..' left the comparison
   half-canonical, which is only ever correct while BOTH sides are equally
   half-canonical. }

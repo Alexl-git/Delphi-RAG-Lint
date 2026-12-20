@@ -1,6 +1,6 @@
 unit uFsYes;
 
-{ Fixture of run_v156_HB5.ps1, preset format-settings: FormatSettings is written before the one FloatToStr, same routine -> YES. }
+{ Fixture of DLTester twin DLT.T2l1.Hb, preset format-settings: FormatSettings is written before the one FloatToStr, same routine -> YES. }
 
 interface
 

@@ -462,7 +462,7 @@ begin
     The resolver fix (docs\superpowers\specs\2026-09-16-property-refs-resolve.md)
     writes refs.symbol_id for property and field accesses, so the two kinds now
     belong here on the same terms as the routines: their references are found
-    by id. run_property_refs_resolve.ps1 pins the removal of a property
+    by id. DLTester DLT.CR.PropertyRefsResolve pins the removal of a property
     producing stale-interface-reference findings AND `property` leaving
     not_reportable -- the positive control this comment's predecessor lacked.
 

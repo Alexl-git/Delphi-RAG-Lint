@@ -32,7 +32,7 @@ unit callsitekind;
 // are documentable kinds (Doc.Batch.IsDocumentableKind) that round 1's gate
 // omitted, so their reference list silently vanished. Each is referenced from a
 // unit-scope var in the implementation section -- the NULL-enclosing shape that
-// run_doc_no_self_caller.ps1 pins for a class -- so the four kinds carry the
+// DLTester DLT.D2b3.NoSelfCaller pins for a class -- so the four kinds carry the
 // SAME reference shape and any difference between them is the gate, not the data.
 
 interface

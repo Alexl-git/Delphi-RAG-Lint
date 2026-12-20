@@ -175,3 +175,9 @@ autotest__run_argwrite_source_drift_guard	D1 the engine reached gate argwrites (
 autotest__run_argwrite_source_drift_guard	D2 a source shortened at the gate does not kill the pass (exit 0, no Range check error)	TDLT2a1ArgwriteSourceDriftGuardTest.D2DriftDoesNotKillPass	exe	check-for-check
 autotest__run_argwrite_source_drift_guard	D3 POSITIVE CONTROL: untouched uB keeps its field argout row (FCount)	TDLT2a1ArgwriteSourceDriftGuardTest.D3UntouchedKeepsFieldRow	exe	check-for-check
 autotest__run_argwrite_source_drift_guard	D4 CONTROL (no gate): exit 0 and the same FCount row	TDLT2a1ArgwriteSourceDriftGuardTest.D4ControlNoGate	exe	check-for-check
+autotest__run_ask_no_graphviz	fixture indexed	TDLT2a1AskNoGraphvizTest.FixtureIndexed	exe	check-for-check
+autotest__run_ask_no_graphviz	POSITIVE CONTROL: a real dot.exe answers, exit 0	TDLT2a1AskNoGraphvizTest.PositiveControlRealDotAnswers	exe	check-for-check
+autotest__run_ask_no_graphviz	missing dot: exit 2 (setup)	TDLT2a1AskNoGraphvizTest.MissingDotExit2	exe	check-for-check
+autotest__run_ask_no_graphviz	missing dot: stderr names DRAGLINT_DOT and the file	TDLT2a1AskNoGraphvizTest.MissingDotStderrNamesVariable	exe	check-for-check
+autotest__run_ask_no_graphviz	missing dot: no answer on stdout	TDLT2a1AskNoGraphvizTest.MissingDotNoAnswer	exe	check-for-check
+autotest__run_ask_no_graphviz	missing dot: no bundle written (an empty --out-root folder is tolerated)	TDLT2a1AskNoGraphvizTest.MissingDotNoBundle	exe	check-for-check

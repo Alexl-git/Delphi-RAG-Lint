@@ -1,6 +1,6 @@
 run_formsmap.ps1	DLT.T3s6.Formsmap	t3s6	32 tests	twin
 run_v152_BUDGET.ps1	DLT.T3s6.V152Budget	t3s6	24 tests	twin
-run_v152_INT_menutree_cmd152.ps1	DLT.T3s6.V152IntMenutreeCmd152	t3s6	33 tests	PARTIAL twin (part 2, the featuregen checks, stays in the runner)
+run_v152_INT_menutree_cmd152.ps1	DLT.T3s6.V152IntMenutreeCmd152	t3s6	33 tests	SUPERSEDED by the full 39-check twin DLT.T4fs17.V152IntMenutreeCmd152 (was part-only: part 2, the featuregen checks, stays in the runner)
 run_lint_dir_union_parity.ps1	DLT.T3s6.LintDirUnionParity	t3s6	8 tests	twin
 run_grammar_shape_audit_148.ps1	DLT.T3s6.GrammarShapeAudit148	t3s6	3 tests	twin
 run_grammar_last_field_array.ps1	DLT.T3s6.GrammarLastFieldArray	t3s6	11 tests	twin

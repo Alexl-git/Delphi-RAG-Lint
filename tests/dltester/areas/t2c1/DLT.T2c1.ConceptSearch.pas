@@ -144,7 +144,7 @@ end;
 
 function TConceptRes.Brief: string;
 begin
-  Result:= Format('exit=%d top=%s err=%s', [ExitCode, Qn(0), Err.Split([#10])[0]]);
+  Result:= Format('exit=%d top=%s err=%s', [ExitCode, Qn(0), (Err + #10).Split([#10])[0]]);
 end;
 
 procedure TDLT2cConceptSearchTest.Rec(const pName: string; pOk: Boolean; const pWhy: string);
@@ -209,7 +209,7 @@ begin
     Rec('selftest', (Self0.ExitCode = 0) and Self0.StdOut.Contains('IDENTWORDS-OK'), Format('exit=%d out=%s', [Self0.ExitCode, Self0.StdOut.Trim]));
 
     var Ix: TDLRunResult:= Index;
-    Rec('index', Ix.ExitCode = 0, Format('exit=%d err=%s', [Ix.ExitCode, Ix.StdErr.Split([#10])[0]]));
+    Rec('index', Ix.ExitCode = 0, Format('exit=%d err=%s', [Ix.ExitCode, (Ix.StdErr + #10).Split([#10])[0]]));
 
     var R: TConceptRes:= Concept('apply row changes', []);
     Rec('rank1', (R.ExitCode = 0) and R.Qn(0).EndsWith('TDeltaPipe.ApplyRowDelta'), R.Brief);
@@ -274,7 +274,7 @@ begin
     var T: TDLRunResult:= TDLEngine.Run(['query', '--concept', 'apply row changes', '--db', FDb], FWork);
     Rec('textheader', (T.ExitCode = 0)
       and TRegEx.IsMatch(T.StdOut, '(?m)^concept "apply row changes": \d+ hit\(s\) \(\d+ match every word\)')
-      and T.StdOut.Contains('TDeltaPipe.ApplyRowDelta'), Format('exit=%d out=%s', [T.ExitCode, T.StdOut.Split([#10])[0]]));
+      and T.StdOut.Contains('TDeltaPipe.ApplyRowDelta'), Format('exit=%d out=%s', [T.ExitCode, (T.StdOut + #10).Split([#10])[0]]));
 
     R:= Concept('zebra quantum', []);
     Rec('nohitcontrol', Positive, '');
@@ -321,15 +321,15 @@ begin
     Rec('exit3', (Q.ExitCode = EXIT_NO_CONCEPT_TABLES)
       and Q.StdErr.Contains('note: this index has no concept-search table yet; run "drag-lint index" on it once')
       and not TRegEx.IsMatch(Q.StdErr, '(?i)exception|access violation|EAbort|stack trace'),
-      Format('exit=%d err=%s', [Q.ExitCode, Q.StdErr.Split([#10])[0]]));
+      Format('exit=%d err=%s', [Q.ExitCode, (Q.StdErr + #10).Split([#10])[0]]));
 
     var Ix2: TDLRunResult:= Index;
-    Rec('backfillexit', Ix2.ExitCode = 0, Format('exit=%d err=%s', [Ix2.ExitCode, Ix2.StdErr.Split([#10])[0]]));
+    Rec('backfillexit', Ix2.ExitCode = 0, Format('exit=%d err=%s', [Ix2.ExitCode, (Ix2.StdErr + #10).Split([#10])[0]]));
     var After: TConceptRes:= Concept('apply row changes', []);
     Rec('backfillsame', (After.ExitCode = 0) and (After.Qn(0) = BeforeTop) and (BeforeTop <> ''), 'before=' + BeforeTop + ' after=' + After.Qn(0));
     var M: TMatch:= TRegEx.Match(Ix2.Both, '(?m)^Done\. Files: (\d+),.*?skipped (\d+) up-to-date');
     Rec('backfillreparse', M.Success and (StrToInt(M.Groups[1].Value) > 0) and (M.Groups[1].Value = M.Groups[2].Value),
-      'summary=' + Ix2.Both.Split([#10])[0]);
+      'summary=' + (Ix2.Both + #10).Split([#10])[0]);
   finally
     Roots.Free;
   end;

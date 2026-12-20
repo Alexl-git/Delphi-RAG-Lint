@@ -344,7 +344,12 @@ uses
   DLT.Area.V171renlsp in 'areas\v171renlsp\DLT.Area.V171renlsp.pas',
   DLT.Area.V171renrefs in 'areas\v171renrefs\DLT.Area.V171renrefs.pas',
   DLT.Area.V171idxrange in 'areas\v171idxrange\DLT.Area.V171idxrange.pas',
-  DLT.Area.V171genrows in 'areas\v171genrows\DLT.Area.V171genrows.pas';
+  DLT.Area.V171genrows in 'areas\v171genrows\DLT.Area.V171genrows.pas',
+  DLT.Detached in 'common\DLT.Detached.pas',
+  DLT.Area.T170at in 'areas\t170at\DLT.Area.T170at.pas',
+  DLT.Area.AsyncProc in 'areas\asyncproc\DLT.Area.AsyncProc.pas',
+  DLT.Area.V171g41g46 in 'areas\v171g41g46\DLT.Area.V171g41g46.pas',
+  DLT.Area.T170ag in 'areas\t170ag\DLT.Area.T170ag.pas';
 
 const
   EXIT_FAILED = 1;

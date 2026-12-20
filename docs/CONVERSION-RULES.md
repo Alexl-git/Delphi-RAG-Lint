@@ -537,7 +537,7 @@ Real reFind sample lines (from the BDE2FD sample):
 | `#useswap <Old> -> <New1> [, <New2> ...]` | replace unit `<Old>` with one-or-more `<New>` units. Sugar for `#unuse Old` + `#use New1` + `#use New2` ... |
 | `#depth <N>` | the book's property-tree depth for `proptree --rules` / `convert-scaffold --rules` (1.20.6). `N` is decimal digits 1..10, at most one per book; anything else (`#depth 11`, `#depth x`, a bare `#depth`, a second `#depth`) is a `line N:` error in `convert-validate` and a usage error (exit 2) in `proptree`/`convert-scaffold`. Precedence: `--depth N` > `#depth N` > 5. `convert-validate`/`convert-apply` resolve paths lazily and ignore it. `--print-parsed` shows it as `line L: depth N`. |
 
-**Single pass.** convert-apply is SINGLE PASS: every rule matches the ORIGINAL source; an output is never re-matched. `#convert TA -> TB` plus `#convert TB -> TC` leaves a TA as TB (and a TB as TC); the first rule per From type wins; a cycle (`TA -> TB`, `TB -> TA`) swaps the two classes in one run; a unit swap chain (`#useswap A -> B` plus `#useswap B -> C`) ends with B and C (ADD wins). ENGINE trace 2026-10-26, `docs\INBOX-engine-to-converter-chain1.md`; confirmed by ENGINE 2026-10-28 and pinned by `tests\autotest\run_convert_single_pass.ps1`. A From type is matched BY ITS BARE NAME, case-insensitively (`Bde.DBTables.TTable` = `TTable`); the index is not consulted for the match. Since 1.37.0 convert-validate and convert-apply (dry run and `--apply`) WARN about both shapes, exit code unchanged: `line N: warning: chain: TB is also a From type (line M converts TA -> TB; single pass, TA ends as TB)` and `line N: warning: duplicate From TA (line M wins)`. To chain, run the stages as separate books in order (`X.rules`, then `X.stage2.rules`; the Convert tab reindexes between books) or merge the rules into one `TA -> TC`; ConvRulesEditor marks chains on Save and offers both (wiki: convrules-editor-rule-chains).
+**Single pass.** convert-apply is SINGLE PASS: every rule matches the ORIGINAL source; an output is never re-matched. `#convert TA -> TB` plus `#convert TB -> TC` leaves a TA as TB (and a TB as TC); the first rule per From type wins; a cycle (`TA -> TB`, `TB -> TA`) swaps the two classes in one run; a unit swap chain (`#useswap A -> B` plus `#useswap B -> C`) ends with B and C (ADD wins). ENGINE trace 2026-10-26, `docs\INBOX-engine-to-converter-chain1.md`; confirmed by ENGINE 2026-10-28 and pinned by `DLTester DLT.T2d1.ConvertSinglePass`. A From type is matched BY ITS BARE NAME, case-insensitively (`Bde.DBTables.TTable` = `TTable`); the index is not consulted for the match. Since 1.37.0 convert-validate and convert-apply (dry run and `--apply`) WARN about both shapes, exit code unchanged: `line N: warning: chain: TB is also a From type (line M converts TA -> TB; single pass, TA ends as TB)` and `line N: warning: duplicate From TA (line M wins)`. To chain, run the stages as separate books in order (`X.rules`, then `X.stage2.rules`; the Convert tab reindexes between books) or merge the rules into one `TA -> TC`; ConvRulesEditor marks chains on Save and offers both (wiki: convrules-editor-rule-chains).
 
 Example superset block:
 
@@ -1363,16 +1363,16 @@ The conversion-rules, re-emit engine, and applier are covered by these headless
 autotests (run each individually; there is no aggregating runner):
 
 - `tests/autotest/run_proptree.ps1` -- the `proptree` deep-property enumerator.
-- `tests/autotest/run_convert_rules.ps1` -- the DSL parser + `convert-validate`
+- `DLTester DLT.T2d3.ConvertRules` -- the DSL parser + `convert-validate`
   (including the Batch 2a-i `#ignore` directive).
 - `tests/autotest/run_convert_scaffold.ps1` -- the `convert-scaffold` generator.
-- `tests/autotest/run_convert_book_depth.ps1` -- the `#depth` directive and the
+- `DLTester DLT.T2c4.BookDepth` -- the `#depth` directive and the
   `--depth` > `#depth` > 5 precedence of `proptree` / `convert-scaffold`.
 - `tests/autotest/run_proptree_progress.ps1` -- `--progress-interval` progress
   lines (off by default, stderr only, the line format, exit 2 / exit 3 cases, the
   `info` capability keys, kill-safety of the write-back; the `TFDQuery` arms need
   `-LibDb <scratch library copy>`).
-- `tests/autotest/run_proptree_output_speed.ps1` -- the stdout document of
+- `DLTester DLT.T4fs12.ProptreeOutputSpeed` -- the stdout document of
   `proptree` / `convert-scaffold`: stderr ++ stdout on a merged stream, a missing
   `--progress-interval` value, byte-identity against a pre-1.20.6 engine
   (`-OldExe`, every call of the `run_proptree*` / `run_convert_scaffold*`
@@ -1382,9 +1382,9 @@ autotests (run each individually; there is no aggregating runner):
   hidden `convert-reemit` verb): 1:1 rename, moved-depth, events, `#ignore`,
   unmapped-drop, `#default`, collection relocate, binary same-type/mismatch,
   owned-part vs contained-child, and an identity round-trip.
-- `tests/autotest/run_member_access_refs.ps1` -- ref-gap G's `member-access`
+- `DLTester DLT.T4fs14.MemberAccessRefs` -- ref-gap G's `member-access`
   reference indexing that surface #4 depends on.
-- `tests/autotest/run_convert_apply.ps1` -- the `convert-apply` verb end-to-end:
+- `DLTester DLT.T4ds1b.ConvertApplyDry` -- the `convert-apply` verb end-to-end:
   instance location, all 5 conversion surfaces (including a consolidated case
   exercising every surface -- decl retype, uses-add, `.dfm` re-emit with a
   moved-depth property and an event rename, property-access rewrite, and

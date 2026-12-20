@@ -1,6 +1,6 @@
 unit uLibGeneric;
 
-{ Stand-in library unit of run_v151_RTTI2_generic.ps1: generic types only the library index knows. }
+{ Stand-in library unit of DLTester DLT.T4e9.Rtti2Generic: generic types only the library index knows. }
 
 interface
 

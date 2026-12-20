@@ -1,6 +1,6 @@
 unit uRndNo;
 
-{ Fixture of run_v156_HB4.ps1, preset `randomize`: Random is called, Randomize never -> NO. }
+{ Fixture of DLTester twin DLT.T2l1.Hb, preset `randomize`: Random is called, Randomize never -> NO. }
 
 interface
 

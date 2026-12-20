@@ -1,6 +1,6 @@
 unit uPreCtl;
 
-{ Fixture of run_v156_HB5.ps1, pre-check: the twin of pre -- Boot calls SeedIt and then Roll, so the pre-check must NOT refute
+{ Fixture of DLTester twin DLT.T2l1.Hb, pre-check: the twin of pre -- Boot calls SeedIt and then Roll, so the pre-check must NOT refute
   -> YES (callers). }
 
 interface

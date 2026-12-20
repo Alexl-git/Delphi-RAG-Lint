@@ -61,7 +61,7 @@ type
     function Count: Integer;
     /// <summary>A row by index.</summary>
     /// <param name="pIdx">0-based index.</param>
-    /// <returns>The row.</returns>
+    /// <returns>The row, or nil when there is no such row (an empty or missing TSV) -- V() reads nil as '', so the check fails instead of raising.</returns>
     function Row(pIdx: Integer): TRow;
     /// <summary>The row whose object_path equals a value (case-sensitive), nil when absent.</summary>
     /// <param name="pPath">The object path.</param>
@@ -237,7 +237,7 @@ end;
 
 function TTsv.Row(pIdx: Integer): TRow;
 begin
-  Result:= FRows[pIdx];
+  Result:= if (pIdx >= 0) and (pIdx < FRows.Count) then FRows[pIdx] else nil;
 end;
 
 function TTsv.ByPath(const pPath: string): TRow;

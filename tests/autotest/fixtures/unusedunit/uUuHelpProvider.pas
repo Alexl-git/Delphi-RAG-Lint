@@ -1,6 +1,6 @@
 unit uUuHelpProvider;
 
-{ Fixture for run_unused_unit_helpers.ps1.
+{ Fixture for DLTester DLT.T4ds5.UnusedUnitHelpers.
 
   Declares a TYPE HELPER and nothing else worth naming. A consumer that calls
   ZzShout on a string names this unit's helper MEMBER without naming the unit's

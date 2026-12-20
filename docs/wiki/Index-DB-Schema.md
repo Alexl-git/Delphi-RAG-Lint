@@ -410,7 +410,7 @@ is read as "not recorded". Column image of `TPpDirectiveRow`. Indexes `(file_id,
 
 Consumers: the two directive lint rules read a file's rows instead of re-lexing it when the
 file's stamp (mtime + size) is current; otherwise, and for every `{$I}` file, they scan the
-text. Identical findings either way (`tests\autotest\run_pp_directives.ps1`).
+text. Identical findings either way (`DLTester DLT.T4e5.PpDirectives`).
 `DRAGLINT_PP_TABLE=0` forces the scan; `DRAGLINT_PP_TRACE=1` prints the path taken per file
 to stderr.
 

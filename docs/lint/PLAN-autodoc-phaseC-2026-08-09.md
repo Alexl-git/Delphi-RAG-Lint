@@ -16,7 +16,7 @@
 
 Delphi's innermost-first lexical scope walk now runs for BARE calls, in
 `TCallResolver.LookupInLexicalScopes` (`src\index\DRagLint.Index.CallResolver.pas`), ahead of
-receiver typing. Test: `tests\autotest\run_nested_call_resolution.ps1` (14 assertions, TDD, RED
+receiver typing. Test: `DLTester DLT.T2g1.NestedCallResolution` (14 assertions, TDD, RED
 first -- the RED run reproduced the shadowing bug live).
 
 ### THE "463" WAS NAME-KEYED AND WRONG. The real number was 142.
@@ -222,7 +222,7 @@ a `Calls:` fact and watching batch mode insert. It is also why YADF's earlier ru
 ## NESTED-ROUTINE EXTRACTION -- SHIPPED 2026-08-09, and what it revealed
 
 Implemented in `src\parser\DRagLint.Parser.Delphi13.pas` exactly as the design below predicted.
-Test: `tests\autotest\run_nested_routine_symbols.ps1` (8 assertions, TDD, RED first).
+Test: `DLTester DLT.T4bs2.NestedRoutineSymbols` (8 assertions, TDD, RED first).
 Battery blast radius was ONE runner, `run_doc_p3_returns`, whose PRECONDITION explicitly pinned
 "the nested routine Twice is NOT indexed as its own symbol" and whose own comment said it should
 fail loudly the day that changed. Re-derived to assert containment instead.

@@ -3,7 +3,7 @@ program PipeModTests;
 {$APPTYPE CONSOLE}
 
 { drag-lint 1.67 lane PIPEMOD-CORE -- console tests of the PIPEMOD shared units (SPEC-PIPEMOD section 10, "Unit (pure)"
-  plus the skeleton in-process). Runner: tests\pipemod\run_pipemod_core.ps1 (Win64 AND Win32 builds).
+  plus the skeleton in-process). Runner: tests\pipemod\DLTester DLT.T4e3.PipemodCore (Win64 AND Win32 builds).
   P1 frames; P2 every wire type incl. edges; P3 null bitmaps of 1 / 8 / 9 / 64 columns; P4 encoder guards; P5 strict
   UTF-8; P6 blob references + B chunks; P7 chain (seed, restart = uninterrupted); P8 batch limits; P9 the streaming CSV
   reader against ParseSeedCsv (the reference) incl. 1-byte reads; P10 CSV text forms; P11 protocol JSON / scrub;

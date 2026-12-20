@@ -88,7 +88,7 @@ function ListFolderMTimesUnix(const pPaths: TArray<string>; pMinPerFolder: Integ
 /// WHY NOT `TTimeZone.Local.ToUniversalTime(Now)` / `DateTimeToUnix(Now, False)`: on a transition day
 /// (2026-11-01 here) the RTL converted a plain afternoon `Now` one hour off for the WHOLE day, so
 /// every stamp written by the indexer and every `Z` log line was +1 h (lane 140-cli DST;
-/// pinned by tests\autotest\run_index_utc_stamps.ps1). Thread-safe.
+/// pinned by DLTester DLT.T4cs3.IndexUtcStamps). Thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas), DRagLint.Core.UsageLog.RecordUsage (DRagLint.Core.UsageLog.pas), DRagLint.Project.ContextFile.SaveProjectContext (DRagLint.Project.ContextFile.pas)</para>
 /// <para>Calls: GetSystemTime, System.SysUtils.SystemTimeToDateTime</para>
@@ -104,7 +104,7 @@ function NowUtc: TDateTime;
 /// <remarks>
 /// Replaces the RTL's Now for stamps: on a daylight-saving transition day (2026-11-01 here) the
 /// RTL's Now printed started HH:MM one hour ahead of the real clock for the whole day (1.41 DST-LOGSTAMP;
-/// pinned by tests\autotest\run_cli141_followups.ps1). Thread-safe.
+/// pinned by DLTester DLT.T4fs6.Cli141Followups). Thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.ConvertApply.DoConvertApply.PerformApplyWrites (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) (+1 more)</para>
 /// <para>Calls: GetSystemTime, System.SysUtils.Now, System.SysUtils.SystemTimeToDateTime, SystemTimeToTzSpecificLocalTime</para>

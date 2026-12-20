@@ -3,7 +3,7 @@ unit uC14Sealed;
 { 1.65 EXT165-GAPS fixture: the variant-part field fact (symbol_extras.variant_part / variant_tag /
   variant_path, read by rule C14 variant-record-punning in 1.66) on the record shapes the reader
   meets, and symbols.directives = 'sealed' on class declarations. Pinned by
-  tests\autotest\run_v165_GAPS_c14_sealed.ps1. }
+  DLTester DLT.T3s9.V165GapsC14Sealed. }
 
 interface
 

@@ -1,6 +1,6 @@
 unit uUuLib;
 
-{ Fixture for run_unit_usage_degrades.ps1 -- the LOCAL unit, whose export
+{ Fixture for DLTester DLT.T4ds5.UnitUsageDegrades -- the LOCAL unit, whose export
   surface IS in the fixture index. It is the control: the full breakdown must
   keep working exactly as before. }
 

@@ -1,6 +1,6 @@
 unit uVrec;
 
-{ 1.63 FOLD-VREC (F8): symbol_extras.variant_path. Pinned by tests\autotest\run_v163_VREC_variant_path.ps1.
+{ 1.63 FOLD-VREC (F8): symbol_extras.variant_path. Pinned by DLTester twin DLT.T3s2.VrecVariantPath.
   A path step is a variant branch ordinal (source order over the record scope, as variant_part) or the
   name of the field whose anonymous record type holds the field. }
 

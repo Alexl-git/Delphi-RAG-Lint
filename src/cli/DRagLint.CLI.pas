@@ -954,7 +954,7 @@ end;
 /// let the defaults key replace the file the user typed: `index App.dpr` indexed
 /// the config's project instead. An explicit --project already cleared
 /// ProjectFromConfig in ParseArgs, so it is never touched here. One note on
-/// stderr names the override. Guard: tests\autotest\run_dpk_project_target.ps1.</remarks>
+/// stderr names the override. Guard: DLTester DLT.T2e1.DpkProjectTarget.</remarks>
 procedure ApplyPositionalProjectPrecedence(var AArgs: TArgs);
 begin
   if not AArgs.ProjectFromConfig then Exit;
@@ -991,13 +991,13 @@ const
   /// index, so rules that need library types report nothing").</summary>
   /// <remarks>GH #31 (1.66): the warning is about LINT RULES. A verb that runs none (query, wiring, context, ...)
   /// answers the same with or without the manifest, so it no longer prints it. Kept: the verbs that run rules or
-  /// whose answer IS the manifest. Pinned by tests\autotest\run_v166_GH31.ps1 and run_no_manifest_warning.ps1.</remarks>
+  /// whose answer IS the manifest. Pinned by DLTester DLT.T170l.V166Gh31 and DLTester DLT.T4cs3.NoManifestWarning.</remarks>
   NO_MANIFEST_NOTE_VERBS: array[0..13] of string = ('lint', 'lint-all', 'lint-project', 'lint-tree', 'index', 'check-unit',
     'check-ast', 'check-init', 'refresh-findings', 'warm-rule-cache', 'serve', 'lsp', 'resolve-dbs', 'manifest');
 
 /// <summary>Prints the own help of a menu verb (menu-tree --help / menu-drift --help): the `help` line of its surface in features\entries\menu-tree.json, not the global banner.</summary>
 /// <param name="AVerb">menu-tree or menu-drift.</param>
-/// <remarks>The text is generated from the registry entry (WriteVerbHelp); tests\autotest\run_menu_verb_help.ps1 fails on drift and on a hard-coded copy.</remarks>
+/// <remarks>The text is generated from the registry entry (WriteVerbHelp); DLTester DLT.T4bs2.MenuVerbHelp fails on drift and on a hard-coded copy.</remarks>
 procedure PrintMenuVerbHelp(const AVerb: string);
 begin
   { X-26: the text is GENERATED (WriteVerbHelp in DRagLint.CLI.HelpText, featuregen from the entry's help lines); nothing is hard-coded here. }
@@ -1180,7 +1180,7 @@ begin
         follow this automatically: the first --db is primary, every later one is
         an extra. A single --db is unaffected in every verb.
 
-        Guard: tests\autotest\run_doc_drift_extra_stores.ps1. }
+        Guard: DLTester DLT.D2b2.DocDriftExtraStores. }
       if Result.DbFromConfig then
       begin
         { the command line replaces a .drag-lint.json "db"; it does not add to it }
@@ -1850,7 +1850,7 @@ begin
     else if (A = '--datamodule') and (i < ParamCount) then Inc(i)
     else if (A = '--unit-file') and (i < ParamCount) then Inc(i)
     { repo gen-param-array: DRagLint.CLI.RepoParamArray reads these values from ParamStr. One branch per flag: they are
-      four different options, and an OR-group reads as an alias group to run_flag_verb_map.ps1 (features\flag-aliases.json). }
+      four different options, and an OR-group reads as an alias group to DLTester DLT.T4gs3.RunFlagVerbMap (features\flag-aliases.json). }
     else if (A = '--dfm') and (i < ParamCount) then Inc(i)
     { 1.53.0 LSP1-VERB: verify-index's own flags; DRagLint.CLI.VerifyIndex reads their values from ParamStr }
     else if (A = '--sample') and (i < ParamCount) then Inc(i)
@@ -2257,7 +2257,7 @@ end;
   SINCE 2026-08-25 (owner ruling, ParseArgs) the FIRST --db is the primary for
   BOTH verbs, so AArgs.DbPath and ResolveConsumerDbs[0] name the same store for
   an explicit --db list and the contradiction is gone. The fixture that pins it
-  is tests\autotest\run_doc_drift_extra_stores.ps1.
+  is DLTester DLT.D2b2.DocDriftExtraStores.
 
   The exclusion stays a PARAMETER regardless: with NO --db, ResolveConsumerDbs
   supplies the manifest set and may spell the primary differently from anything
@@ -2847,7 +2847,7 @@ end;
   the RTL's System.IOUtils.pas, where `lint` reports 0). The server is not bound
   to one .dproj, so the profile is the platform built-ins unless --project names
   one; then the per-file resolver (C10). Guards: run_lsp_preprocess_guard.ps1,
-  run_lsp_proxy_preprocess_guard.ps1. }
+  DLTester DLT.T4fs4.LspProxyPreprocessGuard. }
 procedure ConfigureLspLint(const AArgs: TArgs; const ADbPaths: TArray<string>);
 begin
   TAstParseCache.SetPreprocess(not AArgs.NoPreprocess,
@@ -2857,7 +2857,7 @@ begin
     naming a const of a USED unit (project unit through the DBs' files, library
     unit from the library DB) must evaluate here too, else the name reads as
     unknown = False and the inactive branch's parser-error is published.
-    Guard: run_lsp_if_sourceconst_guard.ps1. }
+    Guard: DLTester DLT.T4fs3.LspIfSourceconstGuard. }
   if not AArgs.NoPreprocess then
     InstallPPUnitSource(ResolveIndexProfile(AArgs.ProjectPath, AArgs.CheckPlatform, ''), ADbPaths, [LintLibraryDb(AArgs)]);
 end;
@@ -3399,7 +3399,7 @@ begin
     { 148 IX (wave-147 B5: one LOW MEMORY line, then 2 h 43 m of silence): an exception here --
       EOutOfMemory in Format / Writeln -- used to end the thread silently (TThread keeps it in
       FatalException), so "no beat" could mean "dead beat". Catch, say so, keep beating.
-      Guard: tests\autotest\run_stage_beat_survives_guard.ps1. }
+      Guard: DLTester DLT.T4as3.StageBeatSurvivesGuard. }
     try
       if RaiseOnce then
       begin
@@ -3563,14 +3563,14 @@ end;
 /// readers keep the previous complete edges until one COMMIT, and a pass that raises rolls the clear
 /// back too. NOT by wrapping the pass in the store's batch: that made its transaction a SAVEPOINT and
 /// every row write quadratic (see ISymbolStore.ResolveCallTargets). Guards
-/// tests\autotest\run_index_halfread_guard.ps1 (HR1/HR2), run_calls_pass_no_savepoint_guard.ps1.
+/// DLTester DLT.T2f1.IndexHalfreadGuard (HR1/HR2), DLTester DLT.T2a3.CallsPassNoSavepoint.
 /// <para>1.69 L-CTRLPIPE: a maintenance stand-down taken inside the pass (EStandDownTaken, after the pass's
 /// rollback) ends the run here through BatchStandDownExit -- exit CONTROL_EXIT_STOOD_DOWN, previous edges
 /// kept, resolver stamp cleared. Test: DLTester area v169cli168a T2.</para></remarks>
 procedure ResolveCallsClearingFirst(const AStore: ISymbolStore; AClearFirst: Boolean;
   const ALibs: TArray<ISymbolStore>);
 begin
-  { Test seam (run_index_kill_resolve_guard.ps1): holds every run here, so a real kill lands before the pass commits. }
+  { Test seam (DLTester DLT.T4cs2.IndexKillResolveGuard): holds every run here, so a real kill lands before the pass commits. }
   var StartDelayMs: Integer:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_TEST_CALLS_START_DELAY_MS'), 0);
   if StartDelayMs > 0 then TThread.Sleep(StartDelayMs);
   try
@@ -3599,7 +3599,7 @@ end;
 /// lists drifted: the reconcile heal had no facts-inherited, so a healed unit
 /// lost every inherited field from reads_fields / writes_fields and kept that
 /// loss through later incremental runs (its files row was fresh). Pinned by
-/// tests\autotest\run_index_stage_list_facts_inherited.ps1.
+/// DLTester DLT.T4e5.IndexStageListFactsInherited.
 /// facts-inherited needs RESOLVED ancestry (v23, spec F2), and a run that
 /// parsed nothing makes it a no-op (F7).</remarks>
 procedure RunLinkStages(const AIndent: string; const AStore: ISymbolStore; const AIndexer: IIndexer);
@@ -4867,7 +4867,7 @@ begin
       "Records none" must CLEAR, not merely skip (TH-3, 2026-09-28): a DB stamped
       while its section had one root kept that project's name after the section
       grew a second, so every fact written through it claimed a project the
-      section no longer is. Pinned by run_index_all_project_tag_stamp.ps1. }
+      section no longer is. Pinned by DLTester DLT.T4cs2.IndexAllProjectTagStamp. }
     if (AItem.Mode = smClosure) and (Length(AItem.Roots) = 1) then
       Store.SetMetaValue(PROJECT_TAG_KEY, SanitizeProjectTag(TPath.GetFileNameWithoutExtension(AItem.Roots[0])))
     else
@@ -5178,10 +5178,10 @@ end;
 /// stamp and "calls -- skipped": those edges stayed lost until the file next changed. An absent
 /// stamp is stale, so that run now re-derives every edge. A run that writes no file never fires
 /// this. Installed with or without a batch channel. Guard:
-/// tests\autotest\run_index_kill_resolve_guard.ps1.</para></remarks>
+/// DLTester DLT.T4cs2.IndexKillResolveGuard.</para></remarks>
 procedure InstallIndexStandDownGate;
 begin
-  { Test seam (run_control_channel_guard.ps1): slows each file so a stand-down can land mid-walk. }
+  { Test seam (DLTester DLT.T4fs6.ControlChannelGuard): slows each file so a stand-down can land mid-walk. }
   var FileDelayMs: Integer:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_TEST_INDEX_FILE_DELAY_MS'), 0);
   GFileTxGate:= procedure(AStore: TObject)
     begin
@@ -5263,7 +5263,7 @@ var
     and only --rebuild clears rows), and a warning about a defect that no longer
     exists is worse than none. What must NOT come back is a note on a run where
     the mode was merely DEFAULTED: a warning on every run is a warning nobody
-    reads. run_index_rebuild_recompile.ps1 group 7 pins both halves. }
+    reads. DLTester DLT.T4fs2.IndexRebuildRecompile group 7 pins both halves. }
 
 begin
   EngineDir:= ExtractFilePath(ParamStr(0));
@@ -5570,7 +5570,7 @@ begin
     file reports 0 errors and progress is continuous. Measured 2026-09-03 on
     3 sections x 250 units -- `--jobs 3` reached 1 concurrent process without
     --config and 4 with it. See
-    tests\autotest\run_index_all_jobs_spawns_workers.ps1, which now pins the
+    DLTester DLT.T3s6.IndexAllJobsSpawnsWorkers, which now pins the
     process count itself rather than the absence of the note. }
 
   // Spawn one child process per plan item, throttled to EffJobs concurrent.
@@ -6158,7 +6158,7 @@ end;
   integer, because Migrate would write it down too. No flag overrides this --
   not --rebuild, not --force-reparse: both would still produce a downgraded
   database. The way back is the engine that built the index, or a delete.
-  Pinned by tests\autotest\run_index_never_downgrades.ps1.
+  Pinned by DLTester DLT.T4fs8.IndexNeverDowngrades.
 
   THREE AXES since 2026-09-23: extractor, RESOLVER (resolver_fingerprint's r=
   limb vs DRAGLINT_RESOLVER_VERSION -- see the check below), and schema. }
@@ -6189,7 +6189,7 @@ begin
     form of it. Same semantics as the extractor check above: older refuses,
     equal or newer proceeds, an absent stamp is stale (never newer), compared
     semantically, and no flag -- --resolve-only included -- overrides it.
-    Pinned by tests\autotest\run_index_never_downgrades_resolver.ps1. }
+    Pinned by DLTester DLT.T4fs8.IndexNeverDowngradesResolver. }
   DbVer:= ResolverVersionOfFingerprint(AStore.GetMetaValue(RESOLVER_FP_KEY));
   if (DbVer <> '') and (CompareDottedVersions(DRAGLINT_RESOLVER_VERSION, DbVer) < 0) then
   begin
@@ -6411,7 +6411,7 @@ end;
         plain run re-parses just those files (resume keeps the good parses).
 
   The resolver stamp is written on every path because the pass really completed.
-  Pinned by tests\autotest\run_resolve_only_stale_stamp_guard.ps1.
+  Pinned by DLTester DLT.T4as3.ResolveOnlyStaleStampGuard.
 
   1.53.1: a ONE-FILE run into a database that already holds an index is the same case -- it walked one
   file, so it may not claim the others (AWhat names the run in the note). See TOneFilePlan. }
@@ -6674,7 +6674,7 @@ end;
 /// reached through `uses`; folder location counts for platform libraries only. So `index --project` no longer
 /// DROPS these paths (E-UNWITH-EXCLUDE did): DoIndex keeps them and names them in a note. Both sides are
 /// normalised (`/` -> `\`, a relative root expanded against the current directory), as 152b R16 required.
-/// Pinned by run_index_exclude_under_slash_forms.ps1 and run_v151_EXCL_closure_links.ps1.</remarks>
+/// Pinned by DLTester DLT.T2f1.IndexExcludeUnderSlashForms and DLTester DLT.T4as4.V151ExclClosureLinks.</remarks>
 function PathsUnderExcludeRoots(const APaths, ARoots: TArray<string>): TArray<string>;
 begin
   Result:= [];
@@ -6840,7 +6840,7 @@ begin
   var CwdManifest: TIndexManifest:= TManifestIO.Load(ExtractFilePath(ParamStr(0)), GetCurrentDir);
   if ManifestWriteRefused('index', CwdManifest) then Exit(2);
   { A CWD "db" KEY MAY NOT REDIRECT A WRITE THAT IS NOT UNDER IT (INBOX 2026-09-29 4b-1;
-    guard run_index_cwd_config_db_anchor.ps1). The .drag-lint.json found by walking up
+    guard DLTester DLT.T2f1.IndexCwdConfigDbAnchor). The .drag-lint.json found by walking up
     from the CWD can belong to a different tree; honouring its "db" for a target outside
     that tree overwrote another project's index. Ignored with a warning; --db still wins. }
   var IdxArgs: TArgs:= AArgs;
@@ -7907,7 +7907,7 @@ begin
       back and keeps its OLD rows. It used to be one stdout line among the
       progress and an exit 0; now the Done line counts it and the run exits 1
       (the --all "something failed, the run carried on" code; 2 stays "refused,
-      nothing done"). Guarded by tests\autotest\run_index_file_failure_exit.ps1. }
+      nothing done"). Guarded by DLTester DLT.T2f1.IndexFileFailureExit. }
     var TickFailed: Integer:= Indexer.FailedFiles - FailedBeforeTick;
     { GH #26: size skips are counted on the Done line (not a failure: the exit code is unchanged). }
     var SizeNote: string:= if Length(TickOversize) > 0 then
@@ -8214,7 +8214,7 @@ end; // procedure
 /// <param name="pKnown">False when no symbol of the index(es) matches pName (GH #30, 1.66): the answer is then
 /// "no symbol", not "nobody calls it", and the usages --rw hint, which cannot help a name that does not exist,
 /// is left out.</param>
-/// <remarks>Pure; stderr only, so JSON documents on stdout are untouched. Pinned by run_qcli_142_guard.ps1 and
+/// <remarks>Pure; stderr only, so JSON documents on stdout are untouched. Pinned by DLTester DLT.T4bs2.Qcli142Guard and
 /// run_v166_GH30.ps1.</remarks>
 function ZeroCallersHint(const pName: string; pResolved, pKnown: Boolean): string;
 const
@@ -9982,7 +9982,7 @@ end; // function
 /// <returns>0 when at least one site is kept; 1 when none is (JSON `[]`); 2 when a stale database refuses
 /// the run.</returns>
 /// <remarks>Resolved sites (call_edges) and library-bound sites (refs.external_target, confidence
-/// 'external'); see DRagLint.Query.Callers.ReceiverTypedCallersForName. Pinned by run_v165_ORMQ.ps1.</remarks>
+/// 'external'); see DRagLint.Query.Callers.ReceiverTypedCallersForName. Pinned by DLTester DLT.T3s10.V165Ormq.</remarks>
 function DoFindCallersByReceiverType(const AArgs: TArgs; const APaths: TArray<string>): Integer;
 begin
   var RtTally: TReceiverCallerTally:= Default(TReceiverCallerTally);
@@ -10043,7 +10043,7 @@ end; // function
 /// database refuses the run.</returns>
 /// <remarks>Region spans are read from the files ON DISK (DRagLint.Query.Regions), symbol lines from the
 /// index; a file newer than its index row gets a warning on stderr. A symbol inside nested regions counts
-/// in each of them, so the total can exceed the distinct symbols. Pinned by run_v165_ORMQ.ps1.</remarks>
+/// in each of them, so the total can exceed the distinct symbols. Pinned by DLTester DLT.T3s10.V165Ormq.</remarks>
 function DoQueryRegions(const AArgs: TArgs; const APaths: TArray<string>): Integer;
 begin
   var Regions: Integer:= 0;
@@ -10151,7 +10151,7 @@ end; // function
 /// <returns>pArgs unchanged, except for find-callers with --qname and no --name: Name takes the qname and
 /// Resolved is set, because only the resolved form binds a qualified name (the plain form matches bare names).</returns>
 /// <remarks>GH #29 (1.66): find-callees, callgraph and impact took --qname; find-callers refused it with
-/// "requires --name". Pinned by tests\autotest\run_v166_GH29.ps1.</remarks>
+/// "requires --name". Pinned by DLTester DLT.T4as5.V166Gh29.</remarks>
 function FindCallersQNameAsName(const pArgs: TArgs): TArgs;
 begin
   Result:= pArgs;
@@ -10311,7 +10311,7 @@ begin
         and a JSON key order of
         caller_qname,file,confidence,target_qname[,line][,caller_line][,mode][,path],resolution
         with caller_line OMITTED when the enclosing symbol is unknown.
-        Pinned by run_query_callers_shared_guard.ps1. }
+        Pinned by DLTester DLT.T4fs5.QueryCallersSharedGuard. }
       var TotalCallers:= 0;
       var CallerFiles: TArray<string>:= nil;
       var ResDfm: TArray<TDfmBinding>:= nil; { v167 DATAMOD-2 }
@@ -10362,7 +10362,7 @@ begin
                 if Row.ViaEdge = 'ambiguous' then JObj.AddPair('via_edge', Row.ViaEdge);
               end;
               { XERJ item 3 (owner ruling 2026-10-28): `resolution` is the LAST key; the
-                pinned key order of run_query_callers_shared_guard.ps1 gained it on purpose. }
+                pinned key order of DLTester DLT.T4fs5.QueryCallersSharedGuard gained it on purpose. }
               { Q-RESOLVED-PATH (owner ruling D1, 2026-11-03): path is the FULL path of the caller's file, so a
                 consumer can open it (file stays the bare name the diffs key on). It sits BEFORE
                 resolution, which stays the LAST key. Omitted when the row has no full path. }
@@ -12247,7 +12247,7 @@ end; // function
   dl:shared lists and none lacked the evidence; it is then unused only if NO DB
   produced its finding, and a peer's review-marker-stale for it is reported here.
   A run started as a peer (MARKER_ACCOUNT_ENV set) writes that evidence on its way out.
-  Pinned by run_marker_shared_union.ps1.
+  Pinned by DLTester DLT.T3s8.MarkerSharedUnion.
 
   A marker on a line the preprocessor blanked is not reported unused either: no
   rule saw that line, so the run has no evidence about it (YADF FP #6). Pinned by
@@ -12255,7 +12255,7 @@ end; // function
 
   ARulesDir is the --rules-dir value ('' = rules beside the exe): the rule ids a dl:ok may name are read from the
   same catalogue the linter runs, so review-marker-malformed never calls a loaded external rule "not a rule id".
-  Pinned by run_marker_rules_dir.ps1. }
+  Pinned by the DLTester twin DLT.T4cs3.MarkerRulesDir. }
 function ApplyLineMarkers(const AFindings: TArray<TLintFinding>;
   const AScannedFiles: TArray<string> = nil;
   AReviewMaxAgeDays: Integer = REVIEW_STAMP_DEFAULT_MAX_AGE_DAYS;
@@ -12312,7 +12312,7 @@ var
     marker that was doing its job: the two rules gave contradictory
     instructions and exactly one could be obeyed. Measured both ways in
     docs\INBOX-lint-two-rule-false-positives-on-new-code.md; confirmed at the
-    code level in session 98; pinned by run_marker_unused_project_scope.ps1,
+    code level in session 98; pinned by DLTester DLT.T4cs3.MarkerUnusedProjectScope,
     whose fixture carries a project-scope AND a file-scope marker in ONE file
     so that a fix normalising only one side cannot pass.
 
@@ -12804,7 +12804,7 @@ begin
                   2026-09-03, and it is the form people write by hand -- DataCopy
                   used it on all 11 of its sites. The list is pinned against the
                   parser's real capability by
-                  tests\autotest\run_marker_malformed_advises_every_form.ps1:
+                  DLTester DLT.T4cs3.MarkerMalformedAdvisesEveryForm:
                   every form named here is exercised there, and an accepted form
                   missing from here FAILS that suite. }
                 Format('dl:ok names "%s", which is not a rule id -- this marker suppresses NOTHING.%s '
@@ -14562,7 +14562,7 @@ begin
     A review-marker-* finding ABOUT the requested rule stays: every one of them
     names its marker's rule as `"<id>"` (ApplyLineMarkers' messages), and a
     stale dl:ok for the rule being asked about is part of that rule's answer --
-    run_marker_metric_scope.ps1 check 6 prints its remedy from exactly that line. }
+    DLTester DLT.T4cs3.MarkerMetricScope check 6 prints its remedy from exactly that line. }
   { 1.38 two-way modernize: ONE stderr line when the run targets an older compiler. }
   if GRunTargetGate.Active then
     Writeln(ErrOutput, Format('target-compiler: %d (%s) -- %d modernize rule(s) gated, %d compat rule(s) on',
@@ -15030,7 +15030,7 @@ begin
     { lane IATOM: ALL-OR-NOTHING per fix. A fix one of whose edits no longer
       matches the file (stale index, a file changed since it was read) is
       withdrawn WHOLE before anything is written -- never its insert without
-      its removal (E2004). tests\autotest\run_uses_movable_to_implementation.ps1 (uJ). }
+      its removal (E2004). DLTester DLT.T4bs4.UsesMovableToImplementation (uJ). }
     var DeclinedOwners: TArray<string>;
     Edits:= TTextEditApplier.WithdrawBrokenFixes(Edits, DeclinedOwners);
     var DeclineSuffix: string:= '';
@@ -15380,7 +15380,7 @@ begin
     try
       { 1.52 DISRULE H2: disabled_by = 'project' or 'unit:<u1,u2>' from the config's rule_overrides }
       { Only the config's LOCATION matters to rule_overrides; --profile / --disable / --enable / --stand-in-for change the
-        enabled set, which this listing does not show, so they are not passed (run_flag_verb_map.ps1 would credit them to rules). }
+        enabled set, which this listing does not show, so they are not passed (DLTester DLT.T4gs3.RunFlagVerbMap would credit them to rules). }
       var RArgs: TArgs:= Default(TArgs);
       RArgs.ConfigPath:= AArgs.ConfigPath;
       RArgs.ProjectPath:= AArgs.ProjectPath;
@@ -15478,7 +15478,7 @@ const
     A checker whose list is SHORT of an id it emits makes `--rule <that id>`
     silently answer 0 -- exactly how D2 hid with-hides-outer-symbol -- so these
     lists are pinned against the emit sites by
-    tests\autotest\run_lint_rule_narrows_checkers.ps1. Add the id here in the
+    DLTester DLT.T4ds3.LintRuleNarrowsCheckers. Add the id here in the
     same change that adds its emit site. }
   LINT_GATE_TYPE_AWARE: array[0..11] of string = (
     'exhaustive-enum-case', 'float-equality-comparison', 'string-equality-comparison',
@@ -15507,7 +15507,7 @@ const
     index it never evaluates them unless --rule names one: a dl:ok for one of them
     cannot be judged unused there (LintUnjudgedMarkerRules). Pinned against the
     OptedIn('<id>') calls in DRagLint.Lint.ProjectRules.pas by
-    tests\autotest\run_marker_unused_optin_gated_rules.ps1. }
+    DLTester DLT.T4cs3.MarkerUnusedOptinGatedRules. }
   PROJECT_RULES_OPTIN_GATED: array[0..37] of string = (
     'global-only-uses-edge', 'uses-global-census', 'dfm-property-not-declared',
     'dependent-project-not-recompiled', 'discarded-effect-free-result', 'cycle-participant-unit',
@@ -15522,7 +15522,7 @@ const
     is answered exactly for one file -- its own call sites, narrowed by AOnlyFileId
     -- so the IDE gutter and lint-all agree. Every other PROJECT_RULES_OPTIN_GATED
     id ships OFF and runs on this verb when --rule names it or the config / --enable turns it on (1.61).
-    tests\autotest\run_lint_file_discarded_effect_free.ps1. }
+    DLTester DLT.T4ds2.LintFileDiscardedEffectFree. }
   LINT_FILE_OPTIN_ON: array[0..6] of string = ('discarded-effect-free-result', 'is-always-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted', 'argument-narrows', 'redundant-cast');
   { The store rules of lane B-EFFECT and 1.42 (DRagLint.Lint.EffectRules). Only side-effect-in-short-circuit ships OFF (1.43, owner Q3); the loops below pass that per id. }
   LANE_BEFFECT_RULES: array[0..3] of string = (
@@ -15536,7 +15536,7 @@ const
     written inline in DoLint, and two were already SHORT: TNamingChecker emits
     local-field-prefix and TDeadCodeChecker emits doc-orphan-block, so
     `lint <file> --rule <either>` answered 0. Pinned against the checkers'
-    sources by run_lint_rule_narrows_checkers.ps1, like the lists above. }
+    sources by DLTester DLT.T4ds3.LintRuleNarrowsCheckers, like the lists above. }
   LINT_GATE_WITH_HIDING: array[0..1] of string = ('with-hides-outer-symbol', 'enum-read-inside-with');
   LINT_GATE_ROUTINE_METRICS: array[0..3] of string = (
     'too-many-parameters', 'too-many-locals', 'method-too-long', 'deep-nesting');
@@ -15771,7 +15771,7 @@ end;
 /// computes something that is dropped later, which is what both verbs did before.
 /// The ONE consumer ahead of that filter is ApplyLineMarkers, which is why a
 /// marked rule is always kept. Pinned by
-/// tests\autotest\run_lint_file_class_metrics_parity.ps1 (checks P* and M*).
+/// DLTester DLT.T4ds2.LintFileClassMetricsParity (checks P* and M*).
 /// </remarks>
 function RuleKeptByRun(const AArgs: TArgs; const ACfg: TLintConfig;
   const AMarked: TArray<string>): TFunc<string, Boolean>;
@@ -17390,7 +17390,7 @@ begin
       as live edit-time diagnostics. }
     { .dpr joins .pas/.inc: lint-all scans a .dpr with these same AST checks (fixed 2026-08-16),
       so the per-file verb must too or the editor's gutter hides them (1.20.6 T3;
-      tests\autotest\run_lint_dpr_parity.ps1). .dpk stays out: lint-all does not scan it. }
+      DLTester DLT.T4ds2.LintDprParity). .dpk stays out: lint-all does not scan it. }
     { A DIRECTORY IS THE UNION OF ITS FILES (lane DIRLINT, 2026-10-27).
       This block used to be gated on TFile.Exists(EffPath), so `lint <dir>` ran
       the .scm pass above and NONE of the built-in checkers below: over
@@ -17404,7 +17404,7 @@ begin
       string-equality drop, DropNonStringConcat, the buffer reconcile) and its
       result is collected per file, so one file's store cannot filter another
       file's findings. A single file stays byte-identical: one target, no
-      bucketing. tests\autotest\run_lint_dir_union_parity.ps1. }
+      bucketing. DLTester DLT.T3s6.LintDirUnionParity. }
     var LintRoot      : string         := EffPath;
     var LintDirMode   : Boolean        := (not TFile.Exists(EffPath)) and TDirectory.Exists(EffPath);
     var PerFileTargets: TArray<string> := nil;
@@ -17465,7 +17465,7 @@ begin
         The hoist is the whole fix for that direction -- same resolution, same
         membership rule, merely computed before the first consumer instead of
         after three of them. docs\PLAN-SESSION-47.md T1;
-        tests\autotest\run_lint_stage1_store_parity.ps1. }
+        DLTester DLT.T4ds3.LintStage1StoreParity. }
       var FlowStore: ISymbolStore := nil;
       var FlowFid  : Int64        := 0;
       { MEMBERSHIP is the criterion, not existence and not position. Two traps
@@ -17757,7 +17757,7 @@ begin
         every RTL file the user opened. The user cannot edit the RTL, so its
         dataflow findings are noise; a project file's store is never named
         `library-`, so its flow run is unchanged.
-        tests\autotest\run_lsp_library_flow_timeout_guard.ps1. }
+        DLTester DLT.T4fs3.LspLibraryFlowTimeoutGuard. }
       if LintGateOpen(NarrowRule, GateKept, LINT_GATE_FLOW) and (not FlowIsLibrary) then
       begin
         TraceLintChecker('flow');
@@ -17900,7 +17900,7 @@ begin
           throw all but one answer away, 7.6 s of a 36.5 s run on ORM3
           BASICS.PAS for unused-unit-in-uses alone. Every finding that loop
           emits is stamped with its own file and its memos are caches, so this
-          file's answer is unchanged -- run_lint_file_scoped_loop_parity.ps1
+          file's answer is unchanged -- DLTester DLT.T4ds3.LintFileScopedLoopParity
           compares full tuples against lint-all for every fixture file.
 
           The whole-store collectors (circular-uses, repeated-type-switch,
@@ -21538,7 +21538,7 @@ end;
 /// gives the run's DEFINES (C10, owner D5), so a unit used only under an {$IFDEF}
 /// of the active config is in scope and one used only under an inactive config is
 /// not. A .dpr, or no project file, keeps the platform built-ins. Guard:
-/// run_lint_project_scope_active_config_guard.ps1.</remarks>
+/// DLTester DLT.T4e4.LintProjectScopeActiveConfigGuard.</remarks>
 function BuildProjectFileScope(const AArgs: TArgs): TDictionary<string, Boolean>;
 var
   Resolver    : TClosureResolver                          ;
@@ -22435,7 +22435,7 @@ const
     LINTALL_TAIL_PHASES must equal the number of LintPhase() calls after the
     scan loop -- it is the divisor, so if a phase is added or removed and this
     is not updated the bar simply stops short of 99 or saturates early. It
-    cannot silently skew: run_lintall_progress_phases.ps1 asserts the sequence
+    cannot silently skew: DLTester DLT.T4as1.LintallProgressPhases asserts the sequence
     is monotonic and that 100 appears only last. }
   LINTALL_SCAN_PCT    = 90;
   LINTALL_TAIL_PHASES = 14;
@@ -22633,7 +22633,7 @@ end; // function
 /// <returns>The file count; 0 on a fresh index, without running the query.</returns>
 /// <remarks>A touched file whose edges survive is not counted: the claim would be false.
 /// A call already bound to the library (refs.external_target) never has an edge row here,
-/// so it does not make a file count. Pinned by tests\autotest\run_lint_stale_note.ps1.</remarks>
+/// so it does not make a file count. Pinned by DLTester DLT.T4ds3.LintStaleNote.</remarks>
 function CountStaleFilesWithoutCallEdges(const AStore: ISymbolStore; const ADbPath: string): Integer;
 const
   EDGELESS_FILES_SQL =
@@ -22954,7 +22954,7 @@ begin
     several times too large with no hint. The project_tag says the DB IS a
     project index, so one NOTE names the skipped scoping and the remedy. A
     folder-scan DB carries no tag and has no project to scope to: silent.
-    Guard: tests\autotest\run_lintall_unanchored_note.ps1. }
+    Guard: DLTester DLT.T4fs8.LintallUnanchoredNote. }
   if (not Own.Active) and (AArgs.ProjectPath = '') then
   begin
     var UnscopedTag: string:= Trim(Store.GetMetaValue(PROJECT_TAG_KEY));
@@ -23102,7 +23102,7 @@ begin
   try
     for FileIdx:= 0 to Length(FilePaths) - 1 do
     begin
-      if LintDelayMs > 0 then Sleep(LintDelayMs); { test seam, see run_control_channel_guard.ps1 }
+      if LintDelayMs > 0 then Sleep(LintDelayMs); { test seam, see DLTester DLT.T4fs6.ControlChannelGuard }
       if BatchStandDownTaken then
       begin
         LintStoodAt:= FileIdx;
@@ -23368,7 +23368,7 @@ begin
       this profile prints %9.4f because the sum-vs-slot ratio is a RATIO of two
       printed numbers, and at %8.2f both quantise to 0.01 s resolution. On a
       small corpus the whole slot is 0.01 s and every phase rounds to 0.00, so
-      the ratio reads 0 and run_flowchecker_profile_breakdown.ps1 fails an
+      the ratio reads 0 and DLTester DLT.T4bs1.FlowcheckerProfileBreakdown fails an
       assertion about a profiler that was working perfectly. Measured: 1 FAIL
       in 67 recorded battery results -- rare enough that it was written down as
       "a timing flake" for three sessions running and never diagnosed. It is
@@ -23794,11 +23794,11 @@ begin
 
     Deliberately NOT gated on --lint-third-party: that hatch opens ownRoots,
     while exclude_paths means "never touch these at all" -- the same ruling
-    --document-third-party already obeys (run_doc_honours_exclude_paths.ps1).
+    --document-third-party already obeys (DLTester DLT.D2b3.HonoursExcludePaths).
     Memoized per path for the reason the ownership filter below is: findings
     cluster heavily by file and each call costs a LowerCase + MatchesMask per
     configured glob. Pinned by
-    tests\autotest\run_lintall_project_rules_honour_exclude_paths.ps1. }
+    DLTester DLT.T4fs8.LintallExcludePaths. }
   Findings:= DropUsesFragmentParseErrors(Store, Findings);   { 152c lane INCR (M4) }
   Findings:= DropUnitExcludedFindings(Cfg, Findings);         { 1.52 D1 unit-scope rule_overrides }
   LintPhase(Format('exclude_paths filter (%d findings)', [Length(Findings)]));
@@ -23906,7 +23906,7 @@ begin
     workspaces, repo roots). 1.67 TAILS167-LINT T3: its replacement -- beside --project, else beside the DB --
     wrote into the SOURCE TREE (MEASURE-ON: C:\Projects\DB\ORM3\CLIENT\lint-report-20261204.txt; the DB of a
     project lives in its _D-RAG). A report goes where --output says, else to the temp folder; the summary line
-    names it. Guards: run_lintall_report_in_cwd_guard.ps1, run_output_encoding_written_files.ps1,
+    names it. Guards: DLTester DLT.T4fs8.LintallReportInCwdGuard, run_output_encoding_written_files.ps1,
     run_v167_TAILS167_LINT.ps1 (T3). }
   OutPath:= AArgs.Output;
   if OutPath = '' then
@@ -24067,7 +24067,7 @@ begin
           returns the same UTF-8 without the preamble, so a report that needs
           non-ASCII (a path can hold it) still round-trips, while the ordinary
           all-ASCII report is now byte-for-byte plain ASCII. Pinned by
-          tests\autotest\run_report_encoding.ps1. }
+          DLTester DLT.T4ds4.ReportEncoding. }
         { v170b REPORTDIR: the DEFAULT path is shared by every run on a same-named DB: write it via a per-run temp + move. }
         if AArgs.Output = '' then WriteSharedOutputFile(OutPath, OL.ToString) else WriteOutputFile(OutPath, OL.ToString);
       finally
@@ -28108,7 +28108,7 @@ end;
 /// doc-vs-code diff, and prints one line per finding. With --json each line is a
 /// compact object {kind, detail, fixable, line}; without --json it is a readable
 /// 'kind[FIXABLE] detail (line N)' line. The verb exists to exercise the engine
-/// through the exe (tests/autodoc/run_doc_drift_engine.ps1); the missing-doc /
+/// through the exe (tests/autodoc/DLTester DLT.Doc1.DriftEngine); the missing-doc /
 /// doc-drift LINT rules + --fix are separate tasks that consume the same engine.</summary>
 /// <param name="AArgs">Parsed CLI args; QName is the symbol, DbPath the index,
 /// AsJson selects the JSON-per-line format.</param>
@@ -29538,7 +29538,7 @@ end;
 /// <remarks>A manifest may split the platform library across several sections (RTL in
 /// one, a vendor library in another); a reader that keeps only the first misses every
 /// type of the others, and a proof read on a partial library can call a name unique
-/// that is not (run_redundant_cast_multi_library.ps1). ResolveLibraryDb keeps the
+/// that is not (DLTester DLT.T4fs13.RedundantCastMultiLibrary). ResolveLibraryDb keeps the
 /// first for the single-store callers. Never raises.</remarks>
 function ResolveLibraryDbs(const AArgs: TArgs): TArray<string>;
 var
@@ -32110,7 +32110,7 @@ end; // function
   back only on a NORMAL return. A ParseArgs that raised (`lsp --db`, the
   incident reproduction) therefore left Args.Command empty, and the fatal
   breadcrumb read `cmd=` -- the command was lost exactly when it is needed.
-  tests\autotest\run_lsp_stdout_hygiene.ps1 pins `cmd=lsp`. Capturing a local
+  DLTester DLT.T4fs4.LspStdoutHygiene pins `cmd=lsp`. Capturing a local
   copy here keeps Run's Args an ordinary stack variable. }
 function MakeConsumerDbResolver(const pArgs: TArgs): DRagLint.LSP.Proxy.TLspDbResolver;
 var
@@ -32922,7 +32922,7 @@ begin
       { A CLOSED STDOUT PIPE STAYS A FATAL 3 (owner ruling 2026-10-30, PR #4 review).
         `lint x.pas | head` with findings would otherwise exit 0, and a pipefail/CI
         step would read a truncated run as a clean one. A reader that stops early
-        gets a nonzero exit by design. Pinned by run_closed_pipe_keeps_exit3.ps1. }
+        gets a nonzero exit by design. Pinned by DLTester DLT.T4as1.ClosedPipeKeepsExit3. }
       { ErrOutput, NOT stdout. For `lsp` and `serve` stdout IS the JSON-RPC
         transport -- both branches above say so in as many words -- so the bare
         Writeln that used to be here injected the ONE line explaining the death
@@ -32941,7 +32941,7 @@ begin
 
         stderr is the right channel for a fatal under EVERY command, not just
         those two, so this needs no is-stdout-a-protocol mode flag.
-        tests\autotest\run_lsp_stdout_hygiene.ps1 now fails the build if a bare
+        DLTester DLT.T4fs4.LspStdoutHygiene now fails the build if a bare
         Writeln reappears on either of these two paths -- the invariant lived
         only in a comment before, and was violated ~60 lines below the comment
         that stated it. }

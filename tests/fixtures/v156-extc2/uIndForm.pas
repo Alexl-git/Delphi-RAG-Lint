@@ -2,7 +2,7 @@ unit uIndForm;
 
 { 1.56 EXT-C2 fixture: event handlers bound in the .dfm, a library event bound in code, and a
   component class of the index whose event the .dfm binds (TIndPanel.OnPing). Pinned by
-  tests\autotest\run_v156_EXTC2_indirect.ps1 -- append only. }
+  DLTester DLT.T2j1.ExtB -- append only. }
 
 interface
 

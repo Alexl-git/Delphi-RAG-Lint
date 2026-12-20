@@ -1,7 +1,7 @@
 unit DLT.T4fs18.V156Glyph;
 
 /// <summary>Twin of run_v156_GLYPH.ps1: `--glyph-stitch` is a documented switch, not a hidden one. info --json advertises capabilities.glyph_stitch, --help describes the flag on convert-apply AND convert-validate (not only in the usage line), README.md and docs\AI-USAGE.md say the same, the registry entry convert-glyph-stitch and its wiki page exist, the description matcher rejects the usage-line-only text of 1.55, and run_convert_glyph_strip.ps1 (the behaviour control) has no [FAIL].</summary>
-/// <remarks>9 checks as the runner (G1..G9, 1:1). G9 SPAWNS the runner's own control script (pwsh running tests\autotest\run_convert_glyph_strip.ps1 -Exe &lt;engine&gt;), as the runner does; its subject lives under tests\, so no PWSH-ALLOW row (listed in h3-STATE.txt). The runner's -SkipBehaviour switch is the environment variable DLTESTER_V156_GLYPH_SKIP_BEHAVIOUR=1 (G9 then passes with a SKIP note). Category T4fs18.</remarks>
+/// <remarks>9 checks as the runner (G1..G9, 1:1). G9 runs the in-process twin DLT.T4ds1b.ConvertGlyphStrip (TDLT4ds1bConvertGlyphStripTest.RunInto) on the same engine instead of spawning the retired run_convert_glyph_strip.ps1: no red check and at least 20 recorded checks. The runner's -SkipBehaviour switch is the environment variable DLTESTER_V156_GLYPH_SKIP_BEHAVIOUR=1 (G9 then passes with a SKIP note). Category T4fs18.</remarks>
 
 interface
 
@@ -39,14 +39,14 @@ uses
   DLT.Paths,
   DLT.Process,
   DLT.T3s1.Common,
-  DLT.T4fs18.H3Common;
+  DLT.T4fs18.H3Common,
+  DLT.T4ds1b.ConvertGlyphStrip;
 
 const
   DescPattern = '--glyph-stitch\s*\(OFF by default[^)]*G\[I/N\]';
-  G9Id = 'G9 behaviour control: run_convert_glyph_strip.ps1 has no [FAIL]';
+  G9Id = 'G9 behaviour control: run_convert_glyph_strip.ps1 has no [FAIL]'  { id kept: AGREE/PARITY rows name it };
   SkipEnv = 'DLTESTER_V156_GLYPH_SKIP_BEHAVIOUR';
   StripPassFloor = 20;
-  StripTimeoutMs = 900000;  { 15 min: hard limit of the spawned control runner }
 
 function HasDescription(const pText: string): Boolean;
 begin
@@ -123,23 +123,18 @@ begin
 
     if not FSkipBehaviour then
     begin
-      // run_convert_glyph_strip.ps1 is the behaviour control: no [FAIL] line and at least 20 [PASS] lines.
-      var Strip: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', TDLPaths.Repo('tests\autotest\run_convert_glyph_strip.ps1'), '-Exe', Exe],
-        Fx.Work, StripTimeoutMs);
-      var Bad: string:= '';
-      var BadN: Integer:= 0;
-      var PassN: Integer:= 0;
-      for var L: string in TH3.Lines(Strip.Both) do
-      begin
-        if L.StartsWith('[FAIL]', True) then
-        begin
-          Inc(BadN);
-          Bad:= Bad + (if Bad = '' then '' else ' | ') + L;
-        end;
-        if L.StartsWith('[PASS]', True) then
-          Inc(PassN);
+      // behaviour control: the in-process twin of run_convert_glyph_strip.ps1 (DLT.T4ds1b.ConvertGlyphStrip) on the same engine;
+      // no red check and at least StripPassFloor recorded checks (the runner's "no [FAIL] and 20 [PASS]").
+      var Strip: TC4Rec:= TC4Rec.Create;
+      try
+        TDLT4ds1bConvertGlyphStripTest.RunInto(Strip);
+        var Bad: string;
+        var BadN: Integer:= Strip.Failures(Bad);
+        var PassN: Integer:= Strip.Count - BadN;
+        FRec.Add(G9Id, (BadN = 0) and (PassN >= StripPassFloor), 'failing: ' + Bad + '; passes=' + IntToStr(PassN));
+      finally
+        Strip.Free;
       end;
-      FRec.Add(G9Id, (BadN = 0) and (PassN >= StripPassFloor), 'failing: ' + Bad + '; passes=' + IntToStr(PassN));
     end;
   finally
     Fx.Free;

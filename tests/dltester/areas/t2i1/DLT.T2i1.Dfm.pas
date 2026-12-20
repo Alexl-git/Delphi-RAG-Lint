@@ -147,6 +147,14 @@ begin
     Result:= Result + ['off:' + R];
 end;
 
+// positive-control: dfm-duplicate-tab-order
+// positive-control: dfm-conflicting-accelerator
+// positive-control: dfm-conflicting-shortcut
+// positive-control: dfm-action-and-onclick
+// positive-control: db-component-on-form
+// positive-control: dfm-default-component-name
+// positive-control: dfm-hint-inactive
+
 initialization
   TC4Registry.Add('I1DfmCheck', DfmIds);
   TDUnitX.RegisterTestFixture(TDLT2i1DfmTest);

@@ -2,7 +2,7 @@ unit SharedUnit;
 
 { COND-DOC fixture: a COMMON unit compiled into ProjA (PROJ_X) and ProjB (no define). Both project
   indexes hold it (it is not under a library root), with different active code. Read by
-  run_cond_doc.ps1 only. }
+  DLTester DLT.T4fs1.CondDoc only. }
 
 interface
 

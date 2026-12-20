@@ -1,7 +1,8 @@
 unit DLT.T3s7.V152XconstFix;
 
 /// <summary>Twin of run_v152_XCONST_fix.ps1 (1.52 lane XCONST, ruling B4 part 2): the MANUAL "extract constant" fix, `lint --fix --fix-rule &lt;id&gt; --fix-line &lt;n&gt; [--col] [--name] [--apply]` on a literal flagged by magic-literal or, on demand, any literal through extract-constant: ONE named constant is declared and every occurrence of that literal token replaced, except in other const declarations and contexts of a different declared TYPE (left and listed on stderr). Cases a number + --name, b string + --col, c proposed name (preview writes nothing), d name clash REFUSED, e interface placement, f batch --fix withholds the manual fix, g catalog (rules --json).</summary>
-/// <remarks>PARTIAL: 33 of the runner's 36 checks (the runner as run with an rsvars path that does not exist, its no-compiler arm: --no-compile-gate). NOT twinned: a13, b5 and e4 ("written project builds"): they build the fixture project with msbuild/dcc64, a compiler. Every engine call is a SPAWNED engine (DLT.T3s1.Common TT3.Go, stdout and stderr merged as the runner's 2&gt;&amp;1 | Out-String); the fixture tests\fixtures\refactor\gatefix is copied per case into a scratch folder with GfUnit.pas replaced by the unit below (nothing under tests\fixtures is edited). Ids = the runner's Check names. Category t3s7.</remarks>
+/// <remarks>COMPLETE (1.71 PARTIALTWINS): all 36 of the runner's checks, ids = the runner's Check names. With RAD Studio the runner's real arm runs: --rsvars is the real rsvars.bat, a / b / e apply through --compile-gate (each such call holds one TT4eDcc gate slot) and a13 / b5 / e4 build the written project (TT4eDcc.MsBuild, Win64 Debug, BUILD_EXITCODE=0). Without rsvars.bat the runner's no-compiler arm runs (--no-compile-gate, a nonexistent --rsvars) and the three build tests pass as SKIP.
+/// Every engine call is a SPAWNED engine (DLT.T3s1.Common TT3.Go, stdout and stderr merged as the runner's 2&gt;&amp;1 | Out-String); the fixture tests\fixtures\refactor\gatefix is copied per case into a scratch folder with GfUnit.pas replaced by the unit below (nothing under tests\fixtures is edited). Category t3s7.</remarks>
 
 interface
 
@@ -38,7 +39,8 @@ uses
   System.RegularExpressions,
   System.Hash,
   DLT.Process,
-  DLT.T3s1.Common;
+  DLT.T3s1.Common,
+  DLT.T4e.Dcc;
 
 const
   UNIT_TEXT =
@@ -78,15 +80,25 @@ begin
   Result:= TT3.LineOfText(UNIT_TEXT.Replace(#10, #13#10), pMarker);
 end;
 
-/// <summary>The runner's Fix: `lint --in ... --fix-rule ... --fix-line ...` with the no-compiler extras; exit code and merged output.</summary>
+/// <summary>The runner's Fix: `lint --in ... --fix-rule ... --fix-line ...` with --rsvars (the real rsvars.bat when RAD Studio is installed, else the runner's path that does not exist); exit code and merged output. A call with --compile-gate compiles, so it holds one dcc gate slot.</summary>
 function Fix(pFx: TC4Fx; const pC: TCase; const pRule: string; pLine: Integer; const pExtra: array of string; out pOut: string): Integer;
 begin
-  var A: TArray<string>:= ['lint', '--in', pC.UnitPath, '--db', pC.Db, '--enable', pRule, '--fix', '--fix-rule', pRule, '--fix-line', IntToStr(pLine), '--no-backup', '--rsvars', pFx.P('nonexistent\rsvars.bat')];
+  var A: TArray<string>:= ['lint', '--in', pC.UnitPath, '--db', pC.Db, '--enable', pRule, '--fix', '--fix-rule', pRule, '--fix-line', IntToStr(pLine), '--no-backup', '--rsvars', (if TT4eDcc.Available then T4E_RSVARS else pFx.P('nonexistent\rsvars.bat'))];
+  var Compiles: Boolean:= False;
   for var X: string in pExtra do
+  begin
     A:= A + [X];
-  var R: TDLProcResult:= TT3.Go(pFx, A);
+    Compiles:= Compiles or (X = '--compile-gate');
+  end;
+  var R: TDLProcResult:= (if Compiles then TT4eDcc.GatedRun(TT3.Exe, A, pFx.Work) else TT3.Go(pFx, A));
   pOut:= R.Both;
   Result:= R.ExitCode;
+end;
+
+/// <summary>The runner's Build: msbuild of the case's GfDemo.dproj (Win64 Debug) under the dcc gate; true when it exits 0.</summary>
+function BuildOk(const pC: TCase): Boolean;
+begin
+  Result:= C4Rx(TT4eDcc.MsBuild(pC.Proj, 'Debug', 'Win64').Both, 'BUILD_EXITCODE=0');
 end;
 
 function FileHash(const pPath: string): string;
@@ -144,9 +156,11 @@ begin
     var LStr: Integer:= LineNo('xc-str');
     var LIface: Integer:= LineNo('xc-iface');
     var O: string;
-    // a: number literal, explicit name, applied (the runner's no-compiler arm: --no-compile-gate)
+    // with RAD Studio the runner applies through the compile gate and builds the written project; without it, --no-compile-gate and no build
+    var Gate: string:= (if TT4eDcc.Available then '--compile-gate' else '--no-compile-gate');
+    // a: number literal, explicit name, applied
     var A: TCase:= NewCase(Fx, 'a');
-    var Code: Integer:= Fix(Fx, A, 'magic-literal', LNum, ['--name', 'cMaxCount', '--apply', '--project', A.Proj, '--no-compile-gate'], O);
+    var Code: Integer:= Fix(Fx, A, 'magic-literal', LNum, ['--name', 'cMaxCount', '--apply', '--project', A.Proj, Gate], O);
     FRec.Add('a1 exit 0', Code = 0, 'exit ' + IntToStr(Code) + ' ' + O);
     FRec.Add('a2 one const declared', CountOf(A.UnitPath, 'cMaxCount = 5000;') = 1, TFile.ReadAllText(A.UnitPath));
     FRec.Add('a3 target line uses the const', LikePrefix(MarkLine(A.UnitPath, 'xc-num }'), 'Count:= cMaxCount;'), MarkLine(A.UnitPath, 'xc-num }'));
@@ -162,15 +176,19 @@ begin
     var Decl: Integer:= LastLineMatching(Ls, '^\s*cMaxCount = 5000;');
     FRec.Add('a11 placed in the implementation', (Impl >= 0) and (Decl > Impl), 'impl=' + IntToStr(Impl) + ' decl=' + IntToStr(Decl));
     FRec.Add('a12 no gate refusal', not TRegEx.IsMatch(O, 'REFUSED'), O);
+    if TT4eDcc.Available then
+      FRec.Add('a13 written project builds', BuildOk(A));
 
     // b: string literal through the on-demand rule extract-constant, caret column given
     var B: TCase:= NewCase(Fx, 'b');
     var Col: Integer:= Pos('''', UNIT_TEXT.Replace(#10, #13#10).Split([#13#10])[LStr - 1]);
-    Code:= Fix(Fx, B, 'extract-constant', LStr, ['--col', IntToStr(Col), '--name', 'sGreeting', '--apply', '--project', B.Proj, '--no-compile-gate'], O);
+    Code:= Fix(Fx, B, 'extract-constant', LStr, ['--col', IntToStr(Col), '--name', 'sGreeting', '--apply', '--project', B.Proj, Gate], O);
     FRec.Add('b1 exit 0', Code = 0, 'exit ' + IntToStr(Code) + ' ' + O);
     FRec.Add('b2 one const declared', CountOf(B.UnitPath, 'sGreeting = ''hello big world'';') = 1, TFile.ReadAllText(B.UnitPath));
     FRec.Add('b3 every occurrence replaced', CountOf(B.UnitPath, '''hello big world''') = 1, TFile.ReadAllText(B.UnitPath));
     FRec.Add('b4 3 replaced reported', C4Rx(O, '3 occurrence\(s\) replaced'), O);
+    if TT4eDcc.Available then
+      FRec.Add('b5 written project builds', BuildOk(B));
 
     // c: no --name -- the plan proposes a name and shows it; a preview writes nothing
     var Cc: TCase:= NewCase(Fx, 'c');
@@ -189,7 +207,7 @@ begin
 
     // e: an occurrence in the interface (default parameter) puts the const in the interface
     var E: TCase:= NewCase(Fx, 'e');
-    Code:= Fix(Fx, E, 'magic-literal', LIface, ['--name', 'cDefaultTake', '--apply', '--project', E.Proj, '--no-compile-gate'], O);
+    Code:= Fix(Fx, E, 'magic-literal', LIface, ['--name', 'cDefaultTake', '--apply', '--project', E.Proj, Gate], O);
     FRec.Add('e1 exit 0', Code = 0, 'exit ' + IntToStr(Code) + ' ' + O);
     Ls:= TFile.ReadAllLines(E.UnitPath);
     var Iface: Integer:= IndexOfLine(Ls, 'interface');
@@ -197,6 +215,8 @@ begin
     Decl:= LastLineMatching(Ls, '^\s*cDefaultTake = 4242;');
     FRec.Add('e2 placed in the interface', (Decl > Iface) and (Decl < Impl), 'iface=' + IntToStr(Iface) + ' decl=' + IntToStr(Decl) + ' impl=' + IntToStr(Impl));
     FRec.Add('e3 default parameter replaced', CountOf(E.UnitPath, 'A: Integer = cDefaultTake') = 1, TFile.ReadAllText(E.UnitPath));
+    if TT4eDcc.Available then
+      FRec.Add('e4 written project builds', BuildOk(E));
 
     // f: manual only -- a batch --fix (no --fix-rule) leaves the file alone and says why
     var F: TCase:= NewCase(Fx, 'f');
@@ -244,6 +264,8 @@ end;
 
 procedure TDLT3s7V152XconstFixTest.T1XconstCheck(const pId: string);
 begin
+  if pId.EndsWith('written project builds') and not TT4eDcc.Available then
+    Assert.Pass('SKIP: RAD Studio not installed (no ' + T4E_RSVARS + '); the runner skips the build there');
   FRec.AssertCheck(pId);
 end;
 
@@ -251,9 +273,9 @@ initialization
   //REGISTRY-BEGIN
   TC4Registry.Add('T1XconstCheck', [
     'a1 exit 0', 'a2 one const declared', 'a3 target line uses the const', 'a4 second occurrence replaced', 'a5 Double context left', 'a6 Word case label left',
-    'a7 const decl left', 'a8 N replaced reported', 'a9 Double occurrence listed', 'a10 Word occurrence listed', 'a11 placed in the implementation', 'a12 no gate refusal',
-    'b1 exit 0', 'b2 one const declared', 'b3 every occurrence replaced', 'b4 3 replaced reported', 'c1 proposal shown', 'c2 plan shows the const line', 'c3 preview wrote nothing',
-    'd1 clash REFUSED', 'd2 bytes identical', 'e1 exit 0', 'e2 placed in the interface', 'e3 default parameter replaced', 'f1 batch withholds the manual fix',
+    'a7 const decl left', 'a8 N replaced reported', 'a9 Double occurrence listed', 'a10 Word occurrence listed', 'a11 placed in the implementation', 'a12 no gate refusal', 'a13 written project builds',
+    'b1 exit 0', 'b2 one const declared', 'b3 every occurrence replaced', 'b4 3 replaced reported', 'b5 written project builds', 'c1 proposal shown', 'c2 plan shows the const line', 'c3 preview wrote nothing',
+    'd1 clash REFUSED', 'd2 bytes identical', 'e1 exit 0', 'e2 placed in the interface', 'e3 default parameter replaced', 'e4 written project builds', 'f1 batch withholds the manual fix',
     'f2 batch wrote no constant', 'g1 extract-constant declared', 'g2 extract-constant OFF by default', 'g3 extract-constant fixable + manual only',
     'g3 magic-literal fixable + manual only', 'g3 large-magic-number fixable + manual only', 'g3 case-magic-numbers fixable + manual only',
     'g4 control: unrelated rule not manual only']);

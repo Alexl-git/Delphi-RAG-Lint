@@ -304,7 +304,7 @@ begin
 
       The comment that stood here named the right risk and then mis-priced it.
       It said FileAge "must produce the SAME number the indexer wrote", and
-      asserted that run_index_freshness.ps1's F1 proved it. F1 cannot: it creates
+      asserted that DLTester DLT.T2f1.IndexFreshness's F1 proved it. F1 cannot: it creates
       its fixture files during the run, so every file it indexes carries an mtime
       in the CURRENT daylight-saving period -- the one period in which FileAge and
       TFile.GetLastWriteTime agree. The guard could only ever be fed the input
@@ -318,7 +318,7 @@ begin
       failure by returning False rather than raising, so a freshness check still
       cannot break the command it is advising -- and reads the FILETIME directly,
       which is already UTC and so has no DST period to get wrong.
-      run_index_freshness_dst.ps1 is the guard that CAN fail: its fixture is
+      DLTester DLT.T2f1.IndexFreshnessDst is the guard that CAN fail: its fixture is
       back-dated into the other period. The read now lives in StampState,
       shared with ChangedFilePaths so the two sweeps cannot drift apart; 1.70 LIBSPEED2:
       SweepStampStates answers ssSame from a folder listing (same FILETIME) and asks StampState for the rest. }

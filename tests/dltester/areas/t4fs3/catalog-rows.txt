@@ -6,7 +6,7 @@ run_lsp_execute_command_guard.ps1	DLT.T4fs3.LspExecuteCommandGuard	t4fs3	11 test
 run_lsp_feature_registry_guard.ps1	DLT.T4fs3.LspFeatureRegistryGuard	t4fs3	25 tests	
 run_lsp_fix_code_action_guard.ps1	DLT.T4fs3.LspFixCodeActionGuard	t4fs3	38 tests	
 run_lsp_folding_range_guard.ps1	DLT.T4fs3.LspFoldingRangeGuard	t4fs3	13 tests	
-run_lsp_full_rules_guard.ps1	DLT.T4fs3.LspFullRulesGuard	t4fs3	16 tests	
+run_lsp_full_rules_guard.ps1	DLT.T4fs3.LspFullRulesGuard	t4fs3	44 tests	
 run_lsp_hover_called_from_guard.ps1	DLT.T4fs3.LspHoverCalledFromGuard	t4fs3	12 tests	
 run_lsp_hover_directives_no_doc_guard.ps1	DLT.T4fs3.LspHoverDirectivesNoDocGuard	t4fs3	9 tests	
 run_lsp_hover_exceptions_guard.ps1	DLT.T4fs3.LspHoverExceptionsGuard	t4fs3	33 tests	

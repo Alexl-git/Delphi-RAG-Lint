@@ -2,7 +2,7 @@ program V154SqlTextTests;
 {$APPTYPE CONSOLE}
 { Pins DRagLint.V154.SqlText (1.54 S1) without an index: one SQL text, and the datasets of one unit with the .dfm beside
   it. The index side (other units' datasets and constants) is pinned by run_v154_SQL.ps1.
-  Runner: tests\autotest\run_v154_SQLTEXT.ps1. }
+  Runner: DLTester DLT.TwinTool.V154SqlText. }
 uses
   System.SysUtils,
   System.IOUtils,

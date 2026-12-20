@@ -1,1 +1,1 @@
-TDLT170cLintallScanSlotLabelsTest.T1SlotLabelCheck	engine replaced by a stub (hostname.exe: prints the host name, exits 0, no index / sql output)	red: no fixture DB (11 of 11 cases of the fixture red)
+TDLT170cLintallScanSlotLabelsTest.T1SlotLabelCheck	engine replaced by a stub (stub-engine.exe: prints the host name, exits 0, no index / sql output)	red: no fixture DB (11 of 11 cases of the fixture red)

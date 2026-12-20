@@ -135,7 +135,7 @@ not an oversight; the suggested shape if it ever matters is a
    `Result := A;` and `Result := Abs(A);` both work; only `Result := A + 1;` is
    dropped. Probable site: `Walk`'s `assignment` arm only inspects
    `ChildByField('rhs')` for a bare identifier. Any fix must keep
-   `run_bare_rhs_refs.ps1`'s over-capture guard.
+   `DLTester DLT.T2a2.BareRhsRefs`'s over-capture guard.
 4. **The 39 blank `<summary></summary>` in YADF.** They predate uniform marking
    (that tree had 49 managed blocks and zero markers), so the engine correctly
    treats them as hand-written and `--strip` cannot clear them -- it is

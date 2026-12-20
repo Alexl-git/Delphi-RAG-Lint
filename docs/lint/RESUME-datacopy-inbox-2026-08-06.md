@@ -73,7 +73,7 @@ their own -- only their references.
 
 **THE RECORDED PLAN WAS WRONG AND WAS NOT USED.** It said: skip bucket 2 when
 `Length(FindSymbolsByExactName(LastSeg)) > 1`. That would have broken
-`tests/callresolve/run_calledfrom_resolved.ps1`, which deliberately locks that `CallsUnknown` IS
+`tests/callresolve/DLTester DLT.CR.CalledFromResolved`, which deliberately locks that `CallsUnknown` IS
 listed with a ` ?` for `TAlpha.Run` -- and that fixture has exactly TWO symbols named `Run`. There
 is no threshold that separates "`Create`, 6 symbols, worthless" from "`Run`, 2 symbols, locked as
 required" except an arbitrary number. Counting was the wrong axis.
@@ -95,7 +95,7 @@ Measured on the reporter's corpus: `uZeissRoutines.TZEISSTransfer.Create` went f
 (naming `uFileUtils`, `DPPRoutines`, `uConfigurationService`) to **the 3 sites in
 `uMainZeissCopy`** -- the one unit that actually uses `uZeissRoutines`.
 
-Test: `tests/callresolve/run_calledfrom_uses_scope.ps1` (6 checks, both directions).
+Test: `tests/callresolve/DLTester DLT.CR.CalledfromUsesScope` (6 checks, both directions).
 
 **Residuals -- deliberate, do not "finish" without deciding:**
 

@@ -1,0 +1,10 @@
+SANITY: lint-all JSON parsed	static+runtime	1	
+D1: GetBare (accessor of undocumented property) not missing-doc	static+runtime	1	
+D1: SetBare (accessor of undocumented property) not missing-doc	static+runtime	1	
+D1+ CONTROL: the undocumented property Bare itself still missing-doc	static+runtime	1	
+D1+ CONTROL: GetOrphan (no property Orphan) still missing-doc	static+runtime	1	
+D1b: public GetHidden of a PROTECTED undocumented property still missing-doc (property never reported)	static+runtime	1	
+D3 SANITY: lint-all JSON parsed	static+runtime	1	
+D3: DFM-bound handleClick (public section) not method-pascalcase	static+runtime	1	
+D3 CONTROL: unbound notBound(Sender: TObject) still method-pascalcase	static+runtime	1	
+D2: method-pascalcase IDE handler fixture (negatives + setPAR1 control)	static+runtime	1	

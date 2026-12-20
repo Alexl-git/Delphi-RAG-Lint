@@ -146,7 +146,7 @@
   7-bit-ASCII / no-BOM rule for .pas and .dfm. This runner applies it to .ps1
   too. That is deliberate and broader than the letter of the rule -- a non-ASCII
   byte in a runner is a real hazard under a different console codepage, and
-  run_smoke.ps1 was carrying three UTF-8 em dashes when this was written.
+  DLTester DLT.T2h1.Smoke was carrying three UTF-8 em dashes when this was written.
   Recorded so a future reader can reverse it knowingly rather than meet it as an
   accident.
 

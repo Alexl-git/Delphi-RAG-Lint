@@ -1,6 +1,6 @@
 unit dispatchtest;
 
-// Fixture for run_doc_covered_by_dispatch.ps1 -- the TESTS.
+// Fixture for DLTester DLT.Doc1.CoveredByDispatch -- the TESTS.
 //
 // The unit name ends in 'test', so rule (a) of IsTestRoutine treats these
 // methods as tests without needing a DUnitX attribute or TTestCase ancestry.

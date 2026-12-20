@@ -1,6 +1,6 @@
 program VexApp;
 
-{ Fixture of tests\autotest\run_v161_SBOMVEX.ps1: the application. Never compiled. }
+{ Fixture of DLTester twin DLT.T3s1.Sbomvex: the application. Never compiled. }
 
 uses
   AppMain in 'AppMain.pas';

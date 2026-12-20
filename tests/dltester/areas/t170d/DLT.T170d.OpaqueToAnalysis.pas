@@ -138,6 +138,8 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: opaque-to-analysis
+
 initialization
   TC4Registry.Add('T1OpaqueCheck', ['library index exits 0', 'project index exits 0', 'positive: TWorker.HitOpaque fires',
     'positive: TWorker.HitAtThreshold fires (3 of 5)', 'finding sits on the implementation line', 'negative: every Quiet* routine silent',

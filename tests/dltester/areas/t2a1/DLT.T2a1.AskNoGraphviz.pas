@@ -3,7 +3,7 @@ unit DLT.T2a1.AskNoGraphviz;
 /// <summary>`ask who-writes` with DRAGLINT_DOT naming a missing Graphviz `dot.exe` exits 2, names DRAGLINT_DOT and the
 /// file on stderr, prints no answer and writes no bundle; with a real dot.exe it answers (positive control).</summary>
 /// <remarks>Twin of tests\autotest\run_ask_no_graphviz.ps1 (6 checks -> 6 tests, same expectations; fixture
-/// tests\fixtures\compare-verb). The engine is SPAWNED with DRAGLINT_ASK_REPORT / DRAGLINT_DOT set in this process.
+/// tests\fixtures\compare-verb). Both the index run and the ask runs SPAWN the engine (as the runner does; a stub engine leaves no DB, so FixtureIndexed is red there as in the runner), the ask runs with DRAGLINT_ASK_REPORT / DRAGLINT_DOT set in this process.
 /// Without Graphviz (DLT.DotExe lookup) the positive-control test passes with a
 /// 'SKIP' message (named in TWINNED.txt, SKIP-ONLY); the old runner FAILED in that case. Category t2a1.</remarks>
 
@@ -56,7 +56,6 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   Winapi.Windows,
-  DLT.Engine,
   DLT.Process,
   DLT.Paths,
   DLT.WorkDir;
@@ -92,7 +91,8 @@ begin
     TDLWorkDir.CopyInto(F, FWork);
   FProj:= TPath.Combine(FWork, 'Cmp.dproj');
   FDb:= TPath.Combine(FWork, 'cmp.sqlite');
-  TDLEngine.Run(['index', '--project', FProj, '--db', FDb], FWork);
+  if TDLPaths.EngineExe <> '' then  // the runner indexes with the SAME spawned engine, so a stub engine leaves no DB (red there, red here)
+    TDLProcess.Run(TDLPaths.EngineExe, ['index', '--project', FProj, '--db', FDb], FWork, ASK_TIMEOUT_MS);
   FIndexed:= TFile.Exists(FDb);
   FDotOk:= DotExe <> '';
   FOkExit:= -1;

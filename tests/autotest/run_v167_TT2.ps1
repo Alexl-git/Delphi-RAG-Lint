@@ -67,7 +67,7 @@ function Text($f) { [IO.File]::ReadAllText($f, [Text.Encoding]::Latin1) }
 function BlockOf($t, $name) { $m = [regex]::Match($t, '(?ms)^( *)object ' + [regex]::Escape($name) + ':.*?^\1end\r?$'); if ($m.Success) { $m.Value } else { '' } }
 # the item of a TDBGrid Columns collection whose FieldName is $field
 function ItemOf($t, $field) { $m = [regex]::Match($t, "(?ms)^( +)item\r?\n(?:(?!^\1item\r?\n).)*?FieldName = '" + [regex]::Escape($field) + "'.*?^\1end"); if ($m.Success) { $m.Value } else { '' } }
-# a schema-8 copy of the EMPTY repository $from (as run_v167_TT1.ps1 makes it)
+# a schema-8 copy of the EMPTY repository $from (as DLTester DLT.T4e10.V167Tt1 makes it)
 function Schema8($from, $to) {
   $f = Join-Path $work ('s8-' + [guid]::NewGuid().ToString('N') + '.sql')
   $null = Run @('repo', 'backup', '--repo', $from, '--format', 'sql', '--output', $f)

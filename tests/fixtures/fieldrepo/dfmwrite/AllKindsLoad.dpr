@@ -1,7 +1,7 @@
 program AllKindsLoad;
 
 { Loads the fixture form the way an application does (compiled unit, linked DFM) and prints what Delphi made of it.
-  run_fieldrepo_dfmwrite.ps1 builds it before and after `repo write-dfm --apply`. }
+  DLTester DLT.T4e3.FieldrepoDfmwrite builds it before and after `repo write-dfm --apply`. }
 
 {$APPTYPE CONSOLE}
 

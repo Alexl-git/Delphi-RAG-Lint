@@ -1,6 +1,6 @@
 program BarMay;
 
-{ Fixture of run_v156_HB5.ps1, R3: the twin of bar-yes with LoadConfig under a condition -> MAY. }
+{ Fixture of DLTester twin DLT.T2l1.Hb, R3: the twin of bar-yes with LoadConfig under a condition -> MAY. }
 
 uses
   Vcl.Forms,

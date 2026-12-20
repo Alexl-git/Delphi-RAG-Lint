@@ -25,7 +25,7 @@ const
   /// bypassed the engine's rollback.) ProcRun reads &lt;= 0 as "no deadline".
   /// The engine runs these without --build-timeout, so its builds are unbounded
   /// too. Stopping a run is Cancel's job: see CYCLE_FIX_CANCEL_GRACE_MS.
-  /// tests\autotest\run_cyclefix_timeouts.ps1 pins this value. The other Uses
+  /// DLTester DLT.T4bs1.CyclefixTimeouts pins this value. The other Uses
   /// &amp; Deps sections keep their own 180 s limit.</remarks>
   CYCLE_FIX_TIMEOUT_MS = 0;
 
@@ -38,7 +38,7 @@ const
   /// "cancelled -- rolled back". Only an engine still running after this grace
   /// is killed. ABOVE the engine's own CChildStandDownMs (60 s, what a --part
   /// all parent gives its child to roll back), so a forwarded stand-down
-  /// finishes first; run_cyclefix_timeouts.ps1 pins the inequality.</remarks>
+  /// finishes first; DLTester DLT.T4bs1.CyclefixTimeouts pins the inequality.</remarks>
   CYCLE_FIX_CANCEL_GRACE_MS = 90 * 1000;
 
 type

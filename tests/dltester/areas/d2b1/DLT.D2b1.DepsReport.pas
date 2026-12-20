@@ -26,6 +26,8 @@ type
     FRep: TJSONObject;
     FEdgesRep: TJSONObject;
     FCsv: TArray<string>;
+    function Rep: TJSONObject;
+    function EdgesRep: TJSONObject;
     function Ext(const pUnit: string): TJSONObject;
     function Str(pObj: TJSONObject; const pName: string): string;
     function Joined(pObj: TJSONObject; const pName: string): string;
@@ -315,19 +317,31 @@ begin
   Assert.AreEqual('implementation', Joined(Ext('TransOnlyLib'), 'sections'), 'sections');
 end;
 
+function TDLD2bDepsReportTest.Rep: TJSONObject;
+begin
+  Assert.IsNotNull(FRep, 'deps-report --format json printed no JSON object');
+  Result:= FRep;
+end;
+
+function TDLD2bDepsReportTest.EdgesRep: TJSONObject;
+begin
+  Assert.IsNotNull(FEdgesRep, 'deps-report --edges --format json printed no JSON object');
+  Result:= FEdgesRep;
+end;
+
 procedure TDLD2bDepsReportTest.SummaryCountMatches;
 begin
-  Assert.AreEqual(CountOfExternals, Int(FRep.GetValue('summary') as TJSONObject, 'external_unit_count'), 'external_unit_count');
+  Assert.AreEqual(CountOfExternals, Int(Rep.GetValue('summary') as TJSONObject, 'external_unit_count'), 'external_unit_count');
 end;
 
 procedure TDLD2bDepsReportTest.SummaryCountAtLeastThree;
 begin
-  Assert.IsTrue(Int(FRep.GetValue('summary') as TJSONObject, 'external_unit_count') >= 3, 'external_unit_count');  // dl:ok magic-literal@2a1f -- REVIEWED 2026-12-03 DTEST2b: the expected value of the twinned runner check
+  Assert.IsTrue(Int(Rep.GetValue('summary') as TJSONObject, 'external_unit_count') >= 3, 'external_unit_count');  // dl:ok magic-literal@65f0 -- REVIEWED 2026-12-03 DTEST2b: the expected value of the twinned runner check
 end;
 
 procedure TDLD2bDepsReportTest.SummaryUnresolved;
 begin
-  Assert.IsTrue(Int(FRep.GetValue('summary') as TJSONObject, 'unresolved_count') >= 1, 'unresolved_count');
+  Assert.IsTrue(Int(Rep.GetValue('summary') as TJSONObject, 'unresolved_count') >= 1, 'unresolved_count');
 end;
 
 procedure TDLD2bDepsReportTest.EdgesJsonParses;
@@ -351,7 +365,8 @@ begin
   var Seen: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
   try
     var Dups: string:= '';
-    var Arr: TJSONArray:= FEdgesRep.GetValue('edges') as TJSONArray;
+    var Arr: TJSONArray:= EdgesRep.GetValue('edges') as TJSONArray;
+    Assert.IsNotNull(Arr, 'no edges array');
     for var V: TJSONValue in Arr do
     begin
       var Key: string:= (Str(TJSONObject(V), 'source_unit') + '|' + Str(TJSONObject(V), 'external_unit')).ToLowerInvariant;
@@ -368,8 +383,9 @@ end;
 
 procedure TDLD2bDepsReportTest.EdgesSummaryMatches;
 begin
-  var Arr: TJSONArray:= FEdgesRep.GetValue('edges') as TJSONArray;
-  Assert.AreEqual(Arr.Count, Int(FEdgesRep.GetValue('summary') as TJSONObject, 'external_edge_count'), 'external_edge_count');
+  var Arr: TJSONArray:= EdgesRep.GetValue('edges') as TJSONArray;
+  Assert.IsNotNull(Arr, 'no edges array');
+  Assert.AreEqual(Arr.Count, Int(EdgesRep.GetValue('summary') as TJSONObject, 'external_edge_count'), 'external_edge_count');
 end;
 
 procedure TDLD2bDepsReportTest.CsvHeader;

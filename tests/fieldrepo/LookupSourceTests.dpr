@@ -860,7 +860,7 @@ begin
       if ParamCount >= 2 then
         TestIndexFacts(ParamStr(1), ParamStr(2))
       else
-        Check('IX index facts (needs <db> <fixture root>: run through run_fieldrepo_lookup_source.ps1)', False);
+        Check('IX index facts (needs <db> <fixture root>: run through its DLTester twin DLT.T4e2.FieldrepoLookupSource)', False);
       { 1.63 LK-PROOF: <v163 db> <v163 fixture root> <min extractor or -> <pre-1.63 db of the same fixture> }
       if ParamCount >= 6 then
       begin

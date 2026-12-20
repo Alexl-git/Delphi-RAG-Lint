@@ -360,7 +360,7 @@ end;
   (INBOX-2026-09-28-converter-to-engine-doc-drift-misses-deleted-nested-callee).
   missing-doc keeps its own public-only SQL (FindUndocumented); this predicate
   scopes only the drift checker and its fixer. Guard:
-  tests\autodoc\run_doc_drift_private_member.ps1. }
+  tests\autodoc\DLTester DLT.Doc1.DriftPrivateMember. }
 function IsDocWriterSurface(const ASym: TSymbol): Boolean;
 begin
   Result:= SameText(Trim(ASym.Section), 'interface');
@@ -1009,7 +1009,7 @@ begin
           delete+insert over overload 1's doc span and the second delete ran on
           past it, removing overload 1's DECLARATION: 9 declarations lost on the
           convrules-editor, 2026-09-29. Guard:
-          tests\autodoc\run_doc_drift_fix_overloads.ps1. }
+          tests\autodoc\DLTester DLT.Doc1.DriftFixOverloads. }
         Live:= TDocumenter.ExistingDocForSymbol(AStore, Sym, Found, HasDoc);
         ResSym:= Sym;
         if (not Found) or (not HasDoc) then

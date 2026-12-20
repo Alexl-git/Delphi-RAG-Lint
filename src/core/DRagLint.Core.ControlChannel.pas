@@ -279,7 +279,7 @@ function ControlAuditLogPath: string;
   `beat=<seq>|<action>|<step>|<n>|<total>|<age-ms>`, after the role field (if
   asked) and before the databases. The ctl pipe answers the same request.
   Design note: C:\TEMP\claude\lanes\140\agent-beat\DESIGN-heartbeat.md;
-  guards tests\autotest\run_engine_heartbeat_guard.ps1 (engine) and
+  guards DLTester DLT.T4ds1b.EngineHeartbeatGuard (engine) and
   tests\plugin\run_procrun_heartbeat.ps1 (plugin). ------------------------- }
 
 const
@@ -927,7 +927,7 @@ const
 
 { TEST SEAM, inert unless the environment variable names a positive number of
   milliseconds: DRAGLINT_TEST_STORE_CLOSE_GRACE_MS replaces CC_STORE_CLOSE_GRACE_MS so
-  run_control_channel_guard.ps1 (section H) can reach the 'stand-down started but
+  DLTester DLT.T4fs6.ControlChannelGuard (section H) can reach the 'stand-down started but
   not finished' reply in seconds instead of a minute. }
 function StoreCloseGraceMs: Cardinal;
 var
@@ -939,7 +939,7 @@ end;
 
 { TEST SEAM, inert unless set: DRAGLINT_TEST_HANG_STORE_CLOSE_MS=N makes
   StandDownComplete sleep N ms before signalling FDone -- a host whose store
-  close hangs (run_control_channel_guard.ps1 section H). }
+  close hangs (DLTester DLT.T4fs6.ControlChannelGuard section H). }
 procedure HangStoreCloseForTests;
 var
   V: Integer;
