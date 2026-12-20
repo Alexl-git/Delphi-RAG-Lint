@@ -1,0 +1,19 @@
+R7 CLOSED: line 15 cmdDelta is bound to the FIELD TEwRec.cmdDelta, not the enum value	static+runtime	1	
+B5 DECIDED: line 56 cmdPlain binds the last-used unit's member uEwTypes2.TEwDup.cmdPlain (Delphi tie-break)	static+runtime	1	
+RESIDUAL: line 63 cmdOther (with GetEwObj do, a function result) is still bound to the enum value	static+runtime	1	
+UNDECIDABLE TARGET: with GetEwObj do X := cmdOther fires once	static+runtime	1	
+and it names the with-target member that wins	static+runtime	1	
+and it names the enum value it is NOT	static+runtime	1	
+and it is a warning	static+runtime	1	
+R7 CLOSED: the RECORD site (15) is silent -- the index binds the member now	static+runtime	1	
+R7 CLOSED: the CLASS site (22) is silent -- the index binds the member now	static+runtime	1	
+NO MEMBER: an enum read in a with body with no same-named member is SILENT	static+runtime	1	
+QUALIFIED: TEwCmd.cmdDelta inside the with is SILENT	static+runtime	1	
+NOT ENUM: a with-member read that names no enum value is SILENT	static+runtime	1	
+NO WITH: a bare enum read outside any with is SILENT	static+runtime	1	
+B5 DECIDED: the two-declaration target (56) is SILENT -- the index binds the member now	static+runtime	1	
+exactly the one positive, nothing else	static+runtime	1	
+with-hides-outer-symbol is silent on the positive and the R7-closed sites	static+runtime	1	
+lint <file> --rule enum-read-inside-with reports the positive	static+runtime	1	
+a disabling config reports nothing	static+runtime	1	
+POSITIVE CONTROL: the off run still produced other findings	static+runtime	1	

@@ -1516,3 +1516,11 @@ autotest__run_lintall_no_library_warning	c17408d39	PASS	PASS	exe
 autotest__run_readonly_then_writer_same_process	343592e86	PASS	PASS	exe
 autotest__run_fieldrepo_backup	9bc141d6d	PASS	PASS	exe
 autotest__run_fieldrepo_schemafacts	2d8191e8c	PASS	PASS	exe
+autotest__run_autodoc_all_labels_covers_renderer	324c667ef	PASS	PASS	exe
+autotest__run_convert_apply_stale_dfm	324c667ef	PASS	PASS	exe
+autotest__run_coverage	324c667ef	PASS	PASS	exe
+autotest__run_enum_read_inside_with	324c667ef	PASS	PASS	exe
+autotest__run_fieldrepo_editor	324c667ef	PASS	PASS	exe
+autotest__run_fieldrepo_sqlbackup	324c667ef	PASS	PASS	exe
+autotest__run_mcp_config_verb	324c667ef	PASS	PASS	exe
+autotest__run_v1511_TLSPERF	324c667ef	PASS	PASS	exe

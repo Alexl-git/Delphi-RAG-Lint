@@ -1,0 +1,15 @@
+DevEx: DevExpress library present	static+runtime	1	
+DevEx: the build succeeds (gated dcc)	static+runtime	1	
+DevEx: the exe exists	static+runtime	1	
+DevEx: no SKIP line	static+runtime	1	
+DevEx: a SUMMARY line	static+runtime	1	
+DevEx: the exe reports GRID DevExpress cxGrid	static+runtime	1	
+DevEx: PASS tabs=4	static+runtime	1	
+DevEx: exit 0 and fail=0	static+runtime	1	
+Std: the build succeeds (gated dcc)	static+runtime	1	
+Std: the exe exists	static+runtime	1	
+Std: no SKIP line	static+runtime	1	
+Std: a SUMMARY line	static+runtime	1	
+Std: the exe reports GRID TDBGrid	static+runtime	1	
+Std: PASS tabs=4	static+runtime	1	
+Std: exit 0 and fail=0	static+runtime	1	
