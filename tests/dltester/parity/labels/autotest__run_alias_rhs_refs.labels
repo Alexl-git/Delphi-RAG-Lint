@@ -1,0 +1,10 @@
+# autotest__run_alias_rhs_refs	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV1\scratch\seed\tests__autotest__run_alias_rhs_refs.ps1.log
+index exits 0	static+runtime	1	
+control: field emits type_use TList	static+runtime	1	
+control: field emits type_use TTok	static+runtime	1	
+alias rhs emits type_use TList exactly once	static+runtime	1	
+alias rhs emits type_use TTok exactly once	static+runtime	1	
+alias NAME gets no type_use	static+runtime	1	
+plain alias emits type_use TBase exactly once	static+runtime	1	
+strong alias emits type_use TBase2 exactly once	static+runtime	1	
+the three alias symbols are still emitted	static+runtime	1	

@@ -1,0 +1,17 @@
+# autotest__run_comment_corpus	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV1\scratch\seed\tests__autotest__run_comment_corpus.ps1.log
+the fixture indexed	static+runtime	1	
+a // comment inside a routine BODY is found	static+runtime	1	
+...and is reported as kind comment	static+runtime	1	
+a { } block comment is found	static+runtime	1	
+a (* *) comment is found	static+runtime	1	
+a trailing // comment after a field declaration is found	static+runtime	1	
+a /// doc comment is found	static+runtime	1	
+...and is reported as kind doc, NOT comment	static+runtime	1	
+a string literal is still found	static+runtime	1	
+...still as kind literal	static+runtime	1	
+--kind literal does NOT return a comment phrase	static+runtime	1	
+--kind comment does NOT return a literal phrase	static+runtime	1	
+--kind comment DOES return the comment phrase	static+runtime	1	
+--kind literal still returns the literal phrase	static+runtime	1	
+{$R ...} is NOT indexed as comment text	static+runtime	1	
+--substring finds a fragment of a comment	static+runtime	1	

@@ -1,0 +1,44 @@
+autotest__run_alias_rhs_refs	index exits 0	TDLT2a1AliasRhsRefsTest.IndexExitsZero	exe	check-for-check
+autotest__run_alias_rhs_refs	control: field emits type_use TList	TDLT2a1AliasRhsRefsTest.ControlFieldEmitsTList	exe	check-for-check
+autotest__run_alias_rhs_refs	control: field emits type_use TTok	TDLT2a1AliasRhsRefsTest.ControlFieldEmitsTTok	exe	check-for-check
+autotest__run_alias_rhs_refs	alias rhs emits type_use TList exactly once	TDLT2a1AliasRhsRefsTest.GenericAliasEmitsTListOnce	exe	check-for-check
+autotest__run_alias_rhs_refs	alias rhs emits type_use TTok exactly once	TDLT2a1AliasRhsRefsTest.GenericAliasEmitsTTokOnce	exe	check-for-check
+autotest__run_alias_rhs_refs	alias NAME gets no type_use	TDLT2a1AliasRhsRefsTest.AliasNameGetsNoTypeUse	exe	check-for-check
+autotest__run_alias_rhs_refs	plain alias emits type_use TBase exactly once	TDLT2a1AliasRhsRefsTest.PlainAliasEmitsTBaseOnce	exe	check-for-check
+autotest__run_alias_rhs_refs	strong alias emits type_use TBase2 exactly once	TDLT2a1AliasRhsRefsTest.StrongAliasEmitsTBase2Once	exe	check-for-check
+autotest__run_alias_rhs_refs	the three alias symbols are still emitted	TDLT2a1AliasRhsRefsTest.AliasSymbolsStillEmitted	exe	check-for-check
+autotest__run_comment_corpus	the fixture indexed	TDLT2cCommentCorpusTest.FixtureIndexed	exe	check-for-check
+autotest__run_comment_corpus	a // comment inside a routine BODY is found	TDLT2cCommentCorpusTest.SlashCommentInBodyFound	exe	check-for-check
+autotest__run_comment_corpus	...and is reported as kind comment	TDLT2cCommentCorpusTest.SlashCommentKindComment	exe	check-for-check
+autotest__run_comment_corpus	a { } block comment is found	TDLT2cCommentCorpusTest.BraceCommentFound	exe	check-for-check
+autotest__run_comment_corpus	a (* *) comment is found	TDLT2cCommentCorpusTest.ParenStarCommentFound	exe	check-for-check
+autotest__run_comment_corpus	a trailing // comment after a field declaration is found	TDLT2cCommentCorpusTest.TrailingCommentFound	exe	check-for-check
+autotest__run_comment_corpus	a /// doc comment is found	TDLT2cCommentCorpusTest.DocCommentFoundAsDoc	exe	check-for-check
+autotest__run_comment_corpus	...and is reported as kind doc, NOT comment	TDLT2cCommentCorpusTest.DocCommentKindDoc	exe	check-for-check
+autotest__run_comment_corpus	a string literal is still found	TDLT2cCommentCorpusTest.LiteralStillFound	exe	check-for-check
+autotest__run_comment_corpus	...still as kind literal	TDLT2cCommentCorpusTest.LiteralKindLiteral	exe	check-for-check
+autotest__run_comment_corpus	--kind literal does NOT return a comment phrase	TDLT2cCommentCorpusTest.KindLiteralExcludesComment	exe	check-for-check
+autotest__run_comment_corpus	--kind comment does NOT return a literal phrase	TDLT2cCommentCorpusTest.KindCommentExcludesLiteral	exe	check-for-check
+autotest__run_comment_corpus	--kind comment DOES return the comment phrase	TDLT2cCommentCorpusTest.KindCommentReturnsComment	exe	check-for-check
+autotest__run_comment_corpus	--kind literal still returns the literal phrase	TDLT2cCommentCorpusTest.KindLiteralReturnsLiteral	exe	check-for-check
+autotest__run_comment_corpus	{$R ...} is NOT indexed as comment text	TDLT2cCommentCorpusTest.DirectiveNotIndexed	exe	check-for-check
+autotest__run_comment_corpus	--substring finds a fragment of a comment	TDLT2cCommentCorpusTest.SubstringReachesComment	exe	check-for-check
+autotest__run_convert_tag_directive	#tag inside a #convert block validates OK	TDLT2d1ConvertTagDirectiveTest.Tag_ValidatesOk	exe	check-for-check
+autotest__run_convert_tag_directive	...and no unknown-directive error is reported for it	TDLT2d1ConvertTagDirectiveTest.Tag_NoUnknownDirective	exe	check-for-check
+autotest__run_convert_tag_directive	TOLERATE INVENTS NO RULE: tagged and untagged parse to the same count	TDLT2d1ConvertTagDirectiveTest.Tag_InventsNoRule	exe	check-for-check
+autotest__run_convert_tag_directive	an unknown directive STILL errors	TDLT2d1ConvertTagDirectiveTest.Control_UnknownStillErrors	exe	check-for-check
+autotest__run_convert_tag_directive	a #tag BEFORE any #convert is an error, not a silent no-op	TDLT2d1ConvertTagDirectiveTest.Orphan_IsError	exe	check-for-check
+autotest__run_convert_tag_directive	...and it is NOT reported as an unknown directive	TDLT2d1ConvertTagDirectiveTest.Orphan_NotUnknown	exe	check-for-check
+autotest__run_convert_tag_directive	a bare #tag with no name is an error	TDLT2d1ConvertTagDirectiveTest.Bare_IsError	exe	check-for-check
+autotest__run_convert_apply_only_type	V the fixture index was built	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check
+autotest__run_convert_apply_only_type	C0 control, no filter: exit 0, all four instances convert	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check
+autotest__run_convert_apply_only_type	T1 --only-type TSrcLbl: exit 0, only lblOne converts	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check
+autotest__run_convert_apply_only_type	T2 --only-type TSrcBtn: exit 0, btnOne btnTwo and nested btnIn convert (3), no label	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check
+autotest__run_convert_apply_only_type	T3 --only-type tsrclbl,TSrcBtn (case-insensitive, two types): all four convert	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check
+autotest__run_convert_apply_only_type	T4 --only-type TNoSuch: nothing converts (the zero-instance exit 1, as --only Nope), only_unmatched = [TNoSuch]	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check
+autotest__run_convert_apply_only_type	T5 --only-type TSrcLbl,TNoSuch: lblOne converts, only_unmatched = [TNoSuch]	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check
+autotest__run_convert_apply_only_type	T6 --only-type with --only: exit 2	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check
+autotest__run_convert_apply_only_type	T7 info --json: capabilities.only_type is JSON true	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check
+autotest__run_convert_apply_only_type	T8 --apply --only-type TSrcLbl: dfm has lblOne: TDstLbl and every TSrcBtn untouched	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check
+autotest__run_convert_apply_only_type	E1a --only btn<U-umlaut>ber on a UTF-8+BOM .dfm: the name is MATCHED (was: unmatched, ANSI mojibake)	TDLT2c4OnlyTypeTest.OnlyTypeCheck	exe	check-for-check
+autotest__run_fieldrepo_schemafacts	3k live reader against a real Firebird (set DL_TEST_FB_CONNECTION to a read-only test database)	TDLT4e1FieldrepoSchemafactsTest.TT4e1FieldrepoSchemafactsCheck	exe	check-for-check
