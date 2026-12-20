@@ -2366,6 +2366,8 @@ var
   GProfWholeSkipped, GProfWholeParsed, GProfSkippedFiles: Int64;
   { 1.71 PARSPLIT: the two halves of a parsed file -- what a worker could run, what one writer must. }
   GProfExtract, GProfStore: Int64;
+  { 1.71 PARSPLIT: the shares of 'store' that the old 'facts' bucket hid. }
+  GProfFlowsPut, GProfExtPut, GProfComplete: Int64;
 
 function ProfNow: Int64; inline;
 begin
@@ -3862,8 +3864,10 @@ var
     if ARoutine.HasFacts then
     begin
       ARoutine.Facts.SymbolId:= SymId;
-      CompleteSymbolFacts(FStore, Token.FileId, ARoutine.Pending, UiTypes, ARoutine.Facts);
       var TPut: Int64:= ProfNow;
+      CompleteSymbolFacts(FStore, Token.FileId, ARoutine.Pending, UiTypes, ARoutine.Facts);
+      Inc(GProfComplete, ProfNow - TPut);
+      TPut:= ProfNow;
       FStore.PutSymbolFacts(ARoutine.Facts);
       Inc(GProfFactsPut, ProfNow - TPut);
       { 1.56 EXT-S2: the self-check reads back the must_writes the REAL analysis wrote (no seed) }
@@ -3880,7 +3884,9 @@ var
       ARoutine.Flows[I].SymbolId:= DbId(ARoutine.Flows[I].SymbolId);
       ARoutine.Flows[I].OwnerId := DbId(ARoutine.Flows[I].OwnerId);
     end;
+    var TFlows: Int64:= ProfNow;
     FStore.PutDataFlows(Token, ARoutine.Flows);
+    Inc(GProfFlowsPut, ProfNow - TFlows);
     // v23 (spec F1): hold the candidates for the facts-inherited pass.
     // Only a routine with an owning class AND something unclassified is
     // worth a record -- everything else can gain nothing from ancestors.
@@ -3907,7 +3913,9 @@ var
     for var I: Integer:= 0 to High(AFile.Ext.AliasSlots        ) do AFile.Ext.AliasSlots        [I].SymbolId:= DbId(AFile.Ext.AliasSlots        [I].SymbolId);
     for var I: Integer:= 0 to High(AFile.Ext.AliasEvents       ) do AFile.Ext.AliasEvents       [I].SymbolId:= DbId(AFile.Ext.AliasEvents       [I].SymbolId);
     for var I: Integer:= 0 to High(AFile.Ext.AliasSummaries    ) do AFile.Ext.AliasSummaries    [I].SymbolId:= DbId(AFile.Ext.AliasSummaries    [I].SymbolId);
+    var TExt: Int64:= ProfNow;
     FStore.PutExtFacts(Token, AFile.Ext, IdxToId);
+    Inc(GProfExtPut, ProfNow - TExt);
     if FStoreSelfCheck then VerifyStoreSelfCheck(Token.FileId, AJob.Path, AFile.Ext, IdxToId);
   end;
 
@@ -4330,6 +4338,9 @@ begin
   Line('facts-put' , GProfFactsPut); { 1.63 F4: inside 'facts' above }
   Line('extract'   , GProfExtract ); { 1.71: the same time again, split by half }
   Line('store'     , GProfStore   );
+  Line('flows-put' , GProfFlowsPut); { these three: inside 'store' and 'facts' }
+  Line('ext-put'   , GProfExtPut  );
+  Line('complete'  , GProfComplete);
 end;
 
 initialization
