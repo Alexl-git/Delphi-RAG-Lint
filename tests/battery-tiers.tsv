@@ -107,7 +107,6 @@ tests/autofix/run_v151_wid_scm_fixers.ps1	release	default: fast (4.5 s)	4.5
 tests/autofix/v151-FIX-OLD/run_v151_FIX-OLD_fixers.ps1	weekly	rule realdb: needs a real project or library DB	98.9
 tests/autotest/run_alias_rhs_refs.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_allow_supersedes_marker.ps1	release	default: fast (7.2 s)	7.2
-tests/autotest/run_ask_no_graphviz.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_autodoc_all_labels_covers_renderer.ps1	release	default: fast (1.7 s)	1.7
 tests/autotest/run_backlog_index_guard.ps1	release	default: fast (1.0 s)	1.0
 tests/autotest/run_bare_call_in_exprif_refs.ps1	release	default: fast (2.8 s)	2.8
