@@ -22,8 +22,7 @@ function CheckOnlyReraises(AUnit: TBugShapeUnit): TArray<TLintFinding>;
 implementation
 
 uses
-  System.SysUtils
-  , System.StrUtils
+  System.StrUtils
   , TreeSitter
   ;
 

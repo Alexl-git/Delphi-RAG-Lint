@@ -74,7 +74,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.JSON, System.RegularExpressions, System.Generics.Defaults, DRagLint.Charts.Text, DRagLint.Site.Html, DRagLint.Explorer.Html,
+  System.SysUtils, System.JSON, System.RegularExpressions, DRagLint.Charts.Text, DRagLint.Site.Html, DRagLint.Explorer.Html,
   DRagLint.Explorer.TourHtml, DRagLint.Explorer.Page;
 
 const

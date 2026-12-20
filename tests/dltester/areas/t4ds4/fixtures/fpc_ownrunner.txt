@@ -289,3 +289,8 @@ mutable-dictionary-key	tests\dltester\areas\v210ruledata\DLT.V210ruledata.KeyRul
 overwrite-before-read	tests\dltester\areas\v210ruledata\DLT.V210ruledata.Overwrite.pas
 owning-record-copied	tests\dltester\areas\v210ruledata\DLT.V210ruledata.OwningCopy.pas
 raw-record-write	tests\dltester\areas\v210ruledata\DLT.V210ruledata.RecordBytes.pas
+dangling-else	tests\dltester\areas\v210rulesmall\DLT.V210rulesmall.Rules.pas
+doc-deprecated-without-directive	tests\dltester\areas\v210rulesmall\DLT.V210rulesmall.Rules.pas
+except-only-reraises	tests\dltester\areas\v210rulesmall\DLT.V210rulesmall.Rules.pas
+repeated-word	tests\dltester\areas\v210rulesmall\DLT.V210rulesmall.Rules.pas
+write-to-read-only-open	tests\dltester\areas\v210rulesmall\DLT.V210rulesmall.Rules.pas
