@@ -419,6 +419,7 @@ uses
   , DRagLint.Core.Versions { REBUILD_IN_PROGRESS_META_KEY (B-23) }
   , System.Math { Min: the busy handler's sleep }
   , FireDAC.Phys.SQLiteWrapper { TSQLiteDatabase: the native handle for the beat-aware busy handler }
+  , DRagLint.Storage.IndexAge { AttachIndexAgeGuard: an index of an older version answers with a sentence, not with SQL }
   , DRagLint.Core.ControlChannel { SnapshotWritingBeats, BeatWriterOpened / BeatWriterClosed }
   ;
 
@@ -542,6 +543,7 @@ begin
   AConn.LoginPrompt:= False;
   AConn.Connected  := True;
   AConn.ExecSQL('PRAGMA query_only = ON'); { reject every write on this handle }
+  AttachIndexAgeGuard(AConn, AHeaderPath);
 end; // procedure
 
 procedure ConnectReadOnly(AConn: TFDConnection; const ADbPath: string; ABusyTimeoutMs: Integer);
@@ -721,6 +723,7 @@ begin
   AConn.FormatOptions.StrsTrim:= False; { O5: store 'OGP  ' as written; FireDAC's default trims string params }
   AConn.LoginPrompt:= False;
   AConn.Connected  := True;
+  AttachIndexAgeGuard(AConn, ADbPath);
 end; // procedure
 
 const
