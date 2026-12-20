@@ -431,13 +431,14 @@ begin
   Cmd:= '"' + FExe + '"';
   UniqueString(Cmd);
   Created:= CreateProcess(PChar(FExe), PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, SI, PI);  // dl:ok taint-command-injection@2436 -- REVIEWED 2026-11-23 LSP1-VERB: the executable is the DelphiLSP path from the Studio registry or --delphi-lsp, checked with FileExists by RunVerifyIndex, and passed as lpApplicationName; no user text reaches the command line
+  var LCode: Cardinal:= GetLastError; { before CloseHandle, which can replace it }
   CloseHandle(InRd);
   CloseHandle(OutWr);
   if not Created then
   begin
     CloseHandle(InWr);
     CloseHandle(OutRd);
-    raise ELspClientError.CreateFmt('cannot start %s (error %d)', [FExe, GetLastError]);
+    raise ELspClientError.CreateFmt('cannot start %s (error %d)', [FExe, LCode]);
   end;
   AssignToDragLintJob(PI.hProcess);
   CloseHandle(PI.hThread);
