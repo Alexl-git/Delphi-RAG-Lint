@@ -242,6 +242,7 @@
   "freeandnil-on-interface": {"cwe": ["CWE-843"], "weak": ["CWE-843"]},
   "freeonterminate-then-wait": {"cwe": ["CWE-416"], "cert": ["CON39-C"], "weak": ["CON39-C"]},
   "fresh-instance-as-argument": {"cwe": ["CWE-401"], "weak": ["CWE-401"]},
+  "full-evaluation-defeats-guard": {"cwe": ["CWE-768"]},
   "function-name-reads-itself": {"cwe": ["CWE-674"], "weak": ["CWE-674"]},
   "function-result-ignored": {"cwe": ["CWE-252"], "misra": ["MISRA-C-2012-R17.7"], "weak": ["CWE-252"]},
   "function-result-not-set": {"cwe": ["CWE-457"], "cert": ["MSC37-C"], "weak": ["CWE-457"]},

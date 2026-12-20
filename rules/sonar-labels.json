@@ -242,6 +242,7 @@
   "freeandnil-on-interface": {"type": "reliability"},
   "freeonterminate-then-wait": {"type": "reliability"},
   "fresh-instance-as-argument": {"type": "reliability"},
+  "full-evaluation-defeats-guard": {"type": "reliability"},
   "function-name-reads-itself": {"type": "reliability"},
   "function-result-ignored": {"type": "reliability"},
   "function-result-not-set": {"type": "reliability"},
