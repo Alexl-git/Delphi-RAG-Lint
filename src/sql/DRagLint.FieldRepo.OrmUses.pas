@@ -893,6 +893,12 @@ var
             Exit(True);
   end;
 
+  { the only entry of a clause without directives needs no comma: the clause goes with it }
+  function NoCommaOfItsOwn(const pEntry: TUsesEntry): Boolean;
+  begin
+    Result:= (pEntry.CommaBefore = 0) and (pEntry.CommaAfter = 0) and (Directives or (Length(Entries) > 1));
+  end;
+
   procedure Keep(const pName, pWhy: string);
   begin
     Kept:= Kept + [pName];
@@ -908,7 +914,7 @@ begin
     Again:= False;
     for var E: TUsesEntry in Entries do
       if Goes(E) then
-        if E.Conditional or E.Locked or ((E.CommaBefore = 0) and (E.CommaAfter = 0) and (Directives or (Length(Entries) > 1))) then
+        if E.Conditional or E.Locked or NoCommaOfItsOwn(E) then
           Keep(E.Name, KEPT_CONDITIONAL)
         else if SharesAComment(E) then
           Keep(E.Name, KEPT_COMMENT);

@@ -61,34 +61,42 @@ end;
 procedure TDLV171UpdateOrmPreserve.AddedClauseIsNoOutsideChange;
 var
   R: TOrmPreserveResult;
+  N: Integer;
 begin
-  Assert.AreEqual(0, Changed(HEAD + MIDDLE + TAIL, HEAD + MIDDLE + 'uses' + CRLF + '  MyNew;' + CRLF + CRLF + TAIL, R), string.Join('|', R.Samples));
+  N:= Changed(HEAD + MIDDLE + TAIL, HEAD + MIDDLE + 'uses' + CRLF + '  MyNew;' + CRLF + CRLF + TAIL, R);
+  Assert.AreEqual(0, N, string.Join('|', R.Samples));
   Assert.AreEqual('MyNew', string.Join(',', R.UsesAdded));
 end;
 
 procedure TDLV171UpdateOrmPreserve.RemovedClauseIsNoOutsideChange;
 var
   R: TOrmPreserveResult;
+  N: Integer;
 begin
-  Assert.AreEqual(0, Changed(HEAD + 'uses' + CRLF + '  MyOld;' + CRLF + CRLF + MIDDLE + TAIL, HEAD + CRLF + MIDDLE + TAIL, R), string.Join('|', R.Samples));
+  N:= Changed(HEAD + 'uses' + CRLF + '  MyOld;' + CRLF + CRLF + MIDDLE + TAIL, HEAD + CRLF + MIDDLE + TAIL, R);
+  Assert.AreEqual(0, N, string.Join('|', R.Samples));
   Assert.AreEqual('MyOld', string.Join(',', R.UsesRemoved));
 end;
 
 procedure TDLV171UpdateOrmPreserve.CleanedClauseWithItsCommentIsNoOutsideChange;
 var
   R: TOrmPreserveResult;
+  N: Integer;
 begin
-  Assert.AreEqual(0, Changed(HEAD + 'uses' + CRLF + '  A' + CRLF + '  , // one; two' + CRLF + '    B' + CRLF + '  ;' + CRLF + MIDDLE + TAIL,
-    HEAD + 'uses' + CRLF + '  A' + CRLF + '  // one; two' + CRLF + '  ;' + CRLF + MIDDLE + TAIL, R), string.Join('|', R.Samples));
+  N:= Changed(HEAD + 'uses' + CRLF + '  A' + CRLF + '  , // one; two' + CRLF + '    B' + CRLF + '  ;' + CRLF + MIDDLE + TAIL,
+    HEAD + 'uses' + CRLF + '  A' + CRLF + '  // one; two' + CRLF + '  ;' + CRLF + MIDDLE + TAIL, R);
+  Assert.AreEqual(0, N, string.Join('|', R.Samples));
   Assert.AreEqual('B', string.Join(',', R.UsesRemoved));
 end;
 
 procedure TDLV171UpdateOrmPreserve.CommentLeftOfARemovedClauseIsNoOutsideChange;
 var
   R: TOrmPreserveResult;
+  N: Integer;
 begin
-  Assert.AreEqual(0, Changed(HEAD + 'uses' + CRLF + '  // one' + CRLF + '  A;' + CRLF + CRLF + MIDDLE + TAIL,
-    HEAD + '  // one' + CRLF + CRLF + MIDDLE + TAIL, R), string.Join('|', R.Samples));
+  N:= Changed(HEAD + 'uses' + CRLF + '  // one' + CRLF + '  A;' + CRLF + CRLF + MIDDLE + TAIL,
+    HEAD + '  // one' + CRLF + CRLF + MIDDLE + TAIL, R);
+  Assert.AreEqual(0, N, string.Join('|', R.Samples));
 end;
 
 procedure TDLV171UpdateOrmPreserve.ControlLossBesideAnAddedClauseCounts;
