@@ -77,7 +77,7 @@ type
     /// <param name="pArgs">Verb and arguments (without --json).</param>
     /// <returns>The findings in output order; empty when no array was printed.</returns>
     class function Lint(pFx: TC4Fx; const pArgs: array of string): TArray<TTwinFind>;
-    /// <summary>Reads the findings of an engine stdout (from its first [).</summary>
+    /// <summary>Reads the findings of an engine stdout (from its first [); the lint-all note row library-rules-not-run is not a finding and is skipped.</summary>
     /// <param name="pText">Engine stdout.</param>
     /// <returns>The findings.</returns>
     class function FindsOf(const pText: string): TArray<TTwinFind>;
@@ -283,6 +283,8 @@ begin
         F.Rule:= C4Str(V, 'rule_id');
         if F.Rule = '' then
           F.Rule:= C4Str(V, 'rule');
+        if F.Rule = 'library-rules-not-run' then  // 1.70 LIBWARN: a run-level note row of lint-all, not a finding
+          Continue;
         var P: string:= C4Str(V, 'file_path');
         if P = '' then
           P:= C4Str(V, 'path');

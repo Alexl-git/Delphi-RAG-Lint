@@ -331,6 +331,8 @@ uses
   DLT.Area.V170bb in 'areas\v170bb\DLT.Area.V170bb.pas',
   DLT.Area.T170ai in 'areas\t170ai\DLT.Area.T170ai.pas',
   DLT.Area.V171dccgate in 'areas\v171dccgate\DLT.Area.V171dccgate.pas';
+  DLT.Area.V170cfgiso in 'areas\v170cfgiso\DLT.Area.V170cfgiso.pas',
+  DLT.Area.V170libwarn in 'areas\v170libwarn\DLT.Area.V170libwarn.pas';
 
 const
   EXIT_FAILED = 1;
