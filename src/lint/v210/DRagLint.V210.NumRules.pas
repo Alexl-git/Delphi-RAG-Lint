@@ -631,6 +631,9 @@ begin
   ADecls.Add(V151Rule(RULE_NAN, CATEGORY, SEV_WARNING, 'A comparison with NaN, whose answer is always the same; use IsNan'));
   ADecls.Add(V151Rule(RULE_ABS_MIN, CATEGORY, SEV_WARNING, 'Abs or negation of the smallest integer, and Abs of a hash value: the result ' +
     'stays negative'));
+  ADecls.Add(V151Rule(RULE_RANDOM_RANGE, CATEGORY, SEV_WARNING, 'Random(0), Random(1) or RandomRange over one value: the result is always ' +
+    'the same'));
+  ADecls.Add(V151Rule(RULE_RANDOMIZE_LOOP, CATEGORY, SEV_HINT, 'Randomize inside a loop'));
 end;
 
 class function TV210NumRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
@@ -656,6 +659,8 @@ begin
   Ask(RULE_MATH_DOMAIN, RX_DOMAIN);
   Ask(RULE_NAN, RX_NAN);
   Ask(RULE_ABS_MIN, RX_ABS);
+  Ask(RULE_RANDOM_RANGE, RX_RANDOM);
+  Ask(RULE_RANDOMIZE_LOOP, RX_RANDOMIZE);
   if LRules = nil then Exit;
   var LScan: TNumScan:= TNumScan.Create(ACtx, LParsed.Src, LParsed.Tree.RootNode, LRules);
   try

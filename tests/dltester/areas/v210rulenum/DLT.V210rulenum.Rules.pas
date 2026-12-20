@@ -40,6 +40,8 @@ type
     [TestCase('NaN', 'uNumNan.pas,nan-comparison,-bad },5')]
     [TestCase('NaNOwnName', 'uNumNanOwn.pas,nan-comparison,-bad },0')]
     [TestCase('Abs', 'uNumAbs.pas,abs-of-smallest-integer,-bad },6')]
+    [TestCase('RandomRange', 'uNumRandom.pas,random-constant-range,-bad },5')]
+    [TestCase('RandomizeLoop', 'uNumRandom.pas,randomize-in-loop,-seed },3')]
     procedure MarkedLines(const pUnit, pRule, pMark: string; pExpected: Integer);
     /// <summary>A lint of the single file without an index reports the same lines.</summary>
     /// <param name="pUnit">Fixture unit file name.</param>
@@ -77,6 +79,8 @@ uses
 // positive-control: math-argument-out-of-domain
 // positive-control: nan-comparison
 // positive-control: abs-of-smallest-integer
+// positive-control: random-constant-range
+// positive-control: randomize-in-loop
 const
   BAD_MARK = '-bad }';
 

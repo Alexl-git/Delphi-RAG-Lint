@@ -206,3 +206,5 @@ float-loop-counter	tests\dltester\areas\v210rulenum\DLT.V210rulenum.Rules.pas
 math-argument-out-of-domain	tests\dltester\areas\v210rulenum\DLT.V210rulenum.Rules.pas
 nan-comparison	tests\dltester\areas\v210rulenum\DLT.V210rulenum.Rules.pas
 abs-of-smallest-integer	tests\dltester\areas\v210rulenum\DLT.V210rulenum.Rules.pas
+random-constant-range	tests\dltester\areas\v210rulenum\DLT.V210rulenum.Rules.pas
+randomize-in-loop	tests\dltester\areas\v210rulenum\DLT.V210rulenum.Rules.pas
