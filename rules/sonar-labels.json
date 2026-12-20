@@ -82,6 +82,8 @@
   "cors-allow-any-origin": {"type": "security", "owasp": ["A05:2021"]},
   "create-inside-try": {"type": "reliability"},
   "createprocess-readonly-commandline": {"type": "reliability"},
+  "credential-exposure": {"type": "security", "owasp": ["A09:2021"]},
+  "credential-in-url-or-header": {"type": "security", "owasp": ["A07:2021"]},
   "criticalsection-not-released": {"type": "reliability"},
   "crypto-key-too-short": {"type": "security", "owasp": ["A02:2021"]},
   "ctor-dtor-name": {"type": "maintainability"},

@@ -82,6 +82,8 @@
   "cors-allow-any-origin": {"cwe": ["CWE-942"]},
   "create-inside-try": {"cwe": ["CWE-824"], "weak": ["CWE-824"]},
   "createprocess-readonly-commandline": {"cwe": ["CWE-758"], "weak": ["CWE-758"]},
+  "credential-exposure": {"cwe": ["CWE-532", "CWE-209", "CWE-312"]},
+  "credential-in-url-or-header": {"cwe": ["CWE-798", "CWE-522"]},
   "criticalsection-not-released": {"cwe": ["CWE-667"], "cert": ["CON51-CPP"]},
   "crypto-key-too-short": {"cwe": ["CWE-326"]},
   "ctor-dtor-name": {},

@@ -1,5 +1,5 @@
 {
-  "_comment": "Taint SINKS. args are 0-based argument positions; a write sink is the RHS of `<receiver>.<name> := ...`. type = the owning type the call must be on (proved through the receiver's declared type or the resolved target; an unknown receiver is matched by name and reported weak; a typed sink never matches a bare call). Schema: DocInsight of src/lint/DRagLint.Lint.TaintRules.pas.",
+  "_comment": "Taint SINKS. args are 0-based argument positions; a write sink is the RHS of `<receiver>.<name> := ...`. type = the owning type the call must be on (proved through the receiver's declared type or the resolved target; an unknown receiver is matched by name and reported weak; a typed sink never matches a bare call; proven = true drops the name-only match of an unknown receiver). The receiver of a chained write is its call without the arguments (Q.MacroByName). Every taint-log row is also a sink of credential-exposure. Schema: DocInsight of src/lint/DRagLint.Lint.TaintRules.pas.",
   "sinks": [
     {"id": "sql-sql-text", "rule": "taint-sql-injection", "name": "Text", "kind": "write", "args": [], "receiver_suffix": ".SQL", "cwe": "CWE-89"},
     {"id": "sql-selectsql-text", "rule": "taint-sql-injection", "name": "Text", "kind": "write", "args": [], "receiver_suffix": ".SelectSQL", "cwe": "CWE-89"},
@@ -25,6 +25,19 @@
     {"id": "sql-execute-adoconnection", "rule": "taint-sql-injection", "name": "Execute", "kind": "call", "args": [0], "type": "TADOConnection", "cwe": "CWE-89"},
     {"id": "sql-executedirect", "rule": "taint-sql-injection", "name": "ExecuteDirect", "kind": "call", "args": [0], "cwe": "CWE-89"},
     {"id": "sql-executeimmediate-ibdatabase", "rule": "taint-sql-injection", "name": "ExecuteImmediate", "kind": "call", "args": [0], "type": "TIBDatabase", "cwe": "CWE-89"},
+    {"id": "sql-macro-asraw-byname", "rule": "taint-sql-injection", "name": "AsRaw", "kind": "write", "args": [], "receiver_suffix": ".MacroByName", "cwe": "CWE-89"},
+    {"id": "sql-macro-value-byname", "rule": "taint-sql-injection", "name": "Value", "kind": "write", "args": [], "receiver_suffix": ".MacroByName", "unless_mentions": "DataType", "cwe": "CWE-89"},
+    {"id": "sql-macro-asraw-index", "rule": "taint-sql-injection", "name": "AsRaw", "kind": "write", "args": [], "receiver_suffix": ".Macros", "cwe": "CWE-89"},
+    {"id": "sql-macro-value-index", "rule": "taint-sql-injection", "name": "Value", "kind": "write", "args": [], "receiver_suffix": ".Macros", "unless_mentions": "DataType", "cwe": "CWE-89"},
+    {"id": "sql-macro-asraw", "rule": "taint-sql-injection", "name": "AsRaw", "kind": "write", "args": [], "type": "TFDMacro", "proven": true, "cwe": "CWE-89"},
+    {"id": "sql-macro-value", "rule": "taint-sql-injection", "name": "Value", "kind": "write", "args": [], "type": "TFDMacro", "proven": true, "unless_mentions": "DataType", "cwe": "CWE-89"},
+    {"id": "sql-sql-line-dataset", "rule": "taint-sql-injection", "name": "SQL", "kind": "write", "args": [], "type": "TDataSet", "proven": true, "cwe": "CWE-89"},
+    {"id": "sql-sql-line-fdquery", "rule": "taint-sql-injection", "name": "SQL", "kind": "write", "args": [], "type": "TFDQuery", "proven": true, "cwe": "CWE-89"},
+    {"id": "sql-sql-strings", "rule": "taint-sql-injection", "name": "Strings", "kind": "write", "args": [], "receiver_suffix": ".SQL", "cwe": "CWE-89"},
+    {"id": "sql-sql-settext", "rule": "taint-sql-injection", "name": "SetText", "kind": "call", "args": [0], "receiver_suffix": ".SQL", "cwe": "CWE-89"},
+    {"id": "sql-execute-fdcustomcommand", "rule": "taint-sql-injection", "name": "Execute", "kind": "call", "args": [0], "type": "TFDCustomCommand", "proven": true, "cwe": "CWE-89"},
+    {"id": "sql-execute-fdcommand", "rule": "taint-sql-injection", "name": "Execute", "kind": "call", "args": [0], "type": "TFDCommand", "proven": true, "cwe": "CWE-89"},
+    {"id": "sql-prepare-fdcustomcommand", "rule": "taint-sql-injection", "name": "Prepare", "kind": "call", "args": [0], "type": "TFDCustomCommand", "proven": true, "cwe": "CWE-89"},
     {"id": "sql-openquery", "rule": "taint-sql-injection", "name": "OpenQuery", "kind": "call", "args": [0], "cwe": "CWE-89"},
     {"id": "cmd-shellexecute", "rule": "taint-command-injection", "name": "ShellExecute", "kind": "call", "args": [2, 3], "cwe": "CWE-78"},
     {"id": "cmd-shellexecutew", "rule": "taint-command-injection", "name": "ShellExecuteW", "kind": "call", "args": [2, 3], "cwe": "CWE-78"},
@@ -151,6 +164,15 @@
     {"id": "ssrf-nethttpclient-options", "rule": "taint-ssrf", "name": "Options", "kind": "call", "args": [0], "type": "TNetHTTPClient", "cwe": "CWE-918"},
     {"id": "ssrf-nethttpclient-patch", "rule": "taint-ssrf", "name": "Patch", "kind": "call", "args": [0], "type": "TNetHTTPClient", "cwe": "CWE-918"},
     {"id": "ssrf-nethttpclient-trace", "rule": "taint-ssrf", "name": "Trace", "kind": "call", "args": [0], "type": "TNetHTTPClient", "cwe": "CWE-918"},
-    {"id": "ssrf-nethttprequest-url", "rule": "taint-ssrf", "name": "URL", "kind": "write", "args": [], "type": "TNetHTTPRequest", "cwe": "CWE-918"}
+    {"id": "ssrf-nethttprequest-url", "rule": "taint-ssrf", "name": "URL", "kind": "write", "args": [], "type": "TNetHTTPRequest", "cwe": "CWE-918"},
+    {"id": "cred-exception-create", "rule": "credential-exposure", "name": "Create", "kind": "call", "args": [0], "type": "Exception", "proven": true, "cwe": "CWE-209"},
+    {"id": "cred-exception-createfmt", "rule": "credential-exposure", "name": "CreateFmt", "kind": "call", "args": [0, 1], "type": "Exception", "proven": true, "cwe": "CWE-209"},
+    {"id": "cred-exception-createhelp", "rule": "credential-exposure", "name": "CreateHelp", "kind": "call", "args": [0], "type": "Exception", "proven": true, "cwe": "CWE-209"},
+    {"id": "cred-exception-createfmthelp", "rule": "credential-exposure", "name": "CreateFmtHelp", "kind": "call", "args": [0, 1], "type": "Exception", "proven": true, "cwe": "CWE-209"},
+    {"id": "cred-writeln", "rule": "credential-exposure", "name": "Writeln", "kind": "call", "args": [-1], "cwe": "CWE-312"},
+    {"id": "cred-tfile-writealltext", "rule": "credential-exposure", "name": "WriteAllText", "kind": "call", "args": [1], "type": "TFile", "proven": true, "cwe": "CWE-312"},
+    {"id": "cred-tfile-appendalltext", "rule": "credential-exposure", "name": "AppendAllText", "kind": "call", "args": [1], "type": "TFile", "proven": true, "cwe": "CWE-312"},
+    {"id": "cred-streamwriter-writeline", "rule": "credential-exposure", "name": "WriteLine", "kind": "call", "args": [0], "type": "TStreamWriter", "proven": true, "cwe": "CWE-312"},
+    {"id": "cred-streamwriter-write", "rule": "credential-exposure", "name": "Write", "kind": "call", "args": [0], "type": "TStreamWriter", "proven": true, "cwe": "CWE-312"}
   ]
 }
