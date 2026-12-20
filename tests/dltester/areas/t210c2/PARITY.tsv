@@ -1,0 +1,129 @@
+autotest__run_allow_supersedes_marker	fixture indexed	TDLT2a1AllowSupersedesMarkerTest.FixtureIndexed	exe	check-for-check
+autotest__run_allow_supersedes_marker	fixture lines located	TDLT2a1AllowSupersedesMarkerTest.FixtureLinesLocated	exe	check-for-check
+autotest__run_allow_supersedes_marker	precondition: the wrapped statement reports concat-in-loop before allow	TDLT2a1AllowSupersedesMarkerTest.PreconditionReportsBeforeAllow	exe	check-for-check
+autotest__run_allow_supersedes_marker	allow --apply exits 0	TDLT2a1AllowSupersedesMarkerTest.AllowApplyExitsZero	exe	check-for-check
+autotest__run_allow_supersedes_marker	1. the wrapped statement's concat-in-loop is SUPPRESSED (line <*>)	TDLT2a1AllowSupersedesMarkerTest.WrappedStatementSuppressed	exe	check-for-check
+autotest__run_allow_supersedes_marker	2. no review-marker-unused on the reviewed statement (lines <*>-<*>)	TDLT2a1AllowSupersedesMarkerTest.NoUnusedOnReviewedStatement	exe	check-for-check
+autotest__run_allow_supersedes_marker	3. exactly ONE dl:ok concat-in-loop on the reviewed statement	TDLT2a1AllowSupersedesMarkerTest.ExactlyOneMarkerOnStatement	exe	check-for-check
+autotest__run_allow_supersedes_marker	4. CONTROL: the same rule's marker on a DIFFERENT statement is byte-identical (line <*>)	TDLT2a1AllowSupersedesMarkerTest.ControlOtherStatementIdentical	exe	check-for-check
+autotest__run_allow_supersedes_marker	4b. CONTROL: and that statement still reports concat-in-loop	TDLT2a1AllowSupersedesMarkerTest.ControlOtherStatementStillReports	exe	check-for-check
+autotest__run_allow_supersedes_marker	5. CONTROL: the unrelated dead marker is STILL reported stale-or-unused (line <*>)	TDLT2a1AllowSupersedesMarkerTest.ControlDeadMarkerStillReported	exe	check-for-check
+autotest__run_convert_validate_raw_arrow	R1 a raw line warns at its own line number	TDLT2d1ConvertValidateRawArrowTest.R1_RawWarns	exe	check-for-check
+autotest__run_convert_validate_raw_arrow	R2 exit code unchanged (0) and the book still reads OK	TDLT2d1ConvertValidateRawArrowTest.R2_ExitAndOk	exe	check-for-check
+autotest__run_convert_validate_raw_arrow	C2 CONTROL the duplicate-From warning still prints beside the raw one	TDLT2d1ConvertValidateRawArrowTest.C2_DuplicateFromStill	exe	check-for-check
+autotest__run_convert_validate_raw_arrow	C1 CONTROL a clean book (a #note containing -> included) prints no raw warning	TDLT2d1ConvertValidateRawArrowTest.C1_CleanNoWarning	exe	check-for-check
+autotest__run_cyclefix_dryrun	a: schema cycle-fix/1, mode dry-run	TDLT2d3CyclefixDryrunTest.A_SchemaAndMode	exe	check-for-check
+autotest__run_cyclefix_dryrun	a: cycles[0].verdict = mechanical	TDLT2d3CyclefixDryrunTest.A_VerdictMechanical	exe	check-for-check
+autotest__run_cyclefix_dryrun	a: cycles[0].part = a	TDLT2d3CyclefixDryrunTest.A_PartA	exe	check-for-check
+autotest__run_cyclefix_dryrun	a: 3 new_units	TDLT2d3CyclefixDryrunTest.A_ThreeNewUnits	exe	check-for-check
+autotest__run_cyclefix_dryrun	a: 18 edits	TDLT2d3CyclefixDryrunTest.A_EighteenEdits	exe	check-for-check
+autotest__run_cyclefix_dryrun	a: every documented field is present	TDLT2d3CyclefixDryrunTest.A_AllFieldsPresent	exe	check-for-check
+autotest__run_cyclefix_dryrun	a: arrays are arrays (refusals/repairs/written/backups empty)	TDLT2d3CyclefixDryrunTest.A_EmptyArrays	exe	check-for-check
+autotest__run_cyclefix_dryrun	a: ok = true, exit_code = 0	TDLT2d3CyclefixDryrunTest.A_OkAndExitCode	exe	check-for-check
+autotest__run_cyclefix_dryrun	b: exit 0	TDLT2d3CyclefixDryrunTest.B_Exit0	exe	check-for-check
+autotest__run_cyclefix_dryrun	b: recipe = member-interface	TDLT2d3CyclefixDryrunTest.B_Recipe	exe	check-for-check
+autotest__run_cyclefix_dryrun	b: edge = demouiconnect->demogageport	TDLT2d3CyclefixDryrunTest.B_Edge	exe	check-for-check
+autotest__run_cyclefix_dryrun	c: exit 2	TDLT2d3CyclefixDryrunTest.C_NoProjectExit2	exe	check-for-check
+autotest__run_cyclefix_dryrun	c: names --project	TDLT2d3CyclefixDryrunTest.C_NamesProject	exe	check-for-check
+autotest__run_cyclefix_dryrun	e: refused group: exit 1	TDLT2d3CyclefixDryrunTest.E_RefusedExit1	exe	check-for-check
+autotest__run_cyclefix_dryrun	e: refused group: Verdict: refused + a refusal line	TDLT2d3CyclefixDryrunTest.E_RefusedLines	exe	check-for-check
+autotest__run_cyclefix_dryrun	g: --cycle 0 -> exit 2 with a usage message	TDLT2d3CyclefixDryrunTest.G_CycleZero	exe	check-for-check
+autotest__run_cyclefix_dryrun	g: --cycle -3 -> exit 2	TDLT2d3CyclefixDryrunTest.G_CycleNegative	exe	check-for-check
+autotest__run_cyclefix_dryrun	g: --cycle abc -> exit 2	TDLT2d3CyclefixDryrunTest.G_CycleJunk	exe	check-for-check
+autotest__run_cyclefix_dryrun	i: SANITY ifdefclause indexed with 0 errors	TDLT2d3CyclefixDryrunTest.I_Sanity	exe	check-for-check
+autotest__run_cyclefix_dryrun	d: exit 1	TDLT2d3CyclefixDryrunTest.D_Exit1	exe	check-for-check
+autotest__run_cyclefix_dryrun	d: refusals[0].kind = stale-file	TDLT2d3CyclefixDryrunTest.D_StaleKind	exe	check-for-check
+autotest__run_cyclefix_dryrun	d: the stale refusal names DemoLogger.pas	TDLT2d3CyclefixDryrunTest.D_StaleNamesFile	exe	check-for-check
+autotest__run_cyclefix_dryrun	z1: the real library DBs are unchanged (size + mtime)	TDLT2d3CyclefixDryrunTest.Z1_LibraryUnchanged	exe	check-for-check
+autotest__run_cyclefix_dryrun	j: POSITIVE CONTROL --format text keeps the plain ERROR: line	TDLT2d3CyclefixDryrunTest.J_TextKeepsError	exe	check-for-check
+autotest__run_cyclefix_dryrun	g: --format json error: exit 2 and a JSON object with "error"	TDLT2d3CyclefixDryrunTest.G_JsonErrorObject	exe	check-for-check
+autotest__run_cyclefix_dryrun	e: --format text contains Verdict:	TDLT2d3CyclefixDryrunTest.E_TextVerdict	exe	check-for-check
+autotest__run_cyclefix_dryrun	e: no --cycle, 3 groups: names the unplanned groups 2, 3 with a --cycle <n> hint	TDLT2d3CyclefixDryrunTest.E_NotPlannedLine	exe	check-for-check
+autotest__run_cyclefix_dryrun	e: --part b on an interface-coupled group is an error (exit 2)	TDLT2d3CyclefixDryrunTest.E_PartBError	exe	check-for-check
+autotest__run_cyclefix_dryrun	j: exit 2 and a cycle-fix/1 error document (not plain-text ERROR:) naming the library	TDLT2d3CyclefixDryrunTest.J_JsonErrorDocument	exe	check-for-check
+autotest__run_cyclefix_dryrun	i: exit 1, verdict refused, a directive refusal naming CfAlpha.pas	TDLT2d3CyclefixDryrunTest.I_DirectiveRefusal	exe	check-for-check
+autotest__run_cyclefix_dryrun	e: --apply --no-compile is refused (exit 2)	TDLT2d3CyclefixDryrunTest.E_ApplyNoCompileRefused	exe	check-for-check
+autotest__run_cyclefix_dryrun	h: POSITIVE CONTROL without an ownRoots file the same plan is mechanical (exit 0)	TDLT2d3CyclefixDryrunTest.H_ControlMechanical	exe	check-for-check
+autotest__run_cyclefix_dryrun	g: default scan with --part b skips the part-a group and picks a part-b one (exit 0)	TDLT2d3CyclefixDryrunTest.G_PartBDefaultScan	exe	check-for-check
+autotest__run_cyclefix_dryrun	f: SHA-256 of every file of the copy and of its DB unchanged	TDLT2d3CyclefixDryrunTest.F_NothingWritten	exe	check-for-check
+autotest__run_cyclefix_dryrun	h: --cycle 1 -> exit 1, refusals include outside-roots	TDLT2d3CyclefixDryrunTest.H_OutsideRoots	exe	check-for-check
+autotest__run_cyclefix_dryrun	i: each refusal is reported once (no gate duplicate)	TDLT2d3CyclefixDryrunTest.I_RefusalsDistinct	exe	check-for-check
+autotest__run_enum_ordinal_overflow	uOvfMax.pas carries the UPPER-case hex form exactly once	TDLT2fEnumOrdinalOverflowTest.FixtureHasUpperHexOnce	exe	check-for-check
+autotest__run_enum_ordinal_overflow	uOvfMax.pas carries the lower-case hex form exactly once	TDLT2fEnumOrdinalOverflowTest.FixtureHasLowerHexOnce	exe	check-for-check
+autotest__run_enum_ordinal_overflow	uOvfMax.pas carries the decimal form exactly once	TDLT2fEnumOrdinalOverflowTest.FixtureHasDecimalOnce	exe	check-for-check
+autotest__run_enum_ordinal_overflow	uCtl.pas carries NONE of the three forms	TDLT2fEnumOrdinalOverflowTest.ControlHasNoHazard	exe	check-for-check
+autotest__run_enum_ordinal_overflow	index exits 0 and the DB exists	TDLT2fEnumOrdinalOverflowTest.IndexExitsZero	exe	check-for-check
+autotest__run_enum_ordinal_overflow	no EIntOverflow SKIP for uOvfMax.pas	TDLT2fEnumOrdinalOverflowTest.NoOverflowSkipForOvfMax	exe	check-for-check
+autotest__run_enum_ordinal_overflow	no SKIP of any kind for uCtl.pas	TDLT2fEnumOrdinalOverflowTest.NoSkipForCtl	exe	check-for-check
+autotest__run_enum_ordinal_overflow	--exact does not match a symbol that does not exist	TDLT2fEnumOrdinalOverflowTest.ExactDoesNotMatchMissing	exe	check-for-check
+autotest__run_enum_ordinal_overflow	OvfMarkerConst is present	TDLT2fEnumOrdinalOverflowTest.MarkerConstPresent	exe	check-for-check
+autotest__run_enum_ordinal_overflow	the uOvfMax unit row is present	TDLT2fEnumOrdinalOverflowTest.UnitRowPresent	exe	check-for-check
+autotest__run_lone_cr_line_accounting	clean.pas contains NO lone CR	TDLT4cs3LoneCrLineAccountingTest.T1LoneCrLineAccountingCheck	exe	check-for-check
+autotest__run_lone_cr_line_accounting	lonecr.pas contains EXACTLY one	TDLT4cs3LoneCrLineAccountingTest.T1LoneCrLineAccountingCheck	exe	check-for-check
+autotest__run_lone_cr_line_accounting	withlf.pas contains NO lone CR	TDLT4cs3LoneCrLineAccountingTest.T1LoneCrLineAccountingCheck	exe	check-for-check
+autotest__run_lone_cr_line_accounting	lonecr and withlf are the same LENGTH (one byte differs, 13 vs 10)	TDLT4cs3LoneCrLineAccountingTest.T1LoneCrLineAccountingCheck	exe	check-for-check
+autotest__run_lone_cr_line_accounting	lonecr is exactly one byte longer than clean	TDLT4cs3LoneCrLineAccountingTest.T1LoneCrLineAccountingCheck	exe	check-for-check
+autotest__run_lone_cr_line_accounting	clean.pas yields two empty-procedure-body findings	TDLT4cs3LoneCrLineAccountingTest.T1LoneCrLineAccountingCheck	exe	check-for-check
+autotest__run_lone_cr_line_accounting	lonecr.pas yields two	TDLT4cs3LoneCrLineAccountingTest.T1LoneCrLineAccountingCheck	exe	check-for-check
+autotest__run_lone_cr_line_accounting	withlf.pas yields two	TDLT4cs3LoneCrLineAccountingTest.T1LoneCrLineAccountingCheck	exe	check-for-check
+autotest__run_lone_cr_line_accounting	clean.pas reports 13 and 17 (regression control -- no lone CR, nothing must shift)	TDLT4cs3LoneCrLineAccountingTest.T1LoneCrLineAccountingCheck	exe	check-for-check
+autotest__run_lone_cr_line_accounting	withlf.pas reports 14 and 18 (the ORACLE -- an ordinary LF, always numbered correctly)	TDLT4cs3LoneCrLineAccountingTest.T1LoneCrLineAccountingCheck	exe	check-for-check
+autotest__run_lone_cr_line_accounting	lonecr.pas reports 14 and 18 -- THE FIX	TDLT4cs3LoneCrLineAccountingTest.T1LoneCrLineAccountingCheck	exe	check-for-check
+autotest__run_lone_cr_line_accounting	lonecr and withlf report the SAME lines	TDLT4cs3LoneCrLineAccountingTest.T1LoneCrLineAccountingCheck	exe	check-for-check
+autotest__run_lone_cr_line_accounting	and they differ from clean by exactly one line each	TDLT4cs3LoneCrLineAccountingTest.T1LoneCrLineAccountingCheck	exe	check-for-check
+autotest__run_allow_supersedes_marker	precondition: the anchor is a WRAPPED statement (it does not end in ";")	TDLT2a1AllowSupersedesMarkerTest.PreconditionWrappedStatement	exe	check-for-check
+autotest__run_cyclefix_dryrun	<*>: SANITY the 10 units indexed with 0 errors	TDLT2d3CyclefixDryrunTest.Sanity_DemoIndexed	exe	check-for-check
+autotest__run_cyclefix_dryrun	<*>: SANITY the 10 units indexed with 0 errors	TDLT2d3CyclefixDryrunTest.Outroots_Sanity	exe	check-for-check
+autotest__run_cyclefix_dryrun	<*>: SANITY the 10 units indexed with 0 errors	TDLT2d3CyclefixDryrunTest.Stale_Sanity	exe	check-for-check
+autotest__run_cyclefix_dryrun	a: exit 0	TDLT2d3CyclefixDryrunTest.A_Exit0	exe	check-for-check
+autotest__run_cyclefix_dryrun	e: --cycle 2: no Not planned line (the group was named)	TDLT2d3CyclefixDryrunTest.E_Cycle2NoNotPlanned	exe	check-for-check
+autotest__run_enum_ordinal_overflow	{0} -> {1}	TDLT2fEnumOrdinalOverflowTest.CtA	exe	check-for-check
+autotest__run_enum_ordinal_overflow	ctA -> 0 hits=1 signature='0' positional ordinal	TDLT2fEnumOrdinalOverflowTest.CtA	exe	check-for-check
+autotest__run_enum_ordinal_overflow	ctB -> 128 hits=1 signature='128' explicit initializer resets the counter	TDLT2fEnumOrdinalOverflowTest.CtB	exe	check-for-check
+autotest__run_enum_ordinal_overflow	ctC -> 129 hits=1 signature='129' reset-then-continue semantics -- the fix must not disturb this	TDLT2fEnumOrdinalOverflowTest.CtC	exe	check-for-check
+autotest__run_enum_ordinal_overflow	ohA -> 0 hits=1 signature='0' members BEFORE the terminal one were lost WITH THE FILE, not just the terminal one	TDLT2fEnumOrdinalOverflowTest.OhA	exe	check-for-check
+autotest__run_enum_ordinal_overflow	ohB -> 5 hits=1 signature='5' explicit initializer, still below the hazard	TDLT2fEnumOrdinalOverflowTest.OhB	exe	check-for-check
+autotest__run_enum_ordinal_overflow	ohForce -> 2147483647 hits=1 signature='2147483647' UPPER-case hex -- the D3DCommon / dxFontFile form	TDLT2fEnumOrdinalOverflowTest.OhForce	exe	check-for-check
+autotest__run_enum_ordinal_overflow	olForce -> 2147483647 hits=1 signature='2147483647' lower-case hex -- the Winapi.D3D10 form	TDLT2fEnumOrdinalOverflowTest.OlForce	exe	check-for-check
+autotest__run_enum_ordinal_overflow	odOnly -> 2147483647 hits=1 signature='2147483647' decimal -- the WinAPI.Media / WinAPI.UI.Core form	TDLT2fEnumOrdinalOverflowTest.OdOnly	exe	check-for-check
+autotest__run_convert_apply_pas_uses	V the fixture PROJECT index was built	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	S0 apply/1 carries pas_uses[] (an array) and the run converts	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	M1 mapped: pic1.Caption (#link Caption <- Caption) -- property, published, TPicOld in LibOld, line 22, count 1	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	M2 cast-refused: pic1.Picture (#link Glyph <- Picture : CastA, its site refused) -- line 23	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	M2b ... and the access-site refusal it stands for is in items[]	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	M3 same-name, ANCESTOR-declared, an assignment: pic1.Tag2 -- declared_in TPicBase, LibBase, line 24	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	M4 same-name METHOD CALL WITH ARGUMENTS: pic1.Refresh(1, 'two') -- method, public, TPicBase, line 25	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	M5 unmapped with its EXACT lines: pic1.DoOld -- method, public, TPicOld, lines 26,28, count 2	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	M6 unmapped on an assignment RHS: N := pic1.OldOnly -- line 27	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	M7 unmapped EVENT: pic1.OnPaint := nil -- kind event, line 30	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	M8 unmapped, declared by an INTERMEDIATE ancestor: pic1.MidOnly -- declared_in TOldMid, line 31	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	G1 global-dangling ROUTINE from the #unuse'd LibOld: OldGlobal -- instance '', kind routine, LibOld, line 29	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	G2 global-dangling CONST: OLD_MAX -- kind const, line 26	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	G3 ... the same names the remove row already gives as needed_by (one analysis)	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	N1 nothing else: exactly 11 rows -- no row for Data (reached through pic1.Picture, not an instance)	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	V2 typed const pic1.TypedK: kind const, visibility is not 'typed' (unknown = empty)	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	D1 DISCRIMINATION: without #link Caption the same member is same-name (TPicNew has Caption), not mapped	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	X1 an ancestor declared in ANOTHER --db: a1.XTag -- same-name, declared_in TXRoot, declaring_unit LibX, line 20	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	E1 POSITIVE CONTROL: E0Form converts and its pas_uses is an EMPTY array, not absent	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	R1 --no-reconcile-uses: 9 member rows, no global-dangling row (that verdict is the reconciliation's)	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	T1 text: the summary line counts every status	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	T2 text: each unmapped member is listed with its lines	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	T3 text: no pas uses line when there are none	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	W1 not-rewritten: #link Glyph.Data <- Caption (a DOTTED To path) -- pic1.Caption, line 22, not mapped	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	W2 not-rewritten: #link Caption <- Picture.Data (a DOTTED From path) -- pic1.Picture, line 23	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	W3 ... and convert-apply truly makes no .pas edit for either: no access-site-rewritten item	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	W4 text: the summary counts not-rewritten and lists each such member with its lines	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	A1 --apply: exit 0 and pas_uses equals the dry run's	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	C0 premise: the library holds BOTH TLabels and the FMX one comes first (a by-name lookup lands on it)	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	C1 uses Vcl.StdCtrls: Label1.WordWrap is declared in Vcl.StdCtrls / TCustomLabel, not FMX.StdCtrls.TLabel	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	C2 ... and Label1.Layout (absent from the FMX TLabel) gets its REAL kind and declarer	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	C3 a member NO class declares says so: resolution member-not-found, kind '' -- never an empty kind as a fact	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	C4 uses Vcl.StdCtrls, FMX.StdCtrls, Vcl.StdCtrls: the LAST entry declaring it wins (Delphi scope order) -- Vcl	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	C5 POSITIVE CONTROL: uses FMX.StdCtrls -- WordWrap IS the FMX TLabel's	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	C6 ... and Layout, which the FMX TLabel lacks, is member-not-found there	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	C7 (owner ruling 2026-10-11) no uses entry declares TLabel, the book is bare, the form is a .dfm: inferred VCL -- WordWrap is Vcl.StdCtrls / TCustomLabel, never an FMX guess	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	C8 (owner ruling 2026-10-11) text: the warning names the inference and the line to paste	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	C9 the BOOK's own qualification (#convert Vcl.StdCtrls.TLabel) settles what the unit's scope cannot	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	C10 every member row carries a resolution (X1's cross-db ancestor too)	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	K info --json: capabilities.pas_uses is true	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check
+autotest__run_convert_apply_pas_uses	K2 info --json: capabilities.pas_uses_resolution is true	TDLT2c4PasUsesTest.PasUsesCheck	exe	check-for-check

@@ -1,0 +1,40 @@
+# autotest__run_cyclefix_dryrun	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV2\scratch\logs\tests__autotest__run_cyclefix_dryrun.ps1.log
+<*>: SANITY the 10 units indexed with 0 errors	static+runtime	3	
+a: exit 0	static+runtime	1	
+a: schema cycle-fix/1, mode dry-run	static+runtime	1	
+a: cycles[0].verdict = mechanical	static+runtime	1	
+a: cycles[0].part = a	static+runtime	1	
+a: 3 new_units	static+runtime	1	
+a: 18 edits	static+runtime	1	
+a: every documented field is present	static+runtime	1	
+a: arrays are arrays (refusals/repairs/written/backups empty)	static+runtime	1	
+a: ok = true, exit_code = 0	static+runtime	1	
+b: exit 0	static+runtime	1	
+b: recipe = member-interface	static+runtime	1	
+b: edge = demouiconnect->demogageport	static+runtime	1	
+c: exit 2	static+runtime	1	
+c: names --project	static+runtime	1	
+e: --format text contains Verdict:	static+runtime	1	
+e: no --cycle, 3 groups: names the unplanned groups 2, 3 with a --cycle <n> hint	static+runtime	1	
+e: --cycle 2: no Not planned line (the group was named)	static+runtime	1	
+e: refused group: exit 1	static+runtime	1	
+e: refused group: Verdict: refused + a refusal line	static+runtime	1	
+e: --part b on an interface-coupled group is an error (exit 2)	static+runtime	1	
+e: --apply --no-compile is refused (exit 2)	static+runtime	1	
+f: SHA-256 of every file of the copy and of its DB unchanged	static+runtime	1	
+g: --cycle 0 -> exit 2 with a usage message	static+runtime	1	
+g: --cycle -3 -> exit 2	static+runtime	1	
+g: --cycle abc -> exit 2	static+runtime	1	
+g: --format json error: exit 2 and a JSON object with "error"	static+runtime	1	
+g: default scan with --part b skips the part-a group and picks a part-b one (exit 0)	static+runtime	1	
+h: POSITIVE CONTROL without an ownRoots file the same plan is mechanical (exit 0)	static+runtime	1	
+h: --cycle 1 -> exit 1, refusals include outside-roots	static+runtime	1	
+i: SANITY ifdefclause indexed with 0 errors	static+runtime	1	
+i: exit 1, verdict refused, a directive refusal naming CfAlpha.pas	static+runtime	1	
+i: each refusal is reported once (no gate duplicate)	static+runtime	1	
+d: exit 1	static+runtime	1	
+d: refusals[0].kind = stale-file	static+runtime	1	
+d: the stale refusal names DemoLogger.pas	static+runtime	1	
+j: exit 2 and a cycle-fix/1 error document (not plain-text ERROR:) naming the library	static+runtime	1	
+j: POSITIVE CONTROL --format text keeps the plain ERROR: line	static+runtime	1	
+z1: the real library DBs are unchanged (size + mtime)	static+runtime	1	

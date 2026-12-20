@@ -1503,3 +1503,8 @@ autotest__run_cyclefix_hardcast_multiclass_dcc	cee9974cd	PASS	PASS	exe
 autotest__run_cyclefix_part_all	cee9974cd	PASS	PASS	exe
 autotest__run_cyclefix_initorder_proof_dcc	cee9974cd	PASS	PASS	exe
 autotest__run_ask_no_graphviz	16c4aa9cd	PASS	PASS	exe
+autotest__run_allow_supersedes_marker	324c667ef	PASS	PASS	exe
+autotest__run_convert_apply_pas_uses	324c667ef	PASS	PASS	exe
+autotest__run_convert_validate_raw_arrow	324c667ef	PASS	PASS	exe
+autotest__run_enum_ordinal_overflow	324c667ef	PASS	PASS	exe
+autotest__run_lone_cr_line_accounting	324c667ef	PASS	PASS	exe
