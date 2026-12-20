@@ -2141,6 +2141,10 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function TableExists(const pName: string): Boolean;
+      /// <summary>1.71: the distinct unit scope lists (project_settings DCC_Namespace) of the indexed
+      /// projects, lower-cased, each in its project's order.</summary>
+      /// <returns>One array per distinct list; empty when no indexed project declares one.</returns>
+      function UnitScopeLists: TArray<TArray<string>>;
       /// <summary>1.69 INHERIT-FIX: the SQL tail ` AND NOT (...)` that drops an UNBOUND bare `inherited;`
       /// call ref from a by-name reader (FindCallersByName, CountCallerSitesByNames).</summary>
       /// <param name="pAlias">The refs alias of the reader's query.</param>
@@ -24324,6 +24328,61 @@ const
   CHeaderLanguage = 'hpp';
   CHeaderExt = '.hpp';
 
+function TSQLiteSymbolStore.UnitScopeLists: TArray<TArray<string>>;
+const
+  SQL_SCOPES = 'SELECT file_id, LOWER(TRIM(value)) FROM project_settings WHERE setting = ''DCC_Namespace'' ' +
+               'ORDER BY file_id, ordinal';
+var
+  Q     : TFDQuery;
+  ByFile: TDictionary<Int64, string>; { project file id -> its scopes, joined by ";" }
+  Seen  : TDictionary<string, Boolean>;
+  Joined: string;
+begin
+  Result:= nil;
+  if not TableExists('project_settings') then Exit;
+  Q     := TFDQuery.Create(nil);
+  ByFile:= TDictionary<Int64, string>.Create;
+  Seen  := TDictionary<string, Boolean>.Create;
+  try
+    Q.Connection:= FConn;
+    Q.Open(SQL_SCOPES);
+    while not Q.Eof do
+    begin
+      var Fid  : Int64 := Q.Fields[0].AsLargeInt;
+      var Scope: string:= Q.Fields[1].AsString;
+      if Scope <> '' then
+        ByFile.AddOrSetValue(Fid, if ByFile.TryGetValue(Fid, Joined) then Joined + ';' + Scope else Scope);
+      Q.Next;
+    end;
+    { Hundreds of packages share a few lists: keep each once. }
+    for Joined in ByFile.Values do
+      if Seen.TryAdd(Joined, True) then Result:= Result + [Joined.Split([';'])];
+  finally
+    Seen  .Free;
+    ByFile.Free;
+    Q     .Free;
+  end;
+end;
+
+{ 1.71 USESSUFFIX: the one stem AScopeLists give the bare used name ABare, or ''. Each list is
+  walked in order and its first scope S with an indexed S.ABare is that project's answer, as the
+  compiler searches. A list that reaches no such unit has no vote (that project cannot compile the
+  name); two lists with different answers decide nothing. }
+function StemByUnitScopes(const ABare: string; const AScopeLists: TArray<TArray<string>>;
+  AStems: TDictionary<string, Int64>): string;
+begin
+  Result:= '';
+  for var Scopes: TArray<string> in AScopeLists do
+    for var Scope: string in Scopes do
+    begin
+      var Stem: string:= Scope + '.' + ABare;
+      if not AStems.ContainsKey(Stem) then Continue;
+      if (Result <> '') and (Result <> Stem) then Exit('');
+      Result:= Stem;
+      Break;
+    end;
+end;
+
 procedure TSQLiteSymbolStore.ResolveUnitUseTargets;
 { Drives target_file_id resolution in Pascal rather than SQL because the
   basename-extract is fiddly across sqlite dialects (Win32 FireDAC's
@@ -24355,11 +24414,18 @@ procedure TSQLiteSymbolStore.ResolveUnitUseTargets;
         * BARE ONLY. 'uses Zeta.Alpha' with no Zeta.Alpha.pas indexed stays
           NULL rather than seizing Ns.Alpha.pas. That direction is what
           produced both measured wrong-namespace matches.
-        * UNIQUE STEM. 2+ stems carrying the segment means decline.
+        * UNIQUE STEM. 2+ stems carrying the segment means rule B2.
         * NEVER GUI. See the long comment at the call site: uniqueness is a
           property of what happens to be INDEXED, so it cannot by itself keep
           criterion 5. Refusing GUI-namespaced targets outright makes that a
           property of the rule.
+   B2. DECLARED SCOPES (1.71): a bare name 2+ stems carry (`uses Classes`:
+      System.Classes, DelphiAST.Classes) binds to the stem the indexed
+      projects' own unit scope names pick, in their order (DCC_Namespace,
+      see StemByUnitScopes). No list known, no listed scope carrying the
+      unit, or two projects disagreeing leaves the row NULL. The GUI refusal
+      above applies to the picked stem too: a list that reaches Vcl.X first
+      gives NULL, never its next scope.
 
   Measured effect on library-Win64.sqlite (85157 rows): 41.8% -> 91.0%
   resolved -- rule A 73652 rows, rule B 3871 rows across 106 bare names, none
@@ -24446,6 +24512,7 @@ var
   Hits        : Integer                    ; { distinct used-unit names that resolved }
   HeaderStems : TDictionary<string, Int64> ; { 149 HW: stem of a recovered header -> its files id }
   HeaderHits  : Integer                    ; { 149 HW: names bound by rule C }
+  ScopeLists  : TArray<TArray<string>>     ; { rule B2: the projects' unit scope names }
 begin
   T0  := TStopwatch.GetTimeStamp;
   Hits:= 0;
@@ -24530,6 +24597,7 @@ begin
       QNames.Next;
     end;
     QNames.Close;
+    ScopeLists:= UnitScopeLists;
 
     { Both keys are used: unit_name_norm hits idx_unit_uses_unit_norm so the
       UPDATE is an index seek rather than a scan of the whole table, and the
@@ -24562,7 +24630,8 @@ begin
         begin
           if Stem.Contains('.') then Continue;               // rule B is bare-only
           if not SegToStem.TryGetValue(Stem, Seen) then Continue;
-          if Seen = CStemAmbiguous then Continue;            // 2+ stems -- decline
+          if Seen = CStemAmbiguous then Seen:= StemByUnitScopes(Stem, ScopeLists, StemToFileId); // rule B2
+          if Seen = '' then Continue;                        // the scopes do not decide -- decline
           { CRITERION 5, STRUCTURALLY. Rule B is an INFERENCE -- the used name
             does not name this file, Delphi's unit scope names do -- and an
             inference must never be able to hand a unit one GUI framework's

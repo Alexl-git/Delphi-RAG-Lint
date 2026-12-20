@@ -543,6 +543,13 @@ type
   /// </remarks>
   TCallResolver = class
   strict private type
+    /// <summary>1.71 USESSUFFIX: one uses entry of a unit, see UsesSlotsOf.</summary>
+    TUsesSlot = record
+      Target: Int64  ; { files.id the entry is resolved to; 0 = unresolved }
+      Name  : string ; { the unit name as written, lower-cased }
+      Line  : Integer;
+      Col   : Integer;
+    end;
     /// <summary>v151 INC (OQ18): a ref binder AcrossHosts runs once per host.</summary>
     /// <param name="ARef"><!-- drag-lint:auto type -->const TReference</param>
     /// <param name="AReason"><!-- drag-lint:auto type -->out string</param>
@@ -761,6 +768,9 @@ type
     FSiteUsesAsc  : Boolean;
     FSiteUsesK    : Integer;
     FSiteUsesLast : TArray<string>;
+    FUnitFiles    : TObjectDictionary<string, TList<Int64>>; { 1.71 USESSUFFIX: last part of a unit name -> its .pas files; nil until asked }
+    FSlotsFile    : Int64;             { 1.71 USESSUFFIX: UsesSlotsOf's one-file cache }
+    FSlots        : TArray<TUsesSlot>;
     FDprUses  : TArray<string>;
     FDprLoaded: Boolean;
     { D01: the project's helper rows per lower-cased library type name (type_helpers by name). }
@@ -2209,6 +2219,26 @@ type
     /// units are indexed) still names its unit: the entry's name equals the declaring unit's name or is its last
     /// dotted part (UsesNamesUnit), so TComponent(X) under `uses Classes` binds System.Classes.TComponent.</remarks>
     function VisibleCastType(const ACallRef: TReference): Int64;
+    /// <summary>1.71 USESSUFFIX: the type a name at one site means, by LookupTypeName (own unit first, then the
+    /// unit listed last at that line), for the names ResolveTypeNameToSymbol declines because it does not know
+    /// the line.</summary>
+    /// <param name="ASite">The call; its line and column place the name.</param>
+    /// <param name="AReceiver">The simple receiver identifier left of the call, or '' for the called name itself.</param>
+    /// <returns>The type id; 0 when a routine, const or var also has the name, when an unresolved unit is listed
+    /// after the winner, or when LookupTypeName declines.</returns>
+    function SiteTypeByUses(const ASite: TReference; const AReceiver: string): Int64;
+    /// <summary>1.71 USESSUFFIX: the type an alias re-exports under its own name (System.Classes: `EListError =
+    /// System.SysUtils.EListError`): the members live there.</summary>
+    /// <param name="ATypeId">A type id.</param>
+    /// <returns>The named type id, or 0 when ATypeId is no such alias or the index does not hold the type.</returns>
+    function ReExportedType(ATypeId: Int64): Int64;
+    /// <summary>1.71 USESSUFFIX: the own unit's IMPLEMENTATION type of a name, declared above a line -- nearer than
+    /// any used unit's type of that name. ResolveTypeNameToSymbol declines such a pair, it does not know the line.</summary>
+    /// <param name="AName">The type text; only a plain identifier is answered.</param>
+    /// <param name="AFile">The unit the text stands in.</param>
+    /// <param name="ALine">Line of the text, or of the scope that declares it.</param>
+    /// <returns>The type id (the full declaration of a forward one), or 0.</returns>
+    function OwnImplTypeAt(const AName: string; AFile: Int64; ALine: Integer): Int64;
     /// <summary>1.70 R1: True when a uses entry of the unit holding AFileId names the unit that declares ADeclFile,
     /// by its full name or by its last dotted part (the unit-scope form `Classes` of `System.Classes`).</summary>
     /// <param name="AFileId">The file of the site; an include answers for its host unit.</param>
@@ -3109,8 +3139,37 @@ type
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function LookupUnitLevelRoutine(ACallFileId: Int64; const AName: string;
+    /// <param name="ACallLine">Start line of the call: an implementation-uses unit is visible below its clause.</param>
+    function LookupUnitLevelRoutine(ACallFileId: Int64; const AName: string; ACallLine: Integer;
       AArgCount: Integer; AArgsKnown: Boolean; out AConfidence: string): Int64;
+    /// <summary>1.71 USESSUFFIX: of same-named routines of two or more USED units, keeps the ones the compiler
+    /// sees: those of the unit listed last at ALine (the implementation uses after the interface uses), plus the
+    /// next earlier unit's while both sides carry `overload`.</summary>
+    /// <param name="AMatches">Interface routines of units AFile uses; reduced in place only when the answer is True.</param>
+    /// <param name="AFile">The unit that holds the site.</param>
+    /// <param name="ALine">Line of the site.</param>
+    /// <returns>False, AMatches untouched, when the order does not decide: one unit only, a unit listed twice or
+    /// from an include, an unresolved (UnresolvedMayDeclare) or name-declaring (type, const, var, enum value) unit listed after a kept
+    /// one, or a site inside an include of several hosts.</returns>
+    /// <remarks>Rules proved with dcc64 37.0; tests: DLT.V171usessuffix.UsesOrder.</remarks>
+    function NarrowByUsesOrder(AMatches: TList<TSymbol>; AFile: Int64; ALine: Integer): Boolean;
+    /// <summary>1.71 USESSUFFIX: the uses entries of AFile in source order, each with the file it is resolved to
+    /// (0 = unresolved). nil when an entry comes from an include or a unit is listed twice.</summary>
+    /// <param name="AFile">The using unit.</param>
+    /// <returns>The entries; cached for the last file asked, refs arrive file by file.</returns>
+    function UsesSlotsOf(AFile: Int64): TArray<TUsesSlot>;
+    /// <summary>1.71 USESSUFFIX: whether the interface of a unit declares a name.</summary>
+    /// <param name="AUnit">files.id of the unit.</param>
+    /// <param name="ALc">The name, lower-cased.</param>
+    /// <param name="ARoutines">Whether a routine of the name counts; a type, const, var or enum value always does.</param>
+    /// <returns>True when it does; a declaration in a code include counts for each of its hosts.</returns>
+    function UnitDeclares(AUnit: Int64; const ALc: string; ARoutines: Boolean): Boolean;
+    /// <summary>1.71 USESSUFFIX: whether an UNRESOLVED uses entry could declare a name. `Forms` may stand for Vcl.Forms
+    /// or FMX.Forms: when none of the indexed units it may stand for declares the name, it hides nothing.</summary>
+    /// <param name="AUnitName">The entry as written, lower-cased (TUsesSlot.Name).</param>
+    /// <param name="ALc">The name, lower-cased.</param>
+    /// <returns>False only when at least one such unit is indexed and none of them declares the name.</returns>
+    function UnresolvedMayDeclare(const AUnitName, ALc: string): Boolean;
     /// <summary>Type the receiver expression left of the call. Returns the
     /// receiver TYPE symbol id (0 when the receiver kind is unhandled or its type
     /// is unresolvable). AReceiverExpr is '' for a bare / Self call, in which case
@@ -6080,6 +6139,7 @@ begin
   FFileScope  := TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
   FIncHost    := TDictionary<Int64, TIncludeHostRow>.Create;
   FIncHosts   := TObjectDictionary<Int64, TList<TIncludeHostRow>>.Create([doOwnsValues]);
+  FSlotsFile  := -1;
   FHostBindings:= TDictionary<TRefHostKey, Int64>.Create;
   FRefHosts   := TObjectDictionary<Int64, TList<TIncludeHostRow>>.Create([doOwnsValues]);
   FSymHost    := TDictionary<Int64, Int64>.Create;
@@ -6248,6 +6308,7 @@ begin
   FChildCache.Free;
   FFileScope .Free;
   FIncHost.Free;
+  FUnitFiles.Free;
   FIncHosts.Free;
   FHostBindings.Free;
   FRefHosts.Free;
@@ -6720,10 +6781,76 @@ begin
     if SameText(U.UnitName, DeclUnit) or EndsText('.' + U.UnitName, DeclUnit) then Exit(True);
 end;
 
+function TCallResolver.SiteTypeByUses(const ASite: TReference; const AReceiver: string): Int64;
+var
+  Probe: TReference;
+  Why  : string    ;
+begin
+  Result:= 0;
+  Probe := ASite;
+  if AReceiver <> '' then
+  begin
+    { the receiver must stand right before the dot of the called name }
+    var Lines: TStringList:= LinesOf(ASite.FileId);
+    Probe.NameText    := AReceiver;
+    Probe.ReceiverText:= '';
+    Probe.StartCol    := ASite.StartCol - Length(AReceiver) - 1;
+    if (Lines = nil) or (Probe.StartCol < 1) or (ASite.StartLine < 1) or (ASite.StartLine > Lines.Count)
+       or not SameText(Copy(Lines[ASite.StartLine - 1], Probe.StartCol, Length(AReceiver) + 1), AReceiver + '.') then Exit;
+  end;
+  var Lc: string:= LowerCase(Probe.NameText);
+  if (not FNameToCands.ContainsKey(Lc)) or FNameToRoutines.ContainsKey(Lc) or FNameToUnitValues.ContainsKey(Lc)
+     or (RefUnitFile(ASite.FileId) <> ASite.FileId) then Exit;
+  Result:= LookupTypeName(Probe, Why);
+  if (Result <= 0) or DeclInRefUnit(SymbolById(Result).FileId, ASite.FileId) then Exit;
+  var Winner: Int64:= UnitFileOfDecl(SymbolById(Result).FileId);
+  var Slots : TArray<TUsesSlot>:= UsesSlotsOf(ASite.FileId);
+  for var I: Integer:= High(Slots) downto 0 do
+    if Slots[I].Line <= ASite.StartLine then
+    begin
+      if Slots[I].Target = Winner then Exit;
+      if (Slots[I].Target = 0) and UnresolvedMayDeclare(Slots[I].Name, Lc) then Break;
+    end;
+  Result:= 0;
+end;
+
+function TCallResolver.OwnImplTypeAt(const AName: string; AFile: Int64; ALine: Integer): Int64;
+var
+  Cands: TList<TSymbol>;
+begin
+  Result:= 0;
+  if (ALine <= 0) or not FNameToCands.TryGetValue(LowerCase(Trim(AName)), Cands) then Exit;
+  var Seen: Boolean:= False;
+  for var C: TSymbol in Cands do
+    if C.FileId = AFile then
+    begin
+      var S: TSymbol:= SymbolById(C.Id);
+      if not IsUnitLevelDecl(S) then Continue;
+      if not SameText(S.Section, 'implementation') or (Trim(S.GenericParams) <> '') then Exit(0);
+      Seen:= Seen or (S.StartLine <= ALine);
+      { a forward `TFoo = class;` has neither heritage nor members: its later full declaration is the type }
+      if (Result = 0) or (Trim(S.Heritage) <> '') or (ChildrenOf(S.Id).Count > 0) then Result:= S.Id;
+    end;
+  if not Seen then Result:= 0;
+end;
+
+function TCallResolver.ReExportedType(ATypeId: Int64): Int64;
+var
+  Cands: TList<TSymbol>;
+begin
+  Result:= 0;
+  if ATypeId <= 0 then Exit;
+  var Alias: TSymbol:= SymbolById(ATypeId);
+  if (Alias.Kind <> skTypeAlias) or not EndsText('.' + Alias.Name, Trim(Alias.Signature))
+     or not FNameToCands.TryGetValue(LowerCase(Alias.Name), Cands) then Exit;
+  for var C: TSymbol in Cands do
+    if (C.Id <> ATypeId) and SameText(SymbolById(C.Id).QualifiedName, Trim(Alias.Signature)) then Result:= C.Id;
+end;
+
 function TCallResolver.VisibleCastType(const ACallRef: TReference): Int64;
 begin
   Result:= ResolveTypeNameToSymbol(ACallRef.NameText, ACallRef.FileId);
-  if Result <= 0 then Exit;
+  if Result <= 0 then Exit(SiteTypeByUses(ACallRef, ''));
   var DeclFile: Int64:= SymbolById(Result).FileId;
   if not (DeclInRefUnit(DeclFile, ACallRef.FileId) or CandInScope(ACallRef.FileId, DeclFile) or InSystemUnit(Result)
           or UsesNamesUnit(ACallRef.FileId, DeclFile)) then
@@ -6751,6 +6878,16 @@ var
     try
       for var C: TSymbol in ACands do
         if CandInScope(AFile, C.FileId) then Picked.Add(SymbolById(C.Id));
+      { 1.71 USESSUFFIX: a forward `TStream = class;` is not a second type of its unit (as FullDeclOverForward reads it) }
+      for var I: Integer:= Picked.Count - 1 downto 0 do
+        if (Trim(Picked[I].Heritage) = '') and (ChildrenOf(Picked[I].Id).Count = 0) then
+          for var D: TSymbol in Picked do
+            if (D.FileId = Picked[I].FileId) and (D.Kind = Picked[I].Kind) and (D.StartLine > Picked[I].StartLine)
+               and (Trim(D.GenericParams) = Trim(Picked[I].GenericParams)) then
+            begin
+              Picked.Delete(I);
+              Break;
+            end;
       var Units: TArray<string>:= [];
       for var S: TSymbol in Picked do
       begin
@@ -6762,7 +6899,7 @@ var
       if AQual <> '' then
       begin
         for var I: Integer:= 0 to Picked.Count - 1 do
-          if SameText(Units[I], AQual) then
+          if SameText(Units[I], AQual) or EndsText('.' + AQual, Units[I]) then { `Classes.TStream`: System.Classes }
           begin
             if Result <> 0 then Exit(0);
             Result:= Picked[I].Id;
@@ -6921,6 +7058,35 @@ begin
       Inc(InScopeCount);
       if InScopeIdx < 0 then InScopeIdx:= ci;
     end;
+  { 1.71 USESSUFFIX: a used unit's IMPLEMENTATION type is private to it (System.Classes' own PCurrency): drop it
+    and count again. }
+  if InScopeCount > 0 then
+  begin
+    var Visible: TList<TSymbol>:= TList<TSymbol>.Create;
+    try
+      for var C: TSymbol in Cands do
+        if DeclInRefUnit(C.FileId, ADeclFileId) or not CandInScope(ADeclFileId, C.FileId)
+           or not SameText(SymbolById(C.Id).Section, 'implementation') then
+          Visible.Add(C);
+      if Visible.Count < Cands.Count then
+      begin
+        Kept.Free;
+        Kept   := Visible;
+        Visible:= nil;
+        Cands  := Kept;
+        InScopeIdx  := -1;
+        InScopeCount:= 0;
+        for ci:= 0 to Cands.Count - 1 do
+          if CandInScope(ADeclFileId, Cands[ci].FileId) then
+          begin
+            Inc(InScopeCount);
+            if InScopeIdx < 0 then InScopeIdx:= ci;
+          end;
+      end;
+    finally
+      Visible.Free;
+    end;
+  end;
   { 1.70 K2: a System built-in no visible unit redeclares is the built-in -- never the one type of that name in a
     unit this file does not use (AdISapi.LongWord). System is used implicitly, so its own declaration still answers. }
   var SystemQual: Boolean:= (Qual = '') or SameText(Qual, SYSTEM_UNIT);
@@ -7574,7 +7740,8 @@ begin
         ArgId  := FSiteArgTypeIds[I];
         if (TypeId > 0) and (ArgId > 0) then
         begin
-          if TypeId <> ArgId then Exact:= False;
+          { 1.71 USESSUFFIX: Winapi.Windows' `TRect = System.Types.TRect` is the same type as System.Types.TRect }
+          if (TypeId <> ArgId) and (ReExportedType(TypeId) <> ArgId) and (ReExportedType(ArgId) <> TypeId) then Exact:= False;
         end
         else if (TypeId > 0) or (ArgId > 0) then
         begin
@@ -7923,7 +8090,178 @@ begin
   end;
 end;
 
-function TCallResolver.LookupUnitLevelRoutine(ACallFileId: Int64; const AName: string;
+function TCallResolver.UsesSlotsOf(AFile: Int64): TArray<TUsesSlot>;
+var
+  Scope: TList<Int64>;
+begin
+  if AFile = FSlotsFile then Exit(FSlots);
+  FSlotsFile:= AFile;
+  FSlots    := nil;
+  var Found: TArray<TUsesSlot>:= nil;
+  if not FFileScope.TryGetValue(AFile, Scope) then Scope:= nil;
+  for var U: TUnitUse in FStore.GetUnitUsesForFile(AFile) do
+  begin
+    if U.FromInclude then Exit(nil);
+    var Slot: TUsesSlot:= Default(TUsesSlot);
+    Slot.Name:= LowerCase(U.UnitName);
+    Slot.Line:= U.StartLine;
+    Slot.Col := U.StartCol;
+    { FFileScope holds exactly the resolved targets; a bare name may stand for a dotted unit (ResolveUnitUseTargets B / B2). }
+    if Scope <> nil then
+      for var Target: Int64 in Scope do
+      begin
+        var Stem: string:= ChangeFileExt(ExtractFileName(FStore.GetFilePath(Target)), '');
+        if SameText(Stem, U.UnitName) or (not U.UnitName.Contains('.') and EndsText('.' + U.UnitName, Stem)) then
+          Slot.Target:= Target;
+      end;
+    for var Other: TUsesSlot in Found do
+      if (Slot.Target > 0) and (Other.Target = Slot.Target) then Exit(nil);
+    var At: Integer:= Length(Found);
+    while (At > 0) and ((Found[At - 1].Line > Slot.Line)
+          or ((Found[At - 1].Line = Slot.Line) and (Found[At - 1].Col > Slot.Col))) do Dec(At);
+    Insert(Slot, Found, At);
+  end;
+  FSlots:= Found;
+  Result:= Found;
+end;
+
+function TCallResolver.UnitDeclares(AUnit: Int64; const ALc: string; ARoutines: Boolean): Boolean;
+
+  function InUnit(ADeclFile: Int64): Boolean;
+  var
+    Hosts: TList<TIncludeHostRow>;
+  begin
+    Result:= UnitFileOfDecl(ADeclFile) = AUnit;
+    if not Result and FIncHosts.TryGetValue(ADeclFile, Hosts) then
+      for var H: TIncludeHostRow in Hosts do
+        if H.HostFileId = AUnit then Exit(True);
+  end;
+
+var
+  Syms  : TList<TSymbol>;
+  Values: TList<TEnumValueDecl>;
+begin
+  Result:= False;
+  if FNameToCands.TryGetValue(ALc, Syms) then
+    for var S: TSymbol in Syms do
+      if InUnit(S.FileId) and not SameText(SymbolById(S.Id).Section, 'implementation') and IsUnitLevelDecl(SymbolById(S.Id)) then
+        Exit(True);
+  if FNameToUnitValues.TryGetValue(ALc, Syms) then
+    for var S: TSymbol in Syms do
+      if InUnit(S.FileId) and not SameText(S.Section, 'implementation') then Exit(True);
+  if FNameToEnumValues.TryGetValue(ALc, Values) then
+    for var E: TEnumValueDecl in Values do
+      if InUnit(E.FileId) then Exit(True);
+  if ARoutines and FNameToRoutines.TryGetValue(ALc, Syms) then
+    for var S: TSymbol in Syms do
+      if InUnit(S.FileId) and not SameText(S.Section, 'implementation') then Exit(True);
+end;
+
+function TCallResolver.UnresolvedMayDeclare(const AUnitName, ALc: string): Boolean;
+var
+  Files: TList<Int64>;
+begin
+  if FUnitFiles = nil then
+  begin
+    FUnitFiles:= TObjectDictionary<string, TList<Int64>>.Create([doOwnsValues]);
+    for var Id: Int64 in FStore.GetAllFileIds do
+    begin
+      var Path: string:= FStore.GetFilePath(Id);
+      if not SameText(ExtractFileExt(Path), '.pas') then Continue;
+      var Stem: string:= LowerCase(ChangeFileExt(ExtractFileName(Path), ''));
+      var Last: string:= Copy(Stem, Stem.LastIndexOf('.') + 2, MaxInt);
+      if not FUnitFiles.TryGetValue(Last, Files) then
+      begin
+        Files:= TList<Int64>.Create;
+        FUnitFiles.Add(Last, Files);
+      end;
+      Files.Add(Id);
+    end;
+  end;
+  Result:= True;
+  if not FUnitFiles.TryGetValue(Copy(AUnitName, AUnitName.LastIndexOf('.') + 2, MaxInt), Files) then Exit;
+  var Known: Boolean:= False;
+  for var Id: Int64 in Files do
+  begin
+    { a partly qualified name (`Win.Registry`) stands only for a unit that ends with all of it }
+    var Stem: string:= LowerCase(ChangeFileExt(ExtractFileName(FStore.GetFilePath(Id)), ''));
+    if (Stem <> AUnitName) and not Stem.EndsWith('.' + AUnitName) then Continue;
+    Known:= True;
+    if UnitDeclares(Id, ALc, True) then Exit;
+  end;
+  Result:= not Known;
+end;
+
+function TCallResolver.NarrowByUsesOrder(AMatches: TList<TSymbol>; AFile: Int64; ALine: Integer): Boolean;
+
+  { The bulk-read row of a routine carries no directives. }
+  function IsOverload(const ASym: TSymbol): Boolean;
+  begin
+    Result:= ContainsText(' ' + SymbolById(ASym.Id).Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN);
+  end;
+
+var
+  Kept: TList<TSymbol>;
+
+  function IsKept(AId: Int64): Boolean;
+  begin
+    Result:= False;
+    for var K: TSymbol in Kept do
+      if K.Id = AId then Exit(True);
+  end;
+
+begin
+  Result:= False;
+  if AMatches.Count < 2 then Exit;
+  { a call written in a code include stands in its host's code, below every uses clause }
+  var Host: Int64:= RefUnitFile(AFile);
+  if Host <> AFile then ALine:= MaxInt;
+  AFile:= Host;
+  var Slots: TArray<TUsesSlot>:= UsesSlotsOf(AFile);
+  var Lc   : string           := LowerCase(AMatches[0].Name);
+  Kept:= TList<TSymbol>.Create;
+  try
+    for var I: Integer:= High(Slots) downto 0 do
+    begin
+      if Slots[I].Line > ALine then Continue; { the implementation uses, for a site above them }
+      if Slots[I].Target = 0 then
+      begin
+        if not UnresolvedMayDeclare(Slots[I].Name, Lc) then Continue;
+        if Kept.Count = 0 then Exit;
+        { Listed BEFORE the kept set it hides nothing of it; only an earlier `overload` set it might cut off is undecided. }
+        for var S: TSymbol in AMatches do
+          if IsOverload(S) and not IsKept(S.Id) then Exit;
+        Break;
+      end;
+      var HasOverload: Boolean:= False;
+      var FirstOfUnit: Integer:= Kept.Count;
+      for var S: TSymbol in AMatches do
+        if UnitFileOfDecl(S.FileId) = Slots[I].Target then
+        begin
+          Kept.Add(S);
+          HasOverload:= HasOverload or IsOverload(S);
+        end;
+      if Kept.Count = FirstOfUnit then
+      begin
+        if not UnitDeclares(Slots[I].Target, Lc, False) then Continue;
+        if Kept.Count = 0 then Exit;
+        Break; { it hides the earlier units, not the later overload set already kept }
+      end;
+      if HasOverload then Continue;
+      { No `overload`: as the latest unit it hides the earlier ones; behind an overload set it is hidden itself. }
+      if FirstOfUnit > 0 then Kept.DeleteRange(FirstOfUnit, Kept.Count - FirstOfUnit);
+      Break;
+    end;
+    if (Kept.Count = 0) or (Kept.Count = AMatches.Count) then Exit;
+    AMatches.Clear;
+    AMatches.AddRange(Kept);
+    Result:= True;
+  finally
+    Kept.Free;
+  end;
+end;
+
+function TCallResolver.LookupUnitLevelRoutine(ACallFileId: Int64; const AName: string; ACallLine: Integer;
   AArgCount: Integer; AArgsKnown: Boolean; out AConfidence: string): Int64;
 var
   Cands  : TList<TSymbol>;
@@ -7955,6 +8293,20 @@ begin
       if (S.FileId <> ACallFileId) and SameText(S.Section, 'interface')
          and CandInScope(ACallFileId, S.FileId) then Matches.Add(S);
     DropCopiesBesideOwn(Matches, 0); { 1.67 COPYBIND-167: a project copy's routine never outbids the project's own }
+    var All: TArray<TSymbol>:= Matches.ToArray;
+    if NarrowByUsesOrder(Matches, ACallFileId, ACallLine) and AArgsKnown then
+    begin
+      { A winner that refuses the argument count cannot be what compiled (an IFDEF the index did not follow): undecided. }
+      var Fits: Boolean:= False;
+      var Lo, Hi: Integer;
+      for S in Matches do
+        Fits:= Fits or not SignatureArityRange(S.Signature, Lo, Hi) or InRange(AArgCount, Lo, Hi);
+      if not Fits then
+      begin
+        Matches.Clear;
+        Matches.AddRange(All);
+      end;
+    end;
     Result:= PickFromMatches(Matches, AArgCount, AArgsKnown, AConfidence);
   finally
     Matches.Free;
@@ -9055,7 +9407,11 @@ begin
   begin
     if AReceiver <> '' then Result:= 'not-found'
     else if UnitScopeDeclaresValue(ARef.FileId, Lc) then Result:= 'shadowed'
-    else AddVisibleUnitRoutines(ARef.FileId, Lc, AMatches);
+    else
+    begin
+      AddVisibleUnitRoutines(ARef.FileId, Lc, AMatches);
+      NarrowByUsesOrder(AMatches, ARef.FileId, ARef.StartLine);
+    end;
   end;
   if (Result = '') and (AMatches.Count = 0) then Result:= 'not-found';
 end;
@@ -10525,6 +10881,7 @@ var
     if TypeText <> '' then
       Result:= if TypeText.StartsWith('^') or (ArrayElementTypeText(TypeText) <> '') then 0 // no members
                else ResolveTypeNameToSymbol(TypeText, TextFile);
+    if (Result = 0) and (TypeText <> '') then Result:= OwnImplTypeAt(TypeText, TextFile, SymbolById(TextScope).StartLine);
     Result:= DerefPointerAlias(Result);
   end;
 
@@ -11348,6 +11705,7 @@ begin
   if TryParseCastTarget(AReceiverExpr, CastType) then
   begin
     Result:= ResolveTypeNameToSymbol(CastType, ACallRef.FileId);
+    if Result = 0 then Result:= OwnImplTypeAt(CastType, ACallRef.FileId, ACallRef.StartLine);
     AText.Text:= if Result > 0 then NormalizeTypeLeaf(CastType) else '';
     if (Result = 0) and AReceiverExpr.StartsWith(CastType + '(', True) and IsIdentChain([CastType]) then
     begin
@@ -11700,6 +12058,15 @@ begin
   if (Result > 0) or ((AText.Text = '') and (FnText <> '')) then AText.Text:= FnText;
   if Result > 0 then Exit;
 
+  { 1.71 USESSUFFIX: a type name whose candidates need the site's line -- the own unit's implementation type
+    beside a used one, or units of both uses sections. }
+  Result:= SiteTypeByUses(ACallRef, AReceiverExpr);
+  if Result > 0 then
+  begin
+    AText.Text:= AReceiverExpr;
+    Exit;
+  end;
+
   // Unresolved receiver identifier (unknown local/param/field, and not a type we
   // can name) -> Result stays 0 (leave unresolved). Item 4: when nothing in this
   // index even names its type, the identifier goes to the library oracle as a
@@ -11880,6 +12247,7 @@ begin
     end;
   end;
   Result:= ResolveTypeNameToSymbol(ATypeText, AFileId);
+  if (Result = 0) and Plain and (ADecl.FileId = AFileId) then Result:= OwnImplTypeAt(Name, AFileId, ADecl.StartLine);
 end;
 
 function TCallResolver.MemberAccessMode(const ARef: TReference): string;
@@ -15378,6 +15746,7 @@ begin
   if TypeId > 0 then
   begin
     Target:= LookupMethodOnType(TypeId, ACallRef.NameText, ArgCount, ArgsKnown, Conf);
+    if Target <= 0 then Target:= LookupMethodOnType(ReExportedType(TypeId), ACallRef.NameText, ArgCount, ArgsKnown, Conf);
     if Target > 0 then
     begin
       Result.TargetSymbolId:= Target;
@@ -15512,7 +15881,7 @@ begin
   // typing answered 0 (a receiver that TYPED is a value, and a routine missing
   // from its type must not be looked up in a unit instead) and unless the
   // receiver resolves to exactly one unit that nothing nearer shadows.
-  Target:= if Rcv = '' then LookupUnitLevelRoutine(ACallRef.FileId, ACallRef.NameText, ArgCount, ArgsKnown, Conf) else LookupUnitQualifiedRoutine(ACallRef, Rcv, TypeId, ArgCount, ArgsKnown, Conf);
+  Target:= if Rcv = '' then LookupUnitLevelRoutine(ACallRef.FileId, ACallRef.NameText, ACallRef.StartLine, ArgCount, ArgsKnown, Conf) else LookupUnitQualifiedRoutine(ACallRef, Rcv, TypeId, ArgCount, ArgsKnown, Conf);
   if Target > 0 then
   begin
     // ReceiverTypeSymbolId is CLEARED, matching the lexical rung above. For a
@@ -15530,8 +15899,10 @@ begin
     hold, and a PROJECT helper for that name in scope (`LIni.ReadBoolean`, MSCTYPES'
     TMemIniFileHelper on the library's TMemIniFile). Before rung 5 on purpose: in Delphi
     a helper's method hides a same-named method of the type it helps, so the library is
-    asked only for what the helper does not declare. }
-  if (Result.TargetSymbolId = 0) and (TypeId = 0) and (Rcv <> '') and (RcvType.Pending = '') then
+    asked only for what the helper does not declare.
+    1.71 USESSUFFIX: also for a receiver typed to a type of that very name whose helper edge names no symbol
+    (Vcl.Skia's TSkBitmapHelper): no method or member of the type answered above. }
+  if (Result.TargetSymbolId = 0) and ((TypeId = 0) or SameText(SymbolById(TypeId).Name, RcvType.Text)) and (Rcv <> '') and (RcvType.Pending = '') then
   begin
     Target:= LookupLibraryTypeHelper(ACallRef, RcvType.Text, ArgCount, ArgsKnown, Conf);
     if Target > 0 then
