@@ -1,1 +1,2 @@
 run_v161_fp_scope.ps1 -> DLT.T2o1.FpScope DELETED 2.1 CONV12 (exe-mode AGREE PASS/PASS, same engine; check for check, 22 checks = 22 cases; RED: stub engine fails the same 12 of 22 on both the runner and the twin)
+run_v152_VSRESTART_plannedstop.ps1 -> DLT.T4fs6.V152VsrestartPlannedstop DELETED 2.1 CONV12 (exe-mode AGREE PASS/PASS, same engine; check for check, 6 checks = 6 cases; node.exe and source reads only, no engine arm so RED n/a; PARITY and RED rows already in t4fs6)
