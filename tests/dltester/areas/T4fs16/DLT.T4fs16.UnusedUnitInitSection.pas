@@ -108,7 +108,7 @@ begin
     var OldLib: string:= Fx.P('oldlib.sqlite');
     TFile.Copy(LibDb, OldLib);
     var Stamp: string:= TS8Sql.Scalar(OldLib, 'select value from schema_meta where key=''resolver_fingerprint''');
-    Stamp:= TRegEx.Replace(Stamp, 'r=[0-9.]+-alpha', 'r=1.19.0-alpha');
+    Stamp:= TRegEx.Replace(Stamp, 'r=[^;]+', 'r=1.19.0-alpha');
     TS8Sql.Exec(OldLib, 'update schema_meta set value=''' + Stamp.Replace('''', '''''') + ''' where key=''resolver_fingerprint''');
     FRec.Add('setup: copy stamped with the older resolver', M(Stamp, 'r=1\.19\.0-alpha'), Stamp);
     var Old: string:= LineOf(RunLint(Fx, OldLib, PrjDb, 'oldlib'), 'uIdleInit');

@@ -1,4 +1,4 @@
-unit DRagLint.Resolver.TypeAt;
+unit DRagLint.Resolver.TypeAt;  // dl:ok unit-too-large@1b2f -- v171 TYPEATGUESS: 8 routines of one lookup added; splitting the resolver unit is its own change
 
 interface
 
@@ -32,6 +32,14 @@ type
     Note       : string    ;
     OwnerTypeFallback : Boolean;   // True only when the LHS type resolved but the member was NOT found on it or any base
     ResolvedStoreIndex: Integer;   // index into the AStores array the Resolved symbol came from; -1 if none
+    /// <summary>Resolved was found by its name alone: the only symbol of that name within reach, but neither the index
+    /// nor the language's scope rules say that this use means it. Show it as a guess, never as a fact.</summary>
+    ByNameOnly: Boolean;
+    /// <summary>Several unrelated symbols carry the name and nothing decides between them: HasResolved is False and Note
+    /// names two of them.</summary>
+    Ambiguous : Boolean;
+    /// <summary>Resolved is a name the compiler supplies through System (`Length`, `MaxInt`); it has no indexed row (Id 0).</summary>
+    IsIntrinsic: Boolean;
   end;
 
   /// <summary>What Rename may act on at a file position: one certain symbol, or why there is none.</summary>
@@ -69,6 +77,10 @@ type
       /// type resolved but the member could not be found on it or any base;
       /// ResolvedStoreIndex names the store the resolved symbol came from.</returns>
       /// <remarks>
+      /// <para>Order for a bare name: the routine's own parameters and locals, the index's binding of the reference, the
+      /// declaration at the position, Result, the members of the enclosing type, unit-level names of the own unit and of
+      /// the used units, the names System supplies. Only then a search by name: one candidate is answered with
+      /// ByNameOnly, several give no answer (Ambiguous).</para>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoTypeAt (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.SelectSymbolAt (DRagLint.LSP.Server.pas), DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve/4 (DRagLint.Resolver.TypeAt.pas), DRagLint.Resolver.TypeAt.TTypeAtResolver.ResolveMemberScope (DRagLint.Resolver.TypeAt.pas)</para>
       /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.FindContainingSymbol, DRagLint.Core.Interfaces.ISymbolStore.FindEnclosingRoutineByImpl, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Interfaces.ISymbolStore.GuiFrameworkInUse, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines (+15 more)</para>
@@ -432,50 +444,19 @@ begin
     if (Used <> '') and StartsText(Used + '.', AQName) then Exit(True);
 end;
 
-{ Like FindTypeAnywhere, but PREFERS a candidate the hovering file can actually
-  see -- one declared under a unit in its own uses clause.
-
-  WHY (owner, live IDE, 2026-08-19). `if (WindowState = wsMinimized)` inside a
-  TfrmZeissCopy method resolved to `Abcutil.TabcLauncher.WindowState :
-  TabcShowWindowStyle`. Abcutil appears ZERO times in that file. The correct
-  answer, Vcl.Forms.TCustomForm.WindowState, was in the same index -- the flat
-  first-hit lookup simply reached the other one first.
-
-  The enclosing class's ancestry would be the more precise scope, but it is not
-  available here: TfrmZeissCopy descends from TdxRibbonForm, whose declaration
-  lives in the LIBRARY index while the class lives in the PROJECT index, and
-  ancestor links are resolved per-database at index time -- so the walk reports
-  it unresolved and stops. The uses clause is a fact the file carries itself and
-  needs no cross-database resolution.
-
-  NARROWS, NEVER BLANKS: with no used-unit candidate the original lookup runs
-  unchanged, so a symbol that only exists in an unused unit still resolves. That
-  is the difference between a filter and a fail-closed rule, and it is guarded.
-
-  AOwnUnit IS NOT OPTIONAL POLISH -- it stops this function INVERTING Delphi
-  scope. AUsedUnits is the file's uses clause, and a unit does not use itself,
-  so "prefer a used unit" on its own ranks EVERY OTHER unit above the file's own
-  declarations. Field names collide across units constantly (FList,
-  FConnection, FSharedFieldX), so without the own-unit pass the fix for one
-  wrong answer buys a different wrong answer. Own unit first, used units second,
-  flat lookup last -- which is the order Delphi itself resolves in.
-
-  STILL NOT FULL SCOPE RESOLUTION: two used units declaring the same name are
-  separated only by store order, and the uses graph is not followed
-  transitively. It settles the cases that occur, from facts already indexed.
-
-  PARAMETERS AND LOCALS (1.67 TAILS167 R5). A parameter or local is visible only
-  inside its own routine, but every pass below meets same-named rows in
+{ PARAMETERS AND LOCALS (1.67 TAILS167 R5). A parameter or local is visible only
+  inside its own routine, but a lookup by name meets same-named rows in
   qualified-name order: `Item.BetaField` inside Second answered First's
   parameter Item (TAlpha) because HijackFixture.First.Item sorts first, and a
   routine's own parameter lost to a unit variable that sorts before it. With a
   scope given (AScopeStore, AScopeRoutineIds: see RoutineScopeChain), the
   position's own parameters and locals are tried FIRST, innermost routine first,
-  and every later pass skips a parameter or local of any other routine. That
+  and every later step skips a parameter or local of any other routine. That
   can leave a name unresolved whose only rows are other routines' parameters --
   the honest answer, which hands the caller to its source-scan inference. Values
   stay candidates (the member-access LHS is a value), so this is no kind filter. }
 const
+  RESULT_NAME = 'Result';
   { The kinds FindEnclosingRoutineByImpl answers: the routines a scope is made of. }
   RoutineScopeKinds = [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
   { A nesting depth no source reaches; ends the walk on a corrupt parent_id cycle. }
@@ -525,78 +506,6 @@ begin
     if Id = ASym.ParentId then Exit(True);
 end;
 
-function ResolveMemberOnType(const AStore: ISymbolStore; ATypeId: Int64; const AMember: string;
-  AArgCount: Integer = -1): TSymbol; forward;
-
-function FindTypeAnywherePreferringUses(const AStores: TArray<ISymbolStore>; const AName: string;
-  out AStore: ISymbolStore; const AUsedUnits: TArray<string>; const AOwnUnit: string = '';
-  const AScopeStore: ISymbolStore = nil; const AScopeRoutineIds: TArray<Int64> = nil): TSymbol;
-var
-  I  : Integer;
-  Sym: TSymbol;
-  Id : Int64  ;
-begin
-  if AScopeStore <> nil then
-    for Id in AScopeRoutineIds do
-    begin
-      Sym:= AScopeStore.FindChildSymbolByName(Id, AName);
-      if (Sym.Id > 0) and (Sym.Kind in [skParam, skLocalVar]) then
-      begin
-        AStore:= AScopeStore;
-        Exit(Sym);
-      end;
-    end;
-  { 1.69 RENAME-FIX: then the members of the type the routine belongs to. The own-unit pass below answers the FIRST
-    class of the unit with such a member, whichever class the code sits in. The outermost routine is the method. }
-  if (AScopeStore <> nil) and (Length(AScopeRoutineIds) > 0) then
-  begin
-    var Method: TSymbol:= AScopeStore.GetSymbolById(AScopeRoutineIds[High(AScopeRoutineIds)]);
-    var Owner: TSymbol:= Default(TSymbol);
-    if Method.ParentId > 0 then Owner:= AScopeStore.GetSymbolById(Method.ParentId);
-    if (Owner.Id > 0) and (Owner.Kind in [skClass, skRecord, skInterface]) then
-    begin
-      Sym:= ResolveMemberOnType(AScopeStore, Owner.Id, AName);
-      if Sym.Id > 0 then
-      begin
-        AStore:= AScopeStore;
-        Exit(Sym);
-      end;
-    end;
-  end;
-  { StartsText directly rather than DeclaredUnderAUsedUnit(..., [AOwnUnit]):
-    this runs per candidate on every hover, and the helper would allocate a
-    one-element dynamic array each time to express the same test. }
-  if AOwnUnit <> '' then
-    for I:= 0 to High(AStores) do
-      for Sym in AStores[I].FindSymbolsByNameAnyCase(AName) do { 1.67 STORE-CASE }
-        if StartsText(AOwnUnit + '.', Sym.QualifiedName)
-          and VisibleFromScope(AStores[I], Sym, AScopeStore, AScopeRoutineIds) then
-        begin
-          AStore:= AStores[I];
-          Exit(Sym);
-        end;
-  if Length(AUsedUnits) > 0 then
-    for I:= 0 to High(AStores) do
-      for Sym in AStores[I].FindSymbolsByNameAnyCase(AName) do { 1.67 STORE-CASE }
-        if DeclaredUnderAUsedUnit(Sym.QualifiedName, AUsedUnits)
-          and VisibleFromScope(AStores[I], Sym, AScopeStore, AScopeRoutineIds) then
-        begin
-          AStore:= AStores[I];
-          Exit(Sym);
-        end;
-  if AScopeStore = nil then Exit(FindTypeAnywhere(AStores, AName, AStore));
-  { FindTypeAnywhere's flat first hit, minus the rows no scope can see. }
-  for I:= 0 to High(AStores) do
-    for Sym in AStores[I].FindSymbolsByExactName(AName) do
-      if VisibleFromScope(AStores[I], Sym, AScopeStore, AScopeRoutineIds) then
-      begin
-        AStore:= AStores[I];
-        Exit(Sym);
-      end;
-  FillChar(Result, SizeOf(Result), 0);
-  AStore:= nil;
-end;
-
 { The GUI framework a qualified name belongs to -- 'Vcl', 'FMX', or '' for
   everything else. Only these two matter: they are the pair that declares the
   same control names twice. }
@@ -626,9 +535,53 @@ begin
   Result:= (Ns <> '') and not SameText(Ns, AFramework);
 end;
 
-function FindTypeWithMembersAnywhere(const AStores: TArray<ISymbolStore>; const AName: string;
-  out AStore: ISymbolStore; const AUsedUnits: TArray<string> = nil;
-  const AFramework: string = ''): TSymbol;
+function ParseGenericBase(const ASig: string; out ABaseName: string; out AArity: Integer): Boolean;
+{ 'TList<TToken>' -> ('TList', 1); 'TDictionary<TKey, TList<T>>' -> ('TDictionary', 2).
+  AArity = 1 + count of TOP-LEVEL commas inside the OUTERMOST <...>. False when no '<'. }
+var
+  I, Depth, Lt: Integer;
+begin
+  Result:= False;
+  ABaseName:= '';
+  AArity:= 0;
+  Lt:= System.Pos('<', ASig);
+  if Lt <= 1 then Exit;
+  ABaseName:= Trim(Copy(ASig, 1, Lt - 1));
+  if ABaseName = '' then Exit;
+  AArity:= 1;
+  Depth:= 0;
+  for I:= Lt to Length(ASig) do
+  begin
+    case ASig[I] of
+      '<': Inc(Depth);
+      '>': begin
+             Dec(Depth);
+             if Depth = 0 then Break;
+           end;
+      ',': if Depth = 1 then Inc(AArity);
+    end;
+  end;
+  Result:= True;
+end;
+
+type
+  { What a position can see, read once per Resolve. }
+  TNameScope = record
+    Stores    : TArray<ISymbolStore>;
+    UsedUnits : TArray<string>;   { the file's uses clause }
+    OwnUnit   : string;
+    Framework : string;           { 'Vcl', 'FMX' or '' }
+    RoutineIds: TArray<Int64>;    { RoutineScopeChain, ids of RoutineStore }
+    RoutineStore: ISymbolStore;   { nil when the file is in no index }
+  end;
+
+const
+  SYSTEM_UNIT = 'System';
+  ANY_ARITY = -1;
+
+function FindTypeWithMembers(const AScope: TNameScope; const AName: string;
+  out AStore: ISymbolStore; out AByNameOnly: Boolean;
+  AArity: Integer = ANY_ARITY; ADepth: Integer = 0): TSymbol;
 { Like FindTypeAnywhere, but does not settle for the FIRST symbol carrying the
   name -- it prefers one that actually has members.
 
@@ -645,7 +598,7 @@ function FindTypeWithMembersAnywhere(const AStores: TArray<ISymbolStore>; const 
   'TFoo = Other.TFoo' resolves to the real declaration rather than being
   discarded for having no children of its own.
 
-  v1.7: AUsedUnits NARROWS THE HEURISTIC WITH THE ONE FACT THAT DECIDES IT.
+  v1.7: AScope.UsedUnits NARROWS THE HEURISTIC WITH THE ONE FACT THAT DECIDES IT.
 
   Reported 2026-08-19: hovering `FRetryTimer.Enabled` in a VCL unit answered
   `FMX.Types.TTimer.Enabled`. Both frameworks declare TTimer, both have
@@ -661,12 +614,18 @@ function FindTypeWithMembersAnywhere(const AStores: TArray<ISymbolStore>; const 
   cannot rank two used units that both declare the name -- but it settles the
   VCL/FMX case, which is the one that occurs, from a fact already in the index.
 
-  LIMITATION, STILL STATED PLAINLY: with no AUsedUnits, or when no candidate is
+  LIMITATION, STILL STATED PLAINLY: with no AScope.UsedUnits, or when no candidate is
   declared in a used unit, this falls back to the old rule -- the first
   candidate with members, in store priority order. Right for
-  project-before-library, wrong for a genuine cross-unit name clash. }
+  project-before-library, wrong for a genuine cross-unit name clash -- so
+  AByNameOnly is True when that fallback chose between several types.
+
+  AArity: the number of type parameters the type must have; System.Classes.TList
+  (0) and System.Generics.Collections.TList (1) share a name. ADepth counts the
+  aliases followed so far. }
+const
+  MAX_ALIAS_DEPTH = 8;
 var
-  I     : Integer      ;
   Cands    : TArray<TSymbol>;
   Sym      : TSymbol      ;
   Best     : TSymbol      ;
@@ -683,23 +642,30 @@ begin
   AStore:= nil;
   BestStore:= nil;
   WithMembersStore:= nil;
+  AByNameOnly:= False;
+  var FirstQName: string:= '';
+  var Units: TArray<string>:= [AScope.OwnUnit] + AScope.UsedUnits + [SYSTEM_UNIT];
+  var Several: Boolean:= False;
   if AName = '' then Exit;
 
-  for I:= 0 to High(AStores) do
+  for var Store: ISymbolStore in AScope.Stores do
   begin
-    if AStores[I] = nil then Continue;
-    Cands:= AStores[I].FindSymbolsByNameAnyCase(AName); { 1.67 STORE-CASE: a same-spelled parameter never hides the type }
+    if Store = nil then Continue;
+    Cands:= Store.FindSymbolsByNameAnyCase(AName); { 1.67 STORE-CASE: a same-spelled parameter never hides the type }
     for var LItem in Cands do
     begin
       Sym:= LItem;
       if (Sym.Kind not in [skClass, skRecord, skInterface, skTypeAlias]) then Continue;
+      if (AArity <> ANY_ARITY) and (GenericArity(Sym.GenericParams) <> AArity) then Continue;
 
       { The project's framework excludes the other one OUTRIGHT. Delphi does not
         mix VCL and FMX in one project, so an FMX.* candidate in a VCL project
         is not a lower-ranked answer -- it is not a candidate. Dropping it here
         also fixes the cases the uses-clause rule cannot see, where the type
         arrives through a form or an ancestor rather than a direct `uses`. }
-      if IsWrongFramework(Sym.QualifiedName, AFramework) then Continue;
+      if IsWrongFramework(Sym.QualifiedName, AScope.Framework) then Continue;
+      if FirstQName = '' then FirstQName:= Sym.QualifiedName
+      else if not SameText(FirstQName, Sym.QualifiedName) then Several:= True;
 
       { Follow an alias to its target once -- the alias itself has no members. }
       if (Sym.Kind = skTypeAlias) and (Sym.Signature <> '') then
@@ -712,24 +678,45 @@ begin
           var DotPos: Integer:= LastDelimiter('.', Target);
           if DotPos > 0 then Target:= Copy(Target, DotPos + 1, MaxInt);
         end;
-        if (Target <> '') and not SameText(Target, AName) then
+        var AliasGuess: Boolean:= False;
+        if (Target <> '') and not SameText(Target, AName) and (ADepth < MAX_ALIAS_DEPTH) then
         begin
-          Alias:= FindTypeAnywhere(AStores, Target, AliasStore);
+          var GBase: string;
+          var GArity: Integer:= 0;
+          if not ParseGenericBase(Sym.Signature, GBase, GArity) then GArity:= 0;
+          Alias:= FindTypeWithMembers(AScope, Target, AliasStore, AliasGuess, GArity, ADepth + 1);
           if (Alias.Id > 0) and (AliasStore <> nil) and (Length(AliasStore.FindAllChildSymbols(Alias.Id)) > 0) then
           begin
-            AStore:= AliasStore;
-            Exit(Alias);
+            { An alias of a unit this file does not use must not hide the type it does use: `Exception` is an alias in
+              ELowLevelExceptions and a class in System.SysUtils. }
+            if DeclaredInAUsedUnit(Sym.QualifiedName, Units) then
+            begin
+              AByNameOnly:= AliasGuess;
+              AStore:= AliasStore;
+              Exit(Alias);
+            end;
+            if WithMembers.Id <= 0 then
+            begin
+              WithMembers     := Alias;
+              WithMembersStore:= AliasStore;
+              Several         := Several or AliasGuess;
+            end;
+            Continue;
           end;
         end;
       end;
 
-      if Best.Id <= 0 then begin Best:= Sym; BestStore:= AStores[I]; end;
-      if Length(AStores[I].FindAllChildSymbols(Sym.Id)) > 0 then
+      if Best.Id <= 0 then
+      begin
+        Best     := Sym;
+        BestStore:= Store;
+      end;
+      if Length(Store.FindAllChildSymbols(Sym.Id)) > 0 then
       begin
         { Declared in a unit this file actually uses -> decided, stop looking. }
-        if DeclaredInAUsedUnit(Sym.QualifiedName, AUsedUnits) then
+        if DeclaredInAUsedUnit(Sym.QualifiedName, Units) then
         begin
-          AStore:= AStores[I];
+          AStore:= Store;
           Exit(Sym);
         end;
         { Otherwise remember the first with members and keep scanning, in case a
@@ -739,7 +726,7 @@ begin
         if WithMembers.Id <= 0 then
         begin
           WithMembers     := Sym;
-          WithMembersStore:= AStores[I];
+          WithMembersStore:= Store;
         end;
       end;
     end;
@@ -748,6 +735,7 @@ begin
   { No candidate sat in a used unit. Fall back to the old rule -- first with
     members -- then to any plausible candidate, so callers can still report the
     type name rather than nothing at all. }
+  AByNameOnly:= Several;
   if WithMembers.Id > 0 then
   begin
     Result:= WithMembers;
@@ -756,6 +744,16 @@ begin
   end;
   Result:= Best;
   AStore:= BestStore;
+end;
+
+{ FindTypeWithMembers for a caller that has no use for the verdict. }
+function FindTypeWithMembersAnywhere(const AStores: TArray<ISymbolStore>; const AName: string; out AStore: ISymbolStore): TSymbol;
+var
+  ByNameOnly: Boolean;
+begin
+  var Scope: TNameScope:= Default(TNameScope);
+  Scope.Stores:= AStores;
+  Result:= FindTypeWithMembers(Scope, AName, AStore, ByNameOnly);
 end;
 
 const
@@ -969,73 +967,370 @@ begin
   FillChar(Result, SizeOf(Result), 0);
 end;
 
-function ParseGenericBase(const ASig: string; out ABaseName: string; out AArity: Integer): Boolean;
-{ 'TList<TToken>' -> ('TList', 1); 'TDictionary<TKey, TList<T>>' -> ('TDictionary', 2).
-  AArity = 1 + count of TOP-LEVEL commas inside the OUTERMOST <...>. False when no '<'. }
-var
-  I, Depth, Lt: Integer;
-begin
-  Result:= False;
-  ABaseName:= '';
-  AArity:= 0;
-  Lt:= System.Pos('<', ASig);
-  if Lt <= 1 then Exit;
-  ABaseName:= Trim(Copy(ASig, 1, Lt - 1));
-  if ABaseName = '' then Exit;
-  AArity:= 1;
-  Depth:= 0;
-  for I:= Lt to Length(ASig) do
-  begin
-    case ASig[I] of
-      '<': Inc(Depth);
-      '>': begin Dec(Depth); if Depth = 0 then Break; end;
-      ',': if Depth = 1 then Inc(AArity);
-    end;
-  end;
-  Result:= True;
-end;
-
-function GenericArityOfName(const AName: string): Integer;
-{ Arity of a symbol NAME like 'TList<T>' or 'TDictionary<TKey, TValue>'; 0 if non-generic. }
-var
-  Dummy: string;
-begin
-  if not ParseGenericBase(AName, Dummy, Result) then Result:= 0;
-end;
-
 function FindGenericBaseAnywhere(const AStores: TArray<ISymbolStore>; const ABaseName: string; AArity: Integer; out AStore: ISymbolStore): TSymbol;
-{ A class/interface named ABaseName + '<...>' with matching generic arity, searched
-  across all stores. Prefer a System.* (RTL) qname on ambiguity, else first in store
-  order. Id=0 if none. }
-var
-  I, J     : Integer            ;
-  Cands    : TArray<TSymbol>    ;
-  HaveBest : Boolean            ;
+{ The generic type named ABaseName with AArity type parameters, searched across all stores; a System.* (RTL) one
+  before others of that name, else first in store order. Id=0 if none. The stored name is bare: the parameters are in
+  GenericParams. }
 begin
-  FillChar(Result, SizeOf(Result), 0);
+  Result:= Default(TSymbol);
   AStore:= nil;
-  HaveBest:= False;
-  for I:= 0 to High(AStores) do
-  begin
-    Cands:= AStores[I].FindSymbolsByPrefix(ABaseName + '<', 200);
-    for J:= 0 to High(Cands) do
+  for var Store: ISymbolStore in AStores do
+    for var S: TSymbol in Store.FindSymbolsByNameAnyCase(ABaseName) do
     begin
-      if (Cands[J].Kind not in [skClass, skInterface]) then Continue;
-      if GenericArityOfName(Cands[J].Name) <> AArity then Continue;
-      if not HaveBest then
-      begin
-        Result:= Cands[J];
-        AStore:= AStores[I];
-        HaveBest:= True;
-      end
-      else if (not StartsText('System.', Result.QualifiedName)) and StartsText('System.', Cands[J].QualifiedName) then
-      begin
-        { RTL-preferred disambiguation (best-effort; exact uses-based = D5). }
-        Result:= Cands[J];
-        AStore:= AStores[I];
-      end;
+      if (S.Kind not in [skClass, skRecord, skInterface]) or (GenericArity(S.GenericParams) <> AArity) then Continue;
+      if (Result.Id > 0) and (StartsText('System.', Result.QualifiedName) or not StartsText('System.', S.QualifiedName)) then Continue;
+      Result:= S;
+      AStore:= Store;
     end;
+end;
+
+function IsIdentChar(AChar: Char): Boolean;
+begin
+  Result:= CharInSet(AChar, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+end;
+
+{ The 1-based column where the identifier at (or ending just before) ACol starts. }
+function TokenStartCol(const ALine: string; ACol: Integer): Integer;
+begin
+  Result:= ACol;
+  while (Result > 1) and IsIdentChar(ALine[Result - 1]) do Dec(Result);
+end;
+
+type
+  { One answer of a lookup. Sym.Id = 0 with a qualified name is a System intrinsic. }
+  TNameHit = record
+    Sym       : TSymbol;
+    Store     : ISymbolStore;
+    ByNameOnly: Boolean;          { found, but not decided by a scope rule }
+    OpenEnded : Boolean;          { not found, but an ancestor is in no index: it may still exist }
+    Loose     : Boolean;          { found by a search over names alone (implies ByNameOnly) }
+    Candidates: TArray<string>;   { the distinct qualified names the search could not choose between }
   end;
+
+const
+  { Names System supplies without a row in a library index, beyond those IntrinsicSignature describes. }
+  SYSTEM_NAMES: array[0..66] of string = (
+    'Copy', 'Insert', 'Delete', 'Include', 'Exclude', 'New', 'Dispose', 'Default', 'Odd', 'Hi', 'Lo', 'Swap', 'Ptr', 'Addr',
+    'Str', 'Val', 'Concat', 'Slice', 'Initialize', 'Finalize', 'GetTypeKind', 'IsManagedType', 'HasWeakRef', 'IsConstValue',
+    'TypeOf', 'TypeHandle', 'Write', 'Writeln', 'Read', 'Readln', 'ReturnAddress', 'True', 'False', 'MaxInt', 'MaxLongint',
+    'Pointer', 'Extended', 'Double', 'Single', 'Real', 'Currency', 'Comp', 'LongWord', 'LongInt', 'Cardinal', 'Integer',
+    'Int64', 'UInt64', 'Byte', 'Word', 'ShortInt', 'SmallInt', 'NativeInt', 'NativeUInt', 'Boolean', 'ByteBool', 'WordBool',
+    'LongBool', 'Char', 'AnsiChar', 'WideChar', 'string', 'AnsiString', 'WideString', 'UnicodeString', 'ShortString', 'Variant');
+
+function IsSystemName(const AName: string): Boolean;
+begin
+  Result:= IsCompilerIntrinsic(AName) or MatchText(AName, SYSTEM_NAMES);
+end;
+
+{ Do the types named AName differ in their number of type parameters (`TList` and `TList<T>`)? }
+function HasSeveralArities(const AStores: TArray<ISymbolStore>; const AName: string): Boolean;
+begin
+  var Seen: Integer:= ANY_ARITY;
+  for var Store: ISymbolStore in AStores do
+    for var S: TSymbol in Store.FindSymbolsByNameAnyCase(AName) do
+    begin
+      if S.Kind not in [skClass, skRecord, skInterface, skTypeAlias] then Continue;
+      var Arity: Integer:= GenericArity(S.GenericParams);
+      if (Seen <> ANY_ARITY) and (Seen <> Arity) then Exit(True);
+      Seen:= Arity;
+    end;
+  Result:= False;
+end;
+
+{ The type a declaration text names: `TFoo`, `: TFoo;`, `TList<string>`. A type with another number of type
+  parameters is only a guess. AArityKnown = False: the text comes from the index, which stores a bare `TList` for a
+  `TList<string>` too. }
+function FindTypeByText(const AScope: TNameScope; const AText: string; out AStore: ISymbolStore; out AByNameOnly: Boolean;
+  AArityKnown: Boolean = True): TSymbol;
+var
+  Base : string ;
+  Arity: Integer;
+begin
+  AByNameOnly:= False;
+  AStore:= nil;
+  var Text: string:= Trim(AText);
+  if StartsText(':', Text) then Text:= TrimLeft(Copy(Text, 2, MaxInt));
+  var Ident: string:= TypeIdentOfSignature(Text);
+  if Ident = '' then Exit(Default(TSymbol));
+  if not StartsText(Ident + '<', Text) or not ParseGenericBase(Text, Base, Arity) then Arity:= 0;
+  if AArityKnown or (Arity > 0) then
+  begin
+    Result:= FindTypeWithMembers(AScope, Ident, AStore, AByNameOnly, Arity);
+    if Result.Id > 0 then Exit;
+  end;
+  Result:= FindTypeWithMembers(AScope, Ident, AStore, AByNameOnly);
+  AByNameOnly:= AByNameOnly or AArityKnown or (Arity > 0) or HasSeveralArities(AScope.Stores, Ident);
+end;
+
+{ ResolveMemberOnType, followed into the other indexes: a form class lives in the project, its ancestor in the library,
+  and the stored ancestor edge stops there. AInheritedOnly skips the type's own members (`inherited Create`).
+  Sym.Id = 0 when there is none; OpenEnded then says that an ancestor is in no index. }
+function FindMemberAcrossStores(const AScope: TNameScope; const AStore: ISymbolStore; ATypeId: Int64; const AMember: string;
+  AArgCount: Integer = -1; AInheritedOnly: Boolean = False; ADepth: Integer = 0): TNameHit;
+const
+  ROOT_TYPES: array[0..2] of string = ('TObject', 'IInterface', 'IUnknown');
+  ROOT_CLASS = 'System.TObject';
+  MAX_DEPTH = 16;
+begin
+  Result:= Default(TNameHit);
+  Result.Store:= AStore;
+  if not AInheritedOnly then Result.Sym:= ResolveMemberOnType(AStore, ATypeId, AMember, AArgCount);
+  if Result.Sym.Id > 0 then Exit;
+  var OpenEnded: Boolean:= False;
+  for var Anc: TTypeAncestor in AStore.GetTransitiveAncestors(ATypeId) do
+  begin
+    if Anc.SymbolId > 0 then
+    begin
+      if AInheritedOnly then Result.Sym:= ResolveMemberOnType(AStore, Anc.SymbolId, AMember, AArgCount);
+    end
+    else
+    begin
+      var TypeGuess: Boolean;
+      var AncStore: ISymbolStore;
+      var AncSym: TSymbol:= FindTypeByText(AScope, if Anc.TypeArgs = '' then Anc.Name else Anc.Name + '<' + Anc.TypeArgs + '>', AncStore, TypeGuess);
+      if (AncSym.Id > 0) and not TypeGuess and (ADepth < MAX_DEPTH) and ((AncStore <> AStore) or (AncSym.Id <> ATypeId)) then
+      begin
+        var Above: TNameHit:= FindMemberAcrossStores(AScope, AncStore, AncSym.Id, AMember, AArgCount, False, ADepth + 1);
+        if Above.Sym.Id > 0 then Exit(Above);
+        OpenEnded:= OpenEnded or Above.OpenEnded;
+      end
+      else OpenEnded:= OpenEnded or not MatchText(Anc.Name, ROOT_TYPES);
+    end;
+    if Result.Sym.Id > 0 then Exit;
+  end;
+  Result.Store    := nil;
+  Result.OpenEnded:= OpenEnded;
+  if OpenEnded or (ADepth > 0) or (AStore.GetSymbolById(ATypeId).Kind <> skClass) then Exit;
+  { every class ends at TObject, whether its heritage says so or not }
+  for var Store: ISymbolStore in AScope.Stores do
+    for var Root: TSymbol in Store.FindSymbolsByQualifiedName(ROOT_CLASS) do
+    begin
+      Result.Sym:= ResolveMemberOnType(Store, Root.Id, AMember, AArgCount);
+      if Result.Sym.Id <= 0 then Continue;
+      Result.Store:= Store;
+      Exit;
+    end;
+end; // function
+
+{ The result type in a routine's signature: `(const S: string): TFoo` and `: TFoo` give `TFoo`, a procedure gives ''. }
+function ResultTypeOfSignature(const ASig: string): string;
+begin
+  var Tail: string:= Trim(ASig);
+  if StartsText('(', Tail) then
+  begin
+    var Depth: Integer:= 0;
+    var I: Integer:= 1;
+    while I <= Length(Tail) do
+    begin
+      if Tail[I] = '(' then Inc(Depth);
+      if Tail[I] = ')' then Dec(Depth);
+      if Depth = 0 then Break;
+      Inc(I);
+    end;
+    Tail:= TrimLeft(Copy(Tail, I + 1, MaxInt));
+    if not StartsText(':', Tail) then Exit('');
+  end;
+  if StartsText(':', Tail) then Tail:= TrimLeft(Copy(Tail, 2, MaxInt));
+  var Stop: Integer:= Pos(';', Tail);
+  if Stop > 0 then Tail:= Copy(Tail, 1, Stop - 1);
+  Result:= Trim(Tail);
+end;
+
+{ The property `X[I]` means on ATypeId: its `default` indexed one, or the nearest ancestor's of the same store. }
+function DefaultPropertyOf(const AStore: ISymbolStore; ATypeId: Int64): TSymbol;
+const
+  DEFAULT_INDEXED = 'indexed default';
+begin
+  var Owners: TArray<Int64>:= [ATypeId];
+  for var Anc: TTypeAncestor in AStore.GetTransitiveAncestors(ATypeId) do
+    if Anc.SymbolId > 0 then Owners:= Owners + [Anc.SymbolId];
+  for var Owner: Int64 in Owners do
+    for var Kid: TSymbol in AStore.FindAllChildSymbols(Owner) do
+      if (Kid.Kind = skProperty) and ContainsText(Kid.Directives, DEFAULT_INDEXED) then Exit(Kid);
+  Result:= Default(TSymbol);
+end;
+
+{ The type of a receiver as the index records it: a type (`TStream`) or a path from one, where `[]` is an element
+  access: `TStringBuilder.Append`, `TMatch.Groups[]`, `TMatchCollection.[]`. Id 0 when a step has no known type. }
+function FindReceiverType(const AScope: TNameScope; const AText: string; out AStore: ISymbolStore; out AByNameOnly: Boolean): TSymbol;
+const
+  ELEMENT_ACCESS = '[]';
+var
+  StepGuess: Boolean;
+  Cur: TSymbol;
+
+  function TypeOfMember(const AMember: TSymbol): TSymbol;
+  begin
+    var Text: string:= if AMember.Kind in RoutineScopeKinds then ResultTypeOfSignature(AMember.Signature) else AMember.Signature;
+    { `T` of a TList<T>: the index does not say what it stands for here }
+    if MatchText(TypeIdentOfSignature(Text), SplitString(Cur.GenericParams, ' ,;:')) then Exit(Default(TSymbol));
+    Result:= FindTypeByText(AScope, Text, AStore, StepGuess);
+    AByNameOnly:= AByNameOnly or StepGuess;
+  end;
+
+begin
+  Result:= FindTypeByText(AScope, AText, AStore, AByNameOnly, False);
+  if (Result.Id > 0) or (not ContainsText(AText, '.') and not ContainsText(AText, ELEMENT_ACCESS)) then Exit;
+  Cur:= Default(TSymbol);
+  AByNameOnly:= False;
+  for var Segment: string in SplitString(AText, '.') do
+  begin
+    var Indexed: Boolean:= EndsText(ELEMENT_ACCESS, Segment);
+    var Name: string:= if Indexed then Copy(Segment, 1, Length(Segment) - Length(ELEMENT_ACCESS)) else Segment;
+    if Cur.Id <= 0 then
+    begin
+      Cur:= FindTypeByText(AScope, Name, AStore, StepGuess, False);
+      AByNameOnly:= StepGuess;
+    end
+    else if Name <> '' then
+    begin
+      var Member: TSymbol:= FindMemberAcrossStores(AScope, AStore, Cur.Id, Name).Sym;
+      if Member.Id <= 0 then Exit;
+      { `Strings[I]`: the index belongs to the property itself }
+      if ContainsText(Member.Directives, 'indexed') then Indexed:= False;
+      if Member.Kind <> skConstructor then Cur:= TypeOfMember(Member);
+    end;
+    if (Cur.Id > 0) and Indexed then
+    begin
+      var Element: TSymbol:= DefaultPropertyOf(AStore, Cur.Id);
+      if Element.Id <= 0 then Exit;
+      Cur:= TypeOfMember(Element);
+    end;
+    if Cur.Id <= 0 then Exit;
+  end;
+  Result:= Cur;
+end; // function
+
+{ The class, record or interface the routine at the position belongs to; Id 0 outside a method. }
+function EnclosingType(const AScope: TNameScope): TSymbol;
+begin
+  Result:= Default(TSymbol);
+  if (AScope.RoutineStore = nil) or (Length(AScope.RoutineIds) = 0) then Exit;
+  { the outermost routine is the method }
+  var Method: TSymbol:= AScope.RoutineStore.GetSymbolById(AScope.RoutineIds[High(AScope.RoutineIds)]);
+  if Method.ParentId > 0 then Result:= AScope.RoutineStore.GetSymbolById(Method.ParentId);
+  if Result.Kind not in [skClass, skRecord, skInterface] then Result:= Default(TSymbol);
+end;
+
+{ Is ASym visible by its bare name in a file that uses AUnit: declared at AUnit's own level, a value of an enumeration
+  declared there, or the unit itself? }
+function IsUnitLevelName(const ASym: TSymbol; const AUnit: string): Boolean;
+begin
+  if ASym.Kind in [skUnit, skProgram, skPackage] then Exit(SameText(ASym.QualifiedName, AUnit));
+  var Owner: string:= UnitOfQName(ASym.QualifiedName);
+  Result:= SameText(Owner, AUnit) or ((ASym.Kind = skEnumValue) and SameText(UnitOfQName(Owner), AUnit));
+end;
+
+{ What the bare name AName means at the position, by Delphi's scope order: parameters and locals, members of the
+  enclosing type, the own unit, the used units, System. Only when none of them has the name does it search by name alone
+  (Loose): the own unit's and the used units' members at any depth, then every index. One candidate is returned as a
+  guess, several as Candidates.
+  The used units are not ranked: when two of them declare the name, the first is a guess too. }
+function ResolveBareName(const AScope: TNameScope; const AName: string): TNameHit;  // dl:ok too-many-exit-points@1417 -- v171 TYPEATGUESS: one exit per step of the scope order, first hit wins; nesting them would hide the order
+type
+  TRow = record
+    Sym  : TSymbol;
+    Store: ISymbolStore;
+  end;
+var
+  Rows: TArray<TRow>;
+  Hit : TNameHit;
+
+  { The first row the filter takes; with a second qualified name among the taken rows, Several. }
+  function Take(const AFilter: TFunc<TSymbol, Boolean>; out ANames: TArray<string>): Boolean;
+  begin
+    ANames:= nil;
+    for var R: TRow in Rows do
+    begin
+      if not AFilter(R.Sym) or MatchText(R.Sym.QualifiedName, ANames) then Continue;
+      if Length(ANames) = 0 then
+      begin
+        Hit.Sym  := R.Sym;
+        Hit.Store:= R.Store;
+      end;
+      ANames:= ANames + [R.Sym.QualifiedName];
+    end;
+    Result:= Length(ANames) > 0;
+  end;
+
+var
+  Names    : TArray<string>;
+  OpenEnded: Boolean;
+begin
+  Hit:= Default(TNameHit);
+  OpenEnded:= False;
+  for var Id: Int64 in AScope.RoutineIds do
+  begin
+    Hit.Sym:= AScope.RoutineStore.FindChildSymbolByName(Id, AName);
+    Hit.Store:= AScope.RoutineStore;
+    if (Hit.Sym.Id > 0) and (Hit.Sym.Kind in [skParam, skLocalVar]) then Exit(Hit);
+  end;
+  var Owner: TSymbol:= EnclosingType(AScope);
+  if Owner.Id > 0 then
+  begin
+    Hit:= FindMemberAcrossStores(AScope, AScope.RoutineStore, Owner.Id, AName);
+    if Hit.Sym.Id > 0 then Exit(Hit);
+    OpenEnded:= Hit.OpenEnded;
+  end;
+  Hit:= Default(TNameHit);
+
+  for var Store: ISymbolStore in AScope.Stores do
+    for var S: TSymbol in Store.FindSymbolsByNameAnyCase(AName) do { 1.67 STORE-CASE }
+      if VisibleFromScope(Store, S, AScope.RoutineStore, AScope.RoutineIds) then
+      begin
+        var Row: TRow;
+        Row.Sym  := S;
+        Row.Store:= Store;
+        Rows:= Rows + [Row];
+      end;
+
+  { an ancestor that is in no index may have a member of this name, which would win over everything below }
+  Hit.ByNameOnly:= OpenEnded;
+  var Scope: TNameScope:= AScope;
+  if Take(function(ASym: TSymbol): Boolean begin Result:= IsUnitLevelName(ASym, Scope.OwnUnit); end, Names) then Exit(Hit);
+  if Take(function(ASym: TSymbol): Boolean
+          begin
+            Result:= False;
+            for var U: string in Scope.UsedUnits do
+              if IsUnitLevelName(ASym, U) then Exit(True);
+          end, Names) then
+  begin
+    Hit.ByNameOnly:= Hit.ByNameOnly or (Length(Names) > 1);
+    Exit(Hit);
+  end;
+  if IsSystemName(AName) then
+  begin
+    Hit.ByNameOnly       := False;
+    Hit.Sym.Name         := AName;
+    Hit.Sym.QualifiedName:= SYSTEM_UNIT + '.' + AName;
+    Hit.Sym.Signature    := IntrinsicSignature(AName);
+    Hit.Sym.Kind         := skFunction;
+    Exit(Hit);
+  end;
+  if Take(function(ASym: TSymbol): Boolean begin Result:= IsUnitLevelName(ASym, SYSTEM_UNIT); end, Names) then Exit(Hit);
+
+  Hit.ByNameOnly:= True;
+  Hit.Loose     := True;
+  if not Take(function(ASym: TSymbol): Boolean begin Result:= DeclaredUnderAUsedUnit(ASym.QualifiedName, [Scope.OwnUnit]); end, Names)
+    and not Take(function(ASym: TSymbol): Boolean begin Result:= DeclaredUnderAUsedUnit(ASym.QualifiedName, Scope.UsedUnits); end, Names) then
+    Take(function(ASym: TSymbol): Boolean begin Result:= True; end, Names);
+  if Length(Names) > 1 then
+  begin
+    Hit.Sym       := Default(TSymbol);
+    Hit.Store     := nil;
+    Hit.Candidates:= Names;
+  end;
+  Result:= Hit;
+end; // function
+
+{ Is the word before the token at ACol `inherited`? }
+function AfterInherited(const ALine: string; ACol: Integer): Boolean;
+const
+  INHERITED_WORD = 'inherited';
+begin
+  var Before: string:= TrimRight(Copy(ALine, 1, TokenStartCol(ALine, ACol) - 1));
+  Result:= EndsText(INHERITED_WORD, Before)
+    and ((Length(Before) = Length(INHERITED_WORD)) or not IsIdentChar(Before[Length(Before) - Length(INHERITED_WORD)]));
 end;
 
 class function TTypeAtResolver.Resolve(const AStore: ISymbolStore; const AFile: string; ALine, ACol: Integer): TTypeAtResult;
@@ -1083,18 +1378,6 @@ begin
   AResult.Resolved.Name         := AResult.Token;
   AResult.HasResolved           := True;
   AResult.Note                  := 'library symbol (no library index attached)';
-end;
-
-function IsIdentChar(AChar: Char): Boolean;
-begin
-  Result:= CharInSet(AChar, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
-end;
-
-{ The 1-based column where the identifier at (or ending just before) ACol starts. }
-function TokenStartCol(const ALine: string; ACol: Integer): Integer;
-begin
-  Result:= ACol;
-  while (Result > 1) and IsIdentChar(ALine[Result - 1]) do Dec(Result);
 end;
 
 { The 1-based column of the first whole-word AWord in ALine at or after AFrom; 0 when there is none. }
@@ -1293,11 +1576,30 @@ var
   ResolvedSym : TSymbol       ;
   Primary     : ISymbolStore  ;
   LhsStore    : ISymbolStore  ;
-  UsedUnits   : TArray<string>;
-  OwnUnit     : string        ;
-  Framework   : string        ;
-  ScopeStore  : ISymbolStore  ;
-  ScopeIds    : TArray<Int64> ;
+  Scope       : TNameScope    ;
+  Hit         : TNameHit      ;
+  MemberRef   : TReference    ;
+  TypeGuess   : Boolean       ;
+
+  { A value the lookup found by name, or a type chosen between same-named ones, taints the member found on it. }
+  procedure MarkGuess;
+  begin
+    Result.ByNameOnly:= True;
+    if Result.Note = '' then Result.Note:= 'by name only: the index does not bind this use';
+  end;
+
+  { The member-access LHS is often a VALUE (local/param/field/var), not a type: `ATokens.Count` where ATokens is a
+    TThingList. Replaces it with its declared TYPE, read from its signature, so the member lookup runs against the type.
+    FindTypeByText, not a bare first match: for a widely re-declared name that is usually a member-less shell, which
+    makes every member lookup fall through to the owner-type floor. An inline `var X := ...` has no declared type: LhsSym
+    becomes empty and the later sources (the receiver type the index recorded, the source scan) take over. }
+  procedure LhsValueToType;
+  begin
+    if (LhsSym.Id <= 0) or (LhsSym.Kind in [skClass, skRecord, skInterface, skTypeAlias]) then Exit;
+    LhsSym:= FindTypeByText(Scope, LhsSym.Signature, LhsStore, TypeGuess);
+    if (LhsSym.Id > 0) and TypeGuess then MarkGuess;
+  end;
+
 begin
   FillChar(Result, SizeOf(Result), 0);
   Result.FileName        := AFile;
@@ -1336,17 +1638,18 @@ begin
     when both declare the same type name. Read once here rather than per
     candidate; empty when the file is not indexed, in which case the type
     lookup falls back to its old behaviour. }
-  UsedUnits:= nil;
+  Scope:= Default(TNameScope);
+  Scope.Stores:= AStores;
   if FileId > 0 then
     for var UU in Primary.GetUnitUsesForFile(FileId) do
-      if UU.UnitName <> '' then UsedUnits:= UsedUnits + [UU.UnitName];
+      if UU.UnitName <> '' then Scope.UsedUnits:= Scope.UsedUnits + [UU.UnitName];
 
   { The hovering file's OWN unit -- the one scope AUsedUnits can never contain,
     because a unit does not use itself. Taken from the file name rather than the
     index so it is available even for a file no DB covers; Delphi requires the
     two to match, and a dotted unit name is the file's base name verbatim
     (System.IOUtils.pas -> System.IOUtils). }
-  OwnUnit:= TPath.GetFileNameWithoutExtension(AFile);
+  Scope.OwnUnit:= TPath.GetFileNameWithoutExtension(AFile);
 
   { v1.7: the PROJECT's framework, asked of the project store only. A library
     index carries Vcl.* and FMX.* alike by construction, so its answer describes
@@ -1354,24 +1657,20 @@ begin
     returns '' on a tie rather than inventing a winner. Primary is the store
     that owns the hovered file, which is the project index whenever the file is
     indexed at all. }
-  { 151 CF (LX-5 hover cost): asked LAZILY, at its one consumer below (a value LHS whose
-    declared type must be looked up). GuiFrameworkInUse is a GROUP BY over the whole
+  { 151 CF (LX-5 hover cost): asked LAZILY, in the member-access branch below (whose receiver
+    type must be looked up). GuiFrameworkInUse is a GROUP BY over the whole
     unit_uses table, not cached by the store: asked eagerly it cost ~8 ms on a CLIENT copy
-    for every hover, while most hovers (bare identifiers, type LHS) never read the answer.
-    Same value, same exception policy; only the moment it is asked changed. }
-  Framework:= '';
+    for every hover, while a bare identifier never reads the answer. }
 
   { 1.67 TAILS167 R5: the routine scope of the position, so neither by-name
     lookup below answers with another routine's parameter or local. No scope
     (nil store) when the file is in no index: the lookups then run unscoped. }
-  ScopeStore:= nil;
-  ScopeIds  := nil;
   if FileId > 0 then
   begin
     Result.Containing:= Primary.FindContainingSymbol(FileId, ALine);
     Result.HasContain:= Result.Containing.Id > 0;
-    ScopeStore       := Primary;
-    ScopeIds         := RoutineScopeChain(Primary, FileId, ALine, Result.Containing);
+    Scope.RoutineStore:= Primary;
+    Scope.RoutineIds  := RoutineScopeChain(Primary, FileId, ALine, Result.Containing);
   end;
 
   if Result.Token = '' then
@@ -1380,20 +1679,26 @@ begin
     Exit;
   end;
 
-  if PrecedingDot and (LhsText <> '') then
+  { 1.71 TYPEATGUESS: the index's own binding of this use comes first, for a member as for a bare name. }
+  if PrecedingDot and (FileId > 0) then BindFromIndexedRef(AStores, Primary, FileId, ALine, ACol, Result);
+
+  var MemberBound: Boolean:= PrecedingDot and Result.HasResolved;
+  if PrecedingDot and not MemberBound then
   begin
-    { v(dotted-lhs uses scope): the LHS gets the SAME scoping the bare-identifier
-      branch got on 2026-08-19. Reported: `TPath.GetDirectoryName(Fnm)` hovered
-      TPath as System.IOUtils.TPath and GetDirectoryName as FMX.Objects.TPath --
-      two hovers on ONE expression disagreeing, because only one of them was
-      scoped. A flat first-hit lookup lands on the wrong same-named type, the
-      member is then not found on it, and the owner-type floor reports that
-      wrong type with full confidence. }
-    { 1.69 RENAME-FIX: the index's own binding of the LHS word first. Two classes of a unit can both have a field
-      FLink of different types; by name the first class answered for either. }
     LhsSym:= Default(TSymbol);
+    Hit   := Default(TNameHit);
+    MemberRef:= Default(TReference);
     if FileId > 0 then
     begin
+      try
+        Scope.Framework:= Primary.GuiFrameworkInUse;
+      except  // dl:ok try-except-swallowed@9660 -- v171 TYPEATGUESS: moved, not new: the framework is only a preference, an unreadable index must not break hover; empty = no preference
+        on E: Exception do Scope.Framework:= '';   { never let a preference query break hover }
+      end;
+      MemberRef:= Primary.FindReferenceAt(FileId, ALine, ACol);
+      if not SameText(MemberRef.NameText, Result.Token) then MemberRef:= Default(TReference);
+      { 1.69 RENAME-FIX: the index's own binding of the LHS word first. Two classes of a unit can both have a field
+        FLink of different types; by name the first class answered for either. }
       var LhsRef: TReference:= Primary.FindReferenceAt(FileId, ALine, Max(1, TokenStartCol(LineText, ACol) - 2));
       if (LhsRef.SymbolId > 0) and (SameText(LhsRef.NameText, LhsText) or EndsText('.' + LhsRef.NameText, LhsText)) then
       begin
@@ -1403,55 +1708,57 @@ begin
         LhsStore:= Primary;
       end;
     end;
-    if LhsSym.Id <= 0 then
-      LhsSym:= FindTypeAnywherePreferringUses(AStores, LhsText, LhsStore, UsedUnits, OwnUnit, ScopeStore, ScopeIds);
-    { The member-access LHS is a VALUE (local/param/field/var), not a type: e.g.
-      `ATokens.Count` where ATokens: TThingList. Replace the value symbol with its
-      declared TYPE (from its signature) so the member lookup runs against the type.
-      If the type name does not resolve, LhsSym becomes empty and the source-scan
-      inference below takes over. A direct type LHS (`TFoo.Bar`) skips this. }
-    if (LhsSym.Id > 0) and (LhsSym.Kind not in [skClass, skRecord, skInterface, skTypeAlias]) then
+    { v(dotted-lhs uses scope): the LHS gets the SAME scoping as a bare identifier. Reported:
+      `TPath.GetDirectoryName(Fnm)` hovered TPath as System.IOUtils.TPath and GetDirectoryName as FMX.Objects.TPath --
+      two hovers on ONE expression disagreeing. A LHS of '' is an expression (`TFoo(X).Bar`, `TList<T>.Create`): only
+      the receiver type the index recorded can answer it. }
+    if (LhsSym.Id <= 0) and (LhsText <> '') then
     begin
-      var VT: string:= TypeIdentOfSignature(LhsSym.Signature);
-      var TS: TSymbol:= Default(TSymbol);
-      { ...WithMembers: a bare first-match lookup lands on whichever
-        same-named symbol the index happens to return first, and for a widely
-        re-declared name that is usually a member-less shell -- which then makes
-        every member lookup fall through to the owner-type floor and report
-        "member may be inherited" for members that are right there on the real
-        class. }
-      if VT <> '' then
+      Hit:= ResolveBareName(Scope, LhsText);
+      if not Hit.ByNameOnly and (Hit.Sym.Id > 0) then
       begin
-        if (Primary <> nil) and (FileId > 0) then
-          try
-            Framework:= Primary.GuiFrameworkInUse;
-          except
-            on E: Exception do Framework:= '';   { never let a preference query break hover }
-          end;
-        TS:= FindTypeWithMembersAnywhere(AStores, VT, LhsStore, UsedUnits, Framework);
+        LhsSym  := Hit.Sym;
+        LhsStore:= Hit.Store;
       end;
-      LhsSym:= TS;
+    end;
+    LhsValueToType;
+    if (LhsSym.Id <= 0) and (MemberRef.ReceiverTypeText <> '') then
+    begin
+      { the recorded type is bare (`TList`); the receiver `TList<string>` still says which TList }
+      var Recorded: string:= MemberRef.ReceiverTypeText;
+      var Written : string:= if StartsText(Recorded + '<', MemberRef.ReceiverText) then MemberRef.ReceiverText else Recorded;
+      LhsSym:= FindReceiverType(Scope, Written, LhsStore, TypeGuess);
+      if (LhsSym.Id > 0) and TypeGuess then MarkGuess;
+    end;
+    if (LhsSym.Id <= 0) and (LhsText <> '') and (Hit.Sym.Id > 0) and (InferLocalVarType(Lines, ALine - 1, LhsText) = '') then
+    begin
+      LhsSym  := Hit.Sym;
+      LhsStore:= Hit.Store;
+      MarkGuess;
+      LhsValueToType;
     end;
     { v0.46: LHS not a global symbol -> infer it as a local var/param and
       resolve its declared TYPE, so member access on a local narrows. }
-    if LhsSym.Id <= 0 then
+    if (LhsSym.Id <= 0) and (LhsText <> '') then
     begin
       var InferredType: string:= InferLocalVarType(Lines, ALine - 1, LhsText);
       if InferredType <> '' then
       begin
-        LhsSym:= FindTypeAnywhere(AStores, InferredType, LhsStore);
+        LhsSym:= FindTypeByText(Scope, InferredType, LhsStore, TypeGuess);
+        if (LhsSym.Id > 0) and TypeGuess then MarkGuess;
         if LhsSym.Id <= 0 then Result.Note:= Format('inferred %s: %s (type not indexed)', [LhsText, InferredType]);
       end;
     end;
     if LhsSym.Id > 0 then
     begin
-      { Direct child, else a member inherited from a same-store ancestor. }
-      ResolvedSym:= ResolveMemberOnType(LhsStore, LhsSym.Id, Result.Token, CallArgCountAt(Lines, ALine - 1, ACol));
+      { Direct child, else a member inherited from an ancestor of any store. }
+      Hit:= FindMemberAcrossStores(Scope, LhsStore, LhsSym.Id, Result.Token, CallArgCountAt(Lines, ALine - 1, ACol));
+      ResolvedSym:= Hit.Sym;
       if ResolvedSym.Id > 0 then
       begin
         Result.Resolved          := ResolvedSym;
         Result.HasResolved       := True;
-        Result.ResolvedStoreIndex:= StoreIndexOf(AStores, LhsStore);
+        Result.ResolvedStoreIndex:= StoreIndexOf(AStores, Hit.Store);
       end
       else if LhsSym.Kind in [skClass, skRecord, skInterface, skTypeAlias] then
       begin
@@ -1491,9 +1798,37 @@ begin
       end
       else Result.Note:= 'Member ' + Result.Token + ' not found on ' + LhsSym.QualifiedName + '.';
     end // if
-    else if Result.Note = '' then Result.Note:= 'LHS ' + LhsText + ' unresolved.';
+    else if Result.Note = '' then
+      Result.Note:= if LhsText = '' then 'unresolved: the index has no type for the expression before the dot'
+                    else 'LHS ' + LhsText + ' unresolved.';
   end // if
-  else
+  else if not MemberBound and AfterInherited(LineText, ACol) then
+  begin
+    { `inherited Create`: never the own class's member, which the scope order of a bare name would find first }
+    var Own: TSymbol:= EnclosingType(Scope);
+    if FileId > 0 then BindFromIndexedRef(AStores, Primary, FileId, ALine, ACol, Result);
+    if not Result.HasResolved then
+    begin
+      Hit:= Default(TNameHit);
+      var ArgCount: Integer:= CallArgCountAt(Lines, ALine - 1, ACol);
+      if Own.Id > 0 then Hit:= FindMemberAcrossStores(Scope, Primary, Own.Id, Result.Token, ArgCount, True);
+      if (Hit.Sym.Id <= 0) and (FileId > 0) then
+      begin
+        MemberRef:= Primary.FindReferenceAt(FileId, ALine, ACol);
+        var Base: TSymbol:= FindReceiverType(Scope, MemberRef.ReceiverTypeText, LhsStore, TypeGuess);
+        if (Base.Id > 0) and not TypeGuess then
+          Hit:= FindMemberAcrossStores(Scope, LhsStore, Base.Id, Result.Token, ArgCount);
+      end;
+      Result.HasResolved:= Hit.Sym.Id > 0;
+      if Result.HasResolved then
+      begin
+        Result.Resolved          := Hit.Sym;
+        Result.ResolvedStoreIndex:= StoreIndexOf(AStores, Hit.Store);
+      end
+      else Result.Note:= 'unresolved: inherited from a type the index does not have';
+    end;
+  end
+  else if not MemberBound then
   begin
     { v0.94 (hover scope fix): a bare identifier inside a routine body most
       often means THAT routine's own param/local, not some unrelated
@@ -1532,39 +1867,53 @@ begin
       end;
     end;
 
+    if (not Result.HasResolved) and SameText(Result.Token, RESULT_NAME) and (Length(Scope.RoutineIds) > 0) then
+    begin
+      { Result has no symbol of its own; the index may hold a member of that name (TMatch.Result) }
+      var Func: TSymbol:= Primary.GetSymbolById(Scope.RoutineIds[0]);
+      var ResultType: string:= ResultTypeOfSignature(Func.Signature);
+      if ResultType <> '' then
+      begin
+        Result.Resolved.Name         := RESULT_NAME;
+        Result.Resolved.QualifiedName:= Func.QualifiedName + '.' + RESULT_NAME;
+        Result.Resolved.Signature    := ResultType;
+        Result.Resolved.Kind         := skLocalVar;
+        Result.HasResolved           := True;
+      end;
+    end;
+
     if not Result.HasResolved then
     begin
-      { v(bare-ident uses scope): PREFER a candidate declared under a unit this
-        file actually uses. Until now this was a flat first-hit lookup over the
-        whole index, which answered `WindowState` with Abcutil.TabcLauncher --
-        a unit the file does not reference at all. UsedUnits was already
-        computed above and was being applied only on the member-access branch. }
-      var BareStore: ISymbolStore;
-      ResolvedSym:= FindTypeAnywherePreferringUses(AStores, Result.Token, BareStore, UsedUnits, OwnUnit, ScopeStore, ScopeIds);
-      if ResolvedSym.Id > 0 then
+      Hit:= ResolveBareName(Scope, Result.Token);
+      { v0.46: a declaration in the source above says more than a search by name }
+      var InferredType: string:= if Hit.Loose then InferLocalVarType(Lines, ALine - 1, Result.Token) else '';
+      if InferredType <> '' then
       begin
-        Result.Resolved          := ResolvedSym;
-        Result.HasResolved       := True;
-        Result.ResolvedStoreIndex:= StoreIndexOf(AStores, BareStore);
-      end
-      else
-      begin
-        { v0.46: infer a bare local var/param's declared type. }
-        var InferredType: string:= InferLocalVarType(Lines, ALine - 1, Result.Token);
-        if InferredType <> '' then
+        ResolvedSym:= FindTypeByText(Scope, InferredType, Hit.Store, TypeGuess);
+        Result.Note:= Format('%s: %s', [Result.Token, InferredType]) + (if ResolvedSym.Id > 0 then '' else ' (type not indexed)');
+        if ResolvedSym.Id > 0 then
         begin
-          ResolvedSym:= FindTypeAnywhere(AStores, InferredType, BareStore);
-          if ResolvedSym.Id > 0 then
-          begin
-            Result.Resolved          := ResolvedSym;
-            Result.HasResolved       := True;
-            Result.ResolvedStoreIndex:= StoreIndexOf(AStores, BareStore);
-            Result.Note:= Format('%s: %s', [Result.Token, InferredType]);
-          end
-          else Result.Note:= Format('%s: %s (type not indexed)', [Result.Token, InferredType]);
-        end
-        else Result.Note:= 'unresolved (local type not inferred)';
-      end; // else
+          Result.Resolved          := ResolvedSym;
+          Result.HasResolved       := True;
+          Result.ByNameOnly        := TypeGuess;
+          Result.ResolvedStoreIndex:= StoreIndexOf(AStores, Hit.Store);
+        end;
+      end
+      else if Hit.Sym.QualifiedName <> '' then
+      begin
+        Result.Resolved          := Hit.Sym;
+        Result.HasResolved       := True;
+        Result.IsIntrinsic       := Hit.Sym.Id <= 0;
+        Result.ResolvedStoreIndex:= StoreIndexOf(AStores, Hit.Store);
+        if Hit.ByNameOnly then MarkGuess;
+      end
+      else if Length(Hit.Candidates) > 1 then
+      begin
+        Result.Ambiguous:= True;
+        Result.Note:= Format('unresolved: the index does not bind this use, and by name it could be any of %d symbols (%s, %s%s)',
+          [Length(Hit.Candidates), Hit.Candidates[0], Hit.Candidates[1], if Length(Hit.Candidates) > 2 then ', ...' else '']);
+      end
+      else Result.Note:= 'unresolved (local type not inferred)';
     end; // if not Result.HasResolved
   end; // else
 
@@ -1706,6 +2055,7 @@ begin
     begin
       SB.AppendLine('Resolved:     ' + AResult.Resolved.QualifiedName);
       if AResult.Resolved.Signature <> '' then SB.AppendLine('Signature:    ' + AResult.Resolved.Signature);
+      if AResult.ByNameOnly then SB.AppendLine('Guess:        ' + AResult.Note);
     end
     else if AResult.Note <> '' then SB.AppendLine('Resolved:     ' + AResult.Note);
     // v(ADP3 T1) review fix (finding 1): strip the ownership marker before it
@@ -1734,14 +2084,13 @@ class function TTypeAtResolver.RenderJson( const AResult: TTypeAtResult): string
     end;
   end;
 
-var
-  Fb: string;
+const
+  JSON_BOOL: array[Boolean] of string = ('false', 'true');
 begin
-  Fb:= if AResult.OwnerTypeFallback then 'true' else 'false';
   Result:= Format(
-    '{"file":%s,"line":%d,"col":%d,"token":%s,' + '"containing":%s,"resolved":%s,"signature":%s,"note":%s,' + '"owner_type_fallback":%s}', [
+    '{"file":%s,"line":%d,"col":%d,"token":%s,' + '"containing":%s,"resolved":%s,"signature":%s,"note":%s,' + '"owner_type_fallback":%s,"by_name_only":%s}', [
       Q(StringReplace(AResult.FileName, '\', '/', [rfReplaceAll])), AResult.Line, AResult.Col, Q(AResult.Token), Q(AResult.Containing.QualifiedName), Q(AResult.Resolved.QualifiedName),
-      Q(AResult.Resolved.Signature), Q(AResult.Note), Fb]);
+      Q(AResult.Resolved.Signature), Q(AResult.Note), JSON_BOOL[AResult.OwnerTypeFallback], JSON_BOOL[AResult.ByNameOnly]]);
 end;
 
 end.

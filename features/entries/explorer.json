@@ -1,0 +1,59 @@
+{
+  "id": "explorer",
+  "title": "Project Explorer",
+  "group": "graphs-reports",
+  "owner": "ENGINE",
+  "status": "experimental",
+  "since": "2.0.0",
+  "summary": "Writes one offline HTML page that shows the units and classes of a project by area, with links to the source",
+  "intro": "Read this when a project is new to you. explorer writes one HTML file from the index: the units of the project in areas, their classes and a link to each source file. It needs no server, no network and no Graphviz, and the same index gives the same bytes.",
+  "wikiPage": "explorer",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "explorer",
+      "usage": "drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links]",
+      "flags": [
+        {
+          "name": "--db",
+          "arg": "<project.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<x.dproj>"
+        },
+        {
+          "name": "--output",
+          "arg": "<file.html>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--no-source-links"
+        }
+      ],
+      "helpOrder": 143,
+      "help": ["  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links]", "                               Project Explorer: one offline HTML file with the units and classes of the project by area.", "                               Own code only: the units the project file names; the header counts the units left out.", "                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).", "                               --no-source-links leaves out every full path and source link, for a file that leaves the team.", "                               Same index -> byte-identical output. Read-only for the index; needs no Graphviz.", "                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or an index without", "                               own units (nothing is written); 3 = unknown flag."]
+    }
+  ],
+  "audience": "both",
+  "requires": ["index"],
+  "questions": [
+    {
+      "ask": "I am new to this project. How do I see what it consists of?",
+      "command": "drag-lint explorer --project <App.dproj> --output <file.html>   (then open the file in a browser)"
+    },
+    {
+      "ask": "How do I send the project page to somebody outside the team?",
+      "command": "drag-lint explorer --project <App.dproj> --output <file.html> --no-source-links"
+    }
+  ],
+  "access": "cli-only",
+  "verified": {
+    "date": "2026-12-20",
+    "by": "ENGINE",
+    "build": "1.70.0-alpha",
+    "surfaceHash": "f916b6dbbad976463c67fee22d8e3ad7548b74eb9e381567f627ca046fa2df99"
+  }
+}

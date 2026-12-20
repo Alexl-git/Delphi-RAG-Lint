@@ -28,19 +28,34 @@ type
     procedure T1V154FrameGuardCheck(const pId: string);
   end;
 
+/// <summary>True when the DRAGLINT_VERSION constant in the text of DRagLint.Core.Model.pas is 1.54 or later.</summary>
+/// <param name="pModelText">The unit's text.</param>
+/// <param name="pGot">The version found; '' when the constant is missing.</param>
+/// <returns>False when the constant is missing or older.</returns>
+function HasFrameVersion(const pModelText: string; out pGot: string): Boolean;
+
 implementation
 
 uses
   System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
+  DRagLint.Core.Versions,
   DLT.T3s1.Common,
   DLT.T4bs4.Common,
   DLT.T4bs5.Common;
 
 const
   Lanes: array[0..4] of string = ('DFM', 'EXPR', 'FLOW', 'SCHEMA', 'SQL');
-  MinMinor = 54;
+  MinVersion = '1.54.0';
+
+function HasFrameVersion(const pModelText: string; out pGot: string): Boolean;
+begin
+  pGot:= '';
+  var M: TMatch:= TRegEx.Match(pModelText, 'DRAGLINT_VERSION = ''([^'']+)''');
+  if M.Success then pGot:= M.Groups[1].Value;
+  Result:= M.Success and (CompareDottedVersions(pGot, MinVersion) >= 0);
+end;
 
 procedure TDLT4bs5V154FrameGuardTest.SetupFixture;
 begin
@@ -115,8 +130,9 @@ begin
     FRec.Add('config: schema_rules.local_naming_match = true loads', not TT4s.Rx(LintWith('{"schema_rules":{"local_naming_match":true}}'), 'schema_rules'));
     FRec.Add('config: schema_rules.local_naming_match = 1 is refused by name', TT4s.Rx(LintWith('{"schema_rules":{"local_naming_match":1}}'), 'schema_rules\.local_naming_match'));
     FRec.Add('config: schema_rules = [] is refused by name', TT4s.Rx(LintWith('{"schema_rules":[]}'), '"schema_rules" must be an object'));
-    var M: TMatch:= TRegEx.Match(TT5.Text('src\core\DRagLint.Core.Model.pas'), 'DRAGLINT_VERSION = ''1\.(\d+)\.');
-    FRec.Add('DRAGLINT_VERSION is 1.54 or later', M.Success and (StrToInt(M.Groups[1].Value) >= MinMinor), 'got 1.' + M.Groups[1].Value);
+    var Got: string;
+    var VersionOk: Boolean:= HasFrameVersion(TT5.Text('src\core\DRagLint.Core.Model.pas'), Got);
+    FRec.Add('DRAGLINT_VERSION is 1.54 or later', VersionOk, 'got ' + Got);
   finally
     Fx.Free;
   end;

@@ -2,7 +2,7 @@ unit DRagLint.Lint.TaintRules;
 
 /// <summary>Interprocedural taint rules (taint-sql-injection, taint-command-injection,
 /// taint-path-traversal, taint-deserialization, taint-html-output, taint-log, and v167
-/// RC-G5 taint-format-string, taint-open-redirect, taint-regex-injection, and v169 SONAR-3 taint-ssrf): from every
+/// RC-G5 taint-format-string, taint-open-redirect, taint-regex-injection, v169 SONAR-3 taint-ssrf and v200 credential-exposure): from every
 /// catalogued SINK site, walk the data_flows facts
 /// backwards across routines, fields, globals and the library store until a catalogued
 /// SOURCE, a sanitizer or a dead end; one finding per (sink site, source site) with its
@@ -38,7 +38,10 @@ unit DRagLint.Lint.TaintRules;
 ///                "args": [int, ...] (0-based argument positions; [] for "write" = the RHS),
 ///                "receiver_suffix": str (optional; matched against refs.receiver_text,
 ///                e.g. ".SQL"), "type": str (optional; owning type qname or bare name, the
-///                resolved target's owner must be it or a descendant), "cwe": "CWE-89" }
+///                resolved target's owner must be it or a descendant), "proven": bool (optional,
+///                default false; true = a receiver of unknown type never matches by name),
+///                "unless_mentions": str (optional; no sink in a routine whose code names this
+///                identifier: a macro whose DataType the routine sets), "cwe": "CWE-89" }
 ///                                                                         -> TTaintSinkEntry
 ///   PROPAGATOR { "name": str, "args": [int, ...] (0-based; -1 = every argument),
 ///                "to": "result"|"receiver"|"outparam" (default "result"),
@@ -112,6 +115,14 @@ const
   /// <summary>Rule id (v169 SONAR-3, SQ-10 family 1): tainted data reaches the URL of an outgoing HTTP request -- TIdHTTP.Get / Post / Put / Head / Options / Patch, THTTPClient.Get / Post / Put / Head / Options / Patch / Trace / GetRange / GetRequest and TNetHTTPClient.* (warning, CWE-918 server-side request forgery); OFF by default.</summary>
   /// <remarks>Only the URL argument is a sink, never the body or a header. The Delete verbs are not catalogued (the bare name also matches System.Delete on an unresolved receiver). A fixed URL never fires; an allow-list check is not recognised (no catalogued sanitizer), so a vetted URL needs a dl:ok review.</remarks>
   TAINT_RULE_SSRF     = 'taint-ssrf';
+  /// <summary>Rule id (v200 SEC-012): a credential value reaches a log, an exception text or a file (warning, CWE-532 / CWE-209 / CWE-312).</summary>
+  /// <remarks>The sources are not the catalogue's: a value is a credential because of its NAME (a text parameter, field,
+  /// property, local, edit control or stored key called Password / ApiKey / AccessToken ...). The walk stops at a call whose
+  /// name says it encrypts, hashes or masks. Reported where the credential is passed on, one finding per site, never with its
+  /// value. Every taint-log sink row is a sink of this rule too; a match that rests on a receiver of unknown type is dropped.</remarks>
+  TAINT_RULE_CRED     = 'credential-exposure';
+  /// <summary>Sanitizer category of TAINT_RULE_CRED.</summary>
+  TAINT_CAT_CRED   = 'secret';
   /// <summary>Sanitizer category of TAINT_RULE_DESER.</summary>
   TAINT_CAT_DESER  = 'deser';
   /// <summary>Sanitizer category of TAINT_RULE_HTML.</summary>
@@ -193,6 +204,11 @@ type
     /// <summary>Owning type the resolved target must be or descend from ('' = any; bare
     /// entries also match unresolved calls).</summary>
     TypeName      : string ;
+    /// <summary>JSON proven: True = the receiver's type must be known to be TypeName; a receiver of
+    /// unknown type is no match (default False: it matches by name, reported weak).</summary>
+    Proven        : Boolean;
+    /// <summary>JSON unless_mentions: no sink in a routine whose code names this identifier ('' = always a sink).</summary>
+    UnlessMentions: string ;
     /// <summary>'CWE-89' etc.</summary>
     Cwe           : string ;
   end;
@@ -456,6 +472,27 @@ const
   CWE_TEXT_REDIRECT = 'CWE-601 open redirect';
   CWE_TEXT_REGEX    = 'CWE-1333 regular-expression injection';
   CWE_TEXT_SSRF     = 'CWE-918 server-side request forgery';
+  CWE_ID_LOGGED     = 'CWE-532';
+  CWE_TEXT_LOGGED   = CWE_ID_LOGGED + ' credential written to a log';
+  { v200 SEC-012: a name that ends in a credential word }
+  CRED_NAME_RX    = '(password|passwd|pwd|passphrase|secret|(api|private)_?key|(auth|access|refresh|bearer|session|api)_?token)\d*$';
+  { ... but says the value is protected; also the name of a call, or of the type it is called on, that protects it }
+  CRED_CLEAN_RX   = 'encrypt|hash|mask|cipher|digest|redact|obfus|hmac|sha\d|md5';
+  { a routine that works ON a credential and returns something else (a message, a status) }
+  CRED_VERB_RX    = '^(check|valid|verify|is|has|set|change|reset|save|store|update|clear|test|confirm|delete|remove)';
+  { a control by its name prefix: only its text is a credential, not the control }
+  CRED_CONTROL_RX = '^F?(?i:ed|edt|edit|txt|lbl|btn|chk|cb|pnl|cx|gb)(?=[A-Z_])';
+  TEXT_TYPE_RX    = '^(\w+\.)*(string|ansistring|unicodestring|widestring|utf8string|rawbytestring|shortstring|pchar|pwidechar|pansichar|variant|olevariant)\b';
+  { a parameter or field that can carry text onward (the array of const of a Format wrapper, a string list) }
+  CARRIER_TYPE_RX = '^(array|(\w+\.)*(tarray|tstrings|tstringlist|tstringbuilder)\b)';
+  TEXT_MEMBERS: array[0..7] of string = ('Text', 'EditText', 'EditValue', 'Value', 'AsString', 'AsWideString', 'AsAnsiString',
+    'AsVariant');
+  { a value read by key, in the source line from the read on: group 1 = the argument list, group 2 = the member read from it }
+  KEYED_READ_RX   = '^(?:FieldByName|ParamByName|Values|ReadString)\s*[\(\[]((?:''[^'']*''|[^''\)\]])*)[\)\]]\s*(?:\.\s*(\w+))?';
+  KEYED_OBJECTS: array[0..1] of string = ('FieldByName', 'ParamByName');
+  LITERAL_RX      = '''([^'']*)''';
+  { `Name :=` / `Name: string :=` right before a value; group 1 = the name }
+  ASSIGNED_TO_RX  = '([A-Za-z_]\w*)\s*(?::\s*[\w.]+\s*)?:=\s*(?:[\w.]+\.)?$';
 
 var
   GMissingNoted: Boolean = False;
@@ -468,6 +505,7 @@ type
     SrcKind: string ;
     Weak   : Boolean;
     Fields : Integer;
+    SrcFile: Int64  ; { v200: files.id of Path[0] where credential-exposure reports; 0 for the other rules }
     Path   : TArray<TLintLocation>;
     { SLZ-TAINTFP 1.52.3: the value sits only in these fields (comma list) of a var / out
       parameter its callee wrote field by field; '' = the whole value. TagAt = index in Path
@@ -555,6 +593,15 @@ type
     FF1Ready     : Boolean;
     FTypeReader  : TExprTypeReader;
     FWeakRegex   : TRegEx;
+    { v200 SEC-012: the name and type patterns of the credential rule }
+    FCredName    : TRegEx;
+    FCredClean   : TRegEx;
+    FCredVerb    : TRegEx;
+    FCredControl : TRegEx;
+    FTextType    : TRegEx;
+    FCarrierType : TRegEx;
+    FKeyedRead   : TRegEx;
+    FAssignedTo  : TRegEx;
     FLibDepth    : Integer;
     FEvalDepth   : Integer;
     FCycleReads  : Integer;
@@ -673,6 +720,14 @@ type
     function  BaseMethods(const X: TSymbol): TArray<TSymbol>;
     function  SinkMatches(const AEntry: TTaintSinkEntry; const X: TSymbol; const ARow: TDataFlowRow; out AWeak: Boolean): Boolean;
     function  EvalSink(const X: TSymbol; const ARows: TArray<TDataFlowRow>): TSummary;
+    function  SinkRow(const ARow: TDataFlowRow): TDataFlowRow;
+    function  CredNamed(const AName: string): Boolean;
+    function  CredHit(const X: TSymbol; const ARow: TDataFlowRow; const AName, AKind: string): THit;
+    function  CredMember(const R: TResolved): string;
+    function  CredOnLine(const X: TSymbol; const ARow: TDataFlowRow; const R: TResolved): string;
+    function  CredArgOut(const X: TSymbol; const ARow: TDataFlowRow): string;
+    function  CredRow(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow; var AAcc: TSummary): Boolean;
+    function  CredFindings(const ASites: TList<TSinkSite>): TArray<TLintFinding>;
     function  Findings(const X: TSymbol; const ARow: TDataFlowRow; const ARule, ACwe: string; AWeakSink: Boolean;
                        const AHits: TArray<THit>): TArray<TLintFinding>;
   public
@@ -729,6 +784,7 @@ begin
   else if SameText(ARule, TAINT_RULE_REDIRECT) then Result:= TAINT_CAT_REDIRECT
   else if SameText(ARule, TAINT_RULE_REGEX) then Result:= TAINT_CAT_REGEX
   else if SameText(ARule, TAINT_RULE_SSRF) then Result:= TAINT_CAT_SSRF
+  else if SameText(ARule, TAINT_RULE_CRED) then Result:= TAINT_CAT_CRED
   else Result:= TAINT_CAT_SQL;
 end;
 
@@ -743,6 +799,7 @@ begin
   else if SameText(ARule, TAINT_RULE_REDIRECT) then Result:= CWE_TEXT_REDIRECT
   else if SameText(ARule, TAINT_RULE_REGEX) then Result:= CWE_TEXT_REGEX
   else if SameText(ARule, TAINT_RULE_SSRF) then Result:= CWE_TEXT_SSRF
+  else if SameText(ARule, TAINT_RULE_CRED) then Result:= CWE_TEXT_LOGGED
   else Result:= 'CWE-89 SQL injection';
 end;
 
@@ -763,12 +820,15 @@ begin
   else if SameText(ACwe, 'CWE-601') then Result:= CWE_TEXT_REDIRECT
   else if SameText(ACwe, 'CWE-1333') then Result:= CWE_TEXT_REGEX
   else if SameText(ACwe, 'CWE-918') then Result:= CWE_TEXT_SSRF
+  else if SameText(ACwe, CWE_ID_LOGGED) then Result:= CWE_TEXT_LOGGED
+  else if SameText(ACwe, 'CWE-209') then Result:= 'CWE-209 credential in an error message'
+  else if SameText(ACwe, 'CWE-312') then Result:= 'CWE-312 credential written in clear text'
   else Result:= ACwe;
 end;
 
 function RuleBaseSeverity(const ARule: string): string;
 begin
-  Result:= if MatchText(ARule, [TAINT_RULE_PATH, TAINT_RULE_LOG, TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX, TAINT_RULE_SSRF])
+  Result:= if MatchText(ARule, [TAINT_RULE_PATH, TAINT_RULE_LOG, TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX, TAINT_RULE_SSRF, TAINT_RULE_CRED])
            then SEV_WARNING else SEV_ERROR;
 end;
 
@@ -889,7 +949,7 @@ begin
       Src.TrustedArgs:= JStrs(O, 'trusted_args');
       for Cat in Src.Categories do
         if not MatchText(Cat, [TAINT_CAT_SQL, TAINT_CAT_CMD, TAINT_CAT_PATH, TAINT_CAT_DESER, TAINT_CAT_HTML, TAINT_CAT_LOG,
-                               TAINT_CAT_FMT, TAINT_CAT_REDIRECT, TAINT_CAT_REGEX, TAINT_CAT_SSRF]) then
+                               TAINT_CAT_FMT, TAINT_CAT_REDIRECT, TAINT_CAT_REGEX, TAINT_CAT_SSRF, TAINT_CAT_CRED]) then
           raise ELintConfigError.CreateFmt('taint: source "%s" in %s names unknown category "%s"', [Src.Id, AWhat, Cat]);
       if Src.Name <> '' then ACfg.Sources:= ACfg.Sources + [Src];
     end;
@@ -913,9 +973,11 @@ begin
       Snk.Args          := JInts(O, 'args');
       Snk.ReceiverSuffix:= JStr(O, 'receiver_suffix', '');
       Snk.TypeName      := JStr(O, 'type', '');
+      Snk.Proven        := JBool(O, 'proven', False);
+      Snk.UnlessMentions:= JStr(O, 'unless_mentions', '');
       Snk.Cwe           := JStr(O, 'cwe', '');
       if not MatchText(Snk.Rule, [TAINT_RULE_SQL, TAINT_RULE_CMD, TAINT_RULE_PATH, TAINT_RULE_DESER, TAINT_RULE_HTML, TAINT_RULE_LOG,
-                                  TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX, TAINT_RULE_SSRF]) then
+                                  TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX, TAINT_RULE_SSRF, TAINT_RULE_CRED]) then
         raise ELintConfigError.CreateFmt('taint: sink "%s" in %s names unknown rule "%s"', [Snk.Id, AWhat, Snk.Rule]);
       if Snk.Name <> '' then ACfg.Sinks:= ACfg.Sinks + [Snk];
     end;
@@ -1050,7 +1112,18 @@ begin
     if (Src.Enabled or Result.SecondOrder) and not InStrs(Src.Id, Disable) then Srcs:= Srcs + [Src];
   Snks:= nil;
   for Snk in Result.Sinks do
-    if not InStrs(Snk.Id, Disable) then Snks:= Snks + [Snk];
+    if not InStrs(Snk.Id, Disable) then
+    begin
+      Snks:= Snks + [Snk];
+      { v200: a log sink -- a project's own rows included -- is a sink of credential-exposure too }
+      if SameText(Snk.Rule, TAINT_RULE_LOG) then
+      begin
+        var CredSink: TTaintSinkEntry:= Snk;
+        CredSink.Rule:= TAINT_RULE_CRED;
+        CredSink.Cwe := CWE_ID_LOGGED;
+        Snks:= Snks + [CredSink];
+      end;
+    end;
   Prps:= nil;
   for Prp in Result.Propagators do
     if not InStrs(Prp.Name, Disable) then Prps:= Prps + [Prp];
@@ -1158,6 +1231,14 @@ begin
   FRelated     := TDictionary<string, Boolean>.Create;
   FHolderIds   := TDictionary<string, TArray<Int64>>.Create;
   FUsesOrder   := TDictionary<Int64, TArray<string>>.Create;
+  FCredName   := TRegEx.Create(CRED_NAME_RX, [roIgnoreCase]);
+  FCredClean  := TRegEx.Create(CRED_CLEAN_RX, [roIgnoreCase]);
+  FCredVerb   := TRegEx.Create(CRED_VERB_RX, [roIgnoreCase]);
+  FCredControl:= TRegEx.Create(CRED_CONTROL_RX);
+  FTextType   := TRegEx.Create(TEXT_TYPE_RX, [roIgnoreCase]);
+  FCarrierType:= TRegEx.Create(CARRIER_TYPE_RX, [roIgnoreCase]);
+  FKeyedRead  := TRegEx.Create(KEYED_READ_RX, [roIgnoreCase]);
+  FAssignedTo := TRegEx.Create(ASSIGNED_TO_RX);
   if FCfg.WeakReceiverRegex <> '' then FWeakRegex:= TRegEx.Create(FCfg.WeakReceiverRegex, [roIgnoreCase]);
 end;
 
@@ -2566,7 +2647,8 @@ begin
   Inc(FEvalDepth);
   try
     for Row in ARows do
-      if Row.SrcKind = DF_SRC_PARAM then AddParam(Result, Row.SrcIndex)
+      if (FCat = TAINT_CAT_CRED) and CredRow(AStore, X, Row, Result) then Continue
+      else if Row.SrcKind = DF_SRC_PARAM then AddParam(Result, Row.SrcIndex)
       else if (Row.SrcKind = DF_SRC_REF) or (Row.SrcKind = DF_SRC_ARGOUT) then
       begin
         { a call site already being evaluated on this walk (a loop-carried
@@ -2631,10 +2713,11 @@ begin
     Exit(FieldSummary(AStore, X, FRow));
   end;
   R:= Resolve(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, ARow.SrcName);
-  { a. a catalogued source }
+  { a. a catalogued source (attacker input is no credential: that rule has its own sources, CredRow) }
   for Src in FCfg.Sources do
     if NameMatches(Src.Name, R, ARow.FileId, Weak) then
     begin
+      if FCat = TAINT_CAT_CRED then Exit;
       { a source this rule trusts (ParamStr under path-traversal), or a trusted argument
         (ParamStr(0)): clean, not walked into }
       if (Src.Categories <> nil) and not InStrs(FCat, Src.Categories) then Exit;
@@ -2646,9 +2729,10 @@ begin
     end;
   { a2. 1.68 GAPS168 (G-73): the member chained after this call is a catalogued read --
     `Q.FieldByName('N').AsString`, a database column (second-order) source by default }
-  if ChainTailHit(AStore, X, ARow, Result) then Exit;
+  if (FCat <> TAINT_CAT_CRED) and ChainTailHit(AStore, X, ARow, Result) then Exit;
   { e. an unresolved `X.Text` on a receiver named like an input control }
-  if (not R.Found) and (FCfg.WeakReceiverRegex <> '') and SameText(R.Name, WEAK_TEXT_LEAF) and (R.Receiver <> '')
+  var Unbound: Boolean:= (FCat <> TAINT_CAT_CRED) and not R.Found;
+  if Unbound and (FCfg.WeakReceiverRegex <> '') and SameText(R.Name, WEAK_TEXT_LEAF) and (R.Receiver <> '')
      and FWeakRegex.IsMatch(R.Receiver) then
   begin
     { F1: a receiver of known type is no longer judged by its spelling. An input control is
@@ -2944,6 +3028,7 @@ begin
   for Src in FCfg.Sources do
     if SameText(Src.Kind, KIND_CALL) and NameMatches(Src.Name, R, ARow.FileId, Weak) then
     begin
+      if FCat = TAINT_CAT_CRED then Exit;
       if (Src.Categories <> nil) and not InStrs(FCat, Src.Categories) then Exit;
       AddHit(Result, SourceHit(AStore, X, ARow, LastSeg(Src.Name), Src.Kind, ' (out argument)',
         Weak or R.Weak or SameText(Src.Confidence, CONF_WEAK)));
@@ -3208,6 +3293,26 @@ begin
   end;
 end;
 
+{ A receiver without its last argument or index list: `Q.MacroByName('W')` -> `Q.MacroByName`,
+  `Q.Macros[0]` -> `Q.Macros`; a bare `MacroByName('W')` gets the dot a receiver suffix starts with. }
+function WithoutArgs(const AReceiver: string): string;
+begin
+  Result:= AReceiver;
+  if not (EndsStr(')', Result) or EndsStr(']', Result)) then Exit;
+  var Depth: Integer:= 0;
+  for var P: Integer:= Length(AReceiver) downto 1 do
+  begin
+    if CharInSet(AReceiver[P], [')', ']']) then Inc(Depth)
+    else if CharInSet(AReceiver[P], ['(', '[']) then Dec(Depth);
+    if Depth = 0 then
+    begin
+      Result:= TrimRight(Copy(AReceiver, 1, P - 1));
+      Break;
+    end;
+  end;
+  if not Result.Contains('.') then Result:= '.' + Result;
+end;
+
 { The catalogue-only half of a sink match: name, kind, argument position, receiver suffix. }
 function SinkShapeMatches(const AEntry: TTaintSinkEntry; const ARow: TDataFlowRow): Boolean;
 var
@@ -3215,7 +3320,7 @@ var
   ReceiverOk: Boolean;
 begin
   KindOk:= if SameText(AEntry.Kind, KIND_WRITE) then ARow.DstKind = DF_DST_WRITE else (ARow.DstKind = DF_DST_ARG) and (Length(AEntry.Args) > 0) and InInts(ARow.DstIndex, AEntry.Args);
-  ReceiverOk:= (AEntry.ReceiverSuffix = '') or EndsText(AEntry.ReceiverSuffix, ARow.DstReceiver);
+  ReceiverOk:= (AEntry.ReceiverSuffix = '') or EndsText(AEntry.ReceiverSuffix, WithoutArgs(ARow.DstReceiver));
   Result:= SameText(AEntry.Name, ARow.DstName) and KindOk and ReceiverOk;
 end;
 
@@ -3233,6 +3338,7 @@ var
 begin
   AWeak:= False;
   if not SinkShapeMatches(AEntry, ARow) then Exit(False);
+  if (AEntry.UnlessMentions <> '') and BodyMentions(STORE_PROJECT, X, AEntry.UnlessMentions) then Exit(False);
   R:= Resolve(STORE_PROJECT, X, ARow.FileId, ARow.DstLine, ARow.DstCol, ARow.DstName);
   { a resolved PROJECT routine of that name is project code, not the catalogued API }
   { an external import declared in the project IS the catalogued API (v156 FIX-TAINT) }
@@ -3242,12 +3348,13 @@ begin
     P:= Sym(STORE_PROJECT, R.Sym.ParentId);
     Result:= (P.Kind in [skClass, skRecord, skInterface]) and TypeIs(STORE_PROJECT, ARow.FileId, P.Name, AEntry.TypeName);
   end
+  else if SameText(ARow.DstReceiver, AEntry.TypeName) then Result:= True { `Exception.Create(..)`: the class itself }
   else if R.RecvType <> '' then Result:= TypeIs(STORE_PROJECT, ARow.FileId, R.RecvType, AEntry.TypeName)
   else
   begin
     { a typed sink is a member: a bare `Copy(S, 1, 2)` is never `TFile.Copy`; a member
       call on a receiver of unknown type matches by name only, reported weak }
-    Result:= ARow.DstReceiver <> '';
+    Result:= (ARow.DstReceiver <> '') and not AEntry.Proven;
     AWeak := Result;
   end;
 end;
@@ -3270,6 +3377,161 @@ begin
     Inc(Rounds);
   end;
   if FChanged then Inc(FStats.PartialKeys);
+end;
+
+{ v200 SEC-015: a write to a member of a call's result (`Q.MacroByName('W').AsRaw := S`) is a 'dsfield' row
+  without a member name; the ref at its position names the member. Any other row is returned as it is. }
+function TTaintWalker.SinkRow(const ARow: TDataFlowRow): TDataFlowRow;
+begin
+  Result:= ARow;
+  if (ARow.DstKind <> DF_DST_DSFIELD) or (ARow.DstReceiver = '') then Exit;
+  for var R: TReference in RefsAt(STORE_PROJECT, ARow.FileId, ARow.DstLine, ARow.DstCol) do
+    if SameText(R.ReceiverText, ARow.DstReceiver) then
+    begin
+      Result.DstKind:= DF_DST_WRITE;
+      Result.DstName:= R.NameText;
+      Exit;
+    end;
+end;
+
+{ A name that says the value is a credential in the clear. }
+function TTaintWalker.CredNamed(const AName: string): Boolean;
+begin
+  Result:= FCredName.IsMatch(AName) and not FCredClean.IsMatch(AName);
+end;
+
+{ The credential enters the flow where it is passed on (the row's destination), not where it was read. }
+function TTaintWalker.CredHit(const X: TSymbol; const ARow: TDataFlowRow; const AName, AKind: string): THit;
+begin
+  Result:= Default(THit);
+  Result.Key    := Format('%s|%d|%d|%s', [PathOf(STORE_PROJECT, ARow.FileId), ARow.DstLine, ARow.DstCol, LowerCase(AName)]);
+  Result.SrcName:= AName;
+  Result.SrcKind:= AKind;
+  Result.SrcFile:= ARow.FileId;
+  Result.Path   := [Loc(STORE_PROJECT, X, ARow.FileId, ARow.DstLine, ARow.DstCol, 'credential ' + AName)];
+end;
+
+{ A read whose member or function has a credential name: that name when its type is text, '' otherwise. An
+  unbound name counts unless it reads like a verb (CheckPassword) or a control (edtPassword). }
+function TTaintWalker.CredMember(const R: TResolved): string;
+begin
+  var T: string:= Trim(R.Sym.Signature);
+  var IsText: Boolean:= False;
+  if not R.Found then IsText:= (not FCredVerb.IsMatch(R.Name)) and (not FCredControl.IsMatch(R.Name))
+  else if IsRoutine(R.Sym) then
+  begin
+    T:= Trim(Copy(T, LastDelimiter(')', T) + 1, MaxInt)); { `: string` after the parameter list }
+    IsText:= T.StartsWith(':') and FTextType.IsMatch(Trim(Copy(T, 2, MaxInt))) and not FCredVerb.IsMatch(R.Name);
+  end
+  else if R.Sym.Kind in [skField, skProperty, skVarDecl] then IsText:= FTextType.IsMatch(T);
+  Result:= if IsText then R.Name else '';
+end;
+
+{ The credential a read gives by the text of its source line: a value stored under a credential key, or any
+  value put into a local of a credential name; '' when neither. }
+function TTaintWalker.CredOnLine(const X: TSymbol; const ARow: TDataFlowRow; const R: TResolved): string;
+begin
+  Result:= '';
+  var Lines: TArray<string>:= LinesOf(STORE_PROJECT, ARow.FileId);
+  if (ARow.SrcLine < 1) or (Length(Lines) < ARow.SrcLine) or (ARow.SrcCol < 1) then Exit;
+  var Line: string:= Lines[ARow.SrcLine - 1];
+  var M: TMatch:= FKeyedRead.Match(Copy(Line, ARow.SrcCol, MaxInt));
+  if M.Success then
+  begin
+    var Tail: string:= if M.Groups.Count > 2 then M.Groups[2].Value else '';
+    if MatchText(Tail, TEXT_MEMBERS) or ((Tail = '') and not MatchText(R.Name, KEYED_OBJECTS)) then
+      for var Key: TMatch in TRegEx.Matches(M.Groups[1].Value, LITERAL_RX) do
+        { the literal itself is never named: the list may hold a default value }
+        if CredNamed(Key.Groups[1].Value) then Exit(R.Name + ' of a credential key');
+  end;
+  if not ARow.ViaLocal then Exit;
+  M:= FAssignedTo.Match(Copy(Line, 1, ARow.SrcCol - 1));
+  if M.Success and CredNamed(M.Groups[1].Value) then
+  begin
+    var LocalType: string:= DeclaredTypeOf(STORE_PROJECT, X, M.Groups[1].Value);
+    if (LocalType = '') or FTextType.IsMatch(LocalType) then Result:= M.Groups[1].Value;
+  end;
+end;
+
+{ GetLogin(User, Pwd): the text variable of a credential name in the argument position the row names; '' when none. }
+function TTaintWalker.CredArgOut(const X: TSymbol; const ARow: TDataFlowRow): string;
+begin
+  Result:= '';
+  var Args: TArray<string>:= CallArgText(STORE_PROJECT, ARow.FileId, ARow.SrcLine, ARow.SrcCol).Split([',']);
+  if (ARow.SrcIndex < 0) or (Length(Args) <= ARow.SrcIndex) then Exit;
+  var Arg: string:= Trim(Args[ARow.SrcIndex]);
+  if CredNamed(Arg) and FTextType.IsMatch(DeclaredTypeOf(STORE_PROJECT, X, Arg)) then Result:= Arg;
+end;
+
+{ The credential rule's own reading of one data-flow row of project code. True = the row is settled here: it
+  reads a credential (the hit is in AAcc), it passes a protecting call, or its type cannot carry one. }
+function TTaintWalker.CredRow(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow; var AAcc: TSummary): Boolean;
+begin
+  Result:= False;
+  if (AStore <> STORE_PROJECT) or IsLibFile(PathOf(AStore, ARow.FileId)) then Exit;
+  if MatchStr(ARow.SrcKind, [DF_SRC_PARAM, DF_SRC_FIELD, DF_SRC_GLOBAL]) then
+  begin
+    var T: string:= DeclaredTypeOf(AStore, X, ARow.SrcName);
+    if not FTextType.IsMatch(T) then Exit((T <> '') and not FCarrierType.IsMatch(T));
+    if CredNamed(ARow.SrcName) then AddHit(AAcc, CredHit(X, ARow, ARow.SrcName, ARow.SrcKind));
+    Exit(CredNamed(ARow.SrcName) or FCredClean.IsMatch(ARow.SrcName));
+  end;
+  if not MatchStr(ARow.SrcKind, [DF_SRC_REF, DF_SRC_ARGOUT]) then Exit;
+  var R: TResolved:= Resolve(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, ARow.SrcName);
+  if FCredClean.IsMatch(R.Name) or FCredClean.IsMatch(R.RecvType) then Exit(True);
+  var Name: string;
+  if ARow.SrcKind = DF_SRC_ARGOUT then Name:= CredArgOut(X, ARow)
+  else if CredNamed(R.Name) then Name:= CredMember(R)
+  else if MatchText(R.Name, TEXT_MEMBERS) and CredNamed(LastSeg(R.Receiver)) then Name:= LastSeg(R.Receiver)
+  else Name:= CredOnLine(X, ARow, R);
+  Result:= Name <> '';
+  if Result then AddHit(AAcc, CredHit(X, ARow, Name, KIND_READ));
+end;
+
+{ credential-exposure reports where the credential is passed on -- the call site in the code that holds it, not
+  the log routine it ends in: one finding per such site, with the shortest way to a sink. }
+function TTaintWalker.CredFindings(const ASites: TList<TSinkSite>): TArray<TLintFinding>;
+begin
+  Result:= nil;
+  var AtSite: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
+  try
+    for var Site: TSinkSite in ASites do
+    begin
+      if not SameText(Site.Rule, TAINT_RULE_CRED) then Continue;
+      for var H: THit in Site.Hits do
+      begin
+        if H.Weak or FieldPruned(H, Site.X) then Continue;
+        var F: TLintFinding:= Findings(Site.X, Site.Row, Site.Rule, Site.Cwe, Site.WeakSink, [H])[0];
+        F.FileId    := H.SrcFile;
+        F.FilePath  := H.Path[0].FilePath;
+        F.StartLine := H.Path[0].Line;
+        F.StartCol  := H.Path[0].Col;
+        F.EndLine   := F.StartLine;
+        F.EndCol    := F.StartCol + 1;
+        F.SymbolName:= LastSeg(H.Path[0].Routine);
+        var Names: string:= '';
+        var Prev: string := '';
+        for var P: TLintLocation in F.Path do
+          if (P.Routine <> '') and not SameText(P.Routine, Prev) then
+          begin
+            Names:= Names + (if Names <> '' then ' -> ' else '') + DisplayRoutine(P.Routine);
+            Prev := P.Routine;
+          end;
+        F.Message:= Format('Credential value %s reaches %s%s via %s -- %s', [H.SrcName,
+          if Site.Row.DstReceiver <> '' then Site.Row.DstReceiver + '.' else '', Site.Row.DstName, Names, SinkCweText(Site.Cwe, Site.Rule)]);
+        var Key: string:= Format('%d|%d|%d', [F.FileId, F.StartLine, F.StartCol]);
+        var K: Integer;
+        if not AtSite.TryGetValue(Key, K) then
+        begin
+          AtSite.Add(Key, Length(Result));
+          Result:= Result + [F];
+        end
+        else if Length(F.Path) < Length(Result[K].Path) then Result[K]:= F;
+      end;
+    end;
+  finally
+    AtSite.Free;
+  end;
 end;
 
 { The ONE finding of a sink site and rule (TAINTDEDUP 1.52; nil when no hit): the best path --
@@ -3409,7 +3671,8 @@ begin
         Rows:= RowsOf(STORE_PROJECT, S.Id, '');
         for Row in Rows do
         begin
-          if (Row.DstKind <> DF_DST_ARG) and (Row.DstKind <> DF_DST_WRITE) then Continue;
+          var Dst: TDataFlowRow:= SinkRow(Row);
+          if (Dst.DstKind <> DF_DST_ARG) and (Dst.DstKind <> DF_DST_WRITE) then Continue;
           SiteKey:= Format('%d|%d|%d|%s|%d', [Row.FileId, Row.DstLine, Row.DstCol, Row.DstKind, Row.DstIndex]);
           if Done.ContainsKey(SiteKey) then Continue;
           Done.Add(SiteKey, True);
@@ -3418,7 +3681,7 @@ begin
           WeakSink:= nil;
           Cwes:= nil;
           for Entry in FCfg.Sinks do
-            if SinkMatches(Entry, S, Row, Weak) then
+            if SinkMatches(Entry, S, Dst, Weak) and not (Weak and SameText(Entry.Rule, TAINT_RULE_CRED)) then
             begin
               K:= -1;
               for I:= 0 to High(Rules) do
@@ -3455,7 +3718,7 @@ begin
             begin
               Site:= Default(TSinkSite);
               Site.X       := S;
-              Site.Row     := Row;
+              Site.Row     := Dst;
               Site.Rule    := Rules[I];
               Site.Cwe     := Cwes[I];
               Site.WeakSink:= WeakSink[I];
@@ -3467,7 +3730,10 @@ begin
         end;
       end;
     end;
-    for Site in Sites do Result:= Result + Findings(Site.X, Site.Row, Site.Rule, Site.Cwe, Site.WeakSink, Site.Hits);
+    for Site in Sites do
+      if not SameText(Site.Rule, TAINT_RULE_CRED) then
+        Result:= Result + Findings(Site.X, Site.Row, Site.Rule, Site.Cwe, Site.WeakSink, Site.Hits);
+    Result:= Result + CredFindings(Sites);
   finally
     Sites.Free;
     SiteIdx.Free;

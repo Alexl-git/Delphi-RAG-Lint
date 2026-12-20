@@ -203,7 +203,8 @@ var
         QFiles.Connection:= SQLiteStore.GetConnection;
         { Filter out DFM rows ? uses clauses only exist in pascal sources.
           Language tag is 'delphi13' for .pas/.dpr/.dpk in v0.40.x indexes. }
-        QFiles.Sql.Text:= 'SELECT id, path FROM files ' + 'WHERE language NOT IN (''dfm'', ''json'', ''text'', ''markdown'')';
+        QFiles.Sql.Text:= 'SELECT id, path FROM files ' + 'WHERE language NOT IN (''dfm'', ''json'', ''text'', ''markdown'') ' +
+          'ORDER BY path COLLATE NOCASE, path'; { 1.71 IDORDER: the first file of a stem wins below }
         QFiles.Open;
         while not QFiles.Eof do
         begin
@@ -233,7 +234,7 @@ var
         QUses:= TFDQuery.Create(nil);
         try
           QUses.Connection:= SQLiteStore.GetConnection;
-          QUses.Sql.Text:= 'SELECT file_id, unit_name, unit_name_norm, section, target_file_id ' + 'FROM unit_uses';
+          QUses.Sql.Text:= 'SELECT file_id, unit_name, unit_name_norm, section, target_file_id ' + 'FROM unit_uses ORDER BY file_id, start_line, start_col';
           QUses.Open;
           while not QUses.Eof do
           begin

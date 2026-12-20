@@ -169,9 +169,9 @@ begin
     var E7: string:= Fx.P('e7.dlrepo');
     Run(Fx, ['repo', 'init', '--repo', E7]);
     var T6: string:= Backup(Fx, E7);
-    T6:= TRegEx.Replace(T6, '^#DLREPO 11', '#DLREPO 6', [roMultiLine]);
-    T6:= TRegEx.Replace(T6, '^META_VALUE=11', 'META_VALUE=6', [roMultiLine]);
-    T6:= TRegEx.Replace(T6, '^#end DL_(GRID_CONTAINERS|TABLES_INFO|INDICES|INDEX_SEGMENTS|ENUM_TYPES|DATASET_HOMES|FIELD_PROVENANCE|GRID_VIEW_EVENTS) 0\r?\n', '', [roMultiLine]);
+    T6:= TRegEx.Replace(T6, '^#DLREPO 12', '#DLREPO 6', [roMultiLine]);
+    T6:= TRegEx.Replace(T6, '^META_VALUE=12', 'META_VALUE=6', [roMultiLine]);
+    T6:= TRegEx.Replace(T6, '^#end DL_(GRID_CONTAINERS|TABLES_INFO|INDICES|INDEX_SEGMENTS|ENUM_TYPES|DATASET_HOMES|FIELD_PROVENANCE|GRID_VIEW_EVENTS|DATASET_ORIGINS) 0\r?\n', '', [roMultiLine]);
     var V6: string:= Fx.P('v6.dlrepo');
     var Rs: TRun:= RestoreFrom(Fx, T6, V6);
     var I6: TRun:= Run(Fx, ['repo', 'info', '--repo', V6]);
