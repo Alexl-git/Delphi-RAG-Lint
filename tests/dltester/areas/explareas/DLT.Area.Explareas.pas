@@ -7,6 +7,6 @@ interface
 implementation
 
 uses
-  DLT.Explframe.Fixture;
+  DLT.Explareas.Groups, DLT.Explareas.Store;
 
 end.
