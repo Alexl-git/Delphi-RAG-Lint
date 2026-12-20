@@ -42,10 +42,16 @@ const
   SYMBOL_RESULT_CAP = 100;
   /// <summary>Columns BuildSymbolSql selects: kind, name, qualified_name, path, start_line.</summary>
   SQL_ROW_COLUMNS = 5;
+  /// <summary>1.71 NAMESTABLE: rows of the rarest trigram above which a contains scans symbol_names instead.</summary>
+  /// <remarks>Measured on the Win64 library (2.36 M symbols, 0.74 M names): the scan of symbol_names costs 60-100 ms
+  /// whatever the text; the trigram tier costs about 3.5 ms per 1,000 rows of its trigram (create, 50 k: 140-160 ms).</remarks>
+  NAME_SCAN_ABOVE = 20000;
 
 /// <summary>Builds the read-only SQL the Symbol Search box runs (`drag-lint sql --query ... --json`).</summary>
 /// <param name="pText">What the user typed; trimmed, quotes dropped. Blank gives an empty string.</param>
 /// <param name="pMode">Match position; one typed letter always means smmStarts.</param>
+/// <param name="pNames">True (default): the slow tiers scan symbol_names (1.71, one row per distinct name) instead
+/// of symbols. False: the 1.70 statement, for an index without that table (see SymbolSqlNeedsFallback).</param>
 /// <returns>One SELECT of kind, name, qualified_name, path, start_line over the symbols whose NAME matches, ranked
 /// BEFORE the limit: exact name, starts with, contains, letters at word starts (OT finds OrderTotal), the rest;
 /// shorter names first inside a group, then the name, then the symbol id; LIMIT SYMBOL_RESULT_CAP + 1.</returns>
@@ -54,8 +60,19 @@ const
 /// 1.70 LIBSPEED2: one tier per rank instead of one scan of every name (2.36 M in the Win64 library): starts-with
 /// reads the name index, contains of 3+ letters reads symbol_trigrams (a scan while its fill is owed), and the scan
 /// for the remaining rows runs only when those tiers leave the list short. Same rows as the single scan
-/// (tests\dltester\areas\v170blibspeed2, DLT.V170blibspeed2.SymbolSql).</remarks>
-function BuildSymbolSql(const pText: string; pMode: TSymbolMatchMode): string;
+/// (tests\dltester\areas\v170blibspeed2, DLT.V170blibspeed2.SymbolSql).
+/// 1.71 NAMESTABLE: the letters-in-order tier, two-letter text and a contains whose rarest trigram is common (above
+/// NAME_SCAN_ABOVE rows, or the trigram fill is owed) pick at most SYMBOL_RESULT_CAP + 1 names from symbol_names
+/// (0.74 M rows in the library, not 2.36 M) and then read their symbols through the name index. Same rows: each name
+/// has at least one symbol, so the first SYMBOL_RESULT_CAP + 1 rows lie within the first that many names
+/// (tests\dltester\areas\v170bnamestable).</remarks>
+function BuildSymbolSql(const pText: string; pMode: TSymbolMatchMode; pNames: Boolean = True): string;
+
+/// <summary>True when a `drag-lint sql` answer says the index has no symbol_names table (built before 1.71).</summary>
+/// <param name="pOutput">The engine's output (stdout + stderr) for a BuildSymbolSql statement.</param>
+/// <returns>True when the caller must run BuildSymbolSql(.., False) on that index instead.</returns>
+/// <remarks>Pure. Matches SQLite's "no such table: symbol_names".</remarks>
+function SymbolSqlNeedsFallback(const pOutput: string): Boolean;
 
 /// <summary>Reads the rows of a `drag-lint sql --json` answer built by BuildSymbolSql.</summary>
 /// <param name="pJson">The engine's sql/1 document.</param>
@@ -143,12 +160,18 @@ begin
   else Result:= pCh;
 end;
 
-function BuildSymbolSql(const pText: string; pMode: TSymbolMatchMode): string;
+function SymbolSqlNeedsFallback(const pOutput: string): Boolean;
+begin
+  Result:= ContainsText(pOutput, 'no such table: symbol_names');
+end;
+
+function BuildSymbolSql(const pText: string; pMode: TSymbolMatchMode; pNames: Boolean): string;
 const
   LIMIT_ONE_MORE = SYMBOL_RESULT_CAP + 1;
   TRIGRAM_LEN    = 3;
   OWED           = 'EXISTS (SELECT 1 FROM schema_meta WHERE key = ''trigram_fill_pending'')';
   ORDER_KEY      = ' ORDER BY r, length(name), name, id LIMIT ';
+  NAME_KEY       = ' ORDER BY r, length(name), name LIMIT ';
 var
   LText    : string;
   LLike    : string;
@@ -163,6 +186,31 @@ var
   LGram    : string;
   LTiers   : string;
   LCounted : string;
+  LCol     : string;
+  LScan    : string;
+  LRare    : string;
+  LScanned : string;
+  LAFull   : string;
+
+  { The rank of a name: exact, starts with, contains, letters at word starts (GLOB), the rest. }
+  function RankOf(const pCol: string): string;
+  begin
+    Result:= 'CASE WHEN ' + pCol + ' = ''' + LRaw + ''' COLLATE NOCASE THEN 0'
+      + ' WHEN ' + pCol + ' LIKE ''' + LLike + '%'' ESCAPE ''!'' THEN 1'
+      + ' WHEN ' + pCol + ' LIKE ''%' + LLike + '%'' ESCAPE ''!'' THEN 2'
+      + ' WHEN ' + pCol + ' GLOB ''' + LGlob + ''' THEN 3 ELSE 4 END';
+  end;
+
+  { One scan tier named pName (r, id, name rows): over symbol_names, its best names then their symbols; without
+    pNames over symbols. pWhere tests LCol, pLimit is the tier's LIMIT expression. }
+  function ScanTier(const pName, pWhere, pLimit: string): string;
+  begin
+    if not pNames then Exit(', ' + pName + ' AS (' + LTier + pWhere + ORDER_KEY + pLimit + ')');
+    Result:= ', ' + pName + 'names AS (SELECT ' + RankOf('n.name') + ' AS r, n.name FROM symbol_names n WHERE' + pWhere
+      + NAME_KEY + pLimit + '), ' + pName + ' AS (SELECT x.r, s.id, s.name FROM ' + pName + 'names x'
+      + ' JOIN symbols s ON s.name = x.name)';
+  end;
+
 begin
   LText:= LowerCase(Trim(StringReplace(pText, '"', '', [rfReplaceAll])));
   if LText = '' then Exit('');
@@ -181,45 +229,61 @@ begin
     lower() did, so the ranks are the old ones; LIKE 'x%' reads idx_symbols_name_nocase. Each tier keeps its best
     LIMIT_ONE_MORE rows; a scan tier's LIMIT is 0 (SQLite then skips it) when the tiers above already fill the list. }
   LCap:= IntToStr(LIMIT_ONE_MORE);
-  LTier:= 'SELECT CASE WHEN s.name = ''' + LRaw + ''' COLLATE NOCASE THEN 0'
-    + ' WHEN s.name LIKE ''' + LLike + '%'' ESCAPE ''!'' THEN 1'
-    + ' WHEN s.name LIKE ''%' + LLike + '%'' ESCAPE ''!'' THEN 2'
-    + ' WHEN s.name GLOB ''' + LGlob + ''' THEN 3 ELSE 4 END AS r, s.id, s.name FROM symbols s WHERE ';
+  LTier:= 'SELECT ' + RankOf('s.name') + ' AS r, s.id, s.name FROM symbols s WHERE ';
   LPrefix:= 's.name LIKE ''' + LLike + '%'' ESCAPE ''!''';
+  { 1.71 NAMESTABLE: a scan tier reads symbol_names (its best LIMIT_ONE_MORE names) and then their symbols through
+    idx_symbols_name; without pNames it scans symbols as 1.70 did. LCol is the scanned name column. }
+  LCol:= if pNames then 'n.name' else 's.name';
+  LScan:= ' ' + LCol + ' LIKE ''';
   Result:= 'WITH a AS (' + LTier + LPrefix + ORDER_KEY + LCap + ')';
   LTiers:= 'SELECT * FROM a';
   if pMode <> smmStarts then
     if Length(LText) >= TRIGRAM_LEN then
     begin
-      { contains: the names holding the rarest trigram of the text; a database whose trigram fill is owed scans }
+      { contains: the names holding the rarest trigram of the text; a scan while the trigram fill is owed, and
+        (pNames) when that trigram is common enough for the names scan to be cheaper }
       LGrams:= '';
       for var I: Integer:= 1 to Length(LText) - TRIGRAM_LEN + 1 do
       begin
         LGram:= '(''' + StringReplace(Copy(LText, I, TRIGRAM_LEN), '''', '''''', [rfReplaceAll]) + ''')';
         if not LGrams.Contains(LGram) then LGrams:= LGrams + (if LGrams = '' then '' else ',') + LGram;
       end;
-      Result:= Result + ', b AS (' + LTier + 's.id IN (SELECT symbol_id FROM symbol_trigrams WHERE trigram = (SELECT column1'
-        + ' FROM (VALUES ' + LGrams + ') ORDER BY (SELECT count(*) FROM symbol_trigrams WHERE trigram = column1) LIMIT 1))'
+      if pNames then
+      begin
+        Result:= Result + ', g AS (SELECT column1 AS tg, (SELECT count(*) FROM symbol_trigrams WHERE trigram = column1)'
+          + ' AS n FROM (VALUES ' + LGrams + ') ORDER BY n LIMIT 1)';
+        LRare:= '(SELECT tg FROM g)';
+        LScanned:= '(' + OWED + ' OR (SELECT n FROM g) > ' + IntToStr(NAME_SCAN_ABOVE) + ')';
+      end
+      else
+      begin
+        LRare:= '(SELECT column1 FROM (VALUES ' + LGrams + ') ORDER BY (SELECT count(*) FROM symbol_trigrams'
+          + ' WHERE trigram = column1) LIMIT 1)';
+        LScanned:= OWED;
+      end;
+      { 1.71 NAMESTABLE: every row of a ranks before every contains row, so a full a leaves no room for b or o }
+      LAFull:= '(SELECT count(*) FROM a) >= ' + LCap;
+      Result:= Result + ', b AS (' + LTier + 's.id IN (SELECT symbol_id FROM symbol_trigrams WHERE trigram = ' + LRare + ')'
         + ' AND s.name LIKE ''%' + LLike + '%'' ESCAPE ''!'' AND NOT ' + LPrefix
-        + ORDER_KEY + '(CASE WHEN ' + OWED + ' THEN 0 ELSE ' + LCap + ' END))'
-        + ', o AS (' + LTier + 's.name LIKE ''%' + LLike + '%'' ESCAPE ''!'' AND NOT ' + LPrefix
-        + ORDER_KEY + '(CASE WHEN ' + OWED + ' THEN ' + LCap + ' ELSE 0 END))';
+        + ORDER_KEY + '(CASE WHEN ' + LAFull + ' OR ' + LScanned + ' THEN 0 ELSE ' + LCap + ' END))'
+        + ScanTier('o', LScan + '%' + LLike + '%'' ESCAPE ''!'' AND NOT' + LScan + LLike + '%'' ESCAPE ''!''',
+                   '(CASE WHEN ' + LAFull + ' THEN 0 WHEN ' + LScanned + ' THEN ' + LCap + ' ELSE 0 END)');
       LTiers:= LTiers + ' UNION ALL SELECT * FROM b UNION ALL SELECT * FROM o';
       if pMode = smmAnywhere then
       begin
         { the letters in order, not adjacent: a scan, only when the list is not full yet }
         LCounted:= '(SELECT count(*) FROM a) + (SELECT count(*) FROM b) + (SELECT count(*) FROM o)';
-        Result:= Result + ', c AS (' + LTier + 's.name LIKE ''' + LAnywhere + ''' ESCAPE ''!'' AND NOT s.name LIKE ''%'
-          + LLike + '%'' ESCAPE ''!''' + ORDER_KEY + '(CASE WHEN ' + LCounted + ' < ' + LCap + ' THEN ' + LCap + ' ELSE 0 END))';
+        Result:= Result + ScanTier('c', LScan + LAnywhere + ''' ESCAPE ''!'' AND NOT' + LScan + '%' + LLike + '%'' ESCAPE ''!''',
+          '(CASE WHEN ' + LCounted + ' < ' + LCap + ' THEN ' + LCap + ' ELSE 0 END)');
         LTiers:= LTiers + ' UNION ALL SELECT * FROM c';
       end;
     end
     else
     begin
       { two letters have no trigram: one scan for every row that does not start with them }
-      Result:= Result + ', c AS (' + LTier + 's.name LIKE ''' + (if pMode = smmContains then '%' + LLike + '%' else LAnywhere)
-        + ''' ESCAPE ''!'' AND NOT ' + LPrefix + ORDER_KEY + '(CASE WHEN (SELECT count(*) FROM a) < ' + LCap + ' THEN '
-        + LCap + ' ELSE 0 END))';
+      Result:= Result + ScanTier('c', LScan + (if pMode = smmContains then '%' + LLike + '%' else LAnywhere)
+        + ''' ESCAPE ''!'' AND NOT' + LScan + LLike + '%'' ESCAPE ''!''',
+        '(CASE WHEN (SELECT count(*) FROM a) < ' + LCap + ' THEN ' + LCap + ' ELSE 0 END)');
       LTiers:= LTiers + ' UNION ALL SELECT * FROM c';
     end;
   Result:= Result + ', m AS (SELECT * FROM (' + LTiers + ')' + ORDER_KEY + LCap + ')'

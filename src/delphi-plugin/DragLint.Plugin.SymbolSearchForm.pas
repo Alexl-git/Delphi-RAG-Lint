@@ -105,7 +105,8 @@ type
       procedure EditChange  (Sender: TObject);
       procedure ModeChanged (Sender: TObject);
       procedure BuildModeBox;
-      procedure RunDbAt(AGen: Integer; const ADbs: TArray<string>; AIndex: Integer; const ASql: string);
+      procedure RunDbAt(AGen: Integer; const ADbs: TArray<string>; AIndex: Integer; const ASql, AFallbackSql: string;
+        AFallback: Boolean);
       procedure AddRows(const ADbLabel: string; const ARows: TArray<TSymbolRow>);
       procedure ListDblClick(Sender: TObject);
       procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -253,18 +254,26 @@ begin
   FCut:= False;
   FList.Items.Clear;
   SetLength(FItems, 0);
-  RunDbAt(FGen, LDbs, 0, BuildSymbolSql(AText, TSymbolMatchMode(FMode.ItemIndex)));end; // procedure
+  RunDbAt(FGen, LDbs, 0, BuildSymbolSql(AText, TSymbolMatchMode(FMode.ItemIndex)),
+    BuildSymbolSql(AText, TSymbolMatchMode(FMode.ItemIndex), False), False);
+end; // procedure
 
-procedure TSymbolSearchHandler.RunDbAt(AGen: Integer; const ADbs: TArray<string>; AIndex: Integer; const ASql: string);
+{ 1.71 NAMESTABLE: ASql reads symbol_names; an index built before 1.71 answers "no such table", and the same
+  database runs again with AFallbackSql (AFallback True). The next database starts with ASql again. }
+procedure TSymbolSearchHandler.RunDbAt(AGen: Integer; const ADbs: TArray<string>; AIndex: Integer;
+  const ASql, AFallbackSql: string; AFallback: Boolean);
 var
-  LDbs: TArray<string>;
-  LSql: string;
-  LDb : string;
+  LDbs     : TArray<string>;
+  LSql     : string;
+  LFallback: string;
+  LDb      : string;
 begin
-  LDbs:= ADbs;
-  LSql:= ASql;
-  LDb := ADbs[AIndex];
-  FRun.Start(Format('"%s" sql --query "%s" --db "%s" --json', [FExePath, ASql, LDb]), SYMBOL_SEARCH_STALL_MS,
+  LDbs     := ADbs;
+  LSql     := ASql;
+  LFallback:= AFallbackSql;
+  LDb      := ADbs[AIndex];
+  FRun.Start(Format('"%s" sql --query "%s" --db "%s" --json', [FExePath, if AFallback then AFallbackSql else ASql, LDb]),
+    SYMBOL_SEARCH_STALL_MS,
     procedure(AExitCode: Integer; const AOutput: string)
     var
       LRows: TArray<TSymbolRow>;
@@ -275,11 +284,16 @@ begin
         try FLblStatus.Caption:= 'Failed to spawn drag-lint.exe'; except end;  // dl:ok empty-except@aede,try-except-swallowed@aede -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
         Exit;
       end;
+      if (not AFallback) and SymbolSqlNeedsFallback(AOutput) then
+      begin
+        RunDbAt(AGen, LDbs, AIndex, LSql, LFallback, True);
+        Exit;
+      end;
       if ParseSymbolSqlRows(AOutput, LRows) then AddRows(SearchDbLabel(LDb), LRows);
       if AIndex < High(LDbs) then
       begin
         try FLblStatus.Caption:= Format('%d result(s) - still searching %s...', [FShown, SearchDbLabel(LDbs[AIndex + 1])]); except end;  // dl:ok empty-except@d73a,try-except-swallowed@d73a -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
-        RunDbAt(AGen, LDbs, AIndex + 1, LSql);
+        RunDbAt(AGen, LDbs, AIndex + 1, LSql, LFallback, False);
       end
       else if FCut then
         try FLblStatus.Caption:= Format('first %d results - list cut, type more letters', [FShown]); except end  // dl:ok empty-except@2263,try-except-swallowed@2263 -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)

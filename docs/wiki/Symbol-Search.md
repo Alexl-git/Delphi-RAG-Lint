@@ -18,7 +18,7 @@ matched against the symbol name (not the unit or path); the last one is remember
 
 Order of the list: exact name, starts with, contains, letters at word starts (`OT` finds `OrderTotal`), then the rest;
 shorter names first inside a group. The ranking happens before the list is cut at 100 rows; the status line says when it was cut.
-Every index the box was given is searched (`drag-lint sql`, one run each): the project indexes first, shown at once, then the platform library (2.4 million symbols; 1.70 searches it by rank tiers -- name index, trigrams, a scan only when the list is still short -- in a few hundred milliseconds instead of seconds), added when it answers. The Index column names the index a hit is from.
+Every index the box was given is searched (`drag-lint sql`, one run each): the project indexes first, shown at once, then the platform library (2.4 million symbols; 1.70 searches it by rank tiers -- name index, trigrams, a scan only when the list is still short -- in a few hundred milliseconds instead of seconds; 1.71 scans the 0.74 million distinct names of the `symbol_names` table instead of every symbol, so no search waits on a full scan; an index built before 1.71 is searched the 1.70 way until its next index run adds the table), added when it answers. The Index column names the index a hit is from.
 
 ## Running it from the CLI
 ```
