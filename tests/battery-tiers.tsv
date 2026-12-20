@@ -618,6 +618,5 @@ tests/autotest/run_v165_ORMT_A3.ps1	release	default: fast (7.3 s)	7.3
 tests/autotest/run_v152_BK-TOOLING.ps1	weekly	rule slow: 55.3 s >= 20 s	55.3
 tests/autotest/run_v152_BK-TTFINISH.ps1	release	default: fast (10.2 s)	10.2
 tests/autotest/run_v152_TTFINISH_prepare_queries.ps1	release	default: fast (7.9 s)	7.9
-tests/autotest/run_rule_cache_warm_background.ps1	weekly	rule slow: 20.1 s >= 20 s	20.1
 tests/autotest/run_v152_GENPAIMPL_cli.ps1	release	default: fast (6.8 s)	6.8
 tests/autotest/run_exception_unit_writer.ps1	weekly	rule slow: 21.4 s >= 20 s	21.4
