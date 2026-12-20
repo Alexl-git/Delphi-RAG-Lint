@@ -35,7 +35,7 @@ uses
   System.SysUtils
   , System.StrUtils
   , TreeSitter
-  , DRagLint.V210.Ast
+  , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the shared node names and helpers of the 2.1 rules
   ;
 
 const
@@ -46,8 +46,6 @@ const
   { Static TRegEx methods that take (Input, Pattern, ..). }
   STATIC_METHODS: array[0..4] of string = ('ismatch', 'match', 'matches', 'replace', 'split');
   LOOPS: array[0..3] of string = ('while', 'repeat', 'for', 'foreach');
-  F_START = 'start';
-  F_ITERATOR = 'iterator';
   LITERAL_PREFIX = 'literal';
   N_ARGS = 'exprArgs';
   PATTERN_ARG = 1;

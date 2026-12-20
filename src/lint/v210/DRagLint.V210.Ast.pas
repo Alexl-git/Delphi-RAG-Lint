@@ -32,8 +32,6 @@ const
   V210_ROUTINE = 'defProc';
   /// <summary>Node type of an anonymous method.</summary>
   V210_LAMBDA = 'lambda';
-  /// <summary>Node type of a string literal.</summary>
-  V210_STRING = 'literalString';
   /// <summary>Field name: left operand.</summary>
   V210_F_LHS = 'lhs';
   /// <summary>Field name: right operand.</summary>

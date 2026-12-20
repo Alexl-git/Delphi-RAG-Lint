@@ -36,7 +36,7 @@ uses
   , System.StrUtils
   , System.RegularExpressions
   , TreeSitter
-  , DRagLint.V210.Ast
+  , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the shared node names and helpers of the 2.1 rules
   ;
 
 const

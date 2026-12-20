@@ -44,7 +44,7 @@ uses
   , System.StrUtils
   , TreeSitter
   , DRagLint.Analysis.Purity
-  , DRagLint.V210.Ast
+  , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the shared node names and helpers of the 2.1 rules
   ;
 
 const
@@ -57,9 +57,7 @@ const
   N_BLOCK = 'block';
   N_STATEMENTS = 'statements';
   F_THEN = 'then';
-  F_ELSE = 'else';
   F_OPERATOR = 'operator';
-  F_OPERAND = 'operand';
   OP_NOT = 'kNot';
   SIMPLE: array[0..3] of string = (V210_ASSIGN, V210_STATEMENT, 'varDef', 'constInline');
   API_UNITS: array[0..3] of string = ('', 'windows', 'winapi.windows', 'sysutils');
