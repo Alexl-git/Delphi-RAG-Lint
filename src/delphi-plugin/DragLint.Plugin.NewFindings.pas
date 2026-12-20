@@ -3,7 +3,7 @@ unit DragLint.Plugin.NewFindings;
 { drag-lint 1.56 -- lane PLUG, gap G-55: the Structure panel's "new only" filter.
   The panel keeps the findings that are NOT in the saved lint baseline. The baseline is the
   file `lint-all --write-baseline <file>` writes, and the decision is the CLI's own:
-  DRagLint.Lint.Baseline.TBaseline.Filter (rule id + normalised path + trimmed line text,
+  DRagLint.Lint.Baseline.TBaseline.KeptIndexes (rule id + path + trimmed line text,
   occurrence ordinal). There is no second format and no second fingerprint here; this unit
   only turns panel rows into TLintFinding records and back into row indices. No VCL. }
 
@@ -61,7 +61,7 @@ function FilterNewFindings(const pBaselinePath, pFilePath: string;
 /// <returns>The kept row indices and the state.</returns>
 /// <remarks>Same decision as TBaseline.Filter (rule id + normalised path + trimmed line text, occurrence ordinal),
 /// but the trimmed line text is that of pBufferText, so an edited, unsaved line is judged by what it says now.
-/// The hash is TBaseline.FingerprintOf (the one public recipe, canonical path); the
+/// Both versions of the baseline file are read (TBaseline.KeptIndexes decides); the
 /// PlugPanelTests parity cases fail if the two ever differ. The baseline cache and the unreadable-baseline
 /// behaviour are those of FilterNewFindings.</remarks>
 function FilterNewFindingsBuffer(const pBaselinePath, pFilePath, pBufferText: string;
@@ -83,7 +83,7 @@ function NewFindingsCaption(pKept, pTotal: Integer; pState: TNewFindingsState): 
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, System.DateUtils, System.JSON, System.Math, System.Generics.Collections, DRagLint.Core.Model, DRagLint.Lint.Baseline;
+  System.SysUtils, System.IOUtils, System.DateUtils, System.Math, System.Generics.Collections, DRagLint.Core.Model, DRagLint.Lint.Baseline;
 
 function NewFindingsBaselinePath(const pSetting, pProjectFile: string): string;
 begin
@@ -95,112 +95,71 @@ end;
 var
   GCachePath : string;
   GCacheStamp: TDateTime;
+  GCacheInfo : TBaselineInfo;
   GCacheKnown: TDictionary<string, Boolean>;
 
 /// <summary>The parsed fingerprint set of a baseline file, cached by path + last-write time.</summary>
 /// <returns>The cached set (owned by this unit; do not free), or nil when the file is not a baseline object.</returns>
 function KnownFingerprints(const pBaselinePath: string): TDictionary<string, Boolean>;
-var
-  LStamp  : TDateTime;
-  LRoot   : TJSONValue;
-  LPrints : TJSONValue;
-  LValue  : TJSONValue;
 begin
-  LStamp:= TFile.GetLastWriteTime(pBaselinePath);
+  var LStamp: TDateTime:= TFile.GetLastWriteTime(pBaselinePath);
   if (GCacheKnown <> nil) and SameText(GCachePath, pBaselinePath) and (CompareDateTime(GCacheStamp, LStamp) = 0) then
     Exit(GCacheKnown);
   FreeAndNil(GCacheKnown);
-  LRoot:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pBaselinePath, TEncoding.UTF8));
-  try
-    if LRoot is not TJSONObject then Exit(nil);
-    GCacheKnown:= TDictionary<string, Boolean>.Create;
-    GCachePath:= pBaselinePath;
-    GCacheStamp:= LStamp;
-    LPrints:= TJSONObject(LRoot).GetValue('fingerprints');
-    if LPrints is TJSONArray then
-      for LValue in TJSONArray(LPrints) do GCacheKnown.AddOrSetValue(LValue.Value, True);
-    Result:= GCacheKnown;
-  finally
-    LRoot.Free;
+  GCacheKnown:= TBaseline.Load(pBaselinePath, GCacheInfo);
+  GCachePath:= pBaselinePath;
+  GCacheStamp:= LStamp;
+  Result:= GCacheKnown;
+end;
+
+{ The trimmed text of the 0-based lines of pDiags. }
+function LineTextsOf(const pLines: TArray<string>; const pDiags: TArray<TDragLintDiagnostic>): TArray<string>;
+begin
+  SetLength(Result, Length(pDiags));
+  for var LIndex: Integer:= 0 to High(pDiags) do
+    Result[LIndex]:= if InRange(pDiags[LIndex].Line, 0, High(pLines)) then Trim(pLines[pDiags[LIndex].Line]) else '';
+end;
+
+{ The decision of both public filters; pLines is the whole text, line by line. }
+function FilterByLines(const pBaselinePath, pFilePath: string; const pLines: TArray<string>;
+  const pDiags: TArray<TDragLintDiagnostic>): TNewFindingsResult;
+begin
+  Result.State:= nfsApplied;
+  var LKnown: TDictionary<string, Boolean>:= KnownFingerprints(pBaselinePath);
+  var LFindings: TArray<TLintFinding>;
+  SetLength(LFindings, Length(pDiags));
+  for var LIndex: Integer:= 0 to High(pDiags) do
+  begin
+    LFindings[LIndex]:= Default(TLintFinding);
+    LFindings[LIndex].RuleId:= pDiags[LIndex].Code;
+    LFindings[LIndex].FilePath:= pFilePath;
   end;
+  Result.Kept:= TBaseline.KeptIndexes(LKnown, GCacheInfo, LFindings, LineTextsOf(pLines, pDiags), TBaseline.RootFor(pBaselinePath));
+end;
+
+{ Every row kept, for a baseline that is not there. }
+function NoBaseline(pCount: Integer): TNewFindingsResult;
+begin
+  Result.State:= nfsNoBaseline;
+  SetLength(Result.Kept, pCount);
+  for var LIndex: Integer:= 0 to pCount - 1 do
+    Result.Kept[LIndex]:= LIndex;
 end;
 
 function FilterNewFindings(const pBaselinePath, pFilePath: string;
   const pDiags: TArray<TDragLintDiagnostic>): TNewFindingsResult;
-var
-  LFindings: TArray<TLintFinding>;
-  LFinding : TLintFinding;
-  LPrints  : TArray<string>;
-  LKnown   : TDictionary<string, Boolean>;
-  LIndex   : Integer;
 begin
-  Result:= Default(TNewFindingsResult);
-  if (pBaselinePath = '') or not TFile.Exists(pBaselinePath) then
-  begin
-    Result.State:= nfsNoBaseline;
-    for LIndex:= 0 to High(pDiags) do
-      Result.Kept:= Result.Kept + [LIndex];
-    Exit;
-  end;
-  Result.State:= nfsApplied;
-  LKnown:= KnownFingerprints(pBaselinePath);
-  SetLength(LFindings, Length(pDiags));
-  for LIndex:= 0 to High(pDiags) do
-  begin
-    LFinding:= Default(TLintFinding);
-    LFinding.Id:= LIndex;
-    LFinding.RuleId:= pDiags[LIndex].Code;
-    LFinding.FilePath:= pFilePath;
-    LFinding.StartLine:= pDiags[LIndex].Line + 1;
-    LFinding.EndLine:= LFinding.StartLine;
-    LFindings[LIndex]:= LFinding;
-  end;
-  LPrints:= TBaseline.FingerprintsOf(LFindings);
-  for LIndex:= 0 to High(LPrints) do
-    if (LKnown = nil) or not LKnown.ContainsKey(LPrints[LIndex]) then
-      Result.Kept:= Result.Kept + [LIndex];
-end;
-function FilterNewFindingsBuffer(const pBaselinePath, pFilePath, pBufferText: string;
-  const pDiags: TArray<TDragLintDiagnostic>): TNewFindingsResult;
-var
-  LLines : TArray<string>;
-  LKnown : TDictionary<string, Boolean>;
-  LCounts: TDictionary<string, Integer>;
-  LIndex : Integer;
-  LLine  : Integer;
-  LText  : string;
-  LKey   : string;
-  LSeen  : Integer;
-begin
-  Result:= Default(TNewFindingsResult);
-  if (pBaselinePath = '') or not TFile.Exists(pBaselinePath) then
-  begin
-    Result.State:= nfsNoBaseline;
-    for LIndex:= 0 to High(pDiags) do
-      Result.Kept:= Result.Kept + [LIndex];
-    Exit;
-  end;
-  Result.State:= nfsApplied;
-  LKnown:= KnownFingerprints(pBaselinePath);
-  LLines:= pBufferText.Replace(#13#10, #10).Replace(#13, #10).Split([#10]);
-  LCounts:= TDictionary<string, Integer>.Create;
-  try
-    for LIndex:= 0 to High(pDiags) do
-    begin
-      LLine:= pDiags[LIndex].Line;
-      LText:= '';
-      if InRange(LLine, 0, High(LLines)) then LText:= Trim(LLines[LLine]);
-      LKey:= LowerCase(pDiags[LIndex].Code) + '|' + LowerCase(StringReplace(pFilePath, '/', '\', [rfReplaceAll])) + '|' + LText;
-      if not LCounts.TryGetValue(LKey, LSeen) then LSeen:= 0;
-      LCounts.AddOrSetValue(LKey, LSeen + 1);
-      if (LKnown = nil) or not LKnown.ContainsKey(TBaseline.FingerprintOf(pDiags[LIndex].Code, pFilePath, LText, LSeen)) then
-        Result.Kept:= Result.Kept + [LIndex];
-    end;
-  finally
-    LCounts.Free;
-  end;
+  if not TFile.Exists(pBaselinePath) then Exit(NoBaseline(Length(pDiags)));
+  var LLines: TArray<string>:= if TFile.Exists(pFilePath) then TFile.ReadAllLines(pFilePath, TEncoding.UTF8) else nil;
+  Result:= FilterByLines(pBaselinePath, pFilePath, LLines, pDiags);
 end;
 
+function FilterNewFindingsBuffer(const pBaselinePath, pFilePath, pBufferText: string;
+  const pDiags: TArray<TDragLintDiagnostic>): TNewFindingsResult;
+begin
+  if not TFile.Exists(pBaselinePath) then Exit(NoBaseline(Length(pDiags)));
+  Result:= FilterByLines(pBaselinePath, pFilePath, pBufferText.Replace(#13#10, #10).Replace(#13, #10).Split([#10]), pDiags);
+end;
 function KeepRows(const pOrder, pKept: TArray<Integer>): TArray<Integer>;
 var
   LKept: TDictionary<Integer, Boolean>;

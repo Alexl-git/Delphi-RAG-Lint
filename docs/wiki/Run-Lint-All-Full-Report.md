@@ -23,7 +23,8 @@ named in the skip block like any third-party root. `--disable id,...` turns off 
 
 The shared Output/CI flags also apply: `--format sarif`, `--fail-on <level>`,
 `--config <file>`, `--enable id1,id2`, `--profile <name>`, `--baseline <file>`,
-`--write-baseline <file>`.
+`--write-baseline <file>` (a baseline works in every checkout of the project, see
+[finding-fingerprints](finding-fingerprints)).
 
 ## Which drag-lint-lint.json a run uses
 

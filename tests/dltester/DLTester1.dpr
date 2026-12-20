@@ -330,6 +330,7 @@ uses
   DLT.Area.V170proxytwins2 in 'areas\v170proxytwins2\DLT.Area.V170proxytwins2.pas',
   DLT.Area.V170btestconvt in 'areas\v170btestconvt\DLT.Area.V170btestconvt.pas',
   DLT.Area.V170bb in 'areas\v170bb\DLT.Area.V170bb.pas',
+  DLT.Area.V172fprint in 'areas\v172fprint\DLT.Area.V172fprint.pas',
   DLT.Area.T170ai in 'areas\t170ai\DLT.Area.T170ai.pas',
   DLT.Area.V171dccgate in 'areas\v171dccgate\DLT.Area.V171dccgate.pas',
   DLT.Area.V170libwarn in 'areas\v170libwarn\DLT.Area.V170libwarn.pas',

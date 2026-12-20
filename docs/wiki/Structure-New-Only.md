@@ -27,6 +27,9 @@ it new.
 A circular-unit finding is recorded for every unit of the cycle (since 1.70), although the lint-all report names the
 cycle once. A baseline written by an older version holds only the cycle's first unit: write it again.
 
+Since 1.72 the file works in every checkout of the project, so it can be committed; a file written before 1.72 still
+works in the folder it was written for. See [finding-fingerprints](finding-fingerprints).
+
 When the file does not exist the root reads `Diagnostics (9, no baseline)` and
 every finding is shown.
 

@@ -1,0 +1,26 @@
+{
+  "id": "finding-fingerprints",
+  "title": "Portable finding fingerprints",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.70.0-alpha",
+  "summary": "A baseline written in one checkout holds in every other one; SARIF results carry the same value as partialFingerprints; old baselines keep working",
+  "intro": "Read this to commit a lint baseline and share it between developers and the build machine. The fingerprint of a finding hashes the rule, the path relative to the repository or project root, and the line text, so it is equal in every checkout.",
+  "wikiPage": "finding-fingerprints",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --write-baseline <file>"
+    }
+  ],
+  "audience": "both",
+  "related": ["lint-changed-since", "structure-new-only"],
+  "verified": {
+    "date": "2026-12-20",
+    "by": "ENGINE",
+    "build": "1.70.0-alpha",
+    "surfaceHash": "68095b8bc65bda2abc7b5723e2cbd084e3d450bb58d336223d7b518f1aafecd9"
+  }
+}

@@ -5,6 +5,11 @@ interface
 uses
   System.SysUtils, System.Classes, System.JSON, DRagLint.Core.Model, DRagLint.Lint.Compliance;
 
+const
+  /// <summary>The key of drag-lint's fingerprint in a result's partialFingerprints; the suffix is the recipe's version
+  /// (DRagLint.Lint.Baseline.BASELINE_VERSION).</summary>
+  SARIF_FINGERPRINT_KEY = 'dragLintFinding/v2';
+
 type
   /// <summary>What the SARIF writer needs to know about one rule beyond its id: the catalog
   /// title, category and default severity, and the compliance labels.</summary>
@@ -145,6 +150,8 @@ type
     /// <param name="AFindings">The surviving findings; may be empty.</param>
     /// <param name="AToolVersion">Value for tool.driver.version.</param>
     /// <param name="ALookup">Rule metadata source; nil behaves exactly like the two-argument overload.</param>
+    /// <param name="AFingerprints">One fingerprint per finding, in the same order (TBaseline.PortableFingerprintsOf), written
+    /// as the result's partialFingerprints; nil writes none.</param>
     /// <returns>SARIF JSON. Each driver rule gains name, shortDescription, defaultConfiguration.level,
     /// properties.tags (category, external/cwe/cwe-476, external/cert/EXP34-C, external/misra/..., and
     /// "security" for the security category), properties.security-severity for CWE-labelled rules
@@ -169,7 +176,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ToJson(const AFindings: TArray<TLintFinding>; const AToolVersion: string;
-      const ALookup: TSarifMetaLookup): string; overload; static;
+      const ALookup: TSarifMetaLookup; const AFingerprints: TArray<string> = nil): string; overload; static;
   end;
 
 implementation
@@ -333,7 +340,7 @@ begin
 end;
 
 class function TSarifWriter.ToJson(const AFindings: TArray<TLintFinding>; const AToolVersion: string;
-  const ALookup: TSarifMetaLookup): string;
+  const ALookup: TSarifMetaLookup; const AFingerprints: TArray<string>): string;
 var
   Root, Run, Tool, Driver: TJSONObject;
   Runs, Rules, Results, Taxonomies: TJSONArray;
@@ -399,8 +406,9 @@ begin
       if Taxonomies.Count > 0 then Run.AddPair('taxonomies', Taxonomies) else Taxonomies.Free;
       { Pass 2: driver.rules in the order the rules were first seen, results per finding. }
       SeenRules.Clear;
-      for F in AFindings do
+      for var Index: Integer:= 0 to High(AFindings) do
       begin
+        F:= AFindings[Index];
         if SeenRules.IndexOf(F.RuleId) < 0 then
         begin
           SeenRules.Add(F.RuleId);
@@ -408,7 +416,10 @@ begin
           if Metas.TryGetValue(RuleId, Meta) then Rules.AddElement(BuildRuleObject(RuleId, Meta, TaxIndex))
           else Rules.AddElement(TJSONObject.Create.AddPair('id', RuleId) as TJSONObject);
         end;
-        Results.AddElement(BuildResult(F));
+        var Item: TJSONObject:= BuildResult(F);
+        Results.AddElement(Item);
+        if Index <= High(AFingerprints) then
+          Item.AddPair('partialFingerprints', TJSONObject.Create.AddPair(SARIF_FINGERPRINT_KEY, AFingerprints[Index]));
       end;
     finally
       for S:= 0 to STD_COUNT - 1 do Taxa[S].Free;

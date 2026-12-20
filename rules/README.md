@@ -323,7 +323,7 @@ is newer than the engine's `tree-sitter-delphi13.dll`.
 
 - `--format sarif` -- SARIF 2.1.0 to stdout (alongside the existing `text` / `json`/`--json`).
 - `--fail-on error|warning|info|none` -- process exits nonzero iff a surviving finding is at/above that level; `none` always exits 0. Absent => the historic exit code (1 if any finding).
-- `--baseline <file>` -- report only findings NOT in the baseline. `--write-baseline <file>` records the current findings and exits 0. Fingerprints are line-shift stable (rule + path + hashed source-line text), so inserting unrelated lines does not re-surface a baselined finding.
+- `--baseline <file>` -- report only findings NOT in the baseline. `--write-baseline <file>` records the current findings and exits 0. Fingerprints are line-shift stable (rule + path relative to the repository or project root + source-line text, hashed), so inserting unrelated lines does not re-surface a baselined finding, and a baseline written in one checkout holds in another (1.72; a baseline from before 1.72 still works in its own folder). SARIF results carry the same value in `partialFingerprints`. See `docs\wiki\finding-fingerprints.md`.
 
   Note: `--baseline` filters which findings are *reported*, but on its own it does not change the exit code -- `lint --baseline X` still exits non-zero whenever the file had any findings (you'll see "0 finding(s)" yet a non-zero exit). For a CI gate that fails only on NEW findings, pair them: `lint --baseline X --fail-on warning` (or your chosen level) -- `--fail-on` ranks the post-baseline survivors (the new findings).
 
