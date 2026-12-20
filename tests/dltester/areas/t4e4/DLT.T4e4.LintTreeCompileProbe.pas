@@ -1,7 +1,7 @@
 unit DLT.T4e4.LintTreeCompileProbe;
 
 /// <summary>Twin of run_lint_tree_compile_probe.ps1 (tier 3 of lint-tree): one compile through a generated probe unit, with the re-run after a broken dependent is excluded, each dependent's .dfm staged next to its unit, and findings reported against REAL paths (never the shadow directory).</summary>
-/// <remarks>10 runner checks -> 10 tests, 1:1. This runner DOES start a compiler: `lint-tree --compile` makes the engine run dcc64 (the compiler-blocker tag was right for this one, the NOCOMP class was wrong). Both `--compile` calls therefore go through TT4eDcc.GatedRun (DLT.T4e.Dcc: machine-wide semaphore, max 3 dcc, hard timeout), never ungated. The fixture, DB and baseline live in a TDLWorkDir folder; the engine is a spawned engine (TT3.Exe). Category t4e4.</remarks>
+/// <remarks>10 runner checks -> 10 tests, 1:1, plus two checks added by lane COMPILEFILE (1.71): every compile finding names a file, and the program file is never put in the probe's uses (P11, P12). This runner DOES start a compiler: `lint-tree --compile` makes the engine run dcc64 (the compiler-blocker tag was right for this one, the NOCOMP class was wrong). Both `--compile` calls therefore go through TT4eDcc.GatedRun (DLT.T4e.Dcc: machine-wide semaphore, max 3 dcc, hard timeout), never ungated. The fixture, DB and baseline live in a TDLWorkDir folder; the engine is a spawned engine (TT3.Exe). Category t4e4.</remarks>
 
 interface
 
@@ -27,6 +27,9 @@ type
     [Test]
     [TestCaseProvider('DLTC4Checks')]
     procedure T1LintTreeCompileProbeCheck(const pId: string);
+    /// <summary>White-box (lane COMPILEFILE, 1.71): a dcc message without a file is anchored to the program/package file of --project (a .dproj resolves to its sibling .dpr, else .dpk), else to the .dproj itself, else to the edited unit -- never to an empty path.</summary>
+    [Test]
+    procedure T2CompileFindingAnchor;
   end;
 
 implementation
@@ -39,10 +42,11 @@ uses
   DLT.T3s1.Common,
   DLT.Process,
   DLT.T4e.Dcc,
-  DLT.T4e4.Common;
+  DLT.T4e4.Common,
+  DRagLint.Analysis.LintTree;
 
 const
-  KEYS: array[0..9] of string = (
+  KEYS: array[0..11] of string = (
   'P1',
   'P2',
   'P3',
@@ -52,8 +56,10 @@ const
   'P7',
   'P8',
   'P9',
-  'P10');
-  CHECKS: array[0..9] of string = (
+  'P10',
+  'P11',
+  'P12');
+  CHECKS: array[0..11] of string = (
   'fixture indexed',
   'baseline captured',
   'lint-tree returned JSON',
@@ -63,7 +69,9 @@ const
   'T5: ProbeD fails on its CODE, not on a missing .dfm',
   'no finding points into the shadow directory',
   'the generated probe unit never appears as a finding',
-  'NEG unchanged buffer -> tier 3 does not run');
+  'NEG unchanged buffer -> tier 3 does not run',
+  'every compile finding names a file (never an empty file field)',
+  'the program file is never compiled as a unit of the probe (no F2613 on ProbeProj)');
 
 type
   /// <summary>One tier-3 compile finding: file and message.</summary>
@@ -142,6 +150,12 @@ begin
       Chk('P7', CodeErr and not DfmErr, 'ProbeD carries a resource directive; without its .dfm staged it dies F1026 before reaching the real error');
       Chk('P8', CountFile(Cc, 'draglint_tree_') = 0, 'a shadow path cannot be opened by an IDE');
       Chk('P9', CountFile(Cc, 'draglint_probe') = 0, 'the generated probe unit appears as a finding');
+      Chk('P11', CountFile(Cc, '^$') = 0, 'a compile finding with file = '''' crashed consumers doing Split-Path on .file');
+      var ProgAsUnit: Boolean:= False;
+      for var F: TCompileFind in Cc do
+        if C4Rx(F.Message, 'F2613') and C4Rx(F.Message, 'ProbeProj') then
+          ProgAsUnit:= True;
+      Chk('P12', not ProgAsUnit, 'the .dpr is in the closure; a program cannot be named in a unit''s uses clause');
     finally
       J.Free;
     end;
@@ -167,6 +181,32 @@ end;
 procedure TDLT4e4LintTreeCompileProbeTest.T1LintTreeCompileProbeCheck(const pId: string);
 begin
   FRec.AssertCheck(pId);
+end;
+
+procedure TDLT4e4LintTreeCompileProbeTest.T2CompileFindingAnchor;
+begin
+  var Fx: TC4Fx:= TC4Fx.Create('t4e4compileanchor');
+  try
+    Fx.Put('App.dproj', '<Project/>');
+    Fx.Put('App.dpr', TT4.L(['program App;', 'begin', 'end.']));
+    Fx.Put('Pkg.dproj', '<Project/>');
+    Fx.Put('Pkg.dpk', TT4.L(['package Pkg;', 'end.']));
+    Fx.Put('Lone.dproj', '<Project/>');
+    var O: TLintTreeOptions:= Default(TLintTreeOptions);
+    O.UnitPath:= Fx.P('Edited.pas');
+    O.ProjectPath:= Fx.P('App.dproj');
+    Assert.AreEqual(Fx.P('App.dpr'), CompileFindingAnchor(O), '.dproj -> sibling .dpr');
+    O.ProjectPath:= Fx.P('Pkg.dproj');
+    Assert.AreEqual(Fx.P('Pkg.dpk'), CompileFindingAnchor(O), '.dproj -> sibling .dpk');
+    O.ProjectPath:= Fx.P('Lone.dproj');
+    Assert.AreEqual(Fx.P('Lone.dproj'), CompileFindingAnchor(O), 'no sibling program -> the .dproj');
+    O.ProjectPath:= Fx.P('App.dpr');
+    Assert.AreEqual(Fx.P('App.dpr'), CompileFindingAnchor(O), 'a .dpr project is its own anchor');
+    O.ProjectPath:= '';
+    Assert.AreEqual(Fx.P('Edited.pas'), CompileFindingAnchor(O), 'no project -> the edited unit');
+  finally
+    Fx.Free;
+  end;
 end;
 
 /// <summary>The test ids in the runner's order.</summary>
