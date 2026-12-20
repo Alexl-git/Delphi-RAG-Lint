@@ -428,6 +428,7 @@
   "random-without-randomize": {"cwe": ["CWE-336"]},
   "raw-memory-leak": {"cwe": ["CWE-401"]},
   "read-never-assigned": {"cwe": ["CWE-457"], "weak": ["CWE-457"]},
+  "recursive-delete-of-root-folder": {"cwe": ["CWE-73"]},
   "redundant-as-tobject": {"cwe": ["CWE-1041"]},
   "redundant-assigned-free": {"cwe": ["CWE-1041"]},
   "redundant-begin-end": {},

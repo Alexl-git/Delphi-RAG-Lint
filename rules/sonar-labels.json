@@ -428,6 +428,7 @@
   "random-without-randomize": {"type": "security", "owasp": ["A02:2021"]},
   "raw-memory-leak": {"type": "reliability"},
   "read-never-assigned": {"type": "reliability"},
+  "recursive-delete-of-root-folder": {"type": "reliability"},
   "redundant-as-tobject": {"type": "reliability"},
   "redundant-assigned-free": {"type": "reliability"},
   "redundant-begin-end": {"type": "maintainability"},
