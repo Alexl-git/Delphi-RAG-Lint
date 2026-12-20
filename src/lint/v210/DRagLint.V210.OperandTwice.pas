@@ -16,9 +16,10 @@ const
 
 /// <summary>Finds updates that apply the updated variable twice.</summary>
 /// <param name="AUnit">The parsed unit.</param>
-/// <returns>One finding per assignment or Inc / Dec call. Silent when the variable is not proven numeric, when the two
+/// <returns>One finding per assignment or Inc call. Silent when the variable is not proven numeric, when the two
 /// copies stand side by side (`N:= N + N + X` is a doubling), and when every other term is a constant
-/// (`Inc(I, I + 1)` steps to a child index).</returns>
+/// (`Inc(I, I + 1)` steps to a child index), and when the copies cancel (`T:= T + X - T`, `Dec(T, T + X - Y)`, a way to
+/// write an assignment).</returns>
 function CheckOperandTwice(AUnit: TBugShapeUnit): TArray<TLintFinding>;
 
 implementation
@@ -30,7 +31,7 @@ uses
   ;
 
 const
-  INC_DEC_ARGS = 2;
+  INC_ARGS = 2;
   MSG_ASSIGN = '%s is applied twice: the assignment starts from %0:s and then uses it again as an operand. ' +
     'Remove the second %0:s, or write the doubling as 2 * %0:s';
   MSG_INC = '%s is applied twice: %s already starts from %0:s and the amount contains %0:s again. Pass only the amount, ' +
@@ -78,7 +79,7 @@ begin
   var LGap: Boolean:= False;
   for var I: Integer:= 1 to High(ATerms) do
     if AUnit.Key(ATerms[I].Node) <> AName then LGap:= True
-    else if LGap then Exit(True);
+    else if LGap and ATerms[I].Plus then Exit(True);
 end;
 
 function AddedAgain(AUnit: TBugShapeUnit; const ATerms: TArray<TTerm>; const AName: string): Boolean;
@@ -103,7 +104,7 @@ begin
   for var LNode: TTSNode in AUnit.Nodes('exprCall') do
   begin
     var LProc: TTSNode:= LNode.ChildByField('entity');
-    if (not MatchStr(AUnit.Key(LProc), ['inc', 'dec'])) or (TBugShapeUnit.ArgCount(LNode) <> INC_DEC_ARGS) then Continue;
+    if (AUnit.Key(LProc) <> 'inc') or (TBugShapeUnit.ArgCount(LNode) <> INC_ARGS) then Continue;
     var LTarget: TTSNode:= TBugShapeUnit.Arg(LNode, 0);
     var LTerms: TArray<TTerm>:= Terms(TBugShapeUnit.Strip(TBugShapeUnit.Arg(LNode, 1)), True);
     if IsPlainName(AUnit, LTarget) and AddedAgain(AUnit, LTerms, AUnit.Key(LTarget))

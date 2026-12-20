@@ -15,7 +15,8 @@ type
     /// <param name="pMark">End of a hit line, e.g. `// HIT`.</param>
     /// <param name="pLines">The unit uFx, one element per line.</param>
     /// <param name="pIndexed">True to index the fixture folder first and lint with --db.</param>
-    /// <param name="pByDefault">True to run without --rule, so the rule must be ON by default.</param>
+    /// <param name="pByDefault">True to run without --rule, so the rule must be ON by default. False to run with --rule and
+    /// to assert that a plain run reports nothing for it (OFF by default).</param>
     class procedure Check(const pRule, pMark: string; const pLines: array of string; pIndexed: Boolean = False;
       pByDefault: Boolean = True); static;
   end;
@@ -67,7 +68,11 @@ begin
       Assert.AreEqual(0, LIndex.ExitCode, 'index: ' + LIndex.Both);
       LArgs:= LArgs + ['--db', LDb];
     end;
-    if not pByDefault then LArgs:= LArgs + ['--rule', pRule];
+    if not pByDefault then
+    begin
+      Assert.AreEqual('', RuleLines(TDLEngine.Run(LArgs, LDir).StdOut, pRule), pRule + ' is OFF by default');
+      LArgs:= LArgs + ['--rule', pRule];
+    end;
     var LRun: TDLRunResult:= TDLEngine.Run(LArgs, LDir);
     Assert.AreEqual(LExpected, RuleLines(LRun.StdOut, pRule), pRule + ' finding lines; engine said: ' + LRun.StdErr);
   finally

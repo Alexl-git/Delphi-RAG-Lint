@@ -64,8 +64,8 @@ const
   GUARD_NODES: array[0..3] of string = ('kIs', 'kNil', 'inherited', 'try');
   GUARD_CALLS: array[0..1] of string = ('assigned', 'supports');
   MSG_CONSTANT = '%s.Equals always returns %s: containers and comparisons that call it can no longer tell two objects apart';
-  MSG_NO_NIL = '%s.Equals reads %s without testing %s: Equals(nil) is an access violation, and an object of another class is ' +
-    'read as the wrong one. Test `%2:s is %0:s` first';
+  MSG_NO_NIL = '%s.Equals reads %s without testing %s: Equals(nil) is an access violation. ' +
+    'Test `%2:s is %0:s` first';
   MSG_UNRELATED = '%s compares a %s with a %s: neither class descends from the other, so the two can never be equal';
   MSG_CLASS_TYPE = '%s can never match: %s is a %s and %s does not descend from that class';
 

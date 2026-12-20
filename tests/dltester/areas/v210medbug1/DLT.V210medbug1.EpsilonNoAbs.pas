@@ -56,7 +56,7 @@ begin
     '    A:= A / 2;',
     '  until (A - B) < 0.001;',
     'end;',
-    'end.']);
+    'end.'], False, False);
 end;
 
 initialization

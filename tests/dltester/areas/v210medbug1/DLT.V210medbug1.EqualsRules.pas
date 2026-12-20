@@ -105,7 +105,7 @@ begin
     if (BODIES[I] = 'function TYes.Equals(Obj: TObject): Boolean;') or (BODIES[I] = 'function TNo<T>.Equals(Obj: TObject): Boolean;') then
       LLines[I]:= BODIES[I] + '  // CONST';
   end;
-  TShapeFixture.Check('equals-constant-result', '// CONST', LLines);
+  TShapeFixture.Check('equals-constant-result', '// CONST', LLines, False, False);
 end;
 
 // positive-control: equals-without-nil-check

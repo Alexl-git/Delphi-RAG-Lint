@@ -14,8 +14,8 @@ drag-lint lint-all --db <project.sqlite> --rule pchar-address-compare,equals-unr
 | `operand-applied-twice` | warning | ON | CWE-682 | no |
 | `min-max-constant-result` | warning | ON | CWE-682 | no |
 | `char-range-almost-complete` | warning | ON | - | no |
-| `epsilon-compare-without-abs` | warning | ON | CWE-697 | no |
-| `equals-constant-result` | warning | ON | CWE-697 | no |
+| `epsilon-compare-without-abs` | warning | **OFF** | CWE-697 | no |
+| `equals-constant-result` | warning | **OFF** | CWE-697 | no |
 | `equals-without-nil-check` | warning | ON | CWE-476 | no |
 | `equals-unrelated-types` | warning | ON | CWE-1024 | no |
 
@@ -35,7 +35,7 @@ normal.
 `Total:= Total + X + Total` and `Inc(Total, Total + X)` add the running total a second time.
 
 Silent: `N:= N + N + X` (the copies stand side by side: a doubling), `Inc(I, I + 1)` (every other term is a constant: the
-step to a child index), strings, and a variable whose type is not a known number type.
+step to a child index), copies that cancel (`Dec(T, T + X - Y)`), strings, and a variable whose type is not a known number type.
 
 ## min-max-constant-result
 
@@ -56,9 +56,13 @@ is a constant above 0 and at most 0.01, or a name such as `Eps` or `SingleEpsilo
 Silent: `(A - B) > Eps` (a one-sided check), a condition that also orders the two values, `repeat .. until`, differences
 with a known sign (`Hi - Lo`, `X - Trunc(X)`), and elapsed time.
 
+OFF by default: a one-sided limit ("not more than Eps above B"), such as a point-in-circle test, is written the same way.
+Turn it on to review numeric code.
+
 ## The Equals family
 
-* `equals-constant-result` -- an `Equals` override whose whole body is `Result:= True` (or False).
+* `equals-constant-result` -- an `Equals` override whose whole body is `Result:= True` (or False). OFF by
+  default: the few cases found were deliberate test helpers.
 * `equals-without-nil-check` -- an `Equals(Obj: TObject)` override that reads a member of `Obj` (through a cast, `as`, a
   local copy or `Obj.ClassType`) without any `is`, nil, `Assigned` or `Supports` test. `Equals(nil)` is then an access
   violation.

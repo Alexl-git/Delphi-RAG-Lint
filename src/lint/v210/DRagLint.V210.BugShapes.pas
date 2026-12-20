@@ -74,8 +74,8 @@ begin
   Add(RULE_OPERAND_APPLIED_TWICE, CheckOperandTwice, 'The updated variable is added to itself again: Total:= Total + X + Total');
   Add(RULE_MIN_MAX_CONSTANT, CheckMinMaxConst, 'Nested Min / Max with swapped bounds: the result is always the outer bound');
   Add(RULE_CHAR_RANGE_ALMOST, CheckCharRange, 'Character range misses the last of its class: a..y, A..Y, 0..8');
-  Add(RULE_EPSILON_WITHOUT_ABS, CheckEpsilonNoAbs, 'A - B < Eps without Abs is also True when A is far below B');
-  Add(RULE_EQUALS_CONSTANT, CheckEqualsConstant, 'Equals override always returns the same answer');
+  Add(RULE_EPSILON_WITHOUT_ABS, CheckEpsilonNoAbs, 'A - B < Eps without Abs is also True when A is far below B', False);
+  Add(RULE_EQUALS_CONSTANT, CheckEqualsConstant, 'Equals override always returns the same answer', False);
   Add(RULE_EQUALS_NO_NIL_CHECK, CheckEqualsNoNil, 'Equals override reads its argument without a nil or class test');
   Add(RULE_EQUALS_UNRELATED, CheckEqualsUnrelated, 'Objects of unrelated classes compared (A.Equals(B), A.ClassType = TFoo): never equal');
 end;
