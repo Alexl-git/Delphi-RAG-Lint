@@ -12,6 +12,7 @@ uses
   DLT.V210medbug1.MinMaxConst,
   DLT.V210medbug1.CharRange,
   DLT.V210medbug1.EpsilonNoAbs,
+  DLT.V210medbug1.EqualsRules,
   DLT.V210medbug1.Common;
 
 end.
