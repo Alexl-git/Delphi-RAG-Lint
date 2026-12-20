@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="Windows-1252" standalone="no"?>
+<report>
+  <stats>
+    <packages value="2"/>
+    <classes value="18"/>
+    <methods value="25"/>
+    <srcfiles value="2"/>
+    <srclines value="114"/>
+    <totallines value="102"/>
+    <coveredlines value="91"/>
+    <coveredpercent value="89"/>
+  </stats>
+  <data>
+    <all name="all classes">
+      <coverage type="class, %" value="100%   (18/18)"/>
+      <coverage type="method, %" value="96%   (24/25)"/>
+      <coverage type="block, %" value="86%   (98/114)"/>
+      <coverage type="line, %" value="86%   (98/114)"/>
+      <package name="ShapesRun">
+        <coverage type="class, %" value="100%   (7/7)"/>
+        <coverage type="method, %" value="100%   (7/7)"/>
+        <coverage type="block, %" value="90%   (47/52)"/>
+        <coverage type="line, %" value="90%   (47/52)"/>
+        <srcfile name="Cov.Shapes.pas">
+          <coverage type="class, %" value="100%   (7/7)"/>
+          <coverage type="method, %" value="100%   (7/7)"/>
+          <coverage type="block, %" value="90%   (47/52)"/>
+          <coverage type="line, %" value="90%   (47/52)"/>
+          <class name="{Cov.Shapes}TPair&lt;System.Integer&gt;">
+            <coverage type="class, %" value="100%   (1/1)"/>
+            <coverage type="method, %" value="100%   (1/1)"/>
+            <coverage type="block, %" value="67%   (4/6)"/>
+            <coverage type="line, %" value="67%   (4/6)"/>
+            <method name="Pick">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="67%   (4/6)"/>
+              <coverage type="line, %" value="67%   (4/6)"/>
+            </method>
+          </class>
+          <class name="{Cov.Shapes}TPair&lt;System.Integer,System.string&gt;">
+            <coverage type="class, %" value="100%   (1/1)"/>
+            <coverage type="method, %" value="100%   (1/1)"/>
+            <coverage type="block, %" value="100%   (3/3)"/>
+            <coverage type="line, %" value="100%   (3/3)"/>
+            <method name="Pick">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="100%   (3/3)"/>
+              <coverage type="line, %" value="100%   (3/3)"/>
+            </method>
+          </class>
+          <class name="TOuter.Convert&lt;System">
+            <coverage type="class, %" value="100%   (1/1)"/>
+            <coverage type="method, %" value="100%   (1/1)"/>
+            <coverage type="block, %" value="100%   (3/3)"/>
+            <coverage type="line, %" value="100%   (3/3)"/>
+            <method name="Integer&gt;">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="100%   (3/3)"/>
+              <coverage type="line, %" value="100%   (3/3)"/>
+            </method>
+          </class>
+          <class name="{Cov.Shapes}TSole&lt;System.Integer&gt;">
+            <coverage type="class, %" value="100%   (1/1)"/>
+            <coverage type="method, %" value="100%   (1/1)"/>
+            <coverage type="block, %" value="67%   (4/6)"/>
+            <coverage type="line, %" value="67%   (4/6)"/>
+            <method name="Pick">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="67%   (4/6)"/>
+              <coverage type="line, %" value="67%   (4/6)"/>
+            </method>
+          </class>
+          <class name="{Cov.Shapes}TSole&lt;System.string&gt;">
+            <coverage type="class, %" value="100%   (1/1)"/>
+            <coverage type="method, %" value="100%   (1/1)"/>
+            <coverage type="block, %" value="100%   (6/6)"/>
+            <coverage type="line, %" value="100%   (6/6)"/>
+            <method name="Pick">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="100%   (6/6)"/>
+              <coverage type="line, %" value="100%   (6/6)"/>
+            </method>
+          </class>
+          <class name="{Cov.Shapes}TPair&lt;System.string&gt;">
+            <coverage type="class, %" value="100%   (1/1)"/>
+            <coverage type="method, %" value="100%   (1/1)"/>
+            <coverage type="block, %" value="83%   (5/6)"/>
+            <coverage type="line, %" value="83%   (5/6)"/>
+            <method name="Pick">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="83%   (5/6)"/>
+              <coverage type="line, %" value="83%   (5/6)"/>
+            </method>
+          </class>
+          <class name="ShapesRun">
+            <coverage type="class, %" value="100%   (1/1)"/>
+            <coverage type="method, %" value="100%   (1/1)"/>
+            <coverage type="block, %" value="100%   (22/22)"/>
+            <coverage type="line, %" value="100%   (22/22)"/>
+            <method name="Initialization">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="100%   (22/22)"/>
+              <coverage type="line, %" value="100%   (22/22)"/>
+            </method>
+          </class>
+        </srcfile>
+      </package>
+      <package name="Cov.Shapes">
+        <coverage type="class, %" value="100%   (11/11)"/>
+        <coverage type="method, %" value="94%   (17/18)"/>
+        <coverage type="block, %" value="82%   (51/62)"/>
+        <coverage type="line, %" value="82%   (51/62)"/>
+        <srcfile name="Cov.Shapes.pas">
+          <coverage type="class, %" value="100%   (11/11)"/>
+          <coverage type="method, %" value="94%   (17/18)"/>
+          <coverage type="block, %" value="82%   (51/62)"/>
+          <coverage type="line, %" value="82%   (51/62)"/>
+          <class name="TOuter">
+            <coverage type="class, %" value="100%   (1/1)"/>
+            <coverage type="method, %" value="83%   (5/6)"/>
+            <coverage type="block, %" value="65%   (15/23)"/>
+            <coverage type="line, %" value="65%   (15/23)"/>
+            <method name="Create@">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="100%   (3/3)"/>
+              <coverage type="line, %" value="100%   (3/3)"/>
+            </method>
+            <method name="Over">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="38%   (3/8)"/>
+              <coverage type="line, %" value="38%   (3/8)"/>
+            </method>
+            <method name="First">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="100%   (3/3)"/>
+              <coverage type="line, %" value="100%   (3/3)"/>
+            </method>
+            <method name="Second">
+              <coverage type="method, %" value="0%   (0/1)"/>
+              <coverage type="block, %" value="0%   (0/3)"/>
+              <coverage type="line, %" value="0%   (0/3)"/>
+            </method>
+            <method name="Destroy@">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="100%   (3/3)"/>
+              <coverage type="line, %" value="100%   (3/3)"/>
+            </method>
+            <method name="Create">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="100%   (3/3)"/>
+              <coverage type="line, %" value="100%   (3/3)"/>
+            </method>
+          </class>
+          <class name="Plain">
+            <coverage type="class, %" value="100%   (1/1)"/>
+            <coverage type="method, %" value="100%   (1/1)"/>
+            <coverage type="block, %" value="100%   (3/3)"/>
+            <coverage type="line, %" value="100%   (3/3)"/>
+            <method name="Plain">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="100%   (3/3)"/>
+              <coverage type="line, %" value="100%   (3/3)"/>
+            </method>
+          </class>
+          <class name="TOuter.TInner">
+            <coverage type="class, %" value="100%   (1/1)"/>
+            <coverage type="method, %" value="100%   (1/1)"/>
+            <coverage type="block, %" value="100%   (3/3)"/>
+            <coverage type="line, %" value="100%   (3/3)"/>
+            <method name="Deep">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="100%   (3/3)"/>
+              <coverage type="line, %" value="100%   (3/3)"/>
+            </method>
+          </class>
+          <class name="Both">
+            <coverage type="class, %" value="100%   (1/1)"/>
+            <coverage type="method, %" value="100%   (1/1)"/>
+            <coverage type="block, %" value="100%   (3/3)"/>
+            <coverage type="line, %" value="100%   (3/3)"/>
+            <method name="Both">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="100%   (3/3)"/>
+              <coverage type="line, %" value="100%   (3/3)"/>
+            </method>
+          </class>
+          <class name="Cov_Shapes">
+            <coverage type="class, %" value="100%   (1/1)"/>
+            <coverage type="method, %" value="100%   (2/2)"/>
+            <coverage type="block, %" value="100%   (5/5)"/>
+            <coverage type="line, %" value="100%   (5/5)"/>
+            <method name="Initialization">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="100%   (3/3)"/>
+              <coverage type="line, %" value="100%   (3/3)"/>
+            </method>
+            <method name="Finalization">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="100%   (2/2)"/>
+              <coverage type="line, %" value="100%   (2/2)"/>
+            </method>
+          </class>
+          <class name="PlainAnon">
+            <coverage type="class, %" value="100%   (1/1)"/>
+            <coverage type="method, %" value="100%   (1/1)"/>
+            <coverage type="block, %" value="100%   (4/4)"/>
+            <coverage type="line, %" value="100%   (4/4)"/>
+            <method name="PlainAnon">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="100%   (4/4)"/>
+              <coverage type="line, %" value="100%   (4/4)"/>
+            </method>
+          </class>
+          <class name="TMoney">
+            <coverage type="class, %" value="100%   (1/1)"/>
+            <coverage type="method, %" value="100%   (2/2)"/>
+            <coverage type="block, %" value="100%   (6/6)"/>
+            <coverage type="line, %" value="100%   (6/6)"/>
+            <method name="&amp;op_Addition">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="100%   (3/3)"/>
+              <coverage type="line, %" value="100%   (3/3)"/>
+            </method>
+            <method name="From">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="100%   (3/3)"/>
+              <coverage type="line, %" value="100%   (3/3)"/>
+            </method>
+          </class>
+          <class name="Step">
+            <coverage type="class, %" value="100%   (1/1)"/>
+            <coverage type="method, %" value="100%   (1/1)"/>
+            <coverage type="block, %" value="50%   (3/6)"/>
+            <coverage type="line, %" value="50%   (3/6)"/>
+            <method name="Step">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="50%   (3/6)"/>
+              <coverage type="line, %" value="50%   (3/6)"/>
+            </method>
+          </class>
+          <class name="Twice">
+            <coverage type="class, %" value="100%   (1/1)"/>
+            <coverage type="method, %" value="100%   (1/1)"/>
+            <coverage type="block, %" value="100%   (3/3)"/>
+            <coverage type="line, %" value="100%   (3/3)"/>
+            <method name="Twice">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="100%   (3/3)"/>
+              <coverage type="line, %" value="100%   (3/3)"/>
+            </method>
+          </class>
+          <class name="PlainAnon$ActRec">
+            <coverage type="class, %" value="100%   (1/1)"/>
+            <coverage type="method, %" value="100%   (1/1)"/>
+            <coverage type="block, %" value="100%   (3/3)"/>
+            <coverage type="line, %" value="100%   (3/3)"/>
+            <method name="">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="100%   (3/3)"/>
+              <coverage type="line, %" value="100%   (3/3)"/>
+            </method>
+          </class>
+          <class name="OnlyHere">
+            <coverage type="class, %" value="100%   (1/1)"/>
+            <coverage type="method, %" value="100%   (1/1)"/>
+            <coverage type="block, %" value="100%   (3/3)"/>
+            <coverage type="line, %" value="100%   (3/3)"/>
+            <method name="OnlyHere">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="100%   (3/3)"/>
+              <coverage type="line, %" value="100%   (3/3)"/>
+            </method>
+          </class>
+        </srcfile>
+      </package>
+    </all>
+  </data>
+</report>

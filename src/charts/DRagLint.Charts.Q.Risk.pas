@@ -74,7 +74,7 @@ end;
 /// <param name="pArgs">The question arguments; Target is ignored (project-wide); Cap bounds the routines drawn (the highest scores win).</param>
 /// <param name="pOutDir">Where dot, svg, plain, png, pdf and the csv are written.</param>
 /// <returns>The chart result: LeftCount = routines drawn, RightCount = scored routines without coverage data.</returns>
-/// <remarks>Read-only. Meta fields: Scored, Shown, WithCoverage, WithoutCoverage, UnmatchedRecords, UnmatchedFiles,
+/// <remarks>Read-only. Meta fields: Scored, Shown, WithCoverage, WithoutCoverage, UnmatchedRecords, UnknownRecords, UnmatchedFiles,
 /// CoverageImported, CoverageSource, ClickTargets, Expected, AllClickable.</remarks>
 function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
@@ -152,7 +152,7 @@ begin
     Result.AllClickable:= Result.Layout.Anchors >= Expected;
     Result.Fields:= [TMetaField.Int('Scored', Length(All)), TMetaField.Int('Shown', Shown),
       TMetaField.Int('WithCoverage', WithData), TMetaField.Int('WithoutCoverage', Length(All) - WithData),
-      TMetaField.Int('UnmatchedRecords', Length(Match.UnmatchedRoutines)), TMetaField.Int('UnmatchedFiles', Length(Match.UnmatchedFiles)),
+      TMetaField.Int('UnmatchedRecords', Length(Match.UnmatchedRoutines)), TMetaField.Int('UnknownRecords', Length(Match.UnknownRoutines)), TMetaField.Int('UnmatchedFiles', Length(Match.UnmatchedFiles)),
       TMetaField.Bool('CoverageImported', Imported), TMetaField.Str('CoverageSource', Cov.Source),
       TMetaField.Str('Note', if Imported then '' else NO_COVERAGE_NOTE),
       TMetaField.Int('ClickTargets', Result.Layout.Anchors), TMetaField.Int('Expected', Expected),

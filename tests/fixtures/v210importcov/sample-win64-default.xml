@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="Windows-1252" standalone="no"?>
+<report>
+  <stats>
+    <packages value="2"/>
+    <classes value="7"/>
+    <methods value="18"/>
+    <srcfiles value="2"/>
+    <srclines value="91"/>
+    <totallines value="81"/>
+    <coveredlines value="0"/>
+    <coveredpercent value="0"/>
+  </stats>
+  <data>
+    <all name="all classes">
+      <coverage type="class, %" value="0%   (0/7)"/>
+      <coverage type="method, %" value="0%   (0/18)"/>
+      <coverage type="block, %" value="0%   (0/91)"/>
+      <coverage type="line, %" value="0%   (0/91)"/>
+      <package name="CovSample">
+        <coverage type="class, %" value="0%   (0/4)"/>
+        <coverage type="method, %" value="0%   (0/11)"/>
+        <coverage type="block, %" value="0%   (0/51)"/>
+        <coverage type="line, %" value="0%   (0/51)"/>
+        <srcfile name="CovSample.pas">
+          <coverage type="class, %" value="0%   (0/4)"/>
+          <coverage type="method, %" value="0%   (0/11)"/>
+          <coverage type="block, %" value="0%   (0/51)"/>
+          <coverage type="line, %" value="0%   (0/51)"/>
+          <class name="CovSample">
+            <coverage type="class, %" value="0%   (0/1)"/>
+            <coverage type="method, %" value="0%   (0/1)"/>
+            <coverage type="block, %" value="0%   (0/1)"/>
+            <coverage type="line, %" value="0%   (0/1)"/>
+            <method name="Initialization">
+              <coverage type="method, %" value="0%   (0/1)"/>
+              <coverage type="block, %" value="0%   (0/1)"/>
+              <coverage type="line, %" value="0%   (0/1)"/>
+            </method>
+          </class>
+          <class name="Inner">
+            <coverage type="class, %" value="0%   (0/1)"/>
+            <coverage type="method, %" value="0%   (0/1)"/>
+            <coverage type="block, %" value="0%   (0/3)"/>
+            <coverage type="line, %" value="0%   (0/3)"/>
+            <method name="Inner">
+              <coverage type="method, %" value="0%   (0/1)"/>
+              <coverage type="block, %" value="0%   (0/3)"/>
+              <coverage type="line, %" value="0%   (0/3)"/>
+            </method>
+          </class>
+          <class name="TCalc">
+            <coverage type="class, %" value="0%   (0/1)"/>
+            <coverage type="method, %" value="0%   (0/8)"/>
+            <coverage type="block, %" value="0%   (0/41)"/>
+            <coverage type="line, %" value="0%   (0/41)"/>
+            <method name="UseNested">
+              <coverage type="method, %" value="0%   (0/1)"/>
+              <coverage type="block, %" value="0%   (0/3)"/>
+              <coverage type="line, %" value="0%   (0/3)"/>
+            </method>
+            <method name="Never">
+              <coverage type="method, %" value="0%   (0/1)"/>
+              <coverage type="block, %" value="0%   (0/5)"/>
+              <coverage type="line, %" value="0%   (0/5)"/>
+            </method>
+            <method name="Full">
+              <coverage type="method, %" value="0%   (0/1)"/>
+              <coverage type="block, %" value="0%   (0/5)"/>
+              <coverage type="line, %" value="0%   (0/5)"/>
+            </method>
+            <method name="Guarded">
+              <coverage type="method, %" value="0%   (0/1)"/>
+              <coverage type="block, %" value="0%   (0/7)"/>
+              <coverage type="line, %" value="0%   (0/7)"/>
+            </method>
+            <method name="Work">
+              <coverage type="method, %" value="0%   (0/1)"/>
+              <coverage type="block, %" value="0%   (0/5)"/>
+              <coverage type="line, %" value="0%   (0/5)"/>
+            </method>
+            <method name="UseAnon">
+              <coverage type="method, %" value="0%   (0/1)"/>
+              <coverage type="block, %" value="0%   (0/7)"/>
+              <coverage type="line, %" value="0%   (0/7)"/>
+            </method>
+            <method name="OneLine">
+              <coverage type="method, %" value="0%   (0/1)"/>
+              <coverage type="block, %" value="0%   (0/3)"/>
+              <coverage type="line, %" value="0%   (0/3)"/>
+            </method>
+            <method name="Part">
+              <coverage type="method, %" value="0%   (0/1)"/>
+              <coverage type="block, %" value="0%   (0/6)"/>
+              <coverage type="line, %" value="0%   (0/6)"/>
+            </method>
+          </class>
+          <class name="TCalc.UseAnon$ActRec">
+            <coverage type="class, %" value="0%   (0/1)"/>
+            <coverage type="method, %" value="0%   (0/1)"/>
+            <coverage type="block, %" value="0%   (0/6)"/>
+            <coverage type="line, %" value="0%   (0/6)"/>
+            <method name="">
+              <coverage type="method, %" value="0%   (0/1)"/>
+              <coverage type="block, %" value="0%   (0/6)"/>
+              <coverage type="line, %" value="0%   (0/6)"/>
+            </method>
+          </class>
+        </srcfile>
+      </package>
+      <package name="CovTrial">
+        <coverage type="class, %" value="0%   (0/3)"/>
+        <coverage type="method, %" value="0%   (0/7)"/>
+        <coverage type="block, %" value="0%   (0/40)"/>
+        <coverage type="line, %" value="0%   (0/40)"/>
+        <srcfile name="CovTrial.dpr">
+          <coverage type="class, %" value="0%   (0/3)"/>
+          <coverage type="method, %" value="0%   (0/7)"/>
+          <coverage type="block, %" value="0%   (0/40)"/>
+          <coverage type="line, %" value="0%   (0/40)"/>
+          <class name="{CovSample}TBox&lt;System.Integer&gt;">
+            <coverage type="class, %" value="0%   (0/1)"/>
+            <coverage type="method, %" value="0%   (0/3)"/>
+            <coverage type="block, %" value="0%   (0/10)"/>
+            <coverage type="line, %" value="0%   (0/10)"/>
+            <method name="Get">
+              <coverage type="method, %" value="0%   (0/1)"/>
+              <coverage type="block, %" value="0%   (0/3)"/>
+              <coverage type="line, %" value="0%   (0/3)"/>
+            </method>
+            <method name="NeverGet">
+              <coverage type="method, %" value="0%   (0/1)"/>
+              <coverage type="block, %" value="0%   (0/3)"/>
+              <coverage type="line, %" value="0%   (0/3)"/>
+            </method>
+            <method name="Create">
+              <coverage type="method, %" value="0%   (0/1)"/>
+              <coverage type="block, %" value="0%   (0/4)"/>
+              <coverage type="line, %" value="0%   (0/4)"/>
+            </method>
+          </class>
+          <class name="{CovSample}TBox&lt;System.string&gt;">
+            <coverage type="class, %" value="0%   (0/1)"/>
+            <coverage type="method, %" value="0%   (0/3)"/>
+            <coverage type="block, %" value="0%   (0/10)"/>
+            <coverage type="line, %" value="0%   (0/10)"/>
+            <method name="Get">
+              <coverage type="method, %" value="0%   (0/1)"/>
+              <coverage type="block, %" value="0%   (0/3)"/>
+              <coverage type="line, %" value="0%   (0/3)"/>
+            </method>
+            <method name="NeverGet">
+              <coverage type="method, %" value="0%   (0/1)"/>
+              <coverage type="block, %" value="0%   (0/3)"/>
+              <coverage type="line, %" value="0%   (0/3)"/>
+            </method>
+            <method name="Create">
+              <coverage type="method, %" value="0%   (0/1)"/>
+              <coverage type="block, %" value="0%   (0/4)"/>
+              <coverage type="line, %" value="0%   (0/4)"/>
+            </method>
+          </class>
+          <class name="CovTrial">
+            <coverage type="class, %" value="0%   (0/1)"/>
+            <coverage type="method, %" value="0%   (0/1)"/>
+            <coverage type="block, %" value="0%   (0/20)"/>
+            <coverage type="line, %" value="0%   (0/20)"/>
+            <method name="Initialization">
+              <coverage type="method, %" value="0%   (0/1)"/>
+              <coverage type="block, %" value="0%   (0/20)"/>
+              <coverage type="line, %" value="0%   (0/20)"/>
+            </method>
+          </class>
+        </srcfile>
+      </package>
+    </all>
+    <linehits>
+      <file name="CovSample.pas">56=0;57=0;58=0;59=0;60=0;63=0;64=0;66=0;67=0;70=0;71=0;74=0;75=0;76=0;77=0;78=0;81=0;82=0;83=0;86=0;87=0;88=0;89=0;91=0;92=0;94=0;99=0;100=0;101=0;102=0;103=0;104=0;105=0;106=0;107=0;108=0;109=0;110=0;111=0;116=0;117=0;118=0;120=0;121=0;122=0;125=0;126=0;127=0;128=0;129=0;131=0</file>
+      <file name="CovSample.pas">40=0;41=0;42=0;43=0;46=0;47=0;48=0;51=0;52=0;53=0</file>
+      <file name="CovTrial.dpr">13=0;14=0;15=0;16=0;17=0;18=0;19=0;20=0;21=0;22=0;23=0;24=0;25=0;26=0;27=0;29=0;30=0;31=0;33=0;34=0</file>
+    </linehits>
+  </data>
+</report>
