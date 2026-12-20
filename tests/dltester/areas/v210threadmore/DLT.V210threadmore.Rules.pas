@@ -14,7 +14,7 @@ uses
 type
   /// <summary>Thread rule checks.</summary>
   [TestFixture]
-  [Category('v210threadmore')]
+  [Category('v210threadmore,v210threadmore2')]
   TDLV210ThreadMoreTest = class
   strict private
     FRec: TC4Rec;
@@ -61,7 +61,10 @@ type
   end;
 
 const
-  CASES: array[0..4] of TRuleCase = (
+  CASES: array[0..7] of TRuleCase = (
+    (Rule: 'task-synchronize-deadlock'; FileName: 'WaitedSync.pas'; Severity: 'warning'; Enabled: False; Category: 'concurrency'),
+    (Rule: 'field-written-under-read-lock'; FileName: 'ReadLockWrite.pas'; Severity: 'error'; Enabled: False; Category: 'bug-patterns'),
+    (Rule: 'threadvar-set-in-initialization'; FileName: 'ThreadVarInit.pas'; Severity: 'warning'; Enabled: False; Category: 'concurrency'),
     (Rule: 'object-freed-while-task-runs'; FileName: 'TaskFree.pas'; Severity: 'warning'; Enabled: True; Category: 'concurrency'),
     (Rule: 'lock-taken-twice'; FileName: 'LockTwice.pas'; Severity: 'error'; Enabled: True; Category: 'bug-patterns'),
     (Rule: 'shared-database-component-in-thread'; FileName: 'SharedDb.pas'; Severity: 'warning'; Enabled: False; Category: 'concurrency'),
@@ -100,6 +103,9 @@ begin
   for var L: Integer in Lines do Result:= Result + ' ' + pRule + ':' + IntToStr(L);
 end;
 
+// positive-control: task-synchronize-deadlock
+// positive-control: field-written-under-read-lock
+// positive-control: threadvar-set-in-initialization
 // positive-control: object-freed-while-task-runs
 // positive-control: lock-taken-twice
 // positive-control: shared-database-component-in-thread
