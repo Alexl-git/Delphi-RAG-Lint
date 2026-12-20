@@ -203,6 +203,7 @@
   "event-call-without-assigned": {"cwe": ["CWE-476"]},
   "except-handler-order": {"cwe": ["CWE-561"]},
   "exception-constructed-but-not-raised": {},
+  "exception-empty-message": {},
   "exception-escapes-thread": {"cwe": ["CWE-248"]},
   "exception-freed": {"cwe": ["CWE-415"]},
   "exception-text-in-response": {"cwe": ["CWE-209"]},

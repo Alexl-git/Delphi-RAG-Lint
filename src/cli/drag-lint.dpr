@@ -263,6 +263,7 @@ uses
   DRagLint.V210.EqualsRules in '..\lint\v210\DRagLint.V210.EqualsRules.pas',
   DRagLint.V210.ReplaceNoEffect in '..\lint\v210\DRagLint.V210.ReplaceNoEffect.pas',
   DRagLint.V210.DuplicateKey in '..\lint\v210\DRagLint.V210.DuplicateKey.pas',
+  DRagLint.V210.EmptyMessage in '..\lint\v210\DRagLint.V210.EmptyMessage.pas',
   DRagLint.V210.BugShapes in '..\lint\v210\DRagLint.V210.BugShapes.pas',
   DRagLint.V168.SCA in '..\lint\v168\DRagLint.V168.SCA.pas',
   DRagLint.Fix.V168.SCA in '..\lint\fixers\DRagLint.Fix.V168.SCA.pas',

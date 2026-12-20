@@ -44,6 +44,7 @@ uses
   , DRagLint.V210.EqualsRules
   , DRagLint.V210.ReplaceNoEffect
   , DRagLint.V210.DuplicateKey
+  , DRagLint.V210.EmptyMessage
   ;
 
 type
@@ -82,6 +83,7 @@ begin
   Add(RULE_EQUALS_UNRELATED, CheckEqualsUnrelated, 'Objects of unrelated classes compared (A.Equals(B), A.ClassType = TFoo): never equal');
   Add(RULE_REPLACE_NO_EFFECT, CheckReplaceNoEffect, 'Replacement with an empty pattern, or of a text by itself: the result is the input', False);
   Add(RULE_DUPLICATE_DICT_KEY, CheckDuplicateKey, 'The same constant key is added to a dictionary twice: Add raises, AddOrSetValue loses a value', False);
+  Add(RULE_EXCEPTION_EMPTY_MESSAGE, CheckEmptyMessage, 'Exception raised with an empty message');
 end;
 
 class procedure TV210BugShapeRules.Catalog(const ADecls: TList<TV151RuleDecl>);

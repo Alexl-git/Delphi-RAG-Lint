@@ -20,6 +20,9 @@ type
     [Test] procedure DuplicateDictionaryKey;
     /// <summary>duplicate-dictionary-key with an index: an enum value of another unit is a constant, a function is not.</summary>
     [Test] procedure DuplicateDictionaryKeyIndexed;
+    /// <summary>exception-empty-message: RTL classes and plain descendants are reported; EAbort, a class with its own
+    /// constructor and an unknown class are silent.</summary>
+    [Test] procedure ExceptionEmptyMessage;
   end;
 
 implementation
@@ -138,6 +141,38 @@ begin
     'function NextKey: Integer;',
     'begin',
     '  Result:= Random(9);',
+    'end;',
+    'end.']);
+end;
+
+// positive-control: exception-empty-message
+procedure TDLV210RuleTextTest.ExceptionEmptyMessage;
+begin
+  TRuleTextFixture.Check('exception-empty-message', HIT, [
+    'unit uFx;',
+    'interface',
+    'uses System.SysUtils;',
+    'type',
+    '  EPlain = class(Exception);',
+    '  EDeep = class(EPlain);',
+    '  EOwn = class(Exception)',
+    '  public',
+    '    constructor Create(const AFile: string);',
+    '  end;',
+    '  EQuiet = class(EAbort);',
+    'implementation',
+    'procedure P(const S: string);',
+    'begin',
+    '  if S = ''1'' then raise Exception.Create('''');  // HIT',
+    '  if S = ''2'' then raise System.SysUtils.EArgumentException.Create('''') at ReturnAddress;  // HIT',
+    '  if S = ''3'' then raise EDeep.Create('''');  // HIT',
+    '  if S = ''4'' then raise ENotSupportedException.CreateFmt('''', []);  // HIT',
+    '  if S = ''5'' then raise Exception.Create(''text'');',
+    '  if S = ''6'' then raise EAbort.Create('''');',
+    '  if S = ''7'' then raise EQuiet.Create('''');',
+    '  if S = ''8'' then raise EOwn.Create('''');',
+    '  if S = ''9'' then raise EUnknown.Create('''');',
+    '  if S = ''a'' then raise Exception.Create(S);',
     'end;',
     'end.']);
 end;
