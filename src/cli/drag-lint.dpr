@@ -272,6 +272,7 @@ uses
   DRagLint.V210.ExecMemory in '..\lint\v210\DRagLint.V210.ExecMemory.pas',
   DRagLint.V210.ComString in '..\lint\v210\DRagLint.V210.ComString.pas',
   DRagLint.V210.RootCertificate in '..\lint\v210\DRagLint.V210.RootCertificate.pas',
+  DRagLint.V210.UnusedTypeParam in '..\lint\v210\DRagLint.V210.UnusedTypeParam.pas',
   DRagLint.V210.Modern in '..\lint\v210\DRagLint.V210.Modern.pas',
   DRagLint.Fix.V210.Modern in '..\lint\fixers\DRagLint.Fix.V210.Modern.pas',
   DRagLint.V168.SCA in '..\lint\v168\DRagLint.V168.SCA.pas',

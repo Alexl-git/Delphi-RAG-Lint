@@ -608,6 +608,7 @@
   "unused-parameter": {"misra": ["MISRA-C-2012-R2.7"]},
   "unused-private-member": {"cwe": ["CWE-561"], "weak": ["CWE-561"]},
   "unused-public-symbol": {"cwe": ["CWE-561"], "weak": ["CWE-561"]},
+  "unused-type-parameter": {"cwe": ["CWE-1164"]},
   "unused-unit-in-uses": {},
   "upcast-then-downcast": {"cwe": ["CWE-704"]},
   "uppercase-compare": {},

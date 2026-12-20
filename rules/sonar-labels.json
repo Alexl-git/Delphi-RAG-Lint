@@ -608,6 +608,7 @@
   "unused-parameter": {"type": "maintainability"},
   "unused-private-member": {"type": "reliability"},
   "unused-public-symbol": {"type": "reliability"},
+  "unused-type-parameter": {"type": "maintainability"},
   "unused-unit-in-uses": {"type": "maintainability"},
   "upcast-then-downcast": {"type": "reliability"},
   "uppercase-compare": {"type": "reliability"},

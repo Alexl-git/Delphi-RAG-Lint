@@ -54,6 +54,7 @@ uses
   , DRagLint.V210.ExecMemory
   , DRagLint.V210.ComString
   , DRagLint.V210.RootCertificate
+  , DRagLint.V210.UnusedTypeParam
   ;
 
 type
@@ -108,6 +109,7 @@ begin
     AddPlatform(RULE_WRITABLE_EXECUTABLE, CheckExecMemory, 'Memory requested writable and executable at the same time', 'security', True);
     AddPlatform(RULE_COM_STRING_OWNERSHIP, CheckComString, 'SysFreeString on a Delphi string, or SysAllocString copied into one', 'resource-lifetime', False);
     AddPlatform(RULE_ROOT_CERTIFICATE, CheckRootCertificate, 'A certificate is added to the trusted root store', 'security', False);
+    AddPlatform(RULE_UNUSED_TYPE_PARAMETER, CheckUnusedTypeParam, 'A generic type parameter that nothing uses', 'dead-code', True);
   end;
   Result:= GRules;
 end;

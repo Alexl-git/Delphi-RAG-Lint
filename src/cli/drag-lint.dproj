@@ -461,6 +461,7 @@
         <DCCReference Include="..\lint\v210\DRagLint.V210.ExecMemory.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.ComString.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.RootCertificate.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.UnusedTypeParam.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.Modern.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V210.Modern.pas"/>
         <DCCReference Include="..\lint\v168\DRagLint.V168.SCA.pas"/>
