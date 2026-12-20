@@ -224,6 +224,7 @@
   "fixed-cipher-iv": {"cwe": ["CWE-329"]},
   "fixed-random-seed": {"cwe": ["CWE-336"], "cert": ["MSC32-C"]},
   "float-equality-comparison": {"cwe": ["CWE-1077"], "misra": ["MISRA-CPP-2008-6-2-2"]},
+  "float-loop-counter": {"cwe": ["CWE-1077"], "weak": ["CWE-1077"], "cert": ["FLP30-C"], "misra": ["MISRA-C-2012-R14.1"]},
   "for-bound-modified-in-body": {"cwe": ["CWE-1095"], "misra": ["MISRA-C-2012-R14.2"]},
   "foreign-form-control-access": {},
   "form-access-before-create": {"cwe": ["CWE-476"]},

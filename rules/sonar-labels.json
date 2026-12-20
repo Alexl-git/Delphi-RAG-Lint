@@ -224,6 +224,7 @@
   "fixed-cipher-iv": {"type": "security", "owasp": ["A02:2021"]},
   "fixed-random-seed": {"type": "security", "owasp": ["A02:2021"]},
   "float-equality-comparison": {"type": "reliability"},
+  "float-loop-counter": {"type": "reliability"},
   "for-bound-modified-in-body": {"type": "reliability"},
   "foreign-form-control-access": {"type": "maintainability"},
   "form-access-before-create": {"type": "reliability"},

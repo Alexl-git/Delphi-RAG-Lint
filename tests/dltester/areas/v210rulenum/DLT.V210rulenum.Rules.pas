@@ -34,6 +34,7 @@ type
     /// <param name="pExpected">Number of marked lines in the unit (guards against an empty run).</param>
     [Test]
     [TestCase('Overflow', 'uNumOver.pas,overflow-test-after-arithmetic,-bad },11')]
+    [TestCase('FloatLoop', 'uNumLoop.pas,float-loop-counter,-bad },4')]
     [TestCase('Domain', 'uNumDomain.pas,math-argument-out-of-domain,-bad },11')]
     [TestCase('DomainSqrt', 'uNumSqrt.pas,math-argument-out-of-domain,-bad },1')]
     procedure MarkedLines(const pUnit, pRule, pMark: string; pExpected: Integer);
@@ -42,6 +43,7 @@ type
     /// <param name="pRule">Rule id.</param>
     /// <param name="pExpected">Number of marked lines in the unit.</param>
     [Test]
+    [TestCase('FloatLoop', 'uNumLoop.pas,float-loop-counter,4')]
     [TestCase('Domain', 'uNumDomain.pas,math-argument-out-of-domain,11')]
     procedure NoIndex(const pUnit, pRule: string; pExpected: Integer);
     /// <summary>The message says what happens: the state of the overflow check, the constant answer, the xor value.</summary>
@@ -65,6 +67,7 @@ uses
   DLT.T4bs4.Common;
 
 // positive-control: overflow-test-after-arithmetic
+// positive-control: float-loop-counter
 // positive-control: math-argument-out-of-domain
 const
   BAD_MARK = '-bad }';
