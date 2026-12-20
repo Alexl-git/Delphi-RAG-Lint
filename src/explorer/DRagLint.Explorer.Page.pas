@@ -85,8 +85,8 @@ const
   MARK = '<marker id="mk-%s" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-%0:s" d="M0 1L10 5L0 9z"/></marker>';
 
   PAGE_STYLE =
-    ':root{color-scheme:light dark;--bg:#f4f6f9;--card:#fff;--ink:#1b2430;--muted:#566274;--line:#d5dbe4;--soft:#e9edf3;--accent:#1d5fc2;--onaccent:#fff;--in:#0c7364;--back:#b92c3b;--tangle:#985000;--rest:#8b96a7}' + LF +
-    '@media (prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1c232d;--ink:#e5e9ef;--muted:#a0acbb;--line:#364150;--soft:#222a35;--accent:#82b1ff;--onaccent:#0d1726;--in:#5fcab7;--back:#ff8b95;--tangle:#eeb062;--rest:#7d899a}}' + LF +
+    ':root{color-scheme:light dark;--bg:#f4f6f9;--card:#fff;--ink:#1b2430;--muted:#566274;--line:#d5dbe4;--soft:#e9edf3;--accent:#1d5fc2;--onaccent:#fff;--in:#0c7364;--back:#b92c3b;--tangle:#985000;--rest:#8b96a7;--q0:#fff;--q1:#e4dff6;--q2:#c9c0ec;--q3:#aa9ce0;--q4:#8e80d0}' + LF +
+    '@media (prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1c232d;--ink:#e5e9ef;--muted:#a0acbb;--line:#364150;--soft:#222a35;--accent:#82b1ff;--onaccent:#0d1726;--in:#5fcab7;--back:#ff8b95;--tangle:#eeb062;--rest:#7d899a;--q0:#1c232d;--q1:#2f2a4b;--q2:#443971;--q3:#5a4a98;--q4:#6f5cba}}' + LF +
     '*{box-sizing:border-box}' + LF +
     'body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}' + LF +
     'h1{font-size:19px;margin:0;line-height:1.2}h2{font-size:17px;line-height:1.3;margin:0;overflow-wrap:anywhere}h3{font-size:13px;margin:18px 0 6px;color:var(--muted);font-weight:600}' + LF +
@@ -117,6 +117,10 @@ const
     '.box{cursor:pointer}.box:hover{text-decoration:none}.box rect{fill:var(--card);stroke:var(--line);stroke-width:1}.box:hover rect{stroke:var(--accent)}.box:focus{outline:none}.box:focus-visible rect{stroke:var(--accent);stroke-width:2.5}' + LF +
     '.box.sel rect{stroke:var(--accent);stroke-width:2.5}' + LF +
     '.box text{fill:var(--ink);font-size:11px}.box .bn{font-size:12.5px;font-weight:600}.box .bc{fill:var(--muted);font-size:11px}.box .many{fill:var(--soft);stroke:var(--line)}.box .rule{stroke:var(--soft)}' + LF +
+    '.box.q0 rect:not(.many),.sw.q0{fill:var(--q0);background:var(--q0)}.box.q1 rect:not(.many),.sw.q1{fill:var(--q1);background:var(--q1)}.box.q2 rect:not(.many),.sw.q2{fill:var(--q2);background:var(--q2)}' +
+    '.box.q3 rect:not(.many),.sw.q3{fill:var(--q3);background:var(--q3)}.box.q4 rect:not(.many),.sw.q4{fill:var(--q4);background:var(--q4)}.box.qn rect:not(.many){fill:var(--bg);stroke-dasharray:4 3}.box[class*=" q"] .bc{fill:var(--ink)}' + LF +
+    '.sw{display:inline-block;width:14px;height:14px;border:1px solid var(--rest);border-radius:3px;vertical-align:-2px;margin-right:6px}.sw.qn{border-style:dashed}#legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 8px;font-size:13px}' +
+    '#mapbar select{margin-left:4px;padding:2px 4px;border:1px solid var(--line);border-radius:6px;background:var(--card)}.facts{display:grid;grid-template-columns:auto 1fr;gap:3px 14px}.facts span:nth-child(odd){color:var(--muted)}' + LF +
     '.focus .box text{opacity:.45}.focus .box.near text,.focus .box.sel text{opacity:1}.box.near rect{stroke:var(--rest)}' + LF +
     '.e{cursor:pointer}.e path{fill:none}.e .hit{stroke:transparent;stroke-width:11}.e .l{stroke:var(--rest);opacity:.75;marker-end:url(#mk-rest)}' + LF +
     '.e.back .l{stroke:var(--back);stroke-dasharray:6 4;marker-end:url(#mk-back)}.e.tangle .l{stroke:var(--tangle);marker-end:url(#mk-tangle)}' + LF +
@@ -126,14 +130,14 @@ const
     '#marks{position:absolute;width:0;height:0}.mk-rest{fill:var(--rest)}.mk-back{fill:var(--back)}.mk-tangle{fill:var(--tangle)}.mk-out{fill:var(--accent)}.mk-in{fill:var(--in)}' + LF +
     '.cols{display:grid;grid-template-columns:minmax(170px,1fr) minmax(300px,2.4fr) minmax(170px,1fr);gap:16px;align-items:start}' + LF +
     '.col{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}.col>h3:first-child{margin:0 0 6px}.col>h3 small{display:block;font-weight:400}.col.mid{border-top:3px solid var(--accent)}.col.mid>h2{margin-bottom:2px}' + LF +
-    '.rows li{border-top:1px solid var(--soft)}.rows li:first-child{border-top:0}.rows small{display:block;color:var(--muted);overflow-wrap:anywhere}.rows p{margin:1px 0 0}.rows .on{margin:0 -8px;padding-left:8px;padding-right:8px;background:var(--soft);border-radius:4px}' + LF +
+    '.rows li{border-top:1px solid var(--soft)}.rows li:first-child{border-top:0}.rows small{display:block;color:var(--muted);overflow-wrap:anywhere}.rows p{margin:1px 0 0}' + LF +
     '.tag{font-size:12px;color:var(--in);border:1px solid;border-radius:4px;padding:0 5px;margin-left:6px}' + LF +
     '#tour{max-width:1240px;margin:0 auto}.js #tour{display:none}.js #tour.on{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;align-items:start}' + LF +
     '#steps{display:none}.js #steps{display:block;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px}#steps a{display:block;padding:6px 10px;border-radius:5px;color:var(--ink)}#steps a.on{background:var(--accent);color:var(--onaccent);font-weight:600}' + LF +
     '.step{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px 24px;margin:0 0 16px;font-size:15px}.js .step{display:none}.js .step.on{display:block}.step h2{font-size:21px;margin-bottom:8px}.step ul{list-style:disc;padding-left:20px;margin:10px 0}.step li{padding:2px 0}.step p{max-width:75ch}' + LF +
     '#move{display:none}.js #move{display:flex;align-items:center;gap:14px}#move .btn[aria-disabled]{opacity:.4;pointer-events:none}' + LF +
     '@media (min-width:900px) and (min-height:420px){.js body{display:flex;flex-direction:column;height:100vh;overflow:hidden}.js #body{flex:1;min-height:0;display:flex;gap:16px;padding-bottom:0}.js #stage{flex:1;min-width:0;overflow:auto;padding:2px 4px 20px 2px}.js #panel{flex:0 0 clamp(310px,25vw,460px);overflow:auto;align-self:flex-start;max-height:calc(100% - 16px)}.js #map:not([hidden]):not(.big){display:flex;flex-direction:column;height:100%}.js #map:not(.big) .map.on{flex:1;min-height:0;width:100%}.js #map:not(.big) .map svg{height:100%}.js #stage{padding-bottom:12px}}' + LF +
-    '@media (min-width:2200px){body{font-size:16px}h2{font-size:20px}h3,.n,#mapbar,header p{font-size:15px}#find{flex-basis:520px}.js #panel{flex-basis:560px}.cols{max-width:1700px;margin:0 auto}.step{font-size:17px}}' + LF +
+    '@media (min-width:2200px){body{font-size:16px}h2{font-size:20px}h3,.n,#mapbar,#legend,header p{font-size:15px}#find{flex-basis:520px}.js #panel{flex-basis:560px}.cols{max-width:1700px;margin:0 auto}.step{font-size:17px}}' + LF +
     '@media (max-width:899px){.cols,.js #tour.on{grid-template-columns:minmax(0,1fr)}.col.mid{order:-1}#panel{margin-top:16px}}';
 
   GUIDE_READ =
@@ -456,7 +460,7 @@ begin
   pSb.AppendFormat('<rect x="%d" y="%d" width="%d" height="%d" rx="6"/>', [pRect.Left, pRect.Top, pRect.Width, pRect.Height]);
   pSb.AppendFormat('<text class="bn" x="%d" y="%d">%s</text><text class="bc" text-anchor="end" x="%d" y="%d">%d</text>',
     [pRect.Left + TEXT_X, pRect.Top + NAME_Y, HtmlEscape(BoxName(pBox.Name)), pRect.Right - TEXT_X, pRect.Top + NAME_Y, Units]);
-  pSb.AppendFormat('<text class="bc" x="%d" y="%d">%s</text>', [pRect.Left + TEXT_X, pRect.Top + NOTE_Y, HtmlEscape(Note(pBox))]);
+  pSb.AppendFormat('<text class="bc note" x="%d" y="%d">%s</text>', [pRect.Left + TEXT_X, pRect.Top + NOTE_Y, HtmlEscape(Note(pBox))]);
   if FBoxHeight = TALL_BOX then
   begin
     pSb.AppendFormat('<path class="rule" d="M%d %dH%d"/>', [pRect.Left + TEXT_X, pRect.Top + RULE_Y, pRect.Right - TEXT_X]);
@@ -538,7 +542,7 @@ begin
   if pHasTour then
     pSb.Append('<a id="tab-tour" href="#tour=1">Tour</a>');
   pSb.Append('</nav>' + LF + '<div id="find"><input id="search" type="text" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" ' +
-    'aria-label="Search a unit, class or area" placeholder="Search a unit, class or area  ( / )" autocomplete="off" spellcheck="false">' +
+    'aria-label="Search a unit, class or routine" placeholder="Search a unit, class or routine  ( / )" autocomplete="off" spellcheck="false">' +
     '<ul id="hits" role="listbox" aria-label="Found" hidden></ul></div>' + LF);
   if HasPaths then
     pSb.Append('<label id="edit">Open source in <select id="editor"><option value="draglint://open?file={file}&amp;line={line}">RAD Studio</option>' +
@@ -546,10 +550,25 @@ begin
   pSb.Append('</div></header>' + LF + '<nav id="crumbs" aria-label="Where you are"></nav>' + LF);
 end;
 
+{ what the boxes can be coloured by: the measures of the index, and those that were read for this page. The values are the keys of the
+  table MEASURES in the script }
+function MeasureChoice(const pModel: TExplorerModel): string;
+begin
+  Result:= '<label>Colour by <select id="colour"><option value="">nothing</option><option value="size">size</option><option value="complexity">complexity</option>';
+  if pModel.HasFindings then
+    Result:= Result + '<option value="findings">lint findings</option>';
+  if pModel.HasCoverage then
+    Result:= Result + '<option value="coverage">test coverage</option>';
+  if pModel.ChangesSince <> '' then
+    Result:= Result + '<option value="changes">changes</option>';
+  Result:= Result + '</select></label>';
+end;
+
 procedure AddMaps(const pSb: TStringBuilder; const pModel: TExplorerModel);
 begin
   pSb.Append('<main id="map">' + LF + '<div id="mapbar"><span class="muted"><span id="quiet">Each box shows its strongest arrow. </span>Select a box to see all it uses and all that use it.</span>' +
-    '<label><input type="checkbox" id="every"> Show all arrows</label><button type="button" id="zoom" class="link" aria-pressed="false">Larger map</button></div>' + LF);
+    '<label><input type="checkbox" id="every"> Show all arrows</label>' + MeasureChoice(pModel) +
+    '<button type="button" id="zoom" class="link" aria-pressed="false">Larger map</button></div>' + LF + '<div id="legend" hidden></div>' + LF);
   for var M:= 0 to High(pModel.Maps) do
   begin
     var Drawing:= TMapDrawing.Create(pModel, M);
@@ -634,7 +653,8 @@ begin
       AddTour(SB, pTourHtml);
     SB.Append('<main id="view" hidden></main>' + LF + '</div>' + LF);
     AddGuide(SB, pModel, HasTour);
-    SB.Append('</div>' + LF + '<script type="application/json" id="explorer-data">').Append(ExplorerJson(pModel)).Append('</script>' + LF);
+    SB.Append('</div>' + LF + '<script type="application/json" id="explorer-data">').Append(ExplorerPageData(pModel)).Append('</script>' + LF);
+    SB.Append('<script type="application/json" id="explorer-routines">').Append(ExplorerRoutineData(pModel)).Append('</script>' + LF);
     SB.Append('<script>' + LF).Append(ExplorerScript).Append(LF + '</script>' + LF + '</body></html>' + LF);
     Result:= SB.ToString;
   finally

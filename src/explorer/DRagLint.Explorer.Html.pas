@@ -36,10 +36,27 @@ function TourHash(pStep: Integer): string;
 
 /// <summary>The model as one JSON object of schema EXPLORER_SCHEMA.</summary>
 /// <param name="pModel">The finished model.</param>
-/// <returns>7-bit text with project, root, fingerprint, leftOut, areas, units, links, maps and tour. Units, areas, maps and
-/// boxes are named by their position in their array. No '&lt;' occurs, so the text can stand in a script element.</returns>
-/// <remarks>An empty root or path is written as ''. The facts of TExplorerFacts are not written: the tour shows them.</remarks>
+/// <returns>7-bit text with project, root, fingerprint, leftOut, areas, units, links, routines, maps and tour. Units, areas, maps,
+/// routines and boxes are named by their position in their array. No '&lt;' occurs, so the text can stand in a script element.</returns>
+/// <remarks>An empty root or path is written as ''. The facts of TExplorerFacts are not written: the tour shows them. The measures of a
+/// unit hold findings, covered lines and changes only when they were read.</remarks>
 function ExplorerJson(const pModel: TExplorerModel): string;
+
+/// <summary>What the script of the page needs at once, in a short form.</summary>
+/// <param name="pModel">The finished model.</param>
+/// <returns>7-bit JSON without '&lt;'. Against ExplorerJson: links is one array with five numbers for a link (from, to, uses, calls,
+/// line); a class is [name, 1 for an interface, line, members, summary]; m holds the seven numbers of TExplorerMeasures in their order;
+/// path is there only when it is not root + id; has names the measures that were read; tour and routines are left out.</returns>
+function ExplorerPageData(const pModel: TExplorerModel): string;
+
+/// <summary>The routines of the page and their calls in a short form; the page reads it when a unit is opened first.</summary>
+/// <param name="pModel">The finished model.</param>
+/// <returns>7-bit JSON without '&lt;': one entry for each unit, 0 for a unit without routines, else six texts with one item for each
+/// routine in the order of TExplorerModel.Code: names; class and number of routines in a row with it, '-' outside classes; lines as
+/// the difference to the routine before; body lines; decision points, '-' without a body; calls. Items are separated by a blank, the
+/// routines of calls by a comma; a called routine is the difference to the one before it, the first one to the caller. All numbers have
+/// base 36.</returns>
+function ExplorerRoutineData(const pModel: TExplorerModel): string;
 
 implementation
 
@@ -115,7 +132,36 @@ begin
     pObj.AddPair('summarySource', pSummary.Source);
 end;
 
-function UnitJson(const pUnit: TExplorerUnit): TJSONObject;
+function MeasuresJson(const pModel: TExplorerModel; const pMeasures: TExplorerMeasures): TJSONObject;
+begin
+  Result:= TJSONObject.Create;
+  AddNumber(Result, 'lines', pMeasures.Lines);
+  AddNumber(Result, 'routines', pMeasures.Routines);
+  AddNumber(Result, 'complexRoutines', pMeasures.Complex);
+  if pModel.HasFindings then
+    AddNumber(Result, 'findings', pMeasures.Findings);
+  if pModel.HasCoverage then
+  begin
+    AddNumber(Result, 'coveredLines', pMeasures.CoveredLines);
+    AddNumber(Result, 'coverLines', pMeasures.CoverLines);
+  end;
+  if pModel.ChangesSince <> '' then
+    AddNumber(Result, 'changes', pMeasures.Changes);
+end;
+
+function CodeJson(const pCode: TExplorerCode): TJSONObject;
+begin
+  Result:= TJSONObject.Create;
+  AddNumber(Result, 'unit', pCode.UnitIndex);
+  AddNumber(Result, 'class', pCode.ClassIndex);
+  Result.AddPair('name', pCode.Name);
+  AddNumber(Result, 'line', pCode.Line);
+  AddNumber(Result, 'bodyLines', pCode.BodyLines);
+  AddNumber(Result, 'decisionPoints', pCode.DecisionPoints);
+  Result.AddPair('calls', Numbers(pCode.Calls));
+end;
+
+function UnitJson(const pModel: TExplorerModel; const pUnit: TExplorerUnit): TJSONObject;
 begin
   Result:= TJSONObject.Create;
   Result.AddPair('id', pUnit.RelPath);
@@ -137,6 +183,7 @@ begin
     AddNumber(Obj, 'members', C.Members);
     AddSummary(Obj, C.Summary);
   end;
+  Result.AddPair('measures', MeasuresJson(pModel, pUnit.Measures));
 end;
 
 function AreaJson(const pArea: TExplorerArea): TJSONObject;
@@ -210,6 +257,12 @@ begin
     Facts.Add(F);
 end;
 
+{ 7-bit, and safe inside a script element }
+function Printed(const pValue: TJSONValue): string;
+begin
+  Result:= pValue.ToJSON([TJSONAncestor.TJSONOutputOption.EncodeBelow32, TJSONAncestor.TJSONOutputOption.EncodeAbove127]).Replace('<', '\u003c');
+end;
+
 function ExplorerJson(const pModel: TExplorerModel): string;
 begin
   var Doc:= TJSONObject.Create;
@@ -226,11 +279,17 @@ begin
     var Units:= TJSONArray.Create;
     Doc.AddPair('units', Units);
     for var U in pModel.Units do
-      Units.AddElement(UnitJson(U));
+      Units.AddElement(UnitJson(pModel, U));
     var Links:= TJSONArray.Create;
     Doc.AddPair('links', Links);
     for var L in pModel.Links do
       Links.AddElement(LinkJson(L));
+    if pModel.ChangesSince <> '' then
+      Doc.AddPair('changesSince', pModel.ChangesSince);
+    var Routines:= TJSONArray.Create;
+    Doc.AddPair('routines', Routines);
+    for var C in pModel.Code do
+      Routines.AddElement(CodeJson(C));
     var Maps:= TJSONArray.Create;
     Doc.AddPair('maps', Maps);
     for var M in pModel.Maps do
@@ -239,11 +298,153 @@ begin
     Doc.AddPair('tour', Tour);
     for var S in pModel.Tour do
       Tour.AddElement(StepJson(S));
-    Result:= Doc.ToJSON([TJSONAncestor.TJSONOutputOption.EncodeBelow32, TJSONAncestor.TJSONOutputOption.EncodeAbove127]);
+    Result:= Printed(Doc);
   finally
     Doc.Free;
   end;
-  Result:= Result.Replace('<', '\u003c');
+end;
+
+{ ---------- the short forms for the page ---------- }
+
+function PageUnit(const pModel: TExplorerModel; const pUnit: TExplorerUnit): TJSONObject;
+begin
+  Result:= TJSONObject.Create;
+  Result.AddPair('id', pUnit.RelPath);
+  Result.AddPair('name', pUnit.Name);
+  if (pUnit.Path <> '') and (pUnit.Path <> pModel.Root + pUnit.RelPath.Replace('/', '\')) then
+    Result.AddPair('path', pUnit.Path);
+  AddNumber(Result, 'line', pUnit.Line);
+  AddNumber(Result, 'area', pUnit.Area);
+  AddNumber(Result, 'users', pUnit.Users);
+  AddSummary(Result, pUnit.Summary);
+  var M:= pUnit.Measures;
+  Result.AddPair('m', Numbers([M.Lines, M.Routines, M.Complex, M.Findings, M.CoveredLines, M.CoverLines, M.Changes]));
+  var Classes:= TJSONArray.Create;
+  Result.AddPair('classes', Classes);
+  for var C in pUnit.Classes do
+  begin
+    var Row:= TJSONArray.Create;
+    Classes.AddElement(Row);
+    Row.Add(C.Name).Add(Ord(C.Kind = 'interface')).Add(C.Line).Add(C.Members);
+    if C.Summary.Kind <> eskNone then
+      Row.Add(C.Summary.Text);
+  end;
+end;
+
+function ExplorerPageData(const pModel: TExplorerModel): string;
+begin
+  var Doc:= TJSONObject.Create;
+  try
+    Doc.AddPair('project', pModel.Project);
+    Doc.AddPair('root', pModel.Root);
+    Doc.AddPair('fingerprint', pModel.Fingerprint);
+    var Has:= TJSONObject.Create;
+    Doc.AddPair('has', Has);
+    if pModel.HasFindings then
+      AddNumber(Has, 'findings', 1);
+    if pModel.HasCoverage then
+      AddNumber(Has, 'coverage', 1);
+    if pModel.ChangesSince <> '' then
+      Has.AddPair('changes', pModel.ChangesSince);
+    var Areas:= TJSONArray.Create;
+    Doc.AddPair('areas', Areas);
+    for var A in pModel.Areas do
+      Areas.AddElement(AreaJson(A));
+    var Units:= TJSONArray.Create;
+    Doc.AddPair('units', Units);
+    for var U in pModel.Units do
+      Units.AddElement(PageUnit(pModel, U));
+    var Links:= TJSONArray.Create;
+    Doc.AddPair('links', Links);
+    for var L in pModel.Links do
+      Links.Add(L.FromUnit).Add(L.ToUnit).Add(L.UsesCount).Add(L.Calls).Add(L.FirstLine);
+    var Maps:= TJSONArray.Create;
+    Doc.AddPair('maps', Maps);
+    for var M in pModel.Maps do
+      Maps.AddElement(MapJson(M));
+    Result:= Printed(Doc);
+  finally
+    Doc.Free;
+  end;
+end;
+
+function Base36(pValue: Integer): string;
+const
+  DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
+  BASE = Length(DIGITS);
+begin
+  Result:= '';
+  var Rest:= Abs(pValue);
+  repeat
+    Result:= DIGITS[Rest mod BASE + 1] + Result;
+    Rest:= Rest div BASE;
+  until Rest = 0;
+  if pValue < 0 then
+    Result:= '-' + Result;
+end;
+
+function NumberOrNone(pValue: Integer): string;
+begin
+  Result:= if pValue = EXPLORER_NONE then '-' else Base36(pValue);
+end;
+
+{ the routines pFirst..pLast, all of one unit }
+function RoutineTexts(const pModel: TExplorerModel; pFirst, pLast: Integer): TJSONArray;
+const
+  BLANK = ' ';
+var
+  Names, Owners, Lines, Bodies, Points, Calls: TArray<string>;
+begin
+  var Line:= 0;
+  var Run:= 0;
+  for var I:= pFirst to pLast do
+  begin
+    var Code:= pModel.Code[I];
+    Names:= Names + [Code.Name];
+    Lines:= Lines + [Base36(Code.Line - Line)];
+    Line:= Code.Line;
+    Bodies:= Bodies + [Base36(Code.BodyLines)];
+    Points:= Points + [NumberOrNone(Code.DecisionPoints)];
+    Inc(Run);
+    if (I = pLast) or (pModel.Code[I + 1].ClassIndex <> Code.ClassIndex) then
+    begin
+      Owners:= Owners + [NumberOrNone(Code.ClassIndex), Base36(Run)];
+      Run:= 0;
+    end;
+    var Targets: TArray<string>:= [];
+    var Before:= I;
+    for var Target in Code.Calls do
+    begin
+      Targets:= Targets + [Base36(Target - Before)];
+      Before:= Target;
+    end;
+    Calls:= Calls + [string.Join(BLANK, Targets)];
+  end;
+  Result:= TJSONArray.Create;
+  Result.Add(string.Join(BLANK, Names)).Add(string.Join(BLANK, Owners)).Add(string.Join(BLANK, Lines)).Add(string.Join(BLANK, Bodies));
+  Result.Add(string.Join(BLANK, Points)).Add(string.Join(',', Calls));
+end;
+
+function ExplorerRoutineData(const pModel: TExplorerModel): string;
+begin
+  var Doc:= TJSONArray.Create;
+  try
+    var First:= 0;
+    for var U:= 0 to High(pModel.Units) do
+    begin
+      var Next:= First;
+      while (Next <= High(pModel.Code)) and (pModel.Code[Next].UnitIndex = U) do
+        Inc(Next);
+      if Next = First then
+        Doc.Add(0)
+      else
+        Doc.AddElement(RoutineTexts(pModel, First, Next - 1));
+      First:= Next;
+    end;
+    Result:= Printed(Doc);
+  finally
+    Doc.Free;
+  end;
 end;
 
 end.

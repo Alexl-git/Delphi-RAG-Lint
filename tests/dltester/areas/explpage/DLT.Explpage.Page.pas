@@ -231,7 +231,7 @@ end;
 
 procedure TDLExplorerPageTest.ScriptFindsItsElements;
 begin
-  var Page:= MarkupOf(PageOf(TExplorerFixture.SampleModel)) + ' id="explorer-data"';
+  var Page:= MarkupOf(PageOf(TExplorerFixture.SampleModel)) + ' id="explorer-data" id="explorer-routines"';
   var Asked:= TRegEx.Matches(ExplorerScript, '\$\("([a-z-]+)"\)');
   Assert.IsTrue(Asked.Count > 10, 'control: the script asks for elements');
   for var M in Asked do

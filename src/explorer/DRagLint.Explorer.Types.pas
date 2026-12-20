@@ -5,6 +5,7 @@ unit DRagLint.Explorer.Types;
   Order of work (DRagLint.CLI.Explorer), each step reads what the steps before it filled:
     1. DRagLint.Explorer.Store     LoadExplorerModel   Project, Root, Fingerprint, LeftOut, Units, Links, Facts
     1a. DRagLint.Explorer.Readme   FindReadme         the README fields of Facts, from the disk
+    1b. DRagLint.Explorer.Overlay  AddCoverage ...    the measures that are not in the index: coverage, findings, changes
     2. DRagLint.Explorer.Share     MakeShareable       only for --no-source-links: removes every full path
     3. DRagLint.Explorer.Areas     GroupUnits          Areas, Units[].Area
     4. DRagLint.Explorer.Map       LayOutMap           Maps
@@ -13,7 +14,7 @@ unit DRagLint.Explorer.Types;
     7. DRagLint.Explorer.Page      ExplorerPageHtml    the page (DRagLint.Explorer.Html.ExplorerJson for --json)
 
   Rules for every part:
-    * Same index and same README, same bytes: no clock, no other file, no dictionary order, no database id in the output.
+    * Same index, README and overlay files, same bytes: no clock, no other file, no dictionary order, no database id in the output.
     * A position in an array is the identity inside the model; Units are ordered by lower-case path.
     * Texts are plain text. Only Html, TourHtml and Page write markup, and they escape with HtmlEscape. }
 
@@ -35,6 +36,8 @@ const
   EXPLORER_MAP_BOXES = 40;
   /// <summary>Most steps of the tour.</summary>
   EXPLORER_TOUR_STEPS = 15;
+  /// <summary>A routine with more decision points than this counts as complex.</summary>
+  EXPLORER_MANY_DECISIONS = 10;
 
 type
   /// <summary>The explorer could not read the index.</summary>
@@ -77,6 +80,24 @@ type
     Summary: TExplorerSummary;
   end;
 
+  /// <summary>The numbers the map can be coloured by.</summary>
+  TExplorerMeasures = record
+    /// <summary>Lines of the file, blank lines and comments included.</summary>
+    Lines: Integer;
+    /// <summary>Routines with a body.</summary>
+    Routines: Integer;
+    /// <summary>How many of Routines have more than EXPLORER_MANY_DECISIONS decision points.</summary>
+    Complex: Integer;
+    /// <summary>Lint findings; only with TExplorerModel.HasFindings.</summary>
+    Findings: Integer;
+    /// <summary>Lines the tests ran, of CoverLines; only with TExplorerModel.HasCoverage.</summary>
+    CoveredLines: Integer;
+    /// <summary>Lines the coverage report counts in this unit; 0 = the report does not know the unit.</summary>
+    CoverLines: Integer;
+    /// <summary>Commits that added or changed the file; only with TExplorerModel.ChangesSince.</summary>
+    Changes: Integer;
+  end;
+
   /// <summary>One unit of the project's own code; a program file is one too.</summary>
   TExplorerUnit = record
     /// <summary>Unit name.</summary>
@@ -96,6 +117,29 @@ type
     Users: Integer;
     /// <summary>All classes and interfaces by line, each once (no forward declaration).</summary>
     Classes: TArray<TExplorerClass>;
+    /// <summary>Its numbers.</summary>
+    Measures: TExplorerMeasures;
+  end;
+
+  /// <summary>One routine of the own code: a method, a routine outside classes, a routine inside another one, or the
+  /// initialization or finalization part of a unit.</summary>
+  TExplorerCode = record
+    /// <summary>Its unit: position in Units.</summary>
+    UnitIndex: Integer;
+    /// <summary>Its class: position in Classes of the unit; EXPLORER_NONE outside the classes shown there.</summary>
+    ClassIndex: Integer;
+    /// <summary>Name below the class, else below the unit, without blanks: 'Add', 'TPoint.Offset' for a record, 'Load.Parse' for an
+    /// inner routine.</summary>
+    Name: string;
+    /// <summary>Line of its body, else of its declaration.</summary>
+    Line: Integer;
+    /// <summary>Lines of its body; 0 without a body.</summary>
+    BodyLines: Integer;
+    /// <summary>Decision points; EXPLORER_NONE without a body.</summary>
+    DecisionPoints: Integer;
+    /// <summary>The own routines it calls, as far as the index is certain: positions in TExplorerModel.Code, ascending, each once, never
+    /// itself.</summary>
+    Calls: TArray<Integer>;
   end;
 
   /// <summary>All that links one own unit to another own unit, in one direction.</summary>
@@ -281,6 +325,14 @@ type
     Units: TArray<TExplorerUnit>;
     /// <summary>The links, by FromUnit, then ToUnit; one record for a pair.</summary>
     Links: TArray<TExplorerLink>;
+    /// <summary>The own routines, by UnitIndex, then place in the file.</summary>
+    Code: TArray<TExplorerCode>;
+    /// <summary>A coverage report was imported for this index.</summary>
+    HasCoverage: Boolean;
+    /// <summary>Lint findings were read.</summary>
+    HasFindings: Boolean;
+    /// <summary>The day or revision from which commits were counted; '' when they were not.</summary>
+    ChangesSince: string;
     /// <summary>Extra facts for the tour.</summary>
     Facts: TExplorerFacts;
     /// <summary>The areas, by Id (ordinal); every unit is in exactly one.</summary>

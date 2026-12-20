@@ -148,7 +148,7 @@ const
     ('This file was generated from a type library of the shop.', ''),
     ('Part of the parity wave, see the plan of the shop.', ''),
     ('OPTRLIST -> Firebird roles of the shop.', 'OPTRLIST -> Firebird roles of the shop.'),
-    ('List form for parts (VARCHAR key CODE).', 'List form for parts (VARCHAR key CODE).'));
+    ('List of all parts of a shop (VARCHAR key CODE).', 'List of all parts of a shop (VARCHAR key CODE).'));
 begin
   FFx.CopyFixture('tests\fixtures\explorer', 'src');
   for var I:= 0 to High(CASES) do

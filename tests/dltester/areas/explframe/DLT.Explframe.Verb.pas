@@ -122,8 +122,8 @@ begin
     'Shop.Types') do
     Assert.Contains(Page, '"name":"' + Name + '"', 'data of ' + Name);
   Assert.Contains(Page, 'href="draglint://open?file=', 'source link');
-  Assert.Contains(Page, '"name":"TOrderBook","kind":"class"');
-  Assert.AreEqual(1, TRegEx.Matches(Page, '"name":"TOrderBook"').Count, 'a forward declaration is no second class');
+  Assert.Contains(Page, '["TOrderBook",0,');
+  Assert.AreEqual(1, TRegEx.Matches(Page, '\["TOrderBook"').Count, 'a forward declaration is no second class');
 end;
 
 function UnitAt(const pDoc: TJSONValue; const pName: string): Integer;
