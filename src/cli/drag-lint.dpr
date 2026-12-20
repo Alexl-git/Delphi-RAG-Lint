@@ -265,6 +265,7 @@ uses
   DRagLint.V210.RegexInLoop in '..\lint\v210\DRagLint.V210.RegexInLoop.pas',
   DRagLint.V210.NotImplemented in '..\lint\v210\DRagLint.V210.NotImplemented.pas',
   DRagLint.V210.LastError in '..\lint\v210\DRagLint.V210.LastError.pas',
+  DRagLint.V210.HResult in '..\lint\v210\DRagLint.V210.HResult.pas',
   DRagLint.V165.Sonar2 in '..\lint\v165\DRagLint.V165.Sonar2.pas',
   DRagLint.V166.R4 in '..\lint\v166\DRagLint.V166.R4.pas',
   DRagLint.V165.DivZeroFlow in '..\lint\v165\DRagLint.V165.DivZeroFlow.pas',

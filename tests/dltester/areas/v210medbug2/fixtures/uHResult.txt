@@ -1,0 +1,51 @@
+unit uHResult;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.ActiveX;
+
+function Open(A: Integer): HRESULT;
+function Plain(A: Integer): Integer;
+procedure Run(P: IEnumUnknown);
+procedure Own;
+
+implementation
+
+function Open(A: Integer): HRESULT;
+begin
+  Result := A;
+end;
+
+function Plain(A: Integer): Integer;
+begin
+  Result := A;
+end;
+
+procedure Run(P: IEnumUnknown);
+var
+  Hr, Init: HRESULT;
+  N: Integer;
+begin
+  Hr := Open(1);
+  if Boolean(Hr) then Exit; // FIRE variable cast
+  if BOOL(Open(2)) then Exit; // FIRE call cast
+  if Boolean(Plain(2)) then Exit; // QUIET not an HRESULT
+  if Failed(GetLastError) then Exit; // FIRE Win32 code
+  if Succeeded(Hr) then N := 1; // QUIET right test
+  if CoInitialize(nil) <> S_OK then Exit; // FIRE call compared
+  Init := CoInitializeEx(nil, 0);
+  if Init = S_OK then N := 2; // FIRE variable compared
+  if Hr <> S_OK then Exit; // QUIET other functions are not judged
+  if Failed(CoInitialize(nil)) then Exit; // QUIET right test
+end;
+
+procedure Own;
+var
+  Hr: HRESULT;
+begin
+  Hr := CoInitialize(nil);
+  if (Hr <> S_OK) and (Hr <> S_FALSE) then Exit; // QUIET S_FALSE told apart
+end;
+
+end.
