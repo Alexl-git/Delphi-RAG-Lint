@@ -1,6 +1,6 @@
 # Using drag-lint with your AI agent (CLI + MCP)
 
-> **Under active development.** Windows-only, RAD Studio 13 / Delphi 13 focus.
+> Windows-only, RAD Studio 13 / Delphi 13 focus.
 > Feedback shapes it ? see warnings at the bottom. Suggestions welcome:
 > https://github.com/Alexl-git/Delphi-RAG-Lint/issues
 
@@ -1817,8 +1817,11 @@ either miss rules or fail a build on the wrong threshold:
 
 ## 5. Warnings (please read)
 
-- **Under active development.** Commands, flags and the index format can change between
-  versions (CHANGELOG.md lists each change). Try it on your own code before you rely on it unattended.
+- **Stability.** The command line and the MCP tools are the supported interface, and they only
+  grow: a command, an option or a tool is not removed, and does not change its meaning, without
+  notice in CHANGELOG.md. Commands marked experimental can still change. The index file is an
+  internal format: documented (docs\INDEX-SCHEMA.md), but it may change between versions, so do
+  not read the file directly. A query for the `sql` command may need a change after an update.
 - **Windows only.** Built for RAD Studio 13 / Delphi 13; the grammar targets
   modern Delphi (also parses DFM and Firebird SQL).
 - **Paths are absolute.** The index stores absolute file paths; jump-to-source

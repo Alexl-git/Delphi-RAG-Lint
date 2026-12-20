@@ -1,5 +1,8 @@
 # Index DB Schema (schema 27)
 
+**This is an internal format: documented, but it may change between versions. Do not read the
+file directly; use the command line or the MCP tools.**
+
 Reference for the SQLite file drag-lint builds: `<project folder>\_D-RAG\<base>.sqlite`
 (project DB) and `library-Win32|Win64.sqlite` (platform library). Everything here was
 checked against `drag-lint schema --db <copy>` and `sql` on a copy of a real project DB,

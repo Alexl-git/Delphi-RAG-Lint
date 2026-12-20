@@ -45,7 +45,8 @@ uses
 const
   { digits written as a pattern (\d, \d+, [0-9]+, [0-9.]+, [\d.]+) directly followed by a fixed -alpha }
   RX_REQUIRED = '(\\d\+?|\[(0-9|\\d)\.?\]\+)\)?-alpha';
-  RX_PRODUCT  = '(?i)(early alpha|alpha software|alpha / work|status: alpha|\bis (an )?\**alpha\b)';
+  RX_PRODUCT  = '(?i)(early alpha|alpha software|alpha / work|status: alpha|\bis (an )?\**alpha\b|under active development'
+    + '|breaking changes (until|between)|can (still )?change between (versions|releases)|[?]include_prereleases)';
   { the CHANGELOG is history below its head }
   CHANGELOG_HEAD = 400;
   { fewer files than this = the sweep looked in the wrong folder }

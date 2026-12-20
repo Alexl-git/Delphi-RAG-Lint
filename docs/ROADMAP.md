@@ -152,4 +152,4 @@ Ranked by leverage, what I'd reach for next:
 - **v1.0** — BPL in-IDE package, additional `ISymbolStore` backends, stable
   CLI surface
 
-Everything alpha until v1.0. Breaking changes between minors are expected.
+This list is history. What stays stable today: "Stability" in README.md.

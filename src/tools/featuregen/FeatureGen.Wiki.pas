@@ -843,7 +843,9 @@ begin
   try
     lSb.Append(pM.HomeIntro.TrimRight + CRLF + CRLF);
     lSb.Append('**Current release: v' + pM.Product + '** (extractor ' + pM.Extractor + ', resolver ' + pM.Resolver
-      + ', index schema ' + pM.Schema + '). Under active development: the index format is stable within a schema version, the CLI surface can still change between releases.' + CRLF + CRLF);
+      + ', index schema ' + pM.Schema + '). The command line and the MCP tools are the supported interface, and they only grow:'
+      + ' nothing is removed or changes its meaning without notice in the changelog; commands marked experimental can still change.'
+      + ' The index file is an internal format that may change between versions: do not read it directly.' + CRLF + CRLF);
     lSb.Append('## Start here' + CRLF + CRLF + '| Page | For |' + CRLF + '|---|---|' + CRLF);
     lSb.Append('| **[Features](Features)** | Everything it does, grouped |' + CRLF);
     lSb.Append('| **[Feature Index](Feature-Index)** | Every feature by the surface it is reached from |' + CRLF);
