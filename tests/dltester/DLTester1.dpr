@@ -382,7 +382,8 @@ uses
   DLT.Area.V200sqlfix in 'areas\v200sqlfix\DLT.Area.V200sqlfix.pas',
   DLT.Area.V200upgrade20 in 'areas\v200upgrade20\DLT.Area.V200upgrade20.pas',
   DLT.V200upgrade20.OldIndex in 'areas\v200upgrade20\DLT.V200upgrade20.OldIndex.pas',
-  DLT.Area.V200uiaffinity in 'areas\v200uiaffinity\DLT.Area.V200uiaffinity.pas';
+  DLT.Area.V200uiaffinity in 'areas\v200uiaffinity\DLT.Area.V200uiaffinity.pas',
+  DLT.Area.V171lintspeed in 'areas\v171lintspeed\DLT.Area.V171lintspeed.pas';
 
 const
   EXIT_FAILED = 1;
