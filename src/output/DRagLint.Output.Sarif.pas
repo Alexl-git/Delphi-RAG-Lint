@@ -301,6 +301,7 @@ begin
       end;
       Rels.AddElement(Rel);
     end;
+  for Id in AMeta.Labels.Owasp do Tags.Add('external/owasp/' + LowerCase(Id));
   Props:= TJSONObject.Create;
   Props.AddPair('tags', Tags);
   if Length(AMeta.Labels.Cwe) > 0 then Props.AddPair('security-severity', SecuritySeverity(AMeta.Severity));

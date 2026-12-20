@@ -10,10 +10,14 @@ One file, `rules\compliance.json`, shipped beside the other rule sidecars: an ob
 
 | You want | Command |
 |---|---|
-| the ids of each rule | `drag-lint rules` (suffix `[CWE-476 EXP34-C]`) or `rules --json` (`compliance` object: `cwe`, `cert`, `misra`, `weak`, always present) |
+| the ids of each rule | `drag-lint rules` (suffix `[CWE-476 EXP34-C]`) or `rules --json` (`compliance` object: `cwe`, `cert`, `misra`, `weak`, `owasp`, always present) |
 | only rules under one standard | `drag-lint rules --standard cwe` (or `cert` / `misra`) |
 | the ids on findings (machine) | `lint --json` / `lint-all --json`: a `compliance` object on each labelled finding, absent otherwise |
 | the ids on findings (text) | `lint --labels` / `lint-all --labels` appends ` [CWE-798]` to the message; default text is unchanged |
+
+## OWASP Top 10 2021
+
+The OWASP categories (`A01:2021` .. `A10:2021`) come from `rules\sonar-labels.json` (`owasp` array, derived from the rule's CWE), not from `compliance.json`. They are display only: `rules --json` and `lint --json` carry them as `compliance.owasp`, and each SARIF `driver.rules[i].properties.tags` gains `external/owasp/a02:2021`. They are not a `--standard` or `--profile` value, and `--labels` text and `compliance.json` validation are unchanged. Guard: DLTester category v172owasp (file and `rules --json` agree; a label naming no rule and a security rule without a label are listed).
 
 ## Rules of the file
 

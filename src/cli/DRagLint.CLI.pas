@@ -14369,9 +14369,9 @@ begin
   end;
 end;
 
-/// <summary>JSON form of one rule's compliance labels: `{cwe[],cert[],misra[],weak[]}`.</summary>
+/// <summary>JSON form of one rule's compliance labels: `{cwe[],cert[],misra[],weak[],owasp[]}`.</summary>
 /// <param name="ALabels">The rule's labels.</param>
-/// <param name="AAlways">True = always build the object; False = nil when the rule has no CWE/CERT/MISRA id.</param>
+/// <param name="AAlways">True = always build the object; False = nil when the rule has no CWE/CERT/MISRA/OWASP id.</param>
 /// <returns>A new TJSONObject the caller owns (or nil, see AAlways).</returns>
 function ComplianceToJson(const ALabels: TComplianceLabels; AAlways: Boolean): TJSONObject;
   function Arr(const AIds: TArray<string>): TJSONArray;
@@ -14381,12 +14381,13 @@ function ComplianceToJson(const ALabels: TComplianceLabels; AAlways: Boolean): T
     for S in AIds do Result.Add(S);
   end;
 begin
-  if ALabels.IsEmpty and not AAlways then Exit(nil);
+  if ALabels.IsEmpty and (Length(ALabels.Owasp) = 0) and not AAlways then Exit(nil);
   Result:= TJSONObject.Create;
   Result.AddPair('cwe'  , Arr(ALabels.Cwe  ));
   Result.AddPair('cert' , Arr(ALabels.Cert ));
   Result.AddPair('misra', Arr(ALabels.Misra));
   Result.AddPair('weak' , Arr(ALabels.Weak ));
+  Result.AddPair('owasp', Arr(ALabels.Owasp));
 end;
 
 // 1.52 BK-VERIFY: the rename test seam (DRAGLINT_RENAME_TEST_UNGATED=1, every edit under C:\TEMP / %TEMP% / the
@@ -15308,7 +15309,7 @@ begin
         if F.FixHint <> '' then JObj.AddPair('fix_hint', F.FixHint);
         var CompLb: TComplianceLabels;
         CompTbl.TryGet(F.RuleId, CompLb);
-        if not CompLb.IsEmpty then JObj.AddPair('compliance', ComplianceToJson(CompLb, False));
+        if not CompLb.IsEmpty or (Length(CompLb.Owasp) > 0) then JObj.AddPair('compliance', ComplianceToJson(CompLb, False));
         if Length(F.Path) > 0 then JObj.AddPair('path', TaintPathToJson(F.Path));
         { TAINTDEDUP 1.52: every distinct path into this sink (shortest first) when there is more than one }
         if Length(F.Paths) > 1 then

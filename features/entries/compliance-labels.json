@@ -5,8 +5,8 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.37.0-alpha",
-  "summary": "Rules carry CWE / CERT / MISRA ids; --labels prints them, rules --standard filters by standard, JSON gains a compliance field",
-  "intro": "Read this when you must show which lint rules map to CWE, CERT or MISRA, or restrict a run to one standard. Labelled findings print their ids with --labels, and the cwe, cert, misra and cwe-top25 profiles select the labelled rules.",
+  "summary": "Rules carry CWE / CERT / MISRA ids; --labels prints them, rules --standard filters by standard, JSON gains a compliance field, with the OWASP Top 10 2021 category beside the ids (also a SARIF rule tag)",
+  "intro": "Read this when you must show which lint rules map to CWE, CERT or MISRA, or restrict a run to one standard. Labelled findings print their ids with --labels, and the cwe, cert, misra and cwe-top25 profiles select the labelled rules. The OWASP Top 10 2021 category of each security rule shows as compliance.owasp in rules --json and as an external/owasp tag in SARIF.",
   "wikiPage": "compliance-labels",
   "surfaces": [
     {

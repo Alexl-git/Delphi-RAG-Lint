@@ -39,6 +39,9 @@ type
     Cert : TArray<string>;
     Misra: TArray<string>;
     Weak : TArray<string>;
+    /// <summary>OWASP Top 10 2021 categories (A01:2021 .. A10:2021) from rules\sonar-labels.json.
+    /// Display only: IsEmpty, AllIds and Suffix do not count them, so --labels text is unchanged.</summary>
+    Owasp: TArray<string>;
     /// <returns>True when the rule carries no CWE, CERT or MISRA id.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -88,7 +91,9 @@ type
   TComplianceTable = class
   strict private
     FMap: TDictionary<string, TComplianceLabels>;
+    FOwasp: TDictionary<string, TArray<string>>;
     FMissing: Boolean;
+    procedure LoadOwasp(const ADir: string);
   public
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -159,7 +164,7 @@ type
     class function Shared(const ARulesDir: string; out AError: string): TComplianceTable;
     /// <summary>Looks one rule up.</summary>
     /// <param name="AId">Rule id.</param>
-    /// <param name="ALabels">Receives the labels; empty record when the rule has no entry.</param>
+    /// <param name="ALabels">Receives the labels, plus Owasp from sonar-labels.json; empty record when the rule has no entry.</param>
     /// <returns>True when the rule has an entry (even an empty `{}`).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -329,10 +334,12 @@ constructor TComplianceTable.Create;
 begin
   inherited Create;
   FMap:= TDictionary<string, TComplianceLabels>.Create;
+  FOwasp:= TDictionary<string, TArray<string>>.Create;
 end;
 
 destructor TComplianceTable.Destroy;
 begin
+  FOwasp.Free;
   FMap.Free;
   inherited Destroy;
 end;
@@ -341,6 +348,39 @@ function TComplianceTable.TryGet(const AId: string; out ALabels: TComplianceLabe
 begin
   Result:= FMap.TryGetValue(AId, ALabels);
   if not Result then ALabels:= Default(TComplianceLabels);
+  FOwasp.TryGetValue(AId, ALabels.Owasp);
+end;
+
+procedure TComplianceTable.LoadOwasp(const ADir: string);
+var
+  Path: string;
+  Root: TJSONValue;
+  Pair: TJSONPair;
+  Arr : TJSONValue;
+  Ids : TArray<string>;
+  El  : TJSONValue;
+begin
+  Path:= TPath.Combine(ADir, 'sonar-labels.json');
+  if not TFile.Exists(Path) then Exit;
+  Root:= TJSONObject.ParseJSONValue(TFile.ReadAllText(Path, TEncoding.UTF8));
+  try
+    if Root is not TJSONObject then
+      raise EComplianceError.Create('sonar-labels.json: top level is not an object');
+    for Pair in TJSONObject(Root) do
+    begin
+      if Pair.JsonValue is not TJSONObject then
+        raise EComplianceError.CreateFmt('sonar-labels.json: entry %s is not an object', [Pair.JsonString.Value]);
+      Arr:= TJSONObject(Pair.JsonValue).GetValue('owasp');
+      if Arr = nil then Continue;
+      if Arr is not TJSONArray then
+        raise EComplianceError.CreateFmt('sonar-labels.json: %s.owasp is not an array', [Pair.JsonString.Value]);
+      Ids:= nil;
+      for El in TJSONArray(Arr) do Ids:= Ids + [El.Value];
+      FOwasp.AddOrSetValue(Pair.JsonString.Value, Ids);
+    end;
+  finally
+    Root.Free;
+  end;
 end;
 
 function TComplianceTable.Count: Integer;
@@ -386,6 +426,7 @@ begin
   try
     Dir:= if ARulesDir <> '' then ARulesDir else TPath.Combine(TPath.GetDirectoryName(ParamStr(0)), 'rules');
     Path:= TPath.Combine(Dir, 'compliance.json');
+    Result.LoadOwasp(Dir);
     if not TFile.Exists(Path) then
     begin
       Result.FMissing:= True;
