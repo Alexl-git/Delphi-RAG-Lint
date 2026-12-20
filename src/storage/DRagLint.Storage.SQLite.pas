@@ -258,6 +258,9 @@ type
       FQInsertSymbol         : TFDQuery     ;
       FQInsertTrigram        : TFDQuery     ;
       FQInsertRef            : TFDQuery     ;
+      FRefRows               : Integer      ; { 2.0 FACTSPEED: rows bound to FQInsertRef, not executed yet -- FlushRefs }
+      FNamesFirstNew         : Int64        ; { 2.0 FACTSPEED: lowest symbols.id inserted in the open transaction, 0 = none -- SettleSymbolNames }
+      FNamesGone             : Boolean      ; { temp.dl_names_gone holds names of rows this transaction deleted or renamed }
       FRefSlots              : TArray<Integer>; { 1.68 STORE2: FQInsertRef's params by position, resolved once (ParamSlots) }
       FSymInsSlots           : TArray<Integer>; { 1.68 STORE2: FQInsertSymbol's BindSymbolParams params by position }
       FSymUpdSlots           : TArray<Integer>; { 1.68 STORE2: FQUpdateSymbol's BindSymbolParams params by position }
@@ -2534,7 +2537,8 @@ type
       procedure FinishDeferredTextIndex;
       /// <summary>Starts a bulk load with symbol_trigrams empty and its two secondary
       /// indexes dropped: UpsertSymbol then writes no trigram rows, and
-      /// FinishDeferredTrigrams fills the table once, in key order.</summary>
+      /// FinishDeferredTrigrams fills the table once, in key order. symbol_names is dropped too
+      /// and comes back, filled, at the same point.</summary>
       /// <remarks>
       /// Only when symbol_trigrams holds no row (a new database, or after
       /// ClearAllFiles); otherwise the rows stay live per symbol, as before.
@@ -2557,6 +2561,14 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure BeginDeferredTrigrams;
+      procedure FlushRefs;
+      function MaxSymbolId: Int64;
+      procedure RebuildSymbolNames;
+      procedure SyncSymbolNames;
+      procedure TryExecSql(const ASql: string);
+      procedure NoteGoneSymbolNames(const AWhere: string);
+      procedure SettleSymbolNames;
+      procedure ForgetSymbolNames;
       /// <summary>Settles a deferred symbol_trigrams load: derives every symbol's
       /// trigrams once, inserts them in (trigram, symbol_id) order, recreates the two
       /// secondary indexes and clears the debt, all in one transaction.</summary>
@@ -10059,6 +10071,7 @@ end;
 procedure TSQLiteSymbolStore.TagLastRefIncVariant(const AToken: TFileTxToken; AVariant: Integer);
 begin
   if (AVariant = 0) or not HasIncVariants then Exit;
+  FlushRefs;
   { last_insert_rowid(): the refs row UpsertReference just wrote (a trigger's insert does not
     leak out of it). }
   FConn.ExecSQL('UPDATE refs SET inc_variant = ? WHERE id = last_insert_rowid() AND file_id = ?', [AVariant, AToken.FileId]);
@@ -12150,23 +12163,7 @@ begin
   for I:= Low(SCHEMA_DDL_V169_PP_INC) to High(SCHEMA_DDL_V169_PP_INC) do TryExec(SCHEMA_DDL_V169_PP_INC[I]);
   FHasInactiveIncludes:= -1;
   FHasIncludeRegions  := -1;
-  { 1.71 NAMESTABLE: symbol_names + its three triggers on symbols; an index older than them is filled here, once,
-    in the same transaction (2.2 s on the 2.36 M-symbol library). Additive: a failure leaves no table, and Symbol
-    Search then runs its 1.70 statement. }
-  FConn.StartTransaction;
-  try
-    for I:= Low(SCHEMA_DDL_V171_NAMES) to High(SCHEMA_DDL_V171_NAMES) do FConn.ExecSQL(SCHEMA_DDL_V171_NAMES[I]);
-    if Integer(FConn.ExecSQLScalar('SELECT EXISTS (SELECT 1 FROM symbol_names)')) = 0 then
-      FConn.ExecSQL(SCHEMA_DDL_V171_NAMES_FILL);
-    FConn.Commit;
-  except
-    on E: Exception do
-    begin
-      FConn.Rollback;
-      Writeln(ErrOutput, 'WARNING: symbol_names could not be created (', E.ClassName, ': ', E.Message,
-              '); Symbol Search reads symbols instead, the next writer retries.');
-    end;
-  end;
+  SyncSymbolNames;
   { 1.68 EXT168-STORE (GH24ADDR): call_edges.edge_kind (NULL = a call, 'address'). ADDITIVE;
     it must exist before PrepareStatements, whose FQInsertCallEdge names it. }
   for I:= Low(SCHEMA_DDL_V168_ALTER) to High(SCHEMA_DDL_V168_ALTER) do TryExec(SCHEMA_DDL_V168_ALTER[I]);
@@ -12432,12 +12429,15 @@ begin
       for I:= 0 to Doomed.Count - 1 do
       begin
         DeleteStringLiteralsForFile(Doomed[I]);                     { fire the FTS5 triggers }
+        NoteGoneSymbolNames('file_id = ' + IntToStr(Doomed[I]));
         FConn.ExecSQL('DELETE FROM files WHERE id = ?', [Doomed[I]]); { cascades the rest }
       end;
       for I:= 0 to Rename.Count - 1 do
         FConn.ExecSQL('UPDATE files SET path = ? WHERE id = ?', [Rows[Rename[I]].Canon, Rows[Rename[I]].Id]);
+      SettleSymbolNames;
       FConn.Commit;
     except
+      ForgetSymbolNames;
       FConn.Rollback;
       raise;
     end;
@@ -13511,6 +13511,93 @@ const
   TRIGRAM_FILL_PENDING_KEY = 'trigram_fill_pending';
   TRIGRAM_FILL_CHUNK       = 4000; { rows per array-DML insert into the staging table }
 
+function TSQLiteSymbolStore.MaxSymbolId: Int64;
+begin
+  Result:= FConn.ExecSQLScalar('SELECT COALESCE(MAX(id), 0) FROM symbols');
+end;
+
+{ Inside the caller's transaction: symbol_names = the distinct names of symbols, whatever it held. }
+procedure TSQLiteSymbolStore.RebuildSymbolNames;
+begin
+  FConn.ExecSQL(SCHEMA_DDL_V171_NAMES);
+  FConn.ExecSQL('DELETE FROM symbol_names');
+  FConn.ExecSQL(SCHEMA_DDL_V171_NAMES_FILL);
+  FConn.ExecSQL('INSERT OR REPLACE INTO schema_meta(key, value) VALUES (?, ?)', [SYMBOL_NAMES_UPTO_KEY, IntToStr(MaxSymbolId)]);
+end;
+
+{ 1.71 NAMESTABLE / 2.0 FACTSPEED, from Migrate: fills symbol_names in one transaction (2.2 s on the 2.36 M-symbol
+  library) when it is absent (an older index, or a fresh walk that died before its fill) or when MAX(symbols.id) is not
+  the one it was last settled at. The triggers of the unreleased 2.0 builds go. Additive: a failure leaves no table,
+  and Symbol Search then runs its 1.70 statement. }
+procedure TSQLiteSymbolStore.SyncSymbolNames;
+begin
+  try
+    for var Trg: string in ['symbol_names_ai', 'symbol_names_ad', 'symbol_names_au'] do FConn.ExecSQL('DROP TRIGGER IF EXISTS ' + Trg);
+    if TableExists('symbol_names') and (GetMetaValue(SYMBOL_NAMES_UPTO_KEY) = IntToStr(MaxSymbolId)) then Exit;
+    FConn.StartTransaction;
+    try
+      RebuildSymbolNames;
+      FConn.Commit;
+    except
+      FConn.Rollback;
+      raise;
+    end;
+  except
+    on E: Exception do
+    begin
+      Writeln(ErrOutput, 'WARNING: symbol_names could not be brought up to date (', E.ClassName, ': ', E.Message,
+              '); Symbol Search reads symbols instead, the next writer retries.');
+      TryExecSql('DROP TABLE IF EXISTS symbol_names');
+    end;
+  end;
+end;
+
+{ Best effort: an error is reported, not raised. }
+procedure TSQLiteSymbolStore.TryExecSql(const ASql: string);
+begin
+  try
+    FConn.ExecSQL(ASql);
+  except
+    on E: Exception do Writeln(ErrOutput, 'WARNING: ', ASql, ' failed (', E.ClassName, ': ', E.Message, ')');
+  end;
+end;
+
+{ Call BEFORE symbols rows go (a delete, or a files delete that cascades), inside the same transaction: keeps their
+  names for SettleSymbolNames. AWhere is a condition on symbols. }
+procedure TSQLiteSymbolStore.NoteGoneSymbolNames(const AWhere: string);
+begin
+  FConn.ExecSQL('CREATE TEMP TABLE IF NOT EXISTS dl_names_gone (name TEXT NOT NULL PRIMARY KEY) WITHOUT ROWID');
+  if FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_names_gone(name) SELECT name FROM symbols WHERE ' + AWhere) > 0 then FNamesGone:= True;
+end;
+
+{ 2.0 FACTSPEED: brings symbol_names in line with what the open transaction did to symbols: one statement adds the
+  names of the rows inserted since it began (their ids are the highest ones), one removes the noted names no symbol
+  carries any more. Same transaction = a kill leaves both or neither. Without the table (a fresh walk, see
+  BeginDeferredTrigrams) there is nothing to settle; it is asked per call because another writer's Migrate may bring
+  the table back in the middle of that walk, complete up to then. }
+procedure TSQLiteSymbolStore.SettleSymbolNames;
+begin
+  if (FNamesFirstNew = 0) and not FNamesGone then Exit;
+  if TableExists('symbol_names') then
+  begin
+    if FNamesFirstNew > 0 then
+      FConn.ExecSQL('INSERT OR IGNORE INTO symbol_names(name) SELECT name FROM symbols WHERE id >= ?', [FNamesFirstNew]);
+    if FNamesGone then
+      FConn.ExecSQL('DELETE FROM symbol_names WHERE name IN (SELECT name FROM temp.dl_names_gone) ' +
+                    'AND NOT EXISTS (SELECT 1 FROM symbols s WHERE s.name = symbol_names.name)');
+    FConn.ExecSQL('INSERT OR REPLACE INTO schema_meta(key, value) VALUES (?, ?)', [SYMBOL_NAMES_UPTO_KEY, IntToStr(MaxSymbolId)]);
+  end;
+  if FNamesGone then FConn.ExecSQL('DELETE FROM temp.dl_names_gone');
+  ForgetSymbolNames;
+end;
+
+{ Nothing is owed: settled, or rolled back (temp.dl_names_gone went back with the transaction). }
+procedure TSQLiteSymbolStore.ForgetSymbolNames;
+begin
+  FNamesFirstNew:= 0;
+  FNamesGone    := False;
+end;
+
 procedure TSQLiteSymbolStore.BeginDeferredTrigrams;
 begin
   if FTriDeferred or FReadOnly then Exit;
@@ -13520,6 +13607,9 @@ begin
     FConn.ExecSQL('INSERT OR REPLACE INTO schema_meta(key, value) VALUES (?, ''1'')', [TRIGRAM_FILL_PENDING_KEY]);
     FConn.ExecSQL('DROP INDEX IF EXISTS idx_symbol_trigrams_trigram');
     FConn.ExecSQL('DROP INDEX IF EXISTS idx_symbol_trigrams_symbol');
+    { 2.0 FACTSPEED: symbol_names goes with them and comes back, filled in bulk, with the trigram fill (or by the next
+      Migrate). The table itself goes: a reader gets "no such table" and scans symbols, never a short answer. }
+    FConn.ExecSQL('DROP TABLE IF EXISTS symbol_names');
     FConn.Commit;
   except  // dl:ok bare-except@db75, try-except-swallowed@db75 -- REVIEWED 2026-11-19 (IDXPERF P3): a failed DROP keeps the live per-symbol rows: the load stays correct, only not deferred
     FConn.Rollback;
@@ -13599,6 +13689,7 @@ begin
       FConn.ExecSQL('DROP TABLE temp.dl_tri_stage');
       FConn.ExecSQL('CREATE INDEX IF NOT EXISTS idx_symbol_trigrams_trigram ON symbol_trigrams(trigram)');
       FConn.ExecSQL('CREATE INDEX IF NOT EXISTS idx_symbol_trigrams_symbol ON symbol_trigrams(symbol_id)');
+      if not TableExists('symbol_names') then RebuildSymbolNames;
       FConn.ExecSQL('DELETE FROM schema_meta WHERE key = ?', [TRIGRAM_FILL_PENDING_KEY]);
       FConn.Commit;
     except
@@ -14484,6 +14575,7 @@ begin
     FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_symid_typed(r) SELECT ref_id FROM ref_types WHERE type_symbol_id IN (SELECT id FROM temp.dl_symid_ids)');
     FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_symid_typed(r) SELECT ref_id FROM ref_element_types WHERE type_symbol_id IN (SELECT id FROM temp.dl_symid_ids)');
     FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_symid_typed(r) SELECT ref_id FROM ref_subscript_types WHERE type_symbol_id IN (SELECT id FROM temp.dl_symid_ids)');
+    NoteGoneSymbolNames('id IN (SELECT id FROM temp.dl_symid_ids)');
     FConn.ExecSQL('DELETE FROM symbols WHERE id IN (SELECT id FROM temp.dl_symid_ids)');
   end;
 end;
@@ -15000,6 +15092,8 @@ begin
   { V-C: the corpus size BEFORE this run's first write -- read ahead of the
     upsert, which would otherwise count the run's first new file as old. }
   if FScopeCorpusBefore < 0 then FScopeCorpusBefore:= CountFiles;
+  FRefRows:= 0;
+  ForgetSymbolNames;
   FConn.StartTransaction;
   try
     { UPDATE existing row in-place (no DELETE -- no cascade -- no FTS5 trigger).
@@ -15066,6 +15160,7 @@ begin
     FQDeleteFileDiBindings.ExecSQL;
     if FClaims = nil then
     begin
+      NoteGoneSymbolNames('file_id = ' + IntToStr(Result.FileId));
       FQDeleteFileSymbols.ParamByName('fid').AsLargeInt:= Result.FileId;
       FQDeleteFileSymbols.ExecSQL;
     end
@@ -15167,6 +15262,13 @@ begin
         BindSymbolParams(FQUpdateSymbol, FSymUpdSlots, ASymbol);
         FQUpdateSymbol.ParamByName('fid').AsLargeInt:= AToken.FileId;
         FQUpdateSymbol.ParamByName('id' ).AsLargeInt:= OldId;
+        { a kept row can only change its name's case (the identity key is lowercased): the new spelling goes in here,
+          the old one leaves in SettleSymbolNames when no other row carries it }
+        if Claims.FOldName.TryGetValue(OldId, OldName) and (OldName <> ASymbol.Name) then
+        begin
+          NoteGoneSymbolNames('id = ' + IntToStr(OldId));
+          if TableExists('symbol_names') then FConn.ExecSQL('INSERT OR IGNORE INTO symbol_names(name) VALUES (?)', [ASymbol.Name]);
+        end;
         FQUpdateSymbol.ExecSQL;
         if FQUpdateSymbol.RowsAffected > 0 then Inc(FEmitSymWritten) else Inc(FEmitSymSame);
       end;
@@ -15193,6 +15295,7 @@ begin
   BindSymbolParams(FQInsertSymbol, FSymInsSlots, ASymbol);
   FQInsertSymbol.ExecSQL;
   Result:= FConn.GetLastAutoGenValue('');
+  if (FNamesFirstNew = 0) or (Result < FNamesFirstNew) then FNamesFirstNew:= Result;
   if Claims <> nil then
   begin
     Claims.NoteEmitted(Result, Key, ASymbol);
@@ -15214,6 +15317,22 @@ begin
   end;
 end; // function
 
+const
+  REF_PUT_CHUNK = 512; { rows per array-DML execution of FQInsertRef, as DF_PUT_CHUNK }
+
+{ 2.0 FACTSPEED: executes the bound refs rows, in the order they were given (so their ids are those of one
+  ExecSQL per row). Called when the arrays are full, before anything that reads the file's refs inside
+  its transaction (TagLastRefIncVariant), and by CommitFileTx; AbandonFileTx and OpenFileTx drop them. }
+procedure TSQLiteSymbolStore.FlushRefs;
+var
+  N: Integer;
+begin
+  if FRefRows = 0 then Exit;
+  N       := FRefRows;
+  FRefRows:= 0; { before Execute: a failing batch must not be tried again by the next file }
+  FQInsertRef.Execute(N);
+end;
+
 procedure TSQLiteSymbolStore.UpsertReference(const AToken: TFileTxToken; const ARef: TReference);
 const
   { FRefSlots order -- the names passed to ParamSlots below }
@@ -15228,39 +15347,51 @@ const
   RP_ESID = 8;
   RP_RCV  = 9;
   RP_AM   = 10;
+  REF_TYPES: array[RP_SID..RP_AM] of TFieldType = (ftLargeint, ftLargeint, ftWideString, ftWideString, ftInteger,
+    ftInteger, ftInteger, ftInteger, ftLargeint, ftWideString, ftWideString);
 var
   P: TFDParams;
   S: TArray<Integer>;
+  K: Integer;
+
+  procedure OptId(ASlot: Integer; AValue: Int64);
+  begin
+    if AValue > 0 then P[S[ASlot]].AsLargeInts[K]:= AValue else P[S[ASlot]].Clear(K);
+  end;
+
+  procedure OptText(ASlot: Integer; const AValue: string);
+  begin
+    if AValue <> '' then P[S[ASlot]].AsWideStrings[K]:= AValue else P[S[ASlot]].Clear(K);
+  end;
+
 begin
   if FClaims <> nil then FinishSymbolClaims; { 1.53.0 GH18: the symbol phase is over }
-  if FRefSlots = nil then
-    FRefSlots:= ParamSlots(FQInsertRef, ['sid', 'fid', 'kind', 'name', 'sl', 'sc', 'el', 'ec', 'esid', 'rcv', 'am']);
   P:= FQInsertRef.Params;
+  if FRefSlots = nil then
+  begin
+    FRefSlots:= ParamSlots(FQInsertRef, ['sid', 'fid', 'kind', 'name', 'sl', 'sc', 'el', 'ec', 'esid', 'rcv', 'am']);
+    for var T: Integer:= RP_SID to RP_AM do P[FRefSlots[T]].DataType:= REF_TYPES[T];
+    P.ArraySize:= REF_PUT_CHUNK;
+  end;
   S:= FRefSlots;
-  P[S[RP_SID]].DataType:= ftLargeint;
-  if ARef.SymbolId > 0 then P[S[RP_SID]].AsLargeInt:= ARef.SymbolId
-  else P[S[RP_SID]].Clear;
-  P[S[RP_FID ]].AsLargeInt  := AToken.FileId;
-  P[S[RP_KIND]].AsWideString:= ARef.Kind;
-  P[S[RP_NAME]].AsWideString:= ARef.NameText;
-  P[S[RP_SL  ]].AsInteger   := ARef.StartLine;
-  P[S[RP_SC  ]].AsInteger   := ARef.StartCol;
-  P[S[RP_EL  ]].AsInteger   := ARef.EndLine;
-  P[S[RP_EC  ]].AsInteger   := ARef.EndCol;
+  K:= FRefRows;
+  OptId(RP_SID, ARef.SymbolId);
+  P[S[RP_FID ]].AsLargeInts[K]  := AToken.FileId;
+  P[S[RP_KIND]].AsWideStrings[K]:= ARef.Kind;
+  P[S[RP_NAME]].AsWideStrings[K]:= ARef.NameText;
+  P[S[RP_SL  ]].AsIntegers[K]   := ARef.StartLine;
+  P[S[RP_SC  ]].AsIntegers[K]   := ARef.StartCol;
+  P[S[RP_EL  ]].AsIntegers[K]   := ARef.EndLine;
+  P[S[RP_EC  ]].AsIntegers[K]   := ARef.EndCol;
   { v13 (v0.82): enclosing routine id; NULL when the ref is in no routine body. }
-  P[S[RP_ESID]].DataType:= ftLargeint;
-  if ARef.EnclosingSymbolId > 0 then P[S[RP_ESID]].AsLargeInt:= ARef.EnclosingSymbolId
-  else P[S[RP_ESID]].Clear;
+  OptId(RP_ESID, ARef.EnclosingSymbolId);
   { N-05: a receiver the PARSER knows (the member of `Self.X`). Empty stays
     NULL -- the call stream fills its own refs later, unchanged. }
-  P[S[RP_RCV]].DataType:= ftString;
-  if ARef.ReceiverText <> '' then P[S[RP_RCV]].AsWideString:= ARef.ReceiverText
-  else P[S[RP_RCV]].Clear;
+  OptText(RP_RCV, ARef.ReceiverText);
   { 1.63 X6-1: the parser's read / write mode of a member access (REF_ACCESS_*); '' stays NULL. }
-  P[S[RP_AM]].DataType:= ftWideString;
-  if ARef.AccessMode <> '' then P[S[RP_AM]].AsWideString:= ARef.AccessMode
-  else P[S[RP_AM]].Clear;
-  FQInsertRef.ExecSQL;
+  OptText(RP_AM, ARef.AccessMode);
+  Inc(FRefRows);
+  if FRefRows = REF_PUT_CHUNK then FlushRefs;
 end;
 
 procedure TSQLiteSymbolStore.UpsertCallEdge(const AToken: TFileTxToken; const AEdge: TCallEdge);
@@ -17313,7 +17444,17 @@ begin
     Q.Free;
   end;
 
-  FConn.ExecSQL('DELETE FROM symbols WHERE kind IN (''local_var'',''param'')');
+  FConn.StartTransaction;
+  try
+    NoteGoneSymbolNames('kind IN (''local_var'',''param'')');
+    FConn.ExecSQL('DELETE FROM symbols WHERE kind IN (''local_var'',''param'')');
+    SettleSymbolNames;
+    FConn.Commit;
+  except
+    ForgetSymbolNames;
+    FConn.Rollback;
+    raise;
+  end;
 
   { VACUUM cannot run inside a transaction. AutoCommit already committed the
     DELETE above, but be defensive: if some straggler tx is open, commit it. }
@@ -18078,10 +18219,13 @@ begin
     for var LItem in AIds do
     begin
       DeleteStringLiteralsForFile(LItem);                       { fire the FTS5 triggers }  // dl:ok query-in-loop@fb4b -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: one FTS5 literal-row clean-up per evicted file inside the single open transaction; the batch is the files being evicted and the FTS triggers need the rows still present per file
+      NoteGoneSymbolNames('file_id = ' + IntToStr(LItem));
       FConn.ExecSQL('DELETE FROM files WHERE id = ?', [LItem]); { cascades the rest      }  // dl:ok query-in-loop@5cc0 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: one DELETE per evicted file inside the single open transaction, after its FTS clean-up on the line above; the cascade needs the FTS rows gone first, so the pair stays per file
     end;
+    SettleSymbolNames;
     FConn.Commit;
   except
+    ForgetSymbolNames;
     FConn.Rollback;
     raise;
   end;
@@ -18283,6 +18427,7 @@ begin
   try
     FConn.ExecSQL('DELETE FROM string_literals'); { FTS5 sync triggers fire unless deferred above }  // dl:ok sql-update-delete-without-where@4ebf -- REVIEWED 2026-11-19 SLZ-MARK: intentional full clear of a derived table inside the rebuild transaction
     FConn.ExecSQL('DELETE FROM files');           { cascades everything else    }  // dl:ok sql-update-delete-without-where@f038 -- REVIEWED 2026-11-19 SLZ-MARK: intentional full clear of a derived table inside the rebuild transaction
+    if TableExists('symbol_names') then RebuildSymbolNames; { of no symbol: emptied }
     SetMetaValue(REBUILD_IN_PROGRESS_META_KEY, '1'); { same commit as the clear }
     FConn.Commit;
   except
@@ -18914,7 +19059,9 @@ end;
 
 function TSQLiteSymbolStore.AbandonFileTx: Integer;
 begin
-  Result:= 0;
+  Result  := 0;
+  FRefRows:= 0;
+  ForgetSymbolNames;
   FreeAndNil(FClaims); { 1.53.0 GH18: the rollback restores the old rows; the claims go }
   if NativeInTransaction then
   begin
@@ -18942,6 +19089,7 @@ begin
     raise EDatabaseError.Create('SQLite ended the transaction before this file was committed ' +
                                 '(an earlier statement failed and SQLite rolled back on its own); ' +
                                 'the file is not stored');
+  FlushRefs;
   { 1.53.0 GH18: end the symbol phase if no later write did, then the scope names. }
   if FClaims <> nil then
   begin
@@ -18949,6 +19097,7 @@ begin
     CommitSymbolClaimScope;
     FreeAndNil(FClaims);
   end;
+  SettleSymbolNames;
   { PER-FILE RESUME: stamp BEFORE the Commit, so the stamp and the rows it
     describes land in ONE transaction. This ordering is the whole safety
     property -- see the column's comment in Migrate. A kill between the UPDATE

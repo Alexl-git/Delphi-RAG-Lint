@@ -939,28 +939,23 @@ const
     '  PRIMARY KEY (file_id, entry)) WITHOUT ROWID',
     'CREATE INDEX IF NOT EXISTS idx_pp_inc_hosts_variant ON pp_inc_hosts(variant_id)');
 
-  /// <summary>1.71 NAMESTABLE: symbol_names, one row per distinct symbols.name (binary), and the three triggers on
-  /// symbols that keep it exact. Symbol Search (DragLint.Plugin.SymbolRow.BuildSymbolSql) scans it instead of symbols
-  /// for its slow tiers: 0.74 M names against 2.36 M symbols in the Win64 library.</summary>
-  /// <remarks>Derived data, kept by SQLite itself: every writer path (UpsertSymbol, the per-file delete, cascades
-  /// from files, the seed copy, an older engine writing a migrated index) passes through the triggers. A name leaves
-  /// when its last symbol does. ADDITIVE: Migrate creates it and fills it once from symbols
-  /// (SCHEMA_DDL_V171_NAMES_FILL) in one transaction; a reader without it takes the 1.70 statement
-  /// (SymbolSqlNeedsFallback). Not in a seed (CondSeed SKIP_TABLES): the copied symbols rows fill it.</remarks>
-  SCHEMA_DDL_V171_NAMES: array[0..3] of string = (
-    'CREATE TABLE IF NOT EXISTS symbol_names (name TEXT NOT NULL PRIMARY KEY) WITHOUT ROWID',
-    'CREATE TRIGGER IF NOT EXISTS symbol_names_ai AFTER INSERT ON symbols BEGIN' +
-    '  INSERT OR IGNORE INTO symbol_names(name) VALUES (new.name); END',
-    'CREATE TRIGGER IF NOT EXISTS symbol_names_ad AFTER DELETE ON symbols BEGIN' +
-    '  DELETE FROM symbol_names WHERE name = old.name AND NOT EXISTS (SELECT 1 FROM symbols WHERE name = old.name); END',
-    'CREATE TRIGGER IF NOT EXISTS symbol_names_au AFTER UPDATE OF name ON symbols WHEN new.name IS NOT old.name BEGIN' +
-    '  INSERT OR IGNORE INTO symbol_names(name) VALUES (new.name);' +
-    '  DELETE FROM symbol_names WHERE name = old.name AND NOT EXISTS (SELECT 1 FROM symbols WHERE name = old.name); END');
+  /// <summary>1.71 NAMESTABLE: symbol_names, one row per distinct symbols.name (binary). Symbol Search
+  /// (DragLint.Plugin.SymbolRow.BuildSymbolSql) scans it instead of symbols for its slow tiers: 0.74 M names against
+  /// 2.36 M symbols in the Win64 library.</summary>
+  /// <remarks>Derived data. NO TRIGGER keeps it (2.0 FACTSPEED): a trigger gives every symbols row its own statement
+  /// savepoint, whose release walks the file's in-memory sub-journal -- 500 us instead of 2 us per insert on a big
+  /// index. The store settles it in sets inside the transaction that changes symbols
+  /// (TSQLiteSymbolStore.SettleSymbolNames), so table and symbols are committed together. A fresh build runs WITHOUT the
+  /// table and fills it at the end: an absent table, never a short one, is what a reader meets, and it then takes the
+  /// 1.70 statement (SymbolSqlNeedsFallback). Not in a seed (CondSeed SKIP_TABLES).</remarks>
+  SCHEMA_DDL_V171_NAMES = 'CREATE TABLE IF NOT EXISTS symbol_names (name TEXT NOT NULL PRIMARY KEY) WITHOUT ROWID';
 
-  /// <summary>1.71 NAMESTABLE: fills an empty symbol_names from symbols (an index older than the table).</summary>
-  /// <remarks>Run by Migrate in the transaction that creates the table, only while the table is empty.</remarks>
+  /// <summary>schema_meta key: the highest symbols.id when symbol_names was last settled. Another value than
+  /// MAX(id) tells Migrate that an engine which does not know the table wrote symbols.</summary>
+  SYMBOL_NAMES_UPTO_KEY = 'symbol_names_upto';
+
+  /// <summary>1.71 NAMESTABLE: fills symbol_names from symbols.</summary>
   SCHEMA_DDL_V171_NAMES_FILL = 'INSERT OR IGNORE INTO symbol_names(name) SELECT DISTINCT name FROM symbols';
-
   /// <summary>1.69 EXT169-STORE2 (contract row CLASSREF-LIB): the classref_args columns. class_qname /
   /// param_qname name the class passed and the callee's `class of` parameter, so one that lives in a
   /// LIBRARY store (no symbols row here) is stored by name with a NULL id; every row

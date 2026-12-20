@@ -1,7 +1,7 @@
 unit DLT.V170bnamestable.Names;
 
-/// <summary>1.71 NAMESTABLE: symbol_names holds every distinct symbols.name exactly (three triggers on symbols keep
-/// it, Migrate creates and fills it on an older index), and the Symbol Search SQL scans it instead of symbols for
+/// <summary>1.71 NAMESTABLE: symbol_names holds every distinct symbols.name exactly (the store settles it
+/// in the transaction that changes symbols, Migrate creates and fills it on an older index), and the Symbol Search SQL scans it instead of symbols for
 /// the slow tiers -- with the rows of the single-scan reference (DLT.V170blibspeed2.SymbolSql) unchanged.</summary>
 /// <remarks>No PowerShell runner: Delphi-only. The row-equality cases of BuildSymbolSql live in
 /// DLT.V170blibspeed2.SymbolSql (Q1 / Q2 now run the names path); this unit pins the table itself, the fallback
@@ -59,8 +59,7 @@ uses
   DLT.T4fS10.Common;
 
 const
-  DropNames = 'DROP TRIGGER IF EXISTS symbol_names_ai; DROP TRIGGER IF EXISTS symbol_names_ad; ' +
-    'DROP TRIGGER IF EXISTS symbol_names_au; DROP TABLE IF EXISTS symbol_names';
+  DropNames = 'DROP TABLE IF EXISTS symbol_names';
   DistinctNames = 'SELECT DISTINCT name FROM symbols ORDER BY name';
   TableNames    = 'SELECT name FROM symbol_names ORDER BY name';
   ManyRoutines  = 30;
@@ -210,8 +209,8 @@ begin
   Assert.AreEqual(0, TT4.Exec(Old, DropNames));
   Assert.AreEqual('0', Rows(Old, 'SELECT count(*) FROM sqlite_master WHERE name LIKE ''symbol_names%'''), 'the copy is "older"');
   IndexInto(FRoot, Old);
-  Assert.AreEqual('4', Rows(Old, 'SELECT count(*) FROM sqlite_master WHERE name LIKE ''symbol_names%'''),
-    'the table and its three triggers');
+  Assert.AreEqual('1', Rows(Old, 'SELECT count(*) FROM sqlite_master WHERE name LIKE ''symbol_names%'''),
+    'the table, and no trigger');
   AssertNamesExact(Old, 'migrated index');
 end;
 
