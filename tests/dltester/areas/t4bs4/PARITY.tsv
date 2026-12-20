@@ -201,9 +201,3 @@ autotest__run_v152_BK-RULEFP	positive control fires in Rows6Bad	TDLT4bs4BkRulefp
 autotest__run_v152_BK-RULEFP	positive control fires in Rows8Bad	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
 autotest__run_v152_BK-RULEFP	default ON: the rule runs without a config (got 7, narrowed 7)	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
 autotest__run_v152_BK-RULEFP	rules --json: default_enabled true	TDLT4bs4BkRulefpTest.T1BkRulefpCheck	exe	check-for-check
-autotest__run_v152_BK-CLISMALL	<*> says Binary DFM	TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck	exe	check-for-check
-autotest__run_v152_BK-CLISMALL	<*> has no 'parser failed to recognize'	TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck	exe	check-for-check
-autotest__run_v151_RTL-COLL_random-without-randomize	unseeded: exactly one finding	TDLT4bs4RtlCollRandomWithoutRandomizeTest.T1RtlCollRandomWithoutRandomizeCheck	exe	check-for-check
-autotest__run_v151_RTL-COLL_random-without-randomize	unseeded: at uDice.pas:11	TDLT4bs4RtlCollRandomWithoutRandomizeTest.T1RtlCollRandomWithoutRandomizeCheck	exe	check-for-check
-autotest__run_v151_RTL-COLL_random-without-randomize	seeded (Randomize in another unit): silent	TDLT4bs4RtlCollRandomWithoutRandomizeTest.T1RtlCollRandomWithoutRandomizeCheck	exe	check-for-check
-autotest__run_v151_RTL-COLL_random-without-randomize	positive control: disabled rule reports nothing	TDLT4bs4RtlCollRandomWithoutRandomizeTest.T1RtlCollRandomWithoutRandomizeCheck	exe	check-for-check

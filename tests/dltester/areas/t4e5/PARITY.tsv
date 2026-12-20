@@ -224,16 +224,3 @@ autotest__run_v1521_smalls	3b documented limit: a phrase spanning two literals d
 autotest__run_v1521_smalls	3c --help states the one-literal limit	TDLT4e5V1521SmallsTest.T1V1521SmallsCheck	exe	check-for-check
 autotest__run_v1521_smalls	4a uses-fix ran	TDLT4e5V1521SmallsTest.T1V1521SmallsCheck	exe	check-for-check
 autotest__run_v1521_smalls	4b no draglint_usesfix* dir left in TEMP	TDLT4e5V1521SmallsTest.T1V1521SmallsCheck	exe	check-for-check
-autotest__run_ifdef_undefined_symbol	POSITIVE: {$IFDEF EUREKALGO} fires on line 11	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
-autotest__run_ifdef_undefined_symbol	POSITIVE: the typo message suggests EUREKALOG (edit distance 2)	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
-autotest__run_ifdef_undefined_symbol	POSITIVE: {$IF defined(NOPE)} fires on line 13	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
-autotest__run_ifdef_undefined_symbol	POSITIVE: not Defined(TYPOO) fires (mixed-case defined)	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
-autotest__run_ifdef_undefined_symbol	POSITIVE: {$ELSEIF defined(ELSEIFTYPO)} fires on line 33	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
-autotest__run_ifdef_undefined_symbol	NEGATIVE: exactly 4 findings -- every legitimate definition is silent	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
-autotest__run_ifdef_undefined_symbol	NEGATIVE: <*> is not reported	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
-autotest__run_ifdef_undefined_symbol	CONTROL: without ifdef_allow, THIRDPARTY_VER7 fires	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
-autotest__run_ifdef_undefined_symbol	CONTROL: without DEBUG in the .dproj, DEBUG fires (it is not compiler-predefined)	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
-autotest__run_ifdef_undefined_symbol	CONTROL: exactly 6 findings (the 4 typos + those two)	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
-autotest__run_ifdef_undefined_symbol	NO PROJECT: 0 findings (EUREKALGO would fire if the gate were missing)	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
-autotest__run_ifdef_undefined_symbol	lint-all: exactly 4 findings, all in U.pas	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check
-autotest__run_ifdef_undefined_symbol	NEGATIVE: {$IFDEF EUREKALOG} in the .dpr (Base_Win32/Base_Win64 only) is silent	TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck	exe	check-for-check

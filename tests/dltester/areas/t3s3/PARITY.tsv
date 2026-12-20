@@ -155,23 +155,3 @@ autotest__run_v164_NOUI	a library .dpr is silent (programs only)	TDLT3s3NouiTest
 autotest__run_v164_NOUI	read-only control: the rule still fires on the copy	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
 autotest__run_v164_NOUI	lint-all leaves the DB byte-identical (MD5)	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
 autotest__run_v164_NOUI	lint-all leaves the DB mtime unchanged	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
-autotest__run_v164_D2_di_ast	<*> has firing controls	TDLT3s3D2DiAstTest.T1D2DiAstCheck	exe	check-for-check
-autotest__run_v164_D2_di_ast	fires <*>	TDLT3s3D2DiAstTest.T1D2DiAstCheck	exe	check-for-check
-autotest__run_v164_D2_di_ast	<*> is silent elsewhere (controls included)	TDLT3s3D2DiAstTest.T1D2DiAstCheck	exe	check-for-check
-autotest__run_v164_D2_di_ast	di-service-locator is silent without --rule / --enable (the plain run did report other rules)	TDLT3s3D2DiAstTest.T1D2DiAstCheck	exe	check-for-check
-autotest__run_v164_D2_di_ast	<*> reports its FIRE lines in a plain lint-all (ON by default)	TDLT3s3D2DiAstTest.T1D2DiAstCheck	exe	check-for-check
-autotest__run_v164_D2_di_ast	--enable di-service-locator reports exactly its FIRE lines	TDLT3s3D2DiAstTest.T1D2DiAstCheck	exe	check-for-check
-autotest__run_v164_D2_di_ast	rules lists <*> in dependency-injection, <*>, default enabled = <*>	TDLT3s3D2DiAstTest.T1D2DiAstCheck	exe	check-for-check
-autotest__run_v164_NOUI	rules --json lists <*>	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
-autotest__run_v164_NOUI	<*> is project-wide, warning, ON	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
-autotest__run_v164_NOUI	fixture has three FIRE lines	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
-autotest__run_v164_NOUI	fires <*>	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
-autotest__run_v164_NOUI	silent on every CONTROL form	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
-autotest__run_v164_NOUI	ON by default: a plain lint-all reports the same lines	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
-autotest__run_v164_NOUI	--disable silences it	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
-autotest__run_v164_NOUI	without popupForms frmPopupN fires (the exclusion keeps it quiet)	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
-autotest__run_v164_NOUI	without popupForms the other results are unchanged	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
-autotest__run_v164_NOUI	a library .dpr is silent (programs only)	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
-autotest__run_v164_NOUI	read-only control: the rule still fires on the copy	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
-autotest__run_v164_NOUI	lint-all leaves the DB byte-identical (MD5)	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
-autotest__run_v164_NOUI	lint-all leaves the DB mtime unchanged	TDLT3s3NouiTest.T1NouiCheck	exe	check-for-check
