@@ -3211,7 +3211,7 @@ type
   private
     FLabel : string;
     FIndent: string;
-    FT0    : TDateTime;
+    FWatch : TStopwatch;
     FStop  : TEvent;
     FLastN : Int64;
     FLastAt: UInt64;
@@ -3291,7 +3291,7 @@ begin
   FreeOnTerminate:= False;
   FIndent:= AIndent;
   FLabel := ALabel;
-  FT0    := Now;
+  FWatch := TStopwatch.StartNew;
   FStop  := TEvent.Create(nil, True, False, '');
 end;
 
@@ -3408,7 +3408,7 @@ begin
         RaiseOnce:= False;
         raise EInvalidOpException.Create('test seam ' + STAGE_BEAT_RAISE_ENV);
       end;
-      Elapsed:= (Now - FT0) * SecsPerDay;
+      Elapsed:= FWatch.Elapsed.TotalSeconds;
       { %.2d, NOT %02d. Delphi's Format reads the 0 as part of the WIDTH and pads
         with spaces, so %02d yields '0m 0s'; zero-padding is the PRECISION form.
         Caught by the runner asserting the rendered shape rather than merely that

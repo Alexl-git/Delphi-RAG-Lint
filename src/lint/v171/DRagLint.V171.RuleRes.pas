@@ -8,7 +8,8 @@ unit DRagLint.V171.RuleRes;
       - in one routine: the object stored earlier in the same routine reaches the assignment (DRagLint.V171.HeldFlow), straight,
         on one branch, or from the previous pass of a loop;
       - across routines, for a private field nothing else frees, clears or hands on: the class creates F when it is constructed
-        and the routine replaces it, or the creating routine runs at construction AND is called again from another method.
+        and the routine replaces it, hands it to a var parameter whose routine (bound by the index) stores a new object without
+        looking at the old one, or the creating routine runs at construction AND is called again from another method.
     The class must free F somewhere (that is what makes it the owner).
   guarded-variable-reassigned (resource-lifetime, warning, CWE-401): inside `try .. finally X.Free end` the local X is given
     another object while it holds the first one: the first object is never freed, or the block frees one it did not create.
@@ -96,6 +97,9 @@ const
   F_LHS = 'lhs';
   F_RHS = 'rhs';
   F_ENTITY = 'entity';
+  F_ARGS = 'args';
+  N_MODULE_NAME = 'moduleName';
+  K_VAR = 'kVar';
   F_HEADER = 'header';
   F_NAME = 'name';
   F_BODY = 'body';
@@ -112,6 +116,8 @@ const
   { run once, right after the object exists: what they create is there before any other method runs }
   INIT_METHODS: array[0..3] of string = ('formcreate', 'datamodulecreate', 'framecreate', 'afterconstruction');
   VIS_PRIVATE = 'private';
+  REF_CALL = 'call';
+  CERTAIN = 'certain';
   ADVICE = '; free it first (FreeAndNil(%0:s)) or keep it';
 
 type
@@ -176,17 +182,27 @@ type
     FIsObject: TDictionary<string, Boolean>;
     { per field, what each routine of FRoutines does with it, in the same order }
     FTouches: TDictionary<string, TArray<THeldTouches>>;
+    FUsedUnits: TDictionary<string, Boolean>;
+    { start position of a call's name -> the routine the index binds it to with certainty; nil until first asked }
+    FCallTargets: TDictionary<string, Int64>;
+    FReplaces: TDictionary<string, Boolean>;
     FFindings: TList<TLintFinding>;
     procedure GatherRoutines(const ANode: TTSNode);
+    procedure GatherUses(const ANode: TTSNode);
     procedure GatherFields(const ASymbols: TArray<TSymbol>; const ARoot: TTSNode);
     function IsObjectType(const AType: string): Boolean;
-    function OnlyClassesNamed(const ALeaf: string): Boolean;
+    function OnlyClassesNamed(const ALeaf: string; out AKnown: Boolean): Boolean;
+    function IsUnindexedType(const AType: string): Boolean;
+    function SeesUnitOf(const ASymbol: TSymbol): Boolean;
+    function TargetOf(const ACall: TTSNode): Int64;
+    function ReplacesArgument(ATarget: Int64; AIndex: Integer): Boolean;
+    function ParamReplaced(const ASymbol: TSymbol; AIndex: Integer): Boolean;
     function TouchesOfField(const AKey: string): TArray<THeldTouches>;
     function IsOwnedNew(const ARhs: TTSNode): Boolean;
     function FieldKeyOf(ARoutine: TResRoutine; const ALhs: TTSNode): string;
     function CapturedIn(ARoutine: TResRoutine; const ANames: TArray<string>): Boolean;
     function ExitState(ARoutine: TResRoutine; const AFlow: THeldFlow): UInt64;
-    function StatesBefore(ARoutine: TResRoutine; const AFlow: THeldFlow; AStores: TList<TTSNode>): TArray<UInt64>;
+    class function StatesBefore(ARoutine: TResRoutine; const AFlow: THeldFlow; AStores: TList<TTSNode>; const ASrc: TBytes): TArray<UInt64>; static;
     function FieldAt(const AKey: string): TResField;
     function FieldSubject(const AKey: string): THeldSubject;
     function SubjectIn(const AKey: string; ARoutine: TResRoutine; ASites: TDictionary<UInt32, Integer>): THeldSubject;
@@ -198,6 +214,7 @@ type
     function CallsMethod(ARoutine: TResRoutine; const AMethod: string): Boolean;
     procedure CheckField(ARoutine: TResRoutine; const AKey: string; AStores: TList<TTSNode>);
     procedure CheckEntryStore(ARoutine: TResRoutine; const AKey: string; const AStore: TTSNode; AIsNew: Boolean);
+    procedure CheckVarArguments(ARoutine: TResRoutine; const ANode: TTSNode);
     procedure CheckTry(ARoutine: TResRoutine; const ATry: TTSNode);
     procedure CheckGuarded(ARoutine: TResRoutine; const ATry: TTSNode; const AName: string);
     procedure Emit(const ARule: string; const ANode: TTSNode; const AMessage: string);
@@ -259,6 +276,15 @@ begin
     if (LUp.NodeType = N_TRY) and not TryPart(LUp, K_EXCEPT).IsNull then Exit;
     LUp:= LUp.Parent;
   end;
+end;
+
+{ How many arguments a call or constructor expression is written with. }
+function ArgCount(const ANode: TTSNode): Integer;
+begin
+  Result:= 0;
+  if ANode.NodeType <> N_CALL then Exit;
+  var LArgs: TTSNode:= ANode.ChildByField(F_ARGS);
+  if not LArgs.IsNull then Result:= LArgs.NamedChildCount;
 end;
 
 { An `Exit` written before ANode at or below ATop. }
@@ -415,9 +441,12 @@ begin
   FFields:= TDictionary<string, TResField>.Create;
   FIsObject:= TDictionary<string, Boolean>.Create;
   FTouches:= TDictionary<string, TArray<THeldTouches>>.Create;
+  FUsedUnits:= TDictionary<string, Boolean>.Create;
+  FReplaces:= TDictionary<string, Boolean>.Create;
   FReader:= TExprTypeReader.Create(ACtx.Store, ACtx.LibStore, ACtx.FileId, ASrc);
   var LSymbols: TArray<TSymbol>:= ACtx.Store.FindSymbolsByFile(ACtx.Path);
   FLocals:= TRcH2Locals.Create(LSymbols);
+  GatherUses(ARoot);
   GatherRoutines(ARoot);
   GatherFields(LSymbols, ARoot);
 end;
@@ -426,6 +455,9 @@ destructor TResScan.Destroy;
 begin
   FLocals.Free;
   FReader.Free;
+  FReplaces.Free;
+  FCallTargets.Free;
+  FUsedUnits.Free;
   FTouches.Free;
   FIsObject.Free;
   FFields.Free;
@@ -439,6 +471,14 @@ begin
   if ANode.IsNull then Exit;
   if ANode.NodeType = N_ROUTINE then FRoutines.Add(TResRoutine.Create(ANode, FSrc));
   for var I: Integer:= 0 to ANode.NamedChildCount - 1 do GatherRoutines(ANode.NamedChild(I));
+end;
+
+{ The units the source names in its uses clauses, lower case. }
+procedure TResScan.GatherUses(const ANode: TTSNode);
+begin
+  if ANode.IsNull or (ANode.NodeType = N_ROUTINE) then Exit;
+  if ANode.NodeType = N_MODULE_NAME then FUsedUnits.AddOrSetValue(HeldText(FSrc, ANode), True);
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do GatherUses(ANode.NamedChild(I));
 end;
 
 procedure TResScan.GatherFields(const ASymbols: TArray<TSymbol>; const ARoot: TTSNode);
@@ -486,27 +526,53 @@ begin
   end;
 end;
 
-{ Every type declared under this name is a class: the project's own declarations when it has some, else the library's. Answers the
-  names whose ancestry the index cannot settle because several units declare them (TMemoryStream). }
-function TResScan.OnlyClassesNamed(const ALeaf: string): Boolean;
+{ The unit declares the symbol or uses the unit that does (Graphics finds Vcl.Graphics). }
+function TResScan.SeesUnitOf(const ASymbol: TSymbol): Boolean;
+begin
+  if ASymbol.QualifiedName = '' then Exit(False);
+  var LUnit: string:= LowerCase(ChangeFileExt(ExtractFileName(FCtx.Path), ''));
+  if StartsText(LUnit + '.', ASymbol.QualifiedName) then Exit(True);
+  LUnit:= LowerCase(ASymbol.QualifiedName).Substring(0, ASymbol.QualifiedName.Length - ASymbol.Name.Length - 1);
+  Result:= FUsedUnits.ContainsKey(LUnit) or FUsedUnits.ContainsKey(Copy(LUnit, Pos('.', LUnit) + 1, MaxInt));
+end;
 
-  function Ask(const AStore: ISymbolStore; out AKnown: Boolean): Boolean;
+{ Every type declared under this name is a class: the project's own declarations when it has some, else the library's. Of several
+  declarations the ones in units this source uses count. Answers the names whose ancestry the index cannot settle because several
+  units declare them (TMemoryStream, TPicture). }
+function TResScan.OnlyClassesNamed(const ALeaf: string; out AKnown: Boolean): Boolean;
+
+  function Ask(const AStore: ISymbolStore): Boolean;
   begin
-    AKnown:= False;
-    Result:= True;
+    var LAll: Boolean:= True;
+    var LSeen: Boolean:= False;
+    var LVisible: Boolean:= True;
     for var S: TSymbol in AStore.FindSymbolsByNameAnyCase(ALeaf) do
       if S.Kind in [skClass, skInterface, skRecord, skTypeAlias, skEnum] then
       begin
         AKnown:= True;
-        if S.Kind <> skClass then Result:= False;
+        if S.Kind <> skClass then LAll:= False;
+        if not SeesUnitOf(S) then Continue;
+        LSeen:= True;
+        if S.Kind <> skClass then LVisible:= False;
       end;
+    Result:= if LSeen then LVisible else LAll;
   end;
 
 begin
+  AKnown:= False;
+  Result:= Ask(FCtx.Store);
+  if (not AKnown) and (FCtx.LibStore <> nil) then Result:= Ask(FCtx.LibStore);
+  Result:= Result and AKnown;
+end;
+
+{ A plain type name no index declares (a vendor unit outside the index). }
+function TResScan.IsUnindexedType(const AType: string): Boolean;
+begin
+  var LText: string:= LowerCase(AType.Replace(' ', '').Replace(';', '').Replace(':', ''));
+  if IsObjectType(LText) or not IsValidIdent(LText) then Exit(False);
   var LKnown: Boolean;
-  Result:= Ask(FCtx.Store, LKnown);
-  if (not LKnown) and (FCtx.LibStore <> nil) then Result:= Ask(FCtx.LibStore, LKnown);
-  Result:= Result and LKnown;
+  OnlyClassesNamed(LText, LKnown);
+  Result:= (not LKnown) and (FReader.Descends(LText, ROOT_CLASS) = tdUnknown) and (Length(LText) > 1) and (LText[1] = 't');
 end;
 
 { A declared type whose values are plain, manually freed objects. }
@@ -518,7 +584,8 @@ begin
   var LLeaf: string:= Copy(LText, LastDelimiter('.', LText) + 1, MaxInt);
   if LLeaf = '' then Exit(False);
   if FIsObject.TryGetValue(LLeaf, Result) then Exit;
-  Result:= (LLeaf = ROOT_CLASS) or (FReader.Descends(LLeaf, ROOT_CLASS) = tdYes) or OnlyClassesNamed(LLeaf);
+  var LKnown: Boolean;
+  Result:= (LLeaf = ROOT_CLASS) or (FReader.Descends(LLeaf, ROOT_CLASS) = tdYes) or OnlyClassesNamed(LLeaf, LKnown);
   if Result then
     for var LBase: string in SELF_MANAGED do
       if (LLeaf = LBase) or (FReader.Descends(LLeaf, LBase) = tdYes) then Result:= False;
@@ -532,7 +599,10 @@ begin
   if ARhs.IsNull or not ExprIsConstructor(ARhs, FSrc) then Exit;
   var LType: TTSNode:= if ARhs.NodeType = N_CALL then ARhs.ChildByField(F_ENTITY) else ARhs;
   if LType.IsNull or (LType.NodeType <> N_DOT) then Exit;
-  Result:= IsObjectType(HeldText(FSrc, LType.ChildByField(F_LHS))) and
+  var LClass: string:= HeldText(FSrc, LType.ChildByField(F_LHS));
+  { a type no index knows: without an argument it has no owner to be given, and it is no record, whose constructors need one }
+  if IsUnindexedType(LClass) then Exit(ArgCount(ARhs) = 0);
+  Result:= IsObjectType(LClass) and
     not ConstructedObjectHasOtherOwner(ARhs, FSrc, FCtx.Store, FCtx.LibStore, FCtx.FileId);
 end;
 
@@ -547,7 +617,7 @@ begin
   var LKey: string:= ARoutine.ClassKey + '.' + LText;
   var LField: TResField;
   { the type question costs index queries: asked only for a field somebody stores into }
-  if FFields.TryGetValue(LKey, LField) and IsObjectType(LField.TypeText) then Result:= LKey;
+  if FFields.TryGetValue(LKey, LField) and (IsObjectType(LField.TypeText) or IsUnindexedType(LField.TypeText)) then Result:= LKey;
 end;
 
 { One of the names appears in an anonymous method or a nested routine of ARoutine. }
@@ -582,11 +652,11 @@ end;
 
 { What the variable holds right before each store, the union over every copy of the store in the graph (a finally is copied per
   way out); 0 = no answer. }
-function TResScan.StatesBefore(ARoutine: TResRoutine; const AFlow: THeldFlow; AStores: TList<TTSNode>): TArray<UInt64>;
+class function TResScan.StatesBefore(ARoutine: TResRoutine; const AFlow: THeldFlow; AStores: TList<TTSNode>; const ASrc: TBytes): TArray<UInt64>;
 begin
   SetLength(Result, AStores.Count);
   var LFlow: IDataFlowAnalysis<UInt64>:= AFlow;
-  var LCfg: TCfg:= ARoutine.Graph(FSrc);
+  var LCfg: TCfg:= ARoutine.Graph(ASrc);
   var LIn, LOut: TArray<UInt64>;
   if LCfg.Skipped or not TDataFlowSolver<UInt64>.Solve(LCfg, LFlow, LIn, LOut) then Exit;
   for var LBlock: TCfgBlock in LCfg.Blocks do
@@ -594,9 +664,10 @@ begin
     var LState: UInt64:= AFlow.EnterBlock(LBlock, LIn[LBlock.Index]);
     for var LItem: TCfgItem in LBlock.Items do
     begin
-      var LStart: UInt32:= HeldCore(LItem.Node).StartByte;
+      var LCore: TTSNode:= HeldCore(LItem.Node);
       for var I: Integer:= 0 to AStores.Count - 1 do
-        if AStores[I].StartByte = LStart then Result[I]:= Result[I] or (if LItem.Opaque then HELD_UNKNOWN else LState);
+        { a store is an item of its own; a call is somewhere inside one }
+        if (AStores[I].StartByte >= LCore.StartByte) and (AStores[I].EndByte <= LCore.EndByte) then Result[I]:= Result[I] or (if LItem.Opaque then HELD_UNKNOWN else LState);
       LState:= AFlow.Step(LItem, LState);
     end;
   end;
@@ -774,7 +845,7 @@ begin
       if (I < HELD_MAX_SITES) and IsOwnedNew(AStores[I].ChildByField(F_RHS)) then LSites.Add(AStores[I].StartByte, I);
     var LFlow: THeldFlow:= THeldFlow.Create(FSrc, SubjectIn(AKey, ARoutine, LSites), HELD_ENTRY);
     var LKeep: IDataFlowAnalysis<UInt64>:= LFlow;  // dl:ok write-only-local@6bb9 -- REVIEWED 2026-12-20 v171 RULERES: the interface reference keeps the flow object alive while it is used as a class
-    var LStates: TArray<UInt64>:= StatesBefore(ARoutine, LFlow, AStores);
+    var LStates: TArray<UInt64>:= StatesBefore(ARoutine, LFlow, AStores, FSrc);
     for var I: Integer:= 0 to AStores.Count - 1 do
     begin
       var LStore: TTSNode:= AStores[I];
@@ -799,6 +870,148 @@ begin
   end;
 end;
 
+{ The routine the index binds a call to with certainty; 0 when it does not. }
+function TResScan.TargetOf(const ACall: TTSNode): Int64;
+
+  function KeyOf(ALine, ACol: Integer): string;
+  begin
+    Result:= ALine.ToString + ':' + ACol.ToString;
+  end;
+
+begin
+  if FCallTargets = nil then
+  begin
+    FCallTargets:= TDictionary<string, Int64>.Create;
+    var LEdges: TDictionary<Int64, Int64>:= TDictionary<Int64, Int64>.Create;
+    var LRead: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
+    try
+      for var LRef: TReference in FCtx.Store.GetReferencesFromFile(FCtx.FileId) do
+      begin
+        if (LRef.Kind <> REF_CALL) or (LRef.EnclosingSymbolId = 0) then Continue;
+        if not LRead.ContainsKey(LRef.EnclosingSymbolId) then
+        begin
+          LRead.Add(LRef.EnclosingSymbolId, True);
+          for var LEdge: TCallEdge in FCtx.Store.GetCallEdgesFromSymbol(LRef.EnclosingSymbolId) do
+            if LEdge.Confidence = CERTAIN then LEdges.AddOrSetValue(LEdge.RefId, LEdge.TargetSymbolId);
+        end;
+        var LTarget: Int64;
+        if LEdges.TryGetValue(LRef.Id, LTarget) then FCallTargets.AddOrSetValue(KeyOf(LRef.StartLine, LRef.StartCol), LTarget);
+      end;
+    finally
+      LRead.Free;
+      LEdges.Free;
+    end;
+  end;
+  var LName: TTSNode:= ACall.ChildByField(F_ENTITY);
+  if (not LName.IsNull) and (LName.NodeType = N_DOT) then LName:= LName.ChildByField(F_RHS);
+  if LName.IsNull or not FCallTargets.TryGetValue(KeyOf(LineOf(LName), TAstParseCache.CharCol(FCtx.Path, LName.StartPoint)), Result) then
+    Result:= 0;
+end;
+
+{ The parameter is a var parameter that the routine's body, on every path, gives a new object without first freeing, testing or
+  passing on what it held. }
+function TResScan.ParamReplaced(const ASymbol: TSymbol; AIndex: Integer): Boolean;
+var
+  LFile: TParsedFile;
+
+  function FindBody(const N: TTSNode; out ARoutine: TTSNode): Boolean;
+  begin
+    ARoutine:= Default(TTSNode);
+    Result:= False;
+    if N.IsNull then Exit;
+    if (N.NodeType = N_ROUTINE) and (LineOf(N) = ASymbol.ImplStartLine) then
+    begin
+      ARoutine:= N;
+      Exit(True);
+    end;
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
+      if FindBody(N.NamedChild(I), ARoutine) then Exit(True);
+  end;
+
+  { the name of parameter AIndex when it is a var parameter }
+  function VarParam(const ARoutine: TTSNode): string;
+  begin
+    Result:= '';
+    var LArgs: TTSNode:= ARoutine.ChildByField(F_HEADER).ChildByField(F_ARGS);
+    if LArgs.IsNull then Exit;
+    var LSeen: Integer:= 0;
+    for var I: Integer:= 0 to LArgs.NamedChildCount - 1 do
+    begin
+      if LArgs.NamedChild(I).NodeType <> N_DECL_ARG then Continue;
+      var LIsVar: Boolean:= not TryPart(LArgs.NamedChild(I), K_VAR).IsNull;
+      for var J: Integer:= 0 to LArgs.NamedChild(I).NamedChildCount - 1 do
+      begin
+        if LArgs.NamedChild(I).NamedChild(J).NodeType <> N_IDENT then Continue;
+        if LSeen = AIndex then Exit(if LIsVar then HeldText(LFile.Src, LArgs.NamedChild(I).NamedChild(J)) else '');
+        Inc(LSeen);
+      end;
+    end;
+  end;
+
+begin
+  Result:= False;
+  LFile:= TAstParseCache.Get(FCtx.Store.GetFilePath(ASymbol.FileId));
+  var LNode: TTSNode;
+  if (LFile.Tree = nil) or (ASymbol.ImplStartLine <= 0) or not FindBody(LFile.Tree.RootNode, LNode) then Exit;
+  var LSubject: THeldSubject:= Default(THeldSubject);
+  LSubject.Name:= VarParam(LNode);
+  if LSubject.Name = '' then Exit;
+  var LRoutine: TResRoutine:= TResRoutine.Create(LNode, LFile.Src);
+  var LStores: TList<TTSNode>:= TList<TTSNode>.Create;
+  try
+    var LFlow: THeldFlow:= THeldFlow.Create(LFile.Src, LSubject, HELD_ENTRY);
+    var LKeep: IDataFlowAnalysis<UInt64>:= LFlow;  // dl:ok write-only-local@6bb9 -- REVIEWED 2026-12-20 v171 RULERES: the interface reference keeps the flow object alive while it is used as a class
+    for var LAssign: TTSNode in LRoutine.Assigns do
+      if LFlow.StoresFresh(LAssign) and ExprIsConstructor(LAssign.ChildByField(F_RHS), LFile.Src) and
+        Unconditional(LAssign, LRoutine.Body) and not ExitBefore(LRoutine.Body, LAssign, LFile.Src) then LStores.Add(LAssign);
+    if LStores.Count = 0 then Exit;
+    Result:= StatesBefore(LRoutine, LFlow, LStores, LFile.Src)[0] = HELD_ENTRY;
+  finally
+    LStores.Free;
+    LRoutine.Free;
+  end;
+end;
+
+function TResScan.ReplacesArgument(ATarget: Int64; AIndex: Integer): Boolean;
+begin
+  var LKey: string:= ATarget.ToString + ':' + AIndex.ToString;
+  if FReplaces.TryGetValue(LKey, Result) then Exit;
+  Result:= ParamReplaced(FCtx.Store.GetSymbolById(ATarget), AIndex);
+  FReplaces.Add(LKey, Result);
+end;
+
+{ `Reader.Read(FList)` where Read has a var parameter and puts a new object in it. }
+procedure TResScan.CheckVarArguments(ARoutine: TResRoutine; const ANode: TTSNode);
+begin
+  if ANode.IsNull or (ANode.NodeType = N_LAMBDA) or (ANode.NodeType = N_ROUTINE) then Exit;
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do CheckVarArguments(ARoutine, ANode.NamedChild(I));
+  if (ArgCount(ANode) = 0) or ARoutine.RunsAtConstruction or ARoutine.IsDtor then Exit;
+  var LArgs: TTSNode:= ANode.ChildByField(F_ARGS);
+  for var I: Integer:= 0 to LArgs.NamedChildCount - 1 do
+  begin
+    var LKey: string:= FieldKeyOf(ARoutine, LArgs.NamedChild(I));
+    if LKey = '' then Continue;
+    var LField: TResField:= FieldAt(LKey);
+    var LMaker: TResRoutine;
+    if not LField.IsPrivate or CapturedIn(ARoutine, [LowerCase(LField.Display)] + LField.Aliases) or not ClassFrees(LKey) or
+      not ClassKeepsToItself(LKey, ARoutine) or not MadeAtConstruction(LKey, LMaker) then Continue;
+    var LTarget: Int64:= TargetOf(ANode);
+    if (LTarget = 0) or not ReplacesArgument(LTarget, I) then Continue;
+    var LFlow: THeldFlow:= THeldFlow.Create(FSrc, SubjectIn(LKey, ARoutine, nil), HELD_ENTRY);
+    var LKeep: IDataFlowAnalysis<UInt64>:= LFlow;  // dl:ok write-only-local@6bb9 -- REVIEWED 2026-12-20 v171 RULERES: the interface reference keeps the flow object alive while it is used as a class
+    var LCalls: TList<TTSNode>:= TList<TTSNode>.Create;
+    try
+      LCalls.Add(ANode);
+      if StatesBefore(ARoutine, LFlow, LCalls, FSrc)[0] = HELD_ENTRY then
+        Emit(RULE_FIELD_OVERWRITTEN, LArgs.NamedChild(I), Format('%0:s puts a new object in field %1:s, which already holds the one ' +
+          '%2:s.%3:s created (line %4:d): the old object is lost (CWE-401); free it first, or read into a local variable and copy',
+          [CmpText(FSrc, ANode.ChildByField(F_ENTITY)), LField.Display, LField.OwnerName, LMaker.ShownName, LineOf(LMaker.Node)]));
+    finally
+      LCalls.Free;
+    end;
+  end;
+end;
+
 procedure TResScan.CheckFields;
 begin
   for var LRoutine: TResRoutine in FRoutines do
@@ -820,6 +1033,7 @@ begin
         LList.Add(LAssign);
       end;
       for var LKey: string in LOrder do CheckField(LRoutine, LKey, LStores[LKey]);
+      CheckVarArguments(LRoutine, LRoutine.Body);
     finally
       LOrder.Free;
       LStores.Free;
@@ -846,7 +1060,7 @@ begin
         LSubject.Sites.Add(LAssign.StartByte, Integer(LStores.Count));
         LStores.Add(LAssign);
       end;
-    var LStates: TArray<UInt64>:= StatesBefore(ARoutine, LProbe, LStores);
+    var LStates: TArray<UInt64>:= StatesBefore(ARoutine, LProbe, LStores, FSrc);
     for var I: Integer:= 0 to LStores.Count - 1 do
     begin
       var LStore: TTSNode:= LStores[I];
