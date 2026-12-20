@@ -38,7 +38,9 @@ unit DRagLint.Lint.TaintRules;
 ///                "args": [int, ...] (0-based argument positions; [] for "write" = the RHS),
 ///                "receiver_suffix": str (optional; matched against refs.receiver_text,
 ///                e.g. ".SQL"), "type": str (optional; owning type qname or bare name, the
-///                resolved target's owner must be it or a descendant), "cwe": "CWE-89" }
+///                resolved target's owner must be it or a descendant), "cwe": "CWE-89",
+///                "safe_last_arg": str (optional; a call whose LAST argument is written exactly so is
+///                no sink: TZipFile.Extract(Name, Path, False) drops the folders of the entry name) }
 ///                                                                         -> TTaintSinkEntry
 ///   PROPAGATOR { "name": str, "args": [int, ...] (0-based; -1 = every argument),
 ///                "to": "result"|"receiver"|"outparam" (default "result"),
@@ -195,6 +197,8 @@ type
     TypeName      : string ;
     /// <summary>'CWE-89' etc.</summary>
     Cwe           : string ;
+    /// <summary>JSON safe_last_arg: a call whose last argument is written exactly so is no sink ('' = no such form).</summary>
+    SafeLastArg   : string ;
   end;
 
   /// <summary>One PROPAGATOR row (rules\taint-propagators.json "propagators"[]).</summary>
@@ -436,6 +440,19 @@ const
   { 1.68 FP151-5: an existence test on one identifier (FileExists / DirectoryExists /
     TFile.Exists / TDirectory.Exists of X); group 1 = X }
   EXISTS_GUARD_RX = '\b(?:FileExists|DirectoryExists|T(?:File|Directory)\s*\.\s*Exists)\s*\(\s*([A-Za-z_]\w*)\s*\)';
+  { a test that a path stays inside a folder; the groups name the tested value. A prefix that is a literal
+    (S.StartsWith('tmp')) proves nothing and does not match. }
+  FOLDER_GUARD_RX = '\b([A-Za-z_]\w*)\s*\.\s*(?:(?:ToLower|ToUpper)(?:\(\))?\s*\.\s*)?StartsWith\s*\(\s*[^''\s]'
+    + '|\b(?:Ansi)?Starts(?:Text|Str)\s*\(\s*[^''\s][^;]*,\s*([A-Za-z_]\w*)\s*\)'
+    + '|\b(?:Ansi)?Pos\s*\(\s*[^''\s][^;]*,\s*([A-Za-z_]\w*)\s*\)\s*=\s*1\b'
+    + '|\bSame(?:Text|Str|FileName)\s*\(\s*Copy\s*\(\s*([A-Za-z_]\w*)\s*,\s*1\s*,'
+    + '|\bHasValidFileNameChars\s*\(\s*([A-Za-z_]\w*)'
+    + '|\b\w*(?:Inside|Within|IsSafe|SubPath|SubFolder|SubDir|Traversal)\w*\s*\(([^;]*)\)';
+  { a test for the parent folder text '..'; read on the raw line, because CodeOnly blanks literals }
+  DOTDOT_GUARD_RX = '\b([A-Za-z_]\w*)\s*\.\s*(?:Contains|IndexOf)\s*\(\s*''[\\/]?\.\.[\\/]?'''
+    + '|\b(?:Ansi)?Pos\s*\(\s*''[\\/]?\.\.[\\/]?''\s*,\s*([A-Za-z_]\w*)'
+    + '|\b(?:Ansi)?Contains(?:Text|Str)\s*\(\s*([A-Za-z_]\w*)\s*,\s*''[\\/]?\.\.[\\/]?''';
+  IDENT_RX = '\b[A-Za-z_]\w*\b';
   { 1.68 FP151-5: `V := ...` at the start of a line; group 1 = V }
   ASSIGN_LHS_RX   = '^\s*([A-Za-z_]\w*)\s*:=';
   CONF_CERTAIN   = 'certain';
@@ -617,6 +634,7 @@ type
     function  FieldTagOf(AStore: Integer; const T: TSymbol; const ARow: TDataFlowRow): string;
     function  FieldPruned(const H: THit; const ASink: TSymbol): Boolean;
     function  ExistsGuarded(const X: TSymbol; const ARow: TDataFlowRow): Boolean;
+    function  FolderChecked(AStore: Integer; const X: TSymbol; ALastLine: Integer; const AUse: string): Boolean;
     class procedure AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; AVia: Boolean = False); static;
     class function  Tagged(const ASum: TSummary; const ATag: string): TSummary; static;
     function  PathOf(AStore: Integer; AFileId: Int64): string;
@@ -914,6 +932,7 @@ begin
       Snk.ReceiverSuffix:= JStr(O, 'receiver_suffix', '');
       Snk.TypeName      := JStr(O, 'type', '');
       Snk.Cwe           := JStr(O, 'cwe', '');
+      Snk.SafeLastArg   := JStr(O, 'safe_last_arg', '');
       if not MatchText(Snk.Rule, [TAINT_RULE_SQL, TAINT_RULE_CMD, TAINT_RULE_PATH, TAINT_RULE_DESER, TAINT_RULE_HTML, TAINT_RULE_LOG,
                                   TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX, TAINT_RULE_SSRF]) then
         raise ELintConfigError.CreateFmt('taint: sink "%s" in %s names unknown rule "%s"', [Snk.Id, AWhat, Snk.Rule]);
@@ -1549,6 +1568,66 @@ begin
       end;
       if TRegEx.IsMatch(Sink, '\b(' + string.Join('|', Names) + ')\b', [roIgnoreCase]) then Exit(True);
     end;
+end;
+
+{ True when the body of X, up to line ALastLine, tests that a path stays inside a folder (FOLDER_GUARD_RX) or holds no
+  parent-folder part (DOTDOT_GUARD_RX), and the tested value is connected with the text AUse: named in it, or linked to a
+  name in it by assignments in either direction (`Full := TPath.Combine(Dest, N)` -- testing Full covers a sink that
+  names N). AUse = '' accepts any such test: X is a helper whose result is the checked path. Text-level, and it leans to
+  silence: a wrong link hides a finding, it never invents one. }
+function TTaintWalker.FolderChecked(AStore: Integer; const X: TSymbol; ALastLine: Integer; const AUse: string): Boolean;
+var
+  Lines : TArray<string>;
+  Code  : TArray<string>;
+  Linked: TArray<string>;
+  M     : TMatch;
+  I     : Integer;
+
+  { the names of S that are, or become, linked }
+  function Touches(const S: string): Boolean;
+  begin
+    Result:= False;
+    for var W: TMatch in TRegEx.Matches(S, IDENT_RX) do
+      if InStrs(W.Value, Linked) then Exit(True);
+  end;
+
+  procedure Link(const S: string);
+  begin
+    for var W: TMatch in TRegEx.Matches(S, IDENT_RX) do
+      if not InStrs(W.Value, Linked) then Linked:= Linked + [W.Value];
+  end;
+
+  function Tested(const AMatch: TMatch): Boolean;
+  begin
+    Result:= AUse = '';
+    for var G: Integer:= 1 to AMatch.Groups.Count - 1 do
+      if AMatch.Groups[G].Success and Touches(AMatch.Groups[G].Value) then Result:= True;
+  end;
+
+begin
+  Result:= False;
+  Lines:= LinesOf(AStore, X.FileId);
+  if (X.ImplStartLine <= 0) or (ALastLine < X.ImplStartLine) or (ALastLine > Length(Lines)) then Exit;
+  Code:= CodeOnly(Lines, X.ImplStartLine - 1, ALastLine - 1);
+  Linked:= nil;
+  Link(AUse);
+  { backwards: what the sink's values were built from }
+  if AUse <> '' then
+    for I:= High(Code) downto 0 do
+    begin
+      M:= TRegEx.Match(Code[I], ASSIGN_LHS_RX);
+      if M.Success and InStrs(M.Groups[1].Value, Linked) then Link(Copy(Code[I], M.Length + 1, MaxInt));
+    end;
+  for I:= 0 to High(Code) do
+  begin
+    { forwards: what was built from them }
+    M:= TRegEx.Match(Code[I], ASSIGN_LHS_RX);
+    if M.Success and Touches(Copy(Code[I], M.Length + 1, MaxInt)) then Link(M.Groups[1].Value);
+    for M in TRegEx.Matches(Code[I], FOLDER_GUARD_RX, [roIgnoreCase]) do
+      if Tested(M) then Exit(True);
+    for M in TRegEx.Matches(Lines[X.ImplStartLine - 1 + I], DOTDOT_GUARD_RX, [roIgnoreCase]) do
+      if (Copy(Code[I], M.Index, 1) = Copy(M.Value, 1, 1)) and Tested(M) then Exit(True);
+  end;
 end;
 
 { SLZ-TAINTFP: the fields of out parameter ARow.DstName that the sources of the 'outparam'
@@ -2675,6 +2754,9 @@ begin
         for I:= 0 to High(Result.Hits) do Result.Hits[I].Weak:= True;
       Exit;
     end;
+  { c2. a project routine that tests the folder itself hands back a checked path }
+  if SameText(FCat, TAINT_CAT_PATH) and R.Found and (R.Store = STORE_PROJECT) and IsRoutine(R.Sym)
+     and FolderChecked(R.Store, R.Sym, R.Sym.ImplEndLine, '') then Exit;
   { d. a routine whose own facts say what its Result derives from }
   Result:= CallSummary(AStore, X, ARow, R, SLOT_RESULT, -1);
 end;
@@ -3233,6 +3315,8 @@ var
 begin
   AWeak:= False;
   if not SinkShapeMatches(AEntry, ARow) then Exit(False);
+  if (AEntry.SafeLastArg <> '') and TRegEx.IsMatch(CallArgText(STORE_PROJECT, ARow.FileId, ARow.DstLine, ARow.DstCol),
+     ',\s*' + TRegEx.Escape(AEntry.SafeLastArg) + '$', [roIgnoreCase]) then Exit(False);
   R:= Resolve(STORE_PROJECT, X, ARow.FileId, ARow.DstLine, ARow.DstCol, ARow.DstName);
   { a resolved PROJECT routine of that name is project code, not the catalogued API }
   { an external import declared in the project IS the catalogued API (v156 FIX-TAINT) }
@@ -3301,6 +3385,9 @@ begin
   for H in AHits do
     if not FieldPruned(H, X) then Hits:= Hits + [H];
   if Hits = nil then Exit;
+  { a path the routine tests against its folder first is no traversal }
+  if SameText(ARule, TAINT_RULE_PATH) and FolderChecked(STORE_PROJECT, X, ARow.DstLine,
+     CodeOnly(LinesOf(STORE_PROJECT, ARow.FileId), ARow.DstLine - 1, ARow.DstLine - 1)[0]) then Exit;
   TArray.Sort<THit>(Hits, TComparer<THit>.Construct(
     function(const A, B: THit): Integer
     begin

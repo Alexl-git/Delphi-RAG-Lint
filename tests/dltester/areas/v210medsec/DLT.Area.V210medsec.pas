@@ -9,6 +9,7 @@ interface
 implementation
 
 uses
-  DLT.V210medsec.Patterns;
+  DLT.V210medsec.Patterns,
+  DLT.V210medsec.Flows;
 
 end.

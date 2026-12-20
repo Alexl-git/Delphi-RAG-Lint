@@ -72,6 +72,7 @@
     {"id": "path-mkdir", "rule": "taint-path-traversal", "name": "MkDir", "kind": "call", "args": [0], "cwe": "CWE-22"},
     {"id": "path-loadfromfile", "rule": "taint-path-traversal", "name": "LoadFromFile", "kind": "call", "args": [0], "cwe": "CWE-22"},
     {"id": "path-savetofile", "rule": "taint-path-traversal", "name": "SaveToFile", "kind": "call", "args": [0], "cwe": "CWE-22"},
+    {"id": "path-zipfile-extract", "rule": "taint-path-traversal", "name": "Extract", "kind": "call", "args": [0], "type": "TZipFile", "cwe": "CWE-22", "safe_last_arg": "False"},
     {"id": "path-loadlibrary", "rule": "taint-path-traversal", "name": "LoadLibrary", "kind": "call", "args": [0], "cwe": "CWE-22"},
     {"id": "xpath-selectnodes", "rule": "taint-command-injection", "name": "selectNodes", "kind": "call", "args": [0], "cwe": "CWE-643"},
     {"id": "xpath-selectsinglenode", "rule": "taint-command-injection", "name": "selectSingleNode", "kind": "call", "args": [0], "cwe": "CWE-643"},
