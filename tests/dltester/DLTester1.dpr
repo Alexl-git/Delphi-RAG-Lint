@@ -343,7 +343,8 @@ uses
   DLT.Area.V171fpsweepa in 'areas\v171fpsweepa\DLT.Area.V171fpsweepa.pas',
   DLT.Area.V171renlsp in 'areas\v171renlsp\DLT.Area.V171renlsp.pas',
   DLT.Area.V171renrefs in 'areas\v171renrefs\DLT.Area.V171renrefs.pas',
-  DLT.Area.V171idxrange in 'areas\v171idxrange\DLT.Area.V171idxrange.pas';
+  DLT.Area.V171idxrange in 'areas\v171idxrange\DLT.Area.V171idxrange.pas',
+  DLT.Area.V171genrows in 'areas\v171genrows\DLT.Area.V171genrows.pas';
 
 const
   EXIT_FAILED = 1;

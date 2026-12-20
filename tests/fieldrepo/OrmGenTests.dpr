@@ -632,6 +632,37 @@ end;
   the [ComponentPlatformsAttribute] line, where the finding starts; the lint hashes that ONE line, the same text in
   every unit (29 of 29 MICRONITEV6A markers carry @3c46), so the marker never goes stale when the class is edited.
   Its reason must say so instead of claiming the opposite. }
+{ 1.71: the two extra methods of the field-metadata table are documented in both units }
+procedure TestMetadataTableDocs;
+var
+  Repo: TFDConnection;
+  Gen: TOrmGenerator;
+  IntfLines, PasLines: TStringList;
+begin
+  Repo := NewFixtureRepo;
+  IntfLines := TStringList.Create;
+  PasLines := TStringList.Create;
+  try
+    AddRow(Repo, 'FIB_FIELDS_INFO', 'TABLE_NAME', 'string', 'AsString', True, '');
+    AddRow(Repo, 'FIB_FIELDS_INFO', 'FIELD_NAME', 'string', 'AsString', True, '');
+    Gen := TOrmGenerator.Create(Repo);
+    try
+      Gen.GenerateNewTableObject('FIB_FIELDS_INFO', IntfLines, PasLines);
+    finally
+      Gen.Free;
+    end;
+    for var UnitText: string in [IntfLines.Text, PasLines.Text] do
+    begin
+      Check('GD1 GetCurrentFieldName is documented', TRegEx.IsMatch(UnitText, '/// <returns>The name\.</returns>\s+function GetCurrentFieldName'), UnitText);
+      Check('GD2 Setup is documented', TRegEx.IsMatch(UnitText, '/// <returns>This row\.</returns>\s+function Setup\('), UnitText);
+    end;
+  finally
+    PasLines.Free;
+    IntfLines.Free;
+    Repo.Free;
+  end;
+end;
+
 procedure TestWideMarker;
 const
   WIDE_COLUMNS = 30;
@@ -1901,10 +1932,12 @@ begin
     '  if not (Dest is Tmc' + pIdent + ') then'#13#10'    inherited'#13#10'  else'#13#10'    with Dest as Tmc' + pIdent + ' do'#13#10'    begin'#13#10);
 end;
 
-{ the AssignI form of the units written before 1.54 (the reverse of UpgradeOrmAssignPair) }
+{ the AssignI form of the units written before 1.54 (the reverse of UpgradeOrmAssignPair); the summaries of the Assign
+  declarations (1.71) were not written then }
 function WithLegacyAssignI(const pText, pIdent: string): string;
 begin
-  Result := pText.Replace('procedure Assign(const IValue: Imc' + pIdent + ');', 'procedure AssignI(const IValue: Imc' + pIdent + ');');
+  Result := TRegEx.Replace(pText, '[ ]*/// <summary>Copies every column [^\r\n]*\r\n([ ]*/// <param[^\r\n]*\r\n)?', '');
+  Result := Result.Replace('procedure Assign(const IValue: Imc' + pIdent + ');', 'procedure AssignI(const IValue: Imc' + pIdent + ');');
   Result := Result.Replace('procedure Assign(Source: TPersistent); overload; override;', 'procedure Assign(Source: TPersistent); override;');
   Result := Result.Replace('  public'#13#10'     procedure Assign(const Value: Imc' + pIdent + '); reintroduce; overload;'#13#10'  published'#13#10, '     procedure AssignI(const Value: Imc' + pIdent + ');'#13#10);
   Result := Result.Replace('procedure Tmc' + pIdent + '.Assign(const Value: Imc' + pIdent + ');', 'procedure Tmc' + pIdent + '.AssignI(const Value: Imc' + pIdent + ');');
@@ -2609,6 +2642,7 @@ begin
     TestUnitPick;
     TestServerDefaults;
     TestWideMarker;
+    TestMetadataTableDocs;
     TestFlatStreamRoutines;
     TestHandTypesOutsideRegions;
     TestTypelessColumn;
