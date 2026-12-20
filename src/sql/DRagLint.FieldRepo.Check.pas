@@ -141,7 +141,7 @@ uses
   Data.DB,
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.DatasetHome,
-  DRagLint.FieldRepo.CacheOrigin,
+  DRagLint.FieldRepo.CacheOrigin,  // dl:ok uses-global-census@2b21 -- REVIEWED 2026-12-20 LOOKUPCACHE: two pattern names of the unit that owns them
   DRagLint.FieldRepo.GridViewEvents,
   DRagLint.FieldRepo.CalcOrderCheck,
   DRagLint.FieldRepo.DfmWrite,

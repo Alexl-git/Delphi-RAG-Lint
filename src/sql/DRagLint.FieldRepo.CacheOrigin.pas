@@ -91,7 +91,7 @@ uses
   Data.DB,
   FireDAC.Stan.Param,
   FireDAC.DApt,
-  DRagLint.FieldRepo.Schema;
+  DRagLint.FieldRepo.Schema;  // dl:ok uses-global-census@7cd7 -- REVIEWED 2026-12-20 LOOKUPCACHE: the column names of DL_DATASET_ORIGINS belong to the schema unit
 
 const
   ORIGIN_SEPARATOR = ' | ';

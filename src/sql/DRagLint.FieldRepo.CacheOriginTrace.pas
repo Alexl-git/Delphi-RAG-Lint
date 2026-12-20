@@ -8,7 +8,7 @@ unit DRagLint.FieldRepo.CacheOriginTrace;
 interface
 
 uses
-  DRagLint.FieldRepo.CacheOrigin;
+  DRagLint.FieldRepo.CacheOrigin;  // dl:ok uses-global-census@20c0 -- REVIEWED 2026-12-20 LOOKUPCACHE: the pattern names belong to the unit of the rows; the pair travels together
 
 type
   /// <summary>Is this the name of a table the repository holds?</summary>
