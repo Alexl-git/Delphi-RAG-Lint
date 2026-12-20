@@ -1,0 +1,2 @@
+# autotest__run_fieldrepo_schemafacts	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV1\scratch\seed\tests__autotest__run_fieldrepo_schemafacts.ps1.log
+3k live reader against a real Firebird (set DL_TEST_FB_CONNECTION to a read-only test database)	runtime	1	SKIP-ARM skipped in the seed run
