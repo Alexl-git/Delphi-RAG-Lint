@@ -2,8 +2,10 @@ unit DRagLint.Explorer.Store;
 
 { drag-lint 2.0 -- Project Explorer: reads the model from a project index. All SQL of the explorer is here.
 
-  Where a unit summary comes from, first match: its DocInsight summary; the first sentence of the ordinary comment at its top;
-  the summary of its most used class. Licence texts, frames, lint marks, directives and generated lines are no summary. }
+  Where a unit summary comes from, first match: its DocInsight summary; the DocInsight summary of its main class, which
+  is the one named like the unit, else its only class; the first sentence of the ordinary comment at its top that describes the
+  unit. Banners in capitals, change logs, dates, work items, licences, compiler switches and generated lines are no description:
+  no text is better than a wrong one. }
 
 interface
 
@@ -50,8 +52,6 @@ const
   SQL_DOCS = 'SELECT s.file_id AS fid, s.kind AS kind, s.qualified_name AS qname, d.summary AS summary FROM symbol_docs d ' +
     'JOIN symbols s ON s.id = d.symbol_id WHERE d.format = ''xmldoc'' AND d.summary <> '''' AND s.kind IN (''class'', ''interface'', ' +
     UNIT_KINDS + ') ORDER BY s.file_id, s.start_line';
-  SQL_CLASS_USE = 'SELECT s.file_id AS fid, s.qualified_name AS qname, COUNT(*) AS n FROM refs r JOIN symbols s ON s.id = r.symbol_id ' +
-    'WHERE s.kind IN (''class'', ''interface'') AND r.file_id <> s.file_id GROUP BY s.file_id, s.qualified_name';
   { the comments above the first uses entry and the first declaration }
   SQL_HEADERS = 'SELECT c.file_id AS fid, c.line AS line, c.end_line AS last, c.kind AS kind, c.text AS text FROM comment_facts c ' +
     'JOIN symbols u ON u.file_id = c.file_id AND u.kind IN (' + UNIT_KINDS + ') WHERE c.line <= u.start_line + 15 ' +
@@ -136,14 +136,59 @@ begin
   Result.Source:= pSource;
 end;
 
+const
+  { what names a work item: wave, lane, phase, a version, a date, a code such as G-77 or Q21 }
+  WORK_ITEM = '(?i:\b(?:wave|lanes?|phase|tier|track|task|batch|slice|milestone)\b)|\bv?\d+\.\d+|\d{4}-\d\d-\d\d|\b[A-Z]{1,2}-?\d+\b|' +
+    '\b(?:PLAN|SPEC|INBOX|XERJ|[A-Z]+-[A-Z]+)\b';
+  { ... inside brackets, where a code can also be the name of a table }
+  WORK_NOTE = '(?i:\b(?:wave|lanes?|phase|task|slice|milestone|spec|plan|owner|ruling|gap|docs\\)\b)|\d{4}-\d\d-\d\d|\b\d+\.\d+|' +
+    '^[A-Z]{1,2}-?\d+[a-z]?(?:\W+[A-Z]{1,2}-?\d+[a-z]?)*$';
+  LEAD = '^([^:]{1,90}?)(?:\s--?\s|:\s+)(?=\S)';
+  BRACKETS = '\s*\(((?:[^()]|\([^()]*\))*)\)';
+  MOST_LEADS = 3;
+  WORK_LOG = '(?i)\b(?:wave|lane|autofix wave|owner|checked (?:in|out))\b|\b(?:PLAN|SPEC|INBOX|BACKLOG)-|docs\\|\.md\b|\d{4}-\d\d-\d\d|' +
+    '\d{1,2}/\d{1,2}/\d{2,4}|(?:\b\d+\b.*){5}|^(?:moved|split|renamed|rewritten|ported|fixed|added|changed)\b';
+
+{ the text without the work items around it: 'drag-lint 1.56 -- lane X (gap G-1): the risk question (owner, 2026-11-02).' becomes
+  'The risk question.' }
+function WithoutWorkItems(const pText: string): string;
+begin
+  Result:= pText;
+  var Notes:= TRegEx.Matches(pText, BRACKETS);
+  for var I:= Notes.Count - 1 downto 0 do
+    if TRegEx.IsMatch(Notes[I].Groups[1].Value, WORK_NOTE) then
+      Result:= Result.Remove(Notes[I].Index - 1, Notes[I].Length);
+  Result:= Result.Trim;
+  for var I:= 1 to MOST_LEADS do
+  begin
+    Result:= TRegEx.Replace(Result, '^(?:#\d+|[A-Z]{1,2}\d+,)\s+', '');
+    var Found:= TRegEx.Match(Result, LEAD);
+    if not Found.Success or not TRegEx.IsMatch(Found.Groups[1].Value, WORK_ITEM) then
+      Break;
+    Result:= Result.Substring(Found.Length);
+  end;
+  if (Length(Result) < Length(pText)) and TRegEx.IsMatch(Result, '^[a-z]+\s') then
+    Result:= UpperCase(Result.Substring(0, 1)) + Result.Substring(1);
+end;
+
+function Shortened(const pText: string): string;
+const
+  ELLIPSIS = '...';
+begin
+  Result:= pText;
+  if Length(Result) > EXPLORER_SUMMARY_CHARS then
+    Result:= Result.Substring(0, EXPLORER_SUMMARY_CHARS - Length(ELLIPSIS)).TrimRight + ELLIPSIS;
+end;
+
 { a DocInsight summary as plain text; '' for a generated one and for one without a letter (a frame line) }
 function DocText(const pXml: string): string;
+const
+  TWICE = '^(.{12,}?)\s+\1$'; { some tools write the text a second time in a para }
 begin
   if pXml.Contains(GENERATED_MARK) then
     Exit('');
-  Result:= PlainSummary(pXml, EXPLORER_SUMMARY_CHARS);
-  if not HasLetter(Result) then
-    Result:= '';
+  Result:= WithoutWorkItems(TRegEx.Replace(PlainSummary(pXml, MaxInt), TWICE, '$1'));
+  Result:= if HasLetter(Result) then Shortened(Result) else '';
 end;
 
 { ---- the ordinary comment at the top of a unit }
@@ -160,35 +205,46 @@ begin
     Result:= '';
 end;
 
-{ the first sentence of a paragraph, '' when the paragraph is no description }
-function FirstSentence(const pParagraph, pUnit: string): string;
+{ the first sentence of a paragraph, '' when it does not describe the unit. pLog = it is a work log: what follows is one too }
+function FirstSentence(const pParagraph, pUnit: string; out pLog: Boolean): string;
 const
-  NAME_LABEL = '^(?:unit\s+)?%s(?:\.pas)?\s*(?:--|-|:)\s*';
-  SENTENCE = '^(.+?(?<!e\.g)(?<!i\.e)(?<!etc)(?<!vs)(?<!cf)(?<!No)(?<!resp)[.!?])\s+[A-Z`"''(]';
+  NAME_LABEL = '^(?:unit\s+)?%s(?:\.pas\b\s*(?:--?|:)?|\s*(?:--?|:)\s)\s*';
+  SENTENCE = '^(.+?(?<!e\.g)(?<!i\.e)(?<!etc)(?<!vs)(?<!cf)(?<!No)(?<!resp)[.!?])\s+(?:[A-Z`"''(]|v?\d+\.\d)';
+  BANNER = '^(?:[^a-z\s]*[A-Z]{2}[^a-z\s]*\s+){2}[^a-z\s]*[A-Z]{2}[^a-z\s]*(?:\s|$)';
+  COMPILER = '(?i)conditional defines?|compiler (?:switch|option|directive)|\byou can (?:add|define|enable|disable)\b|\{\$';
+  GENERATED = '(?i)^generated\b|\b(?:was|were) generated\b';
+  LIST_INTRO = ':\s*$';
   NO_TEXT = '(?i):=|;\s*$|drag-lint:auto|^(?:todo\b|fixme\b|(?:author|date|created|modified|version|history|file|project)s?\s*:)';
   WORD = '\S*[A-Za-z]\S*';
   LEAST_WORDS = 3;
-  ELLIPSIS = '...';
 begin
   Result:= TRegEx.Replace(pParagraph, '\s+', ' ').Trim;
   Result:= TRegEx.Replace(Result, Format(NAME_LABEL, [TRegEx.Escape(pUnit)]), '', [roIgnoreCase]);
+  Result:= WithoutWorkItems(Result);
   var Found:= TRegEx.Match(Result, SENTENCE);
   if Found.Success then
     Result:= Found.Groups[1].Value;
-  if (TRegEx.Matches(Result, WORD).Count < LEAST_WORDS) or TRegEx.IsMatch(Result, NO_TEXT) then
+  pLog:= False;
+  if TRegEx.Matches(Result, WORD).Count < LEAST_WORDS then
     Exit('');
-  if Length(Result) > EXPLORER_SUMMARY_CHARS then
-    Result:= Result.Substring(0, EXPLORER_SUMMARY_CHARS - Length(ELLIPSIS)).TrimRight + ELLIPSIS;
+  pLog:= TRegEx.IsMatch(Result, WORK_LOG) or TRegEx.IsMatch(Result, LIST_INTRO);
+  if pLog then
+    Exit('');
+  for var Pattern in TArray<string>.Create(BANNER, COMPILER, GENERATED, NO_TEXT) do
+    if TRegEx.IsMatch(Result, Pattern) then
+      Exit('');
+  Result:= Shortened(Result);
 end;
 
 { one comment block without its marks: the first paragraph that describes something; '' for a licence text }
-function BlockSentence(const pBlock, pUnit: string): string;
+function BlockSentence(const pBlock, pUnit: string; out pLog: Boolean): string;
 const
   LICENCE = '(?i)copyright|all rights reserved|spdx|\(c\)\s*(?:\d|by\b)|licensed under|public licen[cs]e|without warrant';
   LINT_MARK = '^dl:(?:ok|unit|shared)\b';
   FRAME: array of Char = [' ', #9, '*', '=', '-', '#', '+', '|', '~', '_'];
 begin
   Result:= '';
+  pLog:= False;
   if TRegEx.IsMatch(pBlock, LICENCE) then
     Exit;
   var Paragraph:= '';
@@ -199,8 +255,8 @@ begin
       Paragraph:= Paragraph + ' ' + Text
     else if Paragraph <> '' then
     begin
-      Result:= FirstSentence(Paragraph, pUnit);
-      if Result <> '' then
+      Result:= FirstSentence(Paragraph, pUnit, pLog);
+      if pLog or (Result <> '') then
         Exit;
       Paragraph:= '';
     end;
@@ -214,6 +270,7 @@ type
     Kind: string;
     Block: string;
     LastLine: Integer;
+    Closed: Boolean;
     Found: TExplorerSummary;
     procedure Start(const pUnitName: string);
     procedure Flush;
@@ -235,9 +292,9 @@ begin
       if Doc.Success and (DocText(Doc.Groups[1].Value) <> '') then
         Found:= MakeSummary(eskDoc, DocText(Doc.Groups[1].Value), '');
     end
-    else if Found.Kind = eskNone then
+    else if (Found.Kind = eskNone) and not Closed then
     begin
-      var Text:= BlockSentence(Block, UnitName);
+      var Text:= BlockSentence(Block, UnitName, Closed);
       if Text <> '' then
         Found:= MakeSummary(eskHeader, Text, '');
     end;
@@ -526,54 +583,45 @@ begin
   Finish();
 end;
 
-{ a unit without its own text shows the summary of the class that other units name most; tie: more members, then the first }
-procedure TModelReader.SummariesFromClasses(var pModel: TExplorerModel);
+{ the position of the class that a unit is about: named like the unit (TfrmOrders in uOrders, TStockList in Shop.Stock), an equal
+  name first; else the only class. EXPLORER_NONE when there is none. An exception class says what went wrong, not what the unit does }
+function MainClass(const pUnit: TExplorerUnit): Integer;
+const
+  LEAST_CORE = 4;
 begin
-  var Used:= TDictionary<string, Integer>.Create;
-  try
-    Each(SQL_CLASS_USE,
-      procedure(pRow: TIndexRow)
-      begin
-        var U: Integer;
-        if FFiles.TryGetValue(pRow.I('fid'), U) then
-          Used.AddOrSetValue(ClassKey(U, pRow.S('qname')), pRow.I('n'));
-      end);
-    var Best: TArray<TClassPlace>;
-    var BestUse: TArray<Integer>;
-    SetLength(Best, Length(pModel.Units));
-    SetLength(BestUse, Length(pModel.Units));
-    for var U:= 0 to High(Best) do
-      Best[U].ClassIndex:= EXPLORER_NONE;
-    for var Pair in FClasses do
-    begin
-      var U:= Pair.Value.UnitIndex;
-      var C:= Pair.Value.ClassIndex;
-      var Use:= 0;
-      Used.TryGetValue(Pair.Key, Use);
-      var Diff:= 1;
-      if Best[U].ClassIndex <> EXPLORER_NONE then
-      begin
-        Diff:= Use - BestUse[U];
-        if Diff = 0 then
-          Diff:= pModel.Units[U].Classes[C].Members - pModel.Units[U].Classes[Best[U].ClassIndex].Members;
-        if Diff = 0 then
-          Diff:= Best[U].ClassIndex - C;
-      end;
-      if Diff > 0 then
-      begin
-        Best[U]:= Pair.Value;
-        BestUse[U]:= Use;
-      end;
-    end;
-    for var U:= 0 to High(Best) do
-      if (pModel.Units[U].Summary.Kind = eskNone) and (Best[U].ClassIndex <> EXPLORER_NONE) then
-      begin
-        var Item:= pModel.Units[U].Classes[Best[U].ClassIndex];
-        if Item.Summary.Kind = eskDoc then
-          pModel.Units[U].Summary:= MakeSummary(eskClass, Item.Summary.Text, Item.Name);
-      end;
-  finally
-    Used.Free;
+  Result:= EXPLORER_NONE;
+  var Core:= TRegEx.Replace(pUnit.Name.Substring(pUnit.Name.LastIndexOf('.') + 1), '^[a-z]{1,3}(?=[A-Z])', '');
+  var Count:= 0;
+  var Only:= EXPLORER_NONE;
+  for var C:= 0 to High(pUnit.Classes) do
+  begin
+    var Name:= pUnit.Classes[C].Name;
+    if TRegEx.IsMatch(Name, '^E[A-Z]') then
+      Continue;
+    Inc(Count);
+    Only:= C;
+    if SameText(TRegEx.Replace(Name, '^[TI](?:frm|dlg|dm|mc)?', ''), Core) then
+      Exit(C);
+    if (Result = EXPLORER_NONE) and (Length(Core) >= LEAST_CORE) and LowerCase(Name).Contains(LowerCase(Core)) then
+      Result:= C;
+  end;
+  if (Result = EXPLORER_NONE) and (Count = 1) then
+    Result:= Only;
+end;
+
+procedure TModelReader.SummariesFromClasses(var pModel: TExplorerModel);
+const
+  INNER_CLASS = '^(?:one|the state of one) (?:run|walk)\b'; { a helper with the name of its unit: 'One run of the question.' }
+begin
+  for var U:= 0 to High(pModel.Units) do
+  begin
+    var C:= MainClass(pModel.Units[U]);
+    if (C = EXPLORER_NONE) or (pModel.Units[U].Summary.Kind = eskDoc) then
+      Continue;
+    var Item:= pModel.Units[U].Classes[C];
+    if (Item.Summary.Kind = eskDoc) and not TRegEx.IsMatch(Item.Summary.Text, WORK_LOG) and
+      not TRegEx.IsMatch(Item.Summary.Text, INNER_CLASS, [roIgnoreCase]) then
+      pModel.Units[U].Summary:= MakeSummary(eskClass, Item.Summary.Text, Item.Name);
   end;
 end;
 
@@ -656,14 +704,31 @@ begin
   pModel.Facts.CreatedForms:= Forms;
 end;
 
+{ the keys of a count, the largest count first, ties by position }
+function MostUsed(const pCounts: TDictionary<Integer, Integer>; pMost: Integer): TArray<Integer>;
+begin
+  var Pairs:= pCounts.ToArray;
+  TArray.Sort<TPair<Integer, Integer>>(Pairs, TComparer<TPair<Integer, Integer>>.Construct(
+    function(const pLeft, pRight: TPair<Integer, Integer>): Integer
+    begin
+      Result:= pRight.Value - pLeft.Value;
+      if Result = 0 then
+        Result:= pLeft.Key - pRight.Key;
+    end));
+  Result:= nil;
+  for var Pair in Copy(Pairs, 0, pMost) do
+    Result:= Result + [Pair.Key];
+end;
+
 procedure TModelReader.ReadTables(var pModel: TExplorerModel);
 begin
-  var Counts:= TDictionary<string, Integer>.Create;
+  var Users:= TObjectDictionary<string, TDictionary<Integer, Integer>>.Create([doOwnsValues]); { table -> unit -> routines }
   try
     Each(SQL_TABLES,
       procedure(pRow: TIndexRow)
       begin
-        if not FFiles.ContainsKey(pRow.I('fid')) then
+        var U: Integer;
+        if not FFiles.TryGetValue(pRow.I('fid'), U) then
           Exit;
         { a fact names at most eight tables and ends with (+N more) }
         var Names:= TRegEx.Replace(pRow.S('r') + ',' + pRow.S('w'), '\(\+\d+ more\)', '').Split([',']);
@@ -673,17 +738,26 @@ begin
           if (Names[I] = '') or TRegEx.IsMatch(Names[I], SYSTEM_TABLE, [roIgnoreCase]) or
             (TArray.IndexOf<string>(Names, Names[I]) < I) then
             Continue;
+          var Units: TDictionary<Integer, Integer>;
+          if not Users.TryGetValue(Names[I], Units) then
+          begin
+            Units:= TDictionary<Integer, Integer>.Create;
+            Users.Add(Names[I], Units);
+          end;
           var Count:= 0;
-          Counts.TryGetValue(Names[I], Count);
-          Counts.AddOrSetValue(Names[I], Count + 1);
+          Units.TryGetValue(U, Count);
+          Units.AddOrSetValue(U, Count + 1);
         end;
       end);
     var Tables: TArray<TExplorerTable>;
-    for var Pair in Counts do
+    for var Pair in Users do
     begin
       var Table: TExplorerTable;
       Table.Name:= Pair.Key;
-      Table.Routines:= Pair.Value;
+      Table.Routines:= 0;
+      for var Count in Pair.Value.Values do
+        Inc(Table.Routines, Count);
+      Table.Units:= MostUsed(Pair.Value, EXPLORER_TABLE_UNITS);
       Tables:= Tables + [Table];
     end;
     TArray.Sort<TExplorerTable>(Tables, TComparer<TExplorerTable>.Construct(
@@ -695,7 +769,7 @@ begin
       end));
     pModel.Facts.Tables:= Copy(Tables, 0, EXPLORER_TOP_FACTS);
   finally
-    Counts.Free;
+    Users.Free;
   end;
 end;
 
@@ -730,7 +804,7 @@ begin
   ReadLinks(pModel);
   ReadDocs(pModel);
   ReadHeaders(pModel);
-  SummariesFromClasses(pModel);
+  SummariesFromClasses(pModel); { goes before an ordinary comment, not before the unit's own DocInsight text }
   ReadReadme(pModel);
   ReadForms(pModel);
   ReadTables(pModel);

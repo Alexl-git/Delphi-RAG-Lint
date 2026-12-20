@@ -728,8 +728,9 @@ begin
     AddArea('', '', Format('All %d units of folder %s: neither names nor links divide them.', [Length(pUnits), FFolder]), pUnits);
   end
   else if Others <> nil then
-    AddArea('~others', 'other units', Format('Split from folder %s (%d units): the %d units that are in no group of at least 3 by ' +
-      'name or by links.', [FFolder, FFolderUnits, Length(Others)]), Others);
+    AddArea('~others', 'other units', Format('Split from folder %s (%d units): %s in no group of at least 3 by name or by links.',
+      [FFolder, FFolderUnits, if Length(Others) = 1 then 'the one unit that is' else 'the ' + IntToStr(Length(Others)) +
+      ' units that are']), Others);
 end;
 
 procedure TGrouper.GroupFolders;
