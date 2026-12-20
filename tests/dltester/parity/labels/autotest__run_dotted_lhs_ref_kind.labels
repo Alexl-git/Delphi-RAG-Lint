@@ -1,0 +1,13 @@
+# autotest__run_dotted_lhs_ref_kind	static+runtime labels; seed log: C:/TEMP/claude/lanes/v171/CONV5/scratch/seed\tests__autotest__run_dotted_lhs_ref_kind.ps1.log
+index exits 0	static+runtime	1	
+control: 'Obj := ...' base is a write	static+runtime	1	
+<*> base '<*>' is a read	static+runtime	4	
+<*> member '<*>' is member-access, receiver '<*>'	static+runtime	4	
+<*> member access mode is '<*>'	static+runtime	3	
+<*> emits no 'write' row	static+runtime	4	
+R.Inner.K := 1; leaf 'K' has receiver 'R.Inner'	static+runtime	1	
+control: used-before-assignment fires on UseI(Y)	static+runtime	1	
+control: overwrite-before-read fires on the dead X := 1	static+runtime	1	
+control: unused-local fires on Unused	static+runtime	1	
+control: referenced-never-set fires on FNever	static+runtime	1	
+no flow/dead-code finding on '<*>'	static+runtime	10	

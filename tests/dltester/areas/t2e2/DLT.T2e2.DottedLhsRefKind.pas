@@ -1,7 +1,7 @@
 unit DLT.T2e2.DottedLhsRefKind;
 
 /// <summary>The base of a dotted assignment target (R.K := 1) is a READ, the member is a member-access with the base as receiver, no 'write' row is emitted, and the flow / dead-code rules stay quiet on those lines while four control findings still fire.</summary>
-/// <remarks>Twin of testsautotest${s.runner}.ps1 (12 Checks -> 12 tests).  A stateful scenario runs once in SetupFixture; each test asserts one named outcome. Category t2e2.</remarks>
+/// <remarks>Twin of run_dotted_lhs_ref_kind.ps1 (32 checks -> 32 test cases).  A stateful scenario runs once in SetupFixture; each test asserts one named outcome. Category t2e2.</remarks>
 
 interface
 
@@ -22,30 +22,41 @@ type
     [SetupFixture] procedure SetupFixture;
     /// <summary>Frees the table and drops the scratch folder.</summary>
     [TearDownFixture] procedure TearDownFixture;
-    /// <summary>The fixture indexes with exit 0.</summary>
-    [Test] procedure IndexExitsZero;
-    /// <summary>Control: 'Obj := TObj.Create;' base is a write row.</summary>
-    [Test] procedure ControlPlainBaseIsWrite;
-    /// <summary>R.K := 1: base read, member-access K with receiver R, mode write, no write row.</summary>
-    [Test] procedure RecordFieldCase;
-    /// <summary>Obj.K := 1: base read, member-access K with receiver Obj, mode write, no write row.</summary>
-    [Test] procedure ObjectFieldCase;
-    /// <summary>FSet.K := 1: base read, member-access K with receiver FSet, mode write, no write row.</summary>
-    [Test] procedure OwnFieldCase;
-    /// <summary>R.Inner.K := 1: base read, member Inner with receiver R, no write row.</summary>
-    [Test] procedure NestedCase;
-    /// <summary>The leaf K of R.Inner.K has receiver R.Inner.</summary>
-    [Test] procedure NestedLeafReceiver;
-    /// <summary>Control: used-before-assignment fires on UseI(Y).</summary>
-    [Test] procedure ControlUsedBeforeAssignmentFires;
-    /// <summary>Control: overwrite-before-read fires on the dead X := 1.</summary>
-    [Test] procedure ControlOverwriteBeforeReadFires;
-    /// <summary>Control: unused-local fires on Unused.</summary>
-    [Test] procedure ControlUnusedLocalFires;
-    /// <summary>Control: referenced-never-set fires on FNever.</summary>
-    [Test] procedure ControlReferencedNeverSetFires;
-    /// <summary>No flow / dead-code finding on the dotted-write lines.</summary>
-    [Test] procedure QuietLinesHaveNoFindings;
+    /// <summary>One test per check of the runner (32): index, the plain-assignment control, per dotted case base read / member-access with receiver / member mode / no write row, the nested leaf receiver, four lint controls, ten quiet lines.</summary>
+    /// <param name="pId">Outcome id recorded by the fixture.</param>
+    [TestCase('IndexExitsZero', 'IndexExitsZero')]
+    [TestCase('ControlPlainBaseIsWrite', 'ControlPlainBaseIsWrite')]
+    [TestCase('R_Base', 'R_Base')]
+    [TestCase('R_Member', 'R_Member')]
+    [TestCase('R_Mode', 'R_Mode')]
+    [TestCase('R_NoWrite', 'R_NoWrite')]
+    [TestCase('Obj_Base', 'Obj_Base')]
+    [TestCase('Obj_Member', 'Obj_Member')]
+    [TestCase('Obj_Mode', 'Obj_Mode')]
+    [TestCase('Obj_NoWrite', 'Obj_NoWrite')]
+    [TestCase('FSet_Base', 'FSet_Base')]
+    [TestCase('FSet_Member', 'FSet_Member')]
+    [TestCase('FSet_Mode', 'FSet_Mode')]
+    [TestCase('FSet_NoWrite', 'FSet_NoWrite')]
+    [TestCase('Inner_Base', 'Inner_Base')]
+    [TestCase('Inner_Member', 'Inner_Member')]
+    [TestCase('Inner_NoWrite', 'Inner_NoWrite')]
+    [TestCase('NestedLeafReceiver', 'NestedLeafReceiver')]
+    [TestCase('ControlUsedBeforeAssignment', 'ControlUsedBeforeAssignment')]
+    [TestCase('ControlOverwriteBeforeRead', 'ControlOverwriteBeforeRead')]
+    [TestCase('ControlUnusedLocal', 'ControlUnusedLocal')]
+    [TestCase('ControlReferencedNeverSet', 'ControlReferencedNeverSet')]
+    [TestCase('Quiet0', 'Quiet0')]
+    [TestCase('Quiet1', 'Quiet1')]
+    [TestCase('Quiet2', 'Quiet2')]
+    [TestCase('Quiet3', 'Quiet3')]
+    [TestCase('Quiet4', 'Quiet4')]
+    [TestCase('Quiet5', 'Quiet5')]
+    [TestCase('Quiet6', 'Quiet6')]
+    [TestCase('Quiet7', 'Quiet7')]
+    [TestCase('Quiet8', 'Quiet8')]
+    [TestCase('Quiet9', 'Quiet9')]
+    [Test] procedure DottedCheck(const pId: string);
   end;
 
 implementation
@@ -74,34 +85,24 @@ begin
     ' and r.kind <> ''write-through'' order by r.start_col');
 end;
 
-function MemberCase(const pDb: string; const pLines: TArray<string>; const pText, pBase, pMember, pMode: string; out pWhy: string): Boolean;
+procedure RecCase(pO: TT2eOutcomes; const pDb: string; const pLines: TArray<string>; const pText, pBase, pMember, pMode, pPrefix: string);
 begin
   var Q: TDLSqlResult:= FirstRef(pDb, LineOf(pLines, pText));
-  pWhy:= pText + ': rows=' + IntToStr(Q.RowCount);
-  if Q.RowCount < 2 then
-    Exit(False);
-  if (Q.Cell(0, 'kind') <> 'read') or (Q.Cell(0, 'name_text') <> pBase) or (Q.Cell(0, 'rcv') <> '<null>') then
-    Exit(False);
+  pO.Rec(pPrefix + '_Base', (Q.RowCount >= 2) and (Q.Cell(0, 'kind') = 'read') and (Q.Cell(0, 'name_text') = pBase) and (Q.Cell(0, 'rcv') = '<null>'),
+    pText + ': rows=' + IntToStr(Q.RowCount));
   var MemberRow: Integer:= -1;
   for var I: Integer:= 0 to Q.RowCount - 1 do
     if (Q.Cell(I, 'kind') = 'member-access') and (Q.Cell(I, 'name_text') = pMember) and (MemberRow < 0) then
       MemberRow:= I;
-  if (MemberRow < 0) or (Q.Cell(MemberRow, 'rcv') <> pBase) then
-    Exit(False);
-  if (pMode <> '') and (Q.Cell(MemberRow, 'mode') <> pMode) then
-    begin
-      pWhy:= pText + ': mode=' + Q.Cell(MemberRow, 'mode');
-      Exit(False);
-    end;
+  pO.Rec(pPrefix + '_Member', (MemberRow >= 0) and (Q.Cell(MemberRow, 'rcv') = pBase), pText + ': member row=' + IntToStr(MemberRow));
+  if pMode <> '' then
+    pO.Rec(pPrefix + '_Mode', (MemberRow >= 0) and (Q.Cell(MemberRow, 'mode') = pMode), pText + ': mode of row ' + IntToStr(MemberRow));
+  var Writes: Integer:= 0;
   for var I: Integer:= 0 to Q.RowCount - 1 do
     if Q.Cell(I, 'kind') = 'write' then
-      begin
-        pWhy:= pText + ': emitted a write row';
-        Exit(False);
-      end;
-  Result:= True;
+      Inc(Writes);
+  pO.Rec(pPrefix + '_NoWrite', Writes = 0, pText + ': write rows=' + IntToStr(Writes));
 end;
-
 procedure TDLT2fDottedLhsRefKindTest.SetupFixture;
 begin
   FO:= TT2eOutcomes.Create;
@@ -195,11 +196,10 @@ begin
   FO.Rec('IndexExitsZero', Ix.ExitCode = 0, 'exit=' + IntToStr(Ix.ExitCode));
   var Q: TDLSqlResult:= FirstRef(Db, LineOf(Lines, 'Obj := TObj.Create;'));
   FO.Rec('ControlPlainBaseIsWrite', (Q.RowCount > 0) and (Q.Cell(0, 'kind') = 'write') and (Q.Cell(0, 'name_text') = 'Obj'), 'got ' + Q.Cell(0, 'kind') + '/' + Q.Cell(0, 'name_text'));
-  var Why: string;
-  FO.Rec('RecordFieldCase', MemberCase(Db, Lines, 'R.K := 1;', 'R', 'K', 'write', Why), Why);
-  FO.Rec('ObjectFieldCase', MemberCase(Db, Lines, 'Obj.K := 1;', 'Obj', 'K', 'write', Why), Why);
-  FO.Rec('OwnFieldCase', MemberCase(Db, Lines, 'FSet.K := 1;', 'FSet', 'K', 'write', Why), Why);
-  FO.Rec('NestedCase', MemberCase(Db, Lines, 'R.Inner.K := 1;', 'R', 'Inner', '', Why), Why);
+  RecCase(FO, Db, Lines, 'R.K := 1;', 'R', 'K', 'write', 'R');
+  RecCase(FO, Db, Lines, 'Obj.K := 1;', 'Obj', 'K', 'write', 'Obj');
+  RecCase(FO, Db, Lines, 'FSet.K := 1;', 'FSet', 'K', 'write', 'FSet');
+  RecCase(FO, Db, Lines, 'R.Inner.K := 1;', 'R', 'Inner', '', 'Inner');
   Q:= FirstRef(Db, LineOf(Lines, 'R.Inner.K := 1;'));
   var Leaf: string:= '<none>';
   for var I: Integer:= Q.RowCount - 1 downto 0 do
@@ -208,19 +208,21 @@ begin
   FO.Rec('NestedLeafReceiver', Leaf = 'R.Inner', 'leaf receiver=' + Leaf);
   var F: TDLFindings:= TDLJson.Findings(TT2e.Eng(['lint', Pas, '--db', Db, '--json', '--enable',
     'used-before-assignment,overwrite-before-read,referenced-never-set,unused-local']).StdOut);
-  FO.Rec('ControlUsedBeforeAssignmentFires', F.Has('used-before-assignment', LineOf(Lines, 'UseI(Y);')), F.Summary);
-  FO.Rec('ControlOverwriteBeforeReadFires', F.Has('overwrite-before-read', LineOf(Lines, 'X := 1;')), F.Summary);
-  FO.Rec('ControlUnusedLocalFires', F.Has('unused-local', LineOf(Lines, 'X, Y, Unused: Integer;')), F.Summary);
-  FO.Rec('ControlReferencedNeverSetFires', F.Has('referenced-never-set', LineOf(Lines, 'FNever: Integer;')), F.Summary);
-  var Bad: string:= '';
-  for var T: string in ['R.K := 1;', 'UseR(R);', 'Obj := TObj.Create;', 'Obj.K := 1;', 'UseO(Obj);', 'R.Inner.K := 1;', 'FSet.K := 1;', 'FSet: TRec;', 'R: TRec;', 'Obj: TObj;'] do
+  FO.Rec('ControlUsedBeforeAssignment', F.Has('used-before-assignment', LineOf(Lines, 'UseI(Y);')), F.Summary);
+  FO.Rec('ControlOverwriteBeforeRead', F.Has('overwrite-before-read', LineOf(Lines, 'X := 1;')), F.Summary);
+  FO.Rec('ControlUnusedLocal', F.Has('unused-local', LineOf(Lines, 'X, Y, Unused: Integer;')), F.Summary);
+  FO.Rec('ControlReferencedNeverSet', F.Has('referenced-never-set', LineOf(Lines, 'FNever: Integer;')), F.Summary);
+  var Quiet: TArray<string>:= ['R.K := 1;', 'UseR(R);', 'Obj := TObj.Create;', 'Obj.K := 1;', 'UseO(Obj);', 'R.Inner.K := 1;', 'FSet.K := 1;', 'FSet: TRec;', 'R: TRec;', 'Obj: TObj;'];
+  for var N: Integer:= 0 to High(Quiet) do
+  begin
+    var Bad: string:= '';
     for var I: Integer:= 0 to High(Lines) do
-      if Lines[I].Trim = T then
+      if Lines[I].Trim = Quiet[N] then
         for var Rule: string in ['used-before-assignment', 'overwrite-before-read', 'referenced-never-set', 'unused-local'] do
           if F.Has(Rule, I + 1) then
             Bad:= Bad + Rule + '@' + IntToStr(I + 1) + ' ';
-  FO.Rec('QuietLinesHaveNoFindings', Bad = '', 'findings: ' + Bad);
-end;
+    FO.Rec('Quiet' + IntToStr(N), Bad = '', 'no flow/dead-code finding on ' + Quiet[N] + ': ' + Bad);
+  end;end;
 
 procedure TDLT2fDottedLhsRefKindTest.TearDownFixture;
 begin
@@ -228,64 +230,9 @@ begin
   TDLWorkDir.Drop(FWork);
 end;
 
-procedure TDLT2fDottedLhsRefKindTest.IndexExitsZero;
+procedure TDLT2fDottedLhsRefKindTest.DottedCheck(const pId: string);
 begin
-  FO.Expect('IndexExitsZero');
-end;
-
-procedure TDLT2fDottedLhsRefKindTest.ControlPlainBaseIsWrite;
-begin
-  FO.Expect('ControlPlainBaseIsWrite');
-end;
-
-procedure TDLT2fDottedLhsRefKindTest.RecordFieldCase;
-begin
-  FO.Expect('RecordFieldCase');
-end;
-
-procedure TDLT2fDottedLhsRefKindTest.ObjectFieldCase;
-begin
-  FO.Expect('ObjectFieldCase');
-end;
-
-procedure TDLT2fDottedLhsRefKindTest.OwnFieldCase;
-begin
-  FO.Expect('OwnFieldCase');
-end;
-
-procedure TDLT2fDottedLhsRefKindTest.NestedCase;
-begin
-  FO.Expect('NestedCase');
-end;
-
-procedure TDLT2fDottedLhsRefKindTest.NestedLeafReceiver;
-begin
-  FO.Expect('NestedLeafReceiver');
-end;
-
-procedure TDLT2fDottedLhsRefKindTest.ControlUsedBeforeAssignmentFires;
-begin
-  FO.Expect('ControlUsedBeforeAssignmentFires');
-end;
-
-procedure TDLT2fDottedLhsRefKindTest.ControlOverwriteBeforeReadFires;
-begin
-  FO.Expect('ControlOverwriteBeforeReadFires');
-end;
-
-procedure TDLT2fDottedLhsRefKindTest.ControlUnusedLocalFires;
-begin
-  FO.Expect('ControlUnusedLocalFires');
-end;
-
-procedure TDLT2fDottedLhsRefKindTest.ControlReferencedNeverSetFires;
-begin
-  FO.Expect('ControlReferencedNeverSetFires');
-end;
-
-procedure TDLT2fDottedLhsRefKindTest.QuietLinesHaveNoFindings;
-begin
-  FO.Expect('QuietLinesHaveNoFindings');
+  FO.Expect(pId);
 end;
 
 initialization
