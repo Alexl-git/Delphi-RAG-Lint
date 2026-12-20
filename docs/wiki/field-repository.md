@@ -27,6 +27,8 @@ a `"repo"` key in its `--json` object; stdout stays the bare database path. The 
 
 Neither `--repo` nor `--project`: usage error, exit 1.
 
+The tables of the file, column by column: [[field-repository-schema]].
+
 ## The verbs
 
 ```

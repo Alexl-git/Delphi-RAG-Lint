@@ -2,9 +2,13 @@
 
 This document describes the SQLite database that `drag-lint index` produces --
 a durable, queryable index of a Delphi/Pascal codebase (symbols, references,
-uses-clauses, type ancestry, DI bindings, and more). It is written for anyone
-building a tool OTHER than drag-lint itself that wants to read this database
-directly.
+uses-clauses, type ancestry, DI bindings, and more). The layout is internal: drag-lint is used through its command line and MCP
+server, and this page is the history and the reading rules for a tool that opens the
+file anyway. **The table-by-table, column-by-column reference (meaning, keys, which
+pass fills it) is [Index-DB-Schema](wiki/Index-DB-Schema.md)**; the field repository
+file is described in [field-repository-schema](wiki/field-repository-schema.md). Both are held
+against the engine by a test (	ests\dltester\areas\v200schemadoc). What is promised and what
+is not: the Stability section of the README.
 
 Current schema version at time of writing: **30** (`SCHEMA_VERSION` in
 `src/storage/DRagLint.Storage.Schema.pas`, verified 2026-12-14 against the
