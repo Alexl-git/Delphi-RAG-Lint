@@ -13,6 +13,33 @@ autotest__run_cyclefix_w6_rest	c4a-arity binds the one-argument overload: type d
 autotest__run_cyclefix_w6_rest	c7a-qualified redirected to the pointer	TDLT3s5bCyclefixW6RestTest.T1CyclefixW6RestCheck	exe	check-for-check
 autotest__run_cyclefix_w6_rest	c7a-qualified followed (exit 0) and no cycle remains	TDLT3s5bCyclefixW6RestTest.T1CyclefixW6RestCheck	exe	check-for-check
 autotest__run_cyclefix_w6_rest	c7b-value redirected to the pointer	TDLT3s5bCyclefixW6RestTest.T1CyclefixW6RestCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	<*> m0 planned (exit 0)	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	<*> m1 no refused: <*>	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	<*> m2 verdict mechanical	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	<*> followed (exit 0) and no cycle remains	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	<*> the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	c6d-indent the plan names no unrecognised block	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	c6d-same (header at the declarations' indent) still not recognised	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	c6e-sameline the leaf declares the moved global under its own keyword line	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	c6e-sameline no unit keeps an emptied keyword line	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	c6e-keep a keyword line stays above the global that remains	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	c6e-two (two declarations on the keyword line) still refused	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	c2-clean the plan emits IDemoGagePortSurface (the text c2d copies)	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	c2d-same the plan says the interface is reused	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	c2d-same the leaf still declares it exactly once	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	c2e-diff IDemoGagePortSurface2 is declared, implemented and cast to	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	c2f-getter the class keeps ONE GetLog (declaration and body), GetLastGage is added	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	<*> r0 planned (exit 0)	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	<*> r1 refused: <*>	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	c7i-indexed the interface declares the indexed property and its getter verbatim	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	c7i-write (a write to the indexed property) is never mechanical	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	lbl-record the refusal names `TR1TitleKind` (record), not (var)	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	b4f-base TBfShapeBase carries Name; `is` and `(X as ...)` switch to it	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	b4f-cast (a hard cast) refused, naming the site BfCanvas.pas:31	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	na the dry run (it BUILDS the shadow tree) is exit 0 with no non-ascii-text refusal	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	rsv-control without --rsvars: refused no-compiler	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	rsv with --rsvars <real rsvars.bat>: exit 0, built, no no-compiler refusal	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
+autotest__run_cyclefix_w6_more	rsv-missing --rsvars <no such file>: exit 2, named	TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck	exe	check-for-check
 autotest__run_cyclefix_shadow	<*>: demo indexed	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
 autotest__run_cyclefix_shadow	<*>: dry run exit 0, mechanical	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check
 autotest__run_cyclefix_shadow	<*>: the project copy is byte-identical after the dry run	TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck	exe	check-for-check

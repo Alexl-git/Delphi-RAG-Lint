@@ -1,6 +1,6 @@
 run_proptree_polymorphic.ps1	TWINNED	DLT.T4fs17.ProptreePolymorphic	DELETED 1.70 TESTCONVW (exe-mode AGREE PASS/PASS, same engine; 21 tests; RED: stub engine fails 21 of 21)
 run_v151_GR11_grammar_shapes	TWINNED
-run_v152_INT_menutree_cmd152	TWINNED
+run_v152_INT_menutree_cmd152	TWINNED DELETED 1.71 TWINS171 (exe-mode AGREE PASS/PASS 39/39 on one engine; RED: stub engine fails 23 of 39 in the twin, every check the runner fails)
 run_grammar_shape_audit	TWINNED DELETED 1.70 TESTCONVC (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 12 of 18)
 run_v1512_chartzoom	TWINNED
 run_grammar_shape_audit_149.ps1	TWINNED	TDLT4fs17GrammarShapeAudit149Test DELETED 1.70 TESTCONVE (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 2 of 5)
