@@ -1,4 +1,4 @@
 run_migrate_ddl_raises	needs compiler (dcc) -- deferred 1.67
 run_multi_project_rename	needs compiler (dcc64 re-compile proof) -- deferred 1.67
-run_naming_fix_gate	needs compiler (msbuild of a written project) -- deferred 1.67
+run_naming_fix_gate	RETIRED 2.1 CONV15: twin DLT.T4e7.NamingFixGate (rows in area t4e7)
 run_naming_synth	needs compiler (dcc64 harness NameSynthHarness.dpr) -- deferred 1.67

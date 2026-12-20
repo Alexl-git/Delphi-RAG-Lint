@@ -28,7 +28,7 @@ run_function_result_while_true_exit.ps1 -> DLT.T2e1.FunctionResultWhileTrueExit 
 
 SKIPPED
 run_flow_inline_vardef_not_a_read.ps1 -- needs compiler (dcc) -- deferred 1.67
-run_forin_site.ps1 -- needs compiler (dcc) -- deferred 1.67
+run_forin_site.ps1 -- RETIRED 2.1 CONV14: twin DLT.T210c14.ForinSite (rows in area t210c14)
 
 SKIP-ONLY
 (none)

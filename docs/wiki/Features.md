@@ -148,13 +148,13 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**708 rules. 166 have an auto-fix. 535 are on by default.** 555 are built-in checks; 153 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**721 rules. 166 have an auto-fix. 543 are on by default.** 568 are built-in checks; 153 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 268 | 48 |
+| bug-patterns | 275 | 48 |
 | complexity | 18 | 3 |
-| concurrency | 2 | - |
+| concurrency | 8 | - |
 | data-flow | 13 | 3 |
 | dead-code | 26 | 16 |
 | dependency-injection | 13 | - |
@@ -174,7 +174,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | security | 72 | 2 |
 | structure | 36 | 17 |
 | ui | 1 | 1 |
-| **Total** | **708** | **166** |
+| **Total** | **721** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -260,7 +260,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 708 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 721 rules, 166 fixable; `rules` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock misuse rules](lock-misuse-rules) | `lint`; `lint-all` |  |
@@ -269,6 +269,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [member-could-be-private lint rule](v152-atlb-rules) | `lint-all` |  |
 | [Memory and string-pointer lint rules (PChar, raw memory, leaks, byte counts)](memory-string-pointer-rules) | `lint-all` |  |
 | [metrics duplication percentage, taint-ssrf](v169-sonar-3) | `metrics`; `lint-all` |  |
+| [Misread-code rules: code that does not do what it seems to do](misread-code-rules) | `lint`; `lint-all` |  |
 | [New findings only (Structure form)](Structure-New-Only) | drag-lint > Show Structure |  |
 | [Object-model lint rules (Equals/hash, events, GUIDs, exports)](object-model-rules) | `lint-all` |  |
 | [Opaque to analysis (lint rule)](opaque-to-analysis) | `lint-all` |  |
@@ -308,6 +309,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Third-party code in a project lint-all](v154-own-filter) | `lint-all` |  |
 | [Thread lifetime lint rules (v151 THR-A)](v151-thr-a-rules) | `lint`; `lint-all` |  |
 | [Thread race and blocking rules](v151-thread-race-rules) | `lint` |  |
+| [Thread safety rules](thread-safety-rules) | `lint`; `lint-all` |  |
 | [Type-level dl:ok review](Type-Level-Review-Marker) | procedure: `docs\wiki\Type-Level-Review-Marker.md` |  |
 | [type-name-prefix: expected letter from the ancestor chain](Type-Name-Prefix-Origin) | `lint`; `lint-all`; `lint` |  |
 | [Typing and ownership lint rules (casts, Self as interface, destructors)](typing-and-ownership-rules) | `lint-all`; `lint` |  |

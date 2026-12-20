@@ -10,7 +10,9 @@ No change to extraction or resolution by the 2.1 work itself: an index written b
 
 ### Lint rules
 - New, bug shapes (read the syntax tree; silent where a type is not proven). ON: `pchar-address-compare`, `operand-applied-twice`, `min-max-constant-result`, `char-range-almost-complete` (`'a'..'y'`), `equals-without-nil-check`, `equals-unrelated-types`. OFF: `epsilon-compare-without-abs`, `equals-constant-result`.
-- New, locks (need an index). ON: `lock-release-kind-mismatch`, `lock-record-copied`, `lock-on-unsuitable-object`. OFF: `lock-empty-region`. No finding on the Delphi RTL and data sources or on Spring4D for the three that are ON.
+- New, locks (need an index). ON: `lock-release-kind-mismatch`, `lock-record-copied`, `lock-on-unsuitable-object`, `lock-taken-twice`. OFF: `lock-empty-region`, `field-written-under-read-lock`.
+- New, threads. ON: `thread-execute-called-directly`, `com-in-thread-without-coinitialize`, `object-freed-while-task-runs`. OFF: `shared-database-component-in-thread`, `task-synchronize-deadlock`, `threadvar-set-in-initialization`. `criticalsection-not-released` counts only receivers of a lock type.
+- New, misread code. ON: `dangling-else`, `except-only-reraises`, `doc-deprecated-without-directive`, `repeated-word`. OFF: `write-to-read-only-open`. No finding on the Delphi RTL and data sources or on Spring4D for the three that are ON.
 - New, security, all OFF: `db-transport-not-secured` (CWE-319 / CWE-295; code and form files), `ssh-host-key-not-checked` (CWE-295), `taint-mail-header` (CWE-93).
 - New, error codes and call order, all ON: `getlasterror-after-other-call`, `hresult-tested-wrongly`, `evaluation-order-dependence`, `new-object-read-and-dropped`, `not-implemented-stub`, `regex-created-in-loop`, `recursive-delete-of-root-folder`.
 - New, numbers, all ON: `overflow-test-after-arithmetic`, `float-loop-counter`, `nan-comparison`, `math-argument-out-of-domain`, `abs-of-smallest-integer`, `random-constant-range`, `randomize-in-loop`, `xor-used-as-power`. `fillchar-args-swapped` is more exact.

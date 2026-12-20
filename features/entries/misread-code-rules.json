@@ -20,5 +20,11 @@
       "example": "drag-lint lint-all --db <db> --rule write-to-read-only-open"
     }
   ],
-  "audience": "both"
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-20",
+    "by": "ENGINE",
+    "build": "1.70.0-alpha",
+    "surfaceHash": "d03f24caa2872454c1aa53eb27cf8f9fde832b363b09ab66a01c7d3f49e00b91"
+  }
 }

@@ -34,7 +34,7 @@ run_doc_drift_procedure_marker.ps1 -> DLT.D2b2.DocDriftProcedureMarker DELETED 1
 run_doc_drift_shared_tag_bookkeeping.ps1 -> DLT.D2b2.DocDriftSharedTagBookkeeping DELETED 1.70 TESTCONVAN (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 10)
 
 SKIPPED:
-run_diaglist_harness.ps1 -- builds and runs a separate dcc64 harness exe (tests\autotest\fixtures\diaglist\DiagListHarness.dpr, 114 key=value checks of DragLint.Plugin.DiagList); a wrapper of an existing harness program, not an engine-verb test. Follow-up for 1.66: link DragLint.Plugin.DiagList straight into a tester and port the key=value checks.
+run_diaglist_harness.ps1 -- RETIRED 2.1 CONV14: twin DLT.T4e7.DiaglistHarness (rows in area t4e7)
 run_dfm_reemit.ps1 -- NOT DONE (time/context budget): 136 checks over the hidden convert-reemit verb (in-process capable, fixture ReemitFix.pas inline); JSON report assertions. Left for 1.66. DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 
 SKIP-ONLY (Assert.Pass('SKIP...') by data):

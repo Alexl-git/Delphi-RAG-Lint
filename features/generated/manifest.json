@@ -7551,6 +7551,36 @@
       }
     },
     {
+      "id": "misread-code-rules",
+      "title": "Misread-code rules: code that does not do what it seems to do",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.1.0",
+      "summary": "Five lint rules: dangling else, write to a read-only file or key, useless try..except, deprecated in a comment only, a doubled word",
+      "intro": "Read this when code reads one way and works another way: an else indented like the outer if, a write to a file or a registry key opened for reading, a try..except that only raises again, a comment that says deprecated over a declaration that does not, and a word written twice.",
+      "wikiPage": "misread-code-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint MyUnit.pas --rule dangling-else"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule write-to-read-only-open"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "d03f24caa2872454c1aa53eb27cf8f9fde832b363b09ab66a01c7d3f49e00b91"
+      }
+    },
+    {
       "id": "structure-new-only",
       "title": "New findings only (Structure form)",
       "group": "linting",
@@ -8983,6 +9013,36 @@
         "by": "ENGINE",
         "build": "1.51.0-alpha",
         "surfaceHash": "de319179f8b6b2ffbdba5a675a1f550133807d68a0339e632b8014cd5442cafc"
+      }
+    },
+    {
+      "id": "thread-safety-rules",
+      "title": "Thread safety rules",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.1.0",
+      "summary": "Eight rules for threads and locks: Execute called directly, COM, shared connections, freed objects, locks taken twice, Synchronize deadlocks, read-lock writes",
+      "intro": "Read this when a program hangs, crashes or fails only now and then and it uses threads or tasks: drag-lint finds a thread whose Execute is called like a method, COM used on a thread that never initialised it, the main thread's database connection used by a worker, an object freed while a task still uses it, and a lock a thread takes twice.",
+      "wikiPage": "thread-safety-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --db <db> --rule com-in-thread-without-coinitialize"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule object-freed-while-task-runs"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "d03f24caa2872454c1aa53eb27cf8f9fde832b363b09ab66a01c7d3f49e00b91"
       }
     },
     {
@@ -24265,6 +24325,26 @@
         "wikiAnchor": "collection-modified-in-loop"
       },
       {
+        "id": "rule.com-in-thread-without-coinitialize",
+        "title": "com-in-thread-without-coinitialize",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Code that runs on a worker thread (Execute of a TThread descendant, an anonymous thread, a task, or a routine of the same unit it call... (concurrency, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule com-in-thread-without-coinitialize"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "com-in-thread-without-coinitialize"
+      },
+      {
         "id": "rule.com-string-ownership",
         "title": "com-string-ownership",
         "group": "linting",
@@ -25143,6 +25223,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "cyclomatic-complexity"
+      },
+      {
+        "id": "rule.dangling-else",
+        "title": "dangling-else",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An else indented like an outer if belongs to the inner one (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dangling-else"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dangling-else"
       },
       {
         "id": "rule.data-clump",
@@ -26465,6 +26565,26 @@
         "wikiAnchor": "dll-export-unsafe"
       },
       {
+        "id": "rule.doc-deprecated-without-directive",
+        "title": "doc-deprecated-without-directive",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Comment calls a routine or a type deprecated, the declaration has no deprecated directive (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule doc-deprecated-without-directive"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "doc-deprecated-without-directive"
+      },
+      {
         "id": "rule.doc-drift",
         "title": "doc-drift",
         "group": "linting",
@@ -27425,6 +27545,26 @@
         "wikiAnchor": "except-handler-order"
       },
       {
+        "id": "rule.except-only-reraises",
+        "title": "except-only-reraises",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "try..except whose handlers only raise the exception again has no effect (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule except-only-reraises"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "except-only-reraises"
+      },
+      {
         "id": "rule.exception-as-loop-control",
         "title": "exception-as-loop-control",
         "group": "linting",
@@ -27863,6 +28003,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "field-ownership-unclear"
+      },
+      {
+        "id": "rule.field-written-under-read-lock",
+        "title": "field-written-under-read-lock",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A field of the class is written between BeginRead and EndRead of a read-write lock: the readers that share the lock race on it (CWE-362... (bug-patterns, error)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule field-written-under-read-lock"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "field-written-under-read-lock"
       },
       {
         "id": "rule.file-exists-toctou",
@@ -30385,6 +30545,26 @@
         "wikiAnchor": "lock-release-kind-mismatch"
       },
       {
+        "id": "rule.lock-taken-twice",
+        "title": "lock-taken-twice",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A TSpinLock or TLightweightMREW is taken again by the routine that holds it, directly or in a method of the same class it calls: the lo... (bug-patterns, error)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule lock-taken-twice"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "lock-taken-twice"
+      },
+      {
         "id": "rule.lookup-source-filtered",
         "title": "lookup-source-filtered",
         "group": "linting",
@@ -31663,6 +31843,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "null-compare"
+      },
+      {
+        "id": "rule.object-freed-while-task-runs",
+        "title": "object-freed-while-task-runs",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A local object used by the code of a TTask or an anonymous thread is freed by the routine that started it, with no wait in between: th... (concurrency, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule object-freed-while-task-runs"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "object-freed-while-task-runs"
       },
       {
         "id": "rule.object-leak",
@@ -33145,6 +33345,26 @@
         "wikiAnchor": "repeated-type-switch"
       },
       {
+        "id": "rule.repeated-word",
+        "title": "repeated-word",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A small word written twice in a row in a comment or a text: the the (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule repeated-word"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "repeated-word"
+      },
+      {
         "id": "rule.replace-temp-with-query",
         "title": "replace-temp-with-query",
         "group": "linting",
@@ -34223,6 +34443,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "setlength-uninitialized-read"
+      },
+      {
+        "id": "rule.shared-database-component-in-thread",
+        "title": "shared-database-component-in-thread",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Code that runs on a worker thread uses a connection or dataset (TCustomConnection, TDataSet descendant) of a data module or form reach... (concurrency, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule shared-database-component-in-thread"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "shared-database-component-in-thread"
       },
       {
         "id": "rule.shared-marker-legacy-shape",
@@ -35385,6 +35625,26 @@
         "wikiAnchor": "task-exception-unobserved"
       },
       {
+        "id": "rule.task-synchronize-deadlock",
+        "title": "task-synchronize-deadlock",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A form or frame method waits (TParallel.For, Wait, Value, TTask.WaitForAll / WaitForAny without a time limit) for a task whose code ca... (concurrency, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule task-synchronize-deadlock"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "task-synchronize-deadlock"
+      },
+      {
         "id": "rule.thread-configured-after-start",
         "title": "thread-configured-after-start",
         "group": "linting",
@@ -35403,6 +35663,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "thread-configured-after-start"
+      },
+      {
+        "id": "rule.thread-execute-called-directly",
+        "title": "thread-execute-called-directly",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Execute of a TThread descendant is called like a plain method (T.Execute): the body runs on the calling thread and no thread starts (C... (concurrency, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule thread-execute-called-directly"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "thread-execute-called-directly"
       },
       {
         "id": "rule.thread-loop-without-terminated",
@@ -35523,6 +35803,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "threadvar-managed"
+      },
+      {
+        "id": "rule.threadvar-set-in-initialization",
+        "title": "threadvar-set-in-initialization",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A threadvar is assigned only in the initialization section and read by a routine of the unit: initialization runs on the main thread,... (concurrency, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule threadvar-set-in-initialization"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "threadvar-set-in-initialization"
       },
       {
         "id": "rule.tls-verification-disabled",
@@ -37243,6 +37543,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "write-only-property"
+      },
+      {
+        "id": "rule.write-to-read-only-open",
+        "title": "write-to-read-only-open",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Write to a file or a registry key that was opened for reading only (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule write-to-read-only-open"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "write-to-read-only-open"
       },
       {
         "id": "rule.writeln-in-gui-app",
