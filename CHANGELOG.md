@@ -27,7 +27,7 @@ No change to extraction or resolution by the 2.1 work itself: an index written b
 - Seven more tools, 28 in all: `find_unit`, `search_text`, `outline`, `get_unit_usage`, `find_callees`, `index_status`, `reindex`. Only `reindex` writes.
 
 ### Coverage
-- `import-coverage` matches the reports that real Delphi coverage runs write: free routines, dotted unit names, class operators, class constructors.
+- `import-coverage` matches the reports that real Delphi coverage runs write: free routines, dotted unit names, class constructors and destructors.
 ## v2.0.0 -- unreleased
 
 **First stable release.** The command line (every verb, flag, exit code and `--json` shape) and the MCP tools are the stable interface: from 2.0 they only expand. The index file (`.sqlite`) is internal: its layout is documented in `docs\INDEX-SCHEMA.md` but may change in any release. **Re-parse release:** every index is parsed again on its next run. The field repository moves to schema 12 (the new table and column width are created when a repository is migrated).
