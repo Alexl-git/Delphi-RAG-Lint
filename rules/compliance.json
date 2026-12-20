@@ -196,6 +196,7 @@
   "equals-without-gethashcode": {"cwe": ["CWE-581"]},
   "event-call-without-assigned": {"cwe": ["CWE-476"]},
   "except-handler-order": {"cwe": ["CWE-561"]},
+  "exception-as-loop-control": {},
   "exception-constructed-but-not-raised": {},
   "exception-escapes-thread": {"cwe": ["CWE-248"]},
   "exception-freed": {"cwe": ["CWE-415"]},

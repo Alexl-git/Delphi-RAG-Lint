@@ -37,6 +37,7 @@ uses
   , DRagLint.V210.BugShape.Support
   , DRagLint.V210.RecordFacts
   , DRagLint.V210.BooleanEval
+  , DRagLint.V210.ExceptionFlow
   ;
 
 type
@@ -66,6 +67,7 @@ end;
 procedure BuildRules;
 begin
   Add(RULE_FULL_EVAL_GUARD, CheckBooleanEval, 'Under $B+ the right side of and / or runs even when the left side was meant to protect it', False);
+  Add(RULE_EXCEPTION_LOOP, CheckExceptionFlow, 'Inside a loop an exception is raised and caught again only to skip a value');
 end;
 
 class procedure TV210DataShapeRules.Catalog(const ADecls: TList<TV151RuleDecl>);

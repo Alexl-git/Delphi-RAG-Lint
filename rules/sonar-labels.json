@@ -196,6 +196,7 @@
   "equals-without-gethashcode": {"type": "reliability"},
   "event-call-without-assigned": {"type": "reliability"},
   "except-handler-order": {"type": "reliability"},
+  "exception-as-loop-control": {"type": "maintainability"},
   "exception-constructed-but-not-raised": {"type": "reliability"},
   "exception-escapes-thread": {"type": "reliability"},
   "exception-freed": {"type": "reliability"},

@@ -257,6 +257,7 @@ uses
   DRagLint.V210.BugShape.Support in '..\lint\v210\DRagLint.V210.BugShape.Support.pas',
   DRagLint.V210.RecordFacts in '..\lint\v210\DRagLint.V210.RecordFacts.pas',
   DRagLint.V210.BooleanEval in '..\lint\v210\DRagLint.V210.BooleanEval.pas',
+  DRagLint.V210.ExceptionFlow in '..\lint\v210\DRagLint.V210.ExceptionFlow.pas',
   DRagLint.V210.DataShapes in '..\lint\v210\DRagLint.V210.DataShapes.pas',
   DRagLint.V168.SCA in '..\lint\v168\DRagLint.V168.SCA.pas',
   DRagLint.Fix.V168.SCA in '..\lint\fixers\DRagLint.Fix.V168.SCA.pas',
