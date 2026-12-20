@@ -1,7 +1,8 @@
 # Changelog
 
-All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
-breaking changes** until v2.0.
+All notable changes to Delphi-RAG-Lint. Commands, flags and the index format can
+change between versions: read the sections between your version and the new one.
+Most releases before 2.0 carry an `-alpha` suffix.
 
 ## v1.70.0-alpha -- 2026-12-18
 

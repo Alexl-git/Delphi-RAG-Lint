@@ -87,6 +87,7 @@
         <DCCReference Include="..\index\DRagLint.Index.Plan.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.Coverage.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.Resolver.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.Model.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.StudioEnv.pas"/>
         <DCCReference Include="Config.ManifestSession.pas"/>
         <DCCReference Include="Config.MainForm.pas">

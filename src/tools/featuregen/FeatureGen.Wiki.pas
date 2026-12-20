@@ -842,8 +842,8 @@ begin
   lKeys := TList<string>.Create;
   try
     lSb.Append(pM.HomeIntro.TrimRight + CRLF + CRLF);
-    lSb.Append('**Status: alpha** (current release v' + pM.Product + '; extractor ' + pM.Extractor + ', resolver ' + pM.Resolver
-      + ', index schema ' + pM.Schema + '). Expect breaking changes. The index format is stable within a schema version; the CLI surface is not yet frozen.' + CRLF + CRLF);
+    lSb.Append('**Current release: v' + pM.Product + '** (extractor ' + pM.Extractor + ', resolver ' + pM.Resolver
+      + ', index schema ' + pM.Schema + '). Under active development: the index format is stable within a schema version, the CLI surface can still change between releases.' + CRLF + CRLF);
     lSb.Append('## Start here' + CRLF + CRLF + '| Page | For |' + CRLF + '|---|---|' + CRLF);
     lSb.Append('| **[Features](Features)** | Everything it does, grouped |' + CRLF);
     lSb.Append('| **[Feature Index](Feature-Index)** | Every feature by the surface it is reached from |' + CRLF);
