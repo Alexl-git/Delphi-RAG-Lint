@@ -62,7 +62,7 @@
     row) prints a [warn] line, a [FAIL] under -StrictExplain -- a new release cannot pass on the old reasons alone.
 
   Exit: 0 every row green, 1 any UNEXPLAINED / FAIL, 2 setup.
-  Run: pwsh -File tests\autotest\reparse_acceptance.ps1 -Exe <drag-lint.exe> -OldDb <1.61 copy> -NewDb <1.63 copy>
+  Run: pwsh -File tools\reparse_acceptance.ps1 -Exe <drag-lint.exe> -OldDb <1.61 copy> -NewDb <1.63 copy>
          [-OldLog <f>] [-NewLog <f>] [-Explain <base>[,<pair>...]] [-WriteExplain <draft>] [-Controls <f>] [-Out <report.txt>]
          [-StrictExplain] [-PairLayerRows <N>]
        pwsh -File ... -Snapshot <file> -RealDb <db>[,<db>...]     (before the re-parse)
