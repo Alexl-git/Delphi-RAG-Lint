@@ -1,0 +1,17 @@
+U0 the unit tests build	runtime	1	
+U1 unit tests (Summary: pass=* fail=*)	runtime	1	
+C0 the read runs	runtime	1	
+C1 a memory table copied from an inherited dataset gets the ancestor's table	runtime	1	
+C1b ... and a field the descendant adds to the inherited dataset is a column of it (no "no table column" for NOTE)	runtime	1	
+C2 a dataset the descendant DFM does not mention	runtime	1	
+C3 two levels up	runtime	1	
+C4 the SQL the descendant states wins	runtime	1	
+C5 AttachTable(X.Table, nil) links to dataset X	runtime	1	
+C6 a lookup dataset that is only in the ancestor gives its table	runtime	1	
+C7a two DFMs with the ancestor class: not picked, warned; the copy of a table-less dataset is a HOME linked from it (1.67 TT-1, was unresolved)	runtime	1	
+C7b no unit beside the inherited DFM (the copy is a HOME linked from the unread ancestor dataset, 1.67 TT-1)	runtime	1	
+C7c the ancestor class has no DFM in the folder (the copy is a HOME linked from the unread ancestor dataset, 1.67 TT-1)	runtime	1	
+C7d a name no DFM of the chain has	runtime	1	
+C8a what was followed is a warning	runtime	1	
+C8b links summary	runtime	1	
+C8c a dry run writes no byte	runtime	1	

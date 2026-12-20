@@ -1,0 +1,112 @@
+autotest__run_closure_mainsource	the closure printed (raw shape)	TDLT2a4ClosureMainsourceTest.MainSourceBeatsSibling	exe	check-for-check
+autotest__run_closure_mainsource	RealA.pas (member of other.dpr) is in the closure	TDLT2a4ClosureMainsourceTest.MainSourceBeatsSibling	exe	check-for-check
+autotest__run_closure_mainsource	DecoyA.pas (member of the sibling P.dpr) is not	TDLT2a4ClosureMainsourceTest.MainSourceBeatsSibling	exe	check-for-check
+autotest__run_closure_mainsource	SubA.pas is in the closure	TDLT2a4ClosureMainsourceTest.MainSourceInSubfolder	exe	check-for-check
+autotest__run_closure_mainsource	PkgA.pas is in the closure	TDLT2a4ClosureMainsourceTest.MainSourceIsPackage	exe	check-for-check
+autotest__run_closure_mainsource	SibA.pas is in the closure	TDLT2a4ClosureMainsourceTest.NoMainSourceUsesSibling	exe	check-for-check
+autotest__run_closure_mainsource	SibA.pas is in the closure	TDLT2a4ClosureMainsourceTest.MissingMainSourceFallsBack	exe	check-for-check
+autotest__run_convert_apply_only	V the fixture index was built	TDLT2c4OnlyTest.OnlyCheck	exe	check-for-check
+autotest__run_convert_apply_only	N3a --only btnOne: exit 0, one instance converted, only_matched = [btnOne], only_unmatched = []	TDLT2c4OnlyTest.OnlyCheck	exe	check-for-check
+autotest__run_convert_apply_only	N3b --only btnOne,Nope: exit 0, one converted, only_matched = [btnOne], only_unmatched = [Nope]	TDLT2c4OnlyTest.OnlyCheck	exe	check-for-check
+autotest__run_convert_apply_only	N3c --only BTNONE (case differs): btnOne converts; matched spelled as given	TDLT2c4OnlyTest.OnlyCheck	exe	check-for-check
+autotest__run_convert_apply_only	N3d no --only: both keys present and [], both instances converted	TDLT2c4OnlyTest.OnlyCheck	exe	check-for-check
+autotest__run_convert_apply_only	N3e text: one "--only: no #convert instance named Nope, Zip (ignored)" line, exit 0	TDLT2c4OnlyTest.OnlyCheck	exe	check-for-check
+autotest__run_convert_apply_only	N3f --only naming nothing at all: only_unmatched = [Nope], only_matched = [] (the exit is the zero-instance one, unchanged)	TDLT2c4OnlyTest.OnlyCheck	exe	check-for-check
+autotest__run_convert_apply_only	N4a info --json: capabilities.only_skips_unit_rules is JSON true	TDLT2c4OnlyTest.OnlyCheck	exe	check-for-check
+autotest__run_convert_apply_only	N4e control, no --only: both converted, the LibA removal planned, no skipped row	TDLT2c4OnlyTest.OnlyCheck	exe	check-for-check
+autotest__run_convert_apply_only	N4b --only btnOne --apply + #unuse LibA: exit 0, btnOne converted, btnTwo and LibA left	TDLT2c4OnlyTest.OnlyCheck	exe	check-for-check
+autotest__run_convert_apply_only	N4c ... uses[] carries {action skipped, unit LibA, rule #unuse LibA, reason}	TDLT2c4OnlyTest.OnlyCheck	exe	check-for-check
+autotest__run_convert_apply_only	N4d ... and a "line 3: warning:" line in warnings[]	TDLT2c4OnlyTest.OnlyCheck	exe	check-for-check
+autotest__run_convert_scaffold_assignability	index exits 0	TDLT2d3ConvertScaffoldAssignabilityTest.Index_Exit0	exe	check-for-check
+autotest__run_convert_scaffold_assignability	scaffold (default) exits 0	TDLT2d3ConvertScaffoldAssignabilityTest.Default_Exit0	exe	check-for-check
+autotest__run_convert_scaffold_assignability	default: Color gets a concrete #link	TDLT2d3ConvertScaffoldAssignabilityTest.Default_ColorLinked	exe	check-for-check
+autotest__run_convert_scaffold_assignability	default: KMax (read-only) NOT mentioned at all	TDLT2d3ConvertScaffoldAssignabilityTest.Default_KMaxAbsent	exe	check-for-check
+autotest__run_convert_scaffold_assignability	default: Caption gets NO #link line	TDLT2d3ConvertScaffoldAssignabilityTest.Default_CaptionNoLink	exe	check-for-check
+autotest__run_convert_scaffold_assignability	default: Caption gets NO #default line	TDLT2d3ConvertScaffoldAssignabilityTest.Default_CaptionNoDefault	exe	check-for-check
+autotest__run_convert_scaffold_assignability	default: Caption (FROM side) correctly reported DROPPED	TDLT2d3ConvertScaffoldAssignabilityTest.Default_CaptionDropped	exe	check-for-check
+autotest__run_convert_scaffold_assignability	default: FThing (writable field) gets NO #link line	TDLT2d3ConvertScaffoldAssignabilityTest.Default_FThingNoLink	exe	check-for-check
+autotest__run_convert_scaffold_assignability	default: FThing (writable field) gets NO #default line	TDLT2d3ConvertScaffoldAssignabilityTest.Default_FThingNoDefault	exe	check-for-check
+autotest__run_convert_scaffold_assignability	default: FThing (FROM side) correctly reported DROPPED	TDLT2d3ConvertScaffoldAssignabilityTest.Default_FThingDropped	exe	check-for-check
+autotest__run_convert_scaffold_assignability	--surface dfm exits 0	TDLT2d3ConvertScaffoldAssignabilityTest.Explicit_Exit0	exe	check-for-check
+autotest__run_convert_scaffold_assignability	--surface dfm output == default output	TDLT2d3ConvertScaffoldAssignabilityTest.Explicit_EqualsDefault	exe	check-for-check
+autotest__run_convert_scaffold_assignability	--surface pas exits 0	TDLT2d3ConvertScaffoldAssignabilityTest.Pas_Exit0	exe	check-for-check
+autotest__run_convert_scaffold_assignability	pas: Color still gets a concrete #link	TDLT2d3ConvertScaffoldAssignabilityTest.Pas_ColorLinked	exe	check-for-check
+autotest__run_convert_scaffold_assignability	pas: Caption (public-only) NOW INCLUDED with a concrete #link	TDLT2d3ConvertScaffoldAssignabilityTest.Pas_CaptionIncluded	exe	check-for-check
+autotest__run_convert_scaffold_assignability	pas: KMax (read-only) STILL NOT mentioned at all	TDLT2d3ConvertScaffoldAssignabilityTest.Pas_KMaxAbsent	exe	check-for-check
+autotest__run_convert_scaffold_assignability	pas: FThing (writable field) NOW INCLUDED with a concrete #link	TDLT2d3ConvertScaffoldAssignabilityTest.Pas_FThingIncluded	exe	check-for-check
+autotest__run_convert_scaffold_assignability	scaffold --out exits 0	TDLT2d3ConvertScaffoldAssignabilityTest.Out_Exit0	exe	check-for-check
+autotest__run_convert_scaffold_assignability	emitted file exists	TDLT2d3ConvertScaffoldAssignabilityTest.Out_FileExists	exe	check-for-check
+autotest__run_convert_scaffold_assignability	round-trip convert-validate: exit 0, OK, and ONLY 3 unreachable warnings on stdout (Caption public in TTo, FThing public in TTo, FThing public in TFrom)	TDLT2d3ConvertScaffoldAssignabilityTest.RoundTrip_ThreeUnreachableWarnings	exe	check-for-check
+autotest__run_convert_scaffold_assignability	bad --surface value exits 2	TDLT2d3ConvertScaffoldAssignabilityTest.BadSurface_Exit2	exe	check-for-check
+autotest__run_index_content_hash_skip	C1 baseline parses both files	TDLT2f1IndexContentHashSkipTest.F1ContentHashCheck	exe	check-for-check
+autotest__run_index_content_hash_skip	C2 touch only: nothing re-parsed, both up-to-date	TDLT2f1IndexContentHashSkipTest.F1ContentHashCheck	exe	check-for-check
+autotest__run_index_content_hash_skip	C3 mtime refreshed: still nothing re-parsed	TDLT2f1IndexContentHashSkipTest.F1ContentHashCheck	exe	check-for-check
+autotest__run_index_content_hash_skip	C4 real content change re-parses exactly that file	TDLT2f1IndexContentHashSkipTest.F1ContentHashCheck	exe	check-for-check
+autotest__run_v156_ANCDFM	U0 the unit tests build	TDLT4e2V156AncdfmTest.T4e2V156AncdfmCheck	exe	check-for-check
+autotest__run_v156_ANCDFM	U1 unit tests (Summary: pass=* fail=*)	TDLT4e2V156AncdfmTest.T4e2V156AncdfmCheck	exe	check-for-check
+autotest__run_v156_ANCDFM	C0 the read runs	TDLT4e2V156AncdfmTest.T4e2V156AncdfmCheck	exe	check-for-check
+autotest__run_v156_ANCDFM	C1 a memory table copied from an inherited dataset gets the ancestor's table	TDLT4e2V156AncdfmTest.T4e2V156AncdfmCheck	exe	check-for-check
+autotest__run_v156_ANCDFM	C1b ... and a field the descendant adds to the inherited dataset is a column of it (no "no table column" for NOTE)	TDLT4e2V156AncdfmTest.T4e2V156AncdfmCheck	exe	check-for-check
+autotest__run_v156_ANCDFM	C2 a dataset the descendant DFM does not mention	TDLT4e2V156AncdfmTest.T4e2V156AncdfmCheck	exe	check-for-check
+autotest__run_v156_ANCDFM	C3 two levels up	TDLT4e2V156AncdfmTest.T4e2V156AncdfmCheck	exe	check-for-check
+autotest__run_v156_ANCDFM	C4 the SQL the descendant states wins	TDLT4e2V156AncdfmTest.T4e2V156AncdfmCheck	exe	check-for-check
+autotest__run_v156_ANCDFM	C5 AttachTable(X.Table, nil) links to dataset X	TDLT4e2V156AncdfmTest.T4e2V156AncdfmCheck	exe	check-for-check
+autotest__run_v156_ANCDFM	C6 a lookup dataset that is only in the ancestor gives its table	TDLT4e2V156AncdfmTest.T4e2V156AncdfmCheck	exe	check-for-check
+autotest__run_v156_ANCDFM	C7a two DFMs with the ancestor class: not picked, warned; the copy of a table-less dataset is a HOME linked from it (1.67 TT-1, was unresolved)	TDLT4e2V156AncdfmTest.T4e2V156AncdfmCheck	exe	check-for-check
+autotest__run_v156_ANCDFM	C7b no unit beside the inherited DFM (the copy is a HOME linked from the unread ancestor dataset, 1.67 TT-1)	TDLT4e2V156AncdfmTest.T4e2V156AncdfmCheck	exe	check-for-check
+autotest__run_v156_ANCDFM	C7c the ancestor class has no DFM in the folder (the copy is a HOME linked from the unread ancestor dataset, 1.67 TT-1)	TDLT4e2V156AncdfmTest.T4e2V156AncdfmCheck	exe	check-for-check
+autotest__run_v156_ANCDFM	C7d a name no DFM of the chain has	TDLT4e2V156AncdfmTest.T4e2V156AncdfmCheck	exe	check-for-check
+autotest__run_v156_ANCDFM	C8a what was followed is a warning	TDLT4e2V156AncdfmTest.T4e2V156AncdfmCheck	exe	check-for-check
+autotest__run_v156_ANCDFM	C8b links summary	TDLT4e2V156AncdfmTest.T4e2V156AncdfmCheck	exe	check-for-check
+autotest__run_v156_ANCDFM	C8c a dry run writes no byte	TDLT4e2V156AncdfmTest.T4e2V156AncdfmCheck	exe	check-for-check
+autotest__run_v156_GCW	U0 the unit tests build	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	U1 unit tests (SUMMARY pass=* fail=*), none skipped	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E0 repository y restored	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E1a one change per column, the whole editor on one line, unchecked: the form does not load the class yet	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E1b the warning names the class and the unit that registers it	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E1c a row whose column the form lacks: a warning, no change; a row without an editor: nothing	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E1d a dry run writes no byte	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E2a --apply leaves the unchecked editors out	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E2b --select writes the one it names: after DataBinding, class first	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E2c nothing else in the DFM, the unit untouched	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E3a the unit uses cxCurrencyEdit and cxDropDownEdit: both changes are checked, no warning	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E3b --apply writes both: golden bytes of the two columns	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E3c nothing else in the DFM, the unit untouched, a backup of the DFM	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E4a a second plan reads the written file: nothing more to do for the editors	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E4b convert.exe: to binary and back gives the same text	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E5 the form compiles and loads: both columns have their editor class and its properties	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E0 repository y2 restored	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E6a the same class, other properties: old -> new, checked without the unit; the class is in the form now, so the combo box is still unchecked	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E6b --apply replaces the stated lines, nothing else	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E0 repository y3 restored	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E7a the new column shows its editor; a warning names cxLabel	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E7b the block: binding, class, properties	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E7c a second plan has nothing to do for it	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E0 repository y4 restored	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E8a PROPERTIES with a line that is not a Properties line: BLOCKED	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E8b a column of a field the selection removes gets no editor	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E0 repository y5 restored	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E9a the column exists: one unchecked handler per missing event, no column insert	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E9b --apply never writes them	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E9c --select of one handler needs no column: the DFM assigns it, the unit declares and holds it	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_v156_GCW	E9d the assigned handler is not planned again; the other one still is	TDLT4e3V156GcwTest.T4e3V156GcwCheck	exe	check-for-check
+autotest__run_fieldrepo_alter	the test runner builds (gated dcc)	TDLT4e1FieldrepoAlterTest.TT4e1FieldrepoAlterCheck	exe	check-for-check
+autotest__run_fieldrepo_alter	the test exe exists	TDLT4e1FieldrepoAlterTest.TT4e1FieldrepoAlterCheck	exe	check-for-check
+autotest__run_fieldrepo_alter	no unexpected SKIP line	TDLT4e1FieldrepoAlterTest.TT4e1FieldrepoAlterCheck	exe	check-for-check
+autotest__run_fieldrepo_alter	a summary line (the runner did not crash)	TDLT4e1FieldrepoAlterTest.TT4e1FieldrepoAlterCheck	exe	check-for-check
+autotest__run_fieldrepo_alter	exit 0 and fail=0	TDLT4e1FieldrepoAlterTest.TT4e1FieldrepoAlterCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_tier	the test runner builds (gated dcc)	TDLT4e1FieldrepoLookupTierTest.TT4e1FieldrepoLookupTierCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_tier	the test exe exists	TDLT4e1FieldrepoLookupTierTest.TT4e1FieldrepoLookupTierCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_tier	no unexpected SKIP line	TDLT4e1FieldrepoLookupTierTest.TT4e1FieldrepoLookupTierCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_tier	a summary line (the runner did not crash)	TDLT4e1FieldrepoLookupTierTest.TT4e1FieldrepoLookupTierCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_tier	exit 0 and fail=0	TDLT4e1FieldrepoLookupTierTest.TT4e1FieldrepoLookupTierCheck	exe	check-for-check
+autotest__run_fieldrepo_schema	the test runner builds (gated dcc)	TDLT4e1FieldrepoSchemaTest.TT4e1FieldrepoSchemaCheck	exe	check-for-check
+autotest__run_fieldrepo_schema	the test exe exists	TDLT4e1FieldrepoSchemaTest.TT4e1FieldrepoSchemaCheck	exe	check-for-check
+autotest__run_fieldrepo_schema	no unexpected SKIP line	TDLT4e1FieldrepoSchemaTest.TT4e1FieldrepoSchemaCheck	exe	check-for-check
+autotest__run_fieldrepo_schema	a summary line (the runner did not crash)	TDLT4e1FieldrepoSchemaTest.TT4e1FieldrepoSchemaCheck	exe	check-for-check
+autotest__run_fieldrepo_schema	exit 0 and fail=0	TDLT4e1FieldrepoSchemaTest.TT4e1FieldrepoSchemaCheck	exe	check-for-check
+autotest__run_v163_RG_MODEL_facts8	the test runner builds (gated dcc)	TDLT4e1V163RgModelFacts8Test.TT4e1V163RgModelFacts8Check	exe	check-for-check
+autotest__run_v163_RG_MODEL_facts8	the test exe exists	TDLT4e1V163RgModelFacts8Test.TT4e1V163RgModelFacts8Check	exe	check-for-check
+autotest__run_v163_RG_MODEL_facts8	no unexpected SKIP line	TDLT4e1V163RgModelFacts8Test.TT4e1V163RgModelFacts8Check	exe	check-for-check
+autotest__run_v163_RG_MODEL_facts8	a summary line (the runner did not crash)	TDLT4e1V163RgModelFacts8Test.TT4e1V163RgModelFacts8Check	exe	check-for-check
+autotest__run_v163_RG_MODEL_facts8	exit 0 and fail=0	TDLT4e1V163RgModelFacts8Test.TT4e1V163RgModelFacts8Check	exe	check-for-check

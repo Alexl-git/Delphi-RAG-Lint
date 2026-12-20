@@ -1,0 +1,6 @@
+the closure printed (raw shape)	runtime	1	
+RealA.pas (member of other.dpr) is in the closure	runtime	1	
+DecoyA.pas (member of the sibling P.dpr) is not	runtime	1	
+SubA.pas is in the closure	runtime	1	
+PkgA.pas is in the closure	runtime	1	
+SibA.pas is in the closure	runtime	2	
