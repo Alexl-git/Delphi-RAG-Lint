@@ -272,6 +272,7 @@ uses
   , DRagLint.V169.RcH2
   , DRagLint.V169.AliasRules
   , DRagLint.V169.Sonar4
+  , DRagLint.V210.NumRules
   ;
 
 type
@@ -339,6 +340,12 @@ end;
 
 { Raw-byte entry point of a lane that checks the project only (v164 REPODFM). }
 function NoBytesCheck(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;
+begin
+  Result:= nil;
+end;
+
+{ Project-wide entry point of a lane that checks single files only (2.1 NUM210). }
+function NoProjectCheck(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
 begin
   Result:= nil;
 end;
@@ -438,7 +445,9 @@ begin
     // v169 lane READ169-ALIAS (1.69): interface-object-mixing-across-routines (OFF, needs --db; reads the G-57 alias facts).
     Lane('ALIASMIX', TV169AliasRules.Catalog, TV169AliasRules.CheckFile, NoFileCheck, NoBytesCheck, TV169AliasRules.CheckProject),
     // v169 lane SONAR-4 (1.69): secret-in-config-file (SQ-4), sent-not-handled (G-71, lint-all --counterpart-db).
-    Lane('SONAR4',   TV169Sonar4Rules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV169Sonar4Rules.CheckProject)];
+    Lane('SONAR4',   TV169Sonar4Rules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV169Sonar4Rules.CheckProject),
+    // 2.1 number rules: overflow test, floating-point counter, domain, NaN, smallest integer, xor, random.
+    Lane('NUM210',   TV210NumRules.Catalog, TV210NumRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck)];
 end;
 
 procedure BuildDecls;

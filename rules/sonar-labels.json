@@ -342,6 +342,7 @@
   "managed-type-raw-memory": {"type": "reliability"},
   "manual-inrange": {"type": "maintainability"},
   "manual-rounding": {"type": "reliability"},
+  "math-argument-out-of-domain": {"type": "reliability"},
   "math-single-overload": {"type": "reliability"},
   "member-could-be-private": {"type": "reliability"},
   "memory-op-count-exceeds-buffer": {"type": "reliability"},

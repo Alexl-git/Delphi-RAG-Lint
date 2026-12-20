@@ -342,6 +342,7 @@
   "managed-type-raw-memory": {"cwe": ["CWE-665"], "weak": ["CWE-665"]},
   "manual-inrange": {},
   "manual-rounding": {},
+  "math-argument-out-of-domain": {"cwe": ["CWE-682"], "cert": ["FLP32-C"]},
   "math-single-overload": {},
   "member-could-be-private": {"cwe": ["CWE-1061"]},
   "memory-op-count-exceeds-buffer": {"cwe": ["CWE-787","CWE-805"]},
