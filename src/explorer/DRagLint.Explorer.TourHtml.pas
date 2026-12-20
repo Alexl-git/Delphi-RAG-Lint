@@ -10,8 +10,8 @@ uses
 /// <summary>The tour as an HTML fragment for the Tour tab of the page.</summary>
 /// <param name="pModel">A model after PlanTour.</param>
 /// <returns>'' without steps. Else one element <c>&lt;section class="step" id="step-N"&gt;</c> for each step, N from 1, with nothing
-/// around them; readable without script. Inside: the heading, the sentence in <c>p.why</c>, the facts in <c>ul.facts</c>, the links in
-/// <c>p.open</c>. A list without entries is left out.</returns>
+/// around them; readable without script. Inside: the heading, the sentence in <c>p.why</c>, the facts in <c>ul.facts</c> (in the data step
+/// the units of a table are links), the links in <c>p.open</c>. A list without entries is left out.</returns>
 /// <remarks>Texts pass HtmlEscape; links are UnitHash / AreaHash. No style, script, event attribute or full path: the
 /// page owns the CSS of <c>.step</c> and the moving between steps.</remarks>
 function TourHtml(const pModel: TExplorerModel): string;
@@ -19,7 +19,7 @@ function TourHtml(const pModel: TExplorerModel): string;
 implementation
 
 uses
-  System.SysUtils, DRagLint.Site.Html, DRagLint.Explorer.Html;
+  System.SysUtils, DRagLint.Site.Html, DRagLint.Explorer.Html, DRagLint.Explorer.Tour;
 
 const
   LF = #10;
@@ -30,6 +30,24 @@ begin
   Result:= '<a href="' + Hash + '">' + HtmlEscape(pLink.Text) + '</a>';
 end;
 
+{ a fact of the data step: the names of the units at its end become links }
+function TableFact(const pModel: TExplorerModel; const pFact: string; const pTable: TExplorerTable): string;
+begin
+  var Names:= TableUnitNames(pModel, pTable);
+  if (Names = '') or not pFact.EndsWith(Names) then
+    Exit(HtmlEscape(pFact));
+  var Links: TArray<string>;
+  for var U in pTable.Units do
+    Links:= Links + ['<a href="' + UnitHash(pModel.Units[U]) + '">' + HtmlEscape(pModel.Units[U].Name) + '</a>'];
+  Result:= HtmlEscape(pFact.Substring(0, Length(pFact) - Length(Names))) + string.Join(', ', Links) + '.';
+end;
+
+function FactHtml(const pModel: TExplorerModel; const pStep: TExplorerTourStep; pFact: Integer): string;
+begin
+  Result:= if (pStep.Kind = TOUR_DATA) and (pFact < Length(pModel.Facts.Tables)) then
+    TableFact(pModel, pStep.Facts[pFact], pModel.Facts.Tables[pFact]) else HtmlEscape(pStep.Facts[pFact]);
+end;
+
 procedure AddStep(const pModel: TExplorerModel; pStep: Integer; const pOut: TStringBuilder);
 begin
   var Step:= pModel.Tour[pStep];
@@ -38,8 +56,8 @@ begin
   if Step.Facts <> nil then
   begin
     pOut.Append('<ul class="facts">' + LF);
-    for var Fact in Step.Facts do
-      pOut.Append('<li>').Append(HtmlEscape(Fact)).Append('</li>' + LF);
+    for var F:= 0 to High(Step.Facts) do
+      pOut.Append('<li>').Append(FactHtml(pModel, Step, F)).Append('</li>' + LF);
     pOut.Append('</ul>' + LF);
   end;
   if Step.Links <> nil then
