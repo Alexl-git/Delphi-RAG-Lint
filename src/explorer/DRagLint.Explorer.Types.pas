@@ -48,7 +48,7 @@ type
     eskNone,
     /// <summary>The DocInsight summary of the item itself.</summary>
     eskDoc,
-    /// <summary>A unit without its own text: the summary of its most used class, named in Source.</summary>
+    /// <summary>A unit without its own text: the summary of its main class, named in Source.</summary>
     eskClass,
     /// <summary>First sentence of the ordinary comment at the top of the unit.</summary>
     eskHeader);
@@ -180,7 +180,7 @@ type
     Name: string;
     /// <summary>The unit that declares it: position in Units.</summary>
     UnitIndex: Integer;
-    /// <summary>Wired events in its .dfm.</summary>
+    /// <summary>All wired events in its .dfm, those of its components included.</summary>
     WiredEvents: Integer;
     /// <summary>It descends from TDataModule, so it is no window.</summary>
     IsDataModule: Boolean;
@@ -273,6 +273,8 @@ type
     Root: string;
     /// <summary>Indexer fingerprint of the index.</summary>
     Fingerprint: string;
+    /// <summary>When the index last took in a file, in seconds since 1970 (UTC), read from the index; 0 when unknown.</summary>
+    IndexedUnix: Int64;
     /// <summary>Units in the index that are not the project's own code.</summary>
     LeftOut: Integer;
     /// <summary>The own units, by lower-case path (ordinal).</summary>

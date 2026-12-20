@@ -181,7 +181,7 @@ end;
 
 procedure TDLExplorerStartTest.MainWindowNotFound;
 const
-  TEXT = 'Main window not found|Shop.dpr names no form for certain that it creates, shows or runs.|';
+  TEXT = 'Which window opens first|The project has forms, but Shop.dpr does not show which one opens first. To find it, follow the calls from there.|';
 begin
   Assert.AreEqual(TEXT, Step(Tour('begin'#10'end.'#10), 'main'), 'nothing shown');
   Assert.AreEqual(TEXT, Step(Tour('begin'#10'  with TLoginForm.Create(nil) do'#10'    ShowModal;'#10'  MainForm.ShowModal;'#10'end.'#10), 'main'),
