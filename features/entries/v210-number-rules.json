@@ -1,0 +1,25 @@
+{
+  "id": "v210-number-rules",
+  "title": "Overflow tests, floating-point counters, NaN and random ranges",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.0.0",
+  "summary": "eight rules for number code: overflow tests after the sum, 0.1 loop steps, Ln(0), NaN comparisons, Abs of the smallest integer, xor as power, Random(1)",
+  "intro": "Read this to find number code that compiles, runs and gives a wrong answer: an overflow check that can never fire, a loop that makes one pass too many, a hash bucket with a negative index.",
+  "wikiPage": "v210-number-rules",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint MyUnit.pas --rule overflow-test-after-arithmetic"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-20",
+    "by": "ENGINE",
+    "build": "1.70.0-alpha",
+    "surfaceHash": "211200063edc421a4908008275a819e3db5826375c8c59a2f124dea7cabcf3c3"
+  }
+}

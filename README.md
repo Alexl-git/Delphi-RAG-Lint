@@ -955,7 +955,7 @@ be written and writes nothing. This verb replaces `Register-DragLintProtocol.ps1
 |---|---:|---|
 | [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 21 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
 | [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 41 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
-| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 125 (+ 631 rules, 161 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
+| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 126 (+ 631 rules, 161 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
 | [Documentation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation) | 14 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation) |
 | [Refactoring and code generation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#refactoring-and-code-generation) | 25 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#refactoring-and-code-generation) |
 | [Component conversion](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#component-conversion) | 26 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#component-conversion) |
@@ -1505,6 +1505,14 @@ Counts above are the live catalog (`drag-lint rules --json`). New ids, with cate
 | `taint-log` | security / warning, OFF | Tainted data reaches a log sink (CWE-117 log forging) |
 | `credential-exposure` | security / warning | A credential value reaches a log, an exception text or a file (CWE-532, CWE-209, CWE-312) |
 | `credential-in-url-or-header` | security / warning | A URL literal with user and password, or a literal Authorization header value (CWE-798) |
+| `overflow-test-after-arithmetic` | bug-patterns / warning | `A + B < A` tested after the sum it should guard (CWE-190) |
+| `float-loop-counter` | bug-patterns / warning | A while / repeat loop that counts in steps of 0.1 |
+| `math-argument-out-of-domain` | bug-patterns / warning | `Ln(0)`, `Sqrt(-1)`, `ArcSin(2)` with a constant or proven argument |
+| `nan-comparison` | bug-patterns / warning | `X = NaN` is always False; use `IsNan` |
+| `abs-of-smallest-integer` | bug-patterns / warning | `Abs(Low(Integer))` and `Abs` of a hash can stay negative (CWE-190) |
+| `xor-used-as-power` | bug-patterns / warning | `2 xor 8` where a power was meant |
+| `random-constant-range` | bug-patterns / warning | `Random(1)`, `RandomRange(5, 6)`: always the same value |
+| `randomize-in-loop` | bug-patterns / hint | `Randomize` inside a loop |
 | `variant-in-loop` | refactoring / hint, OFF | Arithmetic on a Variant inside a loop (late-bound calls) |
 
 #### Compliance labels

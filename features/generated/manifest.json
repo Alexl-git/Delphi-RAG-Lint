@@ -7335,6 +7335,31 @@
       }
     },
     {
+      "id": "v210-number-rules",
+      "title": "Overflow tests, floating-point counters, NaN and random ranges",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.0.0",
+      "summary": "eight rules for number code: overflow tests after the sum, 0.1 loop steps, Ln(0), NaN comparisons, Abs of the smallest integer, xor as power, Random(1)",
+      "intro": "Read this to find number code that compiles, runs and gives a wrong answer: an overflow check that can never fire, a loop that makes one pass too many, a hash bucket with a negative index.",
+      "wikiPage": "v210-number-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint MyUnit.pas --rule overflow-test-after-arithmetic"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "211200063edc421a4908008275a819e3db5826375c8c59a2f124dea7cabcf3c3"
+      }
+    },
+    {
       "id": "parameter-type-too-wide",
       "title": "Parameter type too wide (lint rule)",
       "group": "linting",
@@ -22557,6 +22582,26 @@
   "families": {
     "lint-rules": [
       {
+        "id": "rule.abs-of-smallest-integer",
+        "title": "abs-of-smallest-integer",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Abs or negation of the smallest integer, and Abs of a hash value: the result stays negative (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule abs-of-smallest-integer"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "abs-of-smallest-integer"
+      },
+      {
         "id": "rule.absolute-overlay",
         "title": "absolute-overlay",
         "group": "linting",
@@ -26923,7 +26968,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "FillChar / FillMemory arguments swapped: the count is 0 and the fill value is a size, so nothing is filled (CWE-665). Write... (bug-patterns, warning, fixable)",
+        "summary": "FillChar / FillMemory arguments swapped: the byte count stands in the place of the fill value, so only as many bytes as the... (bug-patterns, warning, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -27055,6 +27100,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "float-equality-comparison"
+      },
+      {
+        "id": "rule.float-loop-counter",
+        "title": "float-loop-counter",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A while / repeat loop that counts with a floating-point variable and a step with no exact binary value (0.1) (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule float-loop-counter"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "float-loop-counter"
       },
       {
         "id": "rule.for-bound-modified-in-body",
@@ -29417,6 +29482,26 @@
         "wikiAnchor": "manual-rounding"
       },
       {
+        "id": "rule.math-argument-out-of-domain",
+        "title": "math-argument-out-of-domain",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Sqrt, Ln, Log10, ArcSin and similar with a constant argument the function is not defined for, also through a local that always holds it (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule math-argument-out-of-domain"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "math-argument-out-of-domain"
+      },
+      {
         "id": "rule.math-single-overload",
         "title": "math-single-overload",
         "group": "linting",
@@ -29897,6 +29982,26 @@
         "wikiAnchor": "mutable-global-variable"
       },
       {
+        "id": "rule.nan-comparison",
+        "title": "nan-comparison",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A comparison with NaN, whose answer is always the same; use IsNan (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule nan-comparison"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "nan-comparison"
+      },
+      {
         "id": "rule.nativeint-truncation",
         "title": "nativeint-truncation",
         "group": "linting",
@@ -30375,6 +30480,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "overflow-before-widening"
+      },
+      {
+        "id": "rule.overflow-test-after-arithmetic",
+        "title": "overflow-test-after-arithmetic",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An overflow test on the result of the arithmetic (`A + B < A`): it never fires when the sum is wider than the operands, and with over... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule overflow-test-after-arithmetic"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "overflow-test-after-arithmetic"
       },
       {
         "id": "rule.override-only-inherited",
@@ -31117,6 +31242,26 @@
         "wikiAnchor": "raise-in-hash-or-tostring"
       },
       {
+        "id": "rule.random-constant-range",
+        "title": "random-constant-range",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Random(0), Random(1) or RandomRange over one value: the result is always the same (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule random-constant-range"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "random-constant-range"
+      },
+      {
         "id": "rule.random-without-randomize",
         "title": "random-without-randomize",
         "group": "linting",
@@ -31135,6 +31280,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "random-without-randomize"
+      },
+      {
+        "id": "rule.randomize-in-loop",
+        "title": "randomize-in-loop",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Randomize inside a loop (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule randomize-in-loop"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "randomize-in-loop"
       },
       {
         "id": "rule.raw-memory-leak",
@@ -35215,6 +35380,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "xml-external-entities-enabled"
+      },
+      {
+        "id": "rule.xor-used-as-power",
+        "title": "xor-used-as-power",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "`2 xor 8` or `10 xor 3` where a power was meant (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule xor-used-as-power"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "xor-used-as-power"
       }
     ],
     "chart-questions": [
