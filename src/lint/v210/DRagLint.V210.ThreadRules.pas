@@ -151,7 +151,7 @@ const
 
 type
   { The checks over one unit. }
-  TThreadChecks = class
+  TThreadChecks = class  // dl:ok high-response@e3d9 -- REVIEWED 2026-12-20: four checks over one unit that share the thread bodies and the finding list
   strict private
     FPath: string;
     FCode: TThreadCode;

@@ -949,7 +949,7 @@ var
       else if ((ANode.NodeType = N_IDENT) or (ANode.NodeType = N_DOT)) and (ANode.Parent.NodeType = N_STATEMENT) then LName:= ANode;
       var LKey: string:= if LName.IsNull then '' else Key(LName);
       var LCallee: TTSNode;
-      if (LKey <> '') and not LKey.Contains('.') and not InWith(ANode) and not DeclaresName(ADef, LKey)
+      if (LKey <> '') and not LKey.Contains('.') and not InWith(ANode) and not DeclaresName(ADef, LKey)  // dl:ok boolean-expression-complexity@ce32 -- REVIEWED 2026-12-20: one guard per way the call is not a plain call of a method of this class
         and FRoutines.TryGetValue(LClass + '.' + LKey, LCallee) and not LCallee.IsNull and TakesLock(LCallee, ALock.Key, ALock.Mode) then
         Report(RULE_LOCK_TWICE, SEV_ERROR, Format('%s takes the lock %s, which this routine already holds (%s, line %d): the lock ' +
           'is not re-entrant, so the thread waits for itself for ever (CWE-764). Call a version that expects the lock to be held',

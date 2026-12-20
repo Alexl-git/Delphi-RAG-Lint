@@ -47,7 +47,7 @@ type
 
   /// <summary>The thread bodies of one unit, with the type and name questions the thread rules ask.</summary>
   /// <remarks>Not thread-safe; one instance per linted file. Reads the index, never writes it.</remarks>
-  TThreadCode = class
+  TThreadCode = class  // dl:ok high-response@faaf -- REVIEWED 2026-12-20: one reader of the thread bodies of a unit; the rules share its type and name questions
   strict private
     FSource: TThrbFile;
     FReader: TExprTypeReader;
