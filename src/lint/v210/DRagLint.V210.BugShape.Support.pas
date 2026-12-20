@@ -81,6 +81,39 @@ type
     /// <param name="ANode">Any node.</param>
     /// <returns>The defProc node; a null node outside every routine.</returns>
     class function Routine(const ANode: TTSNode): TTSNode; static;
+    /// <summary>The outermost enclosing routine: the method itself for code in a nested routine.</summary>
+    /// <param name="ANode">Any node.</param>
+    /// <returns>The defProc node; a null node outside every routine.</returns>
+    class function OuterRoutine(const ANode: TTSNode): TTSNode; static;
+    /// <summary>The constructor call of `raise EFoo.Create(..)`.</summary>
+    /// <param name="ARaise">A raise node.</param>
+    /// <returns>The exprCall node whose entity is `EFoo.Create`; a null node for every other raise.</returns>
+    class function RaisedCall(const ARaise: TTSNode): TTSNode; static;
+    /// <summary>One-based source line a node starts on.</summary>
+    /// <param name="ANode">Any node.</param>
+    /// <returns>The line.</returns>
+    class function LineOf(const ANode: TTSNode): Integer; static;
+    /// <summary>The text on a node's first line that stands before it.</summary>
+    /// <param name="ANode">Any node.</param>
+    /// <returns>'' for a node at the start of a line.</returns>
+    function TextBefore(const ANode: TTSNode): string;
+    /// <summary>Name of the class a declClass node declares, lower case, generic parameters cut off.</summary>
+    /// <param name="AClass">A declClass node.</param>
+    /// <returns>'' when it declares no named type.</returns>
+    function ClassKey(const AClass: TTSNode): string;
+    /// <summary>True when an identifier of that name occurs in or under a node.</summary>
+    /// <param name="ANode">Where to look.</param>
+    /// <param name="AName">The name, lower case.</param>
+    /// <returns>False for a name that occurs in a literal or a comment only.</returns>
+    function Mentions(const ANode: TTSNode; const AName: string): Boolean;
+    /// <summary>True for a plain name that is a local variable or a parameter of an enclosing routine.</summary>
+    /// <param name="ANode">The expression.</param>
+    /// <returns>False for everything else.</returns>
+    function IsLocalName(const ANode: TTSNode): Boolean;
+    /// <summary>True for a name, plain or qualified, that is proven to be a constant, an enum value or a class.</summary>
+    /// <param name="ANode">The expression.</param>
+    /// <returns>False when something else in this unit or in the index has the same name.</returns>
+    function IsConstantName(const ANode: TTSNode): Boolean;
     /// <summary>Type leaf of an expression, case as written in its declaration.</summary>
     /// <param name="ANode">The expression.</param>
     /// <returns>The index's answer, else the type written in this unit for a plain name; '' when unknown.</returns>
@@ -125,17 +158,19 @@ implementation
 
 uses
   System.StrUtils
+  , DRagLint.Core.Interfaces
   , DRagLint.V151.CMP.Support
   ;
 
 const
-  COLLECTED: array[0..14] of string = ('exprBinary', 'exprCall', 'assignment', 'range', 'declClass', 'defProc', 'declConst',
-    'literalString', 'if', 'ifElse', 'exprIf', 'for', 'raise', 'declType', 'declProc');
+  COLLECTED: array[0..17] of string = ('exprBinary', 'exprCall', 'assignment', 'range', 'declClass', 'defProc', 'declConst',
+    'literalString', 'if', 'ifElse', 'exprIf', 'for', 'raise', 'declType', 'declProc', 'statement', 'comment', 'declEnumValue');
   STRING_TYPES: array[0..5] of string = ('string', 'ansistring', 'unicodestring', 'rawbytestring', 'widestring', 'utf8string');
   NUMBER_TYPES: array[0..23] of string = ('integer', 'int64', 'cardinal', 'word', 'byte', 'smallint', 'shortint', 'longint',
     'longword', 'nativeint', 'nativeuint', 'uint64', 'fixedint', 'fixeduint', 'dword', 'single', 'double', 'extended', 'real',
     'currency', 'comp', 'tdatetime', 'tdate', 'ttime');
   N_IDENT = 'identifier';
+  N_DOT = 'exprDot';
   N_PARENS = 'exprParens';
   N_ROUTINE = 'defProc';
   N_LITERAL_STRING = 'literalString';
@@ -222,6 +257,53 @@ begin
   while (not Result.IsNull) and (Result.NodeType <> N_ROUTINE) do Result:= Result.Parent;
 end;
 
+class function TBugShapeUnit.OuterRoutine(const ANode: TTSNode): TTSNode;
+begin
+  Result:= Routine(ANode);
+  if Result.IsNull then Exit;
+  var LNext: TTSNode:= Routine(Result);
+  while not LNext.IsNull do
+  begin
+    Result:= LNext;
+    LNext:= Routine(Result);
+  end;
+end;
+
+class function TBugShapeUnit.RaisedCall(const ARaise: TTSNode): TTSNode;
+begin
+  Result:= if ARaise.NamedChildCount > 1 then ARaise.NamedChild(1) else Default(TTSNode);  // kRaise, then the expression
+  if Result.IsNull then Exit;
+  if (Result.NodeType <> 'exprCall') or (Result.ChildByField('entity').NodeType <> N_DOT) then Result:= Default(TTSNode);
+end;
+
+class function TBugShapeUnit.LineOf(const ANode: TTSNode): Integer;
+begin
+  Result:= Integer(ANode.StartPoint.row) + 1;
+end;
+
+function TBugShapeUnit.TextBefore(const ANode: TTSNode): string;
+begin
+  var LEnd: Integer:= Integer(ANode.StartByte);
+  var LStart: Integer:= LEnd;
+  while (LStart > 0) and (FSrc[LStart - 1] <> Ord(#10)) do Dec(LStart);
+  Result:= TEncoding.UTF8.GetString(FSrc, LStart, LEnd - LStart);
+end;
+
+function TBugShapeUnit.ClassKey(const AClass: TTSNode): string;
+begin
+  var LDecl: TTSNode:= AClass.Parent;
+  while (not LDecl.IsNull) and (LDecl.NodeType <> 'declType') do LDecl:= LDecl.Parent;
+  Result:= if LDecl.IsNull then '' else CmpLeaf(Key(LDecl.NamedChild(0)));
+end;
+
+function TBugShapeUnit.Mentions(const ANode: TTSNode; const AName: string): Boolean;
+begin
+  if ANode.NodeType = N_IDENT then Exit(Key(ANode) = AName);
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+    if Mentions(ANode.NamedChild(I), AName) then Exit(True);
+  Result:= False;
+end;
+
 { Adds the names of one declaration (`A, B: T`); a name declared twice with different types becomes ''. }
 procedure TBugShapeUnit.AddNames(const ADecl: TTSNode; ATypes: TDictionary<string, string>);
 var
@@ -297,6 +379,35 @@ function TBugShapeUnit.DeclaredType(const AIdent: TTSNode): string;
 begin
   Result:= CmpLeaf(DeclText(AIdent));
 end;
+
+function TBugShapeUnit.IsLocalName(const ANode: TTSNode): Boolean;
+begin
+  Result:= False;
+  if ANode.IsNull or (ANode.NodeType <> N_IDENT) then Exit;
+  var LRoutine: TTSNode:= Routine(ANode);
+  while not LRoutine.IsNull do
+  begin
+    if RoutineTypes(LRoutine).ContainsKey(Key(ANode)) then Exit(True);
+    LRoutine:= Routine(LRoutine);
+  end;
+end;
+
+function TBugShapeUnit.IsConstantName(const ANode: TTSNode): Boolean;
+begin
+  if ANode.IsNull or not MatchStr(ANode.NodeType, [N_IDENT, N_DOT]) or IsLocalName(ANode) then Exit(False);
+  var LName: string:= CmpLeaf(Key(ANode));
+  if UnitTypes.ContainsKey(LName) then Exit(False);
+  for var LKind: string in ['declConst', 'declEnumValue'] do
+    for var LDecl: TTSNode in Nodes(LKind) do
+      if Key(LDecl.NamedChild(0)) = LName then Exit(True);
+  Result:= False;
+  for var LStore: ISymbolStore in [FCtx.Store, FCtx.LibStore] do
+    if LStore <> nil then
+      for var LSym: TSymbol in LStore.FindSymbolsByNameAnyCase(LName) do
+        if LSym.Kind in [skConstDecl, skEnumValue, skClass, skInterface] then Result:= True
+        else if LSym.Kind not in [skLocalVar, skParam] then Exit(False);
+end;
+
 function TBugShapeUnit.Reader: TExprTypeReader;
 begin
   if FReader = nil then FReader:= TExprTypeReader.Create(FCtx.Store, FCtx.LibStore, FCtx.FileId, FSrc);

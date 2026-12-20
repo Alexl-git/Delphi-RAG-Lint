@@ -451,6 +451,13 @@
         <DCCReference Include="..\lint\v210\DRagLint.V210.CharRange.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.EpsilonNoAbs.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.EqualsRules.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.ReplaceNoEffect.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.DuplicateKey.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.EmptyMessage.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.ArgumentName.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.NilCheckOther.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.SelfNil.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.NestedComment.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.BugShapes.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.Modern.Support.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.PlusOneCompare.pas"/>

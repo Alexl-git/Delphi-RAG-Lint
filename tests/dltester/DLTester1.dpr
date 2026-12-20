@@ -385,7 +385,8 @@ uses
   DLT.Area.V200genowned in 'areas\v200genowned\DLT.Area.V200genowned.pas',
   DLT.Area.V171factspeed in 'areas\v171factspeed\DLT.Area.V171factspeed.pas',
   DLT.Area.V210graphout in 'areas\v210graphout\DLT.Area.V210graphout.pas',
-  DLT.Area.V210rulemod in 'areas\v210rulemod\DLT.Area.V210rulemod.pas';
+  DLT.Area.V210rulemod in 'areas\v210rulemod\DLT.Area.V210rulemod.pas',
+  DLT.Area.V210ruletext in 'areas\v210ruletext\DLT.Area.V210ruletext.pas';
 
 const
   EXIT_FAILED = 1;

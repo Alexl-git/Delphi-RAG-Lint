@@ -42,6 +42,13 @@ uses
   , DRagLint.V210.CharRange
   , DRagLint.V210.EpsilonNoAbs
   , DRagLint.V210.EqualsRules
+  , DRagLint.V210.ReplaceNoEffect
+  , DRagLint.V210.DuplicateKey
+  , DRagLint.V210.EmptyMessage
+  , DRagLint.V210.ArgumentName
+  , DRagLint.V210.NilCheckOther
+  , DRagLint.V210.SelfNil
+  , DRagLint.V210.NestedComment
   ;
 
 type
@@ -78,6 +85,13 @@ begin
   Add(RULE_EQUALS_CONSTANT, CheckEqualsConstant, 'Equals override always returns the same answer', False);
   Add(RULE_EQUALS_NO_NIL_CHECK, CheckEqualsNoNil, 'Equals override reads its argument without a nil or class test');
   Add(RULE_EQUALS_UNRELATED, CheckEqualsUnrelated, 'Objects of unrelated classes compared (A.Equals(B), A.ClassType = TFoo): never equal');
+  Add(RULE_REPLACE_NO_EFFECT, CheckReplaceNoEffect, 'Replacement with an empty pattern, or of a text by itself: the result is the input', False);
+  Add(RULE_DUPLICATE_DICT_KEY, CheckDuplicateKey, 'The same constant key is added to a dictionary twice: Add raises, AddOrSetValue loses a value', False);
+  Add(RULE_EXCEPTION_EMPTY_MESSAGE, CheckEmptyMessage, 'Exception raised with an empty message');
+  Add(RULE_ARGUMENT_UNKNOWN_PARAM, CheckArgumentName, 'Argument exception names a parameter the routine does not have', False);
+  Add(RULE_NIL_CHECK_OTHER, CheckNilCheckOther, 'Nil test after a lookup reads another variable than the one that was assigned', False);
+  Add(RULE_SELF_NIL_TEST, CheckSelfNil, 'Self tested for nil in a virtual method, where it never is nil');
+  Add(RULE_NESTED_COMMENT, CheckNestedComment, 'Block comment was not closed before the next one of its kind: the code between is commented out', False);
 end;
 
 class procedure TV210BugShapeRules.Catalog(const ADecls: TList<TV151RuleDecl>);
