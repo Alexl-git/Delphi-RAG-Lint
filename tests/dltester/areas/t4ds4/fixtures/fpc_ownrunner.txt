@@ -199,3 +199,10 @@ taint-log	tests\dltester\areas\t2m1\DLT.T2m1.Taint1.pas
 taint-format-string	tests\dltester\areas\t4bs6\DLT.T4bs6.Rcg5.pas
 taint-open-redirect	tests\dltester\areas\t4bs6\DLT.T4bs6.Rcg5.pas
 taint-regex-injection	tests\dltester\areas\t4bs6\DLT.T4bs6.Rcg5.pas
+recursive-delete-of-root-folder	tests\dltester\areas\v210medbug2\DLT.V210medbug2.Rules.pas
+regex-created-in-loop	tests\dltester\areas\v210medbug2\DLT.V210medbug2.Rules.pas
+not-implemented-stub	tests\dltester\areas\v210medbug2\DLT.V210medbug2.Rules.pas
+getlasterror-after-other-call	tests\dltester\areas\v210medbug2\DLT.V210medbug2.Rules.pas
+hresult-tested-wrongly	tests\dltester\areas\v210medbug2\DLT.V210medbug2.Rules.pas
+evaluation-order-dependence	tests\dltester\areas\v210medbug2\DLT.V210medbug2.Rules.pas
+new-object-read-and-dropped	tests\dltester\areas\v210medbug2\DLT.V210medbug2.Rules.pas
