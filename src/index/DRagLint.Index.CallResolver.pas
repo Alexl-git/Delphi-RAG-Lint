@@ -6857,7 +6857,7 @@ begin
     Result:= 0;
 end;
 
-function TCallResolver.ResolveTypeNameToSymbol(const ATypeText: string; ADeclFileId: Int64; AGenericHead: Boolean): Int64;  // dl:ok boolean-flag-parameter@eedf -- REVIEWED 2026-12-06 PTR167: AGenericHead tells a head the caller stripped from a generic text (OwnIndexedElementText, the generic-alias head in BindExternally) from a text as written -- the same site-genericity fact FullDeclOverForward / CopyArityMismatch take; a split would copy the 170-line resolution body or need the same flag inside
+function TCallResolver.ResolveTypeNameToSymbol(const ATypeText: string; ADeclFileId: Int64; AGenericHead: Boolean): Int64;  // dl:ok boolean-flag-parameter@eedf, cyclomatic-complexity@00ea -- REVIEWED 2026-12-06 PTR167: AGenericHead tells a head the caller stripped from a generic text (OwnIndexedElementText, the generic-alias head in BindExternally) from a text as written -- the same site-genericity fact FullDeclOverForward / CopyArityMismatch take; a split would copy the 170-line resolution body or need the same flag inside; REVIEWED 2026-12-20 v200 SELFLINT: cyclomatic-complexity (36): 1.71 added the unit-scope and last-used-unit steps of the uses order to the one resolution ladder; a split would pass the candidate list and scope state between halves
 var
   N    : string        ;
   Cands: TList<TSymbol>;
@@ -6867,7 +6867,7 @@ var
   { E-RENAME-RESIDUE: Delphi's own tie-break among two or more in-scope types of a name, or 0. A candidate counts
     only as a TOP-LEVEL type (its qualified name is its unit's name, a dot, its name): a nested one is visible by
     its bare name only inside its class, and where the text sits is not known here. }
-  function PickShadowingType(ACands: TList<TSymbol>; AFile: Int64; const AQual: string): Int64; // dl:ok too-many-exit-points@0600 -- REVIEWED 2026-11-07 (lane 147-B5): each Exit is one of the three Delphi tie-break rules deciding, or one of its declines (nested candidate, duplicate qualifier match, implementation-section own type, unit missing from or split across the uses sections); a flag-and-fall-through rewrite would hide which rule answered.
+  function PickShadowingType(ACands: TList<TSymbol>; AFile: Int64; const AQual: string): Int64; // dl:ok too-many-exit-points@0600, cyclomatic-complexity@9ab2 -- REVIEWED 2026-11-07 (lane 147-B5): each Exit is one of the three Delphi tie-break rules deciding, or one of its declines (nested candidate, duplicate qualifier match, implementation-section own type, unit missing from or split across the uses sections); a flag-and-fall-through rewrite would hide which rule answered.; REVIEWED 2026-12-20 v200 SELFLINT: cyclomatic-complexity (31): one branch per Delphi tie-break rule and decline, as the exit review says
   var
     Picked  : TList<TSymbol>;
     BestLine, BestCol: Integer;
@@ -10813,7 +10813,7 @@ var
   { Step the current type through one selector: '[' (element) or '^' (pointee).
     A type text this cannot read directly is resolved as a NAMED type and, when
     that is an alias, read again through its signature. }
-  function ApplySelector(ASel: Char): Boolean;
+  function ApplySelector(ASel: Char): Boolean;  // dl:ok too-many-exit-points@a352 -- REVIEWED 2026-12-20 v200 SELFLINT: (6): one Exit per selector kind that answers or declines
   begin
     Result   := False;
     ArrayStep:= False;
@@ -10921,7 +10921,7 @@ var
   end;
 
   { Type the HEAD identifier as a value, in the order TypeReceiverCore uses. }
-  function TypeHead(const AName: string): Boolean;
+  function TypeHead(const AName: string): Boolean;  // dl:ok cyclomatic-complexity@721e -- REVIEWED 2026-12-20 v200 SELFLINT: (31): one branch per head kind, in the order TypeReceiverCore uses; that order is the contract
   var
     Declared, AnonDeclined: Boolean;
     WithType              : Int64;
@@ -11605,7 +11605,7 @@ end;
 // cast, selector chain, unit-qualified type, local/field/Result, function result, ordinary name, ...) answers
 // and leaves; the body is the old TypeReceiver unchanged, renamed so TypeReceiver can apply the implicit
 // dereference once. One exit would thread a found flag through a dozen rungs whose order IS the contract.
-function TCallResolver.TypeReceiverCore(const ACallRef: TReference; const AReceiverExpr: string;  // dl:ok too-many-exit-points@99c9, cyclomatic-complexity@846e, method-too-long@0209, cognitive-complexity@367e -- the receiver-kind LADDER: one exit per rung, the rung order IS the contract (review history in the comment above; REVIEWED 2026-11-18 INT13: +1.52 TAILS-ENG2 own-default-indexer rung and GA-1 if-expression counting, still one rung per receiver kind; REVIEWED 2026-12-13 L-OPAQUE-REST: kind 1 climbs a nested routine to the outer method's class, no new rung); REVIEWED 2026-12-15 v169 INT-ROLL5: the receiver-kind LADDER (one exit per rung); STORE-REQ R4 added the unit-qualified hook rung (Unit.Hook:= Handler), still one rung per receiver kind
+function TCallResolver.TypeReceiverCore(const ACallRef: TReference; const AReceiverExpr: string;  // dl:ok too-many-exit-points@8d70, cyclomatic-complexity@4cba, method-too-long@da50, cognitive-complexity@5c3a -- the receiver-kind LADDER: one exit per rung, the rung order IS the contract (review history in the comment above; REVIEWED 2026-11-18 INT13: +1.52 TAILS-ENG2 own-default-indexer rung and GA-1 if-expression counting, still one rung per receiver kind; REVIEWED 2026-12-13 L-OPAQUE-REST: kind 1 climbs a nested routine to the outer method's class, no new rung); REVIEWED 2026-12-15 v169 INT-ROLL5: the receiver-kind LADDER (one exit per rung); STORE-REQ R4 added the unit-qualified hook rung (Unit.Hook:= Handler), still one rung per receiver kind; REVIEWED 2026-12-20 v200 SELFLINT: 1.71 added the parenthesised-receiver rung, the generic-parameter selector step and the nearest-const pick (now 446 lines, 28 exits, CC 105, cognitive 176); still one exit per rung, the rung order is the contract
   out AText: TRcvTypeText): Int64;
 var
   Encl    : TSymbol;

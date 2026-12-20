@@ -330,10 +330,10 @@ type
     function RowZones(pLayer: Integer): TArray<Integer>;
     procedure SweepRow(pLayer: Integer);
   public
-    Layer: TArray<Integer>; // dl:ok public-field@4fc7 -- the class is private to this implementation section; MeasureLayers reads the result once
-    Order: TArray<Integer>; // dl:ok public-field@298c -- the class is private to this implementation section; MeasureLayers reads the result once
-    LayerCount: Integer; // dl:ok public-field@26ac -- the class is private to this implementation section; MeasureLayers reads the result once
-    Names: TArray<string>; // dl:ok public-field@b3bf -- the class is private to this implementation section; MeasureLayers reads the result once
+    Layer: TArray<Integer>;
+    Order: TArray<Integer>;
+    LayerCount: Integer;
+    Names: TArray<string>;
     constructor Create(const pNames: TArray<string>; const pWeight: TArray<TArray<Integer>>);
     destructor Destroy; override;
     procedure Run;
