@@ -1404,6 +1404,7 @@ Described in:
 * [Remove redundant casts (compile-gated)](../../docs/wiki/redundant-cast-fix.md)
 * [Smell rules: replace temp with query, primitive obsession, derived variable](../../docs/wiki/smell-rules-g60-and-halstead.md)
 * [Lint rule: SQL built with Format (sql-injection-format)](../../docs/wiki/sonar-security-rules.md)
+* [Lint rules on SQL text: NULL, INSERT, joined words, LIKE wildcard](../../docs/wiki/sql-text-rules.md)
 * [Target compiler (--target-compiler)](../../docs/wiki/target-compiler.md)
 * [type-name-prefix: expected letter from the ancestor chain](../../docs/wiki/Type-Name-Prefix-Origin.md)
 * [Missing unit in uses (unit-missing-from-uses)](../../docs/wiki/unit-missing-from-uses.md)

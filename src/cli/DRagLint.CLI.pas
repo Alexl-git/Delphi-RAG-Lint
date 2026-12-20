@@ -267,6 +267,7 @@ uses
   , DRagLint.V151.DFMA.Support { 1.66 INPROC: ResetDfmaRunCaches }
   , DRagLint.V151.Dispatch  { v151 lane FRAME: the one entry to the v151 rule lanes }
   , DRagLint.V169.Sonar4  { 1.69 SONAR-4: lint <config file> goes to the secret scan }
+  , DRagLint.V200.SqlRules  { 2.0: lint <file.sql> goes to the SQL text rules }
   , DRagLint.Core.LintBudget  { 1.52 BUDGET: --no-budget, lint-all's rule-budget summary line }
   , DRagLint.Lint.RepairTime  { v162 Q2RULES G-52: lint-all's estimated-repair-time line }
   , DRagLint.Diagnostics.FlowChecks
@@ -17085,8 +17086,9 @@ begin
   if (EffPath = '') and (AArgs.ProjectPath = '') then begin ReportNotFound(AArgs, 'ERROR: lint requires a <path> or --project <file.dproj>'); Exit(2); end;
   { 1.69 SONAR-4 (SQ-4): a configuration file (.ini .json .dproj .env ..) is not Pascal -- the parser answered
     parser-error. It goes to the secret scan instead, and to nothing else. }
-  if (EffPath <> '') and TFile.Exists(EffPath) and TSonar4Checks.IsConfigFile(EffPath) then
-    Exit(FinalizeAndOutput(AArgs, TSonar4Checks.ScanConfigFile(EffPath), nil,
+  var IsSql: Boolean:= TV200SqlRules.IsSqlFile(EffPath);  { 2.0: a .sql file goes to the SQL text rules the same way }
+  if (EffPath <> '') and TFile.Exists(EffPath) and (IsSql or TSonar4Checks.IsConfigFile(EffPath)) then
+    Exit(FinalizeAndOutput(AArgs, if IsSql then TV200SqlRules.CheckSqlFile(EffPath) else TSonar4Checks.ScanConfigFile(EffPath), nil,
       procedure(ASurv: TArray<TLintFinding>) begin for var CF: TLintFinding in ASurv do Writeln(Format('%s:%d:%d  [%s] %s: %s',
         [CF.FilePath, CF.StartLine, CF.StartCol, CF.Severity, CF.RuleId, CF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)])); end));
   { --stand-in-for: analyse the snapshot's TEXT under the REAL file's IDENTITY.
