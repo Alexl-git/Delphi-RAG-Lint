@@ -2,7 +2,8 @@ unit DRagLint.Explorer.Store;
 
 { drag-lint 2.0 -- Project Explorer: reads the model from a project index. All SQL of the explorer is here.
 
-  FRAME VERSION: own units, uses links and class names. Still to fill: summaries, calls, Facts. }
+  Where a unit summary comes from, first match: its DocInsight summary; the first sentence of the ordinary comment at its top;
+  the summary of its most used class. Licence texts, frames, lint marks, directives and generated lines are no summary. }
 
 interface
 
@@ -18,6 +19,8 @@ uses
 /// <remarks>
 /// Own code is what `report` counts as own (DRagLint.Report.HealthStore): the units the project file names, outside library folders.
 /// A link needs a uses entry with a resolved target or a call of confidence 'certain'; a shared method name is no link.
+/// WiredEvents counts every event of the form's .dfm, not only those of its root object. Tables of the database itself
+/// (RDB$.., MON$.., SQLITE_..) are no tables of the project. DecisionPoints is the stored cyclomatic number less one. A table counts once for a routine that reads and writes it.
 /// The result depends on the text in the index only, never on its database ids or on the source files.
 /// </remarks>
 function LoadExplorerModel(const pDbPath: string): TExplorerModel;
@@ -25,35 +28,86 @@ function LoadExplorerModel(const pDbPath: string): TExplorerModel;
 implementation
 
 uses
-  System.SysUtils, System.Generics.Collections, System.Generics.Defaults, DRagLint.Charts.Index, DRagLint.Report.HealthStore;
+  System.SysUtils, System.Character, System.RegularExpressions, System.Generics.Collections, System.Generics.Defaults,
+  DRagLint.Charts.Index, DRagLint.Report.HealthStore, DRagLint.Site.Html;
 
 const
   UNIT_KINDS = '''unit'', ''program'', ''library'', ''package''';
   SQL_FINGERPRINT = 'SELECT value FROM schema_meta WHERE key = ''indexer_fingerprint''';
-  SQL_UNITS = 'SELECT f.id AS fid, f.path AS path, s.name AS name, s.qualified_name AS qname, s.start_line AS line FROM symbols s ' +
-    'JOIN files f ON f.id = s.file_id WHERE s.kind IN (' + UNIT_KINDS + ') ORDER BY f.path, s.start_line';
+  SQL_UNITS = 'SELECT f.id AS fid, f.path AS path, s.name AS name, s.qualified_name AS qname, s.start_line AS line, ' +
+    'f.form_file_id AS form, s.kind AS kind FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.kind IN (' + UNIT_KINDS + ') ORDER BY f.path, s.start_line';
   SQL_USES = 'SELECT file_id AS src, target_file_id AS dst, COUNT(*) AS n, MIN(start_line) AS line FROM unit_uses ' +
     'WHERE target_file_id IS NOT NULL AND target_file_id <> file_id GROUP BY file_id, target_file_id';
   { a class and its forward declaration have one qualified name: the row with most members comes first }
   SQL_CLASSES = 'SELECT s.file_id AS fid, s.kind AS kind, s.name AS name, s.qualified_name AS qname, s.start_line AS line, ' +
     '(SELECT COUNT(*) FROM symbols c WHERE c.parent_id = s.id) AS members FROM symbols s WHERE s.kind IN (''class'', ''interface'') ' +
     'ORDER BY s.file_id, s.qualified_name, members DESC, s.start_line';
-
+  { the address of a routine is an edge too, but no call }
+  SQL_CALLS = 'SELECT r.file_id AS src, t.file_id AS dst, COUNT(*) AS n FROM call_edges e JOIN refs r ON r.id = e.ref_id ' +
+    'JOIN symbols t ON t.id = e.target_symbol_id WHERE e.confidence = ''certain'' AND COALESCE(e.edge_kind, '''') <> ''address'' ' +
+    'AND t.file_id <> r.file_id GROUP BY r.file_id, t.file_id';
+  { only DocInsight counts: the other formats are ordinary comments }
+  SQL_DOCS = 'SELECT s.file_id AS fid, s.kind AS kind, s.qualified_name AS qname, d.summary AS summary FROM symbol_docs d ' +
+    'JOIN symbols s ON s.id = d.symbol_id WHERE d.format = ''xmldoc'' AND d.summary <> '''' AND s.kind IN (''class'', ''interface'', ' +
+    UNIT_KINDS + ') ORDER BY s.file_id, s.start_line';
+  SQL_CLASS_USE = 'SELECT s.file_id AS fid, s.qualified_name AS qname, COUNT(*) AS n FROM refs r JOIN symbols s ON s.id = r.symbol_id ' +
+    'WHERE s.kind IN (''class'', ''interface'') AND r.file_id <> s.file_id GROUP BY s.file_id, s.qualified_name';
+  { the comments above the first uses entry and the first declaration }
+  SQL_HEADERS = 'SELECT c.file_id AS fid, c.line AS line, c.end_line AS last, c.kind AS kind, c.text AS text FROM comment_facts c ' +
+    'JOIN symbols u ON u.file_id = c.file_id AND u.kind IN (' + UNIT_KINDS + ') WHERE c.line <= u.start_line + 15 ' +
+    'AND (c.anchor_kind = ''block'' OR c.line < u.start_line) AND c.anchor_kind <> ''end-of-line'' ' +
+    'AND c.line < COALESCE((SELECT MIN(n.start_line) FROM unit_uses n WHERE n.file_id = c.file_id), c.line + 1) ' +
+    'AND c.line < COALESCE((SELECT MIN(n.start_line) FROM symbols n WHERE n.file_id = c.file_id AND n.start_line > u.start_line), ' +
+    'c.line + 1) ORDER BY c.file_id, c.ordinal';
+  SQL_README = 'SELECT f.path AS path, t.kind AS kind, t.text AS text FROM string_literals t JOIN files f ON f.id = t.file_id ' +
+    'WHERE t.source = ''md'' AND LOWER(f.path) LIKE ''%\readme.md'' ORDER BY f.path, t.start_line, t.start_col';
+  { calls and the names behind them in the program file, in source order }
+  SQL_PROGRAM = 'SELECT r.kind AS kind, r.name_text AS name, r.receiver_text AS recv, s.kind AS skind, s.name AS sname, ' +
+    's.file_id AS fid FROM refs r LEFT JOIN symbols s ON s.id = r.symbol_id WHERE r.kind IN (''call'', ''read'') AND r.file_id = %d ' +
+    'ORDER BY r.start_line, r.start_col, r.kind';
+  { of the whole form, menus and buttons too: a main window often has only two events on its root object }
+  SQL_EVENTS = 'SELECT file_id AS form, COUNT(*) AS n FROM refs WHERE kind = ''event-binding'' GROUP BY file_id';
+  SQL_TABLES = 'SELECT s.file_id AS fid, f.sql_reads AS r, f.sql_writes AS w FROM symbol_facts f JOIN symbols s ON s.id = f.symbol_id ' +
+    'WHERE f.sql_reads IS NOT NULL OR f.sql_writes IS NOT NULL';
+  SQL_ROUTINES = 'SELECT s.file_id AS fid, s.qualified_name AS qname, COALESCE(s.impl_start_line, s.start_line) AS line, ' +
+    'f.cyclomatic AS n FROM symbol_facts f JOIN symbols s ON s.id = f.symbol_id JOIN files p ON p.id = s.file_id ' +
+    'WHERE f.cyclomatic > 1 ORDER BY f.cyclomatic DESC, s.qualified_name, p.path, line';
+  SYSTEM_TABLE = '^(?:RDB\$|MON\$|SEC\$|SQLITE_)';
+  GENERATED_MARK = 'drag-lint:auto';
+  KIND_DOC = '///';
+  KIND_LINE = '//';
 type
   TFileMap = TDictionary<Integer, Integer>;
 
-function MembersOf(const pIndex: TChartsIndex): TDictionary<Integer, Boolean>;
-begin
-  Result:= TDictionary<Integer, Boolean>.Create;
-  var Rows:= pIndex.Query(PROJECT_MEMBERS_SQL);
-  try
-    for var R in Rows do
-      Result.AddOrSetValue(R.I('fid'), True);
-  finally
-    Rows.Free;
+  { where a class stands in the model }
+  TClassPlace = record
+    UnitIndex, ClassIndex: Integer;
   end;
-end;
 
+  { all that the readers share: the open index and the maps from its ids to positions in the model }
+  TModelReader = class  // dl:ok high-response@ba90 -- REVIEWED 2026-12-20 all SQL of the explorer in one reader, one private method for each part of the model
+  private
+    FIndex: TChartsIndex;
+    FFiles: TFileMap;                              { file id -> unit }
+    FForms: TFileMap;                              { file id of a .dfm -> unit }
+    FClasses: TDictionary<string, TClassPlace>;    { ClassKey -> class }
+    FProgramFile: Integer;
+    procedure Each(const pSql: string; const pTake: TProc<TIndexRow>);
+    procedure ReadUnits(var pModel: TExplorerModel);
+    procedure ReadClasses(var pModel: TExplorerModel);
+    procedure ReadLinks(var pModel: TExplorerModel);
+    procedure ReadDocs(var pModel: TExplorerModel);
+    procedure ReadHeaders(var pModel: TExplorerModel);
+    procedure SummariesFromClasses(var pModel: TExplorerModel);
+    procedure ReadReadme(var pModel: TExplorerModel);
+    procedure ReadForms(var pModel: TExplorerModel);
+    procedure ReadTables(var pModel: TExplorerModel);
+    procedure ReadRoutines(var pModel: TExplorerModel);
+  public
+    constructor Create(const pDbPath: string);
+    destructor Destroy; override;
+    procedure Fill(var pModel: TExplorerModel);
+  end;
 function RelativePath(const pPath, pRoot: string): string;
 begin
   Result:= if (pRoot <> '') and pPath.StartsWith(pRoot, True) then pPath.Substring(Length(pRoot)) else pPath.Replace(':', '');
@@ -67,119 +121,620 @@ begin
     Result:= CompareStr(pLeft, pRight);
 end;
 
-{ the own units in their final order; pFiles maps a file id of the index to the position in Units }
-procedure ReadUnits(const pIndex: TChartsIndex; var pModel: TExplorerModel; const pFiles: TFileMap);
+function HasLetter(const pText: string): Boolean;
 begin
-  var Own:= TList<TPair<Integer, TExplorerUnit>>.Create;
-  var Paths:= TList<string>.Create;
-  var Members: TDictionary<Integer, Boolean>:= nil;
-  var Rows: TObjectList<TIndexRow>:= nil;
-  try
-    Members:= MembersOf(pIndex);
-    Rows:= pIndex.Query(SQL_UNITS);
-    for var R in Rows do
+  for var C in pText do
+    if C.IsLetter then
+      Exit(True);
+  Result:= False;
+end;
+
+function MakeSummary(pKind: TExplorerSummaryKind; const pText, pSource: string): TExplorerSummary;
+begin
+  Result.Kind:= pKind;
+  Result.Text:= pText;
+  Result.Source:= pSource;
+end;
+
+{ a DocInsight summary as plain text; '' for a generated one and for one without a letter (a frame line) }
+function DocText(const pXml: string): string;
+begin
+  if pXml.Contains(GENERATED_MARK) then
+    Exit('');
+  Result:= PlainSummary(pXml, EXPLORER_SUMMARY_CHARS);
+  if not HasLetter(Result) then
+    Result:= '';
+end;
+
+{ ---- the ordinary comment at the top of a unit }
+
+{ the text between the comment marks; '' for a compiler directive }
+function WithoutMarks(const pKind, pText: string): string;
+begin
+  Result:= pText.Trim;
+  if pKind.StartsWith(KIND_LINE) then
+    Exit(Result.TrimLeft(['/']));
+  var Mark:= if Result.StartsWith('(*') then 2 else 1;
+  Result:= Result.Substring(Mark, Length(Result) - 2 * Mark);
+  if Result.StartsWith('$') then
+    Result:= '';
+end;
+
+{ the first sentence of a paragraph, '' when the paragraph is no description }
+function FirstSentence(const pParagraph, pUnit: string): string;
+const
+  NAME_LABEL = '^(?:unit\s+)?%s(?:\.pas)?\s*(?:--|-|:)\s*';
+  SENTENCE = '^(.+?(?<!e\.g)(?<!i\.e)(?<!etc)(?<!vs)(?<!cf)(?<!No)(?<!resp)[.!?])\s+[A-Z`"''(]';
+  NO_TEXT = '(?i):=|;\s*$|drag-lint:auto|^(?:todo\b|fixme\b|(?:author|date|created|modified|version|history|file|project)s?\s*:)';
+  WORD = '\S*[A-Za-z]\S*';
+  LEAST_WORDS = 3;
+  ELLIPSIS = '...';
+begin
+  Result:= TRegEx.Replace(pParagraph, '\s+', ' ').Trim;
+  Result:= TRegEx.Replace(Result, Format(NAME_LABEL, [TRegEx.Escape(pUnit)]), '', [roIgnoreCase]);
+  var Found:= TRegEx.Match(Result, SENTENCE);
+  if Found.Success then
+    Result:= Found.Groups[1].Value;
+  if (TRegEx.Matches(Result, WORD).Count < LEAST_WORDS) or TRegEx.IsMatch(Result, NO_TEXT) then
+    Exit('');
+  if Length(Result) > EXPLORER_SUMMARY_CHARS then
+    Result:= Result.Substring(0, EXPLORER_SUMMARY_CHARS - Length(ELLIPSIS)).TrimRight + ELLIPSIS;
+end;
+
+{ one comment block without its marks: the first paragraph that describes something; '' for a licence text }
+function BlockSentence(const pBlock, pUnit: string): string;
+const
+  LICENCE = '(?i)copyright|all rights reserved|spdx|\(c\)\s*(?:\d|by\b)|licensed under|public licen[cs]e|without warrant';
+  LINT_MARK = '^dl:(?:ok|unit|shared)\b';
+  FRAME: array of Char = [' ', #9, '*', '=', '-', '#', '+', '|', '~', '_'];
+begin
+  Result:= '';
+  if TRegEx.IsMatch(pBlock, LICENCE) then
+    Exit;
+  var Paragraph:= '';
+  for var Line in (pBlock.Replace(#13, '') + #10).Split([#10]) do
+  begin
+    var Text:= Line.Trim(FRAME);
+    if HasLetter(Text) and not TRegEx.IsMatch(Text, LINT_MARK) then
+      Paragraph:= Paragraph + ' ' + Text
+    else if Paragraph <> '' then
     begin
-      var Path:= R.S('path');
-      if InLibraryFolder(Path) or ((Members.Count > 0) and not Members.ContainsKey(R.I('fid'))) then
-        Inc(pModel.LeftOut)
-      else
-      begin
-        var Item:= Default(TExplorerUnit);
-        Item.Name:= if R.S('qname') <> '' then R.S('qname') else R.S('name');
-        Item.Path:= Path;
-        Item.Line:= R.I('line');
-        Item.Area:= EXPLORER_NONE;
-        Own.Add(TPair<Integer, TExplorerUnit>.Create(R.I('fid'), Item));
-        Paths.Add(Path);
-      end;
+      Result:= FirstSentence(Paragraph, pUnit);
+      if Result <> '' then
+        Exit;
+      Paragraph:= '';
     end;
+  end;
+end;
+
+type
+  { joins the comment rows of one unit to blocks and looks for its summary }
+  THeaderReader = record
+    UnitName: string;
+    Kind: string;
+    Block: string;
+    LastLine: Integer;
+    Found: TExplorerSummary;
+    procedure Start(const pUnitName: string);
+    procedure Flush;
+    procedure Add(const pRow: TIndexRow);
+  end;
+
+procedure THeaderReader.Start(const pUnitName: string);
+begin
+  Self:= Default(THeaderReader);
+  UnitName:= pUnitName;
+end;
+
+procedure THeaderReader.Flush;
+begin
+  if (Block <> '') and (Found.Kind <> eskDoc) then
+    if Kind = KIND_DOC then
+    begin
+      var Doc:= TRegEx.Match(Block, '(?s)<summary>(.*?)</summary>');
+      if Doc.Success and (DocText(Doc.Groups[1].Value) <> '') then
+        Found:= MakeSummary(eskDoc, DocText(Doc.Groups[1].Value), '');
+    end
+    else if Found.Kind = eskNone then
+    begin
+      var Text:= BlockSentence(Block, UnitName);
+      if Text <> '' then
+        Found:= MakeSummary(eskHeader, Text, '');
+    end;
+  Block:= '';
+end;
+
+procedure THeaderReader.Add(const pRow: TIndexRow);
+begin
+  if (pRow.S('kind') <> Kind) or (pRow.I('line') <> LastLine + 1) then
+    Flush;
+  Kind:= pRow.S('kind');
+  LastLine:= pRow.I('last');
+  Block:= Block + WithoutMarks(Kind, pRow.S('text')) + #10;
+end;
+
+{ ---- TModelReader }
+
+constructor TModelReader.Create(const pDbPath: string);
+begin
+  inherited Create;
+  FFiles:= TFileMap.Create;
+  FForms:= TFileMap.Create;
+  FClasses:= TDictionary<string, TClassPlace>.Create;
+  FProgramFile:= EXPLORER_NONE;
+  FIndex:= TChartsIndex.Create(pDbPath);
+end;
+
+destructor TModelReader.Destroy;
+begin
+  FIndex.Free;
+  FClasses.Free;
+  FForms.Free;
+  FFiles.Free;
+  inherited;
+end;
+
+{ every reader of rows goes through here, so each result is freed in one place }
+procedure TModelReader.Each(const pSql: string; const pTake: TProc<TIndexRow>);
+begin
+  var Rows:= FIndex.Query(pSql);
+  try
+    for var R in Rows do
+      pTake(R);
+  finally
+    Rows.Free;
+  end;
+end;
+
+function ClassKey(pUnit: Integer; const pQName: string): string;
+begin
+  Result:= IntToStr(pUnit) + '|' + LowerCase(pQName);
+end;
+
+{ the own units in their final order; FFiles maps a file id of the index to the position in Units }
+procedure TModelReader.ReadUnits(var pModel: TExplorerModel);
+type
+  TOwn = record
+    FileId, FormId: Integer;
+    Kind: string;
+    Item: TExplorerUnit;
+  end;
+begin
+  var Own:= TList<TOwn>.Create;
+  var Paths:= TList<string>.Create;
+  var Members:= TDictionary<Integer, Boolean>.Create;
+  try
+    Each(PROJECT_MEMBERS_SQL,
+      procedure(pRow: TIndexRow)
+      begin
+        Members.AddOrSetValue(pRow.I('fid'), True);
+      end);
+    var LeftOut:= 0;
+    Each(SQL_UNITS,
+      procedure(pRow: TIndexRow)
+      begin
+        var Path:= pRow.S('path');
+        if InLibraryFolder(Path) or ((Members.Count > 0) and not Members.ContainsKey(pRow.I('fid'))) then
+        begin
+          Inc(LeftOut);
+          Exit;
+        end;
+        var Entry:= Default(TOwn);
+        Entry.FileId:= pRow.I('fid');
+        Entry.FormId:= pRow.I('form');
+        Entry.Kind:= pRow.S('kind');
+        Entry.Item.Name:= if pRow.S('qname') <> '' then pRow.S('qname') else pRow.S('name');
+        Entry.Item.Path:= Path;
+        Entry.Item.Line:= pRow.I('line');
+        Entry.Item.Area:= EXPLORER_NONE;
+        Own.Add(Entry);
+        Paths.Add(Path);
+      end);
+    pModel.LeftOut:= LeftOut;
     if Own.Count = 0 then
       raise EExplorerNoUnits.Create('the index holds no unit of the project''s own code');
     pModel.Root:= CommonFolder(Paths);
-    Own.Sort(TComparer<TPair<Integer, TExplorerUnit>>.Construct(
-      function(const pLeft, pRight: TPair<Integer, TExplorerUnit>): Integer
+    Own.Sort(TComparer<TOwn>.Construct(
+      function(const pLeft, pRight: TOwn): Integer
       begin
-        Result:= ComparePaths(pLeft.Value.Path, pRight.Value.Path);
+        Result:= ComparePaths(pLeft.Item.Path, pRight.Item.Path);
+        if Result = 0 then
+          Result:= pLeft.Item.Line - pRight.Item.Line;
       end));
     SetLength(pModel.Units, Own.Count);
-    for var Pair in Own do
-      if not pFiles.ContainsKey(Pair.Key) then
+    for var Entry in Own do
+      if not FFiles.ContainsKey(Entry.FileId) then
       begin
-        var Item:= Pair.Value;
-        Item.RelPath:= RelativePath(Item.Path, pModel.Root);
-        pModel.Units[pFiles.Count]:= Item;
-        pFiles.Add(Pair.Key, pFiles.Count);
+        var U:= FFiles.Count;
+        pModel.Units[U]:= Entry.Item;
+        pModel.Units[U].RelPath:= RelativePath(Entry.Item.Path, pModel.Root);
+        FFiles.Add(Entry.FileId, U);
+        if Entry.FormId <> 0 then
+          FForms.AddOrSetValue(Entry.FormId, U);
+        { the program file: the one named like the index, else the first by path }
+        if (Entry.Kind <> 'unit') and ((pModel.Facts.ProgramUnit = EXPLORER_NONE) or
+          (SameText(ChangeFileExt(ExtractFileName(Entry.Item.Path), ''), pModel.Project) and
+          not SameText(ChangeFileExt(ExtractFileName(pModel.Units[pModel.Facts.ProgramUnit].Path), ''), pModel.Project))) then
+        begin
+          pModel.Facts.ProgramUnit:= U;
+          FProgramFile:= Entry.FileId;
+        end;
       end;
-    SetLength(pModel.Units, pFiles.Count);
+    SetLength(pModel.Units, FFiles.Count);
+    pModel.Facts.FormCount:= FForms.Count;
   finally
-    Rows.Free;
     Members.Free;
     Paths.Free;
     Own.Free;
   end;
 end;
 
-procedure ReadClasses(const pIndex: TChartsIndex; var pModel: TExplorerModel; const pFiles: TFileMap);
+procedure TModelReader.ReadClasses(var pModel: TExplorerModel);
+type
+  TFound = record
+    UnitIndex: Integer;
+    Key: string;
+    Item: TExplorerClass;
+  end;
 begin
-  var Rows:= pIndex.Query(SQL_CLASSES);
+  var Found:= TList<TFound>.Create;
+  var Seen:= TDictionary<string, Boolean>.Create;
   try
-    var Last:= '';
-    var LastFile:= EXPLORER_NONE;
-    for var R in Rows do
+    Each(SQL_CLASSES,
+      procedure(pRow: TIndexRow)
+      begin
+        var Entry:= Default(TFound);
+        if not FFiles.TryGetValue(pRow.I('fid'), Entry.UnitIndex) then
+          Exit;
+        Entry.Key:= ClassKey(Entry.UnitIndex, pRow.S('qname'));
+        if not Seen.TryAdd(Entry.Key, True) then
+          Exit;
+        Entry.Item.Name:= pRow.S('name');
+        Entry.Item.Kind:= pRow.S('kind');
+        Entry.Item.Line:= pRow.I('line');
+        Entry.Item.Members:= pRow.I('members');
+        Found.Add(Entry);
+      end);
+    Found.Sort(TComparer<TFound>.Construct(
+      function(const pLeft, pRight: TFound): Integer
+      begin
+        Result:= pLeft.UnitIndex - pRight.UnitIndex;
+        if Result = 0 then
+          Result:= pLeft.Item.Line - pRight.Item.Line;
+        if Result = 0 then
+          Result:= CompareStr(pLeft.Key, pRight.Key);
+      end));
+    for var Entry in Found do
     begin
-      var U: Integer;
-      if not pFiles.TryGetValue(R.I('fid'), U) or ((LastFile = U) and SameText(Last, R.S('qname'))) then
-        Continue;
-      Last:= R.S('qname');
-      LastFile:= U;
-      var Item:= Default(TExplorerClass);
-      Item.Name:= R.S('name');
-      Item.Kind:= R.S('kind');
-      Item.Line:= R.I('line');
-      Item.Members:= R.I('members');
-      pModel.Units[U].Classes:= pModel.Units[U].Classes + [Item];
+      var Place: TClassPlace;
+      Place.UnitIndex:= Entry.UnitIndex;
+      Place.ClassIndex:= Length(pModel.Units[Entry.UnitIndex].Classes);
+      FClasses.Add(Entry.Key, Place);
+      pModel.Units[Entry.UnitIndex].Classes:= pModel.Units[Entry.UnitIndex].Classes + [Entry.Item];
     end;
   finally
-    Rows.Free;
+    Seen.Free;
+    Found.Free;
   end;
-  for var U:= 0 to High(pModel.Units) do
-    TArray.Sort<TExplorerClass>(pModel.Units[U].Classes, TComparer<TExplorerClass>.Construct(
-      function(const pLeft, pRight: TExplorerClass): Integer
+end;
+
+procedure TModelReader.ReadLinks(var pModel: TExplorerModel);
+begin
+  var Links:= TDictionary<Int64, TExplorerLink>.Create;
+  try
+    var Count:= Length(pModel.Units);
+    { adds one row to the link of its pair; a pair with a library unit is left out }
+    var Merge: TProc<TIndexRow, Boolean>:=
+      procedure(pRow: TIndexRow; pIsUses: Boolean)
       begin
-        Result:= pLeft.Line - pRight.Line;
+        var F, T: Integer;
+        if not (FFiles.TryGetValue(pRow.I('src'), F) and FFiles.TryGetValue(pRow.I('dst'), T)) then
+          Exit;
+        var Link: TExplorerLink;
+        if not Links.TryGetValue(Int64(F) * Count + T, Link) then
+        begin
+          Link:= Default(TExplorerLink);
+          Link.FromUnit:= F;
+          Link.ToUnit:= T;
+        end;
+        if pIsUses then
+        begin
+          Link.UsesCount:= pRow.I('n');
+          Link.FirstLine:= pRow.I('line');
+        end
+        else
+          Link.Calls:= pRow.I('n');
+        Links.AddOrSetValue(Int64(F) * Count + T, Link);
+      end;
+    Each(SQL_USES,
+      procedure(pRow: TIndexRow)
+      begin
+        Merge(pRow, True);
+      end);
+    Each(SQL_CALLS,
+      procedure(pRow: TIndexRow)
+      begin
+        Merge(pRow, False);
+      end);
+    pModel.Links:= Links.Values.ToArray;
+  finally
+    Links.Free;
+  end;
+  TArray.Sort<TExplorerLink>(pModel.Links, TComparer<TExplorerLink>.Construct(
+    function(const pLeft, pRight: TExplorerLink): Integer
+    begin
+      Result:= pLeft.FromUnit - pRight.FromUnit;
+      if Result = 0 then
+        Result:= pLeft.ToUnit - pRight.ToUnit;
+    end));
+  for var Link in pModel.Links do
+    if Link.UsesCount > 0 then
+      Inc(pModel.Units[Link.ToUnit].Users);
+end;
+
+procedure TModelReader.ReadDocs(var pModel: TExplorerModel);
+begin
+  var Units:= pModel.Units; { the same array: a closure cannot hold a var parameter }
+  Each(SQL_DOCS,
+    procedure(pRow: TIndexRow)
+    begin
+      var U: Integer;
+      if not FFiles.TryGetValue(pRow.I('fid'), U) then
+        Exit;
+      var Text:= DocText(pRow.S('summary'));
+      if Text = '' then
+        Exit;
+      var Place: TClassPlace;
+      if FClasses.TryGetValue(ClassKey(U, pRow.S('qname')), Place) then
+      begin
+        if Units[U].Classes[Place.ClassIndex].Summary.Kind = eskNone then
+          Units[U].Classes[Place.ClassIndex].Summary:= MakeSummary(eskDoc, Text, '');
+      end
+      else if (Units[U].Summary.Kind = eskNone) and SameText(Units[U].Name, pRow.S('qname')) then
+        Units[U].Summary:= MakeSummary(eskDoc, Text, '');
+    end);
+end;
+
+procedure TModelReader.ReadHeaders(var pModel: TExplorerModel);
+begin
+  var Units:= pModel.Units;
+  var Reader:= Default(THeaderReader);
+  var Current:= EXPLORER_NONE;
+  var Finish: TProc:=
+    procedure
+    begin
+      if Current = EXPLORER_NONE then
+        Exit;
+      Reader.Flush;
+      if Units[Current].Summary.Kind = eskNone then
+        Units[Current].Summary:= Reader.Found;
+    end;
+  Each(SQL_HEADERS,
+    procedure(pRow: TIndexRow)
+    begin
+      var U: Integer;
+      if not FFiles.TryGetValue(pRow.I('fid'), U) then
+        Exit;
+      if U <> Current then
+      begin
+        Finish();
+        Current:= U;
+        Reader.Start(Units[U].Name);
+      end;
+      Reader.Add(pRow);
+    end);
+  Finish();
+end;
+
+{ a unit without its own text shows the summary of the class that other units name most; tie: more members, then the first }
+procedure TModelReader.SummariesFromClasses(var pModel: TExplorerModel);
+begin
+  var Used:= TDictionary<string, Integer>.Create;
+  try
+    Each(SQL_CLASS_USE,
+      procedure(pRow: TIndexRow)
+      begin
+        var U: Integer;
+        if FFiles.TryGetValue(pRow.I('fid'), U) then
+          Used.AddOrSetValue(ClassKey(U, pRow.S('qname')), pRow.I('n'));
+      end);
+    var Best: TArray<TClassPlace>;
+    var BestUse: TArray<Integer>;
+    SetLength(Best, Length(pModel.Units));
+    SetLength(BestUse, Length(pModel.Units));
+    for var U:= 0 to High(Best) do
+      Best[U].ClassIndex:= EXPLORER_NONE;
+    for var Pair in FClasses do
+    begin
+      var U:= Pair.Value.UnitIndex;
+      var C:= Pair.Value.ClassIndex;
+      var Use:= 0;
+      Used.TryGetValue(Pair.Key, Use);
+      var Diff:= 1;
+      if Best[U].ClassIndex <> EXPLORER_NONE then
+      begin
+        Diff:= Use - BestUse[U];
+        if Diff = 0 then
+          Diff:= pModel.Units[U].Classes[C].Members - pModel.Units[U].Classes[Best[U].ClassIndex].Members;
+        if Diff = 0 then
+          Diff:= Best[U].ClassIndex - C;
+      end;
+      if Diff > 0 then
+      begin
+        Best[U]:= Pair.Value;
+        BestUse[U]:= Use;
+      end;
+    end;
+    for var U:= 0 to High(Best) do
+      if (pModel.Units[U].Summary.Kind = eskNone) and (Best[U].ClassIndex <> EXPLORER_NONE) then
+      begin
+        var Item:= pModel.Units[U].Classes[Best[U].ClassIndex];
+        if Item.Summary.Kind = eskDoc then
+          pModel.Units[U].Summary:= MakeSummary(eskClass, Item.Summary.Text, Item.Name);
+      end;
+  finally
+    Used.Free;
+  end;
+end;
+
+{ markdown as plain text on one line }
+function PlainMarkdown(const pText: string): string;
+begin
+  Result:= TRegEx.Replace(pText, '!\[[^\]]*\]\([^)]*\)', '');
+  Result:= TRegEx.Replace(Result, '\[([^\]]*)\]\([^)]*\)', '$1');
+  Result:= TRegEx.Replace(Result, '</?[A-Za-z][^>]*>', ' ');
+  Result:= TRegEx.Replace(Result.Replace('**', '').Replace('`', ''), '\s+', ' ').Trim([' ', '#']);
+end;
+
+procedure TModelReader.ReadReadme(var pModel: TExplorerModel);
+begin
+  var Folder:= if pModel.Facts.ProgramUnit = EXPLORER_NONE then pModel.Root
+    else ExtractFilePath(pModel.Units[pModel.Facts.ProgramUnit].Path);
+  var Title:= '';
+  var Text:= '';
+  var Closed:= False;
+  Each(SQL_README,
+    procedure(pRow: TIndexRow)
+    begin
+      if Closed or not SameText(ExtractFilePath(pRow.S('path')), Folder) then
+        Exit;
+      if pRow.S('kind') = 'md-heading' then
+      begin
+        Closed:= Title <> '';
+        if not Closed then
+          Title:= PlainMarkdown(pRow.S('text'));
+      end
+      else if Title <> '' then
+      begin
+        Text:= PlainMarkdown(pRow.S('text'));
+        if HasLetter(Text) then
+          Closed:= True
+        else
+          Text:= ''; { only pictures }
+      end;
+    end);
+  pModel.Facts.ReadmeTitle:= Title;
+  pModel.Facts.ReadmeText:= Text;
+end;
+
+procedure TModelReader.ReadForms(var pModel: TExplorerModel);
+begin
+  if FProgramFile = EXPLORER_NONE then
+    Exit;
+  var Events: TArray<Integer>;
+  SetLength(Events, Length(pModel.Units));
+  Each(SQL_EVENTS,
+    procedure(pRow: TIndexRow)
+    begin
+      var U: Integer;
+      if FForms.TryGetValue(pRow.I('form'), U) then
+        Events[U]:= pRow.I('n');
+    end);
+  var Forms: TArray<TExplorerForm>;
+  var Waiting:= False; { after Application.CreateForm( : the next name is the class }
+  Each(Format(SQL_PROGRAM, [FProgramFile]),
+    procedure(pRow: TIndexRow)
+    begin
+      if pRow.S('kind') = 'call' then
+      begin
+        Waiting:= SameText(pRow.S('name'), 'CreateForm') and SameText(pRow.S('recv'), 'Application');
+        Exit;
+      end;
+      if not Waiting or (pRow.S('skind') = '') then
+        Exit;
+      Waiting:= False;
+      var Form: TExplorerForm;
+      if (pRow.S('skind') <> 'class') or not FFiles.TryGetValue(pRow.I('fid'), Form.UnitIndex) then
+        Exit;
+      Form.Name:= pRow.S('sname');
+      Form.WiredEvents:= Events[Form.UnitIndex];
+      for var Known in Forms do
+        if (Known.UnitIndex = Form.UnitIndex) and SameText(Known.Name, Form.Name) then
+          Exit;
+      Forms:= Forms + [Form];
+    end);
+  pModel.Facts.CreatedForms:= Forms;
+end;
+
+procedure TModelReader.ReadTables(var pModel: TExplorerModel);
+begin
+  var Counts:= TDictionary<string, Integer>.Create;
+  try
+    Each(SQL_TABLES,
+      procedure(pRow: TIndexRow)
+      begin
+        if not FFiles.ContainsKey(pRow.I('fid')) then
+          Exit;
+        { a fact names at most eight tables and ends with (+N more) }
+        var Names:= TRegEx.Replace(pRow.S('r') + ',' + pRow.S('w'), '\(\+\d+ more\)', '').Split([',']);
+        for var I:= 0 to High(Names) do
+        begin
+          Names[I]:= Names[I].Trim;
+          if (Names[I] = '') or TRegEx.IsMatch(Names[I], SYSTEM_TABLE, [roIgnoreCase]) or
+            (TArray.IndexOf<string>(Names, Names[I]) < I) then
+            Continue;
+          var Count:= 0;
+          Counts.TryGetValue(Names[I], Count);
+          Counts.AddOrSetValue(Names[I], Count + 1);
+        end;
+      end);
+    var Tables: TArray<TExplorerTable>;
+    for var Pair in Counts do
+    begin
+      var Table: TExplorerTable;
+      Table.Name:= Pair.Key;
+      Table.Routines:= Pair.Value;
+      Tables:= Tables + [Table];
+    end;
+    TArray.Sort<TExplorerTable>(Tables, TComparer<TExplorerTable>.Construct(
+      function(const pLeft, pRight: TExplorerTable): Integer
+      begin
+        Result:= pRight.Routines - pLeft.Routines;
         if Result = 0 then
           Result:= CompareStr(pLeft.Name, pRight.Name);
       end));
+    pModel.Facts.Tables:= Copy(Tables, 0, EXPLORER_TOP_FACTS);
+  finally
+    Counts.Free;
+  end;
 end;
 
-procedure ReadLinks(const pIndex: TChartsIndex; var pModel: TExplorerModel; const pFiles: TFileMap);
+procedure TModelReader.ReadRoutines(var pModel: TExplorerModel);
 begin
-  var Links:= TList<TExplorerLink>.Create;
-  var Rows: TObjectList<TIndexRow>:= nil;
-  try
-    Rows:= pIndex.Query(SQL_USES);
-    for var R in Rows do
+  var Found: TArray<TExplorerRoutine>;
+  Each(SQL_ROUTINES,
+    procedure(pRow: TIndexRow)
     begin
-      var Link:= Default(TExplorerLink);
-      if not (pFiles.TryGetValue(R.I('src'), Link.FromUnit) and pFiles.TryGetValue(R.I('dst'), Link.ToUnit)) then
-        Continue;
-      Link.UsesCount:= R.I('n');
-      Link.FirstLine:= R.I('line');
-      Links.Add(Link);
-      Inc(pModel.Units[Link.ToUnit].Users);
-    end;
-    Links.Sort(TComparer<TExplorerLink>.Construct(
-      function(const pLeft, pRight: TExplorerLink): Integer
-      begin
-        Result:= pLeft.FromUnit - pRight.FromUnit;
-        if Result = 0 then
-          Result:= pLeft.ToUnit - pRight.ToUnit;
-      end));
-    pModel.Links:= Links.ToArray;
-  finally
-    Rows.Free;
-    Links.Free;
-  end;
+      var Routine: TExplorerRoutine;
+      if (Length(Found) = EXPLORER_TOP_FACTS) or not FFiles.TryGetValue(pRow.I('fid'), Routine.UnitIndex) then
+        Exit;
+      Routine.Name:= pRow.S('qname');
+      Routine.Line:= pRow.I('line');
+      Routine.DecisionPoints:= pRow.I('n') - 1;
+      Found:= Found + [Routine];
+    end);
+  pModel.Facts.Routines:= Found;
+end;
+
+procedure TModelReader.Fill(var pModel: TExplorerModel);
+begin
+  var Fingerprint:= '';
+  Each(SQL_FINGERPRINT,
+    procedure(pRow: TIndexRow)
+    begin
+      Fingerprint:= pRow.S('value');
+    end);
+  pModel.Fingerprint:= Fingerprint;
+  ReadUnits(pModel);
+  ReadClasses(pModel);
+  ReadLinks(pModel);
+  ReadDocs(pModel);
+  ReadHeaders(pModel);
+  SummariesFromClasses(pModel);
+  ReadReadme(pModel);
+  ReadForms(pModel);
+  ReadTables(pModel);
+  ReadRoutines(pModel);
 end;
 
 function LoadExplorerModel(const pDbPath: string): TExplorerModel;
@@ -187,20 +742,11 @@ begin
   Result:= Default(TExplorerModel);
   Result.Project:= ChangeFileExt(ExtractFileName(pDbPath), '');
   Result.Facts.ProgramUnit:= EXPLORER_NONE;
-  var Index:= TChartsIndex.Create(pDbPath);
-  var Files:= TFileMap.Create;
-  var Meta: TObjectList<TIndexRow>:= nil;
+  var Reader:= TModelReader.Create(pDbPath);
   try
-    Meta:= Index.Query(SQL_FINGERPRINT);
-    if Meta.Count > 0 then
-      Result.Fingerprint:= Meta[0].S('value');
-    ReadUnits(Index, Result, Files);
-    ReadClasses(Index, Result, Files);
-    ReadLinks(Index, Result, Files);
+    Reader.Fill(Result);
   finally
-    Meta.Free;
-    Files.Free;
-    Index.Free;
+    Reader.Free;
   end;
 end;
 

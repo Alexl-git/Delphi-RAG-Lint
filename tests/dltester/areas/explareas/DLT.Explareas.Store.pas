@@ -1,0 +1,171 @@
+unit DLT.Explareas.Store;
+
+/// <summary>LoadExplorerModel on the small shop project: links, summaries and the facts for the tour.</summary>
+
+interface
+
+uses
+  DUnitX.TestFramework,
+  DLT.T4e7.Common,
+  DRagLint.Explorer.Types;
+
+type
+  /// <summary>What the explorer reads from an index.</summary>
+  [TestFixture]
+  [Category('explareas')]
+  TDLExplorerStoreTest = class
+  strict private
+    FFx: TT4e7Fx;
+    FModel: TExplorerModel;
+    procedure Load;
+    function Named(const pName: string): Integer;
+    function SummaryOf(const pName: string): string;
+    function CallsOf(const pFrom, pTo: string): Integer;
+  public
+    /// <summary>Makes the scratch folder.</summary>
+    [Setup] procedure Setup;
+    /// <summary>Deletes the scratch folder.</summary>
+    [TearDown] procedure TearDown;
+    /// <summary>A link holds the calls that the index resolved; units that only share the name Create have none.</summary>
+    [Test] procedure LinksHoldResolvedCalls;
+    /// <summary>A unit shows its own DocInsight text, else its header comment, else the text of its most used class; a generated
+    /// line is never shown.</summary>
+    [Test] procedure SummaryNamesItsSource;
+    /// <summary>Licence, frame, lint mark, directive and code at the top of a unit are no summary; the sentence after them is.</summary>
+    [Test] procedure HeaderNoiseIsSkipped;
+    /// <summary>README, program file, created forms with all events of the .dfm, tables and routines.</summary>
+    [Test] procedure FactsOfTheShop;
+    /// <summary>A console program without README and tables has empty facts, not wrong ones.</summary>
+    [Test] procedure FactsAreEmptyWithoutData;
+  end;
+
+implementation
+
+uses
+  System.SysUtils,
+  DLT.Explframe.Fixture,
+  DRagLint.Explorer.Store;
+
+const
+  MAIN_EVENTS = 3;
+  KINDS: array[TExplorerSummaryKind] of string = ('none', 'doc', 'class', 'header');
+
+procedure TDLExplorerStoreTest.Setup;
+begin
+  FFx:= TT4e7Fx.Create('explareas');
+end;
+
+procedure TDLExplorerStoreTest.TearDown;
+begin
+  FFx.Free;
+end;
+
+procedure TDLExplorerStoreTest.Load;
+begin
+  TExplorerFixture.Reindex(FFx, FFx.P('Shop.sqlite'));
+  FModel:= LoadExplorerModel(FFx.P('Shop.sqlite'));
+end;
+
+function TDLExplorerStoreTest.Named(const pName: string): Integer;
+begin
+  for var U:= 0 to High(FModel.Units) do
+    if FModel.Units[U].Name = pName then
+      Exit(U);
+  Assert.Fail('no unit ' + pName);
+  Result:= EXPLORER_NONE;
+end;
+
+function TDLExplorerStoreTest.SummaryOf(const pName: string): string;
+begin
+  var Summary:= FModel.Units[Named(pName)].Summary;
+  Result:= KINDS[Summary.Kind] + '|' + Summary.Source + '|' + Summary.Text;
+end;
+
+function TDLExplorerStoreTest.CallsOf(const pFrom, pTo: string): Integer;
+begin
+  for var Link in FModel.Links do
+    if (Link.FromUnit = Named(pFrom)) and (Link.ToUnit = Named(pTo)) then
+      Exit(Link.Calls);
+  Result:= EXPLORER_NONE;
+end;
+
+procedure TDLExplorerStoreTest.LinksHoldResolvedCalls;
+begin
+  FFx.CopyFixture('tests\fixtures\explorer', 'src');
+  Load;
+  Assert.AreEqual(2, CallsOf('Shop.Stock', 'Shop.Tables'), 'LoadPieces and SavePieces');
+  Assert.AreEqual(0, CallsOf('Shop.Orders', 'Shop.Types'), 'uses without a call');
+  Assert.AreEqual(EXPLORER_NONE, CallsOf('Shop.Orders', 'Shop.Tables'), 'only the name Create is shared');
+  Assert.AreEqual(5, FModel.Units[Named('Shop.Types')].Users, 'users of Shop.Types');
+end;
+
+procedure TDLExplorerStoreTest.SummaryNamesItsSource;
+begin
+  FFx.CopyFixture('tests\fixtures\explorer', 'src');
+  Load;
+  Assert.AreEqual('doc||Types that every part of the shop uses.', SummaryOf('Shop.Types'));
+  Assert.AreEqual('header||Reads and writes the tables of the shop.', SummaryOf('Shop.Tables'));
+  Assert.AreEqual('header||Prices and discounts.', SummaryOf('Shop.Prices'));
+  Assert.AreEqual('class|TMainForm|The main window: stock and orders.', SummaryOf('Shop.Main'));
+  Assert.AreEqual('none||', SummaryOf('Shop.Stock'), 'only a generated comment');
+  Assert.AreEqual('none||', SummaryOf('Shop'));
+  Assert.AreEqual('One connection to the shop database; the old file is C:\Shop\shop.fdb.',
+    FModel.Units[Named('Shop.Tables')].Classes[0].Summary.Text, 'the class keeps its own text');
+end;
+
+procedure TDLExplorerStoreTest.HeaderNoiseIsSkipped;
+const
+  TAIL = #10'interface'#10'implementation'#10'end.'#10;
+begin
+  FFx.CopyFixture('tests\fixtures\explorer', 'src');
+  FFx.Put('src\Shop.Types.pas', 'unit Shop.Types; // dl:ok some-rule@1234 -- REVIEWED by hand for this unit'#10#10 +
+    '{ Copyright (c) 2020 by Somebody. All rights reserved. }'#10'{$R-}'#10#10 +
+    '{*******************************}'#10'{  Shop.Types                   }'#10'{*******************************}'#10#10 +
+    '// X:= Y + Z;'#10#10'// Shop.Types -- counts the pieces, e.g. Nails'#10'// and screws. More text follows here.'#10 + TAIL);
+  FFx.Put('src\core\Shop.Prices.pas', 'unit Shop.Prices;'#10'{ Licensed under the Shop Licence, see the file. }'#10 + TAIL);
+  Load;
+  Assert.AreEqual('header||counts the pieces, e.g. Nails and screws.', SummaryOf('Shop.Types'));
+  Assert.AreEqual('none||', SummaryOf('Shop.Prices'), 'a licence only');
+end;
+
+procedure TDLExplorerStoreTest.FactsOfTheShop;
+begin
+  FFx.CopyFixture('tests\fixtures\explorer', 'src');
+  Load;
+  Assert.AreEqual('Corner Shop', FModel.Facts.ReadmeTitle);
+  Assert.AreEqual('Keeps the stock and the orders of a small shop.', FModel.Facts.ReadmeText);
+  Assert.AreEqual(Named('Shop'), FModel.Facts.ProgramUnit);
+  Assert.AreEqual(2, FModel.Facts.FormCount);
+  Assert.AreEqual<Integer>(2, Length(FModel.Facts.CreatedForms), 'created forms');
+  Assert.AreEqual('TLoginForm', FModel.Facts.CreatedForms[0].Name, 'source order');
+  Assert.AreEqual(1, FModel.Facts.CreatedForms[0].WiredEvents);
+  Assert.AreEqual(Named('Shop.Main'), FModel.Facts.CreatedForms[1].UnitIndex);
+  Assert.AreEqual(MAIN_EVENTS, FModel.Facts.CreatedForms[1].WiredEvents);
+  Assert.AreEqual<Integer>(1, Length(FModel.Facts.Tables), 'tables');
+  Assert.AreEqual('STOCK', FModel.Facts.Tables[0].Name);
+  Assert.AreEqual(2, FModel.Facts.Tables[0].Routines);
+  Assert.AreEqual('Shop.Orders.TOrderBook.Add', FModel.Facts.Routines[0].Name);
+  Assert.AreEqual(3, FModel.Facts.Routines[0].DecisionPoints, 'three ifs');
+  { an event of a button counts too }
+  FFx.Put('src\ui\Shop.Login.dfm', 'object LoginForm: TLoginForm'#10'  OnShow = FormShow'#10'  object Go: TButton'#10 +
+    '    OnClick = FormShow'#10'  end'#10'end'#10);
+  Load;
+  Assert.AreEqual(2, FModel.Facts.CreatedForms[0].WiredEvents, 'form and button');
+end;
+
+procedure TDLExplorerStoreTest.FactsAreEmptyWithoutData;
+begin
+  FFx.Put('src\Shop.dpr', 'program Shop;'#10'uses'#10'  Shop.Types in ''Shop.Types.pas'';'#10'begin'#10'end.'#10);
+  FFx.Put('src\Shop.Types.pas', 'unit Shop.Types;'#10'interface'#10'implementation'#10'end.'#10);
+  Load;
+  Assert.AreEqual<Integer>(2, Length(FModel.Units), 'control: the project was read');
+  Assert.AreEqual('', FModel.Facts.ReadmeTitle + FModel.Facts.ReadmeText);
+  Assert.AreEqual(Named('Shop'), FModel.Facts.ProgramUnit);
+  Assert.AreEqual<Integer>(0, FModel.Facts.FormCount + Length(FModel.Facts.CreatedForms) + Length(FModel.Facts.Tables) +
+    Length(FModel.Facts.Routines));
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(TDLExplorerStoreTest);
+
+end.
