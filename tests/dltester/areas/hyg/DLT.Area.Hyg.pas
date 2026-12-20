@@ -15,6 +15,7 @@ uses
   DLT.Hyg.Progress,  // dl:ok unused-unit-in-uses@5c77 -- REVIEWED 2026-12-03 DTEST-HYG: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Hyg.StandDown,  // dl:ok unused-unit-in-uses@d8d7 -- REVIEWED 2026-12-04 TAILS166-D: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Hyg.Shards,  // dl:ok unused-unit-in-uses@8f8e -- REVIEWED 2026-12-06 INTFIX-167: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.Hyg.CwdStray,  // dl:ok unused-unit-in-uses@c3d1 -- REVIEWED 2026-12-18 CWDGUARD: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Hyg.Plant;  // dl:ok unused-unit-in-uses@644b -- REVIEWED 2026-12-03 DTEST-HYG: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
