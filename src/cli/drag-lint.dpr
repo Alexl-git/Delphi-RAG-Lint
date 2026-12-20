@@ -300,6 +300,8 @@ uses
   DRagLint.V200.SqlShape in '..\lint\v200\DRagLint.V200.SqlShape.pas',
   DRagLint.V200.SqlSource in '..\lint\v200\DRagLint.V200.SqlSource.pas',
   DRagLint.V200.SqlRules in '..\lint\v200\DRagLint.V200.SqlRules.pas',
+  DRagLint.V210.ThreadCode in '..\lint\v210\DRagLint.V210.ThreadCode.pas',
+  DRagLint.V210.ThreadRules in '..\lint\v210\DRagLint.V210.ThreadRules.pas',
   DRagLint.V210.LockRules in '..\lint\v210\DRagLint.V210.LockRules.pas',
   DRagLint.V171.HeldFlow in '..\lint\v171\DRagLint.V171.HeldFlow.pas',
   DRagLint.V171.LocalTime in '..\lint\v171\DRagLint.V171.LocalTime.pas',

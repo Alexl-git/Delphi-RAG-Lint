@@ -115,5 +115,5 @@ the lock code of these projects was changed to a write release in a scratch copy
 Each routine is read on its own; a lock taken in one routine and given back in another is not followed. Lock calls inside
 `with` are recognised only when the index proves the receiver. Locks of other libraries are not known.
 
-See also: `criticalsection-not-released`, `wait-while-holding-lock`, `lock-order-inversion`,
+See also: `lock-taken-twice` in [Thread safety rules](thread-safety-rules), `criticalsection-not-released`, `wait-while-holding-lock`, `lock-order-inversion`,
 `inconsistent-lock-protection` in [Features](Features).

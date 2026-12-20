@@ -490,6 +490,8 @@
         <DCCReference Include="..\lint\v200\DRagLint.V200.SqlShape.pas"/>
         <DCCReference Include="..\lint\v200\DRagLint.V200.SqlSource.pas"/>
         <DCCReference Include="..\lint\v200\DRagLint.V200.SqlRules.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.ThreadCode.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.ThreadRules.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.LockRules.pas"/>
         <DCCReference Include="..\lint\v171\DRagLint.V171.HeldFlow.pas"/>
         <DCCReference Include="..\lint\v171\DRagLint.V171.LocalTime.pas"/>

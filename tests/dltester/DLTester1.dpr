@@ -397,7 +397,8 @@ uses
   DLT.Area.V210ruleschema in 'areas\v210ruleschema\DLT.Area.V210ruleschema.pas',
   DLT.Area.V200ownbugs in 'areas\v200ownbugs\DLT.Area.V200ownbugs.pas',
   DLT.Area.V171usessuffix in 'areas\v171usessuffix\DLT.Area.V171usessuffix.pas',
-  DLT.Area.V210explsite in 'areas\v210explsite\DLT.Area.V210explsite.pas';
+  DLT.Area.V210explsite in 'areas\v210explsite\DLT.Area.V210explsite.pas',
+  DLT.Area.V210threadmore in 'areas\v210threadmore\DLT.Area.V210threadmore.pas';
 
 const
   EXIT_FAILED = 1;

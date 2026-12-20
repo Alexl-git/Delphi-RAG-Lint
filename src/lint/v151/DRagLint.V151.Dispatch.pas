@@ -274,6 +274,7 @@ uses
   , DRagLint.V169.Sonar4
   , DRagLint.V200.SqlRules
   , DRagLint.V210.BugShapes
+  , DRagLint.V210.ThreadRules
   , DRagLint.V210.LockRules
   , DRagLint.V200.RuleSec2
   , DRagLint.V171.RuleRes
@@ -467,6 +468,8 @@ begin
     Lane('SQLTEXT',  TV200SqlRules.Catalog, TV200SqlRules.CheckFile, TV200SqlRules.CheckDfm, NoBytesCheck, TV200SqlRules.CheckProject),
     // v210 (2.1) bug shapes: one unit per rule behind one provider.
     Lane('BUGSHAPE', TV210BugShapeRules.Catalog, TV210BugShapeRules.CheckFile, NoFileCheck, NoBytesCheck, TV210BugShapeRules.CheckProject),
+    // 2.1 thread rules (need --db).
+    Lane('THREADS',  TV210ThreadRules.Catalog, TV210ThreadRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     // 2.1 lock misuse: lock-release-kind-mismatch, lock-empty-region, lock-record-copied, lock-on-unsuitable-object (need --db).
     Lane('LOCKS',    TV210LockRules.Catalog, TV210LockRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     // v200 security rules: data-sized allocations, kernel-object access, authorization of privileged actions.

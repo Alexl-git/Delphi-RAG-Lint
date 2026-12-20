@@ -846,8 +846,8 @@ type
       /// <returns>One finding per acquired-but-not-finally-released lock variable.</returns>
       /// <remarks>
       /// Severity error. Per-routine flow analysis (mirrors CheckDatasetOpen).
-      /// With a store, an Enter/Acquire whose receiver F1 type is provably not a lock (no lock class in its ancestry, no lock-like word in its name) is not a lock acquire and is not reported.
-      /// Without one it is pure AST and every Enter/Acquire receiver is a lock. Never raises.
+      /// An Enter/Acquire counts only on a lock: by the receiver's static type when the store has one (a known lock class, a descendant or an alias of one), else by the
+      /// type the routine or the unit declares for it, which must be a known lock. A receiver nothing is known about is not reported. Never raises.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
       /// <para>Calls: ContainsStr, Copy, Default, DotMethod, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection.VisitProcs, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.RefTypeRules.TExprTypeReader.Create, Format, Integer, LowerCase (+9 more)</para>
@@ -10067,37 +10067,84 @@ var
     Result:= True;
   end;
 
-  { 1.46 t2 (row 16): True only when index fact F1 types the receiver of the X.Enter / X.Acquire node N and
-    that type is provably not a lock: not a known lock class, no lock class among its ancestors, and no
-    lock-like word in its name (a user wrapper such as TMyLock stays a lock). A TSemaphore or a
-    TEvent-like type with an Acquire is such a receiver. No store, no ref_types row or an unknown
-    ancestry: False, and the finding stands as it always did. }
-  function ReceiverKnownNotLock(const N: TTSNode): Boolean;
-  const
-    LOCK_TYPES: array[0..6] of string = (
-      'tcriticalsection', 'tmonitor', 'tmutex', 'tspinlock', 'tlightweightmrew',
-      'tmultireadexclusivewritesynchronizer', 'trtlcriticalsection');
-    LOCK_WORDS: array[0..4] of string = ('lock', 'mutex', 'critical', 'monitor', 'sync');
-  var
-    Dot, L: TTSNode;
-    Leaf  : string ;
-    I     : Integer;
+  { The last part of a type name, without generic arguments. }
+  function TypeLeaf(const AType: string): string;
   begin
-    Result:= False;
-    if Reader = nil then Exit;
-    Dot:= N;
-    if N.NodeType = 'exprCall' then Dot:= N.ChildByField('entity');
-    if Dot.IsNull then Exit;
-    L:= Dot.ChildByField('lhs');
-    if L.IsNull or not (Reader.Ready and Reader.TypeLeafOf(L, Leaf)) then Exit;
-    Leaf:= LowerCase(Leaf);
-    for I:= Low(LOCK_TYPES) to High(LOCK_TYPES) do
-      if (Leaf = LOCK_TYPES[I]) or (Reader.Descends(Leaf, LOCK_TYPES[I]) <> tdNo) then Exit;
-    for I:= Low(LOCK_WORDS) to High(LOCK_WORDS) do
-      if ContainsStr(Leaf, LOCK_WORDS[I]) then Exit;
-    Result:= True;
+    Result:= AType;
+    if Result.Contains('<') then Result:= Result.Substring(0, Result.IndexOf('<'));
+    Result:= Trim(Result.Substring(Result.LastIndexOf('.') + 1)).TrimRight([';']);
   end;
 
+  { True for a type that is a lock with an Enter or Acquire: a known one, a class the index proves to descend from one, or an
+    alias of one. The word `lock` in a name proves nothing: any class may have a method Enter. }
+  function IsLockType(const ALeaf: string): Boolean;
+  const
+    LOCK_TYPES: array[0..9] of string = (
+      'tcriticalsection', 'tmutex', 'tspinlock', 'trtlcriticalsection', '_rtl_critical_section', 'rtl_critical_section',
+      'icriticalsection', 'tinterfacedcriticalsection', 'tomnics', 'iomnicriticalsection');  // Spring4D, OmniThreadLibrary
+    LOCK_BASES = 2;  // the first entries are the classes a project class may descend from
+    MAX_HOPS = 4;
+  begin
+    Result:= False;
+    var LName: string:= ALeaf;
+    for var LHop: Integer:= 1 to MAX_HOPS do
+    begin
+      if MatchText(LName, LOCK_TYPES) then Exit(True);
+      if Reader = nil then Exit;
+      for var I: Integer:= 0 to LOCK_BASES - 1 do
+        if Reader.Descends(LName, LOCK_TYPES[I]) = tdYes then Exit(True);
+      var LAliases: TArray<TSymbol>:= AStore.FindSymbolsByNameOfKinds(LName, [skTypeAlias]);
+      if Length(LAliases) <> 1 then Exit;
+      LName:= TypeLeaf(LAliases[0].Signature);
+    end;
+  end;
+
+  { Adds the type name every declaration of AName at or below N gives it; a nested routine is entered only when it is N. }
+  procedure AddDeclaredTypes(const N: TTSNode; const AName: string; ATop: Boolean; const ATypes: TList<string>);
+  begin
+    if N.IsNull or (not ATop and (N.NodeType = 'defProc')) then Exit;
+    if MatchStr(N.NodeType, ['declVar', 'declField', 'declArg', 'varDef']) then
+    begin
+      var LType: TTSNode:= N.ChildByField('type');
+      for var I: Integer:= 0 to N.NamedChildCount - 1 do
+        if (not LType.IsNull) and (N.NamedChild(I).NodeType = 'identifier') and (N.NamedChild(I).StartByte < LType.StartByte)
+          and SameText(NodeStr(N.NamedChild(I)), AName) then ATypes.Add(TypeLeaf(NodeStr(LType)));
+    end
+    else if (N.NodeType = 'assignment') and (N.ChildByField('lhs').NodeType = 'varAssignDef') then
+    begin
+      { var L := TCriticalSection.Create }
+      var LClass, LMethod: string;
+      if not DotMethod(N.ChildByField('rhs'), LClass, LMethod) or not SameText(LMethod, 'Create') then Exit;
+      var LVar: TTSNode:= N.ChildByField('lhs');
+      for var I: Integer:= 0 to LVar.NamedChildCount - 1 do
+        if (LVar.NamedChild(I).NodeType = 'identifier') and SameText(NodeStr(LVar.NamedChild(I)), AName) then ATypes.Add(LClass);
+    end;
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do AddDeclaredTypes(N.NamedChild(I), AName, False, ATypes);
+  end;
+
+  { True when the receiver of the X.Enter / X.Acquire node N is a lock: by its static type when the index has one, else by the
+    type the routine, or the rest of the unit, declares for X. Nothing known about X: False. }
+  function ReceiverIsLock(const N: TTSNode; const AName: string): Boolean;
+  begin
+    var LDot: TTSNode:= if N.NodeType = 'exprCall' then N.ChildByField('entity') else N;
+    var LLeaf: string;
+    if (Reader <> nil) and Reader.Ready and Reader.TypeLeafOf(LDot.ChildByField('lhs'), LLeaf) then Exit(IsLockType(LLeaf));
+    Result:= False;
+    var LTypes: TList<string>:= TList<string>.Create;
+    try
+      var LScope: TTSNode:= N.Parent;
+      while not LScope.IsNull and (LTypes.Count = 0) do
+      begin
+        if (LScope.NodeType = 'defProc') or LScope.Parent.IsNull then AddDeclaredTypes(LScope, AName, True, LTypes);
+        LScope:= LScope.Parent;
+      end;
+      for var LType: string in LTypes do
+        if not IsLockType(LType) then Exit;
+      Result:= LTypes.Count > 0;
+    finally
+      LTypes.Free;
+    end;
+  end;
   procedure WalkBody(const N: TTSNode; AInFinally: Boolean);
   var
     I   : Integer;
@@ -10125,7 +10172,7 @@ var
         end;
       end
       else if SameText(M, 'Enter') or SameText(M, 'Acquire') then
-      begin if not Acquired.ContainsKey(V) and not ReceiverKnownNotLock(N) then Acquired.Add(V, N.StartPoint); end
+      begin if not Acquired.ContainsKey(V) and ReceiverIsLock(N, V) then Acquired.Add(V, N.StartPoint); end
       else if (SameText(M, 'Leave') or SameText(M, 'Release')) and AInFinally then ReleasedInFinally.AddOrSetValue(V, True);
     end;
     if N.NodeType = 'try' then
