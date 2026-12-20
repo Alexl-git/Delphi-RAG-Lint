@@ -22,3 +22,16 @@ autotest__run_convert_apply_old_platform_enum	A6 ... the old-platform index was 
 autotest__run_convert_apply_old_platform_enum	R1 a missing old-platform index: exit 2, it says so	TDLT2c4OldPlatformEnumTest.OldPlatformEnumCheck	exe	case=R1
 autotest__run_convert_apply_old_platform_enum	R2 ... and nothing was written	TDLT2c4OldPlatformEnumTest.OldPlatformEnumCheck	exe	case=R2
 autotest__run_convert_apply_old_platform_enum	G1 info capability old_platform_enum_map	TDLT2c4OldPlatformEnumTest.OldPlatformEnumCheck	exe	case=G1
+autotest__run_convert_scaffold	index exits 0	TDLT2d1ConvertScaffoldTest.Index_ExitsZero	exe	check-for-check
+autotest__run_convert_scaffold	header #convert TFrom -> TTo	TDLT2d1ConvertScaffoldTest.Header_Convert	exe	check-for-check
+autotest__run_convert_scaffold	at least one CONCRETE #link (no ???)	TDLT2d1ConvertScaffoldTest.Concrete_Link	exe	check-for-check
+autotest__run_convert_scaffold	ambiguous #link Color <- ???	TDLT2d1ConvertScaffoldTest.Ambiguous_Link	exe	check-for-check
+autotest__run_convert_scaffold	candidates: note present	TDLT2d1ConvertScaffoldTest.Candidates_Note	exe	check-for-check
+autotest__run_convert_scaffold	DROPPED note for Gone	TDLT2d1ConvertScaffoldTest.Dropped_Note	exe	check-for-check
+autotest__run_convert_scaffold	scaffold --out exits 0	TDLT2d1ConvertScaffoldTest.Out_ExitsZero	exe	check-for-check
+autotest__run_convert_scaffold	emitted file exists	TDLT2d1ConvertScaffoldTest.Out_FileExists	exe	check-for-check
+autotest__run_convert_scaffold	round-trip convert-validate exits 0	TDLT2d1ConvertScaffoldTest.RoundTrip_ValidateExit0	exe	check-for-check
+autotest__run_convert_scaffold	missing --from/--to exit 2	TDLT2d1ConvertScaffoldTest.MissingArgs_Exit2	exe	check-for-check
+autotest__run_convert_scaffold	unresolved --from exit 1	TDLT2d1ConvertScaffoldTest.UnresolvedFrom_Exit1	exe	check-for-check
+autotest__run_convert_scaffold	unresolved --from names the type	TDLT2d1ConvertScaffoldTest.UnresolvedFrom_NamesType	exe	check-for-check
+autotest__run_convert_scaffold	scaffold exits 0	TDLT2d1ConvertScaffoldTest.Scaffold_ExitsZero	exe	check-for-check

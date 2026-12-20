@@ -1,0 +1,14 @@
+# autotest__run_convert_scaffold	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV6\scratch\seed\tests__autotest__run_convert_scaffold.ps1.log
+index exits 0	static+runtime	1	
+scaffold exits 0	static+runtime	1	
+header #convert TFrom -> TTo	static+runtime	1	
+at least one CONCRETE #link (no ???)	static+runtime	1	
+ambiguous #link Color <- ???	static+runtime	1	
+candidates: note present	static+runtime	1	
+DROPPED note for Gone	static+runtime	1	
+scaffold --out exits 0	static+runtime	1	
+emitted file exists	static+runtime	1	
+round-trip convert-validate exits 0	static+runtime	1	
+missing --from/--to exit 2	static+runtime	1	
+unresolved --from exit 1	static+runtime	1	
+unresolved --from names the type	static+runtime	1	
