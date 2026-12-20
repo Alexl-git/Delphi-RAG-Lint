@@ -14144,18 +14144,19 @@ begin
 end;
 
 function TCallResolver.ScopeSymbolAt(const ARef: TReference): TSymbol;
-var
-  S   : TSymbol;
-  Root: TSymbol;
 begin
   if ARef.EnclosingSymbolId > 0 then Exit(SymbolById(ARef.EnclosingSymbolId));
   Result:= Default(TSymbol);
-  Root  := Default(TSymbol);
-  for S in FileTypesOf(ARef.FileId) do
-    if S.ParentId <= 0 then Root:= S
-    else if (S.StartLine <= ARef.StartLine) and (ARef.StartLine <= S.EndLine)
-            and (S.StartLine >= Result.StartLine) then Result:= S;
-  if Result.Id <= 0 then Result:= Root;
+  var Types : TArray<TSymbol>:= FileTypesOf(ARef.FileId);
+  var RootAt: Integer:= -1;
+  var BestAt: Integer:= -1;
+  { 1.71 LOOKUPSPEED: compared in place -- the enumerator copied every type of the file, strings and all, per ref }
+  for var I: Integer:= 0 to High(Types) do
+    if Types[I].ParentId <= 0 then RootAt:= I
+    else if InRange(ARef.StartLine, Types[I].StartLine, Types[I].EndLine)
+            and ((BestAt < 0) or (Types[I].StartLine >= Types[BestAt].StartLine)) then BestAt:= I;
+  if BestAt < 0 then BestAt:= RootAt;
+  if BestAt >= 0 then Result:= Types[BestAt];
 end;
 
 function TCallResolver.ResolveTypeUse(const ARef: TReference; out AReason: string): Int64;
@@ -14267,6 +14268,25 @@ var
     Result:= DropGen and (Trim(SymbolById(AId).GenericParams) <> '');
   end;
 
+  { 1.71 LOOKUPSPEED: FindChildOfKind(AParentId, the name, TYPE_LIKE, False).Id, answered from the name's own
+    candidates. FNameToCands holds every symbol of the TYPE_LIKE kinds with the parent_id its row stores, so no
+    candidate under AParentId means no such child, and one is the answer; only two or more (a forward and its
+    completion, generic twins) need the ordered walk. Walking the children instead read a whole unit's
+    declarations for every type mention -- up to tens of thousands for an import unit. }
+  function ChildType(AParentId: Int64): Int64;
+  var
+    Named: TList<TSymbol>;
+  begin
+    Result:= 0;
+    if not FNameToCands.TryGetValue(Lc, Named) then Exit;
+    for var I: Integer:= 0 to Named.Count - 1 do
+      if Named.List[I].ParentId = AParentId then
+      begin
+        if Result > 0 then Exit(FindChildOfKind(AParentId, ARef.NameText, TYPE_LIKE, False).Id);
+        Result:= Named.List[I].Id;
+      end;
+  end;
+
   function DropForwardsAndTwins(const ACands: TArray<Int64>; const ASite: TReference;
     ASiteLines: TStringList): TArray<Int64>;
   begin
@@ -14351,14 +14371,14 @@ begin
       AReason:= 'unlisted'
     else
     begin
-      Result:= FindChildOfKind(Cur.Id, ARef.NameText, TYPE_LIKE, False).Id;
+      Result:= ChildType(Cur.Id);
       { Review 2026-10-23: an ancestor's nested type is in scope too, nearest
         ancestor first, before any enclosing or used-unit type. }
       if (Result = 0) and (Cur.Kind in [skClass, skRecord, skInterface]) then
         for Anc in AncestorsOf(Cur.Id) do
           if Anc.Resolved and (Anc.SymbolId > 0) then
           begin
-            Result:= FindChildOfKind(Anc.SymbolId, ARef.NameText, TYPE_LIKE, False).Id;
+            Result:= ChildType(Anc.SymbolId);
             if Result > 0 then Break;
           end;
       if (Result > 0) and GenericTwinOfBuiltin(Result) then Result:= 0; { 1.67 PTR167: look further out }
@@ -14426,7 +14446,12 @@ begin
   Result  := 0;
   BestLine:= -1;
   BestCol := -1;
-  var UsesList: TArray<TUnitUse>:= FStore.GetUnitUsesForFile(AFile);
+  var UsesList: TArray<TUnitUse>;
+  if not FDeclFileUses.TryGetValue(AFile, UsesList) then { 1.71 LOOKUPSPEED: one read per file, not one per ambiguous mention }
+  begin
+    UsesList:= FStore.GetUnitUsesForFile(AFile);
+    FDeclFileUses.Add(AFile, UsesList);
+  end;
   for var Id: Int64 in ACandIds do
   begin
     var UnitName: string:= ChangeFileExt(ExtractFileName(FStore.GetFilePath(UnitFileOfDecl(SymbolById(Id).FileId))), '');
