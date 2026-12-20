@@ -2229,6 +2229,13 @@ type
     /// <param name="ATypeId">A type id.</param>
     /// <returns>The named type id, or 0 when ATypeId is no such alias or the index does not hold the type.</returns>
     function ReExportedType(ATypeId: Int64): Int64;
+    /// <summary>1.71 USESSUFFIX: the own unit's IMPLEMENTATION type of a name, declared above a line -- nearer than
+    /// any used unit's type of that name. ResolveTypeNameToSymbol declines such a pair, it does not know the line.</summary>
+    /// <param name="AName">The type text; only a plain identifier is answered.</param>
+    /// <param name="AFile">The unit the text stands in.</param>
+    /// <param name="ALine">Line of the text, or of the scope that declares it.</param>
+    /// <returns>The type id (the full declaration of a forward one), or 0.</returns>
+    function OwnImplTypeAt(const AName: string; AFile: Int64; ALine: Integer): Int64;
     /// <summary>1.70 R1: True when a uses entry of the unit holding AFileId names the unit that declares ADeclFile,
     /// by its full name or by its last dotted part (the unit-scope form `Classes` of `System.Classes`).</summary>
     /// <param name="AFileId">The file of the site; an include answers for its host unit.</param>
@@ -3140,7 +3147,7 @@ type
     /// <param name="ALine">Line of the site.</param>
     /// <returns>False, AMatches untouched, when the order does not decide: one unit only, a unit listed twice or
     /// from an include, an unresolved or name-declaring (type, const, var, enum value) unit listed after a kept
-    /// one, or a site inside an include.</returns>
+    /// one, or a site inside an include of several hosts.</returns>
     /// <remarks>Rules proved with dcc64 37.0; tests: DLT.V171usessuffix.UsesOrder.</remarks>
     function NarrowByUsesOrder(AMatches: TList<TSymbol>; AFile: Int64; ALine: Integer): Boolean;
     /// <summary>1.71 USESSUFFIX: the uses entries of AFile in source order, each with the file it is resolved to
@@ -6751,6 +6758,26 @@ begin
   Result:= 0;
 end;
 
+function TCallResolver.OwnImplTypeAt(const AName: string; AFile: Int64; ALine: Integer): Int64;
+var
+  Cands: TList<TSymbol>;
+begin
+  Result:= 0;
+  if (ALine <= 0) or not FNameToCands.TryGetValue(LowerCase(Trim(AName)), Cands) then Exit;
+  var Seen: Boolean:= False;
+  for var C: TSymbol in Cands do
+    if C.FileId = AFile then
+    begin
+      var S: TSymbol:= SymbolById(C.Id);
+      if not IsUnitLevelDecl(S) then Continue;
+      if not SameText(S.Section, 'implementation') or (Trim(S.GenericParams) <> '') then Exit(0);
+      Seen:= Seen or (S.StartLine <= ALine);
+      { a forward `TFoo = class;` has neither heritage nor members: its later full declaration is the type }
+      if (Result = 0) or (Trim(S.Heritage) <> '') or (ChildrenOf(S.Id).Count > 0) then Result:= S.Id;
+    end;
+  if not Seen then Result:= 0;
+end;
+
 function TCallResolver.ReExportedType(ATypeId: Int64): Int64;
 var
   Cands: TList<TSymbol>;
@@ -6795,6 +6822,16 @@ var
     try
       for var C: TSymbol in ACands do
         if CandInScope(AFile, C.FileId) then Picked.Add(SymbolById(C.Id));
+      { 1.71 USESSUFFIX: a forward `TStream = class;` is not a second type of its unit (as FullDeclOverForward reads it) }
+      for var I: Integer:= Picked.Count - 1 downto 0 do
+        if (Trim(Picked[I].Heritage) = '') and (ChildrenOf(Picked[I].Id).Count = 0) then
+          for var D: TSymbol in Picked do
+            if (D.FileId = Picked[I].FileId) and (D.Kind = Picked[I].Kind) and (D.StartLine > Picked[I].StartLine)
+               and (Trim(D.GenericParams) = Trim(Picked[I].GenericParams)) then
+            begin
+              Picked.Delete(I);
+              Break;
+            end;
       var Units: TArray<string>:= [];
       for var S: TSymbol in Picked do
       begin
@@ -6806,7 +6843,7 @@ var
       if AQual <> '' then
       begin
         for var I: Integer:= 0 to Picked.Count - 1 do
-          if SameText(Units[I], AQual) then
+          if SameText(Units[I], AQual) or EndsText('.' + AQual, Units[I]) then { `Classes.TStream`: System.Classes }
           begin
             if Result <> 0 then Exit(0);
             Result:= Picked[I].Id;
@@ -8069,7 +8106,11 @@ var
 
 begin
   Result:= False;
-  if (AMatches.Count < 2) or (RefUnitFile(AFile) <> AFile) then Exit;
+  if AMatches.Count < 2 then Exit;
+  { a call written in a code include stands in its host's code, below every uses clause }
+  var Host: Int64:= RefUnitFile(AFile);
+  if Host <> AFile then ALine:= MaxInt;
+  AFile:= Host;
   var Slots: TArray<TUsesSlot>:= UsesSlotsOf(AFile);
   var Lc   : string           := LowerCase(AMatches[0].Name);
   Kept:= TList<TSymbol>.Create;
@@ -10691,6 +10732,7 @@ var
     if TypeText <> '' then
       Result:= if TypeText.StartsWith('^') or (ArrayElementTypeText(TypeText) <> '') then 0 // no members
                else ResolveTypeNameToSymbol(TypeText, TextFile);
+    if (Result = 0) and (TypeText <> '') then Result:= OwnImplTypeAt(TypeText, TextFile, SymbolById(TextScope).StartLine);
     Result:= DerefPointerAlias(Result);
   end;
 
@@ -11297,6 +11339,7 @@ begin
   if TryParseCastTarget(AReceiverExpr, CastType) then
   begin
     Result:= ResolveTypeNameToSymbol(CastType, ACallRef.FileId);
+    if Result = 0 then Result:= OwnImplTypeAt(CastType, ACallRef.FileId, ACallRef.StartLine);
     AText.Text:= if Result > 0 then NormalizeTypeLeaf(CastType) else '';
     if (Result = 0) and AReceiverExpr.StartsWith(CastType + '(', True) and IsIdentChain([CastType]) then
     begin
@@ -11809,6 +11852,7 @@ begin
     end;
   end;
   Result:= ResolveTypeNameToSymbol(ATypeText, AFileId);
+  if (Result = 0) and Plain and (ADecl.FileId = AFileId) then Result:= OwnImplTypeAt(Name, AFileId, ADecl.StartLine);
 end;
 
 function TCallResolver.MemberAccessMode(const ARef: TReference): string;

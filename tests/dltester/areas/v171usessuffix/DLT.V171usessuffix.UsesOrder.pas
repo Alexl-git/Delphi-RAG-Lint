@@ -45,6 +45,9 @@ type
     [TestCase('X9_CastAcrossBothUsesClauses', 'CaseCast,TCastMe,Lib.A.TCastMe')]
     [TestCase('X10_PrivateTypeOfTheLaterUnit', 'CasePrivate,TPrivate,Lib.A.TPrivate')]
     [TestCase('X11_UnresolvedUnitBetween', 'CaseBetween,Half,Lib.B.Half')]
+    [TestCase('X12_CastToTheOwnImplementationType', 'CaseOwn,Walk,CaseOwn.TNode.Walk')]
+    [TestCase('X13_ChainThroughTheOwnImplementationType', 'CaseOwn,Step,CaseOwn.TNode.Step')]
+    [TestCase('X14_ForwardIsNotASecondType', 'CaseForward,Tell,Lib.A.TFwd.Tell')]
     [TestCase('C7_UnresolvedUnitInsideAnOverloadSet', 'CaseBetweenSet,Two,Lib.A.Two')]
     [TestCase('C6_CastWithUnresolvedLaterUnit', 'CaseCastMissing,TCastMe,UNBOUND')]
     [TestCase('C1_UnresolvedLaterUnit', 'CaseMissingLast,Plain,UNBOUND')]
@@ -71,7 +74,8 @@ const
   CALL_ONE = '(1)';
   LIB_A = 'unit Lib.A;'#13#10'interface'#13#10'type'#13#10'  TKit = class'#13#10 +
           '    class procedure Make(X: Integer);'#13#10'  end;'#13#10 +
-          '  TCastMe = type Integer;'#13#10'  TPrivate = type Integer;'#13#10 +
+          '  TFwd = class;'#13#10'  TFwd = class'#13#10 +
+          '    class procedure Tell(X: Integer);'#13#10'  end;'#13#10'  TCastMe = type Integer;'#13#10'  TPrivate = type Integer;'#13#10 +
           'function Plain(X: Integer): Integer;'#13#10 +
           'function OnlyA(X: Integer): Integer;'#13#10 +
           'function Ov(X: Integer): Integer; overload;'#13#10 +
@@ -82,6 +86,7 @@ const
           'procedure Quiet;'#13#10 +
           'implementation'#13#10 +
           'class procedure TKit.Make(X: Integer); begin end;'#13#10 +
+          'class procedure TFwd.Tell(X: Integer); begin end;'#13#10 +
           'function Plain(X: Integer): Integer; begin Result:= X; end;'#13#10 +
           'function OnlyA(X: Integer): Integer; begin Result:= X; end;'#13#10 +
           'function Ov(X: Integer): Integer; begin Result:= X; end;'#13#10 +
@@ -90,7 +95,7 @@ const
           'function Twin(X: Integer): Integer; begin Result:= X; end;'#13#10 +
           'function Two(X: Integer): Integer; begin Result:= X; end;'#13#10 +
           'procedure Quiet; begin end;'#13#10'end.'#13#10;
-  LIB_B = 'unit Lib.B;'#13#10'interface'#13#10'uses Lib.A;'#13#10'type'#13#10'  TKit = Lib.A.TKit;'#13#10'  TCastMe = type Byte;'#13#10 +
+  LIB_B = 'unit Lib.B;'#13#10'interface'#13#10'uses Lib.A;'#13#10'type'#13#10'  TKit = Lib.A.TKit;'#13#10'  TCastMe = type Byte;'#13#10'  TNode = class end;'#13#10'  TFwd = class end;'#13#10 +
           'function Plain(X: Integer): Integer;'#13#10 +
           'function Ov(X, Y: Integer): Integer; overload;'#13#10 +
           'function Hid(X: Integer): Integer;'#13#10 +
@@ -109,6 +114,14 @@ const
   LIB_T = 'unit Lib.T;'#13#10'interface'#13#10'type'#13#10'  Plain = type Integer;'#13#10'implementation'#13#10'end.'#13#10;
   CASE_TEXT = 'unit %0:s;'#13#10'interface'#13#10'%1:s'#13#10'procedure Go;'#13#10'implementation'#13#10'%2:s'#13#10 +
               'procedure Go;'#13#10'begin'#13#10'  %3:s;'#13#10'end;'#13#10'end.'#13#10;
+  { the own implementation type TNode (with a forward) beside Lib.B's: a cast receiver and a two-step chain }
+  OWN_TEXT = 'unit CaseOwn;'#13#10'interface'#13#10'uses Lib.A, Lib.B;'#13#10'procedure Go(P: TObject);'#13#10 +
+             'implementation'#13#10'type'#13#10'  TNode = class;'#13#10'  THold = class'#13#10'    FNode: TNode;'#13#10'  end;'#13#10 +
+             '  TNode = class'#13#10'    FHold: THold;'#13#10'    FNext: TNode;'#13#10'    procedure Step;'#13#10 +
+             '    procedure Walk;'#13#10'  end;'#13#10 +
+             'procedure TNode.Step;'#13#10'begin'#13#10'end;'#13#10 +
+             'procedure TNode.Walk;'#13#10'begin'#13#10'  FHold.FNode.Step;'#13#10'end;'#13#10 +
+             'procedure Go(P: TObject);'#13#10'begin'#13#10'  TNode(P).Walk;'#13#10'end;'#13#10'end.'#13#10;
   USES_AB   = 'uses Lib.A, Lib.B;';
   TARGET_SQL = 'SELECT COALESCE(s.qualified_name, ''' + UNBOUND + ''') FROM refs r JOIN files f ON f.id = r.file_id ' +
                'LEFT JOIN symbols s ON s.id = r.symbol_id WHERE r.kind = ''call'' AND r.name_text = ''%s'' ' +
@@ -128,6 +141,8 @@ begin
   TFile.WriteAllText(TPath.Combine(Dir, 'Lib.A.pas'), LIB_A, TEncoding.ASCII);
   TFile.WriteAllText(TPath.Combine(Dir, 'Lib.B.pas'), LIB_B, TEncoding.ASCII);
   TFile.WriteAllText(TPath.Combine(Dir, 'Lib.T.pas'), LIB_T, TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(Dir, 'CaseOwn.pas'), OWN_TEXT, TEncoding.ASCII);
+  WriteCase('CaseForward', 'uses Lib.B, Lib.A;', '', 'TFwd.Tell' + CALL_ONE);
   WriteCase('CaseEarlier', USES_AB, '', 'OnlyA' + CALL_ONE);
   WriteCase('CaseOverload', USES_AB, '', 'Ov' + CALL_ONE);
   WriteCase('CaseLast', USES_AB, '', 'Plain' + CALL_ONE);
