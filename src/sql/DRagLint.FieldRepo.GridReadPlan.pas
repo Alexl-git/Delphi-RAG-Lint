@@ -13,7 +13,8 @@ uses
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.ChangeSet,
   DRagLint.FieldRepo.GridRead,
-  DRagLint.FieldRepo.GridViewEvents;
+  DRagLint.FieldRepo.GridViewEvents,
+  DRagLint.FieldRepo.GridColumnEvents;
 
 type
   /// <summary>Which repository table a dataset of the form maps to (from the read-dfm resolver).</summary>
@@ -53,6 +54,11 @@ type
     IsViewEvent: Boolean;
     /// <summary>The view event change when IsViewEvent.</summary>
     ViewEvent: TFrViewEventChange;
+    /// <summary>1.71: True for a DL_LAYOUT_EVENTS change (a column event): LayoutEvent holds it, ColumnIndex is -1,
+    /// ColumnName the column it was read from.</summary>
+    IsLayoutEvent: Boolean;
+    /// <summary>The column event change when IsLayoutEvent.</summary>
+    LayoutEvent: TFrLayoutEventChange;
   end;
 
   /// <summary>The plan of one grid read.</summary>
@@ -113,6 +119,8 @@ function PlanGridViewEvents(pConn: TFDConnection; var pForm: TFrGridReadForm; pV
 /// <param name="pConn">An open repository connection (read-only is enough).</param>
 /// <param name="pForm">What ReadGridForm found.</param>
 /// <param name="pTables">The table of each dataset; a view whose dataset is not listed has no table.</param>
+/// <param name="pColumnEvents">1.71: the DL_LAYOUT_EVENTS changes of the column events that read-dfm planned for the form
+/// (DRagLint.CLI.RepoGridRead.GridDatasetTables); those of a view of pForm join the plan after its view events.</param>
 /// <returns>The plan. A view whose dataset has no persistent fields in the DFM gets its unbound columns from the
 /// repository: a field that is not a data field of the table, or that is an unbound entry of it, is unbound. Every
 /// insert and update is checked; a delete is unchecked; nothing is blocked.</returns>
@@ -135,7 +143,7 @@ function PlanGridViewEvents(pConn: TFDConnection; var pForm: TFrGridReadForm; pV
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanGridRead(pConn: TFDConnection; const pForm: TFrGridReadForm;
-  const pTables: TArray<TFrDatasetTable>): TFrGridReadPlan;
+  const pTables: TArray<TFrDatasetTable>; const pColumnEvents: TArray<TFrLayoutEventChange> = nil): TFrGridReadPlan;
 
 /// <summary>The changes a plan applies without a --select file: checked and not blocked.</summary>
 /// <param name="pPlan">A plan of PlanGridRead.</param>
@@ -377,15 +385,18 @@ type
     FConn: TFDConnection;
     FPlan: TFrGridReadPlan;
     FEntriesPlanned: TArray<string>;
+    FColumnEvents: TArray<TFrLayoutEventChange>;
     procedure Add(pOp: TFrChangeOp; const pTarget, pProp, pOld, pNew: string; const pItem: TFrGridReadItem);
     procedure PlanView(pView: Integer);
     procedure PlanContainers(pView: Integer);
     procedure PlanViewEvents(pView: Integer);
+    procedure PlanColumnEvents(pView: Integer);
     procedure PlanEntry(pView, pColumn: Integer; const pStored: TArray<TFrUnboundEntry>);
     procedure Seal;
   public
     constructor Create(pConn: TFDConnection);
-    function Run(const pForm: TFrGridReadForm; const pTables: TArray<TFrDatasetTable>): TFrGridReadPlan;
+    function Run(const pForm: TFrGridReadForm; const pTables: TArray<TFrDatasetTable>;
+      const pColumnEvents: TArray<TFrLayoutEventChange>): TFrGridReadPlan;
   end;
 
 constructor TPlanner.Create(pConn: TFDConnection);
@@ -419,6 +430,8 @@ begin
   Result.IsContainer := False;
   Result.IsViewEvent := False;
   Result.ViewEvent := Default(TFrViewEventChange);
+  Result.IsLayoutEvent := False;
+  Result.LayoutEvent := Default(TFrLayoutEventChange);
 end;
 
 function MakeContainerItem(pView, pContainer: Integer; const pName: string): TFrGridReadItem;
@@ -531,6 +544,23 @@ begin
     FPlan.Warnings := FPlan.Warnings + [VWarning];
 end;
 
+{ 1.71: the column-event changes read-dfm planned for the columns of this view. }
+procedure TPlanner.PlanColumnEvents(pView: Integer);
+var
+  VChange: TFrLayoutEventChange;
+  VItem: TFrGridReadItem;
+begin
+  for VChange in FColumnEvents do
+    if SameText(VChange.Row.ViewName, FPlan.Form.Views[pView].ViewName) then
+    begin
+      VItem := MakeItem(pView, -1, VChange.Row.ColumnName, False);
+      VItem.IsLayoutEvent := True;
+      VItem.LayoutEvent := VChange;
+      Add(VChange.Op, REPO_TABLE_LAYOUT_EVENTS + ' ' + VChange.Key, if VChange.Op = fcoUpdate then REPO_COL_EVENT_CODE else '',
+        VChange.OldValue, VChange.NewValue, VItem);
+    end;
+end;
+
 procedure TPlanner.PlanEntry(pView, pColumn: Integer; const pStored: TArray<TFrUnboundEntry>);
 var
   VView: TFrGridReadView;
@@ -615,6 +645,7 @@ begin
   if VPlace then
     PlanContainers(pView);
   PlanViewEvents(pView);
+  PlanColumnEvents(pView);
 end;
 
 procedure TPlanner.Seal;
@@ -625,7 +656,8 @@ begin
   FPlan.PlanId := THashSHA2.GetHashString(VText).Substring(0, PLAN_ID_LENGTH);
 end;
 
-function TPlanner.Run(const pForm: TFrGridReadForm; const pTables: TArray<TFrDatasetTable>): TFrGridReadPlan;
+function TPlanner.Run(const pForm: TFrGridReadForm; const pTables: TArray<TFrDatasetTable>;
+  const pColumnEvents: TArray<TFrLayoutEventChange>): TFrGridReadPlan;
 var
   VI, VJ: Integer;
   VFields: TTableFields;
@@ -634,6 +666,7 @@ begin
   FPlan.Form := pForm;
   FPlan.ChangeSet.Direction := fdDfmToRepo;
   FPlan.Warnings := pForm.Warnings;
+  FColumnEvents := pColumnEvents;
   SetGridViewTables(FPlan.Form, pTables);
   for VI := 0 to High(FPlan.Form.Views) do
   begin
@@ -649,7 +682,7 @@ begin
 end;
 
 function PlanGridRead(pConn: TFDConnection; const pForm: TFrGridReadForm;
-  const pTables: TArray<TFrDatasetTable>): TFrGridReadPlan;
+  const pTables: TArray<TFrDatasetTable>; const pColumnEvents: TArray<TFrLayoutEventChange>): TFrGridReadPlan;
 var
   VPlanner: TPlanner;
   VVersion: Integer;
@@ -665,7 +698,7 @@ begin
         'run repo migrate --apply', [VVersion, VView.ViewName, FrViewClassName(VView.ViewClass), REPO_SCHEMA_VERSION_SLICE2]);
   VPlanner := TPlanner.Create(pConn);
   try
-    Result := VPlanner.Run(pForm, pTables);
+    Result := VPlanner.Run(pForm, pTables, pColumnEvents);
   finally
     VPlanner.Free;
   end;
@@ -730,7 +763,7 @@ begin
     for VChange in pChosen do
     begin
       VItem := pPlan.Items[VChange.Id - 1];
-      if VItem.IsEntry or VItem.IsContainer or VItem.IsViewEvent or (VItem.ViewIndex <> pView) then
+      if VItem.IsEntry or VItem.IsContainer or VItem.IsViewEvent or VItem.IsLayoutEvent or (VItem.ViewIndex <> pView) then
         Continue;
       VAt := -1;
       for VI := 0 to VList.Count - 1 do
@@ -838,6 +871,8 @@ begin
       VItem := pPlan.Items[VChange.Id - 1];
       if VItem.IsViewEvent then
         ApplyViewEventChange(pConn, VItem.ViewEvent)
+      else if VItem.IsLayoutEvent then
+        ApplyLayoutEventChange(pConn, VItem.LayoutEvent)
       else if VItem.IsEntry then
         SaveUnboundEntry(pConn, EntryOf(pPlan.Form.Views[VItem.ViewIndex],
           pPlan.Form.Views[VItem.ViewIndex].Columns[VItem.ColumnIndex]))

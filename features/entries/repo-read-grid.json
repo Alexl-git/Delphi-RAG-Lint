@@ -50,7 +50,7 @@
         }
       ],
       "helpOrder": 117,
-      "help": ["  drag-lint repo read-grid      --dfm <file.dfm> [--unit <file.pas>] [--from <view>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (reads the columns of every TcxGridDBTableView, FDGridProvider TFDGPGridTableView (1.64: stored as TcxGridDBTableView, table from DescribeKey TABLE=) and TDBGrid of the form, or with --from ONE view or grid, into the field repository: DL_GRID_COLUMNS caption, field, width, editor class + Properties lines, event names; 1.69, schema 11: the events of the VIEW itself (1.70: the 45 view events the forms of two large client/server app clients assign, 11 of them nested such as DataController.OnCompare and Styles.OnGetContentStyle: OnCustomDrawCell, OnKeyDown / OnKeyUp / OnKeyPress, OnMouseDown / OnMouseUp / OnMouseMove / OnMouseEnter, OnCellClick, OnCellDblClick, OnDblClick, OnFocusedRecordChanged, OnSelectionChanged, OnColumnSizeChanged, drag and drop, editing, custom-draw and stored-property events) into DL_GRID_VIEW_EVENTS, one row per form, view and event with the whole handler body from --unit (default the .pas beside the DFM), not split per column; another view event or a body that cannot be read is a warning; a column with no field or a field its dataset lacks becomes a graphic (OnCustomDrawCell) or text unbound entry of the table; banded / layout views are 1.61; a stored column the view lost is an unchecked delete; no --apply = dry run; the repository gets a backup before the first write; a --select file needs the # plan line of its dry run; needs repository schema 6, schema 7 for banded / layout views (repo migrate --apply); exit 1 form / view / write failure, 2 usage or bad --select file)"]
+      "help": ["  drag-lint repo read-grid      --dfm <file.dfm> [--unit <file.pas>] [--from <view>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (reads the columns of every TcxGridDBTableView, FDGridProvider TFDGPGridTableView (1.64: stored as TcxGridDBTableView, table from DescribeKey TABLE=) and TDBGrid of the form, or with --from ONE view or grid, into the field repository: DL_GRID_COLUMNS caption, field, width, editor class + Properties lines, event names; 1.71: the code of the 14 column events the forms of two large client/server app clients assign (OnGetDataText, OnGetProperties, OnGetCellHint, OnCustomDrawHeader, OnCustomDrawGroupSummaryCell, Properties.OnButtonClick / OnValidate / OnChange / OnEditValueChanged / OnCloseUp / OnPopup / OnInitPopup; of a banded / layout column also OnGetDisplayText / OnCustomDrawCell) into DL_LAYOUT_EVENTS, one row per table, field, layout (DBTable / DBBanded / DBLayout) and event with {{FIELD}} macros -- the rows repo read-dfm plans; insert or update, never delete; 1.69, schema 11: the events of the VIEW itself (1.70: the 45 view events the forms of two large client/server app clients assign, 11 of them nested such as DataController.OnCompare and Styles.OnGetContentStyle: OnCustomDrawCell, OnKeyDown / OnKeyUp / OnKeyPress, OnMouseDown / OnMouseUp / OnMouseMove / OnMouseEnter, OnCellClick, OnCellDblClick, OnDblClick, OnFocusedRecordChanged, OnSelectionChanged, OnColumnSizeChanged, drag and drop, editing, custom-draw and stored-property events) into DL_GRID_VIEW_EVENTS, one row per form, view and event with the whole handler body from --unit (default the .pas beside the DFM), not split per column; another view event or a body that cannot be read is a warning; a column with no field or a field its dataset lacks becomes a graphic (OnCustomDrawCell) or text unbound entry of the table; banded / layout views are 1.61; a stored column the view lost is an unchecked delete; no --apply = dry run; the repository gets a backup before the first write; a --select file needs the # plan line of its dry run; needs repository schema 6, schema 7 for banded / layout views (repo migrate --apply); exit 1 form / view / write failure, 2 usage or bad --select file)"]
     }
   ],
   "audience": "both",
@@ -62,6 +62,10 @@
     {
       "ask": "How do I keep the one OnCustomDrawCell that draws all columns of my grid view in the repository?",
       "command": "drag-lint repo read-grid --dfm <form.dfm> --from <view> --repo <file> --apply   (DL_GRID_VIEW_EVENTS, schema 11)"
+    },
+    {
+      "ask": "How do I keep the Properties.OnButtonClick (or OnGetDataText, OnCustomDrawHeader, ...) code of my grid columns in the repository?",
+      "command": "drag-lint repo read-grid --dfm <form.dfm> --repo <file> --apply   (1.71: DL_LAYOUT_EVENTS; repo gen-events writes them back)"
     },
     {
       "ask": "How do I read just one grid view of a form?",
@@ -76,6 +80,6 @@
     "date": "2026-12-18",
     "by": "ENGINE",
     "build": "1.70.0-alpha",
-    "surfaceHash": "0743a9a65adb5594132fcd466b8d00afe7151c88ef3ed4cc9d38fe29e1d66afe"
+    "surfaceHash": "210219b4d747220b5ae56b5dc1a302610ecf5c639a89adb2a5282d238bbeecbb"
   }
 }
