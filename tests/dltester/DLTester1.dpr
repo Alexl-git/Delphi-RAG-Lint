@@ -392,7 +392,8 @@ uses
   DLT.Area.V210rulenum in 'areas\v210rulenum\DLT.Area.V210rulenum.pas',
   DLT.Area.V210teamexport in 'areas\v210teamexport\DLT.Area.V210teamexport.pas',
   DLT.Area.T210c4 in 'areas\t210c4\DLT.Area.T210c4.pas',
-  DLT.Area.V210expldeep in 'areas\v210expldeep\DLT.Area.V210expldeep.pas';
+  DLT.Area.V210expldeep in 'areas\v210expldeep\DLT.Area.V210expldeep.pas',
+  DLT.Area.T210c9 in 'areas\t210c9\DLT.Area.T210c9.pas';
 
 const
   EXIT_FAILED = 1;

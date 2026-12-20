@@ -1547,8 +1547,6 @@ autotest__run_fieldrepo_alter	324c667ef	PASS	PASS	exe
 autotest__run_fieldrepo_lookup_tier	324c667ef	PASS	PASS	exe
 autotest__run_fieldrepo_schema	324c667ef	PASS	PASS	exe
 autotest__run_v163_RG_MODEL_facts8	324c667ef	PASS	PASS	exe
-autotest__run_v152_DFMDUP_single_decl	324c667ef	PASS	PASS	exe
-autotest__run_v153_SETTINGS_LINT	324c667ef	PASS	PASS	exe
 autotest__run_v165_S2b_divzflow	2e385ec02	PASS	PASS	exe
 autotest__run_v152_DFMDUP_single_decl	2e385ec02	PASS	PASS	exe
 autotest__run_v1523_workdir_cleanup	2e385ec02	PASS	PASS	exe
@@ -1573,3 +1571,6 @@ autotest__run_v156_GCS	c60c0cc07	PASS	PASS	exe
 autotest__run_v161_FIBINV	d2c1d82ad	PASS	PASS	exe
 autotest__run_v167_PIPEMOD_fb	fbefc91bc	PASS	PASS	exe
 autotest__run_v164_R0_repofacts	71b7aba51	PASS	PASS	exe
+autotest__run_v153_SETTINGS_LINT	2e385ec02	PASS	PASS	exe
+autotest__run_v163_X71_usages_modes	2e385ec02	PASS	PASS	exe
+autotest__run_v167_L1_SENTINEL	2e385ec02	PASS	PASS	exe

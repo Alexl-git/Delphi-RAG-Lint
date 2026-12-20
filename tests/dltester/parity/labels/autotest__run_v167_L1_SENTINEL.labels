@@ -1,0 +1,5 @@
+# autotest__run_v167_L1_SENTINEL	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV9\scratch\logs\tests__autotest__run_v167_L1_SENTINEL.ps1.log
+S1 detector flags a bare TryGetValue (positive control)	static+runtime	1	
+S2 MergeIncVariantV163Facts found	static+runtime	1	
+S3 no bare TryGetValue statement in MergeIncVariantV163Facts	static+runtime	1	
+S4 SeSeen miss keeps the -1 sentinel	static+runtime	1	

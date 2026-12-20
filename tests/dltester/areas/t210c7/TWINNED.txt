@@ -8,5 +8,3 @@ run_fieldrepo_alter.ps1	TWINNED	DLT.T4e1.FieldrepoAlter DELETED 2.1 CONV7 (exe-m
 run_fieldrepo_lookup_tier.ps1	TWINNED	DLT.T4e1.FieldrepoLookupTier DELETED 2.1 CONV7 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_fieldrepo_schema.ps1	TWINNED	DLT.T4e1.FieldrepoSchema DELETED 2.1 CONV7 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_v163_RG_MODEL_facts8.ps1	TWINNED	DLT.T4e1.V163RgModelFacts8 DELETED 2.1 CONV7 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
-run_v152_DFMDUP_single_decl.ps1	TWINNED	DLT.T4fs17.V152DfmdupSingleDecl DELETED 2.1 CONV7 (exe-mode AGREE PASS/PASS, same engine; PARITY and RED rows in the twin's own area)
-run_v153_SETTINGS_LINT.ps1	TWINNED	DLT.T4fS10.V153SettingsLint DELETED 2.1 CONV7 (exe-mode AGREE PASS/PASS, same engine; PARITY and RED rows in the twin's own area)
