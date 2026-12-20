@@ -644,6 +644,7 @@
   "with-statement": {},
   "write-only-local": {"cwe": ["CWE-563"]},
   "write-only-property": {},
+  "write-to-read-only-open": {},
   "writeln-in-gui-app": {},
   "writeln-in-source": {"cwe": ["CWE-489"], "weak": ["CWE-489"]},
   "wrong-size-memory-op": {"cwe": ["CWE-805"], "cert": ["ARR38-C"]},

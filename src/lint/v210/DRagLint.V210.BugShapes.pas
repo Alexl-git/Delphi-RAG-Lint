@@ -50,6 +50,7 @@ uses
   , DRagLint.V210.SelfNil
   , DRagLint.V210.NestedComment
   , DRagLint.V210.DanglingElse
+  , DRagLint.V210.ReadOnlyWrite
   ;
 
 const
@@ -100,6 +101,7 @@ begin
   Add(RULE_SELF_NIL_TEST, CheckSelfNil, 'Self tested for nil in a virtual method, where it never is nil');
   Add(RULE_NESTED_COMMENT, CheckNestedComment, 'Block comment was not closed before the next one of its kind: the code between is commented out', False);
   Add(RULE_DANGLING_ELSE, CheckDanglingElse, 'An else indented like an outer if belongs to the inner one');
+  Add(RULE_WRITE_TO_READ_ONLY, CheckReadOnlyWrite, 'Write to a file or a registry key that was opened for reading only', False);
 end;
 
 class procedure TV210BugShapeRules.Catalog(const ADecls: TList<TV151RuleDecl>);

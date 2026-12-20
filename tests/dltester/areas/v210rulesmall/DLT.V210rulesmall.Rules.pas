@@ -15,6 +15,9 @@ type
     /// <summary>dangling-else: an else under the outer if is reported, also through a loop; an else under its own if, a
     /// bracketed inner if, one-line ifs and an else-if chain are silent.</summary>
     [Test] procedure DanglingElse;
+    /// <summary>write-to-read-only-open: writes after fmOpenRead and OpenKeyReadOnly are reported; another mode, a second
+    /// assignment, a reading call and a second writable open are silent.</summary>
+    [Test] procedure WriteToReadOnlyOpen;
   end;
 
 implementation
@@ -79,6 +82,64 @@ begin
     '    Z;',
     '  if A then',
     '    if B then X else Y;',
+    'end;',
+    'end.']);
+end;
+
+// positive-control: write-to-read-only-open
+procedure TDLV210RuleSmallTest.WriteToReadOnlyOpen;
+begin
+  TRuleTextFixture.Check('write-to-read-only-open', HIT, [
+    'unit uFx;',
+    'interface',
+    'implementation',
+    'procedure P(const F: string; B: TBytes; M: Word; Src: TStream);',
+    'var',
+    '  T: TFileStream;',
+    'begin',
+    '  var S:= TFileStream.Create(F, fmOpenRead or fmShareDenyNone);',
+    '  S.ReadBuffer(B, 4);',
+    '  S.WriteBuffer(B, 4);  // HIT',
+    '  S.CopyFrom(Src, 0);  // HIT',
+    '  S.Size:= 0;  // HIT',
+    '  Src.CopyFrom(S, 0);',
+    '  T:= TFileStream.Create(F, fmOpenRead);',
+    '  T.Write(B, 4);',
+    '  T:= TFileStream.Create(F, fmCreate);',
+    '  T.Write(B, 4);',
+    '  var U:= TFileStream.Create(F, fmOpenReadWrite);',
+    '  U.Write(B, 4);',
+    '  var V:= TFileStream.Create(F, fmOpenRead or M);',
+    '  V.Write(B, 4);',
+    'end;',
+    'procedure R1;',
+    'var',
+    '  R: TRegistry;',
+    'begin',
+    '  R:= TRegistry.Create;',
+    '  if R.OpenKeyReadOnly(''\Software\X'') then',
+    '    R.WriteString(''a'', ''b'');  // HIT',
+    '  R.Free;',
+    'end;',
+    'procedure R2;',
+    'begin',
+    '  var R:= TRegistry.Create(KEY_READ);',
+    '  R.OpenKey(''\Software\X'', False);',
+    '  R.ReadString(''a'');',
+    '  R.DeleteValue(''a'');  // HIT',
+    'end;',
+    'procedure R3(A: Boolean);',
+    'begin',
+    '  var R:= TRegistry.Create;',
+    '  if A then R.OpenKeyReadOnly(''\X'') else R.OpenKey(''\X'', True);',
+    '  R.WriteString(''a'', ''b'');',
+    'end;',
+    'procedure R4;',
+    'begin',
+    '  var R:= TRegistry.Create;',
+    '  R.OpenKeyReadOnly(''\X'');',
+    '  Reopen(R);',
+    '  R.WriteString(''a'', ''b'');',
     'end;',
     'end.']);
 end;

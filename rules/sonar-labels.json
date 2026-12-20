@@ -644,6 +644,7 @@
   "with-statement": {"type": "maintainability"},
   "write-only-local": {"type": "reliability"},
   "write-only-property": {"type": "maintainability"},
+  "write-to-read-only-open": {"type": "reliability"},
   "writeln-in-gui-app": {"type": "reliability"},
   "writeln-in-source": {"type": "reliability"},
   "wrong-size-memory-op": {"type": "reliability"},
