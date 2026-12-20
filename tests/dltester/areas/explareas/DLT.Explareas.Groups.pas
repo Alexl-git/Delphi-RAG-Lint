@@ -142,6 +142,10 @@ begin
   AddUnit('data', 'uTZ99');
   Group;
   Assert.AreEqual('data~i*=30 data~u*=31', Ids);
+  AddUnit('data', 'Zoo');
+  Group;
+  Assert.AreEqual('data~i*=30 data~others=1 data~u*=31', Ids);
+  Assert.Contains(FModel.Areas[1].Rule, 'the one unit that is in no group', 'singular');
 end;
 
 procedure TDLExplorerAreasTest.SmallFolderJoinsItsParent;

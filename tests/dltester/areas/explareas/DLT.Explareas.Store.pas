@@ -28,13 +28,21 @@ type
     [TearDown] procedure TearDown;
     /// <summary>A link holds the calls that the index resolved; units that only share the name Create have none.</summary>
     [Test] procedure LinksHoldResolvedCalls;
-    /// <summary>A unit shows its own DocInsight text, else its header comment, else the text of its most used class; a generated
-    /// line is never shown.</summary>
+    /// <summary>A unit shows its own DocInsight text, else the one of its main class, else its header comment; a generated line
+    /// is never shown.</summary>
     [Test] procedure SummaryNamesItsSource;
     /// <summary>Licence, frame, lint mark, directive and code at the top of a unit are no summary; the sentence after them is.</summary>
     [Test] procedure HeaderNoiseIsSkipped;
+    /// <summary>Work items, versions and dates around a sentence are cut off; a banner, a change log, a compiler note and a list
+    /// are no summary.</summary>
+    [Test] procedure WorkItemsAreCutOff;
+    /// <summary>The main class is named like the unit or is the only one; an exception class and one of several others are not it.
+    /// A text that a tool wrote twice is shown once.</summary>
+    [Test] procedure OnlyTheMainClassSpeaks;
     /// <summary>README, program file, created forms with all events of the .dfm, tables and routines.</summary>
     [Test] procedure FactsOfTheShop;
+    /// <summary>A table names the units of its routines, most routines first, ties by position, at most five.</summary>
+    [Test] procedure TableNamesItsUnits;
     /// <summary>A console program without README and tables has empty facts, not wrong ones.</summary>
     [Test] procedure FactsAreEmptyWithoutData;
   end;
@@ -104,13 +112,11 @@ begin
   FFx.CopyFixture('tests\fixtures\explorer', 'src');
   Load;
   Assert.AreEqual('doc||Types that every part of the shop uses.', SummaryOf('Shop.Types'));
-  Assert.AreEqual('header||Reads and writes the tables of the shop.', SummaryOf('Shop.Tables'));
+  Assert.AreEqual('class|TShopTables|One connection to the shop database; the old file is C:\Shop\shop.fdb.', SummaryOf('Shop.Tables'));
   Assert.AreEqual('header||Prices and discounts.', SummaryOf('Shop.Prices'));
   Assert.AreEqual('class|TMainForm|The main window: stock and orders.', SummaryOf('Shop.Main'));
   Assert.AreEqual('none||', SummaryOf('Shop.Stock'), 'only a generated comment');
   Assert.AreEqual('none||', SummaryOf('Shop'));
-  Assert.AreEqual('One connection to the shop database; the old file is C:\Shop\shop.fdb.',
-    FModel.Units[Named('Shop.Tables')].Classes[0].Summary.Text, 'the class keeps its own text');
 end;
 
 procedure TDLExplorerStoreTest.HeaderNoiseIsSkipped;
@@ -126,6 +132,58 @@ begin
   Load;
   Assert.AreEqual('header||counts the pieces, e.g. Nails and screws.', SummaryOf('Shop.Types'));
   Assert.AreEqual('none||', SummaryOf('Shop.Prices'), 'a licence only');
+end;
+
+procedure TDLExplorerStoreTest.WorkItemsAreCutOff;
+const
+  CASES: array[0..11, 0..1] of string = (
+    ('drag-lint 1.56 -- lane AB-2 (gap G-51): the risk question of the shop (owner, 2026-11-02).', 'The risk question of the shop.'),
+    ('drag-lint 1.56 -- lane SB-1: the 1.6 document of the shop. No clock -- no file.', 'The 1.6 document of the shop.'),
+    ('2026-05-17 -- Headless test of the shop.', 'Headless test of the shop.'),
+    ('Wave v151 lane FRAME', ''),
+    ('MAIN-THREAD STACK RESERVE OF THE SHOP', ''),
+    ('6/5/2002 12:37:38 PM checked in Change parameters to array', ''),
+    ('You can add a symbol to the Conditional defines of the project.', ''),
+    ('Wire format (every message, both directions):', ''),
+    ('This file was generated from a type library of the shop.', ''),
+    ('Part of the parity wave, see the plan of the shop.', ''),
+    ('OPTRLIST -> Firebird roles of the shop.', 'OPTRLIST -> Firebird roles of the shop.'),
+    ('List form for parts (VARCHAR key CODE).', 'List form for parts (VARCHAR key CODE).'));
+begin
+  FFx.CopyFixture('tests\fixtures\explorer', 'src');
+  for var I:= 0 to High(CASES) do
+  begin
+    FFx.Put('src\Shop.Types.pas', 'unit Shop.Types;'#10#10'{ ' + CASES[I, 0] + ' }'#10#10'interface'#10'implementation'#10'end.'#10);
+    Load;
+    Assert.AreEqual((if CASES[I, 1] = '' then 'none||' else 'header||' + CASES[I, 1]), SummaryOf('Shop.Types'), CASES[I, 0]);
+  end;
+end;
+
+procedure TDLExplorerStoreTest.OnlyTheMainClassSpeaks;
+
+  function UnitWith(const pClasses: TArray<string>): string;
+  begin
+    Result:= 'unit Shop.Types;'#10'interface'#10'uses SysUtils;'#10'type'#10;
+    for var Name in pClasses do
+      Result:= Result + '  /// <summary>Text of ' + Name + ' in full.</summary>'#10'  ' + Name + ' = class'#10'  end;'#10;
+    Result:= Result + 'implementation'#10'end.'#10;
+  end;
+
+begin
+  FFx.CopyFixture('tests\fixtures\explorer', 'src');
+  FFx.Put('src\Shop.Types.pas', UnitWith(['TCrate', 'TTypes']));
+  Load;
+  Assert.AreEqual('class|TTypes|Text of TTypes in full.', SummaryOf('Shop.Types'), 'named like the unit');
+  FFx.Put('src\Shop.Types.pas', UnitWith(['TCrate', 'EShop']));
+  Load;
+  Assert.AreEqual('class|TCrate|Text of TCrate in full.', SummaryOf('Shop.Types'), 'the only class beside an exception');
+  FFx.Put('src\Shop.Types.pas', UnitWith(['TCrate', 'TBarrel']));
+  Load;
+  Assert.AreEqual('none||', SummaryOf('Shop.Types'), 'one of several');
+  FFx.Put('src\Shop.Types.pas', '/// <summary>Types of the shop floor <para><c>Types of the shop floor</c></para></summary>'#10 +
+    'unit Shop.Types;'#10'interface'#10'implementation'#10'end.'#10);
+  Load;
+  Assert.AreEqual('doc||Types of the shop floor', SummaryOf('Shop.Types'), 'written twice');
 end;
 
 procedure TDLExplorerStoreTest.FactsOfTheShop;
@@ -144,6 +202,8 @@ begin
   Assert.AreEqual<Integer>(1, Length(FModel.Facts.Tables), 'tables');
   Assert.AreEqual('STOCK', FModel.Facts.Tables[0].Name);
   Assert.AreEqual(2, FModel.Facts.Tables[0].Routines);
+  Assert.AreEqual<Integer>(1, Length(FModel.Facts.Tables[0].Units), 'one unit with two routines');
+  Assert.AreEqual(Named('Shop.Tables'), FModel.Facts.Tables[0].Units[0]);
   Assert.AreEqual('Shop.Orders.TOrderBook.Add', FModel.Facts.Routines[0].Name);
   Assert.AreEqual(3, FModel.Facts.Routines[0].DecisionPoints, 'three ifs');
   { an event of a button counts too }
@@ -151,6 +211,35 @@ begin
     '    OnClick = FormShow'#10'  end'#10'end'#10);
   Load;
   Assert.AreEqual(2, FModel.Facts.CreatedForms[0].WiredEvents, 'form and button');
+end;
+
+procedure TDLExplorerStoreTest.TableNamesItsUnits;
+const
+  ROUTINES: array[0..5] of Integer = (1, 1, 3, 1, 1, 1);
+  FIRST = 'Shop.Sql2';
+  ALL_ROUTINES = 8;
+begin
+  var Members:= '';
+  for var I:= 0 to High(ROUTINES) do
+  begin
+    var Name:= 'Shop.Sql' + IntToStr(I);
+    Members:= Members + (if I = 0 then '' else ', ') + Name + ' in ''' + Name + '.pas''';
+    var Text:= 'unit ' + Name + ';'#10'interface'#10'implementation'#10'uses FireDAC.Comp.Client;'#10;
+    for var R:= 1 to ROUTINES[I] do
+      Text:= Text + 'procedure Run' + IntToStr(R) + '(Q: TFDQuery);'#10'begin'#10'  Q.SQL.Text:= ''SELECT A FROM CRATES'';'#10 +
+        '  Q.Open;'#10'end;'#10;
+    FFx.Put('src\' + Name + '.pas', Text + 'end.'#10);
+  end;
+  FFx.Put('src\Shop.dpr', 'program Shop;'#10'uses ' + Members + ';'#10'begin'#10'end.'#10);
+  Load;
+  Assert.AreEqual<Integer>(1, Length(FModel.Facts.Tables), 'tables');
+  Assert.AreEqual('CRATES', FModel.Facts.Tables[0].Name);
+  Assert.AreEqual(ALL_ROUTINES, FModel.Facts.Tables[0].Routines);
+  var Units:= FModel.Facts.Tables[0].Units;
+  Assert.AreEqual<Integer>(EXPLORER_TABLE_UNITS, Length(Units), 'six units, five shown');
+  Assert.AreEqual(FIRST, FModel.Units[Units[0]].Name, 'most routines');
+  for var I:= 2 to High(Units) do
+    Assert.IsTrue(Units[I - 1] < Units[I], 'ties by position');
 end;
 
 procedure TDLExplorerStoreTest.FactsAreEmptyWithoutData;
