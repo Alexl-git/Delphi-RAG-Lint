@@ -1503,3 +1503,11 @@ autotest__run_cyclefix_hardcast_multiclass_dcc	cee9974cd	PASS	PASS	exe
 autotest__run_cyclefix_part_all	cee9974cd	PASS	PASS	exe
 autotest__run_cyclefix_initorder_proof_dcc	cee9974cd	PASS	PASS	exe
 autotest__run_ask_no_graphviz	16c4aa9cd	PASS	PASS	exe
+autotest__run_bare_call_in_exprif_refs	324c667ef	PASS	PASS	exe
+autotest__run_convert_apply_multiblock	324c667ef	PASS	PASS	exe
+autotest__run_convert_apply_tail_unit	324c667ef	PASS	PASS	exe
+autotest__run_csv_driver_tests	324c667ef	PASS	PASS	exe
+autotest__run_fieldrepo_fbconn	324c667ef	PASS	PASS	exe
+autotest__run_fieldrepo_regen_plan	324c667ef	PASS	PASS	exe
+autotest__run_fieldrepo_textbackup	324c667ef	PASS	PASS	exe
+autotest__run_nodb_error_on_stderr	324c667ef	PASS	PASS	exe

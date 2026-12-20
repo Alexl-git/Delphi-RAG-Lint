@@ -1,0 +1,5 @@
+# autotest__run_nodb_error_on_stderr	static+runtime labels; seed log: (none)
+<*> finished	static	1	SKIP-ARM not printed in the seed run
+P <*> exit 2 and the refusal is printed somewhere	static+runtime	3	
+S <*> refusal is on stderr	static+runtime	3	
+O <*> stdout has no ERROR line	static+runtime	3	

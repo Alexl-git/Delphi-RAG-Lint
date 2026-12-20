@@ -1,0 +1,6 @@
+# autotest__run_fieldrepo_fbconn	static+runtime labels; seed log: (none)
+the test runner builds (gated dcc)	static+runtime	1	
+the test exe exists	static+runtime	1	
+the live part is not skipped although Firebird 4 is here	static+runtime	1	
+a SUMMARY line (the runner did not crash)	static+runtime	1	
+exit 0 and fail=0	static+runtime	1	
