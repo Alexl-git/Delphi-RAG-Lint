@@ -221,7 +221,6 @@ tests/autotest/run_library_platform_tokens.ps1	release	default: fast (6.0 s)	6.0
 tests/autotest/run_lint_dependent_project_not_recompiled.ps1	release	default: fast (4.4 s)	4.4
 tests/autotest/run_lintfix_compilegate.ps1	weekly	rule slow: 27.8 s >= 20 s	27.8
 tests/autotest/run_lone_cr_line_accounting.ps1	release	default: fast (10.3 s)	10.3
-tests/autotest/run_marker_rules_dir.ps1	release	default: fast (13.0 s)	13.0
 tests/autotest/run_markerless_dproj_platform_guard.ps1	release	default: fast (0.9 s)	0.9
 tests/autotest/run_mcp_config_verb.ps1	release	default: fast (7.0 s)	7.0
 tests/autotest/run_members.ps1	release	default: fast (1.1 s)	1.1
@@ -290,7 +289,6 @@ tests/autotest/run_v152_PS5STDERR.ps1	weekly	rule slow: 62.4 s >= 20 s	62.4
 tests/autotest/run_v152_PTW.ps1	weekly	rule slow: 30.9 s >= 20 s	30.9
 tests/autotest/run_v152_RENRES.ps1	weekly	rule slow: 41.6 s >= 20 s	41.6
 tests/autotest/run_v152_REPPROG.ps1	release	default: fast (13.3 s)	13.3
-tests/autotest/run_v152_UNWITH_rows.ps1	weekly	rule realdb: needs a real project or library DB	4.2
 tests/autotest/run_v152_VSRESTART_plannedstop.ps1	weekly	rule node: runs node	0.8
 tests/autotest/run_v152_VSTOAST.ps1	weekly	rule node: runs node	0.9
 tests/autotest/run_v152_XCONST_fix.ps1	weekly	rule slow: 35.8 s >= 20 s	35.8

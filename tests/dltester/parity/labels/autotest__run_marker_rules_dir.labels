@@ -1,0 +1,5 @@
+# autotest__run_marker_rules_dir	static+runtime labels; seed log: C:\TEMP\claude\lanes\v170b\OKLINES\scratch\seed\tests__autotest__run_marker_rules_dir.ps1.log
+C1 control: the rule fires with --rules-dir (marker absent)	static+runtime	1	
+M1 a dl:ok for a --rules-dir rule is not malformed	static+runtime	1	
+C2 control: a bogus id is still malformed	static+runtime	1	
+C3 control: without --rules-dir the copy knows no rule (setup is real)	static+runtime	1	
