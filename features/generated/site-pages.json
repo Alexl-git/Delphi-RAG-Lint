@@ -428,7 +428,7 @@
     "version": "1.70.0-alpha"
   },
   "features/export-graph-dot.md": {
-    "hash": "57d953034de3b179d857ff7245daac43102ba6aa02c267f9b2cb77728d5ecd13",
+    "hash": "5ae515870b853a6e41460695ef34322ccc2295c7b90e8939029998c3da0c1a61",
     "version": "1.70.0-alpha"
   },
   "features/export-to-obsidian.md": {
@@ -452,7 +452,7 @@
     "version": "1.70.0-alpha"
   },
   "features/field-repository-calc-gen.md": {
-    "hash": "a972354c62bd965b38a6eaeb5b5ec890efe98f356f59ffc4cf269abcf45a3df6",
+    "hash": "d8d87a4eb9daea9c5bb570cf211ad44d0ea9b8e8e7f02d701858324b01891eb9",
     "version": "1.70.0-alpha"
   },
   "features/field-repository-forms.md": {
@@ -464,7 +464,7 @@
     "version": "1.66.0-alpha"
   },
   "features/field-repository.md": {
-    "hash": "0f6793b1c9d8307a98f69d112173f6dbf6426936d84dcc414d4ef4bf90360b43",
+    "hash": "27bd57c365e9aa8812066bd7546bd4a6634f0d6753d53d7c51ebbb3a32773598",
     "version": "1.70.0-alpha"
   },
   "features/fieldrepo-describe.md": {
@@ -984,7 +984,7 @@
     "version": "1.66.0-alpha"
   },
   "features/repo-lookup-caches.md": {
-    "hash": "1bf04706d9e1569a00b764a136d780772145a785559521af84b77b0a95661d8b",
+    "hash": "55f6a85f0200e38deb924fc60bde56740773a27a43c22c8d6a42d89ddd283c94",
     "version": "1.70.0-alpha"
   },
   "features/repo-lookup-rules.md": {
@@ -996,11 +996,11 @@
     "version": "1.70.0-alpha"
   },
   "features/repo-read-dfm-ancestor.md": {
-    "hash": "6b571490f51fe7b10e229b7559ef0daa1e15a6999a0bd3f2e998ca652a4df56d",
+    "hash": "7acf6f4b95b7a035eda75b9926ea362e13de359c5f04a1fd9a6822675001fb89",
     "version": "1.70.0-alpha"
   },
   "features/repo-read-dfm.md": {
-    "hash": "ff69cc34ccf5e1a441fcd6b5b07130eb659dfd2c7ac106e1131f3e29370d7d77",
+    "hash": "7a96e854b262084511eedec826551cb7190b5f369102082abecce05e771f7c03",
     "version": "1.70.0-alpha"
   },
   "features/repo-read-grid.md": {
@@ -1168,7 +1168,7 @@
     "version": "1.65.0-alpha"
   },
   "features/taint-analysis.md": {
-    "hash": "c09386b3aa11bcd522adb80ca1cbe26d0538ab1754de9e34b7f999dde1af81f8",
+    "hash": "7b5ab30dbfccb3531599c291fc8581beff7338093c33b41de62dc03aeea1e5ac",
     "version": "1.70.0-alpha"
   },
   "features/target-bds-library-path.md": {
@@ -1184,11 +1184,11 @@
     "version": "1.70.0-alpha"
   },
   "features/tt-recon-reconcile.md": {
-    "hash": "b6ae212f1a12727f68fcd7c4556295fa27a26e2c7d63421e05a2b4184bf8f06a",
+    "hash": "f73873e20ca3ab21f778d5a2bda23659677047755f10f0ed80f70910a0b5e0d7",
     "version": "1.70.0-alpha"
   },
   "features/tt1-dataset-homes.md": {
-    "hash": "244b3f75265b271ee32ae94e4388b8d5b9155357ef5e5f8a23b3d67b81149e76",
+    "hash": "f825a5c79c4775abf8c50bfdc256beadda9d2b3dc1eb3a318e759290e2f4f704",
     "version": "1.70.0-alpha"
   },
   "features/type-at-cursor.md": {
@@ -1515,6 +1515,10 @@
     "hash": "33812f871bc3a51d8de0882cbe7d6441c95de329237146915b523c68e6a671e6",
     "version": "1.70.0-alpha"
   },
+  "features/v200-credential-rules.md": {
+    "hash": "81a1e61aab7ef6f727003a35352c72001f798e4f5e83aa47e41854fb72f1627a",
+    "version": "1.70.0-alpha"
+  },
   "features/verify-before-write.md": {
     "hash": "8eae6af9825b5bc300ac00620cbdc0bca5ab5dc33ee323924f19270b6064f2cc",
     "version": "1.70.0-alpha"
@@ -1528,11 +1532,11 @@
     "version": "1.70.0-alpha"
   },
   "features/warm-rule-cache.md": {
-    "hash": "d090c5b5284c2e64fee10368211aed2d92455cbdbfd4a1586c27eaf39e84d161",
+    "hash": "040de7ffc565be476a88025be5d0d57d7f4e0e71d6a7fc9fad9ea976ffb49949",
     "version": "1.70.0-alpha"
   },
   "features/weak-tls-version.md": {
-    "hash": "6900d5d2b88b71ce424206c89432304aa8d400e313f195c2bf37358cedb6603a",
+    "hash": "10d0e890097657fb98e2f65ad60d55beb02fa51b7f954bc343e208142ddd6314",
     "version": "1.70.0-alpha"
   },
   "features/wiki-blocks-authoring.md": {

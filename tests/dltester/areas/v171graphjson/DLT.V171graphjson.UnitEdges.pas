@@ -193,7 +193,7 @@ begin
   end;
   Assert.AreEqual(0, FFx.Run(['index', FFx.P('src'), '--db', FFx.Db]).Code, 'index of the large fixture');
   WriteGraphInTime;
-  Assert.Contains(FFx.Text('graph.json'), Format('{"from":"ManyCalls","to":"ManyDecl","weight":%d}', [CALLS]),
+  Assert.Contains(FFx.Text('graph.json'), Format('{"from":"ManyCalls","to":"ManyDecl","weight":%d,', [CALLS]),
     'every call is counted');
 end;
 

@@ -1349,6 +1349,13 @@ begin
       Inc(i);
       Result.TargetCompiler:= ParamStr(i);
     end
+    else if (A = '--with-report') and (Result.Command = 'graph') then Result.GraphReport:= True
+    else if (A = '--members') and (Result.Command = 'graph') then Result.GraphMembers:= True
+    else if (A = '--level') and (Result.Command = 'graph') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.GraphLevel:= ParamStr(i);
+    end
     else if ((A = '--output') or (A = '--out') or (A = '--report')) and (i < ParamCount) then begin Inc(i); Result.Output:= ParamStr(i); end
     else if (A = '--output-dir') and (i < ParamCount) then begin Inc(i); Result.OutputDir:= ParamStr(i); end
     else if (A = '--render') and (i < ParamCount) then begin Inc(i); Result.RenderDir:= ParamStr(i); end  // dl:ok multiple-statements-per-line@01f8 -- REVIEWED 2026-12-12 FIX-INT1: one line per flag, the shape of every other row of this parser table

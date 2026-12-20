@@ -36,7 +36,7 @@ type
   /// extracted edge stays the plain solid arrow and carries the graph-level edge tooltip "EXTRACTED 1.00"; an
   /// inferred edge is dashed and lighter, its label ends with "inferred 0.50" (after any text and "xN") and its
   /// tooltip says INFERRED. Merging: one extracted site makes the pair extracted (a proven target upgrades the
-  /// guess); otherwise the pair keeps the highest score of its sites. AddWeightedEdge edges are extracted. The legend
+  /// guess); otherwise the pair keeps the highest score of its sites. AddWeightedEdge sets one confidence for the pair. The legend
   /// row gains an "Edges:" part (solid = extracted, dashed = inferred) whenever an inferred edge is drawn, even with
   /// fewer than two units.</para>
   /// <para>Not thread-safe. Owns its lists; no reference to the caller's data is kept.</para>
@@ -107,7 +107,8 @@ type
     /// <param name="pFrom">The source node ID.</param>
     /// <param name="pTo">The target node ID.</param>
     /// <param name="pWeight">The count; drawn as "xN" when two or more, and as the Graphviz weight.</param>
-    procedure AddWeightedEdge(const pFrom, pTo: string; pWeight: Integer);
+    /// <param name="pConfidence">The index confidence word (DotEdgeConfidence); '' = extracted.</param>
+    procedure AddWeightedEdge(const pFrom, pTo: string; pWeight: Integer; const pConfidence: string = '');
     /// <summary>Adds every edge of a call tree (RCallTree): caller -> callee, sites counted per edge.</summary>
     /// <param name="pRoot">The tree root; it becomes the graph root when none is set.</param>
     /// <param name="pCalleeTree">True for a forward (callees) tree: the arrow runs parent -> child; False for a
@@ -341,16 +342,17 @@ begin
   FEdges[Ix]:= E;
 end;
 
-procedure TDotGraph.AddWeightedEdge(const pFrom, pTo: string; pWeight: Integer);
+procedure TDotGraph.AddWeightedEdge(const pFrom, pTo: string; pWeight: Integer; const pConfidence: string);
 var
   Ix: Integer;
   E: TDotEdge;
+  Inferred: Boolean;
 begin
   Ix:= EnsureEdge(pFrom, pTo);
   E:= FEdges[Ix];
   E.Weight:= if pWeight < 1 then 1 else pWeight;
-  E.Extracted:= True;
-  E.Score:= SCORE_EXTRACTED;
+  E.Score:= DotEdgeConfidence(pConfidence, Inferred);
+  E.Extracted:= not Inferred;
   FEdges[Ix]:= E;
 end;
 

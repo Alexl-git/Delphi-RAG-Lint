@@ -619,6 +619,7 @@ uses
   DRagLint.Report.CycleEdge in '..\report\DRagLint.Report.CycleEdge.pas',
   DRagLint.Report.Health in '..\report\DRagLint.Report.Health.pas',
   DRagLint.Report.HealthStore in '..\report\DRagLint.Report.HealthStore.pas',
+  DRagLint.Report.Graphify in '..\report\DRagLint.Report.Graphify.pas',
   DRagLint.Report.Overview in '..\report\DRagLint.Report.Overview.pas',
   DRagLint.Report.FormsReach in '..\report\DRagLint.Report.FormsReach.pas',
   DRagLint.Report.UntangleCatalog in '..\report\DRagLint.Report.UntangleCatalog.pas',

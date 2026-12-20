@@ -10,10 +10,12 @@ interface
 uses
   DRagLint.CLI.Common;
 
-/// <summary>drag-lint graph: the unit-level dependency graph in Graphviz DOT or Mermaid, one edge per referring -> defining file, weighted by reference count.</summary>
-/// <param name="AArgs">--db and --format dot|mermaid.</param>
+/// <summary>drag-lint graph: the unit-level dependency graph in Graphviz DOT, Mermaid, JSON or HTML, one edge per referring -> defining file, weighted by reference count; or, with --format graphify, the resolved units, symbols and links as one node-link graph.json.</summary>
+/// <param name="AArgs">--db and --format dot|mermaid|json|html|graphify; --level, --root, --members and --with-report belong to graphify.</param>
 /// <returns>0 on success; nonzero on a usage error or a missing index.</returns>
 /// <remarks>
+/// The edges of dot, mermaid, json and html match names. json and dot say which of them a resolved uses, ancestor or
+/// certain call backs (EXTRACTED) and which rest on the name alone (INFERRED).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: ChangeFileExt, CharInSet, DRagLint.CLI.Graph.DoGraph.GraphJsonOrHtml, DRagLint.CLI.Graph.DoGraph.SanitizeId, DRagLint.CLI.Graph.DoGraph.UnitName, DRagLint.CLI.GraphRender.RenderGraphBundle, DRagLint.Core.Model.JsonEscape, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.Report.DotGraph.TDotGraph.AddWeightedEdge, DRagLint.Report.DotGraph.TDotGraph.Create (+19 more)</para>
@@ -98,7 +100,8 @@ uses
   System.IOUtils, System.NetEncoding, System.JSON, System.StrUtils, System.DateUtils,
   System.RegularExpressions, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Storage.FileMembership,
-  DRagLint.Query.TextNodes, DRagLint.Charts.ArchDiagram, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender;
+  DRagLint.Query.TextNodes, DRagLint.Charts.ArchDiagram, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender,
+  DRagLint.Report.Graphify, DRagLint.Report.HealthStore;
 
 // --- graph ------------------------------------------------------------------
 
@@ -171,10 +174,94 @@ const
 begin
   Result:= 'WITH rn AS MATERIALIZED (SELECT file_id, LOWER(name_text) AS lname, COUNT(*) AS refs FROM refs GROUP BY file_id, LOWER(name_text)), ' +
     'sn AS MATERIALIZED (SELECT DISTINCT LOWER(name) AS lname, file_id FROM symbols WHERE kind IN (' + DRAWN_KINDS + ')) ' +
-    'SELECT f1.path AS from_path, f2.path AS to_path, SUM(rn.refs) AS weight ' +
+    'SELECT f1.path AS from_path, f2.path AS to_path, SUM(rn.refs) AS weight, f1.id AS from_id, f2.id AS to_id ' +
     'FROM rn JOIN files f1 ON f1.id = rn.file_id JOIN sn ON sn.lname = rn.lname JOIN files f2 ON f2.id = sn.file_id ' +
     'WHERE f1.id <> f2.id' + (if AByRoot then ' AND (f1.path LIKE :root OR f2.path LIKE :root)' else '') +
     ' GROUP BY f1.id, f2.id ORDER BY weight DESC, f1.path COLLATE NOCASE, f2.path COLLATE NOCASE';
+end;
+
+{ The file pairs the index can vouch for: a resolved uses clause, a resolved ancestor, a certain call or a bound handler.
+  Key = from>to. }
+function BackedPairs(pConn: TFDConnection): TDictionary<string, Boolean>;
+const
+  BACKED_SQL = 'SELECT file_id, target_file_id FROM unit_uses WHERE target_file_id IS NOT NULL ' +
+    'UNION SELECT r.file_id, s.file_id FROM call_edges e JOIN refs r ON r.id = e.ref_id JOIN symbols s ON s.id = e.target_symbol_id ' +
+    'WHERE e.confidence = ''certain'' ' +
+    'UNION SELECT s.file_id, t.file_id FROM type_ancestors a JOIN symbols s ON s.id = a.symbol_id JOIN symbols t ON t.id = a.ancestor_symbol_id ' +
+    'UNION SELECT i.bind_file_id, s.file_id FROM indirect_edges i JOIN symbols s ON s.id = i.target_symbol_id';
+begin
+  Result:= TDictionary<string, Boolean>.Create;
+  var Query: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Query.Connection:= pConn;
+    Query.Open(BACKED_SQL);
+    while not Query.Eof do
+    begin
+      Result.Add(Query.Fields[0].AsString + '>' + Query.Fields[1].AsString, True);
+      Query.Next;
+    end;
+  finally
+    Query.Free;
+  end;
+end;
+
+{ graph --format graphify. The report file is written beside the graph, so the two travel together. }
+function WriteGraphify(const AArgs: TArgs): Integer;
+const
+  REPORT_FILE = 'GRAPH_REPORT.md';
+  { graphify refuses a larger file unless GRAPHIFY_MAX_GRAPH_BYTES allows it. }
+  READER_LIMIT = Int64(512) * 1024 * 1024;
+begin
+  var Fault: string:= if (AArgs.GraphLevel <> '') and not MatchText(AArgs.GraphLevel, ['unit', 'symbol']) then
+      '--level takes unit or symbol (got "' + AArgs.GraphLevel + '")'
+    else if AArgs.GraphReport and (AArgs.Output = '') then '--with-report writes ' + REPORT_FILE + ' beside the graph; it needs --output <file>'
+    else '';
+  if Fault <> '' then
+  begin
+    Writeln(ErrOutput, 'ERROR: graph ', Fault);
+    Exit(2);
+  end;
+  var IsCurrent: Boolean;
+  OpenReadOnlyStore(AArgs.DbPath, IsCurrent);
+  if not IsCurrent then
+  begin
+    StaleDbRefusesRun(AArgs, 'graph', AArgs.DbPath);
+    Exit(2);
+  end;
+  var Options: TGraphifyOptions;
+  Options.Level:= if SameText(AArgs.GraphLevel, 'unit') then glUnit else glSymbol;
+  Options.Root:= AArgs.RootForm;
+  Options.NameFilter:= AArgs.Name;
+  Options.WithMembers:= AArgs.GraphMembers;
+  var Graph: TGraphifyExport:= TGraphifyExport.Create(AArgs.DbPath, Options);
+  try
+    Writeln(ErrOutput, Graph.Summary);
+    if AArgs.Output = '' then
+    begin
+      WriteStdoutDocument(Graph.RenderTo);
+      Exit(0);
+    end;
+    WriteOutputFile(AArgs.Output, Graph.RenderTo);
+    Writeln('Wrote ', AArgs.Output);
+    if TFile.GetSize(AArgs.Output) > READER_LIMIT then
+      Writeln(ErrOutput, 'WARNING: the file is above 512 MiB, the default limit of graphify; use --name or --level unit');
+  finally
+    Graph.Free;
+  end;
+  Result:= 0;
+  if not AArgs.GraphReport then Exit;
+  var Report, Error: string;
+  Result:= RunHealthReport(AArgs.DbPath, 0, 'text', Report, Error);
+  if Result <> 0 then
+  begin
+    Writeln(ErrOutput, Error);
+    Exit;
+  end;
+  var ReportFile: string:= TPath.Combine(ExtractFilePath(ExpandFileName(AArgs.Output)), REPORT_FILE);
+  WriteOutputFile(ReportFile, '# Graph report' + sLineBreak + sLineBreak + 'Read this first; the whole graph is in `' +
+    ExtractFileName(AArgs.Output) + '`. Library code is left out of this page.' + sLineBreak + sLineBreak + '```text' + sLineBreak +
+    Report.TrimRight + sLineBreak + '```' + sLineBreak);
+  Writeln('Wrote ', ReportFile);
 end;
 
 // v0.10: emit a unit-level dependency graph in Graphviz DOT or Mermaid
@@ -195,6 +282,7 @@ var
   Source     : TTextSource   ;
   Rows       : TStringList   ; { the edges of json / html / mermaid, one per row }
   Dot        : TDotGraph     ;
+  Backed     : TDictionary<string, Boolean>; { BackedPairs }
   TextNodes  : TArray<TGraphTextNode>;
   TextEdges  : TArray<TGraphTextEdge>;
 
@@ -216,6 +304,7 @@ var
 begin
   Rows:= nil;
   Dot:= nil;
+  Backed:= nil;
   if AArgs.DbPath = '' then
   begin
     Writeln('ERROR: graph requires --db');
@@ -227,9 +316,15 @@ begin
     Exit(2);
   end;
   Format:= if (AArgs.Format <> '') and (AArgs.RenderDir = '') then LowerCase(AArgs.Format) else 'dot'; { --render draws the dot }
+  if Format = 'graphify' then Exit(WriteGraphify(AArgs));
   if not MatchText(Format, ['dot', 'mermaid', 'json', 'html']) then
   begin
-    Writeln('ERROR: graph supports --format dot|mermaid|json|html (got "', Format, '")');
+    Writeln('ERROR: graph supports --format dot|mermaid|json|html|graphify (got "', Format, '")');
+    Exit(2);
+  end;
+  if (AArgs.GraphLevel <> '') or (AArgs.RootForm <> '') or AArgs.GraphMembers or AArgs.GraphReport then
+  begin
+    Writeln(ErrOutput, 'ERROR: graph --level, --root, --members and --with-report need --format graphify');
     Exit(2);
   end;
   RootSubstr:= AArgs.Name;
@@ -240,6 +335,7 @@ begin
     ConnectReadOnly(Conn, AArgs.DbPath); { a reader: never FireDAC's Exclusive/Delete defaults }
     Q   .Connection := Conn;
 
+    Backed:= BackedPairs(Conn);
     Q.Sql.Text:= UnitEdgeSql(RootSubstr <> '');
     if RootSubstr <> '' then Q.ParamByName('root').AsString:= '%' + RootSubstr + '%';
     Q.Open;
@@ -255,9 +351,17 @@ begin
       FromUnit:= UnitName(FromPath);
       ToUnit  := UnitName(ToPath  );
 
-      if Format = 'dot' then Dot.AddWeightedEdge(FromUnit, ToUnit, Weight)
+      var Word: string:= if Backed.ContainsKey(Q.FieldByName('from_id').AsString + '>' + Q.FieldByName('to_id').AsString) then 'certain' else 'name-only';
+      if Format = 'dot' then Dot.AddWeightedEdge(FromUnit, ToUnit, Weight, Word)
       else if Format = 'mermaid' then Rows.Add(System.SysUtils.Format('  %s --|%d|--> %s', [SanitizeId(FromUnit), Weight, SanitizeId(ToUnit)]))
-      else Rows.Add(System.SysUtils.Format('{"from":"%s","to":"%s","weight":%d}', [JsonEscape(FromUnit), JsonEscape(ToUnit), Weight]));
+      else
+      begin
+        var Inferred: Boolean;
+        var Score: Double:= DotEdgeConfidence(Word, Inferred);
+        var Backing: string:= System.SysUtils.Format('"provenance":"%s","confidence":%s',
+          [DotProvenanceName(Inferred), FormatFloat('0.00', Score, TFormatSettings.Invariant)]);
+        Rows.Add(System.SysUtils.Format('{"from":"%s","to":"%s","weight":%d,%s}', [JsonEscape(FromUnit), JsonEscape(ToUnit), Weight, Backing]));
+      end;
 
       Q.Next;
     end;
@@ -281,6 +385,7 @@ begin
     end
     else WriteStdoutDocument(WithLineEnd(Source));
   finally
+    Backed.Free;
     Dot.Free;
     Rows.Free;
     Q.Free;
