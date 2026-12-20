@@ -4,6 +4,9 @@ unit DRagLint.CLI.Explorer;
 
     drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>]
                        [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links]
+    drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) --wiki <dir>
+
+  --wiki writes a folder instead: the pages of the `site` verb with an overview, a page per area and the map in front.
 
   Parses its own flags (like site): DRagLint.CLI.ParseArgs returns before its flag loop for this verb and
   DRagLint.CLI.RunCommand dispatches here in one line. The accepted flags are the ONE table EXPLORER_FLAG_NAMES. The order of
@@ -17,7 +20,7 @@ uses
 /// <summary>Runs `drag-lint explorer ...` from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = written; 1 = the index cannot be read or the file cannot be written; 2 = usage error, no index, or an index
 /// without own units (nothing is written); 3 = unknown flag.</returns>
-/// <remarks>Without --output the page or the JSON goes to stdout. The summary line and errors go to stderr. Read-only for the
+/// <remarks>With --wiki a folder of pages is written (DRagLint.Site.Generator with DRagLint.Explorer.Wiki). Without --output the page or the JSON goes to stdout. The summary line and errors go to stderr. Read-only for the
 /// index. Not thread-safe; reads ParamStr.</remarks>
 function RunExplorerVerb: Integer;
 
@@ -38,7 +41,8 @@ implementation
 uses
   System.SysUtils, System.IOUtils, System.Math, DRagLint.Core.CliError, DRagLint.Index.Manifest, DRagLint.CLI.Common,
   DRagLint.CLI.HelpText, DRagLint.Explorer.Store, DRagLint.Explorer.Readme, DRagLint.Explorer.Overlay, DRagLint.Explorer.Share, DRagLint.Explorer.Areas, DRagLint.Explorer.Map,
-  DRagLint.Explorer.Tour, DRagLint.Explorer.TourHtml, DRagLint.Explorer.Html, DRagLint.Explorer.Page;
+  DRagLint.Explorer.Tour, DRagLint.Explorer.TourHtml, DRagLint.Explorer.Html, DRagLint.Explorer.Page,
+  DRagLint.Explorer.Wiki, DRagLint.Core.Model, DRagLint.Charts.Tools, DRagLint.Site.Generator;  // dl:ok uses-global-census@7ba5 -- names of files, versions and limits that their own unit owns; nothing to move
 
 const
   CVerb = 'explorer';
@@ -48,21 +52,21 @@ const
   CExitUnknownFlag = 3;
   CFirstArg = 2; // ParamStr(1) is the verb
   CUsage = 'usage: drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] ' +
-    '[--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links]';
+    '[--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir>]';
   BYTES_PER_MB = 1024 * 1024;
   LEAST_MB = 0.1;
 
 type
-  TExplorerFlag = (efDb, efProject, efOutput, efOut, efFindings, efChangesSince, efJson, efNoSourceLinks, efHelp, efOutputEncoding);
+  TExplorerFlag = (efDb, efProject, efOutput, efOut, efFindings, efChangesSince, efJson, efNoSourceLinks, efWiki, efHelp, efOutputEncoding);
 
 const
   EXPLORER_FLAG_NAMES: array[TExplorerFlag] of string = ('--db', '--project', '--output', '--out', '--findings',
-    '--changes-since', '--json', '--no-source-links', '--help', '--output-encoding');
-  EXPLORER_VALUE_FLAGS = [efDb, efProject, efOutput, efOut, efFindings, efChangesSince, efOutputEncoding];
+    '--changes-since', '--json', '--no-source-links', '--wiki', '--help', '--output-encoding');
+  EXPLORER_VALUE_FLAGS = [efDb, efProject, efOutput, efOut, efFindings, efChangesSince, efWiki, efOutputEncoding];
 
 type
   TExplorerArgs = record
-    DbPath, Project, OutFile, Findings, ChangesSince: string;
+    DbPath, Project, OutFile, Findings, ChangesSince, WikiDir: string;
     Json, NoSourceLinks, ShowHelp: Boolean;
   end;
 
@@ -126,12 +130,15 @@ begin
       efChangesSince: pArgs.ChangesSince:= Value;
       efJson: pArgs.Json:= True;
       efNoSourceLinks: pArgs.NoSourceLinks:= True;
+      efWiki: pArgs.WikiDir:= ExcludeTrailingPathDelimiter(ExpandFileName(Value));
       efHelp: pArgs.ShowHelp:= True;
       efOutputEncoding: ; { consumed before the dispatch; the output is 7-bit text in any case }
     end;
     Inc(I);
   end;
-  Result:= True;
+  if (pArgs.WikiDir <> '') and ((pArgs.OutFile <> '') or pArgs.Json or pArgs.NoSourceLinks) then
+    pError:= '--wiki goes without --output, --json and --no-source-links: its unit and class pages hold source links';
+  Result:= pError = '';
 end;
 
 { --db, else the project index of --project (the manifest section that owns it, else the _D-RAG default) }
@@ -176,6 +183,42 @@ begin
   PlanTour(Result);
 end;
 
+{ the folder of pages: the site generator with the wiki of Project Explorer }
+function WriteWiki(const pArgs: TExplorerArgs): Integer;
+begin
+  Result:= CExitOk;
+  var Opts:= Default(TSiteOptions);
+  Opts.DbPath:= pArgs.DbPath;
+  Opts.OutDir:= pArgs.WikiDir;
+  Opts.EngineVersion:= DRAGLINT_VERSION;
+  try
+    Opts.DotExe:= ResolveGraphvizDot('', DragLintSettingsPath, '', ExtractFilePath(ParamStr(0)), SHARED_DOT_DEFAULT);
+  except
+    on E: Exception do
+      Exit(Fail('the charts of the wiki need Graphviz dot.exe: ' + E.Message));
+  end;
+  try
+    var Wiki:= TExplorerWiki.Create(BuildExplorerModel(pArgs.DbPath, True, pArgs.Findings, pArgs.ChangesSince));
+    try
+      Opts.Wiki:= Wiki;
+      var Res:= GenerateSite(Opts);
+      Writeln(ErrOutput, Format('%s: %d pages (%d units, %d classes and interfaces, %d areas with overview and map) in %s', [CVerb,
+        Res.Pages + Res.WikiPages, Res.UnitPages, Res.TypePages, Res.WikiPages, pArgs.WikiDir]));
+      Writeln(ErrOutput, Format('%s: %d pages written, %d unchanged, %d removed; %d charts laid out, %d reused', [CVerb, Res.Written,
+        Res.Unchanged, Res.Removed, Res.LaidOut, Res.Reused]));
+    finally
+      Wiki.Free;
+    end;
+  except
+    on E: EExplorerNoUnits do
+      Result:= Usage(E.Message + ': ' + pArgs.DbPath);
+    on E: ESiteOutDir do
+      Result:= Usage(E.Message);
+    on E: Exception do
+      Result:= Fail(E.Message);
+  end;
+end;
+
 function Execute(var pArgs: TExplorerArgs): Integer;
 begin
   if (pArgs.DbPath = '') and (pArgs.Project = '') then
@@ -186,6 +229,8 @@ begin
   if not FileExists(pArgs.DbPath) then
     Exit(Usage('no index at ' + pArgs.DbPath + (if pArgs.Project <> '' then ' -- run: drag-lint index --project ' +
       pArgs.Project + ', or pass --db' else '')));
+  if pArgs.WikiDir <> '' then
+    Exit(WriteWiki(pArgs));
   if SameFileName(pArgs.OutFile, pArgs.DbPath) then
     Exit(Usage('--output names the index itself'));
   try

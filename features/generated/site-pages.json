@@ -428,7 +428,7 @@
     "version": "1.70.0-alpha"
   },
   "features/explorer.md": {
-    "hash": "306931a91ed355fbad19b5eb48deea94b53c274a2791140177d8e70849640876",
+    "hash": "1518bf072e9777b805ce481c026371db7ad6b48e787d913580ba73b044402862",
     "version": "1.70.0-alpha"
   },
   "features/export-enums-delphi-const.md": {
@@ -1152,7 +1152,7 @@
     "version": "1.70.0-alpha"
   },
   "features/site.md": {
-    "hash": "fc14b8934b5df467a94218fd4f61086eb597203c7f8ddbf13132697af40b4bb2",
+    "hash": "3bb0fc48ebd804b3e167530419608859a85460ce63a2c36b3060f1745455c81a",
     "version": "1.70.0-alpha"
   },
   "features/smell-rules-g60.md": {

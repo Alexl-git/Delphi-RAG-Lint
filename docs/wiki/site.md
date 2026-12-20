@@ -8,6 +8,9 @@ from disk, publish the folder anywhere; no server, no internet, nothing to insta
 The MVP came in 1.60 (G-77 S3); 1.61 (S4) added the depth facts, the collaboration chart and
 incremental regeneration.
 
+To get the same pages with a project overview, a page for each area and a map in front, use
+[`explorer --wiki`](explorer).
+
 ## Running it from the CLI
 
 ```

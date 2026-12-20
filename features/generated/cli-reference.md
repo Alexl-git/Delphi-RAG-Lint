@@ -736,7 +736,7 @@ Described in:
 Writes one offline HTML page that shows the units, classes and routines of a project by area, with links to the source.
 
 ```text
-drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links]
+drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir>]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -748,6 +748,7 @@ drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file
 | `--changes-since` | `<rev\|YYYY-MM-DD>` |  |  |
 | `--json` |  |  |  |
 | `--no-source-links` |  |  |  |
+| `--wiki` | `<dir>` |  |  |
 
 Described in [Project Explorer](../../docs/wiki/explorer.md).
 

@@ -173,7 +173,7 @@ begin
   if not FileExists(pArgs.DbPath) then
     Exit(Usage('no index at ' + pArgs.DbPath + (if pArgs.Project <> '' then ' -- run: drag-lint index --project ' +
       pArgs.Project + ', or pass --db' else '')));
-  var Opts: TSiteOptions;
+  var Opts:= Default(TSiteOptions);
   Opts.DbPath:= pArgs.DbPath;
   Opts.OutDir:= pArgs.OutDir;
   Opts.MaxPages:= pArgs.MaxPages;
