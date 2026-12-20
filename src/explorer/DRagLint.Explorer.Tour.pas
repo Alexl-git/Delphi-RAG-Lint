@@ -5,7 +5,7 @@ unit DRagLint.Explorer.Tour;
   The steps, in this order; a step without data is left out:
     about   the README, the size of the project          base   the units that most units use
     start   the project file and the forms it creates    data   the tables that most routines use
-    main    the main window, or that none was found      care   the routines with most decision points
+    main    the main window, or how to look for it       care   the routines with most decision points
     area    up to AREA_STEPS areas, most used next       rest   the areas the walk did not reach
 
   A sentence is a fixed template filled with names and counts of the model. Other text is only the README and the
@@ -19,12 +19,22 @@ interface
 uses
   DRagLint.Explorer.Types;
 
+const
+  /// <summary>Kind of the step that has one fact for each table of TExplorerFacts.Tables, in the same order.</summary>
+  TOUR_DATA = 'data';
+
 /// <summary>Fills pModel.Tour with at most EXPLORER_TOUR_STEPS steps.</summary>
 /// <param name="pModel">A model whose areas and maps are final; only Tour changes.</param>
 /// <remarks>Reads Units, Links, Areas, Maps and Facts. A step without data is left out. Every name and number in a step comes
 /// from the model or is counted in it. Equal counts go to the lower position, so the same model gives the same tour. Kind is one
 /// of about, start, main, area, base, data, care, rest. A step has at most five links: what to open next.</remarks>
 procedure PlanTour(var pModel: TExplorerModel);
+
+/// <summary>The units of a table as the end of its sentence in the data step.</summary>
+/// <param name="pModel">The model the table belongs to.</param>
+/// <param name="pTable">The table.</param>
+/// <returns>'Store, Book.'; '' for a table without units. TourHtml puts the same names in as links.</returns>
+function TableUnitNames(const pModel: TExplorerModel; const pTable: TExplorerTable): string;
 
 implementation
 
@@ -287,11 +297,15 @@ begin
   if FModel.Facts.FormCount = 0 then
     Exit;
   var Root:= FModel.Facts.ProgramUnit;
-  var Step:= NewStep('main', 'Main window not found', if Root = EXPLORER_NONE then
-    'The index has no project file, so nothing says which form opens first.' else
-    FileOf(FModel.Units[Root]) + ' names no form for certain that it creates, shows or runs.');
+  var Step:= NewStep('main', 'Which window opens first', 'The project has forms, but the index has no project file that shows which one opens first.');
   if Root <> EXPLORER_NONE then
-    Step.Links:= [UnitLink(Root, FileOf(FModel.Units[Root]))];
+  begin
+    var FileName:= FileOf(FModel.Units[Root]);
+    Step.Why:= Format('The project has forms, but %s does not show which one opens first. To find it, follow the calls from there.', [FileName]);
+    Step.Links:= [UnitLink(Root, FileName)];
+    for var U in CallTargets(Root) do
+      Step.Links:= Step.Links + [UnitLink(U)];
+  end;
   FSteps:= FSteps + [Step];
 end;
 
@@ -501,10 +515,22 @@ begin
   var Tables:= FModel.Facts.Tables;
   if Tables = nil then
     Exit;
-  var Step:= NewStep('data', 'The data', Format('The database table %s is read or written by %s; no table by more.',
+  var Step:= NewStep(TOUR_DATA, 'The data', Format('The database table %s is read or written by %s; no table by more.',
     [Tables[0].Name, Counted(Tables[0].Routines, 'routine')]));
   for var T in Tables do
-    Step.Facts:= Step.Facts + [T.Name + ': ' + Counted(T.Routines, 'routine') + '.'];
+    Step.Facts:= Step.Facts + [T.Name + ': ' + Counted(T.Routines, 'routine') + (if T.Units = nil then '.'
+      else if Length(T.Units) < EXPLORER_TABLE_UNITS then ', in ' + TableUnitNames(FModel, T)
+      else ', mainly in ' + TableUnitNames(FModel, T))];
+  { the first unit of every table, then the second ones; each unit once }
+  var Named: TArray<Boolean>;
+  SetLength(Named, Length(FModel.Units));
+  for var Place:= 0 to EXPLORER_TABLE_UNITS - 1 do
+    for var T in Tables do
+      if (Place < Length(T.Units)) and (Length(Step.Links) < STEP_LINKS) and not Named[T.Units[Place]] then
+      begin
+        Named[T.Units[Place]]:= True;
+        Step.Links:= Step.Links + [UnitLink(T.Units[Place])];
+      end;
   FSteps:= FSteps + [Step];
 end;
 
@@ -558,6 +584,14 @@ begin
   AddCare;
   AddRest;
   Result:= FSteps;
+end;
+
+function TableUnitNames(const pModel: TExplorerModel; const pTable: TExplorerTable): string;
+begin
+  var Names: TArray<string>;
+  for var U in pTable.Units do
+    Names:= Names + [pModel.Units[U].Name];
+  Result:= if Names = nil then '' else string.Join(', ', Names) + '.';
 end;
 
 procedure PlanTour(var pModel: TExplorerModel);

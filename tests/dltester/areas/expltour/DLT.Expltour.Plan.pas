@@ -31,6 +31,10 @@ type
     [Test] procedure BareModels;
     /// <summary>Every number and every link of the tour is in the model; a planted number is found.</summary>
     [Test] procedure NothingIsInvented;
+    /// <summary>The data step links the units of every table, names a unit once under Open next, and leaves a table without units plain.</summary>
+    [Test] procedure TablesLeadToTheirUnits;
+    /// <summary>Forms without a known main window: a plain sentence and the units to follow; without forms no such step.</summary>
+    [Test] procedure NoMainWindowIsNoError;
     /// <summary>One section for each step; texts are escaped, links are addresses inside the page.</summary>
     [Test] procedure HtmlOfTheSteps;
     /// <summary>The page of an indexed project holds the tour, the same in two runs.</summary>
@@ -163,7 +167,7 @@ const
     '* Price: used by 1 unit. Prices, first kept in C:\Work\prices.txt. (header comment)'#10 +
     '* Store: used by 1 unit, 1 class. Reads the tables. (from class TStore)'#10'* Login: used by 1 unit, 1 class. Largest: TLogin with 2 members.'#10 +
     '* MainWindow: used by 1 unit, 1 class. Largest: TMainWindow with 6 members.'#10'> Book'#10'> Price'#10'> Store'#10'> Login'#10'> MainWindow'#10,
-    'data|The data'#10'The database table STOCK is read or written by 2 routines; no table by more.'#10'* STOCK: 2 routines.'#10,
+    'data|The data'#10'The database table STOCK is read or written by 2 routines; no table by more.'#10'* STOCK: 2 routines, in Store, Book.'#10'> Store'#10'> Book'#10,
     'care|Handle with care'#10'Book.TBook.Add has 7 decision points; no routine has more.'#10 +
     '* Book.TBook.Add: 7 decision points, line 40.'#10'> Book.TBook.Add'#10);
 begin
@@ -358,6 +362,41 @@ begin
   Assert.AreEqual('17', UnknownNumber(Model), 'control: a planted number');
   Model.Tour[1].Links[0].Text:= 'TLogout';
   Assert.IsFalse(KnownLink(Model, Model.Tour[1].Links[0]), 'control: a planted name');
+end;
+
+procedure TDLExplorerTourTest.TablesLeadToTheirUnits;
+begin
+  var Model:= TExplorerFixture.SampleModel;
+  var Price:= Default(TExplorerTable);
+  Price.Name:= 'PRICE';
+  Price.Routines:= 1;
+  var Orders:= Default(TExplorerTable);
+  Orders.Name:= 'ORDERS';
+  Orders.Routines:= 9;
+  Orders.Units:= [2, 0, 1, 4, 5];
+  Model.Facts.Tables:= Model.Facts.Tables + [Price, Orders];
+  Model:= Planned(Model);
+  var Step:= StepOf(Model, 'data');
+  Assert.AreEqual('PRICE: 1 routine.', Step.Facts[1], 'no units known');
+  Assert.AreEqual('ORDERS: 9 routines, mainly in Store, Book, Price, Login, MainWindow.', Step.Facts[2], 'the list is full');
+  Assert.AreEqual<Integer>(1, TRegEx.Matches(StepText(Step), '> Store\n').Count, 'each unit once');
+  var Html:= TourHtml(Model);
+  Assert.Contains(Html, '<li>STOCK: 2 routines, in <a href="#unit=data/Store.pas">Store</a>, <a href="#unit=core/Book.pas">Book</a>.</li>');
+  Assert.Contains(Html, '<li>PRICE: 1 routine.</li>');
+  Assert.Contains(Html, 'mainly in <a href="#unit=data/Store.pas">Store</a>');
+end;
+
+procedure TDLExplorerTourTest.NoMainWindowIsNoError;
+begin
+  var Model:= TExplorerFixture.SampleModel;
+  Model.Facts.CreatedForms:= nil;
+  Model.Facts.ShownForms:= nil;
+  var Step:= StepOf(Planned(Model), 'main');
+  Assert.AreEqual('Which window opens first', Step.Title);
+  Assert.AreEqual('The project has forms, but Sample.dpr does not show which one opens first. To find it, follow the calls from there.', Step.Why);
+  Assert.AreEqual('Sample.dpr', Step.Links[0].Text);
+  Model.Facts.FormCount:= 0;
+  Assert.DoesNotContain(Kinds(Planned(Model)), 'main');
 end;
 
 procedure TDLExplorerTourTest.HtmlOfTheSteps;
