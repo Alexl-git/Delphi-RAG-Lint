@@ -38,7 +38,9 @@ change that is not blocked, removed fields included. Plain `--apply` needs no pl
 | a new grid-column handler | `GRID_DISPLAYTEXT_BODY`, `GRID_DRAWCELL_BODY` of that row | unchecked; needs its column |
 
 **Adding and removing fields.** `--names` is the field selection of one dataset: field names, or `all`. A calculated
-field pulls in the fields it uses, a lookup its key. A new field is written as the IDE would write it, and declared in
+field pulls in the fields it uses, a lookup its key. The component is named dataset + field; a name the form has or its
+unit declares gets a number. A name that the code of the unit only uses (the field was lost, its code was not) is the name
+the field gets (1.71; not in an inherited form, where the ancestor may have it). A new field is written as the IDE would write it, and declared in
 the form class of the unit beside the DFM: without that declaration the form compiles and then fails to load. A new
 aggregate field is not `Active`: the repository does not hold that. A dataset without persistent fields makes its fields
 at run time; with the first persistent field only persistent fields exist, so these changes are unchecked and a warning

@@ -26,7 +26,8 @@ function IsRepoModelSub(const pSub: string): Boolean;
 /// <returns>0 = success / clean; 1 = findings (check), a missing file or a usage error.</returns>
 /// <remarks>
 /// migrate is a dry run unless `--apply` is on the command line; check (1.70) also compares the OnCalcFields handlers of the
-/// `--dfm` files (;-separated) with the stored calc dependencies. Not thread-safe.
+/// `--dfm` files (;-separated) with the stored calc dependencies and (1.71) reports a calc field read before it is assigned.
+/// Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
 /// <para>Calls: DRagLint.CLI.RepoModel.RunCheck, DRagLint.CLI.RepoModel.RunMigrate, System.SysUtils.SameText/2, Writeln</para>
@@ -48,7 +49,9 @@ uses
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.Migrate,
-  DRagLint.FieldRepo.Check;
+  DRagLint.FieldRepo.CalcOrderCheck,
+  DRagLint.FieldRepo.Check,
+  DRagLint.V166.RCE2;
 
 const
   EXIT_OK = 0;
@@ -105,6 +108,22 @@ begin
   Result := EXIT_OK;
 end;
 
+{ 1.71: the scan of the lint rule calc-field-read-before-calculated as repo check takes it. }
+function EarlyCalcReads(const pUnitFile: string): TArray<TFrEarlyCalcRead>;
+var
+  VFound: TArray<TRceEarlyCalcRead>;
+  VI: Integer;
+begin
+  VFound := TRce2Checks.EarlyCalcReads(pUnitFile);
+  SetLength(Result, Length(VFound));
+  for VI := 0 to High(VFound) do
+  begin
+    Result[VI].Dataset := VFound[VI].Dataset;
+    Result[VI].Field := VFound[VI].FieldName;
+    Result[VI].Line := VFound[VI].Line;
+  end;
+end;
+
 function RunCheck(const pPath: string; pJson: Boolean): Integer;
 var
   VConn: TFDConnection;
@@ -113,7 +132,7 @@ var
 begin
   VConn := OpenRepository(pPath, True);
   try
-    VFindings := CheckRepository(VConn, CommandLineValue('--dfm').Split([';'], TStringSplitOptions.ExcludeEmpty));
+    VFindings := CheckRepository(VConn, CommandLineValue('--dfm').Split([';'], TStringSplitOptions.ExcludeEmpty), EarlyCalcReads);
   finally
     VConn.Free;
   end;

@@ -1729,17 +1729,21 @@ begin
     Result := pRow.StringSize;
 end;
 
-{ Dataset name + field name, as the IDE does; a name the form or its unit uses gets a number. }
+{ Dataset name + field name, as the IDE does; a name the form has or its unit declares gets a number. A name the unit only
+  USES is taken: nothing else gives it a meaning, so the code wants this field back (1.71). In an inherited form the
+  ancestor may have a component of the name, which this DFM does not show: there every use counts. }
 function TDfmWritePlanner.NewComponentName(const pField: string): string;
 var
   VBase: string;
   VNumber: Integer;
+  VInherited: Boolean;
 begin
+  VInherited := FDoc.Objects[0].Kind <> OBJECT_KIND;
   VBase := FDataset.Name + TRegEx.Replace(pField, '[^A-Za-z0-9_]', '');
   Result := VBase;
   VNumber := 0;
   while (FDoc.FindObject(Result, '') >= 0) or (FNewNames.IndexOf(Result) >= 0)
-    or ((FUnit <> nil) and (FUnit.Mentions(Result) > 0)) do
+    or ((FUnit <> nil) and (FUnit.MayDeclare(Result) or (VInherited and (FUnit.Mentions(Result) > 0)))) do
   begin
     Inc(VNumber);
     Result := VBase + IntToStr(VNumber);
