@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
-  DLT.V200ruleres.Rules;
+  DLT.V200ruleres.Rules,
+  DLT.V200ruleres.UtcStamps;
 
 end.
