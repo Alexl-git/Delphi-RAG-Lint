@@ -12163,7 +12163,6 @@ begin
   for I:= Low(SCHEMA_DDL_V169_PP_INC) to High(SCHEMA_DDL_V169_PP_INC) do TryExec(SCHEMA_DDL_V169_PP_INC[I]);
   FHasInactiveIncludes:= -1;
   FHasIncludeRegions  := -1;
-  SyncSymbolNames;
   { 1.68 EXT168-STORE (GH24ADDR): call_edges.edge_kind (NULL = a call, 'address'). ADDITIVE;
     it must exist before PrepareStatements, whose FQInsertCallEdge names it. }
   for I:= Low(SCHEMA_DDL_V168_ALTER) to High(SCHEMA_DDL_V168_ALTER) do TryExec(SCHEMA_DDL_V168_ALTER[I]);
@@ -12258,6 +12257,9 @@ begin
     end;
   end;
   CorrectFtsShadowStats;
+  { after the ANALYZE: on a new index its marker row would be the only one in schema_meta, and the planner would keep
+    'schema_meta has 1 row' for good }
+  SyncSymbolNames;
 
   { STAMP THE VERSION LAST -- this is the real commit point of the migration.
     Everything above is idempotent (CREATE ... IF NOT EXISTS, plus TryExec'd
@@ -12429,7 +12431,7 @@ begin
       for I:= 0 to Doomed.Count - 1 do
       begin
         DeleteStringLiteralsForFile(Doomed[I]);                     { fire the FTS5 triggers }
-        NoteGoneSymbolNames('file_id = ' + IntToStr(Doomed[I]));
+        NoteGoneSymbolNames('file_id = ' + IntToStr(Doomed[I]));  // dl:ok query-in-loop@1316 -- REVIEWED 2026-12-20 FACTSPEED: one INSERT..SELECT per duplicate file row, beside its delete; duplicates are rare repairs
         FConn.ExecSQL('DELETE FROM files WHERE id = ?', [Doomed[I]]); { cascades the rest }
       end;
       for I:= 0 to Rename.Count - 1 do
@@ -13520,7 +13522,7 @@ end;
 procedure TSQLiteSymbolStore.RebuildSymbolNames;
 begin
   FConn.ExecSQL(SCHEMA_DDL_V171_NAMES);
-  FConn.ExecSQL('DELETE FROM symbol_names');
+  FConn.ExecSQL('DELETE FROM symbol_names');  // dl:ok sql-update-delete-without-where@0b66 -- REVIEWED 2026-12-20 FACTSPEED: derived table, refilled by the next statement of the same transaction
   FConn.ExecSQL(SCHEMA_DDL_V171_NAMES_FILL);
   FConn.ExecSQL('INSERT OR REPLACE INTO schema_meta(key, value) VALUES (?, ?)', [SYMBOL_NAMES_UPTO_KEY, IntToStr(MaxSymbolId)]);
 end;
@@ -13567,7 +13569,7 @@ end;
 procedure TSQLiteSymbolStore.NoteGoneSymbolNames(const AWhere: string);
 begin
   FConn.ExecSQL('CREATE TEMP TABLE IF NOT EXISTS dl_names_gone (name TEXT NOT NULL PRIMARY KEY) WITHOUT ROWID');
-  if FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_names_gone(name) SELECT name FROM symbols WHERE ' + AWhere) > 0 then FNamesGone:= True;
+  if FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_names_gone(name) SELECT name FROM symbols WHERE ' + AWhere) > 0 then FNamesGone:= True;  // dl:ok sql-injection-concat@1a7a -- REVIEWED 2026-12-20 FACTSPEED: AWhere is a constant or an integer id from this unit, never user text
 end;
 
 { 2.0 FACTSPEED: brings symbol_names in line with what the open transaction did to symbols: one statement adds the
@@ -13587,7 +13589,7 @@ begin
                     'AND NOT EXISTS (SELECT 1 FROM symbols s WHERE s.name = symbol_names.name)');
     FConn.ExecSQL('INSERT OR REPLACE INTO schema_meta(key, value) VALUES (?, ?)', [SYMBOL_NAMES_UPTO_KEY, IntToStr(MaxSymbolId)]);
   end;
-  if FNamesGone then FConn.ExecSQL('DELETE FROM temp.dl_names_gone');
+  if FNamesGone then FConn.ExecSQL('DELETE FROM temp.dl_names_gone');  // dl:ok sql-update-delete-without-where@8146 -- REVIEWED 2026-12-20 FACTSPEED: the scratch list of the settled transaction
   ForgetSymbolNames;
 end;
 
@@ -15356,12 +15358,12 @@ var
 
   procedure OptId(ASlot: Integer; AValue: Int64);
   begin
-    if AValue > 0 then P[S[ASlot]].AsLargeInts[K]:= AValue else P[S[ASlot]].Clear(K);
+    if AValue > 0 then P[S[ASlot]].AsLargeInts[K]:= AValue else P[S[ASlot]].Clear(K);  // dl:ok index-possibly-out-of-range@7f83 -- REVIEWED 2026-12-20 FACTSPEED: ASlot is an RP_* constant; FRefSlots has one entry per RP_*
   end;
 
   procedure OptText(ASlot: Integer; const AValue: string);
   begin
-    if AValue <> '' then P[S[ASlot]].AsWideStrings[K]:= AValue else P[S[ASlot]].Clear(K);
+    if AValue <> '' then P[S[ASlot]].AsWideStrings[K]:= AValue else P[S[ASlot]].Clear(K);  // dl:ok index-possibly-out-of-range@d558 -- REVIEWED 2026-12-20 FACTSPEED: ASlot is an RP_* constant; FRefSlots has one entry per RP_*
   end;
 
 begin
@@ -18219,7 +18221,7 @@ begin
     for var LItem in AIds do
     begin
       DeleteStringLiteralsForFile(LItem);                       { fire the FTS5 triggers }  // dl:ok query-in-loop@fb4b -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: one FTS5 literal-row clean-up per evicted file inside the single open transaction; the batch is the files being evicted and the FTS triggers need the rows still present per file
-      NoteGoneSymbolNames('file_id = ' + IntToStr(LItem));
+      NoteGoneSymbolNames('file_id = ' + IntToStr(LItem));  // dl:ok query-in-loop@0f72 -- REVIEWED 2026-12-20 FACTSPEED: one INSERT..SELECT per evicted file, beside its delete, before the cascade
       FConn.ExecSQL('DELETE FROM files WHERE id = ?', [LItem]); { cascades the rest      }  // dl:ok query-in-loop@5cc0 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: one DELETE per evicted file inside the single open transaction, after its FTS clean-up on the line above; the cascade needs the FTS rows gone first, so the pair stays per file
     end;
     SettleSymbolNames;
