@@ -423,6 +423,17 @@ uses
   DRagLint.Site.Html in '..\site\DRagLint.Site.Html.pas', { v160 lane SITE }
   DRagLint.Site.Model in '..\site\DRagLint.Site.Model.pas', { v160 lane SITE }
   DRagLint.Site.Chart in '..\site\DRagLint.Site.Chart.pas', { v160 lane SITE }
+  DRagLint.CLI.Explorer in 'DRagLint.CLI.Explorer.pas', { v200 EXPLFRAME }
+  DRagLint.Explorer.Types in '..\explorer\DRagLint.Explorer.Types.pas',
+  DRagLint.Explorer.Html in '..\explorer\DRagLint.Explorer.Html.pas',
+  DRagLint.Explorer.Share in '..\explorer\DRagLint.Explorer.Share.pas',
+  DRagLint.Explorer.Store in '..\explorer\DRagLint.Explorer.Store.pas',
+  DRagLint.Explorer.Areas in '..\explorer\DRagLint.Explorer.Areas.pas',
+  DRagLint.Explorer.Map in '..\explorer\DRagLint.Explorer.Map.pas',
+  DRagLint.Explorer.Tour in '..\explorer\DRagLint.Explorer.Tour.pas',
+  DRagLint.Explorer.TourHtml in '..\explorer\DRagLint.Explorer.TourHtml.pas',
+  DRagLint.Explorer.Script in '..\explorer\DRagLint.Explorer.Script.pas',
+  DRagLint.Explorer.Page in '..\explorer\DRagLint.Explorer.Page.pas',
   DRagLint.CLI.Coverage in 'DRagLint.CLI.Coverage.pas', { v156 G51 }
   DRagLint.Charts.Q.Risk in '..\charts\DRagLint.Charts.Q.Risk.pas', { v156 G51 }
   DRagLint.CLI.Sbom in 'DRagLint.CLI.Sbom.pas',

@@ -107,6 +107,7 @@ uses
   , DRagLint.CLI.Sbom { v156 W2FRAME: sbom verb (lane SBOM-1): own flags }
   , DRagLint.CLI.MapReport { v169 MAPREPORT (G-49b): map-report verb: own flags }
   , DRagLint.CLI.Site { v160 FRAME: site verb (lane SITE): own flags }
+  , DRagLint.CLI.Explorer { v200 EXPLFRAME: explorer verb: own flags }
   , DRagLint.CLI.DataModule { v167 DATAMOD-1: datamodule verb (slice D1): own flags }
   , DRagLint.Query.DfmRefs { v167 DATAMOD-1 G1: usages counts the .dfm properties that name a component }
   , DRagLint.CLI.Data { v167 PIPEMOD-HOST: data verb (plug-in data modules): own flags }
@@ -1081,7 +1082,7 @@ begin
   end;
   var SelfParsing:= MatchStr(Result.Command, ['ask', 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
     'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'happens-before', 'import-coverage' { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
-      'site' { v160 FRAME: DRagLint.CLI.Site }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }, 'data' { v167 PIPEMOD-HOST: DRagLint.CLI.Data }]);
+      'site' { v160 FRAME: DRagLint.CLI.Site }, 'explorer' { v200 EXPLFRAME: DRagLint.CLI.Explorer }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }, 'data' { v167 PIPEMOD-HOST: DRagLint.CLI.Data }]);
   TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested
     or not MatchStr(Result.Command, NO_MANIFEST_NOTE_VERBS); { GH #31: no lint rules, no lint warning }
   if SelfParsing then Exit;
@@ -32726,6 +32727,7 @@ begin
     else if Args.Command = 'uses-recover'      then Result:= RunUsesRecoverVerb { 148 HP: own flags, DRagLint.CLI.UsesRecover }
     else if Args.Command = 'metrics'           then Result:= RunMetricsVerb { v156 W2FRAME: own flags, DRagLint.CLI.Metrics (lane MET-1) }
     else if Args.Command = 'site'              then Result:= RunSiteVerb { v160 FRAME: own flags, DRagLint.CLI.Site (lane SITE) }
+    else if Args.Command = 'explorer'          then Result:= RunExplorerVerb { v200 EXPLFRAME: own flags, DRagLint.CLI.Explorer }
     else if Args.Command = 'data'              then Result:= RunDataVerb { v167 PIPEMOD-HOST: own flags, DRagLint.CLI.Data }
     else if Args.Command = 'import-coverage'   then Result:= RunCoverageVerb { v156 G51: own flags, DRagLint.CLI.Coverage }
     else if Args.Command = 'datamodule'        then Result:= RunDataModuleVerb { v167 DATAMOD-1: own flags, DRagLint.CLI.DataModule (slice D1) }

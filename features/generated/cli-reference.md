@@ -731,6 +731,24 @@ Described in:
 * [explain](../../docs/wiki/explain.md)
 * [Rule defaults measured in 1.68](../../docs/wiki/rule-defaults-168.md)
 
+### explorer
+
+Writes one offline HTML page that shows the units and classes of a project by area, with links to the source.
+
+```text
+drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--db` | `<project.sqlite>` |  |  |
+| `--project` | `<x.dproj>` |  |  |
+| `--output` | `<file.html>` |  |  |
+| `--json` |  |  |  |
+| `--no-source-links` |  |  |  |
+
+Described in [Project Explorer](../../docs/wiki/explorer.md).
+
 ### export
 
 Uses export enums with --format delphi-const to dump indexed enum types as Delphi const declarations.

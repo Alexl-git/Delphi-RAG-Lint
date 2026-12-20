@@ -360,7 +360,11 @@ uses
   ConvRules.CapabilityProbe in '..\..\src\tools\convrules-editor\ConvRules.CapabilityProbe.pas',
   DLT.Area.V171version20 in 'areas\v171version20\DLT.Area.V171version20.pas',
   DLT.Area.V171lookupspeed in 'areas\v171lookupspeed\DLT.Area.V171lookupspeed.pas',
-  DLT.Area.V171typeat in 'areas\v171typeat\DLT.Area.V171typeat.pas';
+  DLT.Area.V171typeat in 'areas\v171typeat\DLT.Area.V171typeat.pas',
+  DLT.Area.Explframe in 'areas\explframe\DLT.Area.Explframe.pas',
+  DLT.Area.Explareas in 'areas\explareas\DLT.Area.Explareas.pas',
+  DLT.Area.Explpage in 'areas\explpage\DLT.Area.Explpage.pas',
+  DLT.Area.Expltour in 'areas\expltour\DLT.Area.Expltour.pas';
 
 const
   EXIT_FAILED = 1;
