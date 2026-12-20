@@ -50,6 +50,7 @@ uses
   , DRagLint.V200.SqlSource
   , DRagLint.V210.SqlScript
   , DRagLint.V210.SqlQuery
+  , DRagLint.V210.SqlPsql
   , DRagLint.V210.SqlDdl
   ;
 
@@ -67,13 +68,16 @@ type
   end;
 
 const
-  RULES: array[0..5] of TRuleRow = (
+  RULES: array[0..8] of TRuleRow = (
     (Id: RULE_SQL_RANDOM; Severity: SEV_HINT; Enabled: False; Title: 'SQL ORDER BY of a random value sorts the whole table'),
     (Id: RULE_SQL_JOIN; Severity: SEV_WARNING; Enabled: True; Title: 'SQL FROM lists two tables and no condition joins them'),
     (Id: RULE_SQL_NO_KEY; Severity: SEV_HINT; Enabled: True; Title: 'SQL table is created without a primary key'),
     (Id: RULE_SQL_DATE_KEY; Severity: SEV_HINT; Enabled: False; Title: 'SQL primary key is a date or a time'),
     (Id: RULE_SQL_NO_FK; Severity: SEV_HINT; Enabled: False; Title: 'SQL column is named after the key of another table and has no foreign key'),
-    (Id: RULE_SQL_LIST; Severity: SEV_HINT; Enabled: False; Title: 'SQL column holds a list of values in one text'));
+    (Id: RULE_SQL_LIST; Severity: SEV_HINT; Enabled: False; Title: 'SQL column holds a list of values in one text'),
+    (Id: RULE_SQL_HIDDEN; Severity: SEV_WARNING; Enabled: True; Title: 'Firebird WHEN ANY DO handler that does nothing hides every error'),
+    (Id: RULE_SQL_UNUSED; Severity: SEV_HINT; Enabled: True; Title: 'Firebird procedure variable that is never used'),
+    (Id: RULE_SQL_CURSOR; Severity: SEV_HINT; Enabled: False; Title: 'Firebird cursor that is opened and never closed'));
 
 type
   { The texts of one file and their statements. }
@@ -141,7 +145,8 @@ begin
     for var I: Integer:= 0 to High(FTexts) do
     begin
       for var Sql: TSqlTokens in FParts[I] do
-        Convert(FTexts[I], FindRandomOrder(Sql) + FindUnjoinedTables(Sql, FComplete[I]) + FindListSearches(Sql), Found);
+        Convert(FTexts[I], FindRandomOrder(Sql) + FindUnjoinedTables(Sql, FComplete[I]) + FindListSearches(Sql)
+          + FindHiddenExceptions(Sql, FTexts[I].Sql) + FindUnusedVariables(Sql) + FindOpenCursors(Sql), Found);
       Convert(FTexts[I], ATables.Check(AFirst + I), Found);
     end;
     Result:= Found.ToArray;

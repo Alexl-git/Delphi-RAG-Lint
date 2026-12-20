@@ -454,6 +454,7 @@
         <DCCReference Include="..\lint\v200\DRagLint.V200.SqlRules.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.SqlScript.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.SqlQuery.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.SqlPsql.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.SqlDdl.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.SchemaRules.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext.pas"/>

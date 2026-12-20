@@ -265,6 +265,7 @@ uses
   DRagLint.V200.SqlRules in '..\lint\v200\DRagLint.V200.SqlRules.pas',
   DRagLint.V210.SqlScript in '..\lint\v210\DRagLint.V210.SqlScript.pas',
   DRagLint.V210.SqlQuery in '..\lint\v210\DRagLint.V210.SqlQuery.pas',
+  DRagLint.V210.SqlPsql in '..\lint\v210\DRagLint.V210.SqlPsql.pas',
   DRagLint.V210.SqlDdl in '..\lint\v210\DRagLint.V210.SqlDdl.pas',
   DRagLint.V210.SchemaRules in '..\lint\v210\DRagLint.V210.SchemaRules.pas',
   DRagLint.V165.Sonar2 in '..\lint\v165\DRagLint.V165.Sonar2.pas',
