@@ -1323,6 +1323,14 @@ $explorerFlags = @($(if ($explorerSpan -and $explorerSpan.Success) { [regex]::Ma
 Check 'check 9: the explorer verb''s own flag table was read' ($explorerFlags.Count -ge 5) `
   "only $($explorerFlags.Count) flag(s) read from EXPLORER_FLAG_NAMES in $explorerSrcPath -- was the table renamed or moved?"
 foreach ($f in $explorerFlags) { [void]$accepted.Add($f) }
+# `team-site` likewise, from TEAM_SITE_FLAG_NAMES of DRagLint.CLI.TeamSite; same control.
+$teamSiteSrcPath = Join-Path $Repo 'src\cli\DRagLint.CLI.TeamSite.pas'
+$teamSiteSpan = $(if (Test-Path -LiteralPath $teamSiteSrcPath) {
+  [regex]::Match([IO.File]::ReadAllText($teamSiteSrcPath), "(?s)TEAM_SITE_FLAG_NAMES\s*:\s*array\[TTeamSiteFlag\]\s*of\s*string\s*=\s*\((.*?)\);") })
+$teamSiteFlags = @($(if ($teamSiteSpan -and $teamSiteSpan.Success) { [regex]::Matches($teamSiteSpan.Groups[1].Value, "'($FlagRx)'") | ForEach-Object { $_.Groups[1].Value } }))
+Check 'check 9: the team-site verb''s own flag table was read' ($teamSiteFlags.Count -ge 4) `
+  "only $($teamSiteFlags.Count) flag(s) read from TEAM_SITE_FLAG_NAMES in $teamSiteSrcPath -- was the table renamed or moved?"
+foreach ($f in $teamSiteFlags) { [void]$accepted.Add($f) }
 # `data` likewise, from DATA_FLAG_NAMES of DRagLint.CLI.Data (1.67 PIPEMOD-HOST); same control. It also names the two
 # flags it REFUSES (--conn, --password: no credential on the command line), which its help documents as refused.
 $dataSrcPath = Join-Path $Repo 'src\cli\DRagLint.CLI.Data.pas'
@@ -1419,7 +1427,7 @@ $CrossCuttingFlags = [ordered]@{
   '--help'            = 'every verb; the banner says so once'
   '--output-encoding' = 'every verb; documented in the global section of --help (entry output-encoding)'
 }
-$selfParsing = [ordered]@{ 'ask' = $askFlags; 'protocol' = $protoFlags; 'mcp-config' = $mcpCfgFlags; 'syntax-count' = $scFlags; 'uses-recover' = $urFlags; 'metrics' = $metFlags; 'sbom' = $sbFlags; 'map-report' = $mrFlags; 'happens-before' = $hbFlags; 'site' = $siteFlags; 'explorer' = $explorerFlags; 'data' = $dataFlags }
+$selfParsing = [ordered]@{ 'ask' = $askFlags; 'protocol' = $protoFlags; 'mcp-config' = $mcpCfgFlags; 'syntax-count' = $scFlags; 'uses-recover' = $urFlags; 'metrics' = $metFlags; 'sbom' = $sbFlags; 'map-report' = $mrFlags; 'happens-before' = $hbFlags; 'site' = $siteFlags; 'explorer' = $explorerFlags; 'team-site' = $teamSiteFlags; 'data' = $dataFlags }
 $f1v = New-Object System.Collections.Generic.List[string]
 # An alias is listed once, in the generated "Flag aliases:" section (docs\CLI-FLAG-ALIASES.md rule 3), so a verb table may carry it without its own help line.
 $f1vAliases = @((Get-Content -LiteralPath (Join-Path $Repo 'features\flag-aliases.json') -Raw | ConvertFrom-Json | ForEach-Object { $_ }).aliases | ForEach-Object { @($_.aliases) })

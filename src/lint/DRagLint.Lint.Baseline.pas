@@ -114,12 +114,18 @@ type
     /// </remarks>
     class function SourceLineText(const AFile: string; ALine: Integer;
       const ACache: TDictionary<string, TArray<string>>): string; static;
-    { The trimmed source line of every finding, read from disk. }
+  public
+    /// <summary>The trimmed source line of every finding, read from disk.</summary>
+    /// <param name="AFindings">The findings.</param>
+    /// <returns>One text per finding, in the same order; '' for a line that cannot be read.</returns>
     class function LineTextsOf(const AFindings: TArray<TLintFinding>): TArray<string>; static;
-    { One version 2 fingerprint per finding, with the line texts given. }
+    /// <summary>PortableFingerprintsOf with the line texts given.</summary>
+    /// <param name="AFindings">All findings of the run, in output order.</param>
+    /// <param name="ALineTexts">One trimmed line text per finding, in the same order.</param>
+    /// <param name="ARoot">The root (RootFor).</param>
+    /// <returns>One fingerprint per finding, in the same order; no two are equal.</returns>
     class function PortableWith(const AFindings: TArray<TLintFinding>; const ALineTexts: TArray<string>;
       const ARoot: string): TArray<string>; static;
-  public
     /// <summary>The nearest folder, AFolder included, that holds a .git folder, a .git file (a worktree) or a .hg folder.</summary>
     /// <param name="AFolder">A full folder path; it need not exist.</param>
     /// <returns>The folder without a trailing backslash; '' when AFolder is under no version control.</returns>

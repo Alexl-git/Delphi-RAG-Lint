@@ -148,33 +148,33 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**660 rules. 161 have an auto-fix. 509 are on by default.** 507 are built-in checks; 153 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**699 rules. 166 have an auto-fix. 531 are on by default.** 546 are built-in checks; 153 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 232 | 48 |
+| bug-patterns | 259 | 48 |
 | complexity | 18 | 3 |
 | concurrency | 2 | - |
 | data-flow | 13 | 3 |
-| dead-code | 25 | 16 |
+| dead-code | 26 | 16 |
 | dependency-injection | 13 | - |
 | documentation | 9 | 6 |
 | field-repo | 11 | - |
 | firedac | 7 | 3 |
 | metrics | 8 | - |
-| modernize | 8 | 5 |
+| modernize | 14 | 10 |
 | naming | 16 | 10 |
 | other | 20 | 4 |
 | platform | 16 | 4 |
 | policy | 7 | - |
 | project-wide | 74 | 9 |
-| refactoring | 41 | 19 |
-| resource-lifetime | 27 | 9 |
+| refactoring | 42 | 19 |
+| resource-lifetime | 29 | 9 |
 | review-markers | 6 | 2 |
-| security | 70 | 2 |
+| security | 72 | 2 |
 | structure | 36 | 17 |
 | ui | 1 | 1 |
-| **Total** | **660** | **161** |
+| **Total** | **699** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -199,6 +199,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Data module reaching a global form (lint rule)](datamodule-form-global) | `lint-all` |  |
 | [Data-flow rules that know a parameter's mode](flow-out-arg-rules) | `lint-all` |  |
 | [Data-module rules](datamodule-rules) | `lint-all`; `lint-all`; `lint-all`; `lint-all` |  |
+| [Data-shape rules: records, dictionary keys, guards and exceptions](data-shape-rules) | `lint`; `lint-all` |  |
 | [Data-sized allocations, open kernel objects, unchecked privileged actions](v200-access-rules) | `lint`; `lint-all` |  |
 | [Dataset and transaction lint rules](dataset-rules-v151) | `lint` |  |
 | [debug-display-placeholder + attribute-aware member-could-be-private](v152-attrrules) | `lint` |  |
@@ -242,6 +243,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rule: form no menu or click reaches (form-no-ui-path)](form-no-ui-path) | `lint-all`; `lint-all` |  |
 | [Lint rule: SQL built with Format (sql-injection-format)](sonar-security-rules) | `lint` |  |
 | [Lint rule: weak TLS version (weak-tls-version)](sonar-security-rules) | `lint` |  |
+| [Lint rules for error codes, call order and lost objects](lint-rules-210) | `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint` |  |
 | [Lint rules for form files: tab order, accelerators, shortcuts, actions, hints](v154-dfm-form-rules) | `lint` |  |
 | [Lint rules for repeated, impossible and misleading expressions and source text](v154-expr-rules) | `lint` |  |
 | [Lint rules for results, parameters, nested addresses and overlays](v154-flow-rules) | `lint` |  |
@@ -257,7 +259,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 660 rules, 161 fixable; `rules` |  |
+| [Lint rules](rules) | 699 rules, 166 fixable; `rules` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock misuse rules](lock-misuse-rules) | `lint`; `lint-all` |  |
@@ -269,6 +271,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [New findings only (Structure form)](Structure-New-Only) | drag-lint > Show Structure |  |
 | [Object-model lint rules (Equals/hash, events, GUIDs, exports)](object-model-rules) | `lint-all` |  |
 | [Opaque to analysis (lint rule)](opaque-to-analysis) | `lint-all` |  |
+| [Overflow tests, floating-point counters, NaN and random ranges](v210-number-rules) | `lint` |  |
 | [Parameter type too wide (lint rule)](parameter-type-too-wide) | `lint-all` |  |
 | [parameter-type-too-wide ON by default, with an autofix](v152-ptw) | `lint-all`; `lint` |  |
 | [Per-rule time budget in the rule frame (rule-skipped-budget)](rule-time-budget) | `lint`; `lint-all`; `index` |  |
@@ -287,6 +290,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Run Lint All (Full Report)](Run-Lint-All-Full-Report) | drag-lint > Code Quality > Run Lint All (Full Report)...; `lint-all` |  |
 | [Schema-aware lint (lint rules)](schema-lint) | `lint-all` |  |
 | [SetLength uninitialised read and thread global write rules](v169-rch2-rules) | `lint`; `lint` |  |
+| [Simplification and platform-call rules: shorter code with the same result, and risky Windows calls](simplification-rules) | `lint`; `lint-all` |  |
 | [Six small rewrites with a safe --fix](v167-rc-f1) | `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint` |  |
 | [Smell rules: replace temp with query, primitive obsession, derived variable](smell-rules-g60-and-halstead) | `lint`; `lint-all`; `lint-all` |  |
 | [Speculative generality (lint rule)](smell-rules-and-repair-time) | `lint-all` |  |
@@ -299,6 +303,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Target compiler (--target-compiler)](target-compiler) | `lint`; `lint-all`; `rules`; `index`; `lsp workspace/executeCommand`; drag-lint > Code Quality > Run Lint All (Full Report)... |  |
 | [Text hygiene rules with a gated fix](v167-rc-f2) | `lint`; `lint`; `lint`; `lint` |  |
 | [Text rules: bidi, invisible, control chars, TODO, header, strings](text-rules) | `lint-all` |  |
+| [Text, message and nil-test rules: calls and tests that do nothing](text-and-nil-rules) | `lint`; `lint-all` |  |
 | [Third-party code in a project lint-all](v154-own-filter) | `lint-all` |  |
 | [Thread lifetime lint rules (v151 THR-A)](v151-thr-a-rules) | `lint`; `lint-all` |  |
 | [Thread race and blocking rules](v151-thread-race-rules) | `lint` |  |
@@ -437,6 +442,8 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [Show in Call Graph](Show-in-Call-Graph) | Structure form: Show in Call Graph; `reverse-calltree` |  |
 | [Show Wiring (Spring4D DI + DFM events)](Show-Wiring-Spring4D-DI-DFM-events) | drag-lint > Uses & Dependencies > Show Wiring (Spring4D DI + DFM events)...; `wiring` |  |
 | [site](site) | `site` |  |
+| [team-export](team-results) | `team-export` |  |
+| [team-site](team-results) | `team-site` |  |
 | [Top Symbols (fan-in)](Top-Symbols-fan-in) | drag-lint > Code Quality > Top Symbols (fan-in)...; `top` |  |
 | [Uses Report (CSV)](Uses-Report-CSV) | drag-lint > Uses & Dependencies > Uses Report (CSV)...; `uses-report` |  |
 

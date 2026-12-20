@@ -1,0 +1,49 @@
+{
+  "id": "team-site",
+  "title": "team-site",
+  "group": "graphs-reports",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.70.0-alpha",
+  "summary": "Makes static HTML pages from the results team-export stored: trend, new and fixed findings, top rules and units per project",
+  "intro": "Read this to see whether a project gets better or worse, and since which revision, without a server. The pages are plain files for a share or any web server. A trend breaks, with the reason, where two revisions were checked differently.",
+  "wikiPage": "team-results",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "team-site",
+      "usage": "drag-lint team-site --store <store folder> --output <html folder>",
+      "flags": [
+        {
+          "name": "--store",
+          "arg": "<store folder>"
+        },
+        {
+          "name": "--output",
+          "arg": "<html folder>"
+        }
+      ],
+      "helpOrder": 144,
+      "help": ["  drag-lint team-site          --store <store folder> --output <html folder>", "                               static HTML pages of every bundle in a store (no server, no index, offline): the project list, and per project and branch", "                               the trend by severity, new and fixed findings since the previous revision, top rules and units, size, coverage, all revisions.", "                               Runs that were checked differently (engine version, rules, lint configuration, library index) are not compared: the trend", "                               breaks there and names the reason. Same bundles -> byte-identical pages; only changed files are written.", "                               --output must be new, empty or an earlier result of team-site. A bundle that cannot be read is named and left out.", "                               Exit 0 = written; 1 = no store or no readable bundle; 2 = usage, or --output holds other files; 3 = unknown flag."]
+    }
+  ],
+  "audience": "both",
+  "related": ["lint-changed-since", "metrics", "team-export"],
+  "questions": [
+    {
+      "ask": "Which findings are new since the previous revision, for all our projects?",
+      "command": "drag-lint team-site --store <share>\\results --output <share>\\pages   (open index.html)"
+    },
+    {
+      "ask": "Why does the trend break at one revision?",
+      "command": "drag-lint team-site --store <share>\\results --output <share>\\pages   (the reason is listed below the charts)"
+    }
+  ],
+  "access": "cli-only",
+  "verified": {
+    "date": "2026-12-20",
+    "by": "ENGINE",
+    "build": "1.70.0-alpha",
+    "surfaceHash": "2f84bea2f33019d51e0df9208d555e8c2d130d5124759eeee7d8706bf3511d87"
+  }
+}

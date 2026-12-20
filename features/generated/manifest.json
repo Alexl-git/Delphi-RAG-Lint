@@ -4463,6 +4463,30 @@
       }
     },
     {
+      "id": "data-shape-rules",
+      "title": "Data-shape rules: records, dictionary keys, guards and exceptions",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.1.0",
+      "summary": "Seven lint rules: record keys compared as bytes, records written raw or copied with a resource, guards under $B+",
+      "intro": "Read this when a dictionary does not find a key that is there, a record written to a stream reads back wrong, a copied record is freed twice, a nil test does not protect the test beside it under {$B+}, a loop steers itself with exceptions, or a declaration named Pos or Copy hides the System routine.",
+      "wikiPage": "data-shape-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint MyUnit.pas --db <db> --rule record-key-compared-as-bytes"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule raw-record-write,owning-record-copied"
+        }
+      ],
+      "audience": "both"
+    },
+    {
       "id": "v200-access-rules",
       "title": "Data-sized allocations, open kernel objects, unchecked privileged actions",
       "group": "linting",
@@ -6333,6 +6357,61 @@
       }
     },
     {
+      "id": "lint-rules-210-call-order",
+      "title": "Lint rules for error codes, call order and lost objects",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.70.0-alpha",
+      "summary": "Late GetLastError, wrong HRESULT tests, evaluation order, getters that build new objects, and three more",
+      "intro": "Read this when a 2.1 lint run reports one of these seven rule ids: what each one proves, an example, how to repair it, and what it leaves alone.",
+      "wikiPage": "lint-rules-210",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --db <db> --rule getlasterror-after-other-call"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --db <db> --rule hresult-tested-wrongly"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --db <db> --rule evaluation-order-dependence"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --db <db> --rule new-object-read-and-dropped"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule recursive-delete-of-root-folder"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule regex-created-in-loop"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule not-implemented-stub"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "dfae410f2751ede05805456efe75e4136b3beb3c8e126e394ffb1082eeec150a"
+      }
+    },
+    {
       "id": "v154-dfm-form-rules",
       "title": "Lint rules for form files: tab order, accelerators, shortcuts, actions, hints",
       "group": "linting",
@@ -7516,6 +7595,31 @@
       }
     },
     {
+      "id": "v210-number-rules",
+      "title": "Overflow tests, floating-point counters, NaN and random ranges",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.0.0",
+      "summary": "eight rules for number code: overflow tests after the sum, 0.1 loop steps, Ln(0), NaN comparisons, Abs of the smallest integer, xor as power, Random(1)",
+      "intro": "Read this to find number code that compiles, runs and gives a wrong answer: an overflow check that can never fire, a loop that makes one pass too many, a hash bucket with a negative index.",
+      "wikiPage": "v210-number-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint MyUnit.pas --rule overflow-test-after-arithmetic"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "211200063edc421a4908008275a819e3db5826375c8c59a2f124dea7cabcf3c3"
+      }
+    },
+    {
       "id": "parameter-type-too-wide",
       "title": "Parameter type too wide (lint rule)",
       "group": "linting",
@@ -8262,6 +8366,30 @@
       }
     },
     {
+      "id": "simplification-rules",
+      "title": "Simplification and platform-call rules: shorter code with the same result, and risky Windows calls",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.1.0",
+      "summary": "Ten lint rules: Min/Max/EnsureRange, CreateFmt, RTL loops, default arguments; RWX memory, COM strings, root certificates",
+      "intro": "Read this when code spells out what the RTL has a word for: a hand-written clamp, Create(Format(..)), a loop that repeats a character, a counter beside the loop variable, an argument that equals its default. These rules are OFF and fix only what is proven equal. Four more find writable and executable memory, SysFreeString on a Delphi string, a certificate added to the root store and an unused generic parameter.",
+      "wikiPage": "simplification-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint MyUnit.pas --rule manual-min-max --fix --apply"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --enable comparison-plus-one,exception-create-format"
+        }
+      ],
+      "audience": "both"
+    },
+    {
       "id": "v167-rc-f1",
       "title": "Six small rewrites with a safe --fix",
       "group": "linting",
@@ -8699,6 +8827,30 @@
         "build": "1.52.2-alpha",
         "surfaceHash": "563d6196bbf11d9e058857f5620b69f23c822d22ea12b0326457de84c8a42b71"
       }
+    },
+    {
+      "id": "text-and-nil-rules",
+      "title": "Text, message and nil-test rules: calls and tests that do nothing",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.1.0",
+      "summary": "Seven lint rules: empty exception message, dead Self = nil test, replacement without effect, duplicate dictionary key and more",
+      "intro": "Read this when code compiles and silently does nothing: an exception raised with an empty message, Self tested for nil in a virtual method, StringReplace of a text by itself, the same key added to a dictionary twice, an argument exception that names a parameter that does not exist, a nil test on the wrong variable, and a comment that was not closed and swallowed code.",
+      "wikiPage": "text-and-nil-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint MyUnit.pas --rule exception-empty-message"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule duplicate-dictionary-key,replace-without-effect"
+        }
+      ],
+      "audience": "both"
     },
     {
       "id": "v154-own-filter",
@@ -15495,6 +15647,130 @@
         "by": "ENGINE",
         "build": "1.61.0-alpha",
         "surfaceHash": "e24da055bdba7cf92aee6c7389c1702c9711cda158a134203b6b27816869d6a9"
+      }
+    },
+    {
+      "id": "team-export",
+      "title": "team-export",
+      "group": "graphs-reports",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.70.0-alpha",
+      "summary": "Writes the lint result, metrics and coverage of one revision as a small zip into a shared folder, without full paths or user names",
+      "intro": "Read this when several developers or build machines should see one result. team-export runs lint-all and puts what it found, with the revision it belongs to, into a store folder. The same revision gives the same content from every checkout.",
+      "wikiPage": "team-results",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "team-export",
+          "usage": "drag-lint team-export --project <x.dproj> [--db <db>] --output <store folder> [--revision <rev>] [--commit-time <iso time>] [--branch <name>] [--name <project>] [--author] [--no-messages]",
+          "flags": [
+            {
+              "name": "--project",
+              "arg": "<x.dproj>"
+            },
+            {
+              "name": "--db",
+              "arg": "<db>"
+            },
+            {
+              "name": "--output",
+              "arg": "<store folder>"
+            },
+            {
+              "name": "--revision",
+              "arg": "<rev>"
+            },
+            {
+              "name": "--commit-time",
+              "arg": "<iso time>"
+            },
+            {
+              "name": "--branch",
+              "arg": "<name>"
+            },
+            {
+              "name": "--name",
+              "arg": "<project>"
+            },
+            {
+              "name": "--author"
+            },
+            {
+              "name": "--no-messages"
+            }
+          ],
+          "helpOrder": 143,
+          "help": ["  drag-lint team-export        --project <x.dproj> [--db <db>] --output <store folder> [--revision <rev>] [--commit-time <iso time>]", "                               [--branch <name>] [--name <project>] [--author] [--no-messages] [the configuration flags of lint-all]", "                               runs lint-all and writes its result as one zip per project and revision into a shared folder; team-site makes pages of it.", "                               The zip holds bundle.json, findings.jsonl (rule, severity, relative path, line, message, fingerprint, state open | ok-marker),", "                               metrics.jsonl (the metrics --save line) and coverage.json (totals, when import-coverage ran after the index).", "                               No source text, full path, machine or user name goes in: --author adds the commit author, --no-messages leaves out the", "                               messages, which can quote names and literals. --revision is a git or hg revision (default: the one checked out), or any text", "                               with --commit-time. --branch keeps the trends of branches apart. A second export of a revision replaces the first.", "                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: a bundle holds the whole result.", "                               Exit 0 = written; 1 = the store or the index failed; 2 = usage, or no revision or commit time; 3 = unknown flag."]
+        }
+      ],
+      "audience": "both",
+      "related": ["finding-fingerprints", "import-coverage", "metrics", "team-site"],
+      "questions": [
+        {
+          "ask": "How do I keep the result of every build for the team?",
+          "command": "drag-lint team-export --project <App.dproj> --db <db> --output <share>\\results"
+        },
+        {
+          "ask": "How do I export without the finding texts?",
+          "command": "drag-lint team-export --project <App.dproj> --db <db> --output <share>\\results --no-messages"
+        }
+      ],
+      "access": "cli-only",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "ddfb1672acb1675825698df85cef8805bb9d80d05b1efb3495974b7c9f3bb32c"
+      }
+    },
+    {
+      "id": "team-site",
+      "title": "team-site",
+      "group": "graphs-reports",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.70.0-alpha",
+      "summary": "Makes static HTML pages from the results team-export stored: trend, new and fixed findings, top rules and units per project",
+      "intro": "Read this to see whether a project gets better or worse, and since which revision, without a server. The pages are plain files for a share or any web server. A trend breaks, with the reason, where two revisions were checked differently.",
+      "wikiPage": "team-results",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "team-site",
+          "usage": "drag-lint team-site --store <store folder> --output <html folder>",
+          "flags": [
+            {
+              "name": "--store",
+              "arg": "<store folder>"
+            },
+            {
+              "name": "--output",
+              "arg": "<html folder>"
+            }
+          ],
+          "helpOrder": 144,
+          "help": ["  drag-lint team-site          --store <store folder> --output <html folder>", "                               static HTML pages of every bundle in a store (no server, no index, offline): the project list, and per project and branch", "                               the trend by severity, new and fixed findings since the previous revision, top rules and units, size, coverage, all revisions.", "                               Runs that were checked differently (engine version, rules, lint configuration, library index) are not compared: the trend", "                               breaks there and names the reason. Same bundles -> byte-identical pages; only changed files are written.", "                               --output must be new, empty or an earlier result of team-site. A bundle that cannot be read is named and left out.", "                               Exit 0 = written; 1 = no store or no readable bundle; 2 = usage, or --output holds other files; 3 = unknown flag."]
+        }
+      ],
+      "audience": "both",
+      "related": ["lint-changed-since", "metrics", "team-export"],
+      "questions": [
+        {
+          "ask": "Which findings are new since the previous revision, for all our projects?",
+          "command": "drag-lint team-site --store <share>\\results --output <share>\\pages   (open index.html)"
+        },
+        {
+          "ask": "Why does the trend break at one revision?",
+          "command": "drag-lint team-site --store <share>\\results --output <share>\\pages   (the reason is listed below the charts)"
+        }
+      ],
+      "access": "cli-only",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "2f84bea2f33019d51e0df9208d555e8c2d130d5124759eeee7d8706bf3511d87"
       }
     },
     {
@@ -22845,6 +23121,26 @@
   "families": {
     "lint-rules": [
       {
+        "id": "rule.abs-of-smallest-integer",
+        "title": "abs-of-smallest-integer",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Abs or negation of the smallest integer, and Abs of a hash value: the result stays negative (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule abs-of-smallest-integer"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "abs-of-smallest-integer"
+      },
+      {
         "id": "rule.absolute-overlay",
         "title": "absolute-overlay",
         "group": "linting",
@@ -23063,6 +23359,46 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "approx-constant"
+      },
+      {
+        "id": "rule.argument-equals-default",
+        "title": "argument-equals-default",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The last arguments of a call repeat the default values of their parameters (modernize, hint, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule argument-equals-default"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "argument-equals-default"
+      },
+      {
+        "id": "rule.argument-exception-unknown-parameter",
+        "title": "argument-exception-unknown-parameter",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Argument exception names a parameter the routine does not have (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule argument-exception-unknown-parameter"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "argument-exception-unknown-parameter"
       },
       {
         "id": "rule.argument-narrows",
@@ -23865,6 +24201,26 @@
         "wikiAnchor": "collection-modified-in-loop"
       },
       {
+        "id": "rule.com-string-ownership",
+        "title": "com-string-ownership",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "SysFreeString on a Delphi string, or SysAllocString copied into one (resource-lifetime, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule com-string-ownership"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "com-string-ownership"
+      },
+      {
         "id": "rule.commented-out-code",
         "title": "commented-out-code",
         "group": "linting",
@@ -23903,6 +24259,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "compare-result-equals-literal"
+      },
+      {
+        "id": "rule.comparison-plus-one",
+        "title": "comparison-plus-one",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "X >= Y + 1 on whole numbers is X > Y (modernize, hint, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule comparison-plus-one"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "comparison-plus-one"
       },
       {
         "id": "rule.comparison-same-operands",
@@ -26325,6 +26701,26 @@
         "wikiAnchor": "duplicate-code"
       },
       {
+        "id": "rule.duplicate-dictionary-key",
+        "title": "duplicate-dictionary-key",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The same constant key is added to a dictionary twice: Add raises, AddOrSetValue loses a value (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule duplicate-dictionary-key"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "duplicate-dictionary-key"
+      },
+      {
         "id": "rule.duplicate-exception-handler",
         "title": "duplicate-exception-handler",
         "group": "linting",
@@ -26905,6 +27301,26 @@
         "wikiAnchor": "equals-without-nil-check"
       },
       {
+        "id": "rule.evaluation-order-dependence",
+        "title": "evaluation-order-dependence",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "One expression, argument list or array constructor in which a call changes something another part uses: Foo(Bump(I), I), [Next, Next]... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule evaluation-order-dependence"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "evaluation-order-dependence"
+      },
+      {
         "id": "rule.event-call-without-assigned",
         "title": "event-call-without-assigned",
         "group": "linting",
@@ -26945,6 +27361,26 @@
         "wikiAnchor": "except-handler-order"
       },
       {
+        "id": "rule.exception-as-loop-control",
+        "title": "exception-as-loop-control",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Inside a loop an exception is raised and caught again only to skip a value (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule exception-as-loop-control"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "exception-as-loop-control"
+      },
+      {
         "id": "rule.exception-constructed-but-not-raised",
         "title": "exception-constructed-but-not-raised",
         "group": "linting",
@@ -26963,6 +27399,46 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "exception-constructed-but-not-raised"
+      },
+      {
+        "id": "rule.exception-create-format",
+        "title": "exception-create-format",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "E.Create(Format(..)) is E.CreateFmt(..) (modernize, hint, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule exception-create-format"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "exception-create-format"
+      },
+      {
+        "id": "rule.exception-empty-message",
+        "title": "exception-empty-message",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Exception raised with an empty message (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule exception-empty-message"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "exception-empty-message"
       },
       {
         "id": "rule.exception-escapes-thread",
@@ -27391,7 +27867,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "FillChar / FillMemory arguments swapped: the count is 0 and the fill value is a size, so nothing is filled (CWE-665). Write... (bug-patterns, warning, fixable)",
+        "summary": "FillChar / FillMemory arguments swapped: the byte count stands in the place of the fill value, so only as many bytes as the... (bug-patterns, warning, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -27523,6 +27999,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "float-equality-comparison"
+      },
+      {
+        "id": "rule.float-loop-counter",
+        "title": "float-loop-counter",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A while / repeat loop that counts with a floating-point variable and a step with no exact binary value (0.1) (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule float-loop-counter"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "float-loop-counter"
       },
       {
         "id": "rule.for-bound-modified-in-body",
@@ -27885,6 +28381,26 @@
         "wikiAnchor": "fresh-instance-as-argument"
       },
       {
+        "id": "rule.full-evaluation-defeats-guard",
+        "title": "full-evaluation-defeats-guard",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Under $B+ the right side of and / or runs even when the left side was meant to protect it (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule full-evaluation-defeats-guard"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "full-evaluation-defeats-guard"
+      },
+      {
         "id": "rule.function-name-reads-itself",
         "title": "function-name-reads-itself",
         "group": "linting",
@@ -27943,6 +28459,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "function-result-not-set"
+      },
+      {
+        "id": "rule.getlasterror-after-other-call",
+        "title": "getlasterror-after-other-call",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "GetLastError or RaiseLastOSError in the failure path of a Win32 call, after another call that may have replaced the code (CloseHandle... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule getlasterror-after-other-call"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "getlasterror-after-other-call"
       },
       {
         "id": "rule.gettickcount-wraparound",
@@ -28165,6 +28701,46 @@
         "wikiAnchor": "halt-in-library"
       },
       {
+        "id": "rule.hand-kept-loop-counter",
+        "title": "hand-kept-loop-counter",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A counter raised by one on every pass of a for loop repeats the loop variable (modernize, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule hand-kept-loop-counter"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "hand-kept-loop-counter"
+      },
+      {
+        "id": "rule.hand-written-rtl-loop",
+        "title": "hand-written-rtl-loop",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A loop that copies, clears, searches or repeats one element at a time where the RTL has one call (modernize, hint, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule hand-written-rtl-loop"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "hand-written-rtl-loop"
+      },
+      {
         "id": "rule.handle-leak",
         "title": "handle-leak",
         "group": "linting",
@@ -28385,6 +28961,26 @@
         "wikiAnchor": "hides-ancestor-virtual"
       },
       {
+        "id": "rule.hides-rtl-name",
+        "title": "hides-rtl-name",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Declaration named like a routine, type or constant of the System unit hides it (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule hides-rtl-name"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "hides-rtl-name"
+      },
+      {
         "id": "rule.high-coupling",
         "title": "high-coupling",
         "group": "linting",
@@ -28443,6 +29039,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "homoglyph-identifier"
+      },
+      {
+        "id": "rule.hresult-tested-wrongly",
+        "title": "hresult-tested-wrongly",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An HRESULT cast to a Boolean (success reads as False), Failed / Succeeded given GetLastError (a Win32 code is never negative), or CoI... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule hresult-tested-wrongly"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "hresult-tested-wrongly"
       },
       {
         "id": "rule.hungarian-or-short-identifier",
@@ -29985,6 +30601,26 @@
         "wikiAnchor": "manual-inrange"
       },
       {
+        "id": "rule.manual-min-max",
+        "title": "manual-min-max",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An if that picks the smaller or larger number, or clamps one: Min, Max, EnsureRange (modernize, hint, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule manual-min-max"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "manual-min-max"
+      },
+      {
         "id": "rule.manual-rounding",
         "title": "manual-rounding",
         "group": "linting",
@@ -30003,6 +30639,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "manual-rounding"
+      },
+      {
+        "id": "rule.math-argument-out-of-domain",
+        "title": "math-argument-out-of-domain",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Sqrt, Ln, Log10, ArcSin and similar with a constant argument the function is not defined for, also through a local that always holds it (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule math-argument-out-of-domain"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "math-argument-out-of-domain"
       },
       {
         "id": "rule.math-single-overload",
@@ -30485,6 +31141,26 @@
         "wikiAnchor": "multiple-statements-per-line"
       },
       {
+        "id": "rule.mutable-dictionary-key",
+        "title": "mutable-dictionary-key",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Dictionary key whose GetHashCode reads a field that can change after the key was added (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule mutable-dictionary-key"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "mutable-dictionary-key"
+      },
+      {
         "id": "rule.mutable-global-variable",
         "title": "mutable-global-variable",
         "group": "linting",
@@ -30523,6 +31199,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "named-pipe-default-security"
+      },
+      {
+        "id": "rule.nan-comparison",
+        "title": "nan-comparison",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A comparison with NaN, whose answer is always the same; use IsNan (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule nan-comparison"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "nan-comparison"
       },
       {
         "id": "rule.nativeint-truncation",
@@ -30585,6 +31281,26 @@
         "wikiAnchor": "negated-condition-with-else"
       },
       {
+        "id": "rule.nested-comment-marker",
+        "title": "nested-comment-marker",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Block comment was not closed before the next one of its kind: the code between is commented out (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule nested-comment-marker"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "nested-comment-marker"
+      },
+      {
         "id": "rule.nested-try-depth",
         "title": "nested-try-depth",
         "group": "linting",
@@ -30645,6 +31361,26 @@
         "wikiAnchor": "network-client-without-timeout"
       },
       {
+        "id": "rule.new-object-read-and-dropped",
+        "title": "new-object-read-and-dropped",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A member of an object that a getter or function has just built for this one expression: Bag.Names.Add(S), where reading Names cr... (resource-lifetime, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule new-object-read-and-dropped"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "new-object-read-and-dropped"
+      },
+      {
         "id": "rule.nil-check-after-dereference",
         "title": "nil-check-after-dereference",
         "group": "linting",
@@ -30663,6 +31399,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "nil-check-after-dereference"
+      },
+      {
+        "id": "rule.nil-check-wrong-variable",
+        "title": "nil-check-wrong-variable",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Nil test after a lookup reads another variable than the one that was assigned (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule nil-check-wrong-variable"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "nil-check-wrong-variable"
       },
       {
         "id": "rule.nil-comparison",
@@ -30783,6 +31539,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "not-comparison-precedence"
+      },
+      {
+        "id": "rule.not-implemented-stub",
+        "title": "not-implemented-stub",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A routine whose whole body raises \"not implemented\" (the message says so, or the class is ENotImplemented): every call fails at run time... (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule not-implemented-stub"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "not-implemented-stub"
       },
       {
         "id": "rule.not-in-precedence",
@@ -31025,6 +31801,26 @@
         "wikiAnchor": "overflow-before-widening"
       },
       {
+        "id": "rule.overflow-test-after-arithmetic",
+        "title": "overflow-test-after-arithmetic",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An overflow test on the result of the arithmetic (`A + B < A`): it never fires when the sum is wider than the operands, and with over... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule overflow-test-after-arithmetic"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "overflow-test-after-arithmetic"
+      },
+      {
         "id": "rule.override-only-inherited",
         "title": "override-only-inherited",
         "group": "linting",
@@ -31063,6 +31859,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "overwrite-before-read"
+      },
+      {
+        "id": "rule.owning-record-copied",
+        "title": "owning-record-copied",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Record that frees a resource is copied with := -- both copies free the same resource (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule owning-record-copied"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "owning-record-copied"
       },
       {
         "id": "rule.parallel-for-shared-write",
@@ -31805,6 +32621,26 @@
         "wikiAnchor": "raise-in-hash-or-tostring"
       },
       {
+        "id": "rule.random-constant-range",
+        "title": "random-constant-range",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Random(0), Random(1) or RandomRange over one value: the result is always the same (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule random-constant-range"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "random-constant-range"
+      },
+      {
         "id": "rule.random-without-randomize",
         "title": "random-without-randomize",
         "group": "linting",
@@ -31823,6 +32659,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "random-without-randomize"
+      },
+      {
+        "id": "rule.randomize-in-loop",
+        "title": "randomize-in-loop",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Randomize inside a loop (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule randomize-in-loop"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "randomize-in-loop"
       },
       {
         "id": "rule.raw-memory-leak",
@@ -31845,6 +32701,26 @@
         "wikiAnchor": "raw-memory-leak"
       },
       {
+        "id": "rule.raw-record-write",
+        "title": "raw-record-write",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Record with alignment holes or pointers written to a file, stream or pipe as raw bytes (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule raw-record-write"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "raw-record-write"
+      },
+      {
         "id": "rule.read-never-assigned",
         "title": "read-never-assigned",
         "group": "linting",
@@ -31863,6 +32739,46 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "read-never-assigned"
+      },
+      {
+        "id": "rule.record-key-compared-as-bytes",
+        "title": "record-key-compared-as-bytes",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Dictionary with a record key and no comparer: strings and alignment holes are compared as bytes (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule record-key-compared-as-bytes"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "record-key-compared-as-bytes"
+      },
+      {
+        "id": "rule.recursive-delete-of-root-folder",
+        "title": "recursive-delete-of-root-folder",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "TDirectory.Delete(.., True) or DelTree on a shared root folder itself: the temp, home or documents folder, the current folder, the fold... (bug-patterns, error)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule recursive-delete-of-root-folder"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "recursive-delete-of-root-folder"
       },
       {
         "id": "rule.redundant-as-tobject",
@@ -32045,6 +32961,26 @@
         "wikiAnchor": "referenced-never-set"
       },
       {
+        "id": "rule.regex-created-in-loop",
+        "title": "regex-created-in-loop",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A TRegEx created inside a loop from a pattern the loop does not change, by TRegEx.Create or by a static TRegEx.IsMatch / Match / Matches... (refactoring, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule regex-created-in-loop"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "regex-created-in-loop"
+      },
+      {
         "id": "rule.regex-redos-literal",
         "title": "regex-redos-literal",
         "group": "linting",
@@ -32163,6 +33099,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "replace-temp-with-query"
+      },
+      {
+        "id": "rule.replace-without-effect",
+        "title": "replace-without-effect",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Replacement with an empty pattern, or of a text by itself: the result is the input (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule replace-without-effect"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "replace-without-effect"
       },
       {
         "id": "rule.repo-caption-drift",
@@ -32705,6 +33661,26 @@
         "wikiAnchor": "review-marker-unused"
       },
       {
+        "id": "rule.root-certificate-added",
+        "title": "root-certificate-added",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A certificate is added to the trusted root store (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule root-certificate-added"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "root-certificate-added"
+      },
+      {
         "id": "rule.routine-nesting-depth",
         "title": "routine-nesting-depth",
         "group": "linting",
@@ -33043,6 +34019,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "self-free-in-event-handler"
+      },
+      {
+        "id": "rule.self-nil-test",
+        "title": "self-nil-test",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Self tested for nil in a virtual method, where it never is nil (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule self-nil-test"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "self-nil-test"
       },
       {
         "id": "rule.sent-not-handled",
@@ -35225,6 +36221,26 @@
         "wikiAnchor": "unused-public-symbol"
       },
       {
+        "id": "rule.unused-type-parameter",
+        "title": "unused-type-parameter",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A generic type parameter that nothing uses (dead-code, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule unused-type-parameter"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "unused-type-parameter"
+      },
+      {
         "id": "rule.unused-unit-in-uses",
         "title": "unused-unit-in-uses",
         "group": "linting",
@@ -35925,6 +36941,26 @@
         "wikiAnchor": "world-access-dacl"
       },
       {
+        "id": "rule.writable-executable-memory",
+        "title": "writable-executable-memory",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Memory requested writable and executable at the same time (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule writable-executable-memory"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "writable-executable-memory"
+      },
+      {
         "id": "rule.write-only-local",
         "title": "write-only-local",
         "group": "linting",
@@ -36043,6 +37079,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "xml-external-entities-enabled"
+      },
+      {
+        "id": "rule.xor-used-as-power",
+        "title": "xor-used-as-power",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "`2 xor 8` or `10 xor 3` where a power was meant (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule xor-used-as-power"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "xor-used-as-power"
       }
     ],
     "chart-questions": [

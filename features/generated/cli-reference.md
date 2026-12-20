@@ -1395,6 +1395,7 @@ Described in:
 * [Copy All Diagnostics](../../docs/wiki/Copy-All-Diagnostics.md)
 * [Copy Diagnostics (Current File)](../../docs/wiki/Copy-Diagnostics-Current-File.md)
 * [Cycle edge written in an include (lint rule)](../../docs/wiki/cycle-edge-in-include.md)
+* [Data-shape rules: records, dictionary keys, guards and exceptions](../../docs/wiki/data-shape-rules.md)
 * [Spring4D AST rules: resolve in loop, service locator, swallowed errors](../../docs/wiki/di-container-rules.md)
 * [Spring4D container rules: resolve, registration, captive and build order](../../docs/wiki/di-container-rules.md)
 * [Field repository: generated calc fields](../../docs/wiki/field-repository-calc-gen.md)
@@ -1405,13 +1406,16 @@ Described in:
 * [Lint --fix through the compile gate](../../docs/wiki/lint-fix-compile-gate.md)
 * [Lint rules new in 1.66](../../docs/wiki/lint-rules-166.md)
 * [Lint rules new in 1.67](../../docs/wiki/lint-rules-167.md)
+* [Lint rules for error codes, call order and lost objects](../../docs/wiki/lint-rules-210.md)
 * [Lock misuse rules](../../docs/wiki/lock-misuse-rules.md)
 * [Rename across every project that compiles a shared unit](../../docs/wiki/Multi-Project-Rename.md)
 * [Remove redundant casts (compile-gated)](../../docs/wiki/redundant-cast-fix.md)
+* [Simplification and platform-call rules: shorter code with the same result, and risky Windows calls](../../docs/wiki/simplification-rules.md)
 * [Smell rules: replace temp with query, primitive obsession, derived variable](../../docs/wiki/smell-rules-g60-and-halstead.md)
 * [Lint rule: SQL built with Format (sql-injection-format)](../../docs/wiki/sonar-security-rules.md)
 * [Lint rules on SQL text: NULL, INSERT, joined words, LIKE wildcard](../../docs/wiki/sql-text-rules.md)
 * [Target compiler (--target-compiler)](../../docs/wiki/target-compiler.md)
+* [Text, message and nil-test rules: calls and tests that do nothing](../../docs/wiki/text-and-nil-rules.md)
 * [type-name-prefix: expected letter from the ancestor chain](../../docs/wiki/Type-Name-Prefix-Origin.md)
 * [Missing unit in uses (unit-missing-from-uses)](../../docs/wiki/unit-missing-from-uses.md)
 * [unwith](../../docs/wiki/unwith.md)
@@ -1463,6 +1467,7 @@ Described in:
 * [Credentials in URLs, logs and errors; SQL macro text](../../docs/wiki/v200-credential-rules.md)
 * [Lost object and local time rules](../../docs/wiki/v200-lost-object-and-local-time-rules.md)
 * [Connection and input security rules](../../docs/wiki/v210-connection-and-input-security.md)
+* [Overflow tests, floating-point counters, NaN and random ranges](../../docs/wiki/v210-number-rules.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
@@ -1505,6 +1510,7 @@ Described in:
 * [Compliance labels (CWE, CERT, MISRA)](../../docs/wiki/compliance-labels.md)
 * [Cycle edge written in an include (lint rule)](../../docs/wiki/cycle-edge-in-include.md)
 * [Data clump (lint rule)](../../docs/wiki/smell-rules-and-repair-time.md)
+* [Data-shape rules: records, dictionary keys, guards and exceptions](../../docs/wiki/data-shape-rules.md)
 * [Data module reaching a global form (lint rule)](../../docs/wiki/datamodule-form-global.md)
 * [Spring4D container rules: resolve, registration, captive and build order](../../docs/wiki/di-container-rules.md)
 * [doc-engine-refresh: engine-written doc text is behind the index](../../docs/wiki/doc-engine-refresh.md)
@@ -1533,11 +1539,13 @@ Described in:
 * [RTTI unavailable (lint rule)](../../docs/wiki/rtti-unavailable.md)
 * [Run Lint All (Full Report)](../../docs/wiki/Run-Lint-All-Full-Report.md)
 * [Schema-aware lint (lint rules)](../../docs/wiki/schema-lint.md)
+* [Simplification and platform-call rules: shorter code with the same result, and risky Windows calls](../../docs/wiki/simplification-rules.md)
 * [Smell rules: replace temp with query, primitive obsession, derived variable](../../docs/wiki/smell-rules-g60-and-halstead.md)
 * [Speculative generality (lint rule)](../../docs/wiki/smell-rules-and-repair-time.md)
 * [Stream buffer used after free (lint rule)](../../docs/wiki/stream-buffer-after-free.md)
 * [Taint analysis (SQL, command, path, deserialization, HTML, log)](../../docs/wiki/taint-analysis.md)
 * [Target compiler (--target-compiler)](../../docs/wiki/target-compiler.md)
+* [Text, message and nil-test rules: calls and tests that do nothing](../../docs/wiki/text-and-nil-rules.md)
 * [type-name-prefix: expected letter from the ancestor chain](../../docs/wiki/Type-Name-Prefix-Origin.md)
 * [Application-level lint rules](../../docs/wiki/application-level-rules.md)
 * [Component-authoring lint rules](../../docs/wiki/component-authoring-rules.md)
@@ -2659,6 +2667,43 @@ drag-lint syntax-count (--db <file.sqlite> | --in <path>...) [--feature <a,b>|al
 | `--json` |  |  |  |
 
 Described in [syntax-count](../../docs/wiki/syntax-count.md).
+
+### team-export
+
+Writes the lint result, metrics and coverage of one revision as a small zip into a shared folder, without full paths or user names.
+
+```text
+drag-lint team-export --project <x.dproj> [--db <db>] --output <store folder> [--revision <rev>] [--commit-time <iso time>] [--branch <name>] [--name <project>] [--author] [--no-messages]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--project` | `<x.dproj>` |  |  |
+| `--db` | `<db>` |  |  |
+| `--output` | `<store folder>` |  |  |
+| `--revision` | `<rev>` |  |  |
+| `--commit-time` | `<iso time>` |  |  |
+| `--branch` | `<name>` |  |  |
+| `--name` | `<project>` |  |  |
+| `--author` |  |  |  |
+| `--no-messages` |  |  |  |
+
+Described in [team-export](../../docs/wiki/team-results.md).
+
+### team-site
+
+Makes static HTML pages from the results team-export stored: trend, new and fixed findings, top rules and units per project.
+
+```text
+drag-lint team-site --store <store folder> --output <html folder>
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--store` | `<store folder>` |  |  |
+| `--output` | `<html folder>` |  |  |
+
+Described in [team-site](../../docs/wiki/team-results.md).
 
 ### todos
 
