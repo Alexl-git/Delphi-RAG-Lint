@@ -10,3 +10,8 @@ autotest__run_v151_wants	the test exe exists	TDLT4e1V151WantsTest.TT4e1V151Wants
 autotest__run_v151_wants	no unexpected SKIP line	TDLT4e1V151WantsTest.TT4e1V151WantsCheck	exe	check-for-check
 autotest__run_v151_wants	a summary line (the runner did not crash)	TDLT4e1V151WantsTest.TT4e1V151WantsCheck	exe	check-for-check
 autotest__run_v151_wants	exit 0 and fail=0	TDLT4e1V151WantsTest.TT4e1V151WantsCheck	exe	check-for-check
+autotest__run_fieldrepo_fbimport	the test runner builds (gated dcc)	TDLT4e1FieldrepoFbimportTest.TT4e1FieldrepoFbimportCheck	exe	check-for-check
+autotest__run_fieldrepo_fbimport	the test exe exists	TDLT4e1FieldrepoFbimportTest.TT4e1FieldrepoFbimportCheck	exe	check-for-check
+autotest__run_fieldrepo_fbimport	no unexpected SKIP line	TDLT4e1FieldrepoFbimportTest.TT4e1FieldrepoFbimportCheck	exe	check-for-check
+autotest__run_fieldrepo_fbimport	a summary line (the runner did not crash)	TDLT4e1FieldrepoFbimportTest.TT4e1FieldrepoFbimportCheck	exe	check-for-check
+autotest__run_fieldrepo_fbimport	exit 0 and fail=0	TDLT4e1FieldrepoFbimportTest.TT4e1FieldrepoFbimportCheck	exe	check-for-check

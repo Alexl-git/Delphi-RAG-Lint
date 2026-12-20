@@ -14,7 +14,7 @@ run_fieldrepo_textbackup.ps1	DLT.T4e1.FieldrepoTextbackup	5
 run_v160_FRREAD_gridread.ps1	DLT.T4e1.V160FrreadGridread	5
 run_v161_FRAME2_schema.ps1	DLT.T4e1.V161Frame2Schema	5
 run_v163_RG_MODEL_schema8.ps1	DLT.T4e1.V163RgModelSchema8	5
-run_fieldrepo_fbimport.ps1	DLT.T4e1.FieldrepoFbimport	5
+run_fieldrepo_fbimport.ps1	TWINNED	DLT.T4e1.FieldrepoFbimport	5 tests (the runner's 5 failure exits; the test exe's own checks are unchanged) DELETED 1.71 CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: build script and exe moved away, twin fails 5 of 5, runner fails at its first check)
 run_fieldrepo_seed.ps1	DLT.T4e1.FieldrepoSeed	5
 run_fieldrepo_schemafacts.ps1	DLT.T4e1.FieldrepoSchemafacts	5
 run_fieldrepo_backup.ps1	DLT.T4e1.FieldrepoBackup	5
