@@ -49,6 +49,7 @@ uses
   , DRagLint.V210.ManualMinMax
   , DRagLint.V210.LoopCounter
   , DRagLint.V210.RtlLoop
+  , DRagLint.V210.ExceptionFormat
   ;
 
 type
@@ -98,6 +99,7 @@ begin
     AddSimpler(RULE_MANUAL_MIN_MAX, CheckManualMinMax, 'An if that picks the smaller or larger number, or clamps one: Min, Max, EnsureRange');
     AddSimpler(RULE_HAND_KEPT_COUNTER, CheckLoopCounter, 'A counter raised by one on every pass of a for loop repeats the loop variable', False);
     AddSimpler(RULE_HAND_WRITTEN_RTL_LOOP, CheckRtlLoop, 'A loop that copies, clears, searches or repeats one element at a time where the RTL has one call');
+    AddSimpler(RULE_EXCEPTION_CREATE_FORMAT, CheckExceptionFormat, 'E.Create(Format(..)) is E.CreateFmt(..)');
   end;
   Result:= GRules;
 end;

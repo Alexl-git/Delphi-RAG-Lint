@@ -203,6 +203,7 @@
   "event-call-without-assigned": {"type": "reliability"},
   "except-handler-order": {"type": "reliability"},
   "exception-constructed-but-not-raised": {"type": "reliability"},
+  "exception-create-format": {"type": "maintainability"},
   "exception-escapes-thread": {"type": "reliability"},
   "exception-freed": {"type": "reliability"},
   "exception-text-in-response": {"type": "security", "owasp": ["A04:2021"]},
