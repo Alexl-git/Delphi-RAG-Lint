@@ -378,7 +378,9 @@ uses
   DLT.Area.V200ruleres in 'areas\v200ruleres\DLT.Area.V200ruleres.pas',
   DLT.Area.V200genowned in 'areas\v200genowned\DLT.Area.V200genowned.pas',
   DLT.Area.V171factspeed in 'areas\v171factspeed\DLT.Area.V171factspeed.pas',
-  DLT.Area.V200ownbugs in 'areas\v200ownbugs\DLT.Area.V200ownbugs.pas';
+  DLT.Area.V200ownbugs in 'areas\v200ownbugs\DLT.Area.V200ownbugs.pas',
+  DLT.Area.V171usessuffix in 'areas\v171usessuffix\DLT.Area.V171usessuffix.pas',
+  DLT.Area.V200sqlfix in 'areas\v200sqlfix\DLT.Area.V200sqlfix.pas';
 
 const
   EXIT_FAILED = 1;

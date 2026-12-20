@@ -384,26 +384,6 @@ begin
   if I > 1 then Result:= Copy(S, 1, I - 1);
 end;
 
-function FindTypeAnywhere(const AStores: TArray<ISymbolStore>; const AName: string; out AStore: ISymbolStore): TSymbol;
-{ First store (in order) whose flat name lookup finds AName; returns that store
-  in AStore so subsequent child/ancestor lookups use the right DB. Id=0 if none. }
-var
-  I  : Integer;
-  Sym: TSymbol;
-begin
-  FillChar(Result, SizeOf(Result), 0);
-  AStore:= nil;
-  for I:= 0 to High(AStores) do
-  begin
-    Sym:= AStores[I].FindSymbolByExactNameAnywhere(AName);
-    if Sym.Id > 0 then
-    begin
-      AStore:= AStores[I];
-      Exit(Sym);
-    end;
-  end;
-end;
-
 { The declaring unit of a qualified symbol name: 'Vcl.ExtCtrls.TTimer' ->
   'Vcl.ExtCtrls'. Empty when the name carries no unit prefix. }
 function UnitOfQName(const AQName: string): string;
@@ -582,8 +562,8 @@ const
 function FindTypeWithMembers(const AScope: TNameScope; const AName: string;
   out AStore: ISymbolStore; out AByNameOnly: Boolean;
   AArity: Integer = ANY_ARITY; ADepth: Integer = 0): TSymbol;
-{ Like FindTypeAnywhere, but does not settle for the FIRST symbol carrying the
-  name -- it prefers one that actually has members.
+{ Looks a type name up across the stores, but does not settle for the FIRST symbol
+  carrying the name -- it prefers one that actually has members.
 
   WHY THIS EXISTS. A type name is rarely unique across a large index. The case
   that exposed it: 'TEurekaExceptionInfo' matches THIRTEEN symbols in the

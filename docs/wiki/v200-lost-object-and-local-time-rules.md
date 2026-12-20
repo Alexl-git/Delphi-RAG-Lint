@@ -44,7 +44,14 @@ It reports only with proof that an object is there:
   `AfterConstruction`) leaves a new object in it, and no other method frees or clears it; or the method that creates it runs at
   construction and is called again from another method of the class.
 
+* through a `var` parameter: with the same proof that the object was made at construction, the field is passed to a routine the
+  index binds with certainty and whose body puts a new object in the parameter without freeing, testing or passing on the old one,
+  as in `Reader.Read(FNotes)`.
+
 The class must free the field somewhere; that is what makes it the owner.
+
+When several units declare a type of that name, the declarations in units the source uses count. A type no index knows (a vendor
+unit outside the index) counts as a class only when the object is created without arguments and the class frees it.
 
 Silent: the field is nil or was freed on every path before; it was freed on one path only (the rule cannot decide); an
 interface, a record, a `TInterfacedObject`, `TCollectionItem` or form; a component created with an owner; a thread that frees
@@ -117,9 +124,9 @@ Every hit was read, or 12 random ones of each project with more than that. True 
 
 | source | `field-object-overwritten` | `guarded-variable-reassigned` | `local-time-as-instant` |
 |---|---|---|---|
-| a client and a server application (they share units) | 116 (the same 116 in both), all true | 0 | 2, true |
+| a client and a server application (they share units) | 174 (the same 174 in both), all true: 58 setters, 58 copies, 58 reads through a `var` parameter | 0 | 2, true |
 | a data loader | 0 | 0 | 12, true |
 | an older inspection application | 0 | 0 | 40, true |
-| drag-lint and its tools | 0 | 0 | 4, true |
+| drag-lint and its tools | 0 | 0 | 4, true (three are fixed) |
 | a file copy tool | 0 | 0 | 1, the code already handles a clock that moves back |
 | five open-source libraries and the RTL data units | 4, true | 0 | not run |

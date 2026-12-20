@@ -36,7 +36,7 @@
     "version": "1.42.0-alpha"
   },
   "features/auto-uses-on-save.md": {
-    "hash": "a296ae0204255cf82f1b2e909ddba8a7607c7d793dc0bee0cb754baab4b4b39a",
+    "hash": "5b2ea4672b9318c1906cb67cb886017a8a16d27d6490b10d2a870315be078d15",
     "version": "1.70.0-alpha"
   },
   "features/autofix-wave.md": {
@@ -420,7 +420,7 @@
     "version": "1.64.0-alpha"
   },
   "features/explorer.md": {
-    "hash": "62fd7f3b0b1c5e99836c5c5195f029f43bd52fd91a1fd58446a6581271b0f14c",
+    "hash": "e23230a731a5f6551857d02247a232243056ccf8c994fa3daaefdbce8e3649eb",
     "version": "1.70.0-alpha"
   },
   "features/export-enums-delphi-const.md": {
@@ -464,7 +464,7 @@
     "version": "1.66.0-alpha"
   },
   "features/field-repository.md": {
-    "hash": "6a172f73b111b3bd48fedaf2d71c5d6db895a7b7f0c919e3189087a12c73d622",
+    "hash": "28ce3aa1d88846b20087ae25a9cf4f769e050b817105a0abccc5968d1c93835c",
     "version": "1.70.0-alpha"
   },
   "features/fieldrepo-describe.md": {
@@ -1012,7 +1012,7 @@
     "version": "1.70.0-alpha"
   },
   "features/repo-verify-preserve.md": {
-    "hash": "ae64d45415e583c5d4acf8b899f04baa82c44ae973b0362ecc5a2b2385091eb7",
+    "hash": "60a434e39922e9a767b40ffe86bb6ea3b8c5e984a1ba4c2124a88c985da82437",
     "version": "1.70.0-alpha"
   },
   "features/repo-write-dfm.md": {
@@ -1519,8 +1519,16 @@
     "hash": "f8fa2ed52a880bd29a5367031ec12a20dc02aae6fc2f9028b87e201cb77a975b",
     "version": "1.70.0-alpha"
   },
+  "features/v200-access-rules.md": {
+    "hash": "6ddf89619316704e14c053c783790a71217cf0315c9f5df20331e19e3d3b0964",
+    "version": "1.70.0-alpha"
+  },
   "features/v200-credential-rules.md": {
-    "hash": "276edbc11b78c0cc636945b5958632e3e39680b4735aa421624624d217d01d89",
+    "hash": "acab4c24cf8ee6b36bfa841d64f888294b986cec9dce22c09cc67481182b7488",
+    "version": "1.70.0-alpha"
+  },
+  "features/v200-lost-object-local-time-rules.md": {
+    "hash": "d50db54c2da5c11e309880081b6598684b23dd2e9cd97130553ea868a67560c1",
     "version": "1.70.0-alpha"
   },
   "features/verify-before-write.md": {
@@ -1532,15 +1540,15 @@
     "version": "1.70.0-alpha"
   },
   "features/vscode-extension.md": {
-    "hash": "c76ccaad7278edfe94228888a29558a9e38af784b91e443d15df0dfbb0a33a6c",
+    "hash": "a2d740e467370f8987885e182e6ed4a038dbc40a5f084ef3354f9c7d81ce7e7c",
     "version": "1.70.0-alpha"
   },
   "features/warm-rule-cache.md": {
-    "hash": "a121233ba18951de4cf9e75971a870f32020884851b61bcc592b708bf286de89",
+    "hash": "c62c0853831d4ac60aeddd0c2092543519c7b67f391627844c1607385579af11",
     "version": "1.70.0-alpha"
   },
   "features/weak-tls-version.md": {
-    "hash": "2511570d97321179b513747101a9a85e76f419e4770096f3b4a677752a9beb6b",
+    "hash": "8916930f901f0b38a2c1ec2267778f534e2d9db4c9d57f43ea360599d929f5eb",
     "version": "1.70.0-alpha"
   },
   "features/wiki-blocks-authoring.md": {

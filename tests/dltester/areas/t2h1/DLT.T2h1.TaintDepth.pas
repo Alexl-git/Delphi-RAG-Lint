@@ -103,7 +103,8 @@ begin
     var Arr: TJSONValue:= (if Cat.J is TJSONObject then TJSONObject(Cat.J).GetValue('rules') else Cat.J);
     if Arr is TJSONArray then
       for var V: TJSONValue in TJSONArray(Arr) do
-        if C4Str(V, 'id').StartsWith('taint-') then
+        // credential-exposure walks the same taint stage under its own name (2.0)
+        if C4Str(V, 'id').StartsWith('taint-') or (C4Str(V, 'id') = 'credential-exposure') then
           Ids:= Ids + (if Ids = '' then '' else ',') + C4Str(V, 'id');
     FRec.Add('cat_control', Ids.Contains('taint-sql-injection') and Ids.Contains('taint-command-injection') and Ids.Contains('taint-path-traversal'),
       'the catalogue lists only: ' + Ids);

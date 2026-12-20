@@ -10,7 +10,7 @@ Most releases before 2.0 carry an `-alpha` suffix.
 
 ### Faster
 - Type-name lookups while indexing with a library: 315 s -> 80 s on the Win64 library copy; the resolve stage 807 s -> 572 s, the whole run 996 s -> 745 s. Rows are identical (0 differences in refs, call_edges, ref_types, ref_receivers, symbols); peak memory 5135 -> 5147 MB.
-- Symbol Search scans a table of distinct names (`symbol_names`, kept by triggers; +0.55 % on a library) instead of `symbols`: slowest query on the library 207 -> 141 ms, p90 126 -> 30 ms, 90 of 90 cases return the same rows. An index written before 2.0 is filled once on its first open.
+- Symbol Search scans a table of distinct names (`symbol_names`, updated in sets with each file; +0.55 % on a library) instead of `symbols`: slowest query on the library 207 -> 141 ms, p90 126 -> 30 ms, 90 of 90 cases return the same rows. An index written before 2.0 is filled once on its first open.
 - `graph --json` finishes on large indexes: this repository's own index more than 240 s (stopped) -> 6 to 10 s; smaller graphs 120 s -> 0.4 to 1.4 s and 7.5 s -> 0.1 s. Output is byte-identical where the old build finishes. An `_` in a dotted name is now literal.
 
 ### More correct answers (re-parse / resolution)

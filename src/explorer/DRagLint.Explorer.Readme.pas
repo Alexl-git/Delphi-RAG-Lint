@@ -27,7 +27,7 @@ procedure FindReadme(var pModel: TExplorerModel);
 /// <summary>The title and the first paragraph of a README.</summary>
 /// <param name="pText">The markdown or plain text.</param>
 /// <returns>Plain text. Badges, images, quoted notices, code, lists, tables and comments are no paragraph.</returns>
-function ParseReadme(const pText: string): TReadmeText;
+function ParseReadme(const pText: string): TReadmeText;  // dl:ok unused-public-symbol@18e2 -- REVIEWED 2026-12-20 v200 SELFLINT: public so the DLTester test DLT.Explframe.Start can call it; the index covers drag-lint.dproj only, not the test project
 
 implementation
 
@@ -173,7 +173,7 @@ begin
       pModel.Facts.ReadmeText:= Found.Text;
       Exit;
     end;
-    Above:= Above + UP;
+    Above:= Above + UP;  // dl:ok concat-in-loop@f85f -- REVIEWED 2026-12-20 v200 SELFLINT: one ..\ per folder level walked up, a handful at most
   end;
 end;
 
