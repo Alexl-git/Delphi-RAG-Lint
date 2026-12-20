@@ -206,9 +206,10 @@ function ProveRename(const pStore: ISymbolStore; const pLibraries: TArray<ISymbo
 /// <param name="pStore">The index, or nil: without one an occurrence under a `with` refuses.</param>
 /// <param name="pFile">The source file.</param>
 /// <param name="pLine">1-based line of the declaration identifier.</param>
-/// <param name="pCol">1-based column of the declaration identifier: its UTF-8 byte column or its character column.</param>
+/// <param name="pCol">1-based column of the declaration identifier.</param>
 /// <param name="pNewName">The new name.</param>
-/// <returns>The proof; Found = False when no local is declared there. When pCol read as bytes and read as characters
+/// <param name="pColumn">How pCol is counted.</param>
+/// <returns>The proof; Found = False when no local is declared there. With rcEither, when pCol read as bytes and read as characters
 /// names two different locals, Found = True, no edit and one CRefuseColumnAmbiguous refusal.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -225,7 +226,7 @@ function ProveRename(const pStore: ISymbolStore; const pLibraries: TArray<ISymbo
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ProveLocalRename(const pStore: ISymbolStore; const pFile: string; pLine, pCol: Integer;
-  const pNewName: string): TRenameProof;
+  const pNewName: string; pColumn: TRenameColumn): TRenameProof;
 
 /// <summary>One refusal as a line: `file:line:col: refused [kind]: why`.</summary>
 /// <param name="pRefusal">The refusal.</param>
@@ -2587,13 +2588,13 @@ begin
 end;
 
 function ProveLocalRename(const pStore: ISymbolStore; const pFile: string; pLine, pCol: Integer;
-  const pNewName: string): TRenameProof;
+  const pNewName: string; pColumn: TRenameColumn): TRenameProof;
 var
   WithSites, NewSites: TArray<TRenameEdit>;
   ColumnNote: string;
 begin
   Result:= Default(TRenameProof);
-  var Base:= TRenameRefactoring.BuildLocalScan(pFile, pLine, pCol, pNewName, WithSites, NewSites, ColumnNote);
+  var Base:= TRenameRefactoring.BuildLocalScan(pFile, pLine, pCol, pNewName, pColumn, WithSites, NewSites, ColumnNote);
   if ColumnNote <> '' then
   begin
     { found, and refused: the place is known, which local is meant is not }

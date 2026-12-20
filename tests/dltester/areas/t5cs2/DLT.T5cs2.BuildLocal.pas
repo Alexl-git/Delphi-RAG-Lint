@@ -82,7 +82,7 @@ begin
   P:= TPath.Combine(GTmp, 'bl_fixture.pas');
   TFile.WriteAllText(P, ASrc, TEncoding.ANSI);
   TAstParseCache.Clear;
-  Result:= TRenameRefactoring.BuildLocal(P, ALine, ACol, ANew);
+  Result:= TRenameRefactoring.BuildLocal(P, ALine, ACol, ANew, rcEither);
   TAstParseCache.Clear;
   System.SysUtils.DeleteFile(P);
 end;
