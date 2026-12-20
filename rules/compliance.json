@@ -384,6 +384,7 @@
   "oncalcfields-sets-datafield": {},
   "onchange-assigns-own-control": {},
   "opaque-to-analysis": {},
+  "operand-applied-twice": {"cwe": ["CWE-682"], "weak": ["CWE-682"]},
   "ota-notifier-not-removed": {"cwe": ["CWE-772"], "weak": ["CWE-772"]},
   "out-param-not-set": {"cwe": ["CWE-457"], "weak": ["CWE-457"]},
   "outputdebugstring": {"cwe": ["CWE-489"]},

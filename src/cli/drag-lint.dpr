@@ -256,6 +256,7 @@ uses
   DRagLint.V169.ConstStr in '..\lint\v169\DRagLint.V169.ConstStr.pas',
   DRagLint.V210.BugShape.Support in '..\lint\v210\DRagLint.V210.BugShape.Support.pas',
   DRagLint.V210.PCharCompare in '..\lint\v210\DRagLint.V210.PCharCompare.pas',
+  DRagLint.V210.OperandTwice in '..\lint\v210\DRagLint.V210.OperandTwice.pas',
   DRagLint.V210.BugShapes in '..\lint\v210\DRagLint.V210.BugShapes.pas',
   DRagLint.V168.SCA in '..\lint\v168\DRagLint.V168.SCA.pas',
   DRagLint.Fix.V168.SCA in '..\lint\fixers\DRagLint.Fix.V168.SCA.pas',

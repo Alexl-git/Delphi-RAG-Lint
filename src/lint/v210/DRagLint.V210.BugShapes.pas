@@ -37,6 +37,7 @@ uses
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V210.BugShape.Support
   , DRagLint.V210.PCharCompare
+  , DRagLint.V210.OperandTwice
   ;
 
 type
@@ -66,6 +67,7 @@ end;
 procedure BuildRules;
 begin
   Add(RULE_PCHAR_ADDRESS_COMPARE, CheckPCharCompare, 'PChar(A) = PChar(B) compares addresses, not texts');
+  Add(RULE_OPERAND_APPLIED_TWICE, CheckOperandTwice, 'The updated variable is added to itself again: Total:= Total + X + Total');
 end;
 
 class procedure TV210BugShapeRules.Catalog(const ADecls: TList<TV151RuleDecl>);

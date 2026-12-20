@@ -384,6 +384,7 @@
   "oncalcfields-sets-datafield": {"type": "reliability"},
   "onchange-assigns-own-control": {"type": "reliability"},
   "opaque-to-analysis": {"type": "maintainability"},
+  "operand-applied-twice": {"type": "reliability"},
   "ota-notifier-not-removed": {"type": "reliability"},
   "out-param-not-set": {"type": "reliability"},
   "outputdebugstring": {"type": "reliability"},

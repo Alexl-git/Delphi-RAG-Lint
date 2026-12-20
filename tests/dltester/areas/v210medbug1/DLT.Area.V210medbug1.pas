@@ -8,6 +8,7 @@ implementation
 
 uses
   DLT.V210medbug1.PCharCompare,
+  DLT.V210medbug1.OperandTwice,
   DLT.V210medbug1.Common;
 
 end.
