@@ -103,6 +103,8 @@ begin
     Check('D3 an or-operand that may be skipped fires', DtoTxt, Dto, CDtor, '// D3', 1);
     Check('D4 control: the branch behind it still fires', DtoTxt, Dto, CDtor, '// D4', 1);
     Check('D6 control: another field in the branch still fires', DtoTxt, Dto, CDtor, '// D6', 1);
+    Check('D7 control: behind a bracketed or the branch still fires', DtoTxt, Dto, CDtor, '// D7', 1);
+    Check('D8 the first operand of an and decides: the branch is silent', DtoTxt, Dto, CDtor, '// D8', 0);
     Check('E1 an explained empty handler still fires', DtoTxt, Dto, CEmpty, '// E1', 1);
     Check('E2 a dl:ok marker silences it', DtoTxt, Dto, CEmpty, '// dl:ok', 0);
   finally
@@ -141,6 +143,8 @@ initialization
     'D3 an or-operand that may be skipped fires',
     'D4 control: the branch behind it still fires',
     'D6 control: another field in the branch still fires',
+    'D7 control: behind a bracketed or the branch still fires',
+    'D8 the first operand of an and decides: the branch is silent',
     'E1 an explained empty handler still fires',
     'E2 a dl:ok marker silences it']);
   TDUnitX.RegisterTestFixture(TDLTV171fpsweepbRowsTest);
