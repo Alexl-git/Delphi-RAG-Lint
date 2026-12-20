@@ -210,3 +210,6 @@ decompress-without-limit	tests\dltester\areas\v200rulesec2\DLT.V200RuleSec2.Rule
 world-access-dacl	tests\dltester\areas\v200rulesec2\DLT.V200RuleSec2.Rules.pas
 named-pipe-default-security	tests\dltester\areas\v200rulesec2\DLT.V200RuleSec2.Rules.pas
 privileged-action-without-check	tests\dltester\areas\v200rulesec2\DLT.V200RuleSec2.Rules.pas
+field-object-overwritten	tests\dltester\areas\v200ruleres\DLT.V200ruleres.Rules.pas
+guarded-variable-reassigned	tests\dltester\areas\v200ruleres\DLT.V200ruleres.Rules.pas
+local-time-as-instant	tests\dltester\areas\v200ruleres\DLT.V200ruleres.Rules.pas

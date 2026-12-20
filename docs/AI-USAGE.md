@@ -1310,6 +1310,9 @@ have a `cli` surface). Do not edit it by hand; edit the entry and regenerate.
 | `lint` | [Crypto and web Sonar rules: weak hash, seeded RNG, short keys, IV, routes](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v170-sonar-crypto) | Five Sonar parity rules: weak-hash (OFF), seeded-csprng, crypto-key-too-short, predictable-cipher-iv, web-route-any-method |  |
 | `lint` | [Credentials in URLs, logs and errors; SQL macro text](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v200-credential-rules) | credential-in-url-or-header, credential-exposure (logs, exception text, files) and FireDAC macro sinks for taint-sql-injection |  |
 | `lint` | [Data-sized allocations, open kernel objects, unchecked privileged actions](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v200-access-rules) | Five security rules: alloc-size-from-data, world-access-dacl, named-pipe-default-security, and (OFF) decompress-without-limit, privileged-action-without-check |  |
+| `lint` | [Lost object and local time rules](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v200-lost-object-and-local-time-rules) | field-object-overwritten, guarded-variable-reassigned, local-time-as-instant: an object lost by overwriting its variable; the local clock used as an instant |  |
+| `lint` | [Lost object and local time rules](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v200-lost-object-and-local-time-rules) | field-object-overwritten, guarded-variable-reassigned, local-time-as-instant: an object lost by overwriting its variable; the local clock used as an instant |  |
+| `lint` | [Lost object and local time rules](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v200-lost-object-and-local-time-rules) | field-object-overwritten, guarded-variable-reassigned, local-time-as-instant: an object lost by overwriting its variable; the local clock used as an instant |  |
 | `lint` | [--verify-edits: compile check before a rename or fix is written](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/verify-before-write) | rename --apply and lint --fix --apply show the new texts to DelphiLSP first; a new compile error means nothing is written |  |
 | `lint` | [Lint rule: weak TLS version (weak-tls-version)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/sonar-security-rules) | Security rule, ON: a weak protocol constant (SSL 2 / SSL 3 / TLS 1.0 / TLS 1.1) used as a TLS version |  |
 | `lsp` | [Exception facts in the editor](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/editor-exception-facts) | Hover, code lens and an MCP tool show which exception types a routine raises and handles |  |
@@ -1650,6 +1653,13 @@ Switch an autofix off by adding its rule id, e.g. in `drag-lint-lint.json`:
 { "autofix_off": ["method-pascalcase", "param-name-prefix"] }
 ```
 See the **v0.96 / v0.97** CHANGELOG entries for the full behaviour notes.
+
+Name the time functions a project uses on purpose with `accepted_time_source` (a string or an array of strings, read by
+`local-time-as-instant`): with `Now` in it stored and sent local times are accepted, any other name is what the message
+recommends:
+```json
+{ "enabled": ["local-time-as-instant"], "accepted_time_source": ["Now"] }
+```
 
 ### A naming fix in a unit several projects compile (1.29.0)
 
