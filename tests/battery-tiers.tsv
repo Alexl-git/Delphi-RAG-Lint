@@ -343,7 +343,6 @@ tests/autotest/run_v163_X6_readers.ps1	release	default: fast (19.4 s)	19.4
 tests/autotest/run_v163_X71_usages_modes.ps1	release	default: fast (4.1 s)	4.1
 tests/autotest/run_v164_enumgen.ps1	release	default: fast (4.0 s)	4.0
 tests/autotest/run_v164_FDGPEVENTS.ps1	release	default: fast (1.6 s)	1.6
-tests/autotest/run_v164_R0_repofacts.ps1	release	default: fast (9.6 s)	9.6
 tests/autotest/run_v164_R1_repodfm.ps1	weekly	rule lintall: lint-all with extra rules, 22.3 s >= 15 s	22.3
 tests/autotest/run_v164_R2_repolookup.ps1	release	default: fast (9.2 s)	9.2
 tests/autotest/run_v165_R3a_repoext.ps1	release	default: fast (7.9 s)	7.9

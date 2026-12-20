@@ -1,0 +1,35 @@
+# autotest__run_v164_R0_repofacts	static+runtime labels; seed log: seed\tests__autotest__run_v164_R0_repofacts.ps1.log
+F1 facts read	runtime	1	
+F2 field row with label, NOT NULL, char length, kind	runtime	1	
+F3 VISIBLE=0 and ENUMTYPE	runtime	1	
+F4 lookup row keeps LOOKUP_DATASET	runtime	1	
+F5 FieldsOf is case-insensitive	runtime	1	
+F6 DL_DATASETS_INFO by UPDATE_TABLE_NAME	runtime	1	
+F7 DL_ENUMVALUES of the type	runtime	1	
+F8 LookupFieldsOf (lower-case ask)	runtime	1	
+F9 GridColumnsOf the form: 3 rows, each found again by FindGridColumn	runtime	1	
+F10 recorded caption and width	runtime	1	
+F11 KnowsTable case-insensitive	runtime	1	
+F12 KnowsTable of an unknown table	runtime	1	
+F13 DL_EXCEPTIONS silences its finding	runtime	1	
+F14 control: another rule is kept	runtime	1	
+F15 a missing repository gives nil	runtime	1	
+F16 a repository without DL_FIELDS_INFO rows gives nil	runtime	1	
+K0 fixture indexed	runtime	1	
+K1 located through the project config	runtime	1	
+K2 cached: the same instance on the next call	runtime	1	
+K3 the form: root object name, unit, RepoFormOf = the cached form	runtime	1	
+K4 field of a dataset whose lookup field matches a lookup row (and the DFM table agrees)	runtime	1	
+K5 field of a SQL-only dataset keyed by the grid rows of its view	runtime	1	
+K6 field of a SQL-only dataset keyed by its lookup rows	runtime	1	
+K7 field of a dataset nothing names: unresolved	runtime	1	
+K8 recorded column: its row table and recorded field	runtime	1	
+K9 column the repository never read: the table of its view dataset	runtime	1	
+K10 recorded column without TABLE_NAME: the table of its view dataset	runtime	1	
+K11 recorded column on a conflicting dataset keeps its row table	runtime	1	
+K12 column bound to another module: unresolved	runtime	1	
+K13 DFM table and grid rows disagree: conflict, silent	runtime	1	
+K14 lookup dataset with no own facts: none	runtime	1	
+K15 dataset key for DL_EXCEPTIONS	runtime	1	
+P1 without the DFM table the conflict resolves to the grid rows	runtime	1	
+P2 no repository configured: silent (nil)	runtime	1	
