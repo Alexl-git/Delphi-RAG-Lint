@@ -1,0 +1,41 @@
+unit uRootDelete;
+
+interface
+
+uses
+  System.SysUtils, System.IOUtils;
+
+procedure Clean(const AName: string);
+
+implementation
+
+function GetHomePath: string;
+begin
+  Result := 'C:\Mine\' + IntToStr(1);
+end;
+
+procedure Clean(const AName: string);
+var
+  Dir, Sub: string;
+begin
+  TDirectory.Delete(TPath.GetTempPath, True); // FIRE temp folder
+  TDirectory.Delete(IncludeTrailingPathDelimiter(TPath.GetDocumentsPath), True); // FIRE documents folder in a wrapper
+  TDirectory.Delete('C:\', True); // FIRE drive root
+  TDirectory.Delete('c:\Windows\System32', True); // FIRE Windows folder
+  TDirectory.Delete(ExtractFilePath(ParamStr(0)), True); // FIRE folder of the program
+  TDirectory.Delete(GetEnvironmentVariable('TEMP'), True); // FIRE environment variable
+  Dir := TPath.GetTempPath;
+  TDirectory.Delete(Dir, True); // FIRE local assigned once
+  TDirectory.Delete(TPath.GetTempPath, False); // QUIET not recursive
+  TDirectory.Delete(TPath.GetTempPath); // QUIET one argument, not recursive
+  TDirectory.Delete(TPath.Combine(TPath.GetTempPath, 'app'), True); // QUIET a subfolder
+  TDirectory.Delete(TPath.GetTempPath + AName, True); // QUIET a subfolder by name
+  TDirectory.Delete('C:\Temp\mine', True); // QUIET literal subfolder
+  TDirectory.Delete(AName, True); // QUIET parameter
+  TDirectory.Delete(GetHomePath, True); // QUIET project routine of the same name
+  Sub := TPath.GetTempPath;
+  Sub := Sub + 'x';
+  TDirectory.Delete(Sub, True); // QUIET assigned twice
+end;
+
+end.

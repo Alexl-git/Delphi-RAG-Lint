@@ -228,3 +228,10 @@ lock-release-kind-mismatch	tests\dltester\areas\v210rulelock\DLT.V210rulelock.Ru
 db-transport-not-secured	tests\dltester\areas\v210medsec\DLT.V210medsec.Patterns.pas
 ssh-host-key-not-checked	tests\dltester\areas\v210medsec\DLT.V210medsec.Patterns.pas
 taint-mail-header	tests\dltester\areas\v210medsec\DLT.V210medsec.Flows.pas
+recursive-delete-of-root-folder	tests\dltester\areas\v210medbug2\DLT.V210medbug2.Rules.pas
+regex-created-in-loop	tests\dltester\areas\v210medbug2\DLT.V210medbug2.Rules.pas
+not-implemented-stub	tests\dltester\areas\v210medbug2\DLT.V210medbug2.Rules.pas
+getlasterror-after-other-call	tests\dltester\areas\v210medbug2\DLT.V210medbug2.Rules.pas
+hresult-tested-wrongly	tests\dltester\areas\v210medbug2\DLT.V210medbug2.Rules.pas
+evaluation-order-dependence	tests\dltester\areas\v210medbug2\DLT.V210medbug2.Rules.pas
+new-object-read-and-dropped	tests\dltester\areas\v210medbug2\DLT.V210medbug2.Rules.pas

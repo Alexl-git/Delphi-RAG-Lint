@@ -1,0 +1,55 @@
+{
+  "id": "lint-rules-210-call-order",
+  "title": "Lint rules for error codes, call order and lost objects",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.70.0-alpha",
+  "summary": "Late GetLastError, wrong HRESULT tests, evaluation order, getters that build new objects, and three more",
+  "intro": "Read this when a 2.1 lint run reports one of these seven rule ids: what each one proves, an example, how to repair it, and what it leaves alone.",
+  "wikiPage": "lint-rules-210",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --db <db> --rule getlasterror-after-other-call"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --db <db> --rule hresult-tested-wrongly"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --db <db> --rule evaluation-order-dependence"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --db <db> --rule new-object-read-and-dropped"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule recursive-delete-of-root-folder"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule regex-created-in-loop"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule not-implemented-stub"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-20",
+    "by": "ENGINE",
+    "build": "1.70.0-alpha",
+    "surfaceHash": "dfae410f2751ede05805456efe75e4136b3beb3c8e126e394ffb1082eeec150a"
+  }
+}

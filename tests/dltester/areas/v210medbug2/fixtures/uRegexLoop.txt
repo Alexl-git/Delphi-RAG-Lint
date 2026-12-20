@@ -1,0 +1,43 @@
+unit uRegexLoop;
+
+interface
+
+uses
+  System.SysUtils, System.Classes, System.RegularExpressions;
+
+procedure Run(AList: TStrings; const APattern: string);
+
+implementation
+
+const
+  PAT = '^\d+$';
+
+procedure Run(AList: TStrings; const APattern: string);
+var
+  I, N: Integer;
+  S, Pat2: string;
+  R: TRegEx;
+  P: TProc;
+begin
+  if TRegEx.IsMatch(S, '^a') then Exit; // QUIET outside a loop
+  for I := 0 to AList.Count - 1 do
+  begin
+    if TRegEx.IsMatch(AList[I], '^a') then Inc(N); // FIRE literal pattern
+    if TRegEx.IsMatch(AList[I], PAT) then Inc(N); // FIRE constant pattern
+    if TRegEx.IsMatch(AList[I], '^' + APattern) then Inc(N); // FIRE parameter in the pattern
+    if TRegEx.IsMatch(AList[I], AList[I]) then Inc(N); // QUIET pattern changes
+    if TRegEx.IsMatch(AList[I], IntToStr(I)) then Inc(N); // QUIET pattern is a call
+    Pat2 := AList[I];
+    if TRegEx.IsMatch(S, Pat2) then Inc(N); // QUIET pattern assigned in the loop
+    P := procedure begin R := TRegEx.Create('^b'); end; // QUIET anonymous method
+  end;
+  for S in TRegEx.Split(Pat2, ',') do Inc(N); // QUIET the collection is evaluated once
+  while TRegEx.IsMatch(S, 'x$') do // FIRE loop condition
+    Delete(S, Length(S), 1);
+  repeat
+    R := TRegEx.Create('^c', [roIgnoreCase]); // FIRE constructor
+    Inc(N);
+  until R.IsMatch(S); // QUIET instance method
+end;
+
+end.

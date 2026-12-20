@@ -278,6 +278,13 @@ uses
   , DRagLint.V200.RuleSec2
   , DRagLint.V171.RuleRes
   , DRagLint.V210.Modern
+  , DRagLint.V210.RootDelete
+  , DRagLint.V210.RegexInLoop
+  , DRagLint.V210.NotImplemented
+  , DRagLint.V210.LastError
+  , DRagLint.V210.HResult
+  , DRagLint.V210.EvalOrder
+  , DRagLint.V210.DroppedFresh
   ;
 
 type
@@ -350,6 +357,7 @@ begin
 end;
 
 { Project-wide entry point of a lane that checks single files only. }
+{ Project entry point of a lane that checks single files only (2.1 rules). }
 function NoProjectCheck(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
 begin
   Result:= nil;
@@ -462,7 +470,15 @@ begin
     // v171 lane RULERES: field-object-overwritten, guarded-variable-reassigned, local-time-as-instant (all need --db).
     Lane('RULERES',  TV171RuleResRules.Catalog, TV171RuleResRules.CheckFile, NoFileCheck, NoBytesCheck, TV171RuleResRules.CheckProject),
     // v210 (2.1) simplifications (OFF) and platform calls: one unit per rule behind one provider.
-    Lane('MODERN', TV210ModernRules.Catalog, TV210ModernRules.CheckFile, NoFileCheck, NoBytesCheck, TV210ModernRules.CheckProject)];
+    Lane('MODERN', TV210ModernRules.Catalog, TV210ModernRules.CheckFile, NoFileCheck, NoBytesCheck, TV210ModernRules.CheckProject),
+    // 2.1: one rule per lane, each in DRagLint.V210.*; per-file checks only.
+    Lane('ROOTDEL', TV210RootDelete.Catalog, TV210RootDelete.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
+    Lane('REGEXLOOP', TV210RegexInLoop.Catalog, TV210RegexInLoop.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
+    Lane('NOTIMPL', TV210NotImplemented.Catalog, TV210NotImplemented.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
+    Lane('LASTERR', TV210LastError.Catalog, TV210LastError.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
+    Lane('HRESULT', TV210HResult.Catalog, TV210HResult.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
+    Lane('EVALORDER', TV210EvalOrder.Catalog, TV210EvalOrder.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
+    Lane('FRESHDROP', TV210DroppedFresh.Catalog, TV210DroppedFresh.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck)];
 end;
 
 procedure BuildDecls;

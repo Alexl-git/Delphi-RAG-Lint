@@ -486,6 +486,14 @@
         <DCCReference Include="..\lint\v171\DRagLint.V171.HeldFlow.pas"/>
         <DCCReference Include="..\lint\v171\DRagLint.V171.LocalTime.pas"/>
         <DCCReference Include="..\lint\v171\DRagLint.V171.RuleRes.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.Ast.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.RootDelete.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.RegexInLoop.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.NotImplemented.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.LastError.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.HResult.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.EvalOrder.pas"/>
+        <DCCReference Include="..\lint\v210\DRagLint.V210.DroppedFresh.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext2.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.ContainerMap.pas"/>
