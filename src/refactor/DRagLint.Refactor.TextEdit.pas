@@ -321,7 +321,7 @@ type
     /// Edits are grouped by FilePath CASE-INSENSITIVELY (Ruling 13): one file
     /// spelled two ways is one group -- read once, its .bak written once from
     /// the original bytes, written once under the first spelling seen.
-    /// Pinned by run_rename_owners_harness.ps1 P3-P5.
+    /// Pinned by DLTester DLT.T3s4.RenameOwnersHarness P3-P5.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ApplyDocEditsGuarded (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.Refactor.TextEdit.TTextEditApplier.Apply/2 (DRagLint.Refactor.TextEdit.pas)</para>
     /// <para>Calls: DRagLint.Refactor.TextEdit.FailWriteForTests, DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyGroup, DRagLint.Refactor.TextEdit.TTextFileFormat.Decode, DRagLint.Refactor.TextEdit.TTextFileFormat.Encode, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/1, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0</para>
@@ -369,7 +369,7 @@ type
     /// any file is written -- Apply works file by file and cannot undo a file
     /// it already wrote. Stale-anchor edits are not considered: they are
     /// skipped one by one by design. Files are grouped case-insensitively,
-    /// as Apply groups them (Ruling 13; run_rename_owners_harness.ps1 P6). Pure.
+    /// as Apply groups them (Ruling 13; DLTester DLT.T3s4.RenameOwnersHarness P6). Pure.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ConvertApply.RefuseUnapplicablePlan (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.CycleFix.StageShadow (DRagLint.CLI.CycleFix.pas)</para>
     /// <para>Calls: DRagLint.Refactor.TextEdit.DeletesOverlap, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TObjectDictionary.Create/2, System.SysUtils.Format/2</para>
@@ -1117,7 +1117,7 @@ end;
 // 152b DOC/DF: the first non-empty text at or below line AIdx (0-based) once
 // leading `[...]` attribute groups are dropped (quote- and nesting-aware), over at
 // most MAX_ATTR_LINES lines; '' when a group does not close on its line. Same rule
-// as Doc.Drift / Doc.Facts ReadDeclLine. Pinned by run_doc_attr_decl_apply_152b.ps1.
+// as Doc.Drift / Doc.Facts ReadDeclLine. Pinned by DLTester DLT.D2b2.DocAttrDeclApply152b.
 
 // The 1-based index of the `]` that closes the `[` at S[1] (quote- and
 // nesting-aware), or 0 when the group does not close in S.
@@ -1234,7 +1234,7 @@ end;
   DRAGLINT_TEST_FAIL_WRITE_AT=N, the N-th file write of one Apply call raises
   EInOutError before a byte of it is written -- the only way a test can make a
   write fail AFTER convert-apply's writability pre-check, which is what its
-  rollback exists for (run_convert_apply_atomic.ps1). }
+  rollback exists for (DLTester DLT.T2c3.Atomic). }
 procedure FailWriteForTests(AWriteNo: Integer; const APath: string);
 const
   TEST_FAIL_WRITE_AT = 'DRAGLINT_TEST_FAIL_WRITE_AT';

@@ -477,7 +477,7 @@ is absent from stdout AND still present on stderr.
 
 ### B8 `[x]` #9b -- report encoding cosmetics -- DONE 2026-08-07
 
-**SHIPPED.** `tests/autotest/run_report_encoding.ps1` (5 checks, RED first with 6 non-ASCII
+**SHIPPED.** `DLTester DLT.T4ds4.ReportEncoding` (5 checks, RED first with 6 non-ASCII
 bytes in the report: 3 BOM + 3 em dash).
 
 Two independent causes, both fixed:

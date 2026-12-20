@@ -5,7 +5,7 @@ unit uParamChain;
   member read, like the same chain rooted at a field, so a catalogued source read through a
   handler parameter is visible to the taint rules. A chain rooted at a LOCAL is unchanged.
   The stub types stand in for WebBroker / Indy, so the fixture indexes without a library DB.
-  run_v167_EXT_PARAMCHAIN.ps1 finds every asserted line by its marker text, not its number. }
+  DLTester DLT.T4bs6.ExtParamchain finds every asserted line by its marker text, not its number. }
 
 interface
 

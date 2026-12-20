@@ -246,7 +246,7 @@ Each has a TDD fixture under `tests/lint/` verified by `tests/lint/run_lint_test
 | `used-before-assignment` | error/warning/hint | unmanaged local read before assignment (error = on every path; warning = on some path; hint = only when a `case` without `else` matches none of its arms). Delphi starts a managed local itself, so strings, interfaces, variants and dynamic arrays (`array of T`, `TArray<T>`, a named one, `TBytes`: nil, the empty array) are never reported |
 | `function-result-not-set` | warning/info | function `Result` not assigned (warning = never; info = not on every path) |
 | `out-param-not-set` | warning/info | `out` parameter not assigned on every path |
-| `overwrite-before-read` | info | local assigned then overwritten/discarded before any read (dead store) |
+| `overwrite-before-read` | warning | local assigned, then overwritten on every path before any read, or never read afterwards (dead store); silent when only some paths overwrite it |
 | `write-only-local` | info | local assigned at least once but never read |
 | `loop-var-after-loop` | warning | a `for` loop control variable is read after the loop (value undefined) |
 | `object-leak` | info | a local object created via a constructor is neither freed nor transferred on some path |
@@ -344,6 +344,8 @@ is newer than the engine's `tree-sitter-delphi13.dll`.
   - `--enable id1,id2` and `--disable id1,id2` compose with the config.
   - `--profile <name>` merges a named profile's `disabled`/`enabled` over the top level.
   - A `.scm` rule whose sidecar `.json` has `"enabled": false` ships off-by-default; list its id under `enabled` (or `--enable`) to turn it on.
+  - `authorization` names the check routines, the privileged actions and optionally the handlers of the project for the rule
+    `privileged-action-without-check`: `{ "checks": [..], "actions": [..], "handlers": [..] }`; without it the rule reports nothing.
   - **From the IDE:** right-click a project node in the Project Manager and choose
     **"drag-lint: Project Rules..."** to open the drag-lint dock's Lint Options tab,
     scoped to that project's `drag-lint-lint.json` -- an alternative to hand-editing
@@ -421,11 +423,11 @@ entirely by id, use the top-level `disabled` list:
 
 | Rule id | Severity | Description |
 |---------|----------|-------------|
-| `type-name-prefix` | info | Class/interface/pointer/exception type names must carry the configured prefix (`T`/`I`/`P`/`E`). Exception-class detection uses M1 ancestry when a DB is present; falls back to the `T` rule on the no-DB path. |
+| `type-name-prefix` | info | Class/interface/pointer/exception type names must carry the configured prefix (`T`/`I`/`P`/`E`). A pointer named after its target (`TPItem = ^TItem`) is accepted beside `PItem`. Exception-class detection uses M1 ancestry when a DB is present; falls back to the `T` rule on the no-DB path. |
 | `field-name-prefix` | info | Class instance field names must start with the configured prefix (`F`). Published/DFM-generated fields on form and frame classes are skipped. |
 | `param-name-prefix` | info | **ON by default since 1.52.2.** Routine parameter names must start with one of the accepted prefixes (`param_prefixes`, default `p`, `A`; next character uppercase), or a typed Hungarian prefix while `param_hungarian` is `"allowed"`. A parameter wearing the field prefix (`FName`) is ALWAYS reported, even if `F` is listed. Skips `Self`, `Sender` (the VCL/FMX event signature), the names in `param_exempt` (default `Value`, `Source`, `Owner`) and single-letter names (`N`, `S`, `B`, ...; owner ruling 2026-11-20). **Autofix is OPT-IN** (owner ruling 2026-11-20): the rule reports by default, but its fix runs only when the run names it (`--rule param-name-prefix`, `--enable param-name-prefix` or `--fix-rule param-name-prefix`), never in a blanket `lint --fix --apply` / `lint-all --fix --apply`. The fix (`--fix`) adds the preferred prefix (`param_prefix`, default `p`; `FName` -> `pName`) at the declaration, the implementation header and every body use; it DECLINES (reported as a note, nothing written) for a virtual / override / dynamic / abstract / message method, a method of an interface type, and a non-private method of a class that implements an interface -- that parameter list is shared with partners the fix does not rename. |
 | `method-pascalcase` | info | Method and free-routine names must be PascalCase (configurable via `method_case`). |
-| `const-casing` | info | Declared constants and enum members must match one of the configured casing styles (default: `PascalCase` or `UPPER_CASE`). |
+| `const-casing` | info | Declared constants and enum members must match one of the configured casing styles (default: `PascalCase` or `UPPER_CASE`). While `PascalCase` is allowed, two or more constants of a file that share a PascalCase prefix (`InspStatus_Done`, `InspStatus_Failed`) are an enum-style family and are not reported; a lone `Max_Items` is. |
 | `local-var-casing` | info | Local variable names must be PascalCase (configurable via `local_case`) and must not carry the field or param prefix (`FFoo`/`pFoo` as a local is a naming smell). |
 | `unit-name-matches-file` | info | The `unit X;` identifier must equal the file's base name (case-insensitive on Windows). One finding per unit. |
 | `reserved-word-casing` | info | Pascal reserved words / keywords must be written in lowercase (`begin`/`end`/`var`/...). **On by default** (`keyword_case: "lowercase"`); `True`/`False`/`nil` are convention-exempt. |

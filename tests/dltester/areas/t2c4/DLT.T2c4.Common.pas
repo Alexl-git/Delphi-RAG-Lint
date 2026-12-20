@@ -46,6 +46,10 @@ type
     /// <summary>Number of recorded checks.</summary>
     /// <returns>The count.</returns>
     function Count: Integer;
+    /// <summary>Verdicts that are red (a SKIP detail counts as green, as AssertCheck books it).</summary>
+    /// <param name="pFailed">Receives the red check ids with their detail, joined by ' | '.</param>
+    /// <returns>The number of red checks.</returns>
+    function Failures(out pFailed: string): Integer;
   end;
 
   /// <summary>Check ids of each twin test method, read by the test-case provider.</summary>
@@ -331,6 +335,20 @@ begin
   Assert.IsTrue(Ok, pId + ' failed: ' + Detail);
   if Detail.StartsWith('SKIP') then
     Assert.Pass(Detail);  // a check the script did not run: DLT.RunLogger books a pass with a message as SKIP
+end;
+
+function TC4Rec.Failures(out pFailed: string): Integer;
+begin
+  Result:= 0;
+  pFailed:= '';
+  for var Pair in FOk do
+    if not Pair.Value then
+    begin
+      var Detail: string;
+      FDetail.TryGetValue(Pair.Key, Detail);
+      Inc(Result);
+      pFailed:= pFailed + (if pFailed = '' then '' else ' | ') + Pair.Key + ': ' + Detail;
+    end;
 end;
 
 function TC4Rec.Count: Integer;

@@ -1,6 +1,6 @@
 unit IdxFp3;
 
-{ Fixture for run_v152_IDXRANGE3.ps1 (1.52 lane IDXRANGE3): the seven FP classes of the FPM2
+{ Fixture for DLTester DLT.T4as5.V152Idxrange3 (1.52 lane IDXRANGE3): the seven FP classes of the FPM2
   re-measure of index-possibly-out-of-range, each modelled on its real site, and next to each a
   routine named *Bad that differs in the one fact the proof needs and must still fire. }
 

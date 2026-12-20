@@ -17,6 +17,9 @@ type
   strict private
     FRec: TC4Rec;
   public
+    /// <summary>Runs the whole script of run_convert_glyph_strip.ps1 against the engine under test (TT3.Exe) and records every check in pRec. In-process entry that run_v156_GLYPH's twin (DLT.T4fs18.V156Glyph, check G9) uses as its behaviour control instead of spawning the retired PS runner.</summary>
+    /// <param name="pRec">Recorder that receives one verdict per check of the script; the caller owns it.</param>
+    class procedure RunInto(pRec: TC4Rec);
     /// <summary>Runs the whole script once.</summary>
     [SetupFixture] procedure SetupFixture;
     /// <summary>Frees the recorder.</summary>
@@ -460,9 +463,14 @@ begin
   pRec.Add(ID_R4, not TRegEx.IsMatch(string.Join(#10, Dec), '(?m)^(GLYPHFAIL|FATAL|ERR) '), string.Join(#10, Dec));
 end;
 
-procedure TDLT4ds1bConvertGlyphStripTest.SetupFixture;  // dl:ok cyclomatic-complexity@f416 -- REVIEWED 2026-12-18 TWINGAPS: one script transcribed check for check from the runner; the R arms live in RealArms, this routine only gained its call
+procedure TDLT4ds1bConvertGlyphStripTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
+  RunInto(FRec);
+end;
+
+class procedure TDLT4ds1bConvertGlyphStripTest.RunInto(pRec: TC4Rec);  // dl:ok cyclomatic-complexity@90f7 -- REVIEWED 2026-12-18 GLYPHG9: one script transcribed check for check from the runner (now an in-process entry, RunInto, shared with the V156Glyph twin); the R arms live in RealArms
+begin
   var Fx: TC4Fx:= TC4Fx.Create('t4ds1bglyph');
   var G: TGRunner:= TGRunner.Create(Fx);
   try
@@ -514,43 +522,43 @@ begin
     G.Engine(Fx.Work, ['index', LibA, '--db', G.DbA]);
     G.Engine(Fx.Work, ['index', LibB, '--db', G.DbB]);
     G.Engine(Fx.Work, ['index', App, '--db', DbApp]);
-    FRec.Add('V1 the three fixture indexes were built', TFile.Exists(G.DbA) and TFile.Exists(G.DbB) and TFile.Exists(DbApp), '');
+    pRec.Add('V1 the three fixture indexes were built', TFile.Exists(G.DbA) and TFile.Exists(G.DbB) and TFile.Exists(DbApp), '');
 
     // ---- O / I: OFF by default ----
     var Off: TGRun:= G.Run(App, DbApp, Rules, ['--castlib', Cast]);
-    FRec.Add('O1 without the switch a G-link book is still REFUSED (exit 1, not yet realised)', (Off.Code = 1) and Off.Raw.Contains('not yet realised'), Off.Raw);
+    pRec.Add('O1 without the switch a G-link book is still REFUSED (exit 1, not yet realised)', (Off.Code = 1) and Off.Raw.Contains('not yet realised'), Off.Raw);
     var Info: string:= G.Engine(Fx.Work, ['info', '--json', '--db', DbApp]).Both;
-    FRec.Add('I1 info --json advertises glyph_stitch (1.56 GLYPH promotion; the switch stays OFF by default per run)',
+    pRec.Add('I1 info --json advertises glyph_stitch (1.56 GLYPH promotion; the switch stays OFF by default per run)',
       Info.Contains('lazy_validate') and TRegEx.IsMatch(Info, '"glyph_stitch"\s*:\s*true'), Info);
 
     // ---- A: the ruled 3.4 table on glyphs[] ----
     var Dry: TGRun:= G.Run(App, DbApp, Rules, ['--glyph-stitch', '--castlib', Cast, '--format', 'json']);
-    FRec.Add('A0 dry run exits 0 with a parsed apply/1', (Dry.Code = 0) and (Dry.J <> nil), Dry.Raw);
+    pRec.Add('A0 dry run exits 0 with a parsed apply/1', (Dry.Code = 0) and (Dry.J <> nil), Dry.Raw);
     var O4: TJSONValue:= GlyphOf(Dry.J, 'btn4');
     var O5: TJSONValue:= GlyphOf(Dry.J, 'btn5');
     var O2: TJSONValue:= GlyphOf(Dry.J, 'btn2');
     var OOdd: TJSONValue:= GlyphOf(Dry.J, 'btnOdd');
     var OPng: TJSONValue:= GlyphOf(Dry.J, 'btnPng');
     var ODef: TJSONValue:= GlyphOf(Dry.J, 'btnDef');
-    FRec.Add('A1 N=4: glyph-stitched, identity, no dropped slot, rule line 3',
+    pRec.Add('A1 N=4: glyph-stitched, identity, no dropped slot, rule line 3',
       (GStr(O4, 'kind') = 'glyph-stitched') and (GInt(O4, 'source_n') = 4) and (GStr(O4, 'alternative') = 'G[*/4]') and (GCnt(O4, 'dropped_slots') = 0) and (GInt(O4, 'rule_line') = 3), GJson(O4));  // dl:ok magic-literal@768f -- REVIEWED 2026-12-06 DTEST4D: literal copied from the runner check (BMP field offset, strip size, expected count or rule line)
     var Dropped: string:= '';
     if (O5 is TJSONObject) and (GArr(TJSONObject(O5), 'dropped_slots') <> nil) then
       for var E: TJSONValue in GArr(TJSONObject(O5), 'dropped_slots') do
         Dropped:= Dropped + (if Dropped = '' then '' else ',') + E.Value;
-    FRec.Add('A2 N=5: glyph-stitched, slots 1-4, dropped_slots [5], named to the rule line',
+    pRec.Add('A2 N=5: glyph-stitched, slots 1-4, dropped_slots [5], named to the rule line',
       (GStr(O5, 'kind') = 'glyph-stitched') and (GInt(O5, 'source_n') = 5) and (GStr(O5, 'alternative') = 'G[1/5]G[2/5]G[3/5]G[4/5]') and (Dropped = '5') and  // dl:ok magic-literal@0c22 -- REVIEWED 2026-12-06 DTEST4D: literal copied from the runner check (BMP field offset, strip size, expected count or rule line)
       TRegEx.IsMatch(GStr(O5, 'message'), 'slot 5 dropped by rule line 3'), GJson(O5));
-    FRec.Add('A3 N=2: glyph-no-alternative with source_n', (GStr(O2, 'kind') = 'glyph-no-alternative') and (GInt(O2, 'source_n') = 2), GJson(O2));
-    FRec.Add('A4 N=3 on a 64 wide bitmap: glyph-not-a-strip', GStr(OOdd, 'kind') = 'glyph-not-a-strip', GJson(OOdd));
-    FRec.Add('A5 a PNG payload: glyph-format-unsupported', GStr(OPng, 'kind') = 'glyph-format-unsupported', GJson(OPng));
-    FRec.Add('A6 count property ABSENT = the declared default 1: no N=1 alternative here, so glyph-no-alternative with source_n 1',
+    pRec.Add('A3 N=2: glyph-no-alternative with source_n', (GStr(O2, 'kind') = 'glyph-no-alternative') and (GInt(O2, 'source_n') = 2), GJson(O2));
+    pRec.Add('A4 N=3 on a 64 wide bitmap: glyph-not-a-strip', GStr(OOdd, 'kind') = 'glyph-not-a-strip', GJson(OOdd));
+    pRec.Add('A5 a PNG payload: glyph-format-unsupported', GStr(OPng, 'kind') = 'glyph-format-unsupported', GJson(OPng));
+    pRec.Add('A6 count property ABSENT = the declared default 1: no N=1 alternative here, so glyph-no-alternative with source_n 1',
       (GStr(ODef, 'kind') = 'glyph-no-alternative') and (GInt(ODef, 'source_n') = 1), GJson(ODef));
-    FRec.Add('A7 an EMPTY source glyph is not an error: no outcome at all', GlyphOf(Dry.J, 'btnNone') = nil, '');
-    FRec.Add('A8 a count link produces no outcome of its own (one per instance with a glyph)', GCnt(Dry.J, 'glyphs') = 12, IntToStr(GCnt(Dry.J, 'glyphs')));  // dl:ok magic-literal@e408 -- REVIEWED 2026-12-06 DTEST4D: literal copied from the runner check (BMP field offset, strip size, expected count or rule line)
+    pRec.Add('A7 an EMPTY source glyph is not an error: no outcome at all', GlyphOf(Dry.J, 'btnNone') = nil, '');
+    pRec.Add('A8 a count link produces no outcome of its own (one per instance with a glyph)', GCnt(Dry.J, 'glyphs') = 12, IntToStr(GCnt(Dry.J, 'glyphs')));  // dl:ok magic-literal@ce44 -- REVIEWED 2026-12-06 DTEST4D: literal copied from the runner check (BMP field offset, strip size, expected count or rule line)
     var Sum: Integer:= GCnt(Dry.J, 'converted') + GCnt(Dry.J, 'access_sites') + GCnt(Dry.J, 'creator_sites') + GCnt(Dry.J, 'todos') + GCnt(Dry.J, 'reemit_notes') + GCnt(Dry.J, 'warnings');
-    FRec.Add('A9 invariant 1 holds: items[] = the sum of the six arrays', (Dry.J <> nil) and (GCnt(Dry.J, 'items') = Sum), Format('%d vs %d', [GCnt(Dry.J, 'items'), Sum]));
-    FRec.Add('A10 converted[] still counts INSTANCES (13), not outcomes', GCnt(Dry.J, 'converted') = 13, IntToStr(GCnt(Dry.J, 'converted')));  // dl:ok magic-literal@7ac8 -- REVIEWED 2026-12-06 DTEST4D: literal copied from the runner check (BMP field offset, strip size, expected count or rule line)
+    pRec.Add('A9 invariant 1 holds: items[] = the sum of the six arrays', (Dry.J <> nil) and (GCnt(Dry.J, 'items') = Sum), Format('%d vs %d', [GCnt(Dry.J, 'items'), Sum]));
+    pRec.Add('A10 converted[] still counts INSTANCES (13), not outcomes', GCnt(Dry.J, 'converted') = 13, IntToStr(GCnt(Dry.J, 'converted')));  // dl:ok magic-literal@0993 -- REVIEWED 2026-12-06 DTEST4D: literal copied from the runner check (BMP field offset, strip size, expected count or rule line)
     var GlyphTodos: Integer:= 0;
     var GlyphItems: string:= '';
     if GArr(Dry.J, 'items') <> nil then
@@ -561,10 +569,10 @@ begin
           if GStr(E, 'field') = 'todos' then
             Inc(GlyphTodos);
         end;
-    FRec.Add('A11 three TODO kinds are items with field todos', GlyphTodos = 4, GlyphItems);  // dl:ok magic-literal@c7a1 -- REVIEWED 2026-12-06 DTEST4D: literal copied from the runner check (BMP field offset, strip size, expected count or rule line)
+    pRec.Add('A11 three TODO kinds are items with field todos', GlyphTodos = 4, GlyphItems);  // dl:ok magic-literal@857d -- REVIEWED 2026-12-06 DTEST4D: literal copied from the runner check (BMP field offset, strip size, expected count or rule line)
     var AllNotes: string:= StringsJoined(Dry.J, ['reemit_notes', 'warnings'], ' || ');
-    FRec.Add('A12 the source count property is not reported dropped: G[count] replaced it', not TRegEx.IsMatch(AllNotes, 'dropped NumGlyphs'), AllNotes);
-    FRec.Add('A13 Picture.Data is not reported dropped or mismatched', not TRegEx.IsMatch(AllNotes, '(dropped|mismatched) Picture'), AllNotes);
+    pRec.Add('A12 the source count property is not reported dropped: G[count] replaced it', not TRegEx.IsMatch(AllNotes, 'dropped NumGlyphs'), AllNotes);
+    pRec.Add('A13 Picture.Data is not reported dropped or mismatched', not TRegEx.IsMatch(AllNotes, '(dropped|mismatched) Picture'), AllNotes);
 
     // ---- W: the write path, on a COPY ----
     var AppW: string:= Fx.P('appw');
@@ -576,33 +584,33 @@ begin
     var WDfm: string:= TPath.Combine(AppW, 'GlyphForm.dfm');
     var Written: string:= TFile.ReadAllText(WDfm, TEncoding.ASCII);
     var WrittenPas: string:= TFile.ReadAllText(TPath.Combine(AppW, 'GlyphForm.pas'), TEncoding.ASCII);
-    FRec.Add('W0 --apply exits 0 and wrote the target type', (W.Code = 0) and Written.Contains('TGlyphDstBtn'), W.Raw);
+    pRec.Add('W0 --apply exits 0 and wrote the target type', (W.Code = 0) and Written.Contains('TGlyphDstBtn'), W.Raw);
     var LoadFail: string:= DfmLoadFailure(WDfm);
-    FRec.Add('W1 the converted .dfm parses (DfmLoadCheck)', LoadFail = '', LoadFail);
+    pRec.Add('W1 the converted .dfm parses (DfmLoadCheck)', LoadFail = '', LoadFail);
     for var I: Integer:= 0 to High(KEYS) do
     begin
       var R: string:= TGlyphKit.ComparePixels(GlyphBytes(Written, KEYS[I]), Files[I], NOF[I], SlotsOf(I));
-      FRec.Add(IdW2(I), R = '', R);
+      pRec.Add(IdW2(I), R = '', R);
     end;
     // POSITIVE CONTROL for the comparer: the identity bytes against the WRONG slots.
     var Ctl: string:= TGlyphKit.ComparePixels(GlyphBytes(Written, 'btn4'), Files[0], 4, [2, 1, 3, 4]);  // dl:ok magic-literal@f09a -- REVIEWED 2026-12-06 DTEST4D: literal copied from the runner check (BMP field offset, strip size, expected count or rule line)
-    FRec.Add('W3 POSITIVE CONTROL the pixel compare FAILS on the wrong slot order', Ctl <> '', 'the comparer cannot fail');
+    pRec.Add('W3 POSITIVE CONTROL the pixel compare FAILS on the wrong slot order', Ctl <> '', 'the comparer cannot fail');
     for var I: Integer:= 0 to High(TODO_KEYS) do
     begin
       var B: string:= BlockOf(Written, TODO_KEYS[I]);
-      FRec.Add(IdW4(I), not TRegEx.IsMatch(B, 'OptionsImage\.Glyph') and not TRegEx.IsMatch(B, 'OptionsImage\.NumGlyphs'), B);
+      pRec.Add(IdW4(I), not TRegEx.IsMatch(B, 'OptionsImage\.Glyph') and not TRegEx.IsMatch(B, 'OptionsImage\.NumGlyphs'), B);
     end;
     var Bn: string:= BlockOf(Written, 'btnNone');
-    FRec.Add('W5 btnNone: no source glyph, no target leaf', not TRegEx.IsMatch(Bn, 'OptionsImage'), Bn);
+    pRec.Add('W5 btnNone: no source glyph, no target leaf', not TRegEx.IsMatch(Bn, 'OptionsImage'), Bn);
 
     // ---- C: the count leaf and its order ----
     for var I: Integer:= 0 to High(CNT_KEYS) do
     begin
       var B: string:= BlockOf(Written, CNT_KEYS[I]);
       var MC: TMatch:= TRegEx.Match(B, 'OptionsImage\.NumGlyphs = (\d+)');
-      FRec.Add(IdC1(I), MC.Success and (StrToIntDef(MC.Groups[1].Value, -1) = CNT_WANT[I]), MC.Value);
+      pRec.Add(IdC1(I), MC.Success and (StrToIntDef(MC.Groups[1].Value, -1) = CNT_WANT[I]), MC.Value);
       var PosG: Integer:= B.IndexOf('OptionsImage.Glyph.Data');
-      FRec.Add(IdC2(I), (PosG < B.IndexOf('OptionsImage.NumGlyphs')) and (PosG >= 0), '');
+      pRec.Add(IdC2(I), (PosG < B.IndexOf('OptionsImage.NumGlyphs')) and (PosG >= 0), '');
     end;
 
     // ---- T: the TODO line and the prominent message ----
@@ -612,22 +620,22 @@ begin
       if TRegEx.IsMatch(L, '^\{ TODO\(converter\): drag-lint glyph: ') then
         TodoLines:= TodoLines + [L];
     var TodoText: string:= string.Join(#10, TodoLines);
-    FRec.Add('T1 one TODO line per TODO outcome, in the unit', Length(TodoLines) = 4, TodoText);  // dl:ok magic-literal@0dbd -- REVIEWED 2026-12-06 DTEST4D: literal copied from the runner check (BMP field offset, strip size, expected count or rule line)
+    pRec.Add('T1 one TODO line per TODO outcome, in the unit', Length(TodoLines) = 4, TodoText);  // dl:ok magic-literal@43d7 -- REVIEWED 2026-12-06 DTEST4D: literal copied from the runner check (BMP field offset, strip size, expected count or rule line)
     var AfterImpl: TArray<string>:= Lines(WrittenPas.Substring(ImplAt));
     var Head: string:= '';
     for var I: Integer:= 0 to 5 do  // dl:ok magic-literal@c816 -- REVIEWED 2026-12-06 DTEST4D: literal copied from the runner check (BMP field offset, strip size, expected count or rule line)
       if I <= High(AfterImpl) then
         Head:= Head + (if Head = '' then '' else #10) + AfterImpl[I];
-    FRec.Add('T2 the TODOs sit at the TOP of the implementation section',
+    pRec.Add('T2 the TODOs sit at the TOP of the implementation section',
       ((Length(AfterImpl) > 1) and TRegEx.IsMatch(AfterImpl[1], '^\{ TODO\(converter\)')) or ((Length(AfterImpl) > 2) and TRegEx.IsMatch(AfterImpl[2], '^\{ TODO\(converter\)')), Head);
     var T3N: Integer:= 0;
     for var L: string in TodoLines do
       if TRegEx.IsMatch(L, 'btn2\.Picture .*rule line 3') then
         Inc(T3N);
-    FRec.Add('T3 each TODO names instance, source path and rule line', T3N = 1, TodoText);
+    pRec.Add('T3 each TODO names instance, source path and rule line', T3N = 1, TodoText);
     var Tx: TGRun:= G.Run(App, DbApp, Rules, ['--glyph-stitch', '--castlib', Cast]);
-    FRec.Add('T4 text mode prints a prominent GLYPH TODO line per TODO outcome', TRegEx.Matches(Tx.Raw, '(?m)^\*\*\* GLYPH TODO: ').Count = 4, Tx.Raw);  // dl:ok magic-literal@2b0b -- REVIEWED 2026-12-06 DTEST4D: literal copied from the runner check (BMP field offset, strip size, expected count or rule line)
-    FRec.Add('T5 text mode prints the ruled glyph-stitched sentence',
+    pRec.Add('T4 text mode prints a prominent GLYPH TODO line per TODO outcome', TRegEx.Matches(Tx.Raw, '(?m)^\*\*\* GLYPH TODO: ').Count = 4, Tx.Raw);  // dl:ok magic-literal@ad5e -- REVIEWED 2026-12-06 DTEST4D: literal copied from the runner check (BMP field offset, strip size, expected count or rule line)
+    pRec.Add('T5 text mode prints the ruled glyph-stitched sentence',
       TRegEx.IsMatch(Tx.Raw, 'glyph-stitched: Picture N=5 -> OptionsImage\.Glyph G\[1/5\]G\[2/5\]G\[3/5\]G\[4/5\] \(slot 5 dropped by rule line 3\)'), Tx.Raw);
 
     // ---- P: POSITIVE CONTROL, the same unit with no G-link ----
@@ -637,26 +645,26 @@ begin
       for var E: TJSONValue in GArr(Pl.J, 'todos') do
         if E.Value.Contains('glyph') then
           Inc(PlGlyphTodo);
-    FRec.Add('P1 a book with no G-link has no glyph outcome and no glyph TODO', (Pl.Code = 0) and (GCnt(Pl.J, 'glyphs') = 0) and (PlGlyphTodo = 0), Pl.Raw);
+    pRec.Add('P1 a book with no G-link has no glyph outcome and no glyph TODO', (Pl.Code = 0) and (GCnt(Pl.J, 'glyphs') = 0) and (PlGlyphTodo = 0), Pl.Raw);
     var PlOff: TGRun:= G.Run(App, DbApp, RulesPlain, ['--castlib', Cast, '--format', 'json']);
-    FRec.Add('P2 glyphs[] is present and empty with the switch off too (additive)', PlOff.Raw.Contains('"glyphs":[]'), '');
+    pRec.Add('P2 glyphs[] is present and empty with the switch off too (additive)', PlOff.Raw.Contains('"glyphs":[]'), '');
 
     // ---- K: no cast library ----
     var Kr: TGRun:= G.Run(App, DbApp, Rules, ['--glyph-stitch', '--format', 'json']);
-    FRec.Add('K1 no --castlib: nothing is stitched, every glyph is a TODO naming the cast library',
+    pRec.Add('K1 no --castlib: nothing is stitched, every glyph is a TODO naming the cast library',
       (Kr.Code = 0) and (GlyphCountOf(Kr.J, 'glyph-stitched', '') = 0) and (GlyphCountOf(Kr.J, 'glyph-format-unsupported', 'cast library') >= 8), Kr.Raw);  // dl:ok magic-literal@6bd2 -- REVIEWED 2026-12-06 DTEST4D: literal copied from the runner check (BMP field offset, strip size, expected count or rule line)
 
     // ---- V: N4, a G-link on a class with no N reader ----
     var VOut: TDLProcResult:= G.Engine(Fx.Work, ['convert-validate', '--glyph-stitch', '--rules', Rules, '--castlib', Cast, '--from', 'Abcbtn.TabcToggleBtn', '--to', 'LibB.TGlyphDstBtn', '--db', G.DbA, '--db', G.DbB]);
-    FRec.Add('V2 a descendant of a table class validates under the switch', VOut.ExitCode = 0, VOut.Both);
+    pRec.Add('V2 a descendant of a table class validates under the switch', VOut.ExitCode = 0, VOut.Both);
     var Nb: string:= WriteBook(Fx, 'n.rules', '#convert Abcbtn.TNoReaderBtn -> LibB.TGlyphDstBtn, LibB'#13#10'#link OptionsImage.Glyph <- Picture G[*/4] : AssignGraphic'#13#10);
     VOut:= G.Engine(Fx.Work, ['convert-validate', '--glyph-stitch', '--rules', Nb, '--castlib', Cast, '--from', 'Abcbtn.TNoReaderBtn', '--to', 'LibB.TGlyphDstBtn', '--db', G.DbA, '--db', G.DbB]);
-    FRec.Add('V3 a class outside the table is a validate ERROR under the switch, naming the class',
+    pRec.Add('V3 a class outside the table is a validate ERROR under the switch, naming the class',
       (VOut.ExitCode = 1) and TRegEx.IsMatch(VOut.Both, 'line 2: link OptionsImage\.Glyph <- Picture: no glyph-count reader for Abcbtn\.TNoReaderBtn'), VOut.Both);
     VOut:= G.Engine(Fx.Work, ['convert-validate', '--rules', Nb, '--castlib', Cast, '--from', 'Abcbtn.TNoReaderBtn', '--to', 'LibB.TGlyphDstBtn', '--db', G.DbA, '--db', G.DbB]);
-    FRec.Add('V4 POSITIVE CONTROL without the switch the same book is not refused for its reader', not VOut.Both.Contains('no glyph-count reader'), VOut.Both);
+    pRec.Add('V4 POSITIVE CONTROL without the switch the same book is not refused for its reader', not VOut.Both.Contains('no glyph-count reader'), VOut.Both);
     VOut:= G.Engine(Fx.Work, ['convert-validate', '--glyph-stitch', '--rules', Nb]);
-    FRec.Add('V5 parse-only stays silent: nothing to resolve', (VOut.ExitCode = 0) and not VOut.Both.Contains('no glyph-count reader'), VOut.Both);
+    pRec.Add('V5 parse-only stays silent: nothing to resolve', (VOut.ExitCode = 0) and not VOut.Both.Contains('no glyph-count reader'), VOut.Both);
 
     // ---- S: a .pas site of a G-linked member ----
     var Sb: string:= WriteBook(Fx, 's.rules', '#convert Abcbtn.TabcToggleBtn -> LibB.TGlyphDstBtn, LibB'#13#10'#link FlatGlyph <- Picture G[*/4]'#13#10'#link FlatNum <- Picture G[count]'#13#10);
@@ -667,34 +675,34 @@ begin
     G.Engine(Fx.Work, ['index', AppS, '--db', DbS]);
     var Sr: TGRun:= G.Run(AppS, DbS, Sb, ['--glyph-stitch', '--apply', '--format', 'json']);
     var SPas: string:= TFile.ReadAllText(TPath.Combine(AppS, 'GlyphForm.pas'), TEncoding.ASCII);
-    FRec.Add('S1 a plain-path G-link does NOT rename its .pas access site', TRegEx.IsMatch(SPas, 'btn4\.Picture') and not TRegEx.IsMatch(SPas, 'btn4\.FlatGlyph'), SPas);
-    FRec.Add('S2 the site is reported, never silent', TRegEx.IsMatch(StringsJoined(Sr.J, ['warnings', 'todos'], ' '), 'glyph[^|]*(GlyphForm\.pas|access|site)'), Sr.Raw);
-    FRec.Add('S3 a no-cast G-link across different leaf types writes nothing (no identity to keep the framing by)', GStr(GlyphOf(Sr.J, 'btn4'), 'kind') = 'glyph-format-unsupported', Sr.Raw);
+    pRec.Add('S1 a plain-path G-link does NOT rename its .pas access site', TRegEx.IsMatch(SPas, 'btn4\.Picture') and not TRegEx.IsMatch(SPas, 'btn4\.FlatGlyph'), SPas);
+    pRec.Add('S2 the site is reported, never silent', TRegEx.IsMatch(StringsJoined(Sr.J, ['warnings', 'todos'], ' '), 'glyph[^|]*(GlyphForm\.pas|access|site)'), Sr.Raw);
+    pRec.Add('S3 a no-cast G-link across different leaf types writes nothing (no identity to keep the framing by)', GStr(GlyphOf(Sr.J, 'btn4'), 'kind') = 'glyph-format-unsupported', Sr.Raw);
 
     // ---- D: the real reader (the cached DevExpress checker; never built here) ----
     var Checker: string:= DecodeChecker;
     if Checker = '' then
     begin
       var Skip: string:= 'SKIP: GlyphDecodeCheck.exe is not built on this machine (the runner builds it with dcc64 + the DevExpress dcus; handed to 4E/4F: dcc)';
-      FRec.Add('D0 the decode checker builds (RAD Studio + DevExpress dcus)', True, Skip);
-      FRec.Add('D1 POSITIVE CONTROL the hand-built source payloads decode in the VCL', True, Skip);
+      pRec.Add('D0 the decode checker builds (RAD Studio + DevExpress dcus)', True, Skip);
+      pRec.Add('D1 POSITIVE CONTROL the hand-built source payloads decode in the VCL', True, Skip);
       for var I: Integer:= 0 to High(DEC_WANT) do
-        FRec.Add(IdD2(I), True, Skip);
-      FRec.Add('D3 no glyph on the converted form fails to decode', True, Skip);
+        pRec.Add(IdD2(I), True, Skip);
+      pRec.Add('D3 no glyph on the converted form fails to decode', True, Skip);
     end
     else
     begin
-      FRec.Add('D0 the decode checker builds (RAD Studio + DevExpress dcus)', True, Checker);
+      pRec.Add('D0 the decode checker builds (RAD Studio + DevExpress dcus)', True, Checker);
       var SrcCtl: string:= WriteBook(Fx, 'srcctl.dfm', Dfm.Replace('TabcToggleBtn', 'TGlyphSrcBtn'));
       var Orig: TArray<string>:= Lines(TDLProcess.Run(Checker, [SrcCtl], Fx.Work).Both);
-      FRec.Add('D1 POSITIVE CONTROL the hand-built source payloads decode in the VCL', HasLine(Orig, 'PIC srcctl.dfm btn4 w=128 h=32'), string.Join(#10, Orig));
+      pRec.Add('D1 POSITIVE CONTROL the hand-built source payloads decode in the VCL', HasLine(Orig, 'PIC srcctl.dfm btn4 w=128 h=32'), string.Join(#10, Orig));
       var Dec: TArray<string>:= Lines(TDLProcess.Run(Checker, [WDfm], Fx.Work).Both);
       var DecText: string:= string.Join(#10, Dec);
       for var I: Integer:= 0 to High(DEC_WANT) do
-        FRec.Add(IdD2(I), HasLine(Dec, 'GLYPH GlyphForm.dfm ' + DEC_WANT[I]), DecText);
-      FRec.Add('D3 no glyph on the converted form fails to decode', not TRegEx.IsMatch(DecText, '(?m)^(GLYPHFAIL|FATAL|ERR) '), DecText);
+        pRec.Add(IdD2(I), HasLine(Dec, 'GLYPH GlyphForm.dfm ' + DEC_WANT[I]), DecText);
+      pRec.Add('D3 no glyph on the converted form fails to decode', not TRegEx.IsMatch(DecText, '(?m)^(GLYPHFAIL|FATAL|ERR) '), DecText);
     end;
-    RealArms(FRec, Fx, G, Cast, Checker);
+    RealArms(pRec, Fx, G, Cast, Checker);
   finally
     G.Free;
     Fx.Free;

@@ -117,6 +117,8 @@ implementation
 
 uses
   System.StrUtils
+  , System.Math
+  , System.Generics.Defaults
   , DRagLint.V151.OO.Support  // dl:ok uses-global-census@9a29 -- REVIEWED 2026-11-14 v151 INT: a frame lane unit reads only the rule-id consts of its own Support unit; the census is the intended shape
   ;
 
@@ -164,6 +166,7 @@ begin
     symbols.signature (EXT, 1.51); a constant reference or '' is skipped (value not stored).
     Same-file duplicates are the per-file check's job, and a dispinterface sharing its dual
     interface's GUID lives in the same file, so only a group spanning two files is reported. }
+  var Ctx: TV151ProjectCtx:= ACtx; { a const parameter cannot be captured }
   var Groups: TObjectDictionary<string, TList<TSymbol>>:= TObjectDictionary<string, TList<TSymbol>>.Create([doOwnsValues]);
   var Found : TList<TLintFinding>:= TList<TLintFinding>.Create;
   try
@@ -182,6 +185,13 @@ begin
     for var L: TList<TSymbol> in Groups.Values do
     begin
       if L.Count < 2 then Continue;
+      { 1.71 IDORDER: the first path keeps the GUID, the others are reported; the store answers in row-id order }
+      L.Sort(TComparer<TSymbol>.Construct(
+        function(const ALeft, ARight: TSymbol): Integer
+        begin
+          Result:= CompareText(Ctx.Store.GetFilePath(ALeft.FileId), Ctx.Store.GetFilePath(ARight.FileId));
+          if Result = 0 then Result:= CompareValue(ALeft.StartLine, ARight.StartLine);
+        end));
       var Path0: string:= ACtx.Store.GetFilePath(L[0].FileId);
       for var I: Integer:= 1 to L.Count - 1 do
       begin

@@ -33,7 +33,7 @@ drag-lint exception-facts --name <Type> --db <db> [--json]
 
 ## The language server and the quick pick
 
-The language server advertises the `draglint.exceptionFacts` command only while exception facts are on: under `drag-lint lsp --no-exception-facts` it is not advertised (`showCallers` and `setContext` stay). Guard: `tests\autotest\run_lsp_hover_exceptions_guard.ps1` (150 LX2).
+The language server advertises the `draglint.exceptionFacts` command only while exception facts are on: under `drag-lint lsp --no-exception-facts` it is not advertised (`showCallers` and `setContext` stay). Guard: `DLTester DLT.T4fs3.LspHoverExceptionsGuard` (150 LX2).
 
 ## Read it carefully
 

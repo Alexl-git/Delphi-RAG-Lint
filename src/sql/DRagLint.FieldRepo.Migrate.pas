@@ -4,6 +4,7 @@ unit DRagLint.FieldRepo.Migrate;
   file of schema 1, 2, 3 or 4 to the current schema 5 (design 2026-11-22-field-repository-v2-design.md section 4.7, rulings
   2026-11-23 R2 / R5 / R6; schema 4: 2026-11-26-cross-table-fields-design.md 2.3; schema 5: plan 2026-11-27-v156-plan.md
   GRIDCOL2 and 2026-11-27-derived-field-lineage-design.md section 3).
+  1.71 -- lane LOOKUPCACHE: schema 12 makes one column longer: its table is copied into a new one of the same name.
   No table, column or value is dropped or renamed; event code of layout type Field moves into the event columns. }
 
 interface
@@ -43,13 +44,14 @@ type
 /// and PROPERTIES_CLASS_NAME, PROPERTIES; from schema 3 also `create DL_RELATIONS, DL_RELATION_COLUMNS,
 /// DL_FIELD_INPUTS`; from schema 2 also the event columns, `create DL_GRID_COLUMNS, ...` (a table the old schema lacks is
 /// created whole, never altered) and `move N Field events into columns`; from schema 1 also the schema-2 tables and
-/// columns and FIELD_KIND 2. One `add` per table that gets columns, in table order; `create` is left out when no table
+/// columns and FIELD_KIND 2; to schema 12 `widen DL_FIELDS_INFO.DESTTABLE 35 to 68`. One `add` per table that gets columns, in table order; `create` is left out when no table
 /// is new.</returns>
 /// <exception cref="ERepoError">The file is missing.</exception>
 /// <exception cref="ERepoSchemaError">The file is not a repository of a known schema.</exception>
 /// <remarks>
 /// An apply first writes `&lt;repo&gt;.before-migrate-&lt;yyyymmdd-hhnnss&gt;.txt` (the text backup in the file's old
-/// schema), then runs ONE transaction: every ALTER TABLE ADD COLUMN and CREATE TABLE, the row updates, user_version and
+/// schema), then runs ONE transaction: the copy of a table with a longer column, every ALTER TABLE ADD COLUMN and CREATE
+/// TABLE, the row updates, user_version and
 /// DL_META schema_version; a failure rolls everything back. A Field event whose field row does not exist, or whose event
 /// has no column, stays in DL_LAYOUT_EVENTS (`repo check` reports it).
 /// <!-- drag-lint:auto BEGIN -->
@@ -117,6 +119,79 @@ begin
   end;
 end;
 
+{ The text columns that schema pFrom has too, but shorter (schema 12: DL_FIELDS_INFO.DESTTABLE 35 -> 68): a table with
+  only those columns, in the table order of the current schema. }
+function WidenedTables(pFrom: Integer): TArray<TRepoTable>;
+var
+  VCol, VOldCol: TRepoColumn;
+  VNew, VOld, VWide: TRepoTable;
+begin
+  Result := nil;
+  for VNew in RepoTablesFor(REPO_SCHEMA_VERSION) do
+  begin
+    if not FindTable(RepoTablesFor(pFrom), VNew.Name, VOld) then
+      Continue;
+    VWide := VNew;
+    VWide.Columns := nil;
+    for VCol in VNew.Columns do
+      if VOld.FindColumn(VCol.Name, VOldCol) and (VCol.MaxLen > VOldCol.MaxLen) then
+        VWide.Columns := VWide.Columns + [VCol];
+    if VWide.Columns <> nil then
+      Result := Result + [VWide];
+  end;
+end;
+
+{ The SQL of the indexes and triggers somebody put on a table. }
+function TableExtras(pConn: TFDConnection; const pName: string): TArray<string>;
+const
+  SQL_EXTRAS = 'SELECT "sql" FROM sqlite_master WHERE "tbl_name" = :T AND "type" IN (''index'', ''trigger'') AND "sql" IS NOT NULL';
+var
+  VQuery: TFDQuery;
+begin
+  Result := nil;
+  VQuery := TFDQuery.Create(nil);
+  try
+    VQuery.Connection := pConn;
+    VQuery.Open(SQL_EXTRAS, [pName]);
+    while not VQuery.Eof do
+    begin
+      Result := Result + [VQuery.Fields[0].AsString];
+      VQuery.Next;
+    end;
+  finally
+    VQuery.Free;
+  end;
+end;
+
+{ SQLite cannot change the width of a column (its CHECK is part of the table): the rows go into a new table of the same
+  name with the wider column. Every column of schema pFrom is copied; the new ones take their defaults.
+  Indexes and triggers of the table are made again. }
+procedure WidenTable(pConn: TFDConnection; pFrom: Integer; const pName: string);
+const
+  OLD_SUFFIX = '_OLD';
+var
+  VNew, VOld: TRepoTable;
+  VCol: TRepoColumn;
+  VNames: TArray<string>;
+  VList, VOldName, VSql: string;
+  VExtras: TArray<string>;
+begin
+  VExtras := TableExtras(pConn, pName);
+  FindTable(RepoTablesFor(REPO_SCHEMA_VERSION), pName, VNew);
+  FindTable(RepoTablesFor(pFrom), pName, VOld);
+  VNames := nil;
+  for VCol in VOld.Columns do
+    VNames := VNames + [QuoteRepoIdent(VCol.Name)];
+  VList := string.Join(', ', VNames);
+  VOldName := QuoteRepoIdent(pName + OLD_SUFFIX);
+  pConn.ExecSQL('ALTER TABLE ' + QuoteRepoIdent(pName) + ' RENAME TO ' + VOldName);
+  pConn.ExecSQL(RepoTableDdl(VNew));
+  pConn.ExecSQL('INSERT INTO ' + QuoteRepoIdent(pName) + ' (' + VList + ') SELECT ' + VList + ' FROM ' + VOldName + ' ORDER BY rowid');
+  pConn.ExecSQL('DROP TABLE ' + VOldName);
+  for VSql in VExtras do
+    pConn.ExecSQL(VSql);  // dl:ok taint-sql-injection@88fb -- REVIEWED 2026-12-20 LOOKUPCACHE: the CREATE INDEX / CREATE TRIGGER text sqlite_master of the same file holds, run again as it was; the command line gives only the file name
+end;
+
 function NewTables(pFrom: Integer): TArray<TRepoTable>;
 var
   VTable, VOld: TRepoTable;
@@ -129,14 +204,17 @@ end;
 
 procedure ApplyMigration(pConn: TFDConnection; pFrom: Integer);
 var
-  VTable: TRepoTable;
+  VTable, VWide: TRepoTable;
   VCol: TRepoColumn;
 begin
   pConn.StartTransaction;
   try
+    for VTable in WidenedTables(pFrom) do
+      WidenTable(pConn, pFrom, VTable.Name); // has the added columns too
     for VTable in AlteredTables(pFrom) do
-      for VCol in VTable.Columns do
-        pConn.ExecSQL('ALTER TABLE ' + QuoteRepoIdent(VTable.Name) + ' ADD COLUMN ' + ColumnDdl(VCol, False));
+      if not FindTable(WidenedTables(pFrom), VTable.Name, VWide) then
+        for VCol in VTable.Columns do
+          pConn.ExecSQL('ALTER TABLE ' + QuoteRepoIdent(VTable.Name) + ' ADD COLUMN ' + ColumnDdl(VCol, False));
     for VTable in NewTables(pFrom) do
       pConn.ExecSQL(RepoTableDdl(VTable));
     MigrateRepoRows(pConn, pFrom);
@@ -150,8 +228,8 @@ end;
 
 function PlanText(pFrom: Integer; const pResult: TFrMigrateResult): string;
 var
-  VCol: TRepoColumn;
-  VTable: TRepoTable;
+  VCol, VOldCol: TRepoColumn;
+  VTable, VOld: TRepoTable;
   VColumns, VTables: TArray<string>;
 begin
   Result := Format('v%d -> v%d: ', [pFrom, REPO_SCHEMA_VERSION]);
@@ -162,6 +240,10 @@ begin
       VColumns := VColumns + [VCol.Name];
     Result := Result + Format('add %s.%s, ', [VTable.Name, string.Join(', ', VColumns)]);  // dl:ok concat-in-loop@00a4 -- REVIEWED 2026-11-26 GC-S: one piece per altered table (two in schema 5); a TStringBuilder adds nothing
   end;
+  for VTable in WidenedTables(pFrom) do
+    for VCol in VTable.Columns do
+      if FindTable(RepoTablesFor(pFrom), VTable.Name, VOld) and VOld.FindColumn(VCol.Name, VOldCol) then
+        Result := Result + Format('widen %s.%s %d to %d, ', [VTable.Name, VCol.Name, VOldCol.MaxLen, VCol.MaxLen]);  // dl:ok concat-in-loop@6933 -- REVIEWED 2026-12-20 LOOKUPCACHE: one piece per widened column (one in schema 12)
   VTables := nil;
   for VTable in NewTables(pFrom) do
     VTables := VTables + [VTable.Name];

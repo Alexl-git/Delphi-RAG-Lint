@@ -1,6 +1,6 @@
 unit uDeleg;
 
-{ Fixture for tests\callresolve\run_implements_delegation.ps1. TJobHost
+{ Fixture for tests\callresolve\DLTester DLT.CR.ImplementsDelegation. TJobHost
   delegates IJob to a property AND declares an unrelated Execute, so a by-name
   join would wrongly call that method the implementor. }
 

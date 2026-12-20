@@ -1,7 +1,43 @@
 # Changelog
 
-All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
-breaking changes** until v2.0.
+All notable changes to Delphi-RAG-Lint. When you update, read the sections between
+your version and the new one. What stays stable: "Stability" in README.md.
+Most releases before 2.0 carry an `-alpha` suffix.
+
+## v2.0.0 -- unreleased
+
+**First stable release.** The command line (every verb, flag, exit code and `--json` shape) and the MCP tools are the stable interface: from 2.0 they only expand. The index file (`.sqlite`) is internal: its layout is documented in `docs\INDEX-SCHEMA.md` but may change in any release. **Re-parse release:** every index is parsed again on its next run. The field repository moves to schema 12 (the new table and column width are created when a repository is migrated).
+
+### Faster
+- Type-name lookups while indexing with a library: 315 s -> 80 s on the Win64 library copy; the resolve stage 807 s -> 572 s, the whole run 996 s -> 745 s. Rows are identical (0 differences in refs, call_edges, ref_types, ref_receivers, symbols); peak memory 5135 -> 5147 MB.
+- Symbol Search scans a table of distinct names (`symbol_names`, kept by triggers; +0.55 % on a library) instead of `symbols`: slowest query on the library 207 -> 141 ms, p90 126 -> 30 ms, 90 of 90 cases return the same rows. An index written before 2.0 is filled once on its first open.
+- `graph --json` finishes on large indexes: this repository's own index more than 240 s (stopped) -> 6 to 10 s; smaller graphs 120 s -> 0.4 to 1.4 s and 7.5 s -> 0.1 s. Output is byte-identical where the old build finishes. An `_` in a dotted name is now literal.
+
+### More correct answers (re-parse / resolution)
+- **No answer depends on row order any more.** When two files declare the same unit, or two candidates fit a call, the first file path (then line, column) decides instead of the id the insert order gave. Findings, `find-callers`, `find-deadcode`, `graph`, `uses-report` and others list ties in path order; the same source gives the same index in any folder order.
+- `uses` entries without a namespace (`uses Classes, Db, Messages`) are bound through the project's unit scope names: on the Win64 library 2379 unresolved rows are bound (Classes 1406, Messages 603, Db 192, Types 92, ActiveX 76). Bound call refs 846406 -> 850636, bound type uses 1588868 -> 1614461. In the 1461 files that gain a binding, 451 call refs are no longer bound because two used units now declare the same name and the resolver declines, as the compiler does. GUI scopes (Forms, Controls, Graphics) stay unbound: a VCL or FMX target is never guessed.
+- An inline `const` has a symbol row, scoped to its block, and its bare-name initialiser stores a read ref. On this repository's own index (1153154 refs) none were lost or gained.
+- `typeat` no longer reports a bare-name match as a fact: of 420 positions, 99 wrong answers -> 0; right answers 268 -> 404 (6 marked as guesses); none lost. One candidate by name is answered and marked (`by_name_only`, `Guess:`); several candidates are unresolved (exit 1). Generic base classes are found again.
+- `lsp --proxy --merge-hover` takes the symbol from DelphiLSP's declaration link (file and line), never a namesake: on 420 positions with a real DelphiLSP, wrong hover text 109 of 385 -> 0 of 287; repeated summaries 23 -> 0. No match or an ambiguous match appends nothing.
+- `usages --rw` lists a write through a member chain as a writer, marked `[write-through]` (JSON `access=write-through`), in agreement with plain `usages`.
+- `rename` and `lint --fix` read a finding's column as characters, not bytes: a local was renamed wrongly and class methods were skipped behind non-ASCII text; a nested `var a, xv: T` now hides the outer `xv`.
+- LSP start-up removes stale ephemeral hover stores from `%TEMP%`.
+
+### Field repository (schema 12)
+- A lookup on a memory table is stored with what fills it. New table `DL_DATASET_ORIGINS` (home, pattern, source dataset, source tables, fill unit and routine); `DL_FIELDS_INFO.DESTTABLE` 35 -> 68 characters. A real table already stored is never replaced automatically.
+- `repo check` calc-order reads the handler's own text; `repo write-dfm` writes a field under the name the code uses.
+- `gen-orm` generated units document every public declaration (`Assign`, `__GetClassName`, the two extra methods of `FIB_FIELDS_INFO`); they carry no `Register` call: one design-time registration unit and a design-only package are written instead. Existing units get the new doc lines from `repo document`, not from `update-orm`.
+
+### Lint rules
+- New: `credential-in-url-or-header`, `credential-exposure` (taint category `secret`; FireDAC macro and line sinks in `taint-sinks.json`; CodeSite sinks). On an application project, `credential-exposure` reported 1 finding (true); `credential-in-url-or-header` and the macro sinks reported none.
+- `legacy-initialization-section` is ON (hint): 490 -> 491 rules on by default. `datamodule-form-global` is a hint instead of a warning (still ON).
+- `overwrite-before-read` judges a dead store by its paths: overwritten on every way = reported, on some ways = silent, on none = "never read afterwards". On a server project copy 8 -> 6 findings (the two noted false ones gone), 1 -> 1 in this repository.
+- Fewer false findings: `const-casing` 127 -> 54 and `type-name-prefix` 56 -> 27 on a server copy (a `Prefix_Name` constant family and `TPName = ^TName` are accepted); `destructor-not-nil-safe` 5 -> 3; `cyclomatic-complexity` counts a flat constant table as one decision; `index-possibly-out-of-range` reads an index list built by another routine from the same array (one finding on a console project -> 0, 174 = 174 on the engine's own index); `dataset-edit-without-post` accepts a Post in another routine for a shared field or global, and counts a persistent-field write after `Append`/`Edit`/`Insert`; a global freed through a helper is not reported.
+- `lint-all` says in the report and in `--json` when checks on shared units were withheld, and names the library rules it could not run without a platform library (a `library-rules-not-run` row in `--json`; consumers that count rows skip it). `--library-db none` writes no such row.
+- `duplicate-interface-guid` and `dunitx-attribute-hygiene` report in path order. `lint-tree` never emits a compile finding with an empty file name.
+
+### What can differ from 1.70 for the same source
+- Tie order (path order), `typeat` guess marks, `usages --rw` writers, the two extra `lint-all` notes, and the finding counts of the rules above. The product version is `2.0.0` with no suffix.
 
 ## v1.70.0-alpha -- 2026-12-18
 

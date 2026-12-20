@@ -1,6 +1,6 @@
 unit qual_decl;
 
-{ Declaring half of run_receiver_qualified_cross_unit.ps1.
+{ Declaring half of DLTester DLT.CR.ReceiverQualifiedCrossUnit.
 
   The same-unit case (receiver_bucket.pas) was the only qualified-receiver shape
   under test. CROSS-unit qualification is the one that actually matters: Delphi

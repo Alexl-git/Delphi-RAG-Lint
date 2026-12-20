@@ -1,6 +1,6 @@
 # g8-common.ps1 -- shared helpers for the four lane-G8 project-wide rule guards
 # (run_dfm_event_handler_missing / run_dfm_password_edit_unmasked /
-#  run_uses_movable_to_implementation / run_virtual_never_overridden.ps1).
+#  run_uses_movable_to_implementation / DLTester DLT.T3s11.VirtualNeverOverridden).
 # Dot-sourced; not a guard itself. Each guard indexes a COPY of its tests\lint-project fixture
 # (everything except the fixture's expected\ folder) into a scratch DB, so a --fix --apply run
 # never touches the checked-in fixture.

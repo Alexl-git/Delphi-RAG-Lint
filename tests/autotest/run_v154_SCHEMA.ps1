@@ -57,7 +57,7 @@ function Get-Found([string[]]$Argv) {
   $raw = & { $ErrorActionPreference = 'Continue'; & $Exe @Argv --json 2>$null }
   $txt = ($raw | Where-Object { $_ -is [string] }) -join "`n"
   $i = $txt.IndexOf('['); if ($i -lt 0) { return @() }
-  return ,@($txt.Substring($i) | ConvertFrom-Json | ForEach-Object { $_ } | Where-Object { $_.rule -ne 'library-rules-not-run' } | ForEach-Object {
+  return ,@($txt.Substring($i) | ConvertFrom-Json | ForEach-Object { $_ } | Where-Object { $_.rule -notin 'library-rules-not-run', 'shared-unit-checks-withheld' } | ForEach-Object {
     $p = if ($_.file_path) { $_.file_path } elseif ($_.path) { $_.path } else { $_.file }
     $r = if ($_.rule_id) { $_.rule_id } else { $_.rule }
     "{0}:{1} {2}" -f (Split-Path $p -Leaf), $_.start_line, $r })
@@ -158,7 +158,7 @@ $rs = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat'
 $tests = (Resolve-Path "$PSScriptRoot\..").Path
 $dcu = Join-Path $WorkDir 'dcu'
 New-Item -ItemType Directory $dcu | Out-Null
-# mirrors the CLI .dproj's DCC_UnitSearchPath (same list as run_v154_SQLTEXT.ps1)
+# mirrors the CLI .dproj's DCC_UnitSearchPath (same list as DLTester DLT.TwinTool.V154SqlText)
 $units = (@('preprocess','core','context','diagnostics','doc','forms','index','lint','lsp','mcp','output','parser','project','query','refactor',
   'report','resolver','sql','storage','workspace','analysis','cli','lint\v151','lint\v152','lint\v153','lint\v154') | ForEach-Object { "..\src\$_" }) -join ';'
 $bat = Join-Path $WorkDir 'build.bat'

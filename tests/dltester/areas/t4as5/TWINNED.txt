@@ -17,5 +17,5 @@ run_v166_GH29.ps1 -> DLT.T4as5.V166Gh29   (10 tests) DELETED 1.69 TEST-CONV3 (ex
 Shared helper: DLT.T4as5.Common (spawned-engine run, csv, regex match).
 
 HANDED (not twinned, see s5\HANDED.txt)
-run_v156_G41.ps1, run_v156_G46.ps1: Graphviz dot.exe missing, runner RED on this machine.
+run_v156_G41.ps1, run_v156_G46.ps1: twinned and DELETED (G41 in t170n 1.70 TESTCONVN, G46 in v171g41g46 1.71 G41G46); the "dot.exe missing" note no longer applies.
 run_v166_DTEST_HYG_progress/results/temp_growth: recursive DLTester1 build.

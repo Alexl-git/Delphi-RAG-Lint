@@ -1,6 +1,6 @@
 unit uCfg;
 
-{ Fixture of run_v168_HBLOGIN.ps1 (preset before-login): the configuration load the program must run
+{ Fixture of retired runner run_v168_HBLOGIN (preset before-login): the configuration load the program must run
   before the login form is shown. }
 
 interface

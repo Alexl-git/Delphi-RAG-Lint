@@ -110,7 +110,7 @@ built (Win64, staged to `third_party\dll-win64`) and covered by tests. Battery d
    compile closure + sibling `.dfm` + the `.dpr`/`.dproj`. BOTH passes are scoped: filtering the
    file list alone only narrows the per-file rules, and every project-wide rule reads the whole
    store. An unresolvable `--project` now exits 2 rather than reporting a clean project.
-   Test `tests\autotest\run_lint_project_scope.ps1` (12 checks, 22 findings -> 11 when scoped).
+   Test `DLTester DLT.T4e5.LintProjectScope` (12 checks, 22 findings -> 11 when scoped).
    **The ORM3 note above still stands as a separate question** -- per-project sections would still
    pull in resolved library roots and want an exclude; lint-side filtering just lowers the urgency.
 4. ~~**`doc-drift` / `missing-doc` resolve decls by `(file, line)`.**~~ **DONE** -- `TLintFinding`

@@ -3572,7 +3572,7 @@
             }
           ],
           "helpOrder": 5,
-          "help": ["  drag-lint usages             --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]", "                               grouped usage report; backs the IDE Symbol Search dialog's Usages view.", "                               --width wide|very-wide prints one `<group> file:line:col` site row per usage instead of the group counts.", "                               --scope (1.52): symbol (default) = the declaration --in/--line/--col or a qualified --name is BOUND to, in this project; project = every object of the name in this project (symbol and project skip a library-*.sqlite --db unless every --db is one); group = the name in every project of --group <x.groupproj>; everywhere = the name in every index the manifest knows. A bare --name with no position binds nothing and is answered as scope project (the JSON says scope, scope_note, databases).", "                               --limit N keeps the first N rows of each JSON group (declarations included) and adds", "                               \"limit\" and \"totals\" (the full counts); without it nothing is capped.", "                               --rw: the users of a member split into readers and writers, one block per declaration: a property with its backing field and accessor methods, a field with its properties, a getter (reads) or setter (writes). Rows name the route (property, field, getter, setter, direct). 1.64: a use that reads and writes in one place is tagged [readwrite] and a var / out argument [var] (JSON field access).", "                               dfm_bindings (1.67): the .dfm properties whose value names the component -- bare in its own .dfm (DataSet = qryCust), <module>.<name> from any other .dfm (DataSet = dmMain.qryCust), and for a module instance name every <module>.<component> value; scope symbol (a qualified name or a position) keeps only the declared component's .dfm. Text: \"dfm bindings: N\".", "                               --rw (1.67): each declaration block adds \"dfm bindings (N):\" (JSON dfm_bindings[], totals.dfm_bindings).", "                               With no --db, --in <file> finds the unit's project and its database. No DB: prints the index command, exits 2. Two projects list it: names both, exits 2. No project: a library unit on an assumed platform, unless it uses units the library lacks (names them, exits 2). With neither --db nor --in the verb exits 2."]
+          "help": ["  drag-lint usages             --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]", "                               grouped usage report; backs the IDE Symbol Search dialog's Usages view.", "                               --width wide|very-wide prints one `<group> file:line:col` site row per usage instead of the group counts.", "                               --scope (1.52): symbol (default) = the declaration --in/--line/--col or a qualified --name is BOUND to, in this project; project = every object of the name in this project (symbol and project skip a library-*.sqlite --db unless every --db is one); group = the name in every project of --group <x.groupproj>; everywhere = the name in every index the manifest knows. A bare --name with no position binds nothing and is answered as scope project (the JSON says scope, scope_note, databases).", "                               --limit N keeps the first N rows of each JSON group (declarations included) and adds", "                               \"limit\" and \"totals\" (the full counts); without it nothing is capped.", "                               --rw: the users of a member split into readers and writers, one block per declaration: a property with its backing field and accessor methods, a field with its properties, a getter (reads) or setter (writes). Rows name the route (property, field, getter, setter, direct). 1.64: a use that reads and writes in one place is tagged [readwrite] and a var / out argument [var] (JSON field access). 1.71: a write to a member reached through this one (Edit1.Font.Size := 9 for Edit1 and Font) is a writer tagged [write-through] (JSON access: write-through) and stays a reader.", "                               dfm_bindings (1.67): the .dfm properties whose value names the component -- bare in its own .dfm (DataSet = qryCust), <module>.<name> from any other .dfm (DataSet = dmMain.qryCust), and for a module instance name every <module>.<component> value; scope symbol (a qualified name or a position) keeps only the declared component's .dfm. Text: \"dfm bindings: N\".", "                               --rw (1.67): each declaration block adds \"dfm bindings (N):\" (JSON dfm_bindings[], totals.dfm_bindings).", "                               With no --db, --in <file> finds the unit's project and its database. No DB: prints the index command, exits 2. Two projects list it: names both, exits 2. No project: a library unit on an assumed platform, unless it uses units the library lacks (names them, exits 2). With neither --db nor --in the verb exits 2."]
         },
         {
           "type": "ide-menu",
@@ -3600,10 +3600,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-05",
+        "date": "2026-12-20",
         "by": "ENGINE",
-        "build": "1.66.0-alpha",
-        "surfaceHash": "78b519d29e44533cfad8b972b11ec55864a652ec7425d2f2b6fa2228533158a7"
+        "build": "1.70.0-alpha",
+        "surfaceHash": "6a7532e14f9815e76392c18b0c3054aee46814d6327ea372854f6c86d5300ed2"
       }
     },
     {
@@ -4201,6 +4201,36 @@
       }
     },
     {
+      "id": "v200-credential-rules",
+      "title": "Credentials in URLs, logs and errors; SQL macro text",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.0.0",
+      "summary": "credential-in-url-or-header, credential-exposure (logs, exception text, files) and FireDAC macro sinks for taint-sql-injection",
+      "intro": "Read this to find passwords, API keys and tokens written in the source or leaked to a log, an error message or a file, and input that reaches FireDAC macro text, which query parameters cannot protect.",
+      "wikiPage": "v200-credential-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule credential-exposure,credential-in-url-or-header,taint-sql-injection"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint MyUnit.pas --rule credential-in-url-or-header"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "40887d55eb5c04853d61b475ed60f4df608def0af1b40937d73ae0b9b06bf150"
+      }
+    },
+    {
       "id": "v170-sonar-crypto",
       "title": "Crypto and web Sonar rules: weak hash, seeded RNG, short keys, IV, routes",
       "group": "linting",
@@ -4373,6 +4403,36 @@
       }
     },
     {
+      "id": "v200-access-rules",
+      "title": "Data-sized allocations, open kernel objects, unchecked privileged actions",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.70.0-alpha",
+      "summary": "Five security rules: alloc-size-from-data, world-access-dacl, named-pipe-default-security, and (OFF) decompress-without-limit, privileged-action-without-check",
+      "intro": "Find memory sized by a number from the data with no upper limit, pipes and other kernel objects every user may open, and privileged actions a command handler reaches with no role check.",
+      "wikiPage": "v200-access-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule alloc-size-from-data"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule privileged-action-without-check"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "ad7fb6718b465b358bc30dd613bafa34ed171b0468cdd442d26aaffaba7df993"
+      }
+    },
+    {
       "id": "v151-ds-rules",
       "title": "Dataset and transaction lint rules",
       "group": "linting",
@@ -4436,8 +4496,8 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.67.0-alpha",
-      "summary": "Four OFF declaration-section hints (consecutive / empty sections, legacy initialization, uses order) with compile-gated lint --fix",
-      "intro": "Four structure / modernize hints (1.67) about var / const / type / visibility sections, the legacy begin..end. initialization and the uses order, each with a lint --fix fixer routed through the compile gate; the uses sort is risky and manual-only. Since 1.70.1 the uses order is judged per group (blank line, comment or namespace root), silent when the index shows the order matters, and only in units that already keep at least threshold % (default 80) of their uses sorted.",
+      "summary": "Four declaration-section hints (consecutive / empty sections and legacy initialization ON by default, uses order OFF) with compile-gated lint --fix",
+      "intro": "Four structure / modernize hints (1.67) about var / const / type / visibility sections, the legacy begin..end. initialization and the uses order, each with a lint --fix fixer routed through the compile gate; the uses sort is risky and manual-only. Three report by default (1.71), uses-not-alphabetical stays OFF. Since 1.70.1 the uses order is judged per group (blank line, comment or namespace root), silent when the index shows the order matters, and only in units that already keep at least threshold % (default 80) of their uses sorted.",
       "wikiPage": "v167-rc-f3",
       "surfaces": [
         {
@@ -4468,9 +4528,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-05",
-        "by": "alexanderl",
-        "build": "1.66.0-alpha"
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "4531945dcc782db063508c4fb9dc0e07bc93e9b514ab60cb0bbb7bdc323b12f3"
       }
     },
     {
@@ -5221,7 +5282,7 @@
             }
           ],
           "helpOrder": 22,
-          "help": ["  drag-lint lint-all           [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]", "                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).", "                               --fix [--fix-naming] [--apply]: autofix every unit, as lint --fix (dry run without --apply)", "                               --rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in", "                               for the run (no --enable needed) -- the same contract as lint and lint-project.", "                               --quiet: suppress per-file progress lines written to stderr", "                               on a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1).", "                               --project <.dproj|.dpr>: report ONLY on the units that project compiles", "                               (its compile closure + their .dfm siblings). Use it when one folder holds", "                               several projects, or when the DB spans more than the project you are reviewing.", "                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf (taint-log, the three v167 ids and taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests) OFF by default; name them with --rule) (store-backed): walk the index's data_flows", "                               facts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the", "                               \"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds", "                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order.", "                               --fix [--apply]: AUTOFIX every fixable finding across the whole project.", "                               DRY RUN WITHOUT --apply. This is what the Structure form's right-click", "                               \"Fix all in project\" runs. It can rewrite many files at once -- dry-run first."]
+          "help": ["  drag-lint lint-all           [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]", "                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).", "                               --fix [--fix-naming] [--apply]: autofix every unit, as lint --fix (dry run without --apply)", "                               --rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in", "                               for the run (no --enable needed) -- the same contract as lint and lint-project.", "                               --quiet: suppress per-file progress lines written to stderr", "                               on a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1).", "                               --project <.dproj|.dpr>: report ONLY on the units that project compiles", "                               (its compile closure + their .dfm siblings). Use it when one folder holds", "                               several projects, or when the DB spans more than the project you are reviewing.", "                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf (taint-log, the three v167 ids and taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index's data_flows", "                               facts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the", "                               \"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds", "                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order.", "                               --fix [--apply]: AUTOFIX every fixable finding across the whole project.", "                               DRY RUN WITHOUT --apply. This is what the Structure form's right-click", "                               \"Fix all in project\" runs. It can rewrite many files at once -- dry-run first."]
         }
       ],
       "audience": "both",
@@ -6688,6 +6749,32 @@
       }
     },
     {
+      "id": "sql-text-rules",
+      "title": "Lint rules on SQL text: NULL, INSERT, joined words, LIKE wildcard",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.0.0",
+      "summary": "Finds = NULL and NULL in NOT IN, INSERT without a column list, SQL strings joined with no blank and (OFF) LIKE '%x', in Pascal strings, forms and .sql files",
+      "intro": "Read this to see which SQL texts the four rules read, what each one reports, and why an assignment of NULL or a computed table name stays silent.",
+      "wikiPage": "sql-text-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint script.sql --rule sql-null-comparison",
+          "usage": "drag-lint lint <file.sql> [--rule <id>] (runs the SQL text rules on a script; on a .pas file they read its strings and the form beside it)"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
+      }
+    },
+    {
       "id": "ref-type-rules",
       "title": "Lint rules on the static type of a reference",
       "group": "linting",
@@ -7137,6 +7224,41 @@
         "by": "ENGINE",
         "build": "1.55.0-alpha",
         "surfaceHash": "5633f914b1bc613874c2983cee813bcfdf0401bb54476d1d55a417654c30dba5"
+      }
+    },
+    {
+      "id": "v200-lost-object-local-time-rules",
+      "title": "Lost object and local time rules",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.70.0-alpha",
+      "summary": "field-object-overwritten, guarded-variable-reassigned, local-time-as-instant: an object lost by overwriting its variable; the local clock used as an instant",
+      "intro": "Read this when an object leaks because its field or guarded variable is given another one, or when times are stored, sent or measured with the local clock.",
+      "wikiPage": "v200-lost-object-and-local-time-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --db <db> --rule field-object-overwritten"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --db <db> --enable guarded-variable-reassigned --rule guarded-variable-reassigned"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --db <db> --enable local-time-as-instant --rule local-time-as-instant"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "96ac9a4531b4b92ccf811a15b5a9a074e346f4eca5ccbdbfb4641c1c6aa2f520"
       }
     },
     {
@@ -7942,7 +8064,7 @@
         }
       ],
       "audience": "both",
-      "pitfalls": ["A second --db is the library slot, not another project: to judge a dl:ok on a dl:shared unit use --shared-db.", "`--library-db <lib>` names the library slot too and wins over a second --db and the manifest; a missing file refuses (exit 2), `none` means no library. Without a library, a type whose ancestry lives there stays unknown: rules that need a known type stay silent on it, but a rule that stands down only on a KNOWN non-matching type keeps firing -- dataset-open-without-close reports `X.Open` on such a receiver. lint-all says so in one stderr line (`no platform library for this run`) unless --library-db is given. Since 1.70 it also names the library-dependent rules: the summary suffix counts them (N rule(s) not run, M degraded), the report names them and, under --json, a note row library-rules-not-run whose \"rules\" object maps each id to \"not-run\" or \"degraded\"; --library-db none writes no row; the exit code is unchanged.", "lint `<file>` is a strict SUBSET: project-wide rules can only fire in lint-all.", "A vendored folder INSIDE the project folder is linted as your own code until `excludeRoots` names it in `<project>\\_D-RAG\\drag-lint-project.json`."],
+      "pitfalls": ["A second --db is the library slot, not another project: to judge a dl:ok on a dl:shared unit use --shared-db.", "`--library-db <lib>` names the library slot too and wins over a second --db and the manifest; a missing file refuses (exit 2), `none` means no library. Without a library, a type whose ancestry lives there stays unknown: rules that need a known type stay silent on it, but a rule that stands down only on a KNOWN non-matching type keeps firing -- dataset-open-without-close reports `X.Open` on such a receiver. lint-all says so in one stderr line (`no platform library for this run`) unless --library-db is given. Since 1.70 it also names the library-dependent rules: the summary suffix counts them (N rule(s) not run, M degraded), the report names them and, under --json, a note row library-rules-not-run whose \"rules\" object maps each id to \"not-run\" or \"degraded\"; --library-db none writes no row; the exit code is unchanged. Since 1.71 checks withheld because another project that lists a shared unit has no current index are said the same way: a summary suffix (N check(s) on shared units withheld), a report line and, under --json, a note row shared-unit-checks-withheld with the rules and the projects (lower case) to reindex; not a finding, the exit code is unchanged.", "lint `<file>` is a strict SUBSET: project-wide rules can only fire in lint-all.", "A vendored folder INSIDE the project folder is linted as your own code until `excludeRoots` names it in `<project>\\_D-RAG\\drag-lint-project.json`."],
       "questions": [
         {
           "ask": "How healthy is my whole project against every lint rule?",
@@ -13743,7 +13865,7 @@
             }
           ],
           "helpOrder": 140,
-          "help": ["  drag-lint datamodule report  <module> (--db <project.sqlite> | --project <x.dproj>) [--json]", "                               One data module (or form): <module> = root object name (dmMain), class (TdmMain) or unit /", "                               .dfm base name (DmMain). Components by role (dataset, data source, field, connection,", "                               transaction, update object), grouped by Connection / Transaction ([other module] for a", "                               dotted value); per dataset its tables, persistent fields, SQL, UpdateObject, MasterSource,", "                               .dfm events, the code calls on it (Open / Close / Post / ApplyUpdates / ExecSQL ...: receiver", "                               <module>.<name> anywhere, bare / Self.<name> in its own unit) and the .dfm properties that bind", "                               it (own .dfm and other .dfm files); consumers (units naming the module, .dfm files binding its", "                               components); links to other modules; unused data components (no code reference, no .dfm", "                               binding, no string literal: a candidate list); DataSet assigned in code (data_flows).", "                               With no .dfm of that name: a class or unit whose class fields are data components (an ORM3", "                               ViewModel: FMemTable: TFDMemTable) -- kind code; consumers = the units that use it; a field is", "                               used only by a reference in its own unit.", "                               Read-only. Exit 0 = report; 1 = no form or data module of that name; 2 = usage (no sub-verb,", "                               no module, no --db / --project, no index); 3 = unknown flag."]
+          "help": ["  drag-lint datamodule report  <module> (--db <project.sqlite> | --project <x.dproj>) [--json]", "                               One data module (or form): <module> = root object name (dmMain), class (TdmMain) or unit /", "                               .dfm base name (DmMain). Components by role (dataset, data source, field, connection,", "                               transaction, update object), grouped by Connection / Transaction ([other module] for a", "                               dotted value); per dataset its tables, persistent fields, SQL, UpdateObject, MasterSource,", "                               .dfm events, the code calls on it (Open / Close / Post / ApplyUpdates / ExecSQL ...: receiver", "                               <module>.<name> anywhere, bare / Self.<name> in its own unit) and the .dfm properties that bind", "                               it (own .dfm and other .dfm files); consumers (units naming the module, .dfm files binding its", "                               components); links to other modules; unused data components (no code reference, no .dfm", "                               binding, no string literal: a candidate list); DataSet assigned in code (data_flows).", "                               With no .dfm of that name: a class or unit whose class fields are data components (an MVVM", "                               ViewModel: FMemTable: TFDMemTable) -- kind code; consumers = the units that use it; a field is", "                               used only by a reference in its own unit.", "                               Read-only. Exit 0 = report; 1 = no form or data module of that name; 2 = usage (no sub-verb,", "                               no module, no --db / --project, no index); 3 = unknown flag."]
         },
         {
           "type": "cli",
@@ -14282,7 +14404,7 @@
       "owner": "ENGINE",
       "status": "internal",
       "since": "1.56.0-alpha",
-      "summary": "Imports a Delphi code-coverage report (EMMA or Cobertura XML) beside the index, names records matching no routine, and feeds the ask risk chart",
+      "summary": "Reads the text XML report of a Delphi code coverage tool into the index and lists routines that are complex but not covered by tests",
       "intro": "Read this when your tests already produce a coverage report and you want to know which complex routines they leave untested. import-coverage matches the report to the indexed routines by file and routine name, stores the records next to the index, and lists everything that did not match; ask risk then ranks the routines by complexity times missing coverage.",
       "wikiPage": "import-coverage",
       "surfaces": [
@@ -14637,6 +14759,69 @@
         "by": "ENGINE",
         "build": "1.52.0-alpha",
         "surfaceHash": "f89089fdb7a9a41f3d54b3ef060dec23d32dba5056926258d4d034809748c5a5"
+      }
+    },
+    {
+      "id": "explorer",
+      "title": "Project Explorer",
+      "group": "graphs-reports",
+      "owner": "ENGINE",
+      "status": "experimental",
+      "since": "2.0.0",
+      "summary": "Writes one offline HTML page that shows the units and classes of a project by area, with links to the source",
+      "intro": "Read this when a project is new to you. explorer writes one HTML file from the index: the units of the project in areas, their classes and a link to each source file. It needs no server, no network and no Graphviz, and the same index and README give the same bytes.",
+      "wikiPage": "explorer",
+      "surfaces": [
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Generate & Export > Project Explorer...",
+          "steps": ["Open the project", "Choose drag-lint > Generate & Export > Project Explorer...", "When the index is missing or old, choose whether to build or update it first", "The page opens in the drag-lint Chart window, or in the browser when that window is not available"]
+        },
+        {
+          "type": "cli",
+          "verb": "explorer",
+          "usage": "drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links]",
+          "flags": [
+            {
+              "name": "--db",
+              "arg": "<project.sqlite>"
+            },
+            {
+              "name": "--project",
+              "arg": "<x.dproj>"
+            },
+            {
+              "name": "--output",
+              "arg": "<file.html>"
+            },
+            {
+              "name": "--json"
+            },
+            {
+              "name": "--no-source-links"
+            }
+          ],
+          "helpOrder": 143,
+          "help": ["  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links]", "                               Project Explorer: one offline HTML file with the units and classes of the project by area.", "                               Own code only: the units the project file names; the header counts the units left out.", "                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).", "                               --no-source-links leaves out every full path and source link, for a file that leaves the team.", "                               Same index and README -> byte-identical output. Read-only for the index; needs no Graphviz.", "                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or an index without", "                               own units (nothing is written); 3 = unknown flag."]
+        }
+      ],
+      "audience": "both",
+      "requires": ["index"],
+      "questions": [
+        {
+          "ask": "I am new to this project. How do I see what it consists of?",
+          "command": "drag-lint explorer --project <App.dproj> --output <file.html>   (then open the file in a browser)"
+        },
+        {
+          "ask": "How do I send the project page to somebody outside the team?",
+          "command": "drag-lint explorer --project <App.dproj> --output <file.html> --no-source-links"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "281940bd0ce40a19defbae8f1880ac0f4e08eb0d9ea0081bab5bb4da447bc09e"
       }
     },
     {
@@ -17685,7 +17870,7 @@
             }
           ],
           "helpOrder": 28,
-          "help": ["  drag-lint lsp                --db <file.sqlite>    (LSP stdio server) [--stdio] [--parent-pid <n>] [--clientProcessId <n>] [--target-compiler <ver|auto>]", "                               --stdio and --clientProcessId are accepted and IGNORED -- editor clients pass them;", "                               stdio is the only transport, and --parent-pid is the shutdown watch that DOES act.", "                               in lsp mode the engine also listens on a per-user maintenance pipe -- see `drag-lint shutdown`.", "                               --proxy [--delphi-lsp <path>] [--trace <file>] [--no-project-settings] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>] [--delphi-lsp-bits 32|64]: relay in front of RAD Studio's DelphiLSP,", "                               so registering drag-lint as the Code Insight server keeps the compiler front end.", "                               --trace appends every relayed LSP message to <file> with a direction tag (C>S / S>C); off by default.", "                               the proxy gives DelphiLSP the settings of the open file's project (its .delphilsp.json) while the client sends none; --no-project-settings switches that off.", "                               --merge-diagnostics: append drag-lint's lint findings to DelphiLSP's publishDiagnostics (one notification, source-tagged); OFF by default.", "                               --merge-completion: union drag-lint's completion items into DelphiLSP's reply, keyed on (label, kind); DelphiLSP's items first; OFF by default.", "                               --merge-hover: append drag-lint's hover facts to DelphiLSP's hover after a --- rule, or answer with them alone when DelphiLSP has none; OFF by default.", "                               --merge-definition: drag-lint's definition when DelphiLSP's is null or empty; answer references and workspace/symbol in the proxy (DelphiLSP has neither); OFF by default.", "                               --merge-navigation: answer type and call hierarchy, typeDefinition, documentHighlight and foldingRange in the proxy, for each of those providers DelphiLSP does not advertise; OFF by default.", "                               --merge-budget-ms <n>: per-frame budget for a merge handler; over budget forwards DelphiLSP's bytes untouched (default 300).", "                               --delphi-lsp-bits 32|64: which DelphiLSP the proxy spawns (64 = bin64\\DelphiLSP.exe, the default; 32 = bin\\DelphiLSP.exe); --delphi-lsp <path> wins over it.", "                               --full-rules: run the FULL rule set (built-ins included) out-of-process on every didSave and publish the complete finding set; OFF by default -- costs one `lint` run per save, reported on stderr.", "  drag-lint index <dir> --db <file.sqlite> --resolve-only   (re-derive call edges / ancestry / helpers / purity verdicts from the STORED parses; skips the walk entirely --", "                               the cheap remedy when resolver_fingerprint says the edges are stale, since no parse became wrong)", "                               ONLY safe if no source changed since the parse: a changed file is WITHHELD, and after the clear this pass runs it HAS NO EDGES OR MEMBER ACCESSES until a plain index", "                               it writes edges INSIDE this one index only -- no cross-store edges are written (measured", "                               2026-09-22: 0 refs.external_target in every project DB; re-resolving the libraries under", "                               resolver 1.5.1 added 13 intra-library edges per platform, and nothing across stores)", "  drag-lint index --project <file.dproj> --db <file.sqlite> --resolve-only   (the same, for a PROJECT database -- the form", "                               to type there: without --resolve-only the <dir> form above widens a project DB into a folder DB)", "                               a DB resolved against a library and re-resolved with no library store attached warns on stderr (WARNING: index: no library store attached: library bindings are kept from the last library run, not refreshed; pass --library-db <library.sqlite>) and keeps the stored bindings (1.52; 1.51.1 cleared them).", "  drag-lint index --all --resolve-only   (the same, across every manifest section -- the only command that reaches them all;", "                               use it to repair indexes stamped by a build that skipped the pass, which no later build can detect)", "                               library-first resolve: a section with libraryResolve whose platform library is not READY (missing, rebuilding, stale extractor) is resolved without it; the run marks the DB pending (schema_meta library_resolve_state) and says on stderr that the result is INCOMPLETE. The next index run re-resolves it once the library is ready, no flag needed."]
+          "help": ["  drag-lint lsp                --db <file.sqlite>    (LSP stdio server) [--stdio] [--parent-pid <n>] [--clientProcessId <n>] [--target-compiler <ver|auto>]", "                               --stdio and --clientProcessId are accepted and IGNORED -- editor clients pass them;", "                               stdio is the only transport, and --parent-pid is the shutdown watch that DOES act.", "                               in lsp mode the engine also listens on a per-user maintenance pipe -- see `drag-lint shutdown`.", "                               --proxy [--delphi-lsp <path>] [--trace <file>] [--no-project-settings] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>] [--delphi-lsp-bits 32|64]: relay in front of RAD Studio's DelphiLSP,", "                               so registering drag-lint as the Code Insight server keeps the compiler front end.", "                               --trace appends every relayed LSP message to <file> with a direction tag (C>S / S>C); off by default.", "                               the proxy gives DelphiLSP the settings of the open file's project (its .delphilsp.json) while the client sends none; --no-project-settings switches that off.", "                               --merge-diagnostics: append drag-lint's lint findings to DelphiLSP's publishDiagnostics (one notification, source-tagged); OFF by default.", "                               --merge-completion: union drag-lint's completion items into DelphiLSP's reply, keyed on (label, kind); DelphiLSP's items first; OFF by default.", "                               --merge-hover: append drag-lint's hover facts of the symbol DelphiLSP's declaration link names to its hover after a --- rule (no such symbol in the index: nothing), or answer alone when DelphiLSP has none; OFF by default.", "                               --merge-definition: drag-lint's definition when DelphiLSP's is null or empty; answer references and workspace/symbol in the proxy (DelphiLSP has neither); OFF by default.", "                               --merge-navigation: answer type and call hierarchy, typeDefinition, documentHighlight and foldingRange in the proxy, for each of those providers DelphiLSP does not advertise; OFF by default.", "                               --merge-budget-ms <n>: per-frame budget for a merge handler; over budget forwards DelphiLSP's bytes untouched (default 300).", "                               --delphi-lsp-bits 32|64: which DelphiLSP the proxy spawns (64 = bin64\\DelphiLSP.exe, the default; 32 = bin\\DelphiLSP.exe); --delphi-lsp <path> wins over it.", "                               --full-rules: run the FULL rule set (built-ins included) out-of-process on every didSave and publish the complete finding set; OFF by default -- costs one `lint` run per save, reported on stderr.", "  drag-lint index <dir> --db <file.sqlite> --resolve-only   (re-derive call edges / ancestry / helpers / purity verdicts from the STORED parses; skips the walk entirely --", "                               the cheap remedy when resolver_fingerprint says the edges are stale, since no parse became wrong)", "                               ONLY safe if no source changed since the parse: a changed file is WITHHELD, and after the clear this pass runs it HAS NO EDGES OR MEMBER ACCESSES until a plain index", "                               it writes edges INSIDE this one index only -- no cross-store edges are written (measured", "                               2026-09-22: 0 refs.external_target in every project DB; re-resolving the libraries under", "                               resolver 1.5.1 added 13 intra-library edges per platform, and nothing across stores)", "  drag-lint index --project <file.dproj> --db <file.sqlite> --resolve-only   (the same, for a PROJECT database -- the form", "                               to type there: without --resolve-only the <dir> form above widens a project DB into a folder DB)", "                               a DB resolved against a library and re-resolved with no library store attached warns on stderr (WARNING: index: no library store attached: library bindings are kept from the last library run, not refreshed; pass --library-db <library.sqlite>) and keeps the stored bindings (1.52; 1.51.1 cleared them).", "  drag-lint index --all --resolve-only   (the same, across every manifest section -- the only command that reaches them all;", "                               use it to repair indexes stamped by a build that skipped the pass, which no later build can detect)", "                               library-first resolve: a section with libraryResolve whose platform library is not READY (missing, rebuilding, stale extractor) is resolved without it; the run marks the DB pending (schema_meta library_resolve_state) and says on stderr that the result is INCOMPLETE. The next index run re-resolves it once the library is ready, no flag needed."]
         }
       ],
       "audience": "both",
@@ -19066,7 +19251,7 @@
           "command": "drag-lint repo regen-build --plan-dir <plan dir> --target \"<new connection>\" --discard"
         }
       ],
-      "notes": "1.64 plan and verify, 1.65 build. 1.66 (RG-C): rehearsed on two ORM3 copies (2,863 and 1,784,985 rows, regen-verify 0, every row count equal): legacy UDFs declared again, orphaned grants and USAGE-on-domain rows left out and listed in report.txt, zero-length BLOBs kept, SQL dialect 1 databases refused. 1.67 (RG-D): public after the owner read the rehearsal log; regen-build prints the owner's next steps; the swap stays an owner step for good. 1.67 (PIPEMOD-FB): --via-modules (opt-in) moves the rows through dl-data-firebird.exe (code copied from the in-engine pump; the engine keeps its copy until the default flips in 1.68): ONE read-only snapshot in the source module, one commit per batch of 1000 rows in the target module (which checks the INCOMPLETE mark of this plan before it writes), journal MODULE / TABLE-BEGIN / BATCH / TABLE-DONE lines; regen-build without the flag is unchanged.",
+      "notes": "1.64 plan and verify, 1.65 build. 1.66 (RG-C): rehearsed on two production-size copies (2,863 and 1,784,985 rows, regen-verify 0, every row count equal): legacy UDFs declared again, orphaned grants and USAGE-on-domain rows left out and listed in report.txt, zero-length BLOBs kept, SQL dialect 1 databases refused. 1.67 (RG-D): public after the owner read the rehearsal log; regen-build prints the owner's next steps; the swap stays an owner step for good. 1.67 (PIPEMOD-FB): --via-modules (opt-in) moves the rows through dl-data-firebird.exe (code copied from the in-engine pump; the engine keeps its copy until the default flips in 1.68): ONE read-only snapshot in the source module, one commit per batch of 1000 rows in the target module (which checks the INCOMPLETE mark of this plan before it writes), journal MODULE / TABLE-BEGIN / BATCH / TABLE-DONE lines; regen-build without the flag is unchanged.",
       "access": "cli-only",
       "accessReviewed": {
         "date": "2026-12-04",
@@ -20737,7 +20922,7 @@
             }
           ],
           "helpOrder": 116,
-          "help": ["  drag-lint repo init           (--repo <file> | --project <project file>)   (create an empty field repository; exit 1 when the file exists)", "  drag-lint repo info           (--repo <file> | --project <project file>) [--json|--format json]   (path, schema version, rows per table, DL_META keys; exit 1 when not a repository)", "  drag-lint repo import-fb      --connection \"<Firebird connection string>\" (--repo <file> | --project <project file>) [--replace]   (copy the FIB$ registry tables; ALIGNMENT -2 becomes NULL; read-only on Firebird; --replace writes a before-import text backup first; exit 1 failure, 2 schema drift)", "  drag-lint repo seed-fb        (--connection \"<Firebird connection string>\" | --ddl <file.sql>[;...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]   (fill an EMPTY repository from the Firebird schema or a DDL script; prints the change set and writes nothing unless --apply or --select; read-only on Firebird)", "  drag-lint repo refresh-schema (--connection \"<Firebird connection string>\" | --ddl <file.sql>[;...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]   (re-read the schema into a filled repository as a change set: new and changed values are checked, vanished ones are unchecked deletes; hand-edited columns are never touched; no --apply = dry run; --select <id file> writes exactly the listed ids; schema 8: also column position, own default, COMPUTED BY, identity, precision, charset, collation, COMMENT ON text, CHECK text, constraint index, sequence options, tables (global temporary, external) and indices, then DL_META schema_facts_version = 8 once every fact change is applied)", "  drag-lint repo backup         (--repo <file> | --project <project file>) [--format text|sql|zip] [--output <file>]   (write a backup of the field repository: text = the diffable text file (the default, <repo>.txt), sql = an SQL script of the DDL and one INSERT per row (<repo>.sql), zip = a zip of a consistent copy of the repository file (<repo>.zip); a backup of the DATABASE is repo backup --connection)", "  drag-lint repo restore        --in <backup file> (--repo <file> | --project <project file>) [--format text|sql|zip] [--replace]   (create the repository when missing; give the --format the file was written in; a malformed or damaged backup prints a message, exits 2 and changes nothing) A #DLREPO 7 or 8 text backup restores into the current schema (9, 1.67).", "  drag-lint repo gen-memtable   --in <csv file> [--name <Name>] [--output <file>]   (Pascal source that builds the fields of a TFDMemTable from a field-definition CSV; exit 2 on a bad CSV)", "  drag-lint repo gen-param-array (--in <unit.pas> [--dfm <file>] | --project <X.dproj> --all [--only <unit,...>]) [--query <Name>] [--table <Name>] [--step-size <n>] [--progress-form <Form>] [--prepare-queries] [--plan | --apply --project <X.dproj> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] [--json]   (FireDAC Array-DML loop from the unit's DFM, inserted as a braced comment before the final end.; no flag prints the block, --plan the diff, --apply writes through ONE compile gate; --prepare-queries first does the IDE assistant's query preparation (each SELECT TFDQuery gets its TFDUpdateSQL INSERT SQL, ObjectView=False, no CachedUpdates; update object / schema adapter renamed ZZZ* (parked, not deleted, so it can be restored), persistent fields removed with their declarations; .dfm + .pas diffs in --plan, both written through the gate); exit 1 a unit refused or no block, 2 bad flags or a baseline that does not build)", "  drag-lint repo gen-orm        (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (new i<T>.PAS + u<T>.PAS ORM units per repository table; 1.71: the u units are runtime units and declare no Register -- gen-orm writes one design-time pair with them, uMicOrmRegister.PAS (the only Register: RegisterComponents('Micronite', ...) over every Tmc<T> of the folder, a unit that still registers itself left to do so) and the design-only package dclMicOrm.dpk (requires rtl, vcl, dbrtl, FireDAC*; contains uMicOrmRegister and every i / u unit; no runtime ORM package exists); --db / --library-db: each uses clause lists the unit the index says declares a symbol, the generator's table where it does not know; dry run prints the diff, --apply writes 7-bit ASCII, an existing file is first copied to <file>.BCKn; prints add to project: per new file; 1.65: an enumeration column (ISENUM) starts at Low(T), streams as its byte via DefineProperties (DB-RAD regions 16 / 17) and is stored as a byte (AsByte) or an integer (any other FIELD_AS_TYPE); 1.66: every u<T> also gets BinWrite / BinRead for the binary object format (DB-RAD regions 18 / 19: one TMicBinaryWriter call per column in name order, BinRead its mirror; an enumeration is one byte, ToByte / FromByte; 1.67: region 19 reads an enumeration with AReader.ReadEnumByte<TEnum>('X'), never TEnum.FromByte); 1.67: the DefineProperties handlers of an enumeration column are Read<X>Byte / Write<X>Byte with X = the column name without '_' (the stream property stays '<column>Byte'); TDate / TTime columns go through TDateTime(fX) in regions 10 / 11 (1.66); --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.", "  drag-lint repo update-orm     (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--overwrite-edited <id,...|all>] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a TableTools unit is removed (uses -X) only when every name the unit uses resolves and none needs it, and a clause holding {$IFDEF} or a comment is never rewritten (its changes are listed as uses ?-X / ?+X); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 1 with --apply (a dry run lists them, exit 0); each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 1 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); --save-form legacy (default) = the FIELD_AS_TYPE parameter binding that existing generated units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear; 1.65: a u<T> unit of a table with an enumeration column that lacks region 16 / 17 (DefineProperties + Read/Write<X>Byte) gets them -- region 16 after the AssignTo declaration, region 17 behind the AssignTo body (else after the end of Initialize) -- so stored False on the enumeration is never written without the byte stream; when a place is missing the unit keeps its identifier stream (no stored False) and the run lists 'skipped <file>: regions 16 / 17 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a u<T> unit of any table that lacks region 18 / 19 (BinWrite / BinRead) gets them -- region 18 behind region 16 or else the AssignTo declaration, region 19 behind region 17 or else the end of Initialize -- and ', uMicBinaryStream' behind the last unit of its interface uses clause; a class that declares BinWrite / BinRead itself (a hand-written prototype), a missing place or a uses clause holding a compiler directive or a path gets nothing (comments there do not count) and the run lists 'skipped <file>: regions 18 / 19 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a region WITHOUT a hash whose body holds a line no generator form writes (hand code; legacy generator output under the OrmLegacyForm equivalences and the named TableTools line forms is not) is kept and listed 'REFUSED region <id>, hand code in a region without a hash (...)'; --overwrite-edited <id> overwrites it; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)", "  drag-lint repo upgrade-orm-headers (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--fix-callers --db <index>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (one-time, 1.54: replaces the generated with-header of Assign / AssignTo and the unused Reader locals in the existing u<T> units, and AssignI by the overloaded Assign in each i<T> + u<T> pair (both units or neither); dry-run diff unless --apply; a hand-edited header or pair is listed and left alone; every remaining call of AssignI is listed as file(line); --fix-callers --db <index> (1.66): also rewrites the calls of AssignI that the index (built before the upgrade) resolves onto a converted pair's Tmc<T> / Imc<T> (find-callers --receiver-type), in any file, each listed as caller L:C AssignI -> Assign (type) in the dry run; other receivers and untyped calls stay, and a file whose sites no longer read AssignI( is left alone and listed as stale; run repo update-orm as well, it rewrites the regions; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)", "  drag-lint repo gen-orm-tests  (--repo <file> | --project <project file>) --tests-dir <folder> [--table <T,...>] [--apply [--no-backup]]   (1.66, 1.67: per table one DUnitX unit Test.BinRoundTrip.<T>.pas -- fixture class TOrmFixture<T> (Fill: every stored column a named value of its own; FirstDiff: the first column that differs, doubles / timestamps bit for bit); TBinRoundTrip<T>Tests: FilledRoundTrip, DefaultsOverwriteFilled, TruncatedStreamRaises, FirstDiffNamesEachColumn (BinWrite -> BinRead, regions 18 / 19); TOrmObject<T>Tests: MStreamsRoundTrip (Writer / Reader, regions 10 / 11), ComponentRoundTrip (WriteComponent / ReadComponent), AssignCopiesEveryColumn, AssignSharesNoObject (region 4), AssignInterfaceIsDeepCopy (region 5), InitializeResetsEveryColumn (region 3); NoStoredColumnStreamsNothing for a table without a stored column. Per keyed table also Test.ServerLoad.<T>.pas: TDataService_<T>_SERVER on the test project's uOrmTestDb (OrmTestThreadStorage / OrmTestLog on a TEST database -- the tests write): LoadMissLeavesObjectUnchanged and, with a nullable non-key column, NullSurvivesLoadSave in DUnitX category OrmNull (owner decision H6 open). Dry run unless --apply; prints 'add to project: <file>' per new unit; 'skipped <file>: column <C> has no Binary form (VAR_TYPE <V>); ...' and 'skipped <file>: no SERVER Load test: <why>' (no key, or a key that is not an integer / string). Exit 1 without --tests-dir <existing folder> or for an unknown table.)", "  drag-lint repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> --client-dir <folder> [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units (1.67: the server DI unit is unit uDIContainerConfig; was DIContainerConfig); the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (the shared COMMON folder) and from the index: a customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.", "  drag-lint repo migrate        (--repo <file> | --project <project file>) [--apply]   (schema 1 .. 10 -> 11: 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-11 file prints already at schema 11)", "  drag-lint repo check          (--repo <file> | --project <project file>) [--dfm <file.dfm>[;...]] [--json]   (read-only: FIELD_KIND vs ISCALCULATED/ISLOOKUP, lookup wiring, calc and event macros, dependency cycles, ALIGNMENT, layout-event and grid-column rows; schema 4: {{ALIAS.FIELD}} inputs, their paths and bindings, relations and their parent keys; schema 8: indices and their segments, identity and computed columns, table kinds, CHECK text; schema 9: dataset-home-missing (WARN: the DFM of a dataset home is gone or no longer has the dataset; rows never deleted); schema 10: provenance-orphan; schema 11: view-event-unknown / view-event-empty (ERROR), view-event-orphan (WARN: no stored column of the view); 1.70: calc-order (WARN: a hand-written OnCalcFields handler of a --dfm form or of a dataset home last assigns a calc field before it first assigns a field its CALC_BODY reads; code in DLFR regions does not count); exit 0 clean, 1 findings)", "  drag-lint repo paths          (--from <table> --to <table> | --stats) [--depth <n>] (--repo <file> | --project <project file>) [--json]   (read-only, 1.55: the relation paths from a home table UP to a parent table within --depth steps (default 3): FKs onto a PK / UNIQUE of the schema facts plus confirmed FORM / HAND relations; a parent with no key is never an edge; each path with its default input alias (TABLE, TABLE_2, ...) and the rule that chooses it: stored IS_DEFAULT, exactly one path, or ambiguous (asked once, never chosen by data); --stats instead counts the reachable and ambiguous table pairs at depth 1..n; exit 0 listed, 1 no path, 2 usage)", "  drag-lint repo gen-const      (--repo <file> | --project <project file>) [--unit <UnitName>] --output <file.pas> [--table <T,...>] [--datamodule <Name>] [--dry-run]   (the repository as ONE read-only Pascal unit shared by SERVER and CLIENT: constant record arrays per table; with --datamodule <Name> instead a data module unit plus its .dfm whose TFDMemTables open PRE-FILLED and read only, no fill code; default tables DL_FIELDS_INFO, DL_DATASETS_INFO, DL_ENUMVALUES, DL_ERROR_MESSAGES; writes only --output and the .dfm beside it; exit 2 on a bad --table / --unit / --datamodule / --output) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.", "  drag-lint repo check-const    (--repo <file> | --project <project file>) --unit-file <file.pas>   (does a unit written by gen-const still match the repository? exit 0 current, 1 stale naming the changed tables or the edited form, 2 the check could not be made; a pre-build step)", "  drag-lint repo read-dfm       (--dfm <file.dfm>[;...] | --project-dfms --db <project index>) [--dataset <Name>] --direction dfm-to-repo (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json] [--db <project index>]   (the persistent fields of a form's datasets as a change set: data, calc, lookup, internal-calc and aggregate fields, captions / formats / widths, lookup wiring, OnCalcFields code as CALC_BODY with {{FIELD}} component macros, OnGetText / OnSetText / OnValidate / OnChange code and OnGetDisplayText / OnCustomDrawCell code of TcxGridDBTableView columns (1.71: every other column event of the 14 the forms of two large client/server app clients assign, and every event of a banded / layout column, into DL_LAYOUT_EVENTS, see repo read-grid), the column order of table and banded grid views and each column's in-place editor, PropertiesClassName and its Properties.* lines as the form has them (DL_GRID_COLUMNS; the editor needs schema 5, an older repository gets a warning); 1.69.1: the events of the grid VIEWS themselves into DL_GRID_VIEW_EVENTS (schema 11), the same rows and rules as repo read-grid, an inherited view included; code in generated DLFR regions (hashed or volatile) is not read back; needs a schema-4 repository or later (schema 7: also LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS of non-data fields); text or binary DFM, BDE or FireDAC; the table comes from UpdateTableName, TableName or a one-table SELECT, a join gives every field its own table, a calc reading several tables goes to the child end with {{ALIAS.FIELD}} inputs (alias = the table name) and DL_FIELD_INPUTS / DL_RELATIONS rows (the form's ON / WHERE joins choose the path; a join on a parent key with no FK is offered as a FORM relation, unchecked), a memory table takes the source of its AttachedTo or of a literal AttachTable / CloneCursor / CopyDataSet / CopyData / AppendData / Data := (cycle or two sources = unresolved), a link source, a lookup dataset and a grid's dataset that the module only inherits are read from the DFM of the ancestor form / data module (ancestor class from the unit beside the DFM, the one DFM of the same folder with that root class; not found or two = a warning, nothing picked), AttachTable(X.Table, ...) links to dataset X, an inherited dataset of an inherited form or module is itself read from the ancestor DFM (handler code from the unit of the form that states it), a module dmX.tblY that is not in the form's folder is found through the units the form's unit uses, in the project folder (nearest folder with a .dpr/.dproj/.dpk, up to three levels up) and below it, folders starting with __ or . left out, two candidates = a warning, nothing picked, anything else is listed as UNRESOLVED; with --dataset --json also lists the persistent fields and the repository fields of the table; --db <project index> = the index the lineage facts are read from: a persistent data field without a table column that code fills from other fields is proposed as insert DL_FIELDS_INFO T|F: derived(direct|aggregate); inputs {{..}} + insert DL_FIELD_INPUTS T|F||ALIAS, all unchecked (write them with --select), without it one warning lineage: skipped (no index); no --apply = dry run; exit 1 read / apply failure, 2 usage or a bad --select file) --project-dfms (1.67) reads every DFM the --db project index holds (dfm_objects), instead of a --dfm list. A dataset with no Firebird table (a memory table, a TTable / TQuery with no TableName and no SQL, or a dataset filled by CopyDataSet / AttachedTo from such a one) is read into a DATASET HOME (schema 9): its fields are DL_FIELDS_INFO rows of TABLE_NAME @<Form>.<Dataset>, one DL_DATASET_HOMES row names the form, dataset, class, DFM path, LINKED_FROM and FieldDefs; a home name over 68 characters is blocked, never truncated; a schema-8 repository skips them with one warning. Every other stated property of a data field (Required, EditMask, ReadOnly, Precision, Size of a non-string field; not Origin) goes to FIELD_PROPS. The grid columns of a view on a dataset with no table are stored under its dataset home, those of a view on a CopyDataSet / AttachedTo dataset under the linked table (1.67; before: no TABLE_NAME)."]
+          "help": ["  drag-lint repo init           (--repo <file> | --project <project file>)   (create an empty field repository; exit 1 when the file exists)", "  drag-lint repo info           (--repo <file> | --project <project file>) [--json|--format json]   (path, schema version, rows per table, DL_META keys; exit 1 when not a repository)", "  drag-lint repo import-fb      --connection \"<Firebird connection string>\" (--repo <file> | --project <project file>) [--replace]   (copy the FIB$ registry tables; ALIGNMENT -2 becomes NULL; read-only on Firebird; --replace writes a before-import text backup first; exit 1 failure, 2 schema drift)", "  drag-lint repo seed-fb        (--connection \"<Firebird connection string>\" | --ddl <file.sql>[;...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]   (fill an EMPTY repository from the Firebird schema or a DDL script; prints the change set and writes nothing unless --apply or --select; read-only on Firebird)", "  drag-lint repo refresh-schema (--connection \"<Firebird connection string>\" | --ddl <file.sql>[;...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]   (re-read the schema into a filled repository as a change set: new and changed values are checked, vanished ones are unchecked deletes; hand-edited columns are never touched; no --apply = dry run; --select <id file> writes exactly the listed ids; schema 8: also column position, own default, COMPUTED BY, identity, precision, charset, collation, COMMENT ON text, CHECK text, constraint index, sequence options, tables (global temporary, external) and indices, then DL_META schema_facts_version = 8 once every fact change is applied)", "  drag-lint repo backup         (--repo <file> | --project <project file>) [--format text|sql|zip] [--output <file>]   (write a backup of the field repository: text = the diffable text file (the default, <repo>.txt), sql = an SQL script of the DDL and one INSERT per row (<repo>.sql), zip = a zip of a consistent copy of the repository file (<repo>.zip); a backup of the DATABASE is repo backup --connection)", "  drag-lint repo restore        --in <backup file> (--repo <file> | --project <project file>) [--format text|sql|zip] [--replace]   (create the repository when missing; give the --format the file was written in; a malformed or damaged backup prints a message, exits 2 and changes nothing) A #DLREPO 7 or 8 text backup restores into the current schema (9, 1.67).", "  drag-lint repo gen-memtable   --in <csv file> [--name <Name>] [--output <file>]   (Pascal source that builds the fields of a TFDMemTable from a field-definition CSV; exit 2 on a bad CSV)", "  drag-lint repo gen-param-array (--in <unit.pas> [--dfm <file>] | --project <X.dproj> --all [--only <unit,...>]) [--query <Name>] [--table <Name>] [--step-size <n>] [--progress-form <Form>] [--prepare-queries] [--plan | --apply --project <X.dproj> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] [--json]   (FireDAC Array-DML loop from the unit's DFM, inserted as a braced comment before the final end.; no flag prints the block, --plan the diff, --apply writes through ONE compile gate; --prepare-queries first does the IDE assistant's query preparation (each SELECT TFDQuery gets its TFDUpdateSQL INSERT SQL, ObjectView=False, no CachedUpdates; update object / schema adapter renamed ZZZ* (parked, not deleted, so it can be restored), persistent fields removed with their declarations; .dfm + .pas diffs in --plan, both written through the gate); exit 1 a unit refused or no block, 2 bad flags or a baseline that does not build)", "  drag-lint repo gen-orm        (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (new i<T>.PAS + u<T>.PAS ORM units per repository table; 1.71: the u units are runtime units and declare no Register -- gen-orm writes one design-time pair with them, uMicOrmRegister.PAS (the only Register: RegisterComponents('Micronite', ...) over every Tmc<T> of the folder, a unit that still registers itself left to do so) and the design-only package dclMicOrm.dpk (requires rtl, vcl, dbrtl, FireDAC*; contains uMicOrmRegister and every i / u unit; no runtime ORM package exists); --db / --library-db: each uses clause lists the unit the index says declares a symbol, the generator's table where it does not know; dry run prints the diff, --apply writes 7-bit ASCII, an existing file is first copied to <file>.BCKn; prints add to project: per new file; 1.65: an enumeration column (ISENUM) starts at Low(T), streams as its byte via DefineProperties (DB-RAD regions 16 / 17) and is stored as a byte (AsByte) or an integer (any other FIELD_AS_TYPE); 1.66: every u<T> also gets BinWrite / BinRead for the binary object format (DB-RAD regions 18 / 19: one TMicBinaryWriter call per column in name order, BinRead its mirror; an enumeration is one byte, ToByte / FromByte; 1.67: region 19 reads an enumeration with AReader.ReadEnumByte<TEnum>('X'), never TEnum.FromByte); 1.67: the DefineProperties handlers of an enumeration column are Read<X>Byte / Write<X>Byte with X = the column name without '_' (the stream property stays '<column>Byte'); TDate / TTime columns go through TDateTime(fX) in regions 10 / 11 (1.66); --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.", "  drag-lint repo update-orm     (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--overwrite-edited <id,...|all>] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a TableTools unit is removed (uses -X) only when every name the unit uses resolves and none needs it, and a clause holding {$IFDEF} or a comment is never rewritten (its changes are listed as uses ?-X / ?+X); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 1 with --apply (a dry run lists them, exit 0); each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 1 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); --save-form legacy (default) = the FIELD_AS_TYPE parameter binding that existing generated units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear; 1.65: a u<T> unit of a table with an enumeration column that lacks region 16 / 17 (DefineProperties + Read/Write<X>Byte) gets them -- region 16 after the AssignTo declaration, region 17 behind the AssignTo body (else after the end of Initialize) -- so stored False on the enumeration is never written without the byte stream; when a place is missing the unit keeps its identifier stream (no stored False) and the run lists 'skipped <file>: regions 16 / 17 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a u<T> unit of any table that lacks region 18 / 19 (BinWrite / BinRead) gets them -- region 18 behind region 16 or else the AssignTo declaration, region 19 behind region 17 or else the end of Initialize -- and ', uMicBinaryStream' behind the last unit of its interface uses clause; a class that declares BinWrite / BinRead itself (a hand-written prototype), a missing place or a uses clause holding a compiler directive or a path gets nothing (comments there do not count) and the run lists 'skipped <file>: regions 18 / 19 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a region WITHOUT a hash whose body holds a line no generator form writes (hand code; legacy generator output under the OrmLegacyForm equivalences and the named TableTools line forms is not) is kept and listed 'REFUSED region <id>, hand code in a region without a hash (...)'; --overwrite-edited <id> overwrites it; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)", "  drag-lint repo upgrade-orm-headers (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--fix-callers --db <index>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (one-time, 1.54: replaces the generated with-header of Assign / AssignTo and the unused Reader locals in the existing u<T> units, and AssignI by the overloaded Assign in each i<T> + u<T> pair (both units or neither); dry-run diff unless --apply; a hand-edited header or pair is listed and left alone; every remaining call of AssignI is listed as file(line); --fix-callers --db <index> (1.66): also rewrites the calls of AssignI that the index (built before the upgrade) resolves onto a converted pair's Tmc<T> / Imc<T> (find-callers --receiver-type), in any file, each listed as caller L:C AssignI -> Assign (type) in the dry run; other receivers and untyped calls stay, and a file whose sites no longer read AssignI( is left alone and listed as stale; run repo update-orm as well, it rewrites the regions; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)", "  drag-lint repo gen-orm-tests  (--repo <file> | --project <project file>) --tests-dir <folder> [--table <T,...>] [--apply [--no-backup]]   (1.66, 1.67: per table one DUnitX unit Test.BinRoundTrip.<T>.pas -- fixture class TOrmFixture<T> (Fill: every stored column a named value of its own; FirstDiff: the first column that differs, doubles / timestamps bit for bit); TBinRoundTrip<T>Tests: FilledRoundTrip, DefaultsOverwriteFilled, TruncatedStreamRaises, FirstDiffNamesEachColumn (BinWrite -> BinRead, regions 18 / 19); TOrmObject<T>Tests: MStreamsRoundTrip (Writer / Reader, regions 10 / 11), ComponentRoundTrip (WriteComponent / ReadComponent), AssignCopiesEveryColumn, AssignSharesNoObject (region 4), AssignInterfaceIsDeepCopy (region 5), InitializeResetsEveryColumn (region 3); NoStoredColumnStreamsNothing for a table without a stored column. Per keyed table also Test.ServerLoad.<T>.pas: TDataService_<T>_SERVER on the test project's uOrmTestDb (OrmTestThreadStorage / OrmTestLog on a TEST database -- the tests write): LoadMissLeavesObjectUnchanged and, with a nullable non-key column, NullSurvivesLoadSave in DUnitX category OrmNull (owner decision H6 open). Dry run unless --apply; prints 'add to project: <file>' per new unit; 'skipped <file>: column <C> has no Binary form (VAR_TYPE <V>); ...' and 'skipped <file>: no SERVER Load test: <why>' (no key, or a key that is not an integer / string). Exit 1 without --tests-dir <existing folder> or for an unknown table.)", "  drag-lint repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> --client-dir <folder> [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units (1.67: the server DI unit is unit uDIContainerConfig; was DIContainerConfig); the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (the shared COMMON folder) and from the index: a customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.", "  drag-lint repo migrate        (--repo <file> | --project <project file>) [--apply]   (schema 1 .. 11 -> 12: 12 adds DL_DATASET_ORIGINS (what fills a lookup cache, 1.71) and widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters; 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-12 file prints already at schema 12)", "  drag-lint repo check          (--repo <file> | --project <project file>) [--dfm <file.dfm>[;...]] [--json]   (read-only: FIELD_KIND vs ISCALCULATED/ISLOOKUP, lookup wiring, calc and event macros, dependency cycles, ALIGNMENT, layout-event and grid-column rows; schema 4: {{ALIAS.FIELD}} inputs, their paths and bindings, relations and their parent keys; schema 8: indices and their segments, identity and computed columns, table kinds, CHECK text; schema 9: dataset-home-missing (WARN: the DFM of a dataset home is gone or no longer has the dataset; rows never deleted); schema 10: provenance-orphan; schema 11: view-event-unknown / view-event-empty (ERROR), view-event-orphan (WARN: no stored column of the view); 1.70: calc-order (WARN: a hand-written OnCalcFields handler of a --dfm form or of a dataset home last assigns a calc field before it first assigns a field its CALC_BODY reads; 1.71: or reads a calc field before it assigns it, also with no stored CALC_BODY; code in DLFR regions does not count); schema 12 (1.71): lookup-origin-unknown (NOTE: a lookup field uses a memory table and nothing is known about what fills it); exit 0 clean or notes only, 1 findings)", "  drag-lint repo paths          (--from <table> --to <table> | --stats) [--depth <n>] (--repo <file> | --project <project file>) [--json]   (read-only, 1.55: the relation paths from a home table UP to a parent table within --depth steps (default 3): FKs onto a PK / UNIQUE of the schema facts plus confirmed FORM / HAND relations; a parent with no key is never an edge; each path with its default input alias (TABLE, TABLE_2, ...) and the rule that chooses it: stored IS_DEFAULT, exactly one path, or ambiguous (asked once, never chosen by data); --stats instead counts the reachable and ambiguous table pairs at depth 1..n; exit 0 listed, 1 no path, 2 usage)", "  drag-lint repo gen-const      (--repo <file> | --project <project file>) [--unit <UnitName>] --output <file.pas> [--table <T,...>] [--datamodule <Name>] [--dry-run]   (the repository as ONE read-only Pascal unit shared by SERVER and CLIENT: constant record arrays per table; with --datamodule <Name> instead a data module unit plus its .dfm whose TFDMemTables open PRE-FILLED and read only, no fill code; default tables DL_FIELDS_INFO, DL_DATASETS_INFO, DL_ENUMVALUES, DL_ERROR_MESSAGES; writes only --output and the .dfm beside it; exit 2 on a bad --table / --unit / --datamodule / --output) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.", "  drag-lint repo check-const    (--repo <file> | --project <project file>) --unit-file <file.pas>   (does a unit written by gen-const still match the repository? exit 0 current, 1 stale naming the changed tables or the edited form, 2 the check could not be made; a pre-build step)", "  drag-lint repo read-dfm       (--dfm <file.dfm>[;...] | --project-dfms --db <project index>) [--dataset <Name>] --direction dfm-to-repo (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json] [--db <project index>]   (the persistent fields of a form's datasets as a change set: data, calc, lookup, internal-calc and aggregate fields, captions / formats / widths, lookup wiring, OnCalcFields code as CALC_BODY with {{FIELD}} component macros, OnGetText / OnSetText / OnValidate / OnChange code and OnGetDisplayText / OnCustomDrawCell code of TcxGridDBTableView columns (1.71: every other column event of the 14 the forms of two large client/server app clients assign, and every event of a banded / layout column, into DL_LAYOUT_EVENTS, see repo read-grid), the column order of table and banded grid views and each column's in-place editor, PropertiesClassName and its Properties.* lines as the form has them (DL_GRID_COLUMNS; the editor needs schema 5, an older repository gets a warning); 1.69.1: the events of the grid VIEWS themselves into DL_GRID_VIEW_EVENTS (schema 11), the same rows and rules as repo read-grid, an inherited view included; code in generated DLFR regions (hashed or volatile) is not read back; needs a schema-4 repository or later (schema 7: also LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS of non-data fields); text or binary DFM, BDE or FireDAC; the table comes from UpdateTableName, TableName or a one-table SELECT, a join gives every field its own table, a calc reading several tables goes to the child end with {{ALIAS.FIELD}} inputs (alias = the table name) and DL_FIELD_INPUTS / DL_RELATIONS rows (the form's ON / WHERE joins choose the path; a join on a parent key with no FK is offered as a FORM relation, unchecked), a memory table takes the source of its AttachedTo or of a literal AttachTable / CloneCursor / CopyDataSet / CopyData / AppendData / Data := (cycle or two sources = unresolved), a link source, a lookup dataset and a grid's dataset that the module only inherits are read from the DFM of the ancestor form / data module (ancestor class from the unit beside the DFM, the one DFM of the same folder with that root class; not found or two = a warning, nothing picked), AttachTable(X.Table, ...) links to dataset X, an inherited dataset of an inherited form or module is itself read from the ancestor DFM (handler code from the unit of the form that states it), a module dmX.tblY that is not in the form's folder is found through the units the form's unit uses, in the project folder (nearest folder with a .dpr/.dproj/.dpk, up to three levels up) and below it, folders starting with __ or . left out, two candidates = a warning, nothing picked, anything else is listed as UNRESOLVED; with --dataset --json also lists the persistent fields and the repository fields of the table; --db <project index> = the index the lineage facts are read from: a persistent data field without a table column that code fills from other fields is proposed as insert DL_FIELDS_INFO T|F: derived(direct|aggregate); inputs {{..}} + insert DL_FIELD_INPUTS T|F||ALIAS, all unchecked (write them with --select), without it one warning lineage: skipped (no index); no --apply = dry run; exit 1 read / apply failure, 2 usage or a bad --select file) --project-dfms (1.67) reads every DFM the --db project index holds (dfm_objects), instead of a --dfm list. A dataset with no Firebird table (a memory table, a TTable / TQuery with no TableName and no SQL, or a dataset filled by CopyDataSet / AttachedTo from such a one) is read into a DATASET HOME (schema 9): its fields are DL_FIELDS_INFO rows of TABLE_NAME @<Form>.<Dataset>, one DL_DATASET_HOMES row names the form, dataset, class, DFM path, LINKED_FROM and FieldDefs; a home name over 68 characters is blocked, never truncated; a schema-8 repository skips them with one warning. Every other stated property of a data field (Required, EditMask, ReadOnly, Precision, Size of a non-string field; not Origin) goes to FIELD_PROPS. The grid columns of a view on a dataset with no table are stored under its dataset home, those of a view on a CopyDataSet / AttachedTo dataset under the linked table (1.67; before: no TABLE_NAME). A lookup field on a memory table (1.71, schema 12) stores the dataset home as DESTTABLE and one DL_DATASET_ORIGINS change: the source tables or SQL, the unit and routine that fills it and the fill pattern, traced in the --db project index; not found = unknown with the reason, never guessed."]
         }
       ],
       "audience": "both",
@@ -20808,7 +20993,7 @@
         "date": "2026-12-20",
         "by": "ENGINE",
         "build": "1.70.0-alpha",
-        "surfaceHash": "e091884cf3b82d7a7d78034a6debe4473678ee81f6cfe13fb78efaa713a983ab"
+        "surfaceHash": "7011042cd4febc85e24717cc334f80294d665dc17d1feb0451ea0c49efe3b26e"
       }
     },
     {
@@ -21131,6 +21316,55 @@
       }
     },
     {
+      "id": "repo-lookup-caches",
+      "title": "Lookup caches and what fills them",
+      "group": "maintenance",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.0.0",
+      "summary": "repo read-dfm stores a lookup on a memory table with the tables or SQL, unit and routine that fill it; write-dfm makes the field again",
+      "intro": "Read this when a lookup field of a form takes its values from a memory table that code fills. repo read-dfm stores the memory table as the lookup table and traces in the project index what fills it: the source tables or SQL, the unit, the routine and the way it is filled. What the code does not say is stored as unknown, and repo check shows it as a note.",
+      "wikiPage": "repo-lookup-caches",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "repo",
+          "sub": "read-dfm",
+          "example": "drag-lint repo read-dfm --dfm <form.dfm> --db <project index> --direction dfm-to-repo --project <App.dproj>"
+        },
+        {
+          "type": "cli",
+          "verb": "repo",
+          "sub": "migrate",
+          "example": "drag-lint repo migrate --project <App.dproj> --apply"
+        },
+        {
+          "type": "cli",
+          "verb": "repo",
+          "sub": "check",
+          "example": "drag-lint repo check --project <App.dproj>"
+        }
+      ],
+      "audience": "both",
+      "related": ["repo-read-dfm", "repo-write-dfm", "tt1-dataset-homes"],
+      "questions": [
+        {
+          "ask": "Which table, SQL and routine fill the memory table a lookup field uses?",
+          "command": "drag-lint repo read-dfm --dfm <form.dfm> --db <project index> --direction dfm-to-repo --repo <file>"
+        },
+        {
+          "ask": "Which lookup caches have an unknown source?",
+          "command": "drag-lint repo check --repo <file>"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "5be63f4caea136034970aecd25a8f7e7adf1d99326d2d226a4487beec64bebf9"
+      }
+    },
+    {
       "id": "lookup-layer-sdk",
       "title": "Lookup layer SDK (interface, fake, conformance suite)",
       "group": "maintenance",
@@ -21394,7 +21628,7 @@
             }
           ],
           "helpOrder": 119,
-          "help": ["  drag-lint repo alter-table    --table <T> --direction repo-to-db --connection \"<Firebird connection string>\" (--repo <file> | --project <project file>) [--safe-path] [--rename <OLD=NEW[,...]>] [--order <A,B,...>] [--hook <name>] [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--select <id file>] [--apply] [--dry-run] [--backup-dir <folder>] [--backup-name <name>] [--verify <full|quick>] [--json]   (make ONE Firebird table match the repository; prints the change set with the exact DDL and writes NOTHING without --apply; a change Firebird refuses, or accepts and loses data on, is BLOCKED; drops, DROP NOT NULL, safe-path changes and the widening of a column other objects use are unchecked: name their ids, after the plan line of the dry run, in --select; all in that file never takes a drop; with --hook micronite a successful --apply is followed by a DRY RUN of repo update-orm for the table (it uses --code-dir / --server-dir / --client-dir) that lists the ORM units that would change, a failure of it only warns; --apply first makes a backup (a server on another machine needs --verify quick), restored and compared unless --verify quick, see repo backup --connection; --safe-path offers add-copy-compare-swap for refused type changes; --hook micronite = the Micronite rules; exit 0 ok, 1 bad arguments or a refused or failed apply) A dataset home (@<Form>.<Dataset>, 1.67) is refused.", "  drag-lint repo alter-table --to-bytetag --in <enum-candidates.json> --map \"<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]\" [--select <ids|all|file>] --output <folder>   (1.65, ORM3 E3: plans CHAR(1) / SMALLINT enumeration columns -> D_BYTETAG as alter.sql (guards, ADD + UPDATE CASE + copy check), rollback.sql and report.txt; byte = the repo enum-gen ordinal, a default map only when enum-gen's kind matches the column type; drop-old-column and lossy maps are BLOCKED unless their id is selected; NEVER runs DDL (--apply / --connection refused); exit 0 = scripts written, 1 BLOCKED present, 2 refused)"]
+          "help": ["  drag-lint repo alter-table    --table <T> --direction repo-to-db --connection \"<Firebird connection string>\" (--repo <file> | --project <project file>) [--safe-path] [--rename <OLD=NEW[,...]>] [--order <A,B,...>] [--hook <name>] [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--select <id file>] [--apply] [--dry-run] [--backup-dir <folder>] [--backup-name <name>] [--verify <full|quick>] [--json]   (make ONE Firebird table match the repository; prints the change set with the exact DDL and writes NOTHING without --apply; a change Firebird refuses, or accepts and loses data on, is BLOCKED; drops, DROP NOT NULL, safe-path changes and the widening of a column other objects use are unchecked: name their ids, after the plan line of the dry run, in --select; all in that file never takes a drop; with --hook micronite a successful --apply is followed by a DRY RUN of repo update-orm for the table (it uses --code-dir / --server-dir / --client-dir) that lists the ORM units that would change, a failure of it only warns; --apply first makes a backup (a server on another machine needs --verify quick), restored and compared unless --verify quick, see repo backup --connection; --safe-path offers add-copy-compare-swap for refused type changes; --hook micronite = its own rules; exit 0 ok, 1 bad arguments or a refused or failed apply) A dataset home (@<Form>.<Dataset>, 1.67) is refused.", "  drag-lint repo alter-table --to-bytetag --in <enum-candidates.json> --map \"<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]\" [--select <ids|all|file>] --output <folder>   (1.65, E3: plans CHAR(1) / SMALLINT enumeration columns -> D_BYTETAG as alter.sql (guards, ADD + UPDATE CASE + copy check), rollback.sql and report.txt; byte = the repo enum-gen ordinal, a default map only when enum-gen's kind matches the column type; drop-old-column and lossy maps are BLOCKED unless their id is selected; NEVER runs DDL (--apply / --connection refused); exit 0 = scripts written, 1 BLOCKED present, 2 refused)"]
         }
       ],
       "audience": "both",
@@ -22516,6 +22750,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "address-of-nested-routine"
+      },
+      {
+        "id": "rule.alloc-size-from-data",
+        "title": "alloc-size-from-data",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Memory is sized (SetLength, GetMem, AllocMem, ReallocMem, Stream.Size) by a number read from a stream, reader or handle in the same routi... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule alloc-size-from-data"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "alloc-size-from-data"
       },
       {
         "id": "rule.ambiguous-unit-reference",
@@ -24078,6 +24332,46 @@
         "wikiAnchor": "createprocess-readonly-commandline"
       },
       {
+        "id": "rule.credential-exposure",
+        "title": "credential-exposure",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A credential value reaches a log call, the text of an exception or a file -- a text parameter, field, property, local, edit control or st... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule credential-exposure"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "credential-exposure"
+      },
+      {
+        "id": "rule.credential-in-url-or-header",
+        "title": "credential-in-url-or-header",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Credential written in the source (CWE-798) -- a URL that carries user:password@ or a literal Authorization header value; read it from con... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule credential-in-url-or-header"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "credential-in-url-or-header"
+      },
+      {
         "id": "rule.criticalsection-not-released",
         "title": "criticalsection-not-released",
         "group": "linting",
@@ -24244,7 +24538,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "A unit declaring a TDataModule descendant reaches another unit's global form variable -- the data layer now needs that form to exist (project-wide, warning)",
+        "summary": "A unit declaring a TDataModule descendant reaches another unit's global form variable -- the data layer now needs that form to exist (project-wide, hint)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -24416,6 +24710,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "debug-display-placeholder"
+      },
+      {
+        "id": "rule.decompress-without-limit",
+        "title": "decompress-without-limit",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Compressed data is expanded whole (ZDecompress, ZDecompressStream, CopyFrom / LoadFromStream of a decompression stream) with no limit on... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule decompress-without-limit"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "decompress-without-limit"
       },
       {
         "id": "rule.deep-inheritance",
@@ -26658,6 +26972,26 @@
         "wikiAnchor": "field-name-prefix"
       },
       {
+        "id": "rule.field-object-overwritten",
+        "title": "field-object-overwritten",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A class field that still holds an object the class made is given a new one, so the old object is never freed: created twice on o... (resource-lifetime, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule field-object-overwritten"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "field-object-overwritten"
+      },
+      {
         "id": "rule.field-ownership-unclear",
         "title": "field-ownership-unclear",
         "group": "linting",
@@ -27456,6 +27790,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "grouped-declaration"
+      },
+      {
+        "id": "rule.guarded-variable-reassigned",
+        "title": "guarded-variable-reassigned",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The local variable a try .. finally frees is given another object inside the block: the first object is never freed, or the fina... (resource-lifetime, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule guarded-variable-reassigned"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "guarded-variable-reassigned"
       },
       {
         "id": "rule.guid-on-generic-interface",
@@ -28878,6 +29232,26 @@
         "wikiAnchor": "local-shadows-field"
       },
       {
+        "id": "rule.local-time-as-instant",
+        "title": "local-time-as-instant",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The local clock (Now) used as a point in time: stored in a dataset, parameter or ini file, sent in JSON, written as UTC by DateToISO8601... (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule local-time-as-instant"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "local-time-as-instant"
+      },
+      {
         "id": "rule.local-var-casing",
         "title": "local-var-casing",
         "group": "linting",
@@ -29716,6 +30090,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "mutable-global-variable"
+      },
+      {
+        "id": "rule.named-pipe-default-security",
+        "title": "named-pipe-default-security",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "CreateNamedPipe with no security attributes, or with a nil security descriptor: the default one lets every user read the pipe (CWE-276).... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule named-pipe-default-security"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "named-pipe-default-security"
       },
       {
         "id": "rule.nativeint-truncation",
@@ -30596,6 +30990,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "primitive-obsession"
+      },
+      {
+        "id": "rule.privileged-action-without-check",
+        "title": "privileged-action-without-check",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A privileged action named in the authorization block of the lint configuration is reached from an entry routine with none of the configur... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule privileged-action-without-check"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "privileged-action-without-check"
       },
       {
         "id": "rule.process-bare-exe-name",
@@ -32556,6 +32970,86 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "sql-injection-format"
+      },
+      {
+        "id": "rule.sql-insert-without-columns",
+        "title": "sql-insert-without-columns",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "SQL INSERT without a column list depends on the column order of the table (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule sql-insert-without-columns"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "sql-insert-without-columns"
+      },
+      {
+        "id": "rule.sql-joined-without-space",
+        "title": "sql-joined-without-space",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Two joined SQL strings have no blank between the words (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule sql-joined-without-space"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "sql-joined-without-space"
+      },
+      {
+        "id": "rule.sql-like-leading-wildcard",
+        "title": "sql-like-leading-wildcard",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "SQL LIKE pattern that begins with a wildcard cannot use an index (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule sql-like-leading-wildcard"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "sql-like-leading-wildcard"
+      },
+      {
+        "id": "rule.sql-null-comparison",
+        "title": "sql-null-comparison",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "SQL text compares with NULL by = or <>, or has NULL in a NOT IN list: never true (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule sql-null-comparison"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "sql-null-comparison"
       },
       {
         "id": "rule.sql-param-mismatch",
@@ -34916,6 +35410,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "with-statement"
+      },
+      {
+        "id": "rule.world-access-dacl",
+        "title": "world-access-dacl",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A security descriptor lets every user write to or control a pipe, file or other kernel object: a NULL DACL, an SDDL text that allows Ever... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule world-access-dacl"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "world-access-dacl"
       },
       {
         "id": "rule.write-only-local",

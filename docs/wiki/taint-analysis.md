@@ -48,6 +48,10 @@ local assigned from it after the check (`CmdLine := '"' + AExe + '" ' + AArgs`).
 dropped: an existence check proves the program is there, not that the command line is safe, so it is
 not a sanitizer. A check on another value (a config file) does not count.
 
+## Credential values use the same walk (2.0)
+
+`credential-exposure` follows a password, API key or token to a log, an exception text or a file, and FireDAC macro text is a SQL sink: see [Credential rules](v200-credential-rules.md). Sink rows accept the optional keys `proven` and `unless_mentions`.
+
 ## Reaching it in the IDE
 No dedicated IDE surface. The findings appear with the other lint findings of the project.
 

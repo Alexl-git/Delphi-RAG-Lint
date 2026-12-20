@@ -1,0 +1,12 @@
+<*> lint: <*> -> <*>	static+runtime	15	
+<*> lint-all: <*> -> <*>	static+runtime	15	
+r1 lint-all --rule: console silent, GUI fires	static+runtime	1	
+n1 GUI project beside a console .dpr: lint fires	static+runtime	1	
+n2 GUI project beside a console .dpr: lint-all fires	static+runtime	1	
+p1 LSP: GUI program fires (positive control)	static+runtime	1	
+p2 LSP: console program is silent, the full rule set ran	static+runtime	1	
+u1 loose file, --db of a console project it is not in: fires	static+runtime	1	
+u2 folder index (names no program): fires	static+runtime	1	
+j1 lint --project <console .dproj>: silent	static+runtime	1	
+j2 lint --project <GUI .dproj>: fires	static+runtime	1	
+e1 the .dpr loses $APPTYPE CONSOLE (no reindex): lint fires	static+runtime	1	

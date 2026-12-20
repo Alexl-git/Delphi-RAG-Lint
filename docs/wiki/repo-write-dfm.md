@@ -38,7 +38,9 @@ change that is not blocked, removed fields included. Plain `--apply` needs no pl
 | a new grid-column handler | `GRID_DISPLAYTEXT_BODY`, `GRID_DRAWCELL_BODY` of that row | unchecked; needs its column |
 
 **Adding and removing fields.** `--names` is the field selection of one dataset: field names, or `all`. A calculated
-field pulls in the fields it uses, a lookup its key. A new field is written as the IDE would write it, and declared in
+field pulls in the fields it uses, a lookup its key. The component is named dataset + field; a name the form has or its
+unit declares gets a number. A name that the code of the unit only uses (the field was lost, its code was not) is the name
+the field gets (1.71; not in an inherited form, where the ancestor may have it). A new field is written as the IDE would write it, and declared in
 the form class of the unit beside the DFM: without that declaration the form compiles and then fails to load. A new
 aggregate field is not `Active`: the repository does not hold that. A dataset without persistent fields makes its fields
 at run time; with the first persistent field only persistent fields exist, so these changes are unchecked and a warning
@@ -51,7 +53,8 @@ the class is declared twice, the change is blocked.
 **Lookups.** A lookup keeps its dataset while the table of that dataset is not known (a join, an inherited table, a
 data module of another folder): the whole wiring is blocked with the reason. A dataset inside a frame, one whose SQL has
 parameters and one that is bound to a master are no targets. Neither is one whose DFM does not show that it holds every
-row of its table: no SELECT in the DFM (SQL set in code, a memory table), a SELECT over more than that table, one that
+row of its table: no SELECT in the DFM (SQL set in code, a memory table; but a memory table the repository names as the lookup table is one,
+see [lookup caches](repo-lookup-caches.md)), a SELECT over more than that table, one that
 is not understood, one with macros or with `WHERE`, `HAVING`, `FIRST`, `SKIP`, `ROWS`, `FETCH` or `OFFSET`,
 `Filtered = True`, an inherited dataset. A lookup that already uses such a dataset keeps it; its other wiring changes are
 unchecked and a warning gives the reason. Code that replaces the SQL of the DFM is not searched. A lookup that gets

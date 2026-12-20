@@ -1,0 +1,30 @@
+unit uNaming;
+
+interface
+
+const
+  InspStatus_NotStarted = 'I'; // A1
+  InspStatus_Done       = 'K'; // A2
+  RTState_ON            = 1; // A3
+  RTState_OFF           = 2; // A4
+  Max_Items             = 10; // AC1
+  wm_ExitProgram        = 1135; // AC2
+  wm_ExitOther          = 1136; // AC3
+  Grid_rows             = 3; // AC4
+  Grid_cols             = 4; // AC5
+
+type
+  TAdvizor = record
+    Code: Integer;
+  end;
+  TPAdvizor  = ^TAdvizor; // B1
+  PAdvizor   = ^TAdvizor; // B2
+  TPOther    = ^TAdvizor; // BC1
+  AdvizorPtr = ^TAdvizor; // BC2
+  SamplesRec = record // BC3
+    Count: Integer;
+  end;
+
+implementation
+
+end.

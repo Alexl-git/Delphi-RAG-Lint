@@ -30,6 +30,23 @@ position certainly names, and `rename_refusal`, the reason when there is none
 (1.69). Exactly one of the two is empty. [Rename Symbol](Rename-Symbol.md) uses
 this pair and never `resolved`.
 
+## Facts and guesses
+An answer is a fact when the index bound the use, or when Delphi's scope order
+finds the name: a parameter or local, `Result`, a member of the enclosing type or
+of its ancestors, a unit-level name of the unit itself or of a unit it uses, a
+name the compiler supplies (`Length` answers `System.Length`).
+
+When only the spelling is left (1.71):
+
+* one candidate is answered and marked: a `Guess:` line in text,
+  `"by_name_only":true` in JSON;
+* several candidates give no answer. `resolved` is empty, `note` names two of
+  them, and the exit code is 1.
+
+`by_name_only` is always present in the JSON, also from the MCP tool
+`get_type_at_position`. The LSP hover ends with a "By name only" line in both
+cases.
+
 ## What it needs
 The `--db` flag is optional -- drag-lint auto-resolves the index when
 omitted. An index must still exist.

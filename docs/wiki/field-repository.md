@@ -27,6 +27,8 @@ a `"repo"` key in its `--json` object; stdout stays the bare database path. The 
 
 Neither `--repo` nor `--project`: usage error, exit 1.
 
+The tables of the file, column by column: [[field-repository-schema]].
+
 ## The verbs
 
 ```
@@ -60,7 +62,7 @@ Every verb prints a dry-run diff (`new` / `changed` / `unchanged` per file, then
 | Sub-verb | Folders | What it writes |
 |---|---|---|
 | `gen-orm` | `--code-dir` | new `i<T>.PAS` + `u<T>.PAS` per table (`--table T,...`; empty = every table), plus (1.70) the design-time pair `uMicOrmRegister.PAS` + `dclMicOrm.dpk` (below) |
-| `update-orm` | `--code-dir` [`--server-dir`] [`--client-dir`] | ONLY the lines inside the `{$REGION 'DB-RAD <id>'}` regions of the existing units; every other byte, line ends included, is kept. A missing file or a table without `FIELD_KIND = 1` rows is skipped and named |
+| `update-orm` | `--code-dir` [`--server-dir`] [`--client-dir`] | ONLY the lines inside the `{$REGION 'DB-RAD <id>'}` regions of the existing units; every other byte, line ends included, is kept. A missing file or a table without `FIELD_KIND = 1` rows is skipped and named. A helper unit the run creates (`uMicStreamFields.PAS`) is named as `add to project: <file>` (1.71): list it in every project that compiles the units |
 | `upgrade-orm-headers` | `--code-dir` [`--fix-callers --db <index>`] | one time (1.54): in the existing `u<T>.PAS`, the generated text AROUND regions 4 / 6 (`if not (Source is T) then inherited else with Source as T do`) becomes `if Source is not T then inherited else`, and the `StreamSize` / `ByteTemp` locals of `Reader` go when nothing uses them; in each `i<T>.PAS` + `u<T>.PAS` pair the generated `AssignI` becomes the overloaded `Assign` (below), both units or neither. Only the exact generated shape is recognised, in any layout; a hand-edited header or pair is listed as `skipped` and left alone, and every remaining call of `AssignI` in the units under `--code-dir` is listed as `file(line)` and, without `--fix-callers` (below), never edited |
 | `gen-dataservice` | `--server-dir` `--client-dir` | new `u<T>_SERVER.PAS` + `u<T>_CLIENT.PAS` and the two DI container units; prints `add to project:` per new file |
 
@@ -363,8 +365,9 @@ drag-lint repo migrate (--repo <file> | --project <project file>) [--apply]
 Without `--apply` it prints the plan and changes no byte: `v4 -> v5: add DL_FIELDS_INFO.NOTES, DERIVED_KIND, add DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME, PROPERTIES, ALIGNMENT -2 to NULL in N rows, user_version 5` (one `add` per table that gets columns; `create ...` only when a table is new; from schema 3 also `create DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS`); from schema 2 also `add DL_FIELDS_INFO.ONGETTEXT_BODY, ...`, `DL_GRID_COLUMNS`,
 `move N Field events into columns`; from schema 1 also the columns and tables of schema 2 and `FIELD_KIND 2 for N ISCALCULATED
 rows` (kind NULL or 1). With `--apply` it first writes
-`<repo>.before-migrate-<yyyymmdd-hhnnss>.txt` (the text backup in the old schema), then runs one transaction. A schema-6
-file prints `already at schema 6` (exit 0). A `Field` event whose field has no row, or that has no column, stays where it is.
+`<repo>.before-migrate-<yyyymmdd-hhnnss>.txt` (the text backup in the old schema), then runs one transaction. A schema-12
+file prints `already at schema 12` (exit 0). To schema 12 (1.71) the plan has `widen DL_FIELDS_INFO.DESTTABLE 35 to 68`: the
+rows go into a new table of the same name. A `Field` event whose field has no row, or that has no column, stays where it is.
 
 ### `repo check`
 
@@ -376,7 +379,7 @@ Read-only. Reports kind/flag mismatches, lookup wiring that is incomplete or poi
 or field (a `DESTKEY` that is not the lookup table's primary key is a warning), calc macros that name an
 unknown field, calc dependency cycles (named once, `A -> B -> A`; a read of the own field counts unless every path before it has written the field), event code (columns and layout events) whose macros are
 malformed or name an unknown field, layout-event rows for an unknown field; as warnings an `ALIGNMENT` outside NULL / 0 / 1 / 2 and
-a grid column that names a field without a row. On schema 4 also the cross-table rules (below). Exit 0 when clean, 1 when there are findings.
+a grid column that names a field without a row. On schema 4 also the cross-table rules (below). Exit 0 when clean, 1 when there are findings. A NOTE (1.71: `lookup-origin-unknown`, see [lookup caches](repo-lookup-caches.md)) is no finding.
 
 ### Cross-table fields (1.55, schema 4)
 

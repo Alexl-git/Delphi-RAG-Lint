@@ -13,8 +13,8 @@ E3 --form without --view: exit 2	static+runtime	1
 E4 unknown --kinds word: exit 2	static+runtime	1	
 E5 missing repository: exit 1, error object	static+runtime	1	
 E6 text mode: TABLE line, FIELD lines, REMARK line	static+runtime	1	
-B3a schema-7 backup restores to schema 11 (describe says 11)	static+runtime	1	
-B3b info reports schema 11 and the 7 -> 11 data is intact (11 field rows, 8 described FOLDERS fields)	static+runtime	1	
+B3a schema-7 backup restores to schema 12 (describe says 12)	static+runtime	1	
+B3b info reports schema 12 and the 7 -> 12 data is intact (11 field rows, 8 described FOLDERS fields)	static+runtime	1	
 B3c control: the schema-6 fixture is not migrated by a restore	static+runtime	1	
 B1a control: the repository really holds CR in PROPERTIES (the backup escapes it as \r)	static+runtime	1	
 B1b describe --json emits LF, never CR, inside PROPERTIES	static+runtime	1	

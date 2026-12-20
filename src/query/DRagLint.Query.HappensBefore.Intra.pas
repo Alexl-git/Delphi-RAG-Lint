@@ -5,7 +5,7 @@ unit DRagLint.Query.HappensBefore.Intra;
 
   Plan docs\superpowers\plans\2026-11-17-happens-before-phase1.md, lane INTRA; spec
   docs\superpowers\specs\2026-11-17-happens-before-design.md sec. 5.3. Truth table:
-  tests\autotest\run_check_init_intra.ps1 over tests\fixtures\happens-before\intra-shapes.
+  DLTester DLT.T2a3.CheckInitIntra over tests\fixtures\happens-before\intra-shapes.
 
   VERIFIED (plan step 2, against DRagLint.Analysis.Cfg as of 1.52):
   * try..except: every handler block has an edge from the block BEFORE the try (B-30), from the try

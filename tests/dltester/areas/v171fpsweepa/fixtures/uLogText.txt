@@ -1,0 +1,21 @@
+unit uLogText;
+
+interface
+
+implementation
+
+procedure Trace(const S: string);
+begin
+end;
+
+procedure Start(const pDb, pServer: string);
+var
+  Conn: string;
+begin
+  Trace('Create: INI loaded. DB=' + pDb + ' Server=' + pServer + ' Fldr=' + pDb); // L1
+  Trace(Format('login server=<%s> uid=%s', [pServer, pDb])); // L2
+  Conn:= 'Server=prod01;User_Name=app;Password=hunter2'; // L3
+  Trace(Conn);
+end;
+
+end.

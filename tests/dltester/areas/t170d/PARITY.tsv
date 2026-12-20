@@ -10,3 +10,21 @@ autotest__run_v152_BK-COLS2	F <*>: the non-ASCII text survives	TDLT170dBkCols2Te
 autotest__run_v152_BK-COLS2	D line <*> <*> at <*>-<*>: <*>	TDLT170dBkCols2Test.T1BkCols2Check	exe	check-for-check
 autotest__run_v152_BK-COLS2	H1 the read after non-ASCII text (hoMain.pas:<*>) is at character column 15	TDLT170dBkCols2Test.T1BkCols2Check	exe	check-for-check
 autotest__run_v152_BK-COLS2	H2 @GCfg after non-ASCII text in a UTF-8 .dpr is an address-of writer at character column 17	TDLT170dBkCols2Test.T1BkCols2Check	exe	check-for-check
+autotest__run_opaque_to_analysis	library index exits 0	TDLT170dOpaqueToAnalysisTest.T1OpaqueCheck	exe	check-for-check
+autotest__run_opaque_to_analysis	project index exits 0	TDLT170dOpaqueToAnalysisTest.T1OpaqueCheck	exe	check-for-check
+autotest__run_opaque_to_analysis	positive: TWorker.HitOpaque fires	TDLT170dOpaqueToAnalysisTest.T1OpaqueCheck	exe	check-for-check
+autotest__run_opaque_to_analysis	positive: TWorker.HitAtThreshold fires (3 of 5)	TDLT170dOpaqueToAnalysisTest.T1OpaqueCheck	exe	check-for-check
+autotest__run_opaque_to_analysis	finding sits on the implementation line	TDLT170dOpaqueToAnalysisTest.T1OpaqueCheck	exe	check-for-check
+autotest__run_opaque_to_analysis	negative: every Quiet* routine silent	TDLT170dOpaqueToAnalysisTest.T1OpaqueCheck	exe	check-for-check
+autotest__run_opaque_to_analysis	positive: HitLocalInWith fires (project-typed local in a with, FP-F2)	TDLT170dOpaqueToAnalysisTest.T1OpaqueCheck	exe	check-for-check
+autotest__run_opaque_to_analysis	exactly three findings	TDLT170dOpaqueToAnalysisTest.T1OpaqueCheck	exe	check-for-check
+autotest__run_opaque_to_analysis	message states the numbers (6 of 7)	TDLT170dOpaqueToAnalysisTest.T1OpaqueCheck	exe	check-for-check
+autotest__run_opaque_to_analysis	message names the opaque calls	TDLT170dOpaqueToAnalysisTest.T1OpaqueCheck	exe	check-for-check
+autotest__run_opaque_to_analysis	message states what is blind	TDLT170dOpaqueToAnalysisTest.T1OpaqueCheck	exe	check-for-check
+autotest__run_opaque_to_analysis	severity is info	TDLT170dOpaqueToAnalysisTest.T1OpaqueCheck	exe	check-for-check
+autotest__run_opaque_to_analysis	negative: OFF by default in a plain lint-all	TDLT170dOpaqueToAnalysisTest.T1OpaqueCheck	exe	check-for-check
+autotest__run_opaque_to_analysis	positive: --enable turns it on	TDLT170dOpaqueToAnalysisTest.T1OpaqueCheck	exe	check-for-check
+autotest__run_opaque_to_analysis	negative: no library index -> silent	TDLT170dOpaqueToAnalysisTest.T1OpaqueCheck	exe	check-for-check
+autotest__run_opaque_to_analysis	lint <file> --library-db: the same three findings	TDLT170dOpaqueToAnalysisTest.T1OpaqueCheck	exe	check-for-check
+autotest__run_opaque_to_analysis	control: the --library-db index stored external_target rows	TDLT170dOpaqueToAnalysisTest.T1OpaqueCheck	exe	check-for-check
+autotest__run_opaque_to_analysis	stored external_target: HitOpaque + HitAtThreshold (a library-aware index types and resolves HitLocalInWith)	TDLT170dOpaqueToAnalysisTest.T1OpaqueCheck	exe	check-for-check

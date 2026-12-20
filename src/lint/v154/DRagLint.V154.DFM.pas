@@ -28,7 +28,7 @@ const
   RULE_HINT_INACTIVE     = 'dfm-hint-inactive';
   /// <summary>Host rule widened by a shipped default policy (G-20): Connected or Active left True in the form file.</summary>
   RULE_HOST_DISALLOWED   = 'disallowed-dfm-property';
-  /// <summary>Host rule widened by 1.70 DFMROUTE: a WebBroker action item streamed without a MethodType line accepts every HTTP method (mtAny is the default and is not streamed).</summary>
+  /// <summary>Host rule widened by 1.70 DFMROUTE: a WebBroker action item streamed without a MethodType line (mtAny is the default and is not streamed) or with MethodType = mtAny accepts every HTTP method.</summary>
   RULE_HOST_ANY_METHOD   = 'web-route-any-method';
 
 type
@@ -457,6 +457,10 @@ end;
   1.70 DFMROUTE web-route-any-method (Sonar S3752) on a form file
   --------------------------------------------------------------------------- }
 
+const
+  ROUTE_NO_METHOD = 'has no MethodType (mtAny is the default and is not streamed)';
+  ROUTE_EXPLICIT_ANY = 'sets MethodType to mtAny';
+
 type
   /// <summary>What one `item ... end` block of a WebBroker `Actions = <...>` collection says about its route.</summary>
   TRouteItem = record
@@ -464,6 +468,7 @@ type
     HasRoute : Boolean;
     Disabled : Boolean;
     AnyMethod: Boolean;
+    Explicit : Boolean;  { the form file holds a MethodType line }
     procedure Reset(ALine: Integer);
   end;
 
@@ -484,11 +489,16 @@ begin
   var Val: string:= Trim(Copy(ALine, Eq + 1, MaxInt));
   if SameText(Key, 'PathInfo') or SameText(Key, 'OnAction') then AItem.HasRoute:= True
   else if SameText(Key, 'Enabled') then AItem.Disabled:= SameText(Val, 'False')
-  else if SameText(Key, 'MethodType') then AItem.AnyMethod:= SameText(Val, 'mtAny');
+  else if SameText(Key, 'MethodType') then
+  begin
+    AItem.AnyMethod:= SameText(Val, 'mtAny');
+    AItem.Explicit:= True;
+  end;
 end;
 
 { TWebActionItem.MethodType defaults to mtAny and a default is not streamed: an item of a WebBroker module's
-  Actions collection (PathInfo / OnAction) with no MethodType line answers GET, POST and every other method.
+  Actions collection (PathInfo / OnAction) with no MethodType line, or with MethodType = mtAny written out, answers
+  GET, POST and every other method; the message says which of the two it is.
   The finding sits on the item's own line. A disabled item and a collection of another component (no PathInfo /
   OnAction in its items) stay silent. }
 procedure CheckWebRoutes(var ARun: TFormRun);
@@ -514,8 +524,8 @@ begin
         InItem:= False;
         if Item.HasRoute and not Item.Disabled and Item.AnyMethod then
           ARun.Add(RULE_HOST_ANY_METHOD, SEV_WARNING, Item.Line, 1,
-            Format('%s: an action item of %s has no MethodType (mtAny is the default and is not streamed) -- it accepts every HTTP method (CWE-352); set MethodType to mtGet / mtPost / ...',
-              [K.ObjName, K.ClsName]));
+            Format('%s: an action item of %s %s -- it accepts every HTTP method (CWE-352); set MethodType to mtGet / mtPost / ...',
+              [K.ObjName, K.ClsName, if Item.Explicit then ROUTE_EXPLICIT_ANY else ROUTE_NO_METHOD]));
       end
       else if InItem then ReadRouteProp(T, Item);
     end;

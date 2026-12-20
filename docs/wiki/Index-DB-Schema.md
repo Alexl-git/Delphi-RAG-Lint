@@ -1,4 +1,7 @@
-# Index DB Schema (schema 27)
+# Index DB Schema (schema 30)
+
+**This is an internal format: documented, but it may change between versions. Do not read the
+file directly; use the command line or the MCP tools.**
 
 Reference for the SQLite file drag-lint builds: `<project folder>\_D-RAG\<base>.sqlite`
 (project DB) and `library-Win32|Win64.sqlite` (platform library). Everything here was
@@ -11,9 +14,11 @@ row counts, curated value domains). Ad-hoc reads: `drag-lint sql --query "SELECT
 
 Never open a real DB with a writer to "look": copy it first, or use the read-only verbs.
 
+**This layout is internal.** drag-lint is used through its command line and its MCP server; the tables below are described so that a result can be understood and a defect reported, not as an interface to build on. What is promised and what is not: see the Stability section of the README. The field repository (`repo init`) is a separate SQLite file with its own tables: [[field-repository-schema]]. A test fails when a table or a column of a fresh index or repository is missing from these two pages.
+
 ## 1. Overview
 
-* **Schema version** `schema_meta.schema_version` = `27`, `SCHEMA_READ_MIN` = 23: a v27 engine reads a v23 / v24 / v25 / v26 index with full function, additive tables probed. History (each bump stamped by `Migrate`): 23 -> 24 (`file_includes`, `dfm_objects`, `pp_regions`, `project_settings`, `pp_directives`, `dfm_nav_nodes`, `dfm_nav_props`; the read-compat range was introduced with it), 24 -> 25 (151: `dfm_properties`, `comment_facts`), 25 -> 26 (1.51.1 INC2: `ref_host_bindings`), 26 -> 27 (1.52 EXTINC: `inc_variants`, `symbols.inc_variant`, `refs.inc_variant`). Every table or column of 24..27 is ADDITIVE: created / ALTERed by `Migrate` and probed by its reader, so none raised `SCHEMA_READ_MIN`. It is stamped LAST by `Migrate`
+* **Schema version** `schema_meta.schema_version` = `30`, `SCHEMA_READ_MIN` = 23: a v30 engine reads a v23 to v29 index with full function, additive tables probed. History (each bump stamped by `Migrate`): 23 -> 24 (`file_includes`, `dfm_objects`, `pp_regions`, `project_settings`, `pp_directives`, `dfm_nav_nodes`, `dfm_nav_props`; the read-compat range was introduced with it), 24 -> 25 (151: `dfm_properties`, `comment_facts`), 25 -> 26 (1.51.1 INC2: `ref_host_bindings`), 26 -> 27 (1.52 EXTINC: `inc_variants`, `symbols.inc_variant`, `refs.inc_variant`), 27 -> 28 (1.56: the per-file facts `symbol_extras`, `ds_field_accesses`, `loop_facts`, `call_literal_args`, `indirect_edges` and the caption concepts), 28 -> 29 (1.67: `call_edges.edge_kind`, `file_conditionals`, `file_build`, `project_copies`), 29 -> 30 (1.69: `alias_slots`, `alias_events`, `alias_summaries`, `dfm_objects.pas_symbol_id`, `files.form_file_id` / `framework`, `file_includes_inactive`, `pp_inc_*`, `classref_args.class_qname` / `param_qname`, `symbols.impl_file_id`). The 1.63 tables (`string_exprs`, `member_string_writes`, `call_arg_counts`, `ref_subscript_types`) and `symbol_names` (1.71) are additive and moved no number. Every table or column of 24..30 is ADDITIVE: created / ALTERed by `Migrate` and probed by its reader, so none raised `SCHEMA_READ_MIN`. It is stamped LAST by `Migrate`
   (the commit point of a migration), so an interrupted upgrade keeps the old number and
   the next writable open heals it.
 * **Two kinds of change.** A change that alters what the indexer WRITES bumps
@@ -33,16 +38,18 @@ Never open a real DB with a writer to "look": copy it first, or use the read-onl
   `engine_schema_version`, `engine_schema_read_min`, `schema_readable`). Invariant: every
   table or column added after `SCHEMA_READ_MIN` is additive and probed; a change that cannot
   be raises `SCHEMA_READ_MIN`.
-* **Table count.** 42 ordinary tables + 3 FTS5 virtual tables (`string_fts`,
-  `string_fts_tri`, `symbol_search_fts`, each with its own shadow tables `*_data`, `*_idx`, `*_docsize`,
+* **Table count.** 66 ordinary tables + 4 FTS5 virtual tables (`string_fts`,
+  `string_fts_tri`, `symbol_search_fts`, `concept_texts_fts`, each with its own shadow tables `*_data`, `*_idx`, `*_docsize`,
   `*_config`, ignored below). Tables by group:
   * identity: `schema_meta`, `files`, `closure_cache` (1.52.1 cache of the compile-closure walk; not index data)
   * declarations: `symbols`, `symbol_trigrams`, `symbol_docs`, `symbol_facts`,
     `type_ancestors`, `type_helpers`, `symbol_search` (+ FTS5 `symbol_search_fts`, concept search)
   * usage and calls: `refs`, `call_edges`, `member_accesses`, `dispatch_edges`,
-    `classref_args`, `data_flows`, `ref_types`, `ref_element_types`, `ref_receivers`, `ref_host_bindings` (26), `init_deps` (1.52.1)
+    `classref_args`, `data_flows`, `ref_types`, `ref_element_types`, `ref_receivers`, `ref_host_bindings` (26), `init_deps` (1.52.1), `ref_subscript_types` (1.63)
   * structure: `unit_uses`, `di_bindings`, `file_includes`, `dfm_objects`, `pp_regions` (1.35), `pp_directives` (150), `inc_variants` (27), `dfm_nav_nodes` / `dfm_nav_props` (150 Y2: the .dfm navigation tree of forms-csv / menu-tree -- blocks and collection items, parent by ordinal, and the Caption / Action / Item / ItemName / ToolbarName / BeginGroup / IsMainMenu / OldName / On* properties as `DRagLint.Parser.DfmNav.ScanDfmNav` reads them), `dfm_properties` / `comment_facts` (151, additive), `attributes` (1.52, additive)
-  * text: `string_literals` (+ FTS5)
+  * text: `string_literals` (+ FTS5), `string_exprs`, `member_string_writes`, `call_arg_counts` (1.63)
+  * alias and conditional facts: `alias_slots`, `alias_events`, `alias_summaries` (1.69), `file_conditionals`, `file_build`, `project_copies`, `file_includes_inactive`, `pp_inc_variants`, `pp_inc_regions`, `pp_inc_hosts`
+  * derived name list: `symbol_names` (1.71)
   * external feeds: `compiler_findings`, `fb_relations`, `fb_columns`, `fb_field_info`,
     `fb_datasets`, `fb_enum_values`, `orm_links`
   * 1.56 per-file facts (additive, probed): `symbol_extras`, `ds_field_accesses`, `loop_facts`, `call_literal_args`; derived: `indirect_edges`
@@ -154,6 +161,9 @@ action. Unless noted, line/col pairs are the source span of the declaration or r
 | language | TEXT | `delphi13`, `dfm`, SQL dialects |
 | last_compiled_unix | INTEGER | written only by a compile sweep, never by indexing |
 | indexed_at_fingerprint | TEXT | indexer fingerprint that produced this file's rows; NULL = unknown, re-parse (per-file resume) |
+| size | INTEGER | byte size of the source at index time (1.56 and later); NULL = not recorded |
+| form_file_id | INTEGER FK files (set null) | schema 30: for a `.pas` unit the `files.id` of the form file it pairs with (same folder and base name, the `.dfm` first, else the `.fmx`); NULL for a unit without one and for every other file. Derived, written by the resolve pass over the whole table every run |
+| framework | TEXT | schema 30: `VCL` / `FMX` for a unit, NULL = no signal; derived with `form_file_id` |
 
 ### symbols
 Indexes: `idx_symbols_name`, `_qname`, `_file`, `_parent`, plus `COLLATE NOCASE` companions
@@ -168,7 +178,7 @@ Indexes: `idx_symbols_name`, `_qname`, `_file`, `_parent`, plus `COLLATE NOCASE`
 | name | TEXT | bare name (generic parameters are NOT in it since v23) |
 | qualified_name | TEXT | `Unit.TType.Member` |
 | signature | TEXT | declaration text (parameters, result) |
-| modifiers | TEXT | visibility word: `private`, `strict private`, `protected`, `public`, `published`; may carry `message`; '' = none |
+| modifiers | TEXT | visibility word: `private`, `strict private`, `protected`, `public`, `published`; may carry `message`; a `const` row: `typed` (declared type) and / or `inline` (a statement in a body); '' = none |
 | section | TEXT | `interface`, `implementation`, or '' (unit symbol, non-sectioned rows) |
 | heritage | TEXT | raw ancestor list `'TBar, IBaz'` for class/interface; for a helper, the target text; for `classref`, the target |
 | is_virtual | INTEGER | 1 for virtual/dynamic/override methods |
@@ -181,6 +191,8 @@ Indexes: `idx_symbols_name`, `_qname`, `_file`, `_parent`, plus `COLLATE NOCASE`
 | generic_params | TEXT | generic parameter list as written, brackets stripped; NULL = not generic (v23) |
 | is_class_method | INTEGER | 1 for a routine declared with `class` (1.40, additive ALTER); NULL / 0 on a pre-1.40 row until its re-parse |
 | inc_variant | INTEGER NOT NULL DEFAULT 0 | (27, additive) 0 = the row exists in every define context of its include; k = in context k only (see `inc_variants`) |
+
+Schema 30 added `symbols.impl_file_id` (INTEGER FK files, set null): the file whose `impl_start_line` / `impl_end_line` the body lines count in when that is NOT the row's own file (a body held in an implementation include, paired with its interface declaration); NULL = the row's own file. A reader that slices a body takes the file from this column first.
 
 ### refs
 One row per identifier use. Raw at extraction; `symbol_id` and the resolve columns are
@@ -202,6 +214,8 @@ filled by the resolve pass. Indexes: `idx_refs_file`, `idx_refs_symbol`,
 | inc_variant | INTEGER NOT NULL DEFAULT 0 | (27, additive) as `symbols.inc_variant`: 0 = every context of the include, k = context k only |
 | external_kind | TEXT | what `external_target` names when it is NOT a routine: `indirect` = an event property / procedural field the call fires (the handler is chosen at run time), `intrinsic` = a compiler intrinsic bound to the synthetic `System.@intrinsic.DynArray.Create`; NULL = a routine or no external target (added by `Migrate`, no version bump; absent on older DBs) |
 
+`access_mode` (TEXT, 1.63): for a `member-access` ref how the member is used -- `read`, `write` (assignment target) or `readwrite` (`Inc` / `Dec` first argument, compound); NULL = not recorded (an older row, or a ref that is no member access).
+
 ### call_edges
 One row per call ref resolved to a local routine. `ref_id` is the PK, so a ref has at most
 one edge. Indexes: `idx_call_edges_target`, `_ref`, `_receiver`.
@@ -214,6 +228,8 @@ has ONE edge, to the interface method, never one per implementor. The dispatch k
 column; derive it: the target's parent symbol has `kind = 'interface'`. The implementors are a
 query on `dispatch_edges` (`base_symbol_id` = the interface method, `kind = 'implements'`).
 Guard: `tests\callresolve\run_interface_dispatch_attribution.ps1`.
+
+`edge_kind` (TEXT, schema 29): NULL = a call; `address` = the routine's address is taken (`P := Helper`, `@Helper`, `pR.OnTick := pO.Tick`). A reader that means "calls" filters `edge_kind IS NULL`; a pre-29 index has no column and holds calls only.
 
 ### member_accesses
 Property/field accesses. `ref_id INTEGER PK FK refs (cascade)`, `member_symbol_id INTEGER
@@ -232,6 +248,8 @@ Index `idx_dispatch_edges_impl`.
 Class-reference arguments (a class passed to a `class of` parameter). PK `(ref_id,
 arg_index)`; `ref_id` FK refs, `param_symbol_id` and `class_symbol_id` FK symbols (all
 cascade); `confidence TEXT`. Indexes on `class_symbol_id`, `param_symbol_id`.
+
+Schema 30 added `class_qname` and `param_qname` (TEXT): the qualified names of the class and of the parameter, so a row survives a re-index that reassigns symbol ids; the id columns are nullable since then.
 
 ### data_flows
 Per-routine data-flow facts for taint rules; written inside the file transaction.
@@ -357,6 +375,8 @@ symbol carries, so `name` joins `symbols.name` exactly. Indexes `(file_id, ordin
 | depth | INTEGER | 0 for the root |
 | start_line, start_col, end_line, end_col | INTEGER | block span, 1-based (columns in UTF-8 bytes) |
 
+`pas_symbol_id` (INTEGER FK symbols, set null; schema 30): the `.pas` component or form field this block binds to (same name in the paired unit); NULL = none found.
+
 ### pp_regions (1.35)
 One row per BRANCH of a conditional-compilation block (`IFDEF` / `IFNDEF` / `IF` / `IFOPT`
 ... `ENDIF` / `IFEND`) of the file itself, never inside an include, with its state under the
@@ -410,7 +430,7 @@ is read as "not recorded". Column image of `TPpDirectiveRow`. Indexes `(file_id,
 
 Consumers: the two directive lint rules read a file's rows instead of re-lexing it when the
 file's stamp (mtime + size) is current; otherwise, and for every `{$I}` file, they scan the
-text. Identical findings either way (`tests\autotest\run_pp_directives.ps1`).
+text. Identical findings either way (`DLTester DLT.T4e5.PpDirectives`).
 `DRAGLINT_PP_TABLE=0` forces the scan; `DRAGLINT_PP_TRACE=1` prints the path taken per file
 to stderr.
 
@@ -475,11 +495,13 @@ The `.dfm` navigation tree of forms-csv / menu-tree, written per `.dfm` by the i
 `dfm_nav_nodes(file_id FK files cascade, ordinal, parent, line, name, comp_class, is_item, coll_prop)`: one row per object block or collection item, `ordinal` from 0 in source order, `parent` = the parent's ordinal (-1 at the root), `name` the component name, `comp_class` its class text, `is_item` 1 for a collection item (`item ... end`), `coll_prop` the collection property that holds an item (`Items`, `Columns`, ...; '' for a block).
 `dfm_nav_props(file_id FK files cascade, ordinal, node, name, value)`: the properties the navigation verbs read (Caption, Action, Item, ItemName, ToolbarName, BeginGroup, IsMainMenu, OldName, On*); `node` = the owning `dfm_nav_nodes.ordinal`, `value` the value text as scanned.
 
-### ref_types, ref_element_types, ref_receivers (additive resolve-pass facts)
+### ref_types, ref_element_types, ref_receivers, ref_subscript_types (additive resolve-pass facts)
 Written by the resolve pass; probed by their readers (`typeat`, rename's proof); all keyed by `ref_id` with `refs(id) ON DELETE CASCADE`. Full semantics: [[schema]].
 * `ref_types(ref_id PK, type_symbol_id FK symbols set null, type_qname TEXT NOT NULL, via TEXT NOT NULL)`: static type of a reference (1.44). Index on `type_symbol_id`.
 * `ref_element_types(ref_id PK, type_symbol_id FK symbols set null, type_qname TEXT NOT NULL)`: static type of a subscripted receiver `A[i]` in `A[i].X`. Index on `type_symbol_id`.
 * `ref_receivers(ref_id PK, receiver_ref_id NOT NULL FK refs cascade)`: the ref of a member access's receiver. Index on `receiver_ref_id`.
+
+`ref_subscript_types(ref_id, type_symbol_id, type_qname)` (1.63): the type of `Name[..]` for the ref `Name` that heads a subscript chain (`A[i]`, `a.B[i]`, `M[i][j]`); same shape and meaning of the two type columns as `ref_element_types`; a pre-1.63 index has no table, a reader probes for it.
 
 ### ref_host_bindings (26, 1.51.1)
 `ref_id FK refs (cascade)`, `host_file_id FK files (cascade)`, `symbol_id FK symbols (set null)`; PK `(ref_id, host_file_id)`. One binding PER HOST for a ref inside a code include that several units include (`refs.symbol_id` holds one target, so it stays NULL where hosts differ). `symbol_id` NULL = that host gave no certain answer. Written by the calls pass only for refs unbound on the ref that at least one host binds; probed by `HasRefHostBindings`. Indexes on `symbol_id` and `host_file_id`. See [[inc-indexing]].
@@ -528,10 +550,12 @@ are external-content FTS5 tables over `string_literals.text`, kept in sync by th
 `string_literals_ai/_ad/_au`. A SQLite older than 3.34 has no trigram tokenizer: then only
 `string_fts` and trigger variants without `string_fts_tri` exist. Delete literals through
 the normal path so the triggers fire.
+Span columns: `start_line`, `start_col`, `end_line`, `end_col` (1-based; the literal as written, quotes included).
 
 ### di_bindings
 Spring4D registrations. `id PK`, `file_id FK files (cascade)`, `interface_name`, `impl_name`
 (verbatim, nested generics kept), `lifetime` (TEXT), span columns. Indexes on both names.
+Span columns: `start_line`, `start_col`, `end_line`, `end_col` (1-based start, end of the registration call).
 
 ### compiler_findings
 Imported compiler log lines (`import-log`). `id PK`, `file_id FK files (set null)`,
@@ -598,6 +622,8 @@ comments of the row records in `DRagLint.Core.Model` (section "1.56 store seam")
   unit -- a reader that needs to know resolves it through the read ref at `lit_line` / `lit_col`).
   `value` is cut at 400.
 
+Columns not named above: `loop_facts.end_line`, `end_col` (end of the whole loop statement) and `cond_start_line`, `cond_start_col`, `cond_end_line`, `cond_end_col` (the loop condition: `while` its condition, `repeat` the `until` condition, `for` from after `for` to before `do`, `for-in` the collection expression); `ds_field_accesses.rhs_start_line`, `rhs_start_col`, `rhs_end_line`, `rhs_end_col` (a write by `:=`: the right-hand side, else 0) and `stmt_line`, `stmt_col` (start of the statement holding the access); `symbol_extras.variant_path` (TEXT, 1.63: the variant-record branch path a field sits in, NULL = in no variant branch; read only after probing for the column).
+
 ### indirect_edges (1.56, derived)
 Written by `DRagLint.Index.IndirectCalls` through `TIndexPassHooks.RegisterIndirectEdges`, run by
 `ResolveDispatch`; the whole table is replaced on every resolve. One row = "the call through a
@@ -621,6 +647,8 @@ Declined, never guessed: a FUNCTION name without `@` whose slot type is not know
 scopes; an assignment or argument list that spans more than one line. The environment variable
 `DRAGLINT_INDIRECT_LOG=1` prints one diagnostics line during `index`.
 
+`id` INTEGER PK (rowid; the table is replaced whole by each run of the indirect pass, so an id is stable only within one run).
+
 ### repo_copy, concept_fields, concept_texts (+ concept_texts_fts), concept_links (1.56)
 The three-place search / caption concepts tables (`query --concept`), written at the end of
 `index --project` by `DRagLint.Index.RepoCopy` (see "who writes" above). Additive and probed
@@ -641,6 +669,30 @@ build without FTS5 and is refilled with the FTS5 `rebuild` command, no triggers)
   used (persistent fields, grid columns, edit controls, `FieldByName` / `FindField` /
   `FieldValues` literals, by name only).
 
+### 1.63 string and member-write facts (string_exprs, member_string_writes, call_arg_counts)
+Additive per-file facts of the 1.63 extractor, written in one file transaction with the other per-file facts (a re-parse replaces the file's rows). A pre-1.63 index has no table: a reader probes.
+* **string_exprs**: one row per PART of a string concatenation (`+` chain with a string literal operand) or of a `Format(` / `FormatSQL(` call with a literal or file-local constant format. PK `(file_id, ordinal, part_index)`. `ordinal` = 0-based expression number in the file, `part_index` = 0-based part in source order. `symbol_id` FK symbols (cascade, NULL = unit level) = enclosing routine. `line`, `col` = start of the expression (repeated on every part); `shape` = `concat` | `format`; `part_line`, `part_col` = the part; `part_kind` = `lit` (decoded literal) | `const` (constant of this file) | `ident` (local, field, global) | `param` (a parameter of the enclosing routine) | `call` (a call result) | `expr` (anything else, and the tail past 64 parts: a doubt); `part_text` = decoded literal or the normalised text as written; `param_index` = the routine parameter for `param`, else -1; `fmt_arg_index` = position in the open-array argument of a Format call, -1 for the format string and for concat parts.
+* **member_string_writes**: "the member `target_text` is assigned a string here". PK `(file_id, ordinal)`. `symbol_id` (NULL = none) = enclosing routine; `line`, `col` = start of the assignment target; `target_text` = normalised left side (`qry.SQL.Text`), `name_text` = its last segment (`Text`), `receiver_text` = the text before the last dot (`qry.SQL`, empty when bare); `value` = the folded text when every part is a literal or a constant of this file, else empty; `complete` = 1 when `value` is the whole right side, 0 = a doubt; `expr_ordinal` = the `string_exprs.ordinal` of the right side, -1 when it is one literal or constant.
+* **call_arg_counts**: the argument count of every call ref. PK `(file_id, call_line, call_col)` = the ref position (`refs.start_line`, `refs.start_col`). `arg_count` = number of arguments, `has_parens` = 1 when the call is written with parentheses (`Q.Open;` is 0 / 0, `Q.Open()` 0 / 1). No row = count unknown.
+
+### 1.69 alias facts (alias_slots, alias_events, alias_summaries)
+Additive per-file facts of the 1.69 extractor for the ownership / lifetime rules: which places in ONE routine can hold the same class or interface reference (a may-alias set), what happens to a set, and what a routine does to its parameters. All keyed `(file_id, ordinal)` and written in the file transaction; `symbol_id` is the routine (FK symbols, cascade). A set never spans routines: `set_no` is local to `symbol_id`.
+* **alias_slots**: `set_no` (1..n in order of first appearance); `slot_kind` = `local` | `param` | `result` | `self` | `field` | `global` | `member` | `alloc` | `callres`; `slot_name` = as written (alloc: the class name, callres: the callee leaf name, member: `X.F`); `slot_index` = for `param` the 0-based declared position (Self excluded), else -1; `slot_sym` = FK symbols (set null) of the local / param / field / global, NULL = unknown; `ref_kind` = `obj` | `intf` | `other` (from the declared type text); `type_text` = declared type as written; `line`, `col` = the site or the declaration.
+* **alias_events**: something that happens to a set at a position. `set_no` = the set; `ev_kind` = `to_intf`, `free`, `intf_nil`, `arg`, `recv`, `store_field`, `store_global`, `return`; `via_kind` = `obj` | `intf` | `other`, the handle the event goes through; `line`, `col` = the event (joins `refs` / `call_edges` on position for arg / recv / free); `callee` = callee or member name for arg / recv / free, the stored-into name for store_*, else empty; `arg_index` = 0-based argument position for `arg`, else -1; `cond` = 1 inside a branch, loop or except (explanation only).
+* **alias_summaries**: what a routine does to one of its own slots. `ordinal` is NULL on the depth > 0 rows (written by the resolve stage, never trimmed per file); `slot_kind` = `param` | `self` | `result`; `slot_index` = parameter position, else -1; `effect` = `frees`, `stores_intf`, `stores_obj`, `returns`; `target` = where the reference goes (`field:F`, `global:G`, `result`, `param:j`, or empty); `depth` = 0 the routine's own body, k = through k call levels; `cond` = 1 when conditional; `via_symbol_id` = FK symbols (set null), the first callee on the path when depth > 0, NULL = none.
+
+### 1.67 / 1.69 conditional-compilation facts (file_conditionals, file_build, project_copies, file_includes_inactive, pp_inc_variants, pp_inc_regions, pp_inc_hosts)
+* **file_conditionals**(`file_id`, `symbol`, `roles`) (1.67): the conditional-define header of a host unit, one row per define name (lowercased; `$d` style for an {$IFOPT} switch test). `roles` ORs 1 tested, 2 defined, 4 undefined, 8 seen only via an include. It covers the unit's own text and every include it reaches, active and inactive branches, so it does not depend on the profile the unit was indexed with. **file_build**(`file_id`, `profile_digest`, `active_fp`) (1.67): one row per host unit; `profile_digest` = digest of the define profile the unit was indexed with (empty = built-ins only), `active_fp` = 16 lowercase hex fingerprint of the active code. Both written by the file transaction; they decide whether a unit must be parsed again under another profile.
+* **project_copies**(`file_id`, `library_db`, `library_fp`, `symbols`, `copied_at_unix`) (1.67): a library unit a PROJECT index holds with the project's own defines; `library_db` = the library DB the unit was compared with, `library_fp` = that unit's `file_build.active_fp` there, `symbols` = the ';'-joined define names that made the difference, `copied_at_unix` = when the copy was selected. Written by the project-copy stage, never by the indexer; empty in a library DB.
+* **file_includes_inactive**(`file_id`, `ordinal`, `inc_path`) (1.69): the includes a host unit's preprocess only SCANNED for their directives (named in an inactive branch or past the include depth cap, and every include those name), so a change to such an include still re-parses the host. PK `(file_id, ordinal)`.
+* **pp_inc_variants**(`id`, `inc_path`, `sig`) (1.69): one row per (include path, distinct answer of the include's conditionals); `sig` = digest of the branch rows. **pp_inc_regions**(`variant_id`, `region`, `branch`, `parent`, `nesting`, `directive`, `condition`, `start_line`, `end_line`, `active`): the branch rows of a variant, the `pp_regions` columns with lines counted in the include. **pp_inc_hosts**(`file_id`, `entry`, `variant_id`): the variant a host produced for its `entry`-th include directive (0-based). Only includes WITH conditionals produce rows; hosts compiled under the same defines share a variant. Its own tables because every `pp_regions` reader means "the branches of THIS file".
+
+### symbol_names (1.71)
+`name TEXT PRIMARY KEY` (WITHOUT ROWID): one row per distinct `symbols.name` (binary comparison). DERIVED data, kept exact by three triggers on `symbols` (`symbol_names_ai`, `_ad`, `_au`): a name enters with its first symbol and leaves with its last. Symbol Search scans it instead of `symbols` in its slow tiers (0.74 M names against 2.36 M symbols in the Win64 library). Created and filled once from `symbols` by `Migrate` on a writable open; a reader without the table takes the earlier statement. Not copied into a seed (the copied `symbols` rows fill it).
+
+### FTS5 shadow tables
+Each FTS5 virtual table (`string_fts`, `string_fts_tri`, `symbol_search_fts`, `concept_texts_fts`) has the shadow tables SQLite itself creates: `<name>_data` (`id`, `block`), `<name>_idx` (`segid`, `term`, `pgno`), `<name>_docsize` (`id`, `sz`) and `<name>_config` (`k`, `v`). They are SQLite internals, never read or written by drag-lint code and not part of the schema contract; `schema` lists them like any table.
+
 ## 4. Enumerated codes
 
 **symbols.kind** (text of `TSymbolKind`, source `DRagLint.Core.Model.pas`; `schema` derives
@@ -650,6 +702,9 @@ sql_table sql_column sql_index sql_trigger sql_generator sql_procedure sql_view 
 sql_domain sql_constraint initialization finalization local_var param classref`.
 In a real index `local_var`/`param` dominate the row count (typed locals and parameters are
 emitted so receivers can be typed), then `field` and `method`.
+A constant declared by a statement in a routine body (`const C: Integer = F(X);`) is a `const` row under its
+routine (1.71), like a constant of the routine's own `const` section; its `modifiers` hold `inline`: the value may
+be computed at run time, and it is visible only in its block, from the declaration on.
 
 **refs.kind** (curated in `DoSchema`; every literal passed to `EmitRef`/`AddRef`):
 `attribute call di-resolve di-unresolved event-binding export handle handle-all member-access property-spec raise

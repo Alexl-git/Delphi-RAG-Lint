@@ -2014,6 +2014,13 @@ begin
   Result:= (pField.Kind <> obkUnknown) and (BIN_FILLS[pField.Kind] = '');
 end;
 
+{ 1.71 UPDATEORM: True when the enumeration type of a column is a SET by its name (T...Set). The repository does not say which
+  types are sets; what the generator writes for such a name (T.FromByte) is right for an enumeration too. }
+function IsSetTypeName(const pTypeName: string): Boolean;
+begin
+  Result:= pTypeName.EndsWith('Set', True);
+end;
+
 { 1.66 ORMT2-A: the BinRead line of one column (region 19); pPad = the width the assigned names are padded to }
 function BinReadLine(const pField: TOrmBinField; pPad: Integer): string;
 var
@@ -2023,7 +2030,9 @@ begin
     Exit(UnknownTypeLine(pField));
   if not BinReadAssigns(pField) then
     Exit(Format('  AReader.%s(f%s, ''%s'');', [BIN_FILLS[pField.Kind], pField.Name, pField.Name]));
-  Value:= 'AReader.' + Format(BIN_READS[pField.Kind], [pField.Name, pField.EnumType]);
+  { 1.71 UPDATEORM: ReadEnumByte raises for a set type (no ordinal range), so a set is read by its own FromByte }
+  Value:= if (pField.Kind = obkEnumByte) and IsSetTypeName(pField.EnumType) then pField.EnumType + '.FromByte(AReader.ReadByte)'
+    else 'AReader.' + Format(BIN_READS[pField.Kind], [pField.Name, pField.EnumType]);
   Result:= Format('  f%s:= %s;', [pField.Name.PadRight(pPad), Value]);
 end;
 
@@ -2709,7 +2718,23 @@ begin
   end; // try
 end; // procedure
 
-procedure TOrmGenerator.GenerateNewTableObject(const TableName0: string; InterfaceObject, PasObject: TStringList);  // dl:ok method-too-long@4273 -- REVIEWED 2026-11-17 v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22); REVIEWED 2026-11-23 v154 GENFIX-3: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; grew by the Assign overload lines; REVIEWED 2026-12-02 v165 ORMT-A1: re-hashed, grew by the DB-RAD 16 / 17 enumeration regions (294 lines); REVIEWED 2026-12-07 v167 L2C T-12: re-hashed, the bodies now follow the class declaration (method-order) and the region-only sections get their marker (310 lines); REVIEWED 2026-12-18 v170 REGSPLIT: re-hashed, Register moved to uMicOrmRegister (304 lines)
+const
+  { the summaries GenerateNewTableObject writes over the declarations outside the DB-RAD regions (1.71: a generated unit
+    has no undocumented public declaration); one line per tag, as doc-drift wants the parameters and the result described too }
+  DOC_ASSIGN_INTF       = '    /// <summary>Copies every column of the given row into this one; an owned list or stream is copied by content.</summary>';
+  DOC_ASSIGN_PERSISTENT = '    /// <summary>Copies every column when the argument is a row of the same class; any other argument goes to the inherited Assign.</summary>';
+  DOC_CLASS_NAME        = '    /// <summary>Class name of this row object.</summary>';
+  DOC_CURRENT_FIELD     = '    /// <summary>FIELD_NAME as a Pascal identifier: every $ becomes an underscore.</summary>';
+  DOC_SETUP             = '    /// <summary>Sets the table and the field name this row describes and returns the row itself.</summary>';
+  DOC_PARAM_INTF        = '    /// <param name="pValue">The row to copy from; must not be nil.</param>';
+  DOC_PARAM_CLASS       = '    /// <param name="Value">The row to copy from; must not be nil.</param>';
+  DOC_PARAM_PERSISTENT  = '    /// <param name="pSource">The object to copy from.</param>';
+  DOC_PARAM_TABLE       = '    /// <param name="ATable">Table name.</param>';
+  DOC_PARAM_FIELD       = '    /// <param name="AField">Field name.</param>';
+  DOC_RETURNS_NAME      = '    /// <returns>The name.</returns>';
+  DOC_RETURNS_SELF      = '    /// <returns>This row.</returns>';
+
+procedure TOrmGenerator.GenerateNewTableObject(const TableName0: string; InterfaceObject, PasObject: TStringList);  // dl:ok method-too-long@82be -- REVIEWED 2026-11-17 v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22); REVIEWED 2026-11-23 v154 GENFIX-3: grew by the Assign overload lines; REVIEWED 2026-12-02 v165 ORMT-A1: re-hashed, grew by the DB-RAD 16 / 17 enumeration regions (294 lines); REVIEWED 2026-12-07 v167 L2C T-12: re-hashed, method-order and region-only section markers (310 lines); REVIEWED 2026-12-18 v170 REGSPLIT: re-hashed, Register moved to uMicOrmRegister (304 lines); REVIEWED 2026-12-20 v171 GENROWS: re-hashed, grew by the doc lines (312 lines)
 var
   IntfGUID    : TGUID;
   TableId   : string;
@@ -2739,9 +2764,12 @@ begin
     InterfaceObject.Add(Format('    [''%s'']', [GUIDToString(IntfGUID)]));
     if TableId = 'FIB_FIELDS_INFO' then
     begin
+      InterfaceObject.AddStrings([DOC_CURRENT_FIELD, DOC_RETURNS_NAME]);
       InterfaceObject.Add('    function GetCurrentFieldName: string;');
+      InterfaceObject.AddStrings([DOC_SETUP, DOC_PARAM_TABLE, DOC_PARAM_FIELD, DOC_RETURNS_SELF]);
       InterfaceObject.Add(Format('    function Setup(const ATable, AField: string): Imc%s;', [TableId]));
     end;
+    InterfaceObject.AddStrings([DOC_ASSIGN_INTF, DOC_PARAM_INTF]);
     InterfaceObject.Add(Format('    procedure Assign(const pValue: Imc%s);', [TableId]));
 
     PasObject.Add(Format('unit %s%s;', [ORM_PAS_PREFIX, TableId]));
@@ -2801,18 +2829,23 @@ begin
     PasObject.Add       ('{$ENDREGION ''DB-RAD 12''}');
 
     PasObject.Add('     destructor Destroy; override;'                   );
+    PasObject.AddStrings([DOC_ASSIGN_PERSISTENT, DOC_PARAM_PERSISTENT]);
     PasObject.Add('     procedure Assign(Source: TPersistent); overload; override;');
     PasObject.Add('     procedure Initialize; override;'                                        );
+    PasObject.AddStrings([DOC_CLASS_NAME, DOC_RETURNS_NAME]);
     PasObject.Add('     function __GetClassName:string;                                        ');
     PasObject.Add('     function Writer(AStream: TABZMemoryStream): boolean; override;');
     PasObject.Add('     function Reader(AStream: TABZMemoryStream): boolean; override;');
     { only one of a set of overloaded methods can be published (E2266): Assign(Source) stays published, Assign(Imc) is public }
     PasObject.Add('  public');
+    PasObject.AddStrings([DOC_ASSIGN_INTF, DOC_PARAM_CLASS]);
     PasObject.Add(Format('     procedure Assign(const Value: Imc%s); reintroduce; overload;', [TableId]));
     PasObject.Add('  published');
     if TableId = 'FIB_FIELDS_INFO' then
     begin
+      PasObject.AddStrings([DOC_CURRENT_FIELD, DOC_RETURNS_NAME]);
       PasObject.Add('   function GetCurrentFieldName: string;'                            );
+      PasObject.AddStrings([DOC_SETUP, DOC_PARAM_TABLE, DOC_PARAM_FIELD, DOC_RETURNS_SELF]);
       PasObject.Add('   function Setup(const ATable, AField: string): ImcFIB_FIELDS_INFO;');
     end;
     PasObject.Add('    ');
@@ -4483,7 +4516,9 @@ begin
     { 1.65 ORMT-A1 (E2b, Template spec 1.3 item 3): an enumeration starts at Low(T), whatever its column default }
     if CurField.ISENUM then
     begin
-      SectionCode.Add(Format('    f%s:= Low(%s);', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.ENUMTYPE]));
+      { 1.71 UPDATEORM: a SET type has no Low (E2008) }
+      SectionCode.Add(Format(if IsSetTypeName(CurField.ENUMTYPE) then '    f%s:= %s.FromByte(0);' else '    f%s:= Low(%s);',
+        [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.ENUMTYPE]));
       Continue;
     end;
     Def:= DefaultLiteral(CurField.DEFAULTVAL, CurField.VAR_TYPE);

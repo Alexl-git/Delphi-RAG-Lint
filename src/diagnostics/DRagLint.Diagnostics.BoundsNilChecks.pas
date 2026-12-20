@@ -189,6 +189,10 @@ type
     Lower: Boolean;
   end;
 
+  { A mention of a local collection of lists (`Items: TDictionary<K, TList<Integer>>`): harmless, unknown, or
+    `Items[k].Member`, whose list is then looked at. }
+  TListUse = (luHarmless, luUnknown, luElement);
+
   { A value being proven: the offset it is proven with, and how many writes the path had passed. }
   TSideMark = record
     Off  : Integer;
@@ -239,6 +243,7 @@ type
     FSideBudget: Integer;                         { SideOf: expressions left to read for this access }
     FSideWrites: Integer;                         { SideOf: writes passed on the current path }
     FSideRoutines: Integer;                       { SideOf: routines entered on the current path }
+    FIsNested  : Boolean;                         { this run reads a called routine for another run: no further run is started }
     procedure BuildArgModes;
     function StoreArgByValue(const AFn: string; APos: Integer): Boolean;
     function LocalArgByValue(const ACall: TTSNode; APos: Integer): Boolean;
@@ -416,7 +421,17 @@ type
     function SideRevisited(const AKey: string; const AQ: TSideQ; AOff: Integer; out AHolds: Boolean): Boolean;
     procedure SideEnter(const AKey: string; AOff, ASteps: Integer);
     function IdentSide(const AX: string; const AAt: TTSNode; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;
-    function ElementSide(const AColl: string; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;
+    function ListValueSide(const ARhs: TTSNode; const ASelf: string; const AQ: TSideQ; AOff, ADepth: Integer; var AStores: Integer): Boolean;
+    function ListOfListsUse(const AId: TTSNode): TListUse;
+    function ElementSide(const AColl: string; const AQ: TSideQ; AOff, ADepth: Integer; ANested: Boolean = False): Boolean;
+    function NamedNodes(const AX: string; out ANodes: TArray<TTSNode>): Boolean;
+    function FieldReadOnly(const AId: TTSNode; const AFld: string; out AStore: TTSNode): Boolean;
+    function ResultRecords(out ARecs: TArray<string>): Boolean;
+    function RecordListSide(const ARec, AFld: string; const AQ: TSideQ; AOff: Integer): Boolean;
+    function ReturnsIndexLists(const ARoot: TTSNode; const AName, AFld: string; AArg: Integer; ALower: Boolean; AOff: Integer): Boolean;
+    function BuiltIndexLists(const AName, AFld: string; AArg: Integer; ALower: Boolean; AOff: Integer): Boolean;
+    function ListFieldSide(const ADot: TTSNode; const AQ: TSideQ; AOff: Integer): Boolean;
+    function IteratedSide(const AList: TTSNode; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;
     function SeenCalls(const AProc: TTSNode; out ASites: TList<TTSNode>): Boolean;
     function ArrayOwner(const AFrom: TTSNode; const AArr: string): TTSNode;
     function OuterClass(const N: TTSNode): string;
@@ -5650,6 +5665,7 @@ const
   FN_SETLENGTH     = 'setlength';
   WORD_RESULT      = 'result';
   KEY_NIL          = 'nil';  { SizeKey: the array is emptied }
+  EMPTY_LIST_PATTERN = '^(nil|\[\]|t\w+(<[\w.,<>]+>)?\.create(\((\[\w*\])?\))?)$';  { by TightText: an empty array, a new list }
   KEY_TEXT         = 'txt:'; { SizeKey: + the text of the assigned value }
   KEY_APPEND       = 'app';  { SizeKey: + the number of elements appended }
   { integer casts that keep an index value }
@@ -6533,7 +6549,7 @@ begin
     Exit(IdentSide(AX, Args.NamedChild(0), AQ, if IsInc then AOff + K else AOff - K, ADepth + 1));
   end;
   if W.NodeType = 'foreach' then
-    Exit(ElementSide(BareIdent(W.ChildByField('iterable')), AQ, AOff, ADepth + 1));
+    Exit(IteratedSide(W.ChildByField('iterable'), AQ, AOff, ADepth + 1));
   if W.NodeType <> 'assignment' then Exit;
   Rhs:= W.ChildByField('rhs');
   if SideOf(Rhs, AQ, AOff, ADepth + 1) then Exit(True);
@@ -6672,16 +6688,9 @@ begin
   end;
 end;
 
-{ Every element the routine puts into its own local list / array AColl, plus AOff, is on the side AQ
-  asks for. False when anything but the known reads touches AColl. }
-function TBnRun.ElementSide(const AColl: string; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;
-const
-  READS: array[0..17] of string = ('count', 'clear', 'free', 'sort', 'delete', 'remove', 'contains', 'indexof', 'toarray',
-    'last', 'first', 'capacity', 'reverse', 'trimexcess', 'pop', 'peek', 'dequeue', 'extract');
-  ADDS : array[0..2] of string = ('add', 'push', 'enqueue');
-var
-  Key: string;
-  Stores: Integer;
+{ Every element of ARhs, assigned to the list / array ASelf, plus AOff, is on the side AQ asks for: an empty value,
+  `[a, b]`, ASelf + [..], `L.ToArray` / `D[k].ToArray` of a local list. AStores counts the elements seen. }
+function TBnRun.ListValueSide(const ARhs: TTSNode; const ASelf: string; const AQ: TSideQ; AOff, ADepth: Integer; var AStores: Integer): Boolean;  // dl:ok too-many-exit-points@04f0 -- REVIEWED 2026-12-20 IDXRANGE: guard clauses per syntax shape; each early exit is a classification
 
   { the elements of `[a, b]` }
   function AllOf(const ABr: TTSNode): Boolean;
@@ -6694,33 +6703,76 @@ var
     begin
       El:= ABr.NamedChild(J);
       if IsTrivia(El) then Continue;
-      Inc(Stores);
+      Inc(AStores);
       if (El.NodeType = 'range') or not SideOf(El, AQ, AOff, ADepth + 1) then Exit(False);
     end;
   end;
 
-  { AColl := ARhs }
-  function StoreOk(const ARhs: TTSNode): Boolean;
-  var
-    N, R: TTSNode;
-    T: string;
+var
+  N, R: TTSNode;
+begin
+  N:= Peeled(ARhs);
+  if N.IsNull then Exit(False);
+  if TRegEx.IsMatch(TightText(Txt(N)), EMPTY_LIST_PATTERN) then Exit(True);
+  if N.NodeType = 'exprBrackets' then Exit(AllOf(N));
+  if (N.NodeType = 'exprBinary') and (OperatorType(N) = 'kAdd') and (TightText(Txt(N.ChildByField('lhs'))) = ASelf) then
   begin
-    N:= Peeled(ARhs);
-    if N.IsNull then Exit(False);
-    T:= TightText(Txt(N));
-    if (T = KEY_NIL) or (T = '[]') or TRegEx.IsMatch(T, '^t\w+(<[\w.,<>]+>)?\.create(\(\))?$') then Exit(True);
-    if N.NodeType = 'exprBrackets' then Exit(AllOf(N));
-    if (N.NodeType = 'exprBinary') and (OperatorType(N) = 'kAdd') and (BareIdent(N.ChildByField('lhs')) = AColl) then
-    begin
-      R:= Peeled(N.ChildByField('rhs'));
-      Exit((R.NodeType = 'exprBrackets') and AllOf(R));
-    end;
-    Result:= (N.NodeType = 'exprDot') and SameText(Trim(Txt(N.ChildByField('rhs'))), 'toarray');
-    if not Result then Exit;
-    Inc(Stores);
-    Result:= ElementSide(BareIdent(N.ChildByField('lhs')), AQ, AOff, ADepth + 1);
+    R:= Peeled(N.ChildByField('rhs'));
+    Exit((R.NodeType = 'exprBrackets') and AllOf(R));
   end;
+  Result:= (N.NodeType = 'exprDot') and SameText(Trim(Txt(N.ChildByField('rhs'))), 'toarray');
+  if not Result then Exit;
+  Inc(AStores);
+  N:= N.ChildByField('lhs');
+  if N.NodeType = 'exprSubscript' then Exit(ElementSide(BareIdent(N.ChildByField('entity')), AQ, AOff, ADepth + 1, True));
+  Result:= ElementSide(BareIdent(N), AQ, AOff, ADepth + 1);
+end;
 
+{ What the mention AId of a local collection of lists does. Only new, empty lists may be put into it, and a
+  list may not leave it (`L := D[k]`, `F(D[k])`, TryGetValue, Values). }
+function TBnRun.ListOfListsUse(const AId: TTSNode): TListUse;
+var
+  P, G, Args: TTSNode;
+  Mem: string;
+  Ok: Boolean;
+begin
+  P:= AId.Parent;
+  G:= P.Parent;
+  Ok:= P.NodeType = 'varDef';
+  if P.NodeType = 'exprSubscript' then
+  begin
+    if not (P.ChildByField('entity') = AId) then Exit(luHarmless);  // dl:ok nonminimal-bool@bbee -- REVIEWED 2026-12-20 IDXRANGE: TTSNode declares Equal but no NotEqual; <> does not compile
+    Exit(if (G.NodeType = 'exprDot') and (G.ChildByField('lhs') = P) then luElement else luUnknown);
+  end;
+  if P.NodeType = 'exprDot' then
+  begin
+    if not (P.ChildByField('lhs') = AId) then Exit(luHarmless);  // dl:ok nonminimal-bool@79e9 -- REVIEWED 2026-12-20 IDXRANGE: TTSNode declares Equal but no NotEqual; <> does not compile
+    Mem:= LowerCase(Trim(Txt(P.ChildByField('rhs'))));
+    Ok:= MatchStr(Mem, ['count', 'containskey', 'keys', 'free', 'clear', 'remove', 'trimexcess']);
+    if MatchStr(Mem, ['add', 'addorsetvalue']) and (G.NodeType = 'exprCall') then
+    begin
+      Args:= G.ChildByField('args');
+      Ok:= (not Args.IsNull) and (Args.NamedChildCount > 0)
+        and TRegEx.IsMatch(TightText(Txt(Args.NamedChild(Args.NamedChildCount - 1))), EMPTY_LIST_PATTERN);
+    end;
+  end;
+  if P.NodeType = 'assignment' then
+    Ok:= (P.ChildByField('lhs') = AId) and TRegEx.IsMatch(TightText(Txt(P.ChildByField('rhs'))), EMPTY_LIST_PATTERN);
+  if P.NodeType = 'exprArgs' then
+    Ok:= CallName(G) = 'freeandnil';
+  Result:= if Ok then luHarmless else luUnknown;
+end;
+
+{ Every element the routine puts into its own local list / array AColl (ANested: into the lists AColl holds), plus
+  AOff, is on the side AQ asks for. False when anything but the known reads touches AColl. }
+function TBnRun.ElementSide(const AColl: string; const AQ: TSideQ; AOff, ADepth: Integer; ANested: Boolean): Boolean;
+const
+  READS: array[0..17] of string = ('count', 'clear', 'free', 'sort', 'delete', 'remove', 'contains', 'indexof', 'toarray',
+    'last', 'first', 'capacity', 'reverse', 'trimexcess', 'pop', 'peek', 'dequeue', 'extract');
+  ADDS : array[0..2] of string = ('add', 'push', 'enqueue');
+var
+  Key: string;
+  Stores: Integer;
   { one mention of AColl }
   function UseOk(const AId: TTSNode): Boolean;  // dl:ok too-many-exit-points@372d -- REVIEWED 2026-11-23 SLZ-IDXFP: guard clauses per syntax shape; each early exit is a classification
   var
@@ -6750,21 +6802,30 @@ var
       Inc(Stores);
       Exit((not Args.IsNull) and (Args.NamedChildCount = 1) and SideOf(Args.NamedChild(0), AQ, AOff, ADepth + 1));
     end;
-    if T = 'assignment' then Exit((P.ChildByField('rhs') = AId) or StoreOk(P.ChildByField('rhs')));
-    if T = 'varAssignDef' then Exit((G.NodeType = 'assignment') and StoreOk(G.ChildByField('rhs')));
+    if T = 'assignment' then Exit((P.ChildByField('rhs') = AId) or ListValueSide(P.ChildByField('rhs'), AColl, AQ, AOff, ADepth, Stores));
+    if T = 'varAssignDef' then Exit((G.NodeType = 'assignment') and ListValueSide(G.ChildByField('rhs'), AColl, AQ, AOff, ADepth, Stores));
     if T = 'exprArgs' then
       Exit(MatchStr(TRegEx.Replace(CallName(G), '<.*$', ''), [FN_LENGTH, FN_HIGH, 'low', FN_SETLENGTH, 'freeandnil', 'sort', 'exit']));
     Result:= MatchStr(T, ['exprBinary', 'foreach', 'varDef', 'exprParens']);
   end;
 
-  function Walk(const N: TTSNode): Boolean;
+  function Walk(const N: TTSNode): Boolean;  // dl:ok too-many-exit-points@1ace -- REVIEWED 2026-12-20 IDXRANGE: guard clauses per syntax shape; each early exit is a classification
   var
     J: Integer;
   begin
     Result:= True;
     if N.IsNull then Exit;
     if (N.NodeType = 'lambda') or (N.NodeType = 'defProc') then Exit(not Mentions(N, AColl));
-    if (N.NodeType = 'identifier') and SameText(Txt(N), AColl) then Exit(UseOk(N));
+    if (N.NodeType = 'identifier') and SameText(Txt(N), AColl) then
+    begin
+      if not ANested then Exit(UseOk(N));
+      case ListOfListsUse(N) of
+        luHarmless: Exit(True);
+        luElement : Exit(UseOk(N.Parent));
+      else
+        Exit(False);
+      end;
+    end;
     for J:= 0 to N.ChildCount - 1 do
       if not Walk(N.Child(J)) then Exit(False);
   end;
@@ -6774,7 +6835,7 @@ begin
   Dec(FSideBudget);
   if (AColl = '') or (FSideBudget < 0) or (ADepth > MAX_SIDE_DEPTH) or not IsOwnLocal(AColl) then Exit;
   if FScopes[FScopes.Count - 1][AColl].IsParam then Exit;
-  Key:= Format('%d|el|%s|%s|%s', [FCurProc.StartByte, AColl, BoolToStr(AQ.Lower), AQ.Arr]);
+  Key:= Format('%d|%s|%s|%s|%s', [FCurProc.StartByte, if ANested then 'ell' else 'el', AColl, BoolToStr(AQ.Lower), AQ.Arr]);
   Inc(FSideWrites);  { an element is always read after a store }
   try
     if SideRevisited(Key, AQ, AOff, Result) then Exit;
@@ -6788,6 +6849,256 @@ begin
   finally
     Dec(FSideWrites);
   end;
+end;
+
+{ ---- index lists another routine built (1.71) -----------------------------
+  `for G in Build(A, ..) do for I in G.Items do A[I]`: Build's body is read -- in this unit, or in the other unit
+  the index names (lint --db) -- and every value it puts into the field Items of the records it returns must be an
+  index of the parameter A is passed for. }
+
+{ Every mention of AX in the current routine's body. False when one sits where this view is blind: a lambda, a nested
+  routine, a routine with a `with`. }
+function TBnRun.NamedNodes(const AX: string; out ANodes: TArray<TTSNode>): Boolean;
+var
+  L: TList<TTSNode>;
+
+  function Walk(const N: TTSNode): Boolean;
+  var
+    J: Integer;
+  begin
+    Result:= True;
+    if N.IsNull then Exit;
+    if N.NodeType = 'with' then Exit(False);
+    if (N.NodeType = 'lambda') or (N.NodeType = 'defProc') then Exit(not Mentions(N, AX));
+    if (N.NodeType = 'identifier') and SameText(Txt(N), AX) then L.Add(N);
+    for J:= 0 to N.ChildCount - 1 do
+      if not Walk(N.Child(J)) then Exit(False);
+  end;
+
+begin
+  L:= TList<TTSNode>.Create;
+  try
+    Result:= Walk(FCurProc.ChildByField('body'));
+    ANodes:= L.ToArray;
+  finally
+    L.Free;
+  end;
+end;
+
+{ The mention AId of a record local leaves its list field AFld alone: another member, `for x in R.Fld`,
+  Length / High / Low of it, or the record copied into an array `[R]`. AStore: the assignment when it is
+  `R.Fld := ..` (False then, for the caller to judge). }
+function TBnRun.FieldReadOnly(const AId: TTSNode; const AFld: string; out AStore: TTSNode): Boolean;
+var
+  P, G: TTSNode;
+begin
+  AStore:= Default(TTSNode);
+  P:= AId.Parent;
+  G:= P.Parent;
+  if P.NodeType <> 'exprDot' then Exit(MatchStr(P.NodeType, ['varDef', 'exprBrackets']));
+  if not (P.ChildByField('lhs') = AId) then Exit(True);  // dl:ok nonminimal-bool@76b2 -- REVIEWED 2026-12-20 IDXRANGE: TTSNode declares Equal but no NotEqual; <> does not compile
+  { a method call may change any field }
+  if not SameText(Trim(Txt(P.ChildByField('rhs'))), AFld) then Exit(not MatchStr(G.NodeType, ['exprCall', 'statement']));
+  if (G.NodeType = 'assignment') and (G.ChildByField('lhs') = P) then AStore:= G;
+  { `R.Fld := R.Fld + ..`: the assignment is judged at its left side }
+  if G.NodeType = 'exprBinary' then
+    Exit((G.Parent.NodeType = 'assignment') and (TightText(Txt(G.Parent.ChildByField('lhs'))) = TightText(Txt(P))));
+  Result:= (G.NodeType = 'foreach') or ((G.NodeType = 'exprArgs') and MatchStr(CallName(G.Parent), [FN_LENGTH, FN_HIGH, 'low']));
+end;
+
+{ The current routine only ever returns an empty array or `Result := Result + [R, ..]`: ARecs, the locals R. }
+function TBnRun.ResultRecords(out ARecs: TArray<string>): Boolean;
+
+  { `Result := ARhs` }
+  function Appends(const ARhs: TTSNode): Boolean;
+  var
+    J: Integer;
+    L, Nm: string;
+    Br: TTSNode;
+  begin
+    if TRegEx.IsMatch(TightText(Txt(ARhs)), EMPTY_LIST_PATTERN) then Exit(True);
+    if ARhs.IsNull or (ARhs.NodeType <> 'exprBinary') or (OperatorType(ARhs) <> 'kAdd') then Exit(False);
+    L:= BareIdent(ARhs.ChildByField('lhs'));
+    Br:= ARhs.ChildByField('rhs');
+    if (L <> WORD_RESULT) or (Br.NodeType <> 'exprBrackets') then Exit(False);
+    for J:= 0 to Br.NamedChildCount - 1 do
+    begin
+      Nm:= BareIdent(Br.NamedChild(J));
+      if not IsOwnLocal(Nm) or FScopes[FScopes.Count - 1][Nm].IsParam then Exit(False);
+      if IndexStr(Nm, ARecs) < 0 then ARecs:= ARecs + [Nm];
+    end;
+    Result:= True;
+  end;
+
+var
+  Nodes: TArray<TTSNode>;
+  N, P: TTSNode;
+begin
+  ARecs:= nil;
+  if not NamedNodes(WORD_RESULT, Nodes) then Exit(False);
+  for N in Nodes do
+  begin
+    P:= N.Parent;
+    if P.NodeType = 'assignment' then
+    begin
+      if not ((P.ChildByField('lhs') = N) and Appends(P.ChildByField('rhs'))) then Exit(False);
+    end
+    else if (P.NodeType <> 'exprBinary')
+      and not ((P.NodeType = 'exprArgs') and MatchStr(CallName(P.Parent), [FN_LENGTH, FN_HIGH, 'low'])) then Exit(False);
+  end;
+  Result:= ARecs <> nil;
+end;
+
+{ Every value the current routine puts into the list field AFld of its record local ARec, plus AOff, is on the
+  side AQ asks for. }
+function TBnRun.RecordListSide(const ARec, AFld: string; const AQ: TSideQ; AOff: Integer): Boolean;
+var
+  Nodes: TArray<TTSNode>;
+  N, Store: TTSNode;
+  Stores: Integer;
+begin
+  Result:= False;
+  Stores:= 0;
+  if not NamedNodes(ARec, Nodes) then Exit;
+  for N in Nodes do
+    if not (FieldReadOnly(N, AFld, Store)
+      or ((not Store.IsNull) and ListValueSide(Store.ChildByField('rhs'), ARec + '.' + AFld, AQ, AOff, 1, Stores))) then Exit;
+  Result:= Stores > 0;
+end;
+
+{ In the file ARoot: every value the routine AName puts into the field AFld of the records it returns, plus AOff, is
+  on the asked side of its parameter number AArg, an array it never resizes. }
+function TBnRun.ReturnsIndexLists(const ARoot: TTSNode; const AName, AFld: string; AArg: Integer; ALower: Boolean; AOff: Integer): Boolean;
+
+  { the current routine (AName) does so }
+  function BodyOk: Boolean;
+  var
+    Body: TTSNode;
+    Q: TSideQ;
+    Rec: string;
+    Recs: TArray<string>;
+  begin
+    Result:= False;
+    Body:= FCurProc.ChildByField('body');
+    if (AArg > High(ParamNames(FCurProc))) or Mentions(Body, AName) or TRegEx.IsMatch(Txt(Body), '(?i)\bexit\s*\(') then Exit;
+    Q.Arr:= ParamNames(FCurProc)[AArg];
+    Q.Lower:= ALower;
+    if not IsBoundedArray(Q.Arr, Q.Info) or (Q.Info.Kind <> dkDynArray) then Exit;
+    if (EventsOf(Q.Arr) <> nil) or (SizeEvents(Q.Arr, Body) <> nil) or not ResultRecords(Recs) then Exit;
+    for Rec in Recs do
+      if not RecordListSide(Rec, AFld, Q, AOff) then Exit;
+    Result:= True;
+  end;
+
+var
+  Def: TTSNode;
+  Cnt: Integer;
+  Saved: TBnSaved;
+begin
+  Result:= False;
+  FIsNested:= True;
+  FRoot:= ARoot;
+  CollectNamed(ARoot);
+  CollectGlobals(ARoot);
+  BuildCallIndex;
+  if not (FDefCount.TryGetValue(AName, Cnt) and (Cnt = 1) and FDefNode.TryGetValue(AName, Def)) then Exit;
+  if Def.ChildByField('body').IsNull or not SameText(Trim(Txt(Def.ChildByField('header').ChildByField('name'))), AName) then Exit;
+  if not TRegEx.IsMatch(LowerCase(Trim(Txt(Def.ChildByField('header').ChildByField('type')))), DYN_ARRAY_TYPE_PATTERN) then Exit;
+  FSideBudget:= SIDE_BUDGET;
+  EnterRoutine(Def, Saved);
+  FAccess:= Def.ChildByField('body');
+  try
+    Result:= BodyOk;
+  finally
+    LeaveRoutine(Saved);
+  end;
+end;
+
+{ ReturnsIndexLists for the one routine AName this file defines, else the one function of the index with that name.
+  Cached per question beside CalleeSizes. }
+function TBnRun.BuiltIndexLists(const AName, AFld: string; AArg: Integer; ALower: Boolean; AOff: Integer): Boolean;
+
+  { the file that holds AName; '' when there is none, or more than one candidate }
+  function HomeFile: string;
+  var
+    S: TSymbol;
+    FileId: Int64;
+  begin
+    Result:= '';
+    if FCallSites = nil then BuildCallIndex;
+    if FDefCount.ContainsKey(AName) then Exit(FFile);
+    if FStore = nil then Exit;
+    FileId:= -1;
+    for S in FStore.FindSymbolsByExactName(AName) do
+    begin
+      if (S.Kind <> skFunction) or ((FileId >= 0) and (S.FileId <> FileId)) then Exit;
+      FileId:= S.FileId;
+    end;
+    if FileId >= 0 then Result:= FStore.GetFilePath(FileId);
+  end;
+
+  function Ask: Boolean;
+  var
+    Path: string;
+    PF: TParsedFile;
+    Run: TBnRun;
+  begin
+    Result:= False;
+    Path:= HomeFile;
+    if Path = '' then Exit;
+    PF:= TAstParseCache.Get(Path);
+    if PF.Tree = nil then Exit;
+    Run:= TBnRun.Create(Path, PF.Src, FExClass, FStore);
+    try
+      Result:= Run.ReturnsIndexLists(PF.Tree.RootNode, AName, AFld, AArg, ALower, AOff);
+    finally
+      Run.Free;
+    end;
+  end;
+
+var
+  Key, Known: string;
+begin
+  Key:= Format('lists|%s|%s|%d|%s|%d', [AName, AFld, AArg, BoolToStr(ALower), AOff]);
+  if FCalleeLen.TryGetValue(Key, Known) then Exit(Known <> '');
+  Result:= Ask;
+  FCalleeLen.Add(Key, if Result then 'y' else '');
+end;
+
+{ `for I in G.Fld` (ADot) inside `for G in Build(.., A, ..)`, A the array AQ asks about, unchanged in that loop and G only
+  read: what Build puts into the field Fld, plus AOff, is on the side AQ asks for. }
+function TBnRun.ListFieldSide(const ADot: TTSNode; const AQ: TSideQ; AOff: Integer): Boolean;  // dl:ok too-many-exit-points@61c0 -- REVIEWED 2026-12-20 IDXRANGE: guard clauses per syntax shape; each early exit is a classification
+var
+  Rec, Fn: string;
+  F, Call, Args, N, Store: TTSNode;
+  Nodes: TArray<TTSNode>;
+  J, Pos: Integer;
+begin
+  Result:= False;
+  if FIsNested or ADot.IsNull or (ADot.NodeType <> 'exprDot') or (AQ.Info.Kind <> dkDynArray) then Exit;
+  Rec:= BareIdent(ADot.ChildByField('lhs'));
+  if not IsOwnLocal(Rec) then Exit;
+  F:= ADot.Parent.Parent;
+  while (not F.IsNull) and not ((F.NodeType = 'foreach') and Mentions(F.ChildByField('iterator'), Rec)) do F:= F.Parent;
+  if F.IsNull or not NodeWithin(F, FCurProc) then Exit;
+  Call:= Peeled(F.ChildByField('iterable'));
+  if Call.IsNull or (Call.NodeType <> 'exprCall') then Exit;
+  Fn:= BareIdent(Call.ChildByField('entity'));
+  Args:= Call.ChildByField('args');
+  if (Fn = '') or InScopes(Fn) or Args.IsNull then Exit;
+  Pos:= -1;
+  for J:= Args.NamedChildCount - 1 downto 0 do
+    if BareIdent(Args.NamedChild(J)) = AQ.Arr then Pos:= J;
+  if (Pos < 0) or ShrunkIn(AQ.Arr, F.StartByte, F.EndByte) or not NamedNodes(Rec, Nodes) then Exit;
+  for N in Nodes do
+    if not (NodeWithin(N, F.ChildByField('iterator')) or FieldReadOnly(N, Txt(ADot.ChildByField('rhs')), Store)) then Exit;
+  Result:= BuiltIndexLists(Fn, LowerCase(Trim(Txt(ADot.ChildByField('rhs')))), Pos, AQ.Lower, AOff);
+end;
+
+{ Every element of the list AList a for-in loop reads, plus AOff, is on the side AQ asks for. }
+function TBnRun.IteratedSide(const AList: TTSNode; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;
+begin
+  Result:= ElementSide(BareIdent(AList), AQ, AOff, ADepth) or ListFieldSide(AList, AQ, AOff);
 end;
 
 { The calls of AProc when the file sees all of them: LocalCalls, or a method of this file's own class

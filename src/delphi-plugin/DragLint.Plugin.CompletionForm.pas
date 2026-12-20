@@ -453,7 +453,7 @@ begin
         signature containing '.' + the member's name (a parameter typed
         `TRec.Value` on a member called `Value`) -- so it is deleted rather than
         kept as belt-and-braces. Guarded engine-side by
-        run_completion_detail_type_guard.ps1.
+        DLTester DLT.T4fs1.CompletionDetailTypeGuard.
 
         Only `detail = label` is still worth defending against, because it costs
         nothing and an empty type slot is the correct rendering either way. }

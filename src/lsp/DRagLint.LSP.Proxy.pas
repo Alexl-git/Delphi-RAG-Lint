@@ -115,7 +115,8 @@ type
     MergeCompletion: Boolean;
     /// <summary>--merge-hover: append drag-lint's hover facts to DelphiLSP's
     /// hover (after a '---' rule), or answer with them alone when DelphiLSP
-    /// has none. Off by default.</summary>
+    /// has none. The symbol is the one DelphiLSP's declaration link names; no single
+    /// indexed symbol there appends nothing (1.71). Off by default.</summary>
     MergeHover: Boolean;
     /// <summary>--merge-definition: answer textDocument/definition with
     /// drag-lint's locations when DelphiLSP's reply is null or empty, and

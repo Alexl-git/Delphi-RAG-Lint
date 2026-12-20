@@ -533,7 +533,7 @@ function Remove-RefusalOnlyReads {
     refusal-only ONLY inside an `if` whose `begin..end` body (no nested block) ends
     in `Exit(2);`. Any other pre-dispatch read of the field -- a consumer that
     does something with the value, or a block that does not refuse -- is left in
-    place and the flag stays cross-verb (positive control in run_flag_verb_map.ps1).
+    place and the flag stays cross-verb (positive control in DLTester DLT.T4gs3.RunFlagVerbMap).
     Operates on the LEXED projection (comments and strings already blanked).
 #>
   param([Parameter(Mandatory)][string]$Span, [Parameter(Mandatory)][string]$Field)

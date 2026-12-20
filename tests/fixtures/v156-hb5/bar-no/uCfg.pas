@@ -1,6 +1,6 @@
 unit uCfg;
 
-{ Fixture of run_v156_HB5.ps1 (preset before-app-run): the configuration load the program must run
+{ Fixture of DLTester twin DLT.T2l1.Hb (preset before-app-run): the configuration load the program must run
   before Application.Run. }
 
 interface

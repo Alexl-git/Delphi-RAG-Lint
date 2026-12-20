@@ -143,7 +143,8 @@ begin
   // corrupt drift's hash: its finding exists only under B, so only B can call it stale
   var Dp: string:= pS.Fx.P('shared\drift.pas');
   var Dt: string:= TFile.ReadAllText(Dp);
-  var H: string:= TRegEx.Match(Dt, 'dl:ok duplicate-code@([0-9a-fA-F]{4})').Groups[1].Value;
+  var HM: TMatch:= TRegEx.Match(Dt, 'dl:ok duplicate-code@([0-9a-fA-F]{4})');
+  var H: string:= if HM.Success then HM.Groups[1].Value else '';  // no marker written (the sanity checks above failed)
   var Bad: string:= (if SameText(H, 'beef') then 'cafe' else 'beef');
   TFile.WriteAllText(Dp, Dt.Replace('duplicate-code@' + H, 'duplicate-code@' + Bad), TEncoding.ASCII);
 

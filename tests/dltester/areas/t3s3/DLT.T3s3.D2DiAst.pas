@@ -123,6 +123,10 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+// positive-control: di-resolve-in-loop
+// positive-control: di-service-locator
+// positive-control: di-registration-error-swallowed
+
 initialization
   TC4Registry.Add('T1D2DiAstCheck', ['di-resolve-in-loop has firing controls', 'fires DiLoop.pas:26 di-resolve-in-loop',
     'fires DiLoop.pas:30 di-resolve-in-loop', 'fires DiLoop.pas:34 di-resolve-in-loop', 'fires DiLoop.pas:37 di-resolve-in-loop',

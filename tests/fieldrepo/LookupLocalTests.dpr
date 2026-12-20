@@ -7,7 +7,7 @@ program LookupLocalTests;
   contract 2026-12-01-contracts-162.md section 2.5): the probe, the plan (a generated TFDTable / TFDQuery in the form or
   in the module named by fieldrepo.lookup.local.module), the declaration, the uses entries, the reuse of a generated
   component and the refusals. The plans are compared byte for byte with the files under
-  tests\fixtures\fieldrepo\lookupsrc\<fixture>\expected\ and APPLIED into a work folder; run_fieldrepo_lookup_local.ps1
+  tests\fixtures\fieldrepo\lookupsrc\<fixture>\expected\ and APPLIED into a work folder; DLT.T4e2.FieldrepoLookupLocal
   then compiles and loads each applied fixture with dcc.
 
   Usage: LookupLocalTests <fixture root> <work folder>

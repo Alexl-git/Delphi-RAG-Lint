@@ -4,7 +4,7 @@ program RenameOwnersHarness;
   DRagLint.Refactor.MultiProjectRename.FindRenameOwners (8a-8d) against
   fixture databases the deployed engine built, and RefreshOwner /
   ChangedFilePaths (criteria 3-5) against copies of them. Driven by
-  tests\autotest\run_rename_owners_harness.ps1, which asserts the key=value
+  DLTester DLT.T3s4.RenameOwnersHarness, which asserts the key=value
   lines printed here.
   Arg 1: the fixture work folder (shared\, twin\, A.sqlite, T.sqlite, ...).
   Arg 2: the engine exe RefreshOwner's reindex callback shells. }

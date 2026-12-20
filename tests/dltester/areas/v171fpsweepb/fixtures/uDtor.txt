@@ -1,0 +1,65 @@
+unit uDtor;
+
+interface
+
+uses
+  System.SysUtils, System.Classes;
+
+type
+  TStore = class
+  private
+    FFirst: TFileStream;
+    FTran : TStringList;
+    FUpd  : TStringList;
+    FData : TStringList;
+    FBusy : Boolean;
+  public
+    constructor Create(const pFile: string);
+    destructor Destroy; override;
+  end;
+
+implementation
+
+constructor TStore.Create(const pFile: string);
+begin
+  inherited Create;
+  FFirst:= TFileStream.Create(pFile, fmOpenRead);
+  FTran:= TStringList.Create;
+  FUpd:= TStringList.Create;
+  FData:= TStringList.Create;
+end;
+
+destructor TStore.Destroy;
+begin
+  if FTran.Sorted then // D1
+    FTran.Clear; // D2
+  if FBusy or FUpd.Sorted then // D3
+    FUpd.Clear; // D4
+  if FTran.Sorted then // D5
+    FData.Clear; // D6
+  if (FBusy or FData.Sorted) and FBusy then
+    FData.Clear; // D7
+  if FTran.Sorted and FBusy then
+    FTran.Clear; // D8
+  FData.Free;
+  FUpd.Free;
+  FTran.Free;
+  FFirst.Free;
+  inherited Destroy;
+end;
+
+procedure Register(const pProc: TProc);
+begin
+  try
+    pProc();
+  except
+    on E: Exception do; // E1 swallow duplicate registration errors
+  end;
+  try
+    pProc();
+  except
+    on E: Exception do ; // dl:ok empty-on-handler -- E2 a second registration is harmless
+  end;
+end;
+
+end.

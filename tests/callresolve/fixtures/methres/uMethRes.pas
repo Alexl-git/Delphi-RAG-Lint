@@ -1,6 +1,6 @@
 unit uMethRes;
 
-{ Fixture for tests\callresolve\run_method_resolution_dispatch.ps1.
+{ Fixture for tests\callresolve\DLTester DLT.CR.MethodResolutionDispatch.
   A method-resolution clause (`procedure IJob.Execute = RunJob;`) maps an
   interface method to a class method of ANOTHER name. TJob also declares a real
   Execute, so a by-name join picks the wrong implementor and fails the guard. }

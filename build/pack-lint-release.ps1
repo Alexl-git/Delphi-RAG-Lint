@@ -1,5 +1,5 @@
 <#
-  pack-lint-release.ps1 -Version <X.Y.Z-alpha>
+  pack-lint-release.ps1 -Version <X.Y.Z>
 
   Builds drag-lint.exe Release for Win64 + Win32, deploys the Win64 exe to
   third_party\dll-win64, and stages + zips a self-contained release archive per

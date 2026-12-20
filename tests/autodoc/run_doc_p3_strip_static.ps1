@@ -79,7 +79,7 @@ $fixture = (Resolve-Path (Join-Path $PSScriptRoot 'fixtures\docp3\strip_static.p
 
 # The exact hand-computed post-whole-file-strip text (Scenario A). Written as
 # an LF here-string then normalized to CRLF, matching every sibling runner's
-# own fixture-writing convention (e.g. run_doc_returns.ps1's Write-Fixture).
+# own fixture-writing convention (e.g. DLTester DLT.D2b4.DocReturns's Write-Fixture).
 $ExpectedAfterA = @'
 unit strip_static;
 

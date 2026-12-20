@@ -1,6 +1,6 @@
 unit LibFxUse;
 
-{ Project side of run_v151_LIBFX_lib_effects.ps1: every routine calls one
+{ Project side of DLTester DLT.T4cs5.V151LibfxLibEffects: every routine calls one
   library routine of LibFxLib, so its verdict depends on the library summary. }
 
 interface

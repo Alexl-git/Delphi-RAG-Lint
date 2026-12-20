@@ -1,6 +1,6 @@
 unit uUuConsumer;
 
-{ Fixture for run_unit_usage_degrades.ps1 -- the IMPORTER.
+{ Fixture for DLTester DLT.T4ds5.UnitUsageDegrades -- the IMPORTER.
 
   It imports two units on purpose:
     uUuLib          -- present in the fixture index, so its export surface

@@ -200,7 +200,7 @@ today; skip-not-fail when a real DB/exe is absent):
 - **`ConvRules.Units`:** ADD/REMOVE computation; dedup; conflict (ADD wins);
   `#useswap` == `#unuse`+`#use`; auto-derive with a stub resolver, incl. multi-
   `#convert` dedup and the "no doubles" guarantee.
-- **Engine parser** (`tests/autotest/run_convert_rules.ps1`): `#use`/`#useswap`
+- **Engine parser** (`DLTester DLT.T2d3.ConvertRules`): `#use`/`#useswap`
   parse clean **and `convert-validate` exits 0** -- proving the Save-validate gate
   stays green.
 

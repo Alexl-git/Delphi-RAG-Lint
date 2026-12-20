@@ -97,6 +97,14 @@ begin
   Result:= '';
 end;
 
+{ Collapses runs of blanks. Only for the one line whose colon column differs between the drivers: run_battery.ps1 pads
+  'runners to execute' one column short of its siblings, DLB.Battery aligns it. The count after the colon is still compared. }
+function Squeeze(const pLine: string): string;
+begin
+  Result:= pLine;
+  while Pos('  ', Result) > 0 do Result:= StringReplace(Result, '  ', ' ', [rfReplaceAll]);
+end;
+
 { One CSV line split into fields (Export-Csv shape: quoted fields with "" escapes; a $null is an EMPTY unquoted field). }
 function SplitCsvLine(const pLine: string): TArray<string>;
 begin
@@ -223,7 +231,7 @@ begin
   var OldSum: string:= FindLine(OldOut, [' pass / ', ' executed  (of ']);
   Assert.IsTrue(OldSum <> '', 'old summary line present (positive control)');
   Assert.AreEqual(OldSum, FindLine(NewOut, [' pass / ', ' executed  (of ']), 'summary line');
-  Assert.AreEqual(FindLine(OldOut, ['runners to execute']), FindLine(NewOut, ['runners to execute']), 'denominator');
+  Assert.AreEqual(Squeeze(FindLine(OldOut, ['runners to execute'])), Squeeze(FindLine(NewOut, ['runners to execute'])), 'denominator');
   Assert.AreEqual(FindLine(OldOut, ['runners found under tests']), FindLine(NewOut, ['runners found under tests']), 'found');
   var OldSkip: string:= FindLine(OldOut, ['  SKIP: ', '.ps1']);
   Assert.AreEqual(OldSkip, FindLine(NewOut, ['  SKIP: ', '.ps1']), 'SKIP reason line');
@@ -282,7 +290,7 @@ procedure TParityTests.RealTreeList;
 begin
   var OldDir: string:= TPath.Combine(FRoot, 'list-old');
   var NewDir: string:= TPath.Combine(FRoot, 'list-new');
-  var OE: Integer:= RunOld(FRepo, OldDir, ['-List']);
+  var OE: Integer:= RunOld(FRepo, OldDir, ['-List', '-Tier', 'all']);
   var NE: Integer:= RunNew(FRepo, NewDir, ['--list']);
   Assert.AreEqual(EXIT_GREEN, OE);
   Assert.AreEqual(OE, NE, 'exit code');
@@ -303,7 +311,10 @@ begin
   end;
   for var Needle: string in ['runners found under tests', 'of which UNTRACKED', 'legacy .bat tests',
     'still reached by NOTHING', 'excluded by policy', 'runners to execute', 'commit / worktree state'] do
-    Assert.AreEqual(FindLine(OldOut, [Needle]), FindLine(NewOut, [Needle]), Needle);
+    if Needle = 'runners to execute' then
+      Assert.AreEqual(Squeeze(FindLine(OldOut, [Needle])), Squeeze(FindLine(NewOut, [Needle])), Needle)
+    else
+      Assert.AreEqual(FindLine(OldOut, [Needle]), FindLine(NewOut, [Needle]), Needle);
 end;
 
 procedure TParityTests.RealTreeSubset;

@@ -1,6 +1,6 @@
 unit uGenUser;
 
-{ Fixture for run_interface_dispatch_generic.ps1 -- the CALL SITES.
+{ Fixture for DLTester DLT.CR.InterfaceDispatchGeneric -- the CALL SITES.
   Every IS<n> site calls through a receiver typed as an INSTANCE of the generic
   interface IStore<T>; the owner ruling (2026-09-16) attributes it to the
   interface method IStore.Get / IStore.Put, never to an implementor. OT1 is the

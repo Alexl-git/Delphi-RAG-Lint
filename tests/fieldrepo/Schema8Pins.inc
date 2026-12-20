@@ -53,3 +53,15 @@ function Pin11(const pPlan7: string): string;
 begin
   Result := Pin10(pPlan7).Replace(' -> v10: ', ' -> v11: ').Replace('user_version 10', 'user_version 11').Replace('DL_FIELD_PROVENANCE, ', 'DL_FIELD_PROVENANCE, DL_GRID_VIEW_EVENTS, ');
 end;
+
+{ The empty trailers a schema-12 text backup adds: the schema-11 ones, then DL_DATASET_ORIGINS (1.71, LOOKUPCACHE). }
+const
+  V12_TRAILERS = V11_TRAILERS + '#end DL_DATASET_ORIGINS 0' + #13#10;
+
+{ The same plan as the schema-12 build prints it: schema 12 widens DL_FIELDS_INFO.DESTTABLE and creates DL_DATASET_ORIGINS last
+  (1.71, LOOKUPCACHE). }
+function Pin12(const pPlan7: string): string;
+begin
+  Result := Pin11(pPlan7).Replace(' -> v11: ', ' -> v12: ').Replace('user_version 11', 'user_version 12').Replace('DL_GRID_VIEW_EVENTS, ',
+    'DL_GRID_VIEW_EVENTS, DL_DATASET_ORIGINS, ').Replace('create ', 'widen DL_FIELDS_INFO.DESTTABLE 35 to 68, create ');
+end;

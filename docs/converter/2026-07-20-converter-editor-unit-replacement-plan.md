@@ -43,7 +43,7 @@ Expected: both succeed. If any fails, STOP and report -- do not edit code on a r
 
 **Files:**
 - Modify: `src/report/DRagLint.Convert.Rules.pas` (enum `TRuleKind` ~line 47; parse loop, insert arms after the `#unuse` arm ~line 299; grammar doc-comment ~line 110-120)
-- Test: `tests/autotest/run_convert_rules.ps1`
+- Test: `DLTester DLT.T2d3.ConvertRules`
 - Rebuild+deploy: `third_party/dll-win64/drag-lint.exe`
 
 **Interfaces:**
@@ -52,7 +52,7 @@ Expected: both succeed. If any fails, STOP and report -- do not edit code on a r
 
 - [ ] **Step 1: Add failing autotest cases.**
 
-Append to `tests/autotest/run_convert_rules.ps1` a fixture + assertions (match the script's existing pattern for writing a temp `.rules` and asserting `convert-validate` exit code). The fixture text:
+Append to `DLTester DLT.T2d3.ConvertRules` a fixture + assertions (match the script's existing pattern for writing a temp `.rules` and asserting `convert-validate` exit code). The fixture text:
 ```
 #use imcFOLDERS
 #useswap FOLDERDEF -> imcFOLDERS
@@ -62,7 +62,7 @@ Assert: `drag-lint convert-validate --rules <fixture>` (no `--from/--to`, parse-
 
 - [ ] **Step 2: Run the autotest against the CURRENT exe -- verify it FAILS.**
 
-Run (PowerShell): `powershell -File tests\autotest\run_convert_rules.ps1` from the worktree.
+Run (PowerShell): `powershell -File DLTester DLT.T2d3.ConvertRules` from the worktree.
 Expected: FAIL -- the new cases report `unknown directive: #use` and a non-zero exit (current exe rejects the directives).
 
 - [ ] **Step 3: Add the two rule kinds.**
@@ -113,12 +113,12 @@ Verify the edited file is ASCII+CRLF. Build `build/build_draglint_win64.bat` (Po
 
 - [ ] **Step 7: Run the autotest -- verify it PASSES.**
 
-Run: `powershell -File tests\autotest\run_convert_rules.ps1`.
+Run: `powershell -File DLTester DLT.T2d3.ConvertRules`.
 Expected: PASS -- new cases validate `OK`, exit 0; all pre-existing cases still pass.
 
 - [ ] **Step 8: Commit.**
 ```bash
-git add src/report/DRagLint.Convert.Rules.pas tests/autotest/run_convert_rules.ps1
+git add src/report/DRagLint.Convert.Rules.pas DLTester DLT.T2d3.ConvertRules
 git commit -m "feat(convert): recognize #use/#useswap directives (parse-only, no apply)
 
 Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"

@@ -50,6 +50,13 @@ type
     /// <remarks>TEMPISO 1.70: run_dltester.ps1 passes its per-run work folder, so the copy dies with that run and no
     /// other run can delete it.</remarks>
     [Test] procedure HermeticEngineUnderRootIsPrivate;
+    /// <summary>Get-HermeticEngine given &lt;dir&gt;\other.exe, beside a drag-lint.exe, returns a copy of other.exe: under
+    /// -Root and in the shared cache, where both files share size and write time. Control: drag-lint.exe still gives its own bytes.</summary>
+    /// <remarks>1.71: it copied the folder and returned the drag-lint.exe in it, so a run judged another engine.</remarks>
+    [Test] procedure HermeticEngineIsTheNamedFile;
+    /// <summary>An engine with no rules\ folder beside it stops the run before any test: -Exe, DLTESTER_ENGINE_EXE and the tree's own
+    /// build each give exit 2 and a FATAL line naming the missing folder. Control: with rules\ the shards start.</summary>
+    [Test] procedure EngineWithoutRulesIsFatal;
   strict private
     /// <summary>A scratch tree with a copy of run_dltester.ps1, a fake area, where.exe as the tester and where.exe as the tree's own
     /// engine (without one the runner stops at once; a full run hands this process no DLTESTER_ENGINE_EXE).</summary>
@@ -71,8 +78,8 @@ type
   [Category('hyg')]
   THygSkipVisibleTests = class
   public
-    /// <summary>run_dltester.ps1 over the hygplant shard (its PlantedLeak skips while DLTESTER_PLANT_LEAK is unset): a [SKIP] line with the
-    /// reason, no [PASS] line for it, `pass=4 fail=0` and `skip=1` in the summary, exit 0. Control: Slow1 (a pass without a text) is a [PASS].</summary>
+    /// <summary>run_dltester.ps1 over the hygplant shard (its PlantedLeak and PlantedCwdLeak skip while DLTESTER_PLANT_LEAK is unset): a [SKIP] line with the
+    /// reason, no [PASS] line for it, `pass=4 fail=0` and `skip=2` in the summary, exit 0. Control: Slow1 (a pass without a text) is a [PASS].</summary>
     [Test] procedure SkippedTestIsNotAPass;
     /// <summary>TDLRunLogger.SkipLine: the prefix, the name with the fixture once, a tab and the one-line reason.</summary>
     [Test] procedure SkipLineFormat;
@@ -102,6 +109,7 @@ const
   ENGINE_VAR = 'DLTESTER_ENGINE_EXE';
   P4_VAR = 'DLTESTER_P4_RESULTS';
   RESULTS_VAR = 'DLTESTER_RESULTS';
+  OWN_RULES = 'src\cli\Win64\Debug\rules';
   DEAD_SHARDS: array[0..2] of string = ('fa', 'fb', 'uncategorised');
 
 function THygShardDeathTests.FakeTree(const pTag: string; const pCategories: array of string): string;
@@ -120,6 +128,7 @@ begin
   TFile.Copy(StubExe, TPath.Combine(Here, 'Win64\Debug\' + FAKE_TESTER + '.exe'));
   TDLTemp.EnsureDir(TPath.Combine(Result, 'src\cli\Win64\Debug'));
   TFile.Copy(StubExe, TPath.Combine(Result, 'src\cli\Win64\Debug\drag-lint.exe'));
+  TDLTemp.EnsureDir(TPath.Combine(Result, OWN_RULES));  // the runner refuses an engine without rules\
 end;
 
 function THygShardDeathTests.RunFake(const pRoot: string; const pArgs: array of string): TDLProcResult;
@@ -294,6 +303,58 @@ begin
     'the copy lives under the run''s root, with its DLLs, without the manifest, and the shared cache is untouched; ' + R.Both);
 end;
 
+procedure THygShardDeathTests.HermeticEngineIsTheNamedFile;
+const
+  { %0 = TEMP, %1 = HermeticEngine.ps1, %2 = the engine folder, %3 = the run's own root }
+  SCRIPT = '$env:TEMP = ''%0:s''; $env:TMP = ''%0:s''; . ''%1:s''; ' +
+    '$t = [DateTime]::UtcNow; foreach ($n in ''drag-lint'', ''other'') { [IO.File]::SetLastWriteTimeUtc("%2:s\$n.exe", $t) }; ' +
+    'function Read-Engine($p) { [IO.File]::ReadAllText($p) }; ' +
+    '"root=$(Read-Engine (Get-HermeticEngine ''%2:s\other.exe'' -Root ''%3:s'')) ' +
+    'std=$(Read-Engine (Get-HermeticEngine ''%2:s\drag-lint.exe'')) ' +
+    'cache=$(Read-Engine (Get-HermeticEngine ''%2:s\other.exe''))"';
+begin
+  var Root: string:= TDLTemp.NewTestDir('HygShards', 'named');
+  var Tmp: string:= TPath.Combine(Root, 'tmp');
+  var Dir: string:= TPath.Combine(Root, 'eng');
+  TDLTemp.EnsureDir(Tmp);
+  TDLTemp.EnsureDir(Dir);
+  TFile.WriteAllText(TPath.Combine(Dir, 'drag-lint.exe'), 'AAAA', TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(Dir, 'other.exe'), 'BBBB', TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(Dir, 'drag-lint.json'), '{}', TEncoding.ASCII);
+  var R: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-Command',
+    Format(SCRIPT, [Tmp, TDLPaths.Repo('tests\autotest\lib\HermeticEngine.ps1'), Dir, TPath.Combine(Root, 'run')])], Root, RUNNER_TIMEOUT_MS);
+  Assert.IsTrue(R.Both.Contains('root=BBBB std=AAAA cache=BBBB'), 'the copy holds the named file''s bytes; ' + R.Both);
+end;
+
+procedure THygShardDeathTests.EngineWithoutRulesIsFatal;
+begin
+  var Root: string:= FakeTree('norules', ['fa']);
+  var Dir: string:= TPath.Combine(Root, 'eng');
+  var Exe: string:= TPath.Combine(Dir, 'drag-lint.exe');
+  TDLTemp.EnsureDir(Dir);
+  TFile.Copy(TPath.Combine(Root, 'src\cli\Win64\Debug\drag-lint.exe'), Exe);
+  var Saved: string:= GetEnvironmentVariable(ENGINE_VAR);
+  var ByVar, ByTree, Control: TDLProcResult;
+  var ByArg: TDLProcResult:= RunFake(Root, ['-NoBuild', '-Exe', Exe]);
+  try
+    SetEnvironmentVariable(PChar(ENGINE_VAR), PChar(Exe));
+    ByVar:= RunFake(Root, ['-NoBuild']);
+    SetEnvironmentVariable(PChar(ENGINE_VAR), nil);
+    Control:= RunFake(Root, ['-NoBuild']);
+    TDirectory.Delete(TPath.Combine(Root, OWN_RULES));
+    ByTree:= RunFake(Root, ['-NoBuild']);
+  finally
+    SetEnvironmentVariable(PChar(ENGINE_VAR), if Saved = '' then nil else PChar(Saved));
+  end;
+  Assert.IsTrue(Control.Both.Contains(' shard='), 'control: with rules\ the shards start; ' + Control.Both);
+  for var R: TDLProcResult in [ByArg, ByVar, ByTree] do
+  begin
+    Assert.AreEqual(EXIT_NO_XML, R.ExitCode, 'exit code; ' + R.Both);
+    Assert.IsTrue(R.Both.Contains('FATAL: no rules folder'), 'a FATAL line names the missing folder; ' + R.Both);
+    Assert.IsFalse(R.Both.Contains(' shard='), 'no shard ran; ' + R.Both);
+  end;
+end;
+
 procedure THygSkipVisibleTests.SkippedTestIsNotAPass;
 const
   LEAK_VAR = 'DLTESTER_PLANT_LEAK';
@@ -312,7 +373,7 @@ begin
   Assert.IsTrue(TRegEx.IsMatch(R.Both, '\[SKIP\] \S*' + PLANT + '  SKIP: plant off'), 'a [SKIP] line with the reason; ' + R.Both);
   Assert.IsFalse(TRegEx.IsMatch(R.Both, '\[PASS\] \S*' + PLANT), 'no [PASS] line for it; ' + R.Both);
   Assert.IsTrue(TRegEx.IsMatch(R.Both, '\[PASS\] \S*THygPlantTests\.Slow1'), 'control: a real pass stays a pass; ' + R.Both);
-  Assert.IsTrue(TRegEx.IsMatch(R.Both, 'tests=5 pass=4 fail=0 seconds=\S+ skip=1'), 'the summary counts it apart; ' + R.Both);
+  Assert.IsTrue(TRegEx.IsMatch(R.Both, 'tests=6 pass=4 fail=0 seconds=\S+ skip=2'), 'the summary counts it apart; ' + R.Both);
 end;
 
 procedure THygSkipVisibleTests.SkipLineFormat;

@@ -26,8 +26,9 @@ const
   /// REPO_SCHEMA_VERSION_REGEN) the regeneration facts: four tables and the columns RepoTablesFor lists; version 9 (1.67,
   /// TT-1, REPO_SCHEMA_VERSION_HOMES) the table DL_DATASET_HOMES; version 10 (1.69, TT-RECON-ENG,
   /// REPO_SCHEMA_VERSION_PROVENANCE) the table DL_FIELD_PROVENANCE; version 11 (1.69, TT-DFM-EVENTS,
-  /// REPO_SCHEMA_VERSION_VIEW_EVENTS) the table DL_GRID_VIEW_EVENTS.</summary>
-  REPO_SCHEMA_VERSION = 11;
+  /// REPO_SCHEMA_VERSION_VIEW_EVENTS) the table DL_GRID_VIEW_EVENTS; version 12 (1.71, REPO_SCHEMA_VERSION_ORIGINS) the table
+  /// DL_DATASET_ORIGINS and DL_FIELDS_INFO.DESTTABLE with 68 characters instead of 35.</summary>
+  REPO_SCHEMA_VERSION = 12;
   /// <summary>Oldest schema version OpenRepository still accepts (1 = the 1.52 five-table layout).</summary>
   REPO_SCHEMA_MIN_VERSION = 1;
   /// <summary>First schema version with the four schema-5 columns (DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME /
@@ -233,6 +234,22 @@ const
   REPO_COL_EVENT_NAME = 'EVENT_NAME';
   REPO_COL_EVENT_CODE = 'EVENT_CODE';
   REPO_COL_FORM_NAMES = 'FORM_NAMES';
+  /// <summary>Schema 12 (1.71, owner ruling 2026-12-20, lookup caches): DL_FIELDS_INFO.DESTTABLE holds a dataset home name
+  /// (68 characters) and DL_DATASET_ORIGINS says what fills such a dataset. A reader compares RepoSchemaVersion with it before
+  /// it names the table; an 11 file migrates by a copy of DL_FIELDS_INFO into the wider table and by CREATE TABLE.</summary>
+  REPO_SCHEMA_VERSION_ORIGINS = 12;
+  /// <summary>Name of the cache origin table (schema 12): one row per place that fills a dataset home a lookup field takes its
+  /// values from (DRagLint.FieldRepo.CacheOrigin).</summary>
+  REPO_TABLE_DATASET_ORIGINS = 'DL_DATASET_ORIGINS';
+  /// <summary>DL_DATASET_ORIGINS columns beside the key (HOME_NAME, POSITION): the fill pattern, the dataset, tables and SQL
+  /// the rows come from, the unit and routine that fills, and what else is known (NULL = not known).</summary>
+  REPO_COL_PATTERN = 'PATTERN';
+  REPO_COL_SOURCE_DATASET = 'SOURCE_DATASET';
+  REPO_COL_SOURCE_TABLES = 'SOURCE_TABLES';
+  REPO_COL_SOURCE_SQL = 'SOURCE_SQL';
+  REPO_COL_FILL_UNIT = 'FILL_UNIT';
+  REPO_COL_FILL_ROUTINE = 'FILL_ROUTINE';
+  REPO_COL_NOTE = 'NOTE';
 
 type
   /// <summary>Number of rows each data step of a migration changes.</summary>
@@ -371,7 +388,7 @@ function RepoTables: TArray<TRepoTable>;  // dl:ok unused-public-symbol@15fa -- 
 /// appended to DL_GRID_COLUMNS, then DL_GRID_CONTAINERS; v8 (contract C3, REPO_SCHEMA_VERSION_REGEN) = the tables of v7
 /// with the schema-8 columns appended to DL_FIELDS_INFO, DL_DATASETS_INFO, DL_ENUMVALUES, DL_ERROR_MESSAGES, DL_DOMAINS,
 /// DL_CONSTRAINTS and DL_GENERATORS, then DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS and DL_ENUM_TYPES; v9 adds
-/// DL_DATASET_HOMES, v10 DL_FIELD_PROVENANCE, v11 DL_GRID_VIEW_EVENTS.
+/// DL_DATASET_HOMES, v10 DL_FIELD_PROVENANCE, v11 DL_GRID_VIEW_EVENTS, v12 DL_DATASET_ORIGINS (and widens DESTTABLE).
 /// RepoTables is RepoTablesFor(REPO_SCHEMA_VERSION).</summary>
 /// <param name="pVersion">1 to REPO_SCHEMA_VERSION.</param>
 /// <returns>A fresh array of table descriptions.</returns>
@@ -681,13 +698,16 @@ const
   PLAN_HASH_LEN = 40;
   PROVENANCE_PK_PROPERTY = 3; // DL_FIELD_PROVENANCE key: TABLE_NAME, FIELD_NAME, PROPERTY
   VIEW_EVENTS_PK_EVENT = 3; // DL_GRID_VIEW_EVENTS key: FORM_NAME, VIEW_NAME, EVENT_NAME
+  DEST_TABLE_LEN_11 = 35; // DL_FIELDS_INFO.DESTTABLE up to schema 11; from 12 TABLE_NAME_LEN (a dataset home name)
+  PATTERN_LEN = 20; // schema 12
+  ROUTINE_LEN = 255;
   { Tables a seed or an import of the field registry never writes. }
-  SIDE_TABLES: array[0..18] of string = (REPO_META_TABLE, REPO_TABLE_LAYOUT_EVENTS, REPO_TABLE_EXCEPTIONS,
+  SIDE_TABLES: array[0..19] of string = (REPO_META_TABLE, REPO_TABLE_LAYOUT_EVENTS, REPO_TABLE_EXCEPTIONS,
     REPO_TABLE_DOMAINS, REPO_TABLE_CONSTRAINTS, REPO_TABLE_CONSTRAINT_COLUMNS, REPO_TABLE_GENERATORS,
     REPO_TABLE_GRID_COLUMNS, REPO_TABLE_RELATIONS, REPO_TABLE_RELATION_COLUMNS, REPO_TABLE_FIELD_INPUTS,
     REPO_TABLE_GRID_CONTAINERS, REPO_TABLE_TABLES_INFO, REPO_TABLE_INDICES, REPO_TABLE_INDEX_SEGMENTS,
     REPO_TABLE_ENUM_TYPES, REPO_TABLE_DATASET_HOMES, REPO_TABLE_FIELD_PROVENANCE,
-    REPO_TABLE_GRID_VIEW_EVENTS);
+    REPO_TABLE_GRID_VIEW_EVENTS, REPO_TABLE_DATASET_ORIGINS);
   META_SCHEMA_VERSION = 'schema_version';
   WHERE_CALC = ' WHERE "ISCALCULATED" = 1 AND ("FIELD_KIND" IS NULL OR "FIELD_KIND" = 1)';
   WHERE_ALIGNMENT = ' WHERE "ALIGNMENT" = -2';
@@ -784,7 +804,7 @@ begin
     Bool('ISCALCULATED', '0'),
     Bool('ISLOOKUP', '0'),
     Bool('ISENUM', '0'),
-    Str('DESTTABLE', 35),  // dl:ok large-magic-number@5817, magic-literal@5817
+    Str('DESTTABLE', if pVersion >= REPO_SCHEMA_VERSION_ORIGINS then TABLE_NAME_LEN else DEST_TABLE_LEN_11),
     Str('SOURCEKEY', 35),  // dl:ok large-magic-number@dfde, magic-literal@dfde
     Str('DESTKEY', 35),  // dl:ok large-magic-number@dc1a, magic-literal@dc1a
     Str('DESTVALUE', 35),  // dl:ok large-magic-number@c3c7, magic-literal@c3c7
@@ -990,6 +1010,21 @@ begin
     Txt(REPO_COL_FORM_NAMES)]);
 end;
 
+{ Schema 12: what fills a dataset home a lookup field takes its values from; one row per place, POSITION 1-based. }
+function DatasetOriginsTable: TRepoTable;
+begin
+  Result := MakeTable(REPO_TABLE_DATASET_ORIGINS, '', [
+    Str(REPO_COL_HOME_NAME, TABLE_NAME_LEN, True, 1),
+    Col('POSITION', rckInteger, 0, True, '', 2),
+    Str(REPO_COL_PATTERN, PATTERN_LEN, True),
+    Str(REPO_COL_SOURCE_DATASET, ROUTINE_LEN),
+    Txt(REPO_COL_SOURCE_TABLES),
+    Txt(REPO_COL_SOURCE_SQL),
+    Str(REPO_COL_FILL_UNIT, ROUTINE_LEN),
+    Str(REPO_COL_FILL_ROUTINE, ROUTINE_LEN),
+    Txt(REPO_COL_NOTE)]);
+end;
+
 function LayoutEventsTable: TRepoTable;
 begin
   Result := MakeTable(REPO_TABLE_LAYOUT_EVENTS, '', [
@@ -1110,6 +1145,8 @@ begin
     Result := Result + [FieldProvenanceTable];
   if pVersion >= REPO_SCHEMA_VERSION_VIEW_EVENTS then
     Result := Result + [GridViewEventsTable];
+  if pVersion >= REPO_SCHEMA_VERSION_ORIGINS then
+    Result := Result + [DatasetOriginsTable];
 end;
 
 function RepoTables: TArray<TRepoTable>;

@@ -314,7 +314,7 @@ type
     // descendant of an interface is either a class you can instantiate or an
     // interface you cannot; merging them would report ISuperWorker as an
     // implementation. Pinned by
-    // tests\autotest\run_hover_interface_implementors.ps1 (T3/T3b).
+    // DLTester DLT.T4fs2.HoverInterfaceImplementors (T3/T3b).
     //
     // ABSENCE IS THE DEFAULT: both stay empty for a non-interface symbol, and
     // for an interface nothing implements. An empty list renders no line at
@@ -1950,7 +1950,7 @@ end;
   Absent is not ambiguous. Ambiguous is TWO OR MORE, so the extra-store test is
   N <= 1. Regression introduced with the leaf-name uniqueness gate (the fix for
   a constructor claiming 107 callers) and caught by tests/autotest/
-  run_doc_multidb.ps1 the next time the full battery ran -- which is the argument
+  DLTester DLT.D2b3.Multidb the next time the full battery ran -- which is the argument
   for running it before shipping, not after. }
 function LeafNameNotAmbiguous(const AStore: ISymbolStore; const ALeaf: string): Boolean;
 var
@@ -2068,10 +2068,10 @@ end;
 //
 // ROUND 1 GOT THIS WRONG, and the way it was wrong is the lesson: the gate was a
 // literal [skClass, skInterface, skRecord], which is the set
-// run_doc_no_self_caller.ps1 happens to pin -- the boundary was drawn by what a
+// DLTester DLT.D2b3.NoSelfCaller happens to pin -- the boundary was drawn by what a
 // test covered rather than by the semantics. skEnum and skTypeAlias are equally
 // documentable (see Doc.Batch.IsDocumentableKind) and silently lost their line.
-// PINNED BY tests/autotest/run_doc_no_self_caller.ps1 (a class, including the
+// PINNED BY DLTester DLT.D2b3.NoSelfCaller (a class, including the
 // NULL-enclosing unit-scope reference a Bug C regression once dropped) and
 // tests/callresolve/run_callsite_kind_universe.ps1 (a class AND an enum).
 //
@@ -3422,7 +3422,7 @@ end;
 // heading (its argument was then read as the signature). Leading `[...]` groups are
 // dropped, quote- and nesting-aware; an attribute-only line moves on to the next
 // one, up to MAX_ATTR_LINES. An unbalanced group (multi-line attribute) -> ''.
-// Pinned by tests\autotest\run_doc_attr_decl_apply_152b.ps1 (lane DOC).
+// Pinned by DLTester DLT.D2b2.DocAttrDeclApply152b (lane DOC).
 function ReadDeclLine(const AFilePath: string; ALine: Integer): string;
 const
   MAX_ATTR_LINES = 8; // attribute-only lines skipped above the heading
@@ -4649,7 +4649,7 @@ var
     // enclosing routine is a call from a program's main block or from a unit's
     // initialization / finalization section -- labelling it 'declaration' read
     // as a caller of that name ('Called from: declaration (drag-lint.dpr)').
-    // Guard: tests\autotest\run_doc_body_call_site_label.ps1.
+    // Guard: DLTester DLT.D2b2.DocBodyCallSiteLabel.
     if Result.Display = '' then
     begin
       if CanBeCallTarget(ASym.Kind) and (ARC.Mode = '') then
@@ -5023,7 +5023,7 @@ begin
         name-based extras path already does. AddDistinct adds resolved primary
         rows FIRST, so a caller already seen with stronger evidence keeps it.
 
-        Guard: tests\autotest\run_doc_crossdb_member_callers.ps1, whose two
+        Guard: DLTester DLT.D2b2.DocCrossdbMemberCallers, whose two
         positive controls are a same-leaf-name decoy (must NOT be attributed)
         and a symbol nothing calls (must render no caller list at all). }
       var ExSyms: TArray<TSymbol>:= ExStore.FindSymbolsByQualifiedName(ASym.QualifiedName);

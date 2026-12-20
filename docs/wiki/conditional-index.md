@@ -199,8 +199,8 @@ own project tag.
 
 ## Tests
 
-`tests\autotest\run_cond_ext.ps1` (conditional header, fingerprint),
+`DLTester DLT.T4ds1.CondExt` (conditional header, fingerprint),
 `run_cond_libver.ps1` (library naming, alias, migrate), `run_cond_select.ps1` (copy
-selection, eviction, skips), `run_cond_oracle.ps1` (resolve pass),
-`run_cond_read.ps1` (shadow rule), `run_cond_doc.ps1` (per-project notes, the
+selection, eviction, skips), `DLTester DLT.T4ds1.CondOracle` (resolve pass),
+`DLTester DLT.T4fs1.CondRead` (shadow rule), `DLTester DLT.T4fs1.CondDoc` (per-project notes, the
 divergence line, autodoc never writes a copy).

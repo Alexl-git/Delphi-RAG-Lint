@@ -4,7 +4,7 @@ unit DRagLint.Query.HappensBefore.Fields;
 
   Spec docs\superpowers\specs\2026-11-17-happens-before-design.md sec. 5.5 (amended by rulings HB2 / HB4),
   plan docs\superpowers\plans\2026-11-17-happens-before-phase1.md lane FIELDS; acceptance
-  tests\autotest\run_check_init_fields.ps1 over tests\fixtures\happens-before\fields-*.
+  DLTester DLT.T2a3.CheckInitFields over tests\fixtures\happens-before\fields-*.
 
   For an instance field F of class C the proof is per instance, by construction:
     * MustF(r) = "every normal completion of method r has written F through Self": a LEAST fixpoint

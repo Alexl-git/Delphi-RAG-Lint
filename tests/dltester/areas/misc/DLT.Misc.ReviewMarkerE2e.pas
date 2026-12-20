@@ -84,7 +84,8 @@ begin
   FWork:= TDLWorkDir.New('markere2e');
   FSrc:= TPath.Combine(FWork, 'MarkDemo.pas');
   WriteFixture('  except // dl:ok try-except-swallowed');
-  FHash:= TRegEx.Match(TDLEngine.Run(['lint', FSrc], FWork).Both, 'try-except-swallowed@([0-9a-f]{4})').Groups[1].Value;
+  var HashM: TMatch:= TRegEx.Match(TDLEngine.Run(['lint', FSrc], FWork).Both, 'try-except-swallowed@([0-9a-f]{4})');
+  FHash:= if HashM.Success then HashM.Groups[1].Value else '';  // no finding hash: the marker checks fail on ''
 end;
 
 procedure TDLMiscReviewMarkerE2eTest.TearDownFixture;

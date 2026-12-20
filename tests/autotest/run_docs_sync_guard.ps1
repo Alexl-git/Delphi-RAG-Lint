@@ -235,7 +235,7 @@ $UndocumentedOnPurpose = [ordered]@{
   'test-store-freshness'= 'store-freshness probe used by a test runner; requires --db and does nothing else.'
   'dump-pp-lex'         = 'diagnostic: preprocessor lexer dump. The documented preprocessor verbs are preprocess-file and pp-profile.'
   'dump-pp-eval'        = 'diagnostic: preprocessor expression-evaluation dump. Same pairing as dump-pp-lex.'
-  'dump-parse-uses'     = 'diagnostic (N-06): parser uses entries + implementation line for one file, no index. Backs run_parse_implementation_line.ps1.'
+  'dump-parse-uses'     = 'diagnostic (N-06): parser uses entries + implementation line for one file, no index. Backs DLTester DLT.T4cs4.ParseImplementationLine.'
   'resolve-uses'        = 'diagnostic behind the documented `check-unit --resolve-uses` flag; not a surface verb of its own.'
   'convert-reemit'      = 'internal stage of the conversion pipeline (DFM re-emit), driven by convert-apply and by two runners under tests\.'
 }
@@ -1131,7 +1131,7 @@ if (Test-Path -LiteralPath $schemaSrc) {
 #
 # THE PER-VERB AXIS NOW HAS A TRUTH SOURCE, and it is a separate runner:
 # tests\autotest\lib\CliFlagVerbMap.ps1 derives flag -> TArgs field -> reading
-# routine -> verb from source alone, and tests\autotest\run_flag_verb_map.ps1
+# routine -> verb from source alone, and DLTester DLT.T4gs3.RunFlagVerbMap
 # proves that derivation and reports the gap (MEASURED 2026-09-15: 439 cells
 # consumed, 124 of them absent from their verb's own --help block, across 33
 # verbs). It is deliberately NOT folded into this check: that gap is a banner-
@@ -1315,6 +1315,14 @@ $siteFlags = @($(if ($siteSpan -and $siteSpan.Success) { [regex]::Matches($siteS
 Check 'check 9: the site verb''s own flag table was read' ($siteFlags.Count -ge 5) `
   "only $($siteFlags.Count) flag(s) read from SITE_FLAG_NAMES in $siteSrcPath -- was the table renamed or moved?"
 foreach ($f in $siteFlags) { [void]$accepted.Add($f) }
+# `explorer` likewise, from EXPLORER_FLAG_NAMES of DRagLint.CLI.Explorer (2.0); same control.
+$explorerSrcPath = Join-Path $Repo 'src\cli\DRagLint.CLI.Explorer.pas'
+$explorerSpan = $(if (Test-Path -LiteralPath $explorerSrcPath) {
+  [regex]::Match([IO.File]::ReadAllText($explorerSrcPath), "(?s)EXPLORER_FLAG_NAMES\s*:\s*array\[TExplorerFlag\]\s*of\s*string\s*=\s*\((.*?)\);") })
+$explorerFlags = @($(if ($explorerSpan -and $explorerSpan.Success) { [regex]::Matches($explorerSpan.Groups[1].Value, "'($FlagRx)'") | ForEach-Object { $_.Groups[1].Value } }))
+Check 'check 9: the explorer verb''s own flag table was read' ($explorerFlags.Count -ge 5) `
+  "only $($explorerFlags.Count) flag(s) read from EXPLORER_FLAG_NAMES in $explorerSrcPath -- was the table renamed or moved?"
+foreach ($f in $explorerFlags) { [void]$accepted.Add($f) }
 # `data` likewise, from DATA_FLAG_NAMES of DRagLint.CLI.Data (1.67 PIPEMOD-HOST); same control. It also names the two
 # flags it REFUSES (--conn, --password: no credential on the command line), which its help documents as refused.
 $dataSrcPath = Join-Path $Repo 'src\cli\DRagLint.CLI.Data.pas'
@@ -1411,7 +1419,7 @@ $CrossCuttingFlags = [ordered]@{
   '--help'            = 'every verb; the banner says so once'
   '--output-encoding' = 'every verb; documented in the global section of --help (entry output-encoding)'
 }
-$selfParsing = [ordered]@{ 'ask' = $askFlags; 'protocol' = $protoFlags; 'mcp-config' = $mcpCfgFlags; 'syntax-count' = $scFlags; 'uses-recover' = $urFlags; 'metrics' = $metFlags; 'sbom' = $sbFlags; 'map-report' = $mrFlags; 'happens-before' = $hbFlags; 'site' = $siteFlags; 'data' = $dataFlags }
+$selfParsing = [ordered]@{ 'ask' = $askFlags; 'protocol' = $protoFlags; 'mcp-config' = $mcpCfgFlags; 'syntax-count' = $scFlags; 'uses-recover' = $urFlags; 'metrics' = $metFlags; 'sbom' = $sbFlags; 'map-report' = $mrFlags; 'happens-before' = $hbFlags; 'site' = $siteFlags; 'explorer' = $explorerFlags; 'data' = $dataFlags }
 $f1v = New-Object System.Collections.Generic.List[string]
 # An alias is listed once, in the generated "Flag aliases:" section (docs\CLI-FLAG-ALIASES.md rule 3), so a verb table may carry it without its own help line.
 $f1vAliases = @((Get-Content -LiteralPath (Join-Path $Repo 'features\flag-aliases.json') -Raw | ConvertFrom-Json | ForEach-Object { $_ }).aliases | ForEach-Object { @($_.aliases) })

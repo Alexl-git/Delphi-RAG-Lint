@@ -274,7 +274,7 @@ end;
   AOriginals, and then re-read and compared. Returns the files that could NOT
   be restored byte-identical ([] = rolled back). Never raises.
   TEST SEAM: DRAGLINT_TEST_FAIL_ROLLBACK=1 makes every restore fail, so the
-  rollback-failed report can be exercised (run_convert_apply_atomic.ps1). }
+  rollback-failed report can be exercised (DLTester DLT.T2c3.Atomic). }
 function RollBackUnitFiles(const AFiles: TArray<string>; const AOriginals: TArray<TBytes>;
   const AMappings: TArray<string>): TArray<string>;
 const
@@ -1324,7 +1324,7 @@ begin
   // unit/instance-scoped lookups use whichever store actually has --unit/the
   // .dfm indexed. This runs BEFORE the rules are validated, so a stale
   // explicit --db exits 2 (StaleDbRefusesRun) rather than being skipped while
-  // the trees are built -- pinned by run_explicit_db_strict.ps1's T5 row.
+  // the trees are built -- pinned by DLTester DLT.T4fs1.ExplicitDbStrict's T5 row.
   var StoresList: TList<ISymbolStore>:= TList<ISymbolStore>.Create;
   var OpenedDbs: TArray<string>:= nil;
   try

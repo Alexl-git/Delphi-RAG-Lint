@@ -219,7 +219,7 @@ begin
      or (Copy(ALines[AFinding.StartLine - 1], AFinding.StartCol, Length(Nm)) <> Nm) then Exit;
   NewNm:= LOCAL_PREFIX + Nm;
   if TRegEx.IsMatch(ALines.Text, '(?<![\w&])' + NewNm + '(?!\w)', [roIgnoreCase]) then Exit;
-  Proof:= ProveLocalRename(AutofixStore, AFinding.FilePath, AFinding.StartLine, AFinding.StartCol, NewNm);
+  Proof:= ProveLocalRename(AutofixStore, AFinding.FilePath, AFinding.StartLine, AFinding.StartCol, NewNm, rcCharacter);
   if (not Proof.Found) or (Length(Proof.Refusals) > 0) or (Length(Proof.Edits) = 0) then Exit;
   for RE in Proof.Edits do
   begin

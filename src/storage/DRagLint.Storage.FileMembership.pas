@@ -94,7 +94,7 @@ procedure ArmBusyTimeout(AConn: TFDConnection; ABusyTimeoutMs: Integer = DEFAULT
 /// (controller ruling R21, battery 2026-09-24): a read-only connection that
 /// closes LAST can neither checkpoint the WAL nor delete the -wal/-shm. So
 /// (1) every read of a cleanly closed index, and every graceful LSP shutdown,
-/// left both files beside it (run_control_channel_guard.ps1 S5 / F1-4 went
+/// left both files beside it (DLTester DLT.T4fs6.ControlChannelGuard S5 / F1-4 went
 /// red); and (2) WORSE, committed pages a writer left in the -wal -- a killed
 /// indexer, a writer that closed while a reader was still open -- stayed
 /// OUTSIDE the main file until the next writer, so copying X.sqlite alone, the
@@ -136,7 +136,7 @@ procedure ArmBusyTimeout(AConn: TFDConnection; ABusyTimeoutMs: Integer = DEFAULT
 /// STRINGS ARE FETCHED AS STORED (152b O5): FormatOptions.StrsTrim is False,
 /// so a value with trailing spaces (a .dfm Caption = 'OGP  ') reads back with
 /// them; FireDAC's default True trimmed them. Pinned by
-/// run_store_trailing_space.ps1 (B1, C1).
+/// DLTester DLT.T2h1.StoreTrailingSpace (B1, C1).
 /// A READONLY-ATTRIBUTE FILE (1.68 LIBSHARE, IsImmutableIndexFile) is opened
 /// file:&lt;path&gt;?immutable=1 with OpenMode=ReadOnly instead: no lock, no
 /// sidecar. Falls back to the read-write open when URI filenames could not be
@@ -191,7 +191,7 @@ function IsImmutableIndexFile(const APath: string): Boolean;
 /// A WRITER WAITS TWO MINUTES, NOT FIVE SECONDS (RSV-R1): a second writer (plugin
 /// per-file job, index --watch, another agent session) beside a whole-DB
 /// resolve pass used to die "database is locked" after the readers' 5 s. Readers
-/// keep 5 s (ConnectReadOnly). Guard: run_index_two_writers_fk.ps1 C6.
+/// keep 5 s (ConnectReadOnly). Guard: DLTester DLT.T4cs3.IndexTwoWritersFk C6.
 /// The ONE way drag-lint opens an index for writing (2026-09-24, D24):
 /// TSQLiteSymbolStore.Connect's write path, `import-log` and `migrate-dbs`'s
 /// checkpoint probe all come through here. Before it, the last two opened a raw
@@ -218,11 +218,11 @@ function IsImmutableIndexFile(const APath: string): Boolean;
 /// its transaction and writes what it read can no longer have a second writer
 /// commit in between (the intermittent FOREIGN KEY failure of the resolve
 /// passes). A second writer now waits on the busy timeout instead; guard:
-/// tests\autotest\run_index_two_writers_fk.ps1.
+/// DLTester DLT.T4cs3.IndexTwoWritersFk.
 /// STRINGS ARE STORED AS WRITTEN (152b O5): FormatOptions.StrsTrim is False.
 /// FireDAC's default True trimmed every string parameter, so a .dfm
 /// Caption = 'OGP  ' and a literal 'Pad  ' were stored without their trailing
-/// spaces. Pinned by run_store_trailing_space.ps1 (A1-A4).
+/// spaces. Pinned by DLTester DLT.T2h1.StoreTrailingSpace (A1-A4).
 /// Thread-safe: touches only AConn.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Export.DoImportLog (DRagLint.CLI.Export.pas), DRagLint.CLI.MigrateDbs.DoMigrateDbs (DRagLint.CLI.MigrateDbs.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.Connect (DRagLint.Storage.SQLite.pas)</para>

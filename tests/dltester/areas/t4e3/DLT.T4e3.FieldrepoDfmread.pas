@@ -94,7 +94,7 @@ const
     'D16b OnChange with the component itself',
     'D16c the DBTable column events, parameters renamed',
     'D16d a Clear branch',
-    'D16e events of an unbound column and of a banded column are reported, not stored',
+    'D16e the event of an unbound column is reported, not stored; 1.71: a banded column''s event goes to DL_LAYOUT_EVENTS (DBBanded) when its field has a row, else a warning',
     'D16f an event of a column whose field has no row is reported, no row is made for it',
     'D17a order, a field bound twice, an unbound column',
     'D17b banded view, data source of a data module',
@@ -391,7 +391,8 @@ begin
   pSeq.Add(Has(R, 'GRID_DISPLAYTEXT_BODY=if {{QTY}}.IsNull then\r\n  AText := ''-'';') and Has(R, 'GRID_DRAWCELL_BODY=ACanvas.Font.Color := clRed;'), R.StdOut);
   pSeq.Add(Has(R, 'CALC_BODY=if {{QTY}}.IsNull then\r\n  {{TOTAL}}.Clear\r\nelse\r\n  {{TOTAL}}.AsFloat := {{QTY}}.AsInteger * 2;'), R.StdOut);
   pSeq.Add(Has(R, 'uGrid.dfm colDraw.OnCustomDrawCell = colDrawCustomDrawCell: not stored (the column has no field)')
-    and Has(R, 'uGrid.dfm bandCode.OnCustomDrawCell = colDrawCustomDrawCell: not stored (a column event is stored for a TcxGridDBTableView only)'), R.StdOut);
+    and Has(R, 'REASONS.CODE OnCustomDrawCell: not stored: the repository has no row for the field (band1.bandCode)')
+    and not Has(R, 'a column event is stored for a TcxGridDBTableView only'), R.StdOut);
   pSeq.Add(Has(R, 'ORDERS.GHOST GRID_DISPLAYTEXT_BODY: not stored: the repository has no row for the field (uGrid.dfm colGhost.OnGetDisplayText)')
     and not Has(R, 'DL_FIELDS_INFO ORDERS|GHOST'), R.StdOut);
   pSeq.Add(Has(R, '] insert DL_GRID_COLUMNS frmGrid|view1|colTotal:  -> TABLE_NAME=ORDERS; FIELD_NAME=TOTAL; COLUMN_INDEX=0'#10)

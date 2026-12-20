@@ -29,6 +29,11 @@ type
     NewName : string ;
   end;
 
+  /// <summary>How the column a routine-local rename starts from is counted.</summary>
+  /// <remarks>rcCharacter: a lint finding's or an editor's 1-based character column, read as nothing else. rcEither: a
+  /// column typed by the user, which may also be the 1-based UTF-8 byte column.</remarks>
+  TRenameColumn = (rcEither, rcCharacter);
+
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: [drag-lint]DRagLint.CLI.DoRename (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.FinishRename (DRagLint.CLI.pas), [drag-lint]DRagLint.LSP.Feature.Rename.HandleRename (DRagLint.LSP.Feature.Rename.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.Refactor.ExtractMethod.TExtractMethodRefactoring.Build (DRagLint.Refactor.ExtractMethod.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.CandidateWhy (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.Refactor.NamingFix.BuildTargetEdits (DRagLint.Refactor.NamingFix.pas), [drag-lint]DRagLint.Refactor.NamingFix.FreeCandidates (DRagLint.Refactor.NamingFix.pas), [drag-lint]DRagLint.Refactor.NamingFix.LocalFieldPrefixReason (DRagLint.Refactor.NamingFix.pas), [drag-lint]DRagLint.Refactor.RenameProof.ProveLocalRename (DRagLint.Refactor.RenameProof.pas), [drag-lint]DRagLint.Refactor.RenameProof.TProver.CheckDfmNames (DRagLint.Refactor.RenameProof.pas),
@@ -267,7 +272,7 @@ type
       /// (line and col as the index records them).</returns>
       /// <remarks>
       /// Reads the store only. Guard:
-      /// tests\autotest\run_rename_unresolved_by_name.ps1.
+      /// DLTester DLT.T4cs5.RenameUnresolvedByName.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
       /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Model.CanBeCallTarget, DRagLint.Refactor.Rename.LastDotSegment, DRagLint.Refactor.Rename.UnresolvedCandidates, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.Format/2</para>
@@ -292,7 +297,7 @@ type
       /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
       /// <remarks>
       /// Reads the store only. Guard:
-      /// tests\autotest\run_rename_qname_local_hints.ps1.
+      /// DLTester DLT.T3s4.RenameQnameLocalHints.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoRename (DRagLint.CLI.pas)</para>
       /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Refactor.Rename.LastDotSegment, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.Sort/1, System.SysUtils.CompareStr/2, System.SysUtils.ExtractFilePath, System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
@@ -348,6 +353,7 @@ type
       /// <param name="ALine"><!-- drag-lint:auto type -->Integer</param>
       /// <param name="ACol"><!-- drag-lint:auto type -->Integer</param>
       /// <param name="ANewName"><!-- drag-lint:auto type -->const string</param>
+      /// <param name="AColumn">How ACol is counted.</param>
       /// <returns><!-- drag-lint:auto -->TArray&lt;TRenameEdit&gt; -- Observed:
       /// BuildLocalScan(AFile, ALine, ACol, ANewName, WithSites, NewSites, ColumnNote).</returns>
       /// <remarks>
@@ -362,7 +368,7 @@ type
       /// <seealso cref="DRagLint.Refactor.Rename.TRenameRefactoring.ConflictReason"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      class function BuildLocal(const AFile: string; ALine, ACol: Integer; const ANewName: string): TArray<TRenameEdit>;
+      class function BuildLocal(const AFile: string; ALine, ACol: Integer; const ANewName: string; AColumn: TRenameColumn): TArray<TRenameEdit>;
       /// <summary>BuildLocal, and what BuildLocal cannot decide: the same walk, which does not stop at a
       /// `with` but reports the bare occurrences it finds under one, and every bare occurrence of the new
       /// name in the routine.</summary>
@@ -370,6 +376,7 @@ type
       /// <param name="ALine">1-based line of the declaration identifier.</param>
       /// <param name="ACol">1-based column of the declaration identifier.</param>
       /// <param name="ANewName">The new name.</param>
+      /// <param name="AColumn">How ACol is counted.</param>
       /// <param name="AWithSites">Out: bare occurrences of the name under a `with`, not in the result: a `with`
       /// target may declare the name, which pure AST cannot tell (RenameProof asks the index).</param>
       /// <param name="ANewNameSites">Out: bare occurrences of ANewName in the routine. Each would bind to the
@@ -378,8 +385,8 @@ type
       /// <returns>What BuildLocal returns.</returns>
       /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
       /// <remarks>
-      /// Pure AST. ACol is either the identifier's UTF-8 byte column (a lint finding's) or its character
-      /// column. When a non-ASCII character sits before it on the line, the two readings can name two identifiers:
+      /// Pure AST. With rcCharacter ACol is the identifier's character column (a lint finding's). With rcEither it is
+      /// that or the UTF-8 byte column: when a non-ASCII character sits before it on the line, the two readings can name two identifiers:
       /// the one that is a parameter or local of its routine is taken (byte when neither is); when BOTH are, the
       /// result is empty and AColumnNote says so -- a guess would rename the wrong local (1.52 RENRES).
       /// Every returned Col is a character column, as StaleEditReason and Apply expect.
@@ -396,7 +403,7 @@ type
       /// <seealso cref="DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.NStr"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      class function BuildLocalScan(const AFile: string; ALine, ACol: Integer; const ANewName: string;
+      class function BuildLocalScan(const AFile: string; ALine, ACol: Integer; const ANewName: string; AColumn: TRenameColumn;
         out AWithSites, ANewNameSites: TArray<TRenameEdit>; out AColumnNote: string): TArray<TRenameEdit>;
   end;
 
@@ -1063,15 +1070,15 @@ begin
 end; // function
 
 class function TRenameRefactoring.BuildLocal(const AFile: string; ALine, ACol: Integer;
-  const ANewName: string): TArray<TRenameEdit>;
+  const ANewName: string; AColumn: TRenameColumn): TArray<TRenameEdit>;
 var
   WithSites, NewSites: TArray<TRenameEdit>;
   ColumnNote: string;
 begin
-  Result:= BuildLocalScan(AFile, ALine, ACol, ANewName, WithSites, NewSites, ColumnNote);
+  Result:= BuildLocalScan(AFile, ALine, ACol, ANewName, AColumn, WithSites, NewSites, ColumnNote);
 end;
 
-class function TRenameRefactoring.BuildLocalScan(const AFile: string; ALine, ACol: Integer; const ANewName: string;
+class function TRenameRefactoring.BuildLocalScan(const AFile: string; ALine, ACol: Integer; const ANewName: string; AColumn: TRenameColumn; // dl:ok too-many-parameters@18aa -- one walk: five inputs and the three separately reported outcomes; two callers
   out AWithSites, ANewNameSites: TArray<TRenameEdit>; out AColumnNote: string): TArray<TRenameEdit>;
 var
   PF       : TParsedFile        ;
@@ -1165,7 +1172,8 @@ var
     begin
       Decl:= ASection.NamedChild(K);
       NameN:= Decl.ChildByField('name');
-      if not NameN.IsNull then
+      { a declVar's 'name' field answers only the first of "a, b: T" }
+      if not NameN.IsNull and (Decl.NodeType <> 'declVar') then
       begin
         if SameText(Trim(NStr(NameN)), Target) then Exit(True);
         Continue;
@@ -1174,6 +1182,7 @@ var
       for J:= 0 to Decl.NamedChildCount - 1 do
       begin
         Id:= Decl.NamedChild(J);
+        if Id.NodeType = 'comment' then Continue;
         if Id.NodeType <> 'identifier' then Break;
         if SameText(Trim(NStr(Id)), Target) then Exit(True);
       end;
@@ -1388,8 +1397,8 @@ begin
   if PF.Tree = nil then Exit;
   Src:= PF.Src;
 
-  IdNode:= FindIdentAt(PF.Tree.RootNode, False);
   var CharNode:= FindIdentAt(PF.Tree.RootNode, True);
+  IdNode:= if AColumn = rcCharacter then CharNode else FindIdentAt(PF.Tree.RootNode, False);
   if IdNode.IsNull then IdNode:= CharNode
   else if not CharNode.IsNull and (CharNode.StartByte <> IdNode.StartByte) then
   begin

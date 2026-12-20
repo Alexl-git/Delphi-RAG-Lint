@@ -1,5 +1,5 @@
 unit uCcG;
-{ run_chain_continued_bind.ps1: unit-level routines whose NAMES a member call in uCcP repeats. }
+{ DLTester DLT.CR.ChainContinuedBind: unit-level routines whose NAMES a member call in uCcP repeats. }
 interface
 procedure MCall(const A: string);
 procedure MOne;

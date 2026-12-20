@@ -211,11 +211,15 @@ end;
 
 procedure TDLT2c3BatchTest.B4_Unit0EqualsSingle;
 begin
+  Assert.IsNotNull(FSa, 'single run of MixForm.pas printed no JSON');
+  Assert.IsNotNull(TCA.Node(FB, 'units[0]'), 'batch has no units[0]: ' + FBOut);
   Assert.AreEqual(FSa.ToString, TCA.Node(FB, 'units[0]').ToString, 'batch units[0] vs single run');
 end;
 
 procedure TDLT2c3BatchTest.B5_Unit1EqualsSingle;
 begin
+  Assert.IsNotNull(FSb, 'single run of R26Form.pas printed no JSON');
+  Assert.IsNotNull(TCA.Node(FB, 'units[1]'), 'batch has no units[1]: ' + FBOut);
   Assert.AreEqual(FSb.ToString, TCA.Node(FB, 'units[1]').ToString, 'batch units[1] vs single run');
 end;
 

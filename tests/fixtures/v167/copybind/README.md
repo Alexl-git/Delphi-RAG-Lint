@@ -1,6 +1,6 @@
 # v167\copybind -- generic element types through a COND-SEL project copy (1.67, COPYBIND-167)
 
-Read by `tests\autotest\run_v167_COPYBIND.ps1`.
+Read by `DLTester DLT.T4bs6.Copybind`.
 
 | file | what |
 |---|---|

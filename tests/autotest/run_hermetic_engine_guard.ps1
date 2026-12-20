@@ -39,13 +39,13 @@ $Reported = @(
   # writes), not the exe-side drag-lint.json; two already run their own bare engine copy.
   'run_docs_sync_guard.ps1'                    # '--no-manifest' in the gen-orm-tests flag table (run manifest flag)
   'run_v166_ORMT2_B.ps1'                       # M8 tests the repo --no-manifest run-manifest flag, not the engine manifest
-  'run_flag_verb_map.ps1'                      # names '--no-manifest' in its no-TArgs-field flag list; source scan + `--help` only (help text reads no config)
+  'DLTester DLT.T4gs3.RunFlagVerbMap'                      # names '--no-manifest' in its no-TArgs-field flag list; source scan + `--help` only (help text reads no config)
   # 1.67 FIXWAVE review: six guards flagged by the phrase; each reviewed, none needs Get-HermeticEngine.
   'run_cond_select_guard.ps1'      # builds its OWN planted engine folder WITHOUT the source manifest (check I1 asserts that)
   'run_cond_select.ps1'            # ManifestGuard.ps1 refuses a manifest that names real DBs; the phrase is the refusal advice
   'run_v152_FIXLIB.ps1'            # check (d) 'no --library-db' is about the flag; it reads the manifest platform library BY DESIGN
   'run_v167_TAILS167_LINT.ps1'     # 'no manifest section' = the DB copy has no section; every call passes an explicit --db copy
-  'run_lint_disable_prunes_guard.ps1'     # 1.68.3 TAILS review: the phrase is a comment saying the ratio no longer depends on the exe-side drag-lint.json (TAILS168 #1)
+  'DLTester DLT.T170a.LintDisablePrunes'     # 1.68.3 TAILS review: the phrase is a comment saying the ratio no longer depends on the exe-side drag-lint.json (TAILS168 #1)
 )
 
 $phrase = '(?i)\b(no|without|absent)\b[^\r\n]{0,30}(drag-lint\.json|manifest)'
@@ -79,7 +79,7 @@ try {
   Check 'P2 CONTROL fixture with the call / without the phrase is not flagged' (($fxFlag -notcontains 'run_good.ps1') -and ($fxFlag -notcontains 'run_unrelated.ps1'))
 } finally { [IO.Directory]::Delete($fx, $true) }
 
-# the HG1 guards that are still PowerShell must call it (1.69 TEST-CONV3 retired run_reconcile_backup_name.ps1:
+# the HG1 guards that are still PowerShell must call it (1.69 TEST-CONV3 retired DLTester DLT.T4e4.ReconcileBackupName:
 # its DLTester twin DLT.T4e4.ReconcileBackupName runs on the hermetic DLTester engine)
 foreach ($n in 'run_explicit_db_strict','run_index_project_nodb_sibling_guard','run_target_compiler_d5') {
   $p = Join-Path $PSScriptRoot "$n.ps1"

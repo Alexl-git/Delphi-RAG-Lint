@@ -201,7 +201,7 @@ uses
 // True when S is a doc-comment line: its trimmed form starts with '///' and it is
 // not a banner (four or more slashes), which separates two blocks.
 // Matches every other line-oriented /// scan in this codebase (e.g. the
-// run_doc_multiline.ps1 runner's own OrphanDocLines check) -- lenient on
+// DLTester DLT.Doc1.Multiline runner's own OrphanDocLines check) -- lenient on
 // whitespace after the slashes.
 function IsDocLine(const S: string): Boolean;
 begin

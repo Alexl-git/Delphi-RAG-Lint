@@ -1,0 +1,12 @@
+autotest__run_v156_G46	RED change-coupling refused as unknown question	TDLTV171g46Test.T1V156G46Check	exe	skip-arm
+autotest__run_v156_G46	<*> index	TDLTV171g46Test.T1V156G46Check	exe	check-for-check
+autotest__run_v156_G46	<*> since rev, min-support 2: one pair AB w 0.75	TDLTV171g46Test.T1V156G46Check	exe	check-for-check
+autotest__run_v156_G46	<*> meta: Commits 6, Excluded 1, Gone 2, Unindexed 0, Units 4, Vcs	TDLTV171g46Test.T1V156G46Check	exe	check-for-check
+autotest__run_v156_G46	<*> since date 2026-01-15 equals since rev	TDLTV171g46Test.T1V156G46Check	exe	check-for-check
+autotest__run_v156_G46	<*> min-support 1: four pairs in weight order	TDLTV171g46Test.T1V156G46Check	exe	check-for-check
+autotest__run_v156_G46	<*> cap 2 lists the two heaviest	TDLTV171g46Test.T1V156G46Check	exe	check-for-check
+autotest__run_v156_G46	<*> whole history: AB 0.80, BC 0.57, AC 0.44, 7 commits	TDLTV171g46Test.T1V156G46Check	exe	check-for-check
+autotest__run_v156_G46	PC-2 the pair comparer rejects one weight changed	TDLTV171g46Test.T1V156G46Check	exe	check-for-check
+autotest__run_v156_G46	<*> unknown revision is refused with a reason	TDLTV171g46Test.T1V156G46Check	exe	check-for-check
+autotest__run_v156_G46	<*> --min-support 0 is refused	TDLTV171g46Test.T1V156G46Check	exe	check-for-check
+autotest__run_v156_G46	PC-1 <*> one more AB commit: co 4, supports 6/4, w 0.80 (was 0.75)	TDLTV171g46Test.T1V156G46Check	exe	check-for-check

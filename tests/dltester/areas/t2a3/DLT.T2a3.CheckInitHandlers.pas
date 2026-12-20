@@ -184,6 +184,8 @@ uses
   DRagLint.Query.HappensBefore.Handlers,
   DRagLint.Query.HappensBefore.Types,
   DLT.T2a3.HbDriver,
+  DUnitX.Exceptions,
+  DLT.Json,
   DLT.WorkDir;
 
 const
@@ -319,7 +321,7 @@ end;
 function TDLT2a3CheckInitHandlersTest.RowOf(pCase: Integer): string;
 begin
   if not InRange(pCase, 0, High(FRaw)) then
-    raise ERangeError.Create('API case index');
+    raise ETestFailure.CreateFmt('no API result for case %d (the setup run produced none -- did the engine fail?)', [pCase]);
   Result:= '';
   var N: Integer:= 0;
   for var L: string in FRaw[pCase] do
@@ -417,7 +419,7 @@ end;
 procedure TDLT2a3CheckInitHandlersTest.ApiRelied(pCase: Integer);
 begin
   if not InRange(pCase, 0, High(FRaw)) then
-    raise ERangeError.Create('API case index');
+    raise ETestFailure.CreateFmt('no API result for case %d (the setup run produced none -- did the engine fail?)', [pCase]);
   var Rel: TArray<string>:= nil;
   for var L: string in FRaw[pCase] do
     if L.StartsWith('relied=') then
@@ -458,7 +460,7 @@ end;
 procedure TDLT2a3CheckInitHandlersTest.VerdictExact(pCase: Integer);
 begin
   if not InRange(pCase, 0, High(FDriverText)) then
-    raise ERangeError.Create('verdict case index');
+    raise ETestFailure.CreateFmt('no verdict result for case %d (the setup run produced none -- did the engine fail?)', [pCase]);
   var Json: TJSONValue:= TJSONObject.ParseJSONValue(FDriverText[pCase]);
   try
     var Bad: TArray<string>:= TDLHb.Compare(FSuite.Cases[pCase], Json as TJSONObject, FSuite.FixDir(FSuite.Cases[pCase].Fix), FOpts);
@@ -471,15 +473,15 @@ end;
 procedure TDLT2a3CheckInitHandlersTest.VerdictExit(pCase: Integer);
 begin
   if not InRange(pCase, 0, High(FDriverCode)) then
-    raise ERangeError.Create('verdict case index');
+    raise ETestFailure.CreateFmt('no verdict result for case %d (the setup run produced none -- did the engine fail?)', [pCase]);
   Assert.AreEqual<Integer>(FSuite.Cases[pCase].WantExit, FDriverCode[pCase], FSuite.Cases[pCase].Name + ': exit');
 end;
 
 procedure TDLT2a3CheckInitHandlersTest.VerdictReasonsCarry(pCase: Integer);
 begin
   if not InRange(pCase, 0, High(FDriverText)) then
-    raise ERangeError.Create('verdict case index');
-  var Json: TJSONValue:= TJSONObject.ParseJSONValue(FDriverText[pCase]);
+    raise ETestFailure.CreateFmt('no verdict result for case %d (the setup run produced none -- did the engine fail?)', [pCase]);
+  var Json: TJSONValue:= TDLJson.RequireObject(FDriverText[pCase], 'check-init driver answer');
   try
     Assert.IsTrue(Length(TDLHb.Strings((Json as TJSONObject).GetValue('reasons'))) > 0, 'answer has reasons');
     Assert.IsTrue(string.Join(',', TDLHb.Strings((Json as TJSONObject).GetValue('reasons'))).Contains('relied-on-handler-order'),
@@ -495,7 +497,7 @@ begin
   var MaySeen: Integer:= 0;
   for var T: string in FDriverText do
   begin
-    var Json: TJSONValue:= TJSONObject.ParseJSONValue(T);
+    var Json: TJSONValue:= TDLJson.RequireObject(T, 'check-init driver answer');
     try
       var UseArr: TJSONValue:= (Json as TJSONObject).GetValue('uses');
       if UseArr is TJSONArray then
@@ -513,9 +515,10 @@ end;
 
 procedure TDLT2a3CheckInitHandlersTest.ControlComparatorReportsFlip;
 begin
+  Assert.IsTrue((Length(FSuite.Cases) > 0) and (Length(FDriverText) > 0), 'no driver answer for case 0');
   var Flip: TDLHbCase:= FSuite.Cases[0];
   Flip.Verdict:= (if Flip.Verdict = 'SET' then 'MAY-BE-UNSET' else 'SET');
-  var Json: TJSONValue:= TJSONObject.ParseJSONValue(FDriverText[0]);
+  var Json: TJSONValue:= TDLJson.RequireObject(FDriverText[0], 'check-init driver answer');
   try
     Assert.IsTrue(Length(TDLHb.Compare(Flip, Json as TJSONObject, FSuite.FixDir(Flip.Fix), FOpts)) >= 1, 'a flipped verdict was not reported');
   finally

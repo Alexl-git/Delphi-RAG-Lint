@@ -63,7 +63,7 @@ wearing a new value.
 If you are tempted to quote one anyway, note that the honest answer depends on the
 working tree. A clean checkout of this branch enumerates **178** runners; a tree that also
 has the two deliberately-untracked prior-session regression runners
-(`tests/autotest/run_hover_callsite.ps1`, `run_typeat_generic_member.ps1`) enumerates
+(`DLTester DLT.T4fs1.HoverCallsite`, `DLTester DLT.T4ds5.TypeatGenericMember`) enumerates
 **180**. Both are correct. That is exactly why the driver reports what it found rather
 than checking against a literal.
 
@@ -132,7 +132,7 @@ are older batch harnesses, not part of the PowerShell battery.
 - **Run from a neutral CWD** (`Push-Location C:\TEMP`) unless the test is about config
   discovery. From inside the repo the walk-up finds `C:\Projects\.drag-lint.json` and
   the engine emits that stderr preamble.
-- **Don't pin a version literal.** the smoke twin (`DLT.T2h1.Smoke`, ex `run_smoke.ps1`) reads the expected version from
+- **Don't pin a version literal.** the smoke twin (`DLT.T2h1.Smoke`, ex `DLTester DLT.T2h1.Smoke`) reads the expected version from
   `src/cli/DRagLint.CLI.pas`'s `VERSION` const; a hardcoded copy went stale twice.
 - **Don't assert a total finding count** to prove one rule was disabled -- a later,
   unrelated rule firing on the fixture breaks it. Assert the rule-specific effect.
@@ -157,7 +157,7 @@ are older batch harnesses, not part of the PowerShell battery.
   mis-attributed to the engine for two sessions
   (`INBOX-index-runs-are-not-resumable`). The engine already flushes: stdout once per
   file (`src/core/DRagLint.Core.Indexer.pas`, guarded by
-  `run_index_progress_flush.ps1`) and every `resolve:` line
+  `DLTester DLT.T4cs2.IndexProgressFlush`) and every `resolve:` line
   (`DRagLint.Storage.SQLite.pas` `ResolveLog`). Measured on one 52 s index, sizes
   polled every second:
 

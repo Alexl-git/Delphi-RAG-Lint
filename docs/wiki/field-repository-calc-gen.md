@@ -72,6 +72,10 @@ WARN  calc-order  handler uOrders.dfm memOrders.OnCalcFields ORDERS.TOTAL  memOr
 * An assignment is a `Comp.AsX / .Value / .Text :=` or `DataSet.FieldByName('F').AsX :=` (or the dataset's
   name) in the handler. Code in a DLFR region (what `gen-calc` wrote, already in order) and comments do not count. A
   field the handler never assigns is not compared; a missing DFM or unit is skipped.
+* Since 1.71 the same run also reads the handler's own text with the scan of `calc-field-read-before-calculated`: a calc
+  field read before the handler's first assignment to it is a `calc-order` WARN (`... reads NET before it assigns it`),
+  also when the repository has no `CALC_BODY` (`read-dfm` does not store a body that reads too early) or no row of the
+  table. One line per field; a pair the stored dependencies already report is not listed twice. Text-format DFM only.
 * Fix: move the assignment, or let `repo gen-calc` write the bodies into its region.
 
 Test: DLTester area `v170tabletools`, `TDLV170CalcOrderRepoTest` (fixture `tests\fixtures\fieldrepo\calcorder170`:

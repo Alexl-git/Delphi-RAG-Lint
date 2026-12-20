@@ -1064,6 +1064,7 @@ begin
   Result:= lncUnknown;
   for var S in FStore.FindSymbolsByExactName(ALowerName) do
     begin
+      if IsInlineConst(S) then Continue; { 1.71: a local whose value can change per iteration }
       var One: TLoopNameClass;
       case S.Kind of
         skUnit, skClass, skInterface, skRecord, skEnum, skEnumValue, skConstDecl, skTypeAlias: One:= lncConstant;

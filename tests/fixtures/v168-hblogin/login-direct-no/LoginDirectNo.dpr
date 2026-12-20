@@ -1,6 +1,6 @@
 program LoginDirectNo;
 
-{ Fixture of run_v168_HBLOGIN.ps1, L5c (twin of L5, swapped): the block shows the login BEFORE LoadConfig -> NO b-first. }
+{ Fixture of retired runner run_v168_HBLOGIN, L5c (twin of L5, swapped): the block shows the login BEFORE LoadConfig -> NO b-first. }
 
 uses
   Vcl.Forms,

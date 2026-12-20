@@ -75,7 +75,7 @@ begin
           J.Free;
         end;
       end;
-    var AllCount: Integer:= StrToIntDef(Ids(Cnt(['rules', '--json'])).Split([':'])[0], 0);
+    var AllCount: Integer:= StrToIntDef((Ids(Cnt(['rules', '--json'])) + ':').Split([':'])[0], 0);
     FRec.Add('control: rules --json lists more than 100 rules', AllCount > 100, IntToStr(AllCount));  // dl:ok magic-literal@fd5d -- REVIEWED 2026-12-06 DTEST4B: expected fixture line / count / literal copied from the runner check
     var One: string:= Cnt(['rules', '--rule', 'threadvar-managed', '--json']);
     FRec.Add('rules --rule <id> --json: exactly that rule', Ids(One) = '1:threadvar-managed', Ids(One));

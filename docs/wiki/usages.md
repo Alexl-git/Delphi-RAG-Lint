@@ -63,17 +63,19 @@ width.
 the property has no getter or setter method:
 - for a **property**: its accesses, the mentions of a plain backing field, and direct calls of its accessor methods;
 - for a **field**: the same, for every property it backs, plus its own mentions;
-- for a **getter**: reads only; for a **setter**: writes only;
+- for a **getter**: reads only (and writes through the object it returns); for a **setter**: writes only;
 - for a routine that is no accessor: its callers, under `calls`.
 
 A site the index stores as a read is reclassified from the source when you ask: the whole argument of `Inc`/`Dec` is a writer (`arg: inc-dec`), the whole argument of a `var` parameter of a resolved call is a reader and a writer (`var-arg`), and of an `out` parameter a writer (`out-arg`). An argument of an unresolved or ambiguous call, or one inside a longer expression (`F + 1`, `F.X`, `@F`, `F[I]`), stays a reader.
+
+A write through a member chain (1.71) is a write of everything it passes through, as in plain `usages`: `Edit1.Font.Size := 9` is a writer of `Edit1` and of `Font`, tagged `[write-through]` (`--json`: `"access": "write-through"`), and stays a reader of both, because the chain reads them. A direct assignment has no tag. It is no writer of the setter of `Font`, which the assignment does not call. A line that holds both a direct write and a write through the same member is listed once, as the direct write. Still readers only: `Inc`/`Dec` of a chain (`Inc(Edit1.Font.Size)`), the body of a `with`, and a chain with a cast, a call or an index in it (`Items[0].Font.Size := 9`).
 
 Each row names the route it came by (`property`, `field`, `getter`, `setter`, `direct`). A bare name gives
 one block per declaration and counts the unbound name matches separately; a qualified name leaves them out.
 `--json` gives `targets[]` with `readers`, `writers`, `calls`, `totals`, `read_accessor` / `write_accessor` and
 `backs_properties`. Sites are per line. A symbol nobody declares or mentions exits 1.
 
-Limit: directions are the index's, so a `var`/`out` argument and `Inc`/`Dec` of a field count as reads.
+Limit: directions are the index's, so a site of the forms named above as readers counts as a read even when the code writes there.
 
 ## No `--db`: name the unit (`--in`)
 A unit does not exist by itself, so `usages --name X --in <file.pas>` with no `--db` finds its context:

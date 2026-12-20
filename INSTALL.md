@@ -342,7 +342,7 @@ or more rule ids it silences only those. Applies to both `.scm` and built-in rul
 
 ## 4. What it checks
 
-This release ships **631 rules** (490 enabled by default, 161 with an auto-fix)
+This release ships **631 rules** (491 enabled by default, 161 with an auto-fix)
 across 22 categories: exceptions, control-flow
 / dead code, expression bugs, resource/lifetime, naming, and security (SQL
 injection, hardcoded credentials). Run `drag-lint rules` for the full,
@@ -559,5 +559,5 @@ stderr: `rules\` is not beside the exe. Move it back, or pass
 
 ---
 
-drag-lint is **alpha** -- expect rough edges and breaking changes.
+What stays stable between versions: see "Stability" in README.md.
 Issues & feedback: https://github.com/Alexl-git/Delphi-RAG-Lint/issues

@@ -1,3 +1,0 @@
-run_mcp_check_init_guard.ps1	handed to 4F	serve (stdio `serve --db` session on a tiny fixture); redesign: a Delphi twin that writes the JSON-RPC request lines to a file and spawns `serve --db` through TDLProcess with stdin taken from that file (stdin-from-file arm), then parses the tools/call answers with TJSONObject
-run_mcp_context_cap.ps1	handed to 4F	serve (stdio request file piped into `serve --db`); redesign: stdin-from-file arm via TDLProcess, assert on the capped get_context_bundle text
-run_mcp_exception_facts_guard.ps1	handed to 4F	serve (stdio JSON-RPC session for get_exception_facts); redesign: stdin-from-file arm via TDLProcess, parse the facts with TJSONObject

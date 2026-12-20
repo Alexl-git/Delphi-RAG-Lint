@@ -1,6 +1,6 @@
 unit uRttiGeneric;
 
-{ Fixture of run_v151_RTTI2_generic.ps1: RTTI and classic streaming of generic types.
+{ Fixture of DLTester DLT.T4e9.Rtti2Generic: RTTI and classic streaming of generic types.
   Every construct here compiles with dcc64 (Delphi 13); lines tagged EXPECT (sub-kind, severity)
   must fire, lines tagged CONTROL must stay silent, lines tagged LIBONLY fire only with the library index. }
 

@@ -1,6 +1,6 @@
 program IntraDriver;
 
-{ check-init lane HBINTRA test driver (built and run by tests\autotest\run_check_init_intra.ps1).
+{ check-init lane HBINTRA test driver (built and run by retired runner run_check_init_intra).
 
   Usage: IntraDriver --db <db> --file <unit.pas> [--entry-done] [--only <RoutineName>]
 

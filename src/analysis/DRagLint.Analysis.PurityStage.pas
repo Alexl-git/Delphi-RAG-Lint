@@ -108,7 +108,7 @@ type
     /// interface member stays `?` (the override is not the body we see). The CLI sets it before
     /// each Run (by default from the DB's external_stores) and clears it after; read-only use of
     /// the store, same thread. Measured on four project DBs: no rule count changed
-    /// (tests\autotest\run_v151_LIBFX_lib_effects.ps1 holds the behaviour).</remarks>
+    /// (DLTester DLT.T4cs5.V151LibfxLibEffects holds the behaviour).</remarks>
     class var LibraryEffects: ISymbolStore;
     /// <summary>Takes a library verdict at face value, effect_free = 1 included. Measurement
     /// only: it is unsound on a shallow library (TDataSet.Open reads effect-free).</summary>
@@ -1246,7 +1246,7 @@ begin
       below bind mostly to this file's own locals, params and routines, and
       SymbolById fetched each of them singly: 55,693 single-row queries, 30.7 s
       of a 40 s stage on this repo's own project, paid on every index run that
-      wrote a file (run_purity_symbol_lookup_cost.ps1). Same rows, same mapper
+      wrote a file (DLTester DLT.T4bs2.PuritySymbolLookupCost). Same rows, same mapper
       (SELECT * FROM symbols + ReadSymbolFromQuery), so the cache holds exactly
       what SymbolById would have fetched; TryAdd keeps an entry already there. }
     var TkP: Int64:= TStopwatch.GetTimeStamp;

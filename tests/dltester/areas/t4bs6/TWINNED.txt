@@ -5,5 +5,5 @@ run_v167_EXTCATCH_TYU1.ps1 -> DLT.T4bs6.ExtcatchTyu1   (14 tests, 1:1) DELETED 1
 run_v167_RCG1_rules.ps1	TWINNED	TDLT4bs6Rcg1RulesTest DELETED 1.70 TESTCONVCG (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 30 of 88)
 run_v167_RCG2_rules.ps1	TWINNED	TDLT4bs6Rcg2RulesTest DELETED 1.70 TESTCONVCG (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 24 of 77)
 run_v167_RCG3_rules.ps1	TWINNED	TDLT4bs6Rcg3RulesTest DELETED 1.70 TESTCONVCG (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 21 of 49)
-run_v167_RCG5.ps1 -> DLT.T4bs6.Rcg5   (66 tests, 1:1)
 run_v167_RG_D.ps1 -> DLT.T4bs6.RgD   (39 tests, 1:1; section L needs a Firebird 4 client, else SKIP passes as the runner's exit 77) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 39 of 39)
+run_v167_RCG5.ps1 -> DLT.T4bs6.Rcg5   (66 tests, 1:1) DELETED 1.71 POSCTLRETIRE (AGREE PASS/PASS, same engine; RED: stub engine fails 49 of 66)

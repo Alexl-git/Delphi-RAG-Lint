@@ -31,8 +31,8 @@ autotest__run_v167_TT1	T13a repo check reads home rows like table rows: only the
 autotest__run_v167_TT1	T5a the fixture repository is schema 8	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
 autotest__run_v167_TT1	T5b schema 8: no home, ONE warning, memX unresolved as in 1.65	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
 autotest__run_v167_TT1	T4a migrate 8 -> 11 dry run: create DL_DATASET_HOMES, DL_FIELD_PROVENANCE, nothing else	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
-autotest__run_v167_TT1	T4b migrate --apply: schema 11, every row kept (the backup differs by the version and the new empty table only)	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
-autotest__run_v167_TT1	T4c #DLREPO 11 backup with homes restores and backs up byte-equal	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T4b migrate --apply: schema 12, every row kept (the backup differs by the version and the new empty table only)	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
+autotest__run_v167_TT1	T4c #DLREPO 12 backup with homes restores and backs up byte-equal	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
 autotest__run_v167_TT1	T6a write-dfm adds TOTAL back to memX only	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
 autotest__run_v167_TT1	T6b the written DFM loads (Delphi text reader)	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check
 autotest__run_v167_TT1	T7a gen-calc writes the volatile region of memX, DOUBLED before TOTAL	TDLT4e10V167Tt1Test.TT4e10Tt1Check	exe	check-for-check

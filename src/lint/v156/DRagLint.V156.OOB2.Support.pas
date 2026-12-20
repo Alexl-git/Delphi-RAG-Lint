@@ -262,10 +262,14 @@ begin
     for R in Rows do
       if (R.Kind = 'method') and Fixtures.ContainsKey(R.ParentId) and MatchStr(R.Attr, TEST_ATTRIBUTES) then
         HasTest.AddOrSetValue(R.ParentId, True);
-    for F in Fixtures.Values do
+    { 1.71 IDORDER: in source order; the map is keyed by row id, so its own order is the order of the ids }
+    for F in Rows do
+    begin
+      if not (Fixtures.TryGetValue(F.SymbolId, R) and (R.Line = F.Line) and (R.Col = F.Col)) then Continue; { the [TestFixture] row itself }
       if (not HasTest.ContainsKey(F.SymbolId)) and (not MayHaveOtherTests(F.SymbolId)) then  // dl:ok query-in-loop@e601 -- REVIEWED LINTFIX-B 2026-11-27: only fixtures with no [Test] of their own reach the ancestor walk, which is recursive
         Report(Format('Test fixture %s has no test: no method with [Test] or [TestCase], and no ancestor that could bring one', [F.Name]),
           F.StartLine, F.StartCol, F.Name.Length);
+    end;
     for R in Rows do
     begin
       if (R.Attr = ATTR_IGNORE) and NoReason(R.Args) and InFixture(R) then

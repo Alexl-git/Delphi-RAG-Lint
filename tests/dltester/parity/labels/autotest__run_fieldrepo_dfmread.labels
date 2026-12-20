@@ -49,7 +49,7 @@ D16a the four TField events	static+runtime	1
 D16b OnChange with the component itself	static+runtime	1	
 D16c the DBTable column events, parameters renamed	static+runtime	1	
 D16d a Clear branch	static+runtime	1	
-D16e events of an unbound column and of a banded column are reported, not stored	static+runtime	1	
+D16e the event of an unbound column is reported, not stored; 1.71: a banded column's event goes to DL_LAYOUT_EVENTS (DBBanded) when its field has a row, else a warning	static+runtime	1	
 D16f an event of a column whose field has no row is reported, no row is made for it	static+runtime	1	
 D17a order, a field bound twice, an unbound column	static+runtime	1	
 D17b banded view, data source of a data module	static+runtime	1	

@@ -2,7 +2,7 @@ unit uExtsB;
 
 interface
 
-/// <summary>Fixture routine of run_v156_EXTS_schema.ps1: one body in a second file.</summary>
+/// <summary>Fixture routine of DLTester twin DLT.T4ds7.ExtsSchema: one body in a second file.</summary>
 /// <param name="pCount">Loop bound.</param>
 /// <returns>The sum 1..pCount.</returns>
 function SumTo(pCount: Integer): Integer;

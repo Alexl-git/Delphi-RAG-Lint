@@ -1,6 +1,6 @@
 unit SiteA;
 
-{ Fixture of tests\autotest\run_v160_SITE_site.ps1: the DocInsight shapes the site renders. }
+{ Fixture of DLTester twin DLT.T2o1.SiteSite: the DocInsight shapes the site renders. }
 
 interface
 

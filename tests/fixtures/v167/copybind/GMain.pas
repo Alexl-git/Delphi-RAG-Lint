@@ -1,7 +1,7 @@
 unit GMain;
 
 { COPYBIND-167 fixture (1.67): `List[i].Member` through a library generic container. The markers
-  G1..G4 name the lines run_v167_COPYBIND.ps1 reads; R1 / R2 call routines both the project (GUtil)
+  G1..G4 name the lines DLTester DLT.T4bs6.Copybind reads; R1 / R2 call routines both the project (GUtil)
   and the copied System.Classes declare; C1 calls a member only the project build of the
   container unit declares (PROJ_G), so it binds only through the copy. }
 

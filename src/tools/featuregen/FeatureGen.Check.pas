@@ -186,6 +186,18 @@ function MarkdownSection(const pMarkdown, pHeading: string): string;
 /// clean, when the page has no such section, or when the entry is planned.</returns>
 function IdeProseProblems(const pEntry: TJSONObject; const pWikiText: string): TArray<string>;
 
+/// <summary>Check A (public names): public text (entry strings, wiki pages) must not name an internal project,
+/// a lane id or a lane path.</summary>
+/// <param name="pId">Entry id, for the message.</param>
+/// <param name="pWhere">Where the text came from (a JSON key path or the wiki page), for the message.</param>
+/// <param name="pText">The text to judge.</param>
+/// <param name="pNames">Regular expressions, one per forbidden name or path shape.</param>
+/// <param name="pAllow">Regular expressions for real CLI surface (for example "--impl orm3"); every match is
+/// blanked out of the text before pNames is applied.</param>
+/// <returns>One "&lt;id&gt;: ..." text per distinct forbidden match. Empty when clean.</returns>
+/// <remarks>Allow rows are data (features\public-names.json), each with a "why". Matching is case-insensitive.</remarks>
+function PublicNameProblems(const pId, pWhere, pText: string; const pNames, pAllow: TArray<string>): TArray<string>;
+
 /// <summary>Check A (help audit G-3): every source line anchor "Unit.pas:NNNN" in the entry's text is resolved
 /// against the repo's sources.</summary>
 /// <param name="pEntry">The entry object; not modified.</param>
@@ -2208,6 +2220,7 @@ const
   ROUTINE_PATTERN = '^(?:class\s+)?(?:procedure|function|constructor|destructor|operator)\s+([A-Za-z_][\w.]*)';
   MENU_ROOT = 'drag-lint';
   QUOTE_SHOWN = 60;
+  PUBLIC_NAMES_PATH = 'features\public-names.json';
   PARA_MARK = #1;
 
 type
@@ -2336,6 +2349,57 @@ begin
     if CachedRegEx('(?i)' + MENU_ROOT + '\s*>\s*(?:[^>\r\n]*>\s*)*' + TRegEx.Escape(lCap)).IsMatch(lSection) then
       Result := Result + [lId + ': wiki "' + IDE_SECTION + '" writes the About-window button ''' + lCap
         + ''' as a menu path "drag-lint > ..." -- it is a button in the drag-lint About window (G-2)'];
+  end;
+end;
+
+function PublicNameProblems(const pId, pWhere, pText: string; const pNames, pAllow: TArray<string>): TArray<string>;
+var
+  lText, lPat: string;
+  lM: TMatch;
+  lSeen: TList<string>;
+begin
+  Result := nil;
+  lText := pText;
+  for lPat in pAllow do
+    lText := TRegEx.Replace(lText, '(?i)' + lPat, ' ');
+  lSeen := TList<string>.Create;
+  try
+    for lPat in pNames do
+      for lM in TRegEx.Matches(lText, '(?i)' + lPat) do
+        if not lSeen.Contains(LowerCase(lM.Value)) then
+        begin
+          lSeen.Add(LowerCase(lM.Value));
+          Result := Result + [Format('%s: %s names ''%s'' -- an internal project, lane id or lane path does not belong in public text; reword it, or add a real CLI token to %s',
+            [pId, pWhere, lM.Value, PUBLIC_NAMES_PATH])];
+        end;
+  finally
+    lSeen.Free;
+  end;
+end;
+
+procedure LoadPublicNames(const pRepo: string; out pNames, pAllow: TArray<string>);
+var
+  lPath: string;
+  lCfg: TJSONObject;
+  lV: TJSONValue;
+begin
+  pNames := nil;
+  pAllow := nil;
+  lPath := TPath.Combine(pRepo, PUBLIC_NAMES_PATH);
+  if not TFile.Exists(lPath) then
+    raise EArgumentException.Create(PUBLIC_NAMES_PATH + ' does not exist');
+  lCfg := ReadJsonObject(lPath);
+  try
+    for lV in JItems(lCfg, 'names') do
+      pNames := pNames + [ItemText(lV)];
+    for lV in JItems(lCfg, 'allow') do
+    begin
+      if IsBlank(JS(lV, 'why')) then
+        raise EArgumentException.Create(PUBLIC_NAMES_PATH + ': an allow row (' + JS(lV, 'pattern') + ') has no "why"; a waiver names its reason');
+      pAllow := pAllow + [JS(lV, 'pattern')];
+    end;
+  finally
+    lCfg.Free;
   end;
 end;
 
@@ -2689,8 +2753,17 @@ var
   lOwn, lVerbs: TArray<string>;
   lScope: string;
   lIsWiki: Boolean;
+  lNames, lNameAllow: TArray<string>;
   i: Integer;
 begin
+  lNames := nil;
+  lNameAllow := nil;
+  try
+    LoadPublicNames(FRepo, lNames, lNameAllow);
+  except
+    on E: Exception do
+      Fail('A', E.Message);
+  end;
   // a generated page (site-format.json generatedWikiPages: Home, Features, ...) is not the entry's prose
   lGenerated := nil;
   if TFile.Exists(TPath.Combine(FRepo, 'features\site-format.json')) then
@@ -2729,6 +2802,13 @@ begin
         lSeen.Add(LowerCase(lPage));
       for lPr in LineAnchorProblems(lE, FRepo, (if lFirstUse then lWiki else '')) do
         Fail('A', lPr);
+      if Length(lNames) > 0 then
+      begin
+        for lT in EntryTexts(lE) do
+          for lPr in PublicNameProblems(lId, lT.Where, lT.Text, lNames, lNameAllow) do
+            Fail('A', lPr);
+      end;
+
       if (FLevel <> clFull) or (FLive = nil) or SameText(JS(lE, 'status'), 'planned') then
         Continue;
       lTexts := EntryTexts(lE);
@@ -2768,6 +2848,15 @@ begin
     lPageVerbs.Free;
     lSeen.Free;
   end;
+  // every hand-written wiki page, linked from an entry or not (the generated pages are built from the entries)
+  if Length(lNames) > 0 then
+    for lFile in SortedFiles(TPath.Combine(FRepo, 'docs\wiki'), '*.md') do
+    begin
+      lPage := TPath.GetFileNameWithoutExtension(lFile);
+      if not InCI(lPage, lGenerated) then
+        for lPr in PublicNameProblems(lPage, 'docs\wiki\' + lPage + '.md', TFile.ReadAllText(lFile), lNames, lNameAllow) do
+          Fail('A', lPr);
+    end;
   for i := 0 to High(FAllow) do
     if not FAllow[i].Used then
       FNotes.Add(Format('docs-check: allow row %s %s %s matched nothing -- remove it', [FAllow[i].Check, FAllow[i].Scope, FAllow[i].Token]));

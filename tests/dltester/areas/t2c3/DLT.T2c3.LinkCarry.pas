@@ -126,7 +126,8 @@ begin
   FR.Run('index', ['index', FFix, '--db', Db], FWork);
   FR.Run('text', ['convert-apply', '--unit', 'UForm.pas', '--rules', Rules, '--db', Db], FFix);
   FR.Run('json', ['convert-apply', '--unit', 'UForm.pas', '--rules', Rules, '--db', Db, '--format', 'json'], FFix);
-  FNotes:= TRegEx.Match(FR.Out('text'), '(?m)^ReemitNotes:([\s\S]*?)(\r?\n\r?\n|\z)').Groups[1].Value;
+  var NotesM: TMatch:= TRegEx.Match(FR.Out('text'), '(?m)^ReemitNotes:([\s\S]*?)(\r?\n\r?\n|\z)');
+  FNotes:= if NotesM.Success then NotesM.Groups[1].Value else '';  // no ReemitNotes block: the notes checks fail on ''
   var Block: string:= TPath.Combine(FWork, 'block.dfm');
   TCA.PutAs(FWork, SET_NAME, 'v_blockPath', 'block.dfm');
   FReemit.Run('rr', ['convert-reemit', '--from', 'OldUnit.TOldBtn', '--to', 'NewUnit.TNewBtn', '--rules', Rules, '--from-block', Block, '--db', Db], FWork);

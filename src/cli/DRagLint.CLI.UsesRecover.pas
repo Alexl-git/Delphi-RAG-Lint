@@ -315,7 +315,7 @@ const
     before and after --apply. }
   SQL_UNRESOLVED_USES = 'select u.unit_name, f.path from unit_uses u join files f on f.id = u.file_id ' +
     'left join files t on t.id = u.target_file_id ' +
-    'where (u.target_file_id is null or t.language = ''hpp'') and f.language <> ''hpp''';
+    'where (u.target_file_id is null or t.language = ''hpp'') and f.language <> ''hpp'' order by f.path collate nocase, u.start_line, u.start_col';
   CDprojAliasPattern = '<DCC_UnitAlias[^>]*>([^<]*)</DCC_UnitAlias>';
 
 { The lower-cased base name of every .pas/.dpr/.dpk row of pQuery's connection, into pSet. }

@@ -1,6 +1,6 @@
 unit uFb2Fields;
 
-{ Fixture of tests\autotest\run_v156_FB2.ps1 (1.56 lane FB-2): check-init reads
+{ Fixture of retired runner run_v156_FB2 (1.56 lane FB-2): check-init reads
   symbol_facts.must_writes for an instance field. TFbBig has more methods than the runner's
   --max-routines budget: FList is proven from the stored fact of Init, FCount is not (its writer
   is conditional), so its answer must stay MAY-BE-UNSET with ctor-misses-field. }

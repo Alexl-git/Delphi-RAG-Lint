@@ -1198,7 +1198,7 @@ end;
 /// default code page), lexed by the same LexDirectives, and Line / Col are
 /// computed by the same rules (Line + 1; bytes since the last LF of the
 /// UTF-8 re-encoding). The lint table path rebuilds its scan from these rows
-/// and must give the scan's answer byte for byte (run_pp_directives.ps1).</remarks>
+/// and must give the scan's answer byte for byte (DLTester DLT.T4e5.PpDirectives).</remarks>
 function BuildPpDirectiveRows(const ASource: TBytes; const ARegions: TArray<TPPRegion>): TArray<TPpDirectiveRow>;
 var
   Enc   : TEncoding;
@@ -1578,7 +1578,7 @@ begin
   { v0.45: default filter preserves prior behaviour -- only MS*.SQL indexed. }
   FWalkFilter:= TWalkFilter.Create;
   FTestFailFileName:= GetEnvironmentVariable('DRAGLINT_INDEX_TEST_FAIL_FILE');
-  { 1.56 EXT-S: the store self-check of tests\autotest\run_v156_EXTS_schema.ps1 (never set in production) }
+  { 1.56 EXT-S: the store self-check of DLTester DLT.T4ds7.ExtsSchema (never set in production) }
   FStoreSelfCheck:= GetEnvironmentVariable(SELF_CHECK_ENV) = '1';
   if FStoreSelfCheck then
   begin
@@ -2118,7 +2118,7 @@ var
   Eta    : Double;
 begin
   { The stdout line is UNCHANGED and must stay so -- several suites regex it
-    (run_index_fingerprint_commit.ps1 among them), and breaking them to add a
+    (DLTester DLT.T2f1.IndexFingerprintCommit among them), and breaking them to add a
     counter would be a poor trade. The counter goes to stderr instead, where it
     reaches a human watching the run without entering any suite's captured
     stdout. }
@@ -3297,6 +3297,9 @@ begin
     var IncPaired: TList<Integer>:= TList<Integer>.Create; { 1.69 INC-QNAME: body halves paired }
     DfFieldsByParent:= nil; { taint T1: built lazily by the facts loop, freed below }
     DfCallees:= nil;
+    var Pending: TSymbolFactsPending;
+    var FactsScope: TSymbolFactsScope:= nil;
+    var UiTypes: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
     try
       try
         { 1.68 EXT168-STORE: these three write in the file's transaction, so they sit under the
@@ -3512,6 +3515,7 @@ begin
         { SourceLines was split once, right after SourceText was decoded. }
         Inc(GProfLiterals, ProfNow - TProf);
         TProf:= ProfNow;
+        FactsScope:= TSymbolFactsScope.Create(ParseRes.Symbols, IdxToId);
         for I:= 0 to High(ParseRes.Symbols) do
         begin
           RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE: one big file's facts run ~40 s; stop-now lands per routine }
@@ -3537,7 +3541,8 @@ begin
           Sym.FileId:= Token.FileId;
           Sym.ParentId:= if (Sym.ParentId >= 0) and IdxToId.TryGetValue(Integer(Sym.ParentId), ResolvedParent) then ResolvedParent else -1;
           FactsBody:= SliceBodyLines(SourceLines, Sym.ImplStartLine, Sym.ImplEndLine);
-          Facts:= TSymbolFactsAnalyzer.Analyze(Sym, AFilePath, FactsBody, FStore, FactsAst, ParseRes.Symbols); { EXT-DFMEV: class context for DfmEvent }
+          Facts:= TSymbolFactsAnalyzer.Analyze(Sym, AFilePath, FactsBody, FactsScope, Pending, FactsAst, ParseRes.Symbols); { EXT-DFMEV: class context for DfmEvent }
+          CompleteSymbolFacts(FStore, Token.FileId, Pending, UiTypes, Facts);
           Facts.SymbolId:= NewSymId;
           RaiseIfBatchStandDownTaken; { after the analysis of one routine, which can run seconds on a huge one }
           var TPut: Int64:= ProfNow;
@@ -3741,6 +3746,8 @@ begin
       ResetSymbolFactsFileCaches; { the facts analyses' per-file memos end with the file too }
       IdxToId.Free;
       IncPaired.Free;
+      UiTypes.Free;
+      FactsScope.Free;
       // v(ADP3 T4e): flush the progress stream once per file, so an abnormal
       // termination cannot swallow COMPLETED lines from the tail of this log.
       //
@@ -3783,7 +3790,7 @@ begin
       // sites (DRagLint.CLI.pas, DRagLint.MCP.Server.pas): a stdout that
       // cannot be written is not a condition this loop can meaningfully
       // continue through.
-      // Guarded by tests\autotest\run_index_progress_flush.ps1.
+      // Guarded by DLTester DLT.T4cs2.IndexProgressFlush.
       Flush(Output);
     end; // try
   finally

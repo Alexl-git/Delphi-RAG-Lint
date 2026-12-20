@@ -13,7 +13,7 @@
   window was enough for the IDE to notice "changed on disk" and offer a reload --
   and accepting DISCARDED the live edits.
 
-  WHY THE EXISTING GUARD DID NOT CATCH IT. tests\autotest\run_ghost_ownership.ps1
+  WHY THE EXISTING GUARD DID NOT CATCH IT. DLTester DLT.T4fs7.GhostOwnership
   asserts the RESTORE: that the bytes are back afterwards. That is true of the
   broken behaviour too. It is structurally incapable of seeing the WINDOW during
   which the file on disk is wrong, which is the entire defect.

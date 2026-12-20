@@ -126,6 +126,9 @@ type
     /// <param name="pRec">The recorder (not owned).</param>
     /// <param name="pLib">The --library-db value (the scratch copy).</param>
     constructor Create(pFx: TC4Fx; pRec: TC4Rec; const pLib: string);
+    /// <summary>The scratch fixture the machinery works in (for a script that runs the engine itself, e.g. w6_more na / rsv).</summary>
+    /// <returns>The fixture (not owned).</returns>
+    property Fx: TC4Fx read FFx;
     /// <summary>Get-Plan: copies tests\fixtures\cyclefix\pFixture, applies pEdit to the copy, indexes it, plans with the library copy.</summary>
     /// <param name="pFixture">Fixture folder name.</param>
     /// <param name="pDproj">Project file name.</param>

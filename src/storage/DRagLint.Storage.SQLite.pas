@@ -295,13 +295,14 @@ type
       FHasFileFramework      : Integer      ; { 1.69 EXT169-STORE2 FWREC-2: -1 unprobed, 0 absent, 1 present -- see HasFileFramework }
       FHasDfmPasSymbol       : Integer      ;
       FHasClassRefQName      : Integer      ; { 1.69 CLASSREF-LIB: -1 unprobed, 0 absent, 1 present -- see HasClassRefQName } { 1.69 EXT169-STORE DFMOBJ-FIELD: -1 unprobed, 0 absent, 1 present -- see HasDfmPasSymbol }
-      FQExtFacts             : array[0..22] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@a071 -- REVIEWED 2026-12-11 EXT169-STORE: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 1.69 resize (alias statements)
+      FQExtFacts             : array[0..46] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@4b20 -- REVIEWED 2026-12-20 FACTSPEED: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 1.71 resize (plain inserts and probes)
       FQPutMustWrites        : TFDQuery     ; { 1.56 EXT-S (B5): symbol_facts.must_writes UPDATE, prepared on first use }
     FQInsSymbolFacts       : TFDQuery     ; { 1.63 F4: FQPutSymbolFacts' INSERT OR IGNORE twin, prepared on first use }
       FQInsSymbolDoc         : TFDQuery     ; { 1.65 X13: FQUpsertSymbolDoc's INSERT OR IGNORE twin, prepared on first use }
       FRawStmts              : TObject      ; { 1.70 LIBSPEED: TRawStmtCache -- the hot point readers' statements, stepped without a TDataSet (RawSymbolRows) }
       FPassMemoDepth         : Integer      ; { 1.65 X13: > 0 while ResolveCallTargets runs -- see BeginPassReadMemo }
       FPassSymRows           : TDictionary<Int64, TSymbol>; { 1.65 X13: GetSymbolById rows read a FILE at a time during the pass }
+      FPassSymSingles        : TDictionary<Int64, Integer>; { 1.71 LOOKUPSPEED: file id -> rows of it read singly since the memo last started }
       FPassHelpers           : TDictionary<Int64, TArray<THelperEdge>>; { 1.65 X13: FindHelpersOfTypeSymbol answers during the pass }
       FQSymFileBlock         : TFDQuery     ; { 1.65 X13: every symbols row of the file that holds :id, prepared on first use }
       FQFileFacts            : array[0..13] of TFDQuery; { 149 EX2: 3 deletes + 3 inserts (150 PP: + pp_directives delete / insert; 151 ST: + dfm_properties, comment_facts; 1.52 BK-EXTRA: + attributes), prepared on first use (FF_* in PutFileFacts) }  // dl:ok referenced-never-set@592a -- FP: the array ELEMENTS are assigned in PutFileFacts.Prepared (FQFileFacts[AIdx]:= Result)
@@ -7327,6 +7328,12 @@ uses
   ;
 
 const
+  { 1.71 IDORDER: the order key of a row that may sit in ANOTHER file. Row ids follow the order the files were stored
+    in, so a sort by file_id gave two builds of one source two answers; the path does not. For a statement that reads
+    file_id from one table only (files has no such column, so the name binds outside the subquery). }
+  SQL_BY_FILE_PATH       = '(SELECT fo.path FROM files fo WHERE fo.id = file_id) COLLATE NOCASE';
+  { the same for the row of the table aliased s }
+  SQL_BY_S_PATH          = '(SELECT fo.path FROM files fo WHERE fo.id = s.file_id) COLLATE NOCASE';
   { the statements the TFDQuery readers and their raw twins (RawSymbolRows) share }
   SQL_FIND_BY_NAME       = 'SELECT * FROM symbols WHERE name = :name ';
   SQL_FIND_BY_NAME_CI    = 'SELECT * FROM symbols WHERE name = :name COLLATE NOCASE ';
@@ -7336,7 +7343,7 @@ const
     '            AND end_line <= start_line THEN 1 ELSE 0 END), ' +
     'qualified_name, ' +
     '(CASE WHEN impl_start_line IS NOT NULL AND impl_start_line > 0 THEN 0 ELSE 1 END), ' +
-    'file_id, start_line, id';
+    SQL_BY_FILE_PATH + ', start_line, start_col, id';
   SQL_ALL_CHILDREN       = 'SELECT * FROM symbols WHERE parent_id = :pid ORDER BY start_line, start_col, id';
   SQL_SYMBOL_BY_ID       = 'SELECT * FROM symbols WHERE id = :id LIMIT 1';
   SQL_FIND_BY_QNAME      = 'SELECT * FROM symbols WHERE qualified_name = :qname ';
@@ -7346,7 +7353,7 @@ const
     '            AND COALESCE(TRIM(heritage), '''') = '''' ' +
     '            AND end_line <= start_line THEN 1 ELSE 0 END), ' +
     '(CASE WHEN impl_start_line IS NOT NULL AND impl_start_line > 0 THEN 0 ELSE 1 END), ' +
-    'file_id, start_line, id';
+    SQL_BY_FILE_PATH + ', start_line, start_col, id';
   SQL_SYMBOLS_OF_FILE    = 'SELECT * FROM symbols WHERE file_id = :fid ORDER BY start_line, start_col';
   SQL_SYMBOLS_BESIDE     = 'SELECT * FROM symbols WHERE file_id = (SELECT file_id FROM symbols WHERE id = :id)';
   SQL_REFS_OF_FILE       = 'SELECT * FROM refs WHERE file_id = :fid ORDER BY start_line, start_col';
@@ -7586,7 +7593,7 @@ const
   SQL_FIELD_WRITERS_HEAD = 'SELECT ' + DATA_FLOWS_COLS + ' FROM data_flows WHERE (dst_kind = ''' + DF_DST_FIELD +
                            ''' OR (dst_kind = ''' + DF_DST_WRITE + ''' AND dst_receiver = ''''))' +
                            ' AND dst_name = :n COLLATE NOCASE AND owner_id IN (';
-  SQL_FIELD_WRITERS_TAIL = ') ORDER BY file_id, dst_line, dst_col';
+  SQL_FIELD_WRITERS_TAIL = ') ORDER BY ' + SQL_BY_FILE_PATH + ', dst_line, dst_col';
   SQL_PUT_DATA_FLOWS = 'INSERT INTO data_flows(' + DATA_FLOWS_COLS + ') VALUES (:fid, :sid, :own, :dk, ' +
                        ':dl, :dc, :di, :dn, :dr, :sk, :si, :sl, :sc, :sn, :vl, :cd)';
   SQL_PUT_DATA_FLOWS_VAL = 'INSERT INTO data_flows(' + DATA_FLOWS_COLS + DATA_FLOWS_VAL_COL + ') VALUES (:fid, :sid, :own, :dk, ' +
@@ -7604,6 +7611,20 @@ begin
   Result:= FHasDataFlows = 1;
 end;
 
+{ 1.71 FACTSPEED: the store's share of the indexer's 'facts' phase, which no FACTS PROFILE row named.
+  Ticks of every store of the process; printed at exit, on stderr, under DRAGLINT_PROFILE. }
+var
+  GPutDataFlowsTicks: Int64;
+  GPutExtFactsTicks : Int64;
+
+procedure StoreProfileToStdErr;
+begin
+  if (GPutExtFactsTicks = 0) or (GetEnvironmentVariable('DRAGLINT_PROFILE') = '') then Exit;
+  Writeln(ErrOutput, 'STORE PROFILE (inside facts)');
+  Writeln(ErrOutput, Format('  %-16s %8.2f s', ['put data-flows', GPutDataFlowsTicks / TStopwatch.Frequency]));
+  Writeln(ErrOutput, Format('  %-16s %8.2f s', ['put ext-facts', GPutExtFactsTicks / TStopwatch.Frequency]));
+end;
+
 { 1.68 STORE2: one array-DML execution per DF_PUT_CHUNK rows instead of one ExecSQL per row (the
   rows, their order and so their ids are unchanged -- golden_store_diff proves it). The params are
   fetched once per call, not by name per row. }
@@ -7619,6 +7640,7 @@ var
   Val : Boolean;
 begin
   if (Length(ARows) = 0) or not HasDataFlows then Exit;
+  var Mark: Int64:= TStopwatch.GetTimeStamp;
   Val:= HasDataFlowValClass;
   if FQPutDataFlows = nil then
   begin
@@ -7691,6 +7713,7 @@ begin
     FQPutDataFlows.Execute(N);
     Inc(Done, N);
   end;
+  AtomicIncrement(GPutDataFlowsTicks, TStopwatch.GetTimeStamp - Mark);
 end;
 
 { ---- 1.56 store seam (lane EXT-S, S1) ------------------------------------------
@@ -7729,6 +7752,14 @@ const
   EXT_INS_AEV   = 20;
   EXT_TRIM_ASM  = 21;
   EXT_INS_ASM   = 22;
+  { 1.71 FACTSPEED: for a file that has no row in any of these tables yet (EXT_PROBE, asked once per
+    file): EXT_PLAIN + EXT_INS_x = the same INSERT without its ON CONFLICT clause, and no read-before-write
+    or trim statement at all. An upsert whose DO UPDATE sets a foreign-key column
+    (symbol_id, file_id) runs each row in its own statement savepoint, and with temp_store = MEMORY
+    SQLite walks the file savepoint's whole in-memory sub-journal when it releases one: 0.3 ms per row
+    at 8000 journalled pages against 1.2 us for the plain INSERT (two thirds of the facts phase). }
+  EXT_PLAIN     = 23;
+  EXT_PROBE     = 46;
   EXT_ASL_COLS  = 'file_id, ordinal, symbol_id, set_no, slot_kind, slot_name, slot_index, slot_sym, ref_kind, ' +
     'type_text, line, col';
   EXT_ASL_PARAMS = ':fid, :ord, :sid, :sn, :sk, :snm, :six, :ssy, :rfk, :tyt, :ln, :col';
@@ -7783,6 +7814,11 @@ end;
 { The SQL of FQExtFacts[AIdx] (EXT_SEL_SYX .. EXT_INS_CAC). }
 function ExtFactsSql(AIdx: Integer): string;
 begin
+  if (AIdx >= EXT_PLAIN) and (AIdx < EXT_PROBE) then
+  begin
+    Result:= ExtFactsSql(AIdx - EXT_PLAIN);
+    Exit(Copy(Result, 1, Pos(' ON CONFLICT', Result) - 1));
+  end;
   case AIdx of
     EXT_SEL_SYX  : Result:= 'SELECT symbol_id FROM symbol_extras WHERE file_id = :fid';
     EXT_DEL_SYX  : Result:= 'DELETE FROM symbol_extras WHERE symbol_id = :sid';
@@ -7941,7 +7977,8 @@ const
     'AND NOT (COALESCE(s.heritage, '''') = '''' AND NOT EXISTS (SELECT 1 FROM symbols k WHERE k.parent_id = s.id) ' +
     'AND EXISTS (SELECT 1 FROM symbols w WHERE w.file_id = s.file_id AND w.kind = ''class'' AND w.start_line > s.start_line ' +
     'AND w.qualified_name = s.qualified_name COLLATE NOCASE)) ' +
-    'ORDER BY (LOWER(sf.path) = LOWER(SUBSTR(df.path, 1, LENGTH(df.path) - 4) || ''.pas'')) DESC, s.id LIMIT 1) ' +
+    'ORDER BY (LOWER(sf.path) = LOWER(SUBSTR(df.path, 1, LENGTH(df.path) - 4) || ''.pas'')) DESC, sf.path COLLATE NOCASE, ' +
+    's.start_line, s.id LIMIT 1) ' +
     'WHERE depth = 0';
   { a child: the field of its name on the root class, else on the nearest resolved ancestor }
   SQL_CHILD = 'UPDATE dfm_objects SET pas_symbol_id = (SELECT f.id FROM dfm_objects r JOIN symbols f ' +
@@ -8123,6 +8160,7 @@ const
 { A statement PutExtFacts runs once per row, through TExtBatch. }
 function IsExtUpsert(AIdx: Integer): Boolean;
 begin
+  if (AIdx >= EXT_PLAIN) and (AIdx < EXT_PROBE) then Exit(True);
   Result:= AIdx in [EXT_INS_SYX, EXT_INS_DFA, EXT_INS_LOOP, EXT_INS_CLA, EXT_INS_SE, EXT_INS_MSW, EXT_INS_CAC,
     EXT_INS_ASL, EXT_INS_AEV, EXT_INS_ASM];
 end;
@@ -8202,7 +8240,8 @@ end;
 procedure TSQLiteSymbolStore.PutExtFacts(const AToken: TFileTxToken; const AFacts: TExtFileFacts;
   const ASymbolIds: TDictionary<Integer, Int64>);
 var
-  Batch: TExtBatch;
+  Batch  : TExtBatch;
+  NoFacts: Boolean  ; { FileHasNoFacts, asked once }
 
   function Prepared(AIdx: Integer): TFDQuery;
   var
@@ -8232,12 +8271,84 @@ var
     Result:= FQExtFacts[AIdx];
   end;
 
+  { True when the file has no row in any table PutExtFacts writes: nothing to conflict with, to update or
+    to trim. The probe names only tables this index has. }
+  function FileHasNoFacts: Boolean;
+  var
+    PQ : TFDQuery;
+    Sql: string;
+  begin
+    if FQExtFacts[EXT_PROBE] = nil then
+    begin
+      var Tables: TArray<string>:= ['symbol_extras', 'ds_field_accesses', 'loop_facts', 'call_literal_args'];
+      if HasV163Tables      then Tables:= Tables + ['string_exprs', 'member_string_writes', 'call_arg_counts'];
+      if HasV169AliasTables then Tables:= Tables + ['alias_slots', 'alias_events', 'alias_summaries'];
+      Sql:= '';
+      for var T: string in Tables do
+        Sql:= Sql + (if Sql = '' then 'SELECT ' else ' OR ') + 'EXISTS (SELECT 1 FROM ' + T + ' WHERE file_id = :fid)';
+      PQ:= TFDQuery.Create(nil);
+      FQExtFacts[EXT_PROBE]:= PQ; { owned from here: freed with the other statements }
+      PQ.Connection:= FConn;
+      PQ.SQL.Text  := Sql;
+      PQ.ParamByName('fid').DataType:= ftLargeint;
+      PQ.Prepare;
+    end;
+    PQ:= FQExtFacts[EXT_PROBE];
+    PQ.ParamByName('fid').AsLargeInt:= AToken.FileId;
+    PQ.Open;
+    try
+      Result:= PQ.Fields[0].AsLargeInt = 0;
+    finally
+      PQ.Close;
+    end;
+  end;
+
+  { The insert of one ordinal-keyed table: ordinals are 0 .. n-1, so a file without rows cannot conflict. }
+  function InsertFor(AInsIdx: Integer): TFDQuery;
+  begin
+    Result:= Prepared(if NoFacts then EXT_PLAIN + AInsIdx else AInsIdx);
+  end;
+
+  { True when two symbol_extras rows of the file name one stored symbol (the later must win: upsert). }
+  function ExtrasRepeatASymbol: Boolean;
+  var
+    Seen: TDictionary<Int64, Boolean>;
+    Id  : Int64;
+  begin
+    Result:= False;
+    if ASymbolIds = nil then Exit;
+    Seen:= TDictionary<Int64, Boolean>.Create;
+    try
+      for var X in AFacts.SymbolExtras do
+        if ASymbolIds.TryGetValue(X.SymbolIdx, Id) and not Seen.TryAdd(Id, True) then Exit(True);
+    finally
+      Seen.Free;
+    end;
+  end;
+
+  { True when two string_exprs rows of the file share (Ordinal, PartIndex) (the later must win: upsert). }
+  function StringPartsRepeat: Boolean;
+  const
+    ORDINAL_SHIFT = 32; { key: (Ordinal shl ORDINAL_SHIFT) or PartIndex }
+  var
+    Seen: TDictionary<Int64, Boolean>;
+  begin
+    Result:= False;
+    Seen:= TDictionary<Int64, Boolean>.Create;
+    try
+      for var S: TStringExprPartRow in AFacts.StringExprs do
+        if not Seen.TryAdd((Int64(S.Ordinal) shl ORDINAL_SHIFT) or Int64(Cardinal(S.PartIndex)), True) then Exit(True);
+    finally
+      Seen.Free;
+    end;
+  end;
 
   { Delete the file's rows of one ordinal-keyed table past the new row count. }
   procedure TrimTail(AIdx, ACount: Integer);
   var
     TQ: TFDQuery;
   begin
+    if NoFacts then Exit;
     TQ:= Prepared(AIdx);
     TQ.ParamByName('fid').AsLargeInt:= AToken.FileId;
     TQ.ParamByName('n'  ).AsLargeInt:= ACount;
@@ -8260,19 +8371,22 @@ var
     try
       NewSe:= TDictionary<Integer, Integer>.Create;
       try
-        VQ:= Prepared(EXT_SEL_SE);
-        VQ.ParamByName('fid').AsLargeInt:= AToken.FileId;
-        VQ.Open;
-        try
-          while not VQ.Eof do
-          begin
-            OldSe.AddOrSetValue(VQ.Fields[0].AsInteger, VQ.Fields[1].AsInteger);
-            VQ.Next;
+        if not NoFacts then
+        begin
+          VQ:= Prepared(EXT_SEL_SE);
+          VQ.ParamByName('fid').AsLargeInt:= AToken.FileId;
+          VQ.Open;
+          try
+            while not VQ.Eof do
+            begin
+              OldSe.AddOrSetValue(VQ.Fields[0].AsInteger, VQ.Fields[1].AsInteger);
+              VQ.Next;
+            end;
+          finally
+            VQ.Close;
           end;
-        finally
-          VQ.Close;
         end;
-        Batch.Start(Prepared(EXT_INS_SE));
+        Batch.Start(Prepared(if NoFacts and not StringPartsRepeat then EXT_PLAIN + EXT_INS_SE else EXT_INS_SE));
         for var S: TStringExprPartRow in AFacts.StringExprs do
         begin
           Batch.Int('fid', AToken.FileId);
@@ -8319,7 +8433,7 @@ var
   begin
     if Length(AFacts.MemberStringWrites) > 0 then
     begin
-      Batch.Start(Prepared(EXT_INS_MSW));
+      Batch.Start(InsertFor(EXT_INS_MSW));
       for J:= 0 to High(AFacts.MemberStringWrites) do
       begin
         var W: TMemberStringWriteRow:= AFacts.MemberStringWrites[J];
@@ -8354,17 +8468,20 @@ var
   begin
     OldCac:= TDictionary<Int64, Boolean>.Create;
     try
-      VQ:= Prepared(EXT_SEL_CAC);
-      VQ.ParamByName('fid').AsLargeInt:= AToken.FileId;
-      VQ.Open;
-      try
-        while not VQ.Eof do
-        begin
-          OldCac.AddOrSetValue((VQ.Fields[0].AsLargeInt shl POS_SHIFT) or VQ.Fields[1].AsLargeInt, True);
-          VQ.Next;
+      if not NoFacts then
+      begin
+        VQ:= Prepared(EXT_SEL_CAC);
+        VQ.ParamByName('fid').AsLargeInt:= AToken.FileId;
+        VQ.Open;
+        try
+          while not VQ.Eof do
+          begin
+            OldCac.AddOrSetValue((VQ.Fields[0].AsLargeInt shl POS_SHIFT) or VQ.Fields[1].AsLargeInt, True);
+            VQ.Next;
+          end;
+        finally
+          VQ.Close;
         end;
-      finally
-        VQ.Close;
       end;
       Batch.Start(Prepared(EXT_INS_CAC));
       for var A: TCallArgCountRow in AFacts.CallArgCounts do
@@ -8400,7 +8517,7 @@ var
     N: Integer;
   begin
     N:= 0;
-    Batch.Start(Prepared(EXT_INS_ASL));
+    Batch.Start(InsertFor(EXT_INS_ASL));
     for var S: TAliasSlotRow in AFacts.AliasSlots do
     begin
       if S.SymbolId <= 0 then Continue;
@@ -8429,7 +8546,7 @@ var
     N: Integer;
   begin
     N:= 0;
-    Batch.Start(Prepared(EXT_INS_AEV));
+    Batch.Start(InsertFor(EXT_INS_AEV));
     for var E: TAliasEventRow in AFacts.AliasEvents do
     begin
       if E.SymbolId <= 0 then Continue;
@@ -8458,7 +8575,7 @@ var
     N: Integer;
   begin
     N:= 0;
-    Batch.Start(Prepared(EXT_INS_ASM));
+    Batch.Start(InsertFor(EXT_INS_ASM));
     for var M: TAliasSummaryRow in AFacts.AliasSummaries do
     begin
       if (M.SymbolId <= 0) or (M.Depth <> 0) then Continue;
@@ -8486,22 +8603,28 @@ var
   OldSyx: TDictionary<Int64, Boolean>;
 begin
   if not HasV156Facts then Exit;
-  Batch:= Default(TExtBatch);
+  var Mark: Int64:= TStopwatch.GetTimeStamp;
+  Batch  := Default(TExtBatch);
+  NoFacts:= FileHasNoFacts;
   OldSyx:= TDictionary<Int64, Boolean>.Create;
   try
-    Q:= Prepared(EXT_SEL_SYX);
-    Q.ParamByName('fid').AsLargeInt:= AToken.FileId;
-    Q.Open;
-    try
-      while not Q.Eof do
-      begin
-        OldSyx.AddOrSetValue(Q.Fields[0].AsLargeInt, True);
-        Q.Next;
+    if not NoFacts then
+    begin
+      Q:= Prepared(EXT_SEL_SYX);
+      Q.ParamByName('fid').AsLargeInt:= AToken.FileId;
+      Q.Open;
+      try
+        while not Q.Eof do
+        begin
+          OldSyx.AddOrSetValue(Q.Fields[0].AsLargeInt, True);
+          Q.Next;
+        end;
+      finally
+        Q.Close;
       end;
-    finally
-      Q.Close;
     end;
-    Batch.Start(Prepared(EXT_INS_SYX));
+    { keyed on the symbol id, which belongs to one file: no old row of this file = nothing to conflict with }
+    Batch.Start(Prepared(if NoFacts and not ExtrasRepeatASymbol then EXT_PLAIN + EXT_INS_SYX else EXT_INS_SYX));
     for var X in AFacts.SymbolExtras do
     begin
       if (ASymbolIds = nil) or not ASymbolIds.TryGetValue(X.SymbolIdx, Sid) then Continue;
@@ -8530,7 +8653,7 @@ begin
   end;
   if Length(AFacts.DsFieldAccesses) > 0 then
   begin
-    Batch.Start(Prepared(EXT_INS_DFA));
+    Batch.Start(InsertFor(EXT_INS_DFA));
     for I:= 0 to High(AFacts.DsFieldAccesses) do
     begin
       var A: TDsFieldAccessRow:= AFacts.DsFieldAccesses[I];
@@ -8564,7 +8687,7 @@ begin
   TrimTail(EXT_TRIM_DFA, Length(AFacts.DsFieldAccesses));
   if Length(AFacts.LoopFacts) > 0 then
   begin
-    Batch.Start(Prepared(EXT_INS_LOOP));
+    Batch.Start(InsertFor(EXT_INS_LOOP));
     for I:= 0 to High(AFacts.LoopFacts) do
     begin
       var L: TLoopFactRow:= AFacts.LoopFacts[I];
@@ -8588,7 +8711,7 @@ begin
   TrimTail(EXT_TRIM_LOOP, Length(AFacts.LoopFacts));
   if Length(AFacts.CallLiteralArgs) > 0 then
   begin
-    Batch.Start(Prepared(EXT_INS_CLA));
+    Batch.Start(InsertFor(EXT_INS_CLA));
     for I:= 0 to High(AFacts.CallLiteralArgs) do
     begin
       var C: TCallLiteralArgRow:= AFacts.CallLiteralArgs[I];
@@ -8624,6 +8747,7 @@ begin
   end;
   Inc(FEmitExtWritten, Batch.Written);
   Inc(FEmitExtSame, Batch.Same);
+  AtomicIncrement(GPutExtFactsTicks, TStopwatch.GetTimeStamp - Mark);
 end;
 
 { The WHERE clause of a by-routine reader: one col = :param term per GIVEN (> 0) filter, so SQLite
@@ -8873,7 +8997,7 @@ begin
   try
     Q.Connection:= FConn;
     Q.SQL.Text  := 'SELECT ' + CALL_LITERAL_ARGS_COLS + ' FROM call_literal_args WHERE callee_name = :n COLLATE NOCASE ' +
-                   'AND (:v = '''' OR value = :v COLLATE NOCASE) ORDER BY file_id, ordinal';
+                   'AND (:v = '''' OR value = :v COLLATE NOCASE) ORDER BY ' + SQL_BY_FILE_PATH + ', ordinal';
     Q.ParamByName('n').AsWideString:= ACalleeName;
     Q.ParamByName('v').AsWideString:= AValue;
     Q.Open;
@@ -8940,7 +9064,7 @@ begin
   if not HasIndirectEdges then Exit;
   L:= TList<TIndirectEdgeRow>.Create;
   Q:= NewExtQuery(SQL_INDIRECT_EDGES_SELECT + ByRoutineWhere(ACallerId, ATargetId, 'caller_symbol_id', 'target_symbol_id', Params) +
-    ' ORDER BY id', Params);
+    ' ORDER BY (SELECT fo.path FROM files fo WHERE fo.id = bind_file_id) COLLATE NOCASE, bind_line, bind_col, id', Params);
   try
     Q.Open;
     while not Q.Eof do
@@ -9958,7 +10082,8 @@ begin
     Q.Connection:= FConn;
     { Driven from inc_variants: only an include parsed in two or more contexts has tagged rows. }
     Q.SQL.Text:= 'SELECT t.id, v.file_id, v.host_file_id FROM inc_variants v JOIN ' + ATable +
-                 ' t ON t.file_id = v.file_id AND t.inc_variant = v.variant ORDER BY t.id, v.host_file_id';
+                 ' t ON t.file_id = v.file_id AND t.inc_variant = v.variant ORDER BY t.id, ' +
+                 '(SELECT h.path FROM files h WHERE h.id = v.host_file_id) COLLATE NOCASE, v.host_file_id';
     Q.Open;
     while not Q.Eof do
     begin
@@ -10203,7 +10328,8 @@ begin
                    '  (SELECT u.id FROM symbols u WHERE u.file_id = fi.file_id AND u.parent_id IS NULL ' +
                    '     AND u.kind IN (''unit'', ''program'', ''package'') ORDER BY u.id LIMIT 1) AS unit_id ' +
                    'FROM file_includes fi LEFT JOIN files f ON LOWER(f.path) = LOWER(fi.inc_path) ' +
-                   'ORDER BY fi.file_id, fi.ordinal';
+                   { 1.71 IDORDER: hosts by path -- the first host of an include is the one its declarations belong to }
+                   'ORDER BY (SELECT h.path FROM files h WHERE h.id = fi.file_id) COLLATE NOCASE, fi.file_id, fi.ordinal';
     Q.Open;
     ColHost   := Q.FieldByName('file_id');
     ColDepth  := Q.FieldByName('depth');
@@ -10591,7 +10717,7 @@ begin
   try
     Q.Connection:= FConn;
     Q.SQL.Text:= 'SELECT ' + DataFlowSelectCols + ' FROM data_flows WHERE dst_kind = ''' + DF_DST_GLOBAL + ''' AND ' +
-      'dst_name = :n COLLATE NOCASE AND (:f <= 0 OR file_id = :f) ORDER BY file_id, dst_line, dst_col';
+      'dst_name = :n COLLATE NOCASE AND (:f <= 0 OR file_id = :f) ORDER BY ' + SQL_BY_FILE_PATH + ', dst_line, dst_col';
     Q.ParamByName('n').AsWideString:= AName;
     Q.ParamByName('f').AsLargeInt  := AFileId;
     Result:= ReadDataFlowRows(Q);
@@ -11012,6 +11138,7 @@ begin
   FQInsSymbolDoc.Free;
   FQSymFileBlock.Free;
   FPassSymRows.Free;
+  FPassSymSingles.Free;
   FPassHelpers.Free;
   FQGetSymbolFacts.Free;
   FQFindByDocTag.Free;
@@ -11150,7 +11277,7 @@ begin
       -wal stayed outside the main file, so a copy of X.sqlite alone lost
       them. Ruling R21 restored this read-write handle, whose last close
       checkpoints and cleans up; pinned by run_readonly_verbs.ps1 and
-      run_control_channel_guard.ps1 (S5, F1-4). See ConnectReadOnly.
+      DLTester DLT.T4fs6.ControlChannelGuard (S5, F1-4). See ConnectReadOnly.
 
       THE JOURNAL MODE IS THE ONE THE FILE ALREADY HAS -- read from its header
       (HeaderSaysWal), NOT a fixed 'WAL'. Until 2026-09-15 this path asked for
@@ -11159,7 +11286,7 @@ begin
       query_only is only executed AFTER that, so a rollback-journal database
       opened by a read verb or by the LSP server had its header rewritten
       (byte 18: 1 -> 2) by a connection that then wrote nothing else. Pinned by
-      run_lsp_reader_guard.ps1 (C2) and, for the membership probe that found
+      DLTester DLT.T4fs4.LspReaderGuard (C2) and, for the membership probe that found
       it, run_project_db_resolve.ps1 (6d).
 
       THE BUSY TIMEOUT IS ARMED BEFORE THE CONNECT (2026-09-23). A
@@ -12624,10 +12751,10 @@ begin
   //      implemented one. It discriminates for 398 of the 71258 duplicates
   //      (0.56%) and for ZERO of the 23664 type ones, because a
   //      class/interface/record row never carries an impl span.
-  //   3. then file_id, start_line, id. `id` is unique, so no two rows can tie and
+  //   3. then path, start_line, start_col, id. `id` is unique, so no two rows can tie and
   //      the order is TOTAL -- one database always answers the same first row.
-  //      What that does NOT buy, said plainly: file_id and id are reassigned by a
-  //      rebuild, so two rows separated only by those can swap between rebuilds.
+  //      Since 1.71 the file term is the PATH: file_id is reassigned by a rebuild, so
+  //      two rows separated only by it swapped between rebuilds.
   //
   // This does NOT make duplicate rows correct, and it does not pick the RIGHT
   // duplicate when two files each hold a full definition: it only orders them
@@ -12718,11 +12845,13 @@ begin
     '   OR (:tag = ''example''   AND COALESCE(d.example_text   , '''') <> '''') ' +
     '   OR (:tag = ''param''     AND COALESCE(d.params_json    , '''') NOT IN ('''', ''[]'')) ' +
     '   OR (:tag = ''exception'' AND COALESCE(d.exceptions_json, '''') NOT IN ('''', ''[]'')) ' +
-    '   OR (:tag = ''seealso''   AND COALESCE(d.seealso_json   , '''') NOT IN ('''', ''[]''))');
+    '   OR (:tag = ''seealso''   AND COALESCE(d.seealso_json   , '''') NOT IN ('''', ''[]'')) ' +
+    'ORDER BY ' + SQL_BY_S_PATH + ', s.start_line, s.start_col');
 
   FQFindUndocumented:= NewQuery(
     'SELECT s.* FROM symbols s ' + 'LEFT JOIN symbol_docs d ON d.symbol_id = s.id ' + 'WHERE d.symbol_id IS NULL ' + '  AND (:kind = '''' OR s.kind = :kind) ' +
-    '  AND (:publicOnly = 0 OR (s.modifiers IS NULL ' + '       OR (s.modifiers NOT LIKE ''%private%'' AND ' + '           s.modifiers NOT LIKE ''%protected%'')))');
+    '  AND (:publicOnly = 0 OR (s.modifiers IS NULL ' + '       OR (s.modifiers NOT LIKE ''%private%'' AND ' + '           s.modifiers NOT LIKE ''%protected%''))) ' +
+    'ORDER BY ' + SQL_BY_S_PATH + ', s.start_line, s.start_col');
 
   // v(A2): candidates for `query find --decl-contains`. Same publicOnly
   // predicate as FQFindUndocumented above, deliberately -- two different
@@ -12737,7 +12866,8 @@ begin
     'LIMIT :lim');
 
   FQFindByDocContains:= NewQuery(
-    'SELECT s.* FROM symbols s INNER JOIN symbol_docs d ON d.symbol_id = s.id ' + 'WHERE d.summary LIKE :pat OR d.remarks LIKE :pat OR d.example_text LIKE :pat');
+    'SELECT s.* FROM symbols s INNER JOIN symbol_docs d ON d.symbol_id = s.id ' + 'WHERE d.summary LIKE :pat OR d.remarks LIKE :pat OR d.example_text LIKE :pat ' +
+    'ORDER BY ' + SQL_BY_S_PATH + ', s.start_line, s.start_col');
 
   // v(ADP3 T3d, register D4): the 'WHERE d.summary IS NOT NULL' filter this
   // query used to carry is GONE. A symbol_docs row exists at all ONLY when
@@ -12754,7 +12884,8 @@ begin
   // facts block on such a decl even though `document --apply` cleans it
   // correctly -- the two routes diverged. The INNER JOIN alone is now the
   // whole predicate, which is the exact complement of FQFindUndocumented's.
-  FQListDocumentedSymbols:= NewQuery( 'SELECT s.* FROM symbols s ' + 'INNER JOIN symbol_docs d ON d.symbol_id = s.id ' + 'LIMIT :lim');
+  FQListDocumentedSymbols:= NewQuery( 'SELECT s.* FROM symbols s ' + 'INNER JOIN symbol_docs d ON d.symbol_id = s.id ' +
+    'ORDER BY ' + SQL_BY_S_PATH + ', s.start_line, s.start_col LIMIT :lim');
 
   FQFindContaining:= NewQuery( 'SELECT * FROM symbols ' + 'WHERE file_id = :fid AND start_line <= :line AND end_line >= :line ' + 'ORDER BY start_line DESC LIMIT 1');
 
@@ -12766,7 +12897,7 @@ begin
     single-column indexes return equal keys in rowid order, so `id` keeps the
     pick the old byte-exact statement made among exact-case children. }
   FQFindChildByName:= NewQuery( 'SELECT * FROM symbols WHERE parent_id = :pid AND name = :name COLLATE NOCASE ' +
-    'ORDER BY (CASE WHEN name = :exact THEN 0 ELSE 1 END), id LIMIT 1');
+    'ORDER BY (CASE WHEN name = :exact THEN 0 ELSE 1 END), start_line, start_col, id LIMIT 1');
 
   // v0.94 (hover scope fix): innermost routine whose IMPL BODY span contains
   // the cursor line -- ORDER BY impl_start_line DESC so a nested routine
@@ -12781,7 +12912,7 @@ begin
   // v0.20: completion helpers
   // LIKE pattern: escape _ and % in user input, then append %.
   // SQLite LIKE is case-insensitive for ASCII by default.
-  FQFindByPrefix:= NewQuery( 'SELECT * FROM symbols WHERE name LIKE :prefixLike ORDER BY name LIMIT :lim');
+  FQFindByPrefix:= NewQuery( 'SELECT * FROM symbols WHERE name LIKE :prefixLike ORDER BY name, qualified_name, ' + SQL_BY_FILE_PATH + ', start_line LIMIT :lim');  // dl:ok sql-injection-concat@4188 -- SQL_BY_FILE_PATH is a compile-time const, no input reaches it
 
   FQFindAllChildren:= NewQuery(SQL_ALL_CHILDREN);
 
@@ -12793,7 +12924,8 @@ begin
       name, and since EX3 / T2 every .dpr / .dpk has one -- so it is never a candidate. }
     'SELECT s.* FROM symbols s ' + 'LEFT JOIN refs r ON r.name_text = s.name COLLATE NOCASE ' + 'WHERE r.id IS NULL ' + '  AND (:kind = '''' OR s.kind = :kind) ' +
     '  AND s.name NOT IN (''Main'', ''Register'', ''initialization'', ''finalization'') ' + '  AND s.kind NOT IN (''constructor'', ''destructor'', ''program'', ''package'') ' +
-    '  AND (:includePrivate = 1 OR (s.modifiers IS NULL ' + '       OR s.modifiers NOT LIKE ''%private%''))');
+    '  AND (:includePrivate = 1 OR (s.modifiers IS NULL ' + '       OR s.modifiers NOT LIKE ''%private%'')) ' +
+    'ORDER BY ' + SQL_BY_S_PATH + ', s.start_line, s.start_col');
 
   // v0.26: compiler findings helpers
   FQFindCompilerFindings:= NewQuery(
@@ -12853,7 +12985,8 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.SQL.Text:= 'SELECT id FROM files ORDER BY id';
+    { 1.71 IDORDER: by path, so a run over the files reports (and stops at a cap) alike whatever order they were stored in }
+    Q.SQL.Text:= 'SELECT id FROM files ORDER BY path COLLATE NOCASE, path';
     Q.Open;
     var LIdField := Q.FieldByName('id');
     while not Q.Eof do
@@ -16568,7 +16701,8 @@ begin
       // value is ever introduced, it must be slotted into this CASE on purpose --
       // it will otherwise fall into the ELSE bucket (sorted last, alongside
       // 'ambiguous') rather than silently reordering the existing two.
-      ') ORDER BY CASE confidence WHEN ''certain'' THEN 0 ELSE 1 END, encl_qname', Owned);
+      ') ORDER BY CASE confidence WHEN ''certain'' THEN 0 ELSE 1 END, encl_qname, ' +
+      'file_path COLLATE NOCASE, start_line, start_col', Owned); { 1.71 IDORDER: total, so no tie falls to row ids }
     Q.ParamByName('x').AsLargeInt:= ATargetSymbolId;
     Q.Open;
     var LEnclosing_symbol_idField := Q.FieldByName('enclosing_symbol_id');
@@ -17059,7 +17193,7 @@ begin
     Q.SQL.Text:=
       'SELECT d.' + FarCol + ' AS far_id, s.qualified_name AS far_q, d.kind AS k, d.confidence AS c ' +
       'FROM dispatch_edges d JOIN symbols s ON s.id = d.' + FarCol + ' ' +
-      'WHERE d.' + NearCol + ' = :x ORDER BY s.qualified_name, d.' + FarCol;
+      'WHERE d.' + NearCol + ' = :x ORDER BY s.qualified_name, ' + SQL_BY_S_PATH + ', s.start_line, d.' + FarCol;
     Q.ParamByName('x').AsLargeInt:= ASymbolId;
     Q.Open;
     FldId:= Q.FieldByName('far_id');
@@ -17243,11 +17377,13 @@ begin
       'classref' joined 1.63 (FOLD-PROBE): `TXClass = class of TX` is a type name, so a
       type_use of it binds and a `C: TXClass` receiver types to it; its ordinal-0
       type_ancestors row (TX) carries the climb to TX's constructors and class methods. }
-    Q.SQL.Text  := 'SELECT id, file_id, kind, name FROM symbols ' +
+    { parent_id joined 1.71 (LOOKUPSPEED): TCallResolver.LookupTypeName finds the types of one scope by it. }
+    Q.SQL.Text  := 'SELECT id, file_id, parent_id, kind, name FROM symbols ' +
                    'WHERE kind IN (''class'',''interface'',''record'',''type'',''enum'',''classref'')';
     Q.Open;
     var LIdField := Q.FieldByName('id'     );
     var LFile_idField := Q.FieldByName('file_id');
+    var LParentField := Q.FieldByName('parent_id');
     var LKindField := Q.FieldByName('kind');
     var LNameField := Q.FieldByName('name'   );
     while not Q.Eof do
@@ -17255,6 +17391,7 @@ begin
       S:= Default(TSymbol);
       S.Id    := LIdField.AsLargeInt;
       S.FileId:= LFile_idField.AsLargeInt;
+      if not LParentField.IsNull then S.ParentId:= LParentField.AsLargeInt;
       S.Kind  := TSymbolKind.FromText(LKindField.AsString);
       S.Name  := LNameField.AsString;
       List.Add(S);
@@ -18387,7 +18524,7 @@ begin
       five 'null' literals were stored; none was shown). Rank first: a literal
       whose WHOLE text is the needle, then string kinds before comment prose,
       then the old path/line order. The row SET is unchanged; only which rows
-      survive the cut. Guard: tests\autotest\run_query_text_short_literal.ps1. }
+      survive the cut. Guard: DLTester DLT.T4cs4.QueryTextShortLiteral. }
     Sql:= Sql + 'ORDER BY (lower(sl.text) = lower(:qraw)) DESC, ' +
       '(sl.kind IN (''comment'', ''doc'')), f.path, sl.start_line LIMIT :lim';
     Q.SQL.Text:= Sql;
@@ -18481,7 +18618,7 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.SQL.Text:= 'SELECT * FROM di_bindings WHERE interface_name = :intf ' + 'ORDER BY file_id, start_line';
+    Q.SQL.Text:= 'SELECT * FROM di_bindings WHERE interface_name = :intf ORDER BY ' + SQL_BY_FILE_PATH + ', start_line, start_col';
     Q.ParamByName('intf').AsWideString:= AInterfaceName;
     Q.Open;
     var LIdField := Q.FieldByName('id'            );
@@ -18530,7 +18667,7 @@ begin
   try
     Q.Connection:= FConn;
     Q.SQL.Text:= 'SELECT * FROM di_bindings WHERE impl_name = :impl COLLATE NOCASE ' +
-                 'ORDER BY file_id, start_line';
+                 'ORDER BY ' + SQL_BY_FILE_PATH + ', start_line, start_col';
     Q.ParamByName('impl').AsWideString:= AImplName;
     Q.Open;
     var LIdField := Q.FieldByName('id'            );
@@ -18641,7 +18778,7 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.SQL.Text:= 'SELECT * FROM refs WHERE kind = ''di-resolve'' AND name_text = :intf ' + 'ORDER BY file_id, start_line';
+    Q.SQL.Text:= 'SELECT * FROM refs WHERE kind = ''di-resolve'' AND name_text = :intf ORDER BY ' + SQL_BY_FILE_PATH + ', start_line, start_col';
     Q.ParamByName('intf').AsWideString:= AInterfaceName;
     Q.Open;
     var LIdField := Q.FieldByName('id');
@@ -18685,7 +18822,7 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.SQL.Text:= 'SELECT * FROM refs WHERE kind = ''di-unresolved'' ' + 'ORDER BY name_text, file_id, start_line';
+    Q.SQL.Text:= 'SELECT * FROM refs WHERE kind = ''di-unresolved'' ' + 'ORDER BY name_text, ' + SQL_BY_FILE_PATH + ', start_line, start_col';
     Q.Open;
     var LIdField := Q.FieldByName('id');
     var LSymbol_idField := Q.FieldByName('symbol_id');
@@ -19640,7 +19777,7 @@ begin
       '  (receiver_text IS NOT NULL AND lower(trim(CASE WHEN instr(receiver_text, ''<'') > 0 ' +
       '     THEN substr(receiver_text, 1, instr(receiver_text, ''<'') - 1) ELSE receiver_text END, ' +
       '     '' '' || char(9) || char(10) || char(13))) IN (' + Names + '))) ' +
-      'ORDER BY file_id, start_line, start_col';
+      'ORDER BY ' + SQL_BY_FILE_PATH + ', start_line, start_col';
     Q.Open;
     var FId       := Q.FieldByName('id');
     var FSymbolId := Q.FieldByName('symbol_id');
@@ -19755,9 +19892,10 @@ begin
   try
     Q.Connection:= FConn;
     { One line only (a multi-line ref is not an identifier under a cursor); the narrowest span
-      wins so `A.B` never answers the receiver for the member. idx_refs_file narrows first. }
+      wins so `A.B` never answers the receiver for the member, and of a call's two refs (the call,
+      its member access) the bound one. idx_refs_file narrows first. }
     Q.SQL.Text:= 'SELECT * FROM refs WHERE file_id = :fid AND start_line = :ln AND end_line = :ln'
-               + ' AND start_col <= :c AND end_col > :c ORDER BY end_col - start_col, id LIMIT 1';
+               + ' AND start_col <= :c AND end_col > :c ORDER BY end_col - start_col, symbol_id IS NULL, id LIMIT 1';
     Q.ParamByName('fid').AsLargeInt:= AFileId;
     Q.ParamByName('ln' ).AsInteger := ALine;
     Q.ParamByName('c'  ).AsInteger := ACol;
@@ -19778,6 +19916,8 @@ begin
     if (ExtF <> nil) and not ExtF.IsNull then Result.ExternalTarget:= ExtF.AsString;
     var XkF: TField:= Q.FindField('external_kind');
     if (XkF <> nil) and not XkF.IsNull then Result.ExternalKind:= XkF.AsString;
+    var RtyF: TField:= Q.FindField('receiver_type_text');
+    if (RtyF <> nil) and not RtyF.IsNull then Result.ReceiverTypeText:= RtyF.AsString;
   finally
     Q.Free;
   end; // try
@@ -19798,7 +19938,7 @@ begin
       'field'), so those refs are that field's references too -- the owner's
       ruling. A METHOD accessor is not listed here: its accesses are call_edges
       rows, and FindResolvedCallers reports them. }
-    Q.SQL.Text:= if HasMemberAccesses then 'SELECT * FROM refs WHERE symbol_id = :sid ' + 'UNION SELECT refs.* FROM refs JOIN member_accesses ma ON ma.ref_id = refs.id ' + '  WHERE ma.accessor_symbol_id = :sid AND ma.accessor_kind = ''field'' ' + 'ORDER BY file_id, start_line' else 'SELECT * FROM refs WHERE symbol_id = :sid ORDER BY file_id, start_line';
+    Q.SQL.Text:= if HasMemberAccesses then 'SELECT * FROM (SELECT * FROM refs WHERE symbol_id = :sid ' + 'UNION SELECT refs.* FROM refs JOIN member_accesses ma ON ma.ref_id = refs.id ' + '  WHERE ma.accessor_symbol_id = :sid AND ma.accessor_kind = ''field'') ' + 'ORDER BY ' + SQL_BY_FILE_PATH + ', start_line, start_col, id' else 'SELECT * FROM refs WHERE symbol_id = :sid ORDER BY ' + SQL_BY_FILE_PATH + ', start_line, start_col, id';
     Q.ParamByName('sid').AsLargeInt:= ASymbolId;
     Q.Open;
     var LIdField := Q.FieldByName('id');
@@ -19913,7 +20053,9 @@ begin
     Scored.Sort(
       TComparer<TPair<Integer,
       TSymbol>>.Construct( function(const L, R: TPair<Integer, TSymbol>): Integer begin Result:= L.Key - R.Key; if Result = 0 then Result:= CompareText(L.Value.QualifiedName,
-            R.Value.QualifiedName); end));
+            R.Value.QualifiedName);
+            if (Result = 0) and (L.Value.FileId <> R.Value.FileId) then Result:= CompareText(GetFilePath(L.Value.FileId), GetFilePath(R.Value.FileId));
+            if Result = 0 then Result:= L.Value.StartLine - R.Value.StartLine; end));
     if Scored.Count > ATopK then Scored.Count:= ATopK;
     SetLength(Result, Scored.Count);
     for i:= 0 to Scored.Count - 1 do Result[i]:= Scored[i].Value;
@@ -19968,11 +20110,11 @@ begin
         'SELECT refs.*, ma.mode AS ma_mode, ce.confidence AS edge_conf' + HostCols + ' FROM refs ' +
         'LEFT JOIN member_accesses ma ON ma.ref_id = refs.id ' +
         'LEFT JOIN call_edges ce ON ce.ref_id = refs.id ' +
-        'WHERE (refs.name_text = :name COLLATE NOCASE' + ATTR_BOUND_TO_NAME + ')' + NoBareInh + ' ORDER BY refs.file_id, refs.start_line'
+        'WHERE (refs.name_text = :name COLLATE NOCASE' + ATTR_BOUND_TO_NAME + ')' + NoBareInh + ' ORDER BY ' + SQL_BY_FILE_PATH + ', refs.start_line, refs.start_col, refs.id'
       else
         'SELECT refs.*, ce.confidence AS edge_conf' + HostCols + ' FROM refs ' +
         'LEFT JOIN call_edges ce ON ce.ref_id = refs.id ' +
-        'WHERE (refs.name_text = :name COLLATE NOCASE' + ATTR_BOUND_TO_NAME + ')' + NoBareInh + ' ORDER BY refs.file_id, refs.start_line';
+        'WHERE (refs.name_text = :name COLLATE NOCASE' + ATTR_BOUND_TO_NAME + ')' + NoBareInh + ' ORDER BY ' + SQL_BY_FILE_PATH + ', refs.start_line, refs.start_col, refs.id';
     Q.ParamByName('name').AsWideString:= ACalleeName;
     Q.Open;
     var LIdField := Q.FieldByName('id');
@@ -20949,7 +21091,7 @@ var
       for I:= 0 to High(Kinds) do Sql:= Sql + IfThen(I = 0, '', ',') + ':k' + IntToStr(I);
       Sql:= Sql + ')';
     end;
-    Sql:= Sql + ' ORDER BY sc DESC, s.qualified_name LIMIT :n';
+    Sql:= Sql + ' ORDER BY sc DESC, s.qualified_name, ' + SQL_BY_S_PATH + ', s.start_line LIMIT :n';
     Q:= TFDQuery.Create(nil);
     try
       Q.Connection:= FConn;
@@ -21277,7 +21419,7 @@ begin
     bind + step + read. The purity stage alone makes one per distinct ref
     target -- 55,693 on this repo's own project, 30.7 s at the old 0.55 ms of
     per-call TFDQuery setup, on EVERY index run that wrote a file.
-    run_purity_symbol_lookup_cost.ps1. Same SQL and row mapper as the fallback
+    DLTester DLT.T4bs2.PuritySymbolLookupCost. Same SQL and row mapper as the fallback
     below, so the row returned is identical. }
   if (FPassMemoDepth > 0) and PassSymbolById(AId, Result) then Exit;
   var Raw: TList<TSymbol>:= TList<TSymbol>.Create;
@@ -21318,7 +21460,8 @@ end;
   ref binds to (the resolver memoizes per id, so the cost is one FireDAC open per DISTINCT
   id): 35k bare value reads on a 1,226-file corpus, ~10 s of one fresh index -- almost all of
   them locals and parameters of the file being resolved. During the pass a miss reads the
-  WHOLE file that holds the id in one statement and answers its other rows from memory.
+  WHOLE file that holds the id (after PASS_SYM_SINGLES_MAX single rows of it, 1.71) in one
+  statement and answers its other rows from memory.
   Sound because nothing the pass runs writes the symbols or type_helpers tables (both are
   final before the calls stage; the pass writes refs, edges and derived rows only); the
   rows come from the same SELECT * and the same mapper, so each answer is the row the
@@ -21326,12 +21469,14 @@ end;
   End frees it. Bounded: above PASS_SYM_ROWS_MAX rows the row memo starts again. }
 const
   PASS_SYM_ROWS_MAX = 200000;
+  PASS_SYM_SINGLES_MAX = 16; { single-row reads per file before its whole block is read }
 
 procedure TSQLiteSymbolStore.BeginPassReadMemo;
 begin
   Inc(FPassMemoDepth);
   if FPassMemoDepth > 1 then Exit;
   FPassSymRows:= TDictionary<Int64, TSymbol>.Create;
+  FPassSymSingles:= TDictionary<Int64, Integer>.Create;
   FPassHelpers:= TDictionary<Int64, TArray<THelperEdge>>.Create;
 end;
 
@@ -21341,6 +21486,7 @@ begin
   Dec(FPassMemoDepth);
   if FPassMemoDepth > 0 then Exit;
   FreeAndNil(FPassSymRows);
+  FreeAndNil(FPassSymSingles);
   FreeAndNil(FPassHelpers);
 end;
 
@@ -21351,9 +21497,29 @@ var
   S: TSymbol;
 begin
   if FPassSymRows.TryGetValue(AId, ASymbol) then Exit(True);
-  if FPassSymRows.Count >= PASS_SYM_ROWS_MAX then FPassSymRows.Clear;
+  if FPassSymRows.Count >= PASS_SYM_ROWS_MAX then
+  begin
+    FPassSymRows.Clear;
+    FPassSymSingles.Clear;
+  end;
   var Beside: TList<TSymbol>:= TList<TSymbol>.Create;
   try
+    { 1.71 LOOKUPSPEED: the first rows of a file are read one by one, its block only once the pass keeps asking. A
+      type looked up for a mention in another file is one row of a file of thousands; a block for each such row
+      filled the memo, cleared it, and the same files were read again. }
+    if RawSymbolRows(SQL_SYMBOL_BY_ID, '', AId, False, Beside) and (Beside.Count > 0) then
+    begin
+      ASymbol:= Beside[0];
+      var Singles: Integer:= 0;
+      FPassSymSingles.TryGetValue(ASymbol.FileId, Singles);
+      FPassSymSingles.AddOrSetValue(ASymbol.FileId, Singles + 1);
+      if Singles < PASS_SYM_SINGLES_MAX then
+      begin
+        FPassSymRows.Add(AId, ASymbol);
+        Exit(True);
+      end;
+    end;
+    Beside.Clear;
     if RawSymbolRows(SQL_SYMBOLS_BESIDE, '', AId, False, Beside) then
     begin
       for var I: Integer:= 0 to Beside.Count - 1 do FPassSymRows.AddOrSetValue(Beside.List[I].Id, Beside.List[I]);
@@ -22037,7 +22203,7 @@ begin
       // whole list up front so the per-hop query can reuse the connection.
       QCls.Connection:= FConn;
       QCls.SQL.Text  := 'SELECT id, qualified_name FROM symbols ' +
-                        'WHERE file_id = :fid AND kind = ''class'' ORDER BY id';
+                        'WHERE file_id = :fid AND kind = ''class'' ORDER BY start_line, start_col, id';
       QCls.ParamByName('fid').AsLargeInt:= AFileId;
       QCls.Open;
       while not QCls.Eof do
@@ -22772,7 +22938,7 @@ begin
     row than TdxSVGImageCollectionHelperInternal. Name and qualified_name break
     ties so the order is total and the output is reproducible. }
   Grams:= DRagLint.Query.Fuzzy.Trigrams(Term);
-  SqlText:= if Length(Grams) > 0 then 'SELECT s.* FROM symbol_trigrams t JOIN symbols s ON s.id = t.symbol_id' + ' WHERE t.trigram = :tg AND LOWER(s.name) LIKE :pat' + KindIn + ' ORDER BY LENGTH(s.name), s.name, s.qualified_name LIMIT :lim' else 'SELECT s.* FROM symbols s' + ' WHERE LOWER(s.name) LIKE :pat' + KindIn + ' ORDER BY LENGTH(s.name), s.name, s.qualified_name LIMIT :lim';
+  SqlText:= if Length(Grams) > 0 then 'SELECT s.* FROM symbol_trigrams t JOIN symbols s ON s.id = t.symbol_id' + ' WHERE t.trigram = :tg AND LOWER(s.name) LIKE :pat' + KindIn + ' ORDER BY LENGTH(s.name), s.name, s.qualified_name, ' + SQL_BY_S_PATH + ', s.start_line LIMIT :lim' else 'SELECT s.* FROM symbols s' + ' WHERE LOWER(s.name) LIKE :pat' + KindIn + ' ORDER BY LENGTH(s.name), s.name, s.qualified_name, ' + SQL_BY_S_PATH + ', s.start_line LIMIT :lim';
 
   List:= TList<TSymbol>.Create;
   Q   := TFDQuery.Create(nil);
@@ -23733,7 +23899,8 @@ const
     'WHERE (nv + nc) > 0 ' +
     '  AND EXISTS (SELECT 1 FROM unit_uses uu' +
     '              WHERE uu.file_id = agg.a AND uu.target_file_id = agg.b) ' +
-    'ORDER BY (nv + nc) DESC, a, b';
+    'ORDER BY (nv + nc) DESC, (SELECT fo.path FROM files fo WHERE fo.id = a) COLLATE NOCASE, ' +
+    '(SELECT fo.path FROM files fo WHERE fo.id = b) COLLATE NOCASE';
 var
   Q   : TFDQuery              ;
   List: TList<TUsesCensusEdge>;
@@ -23972,7 +24139,8 @@ const
     'WHERE ng > 0 AND nother = 0 ' +
     '  AND EXISTS (SELECT 1 FROM unit_uses uu' +
     '              WHERE uu.file_id = agg.a AND uu.target_file_id = agg.b) ' +
-    'ORDER BY ngn, a, b';
+    'ORDER BY ngn, (SELECT fo.path FROM files fo WHERE fo.id = a) COLLATE NOCASE, ' +
+    '(SELECT fo.path FROM files fo WHERE fo.id = b) COLLATE NOCASE';
 
   { RULE E's universe: what `uses B` can actually hand you -- interface section,
     top level, or an enum member (classic Delphi imports those unqualified). A
@@ -24113,7 +24281,7 @@ begin
     { RULE E, applied to the candidates the statement above generated.
 
       THE GENERATOR IS UNCHANGED ON PURPOSE. Every existing control in
-      tests\autotest\run_lint_global_only_uses_edge.ps1 -- SECOND LINK, SHADOW,
+      DLTester DLT.T4ds3.LintGlobalOnlyUsesEdge -- SECOND LINK, SHADOW,
       AMBIGUITY, CODE LINK -- is enforced by that SQL, not by this probe, and E
       is a FILTER over its output: it can only ever remove a pair, never
       resurrect one the generator killed. Measured on ORM3: 19 candidates -> 16
@@ -24363,7 +24531,10 @@ begin
     FConn.StartTransaction;
     try
     QFiles.Connection:= FConn;
-    QFiles.SQL.Text:= 'SELECT id, path, language FROM files';
+    { 1.71 IDORDER: the LAST row of a stem wins (AddOrSetValue), so a descending walk binds two files of one unit
+      name to the first path -- the row FindSymbolsByQualifiedName answers first too. In rowid order the target
+      changed with the order the files were stored in. }
+    QFiles.SQL.Text:= 'SELECT id, path, language FROM files ORDER BY path COLLATE NOCASE DESC, path DESC';
     QFiles.Open;
     var LPathField := QFiles.FieldByName('path');
     var LLanguageField := QFiles.FieldByName('language');
@@ -25238,7 +25409,7 @@ var
 begin
   { 148 IX: name the step BEFORE the count. The count can take minutes on a big index, and until BeatStep
     the record still named the stream before (OM: "enum-values 4096 of 4434, 0/s" for 1-4 minutes).
-    Guard: tests\autotest\run_stage_stream_count_step_guard.ps1. }
+    Guard: DLTester DLT.T4as3.StageStreamCountStepGuard. }
   RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE: each stream of the calls pass opens here, inside its transaction }
   BeatStep(AStep + ' (counting rows)');
   { TEST SEAM (148 IX): holds the count, so a guard can see which step the status record names meanwhile. }
@@ -28656,4 +28827,11 @@ begin
   var Guard: TQueryReuseGuard:= TQueryReuseGuard.Create(pQuery, pLimit);
   pQuery.AfterClose  := Guard.Used;
   pQuery.AfterExecute:= Guard.Executed;
-end;end.
+end;
+
+initialization
+
+finalization
+  StoreProfileToStdErr;
+
+end.

@@ -1,7 +1,4 @@
-B	A	S	E
-s	t	a	t
-1
-S	K	I	P
+BASE the engine without the lane does not know the verb	static	1	SKIP-ARM only with -BaseExe
 I0 the main fixture indexes	static+runtime	1	
 V1 the index holds two UNRESOLVED ExtFill refs	static+runtime	1	
 W1 write then read in one routine	static+runtime	1	

@@ -5757,7 +5757,7 @@ begin
       keyed by unit, so visiting only AOnlyFileId cannot change that file's answer
       -- it only skips computing everyone else's. The relational half (RefdIds /
       RefdNames above) is still built from the whole store.
-      tests\autotest\run_lint_file_scoped_loop_parity.ps1 pins it. }
+      DLTester DLT.T4ds3.LintFileScopedLoopParity pins it. }
     if AOnlyFileId > 0 then  // dl:ok ifthen-to-if-expression@85e8 -- REVIEWED 2026-11-21 SLZ-S05: the autofix declined this shape (or its result would exceed dcc 1023-char line limit); branches are kept as statements, behaviour identical
       FileIds:= [AOnlyFileId]
     else
@@ -6101,7 +6101,7 @@ begin
                       Format('Exported routine %s is not referenced in this project, nor in the project(s) its unit is shared with (%s).',
                              [Sym.Name, UProjs]), Sym);
                   svUndecided:
-                    NoteUndecidedSite(UPath, Sym.StartLine, 'unused-public-symbol');
+                    NoteUndecidedSite(UPath, Sym.StartLine, 'unused-public-symbol', Shared.Blocker);
                 end;              end
               else if IsOwnUnitOnly(Sym) then
               begin

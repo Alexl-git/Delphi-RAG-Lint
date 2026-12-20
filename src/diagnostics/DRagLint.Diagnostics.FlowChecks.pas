@@ -13,6 +13,7 @@ uses
   System.IOUtils,
   System.Generics.Collections,
   System.Character,
+  TreeSitter,
   System.RegularExpressions,
   DRagLint.Core.Model,
   DRagLint.Core.Interfaces,
@@ -31,7 +32,7 @@ type
   /// is set, and it fires only when a memoised answer has stopped matching the
   /// uncached path, which is a code or invalidation defect rather than a data
   /// condition. DRAGLINT_VERIFY_ORACLE=break injects a fault so the check is
-  /// SEEN to fail; run_flow_oracle_memo.ps1 asserts both directions.
+  /// SEEN to fail; DLTester DLT.T4ds1.FlowOracleMemo asserts both directions.
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: DRagLint.Diagnostics.FlowChecks.OracleCheck (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.OracleCheckPM (DRagLint.Diagnostics.FlowChecks.pas)</para>
   /// <para>Used in units: DRagLint.Diagnostics.FlowChecks</para>
@@ -232,10 +233,21 @@ type
     class function OracleCount: Integer; static;
   end;
 
+/// <summary>True when a constructor call builds an object that something else frees: a component given an owner, or a thread
+/// whose constructor sets FreeOnTerminate.</summary>
+/// <param name="ANode">The constructor expression: `TFoo.Create` or `TFoo.Create(..)`.</param>
+/// <param name="ASrc">The bytes the node was parsed from.</param>
+/// <param name="AStore">The project index, or nil (then only an argument named Self / Owner / AOwner / Application counts).</param>
+/// <param name="ALibStore">The platform library index, or nil.</param>
+/// <param name="AFileId">The unit's id in AStore.</param>
+/// <returns>False for any other expression, for Create(nil) and when no owner can be shown.</returns>
+/// <remarks>The ownership test object-leak uses, shared with the rules of DRagLint.V171.RuleRes.</remarks>
+function ConstructedObjectHasOtherOwner(const ANode: TTSNode; const ASrc: TBytes; const AStore, ALibStore: ISymbolStore;
+  AFileId: Int64): Boolean;
+
 implementation
 
 uses
-  TreeSitter,
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Analysis.Cfg,
   DRagLint.Analysis.DataFlow,
@@ -1127,6 +1139,13 @@ begin
   Result := NodeText(FirstArg, ASrc) <> 'nil';
 end;
 
+function ConstructedObjectHasOtherOwner(const ANode: TTSNode; const ASrc: TBytes; const AStore, ALibStore: ISymbolStore;
+  AFileId: Int64): Boolean;
+begin
+  Result:= ExprIsConstructor(ANode, ASrc) and (ConstructorTransfersOwnership(ANode, ASrc, AStore, AFileId, ALibStore)
+    or ConstructedThreadFreesItself(ConstructedTypeText(ANode, ASrc), TEncoding.UTF8.GetString(ASrc), AStore));
+end;
+
 { True for the Try-pattern: a FUNCTION whose name begins with `Try`.
 
   `TryXxx(const AInput; out AResult): Boolean` is a universal Delphi idiom in
@@ -1393,7 +1412,7 @@ end;
   two different points in the routine. }
 { `X <> nil` / `X = nil` (either operand order) with X a bare local identifier,
   normalised to 'x#<>nil' / 'x#=nil'; '' for anything else. YADF FP 2026-11-03
-  (`if View <> nil then` twice, run_flow_nil_guard_predicate.ps1): a comparison of
+  (`if View <> nil then` twice, DLTester DLT.T4ds1.FlowNilGuardPredicate): a comparison of
   ONE variable with the constant nil means the same thing at two points exactly
   when that variable is not rewritten in between -- the same argument, and the
   same AssignedInRange check, as a bare boolean predicate. The variable is the
@@ -1486,7 +1505,7 @@ begin
     arm -- so matching stays a plain string compare AND a then-arm assignment can
     never excuse an else-arm read. That pairing is a genuine
     used-before-assignment and goes on being reported; it is the positive control
-    in run_flow_correlated_else_arms.ps1. }
+    in DLTester DLT.T4ds1.FlowCorrelatedElseArms. }
   var InThen: Boolean := (AChild.StartByte >= AIf.Child(ThenIx).StartByte)
                      and (AChild.EndByte   <= AIf.Child(ThenIx).EndByte  );
   var InElse: Boolean := False;
@@ -1627,7 +1646,7 @@ end;
   instead: the finding survives, lint-all still counts it, and the message names
   the flag so a human can check the pairing in seconds.
 
-  Pinned by tests\autotest\run_witness_flag_tiering.ps1, whose controls assert
+  Pinned by DLTester DLT.T3s11.WitnessFlagTiering, whose controls assert
   that a NON-witness read stays at warning and a DEFINITE read stays an error. }
 function WitnessFlagForRead(const ANode, ARoutine: TTSNode; const ASrc: TBytes;
   const AVar: string; AReadStart: Integer; AGuards: TList<string>): string;
@@ -4095,7 +4114,7 @@ end;
   path. Under try..FINALLY the exception propagates onward and the statements
   after the try are UNREACHABLE on that path, so the pre-try store really IS
   dead there and MUST still be reported. OverwrittenInsideFollowingTry is
-  therefore EXCEPT-ONLY, and run_dead_store_overwritten_in_try.ps1's
+  therefore EXCEPT-ONLY, and DLTester DLT.D2b1.DeadStoreOverwrittenInTry's
   TryFinallyTwin control exists to fail the moment that stops being true. }
 function ProtectedByFollowingTry(const AAsg: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
 const
@@ -4134,7 +4153,7 @@ begin
     it still ends the run: the store is then read or overwritten before the
     try, and the handler is not what keeps it live. The handler test below is
     unchanged, so a try whose handler ignores the name still reports
-    (run_overwrite_before_read_pretry.ps1, LoopThenUnrelatedTry). }
+    (DLTester DLT.T4cs3.OverwriteBeforeReadPretry, LoopThenUnrelatedTry). }
   Cur   := Unwrap(AAsg.NextNamedSibling);
   Guard := 0;
   while (not Cur.IsNull) and (Guard < MAX_SIBLINGS_TO_TRY) and ((Cur.NodeType = 'assignment')
@@ -4181,7 +4200,7 @@ end;
   FOUR CONJUNCTS, and dropping any one of them turns this into the cheap
   "stop reporting near a try" fix that is the banned failure mode for this whole
   rule family. Each has a positive control in
-  tests\autotest\run_dead_store_overwritten_in_try.ps1:
+  DLTester DLT.D2b1.DeadStoreOverwrittenInTry:
 
   1. THE HANDLER IS `except`, NOT `finally` (control: TryFinallyTwin). Under
      try..finally the exception propagates and the post-try code is unreachable
@@ -4874,6 +4893,86 @@ begin
   Result := if AVar.Kind = vkParamOut then 'Out parameter' else 'Local';
 end;
 
+{ True when ANode lies in the except part of a try (handlers and their else) and AOutside does not: control comes from
+  AOutside to ANode only by an exception. }
+function InExceptPartWithout(const ANode, AOutside: TTSNode): Boolean;
+begin
+  Result:= False;
+  var Cur: TTSNode:= ANode.Parent;
+  while not Cur.IsNull do
+  begin
+    if Cur.NodeType = 'try' then
+      for var I: Integer:= 0 to Cur.ChildCount - 1 do
+        if (Cur.Child(I).NodeType = 'kExcept') and (ANode.StartByte > Cur.Child(I).StartByte)
+           and ((AOutside.StartByte < Cur.Child(I).StartByte) or (AOutside.StartByte >= Cur.EndByte)) then Exit(True);
+    Cur:= Cur.Parent;
+  end;
+end;
+
+type
+  { What happens to a local after a dead store, over the ways to the routine's end: no later store, a later store on
+    some ways only, or one on every way (the overwrite post-dominates the dead store). }
+  TDeadStoreFate = (dsfNeverStored, dsfStoredOnSomeWays, dsfStoredOnAllWays);
+
+{ 1.71: follows every way from the dead store (item AItem of block ABlock, local ATgt) to the routine's end.
+  Not followed, as neither is a normal end: a block that never returns (raise, Halt) and the way into an except
+  handler. A store ABOVE this one (met again through a loop) ends its way and proves nothing: the last store of a
+  loop body stays dsfNeverStored. }
+function DeadStoreFate(const ACfg: TCfg; const ASrc: TBytes; AVars: TRoutineVarTable;
+  ABlock, AItem, ATgt: Integer): TDeadStoreFate;
+var
+  Store      : TTSNode;
+  Seen       : TArray<Boolean>;
+  Pending    : TArray<Integer>;
+  Overwritten: Boolean;
+  ReachesEnd : Boolean;
+
+  { True when a store in block ABlk, from item AFrom on, ends the way. }
+  function StoredAgain(ABlk, AFrom: Integer): Boolean;
+  begin
+    Result:= False;
+    for var I: Integer:= AFrom to ACfg.Blocks[ABlk].Items.Count - 1 do
+    begin
+      var Node: TTSNode:= ACfg.Blocks[ABlk].Items[I].Node;
+      if (Node.NodeType = 'assignment') and (AssignmentTargetIndex(Node, ASrc, AVars) = ATgt) then
+      begin
+        if Node.StartByte > Store.StartByte then Overwritten:= True;
+        Exit(True);
+      end;
+    end;
+  end;
+
+  procedure FollowFrom(ABlk: Integer);
+  begin
+    if ACfg.Blocks[ABlk].NoReturn then Exit;
+    for var Next: Integer in ACfg.Blocks[ABlk].Succ do
+      if not Seen[Next] then
+      begin
+        Seen[Next]:= True;
+        if Next = ACfg.ExitIdx then
+          ReachesEnd:= True
+        else if (ACfg.Blocks[Next].Items.Count = 0) or not InExceptPartWithout(ACfg.Blocks[Next].Items[0].Node, Store) then
+          Pending:= Pending + [Next];
+      end;
+  end;
+
+begin
+  Overwritten:= False;
+  ReachesEnd := False;
+  Store:= ACfg.Blocks[ABlock].Items[AItem].Node;
+  SetLength(Seen, ACfg.BlockCount);
+  if not StoredAgain(ABlock, AItem + 1) then FollowFrom(ABlock);
+  while Length(Pending) > 0 do
+  begin
+    var Blk: Integer:= Pending[High(Pending)];
+    SetLength(Pending, High(Pending));
+    if not StoredAgain(Blk, 0) then FollowFrom(Blk);
+  end;
+  if not Overwritten then Result:= dsfNeverStored
+  else if ReachesEnd then Result:= dsfStoredOnSomeWays
+  else Result:= dsfStoredOnAllWays;
+end;
+
 class function TFlowChecker.Check(const AFile: string; const AStore: ISymbolStore;  // dl:ok method-too-long@1e28, too-many-exit-points@b70c, cyclomatic-complexity@822d, cognitive-complexity@23dd -- REVIEWED 2026-11-21 SLZ-S04: measured 122 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-24 INT-W2: measured again after FPBATCH2; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands
   AFileId: Int64; const ALibStore: ISymbolStore;
   const AKeep: TFunc<string, Boolean>): TArray<TLintFinding>;
@@ -5063,7 +5162,7 @@ var
       end;
   end;
 
-  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@42fe, method-too-long@7c80, deep-nesting@dbd0, cyclomatic-complexity@eb9d, cognitive-complexity@af3d -- REVIEWED 2026-11-21 SLZ-S04: measured 626 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-24 INT-W2: measured again after FPBATCH2; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands; REVIEWED 2026-12-16 v169 INT-ROLL9: two one-line StartsAsEmptyArray guards added (LINT-FP2); deferral stands
+  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@42fe, method-too-long@0f8e, deep-nesting@dbd0, cyclomatic-complexity@ac5f, cognitive-complexity@5edf -- REVIEWED 2026-11-21 SLZ-S04: measured 626 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-24 INT-W2: measured again after FPBATCH2; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands; REVIEWED 2026-12-16 v169 INT-ROLL9: two one-line StartsAsEmptyArray guards added (LINT-FP2); deferral stands; REVIEWED 2026-12-20 v171 OBRPATH: dead-store path rule, its walk lives in DeadStoreFate; deferral stands
   var
     Cfg: TCfg; Vars: TRoutineVarTable; Ana: IDataFlowAnalysis<TDefAsgnVal>;
     AIn, AOut: TArray<TDefAsgnVal>; ExitVal: TDefAsgnVal;
@@ -5089,21 +5188,7 @@ var
     TickAt : Int64;  { phase cursor -- see FlowTick }
     TickEx : Int64;  { time already charged exactly, to subtract from the window }
     Scans  : TArgScanMemo; { per item of THIS routine }
-    ObrReported: TArray<Integer>; { stores overwrite-before-read reported in this routine }
-
-    { 1.68.2 FP: True when the routine stores to local ATgt again after source position AAfter (a whole-variable
-      assignment), the case in which a dead store is "overwritten" and not just never read. }
-    function LaterStoreExists(ATgt, AAfter: Integer): Boolean;
-    begin
-      Result:= False;
-      for var BI: Integer:= 0 to Cfg.BlockCount - 1 do
-        for var II: Integer:= 0 to Cfg.Blocks[BI].Items.Count - 1 do
-        begin
-          var Item: TCfgItem:= Cfg.Blocks[BI].Items[II];
-          if (not Item.Opaque) and (Item.Node.NodeType = 'assignment') and (Integer(Item.Node.StartByte) > AAfter)
-             and (AssignmentTargetIndex(Item.Node, PF.Src, Vars) = ATgt) then Exit(True);
-        end;
-    end;
+    ObrReported: TArray<Integer>; { stores overwrite-before-read judged in this routine: reported, or silent by its path rule }
 
     { used-before-assignment, method by-value arm (was the OFF id by-value-arg-before-assignment;
       folded in 1.52 EX1, owner ruling 2026-11-18). The lattice records no read of `G.Take(X)`: its
@@ -5276,7 +5361,7 @@ var
                 for a record, whose storage is the local itself -- so only a base
                 the store classifies as tcClass is added. tcUnknown stays silent:
                 no `T`-prefix fallback, since records and classes share it.
-                Pinned by tests\autotest\run_uba_class_local_deref_write.ps1. }
+                Pinned by DLTester DLT.T4as4.UbaClassLocalDerefWrite. }
               var BaseIx: Integer := AssignmentBaseIndex(It.Node, PF.Src, Vars);
               var QualifiedLocalWrite: Boolean := (BaseIx >= 0)
                  and (AssignmentTargetIndex(It.Node, PF.Src, Vars) < 0)
@@ -5447,7 +5532,7 @@ var
 
                       The severity no longer distinguishes this case from the plain
                       may-case below -- both are warning -- so THE MESSAGE is now
-                      the discriminator, and run_witness_flag_tiering.ps1 asserts on
+                      the discriminator, and DLTester DLT.T3s11.WitnessFlagTiering asserts on
                       it rather than on the level. Do not "tidy" the two messages
                       together; naming the flag is what makes the finding checkable
                       in seconds instead of minutes. }
@@ -5724,13 +5809,16 @@ var
                   { OWNER RULING 2026-08-26: warning, not info. This is the same
                     fact a compiler reports as "value assigned ... never used"
                     (H2077), and compilers do not whisper it. }
-                  { 1.68.2 FP: "overwritten" only when a LATER store to the same local exists; a last store nobody reads is "never read afterwards". }
-                  Emit('overwrite-before-read', 'warning',
-                    Format('Assignment to %s"%s" is %s (dead store).',
-                      [if Vars.Get(Tgt).Kind = vkParamValue then 'value parameter ' else '',
-                       Vars.Get(Tgt).Name,
-                       if LaterStoreExists(Tgt, Integer(It.Node.StartByte)) then 'overwritten before it is read'
-                       else 'never read afterwards']), ROW, COL);
+                  { 1.71: "overwritten" only when every way to the end stores again (the overwrite post-dominates),
+                    "never read afterwards" when none does. On some ways only = a default written first and replaced
+                    where the value is needed: silent. }
+                  var Fate: TDeadStoreFate:= DeadStoreFate(Cfg, PF.Src, Vars, B, I, Tgt);
+                  if Fate <> dsfStoredOnSomeWays then
+                    Emit('overwrite-before-read', 'warning',
+                      Format('Assignment to %s"%s" is %s (dead store).',
+                        [if Vars.Get(Tgt).Kind = vkParamValue then 'value parameter ' else '',
+                         Vars.Get(Tgt).Name,
+                         if Fate = dsfStoredOnAllWays then 'overwritten before it is read' else 'never read afterwards']), ROW, COL);
                   ObrReported := ObrReported + [Integer(It.Node.StartByte)];
                 end;
                 { backward transfer for this item (mirror TLiveness.Transfer) }
@@ -6441,7 +6529,7 @@ begin
               inside TBnRun means TBnRun.Lookup(...; out AInfo), while a free
               Lookup(const AClassQName, AMember: string) in another unit said
               "const" and reported Info at error severity on the line that
-              fills it (run_uba_method_homonym.ps1). A method whose mode at
+              fills it (DLTester DLT.T4as4.UbaMethodHomonym). A method whose mode at
               this position differs makes the call ambiguous -> pmUnknown. }
             if Syms[I].Signature = '' then Continue;
             if Syms[I].Kind = skMethod then

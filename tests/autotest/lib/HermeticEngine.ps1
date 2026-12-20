@@ -18,6 +18,13 @@ function Copy-EngineCompanions {
   if (Test-Path -LiteralPath (Join-Path $From 'rules')) { Copy-Item -LiteralPath (Join-Path $From 'rules') -Destination $To -Recurse }
 }
 
+# 1.71: the copy is always called drag-lint.exe. When the caller named another file (<dir>\other.exe), THAT file becomes it;
+# before, the folder's own drag-lint.exe was returned and the run judged another engine without a word.
+function Copy-NamedEngine {
+  param([string] $Src, [string] $To)
+  if ((Split-Path -Leaf $Src) -ne 'drag-lint.exe') { Copy-Item -LiteralPath $Src -Destination (Join-Path $To 'drag-lint.exe') -Force }
+}
+
 function Test-HermeticLeaseLive {
   param([string] $Entry)
   foreach ($l in @(Get-ChildItem -LiteralPath $Entry -File -Filter 'lease-*' -ErrorAction SilentlyContinue)) {
@@ -37,6 +44,7 @@ function Get-HermeticEngine {
     if (-not (Test-Path -LiteralPath (Join-Path $own 'drag-lint.exe'))) {
       [IO.Directory]::CreateDirectory($own) | Out-Null
       Copy-EngineCompanions $dir $own
+      Copy-NamedEngine $src $own
     }
     $ownExe = Join-Path $own 'drag-lint.exe'
     if (-not (Test-Path -LiteralPath $ownExe)) { throw "Get-HermeticEngine: no engine copy at $ownExe (made from $src)" }
@@ -48,6 +56,7 @@ function Get-HermeticEngine {
   $rf  = @(Get-ChildItem -LiteralPath (Join-Path $dir 'rules') -File -Recurse -ErrorAction SilentlyContinue)
   $rk  = '{0}-{1}-{2}' -f $rf.Count, ($rf | Measure-Object -Property Length -Sum).Sum, [long](($rf | ForEach-Object { $_.LastWriteTimeUtc.Ticks } | Measure-Object -Maximum).Maximum)
   $key = '{0}-{1}-r{2}' -f $fi.Length, $fi.LastWriteTimeUtc.Ticks, $rk
+  if ($fi.Name -ne 'drag-lint.exe') { $key += '-' + $fi.BaseName }  # never an entry made from the drag-lint.exe beside it
   $root = Join-Path ([IO.Path]::GetTempPath()) 'drag-lint-hermetic'
   $dest = Join-Path $root $key
   $out  = Join-Path $dest 'drag-lint.exe'
@@ -83,6 +92,7 @@ function Get-HermeticEngine {
   $tmp = Join-Path $root ('tmp-' + [guid]::NewGuid().ToString('N'))
   [IO.Directory]::CreateDirectory($tmp) | Out-Null
   Copy-EngineCompanions $dir $tmp
+  Copy-NamedEngine $src $tmp
   [IO.File]::WriteAllText((Join-Path $tmp $lease), '')
   try { [IO.Directory]::Move($tmp, $dest) } catch { [IO.Directory]::Delete($tmp, $true) }
   if (Test-Path -LiteralPath $dest) { try { [IO.File]::WriteAllText((Join-Path $dest $lease), '') } catch { $null = $_ } }

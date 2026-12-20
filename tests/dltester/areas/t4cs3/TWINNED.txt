@@ -26,7 +26,7 @@ run_index_walk_progress.ps1 -> DLT.T4cs3.IndexWalkProgress   (twin (13 tests, 1:
 run_lone_cr_line_accounting.ps1 -> DLT.T4cs3.LoneCrLineAccounting   (twin (13 tests, 1:1))   AGREE
 run_marker_malformed_advises_every_form.ps1 -> DLT.T4cs3.MarkerMalformedAdvisesEveryForm   (twin (16 tests, 1:1))   AGREE DELETED 1.70 TESTCONVBD (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 16 of 16)
 run_marker_metric_scope.ps1 -> DLT.T4cs3.MarkerMetricScope   (twin (26 tests, 1:1))   AGREE DELETED 1.70 TESTCONVBD (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 26 of 26)
-run_marker_rules_dir.ps1 -> DLT.T4cs3.MarkerRulesDir   (twin (4 tests, 1:1))   AGREE
+run_marker_rules_dir.ps1 -> DLT.T4cs3.MarkerRulesDir   (twin (4 tests, 1:1))   AGREE DELETED 1.71 OKLINES (exe-mode AGREE PASS/PASS, same engine, 4 ok lines = 4 tests; RED: stub engine errors 4 of 4 and the runner fails under it)
 run_marker_unused_optin_gated_rules.ps1 -> DLT.T4cs3.MarkerUnusedOptinGatedRules   (twin (7 tests; the runner 6+n checks fold the n ON-rule checks into one test))   AGREE
 run_marker_unused_project_scope.ps1 -> DLT.T4cs3.MarkerUnusedProjectScope   (twin (21 tests, 1:1))   AGREE
 run_no_manifest_warning.ps1 -> DLT.T4cs3.NoManifestWarning   (twin (5 tests, 1:1))   AGREE DELETED 1.69.1 TESTCONV6 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 5 of 5)

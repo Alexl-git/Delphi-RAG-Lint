@@ -1,0 +1,2 @@
+run_v156_G46.ps1 -> DLT.V171g41g46.G46   (check-for-check, labels in parity\labels\autotest__run_v156_G46.labels) DELETED 1.71 G41G46 (exe-mode AGREE PASS/PASS 22/22 same engine, PS 76 s vs twin 85 s; RED: stub engine fails 18 of 22, the same checks as the runner)
+run_v156_G41.ps1 -> DLT.T170n.V156G41   already twinned and DELETED 1.70 TESTCONVN (t170n); nothing to do in this lane

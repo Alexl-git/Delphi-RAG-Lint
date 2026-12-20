@@ -295,7 +295,7 @@ three surfaces -- IDE menu, CLI, and MCP.
       delegate / factory) -- so unsupported-form usage is visible, not silent.
 - [ ] **HW5 CLI parity.** `drag-lint wiring --qname ImcSTATIONS --db <DB> --format
       json` returns `{implementations:[{impl,lifetime,file,line}], resolved_at:[],
-      event_handlers:[]}`. The bundled smoke `tests/autotest/run_wiring.ps1`
+      event_handlers:[]}`. The bundled smoke `DLTester DLT.T3s11.Wiring`
       asserts all of the above (8/8, including the MCP round-trip) -- run it for a
       one-shot check.
 - [ ] **HW6 MCP parity.** With `drag-lint serve --db <DB>`, `tools/list` includes

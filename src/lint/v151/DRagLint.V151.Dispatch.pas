@@ -272,6 +272,9 @@ uses
   , DRagLint.V169.RcH2
   , DRagLint.V169.AliasRules
   , DRagLint.V169.Sonar4
+  , DRagLint.V200.SqlRules
+  , DRagLint.V200.RuleSec2
+  , DRagLint.V171.RuleRes
   ;
 
 type
@@ -438,7 +441,13 @@ begin
     // v169 lane READ169-ALIAS (1.69): interface-object-mixing-across-routines (OFF, needs --db; reads the G-57 alias facts).
     Lane('ALIASMIX', TV169AliasRules.Catalog, TV169AliasRules.CheckFile, NoFileCheck, NoBytesCheck, TV169AliasRules.CheckProject),
     // v169 lane SONAR-4 (1.69): secret-in-config-file (SQ-4), sent-not-handled (G-71, lint-all --counterpart-db).
-    Lane('SONAR4',   TV169Sonar4Rules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV169Sonar4Rules.CheckProject)];
+    Lane('SONAR4',   TV169Sonar4Rules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV169Sonar4Rules.CheckProject),
+    // 2.0: SQL text rules over Pascal strings, form properties and .sql files.
+    Lane('SQLTEXT',  TV200SqlRules.Catalog, TV200SqlRules.CheckFile, TV200SqlRules.CheckDfm, NoBytesCheck, TV200SqlRules.CheckProject),
+    // v200 security rules: data-sized allocations, kernel-object access, authorization of privileged actions.
+    Lane('RULESEC2', TV200RuleSec2Rules.Catalog, TV200RuleSec2Rules.CheckFile, NoFileCheck, NoBytesCheck, TV200RuleSec2Rules.CheckProject),
+    // v171 lane RULERES: field-object-overwritten, guarded-variable-reassigned, local-time-as-instant (all need --db).
+    Lane('RULERES',  TV171RuleResRules.Catalog, TV171RuleResRules.CheckFile, NoFileCheck, NoBytesCheck, TV171RuleResRules.CheckProject)];
 end;
 
 procedure BuildDecls;

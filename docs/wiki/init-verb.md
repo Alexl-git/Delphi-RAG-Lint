@@ -24,4 +24,4 @@ Each step's output is echoed under a `step n/4` heading. A failing step stops th
 * `--dry-run` -- prints the four commands and runs none of them: nothing is registered, indexed or written.
 * `--home-dir <dir>` / `--appdata-dir <dir>` -- passed to step 4: where the client files are looked for (used by tests; the defaults are your user profile and `%APPDATA%`).
 
-Tests: `tests\autotest\run_init_verb.ps1` (scratch engine copy and scratch home; it asserts the real client files are unchanged).
+Tests: `DLTester DLT.T4fs6.InitVerb` (scratch engine copy and scratch home; it asserts the real client files are unchanged).

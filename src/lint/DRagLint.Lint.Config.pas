@@ -38,6 +38,9 @@ const
   /// of a template file (relative to the config file's folder). Absent or empty: file-header
   /// falls back to drag-lint-header.txt found from the unit's folder upwards.</summary>
   STROPT_HEADER = 'header';
+  /// <summary>String option `accepted_time_source`: the time functions the project uses on purpose (a string, or an array of
+  /// strings). Read by local-time-as-instant; "Now" in it accepts stored and sent local times.</summary>
+  STROPT_TIME_SOURCE = 'accepted_time_source';
   /// <summary>Prefix that marks a "disallowed"."names" entry as a form-file property policy
   /// (disallowed-dfm-property). Kept as the fallback of the dedicated key
   /// "disallowed"."dfm_properties" (INBOX-151 #3).</summary>
@@ -403,6 +406,14 @@ type
     /// <summary>"schema_rules" -> "local_naming_match" (owner FR-6, 1.54 G-72): a local named after a
     /// field (tDIMABBR, fldDIMABBR) counts as that field for the schema rules. False when absent.</summary>
     SchemaLocalNamingMatch: Boolean;
+    /// <summary>"authorization" -> "checks": the routines, flags and attributes that check the rights of the caller
+    /// (rule privileged-action-without-check). Empty when absent.</summary>
+    /// <remarks>Name patterns with `*` and `?`; a profile's list is appended to the top-level one.</remarks>
+    AuthorizationChecks: TArray<string>;
+    /// <summary>"authorization" -> "actions": the project routines only a checked caller may reach. Empty when absent.</summary>
+    AuthorizationActions: TArray<string>;
+    /// <summary>"authorization" -> "handlers": when given, only a path that starts in a routine of this list is reported.</summary>
+    AuthorizationHandlers: TArray<string>;
     /// <summary>True when the config gave "rule_time_budget_ms" (PLAN 1.52 D9).</summary>
     RuleTimeBudgetSet: Boolean;
     /// <summary>The "rule_time_budget_ms" value as given (0 = budget off); read it through
@@ -1421,7 +1432,29 @@ const
   KEY_BUDGET    = 'rule_time_budget_ms';
   KEY_SCHEMA    = 'schema_rules';       { 1.54 FRAME: owner FR-6 }
   KEY_LOCALS    = 'local_naming_match';
+  KEY_AUTH      = 'authorization';
+
+  { The name list AKey of the authorization block, appended to AList. }
+  procedure ReadNames(const ABlock: TJSONObject; const AKey: string; var AList: TArray<string>);
+  begin
+    var LValue: TJSONValue:= ABlock.GetValue(AKey);
+    if LValue = nil then Exit;
+    if LValue is not TJSONArray then
+      raise ELintConfigError.Create('config: "' + KEY_AUTH + '.' + AKey + '" must be a list of names');
+    for var LName: TJSONValue in (LValue as TJSONArray) do
+      if Trim(LName.Value) <> '' then AList:= AList + [Trim(LName.Value)];
+  end;
+
 begin
+  if AObj.GetValue(KEY_AUTH) <> nil then
+  begin
+    if AObj.GetValue(KEY_AUTH) is not TJSONObject then
+      raise ELintConfigError.Create('config: "' + KEY_AUTH + '" must be an object with checks/actions/handlers lists');
+    var LAuth: TJSONObject:= AObj.GetValue(KEY_AUTH) as TJSONObject;
+    ReadNames(LAuth, 'checks', AuthorizationChecks);
+    ReadNames(LAuth, 'actions', AuthorizationActions);
+    ReadNames(LAuth, 'handlers', AuthorizationHandlers);
+  end;
   if AObj.GetValue(KEY_OVERRIDES) <> nil then
   begin
     if AObj.GetValue(KEY_OVERRIDES) is not TJSONObject then
@@ -1651,7 +1684,7 @@ end;
 procedure TLintConfig.ApplyStringOptions(const AObj: TJSONObject);
 const
   { the top-level keys read as string options; one row per option }
-  STRING_OPTION_KEYS: array[0..0] of string = (STROPT_HEADER);
+  STRING_OPTION_KEYS: array[0..1] of string = (STROPT_HEADER, STROPT_TIME_SOURCE);
 begin
   for var Key: string in STRING_OPTION_KEYS do
   begin

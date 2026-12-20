@@ -64,7 +64,7 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Hash, System.DateUtils,
-  System.Generics.Collections, System.RegularExpressions, System.StrUtils, FireDAC.Comp.Client, FireDAC.Stan.Param,
+  System.Generics.Collections, System.Generics.Defaults, System.RegularExpressions, System.StrUtils, FireDAC.Comp.Client, FireDAC.Stan.Param,
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses; the other CliError consts are other verbs' errors
   DRagLint.Core.Model, // dl:unit DRagLint.Core.Model accepted -- draglint_version is the tool version the SBOM metadata names as its creator; the model unit owns that constant
   DRagLint.Storage.SQLite,
@@ -572,9 +572,15 @@ begin
   if Length(FScopes) = 0 then
     for LScope in DEFAULT_UNIT_SCOPES do
       FScopes:= FScopes + [LScope];
-  { Every unit file of the project index is in the closure; ascending id = a stable unit order. }
-  LIds:= FIndexes[CProjectDb].Paths.Keys.ToArray;
-  TArray.Sort<Int64>(LIds);
+  { Every unit file of the project index is in the closure, in path order: an id order is stable within one
+    database only (1.71 IDORDER). }
+  var LPaths:= FIndexes[CProjectDb].Paths;
+  LIds:= LPaths.Keys.ToArray;
+  TArray.Sort<Int64>(LIds, TComparer<Int64>.Construct(
+    function(const pLeft, pRight: Int64): Integer
+    begin
+      Result:= CompareText(LPaths[pLeft], LPaths[pRight]);
+    end));
   for LFileId in LIds do
     FileUnit(CProjectDb, LFileId);
   while FQueue.Count > 0 do

@@ -2,7 +2,7 @@ unit uTaintProbe;
 
 { data_flows probe (taint wave T1, plan docs\superpowers\plans\
   2026-10-27-taint-interprocedural-plan.md section 9). One routine per shape;
-  tests\autotest\run_dataflow_facts.ps1 indexes this file and asserts the rows.
+  DLTester DLT.T4cs3.DataflowFacts indexes this file and asserts the rows.
   The runner locates sites by the marker comments, never by line number. }
 
 interface

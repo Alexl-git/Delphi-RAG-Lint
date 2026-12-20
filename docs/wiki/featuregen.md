@@ -6,7 +6,7 @@ built from it. It replaced the PowerShell scripts `tools\feature-registry.ps1`,
 outputs it writes are byte-identical to what those scripts wrote; the golden files under
 `src\tools\featuregen\tests\fixtures\golden` are the proof). It is a developer tool: it
 needs a repository clone, and it is never part of a release package -- the payload guard
-(`tests\autotest\run_release_pack_payload_guard.ps1`) fails if `pack-lint-release.ps1`
+(`DLTester DLT.T4e4.ReleasePackPayloadGuard`) fails if `pack-lint-release.ps1`
 ever names it.
 
 Source: `src\tools\featuregen\`. Build: `build\_build_featuregen_local.bat` (Win64; the exe
@@ -62,6 +62,8 @@ the harvested engine `--help`. Findings print as `C: C<n> <id>: ...`.
 | C3 | "Planned", "until then", "not yet" or "coming" (whole words, any case) in the prose of an entry whose status is `shipped`. |
 | C4 | A NOTE, never a failure: `docs-stale:` lists shipped entries verified before the newest commit that touched their verb's source (the unit named after the verb, e.g. `DRagLint.Charts.Ask.pas` for `ask`, or `sources` in `docs-check.json`). Needs `git` on PATH and a git checkout. |
 
+Public names (check A, every level): entry text (every string but a surface path, so usage, flags and help lines too) and every hand-written page under `docs\wiki` must not name an internal project, a lane id or a lane path. The forbidden shapes and the allowed real CLI tokens (`--impl orm3`, `--hook micronite`) are data in `features\public-names.json`; an allow row without a `why` is a failure. Test: `Names.*` in `FeatureGenTests.dpr`.
+
 Waiving an intentional example: a row in `features\docs-check.json`,
 `{ "check": "C1", "where": "<entry id, or wiki page stem for page text>", "token": "--flag", "why": "<reason>" }`
 (token: the flag, the path as written, or the phrase in lower case). A row with no `why` is a
@@ -98,10 +100,9 @@ is repeatable. Only public entries (not `internal` / `planned` / removed) take b
 `FeatureGenTests` pins the claim order, and the frozen fixture
 `src\tools\featuregen\tests\fixtures\help-verb-reference-1.33.0.txt` is checked by Help.FrozenBannerPreserved: every line of it must still appear, in order, in featuregen's own verb-reference render (insertions are allowed; no exe is read).
 
-## Entries with no IDE surface (ccess)
+## Entries with no IDE surface (`access`)
 
-A shipped or experimental entry that no IDE menu, context menu, About button or tool window reaches must say WHY, so a missing menu is a decision and not an oversight. eaturegen review-access sets two optional entry fields: ccess (cli-only = a verb only, epo-tooling = a script or gate run from a clone, standalone-app = a separate program with its own UI) and ccessReviewed {date, by}. udit reports 
-o-access until one is set. An entry that gets an IDE surface later drops the field.
+A shipped or experimental entry that no IDE menu, context menu, About button or tool window reaches must say WHY, so a missing menu is a decision and not an oversight. `featuregen review-access` sets two optional entry fields: `access` (cli-only = a verb only, repo-tooling = a script or gate run from a clone, standalone-app = a separate program with its own UI) and `accessReviewed` {date, by}. `audit` reports `no-access` until one is set. An entry that gets an IDE surface later drops the field.
 
 ## Verbs that take no flags (noFlags)
 

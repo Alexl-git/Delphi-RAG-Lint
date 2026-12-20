@@ -267,36 +267,6 @@ autotest__run_index_never_downgrades_resolver	R5 exits non-zero	TDLT4fs8IndexNev
 autotest__run_index_never_downgrades_resolver	R5 names both versions	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
 autotest__run_index_never_downgrades_resolver	R5 file byte-identical	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
 autotest__run_index_never_downgrades_resolver	R5 stamp still the NEWER one	TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	exe	check-for-check
-autotest__run_lint_own_roots	own-roots selftest	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
-autotest__run_lint_own_roots	fixture indexed	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
-autotest__run_lint_own_roots	scan excludes vendor	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
-autotest__run_lint_own_roots	POSITIVE CONTROL: the bare run produced findings at all	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
-autotest__run_lint_own_roots	skip line present	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
-autotest__run_lint_own_roots	skip NAMES the root	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
-autotest__run_lint_own_roots	declared root included	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
-autotest__run_lint_own_roots	skip line present in REPORT FILE	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
-autotest__run_lint_own_roots	skip block in REPORT FILE names the root	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
-autotest__run_lint_own_roots	no clone across the boundary	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
-autotest__run_lint_own_roots	store rule fires on our own dead export	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
-autotest__run_lint_own_roots	store rule silent on vendor dead export	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
-autotest__run_lint_own_roots	third-party flag re-includes	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
-autotest__run_lint_own_roots	clone found when included	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
-autotest__run_lint_own_roots	store rule fires on vendor when included	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
-autotest__run_lint_own_roots	empty ownRoots exits 2	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
-autotest__run_lint_own_roots	empty ownRoots explains	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
-autotest__run_lint_own_roots	manifest-fallback fixture indexed	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
-autotest__run_lint_own_roots	manifest fallback: vendor sibling skipped	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
-autotest__run_lint_own_roots	manifest fallback: skip line present	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
-autotest__run_lint_own_roots	manifest fallback: --lint-third-party restores vendor sibling	TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck	exe	check-for-check
-autotest__run_menu_drift_guard	negative control: unseeded -> exit 0, missing=0 unregistered=0 moved=0	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
-autotest__run_menu_drift_guard	control 1: entry deleted -> exit 1, exactly one UNREGISTERED	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
-autotest__run_menu_drift_guard	control 2: caption changed -> exit 1, exactly one MISSING with renamed?	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
-autotest__run_menu_drift_guard	control 3: parent changed -> exit 1, exactly one MOVED	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
-autotest__run_menu_drift_guard	control 4: helper renamed -> exit 0, no drift	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
-autotest__run_menu_drift_guard	control 5: dynamic caption -> exit 0, missing=0, notes = baseline + 1	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
-autotest__run_menu_drift_guard	stale control: touched unit -> exit 3 + stale message	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
-autotest__run_menu_drift_guard	real: the plugin menu matches the registry (menu-drift exit 0)	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
-autotest__run_menu_drift_guard	run_menu_drift_guard	TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck	exe	check-for-check
 autotest__run_no_python_guard	positive control: "& python -c 1" is reported	TDLT4fs8NoPythonGuardTest.T1NoPythonCheck	none	check-for-check
 autotest__run_no_python_guard	negative control: comment / message mentions are allowed	TDLT4fs8NoPythonGuardTest.T1NoPythonCheck	none	check-for-check
 autotest__run_no_python_guard	no file invokes <*> (<*> REAL hits)	TDLT4fs8NoPythonGuardTest.T1NoPythonCheck	none	check-for-check

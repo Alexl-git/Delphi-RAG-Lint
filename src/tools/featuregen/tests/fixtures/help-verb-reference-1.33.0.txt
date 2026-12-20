@@ -176,7 +176,7 @@
                                --trace appends every relayed LSP message to <file> with a direction tag (C>S / S>C); off by default.
                                --merge-diagnostics: append drag-lint's lint findings to DelphiLSP's publishDiagnostics (one notification, source-tagged); OFF by default.
                                --merge-completion: union drag-lint's completion items into DelphiLSP's reply, keyed on (label, kind); DelphiLSP's items first; OFF by default.
-                               --merge-hover: append drag-lint's hover facts to DelphiLSP's hover after a --- rule, or answer with them alone when DelphiLSP has none; OFF by default.
+                               --merge-hover: append drag-lint's hover facts of the symbol DelphiLSP's declaration link names to its hover after a --- rule (no such symbol in the index: nothing), or answer alone when DelphiLSP has none; OFF by default.
                                --merge-definition: drag-lint's definition when DelphiLSP's is null or empty; answer references and workspace/symbol in the proxy (DelphiLSP has neither); OFF by default.
                                --merge-budget-ms <n>: per-frame budget for a merge handler; over budget forwards DelphiLSP's bytes untouched (default 300).
                                --delphi-lsp-bits 32|64: which DelphiLSP the proxy spawns (64 = bin64\DelphiLSP.exe, the default; 32 = bin\DelphiLSP.exe); --delphi-lsp <path> wins over it.

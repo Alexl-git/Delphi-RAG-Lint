@@ -3,13 +3,16 @@ unit DLT.T2d1.CyclefixC3FalsePositives;
 /// <summary>Two `cycles --plan` refusals that fired on text the compiler does not see: init-order on a routine
 /// named only in a comment (three comment shapes: mechanical), and edge-still-used on an inherited class member
 /// (mechanical), each with a positive control that is still refused / inverted.</summary>
-/// <remarks>Twin of tests\autotest\run_cyclefix_c3_false_positives.ps1 (17 checks -> 17 tests, same
-/// expectations). Fixtures tests\fixtures\cyclefix\initorder and r1stillused. Category t2d1.</remarks>
+/// <remarks>Twin of the retired tests\autotest\run_cyclefix_c3_false_positives.ps1 (19 checks -> 19 tests, check for check:
+/// m0/m1/m2 per mechanical case, r0/r1 per refused case, m3 and not-in-chain r0/r1). The script runs once in [SetupFixture]
+/// into a TC4Rec; one test case per Check id asserts it. Fixtures tests\fixtures\cyclefix\initorder and r1stillused.
+/// Category t2d1.</remarks>
 
 interface
 
 uses
-  DUnitX.TestFramework;
+  DUnitX.TestFramework,
+  DLT.T2c4.Common;
 
 type
   /// <summary>One planned case: exit code, plan text, and the plan dump's verdict and refusals for cycle 1.</summary>
@@ -26,31 +29,20 @@ type
   TDLT2d1CyclefixC3FalsePositivesTest = class
   strict private
     FWork: string;
-    FBraceMulti, FParenStar, FBraceOne, FRealCall, FCommentCall, FInherited, FNotInChain: TC3Plan;
+    FRec: TC4Rec;
     function GetPlan(const pDproj, pTag, pFile: string; pDropShow: Boolean; const pInsert, pFrom, pTo: string): TC3Plan;
-    procedure Mechanical(const pPlan: TC3Plan; const pKind: string);
-    procedure Refused(const pPlan: TC3Plan; const pKind: string);
+    procedure Mechanical(const pTag: string; const pPlan: TC3Plan; const pKind: string);
+    procedure Refused(const pTag: string; const pPlan: TC3Plan; const pKind: string);
   public
-    /// <summary>Plans every case once.</summary>
+    /// <summary>Plans every case once and records every check.</summary>
     [SetupFixture] procedure SetupFixture;
-    /// <summary>Drops the scratch folder.</summary>
+    /// <summary>Drops the scratch folder and the recorder.</summary>
     [TearDownFixture] procedure TearDownFixture;
-    /// <summary>a: a multi-line brace comment naming Show is mechanical.</summary>
-    [Test] procedure A_BraceMultiMechanical;
-    /// <summary>a: a (* *) comment naming Show is mechanical.</summary>
-    [Test] procedure A_ParenStarMechanical;
-    /// <summary>a: a one-line brace comment naming Show is mechanical.</summary>
-    [Test] procedure A_BraceOneMechanical;
-    /// <summary>a: control, the shipped real call is refused init-order.</summary>
-    [Test] procedure A_RealCallRefused;
-    /// <summary>a: control, closed comments then a real call is refused init-order.</summary>
-    [Test] procedure A_CommentThenCallRefused;
-    /// <summary>b: the inherited class member is mechanical, no edge-still-used.</summary>
-    [Test] procedure B_InheritedMechanical;
-    /// <summary>b: the inherited R1Note is not inverted (no R1NotePtr).</summary>
-    [Test] procedure B_InheritedNotInverted;
-    /// <summary>b: control, without the inheritance R1Note binds to the unit routine and is inverted.</summary>
-    [Test] procedure B_NotInChainInverted;
+    /// <summary>One test per Check of the runner.</summary>
+    /// <param name="pId">Check id.</param>
+    [Test]
+    [TestCaseProvider('DLTC4Checks')]
+    procedure TT2d1CyclefixC3Check(const pId: string);
   end;
 
 implementation
@@ -126,83 +118,66 @@ begin
     end;
 end;
 
-procedure TDLT2d1CyclefixC3FalsePositivesTest.Mechanical(const pPlan: TC3Plan; const pKind: string);
+procedure TDLT2d1CyclefixC3FalsePositivesTest.Mechanical(const pTag: string; const pPlan: TC3Plan; const pKind: string);
 begin
-  Assert.AreEqual(0, pPlan.Exit, 'planned (exit 0)');
-  Assert.IsFalse(pPlan.Text.Contains('refused: ' + pKind), 'refused: ' + pKind + ' in plan');
-  Assert.AreEqual('mechanical', pPlan.Verdict, '[' + pPlan.Verdict + ' / ' + pPlan.Refusals + ']');
+  FRec.Add(pTag + ' m0', pPlan.Exit = 0, 'exit=' + pPlan.Exit.ToString);
+  FRec.Add(pTag + ' m1', not pPlan.Text.Contains('refused: ' + pKind), 'refused: ' + pKind + ' in plan');
+  FRec.Add(pTag + ' m2', pPlan.Verdict = 'mechanical', '[' + pPlan.Verdict + ' / ' + pPlan.Refusals + ']');
 end;
 
-procedure TDLT2d1CyclefixC3FalsePositivesTest.Refused(const pPlan: TC3Plan; const pKind: string);
+procedure TDLT2d1CyclefixC3FalsePositivesTest.Refused(const pTag: string; const pPlan: TC3Plan; const pKind: string);
 begin
-  Assert.AreEqual(0, pPlan.Exit, 'planned (exit 0)');
-  Assert.IsTrue(pPlan.Text.Contains('refused: ' + pKind) and (',' + pPlan.Refusals + ',').Contains(',' + pKind + ','),
+  FRec.Add(pTag + ' r0', pPlan.Exit = 0, 'exit=' + pPlan.Exit.ToString);
+  FRec.Add(pTag + ' r1', pPlan.Text.Contains('refused: ' + pKind) and (',' + pPlan.Refusals + ',').Contains(',' + pKind + ','),
     '[' + pPlan.Verdict + ' / ' + pPlan.Refusals + ']');
+end;
+
+function Ids: TArray<string>;
+begin
+  Result:= nil;
+  for var T: string in ['brace-multi', 'paren-star', 'brace-one']  do
+    Result:= Result + [T + ' m0', T + ' m1', T + ' m2'];
+  Result:= Result + ['real-call r0', 'real-call r1', 'comment-then-call r0', 'comment-then-call r1'];
+  Result:= Result + ['inherited m0', 'inherited m1', 'inherited m2', 'inherited m3', 'not-in-chain r0', 'not-in-chain r1'];
 end;
 
 procedure TDLT2d1CyclefixC3FalsePositivesTest.SetupFixture;
 begin
+  FRec:= TC4Rec.Create;
   FWork:= TDLWorkDir.New('t2d1-cfc3');
-  FBraceMulti:= GetPlan('InitOrder.dproj', 'brace-multi', 'DemoBlueprint.pas', True,
-    '  { the drawing'#10'    is opened by Show later }', '', '');
-  FParenStar:= GetPlan('InitOrder.dproj', 'paren-star', 'DemoBlueprint.pas', True,
-    '  (* the drawing'#10'     is opened by Show later *)', '', '');
-  FBraceOne:= GetPlan('InitOrder.dproj', 'brace-one', 'DemoBlueprint.pas', True, '  { Show is called later }', '', '');
-  FRealCall:= GetPlan('InitOrder.dproj', 'real-call', '', False, '', '', '');
-  FCommentCall:= GetPlan('InitOrder.dproj', 'comment-then-call', 'DemoBlueprint.pas', False,
-    '  { Show is called below }'#10'  (* and again *)', '', '');
-  FInherited:= GetPlan('R1StillUsed.dproj', 'inherited', '', False, '', '', '');
-  FNotInChain:= GetPlan('R1StillUsed.dproj', 'not-in-chain', 'R1Form.pas', False, '', 'TR1Form = class(TR1Base)',
+  Mechanical('brace-multi', GetPlan('InitOrder.dproj', 'brace-multi', 'DemoBlueprint.pas', True,
+    '  { the drawing'#10'    is opened by Show later }', '', ''), 'init-order');
+  Mechanical('paren-star', GetPlan('InitOrder.dproj', 'paren-star', 'DemoBlueprint.pas', True,
+    '  (* the drawing'#10'     is opened by Show later *)', '', ''), 'init-order');
+  Mechanical('brace-one', GetPlan('InitOrder.dproj', 'brace-one', 'DemoBlueprint.pas', True, '  { Show is called later }', '', ''),
+    'init-order');
+  Refused('real-call', GetPlan('InitOrder.dproj', 'real-call', '', False, '', '', ''), 'init-order');
+  Refused('comment-then-call', GetPlan('InitOrder.dproj', 'comment-then-call', 'DemoBlueprint.pas', False,
+    '  { Show is called below }'#10'  (* and again *)', '', ''), 'init-order');
+  var Inh: TC3Plan:= GetPlan('R1StillUsed.dproj', 'inherited', '', False, '', '', '');
+  FRec.Add('inherited m0', Inh.Exit = 0, 'exit=' + Inh.Exit.ToString);
+  FRec.Add('inherited m1', not Inh.Text.Contains('refused: edge-still-used'), 'refused: edge-still-used in plan');
+  FRec.Add('inherited m2', Inh.Verdict = 'mechanical', '[' + Inh.Verdict + ' / ' + Inh.Refusals + ']');
+  FRec.Add('inherited m3', not Inh.Text.Contains('R1NotePtr'), 'no R1NotePtr for the inherited member');
+  var Nc: TC3Plan:= GetPlan('R1StillUsed.dproj', 'not-in-chain', 'R1Form.pas', False, '', 'TR1Form = class(TR1Base)',
     'TR1Form = class');
+  FRec.Add('not-in-chain r0', Nc.Exit = 0, 'planned (exit 0)');
+  FRec.Add('not-in-chain r1', Nc.Text.Contains('  R1NotePtr := R1Note;'), '[' + Nc.Verdict + ' / ' + Nc.Refusals + ']');
 end;
 
 procedure TDLT2d1CyclefixC3FalsePositivesTest.TearDownFixture;
 begin
   TDLWorkDir.Drop(FWork);
+  FRec.Free;
 end;
 
-procedure TDLT2d1CyclefixC3FalsePositivesTest.A_BraceMultiMechanical;
+procedure TDLT2d1CyclefixC3FalsePositivesTest.TT2d1CyclefixC3Check(const pId: string);
 begin
-  Mechanical(FBraceMulti, 'init-order');
-end;
-
-procedure TDLT2d1CyclefixC3FalsePositivesTest.A_ParenStarMechanical;
-begin
-  Mechanical(FParenStar, 'init-order');
-end;
-
-procedure TDLT2d1CyclefixC3FalsePositivesTest.A_BraceOneMechanical;
-begin
-  Mechanical(FBraceOne, 'init-order');
-end;
-
-procedure TDLT2d1CyclefixC3FalsePositivesTest.A_RealCallRefused;
-begin
-  Refused(FRealCall, 'init-order');
-end;
-
-procedure TDLT2d1CyclefixC3FalsePositivesTest.A_CommentThenCallRefused;
-begin
-  Refused(FCommentCall, 'init-order');
-end;
-
-procedure TDLT2d1CyclefixC3FalsePositivesTest.B_InheritedMechanical;
-begin
-  Mechanical(FInherited, 'edge-still-used');
-end;
-
-procedure TDLT2d1CyclefixC3FalsePositivesTest.B_InheritedNotInverted;
-begin
-  Assert.IsFalse(FInherited.Text.Contains('R1NotePtr'), 'no R1NotePtr for the inherited member');
-end;
-
-procedure TDLT2d1CyclefixC3FalsePositivesTest.B_NotInChainInverted;
-begin
-  Assert.AreEqual(0, FNotInChain.Exit, 'planned (exit 0)');
-  Assert.IsTrue(FNotInChain.Text.Contains('  R1NotePtr := R1Note;'), '[' + FNotInChain.Verdict + ' / ' + FNotInChain.Refusals + ']');
+  FRec.AssertCheck(pId);
 end;
 
 initialization
+  TC4Registry.Add('TT2d1CyclefixC3Check', Ids);
   TDUnitX.RegisterTestFixture(TDLT2d1CyclefixC3FalsePositivesTest);
 
 end.

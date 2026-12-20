@@ -1,6 +1,6 @@
 program LoginDirect;
 
-{ Fixture of run_v168_HBLOGIN.ps1, L5: the program block shows the login itself (ShowModal written in the block) -> YES. }
+{ Fixture of retired runner run_v168_HBLOGIN, L5: the program block shows the login itself (ShowModal written in the block) -> YES. }
 
 uses
   Vcl.Forms,

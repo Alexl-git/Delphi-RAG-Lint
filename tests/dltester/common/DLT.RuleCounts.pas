@@ -6,7 +6,7 @@ unit DLT.RuleCounts;
 /// summary.total, the rows with fixable = true, the rows with default_enabled = true. They are
 /// pinned, not derived: a count taken from the engine under test would make the guard unable to
 /// fail. After adding a rule, edit the three constants below (and the PS runners'
-/// run_v151_frame_guard.ps1 / run_v152_frame_guard.ps1 defaults) and nothing else.</remarks>
+/// DLTester DLT.T4cs5.V151FrameGuard / DLTester DLT.T4as4.V152FrameGuard defaults) and nothing else.</remarks>
 
 interface
 
@@ -15,8 +15,8 @@ const
   RULES_EXPECT_TOTAL = 631;
   /// <summary>Rules with fixable = true. 1.68.1: 161.</summary>
   RULES_EXPECT_FIXABLE = 161;
-  /// <summary>Rules with default_enabled = true. 1.68.1: 474; 1.69 CONSTSTR-RULE: 475; INT-ROLL2 (SONAR-3 + SONAR-2): 478; SONAR-4: 486; 1.70 SONARCRYPTO +4 (weak-hash ships OFF): 490.</summary>
-  RULES_EXPECT_ON = 490;
+  /// <summary>Rules with default_enabled = true. 1.68.1: 474; 1.69 CONSTSTR-RULE: 475; INT-ROLL2 (SONAR-3 + SONAR-2): 478; SONAR-4: 486; 1.70 SONARCRYPTO +4 (weak-hash ships OFF): 490; 1.71 RULESON legacy-initialization-section ON: 491.</summary>
+  RULES_EXPECT_ON = 491;
 
 implementation
 
