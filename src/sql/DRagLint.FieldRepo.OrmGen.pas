@@ -2014,6 +2014,13 @@ begin
   Result:= (pField.Kind <> obkUnknown) and (BIN_FILLS[pField.Kind] = '');
 end;
 
+{ 1.71 UPDATEORM: True when the enumeration type of a column is a SET by its name (T...Set). The repository does not say which
+  types are sets; what the generator writes for such a name (T.FromByte) is right for an enumeration too. }
+function IsSetTypeName(const pTypeName: string): Boolean;
+begin
+  Result:= pTypeName.EndsWith('Set', True);
+end;
+
 { 1.66 ORMT2-A: the BinRead line of one column (region 19); pPad = the width the assigned names are padded to }
 function BinReadLine(const pField: TOrmBinField; pPad: Integer): string;
 var
@@ -2023,7 +2030,9 @@ begin
     Exit(UnknownTypeLine(pField));
   if not BinReadAssigns(pField) then
     Exit(Format('  AReader.%s(f%s, ''%s'');', [BIN_FILLS[pField.Kind], pField.Name, pField.Name]));
-  Value:= 'AReader.' + Format(BIN_READS[pField.Kind], [pField.Name, pField.EnumType]);
+  { 1.71 UPDATEORM: ReadEnumByte raises for a set type (no ordinal range), so a set is read by its own FromByte }
+  Value:= if (pField.Kind = obkEnumByte) and IsSetTypeName(pField.EnumType) then pField.EnumType + '.FromByte(AReader.ReadByte)'
+    else 'AReader.' + Format(BIN_READS[pField.Kind], [pField.Name, pField.EnumType]);
   Result:= Format('  f%s:= %s;', [pField.Name.PadRight(pPad), Value]);
 end;
 
@@ -4483,7 +4492,9 @@ begin
     { 1.65 ORMT-A1 (E2b, Template spec 1.3 item 3): an enumeration starts at Low(T), whatever its column default }
     if CurField.ISENUM then
     begin
-      SectionCode.Add(Format('    f%s:= Low(%s);', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.ENUMTYPE]));
+      { 1.71 UPDATEORM: a SET type has no Low (E2008) }
+      SectionCode.Add(Format(if IsSetTypeName(CurField.ENUMTYPE) then '    f%s:= %s.FromByte(0);' else '    f%s:= Low(%s);',
+        [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.ENUMTYPE]));
       Continue;
     end;
     Def:= DefaultLiteral(CurField.DEFAULTVAL, CurField.VAR_TYPE);

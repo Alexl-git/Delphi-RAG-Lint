@@ -1,0 +1,14 @@
+unit DLT.Area.V171updateorm;
+
+/// <summary>Area manifest "v171updateorm": tests of the 1.71 lane UPDATEORM (what a real repo update-orm run over existing units got wrong).</summary>
+/// <remarks>Slicing rule (tests\dltester\README.md): a lane that owns an area edits only the files under its area folder.</remarks>
+
+interface
+
+implementation
+
+uses
+  DLT.V171updateorm.UsesRefresh,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-20 UPDATEORM: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V171updateorm.SetColumn;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-20 UPDATEORM: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+
+end.
