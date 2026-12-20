@@ -457,7 +457,9 @@ type
   /// read is listed as a write: 'inc-dec' (the argument of Inc or Dec), 'var-arg'
   /// (the argument bound to a var parameter of a resolved call; the site is
   /// listed as a reader AND a writer) or 'out-arg' (an out parameter; a writer
-  /// only); '' for every other site.
+  /// only); '' for every other site. Access is 'write-through' (REF_KIND_WRITE_THROUGH)
+  /// on a writer row whose site writes a member reached through this one
+  /// (`Edt.Binding.Field := X` for Edt and for Binding); '' for every other row.
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: [drag-lint]declaration (DRagLint.Query.Callers.pas) ?, [drag-lint]DRagLint.CLI.DoUsagesReadersWriters.RowsJson (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoUsagesReadersWriters.WriteRows (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Query.Callers.MemberUsersForName.AddRows (DRagLint.Query.Callers.pas), [drag-lint]DRagLint.Query.CopyShadow.KeepUserRows (DRagLint.Query.CopyShadow.pas) ?</para>
   /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.Query.Callers, [drag-lint]DRagLint.Query.CopyShadow</para>
@@ -472,6 +474,7 @@ type
     Confidence : string ;
     Resolution : string ;
     Arg        : string ;
+    Access     : string ;
   end;
 
   /// <summary>The users of one declaration, split into readers and writers.</summary>
@@ -521,9 +524,10 @@ type
 /// <returns>One TMemberUsers per declaration of AName. A property gathers its own
 /// bound accesses, the mentions of a backing field and the direct calls of its
 /// accessor methods. A field gathers the same for each property it backs, plus its own
-/// mentions. A getter gathers only reads, a setter only writes. One site appears
-/// once per direction, under its first route in that order; sites are per line,
-/// because a resolved row carries no column.</returns>
+/// mentions. A getter gathers only reads (and writes through the object it returns), a
+/// setter only writes. One site appears once per direction, under its first route in that
+/// order; sites are per line, so a line that holds a direct write and a write through the
+/// same member is listed once, as the direct write.</returns>
 /// <remarks>
 /// The accessor NAMES come from the property's declaration text, read from
 /// the file on disk, because symbols.prop_access keeps only 'ro'/'rw'/'wo' and
@@ -538,6 +542,11 @@ type
 /// unresolved or ambiguous call, a part of a longer expression (`Foo(F + 1)`,
 /// `Foo(F.X)`, `Foo(@F)`, `Foo(F[I])`), a call whose argument list is more than
 /// 12 lines long, and a site the source no longer matches (stale file).
+/// A write through a member chain (`Edt.Binding.Field := X`) stays a reader of Edt and of
+/// Binding and is ALSO a writer of each, with Access 'write-through', as plain `usages`
+/// counts it; the index holds a write-through ref at the same token. It is no writer of
+/// Binding's setter, which the assignment does not call. A chain with a call, a cast or an
+/// index in it, Inc of a chain and a `with` body have no such ref and stay readers.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoUsagesReadersWriters (DRagLint.CLI.pas)</para>
 /// <para>Calls: AccessorSymbol, AddAccessorRows, AddRows, DeclaredAccessors, Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Query.Callers.MemberUsersForName.GatherMember, DRagLint.Query.Callers.MemberUsersForName.GatherProperty, DRagLint.Query.Callers.ReadLinesOrNothing (+9 more)</para>
@@ -1612,6 +1621,8 @@ type
     FPaths: TDictionary<Int64, string>;
     FEdges: TDictionary<Int64, TArray<TCallEdge>>;
     FUse  : TDictionary<string, TArgUse>;
+    FThrough     : TDictionary<string, Boolean>; { the write-through sites of every name in FThroughNames }
+    FThroughNames: TDictionary<string, Boolean>;
     function LinesOf(const APath: string): TArray<string>;
     function RefsNamed(const AName: string): TArray<TReference>;
     function PathOf(AFileId: Int64): string;
@@ -1625,7 +1636,18 @@ type
     /// <returns>auNone when the site is no whole argument, the call is unresolved or
     /// ambiguous, the parameter is by value or const, or the source does not match.</returns>
     function Classify(const ARC: TResolvedCaller): TArgUse;
+    /// <summary>Is the site part of the receiver of a written member chain (`Edt` in `Edt.Binding.Field := X`)?</summary>
+    /// <param name="ARC">A site with FullPath, CallSiteLine and CallSiteCol.</param>
+    /// <param name="AName">The bare name the site mentions.</param>
+    /// <returns>True when the index holds a write-through ref of that name at the same token.</returns>
+    function IsWriteThrough(const ARC: TResolvedCaller; const AName: string): Boolean;
   end;
+
+{ One site as a dictionary key. }
+function SiteKey(const APath: string; ALine, ACol: Integer): string;
+begin
+  Result:= Format('%s:%d:%d', [LowerCase(APath), ALine, ACol]);
+end;
 
 constructor TArgClassifier.Create(const AStore: ISymbolStore);
 begin
@@ -1636,10 +1658,14 @@ begin
   FPaths:= TDictionary<Int64, string>.Create;
   FEdges:= TDictionary<Int64, TArray<TCallEdge>>.Create;
   FUse  := TDictionary<string, TArgUse>.Create;
+  FThrough     := TDictionary<string, Boolean>.Create;
+  FThroughNames:= TDictionary<string, Boolean>.Create;
 end;
 
 destructor TArgClassifier.Destroy;
 begin
+  FThroughNames.Free;
+  FThrough.Free;
   FUse.Free;
   FEdges.Free;
   FPaths.Free;
@@ -1708,7 +1734,7 @@ var
 begin
   Result:= auNone;
   if (ARC.CallSiteLine < 1) or (ARC.CallSiteCol < 1) then Exit;
-  var Key: string:= Format('%s:%d:%d', [LowerCase(ARC.FullPath), ARC.CallSiteLine, ARC.CallSiteCol]);
+  var Key: string:= SiteKey(ARC.FullPath, ARC.CallSiteLine, ARC.CallSiteCol);
   if FUse.TryGetValue(Key, Result) then Exit;
   Result:= auNone;
   { 150-RS2 (2): the calls pass persisted the var / out use of a member_accesses row; read it
@@ -1739,6 +1765,14 @@ begin
   FUse.Add(Key, Result);
 end;
 
+function TArgClassifier.IsWriteThrough(const ARC: TResolvedCaller; const AName: string): Boolean;
+begin
+  if FThroughNames.TryAdd(LowerCase(AName), True) then
+    for var R: TReference in RefsNamed(AName) do
+      if R.Kind = REF_KIND_WRITE_THROUGH then FThrough.AddOrSetValue(SiteKey(PathOf(R.FileId), R.StartLine, R.StartCol), True);
+  Result:= FThrough.ContainsKey(SiteKey(ARC.FullPath, ARC.CallSiteLine, ARC.CallSiteCol));
+end;
+
 { The directions a site is listed under, given its argument use and its stored mode. }
 function ModesForUse(AUse: TArgUse; const AMode: string): TArray<string>;
 begin
@@ -1757,11 +1791,22 @@ var
   Seen: TDictionary<string, Boolean>;
   Args: TArgClassifier;
   Cur : TMemberUsers;
+  Through: TArray<TMemberUserRow>; { the write-through rows of Cur, listed after its direct writes }
+
+  { Lists ARow in one direction of Cur, unless that direction has the line already. }
+  procedure AddRow(const ARow: TMemberUserRow; const AMode: string);
+  begin
+    if not Seen.TryAdd(Format('%s:%d:%s', [LowerCase(ARow.FullPath), ARow.Line, AMode]), True) then Exit;
+    if AMode = MODE_READ then Cur.Readers:= Cur.Readers + [ARow]
+    else if AMode = MODE_WRITE then Cur.Writers:= Cur.Writers + [ARow]
+    else Cur.Calls:= Cur.Calls + [ARow];
+  end;
 
   { The resolved callers of ASymbolId into Cur. AForce is the direction of a row
     that has none (a call of an accessor method); AOnly keeps one direction. }
   procedure AddRows(ASymbolId: Int64; const AVia, AViaName, AForce, AOnly: string);
   begin
+    var Leaf: string:= Copy(AViaName, LastDelimiter('.', AViaName) + 1, MaxInt);
     for var RC: TResolvedCaller in AStore.FindResolvedCallers(ASymbolId) do
     begin
       var Mode: string:= if RC.Mode <> '' then RC.Mode else AForce;
@@ -1771,24 +1816,22 @@ var
       var Use: TArgUse:= auNone;
       if ((AOnly = '') or (AOnly = MODE_WRITE)) and (RC.Mode = MODE_READ) then Use:= Args.Classify(RC);
       var Modes: TArray<string>:= ModesForUse(Use, Mode);
+      var Row: TMemberUserRow:= Default(TMemberUserRow);
+      Row.CallerQName:= RC.EnclosingQName;
+      Row.FullPath   := RC.FullPath;
+      Row.Line       := RC.CallSiteLine;
+      Row.Via        := AVia;
+      Row.ViaName    := AViaName;
+      Row.Confidence := RC.Confidence;
+      Row.Resolution := ResolutionOfConfidence(RC.Confidence);
+      Row.Arg        := ARG_LABELS[Use];
       for var M: string in Modes do
+        if (AOnly = '') or (M = AOnly) then AddRow(Row, M);
+      { AOnly names an accessor's view of its property: a write THROUGH the property calls no setter. }
+      if (AOnly = '') and Args.IsWriteThrough(RC, Leaf) then
       begin
-        if (AOnly <> '') and (M <> AOnly) then Continue;
-        var Key: string:= Format('%s:%d:%s', [LowerCase(RC.FullPath), RC.CallSiteLine, M]);
-        if Seen.ContainsKey(Key) then Continue;
-        Seen.Add(Key, True);
-        var Row: TMemberUserRow:= Default(TMemberUserRow);
-        Row.CallerQName:= RC.EnclosingQName;
-        Row.FullPath   := RC.FullPath;
-        Row.Line       := RC.CallSiteLine;
-        Row.Via        := AVia;
-        Row.ViaName    := AViaName;
-        Row.Confidence := RC.Confidence;
-        Row.Resolution := ResolutionOfConfidence(RC.Confidence);
-        Row.Arg        := ARG_LABELS[Use];
-        if M = MODE_READ then Cur.Readers:= Cur.Readers + [Row]
-        else if M = MODE_WRITE then Cur.Writers:= Cur.Writers + [Row]
-        else Cur.Calls:= Cur.Calls + [Row];
+        Row.Access:= REF_KIND_WRITE_THROUGH;
+        Through:= Through + [Row];
       end;
     end;
   end;
@@ -1858,12 +1901,14 @@ begin
     for var T: TSymbol in AStore.FindSymbolsByExactName(AName) do
     begin
       Seen.Clear;
+      Through:= nil;
       Cur:= Default(TMemberUsers);
       Cur.Target  := T;
       Cur.FilePath:= AStore.GetFilePath(T.FileId);
       var Lines: TArray<string>:= ReadLinesOrNothing(Cur.FilePath);
       if T.Kind = skProperty then GatherProperty(T, Lines)
       else GatherMember(T, Lines);
+      for var Row: TMemberUserRow in Through do AddRow(Row, MODE_WRITE);
       Result:= Result + [Cur];
     end;
   finally

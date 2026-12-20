@@ -1208,8 +1208,8 @@
     "version": "1.67.0-alpha"
   },
   "features/usages.md": {
-    "hash": "cd633bbb93fc22a9b900c49f42bba509245a81d4102cf94da7df76d91d12bd55",
-    "version": "1.65.0-alpha"
+    "hash": "fb816e1404da7fb9d9f4e236c89e2e0aeea9e91b154261a22cb5e9fc176bc7dd",
+    "version": "1.70.0-alpha"
   },
   "features/uses-audit-interface-impl-moves-unused-this-unit.md": {
     "hash": "a0aa814e26a7e9f7db91203d9e415aa5416a31fc81821de9eeb76c09e48d1317",
