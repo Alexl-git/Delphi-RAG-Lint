@@ -1067,6 +1067,12 @@ function ReadSqlText(const ASql: string): TSqlTextFacts;
 /// </remarks>
 function IsSqlClass(const AClass: string): Boolean;
 
+/// <summary>The text of one Delphi string literal as written in the source: quoted parts, #NN parts and multi-line literals.</summary>
+/// <param name="ALiteral">The literal's source text.</param>
+/// <param name="AText">The string it stands for; not usable when the result is False.</param>
+/// <returns>False for a control form that is not read.</returns>
+function LiteralText(const ALiteral: string; out AText: string): Boolean;
+
 implementation
 
 uses
