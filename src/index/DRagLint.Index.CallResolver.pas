@@ -546,6 +546,7 @@ type
     /// <summary>1.71 USESSUFFIX: one uses entry of a unit, see UsesSlotsOf.</summary>
     TUsesSlot = record
       Target: Int64  ; { files.id the entry is resolved to; 0 = unresolved }
+      Name  : string ; { the unit name as written, lower-cased }
       Line  : Integer;
       Col   : Integer;
     end;
@@ -767,6 +768,7 @@ type
     FSiteUsesAsc  : Boolean;
     FSiteUsesK    : Integer;
     FSiteUsesLast : TArray<string>;
+    FUnitFiles    : TObjectDictionary<string, TList<Int64>>; { 1.71 USESSUFFIX: last part of a unit name -> its .pas files; nil until asked }
     FSlotsFile    : Int64;             { 1.71 USESSUFFIX: UsesSlotsOf's one-file cache }
     FSlots        : TArray<TUsesSlot>;
     FDprUses  : TArray<string>;
@@ -3147,7 +3149,7 @@ type
     /// <param name="AFile">The unit that holds the site.</param>
     /// <param name="ALine">Line of the site.</param>
     /// <returns>False, AMatches untouched, when the order does not decide: one unit only, a unit listed twice or
-    /// from an include, an unresolved or name-declaring (type, const, var, enum value) unit listed after a kept
+    /// from an include, an unresolved (UnresolvedMayDeclare) or name-declaring (type, const, var, enum value) unit listed after a kept
     /// one, or a site inside an include of several hosts.</returns>
     /// <remarks>Rules proved with dcc64 37.0; tests: DLT.V171usessuffix.UsesOrder.</remarks>
     function NarrowByUsesOrder(AMatches: TList<TSymbol>; AFile: Int64; ALine: Integer): Boolean;
@@ -3156,6 +3158,18 @@ type
     /// <param name="AFile">The using unit.</param>
     /// <returns>The entries; cached for the last file asked, refs arrive file by file.</returns>
     function UsesSlotsOf(AFile: Int64): TArray<TUsesSlot>;
+    /// <summary>1.71 USESSUFFIX: whether the interface of a unit declares a name.</summary>
+    /// <param name="AUnit">files.id of the unit.</param>
+    /// <param name="ALc">The name, lower-cased.</param>
+    /// <param name="ARoutines">Whether a routine of the name counts; a type, const, var or enum value always does.</param>
+    /// <returns>True when it does; a declaration in a code include counts for each of its hosts.</returns>
+    function UnitDeclares(AUnit: Int64; const ALc: string; ARoutines: Boolean): Boolean;
+    /// <summary>1.71 USESSUFFIX: whether an UNRESOLVED uses entry could declare a name. `Forms` may stand for Vcl.Forms
+    /// or FMX.Forms: when none of the indexed units it may stand for declares the name, it hides nothing.</summary>
+    /// <param name="AUnitName">The entry as written, lower-cased (TUsesSlot.Name).</param>
+    /// <param name="ALc">The name, lower-cased.</param>
+    /// <returns>False only when at least one such unit is indexed and none of them declares the name.</returns>
+    function UnresolvedMayDeclare(const AUnitName, ALc: string): Boolean;
     /// <summary>Type the receiver expression left of the call. Returns the
     /// receiver TYPE symbol id (0 when the receiver kind is unhandled or its type
     /// is unresolvable). AReceiverExpr is '' for a bare / Self call, in which case
@@ -6125,6 +6139,7 @@ begin
   FFileScope  := TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
   FIncHost    := TDictionary<Int64, TIncludeHostRow>.Create;
   FIncHosts   := TObjectDictionary<Int64, TList<TIncludeHostRow>>.Create([doOwnsValues]);
+  FSlotsFile  := -1;
   FHostBindings:= TDictionary<TRefHostKey, Int64>.Create;
   FRefHosts   := TObjectDictionary<Int64, TList<TIncludeHostRow>>.Create([doOwnsValues]);
   FSymHost    := TDictionary<Int64, Int64>.Create;
@@ -6293,6 +6308,7 @@ begin
   FChildCache.Free;
   FFileScope .Free;
   FIncHost.Free;
+  FUnitFiles.Free;
   FIncHosts.Free;
   FHostBindings.Free;
   FRefHosts.Free;
@@ -6793,7 +6809,7 @@ begin
     if Slots[I].Line <= ASite.StartLine then
     begin
       if Slots[I].Target = Winner then Exit;
-      if Slots[I].Target = 0 then Break; { it could declare the name }
+      if (Slots[I].Target = 0) and UnresolvedMayDeclare(Slots[I].Name, Lc) then Break;
     end;
   Result:= 0;
 end;
@@ -8086,6 +8102,7 @@ begin
   begin
     if U.FromInclude then Exit(nil);
     var Slot: TUsesSlot:= Default(TUsesSlot);
+    Slot.Name:= LowerCase(U.UnitName);
     Slot.Line:= U.StartLine;
     Slot.Col := U.StartCol;
     { FFileScope holds exactly the resolved targets; a bare name may stand for a dotted unit (ResolveUnitUseTargets B / B2). }
@@ -8107,26 +8124,74 @@ begin
   Result:= Found;
 end;
 
-function TCallResolver.NarrowByUsesOrder(AMatches: TList<TSymbol>; AFile: Int64; ALine: Integer): Boolean;
+function TCallResolver.UnitDeclares(AUnit: Int64; const ALc: string; ARoutines: Boolean): Boolean;
 
-  { True when the unit file AUnit declares the name as something other than a routine: that declaration
-    hides every routine of an earlier unit. }
-  function DeclaresOther(AUnit: Int64; const ALc: string): Boolean;
+  function InUnit(ADeclFile: Int64): Boolean;
   var
-    Syms  : TList<TSymbol>;
-    Values: TList<TEnumValueDecl>;
+    Hosts: TList<TIncludeHostRow>;
   begin
-    Result:= False;
-    if FNameToCands.TryGetValue(ALc, Syms) then
-      for var S: TSymbol in Syms do
-        if (UnitFileOfDecl(S.FileId) = AUnit) and IsUnitLevelDecl(SymbolById(S.Id)) then Exit(True);
-    if FNameToUnitValues.TryGetValue(ALc, Syms) then
-      for var S: TSymbol in Syms do
-        if (UnitFileOfDecl(S.FileId) = AUnit) and SameText(S.Section, 'interface') then Exit(True);
-    if FNameToEnumValues.TryGetValue(ALc, Values) then
-      for var E: TEnumValueDecl in Values do
-        if UnitFileOfDecl(E.FileId) = AUnit then Exit(True);
+    Result:= UnitFileOfDecl(ADeclFile) = AUnit;
+    if not Result and FIncHosts.TryGetValue(ADeclFile, Hosts) then
+      for var H: TIncludeHostRow in Hosts do
+        if H.HostFileId = AUnit then Exit(True);
   end;
+
+var
+  Syms  : TList<TSymbol>;
+  Values: TList<TEnumValueDecl>;
+begin
+  Result:= False;
+  if FNameToCands.TryGetValue(ALc, Syms) then
+    for var S: TSymbol in Syms do
+      if InUnit(S.FileId) and not SameText(SymbolById(S.Id).Section, 'implementation') and IsUnitLevelDecl(SymbolById(S.Id)) then
+        Exit(True);
+  if FNameToUnitValues.TryGetValue(ALc, Syms) then
+    for var S: TSymbol in Syms do
+      if InUnit(S.FileId) and not SameText(S.Section, 'implementation') then Exit(True);
+  if FNameToEnumValues.TryGetValue(ALc, Values) then
+    for var E: TEnumValueDecl in Values do
+      if InUnit(E.FileId) then Exit(True);
+  if ARoutines and FNameToRoutines.TryGetValue(ALc, Syms) then
+    for var S: TSymbol in Syms do
+      if InUnit(S.FileId) and not SameText(S.Section, 'implementation') then Exit(True);
+end;
+
+function TCallResolver.UnresolvedMayDeclare(const AUnitName, ALc: string): Boolean;
+var
+  Files: TList<Int64>;
+begin
+  if FUnitFiles = nil then
+  begin
+    FUnitFiles:= TObjectDictionary<string, TList<Int64>>.Create([doOwnsValues]);
+    for var Id: Int64 in FStore.GetAllFileIds do
+    begin
+      var Path: string:= FStore.GetFilePath(Id);
+      if not SameText(ExtractFileExt(Path), '.pas') then Continue;
+      var Stem: string:= LowerCase(ChangeFileExt(ExtractFileName(Path), ''));
+      var Last: string:= Copy(Stem, Stem.LastIndexOf('.') + 2, MaxInt);
+      if not FUnitFiles.TryGetValue(Last, Files) then
+      begin
+        Files:= TList<Int64>.Create;
+        FUnitFiles.Add(Last, Files);
+      end;
+      Files.Add(Id);
+    end;
+  end;
+  Result:= True;
+  if not FUnitFiles.TryGetValue(Copy(AUnitName, AUnitName.LastIndexOf('.') + 2, MaxInt), Files) then Exit;
+  var Known: Boolean:= False;
+  for var Id: Int64 in Files do
+  begin
+    { a partly qualified name (`Win.Registry`) stands only for a unit that ends with all of it }
+    var Stem: string:= LowerCase(ChangeFileExt(ExtractFileName(FStore.GetFilePath(Id)), ''));
+    if (Stem <> AUnitName) and not Stem.EndsWith('.' + AUnitName) then Continue;
+    Known:= True;
+    if UnitDeclares(Id, ALc, True) then Exit;
+  end;
+  Result:= not Known;
+end;
+
+function TCallResolver.NarrowByUsesOrder(AMatches: TList<TSymbol>; AFile: Int64; ALine: Integer): Boolean;
 
   { The bulk-read row of a routine carries no directives. }
   function IsOverload(const ASym: TSymbol): Boolean;
@@ -8158,8 +8223,9 @@ begin
     for var I: Integer:= High(Slots) downto 0 do
     begin
       if Slots[I].Line > ALine then Continue; { the implementation uses, for a site above them }
-      if Slots[I].Target = 0 then             { it could declare the name }
+      if Slots[I].Target = 0 then
       begin
+        if not UnresolvedMayDeclare(Slots[I].Name, Lc) then Continue;
         if Kept.Count = 0 then Exit;
         { Listed BEFORE the kept set it hides nothing of it; only an earlier `overload` set it might cut off is undecided. }
         for var S: TSymbol in AMatches do
@@ -8176,7 +8242,7 @@ begin
         end;
       if Kept.Count = FirstOfUnit then
       begin
-        if not DeclaresOther(Slots[I].Target, Lc) then Continue;
+        if not UnitDeclares(Slots[I].Target, Lc, False) then Continue;
         if Kept.Count = 0 then Exit;
         Break; { it hides the earlier units, not the later overload set already kept }
       end;

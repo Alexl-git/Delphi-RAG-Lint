@@ -51,6 +51,11 @@ type
     [TestCase('X14_ForwardIsNotASecondType', 'CaseForward,Tell,Lib.A.TFwd.Tell')]
     [TestCase('C7_UnresolvedUnitInsideAnOverloadSet', 'CaseBetweenSet,Two,Lib.A.Two')]
     [TestCase('C6_CastWithUnresolvedLaterUnit', 'CaseCastMissing,TCastMe,UNBOUND')]
+    [TestCase('X15_UnresolvedLaterUnitWithHarmlessCandidates', 'CaseGui,Plain,Lib.B.Plain')]
+    [TestCase('X16_CastBesideAHarmlessCandidate', 'CaseGuiCast,TCastMe,Lib.A.TCastMe')]
+    [TestCase('C8_OneCandidateDeclaresTheName', 'CaseGuiHides,Quiet,UNBOUND')]
+    [TestCase('C9_OneCandidateReExportsTheType', 'CaseGuiAlias,TCastMe,UNBOUND')]
+    [TestCase('C10_NotAPartOfTheWrittenName', 'CaseGuiDotted,Plain,UNBOUND')]
     [TestCase('C1_UnresolvedLaterUnit', 'CaseMissingLast,Plain,UNBOUND')]
     [TestCase('C2_SameOverloadInBoth', 'CaseTwin,Twin,UNBOUND')]
     [TestCase('C3_LaterUnitHasATypeOfTheName', 'CaseType,Plain,UNBOUND')]
@@ -113,6 +118,11 @@ const
           'function Two(const S: string): Integer; begin Result:= 0; end;'#13#10 +
           'procedure Quiet; begin end;'#13#10'end.'#13#10;
   LIB_T = 'unit Lib.T;'#13#10'interface'#13#10'type'#13#10'  Plain = type Integer;'#13#10'implementation'#13#10'end.'#13#10;
+  { Pane is two indexed units, so the uses entry stays unresolved; none of them declares Plain }
+  PANE_VCL = 'unit Vcl.Pane;'#13#10'interface'#13#10'implementation'#13#10'procedure Plain; begin end;'#13#10'end.'#13#10;
+  PANE_FMX = 'unit FMX.Pane;'#13#10'interface'#13#10'procedure Quiet;'#13#10'implementation'#13#10'procedure Quiet; begin end;'#13#10'end.'#13#10;
+  SHEET_VCL = 'unit Vcl.Sheet;'#13#10'interface'#13#10'implementation'#13#10'end.'#13#10;
+  SHEET_FMX = 'unit FMX.Sheet;'#13#10'interface'#13#10'uses Lib.A;'#13#10'type'#13#10'  TCastMe = Lib.A.TCastMe;'#13#10'implementation'#13#10'end.'#13#10;
   CASE_TEXT = 'unit %0:s;'#13#10'interface'#13#10'%1:s'#13#10'procedure Go;'#13#10'implementation'#13#10'%2:s'#13#10 +
               'procedure Go;'#13#10'begin'#13#10'  %3:s;'#13#10'end;'#13#10'end.'#13#10;
   { the own implementation type TNode (with a forward) beside Lib.B's: a cast receiver and a two-step chain }
@@ -151,6 +161,15 @@ begin
   TFile.WriteAllText(TPath.Combine(Dir, 'CaseHelper.pas'), HELPER_TEXT, TEncoding.ASCII);
   TFile.WriteAllText(TPath.Combine(Dir, 'CaseOwn.pas'), OWN_TEXT, TEncoding.ASCII);
   WriteCase('CaseForward', 'uses Lib.B, Lib.A;', '', 'TFwd.Tell' + CALL_ONE);
+  TFile.WriteAllText(TPath.Combine(Dir, 'Vcl.Pane.pas'), PANE_VCL, TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(Dir, 'FMX.Pane.pas'), PANE_FMX, TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(Dir, 'Vcl.Sheet.pas'), SHEET_VCL, TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(Dir, 'FMX.Sheet.pas'), SHEET_FMX, TEncoding.ASCII);
+  WriteCase('CaseGui', 'uses Lib.A, Lib.B, Pane;', '', 'Plain' + CALL_ONE);
+  WriteCase('CaseGuiHides', 'uses Lib.A, Lib.B, Pane;', '', 'Quiet');
+  WriteCase('CaseGuiCast', 'uses Lib.B;', 'uses Lib.A, Pane;', 'TCastMe' + CALL_ONE);
+  WriteCase('CaseGuiAlias', 'uses Lib.B;', 'uses Lib.A, Sheet;', 'TCastMe' + CALL_ONE);
+  WriteCase('CaseGuiDotted', 'uses Lib.A, Lib.B, Missing.Pane;', '', 'Plain' + CALL_ONE);
   WriteCase('CaseEarlier', USES_AB, '', 'OnlyA' + CALL_ONE);
   WriteCase('CaseOverload', USES_AB, '', 'Ov' + CALL_ONE);
   WriteCase('CaseLast', USES_AB, '', 'Plain' + CALL_ONE);
