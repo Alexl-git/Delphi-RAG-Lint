@@ -7,6 +7,6 @@ interface
 implementation
 
 uses
-  DLT.Explframe.Fixture;
+  DLT.Explpage.Map, DLT.Explpage.Page;
 
 end.
