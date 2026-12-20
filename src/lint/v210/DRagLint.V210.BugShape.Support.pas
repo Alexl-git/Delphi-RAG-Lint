@@ -39,6 +39,7 @@ type
     function RoutineTypes(const ARoutine: TTSNode): TDictionary<string, string>;
     function UnitTypes: TDictionary<string, string>;
     function Consts: TDictionary<string, Extended>;
+    function FindLocal(const AIdent: TTSNode; out AType: string): Boolean;
     function DeclaredType(const AIdent: TTSNode): string;
   public
     /// <summary>Reads the node lists of a parsed unit.</summary>
@@ -84,6 +85,16 @@ type
     /// <param name="ANode">The expression.</param>
     /// <returns>The index's answer, else the type written in this unit for a plain name; '' when unknown.</returns>
     function TypeOf(const ANode: TTSNode): string;
+    /// <summary>The type text written for a parameter or local variable of the enclosing routines.</summary>
+    /// <param name="AIdent">An identifier node.</param>
+    /// <returns>The text as written, e.g. `array of Byte`; '' for any other name and for an inline variable without a type.</returns>
+    function LocalType(const AIdent: TTSNode): string;
+    /// <summary>The type text written for a name: a local first, then a variable or field of this unit.</summary>
+    /// <param name="AIdent">An identifier node.</param>
+    /// <returns>The text as written; '' when the name is unknown or declared with two types.</returns>
+    function DeclText(const AIdent: TTSNode): string;
+    /// <summary>The type text written for a parameter or local variable of the enclosing routines.</summary>
+    /// <param name=
     /// <summary>True when the expression is proven to be a long string.</summary>
     /// <param name="ANode">The expression; a string literal counts.</param>
     /// <returns>False when the type is unknown.</returns>
@@ -118,8 +129,8 @@ uses
   ;
 
 const
-  COLLECTED: array[0..7] of string = ('exprBinary', 'exprCall', 'assignment', 'range', 'declClass', 'defProc', 'declConst',
-    'literalString');
+  COLLECTED: array[0..14] of string = ('exprBinary', 'exprCall', 'assignment', 'range', 'declClass', 'defProc', 'declConst',
+    'literalString', 'if', 'ifElse', 'exprIf', 'for', 'raise', 'declType', 'declProc');
   STRING_TYPES: array[0..5] of string = ('string', 'ansistring', 'unicodestring', 'rawbytestring', 'widestring', 'utf8string');
   NUMBER_TYPES: array[0..23] of string = ('integer', 'int64', 'cardinal', 'word', 'byte', 'smallint', 'shortint', 'longint',
     'longword', 'nativeint', 'nativeuint', 'uint64', 'fixedint', 'fixeduint', 'dword', 'single', 'double', 'extended', 'real',
@@ -217,7 +228,7 @@ var
   LKnown: string;
 begin
   var LTypeNode: TTSNode:= ADecl.ChildByField(F_TYPE);
-  var LType: string:= CmpLeaf(Text(LTypeNode).Trim);
+  var LType: string:= Text(LTypeNode).Trim;
   for var I: Integer:= 0 to ADecl.NamedChildCount - 1 do
   begin
     var LName: TTSNode:= ADecl.NamedChild(I);
@@ -259,18 +270,33 @@ begin
   Result:= FUnitTypes;
 end;
 
-function TBugShapeUnit.DeclaredType(const AIdent: TTSNode): string;
+function TBugShapeUnit.FindLocal(const AIdent: TTSNode; out AType: string): Boolean;
 begin
+  AType:= '';
   var LName: string:= Key(AIdent);
   var LRoutine: TTSNode:= Routine(AIdent);
   while not LRoutine.IsNull do
   begin
-    if RoutineTypes(LRoutine).TryGetValue(LName, Result) then Exit;
+    if RoutineTypes(LRoutine).TryGetValue(LName, AType) then Exit(True);
     LRoutine:= Routine(LRoutine);
   end;
-  if not UnitTypes.TryGetValue(LName, Result) then Result:= '';
+  Result:= False;
 end;
 
+function TBugShapeUnit.LocalType(const AIdent: TTSNode): string;
+begin
+  FindLocal(AIdent, Result);
+end;
+
+function TBugShapeUnit.DeclText(const AIdent: TTSNode): string;
+begin
+  if not FindLocal(AIdent, Result) and not UnitTypes.TryGetValue(Key(AIdent), Result) then Result:= '';
+end;
+
+function TBugShapeUnit.DeclaredType(const AIdent: TTSNode): string;
+begin
+  Result:= CmpLeaf(DeclText(AIdent));
+end;
 function TBugShapeUnit.Reader: TExprTypeReader;
 begin
   if FReader = nil then FReader:= TExprTypeReader.Create(FCtx.Store, FCtx.LibStore, FCtx.FileId, FSrc);

@@ -277,6 +277,7 @@ uses
   , DRagLint.V210.LockRules
   , DRagLint.V200.RuleSec2
   , DRagLint.V171.RuleRes
+  , DRagLint.V210.Modern
   ;
 
 type
@@ -459,7 +460,9 @@ begin
     // v200 security rules: data-sized allocations, kernel-object access, authorization of privileged actions.
     Lane('RULESEC2', TV200RuleSec2Rules.Catalog, TV200RuleSec2Rules.CheckFile, NoFileCheck, NoBytesCheck, TV200RuleSec2Rules.CheckProject),
     // v171 lane RULERES: field-object-overwritten, guarded-variable-reassigned, local-time-as-instant (all need --db).
-    Lane('RULERES',  TV171RuleResRules.Catalog, TV171RuleResRules.CheckFile, NoFileCheck, NoBytesCheck, TV171RuleResRules.CheckProject)];
+    Lane('RULERES',  TV171RuleResRules.Catalog, TV171RuleResRules.CheckFile, NoFileCheck, NoBytesCheck, TV171RuleResRules.CheckProject),
+    // v210 (2.1) simplifications (OFF) and platform calls: one unit per rule behind one provider.
+    Lane('MODERN', TV210ModernRules.Catalog, TV210ModernRules.CheckFile, NoFileCheck, NoBytesCheck, TV210ModernRules.CheckProject)];
 end;
 
 procedure BuildDecls;
