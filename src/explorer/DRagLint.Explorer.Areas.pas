@@ -29,7 +29,7 @@ procedure GroupUnits(var pModel: TExplorerModel);
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.Character, System.Generics.Collections, System.Generics.Defaults;
+  System.SysUtils, System.Classes, System.Math, System.Character, System.Generics.Collections, System.Generics.Defaults;
 
 const
   ROOT_FOLDER = '.';
@@ -73,7 +73,7 @@ type
     function InCapitals(pLength: Integer): Boolean;
   end;
 
-  TGrouper = class
+  TGrouper = class  // dl:ok high-response@6979 -- REVIEWED 2026-12-20 one pass over one model; the steps share the folder state
   private
     FModel: TExplorerModel;
     FAreas: TList<TExplorerArea>;
@@ -96,7 +96,7 @@ type
     procedure SearchTopics(pFrom, pTo, pDone: Integer);
     procedure AddTopic(pFrom, pTo, pLength: Integer);
     procedure AddClusters(const pUnits: TArray<Integer>; pDepth: Integer);
-    procedure AddCluster(const pUnits: TArray<Integer>; const pGraph: TGraph; const pNodes: TArray<Integer>);
+    procedure AddCluster(const pAll: TArray<Integer>; const pGraph: TGraph; const pNodes: TArray<Integer>);
     procedure AddFamilies(const pUnits: TArray<Integer>; pEndings: Boolean);
     procedure Split(const pUnits: TArray<Integer>);
     procedure GroupFolders;
@@ -371,6 +371,7 @@ begin
   var Names: TArray<string>;
   for var U in pUnits do
     Names:= Names + [FModel.Units[U].Name];
+  var Skipped: TArray<string>;
   { skip the first part up to a dot as long as most names have the same one }
   repeat
     var Counts:= TDictionary<string, Integer>.Create;
@@ -389,7 +390,7 @@ begin
       end;
       if Part = '' then
         Break;
-      FShared:= FShared + Part;
+      Skipped:= Skipped + [Part];
       for var I:= 0 to High(Names) do
         if Names[I].StartsWith(Part, True) then
           Names[I]:= Names[I].Substring(Length(Part));
@@ -397,6 +398,7 @@ begin
       Counts.Free;
     end;
   until False;
+  FShared:= string.Join('', Skipped);
   for var I:= 0 to High(pUnits) do
   begin
     var Parts:= Default(TNameParts);
@@ -476,8 +478,11 @@ begin
       end
       else
         Broken:= True;
-    Result:= (Stems.Count >= TOPIC_NAMES) and (not Broken or (Capitals.Count >= TOPIC_NAMES)) and
-      ((Capitals.Count = 0) or (pLength >= CAPITALS_LETTERS) or (not Broken and (Stems.Count >= CAPITALS_NAMES)));
+    { three names in capitals make the word, whatever the others do }
+    var WordEnds:= not Broken or (Capitals.Count >= TOPIC_NAMES);
+    var LongEnough:= (Capitals.Count = 0) or (pLength >= CAPITALS_LETTERS);
+    var InManyNames:= not Broken and (Stems.Count >= CAPITALS_NAMES);
+    Result:= (Stems.Count >= TOPIC_NAMES) and WordEnds and (LongEnough or InManyNames);
   finally
     Capitals.Free;
     Stems.Free;
@@ -495,8 +500,7 @@ end;
 { the longest topic word of more than pDone letters that all the names share; 0 = none }
 function TGrouper.TopicLength(pFrom, pTo, pDone: Integer): Integer;
 begin
-  if (pTo - pFrom >= TOPIC_LEAST) and (pTo - pFrom <= FOLDER_MOST) and
-    ((pTo - pFrom) * PERCENT <= FFolderUnits * SHARED_PERCENT) then
+  if InRange(pTo - pFrom, TOPIC_LEAST, FOLDER_MOST) and ((pTo - pFrom) * PERCENT <= FFolderUnits * SHARED_PERCENT) then
     for var Len:= SharedLength(FNames[pFrom].Upper, FNames[pTo - 1].Upper) downto pDone + 1 do
       if IsTopic(pFrom, pTo, Len) then
         Exit(Len);
@@ -602,29 +606,31 @@ begin
   end;
 end;
 
-{ one group; pNodes = its numbers in pGraph }
-procedure TGrouper.AddCluster(const pUnits: TArray<Integer>; const pGraph: TGraph; const pNodes: TArray<Integer>);
+{ one group: pNodes are its numbers in pGraph, pAll holds the unit of each number }
+procedure TGrouper.AddCluster(const pAll: TArray<Integer>; const pGraph: TGraph; const pNodes: TArray<Integer>);
 begin
+  var Units: TArray<Integer>;
   var Centre:= 0;
   var Most:= -1;
-  for var I:= 0 to High(pNodes) do
+  for var Node in pNodes do
   begin
+    Units:= Units + [pAll[Node]];
     var Inside:= 0;
-    for var N in pGraph.Next[pNodes[I]] do
+    for var N in pGraph.Next[Node] do
       if TArray.IndexOf<Integer>(pNodes, N.Key) >= 0 then
         Inc(Inside);
     if Inside > Most then
     begin
       Most:= Inside;
-      Centre:= pUnits[I];
+      Centre:= pAll[Node];
     end;
   end;
   var Inner:= 0;
   var All:= 0;
   for var Link in FModel.Links do
   begin
-    var F:= TArray.IndexOf<Integer>(pUnits, Link.FromUnit) >= 0;
-    var T:= TArray.IndexOf<Integer>(pUnits, Link.ToUnit) >= 0;
+    var F:= TArray.IndexOf<Integer>(Units, Link.FromUnit) >= 0;
+    var T:= TArray.IndexOf<Integer>(Units, Link.ToUnit) >= 0;
     if F or T then
       Inc(All);
     if F and T then
@@ -633,7 +639,7 @@ begin
   var Name:= FModel.Units[Centre].Name;
   AddArea('#' + Name, 'around ' + (if Name.StartsWith(FShared, True) then Name.Substring(Length(FShared)) else Name),
     Format('Split from folder %s (%d units) by uses and calls: %d units that are linked to each other; most linked unit: %s; ' +
-    '%d %% of their links stay inside.', [FFolder, FFolderUnits, Length(pUnits), Name, Inner * PERCENT div All]), pUnits);
+    '%d %% of their links stay inside.', [FFolder, FFolderUnits, Length(Units), Name, Inner * PERCENT div All]), Units);
 end;
 
 procedure TGrouper.AddClusters(const pUnits: TArray<Integer>; pDepth: Integer);
@@ -655,7 +661,7 @@ begin
     if (Length(Units) > FOLDER_MOST) and (pDepth < MAX_DEPTH) and (Count > 1) then
       AddClusters(Units, pDepth + 1)
     else
-      AddCluster(Units, Graph, Nodes);
+      AddCluster(pUnits, Graph, Nodes);
   end;
 end;
 

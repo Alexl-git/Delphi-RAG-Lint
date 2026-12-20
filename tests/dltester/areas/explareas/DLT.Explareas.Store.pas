@@ -47,6 +47,7 @@ uses
   DRagLint.Explorer.Store;
 
 const
+  MAIN_EVENTS = 3;
   KINDS: array[TExplorerSummaryKind] of string = ('none', 'doc', 'class', 'header');
 
 procedure TDLExplorerStoreTest.Setup;
@@ -139,7 +140,7 @@ begin
   Assert.AreEqual('TLoginForm', FModel.Facts.CreatedForms[0].Name, 'source order');
   Assert.AreEqual(1, FModel.Facts.CreatedForms[0].WiredEvents);
   Assert.AreEqual(Named('Shop.Main'), FModel.Facts.CreatedForms[1].UnitIndex);
-  Assert.AreEqual(3, FModel.Facts.CreatedForms[1].WiredEvents);
+  Assert.AreEqual(MAIN_EVENTS, FModel.Facts.CreatedForms[1].WiredEvents);
   Assert.AreEqual<Integer>(1, Length(FModel.Facts.Tables), 'tables');
   Assert.AreEqual('STOCK', FModel.Facts.Tables[0].Name);
   Assert.AreEqual(2, FModel.Facts.Tables[0].Routines);

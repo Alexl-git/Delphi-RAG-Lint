@@ -61,6 +61,9 @@ const
   FOLDER_MOST = 60;
   HALF = 35;
   WIDTH = 5;
+  LETTERS = 26;
+  TOPIC = 6;
+  GROUPS_AND_REST = 3;
   TABLES: array[0..35] of string = ('TOOLADJ', 'TOOLLIFE', 'TOOLSTAT', 'TOOLTAGS', 'ABRIDGE', 'BAKERY', 'CUSTOMER', 'DEPART', 'ENGINE',
     'FACTOR', 'GARDEN', 'HEATS', 'INVOICE', 'JOURNAL', 'KEYS', 'LOGBOOK', 'MACHINES', 'NOTES', 'ORDERS', 'PLANTS', 'QUEUE', 'ROUTES',
     'SERIAL', 'TARIFF', 'UNIONS', 'VENDOR', 'WORKERS', 'XRAYS', 'YARDS', 'ZONES', 'ACCOUNT', 'BRANCH', 'CALENDAR', 'DRIVER', 'EVENTS',
@@ -77,15 +80,13 @@ begin
   var Item:= Default(TExplorerUnit);
   Item.Name:= pName;
   Item.RelPath:= (if pFolder = '' then '' else pFolder + '/') + pName + '.pas';
-  Item.Path:= 'C:\Demo\' + Item.RelPath;
+  Item.Path:= 'Demo\' + Item.RelPath;
   Item.Area:= EXPLORER_NONE;
   FModel.Units:= FModel.Units + [Item];
 end;
 
 { units whose names have nothing in common: Aax, Abx, ... }
 procedure TDLExplorerAreasTest.AddPlain(const pFolder: string; pFirst, pCount: Integer);
-const
-  LETTERS = 26;
 begin
   for var I:= pFirst to pFirst + pCount - 1 do
     AddUnit(pFolder, Char(Ord('A') + I div LETTERS) + Char(Ord('a') + I mod LETTERS) + 'x');
@@ -126,16 +127,16 @@ end;
 
 function TDLExplorerAreasTest.Ids: string;
 begin
-  Result:= '';
+  var Parts: TArray<string>;
   for var Area in FModel.Areas do
-    Result:= Result + Format('%s=%d ', [Area.Id, Length(Area.Units)]);
-  Result:= Result.Trim;
+    Parts:= Parts + [Format('%s=%d', [Area.Id, Length(Area.Units)])];
+  Result:= string.Join(' ', Parts);
 end;
 
 procedure TDLExplorerAreasTest.FolderOf60StaysFolderOf61IsSplit;
 begin
   for var I:= 1 to FOLDER_MOST do
-    AddUnit('data', (if Odd(I) then 'i' else 'u') + 'T' + Char(Ord('A') + I div 2 mod 26) + IntToStr(I));
+    AddUnit('data', (if Odd(I) then 'i' else 'u') + 'T' + Char(Ord('A') + I div 2 mod LETTERS) + IntToStr(I));
   Group;
   Assert.AreEqual('data=60', Ids);
   AddUnit('data', 'uTZ99');
@@ -194,7 +195,7 @@ begin
   for var U:= 0 to WIDTH do
     Link(2 * HALF + 1, U);
   Group;
-  Assert.AreEqual<Integer>(3, Length(FModel.Areas), Ids);
+  Assert.AreEqual<Integer>(GROUPS_AND_REST, Length(FModel.Areas), Ids);
   Assert.AreNotEqual(FModel.Units[0].Area, FModel.Units[HALF].Area, 'the two groups');
   Assert.AreEqual('core~others', FModel.Areas[FModel.Units[2 * HALF].Area].Id, 'the hub');
   Assert.AreEqual(FModel.Units[0].Area, FModel.Units[2 * HALF + 1].Area, 'control: a unit linked to one group');
@@ -231,7 +232,7 @@ begin
   Group;
   Assert.DoesNotContain(Ids, '~STAT');
   Assert.DoesNotContain(Ids, '~GRID*=7', 'Gridlock is no Grid');
-  SetLength(FModel.Units, 6);
+  SetLength(FModel.Units, TOPIC);
   AddUnit('ui', 'STATADJ');
   AddUnit('ui', 'STATFLD');
   AddUnit('ui', 'STATGRP');
@@ -249,7 +250,7 @@ begin
   for var Name in TArray<string>.Create('Read', 'Write', 'Copy', 'Model', 'View', 'Plan') do
     AddUnit('src', 'Acme.Shop.Q.' + Name);
   AddPlain('src', 0, FOLDER_MOST);
-  for var U:= 6 to High(FModel.Units) do
+  for var U:= TOPIC to High(FModel.Units) do
     FModel.Units[U].Name:= 'Acme.Shop.' + FModel.Units[U].Name;
   Group;
   Assert.AreEqual('src~Q.*=6 src~others=60', Ids);
@@ -283,8 +284,8 @@ begin
         Assert.IsTrue(FModel.Units[FModel.Areas[A].Units[I - 1]].Users >= FModel.Units[U].Users, 'most used first');
     end;
   end;
-  for var U:= 0 to High(Seen) do
-    Assert.IsTrue(Seen[U], 'unit without area');
+  for var InArea in Seen do
+    Assert.IsTrue(InArea, 'unit without area');
 end;
 
 procedure TDLExplorerAreasTest.EqualFolderNamesShowTheParent;
