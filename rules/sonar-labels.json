@@ -34,6 +34,7 @@
   "cast-before-free": {"type": "reliability"},
   "catch-all-not-handled": {"type": "reliability"},
   "char-count-as-bytes": {"type": "reliability"},
+  "char-range-almost-complete": {"type": "reliability"},
   "char-to-pchar": {"type": "reliability"},
   "checks-disabled-directive": {"type": "reliability"},
   "circular-uses": {"type": "reliability"},
