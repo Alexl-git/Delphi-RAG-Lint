@@ -65,8 +65,8 @@ uses
   System.StrUtils,
   System.Variants,
   DRagLint.Core.Model,   // dl:unit DRagLint.Core.Model accepted -- DRAGLINT_EXTRACTOR_VERSION is the version an index is stamped with
-  DRagLint.Core.Versions,
-  DRagLint.Storage.Schema;
+  DRagLint.Core.Versions,  // dl:unit DRagLint.Core.Versions accepted -- the fingerprint key and the version order are the two things an age test needs
+  DRagLint.Storage.Schema; // dl:unit DRagLint.Storage.Schema accepted -- SCHEMA_VERSION is the schema an index is compared with
 
 type
   TIndexAgeGuard = class(TComponent)
