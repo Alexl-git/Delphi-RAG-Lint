@@ -728,7 +728,7 @@ type
 /// callers must read as "may match any text".</returns>
 /// <remarks>Never claims a literal it cannot prove: look-arounds, back-references, inline flag groups and
 /// non-ASCII characters all answer nil.</remarks>
-function RegexNeedsOneOf(const APattern: string): TArray<string>;  // dl:ok unused-public-symbol -- REVIEWED 2026-12-20 v200 LINTSPEED: public for its DLTester area (DLT.V171lintspeed.QueryFilter), outside the project index
+function RegexNeedsOneOf(const APattern: string): TArray<string>;  // dl:ok unused-public-symbol@8220 -- REVIEWED 2026-12-20 v200 LINTSPEED: public for its DLTester area (DLT.V171lintspeed.QueryFilter), outside the project index
 
 /// <summary>Per-rule .scm query cost, most expensive first.</summary>
 /// <returns>One entry per rule that ran; empty when DRAGLINT_PROFILE was unset.</returns>
@@ -1247,7 +1247,7 @@ begin
     if FGrams[Slot div BITS_PER_WORD] and (UInt64(1) shl (Slot mod BITS_PER_WORD)) = 0 then Exit(False);
   end;
   { ALiteral is ASCII (PatternNeeds keeps no other), so the narrowing loses nothing; RawByteString has no Contains }
-  Result:= Pos(RawByteString(ALiteral), FText) > 0;  // dl:ok lossy-cast, pos-for-contains -- REVIEWED 2026-12-20 v200 LINTSPEED: ASCII-only literal; byte search over the lowered file bytes
+  Result:= Pos(RawByteString(ALiteral), FText) > 0;  // dl:ok lossy-cast@208b, pos-for-contains@208b -- REVIEWED 2026-12-20 v200 LINTSPEED: ASCII-only literal; byte search over the lowered file bytes
 end;
 
 { 2.0 LINTSPEED: reads a predicate regex just far enough to say which literals a matching text must hold.
@@ -1345,7 +1345,7 @@ begin
   Best:= nil;
   BestLen:= 0;
   Lit:= '';
-  while not (Failed or AtEnd) and not CharInSet(FPat[FPos], ['|', ')']) do  // dl:ok loop-control-flag -- REVIEWED 2026-12-20 v200 LINTSPEED: Failed is set three levels down (nested readers); the loop must stop wherever it was set
+  while not (Failed or AtEnd) and not CharInSet(FPat[FPos], ['|', ')']) do  // dl:ok loop-control-flag@774f -- REVIEWED 2026-12-20 v200 LINTSPEED: Failed is set three levels down (nested readers); the loop must stop wherever it was set
   begin
     var Had: Boolean;
     case FPat[FPos] of
@@ -3140,7 +3140,7 @@ begin
         Pred.Negated:= Pred.Args[0].StringValue = 'not-match?';
         Pred.IsRegex:= Pred.Negated or (Pred.Args[0].StringValue = 'match?');
       end;
-      FPatterns[APattern]:= FPatterns[APattern] + [Pred];  // dl:ok index-possibly-out-of-range -- REVIEWED 2026-12-20 v200 LINTSPEED: FPatterns and FDecoded have PatternCount entries and APattern / pattern_index come from that query
+      FPatterns[APattern]:= FPatterns[APattern] + [Pred];  // dl:ok index-possibly-out-of-range@ed4a -- REVIEWED 2026-12-20 v200 LINTSPEED: FPatterns and FDecoded have PatternCount entries and APattern / pattern_index come from that query
       Pred:= Default(TPlannedPredicate);
     end
     else
@@ -3169,7 +3169,7 @@ end;
 
 function TPredicatePlan.Passes(const AMatch: TTSQueryMatch; const ASource: TBytes; ACache: TDeclScopeCache): Boolean;
 begin
-  var P: Integer:= AMatch.pattern_index;  // dl:ok index-possibly-out-of-range -- REVIEWED 2026-12-20 v200 LINTSPEED: FPatterns and FDecoded have PatternCount entries and APattern / pattern_index come from that query
+  var P: Integer:= AMatch.pattern_index;  // dl:ok index-possibly-out-of-range@8e74 -- REVIEWED 2026-12-20 v200 LINTSPEED: FPatterns and FDecoded have PatternCount entries and APattern / pattern_index come from that query
   if not FDecoded[P] then Decode(P);
   for var I: Integer:= 0 to High(FPatterns[P]) do
     if FPatterns[P][I].IsRegex then
@@ -3191,7 +3191,7 @@ begin
   if not Any then Result:= nil;
 end;
 
-procedure TQueryRule.TakeMatch(const AMatch: TTSQueryMatch; APlan, ADecls: TObject; const ASource, AColSource: TBytes;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-20 v200 LINTSPEED: the loop body of Run moved out unchanged; each Exit was a Continue, one per exemption
+procedure TQueryRule.TakeMatch(const AMatch: TTSQueryMatch; APlan, ADecls: TObject; const ASource, AColSource: TBytes;  // dl:ok too-many-exit-points@b92a -- REVIEWED 2026-12-20 v200 LINTSPEED: the loop body of Run moved out unchanged; each Exit was a Continue, one per exemption
   const AFilePath: string; AFound: TList<TLintFinding>);
 var
   Captures   : TTSQueryCaptureArray;
@@ -3332,7 +3332,7 @@ begin
   var Text: TStringBuilder:= TStringBuilder.Create;
   var Merged: TTSQuery:= nil;
   try
-    var R: Integer:= AFirst;  // dl:ok index-possibly-out-of-range -- REVIEWED 2026-12-20 v200 LINTSPEED: R walks AFirst, AFirst + AStep .. while R <= High(FRules)
+    var R: Integer:= AFirst;  // dl:ok index-possibly-out-of-range@3551 -- REVIEWED 2026-12-20 v200 LINTSPEED: R walks AFirst, AFirst + AStep .. while R <= High(FRules)
     while R <= High(FRules) do
     begin
       Text.Append(FRules[R].FScmText).Append(sLineBreak); { a file may end in a comment }
@@ -3349,7 +3349,7 @@ begin
     ErrType:= Default(TTSQueryError);
     Merged:= TTSQuery.Create(ALanguage, Text.ToString, ErrOff, ErrType);
     if (Merged.Query = nil) or (Integer(Merged.PatternCount) <> Length(AGroup.RuleOf)) then Exit;
-    R:= AFirst;  // dl:ok index-possibly-out-of-range -- REVIEWED 2026-12-20 v200 LINTSPEED: R walks AFirst, AFirst + AStep .. while R <= High(FRules)
+    R:= AFirst;  // dl:ok index-possibly-out-of-range@1c50 -- REVIEWED 2026-12-20 v200 LINTSPEED: R walks AFirst, AFirst + AStep .. while R <= High(FRules)
     while R <= High(FRules) do
     begin
       var Ids: TArray<Integer>;
@@ -3402,7 +3402,7 @@ begin
     RuleNo[A]:= -1;
     for var Step: Integer:= 0 to High(FRules) do
     begin
-      var R: Integer:= (Next + Step) mod Length(FRules);  // dl:ok index-possibly-out-of-range -- REVIEWED 2026-12-20 v200 LINTSPEED: mod Length(FRules)
+      var R: Integer:= (Next + Step) mod Length(FRules);  // dl:ok index-possibly-out-of-range@4f75 -- REVIEWED 2026-12-20 v200 LINTSPEED: mod Length(FRules)
       if FRules[R] <> AActive[A] then Continue;
       RuleNo[A]:= R;
       Next:= R + 1;
@@ -3426,7 +3426,7 @@ begin
       while Cursor.NextMatch(Match) do
       begin
         var P: Integer:= Match.pattern_index;
-        var R: Integer:= FGroups[G].RuleOf[P];  // dl:ok index-possibly-out-of-range -- REVIEWED 2026-12-20 v200 LINTSPEED: RuleOf holds indexes of FRules only (BuildGroup)
+        var R: Integer:= FGroups[G].RuleOf[P];  // dl:ok index-possibly-out-of-range@2745 -- REVIEWED 2026-12-20 v200 LINTSPEED: RuleOf holds indexes of FRules only (BuildGroup)
         var Own: Integer:= FGroups[G].LocalOf[P];
         if (Possible[R] = nil) or not Possible[R][Own] then Continue;
         var T0: Int64:= if Profiled then TStopwatch.GetTimeStamp else 0;
