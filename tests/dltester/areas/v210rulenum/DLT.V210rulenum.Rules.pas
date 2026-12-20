@@ -43,6 +43,7 @@ type
     [TestCase('Xor', 'uNumXor.pas,xor-used-as-power,-bad },3')]
     [TestCase('RandomRange', 'uNumRandom.pas,random-constant-range,-bad },5')]
     [TestCase('RandomizeLoop', 'uNumRandom.pas,randomize-in-loop,-seed },3')]
+    [TestCase('FillChar', 'uNumFill.pas,fillchar-args-swapped,-bad },6')]
     procedure MarkedLines(const pUnit, pRule, pMark: string; pExpected: Integer);
     /// <summary>A lint of the single file without an index reports the same lines.</summary>
     /// <param name="pUnit">Fixture unit file name.</param>
