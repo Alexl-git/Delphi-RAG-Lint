@@ -35,6 +35,7 @@ uses
 
 const
   UNIT_KINDS = '''unit'', ''program'', ''library'', ''package''';
+  SQL_INDEXED = 'SELECT MAX(parsed_at) AS t FROM files';
   SQL_FINGERPRINT = 'SELECT value FROM schema_meta WHERE key = ''indexer_fingerprint''';
   SQL_UNITS = 'SELECT f.id AS fid, f.path AS path, s.name AS name, s.qualified_name AS qname, s.start_line AS line, ' +
     'f.form_file_id AS form, s.kind AS kind FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.kind IN (' + UNIT_KINDS + ') ORDER BY f.path, s.start_line';
@@ -808,6 +809,13 @@ begin
       Fingerprint:= pRow.S('value');
     end);
   pModel.Fingerprint:= Fingerprint;
+  var Indexed: Int64:= 0;
+  Each(SQL_INDEXED,
+    procedure(pRow: TIndexRow)
+    begin
+      Indexed:= StrToInt64Def(pRow.S('t'), 0);
+    end);
+  pModel.IndexedUnix:= Indexed;
   ReadUnits(pModel);
   ReadClasses(pModel);
   ReadLinks(pModel);
