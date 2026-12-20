@@ -1721,6 +1721,21 @@ procedure EmitExpressionIdentReads(const ANode: TTSNode; const AState: TWalkStat
     end;
   end;
 
+  { const C: T = V; / const C = V; as a STATEMENT is a constInline (dumpnode):
+        (constInline (kConst) (identifier) ":" (typeref) "=" (identifier))
+    The constant's own name is a direct identifier child too, so only the one after = is
+    read. A value that is its own node (CPt + 1, [A, B], Unit.CPt) reads through its own arm. }
+  procedure ReadInlineConstValue;
+  begin
+    var Seen: Boolean:= False;
+    for var I: Integer:= 0 to ANode.ChildCount - 1 do
+    begin
+      var C: TTSNode:= ANode.Child(I);
+      if C.NodeType = '=' then Seen:= True
+      else if Seen and (C.NodeType = 'identifier') then AState.EmitRef('read', NodeText(C, AState.Source), C);
+    end;
+  end;
+
 var
   NT: string ;
   Op: TTSNode;
@@ -1806,6 +1821,7 @@ begin
        or (NT = 'range') or (NT = 'declString') or (NT = 'subrangeType')
        or (NT = 'defaultValue') or (NT = 'arrInitializer') then
     ReadAllDirectIdents
+  else if NT = 'constInline' then ReadInlineConstValue
   else if (NT = 'recInitializerField') and (ANode.NamedChildCount >= 2) then
   begin
     Op:= ANode.NamedChild(ANode.NamedChildCount - 1);
