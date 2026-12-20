@@ -1,0 +1,1 @@
+TDLT2c4OldPlatformEnumTest.OldPlatformEnumCheck	engine replaced by stub-engine.exe (prints FATAL, exits 3, no index / sql output)	red: 17 of 24 cases red (the setup and every verb answer fail); the 7 absence checks C3 F8 E2 A3 A4 A6 R2 stay green on the empty output, the same 7 checks of the runner

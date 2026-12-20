@@ -50,6 +50,14 @@ begin
       Inc(Result);
 end;
 
+/// <summary>Timestamp and size of a file as one string; empty when the file does not exist.</summary>
+function FileStamp(const pFile: string): string;
+begin
+  Result:= '';
+  if TFile.Exists(pFile) then
+    Result:= FormatDateTime('yyyymmddhhnnsszzz', TFile.GetLastWriteTimeUtc(pFile)) + '/' + IntToStr(TFile.GetSize(pFile));
+end;
+
 /// <summary>Items rendered as path->value@line for a failure message.</summary>
 function Show(const pItems: TArray<TJSONObject>): string;
 begin
@@ -108,8 +116,7 @@ begin
     FRec.Add('C4', (CountText(Mc, False, 'TGoneCursor resolves in no supplied index') = 1) and (Applied(Ma, 'gcoWait', 'ngnWait') = 0), Texts(Mc));
 
     // ---- the flag: dry run
-    var Before: TDateTime:= TFile.GetLastWriteTimeUtc(OldDb);
-    var Len: Int64:= TFile.GetSize(OldDb);
+    var Stamp: string:= FileStamp(OldDb);
     R:= Fx.Apply(Unit_, Fx.P('enum.rules'), ['--old-platform-db', OldDb, '--format', 'json']);
     Ma:= C4Kinds(R.J, 'migrate-applied');
     Mc:= C4Kinds(R.J, 'migrate-check');
@@ -158,7 +165,7 @@ begin
     FRec.Add('A3', T.Contains('C:= pcrOther;') and T.Contains('S: TStuckOld;'), T);
     FRec.Add('A4', T.Contains('{ pcrDefault stays in this comment }'), T);
     FRec.Add('A5', C4Rx(T, '\bCurPlat\b') and not C4Rx(T, '\bOldPlatDb\b'), T);
-    FRec.Add('A6', (TFile.GetLastWriteTimeUtc(OldDb) = Before) and (TFile.GetSize(OldDb) = Len));  // dl:ok float-equality-comparison@39a0 -- REVIEWED 2026-12-03 DTEST2c: asserts the DB file's timestamp is bit-identical before and after (a read-only run must not touch it); the value is copied, never computed
+    FRec.Add('A6', FileStamp(OldDb) = Stamp);
 
     // ---- refusals and the gate
     TFile.WriteAllBytes(Unit_, Orig);

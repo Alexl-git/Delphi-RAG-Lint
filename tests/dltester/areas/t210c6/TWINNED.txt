@@ -1,0 +1,1 @@
+run_convert_apply_old_platform_enum.ps1	TWINNED	DLT.T2c4.OldPlatformEnum DELETED 2.1 CONV6 (exe-mode AGREE PASS/PASS, same engine; check for check; stub engine fails 17 of 24 twin tests and 17 of 24 runner checks, the same 7 absence checks stay green on both)
