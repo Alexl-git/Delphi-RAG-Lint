@@ -36,7 +36,7 @@ Of a column's events only the NAMES are read here; their code is read by `repo r
 code is stored whole, as one `DL_GRID_VIEW_EVENTS` row per form, view and event. It is not split per column. Needs
 repository schema 11 (`repo migrate --apply`; on an older one a warning says so and the columns are read as before).
 
-* Read (1.70): every top-level view event a form of the Micronite or the ORM3 CLIENT project assigns (survey 2026-12-18),
+* Read (1.70): every top-level view event a form of two large client/server app clients assigns (survey 2026-12-18),
   34 events: `OnCustomDrawCell`, `OnFocusedRecordChanged`, `OnMouseDown`, `OnCellDblClick`, `OnDragDrop`, `OnDragOver`,
   `OnStartDrag`, `OnGetDragDropText` (1.69) and `OnKeyDown`, `OnKeyUp`, `OnKeyPress`, `OnMouseUp`, `OnMouseMove`,
   `OnMouseEnter`, `OnDblClick`, `OnEndDrag`, `OnCellClick`, `OnSelectionChanged`, `OnFocusedItemChanged`,

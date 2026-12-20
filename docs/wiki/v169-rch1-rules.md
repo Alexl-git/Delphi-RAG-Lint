@@ -85,6 +85,6 @@ lint-all on DB copies, both rules enabled (1.69 RC-H-1):
 | project | files | implicit-ansi-string-conversion | inconsistent-lock-protection |
 |---|---|---|---|
 | drag-lint | 724 | 0 | 2 (1 plausible, 1 false positive) |
-| ORM3 CLIENT | 593 | 0 | 0 |
+| a large client/server app, client | 593 | 0 | 0 |
 
-The false positive is a field only one thread touches that happens to be written under a lock once: the rule cannot see thread confinement. ORM3 CLIENT had one more (a `*Locked` helper only ever called with the lock held) before the caller-held rule above.
+The false positive is a field only one thread touches that happens to be written under a lock once: the rule cannot see thread confinement. That client had one more (a `*Locked` helper only ever called with the lock held) before the caller-held rule above.

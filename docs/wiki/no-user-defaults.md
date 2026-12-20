@@ -1,12 +1,12 @@
 # Engine isolation from user defaults (`--no-user-defaults`)
 
-Since 1.69 (lane EXT169-CFG).
+Since 1.69.
 
 Every verb looks for a `.drag-lint.json` by walking up from the working directory and
 applies its `"db"`, `"project"`, `"path"`, `"docs"`, `"watch"` and `"outputEncoding"` keys as
 defaults; it says so on stderr as `(loaded defaults from <file>)`. A `"db"` key there counts as
 an explicit `--db`. That is right for a person working in a project folder and wrong for an
-engine COPY (a test lane, an A/B measurement, a pinned converter engine): a copy run under
+engine COPY (a test copy, an A/B measurement, a pinned converter engine): a copy run under
 a shared projects folder picked up that folder's `.drag-lint.json` and could be steered to a real database.
 
 Any one of these makes an engine read no such file:
@@ -27,7 +27,7 @@ Examples:
 ```
 drag-lint rules --no-user-defaults
 set DRAGLINT_NO_USER_DEFAULTS=1
-type nul > C:\TEMP\lane\engine\drag-lint.no-user-defaults
+type nul > C:\Tools\dl-copy\drag-lint.no-user-defaults
 ```
 
 ## Full isolation: `"isolated": true` (1.70)
@@ -40,7 +40,7 @@ NOTHING shared puts `"isolated": true` at the top of its own `drag-lint.json` (t
 {
   "isolated": true,
   "settings": { "studio": "37.0", "defaultPlatform": "Win64", "maxJobs": 1 },
-  "indexes": { "outDir": "C:\\TEMP\\lane\\dbs", "sections": [] }
+  "indexes": { "outDir": "C:\\Tools\\dl-copy\\dbs", "sections": [] }
 }
 ```
 

@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "1.69.0-alpha",
   "summary": "setlength-uninitialized-read and thread-writes-global-unlocked: two OFF rules that read declared types and TThread ancestry from the index (need --db)",
-  "intro": "Read this to switch on the lint pair new in version 1.69 (lane RC-H-two): a local string read right after SetLength left its new characters uninitialised, and a unit variable written by thread code with no lock.",
+  "intro": "Read this to switch on the lint pair new in version 1.69: a local string read right after SetLength left its new characters uninitialised, and a unit variable written by thread code with no lock.",
   "wikiPage": "v169-rch2-rules",
   "surfaces": [
     {

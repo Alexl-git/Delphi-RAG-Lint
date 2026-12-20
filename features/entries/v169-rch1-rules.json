@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "1.69.0-alpha",
   "summary": "implicit-ansi-string-conversion and inconsistent-lock-protection: two OFF rules that read declared types from the index (need --db)",
-  "intro": "Read this to switch on the lint pair new in version 1.69 (lane RC-H-one): a string variable silently converted to an ANSI string type, and a field written under a lock in one method but without it in another.",
+  "intro": "Read this to switch on the lint pair new in version 1.69: a string variable silently converted to an ANSI string type, and a field written under a lock in one method but without it in another.",
   "wikiPage": "v169-rch1-rules",
   "surfaces": [
     {

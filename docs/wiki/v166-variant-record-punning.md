@@ -65,10 +65,10 @@ that could put the read's branch back:
 
 | project | variant fields in the index | findings | wrong |
 |---|---|---|---|
-| ORM3 Micronite2027 | 44 (all in `COMMON\MStreams.pas`) | 2 (MStreams.pas:4148, 4171) | 0 |
-| M2022 Micronite | 0 | 0 | 0 |
+| a large client/server app | 44 (all in `COMMON\MStreams.pas`) | 2 (MStreams.pas:4148, 4171) | 0 |
+| an older client/server app | 0 | 0 | 0 |
 
-Every Micronite2027 finding is the deliberate byte-swap idiom of `TABZMemoryStream.Read`
+Every finding in the large app is the deliberate byte-swap idiom of `TABZMemoryStream.Read`
 (`t.B[1] := ..; .. A32Bit := t.integer`): punning on purpose, a true finding of the rule's statement. The rule ships OFF
 for that reason: punning is often intended, and the rule is a review aid, not an error. The two 16-bit overloads of the
 same idiom are not seen: both declare a local `TWordBytes`, the index gives the two types one qualified name and leaves

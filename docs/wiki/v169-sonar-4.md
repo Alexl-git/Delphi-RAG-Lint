@@ -1,6 +1,6 @@
 # v169-sonar-4 -- web and crypto Sonar rules, secrets in config files, sent-not-handled
 
-The last SonarQube-gap rows of `docs\INBOX-sonarqube-gaps.md` plus G-71 (1.69 lane SONAR-4). No extraction change:
+The last SonarQube-gap rows plus one more gap item (1.69). No extraction change:
 no re-parse.
 
 ## Web rules (SQ-10, external `.scm`, ON)

@@ -34,7 +34,7 @@ first argument is a string literal (also through a `PAnsiChar('..')` cast); `X.S
 (LockBox `TRandomStream`); `X.SetSeed(<literal>)` / `Seed` / `AddSeed` / `Reseed`. A buffer
 variable, a seed parameter and the argument-less `RandomSeed` stay silent. A seed held in a
 `const` of the same unit (`const FIXED_SEED = 12345;` ... `lRng.Seed := FIXED_SEED`, or a string const) is
-resolved through the predicate `#value-match?` (1.70 DFMROUTE); a const that is not one literal
+resolved through the predicate `#value-match?` (1.70); a const that is not one literal
 (`3 * 7`) and a const of another unit stay silent. The `Seed` property of an options holder -- a
 receiver named `Opts` / `Options` / `Settings` / `Config` / `Cfg` / `Args` / `Params` / `Prefs`, with an
 optional `p` / `f` / `l` prefix, also as the last part of `Self.FConfig` -- is a reproducible sampling seed, not a
@@ -55,7 +55,7 @@ Nonce ..); the key as the IV: `Cipher.Init(Key, Bits, @Key)`, `Cipher.SetIV(Key)
 
 **web-route-any-method** -- WebBroker `Action.MethodType := mtAny`; Horse
 `THorse.All('/path', ..)` / `App.All('/path', ..)` (the first argument must be a route string).
-Since 1.70 DFMROUTE the rule also reads the unit's form file: an action item of a WebBroker module's
+Since 1.70 the rule also reads the unit's form file: an action item of a WebBroker module's
 `Actions` collection (it has a `PathInfo` or `OnAction`) with no `MethodType` line accepts every HTTP
 method (mtAny is the default and is not streamed); it is reported at its `item` line in the .dfm. A
 disabled item (`Enabled = False`), an item with `MethodType = mtGet` / `mtPost` and any collection that is
@@ -64,25 +64,24 @@ checker (no `.scm`), so `--rules-dir` does not change it.
 
 ## Measured
 
-`lint-all --rule <the five>` on copies of three real project indexes (1.70 lane SONARCRYPTO,
+`lint-all --rule <the five>` on copies of three real project indexes (1.70,
 2026-12-18):
 
 | Index | weak-hash | seeded-csprng | crypto-key-too-short | predictable-cipher-iv | web-route-any-method |
 |---|---|---|---|---|---|
 | drag-lint (DL itself) | 12 | 0 | 0 | 0 | 0 |
-| ORM3 CLIENT (Micronite2027) | 0 | 0 | 0 | 0 | 0 |
-| ORM3 SERVER (MicroniteMW1Service) | 0 | 0 | 0 | 0 | 0 |
+| a large client/server app, client | 0 | 0 | 0 | 0 | 0 |
+| the same app, server | 0 | 0 | 0 | 0 | 0 |
 
-1.70 DFMROUTE (const resolution + form-file routes), same rules on copies of the drag-lint and Micronite (M2022)
-indexes: seeded-csprng 0 -> 1 on drag-lint (`Opts.Seed := VERIFY_DEFAULT_SEED` in verify-index: a
+1.70 const resolution and form-file routes, same rules on copies of the drag-lint index and an older client/server app's index: seeded-csprng 0 -> 1 on drag-lint (`Opts.Seed := VERIFY_DEFAULT_SEED` in verify-index: a
 deliberately reproducible sample seed, not a secret -- a false positive of the existing `Seed` property
-pattern, now also reached through a const), crypto-key-too-short 0, web-route-any-method 0; Micronite 0 / 0 / 0.
-1.70.1 SMALL171: the Seed property of an options holder is no longer reported -- seeded-csprng 1 -> 0 on
+pattern, now also reached through a const), crypto-key-too-short 0, web-route-any-method 0; the older app 0 / 0 / 0.
+1.70.1: the Seed property of an options holder is no longer reported -- seeded-csprng 1 -> 0 on
 drag-lint, the LockBox / generator lines of the fixture still fire.
 
 All 12 `weak-hash` findings in drag-lint are fingerprints, not security: cache keys, define-profile
 stamps, a GUID derived from a name, a context-file digest (THashSHA1 / THashMD5). 12 of 12 are
-false positives in the security sense -- the reason the rule ships OFF. The ORM3 sources use no
+false positives in the security sense -- the reason the rule ships OFF. The client/server app sources use no
 crypto API of their own (MD5 appears only in third-party EurekaLog / DevExpress units, which
 lint-all skips), so the other four rules had nothing to report; their fixtures carry the
 positive and near-miss controls.

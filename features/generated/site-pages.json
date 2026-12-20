@@ -104,7 +104,7 @@
     "version": "1.55.0-alpha"
   },
   "features/codebase-health-report.md": {
-    "hash": "3cdc7dba8c045f4f9fb99dad7425c2a1ee16a26d9ee34177043c1c6184de4d41",
+    "hash": "78804cd72c5d09d72fab5f50cee95f85f5ea3f5b3f21234d70eaa4c3280aa066",
     "version": "1.70.0-alpha"
   },
   "features/compare.md": {
@@ -404,8 +404,8 @@
     "version": "1.66.0-alpha"
   },
   "features/enum-gen.md": {
-    "hash": "892c38c1a9f51fe799e98074215390edfe63413b491ce07b94f6a545e4de40de",
-    "version": "1.66.0-alpha"
+    "hash": "a2aebb17d2182b5487c323a88356b32c2a8349417b8b8d8724255b76c8fb3308",
+    "version": "1.70.0-alpha"
   },
   "features/exception-facts.md": {
     "hash": "16f5f19dce5ce8d04a95e3cde7035b707a839b3497920896eeb4a63d01b84292",
@@ -460,7 +460,7 @@
     "version": "1.66.0-alpha"
   },
   "features/field-repository.md": {
-    "hash": "a40db2c93a5a689b11d605fff8c1e515328f213ffc63b3ec5b72d97e34230ce7",
+    "hash": "daf5947ba730227ba0e527324c05673768016b025a882cc9903bc12a28d9c6d9",
     "version": "1.70.0-alpha"
   },
   "features/fieldrepo-describe.md": {
@@ -792,7 +792,7 @@
     "version": "1.66.0-alpha"
   },
   "features/no-user-defaults.md": {
-    "hash": "32ca5c36678db8ced4626ecb3dda85ba337239339509b217099e43bf2e972f73",
+    "hash": "0494ca9aea6a634b99c26743b4f1e67aa0e414f772e1ca018ed83c331b1fc9ae",
     "version": "1.70.0-alpha"
   },
   "features/opaque-to-analysis.md": {
@@ -996,7 +996,7 @@
     "version": "1.68.3-alpha"
   },
   "features/repo-read-grid.md": {
-    "hash": "5200733c6fa68890be81b6addc6f9debde74a756440e429c400115307c284ba9",
+    "hash": "ef7043ac885db5c752e0f7e7615ca24d85c4af1b0d19126262cb4fbdb275ea7f",
     "version": "1.70.0-alpha"
   },
   "features/repo-regen-db.md": {
@@ -1344,8 +1344,8 @@
     "version": "1.66.0-alpha"
   },
   "features/v152-docpol.md": {
-    "hash": "c17ef819c03875af99dbcd2830ecc4960a93cd2cc8b2edb6b2536dd21fc3927a",
-    "version": "1.68.3-alpha"
+    "hash": "aafaa551d13f4bcfb08591164b496ac6c626062533b72dd75dbb178694071b8d",
+    "version": "1.70.0-alpha"
   },
   "features/v152-extr-resolve.md": {
     "hash": "1bca9e7f2ee43734cc20543a5a5c7d2058896278d5db441b3065a840f9f2705a",
@@ -1452,7 +1452,7 @@
     "version": "1.67.0-alpha"
   },
   "features/v167-rc-f3.md": {
-    "hash": "6d4959ee93d7c6f85bfdb67f1e7624c3f057b7a3514b5cdd715bbab2fd168896",
+    "hash": "c2f8504b5730187ec3d6589ed74aa8355bc148cf0e113f70d0e2baaaa61512d7",
     "version": "1.70.0-alpha"
   },
   "features/v167-rc-g4.md": {
@@ -1480,31 +1480,31 @@
     "version": "1.68.0-alpha"
   },
   "features/v169-alias-mixing-rule.md": {
-    "hash": "dc205c34f5883b83f80cbf7b9a5a676a56b144797bdc1d81f2084ad68124a8d8",
-    "version": "1.68.3-alpha"
+    "hash": "b5f1a40b187115c03b1a23bee76b8412b8103eb09af89de04ac51f9a27e98671",
+    "version": "1.70.0-alpha"
   },
   "features/v169-const-string-param-mutated.md": {
     "hash": "3424c450a16fbc5ff5f84a7f728da13421c079c09a8691e3d0fc65efb63ec583",
     "version": "1.68.3-alpha"
   },
   "features/v169-rch1-rules.md": {
-    "hash": "b79a80b9b69c2b03894619ec1d11a9b6e32a6021650385ed6b92398dc8cdc08a",
-    "version": "1.68.3-alpha"
+    "hash": "1178f8e6f4182a6dc98c924c5d3cde76c17324888002718fe13f0654972e5d15",
+    "version": "1.70.0-alpha"
   },
   "features/v169-rch2-rules.md": {
-    "hash": "72d6a823427cd23e6d5da8f1200046f36b1a1c1c446e1ea3f462f101970f38f5",
-    "version": "1.68.3-alpha"
+    "hash": "136d1f3de4f1d15867de9a0cc43a6513fc3704eac767e06cb50b2ee20f502d8f",
+    "version": "1.70.0-alpha"
   },
   "features/v169-sonar-3.md": {
-    "hash": "bb6ebe62decead7729f075fa1badb4b46f841dcea6d9352d0bf923f3b11a5682",
-    "version": "1.68.3-alpha"
+    "hash": "3e21050d5d4a39a4be2c4c581f1ec9addab251bdc8a257b53c2c3c3bb86c0290",
+    "version": "1.70.0-alpha"
   },
   "features/v169-sonar-4.md": {
-    "hash": "19a4128e236bf199fd669eb81761c5df7b91d02b2e2ecd4c0c2adb7411e42d13",
-    "version": "1.68.3-alpha"
+    "hash": "8d85a54f328a641be0cf7c0af55717b09986d8bd46b12c9dfc98d9c2f01a59e3",
+    "version": "1.70.0-alpha"
   },
   "features/v170-sonar-crypto.md": {
-    "hash": "6b339a42eb63d951f011388a31621b1a577b230e719ad04609e1fa8096c944de",
+    "hash": "4c5fe4ded56db01a08a752ffce8916fc1264e27d1f112fa873f9ad28952e2c3e",
     "version": "1.70.0-alpha"
   },
   "features/verify-before-write.md": {

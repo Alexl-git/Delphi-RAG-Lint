@@ -41,7 +41,7 @@ A published handler needs no doc comment, but a form can keep a one- or two-line
 
 The block above the section keyword is read first; the one above `end;` answers when that names no such handler. A note line anywhere else (above a declaration) is not read. MCP `get_symbol_doc` returns the note as the summary (with `"doc_source":"handler-notes"`) and the IDE / LSP hover shows it, when the handler has no `///` doc comment. The notes are read from the source when asked: no reindex is needed.
 
-The exact form of the block is this lane's reading of the owner ruling ("a section on top of the first section that comes right after published"); see the 1.69 FPORM-B owner question if a different placement is wanted.
+The exact form of the block follows the design decision ("a section on top of the first section that comes right after published").
 
 ## doc-placeholder (ON, hint)
 

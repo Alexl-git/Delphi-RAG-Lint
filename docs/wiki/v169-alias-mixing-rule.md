@@ -70,11 +70,11 @@ and per routine; callee summaries are depth 0 (what the callee itself does, not 
 not built yet); an instance shared through a FIELD of Self between two methods is not followed. The rule ships OFF
 until its precision is measured on real code.
 
-## Measured (2026-12-13, lane READ169-ALIAS)
+## Measured (2026-12-13)
 
-Fresh scratch indexes built by the 1.69 lane engine (`--no-user-defaults`, Win64 library copy): drag-lint itself
-(696 files, 58,954 alias slots) and the ORM3 CLIENT (667 files, 14,036 slots). Both report **0** findings, and both
+Fresh scratch indexes built by a 1.69 engine (`--no-user-defaults`, Win64 library copy): drag-lint itself
+(696 files, 58,954 alias slots) and the client of a large client/server app (667 files, 14,036 slots). Both report **0** findings, and both
 have **0** candidate alias sets even before the reference-count check (no set has both a free and an interface
 reference). Precision is therefore not measured yet: the rule stays OFF until real hits exist to sample.
 
-Re-measured after EXT169-ALIAS2 (recv events kept, Self `escapes`): fresh DL and ORM3 CLIENT copies, still **0** findings.
+Re-measured after a later 1.69 fix (recv events kept, Self `escapes`): fresh DL and client copies, still **0** findings.

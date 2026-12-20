@@ -36,7 +36,7 @@ control -> datasource (DFM) -> dataset (DFM, or a code assignment -- every assig
 * **A broken chain says so; it never guesses.** It ends in "chain stops here: <reason>" instead of inventing a table.
 * **Interface-typed view-models stop the chain**, because the concrete type behind the interface is not known statically.
 * **Dangling designer datasources.** A datasource that points at a data module not in the project is shown `[dangling]`; if code re-points it at run time, that is shown as `[re-pointed at routine:line]`.
-* **Coverage is printed on the chart.** Measured on ORM3 CLIENT on 2026-09-23: 267 of 808 field-bound controls reach exactly one table, and 426 sit under dangling designer datasources.
+* **Coverage is printed on the chart.** Measured on a large client project on 2026-09-23: 267 of 808 field-bound controls reach exactly one table, and 426 sit under dangling designer datasources.
 * **The schema is script-derived**, as for [`consumers`](ask-consumers): the `MS*.SQL` migration scripts, newest script wins -- not the live database.
 
 ## It stands on

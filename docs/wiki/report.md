@@ -73,12 +73,11 @@ callee. A pair between a folder and its own subfolder is never a rare link (nest
 | DB | own files | routines | edges | god nodes (threshold) | god units (threshold) | surprising |
 |---|---|---|---|---|---|---|
 | drag-lint | 725 | 20134 | 41646 | 163 (>= 26) | 12 (>= 49) | 113 (32 against-flow, 81 rare-link) |
-| ORM3 CLIENT | 594 | 17100 | 17868 | 78 (>= 40) | 6 (>= 60) | 79 (all against-flow) |
+| a large client/server app, client | 594 | 17100 | 17868 | 78 (>= 40) | 6 (>= 60) | 79 (all against-flow) |
 
-Read against the code: ORM3's top surprise is `COMMON -> CLIENT (14 / 3214)` -- `Glbload.InitStatConstTables`
-(COMMON\GLBLOAD.PAS) calls `ZETable.LoadZConst` and eight more CLIENT routines, and `uFieldsInfoCache.LoadFrom`
-calls the pipe client's `ExecuteCommand`: shared code calling up into its client. Its top god node is
-`TPipeClientConnection.GetConnected` (600 callers, widely-used: the `Connected` property). drag-lint's top god node
+Read against the code: the client's top surprise is `COMMON -> CLIENT (14 / 3214)` -- a start-up routine of the
+shared code calls nine client routines, and a cache unit calls the pipe client's command method: shared code calling
+up into its client. Its top god node is the pipe connection's `Connected` getter (600 callers, widely-used). drag-lint's top god node
 is `DRagLint.V151.Dispatch.BuildLanes` (352 callees, orchestrator: the lint lane table). Without the third_party
 rule the first nine drag-lint god nodes were tree-sitter's `TTSNodeHelper` accessors.
 

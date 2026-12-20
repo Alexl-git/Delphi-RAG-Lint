@@ -3,7 +3,7 @@
 Two lint rules from the 2026-12 rule-source research (candidates #31 and #33), shipped as a narrow first cut. Both are
 OFF by default and both need a project index: #31 reads the DECLARED type of a local from it, #33 asks it whether a
 class descends from `TThread` and which unit variables the unit declares. A lint without `--db` reports neither.
-Candidate #32 (`taint-ssrf`) shipped with lane SONAR-3 and is not part of this page.
+Candidate #32 (`taint-ssrf`) shipped separately in 1.69 and is not part of this page.
 
 ```
 drag-lint lint <unit.pas> --db <project.sqlite> --enable setlength-uninitialized-read --rule setlength-uninitialized-read
@@ -82,7 +82,7 @@ lint-all on DB copies, both rules enabled (1.69 RC-H-2; with and without the pla
 | project | setlength-uninitialized-read | thread-writes-global-unlocked |
 |---|---|---|
 | drag-lint | 0 | 1 (plausible) |
-| ORM3 CLIENT | 0 | 0 |
+| a large client/server app, client | 0 | 0 |
 
 The drag-lint hit is `GShutdownSeen` in `DRagLint.LSP.Proxy`: the pump thread sets it
 (`TPumpThread.Execute -> PumpFramed -> DrainFramed`) and the main thread reads and resets it with no lock or barrier.

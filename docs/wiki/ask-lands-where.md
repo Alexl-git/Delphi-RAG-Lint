@@ -33,7 +33,7 @@ ORM property -> `TABLE.COLUMN` (anchored to its declaration in the SQL scripts) 
 
 ## Read it carefully
 
-* **The property-to-column hop is a naming convention.** `Tmc<T>.PROP` = `T.PROP` is graded `[inferred]`, with the measured count printed: 1,991 of 1,997 table-class properties on ORM3 CLIENT follow it.
+* **The property-to-column hop is a naming convention.** `Tmc<T>.PROP` = `T.PROP` is graded `[inferred]`, with the measured count printed: 1,991 of 1,997 table-class properties on a large client project follow it.
 * **Column states.** A column is shown as one of: `column` (declared in the current scripts), `older-script-only`, `quoted` (a quoted identifier -- see the engine note below), `server-sql` (used by the server's SQL but not declared in any script), or `not a column`.
 * **Positional binds.** A `Params[i]` bind is visible only through the `Obj.<PROP>` access that feeds it.
 * **The schema is script-derived**, as for [`consumers`](ask-consumers): the `MS*.SQL` migration scripts, newest script wins -- not the live database.

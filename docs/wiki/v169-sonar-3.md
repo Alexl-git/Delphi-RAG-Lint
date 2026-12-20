@@ -1,6 +1,6 @@
 # v169-sonar-3 -- duplication percentage in metrics, and taint-ssrf
 
-Two SonarQube-gap items from `docs\INBOX-sonarqube-gaps.md` (1.69 lane SONAR-3).
+Two SonarQube-gap items (1.69).
 
 ## metrics --duplication (SQ-7)
 
@@ -19,7 +19,7 @@ nothing is parsed and the member is absent (opt-in, like `--halstead`).
   on the same index at default thresholds.
 * `duplicated_lines` = distinct source lines inside at least one side of a pair; `lines` = the line count of
   the scanned units (`.pas` files that still exist on disk), so the percentage never exceeds 100.
-* Measured on DB copies of the ORM3 SERVER (3.6 %, 32 s) and CLIENT (3.0 %, 29 s) indexes.
+* Measured on DB copies of the server (3.6 %, 32 s) and client (3.0 %, 29 s) indexes of a large client/server app.
 
 ## taint-ssrf (SQ-10 family 1)
 
@@ -39,6 +39,6 @@ Http.Post('https://example.org/in', Request.QueryFields.Values['b']);  // silent
 ```
 
 The Delete verbs are NOT catalogued: the bare name `Delete` also matches `System.Delete(S, I, N)` on an
-unresolved receiver (the one hit measured on the ORM3 SERVER and CLIENT copies, in `System.Classes`). There
+unresolved receiver (the one hit measured on the server and client copies, in `System.Classes`). There
 is no sanitizer category worth cataloguing (an allow-list check looks different in every code base): review a
-vetted URL with `dl:ok`. Measured on the ORM3 SERVER and CLIENT index copies: 0 findings after dropping Delete.
+vetted URL with `dl:ok`. Measured on the same server and client index copies: 0 findings after dropping Delete.
