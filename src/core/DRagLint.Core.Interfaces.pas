@@ -4681,6 +4681,18 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure SetForceReparse(AValue: Boolean);
+    /// <summary>1.71 PARWALK: extract files on worker threads; admission and every store write stay on
+    /// the caller's thread, in walk order, so the rows are those of a one-thread run.</summary>
+    /// <param name="AWorkers">Requested threads, capped to the logical processors - 2; 1 or less = none.</param>
+    /// <param name="AQueueMB">Most source megabytes admitted but not stored yet; 0 = 32.</param>
+    /// <remarks>Once, before the walk. With workers IndexFile may return before the file is stored: call
+    /// Drain before reading the store or ending the file batch.</remarks>
+    procedure SetWorkers(AWorkers: Integer; AQueueMB: Integer = 0);
+    /// <summary>1.71 PARWALK: stores every file still queued, in walk order; a no-op without workers.</summary>
+    procedure Drain;
+    /// <summary>1.71 PARWALK: the number of extraction threads in use (1 = none).</summary>
+    /// <returns>1 or more.</returns>
+    function Workers: Integer;
     /// <summary>Permits PER-FILE RESUME for this run: while AFingerprint is
     /// non-empty, a file already stamped with it may still take the up-to-date
     /// skip even though SetForceReparse(True) was called. '' (the default)

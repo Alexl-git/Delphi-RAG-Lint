@@ -11,6 +11,7 @@ uses
   , System.DateUtils
   , System.Diagnostics          { v0.85: per-phase indexing profiler (DRAGLINT_PROFILE) }
   , System  .Generics.Collections
+  , System.SyncObjs             { 1.71 PARWALK: TEvent }
   , DRagLint.Core    .Model
   , DRagLint.Core    .Interfaces
   , DRagLint.Core    .Encoding
@@ -158,8 +159,12 @@ type
   /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.Index.AliasFacts, [drag-lint]DRagLint.Index.FieldLineage, [drag-lint]DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TIndexer = class(TInterfacedObject, IIndexer)
-    strict private type
+  /// <summary>1.71 PARWALK: an extraction worker could not extract a file; the message names it.</summary>
+  /// <remarks>Raised by the walk on the caller's thread when it reaches that file; ends the run as the
+  /// same failure on one thread would.</remarks>
+  EIndexWorkerFailed = class(Exception);
+
+  TIndexer = class(TInterfacedObject, IIndexer)    strict private type
       { 1.71 PARSPLIT: one file goes through AdmitFile (reads the store: is there work, which include
         contexts), ExtractFile (class static: no indexer state, no store) and StoreFile (ids + rows).
         LOCAL id = the symbol's index in Parse.Symbols + 1, 0 = none: what every id field of a
@@ -232,6 +237,27 @@ type
         ErrText    : string                     ;
         Ticks      : TExtractTicks              ;
       end;
+      { 1.71 PARWALK: one file between admission and store. Done turns 1 on the worker (AtomicExchange)
+        once Parts or Fail* are final; the writer reads them only after that. }
+      TPending = class
+        Job      : TFileJob    ;
+        Parts    : TFileExtract;
+        Weight   : Int64       ; { queued source bytes: the queue cap counts these }
+        Done     : Integer     ;
+        Ticks    : Int64       ; { the worker's ExtractFile time (DRAGLINT_PROFILE extract) }
+        FailClass: string      ; { ExtractFile raised (the parse part): the run ends naming Job.Path }
+        FailText : string      ;
+      end;
+      { 1.71 PARWALK: an extraction worker. Takes files from the shared queue until it is shut down. }
+      TExtractWorker = class(TThread)
+      strict private
+        FTodo: TThreadedQueue<TPending>;
+        FWake: TEvent;
+      protected
+        procedure Execute; override;
+      public
+        constructor Create(ATodo: TThreadedQueue<TPending>; AWake: TEvent);
+      end;
       { What the two halves of ExtractFile share. }
       TFileText = record
         Lines     : TArray<string>          ;
@@ -253,6 +279,11 @@ type
       procedure ReportFailedFile(const APath, AClass, AMessage: string);
       { Writes one extracted file in one file transaction, or reports why it could not. }
       procedure StoreFile(const AJob: TFileJob; var AFile: TFileExtract);
+      { 1.71 PARWALK: stores the oldest queued file once its worker is done; AWait = wait for it. False = not
+        done yet (AWait False) or nothing queued. A worker failure is raised here, naming the file. }
+      function StoreHead(AWait: Boolean): Boolean;
+      { 1.71 PARWALK: the walk path when workers run. }
+      procedure IndexFileQueued(const AFilePath: string);
     strict private
       FStore          : ISymbolStore                       ;
       FParsers        : TList<IParser>                     ;
@@ -332,7 +363,16 @@ type
         a guard can drive the per-file failure path without a corrupt DB. ''
         (the normal case) = off. It changes nothing that is extracted. }
       FTestFailFileName: string                            ;
-      /// <summary>PP-Task-9: log a per-file preprocess fallback the FIRST time it
+      { 1.71 PARWALK: the extraction workers (see SetWorkers). Admission and every store write stay on the
+        caller's thread, strictly in walk order; only ExtractFile runs on the workers. }
+      FWorkers        : Integer                            ; { 1 = no worker, today's path }
+      FQueueCapBytes  : Int64                              ;
+      FPool           : TObjectList<TThread>               ;
+      FTodo           : TThreadedQueue<TPending>           ;
+      FWake           : TEvent                             ;
+      FPending        : TQueue<TPending>                   ; { admitted, in walk order }
+      FPendingKeys    : TDictionary<string, Integer>       ; { lowercase path -> how often it is queued }
+      FPendingBytes   : Int64                              ;      /// <summary>PP-Task-9: log a per-file preprocess fallback the FIRST time it
       /// happens in this run, then stay silent so a bad batch does not flood the
       /// output with one line per file. The file is still indexed from its RAW
       /// UTF-8 bytes (old behaviour) -- a preprocess exception never hard-fails
@@ -1040,6 +1080,21 @@ type
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
+      /// <summary>1.71 PARWALK: extract files on AWorkers threads; the caller's thread keeps admitting and
+      /// storing them in walk order, so the rows are those of a one-thread run.</summary>
+      /// <param name="AWorkers">Requested threads; capped to the logical processors - 2. 1 or less = no
+      /// worker: every file is extracted and stored inside IndexFile, as before.</param>
+      /// <param name="AQueueMB">Most source megabytes admitted but not stored yet (memory cap of the
+      /// queued results, which are some 20-50 times the source size). 0 = 32.</param>
+      /// <remarks>Call once, before the first IndexFile / IndexFolder. With workers, IndexFile returns
+      /// before the file is stored: call Drain before reading the store or ending the file batch.</remarks>
+      procedure SetWorkers(AWorkers: Integer; AQueueMB: Integer = 0);
+      /// <summary>1.71 PARWALK: stores every queued file, in walk order. A no-op without workers.</summary>
+      /// <exception cref="EIndexWorkerFailed">A worker could not extract a file (its parse raised).</exception>
+      procedure Drain;
+      /// <summary>1.71 PARWALK: the number of extraction threads SetWorkers settled on (1 = none).</summary>
+      /// <returns>1 or more.</returns>
+      function Workers: Integer;
       class procedure RegisterRoutineFactsHook(const AName: string; AHook: TRoutineFactsHook); static;
       /// <summary>1.56: the names of the installed routine-facts hooks, in run order.</summary>
       /// <returns>Empty when none is installed.</returns>
@@ -1671,6 +1726,9 @@ begin
   FVisited     := TList<string>.Create;
   FVisitedKeys := TDictionary<string, Boolean>.Create;
   FHeld        := TList<THeldFieldFacts>.Create;
+  FWorkers    := 1;
+  FPending    := TQueue<TPending>.Create;
+  FPendingKeys:= TDictionary<string, Integer>.Create;
   FIntern      := TDictionary<string, string>.Create;
   FParsedPaths := TDictionary<string, string>.Create;
   FIgnoreStack:= nil;
@@ -1711,6 +1769,17 @@ begin
   FHeld.Free;
   FIgnoreStack.Free;
   FIncContexts.Free;
+  if FTodo <> nil then
+  begin
+    FTodo.DoShutDown;          { the workers' PopItem returns; they end }
+    for var T: TThread in FPool do T.WaitFor;
+    FPool.Free;
+    while FPending.Count > 0 do FPending.Dequeue.Free; { an aborted run: queued files are not stored }
+    FTodo.Free;
+    FWake.Free;
+  end;
+  FPending.Free;
+  FPendingKeys.Free;
   FStore:= nil;
   inherited;
 end;
@@ -1888,6 +1957,7 @@ var
   Facts : TSymbolFacts;
   NewR, NewW: string;
 begin
+  Drain; { 1.71 PARWALK }
   Result:= 0;
   if (FHeld.Count = 0) and (FParsedPaths.Count = 0) then Exit; // F7: nothing parsed, nothing to do, print nothing
   AncFields:= TObjectDictionary<Int64, TFieldMap>.Create([doOwnsValues]);
@@ -1932,6 +2002,7 @@ end;
 
 function TIndexer.FailedFiles: Integer;
 begin
+  Drain;
   Result:= FFailedFiles;
 end;
 
@@ -1942,6 +2013,7 @@ end;
 
 function TIndexer.ParseErrorFiles: Integer;
 begin
+  Drain;
   Result:= FParseErrorFiles;
 end;
 
@@ -2369,6 +2441,8 @@ var
   GProfWholeSkipped, GProfWholeParsed, GProfSkippedFiles: Int64;
   { 1.71 PARSPLIT: the two halves of a parsed file -- what a worker could run, what one writer must. }
   GProfExtract, GProfStore: Int64;
+  { 1.71 PARWALK: wall clock of IndexFolder's real pass, its drain included (extract above sums the workers). }
+  GProfWalkWall: Int64;
   { 1.71 PARSPLIT: the shares of 'store' that the old 'facts' bucket hid. }
   GProfFlowsPut, GProfExtPut, GProfComplete: Int64;
 
@@ -4089,12 +4163,152 @@ begin
   end;
 end;
 
+constructor TIndexer.TExtractWorker.Create(ATodo: TThreadedQueue<TPending>; AWake: TEvent);
+begin
+  FTodo:= ATodo;
+  FWake:= AWake;
+  inherited Create(False);
+end;
+
+procedure TIndexer.TExtractWorker.Execute;
+var
+  P: TPending;
+begin
+  try
+    while FTodo.PopItem(P) = wrSignaled do
+    begin
+      if P = nil then Break;
+      var T: Int64:= ProfNow;
+      try
+        TIndexer.ExtractFile(P.Job, P.Parts);
+      except
+        on E: Exception do { never an EStandDownTaken: that one is raised on the main thread only }
+        begin
+          P.FailClass:= E.ClassName;
+          P.FailText := E.Message;
+        end;
+      end;
+      P.Ticks:= ProfNow - T;
+      AtomicExchange(P.Done, 1);
+      FWake.SetEvent;
+    end;
+  finally
+    TAstParseCache.ReleaseThread;
+  end;
+end;
+
+procedure TIndexer.SetWorkers(AWorkers: Integer; AQueueMB: Integer);
+begin
+  if FTodo <> nil then Exit; { once }
+  FWorkers:= Max(1, Min(AWorkers, TThread.ProcessorCount - 2));
+  FQueueCapBytes:= Int64(if AQueueMB > 0 then AQueueMB else 32) * BYTES_PER_KB * BYTES_PER_KB;
+  if FWorkers <= 1 then Exit;
+  FWake:= TEvent.Create(nil, False, False, '');
+  FTodo:= TThreadedQueue<TPending>.Create(MaxInt, INFINITE, INFINITE);
+  FPool:= TObjectList<TThread>.Create(True);
+  for var I: Integer:= 1 to FWorkers do FPool.Add(TExtractWorker.Create(FTodo, FWake));
+end;
+
+function TIndexer.Workers: Integer;
+begin
+  Result:= FWorkers;
+end;
+
+function TIndexer.StoreHead(AWait: Boolean): Boolean;
+var
+  P  : TPending;
+  Key: string  ;
+  N  : Integer ;
+begin
+  if FPending.Count = 0 then Exit(False);
+  P:= FPending.Peek;
+  while AtomicCmpExchange(P.Done, 0, 0) = 0 do
+  begin
+    if not AWait then Exit(False);
+    FWake.WaitFor(100);
+    try
+      RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE: stop-now lands while the writer waits }
+    except
+      on EStandDownTaken do
+      begin
+        BatchStandDownExit(FStore as TObject);
+        raise;
+      end;
+    end;
+  end;
+  FPending.Dequeue;
+  Dec(FPendingBytes, P.Weight);
+  Key:= LowerCase(P.Job.Path);
+  if FPendingKeys.TryGetValue(Key, N) and (N > 1) then FPendingKeys[Key]:= N - 1 else FPendingKeys.Remove(Key);
+  try
+    if P.FailClass <> '' then
+      raise EIndexWorkerFailed.CreateFmt('extracting %s failed: %s: %s', [P.Job.Path, P.FailClass, P.FailText]);
+    Inc(GProfExtract, P.Ticks); { summed over the workers: more than the wall time }
+    var T: Int64:= ProfNow;
+    StoreFile(P.Job, P.Parts);
+    Inc(GProfStore, ProfNow - T);
+  finally
+    P.Free;
+  end;
+  Result:= True;
+end;
+
+procedure TIndexer.Drain;
+begin
+  while FPending.Count > 0 do StoreHead(True);
+end;
+
+procedure TIndexer.IndexFileQueued(const AFilePath: string);
+var
+  Job  : TFileJob    ;
+  Parts: TFileExtract;
+  P    : TPending    ;
+  N    : Integer     ;
+begin
+  { Admission runs ahead of the queue: it reads the file's own rows and the disk only. Two cases need
+    every earlier file stored first: an .inc parsed in its hosts' contexts (the contexts come from the
+    hosts' StoreFile, the host unit from the store) and a path that is queued already. }
+  if FPendingKeys.ContainsKey(LowerCase(AFilePath))
+     or (FIncludeContext and FPreprocessEnabled and SameText(ExtractFileExt(AFilePath), '.inc')) then Drain;
+  if not AdmitFile(AFilePath, Job) then Exit;
+  if Job.IsInclude then
+  begin
+    { an include parsed in its hosts' contexts goes through on this thread, after the queue (drained
+      above): exactly the one-thread path }
+    try
+      ExtractFile(Job, Parts);
+    except
+      on EStandDownTaken do
+      begin
+        BatchStandDownExit(FStore as TObject);
+        raise;
+      end;
+    end;
+    StoreFile(Job, Parts);
+    Exit;
+  end;
+  P:= TPending.Create;
+  P.Job   := Job;
+  P.Weight:= Length(Job.Source) + 1;
+  FPending.Enqueue(P);
+  Inc(FPendingBytes, P.Weight);
+  if not FPendingKeys.TryGetValue(LowerCase(AFilePath), N) then N:= 0;
+  FPendingKeys.AddOrSetValue(LowerCase(AFilePath), N + 1);
+  FTodo.PushItem(P);
+  while StoreHead(False) do ;
+  while FPendingBytes > FQueueCapBytes do StoreHead(True);
+end;
+
 procedure TIndexer.IndexFileBody(const AFilePath: string);
 var
   Job  : TFileJob    ;
   Parts: TFileExtract;
 begin
-  if not AdmitFile(AFilePath, Job) then Exit;
+  if FWorkers > 1 then
+  begin
+    IndexFileQueued(AFilePath);
+    Exit;
+  end;  if not AdmitFile(AFilePath, Job) then Exit;
   var T: Int64:= ProfNow;
   try
     ExtractFile(Job, Parts);
@@ -4260,8 +4474,11 @@ begin
   { Pass 2 -- index for real. 152c RINC2: include reports with a parse error wait for the end. }
   var OuterWalk: Boolean:= not FDeferIncReports;
   FDeferIncReports:= True;
+  var TWall: Int64:= ProfNow;
   try
     WalkAndIndex(APath, ARecursive);
+    Drain;
+    Inc(GProfWalkWall, ProfNow - TWall); { 1.71 PARWALK: the deferred include reports need every file of the walk stored }
   finally
     if OuterWalk then
     begin
@@ -4333,6 +4550,7 @@ begin
   Line('facts-put' , GProfFactsPut); { 1.63 F4: inside 'facts' above }
   Line('extract'   , GProfExtract ); { 1.71: the same time again, split by half }
   Line('store'     , GProfStore   );
+  Line('walk-wall' , GProfWalkWall);
   Line('flows-put' , GProfFlowsPut); { these three: inside 'store' and 'facts' }
   Line('ext-put'   , GProfExtPut  );
   Line('complete'  , GProfComplete);

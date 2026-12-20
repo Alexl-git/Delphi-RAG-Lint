@@ -238,6 +238,9 @@ var
   // at the time of writing) -- if that ever changes, this cache needs a
   // guard too.
   ParserRegexesReady: Boolean = False;
+  { 1.71 PARWALK: the indexer's extraction workers do drive it now: Dispatch runs under this lock (one TRegEx
+    instance must not match on two threads at once), and the regexes are built at start. }
+  GDispatchLock: TObject;
   RxSummary       : TRegEx;
   RxParam         : TRegEx;
   RxReturns       : TRegEx;
@@ -1043,6 +1046,8 @@ class function TDocCommentParser.Dispatch(const ARegion: TDocCommentRegion): TPa
 var
   HasXmlTags: Boolean;
 begin
+  TMonitor.Enter(GDispatchLock);
+  try
   case ARegion.Kind of
     dckTripleSlash:
     begin
@@ -1136,6 +1141,16 @@ begin
   end; // case
   Result.StartLine:= ARegion.StartLine;
   Result.EndLine  := ARegion.EndLine;
+  finally
+    TMonitor.Exit(GDispatchLock);
+  end;
 end; // function
+
+initialization
+  GDispatchLock:= TObject.Create;
+  EnsureParserRegexes;
+
+finalization
+  GDispatchLock.Free;
 
 end.

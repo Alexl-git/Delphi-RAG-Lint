@@ -1411,7 +1411,8 @@ begin
     else if (A = '--jobs') and (i < ParamCount) then begin Inc(i); Result.Jobs:= StrToIntDef(ParamStr(i), 0); end
     else if A = '--force32' then Result.Force32:= True
     else if (A = '--size-guard-mb') and (i < ParamCount) then begin Inc(i); Result.SizeGuardMB:= StrToIntDef(ParamStr(i), 0); Result.SizeGuardMBSet:= True; end
-    else if (A = '--max-file-kb') and (i < ParamCount) then begin Inc(i); Result.MaxFileKB:= StrToIntDef(ParamStr(i), 2048); Result.MaxFileKBSet:= True; end
+    else if (A = '--workers') and (i < ParamCount) then begin Inc(i); SetEnvironmentVariable('DRAGLINT_INDEX_WORKERS', PChar(ParamStr(i))); end { 1.71 PARWALK: the process and its index children }
+      else if (A = '--max-file-kb') and (i < ParamCount) then begin Inc(i); Result.MaxFileKB:= StrToIntDef(ParamStr(i), 2048); Result.MaxFileKBSet:= True; end
     else if (A = '--connection') and (i < ParamCount) then begin Inc(i); Result.FbConnection:= ParamStr(i); end
     else if (A = '--limit') and (i < ParamCount) then
     begin
@@ -3811,6 +3812,13 @@ begin
   Result:= 3;
 end;
 
+{ 1.71 PARWALK: extraction threads for an index walk: DRAGLINT_INDEX_WORKERS (set by --workers), default 1.
+  TIndexer.SetWorkers caps it to the logical processors - 2. }
+function IndexWorkersSetting: Integer;
+begin
+  Result:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_INDEX_WORKERS'), 1);
+end;
+
 function IndexOneFileTolerant(const AIndexer: IIndexer; const APath: string): Boolean;
 begin
   Result:= True;
@@ -4433,6 +4441,7 @@ begin
     // Library sections: shallow (no usage refs -- would ~double the DB size).
     DParser.EmitUsageRefs:= (AItem.Mode <> smLibrary);
     Indexer:= TIndexer.Create(Store, [DParser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create, TTextDocParser.Create], ADocs);
+    Indexer.SetWorkers(IndexWorkersSetting); { 1.71 PARWALK }
 
     // PP-Task-9: per-config directive resolution for this section (default ON).
     // A closure section resolves defines from its first .dproj root (1.68.2 IDX:
@@ -4682,6 +4691,7 @@ begin
         end; // try
       end; // begin
     end; // case
+    Indexer.Drain; { 1.71 PARWALK: every queued file stored inside the batch }
     finally
       Store.EndFileBatch;
     end; // try
@@ -7026,6 +7036,7 @@ begin
   // doc regions to symbols.
   { v0.40.5 Tier 1: register the Firebird SQL parser alongside Delphi/DFM. }
   Indexer:= TIndexer.Create(Store, [Parser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create, TTextDocParser.Create], AArgs.Docs);
+  Indexer.SetWorkers(IndexWorkersSetting); { 1.71 PARWALK }
 
   // PP-Task-9: enable the in-process directive preprocessor by default so
   // conditional-compilation branches are resolved PER-CONFIG before parsing;
@@ -7518,6 +7529,7 @@ begin
           if TFile.Exists(F) then Indexer.IndexFile(F)
           else Indexer.IndexFolder(F, True);
         end;
+        Indexer.Drain; { 1.71 PARWALK }
       finally
         Store.EndFileBatch;
       end; // try
@@ -7973,6 +7985,7 @@ begin
   DParser:= TDelphi13Parser.Create;
   DParser.EmitUsageRefs:= ADeep; { v0.42: deep dictionaries get usage refs }
   Indexer:= TIndexer.Create(Store, [DParser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create, TTextDocParser.Create], ADocs);
+  Indexer.SetWorkers(IndexWorkersSetting); { 1.71 PARWALK }
   for Ex in AExcludeRoots do Indexer.AddExcludeRoot(Ex);
   Store.BeginFileBatch; { PR #10: see FILE BATCH in DRagLint.Storage.SQLite }
   try
@@ -7986,6 +7999,7 @@ begin
       else if TFile.Exists(F) then Indexer.IndexFile(F)
       else Writeln('  (skip, not found) ', F);
     end;
+    Indexer.Drain; { 1.71 PARWALK }
   finally
     Store.EndFileBatch;
   end; // try
