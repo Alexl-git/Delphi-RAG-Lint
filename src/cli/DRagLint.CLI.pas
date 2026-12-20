@@ -1294,9 +1294,21 @@ begin
     else if A = '--lint-third-party' then Result.LintThirdParty:= True
     else if A = '--no-stand-down' then Result.NoStandDown:= True
     else if A = '--no-budget' then Result.NoBudget:= True  { 1.52 BUDGET (D9): lint / lint-all without the per-rule time budget }
-    else if (Result.Command = TEAM_EXPORT_VERB) and (A = '--revision') and (i < ParamCount) then begin Inc(i); Result.Team.Revision:= ParamStr(i); end
-    else if (Result.Command = TEAM_EXPORT_VERB) and (A = '--branch') and (i < ParamCount) then begin Inc(i); Result.Team.Branch:= ParamStr(i); end
-    else if (Result.Command = TEAM_EXPORT_VERB) and (A = '--commit-time') and (i < ParamCount) then begin Inc(i); Result.Team.CommitTime:= ParamStr(i); end
+    else if (Result.Command = TEAM_EXPORT_VERB) and (A = '--revision') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.Team.Revision:= ParamStr(i);
+    end
+    else if (Result.Command = TEAM_EXPORT_VERB) and (A = '--branch') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.Team.Branch:= ParamStr(i);
+    end
+    else if (Result.Command = TEAM_EXPORT_VERB) and (A = '--commit-time') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.Team.CommitTime:= ParamStr(i);
+    end
     else if (Result.Command = TEAM_EXPORT_VERB) and (A = '--author') then Result.Team.Author:= True
     else if (Result.Command = TEAM_EXPORT_VERB) and (A = '--no-messages') then Result.Team.NoMessages:= True
     else if (A = '--shared-db') and (i < ParamCount) then

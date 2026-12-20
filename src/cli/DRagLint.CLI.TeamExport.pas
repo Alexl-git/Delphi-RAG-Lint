@@ -10,7 +10,7 @@ unit DRagLint.CLI.TeamExport;
 interface
 
 uses
-  DRagLint.Core.Model, DRagLint.Lint.Config;
+  DRagLint.Core.Model, DRagLint.Lint.Config;  // dl:ok uses-global-census@6137 -- REVIEWED 2026-12-20 DRAGLINT_VERSION is the version a bundle names
 
 type
   /// <summary>The flags only team-export has.</summary>

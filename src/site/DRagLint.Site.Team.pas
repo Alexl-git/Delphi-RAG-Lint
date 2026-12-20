@@ -59,7 +59,7 @@ implementation
 
 uses
   System.Classes, System.IOUtils, System.StrUtils, System.Math, System.Generics.Collections, System.Generics.Defaults,
-  DRagLint.Report.TeamBundle, DRagLint.Site.Html;
+  DRagLint.Report.TeamBundle, DRagLint.Site.Html;  // dl:ok uses-global-census@d684 -- REVIEWED 2026-12-20 the extension belongs to the bundle format
 
 const
   LF = #10;
@@ -171,7 +171,7 @@ type
   TPointValue = reference to function(pPoint: TTeamPoint): Double;
   TValueText = reference to function(pValue: Double): string;
 
-  TTeamSiteRun = class
+  TTeamSiteRun = class  // dl:ok high-response@1ced -- REVIEWED 2026-12-20 one run from store to pages; its response set is file and collection calls of five short methods
   private
     FStore, FOutDir: string;
     FProjects: TObjectList<TTeamProject>;
@@ -344,9 +344,9 @@ end;
 { as Number, but 12.9K from ten thousand on: what fits beside a small chart }
 function ShortNumber(pValue: Double): string;
 const
-  THOUSAND = 1000;
-  MILLION = 1000000;
-  COMPACT_FROM = 10000;
+  THOUSAND = 1_000;
+  MILLION = 1_000_000;
+  COMPACT_FROM = 10_000;
 begin
   if pValue >= MILLION then
     Result:= FormatFloat('0.#', pValue / MILLION, TFormatSettings.Invariant) + 'M'
@@ -551,7 +551,7 @@ begin
     [SPARK_W, SPARK_H, SPARK_W, SPARK_H, Plural(Count, 'revision')]) + Pieces(pProject.Points, Xs, Ys);
   for var I:= 0 to Count - 1 do
     if (I = Count - 1) or IsAlone(pProject.Points, I) then
-      Result:= Result + Format('<circle class="dot" cx="%s" cy="%s" r="%d"/>', [Coord(Xs[I]), Coord(Ys[I]), DOT_R]);
+      Result:= Result + Format('<circle class="dot" cx="%s" cy="%s" r="%d"/>', [Coord(Xs[I]), Coord(Ys[I]), DOT_R]);  // dl:ok concat-in-loop@ec33 -- REVIEWED 2026-12-20 a few short rows: one per break, per project or at most TOP_ROWS
   Result:= Result + '</svg>';
 end;
 
@@ -656,7 +656,7 @@ begin
   var AsNumber: TValueText:= ShortNumber;
   Result:= '<h2>Open findings by severity</h2>' + LF + '<div class="charts">' + LF;
   for var Severity:= Low(TTeamSeverity) to High(TTeamSeverity) do
-    Result:= Result + ChartHtml(pProject.Points, SeverityHtml(Severity, SEVERITY_TITLE[Severity]), SEVERITY_TITLE[Severity],
+    Result:= Result + ChartHtml(pProject.Points, SeverityHtml(Severity, SEVERITY_TITLE[Severity]), SEVERITY_TITLE[Severity],  // dl:ok concat-in-loop@5818 -- REVIEWED 2026-12-20 a few short rows: one per break, per project or at most TOP_ROWS
       CountOf(Severity), AsNumber);
   Result:= Result + '</div>' + LF + BreakNotes(pProject) + '<h2>Size and coverage</h2>' + LF + '<div class="charts">' + LF +
     ChartHtml(pProject.Points, 'Lines in routines', 'Lines in routines',
@@ -818,7 +818,7 @@ begin
     '<div class="scroll list"><table><thead><tr><th>Project</th><th class="n">Open</th><th>Since the previous</th><th>Trend</th>' +
     '<th class="n">Errors</th><th class="n">Warnings</th><th>Revision</th><th>Date</th></tr></thead><tbody>' + LF;
   for var Project in pProjects do
-    Result:= Result + ProjectRow(Project);
+    Result:= Result + ProjectRow(Project);  // dl:ok concat-in-loop@fd13 -- REVIEWED 2026-12-20 a few short rows: one per break, per project or at most TOP_ROWS
   Result:= Result + '</tbody></table></div>' + LF;
   if pUnreadable <> nil then
   begin

@@ -15,7 +15,7 @@ unit DRagLint.Report.TeamBundle;
 interface
 
 uses
-  System.SysUtils, System.JSON;
+  System.SysUtils;
 
 const
   /// <summary>The schema name in bundle.json; a reader refuses any other.</summary>
@@ -122,7 +122,7 @@ function TeamFileName(const pName: string): string;
 /// <param name="pStore">The store folder.</param>
 /// <param name="pBundle">The bundle; Project, Branch and Revision are read.</param>
 /// <returns>The full path of its zip.</returns>
-function TeamBundlePath(const pStore: string; const pBundle: TTeamBundle): string;
+function TeamBundlePath(const pStore: string; const pBundle: TTeamBundle): string;  // dl:ok unused-public-symbol@dc87 -- REVIEWED 2026-12-20 the test of the store layout calls it (v210teamexport)
 
 /// <summary>Writes a bundle into the store; an earlier one of the same project, branch and revision is replaced.</summary>
 /// <param name="pStore">The store folder; it is created when it does not exist.</param>
@@ -140,15 +140,10 @@ function SaveTeamBundle(const pStore: string; const pBundle: TTeamBundle): strin
 /// <returns>False when the file is no zip, lacks a part, or is not a TEAM_BUNDLE_SCHEMA bundle.</returns>
 function LoadTeamBundle(const pPath: string; pHeaderOnly: Boolean; out pBundle: TTeamBundle; out pError: string): Boolean;
 
-/// <summary>The coverage totals as the coverage.json text of a bundle.</summary>
-/// <param name="pCoverage">The totals.</param>
-/// <returns>A new object the caller owns.</returns>
-function TeamCoverageToJson(const pCoverage: TTeamCoverage): TJSONObject;
-
 implementation
 
 uses
-  Winapi.Windows, System.Classes, System.IOUtils, System.Zip, System.Hash, System.StrUtils, System.RegularExpressions,
+  Winapi.Windows, System.Classes, System.JSON, System.IOUtils, System.Zip, System.Hash, System.StrUtils, System.RegularExpressions,
   System.Generics.Collections, System.Generics.Defaults;
 
 const
@@ -178,10 +173,8 @@ begin
     Exit('');
   var Full:= ExpandFileName(pPath.Replace(SLASH, '\'));
   var Root:= IncludeTrailingPathDelimiter(pRoot);
-  if (pRoot <> '') and StartsText(Root, Full) then
-    Result:= Full.Substring(Length(Root)).Replace('\', SLASH)
-  else
-    Result:= TEAM_OUTSIDE + ExtractFileName(Full);
+  Result:= if (pRoot <> '') and StartsText(Root, Full) then Full.Substring(Length(Root)).Replace('\', SLASH)
+    else TEAM_OUTSIDE + ExtractFileName(Full);
 end;
 
 function TeamText(const pText, pRoot: string): string;
@@ -214,57 +207,60 @@ begin
   Result:= TPath.Combine(TPath.Combine(pStore, TeamFileName(pBundle.Project)), Name + TEAM_BUNDLE_EXT);
 end;
 
-function TeamCoverageToJson(const pCoverage: TTeamCoverage): TJSONObject;
+function CoverageJson(const pCoverage: TTeamCoverage): string;
 begin
-  Result:= TJSONObject.Create;
-  Result.AddPair('schema', COVERAGE_SCHEMA);
-  Result.AddPair('lines_covered', TJSONNumber.Create(pCoverage.LinesCovered));
-  Result.AddPair('lines_total', TJSONNumber.Create(pCoverage.LinesTotal));
-  Result.AddPair('routines', TJSONNumber.Create(pCoverage.Routines));
-  Result.AddPair('routines_covered', TJSONNumber.Create(pCoverage.RoutinesCovered));
-end;
-
-{ the object's text; the object is freed }
-function TakeJson(pObject: TJSONObject): string;
-begin
+  var Root:= TJSONObject.Create;
   try
-    Result:= pObject.ToJSON;
+    Root.AddPair('schema', COVERAGE_SCHEMA);
+    Root.AddPair('lines_covered', TJSONNumber.Create(pCoverage.LinesCovered));
+    Root.AddPair('lines_total', TJSONNumber.Create(pCoverage.LinesTotal));
+    Root.AddPair('routines', TJSONNumber.Create(pCoverage.Routines));
+    Root.AddPair('routines_covered', TJSONNumber.Create(pCoverage.RoutinesCovered));
+    Result:= Root.ToJSON;
   finally
-    pObject.Free;
+    Root.Free;
   end;
 end;
 
 function BundleJson(const pBundle: TTeamBundle): string;
 begin
   var Root:= TJSONObject.Create;
-  Root.AddPair('schema', TEAM_BUNDLE_SCHEMA);
-  Root.AddPair('project', pBundle.Project);
-  Root.AddPair('revision', pBundle.Revision);
-  Root.AddPair('branch', pBundle.Branch);
-  Root.AddPair('commit_time', pBundle.CommitTime);
-  if pBundle.Author <> '' then
-    Root.AddPair('author', pBundle.Author);
-  Root.AddPair('local_changes', TJSONBool.Create(pBundle.LocalChanges));
-  Root.AddPair('engine_version', pBundle.EngineVersion);
-  Root.AddPair('rule_set', pBundle.RuleSet);
-  Root.AddPair('rule_count', TJSONNumber.Create(pBundle.RuleCount));
-  Root.AddPair('config_digest', pBundle.ConfigDigest);
-  Root.AddPair('library_index', TJSONBool.Create(pBundle.HasLibrary));
-  Result:= TakeJson(Root);
+  try
+    Root.AddPair('schema', TEAM_BUNDLE_SCHEMA);
+    Root.AddPair('project', pBundle.Project);
+    Root.AddPair('revision', pBundle.Revision);
+    Root.AddPair('branch', pBundle.Branch);
+    Root.AddPair('commit_time', pBundle.CommitTime);
+    if pBundle.Author <> '' then
+      Root.AddPair('author', pBundle.Author);
+    Root.AddPair('local_changes', TJSONBool.Create(pBundle.LocalChanges));
+    Root.AddPair('engine_version', pBundle.EngineVersion);
+    Root.AddPair('rule_set', pBundle.RuleSet);
+    Root.AddPair('rule_count', TJSONNumber.Create(pBundle.RuleCount));
+    Root.AddPair('config_digest', pBundle.ConfigDigest);
+    Root.AddPair('library_index', TJSONBool.Create(pBundle.HasLibrary));
+    Result:= Root.ToJSON;
+  finally
+    Root.Free;
+  end;
 end;
 
 function FindingJson(const pFinding: TTeamFinding): string;
 begin
   var Row:= TJSONObject.Create;
-  Row.AddPair('rule', pFinding.Rule);
-  Row.AddPair('severity', pFinding.Severity);
-  Row.AddPair('path', pFinding.Path);
-  Row.AddPair('line', TJSONNumber.Create(pFinding.Line));
-  if pFinding.Message <> '' then
-    Row.AddPair('message', pFinding.Message);
-  Row.AddPair('fingerprint', pFinding.Fingerprint);
-  Row.AddPair('state', if pFinding.Accepted then STATE_ACCEPTED else STATE_OPEN);
-  Result:= TakeJson(Row);
+  try
+    Row.AddPair('rule', pFinding.Rule);
+    Row.AddPair('severity', pFinding.Severity);
+    Row.AddPair('path', pFinding.Path);
+    Row.AddPair('line', TJSONNumber.Create(pFinding.Line));
+    if pFinding.Message <> '' then
+      Row.AddPair('message', pFinding.Message);
+    Row.AddPair('fingerprint', pFinding.Fingerprint);
+    Row.AddPair('state', if pFinding.Accepted then STATE_ACCEPTED else STATE_OPEN);
+    Result:= Row.ToJSON;
+  finally
+    Row.Free;
+  end;
 end;
 
 function CompareFindings(const pLeft, pRight: TTeamFinding): Integer;
@@ -307,7 +303,7 @@ begin
     Put(Zip, ENTRY_FINDINGS, FindingLines(pBundle.Findings));
     Put(Zip, ENTRY_METRICS, pBundle.MetricsLine + LF);
     if pBundle.Coverage.HasData then
-      Put(Zip, ENTRY_COVERAGE, TakeJson(TeamCoverageToJson(pBundle.Coverage)));
+      Put(Zip, ENTRY_COVERAGE, CoverageJson(pBundle.Coverage));
     Zip.Close;
   finally
     Zip.Free;
@@ -338,7 +334,7 @@ begin
     on E: Exception do
     begin
       System.SysUtils.DeleteFile(Temp);
-      raise ETeamBundle.CreateFmt('cannot write %s: %s', [Result, E.Message]);
+      Exception.RaiseOuterException(ETeamBundle.CreateFmt('cannot write %s: %s', [Result, E.Message]));
     end;
   end;
   var Why:= RenameOver(Temp, Result);
