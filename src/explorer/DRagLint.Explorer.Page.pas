@@ -55,13 +55,15 @@ const
   LINE_Y = 57;
   LINE_STEP = 14;
   LINES_SHOWN = 3;
+  ELLIPSIS = '...';
   STACK_SHIFT = 4;
   HALF = 2;
   PORT_INSET = 18;
   PORT_LANES = 7;
   PORT_STEP = 4;
   ARROW_ROOM = 2;
-  BEND = 0.5;
+  BACK_SHIFT = 14;
+  BEND_SHARE = 0.5;
   SIDE_BEND = 34;
   { arrow width: 1 entry, 2-5, 6-20, more }
   WIDTH_STEPS: array[0..2] of Integer = (1, 5, 20);
@@ -156,7 +158,7 @@ type
     function BoxHref(const pBox: TExplorerBox): string;
     procedure AddBands(const pSb: TStringBuilder);
     procedure AddArrows(const pSb: TStringBuilder);
-    procedure AddBox(const pSb: TStringBuilder; pIndex: Integer);
+    procedure AddBox(const pSb: TStringBuilder; const pBox: TExplorerBox; const pRect: TRect; pIndex: Integer);
   public
     constructor Create(const pModel: TExplorerModel; pMap: Integer);
     function Svg: string;
@@ -188,7 +190,7 @@ begin
   while (Result.Length > pChars) and (Result.IndexOf('.') >= 0) do
     Result:= Result.Substring(Result.IndexOf('.') + 1);
   if Result.Length > pChars then
-    Result:= Result.Substring(0, pChars - 3) + '...';
+    Result:= Result.Substring(0, pChars - Length(ELLIPSIS)) + ELLIPSIS;
 end;
 
 { ---------- the drawing of one map ---------- }
@@ -278,7 +280,8 @@ function TMapDrawing.ArrowPath(const pArrow: TExplorerArrow; pIndex: Integer): s
   begin
     var Reach:= pBox.Width div HALF - PORT_INSET;
     Result:= pBox.CenterPoint.X + Round(Reach * (pOther.CenterPoint.X - pBox.CenterPoint.X) / MAP_WIDTH) +
-      (pIndex mod PORT_LANES - PORT_LANES div HALF) * PORT_STEP;
+      (pIndex mod PORT_LANES - PORT_LANES div HALF) * PORT_STEP +
+      (if pArrow.Kind = eakBack then BACK_SHIFT else 0);
   end;
 
 begin
@@ -292,7 +295,7 @@ begin
   var Down:= Source.Top < Target.Top;
   var Y1:= if Down then Source.Bottom else Source.Top;
   var Y2:= if Down then Target.Top - ARROW_ROOM else Target.Bottom + ARROW_ROOM;
-  var Bend:= Round((Y2 - Y1) * BEND);
+  var Bend:= Round((Y2 - Y1) * BEND_SHARE);
   Result:= Format('M%d %dC%d %d %d %d %d %d', [X1, Y1, X1, Y1 + Bend, X2, Y2 - Bend, X2, Y2]);
 end;
 
@@ -354,28 +357,26 @@ begin
   Result:= AreaHash(FModel.Areas[pBox.Areas[0]]);
 end;
 
-procedure TMapDrawing.AddBox(const pSb: TStringBuilder; pIndex: Integer);
+procedure TMapDrawing.AddBox(const pSb: TStringBuilder; const pBox: TExplorerBox; const pRect: TRect; pIndex: Integer);
 begin
-  var Box:= FMap.Boxes[pIndex];
-  var R:= FRects[pIndex];
   var Units:= 0;
-  for var A in Box.Areas do
+  for var A in pBox.Areas do
     Inc(Units, Length(FModel.Areas[A].Units));
   var Count:= Counted(Units, 'unit', 'units');
-  if Box.Area = EXPLORER_NONE then
-    Count:= Counted(Length(Box.Areas), 'area', 'areas') + ', ' + Count;
+  if pBox.Area = EXPLORER_NONE then
+    Count:= Counted(Length(pBox.Areas), 'area', 'areas') + ', ' + Count;
   var Narrow:= FColumns = MANY_COLUMNS;
-  pSb.AppendFormat('<a class="box" href="%s" data-b="%d" aria-label="%s, %s"><title>%2:s, %3:s</title>', [BoxHref(Box), pIndex, HtmlEscape(Box.Name), Count]);
-  if Box.Area = EXPLORER_NONE then
-    pSb.AppendFormat('<rect class="many" x="%d" y="%d" width="%d" height="%d" rx="6"/>', [R.Left + STACK_SHIFT, R.Top + STACK_SHIFT, R.Width, R.Height]);
-  pSb.AppendFormat('<rect x="%d" y="%d" width="%d" height="%d" rx="6"/>', [R.Left, R.Top, R.Width, R.Height]);
-  pSb.AppendFormat('<text class="bn" x="%d" y="%d">%s</text>', [R.Left + TEXT_X, R.Top + NAME_Y,
-    HtmlEscape(Fitted(Box.Name, if Narrow then SMALL_NAME_CHARS else WIDE_NAME_CHARS))]);
-  pSb.AppendFormat('<text class="bc" x="%d" y="%d">%s</text><path class="rule" d="M%d %dH%d"/>', [R.Left + TEXT_X, R.Top + COUNT_Y, Count,
-    R.Left + TEXT_X, R.Top + RULE_Y, R.Right - TEXT_X]);
-  var Lines:= BoxLines(Box);
+  pSb.AppendFormat('<a class="box" href="%s" data-b="%d" aria-label="%s, %s"><title>%2:s, %3:s</title>', [BoxHref(pBox), pIndex, HtmlEscape(pBox.Name), Count]);
+  if pBox.Area = EXPLORER_NONE then
+    pSb.AppendFormat('<rect class="many" x="%d" y="%d" width="%d" height="%d" rx="6"/>', [pRect.Left + STACK_SHIFT, pRect.Top + STACK_SHIFT, pRect.Width, pRect.Height]);
+  pSb.AppendFormat('<rect x="%d" y="%d" width="%d" height="%d" rx="6"/>', [pRect.Left, pRect.Top, pRect.Width, pRect.Height]);
+  pSb.AppendFormat('<text class="bn" x="%d" y="%d">%s</text>', [pRect.Left + TEXT_X, pRect.Top + NAME_Y,
+    HtmlEscape(Fitted(pBox.Name, if Narrow then SMALL_NAME_CHARS else WIDE_NAME_CHARS))]);
+  pSb.AppendFormat('<text class="bc" x="%d" y="%d">%s</text><path class="rule" d="M%d %dH%d"/>', [pRect.Left + TEXT_X, pRect.Top + COUNT_Y, Count,
+    pRect.Left + TEXT_X, pRect.Top + RULE_Y, pRect.Right - TEXT_X]);
+  var Lines:= BoxLines(pBox);
   for var I:= 0 to High(Lines) do
-    pSb.AppendFormat('<text x="%d" y="%d">%s</text>', [R.Left + TEXT_X, R.Top + LINE_Y + I * LINE_STEP,
+    pSb.AppendFormat('<text x="%d" y="%d">%s</text>', [pRect.Left + TEXT_X, pRect.Top + LINE_Y + I * LINE_STEP,
       HtmlEscape(Fitted(Lines[I], if Narrow then SMALL_CHARS else WIDE_CHARS))]);
   pSb.Append('</a>' + LF);
 end;
@@ -390,7 +391,7 @@ begin
     AddArrows(SB);
     for var L:= High(FBands) downto 0 do
       for var B in LayerBoxes(L) do
-        AddBox(SB, B);
+        AddBox(SB, FMap.Boxes[B], FRects[B], B);
     SB.Append('</svg>');
     Result:= SB.ToString;
   finally

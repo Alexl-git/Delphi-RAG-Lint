@@ -30,7 +30,8 @@ const
     '/* ---- small tools ---- */' + LF +
     'function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}' + LF +
     'function put(parent,...kids){kids.forEach(k=>{if(k!==null&&k!==undefined)parent.append(k);});return parent;}' + LF +
-    'function link(text,href,cls){const a=el("a",cls||"name",text);a.href=href;return a;}' + LF +
+    '/* a long name may break after a dot, a slash or an underscore */' + LF +
+    'function link(text,href,cls){const a=el("a",cls||"name");text.split(/(?<=[.\/_])/).forEach((p,i)=>{if(i)a.append(document.createElement("wbr"));a.append(p);});a.href=href;return a;}' + LF +
     'function button(text,cls,run){const b=el("button",cls,text);b.type="button";b.onclick=run;return b;}' + LF +
     'function num(n,one,many){return n+" "+(n===1?one:many||one+"s");}' + LF +
     'const enc=s=>encodeURIComponent(s).replace(/%2F/g,"/");' + LF +
@@ -206,11 +207,11 @@ const
     '  panel.querySelector(".act a").onclick=()=>{wanted=homeBox[a];};' + LF +
     '}' + LF +
     'function unitSide(head,links,end,none){' + LF +
-    '  const rows=links.slice().sort((p,q)=>q.calls-p.calls||q.uses-p.uses||end(p)-end(q));' + LF +
-    '  return column(head+(rows.length?" "+num(rows.length,"unit"):""),rows.length?list(rows,l=>{' + LF +
+    '  const rows=links.slice().sort((p,q)=>q.calls-p.calls||q.uses-p.uses||end(p)-end(q)),named=sumOf(rows,l=>l.uses?1:0),more=rows.length-named;' + LF +
+    '  return column(head+(rows.length?" "+num(named,"unit"):""),rows.length?list(rows,l=>{' + LF +
     '    const u=end(l),li=el("li");if(l.calls)li.append(el("span","n",num(l.calls,"call")));' + LF +
     '    return put(li,link(U[u].name,unitRef(u)),el("small","",A[U[u].area].name+(l.uses?"":", calls only")));' + LF +
-    '  },SIDE):el("p","muted",none));' + LF +
+    '  },SIDE):el("p","muted",none),"",more?"and "+more+" more by calls only":"");' + LF +
     '}' + LF +
     'function classRow(u,c,on){' + LF +
     '  const li=el("li",on?"on":"");put(li,el("span","n",num(c.members,"member")),link(c.name,classRef(u,c)));' + LF +

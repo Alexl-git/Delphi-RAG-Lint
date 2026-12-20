@@ -49,7 +49,7 @@ uses
 const
   EDGE = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe';
   { Edge writes the page and then sometimes does not end; the output counts, not the exit code }
-  WALK_LIMIT_MS = 60000;
+  WALK_LIMIT_MS = 30000;
   WALK_END = '</body></html>';
   { each step waits for the address change before it looks; the result is written into the title }
   WALK =
@@ -63,6 +63,7 @@ const
     'key("Escape");ok("nothing selected",!$(".box.sel")&&$("#panel").textContent.includes("How to read the map"));' +
     'await click(".box[data-b=\"1\"]",1);await click("#panel .btn.main");ok("area view",location.hash==="#area=core"&&$("#view h2").textContent==="core");' +
     'await click("#view .mid a");ok("unit view",location.hash==="#unit=core/Book.pas"&&$("#view").textContent.includes("14 calls"));' +
+    'ok("a calls-only link is not counted as a use",$("#view .cols").lastChild.textContent.startsWith("Uses 2 unitsand 1 more by calls only"));' +
     'ok("markup is text",$("#view").textContent.includes("<script>alert(1)"));' +
     'await click("#view .mid li a");ok("class",$("#panel h2").textContent==="TBook"&&$("#panel").textContent.includes("One order book."));' +
     'ok("source link",$("#panel a.src").getAttribute("href")==="draglint:"+"//open?file=C%3A%5CWork%5CSample%5Ccore%5CBook.pas&line=10");' +
@@ -188,12 +189,17 @@ begin
     Assert.Pass('Edge is not installed');
   var Model:= TExplorerFixture.SampleModel;
   Model.Tour:= Model.Tour + [Model.Tour[0]];
+  var CallsOnly:= Model.Links[0];
+  CallsOnly.ToUnit:= 4;
+  CallsOnly.UsesCount:= 0;
+  Model.Links:= Model.Links + [CallsOnly];
   var Fx:= TT4e7Fx.Create('explpage');
   try
     Fx.Put('walk.html', PageOf(Model).Replace(WALK_END, WALK + WALK_END));
     var Res:= TDLProcess.Run(EDGE, ['--headless=new', '--disable-gpu', '--no-first-run', '--user-data-dir=' + Fx.P('edge'),
       '--virtual-time-budget=20000', '--dump-dom', 'file:///' + Fx.P('walk.html').Replace('\', '/')], Fx.P(''), WALK_LIMIT_MS);
-    Assert.AreEqual('WALK passed', TRegEx.Match(Res.Both, '<title>(WALK[^<]*)').Groups[1].Value, Res.Both.Substring(0, 400));
+    var Title:= TRegEx.Match(Res.Both, '<title>[^<]*</title>').Value;
+    Assert.AreEqual('<title>WALK passed</title>', Title, 'the title the walk wrote; another title: it did not finish');
   finally
     Fx.Free;
   end;

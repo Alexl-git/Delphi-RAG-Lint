@@ -41,7 +41,6 @@ type
     function BoxesOf(const pAreas: TArray<Integer>): TArray<TExplorerBox>;
     function ShownName(const pBox: TExplorerBox; const pFolder: string): string;
     procedure SortBoxes(var pBoxes: TArray<TExplorerBox>);
-    function CutBoxes(var pBoxes: TArray<TExplorerBox>): Boolean;
     procedure AddArrows(var pMap: TExplorerMap);
   public
     constructor Create(const pModel: TExplorerModel);
@@ -160,7 +159,7 @@ begin
 end;
 
 { True when there were too many boxes: the last one then lists the areas of all that did not fit }
-function TMapBuilder.CutBoxes(var pBoxes: TArray<TExplorerBox>): Boolean;
+function CutBoxes(var pBoxes: TArray<TExplorerBox>): Boolean;
 begin
   Result:= Length(pBoxes) > EXPLORER_MAP_BOXES;
   if not Result then

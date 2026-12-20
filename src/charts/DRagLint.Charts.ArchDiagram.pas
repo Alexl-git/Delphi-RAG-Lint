@@ -516,7 +516,7 @@ end;
 
 function MeasureLayers(const pNames: TArray<string>; const pWeight: TArray<TArray<Integer>>): TArchLayers;
 begin
-  var N:= Length(pNames);
+  var N:= Length(pWeight);
   var Layering:= TLayering.Create(pNames, pWeight);
   try
     Layering.Run;
