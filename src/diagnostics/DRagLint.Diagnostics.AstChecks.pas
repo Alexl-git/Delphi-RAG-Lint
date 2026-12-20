@@ -11033,6 +11033,7 @@ begin
 end; // function
 
 initialization
+  BuildKeywordSet; { 1.71 PARWALK: built once at start, so no two threads race the lazy build in IsKeyword }
 
 finalization
 GKeywordSet.Free;

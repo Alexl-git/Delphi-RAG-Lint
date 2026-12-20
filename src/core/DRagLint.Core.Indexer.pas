@@ -3253,11 +3253,11 @@ begin
       begin
         Recorder:= TRecordingUnitSource.Create(Outer);
         RecorderRef:= Recorder;
-        PPSetUnitSource(RecorderRef);
+        PPSetThreadUnitSource(RecorderRef); { 1.71 PARWALK: this thread only; a worker must not swap the global }
         try
           ParseBytes:= PreprocessReport(Utf8, PpOpts, PpRep);
         finally
-          PPSetUnitSource(Outer);
+          PPSetThreadUnitSource(nil);
         end;
         AOut.UnitFiles:= Recorder.UnitFiles;
       end

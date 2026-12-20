@@ -422,6 +422,12 @@ procedure PPSetUnitSource(const ASource: IPPUnitSource);
 /// </remarks>
 function PPUnitSource: IPPUnitSource;
 
+/// <summary>1.71 PARWALK: installs a source for the CALLING THREAD only, ahead of the process-wide one.</summary>
+/// <param name="ASource">The source; nil removes the thread's own. Not reference-counted here: the caller keeps it
+/// alive until it removes it again.</param>
+/// <remarks>The indexer's extraction workers each record which used units their file's IFs read.</remarks>
+procedure PPSetThreadUnitSource(const ASource: IPPUnitSource);
+
 implementation
 
 uses
@@ -431,6 +437,9 @@ uses
 var
   GUnitSource: IPPUnitSource = nil;
 
+threadvar
+  GThreadUnitSource: Pointer; { weak IPPUnitSource of the calling thread; nil = use GUnitSource }
+
 procedure PPSetUnitSource(const ASource: IPPUnitSource);
 begin
   GUnitSource:= ASource;
@@ -438,7 +447,13 @@ end;
 
 function PPUnitSource: IPPUnitSource;
 begin
-  Result:= GUnitSource;
+  if GThreadUnitSource <> nil then Result:= IPPUnitSource(GThreadUnitSource)
+  else Result:= GUnitSource;
+end;
+
+procedure PPSetThreadUnitSource(const ASource: IPPUnitSource);
+begin
+  GThreadUnitSource:= Pointer(ASource);
 end;
 
 const

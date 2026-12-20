@@ -78,7 +78,6 @@ type
   /// </remarks>
   TAstParseCache = class
   strict private
-    class var FMap: TDictionary<string, TParsedFile>;
     class var FPreprocess: Boolean;
     class var FProfile   : TDefineProfile;
     class var FProfileSet: Boolean;
@@ -321,6 +320,10 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Clear;
+    /// <summary>1.71 PARWALK: Clear, then frees the calling thread's map. A worker thread calls it as it ends.</summary>
+    /// <remarks>The map is per thread (the indexer's extraction workers each parse their own file); the
+    /// other settings of this class are process-wide and read only while workers run.</remarks>
+    class procedure ReleaseThread;
   end;
 
 implementation
@@ -328,6 +331,11 @@ implementation
 uses
   System.IOUtils, System.StrUtils, DRagLint.Core.Encoding,
   DRagLint.Index.IncludeUses; { 150 EX3: MarkUsesListIncludes in ApplyPreprocess }
+
+threadvar
+  { 1.71 PARWALK: the cache of the calling thread (was a class var). An object reference: a threadvar of a
+    managed type is not finalized, this one is freed by ReleaseThread / the unit's finalization. }
+  GMap: TDictionary<string, TParsedFile>;
 
 { DECLARED HERE, NOT IN THE INTERFACE, and that is the point rather than a
   tidiness preference. DRagLint.Parser.Delphi13 already exports this same
@@ -389,8 +397,8 @@ var
   PF    : TParsedFile;
 begin
   Key:= LowerCase(TPath.GetFullPath(AFile));
-  if FMap = nil then FMap:= TDictionary<string, TParsedFile>.Create;
-  if FMap.TryGetValue(Key, Result) then Exit;
+  if GMap = nil then GMap:= TDictionary<string, TParsedFile>.Create;
+  if GMap.TryGetValue(Key, Result) then Exit;
 
   PF.Src := nil;
   PF.Tree:= nil;
@@ -441,7 +449,7 @@ begin
       Parser.Free; { the tree outlives the parser }
     end;
   end;
-  FMap.Add(Key, PF);
+  GMap.Add(Key, PF);
   Result:= PF;
 end;
 
@@ -593,10 +601,21 @@ end;
 class procedure TAstParseCache.Clear;
 var PF: TParsedFile;
 begin
-  if FMap = nil then Exit;
-  for PF in FMap.Values do
+  if GMap = nil then Exit;
+  for PF in GMap.Values do
     if PF.Tree <> nil then PF.Tree.Free;
-  FMap.Clear;
+  GMap.Clear;
 end;
+
+class procedure TAstParseCache.ReleaseThread;
+begin
+  Clear;
+  FreeAndNil(GMap);
+end;
+
+initialization
+
+finalization
+  TAstParseCache.ReleaseThread; { the main thread's map }
 
 end.

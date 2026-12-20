@@ -515,15 +515,26 @@ var
   Entries: TArray<string>;
   Cached : TArray<string>;
 begin
-  if GSubdirCache = nil then GSubdirCache:= TDictionary<string, TArray<string>>.Create;
-  if GSubdirCache.TryGetValue(ADir, Cached) then Exit(Cached);
+  { 1.71 PARWALK: the indexer's extraction workers share the cache: under GTraceLock (created at start). }
+  TMonitor.Enter(GTraceLock);
+  try
+    if GSubdirCache = nil then GSubdirCache:= TDictionary<string, TArray<string>>.Create;
+    if GSubdirCache.TryGetValue(ADir, Cached) then Exit(Cached);
+  finally
+    TMonitor.Exit(GTraceLock);
+  end;
   try
     Entries:= TDirectory.GetDirectories(ADir); // immediate subdirs only (no recurse)
   except  // dl:ok bare-except@0763 -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently
     Entries:= nil; // unreadable dir -> no subdirs
   end;
   TArray.Sort<string>(Entries);
-  GSubdirCache.AddOrSetValue(ADir, Entries);
+  TMonitor.Enter(GTraceLock);
+  try
+    GSubdirCache.AddOrSetValue(ADir, Entries);
+  finally
+    TMonitor.Exit(GTraceLock);
+  end;
   Result:= Entries;
 end;
 

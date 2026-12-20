@@ -149,6 +149,18 @@ var
   GRuleB        : TRegEx ;
   GRuleBFollower: TRegEx ;
   GRegexReady   : Boolean = False;
+  GRegexLock    : TObject;  { 1.71 PARWALK: one TRegEx instance must not match on two threads at once }
+
+{ 1.71 PARWALK: one match under GRegexLock. }
+function RuleMatches(var ARule: TRegEx; const AText: string): Boolean;
+begin
+  TMonitor.Enter(GRegexLock);
+  try
+    Result:= ARule.IsMatch(AText);
+  finally
+    TMonitor.Exit(GRegexLock);
+  end;
+end;
 
 procedure EnsureRegexes;
 begin
@@ -287,19 +299,19 @@ begin
     if Trimmed.EndsWith(';') then Continue;
 
     Matched:= False;
-    if GRuleA.IsMatch(Trimmed) then
+    if RuleMatches(GRuleA, Trimmed) then
     begin
       Follower:= '';
       for J:= I + 1 to LineCount - 1 do
         if Codes[J].Trim <> '' then begin Follower:= Codes[J]; Break; end;
-      if (Follower <> '') and GRuleAFollower.IsMatch(Follower) then Matched:= True;
+      if (Follower <> '') and RuleMatches(GRuleAFollower, Follower) then Matched:= True;
     end;
-    if (not Matched) and GRuleB.IsMatch(Trimmed) then
+    if (not Matched) and RuleMatches(GRuleB, Trimmed) then
     begin
       Follower:= '';
       for J:= I + 1 to LineCount - 1 do
         if Codes[J].Trim <> '' then begin Follower:= Codes[J]; Break; end;
-      if (Follower <> '') and GRuleBFollower.IsMatch(Follower) then Matched:= True;
+      if (Follower <> '') and RuleMatches(GRuleBFollower, Follower) then Matched:= True;
     end;
     if not Matched then Continue;
 
@@ -482,5 +494,12 @@ begin
     end;
   end;
 end;
+
+initialization
+  GRegexLock:= TObject.Create;
+  EnsureRegexes; { built once, before any worker can race the lazy build }
+
+finalization
+  GRegexLock.Free;
 
 end.
