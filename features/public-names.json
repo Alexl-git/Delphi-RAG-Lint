@@ -1,0 +1,17 @@
+{
+  "names": [
+    "\\bORM3\\b",
+    "\\bMicronite\\b",
+    "\\bM2022\\b",
+    "C:\\\\TEMP\\\\claude",
+    "\\blanes?[\\\\/]v\\d+",
+    "\\blane/v\\d+"
+  ],
+  "allow": [
+    { "pattern": "--impl\\s+(?:none\\|)?orm3\\b", "why": "real CLI value of repo gen-lookup-layer --impl" },
+    { "pattern": "\\bnone\\|orm3\\b", "why": "the --impl value list as printed in usage and --help" },
+    { "pattern": "--hook\\s+micronite\\b", "why": "real CLI value of repo alter-table --hook" },
+    { "pattern": "`(?:generic|micronite|orm3)`", "why": "backticked value of --hook / --impl in the flag tables" },
+    { "pattern": "RegisterComponents\\(.Micronite.", "why": "the palette name literally written into the generated registration unit (repo gen-orm output)" }
+  ]
+}

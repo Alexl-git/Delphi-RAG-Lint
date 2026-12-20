@@ -4,8 +4,8 @@
 the report we have used as a benchmark on the Blueprint4 form's Operation Name
 column (`OPERAT.NAME`) -- from RAD Studio, and from a terminal.**
 
-Checked on 5 October 2026 against engine 1.20.6-alpha and the live ORM3
-indexes. Companion to [Charts and the IDE](Charts-and-the-IDE), which explains
+Checked on 5 October 2026 against engine 1.20.6-alpha and the live
+project indexes. Companion to [Charts and the IDE](Charts-and-the-IDE), which explains
 every output file and how to read a trace.
 
 ## What you get
@@ -82,7 +82,7 @@ Add a second entry for the pictures, identical except:
 
 ### Producing the benchmark report from the IDE
 
-1. Open any unit of the Micronite client, e.g. `Blueprint4.pas`, so it is the
+1. Open any unit of the client project, e.g. `Blueprint4.pas`, so it is the
    active editor tab.
 2. **Save all** (*File > Save All*). Then make sure the index is fresh: the
    script refuses a stale index (exit 3) and prints the exact `index` command

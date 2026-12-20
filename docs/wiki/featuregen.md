@@ -62,6 +62,8 @@ the harvested engine `--help`. Findings print as `C: C<n> <id>: ...`.
 | C3 | "Planned", "until then", "not yet" or "coming" (whole words, any case) in the prose of an entry whose status is `shipped`. |
 | C4 | A NOTE, never a failure: `docs-stale:` lists shipped entries verified before the newest commit that touched their verb's source (the unit named after the verb, e.g. `DRagLint.Charts.Ask.pas` for `ask`, or `sources` in `docs-check.json`). Needs `git` on PATH and a git checkout. |
 
+Public names (check A, every level): entry text (every string but a surface path, so usage, flags and help lines too) and every hand-written page under `docs\wiki` must not name an internal project, a lane id or a lane path. The forbidden shapes and the allowed real CLI tokens (`--impl orm3`, `--hook micronite`) are data in `features\public-names.json`; an allow row without a `why` is a failure. Test: `Names.*` in `FeatureGenTests.dpr`.
+
 Waiving an intentional example: a row in `features\docs-check.json`,
 `{ "check": "C1", "where": "<entry id, or wiki page stem for page text>", "token": "--flag", "why": "<reason>" }`
 (token: the flag, the path as written, or the phrase in lower case). A row with no `why` is a
