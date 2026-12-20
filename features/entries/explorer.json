@@ -10,6 +10,11 @@
   "wikiPage": "explorer",
   "surfaces": [
     {
+      "type": "ide-menu",
+      "path": "drag-lint > Generate & Export > Project Explorer...",
+      "steps": ["Open the project", "Choose drag-lint > Generate & Export > Project Explorer...", "When the index is missing or old, choose whether to build or update it first", "The page opens in the drag-lint Chart window, or in the browser when that window is not available"]
+    },
+    {
       "type": "cli",
       "verb": "explorer",
       "usage": "drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--json] [--no-source-links]",
@@ -49,11 +54,10 @@
       "command": "drag-lint explorer --project <App.dproj> --output <file.html> --no-source-links"
     }
   ],
-  "access": "cli-only",
   "verified": {
     "date": "2026-12-20",
     "by": "ENGINE",
     "build": "1.70.0-alpha",
-    "surfaceHash": "f916b6dbbad976463c67fee22d8e3ad7548b74eb9e381567f627ca046fa2df99"
+    "surfaceHash": "281940bd0ce40a19defbae8f1880ac0f4e08eb0d9ea0081bab5bb4da447bc09e"
   }
 }

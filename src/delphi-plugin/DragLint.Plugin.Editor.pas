@@ -817,6 +817,8 @@ uses
   , DragLint.Plugin.Reports
   , DragLint.Plugin.ReportText  // dl:unit DragLint.Plugin.ReportText accepted -- the command builders of Find Unit, Ancestors and Type at Cursor live there beside their parsers, with no ToolsAPI, so a console test pins them
   , DragLint.Plugin.Cmd152
+  , DragLint.Plugin.ExplorerPage
+  , DragLint.Plugin.IndexJob
   , DragLint.Plugin.EditorLocalMenu
   , DragLint.Plugin.ConvertLaunch
   , DragLint.Plugin.Bookmarks // dl:unit DragLint.Plugin.Bookmarks accepted -- GBookmarkNavigate / GBookmarkPick are the hooks this unit assigns at wizard init, the GButterflyNav pattern
@@ -5637,8 +5639,9 @@ end;
 /// <param name="ADb">The index the command reads; '' holds nothing.</param>
 /// <param name="ADone">Called once on the main thread with the exit code and stdout;
 /// never after Cancel or after closing the window.</param>
-/// <remarks>Main thread only. Cancel kills this command's child tree and nothing else.</remarks>
-procedure RunGraphStage(const ATitle, ACmd, ADb: string; const ADone: TCliRunDone);
+/// <remarks>Main thread only. Cancel kills this command's child tree and nothing else. ACaption replaces the window caption of the call
+/// graph.</remarks>
+procedure RunGraphStage(const ATitle, ACmd, ADb: string; const ADone: TCliRunDone; const ACaption: string = '');
 const
   GRAPH_STALL_MS = 180000;
 var
@@ -5656,6 +5659,7 @@ begin
       if ADb <> '' then JobQueue.ReleaseDb(ADb);
     end);
   Form.Caption:= 'drag-lint Call Graph';
+  if ACaption <> '' then Form.Caption:= ACaption;
   ApplyIdeTheme(Form, TDragLintReportProgressForm);
   Form.Show;
 end;
@@ -5801,6 +5805,95 @@ begin
   end;
   DLShowAsGraph('Unit Graph', Format('graph --db "%s"', [Db]), Db);
 end;
+
+{ ---- 2.0 Project Explorer ---- }
+
+const
+  EXPLORER_TITLE = 'Project Explorer';
+
+/// <summary>Shows a written page: the drag-lint Chart window, else the default browser.</summary>
+procedure ShowExplorerPage(const APage: string);
+const
+  SHELL_ERROR_MAX = 32; { ShellExecute: a result up to 32 is an error }
+begin
+  if ChartPanelAvailable then ShowChartBundle(APage, EXPLORER_TITLE, ctmNew, '')
+  else if ShellExecute(0, 'open', PChar(APage), nil, nil, SW_SHOWNORMAL) <= SHELL_ERROR_MAX then
+    ShowMessage('drag-lint: the browser did not open. The page is ' + APage);
+end;
+
+/// <summary>Shows the page of ADb; the engine writes it first when the index or the engine is newer.</summary>
+/// <remarks>Written under a temporary name: a cancelled run must not leave half a page that looks current.</remarks>
+procedure OpenExplorerPage(const ADb: string);
+begin
+  var Page: string:= ExplorerPagePath(ADb);
+  if IsExplorerPageCurrent(Page, ADb, DLExe64) then
+  begin
+    ShowExplorerPage(Page);
+    Exit;
+  end;
+  var Part: string:= Page + '.tmp';
+  var Cmd: string:= ExplorerCmdLine(DLExe64, ADb, Part);
+  DLT('menu', 'project explorer: ' + Cmd);
+  RunGraphStage(EXPLORER_TITLE + ' -- writing the page', Cmd, ADb,
+    procedure(AExit: Integer; const AOut: string)
+    begin
+      if AExit <> 0 then ShowMessage('drag-lint: no Project Explorer page was written.' + sLineBreak + ExplorerFailureMessage(AExit, AOut))
+      else if MoveFileEx(PChar(Part), PChar(Page), MOVEFILE_REPLACE_EXISTING) then ShowExplorerPage(Page)
+      else ShowMessage('drag-lint: the page could not be written to ' + Page + sLineBreak + SysErrorMessage(GetLastError));
+    end, 'drag-lint ' + EXPLORER_TITLE);
+end;
+
+/// <summary>Asks whether to index the project now; Yes queues the run in the background.</summary>
+/// <returns>The button: mrYes after the run was queued, else mrNo or mrCancel.</returns>
+function OfferExplorerIndex(const AText, AProj, ADb: string; AButtons: TMsgDlgButtons): Integer;
+begin
+  Result:= MessageDlg('drag-lint: ' + AText, mtConfirmation, AButtons, 0);
+  if Result = mrYes then JobQueue.Enqueue(BuildProjectIndexJob(DLExe64, AProj, ADb, ''));
+end;
+
+/// <summary>Generate &amp; Export &gt; Project Explorer...: the map of the active project as one page.</summary>
+/// <remarks>Main thread only; the engine runs in the background. A missing index is offered to be built; for an old one the user
+/// chooses between updating it and the page as the index is now.</remarks>
+procedure InvokeProjectExplorer(Sender: TObject);
+const
+  AGAIN = 'Choose Project Explorer again when it has finished.';
+var
+  Proj, Db: string;
+begin
+  Proj:= GetActiveProjectFile;
+  if Proj = '' then
+  begin
+    ShowMessage('drag-lint: Project Explorer shows the active project. Open a project first.');
+    Exit;
+  end;
+  Db:= ResolvePrimaryIndexDb;
+  if Db = '' then
+  begin
+    ShowMessage('drag-lint: no index location was found for ' + Proj + '.');
+    Exit;
+  end;
+  if not FileExists(DLExe64) then
+  begin
+    ShowMessage('drag-lint: drag-lint.exe was not found.');
+    Exit;
+  end;
+  if not FileExists(Db) then
+  begin
+    OfferExplorerIndex(ExtractFileName(Proj) + ' has no index yet, so there is nothing to show.' + sLineBreak + sLineBreak +
+      'Build it now, in the background? This can take some minutes. ' + AGAIN, Proj, Db, [mbYes, mbNo]);
+    Exit;
+  end;
+  RunCliAsync(ExplorerFreshnessCmdLine(DLExe64, Db),
+    procedure(AExit: Integer; const AOut: string)
+    begin
+      var Changed: Integer:= ExplorerChangedFiles(AOut);
+      if (Changed = 0) or (OfferExplorerIndex(Format('the index of %s is old. Source files changed after it was built: %d.',
+        [ExtractFileName(Proj), Changed]) + sLineBreak + sLineBreak + 'Yes = update the index now, in the background. ' + AGAIN +
+        sLineBreak + 'No = open the page with the old state.', Proj, Db, [mbYes, mbNo, mbCancel]) = mrNo) then
+        OpenExplorerPage(Db);
+    end);
+end;
+
 /// <summary>Builds the butterfly call graph for AQName against ADb: reverse-calltree
 /// --format json twice (callers, then --direction callees), each under the progress
 /// window with Cancel (1.52 B39), then shows both slices in the dock's Call Graph tab via
@@ -8013,6 +8106,7 @@ begin
   AddWrappedItem(SubGen, 'Export Enums (Delphi const)...', InvokeExportEnums   );
   AddWrappedItem(SubGen, 'Export Graph (DOT)...'         , InvokeExportGraphDot);
   AddWrappedItem(SubGen, 'Show Graph (unit dependencies)...', InvokeExportGraphAsGraph); { 1.69 SHOW-GRAPH }
+  AddWrappedItem(SubGen, 'Project Explorer...'           , InvokeProjectExplorer);
   AddWrappedItem(SubGen, 'Export to Obsidian...'         , InvokeExportObsidian);
 
   { C12 plugin half: hands the designer's selection to ConvRulesEditor. No existing item

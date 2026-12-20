@@ -171,6 +171,7 @@ uses
   DragLint.Plugin.CliAsync in '..\..\src\delphi-plugin\DragLint.Plugin.CliAsync.pas',
   DragLint.Plugin.RefactorForm in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorForm.pas',
   DLT.Area.T5cs3 in 'areas\t5cs3\DLT.Area.T5cs3.pas',
+  DragLint.Plugin.ExplorerPage in '..\..\src\delphi-plugin\DragLint.Plugin.ExplorerPage.pas',
   DragLint.Plugin.ReportText in '..\..\src\delphi-plugin\DragLint.Plugin.ReportText.pas',
   DragLint.Plugin.SurfaceSplit in '..\..\src\delphi-plugin\DragLint.Plugin.SurfaceSplit.pas',
   DragLint.Plugin.UnsavedPolicy in '..\..\src\delphi-plugin\DragLint.Plugin.UnsavedPolicy.pas',
@@ -365,6 +366,7 @@ uses
   DLT.Area.Explareas in 'areas\explareas\DLT.Area.Explareas.pas',
   DLT.Area.Explpage in 'areas\explpage\DLT.Area.Explpage.pas',
   DLT.Area.Expltour in 'areas\expltour\DLT.Area.Expltour.pas',
+  DLT.Area.V200explide in 'areas\v200explide\DLT.Area.V200explide.pas',
   DLT.Area.V171idorder in 'areas\v171idorder\DLT.Area.V171idorder.pas',
   DLT.Area.V200rulesec1 in 'areas\v200rulesec1\DLT.Area.V200rulesec1.pas';
 
