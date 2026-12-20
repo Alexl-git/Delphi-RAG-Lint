@@ -14,6 +14,7 @@ uses
   DLT.V210rulemod.ExceptionFormat,
   DLT.V210rulemod.DefaultArgument,
   DLT.V210rulemod.ExecMemory,
+  DLT.V210rulemod.ComString,
   DLT.V210rulemod.Common;
 
 end.

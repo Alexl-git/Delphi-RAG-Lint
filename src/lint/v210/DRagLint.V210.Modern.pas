@@ -52,6 +52,7 @@ uses
   , DRagLint.V210.ExceptionFormat
   , DRagLint.V210.DefaultArgument
   , DRagLint.V210.ExecMemory
+  , DRagLint.V210.ComString
   ;
 
 type
@@ -104,6 +105,7 @@ begin
     AddSimpler(RULE_EXCEPTION_CREATE_FORMAT, CheckExceptionFormat, 'E.Create(Format(..)) is E.CreateFmt(..)');
     AddSimpler(RULE_ARGUMENT_EQUALS_DEFAULT, CheckDefaultArgument, 'The last arguments of a call repeat the default values of their parameters');
     AddPlatform(RULE_WRITABLE_EXECUTABLE, CheckExecMemory, 'Memory requested writable and executable at the same time', 'security', True);
+    AddPlatform(RULE_COM_STRING_OWNERSHIP, CheckComString, 'SysFreeString on a Delphi string, or SysAllocString copied into one', 'resource-lifetime', False);
   end;
   Result:= GRules;
 end;

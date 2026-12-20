@@ -50,6 +50,7 @@
   "cognitive-complexity": {"cwe": ["CWE-1120"]},
   "collapsible-if": {},
   "collection-modified-in-loop": {},
+  "com-string-ownership": {"cwe": ["CWE-415", "CWE-401"]},
   "commented-out-code": {"cwe": ["CWE-1085"], "misra": ["MISRA-C-2012-D4.4"]},
   "compare-result-equals-literal": {},
   "comparison-plus-one": {},
