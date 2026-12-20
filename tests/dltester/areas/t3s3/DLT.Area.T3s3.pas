@@ -24,6 +24,7 @@ uses
   DLT.T3s3.DiProject,
   DLT.T3s3.Enumcand,
   DLT.T3s3.Enumgen,
-  DLT.T3s3.Noui;
+  DLT.T3s3.Noui,
+  DLT.T3s3.V164R0Repofacts;
 
 end.

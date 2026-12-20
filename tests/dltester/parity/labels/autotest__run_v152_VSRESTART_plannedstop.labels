@@ -1,4 +1,4 @@
-# autotest__run_v152_VSRESTART_plannedstop	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_v152_VSRESTART_plannedstop.ps1.log
+# autotest__run_v152_VSRESTART_plannedstop	static+runtime labels; seed log: seed\tests__autotest__run_v152_VSRESTART_plannedstop.ps1.log
 node available	static+runtime	1	
 plannedstop.test.js passes	static+runtime	1	
 extension.js: both stop paths go through stopClientPlanned	static+runtime	1	

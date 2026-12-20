@@ -1,0 +1,115 @@
+autotest__run_v161_fp_scope	a1 A32Bit (digit after prefix A) is silent	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v161_fp_scope	a2 p1Value and A2 are silent	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v161_fp_scope	a3 control: Count (no prefix) still fires	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v161_fp_scope	a4 control: P1 (capital P is not the prefix p) still fires	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v161_fp_scope	a5 control: Z1 still fires	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v161_fp_scope	d1 SetBounds(8, AY + 3, 210, 17): 210 silent	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v161_fp_scope	d2 Rect(10, 20, 310, 417): 310 / 417 silent	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v161_fp_scope	d3 table cells GTab[3, 4] := 37814080 silent	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v161_fp_scope	d4 control: X := 86400 still fires	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v161_fp_scope	d5 control: Compute(5000) nested in SetBounds still fires	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v161_fp_scope	e1 0.0 / 1.0 silent	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v161_fp_scope	e2 $0 / $01 / 00 silent	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v161_fp_scope	e3 control: 1.5 and $FF still fire	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v161_fp_scope	e4 Initialize field defaults (200, 1.5, $10) silent	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v161_fp_scope	e5 control: part of an rhs (200 + 3) and a local (300) in Initialize still fire	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v161_fp_scope	e6 control: the same default outside Initialize still fires	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v161_fp_scope	b1 cxGraphics in uForm (sibling dfm instantiates TcxGrid) is silent	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v161_fp_scope	b2 control: UtilsX in uForm still fires	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v161_fp_scope	b3 control: cxGraphics in a DFM unit with no Tcx/Tdx component still fires	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v161_fp_scope	b4 control: cxGraphics in a unit with no DFM still fires	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v161_fp_scope	c1 interface consts of Foo_TLB.pas (Type Library import) are silent	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v161_fp_scope	c2 control: interface consts of an ordinary unit still fire (2)	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v156_LIN1	the engine exists	TDLT4e2V156Lin1Test.T4e2V156Lin1Check	exe	check-for-check
+autotest__run_v156_LIN1	the test runner builds (gated dcc)	TDLT4e2V156Lin1Test.T4e2V156Lin1Check	exe	check-for-check
+autotest__run_v156_LIN1	the test exe exists	TDLT4e2V156Lin1Test.T4e2V156Lin1Check	exe	check-for-check
+autotest__run_v156_LIN1	the fixture index succeeds	TDLT4e2V156Lin1Test.T4e2V156Lin1Check	exe	check-for-check
+autotest__run_v156_LIN1	no SKIP line	TDLT4e2V156Lin1Test.T4e2V156Lin1Check	exe	check-for-check
+autotest__run_v156_LIN1	a SUMMARY line (the test exe did not crash)	TDLT4e2V156Lin1Test.T4e2V156Lin1Check	exe	check-for-check
+autotest__run_v156_LIN1	exit 0 and fail=0	TDLT4e2V156Lin1Test.T4e2V156Lin1Check	exe	check-for-check
+autotest__run_v156_LIN1	the summary reports passes (pass>0)	TDLT4e2V156Lin1Test.T4e2V156Lin1Check	exe	check-for-check
+autotest__run_v156_UIM	the test runner builds (gated dcc)	TDLT4e2V156UimTest.T4e2V156UimCheck	exe	check-for-check
+autotest__run_v156_UIM	the test exe exists	TDLT4e2V156UimTest.T4e2V156UimCheck	exe	check-for-check
+autotest__run_v156_UIM	the engine exists	TDLT4e2V156UimTest.T4e2V156UimCheck	exe	check-for-check
+autotest__run_v156_UIM	the UIM fixture indexes	TDLT4e2V156UimTest.T4e2V156UimCheck	exe	check-for-check
+autotest__run_v156_UIM	the real-index cases ran (PASS R1)	TDLT4e2V156UimTest.T4e2V156UimCheck	exe	check-for-check
+autotest__run_v156_UIM	a SUMMARY line	TDLT4e2V156UimTest.T4e2V156UimCheck	exe	check-for-check
+autotest__run_v156_UIM	exit 0 and fail=0	TDLT4e2V156UimTest.T4e2V156UimCheck	exe	check-for-check
+autotest__run_v156_UIM	the UIP fixture indexes (a DB is written)	TDLT4e2V156UimTest.T4e2V156UimCheck	exe	check-for-check
+autotest__run_v156_UIM	a SUMMARY line from the indexed case	TDLT4e2V156UimTest.T4e2V156UimCheck	exe	check-for-check
+autotest__run_v156_UIM	indexed case: exit 0 and fail=0	TDLT4e2V156UimTest.T4e2V156UimCheck	exe	check-for-check
+autotest__run_v156_GCS	the test runner builds (gated dcc)	TDLT4e1V156GcsTest.TT4e1V156GcsCheck	exe	check-for-check
+autotest__run_v156_GCS	the test exe exists	TDLT4e1V156GcsTest.TT4e1V156GcsCheck	exe	check-for-check
+autotest__run_v156_GCS	no unexpected SKIP line	TDLT4e1V156GcsTest.TT4e1V156GcsCheck	exe	check-for-check
+autotest__run_v156_GCS	a summary line (the runner did not crash)	TDLT4e1V156GcsTest.TT4e1V156GcsCheck	exe	check-for-check
+autotest__run_v156_GCS	exit 0 and fail=0	TDLT4e1V156GcsTest.TT4e1V156GcsCheck	exe	check-for-check
+autotest__run_v161_FIBINV	K unit tests	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R1a exit 0 + JSON	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R1b TReaderA.LoadSql is read	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R1b TReaderA.SaveSql is write	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R1b PipeSpec is pipe	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R1b GeneratorSql is name	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R1b FailNoRow is message	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R1c DFM TableName is a name reader	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R1d nothing from uFbClean / uFbMention	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R1e exactly 6 readers, not capped	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R1f tables of the write reader	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R2 --all adds the mention	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R3 text summary	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R4 --output writes the file	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R5 index unchanged (size + mtime)	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R6 no --db / --project -> exit 2	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v161_FIBINV	R7 missing --db file -> exit 1	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	dl-data-firebird.exe builds	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	PipeModFirebirdTests.exe builds	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	both exes exist	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	no section was skipped although Firebird 4 and the module are here	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	a SUMMARY line exists (the runner did not crash)	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	exit 0 and fail=0 in the SUMMARY line	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	control line: PASS F8a	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	control line: PASS F8b	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	control line: PASS F8c	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	control line: PASS F9	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	control line: PASS F10b	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	control line: PASS F13	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	control line: PASS T1	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	control line: PASS T2	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	control line: PASS T3	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	control line: PASS T5	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	control line: PASS T4 POSITIVE CONTROL	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	at least 25 PASS lines	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	no dl-data-firebird process outlived the tests	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v164_R0_repofacts	F1 facts read	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	F2 field row with label, NOT NULL, char length, kind	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	F3 VISIBLE=0 and ENUMTYPE	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	F4 lookup row keeps LOOKUP_DATASET	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	F5 FieldsOf is case-insensitive	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	F6 DL_DATASETS_INFO by UPDATE_TABLE_NAME	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	F7 DL_ENUMVALUES of the type	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	F8 LookupFieldsOf (lower-case ask)	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	F9 GridColumnsOf the form: 3 rows, each found again by FindGridColumn	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	F10 recorded caption and width	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	F11 KnowsTable case-insensitive	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	F12 KnowsTable of an unknown table	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	F13 DL_EXCEPTIONS silences its finding	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	F14 control: another rule is kept	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	F15 a missing repository gives nil	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	F16 a repository without DL_FIELDS_INFO rows gives nil	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	K0 fixture indexed	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	K1 located through the project config	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	K2 cached: the same instance on the next call	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	K3 the form: root object name, unit, RepoFormOf = the cached form	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	K4 field of a dataset whose lookup field matches a lookup row (and the DFM table agrees)	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	K5 field of a SQL-only dataset keyed by the grid rows of its view	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	K6 field of a SQL-only dataset keyed by its lookup rows	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	K7 field of a dataset nothing names: unresolved	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	K8 recorded column: its row table and recorded field	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	K9 column the repository never read: the table of its view dataset	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	K10 recorded column without TABLE_NAME: the table of its view dataset	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	K11 recorded column on a conflicting dataset keeps its row table	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	K12 column bound to another module: unresolved	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	K13 DFM table and grid rows disagree: conflict, silent	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	K14 lookup dataset with no own facts: none	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	K15 dataset key for DL_EXCEPTIONS	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	P1 without the DFM table the conflict resolves to the grid rows	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check
+autotest__run_v164_R0_repofacts	P2 no repository configured: silent (nil)	TDLT3s3V164R0RepofactsTest.T1V164R0Check	exe	check-for-check

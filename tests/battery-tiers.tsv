@@ -248,7 +248,6 @@ tests/autotest/run_v152_PS5STDERR.ps1	weekly	rule slow: 62.4 s >= 20 s	62.4
 tests/autotest/run_v152_PTW.ps1	weekly	rule slow: 30.9 s >= 20 s	30.9
 tests/autotest/run_v152_RENRES.ps1	weekly	rule slow: 41.6 s >= 20 s	41.6
 tests/autotest/run_v152_REPPROG.ps1	release	default: fast (13.3 s)	13.3
-tests/autotest/run_v152_VSRESTART_plannedstop.ps1	weekly	rule node: runs node	0.8
 tests/autotest/run_v152_XCONST_fix.ps1	weekly	rule slow: 35.8 s >= 20 s	35.8
 tests/autotest/run_v1522_INCRPP_incremental.ps1	weekly	rule slow: 27.1 s >= 20 s	27.1
 tests/autotest/run_v1523_FIXCOMPILE.ps1	release	default: fast (4.4 s)	4.4
@@ -271,11 +270,10 @@ tests/autotest/run_v156_CONI.ps1	weekly	rule slow: 27.7 s >= 20 s	27.7
 tests/autotest/run_v156_GCPM.ps1	release	default: fast (11.8 s)	11.8
 tests/autotest/run_v156_GCPP.ps1	release	default: fast (6.8 s)	6.8
 tests/autotest/run_v156_GCR2.ps1	weekly	rule slow: 31.2 s >= 20 s	31.2
-tests/autotest/run_v156_GCS.ps1	release	default: fast (8.2 s)	8.2
-tests/autotest/run_v156_LIN1.ps1	release	default: fast (4.1 s)	4.1
 tests/autotest/run_v156_SBOM2.ps1	release	default: fast (5.1 s)	5.1
 tests/autotest/run_v156_THRS_lock_sites.ps1	release	default: fast (9.0 s)	9.0
-tests/autotest/run_v156_UIM.ps1	release	default: fast (3.4 s)	3.4
+tests/autotest/run_v156_SBOM2.ps1	release	default: fast (5.1 s)	5.1
+tests/autotest/run_v156_THRS_lock_sites.ps1	release	default: fast (9.0 s)	9.0
 tests/autotest/run_v156_USESFIX.ps1	release	default: fast (18.4 s)	18.4
 tests/autotest/run_v156_w2frame_guard.ps1	release	default: fast (16.7 s)	16.7
 tests/autotest/run_v158_RC_fresh_hold.ps1	release	default: fast (8.5 s)	8.5
@@ -284,8 +282,6 @@ tests/autotest/run_v160_FRAME_gridmodel.ps1	release	default: fast (4.3 s)	4.3
 tests/autotest/run_v160_FRREAD_gridread.ps1	release	default: fast (3.6 s)	3.6
 tests/autotest/run_v160_viewhost_stage.ps1	weekly	rule gui: GUI driver (window handles / a GUI exe)	3.0
 tests/autotest/run_v160_viewhost.ps1	weekly	rule gui: GUI driver (window handles / a GUI exe)	0.6
-tests/autotest/run_v161_FIBINV.ps1	release	default: fast (3.0 s)	3.0
-tests/autotest/run_v161_fp_scope.ps1	release	default: fast (13.0 s)	13.0
 tests/autotest/run_v161_FR2EVENTS.ps1	release	default: fast (1.5 s)	1.5
 tests/autotest/run_v161_FRAME2_schema.ps1	release	default: fast (2.4 s)	2.4
 tests/autotest/run_v162_ORM3_FILL_CAPTION.ps1	release	default: fast (2.2 s)	2.2
@@ -299,7 +295,6 @@ tests/autotest/run_v163_X6_readers.ps1	release	default: fast (19.4 s)	19.4
 tests/autotest/run_v163_X71_usages_modes.ps1	release	default: fast (4.1 s)	4.1
 tests/autotest/run_v164_enumgen.ps1	release	default: fast (4.0 s)	4.0
 tests/autotest/run_v164_FDGPEVENTS.ps1	release	default: fast (1.6 s)	1.6
-tests/autotest/run_v164_R0_repofacts.ps1	release	default: fast (9.6 s)	9.6
 tests/autotest/run_v164_R1_repodfm.ps1	weekly	rule lintall: lint-all with extra rules, 22.3 s >= 15 s	22.3
 tests/autotest/run_v164_R2_repolookup.ps1	release	default: fast (9.2 s)	9.2
 tests/autotest/run_v165_R3a_repoext.ps1	release	default: fast (7.9 s)	7.9
@@ -313,7 +308,6 @@ tests/autotest/run_v166_TAILS_runner_default_exe.ps1	release	default: fast (6.5 
 tests/autotest/run_v167_DOTFIX.ps1	release	default: fast (2.5 s)	2.5
 tests/autotest/run_v167_L1_SENTINEL.ps1	release	default: fast (1.0 s)	1.0
 tests/autotest/run_v167_PIPEMOD_cancel.ps1	weekly	rule slow: 50.0 s >= 20 s	50.0
-tests/autotest/run_v167_PIPEMOD_fb.ps1	weekly	rule slow: 71.5 s >= 20 s	71.5
 tests/autotest/run_v167_PIPEMOD_host.ps1	weekly	rule slow: 31.1 s >= 20 s	31.1
 tests/autotest/run_v167_RCF1.ps1	weekly	rule slow: 194.1 s >= 20 s	194.1
 tests/autotest/run_v167_RCF2.ps1	release	default: fast (no timing on record)	-1.0

@@ -1,0 +1,18 @@
+# autotest__run_v161_FIBINV	static+runtime labels; seed log: seed\tests__autotest__run_v161_FIBINV.ps1.log
+K unit tests	runtime	1	
+R1a exit 0 + JSON	runtime	1	
+R1b TReaderA.LoadSql is read	runtime	1	
+R1b TReaderA.SaveSql is write	runtime	1	
+R1b PipeSpec is pipe	runtime	1	
+R1b GeneratorSql is name	runtime	1	
+R1b FailNoRow is message	runtime	1	
+R1c DFM TableName is a name reader	runtime	1	
+R1d nothing from uFbClean / uFbMention	runtime	1	
+R1e exactly 6 readers, not capped	runtime	1	
+R1f tables of the write reader	runtime	1	
+R2 --all adds the mention	runtime	1	
+R3 text summary	runtime	1	
+R4 --output writes the file	runtime	1	
+R5 index unchanged (size + mtime)	runtime	1	
+R6 no --db / --project -> exit 2	runtime	1	
+R7 missing --db file -> exit 1	runtime	1	

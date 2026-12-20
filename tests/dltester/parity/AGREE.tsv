@@ -1565,3 +1565,11 @@ autotest__run_fieldrepo_fbconn	324c667ef	PASS	PASS	exe
 autotest__run_fieldrepo_regen_plan	324c667ef	PASS	PASS	exe
 autotest__run_fieldrepo_textbackup	324c667ef	PASS	PASS	exe
 autotest__run_nodb_error_on_stderr	324c667ef	PASS	PASS	exe
+autotest__run_v161_fp_scope	2e385ec02	PASS	PASS	exe
+autotest__run_v152_VSRESTART_plannedstop	6600e9b3a	PASS	PASS	exe
+autotest__run_v156_LIN1	af39d5bc4	PASS	PASS	exe
+autotest__run_v156_UIM	9b176d772	PASS	PASS	exe
+autotest__run_v156_GCS	c60c0cc07	PASS	PASS	exe
+autotest__run_v161_FIBINV	d2c1d82ad	PASS	PASS	exe
+autotest__run_v167_PIPEMOD_fb	fbefc91bc	PASS	PASS	exe
+autotest__run_v164_R0_repofacts	71b7aba51	PASS	PASS	exe
