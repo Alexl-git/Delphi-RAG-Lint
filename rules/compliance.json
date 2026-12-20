@@ -157,6 +157,7 @@
   "division-by-zero-flow": {"cwe": ["CWE-369"]},
   "division-by-zero-literal": {"cwe": ["CWE-369"], "cert": ["INT33-C"]},
   "dll-export-unsafe": {},
+  "doc-deprecated-without-directive": {},
   "doc-drift": {},
   "doc-engine-refresh": {},
   "doc-malformed-summary": {"cwe": ["CWE-1116"]},

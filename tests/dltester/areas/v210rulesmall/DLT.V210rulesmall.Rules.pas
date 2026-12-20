@@ -27,6 +27,9 @@ type
     /// <summary>except-only-reraises: an except part of bare raises is reported; a raise beside a working handler, a logged
     /// and a new exception are silent.</summary>
     [Test] procedure ExceptOnlyReraises;
+    /// <summary>doc-deprecated-without-directive: a comment that opens with the word or the tag is reported; the directive,
+    /// a mention in a sentence, a comment further up and an implementation are silent.</summary>
+    [Test] procedure DocDeprecated;
   end;
 
 implementation
@@ -305,6 +308,45 @@ begin
     '  finally',
     '    Y;',
     '  end;',
+    'end;',
+    'end.']);
+end;
+
+// positive-control: doc-deprecated-without-directive
+procedure TDLV210RuleSmallTest.DocDeprecated;
+begin
+  TRuleTextFixture.Check('doc-deprecated-without-directive', HIT, [
+    'unit uFx;',
+    'interface',
+    'type',
+    '  /// <summary>Deprecated: use TNew.</summary>',
+    '  TOld = class  // HIT',
+    '    /// <summary>Reads a value.</summary>',
+    '    /// <deprecated>use ReadNew</deprecated>',
+    '    function Read: Integer;  // HIT',
+    '    // Deprecated. Use WriteNew',
+    '    procedure Write; virtual;  // HIT',
+    '    { @deprecated }',
+    '    procedure Old; deprecated ''use New'';',
+    '    /// <summary>Replaces the deprecated Old.</summary>',
+    '    procedure New;',
+    '    /// <summary>Prints what is old, new,',
+    '    /// deprecated, and planned.</summary>',
+    '    procedure Print;',
+    '    // deprecated',
+    '',
+    '    procedure Later;',
+    '    // deprecated methods are listed in the manual',
+    '    procedure Listed;',
+    '  end;',
+    '  // Deprecated, use TNew',
+    '  TAlias = TOld deprecated ''use TNew'';',
+    '// DEPRECATED - use Q',
+    'procedure P;  // HIT',
+    'implementation',
+    '// Deprecated: use WriteNew',
+    'procedure TOld.Write;',
+    'begin',
     'end;',
     'end.']);
 end;
