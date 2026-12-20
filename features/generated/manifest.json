@@ -24245,7 +24245,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "A unit declaring a TDataModule descendant reaches another unit's global form variable -- the data layer now needs that form to exist (project-wide, warning)",
+        "summary": "A unit declaring a TDataModule descendant reaches another unit's global form variable -- the data layer now needs that form to exist (project-wide, hint)",
         "wikiPage": "rules",
         "surfaces": [
           {

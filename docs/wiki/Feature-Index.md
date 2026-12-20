@@ -656,7 +656,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [cyclomatic-complexity](rules#cyclomatic-complexity) -- complexity, info
 * [data-clump](rules#data-clump) -- project-wide, hint
 * [datamodule-component-unused](rules#datamodule-component-unused) -- project-wide, hint
-* [datamodule-form-global](rules#datamodule-form-global) -- project-wide, warning
+* [datamodule-form-global](rules#datamodule-form-global) -- project-wide, hint
 * [datamodule-too-large](rules#datamodule-too-large) -- project-wide, info
 * [datamodule-ui-unit-in-uses](rules#datamodule-ui-unit-in-uses) -- project-wide, warning
 * [dataset-edit-without-post](rules#dataset-edit-without-post) -- bug-patterns, warning
