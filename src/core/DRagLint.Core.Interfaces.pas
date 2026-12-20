@@ -1168,8 +1168,9 @@ type
     /// <param name="AFileId">The file; 0 or unknown returns Default(TReference).</param>
     /// <param name="ALine">1-based line.</param>
     /// <param name="ACol">1-based column (refs.start_col is 1-based, end_col exclusive).</param>
-    /// <returns>Id, SymbolId, Kind, NameText, span, ReceiverText, ExternalTarget and
-    /// ExternalKind of the narrowest covering ref; Id = 0 when no ref covers the position.</returns>
+    /// <returns>Id, SymbolId, Kind, NameText, span, ReceiverText, ReceiverTypeText, ExternalTarget and
+    /// ExternalKind of the narrowest covering ref, a bound one before an unbound one of the same span;
+    /// Id = 0 when no ref covers the position.</returns>
     /// <remarks>
     /// 1.52 EXTGAPS (D7b): typeat/hover answer a bare identifier from the resolver's
     /// binding first, not from a by-name lookup. Read-only, one indexed query.

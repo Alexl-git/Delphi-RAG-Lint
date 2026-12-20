@@ -359,7 +359,8 @@ uses
   DLT.Area.V171lookupcache in 'areas\v171lookupcache\DLT.Area.V171lookupcache.pas',
   ConvRules.CapabilityProbe in '..\..\src\tools\convrules-editor\ConvRules.CapabilityProbe.pas',
   DLT.Area.V171version20 in 'areas\v171version20\DLT.Area.V171version20.pas',
-  DLT.Area.V171lookupspeed in 'areas\v171lookupspeed\DLT.Area.V171lookupspeed.pas';
+  DLT.Area.V171lookupspeed in 'areas\v171lookupspeed\DLT.Area.V171lookupspeed.pas',
+  DLT.Area.V171typeat in 'areas\v171typeat\DLT.Area.V171typeat.pas';
 
 const
   EXIT_FAILED = 1;
