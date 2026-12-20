@@ -1,0 +1,139 @@
+unit DLT.V210threadmore.Rules;
+
+/// <summary>2.1 thread rules. The fixtures of tests\fixtures\v210\threadmore are copied to a scratch folder and indexed; per
+/// file a lint with --db reports its rule on exactly the lines marked "// FIRE" and no thread rule anywhere else. Without an
+/// index nothing reports, and rules --json lists every rule with its category, severity and default.</summary>
+/// <remarks>Every engine call is a SPAWNED engine (DLT.T3s1.Common). Category v210threadmore.</remarks>
+
+interface
+
+uses
+  DUnitX.TestFramework,
+  DLT.T2c4.Common;
+
+type
+  /// <summary>Thread rule checks.</summary>
+  [TestFixture]
+  [Category('v210threadmore')]
+  TDLV210ThreadMoreTest = class
+  strict private
+    FRec: TC4Rec;
+  public
+    /// <summary>Indexes the fixtures and runs every engine call once.</summary>
+    [SetupFixture] procedure SetupFixture;
+    /// <summary>Frees the recorder.</summary>
+    [TearDownFixture] procedure TearDownFixture;
+    /// <summary>One test per check.</summary>
+    /// <param name="pId">Check id.</param>
+    [Test]
+    [TestCaseProvider('DLTC4Checks')]
+    procedure T1ThreadCheck(const pId: string);
+  end;
+
+implementation
+
+uses
+  System.SysUtils,
+  System.IOUtils,
+  System.Generics.Collections,
+  DLT.Paths,
+  DLT.TwinKit,
+  DLT.Process,
+  DLT.T3s1.Common,
+  DLT.T4f.Common,
+  DLT.T4bs6.Rcg;
+
+const
+  FIX_DIR = 'tests\fixtures\v210\threadmore';
+  MARK_FIRE = '// FIRE';
+
+type
+  /// One rule: its fixture and its catalog row.
+  TRuleCase = record
+    Rule: string;
+    FileName: string;
+    Severity: string;
+    Enabled: Boolean;
+  end;
+
+const
+  CASES: array[0..0] of TRuleCase = (
+    (Rule: 'thread-execute-called-directly'; FileName: 'ExecDirect.pas'; Severity: 'warning'; Enabled: True));
+
+/// The marked lines of pPath as ' rule:line' words.
+function Expected(const pPath, pRule: string): string;
+begin
+  Result:= '';
+  var Lines: TArray<string>:= TFile.ReadAllLines(pPath);
+  for var I: Integer:= 0 to High(Lines) do
+    if Lines[I].TrimRight.EndsWith(MARK_FIRE) then Result:= Result + ' ' + pRule + ':' + IntToStr(I + 1);
+end;
+
+/// The findings of the thread rules as ' rule:line' words in line order.
+function Reported(pFx: TC4Fx; const pArgs: array of string): string;
+begin
+  Result:= '';
+  var Words: TArray<string>:= nil;
+  for var F: TTwinFind in TT3.Finds(pFx, pArgs) do
+    for var C: TRuleCase in CASES do
+      if F.Rule = C.Rule then Words:= Words + [Format('%.5d %s', [F.Line, F.Rule])];
+  TArray.Sort<string>(Words);
+  for var W: string in Words do Result:= Result + ' ' + W.Substring(6) + ':' + IntToStr(StrToInt(W.Substring(0, 5)));
+end;
+
+// positive-control: thread-execute-called-directly
+procedure TDLV210ThreadMoreTest.SetupFixture;
+begin
+  FRec:= TC4Rec.Create;
+  var Fx: TC4Fx:= TC4Fx.Create('v210threadmore');
+  try
+    var Src: string:= Fx.P('src');
+    TDirectory.CreateDirectory(Src);
+    for var F: string in TDirectory.GetFiles(TDLPaths.Repo(FIX_DIR), '*.pas') do
+      TFile.Copy(F, TPath.Combine(Src, TPath.GetFileName(F)), True);
+    var Db: string:= TT4fDb.Guard(Fx.P('threads.sqlite'));
+    var Idx: TDLProcResult:= TT3.Go(Fx, ['index', Src, '--db', Db]);
+    FRec.Add('index of the fixtures exits 0', Idx.ExitCode = 0, 'exit=' + IntToStr(Idx.ExitCode));
+    var On_: string:= '';
+    for var C: TRuleCase in CASES do On_:= On_ + (if On_ = '' then '' else ', ') + '"' + C.Rule + '"';
+    var Cfg: string:= TT6Rcg.Cfg(Fx, 'on.json', '{ "enabled": [' + On_ + '] }');
+    var Silent: string:= '';
+    for var C: TRuleCase in CASES do
+    begin
+      var Path: string:= TPath.Combine(Src, C.FileName);
+      var Want: string:= Expected(Path, C.Rule);
+      var Got: string:= Reported(Fx, ['lint', Path, '--db', Db, '--config', Cfg]);
+      FRec.Add(C.Rule + ': exactly the marked lines report', (Want <> '') and (Got = Want), 'want:' + Want + ' got:' + Got);
+      Silent:= Silent + Reported(Fx, ['lint', Path, '--config', Cfg]);
+      TT6Rcg.Catalog(FRec, Fx, [TT6Rcg.Mk(C.Rule, '', '', 'concurrency', C.Severity, 1, C.Enabled, [], '', '')], False);
+    end;
+    FRec.Add('without --db nothing reports', Silent = '', 'got:' + Silent);
+  finally
+    Fx.Free;
+  end;
+end;
+
+procedure TDLV210ThreadMoreTest.TearDownFixture;
+begin
+  FRec.Free;
+end;
+
+procedure TDLV210ThreadMoreTest.T1ThreadCheck(const pId: string);
+begin
+  FRec.AssertCheck(pId);
+end;
+
+/// The check ids: two per rule plus the two common ones.
+function CheckIds: TArray<string>;
+begin
+  Result:= ['index of the fixtures exits 0', 'without --db nothing reports'];
+  for var C: TRuleCase in CASES do
+    Result:= Result + [C.Rule + ': exactly the marked lines report',
+      Format('rules lists %s (concurrency, %s, enabled=%s)', [C.Rule, C.Severity, LowerCase(BoolToStr(C.Enabled, True))])];
+end;
+
+initialization
+  TC4Registry.Add('T1ThreadCheck', CheckIds);
+  TDUnitX.RegisterTestFixture(TDLV210ThreadMoreTest);
+
+end.
