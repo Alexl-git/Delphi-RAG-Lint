@@ -4,7 +4,7 @@
   "group": "graphs-reports",
   "owner": "ENGINE",
   "status": "experimental",
-  "since": "1.70.0-alpha",
+  "since": "2.0.0",
   "summary": "Writes one offline HTML page that shows the units and classes of a project by area, with links to the source",
   "intro": "Read this when a project is new to you. explorer writes one HTML file from the index: the units of the project in areas, their classes and a link to each source file. It needs no server, no network and no Graphviz, and the same index gives the same bytes.",
   "wikiPage": "explorer",

@@ -4,6 +4,10 @@ All notable changes to Delphi-RAG-Lint. Commands, flags and the index format can
 change between versions: read the sections between your version and the new one.
 Most releases before 2.0 carry an `-alpha` suffix.
 
+## v2.0.0 -- unreleased
+
+Release notes are written when the index is frozen.
+
 ## v1.70.0-alpha -- 2026-12-18
 
 **Re-parse release.** `DRAGLINT_EXTRACTOR_VERSION` and `DRAGLINT_RESOLVER_VERSION` move to 1.70.1: every index is parsed again on its next run (no schema change). A baseline written by `lint-all --write-baseline` before 1.70 should be written again once (circular-uses, below).
