@@ -723,7 +723,9 @@ type
     function  SinkRow(const ARow: TDataFlowRow): TDataFlowRow;
     function  CredNamed(const AName: string): Boolean;
     function  CredHit(const X: TSymbol; const ARow: TDataFlowRow; const AName, AKind: string): THit;
-    function  CredReadName(const X: TSymbol; const ARow: TDataFlowRow; const R: TResolved): string;
+    function  CredMember(const R: TResolved): string;
+    function  CredOnLine(const X: TSymbol; const ARow: TDataFlowRow; const R: TResolved): string;
+    function  CredArgOut(const X: TSymbol; const ARow: TDataFlowRow): string;
     function  CredRow(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow; var AAcc: TSummary): Boolean;
     function  CredFindings(const ASites: TList<TSinkSite>): TArray<TLintFinding>;
     function  Findings(const X: TSymbol; const ARow: TDataFlowRow; const ARule, ACwe: string; AWeakSink: Boolean;
@@ -2729,7 +2731,8 @@ begin
     `Q.FieldByName('N').AsString`, a database column (second-order) source by default }
   if (FCat <> TAINT_CAT_CRED) and ChainTailHit(AStore, X, ARow, Result) then Exit;
   { e. an unresolved `X.Text` on a receiver named like an input control }
-  if (FCat <> TAINT_CAT_CRED) and (not R.Found) and (FCfg.WeakReceiverRegex <> '') and SameText(R.Name, WEAK_TEXT_LEAF) and (R.Receiver <> '')
+  var Unbound: Boolean:= (FCat <> TAINT_CAT_CRED) and not R.Found;
+  if Unbound and (FCfg.WeakReceiverRegex <> '') and SameText(R.Name, WEAK_TEXT_LEAF) and (R.Receiver <> '')
      and FWeakRegex.IsMatch(R.Receiver) then
   begin
     { F1: a receiver of known type is no longer judged by its spelling. An input control is
@@ -3408,34 +3411,29 @@ begin
   Result.Path   := [Loc(STORE_PROJECT, X, ARow.FileId, ARow.DstLine, ARow.DstCol, 'credential ' + AName)];
 end;
 
-{ The credential a 'ref' row reads, '' when it reads none: a text member or function of such a name, the text
-  of a control or field component of such a name, a value stored under such a key, or any value put into a
-  local of such a name on the same line. }
-function TTaintWalker.CredReadName(const X: TSymbol; const ARow: TDataFlowRow; const R: TResolved): string;
+{ A read whose member or function has a credential name: that name when its type is text, '' otherwise. An
+  unbound name counts unless it reads like a verb (CheckPassword) or a control (edtPassword). }
+function TTaintWalker.CredMember(const R: TResolved): string;
+begin
+  var T: string:= Trim(R.Sym.Signature);
+  var IsText: Boolean:= False;
+  if not R.Found then IsText:= (not FCredVerb.IsMatch(R.Name)) and (not FCredControl.IsMatch(R.Name))
+  else if IsRoutine(R.Sym) then
+  begin
+    T:= Trim(Copy(T, LastDelimiter(')', T) + 1, MaxInt)); { `: string` after the parameter list }
+    IsText:= T.StartsWith(':') and FTextType.IsMatch(Trim(Copy(T, 2, MaxInt))) and not FCredVerb.IsMatch(R.Name);
+  end
+  else if R.Sym.Kind in [skField, skProperty, skVarDecl] then IsText:= FTextType.IsMatch(T);
+  Result:= if IsText then R.Name else '';
+end;
+
+{ The credential a read gives by the text of its source line: a value stored under a credential key, or any
+  value put into a local of a credential name; '' when neither. }
+function TTaintWalker.CredOnLine(const X: TSymbol; const ARow: TDataFlowRow; const R: TResolved): string;
 begin
   Result:= '';
-  if CredNamed(R.Name) then
-  begin
-    if R.Found then
-    begin
-      var T: string:= Trim(R.Sym.Signature);
-      if IsRoutine(R.Sym) then
-      begin
-        if FCredVerb.IsMatch(R.Name) then Exit;
-        T:= Trim(Copy(T, LastDelimiter(')', T) + 1, MaxInt));
-        if not T.StartsWith(':') then Exit;
-        T:= Trim(Copy(T, 2, MaxInt));
-      end
-      else if not (R.Sym.Kind in [skField, skProperty, skVarDecl]) then Exit;
-      if FTextType.IsMatch(T) then Result:= R.Name;
-      Exit;
-    end;
-    if not (FCredVerb.IsMatch(R.Name) or FCredControl.IsMatch(R.Name)) then Result:= R.Name;
-    Exit;
-  end;
-  if MatchText(R.Name, TEXT_MEMBERS) and CredNamed(LastSeg(R.Receiver)) then Exit(LastSeg(R.Receiver));
   var Lines: TArray<string>:= LinesOf(STORE_PROJECT, ARow.FileId);
-  if (ARow.SrcLine < 1) or (ARow.SrcLine > Length(Lines)) or (ARow.SrcCol < 1) then Exit;
+  if (ARow.SrcLine < 1) or (Length(Lines) < ARow.SrcLine) or (ARow.SrcCol < 1) then Exit;
   var Line: string:= Lines[ARow.SrcLine - 1];
   var M: TMatch:= FKeyedRead.Match(Copy(Line, ARow.SrcCol, MaxInt));
   if M.Success then
@@ -3455,6 +3453,16 @@ begin
   end;
 end;
 
+{ GetLogin(User, Pwd): the text variable of a credential name in the argument position the row names; '' when none. }
+function TTaintWalker.CredArgOut(const X: TSymbol; const ARow: TDataFlowRow): string;
+begin
+  Result:= '';
+  var Args: TArray<string>:= CallArgText(STORE_PROJECT, ARow.FileId, ARow.SrcLine, ARow.SrcCol).Split([',']);
+  if (ARow.SrcIndex < 0) or (Length(Args) <= ARow.SrcIndex) then Exit;
+  var Arg: string:= Trim(Args[ARow.SrcIndex]);
+  if CredNamed(Arg) and FTextType.IsMatch(DeclaredTypeOf(STORE_PROJECT, X, Arg)) then Result:= Arg;
+end;
+
 { The credential rule's own reading of one data-flow row of project code. True = the row is settled here: it
   reads a credential (the hit is in AAcc), it passes a protecting call, or its type cannot carry one. }
 function TTaintWalker.CredRow(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow; var AAcc: TSummary): Boolean;
@@ -3465,26 +3473,17 @@ begin
   begin
     var T: string:= DeclaredTypeOf(AStore, X, ARow.SrcName);
     if not FTextType.IsMatch(T) then Exit((T <> '') and not FCarrierType.IsMatch(T));
-    if FCredClean.IsMatch(ARow.SrcName) then Exit(True);
-    Result:= CredNamed(ARow.SrcName);
-    if Result then AddHit(AAcc, CredHit(X, ARow, ARow.SrcName, ARow.SrcKind));
-    Exit;
+    if CredNamed(ARow.SrcName) then AddHit(AAcc, CredHit(X, ARow, ARow.SrcName, ARow.SrcKind));
+    Exit(CredNamed(ARow.SrcName) or FCredClean.IsMatch(ARow.SrcName));
   end;
   if not MatchStr(ARow.SrcKind, [DF_SRC_REF, DF_SRC_ARGOUT]) then Exit;
   var R: TResolved:= Resolve(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, ARow.SrcName);
   if FCredClean.IsMatch(R.Name) or FCredClean.IsMatch(R.RecvType) then Exit(True);
-  var Name: string:= '';
-  if ARow.SrcKind = DF_SRC_REF then Name:= CredReadName(X, ARow, R)
-  else
-  begin
-    { GetLogin(User, Pwd): the variable in that argument position }
-    var Args: TArray<string>:= CallArgText(AStore, ARow.FileId, ARow.SrcLine, ARow.SrcCol).Split([',']);
-    if (ARow.SrcIndex >= 0) and (ARow.SrcIndex <= High(Args)) then
-    begin
-      var Arg: string:= Trim(Args[ARow.SrcIndex]);
-      if CredNamed(Arg) and FTextType.IsMatch(DeclaredTypeOf(AStore, X, Arg)) then Name:= Arg;
-    end;
-  end;
+  var Name: string;
+  if ARow.SrcKind = DF_SRC_ARGOUT then Name:= CredArgOut(X, ARow)
+  else if CredNamed(R.Name) then Name:= CredMember(R)
+  else if MatchText(R.Name, TEXT_MEMBERS) and CredNamed(LastSeg(R.Receiver)) then Name:= LastSeg(R.Receiver)
+  else Name:= CredOnLine(X, ARow, R);
   Result:= Name <> '';
   if Result then AddHit(AAcc, CredHit(X, ARow, Name, KIND_READ));
 end;
@@ -3515,11 +3514,11 @@ begin
         for var P: TLintLocation in F.Path do
           if (P.Routine <> '') and not SameText(P.Routine, Prev) then
           begin
-            Names:= Names + IfThen(Names <> '', ' -> ') + DisplayRoutine(P.Routine);
+            Names:= Names + (if Names <> '' then ' -> ' else '') + DisplayRoutine(P.Routine);
             Prev := P.Routine;
           end;
         F.Message:= Format('Credential value %s reaches %s%s via %s -- %s', [H.SrcName,
-          IfThen(Site.Row.DstReceiver <> '', Site.Row.DstReceiver + '.'), Site.Row.DstName, Names, SinkCweText(Site.Cwe, Site.Rule)]);
+          if Site.Row.DstReceiver <> '' then Site.Row.DstReceiver + '.' else '', Site.Row.DstName, Names, SinkCweText(Site.Cwe, Site.Rule)]);
         var Key: string:= Format('%d|%d|%d', [F.FileId, F.StartLine, F.StartCol]);
         var K: Integer;
         if not AtSite.TryGetValue(Key, K) then

@@ -5,7 +5,7 @@ unit uSecCred;
 interface
 
 uses
-  System.SysUtils, System.Classes, System.IOUtils, System.IniFiles, Winapi.Windows, Data.DB, FireDAC.Comp.Client,
+  System.SysUtils, System.Classes, System.IOUtils, System.IniFiles, Winapi.Windows, Data.DB, FireDAC.Comp.Client, CodeSiteLogging,
   Vcl.StdCtrls, Vcl.Forms, Vcl.Dialogs;
 
 type
@@ -65,6 +65,7 @@ begin
   Log('login ' + AUser + ' ' + APassword); { cred-param-bad }
   OutputDebugString(PChar('key ' + FApiKey)); { cred-field-bad }
   OutputDebugString(PChar(FConfig.Password)); { cred-property-bad }
+  CodeSite.Send('key', FApiKey); { cred-codesite-bad }
   FConnText := 'User=' + AUser + ';Password=' + APassword; { cred-built-bad }
   Log(FConnText);
 end;

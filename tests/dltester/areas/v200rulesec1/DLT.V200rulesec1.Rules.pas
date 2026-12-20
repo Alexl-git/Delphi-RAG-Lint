@@ -33,7 +33,7 @@ type
     /// <param name="pExpected">Number of `-bad` lines in the unit (guards against an empty run).</param>
     [Test]
     [TestCase('UrlAndHeader', 'uSecUrl.pas,credential-in-url-or-header,7')]
-    [TestCase('Exposure', 'uSecCred.pas,credential-exposure,14')]
+    [TestCase('Exposure', 'uSecCred.pas,credential-exposure,15')]
     [TestCase('SqlMacro', 'uSecMacro.pas,taint-sql-injection,11')]
     procedure MarkedLines(const pUnit, pRule: string; pExpected: Integer);
     /// <summary>The message names the weakness of its sink: log CWE-532, exception text CWE-209, file CWE-312.</summary>
@@ -56,7 +56,8 @@ uses
   DLT.T3s1.Common,
   DLT.T4bs4.Common;
 
-// positive-control: credential-in-url-or-header, credential-exposure, taint-sql-injection
+// positive-control: credential-in-url-or-header
+// positive-control: credential-exposure
 const
   RULE_URL = 'credential-in-url-or-header';
   RULE_EXPOSURE = 'credential-exposure';
