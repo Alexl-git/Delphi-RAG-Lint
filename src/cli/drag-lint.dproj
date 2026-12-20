@@ -603,6 +603,7 @@
         <DCCReference Include="DRagLint.CLI.Explorer.pas"/>
         <DCCReference Include="..\explorer\DRagLint.Explorer.Types.pas"/>
         <DCCReference Include="..\explorer\DRagLint.Explorer.Html.pas"/>
+        <DCCReference Include="..\explorer\DRagLint.Explorer.Readme.pas"/>
         <DCCReference Include="..\explorer\DRagLint.Explorer.Share.pas"/>
         <DCCReference Include="..\explorer\DRagLint.Explorer.Store.pas"/>
         <DCCReference Include="..\explorer\DRagLint.Explorer.Areas.pas"/>

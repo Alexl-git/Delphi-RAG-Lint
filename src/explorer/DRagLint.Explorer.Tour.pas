@@ -5,7 +5,7 @@ unit DRagLint.Explorer.Tour;
   The steps, in this order; a step without data is left out:
     about   the README, the size of the project          base   the units that most units use
     start   the project file and the forms it creates    data   the tables that most routines use
-    main    the created form with most wired events      care   the routines with most decision points
+    main    the main window, or that none was found      care   the routines with most decision points
     area    up to AREA_STEPS areas, most used next       rest   the areas the walk did not reach
 
   A sentence is a fixed template filled with names and counts of the model. Other text is only the README and the
@@ -44,7 +44,8 @@ type
     FModel: TExplorerModel;
     FSteps: TArray<TExplorerTourStep>;
     FVisited: TArray<Boolean>;
-    FMainForm: Integer;
+    FMain: TExplorerForm; { UnitIndex = EXPLORER_NONE: not found }
+    FWindows: Integer;    { forms the project file creates, without data modules }
     function UnitLink(pUnit: Integer; const pText: string = ''): TExplorerTourLink;
     function AreaLink(pArea: Integer): TExplorerTourLink;
     function UnitFact(pUnit: Integer): string;
@@ -57,6 +58,7 @@ type
     procedure AddClasses(pArea: Integer; var pStep: TExplorerTourStep);
     procedure AddAbout;
     procedure AddStart;
+    procedure AddNoMain;
     procedure AddMain;
     procedure AddArea(pArea: Integer; const pWhy: string);
     procedure AddAreas;
@@ -153,9 +155,17 @@ begin
   var Events: TArray<Integer>;
   SetLength(Events, Length(pModel.Facts.CreatedForms));
   for var F:= 0 to High(Events) do
-    Events[F]:= pModel.Facts.CreatedForms[F].WiredEvents + 1; { a form without events is still a form }
+    if not pModel.Facts.CreatedForms[F].IsDataModule then
+    begin
+      Events[F]:= pModel.Facts.CreatedForms[F].WiredEvents + 1; { a form without events is still a form }
+      Inc(FWindows);
+    end;
   var Top:= TopPositions(Events, 1);
-  FMainForm:= if Top <> nil then Top[0] else EXPLORER_NONE;
+  FMain.UnitIndex:= EXPLORER_NONE;
+  if Top <> nil then
+    FMain:= pModel.Facts.CreatedForms[Top[0]]
+  else if pModel.Facts.ShownForms <> nil then
+    FMain:= pModel.Facts.ShownForms[0];
 end;
 
 function TTourPlanner.UnitLink(pUnit: Integer; const pText: string): TExplorerTourLink;
@@ -205,8 +215,11 @@ procedure TTourPlanner.AddAbout;
 begin
   var Step:= NewStep('about', 'What ' + FModel.Project + ' is', Format('First the size: %s of its own code in %s.',
     [Counted(Length(FModel.Units), 'unit'), Counted(Length(FModel.Areas), 'area')]));
-  if FModel.Facts.ReadmeText <> '' then
-    Step.Facts:= ['README' + (if FModel.Facts.ReadmeTitle <> '' then ', ' + FModel.Facts.ReadmeTitle else '') + ': ' + FModel.Facts.ReadmeText];
+  var Readme:= FModel.Facts;
+  if (Readme.ReadmeTitle <> '') and (Readme.ReadmeText <> '') then
+    Step.Facts:= [Format('%s, %s: %s', [Readme.ReadmeFile, Readme.ReadmeTitle, Readme.ReadmeText])]
+  else if Readme.ReadmeTitle + Readme.ReadmeText <> '' then
+    Step.Facts:= [Readme.ReadmeFile + ': ' + Readme.ReadmeTitle + Readme.ReadmeText];
   var Types:= TypeCounts(FModel.Units);
   if Types <> '' then
     Step.Facts:= Step.Facts + ['It declares ' + Types + '.'];
@@ -268,17 +281,35 @@ begin
   FVisited[Area]:= Length(FModel.Areas[Area].Units) = 1;
 end;
 
+{ a project with forms whose main window is not certain says so }
+procedure TTourPlanner.AddNoMain;
+begin
+  if FModel.Facts.FormCount = 0 then
+    Exit;
+  var Root:= FModel.Facts.ProgramUnit;
+  var Step:= NewStep('main', 'Main window not found', if Root = EXPLORER_NONE then
+    'The index has no project file, so nothing says which form opens first.' else
+    FileOf(FModel.Units[Root]) + ' names no form for certain that it creates, shows or runs.');
+  if Root <> EXPLORER_NONE then
+    Step.Links:= [UnitLink(Root, FileOf(FModel.Units[Root]))];
+  FSteps:= FSteps + [Step];
+end;
+
 procedure TTourPlanner.AddMain;
 begin
-  if FMainForm = EXPLORER_NONE then
+  if FMain.UnitIndex = EXPLORER_NONE then
+  begin
+    AddNoMain;
     Exit;
-  var Forms:= FModel.Facts.CreatedForms;
-  var Form:= Forms[FMainForm];
+  end;
+  var Form:= FMain;
   var Why:= 'It is the only form the project file creates.';
-  if Length(Forms) > 1 then
+  if FWindows = 0 then
+    Why:= 'The project file creates no form with Application.CreateForm; this is the first one it shows or runs.'
+  else if FWindows > 1 then
     Why:= if Form.WiredEvents > 0 then Format('Of the %d forms the project file creates, none has more wired events (%d). Taken as the main window for that.',
-      [Length(Forms), Form.WiredEvents]) else Format('None of the %d forms the project file creates has wired events, and this one is created first.',
-      [Length(Forms)]);
+      [FWindows, Form.WiredEvents]) else Format('None of the %d forms the project file creates has wired events, and this one is created first.',
+      [FWindows]);
   var Step:= NewStep('main', 'The main window: ' + Form.Name, Why);
   Step.Facts:= [FormFact(Form)];
   Step.Links:= [UnitLink(Form.UnitIndex, Form.Name)];
@@ -329,11 +360,10 @@ end;
 
 function TTourPlanner.FirstArea(out pWhy: string): Integer;
 begin
-  if FMainForm <> EXPLORER_NONE then
+  if FMain.UnitIndex <> EXPLORER_NONE then
   begin
-    var Form:= FModel.Facts.CreatedForms[FMainForm];
-    pWhy:= 'The walk through the areas begins here, because ' + Form.Name + ' is in this area.';
-    Exit(FModel.Units[Form.UnitIndex].Area);
+    pWhy:= 'The walk through the areas begins here, because ' + FMain.Name + ' is in this area.';
+    Exit(FModel.Units[FMain.UnitIndex].Area);
   end;
   if FModel.Facts.ProgramUnit <> EXPLORER_NONE then
   begin

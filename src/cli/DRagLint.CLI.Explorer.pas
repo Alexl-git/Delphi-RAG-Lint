@@ -32,7 +32,7 @@ implementation
 
 uses
   System.SysUtils, System.IOUtils, System.Math, DRagLint.Core.CliError, DRagLint.Index.Manifest, DRagLint.CLI.Common,
-  DRagLint.CLI.HelpText, DRagLint.Explorer.Store, DRagLint.Explorer.Share, DRagLint.Explorer.Areas, DRagLint.Explorer.Map,
+  DRagLint.CLI.HelpText, DRagLint.Explorer.Store, DRagLint.Explorer.Readme, DRagLint.Explorer.Share, DRagLint.Explorer.Areas, DRagLint.Explorer.Map,
   DRagLint.Explorer.Tour, DRagLint.Explorer.TourHtml, DRagLint.Explorer.Html, DRagLint.Explorer.Page;
 
 const
@@ -150,6 +150,7 @@ end;
 function BuildExplorerModel(const pDbPath: string; pSourceLinks: Boolean): TExplorerModel;
 begin
   Result:= LoadExplorerModel(pDbPath);
+  FindReadme(Result);
   if not pSourceLinks then
     MakeShareable(Result);
   GroupUnits(Result);

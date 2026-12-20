@@ -21,6 +21,8 @@ uses
 /// A link needs a uses entry with a resolved target or a call of confidence 'certain'; a shared method name is no link.
 /// WiredEvents counts every event of the form's .dfm, not only those of its root object. Tables of the database itself
 /// (RDB$.., MON$.., SQLITE_..) are no tables of the project. DecisionPoints is the stored cyclomatic number less one. A table counts once for a routine that reads and writes it.
+/// ShownForms looks at Show, ShowModal, Run, Execute and Visible in the project file; a dialog whose class the index cannot tell ends
+/// the search, because a later form is not the first one.
 /// The result depends on the text in the index only, never on its database ids or on the source files.
 /// </remarks>
 function LoadExplorerModel(const pDbPath: string): TExplorerModel;
@@ -28,7 +30,7 @@ function LoadExplorerModel(const pDbPath: string): TExplorerModel;
 implementation
 
 uses
-  System.SysUtils, System.Character, System.RegularExpressions, System.Generics.Collections, System.Generics.Defaults,
+  System.SysUtils, System.StrUtils, System.Character, System.RegularExpressions, System.Generics.Collections, System.Generics.Defaults,
   DRagLint.Charts.Index, DRagLint.Report.HealthStore, DRagLint.Site.Html;
 
 const
@@ -62,9 +64,10 @@ const
   SQL_README = 'SELECT f.path AS path, t.kind AS kind, t.text AS text FROM string_literals t JOIN files f ON f.id = t.file_id ' +
     'WHERE t.source = ''md'' AND LOWER(f.path) LIKE ''%\readme.md'' ORDER BY f.path, t.start_line, t.start_col';
   { calls and the names behind them in the program file, in source order }
-  SQL_PROGRAM = 'SELECT r.kind AS kind, r.name_text AS name, r.receiver_text AS recv, s.kind AS skind, s.name AS sname, ' +
-    's.file_id AS fid FROM refs r LEFT JOIN symbols s ON s.id = r.symbol_id WHERE r.kind IN (''call'', ''read'') AND r.file_id = %d ' +
+  SQL_PROGRAM = 'SELECT r.kind AS kind, r.name_text AS name, r.receiver_text AS recv, r.receiver_type_text AS rtype, r.access_mode AS mode, s.kind AS skind, s.name AS sname, ' +
+    's.file_id AS fid FROM refs r LEFT JOIN symbols s ON s.id = r.symbol_id WHERE r.kind IN (''call'', ''read'', ''member-access'') AND r.file_id = %d ' +
     'ORDER BY r.start_line, r.start_col, r.kind';
+  SQL_HERITAGE = 'SELECT heritage AS h FROM symbols WHERE kind = ''class'' AND heritage <> '''' AND name = ''%s'' COLLATE NOCASE ORDER BY heritage';
   { of the whole form, menus and buttons too: a main window often has only two events on its root object }
   SQL_EVENTS = 'SELECT file_id AS form, COUNT(*) AS n FROM refs WHERE kind = ''event-binding'' GROUP BY file_id';
   SQL_TABLES = 'SELECT s.file_id AS fid, f.sql_reads AS r, f.sql_writes AS w FROM symbol_facts f JOIN symbols s ON s.id = f.symbol_id ' +
@@ -100,6 +103,8 @@ type
     procedure ReadHeaders(var pModel: TExplorerModel);
     procedure SummariesFromClasses(var pModel: TExplorerModel);
     procedure ReadReadme(var pModel: TExplorerModel);
+    function IsDataModule(const pClass: string): Boolean;
+    function ShownForm(const pRow: TIndexRow; const pModel: TExplorerModel; out pForm: TExplorerForm): Boolean;
     procedure ReadForms(var pModel: TExplorerModel);
     procedure ReadTables(var pModel: TExplorerModel);
     procedure ReadRoutines(var pModel: TExplorerModel);
@@ -613,11 +618,67 @@ begin
           Text:= ''; { only pictures }
       end;
     end);
+  pModel.Facts.ReadmeFile:= if Title <> '' then 'README.md' else '';
   pModel.Facts.ReadmeTitle:= Title;
   pModel.Facts.ReadmeText:= Text;
 end;
 
+{ whether the class descends from TDataModule, as far as the index knows its ancestors }
+function TModelReader.IsDataModule(const pClass: string): Boolean;
+const
+  DATA_MODULE = 'TDataModule';
+  MOST_LEVELS = 16;
+begin
+  var Name:= pClass;
+  for var Level:= 1 to MOST_LEVELS do
+  begin
+    if SameText(Name, DATA_MODULE) then
+      Exit(True);
+    var Parent:= '';
+    Each(Format(SQL_HERITAGE, [TChartsIndex.SqlText(Name)]),
+      procedure(pRow: TIndexRow)
+      begin
+        if Parent = '' then
+          Parent:= pRow.S('h').Split([','])[0].Trim(['(', ')', ' ']);
+      end);
+    if Parent = '' then
+      Break;
+    Name:= Parent.Substring(Parent.LastIndexOf('.') + 1);
+  end;
+  Result:= False;
+end;
+
+{ for a row that shows or runs something: the form, when exactly one own class with a .dfm has the name of the receiver }
+function TModelReader.ShownForm(const pRow: TIndexRow; const pModel: TExplorerModel; out pForm: TExplorerForm): Boolean;
+const
+  CREATED = '^\(*\s*(?:\w+\.)*(\w+)\.Create\b';
+begin
+  pForm:= Default(TExplorerForm);
+  pForm.UnitIndex:= EXPLORER_NONE;
+  var TypeName:= pRow.S('rtype');
+  if TypeName = '' then
+  begin
+    var Made:= TRegEx.Match(pRow.S('recv'), CREATED, [roIgnoreCase]);
+    if Made.Success then
+      TypeName:= Made.Groups[1].Value;
+  end;
+  TypeName:= TypeName.Substring(TypeName.LastIndexOf('.') + 1);
+  for var U in FForms.Values.ToArray do
+    for var C in pModel.Units[U].Classes do
+      if SameText(C.Name, TypeName) then
+      begin
+        if pForm.UnitIndex <> EXPLORER_NONE then
+          Exit(False);
+        pForm.Name:= C.Name;
+        pForm.UnitIndex:= U;
+      end;
+  Result:= pForm.UnitIndex <> EXPLORER_NONE;
+end;
+
 procedure TModelReader.ReadForms(var pModel: TExplorerModel);
+const
+  SHOW_MODAL = 'ShowModal';
+  SHOWS: TArray<string> = [SHOW_MODAL, 'Show', 'Run', 'Execute'];
 begin
   if FProgramFile = EXPLORER_NONE then
     Exit;
@@ -631,10 +692,29 @@ begin
         Events[U]:= pRow.I('n');
     end);
   var Forms: TArray<TExplorerForm>;
+  var Shown: TArray<TExplorerForm>;
+  var ShownDone:= False;
+  var Model:= pModel; { a closure cannot hold a var parameter }
   var Waiting:= False; { after Application.CreateForm( : the next name is the class }
   Each(Format(SQL_PROGRAM, [FProgramFile]),
     procedure(pRow: TIndexRow)
     begin
+      var Name:= pRow.S('name');
+      var Shows:= MatchText(Name, SHOWS) or (SameText(Name, 'Visible') and SameText(pRow.S('mode'), 'write'));
+      if Shows and not ShownDone then
+      begin
+        var First: TExplorerForm;
+        if ShownForm(pRow, Model, First) then
+        begin
+          First.WiredEvents:= Events[First.UnitIndex];
+          Shown:= [First];
+          ShownDone:= True;
+        end
+        else if SameText(Name, SHOW_MODAL) then
+          ShownDone:= True; { a window opens here, but the index cannot say which }
+      end;
+      if pRow.S('kind') = 'member-access' then
+        Exit;
       if pRow.S('kind') = 'call' then
       begin
         Waiting:= SameText(pRow.S('name'), 'CreateForm') and SameText(pRow.S('recv'), 'Application');
@@ -643,7 +723,7 @@ begin
       if not Waiting or (pRow.S('skind') = '') then
         Exit;
       Waiting:= False;
-      var Form: TExplorerForm;
+      var Form:= Default(TExplorerForm);
       if (pRow.S('skind') <> 'class') or not FFiles.TryGetValue(pRow.I('fid'), Form.UnitIndex) then
         Exit;
       Form.Name:= pRow.S('sname');
@@ -653,7 +733,10 @@ begin
           Exit;
       Forms:= Forms + [Form];
     end);
+  for var F:= 0 to High(Forms) do
+    Forms[F].IsDataModule:= IsDataModule(Forms[F].Name);
   pModel.Facts.CreatedForms:= Forms;
+  pModel.Facts.ShownForms:= Shown;
 end;
 
 procedure TModelReader.ReadTables(var pModel: TExplorerModel);
