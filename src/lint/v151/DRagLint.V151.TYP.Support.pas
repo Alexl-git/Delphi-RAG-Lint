@@ -178,6 +178,7 @@ type
     procedure CheckDtorRoutine(const ARoutine: TTSNode; const AClass: string;
       const ASuspect: TDictionary<string, string>; const AViaName: string);
     function GuardedInDtor(const ARoutine, AAccess: TTSNode; const AField: string): Boolean;
+    function TestedByCondition(const ARoutine, AAccess: TTSNode; const AClass, AField: string): Boolean;
     procedure CheckFreeWithoutNil;
     function SetsFieldAfter(const AStmt: TTSNode; const ABody: TTSNode; const AClass, AField: string;
       const ASetters: TDictionary<string, Boolean>): Boolean;
@@ -1277,6 +1278,48 @@ begin
   end;
 end;
 
+{ Does AAccess stand in a branch of an `if F.Active then ...` / `while F.Active do ...`
+  whose condition always dereferences AField first? With a nil field the condition
+  raises, and is reported itself; the access in the branch is never reached. Of an
+  and / or only the left operand counts: the right one may be skipped. }
+function TTypScan.TestedByCondition(const ARoutine, AAccess: TTSNode; const AClass, AField: string): Boolean;
+var
+  Branches, Dots: TList<TTSNode>;
+  N, D, Cond    : TTSNode;
+  Fld           : string;
+  Undecided     : Boolean;
+begin
+  Result:= False;
+  Branches:= TList<TTSNode>.Create;
+  Dots:= TList<TTSNode>.Create;
+  try
+    Gather(BodyOf(ARoutine), ['if', 'ifElse', 'while'], Branches);
+    for N in Branches do
+    begin
+      if (N.StartByte > AAccess.StartByte) or (N.EndByte < AAccess.EndByte) then Continue;
+      Cond:= N.ChildByField('condition');
+      if Cond.IsNull or (AAccess.StartByte < Cond.EndByte) then Continue;
+      while (Cond.NodeType = 'exprBinary') and
+        MatchText(Trim(NodeStr(Cond.ChildByField('operator'))), ['and', 'or']) do
+        Cond:= Cond.ChildByField('lhs');
+      { an and / or inside brackets may skip its right operand too: not decided here }
+      Undecided:= False;
+      Dots.Clear;
+      Gather(Cond, ['exprBinary'], Dots);
+      for D in Dots do
+        if MatchText(Trim(NodeStr(D.ChildByField('operator'))), ['and', 'or']) then Undecided:= True;
+      if Undecided then Continue;
+      Dots.Clear;
+      Gather(Cond, ['exprDot'], Dots);
+      for D in Dots do
+        if FieldOf(AClass, NodeStr(D.ChildByField('lhs')), Fld) and (Fld = AField) then Exit(True);
+    end;
+  finally
+    Dots.Free;
+    Branches.Free;
+  end;
+end;
+
 procedure TTypScan.CheckDtorRoutine(const ARoutine: TTSNode; const AClass: string;
   const ASuspect: TDictionary<string, string>; const AViaName: string);
 var
@@ -1302,7 +1345,7 @@ begin
         Rhs:= LowerCase(Trim(NodeStr(N.ChildByField('rhs'))));
         if (Rhs = 'free') or (Rhs = 'disposeof') then Continue;
       end;
-      if GuardedInDtor(ARoutine, N, Fld) then Continue;
+      if GuardedInDtor(ARoutine, N, Fld) or TestedByCondition(ARoutine, N, AClass, Fld) then Continue;
       var Msg: string:= Format('%s %s, so when a constructor raises it is still nil while the destructor runs -- ' +
         '%s then raises an access violation that hides the first exception; test it with Assigned first',
         [C.FieldRaw[Fld], Why, Trim(NodeStr(N))]);

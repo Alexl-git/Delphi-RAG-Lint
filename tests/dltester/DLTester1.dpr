@@ -249,6 +249,7 @@ uses
   DLT.Area.V169t169 in 'areas\v169t169\DLT.Area.V169t169.pas',
   DLT.Area.V170orm3fp in 'areas\v170orm3fp\DLT.Area.V170orm3fp.pas',
   DLT.Area.V170orm3srv in 'areas\v170orm3srv\DLT.Area.V170orm3srv.pas',
+  DLT.Area.V171fpsweepb in 'areas\v171fpsweepb\DLT.Area.V171fpsweepb.pas',
   DLT.Area.V170rangefp in 'areas\v170rangefp\DLT.Area.V170rangefp.pas',
   DLT.Area.V169resb in 'areas\v169resb\DLT.Area.V169resb.pas',
   DLT.Area.V169cyc in 'areas\v169cyc\DLT.Area.V169cyc.pas',

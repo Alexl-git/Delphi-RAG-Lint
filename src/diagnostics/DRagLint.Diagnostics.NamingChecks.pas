@@ -3,7 +3,8 @@ unit DRagLint.Diagnostics.NamingChecks;
 { v0.68/v0.69 -- naming-convention rules driven by TNamingConfig.
   Rules implemented here:
     type-name-prefix      : class/interface/pointer type name must carry the
-                            configured prefix.
+                            configured prefix. A pointer may also be called after
+                            its target (TPName = ^TName).
     field-name-prefix     : PRIVATE class instance field name must carry the
                             configured prefix. Owner ruling 2026-08-13: F is a
                             backing-field convention, so it is required in
@@ -11,7 +12,8 @@ unit DRagLint.Diagnostics.NamingChecks;
     param-name-prefix     : routine parameter name must carry the configured
                             prefix.
     method-pascalcase     : routine/method name must match MethodCase.
-    const-casing          : constant name must match one of ConstCase.
+    const-casing          : constant name must match one of ConstCase. A family
+                            of Prefix_Name constants is exempt -- see ConstFamilyPrefix.
     local-var-casing      : local variable name must match LocalCase. 1-char
                             names (i, j, k) are EXEMPT -- see the emit site.
     local-field-prefix    : local variable wears the field (or param) prefix,
@@ -72,6 +74,10 @@ type
     /// component dump, since that is written into the implicit-first section.
     /// local-var-casing fires only for variables declared inside a defProc body
     /// (not unit-level var sections or class fields).
+    /// const-casing is silent on two or more constants of the file that share a
+    /// PascalCase prefix (InspStatus_Done, InspStatus_Failed) while const_case
+    /// allows PascalCase; a lone Max_Items still fires. type-name-prefix accepts a
+    /// pointer named after its target, TPName = ^TName, beside PName.
     /// unit-name-matches-file fires when the unit name differs from the file
     /// base name (case-insensitive); program/library roots are skipped.
     /// <!-- drag-lint:auto BEGIN -->
@@ -535,6 +541,24 @@ begin
   Result:= False;
 end;
 
+{ The shared prefix of an enum-style constant name: 'InspStatus' for
+  InspStatus_NotStarted, '' when S has another shape. The first segment must be
+  PascalCase and every later one start with a capital or a digit, so wm_Exit,
+  MAX_items and Max_ are no such names. One name alone proves no convention: the
+  caller needs a second constant with the same prefix. }
+function ConstFamilyPrefix(const S: string): string;
+var
+  Parts: TArray<string>;
+  I    : Integer;
+begin
+  Result:= '';
+  Parts:= S.Split(['_']);
+  if (Length(Parts) <= 1) or not IsPascalCase(Parts[0]) then Exit;
+  for I:= 1 to High(Parts) do
+    if (Parts[I] = '') or not CharInSet(Parts[I][1], ['A'..'Z', '0'..'9']) then Exit;
+  Result:= Parts[0];
+end;
+
 { Returns True when AType is a tree-sitter keyword node kind: 'k' followed by an
   uppercase letter (kBegin, kEnd, kVar, kClass, kAnd, ...). Symbol-operator kinds
   (kEq, kGt, kNeq) also match the pattern but are filtered out by the alphabetic
@@ -696,6 +720,11 @@ var
     compared once the walk is done; a defProc swaps in its own list and compares
     it on exit (T-06); see ConfusableFindings. }
   Decls: TList<TLintFinding>;
+  { const-casing: the family prefixes seen so far. The value is the one constant
+    that carries the prefix, or '' once a second, different one does. }
+  ConstFamilies: TDictionary<string, string>;
+  { const-casing: family prefix of a reported constant, by its Findings index. }
+  ConstFamilyOf: TDictionary<Integer, string>;
 
   function NodeStr(const N: TTSNode): string;
   var
@@ -818,6 +847,29 @@ var
   end;
 
   { Emit one finding pointing at the name identifier node. }
+  { const-casing: AName, about to be reported, may belong to a Prefix_Name family. }
+  procedure NoteConstFamily(const AName: string);
+  var
+    Prefix, First: string;
+  begin
+    if not MatchStr('PascalCase', ANaming.ConstCase) then Exit;
+    Prefix:= ConstFamilyPrefix(AName);
+    if Prefix = '' then Exit;
+    if not ConstFamilies.TryGetValue(Prefix, First) then ConstFamilies.Add(Prefix, AName)
+    else if not SameText(First, AName) then ConstFamilies[Prefix]:= '';
+    ConstFamilyOf.Add(Findings.Count, Prefix);
+  end;
+
+  { Drops the const-casing findings of every prefix that two or more constants share. }
+  procedure DropConstFamilies;
+  var
+    I     : Integer;
+    Prefix: string;
+  begin
+    for I:= Findings.Count - 1 downto 0 do
+      if ConstFamilyOf.TryGetValue(I, Prefix) and (ConstFamilies[Prefix] = '') then Findings.Delete(I);
+  end;
+
   { Remember a const/var declaration for confusable-identifier. }
   procedure NoteDecl(const ANameNode: TTSNode; const AName: string);
   var
@@ -1068,6 +1120,17 @@ var
     Result:= (Raw <> '') and (Raw[1] = '^');
   end;
 
+  { True for a pointer named after its target: TPAdvizor = ^TAdvizor puts the
+    pointer prefix behind the T that every type carries. }
+  function IsPointerNamedAfterTarget(const AName: string; const ATypeNode: TTSNode): Boolean;
+  var
+    Target: string;
+  begin
+    Target:= Trim(Trim(NodeStr(ATypeNode)).Substring(1));
+    Result:= (ANaming.ClassPrefix <> '') and StartsStr(ANaming.ClassPrefix, Target)
+      and (AName = ANaming.ClassPrefix + ANaming.PointerPrefix + Target.Substring(Length(ANaming.ClassPrefix)));
+  end;
+
   { True when ASection (a declSection) carries an explicit visibility keyword.
     Mirrors the keyword check in DRagLint.Parser.Delphi13.VisibilityOfSection
     (replicated here because that function is implementation-only). A section
@@ -1290,7 +1353,8 @@ var
               EmitAt(NameNode, 'type-name-prefix',
                 TypePrefixFindingMessage('Interface', TypeName, ANaming.InterfacePrefix));
           end
-          else if (TypeNodeIsPointer(TypeNode)) and ((ANaming.PointerPrefix <> '') and (not StartsWithPrefix(TypeName, ANaming.PointerPrefix))) then EmitAt(NameNode, 'type-name-prefix',
+          else if (TypeNodeIsPointer(TypeNode)) and ((ANaming.PointerPrefix <> '') and (not StartsWithPrefix(TypeName, ANaming.PointerPrefix)))
+            and not IsPointerNamedAfterTarget(TypeName, TypeNode) then EmitAt(NameNode, 'type-name-prefix',
                 TypePrefixFindingMessage('Pointer type', TypeName, ANaming.PointerPrefix));
         end;
       end;
@@ -1574,9 +1638,12 @@ var
         begin
           var ConstName: string:= Trim(NodeStr(NameNode));
           if (ConstName <> '') and (not MatchesAnyCase(ConstName, ANaming.ConstCase)) then
+          begin
+            NoteConstFamily(ConstName);
             EmitAt(NameNode, 'const-casing',
               Format('Constant "%s" should be %s',
                 [ConstName, String.Join(' or ', ANaming.ConstCase)]));
+          end;
         end;
       end;
       for I:= 0 to N.NamedChildCount - 1 do Visit(N.NamedChild(I));
@@ -1684,6 +1751,8 @@ begin
   Src:= PF.Src;
   Findings:= TList<TLintFinding>.Create;
   Decls   := TList<TLintFinding>.Create;
+  ConstFamilies:= TDictionary<string, string>.Create;
+  ConstFamilyOf:= TDictionary<Integer, string>.Create;
   InExplicitSection         := False; { root and class-body level = implicit-first section }
   InPrivateSection          := False; { ... which is never private, so F is not required there }
   InProcBody                := False; { not inside a routine body at the root level }
@@ -1692,10 +1761,13 @@ begin
   IsTypeLibraryUnit:= EndsText('_TLB.pas', AFile);
   try
     Visit(PF.Tree.RootNode);
+    DropConstFamilies;
     Raw:= Findings.ToArray + ConfusableFindings(AFile, Decls.ToArray);
   finally
     Findings.Free;
     Decls.Free;
+    ConstFamilies.Free;
+    ConstFamilyOf.Free;
   end;
   { De-duplicate by (RuleId, StartLine, StartCol) -- a declProc that is also
     a named child of its defProc can otherwise cause double-emission. }

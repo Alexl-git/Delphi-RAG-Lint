@@ -54,6 +54,7 @@ casts, and the creation of RTL classes that raise only `EOutOfMemory` (`TStringL
 `TObjectList<T>`, `TDictionary<K,V>`, `TMemoryStream` ...). Nil-safe in the destructor: `Free`,
 `FreeAndNil`, `DisposeOf`, and accesses under `if Assigned(F)` / `F <> nil` (also `Assigned(F) and F.X`
 and an earlier `if F = nil then Exit`). Private methods called only from the destructor are checked too.
+In `if F.Active then F.Commit` only the condition is reported: with a nil field it raises before the branch.
 Interface fields are never reported.
 
 Autofix (risky, opt-in with `--fix-rule destructor-not-nil-safe`): puts `if Assigned(F) then` in front of a
