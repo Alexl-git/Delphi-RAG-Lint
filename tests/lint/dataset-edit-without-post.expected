@@ -19,3 +19,10 @@ dataset-edit-without-post 98
 !dataset-edit-without-post 104
 !dataset-edit-without-post 113
 !dataset-edit-without-post 120
+# 1.71 ON5FOLLOW: a Post in another routine on a parameter / local of the same name is another object (129, 140 hits);
+# same-routine Post (151, AssignRecord shape), dataset owner handed to the posting routine (158), field posted by a sibling method (170).
+dataset-edit-without-post 129
+dataset-edit-without-post 140
+!dataset-edit-without-post 151
+!dataset-edit-without-post 158
+!dataset-edit-without-post 170

@@ -120,4 +120,59 @@ begin
   Q.Edit;
   QCount.Caption := 'x';
 end;
+
+{ 1.71 ON5FOLLOW: a Post in ANOTHER routine excuses the edit only when the name denotes the same
+  object there (a field / global in both routines). A parameter or local of the same name is
+  another object -- unless this routine hands the dataset (or its owner) on to a routine. }
+procedure BadParamPostedElsewhere(pFrm: TForm1);
+begin
+  pFrm.MemOut.Append;
+  pFrm.MemOutShift.AsFloat := 1.5;
+end;
+
+procedure SaveOtherParam(pFrm: TForm1);
+begin
+  pFrm.MemOut.Post;
+end;
+
+procedure TForm1.FieldPostedViaParam;
+begin
+  MemLog.Edit;
+  MemLog.FieldByName('A').AsInteger := 1;
+end;
+
+procedure PostItsOwnParam(MemLog: TDataSet);
+begin
+  MemLog.Post;
+end;
+
+procedure AssignRec(Src, Dst: TDataSet);
+begin
+  Dst.Edit;
+  Dst.FieldByName('A').Value := Src.FieldByName('A').Value;
+  Dst.Post;
+end;
+
+procedure GoodOwnerHandedOn(pFrm: TForm1);
+begin
+  pFrm.MemKeep.Append;
+  pFrm.MemKeepShift.AsFloat := 1.5;
+  SaveKeep(pFrm);
+end;
+
+procedure SaveKeep(pFrm: TForm1);
+begin
+  pFrm.MemKeep.Post;
+end;
+
+procedure TForm1.FieldEditedHere;
+begin
+  MemSync.Edit;
+  MemSync.FieldByName('A').AsInteger := 1;
+end;
+
+procedure TForm1.FieldPostedThere;
+begin
+  MemSync.Post;
+end;
 end.

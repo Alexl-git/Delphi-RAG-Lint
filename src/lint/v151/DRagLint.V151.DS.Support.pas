@@ -120,10 +120,12 @@ type
     FWanted  : TFunc<string, Boolean>;
     FFindings: TList<TLintFinding>;
     FWith    : TList<string>;
-    FPosted  : TDictionary<string, Integer>;  { receiver -> routines of the unit that Post / Cancel it }
+    FPosted  : TDictionary<string, Integer>;  { receiver -> routines that Post / Cancel it as a field / global (root not their own parameter or local) }
+    FPostedAny: TDictionary<string, Integer>; { receiver -> routines that Post / Cancel it under any root (1.71 ON5FOLLOW) }
     FDecl    : TDictionary<string, Boolean>;  { parameters and locals of the routine being checked }
     /// <summary><!-- drag-lint:auto sum -->Counts, per receiver, the routines of the file
-    /// that call Post / Cancel / ... on it (T04).</summary>
+    /// that call Post / Cancel / ... on it (T04): FPosted only where the receiver's root names a
+    /// field or global of that routine, FPostedAny for every routine.</summary>
     /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -662,6 +664,18 @@ begin
   Result:= IsIdentText(Prop) and ((Prop = 'value') or (Prop.StartsWith('as') and (Length(Prop) > Length('as'))));
 end;
 
+{ 1.71 ON5FOLLOW: the first name of a normalised receiver, without a leading Self.
+  (`pfrm.memout` -> `pfrm`, `self.q` -> `q`, `dm.tbl[0]` -> `dm`). }
+function RecvRoot(const ARecv: string): string;
+var
+  I: Integer;
+begin
+  Result:= ARecv;
+  if Result.StartsWith(SELF_PREFIX) then Result:= Copy(Result, Length(SELF_PREFIX) + 1, MaxInt);
+  for I:= 1 to Length(Result) do
+    if CharInSet(Result[I], ['.', '[', '(', '^']) then Exit(Copy(Result, 1, I - 1));
+end;
+
 { TDsFacts }
 
 constructor TDsFacts.Create;
@@ -693,11 +707,13 @@ begin
   FFindings:= TList<TLintFinding>.Create;
   FWith    := TList<string>.Create;
   FPosted  := TDictionary<string, Integer>.Create;
+  FPostedAny:= TDictionary<string, Integer>.Create;
   FDecl    := TDictionary<string, Boolean>.Create;
 end;
 
 destructor TDsAnalysis.Destroy;
 begin
+  FPostedAny.Free;
   FPosted.Free;
   FDecl.Free;
   FWith.Free;
@@ -1079,6 +1095,8 @@ var
   Wrote: Boolean;
   Own  : Boolean;
   Cnt  : Integer;
+  Local: Boolean;
+  Arg  : string;
 begin
   for C in AFacts.Calls do
   begin
@@ -1096,7 +1114,14 @@ begin
       if (F.Recv = C.Recv) and InSet(F.Meth, FINISH_METHODS) then Own:= True;
     end;
     { T04: a change handler may leave the edit open for a Post / Cancel in another routine of the unit --\r\n      only for a name that denotes the same object there (field / global), never this routine's own parameter or local }
-    if (not Done) and (not FDecl.ContainsKey(C.Recv)) and FPosted.TryGetValue(C.Recv, Cnt) and (Cnt - Ord(Own) > 0) then Done:= True;
+    { 1.71 ON5FOLLOW: judged by the receiver's ROOT -- `pfrm.memout` under a parameter pFrm is not
+      the `pfrm.memout` of another routine's parameter; such a Post counts only when this routine
+      hands the dataset's owner (pFrm) on to a routine }
+    Local:= FDecl.ContainsKey(RecvRoot(C.Recv));
+    if (not Done) and (not Local) and FPosted.TryGetValue(C.Recv, Cnt) and (Cnt - Ord(Own) > 0) then Done:= True;
+    if (not Done) and Local and FPostedAny.TryGetValue(C.Recv, Cnt) and (Cnt - Ord(Own) > 0) then
+      for Arg in AFacts.Args.Keys do
+        if C.Recv.StartsWith(Arg + '.') then Done:= True;
     if not Done then
       Emit(C.Node, RULE_EDIT, Format('%s.%s starts a record change that is never posted: the routine writes fields but calls neither Post nor Cancel on "%s"', [C.Recv, C.Meth, C.Recv]));
   end;
@@ -1212,7 +1237,7 @@ begin
   end;
 end;
 
-{ Counts, per receiver, the routines of the file that call Post / Cancel / ... on it (T04). }
+{ Counts, per receiver, the routines of the file that call Post / Cancel / ... on it (T04): FPosted only where the receiver's root names a field or global of that routine, FPostedAny for every routine. }
 procedure TDsAnalysis.PreScanPosts(const N: TTSNode);
 var
   I    : Integer;
@@ -1227,11 +1252,17 @@ begin
     Facts:= TDsFacts.Create;
     Seen := TList<string>.Create;
     try
+      FDecl.Clear;
+      CollectDecls(N);
       Collect(N.ChildByField('body'), Facts, False);
       for C in Facts.Calls do
         if (C.Recv <> '') and InSet(C.Meth, FINISH_METHODS) and (not Seen.Contains(C.Recv)) then
         begin
           Seen.Add(C.Recv);
+          if not FPostedAny.TryGetValue(C.Recv, Cnt) then Cnt:= 0;
+          FPostedAny.AddOrSetValue(C.Recv, Cnt + 1);
+          { 1.71 ON5FOLLOW: a Post on this routine's own parameter / local is another object }
+          if FDecl.ContainsKey(RecvRoot(C.Recv)) then Continue;
           if not FPosted.TryGetValue(C.Recv, Cnt) then Cnt:= 0;
           FPosted.AddOrSetValue(C.Recv, Cnt + 1);
         end;
