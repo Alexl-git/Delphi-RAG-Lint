@@ -122,7 +122,7 @@ autotest__run_fieldrepo_dfmread	D16a the four TField events	TDLT4e3FieldrepoDfmr
 autotest__run_fieldrepo_dfmread	D16b OnChange with the component itself	TDLT4e3FieldrepoDfmreadTest.T4e3FieldrepoDfmreadCheck	exe	check-for-check
 autotest__run_fieldrepo_dfmread	D16c the DBTable column events, parameters renamed	TDLT4e3FieldrepoDfmreadTest.T4e3FieldrepoDfmreadCheck	exe	check-for-check
 autotest__run_fieldrepo_dfmread	D16d a Clear branch	TDLT4e3FieldrepoDfmreadTest.T4e3FieldrepoDfmreadCheck	exe	check-for-check
-autotest__run_fieldrepo_dfmread	D16e events of an unbound column and of a banded column are reported, not stored	TDLT4e3FieldrepoDfmreadTest.T4e3FieldrepoDfmreadCheck	exe	check-for-check
+autotest__run_fieldrepo_dfmread	D16e the event of an unbound column is reported, not stored; 1.71: a banded column's event goes to DL_LAYOUT_EVENTS (DBBanded) when its field has a row, else a warning	TDLT4e3FieldrepoDfmreadTest.T4e3FieldrepoDfmreadCheck	exe	check-for-check
 autotest__run_fieldrepo_dfmread	D16f an event of a column whose field has no row is reported, no row is made for it	TDLT4e3FieldrepoDfmreadTest.T4e3FieldrepoDfmreadCheck	exe	check-for-check
 autotest__run_fieldrepo_dfmread	D17a order, a field bound twice, an unbound column	TDLT4e3FieldrepoDfmreadTest.T4e3FieldrepoDfmreadCheck	exe	check-for-check
 autotest__run_fieldrepo_dfmread	D17b banded view, data source of a data module	TDLT4e3FieldrepoDfmreadTest.T4e3FieldrepoDfmreadCheck	exe	check-for-check
