@@ -13,11 +13,11 @@
 
   R  rule fixtures (tests\fixtures\v167\rcf3\*, tests\lint\empty-declaration-section.pas, tests\lint\legacy-initialization-
      section*.pas), linted from a scratch copy with all four ids enabled: per file and per id the finding LINES equal the
-     expected set exactly (every other line is a near-miss that must stay silent); a plain lint reports the two rules ON by
-     default since 1.67 (DEFAULTS167: consecutive-declaration-section, empty-declaration-section -- $OnNow) on exactly
-     those lines and neither of the two that ship OFF (positive control: legacy-initialization-section, uses-not-alphabetical).
+     expected set exactly (every other line is a near-miss that must stay silent); a plain lint reports the three rules ON by
+     default since 1.67 (DEFAULTS167: consecutive-declaration-section, empty-declaration-section, legacy-initialization-section 1.71 -- $OnNow) on exactly
+     those lines and not the one that ships OFF (positive control: uses-not-alphabetical).
   Per fixer, in a scratch copy of the console project RcfThreeDemo.dpr/.dproj (the unit under test is RcfUnit.pas):
-    A  rules --json: fixable=true, default_enabled=true for $OnNow (DEFAULTS167) and false for the other two; fix_manual_only
+    A  rules --json: fixable=true, default_enabled=true for $OnNow (DEFAULTS167) and false for the other one; fix_manual_only
        only for uses-not-alphabetical
     B  every before*.pas fires the expected count with --enable; WITHOUT --enable it reports nothing for a rule that ships OFF
        and the same count for a rule ON by default (DEFAULTS167)
@@ -64,8 +64,8 @@ $Tmp  = Join-Path $env:TEMP ('v167rcf3_' + [guid]::NewGuid().ToString('N').Subst
 $script:Seq = 0
 $Ids = @('consecutive-declaration-section', 'empty-declaration-section', 'legacy-initialization-section', 'uses-not-alphabetical')
 $IdList = $Ids -join ','
-# ON by default since 1.67 (DEFAULTS167); legacy-initialization-section and uses-not-alphabetical stay OFF
-$OnNow = @('consecutive-declaration-section', 'empty-declaration-section')
+# ON by default: two since 1.67 (DEFAULTS167), legacy-initialization-section since 1.71 (RULESON); uses-not-alphabetical stays OFF
+$OnNow = @('consecutive-declaration-section', 'empty-declaration-section', 'legacy-initialization-section')
 
 function Lint-Json([string[]]$Argv) {
   $raw = & { $ErrorActionPreference = 'Continue'; & $Exe @Argv 2>$null }
@@ -123,7 +123,7 @@ function Run-RuleFixtures {
       $gotP = @($plain | Where-Object { $_.rule -eq $id } | ForEach-Object { [int]$_.start_line } | Sort-Object)
       if (($wantP -join ',') -ne ($gotP -join ',')) { $bad += "$id want [$($wantP -join ',')] got [$($gotP -join ',')]" }
     }
-    Check "R $name plain lint: the two ON-by-default ids on exactly their lines, the two OFF ids silent (DEFAULTS167)" ($bad.Count -eq 0) ($bad -join '; ')
+    Check "R $name plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)" ($bad.Count -eq 0) ($bad -join '; ')
   }
 }
 
