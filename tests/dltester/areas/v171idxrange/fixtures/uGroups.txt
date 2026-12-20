@@ -1,0 +1,132 @@
+unit uGroups;
+
+interface
+
+uses
+  System.Generics.Collections;
+
+type
+  TForm = record
+    Title: string;
+    Group: string;
+  end;
+
+  TGroup = record
+    Name: string;
+    Items: TArray<Integer>;
+  end;
+
+function BuildGroups(const pForms: TArray<TForm>; const pFilter: string): TArray<TGroup>;
+function OneTooFar(const pForms: TArray<TForm>): TArray<TGroup>;
+function MixedIn(const pForms: TArray<TForm>; const pExtra: TArray<Integer>): TArray<TGroup>;
+function Leaky(const pForms: TArray<TForm>): TArray<TGroup>;
+
+implementation
+
+uses
+  System.SysUtils;
+
+function BuildGroups(const pForms: TArray<TForm>; const pFilter: string): TArray<TGroup>;
+var
+  Items: TObjectDictionary<string, TList<Integer>>;
+  Names: TList<string>;
+  I: Integer;
+  Name: string;
+  Group: TGroup;
+begin
+  Result := nil;
+  Names := TList<string>.Create;
+  Items := TObjectDictionary<string, TList<Integer>>.Create([doOwnsValues]);
+  try
+    for I := 0 to High(pForms) do
+    begin
+      if pForms[I].Title = pFilter then
+        Continue;
+      Name := pForms[I].Group;
+      if not Items.ContainsKey(Name) then
+      begin
+        Items.Add(Name, TList<Integer>.Create);
+        Names.Add(Name);
+      end;
+      Items[Name].Add(I);
+    end;
+    for I := 1 to Names.Count - 1 do
+      Names[I] := Trim(Names[I]);
+    for Name in Names do
+    begin
+      Group.Name := Name;
+      Group.Items := Items[Name].ToArray;
+      Result := Result + [Group];
+    end;
+  finally
+    Items.Free;
+    Names.Free;
+  end;
+end;
+
+function OneTooFar(const pForms: TArray<TForm>): TArray<TGroup>;
+var
+  Found: TList<Integer>;
+  I: Integer;
+  Group: TGroup;
+begin
+  Result := nil;
+  Found := TList<Integer>.Create;
+  try
+    for I := 0 to High(pForms) do
+      Found.Add(I + 1);
+    Group.Name := 'all';
+    Group.Items := Found.ToArray;
+    Result := Result + [Group];
+  finally
+    Found.Free;
+  end;
+end;
+
+function MixedIn(const pForms: TArray<TForm>; const pExtra: TArray<Integer>): TArray<TGroup>;
+var
+  Found: TList<Integer>;
+  I: Integer;
+  Group: TGroup;
+begin
+  Result := nil;
+  Found := TList<Integer>.Create;
+  try
+    for I := 0 to High(pForms) do
+      Found.Add(I);
+    Group.Name := 'all';
+    Group.Items := Found.ToArray;
+    Result := Result + [Group];
+    Group.Items := pExtra;
+    Result := Result + [Group];
+  finally
+    Found.Free;
+  end;
+end;
+
+procedure Fill(const pList: TList<Integer>);
+begin
+  pList.Add(999);
+end;
+
+function Leaky(const pForms: TArray<TForm>): TArray<TGroup>;
+var
+  Items: TObjectDictionary<string, TList<Integer>>;
+  I: Integer;
+  Group: TGroup;
+begin
+  Result := nil;
+  Items := TObjectDictionary<string, TList<Integer>>.Create([doOwnsValues]);
+  try
+    Items.Add('a', TList<Integer>.Create);
+    for I := 0 to High(pForms) do
+      Items['a'].Add(I);
+    Fill(Items['a']);
+    Group.Items := Items['a'].ToArray;
+    Result := Result + [Group];
+  finally
+    Items.Free;
+  end;
+end;
+
+end.

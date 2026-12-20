@@ -250,6 +250,7 @@ uses
   DLT.Area.V170orm3fp in 'areas\v170orm3fp\DLT.Area.V170orm3fp.pas',
   DLT.Area.V170orm3srv in 'areas\v170orm3srv\DLT.Area.V170orm3srv.pas',
   DLT.Area.V170rangefp in 'areas\v170rangefp\DLT.Area.V170rangefp.pas',
+  DLT.Area.V171idxrange in 'areas\v171idxrange\DLT.Area.V171idxrange.pas',
   DLT.Area.V169resb in 'areas\v169resb\DLT.Area.V169resb.pas',
   DLT.Area.V169cyc in 'areas\v169cyc\DLT.Area.V169cyc.pas',
   DLT.Area.V169cycreindex in 'areas\v169cycreindex\DLT.Area.V169cycreindex.pas',
