@@ -21,6 +21,6 @@ run_fieldrepo_backup.ps1	DLT.T4e1.FieldrepoBackup	5
 run_fieldrepo_regen_plan.ps1	DLT.T4e1.FieldrepoRegenPlan	5
 run_fieldrepo_alter.ps1	DLT.T4e1.FieldrepoAlter	5
 run_v163_RG_MODEL_facts8.ps1	DLT.T4e1.V163RgModelFacts8	5
-run_fieldrepo_regen_proc.ps1	DLT.T4e1.FieldrepoRegenProc	5
+run_fieldrepo_regen_proc.ps1	TWINNED	DLT.T4e1.FieldrepoRegenProc	5 tests (the runner's 5 failure exits; the test exe's own checks are unchanged) DELETED 1.71 CONV5 (exe-mode AGREE PASS/PASS, same engine; RED: build script and exe moved away, twin fails 5 of 5, runner fails at its first check)
 run_fieldrepo_regen_verify.ps1	DLT.T4e1.FieldrepoRegenVerify	5
 run_v163_REVMISC_cyclefix_self.ps1	DLT.T4e1.V163RevmiscCyclefixSelf	7 DELETED 1.70 TESTCONVCC (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 5 of 7)

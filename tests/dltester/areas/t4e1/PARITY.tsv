@@ -15,3 +15,8 @@ autotest__run_fieldrepo_fbimport	the test exe exists	TDLT4e1FieldrepoFbimportTes
 autotest__run_fieldrepo_fbimport	no unexpected SKIP line	TDLT4e1FieldrepoFbimportTest.TT4e1FieldrepoFbimportCheck	exe	check-for-check
 autotest__run_fieldrepo_fbimport	a summary line (the runner did not crash)	TDLT4e1FieldrepoFbimportTest.TT4e1FieldrepoFbimportCheck	exe	check-for-check
 autotest__run_fieldrepo_fbimport	exit 0 and fail=0	TDLT4e1FieldrepoFbimportTest.TT4e1FieldrepoFbimportCheck	exe	check-for-check
+autotest__run_fieldrepo_regen_proc	the test runner builds (gated dcc)	TDLT4e1FieldrepoRegenProcTest.TT4e1FieldrepoRegenProcCheck	exe	check-for-check
+autotest__run_fieldrepo_regen_proc	the test exe exists	TDLT4e1FieldrepoRegenProcTest.TT4e1FieldrepoRegenProcCheck	exe	check-for-check
+autotest__run_fieldrepo_regen_proc	no unexpected SKIP line	TDLT4e1FieldrepoRegenProcTest.TT4e1FieldrepoRegenProcCheck	exe	check-for-check
+autotest__run_fieldrepo_regen_proc	a summary line (the runner did not crash)	TDLT4e1FieldrepoRegenProcTest.TT4e1FieldrepoRegenProcCheck	exe	check-for-check
+autotest__run_fieldrepo_regen_proc	exit 0 and fail=0	TDLT4e1FieldrepoRegenProcTest.TT4e1FieldrepoRegenProcCheck	exe	check-for-check

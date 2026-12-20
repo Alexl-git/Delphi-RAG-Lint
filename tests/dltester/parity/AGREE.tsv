@@ -1508,3 +1508,4 @@ autotest__run_convert_apply_multidb	324c667ef	PASS	PASS	exe
 autotest__run_convert_apply_target_freshness	324c667ef	PASS	PASS	exe
 autotest__run_v151_wants	324c667ef	PASS	PASS	exe
 autotest__run_fieldrepo_fbimport	324c667ef	PASS	PASS	exe
+autotest__run_fieldrepo_regen_proc	324c667ef	PASS	PASS	exe
