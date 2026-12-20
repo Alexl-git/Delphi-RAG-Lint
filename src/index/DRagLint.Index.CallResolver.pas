@@ -1877,6 +1877,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure BuildIncludeScope;
+    procedure OrderCandidates;
     /// <summary>152c RINC: the unit file a declaration of AFileId belongs to -- the host of a
     /// code include, else AFileId itself.</summary>
     /// <param name="AFileId">files.id of the declaration.</param>
@@ -5484,6 +5485,7 @@ implementation
 uses
   DRagLint.Core.FileTime,
   System.Diagnostics, // TStopwatch -- the 151 PF calls-stage profile
+  System.Generics.Defaults, // IComparer -- OrderCandidates
   System.Math,     // Min -- ResolveAccessor's declaring-line range
   System.StrUtils, // B1: StartsText / SplitString, used by SignatureArityRange
   System.RegularExpressions, // rb5-ovl: ArgShapeOfText's number literals
@@ -6310,6 +6312,42 @@ begin
     FFileScope[E.FileId].Add(E.TargetFileId);
   end;
   BuildIncludeScope;  { 152c RINC }
+  OrderCandidates;
+end;
+
+{ 1.71 IDORDER: an ambiguous name binds to the FIRST candidate of its list (PickFromMatches), and the bulk reads answer
+  in row-id order, the order the files were stored in. The lists are put in file-path order, so one source gives one
+  answer. Sorted here by an integer rank and not in the SQL: only a name with several candidates pays. }
+procedure TCallResolver.OrderCandidates;
+begin
+  var Rank: TDictionary<Int64, Integer>:= TDictionary<Int64, Integer>.Create;
+  try
+    var RankOf: TFunc<Int64, Integer>:= function(AFileId: Int64): Integer
+      begin
+        if not Rank.TryGetValue(AFileId, Result) then Result:= MaxInt;
+      end;
+    for var FileId: Int64 in FStore.GetAllFileIds do Rank.Add(FileId, Rank.Count); { by path }
+    var BySymbol: IComparer<TSymbol>:= TComparer<TSymbol>.Construct(
+      function(const L, R: TSymbol): Integer
+      begin
+        Result:= CompareValue(RankOf(L.FileId), RankOf(R.FileId));
+        if Result = 0 then Result:= CompareValue(L.StartLine, R.StartLine);
+        if Result = 0 then Result:= CompareValue(L.Id, R.Id);
+      end);
+    for var Map: TObjectDictionary<string, TList<TSymbol>> in [FNameToCands, FNameToRoutines, FNameToUnitValues] do
+      for var List: TList<TSymbol> in Map.Values do
+        if List.Count > 1 then List.Sort(BySymbol);
+    var ByEnumValue: IComparer<TEnumValueDecl>:= TComparer<TEnumValueDecl>.Construct(
+      function(const L, R: TEnumValueDecl): Integer
+      begin
+        Result:= CompareValue(RankOf(L.FileId), RankOf(R.FileId));
+        if Result = 0 then Result:= CompareValue(L.Id, R.Id);
+      end);
+    for var Values: TList<TEnumValueDecl> in FNameToEnumValues.Values do
+      if Values.Count > 1 then Values.Sort(ByEnumValue);
+  finally
+    Rank.Free;
+  end;
 end;
 
 procedure TCallResolver.BuildIncludeScope;
@@ -7666,7 +7704,7 @@ begin
   // B1: several candidates share the name -- an OVERLOAD SET, or a class and an
   // ancestor both declaring the method. Argument count separates the first kind
   // and says nothing about the second, which is exactly the intended reach:
-  // before this, `First` won, so for an overload set the LOWEST-id declaration
+  // before this, `First` won, so for an overload set the first-listed declaration
   // answered every call site. In YADF that made a 2-arg delegator whose body
   // calls the 3-arg implementation resolve to ITSELF, documenting a phantom
   // self-recursion while the real 603-line function recorded no callers at all.

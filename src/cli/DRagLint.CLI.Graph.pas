@@ -232,7 +232,7 @@ begin
     if RootSubstr <> '' then WhereClause:= WhereClause + ' AND (f1.path LIKE :root OR f2.path LIKE :root)';
     Sql:= 'SELECT f1.path AS from_path, f2.path AS to_path, ' + '       COUNT(DISTINCT r.id) AS weight ' + 'FROM refs r ' + 'JOIN files f1 ON r.file_id = f1.id ' +
     'JOIN symbols s ON LOWER(s.name) = LOWER(r.name_text) ' + 'JOIN files f2 ON s.file_id = f2.id ' + 'WHERE ' + WhereClause + ' ' + 'GROUP BY f1.id, f2.id ' +
-    'ORDER BY weight DESC';
+    'ORDER BY weight DESC, f1.path COLLATE NOCASE, f2.path COLLATE NOCASE';
     Q.Sql.Text:= Sql;
     if RootSubstr <> '' then Q.ParamByName('root').AsString:= '%' + RootSubstr + '%';
     Q.Open;
@@ -365,7 +365,8 @@ begin
     ConnectReadOnly(ConnB, DbB);
     QA   .Connection := ConnA;
     QB   .Connection := ConnB;
-    QA.Sql.Text:= 'SELECT qualified_name, kind, COALESCE(signature, '''') AS sig ' + 'FROM symbols WHERE qualified_name <> '''' ';
+    QA.Sql.Text:= 'SELECT qualified_name, kind, COALESCE(signature, '''') AS sig ' + 'FROM symbols WHERE qualified_name <> '''' ' +
+      'ORDER BY qualified_name, kind, sig'; { 1.71 IDORDER: the last row of a name (an overload) is the one compared }
     QB.Sql.Text:= QA.Sql.Text;
     QA.Open;
     while not QA.Eof do
