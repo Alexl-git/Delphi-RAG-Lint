@@ -32,7 +32,7 @@ function MapHash(const pModel: TExplorerModel; pMap: Integer): string;
 /// <summary>The address of a tour step inside the page.</summary>
 /// <param name="pStep">The step, counted from 1.</param>
 /// <returns>'#tour=' and the number.</returns>
-function TourHash(pStep: Integer): string;
+function TourHash(pStep: Integer): string;  // dl:ok unused-public-symbol@04b4 -- REVIEWED 2026-12-20 v200 SELFLINT: public so the DLTester test DLT.Explframe.Verb can call it; the index covers drag-lint.dproj only, not the test project
 
 /// <summary>The model as one JSON object of schema EXPLORER_SCHEMA.</summary>
 /// <param name="pModel">The finished model.</param>

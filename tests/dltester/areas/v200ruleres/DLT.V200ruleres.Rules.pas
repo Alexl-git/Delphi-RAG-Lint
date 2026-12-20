@@ -124,6 +124,9 @@ begin
         Lines(LFile, RULES[I], ['--db', LDb, '--library-db', NO_LIBRARY, '--config', LAll]));
       FRec.Add(RULES[I] + ': silent without --db', Length(Lines(LFile, RULES[I], ['--config', LAll])) = 0);
     end;
+    var LKinds: string:= TPath.Combine(LSrc, 'FieldOwnedKinds.pas');
+    Exactly(RULE_FIELD + ': a homonym type, an unindexed type and a var parameter', MarkedLines(LKinds, MARK_FIRE + RULE_FIELD),
+      Lines(LKinds, RULE_FIELD, ['--db', LDb, '--library-db', NO_LIBRARY, '--config', LAll]));
     { defaults: only the field rule is ON }
     var LNone: string:= TT6Rcg.Cfg(LFx, 'default.json', '{ }');
     for var I: Integer:= 0 to High(RULES) do
@@ -168,6 +171,7 @@ initialization
     'local-time-as-instant: the fixture has near misses',
     'local-time-as-instant: reports the FIRE lines and nothing else',
     'local-time-as-instant: silent without --db',
+    'field-object-overwritten: a homonym type, an unindexed type and a var parameter',
     'field-object-overwritten: default state',
     'guarded-variable-reassigned: default state',
     'local-time-as-instant: default state',

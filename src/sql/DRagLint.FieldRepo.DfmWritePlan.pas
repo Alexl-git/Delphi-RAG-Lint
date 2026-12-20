@@ -1764,7 +1764,7 @@ begin
   VBase := FDataset.Name + TRegEx.Replace(pField, '[^A-Za-z0-9_]', '');
   Result := VBase;
   VNumber := 0;
-  while (FDoc.FindObject(Result, '') >= 0) or (FNewNames.IndexOf(Result) >= 0)
+  while (FDoc.FindObject(Result, '') >= 0) or (FNewNames.IndexOf(Result) >= 0)  // dl:ok boolean-expression-complexity@4312 -- REVIEWED 2026-12-20 v200 SELFLINT: (5): the four places a component name can already be taken, read as one loop condition; naming parts would split one rule
     or ((FUnit <> nil) and (FUnit.MayDeclare(Result) or (VInherited and (FUnit.Mentions(Result) > 0)))) do
   begin
     Inc(VNumber);
