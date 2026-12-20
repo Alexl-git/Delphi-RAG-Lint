@@ -257,6 +257,8 @@ begin
         Inc(FAt);
       end;
       if not ReadItem(not Free) then Exit(False);
+      { JOIN without ON: the condition is missing from the text, not from the query }
+      if not (Free or InWords(TokenAt(FSql, FAt), JOIN_WORDS) or TokenAt(FSql, FAt).IsWord('ON')) then Exit(False);
     end
     else if T.IsWord('ON') then
     begin

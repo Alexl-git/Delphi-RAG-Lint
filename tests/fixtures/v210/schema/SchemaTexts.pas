@@ -28,8 +28,14 @@ begin
   Run('create table NOKEY3 (A integer' + AMore + ')');
   Run('create table STAMPS (A timestamp primary key)'); // FIRE sql-date-primary-key
   Run('select ID from PART where TAGS like ''%,'' || :T || '',%'''); // FIRE sql-list-in-column
-  Run('execute block as declare variable X integer; begin delete from LOG; end'); // FIRE sql-unused-variable
-  Run('execute block as begin delete from LOG; when any do begin end ' + 'end'); // FIRE sql-hidden-exception
+  Run('execute block as ' + // a comment between the parts of a text
+    'declare variable X integer; ' + // FIRE sql-unused-variable
+    'begin delete from LOG; ' +
+    'when any do begin end ' + // FIRE sql-hidden-exception
+    'end');
+  Run('select A.ID from PART A join LOT B ' + // the condition stands in the next part
+    'on B.PART_ID = A.ID');
+  Run('select A.ID from PART A join LOT B');
   Run('execute block as declare variable X integer; begin ' + AMore + ' end');
 end;
 
