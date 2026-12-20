@@ -1401,10 +1401,12 @@ Described in:
 * [Lint --fix through the compile gate](../../docs/wiki/lint-fix-compile-gate.md)
 * [Lint rules new in 1.66](../../docs/wiki/lint-rules-166.md)
 * [Lint rules new in 1.67](../../docs/wiki/lint-rules-167.md)
+* [Lock misuse rules](../../docs/wiki/lock-misuse-rules.md)
 * [Rename across every project that compiles a shared unit](../../docs/wiki/Multi-Project-Rename.md)
 * [Remove redundant casts (compile-gated)](../../docs/wiki/redundant-cast-fix.md)
 * [Smell rules: replace temp with query, primitive obsession, derived variable](../../docs/wiki/smell-rules-g60-and-halstead.md)
 * [Lint rule: SQL built with Format (sql-injection-format)](../../docs/wiki/sonar-security-rules.md)
+* [Lint rules on SQL text: NULL, INSERT, joined words, LIKE wildcard](../../docs/wiki/sql-text-rules.md)
 * [Target compiler (--target-compiler)](../../docs/wiki/target-compiler.md)
 * [type-name-prefix: expected letter from the ancestor chain](../../docs/wiki/Type-Name-Prefix-Origin.md)
 * [Missing unit in uses (unit-missing-from-uses)](../../docs/wiki/unit-missing-from-uses.md)
@@ -1515,6 +1517,7 @@ Described in:
 * [Estimated repair time (lint-all line)](../../docs/wiki/smell-rules-and-repair-time.md)
 * [Lint rules new in 1.65](../../docs/wiki/lint-rules-165.md)
 * [Lint rules new in 1.66](../../docs/wiki/lint-rules-166.md)
+* [Lock misuse rules](../../docs/wiki/lock-misuse-rules.md)
 * [Opaque to analysis (lint rule)](../../docs/wiki/opaque-to-analysis.md)
 * [Parameter type too wide (lint rule)](../../docs/wiki/parameter-type-too-wide.md)
 * [Read but never assigned (lint rule)](../../docs/wiki/read-never-assigned.md)
@@ -2387,7 +2390,7 @@ Described in:
 
 ### rules
 
-Rules carry CWE / CERT / MISRA ids; --labels prints them, rules --standard filters by standard, JSON gains a compliance field, with the OWASP Top 10 2021 category beside the ids (also a SARIF rule tag).
+Rules carry CWE, CERT and MISRA ids and their OWASP Top 10 (2021) class; --labels prints the ids, rules --standard filters, JSON has a compliance field.
 
 ```text
 drag-lint rules [--json] [--category <name>] [--standard cwe|cert|misra] [--rule <id>[,<id>]] [--rules-dir <dir>] [--target-compiler <ver|auto> [--project <.dproj>]] - list every lint rule (catalog; each labelled rule shows its CWE/CERT/MISRA ids, --json adds `compliance`; --standard lists only rules labelled under it; --rule <id>[,<id>] lists only those rules, an unknown id is exit 2)

@@ -7,6 +7,7 @@ Most releases before 2.0 carry an `-alpha` suffix.
 ## v2.1.0 -- unreleased
 
 - Lint: eight bug-shape rules (comparisons and calculations that cannot mean what they say), six of them ON: `pchar-address-compare`, `operand-applied-twice`, `min-max-constant-result`, `char-range-almost-complete`, `equals-without-nil-check`, `equals-unrelated-types`; OFF: `epsilon-compare-without-abs`, `equals-constant-result`.
+- Lint: four lock misuse rules: `lock-release-kind-mismatch`, `lock-empty-region`, `lock-record-copied`, `lock-on-unsuitable-object` (they need an index; three are ON).
 - Lint: `db-transport-not-secured`, `ssh-host-key-not-checked` and `taint-mail-header` (all OFF by default). `taint-path-traversal` also reads archive entry names and upload file names, and stays silent when the routine tests the folder first.
 - A finding baseline written in one checkout holds in every other one (old baselines are still read); SARIF results carry the same value as `partialFingerprints`.
 - The OWASP Top 10 2021 category of a rule is shown in `rules --json`, `lint --json` and as a SARIF rule tag.

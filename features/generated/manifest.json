@@ -3885,7 +3885,13 @@
           "example": "drag-lint lint-all --db <db> --rule pchar-address-compare,equals-unrelated-types"
         }
       ],
-      "audience": "both"
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "e223167149cb7c42b79d517a02d23de717dc182503f6ab30e238568cc78b7f85"
+      }
     },
     {
       "id": "v1511-cli-fixes",
@@ -3963,8 +3969,8 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.37.0-alpha",
-      "summary": "Rules carry CWE / CERT / MISRA ids; --labels prints them, rules --standard filters by standard, JSON gains a compliance field, with the OWASP Top 10 2021 category beside the ids (also a SARIF rule tag)",
-      "intro": "Read this when you must show which lint rules map to CWE, CERT or MISRA, or restrict a run to one standard. Labelled findings print their ids with --labels, and the cwe, cert, misra and cwe-top25 profiles select the labelled rules. The OWASP Top 10 2021 category of each security rule shows as compliance.owasp in rules --json and as an external/owasp tag in SARIF.",
+      "summary": "Rules carry CWE, CERT and MISRA ids and their OWASP Top 10 (2021) class; --labels prints the ids, rules --standard filters, JSON has a compliance field",
+      "intro": "Read this when you must show which lint rules map to CWE, CERT or MISRA, or restrict a run to one standard. Labelled findings print their ids with --labels, and the cwe, cert, misra and cwe-top25 profiles select the labelled rules. The OWASP Top 10 (2021) class of each security rule shows as compliance.owasp in rules --json and as an external/owasp tag in SARIF.",
       "wikiPage": "compliance-labels",
       "surfaces": [
         {
@@ -3980,10 +3986,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-20",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "e8a83e98a20dedd5041cd6bd01b9fea38214b19d168d0b39fd7d81f1f8e5aa4c"
+        "build": "1.70.0-alpha",
+        "surfaceHash": "353d40258bb35f0d08f3caa8245ef1c8490f7b5ca8ac74f22ed15988efcb2c84"
       }
     },
     {
@@ -4260,7 +4266,7 @@
       "group": "linting",
       "owner": "ENGINE",
       "status": "shipped",
-      "since": "1.70.0-alpha",
+      "since": "2.0.0",
       "summary": "credential-in-url-or-header, credential-exposure (logs, exception text, files) and FireDAC macro sinks for taint-sql-injection",
       "intro": "Read this to find passwords, API keys and tokens written in the source or leaked to a log, an error message or a file, and input that reaches FireDAC macro text, which query parameters cannot protect.",
       "wikiPage": "v200-credential-rules",
@@ -5306,7 +5312,7 @@
             }
           ],
           "helpOrder": 22,
-          "help": ["  drag-lint lint-all           [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]", "                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).", "                               --fix [--fix-naming] [--apply]: autofix every unit, as lint --fix (dry run without --apply)", "                               --rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in", "                               for the run (no --enable needed) -- the same contract as lint and lint-project.", "                               --quiet: suppress per-file progress lines written to stderr", "                               on a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1).", "                               --project <.dproj|.dpr>: report ONLY on the units that project compiles", "                               (its compile closure + their .dfm siblings). Use it when one folder holds", "                               several projects, or when the DB spans more than the project you are reviewing.", "                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf (taint-log, the three v167 ids and taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index's data_flows", "                               facts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the", "                               \"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds", "                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order.", "                               --fix [--apply]: AUTOFIX every fixable finding across the whole project.", "                               DRY RUN WITHOUT --apply. This is what the Structure form's right-click", "                               \"Fix all in project\" runs. It can rewrite many files at once -- dry-run first."]
+          "help": ["  drag-lint lint-all           [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]", "                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).", "                               --fix [--fix-naming] [--apply]: autofix every unit, as lint --fix (dry run without --apply)", "                               --rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in", "                               for the run (no --enable needed) -- the same contract as lint and lint-project.", "                               --quiet: suppress per-file progress lines written to stderr", "                               on a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1).", "                               --project <.dproj|.dpr>: report ONLY on the units that project compiles", "                               (its compile closure + their .dfm siblings). Use it when one folder holds", "                               several projects, or when the DB spans more than the project you are reviewing.", "                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf / taint-mail-header (taint-log, the three v167 ids, taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests) and taint-mail-header (2.1, CWE-93) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index's data_flows", "                               facts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the", "                               \"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds", "                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order.", "                               --fix [--apply]: AUTOFIX every fixable finding across the whole project.", "                               DRY RUN WITHOUT --apply. This is what the Structure form's right-click", "                               \"Fix all in project\" runs. It can rewrite many files at once -- dry-run first."]
         }
       ],
       "audience": "both",
@@ -5322,10 +5328,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-29",
+        "date": "2026-12-20",
         "by": "ENGINE",
-        "build": "1.58.0-alpha",
-        "surfaceHash": "831dcce8eb514fac4b5e2d8abea25e81e4fe938f6707d36e6a10d5c6dbd21034"
+        "build": "1.70.0-alpha",
+        "surfaceHash": "7928f3ca42ba1955cf1caa0f01076c31d3c0d6c2c19972134f5823815ac0ba9a"
       }
     },
     {
@@ -6773,6 +6779,32 @@
       }
     },
     {
+      "id": "sql-text-rules",
+      "title": "Lint rules on SQL text: NULL, INSERT, joined words, LIKE wildcard",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.0.0",
+      "summary": "Finds = NULL and NULL in NOT IN, INSERT without a column list, SQL strings joined with no blank and (OFF) LIKE '%x', in Pascal strings, forms and .sql files",
+      "intro": "Read this to see which SQL texts the four rules read, what each one reports, and why an assignment of NULL or a computed table name stays silent.",
+      "wikiPage": "sql-text-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint script.sql --rule sql-null-comparison",
+          "usage": "drag-lint lint <file.sql> [--rule <id>] (runs the SQL text rules on a script; on a .pas file they read its strings and the form beside it)"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
+      }
+    },
+    {
       "id": "ref-type-rules",
       "title": "Lint rules on the static type of a reference",
       "group": "linting",
@@ -7197,6 +7229,36 @@
         "by": "ENGINE",
         "build": "1.52.0-alpha",
         "surfaceHash": "8669b8cdce32045d3abe557243097a7bc4dd21a96f8c0bd8adc538419d4f755e"
+      }
+    },
+    {
+      "id": "lock-misuse-rules",
+      "title": "Lock misuse rules",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.1.0",
+      "summary": "Four rules for locks that cannot work: wrong release kind, nothing protected, a copied lock record, an unsuitable lock object",
+      "intro": "Read this when threads hang or data is corrupted although there is a lock: drag-lint finds a read lock given back as a write lock, a lock with nothing inside, a lock record passed by value or copied, and a lock on a string, a class reference, a shared global or a private local object.",
+      "wikiPage": "lock-misuse-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --db <db> --rule lock-release-kind-mismatch"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --enable lock-empty-region --rule lock-empty-region"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "1.70.0-alpha",
+        "surfaceHash": "d03f24caa2872454c1aa53eb27cf8f9fde832b363b09ab66a01c7d3f49e00b91"
       }
     },
     {
@@ -29297,6 +29359,46 @@
         "wikiAnchor": "locale-sensitive-conversion"
       },
       {
+        "id": "rule.lock-empty-region",
+        "title": "lock-empty-region",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A lock is taken and given back at once, with nothing in between. A destructor and a pair with a comment between the calls are not rep... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule lock-empty-region"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "lock-empty-region"
+      },
+      {
+        "id": "rule.lock-on-unsuitable-object",
+        "title": "lock-on-unsuitable-object",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A lock is taken on a string, a class reference, the global Application or Screen, or on an object that only this call of the routine... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule lock-on-unsuitable-object"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "lock-on-unsuitable-object"
+      },
+      {
         "id": "rule.lock-order-inversion",
         "title": "lock-order-inversion",
         "group": "linting",
@@ -29315,6 +29417,46 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "lock-order-inversion"
+      },
+      {
+        "id": "rule.lock-record-copied",
+        "title": "lock-record-copied",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A lock that is a record (TRTLCriticalSection, TSpinLock, TLightweightMREW, Spring Lock / ReadWriteLock) is assigned to another variab... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule lock-record-copied"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "lock-record-copied"
+      },
+      {
+        "id": "rule.lock-release-kind-mismatch",
+        "title": "lock-release-kind-mismatch",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A read lock is given back with the write release of the same read-write lock, or a write lock with the read release. Needs --db (bug-patterns, error)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule lock-release-kind-mismatch"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "lock-release-kind-mismatch"
       },
       {
         "id": "rule.lookup-source-filtered",
@@ -32995,6 +33137,86 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "sql-injection-format"
+      },
+      {
+        "id": "rule.sql-insert-without-columns",
+        "title": "sql-insert-without-columns",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "SQL INSERT without a column list depends on the column order of the table (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule sql-insert-without-columns"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "sql-insert-without-columns"
+      },
+      {
+        "id": "rule.sql-joined-without-space",
+        "title": "sql-joined-without-space",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Two joined SQL strings have no blank between the words (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule sql-joined-without-space"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "sql-joined-without-space"
+      },
+      {
+        "id": "rule.sql-like-leading-wildcard",
+        "title": "sql-like-leading-wildcard",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "SQL LIKE pattern that begins with a wildcard cannot use an index (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule sql-like-leading-wildcard"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "sql-like-leading-wildcard"
+      },
+      {
+        "id": "rule.sql-null-comparison",
+        "title": "sql-null-comparison",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "SQL text compares with NULL by = or <>, or has NULL in a NOT IN list: never true (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule sql-null-comparison"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "sql-null-comparison"
       },
       {
         "id": "rule.sql-param-mismatch",
