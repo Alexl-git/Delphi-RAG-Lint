@@ -277,6 +277,7 @@ uses
   , DRagLint.V210.NotImplemented
   , DRagLint.V210.LastError
   , DRagLint.V210.HResult
+  , DRagLint.V210.EvalOrder
   ;
 
 type
@@ -455,7 +456,8 @@ begin
     Lane('REGEXLOOP', TV210RegexInLoop.Catalog, TV210RegexInLoop.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('NOTIMPL', TV210NotImplemented.Catalog, TV210NotImplemented.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('LASTERR', TV210LastError.Catalog, TV210LastError.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
-    Lane('HRESULT', TV210HResult.Catalog, TV210HResult.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck)];
+    Lane('HRESULT', TV210HResult.Catalog, TV210HResult.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
+    Lane('EVALORDER', TV210EvalOrder.Catalog, TV210EvalOrder.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck)];
 end;
 
 procedure BuildDecls;

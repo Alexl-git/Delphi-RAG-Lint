@@ -1,0 +1,154 @@
+unit uEvalOrder;
+
+interface
+
+uses
+  System.SysUtils, System.Classes, System.Generics.Collections;
+
+type
+  TBag = class
+  private
+    FNext: Integer;
+    FCache: string;
+    FHits: Integer;
+    FLoaded: Boolean;
+    FTotal: Integer;
+    function GetText: string;
+  public
+    function Next: Integer;
+    function Skip(A: Integer): Integer;
+    function Position: Integer;
+    function Hits: Integer;
+    function Total(A: Integer): Integer;
+    function Name: string;
+    property Text: string read GetText;
+  end;
+
+type
+  TLines = class
+  private
+    FData: TArray<string>;
+    function GetLine(AIndex: Integer): string;
+    procedure SetLine(AIndex: Integer; const AValue: string);
+  public
+    property Lines[AIndex: Integer]: string read GetLine write SetLine; default;
+  end;
+
+function Bump(var AValue: Integer): Integer;
+function Peek(var AValue: Integer): Integer;
+function Sum(A, B: Integer): Integer;
+function Fill(A: Integer; var B: Integer): Integer;
+procedure Run(B, C: TBag; R: TBinaryReader; S: TStack<Integer>);
+
+implementation
+
+function TLines.GetLine(AIndex: Integer): string;
+begin
+  Result := FData[AIndex];
+end;
+
+procedure TLines.SetLine(AIndex: Integer; const AValue: string);
+begin
+  FData[AIndex] := AValue;
+end;
+
+function TBag.GetText: string;
+begin
+  if FCache = '' then FCache := 'x';
+  Result := FCache;
+end;
+
+function TBag.Next: Integer;
+begin
+  Inc(FNext);
+  Result := FNext;
+end;
+
+function TBag.Skip(A: Integer): Integer;
+begin
+  FNext := FNext + A;
+  Result := FNext;
+end;
+
+function TBag.Position: Integer;
+begin
+  Result := FNext;
+end;
+
+function TBag.Hits: Integer;
+begin
+  Result := FHits;
+end;
+
+function TBag.Total(A: Integer): Integer;
+begin
+  if not FLoaded then
+  begin
+    FLoaded := True;
+    FTotal := 10;
+  end;
+  Result := FTotal + A;
+end;
+
+function TBag.Name: string;
+begin
+  Inc(FNext);
+  Result := IntToStr(FNext);
+end;
+
+function Bump(var AValue: Integer): Integer;
+begin
+  Inc(AValue);
+  Result := AValue;
+end;
+
+function Peek(var AValue: Integer): Integer;
+begin
+  Result := AValue;
+end;
+
+function Sum(A, B: Integer): Integer;
+begin
+  Result := A + B;
+end;
+
+function Fill(A: Integer; var B: Integer): Integer;
+begin
+  B := A;
+  Result := A;
+end;
+
+procedure Run(B, C: TBag; R: TBinaryReader; S: TStack<Integer>);
+var
+  I, N: Integer;
+  T: string;
+  A: array[0..9] of Integer;
+  L: TLines;
+begin
+  N := Bump(I) + I; // FIRE operand
+  N := Sum(Bump(I), I); // FIRE argument
+  A[I] := Bump(I); // FIRE index and value
+  N := Sum(AtomicIncrement(I), I); // FIRE built-in
+  T := Format('%d %d', [B.Next, B.Next]); // FIRE array constructor
+  N := B.Skip(2) - B.Position; // FIRE field shared by two methods
+  N := Sum(R.ReadInt32, R.ReadInt32); // FIRE stream cursor
+  N := S.Pop - S.Pop; // FIRE stack
+  T := B.Name + B.Name; // FIRE text joined
+  L[I] := L[I] + 'x'; // QUIET default array property, read then written
+  N := Peek(I) + I; // QUIET only read
+  N := Bump(I) + N; // QUIET another variable
+  N := B.Next + B.Next; // QUIET same sum either way
+  N := B.Next - C.Next; // QUIET two objects
+  T := B.Text + B.Text; // QUIET a memo
+  N := B.Total(1) - B.Total(2); // QUIET fields filled once
+  N := B.Next - B.Hits; // QUIET another field
+  N := Sum(Bump(I), SizeOf(I)); // QUIET no read
+  N := Bump(I); // QUIET one call
+  I := Bump(I); // QUIET the target is written last
+  N := Sum(Bump(I), 1); // QUIET nested call
+  N := Fill(Bump(I), I); // QUIET passed by reference
+  if (Bump(I) > 1) and (I > 2) then Exit; // QUIET short circuit has an order
+  N := if Bump(I) > 1 then I else 0; // QUIET conditional has an order
+end;
+
+end.
