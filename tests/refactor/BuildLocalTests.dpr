@@ -31,7 +31,7 @@ begin
   P:= TPath.Combine(TPath.GetTempPath, 'bl_fixture.pas');
   TFile.WriteAllText(P, ASrc, TEncoding.ANSI);
   TAstParseCache.Clear;
-  Result:= TRenameRefactoring.BuildLocal(P, ALine, ACol, ANew);
+  Result:= TRenameRefactoring.BuildLocal(P, ALine, ACol, ANew, rcCharacter);
   TAstParseCache.Clear;
   if TFile.Exists(P) then TFile.Delete(P);
 end;
