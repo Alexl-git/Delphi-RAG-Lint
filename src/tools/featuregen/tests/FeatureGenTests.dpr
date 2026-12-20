@@ -1389,6 +1389,7 @@ begin
   // README.md and docs\AI-USAGE.md as the PowerShell generator left them: check D quotes lines of them, so their prose is frozen too
   CopyFileTo(GoldenFile(pRepo, 'wiki'), lDst, 'README.md');
   CopyFileTo(GoldenFile(pRepo, 'wiki'), lDst, 'docs\AI-USAGE.md');
+  CopyFileTo(pRepo, lDst, 'features\public-names.json');
   lW := TOutputWriter.Create(lDst, False, False);
   try
     BuildWiki(lDst, lW, GoldenEngine(pRepo));
@@ -2246,6 +2247,12 @@ begin
 end;
 
 { Splits off the Delphi-only classes; returns the rest. }
+const
+  PUBLIC_NAME_MARK = ' -- an internal project, lane id or lane path does not belong in public text';
+
+var
+  GPublicNameFindings: Integer;
+
 function WithoutDelphiOnly(const pItems: TArray<string>; out pMcp, pNested, pNewD, pProse, pDocs: Integer): TArray<string>;
 var
   lS: string;
@@ -2261,6 +2268,8 @@ begin
       Inc(pMcp)
     else if TRegEx.IsMatch(lS, '^C: C[123] ') then
       Inc(pDocs)
+    else if Pos(PUBLIC_NAME_MARK, lS) > 0 then
+      Inc(GPublicNameFindings)  // Delphi-only check; the frozen golden entries predate it
     else if lS.StartsWith('A: ') and (Pos(NESTED_SCHEMA_MARK, lS) > 0) then
       Inc(pNested)
     else if IsNewDOutput(lS) then
@@ -3863,6 +3872,33 @@ begin
     = '# x'#10#10'## What it needs'#10'No IDE surface here is fine.'#10, DropMarkdownSection(NO_IDE, 'Reaching it in the IDE'));
 end;
 
+procedure TestPublicNames;
+const
+  NAMES: array[0..3] of string = ('\bORM3\b', '\bMicronite\b', 'C:\\TEMP\\claude', '\blanes?[\\/]v\d+');
+  ALLOW: array[0..1] of string = ('--impl\s+(?:none\|)?orm3\b', '--hook\s+micronite\b');
+var
+  lN, lA: TArray<string>;
+  lP: TArray<string>;
+  i: Integer;
+begin
+  SetLength(lN, Length(NAMES));
+  for i := 0 to High(NAMES) do
+    lN[i] := NAMES[i];
+  SetLength(lA, Length(ALLOW));
+  for i := 0 to High(ALLOW) do
+    lA[i] := ALLOW[i];
+  lP := PublicNameProblems('zz', 'intro', 'Rehearsed on two ORM3 copies.', lN, lA);
+  Check('Names.PlantedProjectNameFails', (Length(lP) = 1) and (Pos('ORM3', lP[0]) > 0), string.Join('|', lP));
+  lP := PublicNameProblems('zz', 'intro', 'See C:\TEMP\claude\lanes\v171\X\wt for the micronite client.', lN, lA);
+  Check('Names.PlantedLanePathAndCaseFails', Length(lP) = 3, string.Join('|', lP));
+  lP := PublicNameProblems('zz', 'usage', 'repo gen-lookup-layer --impl orm3 --hook micronite [--impl none|orm3]', lN, lA);
+  Check('Names.RealCliTokensPass', Length(lP) = 0, string.Join('|', lP));
+  lP := PublicNameProblems('zz', 'usage', 'writes the Micronite palette; --impl orm3 too', lN, lA);
+  Check('Names.AllowDoesNotShieldTheRestOfTheText', (Length(lP) = 1) and (Pos('Micronite', lP[0]) > 0), string.Join('|', lP));
+  lP := PublicNameProblems('zz', 'intro', 'A plain sentence about lint.', lN, lA);
+  Check('Names.CleanTextPasses', Length(lP) = 0, string.Join('|', lP));
+end;
+
 procedure TestLineAnchors;
 var
   lRepo: string;
@@ -4269,6 +4305,7 @@ begin
     TestEmptyKindsPositiveControl;
     TestExclusionCountPositiveControl;
     TestIdeProse;
+    TestPublicNames;
     TestLineAnchors;
     TestMenuProse;
     TestRuleCounts;
