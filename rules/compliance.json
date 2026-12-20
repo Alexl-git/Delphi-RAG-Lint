@@ -378,6 +378,7 @@
   "nativeint-truncation": {"cwe": ["CWE-197"], "cert": ["INT31-C"]},
   "needless-exit": {"cwe": ["CWE-1041"], "weak": ["CWE-1041"]},
   "negated-condition-with-else": {},
+  "nested-comment-marker": {},
   "nested-try-depth": {},
   "nested-with": {},
   "network-client-without-timeout": {"cwe": ["CWE-1088"]},

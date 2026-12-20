@@ -378,6 +378,7 @@
   "nativeint-truncation": {"type": "reliability"},
   "needless-exit": {"type": "reliability"},
   "negated-condition-with-else": {"type": "maintainability"},
+  "nested-comment-marker": {"type": "maintainability"},
   "nested-try-depth": {"type": "maintainability"},
   "nested-with": {"type": "maintainability"},
   "network-client-without-timeout": {"type": "security", "owasp": ["A05:2021"]},

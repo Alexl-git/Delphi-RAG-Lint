@@ -48,6 +48,7 @@ uses
   , DRagLint.V210.ArgumentName
   , DRagLint.V210.NilCheckOther
   , DRagLint.V210.SelfNil
+  , DRagLint.V210.NestedComment
   ;
 
 type
@@ -90,6 +91,7 @@ begin
   Add(RULE_ARGUMENT_UNKNOWN_PARAM, CheckArgumentName, 'Argument exception names a parameter the routine does not have', False);
   Add(RULE_NIL_CHECK_OTHER, CheckNilCheckOther, 'Nil test after a lookup reads another variable than the one that was assigned', False);
   Add(RULE_SELF_NIL_TEST, CheckSelfNil, 'Self tested for nil in a virtual method, where it never is nil');
+  Add(RULE_NESTED_COMMENT, CheckNestedComment, 'Block comment was not closed before the next one of its kind: the code between is commented out', False);
 end;
 
 class procedure TV210BugShapeRules.Catalog(const ADecls: TList<TV151RuleDecl>);

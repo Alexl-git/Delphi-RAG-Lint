@@ -32,6 +32,9 @@ type
     /// <summary>self-nil-test: virtual, dynamic and overriding methods are reported; static methods, message handlers, final
     /// methods, sealed classes and helpers, which a nil reference can enter, are silent.</summary>
     [Test] procedure SelfNilTest;
+    /// <summary>nested-comment-marker: a comment that swallowed code is reported; code commented out on purpose, repeated
+    /// markers and the other kind of marker are silent.</summary>
+    [Test] procedure NestedCommentMarker;
   end;
 
 implementation
@@ -292,6 +295,37 @@ begin
     'procedure TShut.V; begin if Self = nil then Exit; end;',
     'procedure THelp.H; begin if Self = nil then Exit; end;',
     'end.']);
+end;
+
+// positive-control: nested-comment-marker
+procedure TDLV210RuleTextTest.NestedCommentMarker;
+begin
+  TRuleTextFixture.Check('nested-comment-marker', '// step', [
+    'unit uFx;',
+    'interface',
+    'implementation',
+    'procedure P;',
+    'begin',
+    '  A:= 1;  { first  // step',
+    '  B:= 2;  { second }',
+    '  Save;  (* first  // step',
+    '  Load;',
+    '  (* second *)',
+    '  { A: closed by the wrong marker *)',
+    '  B:= 2;',
+    '  { next }',
+    '  {',
+    '  B:= 2;  { was commented out on purpose }',
+    '  { explains the block below',
+    '  B:= 2;  { and so is this }',
+    '  { License text',
+    '  { goes on here }',
+    '  (* B:= 2;  { old }',
+    '     C:= 3; *)',
+    '  Go;  { text only',
+    '         { more text }',
+    'end;',
+    'end.'], 11);
 end;
 
 initialization
