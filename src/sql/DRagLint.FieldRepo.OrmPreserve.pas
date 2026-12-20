@@ -11,7 +11,8 @@ unit DRagLint.FieldRepo.OrmPreserve;
       dropped from the after text, markers and body;
     - the marker lines of an adopted region (DB-RAD A-<NAME>, adopt-regions) are dropped on both sides; its body stays
       in the comparison, so adopting changes nothing;
-    - a uses clause is compared as a list of unit names: a unit added or removed is reported (update-orm keeps the
+    - a uses clause, added and removed ones too, is compared as a list of unit names (its comments and what follows its
+      semicolon are hand code and stay compared): a unit added or removed is reported (update-orm keeps the
       clauses compiling, rule 9 of the ORM redo requirements), not counted as an outside change.
   A DB-RAD 99 or any other non-generator region is hand code and compared byte for byte. *)
 
@@ -150,13 +151,17 @@ uses
   System.JSON,
   System.RegularExpressions,
   System.Generics.Collections,
-  DRagLint.FieldRepo.OrmGen;
+  DRagLint.FieldRepo.OrmGen,
+  DRagLint.FieldRepo.OrmUses;
 
 const
   PAS_MASK = '*.pas';
   ADOPT_MARKER = '^\s*\{\$(END)?REGION\s+''DB-RAD A-[^'']*''\}\s*$';
   HASH_PART = ' hash=[0-9a-f]{16}''';
   USES_START = '^\s*uses(\s|$)';
+  SECTION_START = '^\s*(interface|implementation)\b';
+  COMMENT_LINE = '^\s*(//.*|\{[^}]*\}|\(\*((?!\*\)).)*\*\))\s*$';
+  COMMENT = '\{[^}]*\}|\(\*.*?\*\)|//[^\r\n]*';
   USES_PLACEHOLDER = '<uses clause>';
   LINE_END_NOTE = ' [line end differs]';
   EXIT_PRESERVED = 0;
@@ -244,14 +249,18 @@ begin
 end;
 
 { the outside lines of a unit (see the unit comment). pBeforeIds: the generator region ids of the before text, or nil
-  for the before text itself (then nothing counts as inserted). pUses receives the units of every uses clause. }
+  for the before text itself (then nothing counts as inserted). pUses receives the units of every uses clause. The
+  comments of a clause are hand code: emitted trimmed, whatever line they stand on. pOneSided: the sections whose clause
+  only one of the two texts has -- the run added or removed it, so from the section keyword to the first other code
+  the clause and the blank lines around it are no outside lines, and a comment line there is emitted trimmed too. }
 function OutsideLines(const pText: string; const pBeforeIds: TArray<string>; pIsAfter: Boolean;
-  out pUses: TArray<string>): TArray<TOutLine>;
+  const pOneSided: TArray<string>; out pUses: TArray<string>): TArray<TOutLine>;
 var
   VLines: TArray<string>;
   VOut: TList<TOutLine>;
-  I, VFirst: Integer;
-  VId, VClause: string;
+  I: Integer;
+  VId: string;
+  VSection: TMatch;
 
   procedure Emit(const pLine: string; pLineNo: Integer);
   var
@@ -260,6 +269,47 @@ var
     VItem.Text := pLine;
     VItem.Line := pLineNo;
     VOut.Add(VItem);
+  end;
+
+  { the uses clause that starts on line I: its units, its comments and what follows its semicolon; I moves behind it }
+  procedure TakeClause;
+  var
+    VRest, VClause, VBehind: string;
+    VEnd: Integer;
+    M: TMatch;
+  begin
+    VRest := string.Join('', Copy(VLines, I, MaxInt));
+    VEnd := Pos(';', CodeOnly(VRest));
+    if VEnd = 0 then
+      VEnd := Length(VRest);
+    VClause := Copy(VRest, 1, VEnd);
+    pUses := pUses + UsesUnits(VClause);
+    for M in TRegEx.Matches(VClause, COMMENT, [roSingleLine]) do
+      Emit(M.Value.Trim, I + 1);
+    Inc(I, VClause.CountChar(#10));
+    VBehind := Copy(VRest, VEnd + 1, MaxInt);
+    VBehind := SplitKeepEnds(VBehind + #10)[0].Trim;
+    if VBehind <> '' then
+      Emit(VBehind, I + 1);
+    Inc(I);
+  end;
+
+  { from the line behind a section keyword to the first line of other code (pOneSided) }
+  procedure TakeSectionHead;
+  begin
+    while I <= High(VLines) do
+      if Bare(VLines[I]).Trim = '' then
+        Inc(I)
+      else if TRegEx.IsMatch(Bare(VLines[I]), USES_START, [roIgnoreCase]) then
+        TakeClause
+      else if TRegEx.IsMatch(Bare(VLines[I]), COMMENT_LINE) and not IsOrmRegionStart(Bare(VLines[I]), VId) and
+        not TRegEx.IsMatch(Bare(VLines[I]), ADOPT_MARKER) then
+      begin
+        Emit(VLines[I].Trim, I + 1);
+        Inc(I);
+      end
+      else
+        Exit;
   end;
 
 begin
@@ -291,16 +341,14 @@ begin
       if TRegEx.IsMatch(Bare(VLines[I]), USES_START, [roIgnoreCase]) then
       begin
         Emit(USES_PLACEHOLDER, I + 1);
-        VFirst := I;
-        while (I < High(VLines)) and not VLines[I].Contains(';') do
-          Inc(I);
-        VClause := string.Join('', Copy(VLines, VFirst, I - VFirst + 1));
-        pUses := pUses + UsesUnits(VClause);
-        Inc(I);
+        TakeClause;
         Continue;
       end;
       Emit(VLines[I], I + 1);
+      VSection := TRegEx.Match(Bare(VLines[I]), SECTION_START, [roIgnoreCase]);
       Inc(I);
+      if VSection.Success and ContainsText(pOneSided, VSection.Groups[1].Value) then
+        TakeSectionHead;
     end;
     Result := VOut.ToArray;
   finally
@@ -342,17 +390,28 @@ begin
   Result := VPrev[VCols - 1];
 end;
 
+{ the sections of a unit that have a uses clause }
+function SectionsWithUses(const pText: string): TArray<string>;
+var
+  M: TMatch;
+begin
+  Result := [];
+  for M in TRegEx.Matches(CodeOnly(pText), '^[ \t]*(interface|implementation)\b\s*uses\b', [roIgnoreCase, roMultiLine]) do
+    Result := Result + [M.Groups[1].Value];
+end;
+
 { one unit before and after a run, compared outside the generator's regions; Name is left '' }
 function ComparePreserve(const pBefore, pAfter: string): TOrmPreserveResult;
 var
   VB, VA: TArray<TOutLine>;
-  VUsesB, VUsesA: TArray<string>;
+  VUsesB, VUsesA, VOneSided: TArray<string>;
   VHead, VTailB, VTailA, VLcs: Integer;
 begin
   Result := Default(TOrmPreserveResult);
   Result.Status := opsCompared;
-  VB := OutsideLines(pBefore, nil, False, VUsesB);
-  VA := OutsideLines(pAfter, GeneratedIds(pBefore), True, VUsesA);
+  VOneSided := Missing(SectionsWithUses(pBefore), SectionsWithUses(pAfter)) + Missing(SectionsWithUses(pAfter), SectionsWithUses(pBefore));
+  VB := OutsideLines(pBefore, nil, False, VOneSided, VUsesB);
+  VA := OutsideLines(pAfter, GeneratedIds(pBefore), True, VOneSided, VUsesA);
   Result.UsesAdded := Missing(VUsesA, VUsesB);
   Result.UsesRemoved := Missing(VUsesB, VUsesA);
   VHead := 0;

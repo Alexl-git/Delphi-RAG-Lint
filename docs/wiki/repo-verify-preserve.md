@@ -56,7 +56,8 @@ file. Per unit it reports `outside_changed=<n>`: the lines that differ after thi
   on a start marker is ignored;
 * a generator region the run inserted whole (its id is not in the before text, e.g. 16 / 17) is dropped;
 * the `DB-RAD A-<NAME>` marker lines of `adopt-regions` are dropped on both sides; their bodies stay compared;
-* a uses clause is compared as a list of unit names: `uses +X,-Y` is listed, not counted (update-orm keeps the
+* a uses clause, one the run added or removed included, is compared as a list of unit names; its comments and what
+  follows its semicolon stay compared (1.71): `uses +X,-Y` is listed, not counted (update-orm keeps the
   clauses compiling);
 * line ends count: CRLF -> LF is a change. `DB-RAD 99` and every other region is hand code, compared byte for byte.
 

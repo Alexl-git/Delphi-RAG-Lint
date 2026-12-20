@@ -2561,17 +2561,18 @@ begin
     Check('U8 unsure still adds what it needs (uses +System.Classes) but removes nothing', Text.Contains('Data.FmtBcd') and
       Text.Contains('System.Classes') and (Length(Gen.UsesChanges) = 2) and (Gen.UsesChanges[0] = 'uses +System.Classes') and
       (Gen.UsesChanges[1] = 'uses ?-Data.FmtBcd (kept: no unit is known for TList)'), Text + string.Join(' | ', Gen.UsesChanges));
-    { REV-159 S2: a clause with directives or comments is reported, never rewritten }
+    { REV-159 S2, 1.71: a clause with directives or comments is edited entry by entry, its non-code stays }
     Thin := 'unit uX;'#13#10'interface'#13#10'uses'#13#10'  {$IFDEF DEBUG} FastMM4, {$ENDIF}'#13#10'  Data.FmtBcd;'#13#10 +
       'type T = class end;'#13#10'implementation'#13#10'end.'#13#10;
     Text := Gen.UpdateRegions(Thin, 'ORDERS', False, RegionCount);
     Check('U9 a clause with {$IFDEF} is left byte-identical, the removal only suggested (uses ?-Data.FmtBcd)',
-      (Text = Thin) and (Length(Gen.UsesChanges) = 1) and (Gen.UsesChanges[0] = 'uses ?-Data.FmtBcd'), Text);
+      (Text = Thin) and (Length(Gen.UsesChanges) = 1) and Gen.UsesChanges[0].StartsWith('uses ?-Data.FmtBcd (kept: part of a conditional block'), Text);
     Thin := 'unit uX;'#13#10'interface'#13#10'uses'#13#10'  Data.FmtBcd, // TableTools'#13#10'  MyHand;'#13#10 +
       'type T = class end;'#13#10'implementation'#13#10'end.'#13#10;
     Text := Gen.UpdateRegions(Thin, 'ORDERS', False, RegionCount);
-    Check('U10 a clause with a comment is left byte-identical too', (Text = Thin) and (Length(Gen.UsesChanges) = 1) and
-      (Gen.UsesChanges[0] = 'uses ?-Data.FmtBcd'), Text);
+    Check('U10 a clause with a comment loses the unit and keeps the comment (1.71)',
+      (Text = Thin.Replace('  Data.FmtBcd, // TableTools', '  // TableTools')) and (Length(Gen.UsesChanges) = 1) and
+      (Gen.UsesChanges[0] = 'uses -Data.FmtBcd'), Text);
     Gen.UnitResolver := nil;
   finally
     Lines.Free;
