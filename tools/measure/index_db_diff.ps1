@@ -16,7 +16,7 @@
   FTS5 shadow tables are skipped -- their segment layout depends on flush order, not content -- and
   each FTS5 index is compared through its fts5vocab 'instance' view instead: (term, column, offset)
   per literal. Wall-clock values (*_at columns, schema_meta *_unix keys, project_copies.copied_at_unix),
-  sqlite_stat1 and the closure_cache table with its schema_meta key are excluded.
+  sqlite_stat1 and the closure_cache table with its schema_meta key and the symbol_names_upto id high-water mark (an incremental run keeps the ids of deleted symbols, a fresh walk does not) are excluded.
 
   Files whose sha256 differs between the two databases are reported as SOURCE CHANGED and their own
   groups are excluded; rows in OTHER files that differ because they point into a changed file are
@@ -216,7 +216,7 @@ $Tables = [ordered]@{
     'compiler_findings c LEFT JOIN files f ON f.id = c.file_id' 'lower(coalesce(f.path, c.raw_path))'
   # prop_types_filled is '<version>;<unix time of the fill>': the version is compared, the time is not.
   'schema_meta' = T ("'*', key, CASE WHEN key = 'prop_types_filled' AND instr(value, ';') > 0 THEN substr(value, 1, instr(value, ';')) ELSE value END") `
-    "schema_meta WHERE key NOT LIKE '%_unix' AND key <> 'closure_cache_fp'" $null
+    "schema_meta WHERE key NOT LIKE '%_unix' AND key <> 'closure_cache_fp' AND key <> 'symbol_names_upto'" $null
   # 1.52.1 INCR18: the tables the resolve pass and the later extractors added since this tool was
   # written. Without them the tool stopped at the first one ('attributes') with exit 1 -- the same
   # code as "differences found".
