@@ -237,6 +237,18 @@ begin
   if Length(Result) < KEY_MIN then Result:= '';
 end;
 
+{ The query for a dotted name: qualified_name is it or ends in '.' + it. A qualified name always ends in the symbol's
+  own name, so that name is a dotted tail of AName (looked up here, on the name index) or longer than AName
+  (AddDottedSymbols in LoadGraphTextNodes). The LIKE alone scanned every symbol once per name. }
+function DottedNameSql(const AName: string): string;
+begin
+  var Tails: string:= ':n';
+  for var i: Integer:= 1 to AName.CountChar('.') do Tails:= Tails + ', :t' + IntToStr(i);
+  Result:= 'SELECT DISTINCT f.path AS path FROM symbols s JOIN files f ON f.id = s.file_id ' +
+    'WHERE s.kind IN (' + LINK_KINDS + ') AND s.name COLLATE NOCASE IN (' + Tails + ') ' +
+    'AND (s.qualified_name = :n COLLATE NOCASE OR s.qualified_name LIKE :tail) LIMIT 2';
+end;
+
 procedure LoadGraphTextNodes(AConn: TFDConnection; const ARootSubstr: string; out ANodes: TArray<TGraphTextNode>;
   out AEdges: TArray<TGraphTextEdge>);
 var
@@ -270,28 +282,19 @@ var
       QName.Sql.Text:= 'SELECT DISTINCT LOWER(s.name) AS lname, f.path AS path FROM symbols s JOIN files f ON f.id = s.file_id ' +
         'WHERE s.kind IN (' + LINK_KINDS + ') AND instr(s.name, ''.'') > 0';
       QName.Open;
-      while not QName.Eof do
-      begin
-        Dotted.Add(TPair<string, string>.Create(QName.Fields[0].AsString, QName.Fields[1].AsString));
-        QName.Next;
+      try
+        while not QName.Eof do
+        begin
+          Dotted.Add(TPair<string, string>.Create(QName.Fields[0].AsString, QName.Fields[1].AsString));
+          QName.Next;
+        end;
+      finally
+        QName.Close;
       end;
-      QName.Close;
     end;
     var Tail: string:= '.' + LowerCase(AName);
     for var Symbol: TPair<string, string> in Dotted do
       if EndsStr(Tail, Symbol.Key) and not APaths.Contains(Symbol.Value) then APaths.Add(Symbol.Value);
-  end;
-
-  { The query for a dotted name: qualified_name is it or ends in '.' + it. A qualified name always ends in the symbol's
-    own name, so that name is a dotted tail of AName (looked up here, on the name index) or longer than AName
-    (AddDottedSymbols). The LIKE alone scanned every symbol once per name. }
-  function DottedNameSql(const AName: string): string;
-  begin
-    var Tails: string:= ':n';
-    for var i: Integer:= 1 to AName.CountChar('.') do Tails:= Tails + ', :t' + IntToStr(i);
-    Result:= 'SELECT DISTINCT f.path AS path FROM symbols s JOIN files f ON f.id = s.file_id ' +
-      'WHERE s.kind IN (' + LINK_KINDS + ') AND s.name COLLATE NOCASE IN (' + Tails + ') ' +
-      'AND (s.qualified_name = :n COLLATE NOCASE OR s.qualified_name LIKE :tail) LIMIT 2';
   end;
 
   function Resolve(const AName: string): string;
