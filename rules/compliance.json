@@ -487,6 +487,7 @@
   "review-marker-remeasured": {},
   "review-marker-stale": {},
   "review-marker-unused": {},
+  "root-certificate-added": {"cwe": ["CWE-295"]},
   "routine-nesting-depth": {},
   "rsa-key-too-short": {"cwe": ["CWE-326"]},
   "rsa-weak-padding": {"cwe": ["CWE-780"]},

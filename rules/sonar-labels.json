@@ -487,6 +487,7 @@
   "review-marker-remeasured": {"type": "maintainability"},
   "review-marker-stale": {"type": "maintainability"},
   "review-marker-unused": {"type": "maintainability"},
+  "root-certificate-added": {"type": "security", "owasp": ["A07:2021"]},
   "routine-nesting-depth": {"type": "maintainability"},
   "rsa-key-too-short": {"type": "security", "owasp": ["A02:2021"]},
   "rsa-weak-padding": {"type": "security", "owasp": ["A02:2021"]},
