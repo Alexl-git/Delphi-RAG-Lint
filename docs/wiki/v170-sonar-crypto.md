@@ -57,7 +57,8 @@ Nonce ..); the key as the IV: `Cipher.Init(Key, Bits, @Key)`, `Cipher.SetIV(Key)
 `THorse.All('/path', ..)` / `App.All('/path', ..)` (the first argument must be a route string).
 Since 1.70 the rule also reads the unit's form file: an action item of a WebBroker module's
 `Actions` collection (it has a `PathInfo` or `OnAction`) with no `MethodType` line accepts every HTTP
-method (mtAny is the default and is not streamed); it is reported at its `item` line in the .dfm. A
+method (mtAny is the default and is not streamed), and so does an item with `MethodType = mtAny`; the message
+says which of the two it is. It is reported at its `item` line in the .dfm. A
 disabled item (`Enabled = False`), an item with `MethodType = mtGet` / `mtPost` and any collection that is
 not a route list stay silent. A form file saved in binary form is not read. This part is a form-file
 checker (no `.scm`), so `--rules-dir` does not change it.
