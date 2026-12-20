@@ -291,7 +291,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Run Lint All (Full Report)](Run-Lint-All-Full-Report) | drag-lint > Code Quality > Run Lint All (Full Report)...; `lint-all` |  |
 | [Schema-aware lint (lint rules)](schema-lint) | `lint-all` |  |
 | [SetLength uninitialised read and thread global write rules](v169-rch2-rules) | `lint`; `lint` |  |
-| [Simplification and platform-call rules: shorter code with the same result, and risky Windows calls](simplification-rules) | `lint`; `lint-all` |  |
+| [Simplification and platform-call rules](simplification-rules) | `lint`; `lint-all` |  |
 | [Six small rewrites with a safe --fix](v167-rc-f1) | `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint` |  |
 | [Smell rules: replace temp with query, primitive obsession, derived variable](smell-rules-g60-and-halstead) | `lint`; `lint-all`; `lint-all` |  |
 | [Speculative generality (lint rule)](smell-rules-and-repair-time) | `lint-all` |  |

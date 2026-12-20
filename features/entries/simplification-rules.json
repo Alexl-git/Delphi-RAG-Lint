@@ -1,6 +1,6 @@
 {
   "id": "simplification-rules",
-  "title": "Simplification and platform-call rules: shorter code with the same result, and risky Windows calls",
+  "title": "Simplification and platform-call rules",
   "group": "linting",
   "owner": "ENGINE",
   "status": "shipped",
@@ -20,5 +20,11 @@
       "example": "drag-lint lint-all --db <db> --enable comparison-plus-one,exception-create-format"
     }
   ],
-  "audience": "both"
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-20",
+    "by": "ENGINE",
+    "build": "1.70.0-alpha",
+    "surfaceHash": "d03f24caa2872454c1aa53eb27cf8f9fde832b363b09ab66a01c7d3f49e00b91"
+  }
 }
