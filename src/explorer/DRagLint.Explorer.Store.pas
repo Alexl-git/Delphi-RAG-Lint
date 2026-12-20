@@ -98,7 +98,6 @@ type
     procedure ReadLinks(var pModel: TExplorerModel);
     procedure ReadDocs(var pModel: TExplorerModel);
     procedure ReadHeaders(var pModel: TExplorerModel);
-    procedure SummariesFromClasses(var pModel: TExplorerModel);
     procedure ReadReadme(var pModel: TExplorerModel);
     procedure ReadForms(var pModel: TExplorerModel);
     procedure ReadTables(var pModel: TExplorerModel);
@@ -143,7 +142,7 @@ const
   { ... inside brackets, where a code can also be the name of a table }
   WORK_NOTE = '(?i:\b(?:wave|lanes?|phase|task|slice|milestone|spec|plan|owner|ruling|gap|docs\\)\b)|\d{4}-\d\d-\d\d|\b\d+\.\d+|' +
     '^[A-Z]{1,2}-?\d+[a-z]?(?:\W+[A-Z]{1,2}-?\d+[a-z]?)*$';
-  LEAD = '^([^:]{1,90}?)(?:\s--?\s|:\s+)(?=\S)';
+  LEAD = '^((?:(?!\.\s)[^:]){1,90}?)(?:\s--?\s|:\s+)(?=\S)';
   BRACKETS = '\s*\(((?:[^()]|\([^()]*\))*)\)';
   MOST_LEADS = 3;
   WORK_LOG = '(?i)\b(?:wave|lane|autofix wave|owner|checked (?:in|out))\b|\b(?:PLAN|SPEC|INBOX|BACKLOG)-|docs\\|\.md\b|\d{4}-\d\d-\d\d|' +
@@ -609,7 +608,7 @@ begin
     Result:= Only;
 end;
 
-procedure TModelReader.SummariesFromClasses(var pModel: TExplorerModel);
+procedure SummariesFromClasses(var pModel: TExplorerModel);
 const
   INNER_CLASS = '^(?:one|the state of one) (?:run|walk)\b'; { a helper with the name of its unit: 'One run of the question.' }
 begin
@@ -744,8 +743,9 @@ begin
             Units:= TDictionary<Integer, Integer>.Create;
             Users.Add(Names[I], Units);
           end;
-          var Count:= 0;
-          Units.TryGetValue(U, Count);
+          var Count: Integer;
+          if not Units.TryGetValue(U, Count) then
+            Count:= 0;
           Units.AddOrSetValue(U, Count + 1);
         end;
       end);

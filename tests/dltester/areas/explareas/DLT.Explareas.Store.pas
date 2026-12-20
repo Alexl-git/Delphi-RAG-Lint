@@ -134,8 +134,9 @@ end;
 
 procedure TDLExplorerStoreTest.WorkItemsAreCutOff;
 const
-  CASES: array[0..10, 0..1] of string = (
+  CASES: array[0..11, 0..1] of string = (
     ('drag-lint 1.56 -- lane AB-2 (gap G-51): the risk question of the shop (owner, 2026-11-02).', 'The risk question of the shop.'),
+    ('drag-lint 1.56 -- lane SB-1: the 1.6 document of the shop. No clock -- no file.', 'The 1.6 document of the shop.'),
     ('2026-05-17 -- Headless test of the shop.', 'Headless test of the shop.'),
     ('Wave v151 lane FRAME', ''),
     ('MAIN-THREAD STACK RESERVE OF THE SHOP', ''),
