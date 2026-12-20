@@ -67,6 +67,10 @@ type
     [Test] procedure X17_AmbiguousCall;
     /// <summary>Resolved callers of one qualified name in two files are listed by path.</summary>
     [Test] procedure X18_ResolvedCallers;
+    /// <summary>duplicate-interface-guid reports the later path and names the first.</summary>
+    [Test] procedure X19_DuplicateGuid;
+    /// <summary>dunitx-attribute-hygiene reports the empty fixtures of a file in source order.</summary>
+    [Test] procedure X20_FixtureOrder;
   end;
 
 implementation
@@ -245,6 +249,16 @@ end;
 procedure TDLV171StoreOrderTest.X18_ResolvedCallers;
 begin
   SameAnswer('a\uSame.pas', 'b\uSame.pas', ['query', 'find-callers', '--resolved', '--name', 'uTwin.Twin']);
+end;
+
+procedure TDLV171StoreOrderTest.X19_DuplicateGuid;
+begin
+  SameAnswer('b\\uGuid2.pas', 'IGuidOne in uGuid.pas', ['lint-all', '--library-db', 'none', '--quiet', '--json', '--rule', 'duplicate-interface-guid']);
+end;
+
+procedure TDLV171StoreOrderTest.X20_FixtureOrder;
+begin
+  SameAnswer('TEmptyOne', 'TEmptyFive', ['lint-all', '--library-db', 'none', '--quiet', '--json', '--rule', 'dunitx-attribute-hygiene']);
 end;
 
 initialization
