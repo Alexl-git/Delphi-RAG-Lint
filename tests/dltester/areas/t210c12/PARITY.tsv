@@ -60,3 +60,22 @@ autotest__run_v161_FIBINV	R4 --output writes the file	TDLT2o1FibinvTest.O1Fibinv
 autotest__run_v161_FIBINV	R5 index unchanged (size + mtime)	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
 autotest__run_v161_FIBINV	R6 no --db / --project -> exit 2	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
 autotest__run_v161_FIBINV	R7 missing --db file -> exit 1	TDLT2o1FibinvTest.O1FibinvCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	dl-data-firebird.exe builds	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	PipeModFirebirdTests.exe builds	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	both exes exist	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	no section was skipped although Firebird 4 and the module are here	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	a SUMMARY line exists (the runner did not crash)	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	exit 0 and fail=0 in the SUMMARY line	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	control line: PASS F8a	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	control line: PASS F8b	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	control line: PASS F8c	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	control line: PASS F9	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	control line: PASS F10b	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	control line: PASS F13	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	control line: PASS T1	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	control line: PASS T2	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	control line: PASS T3	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	control line: PASS T5	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	control line: PASS T4 POSITIVE CONTROL	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	at least 25 PASS lines	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_fb	no dl-data-firebird process outlived the tests	TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck	exe	check-for-check

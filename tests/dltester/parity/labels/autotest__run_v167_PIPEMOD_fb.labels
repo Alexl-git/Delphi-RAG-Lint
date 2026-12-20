@@ -1,0 +1,20 @@
+# autotest__run_v167_PIPEMOD_fb	static+labels written by hand from the runner's own checks (the runner prints no per-check lines); the twin's case ids are the labels
+dl-data-firebird.exe builds	static+runtime	1	
+PipeModFirebirdTests.exe builds	static+runtime	1	
+both exes exist	static+runtime	1	
+no section was skipped although Firebird 4 and the module are here	static+runtime	1	
+a SUMMARY line exists (the runner did not crash)	static+runtime	1	
+exit 0 and fail=0 in the SUMMARY line	static+runtime	1	
+control line: PASS F8a	static+runtime	1	
+control line: PASS F8b	static+runtime	1	
+control line: PASS F8c	static+runtime	1	
+control line: PASS F9	static+runtime	1	
+control line: PASS F10b	static+runtime	1	
+control line: PASS F13	static+runtime	1	
+control line: PASS T1	static+runtime	1	
+control line: PASS T2	static+runtime	1	
+control line: PASS T3	static+runtime	1	
+control line: PASS T5	static+runtime	1	
+control line: PASS T4 POSITIVE CONTROL	static+runtime	1	
+at least 25 PASS lines	static+runtime	1	
+no dl-data-firebird process outlived the tests	static+runtime	1	
