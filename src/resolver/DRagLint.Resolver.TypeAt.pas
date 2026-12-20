@@ -626,7 +626,6 @@ function FindTypeWithMembers(const AScope: TNameScope; const AName: string;
 const
   MAX_ALIAS_DEPTH = 8;
 var
-  I     : Integer      ;
   Cands    : TArray<TSymbol>;
   Sym      : TSymbol      ;
   Best     : TSymbol      ;
@@ -649,10 +648,10 @@ begin
   var Several: Boolean:= False;
   if AName = '' then Exit;
 
-  for I:= 0 to High(AScope.Stores) do
+  for var Store: ISymbolStore in AScope.Stores do
   begin
-    if AScope.Stores[I] = nil then Continue;
-    Cands:= AScope.Stores[I].FindSymbolsByNameAnyCase(AName); { 1.67 STORE-CASE: a same-spelled parameter never hides the type }
+    if Store = nil then Continue;
+    Cands:= Store.FindSymbolsByNameAnyCase(AName); { 1.67 STORE-CASE: a same-spelled parameter never hides the type }
     for var LItem in Cands do
     begin
       Sym:= LItem;
@@ -707,13 +706,17 @@ begin
         end;
       end;
 
-      if Best.Id <= 0 then begin Best:= Sym; BestStore:= AScope.Stores[I]; end;
-      if Length(AScope.Stores[I].FindAllChildSymbols(Sym.Id)) > 0 then
+      if Best.Id <= 0 then
+      begin
+        Best     := Sym;
+        BestStore:= Store;
+      end;
+      if Length(Store.FindAllChildSymbols(Sym.Id)) > 0 then
       begin
         { Declared in a unit this file actually uses -> decided, stop looking. }
         if DeclaredInAUsedUnit(Sym.QualifiedName, Units) then
         begin
-          AStore:= AScope.Stores[I];
+          AStore:= Store;
           Exit(Sym);
         end;
         { Otherwise remember the first with members and keep scanning, in case a
@@ -723,7 +726,7 @@ begin
         if WithMembers.Id <= 0 then
         begin
           WithMembers     := Sym;
-          WithMembersStore:= AScope.Stores[I];
+          WithMembersStore:= Store;
         end;
       end;
     end;
