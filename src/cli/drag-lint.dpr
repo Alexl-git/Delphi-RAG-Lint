@@ -520,6 +520,7 @@ uses
   DRagLint.MenuTree.Dfm in '..\forms\DRagLint.MenuTree.Dfm.pas',
   DRagLint.MenuDrift in '..\forms\DRagLint.MenuDrift.pas',
   DRagLint.MCP.Server in '..\mcp\DRagLint.MCP.Server.pas',
+  DRagLint.MCP.CliTools in '..\mcp\DRagLint.MCP.CliTools.pas',
   DRagLint.MCP.ClientConfig in '..\mcp\DRagLint.MCP.ClientConfig.pas',
   DRagLint.LSP.Server in '..\lsp\DRagLint.LSP.Server.pas',
   DRagLint.LSP.Deferred in '..\lsp\DRagLint.LSP.Deferred.pas',

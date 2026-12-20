@@ -48,7 +48,7 @@ const
   CIdNone = 5;
   CIdBoth = 6;
   CIdUnknown = 7;
-  CExpectedTools = 21;  // 1.52: check_init is the 20th tool; 1.69: shortest_path is the 21st
+  CExpectedTools = 28;  // 1.52: check_init is the 20th tool; 1.69: shortest_path is the 21st; 2.1: the 7 of DRagLint.MCP.CliTools
 
 /// <summary>The `count` member of a facts answer (0 when the text is not a JSON object).</summary>
 function FactsCount(const pText: string): Integer;
@@ -111,7 +111,7 @@ begin
       FRec.Add('M1 tools/list carries get_exception_facts', Found <> nil);
       FRec.Add('M1 schema names target and name', (Found <> nil) and (Found.FindValue('inputSchema.properties.target') <> nil) and
         (Found.FindValue('inputSchema.properties.name') <> nil));
-      FRec.Add('M1 tool count is 21', Length(Tools) = CExpectedTools, 'count=' + IntToStr(Length(Tools)));
+      FRec.Add('M1 tool count is 28', Length(Tools) = CExpectedTools, 'count=' + IntToStr(Length(Tools)));
       var TxtT: string:= TT4s7.ToolText(R, CIdTarget).Trim;
       var TxtN: string:= TT4s7.ToolText(R, CIdName).Trim;
       FRec.Add('M2 {target} == exception-facts --target --json', (TxtT <> '') and (TxtT = CliT), 'mcp=' + TxtT);
@@ -149,7 +149,7 @@ initialization
     'control: the CLI answers (non-empty, count > 0)',
     'M1 tools/list carries get_exception_facts',
     'M1 schema names target and name',
-    'M1 tool count is 21',
+    'M1 tool count is 28',
     'M2 {target} == exception-facts --target --json',
     'M3 {name} == exception-facts --name --json',
     'M4 control: the target compare fails against the name text',

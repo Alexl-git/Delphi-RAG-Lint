@@ -1500,7 +1500,7 @@ Register it with Claude Code / VS Code / Cursor instead of editing their config 
 `drag-lint mcp-config --all [--db <index>] [--dry-run]` (merged, backed up, idempotent; see the
 Servers table in section 2), or `drag-lint init --project <X.dproj>` to register + index + wire in one go.
 It speaks **JSON-RPC 2.0 over stdio**. The MCP surface is a **curated subset**
-of the CLI -- exactly **21 tools**:
+of the CLI -- exactly **28 tools**:
 
 > **Like the CLI's read verbs**, the server opens every index READ-ONLY (the
 > `--db` of `serve` and a per-call `"db"` argument alike) and never migrates it:
@@ -1545,12 +1545,25 @@ of the CLI -- exactly **21 tools**:
 | `run_ast_checks` | syntax check without the compiler |
 | `run_compile_check` | real compiler diagnostics |
 | `check_init` | init-before-use verdict for a unit variable or field: SET / NEVER-SET / MAY-BE-UNSET (scaffold until the happens-before solver lands) |
+| `find_unit` | which unit to add to `uses` for a symbol, with the edit (never applied); same JSON as `find-unit --json` |
+| `search_text` | message / caption / SQL text search; same options and JSON as `query --text --json` |
+| `outline` | what one file contains; same JSON as `outline --json` |
+| `get_unit_usage` | who uses a unit, or what one file (`in`) uses of it; same JSON as `query unit-usage --json` |
+| `find_callees` | what a routine calls; same JSON as `find-callees --json` |
+| `index_status` | is the index up to date, and the command that repairs it; same JSON as `info --json` |
+| `reindex` | incremental reindex of one project; writes the index, never a source file |
+
+> **Bounded and checked.** The seven tools above run the verb itself, so the answer is the verb's own
+> document. An array holds at most `limit` rows (default 100, at most 500) and about 100,000 characters; a
+> note in the second text item counts the rows left out. A missing, unknown or wrongly typed argument is
+> refused with `-32602`. Use these tools or the command line; do not open the `.sqlite` file. Which verb has
+> which tool: `docs\wiki\MCP-CLI-Tools.md`.
 
 > **MCP is a subset -- shell out to the CLI for the rest.** The newer
 > analysis/report and docs verbs are **CLI-only**, *not* exposed as MCP tools:
-> `reverse-calltree`, `deps-report`, `schema`, `callgraph`, `find-callees`,
-> `call-path`, `cycles`, `uses-report`, `create-enum-helper`,
-> `document` / `document-all`, and everything in 2a/2b beyond the 15 above. An
+> `reverse-calltree`, `deps-report`, `schema`, `callgraph`, `cycles`,
+> `uses-report`, `uses-audit`, `sql`, `create-enum-helper`,
+> `document` / `document-all`, and everything in 2a/2b without a tool above. An
 > MCP client that needs one of these should run `drag-lint <verb> ... --db <DB>`
 > directly and read stdout.
 
