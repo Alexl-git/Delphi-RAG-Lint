@@ -181,7 +181,7 @@ autotest__run_v156_HB6	X2 an event in place of the variable -> exit 2	TDLT4fs19H
 autotest__run_v156_HB6	X3 lock-held-when without --b -> exit 2	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
 autotest__run_v156_HB6	X4 finalization of an instance field -> exit 2	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
 autotest__run_v156_HB6	X5 a plain --a / --b question stays the happens-before question (no "question" key)	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	check-for-check
-autotest__run_v156_HB6	BASE the HB5 engine does not know the preset	TDLT4fs19Hb6Test.T2S19Hb6BaseArmCheck	exe	same arm, SKIP-ARM without DLTESTER_HB6_BASE_EXE as the runner without -BaseExe
+autotest__run_v156_HB6	BASE the HB5 engine does not know the preset	TDLT4fs19Hb6Test.T1S19Hb6Check	exe	same arm, SKIP-ARM without DLTESTER_HB6_BASE_EXE as the runner without -BaseExe
 autotest__run_v159_HOLD_owners	A1 two owned holds are written	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
 autotest__run_v159_HOLD_owners	A1 build-1's resume leaves reparse-1's hold	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check
 autotest__run_v159_HOLD_owners	A1 the last owner resumes: not held, no bare file left	TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	exe	check-for-check

@@ -827,7 +827,6 @@ autotest__run_file_lookup_8dot3	e8ec05f98	PASS	PASS	exe
 autotest__run_lintall_scan_slot_labels	04f08cade	PASS	PASS	exe
 autotest__run_parsecache_profile_resolver_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_v152_BK-COLS2	e8ec05f98	PASS	PASS	exe
-autotest__run_v152_BK-CLISMALL	e8ec05f98	PASS	PASS	exe
 autotest__run_marker_unused_unjudgeable_rules	e8ec05f98	PASS	PASS	exe
 autotest__run_stage_stall_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_v1511_NAMING_accessors	e8ec05f98	PASS	PASS	exe
@@ -873,7 +872,6 @@ autotest__run_v151_GR11_grammar_shapes	e8ec05f98	PASS	PASS	exe
 autotest__run_missing_uses_memo	e8ec05f98	PASS	PASS	exe
 autotest__run_mcp_readonly_db_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_v168_HBLOGIN	e8ec05f98	PASS	PASS	exe
-autotest__run_v152_DOCPOL	e8ec05f98	PASS	PASS	exe
 autotest__run_v161_nits	e8ec05f98	PASS	PASS	exe
 autotest__run_bare_except_anchor	e8ec05f98	PASS	PASS	exe
 autotest__run_bare_ident_uses_scope_guard	e8ec05f98	PASS	PASS	exe
@@ -939,7 +937,6 @@ autotest__run_mcp_context_cap	e8ec05f98	PASS	PASS	exe
 autotest__run_mcp_exception_facts_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_facts_ref_types	0157158e8	PASS	PASS	exe
 autotest__run_dataflow_facts	0157158e8	PASS	PASS	exe
-autotest__run_convert_glyph_strip	0157158e8	PASS	PASS	exe
 autotest__run_v156_HB4	e8ec05f98	PASS	PASS	exe
 autotest__run_v156_CHA1	e8ec05f98	PASS	PASS	exe
 autotest__run_pp_declared_no_library	e8ec05f98	PASS	PASS	exe
@@ -1186,7 +1183,6 @@ autotest__run_find_callers_no_duplicate_sites	e8ec05f98	PASS	PASS	exe
 autotest__run_function_result_own_name_method	e8ec05f98	PASS	PASS	exe
 autotest__run_function_result_while_true_exit	e8ec05f98	PASS	PASS	exe
 autotest__run_find_callers_json_one_document	e8ec05f98	PASS	PASS	exe
-autotest__run_flow_out_arg_gate_profile	e8ec05f98	PASS	PASS	exe
 autotest__run_fresh_findings	e8ec05f98	PASS	PASS	exe
 autotest__run_generate_test_stub_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_fieldrepo_constgen	e8ec05f98	PASS	PASS	exe
@@ -1200,8 +1196,6 @@ autotest__run_readonly_concurrency_guard	e8ec05f98	PASS	PASS	exe
 autotest__run_type_ref_gap_e	e8ec05f98	PASS	PASS	exe
 autotest__run_typeat_index_first	e8ec05f98	PASS	PASS	exe
 autotest__run_unwith_disk_proof	e8ec05f98	PASS	PASS	exe
-autotest__run_unused_unit_inline_methods	e8ec05f98	PASS	PASS	exe
-autotest__run_unused_public_shared_siblings	e8ec05f98	PASS	PASS	exe
 autotest__run_uses_audit_include_anchor	e8ec05f98	PASS	PASS	exe
 autotest__run_uses_audit_include_suffix	e8ec05f98	PASS	PASS	exe
 autotest__run_index_wal_checkpointed	e8ec05f98	PASS	PASS	exe
