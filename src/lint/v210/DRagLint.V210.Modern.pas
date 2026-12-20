@@ -48,6 +48,7 @@ uses
   , DRagLint.V210.PlusOneCompare
   , DRagLint.V210.ManualMinMax
   , DRagLint.V210.LoopCounter
+  , DRagLint.V210.RtlLoop
   ;
 
 type
@@ -96,6 +97,7 @@ begin
     AddSimpler(RULE_COMPARISON_PLUS_ONE, CheckPlusOneCompare, 'X >= Y + 1 on whole numbers is X > Y');
     AddSimpler(RULE_MANUAL_MIN_MAX, CheckManualMinMax, 'An if that picks the smaller or larger number, or clamps one: Min, Max, EnsureRange');
     AddSimpler(RULE_HAND_KEPT_COUNTER, CheckLoopCounter, 'A counter raised by one on every pass of a for loop repeats the loop variable', False);
+    AddSimpler(RULE_HAND_WRITTEN_RTL_LOOP, CheckRtlLoop, 'A loop that copies, clears, searches or repeats one element at a time where the RTL has one call');
   end;
   Result:= GRules;
 end;
