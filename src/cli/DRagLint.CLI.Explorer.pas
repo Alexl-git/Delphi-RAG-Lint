@@ -128,7 +128,9 @@ begin
     end;
     Inc(I);
   end;
-  Result:= True;
+  if (pArgs.WikiDir <> '') and ((pArgs.OutFile <> '') or pArgs.Json or pArgs.NoSourceLinks) then
+    pError:= '--wiki goes without --output, --json and --no-source-links: its unit and class pages hold source links';
+  Result:= pError = '';
 end;
 
 { --db, else the project index of --project (the manifest section that owns it, else the _D-RAG default) }
@@ -201,8 +203,6 @@ end;
 
 function Execute(var pArgs: TExplorerArgs): Integer;
 begin
-  if (pArgs.WikiDir <> '') and ((pArgs.OutFile <> '') or pArgs.Json or pArgs.NoSourceLinks) then
-    Exit(Usage('--wiki goes without --output, --json and --no-source-links: its unit and class pages hold source links'));
   if (pArgs.DbPath = '') and (pArgs.Project = '') then
     Exit(Usage('give --db <project.sqlite> or --project <x.dproj>'));
   Result:= ResolveDb(pArgs);
