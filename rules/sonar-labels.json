@@ -460,6 +460,7 @@
   "repeated-else-if-condition": {"type": "reliability"},
   "repeated-string-literal": {"type": "reliability"},
   "repeated-type-switch": {"type": "maintainability"},
+  "repeated-word": {"type": "maintainability"},
   "replace-temp-with-query": {"type": "maintainability"},
   "replace-without-effect": {"type": "maintainability"},
   "repo-caption-drift": {"type": "maintainability"},

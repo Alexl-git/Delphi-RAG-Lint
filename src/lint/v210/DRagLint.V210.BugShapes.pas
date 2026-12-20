@@ -54,6 +54,7 @@ uses
   , DRagLint.V210.ThreadCom
   , DRagLint.V210.OnlyReraises
   , DRagLint.V210.DocDeprecated
+  , DRagLint.V210.RepeatedWord
   ;
 
 const
@@ -108,6 +109,7 @@ begin
   Add(RULE_THREAD_COM_NO_INIT, CheckThreadCom, 'COM object, ADO component or MSXML document created in a worker thread without CoInitialize', False);
   Add(RULE_EXCEPT_ONLY_RERAISES, CheckOnlyReraises, 'try..except whose handlers only raise the exception again has no effect', True, LEVEL_HINT);
   Add(RULE_DOC_DEPRECATED, CheckDocDeprecated, 'Comment calls a routine or a type deprecated, the declaration has no deprecated directive', True, LEVEL_HINT);
+  Add(RULE_REPEATED_WORD, CheckRepeatedWord, 'A small word written twice in a row in a comment or a text: the the', True, LEVEL_HINT);
 end;
 
 class procedure TV210BugShapeRules.Catalog(const ADecls: TList<TV151RuleDecl>);

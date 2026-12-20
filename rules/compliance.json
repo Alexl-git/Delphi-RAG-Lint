@@ -460,6 +460,7 @@
   "repeated-else-if-condition": {"cwe": ["CWE-561"]},
   "repeated-string-literal": {"cwe": ["CWE-1106"]},
   "repeated-type-switch": {},
+  "repeated-word": {},
   "replace-temp-with-query": {},
   "replace-without-effect": {},
   "repo-caption-drift": {},

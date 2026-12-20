@@ -30,6 +30,9 @@ type
     /// <summary>doc-deprecated-without-directive: a comment that opens with the word or the tag is reported; the directive,
     /// a mention in a sentence, a comment further up and an implementation are silent.</summary>
     [Test] procedure DocDeprecated;
+    /// <summary>repeated-word: a doubled small word in a comment or a literal is reported, on its own line; words that may
+    /// stand twice, hyphens and code are silent.</summary>
+    [Test] procedure RepeatedWord;
   end;
 
 implementation
@@ -349,6 +352,34 @@ begin
     'begin',
     'end;',
     'end.']);
+end;
+
+// positive-control: repeated-word
+procedure TDLV210RuleSmallTest.RepeatedWord;
+begin
+  TRuleTextFixture.Check('repeated-word', HIT, [
+    'unit uFx;',
+    'interface',
+    'implementation',
+    '{ This explains the the value }  // HIT',
+    'procedure P;',
+    'begin',
+    '  ShowMessage(''The file can not be be opened'');  // HIT',
+    '  ShowMessage(''It says that that had had no effect'');',
+    '  ShowMessage(''log in in the morning, or or-else'');',
+    '  // if the theme is on, off of often; this is not NOT FOUND, and and/or in the The Hague',
+    '  for for_:= 1 to 2 do X;',
+    '  for I:= 1 to 2 do',
+    '  begin',
+    '  end;  // for',
+    '  for I:= 1 to 2 do X;  // drag To to taste',
+    '  { end;  // for',
+    '  for I:= 1 to 2 do X; }',
+    '  { A long comment',
+    '    that returns to',
+    '    to the caller }',
+    'end;',
+    'end.'], 19);
 end;
 
 initialization
