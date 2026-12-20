@@ -1,0 +1,31 @@
+unit uMustUse;
+
+interface
+
+implementation
+
+uses
+  System.SysUtils;
+
+procedure Log(const S: string);
+begin
+end;
+
+procedure Clean(const pDir, pFile: string);
+begin
+  for var I: Integer:= 1 to 10 do
+  begin
+    RemoveDir(pDir); // M1
+    Sleep(100);
+  end;
+  try
+    DeleteFile(pFile); // M2
+    Log('Deleted ' + pFile);
+  except
+    on E: Exception do Log('Failed: ' + E.Message);
+  end;
+  if not DeleteFile(pFile) then // M3
+    RaiseLastOSError;
+end;
+
+end.

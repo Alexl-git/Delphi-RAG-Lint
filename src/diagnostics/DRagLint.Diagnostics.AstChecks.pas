@@ -952,6 +952,9 @@ type
       /// <param name="AMaxComplexity">Maximum allowed complexity before flagging (inclusive).</param>
       /// <returns>One finding per routine over the threshold, at its header.</returns>
       /// <remarks>
+      /// A case whose every arm only stores one constant or named value, or leaves with Exit(value), is a lookup
+      /// table: against the threshold it is one decision, not one per arm. The reported number and
+      /// CyclomaticOf still count every arm.
       /// Severity info. Pure AST; no DB. Never raises.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.RoutineMetricFindings (DRagLint.CLI.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCyclomaticComplexity/1 (DRagLint.Diagnostics.AstChecks.pas)</para>
@@ -10347,6 +10350,68 @@ begin
   for I:= 0 to N.ChildCount - 1 do Result:= Result + CyclomaticCountDecisions(N.Child(I));
 end;
 
+{ 1.71: True when AValue is built from constants and names only -- no call, no branch, no
+  anonymous method -- so storing it is data, not logic. }
+function IsPlainTableValue(const AValue: TTSNode): Boolean;
+const
+  LOGIC_KINDS: array[0..6] of string = ('exprCall', 'exprIf', 'kAnd', 'kOr', 'lambda', 'inherited', 'ERROR');
+begin
+  if AValue.IsNull or MatchStr(AValue.NodeType, LOGIC_KINDS) then Exit(False);
+  for var I: Integer:= 0 to AValue.ChildCount - 1 do
+    if not IsPlainTableValue(AValue.Child(I)) then Exit(False);
+  Result:= True;
+end;
+
+{ 1.71: True when the caseCase arm AArm is one row of a lookup table: its body is exactly one
+  statement, `Target:= <plain value>` or `Exit(<plain value>)`. ASrc is the file's bytes. }
+function IsTableArm(const AArm: TTSNode; const ASrc: TBytes): Boolean;
+var
+  Lbl, Stmt: TTSNode;
+begin
+  Lbl := AArm.ChildByField('label');
+  Stmt:= Default(TTSNode);
+  for var I: Integer:= 0 to AArm.NamedChildCount - 1 do
+  begin
+    var C: TTSNode:= AArm.NamedChild(I);
+    if (C.NodeType = 'comment') or ((not Lbl.IsNull) and (C.StartByte = Lbl.StartByte)) then Continue;
+    if not Stmt.IsNull then Exit(False); { a second statement }
+    Stmt:= C;
+  end;
+  if Stmt.IsNull then Exit(False);
+  if (Stmt.NodeType = 'statement') and (Stmt.NamedChildCount = 1) then Stmt:= Stmt.NamedChild(0);
+  if Stmt.NodeType = 'assignment' then
+    Exit(IsPlainTableValue(Stmt.ChildByField('lhs')) and IsPlainTableValue(Stmt.ChildByField('rhs')));
+  if Stmt.NodeType <> 'exprCall' then Exit(False);
+  var Callee: TTSNode:= Stmt.ChildByField('entity');
+  Result:= (not Callee.IsNull)
+    and SameText(TEncoding.UTF8.GetString(ASrc, Integer(Callee.StartByte), Integer(Callee.EndByte - Callee.StartByte)), 'Exit')
+    and IsPlainTableValue(Stmt.ChildByField('args'));
+end;
+
+{ 1.71 (INBOX-orm3-server-153, CommandIDToStr): how many of N's decisions are only rows of a lookup
+  table. A `case` whose EVERY arm IsTableArm maps a selector to a value; it is one decision, not one
+  per row, so it contributes (arms - 1). One arm that does anything else and the whole case counts in
+  full. Nested routines are left out, as in CyclomaticCountDecisions. Used by the LINT RULE's
+  threshold test only: CyclomaticOf (the stored metric, the autodoc fact, the dl:ok hash) is unchanged. }
+function CyclomaticTableRows(const N: TTSNode; const ASrc: TBytes): Integer;
+begin
+  Result:= 0;
+  if N.IsNull or (N.NodeType = 'defProc') then Exit;
+  if N.NodeType = 'case' then
+  begin
+    var Arms: Integer:= 0;
+    var AllRows: Boolean:= True;
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
+      if N.NamedChild(I).NodeType = 'caseCase' then
+      begin
+        Inc(Arms);
+        AllRows:= AllRows and IsTableArm(N.NamedChild(I), ASrc);
+      end;
+    if AllRows and (Arms > 0) then Result:= Arms - 1;
+  end;
+  for var J: Integer:= 0 to N.NamedChildCount - 1 do
+    Result:= Result + CyclomaticTableRows(N.NamedChild(J), ASrc);
+end;
 { stat-gated-destructive -- INBOX-stat-gated-destructive-acts (from DataCopy).
 
   THE DEFECT CLASS. FileExists / TFile.Exists return False for ANY failure to
@@ -10602,7 +10667,7 @@ var
     Result:= TEncoding.UTF8.GetString(Src, S, L);
   end;
 
-  procedure Visit(const N: TTSNode);  // dl:ok duplicate-code@fc90 -- REVIEWED 2026-11-21 SLZ-S04: 224 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  procedure Visit(const N: TTSNode);
   var
     I, CC     : Integer ;
     Hdr, Body : TTSNode ;
@@ -10614,7 +10679,7 @@ var
     begin
       Body:= N.ChildByField('body');
       CC:= CyclomaticOf(Body); // v(ADP2 T3): shared formula (was: 1 + CountDecisions(Body))
-      if CC > AMaxComplexity then
+      if (CC > AMaxComplexity) and (CC - CyclomaticTableRows(Body, Src) > AMaxComplexity) then { 1.71: a constant table is one decision }  // dl:ok duplicate-code@5c92 -- REVIEWED 2026-12-20 the emit block shared with CheckTooManyExitPoints.Visit (same clone as before, shorter since the table test); one finding record per rule, not worth a helper
       begin
         Hdr:= N.ChildByField('header');
         if Hdr.IsNull then Hdr:= N;
