@@ -306,7 +306,7 @@ begin
   Writeln('                               --stdio and --clientProcessId are accepted and IGNORED -- editor clients pass them;');
   Writeln('                               stdio is the only transport, and --parent-pid is the shutdown watch that DOES act.');
   Writeln('                               in lsp mode the engine also listens on a per-user maintenance pipe -- see `drag-lint shutdown`.');
-  Writeln('                               --proxy [--delphi-lsp <path>] [--trace <file>] [--no-project-settings] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>] [--delphi-lsp-bits 32|64]: relay in front of RAD Studio''s DelphiLSP,');
+  Writeln('                               --proxy [--delphi-lsp <path>] [--trace <file>] [--no-project-settings] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>] [--typefacts-on-save] [--typefacts-budget-ms <n>] [--delphi-lsp-bits 32|64]: relay in front of RAD Studio''s DelphiLSP,');
   Writeln('                               so registering drag-lint as the Code Insight server keeps the compiler front end.');
   Writeln('                               --trace appends every relayed LSP message to <file> with a direction tag (C>S / S>C); off by default.');
   Writeln('                               the proxy gives DelphiLSP the settings of the open file''s project (its .delphilsp.json) while the client sends none; --no-project-settings switches that off.');
@@ -316,6 +316,7 @@ begin
   Writeln('                               --merge-definition: drag-lint''s definition when DelphiLSP''s is null or empty; answer references and workspace/symbol in the proxy (DelphiLSP has neither); OFF by default.');
   Writeln('                               --merge-navigation: answer type and call hierarchy, typeDefinition, documentHighlight and foldingRange in the proxy, for each of those providers DelphiLSP does not advertise; OFF by default.');
   Writeln('                               --merge-budget-ms <n>: per-frame budget for a merge handler; over budget forwards DelphiLSP''s bytes untouched (default 300).');
+  Writeln('                               --typefacts-on-save: on every save (didSave) ask the DelphiLSP the proxy already relays for the saved unit''s doubtful sites (hover, one request at a time) and write the answers to the type-facts sidecar of the first --db (or --facts <file>); needs --db; OFF by default. --typefacts-budget-ms <n>: budget of one save (default 2000), then it stops silently and counts the save incomplete; the count is one stderr line at the end of the session.');
   Writeln('                               --delphi-lsp-bits 32|64: which DelphiLSP the proxy spawns (64 = bin64\DelphiLSP.exe, the default; 32 = bin\DelphiLSP.exe); --delphi-lsp <path> wins over it.');
   Writeln('                               --full-rules: run the FULL rule set (built-ins included) out-of-process on every didSave and publish the complete finding set; OFF by default -- costs one `lint` run per save, reported on stderr.');
   Writeln('  drag-lint index <dir> --db <file.sqlite> --resolve-only   (re-derive call edges / ancestry / helpers / purity verdicts from the STORED parses; skips the walk entirely --');
@@ -1028,7 +1029,7 @@ begin
   Writeln('       see wiki page: editor-exception-facts');
   Writeln('  drag-lint lsp --db <file.sqlite> --full-rules [--no-preprocess]');
   Writeln('       see wiki page: lsp-proxy-merge');
-  Writeln('  drag-lint lsp --proxy [--delphi-lsp <path>] [--delphi-lsp-bits 32|64] [--trace <file>] [--no-project-settings] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>]');
+  Writeln('  drag-lint lsp --proxy [--delphi-lsp <path>] [--delphi-lsp-bits 32|64] [--trace <file>] [--no-project-settings] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>] [--typefacts-on-save] [--typefacts-budget-ms <n>]');
   Writeln('       see wiki page: lsp-proxy-merge');
   Writeln('  drag-lint migrate-dbs [--apply]   (also renames a legacy library-<Platform>.sqlite to library-<Platform>-D13.sqlite: a rename, no re-parse)');
   Writeln('       see wiki page: conditional-index');
@@ -1459,7 +1460,7 @@ begin
     Writeln('                               --stdio and --clientProcessId are accepted and IGNORED -- editor clients pass them;');
     Writeln('                               stdio is the only transport, and --parent-pid is the shutdown watch that DOES act.');
     Writeln('                               in lsp mode the engine also listens on a per-user maintenance pipe -- see `drag-lint shutdown`.');
-    Writeln('                               --proxy [--delphi-lsp <path>] [--trace <file>] [--no-project-settings] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>] [--delphi-lsp-bits 32|64]: relay in front of RAD Studio''s DelphiLSP,');
+    Writeln('                               --proxy [--delphi-lsp <path>] [--trace <file>] [--no-project-settings] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>] [--typefacts-on-save] [--typefacts-budget-ms <n>] [--delphi-lsp-bits 32|64]: relay in front of RAD Studio''s DelphiLSP,');
     Writeln('                               so registering drag-lint as the Code Insight server keeps the compiler front end.');
     Writeln('                               --trace appends every relayed LSP message to <file> with a direction tag (C>S / S>C); off by default.');
     Writeln('                               the proxy gives DelphiLSP the settings of the open file''s project (its .delphilsp.json) while the client sends none; --no-project-settings switches that off.');
@@ -1469,6 +1470,7 @@ begin
     Writeln('                               --merge-definition: drag-lint''s definition when DelphiLSP''s is null or empty; answer references and workspace/symbol in the proxy (DelphiLSP has neither); OFF by default.');
     Writeln('                               --merge-navigation: answer type and call hierarchy, typeDefinition, documentHighlight and foldingRange in the proxy, for each of those providers DelphiLSP does not advertise; OFF by default.');
     Writeln('                               --merge-budget-ms <n>: per-frame budget for a merge handler; over budget forwards DelphiLSP''s bytes untouched (default 300).');
+    Writeln('                               --typefacts-on-save: on every save (didSave) ask the DelphiLSP the proxy already relays for the saved unit''s doubtful sites (hover, one request at a time) and write the answers to the type-facts sidecar of the first --db (or --facts <file>); needs --db; OFF by default. --typefacts-budget-ms <n>: budget of one save (default 2000), then it stops silently and counts the save incomplete; the count is one stderr line at the end of the session.');
     Writeln('                               --delphi-lsp-bits 32|64: which DelphiLSP the proxy spawns (64 = bin64\DelphiLSP.exe, the default; 32 = bin\DelphiLSP.exe); --delphi-lsp <path> wins over it.');
     Writeln('                               --full-rules: run the FULL rule set (built-ins included) out-of-process on every didSave and publish the complete finding set; OFF by default -- costs one `lint` run per save, reported on stderr.');
     Writeln('  drag-lint index <dir> --db <file.sqlite> --resolve-only   (re-derive call edges / ancestry / helpers / purity verdicts from the STORED parses; skips the walk entirely --');

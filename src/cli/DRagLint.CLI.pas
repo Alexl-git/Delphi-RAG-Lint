@@ -1889,6 +1889,14 @@ begin
     else if A = '--merge-definition' then Result.LspMergeDefinition:= True
     else if A = '--merge-navigation' then Result.LspMergeNavigation:= True
     else if A = '--full-rules' then Result.LspFullRules:= True
+    else if A = '--typefacts-on-save' then Result.LspTypeFactsOnSave:= True
+    else if (A = '--typefacts-budget-ms') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.LspTypeFactsBudgetMs:= StrToIntDef(ParamStr(i), -1);
+      if Result.LspTypeFactsBudgetMs < 0 then
+        raise Exception.CreateFmt('--typefacts-budget-ms must be a non-negative whole number of milliseconds, got: %s', [ParamStr(i)]);  // dl:ok raise-bare-exception -- ParseArgs' contract: every bad argument raises Exception, DoRun maps it to exit 3 (cf. --merge-budget-ms)
+    end
     else if A = '--no-exception-facts' then Result.LspNoExceptionFacts:= True
     else if (A = '--merge-budget-ms') and (i < ParamCount) then
     begin
@@ -33847,6 +33855,12 @@ begin
         ProxyOpt.MergeDefinition := Args.LspMergeDefinition;
         ProxyOpt.MergeNavigation := Args.LspMergeNavigation;
         ProxyOpt.FullRules       := Args.LspFullRules;
+        if Args.LspTypeFactsOnSave then
+        begin
+          var FactsWhy: string;
+          ProxyOpt.TypeFacts:= MakeTypeFactsOnSave(Args, FactsWhy);   { 2.2 LSPS8: a zeroed record = off, and FactsWhy says why }
+          if FactsWhy <> '' then Writeln(ErrOutput, 'drag-lint lsp --proxy: --typefacts-on-save is off: ', FactsWhy);
+        end;
         ProxyOpt.DbPaths         := Args.DbPaths;
         ProxyOpt.ResolveDbs      := MakeConsumerDbResolver(Args);   { P0 review I1: lazy, on the merge worker }
         ProxyOpt.PrepareLint     := MakeLspLintSetup(Args);         { C14: plain lsp's lint setup, lazily }

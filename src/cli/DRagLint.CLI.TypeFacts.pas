@@ -14,12 +14,21 @@ interface
 
 uses
     DRagLint.CLI.Common
+  , DRagLint.LSP.Proxy.Facts
   ;
 
 /// <summary>CLI entry of `typefacts`: reads the verb's own flags from ParamStr.</summary>
 /// <param name="pArgs">The parsed common arguments.</param>
 /// <returns>The exit code of RunTypeFacts; 2 for a usage error.</returns>
 function RunTypeFactsVerb(const pArgs: TArgs): Integer;
+
+/// <summary>2.2 LSPS8: the proxy's type-facts-on-save options for `lsp --proxy --typefacts-on-save`.</summary>
+/// <param name="pArgs">The parsed arguments: the first --db is the project index the doubtful sites are read from.</param>
+/// <param name="pWhy">Why the feature is off; '' when it is on.</param>
+/// <returns>The options; a zeroed record (FactsPath '') when there is no usable index.</returns>
+/// <remarks>The sidecar is --facts <file>, else the index's own (TypeFactsPathFor). The site source reads the index per save
+/// and answers nothing while the index is older than the file on disk (its positions would not match the buffer).</remarks>
+function MakeTypeFactsOnSave(const pArgs: TArgs; out pWhy: string): TProxyFactsOptions;
 
 implementation
 
@@ -32,6 +41,7 @@ uses
   , System.JSON
   , System.RegularExpressions
   , System.Diagnostics
+  , System.DateUtils
   , DRagLint.Charts.Index
   , DRagLint.LSP.Proxy // dl:unit DRagLint.LSP.Proxy accepted -- ResolveDelphiLspPath and LSP_BITS_32 / LSP_BITS_64, as verify-index
   , DRagLint.LSP.VerifyClient
@@ -119,6 +129,7 @@ type
 
 const
   EXIT_NOT_CHECKED = 2;
+  INDEX_SLACK_S = 2;   { seconds the index's file time may trail the disk's before a unit counts as not yet re-indexed }
   EXIT_INCOMPLETE  = 3;
   DEFAULT_BUDGET_S = 300;
   DEFAULT_TIMEOUT  = 5000;
@@ -141,7 +152,16 @@ type
 
 { ---- pure ------------------------------------------------------------------------------- }
 
-function TypeFactsSiteSql(pSites: TTypeFactsSites): string;
+function TypeFactsSiteSqlAll(pSites: TTypeFactsSites): string; forward;
+
+function TypeFactsSiteSql(pSites: TTypeFactsSites; const pOnlyPath: string = ''): string;
+begin
+  Result:= TypeFactsSiteSqlAll(pSites);
+  if pOnlyPath <> '' then
+    Result:= Result.Replace('WHERE r.inc_variant = 0 AND', 'WHERE r.inc_variant = 0 AND f.path = ''' + pOnlyPath.Replace('''', '''''') + ''' COLLATE NOCASE AND');
+end;
+
+function TypeFactsSiteSqlAll(pSites: TTypeFactsSites): string;
 begin
   if pSites = tsAll then
     Exit('SELECT f.path AS path, r.start_line AS line, r.start_col AS col, MIN(r.name_text) AS name ' +
@@ -836,6 +856,67 @@ begin
     on E: ETypeFactsUsage do Exit(Fail('usage', E.Message, EXIT_NOT_CHECKED));
   end;
   Result:= RunTypeFacts(Opts);
+end;
+
+{ ---- the proxy's save collection --------------------------------------------------------- }
+
+{ The doubtful sites of one saved unit, read from the index; none while the index is older than the file. }
+function SitesOfSavedUnit(const pDb, pPath: string): TArray<TLspFactSite>;
+var
+  Idx : TChartsIndex;
+  Rows: TObjectList<TIndexRow>;
+  Site: TLspFactSite;
+begin
+  Result:= nil;
+  Idx:= TChartsIndex.Create(pDb);
+  try
+    Rows:= Idx.Query('SELECT mtime_unix AS m FROM files WHERE path = ''' + pPath.Replace('''', '''''') + ''' COLLATE NOCASE');
+    try
+      if (Rows.Count = 0) or (DateTimeToUnix(TFile.GetLastWriteTimeUtc(pPath), True) > Rows[0].I('m') + INDEX_SLACK_S) then Exit;
+    finally
+      Rows.Free;
+    end;
+    Rows:= Idx.Query(TypeFactsSiteSql(tsDoubtful, pPath));
+    try
+      for var R in Rows do
+      begin
+        Site.Line:= R.I('line');
+        Site.Col:= R.I('col');
+        Site.Name:= R.S('name');
+        Result:= Result + [Site];
+      end;
+    finally
+      Rows.Free;
+    end;
+  finally
+    Idx.Free;
+  end;
+end;
+
+function MakeTypeFactsOnSave(const pArgs: TArgs; out pWhy: string): TProxyFactsOptions;
+var
+  Db: string;
+begin
+  Result:= Default(TProxyFactsOptions);
+  pWhy:= '';
+  if Length(pArgs.DbPaths) = 0 then
+  begin
+    pWhy:= 'give the project index with --db <file>';
+    Exit;
+  end;
+  Db:= ExpandFileName(pArgs.DbPaths[0]);
+  if not TFile.Exists(Db) then
+  begin
+    pWhy:= 'index not found: ' + Db;
+    Exit;
+  end;
+  if not FlagValue('--facts', Result.FactsPath) then Result.FactsPath:= TypeFactsPathFor(Db);
+  Result.BudgetMs:= pArgs.LspTypeFactsBudgetMs;
+  Result.Sites:=
+    function(const pPath: string): TArray<TLspFactSite>
+    begin
+      Result:= SitesOfSavedUnit(Db, pPath);
+    end;
 end;
 
 end.

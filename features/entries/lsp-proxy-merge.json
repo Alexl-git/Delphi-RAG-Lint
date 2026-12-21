@@ -13,7 +13,7 @@
       "type": "cli",
       "verb": "lsp",
       "example": "drag-lint lsp --proxy --delphi-lsp-bits 32 --merge-diagnostics --merge-budget-ms 300 --merge-completion --merge-hover --merge-definition",
-      "usage": "drag-lint lsp --proxy [--delphi-lsp <path>] [--delphi-lsp-bits 32|64] [--trace <file>] [--no-project-settings] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>]",
+      "usage": "drag-lint lsp --proxy [--delphi-lsp <path>] [--delphi-lsp-bits 32|64] [--trace <file>] [--no-project-settings] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>] [--typefacts-on-save] [--typefacts-budget-ms <n>]",
       "flags": [
         {
           "name": "--proxy"
@@ -50,6 +50,13 @@
         },
         {
           "name": "--merge-budget-ms",
+          "arg": "<n>"
+        },
+        {
+          "name": "--typefacts-on-save"
+        },
+        {
+          "name": "--typefacts-budget-ms",
           "arg": "<n>"
         }
       ]
