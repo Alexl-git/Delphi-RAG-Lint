@@ -54,6 +54,7 @@ uses
   , DRagLint.V210.OnlyReraises
   , DRagLint.V210.DocDeprecated
   , DRagLint.V210.RepeatedWord
+  , DRagLint.V210.LoopJumps
   ;
 
 const
@@ -108,6 +109,7 @@ begin
   Add(RULE_EXCEPT_ONLY_RERAISES, CheckOnlyReraises, 'try..except whose handlers only raise the exception again has no effect', True, LEVEL_HINT);
   Add(RULE_DOC_DEPRECATED, CheckDocDeprecated, 'Comment calls a routine or a type deprecated, the declaration has no deprecated directive', True, LEVEL_HINT);
   Add(RULE_REPEATED_WORD, CheckRepeatedWord, 'A small word written twice in a row in a comment or a text: the the', True, LEVEL_HINT);
+  Add(RULE_MULTIPLE_LOOP_JUMPS, CheckLoopJumps, 'A loop with more than one Break or Continue (Sonar S135)', False, LEVEL_HINT);
 end;
 
 class procedure TV210BugShapeRules.Catalog(const ADecls: TList<TV151RuleDecl>);
