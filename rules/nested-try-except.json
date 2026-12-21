@@ -1,0 +1,8 @@
+{
+  "id": "nested-try-except",
+  "severity": "info",
+  "category": "complexity",
+  "enabled": false,
+  "message": "try..except nested directly in the try body or the except handler of another try..except (Sonar S1141) -- move the inner one into its own routine so each routine handles one failure path. OFF by default: mostly style.",
+  "warn_capture": "warn"
+}

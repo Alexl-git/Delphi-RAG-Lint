@@ -415,6 +415,7 @@
   "negated-condition-with-else": {"type": "maintainability"},
   "nested-comment-marker": {"type": "maintainability"},
   "nested-try-depth": {"type": "maintainability"},
+  "nested-try-except": {"type": "maintainability"},
   "nested-with": {"type": "maintainability"},
   "network-client-without-timeout": {"type": "security", "owasp": ["A05:2021"]},
   "new-object-read-and-dropped": {"type": "reliability"},

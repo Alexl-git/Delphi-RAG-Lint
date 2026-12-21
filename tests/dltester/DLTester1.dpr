@@ -401,6 +401,7 @@ uses
   DLT.Area.V210threadmore in 'areas\v210threadmore\DLT.Area.V210threadmore.pas',
   DLT.Area.V210rulesmall in 'areas\v210rulesmall\DLT.Area.V210rulesmall.pas',
   DLT.Area.T210c14 in 'areas\t210c14\DLT.Area.T210c14.pas',
+  DLT.Area.V210sonar16 in 'areas\v210sonar16\DLT.Area.V210sonar16.pas',
   DLT.Area.T210c17 in 'areas\t210c17\DLT.Area.T210c17.pas',
   DLT.Area.V200sqlfix in 'areas\v200sqlfix\DLT.Area.V200sqlfix.pas',
   DLT.Area.V200upgrade20 in 'areas\v200upgrade20\DLT.Area.V200upgrade20.pas',
