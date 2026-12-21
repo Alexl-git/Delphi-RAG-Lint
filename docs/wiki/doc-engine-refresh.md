@@ -34,6 +34,15 @@ drag-lint document --unit <file.pas> --db <db> --apply
 Either regenerates the block from the index. Reindex first if you edited code
 since the last index: the facts are read from the index.
 
+### With `--rule` (2.2)
+
+`lint-all --rule doc-engine-refresh --fix --apply` applies only this rule's repair. The doc repair rewrites a
+whole declaration comment (the facts block AND a missing `<returns>` stub), so a declaration that ALSO carries
+another rule's fixable drift (for example `doc-drift`: a function with no `<returns>`) is left alone and
+named on stderr (`N declaration(s) not repaired: ...`). Run without `--rule`, or name every rule listed
+(`--rule doc-engine-refresh,doc-drift`), to repair it. `--fix-rule` narrows the same way. The same holds
+for `--rule doc-drift`: a declaration whose block is also stale is left alone.
+
 A block that names units this index does not hold (a test caller seen only by
 another project's index) is reported with
 `-- names facts in unit(s) this index does not hold; not auto-fixed`; the fix

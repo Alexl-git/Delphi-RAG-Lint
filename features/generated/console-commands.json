@@ -1692,7 +1692,7 @@
       "about": "Records a dl:ok review of one finding, so it stops being reported without being fixed",
       "wikiPage": "allow",
       "usage": "allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason \"<text>\"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>]",
-      "summary": "(record a dl:ok review of ONE finding; dry-run without --apply; --reason replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)",
+      "summary": "(record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)",
       "params": [
         {
           "name": "",
@@ -13294,7 +13294,7 @@
       "about": "Lint rule (ON, info, fixable) split from doc-drift: a facts block or marked `<summary>` drag-lint wrote is behind the index; doc-drift keeps human-written text",
       "wikiPage": "doc-engine-refresh",
       "usage": "lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh]",
-      "summary": "(documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it)\nsee wiki page: doc-engine-refresh",
+      "summary": "(documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it; with --rule or --fix-rule only a declaration whose fixable doc drift all belongs to the named rule(s) is repaired, any other is left alone and named on stderr)\nsee wiki page: doc-engine-refresh",
       "params": [
         {
           "name": "--db",
