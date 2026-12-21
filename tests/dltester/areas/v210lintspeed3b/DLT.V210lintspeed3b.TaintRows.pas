@@ -58,6 +58,8 @@ const
   ROUTINES_SQL = 'SELECT COUNT(DISTINCT symbol_id) FROM data_flows';
   { the pre-N26 engine on this fixture }
   BASE_ROWS_READ = 93;
+  { how much of a non-JSON stdout a failure message shows }
+  SHOWN_CHARS = 300;
   BASE_TAINT: array[0..16] of string = (
     'taint-command-injection|uCmd.pas|18|3',
     'taint-command-injection|uOut.pas|22|3',
@@ -95,7 +97,7 @@ begin
   Result:= nil;
   var LVal: TJSONValue:= TJSONObject.ParseJSONValue(pJson);
   try
-    Assert.IsTrue(LVal is TJSONArray, 'lint-all --json printed no array: ' + Copy(pJson, 1, 300));
+    Assert.IsTrue(LVal is TJSONArray, 'lint-all --json printed no array: ' + Copy(pJson, 1, SHOWN_CHARS));
     for var LItem: TJSONValue in TJSONArray(LVal) do
     begin
       var LRule: string:= LItem.GetValue<string>('rule');

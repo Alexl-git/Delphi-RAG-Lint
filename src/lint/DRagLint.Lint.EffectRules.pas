@@ -267,8 +267,7 @@ end;
 
 procedure EndPurityFactsScope;
 begin
-  GPurityScope.Free;
-  GPurityScope:= nil;
+  FreeAndNil(GPurityScope);
 end;
 
 function PurityAllFacts(const AStore: ISymbolStore): TArray<TSymbolFacts>;

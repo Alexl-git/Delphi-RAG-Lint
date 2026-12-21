@@ -829,8 +829,10 @@ end;
 
 { 2.1 N26: one Int64 for a (line, col) position inside a file -- the RefsAt key. }
 function SiteKey(ALine, ACol: Integer): Int64; inline;
+const
+  LINE_SHIFT = 32; { the column fills the low 32 bits }
 begin
-  Result:= (Int64(ALine) shl 32) or Int64(Cardinal(ACol));
+  Result:= (Int64(ALine) shl LINE_SHIFT) or Int64(Cardinal(ACol));
 end;
 
 function LastSeg(const AName: string): string;
@@ -2150,7 +2152,7 @@ begin
   if (not Held) and Kind then Held:= FRoutineRows.TryGetValue(Format('%d|%d|', [AStore, ARoutine]), Src);
   if not Held then
   begin
-    Src := FStores[AStore].GetDataFlowsOf(ARoutine, AKind);
+    Src := FStores[AStore].GetDataFlowsOf(ARoutine, AKind);  // dl:ok index-possibly-out-of-range@536f -- REVIEWED 2026-12-20 N26: AStore is always STORE_PROJECT or STORE_LIB, the walker's own constants (as in Sym / PathOf)
     Kind:= False;
     Inc(FStats.RowQueries);
   end;
