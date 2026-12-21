@@ -1908,6 +1908,26 @@ drag-lint pp-profile [--dproj PATH] [--platform win32|win64] [--config Release|D
 
 Described in [pp-profile](../../docs/wiki/pp-profile.md).
 
+### pr-report
+
+Writes the text of a pull-request comment: the new findings on changed lines, the fixed ones and a pass or fail status; the build step posts it.
+
+```text
+drag-lint pr-report --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>] [--format markdown|github] [--fail-on error|warning|info|hint|none]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--project` | `<x.dproj>` |  |  |
+| `--db` | `<db>` |  |  |
+| `--base` | `<rev>` |  |  |
+| `--output` | `<comment file>` |  |  |
+| `--previous` | `<bundle.zip>` |  |  |
+| `--format` | `markdown\|github` |  |  |
+| `--fail-on` | `error\|warning\|info\|hint\|none` |  |  |
+
+Described in [pr-report](../../docs/wiki/pr-report.md).
+
 ### preprocess-file
 
 Diagnostic that prints a file's {$IFDEF}-resolved source to stdout under a given define set.

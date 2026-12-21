@@ -665,8 +665,10 @@
         <DCCReference Include="DRagLint.CLI.Data.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.TeamBundle.pas"/>
         <DCCReference Include="DRagLint.CLI.TeamExport.pas"/>
+        <DCCReference Include="DRagLint.CLI.PrReport.pas"/>
         <DCCReference Include="DRagLint.CLI.TeamSite.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Team.pas"/>
+        <DCCReference Include="..\site\DRagLint.Site.PrReport.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Generator.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Html.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Model.pas"/>
