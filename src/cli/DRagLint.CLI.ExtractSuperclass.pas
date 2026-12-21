@@ -7,7 +7,6 @@ unit DRagLint.CLI.ExtractSuperclass;
 interface
 
 uses
-  System.SysUtils,
   DRagLint.Core.Interfaces;
 
 type
@@ -54,7 +53,7 @@ function RunExtractSuperclass(const pStore: ISymbolStore; const pOpts: TExtractS
 implementation
 
 uses
-  System.Classes, System.StrUtils, System.IOUtils, System.JSON,
+  System.SysUtils, System.IOUtils, System.JSON,
   DRagLint.Project.OwnRoots, DRagLint.Storage.SQLite,
   DRagLint.Refactor.TextEdit, DRagLint.Refactor.Preview, DRagLint.Refactor.CompileGate,
   DRagLint.Refactor.VerbShape, DRagLint.Refactor.ExtractSuperclass;
@@ -193,14 +192,22 @@ begin
   end;
 end;
 
+{ The first thing wrong with the command line itself, '' when it is usable. }
+function UsageProblem(const pStore: ISymbolStore; const pOpts: TExtractSuperclassRunOptions): string;
+begin
+  Result:= '';
+  if pOpts.ClassRef = '' then Result:= CVerb + ' needs --class <name>'
+  else if pOpts.BaseName = '' then Result:= CVerb + ' needs --name <TBase>'
+  else if pOpts.Members = '' then Result:= CVerb + ' needs --members <a,b,c>'
+  else if pOpts.Apply and not pOpts.NoCompileGate and (pOpts.Project = '') then
+    Result:= CVerb + ' --apply needs --project <X.dproj>: the compile gate builds it'
+  else if pStore is not TSQLiteSymbolStore then Result:= CVerb + ' needs a SQLite index';
+end;
+
 function RunExtractSuperclass(const pStore: ISymbolStore; const pOpts: TExtractSuperclassRunOptions): Integer;
 begin
-  if pOpts.ClassRef = '' then Exit(ReportVerbError(pOpts.Json, CSchema, CVerb + ' needs --class <name>'));
-  if pOpts.BaseName = '' then Exit(ReportVerbError(pOpts.Json, CSchema, CVerb + ' needs --name <TBase>'));
-  if pOpts.Members = '' then Exit(ReportVerbError(pOpts.Json, CSchema, CVerb + ' needs --members <a,b,c>'));
-  if pOpts.Apply and not pOpts.NoCompileGate and (pOpts.Project = '') then
-    Exit(ReportVerbError(pOpts.Json, CSchema, CVerb + ' --apply needs --project <X.dproj>: the compile gate builds it'));
-  if pStore is not TSQLiteSymbolStore then Exit(ReportVerbError(pOpts.Json, CSchema, CVerb + ' needs a SQLite index'));
+  var Problem:= UsageProblem(pStore, pOpts);
+  if Problem <> '' then Exit(ReportVerbError(pOpts.Json, CSchema, Problem));
   var V:= Default(TXsVerdict);
   var Req:= Default(TExtractSuperclassRequest);
   Req.ClassName:= pOpts.ClassRef;
