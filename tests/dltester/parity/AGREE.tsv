@@ -1739,3 +1739,8 @@ autotest__run_v161_FRAME2_schema	3899eb40a	PASS	PASS	exe
 autotest__run_v161_FR2EVENTS	3899eb40a	PASS	PASS	exe
 autotest__run_v163_FR3WRITE	3899eb40a	PASS	PASS	exe
 autotest__run_v158_viewer_driver	3899eb40a	PASS	PASS	exe
+autotest__run_v163_RG_MODEL_schema8	3899eb40a	PASS	PASS	exe
+autotest__run_v163_RG_FIB_consumer	3899eb40a	PASS	PASS	exe
+autotest__run_v163_X6_readers	3899eb40a	PASS	PASS	exe
+autotest__run_v164_FDGPEVENTS	3899eb40a	PASS	PASS	exe
+autotest__run_v167_RCF1	3899eb40a	PASS	PASS	exe

@@ -1,0 +1,78 @@
+# autotest__run_v167_RCF1	runtime labels (2.1 PSF10); runner output captured on the private engine, twin DLT.T4e10.V167Rcf1
+contains-before-remove A rules --json fixable=true, default_enabled=false	runtime	1	
+contains-before-remove B fires on before.pas	runtime	1	
+contains-before-remove B positive control: silent without --enable (the rule ships OFF)	runtime	1	
+contains-before-remove C exit 0	runtime	1	
+contains-before-remove C proof line	runtime	1	
+contains-before-remove C unit byte-identical to after.pas	runtime	1	
+contains-before-remove C no proof line left	runtime	1	
+contains-before-remove D rule silent on the fixed unit	runtime	1	
+contains-before-remove D second --fix: exit 0, no byte changed	runtime	1	
+contains-before-remove E decline.pas: no byte changed, no gate run	runtime	1	
+contains-before-remove F gate refuses: exit 1, REFUSED (not-compiled)	runtime	1	
+contains-before-remove F unit byte-identical after the refusal	runtime	1	
+empty-argument-list A rules --json fixable=true, default_enabled=false	runtime	1	
+empty-argument-list B fires on before.pas	runtime	1	
+empty-argument-list B positive control: silent without --enable (the rule ships OFF)	runtime	1	
+empty-argument-list C exit 0	runtime	1	
+empty-argument-list C proof line	runtime	1	
+empty-argument-list C unit byte-identical to after.pas	runtime	1	
+empty-argument-list C no proof line left	runtime	1	
+empty-argument-list D rule silent on the fixed unit	runtime	1	
+empty-argument-list D second --fix: exit 0, no byte changed	runtime	1	
+empty-argument-list E decline.pas: no byte changed, no gate run	runtime	1	
+empty-argument-list F gate refuses: exit 1, REFUSED (not-compiled)	runtime	1	
+empty-argument-list F unit byte-identical after the refusal	runtime	1	
+explicit-tobject-inheritance A rules --json fixable=true, default_enabled=true	runtime	1	
+explicit-tobject-inheritance B fires on before.pas	runtime	1	
+explicit-tobject-inheritance B fires without --enable, same findings as the opt-in run (ON by default since 1.67)	runtime	1	
+explicit-tobject-inheritance C exit 0	runtime	1	
+explicit-tobject-inheritance C proof line	runtime	1	
+explicit-tobject-inheritance C unit byte-identical to after.pas	runtime	1	
+explicit-tobject-inheritance C no proof line left	runtime	1	
+explicit-tobject-inheritance D rule silent on the fixed unit	runtime	1	
+explicit-tobject-inheritance D second --fix: exit 0, no byte changed	runtime	1	
+explicit-tobject-inheritance E decline.pas: no byte changed, no gate run	runtime	1	
+explicit-tobject-inheritance F gate refuses: exit 1, REFUSED (not-compiled)	runtime	1	
+explicit-tobject-inheritance F unit byte-identical after the refusal	runtime	1	
+free-then-nil-to-freeandnil A rules --json fixable=true, default_enabled=true	runtime	1	
+free-then-nil-to-freeandnil B fires on before.pas	runtime	1	
+free-then-nil-to-freeandnil B fires without --enable, same findings as the opt-in run (ON by default since 1.67)	runtime	1	
+free-then-nil-to-freeandnil C exit 0	runtime	1	
+free-then-nil-to-freeandnil C proof line	runtime	1	
+free-then-nil-to-freeandnil C unit byte-identical to after.pas	runtime	1	
+free-then-nil-to-freeandnil C no proof line left	runtime	1	
+free-then-nil-to-freeandnil D rule silent on the fixed unit	runtime	1	
+free-then-nil-to-freeandnil D second --fix: exit 0, no byte changed	runtime	1	
+free-then-nil-to-freeandnil E decline-property.pas: no byte changed, no gate run	runtime	1	
+free-then-nil-to-freeandnil E decline.pas: no byte changed, no gate run	runtime	1	
+free-then-nil-to-freeandnil F gate refuses: exit 1, REFUSED (not-compiled)	runtime	1	
+free-then-nil-to-freeandnil F unit byte-identical after the refusal	runtime	1	
+pascal-style-result A rules --json fixable=true, default_enabled=true	runtime	1	
+pascal-style-result B fires on before.pas	runtime	1	
+pascal-style-result B fires without --enable, same findings as the opt-in run (ON by default since 1.67)	runtime	1	
+pascal-style-result C exit 0	runtime	1	
+pascal-style-result C proof line	runtime	1	
+pascal-style-result C unit byte-identical to after.pas	runtime	1	
+pascal-style-result C no proof line left	runtime	1	
+pascal-style-result D rule silent on the fixed unit	runtime	1	
+pascal-style-result D second --fix: exit 0, no byte changed	runtime	1	
+pascal-style-result E decline.pas: no byte changed, no gate run	runtime	1	
+pascal-style-result F gate refuses: exit 1, REFUSED (not-compiled)	runtime	1	
+pascal-style-result F unit byte-identical after the refusal	runtime	1	
+use-last-element A rules --json fixable=true, default_enabled=true	runtime	1	
+use-last-element B fires on before.pas	runtime	1	
+use-last-element B fires without --enable, same findings as the opt-in run (ON by default since 1.67)	runtime	1	
+use-last-element C exit 0	runtime	1	
+use-last-element C proof line	runtime	1	
+use-last-element C unit byte-identical to after.pas	runtime	1	
+use-last-element C no proof line left	runtime	1	
+use-last-element D rule silent on the fixed unit	runtime	1	
+use-last-element D second --fix: exit 0, no byte changed	runtime	1	
+use-last-element E decline.pas: no byte changed, no gate run	runtime	1	
+use-last-element F gate refuses: exit 1, REFUSED (not-compiled)	runtime	1	
+use-last-element F unit byte-identical after the refusal	runtime	1	
+free-then-nil-to-freeandnil G refuse.pas fires	runtime	1	
+free-then-nil-to-freeandnil G gate refuses: exit 1, REFUSED (compile-error)	runtime	1	
+free-then-nil-to-freeandnil G unit byte-identical after the refusal	runtime	1	
+free-then-nil-to-freeandnil G positive control: --no-compile-gate writes the breaking fix	runtime	1	

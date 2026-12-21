@@ -141,11 +141,7 @@ tests/autotest/run_v162_ORM3_FILL_CAPTION.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_v162_perf3_libskip.ps1	release	default: fast (1.6 s)	1.6
 tests/autotest/run_v163_LKMENU.ps1	release	default: fast (1.9 s)	1.9
 tests/autotest/run_v163_lookup_layer_sdk.ps1	release	default: fast (2.7 s)	2.7
-tests/autotest/run_v163_RG_FIB_consumer.ps1	release	default: fast (16.4 s)	16.4
-tests/autotest/run_v163_RG_MODEL_schema8.ps1	release	default: fast (3.1 s)	3.1
-tests/autotest/run_v163_X6_readers.ps1	release	default: fast (19.4 s)	19.4
 tests/autotest/run_v164_enumgen.ps1	release	default: fast (4.0 s)	4.0
-tests/autotest/run_v164_FDGPEVENTS.ps1	release	default: fast (1.6 s)	1.6
 tests/autotest/run_v164_R1_repodfm.ps1	weekly	rule lintall: lint-all with extra rules, 22.3 s >= 15 s	22.3
 tests/autotest/run_v164_R2_repolookup.ps1	release	default: fast (9.2 s)	9.2
 tests/autotest/run_v165_R3a_repoext.ps1	release	default: fast (7.9 s)	7.9
@@ -159,7 +155,6 @@ tests/autotest/run_v166_TAILS_runner_default_exe.ps1	release	default: fast (6.5 
 tests/autotest/run_v167_DOTFIX.ps1	release	default: fast (2.5 s)	2.5
 tests/autotest/run_v167_PIPEMOD_cancel.ps1	weekly	rule slow: 50.0 s >= 20 s	50.0
 tests/autotest/run_v167_PIPEMOD_host.ps1	weekly	rule slow: 31.1 s >= 20 s	31.1
-tests/autotest/run_v167_RCF1.ps1	weekly	rule slow: 194.1 s >= 20 s	194.1
 tests/autotest/run_v167_RCF2.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_RCF3.ps1	weekly	rule slow: 181.4 s >= 20 s	181.4
 tests/autotest/run_v167_TT2.ps1	release	default: fast (10.8 s)	10.8
