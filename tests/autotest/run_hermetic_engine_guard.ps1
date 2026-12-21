@@ -31,7 +31,6 @@ $Reported = @(
   # 152 INT: the two layout-v2 guards copy exe + dlls + rules into their own WorkDir engine and write their
   # own manifests (already hermetic); converting them moved their "real drag-lint.json beside the exe
   # untouched" watch onto the hermetic copy, so HG3's conversion of these two was reverted.
-  'run_heavy_initialization.ps1'  # v151 INT: names drag-lint.json only to explain why its control passes --library-db none -- it no longer depends on the manifest
   # 152 DDFIX review: the phrase names something other than the engine's manifest, or the guard builds its own engine copies.
   # 1.66 COLLECTOR review: three match only the repo verbs' --no-manifest FLAG (the run manifest a repo rewrite
   # writes), not the exe-side drag-lint.json; two already run their own bare engine copy.
@@ -39,8 +38,6 @@ $Reported = @(
   'run_v166_ORMT2_B.ps1'                       # M8 tests the repo --no-manifest run-manifest flag, not the engine manifest
   'DLTester DLT.T4gs3.RunFlagVerbMap'                      # names '--no-manifest' in its no-TArgs-field flag list; source scan + `--help` only (help text reads no config)
   # 1.67 FIXWAVE review: six guards flagged by the phrase; each reviewed, none needs Get-HermeticEngine.
-  'run_cond_select_guard.ps1'      # builds its OWN planted engine folder WITHOUT the source manifest (check I1 asserts that)
-  'run_cond_select.ps1'            # ManifestGuard.ps1 refuses a manifest that names real DBs; the phrase is the refusal advice
   'run_v152_FIXLIB.ps1'            # check (d) 'no --library-db' is about the flag; it reads the manifest platform library BY DESIGN
   'run_v167_TAILS167_LINT.ps1'     # 'no manifest section' = the DB copy has no section; every call passes an explicit --db copy
   'DLTester DLT.T170a.LintDisablePrunes'     # 1.68.3 TAILS review: the phrase is a comment saying the ratio no longer depends on the exe-side drag-lint.json (TAILS168 #1)

@@ -1,0 +1,5 @@
+TDLT4fS10CondSelectTest.T1CondSelectCheck	stub engine (PSF22C\stub): runner 3 passed 28 failed (PSF22C log), refactored twin the same 28 red, 3 green, P3 SKIP
+TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	guard call removed from run_cond_select.ps1 / RunCondSelectScript: G2 fails in both, the other 7 stay green
+TDLT4e6CyclefixB4DccTest	follower mutation (replace edit inserted one line late) in tools\follow-cycle-plan.ps1 AND DLT.T170ag.Follow: same red ids both sides (12 of 44)
+TDLT170agCyclefixC1GuardedDccTest.TT170agCyclefixC1GuardedDccCheck	follower mutation (replace edit inserted one line late) in tools\follow-cycle-plan.ps1 AND DLT.T170ag.Follow: same red ids both sides (6 of 21)
+TDLT170agCyclefixC7TypecastDccTest	follower mutation (replace edit inserted one line late) in tools\follow-cycle-plan.ps1 AND DLT.T170ag.Follow: same red ids both sides (8 of 29)

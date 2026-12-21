@@ -1906,3 +1906,12 @@ callresolve__run_in_class_field_bind	c64b620cd	PASS	PASS	exe
 callresolve__run_include_host_refs	c64b620cd	PASS	PASS	exe
 callresolve__run_interface_dispatch_attribution	c64b620cd	PASS	PASS	exe
 callresolve__run_interface_dispatch_consumers	c64b620cd	PASS	PASS	exe
+lint-project__effect-rules__run_effect_rules	9f368dd9c	PASS	PASS	exe
+lint-project__heavy-initialization__run_heavy_initialization	9f368dd9c	PASS	PASS	exe
+lint-project__lh-types__run_lh_types	9f368dd9c	PASS	PASS	exe
+autotest__run_battery_tier_guard	9f368dd9c	PASS	PASS	exe
+autotest__run_cond_select	dedf454b0	PASS	PASS	exe
+autotest__run_cond_select_guard	dedf454b0	PASS	PASS	exe
+autotest__run_cyclefix_b4_dcc	dedf454b0	PASS	PASS	exe
+autotest__run_cyclefix_c1_guarded_dcc	dedf454b0	PASS	PASS	exe
+autotest__run_cyclefix_c7_typecast_dcc	dedf454b0	PASS	PASS	exe

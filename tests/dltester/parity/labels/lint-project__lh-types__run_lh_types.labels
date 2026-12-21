@@ -1,0 +1,14 @@
+# lint-project__lh-types__run_lh_types	static+runtime labels; the retired runner's check labels; seed: the 2.2 PSF22C AGREE run
+the control DB really has no ref_types	static+runtime	1	
+exception-escapes-thread has a trigger and a control in the fixture	static+runtime	1	
+exception-escapes-thread with the index fires exactly on the TRIGGER lines	static+runtime	1	
+exception-escapes-thread with ref_types dropped answers as today	static+runtime	1	
+exception-escapes-thread with no index answers as today	static+runtime	1	
+network-client-without-timeout has a trigger and a control in the fixture	static+runtime	1	
+network-client-without-timeout with the index fires exactly on the TRIGGER lines	static+runtime	1	
+network-client-without-timeout with ref_types dropped answers as today	static+runtime	1	
+network-client-without-timeout with no index answers as today	static+runtime	1	
+wait-while-holding-lock has a trigger and a control in the fixture	static+runtime	1	
+wait-while-holding-lock with the index fires exactly on the TRIGGER lines	static+runtime	1	
+wait-while-holding-lock with ref_types dropped answers as today	static+runtime	1	
+wait-while-holding-lock with no index answers as today	static+runtime	1	

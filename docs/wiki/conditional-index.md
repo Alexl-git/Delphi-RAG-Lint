@@ -200,7 +200,7 @@ own project tag.
 ## Tests
 
 `DLTester DLT.T4ds1.CondExt` (conditional header, fingerprint),
-`run_cond_libver.ps1` (library naming, alias, migrate), `run_cond_select.ps1` (copy
+`run_cond_libver.ps1` (library naming, alias, migrate), `DLTester DLT.T4fS10.CondSelect` (copy
 selection, eviction, skips), `DLTester DLT.T4ds1.CondOracle` (resolve pass),
 `DLTester DLT.T4fs1.CondRead` (shadow rule), `DLTester DLT.T4fs1.CondDoc` (per-project notes, the
 divergence line, autodoc never writes a copy).
