@@ -516,7 +516,8 @@ uses
   DLT.Area.V210f19 in 'areas\v210f19\DLT.Area.V210f19.pas',
   DLT.Area.V210g04 in 'areas\v210g04\DLT.Area.V210g04.pas',
   DLT.Area.V210g10 in 'areas\v210g10\DLT.Area.V210g10.pas',
-  DLT.Area.V220d04 in 'areas\v220d04\DLT.Area.V220d04.pas';
+  DLT.Area.V220d04 in 'areas\v220d04\DLT.Area.V220d04.pas',
+  DLT.Area.V220d06 in 'areas\v220d06\DLT.Area.V220d06.pas';
 
 const
   EXIT_FAILED = 1;
