@@ -362,13 +362,18 @@ function PPResolveInclude(const AName, ABaseDir: string; ANearSearch: Boolean;
 /// <param name="AOutput">The bytes the run returned (the text the parser sees:
 /// inactive branches and directives blanked).</param>
 /// <param name="ASites">The run's include sites, source order (TPPReport.Sites).</param>
-/// <returns>The first PP_ACTIVE_FP_LEN lowercase hex digits of SHA1(AOutput,
-/// then per site the UTF-8 of its lowercased Path followed by its Resolved
-/// bytes).</returns>
+/// <returns>The first PP_ACTIVE_FP_LEN lowercase hex digits of SHA1(AOutput
+/// with every control byte below 32 except LF read as a space, then per site
+/// the UTF-8 of its lowercased Path followed by its Resolved bytes).</returns>
 /// <remarks>
 /// Pure. Two answers are comparable only for the same source bytes:
 /// the caller checks the file's sha256 first. PreprocessReport fills
 /// TPPReport.ActiveFp with it, so a caller never recomputes it by hand.
+/// 2.3 G3IFDEF: an inactive branch is blanked to spaces with LF kept, so the
+/// CR / tab bytes are normalised to spaces before hashing -- an empty (blank or
+/// whitespace-only) branch gives the same fingerprint taken or not; a branch
+/// holding code or comments still changes it. Changing this changes every
+/// stored file_build.active_fp: an extractor-fingerprint matter.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Preprocess.PreprocessReport (DRagLint.Preprocess.pas)</para>
 /// <para>Calls: Copy, System.SysUtils.LowerCase/1, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8</para>
@@ -1374,13 +1379,22 @@ begin
 end;
 
 function PPActiveCodeFingerprint(const AOutput: TBytes; const ASites: TArray<TPPIncludeSite>): string;
+const
+  SPACE_BYTE = 32;
 var
   H   : THashSHA1;
   Site: TPPIncludeSite;
   Path: TBytes;
+  Norm: TBytes;
 begin
   H:= THashSHA1.Create;
-  if Length(AOutput) > 0 then H.Update(AOutput, Length(AOutput));
+  // 2.3 G3IFDEF: an inactive branch is blanked byte for byte to spaces with only LF kept,
+  // so hash every other control byte (CR, tab, ...) AS a space: an empty branch then
+  // hashes the same taken or not. Same length, so token boundaries are unchanged.
+  Norm:= Copy(AOutput);
+  for var K: Integer:= 0 to High(Norm) do
+    if (Norm[K] < SPACE_BYTE) and (Norm[K] <> LF_BYTE) then Norm[K]:= SPACE_BYTE;
+  if Length(Norm) > 0 then H.Update(Norm, Length(Norm));
   for Site in ASites do
   begin
     Path:= TEncoding.UTF8.GetBytes(LowerCase(Site.Path));

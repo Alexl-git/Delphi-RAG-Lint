@@ -386,6 +386,8 @@ type
         report a total the run never reaches. It is cheap: directory enumeration
         and glob tests, no parsing, no store access. }
       FCountOnly      : Boolean                            ;
+      { 2.3 G4LIBDECL: when not nil, the count-only pass also records each admitted path here (AdmittedFiles). }
+      FCountCollect   : TList<string>                      ;
       FProgressTotal  : Integer                            ;
       FProgressDone   : Integer                            ;
       FProgressWatch  : TStopwatch                         ;
@@ -933,6 +935,11 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function VisitedFiles: TArray<string>;
+      /// <summary>See IIndexer.AdmittedFiles.</summary>
+      /// <param name="APath">The folder to walk.</param>
+      /// <param name="ARecursive">Descend into sub folders.</param>
+      /// <returns>The admitted files, in walk order.</returns>
+      function AdmittedFiles(const APath: string; ARecursive: Boolean): TArray<string>;
       /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
@@ -4687,6 +4694,7 @@ begin
       if FCountOnly then
       begin
         Inc(FProgressTotal);
+        if FCountCollect <> nil then FCountCollect.Add(F);
         Continue;
       end;
       try
@@ -4716,6 +4724,19 @@ begin
     if FIgnoreStack <> nil then FIgnoreStack.PopDir;
   end; // try
 end; // procedure
+
+function TIndexer.AdmittedFiles(const APath: string; ARecursive: Boolean): TArray<string>;
+begin
+  FCountCollect:= TList<string>.Create;
+  FCountOnly   := True;
+  try
+    WalkAndIndex(APath, ARecursive);
+    Result:= FCountCollect.ToArray;
+  finally
+    FCountOnly:= False;
+    FreeAndNil(FCountCollect);
+  end;
+end;
 
 procedure TIndexer.IndexFolder(const APath: string; ARecursive: Boolean);
 begin

@@ -638,7 +638,9 @@ begin
   FLock.Enter;
   try
     OpenStores;
-    Result:= Length(FLibStores) > 0;
+    { 2.3 G4LIBDECL: a walk that holds System's own source (the RTL library) can prove a miss too:
+      every name a unit can see is in a used unit or in System, and both are scanned. }
+    Result:= (Length(FLibStores) > 0) or (UnitFile(SYSTEM_UNIT) <> '');
   finally
     FLock.Leave;
   end;

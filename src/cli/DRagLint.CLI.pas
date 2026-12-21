@@ -270,6 +270,7 @@ uses
   , DRagLint.Diagnostics.ModernizeChecks
   , DRagLint.Diagnostics.PpChecks
   , DRagLint.Index.PPUnitSource
+  , DRagLint.Preprocess.Decls { 2.3 G1UNITSRC: IPPUnitSource, PPUnitSource / PPSetUnitSource (BuildPlanItem) }
   , DRagLint.Index.LspEdges { 2.2 LSPS7P: the lsp-edges stage and --dl-only }
   , DRagLint.LSP.TypeFactsStore { 2.2 LSPS7P: TypeFactsPathFor, ETypeFactsStore }
   , DRagLint.Diagnostics.OwnershipChecks
@@ -4598,7 +4599,7 @@ begin
 end;
 
 
-function BuildPlanItem(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;
+function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;
   AForceReparse: Boolean = False; ARebuild: Boolean = False; ANoPrune: Boolean = False;
   AResolveOnly: Boolean = False; const ABuildConfig: string = ''; AWaitLibraryMin: Integer = 0;
   ARequireLibrary: Boolean = False; const ACondCopies: string = ''): Boolean;
@@ -4845,6 +4846,17 @@ begin
           this section may prune and strand rows a rebuild should have removed. }
         for F in DroppedRoots do
           if TDirectory.Exists(F) or TFile.Exists(F) then EvictRoots:= EvictRoots + [F];
+        { 2.3 G4LIBDECL: IF Declared(X) / IF X = n name units of the SAME walk; answer them from those
+          units' source, as dcc does, instead of the no-evidence heuristic (no DB is asked: the
+          section's own DB is the one being written). BuildPlanItem restores the outer source. }
+        if APreprocess then
+        begin
+          var WalkFiles: TArray<string>:= nil;
+          for F in WalkRoots do
+            if TDirectory.Exists(F) then WalkFiles:= WalkFiles + Indexer.AdmittedFiles(F, True)
+            else if TFile.Exists(F) then WalkFiles:= WalkFiles + [F];
+          InstallPPUnitSource(SectionProfile, nil, nil).AddUnitFiles(WalkFiles, nil);
+        end;
         for F in WalkRoots do
         begin
           if TDirectory.Exists(F) then begin Indexer.IndexFolder(F, True); EvictRoots:= EvictRoots + [F]; end
@@ -5257,6 +5269,40 @@ begin
   end; // try
 end; // function
 
+/// <summary>Builds one `index --all` plan section (BuildPlanItemInScope) with the used-unit source scoped to it.</summary>
+/// <param name="AItem">The plan section to build.</param>
+/// <param name="ADocs">The doc settings of the run.</param>
+/// <param name="APreprocess">False for --no-preprocess.</param>
+/// <param name="AForceReparse">Re-parse every file of the section.</param>
+/// <param name="ARebuild">Rebuild the section DB from scratch.</param>
+/// <param name="ANoPrune">Keep rows of files that left the section.</param>
+/// <param name="AResolveOnly">Run the resolve passes only, no walk.</param>
+/// <param name="ABuildConfig">--config override of the section's build configuration.</param>
+/// <param name="AWaitLibraryMin">Minutes to wait for the platform library.</param>
+/// <param name="ARequireLibrary">Refuse the section when the platform library is not ready.</param>
+/// <param name="ACondCopies">The manifest's conditionalCopies setting.</param>
+/// <returns>True when the section built with no failed file.</returns>
+/// <remarks>2.3 G1UNITSRC: the used-unit source that answers {$IF Declared(X)} and a used unit's constant is
+/// process-wide (PPSetUnitSource). A project section installs the platform library DB as that source; it was
+/// never removed, so in one sequential `index --all` a folder or library section that ran after a project
+/// section parsed with the project's lookups, and its symbols and fingerprints depended on section order. Each
+/// section now starts with NO source (a section that needs one installs its own) and the caller's source is
+/// put back when the section ends, by exception too. Not thread-safe: the sequential path builds one section at
+/// a time; --jobs N runs each section in its own child process.</remarks>
+function BuildPlanItem(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok too-many-parameters@ca1e -- REVIEWED 2026-12-21 v230 G1UNITSRC: the scoping wrapper repeats BuildPlanItemInScope's signature 1:1 so every caller stays unchanged
+  AForceReparse: Boolean = False; ARebuild: Boolean = False; ANoPrune: Boolean = False;
+  AResolveOnly: Boolean = False; const ABuildConfig: string = ''; AWaitLibraryMin: Integer = 0;
+  ARequireLibrary: Boolean = False; const ACondCopies: string = ''): Boolean;
+begin
+  var OuterSource: IPPUnitSource:= PPUnitSource;
+  PPSetUnitSource(nil);
+  try
+    Result:= BuildPlanItemInScope(AItem, ADocs, APreprocess, AForceReparse, ARebuild, ANoPrune, AResolveOnly,
+      ABuildConfig, AWaitLibraryMin, ARequireLibrary, ACondCopies);
+  finally
+    PPSetUnitSource(OuterSource);
+  end;
+end;
 /// <summary>Waits for ANY child in the --jobs pool to finish and reaps it: reads
 /// its exit code, closes its handle and compacts the pool.</summary>
 /// <param name="AHandles">The pool of child process handles; only the first ACount are live.</param>
