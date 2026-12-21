@@ -239,7 +239,7 @@ begin
   var Dir:= CopyFixture('print');
   var Proj:= TPath.Combine(Dir, 'Gn.dproj');
   var A:= GateTreeFingerprint(Proj);
-  Assert.AreEqual<Integer>(40, Length(A), 'SHA-1 hex');
+  Assert.AreEqual<Integer>(40, Length(A), 'SHA-1 hex');  // dl:ok large-magic-number@e675 -- REVIEWED 2026-12-21 LZ22-7: fixture value
   TFile.SetLastWriteTime(TPath.Combine(Dir, 'GnMain.pas'), IncDay(Now, 1));
   Assert.AreEqual<string>(A, GateTreeFingerprint(Proj), 'a touch is no change');
   TFile.WriteAllText(TPath.Combine(Dir, 'Gn.res'), 'x');
@@ -334,7 +334,7 @@ begin
   var B:= Default(TBuildOutcome);
   B.Ok:= True;
   var M:= Default(TCompilerFinding);
-  M.RawPath:= 'C:\x\GnMain.pas';
+  M.RawPath:= 'C:\x\GnMain.pas';  // dl:ok hardcoded-absolute-path@a8f2 -- REVIEWED 2026-12-21 LZ22-7: fixture value
   M.Code:= 'H2077';
   M.Severity:= 'Hint';
   M.LineNo:= 12;

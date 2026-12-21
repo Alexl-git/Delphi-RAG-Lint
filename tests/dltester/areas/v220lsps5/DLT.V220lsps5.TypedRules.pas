@@ -64,7 +64,6 @@ uses
   DRagLint.V220.TypedRules2,
   DLT.Paths,
   DLT.WorkDir,
-  DLT.Process,
   DLT.Engine;
 
 const

@@ -8,6 +8,6 @@ interface
 implementation
 
 uses
-  DLT.V220lsps7p.LspEdges;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-21 LSPS7P: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V220lsps7p.LspEdges;  // dl:ok unused-unit-in-uses@9850 -- REVIEWED 2026-12-21 LZ22-7: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

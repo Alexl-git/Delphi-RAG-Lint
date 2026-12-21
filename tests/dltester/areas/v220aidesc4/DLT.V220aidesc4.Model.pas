@@ -9,8 +9,7 @@ interface
 uses
   System.SysUtils,
   System.IOUtils,
-  DUnitX.TestFramework,
-  DragLint.Plugin.AiDescribeModel;
+  DUnitX.TestFramework;
 
 type
   /// <summary>Settings round trip, visibility, command lines and the no-secret guard.</summary>
@@ -44,6 +43,9 @@ type
 
 implementation
 
+uses
+  DragLint.Plugin.AiDescribeModel;
+
 function ScratchFile: string;
 begin
   Result:= TPath.Combine(TPath.Combine(TPath.GetTempPath, 'dlt-aidesc4-' + TGUID.NewGuid.ToString), 'drag-lint\settings.json');
@@ -63,8 +65,8 @@ begin
   Assert.AreEqual('http://localhost:11434/v1', S.Endpoint);
   Assert.AreEqual('relative', S.SendPaths);
   Assert.IsFalse(S.AllowRemote);
-  Assert.AreEqual(400, S.MaxTokens);  // dl:ok large-magic-number@5138, magic-literal@5138 -- REVIEWED 2026-12-21 AIDESC4: the literal is the expected default / sample value the test pins; naming it would hide the pinned number
-  Assert.AreEqual(120, S.TimeoutSec);  // dl:ok large-magic-number@4c58, magic-literal@4c58 -- REVIEWED 2026-12-21 AIDESC4: the literal is the expected default / sample value the test pins; naming it would hide the pinned number
+  Assert.AreEqual(400, S.MaxTokens);  // dl:ok large-magic-number@5138 -- REVIEWED 2026-12-21 LZ22-7: fixture value
+  Assert.AreEqual(120, S.TimeoutSec);  // dl:ok large-magic-number@4c58 -- REVIEWED 2026-12-21 LZ22-7: fixture value
 end;
 
 procedure TDLV220AiIdeModelTest.SaveKeepsForeignKeysAndRoundTrips;
@@ -83,7 +85,7 @@ begin
     Assert.IsTrue(L.Enabled);
     Assert.AreEqual('llama3', L.Model);
     Assert.AreEqual('basename', L.SendPaths);
-    Assert.AreEqual(200, L.MaxTokens);  // dl:ok large-magic-number@0fc0, magic-literal@0fc0 -- REVIEWED 2026-12-21 AIDESC4: the literal is the expected default / sample value the test pins; naming it would hide the pinned number
+    Assert.AreEqual(200, L.MaxTokens);  // dl:ok large-magic-number@0fc0 -- REVIEWED 2026-12-21 LZ22-7: fixture value
     var Text:= TFile.ReadAllText(F, TEncoding.UTF8);
     Assert.IsTrue(Text.Contains('"theme"'), 'foreign top-level key kept');
     Assert.IsTrue(Text.Contains('MY_KEY'), 'apiKeyEnv kept');
@@ -96,19 +98,19 @@ end;
 procedure TDLV220AiIdeModelTest.DescribeButtonVisibility;
 begin
   var S:= DefaultAiPageSettings;
-  Assert.IsFalse(AiDescribeButtonVisible(S, False, 'C:\b'), 'off by default -> hidden');  // dl:ok hardcoded-absolute-path@460b -- REVIEWED 2026-12-21 AIDESC4: sample string handed to a pure string builder; nothing opens it
+  Assert.IsFalse(AiDescribeButtonVisible(S, False, 'C:\b'), 'off by default -> hidden');  // dl:ok hardcoded-absolute-path@460b -- REVIEWED 2026-12-21 LZ22-7: fixture value
   S.Enabled:= True;
-  Assert.IsTrue(AiDescribeButtonVisible(S, False, 'C:\b'), 'enabled + bundle -> visible');  // dl:ok hardcoded-absolute-path@53f0 -- REVIEWED 2026-12-21 AIDESC4: sample string handed to a pure string builder; nothing opens it
-  Assert.IsFalse(AiDescribeButtonVisible(S, True, 'C:\b'), 'policy off -> hidden');  // dl:ok hardcoded-absolute-path@c2bc -- REVIEWED 2026-12-21 AIDESC4: sample string handed to a pure string builder; nothing opens it
+  Assert.IsTrue(AiDescribeButtonVisible(S, False, 'C:\b'), 'enabled + bundle -> visible');  // dl:ok hardcoded-absolute-path@53f0 -- REVIEWED 2026-12-21 LZ22-7: fixture value
+  Assert.IsFalse(AiDescribeButtonVisible(S, True, 'C:\b'), 'policy off -> hidden');  // dl:ok hardcoded-absolute-path@c2bc -- REVIEWED 2026-12-21 LZ22-7: fixture value
   Assert.IsFalse(AiDescribeButtonVisible(S, False, ''), 'no bundle -> hidden');
 end;
 
 procedure TDLV220AiIdeModelTest.CommandLinesCarryNoSecret;
 begin
-  var Real:= BuildDescribeCmdLine('C:\x\drag-lint.exe', 'C:\b\bundle\', False);  // dl:ok hardcoded-absolute-path@12b1 -- REVIEWED 2026-12-21 AIDESC4: sample string handed to a pure string builder; nothing opens it
+  var Real:= BuildDescribeCmdLine('C:\x\drag-lint.exe', 'C:\b\bundle\', False);  // dl:ok hardcoded-absolute-path@12b1 -- REVIEWED 2026-12-21 LZ22-7: fixture value
   Assert.AreEqual('"C:\x\drag-lint.exe" describe --bundle "C:\b\bundle"', Real);
-  Assert.AreEqual('"C:\x\drag-lint.exe" describe --bundle "C:\b\bundle" --dry-run', BuildDescribeCmdLine('C:\x\drag-lint.exe', 'C:\b\bundle', True));  // dl:ok hardcoded-absolute-path@8d7f -- REVIEWED 2026-12-21 AIDESC4: sample string handed to a pure string builder; nothing opens it
-  var Cred:= BuildCredentialCmdLine('C:\x\drag-lint.exe', 'set', 'http://localhost:11434/v1');  // dl:ok hardcoded-absolute-path@76de -- REVIEWED 2026-12-21 AIDESC4: sample string handed to a pure string builder; nothing opens it
+  Assert.AreEqual('"C:\x\drag-lint.exe" describe --bundle "C:\b\bundle" --dry-run', BuildDescribeCmdLine('C:\x\drag-lint.exe', 'C:\b\bundle', True));  // dl:ok hardcoded-absolute-path@8d7f -- REVIEWED 2026-12-21 LZ22-7: fixture value
+  var Cred:= BuildCredentialCmdLine('C:\x\drag-lint.exe', 'set', 'http://localhost:11434/v1');  // dl:ok hardcoded-absolute-path@76de -- REVIEWED 2026-12-21 LZ22-7: fixture value
   Assert.AreEqual('"C:\x\drag-lint.exe" ai-credential set --integration describe --endpoint "http://localhost:11434/v1"', Cred);
   Assert.IsFalse(SameText(CredentialStatusText(0), CredentialStatusText(1)));
 end;
@@ -144,7 +146,7 @@ begin
   Assert.IsTrue(IsSafeEndpoint('http://localhost:11434/v1'));
   Assert.IsTrue(IsSafeEndpoint('https://api.example.com/v1'));
   Assert.IsFalse(IsSafeEndpoint(''), 'empty');
-  Assert.IsFalse(IsSafeEndpoint('ftp://x/v1'), 'scheme');  // dl:ok cleartext-protocol@ee67 -- REVIEWED 2026-12-21 AIDESC4: ftp:// is the negative input of IsSafeEndpoint (must be refused); never connected to
+  Assert.IsFalse(IsSafeEndpoint('ftp://x/v1'), 'scheme');  // dl:ok cleartext-protocol@ee67 -- REVIEWED 2026-12-21 LZ22-7: fixture value
   Assert.IsFalse(IsSafeEndpoint('http://x/v1" --evil'), 'quote');
   Assert.IsFalse(IsSafeEndpoint('http://x/v1 --evil'), 'space');
   Assert.IsFalse(IsSafeEndpoint('http://x/v1&calc'), 'shell char');

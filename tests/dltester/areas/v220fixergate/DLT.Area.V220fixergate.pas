@@ -7,6 +7,6 @@ interface
 implementation
 
 uses
-  DLT.V220fixergate.Gate;
+  DLT.V220fixergate.Gate;  // dl:ok unused-unit-in-uses@a2a7 -- REVIEWED 2026-12-21 LZ22-7: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
