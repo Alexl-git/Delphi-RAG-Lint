@@ -429,7 +429,9 @@ uses
   DLT.Area.V210chgsigverb in 'areas\v210chgsigverb\DLT.Area.V210chgsigverb.pas',
   DLT.Area.V210testshow in 'areas\v210testshow\DLT.Area.V210testshow.pas',
   DLT.Area.V210covgate in 'areas\v210covgate\DLT.Area.V210covgate.pas',
-  DLT.Area.V210lintspeed3a in 'areas\v210lintspeed3a\DLT.Area.V210lintspeed3a.pas';
+  DLT.Area.V210lintspeed3a in 'areas\v210lintspeed3a\DLT.Area.V210lintspeed3a.pas',
+  DLT.Area.V210lintspeed3c in 'areas\v210lintspeed3c\DLT.Area.V210lintspeed3c.pas',
+  DLT.V210lintspeed3c.RunMemos in 'areas\v210lintspeed3c\DLT.V210lintspeed3c.RunMemos.pas';
 
 const
   EXIT_FAILED = 1;
