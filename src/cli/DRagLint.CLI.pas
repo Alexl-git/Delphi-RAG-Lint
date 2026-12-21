@@ -15119,7 +15119,20 @@ begin
           2026-08-13). Targeted has already been through the ownership and
           --project filters, so passing it inherits both. See
           TDocLintRules.FixEditsForDocDrift's remarks. }
-        var DDEdits: TArray<TTextEdit>:= DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift(AStore, Targeted, DocRenderOptionsFor(AArgs, APrimaryDb));
+        { LINTFIX22: a run narrowed to rule X repairs only what X reported: --fix-rule names it, else --rule (one id or a comma list).
+          The doc repair rewrites a whole comment, so a decl that also carries another rule's fixable drift is left alone
+          and named on stderr (re-run without --rule, or name both rules). }
+        var DDOnlyRules: TArray<string>:= nil;
+        if AArgs.FixRule <> '' then DDOnlyRules:= [AArgs.FixRule]
+        else if AArgs.RuleList <> '' then DDOnlyRules:= AArgs.RuleList.Split([','])
+        else if AArgs.Rule <> '' then DDOnlyRules:= [AArgs.Rule];
+        var DDSkipped: TArray<string>;
+        var DDEdits: TArray<TTextEdit>:= DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift(AStore, Targeted,
+          DocRenderOptionsFor(AArgs, APrimaryDb), DDOnlyRules, DDSkipped);
+        if Length(DDSkipped) > 0 then
+          Writeln(ErrOutput, Format('drag-lint: note: %d declaration(s) not repaired: --rule %s covers only part of their doc drift, ' +
+            'and the doc repair rewrites the whole comment. Run without --rule, or name every rule listed: %s.',
+            [Length(DDSkipped), string.Join(',', DDOnlyRules), string.Join('; ', DDSkipped)]));
         if Length(DDEdits) > 0 then
         begin
           Edits:= Edits + DDEdits;

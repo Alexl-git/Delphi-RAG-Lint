@@ -16,8 +16,8 @@
     "version": "1.35.1-alpha"
   },
   "features/allow.md": {
-    "hash": "5d0bec6424f302ef01dbfa1d57d9204ded230494cfb7ca176e7bb9c29ca30c5d",
-    "version": "1.68.3-alpha"
+    "hash": "9d4d37ff4a13e18f5c3b28b5278813f669a688e86208f376ecd41caeb56b2d3c",
+    "version": "2.0.1"
   },
   "features/ambiguous-calls.md": {
     "hash": "4dc556b3a6a5c0f7b25478f2a31ece61daed2a4277797903adf63ca386754b4d",
@@ -356,8 +356,8 @@
     "version": "1.66.0-alpha"
   },
   "features/doc-engine-refresh.md": {
-    "hash": "ed7a2f90dc3217bd5c42b4be95fc3e0fca96f8873c88fc32c4cdddad19ba7415",
-    "version": "1.66.0-alpha"
+    "hash": "19b86361b510e337cd3abf965e267176030352ba27f4da9e13c83540e7ecbdf5",
+    "version": "2.0.1"
   },
   "features/doc-forget.md": {
     "hash": "e6829f4db38cb5c2da67f8970bbd48072a36b3b77f02f907947970fada325e5a",
