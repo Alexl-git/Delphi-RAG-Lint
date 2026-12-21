@@ -218,6 +218,9 @@
             <DesignClass>TForm</DesignClass>
         </DCCReference>
         <DCCReference Include="DragLint.Plugin.Cmd.ExtractConst.pas"/>
+        <DCCReference Include="DragLint.Plugin.RefactorDialogModel.pas"/>
+        <DCCReference Include="DragLint.Plugin.RefactorDialog.pas"/>
+        <DCCReference Include="DragLint.Plugin.RefactorDialogIde.pas"/>
         <DCCReference Include="DragLint.Plugin.Cmd.FindUsagesScope.pas"/>
         <DCCReference Include="DragLint.Plugin.EditorLocalMenu.pas"/>
         <BuildConfiguration Include="Base">

@@ -1,0 +1,448 @@
+unit DragLint.Plugin.RefactorDialogModel;
+
+{ The pure half of the shared refactor dialog (2.1 row F02): field spec -> command line, the refactor-preview/1
+  parser, Apply enablement (a non-refused preview of the CURRENT field values), the refusal banner and the hunk
+  text the dialog shows.
+
+  No VCL and no ToolsAPI here: DLTester links it (area v210refdlg). The form is DragLint.Plugin.RefactorDialog;
+  the IDE glue (caret, unsaved buffers, reload) is DragLint.Plugin.RefactorDialogIde.
+
+  Contract read here: refactor-preview/1 (src\refactor\DRagLint.Refactor.Preview.pas, row F01). Every refactor
+  verb prints it for --preview-json; its apply_cmd is the exact command line Apply runs. }
+
+interface
+
+type
+  /// <summary>The control a refactor dialog field is shown with.</summary>
+  TRefactorFieldKind = (
+    /// <summary>One line of text (TEdit).</summary>
+    rfkEdit,
+    /// <summary>One of Items (TComboBox, drop-down list).</summary>
+    rfkCombo,
+    /// <summary>Any subset of Items (TCheckListBox); the value is the checked items joined by ValueSep.</summary>
+    rfkChecklist,
+    /// <summary>Rows of Columns cells (TStringGrid); the value is one line per row, cells joined by #9.</summary>
+    rfkGrid);
+
+  /// <summary>One input field of a refactor dialog and the command-line argument it becomes.</summary>
+  /// <remarks>
+  /// Argument rule (RefactorArgs): an empty value adds nothing. Flag '' makes the value a positional argument.
+  /// rfkEdit / rfkCombo: Flag value. rfkChecklist: Flag "item1,item2" (ValueSep, ',' when empty).
+  /// rfkGrid: one Flag "cell1:cell2" per non-empty row (cells joined by ValueSep, ':' when empty).
+  /// Value type, no ownership.
+  /// </remarks>
+  TRefactorField = record
+    /// <summary>The label shown left of the control.</summary>
+    Caption: string;
+    /// <summary>The verb flag this field fills ('--new-name'); '' = positional.</summary>
+    Flag: string;
+    /// <summary>The control.</summary>
+    Kind: TRefactorFieldKind;
+    /// <summary>The initial value (see the argument rule for checklist and grid).</summary>
+    Value: string;
+    /// <summary>The choices of a combo or checklist.</summary>
+    Items: TArray<string>;
+    /// <summary>The column titles of a grid.</summary>
+    Columns: TArray<string>;
+    /// <summary>Checklist / grid cell separator on the command line ('' = the kind's default).</summary>
+    ValueSep: string;
+    /// <summary>Preview refuses to run while this field is empty (MissingRequiredField).</summary>
+    Required: Boolean;
+    /// <summary>An edit field (no Items) with a caption, flag, value and required flag.</summary>
+    /// <param name="pCaption">The label.</param>
+    /// <param name="pFlag">The verb flag; '' = positional.</param>
+    /// <param name="pValue">The initial text.</param>
+    /// <param name="pRequired">Preview needs a value.</param>
+    /// <returns>The field.</returns>
+    class function Edit(const pCaption, pFlag, pValue: string; pRequired: Boolean): TRefactorField; static;
+  end;
+
+  /// <summary>Everything a refactor dialog needs to build its preview command line.</summary>
+  /// <remarks>Value type. The preview line is `"ExePath" Verb FixedArgs... field args... --preview-json`.</remarks>
+  TRefactorDialogSpec = record
+    /// <summary>The window caption ('drag-lint: Safe Delete').</summary>
+    Title: string;
+    /// <summary>The command as the user knows it ('Safe Delete'); names it in the unsaved-buffer refusal.</summary>
+    What: string;
+    /// <summary>drag-lint.exe.</summary>
+    ExePath: string;
+    /// <summary>The verb ('safe-delete', 'lint').</summary>
+    Verb: string;
+    /// <summary>Arguments that never change in this dialog ('--db', path, ...), each one element, unquoted.</summary>
+    FixedArgs: TArray<string>;
+    /// <summary>The input fields, top to bottom; their arguments follow FixedArgs in this order.</summary>
+    Fields: TArray<TRefactorField>;
+    /// <summary>Stall budget of the preview run in ms (0 = the dialog's default).</summary>
+    PreviewStallMs: Integer;
+    /// <summary>Stall budget of the apply run in ms (0 = the dialog's default).</summary>
+    ApplyStallMs: Integer;
+  end;
+
+  /// <summary>One hunk of a parsed preview (refactor-preview/1 hunk object).</summary>
+  TRefactorHunk = record
+    /// <summary>old_start.</summary>
+    OldStart: Integer;
+    /// <summary>old_lines.</summary>
+    OldLines: Integer;
+    /// <summary>new_start.</summary>
+    NewStart: Integer;
+    /// <summary>new_lines.</summary>
+    NewLines: Integer;
+    /// <summary>The prefixed hunk body, lines joined by #10.</summary>
+    Text: string;
+  end;
+
+  /// <summary>One file of a parsed preview.</summary>
+  TRefactorPreviewFile = record
+    /// <summary>The file's path.</summary>
+    Path: string;
+    /// <summary>ansi | utf8 | utf8-bom | utf16-bom.</summary>
+    Encoding: string;
+    /// <summary>crlf | lf.</summary>
+    LineBreak: string;
+    /// <summary>The hunks, top to bottom.</summary>
+    Hunks: TArray<TRefactorHunk>;
+  end;
+
+  /// <summary>A parsed refactor-preview/1 document, or why the output was not one.</summary>
+  /// <remarks>Value type. Valid = False: ParseError says why and every other field is empty.</remarks>
+  TRefactorPreviewDoc = record
+    /// <summary>The output held one refactor-preview/1 object.</summary>
+    Valid: Boolean;
+    /// <summary>Why Valid is False ('' when it is True).</summary>
+    ParseError: string;
+    /// <summary>verb.</summary>
+    Verb: string;
+    /// <summary>target.</summary>
+    Target: string;
+    /// <summary>The document has a "refused" object.</summary>
+    Refused: Boolean;
+    /// <summary>refused.code.</summary>
+    RefusalCode: string;
+    /// <summary>refused.reason.</summary>
+    RefusalReason: string;
+    /// <summary>files.</summary>
+    Files: TArray<TRefactorPreviewFile>;
+    /// <summary>apply_cmd.</summary>
+    ApplyCmd: string;
+    /// <summary>The paths of Files, in order (the targets the unsaved-buffer check and the reload use).</summary>
+    /// <returns>One path per file.</returns>
+    function Paths: TArray<string>;
+  end;
+
+  /// <summary>Receives one engine run's result on the main thread.</summary>
+  /// <param name="pExitCode">The child's exit code (-1 = could not start).</param>
+  /// <param name="pOutput">stdout and stderr, interleaved.</param>
+  TRefactorRunnerDone = reference to procedure(pExitCode: Integer; const pOutput: string);
+
+  /// <summary>Runs one engine command line and calls pDone exactly once on the main thread.</summary>
+  /// <param name="pCmdLine">The full command line.</param>
+  /// <param name="pStallMs">The stall budget in ms.</param>
+  /// <param name="pDone">The result callback.</param>
+  /// <remarks>Production: DefaultRefactorRunner (RunRefactorCliAsync, off the main thread). Tests: a stub that
+  /// records the line and answers with a canned preview at once.</remarks>
+  TRefactorRunner = reference to procedure(const pCmdLine: string; pStallMs: Integer; const pDone: TRefactorRunnerDone);
+
+/// <summary>Quotes one command-line argument the way CommandLineToArgvW reads it back.</summary>
+/// <param name="pArg">The argument.</param>
+/// <returns>pArg unchanged when it is non-empty and holds no space, tab or quote; else quoted, with embedded quotes
+/// and the backslashes before them escaped.</returns>
+function QuoteCmdArg(const pArg: string): string;
+
+/// <summary>The arguments the fields add, in field order (see TRefactorField for the rule).</summary>
+/// <param name="pFields">The field specs (for Flag, Kind and ValueSep).</param>
+/// <param name="pValues">The current values, one per field; a missing value counts as empty.</param>
+/// <returns>The arguments, unquoted.</returns>
+function RefactorArgs(const pFields: TArray<TRefactorField>; const pValues: TArray<string>): TArray<string>;
+
+/// <summary>The preview command line for the current field values.</summary>
+/// <param name="pSpec">The dialog spec.</param>
+/// <param name="pValues">The current values, one per field.</param>
+/// <returns>`"exe" verb fixed... fields... --preview-json`, each argument through QuoteCmdArg (the exe always quoted).</returns>
+function BuildPreviewCmdLine(const pSpec: TRefactorDialogSpec; const pValues: TArray<string>): string;
+
+/// <summary>The first required field without a value.</summary>
+/// <param name="pFields">The field specs.</param>
+/// <param name="pValues">The current values.</param>
+/// <returns>Its caption; '' when every required field has a value.</returns>
+function MissingRequiredField(const pFields: TArray<TRefactorField>; const pValues: TArray<string>): string;
+
+/// <summary>Parses an engine's --preview-json output.</summary>
+/// <param name="pOutput">stdout and stderr interleaved: the JSON object is found from the first line that starts with
+/// '{' to the last '}', so engine notes before or after it are skipped.</param>
+/// <returns>The document; Valid = False with ParseError for no JSON, broken JSON or another schema.</returns>
+function ParseRefactorPreview(const pOutput: string): TRefactorPreviewDoc;
+
+/// <summary>Whether Apply may run.</summary>
+/// <param name="pDoc">The last preview.</param>
+/// <param name="pPreviewedValues">The field values that preview was run with.</param>
+/// <param name="pCurrentValues">The field values now.</param>
+/// <returns>True only for a valid, not refused preview that changes at least one file, has an apply_cmd, and was run
+/// with exactly the current values (editing a field after Preview makes the preview stale).</returns>
+function CanApplyPreview(const pDoc: TRefactorPreviewDoc; const pPreviewedValues, pCurrentValues: TArray<string>): Boolean;
+
+/// <summary>The one-line banner above the file list.</summary>
+/// <param name="pDoc">The last preview.</param>
+/// <param name="pExitCode">Its run's exit code.</param>
+/// <returns>'Refused (code): reason' | 'Nothing to change.' | 'N file(s), M change(s). Check them, then Apply.' |
+/// 'No preview: ...' for output that is not a preview.</returns>
+function PreviewBanner(const pDoc: TRefactorPreviewDoc; pExitCode: Integer): string;
+
+/// <summary>The file list row of one previewed file.</summary>
+/// <param name="pFile">The file.</param>
+/// <returns>'&lt;name&gt;  (N hunk(s), +A -R)'.</returns>
+function PreviewFileCaption(const pFile: TRefactorPreviewFile): string;
+
+/// <summary>The memo text of one previewed file: every hunk under its '@@ -os,ol +ns,nl @@' header.</summary>
+/// <param name="pFile">The file.</param>
+/// <returns>The text, lines joined by CRLF.</returns>
+function PreviewHunkText(const pFile: TRefactorPreviewFile): string;
+
+/// <summary>Whether two value lists are equal element by element.</summary>
+/// <param name="pA">One list.</param>
+/// <param name="pB">The other.</param>
+/// <returns>True when both have the same length and the same strings (case-sensitive).</returns>
+function SameValues(const pA, pB: TArray<string>): Boolean;
+
+implementation
+
+uses
+  System.SysUtils,
+  System.StrUtils,
+  System.JSON;
+
+const
+  PREVIEW_SCHEMA = 'refactor-preview/1';
+  PREVIEW_FLAG = '--preview-json';
+  DEFAULT_LIST_SEP = ',';
+  DEFAULT_CELL_SEP = ':';
+  GRID_CELL_SEP = #9;
+
+class function TRefactorField.Edit(const pCaption, pFlag, pValue: string; pRequired: Boolean): TRefactorField;
+begin
+  Result:= Default(TRefactorField);
+  Result.Caption:= pCaption;
+  Result.Flag:= pFlag;
+  Result.Kind:= rfkEdit;
+  Result.Value:= pValue;
+  Result.Required:= pRequired;
+end;
+
+function TRefactorPreviewDoc.Paths: TArray<string>;
+begin
+  SetLength(Result, Length(Files));
+  for var I: Integer:= 0 to High(Files) do Result[I]:= Files[I].Path;
+end;
+
+function QuoteCmdArg(const pArg: string): string;
+var
+  Slashes: Integer;
+begin
+  if (pArg <> '') and (pArg.IndexOfAny([' ', #9, '"']) < 0) then Exit(pArg);
+  Result:= '"';
+  Slashes:= 0;
+  for var C: Char in pArg do
+  begin
+    if C = '\' then
+    begin
+      Inc(Slashes);
+      Continue;
+    end;
+    if C = '"' then Result:= Result + StringOfChar('\', Slashes * 2 + 1) + '"'
+    else Result:= Result + StringOfChar('\', Slashes) + C;
+    Slashes:= 0;
+  end;
+  Result:= Result + StringOfChar('\', Slashes * 2) + '"';
+end;
+
+function ValueAt(const pValues: TArray<string>; pIndex: Integer): string;
+begin
+  Result:= if pIndex <= High(pValues) then pValues[pIndex] else '';
+end;
+
+function SepOf(const pField: TRefactorField): string;
+begin
+  if pField.ValueSep <> '' then Exit(pField.ValueSep);
+  Result:= if pField.Kind = rfkGrid then DEFAULT_CELL_SEP else DEFAULT_LIST_SEP;
+end;
+
+procedure AddArg(var pArgs: TArray<string>; const pFlag, pValue: string);
+begin
+  if pFlag <> '' then pArgs:= pArgs + [pFlag];
+  pArgs:= pArgs + [pValue];
+end;
+
+function RefactorArgs(const pFields: TArray<TRefactorField>; const pValues: TArray<string>): TArray<string>;
+begin
+  Result:= nil;
+  for var I: Integer:= 0 to High(pFields) do
+  begin
+    var V: string:= ValueAt(pValues, I);
+    if V = '' then Continue;
+    case pFields[I].Kind of
+      rfkChecklist:
+        AddArg(Result, pFields[I].Flag, V.Replace(sLineBreak, SepOf(pFields[I])).Replace(#10, SepOf(pFields[I])));
+      rfkGrid:
+        for var Row: string in V.Split([#13#10, #10]) do
+          if Row.Replace(GRID_CELL_SEP, '').Trim <> '' then
+            AddArg(Result, pFields[I].Flag, Row.Replace(GRID_CELL_SEP, SepOf(pFields[I])));
+    else
+      AddArg(Result, pFields[I].Flag, V);
+    end;
+  end;
+end;
+
+function BuildPreviewCmdLine(const pSpec: TRefactorDialogSpec; const pValues: TArray<string>): string;
+begin
+  Result:= '"' + pSpec.ExePath + '" ' + QuoteCmdArg(pSpec.Verb);
+  for var A: string in pSpec.FixedArgs do Result:= Result + ' ' + QuoteCmdArg(A);
+  for var A: string in RefactorArgs(pSpec.Fields, pValues) do Result:= Result + ' ' + QuoteCmdArg(A);
+  Result:= Result + ' ' + PREVIEW_FLAG;
+end;
+
+function MissingRequiredField(const pFields: TArray<TRefactorField>; const pValues: TArray<string>): string;
+begin
+  for var I: Integer:= 0 to High(pFields) do
+    if pFields[I].Required and (Trim(ValueAt(pValues, I)) = '') then Exit(pFields[I].Caption);
+  Result:= '';
+end;
+
+function Invalid(const pWhy: string): TRefactorPreviewDoc;
+begin
+  Result:= Default(TRefactorPreviewDoc);
+  Result.ParseError:= pWhy;
+end;
+
+// The JSON object in an interleaved output: from the first line that starts with an open brace to the last close brace.
+function JsonSpan(const pOutput: string): string;
+var
+  First: Integer;
+  Last : Integer;
+begin
+  Result:= '';
+  First:= if pOutput.StartsWith('{') then 1 else Pos(#10'{', pOutput);
+  if First = 0 then Exit;
+  if pOutput[First] = #10 then Inc(First);
+  Last:= pOutput.LastIndexOf('}') + 1;
+  if Last > First then Result:= Copy(pOutput, First, Last - First + 1);
+end;
+
+function IntOf(const pObj: TJSONObject; const pName: string): Integer;
+begin
+  Result:= 0;
+  var V: TJSONValue:= pObj.GetValue(pName);
+  if V is TJSONNumber then Result:= TJSONNumber(V).AsInt;
+end;
+
+function StrOf(const pObj: TJSONObject; const pName: string): string;
+begin
+  Result:= '';
+  var V: TJSONValue:= pObj.GetValue(pName);
+  if V is TJSONString then Result:= TJSONString(V).Value;
+end;
+
+function ParseFile(const pObj: TJSONObject): TRefactorPreviewFile;
+begin
+  Result:= Default(TRefactorPreviewFile);
+  Result.Path:= StrOf(pObj, 'path');
+  Result.Encoding:= StrOf(pObj, 'encoding');
+  Result.LineBreak:= StrOf(pObj, 'line_break');
+  var Arr: TJSONValue:= pObj.GetValue('hunks');
+  if not (Arr is TJSONArray) then Exit;
+  for var V: TJSONValue in TJSONArray(Arr) do
+  begin
+    if not (V is TJSONObject) then Continue;
+    var H: TRefactorHunk;
+    H.OldStart:= IntOf(TJSONObject(V), 'old_start');
+    H.OldLines:= IntOf(TJSONObject(V), 'old_lines');
+    H.NewStart:= IntOf(TJSONObject(V), 'new_start');
+    H.NewLines:= IntOf(TJSONObject(V), 'new_lines');
+    H.Text:= StrOf(TJSONObject(V), 'text');
+    Result.Hunks:= Result.Hunks + [H];
+  end;
+end;
+
+function ParseRefactorPreview(const pOutput: string): TRefactorPreviewDoc;
+var
+  Root: TJSONValue;
+begin
+  var Span: string:= JsonSpan(pOutput);
+  if Span = '' then Exit(Invalid('the engine printed no preview'));
+  Root:= TJSONObject.ParseJSONValue(Span);
+  try
+    if not (Root is TJSONObject) then Exit(Invalid('the preview is not valid JSON'));
+    var Obj: TJSONObject:= TJSONObject(Root);
+    if StrOf(Obj, 'schema') <> PREVIEW_SCHEMA then
+      Exit(Invalid('not a ' + PREVIEW_SCHEMA + ' document (schema "' + StrOf(Obj, 'schema') + '")'));
+    Result:= Default(TRefactorPreviewDoc);
+    Result.Valid:= True;
+    Result.Verb:= StrOf(Obj, 'verb');
+    Result.Target:= StrOf(Obj, 'target');
+    Result.ApplyCmd:= StrOf(Obj, 'apply_cmd');
+    var Ref: TJSONValue:= Obj.GetValue('refused');
+    Result.Refused:= Ref is TJSONObject;
+    if Result.Refused then
+    begin
+      Result.RefusalCode:= StrOf(TJSONObject(Ref), 'code');
+      Result.RefusalReason:= StrOf(TJSONObject(Ref), 'reason');
+    end;
+    var Arr: TJSONValue:= Obj.GetValue('files');
+    if (Arr is TJSONArray) and not Result.Refused then
+      for var V: TJSONValue in TJSONArray(Arr) do
+        if V is TJSONObject then Result.Files:= Result.Files + [ParseFile(TJSONObject(V))];
+  finally
+    Root.Free;
+  end;
+end;
+
+function SameValues(const pA, pB: TArray<string>): Boolean;
+begin
+  if Length(pA) <> Length(pB) then Exit(False);
+  for var I: Integer:= 0 to High(pA) do
+    if pA[I] <> pB[I] then Exit(False);
+  Result:= True;
+end;
+
+function CanApplyPreview(const pDoc: TRefactorPreviewDoc; const pPreviewedValues, pCurrentValues: TArray<string>): Boolean;
+begin
+  Result:= pDoc.Valid and not pDoc.Refused and (Length(pDoc.Files) > 0) and (Trim(pDoc.ApplyCmd) <> '')
+    and SameValues(pPreviewedValues, pCurrentValues);
+end;
+
+function HunkCount(const pDoc: TRefactorPreviewDoc): Integer;
+begin
+  Result:= 0;
+  for var F: TRefactorPreviewFile in pDoc.Files do Inc(Result, Length(F.Hunks));
+end;
+
+function PreviewBanner(const pDoc: TRefactorPreviewDoc; pExitCode: Integer): string;
+begin
+  if not pDoc.Valid then Exit(Format('No preview: %s (exit code %d).', [pDoc.ParseError, pExitCode]));
+  if pDoc.Refused then Exit(Format('Refused (%s): %s', [pDoc.RefusalCode, pDoc.RefusalReason]));
+  if Length(pDoc.Files) = 0 then Exit('Nothing to change.');
+  Result:= Format('%d file(s), %d change(s). Check them, then Apply.', [Length(pDoc.Files), HunkCount(pDoc)]);
+end;
+
+function PreviewFileCaption(const pFile: TRefactorPreviewFile): string;
+var
+  Added  : Integer;
+  Removed: Integer;
+begin
+  Added:= 0;
+  Removed:= 0;
+  for var H: TRefactorHunk in pFile.Hunks do
+    for var L: string in H.Text.Split([#10]) do
+      if L.StartsWith('+') then Inc(Added)
+      else if L.StartsWith('-') then Inc(Removed);
+  Result:= Format('%s  (%d hunk(s), +%d -%d)', [ExtractFileName(pFile.Path), Length(pFile.Hunks), Added, Removed]);
+end;
+
+function PreviewHunkText(const pFile: TRefactorPreviewFile): string;
+begin
+  Result:= pFile.Path;
+  for var H: TRefactorHunk in pFile.Hunks do
+    Result:= Result + sLineBreak + Format('@@ -%d,%d +%d,%d @@', [H.OldStart, H.OldLines, H.NewStart, H.NewLines])
+      + sLineBreak + H.Text.Replace(#10, sLineBreak);
+end;
+
+end.

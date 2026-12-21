@@ -166,6 +166,9 @@ contains
   DragLint.Plugin.GridPropDiff.Form in 'DragLint.Plugin.GridPropDiff.Form.pas' {GridPropDiffForm},
   DragLint.Plugin.Cmd.FindUsagesScope in 'DragLint.Plugin.Cmd.FindUsagesScope.pas',
   DragLint.Plugin.Cmd.ExtractConst in 'DragLint.Plugin.Cmd.ExtractConst.pas',
+  DragLint.Plugin.RefactorDialogModel in 'DragLint.Plugin.RefactorDialogModel.pas',
+  DragLint.Plugin.RefactorDialog in 'DragLint.Plugin.RefactorDialog.pas',
+  DragLint.Plugin.RefactorDialogIde in 'DragLint.Plugin.RefactorDialogIde.pas',
   DragLint.Plugin.EditorLocalMenu in 'DragLint.Plugin.EditorLocalMenu.pas';
 
 end.
