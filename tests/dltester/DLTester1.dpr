@@ -576,7 +576,8 @@ uses
   DLT.Area.V220d10 in 'areas\v220d10\DLT.Area.V220d10.pas',
   DLT.V220d10.DmSplitSpec in 'areas\v220d10\DLT.V220d10.DmSplitSpec.pas',
   DLT.Area.V220lsps3 in 'areas\v220lsps3\DLT.Area.V220lsps3.pas',
-  DLT.Area.V220lsps5 in 'areas\v220lsps5\DLT.Area.V220lsps5.pas';
+  DLT.Area.V220lsps5 in 'areas\v220lsps5\DLT.Area.V220lsps5.pas',
+  DLT.Area.V220lsps4 in 'areas\v220lsps4\DLT.Area.V220lsps4.pas';
 
 const
   EXIT_FAILED = 1;

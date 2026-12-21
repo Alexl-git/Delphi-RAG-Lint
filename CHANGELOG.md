@@ -12,6 +12,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `lint` / `lint-all --repo <file.dlrepo>`: the field repository of the schema rules for one run (two projects can share one repository); a repository older than this engine is named once on stderr with `run repo migrate --apply`.
 ### Data modules
 - New (experimental), `datamodule split <module> --part N --preview-json --project <x.dproj>` and `--part N --apply --project <x.dproj> [--plan-hash H] [--no-backup] [--rsvars <bat>] [--platform P]`: the preview is a refactor-preview/1 document of every edit of moving part N into a new module (new unit and .dfm, the module, consumers, .dpr, .dproj; nothing written; its apply_cmd is the apply); the apply builds the project, writes every file or none, builds again and restores the tree when that fails. `--plan --json` gained `plan_hash`. New plan-only MCP tool `datamodule_split_preview`. The .dpr gets the new module after EVERY CreateForm of the original, inline ones too.
+- `typefacts --sites rules` (experimental): also asks the positions the typed rules read -- with targets, cast operands, the sides of an assignment. `with-hides-outer-symbol`, `unsafe-typecast-without-is` and `assignment-narrows` use a fresh answer where the index cannot type the name; no sidecar, no fact, a stale fact or a function = silent, as before. `di-impl-not-implementing` already covers the Spring4D `Implements` case without DelphiLSP.
 
 ## v2.1.0 -- 2026-12-21
 

@@ -49,6 +49,10 @@ type
     /// in key order (file, line, col). Freshness is the caller's check (spec 3.3).</summary>
     /// <returns>The facts; empty when there are none.</returns>
     function AnsweredWithDecl: TArray<TTypeFact>;
+    /// <summary>Every stored fact of one site file (2.2 LSPS4: a rule reads a whole file's facts once).</summary>
+    /// <param name="pPath">Site file (compared case-insensitively).</param>
+    /// <returns>The rows, valid or stale, in line / column order; empty when none.</returns>
+    function FactsOfFile(const pPath: string): TArray<TTypeFact>;
     /// <summary>Writes (replaces) the fact of its site.</summary>
     /// <param name="pFact">The fact; FilePath, Line and Col are the key.</param>
     procedure Put(const pFact: TTypeFact);
@@ -196,6 +200,45 @@ begin
     while not Q.Eof do
     begin
       ReadRow(Q, F);
+      Result:= Result + [F];
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+function TTypeFactsStore.FactsOfFile(const pPath: string): TArray<TTypeFact>;
+begin
+  Result:= nil;
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text:= 'SELECT file_hash, line, col, name, signature, decl_kind, lsp_type_text, owner_qname, member_name, ' +
+      'decl_path, decl_line, decl_hash, settings_hash, lsp_version, outcome, detail FROM type_facts ' +
+      'WHERE file_path = :p COLLATE NOCASE ORDER BY line, col';
+    Q.ParamByName('p').AsString:= pPath;
+    Q.Open;   { column order = the SELECT list: the loop reads by index }
+    while not Q.Eof do
+    begin
+      var F: TTypeFact:= Default(TTypeFact);
+      F.FilePath    := pPath;
+      F.FileHash    := Q.Fields[0].AsString;
+      F.Line        := Q.Fields[1].AsInteger;
+      F.Col         := Q.Fields[2].AsInteger;
+      F.Name        := Q.Fields[3].AsString;
+      F.Signature   := Q.Fields[4].AsString;
+      F.DeclKind    := Q.Fields[5].AsString;
+      F.LspTypeText := Q.Fields[6].AsString;
+      F.OwnerQName  := Q.Fields[7].AsString;
+      F.MemberName  := Q.Fields[8].AsString;
+      F.DeclPath    := Q.Fields[9].AsString;
+      F.DeclLine    := Q.Fields[10].AsInteger;
+      F.DeclHash    := Q.Fields[11].AsString;
+      F.SettingsHash:= Q.Fields[12].AsString;
+      F.LspVersion  := Q.Fields[13].AsString;
+      F.Outcome     := OutcomeOf(Q.Fields[14].AsString);
+      F.Detail      := Q.Fields[15].AsString;
       Result:= Result + [F];
       Q.Next;
     end;

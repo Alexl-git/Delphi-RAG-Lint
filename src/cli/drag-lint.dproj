@@ -492,6 +492,7 @@
         <DCCReference Include="..\lint\v210\DRagLint.V210.ComString.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.RootCertificate.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.UnusedTypeParam.pas"/>
+        <DCCReference Include="..\lint\v220\DRagLint.V220.TypedFacts.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.Modern.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V210.Modern.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.RecordFacts.pas"/>
@@ -791,7 +792,7 @@
         <DCCReference Include="DRagLint.CLI.TypeFacts.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.TypeFacts.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.TypeFactsStore.pas"/>
-        <DCCReference Include="..\lint\v220\DRagLint.V220.TypedFacts.pas"/>
+        <DCCReference Include="..\lint\v220\DRagLint.V220.TypeOnlyFacts.pas"/>
         <DCCReference Include="..\lint\v220\DRagLint.V220.TypedRules2.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.EditCheck.pas"/>
         <DCCReference Include="DRagLint.CLI.VerifyEdit.pas"/>
