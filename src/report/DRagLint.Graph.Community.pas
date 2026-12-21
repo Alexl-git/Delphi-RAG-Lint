@@ -169,21 +169,21 @@ function LouvainCommunities(const pGraph: TCommunityGraph; out pGroups: Integer;
 /// graph has one node per subgroup and starts from the groups of the moves. It stops when the moves leave every node
 /// alone, the refinement merges nothing, or 50 levels ran; a group whose members are not all linked is then split into
 /// its linked parts. No random choice: the same graph gives the same groups on every run.</remarks>
-function LeidenCommunities(const pGraph: TCommunityGraph; out pGroups: Integer;
+function LeidenCommunities(const pGraph: TCommunityGraph; out pGroups: Integer;  // dl:ok unused-public-symbol@9b17 -- REVIEWED 2026-12-21 G13: public so the DLTester white-box tests (DLT.V220g13.Leiden) can call it; the index covers drag-lint.dproj only, not the test project
   pResolution: Integer = COMMUNITY_RESOLUTION_ONE): TArray<Integer>;
 
 /// <summary>Counts the groups whose members are not all linked through members of the same group.</summary>
 /// <param name="pGraph">The graph.</param>
 /// <param name="pGroup">The group of each node.</param>
 /// <returns>The number of such groups; 0 when every group is connected.</returns>
-function DisconnectedCommunities(const pGraph: TCommunityGraph; const pGroup: TArray<Integer>): Integer;
+function DisconnectedCommunities(const pGraph: TCommunityGraph; const pGroup: TArray<Integer>): Integer;  // dl:ok unused-public-symbol@8cb6 -- REVIEWED 2026-12-21 G13: public so the DLTester white-box tests (DLT.V220g13.Leiden) can call it; the index covers drag-lint.dproj only, not the test project
 
 /// <summary>The modularity of a grouping: Sum over groups of in_c / 2m - r (tot_c / 2m)^2.</summary>
 /// <param name="pGraph">The graph.</param>
 /// <param name="pGroup">The group of each node.</param>
 /// <param name="pResolution">Resolution in thousandths.</param>
 /// <returns>The modularity; 0 for a graph without links.</returns>
-function CommunityModularity(const pGraph: TCommunityGraph; const pGroup: TArray<Integer>;
+function CommunityModularity(const pGraph: TCommunityGraph; const pGroup: TArray<Integer>;  // dl:ok unused-public-symbol@8381 -- REVIEWED 2026-12-21 G13: public so the DLTester white-box tests (DLT.V220g13.Leiden) can call it; the index covers drag-lint.dproj only, not the test project
   pResolution: Integer = COMMUNITY_RESOLUTION_ONE): Double;
 
 /// <summary>Reads an algorithm name, case-blind.</summary>
@@ -585,7 +585,35 @@ end;
 function LeidenCommunities(const pGraph: TCommunityGraph; out pGroups: Integer;
   pResolution: Integer = COMMUNITY_RESOLUTION_ONE): TArray<Integer>;
 begin
-  Result:= LouvainCommunities(pGraph, pGroups, pResolution);  { RED stub }
+  var Map: TArray<Integer>;   { node of pGraph -> node of the current graph }
+  SetLength(Map, Length(pGraph.Next));
+  for var V:= 0 to High(Map) do
+    Map[V]:= V;
+  var Graph:= pGraph;
+  var Part: TArray<Integer>:= nil;
+  for var Level:= 1 to MAX_ROUNDS do
+  begin
+    Part:= OneLevel(Graph, pResolution, pGroups, Part);
+    if pGroups = Length(Graph.Next) then
+      Break;
+    var SubCount: Integer;
+    var Sub:= Refined(Graph, Part, pResolution, SubCount);
+    if SubCount = Length(Graph.Next) then
+      Break;
+    var Start: TArray<Integer>;   { each subgroup starts in the group of its members }
+    SetLength(Start, SubCount);
+    for var V:= 0 to High(Sub) do
+      Start[Sub[V]]:= Part[V];
+    for var V:= 0 to High(Map) do
+      Map[V]:= Sub[Map[V]];
+    Graph:= Merged(Graph, Sub, SubCount);
+    Part:= Start;
+  end;
+  SetLength(Result, Length(Map));
+  for var V:= 0 to High(Map) do
+    Result[V]:= Part[Map[V]];
+  { a guard for the level cap: the linked parts of every group, numbered by their first node }
+  Result:= GroupParts(pGraph, Result, pGroups);
 end;
 
 function TryCommunityAlgorithm(const pText: string; out pAlgorithm: TCommunityAlgorithm): Boolean;
@@ -645,10 +673,8 @@ type
 function GroupsBy(const pGraph: TCommunityGraph; pAlgorithm: TCommunityAlgorithm; pResolution: Integer;
   out pGroups: Integer): TArray<Integer>;
 begin
-  if pAlgorithm = caLeiden then
-    Result:= LeidenCommunities(pGraph, pGroups, pResolution)
-  else
-    Result:= LouvainCommunities(pGraph, pGroups, pResolution);
+  Result:= if pAlgorithm = caLeiden then LeidenCommunities(pGraph, pGroups, pResolution) else
+    LouvainCommunities(pGraph, pGroups, pResolution);
 end;
 
 { adds to each group of pWork its stability: per step of COMMUNITY_STABILITY_STEPS the best Jaccard overlap with a group

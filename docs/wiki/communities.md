@@ -6,7 +6,7 @@ Explorer already used to split a folder of more than 60 units into areas, now on
 
 ```
 drag-lint communities --db <db> [--level unit|routine] [--resolution <r>] [--exclude-hubs] [--limit <n>]
-                      [--json] [--output <file>]
+                      [--algorithm louvain|leiden] [--stability] [--json] [--output <file>]
 ```
 
 ## What is measured
@@ -49,6 +49,31 @@ communities: 2 (level unit, resolution 1.0; 29 units, 22 links, 19 isolated; hub
 The same index gives the same bytes, whatever order the index holds its files in: the units are numbered by their path
 before the pass runs.
 
+## Leiden and stability (2.2)
+
+Louvain can leave a group whose members are not linked to each other: a unit that held two halves together moves to
+another group later in the pass, and the two halves stay one group with no link between them.
+
+* **`--algorithm leiden`** -- the Leiden method (Traag, Waltman and van Eck, 2019): the same moves, then a refinement
+  inside every group before the groups are merged, so no group is ever disconnected. There is no random choice in it:
+  the same index still gives the same bytes. The default stays `louvain` (also Project Explorer's): on real project
+  indexes the two gave the same modularity and Louvain left no disconnected group, so Leiden is the safe choice, not a
+  better one.
+* **`--stability`** -- adds the quality figures: the **modularity** of the groups, the number of **disconnected**
+  groups, and a **stability** score. The pass runs again at 0.75, 0.9, 1.1 and 1.25 times the resolution; the stability
+  of a group is the mean of its best Jaccard overlap with a group of each of those runs (1.00 = the same members every
+  time). The header shows the score of all groups, weighted by size.
+
+```
+communities: 10 (level unit, algorithm leiden, resolution 1.0; 755 units, 3615 links, 0 isolated; hubs left out: none)
+quality: modularity 0.577, 0 disconnected, stability 0.72 across resolutions 0.75, 0.9, 1.1, 1.25
+  #0  154 members  cohesion 0.50  stability 0.59  DRagLint.CLI.Common (src)
+```
+
+A low stability says the group is a cut through a larger tangle rather than a part that stands on its own. In `--json`
+the document gains `"algorithm"`, `"modularity"`, `"disconnected"`, `"stability"`, `"stability_resolutions"` and a
+`"stability"` per community. Without the two flags the output is the 2.1 output, byte for byte.
+
 ## In report
 
 `report` shows the unit-level result (resolution 1.0, hubs kept) as its last section, and its JSON carries the same
@@ -63,4 +88,4 @@ own units; 3 = unknown flag.
 
 [report](report), [explorer](explorer), [Export Graph DOT](Export-Graph-DOT). Source:
 `src\report\DRagLint.Graph.Community.pas` (the pass), `src\cli\DRagLint.CLI.Communities.pas` (the verb). Tests: DLTester
-area `v210community`.
+area `v210community`, plus the 2.2 Leiden and stability tests.

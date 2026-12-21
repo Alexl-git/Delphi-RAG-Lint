@@ -5,7 +5,7 @@ unit DRagLint.CLI.Communities;
   own code and the library are told apart as `explorer` and `report` do.
 
     drag-lint communities --db <project.sqlite> [--level unit|routine] [--resolution <r>] [--exclude-hubs] [--limit <n>]
-                          [--json] [--output <file>]
+                          [--algorithm louvain|leiden] [--stability] [--json] [--output <file>]
 
   Parses its own flags (like explorer): DRagLint.CLI.ParseArgs returns before its flag loop for this verb and
   DRagLint.CLI.RunCommand dispatches here in one line. The accepted flags are the ONE table COMMUNITY_FLAG_NAMES. }
@@ -40,21 +40,23 @@ const
   CExitUnknownFlag = 3;
   CFirstArg = 2; // ParamStr(1) is the verb
   CUsage = 'usage: drag-lint communities --db <project.sqlite> [--level unit|routine] [--resolution <r>] ' +
-    '[--exclude-hubs] [--limit <n>] [--json] [--output <file>]';
+    '[--exclude-hubs] [--limit <n>] [--algorithm louvain|leiden] [--stability] [--json] [--output <file>]';
 
 type
-  TCommunityFlag = (cfDb, cfLevel, cfResolution, cfExcludeHubs, cfLimit, cfJson, cfOutput, cfHelp, cfOutputEncoding);
+  TCommunityFlag = (cfDb, cfLevel, cfResolution, cfExcludeHubs, cfLimit, cfJson, cfOutput, cfHelp, cfOutputEncoding,
+    cfAlgorithm, cfStability);
 
 const
   COMMUNITY_FLAG_NAMES: array[TCommunityFlag] of string = ('--db', '--level', '--resolution', '--exclude-hubs', '--limit',
-    '--json', '--output', '--help', '--output-encoding');
-  COMMUNITY_VALUE_FLAGS = [cfDb, cfLevel, cfResolution, cfLimit, cfOutput, cfOutputEncoding];
+    '--json', '--output', '--help', '--output-encoding', '--algorithm', '--stability');
+  COMMUNITY_VALUE_FLAGS = [cfDb, cfLevel, cfResolution, cfLimit, cfOutput, cfOutputEncoding, cfAlgorithm];
 
 type
   TCommunityArgs = record
     DbPath, Level, OutFile: string;
     Resolution, Limit: Integer;
-    ExcludeHubs, Json, ShowHelp: Boolean;
+    ExcludeHubs, Json, ShowHelp, Stability: Boolean;
+    Algorithm: TCommunityAlgorithm;
   end;
 
 function Usage(const pWhy: string): Integer;
@@ -120,6 +122,10 @@ begin
       cfOutput: pArgs.OutFile:= ExpandFileName(Value);
       cfHelp: pArgs.ShowHelp:= True;
       cfOutputEncoding: ; { consumed before the dispatch; the output is 7-bit text in any case }
+      cfAlgorithm:
+        if not TryCommunityAlgorithm(Value, pArgs.Algorithm) then
+          pError:= '--algorithm takes louvain or leiden (got "' + Value + '")';
+      cfStability: pArgs.Stability:= True;
     end;
     if pError <> '' then
       Exit(False);
@@ -198,13 +204,13 @@ end;
 { The communities of the own code of an index. Unit level: one node per own unit but the project file (its uses clause
   names every unit: membership, not a link); link weight per pair = Project Explorer's. Routine level: one node per own
   routine, weight 1 per certain call between two of them. Raises EExplorerNoUnits for an index without own units. }
-function ProjectCommunities(const pDbPath, pLevel: string; pResolution: Integer;
-  pExcludeHubs: Boolean): TCommunityResult;
+function ProjectCommunities(const pDbPath, pLevel: string; pResolution: Integer; pExcludeHubs: Boolean;
+  pAlgorithm: TCommunityAlgorithm = caLouvain; pQuality: Boolean = False): TCommunityResult;
 begin
   var Model:= LoadExplorerModel(pDbPath);
   var Edges: TArray<TCommunityEdge>;
   var Nodes:= if pLevel = COMMUNITY_LEVEL_ROUTINE then RoutineNodes(Model, Edges) else UnitNodes(Model, Edges);
-  Result:= FindCommunities(Nodes, Edges, pLevel, pResolution, pExcludeHubs);
+  Result:= FindCommunities(Nodes, Edges, pLevel, pResolution, pExcludeHubs, pAlgorithm, pQuality);
 end;
 
 function ReportCommunities(const pDbPath: string): TCommunityResult;
@@ -226,7 +232,8 @@ begin
     Exit(Usage('database not found: ' + pArgs.DbPath));
   var R: TCommunityResult;
   try
-    R:= ProjectCommunities(pArgs.DbPath, pArgs.Level, pArgs.Resolution, pArgs.ExcludeHubs);
+    R:= ProjectCommunities(pArgs.DbPath, pArgs.Level, pArgs.Resolution, pArgs.ExcludeHubs, pArgs.Algorithm,
+      pArgs.Stability);
   except
     on E: EExplorerNoUnits do
       Exit(Usage(E.Message));

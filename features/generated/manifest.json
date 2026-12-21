@@ -14069,7 +14069,7 @@
         {
           "type": "cli",
           "verb": "communities",
-          "usage": "drag-lint communities --db <db> [--level unit|routine] [--resolution <r>] [--exclude-hubs] [--limit <n>] [--json] [--output <file>]",
+          "usage": "drag-lint communities --db <db> [--level unit|routine] [--resolution <r>] [--exclude-hubs] [--limit <n>] [--algorithm louvain|leiden] [--stability] [--json] [--output <file>]",
           "flags": [
             {
               "name": "--db",
@@ -14091,6 +14091,13 @@
               "arg": "<n>"
             },
             {
+              "name": "--algorithm",
+              "arg": "louvain|leiden"
+            },
+            {
+              "name": "--stability"
+            },
+            {
               "name": "--json"
             },
             {
@@ -14099,7 +14106,7 @@
             }
           ],
           "helpOrder": 142,
-          "help": ["  drag-lint communities        --db <file.sqlite> [--level unit|routine] [--resolution <r>] [--exclude-hubs] [--limit <n>] [--json] [--output <file>]", "                               groups of the OWN units that use and call each other (Louvain method, the pass Project Explorer splits large folders with;", "                               library excluded as in report). Link weight per unit pair: 2 for a uses entry + floor(log2(certain calls)) + 1 (calls add 8 at most);", "                               the project file is no node. --level routine: one node per own routine, weight 1 per certain call. --resolution (default 1.0):", "                               higher = smaller groups. --exclude-hubs leaves out the nodes linked to more than a fifth of all nodes. Per community: id (0 = largest),", "                               size, cohesion (weight inside / all weight that touches it), label (most used member's unit + the folder all members share),", "                               members (most used first, --limit per community, default 20; a cut list says how many it omitted). Units without a link are counted", "                               as isolated. Same index -> byte-identical output, whatever order the index holds the files in. --json: schema communities/1.", "                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or no own units; 3 = unknown flag."]
+          "help": ["  drag-lint communities        --db <file.sqlite> [--level unit|routine] [--resolution <r>] [--exclude-hubs] [--limit <n>] [--algorithm louvain|leiden] [--stability] [--json] [--output <file>]", "                               groups of the OWN units that use and call each other (Louvain method, the pass Project Explorer splits large folders with;", "                               library excluded as in report). Link weight per unit pair: 2 for a uses entry + floor(log2(certain calls)) + 1 (calls add 8 at most);", "                               the project file is no node. --level routine: one node per own routine, weight 1 per certain call. --resolution (default 1.0):", "                               higher = smaller groups. --exclude-hubs leaves out the nodes linked to more than a fifth of all nodes. Per community: id (0 = largest),", "                               size, cohesion (weight inside / all weight that touches it), label (most used member's unit + the folder all members share),", "                               members (most used first, --limit per community, default 20; a cut list says how many it omitted). Units without a link are counted", "                               as isolated. Same index -> byte-identical output, whatever order the index holds the files in. --json: schema communities/1.", "                               --algorithm leiden (default louvain): Louvain moves + the Leiden refinement, so no community is ever disconnected (no random", "                               choice: same index -> same bytes). --stability adds modularity, the count of disconnected communities and a stability score", "                               (per community and weighted overall: mean best Jaccard overlap with the communities found at 0.75, 0.9, 1.1 and 1.25 x the resolution).", "                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or no own units; 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -14116,14 +14123,18 @@
         {
           "ask": "Which routines call each other into a group?",
           "command": "drag-lint communities --db <db> --level routine --json --output communities.json"
+        },
+        {
+          "ask": "Are my communities robust, and is any of them split in two?",
+          "command": "drag-lint communities --db <db> --algorithm leiden --stability"
         }
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
         "build": "2.0.0",
-        "surfaceHash": "62326e128a14bfcbe272323afcc8727265851ea4e6c72d49399274b9d1a0a7c0"
+        "surfaceHash": "fe79c03b8358768873c3fab3ae79780031493acf2944ced844348b496ccf8aaa"
       }
     },
     {

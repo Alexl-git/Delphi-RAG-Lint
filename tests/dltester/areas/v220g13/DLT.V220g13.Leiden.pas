@@ -75,6 +75,9 @@ const
     5, 10, 5, 11, 5, 12, 5, 13, 5, 14, 6, 9, 6, 10, 6, 11, 6, 12, 6, 13,
     6, 14, 7, 10, 7, 12, 7, 13, 9, 11, 9, 14, 10, 12, 10, 13, 11, 13, 13, 14);
   GROUP_SIZE = 5;
+  MODULARITY_SLACK = 0.001;   { Leiden may not lose more modularity than rounding }
+  FULLY_STABLE = 1.0;
+  TOLERANCE = 0.0001;
 
 function BridgeGraph: TCommunityGraph;
 begin
@@ -103,9 +106,14 @@ end;
 
 function GroupText(const pGroup: TArray<Integer>): string;
 begin
-  Result:= '';
-  for var G in pGroup do
-    Result:= Result + IntToStr(G) + ' ';
+  var Sb:= TStringBuilder.Create;
+  try
+    for var G in pGroup do
+      Sb.Append(G).Append(' ');
+    Result:= Sb.ToString;
+  finally
+    Sb.Free;
+  end;
 end;
 
 { ---- TDLV220g13UnitTest }
@@ -121,9 +129,9 @@ begin
   Assert.AreEqual(BRIDGE_NODES, Integer(Length(Leiden)));
   for var G in Leiden do
     Assert.IsTrue((G >= 0) and (G < Count), 'group out of range: ' + GroupText(Leiden));
-  Assert.IsTrue(CommunityModularity(Graph, Leiden) >= CommunityModularity(Graph, Louvain) - 0.001,
+  Assert.IsTrue(CommunityModularity(Graph, Leiden) >= CommunityModularity(Graph, Louvain) - MODULARITY_SLACK,
     Format('Leiden modularity %.4f below Louvain %.4f', [CommunityModularity(Graph, Leiden),
-    CommunityModularity(Graph, Louvain)]));
+    CommunityModularity(Graph, Louvain)], TFormatSettings.Invariant));
 end;
 
 procedure TDLV220g13UnitTest.LeidenIgnoresTheInputOrder;
@@ -213,11 +221,12 @@ begin
     A.Free;
   end;
   for var C in Leiden.Communities do
-    Assert.AreEqual(1.0, C.Stability, 0.0001, 'community ' + C.Caption);
-  Assert.AreEqual(1.0, Leiden.Stability, 0.0001);
+    Assert.AreEqual(FULLY_STABLE, C.Stability, TOLERANCE, 'community ' + C.Caption);
+  Assert.AreEqual(FULLY_STABLE, Leiden.Stability, TOLERANCE);
   Assert.AreEqual(4, Integer(Length(Leiden.StabilityResolutions)), 'four resolution steps');
-  Assert.AreEqual(750, Leiden.StabilityResolutions[0]);
-  Assert.AreEqual(1250, Leiden.StabilityResolutions[3]);
+  Assert.AreEqual(COMMUNITY_STABILITY_STEPS[0], Leiden.StabilityResolutions[0], 'resolution 1.0 x the first step');
+  Assert.AreEqual(COMMUNITY_STABILITY_STEPS[High(COMMUNITY_STABILITY_STEPS)], Leiden.StabilityResolutions[High(Leiden.StabilityResolutions)],
+    'resolution 1.0 x the last step');
 end;
 
 procedure TDLV220g13UnitTest.AlgorithmNames;
@@ -247,11 +256,8 @@ begin
   begin
     var V:= if pReversed then BRIDGE_NODES - 1 - K else K;
     var Name:= Format('U%.2d', [V]);
-    var Text:= 'unit ' + Name + ';'#10'interface'#10;
-    if Deps[V] <> nil then
-      Text:= Text + 'uses ' + string.Join(', ', Deps[V]) + ';'#10;
-    Text:= Text + 'implementation'#10'end.'#10;
-    FFx.Put(pFolder + '\' + Name + '.pas', Text);
+    var UsesLine:= if Deps[V] = nil then '' else 'uses ' + string.Join(', ', Deps[V]) + ';'#10;
+    FFx.Put(pFolder + '\' + Name + '.pas', 'unit ' + Name + ';'#10'interface'#10 + UsesLine + 'implementation'#10'end.'#10);
     Listed:= Listed + ['  ' + Name + ' in ''' + Name + '.pas'''];
   end;
   FFx.Put(pFolder + '\App.dpr', 'program App;'#10'uses'#10 + string.Join(','#10, Listed) + ';'#10'begin'#10'end.'#10);
@@ -259,7 +265,7 @@ end;
 
 procedure TDLV220g13VerbTest.IndexTo(const pFolder, pDb: string);
 begin
-  ForceDirectories(ExtractFilePath(pDb));
+  Assert.IsTrue(ForceDirectories(ExtractFilePath(pDb)), 'cannot create ' + ExtractFilePath(pDb));
   var R: TC4Res:= FFx.IndexProj(FFx.P(pFolder + '\App.dpr'), pDb, ['--library-db', 'none']);
   Assert.AreEqual(0, R.Code, 'index: ' + R.Out);
 end;
