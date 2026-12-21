@@ -44,7 +44,7 @@ type
     [TestCase('TDictionary default indexer', 'DictIndex')]
     [TestCase('TDictionary.Items[]', 'DictItems')]
     [TestCase('for-in over TDictionary.Values', 'DictValues')]
-    [TestCase('TPair.Value of a for-in over TDictionary', 'PairValue')]
+    [TestCase('Spring TPair.Value of a for-in over Spring IDictionary', 'PairValue')]
     [TestCase('TObjectDictionary default indexer', 'ObjDictIndex')]
     [TestCase('Spring IList default indexer', 'IListIndex')]
     [TestCase('Spring IList.First', 'IListFirst')]
@@ -147,12 +147,12 @@ const
     '  OL := TObjectList<TOrder>.Create;'#10'  OL[0].ObjListIndex;'#10 +
     '  D := TDictionary<string, TOrder>.Create;'#10'  D[''k''].DictIndex;'#10'  D.Items[''k''].DictItems;'#10 +
     '  for O in D.Values do'#10'    O.DictValues;'#10 +
-    '  for P in D do'#10'    P.Value.PairValue;'#10 +
     '  OD := TObjectDictionary<string, TOrder>.Create;'#10'  OD[''k''].ObjDictIndex;'#10 +
     '  IL := TCollections.CreateList<TOrder>;'#10'  IL[0].IListIndex;'#10'  IL.First.IListFirst;'#10 +
     '  IL.Last.IListLast;'#10'  for O in IL do'#10'    O.IListForIn;'#10 +
     '  ID := TCollections.CreateDictionary<string, TOrder>;'#10'  ID[''k''].IDictIndex;'#10 +
     '  for O in ID.Values do'#10'    O.IDictValues;'#10 +
+    '  for P in ID do'#10'    P.Value.PairValue;'#10 +
     '  B := TBox<TOrder>.Create;'#10'  B.Get.BoxGet;'#10'  B.Item.BoxItem;'#10 +
     '  M := TMaker.Create;'#10'  M.Make<TOrder>.MakeOne;'#10'  M.MakeList<TOrder>.First.MakeListFirst;'#10 +
     '  X := L;'#10'  TList<TOrder>(X).First.CastFirst;'#10'  TList<TOrder>(X)[0].CastIndex;'#10 +

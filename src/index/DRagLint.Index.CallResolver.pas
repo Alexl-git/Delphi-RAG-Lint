@@ -1510,10 +1510,30 @@ type
     /// <param name="ASeg">The segment: Name, optional `&lt;..&gt;`, optional ONE `(..)` group.</param>
     /// <param name="AText">The substituted result text.</param>
     /// <returns>The result's project type id; 0 when it is not a project type or the step declines (a project
-    /// method whose result is not a bare method parameter, the text means another type at the site than where
-    /// its arguments were written, any SelectGenericResult decline).</returns>
+    /// method whose result names none of its own generic parameters, the text means another type at the site
+    /// than where its arguments were written, any SelectGenericResult decline). 2.2 X8: a project method whose
+    /// result is an instance of a LIBRARY generic (`MakeList&lt;T&gt;: TList&lt;T&gt;`) answers 0 with AText
+    /// the substituted text (`TList&lt;TOrder&gt;`).</returns>
     function GenericCallStep(const ACallRef: TReference; AOwnerType: Int64; const AOwnerText: TRcvTypeText;
       const ASeg: string; out AText: string): Int64;
+    /// <summary>2.2 X8: types a receiver chain with an explicit generic-method segment and no call or subscript
+    /// -- `M.Make&lt;TOrder&gt;`, `M.MakeList&lt;TOrder&gt;.First`,
+    /// `GlobalContainer.RegisterType&lt;TFoo&gt;.Implements&lt;IFoo&gt;` -- one segment at a time: the prefix
+    /// through TypeReceiver, the last segment on the prefix's type (GenericCallStep on a project type, the
+    /// library oracle's GenericMemberResultText on a library type).</summary>
+    /// <param name="ACallRef">The site.</param>
+    /// <param name="AReceiverExpr">The receiver text.</param>
+    /// <param name="AHandled">True when this rung answered (a project type id or a library type text);
+    /// False: the ladder goes on as before.</param>
+    /// <param name="AText">The library type text (`TRegistration`, `TList` + Args `&lt;TOrder&gt;`) when the
+    /// answer is not a project type.</param>
+    /// <returns>The project type id; 0 for a library answer or no answer.</returns>
+    /// <remarks>Declines (AHandled False) when no segment carries `&lt;..&gt;`, a segment is not `Name` /
+    /// `Name&lt;..&gt;`, the prefix types as no value, the library answer names a generic parameter of the site,
+    /// or a concrete library answer is shadowed by a project type of the same name. A unit-qualified generic TYPE
+    /// (`System.Generics.Collections.TList&lt;T&gt;`) types as no value and stays kind 14's.</remarks>
+    function TypeOfGenericChain(const ACallRef: TReference; const AReceiverExpr: string; out AHandled: Boolean;
+      out AText: TRcvTypeText): Int64;
     /// <summary>1.43 (recv2): the element type of a collection type written AText.</summary>
     /// <param name="AText">The type text.</param>
     /// <param name="ADeclFile">The file AText is written in.</param>
@@ -10968,11 +10988,13 @@ function SplitTypeArgList(const AText: string): TArray<string>; forward;
 function IsPlainTypeRef(const AText: string): Boolean; forward;
 function IsPostfixChain(const AExpr: string): Boolean; forward;
 function TypeTextNamesParam(const AText: string; const AParams: TArray<string>): Boolean; forward;
+function SplitGenericCast(const AExpr: string; out ABase, AArgs, ARest: string): Boolean; forward;
 
 function TCallResolver.TypeOfSelectorChain(const ACallRef: TReference; const AReceiverExpr: string;
   out AText: TRcvTypeText; AOwnerType: Int64): Int64;
 const
   MAX_ALIAS_HOPS = 4; // `TMsgs = TArray<TMsg>` is one; a longer alias chain declines
+  GENERIC_CAST_HEAD = 'Head'; // 2.2 X8: stands for a typed generic-cast head; only what follows it is read
 var
   Segs    : TArray<string>;
   Name    : string ;
@@ -11529,6 +11551,18 @@ begin
     var Unwrapped: string:= UnwrapParenHead;
     if Unwrapped <> '' then Exit(TypeReceiverCore(ACallRef, Unwrapped, AText));
     Ok:= HeadTyped;
+  end
+  else
+  begin
+    { 2.2 X8: a cast to a generic instance, `TList<TOrder>(X)[0]` / `TBox<TOrder>(O).Item`: the head has the
+      instance's written text; the selectors and members after it are walked as on a value declared so }
+    var CastBase, CastArgs, CastRest: string;
+    if (AOwnerType <= 0) and SplitGenericCast(AReceiverExpr, CastBase, CastArgs, CastRest) and (CastRest <> '') then
+    begin
+      TypeText := CastBase + CastArgs;
+      Ok       := SplitTopLevelDots(GENERIC_CAST_HEAD + CastRest, Segs);
+      HeadTyped:= True;
+    end;
   end;
   SegIx   := 0;
   while Ok and (SegIx <= High(Segs)) do
@@ -11538,7 +11572,7 @@ begin
     FIndexDefaultProp:= 0;
     CurSeg  := Segs[SegIx];
     var IsHead: Boolean:= (SegIx = 0) and (AOwnerType <= 0);
-    Ok:= if HeadTyped then SplitSelectorSegment(Segs[SegIx], Name, Sels)
+    Ok:= if HeadTyped and (SegIx = 0) then SplitSelectorSegment(Segs[SegIx], Name, Sels)
          else if IsHead then TypeFirstSegment
          else SplitSelectorSegment(Segs[SegIx], Name, Sels) and TypeMember(Name);
     if (not Ok) and (not IsHead) and (PrevText <> '') then StopAt(SegIx);
@@ -11867,6 +11901,111 @@ begin
   Result:= True;
 end;
 
+{ 2.2 X8: True when AExpr is a CAST to a generic instance -- `TList<TOrder>(X)`, `IList<T>(FItems)[0]`,
+  `TBox<TOrder>(O).Item` -- an identifier chain ABase, ONE balanced `<..>` group AArgs, ONE balanced non-empty
+  `(..)` group, then nothing or selectors / members (ARest starts with '.' or '['). An empty `()` is a call. }
+function SplitGenericCast(const AExpr: string; out ABase, AArgs, ARest: string): Boolean;
+
+  { the index just after the group opened at AFrom closes (AOpen / AClose nest; '...' literals skipped when
+    AQuotes); 0 when it never closes or, in an angle group, holds a paren / bracket / quote / '^' }
+  function CloseAfter(AFrom: Integer; AOpen, AClose: Char; AQuotes: Boolean): Integer;
+  begin
+    Result:= 0;
+    var Depth: Integer:= 0;
+    var InLit: Boolean:= False;
+    var Q    : Integer:= AFrom;
+    while (Q <= Length(AExpr)) and (Result = 0) do
+    begin
+      if AQuotes and (AExpr[Q] = '''') then InLit:= not InLit
+      else if not InLit then
+      begin
+        if AExpr[Q] = AOpen then Inc(Depth)
+        else if AExpr[Q] = AClose then
+        begin
+          Dec(Depth);
+          if Depth = 0 then Result:= Q + 1;
+        end
+        else if (not AQuotes) and CharInSet(AExpr[Q], ['(', ')', '[', ']', '''', '^']) then Q:= Length(AExpr);
+      end;
+      Inc(Q);
+    end;
+  end;
+
+begin
+  Result:= False;
+  ABase := '';
+  AArgs := '';
+  ARest := '';
+  var P: Integer:= 1;
+  while (P <= Length(AExpr)) and (IsIdentPart(AExpr[P]) or (AExpr[P] = '.')) do Inc(P);
+  var Base: string := Copy(AExpr, 1, P - 1);
+  var Lt  : Integer:= if (P > 1) and (P <= Length(AExpr)) and (AExpr[P] = '<') and IsIdentChain(Base.Split(['.']))
+                      then CloseAfter(P, '<', '>', False) else 0;
+  var Open: Integer:= if (Lt > 0) and (Lt <= Length(AExpr)) and (AExpr[Lt] = '(') then Lt else 0;
+  var Gt  : Integer:= if Open > 0 then CloseAfter(Open, '(', ')', True) else 0;
+  if (Gt = 0) or (Trim(Copy(AExpr, Open + 1, Gt - Open - 2)) = '') then Exit;
+  var Rest: string:= Copy(AExpr, Gt, MaxInt);
+  Result:= (Rest = '') or CharInSet(Rest[1], ['.', '[']);
+  if not Result then Exit;
+  ABase:= Base;
+  AArgs:= Copy(AExpr, P, Open - P);
+  ARest:= Rest;
+end;
+
+{ 2.2 X8: ASeg as `Name` or `Name<..>` (AArgs the whole group, '' none); False for anything else. }
+function SplitNameTypeArgs(const ASeg: string; out AName, AArgs: string): Boolean;
+begin
+  AName:= '';
+  AArgs:= '';
+  var P: Integer:= 1;
+  while (P <= Length(ASeg)) and IsIdentPart(ASeg[P]) do Inc(P);
+  Result:= (P > 1) and IsIdentStart(ASeg[1]);
+  if not Result then Exit;
+  AName := Copy(ASeg, 1, P - 1);
+  AArgs := Copy(ASeg, P, MaxInt);
+  Result:= (AArgs = '') or (AArgs.StartsWith('<') and AArgs.EndsWith('>'));
+end;
+
+{ 2.2 X8: AExpr as a prefix and its last segment, split at the last '.' outside `<..>`, when AExpr holds a `<..>`
+  group and every segment is `Name` or `Name<..>` (no call, subscript, dereference or operator):
+  `M.MakeList<TOrder>.First` -> 'M.MakeList<TOrder>' + 'First' + ''. }
+function SplitGenericChain(const AExpr: string; out APrefix, ASegName, ASegArgs: string): Boolean;
+var
+  Segs      : TArray<string>;
+  Name, Args: string;
+begin
+  Result  := False;
+  APrefix := '';
+  ASegName:= '';
+  ASegArgs:= '';
+  var Depth: Integer:= 0;
+  var From : Integer:= 1;
+  var Bad  : Boolean:= not AExpr.Contains('<');
+  Segs:= [];
+  for var I: Integer:= 1 to Length(AExpr) do
+    if AExpr[I] = '<' then Inc(Depth)
+    else if AExpr[I] = '>' then
+    begin
+      Dec(Depth);
+      Bad:= Bad or (Depth < 0);
+    end
+    else if (Depth = 0) and (AExpr[I] = '.') then
+    begin
+      Segs:= Segs + [Copy(AExpr, From, I - From)];
+      From:= I + 1;
+    end
+    else Bad:= Bad or CharInSet(AExpr[I], ['(', ')', '[', ']', '''', '^', '@', '+', '-', '*', '/', '=', ':']);
+  Segs:= Segs + [Copy(AExpr, From, MaxInt)];
+  Bad:= Bad or (Depth <> 0) or (Length(Segs) < 2);
+  for var S: string in Segs do
+    Bad:= Bad or not SplitNameTypeArgs(S, Name, Args);
+  if Bad then Exit;
+  APrefix := Copy(AExpr, 1, From - 2);
+  ASegName:= Name;
+  ASegArgs:= Args;
+  Result  := True;
+end;
+
 // (re-reviewed 2026-11-09 lane 150-RS1: +the KeepArgs nested helper and the kind-10 head-declaration carry,
 // bookkeeping only, no new rung; item 4, lane R4R: the out AText adds no rung and changes no answer -- each
 // existing rung writes the type text it already read before resolving it, and the added branches are that
@@ -11902,6 +12041,15 @@ var
       AText.DeclFile:= ASym.FileId;
       AText.DeclLine:= ASym.StartLine;
     end;
+  end;
+
+  { 2.2 X8: `Base<Args>(..)` names a TYPE: a project generic of the name, else a name that reads as a type
+    (CastHeadReadsAsType) and is no project routine or value -- a generic FUNCTION call `Make<T>(X)` is no cast. }
+  function GenericCastNamesType(const ASite: TReference; const ABase, AArgs: string): Boolean;
+  begin
+    Result:= ResolveTypeNameToSymbol(ABase + AArgs, ASite.FileId) > 0;
+    if not Result then
+      Result:= CastHeadReadsAsType(ABase) and (ABase.Contains('.') or not ProjectDeclaresBare(ASite, ABase));
   end;
 
 begin
@@ -11968,6 +12116,25 @@ begin
   end;
 
   ClassId:= Encl.ParentId; // the enclosing routine's owning class (for kinds 2/3)
+
+  // --- Kind 6g (2.2 X8): a cast to a GENERIC instance -- `TList<TOrder>(X)`, `IList<T>(FItems)[0].Name`,
+  //     `TBox<TOrder>(O).Item`. TryParseCastTarget reads no `<..>`, so the cast typed nothing and every member
+  //     after it stayed unbound. The bare cast is the instance (a project generic's symbol, else the library text
+  //     with its arguments); selectors and members after it are the selector walk's (TypeOfSelectorChain).
+  var CastBase, CastArgs, CastRest: string;
+  if SplitGenericCast(AReceiverExpr, CastBase, CastArgs, CastRest) and GenericCastNamesType(ACallRef, CastBase, CastArgs) then
+    if CastRest <> '' then
+    begin
+      Result:= TypeOfSelectorChain(ACallRef, AReceiverExpr, AText);
+      if (Result > 0) or (AText.Text <> '') then Exit;
+    end
+    else if not SameText(NormalizeTypeLeaf(CastBase), 'TArray') then
+    begin
+      Result    := ResolveTypeNameToSymbol(CastBase + CastArgs, ACallRef.FileId);
+      AText.Text:= NormalizeTypeLeaf(CastBase);
+      if Result = 0 then AText.Args:= CastArgs;
+      Exit;
+    end;
 
   // --- Kind 6: cast '(X as TBar).M' / 'TBar(X).M' -> the cast target type.
   //     Kind 11 (X2, resolver 1.14.0-alpha): 'F(...)' / 'F()' whose F is not a
@@ -12041,6 +12208,14 @@ begin
   //     argument group, exactly as a local declared `L: TObjectList<TItem>` does (KeepArgs).
   //     `TArray<T>` stays out: it has no class symbol, and BindExternally binds its `Create` to the
   //     dynamic-array intrinsic from the untyped receiver. Pinned by run_v152_EXTR_resolve.ps1 g1/g2.
+  // --- Kind 14m (2.2 X8): a chain with an explicit generic-METHOD segment on a value, no call or subscript --
+  //     `M.MakeList<TOrder>.First`, `GlobalContainer.RegisterType<TFoo>.Implements<IFoo>`. Before this rung a
+  //     library-typed prefix or a second `<..>` group left the chain untyped, and kind 14 below read
+  //     `GlobalContainer.RegisterType<TFoo>` as a TYPE named RegisterType.
+  var GenHandled: Boolean;
+  Result:= TypeOfGenericChain(ACallRef, AReceiverExpr, GenHandled, AText);
+  if GenHandled then Exit;
+
   var GenBase, GenArgs: string;
   if SplitGenericTypeReceiver(AReceiverExpr, GenBase, GenArgs) and GenBase.Contains('.') then
   begin
@@ -14104,15 +14279,11 @@ begin
       AddMethodsOnTypeChain(AOwnerType, Name, Matches);
       if Matches.Count > 0 then
       begin
-        { a project generic METHOD: only a result that IS one of its own parameters (bound at the site) }
+        { a project generic METHOD: only a result that names one of its own parameters (bound at the site) --
+          the parameter itself, or (2.2 X8) a generic instance of it, `TList<T>` }
         for var M: TSymbol in Matches do
-        begin
-          var MP: TArray<string>:= GenericParamNames(M.GenericParams);
-          var Bare: Boolean:= False;
-          for var N: string in MP do
-            Bare:= Bare or SameText(Trim(SignatureReturnType(M.Signature)), N);
-          if not Bare then Exit;
-        end;
+          if not TypeTextNamesParam(Trim(SignatureReturnType(M.Signature)), GenericParamNames(M.GenericParams)) then
+            Exit;
         var Owner: TSymbol:= SymbolById(Matches[0].ParentId);
         var OwnerParams: TArray<string>:= GenericParamNames(Owner.GenericParams);
         var Blank: TArray<string>;
@@ -14146,6 +14317,103 @@ begin
   if IdA <> IdB then Exit;
   AText := Sub;
   Result:= DerefPointerAlias(IdA);
+end;
+
+function TCallResolver.TypeOfGenericChain(const ACallRef: TReference; const AReceiverExpr: string;  // dl:ok too-many-exit-points@ae57 -- REVIEWED 2026-12-21 v220 X8: one decline per unprovable step (shape, untyped prefix, no owner text, no oracle answer, site generic, other type at the owner, shadowed name; 8)
+  out AHandled: Boolean; out AText: TRcvTypeText): Int64;
+var
+  Prefix, SegName, SegArgs: string;
+  OwnerText               : TRcvTypeText;
+
+  { the text names a generic parameter of the site's scope: no type here }
+  function NamesSiteGeneric(const AType: string): Boolean;
+  begin
+    Result:= False;
+    for var Part: string in AType.Split(['<', '>', ',', ' '], TStringSplitOptions.ExcludeEmpty) do
+      Result:= Result or ScopeNamesGeneric(ACallRef.EnclosingSymbolId, LowerCase(Part));
+  end;
+
+  { a library type text: its leaf, the argument group riding to the oracle }
+  procedure TakeLibraryText(const AType: string);
+  begin
+    AHandled  := True;
+    AText.Text:= NormalizeTypeLeaf(AType);
+    if AType.Contains('<') then AText.Args:= Copy(AType, Pos('<', AType), MaxInt);
+  end;
+
+  { the LIBRARY owner's type text: a typed value's declared text, a library function's result (`GlobalContainer`),
+    or a name that reads as a type (`TCollections.CreateList<T>`; AIsValue False); '' none }
+  function LibraryOwner(out AOwnerFile: Int64; out AIsValue: Boolean): string;
+  begin
+    Result    := '';
+    AIsValue  := True;
+    AOwnerFile:= ACallRef.FileId;
+    if (Length(FExtraStores) = 0) or (OwnerText.Pending <> '') then Exit;
+    if (OwnerText.Text <> '') and (OwnerText.Head = '') then
+    begin
+      Result:= OwnerText.Text + OwnerText.Args;
+      if OwnerText.DeclFile > 0 then AOwnerFile:= OwnerText.DeclFile;
+    end
+    else if (OwnerText.Head <> '') and IsValidIdent(OwnerText.Head) then
+    begin
+      Result:= LibraryFunctionResultText(ACallRef, OwnerText.Head);
+      if (Result = '') and CastHeadReadsAsType(OwnerText.Head) then
+      begin
+        Result  := OwnerText.Head;
+        AIsValue:= False;
+      end;
+    end;
+  end;
+
+begin
+  Result  := 0;
+  AHandled:= False;
+  AText   := Default(TRcvTypeText);
+  if not SplitGenericChain(AReceiverExpr, Prefix, SegName, SegArgs) or ((SegArgs = '') and not Prefix.Contains('<')) then
+    Exit;
+  var OwnerType: Int64:= TypeReceiver(ACallRef, Prefix, OwnerText);
+  if OwnerType > 0 then
+  begin
+    if SegArgs = '' then
+    begin
+      { a plain member after a generic step (`M.Make<TOrder>.Name`): the selector walk on the owner's type }
+      Result  := TypeOfSelectorChain(ACallRef, SegName, AText, OwnerType);
+      AHandled:= (Result > 0) or (AText.Text <> '');
+      Exit;
+    end;
+    var StepText: string;
+    Result:= GenericCallStep(ACallRef, OwnerType, OwnerText, SegName + SegArgs, StepText);
+    if Result > 0 then
+    begin
+      AHandled  := True;
+      AText.Text:= NormalizeTypeLeaf(StepText);
+    end
+    else if StepText.Contains('<') and not StepText.StartsWith('^') and not NamesSiteGeneric(StepText) then
+      TakeLibraryText(StepText); { `MakeList<TOrder>` -> TList<TOrder>, a library generic instance }
+    Exit;
+  end;
+  var OwnerFile: Int64;
+  var IsValue  : Boolean;
+  var Owner    : string:= LibraryOwner(OwnerFile, IsValue);
+  if Owner = '' then Exit;
+  var Explicit: TArray<string>:= if SegArgs = '' then nil else SplitTypeArgList(Copy(SegArgs, 2, Length(SegArgs) - 2));
+  var Substituted: Boolean;
+  var Sub: string:= FOracle.GenericMemberResultText(Owner, SegName, FileUsesUnits(OwnerFile), Explicit, Substituted);
+  { an untypable step on a VALUE is untyped -- never the generic TYPE `Owner.Name<..>` kind 14 would read, unless
+    the step itself reads as a nested type name (`TInner<T>`) }
+  AHandled:= IsValue and not CastHeadReadsAsType(SegName);
+  if (Sub = '') or Sub.StartsWith('^') or NamesSiteGeneric(Sub) then Exit;
+  var Id: Int64:= ResolveTypeNameToSymbol(Sub, ACallRef.FileId);
+  if Substituted and (Id > 0) then
+  begin
+    if (OwnerFile <> ACallRef.FileId) and (ResolveTypeNameToSymbol(Sub, OwnerFile) <> Id) then Exit;
+    AHandled  := True;
+    AText.Text:= NormalizeTypeLeaf(Sub);
+    Exit(DerefPointerAlias(Id));
+  end;
+  { a project type of the name is not the library's: undecided }
+  if (Id > 0) or ProjectDeclaresTypeName(LowerCase(NormalizeTypeLeaf(Sub))) then Exit;
+  TakeLibraryText(Sub);
 end;
 
 function TCallResolver.ProjectDeclaresTypeName(const ALc: string): Boolean;
