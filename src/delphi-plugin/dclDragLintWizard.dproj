@@ -226,6 +226,8 @@
         <DCCReference Include="DragLint.Plugin.EnumHelperSpec.pas"/>
         <DCCReference Include="DragLint.Plugin.FieldToPropertyModel.pas"/>
         <DCCReference Include="DragLint.Plugin.Cmd.EnumHelper.pas"/>
+        <DCCReference Include="DragLint.Plugin.CreateOverloadSpec.pas"/>
+        <DCCReference Include="DragLint.Plugin.Cmd.CreateOverload.pas"/>
         <DCCReference Include="DragLint.Plugin.Cmd.FindUsagesScope.pas"/>
         <DCCReference Include="DragLint.Plugin.EditorLocalMenu.pas"/>
         <BuildConfiguration Include="Base">

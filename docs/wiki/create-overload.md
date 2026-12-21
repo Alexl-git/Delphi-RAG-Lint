@@ -66,6 +66,17 @@ parameter the index types, or a literal of a known family (number, string, boole
 prove a call stays. The calling convention and other directives of the original are not copied. Ancestors the index lacks are not
 walked. The compile gate stays necessary: it catches what the proof rules do not.
 
+## In the IDE
+
+Choose drag-lint > Refactor > Create Overload... (or the same item in the editor's drag-lint submenu) with the caret on the
+routine name. The dialog opens with the qualified name filled in; for one routine of an overload set add `/N`. Type the new
+parameter list (for example `A: Integer`) and, optionally, the arguments the new body passes to the original (for example
+`A,1`). Preview shows the new declaration, its implementation and the `overload;` added to the original, or the refusal and its
+code. Apply stays disabled until the preview matches the values in the boxes; it runs the compile-gated `--apply` for the active
+project, so it builds before and after. It never saves for you: if the target unit has unsaved changes the dialog says so and
+writes nothing; save it, then Apply. After Apply the editor reloads the changed file. Without an open project the command says so
+and does not open.
+
 ## In an assistant
 
 The MCP tool `create_overload` (arguments `name`, `signature`, `body_args`, `db`) is plan-only: it runs the verb with

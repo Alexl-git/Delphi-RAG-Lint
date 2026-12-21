@@ -173,6 +173,7 @@ uses
   DragLint.Plugin.RefactorDialogModel in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorDialogModel.pas',
   DragLint.Plugin.RefactorDialog in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorDialog.pas',
   DragLint.Plugin.SafeDeleteSpec in '..\..\src\delphi-plugin\DragLint.Plugin.SafeDeleteSpec.pas',
+  DragLint.Plugin.CreateOverloadSpec in '..\..\src\delphi-plugin\DragLint.Plugin.CreateOverloadSpec.pas',
   DragLint.Plugin.EnumHelperSpec in '..\..\src\delphi-plugin\DragLint.Plugin.EnumHelperSpec.pas',
   DragLint.Plugin.FieldToPropertyModel in '..\..\src\delphi-plugin\DragLint.Plugin.FieldToPropertyModel.pas',
   DLT.Area.T5cs3 in 'areas\t5cs3\DLT.Area.T5cs3.pas',
@@ -437,7 +438,8 @@ uses
   DLT.Area.V210refdlg in 'areas\v210refdlg\DLT.Area.V210refdlg.pas',
   DLT.Area.V210f03 in 'areas\v210f03\DLT.Area.V210f03.pas',
   DLT.Area.V210f04 in 'areas\v210f04\DLT.Area.V210f04.pas',
-  DLT.Area.V210f07 in 'areas\v210f07\DLT.Area.V210f07.pas';
+  DLT.Area.V210f07 in 'areas\v210f07\DLT.Area.V210f07.pas',
+  DLT.Area.V210f16 in 'areas\v210f16\DLT.Area.V210f16.pas';
 
 const
   EXIT_FAILED = 1;
