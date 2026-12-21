@@ -1745,6 +1745,11 @@ begin
       Inc(i);
       Result.EiOwnUnit:= ParamStr(i);
     end
+    else if (A = '--base-unit') and (Result.Command = 'extract-superclass') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.EiOwnUnit:= ParamStr(i);  { 2.2 REFLIM: the new unit of the base class; shares extract-interface's field }
+    end
     else if A = '--reparent-interfaced' then Result.EiReparent:= True
     else if A = '--reparent-interfaced=norefcount' then
     begin
@@ -17494,7 +17499,8 @@ begin
 end;
 
 /// <summary>drag-lint extract-superclass --class C --name TBase --members a,b (--plan | --apply --project P | --preview-json)
-/// --db D [--no-backup] [--no-compile-gate] [--json]: pulls members of a class up into a new base class of the same unit.</summary>
+/// --db D [--base-unit U] [--no-backup] [--no-compile-gate] [--json]: pulls members of a class up into a new base class of
+/// the same unit, or (2.2 --base-unit) of a new unit U.</summary>
 /// <param name="AArgs">Parsed CLI args.</param>
 /// <returns>RunExtractSuperclass's code; 2 on a usage error or a missing DB.</returns>
 /// <remarks>Opens the DB read-only; an --apply run listens for a stand-down (shutdown / Cancel) while the gate builds.</remarks>
@@ -17504,6 +17510,7 @@ begin
   Opts.ClassRef     := AArgs.EiClass;
   Opts.BaseName     := AArgs.Name;
   Opts.Members      := AArgs.EiMembers;
+  Opts.BaseUnit     := AArgs.EiOwnUnit;
   Opts.Apply        := AArgs.Apply;
   Opts.PreviewJson  := AArgs.PreviewJson;
   Opts.Project      := AArgs.ProjectPath;

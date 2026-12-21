@@ -1,12 +1,15 @@
 unit DRagLint.Refactor.ExtractSuperclass;
 
 // ---------------------------------------------------------------------------
-// extract-superclass, first slice (2.1 wave, refactoring track): the PLAN only. Nothing here writes a file; the verb,
-// the compile gate and --apply come in the next slice (F18), a base class in another unit in 2.2.
+// extract-superclass (2.1 wave, refactoring track; 2.2 REFLIM limits): the PLAN only. Nothing here writes a file; the
+// verb (DRagLint.CLI.ExtractSuperclass) writes it, through the compile gate.
 //
 // A new class TBase is inserted between TFoo and TFoo's ancestor, in TFoo's own unit and type block, right in front
 // of TFoo. The chosen members (fields, methods, properties) move up with their visibility; a method's implementation
 // stays where it is and only its class qualifier changes (TFoo.Bar -> TBase.Bar). TFoo's heritage names TBase.
+// 2.2: a generic TFoo<T> gets TBase<T> (constraints repeated), a nested class gets a nested TBase in the same type
+// block, a class helper gets a helper TBase for the same type; with a base unit, TBase and the pulled implementations
+// go into a NEW unit that TFoo's unit then uses.
 // Anything the index cannot prove is REFUSED with a named reason (TExtractSuperclassRefusal); the planner never
 // guesses.
 // ---------------------------------------------------------------------------
@@ -32,11 +35,16 @@ type
   /// the index. xsrNamesOwnScope: a pulled declaration names the class itself or a type or constant declared inside
   /// it (not yet declared in front of the class). xsrUnparsedShape: a source shape the planner cannot rewrite with
   /// certainty (a directive inside the class, a member sharing a line with one that stays, an attribute line, a var
-  /// block member, an implementation in another file, a class helper, an ancestor that may be an interface).
+  /// block member, an implementation in another file, a header it cannot read, an ancestor that may be an interface).
+  /// 2.2, base unit only: xsrNamesSourceUnit: a pulled declaration or body names something declared in the class's
+  /// unit (the new unit cannot use it back), or TBase's ancestor is declared there. xsrVisibilityNarrows: a pulled
+  /// private or protected member is used in the class's unit outside the class (another unit's TBase hides it).
+  /// xsrBaseUnitExists: the new unit's file or a unit of that name exists. xsrGenericClass / xsrNestedClass: with a
+  /// base unit only (2.2 plans both in the class's own unit).
   /// </remarks>
   TExtractSuperclassRefusal = (xsrNone, xsrBadRequest, xsrNoTarget, xsrAmbiguousTarget, xsrStaleFile, xsrNameTaken,
     xsrGenericClass, xsrNestedClass, xsrFormStreaming, xsrReadsStayingMember, xsrPrivateUsedByStaying,
-    xsrInterfaceSplit, xsrNamesOwnScope, xsrUnparsedShape);
+    xsrInterfaceSplit, xsrNamesOwnScope, xsrUnparsedShape, xsrNamesSourceUnit, xsrVisibilityNarrows, xsrBaseUnitExists);
 
   /// <summary>One extract-superclass request.</summary>
   /// <remarks>Default(TExtractSuperclassRequest) plus the three fields is a complete request.</remarks>
@@ -47,6 +55,11 @@ type
     BaseName: string;
     /// <summary>The members to pull up, by name (case-insensitive); a name pulls every overload.</summary>
     Members: TArray<string>;
+    /// <summary>2.2: the NEW unit TBase goes into, next to the class's unit; '' = the class's own unit.</summary>
+    BaseUnit: string;
+    /// <summary>2.2: with BaseUnit, the .dproj (or .dpr) whose main source and .dproj register the new unit;
+    /// '' = no registration is planned.</summary>
+    Project: string;
   end;
 
   /// <summary>The result of PlanExtractSuperclass: the edits, or the refusal.</summary>
@@ -66,8 +79,14 @@ type
     Reason: string;
     /// <summary>The pulled members' names in declaration order (an overload set once).</summary>
     Pulled: TArray<string>;
-    /// <summary>The edits, sorted by line and column.</summary>
+    /// <summary>The edits, sorted by file, line and column.</summary>
     Edits: TArray<TTextEdit>;
+    /// <summary>2.2: the request's BaseUnit ('' = TBase stays in the class's unit).</summary>
+    BaseUnit: string;
+    /// <summary>2.2: the new unit's file (absolute); '' without BaseUnit.</summary>
+    BaseUnitPath: string;
+    /// <summary>2.2: the new unit's whole text (CRLF); '' without BaseUnit.</summary>
+    BaseUnitText: string;
     /// <summary>True when the plan was refused.</summary>
     /// <returns>Refusal &lt;&gt; xsrNone.</returns>
     function Refused: Boolean;
@@ -82,7 +101,13 @@ type
 /// pulled method's implementation header; make the class's heritage name TBase (TBase inherits the class's former
 /// ancestor). Directives (virtual, override, ...) move with the declaration text unchanged. Default-visibility
 /// members go first in TBase, with no visibility keyword, so they keep the visibility the ancestor's $M state gives
-/// them. Comments in front of a pulled member stay behind. Not thread-safe per store connection.</remarks>
+/// them. Comments in front of a pulled member stay behind. Not thread-safe per store connection.
+/// 2.2 BaseUnit: TBase is the interface of a new unit next to the class's (its interface uses = the class's unit's
+/// interface uses, its implementation uses = the rest) and the pulled implementations move there; the class's unit
+/// gains the new unit in the uses of the class's section; with Project, the .dpr and .dproj register it. Refused for
+/// a generic, nested or helper class, a class in the implementation section or a program, a pulled member that names
+/// anything of the class's unit (names-source-unit), a pulled non-public member used in the class's unit outside the
+/// class (visibility-narrows) and a unit name that exists (base-unit-exists).</remarks>
 function PlanExtractSuperclass(const pStore: ISymbolStore; const pRequest: TExtractSuperclassRequest): TExtractSuperclassPlan;
 
 /// <summary>The stable code of a refusal, e.g. 'reads-staying-member'.</summary>
@@ -102,7 +127,7 @@ uses
   System.SysUtils, System.Classes, System.StrUtils, System.Math, System.IOUtils, System.RegularExpressions, System.Variants,
   System.Generics.Collections, System.Generics.Defaults,
   FireDAC.Comp.Client,
-  DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite;
+  DRagLint.Refactor.RedundantCast, DRagLint.Refactor.ExtractInterface.Units, DRagLint.Storage.SQLite;
 
 const
   CCrLf            = #13#10;
@@ -110,6 +135,7 @@ const
   CGroupPrefix     = 'extract-superclass:';
   CRoutineKinds: array[0..4] of string = ('method', 'function', 'procedure', 'constructor', 'destructor');
   CFormExts: array[0..1] of string = ('.dfm', '.fmx');
+  CKwGroup         = 4;      // the header regex's group of abstract / sealed / helper
 
 type
   /// <summary>One member of the class, as the index has it.</summary>
@@ -165,6 +191,9 @@ type
     FAncestors: TArray<TXsAncestor>;
     FSrc: TMaskedSource;
     FEdits: TList<TTextEdit>;
+    FBaseHeader: string;      // TBase's declaration line without indent, e.g. 'TBase<T> = class(TAnc)'
+    FBareParams: string;      // a generic class's parameters without constraints, e.g. '<T>'; '' = not generic
+    FEol: string;
     function Query(const pSql: string; const pArgs: array of Variant): TFDQuery;
     function LineText(pLine: Integer; pMasked: Boolean): string;
     function Place(pLine: Integer): string;
@@ -181,10 +210,20 @@ type
     procedure CheckUses(pFromPulled: Boolean);
     function NewEdit(pKind: TTextEditKind; pLine: Integer): TTextEdit;
     procedure AddReplace(pLine, pCol, pEndCol: Integer; const pText: string);
+    procedure CheckBaseUnit;
+    procedure CheckSourceUnitNames;
+    procedure CheckVisibility;
+    function RoutineAt(pLine: Integer): string;
     procedure PlanHeritage(var pPlan: TExtractSuperclassPlan);
-    procedure PlanBase(const pAncestor: string);
+    procedure PlanHelperHeritage(pAfter: Integer; var pPlan: TExtractSuperclassPlan);
+    function BaseLines: TArray<string>;
+    procedure PlanBase;
     procedure PlanDeletes;
+    function ImplQualifier(const pM: TXsMember; out pLine, pCol: Integer): Boolean;
     procedure PlanImplHeaders;
+    procedure AddLineChange(const pPath, pBefore, pAfter: string);
+    procedure PlanBaseUnit(var pPlan: TExtractSuperclassPlan);
+    procedure PlanRegistration(const pUnitPath: string);
   public
     constructor Create(const pStore: ISymbolStore; const pReq: TExtractSuperclassRequest);
     destructor Destroy; override;
@@ -207,7 +246,8 @@ function ExtractSuperclassRefusalCode(pRefusal: TExtractSuperclassRefusal): stri
 const
   CCodes: array[TExtractSuperclassRefusal] of string = ('none', 'bad-request', 'no-target', 'ambiguous-target',
     'stale-file', 'name-taken', 'generic-class', 'nested-class', 'form-streaming', 'reads-staying-member',
-    'private-used-by-staying', 'interface-split', 'names-own-scope', 'unparsed-shape');
+    'private-used-by-staying', 'interface-split', 'names-own-scope', 'unparsed-shape', 'names-source-unit',
+    'visibility-narrows', 'base-unit-exists');
 begin
   Result:= CCodes[pRefusal];
 end;
@@ -341,10 +381,12 @@ end;
 
 procedure TXsPlanner.CheckClass;
 begin
-  if FGenerics <> '' then Refuse(xsrGenericClass, '%s has type parameters <%s>; slice 1 extracts from plain classes only', [FQName, FGenerics]);
-  if MatchText(FParentKind, ['class', 'record', 'object']) then
-    Refuse(xsrNestedClass, '%s is declared inside another type; slice 1 extracts from unit-level classes only', [FQName]);
-  if FIsHelper then Refuse(xsrUnparsedShape, '%s is a class helper', [FQName]);
+  var Other:= FReq.BaseUnit <> '';
+  if Other and (FGenerics <> '') then
+    Refuse(xsrGenericClass, '%s has type parameters <%s>; --base-unit extracts from plain classes only', [FQName, FGenerics]);
+  if Other and MatchText(FParentKind, ['class', 'record', 'object']) then
+    Refuse(xsrNestedClass, '%s is declared inside another type; --base-unit extracts from unit-level classes only', [FQName]);
+  if Other and FIsHelper then Refuse(xsrUnparsedShape, '%s is a class helper; --base-unit extracts from classes only', [FQName]);
   if not MatchText(ExtractFileExt(FPath), ['.pas', '.dpr', '.dpk']) then
     Refuse(xsrUnparsedShape, '%s is declared in an include file', [FQName]);
   if not TFile.Exists(FPath) or not IsFileCurrent(FStore, FPath) then
@@ -357,6 +399,7 @@ begin
     Q.Free;
   end;
   FSrc:= TMaskedSource.Create(FPath);
+  FEol:= if FSrc.Text.Contains(CCrLf) then CCrLf else #10;
   for var L:= FStartLine to FEndLine do
     if FSrc.CondAt[L] or FSrc.DirAt[L] then
       Refuse(xsrUnparsedShape, '%s holds a compiler directive inside the class: the plan would see one branch', [Place(L)]);
@@ -627,24 +670,60 @@ begin
   FEdits.Add(E);
 end;
 
+{ The parameter names of a generic parameter list without its constraints: 'K, V: class; W' -> 'K, V, W'. }
+function BareParams(const pInner: string): string;
+begin
+  var Names: TArray<string>:= nil;
+  for var Group in pInner.Split([';']) do
+  begin
+    var Head:= Group;
+    if Head.Contains(':') then Head:= Copy(Head, 1, Pos(':', Head) - 1);
+    for var N in Head.Split([',']) do
+      if Trim(N) <> '' then Names:= Names + [Trim(N)];
+  end;
+  Result:= string.Join(', ', Names);
+end;
+
 procedure TXsPlanner.PlanHeritage(var pPlan: TExtractSuperclassPlan);
 begin
   var A:= FSrc.OffsetOf(FStartLine, FStartCol);
   var B:= FSrc.OffsetOf(FEndLine, 1) + 1;
   var Masked:= Copy(FSrc.Masked, A, B - A);
-  var M:= TRegEx.Match(Masked, '^\w+\s*=\s*(packed\s+)?class(\s+(abstract|sealed))?', [roIgnoreCase]);
+  var M:= TRegEx.Match(Masked, '^\w+\s*(<[^<>]*>)?\s*=\s*(packed\s+)?class(\s+(abstract|sealed|helper))?', [roIgnoreCase]);
   if not M.Success then Refuse(xsrUnparsedShape, 'the header of %s is not `%s = class...` (%s)', [FName, FName, Place(FStartLine)]);
+  { a group that took no part in the match is not in Groups at all (its Count stops at the last one that did) }
+  var HasGen:= (M.Groups.Count > 1) and (M.Groups[1].Length > 0);
+  if HasGen <> (FGenerics <> '') then
+    Refuse(xsrUnparsedShape, 'the type parameters of %s are not understood (%s)', [FName, Place(FStartLine)]);
+  var GenText:= '';
+  if HasGen then
+  begin
+    var Gen:= M.Groups[1];
+    GenText:= Copy(FSrc.Text, A + Gen.Index - 1, Gen.Length);
+    FBareParams:= '<' + BareParams(Copy(Gen.Value, 2, Gen.Length - 2)) + '>';
+  end;
   var After:= A + M.Index - 1 + M.Length;
+  var Kw:= if M.Groups.Count > CKwGroup then M.Groups[CKwGroup].Value else '';
+  if SameText(Kw, 'helper') <> FIsHelper then
+    Refuse(xsrUnparsedShape, 'the header of %s is not understood as a class%s (%s)', [FName, if FIsHelper then ' helper' else '',
+      Place(FStartLine)]);
+  if FIsHelper then
+  begin
+    PlanHelperHeritage(After, pPlan);
+    Exit;
+  end;
+  var BaseRef:= FReq.BaseName + FBareParams;
   var P:= After;
   while (P <= Length(FSrc.Masked)) and CharInSet(FSrc.Masked[P], [' ', #9, #13, #10]) do Inc(P);
   if (P > Length(FSrc.Masked)) or (FSrc.Masked[P] <> '(') then
   begin
     { TFoo = class -> TFoo = class(TBase): rewrite the `class` keyword itself }
-    var KwAt:= A + M.Index - 1 + TRegEx.Match(M.Value, 'class', [roIgnoreCase]).Index - 1;
+    var KwAt:= A + M.Index - 1 + M.Value.ToLower.IndexOf('class', M.Value.IndexOf('='));
     var L:= FSrc.LineOf(KwAt);
     var C:= KwAt - FSrc.OffsetOf(L, 1) + 1;
-    AddReplace(L, C, C + Length('class'), Copy(FSrc.Text, KwAt, Length('class')) + '(' + FReq.BaseName + ')');
+    AddReplace(L, C, C + Length('class'), Copy(FSrc.Text, KwAt, Length('class')) + '(' + BaseRef + ')');
     pPlan.Ancestor:= '';
+    FBaseHeader:= FReq.BaseName + GenText + ' = class';
     Exit;
   end;
   var First:= Default(TXsAncestor);
@@ -656,29 +735,71 @@ begin
   var E:= S;
   while (E <= Length(FSrc.Masked)) and CharInSet(FSrc.Masked[E], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) do Inc(E);
   var Entry:= Copy(FSrc.Text, S, E - S);
-  if (First.Ordinal <> 0) or (Entry = '') then
+  if (First.Ordinal <> 0) or (Entry = '') or ((E <= Length(FSrc.Masked)) and (FSrc.Masked[E] = '<')) then
     Refuse(xsrUnparsedShape, 'the heritage of %s is not understood (%s)', [FName, Place(FStartLine)]);
   var L:= FSrc.LineOf(S);
   var C:= S - FSrc.OffsetOf(L, 1) + 1;
   if SameText(First.Kind, 'interface') then
   begin
     { TFoo = class(IBar) -> TFoo = class(TBase, IBar) }
-    AddReplace(L, C, C + Length(Entry), FReq.BaseName + ', ' + Entry);
+    AddReplace(L, C, C + Length(Entry), BaseRef + ', ' + Entry);
     pPlan.Ancestor:= '';
+    FBaseHeader:= FReq.BaseName + GenText + ' = class';
     Exit;
   end;
   if (First.SymbolId = 0) and TRegEx.IsMatch(Leaf(Entry), '^I[A-Z]') then
     Refuse(xsrUnparsedShape, '%s''s first ancestor %s is not in the index and may be an interface', [FName, Entry]);
-  AddReplace(L, C, C + Length(Entry), FReq.BaseName);
+  AddReplace(L, C, C + Length(Entry), BaseRef);
   pPlan.Ancestor:= Entry;
+  FBaseHeader:= FReq.BaseName + GenText + ' = class(' + Entry + ')';
 end;
 
-procedure TXsPlanner.PlanBase(const pAncestor: string);
+{ A class helper: `TH = class helper[(TOld)] for TX` -> `TBase = class helper[(TOld)] for TX` in front, and
+  `TH = class helper(TBase) for TX`. pAfter is the offset just past the `helper` keyword. }
+procedure TXsPlanner.PlanHelperHeritage(pAfter: Integer; var pPlan: TExtractSuperclassPlan);
+begin
+  var P:= pAfter;
+  while (P <= Length(FSrc.Masked)) and CharInSet(FSrc.Masked[P], [' ', #9, #13, #10]) do Inc(P);
+  var Old:= '';
+  if (P <= Length(FSrc.Masked)) and (FSrc.Masked[P] = '(') then
+  begin
+    var S:= P + 1;
+    while (S <= Length(FSrc.Masked)) and CharInSet(FSrc.Masked[S], [' ', #9]) do Inc(S);
+    var E:= S;
+    while (E <= Length(FSrc.Masked)) and CharInSet(FSrc.Masked[E], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) do Inc(E);
+    Old:= Copy(FSrc.Text, S, E - S);
+    var Close:= E;
+    while (Close <= Length(FSrc.Masked)) and CharInSet(FSrc.Masked[Close], [' ', #9]) do Inc(Close);
+    if (Old = '') or (Close > Length(FSrc.Masked)) or (FSrc.Masked[Close] <> ')') then
+      Refuse(xsrUnparsedShape, 'the helper ancestor of %s is not understood (%s)', [FName, Place(FStartLine)]);
+    var L:= FSrc.LineOf(S);
+    var C:= S - FSrc.OffsetOf(L, 1) + 1;
+    AddReplace(L, C, C + Length(Old), FReq.BaseName);
+    P:= Close + 1;
+  end
+  else
+  begin
+    var L:= FSrc.LineOf(pAfter - 1);
+    var C:= pAfter - FSrc.OffsetOf(L, 1) + 1;
+    var Ins:= NewEdit(tekInsertInLine, L);
+    Ins.Col:= C;
+    Ins.Text:= '(' + FReq.BaseName + ')';
+    FEdits.Add(Ins);
+  end;
+  var F:= TRegEx.Match(Copy(FSrc.Masked, P, CHeaderScanChars), '^\s*for\s+([A-Za-z_][\w.]*(<[^<>]*>)?)', [roIgnoreCase]);
+  if not F.Success then Refuse(xsrUnparsedShape, 'the helper %s names no `for` type (%s)', [FName, Place(FStartLine)]);
+  var ForType:= Copy(FSrc.Text, P + F.Groups[1].Index - 1, F.Groups[1].Length);
+  pPlan.Ancestor:= Old;
+  FBaseHeader:= FReq.BaseName + ' = class helper' + (if Old <> '' then '(' + Old + ')' else '') + ' for ' + ForType;
+end;
+
+{ TBase's declaration lines: the header, the pulled declaration lines grouped by visibility, `end;` and a blank line. }
+function TXsPlanner.BaseLines: TArray<string>;
 begin
   var Indent:= StringOfChar(' ', FStartCol - 1);
   var Lines:= TStringList.Create;
   try
-    Lines.Add(Indent + FReq.BaseName + ' = class' + (if pAncestor <> '' then '(' + pAncestor + ')' else ''));
+    Lines.Add(Indent + FBaseHeader);
     var Done:= TDictionary<Integer, Boolean>.Create;
     try
       { default-visibility members first, with no keyword; then each explicit visibility in declaration order }
@@ -706,14 +827,19 @@ begin
     end;
     Lines.Add(Indent + 'end;');
     Lines.Add('');
-    var E:= NewEdit(tekInsertLines, FStartLine - 1);
-    E.Text:= string.Join(CCrLf, Lines.ToStringArray);
-    E.ExpectLine:= FStartLine;
-    E.ExpectText:= Trim(LineText(FStartLine, False));
-    FEdits.Add(E);
+    Result:= Lines.ToStringArray;
   finally
     Lines.Free;
   end;
+end;
+
+procedure TXsPlanner.PlanBase;
+begin
+  var E:= NewEdit(tekInsertLines, FStartLine - 1);
+  E.Text:= string.Join(CCrLf, BaseLines);
+  E.ExpectLine:= FStartLine;
+  E.ExpectText:= Trim(LineText(FStartLine, False));
+  FEdits.Add(E);
 end;
 
 procedure TXsPlanner.PlanDeletes;
@@ -742,21 +868,299 @@ begin
   end;
 end;
 
+{ Where the class qualifier of a pulled method's implementation header stands: `TFoo.Bar`, `TFoo<T>.Bar`,
+  `TOuter.TFoo.Bar`; False when the header does not read that way. }
+function TXsPlanner.ImplQualifier(const pM: TXsMember; out pLine, pCol: Integer): Boolean;
+begin
+  pLine:= 0;
+  pCol:= 0;
+  var A:= FSrc.OffsetOf(pM.ImplLine, 1);
+  var Hit:= TRegEx.Match(Copy(FSrc.Masked, A, CHeaderScanChars),
+    '\b' + TRegEx.Escape(FName) + '\s*(<[^<>]*>)?\s*\.\s*' + TRegEx.Escape(pM.Name) + '\b', [roIgnoreCase]);
+  Result:= Hit.Success;
+  if not Result then Exit;
+  var At:= A + Hit.Index - 1;
+  pLine:= FSrc.LineOf(At);
+  pCol:= At - FSrc.OffsetOf(pLine, 1) + 1;
+end;
+
 procedure TXsPlanner.PlanImplHeaders;
 begin
   for var M in FMembers do
   begin
     if not M.Pulled or not M.IsRoutine or (M.ImplLine = 0) then Continue;
-    var A:= FSrc.OffsetOf(M.ImplLine, 1);
-    var Hit:= TRegEx.Match(Copy(FSrc.Masked, A, CHeaderScanChars),
-      '\b' + TRegEx.Escape(FName) + '\s*\.\s*' + TRegEx.Escape(M.Name) + '\b', [roIgnoreCase]);
-    if not Hit.Success then
+    var L, C: Integer;
+    if not ImplQualifier(M, L, C) then
       Refuse(xsrUnparsedShape, 'the implementation header of %s is not `%s.%s` (%s)', [M.Name, FName, M.Name, Place(M.ImplLine)]);
-    var At:= A + Hit.Index - 1;
-    var L:= FSrc.LineOf(At);
-    var C:= At - FSrc.OffsetOf(L, 1) + 1;
     AddReplace(L, C, C + Length(FName), FReq.BaseName);
   end;
+end;
+
+{ ---- base unit (2.2) ---------------------------------------------------------------------------------------------- }
+
+procedure TXsPlanner.CheckBaseUnit;
+begin
+  if not IsUnitName(FReq.BaseUnit) then
+    Refuse(xsrBadRequest, 'the base unit "%s" is not a unit name', [FReq.BaseUnit]);
+  if not SameText(ExtractFileExt(FPath), '.pas') then
+    Refuse(xsrUnparsedShape, '%s is declared in a program, not a unit; --base-unit needs a unit', [FQName]);
+  var Impl:= TRegEx.Match(FSrc.Masked, '\bimplementation\b', [roIgnoreCase]);
+  if Impl.Success and (FSrc.OffsetOf(FStartLine, FStartCol) > Impl.Index) then
+    Refuse(xsrUnparsedShape, '%s is declared in the implementation section; --base-unit needs an interface class', [FQName]);
+  var Path:= TPath.Combine(ExtractFilePath(FPath), FReq.BaseUnit + '.pas');
+  var Taken:= TFile.Exists(Path);
+  if not Taken then
+  begin
+    var Q:= Query('SELECT 1 FROM symbols WHERE kind = ''unit'' AND name = :a COLLATE NOCASE LIMIT 1', [FReq.BaseUnit]);
+    try
+      Taken:= not Q.Eof;
+    finally
+      Q.Free;
+    end;
+  end;
+  if Taken then
+    Refuse(xsrBaseUnitExists, '%s exists (the file %s or a unit of that name in the index): pick another name',
+      [FReq.BaseUnit, ExtractFileName(Path)]);
+end;
+
+{ The new unit cannot use the class's unit back: nothing a pulled declaration or body names may be declared there
+  (the pulled members themselves, their parameters and locals aside), nor TBase's ancestor. }
+procedure TXsPlanner.CheckSourceUnitNames;
+begin
+  for var Anc in FAncestors do
+    if (Anc.Ordinal = 0) and (Anc.SymbolId <> 0) and not FIsHelper then
+    begin
+      var Q:= Query('SELECT file_id FROM symbols WHERE id = :a', [Anc.SymbolId]);
+      try
+        if not Q.Eof and (Q.Fields[0].AsLargeInt = FFileId) then
+          Refuse(xsrNamesSourceUnit, 'the ancestor %s is declared in %s: the new unit %s cannot use that unit back',
+            [Anc.Name, ExtractFileName(FPath), FReq.BaseUnit]);
+      finally
+        Q.Free;
+      end;
+    end;
+  var Pulled:= TDictionary<Int64, Boolean>.Create;
+  try
+    for var M in FMembers do
+      if M.Pulled then Pulled.Add(M.Id, True);
+    for var M in FMembers do
+    begin
+      if not M.Pulled then Continue;
+      var Ranges: TArray<TArray<Integer>>:= [[M.StartLine, M.EndLine]];
+      if M.IsRoutine and (M.ImplLine > 0) then Ranges:= Ranges + [[M.ImplLine, M.ImplEnd]];
+      for var R in Ranges do
+      begin
+        var Q:= Query('SELECT r.name_text, COALESCE(NULLIF(c.target_symbol_id, 0), r.symbol_id, 0) AS t, ' +
+          'COALESCE(r.receiver_text, '''') AS rcv, r.start_line, COALESCE(s.file_id, 0) AS fid, COALESCE(s.kind, '''') AS k, ' +
+          'COALESCE(s.parent_id, 0) AS par FROM refs r LEFT JOIN call_edges c ON c.ref_id = r.id ' +
+          'LEFT JOIN symbols s ON s.id = COALESCE(NULLIF(c.target_symbol_id, 0), r.symbol_id) ' +
+          'WHERE r.file_id = :a AND r.start_line BETWEEN :b AND :c ORDER BY r.start_line, r.start_col', [FFileId, R[0], R[1]]);
+        try
+          while not Q.Eof do
+          begin
+            var T:= Q.Fields[1].AsLargeInt;
+            var Line:= Q.Fields[3].AsInteger;
+            var Named:= Q.Fields[0].AsString;
+            if T <> 0 then
+            begin
+              var Own:= Pulled.ContainsKey(T) or Pulled.ContainsKey(Q.Fields[6].AsLargeInt) or
+                MatchText(Q.Fields[5].AsString, ['param', 'local_var']) or ((T = FClassId) and (Line = M.ImplLine));
+              if (Q.Fields[4].AsLargeInt = FFileId) and not Own then
+                Refuse(xsrNamesSourceUnit, '%s names %s, declared in %s: the new unit %s cannot use that unit back (%s)',
+                  [M.Name, Named, ExtractFileName(FPath), FReq.BaseUnit, Place(Line)]);
+            end
+            else if (Q.Fields[2].AsString = '') or SameText(Q.Fields[2].AsString, 'Self') then
+            begin
+              { unresolved: a name the class's unit declares (outside the class) may be what it means }
+              var N:= Query('SELECT 1 FROM symbols WHERE file_id = :a AND name = :b COLLATE NOCASE AND ' +
+                'kind NOT IN (''param'', ''local_var'') AND COALESCE(parent_id, 0) <> :c LIMIT 1', [FFileId, Named, FClassId]);
+              try
+                if not N.Eof then
+                  Refuse(xsrNamesSourceUnit, '%s names %s, which the index does not resolve and %s declares: the new unit %s ' +
+                    'cannot use that unit back (%s)', [M.Name, Named, ExtractFileName(FPath), FReq.BaseUnit, Place(Line)]);
+              finally
+                N.Free;
+              end;
+            end;
+            Q.Next;
+          end;
+        finally
+          Q.Free;
+        end;
+      end;
+    end;
+  finally
+    Pulled.Free;
+  end;
+end;
+
+{ The routine whose implementation holds pLine, '' when none does. }
+function TXsPlanner.RoutineAt(pLine: Integer): string;
+begin
+  Result:= '';
+  var Q:= Query('SELECT qualified_name FROM symbols WHERE COALESCE(impl_file_id, file_id) = :a AND impl_start_line <= :b ' +
+    'AND impl_end_line >= :c ORDER BY impl_end_line - impl_start_line LIMIT 1', [FFileId, pLine, pLine]);
+  try
+    if not Q.Eof then Result:= Q.Fields[0].AsString;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ A pulled private or protected member used in the class's unit outside the class's own declaration and
+  implementations: in the class's unit it was visible there, declared in another unit it is not. }
+procedure TXsPlanner.CheckVisibility;
+begin
+  for var M in FMembers do
+  begin
+    if not M.Pulled or not (M.IsPrivate or ContainsText(M.Visibility, 'protected')) then Continue;
+    var Q:= Query('SELECT r.start_line FROM refs r LEFT JOIN call_edges c ON c.ref_id = r.id WHERE r.file_id = :a AND ' +
+      '(r.symbol_id = :b OR c.target_symbol_id = :c) ORDER BY r.start_line', [FFileId, M.Id, M.Id]);
+    try
+      while not Q.Eof do
+      begin
+        var Line:= Q.Fields[0].AsInteger;
+        var Inside:= InRange(Line, FStartLine, FEndLine);
+        for var S in FMembers do
+          if (S.ImplLine > 0) and InRange(Line, S.ImplLine, S.ImplEnd) then Inside:= True;
+        if not Inside then
+        begin
+          var Where:= RoutineAt(Line);
+          Refuse(xsrVisibilityNarrows, '%s is %s and %s uses it outside %s (%s); declared in %s it would not be visible there',
+            [M.Name, M.Visibility, if Where <> '' then Where else 'the unit', FName, Place(Line), FReq.BaseUnit]);
+        end;
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+  end;
+end;
+
+{ One whole-line change of a file (ChangeOf's result) as a guarded edit of the plan. }
+procedure TXsPlanner.AddLineChange(const pPath, pBefore, pAfter: string);
+begin
+  var Eol:= if pBefore.Contains(CCrLf) then CCrLf else #10;
+  var Ch:= ChangeOf(pBefore, pAfter, Eol);
+  if (Ch.Before = '') and (Ch.After = '') then Exit;
+  var E:= Default(TTextEdit);
+  E.FilePath:= pPath;
+  E.AtomGroup:= CGroupPrefix + FQName;
+  E.Text:= Ch.After.Replace(Eol, CCrLf);
+  if Ch.Before = '' then
+  begin
+    E.Kind:= tekInsertLines;
+    E.Line:= Ch.Line - 1;
+  end
+  else
+  begin
+    var Old:= Ch.Before.Split([Eol]);
+    E.Kind:= tekReplaceLines;
+    E.Line:= Ch.Line;
+    E.EndLine:= Ch.Line + High(Old);
+    E.ExpectText:= Old[0];
+  end;
+  FEdits.Add(E);
+end;
+
+{ The project's main source: a .dpr is itself, a .dproj names it in <MainSource>. }
+function MainSourceOf(const pProject: string): string;
+begin
+  Result:= pProject;
+  if not SameText(ExtractFileExt(pProject), '.dproj') then Exit;
+  var M:= TRegEx.Match(TFile.ReadAllText(pProject), '<MainSource>\s*([^<]+?)\s*</MainSource>', [roIgnoreCase]);
+  Result:= if M.Success then TPath.Combine(ExtractFilePath(pProject), M.Groups[1].Value) else ChangeFileExt(pProject, '.dpr');
+end;
+
+procedure TXsPlanner.PlanRegistration(const pUnitPath: string);
+begin
+  var Proj:= ExpandFileName(FReq.Project);
+  var Main:= MainSourceOf(Proj);
+  if not TFile.Exists(Main) then Refuse(xsrUnparsedShape, 'the project''s main source %s is not on disk', [Main]);
+  var Dpr:= TFile.ReadAllText(Main);
+  var DprEol:= if Dpr.Contains(CCrLf) then CCrLf else #10;
+  var NewDpr: string;
+  if not AddToDprUses(Dpr, FReq.BaseUnit, ExtractRelativePath(ExtractFilePath(Main), pUnitPath), DprEol, NewDpr) then
+    Refuse(xsrUnparsedShape, '%s has no uses clause to register %s in', [ExtractFileName(Main), FReq.BaseUnit]);
+  AddLineChange(Main, Dpr, NewDpr);
+  if not SameText(ExtractFileExt(Proj), '.dproj') then Exit;
+  var Dproj:= TFile.ReadAllText(Proj);
+  var NewDproj: string;
+  if not AddDprojReference(Dproj, ExtractRelativePath(ExtractFilePath(Proj), pUnitPath), if Dproj.Contains(CCrLf) then CCrLf else #10,
+    NewDproj) then
+    Refuse(xsrUnparsedShape, '%s has neither a DCCReference nor </Project>', [ExtractFileName(Proj)]);
+  AddLineChange(Proj, Dproj, NewDproj);
+end;
+
+{ The new unit's text, the class's unit's edits (heritage, pulled declarations and implementations out, the uses
+  entry) and, with a project, its registration. }
+procedure TXsPlanner.PlanBaseUnit(var pPlan: TExtractSuperclassPlan);
+begin
+  var IfUses:= InterfaceUsesUnits(FSrc.Masked);
+  var ImplUses: TArray<string>:= nil;
+  for var U in AllUsesUnits(FSrc.Masked) do
+    if not MatchText(U, IfUses) then ImplUses:= ImplUses + [U];
+  var SB:= TStringBuilder.Create;
+  try
+    SB.Append('unit ').Append(FReq.BaseUnit).Append(';').Append(FEol).Append(FEol).Append('interface').Append(FEol).Append(FEol);
+    if Length(IfUses) > 0 then
+      SB.Append('uses').Append(FEol).Append('  ').Append(string.Join(', ', IfUses)).Append(';').Append(FEol).Append(FEol);
+    SB.Append('type').Append(FEol).Append(string.Join(FEol, BaseLines)).Append(FEol);
+    SB.Append('implementation').Append(FEol).Append(FEol);
+    if Length(ImplUses) > 0 then
+      SB.Append('uses').Append(FEol).Append('  ').Append(string.Join(', ', ImplUses)).Append(';').Append(FEol).Append(FEol);
+    var Gone:= TList<Integer>.Create;
+    try
+      var HeaderRx:= TRegEx.Create('^(class\s+)?(function|procedure|constructor|destructor)\b', [roIgnoreCase]);
+      for var M in FMembers do
+      begin
+        if not M.Pulled or not M.IsRoutine or (M.ImplLine = 0) then Continue;
+        var QL, QC: Integer;
+        if not ImplQualifier(M, QL, QC) then
+          Refuse(xsrUnparsedShape, 'the implementation header of %s is not `%s.%s` (%s)', [M.Name, FName, M.Name, Place(M.ImplLine)]);
+        if not HeaderRx.IsMatch(Trim(LineText(M.ImplLine, True))) or not SameText(Trim(LineText(M.ImplEnd, True)), 'end;') then
+          Refuse(xsrUnparsedShape, 'the implementation of %s does not stand on its own lines (%s)', [M.Name, Place(M.ImplLine)]);
+        for var L:= M.ImplLine to M.ImplEnd do
+        begin
+          if FSrc.CondAt[L] or FSrc.DirAt[L] then
+            Refuse(xsrUnparsedShape, '%s holds a compiler directive inside %s', [Place(L), M.Name]);
+          var Text:= TrimRight(LineText(L, False));
+          if L = QL then Text:= Copy(Text, 1, QC - 1) + FReq.BaseName + Copy(Text, QC + Length(FName), MaxInt);
+          SB.Append(Text).Append(FEol);
+          Gone.Add(L);
+        end;
+        SB.Append(FEol);
+        { the blank line after the implementation goes with it }
+        if (M.ImplEnd < High(FSrc.Starts)) and (Trim(LineText(M.ImplEnd + 1, False)) = '') then Gone.Add(M.ImplEnd + 1);
+      end;
+      SB.Append('end.').Append(FEol);
+      Gone.Sort;
+      var I:= 0;
+      while I < Gone.Count do
+      begin
+        var J:= I;
+        while (J + 1 < Gone.Count) and (Gone[J + 1] = Gone[J] + 1) do Inc(J);
+        var E:= NewEdit(tekDeleteLines, Gone[I]);
+        E.EndLine:= Gone[J];
+        E.ExpectLine:= Gone[I];
+        E.ExpectText:= Trim(LineText(Gone[I], False));
+        FEdits.Add(E);
+        I:= J + 1;
+      end;
+    finally
+      Gone.Free;
+    end;
+    pPlan.BaseUnit:= FReq.BaseUnit;
+    pPlan.BaseUnitPath:= TPath.Combine(ExtractFilePath(FPath), FReq.BaseUnit + '.pas');
+    pPlan.BaseUnitText:= SB.ToString;
+  finally
+    SB.Free;
+  end;
+  var WithUses: string;
+  if not AddToSectionUses(FSrc.Text, FEol, FStartLine, FReq.BaseUnit, WithUses) then
+    Refuse(xsrUnparsedShape, '%s has no uses clause to take %s', [ExtractFileName(FPath), FReq.BaseUnit]);
+  AddLineChange(FPath, FSrc.Text, WithUses);
+  if FReq.Project <> '' then PlanRegistration(pPlan.BaseUnitPath);
 end;
 
 procedure TXsPlanner.Run(var pPlan: TExtractSuperclassPlan);
@@ -767,6 +1171,8 @@ begin
   FindClass;
   pPlan.Target:= FQName;
   CheckClass;
+  var Other:= FReq.BaseUnit <> '';
+  if Other then CheckBaseUnit;
   LoadMembers;
   LoadAncestors;
   CheckMemberShape;
@@ -775,16 +1181,29 @@ begin
   CheckInterfaces;
   CheckUses(True);
   CheckUses(False);
+  if Other then
+  begin
+    CheckSourceUnitNames;
+    CheckVisibility;
+  end;
   PlanHeritage(pPlan);
-  PlanBase(pPlan.Ancestor);
   PlanDeletes;
-  PlanImplHeaders;
+  if Other then PlanBaseUnit(pPlan)
+  else
+  begin
+    PlanBase;
+    PlanImplHeaders;
+  end;
   for var M in FMembers do
     if M.Pulled and not MatchText(M.Name, pPlan.Pulled) then pPlan.Pulled:= pPlan.Pulled + [M.Name];
+  var Own:= FPath;
   FEdits.Sort(TComparer<TTextEdit>.Construct(
     function(const pA, pB: TTextEdit): Integer
     begin
-      Result:= CompareValue(pA.Line, pB.Line);
+      { the class's file first, then the project files; in a file by line and column }
+      Result:= CompareValue(Ord(not SameText(pA.FilePath, Own)), Ord(not SameText(pB.FilePath, Own)));
+      if Result = 0 then Result:= CompareText(pA.FilePath, pB.FilePath);
+      if Result = 0 then Result:= CompareValue(pA.Line, pB.Line);
       if Result = 0 then Result:= CompareValue(pA.Col, pB.Col);
     end));
   pPlan.Edits:= FEdits.ToArray;
@@ -807,6 +1226,9 @@ begin
         Result.Ancestor:= '';
         Result.Pulled:= nil;
         Result.Edits:= nil;
+        Result.BaseUnit:= '';
+        Result.BaseUnitPath:= '';
+        Result.BaseUnitText:= '';
       end;
     end;
   finally
@@ -825,6 +1247,9 @@ begin
     begin
       SB.Append(CCrLf).Append('ancestor: ').Append(if pPlan.Ancestor <> '' then pPlan.Ancestor else '(none)');
       SB.Append(CCrLf).Append('pulled: ').Append(string.Join(', ', pPlan.Pulled));
+      if pPlan.BaseUnit <> '' then
+        SB.Append(CCrLf).AppendFormat('create %s: unit %s (%d lines)', [ExtractFileName(pPlan.BaseUnitPath), pPlan.BaseUnit,
+          Length(pPlan.BaseUnitText.Split([#10])) - 1]);
       for var E in pPlan.Edits do
       begin
         var F:= ExtractFileName(E.FilePath);
@@ -834,6 +1259,10 @@ begin
             SB.AppendFormat('insert %s after %d: "%s"', [F, E.Line, E.Text.Replace(CCrLf, '\n')]);
           tekDeleteLines:
             SB.AppendFormat('delete %s %d-%d', [F, E.Line, E.EndLine]);
+          tekReplaceLines:
+            SB.AppendFormat('replace %s %d-%d: "%s"', [F, E.Line, E.EndLine, E.Text.Replace(CCrLf, '\n')]);
+          tekInsertInLine:
+            SB.AppendFormat('insert %s:%d:%d "%s"', [F, E.Line, E.Col, E.Text]);
           else
             SB.AppendFormat('replace %s:%d:%d-%d "%s" -> "%s"', [F, E.Line, E.Col, E.EndCol, E.ExpectText, E.Text]);
         end;

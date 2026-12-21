@@ -11891,7 +11891,7 @@
       "about": "Adds an overload of a routine whose body calls the original; plan by default, every refusal named, --apply through the compile gate",
       "wikiPage": "create-overload",
       "usage": "create-overload --name <QName[/N]> --signature \"<parameter list>\" [--body-args \"<a,b>\"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json|--format text|json]",
-      "summary": "see wiki page: create-overload",
+      "summary": "^ With the platform library (--library-db) the walk over ancestors and implemented interfaces goes on in the library for a type the project index does not hold: a library ancestor routine of the same parameter list refuses (overload-collision), a library interface that declares the routine refuses (interface-method). Without a library an implemented interface the project index does not hold refuses, and an ancestor class it does not hold is not checked\nsee wiki page: create-overload",
       "params": [
         {
           "name": "--name",
@@ -12135,10 +12135,10 @@
       "groupId": "refactoring",
       "entry": "extract-superclass",
       "title": "extract-superclass",
-      "about": "Pulls members of a class up into a new base class of the same unit, proved by the compile gate",
+      "about": "Pulls members of a class up into a new base class of the same unit or a new unit, proved by the compile gate",
       "wikiPage": "extract-superclass",
-      "usage": "extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--json|--format json]",
-      "summary": "see wiki page: extract-superclass",
+      "usage": "extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--base-unit <Unit>] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--json|--format json]",
+      "summary": "^ Limits: --base-unit refuses a generic, nested or helper class (generic-class, nested-class, unparsed-shape), a class in a program or in the implementation section, a pulled member that names anything declared in the class's unit (names-source-unit), a pulled private or protected member used in that unit outside the class (visibility-narrows) and a unit name that exists (base-unit-exists); TBase into an EXISTING unit is not offered\n^ Limits: a record helper is not a class and is not found (no-target); the MCP tool extract_superclass plans the same-unit form only\nsee wiki page: extract-superclass",
       "params": [
         {
           "name": "--class",
@@ -12189,6 +12189,11 @@
           "arg": "<db>",
           "kind": "db",
           "required": true
+        },
+        {
+          "name": "--base-unit",
+          "arg": "<Unit>",
+          "kind": "value"
         },
         {
           "name": "--no-backup",
@@ -15503,7 +15508,7 @@
       "groupId": "refactoring",
       "entry": "extract-superclass",
       "title": "extract-superclass",
-      "about": "Pulls members of a class up into a new base class of the same unit, proved by the compile gate"
+      "about": "Pulls members of a class up into a new base class of the same unit or a new unit, proved by the compile gate"
     },
     {
       "path": "drag-lint > Field Repository > Open Field Repository Editor...",

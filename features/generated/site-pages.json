@@ -292,7 +292,7 @@
     "version": "2.0.0"
   },
   "features/create-overload.md": {
-    "hash": "7ccabcdda19110bef106ecedbc7a221b1f65b476654f9c28fb4376f19d766624",
+    "hash": "32863709634e083baf5d3f3228cb62eed2b9c6e526b8dc23d4533fcf509f6bd8",
     "version": "2.0.1"
   },
   "features/cycle-edge-in-include.md": {
@@ -480,7 +480,7 @@
     "version": "2.0.1"
   },
   "features/extract-superclass.md": {
-    "hash": "b05fd2a7003035a506f060f3b27a4e636070490b365889e6392d71b4249e916b",
+    "hash": "cce11c25e9aa4261b3a01ca16cf577bf8a022b91bc595e190e015e26025a233a",
     "version": "2.0.1"
   },
   "features/fb-snapshot.md": {

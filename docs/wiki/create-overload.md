@@ -47,10 +47,10 @@ Each refusal has a named code, and the same shape without the blocker gets a pla
 | code | why |
 |---|---|
 | `ambiguous-call` | an existing call of the overload set would become ambiguous (the compiler's E2251: default parameters overlapping the new list), or it would silently move to the new overload, or the plan cannot prove it stays; an unresolved reference of the name; the routine used as a value |
-| `overload-collision` | the new parameter list equals one of the set's |
+| `overload-collision` | the new parameter list equals one of the set's, or that of a routine of the same name in an ancestor class (the project index, then the library index) |
 | `published-method` | a published method, a method of an unlabelled section of a class with an ancestor (it may be published under `{$M+}`), or a method a `.dfm` binds as an event handler |
 | `message-method` | a `message` method |
-| `interface-method` | declared in an interface, linked to one by dispatch, or named by an interface the class implements |
+| `interface-method` | declared in an interface, linked to one by dispatch, or named by an interface the class implements (also one only the library index holds); without a library, an implemented interface the project index does not hold |
 | `override-family` | a virtual / override family of more than one member, or one the index cannot see whole |
 | `external` | an `external` routine |
 | `unproven-conversion` | a `--body-args` value the index cannot prove has the original parameter's type |
@@ -63,8 +63,9 @@ Each refusal has a named code, and the same shape without the blocker gets a pla
 
 Overload resolution is approximated: parameter types are compared as text, and an argument is proved by a variable or
 parameter the index types, or a literal of a known family (number, string, boolean). `Variant`, untyped and generic types never
-prove a call stays. The calling convention and other directives of the original are not copied. Ancestors the index lacks are not
-walked. The compile gate stays necessary: it catches what the proof rules do not.
+prove a call stays. The calling convention and other directives of the original are not copied. Ancestors neither index holds are not
+walked, unless the library index holds them (2.2: with `--library-db` the walk over ancestor classes and implemented interfaces goes
+on in the library). The compile gate stays necessary: it catches what the proof rules do not.
 
 ## In the IDE
 

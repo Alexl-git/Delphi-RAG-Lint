@@ -26,7 +26,8 @@ type
   /// parameter of that name). corNoTarget / corAmbiguousTarget: no routine, or several (an overload set: add /N,
   /// N = the parameter count). corStaleFile: a file the plan edits or reads changed since it was indexed.
   /// corOverloadCollision: the new parameter list equals one of the overload set's (the routine itself, a sibling of
-  /// that name in its class or unit, or a routine of that name in an ancestor class the index holds).
+  /// that name in its class or unit, or a routine of that name in an ancestor class the index holds; 2.2: the walk
+  /// goes on in the library index, when given, for an ancestor or interface the project index does not hold).
   /// corPublishedMethod: a published method, a method of an unlabelled section of a class with an ancestor (it may be
   /// published under $M+), or a method a .dfm binds as an event handler. corMessageMethod: a message method.
   /// corInterfaceMethod: declared in an interface, linked to one by dispatch edges, or named by an interface its class
@@ -213,6 +214,7 @@ type
   strict private
     FStore: ISymbolStore;
     FConn: TFDConnection;
+    FLibConn: TFDConnection;  // the library index's connection; nil without one (2.2 F14: the heritage walk goes on there)
     FReq: TCreateOverloadRequest;
     FSources: TObjectDictionary<string, TMaskedSource>;
     FReadFiles: TDictionary<string, string>;
@@ -241,8 +243,8 @@ type
     procedure FindTarget;
     procedure CheckTarget;
     procedure CheckPublished;
-    procedure AddAncestorRoutines(pClassId: Int64);
-    procedure WalkHeritage(const pHeritage: string; pDepth: Integer; pIsInterface: Boolean);
+    procedure AddAncestorRoutines(pConn: TFDConnection; pClassId: Int64);
+    procedure WalkHeritage(pConn: TFDConnection; const pHeritage: string; pDepth: Integer; pIsInterface: Boolean);
     function ReadHeader(const pPath: string; pLine: Integer): TCoHeader;
     procedure ReadHeaders;
     procedure ParseRequest;
@@ -534,6 +536,7 @@ begin
   inherited Create;
   FStore:= pStore;
   FConn:= (pStore as TSQLiteSymbolStore).GetConnection;
+  if pReq.LibraryStore is TSQLiteSymbolStore then FLibConn:= (pReq.LibraryStore as TSQLiteSymbolStore).GetConnection;
   FReq:= pReq;
   FGroup:= 'create-overload:' + pReq.Target;
   FSources:= TObjectDictionary<string, TMaskedSource>.Create([doOwnsValues]);
@@ -681,10 +684,11 @@ begin
   end;
 end;
 
-{ The routines of the target's name an ancestor class declares: the new list must differ from them too. }
-procedure TOverloadPlanner.AddAncestorRoutines(pClassId: Int64);
+{ The routines of the target's name an ancestor class declares (in the index pConn holds it): the new list must differ
+  from them too. }
+procedure TOverloadPlanner.AddAncestorRoutines(pConn: TFDConnection; pClassId: Int64);
 begin
-  var Q:= Query('SELECT s.id, s.qualified_name, COALESCE(s.signature, ''''), f.path, s.start_line FROM symbols s ' +
+  var Q:= OpenCsQuery(pConn, 'SELECT s.id, s.qualified_name, COALESCE(s.signature, ''''), f.path, s.start_line FROM symbols s ' +
     'JOIN files f ON f.id = s.file_id WHERE s.parent_id = :a AND s.name = :b COLLATE NOCASE AND s.kind IN (' +
     CRoutineKinds + ') ORDER BY f.path, s.start_line', [pClassId, FName]);
   try
@@ -708,8 +712,10 @@ begin
 end;
 
 { Every interface the class implements (directly or through an ancestor the index holds) must not name the routine;
-  an implemented interface the index does not hold refuses, except the well-known RTL ones for other names. }
-procedure TOverloadPlanner.WalkHeritage(const pHeritage: string; pDepth: Integer; pIsInterface: Boolean);
+  an implemented interface the index does not hold refuses, except the well-known RTL ones for other names. 2.2 F14:
+  a name the project index (pConn = FConn) does not hold is looked up in the library index, and the walk goes on
+  there; a type found in the library is walked in the library only. }
+procedure TOverloadPlanner.WalkHeritage(pConn: TFDConnection; const pHeritage: string; pDepth: Integer; pIsInterface: Boolean);
 begin
   if (pDepth > CMaxHeritageDepth) or (pHeritage = '') then Exit;
   for var Raw in pHeritage.Split([',']) do
@@ -723,18 +729,24 @@ begin
     var Ids: TArray<Int64>:= nil;
     var Kinds: TArray<string>:= nil;
     var Heritages: TArray<string>:= nil;
-    var Q:= Query('SELECT id, kind, COALESCE(heritage, '''') FROM symbols WHERE name = :a COLLATE NOCASE ' +
-      'AND kind IN (''class'', ''interface'') ORDER BY id', [Name]);
-    try
-      while not Q.Eof do
-      begin
-        Ids:= Ids + [Q.Fields[0].AsLargeInt];
-        Kinds:= Kinds + [Q.Fields[1].AsString];
-        Heritages:= Heritages + [Q.Fields[2].AsString];
-        Q.Next;
+    var Conn:= pConn;
+    for var Pass:= 0 to 1 do
+    begin
+      if (Pass = 1) and ((Length(Ids) > 0) or (FLibConn = nil) or (Conn = FLibConn)) then Break;
+      if Pass = 1 then Conn:= FLibConn;
+      var Q:= OpenCsQuery(Conn, 'SELECT id, kind, COALESCE(heritage, '''') FROM symbols WHERE name = :a COLLATE NOCASE ' +
+        'AND kind IN (''class'', ''interface'') ORDER BY id', [Name]);
+      try
+        while not Q.Eof do
+        begin
+          Ids:= Ids + [Q.Fields[0].AsLargeInt];
+          Kinds:= Kinds + [Q.Fields[1].AsString];
+          Heritages:= Heritages + [Q.Fields[2].AsString];
+          Q.Next;
+        end;
+      finally
+        Q.Free;
       end;
-    finally
-      Q.Free;
     end;
     if (Length(Ids) = 0) and (Length(Name) > 1) and (Name[1] = 'I') and CharInSet(Name[2], ['A'..'Z']) then
     begin
@@ -745,7 +757,7 @@ begin
     for var I:= 0 to High(Ids) do
       if Kinds[I] = 'interface' then
       begin
-        var M:= Query('SELECT f.path, s.start_line FROM symbols s JOIN files f ON f.id = s.file_id WHERE ' +
+        var M:= OpenCsQuery(Conn, 'SELECT f.path, s.start_line FROM symbols s JOIN files f ON f.id = s.file_id WHERE ' +
           's.parent_id = :a AND s.name = :b COLLATE NOCASE AND s.kind IN (' + CRoutineKinds + ') LIMIT 1', [Ids[I], FName]);
         try
           if not M.Eof then
@@ -754,12 +766,12 @@ begin
         finally
           M.Free;
         end;
-        WalkHeritage(Heritages[I], pDepth + 1, True);
+        WalkHeritage(Conn, Heritages[I], pDepth + 1, True);
       end
       else if not pIsInterface then
       begin
-        AddAncestorRoutines(Ids[I]);
-        WalkHeritage(Heritages[I], pDepth + 1, False);
+        AddAncestorRoutines(Conn, Ids[I]);
+        WalkHeritage(Conn, Heritages[I], pDepth + 1, False);
       end;
   end;
 end;
@@ -1212,7 +1224,7 @@ begin
   if FTarget.ParentKind = 'class' then
   begin
     CheckPublished;
-    WalkHeritage(FTarget.ParentHeritage, 0, False);
+    WalkHeritage(FConn, FTarget.ParentHeritage, 0, False);
   end;
   ParseRequest;
   pPlan.Existing:= RenderList(FDecl.Items);
