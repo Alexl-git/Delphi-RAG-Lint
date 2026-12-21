@@ -606,7 +606,6 @@ uses
   DLT.V220perf22a.RefQuery in 'areas\v220perf22a\DLT.V220perf22a.RefQuery.pas',
   DLT.V220perf22a.ClassRelations in 'areas\v220perf22a\DLT.V220perf22a.ClassRelations.pas',
   DLT.Area.V220cryptosink in 'areas\v220cryptosink\DLT.Area.V220cryptosink.pas',
-  DLT.Area.V220reflim in 'areas\v220reflim\DLT.Area.V220reflim.pas',
   DLT.Area.V220reflim2 in 'areas\v220reflim2\DLT.Area.V220reflim2.pas';
 
 const

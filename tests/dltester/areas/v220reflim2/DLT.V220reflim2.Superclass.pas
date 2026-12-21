@@ -175,10 +175,16 @@ begin
   Assert.AreEqual(0, Integer(Length(P.Edits)), 'a refused plan carries no edit');
   Assert.AreEqual('none', ExtractSuperclassRefusalCode(Plan('RxUnit.TMover', 'TMoverBase', ['FCount', 'Calc', 'Count'], 'RxTarget').Refusal),
     'control: the unit that does not use the class''s unit plans');
-  { TMover2's unit uses RxBack, RxBack uses RxTarget: RxTarget would gain RxBack }
-  P:= Plan('RxUnit2.TMover2', 'TMover2Base', ['FTotal', 'Sum'], 'RxTarget');
-  Assert.AreEqual('base-unit-cycle', ExtractSuperclassRefusalCode(P.Refusal), P.Reason);
-  Assert.Contains(P.Reason, 'RxBack');
+  { TMover2's unit uses RxBack, RxBack uses RxTarget. Pulling FBack (a TRxBack) makes RxTarget gain RxBack: a cycle. }
+  var P2:= Plan('RxUnit2.TMover2', 'TMover2Base', ['FTotal', 'FBack', 'Sum'], 'RxTarget');
+  Assert.AreEqual('base-unit-cycle', ExtractSuperclassRefusalCode(P2.Refusal), P2.Reason);
+  Assert.Contains(P2.Reason, 'RxBack');
+  { TAILS23A: the same unit with members that never name RxBack copies only the uses the pulled code needs, so no cycle }
+  P2:= Plan('RxUnit2.TMover2', 'TMover2Base', ['FTotal', 'Sum'], 'RxTarget');
+  Assert.AreEqual('none', ExtractSuperclassRefusalCode(P2.Refusal), 'control: RxBack is not needed by FTotal and Sum: ' + P2.Reason);
+  var Tgt2:= Applied(P2, 'RxTarget.pas');
+  Assert.DoesNotContain(Tgt2, 'RxBack', 'a uses entry the pulled members do not reference is not copied');
+  Assert.Contains(Tgt2, 'RxAnc', 'the ancestor''s unit is still needed');
   Assert.AreEqual('none', ExtractSuperclassRefusalCode(Plan('RxUnit2.TMover2', 'TMover2Base', ['FTotal', 'Sum'], 'RxNewBase').Refusal),
     'control: a new unit has no such edge');
   Assert.AreEqual('bad-request', ExtractSuperclassRefusalCode(Plan('RxUnit.TMover', 'TMoverBase', ['FCount'], 'RxUnit').Refusal),
