@@ -292,9 +292,10 @@ CertainTo 'DriveLogMultiline' 'Log' 'array of const'                'the array-o
 
 Write-Host ''
 Write-Host 'Controls -- what the shape must NOT decide' -ForegroundColor Cyan
-$i = StaysAmbiguous 'DriveInt' 'Put' 'an integer literal fits Integer AND Double'
+CertainTo 'DriveInt'      'Put' 'A: Integer\)'        'Put(Integer) for an integer literal (2.2 EXPRTYPE: smallest range, not Double)'
+$i = Site 'DriveInt' 'Put'
 Check 'DriveInt still targets a numeric overload' ($null -ne $i -and $i.sig -match 'Integer\)|Double\)' -and $i.sig -notmatch 'array') "sig=$(ParamOf $i)"
-[void](StaysAmbiguous 'DriveHex'        'Put' '$FF fits Integer AND Double')
+CertainTo 'DriveHex'      'Put' 'A: Integer\)'        'Put(Integer) for $FF (2.2 EXPRTYPE: smallest range, not Double)'
 [void](StaysAmbiguous 'DriveUnknown'    'Put' 'Ord(N) is an expression of unknown shape')
 [void](StaysAmbiguous 'DriveNamedStr'   'Tag' 'a string literal may suit TMyInt as far as the resolver knows')
 [void](StaysAmbiguous 'DriveLogUnknown' 'Log' 'GetLevel + 1 is an expression of unknown shape')

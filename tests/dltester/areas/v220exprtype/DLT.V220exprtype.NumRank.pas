@@ -5,8 +5,8 @@ unit DLT.V220exprtype.NumRank;
 /// Delphi calls the overload whose parameter type has the smallest range that holds the argument; the resolver
 /// types the argument (literal typing, typed locals / fields / function results, + - * div mod, casts) and picks
 /// that overload, certain. It stays ambiguous where the ranking is not modelled.</summary>
-/// <remarks>Fixture tests\fixtures\v220exprtype. RED on the base (lane/v220-x6 + x5): A1..A10 M1 M2 R1. Controls C1 C2 C3
-/// are certain before and after; negatives N1..N6 stay ambiguous before and after. Category v220exprtype.</remarks>
+/// <remarks>Fixture tests\fixtures\v220exprtype. RED on the base (lane/v220-x6 + x5): A1..A10 M1 M2 R1 E1 E2 V1 V2 B1. Controls
+/// C1 C2 C3 are certain before and after; negatives N1..N8 stay ambiguous before and after. Category v220exprtype.</remarks>
 
 interface
 
@@ -71,6 +71,20 @@ type
     [Test] procedure N5MixedSignStaysUntyped;
     /// <summary>N6 NEGATIVE `XAlias(I + 1)` with (Integer) and (TXTCount = type Integer): a named type is not ranked.</summary>
     [Test] procedure N6NamedTypeStays;
+    /// <summary>E1 `XLog(Result)` in an Integer function: Integer among Int64, Pointer, a class, a plain record, TDateTime, string.</summary>
+    [Test] procedure E1ResultVariablePicksInteger;
+    /// <summary>E2 `XLog(K * 2)`: a class, a record without Implicit, Pointer and string never take a number.</summary>
+    [Test] procedure E2ProductAmongNamedTypesPicksInteger;
+    /// <summary>V1 `St.Read(W, 4)`, W: Cardinal: the untyped var (not var TBytes), Longint (not NativeInt) for a literal.</summary>
+    [Test] procedure V1UntypedVarAndLiteralPickLongint;
+    /// <summary>V2 `St.Read(W, SizeOf(W))`: SizeOf is an Integer, Longint is its own type.</summary>
+    [Test] procedure V2UntypedVarAndSizeOfPickLongint;
+    /// <summary>N7 NEGATIVE `XImp(K + 1)` with (Int64) and (TXTVal, a record with an Implicit operator): operator conversions are not ranked.</summary>
+    [Test] procedure N7RecordWithImplicitStays;
+    /// <summary>N8 NEGATIVE `XStr(N)`, N: NativeInt: Integer on Win32, Int64 on Win64.</summary>
+    [Test] procedure N8NativeIntArgumentStays;
+    /// <summary>B1 `XRet(Result)` in a Boolean function: the Boolean overload among Integer, Int64, Cardinal, string, Variant.</summary>
+    [Test] procedure B1BooleanResultPicksBoolean;
   end;
 
 implementation
@@ -106,6 +120,13 @@ const
   LINE_N4 = 52;
   LINE_N5 = 53;
   LINE_N6 = 54;
+  LINE_E1 = 62;
+  LINE_E2 = 75;
+  LINE_V1 = 71;
+  LINE_V2 = 72;
+  LINE_N7 = 73;
+  LINE_N8 = 74;
+  LINE_B1 = 81;
   INT_STR   = 'certain|(Value:Integer):string';
   INT64_STR = 'certain|(Value:Int64):string';
   AMBIGUOUS = 'ambiguous';
@@ -265,6 +286,48 @@ procedure TDLV220ExprTypeNumRankTest.N6NamedTypeStays;
 begin
   var E: string:= Site(LINE_N6, 'XAlias');
   Assert.IsTrue(E = AMBIGUOUS, 'XAlias=' + E);
+end;
+
+procedure TDLV220ExprTypeNumRankTest.E1ResultVariablePicksInteger;
+begin
+  var E: string:= Site(LINE_E1, 'XLog');
+  Assert.IsTrue(E = 'certain|(constA:Integer):Integer', 'XLog=' + E);
+end;
+
+procedure TDLV220ExprTypeNumRankTest.E2ProductAmongNamedTypesPicksInteger;
+begin
+  var E: string:= Site(LINE_E2, 'XLog');
+  Assert.IsTrue(E = 'certain|(constA:Integer):Integer', 'XLog=' + E);
+end;
+
+procedure TDLV220ExprTypeNumRankTest.V1UntypedVarAndLiteralPickLongint;
+begin
+  var E: string:= Site(LINE_V1, 'Read');
+  Assert.IsTrue(E = 'certain|(varBuffer;Count:Longint):Longint', 'Read=' + E);
+end;
+
+procedure TDLV220ExprTypeNumRankTest.V2UntypedVarAndSizeOfPickLongint;
+begin
+  var E: string:= Site(LINE_V2, 'Read');
+  Assert.IsTrue(E = 'certain|(varBuffer;Count:Longint):Longint', 'Read=' + E);
+end;
+
+procedure TDLV220ExprTypeNumRankTest.N7RecordWithImplicitStays;
+begin
+  var E: string:= Site(LINE_N7, 'XImp');
+  Assert.IsTrue(E = AMBIGUOUS, 'XImp=' + E);
+end;
+
+procedure TDLV220ExprTypeNumRankTest.N8NativeIntArgumentStays;
+begin
+  var E: string:= Site(LINE_N8, 'XStr');
+  Assert.IsTrue(E = AMBIGUOUS, 'XStr=' + E);
+end;
+
+procedure TDLV220ExprTypeNumRankTest.B1BooleanResultPicksBoolean;
+begin
+  var E: string:= Site(LINE_B1, 'XRet');
+  Assert.IsTrue(E = 'certain|(constA:Boolean):Boolean', 'XRet=' + E);
 end;
 
 initialization

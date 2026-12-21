@@ -56,4 +56,29 @@ begin
   S:= XStr(-7);
 end;
 
+function XTCount: Integer;
+begin
+  Result:= 3;
+  XLog(Result);
+end;
+
+procedure XTRead(St: TXTStream);
+var
+  W: Cardinal;
+  N: NativeInt;
+  K: Integer;
+begin
+  St.Read(W, 4);
+  St.Read(W, SizeOf(W));
+  XImp(K + 1);
+  XStr(N);
+  XLog(K * 2);
+end;
+
+function XTFlag: Boolean;
+begin
+  Result:= True;
+  XRet(Result);
+end;
+
 end.
