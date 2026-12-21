@@ -229,6 +229,8 @@
         <DCCReference Include="DragLint.Plugin.RefactorDialogIde.pas"/>
         <DCCReference Include="DragLint.Plugin.UnwithSpec.pas"/>
         <DCCReference Include="DragLint.Plugin.Cmd.Unwith.pas"/>
+        <DCCReference Include="DragLint.Plugin.EnumHelperSpec.pas"/>
+        <DCCReference Include="DragLint.Plugin.Cmd.EnumHelper.pas"/>
         <DCCReference Include="DragLint.Plugin.Cmd.FindUsagesScope.pas"/>
         <DCCReference Include="DragLint.Plugin.EditorLocalMenu.pas"/>
         <BuildConfiguration Include="Base">

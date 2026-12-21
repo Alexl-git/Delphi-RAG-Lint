@@ -460,7 +460,9 @@ uses
   DragLint.Plugin.UnwithSpec in '..\..\src\delphi-plugin\DragLint.Plugin.UnwithSpec.pas',
   DLT.Area.V210f11 in 'areas\v210f11\DLT.Area.V210f11.pas',
   DragLint.Plugin.SafeDeleteSpec in '..\..\src\delphi-plugin\DragLint.Plugin.SafeDeleteSpec.pas',
-  DLT.Area.V210f03 in 'areas\v210f03\DLT.Area.V210f03.pas';
+  DLT.Area.V210f03 in 'areas\v210f03\DLT.Area.V210f03.pas',
+  DragLint.Plugin.EnumHelperSpec in '..\..\src\delphi-plugin\DragLint.Plugin.EnumHelperSpec.pas',
+  DLT.Area.V210f04 in 'areas\v210f04\DLT.Area.V210f04.pas';
 
 const
   EXIT_FAILED = 1;
