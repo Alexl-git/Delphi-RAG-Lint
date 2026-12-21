@@ -570,6 +570,8 @@ uses
   DLT.Area.V220x8 in 'areas\v220x8\DLT.Area.V220x8.pas',
   DLT.Area.V230fpfix23b in 'areas\v230fpfix23b\DLT.Area.V230fpfix23b.pas',
   DLT.V230fpfix23b.RuleFps in 'areas\v230fpfix23b\DLT.V230fpfix23b.RuleFps.pas',
+  DLT.Area.V230puritywit in 'areas\v230puritywit\DLT.Area.V230puritywit.pas',
+  DLT.V230puritywit.Witness in 'areas\v230puritywit\DLT.V230puritywit.Witness.pas',
   DLT.Area.V220r22c in 'areas\v220r22c\DLT.Area.V220r22c.pas',
   DLT.Area.V220x7 in 'areas\v220x7\DLT.Area.V220x7.pas',
   DLT.Area.V220exprtype in 'areas\v220exprtype\DLT.Area.V220exprtype.pas',

@@ -37,12 +37,16 @@ type
   TEffectFlags = set of TEffectFlag;
 
   /// <summary>A routine's effect summary (spec 3.1): the set of flags plus the
-  /// 0-based ordinals of the parameters it writes through, and the FIRST
-  /// blocker recorded as a human-readable witness.</summary>
+  /// 0-based ordinals of the parameters it writes through, and ONE blocker
+  /// recorded as a human-readable witness: the first PROVEN write (global,
+  /// own field or parameter) once one exists, else the first blocker.</summary>
   /// <remarks>
   /// Invariants: <c>Params</c> is ascending and distinct; <c>Witness</c>
-  /// is set by the first <c>AddFlag</c>/<c>AddParam</c> that changes the summary
-  /// and never overwritten. A zero-initialised record is the bottom element
+  /// is set by the first <c>AddFlag</c>/<c>AddParam</c> that changes the summary;
+  /// a GAP witness (set by <c>efUnknown</c>, <c>WitnessIsGap</c>) is replaced once,
+  /// by the first <c>efGlobal</c> / <c>efSelfFields</c> / parameter witness, and a
+  /// proven witness is never overwritten (2.3 PURITYWIT23: a <c>'g,?'</c> summary
+  /// showed <c>'calls X (unbound)'</c> and hid the global write). A zero-initialised record is the bottom element
   /// (effect-free). Arity is NOT checked here -- the stage enforces
   /// <c>k &lt; ParamCount</c> before calling <c>AddParam</c>.
   /// <!-- drag-lint:auto BEGIN -->
@@ -54,6 +58,8 @@ type
     Flags  : TEffectFlags;
     Params : TArray<Integer>;
     Witness: string;
+    /// <summary>True while <c>Witness</c> came from an <c>efUnknown</c> blocker (a gap in the proof).</summary>
+    WitnessIsGap: Boolean;
     /// <summary>True when no flag is set and no parameter is written.</summary>
     /// <returns><c>(Flags = []) and (Length(Params) = 0)</c>.</returns>
     /// <remarks>
@@ -605,7 +611,11 @@ procedure TEffectSummary.AddFlag(AFlag: TEffectFlag; const AWitness: string; var
 begin
   if AFlag in Flags then Exit;
   Include(Flags, AFlag);
-  if Witness = '' then Witness:= AWitness;
+  if (Witness = '') or (WitnessIsGap and (AFlag in [efGlobal, efSelfFields])) then
+  begin
+    Witness:= AWitness;
+    WitnessIsGap:= AFlag = efUnknown;
+  end;
   AChanged:= True;
 end;
 
@@ -617,7 +627,11 @@ begin
   while (I < Length(Params)) and (Params[I] < AOrdinal) do Inc(I);
   if (I < Length(Params)) and (Params[I] = AOrdinal) then Exit;
   Insert(AOrdinal, Params, I);
-  if Witness = '' then Witness:= AWitness;
+  if (Witness = '') or WitnessIsGap then
+  begin
+    Witness:= AWitness;
+    WitnessIsGap:= False;
+  end;
   AChanged:= True;
 end;
 

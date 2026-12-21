@@ -1,8 +1,8 @@
 unit DLT.V230fpfix23b.RuleFps;
 
 /// <summary>2.3 FPFIX23B: string-equality-comparison skips a `.NodeType` compare and the empty literal but still flags a
-/// genuine string `=` string; side-effect-in-short-circuit skips a routine whose only recorded witness is an unbound /
-/// no-facts callee but still reports a proven effect (a global write) and a field write.</summary>
+/// genuine string `=` string; side-effect-in-short-circuit reports a proven effect (a global write), also when an
+/// unbound callee came first (2.3 PURITYWIT23; the gap-only skip is covered by area v230puritywit).</summary>
 /// <remarks>Spawned engine; check-ast --db for the first rule, lint-all --enable for the second. Line numbers are found in
 /// the fixture text, so a moved line cannot hide a finding. The runs happen once, in the fixture set-up; category v230fpfix23b.</remarks>
 
@@ -102,7 +102,8 @@ begin
     var SeHits: string:= HitLines(Lint.Out, 'side-effect-in-short-circuit');
     var GapLine: Integer:= LineOf(Se, 'and GapFirst(S)');
     var WriteLine: Integer:= LineOf(Se, 'and WriteFirst(S)');
-    FRec.Add('se_gap_silent', not SeHits.Contains(',' + IntToStr(GapLine) + ','), 'FP on GapFirst (unbound witness first, line ' + IntToStr(GapLine) + '), hits ' + SeHits);
+    { 2.3 PURITYWIT23: GapFirst really writes GCache after its unbound call; the stored witness now names that write. }
+    FRec.Add('se_gapfirst_fires', SeHits.Contains(',' + IntToStr(GapLine) + ','), 'GapFirst (unbound call, then writes GCache, line ' + IntToStr(GapLine) + ') not flagged, hits ' + SeHits);
     FRec.Add('se_proven_fires', SeHits.Contains(',' + IntToStr(WriteLine) + ','), 'WriteFirst (writes GCount) not flagged (line ' + IntToStr(WriteLine) + '), hits ' + SeHits + ' out ' + Copy(Lint.Out, 1, 300));
   finally
     Fx.Free;
@@ -120,7 +121,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('V230fpfix23bCheck', ['index', 'seq_nodetype', 'seq_empty', 'seq_control', 'se_gap_silent', 'se_proven_fires']);
+  TC4Registry.Add('V230fpfix23bCheck', ['index', 'seq_nodetype', 'seq_empty', 'seq_control', 'se_gapfirst_fires', 'se_proven_fires']);
   TDUnitX.RegisterTestFixture(TDLTV230fpfix23bRuleFpsTest);
 
 end.

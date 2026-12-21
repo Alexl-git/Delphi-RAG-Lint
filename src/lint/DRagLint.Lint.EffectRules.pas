@@ -712,9 +712,10 @@ end;
 /// <remarks>2.3 FPFIX23B: the summary keeps ONE witness. When it is a gap, a `g` / `s` flag beside the `?` has no
 /// shown evidence, and the finding would read `has an effect (calls LowerCase (unbound))` -- pure RTL names such
 /// as LowerCase, SameText, MatchStr and the ts_node_* getters were 1,153 of 2,028 findings on the 2.2 self-run.
-/// A finding must show a proven effect (the REVFIX-162A S6 principle: a summary with `?` proves nothing). Cost: a
-/// routine that really writes a global AND whose first recorded witness is a gap is no longer reported; keeping
-/// one witness per flag is a purity-stage change (not made here).</remarks>
+/// A finding must show a proven effect (the REVFIX-162A S6 principle: a summary with `?` proves nothing). 2.3
+/// PURITYWIT23: the purity stage now replaces a gap witness by the first global / own-field / parameter witness, so
+/// on a fresh index a gap witness means no such write exists; an index whose purity rows predate that change can
+/// still hide a real global write here until its routines are re-scanned.</remarks>
 function IsGapWitness(const AWitness: string): Boolean;
 begin
   Result:= ContainsStr(AWitness, '(unbound') or ContainsStr(AWitness, '(no facts for callee)') or

@@ -2218,8 +2218,9 @@ begin
 end;
 
 { AIndex's summary rebuilt in WITNESS order -- local, then the uses that leave
-  the component in call order, then the in-component uses nearest a source --
-  and finally every use, so the flags are complete. }
+  the component in call order, then (while the witness is empty or only a gap)
+  the in-component uses nearest a source -- and finally every use, so the flags
+  are complete. }
 function TPurityRun.CanonicalSummaryOf(AIndex: Integer): TEffectSummary;
 var
   Changed: Boolean;
@@ -2231,7 +2232,7 @@ begin
   Changed:= False;
   for var J:= 0 to High(FUses[AIndex]) do
     if FContrib[AIndex][J] and not SameComp(AIndex, J) then ApplyUse(AIndex, J, Result, Changed);
-  if Result.Witness = '' then
+  if (Result.Witness = '') or Result.WitnessIsGap then
   begin
     Best:= MaxInt;
     for var J:= 0 to High(FUses[AIndex]) do
