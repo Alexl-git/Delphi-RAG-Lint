@@ -271,6 +271,14 @@ begin
   Result:= TEncoding.UTF8.GetString(Buf, 0, Used);
 end;
 
+// METHCMT (2.3): a routine header's dotted name as the compiler reads it -- every comment (brace, paren-star or
+// line, before or after a dot) and every blank dropped, so a brace comment between TFoo. and TBar.Baz reads
+// TFoo.TBar.Baz.
+function DottedNameText(const ANode: TTSNode; const ASource: TBytes): string;
+begin
+  Result:= NodeTextSansComments(ANode, ASource).Replace(' ', '').Replace(#9, '').Replace(#13, '').Replace(#10, '');
+end;
+
 function FindNamedChildOfType(const AParent: TTSNode; const AType: string): TTSNode;
 var
   i    : Integer;
@@ -3595,6 +3603,10 @@ var
     Result:= (ASym.Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor]) and (ASym.ImplStartLine = 0)
       and SameText(ASym.Name, LastSeg);
     if Result then Result:= SameText(ASym.QualifiedName, AName) or ASym.QualifiedName.EndsWith('.' + AName, True);
+    { METHBODY23 (2.3): an undotted body (`procedure Unhook;`) is a free routine's. The suffix match also
+      took a same-name METHOD ('U.THooks.Unhook' ends in '.Unhook'), so the method got the free body's range
+      and its own `THooks.Unhook` body none (EurekaLog EHook). Guard: DLTester area v230methbody. }
+    if Result and not AName.Contains('.') then Result:= ASym.Kind in [skProcedure, skFunction];
   end;
 
 begin
@@ -3673,11 +3685,14 @@ begin
   if LastSeg.Contains('.') then LastSeg:= Copy(LastSeg, LastDelimiter('.', LastSeg) + 1, MaxInt);
   Cands:= AState.RoutineCandidates(LastSeg); { 1.63 F3: same-leaf routines only, highest index first }
   if Cands = nil then Exit;
+  { METHBODY23 (2.3): an undotted body names a free routine, never a same-name method (see SetRoutineImplRange). }
+  var Kinds: TSymbolKindFilter:= if AName.Contains('.') then [skProcedure, skFunction, skMethod, skConstructor, skDestructor]
+    else [skProcedure, skFunction];
   for c:= Cands.Count - 1 downto 0 do
   begin
     i  := Cands[c];
     Sym:= AState.Symbols[i];
-    if (Sym.Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor]) and SameText(Sym.Name, LastSeg)
+    if (Sym.Kind in Kinds) and SameText(Sym.Name, LastSeg)
        and (SameText(Sym.QualifiedName, AName) or Sym.QualifiedName.EndsWith('.' + AName, True)) then
     begin
       // Exact-overload match: this defProc's start line was stamped onto its
@@ -5109,7 +5124,9 @@ begin
           // under BARE names, and SetRoutineImplRange / FindRoutineSymbolIndex
           // below match this DOTTED text against QualifiedName, so the dots stay
           // and only each segment's own <...> list is dropped.
-          var HdrName:= StripGenericSegments(NodeText(HdrNameNode, AState.Source));
+          // METHCMT (2.3): read across comments -- `TExceptionManager.{ IDLLExceptionManagerV1 }NotifyModuleLoad`
+          // (EurekaLog) named no symbol, so its body had no enclosing routine.
+          var HdrName:= StripGenericSegments(DottedNameText(HdrNameNode, AState.Source));
           // Ref-gap E: emit type_use refs for the type sites on a METHOD-impl
           // header (constructor/procedure/function Widget.Use(pParam: Widget): Widget).
           // A method impl header (name is a genericDot, i.e. Class.Method) is
