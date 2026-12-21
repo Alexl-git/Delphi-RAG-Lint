@@ -607,7 +607,12 @@ uses
   DLT.Area.V220cryptosink in 'areas\v220cryptosink\DLT.Area.V220cryptosink.pas',
   DLT.Area.V230xres23b in 'areas\v230xres23b\DLT.Area.V230xres23b.pas',
   DLT.Area.V230xres23d in 'areas\v230xres23d\DLT.Area.V230xres23d.pas',
-  DLT.Area.V230xres23h in 'areas\v230xres23h\DLT.Area.V230xres23h.pas';
+  DLT.Area.V230xres23h in 'areas\v230xres23h\DLT.Area.V230xres23h.pas',
+  DLT.Area.V230xres23a in 'areas\v230xres23a\DLT.Area.V230xres23a.pas',
+  DLT.V230xres23a.WithIntrinsic in 'areas\v230xres23a\DLT.V230xres23a.WithIntrinsic.pas',
+  DLT.Area.V230xres23e in 'areas\v230xres23e\DLT.Area.V230xres23e.pas',
+  DLT.V230xres23e.Chains in 'areas\v230xres23e\DLT.V230xres23e.Chains.pas',
+  DLT.V230xres23e.LibHelpers in 'areas\v230xres23e\DLT.V230xres23e.LibHelpers.pas';
 
 const
   EXIT_FAILED = 1;

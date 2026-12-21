@@ -249,7 +249,8 @@ type
     /// library helper -- `Integer.MaxValue` (TIntegerHelper), `string.Join` (TStringHelper),
     /// `Char.ConvertFromUtf32` (TCharHelper).</summary>
     /// <param name="AChain">The receiver as written (`Integer`, `string`); no library type of the name answered
-    /// it. A dotted chain (`Integer.MaxValue` as the receiver of `.ToString`) declines.</param>
+    /// it. 2.3: one dotted step (`Integer.MaxValue` as the receiver of `.ToString`) is a member of the head's
+    /// helper, typed by its declaration, whose own one visible helper answers AMember; a longer chain declines.</param>
     /// <param name="AMember">The member named.</param>
     /// <param name="AKind">Call or member access.</param>
     /// <param name="AVisible">The calling file's uses plus System and SysInit: the helper's scope.</param>
@@ -2251,16 +2252,20 @@ begin
 end;
 
 { E-RECV-UNDECIDABLE D05: every library helper whose target is named ALeaf
-  (`record helper for string` -> TStringHelper), one candidate per helper. }
+  (`record helper for string` -> TStringHelper), one candidate per helper.
+  2.3 XRES23E (R22E A6): LongInt / LongWord name the compiler's Integer / Cardinal on Windows (the
+  platforms the library DBs hold), so their helpers are those types' helpers. }
 function TLibraryOracle.HelperCands(const ALeaf: string): TArray<TLibCand>;
 begin
   var K: string:= LowerCase(ALeaf);
+  if K = 'longint' then K:= 'integer'
+  else if K = 'longword' then K:= 'cardinal';
   if FHelperTypes.TryGetValue(K, Result) then Exit;
   Result:= [];
   for var Si:= 0 to High(FStores) do
   begin
     if FStores[Si] = nil then Continue;
-    for var H: THelperEdge in FStores[Si].FindHelpersOfType(ALeaf) do
+    for var H: THelperEdge in FStores[Si].FindHelpersOfType(K) do
     begin
       var S: TSymbol:= FStores[Si].GetSymbolById(H.HelperSymbolId);
       if (S.Id <= 0) or not Admits(Si, S.FileId) then Continue;
@@ -2337,12 +2342,29 @@ end;
 
 function TLibraryOracle.SimpleTypeHelper(const AChain, AMember: string; AKind: TExternalKind;
   const AVisible: TArray<string>; const ASeenValues: TArray<TLibCand>; var ATypeText, AReason: string): string;
+var
+  Hit     : TSymbol;
+  HitStore: Integer;
+
+  { 2.3 XRES23E (R22E A6): `Integer.MaxValue.ToString` -- the helpers of the type the helper member AStep is
+    declared with (a typed const's `Integer = 2147483647` reads Integer); none when AStep is no plain member }
+  function StepHelpers(const AHelper: TLibCand; const AStep: string): TArray<TLibCand>;
+  begin
+    Result:= [];
+    if not IsValidIdent(AStep) or not DeclaringMember(AHelper, AStep, Hit, HitStore) then Exit;
+    var Sig: string:= Trim(Hit.Signature);
+    var Eq: Integer:= Pos('=', Sig);
+    var StepType: string:= if (Hit.Kind = skConstDecl) and (Eq > 1) then Trim(Copy(Sig, 1, Eq - 1)) else MemberTypeText(Hit);
+    if IsValidIdent(StepType) then Result:= VisibleOf(HelperCands(NormalizeTypeLeaf(StepType)), AVisible);
+  end;
+
 begin
-  if (Length(ASeenValues) > 0) or AChain.Contains('.') then Exit('');
-  var Seen: TArray<TLibCand>:= VisibleOf(HelperCands(NormalizeTypeLeaf(AChain)), AVisible);
-  if Length(Seen) <> 1 then Exit('');
-  var Hit: TSymbol;
-  var HitStore: Integer;
+  Result:= '';
+  var Segs: TArray<string>:= AChain.Split(['.']);
+  if (Length(ASeenValues) > 0) or (Length(Segs) > 2) then Exit;
+  var Seen: TArray<TLibCand>:= VisibleOf(HelperCands(NormalizeTypeLeaf(Segs[0])), AVisible);
+  if (Length(Segs) = 2) and (Length(Seen) = 1) then Seen:= StepHelpers(Seen[0], Trim(Segs[1]));
+  if Length(Seen) <> 1 then Exit;
   var Why: string:= '';
   Result:= if (AKind = ekMemberAccess) and DeclaringMember(Seen[0], AMember, Hit, HitStore) and (Hit.Kind = skConstDecl)
            then Hit.QualifiedName else MemberOf(Seen[0], AMember, AKind, Why);

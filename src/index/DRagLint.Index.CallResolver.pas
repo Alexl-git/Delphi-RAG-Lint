@@ -97,13 +97,15 @@ type
   /// <remarks>
   /// whName is a bare identifier followed by zero or more member
   /// steps (`A`, `A.B.C`); whSelf is `Self`; whTypeCast is `X as T` or `T(X)`;
-  /// whCreate is `T.Create(...)`; whUnknown is anything else, and a whUnknown
+  /// whCreate is `T.Create(...)`; whSelector (2.3 X7) is a subscript, `Ps[I]` /
+  /// `H.Recs[2]` / `L[1]`, whose Head is the whole compacted text, typed by the
+  /// selector walk at the entity's own position; whUnknown is anything else, and a whUnknown
   /// target can never be typed, so every bare name under it is undecided.
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TWithHeadKind = (whUnknown, whName, whSelf, whTypeCast, whCreate);
+  TWithHeadKind = (whUnknown, whName, whSelf, whTypeCast, whCreate, whSelector);
 
   /// <summary>One entity of a `with` statement: its source span and the parsed
   /// shape its type is derived from, plus the lazily computed type.</summary>
@@ -10452,6 +10454,8 @@ end;
   leaves HeadKind = whUnknown, which types to 0 and so makes every bare name
   under the target undecided. Node names are the grammar's own, as
   TAstChecker.CheckWithHiding already reads them. }
+function CompactCodeText(const AText: string): string; forward; { 2.3 X7: defined beside SplitOneCall }
+
 procedure ReadWithEntity(const ANode: TTSNode; const ASrc: TBytes; var AEnt: TWithEntity);
 var
   N     : TTSNode;
@@ -10488,6 +10492,12 @@ begin
     end;
     ReadWithEntity(N.ChildByField('lhs'), ASrc, AEnt);
     if AEnt.HeadKind <> whUnknown then AEnt.Steps:= AEnt.Steps + [Rhs];
+  end
+  else if N.NodeType = 'exprSubscript' then
+  begin
+    { 2.3 X7: `with Ps[I] do` / `with H.Recs[2] do` -- the element, typed as a receiver of the same text }
+    AEnt.HeadKind:= whSelector;
+    AEnt.Head    := CompactCodeText(WithNodeText(N, ASrc));
   end
   else if N.NodeType = 'exprCall' then
   begin
@@ -10874,6 +10884,17 @@ begin
         T:= ResolveTypeNameToSymbol(E.Head, ARef.FileId);
         if (T = 0) and WithLibraryTypeText(E.Head) then Txt:= E.Head;
       end;
+    whSelector           :
+      begin
+        { 2.3 X7: typed at the ENTITY's position, so only the withs around it (and the entities before it) are
+          layers; this statement's own target is not. A library element type rides on as text for the oracle. }
+        var Probe: TReference:= ARef;
+        Probe.StartLine:= E.Line;
+        Probe.StartCol := E.Col;
+        var Elem: TRcvTypeText;
+        T:= TypeOfSelectorChain(Probe, E.Head, Elem);
+        if (T = 0) and (Elem.Pending = '') and WithLibraryTypeText(Elem.Text) then Txt:= Elem.Text;
+      end;
     whName               :
       begin
         { An outer with target is nearer than any local -- the name is typed through it, or not at all when
@@ -11187,6 +11208,32 @@ begin
   Result := TypeReceiverThroughWith(ACallRef, AReceiverExpr, AHandled, Ignored);
 end;
 
+{ 2.3 XRES23E: the number of arguments in the text INSIDE one paren group -- commas outside quotes and nested
+  brackets, plus one; 0 for an empty group. }
+function ParenGroupArgCount(const AInner: string): Integer;
+begin
+  if Trim(AInner) = '' then Exit(0);
+  Result:= 1;
+  var Depth: Integer:= 0;
+  var Quoted: Boolean:= False;
+  for var C: Char in AInner do
+    if C = '''' then Quoted:= not Quoted
+    else if Quoted then Continue
+    else if CharInSet(C, ['(', '[']) then Inc(Depth)
+    else if CharInSet(C, [')', ']']) then Dec(Depth)
+    else if (C = ',') and (Depth = 0) then Inc(Result);
+end;
+
+{ 2.3 XRES23E: `22;` -- an inline var's value (the text after `:=`) is one decimal literal in the Integer range,
+  which Delphi infers as Integer. A larger literal (Int64) or any other text answers False. }
+function IsIntegerLiteralValue(const ARhs: string): Boolean;
+var
+  Value: Integer;
+begin
+  var Semi: Integer:= Pos(';', ARhs);
+  Result:= (Semi > 1) and TRegEx.IsMatch(ARhs, '^\d+\s*;') and TryStrToInt(Trim(Copy(ARhs, 1, Semi - 1)), Value);
+end;
+
 function TCallResolver.TypeReceiverThroughWith(const ACallRef: TReference;
   const AReceiverExpr: string; out AHandled: Boolean; var AText: TRcvTypeText): Int64;
 var
@@ -11207,6 +11254,7 @@ begin
     ONE paren group, then plain identifiers. The head is typed as the with member ROUTINE's result (a value
     member followed by parens is not read here); every other parenthesised shape stays with the ordinary rungs. }
   var CallHead: Boolean:= False;
+  var CallArgs: Integer:= 0;
   var POpen: Integer:= Pos('(', AReceiverExpr);
   if (POpen > 1) and IsIdentChain([Trim(Copy(AReceiverExpr, 1, POpen - 1))]) then
   begin
@@ -11218,6 +11266,7 @@ begin
     begin
       Segs    := [Trim(Copy(AReceiverExpr, 1, POpen - 1))] + Rest;
       CallHead:= True;
+      CallArgs:= ParenGroupArgCount(Copy(AReceiverExpr, POpen + 1, PClose - POpen - 1));
     end;
   end;
   if not IsIdentChain(Segs) or SameText(Segs[0], 'Self') then Exit;
@@ -11232,6 +11281,15 @@ begin
   if (Verdict = wvMember) and (MK in [wmValue, wmRoutine]) then
   begin
     Result:= TypeOfMember(LT, Segs[0]);
+    if (Result = 0) and CallHead and (CallArgs > 0) then
+    begin
+      { 2.3 XRES23E: `with H do Find('c').Touch` -- the with member routine called WITH arguments: the one
+        overload of that arity, typed by its declared result }
+      var Conf: string;
+      var FnId: Int64:= LookupMethodOnType(LT, Segs[0], CallArgs, True, Conf);
+      if (FnId > 0) and (Conf = 'certain') then
+        Result:= ResolveTypeNameToSymbol(SignatureReturnType(SymbolById(FnId).Signature), SymbolById(FnId).FileId);
+    end;
     if (Result = 0) and not CallHead then Txt:= WithMemberTypeText(LT, Segs[0], TxtFile, TxtLine);
     for J:= 1 to High(Segs) do
       WithChainStep(ACallRef, Segs[J], Result, Txt, TxtFile, TxtLine);
@@ -12157,7 +12215,7 @@ var
   end;
 
   { Type the HEAD identifier as a value, in the order TypeReceiverCore uses. }
-  function TypeHead(const AName: string): Boolean;  // dl:ok cyclomatic-complexity@2c84 -- REVIEWED 2026-12-21 v220 X5: (40) + the inherited-library-member fallback for a bare name; REVIEWED 2026-12-20 v200 SELFLINT: (31): one branch per head kind, in the order TypeReceiverCore uses; that order is the contract
+  function TypeHead(const AName: string): Boolean;  // dl:ok cyclomatic-complexity@ae75 -- REVIEWED 2026-12-21 v230 XRES23E: (43) + the anonymous-pointer value head (`Tbl: ^TTbl`); REVIEWED 2026-12-21 v220 X5: (40) + the inherited-library-member fallback for a bare name; REVIEWED 2026-12-20 v200 SELFLINT: (31): one branch per head kind, in the order TypeReceiverCore uses; that order is the contract
   var
     Declared, AnonDeclined: Boolean;
     WithType              : Int64;
@@ -12213,6 +12271,18 @@ var
         TEXT and let the selector take the element type. Only when the id path
         had nothing, so no edge that bound before can move. }
       if (TypeId = 0) and (ArrayElementTypeText(OrdText) <> '') then TypeText:= OrdText
+      else if (TypeId = 0) and OrdText.StartsWith('^') then
+      begin
+        { 2.3 XRES23E: a value of an ANONYMOUS pointer type (`Tbl: ^TTbl` -> `Tbl^[I].F`) answers no id; its
+          text is read in the unit that declared the value, so the pointee names that unit's type. }
+        var Value: TSymbol;
+        if ValueDeclaredText(ACallRef, AName, True, Value) <> '' then
+        begin
+          TypeText := OrdText;
+          TextFile := Value.FileId;
+          TextScope:= Value.ParentId;
+        end;
+      end
       else if (TypeId = 0) and OrdText.Contains('<') then
       begin
         { A unit-level `TList<TTok>`: the element is read in the unit that declared the value. }
@@ -12896,12 +12966,23 @@ begin
     if (TypeId > 0) and (SymbolById(TypeId).Kind = skEnum) then Exit(Inner);
     if (TypeId = 0) and ORDINAL_TYPES.Contains('|' + LowerCase(Inner) + '|') then Exit(Inner);
   end
-  else if SameText(Name, 'Copy') then
+  { 2.3 X5: intrinsics whose result type is fixed whatever the argument (`SizeOf(X).ToString`, `Trunc(D).ToString`,
+    `Chr(N).IsDigit`), and `Default(T)`, whose result is its TYPE argument }
+  else if SameText(Name, 'SizeOf') then Result:= 'Integer'
+  else if SameText(Name, 'Trunc') or SameText(Name, 'Round') then Result:= 'Int64'
+  else if SameText(Name, 'Chr') then Result:= 'Char'
+  else if SameText(Name, 'Default') then
   begin
+    if IsIdentChain(Inner.Split(['.'])) and (ResolveTypeNameToSymbol(Inner, ACallRef.FileId) > 0) then Result:= Inner;
+  end
+  else if SameText(Name, 'Copy') or SameText(Name, 'Concat') or SameText(Name, 'Length') then
+  begin
+    { 2.3 X5: Concat of strings is a string; Length of a string is an Integer (of an array it is not read: its
+      result type differs by platform) }
     var Arg: TRcvTypeText;
     var ArgType: Int64:= TypeReceiver(ACallRef, FirstArgText(Inner), Arg);
     if (ArgType = 0) and (Arg.Pending = '') and STRING_TYPES.Contains('|' + LowerCase(Arg.Text) + '|') then
-      Result:= Arg.Text;
+      Result:= if SameText(Name, 'Length') then 'Integer' else Arg.Text;
   end;
 end;
 
@@ -16186,7 +16267,7 @@ begin
   Result:= Text;
 end;
 
-function TCallResolver.DecideInlineInitType(const ADecl: TSymbol): string;  // dl:ok too-many-exit-points@a4e7, cyclomatic-complexity@de85, cognitive-complexity@92d5 -- REVIEWED 2026-12-21 v220 X5: + the one-line string form (Copy of a string, a sum led by a string), one more Exit and the nested StringExprText; one Exit per initializer form (for-in, as, index, call), each a decision with its own result (REVIEWED 2026-12-13 L-OPAQUE-REST: +1 Exit for the parenless project-function form; 2026-12-16 EXT170-A: + the library-member form, no new Exit); REVIEWED 2026-12-17 INT-170: one Exit per initializer form (for-in, as, index, call, library member, chain), each a decision with its own result; EXT170-B added the chain form; REVIEWED 2026-12-17 INT-170: one branch per initializer form, read top to bottom; EXT170-B added the chain form
+function TCallResolver.DecideInlineInitType(const ADecl: TSymbol): string;  // dl:ok too-many-exit-points@a4e7, cyclomatic-complexity@969d, cognitive-complexity@a30d -- REVIEWED 2026-12-21 v230 XRES23E: + the Integer literal form (`var N := 22`), folded into the string form's Exit, no new Exit; REVIEWED 2026-12-21 v220 X5: + the one-line string form (Copy of a string, a sum led by a string), one more Exit and the nested StringExprText; one Exit per initializer form (for-in, as, index, call), each a decision with its own result (REVIEWED 2026-12-13 L-OPAQUE-REST: +1 Exit for the parenless project-function form; 2026-12-16 EXT170-A: + the library-member form, no new Exit); REVIEWED 2026-12-17 INT-170: one Exit per initializer form (for-in, as, index, call, library member, chain), each a decision with its own result; EXT170-B added the chain form; REVIEWED 2026-12-17 INT-170: one branch per initializer form, read top to bottom; EXT170-B added the chain form
 var
   Lines: TStringList;
   IsFor: Boolean    ;
@@ -16394,6 +16475,10 @@ var
       end;
     end;
     var Operand: string:= if At > From then Trim(Copy(Body, From, At - From)) else '';
+    { 2.3 XRES23E: the whole value is ONE string literal of other than one character (`'abc'`, `''`), read as the
+      literal operand below; a one-character literal is a Char constant and declines }
+    if (At = 0) and not IsCopy and TRegEx.IsMatch(Body, '^''(''''|[^''])*''$')
+       and (Length(Copy(Body, 2, Length(Body) - 2).Replace('''''', '''')) <> 1) then Operand:= Body;
     if Operand = '' then Exit;
     if not IsCopy and CharInSet(Operand[1], ['''', '#']) then Exit('string');
     var Dot: Integer:= Pos('.', Operand);
@@ -16454,6 +16539,7 @@ begin
   if AssignAt > 0 then
   begin
     var StrText: string:= StringExprText(DefRhs, AssignAt + Length(':=')); { 2.2 X5 }
+    if (StrText = '') and IsIntegerLiteralValue(DefRhs) and BuiltinValueType('Integer') then StrText:= 'Integer'; { 2.3 XRES23E }
     if StrText <> '' then Exit(StrText);
   end;
   var CastType: string;
@@ -18268,6 +18354,41 @@ begin
   end;
 end;
 
+{ 2.3 XRES23E (R22E A5): AMember, bound by BindHead on the library helper AHelper of the built-in type named by
+  the head AHeadLc (`Integer.MaxValue` -> TIntegerHelper), may be hidden: a PROJECT helper for that type can be the
+  one Delphi activates at a site in AFileId -- one helper per type, the nearest in scope wins. True (decline) when
+  a project helper is declared in AFileId itself, or its unit is in AFileId's uses and that order does not prove
+  the library helper's unit comes later. A project helper in no unit the file uses is not in scope; one in a
+  project copy of the library unit itself (an indexed RTL copy) is the library helper, not a second one. False
+  for any other binding (a type head binding its own member, `TObject.ClassName`). }
+function ProjectHelperHides(const AStore: ISymbolStore; AFileId: Int64; const AHeadLc, AHelper, AMember: string): Boolean;
+const
+  MEMBER_OF_TYPE_SEGS = 2; // `<unit>.<helper>.<member>`: the last two segments follow the unit
+begin
+  Result:= False;
+  var Parts: TArray<string>:= AMember.Split(['.']);
+  if (Length(Parts) <= MEMBER_OF_TYPE_SEGS) or (AHelper = '') or not IsSystemBuiltinTypeName(AHeadLc)
+     or SameText(AHelper, AHeadLc) or not SameText(Parts[High(Parts) - 1], AHelper) then Exit;
+  var LibUnitLc: string:= LowerCase(string.Join('.', Parts, 0, Length(Parts) - MEMBER_OF_TYPE_SEGS));
+  var TypeLc: string:= if AHeadLc = 'longint' then 'integer' else if AHeadLc = 'longword' then 'cardinal' else AHeadLc;
+  var Helpers: TArray<THelperEdge>:= AStore.FindHelpersOfType(TypeLc);
+  if Length(Helpers) = 0 then Exit;
+  var SiteUses: TArray<string>:= [];
+  for var U: TUnitUse in AStore.GetUnitUsesForFile(AFileId) do SiteUses:= SiteUses + [LowerCase(U.UnitName)];
+  var LibAt: Integer:= -1;
+  for var I: Integer:= 0 to High(SiteUses) do
+    if SiteUses[I] = LibUnitLc then LibAt:= I;
+  for var H: THelperEdge in Helpers do
+  begin
+    var HelperFile: Int64:= AStore.GetSymbolById(H.HelperSymbolId).FileId;
+    var HelperUnit: string:= LowerCase(ChangeFileExt(ExtractFileName(AStore.GetFilePath(HelperFile)), ''));
+    if HelperUnit = LibUnitLc then Continue; { the project indexes a copy of the library unit itself }
+    if HelperFile = AFileId then Exit(True);
+    for var I: Integer:= 0 to High(SiteUses) do
+      if (SiteUses[I] = HelperUnit) and (LibAt < I) then Exit(True);
+  end;
+end;
+
 { Item 4. A wrong external name is a wrong FACT rendered in documentation, so
   every path below hands the oracle something THIS index could not answer and
   never overrides what it could:
@@ -18283,7 +18404,7 @@ end;
       procedural value) or the project declares a routine / class member of
       the name, BindBare -- the enclosing class's library ancestor,
       then a library routine of a used unit. }
-function TCallResolver.BindExternally(const ACallRef: TReference; const AReceiver: string; ATypeId: Int64;  // dl:ok too-many-exit-points@48d3, cyclomatic-complexity@f69a -- REVIEWED 2026-12-02 (v163 INT2, after FOLD-RES F5 mark strip; first 2026-10-28 item 4, lane R4R): one exit per receiver shape -- bare, project type, by-name type, untyped head -- plus the declines that keep a library name from overriding the project's own declaration; each is a distinct outcome the comment above lists in order; complexity 35 is the same shape ladder (FOLD-RES F5 added the subscript-mark strip).
+function TCallResolver.BindExternally(const ACallRef: TReference; const AReceiver: string; ATypeId: Int64;  // dl:ok too-many-exit-points@48d3, cyclomatic-complexity@8533 -- REVIEWED 2026-12-21 v230 XRES23E: (42) + the two-helper decline after BindHead (ProjectHelperHides holds the logic); REVIEWED 2026-12-02 (v163 INT2, after FOLD-RES F5 mark strip; first 2026-10-28 item 4, lane R4R): one exit per receiver shape -- bare, project type, by-name type, untyped head -- plus the declines that keep a library name from overriding the project's own declaration; each is a distinct outcome the comment above lists in order; complexity 35 is the same shape ladder (FOLD-RES F5 added the subscript-mark strip).
   var AText: TRcvTypeText): string;
 var
   Reason  : string;
@@ -18314,6 +18435,13 @@ var
         Reason, HeadText);
     finally
       FOracle.DeclUses:= nil;
+    end;
+    { 2.3 XRES23E (R22E A5): a member of a built-in type's library helper (`Integer.MaxValue`) declines when a
+      project helper for that type may be the active one (ProjectHelperHides) }
+    if ProjectHelperHides(FStore, ACallRef.FileId, LowerCase(Trim(AText.Head.Split(['.'])[0])), HeadText, Result) then
+    begin
+      Result  := '';
+      HeadText:= '';
     end;
     if HeadText <> '' then AText.Text:= HeadText;
   end;
