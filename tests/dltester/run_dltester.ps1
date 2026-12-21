@@ -177,6 +177,15 @@ if (-not (Test-Path -LiteralPath $testerExe)) { Write-Host "FATAL: $testerExe no
 if (-not $Exe -and -not $env:DLTESTER_ENGINE_EXE) {
   $own = @('src\cli\Win64\Debug\drag-lint.exe', 'third_party\dll-win64\drag-lint.exe') | Where-Object { Test-Path -LiteralPath (Join-Path $repo $_) }
   if (-not $own) { Write-Host "FATAL: no engine under $repo (neither src\cli\Win64\Debug nor third_party\dll-win64 holds drag-lint.exe, as in a lane worktree): pass -Exe <drag-lint.exe> or set DLTESTER_ENGINE_EXE" -ForegroundColor Red; exit 2 }
+  # 2.1: the worktree's own build is taken as -Exe (its hermetic copy below), so the run says which engine it judged.
+  $Exe = Join-Path $repo @($own)[0]
+  Write-Host "NOTE: -Exe omitted: using this worktree's engine $Exe"
+}
+# 2.1: the pre-1.63 lookup-proof twins (t3s2 X6) need an old engine; a run without DRAGLINT_OLD_EXE showed them red for that alone.
+$oldExeDefault = 'C:\TEMP\rel-1.62.0-alpha\drag-lint-v1.62.0-alpha-win64\drag-lint.exe'
+if (-not $env:DRAGLINT_OLD_EXE -and (Test-Path -LiteralPath $oldExeDefault -PathType Leaf)) {
+  $env:DRAGLINT_OLD_EXE = $oldExeDefault
+  Write-Host "NOTE: DRAGLINT_OLD_EXE unset: using $oldExeDefault"
 }
 # 1.69: the engine the caller asked for must exist. Without this the tester used the tree's own build and the run judged another engine.
 $asked = if ($Exe) { $Exe } else { $env:DLTESTER_ENGINE_EXE }
