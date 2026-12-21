@@ -54,7 +54,7 @@
       now clean, remove it" lines while still passing;
     * NOTHING depends on their on-disk line endings. Measured, not assumed: no
       runner that reads bytes (ReadAllBytes / Get-FileHash / SequenceEqual)
-      touches any of them; tests\lint\run_lint_tests.ps1, which owns 42 of the
+      touches any of them; the lint fixture runner (now the DLTester area lint), which owns 42 of the
       80, asserts `rule:start_line` pairs, and line NUMBERS are unchanged when
       LF becomes CRLF; the autofix runners copy fixtures to scratch before
       editing. The full battery was then re-run with all 80 converted.

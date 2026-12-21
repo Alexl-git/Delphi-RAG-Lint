@@ -697,7 +697,7 @@ begin
   VDir := GetEnvironmentVariable(ENV_CORPUS);
   if (VDir = '') or not TDirectory.Exists(VDir) then
   begin
-    Assert.Pass('no corpus: set ' + ENV_CORPUS + ' to a folder of COPIED .dfm files');
+    Assert.Pass('SKIP: no corpus: set ' + ENV_CORPUS + ' to a folder of COPIED .dfm files');
     Exit;
   end;
   VRun := Default(TCorpusRun);

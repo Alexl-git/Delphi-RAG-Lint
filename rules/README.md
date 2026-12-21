@@ -168,7 +168,7 @@ Works for both external `.scm` rules and the built-in checks.
 ## Shipped rules (v0.47 -- lint expansion, Wave 1)
 
 New high-signal, low-false-positive rules (see `docs/lint/REPORT-2-draglint-implementation-plan.md`).
-Each has a TDD fixture under `tests/lint/` verified by `tests/lint/run_lint_tests.ps1`.
+Each has a TDD fixture under `tests/lint/` verified by the DLTester area `lint` (`DLT.Lint.Fixtures`).
 
 | Rule id | Severity | Description |
 |---------|----------|-------------|
@@ -211,7 +211,7 @@ also matches `BUG`.
 ## Shipped rules (v0.62 -- Phase 1, pure `.scm`)
 
 Nine new query-only rules -- no exe rebuild is needed to add a `.scm` rule. Each
-has a TDD fixture under `tests/lint/` verified by `tests/lint/run_lint_tests.ps1`.
+has a TDD fixture under `tests/lint/` verified by the DLTester area `lint` (`DLT.Lint.Fixtures`).
 
 | Rule id | Severity | Description |
 |---------|----------|-------------|
@@ -228,7 +228,7 @@ has a TDD fixture under `tests/lint/` verified by `tests/lint/run_lint_tests.ps1
 ## Shipped rules (v0.63 -- Phase 2, built-ins)
 
 Eleven new built-in (`TAstChecker`) rules -- compiled into the exe, no `.scm`/`.json`.
-Each has a TDD fixture under `tests/lint/` verified by `tests/lint/run_lint_tests.ps1`.
+Each has a TDD fixture under `tests/lint/` verified by the DLTester area `lint` (`DLT.Lint.Fixtures`).
 
 | Rule id | Severity | Description |
 |---------|----------|-------------|

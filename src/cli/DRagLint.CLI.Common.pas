@@ -1460,7 +1460,7 @@ end;
 // AQuiet suppresses the schema-behind line. That line goes to STDOUT, and on a
 // machine-readable run (`lint --format sarif|json`) it lands INSIDE the document
 // and stops it parsing -- the hazard that gates the --fix store in DoLint, and
-// that tests/ergonomics/run_pipeline_tests.ps1 pins. A caller that opens a store
+// that the DLTester twin t5bs1 (DLT.T5bs1.PipelineTests) pins. A caller that opens a store
 // merely to sharpen an analysis (rather than because the user asked for the
 // index) has no business printing anything, so it passes True and simply gets
 // AOk=False when the schema is behind.

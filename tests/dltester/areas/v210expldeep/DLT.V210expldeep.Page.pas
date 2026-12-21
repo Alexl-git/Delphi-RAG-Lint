@@ -139,7 +139,7 @@ end;
 procedure TDLExplorerDeepPageTest.WalkInTheBrowser;
 begin
   if not FileExists(EDGE) then
-    Assert.Pass('Edge is not installed');
+    Assert.Pass('SKIP: Edge is not installed');
   var Fx:= TT4e7Fx.Create('v210expldeep');
   try
     Fx.Put('walk.html', PageOf(DeepModel).Replace(WALK_END, WALK + WALK_END));

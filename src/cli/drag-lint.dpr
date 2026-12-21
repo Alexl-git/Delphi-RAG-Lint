@@ -36,14 +36,15 @@ program drag_lint;
     failed to compile with "Declaration expected but identifier 'writes'".)
     $MAXSTACKSIZE writes the PE header's SizeOfStackReserve, which governs
     the MAIN THREAD (and any thread created with dwStackSize = 0). That is
-    sufficient BECAUSE ALL PARSING IS ON THE MAIN THREAD: DoIndex ->
-    IndexFile -> Parse -> WalkUnit -> Walk is a straight call chain, the
-    indexer creates no threads, and `--jobs > 1` parallelises by spawning
-    CHILD PROCESSES (CLI.pas:1863), each of which gets this same header.
-    The only thread this program creates is the parent watchdog at
-    CLI.pas:1019, which never parses. If parsing is ever moved onto a
-    TThread, THIS DIRECTIVE STOPS PROTECTING IT -- that thread's stack comes
-    from its own creation parameter and must be sized at the call site.
+    sufficient because every thread that parses gets that reserve: the
+    serial walk parses on the main thread (DoIndex -> IndexFile -> Parse ->
+    WalkUnit -> Walk), the 1.71 parallel walk parses on the extract workers
+    of Core.Indexer (TExtractWorker, created by TThread.Create, whose
+    BeginThread passes stack size 0, so the PE reserve applies), and
+    `--jobs > 1` spawns CHILD PROCESSES, each of which gets this same header.
+    The parent watchdog thread of CLI.pas never parses. A parsing thread
+    created WITH an explicit stack size is NOT protected by this directive:
+    size it at the call site.
 
   THIS IS A MITIGATION, NOT THE FIX
     The real fix is to make Walk iterative -- an explicit work stack instead
