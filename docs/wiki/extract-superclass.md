@@ -1,6 +1,6 @@
 # Extract a superclass from members of a class
 
-`extract-superclass` pulls chosen members (fields, methods, properties) of a class up into a NEW base class declared in the same unit, or (2.2, `--base-unit <Unit>`) in a new unit of its own. The class then inherits from the new base, and the new base inherits what the class inherited before. The change is one set of guarded text edits; nothing else in the project is touched.
+`extract-superclass` pulls chosen members (fields, methods, properties) of a class up into a NEW base class declared in the same unit, or (2.2, `--base-unit <Unit>`) in a new unit of its own or in an existing unit of the index. The class then inherits from the new base, and the new base inherits what the class inherited before. The change is one set of guarded text edits; nothing else in the project is touched.
 
 ```
 drag-lint extract-superclass --class <unit.TFoo> --name TFooBase --members FCount,Calc,Count --plan --db <db>
@@ -33,13 +33,17 @@ drag-lint extract-superclass --class <unit.TFoo> --name TFooBase --members FCoun
 
 The new unit `FooBase.pas` is written next to the class's unit. Its interface holds the base class and uses the class's unit's interface uses; its implementation holds the pulled method bodies and uses the rest of that unit's uses. The class's unit loses the pulled declarations and bodies and uses the new unit; with `--project` the `.dpr` and `.dproj` register it. The gate writes all files, and creates the unit, in one run: all or nothing.
 
-It refuses when the new unit could not compile or would change what compiles: `names-source-unit` (a pulled declaration or body names something declared in the class's unit, or the base's ancestor is declared there: the new unit cannot use that unit back), `visibility-narrows` (a pulled private or protected member is used in the class's unit outside the class: declared in another unit it would be hidden there), `base-unit-exists`, and a generic, nested or helper class (`generic-class`, `nested-class`, `unparsed-shape`), or a class in a program or in the implementation section.
+It refuses when the new unit could not compile or would change what compiles: `names-source-unit` (a pulled declaration or body names something declared in the class's unit, or the base's ancestor is declared there: the new unit cannot use that unit back), `visibility-narrows` (a pulled private or protected member is used in the class's unit outside the class: declared in another unit it would be hidden there), `base-unit-exists` (a file of that name the index does not know), and a generic, nested or helper class (`generic-class`, `nested-class`, `unparsed-shape`), or a class in a program or in the implementation section.
+
+### Into an existing unit
+
+When `--base-unit` names a unit the index knows, nothing is created. The unit gets the base class as a `type` block in front of its `implementation`, the pulled method bodies in front of its `initialization` (or `end.`), and every uses entry of the class's unit that it lacks (interface entries in its interface uses, the others in its implementation uses). The class's unit uses it. It refuses with `base-unit-cycle` when that unit already uses the class's unit through interface uses, or when an entry it would gain uses it through interface uses (the message names the unit); with `unparsed-shape` when it lists a needed unit in its implementation uses only. The project files are not touched (the unit is already in the project).
 
 ## Refusals
 
 A refusal names a code and exit 2; nothing is written. `--preview-json` prints the code in `refused.code`.
 
-`bad-request`, `no-target`, `ambiguous-target`, `stale-file` (the file changed since it was indexed: re-index), `name-taken`, `generic-class` and `nested-class` (with `--base-unit` only), `form-streaming` (a pulled member is published in a unit with a .dfm: the form reader binds it by name), `reads-staying-member` (a pulled member reads, writes or calls a member that stays; it would not compile in the base), `private-used-by-staying` (a pulled private member is used by a member that stays), `interface-split` (the methods implementing one interface would split between the base and the class), `names-own-scope`, `unparsed-shape` (a directive inside the class, an attribute line, a class helper, an implementation in another file, ...), and `outside-roots` (with `--project`: the class's file lies outside the project's own roots, so a vendor or shared unit is never rewritten).
+`bad-request`, `no-target`, `ambiguous-target`, `stale-file` (the file changed since it was indexed: re-index), `name-taken`, `generic-class` and `nested-class` (with `--base-unit` only), `form-streaming` (a pulled member is published in a unit with a .dfm: the form reader binds it by name), `reads-staying-member` (a pulled member reads, writes or calls a member that stays; it would not compile in the base), `private-used-by-staying` (a pulled private member is used by a member that stays), `base-unit-cycle` (an existing base unit would close a uses cycle), `interface-split` (the methods implementing one interface would split between the base and the class), `names-own-scope`, `unparsed-shape` (a directive inside the class, an attribute line, a class helper, an implementation in another file, ...), and `outside-roots` (with `--project`: the class's file lies outside the project's own roots, so a vendor or shared unit is never rewritten).
 
 ## Apply
 
@@ -47,7 +51,7 @@ A refusal names a code and exit 2; nothing is written. `--preview-json` prints t
 
 ## Not in this release
 
-A base class into an EXISTING unit is not offered (only a new unit). `--base-unit` takes plain unit-level classes only. A private member used by a staying member is refused rather than widened to protected. The MCP tool `extract_superclass` plans the same-unit form only.
+`--base-unit` takes plain unit-level classes only; an existing base unit must be a `.pas` file of the index. A private member used by a staying member is refused rather than widened to protected. The MCP tool `extract_superclass` takes `base_unit` and plans only; it never writes.
 
 ## From an agent
 
