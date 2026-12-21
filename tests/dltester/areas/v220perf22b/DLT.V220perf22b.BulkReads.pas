@@ -11,7 +11,8 @@ uses
   DUnitX.TestFramework,
   DRagLint.Core.Interfaces,
   DRagLint.Core.Model,
-  DRagLint.Storage.SQLite;
+  DRagLint.Storage.SQLite,
+  DRagLint.Storage.FastRows;
 
 type
   /// <summary>The raw bulk readers of the purity load: no TFDQuery during an index, same rows as the point readers.</summary>
@@ -115,7 +116,7 @@ begin
   for var S in Store.FindSymbolsWithFacts do
   begin
     Assert.AreEqual(S.QualifiedName, Store.GetSymbolById(S.Id).QualifiedName, 'bulk symbol = point read');
-    Ids:= Ids + IntToStr(S.Id) + ',';  // dl:ok concat-in-loop -- REVIEWED 2026-12-21 PERF22B: two routines
+    Ids:= Ids + IntToStr(S.Id) + ',';  // dl:ok concat-in-loop@a4f1 -- REVIEWED 2026-12-21 PERF22B: two routines
   end;
   var Want: string:= VarToStrDef(Obj.GetConnection.ExecSQLScalar('SELECT group_concat(id, '','') || '','' FROM ' +
     '(SELECT s.id FROM symbols s JOIN symbol_facts f ON f.symbol_id = s.id WHERE ifnull(f.body_loc, 0) > 0 ' +
@@ -136,7 +137,7 @@ begin
   var Db: string:= TPath.Combine(FDir, 'ov.sqlite');
   Assert.AreEqual(0, TDLEngine.Run(['index', Src, '--db', Db, '--library-db', 'none'], FDir).ExitCode, 'index exits 0');
   var Obj: TSQLiteSymbolStore:= TSQLiteSymbolStore.Create(Db);
-  var Store: ISymbolStore:= Obj;
+  var Store: ISymbolStore:= Obj;  // dl:ok write-only-local@78f8 -- REVIEWED 2026-12-21 PERF22B: the interface reference owns Obj and frees it at the end
   Assert.AreEqual('1', VarToStrDef(Obj.GetConnection.ExecSQLScalar('SELECT count(*) FROM dispatch_edges WHERE kind = ''override'''), ''),
     'positive control: TOv1.Run overrides TOv0.Run');
   var Got: string:= '';
@@ -147,7 +148,7 @@ begin
     while R.Next do
     begin
       if R.IsNull(2) then Inc(Nulls);
-      Got:= Got + IntToStr(R.Int(0)) + ':' + R.Text(1) + ':' + IntToStr(R.Int(2)) + '|';  // dl:ok concat-in-loop -- REVIEWED 2026-12-21 PERF22B: a dozen rows
+      Got:= Got + IntToStr(R.Int(0)) + ':' + R.Text(1) + ':' + IntToStr(R.Int(2)) + '|';
     end;
   finally
     R.Free;

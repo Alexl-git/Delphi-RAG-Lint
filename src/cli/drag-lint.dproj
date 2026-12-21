@@ -122,6 +122,7 @@
         <DCCReference Include="..\delphi-plugin\DragLint.Plugin.OpenSourcePath.pas"/>
         <DCCReference Include="..\storage\DRagLint.Storage.Schema.pas"/>
         <DCCReference Include="..\storage\DRagLint.Storage.SQLite.pas"/>
+        <DCCReference Include="..\storage\DRagLint.Storage.FastRows.pas"/>
         <DCCReference Include="..\storage\DRagLint.Storage.ProtocolCommands.pas"/>
         <DCCReference Include="..\storage\DRagLint.Storage.IndexAge.pas"/>
         <DCCReference Include="..\storage\DRagLint.Storage.FileMembership.pas"/>

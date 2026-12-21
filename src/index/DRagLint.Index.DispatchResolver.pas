@@ -595,7 +595,7 @@ uses
   DRagLint.Core.Model,          // dl:unit DRagLint.Core.Model accepted -- RESOLUTION_DIRECTIVE / IMPLEMENTS_DIRECTIVE: the directive tokens the parser writes travel with the model
   DRagLint.Analysis.Purity,     { LexCallArguments -- the shared argument lexer }
   DRagLint.Index.CallResolver,  { SignatureArityRange, ParamTypeKey -- read-only reuse }
-  DRagLint.Storage.SQLite;      { 2.2 PERF22B: TFastRows -- LoadTypes' whole-library reads }
+  DRagLint.Storage.FastRows;    { 2.2 PERF22B: TFastRows -- LoadTypes' whole-library reads }
 
 const
   CHAIN_MAX_DEPTH    = 64; // a deeper class chain is a cycle in bad data
@@ -668,6 +668,11 @@ begin
 end;
 
 procedure TDispatchResolver.LoadTypes;
+const
+  { column positions of the three SELECT lists below }
+  CT_ID = 0; CT_KIND = 1; CT_NAME = 2; CT_GENERIC = 3;
+  CM_ID = 0; CM_PARENT = 1; CM_NAME = 2; CM_SIGNATURE = 3; CM_VIRTUAL = 4; CM_DIRECTIVES = 5;
+  CA_SYMBOL = 0; CA_ORDINAL = 1; CA_ANCESTOR = 2;
 var
   R   : TFastRows;
   M   : TMeth;
@@ -679,13 +684,13 @@ begin
   try
     while R.Next do
     begin
-      var Id  : Int64 := R.Int(0);
-      var Kind: string:= R.Text(1);
+      var Id  : Int64 := R.Int(CT_ID);
+      var Kind: string:= R.Text(CT_KIND);
       FKindOf.AddOrSetValue(Id, Kind);
       if Kind = 'interface' then
       begin
-        FGenericOf.AddOrSetValue(Id, Trim(R.Text(3)) <> '');
-        FIntfName.AddOrSetValue(Id, LowerCase(R.Text(2)));
+        FGenericOf.AddOrSetValue(Id, Trim(R.Text(CT_GENERIC)) <> '');
+        FIntfName.AddOrSetValue(Id, LowerCase(R.Text(CT_NAME)));
       end;
     end;
   finally
@@ -699,12 +704,12 @@ begin
   try
     while R.Next do
     begin
-      var Parent: Int64 := R.Int(1);
-      var Dirs  : string:= ' ' + R.Text(5) + ' ';
-      M.Id       := R.Int(0);
-      M.Name     := LowerCase(R.Text(2));
-      M.Signature:= R.Text(3);
-      M.IsVirtual:= R.Int(4) = 1;
+      var Parent: Int64 := R.Int(CM_PARENT);
+      var Dirs  : string:= ' ' + R.Text(CM_DIRECTIVES) + ' ';
+      M.Id       := R.Int(CM_ID);
+      M.Name     := LowerCase(R.Text(CM_NAME));
+      M.Signature:= R.Text(CM_SIGNATURE);
+      M.IsVirtual:= R.Int(CM_VIRTUAL) = 1;
       M.Override_:= ContainsText(Dirs, ' override ');
       { A method-resolution clause row is not a member: keep it out of the
         by-name pool and record the mapping it declares instead. }
@@ -731,13 +736,13 @@ begin
   try
     while R.Next do
     begin
-      var Sym:= R.Int(0);
-      var Anc:= if R.IsNull(2) then Int64(0) else R.Int(2);
+      var Sym:= R.Int(CA_SYMBOL);
+      var Anc:= if R.IsNull(CA_ANCESTOR) then Int64(0) else R.Int(CA_ANCESTOR);
       var SymKind, AncKind: string;
       if FKindOf.TryGetValue(Sym, SymKind) then
       begin
         if not FKindOf.TryGetValue(Anc, AncKind) then AncKind:= '';
-        if (R.Int(1) = 0) and (SymKind = 'class') and (AncKind <> 'interface') then
+        if (R.Int(CA_ORDINAL) = 0) and (SymKind = 'class') and (AncKind <> 'interface') then
           FParentOf.AddOrSetValue(Sym, Anc);
         if AncKind = 'interface' then
         begin
