@@ -401,6 +401,7 @@ uses
   DRagLint.Index.IndirectCalls in '..\index\DRagLint.Index.IndirectCalls.pas',
   DRagLint.Index.RepoCopy in '..\index\DRagLint.Index.RepoCopy.pas',
   DRagLint.Index.LspEdges in '..\index\DRagLint.Index.LspEdges.pas',
+  DRagLint.CLI.EdgeMode in 'DRagLint.CLI.EdgeMode.pas',
   DRagLint.Query.LockSites in '..\query\DRagLint.Query.LockSites.pas',
   DRagLint.Query.ConceptRepo in '..\query\DRagLint.Query.ConceptRepo.pas',
   DRagLint.FieldRepo.GridCopy in '..\sql\DRagLint.FieldRepo.GridCopy.pas',

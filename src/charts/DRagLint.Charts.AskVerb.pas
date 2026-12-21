@@ -118,6 +118,8 @@ type
     SettingsPath : string;
     /// <summary>--resolve-only: print the indexes it would use and stop.</summary>
     ResolveOnly  : Boolean;
+    /// <summary>2.2 LSPLINT --dl-only: the chart reads DL call edges alone (the lsp edges of DelphiLSP facts are hidden).</summary>
+    DlOnly       : Boolean;
     /// <summary>--help / -h.</summary>
     Help         : Boolean;
   end;
@@ -241,6 +243,8 @@ uses
   , DRagLint.Charts.DocInsight, DRagLint.Charts.Render
   , DRagLint.Charts.Question
   , DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Pairs, DRagLint.Charts.Tools
+  , DRagLint.Storage.FileMembership  // dl:unit DRagLint.Storage.FileMembership accepted -- GDlOnlyEdgeShadow, the run's --dl-only for every reader open
+  , DRagLint.CLI.EdgeMode  // dl:unit DRagLint.CLI.EdgeMode accepted -- the edge census line every chart run prints (2.2 LSPLINT)
   ;
 
 const
@@ -277,7 +281,7 @@ begin
     '         [--mode write|read|both|density|severity|full|data-flow]   (who-writes / who-reads; findings-map; round-trip: which picture)',
     '         [--since <rev|YYYY-MM-DD>] [--min-support N]   (change-coupling: the history read, and the least shared commits of a pair)',
     '         [--coverage-db <idx>]   (risk: the index that holds import-coverage / import-tests, the test project''s)',
-    '         [--out-root <dir>] [--pairs-file <report-pairs.json>] [--allow-stale] [--plain] [--open] [--resolve-only]',
+    '         [--out-root <dir>] [--pairs-file <report-pairs.json>] [--allow-stale] [--plain] [--open] [--resolve-only] [--dl-only]',
     '         [--describe] [--describe-dry-run]   (an opt-in, labelled AI paragraph beside the chart; off unless aiDescribe.enabled; see drag-lint describe)',
     '  <question>: ' + string.Join(', ', QuestionIds),
     '  --question <id>: the same as the positional <question>.',
@@ -364,7 +368,8 @@ begin
   while I <= High(pArgv) do
   begin
     var A:= pArgv[I];
-    if FindFlag(A, F) and (F in SWITCH_FLAGS) then
+    if A = '--dl-only' then pArgs.DlOnly:= True { 2.2 LSPLINT }
+    else if FindFlag(A, F) and (F in SWITCH_FLAGS) then
       ApplySwitch(pArgs, F)
     else if FindFlag(A, F) then
     begin
@@ -696,6 +701,9 @@ begin
     Exit(ASK_VERB_EXIT_ANSWERED);
   end;
   R.CheckFreshness(pErr);
+  { 2.2 LSPLINT: --dl-only hides the lsp edges from every reader of the chart; the census says which edges it read }
+  GDlOnlyEdgeShadow:= pArgs.DlOnly;
+  pErr(TakeEdgeCensus(R.Args.DbPath).Line);
 
   var Opts:= DefaultProduceOptions;
   Opts.EnginePath:= R.Engine;
@@ -757,6 +765,7 @@ begin
       Result:= ASK_VERB_EXIT_REFUSED;
     end;
   end;
+  GDlOnlyEdgeShadow:= False; { 2.2 LSPLINT: an in-process host's next run starts with every edge }
 end;
 
 function RunAskVerbFromCommandLine: Integer;

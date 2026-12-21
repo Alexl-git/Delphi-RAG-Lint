@@ -17,6 +17,11 @@ type
     Version: Integer;
     /// <summary>Version 2: the full path of the root the fingerprints were made against; '' in version 1.</summary>
     Root: string;
+    /// <summary>2.2 LSPLINT: the edge mode the findings were made with (dl or dl+lsp); '' when the file names none
+    /// (written before 2.2, when every edge was a DL edge).</summary>
+    EdgeMode: string;
+    /// <summary>2.2 LSPLINT: the facts coverage (percent) recorded with EdgeMode; -1 when none is recorded.</summary>
+    FactsCoverage: Integer;
   end;
 
   /// <summary>Line-shift-stable baseline: fingerprints findings by rule id +
@@ -251,7 +256,10 @@ type
     /// <seealso cref="System.JSON.TJSONNumber.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    class procedure Write(const APath: string; const AFindings: TArray<TLintFinding>; const ARoot: string = ''); static;
+    /// <param name="AEdgeMode">2.2 LSPLINT: the run's edge mode (dl or dl+lsp), recorded as edges.mode; '' records none.</param>
+    /// <param name="AFactsCoverage">2.2 LSPLINT: the run's facts coverage in percent, recorded as edges.facts_coverage.</param>
+    class procedure Write(const APath: string; const AFindings: TArray<TLintFinding>; const ARoot: string = '';
+      const AEdgeMode: string = ''; AFactsCoverage: Integer = 0); static;
     /// <summary>Returns only findings whose fingerprint is absent from the
     /// baseline at APath. If APath is missing/unreadable, returns AFindings
     /// unchanged. A finding also counts as baselined when its pre-1.59 fingerprint
@@ -286,6 +294,9 @@ const
   KEY_VERSION = 'version';
   KEY_ROOT = 'root';
   KEY_FINGERPRINTS = 'fingerprints';
+  KEY_EDGES = 'edges';
+  KEY_EDGE_MODE = 'mode';
+  KEY_FACTS_COVERAGE = 'facts_coverage';
 
 class function TBaseline.NormPath(const APath: string): string;
 begin
@@ -424,7 +435,8 @@ begin
   Result:= PortableWith(AFindings, LineTextsOf(AFindings), ARoot);
 end;
 
-class procedure TBaseline.Write(const APath: string; const AFindings: TArray<TLintFinding>; const ARoot: string);
+class procedure TBaseline.Write(const APath: string; const AFindings: TArray<TLintFinding>; const ARoot: string;
+  const AEdgeMode: string; AFactsCoverage: Integer);
 begin
   var RunRoot: string:= if ARoot = '' then RootFor(APath) else ARoot;
   var Recorded: string:= ExtractRelativePath(ExtractFilePath(ExpandFileName(APath)), IncludeTrailingPathDelimiter(RunRoot));
@@ -433,6 +445,13 @@ begin
   try
     Root.AddPair(KEY_VERSION, TJSONNumber.Create(BASELINE_VERSION));
     Root.AddPair(KEY_ROOT, if Recorded = '' then '.' else Recorded);
+    if AEdgeMode <> '' then { 2.2 LSPLINT: a later --baseline compares like with like (EdgeModeMismatch) }
+    begin
+      var Edges: TJSONObject:= TJSONObject.Create;
+      Edges.AddPair(KEY_EDGE_MODE, AEdgeMode);
+      Edges.AddPair(KEY_FACTS_COVERAGE, TJSONNumber.Create(AFactsCoverage));
+      Root.AddPair(KEY_EDGES, Edges);
+    end;
     var Arr: TJSONArray:= TJSONArray.Create;
     Root.AddPair(KEY_FINGERPRINTS, Arr);
     for var Fp: string in PortableFingerprintsOf(AFindings, RunRoot) do
@@ -446,12 +465,19 @@ end;
 class function TBaseline.Load(const APath: string; out AInfo: TBaselineInfo): TDictionary<string, Boolean>;
 begin
   AInfo:= Default(TBaselineInfo);
+  AInfo.FactsCoverage:= -1;
   if not TFile.Exists(APath) then Exit(nil);
   var Root: TJSONValue:= TJSONObject.ParseJSONValue(TFile.ReadAllText(APath, TEncoding.UTF8));
   try
     if Root is not TJSONObject then Exit(nil);
     AInfo.Version:= Root.GetValue<Integer>(KEY_VERSION, 1);
     var Recorded: string:= Root.GetValue<string>(KEY_ROOT, '');
+    var Edges: TJSONValue:= TJSONObject(Root).GetValue(KEY_EDGES);
+    if Edges is TJSONObject then
+    begin
+      AInfo.EdgeMode:= Edges.GetValue<string>(KEY_EDGE_MODE, '');
+      AInfo.FactsCoverage:= Edges.GetValue<Integer>(KEY_FACTS_COVERAGE, -1);
+    end;
     if Recorded <> '' then
       AInfo.Root:= ExpandFileName(TPath.Combine(ExtractFilePath(ExpandFileName(APath)), StringReplace(Recorded, '/', '\', [rfReplaceAll])));
     Result:= TDictionary<string, Boolean>.Create;

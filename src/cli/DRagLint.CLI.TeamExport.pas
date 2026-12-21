@@ -55,6 +55,10 @@ type
     TargetCompiler: Integer;
     /// <summary>False when rules that need a library index did not run.</summary>
     HasLibrary: Boolean;
+    /// <summary>2.2 LSPLINT: the run's edge mode (dl or dl+lsp, DRagLint.CLI.EdgeMode), recorded in the bundle.</summary>
+    EdgeMode: string;
+    /// <summary>2.2 LSPLINT: the run's facts coverage in percent, recorded with EdgeMode.</summary>
+    FactsCoverage: Integer;
   end;
 
 /// <summary>Writes the bundle of a finished run and says where.</summary>
@@ -296,6 +300,8 @@ begin
   Bundle.RuleCount:= Length(pRun.Rules);
   Bundle.ConfigDigest:= ConfigDigest(pRun);
   Bundle.HasLibrary:= pRun.HasLibrary;
+  Bundle.EdgeMode:= pRun.EdgeMode; { 2.2 LSPLINT }
+  Bundle.FactsCoverage:= pRun.FactsCoverage;
   Bundle.Findings:= BundleFindings(pRun);
   var Root:= pRun.Root;
   try
