@@ -331,6 +331,7 @@ uses
   , DRagLint.CLI.ConvertApply { convert-apply verb (v1511 SPLIT) }
   , DRagLint.CLI.CheckInit { check-init verb (1.52 FRAME; lane HBSKEL) }
 , DRagLint.CLI.VerifyIndex { verify-index verb (1.53.0 LSP1-VERB) }
+, DRagLint.CLI.TypeFacts { typefacts verb (2.2 LSPS01) }
   , DRagLint.CLI.VerifyEdit { verify-edit verb (1.70 LSPV-4) }
   , DRagLint.CLI.Repo { repo verb family (1.52 FRAME; lane TTE) }
   , DRagLint.CLI.Settings { settings verb (1.53 SETTINGS-CORE) }
@@ -2013,6 +2014,11 @@ begin
     else if (A = '--seed') and (i < ParamCount) then Inc(i)
     else if (A = '--warmup-ms') and (i < ParamCount) then Inc(i)
     else if (A = '--delphi-lsp-config') and (i < ParamCount) then Inc(i)
+    { 2.2 LSPS01: typefacts' own flags; DRagLint.CLI.TypeFacts reads their values from ParamStr }
+    else if (A = '--sites') and (i < ParamCount) then Inc(i)
+    else if (A = '--budget-s') and (i < ParamCount) then Inc(i)
+    else if (A = '--in-flight') and (i < ParamCount) then Inc(i)
+    else if (A = '--facts') and (i < ParamCount) then Inc(i)
     { 1.70 LSPV-4: verify-edit's own flags; DRagLint.CLI.VerifyEdit reads them from ParamStr }
     else if (A = '--max-dependants') and (i < ParamCount) then Inc(i)
     else if (A = '--stdin') and (Result.Command = 'verify-edit') then Result.FromStdIn:= True
@@ -33611,6 +33617,7 @@ begin
     else if (Args.Command = 'rules') and MatchText(Args.SubCommand, ['disable', 'enable']) then Result:= RunRuleScope(LowerCase(Args.SubCommand), Args.Rule, Args.RuleScope, Args.InFile, Args.RefLine, Args.Reason, Args.ProjectPath, Args.ConfigPath, Args.AsJson or SameText(Args.Format, 'json')) { 1.52 FRAME: DRagLint.CLI.RuleScope }
     else if Args.Command = 'rules'             then Result:= DoRules           (Args)
     else if Args.Command = 'verify-index'      then Result:= if NoDbResolved(Args.DbPath, 'verify-index') then 2 else RunVerifyIndexVerb(Args) { 1.53.0 LSP1-VERB: DRagLint.CLI.VerifyIndex }
+    else if Args.Command = 'typefacts'         then Result:= if NoDbResolved(Args.DbPath, 'typefacts') then 2 else RunTypeFactsVerb(Args) { 2.2 LSPS01: DRagLint.CLI.TypeFacts }
     else if Args.Command = 'verify-edit'       then Result:= RunVerifyEditVerb(Args) { 1.70 LSPV-4: DRagLint.CLI.VerifyEdit }
     else if Args.Command = 'check-init'        then Result:= RunCheckInit(if Args.SubCommand <> '' then Args.SubCommand else Args.QName, Args.At, Args.DbPath, Args.ProjectPath, Args.AsJson or SameText(Args.Format, 'json'), Args.HbExplain, Args.MaxRoutines, Args.MaxSeconds) { 1.52 FRAME: DRagLint.CLI.CheckInit; v152 HBFIX --max-seconds }
     else if Args.Command = 'repo'              then Result:= RunRepoVerb(Args.SubCommand, Args.RepoPath, Args.ProjectPath, Args.FbConnection, Args.InFile, Args.Output, Args.Replace, Args.AsJson or SameText(Args.Format, 'json')) { 1.52 FRAME: DRagLint.CLI.Repo }
