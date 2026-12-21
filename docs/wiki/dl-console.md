@@ -54,6 +54,26 @@ a value becomes a check box. A parameter that may repeat takes several values se
 `index <path>` gets no database filled in, on purpose: indexing a folder into a project's database
 widens that database, and only a rebuild undoes it.
 
+## Error reports
+
+When the console meets an error it does not handle itself, it writes a bug report with the full call stack
+(unit, routine and line of every frame) and shows a dialog with the details. Nothing is sent anywhere: the
+report stays on your machine.
+
+- Where: `%LOCALAPPDATA%\drag-lint\logs\dl-console-<yyyymmdd>.el`, one file per day (every error of that day is
+  appended). Start the console with `--error-log-dir <folder>` to put it elsewhere.
+- What to send: that `.el` file, with one line on what you clicked. It is plain text; it also holds machine
+  facts (Windows version, memory, screen), so read it first if that matters to you.
+- The dialog offers to copy the report to the clipboard.
+
+For scripted runs `--test-names` turns the dialog off: the report is written and the console ends with exit
+code 3, so a test never leaves a window open. `--test-raise` raises a deliberate error once the window is up,
+to check that reports work.
+
+Building it: `build\build_dl_console.bat` compiles, then runs the EurekaLog post-processor (`ecc32
+--el_alter_exe`, options in `src\tools\dl-console\dl-console.eof`) and checks the result
+(`build\check_eurekalog_exe.ps1`). An exe that missed that step is deleted: it would show a modal
+"no EurekaLog options on board" box instead of starting.
 ## Limits
 
 - One command at a time.
