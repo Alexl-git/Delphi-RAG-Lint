@@ -1,0 +1,92 @@
+autodoc__run_doc_p3_residual_lines	<*> cycle-1 action is pinned (<*>)	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	<*> reaches a FIXED POINT from cycle 1 (c1 == c2 == c3)	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	<*> cycle-2 apply makes NO edit	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	<*> cycle-3 apply makes NO edit	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	<*> a real facts block with Called from: was written	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	L1a ValueBesideSummary: the unmodeled <value> line survives VERBATIM	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	L1a ValueBesideSummary: it appears EXACTLY once (preserved, not duplicated)	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	L1a ValueBesideSummary: the real <summary> is still there too	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	L1b ParaWithInlineSee: the whole <para> line survives VERBATIM, inline <see cref> included	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	L1b ParaWithInlineSee: the author prose around the inline tag is NOT mangled	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	L1b ParaWithInlineSee: the inline <see cref> is NOT hoisted into a fabricated standalone entry	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	L1b ParaWithInlineSee: the real <summary> is still there too	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	L2 MultiLineExample: the four example lines survive as a contiguous run with EXACT indentation	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	L2 MultiLineExample: the open tag is NOT folded onto the first content line	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	L3 TrailingProseBesideSince: the whole line survives VERBATIM, trailing prose included	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	L3 TrailingProseBesideSince: no FABRICATED empty <summary></summary> appears	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	L3 TrailingProseBesideSince: the <since> is not ALSO re-emitted as a separate tag	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	CONTROL FullyModeledControl: <summary> preserved verbatim	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	CONTROL FullyModeledControl: <param> preserved verbatim	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	CONTROL FullyModeledControl: <returns> preserved verbatim	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	CONTROL FullyModeledControl: each modeled tag appears EXACTLY once (nothing carried through twice)	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	CONTROL FullyModeledControl: exactly the pristine tag lines plus ONE facts <remarks> block	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	MASK <*> : the unrepresentable-by-the-parser tag survives VERBATIM	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	MASK <*> : ...and EXACTLY once	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	MASK <*> : the real <summary> beside it survives too	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	MASK AttributedRemarks: the engine still writes its OWN facts <remarks> beside the attributed one (pinned consequence)	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	FENCE FencedRemarksTailValue: EXACTLY ONE <remarks> element (no duplicate beside a frozen copy)	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	FENCE FencedRemarksTailValue: the stale ghost fact is GONE (facts are still maintained, not frozen)	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	FENCE FencedRemarksTailValue: the regenerated fence names the REAL caller	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	FENCE FencedRemarksTailValue: exactly ONE facts fence	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	FENCE FencedRemarksTailValue: the hand-written <summary> is untouched	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	FENCE FencedRemarksTailValue: PINNED FALLBACK -- the unmodeled tail is NOT preserved (pre-T3f behaviour; see the task report)	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	MARKED MarkedReturnsTail: EXACTLY ONE <returns> element (no duplicate beside a frozen copy)	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	MARKED MarkedReturnsTail: the stale marked text is GONE (the engine still regenerates it)	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	MARKED MarkedReturnsTail: the regenerated <returns> carries the freshly mined case	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	MARKED MarkedReturnsTail: PINNED FALLBACK -- the hand tail is NOT preserved (pre-T3f behaviour; see the task report)	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	MARKED MarkedReturnsTail: the hand-written <summary> is untouched	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	STRIP <*> : every pristine /// line is back, verbatim	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	STRIP <*> : no engine residue survives the strip	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	STRIP <*> : no leftover empty <remarks> wrapper	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	STRIP <*> : the stripped block is BYTE-IDENTICAL to pristine	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_p3_residual_lines	ASCII <*> : every emitted /// line is 7-bit ASCII	TDLT5as3ResidualLinesTest.ResidualCheck	exe	check-for-check
+autodoc__run_doc_project_tags	setup: ProjA's index does NOT hold uB	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	setup: ProjB's index does NOT hold uA	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	setup: the legacy block is in place	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	setup: the unit is NOT marked dl:shared (participation is derived)	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	A: document --apply ran	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	A: ProjB's caller SURVIVES (the ENG-4 loss)	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	A: an entry in a unit no index holds survives, untagged	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	A: the list is WHOLE -- no (+N more) window	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	A: uA.A<*> is present and tagged [ProjA]	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	A: exactly eight entries	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	A: a PRIVATE unit carries no tag	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	A: the checker agrees -- no drift after A's write	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	B: its own legacy entry is now tagged [ProjB]	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	B: [ProjA]uA.A<*> is left as it stands	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	B: the unclaimed legacy entry survives	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	CONVERGED: no drift under Proj<*>	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	CONVERGED: a second Proj<*> run is byte-identical	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	setup: uB has left ProjB's index	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	REAP: B's tagged entry for a unit it no longer holds is gone	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	REAP: B's new caller is recorded	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	REAP: A's entries untouched	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	REAP CONTROL: the UNTAGGED unseen entry is still preserved	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	REAP: A's next run does not touch B's entries	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FORGET --list-tags counts ProjA x6	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FORGET --list-tags counts ProjB x1	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FORGET --list-tags counts the untagged leftover	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FORGET dry run reports six removals	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FORGET dry run writes nothing	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FORGET --rename renames in place	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FORGET --untagged drops the unclaimed leftover	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FORGET --project removes the tag case-insensitively; emptied entries go	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FORGET the fence is the scope -- prose is untouched	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FORGET with no operation is a usage error	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	COVERED setup: the legacy Covered-by line is in place	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	COVERED 1: B renders its test tagged [ProjB]	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	COVERED 1: the untagged legacy test entry survives B's render	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	COVERED 2: A (which cannot see the test) keeps B's entry	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	COVERED 2: A keeps the legacy entry	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	COVERED CONVERGED: no drift under Proj<*>	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	COVERED CONVERGED: a second Proj<*> run is byte-identical	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	COVERED 3: B reaps its own entry for the deleted test	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	COVERED 3 CONTROL: the untagged legacy entry is still preserved	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	NAME setup: A's six callers carry [ProjA] again	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	NAME setup: ProjA indexed into a DB NOT named after it	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	NAME: doc-drift through that DB sees no drift on [ProjA]'s entries	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	NAME: lint --rule doc-drift through that DB reports 0 drift	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	NAME: document --apply through that DB leaves the block byte-identical	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	NAME: no entry is ever tagged with the DB file name	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FALLBACK setup: the copy has no project_tag row	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FALLBACK: with no stored tag the DB base name tags the entries	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check

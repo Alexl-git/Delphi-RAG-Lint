@@ -45,3 +45,171 @@ autotest__run_fieldrepo_lookup_filtered_rule	holder no longer filtered: the mark
 autotest__run_fieldrepo_lookup_filtered_rule	deleted-DFM control: the finding is there while the DFM exists	TDLT3s7FieldrepoLookupFilteredRuleTest.T1LookupFilteredCheck	exe	check-for-check
 autotest__run_fieldrepo_lookup_filtered_rule	DFM deleted after indexing: no exception, a JSON array comes back	TDLT3s7FieldrepoLookupFilteredRuleTest.T1LookupFilteredCheck	exe	check-for-check
 autotest__run_fieldrepo_lookup_filtered_rule	DFM locked by another process: no exception, a JSON array comes back	TDLT3s7FieldrepoLookupFilteredRuleTest.T1LookupFilteredCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	index exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	AllTags apply #1 exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	AllTags apply #1: action=extended (a real facts block was added)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	ExceptionOnlyHasCaller apply #1 exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	ExceptionOnlyHasCaller apply #1: action=extended (the UNGUARDED repair branch ran, not a guard-protected no-op)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	NoExoticTags apply #1 exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	NoExoticTags apply #1: action=unchanged (nothing hand-written to change, nothing fabricated)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	BareDeprecatedOnly apply #1 exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	BareDeprecatedOnly apply #1: action=extended (dispatch-sniff isolation case, genuinely merged)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	AllTags decl + doc-comment found	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	AllTags: <summary> survives	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	AllTags: <deprecated/> survives	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	AllTags: <param> survives	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	AllTags: <returns> survives	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	AllTags: <exception> survives	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	AllTags: <example> survives	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	AllTags: <seealso> survives	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	AllTags: <since> survives	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	AllTags: a real facts block was added (Called from: CallsAllTags)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	ExceptionOnlyHasCaller decl + doc-comment found	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	ExceptionOnlyHasCaller: <exception> survives	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	ExceptionOnlyHasCaller: a real facts block was added (Called from: CallsExceptionOnly)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	NoExoticTags decl + doc-comment found	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	NoExoticTags: <summary> survives	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	NoExoticTags: no <exception> fabricated	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	NoExoticTags: no <example> fabricated	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	NoExoticTags: no <since> fabricated	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	NoExoticTags: no <deprecated/> fabricated	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	NoExoticTags: no <seealso> fabricated	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	BareDeprecatedOnly decl + doc-comment found	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	BareDeprecatedOnly: clean, standalone <deprecated/> survives	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	BareDeprecatedOnly: NOT nonsensically wrapped in a fabricated <summary> (dispatch sniff genuinely fixed)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	BareDeprecatedOnly: a real facts block was added (Called from: CallsBareDeprecatedOnly)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	every /// line is 7-bit ASCII (cycle 1)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	re-index exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	AllTags apply #2: action=unchanged (stable fixed point)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	ExceptionOnlyHasCaller apply #2: action=unchanged (stable fixed point -- tags survive a SECOND cycle, not just the first)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	NoExoticTags apply #2: action=unchanged	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	BareDeprecatedOnly apply #2: action=unchanged (stable fixed point)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	idempotent: whole file byte-identical after the 2nd apply cycle	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	AllTags: all five tags still present after a SECOND apply cycle	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	ExceptionOnlyHasCaller: <exception> still present after a SECOND apply cycle	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	BareDeprecatedOnly: clean <deprecated/> still present, still unwrapped, after a SECOND apply cycle	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	strip --apply exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	ROUND-TRIP: whole file byte-identical to the pre-apply fixture	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	post-strip: AllTags' hand-written tags all survive	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	post-strip: ExceptionOnlyHasCaller's <exception> survives	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	post-strip: NoExoticTags' <summary> survives	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	post-strip: BareDeprecatedOnly's clean, standalone <deprecated/> survives	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	post-strip: no drag-lint:auto marker survives anywhere	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	second strip --apply exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	second strip --apply is a no-op (byte-identical)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	scratch2: index exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	DoA apply #1 (--seealso --since) exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	DoA decl + doc-comment found (cycle 1)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	DoA: hand-written <since>1.0-hand</since> survives (cycle 1)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	DoA: hand-written <seealso cref="Unrelated.HandWritten"/> survives (cycle 1)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	DoA: auto <since> (git-derived, DIFFERENT from the hand value) present inside the fence (cycle 1)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	DoA: auto <seealso cref=...DoB"/> present inside the fence (cycle 1)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	DoA: auto <seealso cref=...DoC"/> present inside the fence (cycle 1)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	DoA: hand-written <since> appears exactly once (cycle 1)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	DoA: hand-written <seealso> appears exactly once (cycle 1)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	scratch2: re-index exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	DoA apply #2 (--seealso --since) exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	TRAP 1: whole file byte-identical after a SECOND --seealso --since apply (no growth/duplication)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	TRAP 1: hand-written <since> still appears exactly once (cycle 2, did not double)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	TRAP 1: hand-written <seealso> still appears exactly once (cycle 2, did not double)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	TRAP 1: auto <since> still appears exactly once (cycle 2, did not double)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	TRAP 1: auto <seealso cref=...DoB"/> still appears exactly once (cycle 2, did not double)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	PART 3: re-index exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	<*> apply #1 exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	<*>: full nested content survives verbatim, unmangled (cycle 1)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	<*>: byte-identical after a 2nd apply cycle	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	<*>: byte-identical after a 3rd apply cycle (unbounded growth needed 3+ cycles to surface for some nesting shapes)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	<*>: full nested content STILL survives verbatim, unmangled, after 3 cycles	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	NestedTagsInSummary apply #1 exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	NestedTagsInSummary decl + doc-comment found (cycle 1)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	NestedTagsInSummary: <summary> line 1 (with its inline <see>) survives verbatim (cycle 1)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	NestedTagsInSummary: <summary> line 2 (with its inline <exception>) survives verbatim (cycle 1)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	CRITICAL 1: the inline <see> cref is NOT promoted to a standalone <seealso> (cycle 1)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	CRITICAL 1: <exception cref="ENested"> appears exactly once -- inside the summary only, no standalone duplicate (cycle 1)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	NestedTagsInSummary apply #2 exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	CRITICAL 1: NestedTagsInSummary byte-identical after a 2nd apply cycle	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	NestedTagsInSummary apply #3 exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	CRITICAL 1: NestedTagsInSummary byte-identical after a 3rd apply cycle (growth -- not disappearance -- was the failure mode here, so idempotency across 3 cycles IS the regression test)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	CRITICAL 1: <exception cref="ENested"> STILL appears exactly once after 3 cycles (did not grow to 2 or 3)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	CRITICAL 1: the inline <see> cref is STILL not promoted after 3 cycles	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	GappedDeprecatedMessage apply #1 exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	GappedDeprecatedMessage decl + gapped doc-comment found	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	IMPORTANT 2: <deprecated>message</deprecated> survives with its MESSAGE intact (not collapsed to a bare tag)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	GappedDeprecatedMessage apply #2: action=unchanged (stable fixed point)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	GappedDeprecatedMessage byte-identical after a 2nd apply cycle	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	BareSeeOnly apply #1 exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	BareSeeOnly apply #2: action=unchanged (stable fixed point -- WOULD be "extended" if <see> had been rewritten to <seealso>)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	BareSeeOnly byte-identical after a 2nd apply cycle	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	BareSeeOnly decl + doc-comment found (cycle 2, repair path)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	CRITICAL 1 (2nd symptom): bare <see cref> round-trips as <see>, verbatim, once the repair path actually runs (cycle 2)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	CRITICAL 1 (2nd symptom): <see> is NOT silently rewritten to <seealso> (cycle 2)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	ProseMentionsSeeAlso apply #1 exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	IMPORTANT 3: "...mentions <seealso> without any cref..." survives UNTRUNCATED	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	ProseMentionsSeed apply #1 exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	IMPORTANT 3: "Grows the <seed> lookup table..." survives UNTRUNCATED	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	ProseMentionsDeprecatedSoon apply #1 exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	IMPORTANT 3: "Marks the routine <deprecatedSoon>..." survives UNTRUNCATED	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	EmptyExampleSurvives apply #1 exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	EmptyExampleSurvives decl + doc-comment found	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	MINOR 1: deliberately empty <example></example> survives (not dropped)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	EmptyExampleSurvives apply #2: action=unchanged (stable fixed point)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	EmptyExampleSurvives byte-identical after a 2nd apply cycle	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	every /// line is 7-bit ASCII (PART 3)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	<*>: decl + doc-comment found (cycle 1, not fully deleted)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	<*>: expected content survives (cycle 1)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	<*> apply #2 exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	<*>: decl + doc-comment found (cycle 2 -- the additive-then-merge mechanism the defect itself relied on)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	<*>: final/canonical content present (cycle 2)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	<*>: byte-identical after a 3rd apply cycle (stable fixed point)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	<*>: final/canonical content STILL present after 3 cycles	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	NEW IMPORTANT: <DEPRECATED> genuinely recognized, NOT wrapped in a fabricated <summary>	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	NEW IMPORTANT: whole comment NOT reduced to just a facts block (the real <summary> is genuinely there)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	v(ADP3 T3f): the malformed seealso fragment now round-trips VERBATIM (was a pinned "unmodeled tag" gap before Task 3f)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	v(ADP3 T3f): ...and exactly once (carried through, never duplicated)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	NEW IMPORTANT: tab-separated <seealso> genuinely recognized, NOT wrapped in a fabricated <summary>	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	every /// line is 7-bit ASCII (PART 4)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	STRUCTURAL 1: no standalone <summary> fabricated from the nested one (exactly one <summary> substring, inside the exception)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	STRUCTURAL 1: the nested <param> description is NOT copied into a standalone sibling	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	N2 (T3h): "nested returns text" appears exactly ONCE after 3 cycles -- never lifted out as a standalone sibling	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	N2 (T3h): the standalone <returns> is the ENGINE's, marked and refilled from the mined case	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	N2 (T3h): "nested remarks" appears exactly ONCE after 3 cycles -- never duplicated into the engine's own remarks prose	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	N2 (T3h): the engine's <remarks> opens straight onto the fence (no author prose adopted)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	N2 (T3h) ROUND-TRIP: <*> --strip exits 0	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	N2 (T3h) ROUND-TRIP: <*> returns to EXACTLY the author's own block	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_preserve_tags	every /// line is 7-bit ASCII (PART 5)	TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP A: symbols enumerated from the index	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP A: whole-file md5 is a FIXED POINT from cycle 2 (c2 == c3)	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP A: whole-file md5 is a fixed point from cycle ONE (c1 == c2)	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP A: cycle-3 apply reports no edits	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP A: EVERY symbol block is a fixed point from cycle 2	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP A: the set of symbols that settle at cycle 2 is EXACTLY the pinned set	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP B: symbols enumerated from the index	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP B: whole-file md5 is a FIXED POINT from cycle 2 (c2 == c3)	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP B: cycle-2 apply reports no edits (the binding criterion: a 2nd apply is a zero-byte diff)	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP B: cycle-3 apply reports no edits	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP B: EVERY symbol block is a fixed point from cycle 2	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP B: EVERY symbol block is a fixed point from cycle 1 (nothing settles late)	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP C: symbols enumerated from the index	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP C: EVERY symbol reaches a fixed point from cycle 2 under --qname-scoped apply	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP C: <*> present in the sweep	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP C CRITICAL: <*> reaches a fixed point (c2 == c3, no unbounded growth)	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP C CRITICAL: <*> cycle-2 apply makes NO edit	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP C BRANCH: <*> cycle-1 action is pinned (<*>)	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP C CONTROL: <*> still converges at cycle 1 (repair branch, unperturbed)	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP C BRANCH: <*> cycle-1 action is pinned (extended)	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP C: ValuePlusEmptyRemarks present in the sweep	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP C NON-DESTRUCTIVE: ValuePlusEmptyRemarks reaches a fixed point	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP C NON-DESTRUCTIVE: the unmodeled hand-written <value> tag SURVIVES all 3 cycles	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP C NON-DESTRUCTIVE: the <value> tag appears exactly once (not duplicated either)	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP C: NoCommentAtAll present in the sweep	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP C GUARD NOT OVER-BROAD: NoCommentAtAll GAINS a comment on cycle 1	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP C GUARD NOT OVER-BROAD: ...and is then a fixed point from cycle 2	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP C GUARD NOT OVER-BROAD: a real facts block was written for NoCommentAtAll	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP C GUARD NOT OVER-BROAD: exactly ONE facts fence for NoCommentAtAll	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP C: GappedEmptyRemarks present in the sweep	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP C GAPPED: GappedEmptyRemarks reaches a fixed point	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	<*>: every emitted /// line is 7-bit ASCII	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP D: <*> CONVERGES (md5 c2 == c3)	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP D FIXED (T3h): <*> cycle 2 is IDENTICAL to cycle 1 -- the disclosed residue is gone	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP D FIXED (T3h): <*> cycle-2 apply makes NO edit	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check
+autodoc__run_doc_p3_idempotency_sweep	SWEEP D FIXED (T3h): <*> --strip RESTORES the pristine bytes -- the round-trip holds	TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck	exe	check-for-check

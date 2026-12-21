@@ -1,0 +1,35 @@
+# autodoc__run_v1541_REGTAG	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.1 R09 AGREE run
+<*> DRYRUN <*> writes nothing	static+runtime	10	
+<*> DRIFT <*> no stale facts block	static+runtime	10	
+PINGPONG a further SrvApp run writes nothing	static+runtime	1	
+PINGPONG a further CliApp run writes nothing	static+runtime	1	
+TAGS TFoo carries both registrations	static+runtime	1	
+TAGS TFoo.Bump (a method) carries both	static+runtime	1	
+TAGS TBar keeps the part CliApp does not register	static+runtime	1	
+GENERIC the comma inside <> stays in one entry	static+runtime	1	
+HAND banner untouched	static+runtime	1	
+HAND summary untouched	static+runtime	1	
+SINGLE the private unit is untagged	static+runtime	1	
+SINGLE a second run is byte-identical	static+runtime	1	
+SINGLE no tag anywhere in the private unit	static+runtime	1	
+PRIVATE a removed registration goes plainly	static+runtime	1	
+PRIVATE ... and comes back untagged	static+runtime	1	
+SHARED one entry, two tags	static+runtime	1	
+REMOVE only [CliApp] goes from TFoo	static+runtime	1	
+REMOVE [CliApp] goes from TFoo.Bump too	static+runtime	1	
+DROPOWN the last tag takes the line away	static+runtime	1	
+DROPOWN the other lines stay	static+runtime	1	
+MIGRATE CliApp keeps the untagged line it does not render	static+runtime	1	
+MIGRATE CliApp writes its own part tagged	static+runtime	1	
+MIGRATE SrvApp adopts TBar	static+runtime	1	
+MIGRATE TFoo ends with both parts, the duplicate gone	static+runtime	1	
+MIGRATE TFoo.Bump likewise	static+runtime	1	
+NOTAG two --db leave the tagged line alone	static+runtime	1	
+RETIRED a tag no project here can judge is kept by both	static+runtime	1	
+FORGET --list-tags counts the tags of this line	static+runtime	1	
+FORGET --project removes only that tag	static+runtime	1	
+MARKED the old untagged line migrates	static+runtime	1	
+MARKED ... once	static+runtime	1	
+FIRSTUNTAGGED the other project's tagged entry survives	static+runtime	1	
+FIRSTUNTAGGED the line stays tagged, own part included	static+runtime	1	
+FIRSTUNTAGGED ... and a second run writes nothing	static+runtime	1	

@@ -21,3 +21,242 @@ autotest__run_doc_reap_cross_project	P3 positive control: ProjA drops the call i
 autotest__run_doc_reap_cross_project	P4a positive control: ProjA's checker offers Gone's stale block (OldGone) as fixable doc-engine-refresh, and lint --fix plans it	TDLD2ReapCrossProjectTest.P4aCheckerFiresOutOfProject	exe	check-for-check
 autotest__run_doc_reap_cross_project	P4b positive control: document ProjA (dry run) rewrites that same block	TDLD2ReapCrossProjectTest.P4bWriterRewritesIt	exe	check-for-check
 autotest__run_doc_reap_cross_project	R1 the real platform libraries are untouched (size + mtime)	TDLD2ReapCrossProjectTest.R1RealLibsUntouched	exe	check-for-check
+autodoc__run_v1541_REGTAG	<*> DRYRUN <*> writes nothing	TDLD2V1541RegTagTest.SettledDROPOWNCliAppWrites	exe	check-for-check
+autodoc__run_v1541_REGTAG	<*> DRYRUN <*> writes nothing	TDLD2V1541RegTagTest.SettledDROPOWNSrvAppWrites	exe	check-for-check
+autodoc__run_v1541_REGTAG	<*> DRYRUN <*> writes nothing	TDLD2V1541RegTagTest.SettledMIGRATECliAppWrites	exe	check-for-check
+autodoc__run_v1541_REGTAG	<*> DRYRUN <*> writes nothing	TDLD2V1541RegTagTest.SettledMIGRATESrvAppWrites	exe	check-for-check
+autodoc__run_v1541_REGTAG	<*> DRYRUN <*> writes nothing	TDLD2V1541RegTagTest.SettledPINGPONGCliAppWrites	exe	check-for-check
+autodoc__run_v1541_REGTAG	<*> DRYRUN <*> writes nothing	TDLD2V1541RegTagTest.SettledPINGPONGSrvAppWrites	exe	check-for-check
+autodoc__run_v1541_REGTAG	<*> DRYRUN <*> writes nothing	TDLD2V1541RegTagTest.SettledREMOVECliAppWrites	exe	check-for-check
+autodoc__run_v1541_REGTAG	<*> DRYRUN <*> writes nothing	TDLD2V1541RegTagTest.SettledREMOVESrvAppWrites	exe	check-for-check
+autodoc__run_v1541_REGTAG	<*> DRYRUN <*> writes nothing	TDLD2V1541RegTagTest.SettledSHAREDCliAppWrites	exe	check-for-check
+autodoc__run_v1541_REGTAG	<*> DRYRUN <*> writes nothing	TDLD2V1541RegTagTest.SettledSHAREDSrvAppWrites	exe	check-for-check
+autodoc__run_v1541_REGTAG	<*> DRIFT <*> no stale facts block	TDLD2V1541RegTagTest.SettledDROPOWNCliAppNoDrift	exe	check-for-check
+autodoc__run_v1541_REGTAG	<*> DRIFT <*> no stale facts block	TDLD2V1541RegTagTest.SettledDROPOWNSrvAppNoDrift	exe	check-for-check
+autodoc__run_v1541_REGTAG	<*> DRIFT <*> no stale facts block	TDLD2V1541RegTagTest.SettledMIGRATECliAppNoDrift	exe	check-for-check
+autodoc__run_v1541_REGTAG	<*> DRIFT <*> no stale facts block	TDLD2V1541RegTagTest.SettledMIGRATESrvAppNoDrift	exe	check-for-check
+autodoc__run_v1541_REGTAG	<*> DRIFT <*> no stale facts block	TDLD2V1541RegTagTest.SettledPINGPONGCliAppNoDrift	exe	check-for-check
+autodoc__run_v1541_REGTAG	<*> DRIFT <*> no stale facts block	TDLD2V1541RegTagTest.SettledPINGPONGSrvAppNoDrift	exe	check-for-check
+autodoc__run_v1541_REGTAG	<*> DRIFT <*> no stale facts block	TDLD2V1541RegTagTest.SettledREMOVECliAppNoDrift	exe	check-for-check
+autodoc__run_v1541_REGTAG	<*> DRIFT <*> no stale facts block	TDLD2V1541RegTagTest.SettledREMOVESrvAppNoDrift	exe	check-for-check
+autodoc__run_v1541_REGTAG	<*> DRIFT <*> no stale facts block	TDLD2V1541RegTagTest.SettledSHAREDCliAppNoDrift	exe	check-for-check
+autodoc__run_v1541_REGTAG	<*> DRIFT <*> no stale facts block	TDLD2V1541RegTagTest.SettledSHAREDSrvAppNoDrift	exe	check-for-check
+autodoc__run_v1541_REGTAG	PINGPONG a further SrvApp run writes nothing	TDLD2V1541RegTagTest.PingPongSrvNoWrite	exe	check-for-check
+autodoc__run_v1541_REGTAG	PINGPONG a further CliApp run writes nothing	TDLD2V1541RegTagTest.PingPongCliNoWrite	exe	check-for-check
+autodoc__run_v1541_REGTAG	TAGS TFoo carries both registrations	TDLD2V1541RegTagTest.TagsFooBoth	exe	check-for-check
+autodoc__run_v1541_REGTAG	TAGS TFoo.Bump (a method) carries both	TDLD2V1541RegTagTest.TagsBumpBoth	exe	check-for-check
+autodoc__run_v1541_REGTAG	TAGS TBar keeps the part CliApp does not register	TDLD2V1541RegTagTest.TagsBarKeepsOwnPart	exe	check-for-check
+autodoc__run_v1541_REGTAG	GENERIC the comma inside <> stays in one entry	TDLD2V1541RegTagTest.GenericCommaInOneEntry	exe	check-for-check
+autodoc__run_v1541_REGTAG	HAND banner untouched	TDLD2V1541RegTagTest.HandBannerUntouched	exe	check-for-check
+autodoc__run_v1541_REGTAG	HAND summary untouched	TDLD2V1541RegTagTest.HandSummaryUntouched	exe	check-for-check
+autodoc__run_v1541_REGTAG	SINGLE the private unit is untagged	TDLD2V1541RegTagTest.SingleUntagged	exe	check-for-check
+autodoc__run_v1541_REGTAG	SINGLE a second run is byte-identical	TDLD2V1541RegTagTest.SingleSecondRunIdentical	exe	check-for-check
+autodoc__run_v1541_REGTAG	SINGLE no tag anywhere in the private unit	TDLD2V1541RegTagTest.SingleNoTag	exe	check-for-check
+autodoc__run_v1541_REGTAG	PRIVATE a removed registration goes plainly	TDLD2V1541RegTagTest.PrivateRemovedPlainly	exe	check-for-check
+autodoc__run_v1541_REGTAG	PRIVATE ... and comes back untagged	TDLD2V1541RegTagTest.PrivateComesBackUntagged	exe	check-for-check
+autodoc__run_v1541_REGTAG	SHARED one entry, two tags	TDLD2V1541RegTagTest.SharedOneEntryTwoTags	exe	check-for-check
+autodoc__run_v1541_REGTAG	REMOVE only [CliApp] goes from TFoo	TDLD2V1541RegTagTest.RemoveOnlyCliAppGoesFoo	exe	check-for-check
+autodoc__run_v1541_REGTAG	REMOVE [CliApp] goes from TFoo.Bump too	TDLD2V1541RegTagTest.RemoveOnlyCliAppGoesBump	exe	check-for-check
+autodoc__run_v1541_REGTAG	DROPOWN the last tag takes the line away	TDLD2V1541RegTagTest.DropOwnLastTagTakesLine	exe	check-for-check
+autodoc__run_v1541_REGTAG	DROPOWN the other lines stay	TDLD2V1541RegTagTest.DropOwnOtherLinesStay	exe	check-for-check
+autodoc__run_v1541_REGTAG	MIGRATE CliApp keeps the untagged line it does not render	TDLD2V1541RegTagTest.MigrateCliKeepsUntagged	exe	check-for-check
+autodoc__run_v1541_REGTAG	MIGRATE CliApp writes its own part tagged	TDLD2V1541RegTagTest.MigrateCliWritesOwnTagged	exe	check-for-check
+autodoc__run_v1541_REGTAG	MIGRATE SrvApp adopts TBar	TDLD2V1541RegTagTest.MigrateSrvAdoptsBar	exe	check-for-check
+autodoc__run_v1541_REGTAG	MIGRATE TFoo ends with both parts, the duplicate gone	TDLD2V1541RegTagTest.MigrateFooEndsBoth	exe	check-for-check
+autodoc__run_v1541_REGTAG	MIGRATE TFoo.Bump likewise	TDLD2V1541RegTagTest.MigrateBumpEndsBoth	exe	check-for-check
+autodoc__run_v1541_REGTAG	NOTAG two --db leave the tagged line alone	TDLD2V1541RegTagTest.NoTagTwoDbLeavesLine	exe	check-for-check
+autodoc__run_v1541_REGTAG	RETIRED a tag no project here can judge is kept by both	TDLD2V1541RegTagTest.RetiredTagKeptByBoth	exe	check-for-check
+autodoc__run_v1541_REGTAG	FORGET --list-tags counts the tags of this line	TDLD2V1541RegTagTest.ForgetListTags	exe	check-for-check
+autodoc__run_v1541_REGTAG	FORGET --project removes only that tag	TDLD2V1541RegTagTest.ForgetProjectRemovesOnlyThatTag	exe	check-for-check
+autodoc__run_v1541_REGTAG	MARKED the old untagged line migrates	TDLD2V1541RegTagTest.MarkedOldLineMigrates	exe	check-for-check
+autodoc__run_v1541_REGTAG	MARKED ... once	TDLD2V1541RegTagTest.MarkedOnce	exe	check-for-check
+autodoc__run_v1541_REGTAG	FIRSTUNTAGGED the other project's tagged entry survives	TDLD2V1541RegTagTest.FirstUntaggedOtherTagSurvives	exe	check-for-check
+autodoc__run_v1541_REGTAG	FIRSTUNTAGGED the line stays tagged, own part included	TDLD2V1541RegTagTest.FirstUntaggedLineStaysTagged	exe	check-for-check
+autodoc__run_v1541_REGTAG	FIRSTUNTAGGED ... and a second run writes nothing	TDLD2V1541RegTagTest.FirstUntaggedSecondRunWritesNothing	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepDamagedMemberC1Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepDamagedMemberC2Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepDamagedMemberC3Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepDeepMemberC1Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepDeepMemberC2Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepDeepMemberC3Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepFreshMemberC1Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepFreshMemberC2Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepFreshMemberC3Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepGappedMemberC1Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepGappedMemberC2Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepGappedMemberC3Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepResidualMemberC1Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepResidualMemberC2Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepResidualMemberC3Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepTabMemberC1Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepTabMemberC2Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepTabMemberC3Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepTwoSpaceMemberC1Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepTwoSpaceMemberC2Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepTwoSpaceMemberC3Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepUnitLevelControlC1Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepUnitLevelControlC2Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : index exits 0	TDLD2P3IndentTest.SweepUnitLevelControlC3Index	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepDamagedMemberC1Document	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepDamagedMemberC2Document	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepDamagedMemberC3Document	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepDeepMemberC1Document	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepDeepMemberC2Document	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepDeepMemberC3Document	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepFreshMemberC1Document	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepFreshMemberC2Document	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepFreshMemberC3Document	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepGappedMemberC1Document	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepGappedMemberC2Document	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepGappedMemberC3Document	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepResidualMemberC1Document	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepResidualMemberC2Document	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepResidualMemberC3Document	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepTabMemberC1Document	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepTabMemberC2Document	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepTabMemberC3Document	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepTwoSpaceMemberC1Document	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepTwoSpaceMemberC2Document	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepTwoSpaceMemberC3Document	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepUnitLevelControlC1Document	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepUnitLevelControlC2Document	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle <*> : document --apply exits 0	TDLD2P3IndentTest.SweepUnitLevelControlC3Document	exe	check-for-check
+autodoc__run_doc_p3_indent	FIXTURE <*> : the declaration line is present and matched	TDLD2P3IndentTest.FixtureDeclDamagedMember	exe	check-for-check
+autodoc__run_doc_p3_indent	FIXTURE <*> : the declaration line is present and matched	TDLD2P3IndentTest.FixtureDeclDeepMember	exe	check-for-check
+autodoc__run_doc_p3_indent	FIXTURE <*> : the declaration line is present and matched	TDLD2P3IndentTest.FixtureDeclFreshMember	exe	check-for-check
+autodoc__run_doc_p3_indent	FIXTURE <*> : the declaration line is present and matched	TDLD2P3IndentTest.FixtureDeclGappedMember	exe	check-for-check
+autodoc__run_doc_p3_indent	FIXTURE <*> : the declaration line is present and matched	TDLD2P3IndentTest.FixtureDeclResidualMember	exe	check-for-check
+autodoc__run_doc_p3_indent	FIXTURE <*> : the declaration line is present and matched	TDLD2P3IndentTest.FixtureDeclTabMember	exe	check-for-check
+autodoc__run_doc_p3_indent	FIXTURE <*> : the declaration line is present and matched	TDLD2P3IndentTest.FixtureDeclTwoSpaceMember	exe	check-for-check
+autodoc__run_doc_p3_indent	FIXTURE <*> : the declaration line is present and matched	TDLD2P3IndentTest.FixtureDeclUnitLevelControl	exe	check-for-check
+autodoc__run_doc_p3_indent	FIXTURE <*> : the declaration's own indent is the one this runner asserts	TDLD2P3IndentTest.FixtureIndentDamagedMember	exe	check-for-check
+autodoc__run_doc_p3_indent	FIXTURE <*> : the declaration's own indent is the one this runner asserts	TDLD2P3IndentTest.FixtureIndentDeepMember	exe	check-for-check
+autodoc__run_doc_p3_indent	FIXTURE <*> : the declaration's own indent is the one this runner asserts	TDLD2P3IndentTest.FixtureIndentFreshMember	exe	check-for-check
+autodoc__run_doc_p3_indent	FIXTURE <*> : the declaration's own indent is the one this runner asserts	TDLD2P3IndentTest.FixtureIndentGappedMember	exe	check-for-check
+autodoc__run_doc_p3_indent	FIXTURE <*> : the declaration's own indent is the one this runner asserts	TDLD2P3IndentTest.FixtureIndentResidualMember	exe	check-for-check
+autodoc__run_doc_p3_indent	FIXTURE <*> : the declaration's own indent is the one this runner asserts	TDLD2P3IndentTest.FixtureIndentTabMember	exe	check-for-check
+autodoc__run_doc_p3_indent	FIXTURE <*> : the declaration's own indent is the one this runner asserts	TDLD2P3IndentTest.FixtureIndentTwoSpaceMember	exe	check-for-check
+autodoc__run_doc_p3_indent	FIXTURE <*> : the declaration's own indent is the one this runner asserts	TDLD2P3IndentTest.FixtureIndentUnitLevelControl	exe	check-for-check
+autodoc__run_doc_p3_indent	FIXTURE DISCRIMINATION:	TDLD2P3IndentTest.FixtureDiscGapped	exe	check-for-check
+autodoc__run_doc_p3_indent	FIXTURE DISCRIMINATION:	TDLD2P3IndentTest.FixtureDiscResidual	exe	check-for-check
+autodoc__run_doc_p3_indent	INDENT <*> : a doc block was written at all	TDLD2P3IndentTest.IndentWrittenDamagedMember	exe	check-for-check
+autodoc__run_doc_p3_indent	INDENT <*> : a doc block was written at all	TDLD2P3IndentTest.IndentWrittenDeepMember	exe	check-for-check
+autodoc__run_doc_p3_indent	INDENT <*> : a doc block was written at all	TDLD2P3IndentTest.IndentWrittenFreshMember	exe	check-for-check
+autodoc__run_doc_p3_indent	INDENT <*> : a doc block was written at all	TDLD2P3IndentTest.IndentWrittenGappedMember	exe	check-for-check
+autodoc__run_doc_p3_indent	INDENT <*> : a doc block was written at all	TDLD2P3IndentTest.IndentWrittenResidualMember	exe	check-for-check
+autodoc__run_doc_p3_indent	INDENT <*> : a doc block was written at all	TDLD2P3IndentTest.IndentWrittenTabMember	exe	check-for-check
+autodoc__run_doc_p3_indent	INDENT <*> : a doc block was written at all	TDLD2P3IndentTest.IndentWrittenTwoSpaceMember	exe	check-for-check
+autodoc__run_doc_p3_indent	INDENT <*> : a doc block was written at all	TDLD2P3IndentTest.IndentWrittenUnitLevelControl	exe	check-for-check
+autodoc__run_doc_p3_indent	INDENT <*> : every /// line's leading whitespace is EXACTLY the declaration's	TDLD2P3IndentTest.IndentExactDamagedMember	exe	check-for-check
+autodoc__run_doc_p3_indent	INDENT <*> : every /// line's leading whitespace is EXACTLY the declaration's	TDLD2P3IndentTest.IndentExactDeepMember	exe	check-for-check
+autodoc__run_doc_p3_indent	INDENT <*> : every /// line's leading whitespace is EXACTLY the declaration's	TDLD2P3IndentTest.IndentExactFreshMember	exe	check-for-check
+autodoc__run_doc_p3_indent	INDENT <*> : every /// line's leading whitespace is EXACTLY the declaration's	TDLD2P3IndentTest.IndentExactGappedMember	exe	check-for-check
+autodoc__run_doc_p3_indent	INDENT <*> : every /// line's leading whitespace is EXACTLY the declaration's	TDLD2P3IndentTest.IndentExactResidualMember	exe	check-for-check
+autodoc__run_doc_p3_indent	INDENT <*> : every /// line's leading whitespace is EXACTLY the declaration's	TDLD2P3IndentTest.IndentExactTabMember	exe	check-for-check
+autodoc__run_doc_p3_indent	INDENT <*> : every /// line's leading whitespace is EXACTLY the declaration's	TDLD2P3IndentTest.IndentExactTwoSpaceMember	exe	check-for-check
+autodoc__run_doc_p3_indent	INDENT <*> : every /// line's leading whitespace is EXACTLY the declaration's	TDLD2P3IndentTest.IndentExactUnitLevelControl	exe	check-for-check
+autodoc__run_doc_p3_indent	TAB TabMember : the indentation is a literal TAB, not spaces	TDLD2P3IndentTest.TabLiteral	exe	check-for-check
+autodoc__run_doc_p3_indent	TAB TabMember : no emitted line was tab-expanded into spaces	TDLD2P3IndentTest.TabNotExpanded	exe	check-for-check
+autodoc__run_doc_p3_indent	CONTROL UnitLevelControl : the block is still flush at column 0	TDLD2P3IndentTest.ControlColumnZero	exe	check-for-check
+autodoc__run_doc_p3_indent	CONTROL UnitLevelControl : the hand-written summary survived verbatim	TDLD2P3IndentTest.ControlSummarySurvived	exe	check-for-check
+autodoc__run_doc_p3_indent	RESIDUAL ResidualMember : the unmodeled <value> line is carried through at the member indent, verbatim	TDLD2P3IndentTest.ResidualVerbatim	exe	check-for-check
+autodoc__run_doc_p3_indent	RESIDUAL ResidualMember : it is NOT double-indented (no 8-space copy)	TDLD2P3IndentTest.ResidualNotDoubleIndented	exe	check-for-check
+autodoc__run_doc_p3_indent	RESIDUAL ResidualMember : it appears EXACTLY once	TDLD2P3IndentTest.ResidualExactlyOnce	exe	check-for-check
+autodoc__run_doc_p3_indent	RESIDUAL ResidualMember : the real <summary> is there too, at the member indent	TDLD2P3IndentTest.ResidualSummary	exe	check-for-check
+autodoc__run_doc_p3_indent	GAPPED GappedMember : re-indented to the declaration s four spaces (not left at the comment s six)	TDLD2P3IndentTest.GappedReindented	exe	check-for-check
+autodoc__run_doc_p3_indent	GAPPED GappedMember : the blank line between comment and declaration survives	TDLD2P3IndentTest.GappedBlankSurvives	exe	check-for-check
+autodoc__run_doc_p3_indent	FRESH FreshMember : a facts block was genuinely written	TDLD2P3IndentTest.FreshBlockWritten	exe	check-for-check
+autodoc__run_doc_p3_indent	FRESH FreshMember : every line of the NEW block sits at the member s four spaces	TDLD2P3IndentTest.FreshIndented	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-1 action is pinned (<*>)	TDLD2P3IndentTest.PinActionDamagedMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-1 action is pinned (<*>)	TDLD2P3IndentTest.PinActionDeepMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-1 action is pinned (<*>)	TDLD2P3IndentTest.PinActionFreshMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-1 action is pinned (<*>)	TDLD2P3IndentTest.PinActionGappedMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-1 action is pinned (<*>)	TDLD2P3IndentTest.PinActionResidualMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-1 action is pinned (<*>)	TDLD2P3IndentTest.PinActionTabMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-1 action is pinned (<*>)	TDLD2P3IndentTest.PinActionTwoSpaceMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-1 action is pinned (<*>)	TDLD2P3IndentTest.PinActionUnitLevelControl	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> reaches a FIXED POINT from cycle 1 (c1 == c2 == c3)	TDLD2P3IndentTest.FixedPointDamagedMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> reaches a FIXED POINT from cycle 1 (c1 == c2 == c3)	TDLD2P3IndentTest.FixedPointDeepMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> reaches a FIXED POINT from cycle 1 (c1 == c2 == c3)	TDLD2P3IndentTest.FixedPointFreshMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> reaches a FIXED POINT from cycle 1 (c1 == c2 == c3)	TDLD2P3IndentTest.FixedPointGappedMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> reaches a FIXED POINT from cycle 1 (c1 == c2 == c3)	TDLD2P3IndentTest.FixedPointResidualMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> reaches a FIXED POINT from cycle 1 (c1 == c2 == c3)	TDLD2P3IndentTest.FixedPointTabMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> reaches a FIXED POINT from cycle 1 (c1 == c2 == c3)	TDLD2P3IndentTest.FixedPointTwoSpaceMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> reaches a FIXED POINT from cycle 1 (c1 == c2 == c3)	TDLD2P3IndentTest.FixedPointUnitLevelControl	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-2 apply makes NO edit (the binding criterion: a 2nd apply is a zero-byte diff)	TDLD2P3IndentTest.Cycle2NoEditDamagedMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-2 apply makes NO edit (the binding criterion: a 2nd apply is a zero-byte diff)	TDLD2P3IndentTest.Cycle2NoEditDeepMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-2 apply makes NO edit (the binding criterion: a 2nd apply is a zero-byte diff)	TDLD2P3IndentTest.Cycle2NoEditFreshMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-2 apply makes NO edit (the binding criterion: a 2nd apply is a zero-byte diff)	TDLD2P3IndentTest.Cycle2NoEditGappedMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-2 apply makes NO edit (the binding criterion: a 2nd apply is a zero-byte diff)	TDLD2P3IndentTest.Cycle2NoEditResidualMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-2 apply makes NO edit (the binding criterion: a 2nd apply is a zero-byte diff)	TDLD2P3IndentTest.Cycle2NoEditTabMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-2 apply makes NO edit (the binding criterion: a 2nd apply is a zero-byte diff)	TDLD2P3IndentTest.Cycle2NoEditTwoSpaceMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-2 apply makes NO edit (the binding criterion: a 2nd apply is a zero-byte diff)	TDLD2P3IndentTest.Cycle2NoEditUnitLevelControl	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-3 apply makes NO edit	TDLD2P3IndentTest.Cycle3NoEditDamagedMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-3 apply makes NO edit	TDLD2P3IndentTest.Cycle3NoEditDeepMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-3 apply makes NO edit	TDLD2P3IndentTest.Cycle3NoEditFreshMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-3 apply makes NO edit	TDLD2P3IndentTest.Cycle3NoEditGappedMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-3 apply makes NO edit	TDLD2P3IndentTest.Cycle3NoEditResidualMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-3 apply makes NO edit	TDLD2P3IndentTest.Cycle3NoEditTabMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-3 apply makes NO edit	TDLD2P3IndentTest.Cycle3NoEditTwoSpaceMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> cycle-3 apply makes NO edit	TDLD2P3IndentTest.Cycle3NoEditUnitLevelControl	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> a real facts block with Called from: was written	TDLD2P3IndentTest.CalledFromWrittenDamagedMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> a real facts block with Called from: was written	TDLD2P3IndentTest.CalledFromWrittenDeepMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> a real facts block with Called from: was written	TDLD2P3IndentTest.CalledFromWrittenFreshMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> a real facts block with Called from: was written	TDLD2P3IndentTest.CalledFromWrittenGappedMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> a real facts block with Called from: was written	TDLD2P3IndentTest.CalledFromWrittenResidualMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> a real facts block with Called from: was written	TDLD2P3IndentTest.CalledFromWrittenTabMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> a real facts block with Called from: was written	TDLD2P3IndentTest.CalledFromWrittenTwoSpaceMember	exe	check-for-check
+autodoc__run_doc_p3_indent	<*> a real facts block with Called from: was written	TDLD2P3IndentTest.CalledFromWrittenUnitLevelControl	exe	check-for-check
+autodoc__run_doc_p3_indent	DAMAGE SETUP: the DamagedMember declaration was located for the de-indent	TDLD2P3IndentTest.DamageSetupLocated	exe	check-for-check
+autodoc__run_doc_p3_indent	DAMAGE SETUP: the block was flattened to column 0 (simulating a pre-fix build)	TDLD2P3IndentTest.DamageSetupFlattened	exe	check-for-check
+autodoc__run_doc_p3_indent	DAMAGE REPAIR SETUP: index exits 0	TDLD2P3IndentTest.DamageRepairIndex	exe	check-for-check
+autodoc__run_doc_p3_indent	DAMAGE REPAIR: document --apply exits 0	TDLD2P3IndentTest.DamageRepairExit	exe	check-for-check
+autodoc__run_doc_p3_indent	DAMAGE REPAIR: the engine EMITS an edit for a body-identical but de-indented block	TDLD2P3IndentTest.DamageRepairEmitsEdit	exe	check-for-check
+autodoc__run_doc_p3_indent	DAMAGE REPAIR: the restored block is BYTE-IDENTICAL to the correctly-indented one	TDLD2P3IndentTest.DamageRepairIdentical	exe	check-for-check
+autodoc__run_doc_p3_indent	DAMAGE CONVERGES SETUP: index exits 0	TDLD2P3IndentTest.DamageConvergesIndex	exe	check-for-check
+autodoc__run_doc_p3_indent	DAMAGE CONVERGES: document --apply exits 0	TDLD2P3IndentTest.DamageConvergesExit	exe	check-for-check
+autodoc__run_doc_p3_indent	DAMAGE CONVERGES: the very next apply makes NO edit	TDLD2P3IndentTest.DamageConvergesNoEdit	exe	check-for-check
+autodoc__run_doc_p3_indent	DAMAGE CONVERGES: ...and the file is byte-unchanged by it	TDLD2P3IndentTest.DamageConvergesUnchanged	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : index exits 0	TDLD2P3IndentTest.StripDeepMemberIndex	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : index exits 0	TDLD2P3IndentTest.StripFreshMemberIndex	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : index exits 0	TDLD2P3IndentTest.StripGappedMemberIndex	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : index exits 0	TDLD2P3IndentTest.StripResidualMemberIndex	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : index exits 0	TDLD2P3IndentTest.StripTabMemberIndex	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : index exits 0	TDLD2P3IndentTest.StripTwoSpaceMemberIndex	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : index exits 0	TDLD2P3IndentTest.StripUnitLevelControlIndex	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : document --strip --apply exits 0	TDLD2P3IndentTest.StripDeepMemberExit	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : document --strip --apply exits 0	TDLD2P3IndentTest.StripFreshMemberExit	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : document --strip --apply exits 0	TDLD2P3IndentTest.StripGappedMemberExit	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : document --strip --apply exits 0	TDLD2P3IndentTest.StripResidualMemberExit	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : document --strip --apply exits 0	TDLD2P3IndentTest.StripTabMemberExit	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : document --strip --apply exits 0	TDLD2P3IndentTest.StripTwoSpaceMemberExit	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : document --strip --apply exits 0	TDLD2P3IndentTest.StripUnitLevelControlExit	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : no engine residue survives the strip (an indented block is still fully strippable)	TDLD2P3IndentTest.StripDeepMemberNoResidue	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : no engine residue survives the strip (an indented block is still fully strippable)	TDLD2P3IndentTest.StripFreshMemberNoResidue	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : no engine residue survives the strip (an indented block is still fully strippable)	TDLD2P3IndentTest.StripGappedMemberNoResidue	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : no engine residue survives the strip (an indented block is still fully strippable)	TDLD2P3IndentTest.StripResidualMemberNoResidue	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : no engine residue survives the strip (an indented block is still fully strippable)	TDLD2P3IndentTest.StripTabMemberNoResidue	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : no engine residue survives the strip (an indented block is still fully strippable)	TDLD2P3IndentTest.StripTwoSpaceMemberNoResidue	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : no engine residue survives the strip (an indented block is still fully strippable)	TDLD2P3IndentTest.StripUnitLevelControlNoResidue	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : no leftover <remarks> wrapper	TDLD2P3IndentTest.StripDeepMemberNoRemarks	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : no leftover <remarks> wrapper	TDLD2P3IndentTest.StripFreshMemberNoRemarks	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : no leftover <remarks> wrapper	TDLD2P3IndentTest.StripGappedMemberNoRemarks	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : no leftover <remarks> wrapper	TDLD2P3IndentTest.StripResidualMemberNoRemarks	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : no leftover <remarks> wrapper	TDLD2P3IndentTest.StripTabMemberNoRemarks	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : no leftover <remarks> wrapper	TDLD2P3IndentTest.StripTwoSpaceMemberNoRemarks	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : no leftover <remarks> wrapper	TDLD2P3IndentTest.StripUnitLevelControlNoRemarks	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP FreshMember : the entire engine-written block is gone (nothing was left behind)	TDLD2P3IndentTest.StripFreshGone	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : the stripped block is BYTE-IDENTICAL to pristine (indentation included)	TDLD2P3IndentTest.StripPristineDeepMember	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : the stripped block is BYTE-IDENTICAL to pristine (indentation included)	TDLD2P3IndentTest.StripPristineTabMember	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : the stripped block is BYTE-IDENTICAL to pristine (indentation included)	TDLD2P3IndentTest.StripPristineTwoSpaceMember	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP <*> : the stripped block is BYTE-IDENTICAL to pristine (indentation included)	TDLD2P3IndentTest.StripPristineUnitLevelControl	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP ResidualMember : the author s unmodeled <value> line comes back, at the member indent	TDLD2P3IndentTest.StripResidualBack	exe	check-for-check
+autodoc__run_doc_p3_indent	STRIP GappedMember : PINNED -- strip does NOT restore the pristine six-space indent (marker-keyed strip cannot undo a re-indent)	TDLD2P3IndentTest.StripGappedPinned	exe	check-for-check
+autodoc__run_doc_p3_indent	ASCII <*> : every emitted /// line is 7-bit ASCII	TDLD2P3IndentTest.AsciiDamagedMember	exe	check-for-check
+autodoc__run_doc_p3_indent	ASCII <*> : every emitted /// line is 7-bit ASCII	TDLD2P3IndentTest.AsciiDeepMember	exe	check-for-check
+autodoc__run_doc_p3_indent	ASCII <*> : every emitted /// line is 7-bit ASCII	TDLD2P3IndentTest.AsciiFreshMember	exe	check-for-check
+autodoc__run_doc_p3_indent	ASCII <*> : every emitted /// line is 7-bit ASCII	TDLD2P3IndentTest.AsciiGappedMember	exe	check-for-check
+autodoc__run_doc_p3_indent	ASCII <*> : every emitted /// line is 7-bit ASCII	TDLD2P3IndentTest.AsciiResidualMember	exe	check-for-check
+autodoc__run_doc_p3_indent	ASCII <*> : every emitted /// line is 7-bit ASCII	TDLD2P3IndentTest.AsciiTabMember	exe	check-for-check
+autodoc__run_doc_p3_indent	ASCII <*> : every emitted /// line is 7-bit ASCII	TDLD2P3IndentTest.AsciiTwoSpaceMember	exe	check-for-check
+autodoc__run_doc_p3_indent	ASCII <*> : every emitted /// line is 7-bit ASCII	TDLD2P3IndentTest.AsciiUnitLevelControl	exe	check-for-check
