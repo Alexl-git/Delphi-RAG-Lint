@@ -1252,8 +1252,7 @@ warning and hint counts of both builds, every error line, and the warnings / hin
 
 | Command | What it does | Notable flags |
 |---|---|---|
-| `document --qname <q>` | Generate/repair a managed DocInsight comment for one symbol (every overload of the name) +
-
+| `document --qname <q>` | Generate/repair a managed DocInsight comment for one symbol (every overload of the name) | `--apply`, `--json` |
 | `document --unit <f.pas>` | Document every public decl in a unit (facts-only by default; trivial accessors skipped) | `--apply`, `--stubs`, `--include-accessors` |
 | `document --project <p>` | Document every public decl the project owns (vendored roots skipped unless told otherwise); `--apply` refuses (exit 1) an unfinished index and a file whose rescan failed | `--stubs`, `--apply`, `--reindex`, `--document-third-party` |
 | [`document-all`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/document-all) | Document every public decl in every indexed unit (no project scope) | `--stubs`, `--apply` |
