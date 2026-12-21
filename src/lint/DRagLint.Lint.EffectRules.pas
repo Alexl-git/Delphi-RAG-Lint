@@ -704,6 +704,22 @@ begin
   Result:= ContainsStr(S, '{$B+') or ContainsStr(S, '{$BOOLEVAL ON');
 end;
 
+/// <summary>True when an effect witness names a GAP in the proof, not an effect: an unbound callee, a callee with no
+/// facts (a C import), or an unbound member.</summary>
+/// <param name="AWitness">The stored effect_witness text of a routine.</param>
+/// <returns>True for a gap witness. False for a proven effect (a field / global / parameter write, file system,
+/// SQL) and for an empty witness.</returns>
+/// <remarks>2.3 FPFIX23B: the summary keeps ONE witness. When it is a gap, a `g` / `s` flag beside the `?` has no
+/// shown evidence, and the finding would read `has an effect (calls LowerCase (unbound))` -- pure RTL names such
+/// as LowerCase, SameText, MatchStr and the ts_node_* getters were 1,153 of 2,028 findings on the 2.2 self-run.
+/// A finding must show a proven effect (the REVFIX-162A S6 principle: a summary with `?` proves nothing). Cost: a
+/// routine that really writes a global AND whose first recorded witness is a gap is no longer reported; keeping
+/// one witness per flag is a purity-stage change (not made here).</remarks>
+function IsGapWitness(const AWitness: string): Boolean;
+begin
+  Result:= ContainsStr(AWitness, '(unbound') or ContainsStr(AWitness, '(no facts for callee)') or
+    ContainsStr(AWitness, '(unbound member)');
+end;
 function CollectSideEffectInShortCircuit(const AStore: ISymbolStore;
   AOnlyFileId: Int64): TArray<TLintFinding>;
 var
@@ -738,6 +754,8 @@ begin
         if not IsByValueScalarParam(Sym.Signature, PIdx) then Written:= Written + [PIdx];
       if (Sum.Flags * [efGlobal, efSelfFields] = []) and (Length(Written) = 0)
         and ((efHeap not in Sum.Flags) or (efUnknown in Sum.Flags)) then Continue;
+      { 2.3 FPFIX23B: the only recorded witness is a gap in the proof, not an effect (see IsGapWitness). }
+      if (efUnknown in Sum.Flags) and IsGapWitness(SF.EffectWitness) then Continue;
       var BoolRet: Boolean:= IsBooleanReturn(Sym.Signature);
       var Deliberate: Boolean:= CalleeIsDeliberate(AStore, Sym, Sum, SF.EffectWitness, BoolRet);
       var Fetch: Boolean:= CalleeIsAccumulatorFetch(Sym, Sum, BoolRet);
