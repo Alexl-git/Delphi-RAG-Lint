@@ -149,7 +149,7 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**724 rules. 166 have an auto-fix. 543 are on by default.** 569 are built-in checks; 155 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**726 rules. 166 have an auto-fix. 543 are on by default.** 571 are built-in checks; 155 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
@@ -172,10 +172,10 @@ Rules, autofix, suppression markers and project-wide checks.
 | refactoring | 42 | 19 |
 | resource-lifetime | 29 | 9 |
 | review-markers | 6 | 2 |
-| security | 72 | 2 |
+| security | 74 | 2 |
 | structure | 37 | 17 |
 | ui | 1 | 1 |
-| **Total** | **724** | **166** |
+| **Total** | **726** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -261,7 +261,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 724 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 726 rules, 166 fixable; `rules` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock misuse rules](lock-misuse-rules) | `lint`; `lint-all` |  |
@@ -278,6 +278,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Parameter type too wide (lint rule)](parameter-type-too-wide) | `lint-all` |  |
 | [parameter-type-too-wide ON by default, with an autofix](v152-ptw) | `lint-all`; `lint` |  |
 | [Per-rule time budget in the rule frame (rule-skipped-budget)](rule-time-budget) | `lint`; `lint-all`; `index` |  |
+| [Plain-text secrets by key name in config files and source reads](v210-secret-files) | `lint`; `lint-all` |  |
 | [Portable finding fingerprints](finding-fingerprints) | `lint-all` |  |
 | [Read but never assigned (lint rule)](read-never-assigned) | `lint-all` |  |
 | [Rename across every project that compiles a shared unit](Multi-Project-Rename) | `lint`; Structure form: Fix it; Structure form: Fix all in unit |  |
@@ -360,7 +361,7 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | [extract-method](extract-method) | `extract-method`; drag-lint > Refactor > Extract Method (selection)... (Ctrl+Alt+M) |  |
 | [Fix with drag-lint (VS Code and RAD Studio)](v152-vsfix) | `lsp textDocument/codeAction`; drag-lint > Code Quality > Fix with drag-lint (finding at cursor); Editor: drag-lint > Fix with drag-lint (finding at cursor) |  |
 | [Lint --fix through the compile gate](lint-fix-compile-gate) | `lint` |  |
-| [Narrow parameter types (compile-gated)](narrow-param) | `narrow-param` |  |
+| [Narrow parameter types (compile-gated)](narrow-param) | drag-lint > Refactor > Narrow Parameter Type...; Code editor: drag-lint > Refactor > Narrow Parameter Type...; `narrow-param` |  |
 | [Prepare heavy initialization for lazy loading (first phase)](lazy-init) | `lazy-init` |  |
 | [Quick-Fix: Add Unit for Inline Hint (H2443) at Cursor](Quick-Fix-Add-Unit-for-Inline-Hint-H2443-at-Cursor) | drag-lint > Uses & Dependencies > Quick-Fix: Add Unit for Inline Hint (H2443) at Cursor |  |
 | [Quick-Fix: Add Unit for Undeclared at Cursor (Ctrl+Alt+U)](Quick-Fix-Add-Unit-for-Undeclared-at-Cursor-Ctrl-Alt-U) | drag-lint > Uses & Dependencies > Quick-Fix: Add Unit for Undeclared at Cursor (Ctrl+Alt+U) |  |
@@ -370,7 +371,7 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | [Rename Symbol](Rename-Symbol) | drag-lint > Refactor > Rename Symbol...; `rename` |  |
 | [safe-delete](safe-delete) | `safe-delete`; drag-lint > Refactor > Safe Delete Symbol... |  |
 | [Unit Test Stub (symbol)](Unit-Test-Stub-symbol) | drag-lint > Generate & Export > Unit Test Stub (symbol)...; `generate-test` |  |
-| [unwith](unwith) | `unwith`; `lint` |  |
+| [unwith](unwith) | `unwith`; `lint`; drag-lint > Refactor > Remove with Statement...; Editor: drag-lint > Refactor > Remove with Statement... |  |
 | [Uses & Deps Tab](Features) | drag-lint > Uses & Dependencies > Uses & Deps Tab -- review & apply fixes... |  |
 | [Uses Audit -- interface->impl moves + unused (this unit)](Uses-Audit-interface-impl-moves-unused-this-unit) | drag-lint > Uses & Dependencies > Uses Audit -- interface->impl moves + unused...; `uses-audit` |  |
 | [Uses Cleanup Preview (compiler-verified, this unit)](Uses-Cleanup-Preview-compiler-verified-this-unit) | drag-lint > Uses & Dependencies > Uses Cleanup Preview (compiler-verified)...; `uses-fix` |  |
@@ -616,6 +617,14 @@ Which units a unit needs, where they go in uses, and the cycles they make
 |---|---|---|
 | [Auto uses on save (VS Code)](vscode-extension) | `lsp textDocument/codeAction` |  |
 | [Missing unit in uses (unit-missing-from-uses)](unit-missing-from-uses) | `lint`; `lsp textDocument/codeAction` |  |
+
+## Documentation and guides
+
+Short guides that take a new user from download to first results.
+
+| Feature | Surfaces | Status |
+|---|---|---|
+| [Quick Start (10 minutes)](Quick-Start) | procedure: `docs/wiki/Quick-Start.md` |  |
 
 ---
 

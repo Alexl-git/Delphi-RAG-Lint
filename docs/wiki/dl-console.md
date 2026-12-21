@@ -22,6 +22,8 @@ src\tools\dl-console\Win64\Debug\dl-console.exe --engine <folder>\drag-lint.exe 
 | `--project <file>` | open this `.dproj`, `.dpr` or `.dpk` at once |
 | `--engine <drag-lint.exe>` | use this engine; a path that does not exist is an error, never replaced by another engine |
 | `--test-names` | mark every control with a window property for GUI tests |
+| `--open-with "<command>"` | the editor a double-clicked result row opens, with `{file}` and `{line}`, e.g. `--open-with "code -g {file}:{line}"`; without it the file opens with its Windows program (no line) |
+| `--open-log <file>` | for GUI tests: a double-clicked row appends `file:line` to this file and starts nothing |
 
 Without `--engine` the console looks for `drag-lint.exe` in its own folder, then in the sibling
 folder `dll-win64`. It never searches `PATH`: an old engine found there would answer, and wrongly.

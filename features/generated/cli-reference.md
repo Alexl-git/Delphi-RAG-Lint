@@ -1543,6 +1543,7 @@ Described in:
 * [Lost object and local time rules](../../docs/wiki/v200-lost-object-and-local-time-rules.md)
 * [Connection and input security rules](../../docs/wiki/v210-connection-and-input-security.md)
 * [Overflow tests, floating-point counters, NaN and random ranges](../../docs/wiki/v210-number-rules.md)
+* [Plain-text secrets by key name in config files and source reads](../../docs/wiki/v210-secret-files.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
@@ -1658,6 +1659,7 @@ Described in:
 * [Credentials in URLs, logs and errors; SQL macro text](../../docs/wiki/v200-credential-rules.md)
 * [Connection and input security rules](../../docs/wiki/v210-connection-and-input-security.md)
 * [unused-parameter on stubs, duplicate-global-decl wording](../../docs/wiki/unused-parameter-stub-210.md)
+* [Plain-text secrets by key name in config files and source reads](../../docs/wiki/v210-secret-files.md)
 
 ### lint-project
 

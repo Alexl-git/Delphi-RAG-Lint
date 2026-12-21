@@ -66,6 +66,11 @@
       "id": "uses-dependencies",
       "title": "Uses and Dependencies",
       "order": 130
+    },
+    {
+      "id": "docs",
+      "title": "Documentation and guides",
+      "order": 140
     }
   ],
   "verbs": [
@@ -14736,6 +14741,14 @@
       "about": "Moves project index databases into each project's own D-RAG folder, matching the current index layout"
     },
     {
+      "path": "drag-lint > Refactor > Narrow Parameter Type...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "narrow-param",
+      "title": "Narrow parameter types (compile-gated)",
+      "about": "Retypes a class-typed parameter to the deepest ancestor that declares every member the routine uses, when a static proof holds, through the compile gate"
+    },
+    {
       "path": "drag-lint > Show Structure",
       "group": "Search and navigation",
       "groupId": "search-navigation",
@@ -15006,6 +15019,14 @@
       "entry": "unit-test-stub-symbol",
       "title": "Unit Test Stub (symbol)",
       "about": "Uses generate-test to produce a unit-test skeleton for one qualified symbol"
+    },
+    {
+      "path": "drag-lint > Refactor > Remove with Statement...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "unwith",
+      "title": "unwith",
+      "about": "Removes with blocks, proving every name binds to what it bound before"
     },
     {
       "path": "drag-lint > Find Usages...",
