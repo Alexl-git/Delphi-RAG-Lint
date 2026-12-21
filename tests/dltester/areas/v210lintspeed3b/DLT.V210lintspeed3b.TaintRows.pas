@@ -21,6 +21,7 @@ type
   strict private
     FDir: string;
     FDb : string;
+    FExcDb: string;
   public
     /// <summary>Indexes the fixture once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -29,6 +30,10 @@ type
     /// <summary>lint-all under DRAGLINT_PROFILE: data_flows queries at least one per file and fewer than
     /// the routines with rows; rows read and every taint finding equal the pre-N26 answer.</summary>
     [Test] procedure RowQueriesPerFile;
+    /// <summary>2.1 lane N26B: the exception-taint check's inner walk reads through the outer walk's store caches:
+    /// on tests\lint-project\taintexc (5 handler findings joined to raises, 1 direct) the stats line reports 0
+    /// data_flows queries for the inner walk and the findings are the pre-N26B engine's.</summary>
+    [Test] procedure ExceptionWalkReusesCache;
     /// <summary>Inside a scope PurityAllFacts answers from its snapshot (a row deleted meanwhile is still
     /// there); after EndPurityFactsScope it reads the store again.</summary>
     [Test] procedure PurityFactsSnapshot;
@@ -54,10 +59,19 @@ uses
 
 const
   FIXTURE = 'tests\lint-project\taint';
+  EXC_FIXTURE = 'tests\lint-project\taintexc';
   FILES_SQL = 'SELECT COUNT(*) FROM files';
   ROUTINES_SQL = 'SELECT COUNT(DISTINCT symbol_id) FROM data_flows';
   { the pre-N26 engine on this fixture }
   BASE_ROWS_READ = 93;
+  { the pre-N26B engine on tests\lint-project\taintexc: 'rule|file|line|col' }
+  BASE_EXC: array[0..5] of string = (
+    'taint-sql-injection|uTaintExc.pas|185|9',
+    'taint-sql-injection|uTaintExc.pas|82|13',
+    'taint-sql-injection|uTaintExc.pas|92|13',
+    'taint-sql-injection|uTaintExc.pas|102|13',
+    'taint-sql-injection|uTaintExc.pas|112|13',
+    'taint-sql-injection|uTaintExc.pas|126|13');
   { how much of a non-JSON stdout a failure message shows }
   SHOWN_CHARS = 300;
   BASE_TAINT: array[0..16] of string = (
@@ -118,6 +132,10 @@ begin
   FDb:= TPath.Combine(FDir, 'fx.sqlite');
   var LRun: TDLRunResult:= TDLEngine.Run(['index', TPath.Combine(FDir, 'fx'), '--db', FDb, '--library-db', 'none'], FDir);
   Assert.IsTrue(TFile.Exists(FDb), 'index built no DB: ' + LRun.StdOut + LRun.StdErr);
+  TDirectory.Copy(TDLPaths.Repo(EXC_FIXTURE), TPath.Combine(FDir, 'fxe'));
+  FExcDb:= TPath.Combine(FDir, 'fxe.sqlite');
+  LRun:= TDLEngine.Run(['index', TPath.Combine(FDir, 'fxe'), '--db', FExcDb, '--library-db', 'none'], FDir);
+  Assert.IsTrue(TFile.Exists(FExcDb), 'index built no DB: ' + LRun.StdOut + LRun.StdErr);
 end;
 
 procedure TDLV210Lintspeed3bTaintRowsTest.TearDownFixture;
@@ -150,6 +168,28 @@ begin
   for var LLine: string in BASE_TAINT do LWant:= LWant + [LLine];
   TArray.Sort<string>(LWant);
   Assert.AreEqual(string.Join(#10, LWant), string.Join(#10, TaintLines(LRun.StdOut)), 'taint findings differ from the pre-N26 engine');
+end;
+
+procedure TDLV210Lintspeed3bTaintRowsTest.ExceptionWalkReusesCache;
+begin
+  SetEnvironmentVariable('DRAGLINT_PROFILE', '1');
+  var LRun: TDLRunResult;
+  try
+    LRun:= TDLEngine.Run(['lint-all', '--db', FExcDb, '--library-db', 'none', '--json', '--no-budget', '--no-stand-down',
+      '--rule', 'taint-sql-injection'], FDir);
+  finally
+    SetEnvironmentVariable('DRAGLINT_PROFILE', nil);
+  end;
+  var LStats: TMatch:= TRegEx.Match(LRun.StdErr, 'row queries (\d+), exc queries (\d+), exc (\d+) ms');
+  Assert.IsTrue(LStats.Success, 'the taint stats line has no "exc queries" field: ' + LRun.StdErr);
+  { positive control: the handler findings exist, so the inner walk ran }
+  var LGot: TArray<string>:= TaintLines(LRun.StdOut);
+  var LWant: TArray<string>:= nil;
+  for var LLine: string in BASE_EXC do LWant:= LWant + [LLine];
+  TArray.Sort<string>(LWant);
+  Assert.AreEqual(string.Join(#10, LWant), string.Join(#10, LGot), 'taint findings differ from the pre-N26B engine');
+  Assert.IsTrue(StrToInt(LStats.Groups[1].Value) > 0, 'positive control: the outer walk read no rows');
+  Assert.AreEqual<Integer>(0, StrToInt(LStats.Groups[2].Value), 'the inner walk queried data_flows again');
 end;
 
 procedure TDLV210Lintspeed3bTaintRowsTest.PurityFactsSnapshot;
