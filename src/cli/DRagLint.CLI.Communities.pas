@@ -45,7 +45,7 @@ implementation
 
 uses
   System.SysUtils, System.IOUtils, DRagLint.CLI.HelpText, DRagLint.CLI.Common, DRagLint.Report.CyclePlan,
-  System.Generics.Collections, DRagLint.Explorer.Types, DRagLint.Explorer.Store;  // dl:ok uses-global-census@cddb -- REVIEWED 2026-12-21 G01: EXPLORER_NONE, the no-position value the explorer model owns
+  DRagLint.Explorer.Types, DRagLint.Explorer.Store;  // dl:ok uses-global-census@cddb -- REVIEWED 2026-12-21 G01: EXPLORER_NONE, the no-position value the explorer model owns
 
 const
   CVerb = 'communities';
