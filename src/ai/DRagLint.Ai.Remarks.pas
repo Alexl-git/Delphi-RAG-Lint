@@ -223,18 +223,18 @@ begin
     pError:= Format('%s:%d is past the end of the file: reindex', [pFilePath, pDeclLine]);
     Exit(False);
   end;
-  var Hi:= Decl - 1;
-  while (Hi >= 0) and TrimLeft(Lines[Hi]).StartsWith('[') do
-    Dec(Hi);
-  var Lo:= Hi;
-  while (Lo >= 0) and TrimLeft(Lines[Lo]).StartsWith(DOC_PREFIX) do
-    Dec(Lo);
-  Inc(Lo);
+  var DocHi:= Decl - 1;
+  while (DocHi >= 0) and TrimLeft(Lines[DocHi]).StartsWith('[') do
+    Dec(DocHi);
+  var DocLo:= DocHi;
+  while (DocLo >= 0) and TrimLeft(Lines[DocLo]).StartsWith(DOC_PREFIX) do
+    Dec(DocLo);
+  Inc(DocLo);
   var OpenIx:= -1;
   var CloseIx:= -1;
   var Tagged:= False;
   var RemarksIx:= -1;
-  for var I:= Lo to Hi do
+  for var I:= DocLo to DocHi do
   begin
     var Body:= DocBody(Lines[I]);
     if (OpenIx < 0) and (Body = AI_DESC_OPEN) then
@@ -261,22 +261,22 @@ begin
       [pFilePath, pDeclLine]);
     Exit(False);
   end;
-  var Prefix:= Copy(Lines[Lo], 1, Length(Lines[Lo]) - Length(TrimLeft(Lines[Lo]))) + DOC_PREFIX + ' ';
+  var Prefix:= Copy(Lines[DocLo], 1, Length(Lines[DocLo]) - Length(TrimLeft(Lines[DocLo]))) + DOC_PREFIX + ' ';
   var Block:= AiRemarksLines(pDesc, Prefix);
   var Region: TArray<string>:= nil;
-  var CutFrom:= if OpenIx >= 0 then OpenIx else if RemarksIx >= 0 then RemarksIx else Hi + 1;
+  var CutFrom:= if OpenIx >= 0 then OpenIx else if RemarksIx >= 0 then RemarksIx else DocHi + 1;
   var CutTo:= if OpenIx >= 0 then CloseIx else CutFrom - 1;
-  for var I:= Lo to CutFrom - 1 do
+  for var I:= DocLo to CutFrom - 1 do
     Region:= Region + [Lines[I]];
   Region:= Region + Block;
-  for var I:= CutTo + 1 to Hi do
+  for var I:= CutTo + 1 to DocHi do
     Region:= Region + [Lines[I]];
   pEdit.FilePath:= pFilePath;
   pEdit.Kind:= tekReplaceLines;
-  pEdit.Line:= Lo + 1;
-  pEdit.EndLine:= Hi + 1;
+  pEdit.Line:= DocLo + 1;
+  pEdit.EndLine:= DocHi + 1;
   pEdit.Text:= string.Join(#13#10, Region);
-  pEdit.ExpectText:= Lines[Lo];
+  pEdit.ExpectText:= Lines[DocLo];
   pEdit.Owner:= AI_REMARKS_FLAG;
   Result:= True;
 end;
