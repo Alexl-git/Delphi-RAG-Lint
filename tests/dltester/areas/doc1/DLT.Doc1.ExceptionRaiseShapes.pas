@@ -1,6 +1,6 @@
 unit DLT.Doc1.ExceptionRaiseShapes;
 
-/// <summary>document derives exception crefs from raise shapes -- Self/field/factory raises emit nothing, casts and `on E:` keep the type (run_doc_exception_raise_shapes.ps1 twin).</summary>
+/// <summary>document derives exception crefs from raise shapes -- Self/field raises emit nothing, a factory raise emits the factory's declared result class, casts and `on E:` keep the type (run_doc_exception_raise_shapes.ps1 twin).</summary>
 /// <remarks>Twin of tests\autodoc\run_doc_exception_raise_shapes.ps1 (15 tests, same expectations). Category doc1.</remarks>
 
 interface
@@ -9,7 +9,7 @@ uses
   DUnitX.TestFramework;
 
 type
-  /// <summary>document derives exception crefs from raise shapes -- Self/field/factory raises emit nothing, casts and `on E:` keep the type (run_doc_exception_raise_shapes.ps1 twin).</summary>
+  /// <summary>document derives exception crefs from raise shapes -- Self/field raises emit nothing, a factory raise emits the factory's declared result class, casts and `on E:` keep the type (run_doc_exception_raise_shapes.ps1 twin).</summary>
   [TestFixture]
   [Category('doc1')]
   TDLDoc1ExceptionRaiseShapesTest = class
@@ -38,8 +38,9 @@ type
     [Test] procedure BoomSelfNoException;
     /// <summary>3. BoomField: `raise GHolder.FErr` emits NO exception tag (not cref="GHolder").</summary>
     [Test] procedure BoomFieldNoException;
-    /// <summary>4. BoomFactory: `raise MakeError(42)` emits NO exception tag (not cref="MakeError").</summary>
-    [Test] procedure BoomFactoryNoException;
+    /// <summary>4. BoomFactory: `raise MakeError(42)` emits cref="Exception", the declared result of MakeError (2.1 TAILS21A;
+    /// it emitted no tag before), never cref="MakeError".</summary>
+    [Test] procedure BoomFactoryResultClass;
     /// <summary>...and cref="MakeError" appears nowhere in the file.</summary>
     [Test] procedure NoCrefMakeErrorAnywhere;
     /// <summary>5. CONTROL: `raise Exception(AcquireExceptionObject)` (name unknown to this index) KEEPS cref="Exception".</summary>
@@ -180,9 +181,10 @@ begin
   Assert.IsFalse(TD1.M(TD1.DocBlock(FText, 'BoomField'), '<exception'), TD1.DocBlock(FText, 'BoomField'));
 end;
 
-procedure TDLDoc1ExceptionRaiseShapesTest.BoomFactoryNoException;
+procedure TDLDoc1ExceptionRaiseShapesTest.BoomFactoryResultClass;
 begin
-  Assert.IsFalse(TD1.M(TD1.DocBlock(FText, 'BoomFactory'), '<exception'), TD1.DocBlock(FText, 'BoomFactory'));
+  Assert.IsTrue(TD1.M(TD1.DocBlock(FText, 'BoomFactory'), '<exception cref="Exception">'), TD1.DocBlock(FText, 'BoomFactory'));
+  Assert.IsFalse(TD1.M(TD1.DocBlock(FText, 'BoomFactory'), 'cref="MakeError"'), TD1.DocBlock(FText, 'BoomFactory'));
 end;
 
 procedure TDLDoc1ExceptionRaiseShapesTest.NoCrefMakeErrorAnywhere;
