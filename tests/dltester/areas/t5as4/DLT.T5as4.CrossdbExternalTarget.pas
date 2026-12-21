@@ -23,6 +23,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('library index built', 'c1')]
     [TestCase('app index built (control run)', 'c2')]
     [TestCase('CONTROL: without --library-db, external_target is EMPTY', 'c3')]

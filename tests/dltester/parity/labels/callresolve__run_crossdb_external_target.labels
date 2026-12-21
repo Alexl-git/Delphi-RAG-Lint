@@ -1,0 +1,9 @@
+# callresolve__run_crossdb_external_target	static+runtime labels; seed log: the 2.1 PSFR3 AGREE run
+library index built	static+runtime	1	
+app index built (control run)	static+runtime	1	
+CONTROL: without --library-db, external_target is EMPTY	static+runtime	1	
+app index built (cross-DB run)	static+runtime	1	
+the library db is reported as opened	static+runtime	1	
+RESOLVED BY NAME: external_target = xdb_lib.TJsonThing.Create	static+runtime	1	
+FP-CONSERVATIVE: a type no index declares gets NO external_target	static+runtime	1	
+no ref carries BOTH a local edge and an external_target	static+runtime	1	

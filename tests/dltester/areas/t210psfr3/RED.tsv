@@ -1,0 +1,105 @@
+TDLT4e10V167Tt2Test.TT4e10Tt2Check	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 22 of 25; runner failed 20 FAIL lines, exit 1
+TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	src\cli\DRagLint.CLI.VerifyIndex.pas:384 name-at-column result flipped ('' <-> 'moved')	twin failed 1 of 2 (exit 0 check); runner failed 3 (T11 x3), exit 1 (both red)
+TDLT5as4BareCallOwnUsesTest.Check	mutant engine: CallResolver.pas:16319 BindBare Exit(''); CLI.pas:10542 JSON key caller_line renamed caller_linex	twin failed 6 of 11; runner failed (exit 1)
+TDLT5as5BareFreeNoParentTest.BareFreeCheck	mutant engine: CallResolver.pas:16319 BindBare Exit(''); CLI.pas:10542 JSON key caller_line renamed caller_linex	twin failed 2 of 5; runner failed (exit 1)
+TDLCrBindNearestDccTest.CaseCompiles	expectation flip: Must default True -> False in the twin (cases A C D E G); runner cases A C D E flipped (Must=$true -> $false)	twin failed 5 of 10; runner failed 4 (A C D E), exit 1
+TDLCrBindNearestDccTest.RenamedParamOverrideDispatches	expectation flip: Must default True -> False in the twin (cases A C D E G); runner cases A C D E flipped (Must=$true -> $false)	twin failed 5 of 10; runner failed 4 (A C D E), exit 1
+TDLCrCallsiteKindUniverseTest.IndexExitsZero	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 34 of 36; runner failed (exit 1)
+TDLCrCallsiteKindUniverseTest.IndexReportedNoParseErrors	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 34 of 36; runner failed (exit 1)
+TDLCrCallsiteKindUniverseTest.AmbiguousCallsExitsZero	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 34 of 36; runner failed (exit 1)
+TDLCrCallsiteKindUniverseTest.ControlAmbiguousCallsPositiveRow	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 34 of 36; runner failed (exit 1)
+TDLCrCallsiteKindUniverseTest.AmbiguousCallsExactlyOneRow	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 34 of 36; runner failed (exit 1)
+TDLCrCallsiteKindUniverseTest.AmbiguousCallsRowIsCallsUnknown	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 34 of 36; runner failed (exit 1)
+TDLCrCallsiteKindUniverseTest.AmbiguousCallsCountedOnce	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 34 of 36; runner failed (exit 1)
+TDLCrCallsiteKindUniverseTest.AmbiguousCallsExcludesPropertyRead	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 34 of 36; runner failed (exit 1)
+TDLCrCallsiteKindUniverseTest.AmbiguousCallsExcludesResolved	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 34 of 36; runner failed (exit 1)
+TDLCrCallsiteKindUniverseTest.ControlDocumentResolved	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 34 of 36; runner failed (exit 1)
+TDLCrCallsiteKindUniverseTest.FireLinePresent	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 34 of 36; runner failed (exit 1)
+TDLCrCallsiteKindUniverseTest.FireCallsFirePlain	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 34 of 36; runner failed (exit 1)
+TDLCrCallsiteKindUniverseTest.AgreementCallsFireOnce	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 34 of 36; runner failed (exit 1)
+TDLCrCallsiteKindUniverseTest.CountHasNoCalledFromLine	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 34 of 36; runner failed (exit 1)
+TDLCrCallsiteKindUniverseTest.BoundaryListsReferences	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 34 of 36; runner failed (exit 1)
+TDLCrCallsiteKindUniverseTest.BoundaryDoesNotSayCalledFrom	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 34 of 36; runner failed (exit 1)
+TDLCrCallsiteKindUniverseTest.BoundaryClassKeepsUnitsFact	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 34 of 36; runner failed (exit 1)
+TDLCrCallsiteKindUniverseTest.BoundaryEnumHasNoUnitsFact	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 34 of 36; runner failed (exit 1)
+TDLCrCallsiteKindUniverseTest.ControlParenlessSiteLocated	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 34 of 36; runner failed (exit 1)
+TDLCrCallsiteKindUniverseTest.FindCallersExitsZero	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 34 of 36; runner failed (exit 1)
+TDLCrCallsiteKindUniverseTest.FindCallersFindsParenlessExpr	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 34 of 36; runner failed (exit 1)
+TDLCrChainSteppedNoTypeFallbackTest.IndexBuiltThreeSites	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 4 of 4; runner failed (exit 1)
+TDLCrChainSteppedNoTypeFallbackTest.A1LostChainNotBoundToType	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 4 of 4; runner failed (exit 1)
+TDLCrChainSteppedNoTypeFallbackTest.A2UnitQualifiedCertain	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 4 of 4; runner failed (exit 1)
+TDLCrChainSteppedNoTypeFallbackTest.A3TypedMemberCertain	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 4 of 4; runner failed (exit 1)
+TDLT5as4CrossdbExternalTargetTest.Check	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 8 of 8; runner failed 2 (exit 1)
+TDLT5as4FindCallersBoundWritesTest.Check	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 24 of 27; runner failed 25 FAIL lines, exit 1
+TDLCrFindCallersSiteLineTest.FixtureControl	mutant engine: CallResolver.pas:16319 BindBare Exit(''); CLI.pas:10542 JSON key caller_line renamed caller_linex	twin failed 5 of 25 (JSON caller_line checks); runner failed 6 (exit 1)
+TDLCrFindCallersSiteLineTest.JsonOneRow	mutant engine: CallResolver.pas:16319 BindBare Exit(''); CLI.pas:10542 JSON key caller_line renamed caller_linex	twin failed 5 of 25 (JSON caller_line checks); runner failed 6 (exit 1)
+TDLCrFindCallersSiteLineTest.JsonLineIsSite	mutant engine: CallResolver.pas:16319 BindBare Exit(''); CLI.pas:10542 JSON key caller_line renamed caller_linex	twin failed 5 of 25 (JSON caller_line checks); runner failed 6 (exit 1)
+TDLCrFindCallersSiteLineTest.JsonCallerLineIsDecl	mutant engine: CallResolver.pas:16319 BindBare Exit(''); CLI.pas:10542 JSON key caller_line renamed caller_linex	twin failed 5 of 25 (JSON caller_line checks); runner failed 6 (exit 1)
+TDLCrFindCallersSiteLineTest.TextPrintsSiteLine	mutant engine: CallResolver.pas:16319 BindBare Exit(''); CLI.pas:10542 JSON key caller_line renamed caller_linex	twin failed 5 of 25 (JSON caller_line checks); runner failed 6 (exit 1)
+TDLCrGlobalReceiverForwardBindTest.IndexWasBuilt	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 7 of 7; runner failed (exit 1)
+TDLCrGlobalReceiverForwardBindTest.R1SpokeReadBinds	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 7 of 7; runner failed (exit 1)
+TDLCrGlobalReceiverForwardBindTest.R2SpokeCallBinds	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 7 of 7; runner failed (exit 1)
+TDLCrGlobalReceiverForwardBindTest.C1ControlBinds	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 7 of 7; runner failed (exit 1)
+TDLCrGlobalReceiverForwardBindTest.N1UnindexedTypeUnbound	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 7 of 7; runner failed (exit 1)
+TDLCrGlobalReceiverForwardBindTest.N2TwoFullDeclsUnbound	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 7 of 7; runner failed (exit 1)
+TDLCrInClassFieldBindTest.FixtureIndexed	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 32 of 32; runner failed (exit 1)
+TDLCrInClassFieldBindTest.BareFieldReadBinds	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 32 of 32; runner failed (exit 1)
+TDLCrInClassFieldBindTest.ShadowWithBindsWithMember	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 32 of 32; runner failed (exit 1)
+TDLCrInClassFieldBindTest.HideByClassConst	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 32 of 32; runner failed (exit 1)
+TDLCrInClassFieldBindTest.ControlPropertyBinds	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 32 of 32; runner failed (exit 1)
+TDLCrInClassFieldBindTest.OwnFieldBeatsUnitVar	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 32 of 32; runner failed (exit 1)
+TDLCrInClassFieldBindTest.InterfacePropertyNotInClassScope	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 32 of 32; runner failed (exit 1)
+TDLCrInClassFieldBindTest.ClassVarNoFieldBind	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 32 of 32; runner failed (exit 1)
+TDLCrInClassFieldBindTest.AmbiguousAncestorDeclines	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 32 of 32; runner failed (exit 1)
+TDLCrInClassFieldBindTest.LogHasMemberReadsLine	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 32 of 32; runner failed (exit 1)
+TDLCrInClassFieldBindTest.LogHasNoFieldDeclineReason	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 32 of 32; runner failed (exit 1)
+TDLCrInClassFieldBindTest.ShadowBindsNoField	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 32 of 32; runner failed (exit 1)
+TDLCrInClassFieldBindTest.EdgeShapeBinds	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 32 of 32; runner failed (exit 1)
+TDLCrIncludeHostRefsTest.IncludesProducedRefs	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed (exit 1)
+TDLCrIncludeHostRefsTest.HostProcHasCallEdge	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed (exit 1)
+TDLCrIncludeHostRefsTest.IncludeMethodBodyIsSymbol	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed (exit 1)
+TDLCrIncludeHostRefsTest.HostTypeQualifier	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed (exit 1)
+TDLCrIncludeHostRefsTest.SelfMethodCall	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed (exit 1)
+TDLCrIncludeHostRefsTest.HostRoutineCall	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed (exit 1)
+TDLCrIncludeHostRefsTest.HostGlobalWrite	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed (exit 1)
+TDLCrIncludeHostRefsTest.HostConstRead	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed (exit 1)
+TDLCrIncludeHostRefsTest.HostTypeInFreeRoutine	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed (exit 1)
+TDLCrIncludeHostRefsTest.HostCreateReceiver	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed (exit 1)
+TDLCrIncludeHostRefsTest.TwoHostsAgree	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed (exit 1)
+TDLCrIncludeHostRefsTest.TwoHostsDisagreeEmit	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed (exit 1)
+TDLCrIncludeHostRefsTest.TwoHostsDisagreeClash	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed (exit 1)
+TDLCrIncludeHostRefsTest.NoHostHostProc	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed (exit 1)
+TDLCrInterfaceDispatchAttributionTest.IndexBuilt	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 18 of 18; runner failed (exit 1)
+TDLCrInterfaceDispatchAttributionTest.SevenSitesRead	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 18 of 18; runner failed (exit 1)
+TDLCrInterfaceDispatchAttributionTest.SixInterfaceSites	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 18 of 18; runner failed (exit 1)
+TDLCrInterfaceDispatchAttributionTest.A1DerivedInterfaceField	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 18 of 18; runner failed (exit 1)
+TDLCrInterfaceDispatchAttributionTest.A1NoEdgeToImplementors	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 18 of 18; runner failed (exit 1)
+TDLCrInterfaceDispatchAttributionTest.A4ClassSiteControl	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 18 of 18; runner failed (exit 1)
+TDLCrInterfaceDispatchConsumersTest.IndexExitsZero	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed 7 FAIL lines, exit 1
+TDLCrInterfaceDispatchConsumersTest.Fc2OtherDirectIsShadowSiteOnly	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed 7 FAIL lines, exit 1
+TDLCrInterfaceDispatchConsumersTest.Cx1ViaSectionIsInterfaceLines	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed 7 FAIL lines, exit 1
+TDLCrInterfaceDispatchConsumersTest.Fc2DirectRowsAreClassTyped	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed 7 FAIL lines, exit 1
+TDLCrInterfaceDispatchConsumersTest.Fc2NoClassTypedLineInVia	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed 7 FAIL lines, exit 1
+TDLCrInterfaceDispatchConsumersTest.Fc3JsonSixteenViaRows	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed 7 FAIL lines, exit 1
+TDLCrInterfaceDispatchConsumersTest.Fc3JsonViaNamesInterface	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed 7 FAIL lines, exit 1
+TDLCrInterfaceDispatchConsumersTest.Im1ImpactListsImplementors	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed 7 FAIL lines, exit 1
+TDLCrInterfaceDispatchConsumersTest.Im2ImpactImplementorVia	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed 7 FAIL lines, exit 1
+TDLCrInterfaceDispatchConsumersTest.Im1JsonHasImplementors	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed 7 FAIL lines, exit 1
+TDLCrInterfaceDispatchConsumersTest.Cx1ContextHasViaSection	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed 7 FAIL lines, exit 1
+TDLCrInterfaceDispatchConsumersTest.Cx1NoClassTypedLineInViaSection	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed 7 FAIL lines, exit 1
+TDLCrInterfaceDispatchConsumersTest.Cx2DefaultCapHeaderTrueCount	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed 7 FAIL lines, exit 1
+TDLCrInterfaceDispatchConsumersTest.Cp1CallPathReachesImplementor	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed 7 FAIL lines, exit 1
+TDLCrInterfaceDispatchConsumersTest.Cp2ClassTypedDoesNotReach	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed 7 FAIL lines, exit 1
+TDLCrInterfaceDispatchAttributionTest.A1Local	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 18 of 18; runner failed (exit 1)
+TDLCrInterfaceDispatchAttributionTest.A1Param	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 18 of 18; runner failed (exit 1)
+TDLCrInterfaceDispatchAttributionTest.A1Field	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 18 of 18; runner failed (exit 1)
+TDLCrInterfaceDispatchAttributionTest.A1FunctionResult	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 18 of 18; runner failed (exit 1)
+TDLCrInterfaceDispatchAttributionTest.A1WithStatement	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 18 of 18; runner failed (exit 1)
+TDLCrInterfaceDispatchAttributionTest.A2Local	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 18 of 18; runner failed (exit 1)
+TDLCrInterfaceDispatchAttributionTest.A2Param	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 18 of 18; runner failed (exit 1)
+TDLCrInterfaceDispatchAttributionTest.A2Field	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 18 of 18; runner failed (exit 1)
+TDLCrInterfaceDispatchAttributionTest.A2DerivedInterfaceField	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 18 of 18; runner failed (exit 1)
+TDLCrInterfaceDispatchAttributionTest.A2FunctionResult	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 18 of 18; runner failed (exit 1)
+TDLCrInterfaceDispatchAttributionTest.A2WithStatement	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 18 of 18; runner failed (exit 1)
+TDLCrInterfaceDispatchConsumersTest.Fc1ViaHeader	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed 7 FAIL lines, exit 1
+TDLCrInterfaceDispatchConsumersTest.Fc1ViaSites	stub engine (drag-lint.exe is a stub that prints nothing useful and exits non-zero)	twin failed 20 of 20; runner failed 7 FAIL lines, exit 1

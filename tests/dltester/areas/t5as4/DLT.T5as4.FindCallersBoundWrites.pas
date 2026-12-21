@@ -23,6 +23,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('index exits 0', 'c01')]
     [TestCase('index reported no parse errors', 'c02')]
     [TestCase('W1 is one write ref of FFlag, BOUND to uFlag.TThing.FFlag', 'c03')]
