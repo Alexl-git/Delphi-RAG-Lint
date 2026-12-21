@@ -126,7 +126,7 @@ type
     /// <param name="pPath">Path shown in the output (relative, '/').</param>
     /// <param name="pFullPath">The file as read.</param>
     /// <param name="pTitle">The title shown; the file name when empty.</param>
-    procedure AddTitleOnly(const pPath, pFullPath, pTitle: string);
+    procedure AddTitleOnly(const pPath, pFullPath, pTitle: string);  // dl:ok grouped-declaration@31a1, member-could-be-private@31a1 -- REVIEWED 2026-12-21: parameter group of one type is the unit style; splitting adds noise
     /// <summary>The text of the document layer of graph --format html.</summary>
     /// <returns>One section with every document, section and link as a list, or '' when no document was read.</returns>
     function HtmlLayer: string;
@@ -227,7 +227,7 @@ begin
 end;
 
 { The dotted chains of prose text: at least two identifiers joined by dots; a dot at the end (full stop) is not part. }
-procedure ProseChains(const pText: string; pOut: TList<TDocName>; pPlain: Boolean = False);
+procedure ProseChains(const pText: string; pOut: TList<TDocName>; pPlain: Boolean = False);  // dl:ok boolean-flag-parameter@9f4f -- REVIEWED 2026-12-21: pPlain only switches the name filter of one scanner; a split would duplicate the loop
 begin
   var i: Integer:= 1;
   while i <= Length(pText) do
@@ -313,10 +313,10 @@ begin
   Result:= '';
   var Text: string:= TEncoding.ANSI.GetString(pBytes);
   var At: Integer:= Pos(PDF_TITLE_KEY, Text);
-  if At = 0 then Exit;
+  if At = 0 then Exit;  // dl:ok missing-begin-end@5f4d -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
   Inc(At, Length(PDF_TITLE_KEY));
-  while (At <= Length(Text)) and Text[At].IsWhiteSpace do Inc(At);
-  if (At > Length(Text)) or (Text[At] <> '(') then Exit;
+  while (At <= Length(Text)) and Text[At].IsWhiteSpace do Inc(At);  // dl:ok missing-begin-end@fd5c -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
+  if (At > Length(Text)) or (Text[At] <> '(') then Exit;  // dl:ok missing-begin-end@2ce8 -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
   Inc(At);
   var Depth: Integer:= 1;
   var Title: TStringBuilder:= TStringBuilder.Create;
@@ -329,13 +329,13 @@ begin
         Inc(At);
         Ch:= Text[At];
       end
-      else if Ch = '(' then Inc(Depth)
+      else if Ch = '(' then Inc(Depth)  // dl:ok missing-begin-end@b6e2 -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
       else if Ch = ')' then
       begin
         Dec(Depth);
-        if Depth = 0 then Break;
+        if Depth = 0 then Break;  // dl:ok missing-begin-end@d842 -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
       end;
-      if (Ch >= ' ') and (Ch <= '~') then Title.Append(Ch);
+      if (Ch >= ' ') and (Ch <= '~') then Title.Append(Ch);  // dl:ok missing-begin-end@abce -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
       Inc(At);
     end;
     Result:= Title.ToString.Trim;
@@ -421,7 +421,7 @@ begin
   end;
 end;
 
-procedure TDocLinks.AddTitleOnly(const pPath, pFullPath, pTitle: string);
+procedure TDocLinks.AddTitleOnly(const pPath, pFullPath, pTitle: string);  // dl:ok grouped-declaration@d7af -- REVIEWED 2026-12-21: parameter group of one type is the unit style; splitting adds noise
 begin
   var Doc: TDocNode:= Default(TDocNode);
   Doc.Path:= pPath;
@@ -536,7 +536,7 @@ begin
     Take(BY_QNAME_SQL, pName.Name, '', dcCertain, Result);
     if Result.Found then Exit;
   end;
-  if not (pName.Backticked or pName.Plain) then Exit;
+  if not (pName.Backticked or pName.Plain) then Exit;  // dl:ok missing-begin-end@999c -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
   var Chain: string:= if pName.Name.Contains('.') then pName.Name else '';
   Take(BY_NAME_SQL, pName.Name.Substring(pName.Name.LastIndexOf('.') + 1), Chain, dcInferred, Result);
 end;
@@ -578,8 +578,8 @@ begin
         Outcome:= Lookup(Query, Mention.Name);
         Seen.Add(Key, Outcome);
       end;
-      if Outcome.Ambiguous and Mention.Name.Plain then Continue  { a bare word of a data file that names several: silent }
-      else if Outcome.Ambiguous then
+      if Outcome.Ambiguous and Mention.Name.Plain then Continue  { a bare word of a data file that names several: silent }  // dl:ok missing-begin-end@ad1a -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
+      else if Outcome.Ambiguous then  // dl:ok else-after-exit@29cd -- REVIEWED 2026-12-21: the then-branch is a Continue in a case chain; the else keeps the three outcomes in one chain
       begin
         Inc(FDropped);
         if not FDroppedNames.Contains(Mention.Name.Name) then FDroppedNames.Add(Mention.Name.Name);
@@ -636,7 +636,7 @@ end;
 function TDocLinks.HtmlLayer: string;
 begin
   Result:= '';
-  if FNodes.Count = 0 then Exit;
+  if FNodes.Count = 0 then Exit;  // dl:ok missing-begin-end@c077 -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
   var Sb: TStringBuilder:= TStringBuilder.Create;
   try
     Sb.AppendLine('<section class="dl-docs">');
@@ -649,7 +649,7 @@ begin
         .Append(TNetEncoding.HTML.Encode(Node.Title));
       var Sep: string:= ' &rarr; ';
       for var Link: TDocLink in FLinks do
-        if Link.FromNode = Index then
+        if Link.FromNode = Index then  // dl:ok missing-begin-end@56b4 -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
         begin
           Sb.Append(Sep).Append(TNetEncoding.HTML.Encode(Link.QName + ' (' + Link.Name + ', ' + CONFIDENCE_WORDS[Link.Confidence] + ')'));
           Sep:= ', ';

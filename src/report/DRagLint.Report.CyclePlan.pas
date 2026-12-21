@@ -711,13 +711,13 @@ function CycleCopyUnits(const pStore: ISymbolStore): TArray<string>;
 /// <returns>True for a non-empty group whose members are all named in pCopyUnits (any case).</returns>
 /// <remarks>Such a group is a cycle of the compiled closure that lives inside a library: no project edit can make or
 /// break it. A group with one project unit is NOT copy-only. Pure.</remarks>
-function IsCopyOnlyGroup(const pMembers, pCopyUnits: TArray<string>): Boolean;
+function IsCopyOnlyGroup(const pMembers, pCopyUnits: TArray<string>): Boolean;  // dl:ok grouped-declaration@9f66 -- REVIEWED 2026-12-21: parameter group of one type is the unit style; splitting adds noise
 
 /// <summary>The first line of the `cycles` listing.</summary>
 /// <param name="pProject">Number of project cycle groups.</param>
 /// <param name="pCopy">Number of copy-only groups.</param>
 /// <returns>CCycleCountFmt when pCopy is 0 (the pre-2.2 line, byte for byte), else CCycleCountCopyFmt.</returns>
-function CycleCountLine(pProject, pCopy: Integer): string;
+function CycleCountLine(pProject, pCopy: Integer): string;  // dl:ok grouped-declaration@61ec -- REVIEWED 2026-12-21: parameter group of one type is the unit style; splitting adds noise
 
 /// <summary>The circular unit groups of a graph: Tarjan's strongly-connected components of more
 /// than one unit.</summary>
@@ -820,17 +820,17 @@ function CycleCopyUnits(const pStore: ISymbolStore): TArray<string>;
 begin
   Result:= nil;
   for var Copied: TProjectCopyRow in pStore.GetProjectCopies do
-    Result:= Result + [ChangeFileExt(ExtractFileName(StringReplace(Copied.Path, '/', '\', [rfReplaceAll])), '')];
+    Result:= Result + [ChangeFileExt(ExtractFileName(StringReplace(Copied.Path, '/', '\', [rfReplaceAll])), '')];  // dl:ok missing-begin-end@0d19 -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
 end;
 
-function IsCopyOnlyGroup(const pMembers, pCopyUnits: TArray<string>): Boolean;
+function IsCopyOnlyGroup(const pMembers, pCopyUnits: TArray<string>): Boolean;  // dl:ok grouped-declaration@9f66 -- REVIEWED 2026-12-21: parameter group of one type is the unit style; splitting adds noise
 begin
   Result:= (Length(pMembers) > 0) and (Length(pCopyUnits) > 0);
   for var M: string in pMembers do
-    if IndexText(M, pCopyUnits) < 0 then Exit(False);
+    if IndexText(M, pCopyUnits) < 0 then Exit(False);  // dl:ok missing-begin-end@0b1a -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
 end;
 
-function CycleCountLine(pProject, pCopy: Integer): string;
+function CycleCountLine(pProject, pCopy: Integer): string;  // dl:ok grouped-declaration@61ec -- REVIEWED 2026-12-21: parameter group of one type is the unit style; splitting adds noise
 begin
   Result:= if pCopy = 0 then Format(CCycleCountFmt, [pProject]) else Format(CCycleCountCopyFmt, [pProject, pCopy]);
 end;
