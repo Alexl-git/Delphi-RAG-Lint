@@ -2248,7 +2248,7 @@ var
     can have, so an indexed target ('FList[0].Free') or a multi-level one
     ('A.B.C.Free') is now compared too, as long as the finally frees the
     exact same source text. }
-  function IsFreeOf(const N: TTSNode; const ALhsNorm: string): Boolean;
+  function IsFreeOf(const N: TTSNode; const ALhsNorm: string; AAcceptDestroy: Boolean = True): Boolean;
   var Lhs, Rhs, Ent, Args, A0: TTSNode;
   begin
     Result:= False;
@@ -2260,7 +2260,7 @@ var
       Result:= (not Lhs.IsNull) and (not Rhs.IsNull)  // dl:ok boolean-expression-complexity@9e76 -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
         and (Rhs.NodeType = 'identifier')
         and SameText(LowerCase(NormaliseText(NodeStr(Lhs))), ALhsNorm)
-        and (SameText(Trim(NodeStr(Rhs)), 'Free') or SameText(Trim(NodeStr(Rhs)), 'Destroy'));
+        and (SameText(Trim(NodeStr(Rhs)), 'Free') or (AAcceptDestroy and SameText(Trim(NodeStr(Rhs)), 'Destroy')));
     end
     else if N.NodeType = 'exprCall' then
     begin
@@ -2281,14 +2281,14 @@ var
     that frees ALhsNorm ('X.Free' / 'X.Destroy' / 'FreeAndNil(X)', X being any
     lhs shape -- see IsFreeOf). Full subtree scan -- the freeing call is not
     required to be the first or only statement. }
-  function SubtreeFreesVar(const ASubtree: TTSNode; const ALhsNorm: string): Boolean;
+  function SubtreeFreesVar(const ASubtree: TTSNode; const ALhsNorm: string; AAcceptDestroy: Boolean = True): Boolean;
   var I: Integer;
   begin
     Result:= False;
     if ASubtree.IsNull then Exit;
-    if IsFreeOf(ASubtree, ALhsNorm) then Exit(True);
+    if IsFreeOf(ASubtree, ALhsNorm, AAcceptDestroy) then Exit(True);
     for I:= 0 to ASubtree.ChildCount - 1 do
-      if SubtreeFreesVar(ASubtree.Child(I), ALhsNorm) then Exit(True);
+      if SubtreeFreesVar(ASubtree.Child(I), ALhsNorm, AAcceptDestroy) then Exit(True);
   end;
 
   { create-inside-try's own narrowing check (see the rule site below): True
@@ -2302,7 +2302,7 @@ var
     is unusable here because the grammar reuses that field name for BOTH the
     'kFinally' keyword token and the body, so ChildByField returns the
     keyword (the first match), never the statements. }
-  function TryFinallyFreesVar(const ATryNode: TTSNode; const ALhsNorm: string): Boolean;
+  function TryFinallyFreesVar(const ATryNode: TTSNode; const ALhsNorm: string; AAcceptDestroy: Boolean = True): Boolean;
   var
     I, KFi: Integer;
     Body  : TTSNode;
@@ -2317,7 +2317,37 @@ var
     begin
       Body:= ATryNode.Child(I);
       if Body.NodeType = 'kEnd' then Break;
-      if SubtreeFreesVar(Body, ALhsNorm) then Exit(True);
+      if SubtreeFreesVar(Body, ALhsNorm, AAcceptDestroy) then Exit(True);
+    end;
+  end;
+
+  { 2.1 TAILS21A: True when the statement list holding ATryNode set ALhsNorm to
+    nil before the try -- the NEAREST earlier sibling statement that assigns it
+    decides, so `X:= nil; ... X:= Y; try X:= TFoo.Create` is not exempt. With
+    `X:= nil` first, a constructor that raises leaves X nil, and X.Free /
+    FreeAndNil(X) in the finally is a no-op, not a touch of an undefined
+    reference. }
+  function NilAssignedBeforeTry(const ATryNode: TTSNode; const ALhsNorm: string): Boolean;
+  var
+    Cur, Prev, Stmt, Lhs, Rhs: TTSNode;
+  begin
+    Result:= False;
+    Cur:= ATryNode;
+    { a try wrapped in a 'statement' node has its siblings one level up }
+    while Cur.PrevNamedSibling.IsNull and (not Cur.Parent.IsNull) and (Cur.Parent.NodeType = 'statement') do
+      Cur:= Cur.Parent;
+    Prev:= Cur.PrevNamedSibling;
+    while not Prev.IsNull do
+    begin
+      Stmt:= UnwrapStmt(Prev);
+      if (not Stmt.IsNull) and (Stmt.NodeType = 'assignment') then
+      begin
+        Lhs:= Stmt.ChildByField('lhs');
+        Rhs:= Stmt.ChildByField('rhs');
+        if (not Lhs.IsNull) and SameText(LowerCase(NormaliseText(NodeStr(Lhs))), ALhsNorm) then
+          Exit((not Rhs.IsNull) and SameText(Trim(NodeStr(Rhs)), 'nil'));
+      end;
+      Prev:= Prev.PrevNamedSibling;
     end;
   end;
 
@@ -2767,7 +2797,10 @@ var
             var CtorLhs: TTSNode:= Stmt.ChildByField('lhs');
             var CtorLhsNorm: string:= '';
             if not CtorLhs.IsNull then CtorLhsNorm:= LowerCase(NormaliseText(NodeStr(CtorLhs)));
-            if (CtorLhsNorm <> '') and TryFinallyFreesVar(N, CtorLhsNorm) then
+            { 2.1 TAILS21A: `X:= nil` before the try makes Free / FreeAndNil safe;
+              a finally that calls X.Destroy still faults on nil, so it stays flagged. }
+            if (CtorLhsNorm <> '') and TryFinallyFreesVar(N, CtorLhsNorm)
+              and not (NilAssignedBeforeTry(N, CtorLhsNorm) and TryFinallyFreesVar(N, CtorLhsNorm, False)) then
               EmitAt(Stmt, 'create-inside-try',
                 'Object is constructed as the first statement INSIDE its try..finally -- if the constructor raises, the finally frees an undefined reference. Construct it before the try.');
           end;
