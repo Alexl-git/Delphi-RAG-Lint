@@ -326,9 +326,12 @@ EXCLUDE finddiunresolved
 EXCLUDE unresolvedancestornames
 # 2026-10-25: added by b3937edd (D2 a-narrow). Lists a symbol's CALL refs that
 # have NO call_edges row, for the doc raise miner's KNOWN_OS_RAISERS table. Its
-# only caller is TDocFactsBuilder.MineCalleeRaises (Doc.Facts / Doc.Drift --
-# autodoc and doc-drift); nothing in the index walk or CallResolver reads it.
-# It consumes call_edges, it never writes them.
+# callers (2026-12-20, INT21): Doc.Facts MineCalleeRaises, Doc.Drift
+# LibraryCalleeRaisesType, Context.Bundler CollectLibraryCalls, CLI.CallGraph
+# EmitExternalCallees, Lint InitSections / OpaqueToAnalysis, and
+# Analysis.PurityStage TPurityRun.LibraryCall (the purity stage, which runs on
+# the finished call graph). CallResolver does not read it. Every caller
+# consumes call_edges after they are written; none writes them.
 EXCLUDE getunresolvedcallsfromsymbol
 # 2026-11-11: added by 152b DF O6F. Answers whether any type_ancestors row names
 # a TTestCase-family ancestor, so Doc.SymbolFacts (hover / document covered-by)

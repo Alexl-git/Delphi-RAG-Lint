@@ -17519,12 +17519,19 @@ begin
   end; // try
 end; // function
 
+{ 2.1 LINTSPEED2: the same query on a kept statement (below RawStatement); False when there is none. }
+function RawUnplacedCalls(AConn: TFDConnection; var ACache: TObject; AEnclosingSymbolId: Int64;
+  out ARows: TArray<TReference>): Boolean; forward;
+
 function TSQLiteSymbolStore.GetUnresolvedCallsFromSymbol(AEnclosingSymbolId: Int64): TArray<TReference>;
 var
   Q   : TFDQuery         ;
   List: TList<TReference>;
   R   : TReference       ;
 begin
+  { One TFDQuery per call was most of opaque-to-analysis and heavy-initialization on the ORM3 client
+    (45k routines, one call each); the kept statement answers the same rows. }
+  if RawUnplacedCalls(FConn, FRawStmts, AEnclosingSymbolId, Result) then Exit;
   List:= TList<TReference>.Create;
   Q:= TFDQuery.Create(nil);
   try
@@ -19450,7 +19457,7 @@ type
     rcStartCol, rcEndLine, rcEndCol, rcImplStart, rcImplEnd, rcImplFile);
 
   TRawRefCol = (rrId, rrSymbol, rrKind, rrName, rrStartLine, rrStartCol, rrEndLine, rrEndCol, rrEnclosing, rrReceiver,
-    rrExtTarget, rrExtKind, rrRcvType);
+    rrExtTarget, rrExtKind, rrRcvType, rrFileId);
 
   TRawStatement = class
   private
@@ -19470,6 +19477,7 @@ type
     function Bind(const AName: string; AId: Int64; ABindName: Boolean): Boolean;
     function SymbolRows(ARows: TList<TSymbol>): Boolean;
     function RefRows(AFileId: Int64; out ARows: TArray<TReference>): Boolean;
+    function UnplacedCallRows(AEnclosingSymbolId: Int64; out ARows: TArray<TReference>): Boolean;
     function FirstText(out AText: string): Boolean;
   end;
 
@@ -19481,7 +19489,7 @@ const
     'generic_params', 'is_class_method', 'start_line', 'start_col', 'end_line', 'end_col', 'impl_start_line',
     'impl_end_line', 'impl_file_id');
   RAW_REF_COLS: array[TRawRefCol] of string = ('id', 'symbol_id', 'kind', 'name_text', 'start_line', 'start_col', 'end_line',
-    'end_col', 'enclosing_symbol_id', 'receiver_text', 'external_target', 'external_kind', 'receiver_type_text');
+    'end_col', 'enclosing_symbol_id', 'receiver_text', 'external_target', 'external_kind', 'receiver_type_text', 'file_id');
 
 constructor TRawStatement.Create(ADb: TSQLiteDatabase; const ASql: string);
 var
@@ -19637,6 +19645,45 @@ begin
   SetLength(ARows, if Result then Count else 0);
 end;
 
+{ GetUnresolvedCallsFromSymbol's row, field for field: file_id from the row, SymbolId left 0, the enclosing id
+  the one asked for, and the four optional texts '' when NULL or absent (as its FindField reads did). }
+function TRawStatement.UnplacedCallRows(AEnclosingSymbolId: Int64; out ARows: TArray<TReference>): Boolean;
+const
+  FIRST_ROWS = 16;
+begin
+  ARows:= nil;
+  var Count: Integer:= 0;
+  var Code : Integer;
+  var FpExc: NativeUInt:= FDDisableFPExc;
+  try
+    repeat
+      Code:= FLib.Fsqlite3_step(FStmt);
+      if Code <> SQLITE_ROW then Break;
+      if Count = Length(ARows) then SetLength(ARows, Max(FIRST_ROWS, 2 * Count));
+      var R: ^TReference:= @ARows[Count];
+      R.Id               := Int(FRefs[rrId]);
+      R.FileId           := Int(FRefs[rrFileId]);
+      R.Kind             := Text(FRefs[rrKind]);
+      R.NameText         := Text(FRefs[rrName]);
+      R.StartLine        := Int32Of(FRefs[rrStartLine]);
+      R.StartCol         := Int32Of(FRefs[rrStartCol]);
+      R.EndLine          := Int32Of(FRefs[rrEndLine]);
+      R.EndCol           := Int32Of(FRefs[rrEndCol]);
+      R.EnclosingSymbolId:= AEnclosingSymbolId;
+      R.ReceiverText     := Text(FRefs[rrReceiver]);
+      R.ReceiverTypeText := Text(FRefs[rrRcvType]);
+      R.ExternalTarget   := Text(FRefs[rrExtTarget]);
+      R.ExternalKind     := Text(FRefs[rrExtKind]);
+      Inc(Count);
+    until False;
+  finally
+    FLib.Fsqlite3_reset(FStmt);
+    FDResetFPExc(FpExc);
+  end;
+  Result:= Code = SQLITE_DONE;
+  SetLength(ARows, if Result then Count else 0);
+end;
+
 function TRawStatement.FirstText(out AText: string): Boolean;
 begin
   AText:= '';
@@ -19666,6 +19713,16 @@ begin
   if Native is not TSQLiteDatabase then Exit;
   Result:= TRawStatement.Create(TSQLiteDatabase(Native), ASql);
   TRawStmtCache(ACache).Add(ASql, Result);
+end;
+
+function RawUnplacedCalls(AConn: TFDConnection; var ACache: TObject; AEnclosingSymbolId: Int64;
+  out ARows: TArray<TReference>): Boolean;
+begin
+  ARows:= nil;
+  var St: TRawStatement:= RawStatement(AConn, ACache,
+    'SELECT r.* FROM refs r WHERE r.enclosing_symbol_id = ? AND r.kind = ' + QuotedStr(REF_KIND_CALL) + ' ' +
+    'AND NOT EXISTS (SELECT 1 FROM call_edges ce WHERE ce.ref_id = r.id) ORDER BY r.start_line, r.start_col');
+  Result:= (St <> nil) and St.Bind('', AEnclosingSymbolId, False) and St.UnplacedCallRows(AEnclosingSymbolId, ARows);
 end;
 
 function TSQLiteSymbolStore.RawSymbolRows(const ASql, AName: string; AId: Int64; ABindName: Boolean;

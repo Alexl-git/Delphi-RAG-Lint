@@ -1406,8 +1406,9 @@ function HasMemberTwin(const ARefs: TArray<TReference>; const ARef: TReference):
 begin
   Result:= False;
   if (ARef.Kind <> REF_CALL) or (ARef.ReceiverText <> '') then Exit;
-  for var T in ARefs do
-    if (T.Kind = REF_MEMBER) and (T.StartLine = ARef.StartLine) and (T.StartCol = ARef.StartCol) then Exit(True);
+  { 2.1 LINTSPEED2: indexed, not for-in -- a for-in copied every TReference record (seven strings) per probe. }
+  for var I: Integer:= 0 to High(ARefs) do
+    if (ARefs[I].StartLine = ARef.StartLine) and (ARefs[I].StartCol = ARef.StartCol) and (ARefs[I].Kind = REF_MEMBER) then Exit(True);
 end;
 
 { What one ref shows, or '' for nothing. TYPE names count anywhere, as a receiver or as the ref itself;
@@ -1583,8 +1584,14 @@ var
     LibUnit.Add(AFileId, Result);
   end;
 
+const
+  FACT_DATABASE = 1;
+  FACT_REGISTRY = 2;
+  FACT_NETWORK  = 4;
 var
-  Bound     : TDictionary<Int64, string>;
+  Bound     : TDictionary<Int64, string>;                  { the current routine's entry of BoundBy, not owned }
+  BoundBy   : TObjectDictionary<Int64, TDictionary<Int64, string>>;
+  FactsBy   : TDictionary<Int64, Byte>;
   LibSyms   : TDictionary<Int64, TSymbol>;
   Accessors : TDictionary<Int64, Int64>;
   DeclText  : TDeclTextReader;
@@ -1700,12 +1707,30 @@ var
     NoteVia(ACategory, AVia.QualifiedName, AAt);
   end;
 
-  { refs.id -> refs.external_target of the routine-bound calls ASymbolId makes that have no call edge. }
+  { refs.id -> refs.external_target of the routine-bound calls ASymbolId makes that have no call edge.
+    2.1 LINTSPEED2: one read per routine, not one per routine per unit whose initialization reaches it
+    (the reach sets overlap: 51 % of the rule's 32 s on the ORM3 client was this re-read). }
   procedure LoadBound(ASymbolId: Int64);
   begin
-    Bound.Clear;
+    if BoundBy.TryGetValue(ASymbolId, Bound) then Exit;
+    Bound:= TDictionary<Int64, string>.Create;
+    BoundBy.Add(ASymbolId, Bound);
     for var B in AStore.GetUnresolvedCallsFromSymbol(ASymbolId) do
       if (B.ExternalTarget <> '') and (B.ExternalKind = '') then Bound.AddOrSetValue(B.Id, B.ExternalTarget);
+  end;
+
+  { The categories ASymbolId's symbol_facts show, read once per routine (2.1 LINTSPEED2, as LoadBound). }
+  function FactCategories(ASymbolId: Int64): Byte;
+  begin
+    if FactsBy.TryGetValue(ASymbolId, Result) then Exit;
+    Result:= 0;
+    var Facts: TSymbolFacts:= AStore.GetSymbolFacts(ASymbolId);
+    var Bar: Integer:= Pos(TOUCH_SEPARATOR, Facts.Touches);
+    if (Facts.SqlReads <> '') or (Facts.SqlWrites <> '') or ((Bar > 0) and (Bar < Length(Facts.Touches))) then
+      Result:= Result or FACT_DATABASE;
+    if ContainsText(Facts.Touches, CATEGORY_REGISTRY) then Result:= Result or FACT_REGISTRY;
+    if ContainsText(Facts.Touches, CATEGORY_NETWORK) then Result:= Result or FACT_NETWORK;
+    FactsBy.Add(ASymbolId, Result);
   end;
 
 begin
@@ -1720,7 +1745,9 @@ begin
   LibByName:= TDictionary<string, TArray<TSymbol>>.Create;
   LibUnit:= TDictionary<Int64, string>.Create;
   NameAsks:= 0;
-  Bound:= TDictionary<Int64, string>.Create;
+  Bound:= nil;
+  BoundBy:= TObjectDictionary<Int64, TDictionary<Int64, string>>.Create([doOwnsValues]);
+  FactsBy:= TDictionary<Int64, Byte>.Create;
   LibSyms:= TDictionary<Int64, TSymbol>.Create;
   Accessors:= TDictionary<Int64, Int64>.Create;
   DeclText:= TDeclTextReader.Create(ALibraryStore);
@@ -1757,12 +1784,10 @@ begin
         end;
         if not IsSection then
         begin
-          var Facts: TSymbolFacts:= AStore.GetSymbolFacts(Item.Key.Id);
-          var Bar: Integer:= Pos(TOUCH_SEPARATOR, Facts.Touches);
-          if (Facts.SqlReads <> '') or (Facts.SqlWrites <> '') or ((Bar > 0) and (Bar < Length(Facts.Touches))) then
-            Note(CATEGORY_DATABASE, Item.Key, Item.Value);
-          if ContainsText(Facts.Touches, CATEGORY_REGISTRY) then Note(CATEGORY_REGISTRY, Item.Key, Item.Value);
-          if ContainsText(Facts.Touches, CATEGORY_NETWORK) then Note(CATEGORY_NETWORK, Item.Key, Item.Value);
+          var Cats: Byte:= FactCategories(Item.Key.Id);
+          if Cats and FACT_DATABASE <> 0 then Note(CATEGORY_DATABASE, Item.Key, Item.Value);
+          if Cats and FACT_REGISTRY <> 0 then Note(CATEGORY_REGISTRY, Item.Key, Item.Value);
+          if Cats and FACT_NETWORK  <> 0 then Note(CATEGORY_NETWORK , Item.Key, Item.Value);
         end;
         IsSection:= False;
       end;
@@ -1797,7 +1822,8 @@ begin
     DeclText.Free;
     Accessors.Free;
     LibSyms.Free;
-    Bound.Free;
+    FactsBy.Free;
+    BoundBy.Free;
     LibUnit.Free;
     LibByName.Free;
     LibTarget.Free;
