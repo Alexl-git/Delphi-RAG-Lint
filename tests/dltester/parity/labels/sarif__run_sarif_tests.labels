@@ -1,0 +1,36 @@
+# sarif__run_sarif_tests	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF18\scratch\seed\tests__sarif__run_sarif_tests.ps1.log
+SARIF parses as JSON	runtime	1	
+version is 2.1.0	runtime	1	
+has $schema	runtime	1	
+one run	runtime	1	
+driver name	runtime	1	
+driver version	runtime	1	
+rules deduped to 2 distinct ids	runtime	1	
+three results	runtime	1	
+result0 ruleId	runtime	1	
+result0 level warning->warning	runtime	1	
+result1 level info->note	runtime	1	
+result2 level error->error	runtime	1	
+result0 region.startLine = 10	runtime	1	
+clamp: SARIF parses	runtime	1	
+clamp: startLine 0 -> 1	runtime	1	
+clamp: startColumn 0 -> 1	runtime	1	
+taxonomies: SARIF parses	runtime	1	
+taxonomies: run.taxonomies is an array	runtime	1	
+taxonomies: first is CWE by MITRE	runtime	1	
+taxonomies: CWE taxa holds id 798	runtime	1	
+taxonomies: CERT present, MISRA absent (no MISRA id in the run)	runtime	1	
+rule: name = id	runtime	1	
+rule: shortDescription.text = catalog title	runtime	1	
+rule: defaultConfiguration.level = warning	runtime	1	
+rule: security-severity 5.0 for a warning	runtime	1	
+tags: contain external/cwe/cwe-798	runtime	1	
+tags: security category adds "security"	runtime	1	
+tags: contain external/cert/MSC41-C	runtime	1	
+relationships: CWE + CERT entries	runtime	1	
+relationship: target id is "798"	runtime	1	
+relationship: toolComponent CWE index 0	runtime	1	
+relationship: kinds = [relevant]	runtime	1	
+untagged rule: no relationships key	runtime	1	
+untagged rule: no security-severity	runtime	1	
+no lookup: no taxonomies key (old output shape)	runtime	1	

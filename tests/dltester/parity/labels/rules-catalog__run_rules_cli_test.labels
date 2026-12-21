@@ -1,0 +1,24 @@
+# rules-catalog__run_rules_cli_test	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF18\scratch\seed\tests__rules-catalog__run_rules_cli_test.ps1.log
+json has rules array	runtime	1	
+json rule count >= 100	runtime	1	
+too-many-parameters present	runtime	1	
+too-many-parameters category complexity	runtime	1	
+too-many-parameters source builtin	runtime	1	
+too-many-parameters has threshold=7	runtime	1	
+goto-statement present + scm	runtime	1	
+summary total > 0	runtime	1	
+summary has per-category	runtime	1	
+text mode has a counts header	runtime	1	
+category filter naming mentions reserved-word-casing	runtime	1	
+sidecar category key is honoured (modernize)	runtime	1	
+sidecar without category falls back to other	runtime	1	
+sidecar fix key makes the rule fixable	runtime	1	
+sidecar without fix key is not fixable	runtime	1	
+clippy builtin loop-condition-invariant registered	runtime	1	
+clippy builtin disallowed-method registered	runtime	1	
+clippy builtin index-loop-to-for-in registered	runtime	1	
+clippy builtin duplicate-unit-on-search-path registered	runtime	1	
+policy + modernize categories exist	runtime	1	
+canonical bucket list parsed from the dpr	runtime	1	
+every rules --json category is canonical (off-list: )	runtime	1	
+negated-condition-with-else is refactoring (sibling of use-last-element)	runtime	1	
