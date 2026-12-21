@@ -3,6 +3,11 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.2.0 -- unreleased
+
+### Lint rules
+- 	ls-verification-disabled (already ON) also reports an anonymous method that accepts every certificate (OnValidateServerCertificate, Indy OnVerifyPeer) and libcurl CURLOPT_SSL_VERIFYPEER / CURLOPT_SSL_VERIFYHOST set to 0. No new finding on the product source, Micronite or YADF; no change to extraction.
+
 ## v2.1.0 -- unreleased
 
 No change to extraction or resolution by the 2.1 work itself: an index written by 2.0 is used as it is.

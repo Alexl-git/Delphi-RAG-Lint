@@ -6,7 +6,7 @@ and need no index (`writeln-in-gui-app` uses one to find the program).
 
 | Rule | Default | Severity | Fires on |
 |---|---|---|---|
-| `tls-verification-disabled` | ON | warning | certificate validation switched off in code (see the fixture for the recognised shapes) |
+| `tls-verification-disabled` | ON | warning | certificate validation switched off in code: an empty Indy VerifyMode, an IGNORE_* certificate flag, a handler (named routine or anonymous method, Indy OnVerifyPeer or OnValidateServerCertificate) that accepts every certificate, VerifyPeer := False, libcurl CURLOPT_SSL_VERIFYPEER / CURLOPT_SSL_VERIFYHOST set to 0 (see the fixture for the recognised shapes) |
 | `ui-call-in-console-or-service` | ON | warning | `ShowMessage`, `MessageDlg`, `Application.MessageBox` and similar in a console program, a service or a unit they own: nobody sees the dialog and the process hangs |
 | `ui-call-reachable-in-console-or-service` | OFF | warning | a dialog (`ShowMessage`, `MessageDlg`, ...) that a console program or a Windows service reaches through other units, found by ONE index walk: crosses interface and virtual dispatch, has no depth limit, and also starts at the initialization / finalization sections of the units such a program uses |
 | `weak-cipher` | ON | warning | DES, 3DES, RC2, RC4 or ECB mode |
