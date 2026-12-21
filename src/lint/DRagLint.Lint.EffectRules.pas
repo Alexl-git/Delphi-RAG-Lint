@@ -193,6 +193,32 @@ function CollectUiAccessInThreadTransitive(const AStore: ISymbolStore;
 function CollectEffectFreeInLoopInvariant(const AStore: ISymbolStore;
   AOnlyFileId: Int64): TArray<TLintFinding>;
 
+/// <summary>Opens a purity-facts scope for AStore on the calling thread: until
+/// EndPurityFactsScope, PurityAllFacts and PurityRoutines read the store once and
+/// hand every later caller the same arrays (2.1 N26: the seven purity-v2 rules each
+/// re-read symbol_facts and the routines with facts).</summary>
+/// <param name="AStore">The store the purity-v2 block reads; nil opens nothing.</param>
+/// <remarks>The caller pairs it with EndPurityFactsScope in a try-finally. Only for a
+/// stretch in which AStore is not written: the arrays are a snapshot. Scopes do not
+/// nest; a second Begin replaces the first. Per thread (threadvar).</remarks>
+procedure BeginPurityFactsScope(const AStore: ISymbolStore);
+
+/// <summary>Closes the scope BeginPurityFactsScope opened on this thread and frees its
+/// snapshot. Safe to call with no scope open.</summary>
+procedure EndPurityFactsScope;
+
+/// <summary>AStore.GetAllSymbolFacts, read once per open scope for that store.</summary>
+/// <param name="AStore">The store to read.</param>
+/// <returns>The same array the store returns; outside a scope (or for another store) a
+/// fresh read.</returns>
+function PurityAllFacts(const AStore: ISymbolStore): TArray<TSymbolFacts>;
+
+/// <summary>AStore.FindSymbolsWithFacts, read once per open scope for that store.</summary>
+/// <param name="AStore">The store to read.</param>
+/// <returns>The same array the store returns; outside a scope (or for another store) a
+/// fresh read.</returns>
+function PurityRoutines(const AStore: ISymbolStore): TArray<TSymbol>;
+
 implementation
 
 uses
@@ -215,6 +241,63 @@ const
   { How many resolved call hops ui-access-in-thread-transitive walks back from a
     UI-touching routine before it gives up. }
   CMaxHops             = 5;
+
+{ ---- purity facts scope (2.1 N26) ------------------------------------------- }
+
+type
+  { The snapshot one scope holds; the store reference keeps the identity check honest. }
+  TPurityFactsSnapshot = class
+    Store       : ISymbolStore;
+    Facts       : TArray<TSymbolFacts>;
+    FactsRead   : Boolean;
+    Routines    : TArray<TSymbol>;
+    RoutinesRead: Boolean;
+  end;
+
+threadvar
+  GPurityScope: TPurityFactsSnapshot;
+
+procedure BeginPurityFactsScope(const AStore: ISymbolStore);
+begin
+  EndPurityFactsScope;
+  if AStore = nil then Exit;
+  GPurityScope:= TPurityFactsSnapshot.Create;
+  GPurityScope.Store:= AStore;
+end;
+
+procedure EndPurityFactsScope;
+begin
+  GPurityScope.Free;
+  GPurityScope:= nil;
+end;
+
+function PurityAllFacts(const AStore: ISymbolStore): TArray<TSymbolFacts>;
+var
+  S: TPurityFactsSnapshot;
+begin
+  S:= GPurityScope;
+  if (S = nil) or (S.Store <> AStore) then Exit(AStore.GetAllSymbolFacts);
+  if not S.FactsRead then
+  begin
+    S.Facts    := AStore.GetAllSymbolFacts;
+    S.FactsRead:= True;
+  end;
+  Result:= Copy(S.Facts); { a copy: a caller that edits its array cannot reach the next one }
+end;
+
+function PurityRoutines(const AStore: ISymbolStore): TArray<TSymbol>;
+var
+  S: TPurityFactsSnapshot;
+begin
+  S:= GPurityScope;
+  if (S = nil) or (S.Store <> AStore) then Exit(AStore.FindSymbolsWithFacts);
+  if not S.RoutinesRead then
+  begin
+    S.Routines    := AStore.FindSymbolsWithFacts;
+    S.RoutinesRead:= True;
+  end;
+  Result:= Copy(S.Routines); { a copy: a caller that edits its array cannot reach the next one }
+end;
 
 { ---- shared helpers -------------------------------------------------------- }
 
@@ -631,6 +714,7 @@ var
   Seen    : TDictionary<string, Boolean>;
   Idents  : TList<TTSNode>;
   LineCache: TDictionary<string, TArray<string>>;
+  BoolEvalOf: TDictionary<string, Boolean>;
 begin
   Findings:= TList<TLintFinding>.Create;
   Facts   := TDictionary<Int64, TSymbolFacts>.Create;
@@ -638,11 +722,12 @@ begin
   Seen    := TDictionary<string, Boolean>.Create;
   Idents  := TList<TTSNode>.Create;
   LineCache:= TDictionary<string, TArray<string>>.Create;
+  BoolEvalOf:= TDictionary<string, Boolean>.Create;
   try
     for var Fi in AStore.GetAllFileIds do
       FileIdOf.AddOrSetValue(AStore.GetFilePath(Fi), Fi);
-    for var F in AStore.GetAllSymbolFacts do Facts.AddOrSetValue(F.SymbolId, F);
-    for var Sym in AStore.FindSymbolsWithFacts do
+    for var F in PurityAllFacts(AStore) do Facts.AddOrSetValue(F.SymbolId, F);
+    for var Sym in PurityRoutines(AStore) do
     begin
       var SF: TSymbolFacts;
       if (not Facts.TryGetValue(Sym.Id, SF)) or (SF.EffectFree <> CEffectFreeNotProven) then Continue;
@@ -664,7 +749,15 @@ begin
         if not AndOrNear(LinesOf(C.FullPath, LineCache), C.CallSiteLine) then Continue;
         { Get answers Tree = nil for a missing or unreadable file. }
         var PF: TParsedFile:= TAstParseCache.Get(C.FullPath);
-        if (PF.Tree = nil) or HasCompleteBoolEval(PF.RawSrc) then Continue;
+        if PF.Tree = nil then Continue;
+        { 2.1 N26: a file's complete-boolean-evaluation answer is read once, not once per call site in it }
+        var CompleteEval: Boolean;
+        if not BoolEvalOf.TryGetValue(C.FullPath, CompleteEval) then
+        begin
+          CompleteEval:= HasCompleteBoolEval(PF.RawSrc);
+          BoolEvalOf.Add(C.FullPath, CompleteEval);
+        end;
+        if CompleteEval then Continue;
         Idents.Clear;
         CollectIdentsOnRow(PF.Tree.RootNode, C.CallSiteLine - 1, Sym.Name, PF.Src, Idents);
         if Idents.Count = 0 then Continue;
@@ -708,6 +801,7 @@ begin
     end;
     Result:= Findings.ToArray;
   finally
+    BoolEvalOf.Free;
     LineCache.Free;
     Idents.Free;
     Seen.Free;
@@ -869,10 +963,10 @@ begin
   ByFile  := TObjectDictionary<Int64, TDictionary<string, TSymbol>>.Create([doOwnsValues]);
   Props   := TList<TTSNode>.Create;
   try
-    for var F in AStore.GetAllSymbolFacts do Facts.AddOrSetValue(F.SymbolId, F);
+    for var F in PurityAllFacts(AStore) do Facts.AddOrSetValue(F.SymbolId, F);
     { Candidate getters: a proven s or g write, keyed per file by the
       lowercase `TClass.Getter` tail of their qualified name. }
-    for var Sym in AStore.FindSymbolsWithFacts do
+    for var Sym in PurityRoutines(AStore) do
     begin
       if (AOnlyFileId <> 0) and (Sym.FileId <> AOnlyFileId) then Continue;
       var SF: TSymbolFacts;
@@ -1050,7 +1144,7 @@ end;
 
 procedure TLoopInvariantRun.LoadFacts;
 begin
-  for var F in FStore.GetAllSymbolFacts do FFacts.AddOrSetValue(F.SymbolId, F);
+  for var F in PurityAllFacts(FStore) do FFacts.AddOrSetValue(F.SymbolId, F);
 end;
 
 function TLoopInvariantRun.SymbolFacts(AId: Int64; out AFacts: TSymbolFacts): Boolean;
@@ -1404,7 +1498,7 @@ begin
     for var Fi in AStore.GetAllFileIds do
       FileIdOf.AddOrSetValue(AStore.GetFilePath(Fi), Fi);
     Run.LoadFacts;
-    for var Sym in AStore.FindSymbolsWithFacts do
+    for var Sym in PurityRoutines(AStore) do
     begin
       var SF: TSymbolFacts;
       if (not Run.SymbolFacts(Sym.Id, SF)) or (SF.EffectFree <> CEffectFreeProven) then Continue;
@@ -1600,7 +1694,7 @@ begin
     if Threads.Count = 0 then Exit(nil);
     for var Fi in AStore.GetAllFileIds do
       FileIdOf.AddOrSetValue(AStore.GetFilePath(Fi), Fi);
-    for var SF in AStore.GetAllSymbolFacts do
+    for var SF in PurityAllFacts(AStore) do
     begin
       if SF.UiAffinity = '' then Continue;
       var U: TSymbol:= SymOf(SF.SymbolId);

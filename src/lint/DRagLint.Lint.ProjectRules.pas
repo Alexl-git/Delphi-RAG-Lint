@@ -4117,8 +4117,8 @@ begin
   try
     for var Fi in AStore.GetAllFileIds do
       FileIdOf.AddOrSetValue(AStore.GetFilePath(Fi), Fi);
-    for var F in AStore.GetAllSymbolFacts do Facts.AddOrSetValue(F.SymbolId, F);
-    for var Sym in AStore.FindSymbolsWithFacts do
+    for var F in PurityAllFacts(AStore) do Facts.AddOrSetValue(F.SymbolId, F);
+    for var Sym in PurityRoutines(AStore) do
     begin
       var SF: TSymbolFacts;
       if not Facts.TryGetValue(Sym.Id, SF) or (SF.EffectFree <> CEffectFreeProven) then Continue;
@@ -4233,8 +4233,8 @@ begin
   Findings:= TList<TLintFinding>.Create;
   Facts   := TDictionary<Int64, TSymbolFacts>.Create;
   try
-    for var F in AStore.GetAllSymbolFacts do Facts.AddOrSetValue(F.SymbolId, F);
-    for var Sym in AStore.FindSymbolsWithFacts do
+    for var F in PurityAllFacts(AStore) do Facts.AddOrSetValue(F.SymbolId, F);
+    for var Sym in PurityRoutines(AStore) do
     begin
       if (not QueryNamed(Sym.Name)) or (not ReturnsValue(Trim(Sym.Signature))) then Continue;
       var SF: TSymbolFacts;
@@ -4446,8 +4446,8 @@ begin
   try
     for var Fi in AStore.GetAllFileIds do
       FileIdOf.AddOrSetValue(AStore.GetFilePath(Fi), Fi);
-    for var F in AStore.GetAllSymbolFacts do Facts.AddOrSetValue(F.SymbolId, F);
-    var Routines: TArray<TSymbol>:= AStore.FindSymbolsWithFacts;
+    for var F in PurityAllFacts(AStore) do Facts.AddOrSetValue(F.SymbolId, F);
+    var Routines: TArray<TSymbol>:= PurityRoutines(AStore);
     { A project routine of its own named Assert (it has a body, so it has facts)
       may be what a bare Assert( binds to, and it is not compiled out. }
     for var R in Routines do
@@ -5603,23 +5603,30 @@ begin
       the same reason as uses-global-census -- a full symbol_facts scan, plus a
       resolved-callers query per proven routine for 14.1, which a post-hoc
       config filter would hide perfectly while still charging for it. }
-    if WantRule('discarded-effect-free-result') and OptedIn('discarded-effect-free-result') then
-      for var Pf1 in CollectDiscardedEffectFreeResult(AStore, AOnlyFileId) do Findings.Add(Pf1);
-    if WantRule('query-name-with-effect') and OptedIn('query-name-with-effect') then
-      for var Pf2 in CollectQueryNameWithEffect(AStore) do Findings.Add(Pf2);
-    { assert-with-side-effect (INBOX 2026-09-23 rule 4): same gate, same reason. }
-    if WantRule('assert-with-side-effect') and OptedIn('assert-with-side-effect') then
-      for var Pf3 in CollectAssertWithSideEffect(AStore) do Findings.Add(Pf3);
-    { lane B-EFFECT (DRagLint.Lint.EffectRules): same gate, same reason. }
-    if WantRule('side-effect-in-short-circuit') and OptedIn('side-effect-in-short-circuit') then
-      for var Pf4 in CollectSideEffectInShortCircuit(AStore, AOnlyFileId) do Findings.Add(Pf4);
-    if WantRule('property-getter-with-effect') and OptedIn('property-getter-with-effect') then
-      for var Pf5 in CollectPropertyGetterWithEffect(AStore, AOnlyFileId) do Findings.Add(Pf5);
-    if WantRule('ui-access-in-thread-transitive') and OptedIn('ui-access-in-thread-transitive') then
-      for var Pf6 in CollectUiAccessInThreadTransitive(AStore, AOnlyFileId) do Findings.Add(Pf6);
-    { 1.42: same gate, same reason. }
-    if WantRule('effect-free-in-loop-invariant') and OptedIn('effect-free-in-loop-invariant') then
-      Findings.AddRange(CollectEffectFreeInLoopInvariant(AStore, AOnlyFileId));
+    { 2.1 N26: the seven read symbol_facts and the routines with facts ONCE between them (PurityAllFacts /
+      PurityRoutines); nothing writes the store during the block. }
+    BeginPurityFactsScope(AStore);
+    try
+      if WantRule('discarded-effect-free-result') and OptedIn('discarded-effect-free-result') then
+        for var Pf1 in CollectDiscardedEffectFreeResult(AStore, AOnlyFileId) do Findings.Add(Pf1);
+      if WantRule('query-name-with-effect') and OptedIn('query-name-with-effect') then
+        for var Pf2 in CollectQueryNameWithEffect(AStore) do Findings.Add(Pf2);
+      { assert-with-side-effect (INBOX 2026-09-23 rule 4): same gate, same reason. }
+      if WantRule('assert-with-side-effect') and OptedIn('assert-with-side-effect') then
+        for var Pf3 in CollectAssertWithSideEffect(AStore) do Findings.Add(Pf3);
+      { lane B-EFFECT (DRagLint.Lint.EffectRules): same gate, same reason. }
+      if WantRule('side-effect-in-short-circuit') and OptedIn('side-effect-in-short-circuit') then
+        for var Pf4 in CollectSideEffectInShortCircuit(AStore, AOnlyFileId) do Findings.Add(Pf4);
+      if WantRule('property-getter-with-effect') and OptedIn('property-getter-with-effect') then
+        for var Pf5 in CollectPropertyGetterWithEffect(AStore, AOnlyFileId) do Findings.Add(Pf5);
+      if WantRule('ui-access-in-thread-transitive') and OptedIn('ui-access-in-thread-transitive') then
+        for var Pf6 in CollectUiAccessInThreadTransitive(AStore, AOnlyFileId) do Findings.Add(Pf6);
+      { 1.42: same gate, same reason. }
+      if WantRule('effect-free-in-loop-invariant') and OptedIn('effect-free-in-loop-invariant') then
+        Findings.AddRange(CollectEffectFreeInLoopInvariant(AStore, AOnlyFileId));
+    finally
+      EndPurityFactsScope;
+    end;
     Inc(TPurity, Tick - T0);
     T0:= Tick;
 

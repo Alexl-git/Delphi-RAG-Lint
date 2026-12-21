@@ -420,7 +420,8 @@ uses
   DLT.Area.V210n17 in 'areas\v210n17\DLT.Area.V210n17.pas',
   DLT.Area.V210sonar18 in 'areas\v210sonar18\DLT.Area.V210sonar18.pas',
   DLT.Area.V210testread in 'areas\v210testread\DLT.Area.V210testread.pas',
-  DLT.Area.V210testverb in 'areas\v210testverb\DLT.Area.V210testverb.pas';
+  DLT.Area.V210testverb in 'areas\v210testverb\DLT.Area.V210testverb.pas',
+  DLT.Area.V210lintspeed3b in 'areas\v210lintspeed3b\DLT.Area.V210lintspeed3b.pas';
 
 const
   EXIT_FAILED = 1;
