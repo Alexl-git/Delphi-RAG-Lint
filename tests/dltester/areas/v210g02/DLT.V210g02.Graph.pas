@@ -19,7 +19,6 @@ type
   strict private
     FFx: TT4e7Fx;
     function Graph(const pFormat: string; const pExtra: array of string): string;
-    function CommunityOfNode(const pJson, pNodeId: string): Integer;
   public
     /// <summary>Writes the project and indexes it.</summary>
     [Setup] procedure Setup;
@@ -48,6 +47,8 @@ uses
 
 const
   GROUP_SIZE = 5;
+  NO_NODE = -9;
+  LAST_COMMUNITY = 1;
 
 procedure TDLV210G02Test.Setup;
 begin
@@ -95,10 +96,10 @@ begin
   Result:= R.Out;
 end;
 
-{ the community of the node pNodeId in the "nodes" array of pJson (json: id; graphify: label); -9 = no such node }
-function TDLV210G02Test.CommunityOfNode(const pJson, pNodeId: string): Integer;
+{ the community of the node pNodeId in the "nodes" array of pJson (json: id; graphify: label); NO_NODE = no such node }
+function CommunityOfNode(const pJson, pNodeId: string): Integer;
 begin
-  Result:= -9;
+  Result:= NO_NODE;
   var Doc:= TJSONObject.ParseJSONValue(pJson.Substring(pJson.IndexOf('{')));
   try
     Assert.IsNotNull(Doc, 'no JSON');
@@ -106,8 +107,8 @@ begin
     begin
       var Node:= Item as TJSONObject;
       var Id: string:= '';
-      if not Node.TryGetValue<string>('id', Id) or (Id <> pNodeId) then
-        if not Node.TryGetValue<string>('label', Id) or not SameText(Id, pNodeId) then Continue;
+      if (not Node.TryGetValue<string>('id', Id) or (Id <> pNodeId)) and
+        (not Node.TryGetValue<string>('label', Id) or not SameText(Id, pNodeId)) then Continue;
       Assert.IsTrue(Node.TryGetValue<Integer>('community', Result), 'node ' + pNodeId + ' has no community: ' + Node.ToJSON);
     end;
   finally
@@ -122,11 +123,11 @@ begin
   try
     for var Item in Doc.GetValue<TJSONArray>('nodes') do
     begin
-      var Community: Integer:= -9;
+      var Community: Integer:= NO_NODE;
       Assert.IsTrue((Item as TJSONObject).TryGetValue<Integer>('community', Community), 'a node without community: ' + Item.ToJSON);
       { the project file is no unit of the graph: -1 = none }
       if (Item as TJSONObject).GetValue<string>('source_file').EndsWith('.dpr') then Assert.AreEqual(-1, Community, 'project file')
-      else Assert.IsTrue(Community in [0, 1], 'community ' + IntToStr(Community) + ': ' + Item.ToJSON);
+      else Assert.IsTrue((Community >= 0) and (Community <= LAST_COMMUNITY), 'community ' + IntToStr(Community) + ': ' + Item.ToJSON);
     end;
   finally
     Doc.Free;

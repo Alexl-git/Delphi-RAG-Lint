@@ -440,11 +440,7 @@
     "version": "2.0.0"
   },
   "features/export-graph-dot.md": {
-<<<<<<< HEAD
-    "hash": "f6be766e68b420ec789d3fd070b9460d31b6514447d24af41dd8e5f9605ccb33",
-=======
-    "hash": "f8a4b8cba5035fabd547d8784b490238cfd85ddbb63e1d44679d470517afe633",
->>>>>>> lane/v210-g06
+    "hash": "4cbe3d27862d51f9bd67012a923faf4868843abf9e18afea73af09305ba133fb",
     "version": "2.0.0"
   },
   "features/export-to-obsidian.md": {

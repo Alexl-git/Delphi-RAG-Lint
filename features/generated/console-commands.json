@@ -2432,10 +2432,10 @@
       "groupId": "graphs-reports",
       "entry": "export-graph-dot",
       "title": "Export Graph (DOT)",
-      "about": "Exports the call/reference graph as DOT, Mermaid, JSON or HTML, or (graphify) as one graph.json of resolved units, symbols and links for AI clients",
+      "about": "Exports the call/reference graph as DOT, Mermaid, JSON or HTML, as graphify graph.json for AI clients, or as Cypher for Neo4j / FalkorDB",
       "wikiPage": "Export-Graph-DOT",
-      "usage": "graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify] [--name <root-substr>] [--output <file>] [--render <folder>]",
-      "summary": "--format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output\n--with-docs <dir|file|glob> (json, graphify): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)",
+      "usage": "graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>]",
+      "summary": "--format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output\n--with-docs <dir|file|glob> (json, graphify, cypher): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)\n--communities (dot, json, html, graphml, graphify, cypher): the community of each unit (Louvain, as `drag-lint communities`) on every node, -1 = none; dot fills one colour per community and adds a legend",
       "params": [
         {
           "name": "--db",
@@ -2445,9 +2445,9 @@
         },
         {
           "name": "--format",
-          "arg": "dot|mermaid|json|html|graphml|graphify",
+          "arg": "dot|mermaid|json|html|graphml|graphify|cypher",
           "kind": "enum",
-          "values": ["dot", "mermaid", "json", "html", "graphml", "graphify"]
+          "values": ["dot", "mermaid", "json", "html", "graphml", "graphify", "cypher"]
         },
         {
           "name": "--name",
@@ -9213,6 +9213,7 @@
       "wikiPage": "test-results",
       "usage": "import-tests --in <results.xml> [--in <results.xml> ...] --db <db> [--json]",
       "summary": "reads the result file of a test run (NUnit 2 as DUnitX writes it, NUnit 3, or JUnit; the root element decides, any other root is refused by name)\nand matches every test to a [Test] method of the index (unit + class + method; a data-driven case matches its method and stays its own row).\nKeeps the last import in <db>.tests.json and adds one summary line (date, counts, failed names) to <db>.tests.jsonl; the index is not written.\nMachine name, user name and working folder of the file are never kept. Tests that match no method are listed.\nExit 0 = imported; 1 = a file could not be written; 2 = usage, a missing file, an unknown root element or an unreadable index; 3 = unknown flag.",
+      "writes": true,
       "params": [
         {
           "name": "--in",

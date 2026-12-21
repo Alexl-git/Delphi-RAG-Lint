@@ -17,7 +17,7 @@
     {
       "type": "cli",
       "verb": "graph",
-      "usage": "drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>]",
+      "usage": "drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>] [--communities]",
       "flags": [
         {
           "name": "--db",
@@ -51,10 +51,13 @@
         {
           "name": "--with-docs",
           "arg": "<dir|file|glob>"
+        },
+        {
+          "name": "--communities"
         }
       ],
       "helpOrder": 33,
-      "help": ["  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>]", "                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output", "                               --with-docs <dir|file|glob> (json, graphify, cypher): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)"]
+      "help": ["  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>]", "                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output", "                               --with-docs <dir|file|glob> (json, graphify, cypher): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)", "                               --communities (dot, json, html, graphml, graphify, cypher): the community of each unit (Louvain, as `drag-lint communities`) on every node, -1 = none; dot fills one colour per community and adds a legend"]
     }
   ],
   "audience": "both",
@@ -85,14 +88,18 @@
       "command": "drag-lint graph --db <db> --format cypher --output graph.cypher"
     },
     {
+      "ask": "How do I colour the graph by community, or put the community on every node?",
+      "command": "drag-lint graph --db <db> --format dot --communities"
+    },
+    {
       "ask": "How do I root the graph at one name?",
       "command": "drag-lint graph --db <db> --name <root-substr>"
     }
   ],
   "verified": {
-    "date": "2026-12-20",
+    "date": "2026-12-21",
     "by": "ENGINE",
     "build": "2.0.0",
-    "surfaceHash": "cb1f4a5697f08dc5d798e72efaf5e490454261e79e65487e574d2bda98dfa2c2"
+    "surfaceHash": "2de16bd2a3b01be6294a88b3020d87b7f4b4001f50b23b6d5bcf8e1e2468f735"
   }
 }
