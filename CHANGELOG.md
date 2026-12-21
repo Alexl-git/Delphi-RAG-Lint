@@ -4,6 +4,11 @@ All notable changes to Delphi-RAG-Lint. When you update, read the sections betwe
 your version and the new one. What stays stable: "Stability" in README.md.
 
 
+## v2.2.0 -- unreleased
+
+### Refactoring
+- `change-signature` no longer drops comments: a block comment inside a kept argument moves with that argument; any other comment in a rewritten parameter or argument list (a `//` comment or a directive in the arguments, a comment on a removed argument, any comment in a rewritten header) refuses with the new code `comment-in-list`. An added parameter named `Result` on a function or `Self` on a method refuses (`bad-request`; they are the implicit locals, E2004) even when the body never names them. Method resolution clauses stay refused (`family-mismatch`), now pinned at `--apply`.
+
 ## v2.1.0 -- unreleased
 
 Extraction (extractor 2.1.0) and resolution (resolver 2.1.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its call edges (generic-method chains, casts to generic instances, `with` over library types, argument types in overload choice).
