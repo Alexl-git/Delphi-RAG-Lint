@@ -72,6 +72,17 @@
       ]
     },
     {
+      "type": "ide-menu",
+      "path": "drag-lint > Refactor > Extract Superclass...",
+      "steps": ["Open the unit and put the caret on the class name", "Choose drag-lint > Refactor > Extract Superclass...", "Check the Class and Base class fields, tick the Members to pull up, press Preview and read the diff", "Press Apply (it needs the active project and a saved unit) and the editor reloads the changed file"]
+    },
+    {
+      "type": "ide-context",
+      "host": "Editor",
+      "caption": "drag-lint > Extract Superclass...",
+      "steps": ["Put the caret on a class name", "Right-click in the editor, open the drag-lint submenu and choose Extract Superclass...", "Use the dialog as described under Refactor > Extract Superclass..."]
+    },
+    {
       "type": "mcp",
       "tool": "extract_superclass"
     }
@@ -81,6 +92,6 @@
     "date": "2026-12-21",
     "by": "ENGINE",
     "build": "2.0.0",
-    "surfaceHash": "2d237650db066abb946550cb337eac233dbd94239b09f7cde4c0b26444899ffa"
+    "surfaceHash": "3bfd378c15c6cdb81cef195af20072e2073f34599c78e2989344b62beee0333a"
   }
 }

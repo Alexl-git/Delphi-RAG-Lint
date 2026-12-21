@@ -31,11 +31,6 @@ function ExtractSuperclassFields(const pClass, pBaseName: string; const pMembers
 /// <returns>The bare class name plus 'Base' (TFoo gives TFooBase); '' for an empty reference.</returns>
 function DefaultBaseName(const pClass: string): string;
 
-/// <summary>The bare class name of a class reference.</summary>
-/// <param name="pClass">unit.TFoo or TFoo.</param>
-/// <returns>The part after the last dot.</returns>
-function BareClassName(const pClass: string): string;
-
 /// <summary>The read-only SQL that lists the pull-up candidates (fields, methods, properties) of a class of the project database.</summary>
 /// <param name="pClass">The class reference; only its bare name is used.</param>
 /// <returns>One SELECT in declaration order, free of double quotes so it survives a quoted argument; '' when the bare name is not an identifier.</returns>
@@ -53,6 +48,10 @@ uses
   System.SysUtils,
   System.JSON,
   System.Generics.Collections;
+
+const
+  MEMBERS_SQL = 'SELECT m.name FROM symbols m JOIN symbols c ON c.id = m.parent_id WHERE c.kind = ''class'' AND c.name = ''%s'' ' +
+    'AND m.kind IN (''field'', ''method'', ''property'') ORDER BY c.id, m.start_line';
 
 function BareClassName(const pClass: string): string;
 begin
@@ -87,8 +86,8 @@ function ClassMembersSql(const pClass: string): string;
 begin
   var Bare: string:= BareClassName(pClass);
   if not IsIdentifier(Bare) then Exit('');
-  Result:= 'SELECT m.name FROM symbols m JOIN symbols c ON c.id = m.parent_id WHERE c.kind = ''class'' AND c.name = ''' +
-    Bare + ''' AND m.kind IN (''field'', ''method'', ''property'') ORDER BY c.id, m.start_line';
+  { Bare is a checked identifier (letters, digits, underscore), so nothing of it can leave the quoted literal. }
+  Result:= Format(MEMBERS_SQL, [Bare]);
 end;
 
 function ParseClassMembers(const pJson: string; out pMembers: TArray<string>): Boolean;
