@@ -98,6 +98,10 @@ object DLConsoleForm: TDLConsoleForm
       Caption = 'Settings'
       ImageIndex = 1
     end
+    object tsMcp: TTabSheet
+      Caption = 'MCP tools'
+      ImageIndex = 2
+    end
   end
   object lblStatus: TStaticText
     Left = 0
