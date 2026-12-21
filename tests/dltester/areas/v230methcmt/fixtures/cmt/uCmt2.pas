@@ -13,10 +13,10 @@ type
     procedure Line;
   end;
 implementation
-procedure Y;
+procedure Y;  // dl:ok empty-procedure-body@ae0a -- REVIEWED 2026-12-21 LZ23-1: parser-input fixture of DLTester area; the empty/unused shape is what the test asserts (never compiled), changing it would change the test
 begin
 end;
-procedure TFoo.TBar.Ctl;
+procedure TFoo.TBar.Ctl;  // dl:ok method-could-be-static@616f -- REVIEWED 2026-12-21 LZ23-1: parser-input fixture of DLTester area; the empty/unused shape is what the test asserts (never compiled), changing it would change the test
 begin
   Y; // ENC:uCmt2.TFoo.TBar.Ctl
 end;
