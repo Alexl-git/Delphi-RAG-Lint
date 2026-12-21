@@ -121,7 +121,6 @@ tests/autotest/run_v166_TAILS_runner_default_exe.ps1	release	default: fast (6.5 
 tests/autotest/run_v167_DOTFIX.ps1	release	default: fast (2.5 s)	2.5
 tests/autotest/run_v167_PIPEMOD_cancel.ps1	weekly	rule slow: 50.0 s >= 20 s	50.0
 tests/autotest/run_v167_PIPEMOD_host.ps1	weekly	rule slow: 31.1 s >= 20 s	31.1
-tests/autotest/run_v167_RCF3.ps1	weekly	rule slow: 181.4 s >= 20 s	181.4
 tests/autotest/run_v168_STORE2_golden.ps1	weekly	rule slow: 108.4 s >= 20 s	108.4
 tests/autotest/run_verify_index_guard.ps1	release	default: fast (6.6 s)	6.6
 tests/autotest/run_vscode_extension_installed_guard.ps1	release	default: fast (3.4 s)	3.4

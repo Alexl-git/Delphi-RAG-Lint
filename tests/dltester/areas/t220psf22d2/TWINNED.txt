@@ -1,0 +1,2 @@
+# PSF22D2 (2.2) -- proof rows (PARITY / RED / TWINNED) of the runners this lane retired; AGREE in parity\AGREE.tsv
+run_v167_RCF3.ps1 -> DLT.T4e10.V167Rcf3 (160 runner labels = 160 twin ids; check-for-check; the twin is native, it never ran the script) DELETED 2.2 PSF22D2 (exe-mode AGREE PASS/PASS 160/160, same engine; RED: stub engine, twin 94 of 160 failed, runner failed the same R checks and aborted at A)
