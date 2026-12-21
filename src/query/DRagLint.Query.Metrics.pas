@@ -60,8 +60,8 @@ type
   /// <summary>Raised by LoadMetrics when the index cannot be read.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas) ?, DRagLint.CLI.Metrics.Execute (DRagLint.CLI.Metrics.pas) ?, DRagLint.Lint.DataClump.CollectDataClump (DRagLint.Lint.DataClump.pas) ?, DRagLint.Lint.SpeculativeGenerality.CollectSpeculativeGenerality (DRagLint.Lint.SpeculativeGenerality.pas) ?, DRagLint.Query.Metrics.LoadMetrics (DRagLint.Query.Metrics.pas)</para>
-  /// <para>Used in units: DRagLint.CLI.Coverage, DRagLint.CLI.Metrics, DRagLint.Lint.DataClump, DRagLint.Lint.SpeculativeGenerality, DRagLint.Query.Metrics</para>
+  /// <para>Used by: DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas) ?, DRagLint.CLI.Metrics.Execute (DRagLint.CLI.Metrics.pas) ?, DRagLint.CLI.TeamExport.ExportTeamBundle (DRagLint.CLI.TeamExport.pas) ?, DRagLint.Lint.DataClump.CollectDataClump (DRagLint.Lint.DataClump.pas) ?, DRagLint.Query.Metrics.LoadMetrics (DRagLint.Query.Metrics.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.CLI.Coverage, DRagLint.CLI.Metrics, DRagLint.CLI.TeamExport, DRagLint.Lint.DataClump, DRagLint.Lint.SpeculativeGenerality, DRagLint.Query.Metrics</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   EMetricsError = class(Exception);
@@ -86,8 +86,8 @@ type
   /// <remarks>
   /// Plain value record; no ownership.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Q.FindingsMap.pas) ?, declaration (DRagLint.Charts.Q.Hotspots.pas) ?, declaration (DRagLint.CLI.Coverage.pas) ?, DRagLint.CLI.Coverage.MatchCoverage (DRagLint.CLI.Coverage.pas) ?, DRagLint.Query.Metrics.NewRow (DRagLint.Query.Metrics.pas) (+28 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Q.FindingsMap, DRagLint.Charts.Q.Hotspots, DRagLint.CLI.Coverage, DRagLint.CLI.Metrics, DRagLint.Query.Metrics</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Q.FindingsMap.pas) ?, declaration (DRagLint.Charts.Q.Hotspots.pas) ?, declaration (DRagLint.CLI.Coverage.pas) ?, DRagLint.Explorer.Overlay.AddCoverage (DRagLint.Explorer.Overlay.pas), DRagLint.Query.Metrics.NewRow (DRagLint.Query.Metrics.pas) (+30 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Q.FindingsMap, DRagLint.Charts.Q.Hotspots, DRagLint.CLI.Coverage, DRagLint.CLI.Metrics, DRagLint.Explorer.Overlay, DRagLint.Query.Metrics</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TMetricRow = record
@@ -229,7 +229,13 @@ type
   end;
 
   /// <summary>The duplication figures of a metrics run that asked for them (SQ-7).</summary>
-  /// <remarks>Plain value record; Measured = False means the run did not ask and every number is 0.</remarks>
+  /// <remarks>
+  /// Plain value record; Measured = False means the run did not ask and every number is 0.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.Metrics.pas) ?, DRagLint.Query.Metrics.DuplicationJson (DRagLint.Query.Metrics.pas) ?, DRagLint.Query.Metrics.MeasureDuplication (DRagLint.Query.Metrics.pas)</para>
+  /// <para>Used in units: DRagLint.Query.Metrics</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDuplicationFigures = record
     /// <summary>True when TMetricsOptions.Duplication was set.</summary>
     Measured: Boolean;
@@ -253,7 +259,7 @@ type
   /// then path; Folders by path (all case-insensitive). ParamGroups: most routines first, then
   /// most parameters, then the first parameter. SingleHeirs: by kind, then name.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas) ?, DRagLint.CLI.Metrics.SaveSnapshot (DRagLint.CLI.Metrics.pas) ?, DRagLint.CLI.Metrics.WriteSections (DRagLint.CLI.Metrics.pas) ?, DRagLint.CLI.Metrics.WriteText (DRagLint.CLI.Metrics.pas) ?, DRagLint.Query.Metrics.TMetricsLoader.Run (DRagLint.Query.Metrics.pas) (+6 more)</para>
+  /// <para>Used by: declaration (DRagLint.CLI.Metrics.pas) ?, DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas) ?, DRagLint.CLI.Metrics.WriteSections (DRagLint.CLI.Metrics.pas) ?, DRagLint.CLI.Metrics.WriteText (DRagLint.CLI.Metrics.pas) ?, DRagLint.Query.Metrics.TMetricsLoader.Run (DRagLint.Query.Metrics.pas) (+8 more)</para>
   /// <para>Used in units: DRagLint.CLI.Coverage, DRagLint.CLI.Metrics, DRagLint.Lint.DataClump, DRagLint.Lint.SpeculativeGenerality, DRagLint.Query.Metrics</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -281,7 +287,7 @@ type
 /// <returns>The default options.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.FindingsMap.TFindingsMap.LoadUnits (DRagLint.Charts.Q.FindingsMap.pas), DRagLint.Charts.Q.Hotspots.Emit (DRagLint.Charts.Q.Hotspots.pas), DRagLint.Charts.Q.Risk.Emit (DRagLint.Charts.Q.Risk.pas), DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Metrics.Execute (DRagLint.CLI.Metrics.pas) (+2 more)</para>
+/// <para>Called from: DRagLint.Charts.Q.FindingsMap.TFindingsMap.LoadUnits (DRagLint.Charts.Q.FindingsMap.pas), DRagLint.Charts.Q.Hotspots.Emit (DRagLint.Charts.Q.Hotspots.pas), DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Metrics.Execute (DRagLint.CLI.Metrics.pas), DRagLint.CLI.TeamExport.ExportTeamBundle (DRagLint.CLI.TeamExport.pas) (+3 more)</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -296,7 +302,7 @@ function DefaultMetricsOptions: TMetricsOptions;
 /// <remarks>
 /// Not thread-safe; opens its own store and closes it before returning.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.FindingsMap.TFindingsMap.LoadUnits (DRagLint.Charts.Q.FindingsMap.pas), DRagLint.Charts.Q.Hotspots.Emit (DRagLint.Charts.Q.Hotspots.pas), DRagLint.Charts.Q.Risk.Emit (DRagLint.Charts.Q.Risk.pas), DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Metrics.Execute (DRagLint.CLI.Metrics.pas) (+2 more)</para>
+/// <para>Called from: DRagLint.Charts.Q.FindingsMap.TFindingsMap.LoadUnits (DRagLint.Charts.Q.FindingsMap.pas), DRagLint.Charts.Q.Hotspots.Emit (DRagLint.Charts.Q.Hotspots.pas), DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Metrics.Execute (DRagLint.CLI.Metrics.pas), DRagLint.CLI.TeamExport.ExportTeamBundle (DRagLint.CLI.TeamExport.pas) (+3 more)</para>
 /// <para>Calls: DRagLint.Query.Metrics.TMetricsLoader.Create, DRagLint.Query.Metrics.TMetricsLoader.Run, System.SysUtils.Exception.Create/1, System.SysUtils.FileExists</para>
 /// <para>Returns: LLoader.Run(pDbPath)</para>
 /// <para>Catches: EMetricsError (re-raise); Exception (raises EMetricsError)</para>

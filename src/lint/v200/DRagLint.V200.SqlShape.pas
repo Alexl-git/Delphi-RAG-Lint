@@ -45,7 +45,13 @@ type
   TSqlIssueKind = (sikNullCompare, sikNullNotIn, sikInsertNoColumns, sikJoinedWords, sikLeadingWildcard);
 
   /// <summary>One defect of a SQL text.</summary>
-  /// <remarks>Detail is the text a message shows: the comparison operator, the table, or the two joined words.</remarks>
+  /// <remarks>
+  /// Detail is the text a message shows: the comparison operator, the table, or the two joined words.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V200.SqlShape.InsertWithoutColumns (DRagLint.V200.SqlShape.pas), DRagLint.V200.SqlShape.IssueAt (DRagLint.V200.SqlShape.pas), DRagLint.V200.SqlShape.JoinedAt (DRagLint.V200.SqlShape.pas), DRagLint.V200.SqlShape.LeadingWildcard (DRagLint.V200.SqlShape.pas), DRagLint.V200.SqlShape.NullCompared (DRagLint.V200.SqlShape.pas) (+9 more)</para>
+  /// <para>Used in units: DRagLint.V200.SqlRules, DRagLint.V200.SqlShape</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSqlIssue = record
     /// <summary>The defect.</summary>
     Kind  : TSqlIssueKind;
@@ -60,15 +66,32 @@ type
 /// <summary>True when the text is a SQL statement, or a piece of one that begins with a condition keyword.</summary>
 /// <param name="ASql">The text; may hold SQL_HOLE.</param>
 /// <returns>False for prose and for text whose first word is no SQL verb.</returns>
-/// <remarks>A statement needs its second keyword too (SELECT .. FROM, UPDATE .. SET, INSERT .. INTO).</remarks>
+/// <remarks>
+/// A statement needs its second keyword too (SELECT .. FROM, UPDATE .. SET, INSERT .. INTO).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V200.SqlSource.ReadDfmSqlTexts (DRagLint.V200.SqlSource.pas), DRagLint.V200.SqlSource.TPasSqlTexts.Keep (DRagLint.V200.SqlSource.pas)</para>
+/// <para>Calls: DRagLint.V200.SqlShape.IsSqlTokens, DRagLint.V200.SqlShape.TokeniseSql</para>
+/// <para>Returns: IsSqlTokens(TokeniseSql(ASql))</para>
+/// <seealso cref="DRagLint.V200.SqlShape.IsSqlTokens"/>
+/// <seealso cref="DRagLint.V200.SqlShape.TokeniseSql"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LooksLikeSql(const ASql: string): Boolean;
 
 /// <summary>The defects inside one SQL text: NULL compared with = or &lt;&gt;, NULL in a NOT IN list, INSERT without a
 /// column list, LIKE with a leading wildcard.</summary>
 /// <param name="ASql">The text; may hold SQL_HOLE.</param>
 /// <returns>The defects in text order; nil when none.</returns>
-/// <remarks>An assignment (UPDATE .. SET X = NULL, a PSQL assignment, a default value) is not a comparison: only a comparison
-/// whose left operand follows a condition keyword or an opening bracket is reported.</remarks>
+/// <remarks>
+/// An assignment (UPDATE .. SET X = NULL, a PSQL assignment, a default value) is not a comparison: only a comparison
+/// whose left operand follows a condition keyword or an opening bracket is reported.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V200.SqlRules.TFindingList.Check (DRagLint.V200.SqlRules.pas)</para>
+/// <para>Calls: DRagLint.V200.SqlShape.IssueAt, DRagLint.V200.SqlShape.TokeniseSql</para>
+/// <seealso cref="DRagLint.V200.SqlShape.IssueAt"/>
+/// <seealso cref="DRagLint.V200.SqlShape.TokeniseSql"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FindSqlIssues(const ASql: string): TArray<TSqlIssue>;
 
 /// <summary>The places where two string literals were joined with no blank and a SQL keyword ran into its neighbour.</summary>

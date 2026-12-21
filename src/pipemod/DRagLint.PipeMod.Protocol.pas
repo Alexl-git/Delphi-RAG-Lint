@@ -200,7 +200,13 @@ type
   end;
 
   /// <summary>A protocol error: raised by a driver or the skeleton, sent as an error frame (3.6).</summary>
-  /// <remarks>Msg must be 7-bit ASCII and must never carry a credential; Native is scrubbed before it is sent.</remarks>
+  /// <remarks>
+  /// Msg must be 7-bit ASCII and must never carry a credential; Native is scrubbed before it is sent.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.PipeMod.Client.OsCheck (DRagLint.PipeMod.Client.pas), DRagLint.PipeMod.Client.TPipeModClient.Died (DRagLint.PipeMod.Client.pas), DRagLint.PipeMod.Client.TPipeModClient.ErrorOf (DRagLint.PipeMod.Client.pas), DRagLint.PipeMod.Client.TPipeModClient.NextFrame (DRagLint.PipeMod.Client.pas), DRagLint.PipeMod.Client.TPipeModClient.Request (DRagLint.PipeMod.Client.pas) (+82 more)</para>
+  /// <para>Used in units: DRagLint.CLI.Data, DRagLint.PipeMod.Client, DRagLint.PipeMod.CsvText, DRagLint.PipeMod.Driver, DRagLint.PipeMod.Job, DRagLint.PipeMod.ModuleMain, DRagLint.PipeMod.Protocol, DRagLint.PipeMod.RegenAdapter, DRagLint.PipeMod.Registry, DRagLint.PipeMod.Wire</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EPipeModError = class(Exception)
   private
     FCode: string;
@@ -377,7 +383,16 @@ function PmErrorMessage(pId: Int64; const pError: EPipeModError; const pSecrets:
 /// <param name="pText">The text.</param>
 /// <param name="pSecrets">The secrets (empty strings ignored).</param>
 /// <returns>The scrubbed 7-bit ASCII text.</returns>
-/// <remarks>Also masks 'password=...' / 'pwd=...' key values up to the next ';' or end of text.</remarks>
+/// <remarks>
+/// Also masks 'password=...' / 'pwd=...' key values up to the next ';' or end of text.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.PipeMod.Client.TPipeModClient.Scrub (DRagLint.PipeMod.Client.pas), DRagLint.PipeMod.Client.TPmModuleProcess.AddStderrLine (DRagLint.PipeMod.Client.pas), DRagLint.PipeMod.ModuleMain.RunCli (DRagLint.PipeMod.ModuleMain.pas), DRagLint.PipeMod.ModuleMain.TPmCliContext.Log (DRagLint.PipeMod.ModuleMain.pas), DRagLint.PipeMod.ModuleMain.TPmCliContext.Warning (DRagLint.PipeMod.ModuleMain.pas) (+5 more)</para>
+/// <para>Calls: DRagLint.PipeMod.Protocol.MaskKeyValues, DRagLint.PipeMod.Protocol.PmAscii, System.SysUtils.StringReplace</para>
+/// <seealso cref="DRagLint.PipeMod.Protocol.MaskKeyValues"/>
+/// <seealso cref="DRagLint.PipeMod.Protocol.PmAscii"/>
+/// <seealso cref="System.SysUtils.StringReplace"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PmScrub(const pText: string; const pSecrets: TArray<string>): string;
 
 /// <summary>Text reduced to 7-bit printable ASCII ('?' for anything else; tab / CR / LF become a space).</summary>

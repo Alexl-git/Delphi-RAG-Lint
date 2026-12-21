@@ -43,7 +43,7 @@ function DoWorkspace(const AArgs: TArgs): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.FormsMap.GenerateFormsCsv/4, System.SysUtils.Format/2, Write, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.Core.OutputEncoding.WriteOutputFile/2, DRagLint.FormsMap.GenerateFormsCsv/4, System.SysUtils.Format/2, Write, Writeln</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.ExplicitDbsExist"/>
@@ -64,7 +64,7 @@ function DoFormsCsv(const AArgs: TArgs): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.Core.CliError.WriteCliError, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.MenuTree.Dfm.AddDfmRoots, DRagLint.MenuTree.TMenuTree.ToJson, DRagLint.MenuTree.TMenuTree.ToPaths, DRagLint.MenuTree.TMenuTree.ToText, DRagLint.MenuTree.TMenuWalker.Create, DRagLint.MenuTree.TMenuWalker.Walk, System.SysUtils.LowerCase/1, Write, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.Core.CliError.WriteCliError, DRagLint.Core.OutputEncoding.WriteOutputFile/2, DRagLint.MenuTree.Dfm.AddDfmRoots, DRagLint.MenuTree.TMenuTree.ToJson, DRagLint.MenuTree.TMenuTree.ToPaths, DRagLint.MenuTree.TMenuTree.ToText, DRagLint.MenuTree.TMenuWalker.Create, DRagLint.MenuTree.TMenuWalker.Walk, System.SysUtils.LowerCase/1, Write, Writeln</para>
 /// <para>Returns: 2; EXIT_STALE_INDEX; 1; 0</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 66 lines (full implementation)</para>
 /// <para>Catches: EMenuTreeSetup (swallowed); EMenuTreeStale (swallowed); Exception (swallowed)</para>
@@ -86,7 +86,7 @@ function DoMenuTree(const AArgs: TArgs): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.Core.CliError.WriteCliError, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.MenuDrift.ComputeMenuDrift, DRagLint.MenuDrift.TMenuDriftReport.HasDrift, DRagLint.MenuDrift.TMenuDriftReport.ToJson, DRagLint.MenuDrift.TMenuDriftReport.ToText, DRagLint.MenuDrift.TMenuRegistry.Create, DRagLint.MenuDrift.TMenuRegistry.HasAppMenus, DRagLint.MenuDrift.TMenuRegistry.LoadFromDir (+8 more)</para>
+/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.Core.CliError.WriteCliError, DRagLint.Core.OutputEncoding.WriteOutputFile/2, DRagLint.MenuDrift.ComputeMenuDrift, DRagLint.MenuDrift.TMenuDriftReport.HasDrift, DRagLint.MenuDrift.TMenuDriftReport.ToJson, DRagLint.MenuDrift.TMenuDriftReport.ToText, DRagLint.MenuDrift.TMenuRegistry.Create, DRagLint.MenuDrift.TMenuRegistry.HasAppMenus, DRagLint.MenuDrift.TMenuRegistry.LoadFromDir (+8 more)</para>
 /// <para>Returns: 2; EXIT_STALE_INDEX; 1; if Rep.HasDrift then 1</para>
 /// <para>Complexity: 16 (cyclomatic, outer body), 88 lines (full implementation)</para>
 /// <para>Catches: EMenuDriftSetup (swallowed); EMenuTreeSetup (swallowed); EMenuTreeStale (swallowed); Exception (swallowed)</para>

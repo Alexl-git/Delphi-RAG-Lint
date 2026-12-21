@@ -39,7 +39,13 @@ const
 
 type
   /// <summary>The local-time-as-instant check.</summary>
-  /// <remarks>Stateless; class methods only.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V171.RuleRes.TV171RuleResRules.CheckFile (DRagLint.V171.RuleRes.pas)</para>
+  /// <para>Used in units: DRagLint.V171.RuleRes</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLocalTimeCheck = class
   public
     /// <summary>Checks one unit.</summary>

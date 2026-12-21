@@ -12,8 +12,18 @@ uses
 /// <returns>'' without steps. Else one element <c>&lt;section class="step" id="step-N"&gt;</c> for each step, N from 1, with nothing
 /// around them; readable without script. Inside: the heading, the sentence in <c>p.why</c>, the facts in <c>ul.facts</c> (in the data step
 /// the units of a table are links), the links in <c>p.open</c>. A list without entries is left out.</returns>
-/// <remarks>Texts pass HtmlEscape; links are UnitHash / AreaHash. No style, script, event attribute or full path: the
-/// page owns the CSS of <c>.step</c> and the moving between steps.</remarks>
+/// <remarks>
+/// Texts pass HtmlEscape; links are UnitHash / AreaHash. No style, script, event attribute or full path: the
+/// page owns the CSS of <c>.step</c> and the moving between steps.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Explorer.Execute (DRagLint.CLI.Explorer.pas), DRagLint.Explorer.Wiki.TExplorerWiki.LinkedTour (DRagLint.Explorer.Wiki.pas)</para>
+/// <para>Calls: DRagLint.Explorer.TourHtml.AddStep, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
+/// <para>Returns: SB.ToString</para>
+/// <seealso cref="DRagLint.Explorer.TourHtml.AddStep"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function TourHtml(const pModel: TExplorerModel): string;
 
 implementation

@@ -56,8 +56,24 @@ type
 /// <param name="ADbPaths">The session's databases in any order; a path that does not exist or
 /// does not open (an old or broken index) is skipped and keeps its rows.</param>
 /// <returns>The shadow set; IsEmpty when no project index of the list holds a copy.</returns>
-/// <remarks>Opens each database read-only once (schema_meta scan_type and project_copies), quietly:
-/// the reader's own open reports any stale or unreadable index.</remarks>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
+/// <remarks>
+/// Opens each database read-only once (schema_meta scan_type and project_copies), quietly:
+/// the reader's own open reports any stale or unreadable index.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoFindCallersByReceiverType (DRagLint.CLI.pas), DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.DoQueryNameLike (DRagLint.CLI.pas), DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas), DRagLint.CLI.DoQueryText (DRagLint.CLI.pas) (+13 more)</para>
+/// <para>Calls: DRagLint.Query.CopyShadow.ShadowKey, DRagLint.Query.CopyShadow.TCopyShadow.AddStore, DRagLint.Query.CopyShadow.TCopyShadow.Create, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.FileExists</para>
+/// <para>Returns: Shadow</para>
+/// <para>Overload 1 of 2</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <para>Directives: overload</para>
+/// <seealso cref="DRagLint.Query.CopyShadow.ShadowKey"/>
+/// <seealso cref="DRagLint.Query.CopyShadow.TCopyShadow.AddStore"/>
+/// <seealso cref="DRagLint.Query.CopyShadow.TCopyShadow.Create"/>
+/// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LoadShadow(const ADbPaths: TArray<string>): ICopyShadow; overload;
 
 /// <summary>Loads the shadow set of a reader session from stores it already holds open.</summary>

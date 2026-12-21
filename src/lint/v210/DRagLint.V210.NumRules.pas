@@ -45,12 +45,28 @@ const
 
 type
   /// <summary>Checker entry points of the 2.1 number rules; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV210NumRules = class
   public
     /// <summary>Declares the rules of this unit.</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called once at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called once at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="DRagLint.V210.NumRules.TV210NumRules.CheckFile"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas from its parse tree.</summary>
     /// <param name="ACtx">The file being linted; Store may be nil.</param>

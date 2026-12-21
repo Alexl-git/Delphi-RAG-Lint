@@ -19,7 +19,20 @@ const
 /// <returns>One finding per comparison. Eps is a real constant above 0 and at most 0.01, or a name that says epsilon.
 /// Silent when the code already orders the operands: a condition around the test compares the same two values, the
 /// difference is a range (max - min, high - low, until ..), a fraction (X - Trunc(X)) or elapsed time.</returns>
-/// <remarks>The opposite test `(A - B) &gt; Eps` is a common one-sided check and is never reported.</remarks>
+/// <remarks>
+/// The opposite test `(A - B) &gt; Eps` is a common one-sided check and is never reported.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V210.BugShapes.BuildRules (DRagLint.V210.BugShapes.pas)</para>
+/// <para>Calls: DRagLint.V210.BugShape.Support.TBugShapeUnit.Finding, DRagLint.V210.BugShape.Support.TBugShapeUnit.Key, DRagLint.V210.BugShape.Support.TBugShapeUnit.Nodes, DRagLint.V210.BugShape.Support.TBugShapeUnit.Op, DRagLint.V210.BugShape.Support.TBugShapeUnit.Strip, DRagLint.V210.BugShape.Support.TBugShapeUnit.Text, DRagLint.V210.EpsilonNoAbs.IsEpsilon, DRagLint.V210.EpsilonNoAbs.IsGuarded, DRagLint.V210.EpsilonNoAbs.IsOrdered, System.StrUtils.MatchStr, System.SysUtils.Format/2, System.SysUtils.TStringHelper.EndsWith/1, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
+/// <para>Returns: nil</para>
+/// <para>Complexity: 14 (cyclomatic, outer body), 18 lines (full implementation)</para>
+/// <seealso cref="DRagLint.V210.BugShape.Support.TBugShapeUnit.Finding"/>
+/// <seealso cref="DRagLint.V210.BugShape.Support.TBugShapeUnit.Key"/>
+/// <seealso cref="DRagLint.V210.BugShape.Support.TBugShapeUnit.Nodes"/>
+/// <seealso cref="DRagLint.V210.BugShape.Support.TBugShapeUnit.Op"/>
+/// <seealso cref="DRagLint.V210.BugShape.Support.TBugShapeUnit.Strip"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CheckEpsilonNoAbs(AUnit: TBugShapeUnit): TArray<TLintFinding>;
 
 implementation

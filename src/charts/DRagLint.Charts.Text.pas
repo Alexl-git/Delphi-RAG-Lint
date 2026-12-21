@@ -65,7 +65,7 @@ type
 /// Port of ConvertTo-XmlText (Emit-Common.ps1:31). PS trap closed: `$null` reads as
 /// '' (Delphi strings are never nil). The single quote is NOT escaped, as in the PS.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Adapter.Grid.CellOpen (DRagLint.Charts.Adapter.Grid.pas), DRagLint.Charts.Adapter.Grid.GridDot (DRagLint.Charts.Adapter.Grid.pas), DRagLint.Charts.Dot.AddDisclosureRow (DRagLint.Charts.Dot.pas), DRagLint.Charts.Dot.AddRowCluster (DRagLint.Charts.Dot.pas), DRagLint.Charts.Q.ArchDelta.NodeLine (DRagLint.Charts.Q.ArchDelta.pas) (+41 more)</para>
+/// <para>Called from: DRagLint.Charts.Adapter.Grid.CellOpen (DRagLint.Charts.Adapter.Grid.pas), DRagLint.Charts.Adapter.Grid.GridDot (DRagLint.Charts.Adapter.Grid.pas), DRagLint.Charts.Dot.AddDisclosureRow (DRagLint.Charts.Dot.pas), DRagLint.Charts.Dot.AddRowCluster (DRagLint.Charts.Dot.pas), DRagLint.Charts.Q.ArchDelta.NodeLine (DRagLint.Charts.Q.ArchDelta.pas) (+43 more)</para>
 /// <para>Calls: System.SysUtils.TStringHelper.Replace/2</para>
 /// <para>Returns: pS.Replace('&amp;', '&amp;amp;').Replace('&lt;', '&amp;lt;').Replace('&gt;', '&amp;gt;').Replace('"', '&amp;quot;')</para>
 /// <seealso cref="System.SysUtils.TStringHelper.Replace"/>
@@ -118,7 +118,7 @@ function ShortName(const pQName, pUnit: string): string;
 /// and writes every other UTF-8 byte as %XX in UPPERCASE hex (a space is %20, never '+').
 /// The '&amp;amp;' between the two parameters is literal, as the PS emits it.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Ask.TAnchorLinker.Link (DRagLint.Charts.Ask.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.AddFocusBox (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.Butterfly.AddUnitCluster (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas) (+50 more)</para>
+/// <para>Called from: DRagLint.Charts.Ask.TAnchorLinker.Link (DRagLint.Charts.Ask.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.AddFocusBox (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.Butterfly.AddUnitCluster (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas) (+53 more)</para>
 /// <para>Calls: DRagLint.Charts.Text.EscapeDataString, System.SysUtils.IntToStr/1</para>
 /// <seealso cref="DRagLint.Charts.Text.EscapeDataString"/>
 /// <seealso cref="System.SysUtils.IntToStr"/>

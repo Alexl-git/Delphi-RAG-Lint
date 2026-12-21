@@ -15,7 +15,13 @@ uses
 
 type
   /// <summary>Provider entry points of the simplification and platform-call rules; called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.Fix.V210.Modern.FixRule (DRagLint.Fix.V210.Modern.pas), DRagLint.Fix.V210.Modern.RegisterAll (DRagLint.Fix.V210.Modern.pas), DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.Fix.V210.Modern, DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV210ModernRules = class
   public
     /// <summary>Declares the rule ids.</summary>

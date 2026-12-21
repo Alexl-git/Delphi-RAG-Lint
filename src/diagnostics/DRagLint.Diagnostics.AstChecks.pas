@@ -18,7 +18,7 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.CLI.DoCheckAst (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLint (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoLintProject (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoSelfTestUnusedLocals (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RoutineMetricFindings (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Doc.SymbolFacts.TSymbolFactsAnalyzer.Analyze (DRagLint.Doc.SymbolFacts.pas), [drag-lint]DRagLint.Fix.Stmt.FixWriteOnlyLocals (DRagLint.Fix.Stmt.pas), [drag-lint]DRagLint.Fix.Stmt.LoopVarDeclEdits (DRagLint.Fix.Stmt.pas), [drag-lint]DRagLint.Lint.Autofix.BuildAutofixEdits (DRagLint.Lint.Autofix.pas) ?, [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.DoCheckAst (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLint (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoLintProject (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoSelfTestUnusedLocals (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RoutineMetricFindings (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RunLintAll (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Doc.SymbolFacts.TSymbolFactsAnalyzer.Analyze (DRagLint.Doc.SymbolFacts.pas), [drag-lint]DRagLint.Fix.Stmt.FixWriteOnlyLocals (DRagLint.Fix.Stmt.pas), [drag-lint]DRagLint.Fix.Stmt.LoopVarDeclEdits (DRagLint.Fix.Stmt.pas), [drag-lint]DRagLint.Lint.Autofix.BuildAutofixEdits (DRagLint.Lint.Autofix.pas) ?, [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Doc.SymbolFacts, DRagLint.Fix.Stmt, DRagLint.Lint.Autofix, DRagLint.LSP.Completion, DRagLint.MCP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -35,7 +35,7 @@ type
       /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
       /// <seealso cref="System.SysUtils.TEncoding.GetASCII"/>
       /// <seealso cref="System.SysUtils.Trim"/>
-      /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.BuildUnusedLocalFixEdits"/>
+      /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.BeginRunMemo"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function LoadBuiltinAllowlist          : TDictionary<string, Boolean>;
@@ -51,7 +51,6 @@ type
       /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
       /// <seealso cref="System.SysUtils.LowerCase"/>
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.BuildUnusedLocalFixEdits"/>
-      /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.Check"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function IsKeyword(const AName: string): Boolean                     ;
@@ -578,7 +577,7 @@ type
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
       /// <para>Calls: ContainsText, Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Model.TSymbolKindHelper.ToText, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckEnumBareReadScoped.EnumNames, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckEnumBareReadScoped.IsAliasOf, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckEnumBareReadScoped.MatchEnum (+22 more)</para>
       /// <para>Returns: nil; Findings.ToArray</para>
-      /// <para>Complexity: 17 (cyclomatic, outer body), 247 lines (full implementation)</para>
+      /// <para>Complexity: 22 (cyclomatic, outer body), 261 lines (full implementation)</para>
       /// <para>Catches: EEncodingError (swallowed); EInOutError (swallowed)</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
@@ -592,14 +591,36 @@ type
       /// <summary>Opens a run memo for CheckEnumBareReadScoped's store reads (the symbols that carry a
       /// name, and the enum type of a value), so a lint-all asks the store once per name instead of
       /// once per name per file.</summary>
-      /// <remarks>v170b LINTPERF: those reads were 44 s of the drag-lint self lint-all. The memo binds to
+      /// <remarks>
+      /// v170b LINTPERF: those reads were 44 s of the drag-lint self lint-all. The memo binds to
       /// the first store CheckEnumBareReadScoped sees after this call; a call with any other store reads
       /// that store directly. Open it only while the index cannot change (one lint-all run) and close it
-      /// with EndRunMemo. A second call clears the memo. Not thread-safe.</remarks>
+      /// with EndRunMemo. A second call clears the memo. Not thread-safe.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.CLI.RunLintAll (DRagLint.CLI.pas)</para>
+      /// <para>Calls: DRagLint.Diagnostics.AstChecks.TAstChecker.EndRunMemo, System.Generics.Collections.TDictionary.Create/0</para>
+      /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.EndRunMemo"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+      /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.BuildUnusedLocalFixEdits"/>
+      /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.Check"/>
+      /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCodeAfterExit"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       class procedure BeginRunMemo;
       /// <summary>Closes and frees the memo BeginRunMemo opened; CheckEnumBareReadScoped reads the store
       /// directly again. Safe to call when no memo is open.</summary>
-      /// <remarks>Not thread-safe.</remarks>
+      /// <remarks>
+      /// Not thread-safe.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.CLI.RunLintAll (DRagLint.CLI.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.BeginRunMemo (DRagLint.Diagnostics.AstChecks.pas)</para>
+      /// <para>Calls: System.SysUtils.FreeAndNil</para>
+      /// <seealso cref="System.SysUtils.FreeAndNil"/>
+      /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.BeginRunMemo"/>
+      /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.BuildUnusedLocalFixEdits"/>
+      /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.Check"/>
+      /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCodeAfterExit"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       class procedure EndRunMemo;
       /// <summary>mutable-global-variable: one finding per name declared in an interface-section `var`
       /// block or a public / protected `class var` block. Not reported: locals, the implementation section
@@ -850,7 +871,7 @@ type
       /// type the routine or the unit declares for it, which must be a known lock. A receiver nothing is known about is not reported. Never raises.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-      /// <para>Calls: ContainsStr, Copy, Default, DotMethod, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection.VisitProcs, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.RefTypeRules.TExprTypeReader.Create, Format, Integer, LowerCase (+9 more)</para>
+      /// <para>Calls: AddDeclaredTypes, Copy, Default, DotMethod, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection.VisitProcs, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.RefTypeRules.TExprTypeReader.Create, Format, Integer, IsLockType (+14 more)</para>
       /// <para>Returns: nil; Findings.ToArray</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection.VisitProcs"/>
@@ -901,7 +922,6 @@ type
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.BuildUnusedLocalFixEdits"/>
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.Check"/>
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCodeAfterExit"/>
-      /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCognitiveComplexity"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function CheckTooManyExitPoints(const AFile: string): TArray<TLintFinding>; overload;
@@ -943,7 +963,6 @@ type
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.BuildUnusedLocalFixEdits"/>
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.Check"/>
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCodeAfterExit"/>
-      /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCognitiveComplexity"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function CheckCyclomaticComplexity(const AFile: string): TArray<TLintFinding>; overload;
@@ -958,7 +977,7 @@ type
       /// Severity info. Pure AST; no DB. Never raises.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.RoutineMetricFindings (DRagLint.CLI.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCyclomaticComplexity/1 (DRagLint.Diagnostics.AstChecks.pas)</para>
-      /// <para>Calls: CyclomaticOf, Default, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCyclomaticComplexity.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, Format, Integer, NodeStr, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, TreeSitter.TTSTree.RootNode</para>
+      /// <para>Calls: CyclomaticOf, CyclomaticTableRows, Default, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCyclomaticComplexity.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, Format, Integer, NodeStr, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, TreeSitter.TTSTree.RootNode</para>
       /// <para>Returns: nil; Findings.ToArray</para>
       /// <para>Overload 2 of 2</para>
       /// <para>Pure</para>
@@ -994,7 +1013,6 @@ type
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.BuildUnusedLocalFixEdits"/>
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.Check"/>
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCodeAfterExit"/>
-      /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCognitiveComplexity"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function CyclomaticOf(const ABody: TTSNode): Integer;
@@ -1014,7 +1032,6 @@ type
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.BuildUnusedLocalFixEdits"/>
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.Check"/>
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCodeAfterExit"/>
-      /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CheckControlFlowInFinally"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function CheckCognitiveComplexity(const AFile: string): TArray<TLintFinding>; overload;

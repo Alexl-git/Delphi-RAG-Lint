@@ -29,7 +29,7 @@ type
   /// clock (SetProfiling, 1.68 LINTPERF3): lint-all turns it on under DRAGLINT_PROFILE on its single
   /// scan thread; while it is off no state is touched.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.CLI.DoLint (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), [drag-lint]DRagLint.V151.Dispatch.finalization (DRagLint.V151.Dispatch.pas), [drag-lint]DRagLint.V151.Dispatch.initialization (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.DoLint (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LaneRulesOff (DRagLint.CLI.pas), [drag-lint]DRagLint.V151.Dispatch.finalization (DRagLint.V151.Dispatch.pas), [drag-lint]DRagLint.V151.Dispatch.initialization (DRagLint.V151.Dispatch.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.V151.Dispatch</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -177,7 +177,19 @@ type
     /// <summary>1.68 LINTPERF3: switches the per-lane wall-clock accounting of CheckFile / CheckDfm /
     /// CheckRawBytes (per file) and CheckProject on or off and clears what was accounted.</summary>
     /// <param name="AOn">True to account (lint-all under DRAGLINT_PROFILE); False stops and clears.</param>
-    /// <remarks>Off by default: the dispatch then reads no clock. Not thread-safe, like the dispatch.</remarks>
+    /// <remarks>
+    /// Off by default: the dispatch then reads no clock. Not thread-safe, like the dispatch.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.V151.Dispatch.finalization (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0, System.SysUtils.FreeAndNil</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.SysUtils.FreeAndNil"/>
+    /// <seealso cref="DRagLint.V151.Dispatch.TV151Dispatch.CatalogRows"/>
+    /// <seealso cref="DRagLint.V151.Dispatch.TV151Dispatch.CheckDfm"/>
+    /// <seealso cref="DRagLint.V151.Dispatch.TV151Dispatch.CheckFile"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure SetProfiling(AOn: Boolean); static;
     /// <summary>1.68 LINTPERF3: the accounted lanes, costliest first, one line each:
     /// lane name, seconds and calls -- what the lint-all profile prints under its per-file and

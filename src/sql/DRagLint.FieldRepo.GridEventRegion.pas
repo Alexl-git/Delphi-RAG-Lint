@@ -19,9 +19,14 @@ type
   EGridEventRegionError = class(Exception);
 
   /// <summary>What the repository wants of one assigned grid event.</summary>
-  /// <remarks>gesOwn = the handler holds no DLFR region of this event: the user's own code, only reported. gesCurrent = the
+  /// <remarks>
+  /// gesOwn = the handler holds no DLFR region of this event: the user's own code, only reported. gesCurrent = the
   /// region holds the stored code. gesUpdate = the region is rewritten. gesBlocked = the region is there and cannot be
-  /// rewritten.</remarks>
+  /// rewritten.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridEventRegion.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanAssigned (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanViewEvent (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridEventRegion.GridEventState (DRagLint.FieldRepo.GridEventRegion.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanEntryUpdates (DRagLint.FieldRepo.GridWrite.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrGridEventState = (gesOwn, gesCurrent, gesUpdate, gesBlocked);
 
 /// <summary>The region job of one grid event handler.</summary>

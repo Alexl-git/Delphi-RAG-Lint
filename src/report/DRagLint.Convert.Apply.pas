@@ -763,13 +763,12 @@ type
     /// <param name="AValue">The streamed value text.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.Convert.ConvertClassIn (DRagLint.CLI.Convert.pas) ?, DRagLint.CLI.Convert.DoConvertReemit.ArrJson (DRagLint.CLI.Convert.pas) ?, DRagLint.CLI.ConvertApply.BuildBlockClasses.RequireResolved (DRagLint.CLI.ConvertApply.pas) ?, DRagLint.CLI.ConvertApply.DoConvertApply.PerformApplyWrites (DRagLint.CLI.ConvertApply.pas) ?, DRagLint.Convert.Apply.TConvertTreeCache.RefFactsFor (DRagLint.Convert.Apply.pas) (+84 more)</para>
-    /// <para>Calls: DRagLint.Convert.Apply.BareTypeTail, UpperCase</para>
+    /// <para>Called from: DRagLint.Convert.Apply.TConvertTreeCache.RefFactsFor (DRagLint.Convert.Apply.pas)</para>
+    /// <para>Calls: DRagLint.Convert.Apply.BareTypeTail, System.Generics.Collections.TDictionary.AddOrSetValue, System.SysUtils.UpperCase/1</para>
     /// <para>Reads: FKeys   Writes: FRows</para>
     /// <seealso cref="DRagLint.Convert.Apply.BareTypeTail"/>
     /// <seealso cref="DRagLint.Convert.Apply.TRefFacts.Create"/>
     /// <seealso cref="DRagLint.Convert.Apply.TRefFacts.Destroy"/>
-    /// <seealso cref="DRagLint.Convert.Apply.TRefFacts.Has"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Add(const AClass, AProp, AValue: string);
@@ -1692,9 +1691,9 @@ procedure AppendDescendantReport(const AUses: TArray<TDescendantUse>; const ADfm
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ConvertApply.DoConvertApply.RunUnit (DRagLint.CLI.ConvertApply.pas)</para>
-/// <para>Calls: BookChosenUnits, BookHasUnitRules, BoundAccessSites, BuildToTypeAdd, CharColumn, Choose, CompareText, Copy, DanglingPasUses, Default (+88 more)</para>
+/// <para>Calls: BookChosenUnits, BookHasUnitRules, BoundAccessSites, BuildToTypeAdd, CharColumn, Choose, CompareText, Copy, DanglingPasUses, Default (+90 more)</para>
 /// <para>Returns: if Length(Picked) = 1 then Spelling; Default(TApplyResult); TApplyResult.Refusal(UsesPlan.Error)</para>
-/// <para>Complexity: 38 (cyclomatic, outer body), 1565 lines (full implementation)</para>
+/// <para>Complexity: 38 (cyclomatic, outer body), 1570 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Convert.Apply.BareTypeTail"/>
 /// <seealso cref="DRagLint.Convert.Apply.BookNothingToDoReason"/>

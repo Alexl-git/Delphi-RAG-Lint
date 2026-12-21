@@ -55,15 +55,27 @@ function CollectInitOrderHazard(const AStore: ISymbolStore): TArray<TLintFinding
 /// <summary>1.68 LINTPERF3: from here to the matching EndInitGraphShare, the four project collectors of this
 /// unit (init-order-hazard, finalization-after-dependency, heavy-initialization, global-set-in-init-never-freed)
 /// read ONE index graph per store instead of building and filling one each.</summary>
-/// <remarks>The graph is a read-once cache over a store that does not change during a lint-all, so a rule
+/// <remarks>
+/// The graph is a read-once cache over a store that does not change during a lint-all, so a rule
 /// that runs after another reads the rows that rule already read; findings are unchanged (ORM3 SERVER: the
 /// four rules were 500 s of the project-rules phase, each re-reading the same refs, symbols and sources).
 /// Nests by count; the graph is freed by the outermost EndInitGraphShare. Not thread-safe: one lint-all.
-/// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run</para></remarks>
+/// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run</para>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure BeginInitGraphShare;
 
 /// <summary>1.68 LINTPERF3: ends a BeginInitGraphShare; the outermost call frees the shared graph.</summary>
-/// <remarks>An End without a Begin is a no-op.</remarks>
+/// <remarks>
+/// An End without a Begin is a no-op.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
+/// <para>Calls: System.SysUtils.FreeAndNil</para>
+/// <seealso cref="System.SysUtils.FreeAndNil"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure EndInitGraphShare;
 
 /// <summary>A finalization section reaches a global variable of a unit that is finalized EARLIER, and
@@ -140,11 +152,9 @@ function CollectHeavyInitialization(const AStore: ISymbolStore; const ALibrarySt
 /// frees that parameter; that routine's comments do not count, and what it calls in turn is not followed.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.InitSections.AcquireGraph, DRagLint.Lint.InitSections.IsInterfaceTyped, DRagLint.Lint.InitSections.IsProvenClass, DRagLint.Lint.InitSections.ReleaseGraph, DRagLint.Lint.InitSections.TextFreesVariable (+20 more)</para>
+/// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.InitSections.AcquireGraph, DRagLint.Lint.InitSections.IsInterfaceTyped, DRagLint.Lint.InitSections.IsProvenClass, DRagLint.Lint.InitSections.ReleaseGraph, DRagLint.Lint.InitSections.TextFreesObject, DRagLint.Lint.InitSections.TextFreesVariable, DRagLint.Lint.InitSections.TFreeingCalls.Create (+29 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
-/// <para>Complexity: 18 (cyclomatic, outer body), 78 lines (full implementation)</para>
-/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles"/>
-/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
+/// <para>Complexity: 24 (cyclomatic, outer body), 111 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
 /// <seealso cref="DRagLint.Lint.InitSections.AcquireGraph"/>
 /// <seealso cref="DRagLint.Lint.InitSections.IsInterfaceTyped"/>

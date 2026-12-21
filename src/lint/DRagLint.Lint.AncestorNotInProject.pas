@@ -61,8 +61,19 @@ function CollectAncestorNotInProject(const AStore, ALibStore: ISymbolStore): TAr
 /// <param name="APasPath">Path of the unit that declares the class.</param>
 /// <param name="AClassName">Class name to test (case-insensitive).</param>
 /// <returns>False when no form file exists, it is binary or unreadable, or its root is another class.</returns>
-/// <remarks>Never raises. NOISEFIX-167: god-class / high-response skip designer forms, whose
-/// component fields and handler methods the IDE writes.</remarks>
+/// <remarks>
+/// Never raises. NOISEFIX-167: god-class / high-response skip designer forms, whose
+/// component fields and handler methods the IDE writes.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Lint.ClassMetrics.TClassMetrics.Run.IsFrameworkShapedClass (DRagLint.Lint.ClassMetrics.pas), DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
+/// <para>Calls: DRagLint.Lint.AncestorNotInProject.FormRootClass, System.SysUtils.ChangeFileExt, System.SysUtils.FileExists, System.SysUtils.SameText/2</para>
+/// <para>Returns: False; True</para>
+/// <seealso cref="DRagLint.Lint.AncestorNotInProject.FormRootClass"/>
+/// <seealso cref="System.SysUtils.ChangeFileExt"/>
+/// <seealso cref="System.SysUtils.FileExists"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsDesignerFormClass(const APasPath, AClassName: string): Boolean;
 
 implementation

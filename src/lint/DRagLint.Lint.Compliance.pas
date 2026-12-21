@@ -19,7 +19,7 @@ type
   /// JSON, has a non-object entry, an unknown key, or an id that fails its format.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Lint.Compliance.ReadIds (DRagLint.Lint.Compliance.pas), DRagLint.Lint.Compliance.TComplianceTable.Load (DRagLint.Lint.Compliance.pas), DRagLint.Lint.Compliance.TComplianceTable.Shared (DRagLint.Lint.Compliance.pas) ?</para>
+  /// <para>Used by: DRagLint.Lint.Compliance.ReadIds (DRagLint.Lint.Compliance.pas), DRagLint.Lint.Compliance.TComplianceTable.Load (DRagLint.Lint.Compliance.pas), DRagLint.Lint.Compliance.TComplianceTable.LoadOwasp (DRagLint.Lint.Compliance.pas), DRagLint.Lint.Compliance.TComplianceTable.Shared (DRagLint.Lint.Compliance.pas) ?</para>
   /// <para>Used in units: DRagLint.Lint.Compliance</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -100,7 +100,7 @@ type
     /// <para>Called from: DRagLint.Lint.Compliance.TComplianceTable.Load (DRagLint.Lint.Compliance.pas), DRagLint.Lint.Compliance.TComplianceTable.Shared (DRagLint.Lint.Compliance.pas)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>constructor</para>
-    /// <para>Writes: FMap</para>
+    /// <para>Writes: FMap, FOwasp</para>
     /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Count"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Destroy"/>
@@ -111,13 +111,12 @@ type
     constructor Create;
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Reads: FMap</para>
+    /// <para>Reads: FOwasp, FMap</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Count"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Create"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Load"/>
-    /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Shared"/>
-    /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.TryGet"/>
+    /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.LoadOwasp"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     destructor Destroy; override;
@@ -130,7 +129,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.Compliance.TComplianceTable.Shared (DRagLint.Lint.Compliance.pas)</para>
-    /// <para>Calls: DRagLint.Lint.Compliance.IsCertId, DRagLint.Lint.Compliance.IsCweId, DRagLint.Lint.Compliance.IsMisraId, DRagLint.Lint.Compliance.ReadIds, DRagLint.Lint.Compliance.TComplianceLabels.AllIds, DRagLint.Lint.Compliance.TComplianceTable.Create, ParamStr, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext (+9 more)</para>
+    /// <para>Calls: DRagLint.Lint.Compliance.IsCertId, DRagLint.Lint.Compliance.IsCweId, DRagLint.Lint.Compliance.IsMisraId, DRagLint.Lint.Compliance.ReadIds, DRagLint.Lint.Compliance.TComplianceLabels.AllIds, DRagLint.Lint.Compliance.TComplianceTable.Create, DRagLint.Lint.Compliance.TComplianceTable.LoadOwasp, ParamStr, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TEnumerator.DoGetCurrent (+10 more)</para>
     /// <para>Returns: TComplianceTable.Create</para>
     /// <para>Catches: Exception (re-raise)</para>
     /// <para>Touches: file system</para>
@@ -185,13 +184,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Returns: FMap.Count</para>
-    /// <para>Reads: FMap</para>
+    /// <para>Reads: FMap, FOwasp</para>
     /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Create"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Destroy"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Load"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Shared"/>
-    /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.TryGet"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Count: Integer;

@@ -637,7 +637,7 @@ type
     /// Port of Get-SqlTriggerSet (Emit-Common.ps1:1466).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.Consumers.TConsumersChart.ReadDatabase (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.ReadDatabase (DRagLint.Charts.Q.LandsWhere.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Sql.SortUniqueNames, DRagLint.Charts.Sql.SqlVerbTables, DRagLint.Charts.Sql.TSqlCatalog.SqlBodyText, DRagLint.Charts.Sql.TSqlCatalog.TableSet, System.Generics.Collections.TList.GetItem, System.SysUtils.SameText/2</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Sql.SortUniqueNames, DRagLint.Charts.Sql.SqlVerbTables, DRagLint.Charts.Sql.TSqlCatalog.SqlBodyText, DRagLint.Charts.Sql.TSqlCatalog.TableSet, DRagLint.Charts.Sql.TSqlTableSet.Table, System.Generics.Collections.TList.GetItem, System.SysUtils.SameText/2</para>
     /// <para>Returns: FTrigs</para>
     /// <para>Reads: FTrigsDone, FTrigs, FIndex   Writes: FTrigs, FTrigsDone</para>
     /// <para>Owns returned: borrowed</para>
@@ -670,7 +670,7 @@ type
 /// characters and U+00AD after the terminator); this compares ordinally.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Columns.FindQuotedColumn (DRagLint.Charts.Columns.pas), DRagLint.Charts.Sql.TSqlCatalog.SqlBodyText (DRagLint.Charts.Sql.pas), DRagLint.Charts.Sql.TSqlCatalog.SqlProcBodyText (DRagLint.Charts.Sql.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Source.PsTrim, System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
+/// <para>Calls: Default, DRagLint.Charts.Source.PsTrim, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.EndsWith/1</para>
 /// <para>Returns: Default(TSqlBodyEnd)</para>
 /// <seealso cref="DRagLint.Charts.Source.PsTrim"/>
 /// <seealso cref="System.SysUtils.Format"/>

@@ -64,7 +64,7 @@ type
   /// Stateless; every method is a class function. Reads nothing but
   /// its arguments -- no file system, no database.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.Wiki.CollectWikiTopics (DRagLint.CLI.Wiki.pas), DRagLint.CLI.Wiki.DoWiki (DRagLint.CLI.Wiki.pas), DRagLint.Context.Bundler.TContextBundler.Build.MatchWikiTopics (DRagLint.Context.Bundler.pas), DRagLint.Hover.Renderer.RenderHoverMarkdown (DRagLint.Hover.Renderer.pas), DRagLint.Hover.Renderer.RenderHoverPlain (DRagLint.Hover.Renderer.pas) (+1 more)</para>
+  /// <para>Used by: DRagLint.CLI.Wiki.CollectWikiTopics (DRagLint.CLI.Wiki.pas), DRagLint.CLI.Wiki.DoWiki (DRagLint.CLI.Wiki.pas), DRagLint.Context.Bundler.TContextBundler.Build.MatchWikiTopics (DRagLint.Context.Bundler.pas), DRagLint.Hover.Renderer.HoverDocLines (DRagLint.Hover.Renderer.pas), DRagLint.Hover.Renderer.RenderHoverMarkdown (DRagLint.Hover.Renderer.pas) (+1 more)</para>
   /// <para>Used in units: DRagLint.CLI.Wiki, DRagLint.Context.Bundler, DRagLint.Hover.Renderer</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -141,7 +141,7 @@ type
       /// is exactly what <c>wiki</c> reports, and the two cannot drift into
       /// disagreeing about where a topic ends.</para>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Hover.Renderer.RenderHoverMarkdown (DRagLint.Hover.Renderer.pas), DRagLint.Hover.Renderer.RenderHoverPlain (DRagLint.Hover.Renderer.pas)</para>
+      /// <para>Called from: DRagLint.Hover.Renderer.HoverDocLines (DRagLint.Hover.Renderer.pas), DRagLint.Hover.Renderer.RenderHoverMarkdown (DRagLint.Hover.Renderer.pas)</para>
       /// <para>Calls: DRagLint.Doc.Wiki.TWikiParser.Walk, System.Classes.TStringList.Create/0, System.Classes.TStrings.GetTextStr, System.SysUtils.Trim</para>
       /// <para>Returns: Trim(Rest.Text)</para>
       /// <para>Mutates: ANames (out)</para>

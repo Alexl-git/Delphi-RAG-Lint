@@ -86,9 +86,9 @@ type
     /// dfm-hint-inactive and db-component-on-form; silent for those when the source cannot be read.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: Default, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.DFMB.Support.TDfmModel.Parse, DRagLint.V154.DFM.CheckAccelerators, DRagLint.V154.DFM.CheckActionOnClick, DRagLint.V154.DFM.CheckDbOnForm, DRagLint.V154.DFM.CheckDefaultNames, DRagLint.V154.DFM.CheckDefaultPolicy, DRagLint.V154.DFM.CheckHintInactive, DRagLint.V154.DFM.CheckShortcuts (+6 more)</para>
+    /// <para>Calls: Default, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.DFMB.Support.TDfmModel.Parse, DRagLint.V154.DFM.CheckAccelerators, DRagLint.V154.DFM.CheckActionOnClick, DRagLint.V154.DFM.CheckDbOnForm, DRagLint.V154.DFM.CheckDbTransport, DRagLint.V154.DFM.CheckDefaultNames, DRagLint.V154.DFM.CheckDefaultPolicy, DRagLint.V154.DFM.CheckHintInactive (+8 more)</para>
     /// <para>Returns: nil; Run.Found.ToArray</para>
-    /// <para>Complexity: 11 (cyclomatic, outer body), 28 lines (full implementation)</para>
+    /// <para>Complexity: 13 (cyclomatic, outer body), 30 lines (full implementation)</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>

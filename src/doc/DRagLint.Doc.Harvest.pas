@@ -136,10 +136,9 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoSelfTestHarvest (DRagLint.CLI.pas), DRagLint.Doc.Facts.HarvestInterfaceComment (DRagLint.Doc.Facts.pas)</para>
-/// <para>Calls: DRagLint.Doc.Harvest.ClassifyLine, DRagLint.Doc.Harvest.ContainsEndSemi, DRagLint.Doc.Harvest.ContainsWord, DRagLint.Doc.Harvest.IsDlMarkerLine, DRagLint.Doc.Harvest.IsEndStop, DRagLint.Doc.Harvest.IsSeparatorOnly, DRagLint.Doc.Harvest.SeparatorShare, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.EndsWith/1</para>
-/// <para>Complexity: 45 (cyclomatic, outer body), 168 lines (full implementation)</para>
+/// <para>Calls: DRagLint.Doc.Harvest.ContainsEndSemi, DRagLint.Doc.Harvest.ContainsWord, DRagLint.Doc.Harvest.IsDlMarkerLine, DRagLint.Doc.Harvest.IsEndStop, DRagLint.Doc.Harvest.IsSeparatorOnly, DRagLint.Doc.Harvest.LexedLines, DRagLint.Doc.Harvest.SeparatorShare, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.EndsWith/1</para>
+/// <para>Complexity: 44 (cyclomatic, outer body), 165 lines (full implementation)</para>
 /// <para>Pure</para>
-/// <seealso cref="DRagLint.Doc.Harvest.ClassifyLine"/>
 /// <seealso cref="DRagLint.Doc.Harvest.ContainsEndSemi"/>
 /// <seealso cref="DRagLint.Doc.Harvest.ContainsWord"/>
 /// <seealso cref="DRagLint.Doc.Harvest.IsDlMarkerLine"/>

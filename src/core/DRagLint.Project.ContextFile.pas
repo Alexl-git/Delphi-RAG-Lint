@@ -116,9 +116,24 @@ function TryLoadContextDefaults(out ADefaults: TContextDefaults): Boolean; overl
 /// <param name="ANotices">Receives one line per migrated libraryDb (see
 /// DRagLint.Core.ContextDefaults.MigrateLegacyLibraryDefaults); empty when nothing moved.</param>
 /// <returns>True when the file exists and parses. An absent or malformed file is False, never an error.</returns>
-/// <remarks>Before parsing, a libraryDb that names a missing pre-rename platform library is moved
+/// <remarks>
+/// Before parsing, a libraryDb that names a missing pre-rename platform library is moved
 /// to its -D13 successor in the file (once, with a .bak). The LSP sends ANotices as
-/// window/logMessage; the one-argument overload writes them to stderr.</remarks>
+/// window/logMessage; the one-argument overload writes them to stderr.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.LSP.Server.TLSPServer.Defaults (DRagLint.LSP.Server.pas), DRagLint.Project.ContextFile.TryLoadContextDefaults/1 (DRagLint.Project.ContextFile.pas)</para>
+/// <para>Calls: Default, DRagLint.Core.ContextDefaults.ExpandEnvVars, DRagLint.Core.ContextDefaults.MigrateLegacyLibraryDefaults, DRagLint.Project.ContextFile.ContextDefaultsFile, DRagLint.Project.ContextFile.GetStr, DRagLint.Project.ContextFile.GetStrArray, DRagLint.Project.ContextFile.SafeParseObject, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray (+6 more)</para>
+/// <para>Returns: False; True</para>
+/// <para>Overload 2 of 2</para>
+/// <para>Mutates: ADefaults (out)</para>
+/// <para>Directives: overload</para>
+/// <seealso cref="DRagLint.Core.ContextDefaults.ExpandEnvVars"/>
+/// <seealso cref="DRagLint.Core.ContextDefaults.MigrateLegacyLibraryDefaults"/>
+/// <seealso cref="DRagLint.Project.ContextFile.ContextDefaultsFile"/>
+/// <seealso cref="DRagLint.Project.ContextFile.GetStr"/>
+/// <seealso cref="DRagLint.Project.ContextFile.GetStrArray"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function TryLoadContextDefaults(out ADefaults: TContextDefaults; out ANotices: TArray<string>): Boolean; overload;
 
 /// <summary>The context file that belongs to a project file.</summary>

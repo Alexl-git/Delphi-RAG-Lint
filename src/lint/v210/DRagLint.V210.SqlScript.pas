@@ -32,7 +32,19 @@ function SqlHit(const ARule: string; const AToken: TSqlToken; const AMessage: st
 /// <summary>Splits a SQL text into its statements.</summary>
 /// <param name="ATokens">The tokens of the text.</param>
 /// <returns>The statements in order, without their terminators; SET TERM statements are left out.</returns>
-/// <remarks>A procedure, trigger, function or EXECUTE BLOCK is one statement also where ; is the terminator.</remarks>
+/// <remarks>
+/// A procedure, trigger, function or EXECUTE BLOCK is one statement also where ; is the terminator.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V210.SchemaRules.TFileTexts.Create (DRagLint.V210.SchemaRules.pas)</para>
+/// <para>Calls: Copy, DRagLint.V210.SqlScript.IsModuleHead, DRagLint.V210.SqlScript.ModuleEnd, DRagLint.V210.SqlScript.NewTerminator, DRagLint.V210.SqlScript.TerminatorAt, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
+/// <para>Returns: Found.ToArray</para>
+/// <seealso cref="DRagLint.V210.SqlScript.IsModuleHead"/>
+/// <seealso cref="DRagLint.V210.SqlScript.ModuleEnd"/>
+/// <seealso cref="DRagLint.V210.SqlScript.NewTerminator"/>
+/// <seealso cref="DRagLint.V210.SqlScript.TerminatorAt"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SplitSqlStatements(const ATokens: TSqlTokens): TArray<TSqlTokens>;
 
 /// <summary>True for CREATE / ALTER / RECREATE PROCEDURE, TRIGGER, FUNCTION and for EXECUTE BLOCK.</summary>

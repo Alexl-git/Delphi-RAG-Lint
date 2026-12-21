@@ -95,7 +95,7 @@ function RunSchemaRules(const pStore: ISymbolStore; const pRepoFile: string;
 /// it exists, else the project the index recorded (IndexRecordedProject). Not cached; see
 /// DRagLint.V154.SCHEMA.Support.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V154.SCHEMA.Support.FactsOf (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile (DRagLint.V154.SCHEMA.pas), DRagLint.V164.RepoFacts.LintRepoFactsOf (DRagLint.V164.RepoFacts.pas)</para>
+/// <para>Called from: DRagLint.V154.SCHEMA.Support.FactsOf (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile (DRagLint.V154.SCHEMA.pas), DRagLint.V164.RepoFacts.LintRepoFactsOf (DRagLint.V164.RepoFacts.pas), DRagLint.V210.SchemaRules.TV210SchemaRules.CheckProject (DRagLint.V210.SchemaRules.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.Locate.LocateFieldRepository/2, DRagLint.Lint.SchemaRules.ProjectOfCommandLine, DRagLint.Lint.SchemaRules.ProjectOfIndex, DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath, System.SysUtils.ChangeFileExt, System.SysUtils.ExpandFileName</para>
 /// <para>Returns: ''; LocateFieldRepository(VProject, '')</para>
 /// <para>Touches: file system</para>
@@ -139,7 +139,7 @@ function IndexRecordedProject(const pDb: string): string;
 /// <returns>The connection, owned by the caller; nil when the file is not configured, missing or unreadable.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Lint.SchemaRules.RunLocalNaming (DRagLint.Lint.SchemaRules.pas), DRagLint.Lint.SchemaRules.RunSchemaRules (DRagLint.Lint.SchemaRules.pas), DRagLint.V154.SCHEMA.Support.Refresh (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V164.RepoFacts.LoadKeyed (DRagLint.V164.RepoFacts.pas), DRagLint.V165.REPO.Ext2.CheckConstraints (DRagLint.V165.REPO.Ext2.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.Lint.SchemaRules.RunLocalNaming (DRagLint.Lint.SchemaRules.pas), DRagLint.Lint.SchemaRules.RunSchemaRules (DRagLint.Lint.SchemaRules.pas), DRagLint.V154.SCHEMA.Support.Refresh (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V164.RepoFacts.LoadKeyed (DRagLint.V164.RepoFacts.pas), DRagLint.V165.REPO.Ext2.CheckConstraints (DRagLint.V165.REPO.Ext2.pas) (+2 more)</para>
 /// <para>Calls: DRagLint.FieldRepo.Schema.OpenRepository, System.SysUtils.Format/2</para>
 /// <para>Returns: nil; OpenRepository(pRepoFile, True)</para>
 /// <para>Catches: EFDException (swallowed); ERepoError (swallowed)</para>

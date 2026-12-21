@@ -171,9 +171,20 @@ function RunLintTree(const pOptions   : TLintTreeOptions;
 /// <returns>The program or package file of --project: a .dproj resolves to its sibling .dpr, else its
 /// sibling .dpk, else the .dproj itself; any other --project path is returned as given. Without
 /// --project, the edited unit (UnitPath). Never empty while UnitPath is set.</returns>
-/// <remarks>The finding is placed at line 1, column 1 of this file: the failure belongs to the
+/// <remarks>
+/// The finding is placed at line 1, column 1 of this file: the failure belongs to the
 /// project's compile, not to a line. Consumers may rely on `file` being non-empty (1.71; a finding
-/// with file = '' crashed callers that split the path). Reads the file system (two TFile.Exists).</remarks>
+/// with file = '' crashed callers that split the path). Reads the file system (two TFile.Exists).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Analysis.LintTree.CompileDependents (DRagLint.Analysis.LintTree.pas)</para>
+/// <para>Calls: System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2</para>
+/// <para>Returns: pOptions.ProjectPath</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="System.SysUtils.ChangeFileExt"/>
+/// <seealso cref="System.SysUtils.ExtractFileExt"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CompileFindingAnchor(const pOptions: TLintTreeOptions): string;  // dl:ok unused-public-symbol@61e8 -- REVIEWED 2026-12-18 v171 COMPILEFILE: public so the DLTester white-box test DLT.T4e4.LintTreeCompileProbe.T2CompileFindingAnchor can call it; the index covers drag-lint.dproj only, not the test project
 
 implementation

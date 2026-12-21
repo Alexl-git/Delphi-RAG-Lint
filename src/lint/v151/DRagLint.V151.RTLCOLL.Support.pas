@@ -86,7 +86,7 @@ procedure OffsetToLineCol(const AMasked: string; AOffset: Integer; out ALine, AC
 /// <returns>The text; empty when the file cannot be read.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckFile (DRagLint.V151.RTLCOLL.pas), DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckProject (DRagLint.V151.RTLCOLL.pas)</para>
+/// <para>Called from: DRagLint.Fix.V210.Modern.FixRule (DRagLint.Fix.V210.Modern.pas), DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckFile (DRagLint.V151.RTLCOLL.pas), DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckProject (DRagLint.V151.RTLCOLL.pas)</para>
 /// <para>Calls: DRagLint.Core.Encoding.ReadSourceFileText</para>
 /// <para>Returns: ReadSourceFileText(APath); ''</para>
 /// <para>Catches: EArgumentException (swallowed); EFOpenError (swallowed); EInOutError (swallowed)</para>

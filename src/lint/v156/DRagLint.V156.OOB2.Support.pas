@@ -43,9 +43,9 @@ type
     /// [SetupFixture] or [TearDownFixture] on two methods of one fixture (reported on the later ones).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.OOB2.TV156OOB2Rules.CheckFile (DRagLint.V156.OOB2.pas)</para>
-    /// <para>Calls: CanonAttribute, Default, DRagLint.Core.Interfaces.ISymbolStore.HasAttributes, DRagLint.V156.OOB2.Support.NoReason, DRagLint.V156.OOB2.Support.TOob2Dunitx.Check.InFixture, DRagLint.V156.OOB2.Support.TOob2Dunitx.Check.Load, DRagLint.V156.OOB2.Support.TOob2Dunitx.Check.MayHaveOtherTests, DRagLint.V156.OOB2.Support.TOob2Dunitx.Check.Report, MakeFinding, OpenQuery (+16 more)</para>
+    /// <para>Calls: CanonAttribute, Default, DRagLint.Core.Interfaces.ISymbolStore.HasAttributes, DRagLint.V156.OOB2.Support.NoReason, DRagLint.V156.OOB2.Support.TOob2Dunitx.Check.InFixture, DRagLint.V156.OOB2.Support.TOob2Dunitx.Check.Load, DRagLint.V156.OOB2.Support.TOob2Dunitx.Check.MayHaveOtherTests, DRagLint.V156.OOB2.Support.TOob2Dunitx.Check.Report, MakeFinding, OpenQuery (+15 more)</para>
     /// <para>Returns: nil; Findings.ToArray</para>
-    /// <para>Complexity: 20 (cyclomatic, outer body), 121 lines (full implementation)</para>
+    /// <para>Complexity: 23 (cyclomatic, outer body), 125 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.HasAttributes"/>
     /// <seealso cref="DRagLint.V156.OOB2.Support.NoReason"/>

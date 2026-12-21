@@ -38,7 +38,12 @@ const
 
 /// <summary>The Delphi 13 target platform names PlatformBuiltins knows.</summary>
 /// <returns>The platform names, Win32 and Win64 first.</returns>
-/// <remarks>Pure. Lets a caller walk every platform table.</remarks>
+/// <remarks>
+/// Pure. Lets a caller walk every platform table.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.LibraryReady.CanonicalPlatform (DRagLint.CLI.LibraryReady.pas), DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.IsCompilerPredefined (DRagLint.Lint.IfdefUndefined.pas), DRagLint.Project.CondSelect.IsEnvironmentSymbol (DRagLint.Project.CondSelect.pas)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function KnownPlatforms: TArray<string>;
 
 /// <summary>extractor 1.27.0 (PR #8): the compiler version the built-ins describe --

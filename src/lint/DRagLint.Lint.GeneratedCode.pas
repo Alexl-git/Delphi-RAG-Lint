@@ -38,7 +38,7 @@ function HasGeneratorMarker(const pText: string): Boolean; // dl:ok unused-publi
 /// <remarks>
 /// Thread-safe: the per-file cache (marker + region lines) is locked and keyed on the file age, so an edited file is re-read.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput.HandOverRun (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.Lint.GeneratedCode.EntryOf, DRagLint.Lint.GeneratedCode.IsGeneratedSizeRule, System.Math.InRange/3, System.StrUtils.MatchText</para>
 /// <para>Returns: False; MatchText(pRuleId, LEGACY_UNIT_RULES); True; InRange(pLine, 1, High(E.Rows)) and E.Rows[pLine]</para>
 /// <seealso cref="DRagLint.Lint.GeneratedCode.EntryOf"/>

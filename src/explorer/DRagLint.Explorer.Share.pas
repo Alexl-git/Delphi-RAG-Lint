@@ -10,8 +10,15 @@ uses
 /// <summary>Removes every full path from a freshly loaded model.</summary>
 /// <param name="pModel">What LoadExplorerModel returned; Root and all Path fields become '', and a drive or network path inside a
 /// summary or the README text becomes '[path]'.</param>
-/// <remarks>Runs before the areas, the maps and the tour, so nothing they write can hold a path. RelPath stays: it has no
-/// drive letter. A new free-text field of the model must be added here.</remarks>
+/// <remarks>
+/// Runs before the areas, the maps and the tour, so nothing they write can hold a path. RelPath stays: it has no
+/// drive letter. A new free-text field of the model must be added here.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Explorer.BuildExplorerModel (DRagLint.CLI.Explorer.pas)</para>
+/// <para>Calls: DRagLint.Explorer.Share.WithoutPaths</para>
+/// <seealso cref="DRagLint.Explorer.Share.WithoutPaths"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure MakeShareable(var pModel: TExplorerModel);
 
 /// <summary>Replaces the drive and network paths in a text.</summary>

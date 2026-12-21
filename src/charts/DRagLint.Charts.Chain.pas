@@ -515,7 +515,7 @@ type
     /// Port of Get-DataSetSites (Emit-Common.ps1:1631); the RHS is read with 5 following lines.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Chain.RePointDataSet (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.StepDataSet (DRagLint.Charts.Chain.pas)</para>
-    /// <para>Calls: Default, DRagLint.Charts.Chain.ReceiverMatchSql, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Source.PsTrim, DRagLint.Charts.Source.TSourceReader.FileId, DRagLint.Charts.Source.TSourceReader.SourceContext, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Format/2</para>
+    /// <para>Calls: Default, DRagLint.Charts.Chain.ReceiverMatchSql, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Source.PsTrim, DRagLint.Charts.Source.TSourceReader.FileId, DRagLint.Charts.Source.TSourceReader.SourceContext, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Reads: FIndex, FReader</para>
     /// <para>SQL: reads REFS, STRING_LITERALS, SYMBOLS</para>
     /// <seealso cref="DRagLint.Charts.Chain.ReceiverMatchSql"/>
@@ -682,7 +682,7 @@ function RePointControl(const pReceiverText, pBefore: string; pHasBefore: Boolea
 /// Port of Get-RhsRoot (Emit-Common.ps1:1555).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Chain.StepRhsType (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.TChainWalker.RePointChain (DRagLint.Charts.Chain.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Source.PsTrim, System.SysUtils.Format/2</para>
+/// <para>Calls: Default, DRagLint.Charts.Source.PsTrim, System.SysUtils.Format/2, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: Default(TRhsRoot)</para>
 /// <seealso cref="DRagLint.Charts.Source.PsTrim"/>
 /// <seealso cref="System.SysUtils.Format"/>

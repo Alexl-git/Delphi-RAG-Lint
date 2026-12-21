@@ -197,7 +197,7 @@ function FreeCandidates(const AStore: ISymbolStore; const ATarget: TNamingTarget
 /// <para>Called from: DRagLint.Refactor.MultiProjectRename.CandidateWhy (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.MultiProjectRename.PlanLocal (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.NamingFix.BuildNamingFixEdits (DRagLint.Refactor.NamingFix.pas)</para>
 /// <para>Calls: Copy, Default, DRagLint.Refactor.NamingFix.BuildTargetEdits.EmitRenameEdits, DRagLint.Refactor.NamingFix.BuildTargetEdits.LinesFor, DRagLint.Refactor.NamingFix.FindingLine, DRagLint.Refactor.NamingFix.LocalFieldPrefixReason, DRagLint.Refactor.NamingFix.ParamContractReason, DRagLint.Refactor.NamingFix.ParamImplHeaderPos, DRagLint.Refactor.Rename.TRenameRefactoring.Build, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocal (+14 more)</para>
 /// <para>Returns: nil; Edits.ToArray</para>
-/// <para>Complexity: 27 (cyclomatic, outer body), 227 lines (full implementation)</para>
+/// <para>Complexity: 26 (cyclomatic, outer body), 223 lines (full implementation)</para>
 /// <para>Mutates: ASkipped (out), ARefusal (out)</para>
 /// <seealso cref="DRagLint.Refactor.NamingFix.BuildTargetEdits.EmitRenameEdits"/>
 /// <seealso cref="DRagLint.Refactor.NamingFix.BuildTargetEdits.LinesFor"/>

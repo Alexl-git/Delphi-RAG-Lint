@@ -120,11 +120,11 @@ type
 /// to break the command it is advising.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.AskVerb.ProbeDb (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Compare.IndexFactFor (DRagLint.Charts.Compare.pas), DRagLint.CLI.Common.AddStalenessPairs (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas), DRagLint.CLI.ComputeInfoIndexVerdict (DRagLint.CLI.pas) (+5 more)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileStamps, DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.Index.Freshness.StampState</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileStamps, DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.Index.Freshness.SweepStampStates</para>
 /// <para>Returns: Default(TFreshnessReport)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileStamps"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue"/>
-/// <seealso cref="DRagLint.Index.Freshness.StampState"/>
+/// <seealso cref="DRagLint.Index.Freshness.SweepStampStates"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ProbeIndexFreshness(const AStore: ISymbolStore;

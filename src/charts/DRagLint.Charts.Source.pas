@@ -89,12 +89,11 @@ type
     /// V.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: StringOfChar, System.SysUtils.CharInSet/2</para>
+    /// <para>Calls: StringOfChar, System.SysUtils.CharInSet/2, System.SysUtils.TStringHelper.Contains/1</para>
     /// <seealso cref="System.SysUtils.CharInSet"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.AddOverride"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.ContextOfLines"/>
     /// <seealso cref="DRagLint.Charts.Source.TSourceReader.Create"/>
-    /// <seealso cref="DRagLint.Charts.Source.TSourceReader.DbPathText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function BlankMatch(const pMatch: TMatch): string;

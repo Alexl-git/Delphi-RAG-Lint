@@ -64,7 +64,13 @@ type
   end;
 
   /// <summary>The data-flow diagram of one trace.</summary>
-  /// <remarks>Reads the trace it was created on, which must outlive it. Not thread-safe.</remarks>
+  /// <remarks>
+  /// Reads the trace it was created on, which must outlive it. Not thread-safe.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.DrawnDot (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Trace.DataFlow.HeaderHtml (DRagLint.Charts.Trace.DataFlow.pas) ?</para>
+  /// <para>Used in units: DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Trace.DataFlow</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDataFlow = class
   strict private
     FTrace: TTrace;

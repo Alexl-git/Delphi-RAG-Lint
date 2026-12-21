@@ -13,9 +13,18 @@ uses
 
 /// <summary>Fills pModel.Maps from the areas and the links.</summary>
 /// <param name="pModel">A model whose areas are final; only Maps changes.</param>
-/// <remarks>Maps[0] always exists. No map has more than EXPLORER_MAP_BOXES boxes, and every area can be reached from Maps[0]
+/// <remarks>
+/// Maps[0] always exists. No map has more than EXPLORER_MAP_BOXES boxes, and every area can be reached from Maps[0]
 /// through OpensMap or a box that lists its areas. The layers follow the rule of `arch-diagram` (MeasureLayers). Two maps have
-/// the same Folder when a folder holds both sub-folders and several areas of its own.</remarks>
+/// the same Folder when a folder holds both sub-folders and several areas of its own.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Explorer.BuildExplorerModel (DRagLint.CLI.Explorer.pas)</para>
+/// <para>Calls: DRagLint.Explorer.Map.TMapBuilder.AddMap, DRagLint.Explorer.Map.TMapBuilder.Create, DRagLint.Explorer.Map.TMapBuilder.Maps</para>
+/// <seealso cref="DRagLint.Explorer.Map.TMapBuilder.AddMap"/>
+/// <seealso cref="DRagLint.Explorer.Map.TMapBuilder.Create"/>
+/// <seealso cref="DRagLint.Explorer.Map.TMapBuilder.Maps"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure LayOutMap(var pModel: TExplorerModel);
 
 implementation

@@ -273,7 +273,7 @@ const
 /// Pure string joining, no escaping. v23: promoted to the interface so
 /// TIndexer.ApplyInheritedFieldFacts re-joins with the same rule.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.Merge (DRagLint.Core.Indexer.pas), DRagLint.Doc.SymbolFacts.AnalyzeMutatesParams (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.AnalyzeReadsWrites (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.AnalyzeSqlTables (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.AnalyzeUiAffinity (DRagLint.Doc.SymbolFacts.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.Merge (DRagLint.Core.Indexer.pas), DRagLint.Doc.SymbolFacts.AnalyzeMutatesParams (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.AnalyzeReadsWrites (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.AnalyzeSqlTables (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.CompleteSymbolFacts (DRagLint.Doc.SymbolFacts.pas) (+1 more)</para>
 /// <para>Calls: System.Generics.Collections.TList.GetItem, System.SysUtils.Format/2</para>
 /// <para>Pure</para>
 /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
@@ -494,7 +494,13 @@ type
 
   /// <summary>One identifier a routine body touches whose UI affinity is still to be decided
   /// (see TSymbolFactsPending).</summary>
-  /// <remarks>A value type.</remarks>
+  /// <remarks>
+  /// A value type.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.AnalyzeUiAffinity (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.CompleteSymbolFacts (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.WalkUiTouches (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.WalkUiTouches.Add (DRagLint.Doc.SymbolFacts.pas)</para>
+  /// <para>Used in units: DRagLint.Doc.SymbolFacts</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TUiTouch = record
     /// <summary>The identifier as declared; a curated global (Application / Screen) as written.</summary>
     Display : string ;
@@ -507,7 +513,13 @@ type
   /// <summary>The two questions one routine's facts ask of OTHER files. Analyze records them
   /// instead of reading the index, so it is a function of its own file alone; CompleteSymbolFacts
   /// answers them while the file is stored.</summary>
-  /// <remarks>A value type. Both answers depend on which files are already stored.</remarks>
+  /// <remarks>
+  /// A value type. Both answers depend on which files are already stored.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Doc.SymbolFacts.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas) ?, DRagLint.Doc.SymbolFacts.CompleteSymbolFacts (DRagLint.Doc.SymbolFacts.pas) ?, DRagLint.Doc.SymbolFacts.TSymbolFactsAnalyzer.Analyze (DRagLint.Doc.SymbolFacts.pas)</para>
+  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Doc.SymbolFacts</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSymbolFactsPending = record
     /// <summary>The candidates for TSymbolFacts.UiAffinity, distinct, in body order.</summary>
     UiTouches     : TArray<TUiTouch>;
@@ -662,7 +674,7 @@ type
       /// <para>Calls: Default, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build, DRagLint.Diagnostics.AstChecks.TAstChecker.CyclomaticOf, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Doc.SymbolFacts.AnalyzeDfmEvent, DRagLint.Doc.SymbolFacts.AnalyzeMustWrites, DRagLint.Doc.SymbolFacts.AnalyzeMutatesParams, DRagLint.Doc.SymbolFacts.AnalyzeReadsWrites, DRagLint.Doc.SymbolFacts.AnalyzeReturnsOwner, DRagLint.Doc.SymbolFacts.AnalyzeSqlTables (+9 more)</para>
       /// <para>Returns: Default(TSymbolFacts)</para>
       /// <para>Pure</para>
-      /// <para>Mutates: AAst (out)</para>
+      /// <para>Mutates: APending (out), AAst (out)</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build"/>
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CyclomaticOf"/>
@@ -684,7 +696,18 @@ type
 /// <param name="AUiTypes">Type name -> is-UI memo of ONE file; not nil, not owned. Must not outlive
 /// the file: a later file can make an unresolvable type name resolvable.</param>
 /// <param name="AFacts">The routine's facts; UiAffinity and ReturnsOwner are updated.</param>
-/// <remarks>Reads the store; call from the store's thread.</remarks>
+/// <remarks>
+/// Reads the store; call from the store's thread.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
+/// <para>Calls: AtomicIncrement, DRagLint.Doc.SymbolFacts.IsDefiniteValueTypeName, DRagLint.Doc.SymbolFacts.IsUiTypeName, DRagLint.Doc.SymbolFacts.JoinCappedDisplay, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.IndexOf</para>
+/// <seealso cref="DRagLint.Doc.SymbolFacts.IsDefiniteValueTypeName"/>
+/// <seealso cref="DRagLint.Doc.SymbolFacts.IsUiTypeName"/>
+/// <seealso cref="DRagLint.Doc.SymbolFacts.JoinCappedDisplay"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure CompleteSymbolFacts(const AStore: ISymbolStore; AFileId: Int64; const APending: TSymbolFactsPending;
   AUiTypes: TDictionary<string, Boolean>; var AFacts: TSymbolFacts);
 

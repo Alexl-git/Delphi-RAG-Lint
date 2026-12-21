@@ -46,8 +46,13 @@ type
 
   /// <summary>Produces a whole document piece by piece, so it is never one string.</summary>
   /// <param name="pEmit">Called once per piece.</param>
-  /// <remarks>Must be repeatable: a writer may run it twice (count, then write) and both runs must emit the same
-  /// text.</remarks>
+  /// <remarks>
+  /// Must be repeatable: a writer may run it twice (count, then write) and both runs must emit the same
+  /// text.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.JsonRowsSource (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.WithLineEnd (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.WriteStdoutDocument/1 (DRagLint.CLI.Common.pas), DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas) (+12 more)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TTextSource = reference to procedure(const pEmit: TTextEmit);
 
 const
@@ -135,7 +140,7 @@ function EscapeNonAscii(const pText: string): string;
 /// For writers that bypass Output / ErrOutput and write the std
 /// handles directly. Thread-safe: it only reads the current mode.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.ControlChannel.StderrLine (DRagLint.Core.ControlChannel.pas), DRagLint.Core.OutputEncoding.ReencodingTextOut (DRagLint.Core.OutputEncoding.pas), DRagLint.Core.OutputEncoding.WriteOutputFile (DRagLint.Core.OutputEncoding.pas)</para>
+/// <para>Called from: DRagLint.Core.ControlChannel.StderrLine (DRagLint.Core.ControlChannel.pas), DRagLint.Core.OutputEncoding.ReencodingTextOut (DRagLint.Core.OutputEncoding.pas), DRagLint.Core.OutputEncoding.WriteOutputFile/2 (DRagLint.Core.OutputEncoding.pas)</para>
 /// <para>Calls: DRagLint.Core.OutputEncoding.CountLost, DRagLint.Core.OutputEncoding.EscapeNonAscii, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUnicode, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Returns: TEncoding.UTF8.GetBytes(pText); TEncoding.Unicode.GetBytes(pText); TEncoding.ASCII.GetBytes(EscapeNonAscii(pText))</para>
 /// <seealso cref="DRagLint.Core.OutputEncoding.CountLost"/>
@@ -216,8 +221,23 @@ procedure WriteOutputFile(const pPath, pText: string); overload;
 /// <param name="pPath">Target file; created or truncated.</param>
 /// <param name="pSource">The document. In ascii mode it runs twice (the lost characters are counted first).</param>
 /// <exception cref="EInOutError">The file cannot be created.</exception>
-/// <remarks>When the source or a write fails, the partial file is deleted and the exception is re-raised: a
-/// truncated file is never left behind to pass as a complete answer.</remarks>
+/// <remarks>
+/// When the source or a write fails, the partial file is deleted and the exception is re-raised: a
+/// truncated file is never left behind to pass as a complete answer.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.CLI.Graph.DoGraph (DRagLint.CLI.Graph.pas), DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas)</para>
+/// <para>Calls: Copy, DRagLint.Core.OutputEncoding.EmitInBlocks, DRagLint.Core.OutputEncoding.EncodeForOutput, DRagLint.Core.OutputEncoding.LossyMember, System.Classes.TStream.WriteBuffer/2, System.SysUtils.DeleteFile</para>
+/// <para>Overload 2 of 2</para>
+/// <para>Catches: Exception (re-raise)</para>
+/// <para>Touches: file system</para>
+/// <para>Directives: overload</para>
+/// <seealso cref="DRagLint.Core.OutputEncoding.EmitInBlocks"/>
+/// <seealso cref="DRagLint.Core.OutputEncoding.EncodeForOutput"/>
+/// <seealso cref="DRagLint.Core.OutputEncoding.LossyMember"/>
+/// <seealso cref="System.Classes.TStream.WriteBuffer"/>
+/// <seealso cref="System.SysUtils.DeleteFile"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure WriteOutputFile(const pPath: string; const pSource: TTextSource); overload;
 
 /// <summary>WriteOutputFile for a STABLE path that concurrent runs may share (the default lint-all report
@@ -226,8 +246,21 @@ procedure WriteOutputFile(const pPath: string; const pSource: TTextSource); over
 /// <param name="pPath">Stable target file; replaced when it exists. Its folder is created when missing.</param>
 /// <param name="pText">The document.</param>
 /// <exception cref="EInOutError">The file cannot be written or moved into place.</exception>
-/// <remarks>The move is retried briefly (a reader or a peer replacing the same file holds it for an instant);
-/// this run's temp file is always removed, a peer's is never touched.</remarks>
+/// <remarks>
+/// The move is retried briefly (a reader or a peer replacing the same file holds it for an instant);
+/// this run's temp file is always removed, a peer's is never touched.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.Core.OutputEncoding.WriteOutputFile/2, MoveFileEx, PChar, System.SysUtils.DeleteFile, System.SysUtils.Exception.CreateFmt, System.SysUtils.ExtractFilePath, System.SysUtils.Format/2, System.SysUtils.Sleep</para>
+/// <para>Catches: Exception (re-raise)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.OutputEncoding.WriteOutputFile"/>
+/// <seealso cref="System.SysUtils.DeleteFile"/>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
+/// <seealso cref="System.SysUtils.ExtractFilePath"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure WriteSharedOutputFile(const pPath, pText: string);
 /// <summary>How many non-ASCII characters this run wrote as \uXXXX escapes
 /// (ascii mode only).</summary>

@@ -22,7 +22,7 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: CharInSet, DRagLint.CLI.Common.AddStalenessPairs, DRagLint.CLI.Schema.DoSchema.ColumnSemantics, DRagLint.CLI.Schema.DoSchema.IsSafeIdent, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.Storage.Schema.IsSchemaReadable, DRagLint.Storage.Schema.SchemaCompatLine, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, LowerCase (+17 more)</para>
+/// <para>Calls: CharInSet, DRagLint.CLI.Common.AddStalenessPairs, DRagLint.CLI.Schema.DoSchema.ColumnSemantics, DRagLint.CLI.Schema.DoSchema.IsSafeIdent, DRagLint.Core.OutputEncoding.WriteOutputFile/2, DRagLint.Storage.Schema.IsSchemaReadable, DRagLint.Storage.Schema.SchemaCompatLine, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, LowerCase (+17 more)</para>
 /// <para>Returns: 0; 2</para>
 /// <para>Complexity: 17 (cyclomatic, outer body), 336 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>

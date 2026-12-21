@@ -45,7 +45,14 @@ type
   TPipeModLogProc = reference to procedure(const pLine: string);
 
   /// <summary>The frame channel to one running data module (SPEC-PIPEMOD 3.1 / 3.2).</summary>
-  /// <remarks>One owner thread sends and receives; the link reads frames on its own thread into a bounded queue.</remarks>
+  /// <remarks>
+  /// One owner thread sends and receives; the link reads frames on its own thread into a bounded queue.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuildFb.pas), declaration (DRagLint.PipeMod.RegenAdapter.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.LinkTo (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.LoadViaModules (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.PipeMod.RegenAdapter.PmProcessLink (DRagLint.PipeMod.RegenAdapter.pas) (+4 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenBuildFb, DRagLint.PipeMod.RegenAdapter</para>
+  /// <para>Implemented by: TPipeLink, TProcessLink, TThreadLink</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   IPipeModLink = interface
     ['{C61B7E24-8F3A-4D59-A0E2-5B9D1F4C7A83}']
     /// <summary>Sends one frame to the module.</summary>
@@ -88,7 +95,13 @@ type
   TPipeModLinkFactory = reference to function(const pKind: string): IPipeModLink;
 
   /// <summary>The conversation with one module: hello, open, one request at a time, errors as exceptions.</summary>
-  /// <remarks>Owns its link: Destroy closes the module (close, join, kill on timeout) and never raises.</remarks>
+  /// <remarks>
+  /// Owns its link: Destroy closes the module (close, join, kill on timeout) and never raises.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.PipeMod.RegenAdapter.pas) ?, DRagLint.PipeMod.RegenAdapter.TPipeModRowSink.Create (DRagLint.PipeMod.RegenAdapter.pas), DRagLint.PipeMod.RegenAdapter.TPipeModRowSource.Create (DRagLint.PipeMod.RegenAdapter.pas)</para>
+  /// <para>Used in units: DRagLint.PipeMod.RegenAdapter</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TPipeModSession = class
   private
     FLink: IPipeModLink;
@@ -142,8 +155,14 @@ type
   end;
 
   /// <summary>Rows of a regeneration read from a data module (SPEC-PIPEMOD 5.3).</summary>
-  /// <remarks>One build thread; the call order of IRegenRowSource. The batch size of a table is fixed by its first
-  /// ReadBatch (a later pMax that differs is refused).</remarks>
+  /// <remarks>
+  /// One build thread; the call order of IRegenRowSource. The batch size of a table is fixed by its first
+  /// ReadBatch (a later pMax that differs is refused).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.RegenBuildFb.TBuild.LoadViaModules (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenBuildFb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TPipeModRowSource = class(TInterfacedObject, IRegenRowSource, IRegenRowSourceResumable)  // dl:ok high-response@8b74 -- REVIEWED 2026-12-05 v167 PIPEMOD-FB: one adapter class per regen seam direction (IRegenRowSource + the resumable sibling over the dl-data 1 protocol); splitting it would split one protocol conversation
   private
     FSession: TPipeModSession;
@@ -199,7 +218,13 @@ type
   end;
 
   /// <summary>Rows of a regeneration written through a data module into a job-owned target (SPEC-PIPEMOD 5.3).</summary>
-  /// <remarks>Each WriteBatch is durable when it returns (the module commits every R frame and acks it).</remarks>
+  /// <remarks>
+  /// Each WriteBatch is durable when it returns (the module commits every R frame and acks it).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.RegenBuildFb.TBuild.LoadViaModules (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenBuildFb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TPipeModRowSink = class(TInterfacedObject, IRegenRowSink, IRegenRowSinkResumable)
   private
     FSession: TPipeModSession;
@@ -257,7 +282,19 @@ type
     /// <returns>The text.</returns>
     function ModuleDetail: string;
     /// <summary>Closes the module now (close, join, kill on timeout), whoever still holds the sink; never raises.</summary>
-    /// <remarks>After it the module has let go of the target file; any later call fails with E_MODULE_DIED.</remarks>
+    /// <remarks>
+    /// After it the module has let go of the target file; any later call fails with E_MODULE_DIED.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.TBuild.LoadViaModules (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+    /// <para>Calls: DRagLint.PipeMod.RegenAdapter.TPipeModSession.Close</para>
+    /// <para>Reads: FSession</para>
+    /// <seealso cref="DRagLint.PipeMod.RegenAdapter.TPipeModSession.Close"/>
+    /// <seealso cref="DRagLint.PipeMod.RegenAdapter.TPipeModRowSink.BeginTable"/>
+    /// <seealso cref="DRagLint.PipeMod.RegenAdapter.TPipeModRowSink.Chain"/>
+    /// <seealso cref="DRagLint.PipeMod.RegenAdapter.TPipeModRowSink.CloseTable"/>
+    /// <seealso cref="DRagLint.PipeMod.RegenAdapter.TPipeModRowSink.CommittedRows"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure Finish;
   end;
 
@@ -279,7 +316,17 @@ function PmThreadLink(const pFactory: TPipeModDriverFactory; const pLog: TPipeMo
 /// <param name="pKind">The kind.</param>
 /// <param name="pExeDir">The engine's folder ('' = this process's exe folder).</param>
 /// <returns>The path; '' when neither exists.</returns>
-/// <remarks>Never PATH, never the current directory (SPEC-PIPEMOD 5.6).</remarks>
+/// <remarks>
+/// Never PATH, never the current directory (SPEC-PIPEMOD 5.6).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.TBuild.DryRun (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.LinkTo (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.LoadViaModules (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.Refusal (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+/// <para>Calls: ParamStr, System.SysUtils.ExtractFileDir, System.SysUtils.FileExists, System.SysUtils.IncludeTrailingPathDelimiter</para>
+/// <para>Returns: IncludeTrailingPathDelimiter(VDir) + VSub + PathDelim + MODULE_PREFIX + pKind + '.exe'; ''</para>
+/// <seealso cref="System.SysUtils.ExtractFileDir"/>
+/// <seealso cref="System.SysUtils.FileExists"/>
+/// <seealso cref="System.SysUtils.IncludeTrailingPathDelimiter"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PmFindModuleExe(const pKind: string; const pExeDir: string = ''): string;
 
 /// <summary>The firebird conn object (SPEC-PIPEMOD 8.1) of a FireDAC connection string.</summary>

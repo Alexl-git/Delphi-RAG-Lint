@@ -241,7 +241,7 @@ procedure RegisterFixer(const ARuleId: string; const AFixer: TFindingFixer; ARis
 /// Same contract as RegisterFixer; called once per file that has a
 /// finding of the rule.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Diagnostics.BoundsNilChecks.initialization (DRagLint.Diagnostics.BoundsNilChecks.pas), DRagLint.Fix.Expr.initialization (DRagLint.Fix.Expr.pas), DRagLint.Fix.ProjectWide.initialization (DRagLint.Fix.ProjectWide.pas), DRagLint.Fix.Stmt.initialization (DRagLint.Fix.Stmt.pas), DRagLint.Fix.Store.initialization (DRagLint.Fix.Store.pas) (+2 more)</para>
+/// <para>Called from: DRagLint.Diagnostics.BoundsNilChecks.initialization (DRagLint.Diagnostics.BoundsNilChecks.pas), DRagLint.Fix.Expr.initialization (DRagLint.Fix.Expr.pas), DRagLint.Fix.ProjectWide.initialization (DRagLint.Fix.ProjectWide.pas), DRagLint.Fix.Stmt.initialization (DRagLint.Fix.Stmt.pas), DRagLint.Fix.Store.initialization (DRagLint.Fix.Store.pas) (+3 more)</para>
 /// <para>Calls: Default, DRagLint.Lint.Autofix.Fixers, System.Generics.Collections.TDictionary.AddOrSetValue</para>
 /// <seealso cref="DRagLint.Lint.Autofix.Fixers"/>
 /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
@@ -336,7 +336,7 @@ procedure SetAutofixStore(const AStore: ISymbolStore);
 /// <returns>The current fix run's store; nil outside a --db run.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Fix.Expr.OperandSafety (DRagLint.Fix.Expr.pas), DRagLint.Fix.Expr.TypeSafety (DRagLint.Fix.Expr.pas), DRagLint.Fix.Store.FixClassNameCompare (DRagLint.Fix.Store.pas), DRagLint.Fix.Store.FixEmptyProcedureBody (DRagLint.Fix.Store.pas), DRagLint.Fix.V151.Legacy.FixLocalShadowsField (DRagLint.Fix.V151.Legacy.pas) (+2 more)</para>
+/// <para>Called from: DRagLint.Fix.Expr.OperandSafety (DRagLint.Fix.Expr.pas), DRagLint.Fix.Expr.TypeSafety (DRagLint.Fix.Expr.pas), DRagLint.Fix.Store.FixClassNameCompare (DRagLint.Fix.Store.pas), DRagLint.Fix.Store.FixEmptyProcedureBody (DRagLint.Fix.Store.pas), DRagLint.Fix.V151.Legacy.FixLocalShadowsField (DRagLint.Fix.V151.Legacy.pas) (+3 more)</para>
 /// <para>Returns: GFixStore</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -430,7 +430,7 @@ function BuildImplUsesEdit(const APath, AUnit: string; ALines: TStrings; out AEd
 /// <returns>True when an edit was built.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Diagnostics.BoundsNilChecks.FixIndexPossiblyOutOfRange (DRagLint.Diagnostics.BoundsNilChecks.pas), DRagLint.Diagnostics.OwnershipChecks.FixFieldDestructor (DRagLint.Diagnostics.OwnershipChecks.pas), DRagLint.Fix.Expr.FixFloatEqualityFile (DRagLint.Fix.Expr.pas), DRagLint.Fix.Store.FixClassNameCompare (DRagLint.Fix.Store.pas), DRagLint.Fix.V151.TYP.FixFreeWithoutNil (DRagLint.Fix.V151.TYP.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.Diagnostics.BoundsNilChecks.FixIndexPossiblyOutOfRange (DRagLint.Diagnostics.BoundsNilChecks.pas), DRagLint.Diagnostics.OwnershipChecks.FixFieldDestructor (DRagLint.Diagnostics.OwnershipChecks.pas), DRagLint.Fix.Expr.FixFloatEqualityFile (DRagLint.Fix.Expr.pas), DRagLint.Fix.Store.FixClassNameCompare (DRagLint.Fix.Store.pas), DRagLint.Fix.V151.TYP.FixFreeWithoutNil (DRagLint.Fix.V151.TYP.pas) (+2 more)</para>
 /// <para>Calls: Copy, Default, DRagLint.Lint.Autofix.BuildImplUsesEdit, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.StartsWith/2</para>
 /// <para>Returns: False; BuildImplUsesEdit(APath, AUnit, ALines, AEdit)</para>
 /// <para>Mutates: AEdit (out)</para>

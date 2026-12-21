@@ -69,15 +69,14 @@ type
       /// already up to date. Not thread-safe.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoCompileCheck (DRagLint.CLI.pas), DRagLint.CLI.DoGhostCheck (DRagLint.CLI.pas), DRagLint.CLI.RefreshProjectFindingsCore (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: Default, DRagLint.Core.StudioEnv.TStudioEnv.RsvarsBat, DRagLint.Diagnostics.CompileCheck.TCompileChecker.ParseLine, DRagLint.Diagnostics.CompileCheck.TCompileChecker.ResolveIdeLibraryPath, DRagLint.Diagnostics.CompileCheck.TCompileChecker.SpawnAndCapture, PChar, SetEnvironmentVariable, System.Classes.TStringList.Create/0, System.Classes.TStrings.GetEnumerator, System.Classes.TStrings.SetTextStr (+9 more)</para>
+      /// <para>Calls: Default, DRagLint.Core.StudioEnv.TStudioEnv.RsvarsBat, DRagLint.Diagnostics.CompileCheck.TCompileChecker.ExposeUnparsedFailure, DRagLint.Diagnostics.CompileCheck.TCompileChecker.ParseLine, DRagLint.Diagnostics.CompileCheck.TCompileChecker.ResolveIdeLibraryPath, DRagLint.Diagnostics.CompileCheck.TCompileChecker.SpawnAndCapture, PChar, SetEnvironmentVariable, System.Classes.TStringList.Create/0, System.Classes.TStrings.GetEnumerator (+10 more)</para>
       /// <para>Returns: Default(TCompileCheckResult)</para>
-      /// <para>Complexity: 17 (cyclomatic, outer body), 100 lines (full implementation)</para>
+      /// <para>Complexity: 17 (cyclomatic, outer body), 101 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.RsvarsBat"/>
       /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.ParseLine"/>
       /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.ResolveIdeLibraryPath"/>
       /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.SpawnAndCapture"/>
-      /// <seealso cref="System.Classes.TStringList.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Run(const ATarget: string; const AFullBuild: Boolean = False; const AMsbuildPath: string = ''; const ARsvarsPath: string = ''; const ATargetPlatform: string = ''): TCompileCheckResult;
@@ -91,14 +90,13 @@ type
       /// Used by check-unit for the single-unit shadow-overlay compile.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.CompileUnitInContext (DRagLint.CLI.pas)</para>
-      /// <para>Calls: Default, DRagLint.Diagnostics.CompileCheck.TCompileChecker.ParseLine, DRagLint.Diagnostics.CompileCheck.TCompileChecker.SpawnAndCapture, System.Classes.TStringList.Create/0, System.Classes.TStrings.GetEnumerator, System.Classes.TStrings.SetTextStr, System.Classes.TStringsEnumerator.GetCurrent, System.Classes.TStringsEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
+      /// <para>Calls: Default, DRagLint.Diagnostics.CompileCheck.TCompileChecker.ExposeUnparsedFailure, DRagLint.Diagnostics.CompileCheck.TCompileChecker.ParseLine, DRagLint.Diagnostics.CompileCheck.TCompileChecker.SpawnAndCapture, System.Classes.TStringList.Create/0, System.Classes.TStrings.GetEnumerator, System.Classes.TStrings.SetTextStr, System.Classes.TStringsEnumerator.GetCurrent, System.Classes.TStringsEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
       /// <para>Returns: Default(TCompileCheckResult)</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.ParseLine"/>
       /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.SpawnAndCapture"/>
       /// <seealso cref="System.Classes.TStringList.Create"/>
       /// <seealso cref="System.Classes.TStrings.GetEnumerator"/>
-      /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function RunCommand(const ACmd: string): TCompileCheckResult;
@@ -117,14 +115,13 @@ type
       /// '' and 0, and Message says what is unknown and quotes the cut text.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Diagnostics.CompileCheck.TCompileChecker.Run (DRagLint.Diagnostics.CompileCheck.pas), DRagLint.Diagnostics.CompileCheck.TCompileChecker.RunCommand (DRagLint.Diagnostics.CompileCheck.pas), DRagLint.Refactor.CompileGate.DccMessages (DRagLint.Refactor.CompileGate.pas)</para>
-      /// <para>Calls: Default, DRagLint.Diagnostics.CompileCheck.TCompileChecker.NormalizeSeverity, DRagLint.Diagnostics.CompileCheck.TCompileChecker.SeverityFromCode, System.SysUtils.StrToIntDef, System.SysUtils.Trim</para>
+      /// <para>Calls: Default, DRagLint.Diagnostics.CompileCheck.TCompileChecker.NormalizeSeverity, DRagLint.Diagnostics.CompileCheck.TCompileChecker.SeverityFromCode, System.SysUtils.Format/2, System.SysUtils.StrToIntDef, System.SysUtils.Trim, System.SysUtils.TrimRight, System.SysUtils.TStringHelper.EndsWith/1</para>
       /// <para>Returns: False; True</para>
       /// <para>Mutates: AFinding (out)</para>
       /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.NormalizeSeverity"/>
       /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.SeverityFromCode"/>
       /// <seealso cref="System.SysUtils.StrToIntDef"/>
       /// <seealso cref="System.SysUtils.Trim"/>
-      /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.InsertFindings"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function ParseLine(const ALine: string; out AFinding: TCompilerFinding): Boolean;
@@ -144,15 +141,14 @@ type
       /// never widens: dcc stops at the first failing unit, so later units were not reached and their rows stay.
       /// A unit of a single .pas compile-check that is not the target keeps its stored error until a project
       /// compile or refresh-findings covers it. Only indexed files are replaced (rows are cleared by file_id);
-      /// a finding whose path is not indexed is stored with a NULL file_id and kept once by the idempotent insert.      /// <!-- drag-lint:auto BEGIN -->
+      /// a finding whose path is not indexed is stored with a NULL file_id and kept once by the idempotent insert.
+      /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoCompileCheck (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.InsertCompilerFinding</para>
+      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.ClearCompilerFindingsForFile, DRagLint.Core.Interfaces.ISymbolStore.FileIdsWithCompilerErrors, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.InsertCompilerFinding, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetKeys, System.SysUtils.ExtractFileExt, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.InsertCompilerFinding"/>
-      /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.NormalizeSeverity"/>
-      /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.ParseLine"/>
-      /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.ResolveIdeLibraryPath"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class procedure InsertFindings(const AStore: ISymbolStore; const AFindings: TArray<TCompilerFinding>; const ATarget: string);
@@ -213,7 +209,6 @@ type
       /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.InsertFindings"/>
       /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.ParseLine"/>
       /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.ResolveIdeLibraryPath"/>
-      /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.Run"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function NormalizeSeverity(const ARaw: string): string;
@@ -236,7 +231,6 @@ type
       /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.NormalizeSeverity"/>
       /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.ParseLine"/>
       /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.ResolveIdeLibraryPath"/>
-      /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.Run"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function SeverityFromCode(const ACode, AFallbackWord: string): string;
@@ -244,9 +238,21 @@ type
       /// Fatal finding was parsed, appends one Error finding (code DLX0001, no file, line 0) saying so.</summary>
       /// <param name="AExitCode">The compiler's exit code.</param>
       /// <param name="AFindings">The parsed findings; the synthetic one is appended.</param>
-      /// <remarks>A non-zero exit is never clean, whatever the output looked like (truncated or
+      /// <remarks>
+      /// A non-zero exit is never clean, whatever the output looked like (truncated or
       /// foreign message text). File and line are left empty / 0: they are unknown. Used by Run and
-      /// RunCommand, so every caller sees the failure.</remarks>
+      /// RunCommand, so every caller sees the failure.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Diagnostics.CompileCheck.TCompileChecker.Run (DRagLint.Diagnostics.CompileCheck.pas), DRagLint.Diagnostics.CompileCheck.TCompileChecker.RunCommand (DRagLint.Diagnostics.CompileCheck.pas)</para>
+      /// <para>Calls: Default, System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
+      /// <para>Mutates: AFindings (var)</para>
+      /// <seealso cref="System.SysUtils.Format"/>
+      /// <seealso cref="System.SysUtils.SameText"/>
+      /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.InsertFindings"/>
+      /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.NormalizeSeverity"/>
+      /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.ParseLine"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       class procedure ExposeUnparsedFailure(AExitCode: Integer; var AFindings: TArray<TCompilerFinding>);
   end;
 

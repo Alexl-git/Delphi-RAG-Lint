@@ -15,8 +15,20 @@ uses
 /// <param name="pModel">The finished model.</param>
 /// <param name="pTourHtml">What TourHtml returned; '' leaves the tour out.</param>
 /// <returns>7-bit text; style, script and data are inside and nothing is fetched.</returns>
-/// <remarks>A unit with an empty Path gets no source link, and without any Path the choice of the editor is left out too. The
-/// content policy allows inline style and script only.</remarks>
+/// <remarks>
+/// A unit with an empty Path gets no source link, and without any Path the choice of the editor is left out too. The
+/// content policy allows inline style and script only.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Explorer.Execute (DRagLint.CLI.Explorer.pas), DRagLint.Explorer.Wiki.TExplorerWiki.MapPage (DRagLint.Explorer.Wiki.pas)</para>
+/// <para>Calls: DRagLint.Explorer.Html.ExplorerPageData, DRagLint.Explorer.Html.ExplorerRoutineData, DRagLint.Explorer.Page.AddGuide, DRagLint.Explorer.Page.AddHeader, DRagLint.Explorer.Page.AddMaps, DRagLint.Explorer.Page.AddMarks, DRagLint.Explorer.Page.AddTour, DRagLint.Explorer.Script.ExplorerScript, DRagLint.Site.Html.HtmlEscape, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
+/// <para>Returns: SB.ToString</para>
+/// <seealso cref="DRagLint.Explorer.Html.ExplorerPageData"/>
+/// <seealso cref="DRagLint.Explorer.Html.ExplorerRoutineData"/>
+/// <seealso cref="DRagLint.Explorer.Page.AddGuide"/>
+/// <seealso cref="DRagLint.Explorer.Page.AddHeader"/>
+/// <seealso cref="DRagLint.Explorer.Page.AddMaps"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ExplorerPageHtml(const pModel: TExplorerModel; const pTourHtml: string): string;
 
 implementation

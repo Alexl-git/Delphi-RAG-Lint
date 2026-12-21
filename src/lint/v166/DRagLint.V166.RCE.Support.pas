@@ -32,7 +32,7 @@ type
   /// <summary>One routine of a unit: its header, its declarations and its body, raw and masked.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V166.RCE.Support.pas) ?, declaration (DRagLint.V166.RCE1.pas) ?, DRagLint.V166.RCE.Support.RceLine (DRagLint.V166.RCE.Support.pas) ?, DRagLint.V166.RCE.Support.RceRoutines (DRagLint.V166.RCE.Support.pas), DRagLint.V166.RCE1.TRce1Run.Report (DRagLint.V166.RCE1.pas) ? (+23 more)</para>
+  /// <para>Used by: declaration (DRagLint.V166.RCE.Support.pas) ?, declaration (DRagLint.V166.RCE1.pas) ?, DRagLint.V166.RCE.Support.RceLine (DRagLint.V166.RCE.Support.pas) ?, DRagLint.V166.RCE.Support.RceRoutines (DRagLint.V166.RCE.Support.pas), DRagLint.V166.RCE1.TRce1Run.Report (DRagLint.V166.RCE1.pas) ? (+26 more)</para>
   /// <para>Used in units: DRagLint.V166.RCE.Support, DRagLint.V166.RCE1, DRagLint.V166.RCE2</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -52,7 +52,7 @@ type
   /// <summary>One object of a .dfm: name, class, parent and the properties written directly on it.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V166.RCE.Support.pas) ?, DRagLint.V166.RCE.Support.TRceDfm.Create (DRagLint.V166.RCE.Support.pas) ?, DRagLint.V166.RCE.Support.TRceDfm.LoadBeside (DRagLint.V166.RCE.Support.pas), DRagLint.V166.RCE2.TRce2Run.CheckCalcRoutine (DRagLint.V166.RCE2.pas) ?</para>
+  /// <para>Used by: declaration (DRagLint.V166.RCE.Support.pas) ?, DRagLint.V166.RCE.Support.TRceDfm.Create (DRagLint.V166.RCE.Support.pas) ?, DRagLint.V166.RCE.Support.TRceDfm.LoadBeside (DRagLint.V166.RCE.Support.pas), DRagLint.V166.RCE2.TRce2Run.CheckCalcRoutine (DRagLint.V166.RCE2.pas) ?, DRagLint.V166.RCE2.TRce2Run.EarlyReadsOf (DRagLint.V166.RCE2.pas) ?</para>
   /// <para>Used in units: DRagLint.V166.RCE.Support, DRagLint.V166.RCE2</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -93,7 +93,7 @@ type
   /// <remarks>
   /// Owns its objects. Not thread-safe.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V166.RCE.Support.pas) ?, declaration (DRagLint.V166.RCE2.pas) ?, DRagLint.V166.RCE.Support.TRceDfm.LoadBeside (DRagLint.V166.RCE.Support.pas), DRagLint.V166.RCE2.TRce2Run.CheckCalcRoutine (DRagLint.V166.RCE2.pas) ?, DRagLint.V166.RCE2.TRce2Run.Run (DRagLint.V166.RCE2.pas) (+2 more)</para>
+  /// <para>Used by: declaration (DRagLint.V166.RCE.Support.pas) ?, declaration (DRagLint.V166.RCE2.pas) ?, DRagLint.V166.RCE.Support.TRceDfm.LoadBeside (DRagLint.V166.RCE.Support.pas), DRagLint.V166.RCE2.TRce2Checks.EarlyCalcReads (DRagLint.V166.RCE2.pas), DRagLint.V166.RCE2.TRce2Run.Run (DRagLint.V166.RCE2.pas) (+6 more)</para>
   /// <para>Used in units: DRagLint.V166.RCE.Support, DRagLint.V166.RCE2</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -133,7 +133,7 @@ type
     /// <returns>The parsed form, or nil when there is no text-format .dfm beside the unit. The caller frees it.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V166.RCE2.TRce2Run.Run (DRagLint.V166.RCE2.pas)</para>
+    /// <para>Called from: DRagLint.V166.RCE2.TRce2Checks.EarlyCalcReads (DRagLint.V166.RCE2.pas), DRagLint.V166.RCE2.TRce2Run.Run (DRagLint.V166.RCE2.pas)</para>
     /// <para>Calls: DRagLint.V166.RCE.Support.TRceDfm.Create, DRagLint.V166.RCE.Support.TRceDfmObj.Create, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.Last, System.SysUtils.ChangeFileExt, System.SysUtils.FileExists, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
     /// <para>Returns: nil; LDfm</para>
     /// <para>Complexity: 26 (cyclomatic, outer body), 79 lines (full implementation)</para>
@@ -153,7 +153,7 @@ type
     /// <returns>The handler name, '' when the event is not bound.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V166.RCE2.TRce2Run.CheckCalc (DRagLint.V166.RCE2.pas), DRagLint.V166.RCE2.TRce2Run.CheckChange (DRagLint.V166.RCE2.pas)</para>
+    /// <para>Called from: DRagLint.V166.RCE2.TRce2Run.CheckCalc (DRagLint.V166.RCE2.pas), DRagLint.V166.RCE2.TRce2Run.CheckChange (DRagLint.V166.RCE2.pas), DRagLint.V166.RCE2.TRce2Run.EarlyCalcReads (DRagLint.V166.RCE2.pas)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.GetItem</para>
     /// <para>Returns: ''; LValue</para>
     /// <para>Reads: Objs, FHandlerRx</para>
@@ -191,7 +191,7 @@ function RceRoutines(const ASrc: TBytes; const ARoot: TTSNode): TArray<TRceRouti
 /// <returns>The 1-based source line.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V166.RCE1.TRce1Run.Report (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE2.TRce2Run.CheckCapture (DRagLint.V166.RCE2.pas), DRagLint.V166.RCE2.TRce2Run.Report (DRagLint.V166.RCE2.pas)</para>
+/// <para>Called from: DRagLint.V166.RCE1.TRce1Run.Report (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE2.TRce2Run.CheckCapture (DRagLint.V166.RCE2.pas), DRagLint.V166.RCE2.TRce2Run.EarlyReadsOf (DRagLint.V166.RCE2.pas), DRagLint.V166.RCE2.TRce2Run.Report (DRagLint.V166.RCE2.pas)</para>
 /// <para>Calls: System.Math.Min/2</para>
 /// <para>Effect-free (proven)</para>
 /// <seealso cref="System.Math.Min"/>
@@ -208,7 +208,7 @@ function RceLine(const ARoutine: TRceRoutine; AOffset: Integer): Integer;
 /// <returns>The finding (column 1).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V166.RCE1.TRce1Run.Report (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE2.TRce2Run.Report (DRagLint.V166.RCE2.pas)</para>
+/// <para>Called from: DRagLint.V166.RCE1.TRce1Run.Report (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE2.TRce2Run.CheckCalcOrder (DRagLint.V166.RCE2.pas), DRagLint.V166.RCE2.TRce2Run.Report (DRagLint.V166.RCE2.pas)</para>
 /// <para>Calls: Default</para>
 /// <para>Returns: Default(TLintFinding)</para>
 /// <para>Effect-free (proven)</para>
@@ -303,7 +303,7 @@ function RceDeclType(const ADecl, AName: string): string;
 /// <returns>The group's text; '' when the group did not match (Delphi's group list stops at the last matched group).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V166.RCE2.TRce2Run.CheckChangeRoutine (DRagLint.V166.RCE2.pas), DRagLint.V166.RCE2.TRce2Run.CheckDcl (DRagLint.V166.RCE2.pas)</para>
+/// <para>Called from: DRagLint.V166.RCE2.TRce2Run.CheckChangeRoutine (DRagLint.V166.RCE2.pas), DRagLint.V166.RCE2.TRce2Run.CheckDcl (DRagLint.V166.RCE2.pas), DRagLint.V166.RCE2.TRce2Run.EarlyReadsOf (DRagLint.V166.RCE2.pas)</para>
 /// <para>Returns: ''; AMatch.Groups[AIndex].Value</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

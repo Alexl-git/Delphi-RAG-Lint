@@ -71,11 +71,12 @@ function RunRepoGridReadVerb(const pSub, pPath: string; pJson: Boolean): Integer
 /// Reads only. A resolver error is not raised: it becomes the warning. Lives in the CLI layer so that
 /// DRagLint.FieldRepo.GridReadPlan stays free of the DFM-read units (and of the tree-sitter libraries they link).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RepoGridRead.RunOptions (DRagLint.CLI.RepoGridRead.pas), DRagLint.CLI.RepoGridWrite.ResolvedTable (DRagLint.CLI.RepoGridWrite.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DfmReadPlan.PlanDfmRead</para>
-/// <para>Catches: Exception (swallowed)</para>
-/// <para>Mutates: pWarnings (var)</para>
-/// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.PlanDfmRead"/>
+/// <para>Called from: DRagLint.CLI.RepoGridWrite.ResolvedTable (DRagLint.CLI.RepoGridWrite.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoGridRead.GridDatasetTables/4</para>
+/// <para>Returns: GridDatasetTables(pConn, pDfmFile, pWarnings, VUnused)</para>
+/// <para>Overload 1 of 2</para>
+/// <para>Directives: overload</para>
+/// <seealso cref="DRagLint.CLI.RepoGridRead.GridDatasetTables"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function GridDatasetTables(pConn: TFDConnection; const pDfmFile: string;

@@ -51,7 +51,13 @@ type
   end;
 
   /// <summary>The tables, keys and domains of a set of SQL texts.</summary>
-  /// <remarks>Add every text first, then Check each. Not thread-safe.</remarks>
+  /// <remarks>
+  /// Add every text first, then Check each. Not thread-safe.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V210.SchemaRules.pas) ?, DRagLint.V210.SchemaRules.CheckScripts (DRagLint.V210.SchemaRules.pas), DRagLint.V210.SchemaRules.CheckTexts (DRagLint.V210.SchemaRules.pas), DRagLint.V210.SchemaRules.TFileTexts.Check (DRagLint.V210.SchemaRules.pas) ?, DRagLint.V210.SchemaRules.TFileTexts.Feed (DRagLint.V210.SchemaRules.pas) ?</para>
+  /// <para>Used in units: DRagLint.V210.SchemaRules</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSqlTables = class  // dl:ok high-response@43db -- RULESCHEMA: one reader for all DDL statements; the parts share the dictionaries
   strict private
     FTables : TList<TDdlTable>;
@@ -82,7 +88,20 @@ type
     procedure Add(ASource: Integer; const AStatements: TArray<TSqlTokens>);
     /// <summary>Adds the keys a field repository read from the database.</summary>
     /// <param name="ARepo">An open repository.</param>
-    /// <remarks>They only silence findings: the script may be older than the database.</remarks>
+    /// <remarks>
+    /// They only silence findings: the script may be older than the database.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V210.SchemaRules.CheckScripts (DRagLint.V210.SchemaRules.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.AddOrSetValue, System.SysUtils.Trim, System.SysUtils.UpperCase/1</para>
+    /// <para>Reads: FForeign, FUnique</para>
+    /// <para>SQL: reads DL_CONSTRAINT_COLUMNS, DL_CONSTRAINTS</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
+    /// <seealso cref="System.SysUtils.UpperCase"/>
+    /// <seealso cref="DRagLint.V210.SqlDdl.TSqlTables.Add"/>
+    /// <seealso cref="DRagLint.V210.SqlDdl.TSqlTables.AddForeign"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure AddRepository(ARepo: TFDConnection);
     /// <summary>Tells whether the texts create a table.</summary>
     /// <returns>False when Check has nothing to do.</returns>

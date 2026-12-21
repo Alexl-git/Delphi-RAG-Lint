@@ -71,7 +71,7 @@ type
   /// a cycle of forward arrows, so both ends share a layer. Forward: everything else.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.ArchDiagram.pas), DRagLint.Charts.ArchDiagram.CountKind (DRagLint.Charts.ArchDiagram.pas), DRagLint.Charts.ArchDiagram.TLayering.KindOf (DRagLint.Charts.ArchDiagram.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Charts.ArchDiagram.pas), declaration (DRagLint.Explorer.Map.pas), DRagLint.Charts.ArchDiagram.CountKind (DRagLint.Charts.ArchDiagram.pas), DRagLint.Charts.ArchDiagram.TLayering.KindOf (DRagLint.Charts.ArchDiagram.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TArchEdgeKind = (aekForward, aekBack, aekTangle);
@@ -165,8 +165,18 @@ type
 /// later box is the source of the back-edge.</param>
 /// <param name="pWeight">[from][to]: number of `uses` entries; square, as long as pNames.</param>
 /// <returns>Layer, place and arrow kinds.</returns>
-/// <remarks>Layer = longest forward path down to a box that uses nothing, over the strongly connected components of the
-/// forward arrows. Inside a row: two barycentre sweeps, ties by name. Pure.</remarks>
+/// <remarks>
+/// Layer = longest forward path down to a box that uses nothing, over the strongly connected components of the
+/// forward arrows. Inside a row: two barycentre sweeps, ties by name. Pure.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.ArchDiagram.BuildArchModel (DRagLint.Charts.ArchDiagram.pas), DRagLint.Explorer.Map.TMapBuilder.AddArrows (DRagLint.Explorer.Map.pas)</para>
+/// <para>Calls: DRagLint.Charts.ArchDiagram.TLayering.Create, DRagLint.Charts.ArchDiagram.TLayering.IsImplied, DRagLint.Charts.ArchDiagram.TLayering.KindOf, DRagLint.Charts.ArchDiagram.TLayering.Run</para>
+/// <seealso cref="DRagLint.Charts.ArchDiagram.TLayering.Create"/>
+/// <seealso cref="DRagLint.Charts.ArchDiagram.TLayering.IsImplied"/>
+/// <seealso cref="DRagLint.Charts.ArchDiagram.TLayering.KindOf"/>
+/// <seealso cref="DRagLint.Charts.ArchDiagram.TLayering.Run"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function MeasureLayers(const pNames: TArray<string>; const pWeight: TArray<TArray<Integer>>): TArchLayers;
 
 /// <summary>Reads the units and their resolved `uses` from an index and measures the layers.</summary>
@@ -180,14 +190,13 @@ function MeasureLayers(const pNames: TArray<string>; const pWeight: TArray<TArra
 /// components of the forward arrows. Inside a row: two barycentre sweeps, ties by name.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Graph.DoArchDiagram (DRagLint.CLI.Graph.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.ArchDiagram.CommonRootOf, DRagLint.Charts.ArchDiagram.CountOf, DRagLint.Charts.ArchDiagram.DegreeOf, DRagLint.Charts.ArchDiagram.MetaValue, DRagLint.Charts.ArchDiagram.SegmentsFrom, DRagLint.Charts.ArchDiagram.SortedUnits, DRagLint.Charts.ArchDiagram.SortedZoneNames, DRagLint.Charts.ArchDiagram.TLayering.Create, DRagLint.Charts.ArchDiagram.TLayering.IsImplied (+25 more)</para>
+/// <para>Calls: Default, DRagLint.Charts.ArchDiagram.CommonRootOf, DRagLint.Charts.ArchDiagram.CountOf, DRagLint.Charts.ArchDiagram.DegreeOf, DRagLint.Charts.ArchDiagram.MeasureLayers, DRagLint.Charts.ArchDiagram.MetaValue, DRagLint.Charts.ArchDiagram.SegmentsFrom, DRagLint.Charts.ArchDiagram.SortedUnits, DRagLint.Charts.ArchDiagram.SortedZoneNames, DRagLint.Charts.Index.TChartsIndex.AllRows (+22 more)</para>
 /// <para>Returns: Default(TArchModel)</para>
-/// <para>Complexity: 16 (cyclomatic, outer body), 141 lines (full implementation)</para>
+/// <para>Complexity: 15 (cyclomatic, outer body), 138 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.ArchDiagram.CommonRootOf"/>
 /// <seealso cref="DRagLint.Charts.ArchDiagram.CountOf"/>
 /// <seealso cref="DRagLint.Charts.ArchDiagram.DegreeOf"/>
 /// <seealso cref="DRagLint.Charts.ArchDiagram.MetaValue"/>
-/// <seealso cref="DRagLint.Charts.ArchDiagram.SegmentsFrom"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildArchModel(const pDbPath: string): TArchModel;

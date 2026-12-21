@@ -18,16 +18,15 @@ uses
 /// certain call backs (EXTRACTED) and which rest on the name alone (INFERRED).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: ChangeFileExt, CharInSet, DRagLint.CLI.Graph.DoGraph.GraphJsonOrHtml, DRagLint.CLI.Graph.DoGraph.SanitizeId, DRagLint.CLI.Graph.DoGraph.UnitName, DRagLint.CLI.GraphRender.RenderGraphBundle, DRagLint.Core.Model.JsonEscape, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.Report.DotGraph.TDotGraph.AddWeightedEdge, DRagLint.Report.DotGraph.TDotGraph.Create (+19 more)</para>
-/// <para>Returns: 2; 0; RenderGraphBundle(Output, AArgs.RenderDir, 'Unit Graph' + (if RootSubstr &lt;&gt; '' then ' ' + RootSubstr else ''))</para>
-/// <para>Complexity: 20 (cyclomatic, outer body), 140 lines (full implementation)</para>
-/// <para>SQL: reads FILES, REFS, SYMBOLS</para>
+/// <para>Calls: ChangeFileExt, CharInSet, DRagLint.CLI.Common.WithLineEnd, DRagLint.CLI.Common.WriteStdoutDocument/1, DRagLint.CLI.Graph.BackedPairs, DRagLint.CLI.Graph.DoGraph.SanitizeId, DRagLint.CLI.Graph.DoGraph.UnitName, DRagLint.CLI.Graph.GraphHtmlSource, DRagLint.CLI.Graph.GraphJsonSource, DRagLint.CLI.Graph.GraphMermaidSource (+25 more)</para>
+/// <para>Returns: 2; 0; RenderGraphBundle(Dot.Render, AArgs.RenderDir, 'Unit Graph' + (if RootSubstr &lt;&gt; '' then ' ' + RootSubstr else ''))</para>
+/// <para>Complexity: 23 (cyclomatic, outer body), 123 lines (full implementation)</para>
 /// <para>Touches: file system</para>
-/// <seealso cref="DRagLint.CLI.Graph.DoGraph.GraphJsonOrHtml"/>
+/// <seealso cref="DRagLint.CLI.Common.WithLineEnd"/>
+/// <seealso cref="DRagLint.CLI.Common.WriteStdoutDocument"/>
+/// <seealso cref="DRagLint.CLI.Graph.BackedPairs"/>
 /// <seealso cref="DRagLint.CLI.Graph.DoGraph.SanitizeId"/>
 /// <seealso cref="DRagLint.CLI.Graph.DoGraph.UnitName"/>
-/// <seealso cref="DRagLint.CLI.GraphRender.RenderGraphBundle"/>
-/// <seealso cref="DRagLint.Core.Model.JsonEscape"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DoGraph(const AArgs: TArgs): Integer;
@@ -40,7 +39,7 @@ function DoGraph(const AArgs: TArgs): Integer;
 /// Read-only. Same DB, same bytes: nothing in the output depends on the clock.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Charts.ArchDiagram.ArchDiagramHtml, DRagLint.Charts.ArchDiagram.ArchModelJson, DRagLint.Charts.ArchDiagram.BuildArchModel, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.NoDbResolved, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.Core.OutputEncoding.WriteOutputFile, Writeln</para>
+/// <para>Calls: DRagLint.Charts.ArchDiagram.ArchDiagramHtml, DRagLint.Charts.ArchDiagram.ArchModelJson, DRagLint.Charts.ArchDiagram.BuildArchModel, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.NoDbResolved, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.Core.OutputEncoding.WriteOutputFile/2, Writeln</para>
 /// <para>Returns: 2; 0</para>
 /// <para>Catches: EArchDiagram (swallowed)</para>
 /// <seealso cref="DRagLint.Charts.ArchDiagram.ArchDiagramHtml"/>
@@ -61,7 +60,7 @@ function DoArchDiagram(const AArgs: TArgs): Integer;
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.Storage.FileMembership.ConnectReadOnly, System.Classes.TStrings.GetTextStr, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.GetItem, System.JSON.TJSONAncestor.Format/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.Format/2, Writeln</para>
 /// <para>Returns: 2; 0</para>
-/// <para>Complexity: 13 (cyclomatic, outer body), 140 lines (full implementation)</para>
+/// <para>Complexity: 13 (cyclomatic, outer body), 141 lines (full implementation)</para>
 /// <para>SQL: reads SYMBOLS</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Storage.FileMembership.ConnectReadOnly"/>

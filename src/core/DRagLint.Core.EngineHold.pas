@@ -218,14 +218,28 @@ function EngineIsHeld(out ASecondsLeft: Integer): Boolean;
 /// <summary>The note the IDE plugin shows while a hold is live.</summary>
 /// <param name="ASecondsLeft">Whole seconds remaining, from EngineIsHeld.</param>
 /// <returns>`drag-lint: engine released for a rebuild (Ns left)`.</returns>
-/// <remarks>The one text for the status strip and the editor; the wiki page ide-release quotes it.</remarks>
+/// <remarks>
+/// The one text for the status strip and the editor; the wiki page ide-release quotes it.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: System.SysUtils.Format/2</para>
+/// <para>Returns: Format(HOLD_NOTE_HEAD + '%ds left)', [ASecondsLeft])</para>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function EngineHoldNote(ASecondsLeft: Integer): string;
 
 /// <summary>Is a note text one that EngineHoldNote wrote?</summary>
 /// <param name="AText">A status-strip note.</param>
 /// <returns>True for every EngineHoldNote text, whatever its seconds; False for '' and any other note.</returns>
-/// <remarks>Pure. 1.70: the editor writes the hold note while the drag-lint panel may be closed; a strip created
-/// later must recognise it to clear it once the hold has ended (it showed "released (60s left)" with no hold).</remarks>
+/// <remarks>
+/// Pure. 1.70: the editor writes the hold note while the drag-lint panel may be closed; a strip created
+/// later must recognise it to clear it once the hold has ended (it showed "released (60s left)" with no hold).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: System.SysUtils.TStringHelper.StartsWith/1</para>
+/// <para>Returns: AText.StartsWith(HOLD_NOTE_HEAD)</para>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsEngineHoldNote(const AText: string): Boolean;
 
 implementation

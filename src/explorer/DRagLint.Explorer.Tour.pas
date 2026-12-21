@@ -25,9 +25,17 @@ const
 
 /// <summary>Fills pModel.Tour with at most EXPLORER_TOUR_STEPS steps.</summary>
 /// <param name="pModel">A model whose areas and maps are final; only Tour changes.</param>
-/// <remarks>Reads Units, Links, Areas, Maps and Facts. A step without data is left out. Every name and number in a step comes
+/// <remarks>
+/// Reads Units, Links, Areas, Maps and Facts. A step without data is left out. Every name and number in a step comes
 /// from the model or is counted in it. Equal counts go to the lower position, so the same model gives the same tour. Kind is one
-/// of about, start, main, area, base, data, care, rest. A step has at most five links: what to open next.</remarks>
+/// of about, start, main, area, base, data, care, rest. A step has at most five links: what to open next.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Explorer.BuildExplorerModel (DRagLint.CLI.Explorer.pas)</para>
+/// <para>Calls: DRagLint.Explorer.Tour.TTourPlanner.Create, DRagLint.Explorer.Tour.TTourPlanner.Plan</para>
+/// <seealso cref="DRagLint.Explorer.Tour.TTourPlanner.Create"/>
+/// <seealso cref="DRagLint.Explorer.Tour.TTourPlanner.Plan"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure PlanTour(var pModel: TExplorerModel);
 
 /// <summary>The units of a table as the end of its sentence in the data step.</summary>

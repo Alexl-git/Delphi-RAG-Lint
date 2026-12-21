@@ -48,7 +48,13 @@ type
   TModernCheck = function(AUnit: TBugShapeUnit): TArray<TModernHit>;
 
   /// <summary>Tree helpers of the simplification rules.</summary>
-  /// <remarks>Stateless; class methods only.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V210.ComString.CheckComString (DRagLint.V210.ComString.pas), DRagLint.V210.DefaultArgument.CalledRoutine (DRagLint.V210.DefaultArgument.pas), DRagLint.V210.DefaultArgument.HitOf (DRagLint.V210.DefaultArgument.pas), DRagLint.V210.ExceptionFormat.AncestorOf (DRagLint.V210.ExceptionFormat.pas), DRagLint.V210.ExceptionFormat.CheckExceptionFormat (DRagLint.V210.ExceptionFormat.pas) (+38 more)</para>
+  /// <para>Used in units: DRagLint.V210.ComString, DRagLint.V210.DefaultArgument, DRagLint.V210.ExceptionFormat, DRagLint.V210.ExecMemory, DRagLint.V210.LoopCounter, DRagLint.V210.ManualMinMax, DRagLint.V210.PlusOneCompare, DRagLint.V210.RootCertificate, DRagLint.V210.RtlLoop, DRagLint.V210.UnusedTypeParam</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TModern = class
   public
     /// <summary>Builds a hit without a replacement.</summary>

@@ -118,7 +118,13 @@ type
   end;
 
   /// <summary>Launch-proof decisions for one forms-csv run.</summary>
-  /// <remarks>Owns its unproved-list buffer. Tally every form once, in output order.</remarks>
+  /// <remarks>
+  /// Owns its unproved-list buffer. Tally every form once, in output order.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FormsMap.GenerateFormsCsvCore (DRagLint.FormsMap.pas)</para>
+  /// <para>Used in units: DRagLint.FormsMap</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFormsReach = class
   strict private
     FDprName : string;

@@ -43,7 +43,13 @@ type
   end;
 
   /// <summary>What Rename may act on at a file position: one certain symbol, or why there is none.</summary>
-  /// <remarks>Never a type standing in for a parameter or a member, unlike TTypeAtResult.Resolved.</remarks>
+  /// <remarks>
+  /// Never a type standing in for a parameter or a member, unlike TTypeAtResult.Resolved.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Resolver.TypeAt.pas) ?, DRagLint.CLI.DoTypeAt (DRagLint.CLI.pas) ?, DRagLint.LSP.Feature.Rename.ResolveTarget (DRagLint.LSP.Feature.Rename.pas) ?, DRagLint.Resolver.TypeAt.TTypeAtResolver.ResolveRenameTarget (DRagLint.Resolver.TypeAt.pas)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Feature.Rename, DRagLint.Resolver.TypeAt</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRenameTargetAt = record
     /// <summary>The identifier at the position; '' when there is none.</summary>
     Token : string ;
@@ -55,8 +61,8 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.CLI.DoTypeAt (DRagLint.CLI.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems/4 (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildSignatureHelp (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.SelectSymbolAt (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.Query.UsageScope.IdentifierAtFilePosition (DRagLint.Query.UsageScope.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Completion, DRagLint.LSP.Server, DRagLint.MCP.Server, DRagLint.Query.UsageScope</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.DoTypeAt (DRagLint.CLI.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems/4 (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildSignatureHelp (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Feature.Rename.ResolveTarget (DRagLint.LSP.Feature.Rename.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.SelectSymbolAt (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.Query.UsageScope.IdentifierAtFilePosition (DRagLint.Query.UsageScope.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.LSP.Completion, [drag-lint]DRagLint.LSP.Feature.Rename, [drag-lint]DRagLint.LSP.Server, [drag-lint]DRagLint.MCP.Server, [drag-lint]DRagLint.Query.UsageScope</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTypeAtResolver = class
@@ -83,9 +89,9 @@ type
       /// ByNameOnly, several give no answer (Ambiguous).</para>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoTypeAt (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.SelectSymbolAt (DRagLint.LSP.Server.pas), DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve/4 (DRagLint.Resolver.TypeAt.pas), DRagLint.Resolver.TypeAt.TTypeAtResolver.ResolveMemberScope (DRagLint.Resolver.TypeAt.pas)</para>
-      /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.FindContainingSymbol, DRagLint.Core.Interfaces.ISymbolStore.FindEnclosingRoutineByImpl, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Interfaces.ISymbolStore.GuiFrameworkInUse, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines (+15 more)</para>
+      /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.FindContainingSymbol, DRagLint.Core.Interfaces.ISymbolStore.FindEnclosingRoutineByImpl, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.FindReferenceAt, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Interfaces.ISymbolStore.GuiFrameworkInUse (+28 more)</para>
       /// <para>Overload 1 of 2</para>
-      /// <para>Complexity: 44 (cyclomatic, outer body), 267 lines (full implementation)</para>
+      /// <para>Complexity: 89 (cyclomatic, outer body), 361 lines (full implementation)</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>Touches: file system</para>
       /// <para>Directives: overload</para>
@@ -93,7 +99,7 @@ type
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindContainingSymbol"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindEnclosingRoutineByImpl"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>
-      /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc"/>
+      /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindReferenceAt"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Resolve(const AStores: TArray<ISymbolStore>; const AFile: string; ALine, ACol: Integer)         : TTypeAtResult; overload;
@@ -126,9 +132,22 @@ type
       /// <param name="ALine">1-based line.</param>
       /// <param name="ACol">1-based column; the column just after the identifier counts as on it.</param>
       /// <returns>Target.Id > 0 and Reason = '' for a certain target; else Target.Id = 0 and Reason says why.</returns>
-      /// <remarks>Refuses (Reason) when the file is not indexed, the token is unbound or a library symbol, or its
+      /// <remarks>
+      /// Refuses (Reason) when the file is not indexed, the token is unbound or a library symbol, or its
       /// qualified name also names another parameter / local (an overload's) or a symbol of another source file: the
-      /// rename verb takes a qualified name, so those would be renamed too. Read-only.</remarks>
+      /// rename verb takes a qualified name, so those would be renamed too. Read-only.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.CLI.DoTypeAt (DRagLint.CLI.pas), DRagLint.LSP.Feature.Rename.ResolveTarget (DRagLint.LSP.Feature.Rename.pas)</para>
+      /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.FindEnclosingRoutineByImpl, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.FindReferenceAt, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Resolver.TypeAt.IsInParamList, DRagLint.Resolver.TypeAt.SharedQNameReason, DRagLint.Resolver.TypeAt.SymbolsBoundAt (+7 more)</para>
+      /// <para>Returns: Default(TRenameTargetAt)</para>
+      /// <para>Complexity: 22 (cyclomatic, outer body), 68 lines (full implementation)</para>
+      /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName"/>
+      /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindEnclosingRoutineByImpl"/>
+      /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>
+      /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindReferenceAt"/>
+      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Readable"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       class function ResolveRenameTarget(const AStores: TArray<ISymbolStore>; const AFile: string; ALine, ACol: Integer): TRenameTargetAt;
       /// <param name="ALine"><!-- drag-lint:auto type -->const string</param>
       /// <param name="ACol"><!-- drag-lint:auto type -->Integer</param>
@@ -138,7 +157,7 @@ type
       /// EndIdx - Start).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Query.UsageScope.IdentifierAtFilePosition (DRagLint.Query.UsageScope.pas), DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve/4 (DRagLint.Resolver.TypeAt.pas), DRagLint.Resolver.TypeAt.TTypeAtResolver.ResolveMemberScope (DRagLint.Resolver.TypeAt.pas)</para>
+      /// <para>Called from: DRagLint.Query.UsageScope.IdentifierAtFilePosition (DRagLint.Query.UsageScope.pas), DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve/4 (DRagLint.Resolver.TypeAt.pas), DRagLint.Resolver.TypeAt.TTypeAtResolver.ResolveMemberScope (DRagLint.Resolver.TypeAt.pas), DRagLint.Resolver.TypeAt.TTypeAtResolver.ResolveRenameTarget (DRagLint.Resolver.TypeAt.pas)</para>
       /// <para>Calls: Copy, System.SysUtils.CharInSet/2</para>
       /// <para>Complexity: 12 (cyclomatic, outer body), 30 lines (full implementation)</para>
       /// <para>Mutates: APrecedingDot (out), ALhs (out)</para>
@@ -170,13 +189,12 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoTypeAt (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: System.SysUtils.Format/2, System.SysUtils.StringReplace</para>
+      /// <para>Calls: DRagLint.Resolver.TypeAt.TTypeAtResolver.RenderJson.Q, System.SysUtils.Format/2, System.SysUtils.StringReplace</para>
       /// <para>Pure</para>
       /// <seealso cref="System.SysUtils.Format"/>
       /// <seealso cref="System.SysUtils.StringReplace"/>
       /// <seealso cref="DRagLint.Resolver.TypeAt.TTypeAtResolver.CollectMembers"/>
       /// <seealso cref="DRagLint.Resolver.TypeAt.TTypeAtResolver.ExtractTokenAt"/>
-      /// <seealso cref="DRagLint.Resolver.TypeAt.TTypeAtResolver.RenderText"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function RenderJson(const AResult: TTypeAtResult)                                                        : string       ;

@@ -55,7 +55,7 @@ type
   /// <summary>Raised when a table has no rows in the repository or a file cannot be planned.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.FieldRepo.LookupLayer.CheckOptions (DRagLint.FieldRepo.LookupLayer.pas), DRagLint.FieldRepo.LookupLayerOrm3Server.CheckPlainIdentifiers.CheckOne (DRagLint.FieldRepo.LookupLayerOrm3Server.pas), DRagLint.FieldRepo.OrmAdopt.CheckedTables (DRagLint.FieldRepo.OrmAdopt.pas), DRagLint.FieldRepo.OrmGen.CheckedTables (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanGenOrm (DRagLint.FieldRepo.OrmGen.pas) (+6 more)</para>
+  /// <para>Used by: DRagLint.FieldRepo.LookupLayer.CheckOptions (DRagLint.FieldRepo.LookupLayer.pas), DRagLint.FieldRepo.LookupLayerOrm3Server.CheckPlainIdentifiers.CheckOne (DRagLint.FieldRepo.LookupLayerOrm3Server.pas), DRagLint.FieldRepo.OrmAdopt.CheckedTables (DRagLint.FieldRepo.OrmAdopt.pas), DRagLint.FieldRepo.OrmGen.CheckedTables (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.RefuseTypeless (DRagLint.FieldRepo.OrmGen.pas) (+5 more)</para>
   /// <para>Used in units: DRagLint.CLI.RepoLookupLayer, DRagLint.FieldRepo.DataServiceGen, DRagLint.FieldRepo.LookupLayer, DRagLint.FieldRepo.LookupLayerOrm3Server, DRagLint.FieldRepo.OrmAdopt, DRagLint.FieldRepo.OrmGen</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -671,13 +671,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, System.Classes.TStringList.Add, System.Classes.TStrings.GetCount, System.Classes.TStrings.GetEnumerator, System.Classes.TStringsEnumerator.GetCurrent, System.Classes.TStringsEnumerator.MoveNext, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Format/2, System.SysUtils.TStringHelper.PadRight/1</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.GenReviewed, DRagLint.FieldRepo.OrmGen.IsRecordColumn, DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, System.Classes.TStringList.Add, System.Classes.TStrings.GetCount, System.Classes.TStrings.GetEnumerator, System.Classes.TStringsEnumerator.GetCurrent, System.Classes.TStringsEnumerator.MoveNext, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Format/2, System.SysUtils.TStringHelper.PadRight/1</para>
     /// <para>Reads: FFieldList, FNoByteStream</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
     /// <seealso cref="System.Classes.TStringList.Add"/>
     /// <seealso cref="System.Classes.TStrings.GetCount"/>
-    /// <seealso cref="System.Classes.TStrings.GetEnumerator"/>
-    /// <seealso cref="System.Classes.TStringsEnumerator.GetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateSection2P(SectionCode: TStringList);  // dl:ok param-name-prefix@0cbf -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -699,14 +697,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.OrmGen.DefaultLiteral, DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, DRagLint.FieldRepo.OrmGen.TOrmGenerator.ResetStatement, DRagLint.FieldRepo.OrmGen.ZeroTime, System.Classes.TStringList.Add, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.StrUtils.MatchText, System.SysUtils.Format/2, System.SysUtils.QuotedStr, System.SysUtils.TStringHelper.PadRight/1, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.ToUpper/0</para>
-    /// <para>Complexity: 15 (cyclomatic, outer body), 47 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.DefaultLiteral, DRagLint.FieldRepo.OrmGen.IsSetTypeName, DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, DRagLint.FieldRepo.OrmGen.TOrmGenerator.ResetStatement, DRagLint.FieldRepo.OrmGen.ZeroTime, System.Classes.TStringList.Add, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.StrUtils.MatchText, System.SysUtils.Format/2, System.SysUtils.QuotedStr, System.SysUtils.TStringHelper.PadRight/1, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.ToUpper/0</para>
+    /// <para>Complexity: 16 (cyclomatic, outer body), 49 lines (full implementation)</para>
     /// <para>Reads: FFieldList</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.DefaultLiteral"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ResetStatement"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.ZeroTime"/>
-    /// <seealso cref="System.Classes.TStringList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateSection3(SectionCode: TStringList);  // dl:ok param-name-prefix@3b3d -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -1149,7 +1146,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions (DRagLint.FieldRepo.OrmAdopt.pas), DRagLint.FieldRepo.OrmGen.PlanGenOrm (DRagLint.FieldRepo.OrmGen.pas)</para>
     /// <para>Calls: DRagLint.FieldRepo.OrmGen.AddTypeUnits, DRagLint.FieldRepo.OrmGen.AddUnit, DRagLint.FieldRepo.OrmGen.AddUsesClause, DRagLint.FieldRepo.OrmGen.CommentRegionOnlySections, DRagLint.FieldRepo.OrmGen.DefaultsNeedSysUtils, DRagLint.FieldRepo.OrmGen.HasHandStreamed, DRagLint.FieldRepo.OrmGen.HasVarType, DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames, DRagLint.FieldRepo.OrmGen.TOrmGenerator.FinishUses, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateInterfaceFooter (+28 more)</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 315 lines (full implementation)</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 317 lines (full implementation)</para>
     /// <para>Reads: FFieldList</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.AddTypeUnits"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.AddUnit"/>
@@ -1350,7 +1347,7 @@ type
   /// <summary>One file a generator verb would write.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.RepoLookupLayer.JsonOf (DRagLint.CLI.RepoLookupLayer.pas) ?, DRagLint.CLI.RepoLookupLayer.PrintText (DRagLint.CLI.RepoLookupLayer.pas) ?, DRagLint.CLI.RepoLookupLayer.RunRepoLookupLayerVerb (DRagLint.CLI.RepoLookupLayer.pas) ?, DRagLint.FieldRepo.LookupLayer.PlanFile (DRagLint.FieldRepo.LookupLayer.pas), DRagLint.FieldRepo.LookupLocal.FileChange (DRagLint.FieldRepo.LookupLocal.pas) (+31 more)</para>
+  /// <para>Used by: DRagLint.CLI.RepoLookupLayer.JsonOf (DRagLint.CLI.RepoLookupLayer.pas) ?, DRagLint.CLI.RepoLookupLayer.PrintText (DRagLint.CLI.RepoLookupLayer.pas) ?, DRagLint.CLI.RepoLookupLayer.RunRepoLookupLayerVerb (DRagLint.CLI.RepoLookupLayer.pas) ?, DRagLint.FieldRepo.LookupLayer.PlanFile (DRagLint.FieldRepo.LookupLayer.pas), DRagLint.FieldRepo.LookupLocal.FileChange (DRagLint.FieldRepo.LookupLocal.pas) (+33 more)</para>
   /// <para>Used in units: DRagLint.CLI.RepoLookupLayer, DRagLint.FieldRepo.DataServiceGen, DRagLint.FieldRepo.LookupLayer, DRagLint.FieldRepo.LookupLocal, DRagLint.FieldRepo.LookupSource, DRagLint.FieldRepo.OrmAdopt, DRagLint.FieldRepo.OrmGen, DRagLint.FieldRepo.OrmPlanJson, DRagLint.FieldRepo.OrmRun, DRagLint.FieldRepo.OrmTestGen</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -1379,7 +1376,7 @@ type
 /// <returns>True for a '{$REGION 'DB-RAD &lt;id&gt;'}' or '{$REGION 'DLFR &lt;id&gt;'}' line, known id or not.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.OrmGen.HandDeclsNamedByNew (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmPreserve.GeneratedIds (DRagLint.FieldRepo.OrmPreserve.pas), DRagLint.FieldRepo.OrmPreserve.OutsideLines (DRagLint.FieldRepo.OrmPreserve.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.HandDeclsNamedByNew (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmPreserve.GeneratedIds (DRagLint.FieldRepo.OrmPreserve.pas), DRagLint.FieldRepo.OrmPreserve.OutsideLines (DRagLint.FieldRepo.OrmPreserve.pas), DRagLint.FieldRepo.OrmPreserve.OutsideLines.TakeSectionHead (DRagLint.FieldRepo.OrmPreserve.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.HandlersRegions.OrmRegionId, DRagLint.FieldRepo.OrmGen.RegionName</para>
 /// <para>Returns: pRegionId &lt;&gt; ''</para>
 /// <para>Mutates: pRegionId (out)</para>
@@ -1529,7 +1526,7 @@ function PlanUpgradeOrmHeaders(pRepo: TFDConnection; const pCodeDir: string; con
 /// <returns>ockNew when the file does not exist, else ockChanged / ockUnchanged.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmGen.PlanGenOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpdateOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmTestGen.PlanGenOrmTests (DRagLint.FieldRepo.OrmTestGen.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmGen.PlanDesignTimePair (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanGenOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpdateOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmTestGen.PlanGenOrmTests (DRagLint.FieldRepo.OrmTestGen.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.OrmGen.ChangeOf, DRagLint.FieldRepo.OrmGen.OrmJoinLines, DRagLint.FieldRepo.OrmGen.ReadUnitText, DRagLint.FieldRepo.OrmGen.StampOrmRegions, DRagLint.FieldRepo.OrmGen.TrimLineEnds</para>
 /// <para>Returns: ChangeOf(pFileName, OldL, StampOrmRegions(OrmJoinLines(pLines)), Exists)</para>
 /// <para>Touches: file system</para>

@@ -118,8 +118,14 @@ type
   end;
 
   /// <summary>The append-only journal of one job (5.2).</summary>
-  /// <remarks>Every Add is written and flushed (FlushFileBuffers) before it returns. Readers may open the file while
-  /// it is written (share read).</remarks>
+  /// <remarks>
+  /// Every Add is written and flushed (FlushFileBuffers) before it returns. Readers may open the file while
+  /// it is written (share read).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.PipeMod.Job.pas) ?, DRagLint.PipeMod.Job.PmDiscardExport (DRagLint.PipeMod.Job.pas), DRagLint.PipeMod.Job.TPmExportJob.OpenJobFiles (DRagLint.PipeMod.Job.pas), DRagLint.PipeMod.Job.TPmExportJob.Resume (DRagLint.PipeMod.Job.pas)</para>
+  /// <para>Used in units: DRagLint.PipeMod.Job</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TPmJournal = class
   private
     FStream: TFileStream;
@@ -254,7 +260,12 @@ type
   end;
 
   /// <summary>Runs one export job: a dry run, a new export, or the resume of an interrupted one.</summary>
-  /// <remarks>Not thread-safe; one instance per run. Module stderr and progress go to job.log and to the log proc.
+  /// <remarks>
+  /// Not thread-safe; one instance per run. Module stderr and progress go to job.log and to the log proc.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.Data.RunJob (DRagLint.CLI.Data.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.Data</para>
+  /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPmExportJob = class  // dl:ok high-response@8dbe -- REVIEWED 2026-12-05 v167 PIPEMOD-HOST: the job runner orchestrates two protocol clients, the journal, the lock and the job files; the RFC counts those calls
   private
@@ -331,7 +342,12 @@ procedure PmCancelOnCtrlC(pInstall: Boolean);
 /// stand-down, v167 TAILS167B B5); nil removes it.</summary>
 /// <param name="pProbe">Answers True once the run must stop. Called on the relay's thread between frames; once it has
 /// answered True the cancel flag is set, so it is not asked again.</param>
-/// <remarks>Process-wide, like the Ctrl+C flag; PmResetCancel does not remove it.</remarks>
+/// <remarks>
+/// Process-wide, like the Ctrl+C flag; PmResetCancel does not remove it.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Data.RunJob (DRagLint.CLI.Data.pas)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure PmSetCancelProbe(const pProbe: TFunc<Boolean>);
 
 implementation

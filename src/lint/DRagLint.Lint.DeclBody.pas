@@ -45,7 +45,13 @@ type
   end;
 
   /// <summary>Reads and compares declaration bodies, each declaration and each file once.</summary>
-  /// <remarks>Run-scoped, single-threaded; borrows the store. Never raises for an unreadable source file.</remarks>
+  /// <remarks>
+  /// Run-scoped, single-threaded; borrows the store. Never raises for an unreadable source file.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.Lint.ProjectRules.CollectDuplicateGlobalDecls (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.CollectDuplicateGlobalDecls.CompareName (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.CollectDuplicateGlobalDecls.CompareReferencedTypes (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.CollectDuplicateGlobalDecls.CompareSites (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.CollectDuplicateGlobalDecls.RefsOfSite (DRagLint.Lint.ProjectRules.pas)</para>
+  /// <para>Used in units: DRagLint.Lint.ProjectRules</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDeclBodyReader = class  // dl:ok high-response@6f2b -- REVIEWED 2026-12-16 v169 INT-ROLL9: 52 of 50: one small run-scoped class that reads a declaration body and compares two of them; a split would only move the calls
   strict private
     FStore : ISymbolStore;
@@ -94,16 +100,39 @@ type
 /// literal stays as written.</summary>
 /// <param name="AText">The text as written.</param>
 /// <returns>The normalized text; for comparison only, messages print the raw text.</returns>
-/// <remarks>Case and spacing are not differences (ORM3 tbltdistrcount `integer` / `Integer`; `[1 .. 43]` / `[1..43]`): an
-/// escalation over a formatter's habit teaches the reader to distrust it.</remarks>
+/// <exception cref="ERangeError"><!-- drag-lint:auto exc -->via System.SysUtils.TStringBuilder.Create; via System.SysUtils.TStringBuilder.GetChars: Index</exception>
+/// <remarks>
+/// Case and spacing are not differences (ORM3 tbltdistrcount `integer` / `Integer`; `[1 .. 43]` / `[1..43]`): an
+/// escalation over a formatter's habit teaches the reader to distrust it.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Lint.DeclBody.TDeclBodyReader.FirstDifference (DRagLint.Lint.DeclBody.pas), DRagLint.Lint.DeclBody.TDeclBodyReader.RoutineTextOf (DRagLint.Lint.DeclBody.pas), DRagLint.Lint.DeclBody.TDeclBodyReader.TextOf (DRagLint.Lint.DeclBody.pas), DRagLint.Lint.ProjectRules.CollectDuplicateGlobalDecls (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.CollectDuplicateGlobalDecls.CompareSites (DRagLint.Lint.ProjectRules.pas)</para>
+/// <para>Calls: System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/1, System.SysUtils.TStringBuilder.GetChars, System.SysUtils.TStringBuilder.GetLength, System.SysUtils.TStringBuilder.ToString/0</para>
+/// <para>Returns: SB.ToString</para>
+/// <seealso cref="System.SysUtils.CharInSet"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.GetChars"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function NormSig(const AText: string): string;
 
 /// <summary>The names a declaration signature references: words that are neither keywords / built-in types, nor
 /// numbers, nor declarators (a word before ':' or ',' outside [..] and &lt;..&gt;).</summary>
 /// <param name="ASig">A signature as indexed.</param>
 /// <returns>The names as written, each once, ', '-separated; '' when nothing is referenced.</returns>
-/// <remarks>FPBATCH2 class 6 (v154): two text-equal signatures that name Z141Rec can still mean different things in
-/// each unit.</remarks>
+/// <remarks>
+/// FPBATCH2 class 6 (v154): two text-equal signatures that name Z141Rec can still mean different things in
+/// each unit.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Lint.DeclBody.TDeclBodyReader.Load (DRagLint.Lint.DeclBody.pas), DRagLint.Lint.ProjectRules.CollectDuplicateGlobalDecls.RefsOfSite (DRagLint.Lint.ProjectRules.pas)</para>
+/// <para>Calls: Copy, DRagLint.Lint.DeclBody.WithName, System.StrUtils.IndexText, System.SysUtils.CharInSet/2</para>
+/// <para>Complexity: 18 (cyclomatic, outer body), 25 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Lint.DeclBody.WithName"/>
+/// <seealso cref="System.StrUtils.IndexText"/>
+/// <seealso cref="System.SysUtils.CharInSet"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReferencedNames(const ASig: string): string;
 
 implementation

@@ -21,9 +21,17 @@ uses
 
 /// <summary>Puts every unit into exactly one area.</summary>
 /// <param name="pModel">A loaded model with at least one unit; Areas and Units[].Area are filled, nothing else changes.</param>
-/// <remarks>Reads Project, Units (Name, RelPath, Users) and Links. Every tie goes to the lower unit position, for areas to the
+/// <remarks>
+/// Reads Project, Units (Name, RelPath, Users) and Links. Every tie goes to the lower unit position, for areas to the
 /// lower Id. The folder comes from RelPath, so a model without paths gives the same areas. The Rule of an area says why its units
-/// belong together.</remarks>
+/// belong together.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Explorer.BuildExplorerModel (DRagLint.CLI.Explorer.pas)</para>
+/// <para>Calls: DRagLint.Explorer.Areas.TGrouper.Create, DRagLint.Explorer.Areas.TGrouper.Run</para>
+/// <seealso cref="DRagLint.Explorer.Areas.TGrouper.Create"/>
+/// <seealso cref="DRagLint.Explorer.Areas.TGrouper.Run"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure GroupUnits(var pModel: TExplorerModel);
 
 implementation

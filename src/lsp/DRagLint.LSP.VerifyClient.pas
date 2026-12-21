@@ -33,8 +33,8 @@ type
   /// (default: result null). The child is assigned to the drag-lint job object, so it never
   /// outlives the verb.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.VerifyIndex.AskAll (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.AskDefinition (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.OpenDocument (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.RunVerifyIndex (DRagLint.CLI.VerifyIndex.pas), DRagLint.CLI.VerifyIndex.StartSession (DRagLint.CLI.VerifyIndex.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI.VerifyIndex</para>
+  /// <para>Used by: DRagLint.CLI.VerifyIndex.AskDefinition (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.OpenDocument (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.RunVerifyIndex (DRagLint.CLI.VerifyIndex.pas), DRagLint.CLI.VerifyIndex.StartSession (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.LSP.EditCheck.TEditCheckSession.Create (DRagLint.LSP.EditCheck.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.CLI.VerifyIndex, DRagLint.LSP.EditCheck</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TLspVerifyClient = class  // dl:ok high-response@2155 -- REVIEWED 2026-11-23: one cohesive job -- the child-process JSON-RPC session (spawn, initialize, didOpen, request, shutdown); the response set is the callee set of that single linear protocol script, not unrelated responsibilities
@@ -63,7 +63,6 @@ type
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure TraceFrame(const pTag, pBody: string);
@@ -130,7 +129,6 @@ type
     /// <seealso cref="System.JSON.TJSONObject.GetValue"/>
     /// <seealso cref="System.JSON.TJSONValue.TryGetValue"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ReplyToServer(pRequest: TJSONObject);
@@ -167,8 +165,6 @@ type
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Pump"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CloseHandles;
@@ -178,14 +174,12 @@ type
     /// <param name="pTraceFile">'' = no trace; else every frame appended with C>S / S>C tags.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.VerifyIndex.RunVerifyIndex (DRagLint.CLI.VerifyIndex.pas)</para>
+    /// <para>Called from: DRagLint.CLI.VerifyIndex.RunVerifyIndex (DRagLint.CLI.VerifyIndex.pas), DRagLint.LSP.EditCheck.TEditCheckSession.Create (DRagLint.LSP.EditCheck.pas)</para>
     /// <para>constructor</para>
     /// <para>Writes: FExe, FTrace, FNextId</para>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Pump"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const pExe, pTraceFile: string);
@@ -197,8 +191,7 @@ type
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Shutdown"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Handshake"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     destructor Destroy; override;
@@ -206,14 +199,13 @@ type
     /// <exception cref="ELspClientError">CreateProcess or CreatePipe failed.</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, DRagLint.CLI.VerifyIndex.StartSession (DRagLint.CLI.VerifyIndex.pas)</para>
+    /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, DRagLint.LSP.VerifyClient.TLspVerifyClient.Handshake (DRagLint.LSP.VerifyClient.pas)</para>
     /// <para>Calls: CloseHandle, CreatePipe, CreateProcess, DRagLint.Core.JobObject.AssignToDragLintJob, GetStdHandle, PChar, SetHandleInformation, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt, UniqueString, ZeroMemory</para>
     /// <para>Reads: FExe   Writes: FProc, FIn, FOut</para>
     /// <seealso cref="DRagLint.Core.JobObject.AssignToDragLintJob"/>
     /// <seealso cref="System.SysUtils.Exception.Create"/>
     /// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Start;
@@ -226,7 +218,7 @@ type
     /// <returns>True when a response with a result arrived in time.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.VerifyIndex.AskDefinition (DRagLint.CLI.VerifyIndex.pas), DRagLint.CLI.VerifyIndex.StartSession (DRagLint.CLI.VerifyIndex.pas), DRagLint.LSP.VerifyClient.TLspVerifyClient.Shutdown (DRagLint.LSP.VerifyClient.pas)</para>
+    /// <para>Called from: DRagLint.CLI.VerifyIndex.AskDefinition (DRagLint.CLI.VerifyIndex.pas), DRagLint.LSP.VerifyClient.TLspVerifyClient.Handshake (DRagLint.LSP.VerifyClient.pas), DRagLint.LSP.VerifyClient.TLspVerifyClient.Shutdown (DRagLint.LSP.VerifyClient.pas)</para>
     /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame, DRagLint.LSP.VerifyClient.TLspVerifyClient.ReadFrame, DRagLint.LSP.VerifyClient.TLspVerifyClient.Send, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, UInt64</para>
     /// <para>Returns: False</para>
     /// <para>Reads: FNextId   Writes: FNextId</para>
@@ -246,7 +238,7 @@ type
     /// <param name="pParams">Params object, owned by the call; nil omits params.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.VerifyIndex.OpenDocument (DRagLint.CLI.VerifyIndex.pas), DRagLint.CLI.VerifyIndex.StartSession (DRagLint.CLI.VerifyIndex.pas), DRagLint.LSP.VerifyClient.TLspVerifyClient.Shutdown (DRagLint.LSP.VerifyClient.pas)</para>
+    /// <para>Called from: DRagLint.CLI.VerifyIndex.OpenDocument (DRagLint.CLI.VerifyIndex.pas), DRagLint.LSP.EditCheck.TEditCheckSession.CloseAll (DRagLint.LSP.EditCheck.pas), DRagLint.LSP.EditCheck.TEditCheckSession.TellAgain (DRagLint.LSP.EditCheck.pas), DRagLint.LSP.EditCheck.TEditCheckSession.TellOpen (DRagLint.LSP.EditCheck.pas), DRagLint.LSP.VerifyClient.TLspVerifyClient.Handshake (DRagLint.LSP.VerifyClient.pas) (+1 more)</para>
     /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.Send, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
     /// <para>Writes: FLastError</para>
     /// <para>Catches: ELspClientError (swallowed)</para>
@@ -262,13 +254,12 @@ type
     /// <param name="pMs">Wall-clock milliseconds to keep reading.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.VerifyIndex.StartSession (DRagLint.CLI.VerifyIndex.pas)</para>
+    /// <para>Called from: DRagLint.CLI.VerifyIndex.StartSession (DRagLint.CLI.VerifyIndex.pas), DRagLint.LSP.EditCheck.TEditCheckSession.Answers (DRagLint.LSP.EditCheck.pas)</para>
     /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame, DRagLint.LSP.VerifyClient.TLspVerifyClient.ReadFrame, System.SysUtils.FreeAndNil, UInt64</para>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ReadFrame"/>
     /// <seealso cref="System.SysUtils.FreeAndNil"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Alive"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Pump(pMs: Integer);
@@ -278,7 +269,21 @@ type
     /// <param name="pRoot">The workspace folder.</param>
     /// <param name="pTimeoutMs">Limit for the answer to initialize.</param>
     /// <returns>'' when the server is ready, else what went wrong.</returns>
-    /// <remarks>Never raises. Replaces OnServerRequest.</remarks>
+    /// <remarks>
+    /// Never raises. Replaces OnServerRequest.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.VerifyIndex.StartSession (DRagLint.CLI.VerifyIndex.pas), DRagLint.LSP.EditCheck.TEditCheckSession.Start (DRagLint.LSP.EditCheck.pas)</para>
+    /// <para>Calls: DRagLint.LSP.VerifyClient.ConfigurationReply, DRagLint.LSP.VerifyClient.PathToUri, DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify, DRagLint.LSP.VerifyClient.TLspVerifyClient.Request, DRagLint.LSP.VerifyClient.TLspVerifyClient.Start, Integer, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.ExcludeTrailingPathDelimiter</para>
+    /// <para>Returns: ''</para>
+    /// <para>Writes: FOnServerRequest</para>
+    /// <para>Catches: Exception (swallowed)</para>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.ConfigurationReply"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.PathToUri"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Request"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Start"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Handshake(const pSettings, pRoot: string; pTimeoutMs: Integer): string;
     /// <summary>True while the child process runs.</summary>
     /// <returns>False before Start and after the child ended.</returns>
@@ -295,7 +300,6 @@ type
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Request"/>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
-    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Shutdown;

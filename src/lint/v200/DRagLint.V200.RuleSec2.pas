@@ -43,7 +43,13 @@ const
 
 type
   /// <summary>The size rules (alloc-size-from-data, decompress-without-limit) over one unit.</summary>
-  /// <remarks>Stateless; class methods only.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V200.RuleSec2.TV200RuleSec2Rules.CheckFile (DRagLint.V200.RuleSec2.pas)</para>
+  /// <para>Used in units: DRagLint.V200.RuleSec2</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSec2SizeChecks = class
   public
     /// <summary>Allocations whose size was read from the data in the same routine with no upper limit.</summary>
@@ -61,7 +67,13 @@ type
   end;
 
   /// <summary>The kernel-object rules (world-access-dacl, named-pipe-default-security) over one unit.</summary>
-  /// <remarks>Stateless; class methods only.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V200.RuleSec2.TV200RuleSec2Rules.CheckFile (DRagLint.V200.RuleSec2.pas)</para>
+  /// <para>Used in units: DRagLint.V200.RuleSec2</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSec2AccessChecks = class
   public
     /// <summary>True when an SDDL text allows Everyone or Anonymous to write, change or fully control the object.</summary>
@@ -84,7 +96,13 @@ type
   end;
 
   /// <summary>privileged-action-without-check over one project index.</summary>
-  /// <remarks>One instance per run; caches the references of each file it reads. Not thread-safe.</remarks>
+  /// <remarks>
+  /// One instance per run; caches the references of each file it reads. Not thread-safe.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V200.RuleSec2.TV200RuleSec2Rules.CheckProject (DRagLint.V200.RuleSec2.pas)</para>
+  /// <para>Used in units: DRagLint.V200.RuleSec2</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSec2RoleCheck = class  // dl:ok high-response@59b6 -- one self-contained check; the calls are tree and index readers
   strict private
     type
@@ -126,12 +144,29 @@ type
   end;
 
   /// <summary>Checker entry points of the lane; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV200RuleSec2Rules = class
   public
     /// <summary>Declares the five rule ids (category security).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="DRagLint.V200.RuleSec2.TV200RuleSec2Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V200.RuleSec2.TV200RuleSec2Rules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas: the four rules that read one unit.</summary>
     /// <param name="ACtx">The file being linted.</param>

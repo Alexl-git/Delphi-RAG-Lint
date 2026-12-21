@@ -24,8 +24,21 @@ interface
 /// <returns>0 = report or list written; 1 = no form, data module or code holder (a class / unit with no .dfm whose
 /// fields are datasets) of that name in the index, or the index cannot be read; 2 = usage error (no sub-verb, no
 /// target for report, a target for list, no --db / --project, no index for the project); 3 = unknown flag.</returns>
-/// <remarks>The report goes to stdout (text, or one JSON document with --json / --format json), errors to stderr.
-/// Read-only for the index. Not thread-safe; reads ParamStr.</remarks>
+/// <remarks>
+/// The report goes to stdout (text, or one JSON document with --json / --format json), errors to stderr.
+/// Read-only for the index. Not thread-safe; reads ParamStr.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.CLI.DataModule.Execute, DRagLint.CLI.DataModule.Fail, DRagLint.CLI.DataModule.ParseDmArgs, DRagLint.CLI.DataModule.Usage, DRagLint.CLI.HelpText.WriteVerbHelp, DRagLint.Core.CliError.CommandLineWantsJson, DRagLint.Core.CliError.WriteCliError, Writeln</para>
+/// <para>Returns: CExitUnknownFlag; Usage(Error); CExitOk; Execute(Args); Fail(E.Message)</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="DRagLint.CLI.DataModule.Execute"/>
+/// <seealso cref="DRagLint.CLI.DataModule.Fail"/>
+/// <seealso cref="DRagLint.CLI.DataModule.ParseDmArgs"/>
+/// <seealso cref="DRagLint.CLI.DataModule.Usage"/>
+/// <seealso cref="DRagLint.CLI.HelpText.WriteVerbHelp"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunDataModuleVerb: Integer;
 
 implementation

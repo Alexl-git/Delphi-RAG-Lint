@@ -216,8 +216,16 @@ function HubSurfaceRewrite(const pStore, pLibrary: ISymbolStore; const pGroup: T
 /// <param name="pGraph">The uses graph.</param>
 /// <returns>One `spoke-&gt;hub` key per cut edge, lower-case stems; nil when R3 does not plan the group or predicts
 /// that it stays -- the planner's plan then applies.</returns>
-/// <remarks>The same plan and the same test as the default of `cycles --plan` / `--fix`. Reads the sources; writes
-/// nothing.</remarks>
+/// <remarks>
+/// The same plan and the same test as the default of `cycles --plan` / `--fix`. Reads the sources; writes
+/// nothing.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoCycles (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.Report.CycleHubSurface.THubSurfacePlanner.Create, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.PlanGroup</para>
+/// <seealso cref="DRagLint.Report.CycleHubSurface.THubSurfacePlanner.Create"/>
+/// <seealso cref="DRagLint.Report.CycleHubSurface.THubSurfacePlanner.PlanGroup"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HubSurfaceCutEdges(const pStore, pLibrary: ISymbolStore; const pGroup: TArray<string>; pIndex: Integer;
   const pGraph: TCycleGraph): TArray<string>;
 

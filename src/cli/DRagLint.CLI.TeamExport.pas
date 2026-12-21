@@ -61,8 +61,21 @@ type
 /// <param name="pRun">The run.</param>
 /// <returns>0 = written; 1 = the store, the index or the version control tool failed; 2 = the revision has no commit
 /// time (no repository, or one that does not know it) and --commit-time is missing or is no date.</returns>
-/// <remarks>The path goes to stdout, notes and errors to stderr. Reads the sources, the index, the coverage file beside
-/// it and the repository; writes the one bundle file.</remarks>
+/// <remarks>
+/// The path goes to stdout, notes and errors to stderr. Reads the sources, the index, the coverage file beside
+/// it and the repository; writes the one bundle file.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoTeamExport (DRagLint.CLI.pas)</para>
+/// <para>Calls: Default, DRagLint.CLI.Metrics.MetricsSnapshotLine, DRagLint.CLI.TeamExport.BundleCoverage, DRagLint.CLI.TeamExport.BundleFindings, DRagLint.CLI.TeamExport.ConfigDigest, DRagLint.CLI.TeamExport.Fail, DRagLint.CLI.TeamExport.ProjectName, DRagLint.CLI.TeamExport.ResolveBundleRevision, DRagLint.CLI.TeamExport.RuleSetDigest, DRagLint.Query.Metrics.DefaultMetricsOptions (+7 more)</para>
+/// <para>Returns: ResolveBundleRevision(pRun, Revision); Fail(E.Message, EXIT_FAILURE)</para>
+/// <para>Catches: EMetricsError (swallowed); ETeamBundle (swallowed)</para>
+/// <seealso cref="DRagLint.CLI.Metrics.MetricsSnapshotLine"/>
+/// <seealso cref="DRagLint.CLI.TeamExport.BundleCoverage"/>
+/// <seealso cref="DRagLint.CLI.TeamExport.BundleFindings"/>
+/// <seealso cref="DRagLint.CLI.TeamExport.ConfigDigest"/>
+/// <seealso cref="DRagLint.CLI.TeamExport.Fail"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ExportTeamBundle(const pRun: TTeamExportRun): Integer;
 
 implementation

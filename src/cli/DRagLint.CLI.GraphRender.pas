@@ -15,7 +15,21 @@ interface
 /// <param name="pTitle">The page title (e.g. "butterfly gbase.TWorker.Leaf").</param>
 /// <returns>0 = bundle written, stdout lines "BUNDLE &lt;folder&gt;", "SVG &lt;file&gt;", "PNG &lt;file&gt;";
 /// 3 = Graphviz missing or failed: graph.dot is still written, stdout "DOT &lt;file&gt;", the reason on stderr.</returns>
-/// <remarks>Never raises; a Graphviz failure is the exit code 3, so the plugin can fall back to the .dot file.</remarks>
+/// <remarks>
+/// Never raises; a Graphviz failure is the exit code 3, so the plugin can fall back to the .dot file.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.DoCycles (DRagLint.CLI.pas), DRagLint.CLI.DoHealthReport (DRagLint.CLI.pas), DRagLint.CLI.Graph.DoGraph (DRagLint.CLI.Graph.pas) (+1 more)</para>
+/// <para>Calls: DRagLint.Charts.Dot.DotLayout, DRagLint.Charts.Tools.DragLintSettingsPath, DRagLint.Charts.Tools.ResolveGraphvizDot, DRagLint.CLI.GraphRender.InlineSvg, ParamStr, System.SysUtils.ExtractFilePath, System.SysUtils.Format/2, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.TUTF8Encoding.Create/1, Writeln</para>
+/// <para>Returns: 0; EXIT_NO_GRAPHVIZ</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Charts.Dot.DotLayout"/>
+/// <seealso cref="DRagLint.Charts.Tools.DragLintSettingsPath"/>
+/// <seealso cref="DRagLint.Charts.Tools.ResolveGraphvizDot"/>
+/// <seealso cref="DRagLint.CLI.GraphRender.InlineSvg"/>
+/// <seealso cref="System.SysUtils.ExtractFilePath"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RenderGraphBundle(const pDotText, pDir, pTitle: string): Integer;
 
 implementation

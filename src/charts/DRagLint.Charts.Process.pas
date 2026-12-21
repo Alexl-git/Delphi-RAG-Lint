@@ -22,8 +22,8 @@ type
   /// <summary>What a captured child process produced.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Process.pas), DRagLint.Charts.Dot.DotMessages (DRagLint.Charts.Dot.pas), DRagLint.Charts.Dot.DotRun (DRagLint.Charts.Dot.pas), DRagLint.Charts.Dot.MeasureLayout (DRagLint.Charts.Dot.pas), DRagLint.Charts.Pairs.AskEngine (DRagLint.Charts.Pairs.pas) (+4 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Dot, DRagLint.Charts.Pairs, DRagLint.Charts.Process, DRagLint.Charts.Q.FindingsMap, DRagLint.MCP.ClientConfig, DRagLint.Site.Chart</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Process.pas), DRagLint.Charts.Dot.DotMessages (DRagLint.Charts.Dot.pas), DRagLint.Charts.Dot.DotRun (DRagLint.Charts.Dot.pas), DRagLint.Charts.Dot.MeasureLayout (DRagLint.Charts.Dot.pas), DRagLint.Charts.Pairs.AskEngine (DRagLint.Charts.Pairs.pas) (+8 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Dot, DRagLint.Charts.Pairs, DRagLint.Charts.Process, DRagLint.Charts.Q.FindingsMap, DRagLint.MCP.ClientConfig, DRagLint.MCP.CliTools, DRagLint.Site.Chart</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TProcessResult = record
@@ -50,7 +50,7 @@ type
 /// Only the child itself is terminated on timeout, not grandchildren it started. Safe to call
 /// from any thread; holds no shared state.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Dot.DotRun (DRagLint.Charts.Dot.pas), DRagLint.Charts.Dot.MeasureLayout (DRagLint.Charts.Dot.pas), DRagLint.Charts.Pairs.AskEngine (DRagLint.Charts.Pairs.pas), DRagLint.Charts.Q.FindingsMap.TFindingsMap.RunLintAll (DRagLint.Charts.Q.FindingsMap.pas), DRagLint.MCP.ClientConfig.RunStep (DRagLint.MCP.ClientConfig.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.Charts.Dot.DotRun (DRagLint.Charts.Dot.pas), DRagLint.Charts.Dot.MeasureLayout (DRagLint.Charts.Dot.pas), DRagLint.Charts.Pairs.AskEngine (DRagLint.Charts.Pairs.pas), DRagLint.Charts.Q.FindingsMap.TFindingsMap.RunLintAll (DRagLint.Charts.Q.FindingsMap.pas), DRagLint.MCP.CliTools.RunVerb (DRagLint.MCP.CliTools.pas) (+2 more)</para>
 /// <para>Calls: CreateFile, CreatePipe, CreateProcessW, DRagLint.Charts.Process.CloseIfOpen, DRagLint.Charts.Process.Decode, DRagLint.Charts.Process.DrainPipe, FillChar, GetExitCodeProcess, Integer, PChar (+6 more)</para>
 /// <para>Returns: False; True</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 96 lines (full implementation)</para>

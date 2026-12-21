@@ -46,8 +46,8 @@ type
   /// (effect-free). Arity is NOT checked here -- the stage enforces
   /// <c>k &lt; ParamCount</c> before calling <c>AddParam</c>.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Analysis.Purity.BuiltinSummary (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.Purity.TEffectSummary.Decode (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.PurityStage.TPurityRun.ComputeSourceRanks (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.LibCallee (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.ScanFiles (DRagLint.Analysis.PurityStage.pas) (+24 more)</para>
-  /// <para>Used in units: DRagLint.Analysis.Purity, DRagLint.Analysis.PurityStage, DRagLint.Lint.EffectRules, DRagLint.Lint.ProjectRules</para>
+  /// <para>Used by: DRagLint.Analysis.Purity.BuiltinSummary (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.Purity.TEffectSummary.Decode (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.PurityStage.TPurityRun.ComputeSourceRanks (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.LibCallee (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.ScanFiles (DRagLint.Analysis.PurityStage.pas) (+26 more)</para>
+  /// <para>Used in units: DRagLint.Analysis.Purity, DRagLint.Analysis.PurityStage, DRagLint.Lint.EffectRules, DRagLint.Lint.ProjectRules, DRagLint.V210.EvalOrder, DRagLint.V210.LastError</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TEffectSummary = record
@@ -110,7 +110,7 @@ type
     /// a summary this build cannot read is not clean.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Analysis.Purity.BuiltinSummary (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.PurityStage.TPurityRun.LibCallee (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.StoredSummary (DRagLint.Analysis.PurityStage.pas), DRagLint.Lint.EffectRules.CollectPropertyGetterWithEffect (DRagLint.Lint.EffectRules.pas), DRagLint.Lint.EffectRules.CollectSideEffectInShortCircuit (DRagLint.Lint.EffectRules.pas) (+2 more)</para>
+    /// <para>Called from: DRagLint.Analysis.Purity.BuiltinSummary (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.PurityStage.TPurityRun.LibCallee (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.StoredSummary (DRagLint.Analysis.PurityStage.pas), DRagLint.Lint.EffectRules.CollectPropertyGetterWithEffect (DRagLint.Lint.EffectRules.pas), DRagLint.Lint.EffectRules.CollectSideEffectInShortCircuit (DRagLint.Lint.EffectRules.pas) (+4 more)</para>
     /// <para>Calls: Copy, Default, DRagLint.Analysis.Purity.TEffectSummary.AddFlag, DRagLint.Analysis.Purity.TEffectSummary.AddParam, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TryStrToInt, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Returns: Default(TEffectSummary)</para>
     /// <para>Directives: static</para>

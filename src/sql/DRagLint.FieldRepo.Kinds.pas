@@ -241,7 +241,7 @@ const
 /// <remarks>
 /// The one predicate of spec SPEC-TT-R1 section 4: codegen that targets Firebird skips such a table.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RepoAlter.ArgsProblem (DRagLint.CLI.RepoAlter.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+/// <para>Called from: DRagLint.Charts.Q.TableRelations.TTableRelations.LoadRepository (DRagLint.Charts.Q.TableRelations.pas), DRagLint.CLI.RepoAlter.ArgsProblem (DRagLint.CLI.RepoAlter.pas), DRagLint.FieldRepo.Check.CheckLookups (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanExisting (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
 /// <para>Calls: System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: pTableName.StartsWith(FR_DATASET_HOME_PREFIX)</para>
 /// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
@@ -255,7 +255,7 @@ function IsDatasetHome(const pTableName: string): Boolean;
 /// <returns>`@frmToolTrack.memTools`; never truncated (a caller blocks a name longer than the TABLE_NAME column).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ViewDatasetSource (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanDataset (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddCacheLookup (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ViewDatasetSource (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.DatasetTargets (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanDataset (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
 /// <para>Returns: FR_DATASET_HOME_PREFIX + pFormName + '.' + pDataset</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->

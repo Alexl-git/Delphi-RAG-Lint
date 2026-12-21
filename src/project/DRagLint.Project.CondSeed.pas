@@ -76,8 +76,24 @@ function LoadCondSeed(const AStore: ISymbolStore; var APlan: TCondSeedPlan; out 
 /// <param name="AStore">The finished index; no open transaction.</param>
 /// <param name="APlan">The stage's plan; nothing happens unless Path is set, Clear is True and Loaded False.</param>
 /// <returns>One line for the log; '' when there was nothing to do.</returns>
-/// <remarks>Only when the copies outweigh the project's own refs: a big project pays the write for a small
-/// share of its run. Keeps the newest KEEP_SEEDS files. Never raises.</remarks>
+/// <exception cref="ESeedRefused"><!-- drag-lint:auto exc -->the copy set moved during the run</exception>
+/// <remarks>
+/// Only when the copies outweigh the project's own refs: a big project pays the write for a small
+/// share of its run. Keeps the newest KEEP_SEEDS files. Never raises.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.Project.CondSeed.PruneSeeds, DRagLint.Project.CondSeed.RangeOf, DRagLint.Project.CondSeed.RequireSelfContained, DRagLint.Project.CondSeed.ScalarOf, DRagLint.Project.CondSeed.SeedTables, DRagLint.Project.CondSeed.WriteSeedFile, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.DeleteFile, System.SysUtils.Exception.Create/1, System.SysUtils.ExtractFilePath, System.SysUtils.Format/2</para>
+/// <para>Returns: ''; Format('cond-seed: saved %d copy(ies), %d ref(s) for the next new index', [Length(APlan.CopyPaths), CopyRefs]); 'cond-seed: not saved (' + E.Message + ')'</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <para>SQL: reads MAIN.REFS</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Project.CondSeed.PruneSeeds"/>
+/// <seealso cref="DRagLint.Project.CondSeed.RangeOf"/>
+/// <seealso cref="DRagLint.Project.CondSeed.RequireSelfContained"/>
+/// <seealso cref="DRagLint.Project.CondSeed.ScalarOf"/>
+/// <seealso cref="DRagLint.Project.CondSeed.SeedTables"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SaveCondSeed(const AStore: ISymbolStore; const APlan: TCondSeedPlan): string;
 
 implementation

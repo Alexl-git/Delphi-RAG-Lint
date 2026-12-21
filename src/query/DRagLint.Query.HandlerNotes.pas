@@ -56,8 +56,21 @@ type
     /// <param name="AStore">The store that holds ASym; nil yields ''.</param>
     /// <param name="ASym">A method (its ParentId names the class).</param>
     /// <returns>The note, or '' (no class, no file, no block, no line for this name).</returns>
-    /// <remarks>Reads the file each call; meant for single-symbol readers (get_symbol_doc), not for a
-    /// whole-store sweep.</remarks>
+    /// <remarks>
+    /// Reads the file each call; meant for single-symbol readers (get_symbol_doc), not for a
+    /// whole-store sweep.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Query.HandlerNotes.THandlerNotes.NoteFromLines, System.Classes.TStringList.Create/0, System.Classes.TStrings.LoadFromFile/2, System.SysUtils.FileExists, System.SysUtils.TEncoding.GetANSI</para>
+    /// <para>Returns: ''; NoteFromLines(Lines, Cls.StartLine, Cls.EndLine, ASym.Name)</para>
+    /// <para>Catches: Exception (swallowed)</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
+    /// <seealso cref="DRagLint.Query.HandlerNotes.THandlerNotes.NoteFromLines"/>
+    /// <seealso cref="System.Classes.TStringList.Create"/>
+    /// <seealso cref="System.Classes.TStrings.LoadFromFile"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function NoteFor(const AStore: ISymbolStore; const ASym: TSymbol): string;
   end;
 

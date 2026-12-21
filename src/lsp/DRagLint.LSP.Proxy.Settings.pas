@@ -53,10 +53,16 @@ type
   end;
 
   /// <summary>Watches the client's messages and says when DelphiLSP must get project settings.</summary>
-  /// <remarks>Not thread-safe: the proxy calls it on its client-to-server pump only, the one
+  /// <remarks>
+  /// Not thread-safe: the proxy calls it on its client-to-server pump only, the one
   /// thread that writes to DelphiLSP, so the settings never land inside another message.
   /// The client's own settings win: after the first one (didChangeConfiguration or
-  /// initialize with `dccOptions` or `settingsFile`) Observe never answers a frame again.</remarks>
+  /// initialize with `dccOptions` or `settingsFile`) Observe never answers a frame again.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.VerifyEdit.pas) ?, declaration (DRagLint.LSP.Proxy.pas) ?, DRagLint.CLI.VerifyEdit.TVerifier.Create (DRagLint.CLI.VerifyEdit.pas), DRagLint.LSP.Proxy.RunLspProxy (DRagLint.LSP.Proxy.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.VerifyEdit, DRagLint.LSP.Proxy</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TProxySettingsFeed = class
   strict private
     FConfigs   : TObjectDictionary<string, TProxyProjectConfig>; { by lower-case path }
@@ -81,9 +87,24 @@ type
     /// <param name="ANote">One line for the trace and stderr; '' when there is nothing new to say.</param>
     /// <returns>A complete didChangeConfiguration message to write to DelphiLSP BEFORE this one;
     /// nil when DelphiLSP has the right settings, or none can be given.</returns>
-    /// <remarks>A file belongs to the project whose settings list it. A file no project lists keeps
+    /// <remarks>
+    /// A file belongs to the project whose settings list it. A file no project lists keeps
     /// the settings DelphiLSP has; when it has none, the nearest folder upwards that holds a
-    /// `.delphilsp.json` decides. A .dpr / .dpk is taken only with its own file.</remarks>
+    /// `.delphilsp.json` decides. A .dpr / .dpk is taken only with its own file.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.LSP.Proxy.FeedSettings (DRagLint.LSP.Proxy.pas)</para>
+    /// <para>Calls: DRagLint.LSP.Proxy.Settings.LocalPath, DRagLint.LSP.Proxy.Settings.StringValue, DRagLint.LSP.Proxy.Settings.TProxySettingsFeed.FrameForFile, DRagLint.LSP.Proxy.Settings.ValueStart, System.StrUtils.IndexStr</para>
+    /// <para>Returns: nil; FrameForFile(FileName, Kind = M_OPEN, ANote)</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 24 lines (full implementation)</para>
+    /// <para>Reads: FClientOwns, FLastNote   Writes: FClientOwns, FLastNote</para>
+    /// <para>Mutates: ANote (out)</para>
+    /// <seealso cref="DRagLint.LSP.Proxy.Settings.LocalPath"/>
+    /// <seealso cref="DRagLint.LSP.Proxy.Settings.StringValue"/>
+    /// <seealso cref="DRagLint.LSP.Proxy.Settings.TProxySettingsFeed.FrameForFile"/>
+    /// <seealso cref="DRagLint.LSP.Proxy.Settings.ValueStart"/>
+    /// <seealso cref="System.StrUtils.IndexStr"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Observe(const AFrame: TBytes; ALen: Integer; out ANote: string): TBytes;
     /// <summary>The settings of the project AFile belongs to, chosen as Observe chooses them.</summary>
     /// <param name="AFile">Full path of a source file.</param>

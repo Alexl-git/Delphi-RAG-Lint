@@ -17,7 +17,14 @@ type
   TFrTableCheck = reference to function(const pName: string): Boolean;
 
   /// <summary>Traces the origin of memory tables in one project index.</summary>
-  /// <remarks>Holds one read-only connection; the trace never writes. Not thread-safe.</remarks>
+  /// <remarks>
+  /// Holds one read-only connection; the trace never writes. Not thread-safe.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.CacheOriginTrace.pas), DRagLint.FieldRepo.CacheOriginTrace.NewCacheOriginTracer (DRagLint.FieldRepo.CacheOriginTrace.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanOrigins (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.CacheOriginTrace, DRagLint.FieldRepo.DfmReadPlan</para>
+  /// <para>Implemented by: TCacheOriginTracer</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   IFrCacheOriginTracer = interface
     ['{5D119D09-97E3-476A-AD05-762DA020ACE3}']
     /// <summary>Where the rows of a dataset come from.</summary>

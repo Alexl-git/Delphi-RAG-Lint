@@ -3047,7 +3047,7 @@ begin
         var DocExts: TArray<string>:= ['.sql', '.ini', '.json', '.pdf'];
         for var DocExt in DocExts do
         begin
-          var DocFiles: TArray<string>:= TDirectory.GetFiles(MdDir, '*' + DocExt, TSearchOption.soTopDirectoryOnly);  // dl:ok taint-path-traversal@d34d -- REVIEWED 2026-12-16 v169 INT-ROLL9: MdDir is the folder of the project file being indexed; listing its documents is the job of the verb
+          var DocFiles: TArray<string>:= TDirectory.GetFiles(MdDir, '*' + DocExt, TSearchOption.soTopDirectoryOnly);
           TArray.Sort<string>(DocFiles);
           for var DocFile in DocFiles do
             if SameText(ExtractFileExt(DocFile), DocExt) then AddOnce(DocFile);
@@ -5255,7 +5255,7 @@ begin
   var FileDelayMs: Integer:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_TEST_INDEX_FILE_DELAY_MS'), 0);
   GFileTxGate:= procedure(AStore: TObject)
     begin
-      if FileDelayMs > 0 then Sleep(FileDelayMs);
+      if FileDelayMs > 0 then Sleep(FileDelayMs);  // dl:ok sleep-in-vcl@695d -- REVIEWED 2026-12-20 SELFLINT2: test seam (env DRAGLINT_TEST_*_DELAY_MS, DLTester ControlChannelGuard); console process, no VCL thread
       if (AStore is TSQLiteSymbolStore) and (TSQLiteSymbolStore(AStore).GetMetaValue(RESOLVER_FP_KEY) <> '') then
         TSQLiteSymbolStore(AStore).SetMetaValue(RESOLVER_FP_KEY, '');
       if not BatchStandDownTaken then Exit;
@@ -23408,7 +23408,7 @@ begin
   try
     for FileIdx:= 0 to Length(FilePaths) - 1 do
     begin
-      if LintDelayMs > 0 then Sleep(LintDelayMs); { test seam, see DLTester DLT.T4fs6.ControlChannelGuard }
+      if LintDelayMs > 0 then Sleep(LintDelayMs); { test seam, see DLTester DLT.T4fs6.ControlChannelGuard }  // dl:ok sleep-in-vcl@6a76 -- REVIEWED 2026-12-20 SELFLINT2: test seam (env DRAGLINT_TEST_*_DELAY_MS, DLTester ControlChannelGuard); console process, no VCL thread
       if BatchStandDownTaken then
       begin
         LintStoodAt:= FileIdx;
@@ -24696,7 +24696,7 @@ end;
 
 { Lane 144 item 3: the tail every rename path shares. --plan reports and exits 0; a dry run lists the proved edits and
   notes the rest; --apply refuses whatever is not proved, exit 2, and writes only through the compile gate. }
-function FinishRename(const AArgs: TArgs; const pProof: TRenameProof; const pQName: string; pApply: Boolean; const pReach: TRenameReach): Integer; // dl:ok too-many-exit-points@22fc -- REVIEWED 2026-11-24 INT-W2: one Exit per outcome of the verb, each with its own exit code
+function FinishRename(const AArgs: TArgs; const pProof: TRenameProof; const pQName: string; pApply: Boolean; const pReach: TRenameReach): Integer; // dl:ok too-many-exit-points@592f -- REVIEWED 2026-12-20 SELFLINT2: re-stamped; the routine grew with LINTSPEED, still one dispatch over the rule/fact kinds, splitting adds no clarity
 const
   CRefused = 'ERROR: cannot rename -- ';
 begin

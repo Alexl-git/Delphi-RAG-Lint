@@ -107,7 +107,7 @@ type
     /// <returns>True for an id in Gated.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoRules (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.CLI.RuleActiveAtRunTarget (DRagLint.CLI.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics.KeepRule (DRagLint.LSP.Completion.pas), DRagLint.LSP.Server.TLSPServer.PublishDiagnostics (DRagLint.LSP.Server.pas)</para>
+    /// <para>Called from: DRagLint.CLI.DoRules (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput.HandOverRun (DRagLint.CLI.pas), DRagLint.CLI.RuleActiveAtRunTarget (DRagLint.CLI.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics.KeepRule (DRagLint.LSP.Completion.pas) (+1 more)</para>
     /// <para>Calls: System.StrUtils.MatchText</para>
     /// <para>Returns: MatchText(pRuleId, Gated)</para>
     /// <para>Reads: Gated</para>
@@ -124,7 +124,7 @@ type
     /// <returns>True for an id in CompatOn.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoRules (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput.MarkerRuleKeptByRun (DRagLint.CLI.pas), DRagLint.CLI.RuleActiveAtRunTarget (DRagLint.CLI.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics.IsDefaultDisabled (DRagLint.LSP.Completion.pas)</para>
+    /// <para>Called from: DRagLint.CLI.DoRules (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput.HandOverRun (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput.MarkerRuleKeptByRun (DRagLint.CLI.pas), DRagLint.CLI.RuleActiveAtRunTarget (DRagLint.CLI.pas) (+1 more)</para>
     /// <para>Calls: System.StrUtils.MatchText</para>
     /// <para>Returns: MatchText(pRuleId, CompatOn)</para>
     /// <para>Reads: CompatOn</para>

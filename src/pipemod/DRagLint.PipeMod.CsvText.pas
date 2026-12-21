@@ -41,7 +41,13 @@ type
   end;
 
   /// <summary>Streaming CSV reader: one record in memory.</summary>
-  /// <remarks>Not thread-safe. The header (when pHeader) is read by the constructor.</remarks>
+  /// <remarks>
+  /// Not thread-safe. The header (when pHeader) is read by the constructor.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.PipeMod.ModuleMain.CliImport (DRagLint.PipeMod.ModuleMain.pas)</para>
+  /// <para>Used in units: DRagLint.PipeMod.ModuleMain</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TPipeModCsvReader = class
   private
     FStream: TStream;
@@ -88,10 +94,21 @@ type
     /// <param name="pFields">0-based field positions (blob columns). Positions past the record are ignored.</param>
     /// <param name="pMinChars">A field streams once its base64 payload is longer than this many characters; a shorter
     /// one keeps its text, as does a field that does not start with 'base64:'.</param>
-    /// <remarks>Only for a reader over a TFileStream (a second read handle reads the bytes back); for any other stream
+    /// <remarks>
+    /// Only for a reader over a TFileStream (a second read handle reads the bytes back); for any other stream
     /// this is a no-op. The Blob decodes exactly what TBase64Encoding decodes from the field text (characters outside
     /// the base64 alphabet are skipped by both) and stays valid while the file is unchanged; when the file no longer
-    /// holds what this reader saw, reading the Blob raises EPipeModError E_ROW.</remarks>
+    /// holds what this reader saw, reading the Blob raises EPipeModError E_ROW.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: System.Math.Max/2, TFileStream</para>
+    /// <para>Reads: FStream, FStreamFields   Writes: FStreamFields, FFileName, FStreamMin</para>
+    /// <seealso cref="System.Math.Max"/>
+    /// <seealso cref="DRagLint.PipeMod.CsvText.TPipeModCsvReader.Create"/>
+    /// <seealso cref="DRagLint.PipeMod.CsvText.TPipeModCsvReader.Destroy"/>
+    /// <seealso cref="DRagLint.PipeMod.CsvText.TPipeModCsvReader.FillChars"/>
+    /// <seealso cref="DRagLint.PipeMod.CsvText.TPipeModCsvReader.NextChar"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure StreamBase64Fields(const pFields: TArray<Integer>; pMinChars: Integer);
     /// <summary>The header names (empty without a header).</summary>
     property Header: TArray<string> read FHeader;
@@ -102,7 +119,13 @@ type
   end;
 
   /// <summary>Streaming CSV writer.</summary>
-  /// <remarks>Not thread-safe. Buffers at most one record plus a small block; Flush writes it through.</remarks>
+  /// <remarks>
+  /// Not thread-safe. Buffers at most one record plus a small block; Flush writes it through.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.PipeMod.ModuleMain.ExportTable (DRagLint.PipeMod.ModuleMain.pas)</para>
+  /// <para>Used in units: DRagLint.PipeMod.ModuleMain</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TPipeModCsvWriter = class
   private
     FStream: TStream;

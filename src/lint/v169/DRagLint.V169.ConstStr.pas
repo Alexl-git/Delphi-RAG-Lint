@@ -37,7 +37,13 @@ const
 
 type
   /// <summary>The const-string-param-mutated check over one unit.</summary>
-  /// <remarks>Stateless; class methods only. Never touches the index.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Never touches the index.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V169.ConstStr.TV169ConstStrRules.CheckFile (DRagLint.V169.ConstStr.pas)</para>
+  /// <para>Used in units: DRagLint.V169.ConstStr</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TConstStrChecks = class
   public
     /// <summary>Finds the in-place mutations of const string parameters in one unit.</summary>
@@ -45,17 +51,47 @@ type
     /// <param name="ASrc">The bytes the tree was parsed from (UTF-8).</param>
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
     /// <returns>One finding per mutating call / write, on the call or assignment, in source order; nil when none.</returns>
-    /// <remarks>See the unit header for the flagged and the accepted shapes.</remarks>
+    /// <remarks>
+    /// See the unit header for the flagged and the accepted shapes.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V169.ConstStr.TV169ConstStrRules.CheckFile (DRagLint.V169.ConstStr.pas)</para>
+    /// <para>Calls: DRagLint.V169.ConstStr.TScan.Create, DRagLint.V169.ConstStr.TScan.Findings, DRagLint.V169.ConstStr.TScan.Walk, System.Generics.Collections.TArray.Sort/1</para>
+    /// <para>Returns: LScan.Findings</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V169.ConstStr.TScan.Create"/>
+    /// <seealso cref="DRagLint.V169.ConstStr.TScan.Findings"/>
+    /// <seealso cref="DRagLint.V169.ConstStr.TScan.Walk"/>
+    /// <seealso cref="System.Generics.Collections.TArray.Sort"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Mutations(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
   end;
 
   /// <summary>Provider entry points of lane CONSTSTR; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV169ConstStrRules = class
   public
     /// <summary>Declares the rule id (bug-patterns / warning, default ON).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="DRagLint.V169.ConstStr.TV169ConstStrRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V169.ConstStr.TV169ConstStrRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V169.ConstStr.TV169ConstStrRules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas, from the parse tree.</summary>
     /// <param name="ACtx">The file being linted; Store is not used.</param>

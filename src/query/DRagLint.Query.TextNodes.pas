@@ -20,8 +20,8 @@ type
   /// <summary>One Markdown text node: a heading, paragraph or list item.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.TextNodes.pas) ?, DRagLint.CLI.Graph.DoGraph.GraphJsonOrHtml (DRagLint.CLI.Graph.pas) ?, DRagLint.Query.TextNodes.GraphTextNodesJson (DRagLint.Query.TextNodes.pas) ?, DRagLint.Query.TextNodes.LoadGraphTextNodes (DRagLint.Query.TextNodes.pas) ?, DRagLint.Query.TextNodes.LoadGraphTextNodes.StartNode (DRagLint.Query.TextNodes.pas) (+2 more)</para>
-  /// <para>Used in units: DRagLint.CLI.Graph, DRagLint.Query.TextNodes</para>
+  /// <para>Used by: declaration (DRagLint.Query.TextNodes.pas) ?, DRagLint.CLI.Graph.DoGraph (DRagLint.CLI.Graph.pas) ?, DRagLint.Query.TextNodes.GraphTextNodesJson (DRagLint.Query.TextNodes.pas) ?, DRagLint.Query.TextNodes.LoadGraphTextNodes (DRagLint.Query.TextNodes.pas) ?, DRagLint.Query.TextNodes.LoadGraphTextNodes.StartNode (DRagLint.Query.TextNodes.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.CLI.Graph, DRagLint.Query.TextNodes, DRagLint.Report.Graphify</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TGraphTextNode = record
@@ -38,8 +38,8 @@ type
   /// <summary>A text node -> the unit declaring a name it mentions.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.TextNodes.pas), DRagLint.CLI.Graph.DoGraph.GraphJsonOrHtml (DRagLint.CLI.Graph.pas), DRagLint.Query.TextNodes.GraphTextNodesJson (DRagLint.Query.TextNodes.pas), DRagLint.Query.TextNodes.LoadGraphTextNodes (DRagLint.Query.TextNodes.pas), DRagLint.Query.TextNodes.LoadGraphTextNodes.AddEdge (DRagLint.Query.TextNodes.pas) (+2 more)</para>
-  /// <para>Used in units: DRagLint.CLI.Graph, DRagLint.Query.TextNodes</para>
+  /// <para>Used by: declaration (DRagLint.Query.TextNodes.pas), DRagLint.CLI.Graph.DoGraph (DRagLint.CLI.Graph.pas), DRagLint.Query.TextNodes.GraphTextNodesJson (DRagLint.Query.TextNodes.pas), DRagLint.Query.TextNodes.LoadGraphTextNodes (DRagLint.Query.TextNodes.pas), DRagLint.Query.TextNodes.LoadGraphTextNodes.AddEdge (DRagLint.Query.TextNodes.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.CLI.Graph, DRagLint.Query.TextNodes, DRagLint.Report.Graphify</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TGraphTextEdge = record
@@ -67,8 +67,8 @@ type
 /// (more = too common, no edge); 'table' -- a .sql script's table named, as a whole word, by a Pascal string literal
 /// (the first TABLE_LINK_MAX units by path).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Graph.DoGraph.GraphJsonOrHtml (DRagLint.CLI.Graph.pas)</para>
-/// <para>Calls: ChangeFileExt, ContainsStr, Default, DRagLint.Query.TextNodes.BacktickNames, DRagLint.Query.TextNodes.CodeNames, DRagLint.Query.TextNodes.ConfigKey, DRagLint.Query.TextNodes.LoadGraphTextNodes.AddEdge, DRagLint.Query.TextNodes.LoadGraphTextNodes.Collect, DRagLint.Query.TextNodes.LoadGraphTextNodes.LiteralPaths, DRagLint.Query.TextNodes.LoadGraphTextNodes.Resolve (+9 more)</para>
+/// <para>Called from: DRagLint.CLI.Graph.DoGraph (DRagLint.CLI.Graph.pas), DRagLint.Report.Graphify.TGraphifyExport.LoadDocuments (DRagLint.Report.Graphify.pas)</para>
+/// <para>Calls: AddDottedSymbols, ChangeFileExt, ContainsStr, Copy, Default, DottedNameSql, DRagLint.Query.TextNodes.BacktickNames, DRagLint.Query.TextNodes.CodeNames, DRagLint.Query.TextNodes.ConfigKey, DRagLint.Query.TextNodes.LoadGraphTextNodes.AddEdge (+14 more)</para>
 /// <para>SQL: reads FILES, STRING_LITERALS, SYMBOLS</para>
 /// <para>Mutates: ANodes (out), AEdges (out)</para>
 /// <seealso cref="DRagLint.Query.TextNodes.BacktickNames"/>
@@ -96,7 +96,7 @@ function CodeNames(const AText: string): TArray<string>;
 /// into the drag-lint.graph/1 object.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Graph.DoGraph.GraphJsonOrHtml (DRagLint.CLI.Graph.pas)</para>
+/// <para>Called from: DRagLint.CLI.Graph.DoGraph (DRagLint.CLI.Graph.pas)</para>
 /// <para>Calls: DRagLint.Core.Model.JsonEscape, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2</para>
 /// <para>Returns: '"text_nodes":[' + NJson + '],"text_edges":[' + string.Join(',', Parts.ToArray) + ']'</para>
 /// <seealso cref="DRagLint.Core.Model.JsonEscape"/>
@@ -124,7 +124,7 @@ function GraphTextNodesJson(const ANodes: TArray<TGraphTextNode>; const AEdges: 
 /// scripts off. A note box shows the id, the section and the first characters of
 /// the text; its SVG title carries the full text.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Graph.DoGraph.GraphJsonOrHtml (DRagLint.CLI.Graph.pas)</para>
+/// <para>Called from: DRagLint.CLI.Graph.DoGraph (DRagLint.CLI.Graph.pas)</para>
 /// <para>Calls: DRagLint.Query.TextNodes.TextLayerLegend, DRagLint.Query.TextNodes.TextLayerSvg, System.StrUtils.IfThen, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: Sb.ToString</para>
 /// <seealso cref="DRagLint.Query.TextNodes.TextLayerLegend"/>
