@@ -400,6 +400,8 @@ type
     // in relay form it answers nothing itself.
     LspProxy    : Boolean; // --proxy
     LspDelphiBits: Integer;  // --delphi-lsp-bits <32|64> (0 = not given = 64)
+    LspStatsTrend: Boolean;   // lsp-stats --trend
+    LspStatsNoRecord: Boolean; // lsp-stats --no-record
     LspDelphiExe: string;  // --delphi-lsp <path>  ('' = resolve from the installed Studio)
     LspNoProjectSettings: Boolean; // --no-project-settings (1.70: the proxy gives DelphiLSP no .delphilsp.json settings)
     LspTraceFile: string;  // --trace <file>       ('' = no trace, the default)

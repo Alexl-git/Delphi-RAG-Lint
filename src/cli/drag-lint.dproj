@@ -792,6 +792,8 @@
         <DCCReference Include="DRagLint.CLI.VerifyIndex.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.VerifyClient.pas"/>
         <DCCReference Include="DRagLint.CLI.TypeFacts.pas"/>
+        <DCCReference Include="DRagLint.CLI.LspStats.pas"/>
+        <DCCReference Include="..\index\DRagLint.Index.LspStats.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.TypeFacts.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.TypeFactsStore.pas"/>
         <DCCReference Include="..\lint\v220\DRagLint.V220.TypeOnlyFacts.pas"/>

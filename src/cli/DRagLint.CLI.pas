@@ -336,6 +336,7 @@ uses
   , DRagLint.CLI.CheckInit { check-init verb (1.52 FRAME; lane HBSKEL) }
 , DRagLint.CLI.VerifyIndex { verify-index verb (1.53.0 LSP1-VERB) }
 , DRagLint.CLI.TypeFacts { typefacts verb (2.2 LSPS01) }
+, DRagLint.CLI.LspStats { lsp-stats verb (2.2 LSPSTATS) }
   , DRagLint.CLI.VerifyEdit { verify-edit verb (1.70 LSPV-4) }
   , DRagLint.CLI.Repo { repo verb family (1.52 FRAME; lane TTE) }
   , DRagLint.CLI.Settings { settings verb (1.53 SETTINGS-CORE) }
@@ -2062,6 +2063,11 @@ begin
     else if (A = '--budget-s') and (i < ParamCount) then Inc(i)
     else if (A = '--in-flight') and (i < ParamCount) then Inc(i)
     else if (A = '--facts') and (i < ParamCount) then Inc(i)
+    { 2.2 LSPSTATS: lsp-stats' own flags; DRagLint.CLI.LspStats reads their values from ParamStr }
+    else if (A = '--trend') and (Result.Command = 'lsp-stats') then Result.LspStatsTrend:= True
+    else if (A = '--no-record') and (Result.Command = 'lsp-stats') then Result.LspStatsNoRecord:= True
+    else if (A = '--examples') and (Result.Command = 'lsp-stats') and (i < ParamCount) then Inc(i)
+    else if (A = '--dl-version') and (Result.Command = 'lsp-stats') and (i < ParamCount) then Inc(i)
     { 1.70 LSPV-4: verify-edit's own flags; DRagLint.CLI.VerifyEdit reads them from ParamStr }
     else if (A = '--max-dependants') and (i < ParamCount) then Inc(i)
     else if (A = '--stdin') and (Result.Command = 'verify-edit') then Result.FromStdIn:= True
@@ -33899,6 +33905,7 @@ begin
     else if (Args.Command = 'rules') and MatchText(Args.SubCommand, ['disable', 'enable']) then Result:= RunRuleScope(LowerCase(Args.SubCommand), Args.Rule, Args.RuleScope, Args.InFile, Args.RefLine, Args.Reason, Args.ProjectPath, Args.ConfigPath, Args.AsJson or SameText(Args.Format, 'json')) { 1.52 FRAME: DRagLint.CLI.RuleScope }
     else if Args.Command = 'rules'             then Result:= DoRules           (Args)
     else if Args.Command = 'verify-index'      then Result:= if NoDbResolved(Args.DbPath, 'verify-index') then 2 else RunVerifyIndexVerb(Args) { 1.53.0 LSP1-VERB: DRagLint.CLI.VerifyIndex }
+    else if Args.Command = 'lsp-stats'         then Result:= if NoDbResolved(Args.DbPath, 'lsp-stats') then 2 else RunLspStatsVerb(Args) { 2.2 LSPSTATS: DRagLint.CLI.LspStats }
     else if Args.Command = 'typefacts'         then Result:= if NoDbResolved(Args.DbPath, 'typefacts') then 2 else RunTypeFactsVerb(Args) { 2.2 LSPS01: DRagLint.CLI.TypeFacts }
     else if Args.Command = 'verify-edit'       then Result:= RunVerifyEditVerb(Args) { 1.70 LSPV-4: DRagLint.CLI.VerifyEdit }
     else if Args.Command = 'check-init'        then Result:= RunCheckInit(if Args.SubCommand <> '' then Args.SubCommand else Args.QName, Args.At, Args.DbPath, Args.ProjectPath, Args.AsJson or SameText(Args.Format, 'json'), Args.HbExplain, Args.MaxRoutines, Args.MaxSeconds) { 1.52 FRAME: DRagLint.CLI.CheckInit; v152 HBFIX --max-seconds }
