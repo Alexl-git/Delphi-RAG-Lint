@@ -18,7 +18,7 @@
     {
       "type": "cli",
       "verb": "document",
-      "usage": "drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH] - generate/repair a managed DocInsight comment",
+      "usage": "drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH] [--library-db <file>: accepted and IGNORED, warns once] - generate/repair a managed DocInsight comment",
       "flags": [
         {
           "name": "--qname",
@@ -59,9 +59,9 @@
     }
   ],
   "verified": {
-    "date": "2026-11-24",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.53.1-alpha",
-    "surfaceHash": "194349a98a708afd486927fd1995d8889257870c451b04bbabe4900dd5f074cd"
+    "build": "2.1.0",
+    "surfaceHash": "d76dfb6d88ac4033a964cb97a2d8ea5578b0c86c2a98c2f58ef42bafed4297c2"
   }
 }

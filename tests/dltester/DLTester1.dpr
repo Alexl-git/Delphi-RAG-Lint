@@ -617,7 +617,10 @@ uses
   DLT.Area.V230fpfix23a in 'areas\v230fpfix23a\DLT.Area.V230fpfix23a.pas',
   DLT.V230fpfix23a.Rules in 'areas\v230fpfix23a\DLT.V230fpfix23a.Rules.pas',
   DLT.Area.T220psf22f in 'areas\t220psf22f\DLT.Area.T220psf22f.pas',
-  DLT.Area.T220psfhelp in 'areas\t220psfhelp\DLT.Area.T220psfhelp.pas';
+  DLT.Area.T220psfhelp in 'areas\t220psfhelp\DLT.Area.T220psfhelp.pas',
+  DLT.Area.V220lspstats in 'areas\v220lspstats\DLT.Area.V220lspstats.pas',
+  DLT.Area.V230small23a in 'areas\v230small23a\DLT.Area.V230small23a.pas',
+  DLT.V230small23a.Tools in 'areas\v230small23a\DLT.V230small23a.Tools.pas';
 
 const
   EXIT_FAILED = 1;

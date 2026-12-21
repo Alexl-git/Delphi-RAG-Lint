@@ -1,0 +1,78 @@
+{
+  "id": "lsp-stats",
+  "title": "lsp-stats",
+  "group": "compiler",
+  "owner": "ENGINE",
+  "status": "experimental",
+  "since": "2.2.0",
+  "summary": "Where DL and DelphiLSP disagree: gaps by site kind, conflicts, and the trend per DL version",
+  "intro": "Experimental verb (2.2): compares the DelphiLSP answers typefacts stored with the index, no model and no DelphiLSP start. Reports the sites DL left unbound that the compiler resolved (grouped cast, generic, with, inline-var, chain, intrinsic, other, with counts and examples), the sites where DL and DelphiLSP name different declarations, and keeps the counts per project and DL version in the index (lsp_stats_trend) so a release shows whether DL closed gaps.",
+  "wikiPage": "lsp-stats",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lsp-stats",
+      "example": "drag-lint lsp-stats --db <db>",
+      "usage": "drag-lint lsp-stats --db PATH [--facts <file>] [--examples <n>] [--limit <n>] [--dl-version <label>] [--no-record] [--trend] [--json]",
+      "flags": [
+        {
+          "name": "--db",
+          "arg": "PATH"
+        },
+        {
+          "name": "--facts",
+          "arg": "<file>"
+        },
+        {
+          "name": "--examples",
+          "arg": "<n>"
+        },
+        {
+          "name": "--limit",
+          "arg": "<n>"
+        },
+        {
+          "name": "--dl-version",
+          "arg": "<label>"
+        },
+        {
+          "name": "--no-record"
+        },
+        {
+          "name": "--trend"
+        },
+        {
+          "name": "--json"
+        }
+      ]
+    },
+    {
+      "type": "mcp",
+      "tool": "lsp_stats"
+    }
+  ],
+  "audience": "agent",
+  "related": ["lsp-edges", "typefacts"],
+  "questions": [
+    {
+      "ask": "Where does the compiler resolve what DL leaves unbound, and where do they disagree?",
+      "command": "drag-lint lsp-stats --db <db>"
+    },
+    {
+      "ask": "Did this release close gaps against the last one?",
+      "command": "drag-lint lsp-stats --db <db> --trend"
+    }
+  ],
+  "notes": "experimental: 2.2 LSPSTATS (owner decision 2026-12-21). Reads the typefacts sidecar; writes only the small table lsp_stats_trend of the index (not the indexer, no extractor change).",
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
+  "verified": {
+    "date": "2026-12-21",
+    "by": "ENGINE",
+    "build": "2.1.0",
+    "surfaceHash": "a6c377bf951c1d08a51b23259d82e2b0d68f50ffeae896f82f5170d34e704830"
+  }
+}
