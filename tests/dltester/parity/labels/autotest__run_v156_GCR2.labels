@@ -1,0 +1,30 @@
+# autotest__run_v156_GCR2	static+runtime labels; seed log: C:/TEMP/claude/lanes/v171/PSF09/scratch/seed\tests__autotest__run_v156_GCR2.ps1.log
+U0 the unit tests build	static+runtime	1	
+U1 unit tests (<*>)	static+runtime	1	
+U1 unit tests	static	1	SKIP-ARM not printed in the seed run
+X0 the read runs	static+runtime	1	
+X1 a memory table copied from a module of a subfolder gets its table	static+runtime	1	
+X2 a lookup into the module of the subfolder gets its table	static+runtime	1	
+X4a two DFMs of the used unit: unresolved, warned, not picked	static+runtime	1	
+X4b a module whose unit the form does not use is not looked for	static+runtime	1	
+X4c a used unit without a DFM	static+runtime	1	
+X4d a folder whose name starts with __ is not searched (no second dmMod)	static+runtime	1	
+X5 links summary	static+runtime	1	
+X3 a form below the project file finds the module in a sibling folder	static+runtime	1	
+X4e without a project file above it a form does not look into a sibling folder	static+runtime	1	
+X4f ... but it does look into its own subfolders	static+runtime	1	
+I0 the read runs	static+runtime	1	
+I1 an inherited dataset has the ancestor's table and fields	static+runtime	1	
+I1b ... and no "its own properties are in the ancestor's DFM" for it	static+runtime	1	
+I2 the SQL the descendant states wins	static+runtime	1	
+I3 the calc body comes from the ancestor's unit	static+runtime	1	
+I4a the event of an ancestor's field is read from the ancestor's unit	static+runtime	1	
+I4b the event of an own field is read from the own unit	static+runtime	1	
+I4c no handler is reported missing	static+runtime	1	
+I5a an own dataset of the inherited module is read as before	static+runtime	1	
+I6 what was followed is a warning	static+runtime	1	
+I5b an inherited module without an ancestor stays unresolved, with the reason	static+runtime	1	
+D1 a dry run writes no byte	static+runtime	1	
+S1 the index has no dataset class list of its own	static+runtime	1	
+S2 the index resolves through SourceOf and FieldSource of read-dfm	static+runtime	1	
+S3 run_v156_CONI.ps1 passes, I7 included (exit=<*>, fails=<*>)	static+runtime	1	

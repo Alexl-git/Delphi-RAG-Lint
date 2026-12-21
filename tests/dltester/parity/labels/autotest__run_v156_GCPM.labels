@@ -1,0 +1,9 @@
+# autotest__run_v156_GCPM	static+runtime labels; seed log: C:/TEMP/claude/lanes/v171/PSF09/scratch/seed\tests__autotest__run_v156_GCPM.ps1.log
+F1 control: the fixture form loads; the banded view has 1 column, no band, no draw handler; the card view is empty	static+runtime	1	
+F2 table view -> banded table view is written: DFM and unit, a backup of each	static+runtime	1	
+F3 the written form compiles and loads; the view has its band and the view events	static+runtime	1	
+F4 the new columns: class, field, band 0, editor, published, and the copied handler RUNS on them	static+runtime	1	
+F5 the column that was there has the source handler now (the unchecked update was chosen by `all`)	static+runtime	1	
+F6 the source view is as before	static+runtime	1	
+F7 a second copy has nothing to do and writes nothing	static+runtime	1	
+F8 table view -> card view: written, compiles, loads; rows with class, field, editor and handlers	static+runtime	1	

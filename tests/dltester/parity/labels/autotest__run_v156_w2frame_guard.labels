@@ -1,0 +1,18 @@
+# autotest__run_v156_w2frame_guard	static+runtime labels; seed log: C:/TEMP/claude/lanes/v171/PSF09/scratch/seed\tests__autotest__run_v156_w2frame_guard.ps1.log
+the tranche-2 scaffold holds: 31 units in dpr + dproj, 3 verbs, 2 flags, 2 lint-all calls, 17 chart questions ()	runtime	1	
+control: the unbroken copy passes	runtime	1	
+control: 'one dproj entry removed' makes the guard FAIL with dproj:DRagLint.Query.Vcs (dproj:DRagLint.Query.Vcs)	runtime	1	
+control: 'one dpr entry removed' makes the guard FAIL with dpr:DRagLint.CLI.Sbom (dpr:DRagLint.CLI.Sbom)	runtime	1	
+control: 'one stub file deleted' makes the guard FAIL with file:DRagLint.FieldRepo.Lineage (file:DRagLint.FieldRepo.Lineage)	runtime	1	
+control: 'one stub renamed inside' makes the guard FAIL with unit-name:DRagLint.Charts.Q.Sequence (unit-name:DRagLint.Charts.Q.Sequence)	runtime	1	
+control: 'one verb dispatch line removed' makes the guard FAIL with cli-dispatch:metrics x0 (cli-dispatch:metrics x0)	runtime	1	
+control: 'one verb out of the self-parsing list' makes the guard FAIL with cli-selfparsing:sbom (cli-selfparsing:sbom)	runtime	1	
+control: 'one verb unit out of the uses clause' makes the guard FAIL with cli-uses:HappensBefore (cli-uses:HappensBefore)	runtime	1	
+control: 'one verb function renamed' makes the guard FAIL with verb-function:RunMetricsVerb (verb-function:RunMetricsVerb)	runtime	1	
+control: 'the --changed-since arm removed' makes the guard FAIL with cli-flag-arm:--changed-since (cli-flag-arm:--changed-since)	runtime	1	
+control: 'the --place arm fills nothing' makes the guard FAIL with cli-flag-arm:--place (cli-flag-arm:--place)	runtime	1	
+control: 'one TArgs field removed' makes the guard FAIL with targs-field:ChangedSince (targs-field:ChangedSince)	runtime	1	
+control: 'the lint-all pre-check call removed' makes the guard FAIL with lintall-call:CheckChangedSince (lintall-call:CheckChangedSince)	runtime	1	
+control: 'the lint-all filter call removed' makes the guard FAIL with lintall-call:KeepFindingsChangedSince (lintall-call:KeepFindingsChangedSince)	runtime	1	
+control: 'one chart question row removed' makes the guard FAIL with question-row:control-flow (question-row:control-flow)	runtime	1	
+control: 'QuestionIds no longer reads the rows' makes the guard FAIL with question-reader:QuestionIds (question-reader:QuestionIds)	runtime	1	

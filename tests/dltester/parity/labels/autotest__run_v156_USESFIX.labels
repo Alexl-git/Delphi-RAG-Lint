@@ -1,0 +1,16 @@
+# autotest__run_v156_USESFIX	static+runtime labels; seed log: C:/TEMP/claude/lanes/v171/PSF09/scratch/seed\tests__autotest__run_v156_USESFIX.ps1.log
+<*>: dry run MOVES AppMain	static+runtime	4	
+<*>: no skip line for AppMain	static+runtime	4	
+<*>: --apply reports 1 move	static+runtime	4	
+<*>: AppMain is gone from the interface and present in the implementation uses	static+runtime	4	
+<*>: the written file is CRLF, 7-bit	static+runtime	4	
+<*>: the copy BUILDS with dcc64 (Shop.exe written)	static+runtime	4	
+<*>: the built Shop.exe runs	static+runtime	4	
+N: CONTROL the edited copy builds as it stands (AppMain in the interface)	static+runtime	1	
+N: the move is skipped	static+runtime	1	
+N: the reason is the VERIFY half, with the compiler code	static+runtime	1	
+N: the reason is not the entry shape	static+runtime	1	
+N: --apply left Orders.pas byte-identical	static+runtime	1	
+S: a commented entry line is skipped as "not a clean entry"	static+runtime	1	
+S: and is not reported as a failed verify	static+runtime	1	
+S: --apply left Orders.pas byte-identical	static+runtime	1	

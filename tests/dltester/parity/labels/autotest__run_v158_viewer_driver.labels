@@ -1,0 +1,34 @@
+# autotest__run_v158_viewer_driver	static+runtime labels; seed log: C:/TEMP/claude/lanes/v171/PSF09/scratch/seed\tests__autotest__run_v158_viewer_driver.ps1.log
+driver builds (dcc64)	static+runtime	1	
+ask who-writes exits 0	static+runtime	1	
+meta.json nodes[] present	static+runtime	1	
+A: driver ran to quit	static+runtime	1	
+A: ready arrives (v1)	static+runtime	1	
+A: a row click is exactly one open message with that row's file + line	static+runtime	1	
+A: and no draglint:// navigation reached the host	static+runtime	1	
+A: recentre posts the row's qualified name and question from nodes[]	static+runtime	1	
+A: three probes answered	static+runtime	1	
+A: host tab list draws two tabs	static+runtime	1	
+A: nodes[] count equals the page's draglint link count	static+runtime	1	
+A: resize <*> re-fits the chart inside the view	static+runtime	2	
+A: resize <*> leaves no page scrollbar	static+runtime	2	
+A: the two sizes give two different views	static+runtime	1	
+A: tab click posts tab b	static+runtime	1	
+A: close click posts close b	static+runtime	1	
+B: bridge off -- no message, the click reaches the host as draglint://	static+runtime	1	
+C: POSITIVE CONTROL -- the open check fails on a page whose open post is cut	static+runtime	1	
+E: five probes answered	static+runtime	1	
+E: opens in Fit width, labels at or above the floor	static+runtime	1	
+E: a tall chart grows DOWN: vertical scroll in the view, none sideways, none on the page	static+runtime	1	
+E: the wheel scrolls down and does not zoom	static+runtime	1	
+E: Ctrl+wheel zooms	static+runtime	1	
+E: Fit whole shows the whole chart, nothing to scroll	static+runtime	1	
+E: Fit width again	static+runtime	1	
+F: a chart wider than the view at the floor stops AT the floor and scrolls sideways (fallback)	static+runtime	1	
+D: architecture bundle written	static	1	SKIP-ARM not printed in the seed run
+D: largest chart opens in Fit width with labels at or above the floor	static	1	SKIP-ARM not printed in the seed run
+D: largest chart loads under 2 s	static	1	SKIP-ARM not printed in the seed run
+D: 60 pan/zoom frames, worst under 50 ms	static	1	SKIP-ARM not printed in the seed run
+Z: the work folder is gone after the run (no TEMP leak)	static+runtime	1	
+D: no -BigDb: largest-chart load / frame timing	runtime	1	SKIP-ARM skipped in the seed run
+run_v158_viewer_driver	runtime	1	
