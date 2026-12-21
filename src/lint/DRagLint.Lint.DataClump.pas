@@ -28,7 +28,8 @@ const
 
 /// <summary>Runs the rule over a project index.</summary>
 /// <param name="AStore">The project index; nil, or a store without an on-disk file, yields no findings.</param>
-/// <returns>One 'hint' finding per parameter group that recurs across routines, anchored at the first routine of the
+/// <returns>One 'hint' finding per anchor routine: the largest parameter group that recurs across routines (a routine
+/// in several overlapping groups, e.g. overloads sharing 4+ parameters, is reported once), anchored at the first routine of the
 /// group; the message lists the parameters and up to five of the routines.</returns>
 /// <remarks>
 /// Project-wide (lint-all and lint --project). Reads the index file again through LoadMetrics (read-only), so
@@ -167,6 +168,7 @@ var
   Names: TArray<string>;
   Fd: TLintFinding;
   Sites: TArray<TMetricSite>;
+  Anchors: THashSet<string>;
 begin
   Result:= nil;
   if (AStore = nil) or (AStore.DbPath = '') or not TFile.Exists(AStore.DbPath) then Exit;
@@ -176,11 +178,15 @@ begin
     on EMetricsError do Exit;
   end;
   Findings:= TList<TLintFinding>.Create;
+  Anchors:= THashSet<string>.Create;
   try
     for var Group in Report.ParamGroups do
     begin
       Sites:= FreeCarriers(AStore, Group);
       if Length(Sites) = 0 then Continue;
+      { one finding per anchor routine NAME: groups arrive most-routines-first; overloads of one routine, and a routine with
+        4+ shared parameters (several 3-parameter groups), would each anchor a finding of their own }
+      if not Anchors.Add(LowerCase(Sites[0].FilePath + ':' + Sites[0].Name)) then Continue;
       SetLength(Names, 0);
       for var I:= 0 to Length(Sites) - 1 do
         if I < NAMED_ROUTINES then Names:= Names + [Sites[I].Name];
@@ -203,6 +209,7 @@ begin
     TLintFinding.SortByLocation(Findings);
     Result:= Findings.ToArray;
   finally
+    Anchors.Free;
     Findings.Free;
   end;
 end;

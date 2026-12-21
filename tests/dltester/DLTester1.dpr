@@ -596,6 +596,8 @@ uses
   DLT.V220docrefresh.OnlyStale in 'areas\v220docrefresh\DLT.V220docrefresh.OnlyStale.pas',
   DLT.Area.V220allowreason in 'areas\v220allowreason\DLT.Area.V220allowreason.pas',
   DLT.V220allowreason.Reason in 'areas\v220allowreason\DLT.V220allowreason.Reason.pas',
+  DLT.Area.V230dataclump23 in 'areas\v230dataclump23\DLT.Area.V230dataclump23.pas',
+  DLT.V230dataclump23.OneFinding in 'areas\v230dataclump23\DLT.V230dataclump23.OneFinding.pas',
   DLT.Area.V220lintdirhb in 'areas\v220lintdirhb\DLT.Area.V220lintdirhb.pas',
   DLT.V220lintdirhb.Heartbeat in 'areas\v220lintdirhb\DLT.V220lintdirhb.Heartbeat.pas',
   DLT.Area.V220chsig in 'areas\v220chsig\DLT.Area.V220chsig.pas',
