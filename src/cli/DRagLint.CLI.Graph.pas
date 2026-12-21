@@ -10,8 +10,8 @@ interface
 uses
   DRagLint.CLI.Common;
 
-/// <summary>drag-lint graph: the unit-level dependency graph in Graphviz DOT, Mermaid, JSON or HTML, one edge per referring -> defining file, weighted by reference count; or, with --format graphify, the resolved units, symbols and links as one node-link graph.json, or with --format cypher as Cypher statements.</summary>
-/// <param name="AArgs">--db and --format dot|mermaid|json|html|graphml|graphify|cypher (cypher = the graphify graph as Cypher statements, no --with-report); --level, --root, --members and --with-report belong to graphify; --with-docs &lt;dir|file|glob&gt; (json and graphify) adds the documents outside the index and the units and symbols they name.</param>
+/// <summary>drag-lint graph: the unit-level dependency graph in Graphviz DOT, Mermaid, JSON or HTML, one edge per referring -> defining file, weighted by reference count; or, with --format graphify, the resolved units, symbols and links as one node-link graph.json, or with --format cypher as Cypher statements, or with --format obsidian as a Markdown vault.</summary>
+/// <param name="AArgs">--db and --format dot|mermaid|json|html|graphml|graphify|cypher|obsidian (obsidian = a Markdown vault folder, --output &lt;dir&gt;, --force into a non-empty one; cypher = the graphify graph as Cypher statements, no --with-report); --level, --root, --members and --with-report belong to graphify; --with-docs &lt;dir|file|glob&gt; (json and graphify) adds the documents outside the index and the units and symbols they name.</param>
 /// <returns>0 on success; nonzero on a usage error or a missing index.</returns>
 /// <remarks>
 /// The edges of dot, mermaid, json and html match names. json and dot say which of them a resolved uses, ancestor or
@@ -95,12 +95,12 @@ function DoTodos(const AArgs: TArgs): Integer;
 implementation
 
 uses
-  DRagLint.Core.Model, Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes,
+  Data.DB, DRagLint.Core.Model, Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes,
   System.IOUtils, System.NetEncoding, System.JSON, System.StrUtils, System.DateUtils,
   System.RegularExpressions, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Storage.FileMembership,
   DRagLint.Query.TextNodes, DRagLint.Charts.ArchDiagram, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender,
-  DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks, DRagLint.Graph.GraphML, DRagLint.Graph.Cypher, DRagLint.CLI.Communities;
+  DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks, DRagLint.Graph.GraphML, DRagLint.Graph.Cypher, DRagLint.Graph.Obsidian, DRagLint.CLI.Communities;
 
 // --- graph ------------------------------------------------------------------
 
@@ -347,6 +347,51 @@ begin
   Writeln('Wrote ', ReportFile);
 end;
 
+{ graph --format obsidian --output <dir>: one Markdown note per unit with [[links]], the community as a tag (map as `drag-lint communities`; a failed map only drops the tags). }
+function WriteObsidianVault(const AArgs: TArgs): Integer;
+begin
+  var Fault: string:= if AArgs.Output = '' then '--format obsidian writes a folder; it needs --output <dir>'
+    else if (AArgs.GraphLevel <> '') or (AArgs.RootForm <> '') or AArgs.GraphMembers or AArgs.GraphReport or (AArgs.GraphDocs <> '') then
+      '--level, --root, --members, --with-report and --with-docs do not apply to --format obsidian'
+    else TObsidianVault.OutputFault(AArgs.Output, AArgs.ForceKill);
+  if Fault <> '' then
+  begin
+    Writeln(ErrOutput, 'ERROR: graph ', Fault);
+    Exit(2);
+  end;
+  var Conn: TFDConnection:= TFDConnection.Create(nil);
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  var Vault: TObsidianVault:= TObsidianVault.Create;
+  var Error: string;
+  var Map: TDictionary<string, Integer>:= UnitCommunityMap(AArgs.DbPath, Error);
+  try
+    Vault.Communities:= Map;
+    ConnectReadOnly(Conn, AArgs.DbPath);
+    Q.Connection:= Conn;
+    Q.Sql.Text:= UnitEdgeSql(AArgs.Name <> '');
+    if AArgs.Name <> '' then Q.ParamByName('root').AsString:= '%' + AArgs.Name + '%';
+    Q.Open;
+    var FromPathField: TField:= Q.FieldByName('from_path');
+    var ToPathField: TField:= Q.FieldByName('to_path');
+    var FromIdField: TField:= Q.FieldByName('from_id');
+    var ToIdField: TField:= Q.FieldByName('to_id');
+    while not Q.Eof do
+    begin
+      Vault.AddEdge(ChangeFileExt(ExtractFileName(FromPathField.AsString), ''), FromPathField.AsString, FromIdField.AsInteger,
+        ChangeFileExt(ExtractFileName(ToPathField.AsString), ''), ToPathField.AsString, ToIdField.AsInteger);
+      Q.Next;
+    end;
+    Q.Close;
+    Writeln('Wrote ', Vault.WriteTo(AArgs.Output, Conn), ' notes to ', AArgs.Output);
+    Result:= 0;
+  finally
+    Map.Free;
+    Vault.Free;
+    Q.Free;
+    Conn.Free;
+  end;
+end;
+
 // v0.10: emit a unit-level dependency graph in Graphviz DOT or Mermaid
 // syntax. One node per indexed source file; one edge per (referring-file
 // -> defining-file) pair, weighted by reference count. Edge labels and
@@ -412,9 +457,10 @@ begin
   end;
   if Format = 'graphify' then Exit(WriteGraphify(AArgs));
   if Format = 'cypher' then Exit(WriteGraphify(AArgs, Format));
+  if Format = 'obsidian' then Exit(WriteObsidianVault(AArgs));
   if not MatchText(Format, ['dot', 'mermaid', 'json', 'html', 'graphml']) then
   begin
-    Writeln('ERROR: graph supports --format dot|mermaid|json|html|graphml|graphify|cypher (got "', Format, '")');
+    Writeln('ERROR: graph supports --format dot|mermaid|json|html|graphml|graphify|cypher|obsidian (got "', Format, '")');
     Exit(2);
   end;
   if (AArgs.GraphLevel <> '') or (AArgs.RootForm <> '') or AArgs.GraphMembers or AArgs.GraphReport then

@@ -820,6 +820,7 @@
         <DCCReference Include="..\report\DRagLint.Graph.DocLinks.pas"/>
         <DCCReference Include="..\report\DRagLint.Graph.GraphML.pas"/>
         <DCCReference Include="..\report\DRagLint.Graph.Cypher.pas"/>
+        <DCCReference Include="..\report\DRagLint.Graph.Obsidian.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.Overview.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.TestResults.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormsReach.pas"/>
