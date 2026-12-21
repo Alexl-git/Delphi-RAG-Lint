@@ -1,7 +1,7 @@
 # lint-all project phase speed (1.68)
 
 `drag-lint lint-all --db <project.sqlite>` runs a per-file scan, then the project-wide
-rules, then the v151 rule lanes' project checks. On a 1M-line server project 1.68 needed about
+rules, then the v151 rule groups' project checks. On a 1M-line server project 1.68 needed about
 50 minutes for the 1.66 rule set where 1.66 needed about 16. The taint stage was fixed
 first (LINTPERF2); this page covers the rest of the project phase (LINTPERF3).
 
@@ -29,13 +29,13 @@ also held the platform library, passed as `--library-db`, made the multi-GB libr
 
 ## Reading the profile
 
-`DRAGLINT_PROFILE=1` now names the v151 lanes:
+`DRAGLINT_PROFILE=1` now names the v151 rule groups:
 
 - the per-file breakdown has `DeadCodeChecker.Check`, `L0/G0 checker units` and
   `V151Dispatch.CheckFile` as three rows (one row before), and lists the costliest
-  v151 lanes under it (`v151 lane <name>  <seconds>  (<calls>)`);
+  v151 rule groups under it (`v151 lane <name>  <seconds>  (<calls>)`);
 - a `v151 project checks` phase follows `doc-drift` (its time was charged to
-  `doc-drift` before), with the costliest lanes listed the same way.
+  `doc-drift` before), with the costliest groups listed the same way.
 
 ## Measured
 
@@ -45,7 +45,7 @@ shared build machine):
 | phase | before | after |
 |---|---:|---:|
 | per-file scan | 1010 | 915 |
-| of which v151 lanes (OOA2 `handler-type-never-raised`) | 257 | under 7 |
+| of which v151 rule groups (OOA2 `handler-type-never-raised`) | 257 | under 7 |
 | project rules | 1242 | 835 - 980 |
 | of which the four init-section rules | 500 | 130 - 155 |
 | v151 project checks (APP2, DI, ...) | about 220 | 76 |

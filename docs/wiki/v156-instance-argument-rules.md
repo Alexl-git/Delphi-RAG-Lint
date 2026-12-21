@@ -1,4 +1,4 @@
-# A new instance in an argument, a class passed as an interface (lane MEM, 1.56)
+# A new instance in an argument, a class passed as an interface (MEM, 1.56)
 
 Two rules about an object that is handed to a routine. Both are OFF by default and both need the project index: they read
 the exact callee, its parameter and what the callee does with that parameter.
@@ -13,7 +13,7 @@ drag-lint lint-all --db <project.sqlite> --enable fresh-instance-as-argument,cla
 | `fresh-instance-as-argument` | info | OFF | yes |
 | `class-passed-as-interface` | warning | OFF | yes |
 
-The third rule of the lane, `container-items-leak`, is on [v156-mem-rules](v156-mem-rules.md).
+The third rule of this group, `container-items-leak`, is on [v156-mem-rules](v156-mem-rules.md).
 
 ## fresh-instance-as-argument
 
@@ -68,5 +68,5 @@ Silent when:
 
 ## Status of this page
 
-Written by lane MEM-A from lane MEM-B's rule unit while MEM-B was still running (2026-11-26). The measured counts and the
+Written by MEM-A from MEM-B's rule unit while MEM-B was still running (2026-11-26). The measured counts and the
 final list of silent cases come from MEM-B's final report.

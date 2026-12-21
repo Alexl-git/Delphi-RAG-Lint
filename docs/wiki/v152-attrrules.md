@@ -1,4 +1,4 @@
-# Lint rules on the attributes index fact (lane BK-ATTRRULES, 1.52)
+# Lint rules on the attributes index fact (BK-ATTRRULES, 1.52)
 
 1.52 indexes every custom attribute and the declaration it decorates (the `attributes` table,
 see [Index-DB-Schema](Index-DB-Schema)). Two rules read it instead of the source text.

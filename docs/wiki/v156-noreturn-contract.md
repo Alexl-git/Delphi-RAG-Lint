@@ -1,4 +1,4 @@
-# noreturn-contract: calls that never come back (lane FA-1, 1.56)
+# noreturn-contract: calls that never come back (FA-1, 1.56)
 
 Delphi 13 has the `noreturn` directive: `procedure Fail(const AText: string); noreturn;` promises that a call of
 `Fail` never comes back. Since 1.56 the index stores that promise for every routine (the fact `symbol_extras.noreturn`),

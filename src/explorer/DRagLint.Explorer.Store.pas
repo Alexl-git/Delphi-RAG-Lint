@@ -14,7 +14,8 @@ uses
 
 /// <summary>Reads the own units of a project, their classes and the links between them.</summary>
 /// <param name="pDbPath">The project index, full path; opened read-only.</param>
-/// <returns>A model with Project, Root, Fingerprint, LeftOut, Units, Links, Code and Facts filled; Units[].Area is EXPLORER_NONE and Areas,
+/// <returns>A model with Project (the project's .dproj / .dpr base name, the index's project_tag; the database's file name only when
+/// the index holds no tag), Root, Fingerprint, LeftOut, Units, Links, Code and Facts filled; Units[].Area is EXPLORER_NONE and Areas,
 /// Maps and Tour are empty.</returns>
 /// <exception cref="EExplorerNoUnits">The index holds no unit of the project's own code.</exception>
 /// <exception cref="Exception">The file is not a readable index.</exception>
@@ -47,6 +48,7 @@ const
   UNIT_KINDS = '''unit'', ''program'', ''library'', ''package''';
   SQL_INDEXED = 'SELECT MAX(parsed_at) AS t FROM files';
   SQL_FINGERPRINT = 'SELECT value FROM schema_meta WHERE key = ''indexer_fingerprint''';
+  SQL_PROJECT_TAG = 'SELECT value FROM schema_meta WHERE key = ''project_tag''';
   SQL_UNITS = 'SELECT f.id AS fid, f.path AS path, s.name AS name, s.qualified_name AS qname, s.start_line AS line, ' +
     's.end_line AS last, f.form_file_id AS form, s.kind AS kind FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.kind IN (' + UNIT_KINDS + ') ORDER BY f.path, s.start_line';
   SQL_USES = 'SELECT file_id AS src, target_file_id AS dst, COUNT(*) AS n, MIN(start_line) AS line FROM unit_uses ' +
@@ -1152,6 +1154,14 @@ end;
 
 procedure TModelReader.Fill(var pModel: TExplorerModel);
 begin
+  { INTROFIX: the project is named after its .dproj / .dpr (the index's project_tag), not after the database file }
+  var Tag:= '';
+  Each(SQL_PROJECT_TAG,
+    procedure(pRow: TIndexRow)
+    begin
+      Tag:= Trim(pRow.S('value'));
+    end);
+  if Tag <> '' then pModel.Project:= Tag;
   var Fingerprint:= '';
   Each(SQL_FINGERPRINT,
     procedure(pRow: TIndexRow)

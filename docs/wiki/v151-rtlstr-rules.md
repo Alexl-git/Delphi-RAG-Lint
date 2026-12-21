@@ -1,4 +1,4 @@
-# RTL string and path rules (v151 lane RTL-STR)
+# RTL string and path rules (v151 RTL-STR)
 
 Seven lint rules for mistakes in the everyday string, path and conversion routines of the RTL. All of them are
 external tree-sitter rules (`rules\<id>.scm` + `.json`), so they need no engine change, show up in

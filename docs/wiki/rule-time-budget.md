@@ -1,4 +1,4 @@
-# Per-rule time budget (lane BUDGET, 1.52)
+# Per-rule time budget (BUDGET, 1.52)
 
 One slow rule on one huge unit used to hold up a whole `lint-all` (a v151 rule once took
 148-166 s on a 20k-line file). Since 1.52 the v151/v152 rule frame gives every rule a time
@@ -18,10 +18,10 @@ file, and the file gets one `rule-skipped-budget` note that names it.
 The budget grows with the file (1.64): one more base budget per 256 KB, at most 8x. Since 1.69
 (DFMFLAKY) the size is the unit PLUS its form file, because the form rules run under the same budget.
 
-The budget is wall time, measured in the frame: each `Wants(<rule>)` a lane makes before it
+The budget is wall time, measured in the frame: each `Wants(<rule>)` a rule group makes before it
 computes a rule starts that rule's time slice, and the slice ends at the next rule or when
-the lane hands control back. Time a lane spends before it asks for any rule is charged to
-the lane (`lane:<NAME>` in the note). A running rule is never interrupted -- there is no safe
+the group hands control back. Time a group spends before it asks for any rule is charged to
+the group (`lane:<NAME>` in the note). A running rule is never interrupted -- there is no safe
 way to stop it in-process -- so the skip takes effect when the rule returns: its findings
 for that file are dropped and it is not asked again for that file (its DFM and raw-byte
 passes included).
@@ -55,7 +55,7 @@ narrowed `--rule <id> --json` run no longer drops a skipped rule's findings with
   engines run with `--no-budget` (or budget 0).
 - With `--rule <id>` the note is only shown when `<id>` is `rule-skipped-budget`; the
   skipped rule's findings are still dropped.
-- Only the v151/v152 rule lanes are budgeted in 1.52; the tree-sitter query rules, the AST
+- Only the v151/v152 rule groups are budgeted in 1.52; the tree-sitter query rules, the AST
   checks and the project-wide pass are not.
 
 ## Near the parse limit

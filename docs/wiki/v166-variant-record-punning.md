@@ -1,4 +1,4 @@
-# variant-record-punning: one branch written, another read (lane R5, 1.66)
+# variant-record-punning: one branch written, another read (R5, 1.66)
 
 A variant record keeps its branches in the same storage. Writing one branch and then reading another reinterprets the
 bytes: an `Integer` read over a `Single`, a byte array read over an `Integer`, a `Pointer` read over an `Integer` whose

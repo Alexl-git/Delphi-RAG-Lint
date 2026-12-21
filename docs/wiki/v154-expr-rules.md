@@ -1,4 +1,4 @@
-# Expression and source-text rules (lane EXPR, 1.54)
+# Expression and source-text rules (EXPR, 1.54)
 
 Six checks for expressions that read as one thing and do another, and for source text that hides code. They run in
 `lint` and `lint-all`, in the IDE and in VS Code. None needs the index.

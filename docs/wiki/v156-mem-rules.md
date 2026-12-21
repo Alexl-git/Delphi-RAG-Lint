@@ -1,4 +1,4 @@
-# Items that nobody frees, instances that nobody owns (lane MEM, 1.56)
+# Items that nobody frees, instances that nobody owns (MEM, 1.56)
 
 Three rules about who frees an object. They run in `lint` and `lint-all`, in the IDE and in VS Code.
 
