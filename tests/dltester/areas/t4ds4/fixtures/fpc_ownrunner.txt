@@ -41,7 +41,7 @@ rtti-unavailable	tests\dltester\areas\t5bs2\DLT.T5bs2.RttiUnavailable.pas
 cycle-edge-in-include	tests\dltester\areas\t5bs1\DLT.T5bs1.CycleEdgeInInclude.pas
 global-set-in-initialization-never-freed	tests\dltester\areas\t5bs1\DLT.T5bs1.GlobalSetInInitializationNeverFreed.pas
 parameter-type-too-wide	tests\dltester\areas\t5bs2\DLT.T5bs2.ParameterTypeTooWide.pas
-heavy-initialization	tests\lint-project\heavy-initialization\run_heavy_initialization.ps1
+heavy-initialization	tests\dltester\areas\t5bs1\DLT.T5bs1.HeavyInitialization.pas
 finalization-after-dependency	tests\dltester\areas\t5bs1\DLT.T5bs1.FinalizationAfterDependency.pas
 init-order-hazard	tests\dltester\areas\t5bs2\DLT.T5bs2.InitOrderHazard.pas
 upcast-then-downcast	tests\dltester\areas\t210c212\DLT.T210c212.RefTypeRules.pas
@@ -127,8 +127,8 @@ routine-nesting-depth	tests\dltester\areas\t4bs6\DLT.T4bs6.Rcg1Rules.pas
 directive-not-restored	tests\dltester\areas\t4bs6\DLT.T4bs6.Rcg2Rules.pas
 report-memory-leaks-in-release	tests\dltester\areas\t4bs6\DLT.T4bs6.Rcg2Rules.pas
 case-without-else	tests\dltester\areas\t4bs6\DLT.T4bs6.Rcg2Rules.pas
-consecutive-declaration-section	tests\autotest\run_v167_RCF3.ps1
-uses-not-alphabetical	tests\autotest\run_v167_RCF3.ps1
+consecutive-declaration-section	tests\dltester\areas\t4e10\DLT.T4e10.V167Rcf3.pas
+uses-not-alphabetical	tests\dltester\areas\t4e10\DLT.T4e10.V167Rcf3.pas
 hardcoded-crypto-key	tests\dltester\areas\t4cs6\DLT.T4cs6.V166Rce1.pas
 raise-in-except-without-inner	tests\dltester\areas\t4cs6\DLT.T4cs6.V166Rce1.pas
 regex-redos-literal	tests\dltester\areas\t4cs6\DLT.T4cs6.V166Rce1.pas
@@ -295,3 +295,7 @@ except-only-reraises	tests\dltester\areas\v210rulesmall\DLT.V210rulesmall.Rules.
 repeated-word	tests\dltester\areas\v210rulesmall\DLT.V210rulesmall.Rules.pas
 write-to-read-only-open	tests\dltester\areas\v210rulesmall\DLT.V210rulesmall.Rules.pas
 taint-weak-crypto	tests\dltester\areas\v220cryptosink\DLT.V220cryptosink.Flows.pas
+enum-ord-out-of-domain	tests\dltester\areas\v220lsps5\DLT.V220lsps5.TypedRules.pas
+param-type-mismatch	tests\dltester\areas\v220lsps5\DLT.V220lsps5.TypedRules.pas
+nullable-read-as-value	tests\dltester\areas\v220lsps3\DLT.V220lsps3.TypedSchema.pas
+schema-precision-loss	tests\dltester\areas\v220lsps2\DLT.V220lsps2.PrecisionLoss.pas

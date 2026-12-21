@@ -76,7 +76,7 @@ const
   CFirstArg = 2; // ParamStr(1) is the verb
   CUsage = 'usage: drag-lint datamodule report <module> | list [--all] | split (<module> | --name <module>) --plan [--threshold N] ' +
     '(--db <project.sqlite> | --project <x.dproj>) [--json] | split <module> --part N (--preview-json | --apply) --project <x.dproj> ' +
-    '[--db <project.sqlite>] [--threshold N] [--plan-hash H] [--no-backup] [--rsvars <rsvars.bat>] [--platform win32|win64]';
+    '[--db <project.sqlite>] [--threshold N] [--plan-hash H] [--no-backup] [--rsvars <path>] [--platform win32|win64]';
   CFormatJson = 'json';
   CNone = '(none)';
 

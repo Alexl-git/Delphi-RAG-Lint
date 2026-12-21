@@ -74,6 +74,8 @@ const
   REPO_NAME = 'P.dlrepo';
   MARK = '// FIRE ';
   PLAIN = ' (plain)';
+  // positive-control: enum-ord-out-of-domain
+  // positive-control: param-type-mismatch
   RULES: array[0..4] of string = ('enum-ord-out-of-domain', 'param-type-mismatch', 'format-specifier-type-mismatch', 'float-equality-comparison',
     'interface-object-mixing');
   ENABLE = 'enum-ord-out-of-domain,param-type-mismatch,interface-object-mixing';

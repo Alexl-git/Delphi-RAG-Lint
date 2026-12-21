@@ -43,6 +43,7 @@ uses
   System.DateUtils,
   System.RegularExpressions,
   DLT.Process,
+  DLT.Temp,
   DLT.Paths;
 
 const
@@ -121,7 +122,7 @@ end;
 procedure TDLT220psf22a2FreshHoldTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
-  FWork:= TPath.Combine(TPath.GetTempPath, 'dlt_freshhold_' + TGuid.NewGuid.ToString.Substring(1, 8));
+  FWork:= TDLTemp.NewTestDir('t220psf22a2', 'freshhold');
   FAppData:= TPath.Combine(FWork, 'appdata');
   var Sentinel: string:= TPath.Combine(FAppData, 'drag-lint\engine-hold');
   TDirectory.CreateDirectory(FAppData);

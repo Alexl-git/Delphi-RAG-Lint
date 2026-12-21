@@ -48,9 +48,9 @@ const
   TAIL_LINES = 8;
   PASS_MARK = '[PASS] ';
   FAIL_MARK = '[FAIL] ';
-  SRC_DIRS: array[0..20] of string = ('preprocess', 'core', 'context', 'diagnostics', 'doc', 'forms', 'index', 'lint',
+  SRC_DIRS: array[0..21] of string = ('preprocess', 'core', 'context', 'diagnostics', 'doc', 'forms', 'index', 'lint',
     'lsp', 'mcp', 'output', 'parser', 'project', 'query', 'refactor', 'report', 'resolver', 'sql', 'storage',
-    'workspace', 'analysis');
+    'workspace', 'analysis', 'lint\v220');
 
 class function TT210c14.AllIds(const pChecks: array of string): TArray<string>;
 begin

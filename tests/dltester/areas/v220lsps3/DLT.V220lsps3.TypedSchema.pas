@@ -76,6 +76,7 @@ const
   MARK = '// FIRE ';
   RULE_TYPE = 'schema-type-mismatch';
   RULE_PRECISION = 'schema-precision-loss';
+  // positive-control: nullable-read-as-value
   RULE_NULLABLE = 'nullable-read-as-value';
   TYPED_RULES: array[0..2] of string = (RULE_TYPE, RULE_PRECISION, RULE_NULLABLE);
   COVERAGE_ALL = 'typed rules: 17 facts, 1 stale, 2 sites without a fact';

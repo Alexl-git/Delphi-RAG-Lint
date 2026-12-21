@@ -78,6 +78,7 @@ begin
     TT3.Go(Fx, ['index', Fx.P('src'), '--db', Db]);
     var NoLib: TArray<TTwinFind>:= TT5.OfRule(TT3.Finds(Fx, ['lint-all', '--db', Db, '--rule', RULE]), RULE);
     FRec.Add(IDS[0], CountIn(NoLib, 'uHiLib.pas', 0, '') = 0);
+    // positive-control: heavy-initialization
     var Hits: TArray<TTwinFind>:= TT5.OfRule(TT3.Finds(Fx, ['lint-all', '--db', Db, '--rule', RULE, '--library-db', LibDb]), RULE);
     var Direct: Integer:= TT5.OneLine(Fx.Text('src\uHiFile.pas'), '// TRIGGER-DIRECT');
     var Chain: Integer:= TT5.OneLine(Fx.Text('src\uHiChain.pas'), '// TRIGGER-CHAIN');

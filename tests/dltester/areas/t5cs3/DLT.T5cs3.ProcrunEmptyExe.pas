@@ -45,7 +45,8 @@ const
   ENGINE_TEXT = 'drag-lint.exe not found -- check drag-lint Options.';
   RUN_MS = 10000;
   LSP_BODY_MIN = 2000;
-  KNOWN_SPAWNS = 'ChartHost=1 Cmd.FieldRepo=1 ConvertLaunch=1 Editor=2 GraphWindow=1 LiveDiagnostics=1 LspClient=1 ProcRun=1 ProjectNotifier=2';
+  { 2.2 AIDESC4: AiDescribeIde writes the API key to the engine's stdin (ai-credential), a pipe ProcRun does not offer; reviewed (dl:ok at the site) }
+  KNOWN_SPAWNS = 'AiDescribeIde=1 ChartHost=1 Cmd.FieldRepo=1 ConvertLaunch=1 Editor=2 GraphWindow=1 LiveDiagnostics=1 LspClient=1 ProcRun=1 ProjectNotifier=2';
 
 var
   GHookCalls: Integer = 0;

@@ -16,18 +16,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `typefacts --sites rules` (experimental): also asks the positions the typed rules read -- with targets, cast operands, the sides of an assignment. `with-hides-outer-symbol`, `unsafe-typecast-without-is` and `assignment-narrows` use a fresh answer where the index cannot type the name; no sidecar, no fact, a stale fact or a function = silent, as before. `di-impl-not-implementing` already covers the Spring4D `Implements` case without DelphiLSP.
 - `repo read-origins` (new `repo` sub-verb): the schema rules now reach memory tables a class owns and a pipe or stream fills. It traces each fill in the project index and records it as DL_DATASET_ORIGINS rows under the home `@Class.Field` (dry run unless `--apply`, repository schema 12); `schema-type-mismatch` / `schema-precision-loss` / `schema-unknown-column` read a `FieldByName` of such a table as a column of the ONE table every fill names -- two tables, an SQL text or an unknown fill give no link, a field name never picks a table. A request built as `'TABLE=' + SOME_TABLE` is read through the unit constant (its value must be one plain name); a variable or a call stays unlinked.
 
-## v2.1.0 -- 2026-12-21
-## v2.2.0 -- unreleased
-
 ### Refactoring
 - `change-signature` no longer drops comments: a block comment inside a kept argument moves with that argument; any other comment in a rewritten parameter or argument list (a `//` comment or a directive in the arguments, a comment on a removed argument, any comment in a rewritten header) refuses with the new code `comment-in-list`. An added parameter named `Result` on a function or `Self` on a method refuses (`bad-request`; they are the implicit locals, E2004) even when the body never names them. Method resolution clauses stay refused (`family-mismatch`), now pinned at `--apply`.
-
-## v2.2.0 -- unreleased
-
-### Refactoring
 - `extract-superclass` plans generic classes (the base repeats the type parameters and constraints, the class inherits `TBase<T>`), classes nested in another type (the base goes into the same nested type block) and class helpers (the base is a helper for the same type, the helper inherits it). New `--base-unit <Unit>`: the base class and the pulled implementations go into a NEW unit next to the class's unit, which then uses it; with `--project` the `.dpr` and `.dproj` register it, all in one compile-gate run. New refusal codes for `--base-unit`: `names-source-unit`, `visibility-narrows`, `base-unit-exists`. `--base-unit` also names an EXISTING unit of the index: it takes the base class in its interface, the pulled bodies in its implementation and the uses it lacks, and refuses with the new code `base-unit-cycle` when that would close a uses cycle; the MCP tool `extract_superclass` takes `base_unit`. `generic-class` and `nested-class` now refuse only with `--base-unit`.
 - `create-overload` walks ancestor classes and implemented interfaces the project index does not hold through the library index (`--library-db`): a library ancestor routine with the same parameter list refuses (`overload-collision`), a library interface that does not declare the routine no longer refuses, one that does refuses (`interface-method`).
-## v2.1.0 -- unreleased
+
+## v2.1.0 -- 2026-12-21
 
 Extraction (extractor 2.1.0) and resolution (resolver 2.1.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its call edges (generic-method chains, casts to generic instances, `with` over library types, argument types in overload choice).
 

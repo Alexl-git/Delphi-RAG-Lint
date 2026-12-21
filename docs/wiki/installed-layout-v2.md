@@ -109,7 +109,7 @@ builds the old flat setup. A clean-VM check of install, migrate and `--target-co
 
 A private engine copy whose own `drag-lint.json` (beside the exe) holds the top-level boolean `"isolated": true` reads
 ONLY that file: no `.drag-lint.json` found by walking up from the working folder (so no `(loaded defaults from ...)`
-line, and no `C:\Projects\.drag-lint.json`), and no `%APPDATA%` manifest. Only `DRAGLINT_MANIFEST` / `--manifest` can
+line, and no machine-wide `<parent folder>\.drag-lint.json`), and no `%APPDATA%` manifest. Only `DRAGLINT_MANIFEST` / `--manifest` can
 replace it. Three ways to get the banner anyway, all setup mistakes rather than engine behaviour: the copy has NO
 `drag-lint.json` beside the exe (then it is not isolated); the key sits inside `"settings"` or is the string `"true"`
 (2.2 ISOGUARD: both now FAIL CLOSED, see below); or the exe run is not the copy you configured. Check with
@@ -127,7 +127,7 @@ replace it. Three ways to get the banner anyway, all setup mistakes rather than 
 * **A stray engine never writes a db a defaults file chose.** An engine whose exe is NOT in a repo's deployed
   `third_party\dll-win32` / `dll-win64` folder and that is not isolated refuses to WRITE (`index`, and
   `repo migrate --apply` on a repository the `"project"` key chose) a target that came from a machine-wide
-  `.drag-lint.json` such as `C:\Projects\.drag-lint.json`: exit code **2**, stderr
+  `.drag-lint.json` in a parent folder of the project: exit code **2**, stderr
   `ERROR: index: refusing to write -- the "db" key of <file> chose the target ...`, nothing written. Pass `--db <file.sqlite>` (or `--repo`) explicitly, or make
   the copy isolated. Reads, an explicit `--db`, a deployed-layout engine and an isolated engine are unaffected.
   Guards: DLTester area `v220isoguard` (each refusal has a writing positive control).

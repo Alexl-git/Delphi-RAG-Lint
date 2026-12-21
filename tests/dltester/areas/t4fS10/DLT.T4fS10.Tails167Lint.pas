@@ -1,7 +1,7 @@
 unit DLT.T4fS10.Tails167Lint;
 
 /// <summary>Twin of run_v167_TAILS167_LINT.ps1: four tails of the 1.67 measurement lanes. T1: `lint-all` on a DB copy without --project uses the project the index recorded (the project-dependent rules ifdef-undefined-symbol / schema-maxlen-drift still run) and, when none resolves, a NOTE names every wanted project rule that did not run (stderr in --json, the text summary counts them). T2: `lint-all --rule` narrows execution even when the list names review-marker-reason-unreviewed (no .scm rule compiled, no flow checker), while review-marker-unused still runs every checker. T3: the default text report stays out of the source tree (under the engine's temp folder; --output still wins). T4: `repo seed-fb --ddl` refuses a lone ^ line without SET TERM (exit 1, file and line, nothing written) and reads a SET TERM ^ script with the same stored domain as the ; script.</summary>
-/// <remarks>32 checks as the runner (1:1), run once in SetupFixture. Every engine call is spawned with TEMP and TMP pointing into the scratch folder (restored after the call) and DRAGLINT_PROFILE=1 for T2, as the runner's Invoke-Dl. The T1 fixture is the repo's tests\lint\schema copied into the scratch folder; T4.9 reads run_regen_verify_exit_codes.ps1 for the DDL name, as the runner does. Category t4fS10.</remarks>
+/// <remarks>32 checks as the runner (1:1), run once in SetupFixture. Every engine call is spawned with TEMP and TMP pointing into the scratch folder (restored after the call) and DRAGLINT_PROFILE=1 for T2, as the runner's Invoke-Dl. The T1 fixture is the repo's tests\lint\schema copied into the scratch folder; T4.9 reads the DDL name from the twin of run_regen_verify_exit_codes.ps1 (t4cs4; the runner was retired in 2.2). Category t4fS10.</remarks>
 
 interface
 
@@ -322,7 +322,8 @@ begin
       var DTerm: string:= DomainText(T, TPath.Combine(T4, 'b.dlrepo'));
       FRec.Add('T4.7 control: the ; script stores D_CODE with its CHECK text', TT4S10.Rx(DSemi, 'CHECK \(VALUE <> ''''\)'), DSemi);
       FRec.Add('T4.8 the SET TERM script stores the very same D_CODE row', DTerm = DSemi, 'semi=[' + DSemi + '] term=[' + DTerm + ']');
-      var Ex: string:= TFile.ReadAllText(TDLPaths.Repo('tests\autotest\run_regen_verify_exit_codes.ps1'));
+      // The runner was retired in 2.2 (PSF22E); its twin names the same DDL, so the DDL name is read from the twin.
+      var Ex: string:= TFile.ReadAllText(TDLPaths.Repo('tests\dltester\areas\t4cs4\DLT.T4cs4.RegenVerifyExitCodes.pas'));
       var Mm: TMatch:= TRegEx.Match(Ex, 'fieldrepo\\regen\\verify\\([A-Za-z0-9_.-]+\.sql)');
       var Fed: string:= (if Mm.Success then TDLPaths.Repo('tests\fieldrepo\regen\verify\' + Mm.Groups[1].Value) else '');
       var Q: TDLProcResult;

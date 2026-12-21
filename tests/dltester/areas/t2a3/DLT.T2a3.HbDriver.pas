@@ -81,9 +81,9 @@ const
   RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-18 TESTCONVY: the installed Delphi rsvars.bat, as in the retired runners (their dcc64 batch); a missing file fails the driver build, which the twin reports as the build note
   BUILD_TIMEOUT_MS = 600000;
   NOTE_MAX = 600;
-  SRC_DIRS: array[0..22] of string = ('preprocess', 'core', 'context', 'diagnostics', 'doc', 'forms', 'index', 'lint',
+  SRC_DIRS: array[0..23] of string = ('preprocess', 'core', 'context', 'diagnostics', 'doc', 'forms', 'index', 'lint',
     'lsp', 'mcp', 'output', 'parser', 'project', 'query', 'refactor', 'report', 'resolver', 'sql', 'storage', 'workspace',
-    'analysis', 'cli', 'charts');
+    'analysis', 'cli', 'charts', 'lint\v220');
   COMPANIONS: array[0..3] of string = ('sqlite3.dll', 'tree-sitter.dll', 'tree-sitter-delphi13.dll', 'tree-sitter-dfm.dll');
 
 constructor TDLHbDriver.Create(const pWork, pFolder, pName: string);

@@ -8,7 +8,7 @@
     "version": "1.35.1-alpha"
   },
   "features/ai-chart-description.md": {
-    "hash": "eae7ce903eb00c4deb8416b792305aa84f5a79e7186f09cbd1fb77f626b27b72",
+    "hash": "e85315229ee32ba28a7e57b1b31f6129ba6f4644d2b2e696b73d6d18f0b88243",
     "version": "2.1.0"
   },
   "features/allow-this-message.md": {
@@ -324,7 +324,7 @@
     "version": "2.0.1"
   },
   "features/datamodule-split.md": {
-    "hash": "3f7f0c5bb19b02ceb2050f5a5be495eb0fcc5b7c417ec03aff2ddade32c01f1b",
+    "hash": "8beaac7cc056bd684c6256585b8048bc13d368a10ac04e8d7602b9bb1b19058f",
     "version": "2.1.0"
   },
   "features/deps-report.md": {
@@ -700,7 +700,7 @@
     "version": "1.70.0-alpha"
   },
   "features/installed-layout-v2.md": {
-    "hash": "2b4cd429d3092ac0e31c47fa743333651cd295f42b102cae653c1b3ce83dfc6e",
+    "hash": "804b054f9b9ece4992079aaf68b565e2344b74b06f927783ab3f37e57bd7d433",
     "version": "2.1.0"
   },
   "features/interface-implementors.md": {

@@ -4,7 +4,7 @@ unit DRagLint.CLI.DataModuleSplit;
 
     drag-lint datamodule split <module> --part N --preview-json --project <x.dproj> [--db <project.sqlite>] [--threshold N]
     drag-lint datamodule split <module> --part N --apply --project <x.dproj> [--db <project.sqlite>] [--threshold N]
-      [--plan-hash <h>] [--no-backup] [--rsvars <rsvars.bat>] [--platform win32|win64] [--json]
+      [--plan-hash <h>] [--no-backup] [--rsvars <path>] [--platform win32|win64] [--json]
 
   The plan itself (--plan) stays in DRagLint.CLI.DataModule; the edit set, its refactor-preview/1 document and its gated
   write are DRagLint.Refactor.DmSplitApply (D08). This unit is the command line around them: the preview prints the

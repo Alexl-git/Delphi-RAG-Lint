@@ -396,7 +396,7 @@ begin
   Writeln('  drag-lint sql --query "SELECT ..." | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N] [--timeout-ms N] [--output <file>]   (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms; ask `schema --format json` for the columns)');
   Writeln('  drag-lint ai-credential      set|clear|status --integration describe [--endpoint <url>]   the shared AI credential in Windows Credential Manager (target drag-lint/ai/<integration>/<host>); set reads the key from a prompt or stdin, never from argv; DRAGLINT_AI_KEY is only the headless fallback. Exit 0 done, 1 status finds none, 2 usage.');
   Writeln('  drag-lint wiki --term "<phrase>" | --list | --check [--json] [--db <file.sqlite>]   (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias ("the scheduler") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\wiki\Wiki-Blocks-Authoring.md)');
-  Writeln('  drag-lint document --qname <Foo.TBar.Baz> --describe-in-remarks <bundle> [--apply|--no-backup] [--db PATH]   copy a described chart''s labelled AI text into the symbol''s DocInsight block as an <ai-description> element (one "AI-written (model, date, facts sha):" line per sentence); autodoc and --strip keep it. No model call. Exit 0 written / dry run, 1 no doc block to add to, 2 refused (layer off, bundle without description or changed, other symbol).');
+  Writeln('  drag-lint document --describe-in-remarks <bundle> --qname <Foo.TBar.Baz> [--apply|--no-backup] [--db PATH]   copy a described chart''s labelled AI text into the symbol''s DocInsight block as an <ai-description> element (one "AI-written (model, date, facts sha):" line per sentence); autodoc and --strip keep it. No model call. Exit 0 written / dry run, 1 no doc block to add to, 2 refused (layer off, bundle without description or changed, other symbol).');
   Writeln('  drag-lint explain <rule-id> [--json|--format json] [--rules-dir <dir>]   (what one lint rule means, why it matters, bad / good example, default, fixable, and how to suppress it; an unknown id lists the nearest ids and exits 2)');
   Writeln('  drag-lint info [--json] [--db <file.sqlite>]...      (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)');
   Writeln('                               each --db adds an `indexes` entry (--json): stored fingerprints, indexer_stale / resolver_stale, a verdict');
@@ -852,7 +852,7 @@ begin
   Writeln('                               choice: same index -> same bytes). --stability adds modularity, the count of disconnected communities and a stability score');
   Writeln('                               (per community and weighted overall: mean best Jaccard overlap with the communities found at 0.75, 0.9, 1.1 and 1.25 x the resolution).');
   Writeln('                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or no own units; 3 = unknown flag.');
-  Writeln('  drag-lint datamodule split   (<module> | --name <module>) (--plan | --part N (--preview-json | --apply)) [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--plan-hash H] [--no-backup] [--rsvars <rsvars.bat>] [--platform win32|win64] [--json | --format text|json]');
+  Writeln('  drag-lint datamodule split   (<module> | --name <module>) (--plan | --part N (--preview-json | --apply)) [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--plan-hash H] [--no-backup] [--rsvars <path>] [--platform win32|win64] [--json | --format text|json]');
   Writeln('                               2.2: how to cut one data module into smaller modules, and move one part out. <module> as in report.');
   Writeln('                               --plan (nothing is written): components that belong together (master / detail, lookups, a data source and its');
   Writeln('                               dataset) are one atom; atoms used by the same units and .dfm files merge while their similarity (Jaccard) is');
@@ -867,7 +867,7 @@ begin
   Writeln('                               is the same command with --apply and --plan-hash; exit 0 = can be applied, 2 = refused (refused.code).');
   Writeln('                               --part N --apply --project <x.dproj>: builds the project, writes every file or none, builds again, and on a failure');
   Writeln('                               restores the tree byte- and mtime-exact. --plan-hash H: refuse (stale-plan) when the plan is not the one reviewed.');
-  Writeln('                               --no-backup writes no .BCK / recovery.txt; --rsvars names the rsvars.bat of the Studio; --platform defaults to win64.');
+  Writeln('                               --no-backup writes no .BCK / recovery.txt; --rsvars <path> names the Studio build environment batch; --platform defaults to win64.');
   Writeln('                               Refusals also: no-such-part, name-taken, not-auto-created, project-file, dynamic-reference (with, a cast, FindComponent),');
   Writeln('                               grouped-declaration, nested-component, core-links-part, local-shadow, unit-private-reference. Exit of --apply: 0 =');
   Writeln('                               applied, 1 = the compile gate refused, 2 = a named refusal or a failed rollback.');
@@ -1667,7 +1667,7 @@ begin
   end;
   if pVerb = 'document' then
   begin
-    Writeln('  drag-lint document --qname <Foo.TBar.Baz> --describe-in-remarks <bundle> [--apply|--no-backup] [--db PATH]   copy a described chart''s labelled AI text into the symbol''s DocInsight block as an <ai-description> element (one "AI-written (model, date, facts sha):" line per sentence); autodoc and --strip keep it. No model call. Exit 0 written / dry run, 1 no doc block to add to, 2 refused (layer off, bundle without description or changed, other symbol).');
+    Writeln('  drag-lint document --describe-in-remarks <bundle> --qname <Foo.TBar.Baz> [--apply|--no-backup] [--db PATH]   copy a described chart''s labelled AI text into the symbol''s DocInsight block as an <ai-description> element (one "AI-written (model, date, facts sha):" line per sentence); autodoc and --strip keep it. No model call. Exit 0 written / dry run, 1 no doc block to add to, 2 refused (layer off, bundle without description or changed, other symbol).');
     Writeln('  drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH]   - generate/repair a managed DocInsight comment');
     Writeln('  drag-lint document --unit <file.pas> [--apply|--json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]         - document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)');
     Writeln('  drag-lint document --project <p.dpr|.dproj> [--stubs|--apply|--json|--no-backup|--include-accessors|--only-stale|--reindex|--document-third-party|--migrate-pure] [--db PATH]  - document every public decl the project OWNS (--reindex brackets with index: self-freshens so hover/LSP are correct immediately after)');
@@ -2381,7 +2381,7 @@ begin
     Writeln('                               code-built holders (kind code). JSON: count, modules[] (name, class, kind, dfm, unit,');
     Writeln('                               components, datasets, datasources, fields, connections, transactions, updates, others,');
     Writeln('                               consumer_units, consumer_dfms, links_out, unused). Exit 0; 2 usage; 3 unknown flag.');
-    Writeln('  drag-lint datamodule split   (<module> | --name <module>) (--plan | --part N (--preview-json | --apply)) [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--plan-hash H] [--no-backup] [--rsvars <rsvars.bat>] [--platform win32|win64] [--json | --format text|json]');
+    Writeln('  drag-lint datamodule split   (<module> | --name <module>) (--plan | --part N (--preview-json | --apply)) [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--plan-hash H] [--no-backup] [--rsvars <path>] [--platform win32|win64] [--json | --format text|json]');
     Writeln('                               2.2: how to cut one data module into smaller modules, and move one part out. <module> as in report.');
     Writeln('                               --plan (nothing is written): components that belong together (master / detail, lookups, a data source and its');
     Writeln('                               dataset) are one atom; atoms used by the same units and .dfm files merge while their similarity (Jaccard) is');
@@ -2396,7 +2396,7 @@ begin
     Writeln('                               is the same command with --apply and --plan-hash; exit 0 = can be applied, 2 = refused (refused.code).');
     Writeln('                               --part N --apply --project <x.dproj>: builds the project, writes every file or none, builds again, and on a failure');
     Writeln('                               restores the tree byte- and mtime-exact. --plan-hash H: refuse (stale-plan) when the plan is not the one reviewed.');
-    Writeln('                               --no-backup writes no .BCK / recovery.txt; --rsvars names the rsvars.bat of the Studio; --platform defaults to win64.');
+    Writeln('                               --no-backup writes no .BCK / recovery.txt; --rsvars <path> names the Studio build environment batch; --platform defaults to win64.');
     Writeln('                               Refusals also: no-such-part, name-taken, not-auto-created, project-file, dynamic-reference (with, a cast, FindComponent),');
     Writeln('                               grouped-declaration, nested-component, core-links-part, local-shadow, unit-private-reference. Exit of --apply: 0 =');
     Writeln('                               applied, 1 = the compile gate refused, 2 = a named refusal or a failed rollback.');
