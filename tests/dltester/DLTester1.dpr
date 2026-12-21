@@ -421,7 +421,8 @@ uses
   DLT.Area.V210sonar18 in 'areas\v210sonar18\DLT.Area.V210sonar18.pas',
   DLT.Area.V210testread in 'areas\v210testread\DLT.Area.V210testread.pas',
   DLT.Area.V210testverb in 'areas\v210testverb\DLT.Area.V210testverb.pas',
-  DLT.Area.V210covlines in 'areas\v210covlines\DLT.Area.V210covlines.pas';
+  DLT.Area.V210covlines in 'areas\v210covlines\DLT.Area.V210covlines.pas',
+  DLT.Area.V210doclinks in 'areas\v210doclinks\DLT.Area.V210doclinks.pas';
 
 const
   EXIT_FAILED = 1;
