@@ -2643,10 +2643,10 @@ begin
       if not Enqueue(
         procedure
         begin
-          case P.FKind of
-            rkDefinition: ComputeDefinition(P);
-            else ComputeCompletion(P);
-          end;
+          if P.FKind = rkDefinition then
+            ComputeDefinition(P)
+          else
+            ComputeCompletion(P);
         end) then
       begin
         { A4 fix M3: the queue is full, so nothing will ever answer for this
@@ -3165,7 +3165,7 @@ end;
   unioned in; a reply to a recorded hover request gets drag-lint's markdown
   merged in (see Intercept). Waits for drag-lint's answer at most the part of
   the budget left since the request. Runs on the S>C pump thread. }
-function TProxyMergeEngine.MergeReply(const AFrame: TBytes; ALen: Integer;  // dl:ok too-many-exit-points@468f -- re-reviewed 2026-12-20 v171 HOVERLINK (15: nothing of ours to queue); each Exit is a fail-open decline (forward the original frame); one flat guard sequence reads better than nesting (re-reviewed A5: 13, INT-FINAL 1.52.3 re-stamp: 14; the initialize and definition branches decline early so a reply never waits needlessly)
+function TProxyMergeEngine.MergeReply(const AFrame: TBytes; ALen: Integer;  // dl:ok too-many-exit-points@468f, cyclomatic-complexity@4190 -- re-reviewed 2026-12-20 v171 HOVERLINK (15: nothing of ours to queue); each Exit is a fail-open decline (forward the original frame); one flat guard sequence reads better than nesting (re-reviewed A5: 13, INT-FINAL 1.52.3 re-stamp: 14; the initialize and definition branches decline early so a reply never waits needlessly); REVIEWED 2026-12-20 v200 SELFLINT: cyclomatic-complexity (40): the same flat fail-open guard sequence; the 1.71 hover-link branches each decline or answer once
   out AReplacement: TBytes): Boolean;
 var
   Json  : TJSONValue;

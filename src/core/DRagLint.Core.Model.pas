@@ -17,7 +17,7 @@ const
   /// This unit is the right home because it is the one both sides already use:
   /// DRagLint.LSP.Server uses Core.Model, and CLI uses LSP.Server, so a
   /// constant here reaches both with no new dependency and no cycle.</remarks>
-  DRAGLINT_VERSION = '1.70.0-alpha';
+  DRAGLINT_VERSION = '2.0.0';
 
   /// <summary>The identity of what this build EXTRACTS from a byte sequence.
   /// Part of the indexer fingerprint; <see cref="DRAGLINT_VERSION"/> is not.
@@ -364,7 +364,7 @@ const
   { 1.70.0 -> 1.70.1 (2026-12-18, FIXR1, before the 1.70 release; resolver only, no schema change): R1 -- SystemDeclOf
     collapses a System class's forward + full declaration (TObject casts bind again) and a cast binds a type whose unit
     an UNRESOLVED uses entry names ('uses Classes' -> System.Classes.TComponent). }
-  DRAGLINT_EXTRACTOR_VERSION = '1.70.1-alpha';
+  DRAGLINT_EXTRACTOR_VERSION = '2.0.0';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -671,7 +671,7 @@ const
     EXT170-B chain-typed inline / for-in variables, LIBSPEED AdoptResolvedRows (scopes the calls pass of a seeded run). }
   { 1.70.0 -> 1.70.1 (2026-12-18, FIXR1, riding the 1.70.1 extractor bump): R1 forward + full System declaration is one
     type (SystemDeclOf); VisibleCastType accepts a unit an unresolved uses entry names (UsesNamesUnit). }
-  DRAGLINT_RESOLVER_VERSION = '1.70.1-alpha';
+  DRAGLINT_RESOLVER_VERSION = '2.0.0';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>

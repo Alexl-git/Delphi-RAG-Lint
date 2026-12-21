@@ -1,7 +1,7 @@
 # Lookup caches and what fills them (repository schema 12)
 
 A lookup field often takes its values from a memory table instead of a database table: the rows are loaded once, so that
-lookups and calculations are fast. Since 1.71 the field repository stores such a lookup completely, with the ORIGIN of the
+lookups and calculations are fast. Since 2.0 the field repository stores such a lookup completely, with the ORIGIN of the
 cache: which tables or SQL the rows come from, and which unit and routine fills it.
 
 ```

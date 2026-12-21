@@ -91,7 +91,7 @@ begin
   Result:= (if TFile.Exists(pDb + '-wal') then TFile.GetSize(pDb + '-wal') else 0);
 end;
 
-/// <summary>The runner's R2 search: a stamp numerically above the engine that sorts BELOW it as a string (Trap), else the mirror: numerically below, sorts above.</summary>
+/// <summary>The runner's R2 search: a stamp numerically above the engine that sorts BELOW it as a string (Trap; a higher minor, else a higher major such as 10.0.0 for 2.0.0), else the mirror: numerically below, sorts above.</summary>
 procedure FindTrap(const pEngineVer: string; out pTrap, pMirror: string);
 begin
   pTrap:= '';
@@ -114,6 +114,15 @@ begin
       Inc(P);
     end;
     Inc(M);
+  end;
+  // 2.0.0: no minor of major 2 sorts below '2.0.0' as a string -- step up the major ('10.0.0' sorts below '2.0.0')
+  var J: Integer:= Maj + 1;
+  while (J <= Maj + TrapMinorSpan) and (pTrap = '') do
+  begin
+    var CandJ: string:= Format('%d.0.0%s', [J, Suffix]);
+    if CompareStr(CandJ, pEngineVer) < 0 then
+      pTrap:= CandJ;
+    Inc(J);
   end;
   if pTrap <> '' then
     Exit;

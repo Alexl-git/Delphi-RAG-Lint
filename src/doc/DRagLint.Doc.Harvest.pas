@@ -761,7 +761,7 @@ begin
   end;
 end;
 
-function HarvestScan(const ASrcLines: TArray<string>; ADeclLine: Integer): THarvestResult;  // dl:ok cyclomatic-complexity@4d4a, too-many-exit-points@b58a -- REVIEWED 2026-11-22 SLZ-S07: cyclomatic-complexity measured cyclomatic complexity 45 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); too-many-exit-points measured 10 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+function HarvestScan(const ASrcLines: TArray<string>; ADeclLine: Integer): THarvestResult;  // dl:ok cyclomatic-complexity@7075, too-many-exit-points@b58a -- REVIEWED 2026-11-22 SLZ-S07: cyclomatic-complexity measured cyclomatic complexity 45 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); too-many-exit-points measured 10 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); REVIEWED 2026-12-20 v200 SELFLINT: complexity now 44 (was 45), shape unchanged; re-hashed only
 var
   Infos    : TArray<TLineInfo>;
   i, N     : Integer          ;

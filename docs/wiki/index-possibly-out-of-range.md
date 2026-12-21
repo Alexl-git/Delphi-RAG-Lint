@@ -73,7 +73,7 @@ A field or global array uses the size every SetLength in the file agrees on.
   expression in a row, or made equal by `if Length(A) <> Length(B) then Exit`; `SetLength(A, n + 1); A[n]`.
 - **Length guards (1.70):** `if Length(A) < Length(B) then Exit` (or `Length(B) > Length(A)`, any leave) before
   `for I := 0 to High(B) do A[I]` proves `A[I]`, as long as neither array is resized or reassigned in between.
-- **Index lists another routine built (1.71):** `for Group in BuildGroups(A, ..) do for I in Group.Items do A[I]` is silent when the
+- **Index lists another routine built (2.0):** `for Group in BuildGroups(A, ..) do for I in Group.Items do A[I]` is silent when the
   body of `BuildGroups` (this unit, or with `--db` the one function of that name in the index) puts only indexes of that
   parameter into the field `Items`: `R.Items := L.ToArray`, `R.Items := D[k].ToArray` (a local dictionary of lists) or
   `R.Items := R.Items + [I]`, returned by `Result := Result + [R]`. Still reported: a list from anywhere else, a list handed to

@@ -60,8 +60,8 @@ const
   PROG = 'OrmOwnedRun';
   UNIT_FILE = 'uORMFIX.PAS';
   RULE = 'field-object-overwritten';
-  { the setter and the copy of the list column; the rule does not decide the picture and the stream column of this unit }
-  OLD_HITS = 2;
+  { the setter and the copy of the list, the picture and the stream column of this unit }
+  OLD_HITS = 6;
   ALL_PASS = 'SUMMARY pass=6 fail=0';
   NAMESPACES = ' -NSSystem;Winapi;System.Win;Data;Vcl';
   LIBRARY_DB = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path@6392 -- REVIEWED 2026-12-20 v200 GENOWNED: the platform library DB lives at this fixed machine path; read only

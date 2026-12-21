@@ -1932,11 +1932,16 @@ begin
     '  if not (Dest is Tmc' + pIdent + ') then'#13#10'    inherited'#13#10'  else'#13#10'    with Dest as Tmc' + pIdent + ' do'#13#10'    begin'#13#10);
 end;
 
-{ the AssignI form of the units written before 1.54 (the reverse of UpgradeOrmAssignPair); the summaries of the Assign
-  declarations (1.71) were not written then }
-function WithLegacyAssignI(const pText, pIdent: string): string;
+{ a unit without the summaries of the Assign declarations: they are written since 1.71 and only into a new unit }
+function WithoutAssignDocs(const pText: string): string;
 begin
   Result := TRegEx.Replace(pText, '[ ]*/// <summary>Copies every column [^\r\n]*\r\n([ ]*/// <param[^\r\n]*\r\n)?', '');
+end;
+
+{ the AssignI form of the units written before 1.54 (the reverse of UpgradeOrmAssignPair) }
+function WithLegacyAssignI(const pText, pIdent: string): string;
+begin
+  Result := WithoutAssignDocs(pText);
   Result := Result.Replace('procedure Assign(const IValue: Imc' + pIdent + ');', 'procedure AssignI(const IValue: Imc' + pIdent + ');');
   Result := Result.Replace('procedure Assign(Source: TPersistent); overload; override;', 'procedure Assign(Source: TPersistent); override;');
   Result := Result.Replace('  public'#13#10'     procedure Assign(const Value: Imc' + pIdent + '); reintroduce; overload;'#13#10'  published'#13#10, '     procedure AssignI(const Value: Imc' + pIdent + ');'#13#10);
@@ -2036,9 +2041,10 @@ begin
   end;
   for vFile in TDirectory.GetFiles(vNew, '*.pas') do
   begin
-    { named = the unit with the pre-v2 parameter names: what upgrade-orm-headers must give back }
+    { named = the unit with the pre-v2 parameter names: what upgrade-orm-headers must give back. An existing unit gets
+      no Assign summaries (1.71), so named has none }
     vText := WithLegacyNames(TFile.ReadAllText(vFile));
-    TFile.WriteAllText(TPath.Combine(pDir, 'named\' + ExtractFileName(vFile)), vText, TEncoding.ASCII);
+    TFile.WriteAllText(TPath.Combine(pDir, 'named\' + ExtractFileName(vFile)), WithoutAssignDocs(vText), TEncoding.ASCII);
     vText := WithOldHeaders(vText, TPath.GetFileNameWithoutExtension(vFile).Substring(1));
     TFile.WriteAllText(TPath.Combine(vOld, ExtractFileName(vFile)), vText, TEncoding.ASCII);
     { legacy = old headers + AssignI, then update-orm over it: regions regenerate under the old headers }

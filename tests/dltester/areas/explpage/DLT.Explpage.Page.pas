@@ -243,7 +243,7 @@ end;
 procedure TDLExplorerPageTest.WalkInTheBrowser;
 begin
   if not FileExists(EDGE) then
-    Assert.Pass('Edge is not installed');
+    Assert.Pass('SKIP: Edge is not installed');
   var Model:= TExplorerFixture.SampleModel;
   Model.Tour:= Model.Tour + [Model.Tour[0]];
   var CallsOnly:= Model.Links[0];

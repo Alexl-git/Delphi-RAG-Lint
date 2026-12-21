@@ -94,7 +94,7 @@ begin
   Result:= (pTok = '-h') or (pTok = '/?');
 end;
 
-function ParseSiteArgs(out pArgs: TSiteArgs; out pError, pBadFlag: string): Boolean;
+function ParseSiteArgs(out pArgs: TSiteArgs; out pError, pBadFlag: string): Boolean;  // dl:ok duplicate-code@cad7 -- REVIEWED 2026-12-20 v200 SELFLINT: the same argument loop as ParseExplorerArgs over another flag enum (the per-verb parser pattern); a shared generic would cost more than the copy
 begin
   pArgs:= Default(TSiteArgs);
   pError:= '';

@@ -149,8 +149,8 @@ var
   Age    : TDateTime;
 begin
   ModName:= GetModuleName(HInstance);
-  Result:= if (ModName <> '') and FileAge(ModName, Age) then 'v1.70.0-alpha (BPL built ' + FormatDateTime('yyyy-mm-dd hh:nn:ss', Age) + ')'
-    else 'v1.70.0-alpha';
+  Result:= if (ModName <> '') and FileAge(ModName, Age) then 'v2.0.0 (BPL built ' + FormatDateTime('yyyy-mm-dd hh:nn:ss', Age) + ')'
+    else 'v2.0.0';
 end;
 
 { ---- TUsageNodeData: stores file + line in tree node.Data ---- }

@@ -82,6 +82,7 @@ uses
   DRagLint.Storage.Schema in '..\storage\DRagLint.Storage.Schema.pas',
   DRagLint.Storage.SQLite in '..\storage\DRagLint.Storage.SQLite.pas',
   DRagLint.Storage.ProtocolCommands in '..\storage\DRagLint.Storage.ProtocolCommands.pas',
+  DRagLint.Storage.IndexAge in '..\storage\DRagLint.Storage.IndexAge.pas',
   DRagLint.Storage.FileMembership in '..\storage\DRagLint.Storage.FileMembership.pas',
   DRagLint.Parser.Delphi13 in '..\parser\DRagLint.Parser.Delphi13.pas',
   DRagLint.Parser.SpringDI in '..\parser\DRagLint.Parser.SpringDI.pas',

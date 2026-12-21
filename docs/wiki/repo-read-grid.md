@@ -65,7 +65,7 @@ repository schema 11 (`repo migrate --apply`; on an older one a warning says so 
 `repo gen-events` writes the stored events into a view that lacks them. Since 1.69.1 `repo read-dfm` stores the same rows by the same
 rules.
 
-**The events of a grid column (1.71).** Every column event a form of two large client/server app clients assigns
+**The events of a grid column (2.0).** Every column event a form of two large client/server app clients assigns
 (survey 2026-12-18, 14 events) is read, stored and written back:
 
 * `OnGetDisplayText`, `OnCustomDrawCell` (a table-view column keeps them in its field row, `GRID_DISPLAYTEXT_BODY` /

@@ -34,7 +34,7 @@ function RunExplorerVerb: Integer;
 /// <exception cref="EExplorerNoUnits">The index holds no unit of the project's own code.</exception>
 /// <exception cref="Exception">The file is not a readable index.</exception>
 function BuildExplorerModel(const pDbPath: string; pSourceLinks: Boolean; const pFindings: string = '';
-  const pChangesSince: string = ''): TExplorerModel;
+  const pChangesSince: string = ''): TExplorerModel;  // dl:ok unused-public-symbol@6562 -- REVIEWED 2026-12-20 v200 SELFLINT: public so the DLTester test DLT.Explframe.Start can call it; the index covers drag-lint.dproj only, not the test project
 
 implementation
 

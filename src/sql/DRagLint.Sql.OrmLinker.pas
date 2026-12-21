@@ -28,7 +28,6 @@ interface
 uses
   System.SysUtils
   , System.Classes
-  , System.DateUtils
   , System  .Generics.Collections
   , FireDAC .Comp    .Client
   ;
@@ -88,6 +87,7 @@ uses
   Data.DB
   , FireDAC.Stan.Intf
   , FireDAC.Stan.Param
+  , DRagLint.Core.FileTime { NowUnixUtc }
   , DRagLint.Storage.SQLite
   ;
 
@@ -262,7 +262,8 @@ var
   ColKv         : TPair<string, TList<TSqlSym>>;
 begin
   Result    := Default       (TOrmLinkerStats);
-  ComputedAt:= DateTimeToUnix(Now            );
+  { real UTC; before 2.0 the local clock was read as UTC. The rebuild deletes every older row, so no reader sees both }
+  ComputedAt:= NowUnixUtc;
   Result.ComputedAt:= ComputedAt;
 
   SetLength(Stores, Length(ADbPaths));

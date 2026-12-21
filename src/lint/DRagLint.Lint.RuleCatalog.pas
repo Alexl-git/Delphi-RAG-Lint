@@ -646,7 +646,7 @@ begin
   Result.DefaultVal:= ADefault;
 end;
 
-class function TRuleCatalog.BuiltinRegistry: TArray<TRuleInfo>;  // dl:ok method-too-long@d3ab -- REVIEWED 2026-12-01 INT-1.62 (was 2026-11-24 INT-W2; Q2RULES added data-clump + speculative-generality rows): one catalog row per rule (1.54 added rows); design-level finding, not a local equivalent edit; REVIEWED 2026-12-15 v169 INT-ROLL7: catalog rows added through 1.69; still one row per rule
+class function TRuleCatalog.BuiltinRegistry: TArray<TRuleInfo>;  // dl:ok method-too-long@6d35 -- REVIEWED 2026-12-01 INT-1.62 (was 2026-11-24 INT-W2; Q2RULES added data-clump + speculative-generality rows): one catalog row per rule (1.54 added rows); design-level finding, not a local equivalent edit; REVIEWED 2026-12-15 v169 INT-ROLL7: catalog rows added through 1.69; still one row per rule; REVIEWED 2026-12-20 v200 SELFLINT: catalog rows added through 1.71 (credential-exposure); still one row per rule
 var
   L: TList<TRuleInfo>;
   procedure B(const AId, ACat, ASev, ATitle: string; AEnabled: Boolean = True;  // dl:ok too-many-parameters@2c1c -- REVIEWED 2026-11-21 SLZ-S05: 8 parameters; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)

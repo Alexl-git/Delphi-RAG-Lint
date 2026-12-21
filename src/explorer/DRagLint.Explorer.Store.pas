@@ -31,7 +31,7 @@ uses
 /// the search, because a later form is not the first one.
 /// The result depends on the text in the index only, never on its database ids or on the source files.
 /// </remarks>
-function LoadExplorerModel(const pDbPath: string): TExplorerModel;
+function LoadExplorerModel(const pDbPath: string): TExplorerModel;  // dl:ok doc-drift@7014 -- REVIEWED 2026-12-20 v200 SELFLINT: the Exception is the index store's, raised when it opens the database below this routine; the rule does not follow it; documented on purpose
 
 implementation
 
@@ -500,7 +500,7 @@ begin
         end;
       end;
     SetLength(pModel.Units, FFiles.Count);
-    pModel.Facts.FormCount:= FForms.Count;
+    pModel.Facts.FormCount:= FForms.Count;  // dl:ok assignment-narrows@9a25 -- REVIEWED 2026-12-20 v200 SELFLINT: the form count of one project, far below High(Integer)
   finally
     Folders.Free;
     Members.Free;
@@ -801,7 +801,7 @@ begin
   Result:= pForm.UnitIndex <> EXPLORER_NONE;
 end;
 
-procedure TModelReader.ReadForms(var pModel: TExplorerModel);
+procedure TModelReader.ReadForms(var pModel: TExplorerModel);  // dl:ok too-many-exit-points@724b -- REVIEWED 2026-12-20 v200 SELFLINT: (6): each Exit declines one form kind before the window is counted; one flat guard sequence
 const
   SHOW_MODAL = 'ShowModal';
   SHOWS: TArray<string> = [SHOW_MODAL, 'Show', 'Run', 'Execute'];

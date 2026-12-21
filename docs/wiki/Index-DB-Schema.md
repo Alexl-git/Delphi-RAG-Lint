@@ -18,7 +18,7 @@ Never open a real DB with a writer to "look": copy it first, or use the read-onl
 
 ## 1. Overview
 
-* **Schema version** `schema_meta.schema_version` = `30`, `SCHEMA_READ_MIN` = 23: a v30 engine reads a v23 to v29 index with full function, additive tables probed. History (each bump stamped by `Migrate`): 23 -> 24 (`file_includes`, `dfm_objects`, `pp_regions`, `project_settings`, `pp_directives`, `dfm_nav_nodes`, `dfm_nav_props`; the read-compat range was introduced with it), 24 -> 25 (151: `dfm_properties`, `comment_facts`), 25 -> 26 (1.51.1 INC2: `ref_host_bindings`), 26 -> 27 (1.52 EXTINC: `inc_variants`, `symbols.inc_variant`, `refs.inc_variant`), 27 -> 28 (1.56: the per-file facts `symbol_extras`, `ds_field_accesses`, `loop_facts`, `call_literal_args`, `indirect_edges` and the caption concepts), 28 -> 29 (1.67: `call_edges.edge_kind`, `file_conditionals`, `file_build`, `project_copies`), 29 -> 30 (1.69: `alias_slots`, `alias_events`, `alias_summaries`, `dfm_objects.pas_symbol_id`, `files.form_file_id` / `framework`, `file_includes_inactive`, `pp_inc_*`, `classref_args.class_qname` / `param_qname`, `symbols.impl_file_id`). The 1.63 tables (`string_exprs`, `member_string_writes`, `call_arg_counts`, `ref_subscript_types`) and `symbol_names` (1.71) are additive and moved no number. Every table or column of 24..30 is ADDITIVE: created / ALTERed by `Migrate` and probed by its reader, so none raised `SCHEMA_READ_MIN`. It is stamped LAST by `Migrate`
+* **Schema version** `schema_meta.schema_version` = `30`, `SCHEMA_READ_MIN` = 23: a v30 engine reads a v23 to v29 index with full function, additive tables probed. History (each bump stamped by `Migrate`): 23 -> 24 (`file_includes`, `dfm_objects`, `pp_regions`, `project_settings`, `pp_directives`, `dfm_nav_nodes`, `dfm_nav_props`; the read-compat range was introduced with it), 24 -> 25 (151: `dfm_properties`, `comment_facts`), 25 -> 26 (1.51.1 INC2: `ref_host_bindings`), 26 -> 27 (1.52 EXTINC: `inc_variants`, `symbols.inc_variant`, `refs.inc_variant`), 27 -> 28 (1.56: the per-file facts `symbol_extras`, `ds_field_accesses`, `loop_facts`, `call_literal_args`, `indirect_edges` and the caption concepts), 28 -> 29 (1.67: `call_edges.edge_kind`, `file_conditionals`, `file_build`, `project_copies`), 29 -> 30 (1.69: `alias_slots`, `alias_events`, `alias_summaries`, `dfm_objects.pas_symbol_id`, `files.form_file_id` / `framework`, `file_includes_inactive`, `pp_inc_*`, `classref_args.class_qname` / `param_qname`, `symbols.impl_file_id`). The 1.63 tables (`string_exprs`, `member_string_writes`, `call_arg_counts`, `ref_subscript_types`) and `symbol_names` (2.0) are additive and moved no number. Every table or column of 24..30 is ADDITIVE: created / ALTERed by `Migrate` and probed by its reader, so none raised `SCHEMA_READ_MIN`. It is stamped LAST by `Migrate`
   (the commit point of a migration), so an interrupted upgrade keeps the old number and
   the next writable open heals it.
 * **Two kinds of change.** A change that alters what the indexer WRITES bumps
@@ -49,7 +49,7 @@ Never open a real DB with a writer to "look": copy it first, or use the read-onl
   * structure: `unit_uses`, `di_bindings`, `file_includes`, `dfm_objects`, `pp_regions` (1.35), `pp_directives` (150), `inc_variants` (27), `dfm_nav_nodes` / `dfm_nav_props` (150 Y2: the .dfm navigation tree of forms-csv / menu-tree -- blocks and collection items, parent by ordinal, and the Caption / Action / Item / ItemName / ToolbarName / BeginGroup / IsMainMenu / OldName / On* properties as `DRagLint.Parser.DfmNav.ScanDfmNav` reads them), `dfm_properties` / `comment_facts` (151, additive), `attributes` (1.52, additive)
   * text: `string_literals` (+ FTS5), `string_exprs`, `member_string_writes`, `call_arg_counts` (1.63)
   * alias and conditional facts: `alias_slots`, `alias_events`, `alias_summaries` (1.69), `file_conditionals`, `file_build`, `project_copies`, `file_includes_inactive`, `pp_inc_variants`, `pp_inc_regions`, `pp_inc_hosts`
-  * derived name list: `symbol_names` (1.71)
+  * derived name list: `symbol_names` (2.0)
   * external feeds: `compiler_findings`, `fb_relations`, `fb_columns`, `fb_field_info`,
     `fb_datasets`, `fb_enum_values`, `orm_links`
   * 1.56 per-file facts (additive, probed): `symbol_extras`, `ds_field_accesses`, `loop_facts`, `call_literal_args`; derived: `indirect_edges`
@@ -687,7 +687,7 @@ Additive per-file facts of the 1.69 extractor for the ownership / lifetime rules
 * **file_includes_inactive**(`file_id`, `ordinal`, `inc_path`) (1.69): the includes a host unit's preprocess only SCANNED for their directives (named in an inactive branch or past the include depth cap, and every include those name), so a change to such an include still re-parses the host. PK `(file_id, ordinal)`.
 * **pp_inc_variants**(`id`, `inc_path`, `sig`) (1.69): one row per (include path, distinct answer of the include's conditionals); `sig` = digest of the branch rows. **pp_inc_regions**(`variant_id`, `region`, `branch`, `parent`, `nesting`, `directive`, `condition`, `start_line`, `end_line`, `active`): the branch rows of a variant, the `pp_regions` columns with lines counted in the include. **pp_inc_hosts**(`file_id`, `entry`, `variant_id`): the variant a host produced for its `entry`-th include directive (0-based). Only includes WITH conditionals produce rows; hosts compiled under the same defines share a variant. Its own tables because every `pp_regions` reader means "the branches of THIS file".
 
-### symbol_names (1.71)
+### symbol_names (2.0)
 `name TEXT PRIMARY KEY` (WITHOUT ROWID): one row per distinct `symbols.name` (binary comparison). DERIVED data, kept exact by the engine in the transaction that changes `symbols` (no trigger: one costs a savepoint per row): a name enters with its first symbol and leaves with its last. Symbol Search scans it instead of `symbols` in its slow tiers (0.74 M names against 2.36 M symbols in the Win64 library). Created and filled from `symbols` by `Migrate` on a writable open when it is absent, or when `schema_meta.symbol_names_upto` is not the highest `symbols.id` (an engine that does not know the table wrote the index). A first build runs without the table and fills it at the end; Symbol Search takes the earlier statement when the table is absent or that key does not match. Not copied into a seed.
 
 ### FTS5 shadow tables
@@ -703,7 +703,7 @@ sql_domain sql_constraint initialization finalization local_var param classref`.
 In a real index `local_var`/`param` dominate the row count (typed locals and parameters are
 emitted so receivers can be typed), then `field` and `method`.
 A constant declared by a statement in a routine body (`const C: Integer = F(X);`) is a `const` row under its
-routine (1.71), like a constant of the routine's own `const` section; its `modifiers` hold `inline`: the value may
+routine (2.0), like a constant of the routine's own `const` section; its `modifiers` hold `inline`: the value may
 be computed at run time, and it is visible only in its block, from the declaration on.
 
 **refs.kind** (curated in `DoSchema`; every literal passed to `EmitRef`/`AddRef`):

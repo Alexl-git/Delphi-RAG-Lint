@@ -447,6 +447,10 @@ uses
   , DRagLint.Report.Deps
   ;
 
+type
+  PDataFlowRow    = ^TDataFlowRow;
+  PTaintSinkEntry = ^TTaintSinkEntry;
+
 const
   STORE_PROJECT  = 0;
   STORE_LIB      = 1;
@@ -2814,15 +2818,18 @@ end;
 
 function TTaintWalker.EvalRows(AStore: Integer; const X: TSymbol; const ARows: TArray<TDataFlowRow>): TSummary;
 var
-  Row    : TDataFlowRow;
   SiteKey: string;
 begin
   Result:= Default(TSummary);
   if DepthCapped(X.QualifiedName) then Exit;
   Inc(FEvalDepth);
   try
-    for Row in ARows do
-      if (FCat = TAINT_CAT_CRED) and CredRow(AStore, X, Row, Result) then Continue
+    { 2.0 LINTSPEED: by reference. A row holds about ten strings, and for Row in ARows copied every one of
+      them for each row of each step of every walk }
+    for var RowNo: Integer:= 0 to High(ARows) do
+    begin
+      var Row: PDataFlowRow:= @ARows[RowNo];
+      if (FCat = TAINT_CAT_CRED) and CredRow(AStore, X, Row^, Result) then Continue
       else if Row.SrcKind = DF_SRC_PARAM then AddParam(Result, Row.SrcIndex)
       else if (Row.SrcKind = DF_SRC_REF) or (Row.SrcKind = DF_SRC_ARGOUT) then
       begin
@@ -2852,7 +2859,7 @@ begin
         var Caps0  : Integer:= FStats.DepthCaps;
         FSites.Add(SiteKey, True);
         try
-          Sub:= if Row.SrcKind = DF_SRC_REF then EvalRef(AStore, X, Row) else EvalArgOut(AStore, X, Row);
+          Sub:= if Row.SrcKind = DF_SRC_REF then EvalRef(AStore, X, Row^) else EvalArgOut(AStore, X, Row^);
         finally
           FSites.Remove(SiteKey);
         end;
@@ -2860,8 +2867,9 @@ begin
         if (FCycleReads = Cycles0) and (FStats.DepthCaps = Caps0) then FSiteMemo.AddOrSetValue(MemoKey, Sub);
       end
       { TAINT-CS 1.69: with params -- X's own earlier write hands X's parameters back (WriterSummary) }
-      else if Row.SrcKind = DF_SRC_FIELD then Merge(Result, FieldSummary(AStore, X, Row), True)
-      else if Row.SrcKind = DF_SRC_GLOBAL then Merge(Result, GlobalSummary(AStore, X, Row), True);
+      else if Row.SrcKind = DF_SRC_FIELD then Merge(Result, FieldSummary(AStore, X, Row^), True)
+      else if Row.SrcKind = DF_SRC_GLOBAL then Merge(Result, GlobalSummary(AStore, X, Row^), True);
+    end;
   finally
     Dec(FEvalDepth);
   end;
@@ -3825,12 +3833,13 @@ var
   Path    : string;
   S       : TSymbol;
   Rows    : TArray<TDataFlowRow>;
-  Row     : TDataFlowRow;
   R2      : TDataFlowRow;
   Group   : TArray<TDataFlowRow>;
   Done    : TDictionary<string, Boolean>;
   SiteKey : string;
-  Entry   : TTaintSinkEntry;
+  SinksOf : TDictionary<string, TArray<Integer>>; { lowercased entry name -> numbers in FCfg.Sinks }
+  Entries : TArray<Integer>;
+  EntryNo : Integer;
   Rules   : TArray<string>;
   WeakSink: TArray<Boolean>;
   Cwes    : TArray<string>;
@@ -3847,7 +3856,17 @@ begin
   Sites  := TList<TSinkSite>.Create;
   SiteIdx:= TDictionary<string, Integer>.Create;
   Done:= TDictionary<string, Boolean>.Create;
+  SinksOf:= TDictionary<string, TArray<Integer>>.Create;
   try
+    { 2.0 LINTSPEED: the catalogue by entry name. SinkShapeMatches asks for the name first, so an entry of
+      another name can never match: the whole catalogue was compared with (and copied for) every row. The
+      numbers keep catalogue order. }
+    for EntryNo:= 0 to High(FCfg.Sinks) do
+    begin
+      var EntryName: string:= LowerCase(FCfg.Sinks[EntryNo].Name);
+      if not SinksOf.TryGetValue(EntryName, Entries) then Entries:= nil;
+      SinksOf.AddOrSetValue(EntryName, Entries + [EntryNo]);
+    end;
     for Fid in AScopeFileIds do
     begin
       Path:= PathOf(STORE_PROJECT, Fid);
@@ -3858,9 +3877,12 @@ begin
         FSyms.AddOrSetValue(Format('%d|%d', [STORE_PROJECT, S.Id]), S);
         Inc(Routines);
         Rows:= RowsOf(STORE_PROJECT, S.Id, '');
-        for Row in Rows do
+        for var RowNo: Integer:= 0 to High(Rows) do
         begin
-          var Dst: TDataFlowRow:= SinkRow(Row);
+          var Row: PDataFlowRow:= @Rows[RowNo]; { 2.0 LINTSPEED: no copy of the row per step }
+          { every other kind can never become a sink row (SinkRow only turns a 'dsfield' into a 'write') }
+          if (Row.DstKind <> DF_DST_ARG) and (Row.DstKind <> DF_DST_WRITE) and (Row.DstKind <> DF_DST_DSFIELD) then Continue;
+          var Dst: TDataFlowRow:= SinkRow(Row^);
           if (Dst.DstKind <> DF_DST_ARG) and (Dst.DstKind <> DF_DST_WRITE) then Continue;
           SiteKey:= Format('%d|%d|%d|%s|%d', [Row.FileId, Row.DstLine, Row.DstCol, Row.DstKind, Row.DstIndex]);
           if Done.ContainsKey(SiteKey) then Continue;
@@ -3869,8 +3891,11 @@ begin
           Rules:= nil;
           WeakSink:= nil;
           Cwes:= nil;
-          for Entry in FCfg.Sinks do
-            if SinkMatches(Entry, S, Dst, Weak) and not (Weak and SameText(Entry.Rule, TAINT_RULE_CRED)) then
+          if not SinksOf.TryGetValue(LowerCase(Dst.DstName), Entries) then Continue;
+          for EntryNo in Entries do
+          begin
+            var Entry: PTaintSinkEntry:= @FCfg.Sinks[EntryNo];
+            if SinkMatches(Entry^, S, Dst, Weak) and not (Weak and SameText(Entry.Rule, TAINT_RULE_CRED)) then
             begin
               K:= -1;
               for I:= 0 to High(Rules) do
@@ -3883,6 +3908,7 @@ begin
               end
               else if not Weak then WeakSink[K]:= False;
             end;
+          end;
           if Rules = nil then Continue;
           Group:= nil;
           for R2 in Rows do
@@ -3927,6 +3953,7 @@ begin
     Sites.Free;
     SiteIdx.Free;
     Done.Free;
+    SinksOf.Free;
   end;
   if FCapHit then Inc(FStats.PartialKeys);
   { an existing but EMPTY data_flows over a real scope: indexed before 1.26.0 }
