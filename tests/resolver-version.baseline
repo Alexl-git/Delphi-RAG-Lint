@@ -854,7 +854,9 @@
 # superseded (same version, re-pinned without a bump): 2.0.0|c585c646c7d7517c24ceff53536b02ab5a3acaa0eed533ffb2d309b8fdbd8633
 #   2026-12-21 2.0.0 -> 2.1.0 (INT21h, ONE bump for the 2.1 resolver group): X8 binds generic-method chains (RegisterType<T>.Implements<I>, M.MakeList<T>.First) and casts to generic instances; X7 resolves with-scope over LIBRARY-typed targets; EXPRTYPE types argument expressions and ranks ordinal/float overloads (ovlshape DriveInt/DriveHex now certain Put(Integer)). New call edges and receivers: remedy index --all --resolve-only.
 # superseded: 2.0.0|70b4b8ff1bb31afa923be7154a40b4577d7da8341b741e519f74f9fb4090295e
-2.1.0|26d0ecdff1e6c8ffe6d9a7e71133fd04ce75130f95763b2e49b2b0b38563235a
+# superseded: 2.1.0|26d0ecdff1e6c8ffe6d9a7e71133fd04ce75130f95763b2e49b2b0b38563235a
+#   2026-12-21 2.1.0 -> 2.2.0 (INT22, ONE bump for the 2.2 resolver group): R22B X9 pointer deref, R22C overload chain steps / helper tails / Low-High-Copy results / N44 inline var typing, R22D inherited First/Last of a library generic list, R22E X11 simple-type helpers, LSPS7P resolved_by + lsp-edges, PERF22B fast-row loads (rows identical).
+2.2.0|59d1729aaed2f6b5837d2e558964b222fd6587cfccfedc7c8a2c18e61076bd53
 #   2026-11-06 int2: hash moved WITHOUT a bump from 631322c4: the dl:ok comment on ResolveCallTargets re-stamped by the lint sweep, no code change.
 # superseded: 1.19.0-alpha|e4c14c16d87b21940e6ce6017456b8446a5cc516e342b72b816e3e161612ecba
 #   2026-11-06 1.19.0 -> 1.20.0-alpha (lanes facts + rename): ref_types (static type of a reference), ref_receivers (receiver link of a ref), references in initialization / finalization attributed to the section symbol. Additive, no SCHEMA_VERSION move. Remedy: index --all --resolve-only.

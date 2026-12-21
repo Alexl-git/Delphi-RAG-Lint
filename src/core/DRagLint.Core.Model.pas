@@ -675,7 +675,12 @@ const
     EXT170-B chain-typed inline / for-in variables, LIBSPEED AdoptResolvedRows (scopes the calls pass of a seeded run). }
   { 1.70.0 -> 1.70.1 (2026-12-18, FIXR1, riding the 1.70.1 extractor bump): R1 forward + full System declaration is one
     type (SystemDeclOf); VisibleCastType accepts a unit an unresolved uses entry names (UsesNamesUnit). }
-  DRAGLINT_RESOLVER_VERSION = '2.1.0';
+  { 2.1.0 -> 2.2.0 (2026-12-21, INT22, ONE bump for the 2.2 resolver group, riding the COPYSEL22 extractor bump):
+    R22B X9 pointer deref (inline record after ^, library pointer pointee, second ^ in a library chain); R22C same-result
+    overload chain steps, project-helper tails, Low/High/Copy intrinsic results, N44 inline var typing; R22D bare
+    inherited First/Last of a library generic list ancestor; R22E X11 simple-type helpers (LibraryOracle.SimpleTypeHelper);
+    LSPS7P call_edges.resolved_by + lsp-edges stage; PERF22B fast-row loads (rows identical). }
+  DRAGLINT_RESOLVER_VERSION = '2.2.0';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>
