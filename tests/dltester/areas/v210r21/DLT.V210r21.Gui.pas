@@ -42,6 +42,8 @@ implementation
 
 uses
   System.SysUtils,
+  System.Classes,
+  System.SyncObjs,
   System.IOUtils,
   System.JSON,
   Winapi.Windows,
@@ -52,6 +54,7 @@ uses
 
 const
   BUILD_MS = 300000;
+  TEST_MS = 120000;  // hard timeout of the double-click test: the console is killed after it
   DB_FILE = 'Small.sqlite';
 
 function WaitFileText(const pFile, pPart: string): Boolean;
@@ -186,9 +189,27 @@ procedure TDLTV210R21GuiTest.Gui_DoubleClickOpensFileAndLine;
 var
   App: TDLGuiApp;
   Log: string;
+  Done: TEvent;
+  Dog: TThread;
+  Killed: Boolean;
 begin
   Log := Scratch('open.txt');
   App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', Scratch('s5.json'), '--open-log', Log]);
+  Done := TEvent.Create;
+  Killed := False;
+  { Hard timeout: a hung console (it hung 26 min once) is killed with its process tree, which also releases a
+    SendMessage blocked on it; the test then fails instead of holding the shard. }
+  Dog := TThread.CreateAnonymousThread(
+    procedure
+    begin
+      if Done.WaitFor(TEST_MS) = wrTimeout then
+      begin
+        Killed := True;
+        App.KillTree;
+      end;
+    end);
+  Dog.FreeOnTerminate := False;
+  Dog.Start;
   try
     Assert.IsTrue(App.WaitTreeCount('trvCommands', 1), 'list');
     Assert.IsTrue(RunLine(App, 'query find-callers --name SmallHello ' + DbArg), App.Text('lblStatus'));
@@ -196,7 +217,12 @@ begin
     Assert.IsFalse(TFile.Exists(Log), 'positive control: nothing opened before the double click');
     App.DoubleClickRow('lvResults', 0);
     Assert.IsTrue(WaitFileText(Log, 'Small.dpr:4'), 'file:line opened');
+    Assert.IsFalse(Killed, 'the console hung and was killed after the hard timeout');
   finally
+    Done.SetEvent;
+    Dog.WaitFor;
+    Dog.Free;
+    Done.Free;
     App.Free;
   end;
 end;

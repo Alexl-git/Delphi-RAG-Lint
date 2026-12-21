@@ -77,8 +77,14 @@ type
     /// <summary>Double-clicks a row of a list view (mouse messages at the row's position).</summary>
     /// <param name="pName">The list view.</param>
     /// <param name="pIndex">Zero-based row.</param>
-    /// <remarks>Row positions come from the header height and LVM_GETITEMSPACING, so it works for rows in view only.</remarks>
+    /// <remarks>Row positions come from the header height and LVM_GETITEMSPACING, so it works for rows in view only.
+    /// The mouse messages are POSTED, not sent: a list view answers WM_LBUTTONDOWN with a DragDetect loop that waits
+    /// for the button-up in its queue, so a sent button-down never returns while the real mouse stays still (the
+    /// v210r21 hang, 26 min). The double-click handler therefore runs after this returns: poll for its effect.</remarks>
     procedure DoubleClickRow(const pName: string; pIndex: Integer);
+    /// <summary>Kills the program and everything it started now, from any thread (a test's watchdog).</summary>
+    /// <remarks>A call that is blocked in SendMessage to the program returns once it is gone. Destroy still cleans up.</remarks>
+    procedure KillTree;
     /// <summary>Picks the line of a combo box that starts with pPrefix, as a click would.</summary>
     /// <param name="pName">The combo box.</param>
     /// <param name="pPrefix">Start of the line.</param>
@@ -426,10 +432,16 @@ begin
   { LVM_GETITEMSPACING (no pointer, so it works across processes): the row height is its high word }
   Spacing := HiWord(SendMessage(H, LVM_GETITEMSPACING, 1, 0));
   Y := (R.Bottom - R.Top) + pIndex * Spacing + Spacing div 2;
-  SendMessage(H, WM_LBUTTONDOWN, MK_LBUTTON, MakeLong(CLICK_X, Y));
-  SendMessage(H, WM_LBUTTONUP, 0, MakeLong(CLICK_X, Y));
-  SendMessage(H, WM_LBUTTONDBLCLK, MK_LBUTTON, MakeLong(CLICK_X, Y));
-  SendMessage(H, WM_LBUTTONUP, 0, MakeLong(CLICK_X, Y));
+  PostMessage(H, WM_LBUTTONDOWN, MK_LBUTTON, MakeLong(CLICK_X, Y));
+  PostMessage(H, WM_LBUTTONUP, 0, MakeLong(CLICK_X, Y));
+  PostMessage(H, WM_LBUTTONDBLCLK, MK_LBUTTON, MakeLong(CLICK_X, Y));
+  PostMessage(H, WM_LBUTTONUP, 0, MakeLong(CLICK_X, Y));
+end;
+
+procedure TDLGuiApp.KillTree;
+begin
+  if FJob <> 0 then
+    TerminateJobObject(FJob, 1);
 end;
 
 function TDLGuiApp.Enabled(const pName: string): Boolean;

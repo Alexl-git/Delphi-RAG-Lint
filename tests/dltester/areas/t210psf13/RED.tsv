@@ -1,21 +1,37 @@
-TDLFixAncestryTest	CLI.pas: query ancestors subcommand name changed (AArgs.SubCommand = 'ancestors')	red: runner failed 7 of 9, twin 9 of 9 (twin also fails its 2 positive-control checks that the runner passes vacuously)
-TDLFixHeritageTest	CLI.pas: JSON key heritage renamed (Result.AddPair('heritage'))	red: runner failed 4 of 5, twin the same 4
-TDLFixTypeAwareTest	AstChecks.pas: float-equality-comparison finding id renamed	red: runner failed 1 of 5, twin the same 1 plus 1 positive-control check
-TDLFixTypeCatTest	CLI.pas: query typecat subcommand name changed	red: runner failed 14 of 14, twin the same 14
-TDLFixVirtCtorTest	AstChecks.pas: virtual-method-in-constructor finding id renamed (both emit sites)	red: runner failed 1 of 2, twin the same 1 plus 1 positive-control check
-wrapper: its five heritage runners are twinned above	the five mutations above	red: the wrapper only aggregates its five scripts; each is RED above
+TDLFixAncestryTest.IChildHasIBase	CLI.pas: query ancestors subcommand name changed (AArgs.SubCommand = 'ancestors')	red: runner failed 7 of 9, twin 9 of 9 (twin also fails its 2 positive-control checks that the runner passes vacuously)
+TDLFixAncestryTest.BaseEdgeResolvedClass	CLI.pas: query ancestors subcommand name changed (AArgs.SubCommand = 'ancestors')	red: runner failed 7 of 9, twin 9 of 9 (twin also fails its 2 positive-control checks that the runner passes vacuously)
+TDLFixAncestryTest.ChildHasIBase	CLI.pas: query ancestors subcommand name changed (AArgs.SubCommand = 'ancestors')	red: runner failed 7 of 9, twin 9 of 9 (twin also fails its 2 positive-control checks that the runner passes vacuously)
+TDLFixAncestryTest.ChildHasBase	CLI.pas: query ancestors subcommand name changed (AArgs.SubCommand = 'ancestors')	red: runner failed 7 of 9, twin 9 of 9 (twin also fails its 2 positive-control checks that the runner passes vacuously)
+TDLFixAncestryTest.ChildHasGrand	CLI.pas: query ancestors subcommand name changed (AArgs.SubCommand = 'ancestors')	red: runner failed 7 of 9, twin 9 of 9 (twin also fails its 2 positive-control checks that the runner passes vacuously)
+TDLFixAncestryTest.ChildDescendsGrand	CLI.pas: query ancestors subcommand name changed (AArgs.SubCommand = 'ancestors')	red: runner failed 7 of 9, twin 9 of 9 (twin also fails its 2 positive-control checks that the runner passes vacuously)
+TDLFixAncestryTest.ChildImplementsIBase	CLI.pas: query ancestors subcommand name changed (AArgs.SubCommand = 'ancestors')	red: runner failed 7 of 9, twin 9 of 9 (twin also fails its 2 positive-control checks that the runner passes vacuously)
+TDLFixAncestryTest.ChildNotUnrelated	CLI.pas: query ancestors subcommand name changed (AArgs.SubCommand = 'ancestors')	red: runner failed 7 of 9, twin 9 of 9 (twin also fails its 2 positive-control checks that the runner passes vacuously)
+TDLFixAncestryTest.GrandHasNone	CLI.pas: query ancestors subcommand name changed (AArgs.SubCommand = 'ancestors')	red: runner failed 7 of 9, twin 9 of 9 (twin also fails its 2 positive-control checks that the runner passes vacuously)
+TDLFixHeritageTest.IFooHeritage	CLI.pas: JSON key heritage renamed (Result.AddPair('heritage'))	red: runner failed 4 of 5, twin the same 4
+TDLFixHeritageTest.FooHeritage	CLI.pas: JSON key heritage renamed (Result.AddPair('heritage'))	red: runner failed 4 of 5, twin the same 4
+TDLFixHeritageTest.GenHeritageVerbatim	CLI.pas: JSON key heritage renamed (Result.AddPair('heritage'))	red: runner failed 4 of 5, twin the same 4
+TDLFixHeritageTest.LoneHeritageEmpty	CLI.pas: JSON key heritage renamed (Result.AddPair('heritage'))	red: runner failed 4 of 5, twin the same 4
+TDLFixHeritageTest.QualHeritageVerbatim	CLI.pas: JSON key heritage renamed (Result.AddPair('heritage'))	red: runner failed 4 of 5, twin the same 4
+TDLFixTypeAwareTest.FloatEqualityViaAlias	AstChecks.pas: float-equality-comparison finding id renamed	red: runner failed 1 of 5, twin the same 1 plus 1 positive-control check
+TDLFixTypeAwareTest.FreeAndNilOnInterface	AstChecks.pas: float-equality-comparison finding id renamed	red: runner failed 1 of 5, twin the same 1 plus 1 positive-control check
+TDLFixTypeAwareTest.FreeAndNilSuppressedOnIClass	AstChecks.pas: float-equality-comparison finding id renamed	red: runner failed 1 of 5, twin the same 1 plus 1 positive-control check
+TDLFixTypeAwareTest.StringEqualityOnString	AstChecks.pas: float-equality-comparison finding id renamed	red: runner failed 1 of 5, twin the same 1 plus 1 positive-control check
+TDLFixTypeAwareTest.StringEqualityNotOnInteger	AstChecks.pas: float-equality-comparison finding id renamed	red: runner failed 1 of 5, twin the same 1 plus 1 positive-control check
+TDLFixTypeCatTest.Category	CLI.pas: query typecat subcommand name changed	red: runner failed 14 of 14, twin the same 14
+TDLFixVirtCtorTest.SilentOnNonVirtual	AstChecks.pas: virtual-method-in-constructor finding id renamed (both emit sites)	red: runner failed 1 of 2, twin the same 1 plus 1 positive-control check
+TDLFixVirtCtorTest.FiresOnVirtual	AstChecks.pas: virtual-method-in-constructor finding id renamed (both emit sites)	red: runner failed 1 of 2, twin the same 1 plus 1 positive-control check
 TDLT5bs1AssertSideEffectTest.T1AssertSideEffectCheck	ProjectRules.pas: assert-with-side-effect finding id renamed	red: runner verdict FAIL (7 conditions false), twin failed 7 of 10
-TDLT5bs1AstF1OperandsTest.T1AstF1OperandsCheck	AstChecks.pas: float-equality-comparison, win64-pointer-cast, mutable-global-variable finding ids renamed	red: runner failed 7 of 49, twin the same 7
-TDLT5bs1CycleEdgeInIncludeTest	IncludeCycleRules.pas: CYCLE_EDGE_IN_INCLUDE_RULE renamed	red: runner failed 9, twin failed 14 (twin also fails the conditional U/D checks the runner skips when a finding is absent)
-TDLT5bs1DatamoduleFormGlobalTest	DataModuleFormGlobal.pas: DATAMODULE_FORM_GLOBAL_RULE renamed	red: runner failed 3 of 7, twin the same 3
-TDLT5bs1DeadCodeTypesTest	DeadCodeChecks.pas: exception-constructed-but-not-raised and default-encoding-io finding ids renamed	red: runner failed 8 of 17, twin the same 8
-TDLT5bs1DisallowedF1Test	DisallowedChecks.pas: disallowed-method finding id renamed	red: runner failed 4 of 6, twin the same 4
-TDLT5bs1EnumHelperSeparateUnitsTest	ProjectRules.pas: enum-helper-separate-units finding id renamed	red: runner failed 7 of 17 (its message checks are skipped when no finding exists), twin failed 11 (the same 7 plus the 4 message checks)
-TDLT5bs1EnumOrdinalPersistedTest	EnumOrdinalPersisted.pas: ENUM_ORDINAL_PERSISTED_RULE renamed	red: runner failed 6 of 16, twin the same 6
-TDLT5bs1EnumTypeMarkerTest	EnumOrdinalCast.pas: ENUM_ORDINAL_CAST_RULE renamed	red: runner failed 5 of 11, twin the same 5
-TDLT5bs1FinalizationAfterDependencyTest	InitSections.pas: FINALIZATION_AFTER_DEPENDENCY_RULE renamed	red: runner failed 4 of 5, twin the same 4
-TDLT5bs1GlobalSetInInitializationNeverFreedTest	InitSections.pas: GLOBAL_NEVER_FREED_RULE renamed	red: runner failed 4 of 5, twin the same 4
-TDLT5bs1HeavyInitializationPropertyTest	InitSections.pas: HEAVY_INITIALIZATION_RULE renamed	red: runner failed 3 of 8, twin the same 3
-TDLT5bs2IdentifierCaseMismatchTest	LifetimeShapeChecks.pas: IDENTIFIER_CASE_MISMATCH_RULE renamed	red: runner failed 1 of 2, twin the same 1
-TDLT5bs2InitOrderHazardTest	InitSections.pas: INIT_ORDER_HAZARD_RULE renamed	red: runner failed 4 of 7, twin the same 4
-TDLT5bs2ManagedClassTest	FlowChecks.pas: used-before-assignment finding id renamed (all Emit sites)	red: runner verdict FAIL, twin failed its 1 test
+TDLT5bs1AstF1OperandsTest.T1AstF1Check	AstChecks.pas: float-equality-comparison, win64-pointer-cast, mutable-global-variable finding ids renamed	red: runner failed 7 of 49, twin the same 7
+TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	IncludeCycleRules.pas: CYCLE_EDGE_IN_INCLUDE_RULE renamed	red: runner failed 9, twin failed 14 (twin also fails the conditional U/D checks the runner skips when a finding is absent)
+TDLT5bs1DatamoduleFormGlobalTest.T1DatamoduleFormGlobalCheck	DataModuleFormGlobal.pas: DATAMODULE_FORM_GLOBAL_RULE renamed	red: runner failed 3 of 7, twin the same 3
+TDLT5bs1DeadCodeTypesTest.T1DeadCodeTypesCheck	DeadCodeChecks.pas: exception-constructed-but-not-raised and default-encoding-io finding ids renamed	red: runner failed 8 of 17, twin the same 8
+TDLT5bs1DisallowedF1Test.T1DisallowedF1Check	DisallowedChecks.pas: disallowed-method finding id renamed	red: runner failed 4 of 6, twin the same 4
+TDLT5bs1EnumHelperSeparateUnitsTest.T1EnumHelperSeparateUnitsCheck	ProjectRules.pas: enum-helper-separate-units finding id renamed	red: runner failed 7 of 17 (its message checks are skipped when no finding exists), twin failed 11 (the same 7 plus the 4 message checks)
+TDLT5bs1EnumOrdinalPersistedTest.T1EnumOrdinalPersistedCheck	EnumOrdinalPersisted.pas: ENUM_ORDINAL_PERSISTED_RULE renamed	red: runner failed 6 of 16, twin the same 6
+TDLT5bs1EnumTypeMarkerTest.T1EnumTypeMarkerCheck	EnumOrdinalCast.pas: ENUM_ORDINAL_CAST_RULE renamed	red: runner failed 5 of 11, twin the same 5
+TDLT5bs1FinalizationAfterDependencyTest.T1FinalizationAfterDependencyCheck	InitSections.pas: FINALIZATION_AFTER_DEPENDENCY_RULE renamed	red: runner failed 4 of 5, twin the same 4
+TDLT5bs1GlobalSetInInitializationNeverFreedTest.T1GlobalSetInInitializationNeverFreedCheck	InitSections.pas: GLOBAL_NEVER_FREED_RULE renamed	red: runner failed 4 of 5, twin the same 4
+TDLT5bs1HeavyInitializationPropertyTest.T1HeavyInitializationPropertyCheck	InitSections.pas: HEAVY_INITIALIZATION_RULE renamed	red: runner failed 3 of 8, twin the same 3
+TDLT5bs2IdentifierCaseMismatchTest.T1IdentifierCaseMismatchCheck	LifetimeShapeChecks.pas: IDENTIFIER_CASE_MISMATCH_RULE renamed	red: runner failed 1 of 2, twin the same 1
+TDLT5bs2InitOrderHazardTest.T1InitOrderHazardCheck	InitSections.pas: INIT_ORDER_HAZARD_RULE renamed	red: runner failed 4 of 7, twin the same 4
+TDLT5bs2ManagedClassTest.T1ManagedClassCheck	FlowChecks.pas: used-before-assignment finding id renamed (all Emit sites)	red: runner verdict FAIL, twin failed its 1 test

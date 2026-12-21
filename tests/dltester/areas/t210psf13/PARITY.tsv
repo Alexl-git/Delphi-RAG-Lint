@@ -1,21 +1,158 @@
-heritage__run_ancestry_test	run_ancestry_test	TDLFixAncestryTest	exe	check-for-check
-heritage__run_heritage_test	run_heritage_test	TDLFixHeritageTest	exe	check-for-check
-heritage__run_typeaware_test	run_typeaware_test	TDLFixTypeAwareTest	exe	check-for-check
-heritage__run_typecat_test	run_typecat_test	TDLFixTypeCatTest	exe	check-for-check
-heritage__run_virtctor_test	run_virtctor_test	TDLFixVirtCtorTest	exe	check-for-check
-heritage__run_all_m1_tests	run_all_m1_tests	wrapper: its five heritage runners are twinned above	exe	check-for-check
-lint-project__assert-side-effect__run_assert_side_effect	run_assert_side_effect	TDLT5bs1AssertSideEffectTest.T1AssertSideEffectCheck	exe	check-for-check
-lint-project__ast-f1-operands__run_ast_f1_operands	run_ast_f1_operands	TDLT5bs1AstF1OperandsTest.T1AstF1OperandsCheck	exe	check-for-check
-lint-project__cycle-edge-in-include__run_cycle_edge_in_include	run_cycle_edge_in_include	TDLT5bs1CycleEdgeInIncludeTest	exe	check-for-check
-lint-project__datamodule-form-global__run_datamodule_form_global	run_datamodule_form_global	TDLT5bs1DatamoduleFormGlobalTest	exe	check-for-check
-lint-project__dead-code-types__run_dead_code_types	run_dead_code_types	TDLT5bs1DeadCodeTypesTest	exe	check-for-check
-lint-project__disallowed-f1__run_disallowed_f1	run_disallowed_f1	TDLT5bs1DisallowedF1Test	exe	check-for-check
-lint-project__enum-helper-separate-units__run_enum_helper_separate_units	run_enum_helper_separate_units	TDLT5bs1EnumHelperSeparateUnitsTest	exe	check-for-check
-lint-project__enum-ordinal-persisted__run_enum_ordinal_persisted	run_enum_ordinal_persisted	TDLT5bs1EnumOrdinalPersistedTest	exe	check-for-check
-lint-project__enum-type-marker__run_enum_type_marker	run_enum_type_marker	TDLT5bs1EnumTypeMarkerTest	exe	check-for-check
-lint-project__finalization-after-dependency__run_finalization_after_dependency	run_finalization_after_dependency	TDLT5bs1FinalizationAfterDependencyTest	exe	check-for-check
-lint-project__global-set-in-initialization-never-freed__run_global_set_in_initialization_never_freed	run_global_set_in_initialization_never_freed	TDLT5bs1GlobalSetInInitializationNeverFreedTest	exe	check-for-check
-lint-project__heavy-initialization-property__run_heavy_initialization_property	run_heavy_initialization_property	TDLT5bs1HeavyInitializationPropertyTest	exe	check-for-check
-lint-project__identifier-case-mismatch__run_identifier_case_mismatch_refs	run_identifier_case_mismatch_refs	TDLT5bs2IdentifierCaseMismatchTest	exe	check-for-check
-lint-project__init-order-hazard__run_init_order_hazard	run_init_order_hazard	TDLT5bs2InitOrderHazardTest	exe	check-for-check
-lint-project__managed-class__run_managed_class	run_managed_class	TDLT5bs2ManagedClassTest	exe	check-for-check
+heritage__run_ancestry_test	IChild ancestors include IBase (cross-unit iface parent)	TDLFixAncestryTest.IChildHasIBase	exe	check-for-check
+heritage__run_ancestry_test	TBase edge resolved to a class symbol	TDLFixAncestryTest.BaseEdgeResolvedClass	exe	check-for-check
+heritage__run_ancestry_test	TChild ancestors include IBase (implemented iface)	TDLFixAncestryTest.ChildHasIBase	exe	check-for-check
+heritage__run_ancestry_test	TChild ancestors include TBase	TDLFixAncestryTest.ChildHasBase	exe	check-for-check
+heritage__run_ancestry_test	TChild ancestors include TGrand (transitive, cross-unit)	TDLFixAncestryTest.ChildHasGrand	exe	check-for-check
+heritage__run_ancestry_test	TChild descends TGrand (class chain)	TDLFixAncestryTest.ChildDescendsGrand	exe	check-for-check
+heritage__run_ancestry_test	TChild implements IBase (interface)	TDLFixAncestryTest.ChildImplementsIBase	exe	check-for-check
+heritage__run_ancestry_test	TChild not descended from TUnrelated	TDLFixAncestryTest.ChildNotUnrelated	exe	check-for-check
+heritage__run_ancestry_test	TGrand has no ancestors	TDLFixAncestryTest.GrandHasNone	exe	check-for-check
+heritage__run_heritage_test	IFoo heritage = "IBar"	TDLFixHeritageTest.IFooHeritage	exe	check-for-check
+heritage__run_heritage_test	TFoo heritage = "TBar, IBaz"	TDLFixHeritageTest.FooHeritage	exe	check-for-check
+heritage__run_heritage_test	TGen heritage verbatim	TDLFixHeritageTest.GenHeritageVerbatim	exe	check-for-check
+heritage__run_heritage_test	TLone heritage empty	TDLFixHeritageTest.LoneHeritageEmpty	exe	check-for-check
+heritage__run_heritage_test	TQual heritage verbatim	TDLFixHeritageTest.QualHeritageVerbatim	exe	check-for-check
+heritage__run_typeaware_test	float-equality fires on alias-to-Double (line 30)	TDLFixTypeAwareTest.FloatEqualityViaAlias	exe	check-for-check
+heritage__run_typeaware_test	freeandnil fires on non-I-prefix interface (line 31)	TDLFixTypeAwareTest.FreeAndNilOnInterface	exe	check-for-check
+heritage__run_typeaware_test	freeandnil SUPPRESSED on I-prefix class (line 32)	TDLFixTypeAwareTest.FreeAndNilSuppressedOnIClass	exe	check-for-check
+heritage__run_typeaware_test	string-equality fires on string = (line 19)	TDLFixTypeAwareTest.StringEqualityOnString	exe	check-for-check
+heritage__run_typeaware_test	string-equality NOT on integer = (line 18)	TDLFixTypeAwareTest.StringEqualityNotOnInteger	exe	check-for-check
+heritage__run_typecat_test	Boolean -> boolean	TDLFixTypeCatTest.Category	exe	check-for-check
+heritage__run_typecat_test	Char -> char	TDLFixTypeCatTest.Category	exe	check-for-check
+heritage__run_typecat_test	Double -> float	TDLFixTypeCatTest.Category	exe	check-for-check
+heritage__run_typecat_test	IFoo -> interface	TDLFixTypeCatTest.Category	exe	check-for-check
+heritage__run_typecat_test	Integer -> ordinal	TDLFixTypeCatTest.Category	exe	check-for-check
+heritage__run_typecat_test	PChar -> pointer	TDLFixTypeCatTest.Category	exe	check-for-check
+heritage__run_typecat_test	Pointer -> pointer	TDLFixTypeCatTest.Category	exe	check-for-check
+heritage__run_typecat_test	Single -> float	TDLFixTypeCatTest.Category	exe	check-for-check
+heritage__run_typecat_test	string -> string	TDLFixTypeCatTest.Category	exe	check-for-check
+heritage__run_typecat_test	TColor -> enum	TDLFixTypeCatTest.Category	exe	check-for-check
+heritage__run_typecat_test	TFoo -> class	TDLFixTypeCatTest.Category	exe	check-for-check
+heritage__run_typecat_test	TMyAlias -> float (alias->alias->float)	TDLFixTypeCatTest.Category	exe	check-for-check
+heritage__run_typecat_test	TMyFloat -> float (alias->intrinsic)	TDLFixTypeCatTest.Category	exe	check-for-check
+heritage__run_typecat_test	TNoSuchType -> unknown	TDLFixTypeCatTest.Category	exe	check-for-check
+heritage__run_virtctor_test	does NOT fire on non-virtual VPlain (line 24)	TDLFixVirtCtorTest.SilentOnNonVirtual	exe	check-for-check
+heritage__run_virtctor_test	fires on inherited virtual VVirt (line 23)	TDLFixVirtCtorTest.FiresOnVirtual	exe	check-for-check
+heritage__run_all_m1_tests	M1 tests: ALL PASS	TDLFixHeritageTest.FooHeritage	exe	check-for-check
+lint-project__assert-side-effect__run_assert_side_effect	c0 OFF by default	TDLT5bs1AssertSideEffectTest.T1AssertSideEffectCheck	exe	check-for-check
+lint-project__assert-side-effect__run_assert_side_effect	c0b run 1 is real (findings overall)	TDLT5bs1AssertSideEffectTest.T1AssertSideEffectCheck	exe	check-for-check
+lint-project__assert-side-effect__run_assert_side_effect	c1 exactly five findings	TDLT5bs1AssertSideEffectTest.T1AssertSideEffectCheck	exe	check-for-check
+lint-project__assert-side-effect__run_assert_side_effect	c2 Pop with p0	TDLT5bs1AssertSideEffectTest.T1AssertSideEffectCheck	exe	check-for-check
+lint-project__assert-side-effect__run_assert_side_effect	c3 Bump with s	TDLT5bs1AssertSideEffectTest.T1AssertSideEffectCheck	exe	check-for-check
+lint-project__assert-side-effect__run_assert_side_effect	c4 NextId with g	TDLT5bs1AssertSideEffectTest.T1AssertSideEffectCheck	exe	check-for-check
+lint-project__assert-side-effect__run_assert_side_effect	c5 wrapped message argument	TDLT5bs1AssertSideEffectTest.T1AssertSideEffectCheck	exe	check-for-check
+lint-project__assert-side-effect__run_assert_side_effect	c5b parenless call	TDLT5bs1AssertSideEffectTest.T1AssertSideEffectCheck	exe	check-for-check
+lint-project__assert-side-effect__run_assert_side_effect	c6 witness names GNext	TDLT5bs1AssertSideEffectTest.T1AssertSideEffectCheck	exe	check-for-check
+lint-project__assert-side-effect__run_assert_side_effect	c7 controls silent	TDLT5bs1AssertSideEffectTest.T1AssertSideEffectCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	control (inline): 0 findings	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	control (outside): 0 findings	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	control d: --disable = 0	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	control e: the dl:ok on the {$I} line suppresses the finding	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	control e: the marker is neither unused nor stale	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	control e: the same pair WITHOUT the marker fires (the marker is what silenced it)	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	CONTROL fire: circular-uses sees the 3 groups	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	CONTROL inline: a uses cycle exists (circular-uses fires)	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	CONTROL outside: a uses cycle exists (circular-uses fires)	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	D: anchored at the {$I} line of the host	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	D: exactly 1 finding on IncDA.pas	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	D: members and fields are not listed	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	D: names the symbol, its kind, the include line and the user	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	fire: all hints	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	fire: exactly 4 findings (U + D + 2 for the shared include)	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	index fire exits 0	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	index inline exits 0	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	index marked exits 0	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	index outside exits 0	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	lint <file> --rule: the same U finding	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	plain lint-all: the rule ships ON	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	S: shared include = 1 finding per host	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	S: the message adds "also included by" the other host	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	U: anchored at the {$I} line of the host	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	U: exactly 1 finding on IncUA.pas	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	U: names host, target, include and the group	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__cycle-edge-in-include__run_cycle_edge_in_include	U: says drag-lint never edits an include and points at cycles --plan	TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck	exe	check-for-check
+lint-project__datamodule-form-global__run_datamodule_form_global	RUN 1 exactly the TRIGGER lines fire in the data module	TDLT5bs1DatamoduleFormGlobalTest.T1DatamoduleFormGlobalCheck	exe	check-for-check
+lint-project__datamodule-form-global__run_datamodule_form_global	RUN 1 nothing fires outside the data module (CONTROL-NOTMODULE)	TDLT5bs1DatamoduleFormGlobalTest.T1DatamoduleFormGlobalCheck	exe	check-for-check
+lint-project__datamodule-form-global__run_datamodule_form_global	RUN 1 the message counts both references of MainForm	TDLT5bs1DatamoduleFormGlobalTest.T1DatamoduleFormGlobalCheck	exe	check-for-check
+lint-project__datamodule-form-global__run_datamodule_form_global	RUN 1 without the library: that form is unknown and silent	TDLT5bs1DatamoduleFormGlobalTest.T1DatamoduleFormGlobalCheck	exe	check-for-check
+lint-project__datamodule-form-global__run_datamodule_form_global	RUN 2 plain lint-all: the rule ships ON (1.52) and fires the RUN 1 lines	TDLT5bs1DatamoduleFormGlobalTest.T1DatamoduleFormGlobalCheck	exe	check-for-check
+lint-project__datamodule-form-global__run_datamodule_form_global	RUN 3 no TDataModule in the unit: the same reads are silent	TDLT5bs1DatamoduleFormGlobalTest.T1DatamoduleFormGlobalCheck	exe	check-for-check
+lint-project__datamodule-form-global__run_datamodule_form_global	RUN 4 with the library: the form on a library base class fires	TDLT5bs1DatamoduleFormGlobalTest.T1DatamoduleFormGlobalCheck	exe	check-for-check
+lint-project__dead-code-types__run_dead_code_types	default-encoding-io fixture has an ALWAYS line and a CONTROL line	TDLT5bs1DeadCodeTypesTest.T1DeadCodeTypesCheck	exe	check-for-check
+lint-project__dead-code-types__run_dead_code_types	default-encoding-io lint <file> --db with facts: ALWAYS + ORACLE-ONLY	TDLT5bs1DeadCodeTypesTest.T1DeadCodeTypesCheck	exe	check-for-check
+lint-project__dead-code-types__run_dead_code_types	default-encoding-io lint <file>, no index: as before (ALWAYS + SILENCED)	TDLT5bs1DeadCodeTypesTest.T1DeadCodeTypesCheck	exe	check-for-check
+lint-project__dead-code-types__run_dead_code_types	default-encoding-io lint-all with facts: ALWAYS + ORACLE-ONLY	TDLT5bs1DeadCodeTypesTest.T1DeadCodeTypesCheck	exe	check-for-check
+lint-project__dead-code-types__run_dead_code_types	default-encoding-io lint-all, ref_types dropped: as before (ALWAYS + SILENCED)	TDLT5bs1DeadCodeTypesTest.T1DeadCodeTypesCheck	exe	check-for-check
+lint-project__dead-code-types__run_dead_code_types	exception-constructed-but-not-raised fixture has an ALWAYS line and a CONTROL line	TDLT5bs1DeadCodeTypesTest.T1DeadCodeTypesCheck	exe	check-for-check
+lint-project__dead-code-types__run_dead_code_types	exception-constructed-but-not-raised lint <file> --db with facts: ALWAYS + ORACLE-ONLY	TDLT5bs1DeadCodeTypesTest.T1DeadCodeTypesCheck	exe	check-for-check
+lint-project__dead-code-types__run_dead_code_types	exception-constructed-but-not-raised lint <file>, no index: as before (ALWAYS + SILENCED)	TDLT5bs1DeadCodeTypesTest.T1DeadCodeTypesCheck	exe	check-for-check
+lint-project__dead-code-types__run_dead_code_types	exception-constructed-but-not-raised lint-all with facts: ALWAYS + ORACLE-ONLY	TDLT5bs1DeadCodeTypesTest.T1DeadCodeTypesCheck	exe	check-for-check
+lint-project__dead-code-types__run_dead_code_types	exception-constructed-but-not-raised lint-all, ref_types dropped: as before (ALWAYS + SILENCED)	TDLT5bs1DeadCodeTypesTest.T1DeadCodeTypesCheck	exe	check-for-check
+lint-project__dead-code-types__run_dead_code_types	message-chain fixture has an ALWAYS line and a CONTROL line	TDLT5bs1DeadCodeTypesTest.T1DeadCodeTypesCheck	exe	check-for-check
+lint-project__dead-code-types__run_dead_code_types	message-chain lint <file> --db with facts: ALWAYS + ORACLE-ONLY	TDLT5bs1DeadCodeTypesTest.T1DeadCodeTypesCheck	exe	check-for-check
+lint-project__dead-code-types__run_dead_code_types	message-chain lint <file>, no index: as before (ALWAYS + SILENCED)	TDLT5bs1DeadCodeTypesTest.T1DeadCodeTypesCheck	exe	check-for-check
+lint-project__dead-code-types__run_dead_code_types	message-chain lint-all with facts: ALWAYS + ORACLE-ONLY	TDLT5bs1DeadCodeTypesTest.T1DeadCodeTypesCheck	exe	check-for-check
+lint-project__dead-code-types__run_dead_code_types	message-chain lint-all, ref_types dropped: as before (ALWAYS + SILENCED)	TDLT5bs1DeadCodeTypesTest.T1DeadCodeTypesCheck	exe	check-for-check
+lint-project__dead-code-types__run_dead_code_types	the control DB really has no ref_types	TDLT5bs1DeadCodeTypesTest.T1DeadCodeTypesCheck	exe	check-for-check
+lint-project__dead-code-types__run_dead_code_types	the fixture DB has ref_types rows	TDLT5bs1DeadCodeTypesTest.T1DeadCodeTypesCheck	exe	check-for-check
+lint-project__disallowed-f1__run_disallowed_f1	fixture has triggers and controls	TDLT5bs1DisallowedF1Test.T1DisallowedF1Check	exe	check-for-check
+lint-project__disallowed-f1__run_disallowed_f1	no --db: textual answer as today	TDLT5bs1DisallowedF1Test.T1DisallowedF1Check	exe	check-for-check
+lint-project__disallowed-f1__run_disallowed_f1	no ref_types (index older than 1.44): the binding still silences Obj.Sleep, RECV is not added	TDLT5bs1DisallowedF1Test.T1DisallowedF1Check	exe	check-for-check
+lint-project__disallowed-f1__run_disallowed_f1	no ref_types and no bound refs: textual answer as today	TDLT5bs1DisallowedF1Test.T1DisallowedF1Check	exe	check-for-check
+lint-project__disallowed-f1__run_disallowed_f1	the control DB really has no ref_types	TDLT5bs1DisallowedF1Test.T1DisallowedF1Check	exe	check-for-check
+lint-project__disallowed-f1__run_disallowed_f1	with the index: exactly the TRIGGER lines fire (Obj.Sleep and Mine.LoadFromFile silent)	TDLT5bs1DisallowedF1Test.T1DisallowedF1Check	exe	check-for-check
+lint-project__enum-ordinal-persisted__run_enum_ordinal_persisted	CONTROL-NOSINK stays silent	TDLT5bs1EnumOrdinalPersistedTest.T1EnumOrdinalPersistedCheck	exe	check-for-check
+lint-project__enum-ordinal-persisted__run_enum_ordinal_persisted	CONTROL-PINNED stays silent	TDLT5bs1EnumOrdinalPersistedTest.T1EnumOrdinalPersistedCheck	exe	check-for-check
+lint-project__enum-ordinal-persisted__run_enum_ordinal_persisted	CONTROL-SPLIT stays silent	TDLT5bs1EnumOrdinalPersistedTest.T1EnumOrdinalPersistedCheck	exe	check-for-check
+lint-project__enum-ordinal-persisted__run_enum_ordinal_persisted	fixture spells the pinned list	TDLT5bs1EnumOrdinalPersistedTest.T1EnumOrdinalPersistedCheck	exe	check-for-check
+lint-project__enum-ordinal-persisted__run_enum_ordinal_persisted	index exits 0	TDLT5bs1EnumOrdinalPersistedTest.T1EnumOrdinalPersistedCheck	exe	check-for-check
+lint-project__enum-ordinal-persisted__run_enum_ordinal_persisted	run 1 exactly 3 findings	TDLT5bs1EnumOrdinalPersistedTest.T1EnumOrdinalPersistedCheck	exe	check-for-check
+lint-project__enum-ordinal-persisted__run_enum_ordinal_persisted	run 1 is not vacuous (lint-all returned findings)	TDLT5bs1EnumOrdinalPersistedTest.T1EnumOrdinalPersistedCheck	exe	check-for-check
+lint-project__enum-ordinal-persisted__run_enum_ordinal_persisted	run 2 FieldByName still drives TKindIn	TDLT5bs1EnumOrdinalPersistedTest.T1EnumOrdinalPersistedCheck	exe	check-for-check
+lint-project__enum-ordinal-persisted__run_enum_ordinal_persisted	run 2 WriteBuffer removed -> TKindComment silent	TDLT5bs1EnumOrdinalPersistedTest.T1EnumOrdinalPersistedCheck	exe	check-for-check
+lint-project__enum-ordinal-persisted__run_enum_ordinal_persisted	run 2 WriteBuffer removed -> TKindOut silent	TDLT5bs1EnumOrdinalPersistedTest.T1EnumOrdinalPersistedCheck	exe	check-for-check
+lint-project__enum-ordinal-persisted__run_enum_ordinal_persisted	run 3 unpinned TKindPinned now fires (3 of 3)	TDLT5bs1EnumOrdinalPersistedTest.T1EnumOrdinalPersistedCheck	exe	check-for-check
+lint-project__enum-ordinal-persisted__run_enum_ordinal_persisted	sink table is tracked in rules\	TDLT5bs1EnumOrdinalPersistedTest.T1EnumOrdinalPersistedCheck	exe	check-for-check
+lint-project__enum-ordinal-persisted__run_enum_ordinal_persisted	sink table names WriteBuffer (control is meaningful)	TDLT5bs1EnumOrdinalPersistedTest.T1EnumOrdinalPersistedCheck	exe	check-for-check
+lint-project__enum-ordinal-persisted__run_enum_ordinal_persisted	TRIGGER-COMMENT a commented-out "= N" is no pin (2 of 3)	TDLT5bs1EnumOrdinalPersistedTest.T1EnumOrdinalPersistedCheck	exe	check-for-check
+lint-project__enum-ordinal-persisted__run_enum_ordinal_persisted	TRIGGER-IN TKindIn (cast-in, FieldByName sink)	TDLT5bs1EnumOrdinalPersistedTest.T1EnumOrdinalPersistedCheck	exe	check-for-check
+lint-project__enum-ordinal-persisted__run_enum_ordinal_persisted	TRIGGER-OUT TKindOut (Ord -> WriteBuffer, 3 of 3 implicit)	TDLT5bs1EnumOrdinalPersistedTest.T1EnumOrdinalPersistedCheck	exe	check-for-check
+lint-project__enum-type-marker__run_enum_type_marker	fixture spells the marker	TDLT5bs1EnumTypeMarkerTest.T1EnumTypeMarkerCheck	exe	check-for-check
+lint-project__enum-type-marker__run_enum_type_marker	index exits 0	TDLT5bs1EnumTypeMarkerTest.T1EnumTypeMarkerCheck	exe	check-for-check
+lint-project__enum-type-marker__run_enum_type_marker	run 1 Ord(M) = 2 silenced by the type marker in another unit	TDLT5bs1EnumTypeMarkerTest.T1EnumTypeMarkerCheck	exe	check-for-check
+lint-project__enum-type-marker__run_enum_type_marker	run 1 positive control: TFreeCmd(1) fires	TDLT5bs1EnumTypeMarkerTest.T1EnumTypeMarkerCheck	exe	check-for-check
+lint-project__enum-type-marker__run_enum_type_marker	run 1 TMarkedCmd(1) silenced by the type marker in another unit	TDLT5bs1EnumTypeMarkerTest.T1EnumTypeMarkerCheck	exe	check-for-check
+lint-project__enum-type-marker__run_enum_type_marker	run 2 type marker is NOT reported unused by a file-scoped run	TDLT5bs1EnumTypeMarkerTest.T1EnumTypeMarkerCheck	exe	check-for-check
+lint-project__enum-type-marker__run_enum_type_marker	run 3 lint-all: TFreeCmd(1) fires	TDLT5bs1EnumTypeMarkerTest.T1EnumTypeMarkerCheck	exe	check-for-check
+lint-project__enum-type-marker__run_enum_type_marker	run 3 lint-all: TMarkedCmd casts silent	TDLT5bs1EnumTypeMarkerTest.T1EnumTypeMarkerCheck	exe	check-for-check
+lint-project__enum-type-marker__run_enum_type_marker	run 3 lint-all: type marker NOT reported unused	TDLT5bs1EnumTypeMarkerTest.T1EnumTypeMarkerCheck	exe	check-for-check
+lint-project__enum-type-marker__run_enum_type_marker	run 4 marker removed -> Ord(M) = 2 fires	TDLT5bs1EnumTypeMarkerTest.T1EnumTypeMarkerCheck	exe	check-for-check
+lint-project__enum-type-marker__run_enum_type_marker	run 4 marker removed -> TMarkedCmd(1) fires	TDLT5bs1EnumTypeMarkerTest.T1EnumTypeMarkerCheck	exe	check-for-check
+lint-project__finalization-after-dependency__run_finalization_after_dependency	RUN 1 exactly the TRIGGER line fires	TDLT5bs1FinalizationAfterDependencyTest.T1FinalizationAfterDependencyCheck	exe	check-for-check
+lint-project__finalization-after-dependency__run_finalization_after_dependency	RUN 1 it fires in uFadSecond, on GFirst	TDLT5bs1FinalizationAfterDependencyTest.T1FinalizationAfterDependencyCheck	exe	check-for-check
+lint-project__finalization-after-dependency__run_finalization_after_dependency	RUN 2 plain lint-all: the rule ships ON	TDLT5bs1FinalizationAfterDependencyTest.T1FinalizationAfterDependencyCheck	exe	check-for-check
+lint-project__finalization-after-dependency__run_finalization_after_dependency	RUN 3 the other .dpr order: uFadFirst now fires on GSecond	TDLT5bs1FinalizationAfterDependencyTest.T1FinalizationAfterDependencyCheck	exe	check-for-check
+lint-project__finalization-after-dependency__run_finalization_after_dependency	RUN 3 the other .dpr order: uFadSecond is silent	TDLT5bs1FinalizationAfterDependencyTest.T1FinalizationAfterDependencyCheck	exe	check-for-check
+lint-project__global-set-in-initialization-never-freed__run_global_set_in_initialization_never_freed	RUN 1 exactly the TRIGGER lines fire	TDLT5bs1GlobalSetInInitializationNeverFreedTest.T1GlobalSetInInitializationNeverFreedCheck	exe	check-for-check
+lint-project__global-set-in-initialization-never-freed__run_global_set_in_initialization_never_freed	RUN 1 the message names the variable and the class	TDLT5bs1GlobalSetInInitializationNeverFreedTest.T1GlobalSetInInitializationNeverFreedCheck	exe	check-for-check
+lint-project__global-set-in-initialization-never-freed__run_global_set_in_initialization_never_freed	RUN 2 plain lint-all: the rule ships ON	TDLT5bs1GlobalSetInInitializationNeverFreedTest.T1GlobalSetInInitializationNeverFreedCheck	exe	check-for-check
+lint-project__global-set-in-initialization-never-freed__run_global_set_in_initialization_never_freed	RUN 3 freed in a finalization: GLeaked goes	TDLT5bs1GlobalSetInInitializationNeverFreedTest.T1GlobalSetInInitializationNeverFreedCheck	exe	check-for-check
+lint-project__global-set-in-initialization-never-freed__run_global_set_in_initialization_never_freed	RUN 3 the other three stay	TDLT5bs1GlobalSetInInitializationNeverFreedTest.T1GlobalSetInInitializationNeverFreedCheck	exe	check-for-check
+lint-project__heavy-initialization-property__run_heavy_initialization_property	RUN 0 the index binds Name to the library property (write, section write, read)	TDLT5bs1HeavyInitializationPropertyTest.T1HeavyInitializationPropertyCheck	exe	check-for-check
+lint-project__heavy-initialization-property__run_heavy_initialization_property	RUN 1 a quiet setter and field accessors: silent	TDLT5bs1HeavyInitializationPropertyTest.T1HeavyInitializationPropertyCheck	exe	check-for-check
+lint-project__heavy-initialization-property__run_heavy_initialization_property	RUN 1 a read runs the quiet getter: silent	TDLT5bs1HeavyInitializationPropertyTest.T1HeavyInitializationPropertyCheck	exe	check-for-check
+lint-project__heavy-initialization-property__run_heavy_initialization_property	RUN 1 a routine the section calls assigns the property: fires at the call, naming the setter path	TDLT5bs1HeavyInitializationPropertyTest.T1HeavyInitializationPropertyCheck	exe	check-for-check
+lint-project__heavy-initialization-property__run_heavy_initialization_property	RUN 1 a setter calling its own class's Reset is not file I/O: silent	TDLT5bs1HeavyInitializationPropertyTest.T1HeavyInitializationPropertyCheck	exe	check-for-check
+lint-project__heavy-initialization-property__run_heavy_initialization_property	RUN 1 the section assigns the property: fires at that line	TDLT5bs1HeavyInitializationPropertyTest.T1HeavyInitializationPropertyCheck	exe	check-for-check
+lint-project__heavy-initialization-property__run_heavy_initialization_property	RUN 1 two findings in all	TDLT5bs1HeavyInitializationPropertyTest.T1HeavyInitializationPropertyCheck	exe	check-for-check
+lint-project__heavy-initialization-property__run_heavy_initialization_property	RUN 2 control: with the library slot empty nothing fires	TDLT5bs1HeavyInitializationPropertyTest.T1HeavyInitializationPropertyCheck	exe	check-for-check
+lint-project__identifier-case-mismatch__run_identifier_case_mismatch_refs	RUN 1 exactly the TRIGGER lines fire	TDLT5bs2IdentifierCaseMismatchTest.T1IdentifierCaseMismatchCheck	exe	check-for-check
+lint-project__identifier-case-mismatch__run_identifier_case_mismatch_refs	RUN 2 plain lint-all: the rule ships OFF	TDLT5bs2IdentifierCaseMismatchTest.T1IdentifierCaseMismatchCheck	exe	check-for-check
+lint-project__init-order-hazard__run_init_order_hazard	RUN 1 exactly the TRIGGER lines fire in uIohSecond	TDLT5bs2InitOrderHazardTest.T1InitOrderHazardCheck	exe	check-for-check
+lint-project__init-order-hazard__run_init_order_hazard	RUN 1 the message names the program and the variable	TDLT5bs2InitOrderHazardTest.T1InitOrderHazardCheck	exe	check-for-check
+lint-project__init-order-hazard__run_init_order_hazard	RUN 1 uIohFirst reads uIohSecond safely (CONTROL-SAFE)	TDLT5bs2InitOrderHazardTest.T1InitOrderHazardCheck	exe	check-for-check
+lint-project__init-order-hazard__run_init_order_hazard	RUN 2 plain lint-all: the rule ships ON	TDLT5bs2InitOrderHazardTest.T1InitOrderHazardCheck	exe	check-for-check
+lint-project__init-order-hazard__run_init_order_hazard	RUN 3 the other .dpr order: uIohFirst now fires on GSecond	TDLT5bs2InitOrderHazardTest.T1InitOrderHazardCheck	exe	check-for-check
+lint-project__init-order-hazard__run_init_order_hazard	RUN 3 the other .dpr order: uIohSecond is silent	TDLT5bs2InitOrderHazardTest.T1InitOrderHazardCheck	exe	check-for-check
+lint-project__init-order-hazard__run_init_order_hazard	RUN 4 no .dpr: no order, no finding	TDLT5bs2InitOrderHazardTest.T1InitOrderHazardCheck	exe	check-for-check
+lint-project__managed-class__run_managed_class	managed-class (store resolves I-prefixed class -> precise used-before the heuristic missed)	TDLT5bs2ManagedClassTest.T1ManagedClassCheck	exe	check-for-check
