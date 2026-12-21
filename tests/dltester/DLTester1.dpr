@@ -578,7 +578,8 @@ uses
   DLT.Area.V220lsps3 in 'areas\v220lsps3\DLT.Area.V220lsps3.pas',
   DLT.Area.V220lsps5 in 'areas\v220lsps5\DLT.Area.V220lsps5.pas',
   DLT.Area.V220lsps4 in 'areas\v220lsps4\DLT.Area.V220lsps4.pas',
-  DLT.Area.V220lsps8 in 'areas\v220lsps8\DLT.Area.V220lsps8.pas';
+  DLT.Area.V220lsps8 in 'areas\v220lsps8\DLT.Area.V220lsps8.pas',
+  DLT.Area.V220lsps1t in 'areas\v220lsps1t\DLT.Area.V220lsps1t.pas';
 
 const
   EXIT_FAILED = 1;

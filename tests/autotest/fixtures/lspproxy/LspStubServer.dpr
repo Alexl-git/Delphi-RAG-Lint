@@ -98,6 +98,12 @@ const
     forwarded and which it answered or swallowed itself. }
   LOG_ENV_VAR = 'DRAGLINT_STUB_LOG';
 
+  { DIE MODE (scripted mode). DRAGLINT_STUB_DIE_AFTER=<n>: the stub exits with code 43 right after it has
+    ANSWERED its n-th request (a frame with an id and a method; the initialize handshake counts), so a guard can
+    lose the server mid-session. A restarted stub inherits the variable and dies the same way. }
+  DIE_ENV_VAR   = 'DRAGLINT_STUB_DIE_AFTER';
+  DIE_EXIT_CODE = 43;
+
   ERR_METHOD_NOT_FOUND = -32601;
   CRLF2 = #13#10#13#10;
 
@@ -107,6 +113,10 @@ type
     DelayMs: Integer;
     Result : string;
   end;
+
+var
+  GAnswered: Integer = 0;
+  GDieAfter: Integer = 0;
 
 procedure WriteRaw(AHandle: THandle; const ABytes: RawByteString);
 var
@@ -209,6 +219,7 @@ begin
     if ALogPath <> '' then
       TFile.AppendAllText(ALogPath, Method + #9 + IdText + #13#10, TEncoding.ASCII);
     if (IdVal = nil) or (Method = '') then Exit;   { notification, or a client response }
+    Inc(GAnswered);
     Found:= False;
     PosKey:= '';
     if Obj.TryGetValue<string>('params.textDocument.uri', Uri) and Obj.TryGetValue<Integer>('params.position.line', PLine)
@@ -272,6 +283,7 @@ begin
       if Len < HdrEnd + Length(CRLF2) + BodyLen then Break;
       Body:= TEncoding.UTF8.GetString(Acc, HdrEnd + Length(CRLF2), BodyLen);
       AnswerFrame(AOut, Body, Script, ALogPath);
+      if (GDieAfter > 0) and (GAnswered >= GDieAfter) then ExitProcess(DIE_EXIT_CODE);
       Dec(Len, HdrEnd + Length(CRLF2) + BodyLen);
       if Len > 0 then Move(Acc[HdrEnd + Length(CRLF2) + BodyLen], Acc[0], Len);
     end;
@@ -294,6 +306,7 @@ begin
   if GetEnvironmentVariable(SCRIPT_ENV_VAR) <> '' then
   begin
     WriteRaw(HErr, ERRLINE + #13#10);
+    GDieAfter:= StrToIntDef(GetEnvironmentVariable(DIE_ENV_VAR), 0);
     RunScripted(HIn, HOut, GetEnvironmentVariable(SCRIPT_ENV_VAR), GetEnvironmentVariable(LOG_ENV_VAR));
     ExitCode:= 0;
     Exit;

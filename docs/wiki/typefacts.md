@@ -60,7 +60,7 @@ on its own stderr at shutdown after a long session; the answers already stored a
 
 ## Typed rules that read the facts (2.2, opt-in)
 
-Three shipped rules read the sidecar at the sites the index cannot type; nothing changes until 	ypefacts has run, and a
+Three shipped rules read the sidecar at the sites the index cannot type; nothing changes until `typefacts` has run, and a
 rule is silent where a fact is missing, stale (the site file or the declaring file changed since the answer), a null or
 error answer, or has no type:
 
@@ -74,3 +74,19 @@ The type named by a fact must still resolve to a class in the project or library
 `di-impl-not-implementing` already types the generic chain from the index. A fact is not re-checked against the settings
 hash or the DelphiLSP identity when a rule reads it (those need DelphiLSP's own settings file); run `typefacts` again after a
 configuration change. Community Edition: untested (owner question Q4). Default on or off (Q6): opt-in by running `typefacts`.
+## Measured defaults (a 593-file CLIENT project, DelphiLSP 13, one request in flight)
+
+| run | sites asked | wall | answered | null | error |
+|---|---|---|---|---|---|
+| `--sites doubtful` (all 390) | 390 | 40 s | 343 | 47 | 0 |
+| `--sites all --max-sites 2000` (of 272,673) | 2,000 | 228 s | 1,987 | 13 | 0 |
+
+About 17 s of cold start (the project loads on the first hover), then roughly 60 ms per site; the whole run is 100 to 115 ms
+per site including the cold start. So the defaults hold with margin: the 30 s first-request limit is about 1.8 times the
+cold start, the 5 s limit is far above a warm answer, and the 300 s budget covers all doubtful sites 7 times over or about
+2,600 `--sites all` sites. `--sites all` over a whole project (hours) always needs `--max-sites`. Null answers by kind of site
+(lexical sort of the asked sites: a cast before the member, a generic `<...>` after it, inside a `with` block, plain):
+cast 0 of 23, generic 1 of 58, with 0 of 160, plain 53 of 2,137. A `null` is DelphiLSP having no declaration to show for the
+site, counted and kept as `null`; it is not an error and does not make a run INCOMPLETE.
+`--timeout-ms` below the cold start (tried 50 to 500 ms) makes every run INCOMPLETE after the one restart, because it also
+limits the first request; leave it unset.

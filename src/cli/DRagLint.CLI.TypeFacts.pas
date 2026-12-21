@@ -437,10 +437,20 @@ begin
         begin
           Pending.Add(Id, Next);
           Inc(Counts.Asked);
+          Inc(Next);
+        end
+        else if FClient.Alive then
+        begin
+          Take(Facts[Next], nil, Err, False);
+          Inc(Next);
         end
         else
-          Take(Facts[Next], nil, Err, False);
-        Inc(Next);
+        begin
+          { the server is gone: restart once and ask this site again; a second loss stops the run (INCOMPLETE) }
+          var Gone: Integer:= Counts.Restarts;
+          if not Recover then Break;
+          if Counts.Restarts > Gone then Opened(Uri, pText);
+        end;
       end;
       if Pending.Count = 0 then Break;
       Ok:= FClient.AwaitAny(NextTimeout, Id, Res, Err);
