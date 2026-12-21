@@ -1,0 +1,18 @@
+# refactor__run_extract_method	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF22A\scratch\seedlogs\tests__refactor__run_extract_method.ps1.log
+dry-run preview mentions the new method name	runtime	1	
+json edit set non-empty	runtime	1	
+json edit has file/line/text fields	runtime	1	
+apply inserted the new method	runtime	1	
+apply replaced the run with a call	runtime	1	
+apply: no .bak written with --no-backup	runtime	1	
+apply result compiles (dcc64)	runtime	1	
+apply without --no-backup writes a .bak	runtime	1	
+carried#1: refuses (nonzero exit)	runtime	1	
+carried#1: reason says used outside the selection	runtime	1	
+carried#2: orphan 'var' keyword removed from caller	runtime	1	
+carried#2: new method still declares t and u	runtime	1	
+carried#2: caller body reduced to the call	runtime	1	
+carried#2: apply result compiles (dcc64)	runtime	1	
+refuse: nonzero exit	runtime	1	
+refuse: reason mentions single routine	runtime	1	
+usage error: missing --from-line/--to-line/--name exits nonzero	runtime	1	
