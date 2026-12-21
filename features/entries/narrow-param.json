@@ -98,6 +98,11 @@
       "command": "drag-lint narrow-param"
     }
   ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-20",
     "by": "ENGINE",

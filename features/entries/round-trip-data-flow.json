@@ -115,6 +115,11 @@
       "command": "drag-lint ask round-trip --target <Form>.<Control> --mode data-flow --project <P.dproj> --open"
     }
   ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

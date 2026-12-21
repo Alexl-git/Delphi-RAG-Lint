@@ -21,6 +21,11 @@
       "ask": "How do I write a glyph expression such as G[I/N] in a conversion rule?"
     }
   ],
+  "access": "standalone-app",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

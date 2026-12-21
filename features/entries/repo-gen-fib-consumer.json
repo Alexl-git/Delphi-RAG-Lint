@@ -63,6 +63,11 @@
       "command": "drag-lint repo check-const --repo <file.dlrepo> --unit-file uFibErrorMessages.pas"
     }
   ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-01",
     "by": "ENGINE",

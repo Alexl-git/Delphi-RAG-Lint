@@ -38,6 +38,11 @@
       "command": "drag-lint repo restore --project App.dproj --format zip --in repo.dlrepo.zip --replace"
     }
   ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

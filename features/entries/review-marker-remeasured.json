@@ -20,6 +20,11 @@
       "ask": "What does the review-marker-remeasured hint tell me about a dl:ok marker?"
     }
   ],
+  "access": "repo-tooling",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

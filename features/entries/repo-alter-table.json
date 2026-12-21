@@ -107,6 +107,11 @@
       "command": "drag-lint repo alter-table --table <T> --direction repo-to-db --connection \"...\" --repo <file> --safe-path --select <ids.txt> --apply"
     }
   ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

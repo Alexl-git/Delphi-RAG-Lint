@@ -99,6 +99,11 @@
       "command": "drag-lint lint-all --db <project.sqlite> --lint-third-party"
     }
   ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

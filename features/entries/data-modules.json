@@ -87,6 +87,11 @@
     }
   ],
   "notes": "1.67 lane PIPEMOD-HOST (SPEC-PIPEMOD section 5.1). Experimental and opt-in: no other verb changes behaviour. The module kinds shipped are the CSV module and, where built, the Firebird and Paradox modules; dl-data-fake is test-only.",
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-05",
     "by": "ENGINE",

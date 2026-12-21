@@ -54,6 +54,11 @@
       "command": "drag-lint repo enum-candidates --db <client.sqlite> --db <server.sqlite> --json --output c.json"
     }
   ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

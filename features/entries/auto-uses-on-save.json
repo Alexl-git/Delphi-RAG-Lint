@@ -23,6 +23,11 @@
       "ask": "Which unit does it add, and to the interface or implementation clause?"
     }
   ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

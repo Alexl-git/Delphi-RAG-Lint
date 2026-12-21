@@ -24,6 +24,11 @@
       "ask": "Why do the Problems in VS Code stay current as I edit?"
     }
   ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",
