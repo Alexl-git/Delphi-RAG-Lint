@@ -57,6 +57,11 @@ type
     /// <summary>The census as a JSON object: mode, dl, lsp, lsp_not_used (only under --dl-only), facts_coverage.</summary>
     /// <returns>A new object, owned by the caller.</returns>
     function Json: TJSONObject;
+    /// <summary>True when lsp edges or DelphiLSP facts are in play: the index holds an lsp edge, a typefacts sidecar
+    /// has rows, or the run is --dl-only. Only then does a --json document carry the NoteRow.</summary>
+    /// <returns>False on an index that never saw facts: its --json document stays exactly what it was before 2.2, so
+    /// a consumer that counts rows keeps its count (the text banner on stderr is printed either way).</returns>
+    function InPlay: Boolean;
     /// <summary>The --json note row of a lint run: a finding row's shape (rule lint-edges, severity info, no file, no
     /// position), message = Line, reason = Mode, and edges = Json.</summary>
     /// <returns>A new object, owned by the caller.</returns>
@@ -70,11 +75,6 @@ type
 /// sidecar that cannot be read counts as empty.</remarks>
 function TakeEdgeCensus(const pDbPath: string): TEdgeCensus;
 
-/// <summary>True when the index holds at least one lsp call edge.</summary>
-/// <param name="pDbPath">An index path; '' or missing gives False.</param>
-/// <returns>False on an index that never held an lsp edge (no resolved_by column).</returns>
-function IndexHasLspEdges(const pDbPath: string): Boolean;
-
 /// <summary>The refusal text of guard 3, or '' when the two modes may be compared.</summary>
 /// <param name="pWhat">What was recorded, e.g. 'baseline x.json' or 'bundle y.zip'.</param>
 /// <param name="pRecordedMode">The recorded mode; '' (a file from before 2.2) counts as EDGE_MODE_DL.</param>
@@ -85,11 +85,6 @@ function IndexHasLspEdges(const pDbPath: string): Boolean;
 /// "fixed" finding that only an lsp edge removed would be reported as a fix. Like with like keeps every count true.</remarks>
 function EdgeModeMismatch(const pWhat, pRecordedMode: string; pRecordedCoverage: Integer; const pRun: TEdgeCensus): string;
 
-/// <summary>The key guard 2 compares a finding by: rule, file, line and column (not the message).</summary>
-/// <param name="pFinding">The finding.</param>
-/// <returns>A case-insensitive key.</returns>
-function LintFindingKey(const pFinding: TLintFinding): string;
-
 /// <summary>Runs a lint verb with guard 2: a DL-only collecting pass first when an index of the run holds lsp edges.</summary>
 /// <param name="pArgs">The verb's arguments.</param>
 /// <param name="pDbs">The indexes the run reads; the first that holds an lsp edge turns the pass on.</param>
@@ -98,6 +93,10 @@ function LintFindingKey(const pFinding: TLintFinding): string;
 /// <remarks>The collecting pass runs with --quiet and the shadow on, and ends in FinalizeAndOutput
 /// (CollectingDlFindings) before any output. Skipped under --dl-only and inside a collecting pass.</remarks>
 function RunWithLspAttribution(const pArgs: TArgs; const pDbs: TArray<string>; const pRun: TFunc<TArgs, Integer>): Integer;
+
+/// <summary>Sets the run's --dl-only for every reader opened from now on (GDlOnlyEdgeShadow); for verbs that parse their own arguments.</summary>
+/// <param name="pOn">True hides the lsp edges.</param>
+procedure SetDlOnlyEdges(pOn: Boolean);
 
 /// <summary>True while the collecting pass of RunWithLspAttribution runs.</summary>
 /// <returns>The state.</returns>
@@ -117,7 +116,7 @@ implementation
 uses
     System.Generics.Collections
   , FireDAC.Comp.Client
-  , DRagLint.Storage.FileMembership
+  , DRagLint.Storage.FileMembership  // dl:unit DRagLint.Storage.FileMembership accepted -- GDlOnlyEdgeShadow is the run's --dl-only, read here and set by the attribution pass
   , DRagLint.LSP.TypeFactsStore
   ;
 
@@ -126,8 +125,8 @@ const
 
 var
   { the attribution state of the current run: one writer, RunWithLspAttribution }
-  GCollecting: Boolean = False;  // dl:ok mutable-global-variable -- REVIEWED 2026-12-21 LSPLINT: FinalizeAndOutput (1000 lines deep in every lint verb) must know it is the collecting pass; set and cleared only by RunWithLspAttribution
-  GDlKeys    : TDictionary<string, Boolean> = nil;  // dl:ok mutable-global-variable -- REVIEWED 2026-12-21 LSPLINT: the DL pass's keys, read by the real pass's FinalizeAndOutput; owned and freed by RunWithLspAttribution
+  GCollecting: Boolean = False;  { FinalizeAndOutput (1000 lines deep in every lint verb) must know it is the collecting pass; set and cleared only by RunWithLspAttribution }
+  GDlKeys    : TDictionary<string, Boolean> = nil;  { the DL pass's keys, read by the real pass's FinalizeAndOutput; owned and freed by RunWithLspAttribution }
 
 function TEdgeCensus.LspUsed: Int64;
 begin
@@ -160,6 +159,11 @@ begin
   Result.AddPair('facts_coverage', TJSONNumber.Create(CoveragePct));
 end;
 
+function TEdgeCensus.InPlay: Boolean;
+begin
+  Result:= (Lsp > 0) or (FactsTotal > 0) or DlOnly;
+end;
+
 function TEdgeCensus.NoteRow: TJSONObject;
 begin
   Result:= TJSONObject.Create;
@@ -182,7 +186,7 @@ begin
   try
     ConnectReadOnly(Result, pPath);
   except
-    FreeAndNil(Result);
+    on E: Exception do FreeAndNil(Result); { an unreadable file counts as absent (the census is advisory) }
   end;
 end;
 
@@ -207,7 +211,7 @@ begin
       finally
         Q.Free;
       end;
-    except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-21 LSPLINT: a sidecar of another schema or a broken file counts as "no facts"; the census is advisory and the lsp-edges stage reports the sidecar itself
+    except  // dl:ok try-except-swallowed@b526 -- REVIEWED 2026-12-21 LSPLINT: a sidecar of another schema or a broken file counts as "no facts"; the census is advisory and the lsp-edges stage reports the sidecar itself
       on E: Exception do
       begin
         pCensus.FactsTotal:= 0;
@@ -231,7 +235,7 @@ begin
       if HasResolvedBy(Conn) then
         Result.Lsp:= Conn.ExecSQLScalar('SELECT COUNT(*) FROM main.call_edges WHERE resolved_by = ''lsp''');
       Result.Dl:= Total - Result.Lsp;
-    except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-21 LSPLINT: an index without call_edges (a fresh or foreign file) counts as no edges; the verb that opened it reports the real problem
+    except  // dl:ok try-except-swallowed@01e8 -- REVIEWED 2026-12-21 LSPLINT: an index without call_edges (a fresh or foreign file) counts as no edges; the verb that opened it reports the real problem
       on E: Exception do
       begin
         Result.Dl:= 0;
@@ -244,6 +248,7 @@ begin
   CountFacts(pDbPath, Result);
 end;
 
+{ True when the index holds at least one lsp call edge; False on one that never held any (no resolved_by column). }
 function IndexHasLspEdges(const pDbPath: string): Boolean;
 begin
   Result:= False;
@@ -253,7 +258,7 @@ begin
     try
       Result:= HasResolvedBy(Conn) and
         (Conn.ExecSQLScalar('SELECT COUNT(*) FROM (SELECT 1 FROM main.call_edges WHERE resolved_by = ''lsp'' LIMIT 1)') > 0);
-    except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-21 LSPLINT: no call_edges table = no lsp edge; the run goes on single-pass and its own open reports the file
+    except  { no call_edges table = no lsp edge: the run goes on single-pass and its own open reports the file }
       on E: Exception do Result:= False;
     end;
   finally
@@ -272,6 +277,7 @@ begin
      else 'Run where the same DelphiLSP facts exist (drag-lint typefacts), or record it again with --dl-only.');
 end;
 
+{ The key guard 2 compares a finding by: rule, file, line and column -- not the message, which an lsp edge may change. }
 function LintFindingKey(const pFinding: TLintFinding): string;
 begin
   Result:= LowerCase(Format('%s|%s|%d|%d', [pFinding.RuleId, ExpandFileName(pFinding.FilePath), pFinding.StartLine, pFinding.StartCol]));
@@ -304,6 +310,11 @@ begin
   finally
     FreeAndNil(GDlKeys);
   end;
+end;
+
+procedure SetDlOnlyEdges(pOn: Boolean);
+begin
+  GDlOnlyEdgeShadow:= pOn;
 end;
 
 function CollectingDlFindings: Boolean;

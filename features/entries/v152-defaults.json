@@ -12,7 +12,7 @@
     {
       "type": "cli",
       "verb": "lint",
-      "usage": "drag-lint lint  <path>       [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]",
+      "usage": "drag-lint lint  <path>       [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
       "flags": [
         {
           "name": "--profile",
@@ -120,7 +120,7 @@
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "3e6e3bf7179b40c3140ed92b17784e8ae14f35deaeb0bd325568994b50a3ded2"
+    "build": "2.0.1",
+    "surfaceHash": "83f29b3dcb37a84b71fc924d4511d8d665e8af26d51b12c6d93d5fd44f99bdd6"
   }
 }

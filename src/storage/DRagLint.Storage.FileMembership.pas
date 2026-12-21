@@ -160,17 +160,8 @@ var
   /// every reader ConnectReadOnly opens hides the lsp call edges (InstallDlOnlyEdgeShadow).</summary>
   /// <remarks>One writer per run: ParseArgs (and the ask parser) set it from --dl-only and clear it on every parse; the
   /// lint attribution pass sets it around its dl-only pass. Writers never read it.</remarks>
-  GDlOnlyEdgeShadow: Boolean = False;  // dl:ok mutable-global-variable -- REVIEWED 2026-12-21 LSPLINT: the run's --dl-only reaches every reader open (the store, the project checks, the charts) without a parameter on each of 25+ callers; cleared on every parse
+  GDlOnlyEdgeShadow: Boolean = False;  // dl:ok mutable-global-variable@2f42 -- REVIEWED 2026-12-21 LSPLINT: the run's --dl-only reaches every reader open (the store, the project checks, the charts) without a parameter on each of 25+ callers; cleared on every parse
 
-/// <summary>2.2 LSPLINT: hides the lsp call edges from every statement on AConn: a TEMP VIEW call_edges (the rows
-/// whose resolved_by IS NULL) shadows main.call_edges, so each reader -- lint rules, charts, query verbs -- reads the
-/// DL edges alone, exactly as on an index without DelphiLSP facts.</summary>
-/// <param name="AConn">A connected reader (query_only); its query_only state is kept.</param>
-/// <remarks>No-op when main.call_edges has no resolved_by column (no lsp edge was ever written: every edge is a DL
-/// edge). The view lives in the connection's temp schema; the index file is never written. A statement that names
-/// main.call_edges explicitly (the edge census) still sees every edge.</remarks>
-/// <exception cref="EFDDBEngineException">The view cannot be made: the run is refused rather than answered with lsp edges.</exception>
-procedure InstallDlOnlyEdgeShadow(AConn: TFDConnection);
 
 /// <summary>True when the SQLite file APath is to be read IMMUTABLE: its
 /// ReadOnly attribute is set and no non-empty -wal lies beside it.</summary>
@@ -545,6 +536,27 @@ begin
   Result:= 'file:///' + Result + '?immutable=1';
 end;
 
+{ 2.2 LSPLINT: hides the lsp call edges from every statement on AConn -- a TEMP VIEW call_edges (the rows whose resolved_by
+  IS NULL) shadows main.call_edges, so lint rules, charts and query verbs read the DL edges alone, exactly as on an index
+  without DelphiLSP facts. No-op without the resolved_by column (every edge is then a DL edge). The view lives in the
+  connection's temp schema; the index file is never written. A statement naming main.call_edges (the edge census)
+  still sees every edge. Raises when the view cannot be made: the run is refused rather than answered with lsp edges. }
+procedure InstallDlOnlyEdgeShadow(AConn: TFDConnection);
+begin
+  if AConn.ExecSQLScalar('SELECT COUNT(*) FROM pragma_table_info(''call_edges'', ''main'') WHERE name = ''resolved_by''') = 0 then Exit;
+  { CHANGING temp_store deletes every temp object (sqlite.org/pragma.html#pragma_temp_store), and the store's read-only
+    open sets it to MEMORY right after this reader open: set it first, so that later identical setting is a no-op and
+    the view survives (measured: without this line --dl-only answered with lsp edges). }
+  AConn.ExecSQL('PRAGMA temp_store = MEMORY');
+  { the temp schema is not the index file: query_only is lifted for the one CREATE and restored at once }
+  AConn.ExecSQL('PRAGMA query_only = OFF');
+  try
+    AConn.ExecSQL('CREATE TEMP VIEW IF NOT EXISTS call_edges AS SELECT * FROM main.call_edges WHERE resolved_by IS NULL');  // dl:ok sql-select-star@6895 -- REVIEWED 2026-12-21 LSPLINT: the view must carry every column call_edges has on THIS index (edge_kind, receiver columns, resolved_by vary by index age), so every reader's SELECT keeps working
+  finally
+    AConn.ExecSQL('PRAGMA query_only = ON');
+  end;
+end; // procedure
+
 procedure ConnectReader(AConn: TFDConnection; const ADatabase, AOpenMode, AHeaderPath: string;
   ABusyTimeoutMs: Integer);
 begin
@@ -562,22 +574,6 @@ begin
   AConn.ExecSQL('PRAGMA query_only = ON'); { reject every write on this handle }
   AttachIndexAgeGuard(AConn, AHeaderPath);
   if GDlOnlyEdgeShadow then InstallDlOnlyEdgeShadow(AConn); { 2.2 LSPLINT: --dl-only }
-end; // procedure
-
-procedure InstallDlOnlyEdgeShadow(AConn: TFDConnection);
-begin
-  if AConn.ExecSQLScalar('SELECT COUNT(*) FROM pragma_table_info(''call_edges'', ''main'') WHERE name = ''resolved_by''') = 0 then Exit;
-  { CHANGING temp_store deletes every temp object (sqlite.org/pragma.html#pragma_temp_store), and the store's read-only
-    open sets it to MEMORY right after this reader open: set it first, so that later identical setting is a no-op and
-    the view survives (measured: without this line --dl-only answered with lsp edges). }
-  AConn.ExecSQL('PRAGMA temp_store = MEMORY');
-  { the temp schema is not the index file: query_only is lifted for the one CREATE and restored at once }
-  AConn.ExecSQL('PRAGMA query_only = OFF');
-  try
-    AConn.ExecSQL('CREATE TEMP VIEW IF NOT EXISTS call_edges AS SELECT * FROM main.call_edges WHERE resolved_by IS NULL');
-  finally
-    AConn.ExecSQL('PRAGMA query_only = ON');
-  end;
 end; // procedure
 
 procedure ConnectReadOnly(AConn: TFDConnection; const ADbPath: string; ABusyTimeoutMs: Integer);

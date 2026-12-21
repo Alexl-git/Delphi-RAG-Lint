@@ -70,8 +70,50 @@ answer names a routine of the project, as an **lsp edge**.
 * **Nothing changes without facts.** An index that never saw a sidecar has the
   same tables, rows and answers as before 2.2. The `call_edges.resolved_by`
   column is added only with the first lsp edge (NULL = a DL edge).
-* `--dl-only` covers find-callers, impact, context and usages (and the MCP tools
-  above). Charts and lint rules read the edges directly and include lsp edges.
+* `--dl-only` covers every reader: find-callers, impact, context, usages (and the
+  MCP tools above), `lint`, `lint-all`, `pr-report` and the charts (`ask`). It is
+  the reproducible answer for CI.
+
+## Lint, lint-all and charts (2.2)
+
+DL + lsp edges are the standard for lint and charts too, whenever an index holds lsp
+edges. Four guards keep the answers honest:
+
+1. **Every run says which edges it read.** `lint`, `lint-all` and `ask` print one line
+   on stderr:
+
+   ```
+   edges: dl 4812, lsp 37, facts coverage 92 %
+   ```
+
+   `facts coverage` = the share of the typefacts sidecar rows DelphiLSP answered
+   (timeouts, errors, null answers and unasked sites are not answered; 0 % without a
+   sidecar). With `--json` the line is a note row instead (stdout stays one document), present whenever lsp edges or facts are in play (the index holds an lsp edge, the sidecar has rows, or `--dl-only`); an index that never saw facts keeps its JSON document exactly as before 2.2, so tools that count rows keep their counts:
+   `{"rule": "lint-edges", "severity": "info", ..., "reason": "dl+lsp", "edges":
+   {"mode": "dl+lsp", "dl": 4812, "lsp": 37, "facts_coverage": 92}}`. Under
+   `--dl-only`: `edges: dl 4812, lsp 0, facts coverage 92 % (--dl-only: 37 lsp edge(s)
+   not used)` and `"lsp_not_used": 37`.
+2. **A finding that exists only because of an lsp edge says so.** Its text line ends in
+   `[lsp]`; its JSON row carries `"via": "lsp"`. How it is known: when the index holds
+   lsp edges, the verb first runs once with DL edges alone, quietly, and keeps the
+   (rule, file, line, column) of each finding; a finding of the real run that the DL
+   run did not have is the lsp edges' own. That pass costs a second run of the rules
+   and happens only when lsp edges exist.
+3. **Baselines and bundles compare like with like.** `--write-baseline` records
+   `"edges": {"mode": "dl" | "dl+lsp", "facts_coverage": N}`; a team-export bundle
+   records `edge_mode` and `facts_coverage`. A `--baseline` (lint, lint-all) or a
+   `pr-report --previous` bundle of the OTHER mode is **refused** (exit 2), with the way
+   out: run with `--dl-only`, or record it again. A file from before 2.2 counts as `dl`
+   (every edge then was a DL edge), so existing baselines keep working until the index
+   gains lsp edges. Why refused and not "compared on the DL subset": a finding's DL twin
+   can carry another message or vanish, and a finding only an lsp edge removed would be
+   reported as fixed -- the counts would be wrong without saying so.
+4. **`--dl-only` works on lint, lint-all and ask too** -- for CI, or to compare with a
+   machine that has no DelphiLSP.
+
+The compile gate (`lint --fix --compile-gate`, `cycles --fix`) counts compiler errors
+before and after an edit: those come from the compiler, not from call edges, and both
+builds are made in the same run, so they always compare like with like.
 
 ## Pitfalls
 

@@ -13,7 +13,7 @@
       "type": "cli",
       "verb": "lint",
       "example": "<file.pas> --target-compiler 12",
-      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]",
+      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
       "flags": [
         {
           "name": "--profile",
@@ -75,7 +75,7 @@
       "type": "cli",
       "verb": "lint-all",
       "example": "--db <db> --target-compiler 10.4",
-      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]",
       "flags": [
         {
           "name": "--profile",
@@ -276,7 +276,7 @@
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "73b96e523bcf275cf0ca9b2c30805a1ccf6130374b24b7fe401667e58b9ee65f"
+    "build": "2.0.1",
+    "surfaceHash": "eefac8a735917a159010b6cdb272d1eccc506f15d00a0830aed615196518e8e4"
   }
 }

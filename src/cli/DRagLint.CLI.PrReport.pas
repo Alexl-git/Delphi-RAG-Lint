@@ -42,7 +42,7 @@ implementation
 uses
   System.SysUtils, System.Classes, System.IOUtils,
   DRagLint.Report.TeamBundle, DRagLint.Site.PrReport, DRagLint.Query.Vcs,
-  DRagLint.CLI.EdgeMode; { 2.2 LSPLINT: EDGE_MODE_DL }
+  DRagLint.CLI.EdgeMode; // dl:unit DRagLint.CLI.EdgeMode accepted -- EDGE_MODE_DL is the edge mode a pre-2.2 bundle means; it travels with the guard that compares modes
 
 const
   VERB_NAME = 'pr-report';

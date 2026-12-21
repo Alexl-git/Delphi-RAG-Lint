@@ -47,7 +47,7 @@
       "type": "cli",
       "verb": "lint-all",
       "example": "drag-lint lint-all --db <db> --profile cwe-top25 --labels",
-      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]",
       "flags": [
         {
           "name": "--profile",
@@ -141,7 +141,7 @@
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "1846e9bf1aa8cabcbab6feb256661e50a42a462bb08e70126e4e50dad17c4a25"
+    "build": "2.0.1",
+    "surfaceHash": "51ce915b717828f05cf4b080515cba2048b10a06cbfa2d94aa4061891324f905"
   }
 }

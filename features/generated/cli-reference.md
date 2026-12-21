@@ -83,11 +83,12 @@ Described in [arch-diagram](../../docs/wiki/arch-diagram.md).
 Ask one report question and print the answer as text.
 
 ```text
-drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>] [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run]
+drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>] [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--dl-only]
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--dl-only` |  |  |  |
 | `--question` | `<id>` |  |  |
 | `--target` | `<T>` |  |  |
 | `--project` | `<P.dproj>` |  |  |
@@ -1554,7 +1555,7 @@ Described in [link-orm](../../docs/wiki/link-orm.md).
 lint --fix repairs findings of the 166 fixable rules; --json reports per finding whether it was applied; lint accepts a folder.
 
 ```text
-drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]
+drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1574,6 +1575,7 @@ drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule 
 | `--output` | `<file>` |  |  |
 | `--project-rules` |  |  |  |
 | `--stand-in-for` | `<realpath>` |  |  |
+| `--dl-only` |  |  |  |
 | `--in` | `<f.pas>` |  |  |
 | `--fix` |  |  |  |
 | `--apply` |  |  |  |
@@ -1694,7 +1696,7 @@ Described in:
 Project-wide lint rule (error): a form, frame or data module whose ancestor class is declared in no project unit and not in the platform library.
 
 ```text
-drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]
+drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1721,6 +1723,7 @@ drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file
 | `--fix-naming` |  |  |  |
 | `--apply` |  |  |  |
 | `--fix-rule` | `<id>` |  |  |
+| `--dl-only` |  |  |  |
 | `--no-stand-down` |  | measurement runs: open no stand-down channel, so a maintenance stand-down from another process cannot cut the run to PARTIAL (exit 4) |  |
 | `--repo` | `<file.dlrepo>` |  |  |
 
@@ -2146,11 +2149,12 @@ Described in [pp-profile](../../docs/wiki/pp-profile.md).
 Writes the text of a pull-request comment: the new findings on changed lines, the fixed ones and a pass or fail status; the build step posts it.
 
 ```text
-drag-lint pr-report --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>] [--format markdown|github] [--fail-on error|warning|info|hint|none]
+drag-lint pr-report --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>] [--format markdown|github] [--fail-on error|warning|info|hint|none] [--dl-only]
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--dl-only` |  |  |  |
 | `--project` | `<x.dproj>` |  |  |
 | `--db` | `<db>` |  |  |
 | `--base` | `<rev>` |  |  |

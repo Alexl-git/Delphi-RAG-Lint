@@ -207,10 +207,11 @@ begin
   Writeln('                               styles, so this is optional. Exit 0 = done; 1 = missing path / unreadable file; 2 = usage.');
   Writeln('  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]');
   Writeln('                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]');
-  Writeln('                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]');
+  Writeln('                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--dl-only]');
   Writeln('                               [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run]   one report question (46 ids; `ask --help` lists them) as text:');
   Writeln('                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process');
   Writeln('                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.');
+  Writeln('                               call edges (2.2): stderr says "edges: dl N, lsp M, facts coverage X %"; --dl-only draws the chart from the DL edges alone (lsp edges from DelphiLSP facts hidden)');
   Writeln('                               --question <id> is the same as the positional <question>.');
   Writeln('                               --since / --min-support: change-coupling only (the history read; the least shared commits of a pair).');
   Writeln('                               --coverage-db: risk only; the index (the test project''s) that holds import-coverage / import-tests, when --db is the production project. Coverage and the last test result show with their date.');
@@ -237,7 +238,8 @@ begin
   Writeln('  drag-lint query descendants  --of <ancestor> [--db ...] [--json]   (the REVERSE of ancestors: every CLASS descending from <ancestor>, across all scanned DBs. Derived INTERFACES are deliberately excluded -- this backs the conversion editor''s class pickers. exit 1 = no such ancestor)');
   Writeln('  drag-lint query typecat      --name <type> [--db ...] [--json]   (resolve type category: float/string/class/interface/...)');
   Writeln('  drag-lint rules [--json] [--category <name>] [--standard cwe|cert|misra] [--rule <id>[,<id>]] [--rules-dir <dir>] [--target-compiler <ver|auto> [--project <.dproj>]]   - list every lint rule (catalog; each labelled rule shows its CWE/CERT/MISRA ids, --json adds `compliance` and needs_compiler / compat_since / target_active; --standard lists only rules labelled under it; --rule <id>[,<id>] lists only those rules, an unknown id is exit 2)');
-  Writeln('  drag-lint lint  <path>       [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]');
+  Writeln('  drag-lint lint  <path>       [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]');
+  Writeln('                               call edges (2.2): stderr ends with "edges: dl N, lsp M, facts coverage X %" (--json, once lsp edges or facts are in play: a "lint-edges" note row with an "edges" object); a finding only a DelphiLSP-bound (lsp) call edge makes ends in [lsp] (JSON "via": "lsp"); --dl-only reads the DL edges alone (CI); --baseline refuses a baseline of the other edge mode (exit 2)');
   Writeln('                               [--db <index.sqlite>]  (a store enables the type-aware and ancestry checks, and the project');
   Writeln('                               rules for this file, incl. the ON opt-in discarded-effect-free-result; the OFF opt-in ones run only under --rule)');
   Writeln('                               <path> may be a FOLDER: every scanned .pas/.inc/.dpr gets the same checks as lint <file> (their union)');
@@ -260,7 +262,8 @@ begin
   Writeln('  drag-lint allow <file>       --fix-line <L> --fix-rule <id> [--apply] [--reason "<text>"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>]   (record a dl:ok review of ONE finding; dry-run without --apply; --reason replaces the marker''s reason, e.g. "REVIEWED <yyyy-mm-dd> <why>" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)');
   Writeln('  drag-lint shared-unit        --in <file.pas> [--add-project <name> ...] [--apply] [--json]   (read/extend the dl:shared marker; dry-run without --apply)');
   Writeln('  drag-lint lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--profile <name>] [--rule god-class|unused-public-symbol|interface-reference-cycle|layering-violation|unused-private-member|unused-unit-in-uses|circular-uses|repeated-type-switch|global-only-uses-edge|duplicate-global-decl|uses-global-census|discarded-effect-free-result|query-name-with-effect|assert-with-side-effect|enum-ordinal-persisted|unused-enum-value|unused-global|help] [--layers <f.json>] [--json] [--output <f>]');
-  Writeln('  drag-lint lint-all           [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]');
+  Writeln('  drag-lint lint-all           [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]');
+  Writeln('                               call edges (2.2): stderr ends with "edges: dl N, lsp M, facts coverage X %" (--json, once lsp edges or facts are in play: a "lint-edges" note row); a finding only an lsp call edge makes ends in [lsp] (JSON "via": "lsp"); --dl-only reads the DL edges alone; --baseline refuses a baseline of the other edge mode (exit 2)');
   Writeln('                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\drag-lint\reports\<db base name>\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).');
   Writeln('                               --fix [--fix-naming] [--apply]: autofix every unit, as lint --fix (dry run without --apply)');
   Writeln('                               --rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in');
@@ -895,7 +898,8 @@ begin
   Writeln('                               breaks there and names the reason. Same bundles -> byte-identical pages; only changed files are written.');
   Writeln('                               --output must be new, empty or an earlier result of team-site. A bundle that cannot be read is named and left out.');
   Writeln('                               Exit 0 = written; 1 = no store or no readable bundle; 2 = usage, or --output holds other files; 3 = unknown flag.');
-  Writeln('  drag-lint pr-report          --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>]');
+  Writeln('  drag-lint pr-report          --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>] [--dl-only]');
+  Writeln('                               --dl-only: lint-all reads the DL edges alone (2.2); a --previous bundle made with the other edge mode (dl / dl+lsp) is refused (exit 2), so new and fixed are counted like with like');
   Writeln('                               [--format markdown|github] [--fail-on error|warning|info|hint|none] [the configuration flags of lint-all]');
   Writeln('                               runs lint-all and writes the text of a pull-request comment: the new findings on lines changed since --base (20 at most, then a');
   Writeln('                               count) and the status pass | fail. --previous names the team-export zip of the base revision: a finding it already holds is not new');
@@ -1320,10 +1324,11 @@ begin
   begin
     Writeln('  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]');
     Writeln('                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]');
-    Writeln('                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]');
+    Writeln('                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--dl-only]');
     Writeln('                               [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run]   one report question (46 ids; `ask --help` lists them) as text:');
     Writeln('                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process');
     Writeln('                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.');
+    Writeln('                               call edges (2.2): stderr says "edges: dl N, lsp M, facts coverage X %"; --dl-only draws the chart from the DL edges alone (lsp edges from DelphiLSP facts hidden)');
     Writeln('                               --question <id> is the same as the positional <question>.');
     Writeln('                               --since / --min-support: change-coupling only (the history read; the least shared commits of a pair).');
     Writeln('                               --coverage-db: risk only; the index (the test project''s) that holds import-coverage / import-tests, when --db is the production project. Coverage and the last test result show with their date.');
@@ -1343,7 +1348,8 @@ begin
   end;
   if pVerb = 'lint' then
   begin
-    Writeln('  drag-lint lint  <path>       [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]');
+    Writeln('  drag-lint lint  <path>       [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]');
+    Writeln('                               call edges (2.2): stderr ends with "edges: dl N, lsp M, facts coverage X %" (--json, once lsp edges or facts are in play: a "lint-edges" note row with an "edges" object); a finding only a DelphiLSP-bound (lsp) call edge makes ends in [lsp] (JSON "via": "lsp"); --dl-only reads the DL edges alone (CI); --baseline refuses a baseline of the other edge mode (exit 2)');
     Writeln('                               [--db <index.sqlite>]  (a store enables the type-aware and ancestry checks, and the project');
     Writeln('                               rules for this file, incl. the ON opt-in discarded-effect-free-result; the OFF opt-in ones run only under --rule)');
     Writeln('                               <path> may be a FOLDER: every scanned .pas/.inc/.dpr gets the same checks as lint <file> (their union)');
@@ -1382,7 +1388,8 @@ begin
   end;
   if pVerb = 'lint-all' then
   begin
-    Writeln('  drag-lint lint-all           [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]');
+    Writeln('  drag-lint lint-all           [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]');
+    Writeln('                               call edges (2.2): stderr ends with "edges: dl N, lsp M, facts coverage X %" (--json, once lsp edges or facts are in play: a "lint-edges" note row); a finding only an lsp call edge makes ends in [lsp] (JSON "via": "lsp"); --dl-only reads the DL edges alone; --baseline refuses a baseline of the other edge mode (exit 2)');
     Writeln('                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\drag-lint\reports\<db base name>\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).');
     Writeln('                               --fix [--fix-naming] [--apply]: autofix every unit, as lint --fix (dry run without --apply)');
     Writeln('                               --rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in');
@@ -2446,7 +2453,8 @@ begin
   end;
   if pVerb = 'pr-report' then
   begin
-    Writeln('  drag-lint pr-report          --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>]');
+    Writeln('  drag-lint pr-report          --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>] [--dl-only]');
+    Writeln('                               --dl-only: lint-all reads the DL edges alone (2.2); a --previous bundle made with the other edge mode (dl / dl+lsp) is refused (exit 2), so new and fixed are counted like with like');
     Writeln('                               [--format markdown|github] [--fail-on error|warning|info|hint|none] [the configuration flags of lint-all]');
     Writeln('                               runs lint-all and writes the text of a pull-request comment: the new findings on lines changed since --base (20 at most, then a');
     Writeln('                               count) and the status pass | fail. --previous names the team-export zip of the base revision: a finding it already holds is not new');

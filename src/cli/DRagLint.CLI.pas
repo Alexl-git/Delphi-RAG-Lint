@@ -15034,7 +15034,8 @@ begin
   begin
     { 2.2 LSPLINT guard 3: a baseline of another edge mode is refused, never compared (EdgeModeMismatch says why). }
     var BaseInfo: DRagLint.Lint.Baseline.TBaselineInfo;
-    DRagLint.Lint.Baseline.TBaseline.Load(AArgs.Baseline, BaseInfo).Free;
+    var BaseKnown: TDictionary<string, Boolean>:= DRagLint.Lint.Baseline.TBaseline.Load(AArgs.Baseline, BaseInfo);
+    BaseKnown.Free; { only its edge mode is read here; KeptIndexes loads the fingerprints }
     var ModeRefusal: string:= if not TFile.Exists(AArgs.Baseline) then '' else EdgeModeMismatch( { a missing file keeps every finding, as before }'baseline ' + AArgs.Baseline, BaseInfo.EdgeMode, BaseInfo.FactsCoverage, EdgeCensus);
     if ModeRefusal <> '' then
     begin
@@ -15727,7 +15728,7 @@ begin
         JArr.AddElement(JObj);
       end;
       { 2.2 LSPLINT guard 1: the edge census, a note row like the ones below (no --fail-on, no baseline, no exit code) }
-      JArr.AddElement(EdgeCensus.NoteRow);
+      if EdgeCensus.InPlay then JArr.AddElement(EdgeCensus.NoteRow); { without facts the document stays as before 2.2 }
       { 1.54 OWNFILTER: a note row, not a finding -- it takes no part in --fail-on, the baseline or the exit code }
       var SkipRow: TJSONObject:= if AOwnFilter = nil then nil else AOwnFilter.JsonRow;
       if SkipRow <> nil then JArr.AddElement(SkipRow);
@@ -17671,7 +17672,7 @@ begin
     if (Decl.Kind = vdkNewRule) and (not Decl.Enabled) then Result:= Result + [Decl.Id];
 end;
 
-function DoLintPass(const AArgs: TArgs): Integer;
+function DoLint(const AArgs: TArgs): Integer;
 var
   Linter      : DRagLint.Lint.Linter.TLinter;
   Findings    : TArray<TLintFinding>        ;
@@ -18894,10 +18895,10 @@ begin
 end; // function
 
 { 2.2 LSPLINT: lint with guard 2 -- a DL-only collecting pass first when the index holds lsp edges (DRagLint.CLI.EdgeMode). }
-function DoLint(const AArgs: TArgs): Integer;
+function DoLintAttributed(const AArgs: TArgs): Integer;
 begin
   Result:= RunWithLspAttribution(AArgs, [AArgs.DbPath] + AArgs.DbPaths,
-    function(pRun: TArgs): Integer begin Result:= DoLintPass(pRun); end);
+    function(pRun: TArgs): Integer begin Result:= DoLint(pRun); end);
 end; // function
 
 // v0.18: drag-lint context --task "verb qname" [--db <path>]
@@ -23682,7 +23683,7 @@ begin
   end;
 end;
 
-function DoLintAllPass(const AArgs: TArgs): Integer;
+function DoLintAll(const AArgs: TArgs): Integer;
 var
   Dbs      : TArray<string>              ;
   ProjectDb: string                      ;
@@ -25118,15 +25119,6 @@ begin
   end;
 
   Prof.Done;
-end; // function
-
-{ 2.2 LSPLINT: lint-all with guard 2 -- a DL-only collecting pass first when the index holds lsp edges (DRagLint.CLI.EdgeMode). }
-function DoLintAll(const AArgs: TArgs): Integer;
-begin
-  var Dbs: TArray<string>:= [AArgs.DbPath] + AArgs.DbPaths;
-  if AArgs.DbPath = '' then Dbs:= Dbs + ResolveConsumerDbs(AArgs);
-  Result:= RunWithLspAttribution(AArgs, Dbs,
-    function(pRun: TArgs): Integer begin Result:= DoLintAllPass(pRun); end);
 end; // function
 
 // v0.48: drag-lint lint-project --db <index.sqlite> [--rule <id>] [--json]
@@ -33422,7 +33414,7 @@ end;
 /// <summary>One lint-all run with the memos that live as long as the run.</summary>
 /// <param name="AArgs">Parsed CLI args.</param>
 /// <returns>The exit code.</returns>
-function RunLintAll(const AArgs: TArgs): Integer;
+function RunLintAllOnce(const AArgs: TArgs): Integer;
 begin
   V151BeginRun;  { 1.68 LINTPERF3: the v151 lanes may reuse a store answer across the files of this run }
   DRagLint.Diagnostics.AstChecks.TAstChecker.BeginRunMemo; { v170b LINTPERF: enum-bare-read-scoped, same scope }
@@ -33436,6 +33428,18 @@ begin
     BatchChannelClose;
   end;
 end;
+
+/// <summary>2.2 LSPLINT: lint-all with guard 2 -- RunLintAllOnce, preceded by a quiet DL-only collecting run when an index
+/// of the run holds lsp edges (DRagLint.CLI.EdgeMode.RunWithLspAttribution). Each run gets its own run memos.</summary>
+/// <param name="AArgs">Parsed CLI args.</param>
+/// <returns>The exit code of the real run.</returns>
+function RunLintAll(const AArgs: TArgs): Integer;
+begin
+  var Dbs: TArray<string>:= [AArgs.DbPath] + AArgs.DbPaths;
+  if AArgs.DbPath = '' then Dbs:= Dbs + ResolveConsumerDbs(AArgs);
+  Result:= RunWithLspAttribution(AArgs, Dbs,
+    function(pRun: TArgs): Integer begin Result:= RunLintAllOnce(pRun); end);
+end; // function
 
 /// <summary>`team-export`: a lint-all run whose findings go into a bundle (DRagLint.CLI.TeamExport).</summary>
 /// <param name="AArgs">Parsed CLI args; Output is the store folder.</param>
@@ -33725,7 +33729,7 @@ begin
     else if Args.Command = 'repo'              then Result:= RunRepoVerb(Args.SubCommand, Args.RepoPath, Args.ProjectPath, Args.FbConnection, Args.InFile, Args.Output, Args.Replace, Args.AsJson or SameText(Args.Format, 'json')) { 1.52 FRAME: DRagLint.CLI.Repo }
     else if Args.Command = 'settings'          then Result:= RunSettingsVerb(Args.SubCommand, (if Args.ProjectFromConfig then '' else Args.ProjectPath), (if Args.DbFromConfig then '' else Args.DbPath), Args.InFile, Args.AsJson or SameText(Args.Format, 'json')) { 1.53 SETTINGS-CORE: DRagLint.CLI.Settings }
     else if Args.Command = 'explain'           then Result:= RunExplain(if Args.SubCommand <> '' then Args.SubCommand else Args.Rule, Args.RulesDir, Args.AsJson or SameText(Args.Format, 'json')) { 1.52 FRAME: DRagLint.CLI.Explain }
-    else if Args.Command = 'lint'              then Result:= DoLint            (Args)
+    else if Args.Command = 'lint'              then Result:= DoLintAttributed  (Args)
     else if Args.Command = 'allow'             then Result:= DoAllow           (Args)
     else if Args.Command = 'export'            then Result:= DoExport          (Args)
     else if Args.Command = 'top'               then Result:= DoTop             (Args)

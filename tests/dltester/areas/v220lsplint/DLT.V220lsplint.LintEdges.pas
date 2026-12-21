@@ -29,14 +29,15 @@ type
     function JsonOf(const pArgs: TArray<string>): string;
     class function LineWith(const pText, pNeedle: string): string; static;
     class function JsonRowAt(const pJson: string; pLine: Integer): string; static;
-    class function JsonWithoutEdgesRow(const pJson: string): string; static;
+    class function JsonWithoutEdgesRow(const pJson: string; pRows: Integer): string; static;
   public
     /// <summary>The project and its index (no sidecar).</summary>
     [Setup] procedure Setup;
     /// <summary>Deletes the folder.</summary>
     [TearDown] procedure TearDown;
-    /// <summary>Positive control, no facts: lint and lint-all print the census (dl N, lsp 0, facts coverage 0 %) and a
-    /// lint-edges JSON row of mode dl; the findings are those of --dl-only, byte for byte; the DL finding is untagged.</summary>
+    /// <summary>Positive control, no facts: lint and lint-all print the census (dl N, lsp 0, facts coverage 0 %) on stderr,
+    /// their --json document has no lint-edges row (unchanged for row-counting consumers) while --dl-only adds one of mode dl;
+    /// the findings are those of --dl-only, byte for byte; the DL finding is untagged.</summary>
     [Test] procedure T1_NoFactsBannerOnly;
     /// <summary>A fact binds GetIt.Check: the census counts the lsp edge, the finding it makes ends in [lsp] (text) and
     /// carries "via":"lsp" (JSON), on lint and on lint-all; the DL finding stays untagged.</summary>
@@ -190,8 +191,8 @@ begin
   end;
 end;
 
-{ The document without its lint-edges row, which must be there exactly once. }
-class function TDLV220LsplintLintEdgesTest.JsonWithoutEdgesRow(const pJson: string): string;
+{ The document without its lint-edges row, which must be there exactly pRows times. }
+class function TDLV220LsplintLintEdgesTest.JsonWithoutEdgesRow(const pJson: string; pRows: Integer): string;
 begin
   var V: TJSONValue:= TJSONObject.ParseJSONValue(pJson);
   try
@@ -202,7 +203,7 @@ begin
       for var E: TJSONValue in TJSONArray(V) do
         if (E is TJSONObject) and (TJSONObject(E).GetValue<string>('rule', '') = 'lint-edges') then Inc(Rows)
         else Kept.AddElement(E.Clone as TJSONValue);
-      Assert.AreEqual(1, Rows, 'one lint-edges row: ' + pJson);
+      Assert.AreEqual(pRows, Rows, 'lint-edges rows: ' + pJson);
       Result:= Kept.ToJSON;
     finally
       Kept.Free;
@@ -230,9 +231,10 @@ begin
     Assert.IsFalse(Txt.Contains('edges: dl'), 'the census is not on stdout; ' + Txt);
     Assert.AreEqual(Txt, Run(ADl, True, Code), 'no facts: --dl-only answers byte for byte the same');
     var J: string:= JsonOf(A);
-    Assert.Contains(J, '"lint-edges"', 'JSON census row; ' + J);
-    Assert.Contains(J, '"mode": "dl"', 'JSON mode; ' + J);
-    Assert.AreEqual(JsonWithoutEdgesRow(J), JsonWithoutEdgesRow(JsonOf(ADl)), 'JSON findings identical');
+    Assert.IsFalse(J.Contains('"lint-edges"'), 'no facts: the JSON document is unchanged; ' + J);
+    var JDl: string:= JsonOf(ADl);
+    Assert.Contains(JDl, '"mode": "dl"', 'JSON census row under --dl-only; ' + JDl);
+    Assert.AreEqual(JsonWithoutEdgesRow(J, 0), JsonWithoutEdgesRow(JDl, 1), 'JSON findings identical');
   end;
 end;
 

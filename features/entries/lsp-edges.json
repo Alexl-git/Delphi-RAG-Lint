@@ -5,8 +5,8 @@
   "owner": "ENGINE",
   "status": "experimental",
   "since": "2.2.0",
-  "summary": "index binds the call sites its own resolver left unbound from the DelphiLSP answers typefacts stored, tagged [lsp]; --dl-only gives the reproducible answer",
-  "intro": "The last index stage, lsp-edges, reads the typefacts sidecar and binds each still-unbound call site whose fresh DelphiLSP answer names a project routine. find-callers, usages, impact, context and the MCP tools include those edges, tagged [lsp] / resolved_by lsp; --dl-only (MCP dl_only) answers from the DL edges alone, identical on every machine.",
+  "summary": "index binds call sites left unbound from DelphiLSP answers, tagged [lsp]; queries, lint and charts read them and print an edge census; --dl-only is reproducible",
+  "intro": "The last index stage, lsp-edges, reads the typefacts sidecar and binds each still-unbound call site whose fresh DelphiLSP answer names a project routine. find-callers, usages, impact, context, the MCP tools, lint, lint-all and the charts include those edges: rows are tagged [lsp] / resolved_by lsp, a finding only an lsp edge makes ends in [lsp] / via lsp, every lint and chart run prints its edge census, and a baseline or pr-report bundle of the other edge mode is refused. --dl-only (MCP dl_only) answers from the DL edges alone, identical on every machine.",
   "wikiPage": "lsp-edges",
   "surfaces": [
     {
@@ -24,6 +24,14 @@
     {
       "ask": "Who calls X, the same answer on every machine?",
       "command": "drag-lint query find-callers --name X --resolved --dl-only --db <db>"
+    },
+    {
+      "ask": "Which lint findings exist only because DelphiLSP bound a call?",
+      "command": "drag-lint lint-all --project <x.dproj> --db <db> --json   (rows with \"via\": \"lsp\")"
+    },
+    {
+      "ask": "Lint in CI with the same answer on every machine?",
+      "command": "drag-lint lint-all --project <x.dproj> --db <db> --dl-only --baseline <dl-baseline.json>"
     }
   ],
   "notes": "experimental: LSP3D slice S7 (owner decision 2026-12-21). Every lsp edge is dropped before the index's own resolve pass and bound again after it, so the DL edges stay reproducible.",

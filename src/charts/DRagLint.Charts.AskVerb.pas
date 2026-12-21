@@ -243,8 +243,7 @@ uses
   , DRagLint.Charts.DocInsight, DRagLint.Charts.Render
   , DRagLint.Charts.Question
   , DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Pairs, DRagLint.Charts.Tools
-  , DRagLint.Storage.FileMembership  // dl:unit DRagLint.Storage.FileMembership accepted -- GDlOnlyEdgeShadow, the run's --dl-only for every reader open
-  , DRagLint.CLI.EdgeMode  // dl:unit DRagLint.CLI.EdgeMode accepted -- the edge census line every chart run prints (2.2 LSPLINT)
+  , DRagLint.CLI.EdgeMode { 2.2 LSPLINT: --dl-only and the edge census line every chart run prints }
   ;
 
 const
@@ -702,7 +701,7 @@ begin
   end;
   R.CheckFreshness(pErr);
   { 2.2 LSPLINT: --dl-only hides the lsp edges from every reader of the chart; the census says which edges it read }
-  GDlOnlyEdgeShadow:= pArgs.DlOnly;
+  SetDlOnlyEdges(pArgs.DlOnly);
   pErr(TakeEdgeCensus(R.Args.DbPath).Line);
 
   var Opts:= DefaultProduceOptions;
@@ -765,7 +764,7 @@ begin
       Result:= ASK_VERB_EXIT_REFUSED;
     end;
   end;
-  GDlOnlyEdgeShadow:= False; { 2.2 LSPLINT: an in-process host's next run starts with every edge }
+  SetDlOnlyEdges(False); { 2.2 LSPLINT: an in-process host's next run starts with every edge }
 end;
 
 function RunAskVerbFromCommandLine: Integer;
