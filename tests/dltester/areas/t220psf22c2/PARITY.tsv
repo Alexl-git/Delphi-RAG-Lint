@@ -38,3 +38,97 @@ autotest__run_cond_select_guard	C1 no manifest beside the engine (none resolved)
 autotest__run_cond_select_guard	C2 a manifest whose every path lies inside the run folder: nothing to refuse	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
 autotest__run_cond_select_guard	C3 DRAGLINT_MANIFEST naming the planted manifest (none beside the exe): the guard follows the engine and refuses	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
 autotest__run_cond_select_guard	C4 the same engine folder with no manifest: run_cond_select.ps1 is NOT refused and runs to its summary line	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	local 0 the untouched copy builds	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	local 1 planned (exit 0), no base-class refusal	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	local 2 the follower applies cycle 1 (exit 0)	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	local 3 Customers.pas no longer names TOrder as a type	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	local 4 the cycle is gone after a re-index	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	local 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	local 6 its stdout is byte-identical to the untouched build's	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	localfor 0 the untouched copy builds	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	localfor 1 planned (exit 0), no base-class refusal	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	localfor 2 the follower applies cycle 1 (exit 0)	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	localfor 3 Customers.pas no longer names TOrder as a type	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	localfor 4 the cycle is gone after a re-index	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	localfor 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	localfor 6 its stdout is byte-identical to the untouched build's	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	list 0 the untouched copy builds	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	list 1 planned (exit 0), no base-class refusal	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	list 2 the follower applies cycle 1 (exit 0)	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	list 3 Customers.pas no longer names TOrder as a type	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	list 4 the cycle is gone after a re-index	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	list 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	list 6 its stdout is byte-identical to the untouched build's	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	plainfield 0 the untouched copy builds	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	plainfield 1 planned (exit 0), no base-class refusal	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	plainfield 2 the follower applies cycle 1 (exit 0)	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	plainfield 3 Customers.pas no longer names TOrder as a type	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	plainfield 4 the cycle is gone after a re-index	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	plainfield 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	plainfield 6 its stdout is byte-identical to the untouched build's	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	plainfieldfree 0 the untouched copy builds	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	plainfieldfree 1 planned (exit 0), no base-class refusal	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	plainfieldfree 2 the follower applies cycle 1 (exit 0)	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	plainfieldfree 3 Customers.pas no longer names TOrder as a type	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	plainfieldfree 4 the cycle is gone after a re-index	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	plainfieldfree 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	plainfieldfree 6 its stdout is byte-identical to the untouched build's	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	accessor 0 the untouched copy builds	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	accessor 1 planned (exit 0), no base-class refusal	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	accessor 2 the follower applies cycle 1 (exit 0)	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	accessor 3 Customers.pas no longer names TOrder as a type	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	accessor 4 the cycle is gone after a re-index	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	accessor 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	accessor 6 its stdout is byte-identical to the untouched build's	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	pc0 the field line was changed back	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_b4_dcc	pc1 it does NOT compile (the build check has teeth)	TDLT4e6CyclefixB4DccTest	exe	check-for-check
+autotest__run_cyclefix_c1_guarded_dcc	s0	TDLT170agCyclefixC1GuardedDccTest.TT170agCyclefixC1GuardedDccCheck	exe	check-for-check
+autotest__run_cyclefix_c1_guarded_dcc	guardedas prep.base	TDLT170agCyclefixC1GuardedDccTest.TT170agCyclefixC1GuardedDccCheck	exe	check-for-check
+autotest__run_cyclefix_c1_guarded_dcc	guardedas prep.edit	TDLT170agCyclefixC1GuardedDccTest.TT170agCyclefixC1GuardedDccCheck	exe	check-for-check
+autotest__run_cyclefix_c1_guarded_dcc	guardedas 0	TDLT170agCyclefixC1GuardedDccTest.TT170agCyclefixC1GuardedDccCheck	exe	check-for-check
+autotest__run_cyclefix_c1_guarded_dcc	guardedas 1	TDLT170agCyclefixC1GuardedDccTest.TT170agCyclefixC1GuardedDccCheck	exe	check-for-check
+autotest__run_cyclefix_c1_guarded_dcc	guardedas 2	TDLT170agCyclefixC1GuardedDccTest.TT170agCyclefixC1GuardedDccCheck	exe	check-for-check
+autotest__run_cyclefix_c1_guarded_dcc	guardedas 3	TDLT170agCyclefixC1GuardedDccTest.TT170agCyclefixC1GuardedDccCheck	exe	check-for-check
+autotest__run_cyclefix_c1_guarded_dcc	guardedas 4	TDLT170agCyclefixC1GuardedDccTest.TT170agCyclefixC1GuardedDccCheck	exe	check-for-check
+autotest__run_cyclefix_c1_guarded_dcc	guardedas 5	TDLT170agCyclefixC1GuardedDccTest.TT170agCyclefixC1GuardedDccCheck	exe	check-for-check
+autotest__run_cyclefix_c1_guarded_dcc	guardedcast prep.base	TDLT170agCyclefixC1GuardedDccTest.TT170agCyclefixC1GuardedDccCheck	exe	check-for-check
+autotest__run_cyclefix_c1_guarded_dcc	guardedcast prep.edit	TDLT170agCyclefixC1GuardedDccTest.TT170agCyclefixC1GuardedDccCheck	exe	check-for-check
+autotest__run_cyclefix_c1_guarded_dcc	guardedcast 0	TDLT170agCyclefixC1GuardedDccTest.TT170agCyclefixC1GuardedDccCheck	exe	check-for-check
+autotest__run_cyclefix_c1_guarded_dcc	guardedcast 1	TDLT170agCyclefixC1GuardedDccTest.TT170agCyclefixC1GuardedDccCheck	exe	check-for-check
+autotest__run_cyclefix_c1_guarded_dcc	guardedcast 2	TDLT170agCyclefixC1GuardedDccTest.TT170agCyclefixC1GuardedDccCheck	exe	check-for-check
+autotest__run_cyclefix_c1_guarded_dcc	guardedcast 3	TDLT170agCyclefixC1GuardedDccTest.TT170agCyclefixC1GuardedDccCheck	exe	check-for-check
+autotest__run_cyclefix_c1_guarded_dcc	guardedcast 4	TDLT170agCyclefixC1GuardedDccTest.TT170agCyclefixC1GuardedDccCheck	exe	check-for-check
+autotest__run_cyclefix_c1_guarded_dcc	guardedcast 5	TDLT170agCyclefixC1GuardedDccTest.TT170agCyclefixC1GuardedDccCheck	exe	check-for-check
+autotest__run_cyclefix_c1_guarded_dcc	pc0	TDLT170agCyclefixC1GuardedDccTest.TT170agCyclefixC1GuardedDccCheck	exe	check-for-check
+autotest__run_cyclefix_c1_guarded_dcc	pc1	TDLT170agCyclefixC1GuardedDccTest.TT170agCyclefixC1GuardedDccCheck	exe	check-for-check
+autotest__run_cyclefix_c1_guarded_dcc	pc2	TDLT170agCyclefixC1GuardedDccTest.TT170agCyclefixC1GuardedDccCheck	exe	check-for-check
+autotest__run_cyclefix_c1_guarded_dcc	z1	TDLT170agCyclefixC1GuardedDccTest.TT170agCyclefixC1GuardedDccCheck	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	s0	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castmember prep.base	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castmember prep.edit	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castmember 0	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castmember 1	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castmember 2	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castmember 3	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castmember 4	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castmember 5	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castowner prep.base	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castowner prep.edit	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castowner 0	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castowner 1	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castowner 2	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castowner 3	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castowner 4	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castowner 5	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castwrite prep.base	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castwrite prep.edit	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castwrite 0	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castwrite 1	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castwrite 2	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castwrite 3	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castwrite 4	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	castwrite 5	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	pc0	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	pc1	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	pc2	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check
+autotest__run_cyclefix_c7_typecast_dcc	z1	TDLT170agCyclefixC7TypecastDccTest	exe	check-for-check

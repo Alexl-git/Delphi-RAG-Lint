@@ -1912,3 +1912,6 @@ lint-project__lh-types__run_lh_types	9f368dd9c	PASS	PASS	exe
 autotest__run_battery_tier_guard	9f368dd9c	PASS	PASS	exe
 autotest__run_cond_select	dedf454b0	PASS	PASS	exe
 autotest__run_cond_select_guard	dedf454b0	PASS	PASS	exe
+autotest__run_cyclefix_b4_dcc	dedf454b0	PASS	PASS	exe
+autotest__run_cyclefix_c1_guarded_dcc	dedf454b0	PASS	PASS	exe
+autotest__run_cyclefix_c7_typecast_dcc	dedf454b0	PASS	PASS	exe

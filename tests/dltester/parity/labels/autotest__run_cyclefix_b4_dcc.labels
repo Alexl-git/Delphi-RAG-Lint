@@ -1,0 +1,45 @@
+# autotest__run_cyclefix_b4_dcc	static+runtime labels; the twin's check ids (1:1 with the runner's Check lines, same count); seed: the 2.2 PSF22C2 AGREE run
+local 0 the untouched copy builds	static+runtime	1	
+local 1 planned (exit 0), no base-class refusal	static+runtime	1	
+local 2 the follower applies cycle 1 (exit 0)	static+runtime	1	
+local 3 Customers.pas no longer names TOrder as a type	static+runtime	1	
+local 4 the cycle is gone after a re-index	static+runtime	1	
+local 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	static+runtime	1	
+local 6 its stdout is byte-identical to the untouched build's	static+runtime	1	
+localfor 0 the untouched copy builds	static+runtime	1	
+localfor 1 planned (exit 0), no base-class refusal	static+runtime	1	
+localfor 2 the follower applies cycle 1 (exit 0)	static+runtime	1	
+localfor 3 Customers.pas no longer names TOrder as a type	static+runtime	1	
+localfor 4 the cycle is gone after a re-index	static+runtime	1	
+localfor 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	static+runtime	1	
+localfor 6 its stdout is byte-identical to the untouched build's	static+runtime	1	
+list 0 the untouched copy builds	static+runtime	1	
+list 1 planned (exit 0), no base-class refusal	static+runtime	1	
+list 2 the follower applies cycle 1 (exit 0)	static+runtime	1	
+list 3 Customers.pas no longer names TOrder as a type	static+runtime	1	
+list 4 the cycle is gone after a re-index	static+runtime	1	
+list 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	static+runtime	1	
+list 6 its stdout is byte-identical to the untouched build's	static+runtime	1	
+plainfield 0 the untouched copy builds	static+runtime	1	
+plainfield 1 planned (exit 0), no base-class refusal	static+runtime	1	
+plainfield 2 the follower applies cycle 1 (exit 0)	static+runtime	1	
+plainfield 3 Customers.pas no longer names TOrder as a type	static+runtime	1	
+plainfield 4 the cycle is gone after a re-index	static+runtime	1	
+plainfield 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	static+runtime	1	
+plainfield 6 its stdout is byte-identical to the untouched build's	static+runtime	1	
+plainfieldfree 0 the untouched copy builds	static+runtime	1	
+plainfieldfree 1 planned (exit 0), no base-class refusal	static+runtime	1	
+plainfieldfree 2 the follower applies cycle 1 (exit 0)	static+runtime	1	
+plainfieldfree 3 Customers.pas no longer names TOrder as a type	static+runtime	1	
+plainfieldfree 4 the cycle is gone after a re-index	static+runtime	1	
+plainfieldfree 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	static+runtime	1	
+plainfieldfree 6 its stdout is byte-identical to the untouched build's	static+runtime	1	
+accessor 0 the untouched copy builds	static+runtime	1	
+accessor 1 planned (exit 0), no base-class refusal	static+runtime	1	
+accessor 2 the follower applies cycle 1 (exit 0)	static+runtime	1	
+accessor 3 Customers.pas no longer names TOrder as a type	static+runtime	1	
+accessor 4 the cycle is gone after a re-index	static+runtime	1	
+accessor 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	static+runtime	1	
+accessor 6 its stdout is byte-identical to the untouched build's	static+runtime	1	
+pc0 the field line was changed back	static+runtime	1	
+pc1 it does NOT compile (the build check has teeth)	static+runtime	1	
