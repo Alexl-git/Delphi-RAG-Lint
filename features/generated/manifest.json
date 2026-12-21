@@ -11236,14 +11236,14 @@
       "status": "shipped",
       "since": "2.1.0",
       "summary": "Moves a unit-level routine, constant or type to another unit (with the uses entries it needs), or a class member to another class; refuses with a named reason",
-      "intro": "Read this when a declaration sits in the wrong unit or class. --to-unit: the declaration goes to the target's interface, a body to its implementation, every user gains the target in uses. --to-class: a field, method or property moves up to an ancestor, or a method moves to the class of a field and the old one becomes a delegate; callers are not edited. Refusals are named (uses cycle, name clash, self-use, virtual chain, published member). --apply goes through the compile gate.",
+      "intro": "Read this when a declaration sits in the wrong unit or class. --to-unit: the declaration goes to the target's interface, a body to its implementation, every user gains the target in uses. --to-class: a member moves up to an ancestor, or a method moves to the class of a field and the old one becomes a delegate; the class may be in another unit, which gains the uses it needs. Callers are not edited. Refusals are named (uses cycle, name clash, self-use, visibility, virtual chain). --apply goes through the compile gate.",
       "wikiPage": "move-member",
       "surfaces": [
         {
           "type": "cli",
           "verb": "move-member",
           "example": "drag-lint move-member --name <unit.Symbol> --to-unit <Unit> --plan --db <db>",
-          "usage": "drag-lint move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class> [--via <Field>]) (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]  - move one unit-level routine, const or type to another unit (with the uses entries it needs), or one class member to another class (pull-up to an ancestor, or to the class of a field with a delegate left behind); refuses with a named code",
+          "usage": "drag-lint move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class> [--via <Field>] [--widen-visibility]) (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]  - move one unit-level routine, const or type to another unit (with the uses entries it needs), or one class member to another class of the same or another unit (pull-up to an ancestor, or to the class of a field with a delegate left behind; across units the target unit gains the uses entries it needs, cycle checked, and --widen-visibility makes a member another unit could not see public); refuses with a named code",
           "flags": [
             {
               "name": "--name",
@@ -11260,6 +11260,9 @@
             {
               "name": "--via",
               "arg": "<Field>"
+            },
+            {
+              "name": "--widen-visibility"
             },
             {
               "name": "--plan"
@@ -11332,14 +11335,18 @@
         {
           "ask": "Can I pull this method up into the base class, or hand it to the class of a field?",
           "command": "drag-lint move-member --name <unit.TFoo.Member> --to-class <TBar> --plan --db <db>"
+        },
+        {
+          "ask": "Can I pull a private method up into a base class that lives in another unit?",
+          "command": "drag-lint move-member --name <unit.TFoo.Member> --to-class <TBase> --widen-visibility --plan --db <db>"
         }
       ],
-      "notes": "2.1 F20 engine + F21 verb; 2.2 F23 class members (--to-class, --via); guard areas v210f20 / v210f21 / v220f23",
+      "notes": "2.1 F20 engine + F21 verb; 2.2 F23 class members (--to-class, --via); 2.2 F23C target class in another unit (--widen-visibility); guard areas v210f20 / v210f21 / v220f23 / v220f23c",
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
         "build": "2.0.0",
-        "surfaceHash": "9844965b246c5f4ef702ce8c092a9e36c10cd3310bae242edb35b19ffd35cf71"
+        "surfaceHash": "2fcc4fbb4a2a30ced6341a484b271189a01b0d24f7f6bf3026d477cf58a0c858"
       }
     },
     {

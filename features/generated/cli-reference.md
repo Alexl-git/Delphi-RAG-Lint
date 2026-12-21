@@ -1849,7 +1849,7 @@ Described in [Migrate saved reports](../../docs/wiki/migrate-reports.md).
 Moves a unit-level routine, constant or type to another unit (with the uses entries it needs), or a class member to another class; refuses with a named reason.
 
 ```text
-drag-lint move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class> [--via <Field>]) (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]  - move one unit-level routine, const or type to another unit (with the uses entries it needs), or one class member to another class (pull-up to an ancestor, or to the class of a field with a delegate left behind); refuses with a named code
+drag-lint move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class> [--via <Field>] [--widen-visibility]) (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]  - move one unit-level routine, const or type to another unit (with the uses entries it needs), or one class member to another class of the same or another unit (pull-up to an ancestor, or to the class of a field with a delegate left behind; across units the target unit gains the uses entries it needs, cycle checked, and --widen-visibility makes a member another unit could not see public); refuses with a named code
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1858,6 +1858,7 @@ drag-lint move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class
 | `--to-unit` | `<Unit>` |  |  |
 | `--to-class` | `<Class>` |  |  |
 | `--via` | `<Field>` |  |  |
+| `--widen-visibility` |  |  |  |
 | `--plan` |  |  |  |
 | `--apply` |  |  |  |
 | `--preview-json` |  |  |  |

@@ -9213,6 +9213,7 @@
       "wikiPage": "test-results",
       "usage": "import-tests --in <results.xml> [--in <results.xml> ...] --db <db> [--json]",
       "summary": "reads the result file of a test run (NUnit 2 as DUnitX writes it, NUnit 3, or JUnit; the root element decides, any other root is refused by name)\nand matches every test to a [Test] method of the index (unit + class + method; a data-driven case matches its method and stays its own row).\nKeeps the last import in <db>.tests.json and adds one summary line (date, counts, failed names) to <db>.tests.jsonl; the index is not written.\nMachine name, user name and working folder of the file are never kept. Tests that match no method are listed.\nExit 0 = imported; 1 = a file could not be written; 2 = usage, a missing file, an unknown root element or an unreadable index; 3 = unknown flag.",
+      "writes": true,
       "params": [
         {
           "name": "--in",
@@ -12949,8 +12950,8 @@
       "title": "Move a routine, constant, type or class member",
       "about": "Moves a unit-level routine, constant or type to another unit (with the uses entries it needs), or a class member to another class; refuses with a named reason",
       "wikiPage": "move-member",
-      "usage": "move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class> [--via <Field>]) (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]",
-      "summary": "- move one unit-level routine, const or type to another unit (with the uses entries it needs), or one class member to another class (pull-up to an ancestor, or to the class of a field with a delegate left behind); refuses with a named code\nsee wiki page: move-member",
+      "usage": "move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class> [--via <Field>] [--widen-visibility]) (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]",
+      "summary": "- move one unit-level routine, const or type to another unit (with the uses entries it needs), or one class member to another class of the same or another unit (pull-up to an ancestor, or to the class of a field with a delegate left behind; across units the target unit gains the uses entries it needs, cycle checked, and --widen-visibility makes a member another unit could not see public); refuses with a named code\nsee wiki page: move-member",
       "params": [
         {
           "name": "--name",
@@ -12976,6 +12977,11 @@
           "name": "--via",
           "arg": "<Field>",
           "kind": "value",
+          "alternative": true
+        },
+        {
+          "name": "--widen-visibility",
+          "kind": "switch",
           "alternative": true
         },
         {
@@ -13054,7 +13060,7 @@
           "required": true,
           "alternatives": [
             ["--to-unit"],
-            ["--to-class", "--via"]
+            ["--to-class", "--via", "--widen-visibility"]
           ]
         },
         {

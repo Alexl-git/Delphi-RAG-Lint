@@ -124,6 +124,21 @@ type
     ParentId: Int64;
   end;
 
+  /// <summary>One reference of the moved text with the symbol it resolves to, as CollectNeeds reads it.</summary>
+  TCmRef = record
+    Name: string;
+    SymId: Int64;
+    Line: Integer;
+    QName: string;
+    FileId: Int64;
+    Section: string;
+    ParentId: Int64;
+    ParentKind: string;
+    Modifiers: string;
+    Path: string;
+    ParentName: string;
+  end;
+
   /// <summary>Raised inside the planner to stop with a refusal; never leaves PlanMoveClassMember.</summary>
   ECmRefused = class(Exception)
   public
@@ -174,6 +189,10 @@ type
     function CrossUnitUser: string;
     procedure CheckVisibility;
     procedure AddNeed(pFileId: Int64; const pPath: string; pUnitFileId: Int64; const pSection: string);
+    function TargetChain: TList<Int64>;
+    function NeedsNothing(const pRef: TCmRef): Boolean;
+    procedure TakeRef(const pRef: TCmRef; pChain: TList<Int64>; const pSection: string);
+    procedure AddUnresolvedNeeds(pInDecl, pInBody: Boolean; const pDeclSection: string);
     procedure CollectNeeds;
     function TargetBodyAnchor: Integer;
     procedure MoveBody(const pHeader: string; pFrom: Integer; pDelete: Boolean);
@@ -614,14 +633,14 @@ begin
   finally
     Q.Free;
   end;
-  if (FPath = '') or not TFile.Exists(FPath) then
-    Refuse(mmrCallerOutsideIndex, '%s: the index names this file but it is not on disk', [ExtractFileName(FPath)]);
-  FLines.Text:= TFile.ReadAllText(FPath);
-  MaskLines(FLines, FMasked);
   if not FCrossUnit then FTgtPath:= FPath;
-  if (FTgtPath = '') or not TFile.Exists(FTgtPath) then
-    Refuse(mmrCallerOutsideIndex, '%s: the index names this file but it is not on disk', [ExtractFileName(FTgtPath)]);
-  FTgtLines.Text:= TFile.ReadAllText(FTgtPath);
+  var Paths: TArray<string>:= [FPath, FTgtPath];
+  for var Path in Paths do
+    if (Path = '') or not TFile.Exists(Path) then
+      Refuse(mmrCallerOutsideIndex, '%s: the index names this file but it is not on disk', [ExtractFileName(Path)]);
+  FLines.Text:= TFile.ReadAllText(FPath);  // dl:ok taint-path-traversal@e5a1 -- REVIEWED 2026-12-21 F23C: the path is a files.path row of the project index the caller opened (a weak flow through the store connection), never user input
+  MaskLines(FLines, FMasked);
+  FTgtLines.Text:= if FCrossUnit then TFile.ReadAllText(FTgtPath) else FLines.Text;  // dl:ok taint-path-traversal@34ce -- REVIEWED 2026-12-21 F23C: the path is a files.path row of the project index the caller opened (a weak flow through the store connection), never user input
   MaskLines(FTgtLines, FTgtMasked);
 end;
 
@@ -952,32 +971,95 @@ begin
   FNeeds.Add(N);
 end;
 
+{ The target's class and its indexed ancestors: what the moved text reaches of them it reaches by inheritance. The
+  caller frees the list. }
+function TCmPlanner.TargetChain: TList<Int64>;
+begin
+  Result:= TList<Int64>.Create;
+  Result.Add(FTarget.Id);
+  var Cur:= FTarget.Id;
+  for var Depth:= 1 to CMaxDepth do
+  begin
+    var AncName: string;
+    Cur:= FirstAncestor(Cur, AncName);
+    if (Cur = 0) or Result.Contains(Cur) then Break;
+    Result.Add(Cur);
+  end;
+end;
+
+{ A reference that needs nothing: the member itself, its parameters and locals, the class qualifier of its
+  implementation header, or a symbol of the target's own unit. }
+function TCmPlanner.NeedsNothing(const pRef: TCmRef): Boolean;
+begin
+  var Own:= (pRef.SymId = FMember.Id) or (pRef.ParentId = FMember.Id) or
+    StartsText(LowerCase(FMember.QName) + '.', pRef.QName);
+  var Qualifier:= (pRef.SymId = FSource.Id) and (pRef.Line = FMember.ImplStart);
+  Result:= Own or Qualifier or (pRef.FileId = FTarget.FileId);
+end;
+
+{ One resolved reference of the moved text: a uses need of the target's unit, nothing, or a refusal. }
+procedure TCmPlanner.TakeRef(const pRef: TCmRef; pChain: TList<Int64>; const pSection: string);
+begin
+  if NeedsNothing(pRef) then Exit;
+  var At:= Format('%s:%d', [ExtractFileName(pRef.Path), pRef.Line]);
+  if MatchText(pRef.ParentKind, CMemberParents) then
+  begin
+    { a member: no uses entry, but private / protected ones of a class outside the target's chain stay behind }
+    var Hidden:= ContainsText(pRef.Modifiers, 'private') or ContainsText(pRef.Modifiers, 'protected');
+    if Hidden and not pChain.Contains(pRef.ParentId) then
+      Refuse(mmrNotVisible, '%s names %s.%s (%s), %s; %s in %s cannot see it', [FReq.Symbol, pRef.ParentName,
+        pRef.Name, At, VisibilityOf(pRef.Modifiers), FTarget.Name, ExtractFileName(FTgtPath)]);
+    Exit;
+  end;
+  if SameText(pRef.Section, CImplSection) then
+    Refuse(mmrNotVisible, '%s names %s (%s), declared in the implementation section of %s; %s cannot see it',
+      [FReq.Symbol, pRef.Name, At, UnitOfPath(pRef.Path), ExtractFileName(FTgtPath)]);
+  if SameText(ExtractFileExt(pRef.Path), '.dpr') then
+    Refuse(mmrNotVisible, '%s names %s, declared in the program %s; a unit cannot use a program', [FReq.Symbol, pRef.Name,
+      ExtractFileName(pRef.Path)]);
+  if not SameText(ExtractFileExt(pRef.Path), '.pas') then
+    Refuse(mmrUnparsedSite, '%s names %s, declared in %s (not a unit); the planner cannot name its unit', [FReq.Symbol,
+      pRef.Name, ExtractFileName(pRef.Path)]);
+  AddNeed(FTarget.FileId, pRef.Path, pRef.FileId, pSection);
+end;
+
+{ An unresolved name may come from any library unit the member's unit uses there: the target gains the ones it lacks
+  (F20's compile-safe superset). }
+procedure TCmPlanner.AddUnresolvedNeeds(pInDecl, pInBody: Boolean; const pDeclSection: string);
+begin
+  if not (pInDecl or pInBody) then Exit;
+  var Q:= Query('SELECT unit_name, LOWER(section) FROM unit_uses WHERE file_id = :a AND target_file_id IS NULL ' +
+    'ORDER BY start_line, start_col', [FMember.FileId]);
+  try
+    while not Q.Eof do
+    begin
+      var Sec:= Q.Fields[1].AsString;
+      if (Sec = CIntfSection) and pInDecl then AddNeed(FTarget.FileId, Q.Fields[0].AsString, 0, pDeclSection)
+      else if (Sec = CIntfSection) or ((Sec = CImplSection) and pInBody) then
+        AddNeed(FTarget.FileId, Q.Fields[0].AsString, 0, CImplSection);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
 { Across units: what the moved text names. A unit-level symbol of another unit becomes a uses entry of the target's
-  unit (interface for the declaration, implementation for the body); what that unit could not see refuses. }
+  unit (interface for the declaration, implementation for the body); what that unit could not see refuses. A delegate
+  also needs the member's unit to see the target's (met when the field's type resolves; the need is then dropped). }
 procedure TCmPlanner.CollectNeeds;
 begin
   if not FCrossUnit then Exit;
   var DeclSec:= if FTgtSection = CImplSection then CImplSection else CIntfSection;
-  var Prefix:= LowerCase(FMember.QName) + '.';
   var BodyLo:= if IsRoutine then FMember.ImplStart else 0;
   var BodyHi:= if IsRoutine then FMember.ImplEnd else 0;
   var UnresolvedDecl:= False;
   var UnresolvedBody:= False;
-  { the target's class and its ancestors: what the moved text reaches of them is reached by inheritance or as public }
-  var Chain:= TList<Int64>.Create;
+  var Chain:= TargetChain;
   try
-    Chain.Add(FTarget.Id);
-    var Cur:= FTarget.Id;
-    for var Depth:= 1 to CMaxDepth do
-    begin
-      var AncName: string;
-      Cur:= FirstAncestor(Cur, AncName);
-      if (Cur = 0) or Chain.Contains(Cur) then Break;
-      Chain.Add(Cur);
-    end;
     var Q:= Query('SELECT r.name_text, COALESCE(r.symbol_id, 0), r.start_line, COALESCE(d.qualified_name, ''''), ' +
-      'COALESCE(d.file_id, 0), COALESCE(d.section, ''''), COALESCE(d.start_line, 0), COALESCE(d.parent_id, 0), ' +
-      'COALESCE(p.kind, ''''), COALESCE(d.modifiers, ''''), COALESCE(f.path, ''''), COALESCE(p.name, '''') FROM refs r ' +
+      'COALESCE(d.file_id, 0), COALESCE(d.section, ''''), COALESCE(d.parent_id, 0), COALESCE(p.kind, ''''), ' +
+      'COALESCE(d.modifiers, ''''), COALESCE(f.path, ''''), COALESCE(p.name, '''') FROM refs r ' +
       'LEFT JOIN symbols d ON d.id = r.symbol_id LEFT JOIN symbols p ON p.id = d.parent_id ' +
       'LEFT JOIN files f ON f.id = d.file_id WHERE r.file_id = :a AND ((r.start_line BETWEEN :b AND :c) OR ' +
       '(r.start_line BETWEEN :d AND :e)) ORDER BY r.start_line, r.start_col',
@@ -985,41 +1067,22 @@ begin
     try
       while not Q.Eof do
       begin
-        var RefName:= Q.Fields[0].AsString;
-        var SymId:= Q.Fields[1].AsLargeInt;
-        var Line:= Q.Fields[2].AsInteger;
-        var InDecl:= InRange(Line, FMember.StartLine, FMember.EndLine);
-        var DFile:= Q.Fields[4].AsLargeInt;
-        var DPath:= Q.Fields[10].AsString;
-        var ParentId:= Q.Fields[7].AsLargeInt;
-        if SymId = 0 then
-        begin
-          if not SameText(RefName, 'Result') then
-            if InDecl then UnresolvedDecl:= True else UnresolvedBody:= True;
-        end
-        else if (SymId = FMember.Id) or (ParentId = FMember.Id) or StartsText(Prefix, Q.Fields[3].AsString) or
-          ((SymId = FSource.Id) and (Line = FMember.ImplStart)) or (DFile = FTarget.FileId) then
-          { the member's own parts, the header's class qualifier, and what the target's unit declares need nothing }
-        else if MatchText(Q.Fields[8].AsString, CMemberParents) then
-        begin
-          { a member: no uses entry, but private / protected ones of a class outside the target's chain stay behind }
-          if not Chain.Contains(ParentId) and (ContainsText(Q.Fields[9].AsString, 'private') or
-            ContainsText(Q.Fields[9].AsString, 'protected')) then
-            Refuse(mmrNotVisible, '%s names %s.%s (%s:%d), %s in %s; %s in %s cannot see it', [FReq.Symbol,
-              Q.Fields[11].AsString, RefName, ExtractFileName(DPath), Line, VisibilityOf(Q.Fields[9].AsString),
-              ExtractFileName(DPath), FTarget.Name, ExtractFileName(FTgtPath)]);
-        end
-        else if SameText(Q.Fields[5].AsString, CImplSection) then
-          Refuse(mmrNotVisible, '%s names %s (%s:%d), declared in the implementation section of %s; %s cannot see it',
-            [FReq.Symbol, RefName, ExtractFileName(DPath), Q.Fields[6].AsInteger, UnitOfPath(DPath), ExtractFileName(FTgtPath)])
-        else if SameText(ExtractFileExt(DPath), '.dpr') then
-          Refuse(mmrNotVisible, '%s names %s, declared in the program %s; a unit cannot use a program', [FReq.Symbol, RefName,
-            ExtractFileName(DPath)])
-        else if not SameText(ExtractFileExt(DPath), '.pas') then
-          Refuse(mmrUnparsedSite, '%s names %s, declared in %s (not a unit); the planner cannot name its unit',
-            [FReq.Symbol, RefName, ExtractFileName(DPath)])
-        else
-          AddNeed(FTarget.FileId, DPath, DFile, if InDecl then DeclSec else CImplSection);
+        var R:= Default(TCmRef);
+        R.Name:= Q.Fields[0].AsString;
+        R.SymId:= Q.Fields[1].AsLargeInt;
+        R.Line:= Q.Fields[2].AsInteger;
+        R.QName:= Q.Fields[3].AsString;
+        R.FileId:= Q.Fields[4].AsLargeInt;
+        R.Section:= Q.Fields[5].AsString;
+        R.ParentId:= Q.Fields[6].AsLargeInt;
+        R.ParentKind:= Q.Fields[7].AsString;
+        R.Modifiers:= Q.Fields[8].AsString;
+        R.Path:= Q.Fields[9].AsString;
+        R.ParentName:= Q.Fields[10].AsString;
+        var InDecl:= InRange(R.Line, FMember.StartLine, FMember.EndLine);
+        if R.SymId <> 0 then TakeRef(R, Chain, if InDecl then DeclSec else CImplSection)
+        else if not SameText(R.Name, 'Result') then
+          if InDecl then UnresolvedDecl:= True else UnresolvedBody:= True;
         Q.Next;
       end;
     finally
@@ -1028,36 +1091,14 @@ begin
   finally
     Chain.Free;
   end;
-  { an unresolved name may come from any library unit the member's unit uses there: the target gains the ones it lacks
-    (F20's compile-safe superset) }
-  if UnresolvedDecl or UnresolvedBody then
-  begin
-    var Q:= Query('SELECT unit_name, LOWER(section) FROM unit_uses WHERE file_id = :a AND target_file_id IS NULL ' +
-      'ORDER BY start_line, start_col', [FMember.FileId]);
-    try
-      while not Q.Eof do
-      begin
-        var Sec:= Q.Fields[1].AsString;
-        if (Sec = CIntfSection) and UnresolvedDecl then AddNeed(FTarget.FileId, Q.Fields[0].AsString, 0, DeclSec)
-        else if (Sec = CIntfSection) or ((Sec = CImplSection) and UnresolvedBody) then
-          AddNeed(FTarget.FileId, Q.Fields[0].AsString, 0, CImplSection);
-        Q.Next;
-      end;
-    finally
-      Q.Free;
-    end;
-  end;
-  { a delegate: the member's unit calls the target through the field, so it must see the target's unit (it does when
-    the field's type resolves; the need is then dropped as met) }
-  if FMode = CModeDelegate then
-  begin
-    var Q:= Query('SELECT COALESCE(section, '''') FROM symbols WHERE id = :a', [FSource.Id]);
-    try
-      AddNeed(FSource.FileId, FTgtPath, FTarget.FileId,
-        if (not Q.Eof) and SameText(Q.Fields[0].AsString, CImplSection) then CImplSection else CIntfSection);
-    finally
-      Q.Free;
-    end;
+  AddUnresolvedNeeds(UnresolvedDecl, UnresolvedBody, DeclSec);
+  if FMode <> CModeDelegate then Exit;
+  var S:= Query('SELECT COALESCE(section, '''') FROM symbols WHERE id = :a', [FSource.Id]);
+  try
+    AddNeed(FSource.FileId, FTgtPath, FTarget.FileId,
+      if (not S.Eof) and SameText(S.Fields[0].AsString, CImplSection) then CImplSection else CIntfSection);
+  finally
+    S.Free;
   end;
 end;
 

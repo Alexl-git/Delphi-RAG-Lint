@@ -28,7 +28,7 @@ Eight more tools show what a refactoring would change and never change it. Each 
 | `narrow_param` | Preview narrowing a parameter type | **`routine`** or **`all`**, `param`, `show_bound` | `narrow-param` |
 | `unwith` | Preview removing with blocks | `in`, `line` | `unwith` |
 | `create_enum_helper` | Preview a record helper for an enum | **`qname`**, `methods`, `tostring` | `create-enum-helper` |
-| `move_member` | Preview moving a routine, constant or type to another unit, or a class member to another class | **`name`**, `to_unit` or `to_class`, `via` | `move-member` |
+| `move_member` | Preview moving a routine, constant or type to another unit, or a class member to another class | **`name`**, `to_unit` or `to_class`, `via`, `widen_visibility` | `move-member` |
 
 `extract_interface` already carries the options of the coming multi-class extraction: `classes` (several source classes) and `own_unit` (the interface in its own unit). Until they ship, a call that uses one returns a `refactor-preview/1` document refused with the code `not-yet-supported`.
 

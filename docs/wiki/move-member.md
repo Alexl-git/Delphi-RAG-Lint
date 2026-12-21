@@ -5,19 +5,19 @@ entries every user of it needs. Reach for it when a declaration sits in the wron
 `uses` clause, a hidden uses cycle or a name that quietly binds to a different declaration after the move.
 
 With `--to-unit` it moves a **unit-level** symbol: a routine, a `const` or a `type` declared in a unit's interface
-section. With `--to-class` it moves a **class member** (a field, method or property) to another class of the same unit;
+section. With `--to-class` it moves a **class member** (a field, method or property) to another class, of the same unit or of another unit;
 see [Moving a class member](#moving-a-class-member---to-class) below.
 
 ## Running it from the CLI
 
 ```
-drag-lint move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class> [--via <Field>])
+drag-lint move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class> [--via <Field>] [--widen-visibility])
                       (--plan | --apply [--project <X.dproj>] | --preview-json)
                       --db <db> [--json|--format json] [--no-backup] [--no-compile-gate]
                       [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]
 ```
 
-Give exactly one of `--to-unit` and `--to-class`; `--via` only with `--to-class`.
+Give exactly one of `--to-unit` and `--to-class`; `--via` and `--widen-visibility` only with `--to-class`.
 
 `--plan` writes nothing and prints the plan: the uses entries added and the edits (a delete or an insert, per file and
 line). `--preview-json` prints the same plan as `refactor-preview/1`: the files with unified hunks and the `apply_cmd`
@@ -86,20 +86,42 @@ neither edits a caller:
   methods delegate. When several fields have the target type, name one with `--via FBar`.
 
 `--json` adds `target_class` and `mode` (`pull-up` or `delegate`) to `move-member/1`; the plan text shows `mode:`.
-Slice 2 moves within one unit: the target class must be declared in the member's unit.
+
+### Target class in another unit
+
+The target class may live in another unit of the project (2.2), when it is declared in that unit's interface section:
+
+* **pull-up across units** -- the declaration moves into the ancestor as above, and so does the implementation: it leaves
+  the member's unit and goes to the end of the ancestor's implementation (before `initialization`, `finalization` or the
+  final `end.`), its header requalified.
+* **delegate across units** -- the field type's unit gains the declaration and the body; the member's unit keeps the
+  one-line delegate.
+* The target's unit gains the `uses` entries the moved text needs: a unit the **declaration** names goes into its
+  interface `uses`, a unit only the **body** names into its implementation `uses` -- enough to compile, and an
+  implementation entry never closes an interface cycle. An interface entry that would close a cycle refuses
+  `uses-cycle` with the chain (`uBar -> uFoo -> uBar`). A new `uses` clause is written when the unit has none in that
+  section. No entry is removed from the member's unit. Callers are not edited: an inherited method needs no `uses` entry.
+* **Visibility.** In one unit `private` is visible to the whole unit; across units it is not. A pull-up of a `private` or
+  `strict private` member that something outside the moved text uses, or of a `protected` member used outside the
+  methods of the target's descendants, refuses `visibility` and names the user. `--widen-visibility` declares the member
+  `public` in the target instead; the plan prints `visibility: private -> public` (and `--json` a `visibility` field).
+  The flag also widens a `strict private` member used by a staying member in a one-unit pull-up. A delegate needs no
+  widening: the class keeps its member.
 
 | code | why |
 |---|---|
 | `not-class-member` | the symbol is not a field, method or property of a class (use `--to-unit`) |
 | `no-target-class` | no class of the target name, or several (qualify it as `unit.TBar`) |
 | `not-related` | the target is neither an ancestor of the class nor the type of one of its fields |
-| `cross-unit` | the target class lives in another unit (a later slice) |
+| `cross-unit` | the target class is declared in the implementation section of another unit, or in a file that is not a unit |
 | `generic-class` | the member's class or the target has type parameters |
 | `unsupported-member` | a constructor, destructor or class method; or a field or property sent to a class that is not an ancestor |
 | `virtual-chain` | the member is `virtual`, `dynamic`, `abstract`, `override`, `reintroduce` or a `message` handler, or its body calls `inherited` |
 | `published` | the member is `published`, or has default visibility in a form unit (the form reader binds it by name) |
 | `dfm-reference` | a `.dfm` names the member (an event handler, a component) |
-| `visibility` | a pull-up of a member declared before any visibility keyword, or of a `strict private` member that a member which stays uses |
+| `visibility` | a pull-up of a member declared before any visibility keyword, or of a `strict private` member that a member which stays uses; across units also a `private` member used outside the moved text, or a `protected` one used outside a method of a descendant of the target (pass `--widen-visibility` to make it `public`) |
+| `not-visible` | across units: the moved text names a routine, type or variable of an implementation section, a symbol of the program file, or a `private` / `protected` member of a class outside the target's ancestor chain |
+| `uses-cycle` | across units: the interface `uses` entry the target's unit needs for the declaration would close a cycle (the chain is named) |
 | `name-clash` | the target, one of its ancestors or one of its descendants already declares that name |
 | `self-use` | the moved text uses a member that stays behind (in `TFoo`, or in a class between `TFoo` and the target); in a delegated body also `Self`, a `TObject` method, or a bare name that may come from an ancestor outside the index |
 | `ambiguous-via` | several fields have the target type (pass `--via`), or the `--via` field is not one of them |

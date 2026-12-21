@@ -776,7 +776,7 @@
     "version": "1.70.0-alpha"
   },
   "features/mcp-cli-tools.md": {
-    "hash": "394dff60e6367b904bcf579e4ff898630b001fa81c58f17e58c4019bdf74adb5",
+    "hash": "9e1bc90e4449bf31950da02937aabaf10f2027f2f83e1d0d326b97cb79c38670",
     "version": "2.0.0"
   },
   "features/mcp-config-writer.md": {
@@ -820,7 +820,7 @@
     "version": "1.70.0-alpha"
   },
   "features/move-member.md": {
-    "hash": "4247f0c029e41f6a1eb3811ce1acba36c0534e26d7c1d79b25d8d6172cee16bf",
+    "hash": "ec1e3556cee49eb2a1c84ef07078bb51d44eb92c210c3f0b5501d68c3f5d0d3d",
     "version": "2.0.0"
   },
   "features/multi-project-rename.md": {
