@@ -27658,7 +27658,8 @@ var
   StaleIds  : TList<Int64>  ; { of those, the ones no longer matching the index  }
   StaleWhere: string        ; { 'refs.file_id NOT IN (...)', '' when none stale  }
   StaleFileCount: Integer   ;
-  DummyTok  : TFileTxToken  ;
+  StaleNames: string        ; { file names of the first withheld files, for the log line }
+  DummyTok : TFileTxToken  ;
   Written   : Int64         ;
   { 2026-09-23 (enum-value-ref-binding). Counted APART from Written, which is
     reported as "edge(s)": a ValueOnly write produces refs.symbol_id and NO
@@ -27979,13 +27980,19 @@ begin
       StaleWhere:= '';
       if StaleIds.Count > 0 then
       begin
+        const STALE_NAME_CAP = 10;
         var SB: TStringBuilder:= TStringBuilder.Create;
         try
           for var I:= 0 to StaleIds.Count - 1 do
           begin
             if I > 0 then SB.Append(',');
             SB.Append(StaleIds[I]);
+            { 2.1 IDXDIFF2: name the first STALE_NAME_CAP withheld files in the log line }
+            if I < STALE_NAME_CAP then
+              StaleNames:= StaleNames + (if I > 0 then ', ' else '') + ExtractFileName(GetFilePath(StaleIds[I]));
           end;
+          if StaleIds.Count > STALE_NAME_CAP then
+            StaleNames:= StaleNames + Format(' (+%d more)', [StaleIds.Count - STALE_NAME_CAP]);
           StaleWhere:= 'refs.file_id NOT IN (' + SB.ToString + ')';
         finally
           SB.Free;
@@ -28594,11 +28601,11 @@ begin
       unnoticed: counts only went down and nothing errored. If this line ever
       appears, the fix is to REINDEX the named tree, not to re-run the resolve. }
     if (StaleFileCount > 0) and AClearFirst then
-      ResolveLog(Format('calls      %d file(s) WITHHELD -- their source no longer matches the index, and this pass cleared all call edges first, so these files now have NO call edges or receivers until you reindex',
-        [StaleFileCount]))
+      ResolveLog(Format('calls      %d file(s) WITHHELD (%s) -- their source no longer matches the index, and this pass cleared all call edges first, so these files now have NO call edges or receivers until you reindex',
+        [StaleFileCount, StaleNames]))
     else if StaleFileCount > 0 then
-      ResolveLog(Format('calls      %d file(s) WITHHELD -- their source no longer matches the index, so their call edges and receivers were left alone (reindex to refresh)',
-        [StaleFileCount]));
+      ResolveLog(Format('calls      %d file(s) WITHHELD (%s) -- their source no longer matches the index, so their call edges and receivers were left alone (reindex to refresh)',
+        [StaleFileCount, StaleNames]));
     if SkippedStaleRcv > 0 then
       ResolveLog(Format('calls      %d receiver write(s) additionally withheld (source became unreadable mid-pass)',
         [SkippedStaleRcv]));
