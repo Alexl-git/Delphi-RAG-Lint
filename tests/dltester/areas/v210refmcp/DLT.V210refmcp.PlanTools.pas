@@ -151,7 +151,7 @@ begin
   var Run: TDLProcResult:= TDLProcess.Run(TDLPaths.EngineExe, A + ['--preview-json', '--output-encoding', 'utf8'], FDir, CLI_MS);
   if Run.ExitCode = EXIT_UNKNOWN_FLAG then
   begin
-    Assert.Pass('the verb does not know --preview-json yet (F01 wiring not merged); comparison waits for it');
+    Assert.Pass('SKIP: the verb does not know --preview-json yet (F01 wiring not merged); comparison waits for it');
     Exit;
   end;
   var Want: string:= Canon(Run.StdOut);
