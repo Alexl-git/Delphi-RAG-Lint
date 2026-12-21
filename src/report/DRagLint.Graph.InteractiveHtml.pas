@@ -218,7 +218,7 @@ const
     ' else if(unit&&G.detailNotice)panel.appendChild(el("p",G.detailNotice,"w"));' + LF +
     ' panel.appendChild(el("p","Fan-out "+out[i].length+", fan-in "+inn[i].length));' + LF +
     ' panel.appendChild(list(unit?"Uses":"Links to",out[i],1));panel.appendChild(list(unit?"Used by":"Linked from",inn[i],0));' + LF +
-    ' ask(G.ask,{id:n.id,community:String(n.community)});}' + LF +
+    ' ask(G.ask.filter(t=>n.community>=0||t.indexOf("{community}")<0),{id:n.id,community:String(n.community)});}' + LF +
     'function openUnit(i){const d=detail(i);if(!d)return;D=JSON.parse(d.textContent);' + LF +
     ' if(D.layout){home={sx:sx,ox:ox,oy:oy,unit:i};U=i;use(D.nodes,D.edges,D.classes);fit();sel=-1;hov=-1;showUnit();draw();}' + LF +
     ' else{sel=i;showUnit();}}' + LF +

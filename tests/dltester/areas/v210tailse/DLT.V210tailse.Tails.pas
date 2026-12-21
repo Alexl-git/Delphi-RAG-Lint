@@ -25,6 +25,9 @@ type
     /// <summary>Positive control: a legal bare `var` in a class body (before a method) is kept while a loop elsewhere
     /// in the unit is fixed.</summary>
     [Test] procedure ClassBareVarBeforeMethodIsKept;
+    /// <summary>G10: the panel of the community-level page offers the --community command only for a real community;
+    /// the "no community" node (id -1) would print `--community -1`, which the verb refuses.</summary>
+    [Test] procedure NoCommunityNodeOffersNoCommunityCommand;
   end;
 
 implementation
@@ -35,7 +38,9 @@ uses
   System.RegularExpressions,
   DLT.Engine,
   DLT.WorkDir,
-  DLT.Fix.Common;
+  DLT.Fix.Common,
+  DLT.T2c4.Common,
+  DLT.T4e7.Common;
 
 /// <summary>Writes pLines as pName.pas into a new work folder.</summary>
 /// <param name="pName">Unit name (and file base name).</param>
@@ -137,6 +142,27 @@ begin
     AssertBuilds(Work, 'E41Class', Txt);
   finally
     TDLWorkDir.Drop(Work);
+  end;
+end;
+
+procedure TDLV210TailsETest.NoCommunityNodeOffersNoCommunityCommand;
+begin
+  var Fx: TT4e7Fx:= TT4e7Fx.Create('v210tailse');
+  try
+    Fx.Put('src\A1.pas', 'unit A1;'#10'interface'#10'uses A2;'#10'implementation'#10'end.'#10);
+    Fx.Put('src\A2.pas', 'unit A2;'#10'interface'#10'implementation'#10'end.'#10);
+    Fx.Put('src\App.dpr', 'program App;'#10'uses'#10'  A1 in ''A1.pas'','#10'  A2 in ''A2.pas'';'#10'begin'#10'end.'#10);
+    var R: TC4Res:= Fx.IndexProj(Fx.P('src\App.dpr'), Fx.Db, ['--library-db', 'none']);
+    Assert.AreEqual(0, R.Code, 'index: ' + R.Out);
+    R:= Fx.Run(['graph', '--db', Fx.Db, '--format', 'html', '--interactive', '--node-limit', '1', '--output', Fx.P('c.html')]);
+    Assert.AreEqual(0, R.Code, 'graph: ' + R.Out);
+    var Html: string:= TFile.ReadAllText(Fx.P('c.html'), TEncoding.UTF8);
+    Assert.Contains(Html, '"level":"community"', 'control: community level page');
+    Assert.Contains(Html, '--interactive --community {community}', 'control: a real community still gets the command');
+    Assert.Contains(Html, 'G.ask.filter(t=>n.community>=0||t.indexOf("{community}")<0)',
+      'the panel drops the --community command for the no-community node');
+  finally
+    Fx.Free;
   end;
 end;
 
