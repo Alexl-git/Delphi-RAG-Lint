@@ -9,6 +9,7 @@ uses
 
 type
   [TestFixture]
+  [Category('v210f19')]
   TDLV210F19ExtractSuperclassTest = class
   public
     [Test] procedure FieldsAreClassNameAndMembersInCommandLineOrder;
@@ -87,5 +88,8 @@ begin
   Assert.IsFalse(ParseClassMembers('boom', M));
   Assert.AreEqual<Integer>(0, Length(M));
 end;
+
+initialization
+  TDUnitX.RegisterTestFixture(TDLV210F19ExtractSuperclassTest);
 
 end.
