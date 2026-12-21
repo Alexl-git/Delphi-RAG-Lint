@@ -33,7 +33,7 @@ type
   private
     type
       TEntry = record
-        Name: RawByteString;
+        Name: TBytes;
         Method: Word;
         Crc: Cardinal;
         CompSize: Cardinal;
@@ -147,7 +147,7 @@ begin
   WriteU32(FOut, pEntry.Size);
   WriteU16(FOut, Length(pEntry.Name));
   WriteU16(FOut, 0);
-  FOut.WriteBuffer(pEntry.Name[1], Length(pEntry.Name));
+  FOut.WriteBuffer(pEntry.Name[0], Length(pEntry.Name));
 end;
 
 procedure TXlsxZipWriter.AddStream(const pName: string; pSource: TStream; pDeflate: Boolean);
@@ -161,7 +161,7 @@ var
   VZip: TZCompressionStream;
 begin
   VEntry := Default(TEntry);
-  VEntry.Name := RawByteString(AnsiString(pName));
+  VEntry.Name := TEncoding.ASCII.GetBytes(pName);
   VEntry.Method := if pDeflate then METHOD_DEFLATE else METHOD_STORED;
   VEntry.Offset := Cardinal(FOut.Position);
   WriteLocalHeader(VEntry);
@@ -244,7 +244,7 @@ begin
       WriteU16(FOut, 0);
       WriteU32(FOut, 0);
       WriteU32(FOut, VEntry.Offset);
-      FOut.WriteBuffer(VEntry.Name[1], Length(VEntry.Name));
+      FOut.WriteBuffer(VEntry.Name[0], Length(VEntry.Name));
     end;
     WriteU32(FOut, SIG_END);
     WriteU16(FOut, 0);
@@ -405,7 +405,7 @@ var
 begin
   VRows := Row(1, I('A1', 'AMOUNT') + I('B1', 'NOTE'));
   for R := 2 to 6 do
-    VRows := VRows + Row(R, N('A' + IntToStr(R), IntToStr(R - 1)) + I('B' + IntToStr(R), 'n' + IntToStr(R)));
+    VRows := VRows + Row(R, N('A' + IntToStr(R), IntToStr(R - 1)) + I('B' + IntToStr(R), 'n' + IntToStr(R)));  // dl:ok concat-in-loop@417f -- REVIEWED 2026-12-21 v220 D02: fixture XML of a few KB, built once per run
   VRows := VRows + Row(7, I('A7', 'oops') + I('B7', 'n7'));
   Result := Sheet(VRows);
 end;
@@ -468,13 +468,13 @@ begin
   VTypes := '';
   for K := 0 to High(TYPES_SHEETS) do
   begin
-    VWb := VWb + Format('<sheet name="%s" sheetId="%d"%s r:id="rId%d"/>', [TYPES_SHEETS[K], K + 1,
+    VWb := VWb + Format('<sheet name="%s" sheetId="%d"%s r:id="rId%d"/>', [TYPES_SHEETS[K], K + 1,  // dl:ok concat-in-loop@c091 -- REVIEWED 2026-12-21 v220 D02: fixture XML of a few KB, built once per run
       if TYPES_SHEETS[K] = 'Hidden' then ' state="hidden"' else '', K + 1]);
     { the chart sheet sits between Old and Hidden in workbook order }
     if TYPES_SHEETS[K] = 'Old' then
-      VWb := VWb + '<sheet name="Chart1" sheetId="20" r:id="rId20"/>';
-    VRels := VRels + Rel('rId' + IntToStr(K + 1), 'worksheet', Format('worksheets/sheet%d.xml', [K + 1]));
-    VTypes := VTypes + Format('<Override PartName="/xl/worksheets/sheet%d.xml" ContentType="%s"/>', [K + 1, SHEET_TYPE]);
+      VWb := VWb + '<sheet name="Chart1" sheetId="20" r:id="rId20"/>';  // dl:ok concat-in-loop@2b0e -- REVIEWED 2026-12-21 v220 D02: fixture XML of a few KB, built once per run
+    VRels := VRels + Rel('rId' + IntToStr(K + 1), 'worksheet', Format('worksheets/sheet%d.xml', [K + 1]));  // dl:ok concat-in-loop@75db -- REVIEWED 2026-12-21 v220 D02: fixture XML of a few KB, built once per run
+    VTypes := VTypes + Format('<Override PartName="/xl/worksheets/sheet%d.xml" ContentType="%s"/>', [K + 1, SHEET_TYPE]);  // dl:ok concat-in-loop@074f -- REVIEWED 2026-12-21 v220 D02: fixture XML of a few KB, built once per run
   end;
   VWb := VWb + '</sheets><calcPr calcId="191029"/></workbook>';
   VRels := VRels + Rel('rId20', 'chartsheet', 'chartsheets/sheet1.xml') + Rel('rId30', 'styles', 'styles.xml') +
@@ -538,7 +538,7 @@ begin
   VRows := '<x:row><x:c t="inlineStr"><x:is><x:t>GREETING</x:t></x:is></x:c><x:c t="inlineStr"><x:is>' +
     '<x:r><x:t>N</x:t></x:r><x:r><x:t>UM</x:t></x:r></x:is></x:c></x:row>';
   for K := 0 to 5 do
-    VRows := VRows + Format('<x:row><x:c t="s"><x:v>%d</x:v></x:c><x:c><x:v>%d</x:v></x:c></x:row>', [K, K + 1]);
+    VRows := VRows + Format('<x:row><x:c t="s"><x:v>%d</x:v></x:c><x:c><x:v>%d</x:v></x:c></x:row>', [K, K + 1]);  // dl:ok concat-in-loop@e101 -- REVIEWED 2026-12-21 v220 D02: fixture XML of a few KB, built once per run
   VZip := TXlsxZipWriter.Create(pFile);
   try
     VZip.AddText('[Content_Types].xml', ContentTypes(''));
@@ -595,7 +595,8 @@ var
   VName: string;
   VFirst: Boolean;
 begin
-  ForceDirectories(pDir);
+  if not ForceDirectories(pDir) then
+    raise EInOutError.CreateFmt('cannot create %s', [pDir]);
   MakeTypes(TPath.Combine(pDir, 'types.xlsx'));
   Make1904(TPath.Combine(pDir, 'date1904.xlsx'));
   MakePrefixed(TPath.Combine(pDir, 'prefixed.xlsx'));
@@ -640,7 +641,8 @@ var
   VZip: TXlsxZipWriter;
   VCount: Integer;
 begin
-  ForceDirectories(pWorkDir);
+  if not ForceDirectories(pWorkDir) then
+    raise EInOutError.CreateFmt('cannot create %s', [pWorkDir]);
   VPartFile := TPath.Combine(pWorkDir, 'big-sst.xml');
   VWriter := TStreamWriter.Create(VPartFile, False, TEncoding.ASCII);
   try

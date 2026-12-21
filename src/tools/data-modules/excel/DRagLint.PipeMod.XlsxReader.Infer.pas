@@ -97,6 +97,12 @@ function XlsxAnalyzeNumber(const pText: string; out pIntegral, pFitsInt64: Boole
 /// </returns>
 function XlsxSerialToStamp(const pText: string; p1904: Boolean; out pDays: Int32; out pUnits: Cardinal): Boolean;
 
+/// <summary>True for a date-formatted number cell on the 1900 system's phantom day 1900-02-29 (serial 60).</summary>
+/// <param name="pCell">The cell.</param>
+/// <param name="p1904">The workbook's date system (always False for 1904).</param>
+/// <returns>True when the cell must be delivered as NULL + W_INVALID_DATE.</returns>
+function XlsxIsPhantom1900(const pCell: TXlsxCell; p1904: Boolean): Boolean;
+
 /// <summary>An ISO 8601 cell value (t="d") as wire days + time units.</summary>
 /// <param name="pText">yyyy-mm-dd, yyyy-mm-ddThh:nn[:ss[.f]] or hh:nn[:ss[.f]].</param>
 /// <param name="pDays">Days since 0001-01-01 (0 for a time only).</param>
@@ -136,13 +142,14 @@ function XlsxColumnLetters(pCol: Integer): string;
 implementation
 
 uses
+  System.Math,
   System.DateUtils;
 
 const
   INT64_DIGITS = 19;
   INT64_MAX_TEXT = '9223372036854775807';
   INT64_MIN_ABS_TEXT = '9223372036854775808';
-  UNITS_PER_DAY = Int64(864000000);
+  UNITS_PER_DAY = Int64(864_000_000);
   UNITS_PER_SECOND = 10000;
   SECONDS_PER_MINUTE = 60;
   SECONDS_PER_HOUR = 3600;
@@ -151,6 +158,22 @@ const
   PHANTOM_SERIAL = 60;
   ISO_DATE_LEN = 10;
   ISO_TIME_MIN_LEN = 5;
+  ISO_YEAR_LEN = 4;
+  ISO_PART_LEN = 2;
+  ISO_MONTH_POS = 6;
+  ISO_DAY_POS = 9;
+  ISO_MINUTE_POS = 4;
+  ISO_SECOND_SEP_POS = 6;
+  ISO_SECOND_POS = 7;
+  MAX_HOUR = 23;
+  MAX_MINUTE = 59;
+  MAX_SECOND = 59;
+  DECIMAL_BASE = 10;
+  EXPONENT_CAP = 100000;
+  { day 0 of each date system as a TDateTime (TDateTime 0 = 1899-12-30) }
+  EPOCH_1900 = 0.0;
+  EPOCH_1900_EARLY = 1.0;
+  EPOCH_1904 = 1462.0;
   { built-in number formats (ECMA-376 part 1, 18.8.30) }
   FMT_DATE_FIRST = 14;
   FMT_DATE_LAST = 17;
@@ -166,7 +189,7 @@ const
 
 { ---- number formats ---- }
 
-function XlsxClassifyNumFmt(pId: Integer; const pCode: string): TXlsxDateClass;
+function XlsxClassifyNumFmt(pId: Integer; const pCode: string): TXlsxDateClass;  // dl:ok cyclomatic-complexity@e786,too-many-exit-points@a682 -- REVIEWED 2026-12-21 v220 D02: one pass over the ECMA-376 number-format grammar (built-in id table, then quoted / escaped / bracketed tokens); splitting it scatters one small grammar
 var
   VCode: string;
   VClean: TStringBuilder;
@@ -178,14 +201,13 @@ var
 begin
   if pCode = '' then
   begin
-    if (pId >= FMT_DATE_FIRST) and (pId <= FMT_DATE_LAST) then
+    if InRange(pId, FMT_DATE_FIRST, FMT_DATE_LAST) then
       Exit(xdcDate);
-    if ((pId >= FMT_TIME_FIRST) and (pId <= FMT_TIME_LAST)) or (pId = FMT_MMSS) or (pId = FMT_MMSS0) then
+    if InRange(pId, FMT_TIME_FIRST, FMT_TIME_LAST) or (pId = FMT_MMSS) or (pId = FMT_MMSS0) then
       Exit(xdcTime);
     if pId = FMT_DATETIME then
       Exit(xdcDateTime);
-    if ((pId >= FMT_LOCALE_FIRST) and (pId <= FMT_LOCALE_LAST))
-      or ((pId >= FMT_LOCALE2_FIRST) and (pId <= FMT_LOCALE2_LAST)) then
+    if InRange(pId, FMT_LOCALE_FIRST, FMT_LOCALE_LAST) or InRange(pId, FMT_LOCALE2_FIRST, FMT_LOCALE2_LAST) then
       Exit(xdcDate);
     Exit(xdcNone);
   end;
@@ -224,9 +246,9 @@ begin
   end;
   if (VCode = 'general') or (VCode = '') then
     Exit(xdcNone);
-  VHasTime := (Pos('h', VCode) > 0) or (Pos('s', VCode) > 0);
-  VHasMonthOrMinute := Pos('m', VCode) > 0;
-  VHasDate := (Pos('y', VCode) > 0) or (Pos('d', VCode) > 0) or (Pos('e', VCode) > 0)
+  VHasTime := VCode.Contains('h') or VCode.Contains('s');
+  VHasMonthOrMinute := VCode.Contains('m');
+  VHasDate := VCode.Contains('y') or VCode.Contains('d') or VCode.Contains('e')
     or (VHasMonthOrMinute and not VHasTime);
   if VHasDate and VHasTime then
     Result := xdcDateTime
@@ -240,7 +262,7 @@ end;
 
 { ---- exact numbers ---- }
 
-function XlsxAnalyzeNumber(const pText: string; out pIntegral, pFitsInt64: Boolean; out pInt: Int64): Boolean;
+function XlsxAnalyzeNumber(const pText: string; out pIntegral, pFitsInt64: Boolean; out pInt: Int64): Boolean;  // dl:ok cyclomatic-complexity@91ab,too-many-exit-points@2e3e -- REVIEWED 2026-12-21 v220 D02: a hand-written scanner of the number grammar -?d(.d)?(e[+-]d)? with an exact (no Double) Int64 fit; each exit is one grammar rejection
 var
   I: Integer;
   VNeg: Boolean;
@@ -251,6 +273,7 @@ var
   VExpDigits: Integer;
   VMant: Boolean;
   VLimit: string;
+  VStart: Integer;
 begin
   pIntegral := False;
   pFitsInt64 := False;
@@ -262,26 +285,21 @@ begin
     VNeg := pText[I] = '-';
     Inc(I);
   end;
-  VDigits := '';
-  VMant := False;
+  VStart := I;
   while (I <= Length(pText)) and CharInSet(pText[I], ['0'..'9']) do
-  begin
-    VDigits := VDigits + pText[I];
-    VMant := True;
     Inc(I);
-  end;
+  VDigits := Copy(pText, VStart, I - VStart);
   VFracLen := 0;
   if (I <= Length(pText)) and (pText[I] = '.') then
   begin
     Inc(I);
+    VStart := I;
     while (I <= Length(pText)) and CharInSet(pText[I], ['0'..'9']) do
-    begin
-      VDigits := VDigits + pText[I];
-      Inc(VFracLen);
-      VMant := True;
       Inc(I);
-    end;
+    VFracLen := I - VStart;
+    VDigits := VDigits + Copy(pText, VStart, VFracLen);
   end;
+  VMant := VDigits <> '';
   if not VMant then
     Exit(False);
   VExp := 0;
@@ -297,8 +315,8 @@ begin
     VExpDigits := 0;
     while (I <= Length(pText)) and CharInSet(pText[I], ['0'..'9']) do
     begin
-      if VExp < MaxInt div 10 - 10 then
-        VExp := VExp * 10 + Ord(pText[I]) - Ord('0');
+      if VExp < EXPONENT_CAP then
+        VExp := VExp * DECIMAL_BASE + Ord(pText[I]) - Ord('0');
       Inc(VExpDigits);
       Inc(I);
     end;
@@ -338,10 +356,7 @@ begin
       Exit;
   end;
   pFitsInt64 := True;
-  if VNeg then
-    pInt := StrToInt64('-' + VDigits)
-  else
-    pInt := StrToInt64(VDigits);
+  pInt := StrToInt64(if VNeg then '-' + VDigits else VDigits);
 end;
 
 { ---- dates ---- }
@@ -365,16 +380,24 @@ begin
     Dec(VUnits, UNITS_PER_DAY);
   end;
   if p1904 then
-    VBase := EncodeDate(1904, 1, 1)
+    VBase := EPOCH_1904
   else if VWhole = PHANTOM_SERIAL then
     Exit(False)
   else if VWhole < PHANTOM_SERIAL then
-    VBase := EncodeDate(1899, 12, 31)
+    VBase := EPOCH_1900_EARLY
   else
-    VBase := EncodeDate(1899, 12, 30);
+    VBase := EPOCH_1900;
   pDays := PmDaysOf(VBase) + Int32(VWhole);
   pUnits := Cardinal(VUnits);
   Result := True;
+end;
+
+function XlsxIsPhantom1900(const pCell: TXlsxCell; p1904: Boolean): Boolean;
+var
+  VSerial: Double;
+begin
+  Result := not p1904 and (pCell.Kind = xckNumber) and (pCell.DateClass <> xdcNone)
+    and TryStrToFloat(pCell.Text, VSerial, TFormatSettings.Invariant) and (Trunc(VSerial) = PHANTOM_SERIAL);
 end;
 
 function ParseIsoTime(const pText: string; out pUnits: Cardinal): Boolean;
@@ -386,19 +409,19 @@ begin
   pUnits := 0;
   if (Length(pText) < ISO_TIME_MIN_LEN) or (pText[3] <> ':') then
     Exit(False);
-  if not TryStrToInt(Copy(pText, 1, 2), VH) or not TryStrToInt(Copy(pText, 4, 2), VN) then
+  if not TryStrToInt(Copy(pText, 1, ISO_PART_LEN), VH) or not TryStrToInt(Copy(pText, ISO_MINUTE_POS, ISO_PART_LEN), VN) then
     Exit(False);
   VS := 0;
   VFrac := '';
   if Length(pText) > ISO_TIME_MIN_LEN then
   begin
-    if (pText[6] <> ':') or not TryStrToInt(Copy(pText, 7, 2), VS) then
+    if (pText[ISO_SECOND_SEP_POS] <> ':') or not TryStrToInt(Copy(pText, ISO_SECOND_POS, ISO_PART_LEN), VS) then
       Exit(False);
     VDot := Pos('.', pText);
     if VDot > 0 then
       VFrac := Copy(Copy(pText, VDot + 1, MaxInt) + '0000', 1, FRACTION_DIGITS);
   end;
-  if (VH > 23) or (VN > 59) or (VS > 59) then
+  if (VH > MAX_HOUR) or (VN > MAX_MINUTE) or (VS > MAX_SECOND) then
     Exit(False);
   pUnits := Cardinal((VH * SECONDS_PER_HOUR + VN * SECONDS_PER_MINUTE + VS) * UNITS_PER_SECOND
     + StrToIntDef(VFrac, 0));
@@ -417,8 +440,8 @@ begin
   pClass := xdcNone;
   if (Length(pText) >= ISO_DATE_LEN) and (pText[5] = '-') and (pText[8] = '-') then
   begin
-    if not TryStrToInt(Copy(pText, 1, 4), VY) or not TryStrToInt(Copy(pText, 6, 2), VM)
-      or not TryStrToInt(Copy(pText, 9, 2), VD) or not TryEncodeDate(VY, VM, VD, VDate) then
+    if not TryStrToInt(Copy(pText, 1, ISO_YEAR_LEN), VY) or not TryStrToInt(Copy(pText, ISO_MONTH_POS, ISO_PART_LEN), VM)
+      or not TryStrToInt(Copy(pText, ISO_DAY_POS, ISO_PART_LEN), VD) or not TryEncodeDate(VY, VM, VD, VDate) then
       Exit(False);
     pDays := PmDaysOf(VDate);
     VTime := Copy(pText, ISO_DATE_LEN + 2, MaxInt);
@@ -494,9 +517,7 @@ begin
   case pCell.Kind of
     xckNumber:
       begin
-        if not NumberClass(pCell, VIntegral, VFits) then
-          Inc(Texts)
-        else
+        if NumberClass(pCell, VIntegral, VFits) then
           case pCell.DateClass of
             xdcNone:
               if VFits then
@@ -515,7 +536,9 @@ begin
                 Inc(Stamps);
           else
             Inc(Stamps);
-          end;
+          end
+        else
+          Inc(Texts);
       end;
     xckText:
       Inc(Texts);
@@ -611,7 +634,7 @@ begin
   end;
 end;
 
-function XlsxConvertCell(const pCell: TXlsxCell; pWire: TPipeModWireType; p1904, pLenient: Boolean;
+function XlsxConvertCell(const pCell: TXlsxCell; pWire: TPipeModWireType; p1904, pLenient: Boolean;  // dl:ok cyclomatic-complexity@68a7 -- REVIEWED 2026-12-21 v220 D02: the fit table of SPEC-PIPEMOD 8.4 (seven wire types x six cell kinds) in one case, so a reader sees every rule side by side
   out pValue: TPipeModValue): Boolean;
 var
   VIntegral: Boolean;
@@ -698,12 +721,9 @@ begin
   Result := 0;
   for I := 1 to Length(pRef) do
   begin
-    if CharInSet(pRef[I], ['A'..'Z']) then
-      Result := Result * LETTERS + Ord(pRef[I]) - Ord('A') + 1
-    else if CharInSet(pRef[I], ['a'..'z']) then
-      Result := Result * LETTERS + Ord(pRef[I]) - Ord('a') + 1
-    else
+    if not CharInSet(UpCase(pRef[I]), ['A'..'Z']) then
       Break;
+    Result := Result * LETTERS + Ord(UpCase(pRef[I])) - Ord('A') + 1;
   end;
 end;
 

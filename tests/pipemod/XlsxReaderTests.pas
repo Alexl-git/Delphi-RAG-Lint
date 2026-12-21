@@ -31,11 +31,8 @@ type
     function Fx(const pName: string): string;
     function Book(const pName: string): TXlsxWorkbook; overload;
     function Book(const pName: string; const pOptions: TXlsxOptions): TXlsxWorkbook; overload;
-    function ReadAll(pBook: TXlsxWorkbook; const pSheet: string; out pColumns: TArray<TPipeModColumn>)
-      : TArray<TPipeModRow>;
     function WarningCount(const pCode: string; const pSheet: string = ''): Integer;
     function WarningText(const pCode: string): string;
-    function ColumnIndex(const pColumns: TArray<TPipeModColumn>; const pName: string): Integer;
   public
     /// <summary>Generates the fixture set into a scratch folder once.</summary>
     [SetupFixture] procedure MakeFixtures;
@@ -123,6 +120,23 @@ begin
   Result := VCounters.WorkingSetSize;
 end;
 
+function ReadAll(pBook: TXlsxWorkbook; const pSheet: string;
+  out pColumns: TArray<TPipeModColumn>): TArray<TPipeModRow>;
+var
+  VReader: TXlsxSheetReader;
+  VRow: TPipeModRow;
+begin
+  Result := nil;
+  VReader := pBook.OpenSheet(pSheet);
+  try
+    pColumns := VReader.Columns;
+    while VReader.Next(VRow) do
+      Result := Result + [VRow];
+  finally
+    VReader.Free;
+  end;
+end;
+
 procedure TXlsxReaderTests.MakeFixtures;
 begin
   FWarnings := TList<string>.Create;
@@ -164,23 +178,6 @@ begin
     end);
 end;
 
-function TXlsxReaderTests.ReadAll(pBook: TXlsxWorkbook; const pSheet: string;
-  out pColumns: TArray<TPipeModColumn>): TArray<TPipeModRow>;
-var
-  VReader: TXlsxSheetReader;
-  VRow: TPipeModRow;
-begin
-  Result := nil;
-  VReader := pBook.OpenSheet(pSheet);
-  try
-    pColumns := VReader.Columns;
-    while VReader.Next(VRow) do
-      Result := Result + [VRow];
-  finally
-    VReader.Free;
-  end;
-end;
-
 function TXlsxReaderTests.WarningCount(const pCode, pSheet: string): Integer;
 var
   S: string;
@@ -199,15 +196,6 @@ begin
   for S in FWarnings do
     if S.StartsWith(pCode + '|') then
       Result := Result + S + #10;
-end;
-
-function TXlsxReaderTests.ColumnIndex(const pColumns: TArray<TPipeModColumn>; const pName: string): Integer;
-begin
-  for Result := 0 to High(pColumns) do
-    if pColumns[Result].Name = pName then
-      Exit;
-  Assert.Fail('no column ' + pName);
-  Result := -1;
 end;
 
 { ---- fixture ---- }
@@ -289,7 +277,7 @@ begin
     VBook.Free;
   end;
   Assert.AreEqual(Integer(Length(EXPECTED)), Integer(Length(VCols)), 'one column per header cell');
-  for K := 0 to High(EXPECTED) do
+  for K := 0 to High(EXPECTED) do  // dl:ok index-possibly-out-of-range@432d -- REVIEWED 2026-12-21 v220 D02: the AreEqual on the line above fails the test unless Length(VCols) = Length(EXPECTED)
   begin
     Assert.AreEqual(EXPECTED[K], VCols[K].Name + '=' + PmWireName(VCols[K].Wire));
     Assert.IsTrue(VCols[K].Nullable, VCols[K].Name + ' nullable');

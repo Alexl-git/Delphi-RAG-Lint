@@ -35,8 +35,8 @@ type
     FLen: Integer;
     FEof: Boolean;
     FToken: TXlsxXmlToken;
-    FName: string;
-    FEmpty: Boolean;
+    FLocalName: string;
+    FIsEmptyElement: Boolean;
     FText: string;
     FDepth: Integer;
     FAttrNames: TArray<string>;
@@ -90,9 +90,9 @@ type
     /// <summary>The current token.</summary>
     property Token: TXlsxXmlToken read FToken;
     /// <summary>Local name of the current start / end tag.</summary>
-    property LocalName: string read FName;
+    property LocalName: string read FLocalName;
     /// <summary>True when the current start tag is an empty element.</summary>
-    property IsEmptyElement: Boolean read FEmpty;
+    property IsEmptyElement: Boolean read FIsEmptyElement;
     /// <summary>The decoded character data of the current text token.</summary>
     property Text: string read FText;
     /// <summary>Open elements around the current token (a start tag counts itself unless it is empty).</summary>
@@ -107,15 +107,23 @@ function XlsxUnescapeXString(const pText: string): string;
 
 implementation
 
+uses
+  System.Math,
+  System.Character,
+  System.StrUtils;
+
 const
   BUF_SIZE = 65536;
   ACC_START = 256;
   ENTITY_MAX = 12;
   HEX_DIGITS_X = 4;
   XESC_LEN = 7;
-  CP_ONE_BYTE = $80;
-  CP_TWO_BYTES = $800;
-  CP_THREE_BYTES = $10000;
+  ATTR_GROW = 8;
+  MAX_CODE_POINT = $10FFFF;
+  SURROGATE_FIRST = $D800;
+  SURROGATE_LAST = $DFFF;
+  NAMED_ENTITIES: array[0..4] of string = ('lt', 'gt', 'amp', 'quot', 'apos');
+  NAMED_ENTITY_CHARS: array[0..4] of AnsiChar = ('<', '>', '&', '"', '''');
 
 constructor TXlsxXmlReader.Create(pSource: TStream; pOwnsSource: Boolean);
 begin
@@ -151,6 +159,7 @@ end;
 
 function TXlsxXmlReader.PeekByte(out pByte: Byte): Boolean;
 begin
+  pByte := 0;
   if (FPos >= FLen) and not Fill then
     Exit(False);
   pByte := FBuf[FPos];
@@ -174,27 +183,15 @@ begin
 end;
 
 procedure TXlsxXmlReader.AccCodePoint(pCode: Cardinal);
+var
+  VByte: Byte;
+  VChars: string;
 begin
-  if pCode < CP_ONE_BYTE then
-    AccByte(Byte(pCode))
-  else if pCode < CP_TWO_BYTES then
-  begin
-    AccByte($C0 or Byte(pCode shr 6));
-    AccByte($80 or Byte(pCode and $3F));
-  end
-  else if pCode < CP_THREE_BYTES then
-  begin
-    AccByte($E0 or Byte(pCode shr 12));
-    AccByte($80 or Byte((pCode shr 6) and $3F));
-    AccByte($80 or Byte(pCode and $3F));
-  end
-  else
-  begin
-    AccByte($F0 or Byte(pCode shr 18));
-    AccByte($80 or Byte((pCode shr 12) and $3F));
-    AccByte($80 or Byte((pCode shr 6) and $3F));
-    AccByte($80 or Byte(pCode and $3F));
-  end;
+  if (pCode > MAX_CODE_POINT) or InRange(pCode, SURROGATE_FIRST, SURROGATE_LAST) then
+    raise EXlsxXml.CreateFmt('character reference &#%u; is not a Unicode scalar value', [pCode]);
+  VChars := Char.ConvertFromUtf32(UCS4Char(pCode));
+  for VByte in TEncoding.UTF8.GetBytes(VChars) do
+    AccByte(VByte);
 end;
 
 function TXlsxXmlReader.TakeAcc: string;
@@ -207,36 +204,29 @@ end;
 
 procedure TXlsxXmlReader.ReadEntity;
 var
+  VChars: array[0..ENTITY_MAX] of Char;
+  VLen: Integer;
   VName: string;
   VByte: Byte;
-  VCode: Cardinal;
+  VNamed: Integer;
 begin
   { the '&' is consumed; read up to ';' }
-  VName := '';
+  VLen := 0;
   repeat
     VByte := ReadByte;
     if VByte = Ord(';') then
       Break;
-    VName := VName + Char(VByte);
-  until Length(VName) > ENTITY_MAX;
-  if VName = 'lt' then
-    AccByte(Ord('<'))
-  else if VName = 'gt' then
-    AccByte(Ord('>'))
-  else if VName = 'amp' then
-    AccByte(Ord('&'))
-  else if VName = 'quot' then
-    AccByte(Ord('"'))
-  else if VName = 'apos' then
-    AccByte(Ord(''''))
-  else if (Length(VName) > 1) and (VName[1] = '#') then
-  begin
-    if (VName[2] = 'x') or (VName[2] = 'X') then
-      VCode := StrToUIntDef('$' + Copy(VName, 3, MaxInt), 0)
-    else
-      VCode := StrToUIntDef(Copy(VName, 2, MaxInt), 0);
-    AccCodePoint(VCode);
-  end
+    VChars[VLen] := Char(VByte);
+    Inc(VLen);
+  until VLen > ENTITY_MAX - 1;
+  SetString(VName, PChar(@VChars[0]), VLen);
+  VNamed := IndexStr(VName, NAMED_ENTITIES);
+  if VNamed >= 0 then
+    AccByte(Ord(NAMED_ENTITY_CHARS[VNamed]))
+  else if VName.StartsWith('#x') or VName.StartsWith('#X') then
+    AccCodePoint(StrToUIntDef('$' + Copy(VName, Length('#x') + 1, MaxInt), 0))
+  else if VName.StartsWith('#') then
+    AccCodePoint(StrToUIntDef(Copy(VName, Length('#') + 1, MaxInt), 0))
   else
     raise EXlsxXml.CreateFmt('unknown XML entity &%s;', [VName]);
 end;
@@ -244,17 +234,17 @@ end;
 function TXlsxXmlReader.ReadName: string;
 var
   VByte: Byte;
-  VStart: string;
 begin
-  VStart := '';
+  { only called between values, so the accumulator is free }
+  FAccLen := 0;
   while PeekByte(VByte) do
   begin
     if (VByte <= Ord(' ')) or (VByte = Ord('>')) or (VByte = Ord('/')) or (VByte = Ord('=')) then
       Break;
-    VStart := VStart + Char(VByte);
+    AccByte(VByte);
     Inc(FPos);
   end;
-  Result := VStart;
+  Result := TakeAcc;
 end;
 
 procedure TXlsxXmlReader.SkipSpaces;
@@ -287,8 +277,8 @@ procedure TXlsxXmlReader.AddAttr(const pName, pValue: string);
 begin
   if FAttrCount >= Length(FAttrNames) then
   begin
-    SetLength(FAttrNames, FAttrCount + 8);
-    SetLength(FAttrValues, FAttrCount + 8);
+    SetLength(FAttrNames, FAttrCount + ATTR_GROW);
+    SetLength(FAttrValues, FAttrCount + ATTR_GROW);
   end;
   FAttrNames[FAttrCount] := pName;
   FAttrValues[FAttrCount] := pValue;
@@ -310,11 +300,11 @@ var
   VAttr: string;
 begin
   FToken := xtStart;
-  FName := LocalOf(ReadName);
-  if FName = '' then
+  FLocalName := LocalOf(ReadName);
+  if FLocalName = '' then
     raise EXlsxXml.Create('an element without a name');
   FAttrCount := 0;
-  FEmpty := False;
+  FIsEmptyElement := False;
   repeat
     SkipSpaces;
     VByte := ReadByte;
@@ -323,19 +313,19 @@ begin
     if VByte = Ord('/') then
     begin
       if ReadByte <> Ord('>') then
-        raise EXlsxXml.CreateFmt('"/" not followed by ">" in <%s>', [FName]);
-      FEmpty := True;
+        raise EXlsxXml.CreateFmt('"/" not followed by ">" in <%s>', [FLocalName]);
+      FIsEmptyElement := True;
       Break;
     end;
     Dec(FPos);
     VAttr := LocalOf(ReadName);
     SkipSpaces;
     if ReadByte <> Ord('=') then
-      raise EXlsxXml.CreateFmt('attribute %s of <%s> has no value', [VAttr, FName]);
+      raise EXlsxXml.CreateFmt('attribute %s of <%s> has no value', [VAttr, FLocalName]);
     SkipSpaces;
     VQuote := ReadByte;
     if (VQuote <> Ord('"')) and (VQuote <> Ord('''')) then
-      raise EXlsxXml.CreateFmt('attribute %s of <%s> is not quoted', [VAttr, FName]);
+      raise EXlsxXml.CreateFmt('attribute %s of <%s> is not quoted', [VAttr, FLocalName]);
     FAccLen := 0;
     repeat
       VByte := ReadByte;
@@ -348,17 +338,17 @@ begin
     until False;
     AddAttr(VAttr, TakeAcc);
   until False;
-  if not FEmpty then
+  if not FIsEmptyElement then
     Inc(FDepth);
 end;
 
 procedure TXlsxXmlReader.ReadEndTag;
 begin
   FToken := xtEnd;
-  FName := LocalOf(ReadName);
+  FLocalName := LocalOf(ReadName);
   SkipSpaces;
   if ReadByte <> Ord('>') then
-    raise EXlsxXml.CreateFmt('end tag </%s> not closed', [FName]);
+    raise EXlsxXml.CreateFmt('end tag </%s> not closed', [FLocalName]);
   Dec(FDepth);
 end;
 
@@ -385,9 +375,10 @@ begin
 end;
 
 procedure TXlsxXmlReader.ReadMarkup;
+const
+  CDATA_HEAD = 'CDATA[';
 var
   VByte: Byte;
-  VHead: string;
   I: Integer;
 begin
   { '<!' consumed }
@@ -402,11 +393,9 @@ begin
   end;
   if VByte = Ord('[') then
   begin
-    VHead := '';
-    for I := 1 to Length('CDATA[') do
-      VHead := VHead + Char(ReadByte);
-    if VHead <> 'CDATA[' then
-      raise EXlsxXml.Create('malformed CDATA section');
+    for I := 1 to Length(CDATA_HEAD) do
+      if ReadByte <> Ord(CDATA_HEAD[I]) then
+        raise EXlsxXml.Create('malformed CDATA section');
     ReadCData;
     Exit;
   end;
@@ -493,7 +482,7 @@ var
   VStop: Integer;
   VText: TStringBuilder;
 begin
-  if (FToken <> xtStart) or FEmpty then
+  if (FToken <> xtStart) or FIsEmptyElement then
     Exit('');
   VStop := FDepth - 1;
   VText := TStringBuilder.Create;
@@ -515,7 +504,7 @@ procedure TXlsxXmlReader.SkipElement;
 var
   VStop: Integer;
 begin
-  if (FToken <> xtStart) or FEmpty then
+  if (FToken <> xtStart) or FIsEmptyElement then
     Exit;
   VStop := FDepth - 1;
   while Next <> xtEof do
@@ -529,7 +518,7 @@ var
   VCode: Integer;
   VOut: TStringBuilder;
 begin
-  if Pos('_x', pText) = 0 then
+  if not pText.Contains('_x') then
     Exit(pText);
   VOut := TStringBuilder.Create(Length(pText));
   try
