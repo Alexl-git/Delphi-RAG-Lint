@@ -1,0 +1,78 @@
+{
+  "id": "datamodule-split",
+  "title": "datamodule split --plan",
+  "group": "refactoring",
+  "owner": "ENGINE",
+  "status": "experimental",
+  "since": "2.2.0",
+  "summary": "Proposes how to cut one data module into smaller modules: parts, the units to rewrite, the core that stays, and why a cut is refused. Plan only, writes nothing",
+  "intro": "Read this when a data module has grown too big and you want to know where it would split. The plan groups components that belong together (master and detail, a lookup, a data source and its dataset), groups those by the units and forms that use them, and proposes parts with their handlers, routines and the consumers to rewrite. Shared connections stay. A cut that would break code is refused with its name and line. Plan only; nothing is written.",
+  "wikiPage": "datamodule-split",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "datamodule",
+      "usage": "drag-lint datamodule split (<module> | --name <module>) --plan [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--json | --format text|json]",
+      "flags": [
+        {
+          "name": "--name",
+          "arg": "<module>"
+        },
+        {
+          "name": "--plan"
+        },
+        {
+          "name": "--threshold",
+          "arg": "<N>"
+        },
+        {
+          "name": "--db",
+          "arg": "<project.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<x.dproj>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--format",
+          "arg": "text|json"
+        }
+      ],
+      "helpOrder": 142,
+      "help": ["  drag-lint datamodule split   (<module> | --name <module>) --plan [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--json | --format text|json]", "                               2.2, plan only (nothing is written): how to cut one data module into smaller modules. <module> as in", "                               report. Components that belong together (master / detail, lookups, a data source and its dataset)", "                               are one atom; atoms used by the same units and .dfm files merge while their similarity (Jaccard) is", "                               >= --threshold (0 to 1, default 0.5; 0 = one part, 1 = only identical users merge). Connections,", "                               transactions and update objects that several atoms name stay in the original module (core). Output:", "                               per part its components, event handlers, routines and the consumers to rewrite, then the core and", "                               the refusals: single-part (nothing to split), shared-handler, cross-part-code (a routine naming a", "                               component of another part, with its line), inherited-module, not-a-datamodule. A refused plan is", "                               still printed. JSON: module, class, unit, threshold, ok, core, core_code, parts[] (index, name,", "                               components, consumers, handlers, routines), refusals[] (code, subject, line, detail).", "                               Exit 0 = a plan that can be applied; 1 = a refused plan, or no such module; 2 = usage (no --plan,", "                               no module, --threshold not 0..1, no --db / --project, no index); 3 = unknown flag."]
+    },
+    {
+      "type": "mcp",
+      "tool": "datamodule_split_plan"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Where would this big data module split, and which forms would I have to rewrite?",
+      "command": "drag-lint datamodule split <module> --plan --db <project.sqlite>"
+    },
+    {
+      "ask": "Why can this data module not be cut?",
+      "command": "drag-lint datamodule split <module> --plan --json --db <project.sqlite>   (read ok and refusals)"
+    },
+    {
+      "ask": "How do I get more, smaller parts?",
+      "command": "drag-lint datamodule split <module> --plan --threshold 0.9 --db <project.sqlite>"
+    },
+    {
+      "ask": "How does my assistant ask for the same plan?",
+      "command": "drag-lint serve --db <index>  (then tools/call datamodule_split_plan {\"name\":\"DmMain\",\"threshold\":\"0.5\"})"
+    }
+  ],
+  "access": "cli-only",
+  "verified": {
+    "date": "2026-12-21",
+    "by": "ENGINE",
+    "build": "2.0.0",
+    "surfaceHash": "4e20df3d78735dda4550a1a07dda1adbcc74915520a32591e3843310d7082e90"
+  }
+}

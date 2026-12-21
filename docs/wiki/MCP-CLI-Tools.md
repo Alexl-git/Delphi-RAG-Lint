@@ -1,6 +1,6 @@
 # MCP tools that answer like the command line
 
-Seven MCP tools are a command-line verb offered to an AI client: the same options, the same JSON.
+Eight MCP tools are a command-line verb offered to an AI client: the same options, the same JSON.
 They cover the questions an assistant otherwise answers by searching source files or, worse, by
 opening the index file. The index file's layout changes between versions; the tools and the command
 line are the supported ways to read it.
@@ -15,6 +15,7 @@ line are the supported ways to read it.
 | `index_status` | Is the index up to date? | none | `info` |
 | `reindex` | Bring the index up to date | **`project`**, `dry_run` | `index --project` |
 | `change_signature` | What must change to add, remove or reorder a parameter? (plan only) | **`name`**, `add` or `remove` or `order`, `position`, `keep_default` | `change-signature --plan` |
+| `datamodule_split_plan` | How would this data module split into smaller ones? (plan only, 2.2) | **`name`**, `threshold` (a string, 0 to 1) | `datamodule split --plan` |
 
 ## Plan-only refactoring tools
 
@@ -48,7 +49,7 @@ unit is already used, rows were left out.
   not contain a double quote.
 
 ## Reading and writing
-Fourteen of the tools only read. `find_unit` returns the edit and never applies it. `reindex` writes the index
+Fourteen of the tools only read; `datamodule_split_plan` proposes a split and writes nothing. `find_unit` returns the edit and never applies it. `reindex` writes the index
 and never a source file. It runs only when called, parses only the files that changed, and refuses:
 
 * an index that belongs to another project, or that is not a project index;

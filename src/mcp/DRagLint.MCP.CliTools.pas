@@ -139,6 +139,7 @@ const
   { The extract_interface options of several classes (--class TA,TB) and of the interface in its own unit (--own-unit). }
   A_CLASSES  = 'classes'  ;
   A_OWN_UNIT = 'own_unit' ;
+  T_SPLIT_PLAN   = 'datamodule_split_plan';
 
   A_DB     = 'db'   ;
   A_LIMIT  = 'limit';
@@ -148,7 +149,7 @@ const
   LIMIT_DEFAULT = 100;
   LIMIT_MAX     = 500;
 
-  TOOLS: array[0..17] of TToolSpec = (
+  TOOLS: array[0..18] of TToolSpec = (
     (Name: T_FIND_UNIT; Verb: 'find-unit';
      Help: 'USE FOR "which unit must I add to uses for X". Names the unit that declares a symbol and the edit that adds it '
        + 'to the uses clause of one file. Read-only: the edit is returned, never applied. An empty array with a note means the '
@@ -221,10 +222,15 @@ const
     (Name: T_EXTRACT_SUPER; Verb: 'extract-superclass'; Preview: True;
      Help: 'PLAN ONLY, never applies. USE FOR "pull these members of a class up into a new base class". Previews extracting a base class (name) '
        + 'in the same unit from the named members of one class (class); the class then inherits from it. Returns a refactor-preview/1 '
-       + 'document (files with unified hunks, apply_cmd, or refused with a named code such as reads-staying-member). To apply, run the apply_cmd on the command line.')
+       + 'document (files with unified hunks, apply_cmd, or refused with a named code such as reads-staying-member). To apply, run the apply_cmd on the command line.'),
+    (Name: T_SPLIT_PLAN; Verb: 'datamodule split --plan';
+     Help: 'USE FOR "how would I cut this data module into smaller ones". PLAN ONLY, writes nothing: proposes the parts of one data module '
+       + '(components, event handlers, routines, the units and forms to rewrite), the core that stays, and the refusals (single-part, '
+       + 'shared-handler, cross-part-code, inherited-module, not-a-datamodule) that say why it cannot be cut as asked. A refused '
+       + 'plan is still an answer: read ok and refusals. Returns the JSON of drag-lint datamodule split --plan --json.')
   );
 
-  ARGS: array[0..61] of TArgSpec = (
+  ARGS: array[0..63] of TArgSpec = (
     (Tool: T_FIND_UNIT; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The symbol, bare name (e.g. TStringList)'),
     (Tool: T_FIND_UNIT; Name: 'in'; Switch: '--in'; Kind: akText; Required: True; Help: 'The source file that needs the symbol'),
     (Tool: T_FIND_UNIT; Name: 'place'; Switch: '--place'; Kind: akText; Help: 'Comma list of library, project, repository: where the unit may be declared (optional, default all)'),
@@ -299,7 +305,9 @@ const
     (Tool: T_CREATE_OVERLOAD; Name: 'body_args'; Switch: '--body-args'; Kind: akText; Help: 'The values the new body passes, one per parameter of the existing routine, comma separated; an empty entry = the new parameter of the same name (optional)'),
     (Tool: T_EXTRACT_SUPER; Name: 'class'; Switch: '--class'; Kind: akText; Required: True; Help: 'The class to pull members out of (Unit.TFoo, or a bare name unique in the index)'),
     (Tool: T_EXTRACT_SUPER; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The new base class name, e.g. TFooBase'),
-    (Tool: T_EXTRACT_SUPER; Name: 'members'; Switch: '--members'; Kind: akText; Required: True; Help: 'Comma list of the members (fields, methods, properties) to pull up')
+    (Tool: T_EXTRACT_SUPER; Name: 'members'; Switch: '--members'; Kind: akText; Required: True; Help: 'Comma list of the members (fields, methods, properties) to pull up'),
+    (Tool: T_SPLIT_PLAN; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The data module: root object name (dmMain), class (TdmMain) or unit / .dfm base name'),
+    (Tool: T_SPLIT_PLAN; Name: 'threshold'; Switch: '--threshold'; Kind: akText; Help: 'Similarity from 0 to 1 above which two groups of components stay together, as a string, e.g. "0.5" (optional, default 0.5)')
   );
 
   { Every tool takes db; find_callees has a row cap of this unit's own (the verb has no --limit). }
