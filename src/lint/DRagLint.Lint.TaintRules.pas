@@ -1974,8 +1974,10 @@ begin
   Result:= False;
   var Lines: TArray<string>:= LinesOf(AStore, X.FileId);
   if (X.ImplStartLine <= 0) or (ALastLine < X.ImplStartLine) or (ALastLine > Length(Lines)) then Exit;
+  var BreakRx: TRegEx:= TRegEx.Create(BREAK_RX, [roIgnoreCase]);
+  var BreakTestRx: TRegEx:= TRegEx.Create(BREAK_TEST_RX, [roIgnoreCase]);
   for var S: string in CodeOnly(Lines, X.ImplStartLine - 1, ALastLine - 1) do
-    if TRegEx.IsMatch(S, BREAK_RX, [roIgnoreCase]) and TRegEx.IsMatch(S, BREAK_TEST_RX, [roIgnoreCase]) then Exit(True);
+    if BreakRx.IsMatch(S) and BreakTestRx.IsMatch(S) then Exit(True);
 end;
 
 { True when the rule being evaluated takes a value of ASource as harmless: the row names other categories, or the rule is

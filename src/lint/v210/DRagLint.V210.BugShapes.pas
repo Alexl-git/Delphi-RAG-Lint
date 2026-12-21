@@ -41,25 +41,25 @@ implementation
 uses
   System.SysUtils
   , DRagLint.Diagnostics.ParseCache
-  , DRagLint.V210.BugShape.Support
-  , DRagLint.V210.PCharCompare
-  , DRagLint.V210.OperandTwice
-  , DRagLint.V210.MinMaxConst
-  , DRagLint.V210.CharRange
-  , DRagLint.V210.EpsilonNoAbs
-  , DRagLint.V210.EqualsRules
-  , DRagLint.V210.ReplaceNoEffect
-  , DRagLint.V210.DuplicateKey
-  , DRagLint.V210.EmptyMessage
-  , DRagLint.V210.ArgumentName
-  , DRagLint.V210.NilCheckOther
-  , DRagLint.V210.SelfNil
-  , DRagLint.V210.NestedComment
-  , DRagLint.V210.DanglingElse
-  , DRagLint.V210.ReadOnlyWrite
-  , DRagLint.V210.OnlyReraises
-  , DRagLint.V210.DocDeprecated
-  , DRagLint.V210.RepeatedWord
+  , DRagLint.V210.BugShape.Support // dl:unit DRagLint.V210.BugShape.Support accepted -- the shared category / severity consts of this rule family are declared once there
+  , DRagLint.V210.PCharCompare // dl:unit DRagLint.V210.PCharCompare accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.OperandTwice // dl:unit DRagLint.V210.OperandTwice accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.MinMaxConst // dl:unit DRagLint.V210.MinMaxConst accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.CharRange // dl:unit DRagLint.V210.CharRange accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.EpsilonNoAbs // dl:unit DRagLint.V210.EpsilonNoAbs accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.EqualsRules // dl:unit DRagLint.V210.EqualsRules accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.ReplaceNoEffect // dl:unit DRagLint.V210.ReplaceNoEffect accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.DuplicateKey // dl:unit DRagLint.V210.DuplicateKey accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.EmptyMessage // dl:unit DRagLint.V210.EmptyMessage accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.ArgumentName // dl:unit DRagLint.V210.ArgumentName accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.NilCheckOther // dl:unit DRagLint.V210.NilCheckOther accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.SelfNil // dl:unit DRagLint.V210.SelfNil accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.NestedComment // dl:unit DRagLint.V210.NestedComment accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.DanglingElse // dl:unit DRagLint.V210.DanglingElse accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.ReadOnlyWrite // dl:unit DRagLint.V210.ReadOnlyWrite accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.OnlyReraises // dl:unit DRagLint.V210.OnlyReraises accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.DocDeprecated // dl:unit DRagLint.V210.DocDeprecated accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.RepeatedWord // dl:unit DRagLint.V210.RepeatedWord accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V210.LoopJumps  // dl:ok uses-global-census@2a7d -- REVIEWED 2026-12-20 INT21: the rule id constant is how each bug-shape unit registers, as for its siblings
   ;
 

@@ -12,7 +12,7 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, System.JSON,
-  DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Core.OutputEncoding, DRagLint.Index.Manifest, DRagLint.Index.Plan,
+  DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Core.OutputEncoding, DRagLint.Index.Manifest, DRagLint.Index.Plan, // dl:unit DRagLint.Core.Model accepted -- the product / resolver version and the home dir are single-source consts of Core.Model
   DRagLint.CLI.TeamExport;
 
 type

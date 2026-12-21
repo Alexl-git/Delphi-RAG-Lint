@@ -140,12 +140,13 @@ end;
 function FindListSearches(const ASql: TSqlTokens): TArray<TSqlHit>;
 begin
   Result:= nil;
+  var ListRx: TRegEx:= TRegEx.Create(LIST_CONSTANT);
   for var I: Integer:= 0 to High(ASql) do
   begin
     if not InWords(ASql[I], ['LIKE', 'CONTAINING']) then Continue;
     var Left: TSqlToken:= TokenAt(ASql, I + 1);
     if Left.Kind <> stkString then Continue;
-    if TRegEx.IsMatch(Left.Text, LIST_CONSTANT) then
+    if ListRx.IsMatch(Left.Text) then
     begin
       Result:= Result + [SqlHit(RULE_SQL_LIST, Left, Format(MSG_LIST, [Left.Text]))];
       Continue;

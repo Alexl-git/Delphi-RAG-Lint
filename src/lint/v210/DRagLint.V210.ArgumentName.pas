@@ -38,6 +38,7 @@ const
 function CheckArgumentName(AUnit: TBugShapeUnit): TArray<TLintFinding>;
 begin
   Result:= nil;
+  var LWordRx: TRegEx:= TRegEx.Create(PARAM_WORD);
   for var LRaise: TTSNode in AUnit.Nodes('raise') do
   begin
     var LCall: TTSNode:= TBugShapeUnit.RaisedCall(LRaise);
@@ -46,7 +47,7 @@ begin
     var LRoutine: TTSNode:= TBugShapeUnit.Routine(LRaise);
     if LRoutine.IsNull then Continue;
     var LOuter: TTSNode:= TBugShapeUnit.OuterRoutine(LRaise);
-    for var LMatch: TMatch in TRegEx.Matches(AUnit.Text(LCall.ChildByField('args')), PARAM_WORD) do
+    for var LMatch: TMatch in LWordRx.Matches(AUnit.Text(LCall.ChildByField('args'))) do
       if not AUnit.Mentions(LOuter, LMatch.Value.ToLower) then
       begin
         Result:= Result + [AUnit.Finding(RULE_ARGUMENT_UNKNOWN_PARAM, LRaise,

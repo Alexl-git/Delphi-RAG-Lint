@@ -552,6 +552,9 @@ const
   over lines with '+'). One finding per offending parameter line / connection string. }
 procedure CheckDbTransport(var ARun: TFormRun);
 begin
+  var LocalRx: TRegEx:= TRegEx.Create(DB_LOCAL_RX, [roIgnoreCase]);
+  var TrustRx: TRegEx:= TRegEx.Create(DB_TRUST_RX, [roIgnoreCase]);
+  var PlainRx: TRegEx:= TRegEx.Create(DB_PLAIN_RX, [roIgnoreCase]);
   for var K: TDfmObj in ARun.Model.All do
   begin
     if not IsDbAccessClass(K.ClsName) or not ContainsText(ClassLeaf(K.ClsName), 'Connection') then Continue;
@@ -566,11 +569,11 @@ begin
         for var I: Integer:= 0 to High(Lines) do
           Lines[I]:= DecodeDfmString(Lines[I].Trim([' ', '(', ')', #13, #9]));
       end;
-      if TRegEx.IsMatch(string.Join(';', Lines), DB_LOCAL_RX, [roIgnoreCase]) then Continue;
+      if LocalRx.IsMatch(string.Join(';', Lines)) then Continue;
       for var I: Integer:= 0 to High(Lines) do
       begin
-        var Trusts: Boolean:= TRegEx.IsMatch(Lines[I], DB_TRUST_RX, [roIgnoreCase]);
-        if Trusts or TRegEx.IsMatch(Lines[I], DB_PLAIN_RX, [roIgnoreCase]) then
+        var Trusts: Boolean:= TrustRx.IsMatch(Lines[I]);
+        if Trusts or PlainRx.IsMatch(Lines[I]) then
           ARun.Add(RULE_HOST_DB_TRANSPORT, SEV_WARNING, K.Props[P].Line + I, 1,
             Format('%s: %s %s -- the login and the data can be read or changed on the network; require encryption and validate the server certificate.',
               [K.ObjName, K.ClsName, if Trusts then 'accepts any server certificate (CWE-295)' else 'connects without encryption (CWE-319)']));

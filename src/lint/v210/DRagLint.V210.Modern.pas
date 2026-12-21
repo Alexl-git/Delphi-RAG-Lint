@@ -10,7 +10,7 @@ uses
   System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.V151.Api
-  , DRagLint.V210.Modern.Support
+  , DRagLint.V210.Modern.Support // dl:unit DRagLint.V210.Modern.Support accepted -- the shared category / severity consts of this rule family are declared once there
   ;
 
 type
@@ -51,16 +51,16 @@ uses
   System.SysUtils
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V210.BugShape.Support
-  , DRagLint.V210.PlusOneCompare
-  , DRagLint.V210.ManualMinMax
-  , DRagLint.V210.LoopCounter
-  , DRagLint.V210.RtlLoop
-  , DRagLint.V210.ExceptionFormat
-  , DRagLint.V210.DefaultArgument
-  , DRagLint.V210.ExecMemory
-  , DRagLint.V210.ComString
-  , DRagLint.V210.RootCertificate
-  , DRagLint.V210.UnusedTypeParam
+  , DRagLint.V210.PlusOneCompare // dl:unit DRagLint.V210.PlusOneCompare accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.ManualMinMax // dl:unit DRagLint.V210.ManualMinMax accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.LoopCounter // dl:unit DRagLint.V210.LoopCounter accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.RtlLoop // dl:unit DRagLint.V210.RtlLoop accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.ExceptionFormat // dl:unit DRagLint.V210.ExceptionFormat accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.DefaultArgument // dl:unit DRagLint.V210.DefaultArgument accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.ExecMemory // dl:unit DRagLint.V210.ExecMemory accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.ComString // dl:unit DRagLint.V210.ComString accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.RootCertificate // dl:unit DRagLint.V210.RootCertificate accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.UnusedTypeParam // dl:unit DRagLint.V210.UnusedTypeParam accepted -- rule ids are declared beside their checks; this unit registers those rules
   ;
 
 type
