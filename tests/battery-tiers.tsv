@@ -147,8 +147,6 @@ tests/plugin/run_cli_async.ps1	weekly	rule slow: 25.7 s >= 20 s	25.7
 tests/plugin/run_codelens_cache_lru.ps1	release	default: fast (1.4 s)	1.4
 tests/plugin/run_codelens_exceptions.ps1	release	default: fast (1.4 s)	1.4
 tests/plugin/run_convert_request_writer.ps1	release	default: fast (2.8 s)	2.8
-tests/plugin/run_plugin_fix_command.ps1	release	default: fast (1.4 s)	1.4
-tests/plugin/run_plugin_manifest_layout_v2.ps1	release	default: fast (2.1 s)	2.1
 tests/plugin/run_surface_split.ps1	release	default: fast (1.2 s)	1.2
 tests/plugin/run_unsaved_policy.ps1	release	default: fast (1.4 s)	1.4
 tests/plugin/run_update_check.ps1	release	default: fast (1.7 s)	1.7

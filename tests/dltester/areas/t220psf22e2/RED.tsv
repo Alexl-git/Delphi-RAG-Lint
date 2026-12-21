@@ -1,1 +1,3 @@
 TDLT4cs5ResolverVersionGuardTest.T1ResolverGuardCheck	x16 B8/B9: a code token appended to CallResolver.pas / inside PersistGlobalArgWrites (scratch copy)	native guard exit 1 (resolve surface vs baseline check red); the retired PS runner gave the same exit 1 in the same x16 cases (history)
+TDLT5cs3PluginFixCommandTest.T5cs3PluginFixCommandCheck	src\delphi-plugin\DragLint.Plugin.FixCommand.pas FixRuleNeedsProject -> False	twin failed 4 of 14 (C01 C02 C03 C08); runner failed the same 4 (+ its aggregate 'over the real unit')
+TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	src\delphi-plugin\DragLint.Plugin.ManifestPaths.pas PluginManifestWriteTarget -> ''	twin failed 2 of 22 (C12 8a, C13 8b); runner failed the same 2 (+ its aggregate)

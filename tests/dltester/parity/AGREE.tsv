@@ -1907,3 +1907,5 @@ callresolve__run_include_host_refs	c64b620cd	PASS	PASS	exe
 callresolve__run_interface_dispatch_attribution	c64b620cd	PASS	PASS	exe
 callresolve__run_interface_dispatch_consumers	c64b620cd	PASS	PASS	exe
 plugin__run_procrun_jobs	9f368dd9c	PASS	PASS	exe
+plugin__run_plugin_fix_command	ddcf0e56a	PASS	PASS	exe
+plugin__run_plugin_manifest_layout_v2	ddcf0e56a	PASS	PASS	exe

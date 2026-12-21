@@ -1,0 +1,24 @@
+# plugin__run_plugin_manifest_layout_v2	static+runtime labels; PSF22E2 2026-12-21 (runner PASS lines)
+1 OFF: engine dir then BPL dir	runtime	1	
+2 OFF, no engine: BPL dir only	runtime	1	
+3a v2: the roaming file, once	runtime	1	
+3b v2: RootDir is the roaming folder	runtime	1	
+4 v2, no roaming file: today's two paths	runtime	1	
+5 explicit honoured with the layout OFF	runtime	1	
+6a OFF: %NAME% stays literal	runtime	1	
+6b v2: %NAME% expanded	runtime	1	
+7a v2, roaming manifest, no outDir: LOCALAPPDATA library	runtime	1	
+7b v2, exe-side manifest, no outDir: none	runtime	1	
+7c OFF, roaming path, no outDir: none	runtime	1	
+8a OFF: write beside the engine	runtime	1	
+8b v2, no manifest anywhere: write the roaming file	runtime	1	
+ManifestPathsTests over the real unit	runtime	1	
+positive control: the stub (old behaviour) fails the test	runtime	1	
+ManifestPathBesideEngine asks the resolver	runtime	1	
+TryLoadManifest parses against the resolver RootDir	runtime	1	
+ManifestLibraryDbFor probes PluginManifestCandidates	runtime	1	
+ManifestLibraryDbFor reads outDir like the engine	runtime	1	
+ManifestPathForWrite asks the write target	runtime	1	
+no hand-built drag-lint.json path left in DbResolver	runtime	1	
+no hand-built drag-lint.json path left in OptionsFrames	runtime	1	
+the package contains the unit	runtime	1	
