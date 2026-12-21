@@ -36,6 +36,9 @@ type
     /// <summary>graph --with-docs: documents outside the index, already resolved against the same index; nil = none.
     /// The caller owns it; it is read during Create only.</summary>
     Docs: TDocLinks;
+    /// <summary>graph --communities: lower-case unit name -> community id; nil = no community field. A node whose unit is not in it
+    /// (an external or a document node, an unlinked unit) gets -1. The caller owns it; it is read while rendering.</summary>
+    Communities: TDictionary<string, Integer>;
   end;
 
   /// <summary>One loaded graphify export: read the index once, then write the document as often as needed.</summary>
@@ -148,7 +151,8 @@ type
     procedure LoadDocLinks;
     procedure SelectAndSort;
     function HeaderJson: string;
-    class function NodeJson(const pNode: TNode): string; static;
+    function CommunityOf(const pNode: TNode): Integer;
+    function NodeJson(const pNode: TNode): string;
     function LinkJson(const pLink: TLink): string;
   public
     /// <summary>Reads the index.</summary>
@@ -895,13 +899,21 @@ begin
     [FUnresolvedCalls, FLibraryCalls, FUnresolvedUses, FUnresolvedAncestors]);
 end;
 
-class function TGraphifyExport.NodeJson(const pNode: TNode): string;
+function TGraphifyExport.NodeJson(const pNode: TNode): string;
 begin
   Result:= '{"id":' + Quoted(pNode.Id) + ',"label":' + Quoted(pNode.Caption) + ',"file_type":"' +
     (if pNode.IsDocument then 'document' else 'code') + '","source_file":' + Quoted(pNode.Path) +
     (if pNode.Line > 0 then ',"source_location":"L' + IntToStr(pNode.Line) + '"' else '') +
     (if pNode.IsExternal then ',"external":true,"pascal_external":true' else '') +
-    ',"dl_kind":' + Quoted(pNode.Kind) + ',"dl_qname":' + Quoted(pNode.QName) + '}';
+    ',"dl_kind":' + Quoted(pNode.Kind) + ',"dl_qname":' + Quoted(pNode.QName) +
+    (if FOptions.Communities = nil then '' else ',"community":' + IntToStr(CommunityOf(pNode))) + '}';
+end;
+
+{ The community of the unit a node lies in; -1 = none (see TGraphifyOptions.Communities). }
+function TGraphifyExport.CommunityOf(const pNode: TNode): Integer;
+begin
+  if (pNode.IsDocument or pNode.IsExternal or not FOptions.Communities.TryGetValue(ChangeFileExt(ExtractFileName(pNode.Path.Replace('/', '\')), '').ToLowerInvariant, Result)) then
+    Result:= -1;
 end;
 
 { dl_qname = the qualified name of the target. }

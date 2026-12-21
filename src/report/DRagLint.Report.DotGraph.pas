@@ -73,6 +73,7 @@ type
       FEdgeIndex: TDictionary<string, Integer>;
       FSites: TDictionary<string, Boolean>;
       FUnits: TList<string>;
+      FLegendTitle: string;
       FClusters: TList<TDotCluster>;
     function EnsureNode(const pId: string): Integer;
     function EnsureEdge(const pFrom, pTo: string): Integer;
@@ -118,6 +119,9 @@ type
     /// <param name="pCaption">The cluster label.</param>
     /// <param name="pIds">The member node IDs (added when missing).</param>
     procedure AddCluster(const pCaption: string; const pIds: TArray<string>);
+    /// <summary>The word before the colour swatches of the legend; 'Units' unless the node "units" are something else (graph
+    /// --communities names a swatch per community).</summary>
+    property LegendTitle: string read FLegendTitle write FLegendTitle;
     /// <summary>The DOT text: header comment, graph defaults, nodes, clusters, edges, legend.</summary>
     /// <returns>The whole document, LF-free CRLF lines (sLineBreak).</returns>
     function Render: string;
@@ -259,6 +263,7 @@ begin
   FEdgeIndex:= TDictionary<string, Integer>.Create;
   FSites:= TDictionary<string, Boolean>.Create;
   FUnits:= TList<string>.Create;
+  FLegendTitle:= 'Units';
   FClusters:= TList<TDotCluster>.Create;
 end;
 
@@ -525,7 +530,7 @@ begin
       Sb.Append('  label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="3" CELLPADDING="3"><TR>');
       if FUnits.Count >= LEGEND_MIN_UNITS then
       begin
-        Sb.Append('<TD BORDER="0">Units:</TD>');
+        Sb.Append('<TD BORDER="0">' + HtmlEscape(FLegendTitle) + ':</TD>');
         for var UnitName in FUnits do
           Sb.AppendFormat('<TD BGCOLOR="%s">%s</TD>', [UnitColour(UnitName), HtmlEscape(UnitName)]);
       end;

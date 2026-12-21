@@ -74,6 +74,22 @@ drag-lint graph --db app.sqlite --format cypher --level unit --output graph.cyph
 cypher-shell -f graph.cypher
 ```
 
+## The community of each unit: `--communities`
+`--communities` (with `--format dot`, `json`, `html`, `graphml`, `graphify` or `cypher`) groups the own units by the Louvain method (the pass of `drag-lint communities` and of Project Explorer) and puts the group number on every node. A unit that is in no group gets -1: the project file, an external or document node, a unit that links to nothing.
+
+| Format | Where the number goes |
+|---|---|
+| `graphify` | the node field `community` (the name graphify's node-link reader uses), on every node |
+| `cypher` | the node property `n.community` |
+| `json`, `html` | a `nodes` array next to `edges`: `{"id": "<unit>", "community": N}` |
+| `graphml` | the `community` key of each node |
+| `dot` | one fill colour per community, the label's second line reads `community N`, and a legend row at the bottom |
+
+`--format mermaid` has no place for it and refuses the flag (exit code 2). Without the flag no output changes by a single byte. A symbol node (`--level symbol`) takes the community of the unit it lies in. Units that share a file name in two folders share one number (the groups name members by unit name).
+
+```
+drag-lint graph --db app.sqlite --format dot --communities --output graph.dot
+```
 ## Reaching it in the IDE
 drag-lint > Generate & Export > Export Graph (DOT)...
 

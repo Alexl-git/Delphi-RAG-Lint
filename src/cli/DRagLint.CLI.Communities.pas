@@ -13,6 +13,7 @@ unit DRagLint.CLI.Communities;
 interface
 
 uses
+  System.Generics.Collections,
   DRagLint.Graph.Community;  // dl:ok uses-global-census@3cf2 -- REVIEWED 2026-12-21 G01: level names and the resolution unit that the community unit owns; nothing to move
 
 /// <summary>Runs `drag-lint communities ...` from the process command line (ParamStr(2) onwards).</summary>
@@ -26,6 +27,13 @@ function RunCommunitiesVerb: Integer;
 /// <param name="pDbPath">The project index.</param>
 /// <returns>A computed result, or Computed = False with the reason in Note when the index cannot give one.</returns>
 function ReportCommunities(const pDbPath: string): TCommunityResult;
+
+/// <summary>The community of each unit, for graph --communities: unit level, resolution 1.0, hubs kept.</summary>
+/// <param name="pDbPath">The project index.</param>
+/// <param name="pError">Out: why no map could be made; '' when it was.</param>
+/// <returns>Lower-case unit name -> community id, or nil with pError set. The caller owns it. A unit in no community (it links to
+/// nothing) is not in it.</returns>
+function UnitCommunityMap(const pDbPath: string; out pError: string): TDictionary<string, Integer>;
 
 implementation
 
@@ -218,6 +226,18 @@ begin
       Result.Note:= E.Message;
     end;
   end;
+end;
+
+function UnitCommunityMap(const pDbPath: string; out pError: string): TDictionary<string, Integer>;
+begin
+  Result:= nil;
+  var R: TCommunityResult:= ReportCommunities(pDbPath);
+  pError:= if R.Computed then '' else R.Note;
+  if not R.Computed then Exit;
+  Result:= TDictionary<string, Integer>.Create;
+  for var C: TCommunity in R.Communities do
+    for var Member: string in C.Members do
+      Result.AddOrSetValue(Member.ToLowerInvariant, C.Id);
 end;
 
 function Execute(const pArgs: TCommunityArgs): Integer;

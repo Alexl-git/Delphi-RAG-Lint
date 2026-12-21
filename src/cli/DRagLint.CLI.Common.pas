@@ -334,6 +334,7 @@ type
     GraphMembers: Boolean; // graph --format graphify: --members (fields and properties too)
     GraphReport: Boolean; // graph --format graphify: --with-report (GRAPH_REPORT.md beside --output)
     GraphDocs: string; // graph --format json|graphify: --with-docs <dir|file|glob> (documents outside the index, R01)
+    GraphCommunities: Boolean; // graph: --communities (the Louvain community of each unit on every node)
     UnprovedOut: string; // forms-csv: --unproved <f.csv> (FORMS-REACH-1: the UNPROVED list with reasons)
     RegistryDir: string; // menu-drift: --registry <features dir>
     // library-drift / selftest drift

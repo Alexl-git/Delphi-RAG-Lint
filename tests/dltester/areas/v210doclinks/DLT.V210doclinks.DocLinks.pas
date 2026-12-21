@@ -155,7 +155,7 @@ begin
   FFx.Put('docs\notes.md', NOTE);
   var R: TC4Res:= FFx.Run(['graph', '--db', FFx.Db, '--format', 'dot', '--with-docs', FFx.P('docs'), '--output', FFx.P('g.dot')]);
   Assert.AreEqual(2, R.Code, 'dot: ' + R.Out);
-  Assert.Contains(R.Out, '--with-docs needs --format json or graphify');
+  Assert.Contains(R.Out, '--with-docs needs --format json, graphify or cypher');
   R:= FFx.Run(['graph', '--db', FFx.Db, '--format', 'json', '--with-docs', FFx.P('nothere'), '--output', FFx.P('g.json')]);
   Assert.AreEqual(2, R.Code, 'missing folder: ' + R.Out);
   Assert.Contains(R.Out, '--with-docs: no such file or folder');
