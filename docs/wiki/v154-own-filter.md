@@ -1,4 +1,4 @@
-# Third-party code in a project lint-all (lane OWNFILTER, 1.54)
+# Third-party code in a project lint-all (OWNFILTER, 1.54)
 
 A project index holds everything the project compiles, third-party source included. `lint-all` leaves the
 findings located in that code out, says how many and why, and never hides a unit of your own.

@@ -2279,7 +2279,7 @@
           "command": "drag-lint happens-before --preset lock-held-when --a Unit.TClass.FLock --b write:Unit.TClass.FData --db <db>"
         }
       ],
-      "notes": "Lane HB6 added the in-force question (events free:, final-free:, held:, use:; presets use-after-free, finalization, lock-held-when; runner tests\\autotest\\run_v156_HB6.ps1). Shipped 1.56 (lane HB4, gap G-56; lane HB5 added program-order, the presets format-settings and before-app-run, the events extwrite: and app-run:, a comma list for extcall:, and the call-graph pre-check; spec docs\\superpowers\\specs\\2026-11-17-happens-before-design.md sec. 2.4). Units src\\query\\DRagLint.Query.HappensBefore.Verb.pas, src\\query\\DRagLint.Query.HappensBefore.pas (HbOrderSolve) and src\\cli\\DRagLint.CLI.HappensBefore.pas; guards tests\\autotest\\run_v156_HB4.ps1 and run_v156_HB5.ps1. Built presets: randomize, format-settings, before-app-run, before-login (1.68 HB-LOGIN, G-67; run_v168_HBLOGIN.ps1), use-after-free, finalization, lock-held-when.",
+      "notes": "HB6 added the in-force question (events free:, final-free:, held:, use:; presets use-after-free, finalization, lock-held-when; runner tests\\autotest\\run_v156_HB6.ps1). Shipped 1.56 (gap G-56; HB5 added program-order, the presets format-settings and before-app-run, the events extwrite: and app-run:, a comma list for extcall:, and the call-graph pre-check; spec docs\\superpowers\\specs\\2026-11-17-happens-before-design.md sec. 2.4). Units src\\query\\DRagLint.Query.HappensBefore.Verb.pas, src\\query\\DRagLint.Query.HappensBefore.pas (HbOrderSolve) and src\\cli\\DRagLint.CLI.HappensBefore.pas; guards tests\\autotest\\run_v156_HB4.ps1 and run_v156_HB5.ps1. Built presets: randomize, format-settings, before-app-run, before-login (1.68 HB-LOGIN, G-67; run_v168_HBLOGIN.ps1), use-after-free, finalization, lock-held-when.",
       "verified": {
         "date": "2026-12-08",
         "by": "ENGINE",
@@ -21897,15 +21897,15 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.62.0-alpha",
-      "summary": "Writes DLLookupLayerIntf.pas (and with --impl orm3 its implementation units) into a client folder; dry run by default, backup on --apply",
-      "intro": "Read this when a client needs the repository-driven lookup layer. `drag-lint repo gen-lookup-layer --repo <file> --client-dir <folder>` prints the unit it would write; --apply writes DLLookupLayerIntf.pas with a backup (--no-backup skips it). --impl orm3 adds the implementation units but refuses a client folder inside COMMON\\OBJECTS.",
+      "summary": "Writes DLLookupLayerIntf.pas (and with --impl orm its implementation units) into a client folder; dry run by default, backup on --apply",
+      "intro": "Read this when a client needs the repository-driven lookup layer. `drag-lint repo gen-lookup-layer --repo <file> --client-dir <folder>` prints the unit it would write; --apply writes DLLookupLayerIntf.pas with a backup (--no-backup skips it). --impl orm adds the implementation units but refuses a client folder inside COMMON\\OBJECTS.",
       "wikiPage": "repo-gen-lookup-layer",
       "surfaces": [
         {
           "type": "cli",
           "verb": "repo",
           "sub": "gen-lookup-layer",
-          "usage": "drag-lint repo gen-lookup-layer (--repo <file> | --project <project file>) --client-dir <folder> [--server-dir <folder>] [--impl none|orm3] [--table <T,...>] [--apply [--no-backup]] [--json]",
+          "usage": "drag-lint repo gen-lookup-layer (--repo <file> | --project <project file>) --client-dir <folder> [--server-dir <folder>] [--impl none|orm] [--table <T,...>] [--apply [--no-backup]] [--json]",
           "flags": [
             {
               "name": "--repo",
@@ -21925,7 +21925,7 @@
             },
             {
               "name": "--impl",
-              "arg": "none|orm3"
+              "arg": "none|orm"
             },
             {
               "name": "--table",
@@ -21942,7 +21942,7 @@
             }
           ],
           "helpOrder": 125,
-          "help": ["  drag-lint repo gen-lookup-layer (--repo <file> | --project <project file>) --client-dir <folder> [--server-dir <folder>] [--impl none|orm3] [--table <T,...>] [--apply [--no-backup]] [--json]   (writes the lookup layer interface unit DLLookupLayerIntf.pas into --client-dir; --impl orm3 also the implementation units, refused with exit 1 when --client-dir is in \\COMMON\\OBJECTS; no --apply = dry run; a changed file gets a backup unless --no-backup; exit 1 missing --client-dir / folder / write error, 2 usage)"]
+          "help": ["  drag-lint repo gen-lookup-layer (--repo <file> | --project <project file>) --client-dir <folder> [--server-dir <folder>] [--impl none|orm] [--table <T,...>] [--apply [--no-backup]] [--json]   (writes the lookup layer interface unit DLLookupLayerIntf.pas into --client-dir; --impl orm also the implementation units, refused with exit 1 when --client-dir is in \\COMMON\\OBJECTS; no --apply = dry run; a changed file gets a backup unless --no-backup; exit 1 missing --client-dir / folder / write error, 2 usage)"]
         }
       ],
       "audience": "both",
@@ -21953,7 +21953,7 @@
         },
         {
           "ask": "How do I also generate the lookup implementation units?",
-          "command": "drag-lint repo gen-lookup-layer --repo <file> --client-dir <folder> --impl orm3 --apply"
+          "command": "drag-lint repo gen-lookup-layer --repo <file> --client-dir <folder> --impl orm --apply"
         }
       ],
       "verified": {
@@ -22173,7 +22173,7 @@
       "status": "shipped",
       "since": "1.63.0-alpha",
       "summary": "The tier-3 lookup layer interface for Pascal clients, an in-memory fake for tests, and a conformance suite LC01-LC11 any implementation can run",
-      "intro": "Read this when you implement or test the tier-3 lookup layer (fieldrepo.lookup.tier = 3) without the generated --impl orm3 units: sdk\\pascal\\lookup\\DLLookupLayerIntf.pas is the interface the generated wiring calls, DLLookupLayerFake.pas a TFDMemTable-backed fake, and DLLookupLayerConformance.pas runs LC01-LC11 (7 required, 4 recommended) against any implementation.",
+      "intro": "Read this when you implement or test the tier-3 lookup layer (fieldrepo.lookup.tier = 3) without the generated --impl orm units: sdk\\pascal\\lookup\\DLLookupLayerIntf.pas is the interface the generated wiring calls, DLLookupLayerFake.pas a TFDMemTable-backed fake, and DLLookupLayerConformance.pas runs LC01-LC11 (7 required, 4 recommended) against any implementation.",
       "wikiPage": "lookup-layer-sdk",
       "surfaces": [
         {
@@ -23206,7 +23206,7 @@
             }
           ],
           "helpOrder": 122,
-          "help": ["  drag-lint repo lookup-source  (--table <T> | --form <file.dfm> | --tables) [--field <Dataset.Field>] (--repo <file> | --project <project file>) [--db <index>] [--server-unit <file>] [--explain] [--fail-on blocked|ranked] [--json]   (which dataset each lookup field of a form takes its values from: the holders of DESTTABLE in the form, its ancestors, its frames, the project's data modules (index) and code-created datasets named by fieldrepo.lookup.loaders or auto-detected (a load command + LoadFromStream on one parameter); --server-unit = the server cache unit of the --impl orm3 lookup layer whose region DL-LOOKUP-TABLES proves the server route per table; DFM test + code proof over the project index; PROVED / ACCEPTED (a dl:ok lookup-source-filtered review) / RANKED / LAYER (fieldrepo.lookup.tier fallback) / BLOCKED; --table alone = every holder of a table, --tables = the lookup tables of the repository; writes nothing; exit 1 bad arguments or a read error, 2 only with --fail-on)"]
+          "help": ["  drag-lint repo lookup-source  (--table <T> | --form <file.dfm> | --tables) [--field <Dataset.Field>] (--repo <file> | --project <project file>) [--db <index>] [--server-unit <file>] [--explain] [--fail-on blocked|ranked] [--json]   (which dataset each lookup field of a form takes its values from: the holders of DESTTABLE in the form, its ancestors, its frames, the project's data modules (index) and code-created datasets named by fieldrepo.lookup.loaders or auto-detected (a load command + LoadFromStream on one parameter); --server-unit = the server cache unit of the --impl orm lookup layer whose region DL-LOOKUP-TABLES proves the server route per table; DFM test + code proof over the project index; PROVED / ACCEPTED (a dl:ok lookup-source-filtered review) / RANKED / LAYER (fieldrepo.lookup.tier fallback) / BLOCKED; --table alone = every holder of a table, --tables = the lookup tables of the repository; writes nothing; exit 1 bad arguments or a read error, 2 only with --fail-on)"]
         }
       ],
       "audience": "both",

@@ -78,7 +78,7 @@ callee. A pair between a folder and its own subfolder is never a rare link (nest
 Read against the code: the client's top surprise is `COMMON -> CLIENT (14 / 3214)` -- a start-up routine of the
 shared code calls nine client routines, and a cache unit calls the pipe client's command method: shared code calling
 up into its client. Its top god node is the pipe connection's `Connected` getter (600 callers, widely-used). drag-lint's top god node
-is `DRagLint.V151.Dispatch.BuildLanes` (352 callees, orchestrator: the lint lane table). Without the third_party
+is `DRagLint.V151.Dispatch.BuildLanes` (352 callees, orchestrator: the lint rule-group table). Without the third_party
 rule the first nine drag-lint god nodes were tree-sitter's `TTSNodeHelper` accessors.
 
 ## JSON (`report/1`)

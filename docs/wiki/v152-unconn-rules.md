@@ -1,4 +1,4 @@
-# unconnected-control and hanging-handler (lane UNCONN, 1.52)
+# unconnected-control and hanging-handler (UNCONN, 1.52)
 
 Two halves of the same mistake in a form: a control that was dropped on the form and never
 wired, and a handler that was written and never bound (or lost its binding when a control was

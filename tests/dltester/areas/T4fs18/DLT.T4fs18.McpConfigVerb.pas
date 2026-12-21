@@ -530,12 +530,12 @@ begin
   var P: string:= SetPair('dry.json', True, Inp);
   var H: string:= HashOf(P);
   var R: TMcpRun:= Invoke(['--claude-code', '--config-path', P, '--engine', FEng, '--db', FDb1, '--dry-run']);
-  FRec.Add('MC-DRYRUN', (R.Code = 0) and (Act(R) = 'would-added') and (HashOf(P) = H) and (Length(Baks(P)) = 0), 'exit=' + IntToStr(R.Code));
+  FRec.Add('MC-DRYRUN', (R.Code = 0) and (Act(R) = 'would-add') and (HashOf(P) = H) and (Length(Baks(P)) = 0), 'exit=' + IntToStr(R.Code));
   FRec.Add('MC-DRYRUN-AFTER', TRegEx.IsMatch(R.Out_, '^After : \{.*"--db"', [roMultiLine, roIgnoreCase]), 'prints the entry it would write');
   var P2: string:= SetPair('dry-missing.json', False, '');
   R:= Invoke(['--vscode', '--config-path', P2, '--engine', FEng, '--dry-run']);
   FRec.Add('MC-DRYRUN-MISSING', (R.Code = 0) and not TFile.Exists(P2), '');
-  Parity('MC-DRYRUN', Invoke(['--claude-code', '--config-path', P, '--engine', FEng, '--db', FDb1, '--dry-run']), 'would-added', P, True, TextTree(Inp, True));
+  Parity('MC-DRYRUN', Invoke(['--claude-code', '--config-path', P, '--engine', FEng, '--db', FDb1, '--dry-run']), 'would-add', P, True, TextTree(Inp, True));
   // ---- MC-BESIDE
   Inp:= GetFixture('beside-other.json');
   P:= SetPair('beside.json', True, Inp);
@@ -722,7 +722,7 @@ begin
   R:= Invoke(['--cursor', '--home-dir', Ch, '--appdata-dir', Ea, '--engine', FEng, '--db', FDb1]);
   FRec.Add('MC-CURSOR-UNCHANGED', (R.Code = 0) and (Act(R) = 'unchanged') and (HashOf(Cf) = Before), Act(R));
   R:= Invoke(['--cursor', '--home-dir', Ch, '--appdata-dir', Ea, '--engine', FEng, '--db', FDb1, '--remove', '--dry-run']);
-  FRec.Add('MC-CURSOR-DRYRUN-REMOVE', (R.Code = 0) and (Act(R) = 'would-removed') and (HashOf(Cf) = Before), Act(R));
+  FRec.Add('MC-CURSOR-DRYRUN-REMOVE', (R.Code = 0) and (Act(R) = 'would-remove') and (HashOf(Cf) = Before), Act(R));
   R:= Invoke(['--cursor', '--home-dir', Ch, '--appdata-dir', Ea, '--engine', FEng, '--json', '--remove']);
   var Ok: Boolean:= False;
   var J: TJSONValue:= TJSONObject.ParseJSONValue(R.Out_);

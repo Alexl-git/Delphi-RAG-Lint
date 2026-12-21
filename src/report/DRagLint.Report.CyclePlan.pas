@@ -5959,9 +5959,19 @@ begin
             [A, N.Owner.Name, N.Owner.Kind.ToText, NeedSite(F, N), DeclSite(N)]);
         end;
         if Seen.Count = 0 then
-          EmitFmt('- `%s` interface uses `%s` but the index could not resolve the symbol (likely a ' +
-            '`set` type). **Open `%s` and find what its interface uses from `%s` by hand.**',
-            [A, B, ExtractFileName(F.Path), B]);
+        begin
+          { INTROFIX: the uses decision (step 2, and cycles --fix) already knows when nothing from B is used here }
+          var Unused:= False;
+          for var D in FDecisions do
+            if (D.Fid = F.Fid) and (D.PartnerStem = B) and (D.Sect = scIntf) and (D.Verdict = uvRemove) then Unused:= True;
+          if Unused then
+            EmitFmt('- `%s` interface uses `%s`, but nothing from it is used there: the uses entry is unused ' +
+              '(step 2 removes it).', [A, B])
+          else
+            EmitFmt('- `%s` interface uses `%s` but the index could not resolve the symbol (likely a ' +
+              '`set` type). **Open `%s` and find what its interface uses from `%s` by hand.**',
+              [A, B, ExtractFileName(F.Path), B]);
+        end;
       end;
   finally
     Seen.Free;

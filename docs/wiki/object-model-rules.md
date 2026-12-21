@@ -1,4 +1,4 @@
-# Object-model lint rules (lane OO, 1.51)
+# Object-model lint rules (OO, 1.51)
 
 Ten rules that read one file's parse tree; none needs the index. Run them with `drag-lint lint <file>` or
 `drag-lint lint-all --db <project.sqlite> --rule <id>`. A rule that ships OFF is switched on with `--rule <id>`

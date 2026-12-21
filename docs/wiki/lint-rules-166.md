@@ -1,4 +1,4 @@
-# Lint rules new in 1.66 (lanes RC-E, R4, R5)
+# Lint rules new in 1.66 (RC-E, R4, R5)
 
 Seventeen rules arrived in 1.66. Every one is listed by `drag-lint rules --json` and explained by
 `drag-lint explain <rule-id>`. Rules marked OFF run only when named (`--rule <id>`, `--enable <id>`, or

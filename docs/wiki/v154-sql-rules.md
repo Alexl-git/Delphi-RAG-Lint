@@ -1,4 +1,4 @@
-# sql-param-mismatch and query-in-loop (lane SQL, 1.54)
+# sql-param-mismatch and query-in-loop (SQL, 1.54)
 
 Two checks for code that runs SQL through a dataset component, and an option of `field-by-name-in-loop`. They run in
 `lint` and `lint-all`, in the IDE and in VS Code.

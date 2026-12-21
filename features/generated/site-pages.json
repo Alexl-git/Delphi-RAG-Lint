@@ -108,8 +108,8 @@
     "version": "1.55.0-alpha"
   },
   "features/codebase-health-report.md": {
-    "hash": "78804cd72c5d09d72fab5f50cee95f85f5ea3f5b3f21234d70eaa4c3280aa066",
-    "version": "1.70.0-alpha"
+    "hash": "eabb99d0f7ab2208831d39ec99b01285bb98d1382307e21059d6686e9e950612",
+    "version": "2.0.0"
   },
   "features/compare.md": {
     "hash": "0ee7f06ea92f82711e48e71090184c0ba3ef917ee87287f86a9d238b334e0dc6",
@@ -740,8 +740,8 @@
     "version": "1.70.0-alpha"
   },
   "features/lookup-layer-sdk.md": {
-    "hash": "c12d70af9a2d8d71428b326bc296476a2ebba1ec9859fdbcb2cc345c30fd4532",
-    "version": "1.66.0-alpha"
+    "hash": "6215ec1793b4bf76633c255d74481eedb6fe4cf0078ed02f2fb8f6f1e6ea296c",
+    "version": "2.0.0"
   },
   "features/lsp-full-rules.md": {
     "hash": "bb052425d41b08feeef56c6961f5e25d065184f6bb2ae5fbd6c5766ba57a8930",
@@ -1016,8 +1016,8 @@
     "version": "1.66.0-alpha"
   },
   "features/repo-gen-lookup-layer.md": {
-    "hash": "6fd4eb586ff98bb670bfc08bfcb09acc2b03dc88a0bf9752b181cf9ed943a8ab",
-    "version": "1.66.0-alpha"
+    "hash": "84e1fec6e5a06e0e41de904ae11cd68eb6d3f4ed4a3410af7652c9c9e307603e",
+    "version": "2.0.0"
   },
   "features/repo-lookup-caches.md": {
     "hash": "99775ae87541ed6d95b01151c0df167592e5a4f21c56447e57f43ca9b0328e2a",
@@ -1028,8 +1028,8 @@
     "version": "1.70.0-alpha"
   },
   "features/repo-lookup-source.md": {
-    "hash": "57d5322b74bc30b91d86c04e5287e355154d8b64d2e8113c5160e14d31f3250f",
-    "version": "1.70.0-alpha"
+    "hash": "3aa4454debf8fc8da03089b7569e4ce0d588a477923ebca27c591a29b7897f44",
+    "version": "2.0.0"
   },
   "features/repo-read-dfm-ancestor.md": {
     "hash": "d3abc178e256f89cba604c874ae16577ca978d6b5019fc2689b8c3054bc7e424",
@@ -1440,8 +1440,8 @@
     "version": "2.0.0"
   },
   "features/v152-per-rule-budget.md": {
-    "hash": "e668967be4c744c6a0324942f62137400982d537bca3a18e9122f2fae432a0e6",
-    "version": "1.70.0-alpha"
+    "hash": "06ea1b3850912c6096a8a6af18175e0b3e85656e7ae906b0d0cee3ff09250ab6",
+    "version": "2.0.0"
   },
   "features/v152-proj2.md": {
     "hash": "687856277a4b740a33ef242eb11243e31f0c75a8f449eb27baf0d44a1635102f",
@@ -1548,8 +1548,8 @@
     "version": "1.70.0-alpha"
   },
   "features/v168-lint-all-project-phase-speed.md": {
-    "hash": "3e91d3ffee4e8669a85b6270d80f35ce8dd87f9d7c4a62b7d4c62a97e86b30ce",
-    "version": "1.70.0-alpha"
+    "hash": "7698921a44dbfa8fb0aad30bca2f459596d595af6df20fcbdd2612c99984263f",
+    "version": "2.0.0"
   },
   "features/v168-sca-gap-rules.md": {
     "hash": "d8f7ec1d8db79db2063fb9a6149ab1268e93aa4c9468d03f14ae360b1d1e1f1d",

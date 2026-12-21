@@ -1,4 +1,4 @@
-# index-possibly-out-of-range (lane IDXRANGE, 1.52)
+# index-possibly-out-of-range (IDXRANGE, 1.52)
 
 An `ERangeError` that reaches an application user tells them nothing: it is the compiler's
 last-resort guard (and with `{$R-}` there is no guard at all, only a silent overrun). A

@@ -24729,6 +24729,14 @@ begin
       Writeln(TRenameRefactoring.RenderDryRun(pProof.Edits));
       Writeln(RenderRenamePlan(pProof, pQName, AArgs.RenameTo));
     end;
+    { INTROFIX: the plan reads the manifest library, a write does not (Q17) -- say what --apply needs so a "proved" plan does not end in [no-library] }
+    if (Length(pProof.Refusals) = 0) and (Length(AArgs.LibraryDbs) = 0) and (pQName <> '') then
+    begin
+      var NeedLine:= 'apply needs: --library-db <file> besides --project <X.dproj>; a write reads a library only when it is passed explicitly, ' +
+        'the plan above used the manifest library, and --apply without it refuses [' + CRefuseNoLibrary + ']';
+      if AArgs.AsJson then Writeln(ErrOutput, NeedLine) { stdout stays one JSON document }
+      else Writeln(NeedLine);
+    end;
     if Length(pReach.AlsoProjects) > 0 then
     begin
       var AlsoLine:= 'also: the gate builds ' + string.Join(', ', pReach.AlsoProjects);

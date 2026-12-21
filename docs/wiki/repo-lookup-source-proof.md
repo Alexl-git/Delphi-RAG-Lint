@@ -44,7 +44,7 @@ prints one more line per lookup (and once after `--table`):
   server: route for CUSTOMER not known -- the server unit has no region DL-LOOKUP-TABLES
 ```
 
-The proof reads the region `DL-LOOKUP-TABLES` of the generated server cache unit that `repo gen-lookup-layer --impl orm3`
+The proof reads the region `DL-LOOKUP-TABLES` of the generated server cache unit that `repo gen-lookup-layer --impl orm`
 writes: the server answers a `SRC=LOOKUP` table load only for the tables that region registers, so the region IS the
 route's whitelist. A missing file, a missing, repeated or unterminated region, or an empty one is `not known` --
 never a proof. The unit is read, never written; the file on disk is what counts (not its version-control state).

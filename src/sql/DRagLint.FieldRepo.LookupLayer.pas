@@ -57,7 +57,7 @@ type
     ClientDir: string;
     /// <summary>Folder of the server units.</summary>
     ServerDir: string;
-    /// <summary>'none' | 'orm3'.</summary>
+    /// <summary>'none' | 'orm' ('orm3' is the old spelling and still accepted).</summary>
     Impl: string;
     /// <summary>The preload tables; empty = LookupTables (contract 2.6).</summary>
     Tables: TArray<string>;
@@ -111,11 +111,11 @@ function LookupWireRegion(const pFormClass: string; const pLines: TArray<string>
 /// <param name="pRepo">The open repository; read only.</param>
 /// <param name="pOptions">Dirs, impl, tables.</param>
 /// <param name="pOwnerSteps">Receives the printed ORM3 edits and owner steps; not owned.</param>
-/// <returns>The changes: the interface unit in ClientDir, then the ORM3 units for Impl = 'orm3'.</returns>
-/// <exception cref="EOrmGenError">Impl = 'orm3' and a dir contains \COMMON\OBJECTS (E7), or Impl is not none / orm3, or
+/// <returns>The changes: the interface unit in ClientDir, then the ORM units for Impl = 'orm'.</returns>
+/// <exception cref="EOrmGenError">Impl = 'orm' and a dir contains \COMMON\OBJECTS (E7), or Impl is not none / orm, or
 /// ClientDir is empty.</exception>
 /// <remarks>
-/// Calls the ORM3 generators only for Impl = 'orm3' and skips an empty text.
+/// Calls the ORM3 generators only for Impl = 'orm' and skips an empty text.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoLookupLayer.RunRepoLookupLayerVerb (DRagLint.CLI.RepoLookupLayer.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.LookupLayer.CheckOptions, DRagLint.FieldRepo.LookupLayer.LookupLayerInterfaceUnit, DRagLint.FieldRepo.LookupLayer.PlanFile, DRagLint.FieldRepo.LookupLayerOrm3Client.Orm3LookupClientUnit, DRagLint.FieldRepo.LookupLayerOrm3Server.Orm3LookupOwnerSteps, DRagLint.FieldRepo.LookupLayerOrm3Server.Orm3LookupServerUnit, System.Classes.TStrings.Add, System.SysUtils.SameText/2</para>
@@ -170,7 +170,8 @@ const
   TIER_LAYER = 3;
   EOL = #13#10;
   IMPL_NONE = 'none';
-  IMPL_ORM3 = 'orm3';
+  IMPL_ORM = 'orm';
+  IMPL_ORM3 = 'orm3'; { the old spelling of IMPL_ORM, still accepted }
   ORM3_CLIENT_FILE = 'uDLLookupLayer_ORM3_CLIENT.PAS';
   ORM3_SERVER_FILE = 'uDLLookupCache_SERVER.PAS';
   OWNER_STEP_REGISTER = 'register an IDLLookupLayer implementation: SetDLLookupLayer(...)';
@@ -291,15 +292,21 @@ begin
     (UpperCase(ExpandFileName(pDir.Replace('/', '\'))).TrimRight(['\']) + '\').Contains(DL_LOOKUP_ORM3_FORBIDDEN_DIR + '\');
 end;
 
+{ Impl 'orm', or its old spelling 'orm3'. }
+function IsOrmImpl(const pImpl: string): Boolean;
+begin
+  Result:= SameText(pImpl, IMPL_ORM) or SameText(pImpl, IMPL_ORM3);
+end;
+
 procedure CheckOptions(const pOptions: TLookupLayerOptions);
 begin
   if pOptions.ClientDir = '' then
     raise EOrmGenError.Create('gen-lookup-layer: give --client-dir <folder>');
-  if not (SameText(pOptions.Impl, IMPL_NONE) or SameText(pOptions.Impl, IMPL_ORM3) or (pOptions.Impl = '')) then
-    raise EOrmGenError.Create('gen-lookup-layer: --impl takes none or orm3');
-  if SameText(pOptions.Impl, IMPL_ORM3) and (InForbiddenDir(pOptions.ClientDir) or InForbiddenDir(pOptions.ServerDir)) then
-    raise EOrmGenError.Create('gen-lookup-layer: --impl orm3 refuses a folder inside ' + DL_LOOKUP_ORM3_FORBIDDEN_DIR +
-      ': generated ORM3 objects live there; put lookup units beside the server / client sources');
+  if not (SameText(pOptions.Impl, IMPL_NONE) or IsOrmImpl(pOptions.Impl) or (pOptions.Impl = '')) then
+    raise EOrmGenError.Create('gen-lookup-layer: --impl takes none or orm');
+  if IsOrmImpl(pOptions.Impl) and (InForbiddenDir(pOptions.ClientDir) or InForbiddenDir(pOptions.ServerDir)) then
+    raise EOrmGenError.Create('gen-lookup-layer: --impl orm refuses a folder inside ' + DL_LOOKUP_ORM3_FORBIDDEN_DIR +
+      ': generated ORM objects live there; put lookup units beside the server / client sources');
 end;
 
 function PlanLookupLayer(pRepo: TFDConnection; const pOptions: TLookupLayerOptions;
@@ -309,7 +316,7 @@ var
 begin
   CheckOptions(pOptions);
   Result:= [PlanFile(TPath.Combine(pOptions.ClientDir, DL_LOOKUP_LAYER_UNIT + '.pas'), LookupLayerInterfaceUnit)];
-  if not SameText(pOptions.Impl, IMPL_ORM3) then
+  if not IsOrmImpl(pOptions.Impl) then
   begin
     pOwnerSteps.Add(OWNER_STEP_REGISTER);
     Exit;
