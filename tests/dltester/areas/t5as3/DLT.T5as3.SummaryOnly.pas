@@ -24,6 +24,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('index exits 0', 'c01')]
     [TestCase('document --qname --apply exits 0', 'c02')]
     [TestCase('1. action = extended (repair path, NOT a fresh second insert)', 'c03')]

@@ -1,0 +1,13 @@
+# autodoc__run_doc_p3_summaryonly	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF03\scratch\seed\tests__autodoc__run_doc_p3_summaryonly.ps1.log
+index exits 0	static+runtime	1	
+document --qname --apply exits 0	static+runtime	1	
+1. action = extended (repair path, NOT a fresh second insert)	static+runtime	1	
+Echo3 decl found	static+runtime	1	
+1. no duplicate <summary> tag in Echo3's block	static+runtime	1	
+1. exactly one <returns> tag in Echo3's block (no duplicate block)	static+runtime	1	
+2. the empty hand-written <summary> is removed	static+runtime	1	
+3. managed <returns> present with the mined Observed case	static+runtime	1	
+3. facts block present with Called from:	static+runtime	1	
+4. second apply reports edits=0	static+runtime	1	
+4. second apply reports applied=false	static+runtime	1	
+4. idempotent: file byte-identical after reindex + 2nd apply	static+runtime	1	

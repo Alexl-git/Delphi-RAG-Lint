@@ -1,0 +1,16 @@
+# autodoc__run_doc_unmarked_block_byte_identical	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF03\scratch\seed\tests__autodoc__run_doc_unmarked_block_byte_identical.ps1.log
+index exits 0	static+runtime	1	
+document --apply exits 0	static+runtime	1	
+CONTROL: the engine ADDED its mined <exception cref="EOther"> (repair path ran)	static+runtime	1	
+CONTROL: the engine ADDED a facts fence	static+runtime	1	
+CONTROL: the file changed at all	static+runtime	1	
+hand-written line survives EXACTLY:	static+runtime	10	
+hand-written lines keep their original relative order	static+runtime	1	
+BASICSF shape: line survives EXACTLY:	static+runtime	9	
+BASICSF shape: the re-raise is documented as cref="Exception", not "E"	static+runtime	1	
+the author's spelling <param name="Count"> is NOT re-spelled to COunt	static+runtime	1	
+no hand-written tag gained an engine marker	static+runtime	1	
+IDEMPOTENT: reindex + a second --apply is byte-identical	static+runtime	1	
+document --strip --apply exits 0	static+runtime	1	
+INVERSE: strip(apply(original)) holds exactly the original lines, byte for byte (order aside)	static+runtime	1	
+INVERSE: the canonical-order block is restored byte-identical AND in order	static+runtime	1	

@@ -1,0 +1,9 @@
+# autodoc__run_doc_returns_owner_order	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF03\scratch\seed\tests__autodoc__run_doc_returns_owner_order.ps1.log
+fresh index exits 0	static+runtime	1	
+document --apply exits 0	static+runtime	1	
+Value has a doc block at all (the apply ran)	static+runtime	1	
+Value (record return) carries NO Owns returned line	static+runtime	1	
+POSITIVE CONTROL: Thing (class return) carries Owns returned: borrowed	static+runtime	1	
+incremental reindex exits 0	static+runtime	1	
+doc-drift after incremental reindex is 0 (got <*>)	static+runtime	1	
+document after incremental reindex proposes no edit	static+runtime	1	

@@ -24,6 +24,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('index exits 0', 'c01')]
     [TestCase('apply exits 0', 'c02')]
     [TestCase('1. action = extended (repair branch on the FIRST apply)', 'c03')]

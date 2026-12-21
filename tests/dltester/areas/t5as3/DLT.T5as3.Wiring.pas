@@ -24,6 +24,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('index exits 0', 'c01')]
     [TestCase('1. PRECONDITION: the DI extractor produced a di_bindings row for the fixture shape', 'c02')]
     [TestCase('apply exits 0', 'c03')]

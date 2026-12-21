@@ -1,0 +1,8 @@
+# autodoc__run_doc_p3_wrap	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF03\scratch\seed\tests__autodoc__run_doc_p3_wrap.ps1.log
+index exits 0	static+runtime	1	
+document --apply #1 exits 0	static+runtime	1	
+no breakable /// line exceeds <*> chars	static+runtime	1	
+every harvested word survives the wrap	static+runtime	1	
+the hand-written <summary> is still exactly ONE line	static+runtime	1	
+the hand-written <summary> still exceeds the wrap width (untouched)	static+runtime	1	
+idempotent: byte-identical after reindex + 2nd apply	static+runtime	1	
