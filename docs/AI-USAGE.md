@@ -183,6 +183,10 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
   DelphiLSP answers (last stage `lsp-edges`). `find-callers`, `usages`, `impact`, `context` and the MCP tools include them, tagged
   `[lsp]` (text) and `"resolved_by": "lsp"` (JSON; `impact`: `[lsp: N]` / `lsp_callers`); `--dl-only` (MCP `dl_only: true`) answers
   from the DL edges alone -- the answer that is identical on every machine. [Wiki](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/lsp-edges)
+  `lint`, `lint-all` and the charts (`ask`) read lsp edges too: each run prints `edges: dl N, lsp M, facts coverage X %` on stderr
+  (`--json`: a `lint-edges` note row with an `edges` object, once lsp edges or facts are in play), a finding only an lsp edge makes ends in `[lsp]` (JSON `"via": "lsp"`),
+  a `--baseline` or a `pr-report --previous` bundle of the other edge mode (`dl` / `dl+lsp`) is refused (exit 2), and `--dl-only`
+  works on all three -- use it in CI.
 * `find-callers` also reports interface dispatch (RB-5): a method reached only THROUGH an interface method it implements
   lists those sites as a separate `via <IFoo.Bar> dispatch` group; `--json` rows gain `via` (the interface method),
   `via_kind` (`interface`) and, when the `implements` edge is ambiguous, `via_edge`, all placed before `resolution`.

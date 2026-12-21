@@ -45,7 +45,8 @@ uses
   System.SysUtils, System.Classes, System.IOUtils,
   DRagLint.Report.TeamBundle,
   DRagLint.Site.PrReport, // dl:unit DRagLint.Site.PrReport accepted
-  DRagLint.Query.Vcs, DRagLint.CLI.Coverage;
+  DRagLint.Query.Vcs, DRagLint.CLI.Coverage,
+  DRagLint.CLI.EdgeMode; // dl:unit DRagLint.CLI.EdgeMode accepted -- EDGE_MODE_DL is the edge mode a pre-2.2 bundle means; it travels with the guard that compares modes
 
 const
   VERB_NAME = 'pr-report';
@@ -167,6 +168,13 @@ begin
     var Why: string;
     if not LoadTeamBundle(pOptions.Previous, False, Bundle, Why) then
       Exit(Fail('--previous ' + pOptions.Previous + ': ' + Why));
+    { 2.2 LSPLINT guard 3: "fixed" and "new" are counted like with like only -- a bundle of another edge mode is refused. }
+    var Recorded: string:= if Bundle.EdgeMode = '' then EDGE_MODE_DL else Bundle.EdgeMode;
+    var RunMode: string:= if pRun.EdgeMode = '' then EDGE_MODE_DL else pRun.EdgeMode;
+    if not SameText(Recorded, RunMode) then
+      Exit(Fail(Format('--previous %s was made with edges %s, this run reads edges %s: a comparison across edge modes is ' +
+        'refused (findings would differ by the DelphiLSP facts, not by the code); make both with --dl-only, or both where ' +
+        'the same facts exist', [pOptions.Previous, Recorded, RunMode])));
     Previous:= Bundle.Findings;
     Report.HasPrevious:= True;
   end;

@@ -615,7 +615,8 @@ uses
   DLT.Area.V220lspstats in 'areas\v220lspstats\DLT.Area.V220lspstats.pas',
   DLT.Area.V220docrefuse in 'areas\v220docrefuse\DLT.Area.V220docrefuse.pas',
   DLT.V220docrefuse.CalleeUnit in 'areas\v220docrefuse\DLT.V220docrefuse.CalleeUnit.pas',
-  DLT.Area.V220perf22c in 'areas\v220perf22c\DLT.Area.V220perf22c.pas';
+  DLT.Area.V220perf22c in 'areas\v220perf22c\DLT.Area.V220perf22c.pas',
+  DLT.Area.V220lsplint in 'areas\v220lsplint\DLT.Area.V220lsplint.pas';
 
 const
   EXIT_FAILED = 1;

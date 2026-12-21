@@ -272,6 +272,7 @@ uses
   , DRagLint.Index.PPUnitSource
   , DRagLint.Index.LspEdges { 2.2 LSPS7P: the lsp-edges stage and --dl-only }
   , DRagLint.LSP.TypeFactsStore { 2.2 LSPS7P: TypeFactsPathFor, ETypeFactsStore }
+  , DRagLint.CLI.EdgeMode { 2.2 LSPLINT: edge census, [lsp] attribution, edge-mode guard of baselines }
   , DRagLint.Diagnostics.OwnershipChecks
   , DRagLint.Diagnostics.BoundsNilChecks
   , DRagLint.Diagnostics.ExceptionThreadChecks
@@ -1056,6 +1057,7 @@ var
 begin
   Result:= Default(TArgs);
   GDlOnlyRead:= False; { 2.2 LSPS7P: set again below from --dl-only; never carried into an in-process host's next run }
+  GDlOnlyEdgeShadow:= False; { 2.2 LSPLINT: the same flag for every reader open (lint, lint-all, charts) }
   { NO DEFAULT DATABASE (owner ruling 2026-08-26). DbPath stays EMPTY unless
     --db is given or a manifest section resolves one.
 
@@ -1604,6 +1606,7 @@ begin
     begin
       Result.DlOnly:= True;
       GDlOnlyRead:= True;
+      GDlOnlyEdgeShadow:= True; { 2.2 LSPLINT: lint, lint-all and charts read DL edges alone too }
     end
     else if A = '--rw' then Result.UsagesRw:= True
     else if (A = '--receiver-type') and (i < ParamCount) then // 1.65 T14: find-callers
@@ -14787,6 +14790,7 @@ var
   JArr     : TJSONArray          ;
   JObj     : TJSONObject         ;
   RemeasuredSeen: Integer        ; { NOISEFIX-167: review-marker-remeasured hints before the config filter }
+  EdgeCensus: TEdgeCensus        ; { 2.2 LSPLINT: which call edges this run read (guards 1 and 3) }
 
   { NOISEFIX-167: True when the rule a review-marker-unused hint is about (its message names
     it as `dl:ok marker for "<id>"`) is kept by this run's config. A hint whose rule cannot be
@@ -14827,6 +14831,8 @@ var
       if not GRunTargetGate.Drops(Info.Id) and Cfg.ShouldKeep(Info.Id, not RuleActiveAtRunTarget(Info)) then
         Run.Rules:= Run.Rules + [Info.Id];
     Run.HasLibrary:= (Length(AArgs.LibraryDbs) = 0) or not SameText(AArgs.LibraryDbs[0], 'none');
+    Run.EdgeMode:= EdgeCensus.Mode; { 2.2 LSPLINT guard 3: the bundle and pr-report know which edges the run read }
+    Run.FactsCoverage:= EdgeCensus.CoveragePct;
     if Run.HasLibrary and Assigned(ARunNoteRows) then
       for var NoteRow: TJSONObject in ARunNoteRows() do
       begin
@@ -14839,6 +14845,17 @@ var
 
 begin
   RemeasuredSeen:= 0;
+  { 2.2 LSPLINT guard 2: the DL-only collecting pass of RunWithLspAttribution ends here, before any output. }
+  if CollectingDlFindings then
+  begin
+    CollectDlFindings(AFindings);
+    Exit(0);
+  end;
+  MarkLspFindings(AFindings);
+  { 2.2 LSPLINT guard 1: which edges this run read -- stderr for text / SARIF (stdout stays the report), a note row in JSON. }
+  EdgeCensus:= TakeEdgeCensus(if APrimaryDb <> '' then APrimaryDb else AArgs.DbPath);
+  var EdgesInJson: Boolean:= AArgs.AsJson or SameText(AArgs.Format, 'json');
+  if not EdgesInJson then Writeln(ErrOutput, EdgeCensus.Line);
   { 0-: SCOPE THE WALK. A directory walk reaches files no project compiles --
     measured on ORM3 CLIENT as 84 of 284, 30%, including `Blueprint4 - Copy.pas`
     and three `*_DELETE_SOON.pas`. The owner ruled those are not project members
@@ -15049,7 +15066,7 @@ begin
   begin
     var Recorded: TArray<TLintFinding>:= Survivors;
     if SameText(AArgs.Command, 'lint-all') then Recorded:= Recorded + CycleMemberFindings(Survivors, AStore);
-    DRagLint.Lint.Baseline.TBaseline.Write(AArgs.WriteBaseline, Recorded, PrintRoot);
+    DRagLint.Lint.Baseline.TBaseline.Write(AArgs.WriteBaseline, Recorded, PrintRoot, EdgeCensus.Mode, EdgeCensus.CoveragePct); { 2.2 LSPLINT guard 3 }
     EmitStatusLine(AArgs, Format('baseline written: %d fingerprint(s) -> %s', [Length(Recorded), AArgs.WriteBaseline]));
     Exit(0);
   end;
@@ -15060,6 +15077,16 @@ begin
   if IsSarif then Prints:= DRagLint.Lint.Baseline.TBaseline.PortableFingerprintsOf(Survivors, PrintRoot);
   if AArgs.Baseline <> '' then
   begin
+    { 2.2 LSPLINT guard 3: a baseline of another edge mode is refused, never compared (EdgeModeMismatch says why). }
+    var BaseInfo: DRagLint.Lint.Baseline.TBaselineInfo;
+    var BaseKnown: TDictionary<string, Boolean>:= DRagLint.Lint.Baseline.TBaseline.Load(AArgs.Baseline, BaseInfo);
+    BaseKnown.Free; { only its edge mode is read here; KeptIndexes loads the fingerprints }
+    var ModeRefusal: string:= if not TFile.Exists(AArgs.Baseline) then '' else EdgeModeMismatch( { a missing file keeps every finding, as before }'baseline ' + AArgs.Baseline, BaseInfo.EdgeMode, BaseInfo.FactsCoverage, EdgeCensus);
+    if ModeRefusal <> '' then
+    begin
+      Writeln(ErrOutput, 'ERROR: ' + ModeRefusal);
+      Exit(2);
+    end;
     var Kept: TArray<TLintFinding>:= nil;
     var KeptPrints: TArray<string>:= nil;
     for var KeptIndex: Integer in DRagLint.Lint.Baseline.TBaseline.KeptIndexes(AArgs.Baseline, Survivors, PrintRoot) do
@@ -15755,8 +15782,11 @@ begin
           for var OnePath: TArray<TLintLocation> in F.Paths do JPaths.AddElement(TaintPathToJson(OnePath));
           JObj.AddPair('paths', JPaths);
         end;
+        if F.Via <> '' then JObj.AddPair('via', F.Via); { 2.2 LSPLINT guard 2: only on a finding an lsp edge made }
         JArr.AddElement(JObj);
       end;
+      { 2.2 LSPLINT guard 1: the edge census, a note row like the ones below (no --fail-on, no baseline, no exit code) }
+      if EdgeCensus.InPlay then JArr.AddElement(EdgeCensus.NoteRow); { without facts the document stays as before 2.2 }
       { 1.54 OWNFILTER: a note row, not a finding -- it takes no part in --fail-on, the baseline or the exit code }
       var SkipRow: TJSONObject:= if AOwnFilter = nil then nil else AOwnFilter.JsonRow;
       if SkipRow <> nil then JArr.AddElement(SkipRow);
@@ -15771,7 +15801,14 @@ begin
       JArr.Free;
     end; // try
   end // if
-  else if Assigned(AEmitText) then AEmitText(Survivors);
+  else if Assigned(AEmitText) then
+  begin
+    { 2.2 LSPLINT guard 2: the text line of a finding an lsp edge made ends in [lsp] (a copy: the exit code reads Survivors) }
+    var Shown: TArray<TLintFinding>:= Copy(Survivors);
+    for var SI: Integer:= 0 to High(Shown) do
+      if Shown[SI].Via <> '' then Shown[SI].Message:= Shown[SI].Message + ' [' + Shown[SI].Via + ']';
+    AEmitText(Shown);
+  end;
 
   { 4: exit code. }
   Result:= ExitCodeFor(Survivors, AArgs.FailOn, IfThen(Length(Survivors) > 0, 1, 0));
@@ -16313,7 +16350,7 @@ begin
     than thrown away (whole-branch review). }
   var Carry : Boolean        := False;
   var Cached: TRuleCacheEntry:= Default(TRuleCacheEntry);
-  if TRuleCache.Enabled then
+  if TRuleCache.Enabled and not GDlOnlyEdgeShadow then { 2.2 LSPLINT: the cache holds dl+lsp answers; a --dl-only run never reads or writes it }
   begin
     if TRuleCache.TryLoad(AProjectDb, Cached, Why) then
     begin
@@ -16343,7 +16380,7 @@ begin
         Result.RuleIds := Result.RuleIds + [R];
         Result.Findings:= Result.Findings + Cached.FindingsFor(R);
       end;
-  if not TRuleCache.Enabled then Exit;
+  if GDlOnlyEdgeShadow or not TRuleCache.Enabled then Exit;
   { An entry holding no rule (every cached rule disabled for this run) would only
     overwrite a useful one; there is nothing to cache. }
   if Length(Result.RuleIds) = 0 then
@@ -16436,7 +16473,7 @@ end;
 /// index run: every problem is one warning line, and the next lint fills lazily.</remarks>
 procedure WarmRuleCache(const AProjectDb, ALibraryDb: string);
 begin
-  if not TRuleCache.Enabled then Exit;
+  if GDlOnlyEdgeShadow or not TRuleCache.Enabled then Exit; { 2.2 LSPLINT: never warm from a --dl-only read }
   var Sw: TStopwatch:= TStopwatch.StartNew;
   try
     var Ok: Boolean;
@@ -18984,6 +19021,13 @@ begin
     Store, MarkerScanSet, '', WalkSkipped, LintUnjudgedMarkerRules(AArgs, FlowStoreSeen and (not FlowIsLibrary))
   );
   TraceLintChecker('end');
+end; // function
+
+{ 2.2 LSPLINT: lint with guard 2 -- a DL-only collecting pass first when the index holds lsp edges (DRagLint.CLI.EdgeMode). }
+function DoLintAttributed(const AArgs: TArgs): Integer;
+begin
+  Result:= RunWithLspAttribution(AArgs, [AArgs.DbPath] + AArgs.DbPaths,
+    function(pRun: TArgs): Integer begin Result:= DoLint(pRun); end);
 end; // function
 
 // v0.18: drag-lint context --task "verb qname" [--db <path>]
@@ -33610,7 +33654,7 @@ end;
 /// <summary>One lint-all run with the memos that live as long as the run.</summary>
 /// <param name="AArgs">Parsed CLI args.</param>
 /// <returns>The exit code.</returns>
-function RunLintAll(const AArgs: TArgs): Integer;
+function RunLintAllOnce(const AArgs: TArgs): Integer;
 begin
   V151BeginRun;  { 1.68 LINTPERF3: the v151 lanes may reuse a store answer across the files of this run }
   DRagLint.Diagnostics.AstChecks.TAstChecker.BeginRunMemo; { v170b LINTPERF: enum-bare-read-scoped, same scope }
@@ -33624,6 +33668,18 @@ begin
     BatchChannelClose;
   end;
 end;
+
+/// <summary>2.2 LSPLINT: lint-all with guard 2 -- RunLintAllOnce, preceded by a quiet DL-only collecting run when an index
+/// of the run holds lsp edges (DRagLint.CLI.EdgeMode.RunWithLspAttribution). Each run gets its own run memos.</summary>
+/// <param name="AArgs">Parsed CLI args.</param>
+/// <returns>The exit code of the real run.</returns>
+function RunLintAll(const AArgs: TArgs): Integer;
+begin
+  var Dbs: TArray<string>:= [AArgs.DbPath] + AArgs.DbPaths;
+  if AArgs.DbPath = '' then Dbs:= Dbs + ResolveConsumerDbs(AArgs);
+  Result:= RunWithLspAttribution(AArgs, Dbs,
+    function(pRun: TArgs): Integer begin Result:= RunLintAllOnce(pRun); end);
+end; // function
 
 /// <summary>`team-export`: a lint-all run whose findings go into a bundle (DRagLint.CLI.TeamExport).</summary>
 /// <param name="AArgs">Parsed CLI args; Output is the store folder.</param>
@@ -33930,7 +33986,7 @@ begin
     else if Args.Command = 'repo'              then Result:= RunRepoVerb(Args.SubCommand, Args.RepoPath, Args.ProjectPath, Args.FbConnection, Args.InFile, Args.Output, Args.Replace, Args.AsJson or SameText(Args.Format, 'json')) { 1.52 FRAME: DRagLint.CLI.Repo }
     else if Args.Command = 'settings'          then Result:= RunSettingsVerb(Args.SubCommand, (if Args.ProjectFromConfig then '' else Args.ProjectPath), (if Args.DbFromConfig then '' else Args.DbPath), Args.InFile, Args.AsJson or SameText(Args.Format, 'json')) { 1.53 SETTINGS-CORE: DRagLint.CLI.Settings }
     else if Args.Command = 'explain'           then Result:= RunExplain(if Args.SubCommand <> '' then Args.SubCommand else Args.Rule, Args.RulesDir, Args.AsJson or SameText(Args.Format, 'json')) { 1.52 FRAME: DRagLint.CLI.Explain }
-    else if Args.Command = 'lint'              then Result:= DoLint            (Args)
+    else if Args.Command = 'lint'              then Result:= DoLintAttributed  (Args)
     else if Args.Command = 'allow'             then Result:= DoAllow           (Args)
     else if Args.Command = 'export'            then Result:= DoExport          (Args)
     else if Args.Command = 'top'               then Result:= DoTop             (Args)

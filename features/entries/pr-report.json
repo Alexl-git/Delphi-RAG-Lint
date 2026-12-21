@@ -12,8 +12,11 @@
     {
       "type": "cli",
       "verb": "pr-report",
-      "usage": "drag-lint pr-report --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>] [--format markdown|github|gitlab] [--min-new-coverage <pct>] [--fail-on error|warning|info|hint|none]",
+      "usage": "drag-lint pr-report --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>] [--format markdown|github|gitlab] [--min-new-coverage <pct>] [--fail-on error|warning|info|hint|none] [--dl-only]",
       "flags": [
+        {
+          "name": "--dl-only"
+        },
         {
           "name": "--project",
           "arg": "<x.dproj>"
@@ -48,7 +51,7 @@
         }
       ],
       "helpOrder": 145,
-      "help": ["  drag-lint pr-report          --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>]", "                               [--format markdown|github|gitlab] [--min-new-coverage <pct>] [--fail-on error|warning|info|hint|none] [the configuration flags of lint-all]", "                               runs lint-all and writes the text of a pull-request comment: the new findings on lines changed since --base (20 at most, then a", "                               count) and the status pass | fail. --previous names the team-export zip of the base revision: a finding it already holds is not new", "                               (a change that only moves code reports nothing) and the findings it lost are listed as fixed. A hidden first line", "                               (<!-- drag-lint-pr-report:<project> -->) lets the build step replace its earlier comment. drag-lint does NOT post: the build step", "                               posts the file with the platform's own command line or token. Message text is escaped (no tag, link or @mention).", "                               --format gitlab writes a GitLab Code Quality report (a JSON array of the new findings) instead of a comment. --min-new-coverage <pct> adds the coverage of the changed lines", "                               (from import-coverage line data) to the comment and fails the status under <pct>.", "                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: the comment is made from the whole result.", "                               Exit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on, or the new-code coverage is under --min-new-coverage); 2 = usage, no repository or base, unreadable --previous, no imported line coverage for --min-new-coverage; 3 = unknown flag."]
+      "help": ["  drag-lint pr-report          --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>] [--dl-only]", "                               --dl-only: lint-all reads the DL edges alone (2.2); a --previous bundle made with the other edge mode (dl / dl+lsp) is refused (exit 2), so new and fixed are counted like with like", "                               [--format markdown|github|gitlab] [--min-new-coverage <pct>] [--fail-on error|warning|info|hint|none] [the configuration flags of lint-all]", "                               runs lint-all and writes the text of a pull-request comment: the new findings on lines changed since --base (20 at most, then a", "                               count) and the status pass | fail. --previous names the team-export zip of the base revision: a finding it already holds is not new", "                               (a change that only moves code reports nothing) and the findings it lost are listed as fixed. A hidden first line", "                               (<!-- drag-lint-pr-report:<project> -->) lets the build step replace its earlier comment. drag-lint does NOT post: the build step", "                               posts the file with the platform's own command line or token. Message text is escaped (no tag, link or @mention).", "                               --format gitlab writes a GitLab Code Quality report (a JSON array of the new findings) instead of a comment. --min-new-coverage <pct> adds the coverage of the changed lines", "                               (from import-coverage line data) to the comment and fails the status under <pct>.", "                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: the comment is made from the whole result.", "                               Exit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on, or the new-code coverage is under --min-new-coverage); 2 = usage, no repository or base, unreadable --previous, no imported line coverage for --min-new-coverage; 3 = unknown flag."]
     }
   ],
   "audience": "both",
@@ -77,9 +80,9 @@
   ],
   "access": "cli-only",
   "verified": {
-    "date": "2026-12-20",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "9f9461a742f256b8bdd597a448f2a881be89ca96ba687e16f54598c01afcf5e0"
+    "build": "2.0.1",
+    "surfaceHash": "d8d63ecbacb3dcfede8540b96658954071eecb3a0f3c8ddc9475275d92d06cfb"
   }
 }

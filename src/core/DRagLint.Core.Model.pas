@@ -3166,6 +3166,11 @@ type
       each source-first and sink-last. Empty when there is one path (Path says it). Serialised to
       `--format json` as `paths` only when it holds 2+ paths; never to the rule cache. }
     Paths: TArray<TArray<TLintLocation>>;
+    { 2.2 LSPLINT: 'lsp' when the finding exists only because of a call edge bound from a DelphiLSP fact (the same
+      run with DL edges alone has no finding of this rule at this position); '' otherwise (zeroed by Default).
+      Serialised to `--format json` as `via` only when set, and shown as ` [lsp]` on a text line; never to the
+      rule cache. }
+    Via: string;
 
     /// <summary>A finding positioned on a symbol's declaration name.</summary>
     /// <param name="pRuleId">Rule id the finding reports under.</param>

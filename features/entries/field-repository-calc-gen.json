@@ -56,7 +56,7 @@
       "type": "cli",
       "verb": "lint",
       "example": "drag-lint lint <file.pas> --rule calc-field-read-before-calculated",
-      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]",
+      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
       "flags": [
         {
           "name": "--profile",
@@ -155,7 +155,7 @@
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "aca9f89a200b537fbb02784d8989b942648f0b81fefec529f244728e5d7f251a"
+    "build": "2.0.1",
+    "surfaceHash": "15d85035a346ec311ca4c23cd5fc020301c26988c98cf223a7603c5f91fe3252"
   }
 }
