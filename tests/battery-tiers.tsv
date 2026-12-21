@@ -181,28 +181,9 @@ tests/callresolve/run_library_generic_receiver_bind.ps1	weekly	rule realdb: need
 tests/dltester/run_dltester.ps1	release	override: PINNED release (budget 60 min, owner 2026-12-08): the Delphi twins: -SkipVerified drops ~1000 runners from the release run BECAUSE this runner covers them; weekly would leave them unrun at release	2400.7
 tests/fieldrepo/fixtures/lookupsrc/tier3-orm3/tests/run_tests.ps1	release	default: fast (0.7 s)	0.7
 tests/flowengine/run_flowengine_tests.ps1	release	default: fast (1.9 s)	1.9
-tests/heritage/run_all_m1_tests.ps1	release	default: fast (16.1 s)	16.1
-tests/heritage/run_ancestry_test.ps1	release	default: fast (4.2 s)	4.2
-tests/heritage/run_heritage_test.ps1	release	default: fast (3.9 s)	3.9
-tests/heritage/run_typeaware_test.ps1	release	default: fast (2.8 s)	2.8
-tests/heritage/run_typecat_test.ps1	release	default: fast (4.2 s)	4.2
-tests/heritage/run_virtctor_test.ps1	release	default: fast (3.0 s)	3.0
-tests/lint-project/assert-side-effect/run_assert_side_effect.ps1	release	default: fast (10.7 s)	10.7
-tests/lint-project/cycle-edge-in-include/run_cycle_edge_in_include.ps1	weekly	rule slow: 23.4 s >= 20 s	23.4
-tests/lint-project/datamodule-form-global/run_datamodule_form_global.ps1	release	default: fast (15.3 s)	15.3
-tests/lint-project/dead-code-types/run_dead_code_types.ps1	release	default: fast (12.7 s)	12.7
-tests/lint-project/disallowed-f1/run_disallowed_f1.ps1	release	default: fast (15.2 s)	15.2
 tests/lint-project/effect-rules/run_effect_rules.ps1	weekly	rule lintall: lint-all with extra rules, 22.9 s >= 15 s	22.9
-tests/lint-project/enum-ordinal-persisted/run_enum_ordinal_persisted.ps1	release	default: fast (10.6 s)	10.6
-tests/lint-project/enum-type-marker/run_enum_type_marker.ps1	release	default: fast (14.9 s)	14.9
-tests/lint-project/finalization-after-dependency/run_finalization_after_dependency.ps1	release	default: fast (10.3 s)	10.3
-tests/lint-project/global-set-in-initialization-never-freed/run_global_set_in_initialization_never_freed.ps1	release	default: fast (14.6 s)	14.6
-tests/lint-project/heavy-initialization-property/run_heavy_initialization_property.ps1	release	default: fast (5.4 s)	5.4
 tests/lint-project/heavy-initialization/run_heavy_initialization.ps1	release	default: fast (16.3 s)	16.3
-tests/lint-project/identifier-case-mismatch/run_identifier_case_mismatch_refs.ps1	release	default: fast (7.0 s)	7.0
-tests/lint-project/init-order-hazard/run_init_order_hazard.ps1	release	default: fast (14.9 s)	14.9
 tests/lint-project/lh-types/run_lh_types.ps1	release	default: fast (17.6 s)	17.6
-tests/lint-project/managed-class/run_managed_class.ps1	release	default: fast (7.0 s)	7.0
 tests/lint-project/objleak-interproc/run_objleak_interproc.ps1	release	default: fast (2.9 s)	2.9
 tests/lint-project/parameter-type-too-wide/run_parameter_type_too_wide.ps1	release	default: fast (13.6 s)	13.6
 tests/lint-project/purity-rules/run_purity_rules.ps1	release	default: fast (14.8 s)	14.8

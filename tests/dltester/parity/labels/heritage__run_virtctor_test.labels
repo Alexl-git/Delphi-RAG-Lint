@@ -1,0 +1,3 @@
+# heritage__run_virtctor_test	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF13 AGREE run
+does NOT fire on non-virtual VPlain (line 24)	static+runtime	1	
+fires on inherited virtual VVirt (line 23)	static+runtime	1	

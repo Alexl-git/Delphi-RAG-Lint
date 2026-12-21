@@ -1,0 +1,6 @@
+# heritage__run_typeaware_test	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF13 AGREE run
+float-equality fires on alias-to-Double (line 30)	static+runtime	1	
+freeandnil fires on non-I-prefix interface (line 31)	static+runtime	1	
+freeandnil SUPPRESSED on I-prefix class (line 32)	static+runtime	1	
+string-equality fires on string = (line 19)	static+runtime	1	
+string-equality NOT on integer = (line 18)	static+runtime	1	

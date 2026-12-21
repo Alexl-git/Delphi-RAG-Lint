@@ -1,0 +1,3 @@
+# lint-project__identifier-case-mismatch__run_identifier_case_mismatch_refs	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF13 AGREE run
+RUN 1 exactly the TRIGGER lines fire	static+runtime	1	
+RUN 2 plain lint-all: the rule ships OFF	static+runtime	1	

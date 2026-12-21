@@ -1,0 +1,12 @@
+# lint-project__enum-type-marker__run_enum_type_marker	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF13 AGREE run
+fixture spells the marker	static+runtime	1	
+index exits 0	static+runtime	1	
+run 1 Ord(M) = 2 silenced by the type marker in another unit	static+runtime	1	
+run 1 positive control: TFreeCmd(1) fires	static+runtime	1	
+run 1 TMarkedCmd(1) silenced by the type marker in another unit	static+runtime	1	
+run 2 type marker is NOT reported unused by a file-scoped run	static+runtime	1	
+run 3 lint-all: TFreeCmd(1) fires	static+runtime	1	
+run 3 lint-all: TMarkedCmd casts silent	static+runtime	1	
+run 3 lint-all: type marker NOT reported unused	static+runtime	1	
+run 4 marker removed -> Ord(M) = 2 fires	static+runtime	1	
+run 4 marker removed -> TMarkedCmd(1) fires	static+runtime	1	
