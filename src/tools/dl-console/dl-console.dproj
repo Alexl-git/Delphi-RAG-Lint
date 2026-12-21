@@ -35,6 +35,8 @@
         <SanitizedProjectName>dl_console</SanitizedProjectName>
         <DCC_UnitSearchPath>..\..\core;..\..\delphi-plugin;..\..\project;..\..\lint;..\..\index;..\..\preprocess;..\..\storage;..\..\output;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <VerInfo_Locale>1033</VerInfo_Locale>
+        <DCC_Define>EUREKALOG;EUREKALOG_VER7;$(DCC_Define)</DCC_Define>
+        <DCC_MapFile>3</DCC_MapFile>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_1)'!=''">
         <DCC_Define>DEBUG;$(DCC_Define)</DCC_Define>
@@ -42,7 +44,7 @@
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_2)'!=''">
         <DCC_Define>RELEASE;$(DCC_Define)</DCC_Define>
-        <DCC_DebugInformation>0</DCC_DebugInformation>
+        <DCC_DebugInformation>2</DCC_DebugInformation>
         <DCC_LocalDebugSymbols>false</DCC_LocalDebugSymbols>
         <DCC_SymbolReferenceInfo>0</DCC_SymbolReferenceInfo>
     </PropertyGroup>
@@ -58,6 +60,7 @@
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.ProcRun.pas"/>
     <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.HelpIndex.pas"/>
     <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.CommandSearch.pas"/>
+        <DCCReference Include="DRagLint.Console.ErrorReport.pas"/>
         <DCCReference Include="DRagLint.Console.Model.pas"/>
         <DCCReference Include="DRagLint.Console.Engine.pas"/>
         <DCCReference Include="DRagLint.Console.Runner.pas"/>
