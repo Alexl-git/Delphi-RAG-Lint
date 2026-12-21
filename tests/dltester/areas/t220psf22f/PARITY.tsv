@@ -71,3 +71,13 @@ lint-project__ref-type-helpers__run_ref_type_helpers	no double row: G5 shape has
 lint-project__ref-type-helpers__run_ref_type_helpers	G6: H.Names().FLeaf has ONE member-access	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
 lint-project__ref-type-helpers__run_ref_type_helpers	G6: the write form binds the field too	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
 lint-project__ref-type-helpers__run_ref_type_helpers	no table: descent answers as with the table	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint__run_hover_parameter_facts	parameter hover returns a model	TDLT220psf22fHoverParameterFactsTest.T1HoverParameterFactsCheck	exe	check-for-check
+lint__run_hover_parameter_facts	kind is parameter	TDLT220psf22fHoverParameterFactsTest.T1HoverParameterFactsCheck	exe	check-for-check
+lint__run_hover_parameter_facts	signature carries the const modifier	TDLT220psf22fHoverParameterFactsTest.T1HoverParameterFactsCheck	exe	check-for-check
+lint__run_hover_parameter_facts	summary is the <param> text	TDLT220psf22fHoverParameterFactsTest.T1HoverParameterFactsCheck	exe	check-for-check
+lint__run_hover_parameter_facts	routine hover returns a model	TDLT220psf22fHoverParameterFactsTest.T1HoverParameterFactsCheck	exe	check-for-check
+lint__run_hover_parameter_facts	the routine has a summary of its own	TDLT220psf22fHoverParameterFactsTest.T1HoverParameterFactsCheck	exe	check-for-check
+lint__run_hover_parameter_facts	the parameter summary is NOT the routine summary	TDLT220psf22fHoverParameterFactsTest.T1HoverParameterFactsCheck	exe	check-for-check
+lint__run_hover_parameter_facts	routine kind is a method	TDLT220psf22fHoverParameterFactsTest.T1HoverParameterFactsCheck	exe	check-for-check
+lint__run_hover_parameter_facts	routine signature is the full one	TDLT220psf22fHoverParameterFactsTest.T1HoverParameterFactsCheck	exe	check-for-check
+lint__run_hover_parameter_facts	routine still lists its params	TDLT220psf22fHoverParameterFactsTest.T1HoverParameterFactsCheck	exe	check-for-check

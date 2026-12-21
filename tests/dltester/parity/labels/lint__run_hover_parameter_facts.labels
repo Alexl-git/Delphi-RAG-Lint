@@ -1,0 +1,11 @@
+# lint__run_hover_parameter_facts	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.2 PSF22F AGREE run
+parameter hover returns a model	static+runtime	1	
+kind is parameter	static+runtime	1	
+signature carries the const modifier	static+runtime	1	
+summary is the <param> text	static+runtime	1	
+routine hover returns a model	static+runtime	1	
+the routine has a summary of its own	static+runtime	1	
+the parameter summary is NOT the routine summary	static+runtime	1	
+routine kind is a method	static+runtime	1	
+routine signature is the full one	static+runtime	1	
+routine still lists its params	static+runtime	1	
