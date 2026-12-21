@@ -11,11 +11,14 @@ uses
   System.Classes,
   System.SysUtils,
   System.Generics.Collections,
+  Vcl.ComCtrls,
   Vcl.Controls,
   Vcl.ExtCtrls,
   Vcl.Forms,
+  Vcl.Menus,
   Vcl.StdCtrls,
   DRagLint.Console.Model,
+  DRagLint.Console.SettingsTab,
   DRagLint.Console.Runner,
   DRagLint.Console.ProjectBar,
   DRagLint.Console.CommandList,
@@ -56,6 +59,22 @@ type
     RunPanel: TDLRunPanel;
     lblStatus: TStaticText;
     tmrPoll: TTimer;
+    pcMain: TPageControl;
+    tsCommands: TTabSheet;
+    tsSettings: TTabSheet;
+    mnuMain: TMainMenu;
+    mniOptions: TMenuItem;
+    mniAskBeforeWrites: TMenuItem;
+    mniSettings: TMenuItem;
+    /// <summary>Options > Settings: shows the Settings tab.</summary>
+    /// <param name="Sender">The menu item.</param>
+    procedure mniSettingsClick(Sender: TObject);
+    /// <summary>Re-reads the plugin's settings when the Settings tab is shown, so a change made in the IDE since shows.</summary>
+    /// <param name="Sender">The page control.</param>
+    procedure pcMainChange(Sender: TObject);
+    /// <summary>Options > Ask before a command that changes files: unticking it is the permanent yes, ticking it revokes that yes.</summary>
+    /// <param name="Sender">The menu item (it has already changed its tick).</param>
+    procedure mniAskBeforeWritesClick(Sender: TObject);
     /// <summary>Reads the command line switches, registers the console as the option frames' host and looks for the engine.</summary>
     /// <param name="Sender">The form.</param>
     procedure FormCreate(Sender: TObject);
@@ -70,6 +89,7 @@ type
     FEngine: string;
     FTestNames: Boolean;
     FStateFile: string;
+    FSettingsTab: TDLSettingsTab;
     FState: string;
     FCommandsFile: string;
     FSaveTo: string;
@@ -90,6 +110,9 @@ type
     procedure FieldsChanged(pSender: TObject);
     procedure ShowCommand;
     procedure RunStatus(const pText: string);
+    procedure ShowAlwaysRunWrites(pOn: Boolean);
+    procedure SettingsAskChanged(pSender: TObject);
+    procedure RememberAlwaysRunWrites(pSender: TObject);
   end;
 
 var
@@ -151,6 +174,12 @@ begin
   FQuestions := TObjectList<TDLQuestion>.Create(True);
   { R18: the plugin's option frames see the project in the project bar as the active project }
   DLSetHostContext(TDLConsoleHostContext.Create(function: string begin Result := ProjectBar.Project; end));
+  ReadSwitches;
+  SetTestNames(FTestNames);
+  FSettingsTab := TDLSettingsTab.CreateIn(tsSettings);
+  FSettingsTab.Align := alClient;
+  FSettingsTab.LoadFromStore;
+  FSettingsTab.OnAskChanged := SettingsAskChanged;
   ProjectBar.OnOpenProject := ProjectOpenRequested;
   ProjectBar.OnDbChange := DbChanged;
   ProjectBar.OnReloadEngine := ReloadEngine;
@@ -158,12 +187,15 @@ begin
   ParamForm.OnChange := FieldsChanged;
   RunPanel.OnStatus := RunStatus;
   RunPanel.OnCommandRun := CommandRun;
-  ReadSwitches;
+  RunPanel.OnAlwaysRunChanged := RememberAlwaysRunWrites;
   LoadState;
+  ShowAlwaysRunWrites(AlwaysRunWrites(FState));
   RunPanel.SaveTarget := FSaveTo;
-  SetTestNames(FTestNames);
   if FTestNames then
+  begin
     MarkTree(Self);
+    FSettingsTab.MarkPages;
+  end;
   LoadEngine;
   if ProjectBar.Project <> '' then
     OpenProject;
@@ -223,6 +255,48 @@ begin
     on E: Exception do  { a locked or full disk must not stop the window }
       lblStatus.Caption := 'history not saved: ' + E.Message;
   end;
+end;
+
+{ The permanent yes to a command that changes files lives in the state file, beside the history. It is shown by the
+  Options item (ticked = the console asks) and obeyed by the run panel. A console without a state file (a test run)
+  keeps it for the session only. }
+procedure TDLConsoleForm.ShowAlwaysRunWrites(pOn: Boolean);
+begin
+  RunPanel.AlwaysRunWrites := pOn;
+  mniAskBeforeWrites.Checked := not pOn;
+  FSettingsTab.AskBeforeWrites := not pOn;
+  if FStateFile <> '' then
+  begin
+    FState := SetAlwaysRunWrites(FState, pOn);
+    SaveState;
+  end;
+end;
+
+procedure TDLConsoleForm.RememberAlwaysRunWrites(pSender: TObject);
+begin
+  ShowAlwaysRunWrites(RunPanel.AlwaysRunWrites);
+end;
+
+procedure TDLConsoleForm.SettingsAskChanged(pSender: TObject);
+begin
+  ShowAlwaysRunWrites(not FSettingsTab.AskBeforeWrites);
+end;
+
+procedure TDLConsoleForm.mniSettingsClick(Sender: TObject);
+begin
+  pcMain.ActivePage := tsSettings;
+  pcMainChange(pcMain);
+end;
+
+procedure TDLConsoleForm.pcMainChange(Sender: TObject);
+begin
+  if pcMain.ActivePage = tsSettings then
+    FSettingsTab.LoadFromStore;
+end;
+
+procedure TDLConsoleForm.mniAskBeforeWritesClick(Sender: TObject);
+begin
+  ShowAlwaysRunWrites(not mniAskBeforeWrites.Checked);
 end;
 
 procedure TDLConsoleForm.RememberProject(const pProject: string);

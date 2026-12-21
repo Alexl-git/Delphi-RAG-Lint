@@ -29,6 +29,7 @@ uses
   DRagLint.Console.History in 'DRagLint.Console.History.pas',
   DRagLint.Console.Help in 'DRagLint.Console.Help.pas',
   DragLint.Plugin.HostContext in '..\..\delphi-plugin\DragLint.Plugin.HostContext.pas',
+  DRagLint.Console.SettingsTab in 'DRagLint.Console.SettingsTab.pas',
   DRagLint.Console.HostContext in 'DRagLint.Console.HostContext.pas',
   DragLint.Plugin.OptionsFrames in '..\..\delphi-plugin\DragLint.Plugin.OptionsFrames.pas' {DLPageFrame: TFrame},
   DragLint.Plugin.LintOptionsFrame in '..\..\delphi-plugin\DragLint.Plugin.LintOptionsFrame.pas',
