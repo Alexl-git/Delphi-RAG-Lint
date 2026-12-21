@@ -400,6 +400,7 @@ uses
   DLT.Area.V210explsite in 'areas\v210explsite\DLT.Area.V210explsite.pas',
   DLT.Area.V210threadmore in 'areas\v210threadmore\DLT.Area.V210threadmore.pas',
   DLT.Area.V210rulesmall in 'areas\v210rulesmall\DLT.Area.V210rulesmall.pas',
+  DLT.Area.V210lintspeed3a in 'areas\v210lintspeed3a\DLT.Area.V210lintspeed3a.pas',
   DLT.Area.T210c14 in 'areas\t210c14\DLT.Area.T210c14.pas',
   DLT.Area.T210c17 in 'areas\t210c17\DLT.Area.T210c17.pas',
   DLT.Area.V200sqlfix in 'areas\v200sqlfix\DLT.Area.V200sqlfix.pas',
