@@ -72,6 +72,11 @@ type
     /// type name once (two symbols queries for six classref arguments), and the arguments still name the right class
     /// at the right position.</summary>
     [Test] procedure C1_ClassRefNamesReadOnce;
+    /// <summary>A2 (2.1 FACTSPEED3): the link stages after ancestry (facts-inherited, helpers, prop-types) and the
+    /// calls pass walk the ancestors inside an ancestor bulk: an index whose prop-types fills a re-published property
+    /// two classes down and whose calls pass binds that property issues no per-hop type_ancestors query (was 8:
+    /// 3 prop-types, 5 calls).</summary>
+    [Test] procedure A2_LinkStagesWalkInBulk;
     /// <summary>D1: the bindings are read once: they outlive the form file's deletion.</summary>
     [Test] procedure D1_FormFileReadOnce;
     /// <summary>D2: "no form file" is remembered too, and another source file is asked afresh.</summary>
@@ -538,6 +543,25 @@ begin
   finally
     Res.Free;
   end;
+end;
+
+procedure TDLV171FactSpeedTest.A2_LinkStagesWalkInBulk;
+const
+  PT_UNIT = 'unit uPt;'#13#10'interface'#13#10'type'#13#10'  TPt0 = class'#13#10'  private'#13#10'    FCaption: string;'#13#10 +
+    '  published'#13#10'    property Caption: string read FCaption write FCaption;'#13#10'  end;'#13#10 +
+    '  TPt1 = class(TPt0) end;'#13#10'  TPt2 = class(TPt1)'#13#10'  published'#13#10'    property Caption;'#13#10'  end;'#13#10 +
+    'implementation'#13#10'end.'#13#10;
+var
+  Src: string;
+begin
+  Src:= TPath.Combine(FDir, 'pt');
+  TDirectory.CreateDirectory(Src);
+  TFile.WriteAllText(TPath.Combine(Src, 'uPt.pas'), PT_UNIT, TEncoding.ANSI);
+  var Before: Int64:= TSQLiteSymbolStore.AncestorHopQueries;
+  var Res: TDLRunResult:= TDLEngine.Run(['index', Src, '--db', TPath.Combine(FDir, 'pt.sqlite'), '--library-db', 'none'], FDir);
+  Assert.AreEqual(0, Res.ExitCode, 'index exits 0');
+  Assert.Contains(Res.StdOut, '1 bare re-publication(s), 1 filled', 'positive control: prop-types climbed to TPt0');
+  Assert.AreEqual(Int64(0), TSQLiteSymbolStore.AncestorHopQueries - Before, 'per-hop type_ancestors queries during the index');
 end;
 
 procedure TDLV171FactSpeedTest.D1_FormFileReadOnce;

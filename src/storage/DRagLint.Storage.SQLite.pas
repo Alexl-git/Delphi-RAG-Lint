@@ -6251,6 +6251,10 @@ type
       procedure BeginAncestorBulk;
       /// <summary>Implements ISymbolStore.EndAncestorBulk.</summary>
       procedure EndAncestorBulk;
+      /// <summary>2.1 FACTSPEED3: type_ancestors queries GetTransitiveAncestors issued one hop at a time (outside an
+      /// ancestor bulk), process-wide, every store. A diagnostic counter only: a test reads its delta over a run to
+      /// see which stages walk inside a bulk.</summary>
+      class var AncestorHopQueries: Int64;
       /// <param name="AClassName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AAncestorName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
@@ -27576,6 +27580,10 @@ var
   RcvBound      : Int64     ; { item 3: ref_receivers rows written                            }
   TRefTypes     : Double    ; { F1: seconds the ref-types stream took                         }
 begin
+  { 2.1 FACTSPEED3: the receiver walks climb class chains through GetTransitiveAncestors; no type_ancestors row is written here, so one
+    copy serves every hop of the pass and of its follow-up rounds (they nest). }
+  BeginAncestorBulk;
+  try
   T0:= TStopwatch.GetTimeStamp;
   { The accumulators cost two QueryPerformanceCounter reads per ref, which on a
     3.3M-ref corpus is itself measurable -- so the inner ones are gated. The
@@ -28476,6 +28484,9 @@ begin
     must be judged by ITS writes. Not reached when the pass raised, which leaves
     the scope wider than the truth -- the safe direction. }
   ResetResolveScope;
+  finally
+    EndAncestorBulk;
+  end;
 end; // procedure
 
 { The rows one GetTransitiveAncestors hop reads, exactly as that loop maps them (resolved / unresolved, no
@@ -28581,6 +28592,7 @@ begin
       else
       begin
       Q.ParamByName('sid').AsLargeInt:= Cur;
+      AtomicIncrement(AncestorHopQueries);
       Q.Open;
       while not Q.Eof do
       begin
