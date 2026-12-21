@@ -610,6 +610,10 @@ type
     PrPrevious  : string ; // --previous <bundle.zip>  (pr-report: the team-export bundle of the base revision; '' = none)
     // refactor-preview (2.1 F01)
     PreviewJson : Boolean; // --preview-json  (refactor verbs: print refactor-preview/1, write nothing; DRagLint.Refactor.Preview)
+    // create-overload (2.1 F15)
+    CoSignature : string ; // create-overload --signature <param list> (the new overload's parameters; '' = none)
+    CoSigGiven  : Boolean; // create-overload: --signature was on the command line
+    CoBodyArgs  : string ; // create-overload --body-args <a,b> (one value per OLD parameter; empty entry = the new parameter of the same name)
   end; // record
 
   /// <summary>The post-apply refresh of the unit's project index (C9,

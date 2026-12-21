@@ -734,7 +734,7 @@ const
     + 'find_callees. What a change breaks: get_impact, get_neighbors. Before editing X: get_context_bundle. Which unit to '
     + 'add to uses: find_unit. Message, caption or SQL text: search_text. What a file contains: outline. Who uses a '
     + 'unit: get_unit_usage. To see what a refactoring would change without changing it: safe_delete, extract_method, '
-    + 'extract_interface, lazy_init, narrow_param, unwith, create_enum_helper, move_member (plan only, they never write). If an answer looks short or empty, or carries a note that files changed, the index may be '
+    + 'extract_interface, lazy_init, narrow_param, unwith, create_enum_helper, move_member, create_overload (plan only, they never write). If an answer looks short or empty, or carries a note that files changed, the index may be '
     + 'stale: ask index_status, call reindex with the .dproj (it writes the index, never a source file), then ask again '
     + 'rather than falling back to grep silently. Never open the .sqlite file yourself: these tools and the drag-lint '
     + 'command line are the supported ways to read it.';
@@ -1211,6 +1211,7 @@ begin
   Tools.AddElement(ToolDescriptor('unwith'));
   Tools.AddElement(ToolDescriptor('create_enum_helper'));
   Tools.AddElement(ToolDescriptor('move_member')); { 2.1 F21 }
+  Tools.AddElement(ToolDescriptor('create_overload')); { 2.1 F15 }
 
   Res.AddPair('tools', Tools);
   SendResult(AId, Res);

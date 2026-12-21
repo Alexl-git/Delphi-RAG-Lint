@@ -250,6 +250,7 @@ uses
   , DRagLint.CLI.Unwith
   , DRagLint.CLI.MoveMember { 2.1 F21: move-member }
   , DRagLint.Refactor.MoveMember
+  , DRagLint.CLI.CreateOverload { 2.1 F15: create-overload }
   , DRagLint.Query.ExceptionFacts
   , DRagLint.Query.UsageScope { 1.52 FUSCOPE: usages --scope }
   , DRagLint.Refactor.CompileGate
@@ -1010,8 +1011,8 @@ const
   /// <summary>The message prefix ParseArgs raises for an argument no flag accepts; Run turns it into the unknown-flag reason.</summary>
   UNKNOWN_ARG_PREFIX = 'Unknown argument: ';
   /// <summary>2.1 F01: the verbs that accept --preview-json and print refactor-preview/1 (DRagLint.Refactor.Preview).</summary>
-  PREVIEW_JSON_VERBS: array[0..9] of string = ('create-enum-helper', 'safe-delete', 'extract-method', 'unwith', 'rename',
-    'extract-interface', 'lazy-init', 'narrow-param', 'move-member', 'change-signature');
+  PREVIEW_JSON_VERBS: array[0..10] of string = ('create-enum-helper', 'safe-delete', 'extract-method', 'unwith', 'rename',
+    'extract-interface', 'lazy-init', 'narrow-param', 'move-member', 'change-signature', 'create-overload');
   /// <summary>The verbs that keep the no-config warning of TManifestIO.Load ("no drag-lint.json found ... no library
   /// index, so rules that need library types report nothing").</summary>
   /// <remarks>GH #31 (1.66): the warning is about LINT RULES. A verb that runs none (query, wiring, context, ...)
@@ -1733,6 +1734,17 @@ begin
     else if A = '--include-private' then Result.IncludePrivate:= True
     else if (A = '--target') and (i < ParamCount) then begin Inc(i); Result.Target:= ParamStr(i); end
     else if A = '--uses' then Result.IfrUses:= True
+    else if (A = '--signature') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.CoSignature:= ParamStr(i);
+      Result.CoSigGiven:= True;
+    end
+    else if (A = '--body-args') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.CoBodyArgs:= ParamStr(i);
+    end
     else if (A = '--max-sites') and (i < ParamCount) then
     begin
       Inc(i);
@@ -17299,6 +17311,69 @@ begin
   if Opts.Apply then OpenGateStandDown('lazy-init', AArgs.DbPath);
   try
     Result:= RunLazyInit(Store, Opts);
+  finally
+    CloseGateStandDown;
+  end;
+end;
+{ 2.1 F15: what is wrong with a create-overload command line; '' = usable. }
+function CreateOverloadUsageError(const AArgs: TArgs): string;
+begin
+  Result:= '';
+  if (if AArgs.PreviewJson then AArgs.Apply or AArgs.Plan else AArgs.Apply = AArgs.Plan) then
+    Result:= 'ERROR: create-overload needs exactly one of --plan, --apply and --preview-json'
+  else if (AArgs.Name = '') or not AArgs.CoSigGiven then
+    Result:= 'ERROR: create-overload needs --name <routine> --signature "<parameter list>" [--body-args "<a,b>"]'
+  else if AArgs.Apply and (AArgs.ProjectPath = '') and not AArgs.NoCompileGate then
+    Result:= 'ERROR: create-overload --apply needs --project <X.dproj>: the compile gate builds it (or --no-compile-gate to write unbuilt)';
+end;
+
+{ 2.1 F15: writes a create-overload plan: through the compile gate of --project, or unbuilt with --no-compile-gate. }
+function ApplyCreateOverloadEdits(const AArgs: TArgs; const AEdits: TArray<TTextEdit>): Boolean;
+begin
+  var Touched: Integer;
+  var GateArgs:= AArgs;
+  var GateMsg: string;
+  var Verdict:= ResolveFixerGate('create-overload', AArgs.ProjectPath, AArgs.DbPath, '', AArgs.NoCompileGate,
+    GateArgs.ProjectPath, GateMsg);
+  Writeln(ErrOutput, GateMsg);
+  if Verdict = fgvGated then Result:= ApplyEditsGated(AEdits, 'create-overload', GateArgs, Touched)
+  else if Verdict = fgvUnbuilt then Result:= TTextEditApplier.Apply(AEdits, not AArgs.NoBackup) > 0
+  else Result:= False;
+end;
+
+{ 2.1 F15: create-overload -- plan (default), --json, --preview-json, or --apply through the compile gate. }
+function DoCreateOverload(const AArgs: TArgs): Integer;
+begin
+  var Usage:= CreateOverloadUsageError(AArgs);
+  if Usage <> '' then
+  begin
+    Writeln(ErrOutput, Usage);
+    Exit(2);
+  end;
+  if not ExplicitDbsExist(AArgs, 'create-overload') or NoDbResolved(AArgs.DbPath, 'create-overload') then Exit(2);
+  var Ok: Boolean;
+  var Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
+  if not Ok then Exit(2);
+  var Cfg: TArgs:= AArgs; { the apply closure below captures a copy, not the const parameter }
+  var Opts:= Default(TCreateOverloadRunOptions);
+  Opts.Name       := AArgs.Name;
+  Opts.Signature  := AArgs.CoSignature;
+  Opts.BodyArgs   := AArgs.CoBodyArgs;
+  Opts.Apply      := AArgs.Apply;
+  Opts.PreviewJson:= AArgs.PreviewJson;
+  Opts.Json       := AArgs.AsJson or SameText(AArgs.Format, 'json');
+  { the plan may edit the project's own folder only: a routine of a library unit refuses (outside-roots) }
+  var Own:= if AArgs.ProjectPath <> '' then ExtractFilePath(ExpandFileName(AArgs.ProjectPath)) else AnchorDirForDb(AArgs.DbPath);
+  if Own <> '' then Opts.Roots:= [Own];
+  var Libs:= RefactorLibraries(AArgs);
+  var Lib: ISymbolStore:= if Length(Libs) > 0 then Libs[0] else nil;
+  if Opts.Apply then OpenGateStandDown('create-overload', AArgs.DbPath);
+  try
+    Result:= RunCreateOverload(Opts, Store, Lib,
+      function(const pEdits: TArray<TTextEdit>): Boolean
+      begin
+        Result:= ApplyCreateOverloadEdits(Cfg, pEdits);
+      end);
   finally
     CloseGateStandDown;
   end;
@@ -33458,6 +33533,7 @@ begin
     else if Args.Command = 'narrow-param'      then Result:= DoNarrowParam     (Args)
     else if Args.Command = 'extract-interface' then Result:= DoExtractInterface(Args)
     else if Args.Command = 'lazy-init'         then Result:= DoLazyInit        (Args)
+    else if Args.Command = 'create-overload'   then Result:= DoCreateOverload  (Args)
     else if Args.Command = 'uses-audit'        then Result:= DoUsesAudit       (Args)
     else if Args.Command = 'uses-fix'          then Result:= DoUsesFix         (Args)
     else if Args.Command = 'forms-csv'         then Result:= DoFormsCsv        (Args)
