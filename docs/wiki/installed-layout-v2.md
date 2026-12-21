@@ -120,8 +120,9 @@ replace it. Three ways to get the banner anyway, all setup mistakes rather than 
 
 * **A misplaced or mistyped `isolated` key isolates, loudly.** `"isolated"` under `"settings"`, or any top-level value
   that is not a JSON boolean (`"true"`, `1`), is treated as `"isolated": true` and prints one stderr warning per run:
-  `WARNING: <file>: ... Treating this engine as "isolated": true (fail closed). Fix: write "isolated": true as a
-  top-level key of that file, outside "settings" -- or delete the key.` Never silently as false. A top-level `false`
+
+  `WARNING: <file>: ... Treating this engine as "isolated": true (fail closed). Fix: write "isolated": true as a top-level key of that file, outside "settings" -- or delete the key.`
+  Never silently as false. A top-level `false`
   stays false (no warning).
 * **A stray engine never writes a db a defaults file chose.** An engine whose exe is NOT in a repo's deployed
   `third_party\dll-win32` / `dll-win64` folder and that is not isolated refuses to WRITE (`index`, and
