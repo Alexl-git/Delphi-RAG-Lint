@@ -937,6 +937,7 @@
     <DCCReference Include="..\charts\DRagLint.Charts.Trace.Chart.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Trace.DataFlow.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Q.RoundTrip.pas"/>
+    <DCCReference Include="..\refactor\DRagLint.Refactor.DmSplit.pas"/>
   </ItemGroup>
     <ProjectExtensions>
         <Borland.Personality>Delphi.Personality.12</Borland.Personality>

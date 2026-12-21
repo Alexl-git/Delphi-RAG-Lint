@@ -1,0 +1,42 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <ProjectGuid>{6A0D2C11-0D04-4C2E-9D04-220D04D04D04}</ProjectGuid>
+        <MainSource>App.dpr</MainSource>
+        <FrameworkType>VCL</FrameworkType>
+        <AppType>Application</AppType>
+    </PropertyGroup>
+    <ItemGroup>
+        <DelphiCompile Include="App.dpr">
+            <MainSource>MainSource</MainSource>
+        </DelphiCompile>
+        <DCCReference Include="uDmFat.pas">
+            <Form>DmFat</Form>
+            <DesignClass>TDataModule</DesignClass>
+        </DCCReference>
+        <DCCReference Include="uDmShared.pas">
+            <Form>DmShared</Form>
+            <DesignClass>TDataModule</DesignClass>
+        </DCCReference>
+        <DCCReference Include="uDmCross.pas">
+            <Form>DmCross</Form>
+            <DesignClass>TDataModule</DesignClass>
+        </DCCReference>
+        <DCCReference Include="uDmBase.pas">
+            <Form>DmBase</Form>
+            <DesignClass>TDataModule</DesignClass>
+        </DCCReference>
+        <DCCReference Include="uDmChild.pas">
+            <Form>DmChild</Form>
+            <DesignClass>TDataModule</DesignClass>
+        </DCCReference>
+        <DCCReference Include="uFrmCust.pas">
+            <Form>FrmCust</Form>
+        </DCCReference>
+        <DCCReference Include="uFrmOrder.pas">
+            <Form>FrmOrder</Form>
+        </DCCReference>
+        <DCCReference Include="uFrmReport.pas">
+            <Form>FrmReport</Form>
+        </DCCReference>
+    </ItemGroup>
+</Project>

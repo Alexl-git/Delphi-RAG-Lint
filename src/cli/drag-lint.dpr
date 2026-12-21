@@ -883,7 +883,8 @@ uses
   DRagLint.CLI.ConfigAnchor in 'DRagLint.CLI.ConfigAnchor.pas',
   DRagLint.CLI.RuleScope in 'DRagLint.CLI.RuleScope.pas',
   DRagLint.CLI in 'DRagLint.CLI.pas',
-  DRagLint.FieldRepo.GridWrite.Untangle in '..\sql\DRagLint.FieldRepo.GridWrite.Untangle.pas';
+  DRagLint.FieldRepo.GridWrite.Untangle in '..\sql\DRagLint.FieldRepo.GridWrite.Untangle.pas',
+  DRagLint.Refactor.DmSplit in '..\refactor\DRagLint.Refactor.DmSplit.pas';
 
 begin
   { ONE number format, whatever the machine's locale. Every figure the engine
