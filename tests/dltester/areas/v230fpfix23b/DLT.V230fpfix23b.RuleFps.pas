@@ -70,11 +70,11 @@ begin
   for var L: string in pOut.Split([#10]) do
     if L.Contains(pRule) then
     begin
-      var M: TMatch:= TRegEx.Match(L, '\((\d+),\d+\):|:(\d+):\d+\s+\[');
+      var M: TMatch:= TRegEx.Match(L, '\((\d+),\d+\):|:(\d+):\d+\s+\[');  // dl:ok regex-created-in-loop@22ea -- REVIEWED 2026-12-21 LZ23-3: test helper matches a handful of lint-output lines; compiling per line is irrelevant
       if M.Success then
         for var G: Integer:= 1 to M.Groups.Count - 1 do
-          Result:= Result + M.Groups[G].Value;
-        Result:= Result + ',';
+          Result:= Result + M.Groups[G].Value;  // dl:ok concat-in-loop@ee72 -- REVIEWED 2026-12-21 LZ23-3: test helper over a few lint-output lines; quadratic cost is irrelevant
+        Result:= Result + ',';  // dl:ok concat-in-loop@1b94 -- REVIEWED 2026-12-21 LZ23-3: test helper over a few lint-output lines; quadratic cost is irrelevant
     end;
 end;
 
@@ -104,7 +104,7 @@ begin
     var WriteLine: Integer:= LineOf(Se, 'and WriteFirst(S)');
     { 2.3 PURITYWIT23: GapFirst really writes GCache after its unbound call; the stored witness now names that write. }
     FRec.Add('se_gapfirst_fires', SeHits.Contains(',' + IntToStr(GapLine) + ','), 'GapFirst (unbound call, then writes GCache, line ' + IntToStr(GapLine) + ') not flagged, hits ' + SeHits);
-    FRec.Add('se_proven_fires', SeHits.Contains(',' + IntToStr(WriteLine) + ','), 'WriteFirst (writes GCount) not flagged (line ' + IntToStr(WriteLine) + '), hits ' + SeHits + ' out ' + Copy(Lint.Out, 1, 300));
+    FRec.Add('se_proven_fires', SeHits.Contains(',' + IntToStr(WriteLine) + ','), 'WriteFirst (writes GCount) not flagged (line ' + IntToStr(WriteLine) + '), hits ' + SeHits + ' out ' + Copy(Lint.Out, 1, 300));  // dl:ok large-magic-number@f818 -- REVIEWED 2026-12-21 LZ23-3: diagnostic echo length in a test failure message
   finally
     Fx.Free;
   end;
