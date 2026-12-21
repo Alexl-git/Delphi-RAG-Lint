@@ -543,6 +543,8 @@ uses
   DLT.Area.V220aidesc1 in 'areas\v220aidesc1\DLT.Area.V220aidesc1.pas',
   DLT.Area.V220aidesc2 in 'areas\v220aidesc2\DLT.Area.V220aidesc2.pas',
   DLT.Area.V220aidesc3 in 'areas\v220aidesc3\DLT.Area.V220aidesc3.pas',
+  DLT.Area.V220aidesc4 in 'areas\v220aidesc4\DLT.Area.V220aidesc4.pas',
+  DragLint.Plugin.AiDescribeModel in '..\..\src\delphi-plugin\DragLint.Plugin.AiDescribeModel.pas',
   DLT.Area.V220g12 in 'areas\v220g12\DLT.Area.V220g12.pas',
   DLT.Area.V210tailse in 'areas\v210tailse\DLT.Area.V210tailse.pas',
   DragLint.Plugin.GraphPages in '..\..\src\delphi-plugin\DragLint.Plugin.GraphPages.pas',

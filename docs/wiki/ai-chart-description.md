@@ -83,6 +83,18 @@ since, the bundle is about another symbol, or with `--unit` / `--project`; exit 
 declaration has no DocInsight block yet (run `document --qname <name> --apply` first).
 Without `--apply` it prints the edit and writes nothing.
 
+## In the IDE
+
+* **the AI description page (Tools > Options, Third Party, drag-lint)**: the switch (off by default), endpoint (default local
+  Ollama), model, allow remote, send paths, max tokens and timeout -- the iDescribe section of
+  `%APPDATA%\drag-lint\settings.json`. **Set key...** pipes the key you type to `drag-lint ai-credential set` on stdin
+  (never on a command line); **Clear key** removes it; the page shows whether a key is stored. **Show what would be sent**
+  runs `describe --dry-run` on the latest chart and shows the exact request; nothing is sent. The page says it is
+  disabled by policy when `DRAGLINT_AI_DESCRIBE=0`.
+* **drag-lint > Reports**: the report text window has **Describe (AI)...**, shown only when the page is enabled and the
+  answer has a chart. The result appears under the facts with its AI-written label; **Copy** copies the facts and
+  **Copy AI text** copies the description, separately.
+* The plugin makes no HTTP call and no Credential Manager call: both are the engine's.
 ## The key
 
 The one credential store of every drag-lint AI feature is **Windows Credential Manager**

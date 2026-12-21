@@ -15106,6 +15106,14 @@
       "about": "The whole-unit form of the undeclared-identifier quick-fix: resolves every unresolved name in a unit at once and adds the units that declare them"
     },
     {
+      "path": "drag-lint > Reports",
+      "group": "Diagrams and charts",
+      "groupId": "diagrams-charts",
+      "entry": "ai-chart-description",
+      "title": "AI chart description",
+      "about": "An opt-in, labelled AI-written paragraph beside a chart, written from its facts.json only, through one OpenAI-compatible endpoint"
+    },
+    {
       "path": "drag-lint > Refactor > Allow a Finding on This Line...",
       "group": "Refactoring and code generation",
       "groupId": "refactoring",
