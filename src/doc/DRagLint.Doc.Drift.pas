@@ -1108,6 +1108,124 @@ begin
   GLibraryLocator:= ALocator;
 end;
 
+{ FPFIX23C (2.3): does the routine still REFERENCE library routine AQName? Evidence is a call, member access or
+  read inside ASym named its member -- or, for a `GetX` / `SetX` accessor, the property X: its stored external
+  target IS AQName (or that property) (an index built with the library), or it has none and the platform library declares
+  AQName. The library is opened at most once per facts block, and only when no external target settled it. }
+function RoutineStillCallsLibrary(const AStore: ISymbolStore; const ASym: TSymbol;
+  const AQName: string; var ALib: ISymbolStore; var ALibAsked: Boolean): Boolean;
+const
+  ACCESSOR_PREFIX_LEN = 3;
+begin
+  Result:= False;
+  var Member: string:= Copy(AQName, LastDelimiter('.', AQName) + 1, MaxInt);
+  var Names: TArray<string>:= [LowerCase(Member)];
+  var Targets: TArray<string>:= [AQName];
+  if (Length(Member) > ACCESSOR_PREFIX_LEN) and MatchText(Copy(Member, 1, ACCESSOR_PREFIX_LEN), ['Get', 'Set']) then
+  begin
+    var Prop: string:= Copy(Member, ACCESSOR_PREFIX_LEN + 1, MaxInt);
+    Names  := Names   + [LowerCase(Prop)];
+    Targets:= Targets + [Copy(AQName, 1, Length(AQName) - Length(Member)) + Prop];
+  end;
+  var Files: TArray<Int64>:= [ASym.FileId];
+  if (ASym.ImplFileId > 0) and (ASym.ImplFileId <> ASym.FileId) then Files:= Files + [ASym.ImplFileId];
+  var Unbound: Boolean:= False;
+  for var R: TReference in AStore.FindRefsNamingInFiles(Files, Names) do
+  begin
+    if (R.EnclosingSymbolId <> ASym.Id) or (not MatchText(R.NameText, Names)) or
+       not MatchText(R.Kind, [REF_KIND_CALL, 'member-access', 'read']) then Continue;
+    if MatchText(R.ExternalTarget, Targets) then Exit(True);
+    if R.ExternalTarget = '' then Unbound:= True;
+  end;
+  if not Unbound then Exit;
+  if not ALibAsked then
+  begin
+    ALibAsked:= True;
+    if Assigned(GLibraryLocator) then ALib:= GLibraryLocator();
+  end;
+  Result:= (ALib <> nil) and (Length(ALib.FindSymbolsByQualifiedName(AQName)) > 0);
+end;
+
+{ AText with the `Calls:` entries ADrop names taken out; a line left empty goes with its <para> opener, so
+  the residual reads as if it never had one. AText unchanged when it has no `Calls:` line. }
+function WithoutCallsEntries(const AText: string; const ADrop: TFunc<string, Boolean>): string;
+const
+  CALLS_PATTERN = 'Calls:\s*([^<\r\n]*)</para>';
+  PARA_OPEN = '<para>';
+begin
+  Result:= AText;
+  var CM: TMatch:= TRegEx.Match(AText, CALLS_PATTERN);
+  if not CM.Success then Exit;
+  var Kept: TArray<string>:= nil;
+  for var E: string in CM.Groups[1].Value.Split([',']) do
+    if not ADrop(Trim(E)) then Kept:= Kept + [Trim(E)];
+  var Repl: string:= if Length(Kept) = 0 then '' else 'Calls: ' + string.Join(', ', Kept) + '</para>';
+  var Start: Integer:= CM.Index;
+  if (Length(Kept) = 0) and (Start > Length(PARA_OPEN)) and
+     (Copy(AText, Start - Length(PARA_OPEN), Length(PARA_OPEN)) = PARA_OPEN) then
+    Start:= Start - Length(PARA_OPEN);
+  Result:= Copy(AText, 1, Start - 1) + Repl + Copy(AText, CM.Index + CM.Length, MaxInt);
+end;
+
+{ FPFIX23C (2.3): True when the ONLY drift of a facts block is `Calls:` entries for library routines the
+  routine still calls. The fresh render of a project index cannot name a library callee: a member access such
+  as `TList<T>.Create` is no call edge, an unresolved call renders bare (`SameText`), and the project DB holds
+  no library unit. So a block written where they were rendered -- TCfgBlock.Create's
+  `System.Generics.Collections.TList.Create/0` -- read as stale with "names facts in unit(s) this index does
+  not hold": ~3,217 of 4,010 doc-engine-refresh findings on drag-lint itself (SELFLZ22). Not drift: the body
+  still makes the call. Each such stored entry (TSharedFacts.CallsLostUnseen) is taken out with its
+  <seealso>, and so is the fresh render's bare entry for the same member; the rest must then agree. A lost
+  entry that is tagged or file-qualified, that the library does not declare or that the body no longer
+  names keeps the finding -- and so does a block naming a unit neither DB holds. }
+function OnlyLibraryCallsDrift(const AStore: ISymbolStore; const ASym: TSymbol;
+  const AStored, AFresh, AUnitPath: string): Boolean;
+const
+  ENTRY_PATTERN = '^([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+)(?:/\d+)?$';
+  SEEALSO_PATTERN = '<seealso\s+cref="([^"]*)"\s*/>';
+var
+  Lib: ISymbolStore;
+  LibAsked: Boolean;
+begin
+  Result:= False;
+  var Lost: string:= TSharedFacts.CallsLostUnseen(AStore, AStored, AFresh);
+  if Lost = '' then Exit;
+  Lib:= nil;
+  LibAsked:= False;
+  var Drop, Members, Crefs: TArray<string>;
+  var EntryRx: TRegEx:= TRegEx.Create(ENTRY_PATTERN);
+  for var E: string in Lost.Split([',']) do
+  begin
+    var M: TMatch:= EntryRx.Match(Trim(E));
+    if not M.Success then Exit;
+    var QName: string:= M.Groups[1].Value;
+    if not RoutineStillCallsLibrary(AStore, ASym, QName, Lib, LibAsked) then Exit;
+    Drop   := Drop    + [Trim(E)];
+    Members:= Members + [Copy(QName, LastDelimiter('.', QName) + 1, MaxInt)];
+    Crefs  := Crefs   + [TRegEx.Escape(QName)];
+  end;
+  var View: string:= WithoutCallsEntries(AStored,
+    function(pEntry: string): Boolean begin Result:= MatchText(pEntry, Drop); end);
+  View:= TRegEx.Replace(View, '<seealso\s+cref="(?:' + string.Join('|', Crefs) + ')"\s*/>', '', [roIgnoreCase]);
+  var FreshView: string:= WithoutCallsEntries(AFresh,
+    function(pEntry: string): Boolean begin Result:= (Pos('.', pEntry) = 0) and MatchText(pEntry, Members); end);
+  if not TSharedFacts.BlockDrifted(FoldFileNameCase(View), FoldFileNameCase(FreshView), AStore, AUnitPath) then
+    Exit(True);
+  { The <seealso> list is CAPPED, callees first: where the stored list named a library callee the fresh
+    render fills that slot with the next own-unit sibling. So the seealso lines are judged apart -- the view's
+    list must be the fresh list minus at most as many extras as library entries were dropped, in order --
+    and the rest of the block without them. }
+  var ViewRefs: TArray<string>:= nil;
+  for var M: TMatch in TRegEx.Matches(View, SEEALSO_PATTERN) do ViewRefs:= ViewRefs + [M.Groups[1].Value];
+  var Extras: Integer:= 0;
+  var Next: Integer:= 0;
+  for var M: TMatch in TRegEx.Matches(FreshView, SEEALSO_PATTERN) do
+    if (Next <= High(ViewRefs)) and SameText(ViewRefs[Next], M.Groups[1].Value) then Inc(Next)
+    else Inc(Extras);
+  if (Next <> Length(ViewRefs)) or (Extras > Length(Drop)) then Exit;
+  Result:= not TSharedFacts.BlockDrifted(FoldFileNameCase(TRegEx.Replace(View, SEEALSO_PATTERN, '')),
+    FoldFileNameCase(TRegEx.Replace(FreshView, SEEALSO_PATTERN, '')), AStore, AUnitPath);
+end;
+
 function IsLibTypeKind(AKind: TSymbolKind): Boolean;
 begin
   Result:= AKind in [skClass, skRecord, skInterface];
@@ -1418,7 +1536,7 @@ begin
   Result:= Analyze(AStore, ASym, ADoc, TDocFactsRenderOptions.Defaults);
 end;
 
-class function TDocDrift.Analyze(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cognitive-complexity@7ae2, cyclomatic-complexity@50a2, method-too-long@fd43 -- REVIEWED 2026-11-22 SLZ-S07: cognitive-complexity measured 106 (max 65), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); cyclomatic-complexity measured cyclomatic complexity 66 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 611 lines (max 250), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); REVIEWED 2026-12-15 v169 INT-ROLL7: ReconcileWiring (Q21) and the inheritdoc exemption added; deferral stands; REVIEWED 2026-12-20 SELFLINT2: re-stamped; the routine grew with LINTSPEED, still one dispatch over the rule/fact kinds, splitting adds no clarity
+class function TDocDrift.Analyze(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cognitive-complexity@a514, cyclomatic-complexity@5254, method-too-long@690b -- REVIEWED 2026-11-22 SLZ-S07: cognitive-complexity measured 106 (max 65), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); cyclomatic-complexity measured cyclomatic complexity 66 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 611 lines (max 250), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); REVIEWED 2026-12-15 v169 INT-ROLL7: ReconcileWiring (Q21) and the inheritdoc exemption added; deferral stands; REVIEWED 2026-12-20 SELFLINT2: re-stamped; the routine grew with LINTSPEED, still one dispatch over the rule/fact kinds, splitting adds no clarity; 12-21 FPFIX23C re-stamp
   const ADoc: TParsedDoc; const AOpts: TDocFactsRenderOptions): TArray<TDocDriftFinding>;
 var
   Findings  : TList<TDocDriftFinding>;
@@ -1984,8 +2102,11 @@ begin
       // The set compare already lowercases entries; a WINDOWED list ('+N
       // more') and a duplicated label byte-compare, so file names are folded
       // on both sides first. Guard: run_v161_docdrift_split.ps1 C1/C2.
-      if TooLong or TSharedFacts.BlockDrifted(FoldFileNameCase(CurBlock), FoldFileNameCase(Fresh), AStore,
-           AStore.GetFilePath(ASym.FileId)) then
+      // FPFIX23C (2.3): a block whose only drift is `Calls:` entries for library routines the body still
+      // calls is current (OnlyLibraryCallsDrift).
+      if TooLong or (TSharedFacts.BlockDrifted(FoldFileNameCase(CurBlock), FoldFileNameCase(Fresh), AStore,
+           AStore.GetFilePath(ASym.FileId)) and
+           not OnlyLibraryCallsDrift(AStore, ASym, CurBlock, Fresh, AStore.GetFilePath(ASym.FileId))) then
       begin
         var CanVouch: Boolean:=
           not TSharedFacts.RegenerationDropsUnvouchable(CurBlock, Fresh, AStore,

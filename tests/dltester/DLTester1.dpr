@@ -574,6 +574,8 @@ uses
   DLT.V230puritywit.Witness in 'areas\v230puritywit\DLT.V230puritywit.Witness.pas',
   DLT.Area.V220r22c in 'areas\v220r22c\DLT.Area.V220r22c.pas',
   DLT.Area.V220x7 in 'areas\v220x7\DLT.Area.V220x7.pas',
+  DLT.Area.V230fpfix23c in 'areas\v230fpfix23c\DLT.Area.V230fpfix23c.pas',
+  DLT.V230fpfix23c.LibraryCalls in 'areas\v230fpfix23c\DLT.V230fpfix23c.LibraryCalls.pas',
   DLT.Area.V220exprtype in 'areas\v220exprtype\DLT.Area.V220exprtype.pas',
   DLT.Area.V220r22b in 'areas\v220r22b\DLT.Area.V220r22b.pas',
   DLT.Area.V220r22d in 'areas\v220r22d\DLT.Area.V220r22d.pas',
