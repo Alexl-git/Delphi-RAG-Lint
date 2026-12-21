@@ -449,6 +449,8 @@ uses
   DLT.V210docapply.KeepHandText in 'areas\v210docapply\DLT.V210docapply.KeepHandText.pas',
   DLT.Area.V210tailsa in 'areas\v210tailsa\DLT.Area.V210tailsa.pas',
   DLT.V210tailsa.LintTails in 'areas\v210tailsa\DLT.V210tailsa.LintTails.pas',
+  DLT.Area.V210tailsh in 'areas\v210tailsh\DLT.Area.V210tailsh.pas',
+  DLT.V210tailsh.RuleTails in 'areas\v210tailsh\DLT.V210tailsh.RuleTails.pas',
   DLT.Area.V210r18 in 'areas\v210r18\DLT.Area.V210r18.pas',
   DLT.Area.V210n49 in 'areas\v210n49\DLT.Area.V210n49.pas',
   DLT.Area.V210refmcp in 'areas\v210refmcp\DLT.Area.V210refmcp.pas',
