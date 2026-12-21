@@ -52,7 +52,7 @@ function RunCreateOverload(const pOpts: TCreateOverloadRunOptions; const pStore,
 implementation
 
 uses
-  System.Classes, System.JSON, System.Generics.Collections,
+  System.JSON, System.Generics.Collections,
   DRagLint.Refactor.CreateOverload, DRagLint.Refactor.Preview;
 
 const

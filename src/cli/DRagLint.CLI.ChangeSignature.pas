@@ -48,7 +48,7 @@ function ChangeSignaturePlanJson(const pPlan: TChangeSignaturePlan; pApplied: Bo
 implementation
 
 uses
-  System.Classes, System.JSON, System.StrUtils;
+  System.Classes, System.JSON;
 
 function SplitList(const pText: string): TArray<string>;
 begin

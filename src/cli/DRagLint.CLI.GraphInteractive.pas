@@ -23,7 +23,7 @@ function WriteInteractiveGraph(const AArgs: TArgs; const AFormat: string): Integ
 implementation
 
 uses
-  System.SysUtils, System.Generics.Collections, System.Generics.Defaults, DRagLint.Core.OutputEncoding,
+  System.SysUtils, System.Generics.Collections, DRagLint.Core.OutputEncoding,
   DRagLint.Explorer.Types, DRagLint.Explorer.Store, DRagLint.Graph.Community, DRagLint.Graph.InteractiveHtml,  // dl:ok uses-global-census@2f05 -- REVIEWED 2026-12-21 G10: the level names, the default limit and EXPLORER_NONE belong to the units that own the page and the model; nothing to move
   DRagLint.CLI.Communities;
 

@@ -34,7 +34,7 @@ type
     function NoteText(const pUnit: string; pQuery: TFDQuery): string;
     function RootIndexText(pCommunities: TList<Integer>; pLoose: TList<string>): string;
   public
-    /// <summary>Creates an empty vault.</summary>
+    /// <summary>Constructor: creates an empty vault.</summary>
     constructor Create;
     /// <summary>Frees the vault; the community map set by Communities stays with its owner.</summary>
     destructor Destroy; override;
@@ -58,6 +58,7 @@ type
     /// <exception cref="EInOutError">Raised when a file cannot be written.</exception>
     function WriteTo(const pDir: string; pConn: TFDConnection): Integer;
     /// <summary>Number of [[links]] in the "Uses" sections, i.e. the number of distinct unit edges.</summary>
+    /// <returns>The link count; 0 before WriteTo.</returns>
     function LinkCount: Integer;
     /// <summary>Lower-case unit name to community id (-1 or absent = none); not owned. Nil = no community tags.</summary>
     property Communities: TDictionary<string, Integer> read FCommunities write FCommunities;
@@ -66,7 +67,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.IOUtils, System.StrUtils, System.Generics.Defaults;
+  System.SysUtils, System.Classes, System.IOUtils, System.Generics.Defaults;
 
 const
   INDEX_FILE = 'index.md';

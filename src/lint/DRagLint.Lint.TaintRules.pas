@@ -420,7 +420,7 @@ type
     property RoutineRows : TDictionary<string, TArray<TDataFlowRow>> read FRoutineRows;
     /// <summary>All rows of the project routines of the prefetched files, by symbol id.</summary>
     property FileRows : TDictionary<Int64, TArray<TDataFlowRow>> read FFileRows;
-    /// <summary>Creates the empty dictionaries.</summary>
+    /// <summary>Constructor: creates the empty dictionaries.</summary>
     constructor Create;
     /// <summary>Frees the dictionaries.</summary>
     destructor Destroy; override;
@@ -500,7 +500,13 @@ type
       class function Check(const AStore, ALibStore: ISymbolStore; const AScopeFileIds: TArray<Int64>;
                            const ACfg: TTaintConfig; out AStats: TTaintStats): TArray<TLintFinding>; overload; static;
       /// <summary>As Check, over store reads held in ACache (the exception check's inner walk).</summary>
+      /// <param name="AStore">The project store (must not be nil), as in the first overload.</param>
+      /// <param name="ALibStore">The library store, or nil, as in the first overload.</param>
+      /// <param name="AScopeFileIds">files.id of the files being linted, as in the first overload.</param>
+      /// <param name="ACfg">The merged configuration.</param>
+      /// <param name="AStats">Counters for the trace line; zeroed on entry.</param>
       /// <param name="ACache">Cache of the outer walk; not owned; nil = a private cache.</param>
+      /// <returns>The findings, as the first overload returns them.</returns>
       class function Check(const AStore, ALibStore: ISymbolStore; const AScopeFileIds: TArray<Int64>;
                            const ACfg: TTaintConfig; out AStats: TTaintStats; const ACache: TTaintReadCache): TArray<TLintFinding>; overload; static;
   end;
@@ -1420,7 +1426,8 @@ constructor TTaintWalker.Create(const AStore, ALibStore: ISymbolStore; const ACf
 begin
   inherited Create;
   FOwnsCache:= ACache = nil;
-  FCache    := if FOwnsCache then TTaintReadCache.Create else ACache;  FStores[STORE_PROJECT]:= AStore;
+  FCache    := if FOwnsCache then TTaintReadCache.Create else ACache;
+  FStores[STORE_PROJECT]:= AStore;
   FStores[STORE_LIB    ]:= ALibStore;
   FCfg         := ACfg;
   FMemo        := TDictionary<string, TMemoEntry>.Create;

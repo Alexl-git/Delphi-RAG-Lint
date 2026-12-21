@@ -249,7 +249,6 @@ uses
   , DRagLint.CLI.ChangeSignature
   , DRagLint.CLI.Unwith
   , DRagLint.CLI.MoveMember { 2.1 F21: move-member }
-  , DRagLint.Refactor.MoveMember
   , DRagLint.CLI.CreateOverload { 2.1 F15: create-overload }
   , DRagLint.CLI.ExtractSuperclass   { 2.1 F18: extract-superclass }
   , DRagLint.Query.ExceptionFacts
@@ -1746,7 +1745,11 @@ begin
       Result.NpParam:= ParamStr(i);
     end
     else if A = '--show-bound' then Result.NpShowBound:= True
-    else if (A = '--to-unit') and (i < ParamCount) and (Result.Command = 'move-member') then begin Inc(i); Result.MmToUnit:= ParamStr(i); end
+    else if (A = '--to-unit') and (i < ParamCount) and (Result.Command = 'move-member') then
+    begin
+      Inc(i);
+      Result.MmToUnit:= ParamStr(i);
+    end
     else if A = '--fix-naming' then Result.FixNaming:= True
     else if (A = '--stand-in-for') and (i < ParamCount) then begin Inc(i); Result.StandInFor:= ParamStr(i); end
     else if A = '--project-rules' then Result.ProjectRules:= True

@@ -32,7 +32,7 @@ type
     procedure EmitNodes(const pEmit: TTextEmit);
     procedure EmitEdges(const pEmit: TTextEmit);
   public
-    /// <summary>Makes an empty graph.</summary>
+    /// <summary>Constructor: makes an empty graph.</summary>
     constructor Create;
     /// <summary>Frees the lists.</summary>
     destructor Destroy; override;
