@@ -56,6 +56,8 @@ type
     [Test] procedure TextIsEscaped;
     /// <summary>A wrong level, --with-report without a file, and graphify flags on another format end with exit code 2.</summary>
     [Test] procedure WrongUsageIsRefused;
+    /// <summary>TAILS23A: a call of a compiler intrinsic is neither an unresolved call nor a library call in the report's no_link counts (an unresolved call beside it still counts: positive control).</summary>
+    [Test] procedure IntrinsicCallsAreNotCounted;
     /// <summary>graph --format json and dot tell a backed edge from a name match.</summary>
     [Test] procedure OtherFormatsSayWhatBacksAnEdge;
   end;
@@ -381,6 +383,19 @@ begin
     if Value >= LAST_ASCII then Assert.Fail('a byte above ASCII');
   Assert.Contains(Json, '"label":"Caf\u00e9 \"x\" \\ <b>"');
   Assert.AreEqual('', BrokenText(Json));
+end;
+
+procedure TDLV210GraphifyTest.IntrinsicCallsAreNotCounted;
+begin
+  FFx.Put('intr\App2.dpr', 'program App2;'#10'uses'#10'  GraphIntr in ''GraphIntr.pas'';'#10'begin'#10'end.'#10);
+  FFx.Put('intr\GraphIntr.pas', 'unit GraphIntr;'#10'interface'#10'procedure Fill;'#10'implementation'#10'procedure Fill;'#10 +
+    'var'#10'  A: array of Integer;'#10'  N: Integer;'#10'begin'#10'  SetLength(A, 1);'#10'  Inc(N);'#10'  Missing;'#10'end;'#10'end.'#10);
+  var Db: string:= FFx.P('intr.sqlite');
+  var R: TC4Res:= FFx.IndexProj(FFx.P('intr\App2.dpr'), Db, ['--library-db', 'none']);
+  Assert.AreEqual(0, R.Code, 'index: ' + R.Out);
+  R:= FFx.Run(['graph', '--db', Db, '--format', 'graphify', '--root', FFx.P('intr'), '--output', FFx.P('intr.json')]);
+  Assert.AreEqual(0, R.Code, 'graph exit code: ' + R.Out);
+  Assert.Contains(FFx.Text('intr.json'), '"no_link":{"unresolved_calls":1,"library_calls":0,', 'only Missing is unresolved; SetLength and Inc are no link and no library call');
 end;
 
 procedure TDLV210GraphifyTest.WrongUsageIsRefused;

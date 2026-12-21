@@ -575,6 +575,7 @@ uses
   DLT.V230fpfix23b.RuleFps in 'areas\v230fpfix23b\DLT.V230fpfix23b.RuleFps.pas',
   DLT.Area.V230puritywit in 'areas\v230puritywit\DLT.Area.V230puritywit.pas',
   DLT.V230puritywit.Witness in 'areas\v230puritywit\DLT.V230puritywit.Witness.pas',
+  DLT.Area.V220extrnread in 'areas\v220extrnread\DLT.Area.V220extrnread.pas',
   DLT.Area.V220r22c in 'areas\v220r22c\DLT.Area.V220r22c.pas',
   DLT.Area.V220x7 in 'areas\v220x7\DLT.Area.V220x7.pas',
   DLT.Area.V230fpfix23c in 'areas\v230fpfix23c\DLT.Area.V230fpfix23c.pas',
@@ -622,7 +623,8 @@ uses
   DLT.Area.T220psfhelp in 'areas\t220psfhelp\DLT.Area.T220psfhelp.pas',
   DLT.Area.V220lspstats in 'areas\v220lspstats\DLT.Area.V220lspstats.pas',
   DLT.Area.V230small23a in 'areas\v230small23a\DLT.Area.V230small23a.pas',
-  DLT.V230small23a.Tools in 'areas\v230small23a\DLT.V230small23a.Tools.pas';
+  DLT.V230small23a.Tools in 'areas\v230small23a\DLT.V230small23a.Tools.pas',
+  DLT.Area.V220reflim2 in 'areas\v220reflim2\DLT.Area.V220reflim2.pas';
 
 const
   EXIT_FAILED = 1;

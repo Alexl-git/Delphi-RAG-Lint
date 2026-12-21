@@ -75,6 +75,7 @@ const
     'JOIN refs r ON r.id = e.ref_id WHERE r.enclosing_symbol_id IS NOT NULL GROUP BY 1, 2';
   /// <summary>Call sites whose target is outside the index, per file.</summary>
   EXTERNAL_SQL = 'SELECT file_id, COUNT(*) FROM refs WHERE kind = ''call'' AND external_target IS NOT NULL ' +
+    'AND (external_kind IS NULL OR external_kind NOT IN (''intrinsic'', ''namespace'')) ' + { 2.2 EXTRNREAD: no library behind either }
     'GROUP BY file_id';
   /// <summary>Library markers in a lower-case path: an installed library, or vendored third-party source.</summary>
   LIBRARY_MARKERS: array[0..3] of string = ('\program files', '\third_party\', '\thirdparty\', '\vendor\');

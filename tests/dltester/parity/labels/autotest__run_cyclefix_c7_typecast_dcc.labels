@@ -1,0 +1,30 @@
+# autotest__run_cyclefix_c7_typecast_dcc	static+runtime labels; the twin's check ids (1:1 with the runner's Check lines, same count); seed: the 2.2 PSF22C2 AGREE run
+s0	static+runtime	1	
+castmember prep.base	static+runtime	1	
+castmember prep.edit	static+runtime	1	
+castmember 0	static+runtime	1	
+castmember 1	static+runtime	1	
+castmember 2	static+runtime	1	
+castmember 3	static+runtime	1	
+castmember 4	static+runtime	1	
+castmember 5	static+runtime	1	
+castowner prep.base	static+runtime	1	
+castowner prep.edit	static+runtime	1	
+castowner 0	static+runtime	1	
+castowner 1	static+runtime	1	
+castowner 2	static+runtime	1	
+castowner 3	static+runtime	1	
+castowner 4	static+runtime	1	
+castowner 5	static+runtime	1	
+castwrite prep.base	static+runtime	1	
+castwrite prep.edit	static+runtime	1	
+castwrite 0	static+runtime	1	
+castwrite 1	static+runtime	1	
+castwrite 2	static+runtime	1	
+castwrite 3	static+runtime	1	
+castwrite 4	static+runtime	1	
+castwrite 5	static+runtime	1	
+pc0	static+runtime	1	
+pc1	static+runtime	1	
+pc2	static+runtime	1	
+z1	static+runtime	1	

@@ -128,7 +128,7 @@ type
     /// <param name="pBlk">Block lines.</param>
     /// <returns>The predicted lines.</returns>
     class function Predicted(const pBlk: TArray<string>): TArray<string>;
-    /// <summary>Invoke-Follow: tools\follow-cycle-plan.ps1 in a pwsh child (no -Root when pRoot is '').</summary>
+    /// <summary>Invoke-Follow: the native follower DLT.T170ag.Follow (no pwsh child; no root when pRoot is '').</summary>
     /// <param name="pFx">The scratch fixture.</param>
     /// <param name="pPlanFile">The plan file.</param>
     /// <param name="pCycle">Cycle number.</param>
@@ -254,6 +254,7 @@ uses
   Winapi.Windows,
   DLT.T4e.Dcc,
   DLT.Paths,
+  DLT.T170ag.Follow,
   DLT.T3s1.Common;
 
 const
@@ -515,10 +516,7 @@ end;
 
 class function TT3s5.Follow(pFx: TC4Fx; const pPlanFile: string; pCycle: Integer; const pRoot: string): TCfFollow;
 begin
-  var A: TArray<string>:= ['-NoProfile', '-File', TDLPaths.Repo('tools\follow-cycle-plan.ps1'), '-PlanFile', pPlanFile, '-Cycle', IntToStr(pCycle)];
-  if pRoot <> '' then
-    A:= A + ['-Root', pRoot];
-  var R: TDLProcResult:= TDLProcess.Run('pwsh.exe', A, pFx.Work, FollowTimeoutMs);
+  var R: TDLProcResult:= TCycleFollow.RunAsProc(pPlanFile, pCycle, pRoot);
   Result.ExitCode:= R.ExitCode;
   Result.Text:= TRegEx.Replace(R.Both.Trim, '\r?\n', ' | ');
 end;

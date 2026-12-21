@@ -6,7 +6,7 @@ unit DLT.T170ai.CyclefixIntfMoveDown;
 /// refusal (naming identifier and line) when it finds a use the index missed.</summary>
 /// <remarks>Check for check with the runner (3 decided variants move / remove / comment x 12 checks + 6 checks of the refused `code` variant
 /// = 42). Fixture tests\fixtures\cyclefix\intfmovedown copied to a TT4e6Fx scratch folder with Alpha.pas's {IMPL-USE} / {INTF-EXTRA} slots
-/// filled; the follower is tools\follow-cycle-plan.ps1 as in the runner; builds go through TT4e6.GatedBat. Without RAD Studio the three
+/// filled; the follower is the native DLT.T170ag.Follow; builds go through TT4e6.GatedBat. Without RAD Studio the three
 /// build checks of each decided variant (d4, d9, d10) pass with the runner's note (the runner skips them). Category t170ai.</remarks>
 
 interface
@@ -44,6 +44,7 @@ uses
   System.RegularExpressions,
   DLT.Process,
   DLT.Paths,
+  DLT.T170ag.Follow,
   DLT.T4e.Dcc,
   DLT.T4e6.Common,
   DLT.T170ai.Common;
@@ -213,8 +214,7 @@ begin
     if (Ext = '.pas') or (Ext = '.dpr') or (Ext = '.dproj') then
       TFile.Copy(F, TPath.Combine(Work, TPath.GetFileName(F)), True);
   end;
-  var Fo: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', TDLPaths.Repo('tools\follow-cycle-plan.ps1'), '-PlanFile', PlanFile,
-    '-Cycle', '1', '-Root', Work], FFx.Work);
+  var Fo: TDLProcResult:= TCycleFollow.RunAsProc(PlanFile, 1, Work);
   FRec.Add(I[5], Fo.ExitCode = 0, TRegEx.Replace(Fo.Both.Trim, '\r?\n', ' | '));
   var At: string:= TFile.ReadAllText(TPath.Combine(Work, 'Alpha.pas'), TEncoding.ASCII);
   var ImplAt: Integer:= TRegEx.Match(At, '(?m)^implementation\b').Index - 1;  // TMatch.Index is 1-based, the runner's .NET Index is 0-based

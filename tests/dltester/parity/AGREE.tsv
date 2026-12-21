@@ -1957,3 +1957,8 @@ autotest__run_engine_hold	de81182e4	PASS	PASS	exe
 autotest__run_exe_freshness	dcbdfb04c	PASS	PASS	exe
 autotest__run_engine_companion_dlls_guard	3a779651f	PASS	PASS	exe
 autotest__run_default_engine_fallback_guard	fe217dc01	PASS	PASS	exe
+autotest__run_cond_select	dedf454b0	PASS	PASS	exe
+autotest__run_cond_select_guard	dedf454b0	PASS	PASS	exe
+autotest__run_cyclefix_b4_dcc	dedf454b0	PASS	PASS	exe
+autotest__run_cyclefix_c1_guarded_dcc	dedf454b0	PASS	PASS	exe
+autotest__run_cyclefix_c7_typecast_dcc	dedf454b0	PASS	PASS	exe

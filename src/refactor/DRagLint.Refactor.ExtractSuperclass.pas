@@ -40,11 +40,14 @@ type
   /// unit (the new unit cannot use it back), or TBase's ancestor is declared there. xsrVisibilityNarrows: a pulled
   /// private or protected member is used in the class's unit outside the class (another unit's TBase hides it).
   /// xsrBaseUnitExists: the new unit's file or a unit of that name exists. xsrGenericClass / xsrNestedClass: with a
-  /// base unit only (2.2 plans both in the class's own unit).
+  /// base unit only (2.2 plans both in the class's own unit). xsrBaseUnitExists: a file of the new unit's name exists but
+  /// the index does not know it (its uses cannot be checked). xsrBaseUnitCycle: --base-unit names an EXISTING unit of the
+  /// index and the plan would close a uses cycle (the unit already uses the class's unit through interface uses, or a
+  /// uses entry it would gain uses it).
   /// </remarks>
   TExtractSuperclassRefusal = (xsrNone, xsrBadRequest, xsrNoTarget, xsrAmbiguousTarget, xsrStaleFile, xsrNameTaken,
     xsrGenericClass, xsrNestedClass, xsrFormStreaming, xsrReadsStayingMember, xsrPrivateUsedByStaying,
-    xsrInterfaceSplit, xsrNamesOwnScope, xsrUnparsedShape, xsrNamesSourceUnit, xsrVisibilityNarrows, xsrBaseUnitExists);
+    xsrInterfaceSplit, xsrNamesOwnScope, xsrUnparsedShape, xsrNamesSourceUnit, xsrVisibilityNarrows, xsrBaseUnitExists, xsrBaseUnitCycle);
 
   /// <summary>One extract-superclass request.</summary>
   /// <remarks>Default(TExtractSuperclassRequest) plus the three fields is a complete request.</remarks>
@@ -55,7 +58,8 @@ type
     BaseName: string;
     /// <summary>The members to pull up, by name (case-insensitive); a name pulls every overload.</summary>
     Members: TArray<string>;
-    /// <summary>2.2: the NEW unit TBase goes into, next to the class's unit; '' = the class's own unit.</summary>
+    /// <summary>2.2: the unit TBase goes into; '' = the class's own unit. A name the index does not know is a NEW unit
+    /// next to the class's unit; a unit of the index is an EXISTING one that gets TBase in its interface.</summary>
     BaseUnit: string;
     /// <summary>2.2: with BaseUnit, the .dproj (or .dpr) whose main source and .dproj register the new unit;
     /// '' = no registration is planned.</summary>
@@ -83,9 +87,10 @@ type
     Edits: TArray<TTextEdit>;
     /// <summary>2.2: the request's BaseUnit ('' = TBase stays in the class's unit).</summary>
     BaseUnit: string;
-    /// <summary>2.2: the new unit's file (absolute); '' without BaseUnit.</summary>
+    /// <summary>2.2: the base unit's file (absolute), new or existing; '' without BaseUnit.</summary>
     BaseUnitPath: string;
-    /// <summary>2.2: the new unit's whole text (CRLF); '' without BaseUnit.</summary>
+    /// <summary>2.2: a NEW base unit's whole text (CRLF); '' without BaseUnit and for an existing unit (its changes are
+    /// Edits).</summary>
     BaseUnitText: string;
     /// <summary>True when the plan was refused.</summary>
     /// <returns>Refusal &lt;&gt; xsrNone.</returns>
@@ -107,7 +112,12 @@ type
 /// gains the new unit in the uses of the class's section; with Project, the .dpr and .dproj register it. Refused for
 /// a generic, nested or helper class, a class in the implementation section or a program, a pulled member that names
 /// anything of the class's unit (names-source-unit), a pulled non-public member used in the class's unit outside the
-/// class (visibility-narrows) and a unit name that exists (base-unit-exists).</remarks>
+/// class (visibility-narrows) and a file of that name the index does not know (base-unit-exists).
+/// An EXISTING unit of the index named by BaseUnit takes TBase in its interface (a `type` block in front of
+/// `implementation`) and the pulled implementations in front of its `initialization` or `end.`; every uses entry of the
+/// class's unit that it lacks is added (the interface ones to its interface uses, the rest to its implementation uses);
+/// nothing is created. Refused with base-unit-cycle when that unit already uses the class's unit through interface
+/// uses, or when an entry it would gain uses it through interface uses. Project registration is not planned for it.</remarks>
 function PlanExtractSuperclass(const pStore: ISymbolStore; const pRequest: TExtractSuperclassRequest): TExtractSuperclassPlan;
 
 /// <summary>The stable code of a refusal, e.g. 'reads-staying-member'.</summary>
@@ -194,6 +204,8 @@ type
     FBaseHeader: string;      // TBase's declaration line without indent, e.g. 'TBase<T> = class(TAnc)'
     FBareParams: string;      // a generic class's parameters without constraints, e.g. '<T>'; '' = not generic
     FEol: string;
+    FTargetPath: string;      // an EXISTING base unit's file; '' = a new unit or none
+    FTargetFileId: Int64;
     function Query(const pSql: string; const pArgs: array of Variant): TFDQuery;
     function LineText(pLine: Integer; pMasked: Boolean): string;
     function Place(pLine: Integer): string;
@@ -211,6 +223,14 @@ type
     function NewEdit(pKind: TTextEditKind; pLine: Integer): TTextEdit;
     procedure AddReplace(pLine, pCol, pEndCol: Integer; const pText: string);
     procedure CheckBaseUnit;
+    function ReachesByInterface(pFrom, pTo: Int64): Boolean;
+    function UnitFileId(const pUnit: string): Int64;
+    procedure CheckTargetCycles(const pAdded: TArray<string>);
+    procedure AddUnitsOfSymbol(pSet: TDictionary<string, Boolean>; pSymbol: Int64);
+    procedure AddUnitsOfRange(pSet: TDictionary<string, Boolean>; pLo, pHi: Integer);
+    procedure CollectPulledUnits(pDecl, pBody: TDictionary<string, Boolean>);
+    function PullImplementations: TArray<string>;
+    procedure PlanExistingUnit(var pPlan: TExtractSuperclassPlan);
     procedure CheckSourceUnitNames;
     procedure CheckVisibility;
     function RoutineAt(pLine: Integer): string;
@@ -247,7 +267,7 @@ const
   CCodes: array[TExtractSuperclassRefusal] of string = ('none', 'bad-request', 'no-target', 'ambiguous-target',
     'stale-file', 'name-taken', 'generic-class', 'nested-class', 'form-streaming', 'reads-staying-member',
     'private-used-by-staying', 'interface-split', 'names-own-scope', 'unparsed-shape', 'names-source-unit',
-    'visibility-narrows', 'base-unit-exists');
+    'visibility-narrows', 'base-unit-exists', 'base-unit-cycle');
 begin
   Result:= CCodes[pRefusal];
 end;
@@ -907,20 +927,93 @@ begin
   var Impl:= TRegEx.Match(FSrc.Masked, '\bimplementation\b', [roIgnoreCase]);
   if Impl.Success and (FSrc.OffsetOf(FStartLine, FStartCol) > Impl.Index) then
     Refuse(xsrUnparsedShape, '%s is declared in the implementation section; --base-unit needs an interface class', [FQName]);
-  var Path:= TPath.Combine(ExtractFilePath(FPath), FReq.BaseUnit + '.pas');
-  var Taken:= TFile.Exists(Path);
-  if not Taken then
+  FTargetPath:= '';
+  FTargetFileId:= UnitFileId(FReq.BaseUnit);
+  if FTargetFileId = 0 then
   begin
-    var Q:= Query('SELECT 1 FROM symbols WHERE kind = ''unit'' AND name = :a COLLATE NOCASE LIMIT 1', [FReq.BaseUnit]);
-    try
-      Taken:= not Q.Eof;
-    finally
-      Q.Free;
-    end;
+    { a name the index does not know: a new unit, unless a file of that name is there (its uses cannot be checked) }
+    var Path:= TPath.Combine(ExtractFilePath(FPath), FReq.BaseUnit + '.pas');
+    if TFile.Exists(Path) then
+      Refuse(xsrBaseUnitExists, 'the file %s exists but the index does not know the unit %s: index it, or pick another name',
+        [ExtractFileName(Path), FReq.BaseUnit]);
+    Exit;
   end;
-  if Taken then
-    Refuse(xsrBaseUnitExists, '%s exists (the file %s or a unit of that name in the index): pick another name',
-      [FReq.BaseUnit, ExtractFileName(Path)]);
+  var Q:= Query('SELECT path FROM files WHERE id = :a', [FTargetFileId]);
+  try
+    FTargetPath:= if Q.Eof then '' else Q.Fields[0].AsString;
+  finally
+    Q.Free;
+  end;
+  if FTargetFileId = FFileId then
+    Refuse(xsrBadRequest, '%s is the class''s own unit: leave --base-unit out to extract within it', [FReq.BaseUnit]);
+  if not SameText(ExtractFileExt(FTargetPath), '.pas') or not TFile.Exists(FTargetPath) then
+    Refuse(xsrUnparsedShape, 'the unit %s is not a .pas file on disk (%s)', [FReq.BaseUnit, FTargetPath]);
+  if not IsFileCurrent(FStore, FTargetPath) then
+    Refuse(xsrStaleFile, '%s changed since it was indexed; re-index', [ExtractFileName(FTargetPath)]);
+  if ReachesByInterface(FTargetFileId, FFileId) then
+    Refuse(xsrBaseUnitCycle, '%s uses %s through its interface uses: %s would then use %s back, a uses cycle',
+      [FReq.BaseUnit, ExtractFileName(FPath), ExtractFileName(FPath), FReq.BaseUnit]);
+end;
+
+{ The file id of the unit of that name in the index, 0 = none. }
+function TXsPlanner.UnitFileId(const pUnit: string): Int64;
+begin
+  Result:= 0;
+  var Q:= Query('SELECT file_id FROM symbols WHERE kind = ''unit'' AND (name = :a COLLATE NOCASE OR ' +
+    'qualified_name = :b COLLATE NOCASE) ORDER BY id LIMIT 1', [pUnit, pUnit]);
+  try
+    if not Q.Eof then Result:= Q.Fields[0].AsLargeInt;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ True when file pFrom reaches file pTo through interface-section uses (the edges that can close a compile cycle). }
+function TXsPlanner.ReachesByInterface(pFrom, pTo: Int64): Boolean;
+begin
+  Result:= False;
+  var Seen:= TDictionary<Int64, Boolean>.Create;
+  var Todo:= TQueue<Int64>.Create;
+  try
+    Seen.Add(pFrom, True);
+    Todo.Enqueue(pFrom);
+    while (Todo.Count > 0) and not Result do
+    begin
+      var Cur: Int64:= Todo.Dequeue;
+      var Q:= Query('SELECT DISTINCT target_file_id FROM unit_uses WHERE file_id = :a AND section = ''interface'' AND ' +
+        'target_file_id IS NOT NULL', [Cur]);
+      try
+        while not Q.Eof do
+        begin
+          var Next:= Q.Fields[0].AsLargeInt;
+          if Next = pTo then Result:= True
+          else if not Seen.ContainsKey(Next) then
+          begin
+            Seen.Add(Next, True);
+            Todo.Enqueue(Next);
+          end;
+          Q.Next;
+        end;
+      finally
+        Q.Free;
+      end;
+    end;
+  finally
+    Todo.Free;
+    Seen.Free;
+  end;
+end;
+
+{ Each unit the existing base unit would gain in its interface uses must not use the base unit back. }
+procedure TXsPlanner.CheckTargetCycles(const pAdded: TArray<string>);
+begin
+  for var U in pAdded do
+  begin
+    var Id:= UnitFileId(U);
+    if (Id <> 0) and ReachesByInterface(Id, FTargetFileId) then
+      Refuse(xsrBaseUnitCycle, '%s would gain %s in its interface uses (%s uses it), and %s uses %s through its interface uses: a uses cycle',
+        [FReq.BaseUnit, U, ExtractFileName(FPath), U, FReq.BaseUnit]);
+  end;
 end;
 
 { The new unit cannot use the class's unit back: nothing a pulled declaration or body names may be declared there
@@ -1092,6 +1185,84 @@ begin
   AddLineChange(Proj, Dproj, NewDproj);
 end;
 
+{ The pulled routines' implementations as lines for another unit (the class qualifier renamed to TBase, a blank line
+  after each), and the edits that delete them (and the blank line after each) from the class's unit. }
+function TXsPlanner.PullImplementations: TArray<string>;
+begin
+  var Lines:= TList<string>.Create;
+  var Gone:= TList<Integer>.Create;
+  try
+    var HeaderRx:= TRegEx.Create('^(class\s+)?(function|procedure|constructor|destructor)\b', [roIgnoreCase]);
+    for var M in FMembers do
+    begin
+      if not M.Pulled or not M.IsRoutine or (M.ImplLine = 0) then Continue;
+      var QL, QC: Integer;
+      if not ImplQualifier(M, QL, QC) then
+        Refuse(xsrUnparsedShape, 'the implementation header of %s is not `%s.%s` (%s)', [M.Name, FName, M.Name, Place(M.ImplLine)]);
+      if not HeaderRx.IsMatch(Trim(LineText(M.ImplLine, True))) or not SameText(Trim(LineText(M.ImplEnd, True)), 'end;') then
+        Refuse(xsrUnparsedShape, 'the implementation of %s does not stand on its own lines (%s)', [M.Name, Place(M.ImplLine)]);
+      for var L:= M.ImplLine to M.ImplEnd do
+      begin
+        if FSrc.CondAt[L] or FSrc.DirAt[L] then
+          Refuse(xsrUnparsedShape, '%s holds a compiler directive inside %s', [Place(L), M.Name]);
+        var Text:= TrimRight(LineText(L, False));
+        if L = QL then Text:= Copy(Text, 1, QC - 1) + FReq.BaseName + Copy(Text, QC + Length(FName), MaxInt);
+        Lines.Add(Text);
+        Gone.Add(L);
+      end;
+      Lines.Add('');
+      { the blank line after the implementation goes with it }
+      if (M.ImplEnd < High(FSrc.Starts)) and (Trim(LineText(M.ImplEnd + 1, False)) = '') then Gone.Add(M.ImplEnd + 1);
+    end;
+    Gone.Sort;
+    var I:= 0;
+    while I < Gone.Count do
+    begin
+      var J:= I;
+      while (J + 1 < Gone.Count) and (Gone[J + 1] = Gone[J] + 1) do Inc(J);
+      var E:= NewEdit(tekDeleteLines, Gone[I]);
+      E.EndLine:= Gone[J];
+      E.ExpectLine:= Gone[I];
+      E.ExpectText:= Trim(LineText(Gone[I], False));
+      FEdits.Add(E);
+      I:= J + 1;
+    end;
+    Result:= Lines.ToArray;
+  finally
+    Gone.Free;
+    Lines.Free;
+  end;
+end;
+
+{ The text with pNew inserted as lines in front of 0-based line pAt (a blank line first when the line before is not blank). }
+function WithLines(const pText, pEol: string; pAt: Integer; const pNew: TArray<string>): string;
+begin
+  var L:= TStringList.Create;
+  try
+    L.LineBreak:= pEol;
+    L.Text:= pText;
+    L.TrailingLineBreak:= EndsStr(pEol, pText);
+    var At:= pAt;
+    if (At > 0) and (Trim(L[At - 1]) <> '') then
+    begin
+      L.Insert(At, '');
+      Inc(At);
+    end;
+    for var I:= 0 to High(pNew) do L.Insert(At + I, pNew[I]);
+    Result:= L.Text;
+  finally
+    L.Free;
+  end;
+end;
+
+{ The 0-based line index of the pOffset-th character of pText. }
+function LineIndexAt(const pText: string; pOffset: Integer): Integer;
+begin
+  Result:= 0;
+  for var I:= 1 to pOffset do
+    if pText[I] = #10 then Inc(Result);
+end;
+
 { The new unit's text, the class's unit's edits (heritage, pulled declarations and implementations out, the uses
   entry) and, with a project, its registration. }
 procedure TXsPlanner.PlanBaseUnit(var pPlan: TExtractSuperclassPlan);
@@ -1109,47 +1280,8 @@ begin
     SB.Append('implementation').Append(FEol).Append(FEol);
     if Length(ImplUses) > 0 then
       SB.Append('uses').Append(FEol).Append('  ').Append(string.Join(', ', ImplUses)).Append(';').Append(FEol).Append(FEol);
-    var Gone:= TList<Integer>.Create;
-    try
-      var HeaderRx:= TRegEx.Create('^(class\s+)?(function|procedure|constructor|destructor)\b', [roIgnoreCase]);
-      for var M in FMembers do
-      begin
-        if not M.Pulled or not M.IsRoutine or (M.ImplLine = 0) then Continue;
-        var QL, QC: Integer;
-        if not ImplQualifier(M, QL, QC) then
-          Refuse(xsrUnparsedShape, 'the implementation header of %s is not `%s.%s` (%s)', [M.Name, FName, M.Name, Place(M.ImplLine)]);
-        if not HeaderRx.IsMatch(Trim(LineText(M.ImplLine, True))) or not SameText(Trim(LineText(M.ImplEnd, True)), 'end;') then
-          Refuse(xsrUnparsedShape, 'the implementation of %s does not stand on its own lines (%s)', [M.Name, Place(M.ImplLine)]);
-        for var L:= M.ImplLine to M.ImplEnd do
-        begin
-          if FSrc.CondAt[L] or FSrc.DirAt[L] then
-            Refuse(xsrUnparsedShape, '%s holds a compiler directive inside %s', [Place(L), M.Name]);
-          var Text:= TrimRight(LineText(L, False));
-          if L = QL then Text:= Copy(Text, 1, QC - 1) + FReq.BaseName + Copy(Text, QC + Length(FName), MaxInt);
-          SB.Append(Text).Append(FEol);
-          Gone.Add(L);
-        end;
-        SB.Append(FEol);
-        { the blank line after the implementation goes with it }
-        if (M.ImplEnd < High(FSrc.Starts)) and (Trim(LineText(M.ImplEnd + 1, False)) = '') then Gone.Add(M.ImplEnd + 1);
-      end;
-      SB.Append('end.').Append(FEol);
-      Gone.Sort;
-      var I:= 0;
-      while I < Gone.Count do
-      begin
-        var J:= I;
-        while (J + 1 < Gone.Count) and (Gone[J + 1] = Gone[J] + 1) do Inc(J);
-        var E:= NewEdit(tekDeleteLines, Gone[I]);
-        E.EndLine:= Gone[J];
-        E.ExpectLine:= Gone[I];
-        E.ExpectText:= Trim(LineText(Gone[I], False));
-        FEdits.Add(E);
-        I:= J + 1;
-      end;
-    finally
-      Gone.Free;
-    end;
+    for var Line in PullImplementations do SB.Append(Line).Append(FEol);
+    SB.Append('end.').Append(FEol);
     pPlan.BaseUnit:= FReq.BaseUnit;
     pPlan.BaseUnitPath:= TPath.Combine(ExtractFilePath(FPath), FReq.BaseUnit + '.pas');
     pPlan.BaseUnitText:= SB.ToString;
@@ -1161,6 +1293,163 @@ begin
     Refuse(xsrUnparsedShape, '%s has no uses clause to take %s', [ExtractFileName(FPath), FReq.BaseUnit]);
   AddLineChange(FPath, FSrc.Text, WithUses);
   if FReq.Project <> '' then PlanRegistration(pPlan.BaseUnitPath);
+end;
+
+{ An EXISTING unit of the index takes TBase: a type block in front of its implementation, the pulled bodies in front of
+  its initialization / finalization or end., the uses it lacks; the class's unit uses it. Every edit is computed against the
+  file as it is, so the edits of one file never overlap. }
+{ Adds the unit(s) (name and qualified name, lower case) that declare symbol pSymbol. }
+procedure TXsPlanner.AddUnitsOfSymbol(pSet: TDictionary<string, Boolean>; pSymbol: Int64);
+begin
+  var Q:= Query('SELECT u.name, COALESCE(u.qualified_name, '''') FROM symbols s JOIN symbols u ON u.file_id = s.file_id ' +
+    'AND u.kind = ''unit'' WHERE s.id = :a', [pSymbol]);
+  try
+    while not Q.Eof do
+    begin
+      pSet.AddOrSetValue(LowerCase(Q.Fields[0].AsString), True);
+      if Q.Fields[1].AsString <> '' then pSet.AddOrSetValue(LowerCase(Q.Fields[1].AsString), True);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ The units the references on lines pLo..pHi of the class's unit are declared in. A reference the index could not bind
+  (no target, no library name) counts every unit that declares a symbol of that name: the planner never drops a use it
+  cannot rule out. }
+procedure TXsPlanner.AddUnitsOfRange(pSet: TDictionary<string, Boolean>; pLo, pHi: Integer);
+begin
+  if pLo = 0 then Exit;
+  var Q:= Query('SELECT r.name_text, COALESCE(NULLIF(c.target_symbol_id, 0), r.symbol_id, 0) AS t, ' +
+    'COALESCE(r.external_target, '''') AS ext FROM refs r LEFT JOIN call_edges c ON c.ref_id = r.id ' +
+    'WHERE r.file_id = :a AND r.start_line BETWEEN :b AND :c', [FFileId, pLo, pHi]);
+  try
+    while not Q.Eof do
+    begin
+      var T:= Q.Fields[1].AsLargeInt;
+      if T <> 0 then AddUnitsOfSymbol(pSet, T)
+      else if Q.Fields[2].AsString = '' then
+      begin
+        var N:= Query('SELECT DISTINCT u.name, COALESCE(u.qualified_name, '''') FROM symbols s JOIN symbols u ON u.file_id = s.file_id ' +
+          'AND u.kind = ''unit'' WHERE s.name = :a COLLATE NOCASE', [Q.Fields[0].AsString]);
+        try
+          while not N.Eof do
+          begin
+            pSet.AddOrSetValue(LowerCase(N.Fields[0].AsString), True);
+            if N.Fields[1].AsString <> '' then pSet.AddOrSetValue(LowerCase(N.Fields[1].AsString), True);
+            N.Next;
+          end;
+        finally
+          N.Free;
+        end;
+      end;
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ pDecl: the units the pulled declarations (and the new base's ancestors) need; pBody: the units only a pulled body needs. }
+procedure TXsPlanner.CollectPulledUnits(pDecl, pBody: TDictionary<string, Boolean>);
+begin
+  for var A in FAncestors do
+    if A.SymbolId <> 0 then AddUnitsOfSymbol(pDecl, A.SymbolId);
+  for var M in FMembers do
+    if M.Pulled then
+    begin
+      AddUnitsOfRange(pDecl, M.StartLine, M.EndLine);
+      if M.IsRoutine then AddUnitsOfRange(pBody, M.ImplLine, M.ImplEnd);
+    end;
+end;
+
+procedure TXsPlanner.PlanExistingUnit(var pPlan: TExtractSuperclassPlan);
+begin
+  var Tgt:= TMaskedSource.Create(FTargetPath);
+  try
+    var Eol:= if Tgt.Text.Contains(CCrLf) then CCrLf else #10;
+    var T0:= Tgt.Text;
+    var Impl:= TRegEx.Match(Tgt.Masked, '^[ \t]*implementation\b', [roIgnoreCase, roMultiLine]);
+    if not Impl.Success then Refuse(xsrUnparsedShape, '%s has no implementation section', [ExtractFileName(FTargetPath)]);
+    var ImplIdx:= LineIndexAt(Tgt.Masked, Impl.Index);
+    var Stop:= TRegEx.Match(Tgt.Masked, '^[ \t]*(initialization|finalization)\b', [roIgnoreCase, roMultiLine]);
+    if not Stop.Success or (Stop.Index < Impl.Index) then
+    begin
+      Stop:= TRegEx.Match('', 'x');
+      var Last:= TRegEx.Matches(Tgt.Masked, '^[ \t]*end[ \t]*\.', [roIgnoreCase, roMultiLine]);
+      if Last.Count > 0 then Stop:= Last[Last.Count - 1];
+    end;
+    if not Stop.Success then Refuse(xsrUnparsedShape, '%s has no `end.`', [ExtractFileName(FTargetPath)]);
+    var StopIdx:= LineIndexAt(Tgt.Masked, Stop.Index);
+    { the uses it lacks }
+    var SrcIf:= InterfaceUsesUnits(FSrc.Masked);
+    var TgtIf:= InterfaceUsesUnits(Tgt.Masked);
+    var TgtAll:= AllUsesUnits(Tgt.Masked);
+    var AddIf: TArray<string>:= nil;
+    var AddImpl: TArray<string>:= nil;
+    { only the project units the pulled code references (a library unit cannot be ruled out: it stays) }
+    var NeedDecl:= TDictionary<string, Boolean>.Create;
+    var NeedBody:= TDictionary<string, Boolean>.Create;
+    try
+      CollectPulledUnits(NeedDecl, NeedBody);
+      for var U in SrcIf do
+      begin
+        var Known:= UnitFileId(U) <> 0;
+        var InDecl:= not Known or NeedDecl.ContainsKey(LowerCase(U));
+        var InBody:= NeedBody.ContainsKey(LowerCase(U));
+        if SameText(U, FReq.BaseUnit) or MatchText(U, TgtIf) or not (InDecl or InBody) then Continue;
+        if not InDecl then
+        begin
+          if not MatchText(U, TgtAll) then AddImpl:= AddImpl + [U];
+        end
+        else if MatchText(U, TgtAll) then
+          Refuse(xsrUnparsedShape, '%s lists %s in its implementation uses and the pulled declarations need it in the interface: ' +
+            'move it to the interface uses first', [ExtractFileName(FTargetPath), U])
+        else AddIf:= AddIf + [U];
+      end;
+      for var U in AllUsesUnits(FSrc.Masked) do
+      begin
+        var Needed:= (UnitFileId(U) = 0) or NeedDecl.ContainsKey(LowerCase(U)) or NeedBody.ContainsKey(LowerCase(U));
+        if Needed and not MatchText(U, SrcIf) and not SameText(U, FReq.BaseUnit) and not MatchText(U, TgtAll) then AddImpl:= AddImpl + [U];
+      end;
+    finally
+      NeedBody.Free;
+      NeedDecl.Free;
+    end;
+    CheckTargetCycles(AddIf);
+    var Bodies:= PullImplementations;
+    AddLineChange(FTargetPath, T0, WithLines(T0, Eol, ImplIdx, ['type'] + BaseLines));
+    if Length(Bodies) > 0 then AddLineChange(FTargetPath, T0, WithLines(T0, Eol, StopIdx, Bodies));
+    var NewText: string;
+    var WithUses:= T0;
+    for var U in AddImpl do
+    begin
+      if not AddToSectionUses(WithUses, Eol, ImplIdx + 2, U, NewText) then
+        Refuse(xsrUnparsedShape, '%s has no place for %s in its implementation uses', [ExtractFileName(FTargetPath), U]);
+      WithUses:= NewText;
+    end;
+    AddLineChange(FTargetPath, T0, WithUses);
+    WithUses:= T0;
+    for var U in AddIf do
+    begin
+      if not AddToSectionUses(WithUses, Eol, 1, U, NewText) then
+        Refuse(xsrUnparsedShape, '%s has no place for %s in its interface uses', [ExtractFileName(FTargetPath), U]);
+      WithUses:= NewText;
+    end;
+    AddLineChange(FTargetPath, T0, WithUses);
+  finally
+    Tgt.Free;
+  end;
+  pPlan.BaseUnit:= FReq.BaseUnit;
+  pPlan.BaseUnitPath:= FTargetPath;
+  if not MatchText(FReq.BaseUnit, InterfaceUsesUnits(FSrc.Masked)) then
+  begin
+    var Own: string;
+    if not AddToSectionUses(FSrc.Text, FEol, FStartLine, FReq.BaseUnit, Own) then
+      Refuse(xsrUnparsedShape, '%s has no uses clause to take %s', [ExtractFileName(FPath), FReq.BaseUnit]);
+    AddLineChange(FPath, FSrc.Text, Own);
+  end;
 end;
 
 procedure TXsPlanner.Run(var pPlan: TExtractSuperclassPlan);
@@ -1188,7 +1477,8 @@ begin
   end;
   PlanHeritage(pPlan);
   PlanDeletes;
-  if Other then PlanBaseUnit(pPlan)
+  if Other and (FTargetPath <> '') then PlanExistingUnit(pPlan)
+  else if Other then PlanBaseUnit(pPlan)
   else
   begin
     PlanBase;
@@ -1247,9 +1537,11 @@ begin
     begin
       SB.Append(CCrLf).Append('ancestor: ').Append(if pPlan.Ancestor <> '' then pPlan.Ancestor else '(none)');
       SB.Append(CCrLf).Append('pulled: ').Append(string.Join(', ', pPlan.Pulled));
-      if pPlan.BaseUnit <> '' then
+      if pPlan.BaseUnitText <> '' then
         SB.Append(CCrLf).AppendFormat('create %s: unit %s (%d lines)', [ExtractFileName(pPlan.BaseUnitPath), pPlan.BaseUnit,
-          Length(pPlan.BaseUnitText.Split([#10])) - 1]);
+          Length(pPlan.BaseUnitText.Split([#10])) - 1])
+      else if pPlan.BaseUnit <> '' then
+        SB.Append(CCrLf).AppendFormat('into the existing unit %s (%s)', [pPlan.BaseUnit, ExtractFileName(pPlan.BaseUnitPath)]);
       for var E in pPlan.Edits do
       begin
         var F:= ExtractFileName(E.FilePath);

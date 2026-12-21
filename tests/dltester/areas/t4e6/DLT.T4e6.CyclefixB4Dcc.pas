@@ -4,7 +4,7 @@ unit DLT.T4e6.CyclefixB4Dcc;
 /// FIELD (with and without a destructor freeing it) and a field read through an accessor, in docs\examples\circular-uses-demo,
 /// followed by tools\follow-cycle-plan.ps1, compiles and the program prints what the untouched build printed.</summary>
 /// <remarks>FIXDCC: the per-tree script is TT4e6F5Demo (DLT.T4e6.CyclefixF5FieldDcc): trees in a TT4e6Fx scratch folder, every
-/// msbuild through TT4e6.GatedBat, index / `cycles` in-process on scratch DBs, the follower in a spawned pwsh. rsvars.bat missing
+/// msbuild through TT4e6.GatedBat, index / `cycles` in-process on scratch DBs, the follower native (DLT.T170ag.Follow, 2.2 PSF22C2). rsvars.bat missing
 /// -> the runner's SKIP text for every id. 6 trees x 7 checks + positive control 2: 44 checks -> 44 tests. Category t4e6.</remarks>
 
 interface
