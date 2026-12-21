@@ -862,7 +862,7 @@ begin
   end;
 end;
 
-{ facts.json: the dl-chart-facts/1 packet of the chart this bundle holds (owner Q8: in EVERY bundle). Built from the
+{ facts.json: the dl-chart-facts/2 packet of the chart this bundle holds (owner Q8: in EVERY bundle). Built from the
   graph.dot just written, so the picture and the packet cannot drift; deterministic, ASCII, no absolute path. }
 function WriteFacts(const pArgs: TQuestionArgs; const pDir: string; const pNodes: TArray<TViewerNode>): string;
 begin
@@ -874,6 +874,7 @@ begin
   FactsIn.Depth:= pArgs.Depth;
   FactsIn.Cap:= pArgs.Cap;
   FactsIn.Nodes:= pNodes;
+  FactsIn.DbPath:= pArgs.DbPath;
   var Proj:= pArgs.Command.Get('Project');
   var InArg:= pArgs.Command.Get('In');
   if Proj <> '' then

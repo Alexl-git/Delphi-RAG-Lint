@@ -1,6 +1,6 @@
 unit DLT.V220aidesc1.Facts;
 
-/// <summary>facts.json, the dl-chart-facts/1 packet: every `ask` bundle holds one, built from the chart's own graph.dot, with
+/// <summary>facts.json, the dl-chart-facts/2 packet (zones, per-node certainty, call-site lines): every `ask` bundle holds one, built from the chart's own graph.dot, with
 /// nodes and edges and file:line, deterministic, no absolute path, and `compare` ignores it.</summary>
 /// <remarks>The project holds A.Leaf (line 6), A.Mid (11, calls Leaf) and B.Top (8, calls Mid and Leaf); the chart
 /// `who-calls A.Leaf` is checked against a hand-written packet. Pure packet tests (caps, hash) call the unit in process.
@@ -118,16 +118,17 @@ begin
   if FDot = '' then
     Assert.Pass(SKIP);
   var F:= Facts('who-calls', 'A.Leaf', 'o1');
-  Assert.Contains(F, '"schema": "dl-chart-facts/1"');
+  Assert.Contains(F, '"schema": "dl-chart-facts/2"');
   Assert.Contains(F, '"question": "who-calls"');
   Assert.Contains(F, '"target": {"id": "n0", "qname": "A.Leaf"}');
-  Assert.Contains(F, '"counts": {"nodes": 3, "edges": 3, "shown": 3, "hidden": 0}');
-  Assert.Contains(F, '{"id": "n0", "qname": "A.Leaf", "kind": "procedure", "unit": "A", "file": "A.pas", "line": 6, "hop": 0}');
-  Assert.Contains(F, '{"id": "n1", "qname": "B.Top", "kind": "procedure", "unit": "B", "file": "B.pas", "line": 8, "hop": 1}');
-  Assert.Contains(F, '{"id": "n2", "qname": "A.Mid", "kind": "procedure", "unit": "A", "file": "A.pas", "line": 11, "hop": 1}');
-  Assert.Contains(F, '{"from": "n2", "to": "n0", "kind": "calls", "grade": "resolved"}');
-  Assert.Contains(F, '{"from": "n1", "to": "n2", "kind": "calls", "grade": "resolved"}');
-  Assert.Contains(F, '{"from": "n1", "to": "n0", "kind": "calls", "grade": "by-name"}');
+  Assert.Contains(F, '"counts": {"nodes": 3, "edges": 3, "shown": 3, "hidden": 0, "zones": 1}');
+  Assert.Contains(F, '{"id": "z1", "label": ".", "kind": "directory"}');
+  Assert.Contains(F, '{"id": "n0", "qname": "A.Leaf", "kind": "procedure", "unit": "A", "zone": "z1", "file": "A.pas", "line": 6, "hop": 0, "certainty": "resolved"}');
+  Assert.Contains(F, '{"id": "n1", "qname": "B.Top", "kind": "procedure", "unit": "B", "zone": "z1", "file": "B.pas", "line": 8, "hop": 1, "certainty": "resolved"}');
+  Assert.Contains(F, '{"id": "n2", "qname": "A.Mid", "kind": "procedure", "unit": "A", "zone": "z1", "file": "A.pas", "line": 11, "hop": 1, "certainty": "resolved"}');
+  Assert.Contains(F, '{"from": "n2", "to": "n0", "kind": "calls", "site": {"file": "A.pas", "line": 11}, "grade": "resolved"}');
+  Assert.Contains(F, '{"from": "n1", "to": "n2", "kind": "calls", "site": {"file": "B.pas", "line": 8}, "grade": "resolved"}');
+  Assert.Contains(F, '{"from": "n1", "to": "n0", "kind": "calls", "site": {"file": "B.pas", "line": 9}, "grade": "by-name"}');
   Assert.Contains(F, '"notes": []');
   Assert.Contains(F, '"refusal": null');
 end;
@@ -144,7 +145,7 @@ begin
     try
       Assert.IsNotNull(J, C[0] + ': facts.json is not JSON');
       Assert.AreEqual(C[0], J.GetValue<string>('question'), C[0] + ': question');
-      Assert.AreEqual('dl-chart-facts/1', J.GetValue<string>('schema'));
+      Assert.AreEqual('dl-chart-facts/2', J.GetValue<string>('schema'));
       Assert.IsTrue(J.GetValue<TJSONArray>('nodes').Count >= 1, C[0] + ': no nodes');
     finally
       J.Free;
@@ -216,9 +217,10 @@ begin
     Inp.Target:= 'U1.R';
     Inp.DotText:= Dot.ToString;
     var F:= BuildFactsJson(Inp);
-    Assert.Contains(F, '"counts": {"nodes": 350, "edges": 349, "shown": 300, "hidden": 50}');
+    Assert.Contains(F, '"counts": {"nodes": 350, "edges": 349, "shown": 150, "hidden": 200, "zones": 1}');
     Assert.Contains(F, '"target": {"id": "n0", "qname": "U1.R"}');
-    Assert.Contains(F, '50 more node(s) not listed');
+    // /2 rows are longer (zone, certainty): 300 rows no longer fit 64 KiB, so the byte cap halves the list to 150 and says so
+    Assert.Contains(F, '200 more node(s) not listed');
     Assert.IsTrue(Length(F) <= FACTS_MAX_BYTES, 'packet over 64 KiB');
     // control: a small chart is not capped
     Inp.DotText:= '';
