@@ -544,6 +544,7 @@
   "same-variable-two-var-params": {},
   "schema-length-bound": {},
   "schema-maxlen-drift": {},
+  "schema-precision-loss": {},
   "schema-required-not-set": {},
   "schema-type-mismatch": {},
   "schema-unknown-column": {},

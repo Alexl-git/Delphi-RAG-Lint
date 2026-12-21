@@ -18188,7 +18188,7 @@ begin
           end;
           if LintRuleWants(NarrowRule, [SCHEMA_MAXLEN_DRIFT_RULE, SCHEMA_LENGTH_BOUND_RULE]) then   { 1.53 FR-LINT: field repository facts }
           begin
-            var SchemaRun: TSchemaLintResult:= RunSchemaRules(FlowStore, LocateFieldRepository(IfdefProjectFile(AArgs, FlowDb), ''), FlowFid);
+            var SchemaRun: TSchemaLintResult:= RunSchemaRules(FlowStore, LocateFieldRepository(IfdefProjectFile(AArgs, FlowDb), AArgs.RepoPath), FlowFid);  // dl:ok query-in-loop@4d2b -- REVIEWED 2026-12-21 LSPS2: lint <path> runs the schema rules once per linted file; the repository is opened once per file by design (pre-existing loop, only the --repo argument changed)
             ReportSchemaRun(SchemaRun, AArgs.Quiet);
             for F in SchemaRun.Findings do
               if SameText(F.FilePath, MyPath) and ((NarrowRule = '') or (NarrowRule = F.RuleId)) then Findings:= Findings + [F];
@@ -21909,7 +21909,7 @@ begin
   var Asked: string:= if AArgs.RuleList <> '' then AArgs.RuleList else AArgs.Rule;
   for var Id: string in Asked.Split([','], TStringSplitOptions.ExcludeEmpty) do
     Listed:= Listed + [Trim(Id)];
-  var RepoFile: string:= if AProject = '' then '' else LocateFieldRepository(AProject, '');
+  var RepoFile: string:= if AProject = '' then '' else LocateFieldRepository(AProject, AArgs.RepoPath);
   var NoRepo: Boolean:= (AProject <> '') and ((RepoFile = '') or not TFile.Exists(RepoFile));
   Result.Reason:= if AProject = '' then
       'no project resolves for this index (no --project, no manifest section, not in a _D-RAG folder, no program ' +
@@ -23942,7 +23942,7 @@ begin
   LintPhase('schema');
   if LintRuleWants(Nr, [SCHEMA_MAXLEN_DRIFT_RULE, SCHEMA_LENGTH_BOUND_RULE]) then
   begin
-    var SchemaRun: TSchemaLintResult:= RunSchemaRules(Store, LocateFieldRepository(IfdefProjectFile(AArgs, ProjectDb), ''), 0);
+    var SchemaRun: TSchemaLintResult:= RunSchemaRules(Store, LocateFieldRepository(IfdefProjectFile(AArgs, ProjectDb), AArgs.RepoPath), 0);
     ReportSchemaRun(SchemaRun, AArgs.Quiet);
     Findings:= Findings + SchemaRun.Findings;
   end;

@@ -937,6 +937,8 @@ begin
   Writeln('       see wiki page: rule-time-budget');
   Writeln('  drag-lint lint <unit.pas> --db <db> --rule parameter-type-too-wide --fix --fix-rule parameter-type-too-wide [--fix-line <n>] --apply --project <X.dproj> [--compile-gate | --no-compile-gate] [--library-db <lib>] [--no-backup]');
   Writeln('       see wiki page: v152-ptw');
+  Writeln('  drag-lint lint <unit.pas> --db <db> [--rule schema-precision-loss] [--repo <file.dlrepo>] (the field repository of the schema rules for this run)');
+  Writeln('       see wiki page: schema-precision-loss');
   Writeln('  drag-lint lint <unit.pas> --db <db> --project <X.dproj> --fix --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]');
   Writeln('       see wiki page: verify-before-write');
   Writeln('  drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh] (documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it)');
@@ -960,6 +962,8 @@ begin
   Writeln('       see wiki page: v152-proj2');
   Writeln('  drag-lint lint-all --db <db> --counterpart-db <db> (the other side''s project index, opened read-only; sent-not-handled reports the commands this project sends and the counterpart never handles; without it the rule is silent)');
   Writeln('       see wiki page: v169-sonar-4');
+  Writeln('  drag-lint lint-all --db <db> [--rule schema-precision-loss] [--repo <file.dlrepo>] (schema-precision-loss: OFF, warning, a field read that loses digits of its column; --repo: the field repository of the schema rules for this run, wins over the project''s fieldRepository; an older repository is named once on stderr)');
+  Writeln('       see wiki page: schema-precision-loss');
   Writeln('  drag-lint lsp --db <file.sqlite> [--no-exception-facts]');
   Writeln('       see wiki page: editor-exception-facts');
   Writeln('  drag-lint lsp --db <file.sqlite> --full-rules [--no-preprocess]');

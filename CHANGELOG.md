@@ -3,6 +3,11 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.2.0 -- unreleased
+
+- **schema-precision-loss** (new lint rule, OFF by default, warning): a field read that loses digits of its column -- `AsInteger` on a BIGINT or a NUMERIC with decimals, `AsFloat` on a DECFLOAT(34) or a NUMERIC(p,s) with p > 15, `AsSingle` on INTEGER and wider, `AsCurrency` past 4 decimals; only where the dataset states its table. The FireDAC behaviour behind each message is pinned by a test.
+- `lint` / `lint-all --repo <file.dlrepo>`: the field repository of the schema rules for one run (two projects can share one repository); a repository older than this engine is named once on stderr with `run repo migrate --apply`.
+
 ## v2.1.0 -- unreleased
 
 No change to extraction or resolution by the 2.1 work itself: an index written by 2.0 is used as it is.

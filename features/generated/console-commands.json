@@ -12434,6 +12434,42 @@
     },
     {
       "verb": "lint",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "v220-schema-precision-loss",
+      "title": "Lint rule schema-precision-loss and lint --repo",
+      "about": "Warns (OFF) about a field read that loses digits: AsInteger on BIGINT or NUMERIC, AsFloat on DECFLOAT(34); lint takes --repo for the schema rules",
+      "wikiPage": "schema-precision-loss",
+      "usage": "lint <unit.pas> --db <db> [--rule schema-precision-loss] [--repo <file.dlrepo>]",
+      "summary": "(the field repository of the schema rules for this run)\nsee wiki page: schema-precision-loss",
+      "params": [
+        {
+          "name": "",
+          "arg": "<unit.pas>",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--db",
+          "arg": "<db>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--rule",
+          "arg": "schema-precision-loss",
+          "kind": "enum",
+          "values": ["schema-precision-loss"]
+        },
+        {
+          "name": "--repo",
+          "arg": "<file.dlrepo>",
+          "kind": "path-file"
+        }
+      ]
+    },
+    {
+      "verb": "lint",
       "group": "Refactoring and code generation",
       "groupId": "refactoring",
       "entry": "verify-before-write",
@@ -12804,6 +12840,36 @@
           "arg": "<db>",
           "kind": "db",
           "required": true
+        }
+      ]
+    },
+    {
+      "verb": "lint-all",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "v220-schema-precision-loss",
+      "title": "Lint rule schema-precision-loss and lint --repo",
+      "about": "Warns (OFF) about a field read that loses digits: AsInteger on BIGINT or NUMERIC, AsFloat on DECFLOAT(34); lint takes --repo for the schema rules",
+      "wikiPage": "schema-precision-loss",
+      "usage": "lint-all --db <db> [--rule schema-precision-loss] [--repo <file.dlrepo>]",
+      "summary": "(schema-precision-loss: OFF, warning, a field read that loses digits of its column; --repo: the field repository of the schema rules for this run, wins over the project's fieldRepository; an older repository is named once on stderr)\nsee wiki page: schema-precision-loss",
+      "params": [
+        {
+          "name": "--db",
+          "arg": "<db>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--rule",
+          "arg": "schema-precision-loss",
+          "kind": "enum",
+          "values": ["schema-precision-loss"]
+        },
+        {
+          "name": "--repo",
+          "arg": "<file.dlrepo>",
+          "kind": "path-file"
         }
       ]
     },

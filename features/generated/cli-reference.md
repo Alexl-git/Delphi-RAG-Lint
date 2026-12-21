@@ -1401,6 +1401,7 @@ drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--j
 | `--name` | `<ident>` |  |  |
 | `--config` | `<file>` |  |  |
 | `--no-budget` |  |  |  |
+| `--repo` | `<file.dlrepo>` |  |  |
 | `--verify-edits` |  |  |  |
 | `--verify-strict` |  |  |  |
 | `--delphi-lsp-config` | `<file>` |  |  |
@@ -1493,6 +1494,7 @@ Described in:
 * [Lost object and local time rules](../../docs/wiki/v200-lost-object-and-local-time-rules.md)
 * [Connection and input security rules](../../docs/wiki/v210-connection-and-input-security.md)
 * [Overflow tests, floating-point counters, NaN and random ranges](../../docs/wiki/v210-number-rules.md)
+* [Lint rule schema-precision-loss and lint --repo](../../docs/wiki/schema-precision-loss.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
@@ -1526,6 +1528,7 @@ drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-ru
 | `--shared-db` | `<db>` | another project index, repeatable: evidence for a closure-dependent dl:ok on a dl:shared unit; on a --db copy inside a _D-RAG folder of a git worktree (1.58) the sibling DBs are taken from the same relative place under the worktree root |  |
 | `--no-budget` |  |  |  |
 | `--counterpart-db` | `<db>` |  |  |
+| `--repo` | `<file.dlrepo>` |  |  |
 
 Described in:
 
@@ -1607,6 +1610,7 @@ Described in:
 * [Data-sized allocations, open kernel objects, unchecked privileged actions](../../docs/wiki/v200-access-rules.md)
 * [Credentials in URLs, logs and errors; SQL macro text](../../docs/wiki/v200-credential-rules.md)
 * [Connection and input security rules](../../docs/wiki/v210-connection-and-input-security.md)
+* [Lint rule schema-precision-loss and lint --repo](../../docs/wiki/schema-precision-loss.md)
 
 ### lint-project
 

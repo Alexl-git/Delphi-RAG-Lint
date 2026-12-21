@@ -21,6 +21,8 @@ const
   RULE_UNKNOWN = 'schema-unknown-column';
   RULE_TYPE = 'schema-type-mismatch';
   RULE_REQUIRED = 'schema-required-not-set';
+  { 2.2 S2 (typed-rules design R1): a read accessor that loses digits of the column }
+  RULE_PRECISION = 'schema-precision-loss';
 
 /// <summary>The schema facts of the project's field repository.</summary>
 /// <param name="ACtx">The file being linted.</param>
@@ -55,7 +57,7 @@ function FactsOf(const ACtx: TV151FileCtx): ISchemaFacts;
 /// </remarks>
 function MayUseFields(const AFile: string): Boolean;
 
-/// <summary>The three rules on the datasets and the SQL texts of one unit.</summary>
+/// <summary>The three rules on the datasets and the SQL texts of one unit, and schema-precision-loss on its field reads.</summary>
 /// <param name="ACtx">The file.</param>
 /// <param name="AScan">Its datasets.</param>
 /// <param name="AFacts">The repository facts; not nil.</param>
@@ -293,7 +295,8 @@ var
   Db  : string;
   Note: TSchemaLintResult;
 begin
-  Db:= if ACtx.Store is TSQLiteSymbolStore then (ACtx.Store as TSQLiteSymbolStore).DbPath else '';
+  { the index and the --repo of the run (2.2 S2): an in-process host runs lint after lint }
+  Db:= (if ACtx.Store is TSQLiteSymbolStore then (ACtx.Store as TSQLiteSymbolStore).DbPath else '') + '|' + RepoOfCommandLine;
   TMonitor.Enter(GLock);
   try
     if (GWhereTick = 0) or (not SameText(Db, GWhereDb)) or (GetTickCount64 - GWhereTick > LOCATE_TTL_MS) then
@@ -629,6 +632,130 @@ begin
     ACtx.Path, ASite.Site.Line, ASite.Site.Col, ASite.Site.EndCol)];
 end;
 
+{ ---- schema-precision-loss ---- }
+
+const
+  { RDB$FIELD_TYPE codes the rule tells apart }
+  FB_SHORT = 7;
+  FB_LONG = 8;
+  FB_INT64 = 16;
+  FB_DEC16 = 24;
+  FB_DEC34 = 25;
+  FB_INT128 = 26;
+  { significant digits of the storage of an exact column }
+  SHORT_DIGITS = 5;
+  LONG_DIGITS = 10;
+  INT64_DIGITS = 19;
+  INT128_DIGITS = 39;
+  DEC16_DIGITS = 16;
+  DEC34_DIGITS = 34;
+  { what the Delphi types keep }
+  DOUBLE_DIGITS = 15;
+  EXTENDED_DIGITS = 19;      // Win32 Extended; on Win64 it is a Double (15)
+  SINGLE_DIGITS = 7;
+  CURRENCY_DECIMALS = 4;
+  CURRENCY_DIGITS = 19;
+  ORDINAL_READS: array[0..2] of string = ('asinteger', 'aslongword', 'aslargeint');
+  INT32_READS: array[0..1] of string = ('asinteger', 'aslongword');
+  FLOAT_READS: array[0..1] of string = ('asfloat', 'asextended');
+  LARGEINT_ACCESSOR = 'aslargeint';
+  EXTENDED_ACCESSOR = 'asextended';
+  SINGLE_ACCESSOR = 'assingle';
+  CURRENCY_ACCESSOR = 'ascurrency';
+  LOSS_FRACTION = 'rounds the fraction away (12.75 reads 13)';
+  LOSS_LOW32 = 'keeps the low 32 bits: a value past 2147483647 reads wrong, no exception';
+  LOSS_INT64 = 'reads a value past 9223372036854775807 wrong, no exception';
+  LOSS_DIGITS = 'keeps %d significant digits of %d';
+  LOSS_DECIMALS = 'keeps %d decimals of %d';
+  LOSS_CURRENCY = 'keeps %d decimals and %d significant digits of %d';
+
+{ The significant digits the column holds; 0 = not known (a NUMERIC whose precision the repository does not state). }
+function DigitsOf(const AFact: TSchemaColumn): Integer;
+begin
+  if AFact.Scale < 0 then
+    Result:= if AFact.Precision > 0 then AFact.Precision else if AFact.FbType = FB_INT128 then INT64_DIGITS else 0
+  else
+    case AFact.FbType of
+      FB_SHORT: Result:= SHORT_DIGITS;
+      FB_LONG: Result:= LONG_DIGITS;
+      FB_INT64: Result:= INT64_DIGITS;
+      FB_INT128: Result:= INT128_DIGITS;
+      FB_DEC16: Result:= DEC16_DIGITS;
+      FB_DEC34: Result:= DEC34_DIGITS;
+    else
+      Result:= 0;
+    end;
+end;
+
+{ The column type as DDL spells it: NUMERIC(18,4), DECFLOAT(34); else the repository's text. }
+function ExactTypeOf(const AFact: TSchemaColumn): string;
+begin
+  if (AFact.Scale < 0) and (AFact.Precision > 0) then Result:= Format('NUMERIC(%d,%d)', [AFact.Precision, -AFact.Scale])
+  else if AFact.FbType = FB_DEC16 then Result:= Format('DECFLOAT(%d)', [DEC16_DIGITS])
+  else if AFact.FbType = FB_DEC34 then Result:= Format('DECFLOAT(%d)', [DEC34_DIGITS])
+  else Result:= AFact.TypeText;
+end;
+
+{ What reading the column through the accessor loses; '' = nothing certain. Behaviour pinned by DLTester v220lsps2
+  FireDacBehaviour: TLargeintField.AsInteger keeps the low 32 bits, TBCDField / TFMTBCDField.AsInteger and AsLargeInt
+  round the fraction, a TFMTBCDField past the range reads 0 / Low(Int64). Whole-number columns read as floating point
+  are judged by their storage only where every value can be past the float's exact range: AsSingle (2^24) on INTEGER and
+  wider, AsFloat / AsExtended (2^53) on INT128 -- not on BIGINT, whose keys stay far below 2^53. }
+function PrecisionLoss(const AFact: TSchemaColumn; const AAccessor: string): string;
+var
+  Name    : string;
+  Digits  : Integer;
+  Fraction: Boolean;
+  Decimal : Boolean;
+begin
+  Result  := '';
+  Name    := LowerCase(AAccessor);
+  Digits  := DigitsOf(AFact);
+  Decimal := AFact.FbType in [FB_DEC16, FB_DEC34];
+  Fraction:= (AFact.Scale < 0) or Decimal;
+  if (AFact.Group <> scgNumber) or AFact.Calculated or ((Digits = 0) and (not Fraction)) then Exit;
+  if MatchStr(Name, ORDINAL_READS) then
+  begin
+    if Fraction then Result:= LOSS_FRACTION
+    else if MatchStr(Name, INT32_READS) and (AFact.FbType in [FB_INT64, FB_INT128]) then Result:= LOSS_LOW32
+    else if (Name = LARGEINT_ACCESSOR) and (AFact.FbType = FB_INT128) then Result:= LOSS_INT64;
+  end
+  else if MatchStr(Name, FLOAT_READS) then
+  begin
+    var Keeps: Integer:= if Name = EXTENDED_ACCESSOR then EXTENDED_DIGITS else DOUBLE_DIGITS;
+    { DECFLOAT(16) is decimal64, the counterpart of a Double: its 16th digit is not reported (design R1) }
+    if (Fraction or (AFact.FbType = FB_INT128)) and (AFact.FbType <> FB_DEC16) and (Digits > Keeps) then
+      Result:= Format(LOSS_DIGITS, [Keeps, Digits]);
+  end
+  else if Name = SINGLE_ACCESSOR then
+  begin
+    if Digits > SINGLE_DIGITS then Result:= Format(LOSS_DIGITS, [SINGLE_DIGITS, Digits]);
+  end
+  else if Name = CURRENCY_ACCESSOR then
+  begin
+    if Decimal then Result:= Format(LOSS_CURRENCY, [CURRENCY_DECIMALS, CURRENCY_DIGITS, Digits])
+    else if -AFact.Scale > CURRENCY_DECIMALS then Result:= Format(LOSS_DECIMALS, [CURRENCY_DECIMALS, -AFact.Scale]);
+  end;
+end;
+
+function CheckSitePrecision(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts;
+  const ASite: TFieldSite; const AFact: TSchemaColumn): TArray<TLintFinding>;
+var
+  Access, Loss: string;
+  Node: TTSNode;
+begin
+  Result:= nil;
+  Node  := AccessorOf(ASite.Site.Node);
+  if Node.IsNull or IsWritten(Node) then Exit;
+  Access:= SourceText(Node, ASite.Source);
+  Loss  := PrecisionLoss(AFact, Access);
+  if (Loss = '') or Excepted(AFacts, RULE_PRECISION, DatasetKeyOf(ACtx, ASite.Data), ASite.Table, ASite.Column) or
+     (AScan.OutsideReason(ASite.Data, False) <> '') then
+    Exit;
+  Result:= [FindingAt(RULE_PRECISION, Format('%s.%s is %s: %s %s (field repository)', [ASite.Table, ASite.Column,
+    ExactTypeOf(AFact), Access, Loss]), ACtx.Path, ASite.Site.Line, ASite.Site.Col, ASite.Site.EndCol)];
+end;
+
 function CheckSiteName(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts; const ASite: TFieldSite): TArray<TLintFinding>;
 begin
   Result:= nil;
@@ -650,12 +777,13 @@ var
   Reason: string;
   Data  : TSqlDataset;
   Site  : TSqlSite;
-  Names, Types: Boolean;
+  Names, Types, Precise: Boolean;
 begin
   Result:= nil;
-  Names := ACtx.Wants(RULE_UNKNOWN);
-  Types := ACtx.Wants(RULE_TYPE);
-  if not (Names or Types) then Exit;
+  Names  := ACtx.Wants(RULE_UNKNOWN);
+  Types  := ACtx.Wants(RULE_TYPE);
+  Precise:= ACtx.Wants(RULE_PRECISION);
+  if not (Names or Types or Precise) then Exit;
   Item.Source:= TAstParseCache.Get(ACtx.Path).Src;
   for Data in AScan.Datasets do
     for Site in Data.Sites do
@@ -668,6 +796,7 @@ begin
       if AFacts.FindColumn(Item.Table, Item.Column, Fact) then
       begin
         if Types then Result:= Result + CheckSiteType(ACtx, AScan, AFacts, Item, Fact);
+        if Precise then Result:= Result + CheckSitePrecision(ACtx, AScan, AFacts, Item, Fact);
       end
       else if Names then Result:= Result + CheckSiteName(ACtx, AScan, AFacts, Item);
     end;
