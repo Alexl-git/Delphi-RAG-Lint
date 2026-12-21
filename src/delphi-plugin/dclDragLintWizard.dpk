@@ -176,6 +176,8 @@ contains
   DragLint.Plugin.EnumHelperSpec in 'DragLint.Plugin.EnumHelperSpec.pas',
   DragLint.Plugin.FieldToPropertyModel in 'DragLint.Plugin.FieldToPropertyModel.pas',
   DragLint.Plugin.Cmd.EnumHelper in 'DragLint.Plugin.Cmd.EnumHelper.pas',
+  DragLint.Plugin.ExtractInterfaceModel in 'DragLint.Plugin.ExtractInterfaceModel.pas',
+  DragLint.Plugin.Cmd.ExtractInterface in 'DragLint.Plugin.Cmd.ExtractInterface.pas',
   DragLint.Plugin.EditorLocalMenu in 'DragLint.Plugin.EditorLocalMenu.pas';
 
 end.

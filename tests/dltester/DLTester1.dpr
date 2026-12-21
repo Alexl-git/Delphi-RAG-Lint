@@ -176,6 +176,7 @@ uses
   DragLint.Plugin.EnumHelperSpec in '..\..\src\delphi-plugin\DragLint.Plugin.EnumHelperSpec.pas',
   DragLint.Plugin.ExtractSuperclassSpec in '..\..\src\delphi-plugin\DragLint.Plugin.ExtractSuperclassSpec.pas',
   DragLint.Plugin.FieldToPropertyModel in '..\..\src\delphi-plugin\DragLint.Plugin.FieldToPropertyModel.pas',
+  DragLint.Plugin.ExtractInterfaceModel in '..\..\src\delphi-plugin\DragLint.Plugin.ExtractInterfaceModel.pas',
   DLT.Area.T5cs3 in 'areas\t5cs3\DLT.Area.T5cs3.pas',
   DragLint.Plugin.ReportText in '..\..\src\delphi-plugin\DragLint.Plugin.ReportText.pas',
   DragLint.Plugin.SurfaceSplit in '..\..\src\delphi-plugin\DragLint.Plugin.SurfaceSplit.pas',
@@ -437,7 +438,8 @@ uses
   DLT.Area.V210f03 in 'areas\v210f03\DLT.Area.V210f03.pas',
   DLT.Area.V210f04 in 'areas\v210f04\DLT.Area.V210f04.pas',
   DLT.Area.V210f07 in 'areas\v210f07\DLT.Area.V210f07.pas',
-  DLT.Area.V210f19 in 'areas\v210f19\DLT.Area.V210f19.pas';
+  DLT.Area.V210f19 in 'areas\v210f19\DLT.Area.V210f19.pas',
+  DLT.Area.V210f08 in 'areas\v210f08\DLT.Area.V210f08.pas';
 
 const
   EXIT_FAILED = 1;

@@ -228,6 +228,8 @@
         <DCCReference Include="DragLint.Plugin.EnumHelperSpec.pas"/>
         <DCCReference Include="DragLint.Plugin.FieldToPropertyModel.pas"/>
         <DCCReference Include="DragLint.Plugin.Cmd.EnumHelper.pas"/>
+        <DCCReference Include="DragLint.Plugin.ExtractInterfaceModel.pas"/>
+        <DCCReference Include="DragLint.Plugin.Cmd.ExtractInterface.pas"/>
         <DCCReference Include="DragLint.Plugin.Cmd.FindUsagesScope.pas"/>
         <DCCReference Include="DragLint.Plugin.EditorLocalMenu.pas"/>
         <BuildConfiguration Include="Base">

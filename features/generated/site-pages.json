@@ -444,8 +444,8 @@
     "version": "1.70.0-alpha"
   },
   "features/extract-interface.md": {
-    "hash": "6159405ee9b613ae1c563d883d9a8852ff5d601c8a607ba08be0064e7a45a627",
-    "version": "1.66.0-alpha"
+    "hash": "7d3258693e4e5adffb681a4de880a9bbc571e866bb5f1abdf17ebce22178c04f",
+    "version": "2.0.0"
   },
   "features/extract-method.md": {
     "hash": "a2299822bafb4e622d3724f5180ce1176714984610438fa6892c40c38b7d1209",

@@ -46,6 +46,17 @@ Refused, in this order: `param-not-class`, `include-file`, `stale-file`, `outsid
 What the plan cannot see, the gates do: a routine whose address is taken with its old signature plans clean and fails the build, and the gate rolls it back. The `compile gate:` lines on stderr list what both builds said.
 
 
+## In the IDE: drag-lint > Refactor > Extract Interface...
+
+Put the caret in a class of the open unit and choose the menu item (the editor context menu has it too). The unit is saved first if it has unsaved changes, after asking; the engine reads the file on disk. A class list shows the classes of the unit with the caret class ticked; tick one or several and press OK. The engine then plans the interface (`extract-interface --class A,B --plan --format json`) and the shared refactor dialog opens:
+
+- **Interface name**: pre-filled with the plan's name (`TFoo` becomes `IFoo`; several classes get the first class's name).
+- **Members**: a check list of the members the plan found, all ticked; untick one and Preview shows it gone (`--members`).
+- **Own unit**: a check box with the file name for `--own-unit`; unticked, the interface goes into the class's unit. **Reparent a TObject base**: none, `--reparent-interfaced` or `--reparent-interfaced=norefcount`.
+- **Retype consumer (Routine.param)** (one class only): `--retype-consumer`; the engine does one step per run, so leave the members and reparent choice empty when you use it.
+
+Preview shows the engine's diff; Apply writes it and reloads the files that changed. Apply needs the active project (`.dproj`) for the compile gate: with none open the dialog says so and only Preview works. A refused plan is shown as text instead of the dialog. Several classes and `--own-unit` need engine support that is not in every build; an engine that does not know the flag answers with its own refusal text, which the dialog shows as it is.
+
 ## The two gates
 
 `--apply` first builds a mirror of the project in a scratch folder: the project's folder and every folder holding an indexed file, source and resource files only, with the output folders forced into the scratch. A failure there leaves the tree alone: `scratch-compile-error` when the mirror builds without the rewrite, `scratch-unusable` when it does not, `scratch-unavailable` when the files have no common folder. Only then does the ordinary compile gate run (see [narrow-param](narrow-param)): baseline build, write under backups, build, roll back on failure. That second build covers what a mirror cannot, such as a unit reached by an absolute search path.
