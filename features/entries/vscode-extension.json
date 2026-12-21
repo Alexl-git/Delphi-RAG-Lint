@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "1.38.0-alpha",
   "summary": "VS Code extension commands, and Problems that follow files an agent edits on disk",
-  "intro": "Read this when the VS Code Problems panel looks stale or you want to know what each drag-lint command does. Pascal edits made on disk now re-lint on their own. Setting dragLint.engineStaleAction = auto swaps a stale engine in by itself once the editor has been idle for dragLint.engineUpdateIdleMinutes (default notify only). The command drag-lint: Open Interactive Graph writes the clickable graph page of the project (graph --format html --interactive) and opens it in the browser.",
+  "intro": "Read this when the VS Code Problems panel looks stale or you want to know what each drag-lint command does. Pascal edits made on disk now re-lint on their own. Setting dragLint.engineStaleAction = auto swaps a stale engine in by itself once the editor has been idle for dragLint.engineUpdateIdleMinutes (default notify only). The command drag-lint: Open Interactive Graph writes the clickable graph page of the project (graph --format html --interactive) and opens it in the browser. drag-lint: Show Communities lists the groups of units.",
   "wikiPage": "vscode-extension",
   "surfaces": [
     {

@@ -140,15 +140,21 @@ const
     'function step(v,limits){if(v===null)return"n";const i=limits.findIndex(n=>v<=n);return i<0?limits.length:i;}' + LF +
     'function swatch(k){return el("span","sw q"+k);}' + LF +
     'function unitsOf(b){return [].concat(...b.areas.map(a=>A[a].units));}' + LF +
+    '/* communities: an area made by the split of a folder by uses and calls (its id starts with #) is one group; a box takes the group of its first such area */' + LF +
+    'const comm=$("comm"),GROUPS=A.map((a,i)=>a.id.indexOf("#")>=0?i:-1).filter(i=>i>=0);' + LF +
+    'function groupOf(b){const k=b.areas.map(a=>GROUPS.indexOf(a)).find(i=>i>=0);return k===undefined?-1:k;}' + LF +
     'function paintBoxes(svg,m){' + LF +
     '  const x=MEASURES[colour.value];' + LF +
     '  svg.querySelectorAll(".box").forEach(g=>{' + LF +
     '    const note=g.querySelector(".note");if(note.dataset.old===undefined)note.dataset.old=note.textContent;' + LF +
-    '    g.classList.remove("q0","q1","q2","q3","q4","qn");note.textContent=note.dataset.old;if(!x)return;' + LF +
+    '    g.classList.remove("q0","q1","q2","q3","q4","qn","cn",...GROUPS.map((n,i)=>"c"+i));note.textContent=note.dataset.old;' + LF +
+    '    if(comm.checked){const k=groupOf(m.boxes[+g.dataset.b]);g.classList.add(k<0?"cn":"c"+k%8);note.textContent=k<0?"folder":"group "+(k+1);return;}' + LF +
+    '    if(!x)return;' + LF +
     '    const r=x.of(unitsOf(m.boxes[+g.dataset.b]));g.classList.add("q"+step(r[0],x.area));note.textContent=r[2]||r[1];' + LF +
     '  });' + LF +
     '}' + LF +
     'function showLegend(){' + LF +
+    '  if(comm.checked){legend.hidden=false;legend.replaceChildren(el("b","","Communities"),...[...Array(Math.min(GROUPS.length,8)).keys()].map(i=>put(el("span"),el("span","sw c"+i),"group "+(i+1)+(GROUPS.length>8&&i===7?" and more":""))),put(el("span"),put(el("span","sw cn"),""),"folder, not split"));return;}' + LF +
     '  const x=MEASURES[colour.value];legend.hidden=!x;if(!x)return;' + LF +
     '  legend.replaceChildren(el("b","",x.head),...x.label(x.area).map((t,i)=>put(el("span"),swatch(i),t)));' + LF +
     '}' + LF +
@@ -164,11 +170,13 @@ const
     '  else out.push(el("h3","","Routines with most decision points"),list(routines().all.slice().sort((a,b)=>b.points-a.points||a.at-b.at).slice(0,5),r=>put(el("li"),el("span","n",big(r.points)),link(fullName(r),codeRef(r.at)),el("small","muted"," "+U[r.unit].name)),5));' + LF +
     '  return out;' + LF +
     '}' + LF +
-    'colour.onchange=()=>{' + LF +
-    '  const bare=location.hash.slice(1).split("&").filter(p=>p&&!p.startsWith("colour="));if(colour.value)bare.push("colour="+colour.value);' + LF +
+    'function recolour(){' + LF +
+    '  const bare=location.hash.slice(1).split("&").filter(p=>p&&!p.startsWith("colour=")&&p!=="communities");if(colour.value)bare.push("colour="+colour.value);if(comm.checked)bare.push("communities");' + LF +
     '  try{history.replaceState(null,"","#"+bare.join("&"));}catch(e){}' + LF +
     '  showLegend();paintBoxes(svgOf(),MAPS[now.at]);if(picked&&picked.box!==undefined)pickBox(picked.box);else unpick();' + LF +
-    '};' + LF +
+    '}' + LF +
+    'colour.onchange=()=>{comm.checked=false;recolour();};' + LF +
+    'comm.onchange=()=>{if(comm.checked)colour.value="";recolour();};' + LF +
     '' + LF +
     '/* ---- state ---- */' + LF +
     'let now={kind:"",at:0},lastStep=0,picked=null,first=true,wanted=null;' + LF +
@@ -387,6 +395,7 @@ const
     'function read(){' + LF +
     '  const p={};location.hash.slice(1).split("&").forEach(x=>{const i=x.indexOf("=");if(i>0)try{p[x.slice(0,i)]=decodeURIComponent(x.slice(i+1));}catch(e){}});' + LF +
     '  if(p.colour!==undefined&&MEASURES[p.colour]&&Array.from(colour.options).some(o=>o.value===p.colour))colour.value=p.colour;' + LF +
+    '  comm.checked=location.hash.slice(1).split("&").includes("communities");' + LF +
     '  if(p.unit!==undefined&&unitOf.has(p.unit)){' + LF +
     '    const at=unitOf.get(p.unit),cls=U[at].classes.find(c=>c.name===p.class);' + LF +
     '    return{kind:"unit",at,cls,code:p.routine===undefined?undefined:routines().of[at].find(r=>r.key===p.routine&&r.cls===(cls||null))};' + LF +

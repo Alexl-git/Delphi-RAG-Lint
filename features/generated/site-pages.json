@@ -36,7 +36,7 @@
     "version": "1.42.0-alpha"
   },
   "features/auto-uses-on-save.md": {
-    "hash": "dcdb8817babe0a7125065de6a044ef09be6318961ff6d877e267e0a30851d149",
+    "hash": "13ae02742cac9b03b2eea821bfc443f2a409ee9958ce11ebc226f17d6e7c52e1",
     "version": "2.0.1"
   },
   "features/autofix-wave.md": {
@@ -120,7 +120,7 @@
     "version": "2.0.1"
   },
   "features/communities.md": {
-    "hash": "7cea70da6bd0a26d99c9ea39825e97156106f38d681911a353ee15485f85f5b3",
+    "hash": "845148196c3d311cbaeb3d5f40ab29266008e1c339bfdc819bd0c8fd965f5fbd",
     "version": "2.0.1"
   },
   "features/compare.md": {
@@ -448,7 +448,7 @@
     "version": "1.70.0-alpha"
   },
   "features/explorer.md": {
-    "hash": "0bbc66f944a3dcb8db98b3151795396ffa9aa73168b150d2e2d33d6393732d0b",
+    "hash": "e25a05274cfa6ab334aa3f70d5da1eb9fc4724162af326dea9e17f6e2d7d4473",
     "version": "2.0.1"
   },
   "features/export-enums-delphi-const.md": {
@@ -456,7 +456,7 @@
     "version": "2.0.1"
   },
   "features/export-graph-dot.md": {
-    "hash": "4ef29d39fdbe064acb9fb30641a6c26f26424eb6f374bafbbc711d9c4277adba",
+    "hash": "f2abbd834125dd252eb2cb77fd7f8d7771263ef204e0810ff5b4cb2ef0cf31f4",
     "version": "2.0.1"
   },
   "features/export-to-obsidian.md": {
@@ -1668,7 +1668,7 @@
     "version": "1.70.0-alpha"
   },
   "features/vscode-extension.md": {
-    "hash": "ebee33d8cb3b965c95b61922f49a46d8543d5b1c0525c7d93cc4025332e79d49",
+    "hash": "f1c05c79d914743a8d95edaed04bec3ef13568e59ca0a21752871ada96ff3714",
     "version": "2.0.1"
   },
   "features/warm-rule-cache.md": {

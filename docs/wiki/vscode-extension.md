@@ -17,6 +17,7 @@ Open the Command Palette (Ctrl+Shift+P) and type `drag-lint`.
 | `drag-lint: Generate Theme From RAD Studio Colours` (`dragLint.generateTheme`) | You changed your RAD Studio colour scheme and want the **Delphi IDE (drag-lint)** theme rebuilt. VS Code reads a theme once, so it offers a window reload. |
 | `drag-lint: Open Project Explorer` (`dragLint.openProjectExplorer`) | A project is new to you. Opens [Project Explorer](explorer), one page with its units and classes, in your browser. Offers to build or update the index when it is missing or old. Needs drag-lint 2.0. |
 | `drag-lint: Open Interactive Graph` (`dragLint.openInteractiveGraph`) | You want the clickable graph of the project (units coloured by community, search, a panel and a drill-down per unit). Writes it with `graph --format html --interactive` beside the index and opens it in the browser; offers to build or update the index first. Needs drag-lint 2.2. |
+| `drag-lint: Show Communities` (`dragLint.showCommunities`) | You want to know which units belong together whatever their folder. Runs `communities` and opens its answer as a text file (`<project>.communities.txt`, beside the index); offers to build or update the index first. Needs drag-lint 2.2. |
 | `drag-lint: Select Platform` / `Select Project` (`dragLint.selectPlatform`, `dragLint.selectProject`) | You want a different platform or project index to answer lookups. Also reachable from the status-bar context item. |
 
 ## Problems follow files edited on disk

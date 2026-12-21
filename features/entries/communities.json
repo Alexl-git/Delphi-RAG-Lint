@@ -6,13 +6,13 @@
   "status": "shipped",
   "since": "2.1.0",
   "summary": "Finds the groups of own units (or routines) that use and call each other, with the Louvain method: size, cohesion, a label and the members of each",
-  "intro": "Read this when you want to know which parts of a project belong together, whatever folder they sit in. communities groups the own units by their uses and certain calls, the same pass Project Explorer uses to split a large folder, and says how much of each group's traffic stays inside it. report shows the same groups in its communities section.",
+  "intro": "Read this when you want to know which parts of a project belong together, whatever folder they sit in. communities groups the own units by their uses and certain calls, the same pass Project Explorer uses to split a large folder, and says how much of each group's traffic stays inside it. report shows the same groups in its communities section. In the IDE and in VS Code (drag-lint: Show Communities) the groups open as a page or a text file; on the Project Explorer map the Communities choice colours each box by its group.",
   "wikiPage": "communities",
   "surfaces": [
     {
       "type": "ide-menu",
       "path": "drag-lint > Uses & Dependencies > Communities...",
-      "steps": ["Open the project", "Choose drag-lint > Uses & Dependencies > Communities...", "When the index is missing, choose whether to build it first", "The groups open as a page in the default browser, written beside the index as Project.communities.html (Project = the index name)"]
+      "steps": ["Open the project", "Choose drag-lint > Uses & Dependencies > Communities...", "When the index is missing, choose whether to build it first", "The groups open as a page in the drag-lint Chart window (the default browser when that window is not available), written beside the index as Project.communities.html (Project = the index name)"]
     },
     {
       "type": "cli",

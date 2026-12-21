@@ -34375,13 +34375,13 @@
       "status": "shipped",
       "since": "2.1.0",
       "summary": "Finds the groups of own units (or routines) that use and call each other, with the Louvain method: size, cohesion, a label and the members of each",
-      "intro": "Read this when you want to know which parts of a project belong together, whatever folder they sit in. communities groups the own units by their uses and certain calls, the same pass Project Explorer uses to split a large folder, and says how much of each group's traffic stays inside it. report shows the same groups in its communities section.",
+      "intro": "Read this when you want to know which parts of a project belong together, whatever folder they sit in. communities groups the own units by their uses and certain calls, the same pass Project Explorer uses to split a large folder, and says how much of each group's traffic stays inside it. report shows the same groups in its communities section. In the IDE and in VS Code (drag-lint: Show Communities) the groups open as a page or a text file; on the Project Explorer map the Communities choice colours each box by its group.",
       "wikiPage": "communities",
       "surfaces": [
         {
           "type": "ide-menu",
           "path": "drag-lint > Uses & Dependencies > Communities...",
-          "steps": ["Open the project", "Choose drag-lint > Uses & Dependencies > Communities...", "When the index is missing, choose whether to build it first", "The groups open as a page in the default browser, written beside the index as Project.communities.html (Project = the index name)"]
+          "steps": ["Open the project", "Choose drag-lint > Uses & Dependencies > Communities...", "When the index is missing, choose whether to build it first", "The groups open as a page in the drag-lint Chart window (the default browser when that window is not available), written beside the index as Project.communities.html (Project = the index name)"]
         },
         {
           "type": "cli",
@@ -35141,7 +35141,7 @@
       "status": "shipped",
       "since": "0.6.0-alpha",
       "summary": "Exports the graph as DOT, Mermaid, JSON, HTML (or interactive), graphify, GraphML, Cypher for Neo4j / FalkorDB, or an Obsidian vault",
-      "intro": "Read this when you want a picture of the indexed call/reference graph in Graphviz or Mermaid. drag-lint graph writes DOT (or Mermaid) for the whole index or rooted at a name substring; also on the IDE Generate & Export menu.",
+      "intro": "Read this when you want a picture of the indexed call/reference graph in Graphviz or Mermaid. drag-lint graph writes DOT (or Mermaid) for the whole index or rooted at a name substring; also on the IDE Generate & Export menu, where Interactive Graph... shows the clickable page in the drag-lint Chart window (the default browser without it).",
       "wikiPage": "Export-Graph-DOT",
       "surfaces": [
         {
@@ -36171,7 +36171,7 @@
       "status": "experimental",
       "since": "2.0.0",
       "summary": "Writes one offline HTML page that shows the units, classes and routines of a project by area, with links to the source",
-      "intro": "Read this when a project is new to you. explorer writes one HTML file from the index: the units of the project in areas, their classes and routines with the calls between them, and a link to each source file. The map can be coloured by size, complexity, lint findings, test coverage or changes. It needs no server, no network and no Graphviz, and the same index and README give the same bytes. With --wiki it writes a folder of linked pages: an overview, a page for each area, the map, and a page for each unit and class.",
+      "intro": "Read this when a project is new to you. explorer writes one HTML file from the index: the units of the project in areas, their classes and routines with the calls between them, and a link to each source file. The map can be coloured by size, complexity, lint findings, test coverage or changes, or by community. It needs no server, no network and no Graphviz, and the same index and README give the same bytes. With --wiki it writes a folder of linked pages: an overview, a page for each area, the map, and a page for each unit and class.",
       "wikiPage": "explorer",
       "surfaces": [
         {
@@ -36236,9 +36236,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
+        "build": "2.0.1",
         "surfaceHash": "8c97099f3bfaf2e370ab647358da7a4e7249849c6b20e7b3db97defa6f6b7856"
       }
     },
@@ -40539,7 +40539,7 @@
       "status": "shipped",
       "since": "1.38.0-alpha",
       "summary": "VS Code extension commands, and Problems that follow files an agent edits on disk",
-      "intro": "Read this when the VS Code Problems panel looks stale or you want to know what each drag-lint command does. Pascal edits made on disk now re-lint on their own. Setting dragLint.engineStaleAction = auto swaps a stale engine in by itself once the editor has been idle for dragLint.engineUpdateIdleMinutes (default notify only). The command drag-lint: Open Interactive Graph writes the clickable graph page of the project (graph --format html --interactive) and opens it in the browser.",
+      "intro": "Read this when the VS Code Problems panel looks stale or you want to know what each drag-lint command does. Pascal edits made on disk now re-lint on their own. Setting dragLint.engineStaleAction = auto swaps a stale engine in by itself once the editor has been idle for dragLint.engineUpdateIdleMinutes (default notify only). The command drag-lint: Open Interactive Graph writes the clickable graph page of the project (graph --format html --interactive) and opens it in the browser. drag-lint: Show Communities lists the groups of units.",
       "wikiPage": "vscode-extension",
       "surfaces": [
         {

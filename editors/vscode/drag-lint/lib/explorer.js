@@ -84,7 +84,8 @@ async function openExplorer(o) {
     const tmp = page + '.tmp'; // a stopped run must not leave half a page that looks current
     const r = await o.run(kind.argv(db, tmp), kind.progress);
     if (r.code !== 0) { o.fail(failureText(r, kind)); return; }
-    if (kind.transform) fs.writeFileSync(tmp, kind.transform(fs.readFileSync(tmp, 'latin1')), 'latin1');
+    if (kind.captureOut) fs.writeFileSync(tmp, r.out, 'latin1');
+    else if (kind.transform) fs.writeFileSync(tmp, kind.transform(fs.readFileSync(tmp, 'latin1')), 'latin1');
     fs.renameSync(tmp, page);
   }
   if (!await o.open(page)) o.fail('the browser did not open. The page is ' + page);

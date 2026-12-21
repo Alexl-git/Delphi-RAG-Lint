@@ -56,7 +56,7 @@ before the pass runs.
 
 ## From the IDE, VS Code and the DL Console
 
-**drag-lint > Uses & Dependencies > Communities...** runs the verb on the active project's index and shows the answer as a page in the default browser (`<project>.communities.html`, beside the index). In the DL Console, `communities ... --json` is shown as a list: id, size, cohesion and label of each group. For the groups as a picture, use the interactive graph (see [Export Graph (DOT)](Export-Graph-DOT)).
+**drag-lint > Uses & Dependencies > Communities...** runs the verb on the active project's index and shows the answer as a page in the drag-lint Chart window, or in the default browser when that window is not available (`<project>.communities.html`, beside the index). In VS Code, **drag-lint: Show Communities** opens the answer as a text file (`<project>.communities.txt`). On the [Project Explorer](explorer) map the **Communities** choice colours each box by its group. In the DL Console, `communities ... --json` is shown as a list: id, size, cohesion and label of each group. For the groups as a picture, use the interactive graph (see [Export Graph (DOT)](Export-Graph-DOT)).
 
 ## Exit codes
 

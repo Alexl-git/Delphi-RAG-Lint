@@ -97,8 +97,8 @@ const
   MARK = '<marker id="mk-%s" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-%0:s" d="M0 1L10 5L0 9z"/></marker>';
 
   PAGE_STYLE =
-    ':root{color-scheme:light dark;--bg:#f4f6f9;--card:#fff;--ink:#1b2430;--muted:#566274;--line:#d5dbe4;--soft:#e9edf3;--accent:#1d5fc2;--onaccent:#fff;--in:#0c7364;--back:#b92c3b;--tangle:#985000;--rest:#8b96a7;--q0:#fff;--q1:#e4dff6;--q2:#c9c0ec;--q3:#aa9ce0;--q4:#8e80d0}' + LF +
-    '@media (prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1c232d;--ink:#e5e9ef;--muted:#a0acbb;--line:#364150;--soft:#222a35;--accent:#82b1ff;--onaccent:#0d1726;--in:#5fcab7;--back:#ff8b95;--tangle:#eeb062;--rest:#7d899a;--q0:#1c232d;--q1:#2f2a4b;--q2:#443971;--q3:#5a4a98;--q4:#6f5cba}}' + LF +
+    ':root{color-scheme:light dark;--bg:#f4f6f9;--card:#fff;--ink:#1b2430;--muted:#566274;--line:#d5dbe4;--soft:#e9edf3;--accent:#1d5fc2;--onaccent:#fff;--in:#0c7364;--back:#b92c3b;--tangle:#985000;--rest:#8b96a7;--q0:#fff;--q1:#e4dff6;--q2:#c9c0ec;--q3:#aa9ce0;--q4:#8e80d0;--c0:#c8dcf5;--c1:#f5d9b8;--c2:#cdebc9;--c3:#efcbe0;--c4:#f2eaa6;--c5:#bfe8e6;--c6:#e3cbb4;--c7:#d6d2f0}' + LF +
+    '@media (prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1c232d;--ink:#e5e9ef;--muted:#a0acbb;--line:#364150;--soft:#222a35;--accent:#82b1ff;--onaccent:#0d1726;--in:#5fcab7;--back:#ff8b95;--tangle:#eeb062;--rest:#7d899a;--q0:#1c232d;--q1:#2f2a4b;--q2:#443971;--q3:#5a4a98;--q4:#6f5cba;--c0:#2c4768;--c1:#6b4a26;--c2:#2f5a2f;--c3:#6a3a58;--c4:#665f1f;--c5:#265a58;--c6:#5c4533;--c7:#47427a}}' + LF +
     '*{box-sizing:border-box}' + LF +
     'body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}' + LF +
     'h1{font-size:19px;margin:0;line-height:1.2}h2{font-size:17px;line-height:1.3;margin:0;overflow-wrap:anywhere}h3{font-size:13px;margin:18px 0 6px;color:var(--muted);font-weight:600}' + LF +
@@ -131,6 +131,9 @@ const
     '.box text{fill:var(--ink);font-size:11px}.box .bn{font-size:12.5px;font-weight:600}.box .bc{fill:var(--muted);font-size:11px}.box .many{fill:var(--soft);stroke:var(--line)}.box .rule{stroke:var(--soft)}' + LF +
     '.box.q0 rect:not(.many),.sw.q0{fill:var(--q0);background:var(--q0)}.box.q1 rect:not(.many),.sw.q1{fill:var(--q1);background:var(--q1)}.box.q2 rect:not(.many),.sw.q2{fill:var(--q2);background:var(--q2)}' +
     '.box.q3 rect:not(.many),.sw.q3{fill:var(--q3);background:var(--q3)}.box.q4 rect:not(.many),.sw.q4{fill:var(--q4);background:var(--q4)}.box.qn rect:not(.many){fill:var(--bg);stroke-dasharray:4 3}.box[class*=" q"] .bc{fill:var(--ink)}' + LF +
+    '.box.c0 rect:not(.many),.sw.c0{fill:var(--c0);background:var(--c0)}.box.c1 rect:not(.many),.sw.c1{fill:var(--c1);background:var(--c1)}.box.c2 rect:not(.many),.sw.c2{fill:var(--c2);background:var(--c2)}.box.c3 rect:not(.many),.sw.c3{fill:var(--c3);background:var(--c3)}' +
+    '.box.c4 rect:not(.many),.sw.c4{fill:var(--c4);background:var(--c4)}.box.c5 rect:not(.many),.sw.c5{fill:var(--c5);background:var(--c5)}.box.c6 rect:not(.many),.sw.c6{fill:var(--c6);background:var(--c6)}.box.c7 rect:not(.many),.sw.c7{fill:var(--c7);background:var(--c7)}' +
+    '.box.cn rect:not(.many){fill:var(--bg);stroke-dasharray:4 3}.box[class*=" c"] .bc{fill:var(--ink)}' + LF +
     '.sw{display:inline-block;width:14px;height:14px;border:1px solid var(--rest);border-radius:3px;vertical-align:-2px;margin-right:6px}.sw.qn{border-style:dashed}#legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 8px;font-size:13px}' +
     '#mapbar select{margin-left:4px;padding:2px 4px;border:1px solid var(--line);border-radius:6px;background:var(--card)}.facts{display:grid;grid-template-columns:auto 1fr;gap:3px 14px}.facts span:nth-child(odd){color:var(--muted)}' + LF +
     '.focus .box text{opacity:.45}.focus .box.near text,.focus .box.sel text{opacity:1}.box.near rect{stroke:var(--rest)}' + LF +
@@ -580,6 +583,7 @@ procedure AddMaps(const pSb: TStringBuilder; const pModel: TExplorerModel);
 begin
   pSb.Append('<main id="map">' + LF + '<div id="mapbar"><span class="muted"><span id="quiet">Each box shows its strongest arrow. </span>Select a box to see all it uses and all that use it.</span>' +
     '<label><input type="checkbox" id="every"> Show all arrows</label>' + MeasureChoice(pModel) +
+    '<label title="Colour each box by the group of units that use each other"><input type="checkbox" id="comm"> Communities</label>' +
     '<button type="button" id="zoom" class="link" aria-pressed="false">Larger map</button></div>' + LF + '<div id="legend" hidden></div>' + LF);
   for var M:= 0 to High(pModel.Maps) do
   begin

@@ -143,7 +143,7 @@ drag-lint graph --db app.sqlite --format html --interactive --symbol-budget 0 --
 drag-lint > Generate & Export > Export Graph (DOT)...
 drag-lint > Generate & Export > Interactive Graph...
 
-**Interactive Graph...** writes the clickable page (`graph --format html --interactive`) beside the project's index as `<project>.graph.html` and opens it in the default browser. It is written again when the index or the engine is newer. In VS Code the command **drag-lint: Open Interactive Graph** does the same; in the DL Console a graph run with `--interactive --output <file>` opens the file it wrote.
+**Interactive Graph...** writes the clickable page (`graph --format html --interactive`) beside the project's index as `<project>.graph.html` and shows it in the drag-lint Chart window (the default browser when that window is not available). It is written again when the index or the engine is newer. In VS Code the command **drag-lint: Open Interactive Graph** does the same; in the DL Console a graph run with `--interactive --output <file>` opens the file it wrote.
 
 ## What it needs
 An index IS required. The project's DB lives at

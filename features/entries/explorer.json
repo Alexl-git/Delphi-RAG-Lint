@@ -6,7 +6,7 @@
   "status": "experimental",
   "since": "2.0.0",
   "summary": "Writes one offline HTML page that shows the units, classes and routines of a project by area, with links to the source",
-  "intro": "Read this when a project is new to you. explorer writes one HTML file from the index: the units of the project in areas, their classes and routines with the calls between them, and a link to each source file. The map can be coloured by size, complexity, lint findings, test coverage or changes. It needs no server, no network and no Graphviz, and the same index and README give the same bytes. With --wiki it writes a folder of linked pages: an overview, a page for each area, the map, and a page for each unit and class.",
+  "intro": "Read this when a project is new to you. explorer writes one HTML file from the index: the units of the project in areas, their classes and routines with the calls between them, and a link to each source file. The map can be coloured by size, complexity, lint findings, test coverage or changes, or by community. It needs no server, no network and no Graphviz, and the same index and README give the same bytes. With --wiki it writes a folder of linked pages: an overview, a page for each area, the map, and a page for each unit and class.",
   "wikiPage": "explorer",
   "surfaces": [
     {
@@ -71,9 +71,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-20",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.70.0-alpha",
+    "build": "2.0.1",
     "surfaceHash": "8c97099f3bfaf2e370ab647358da7a4e7249849c6b20e7b3db97defa6f6b7856"
   }
 }

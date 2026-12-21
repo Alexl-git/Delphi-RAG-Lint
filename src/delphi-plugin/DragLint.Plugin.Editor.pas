@@ -5963,12 +5963,16 @@ const
   INTERACTIVE_GRAPH_TITLE = 'Interactive Graph';
   COMMUNITIES_TITLE = 'Communities';
 
-/// <summary>Opens a written page in the default browser (the pages need scripts or a plain browser, not the Chart window).</summary>
-procedure ShowPageInBrowser(const APage: string);
+/// <summary>Shows a written graph page in the drag-lint Chart window (a WebView2 tab); without the Chart window it opens in the default browser.</summary>
+/// <param name="APage">Full path of the HTML page.</param>
+/// <param name="ATitle">The tab title.</param>
+/// <remarks>Main thread only. The Chart window is the embedded host the Project Explorer uses; its absence (no host exe, no WebView2) is not an error.</remarks>
+procedure ShowGraphPage(const APage, ATitle: string);
 const
   SHELL_ERROR_MAX = 32; { ShellExecute: a result up to 32 is an error }
 begin
-  if ShellExecute(0, 'open', PChar(APage), nil, nil, SW_SHOWNORMAL) <= SHELL_ERROR_MAX then
+  if ChartPanelAvailable then ShowChartBundle(APage, ATitle, ctmNew, '')
+  else if ShellExecute(0, 'open', PChar(APage), nil, nil, SW_SHOWNORMAL) <= SHELL_ERROR_MAX then
     ShowMessage('drag-lint: the browser did not open. The page is ' + APage);
 end;
 
@@ -6003,7 +6007,7 @@ begin
   Result:= True;
 end;
 
-/// <summary>Generate &amp; Export &gt; Interactive Graph...: the project's units as one clickable page in the default browser.</summary>
+/// <summary>Generate &amp; Export &gt; Interactive Graph...: the project's units as one clickable page in the Chart window (the default browser without it).</summary>
 /// <remarks>Main thread only; the engine runs in the background. The page stands beside the index and is written again when the
 /// index or the engine is newer. Written under a temporary name so a cancelled run leaves no half page.</remarks>
 procedure InvokeInteractiveGraph(Sender: TObject);
@@ -6014,7 +6018,7 @@ begin
   var Page: string:= InteractiveGraphPagePath(Db);
   if IsExplorerPageCurrent(Page, Db, DLExe64) then
   begin
-    ShowPageInBrowser(Page);
+    ShowGraphPage(Page, INTERACTIVE_GRAPH_TITLE);
     Exit;
   end;
   var Part: string:= Page + '.tmp';
@@ -6024,12 +6028,12 @@ begin
     procedure(AExit: Integer; const AOut: string)
     begin
       if AExit <> 0 then ShowMessage('drag-lint: no Interactive Graph page was written.' + sLineBreak + GraphFailureMessage('graph', AExit, AOut))
-      else if MoveFileEx(PChar(Part), PChar(Page), MOVEFILE_REPLACE_EXISTING) then ShowPageInBrowser(Page)
+      else if MoveFileEx(PChar(Part), PChar(Page), MOVEFILE_REPLACE_EXISTING) then ShowGraphPage(Page, INTERACTIVE_GRAPH_TITLE)
       else ShowMessage('drag-lint: the page could not be written to ' + Page + sLineBreak + SysErrorMessage(GetLastError));
     end, 'drag-lint ' + INTERACTIVE_GRAPH_TITLE);
 end;
 
-/// <summary>Uses &amp; Dependencies &gt; Communities...: the groups of units that use each other, as a page in the default browser.</summary>
+/// <summary>Uses &amp; Dependencies &gt; Communities...: the groups of units that use each other, as a page in the Chart window (the default browser without it).</summary>
 /// <remarks>Main thread only; runs the communities verb on the active project's index and wraps its text in a page beside the index.</remarks>
 procedure InvokeCommunities(Sender: TObject);
 var
@@ -6056,7 +6060,7 @@ begin
           Exit;
         end;
       end;
-      ShowPageInBrowser(Page);
+      ShowGraphPage(Page, COMMUNITIES_TITLE);
     end, 'drag-lint ' + COMMUNITIES_TITLE);
 end;
 
