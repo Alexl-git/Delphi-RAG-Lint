@@ -1200,6 +1200,7 @@ begin
   Tools.AddElement(ToolDescriptor('find_callees'));
   Tools.AddElement(ToolDescriptor('index_status'));
   Tools.AddElement(ToolDescriptor('reindex'));
+  Tools.AddElement(ToolDescriptor('change_signature'));
 
   Res.AddPair('tools', Tools);
   SendResult(AId, Res);
