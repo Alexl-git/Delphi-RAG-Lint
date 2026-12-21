@@ -1,0 +1,12 @@
+# reviewmarker__run_marker_misplaced_vs_changed	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSFR4 AGREE run
+concat-in-loop reports line <*>	static+runtime	1	
+the marker landed on the span tail	static+runtime	1	
+a stale hint is produced	static+runtime	1	
+it does NOT assert the code changed	static+runtime	1	
+it names the marker line AND the anchor line	static+runtime	1	
+it says the marker is on the wrong anchor	static+runtime	1	
+it names the remediation line	static+runtime	1	
+the finding is suppressed	static+runtime	1	
+and no stale hint is raised	static+runtime	1	
+an edited line still reports stale	static+runtime	1	
+and that message is NOT the misplaced one	static+runtime	1	

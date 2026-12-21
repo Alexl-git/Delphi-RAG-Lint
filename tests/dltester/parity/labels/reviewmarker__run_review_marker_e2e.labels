@@ -1,0 +1,14 @@
+# reviewmarker__run_review_marker_e2e	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSFR4 AGREE run
+baseline reports try-except-swallowed	static+runtime	1	
+A hashless marker suppresses	static+runtime	1	
+A hashless marker reports stale	static+runtime	1	
+A hint supplies the correct hash	static+runtime	1	
+B wrong hash re-reports the finding	static+runtime	1	
+B wrong hash reports stale	static+runtime	1	
+C correct hash suppresses	static+runtime	1	
+C correct hash is silent	static+runtime	1	
+D survives reindent + recase	static+runtime	1	
+D no false stale after reformat	static+runtime	1	
+E real edit breaks the suppression	static+runtime	1	
+E real edit reports stale	static+runtime	1	
+F comment-sensitive rule not called unused	static+runtime	1	

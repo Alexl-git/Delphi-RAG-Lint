@@ -1,0 +1,38 @@
+refactor__run_find_unit	dry-run proposes adding Lib	TDLFixFindUnitTest.DryRunProposesLib	exe	check-for-check
+refactor__run_find_unit	json edit set non-empty	TDLFixFindUnitTest.JsonNonEmpty	exe	check-for-check
+refactor__run_find_unit	apply added Lib to a uses clause	TDLFixFindUnitTest.ApplyAddedLib	exe	check-for-check
+refactor__run_find_unit	apply kept it compilable-looking (uses ... ;)	TDLFixFindUnitTest.ApplyKeptUsesShape	exe	check-for-check
+refactor__run_find_unit	already-used unit: reports 'already in the uses clause', exit 0	TDLFixFindUnitTest.AlreadyUsedReportsExitZero	exe	check-for-check
+refactor__run_find_unit	unresolved symbol: 'Could not resolve', exit 1, proposes no unit	TDLFixFindUnitTest.UnresolvedExitsOne	exe	check-for-check
+reviewmarker__run_marker_misplaced_vs_changed	concat-in-loop reports line <*>	TDLMiscMarkerMisplacedTest.SetupAnchorReported	exe	check-for-check
+reviewmarker__run_marker_misplaced_vs_changed	the marker landed on the span tail	TDLMiscMarkerMisplacedTest.MarkerLandedOnTail	exe	check-for-check
+reviewmarker__run_marker_misplaced_vs_changed	a stale hint is produced	TDLMiscMarkerMisplacedTest.StaleHintProduced	exe	check-for-check
+reviewmarker__run_marker_misplaced_vs_changed	it does NOT assert the code changed	TDLMiscMarkerMisplacedTest.DoesNotAssertChange	exe	check-for-check
+reviewmarker__run_marker_misplaced_vs_changed	it names the marker line AND the anchor line	TDLMiscMarkerMisplacedTest.NamesBothLines	exe	check-for-check
+reviewmarker__run_marker_misplaced_vs_changed	it says the marker is on the wrong anchor	TDLMiscMarkerMisplacedTest.SaysWrongAnchor	exe	check-for-check
+reviewmarker__run_marker_misplaced_vs_changed	it names the remediation line	TDLMiscMarkerMisplacedTest.NamesRemediation	exe	check-for-check
+reviewmarker__run_marker_misplaced_vs_changed	the finding is suppressed	TDLMiscMarkerMisplacedTest.AnchorMarkerSuppresses	exe	check-for-check
+reviewmarker__run_marker_misplaced_vs_changed	and no stale hint is raised	TDLMiscMarkerMisplacedTest.AnchorMarkerNoStale	exe	check-for-check
+reviewmarker__run_marker_misplaced_vs_changed	an edited line still reports stale	TDLMiscMarkerMisplacedTest.EditedLineStillStale	exe	check-for-check
+reviewmarker__run_marker_misplaced_vs_changed	and that message is NOT the misplaced one	TDLMiscMarkerMisplacedTest.EditedMessageNotMisplaced	exe	check-for-check
+reviewmarker__run_review_marker_e2e	baseline reports try-except-swallowed	TDLMiscReviewMarkerE2eTest.BaselineReports	exe	check-for-check
+reviewmarker__run_review_marker_e2e	A hashless marker suppresses	TDLMiscReviewMarkerE2eTest.HashlessSuppresses	exe	check-for-check
+reviewmarker__run_review_marker_e2e	A hashless marker reports stale	TDLMiscReviewMarkerE2eTest.HashlessReportsStale	exe	check-for-check
+reviewmarker__run_review_marker_e2e	A hint supplies the correct hash	TDLMiscReviewMarkerE2eTest.HintSuppliesHash	exe	check-for-check
+reviewmarker__run_review_marker_e2e	B wrong hash re-reports the finding	TDLMiscReviewMarkerE2eTest.WrongHashRereports	exe	check-for-check
+reviewmarker__run_review_marker_e2e	B wrong hash reports stale	TDLMiscReviewMarkerE2eTest.WrongHashStale	exe	check-for-check
+reviewmarker__run_review_marker_e2e	C correct hash suppresses	TDLMiscReviewMarkerE2eTest.CorrectHashSuppresses	exe	check-for-check
+reviewmarker__run_review_marker_e2e	C correct hash is silent	TDLMiscReviewMarkerE2eTest.CorrectHashSilent	exe	check-for-check
+reviewmarker__run_review_marker_e2e	D survives reindent + recase	TDLMiscReviewMarkerE2eTest.SurvivesReformat	exe	check-for-check
+reviewmarker__run_review_marker_e2e	D no false stale after reformat	TDLMiscReviewMarkerE2eTest.NoFalseStaleAfterReformat	exe	check-for-check
+reviewmarker__run_review_marker_e2e	E real edit breaks the suppression	TDLMiscReviewMarkerE2eTest.RealEditBreaksSuppression	exe	check-for-check
+reviewmarker__run_review_marker_e2e	E real edit reports stale	TDLMiscReviewMarkerE2eTest.RealEditReportsStale	exe	check-for-check
+reviewmarker__run_review_marker_e2e	F comment-sensitive rule not called unused	TDLMiscReviewMarkerE2eTest.CommentSensitiveNotUnused	exe	check-for-check
+query__run_query_descendants_exitcode	VACUITY the fixture really has descendants of TBase	TDLMiscQueryDescendantsTest.FixtureHasDescendants	exe	check-for-check
+query__run_query_descendants_exitcode	Q1 descendants found -> exit 0	TDLMiscQueryDescendantsTest.FoundExitsZero	exe	check-for-check
+query__run_query_descendants_exitcode	Q2 no descendants -> exit 1 (still a usable signal)	TDLMiscQueryDescendantsTest.NoneExitsOne	exe	check-for-check
+query__run_query_implementors_alias	VACUITY top-level verb names TCircle	TDLMiscQueryImplementorsAliasTest.TopLevelNamesImplementor	exe	check-for-check
+query__run_query_implementors_alias	A1 query implementors --target -> exit 0	TDLMiscQueryImplementorsAliasTest.AliasExitsZero	exe	check-for-check
+query__run_query_implementors_alias	A2 alias output identical to the verb	TDLMiscQueryImplementorsAliasTest.AliasOutputIdentical	exe	check-for-check
+query__run_query_implementors_alias	A4 positive control: misspelt subcommand still exit 2	TDLMiscQueryImplementorsAliasTest.MisspeltSubcommandExitsTwo	exe	check-for-check
+query__run_query_implementors_alias	A3 query implementors --name == --target	TDLMiscQueryImplementorsAliasTest.NameEqualsTarget	exe	check-for-check
