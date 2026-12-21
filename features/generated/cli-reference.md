@@ -1216,7 +1216,7 @@ Described in [glyph-vacuum](../../docs/wiki/glyph-vacuum.md).
 Exports the graph as DOT, Mermaid, JSON, HTML (or interactive), graphify, GraphML, Cypher for Neo4j / FalkorDB, or an Obsidian vault.
 
 ```text
-drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>] [--communities] [--interactive] [--node-limit N] [--community <id>] [--symbol-budget <KB>]
+drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>] [--communities] [--interactive] [--node-limit N] [--community <id>] [--symbol-budget <KB>] [--rationale on|none] [--rationale-max <n>] [--no-rationale-mask]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1235,6 +1235,9 @@ drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graph
 | `--node-limit` | `N` |  |  |
 | `--community` | `<id>` |  |  |
 | `--symbol-budget` | `<KB>` |  |  |
+| `--rationale` | `on\|none` |  |  |
+| `--rationale-max` | `<n>` |  |  |
+| `--no-rationale-mask` |  |  |  |
 
 Described in [Export Graph (DOT)](../../docs/wiki/Export-Graph-DOT.md).
 

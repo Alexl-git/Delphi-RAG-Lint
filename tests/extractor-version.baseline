@@ -1418,4 +1418,6 @@
 # superseded (same version, re-pinned without a bump): 2.0.0|f59d5f2c91a109bcba1d33036346c7b0a624749e4868a9be783f5b60150d231c
 # 2026-12-21 v210 EXTRACT3: bump 2.0.0 -> 2.1.0, ONE re-parse of every index for: N28 (.dproj DCCReference members stored in project_settings; a .dproj-only edit re-parses the .dpr), N29 (sql_reads / sql_writes stored uncapped), N47 (JVCL root in the Win64 manifest Library include), and N40's Manifest.pas fingerprint change (layout v2) folded in.
 # superseded (bump): 2.0.0|fa29fb07ccf1f85334f1041fdf2bc9ed4518de41115d5769059eda56d63dfc39
-2.1.0|1583e89e1a231da9a52ca0e3006a0fbe425898dae35ace2877ce0e5ec44dc9a1
+#   2026-12-21 INT21h G15B: Index.Manifest gains settings.rationaleMask (graph render-time only; no extraction input) -- hash-only
+# superseded (same version, re-pinned without a bump): 2.1.0|1583e89e1a231da9a52ca0e3006a0fbe425898dae35ace2877ce0e5ec44dc9a1
+2.1.0|a3ff5296c2f07bb59785dce80768d3615be08c0d8e1bcdfa63e9f147df4ea71b

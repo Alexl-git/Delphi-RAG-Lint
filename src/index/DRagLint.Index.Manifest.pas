@@ -67,6 +67,8 @@ type
     /// <summary>1.70: settings.studio -- the library Studio (BDS key) for every project; '' = not set.
     /// Carried so a Save does not drop it.</summary>
     Studio: string;
+    /// <summary>2.2 (G15B): settings.rationaleMask -- False writes the text of `graph` rationale notes as it is in the source; True (the default) masks secret-looking tokens. The flag --no-rationale-mask has the same effect for one run.</summary>
+    RationaleMask: Boolean;
     /// <summary>Returns a record with all fields set to their documented defaults.</summary>
     /// <returns><!-- drag-lint:auto -->TIndexSettings -- Observed:
     /// Default(TIndexSettings).</returns>
@@ -160,7 +162,7 @@ type
   /// <para>Used by: declaration (DRagLint.Index.Manifest.pas), DRagLint.CLI.DoManifest (DRagLint.CLI.pas), DRagLint.Index.Manifest.TManifestIO.Load (DRagLint.Index.Manifest.pas), DRagLint.Index.Manifest.TManifestIO.ParseText (DRagLint.Index.Manifest.pas), DRagLint.Index.Manifest.TManifestIO.ParseTextEx (DRagLint.Index.Manifest.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TSettingsKeySet = set of ( skCurrentProjectsIndexing, skDefaultPlatform, skSizeGuardMB, skEnginePath, skMaxJobs, skMaxParseFileKB, skMaxReturnCases, skMaxCallers, skAccessorTrivialMaxLines, skComplexityMin, skDialogRoutines, skMaxHandles, skConditionalCopies, skIndexes );
+  TSettingsKeySet = set of ( skCurrentProjectsIndexing, skDefaultPlatform, skSizeGuardMB, skEnginePath, skMaxJobs, skMaxParseFileKB, skMaxReturnCases, skMaxCallers, skAccessorTrivialMaxLines, skComplexityMin, skDialogRoutines, skMaxHandles, skConditionalCopies, skRationaleMask, skIndexes );
 
   /// <summary>Describes one named index section within the manifest.</summary>
   /// <remarks>
@@ -1480,6 +1482,7 @@ begin
   Result.EnginePath             := 'auto';
   Result.MaxJobs                := 0;
   Result.MaxParseFileKB         := 2048;
+  Result.RationaleMask           := True;
 end;
 
 { ---------------------------------------------------------------------- }
@@ -1608,6 +1611,12 @@ begin
       { 1.70: flags the engine reads from the file itself; kept in the model so Save round-trips them. }
       V:= JSettings.GetValue('ignoreLocalConfig');
       Result.Settings.IgnoreLocalConfig:= (V is TJSONBool) and TJSONBool(V).AsBoolean;
+      V:= JSettings.GetValue('rationaleMask');
+      if V is TJSONBool then
+      begin
+        Result.Settings.RationaleMask:= TJSONBool(V).AsBoolean;
+        Include(ASettingsKeys, skRationaleMask);
+      end;
       V:= JSettings.GetValue('studio');
       if (V <> nil) and (Trim(V.Value) <> '') then Result.Settings.Studio:= Trim(V.Value);
     end; // if
@@ -2057,6 +2066,7 @@ begin
     if skCurrentProjectsIndexing in LocalKeys then Result.Settings.CurrentProjectsIndexing:= LocalManifest.Settings.CurrentProjectsIndexing;
     if skMaxParseFileKB          in LocalKeys then Result.Settings.MaxParseFileKB         := LocalManifest.Settings.MaxParseFileKB;
     if skConditionalCopies       in LocalKeys then Result.Settings.ConditionalCopies      := LocalManifest.Settings.ConditionalCopies;
+    if skRationaleMask           in LocalKeys then Result.Settings.RationaleMask          := LocalManifest.Settings.RationaleMask;
     // Docs.* merges PER FIELD (like every Settings.* line above), not as one
     // whole-record copy: a local .drag-lint.json that overrides ONLY
     // max_callers (say) must not silently reset max_return_cases back to
@@ -2224,6 +2234,7 @@ begin
     JSettings.AddPair('conditionalCopies', AManifest.Settings.ConditionalCopies);
   if AManifest.Settings.IgnoreLocalConfig then JSettings.AddPair('ignoreLocalConfig', TJSONBool.Create(True));
   if AManifest.Settings.Studio <> '' then JSettings.AddPair('studio', AManifest.Settings.Studio);
+  if not AManifest.Settings.RationaleMask then JSettings.AddPair('rationaleMask', TJSONBool.Create(False));
 
   { docs }
   var JDocs:= TJSONObject.Create;

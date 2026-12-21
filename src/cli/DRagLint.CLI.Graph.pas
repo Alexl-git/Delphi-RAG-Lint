@@ -100,7 +100,7 @@ uses
   System.RegularExpressions, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Storage.FileMembership,
   DRagLint.Query.TextNodes, DRagLint.Charts.ArchDiagram, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender,
-  DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks, DRagLint.Graph.GraphML, DRagLint.Graph.Cypher, DRagLint.Graph.Obsidian, DRagLint.CLI.Communities, DRagLint.CLI.GraphInteractive;
+  DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks, DRagLint.Graph.GraphML, DRagLint.Graph.Cypher, DRagLint.Graph.Obsidian, DRagLint.CLI.Communities, DRagLint.CLI.GraphInteractive, DRagLint.Graph.Rationale, DRagLint.Index.Manifest;
 
 // --- graph ------------------------------------------------------------------
 
@@ -269,6 +269,38 @@ begin
   end;
 end;
 
+{ graph --rationale-max: the cap as a number (0 = none); an empty flag is the default cap. }
+function RationaleMaxOf(const AArgs: TArgs; out AFault: string): Integer;
+begin
+  AFault:= '';
+  Result:= RATIONALE_MAX_DEFAULT;
+  if AArgs.GraphRationaleMax = '' then Exit;
+  Result:= StrToIntDef(AArgs.GraphRationaleMax, -1);
+  if Result < 0 then
+  begin
+    AFault:= '--rationale-max takes a number of notes, 0 or more (got "' + AArgs.GraphRationaleMax + '")';
+    Result:= RATIONALE_MAX_DEFAULT;
+  end;
+end;
+
+{ The text of the refusal of --rationale-max, '' when it is fine. }
+function RationaleMaxFault(const AArgs: TArgs): string;
+begin
+  RationaleMaxOf(AArgs, Result);
+end;
+
+{ Notes are masked unless --no-rationale-mask or the setting settings.rationaleMask = false (manifest or .drag-lint.json). }
+function RationaleMaskOn(const AArgs: TArgs): Boolean;
+begin
+  Result:= not AArgs.GraphNoMask;
+  if not Result then Exit;
+  try
+    Result:= TManifestIO.Load(ExtractFilePath(ParamStr(0)), GetCurrentDir).Settings.RationaleMask;
+  except
+    on Exception do Result:= True; { an unreadable manifest keeps the safe default }
+  end;
+end;
+
 { graph --format graphify. The report file is written beside the graph, so the two travel together.
   AFormat = cypher writes the same graph as Cypher statements instead of graphify JSON. }
 function WriteGraphify(const AArgs: TArgs; const AFormat: string = 'graphify'): Integer;  // dl:ok too-many-exit-points@b15e -- REVIEWED 2026-12-21 v210 INTLINT: guard-clause style dispatch; each Exit is a distinct early refusal or finished branch, merging them would nest the routine deeper
@@ -277,7 +309,10 @@ const
   { graphify refuses a larger file unless GRAPHIFY_MAX_GRAPH_BYTES allows it. }
   READER_LIMIT = Int64(512) * 1024 * 1024;
 begin
-  var Fault: string:= if (AArgs.GraphLevel <> '') and not MatchText(AArgs.GraphLevel, ['unit', 'symbol']) then
+  var Fault: string:= if (AArgs.GraphRationale <> '') and not MatchText(AArgs.GraphRationale, ['on', 'none']) then
+      '--rationale takes on or none (got "' + AArgs.GraphRationale + '")'
+    else if RationaleMaxFault(AArgs) <> '' then RationaleMaxFault(AArgs)
+    else if (AArgs.GraphLevel <> '') and not MatchText(AArgs.GraphLevel, ['unit', 'symbol']) then
       '--level takes unit or symbol (got "' + AArgs.GraphLevel + '")'
     else if (AFormat = 'cypher') and AArgs.GraphReport then '--with-report needs --format graphify'
     else if AArgs.GraphReport and (AArgs.Output = '') then '--with-report writes ' + REPORT_FILE + ' beside the graph; it needs --output <file>'
@@ -300,6 +335,7 @@ begin
     Docs:= LoadDocLinks(AArgs);
     if Docs = nil then Exit(2);
   end;
+  var Unused: string;
   var Options: TGraphifyOptions;
   Options.Level:= if SameText(AArgs.GraphLevel, 'unit') then glUnit else glSymbol;
   Options.Root:= AArgs.RootForm;
@@ -309,6 +345,9 @@ begin
   var Failed: Boolean;
   Options.Communities:= CommunityMapFor(AArgs, Failed);
   if Failed then Exit(2);
+  Options.Rationale:= not SameText(AArgs.GraphRationale, 'none');
+  Options.RationaleMask:= RationaleMaskOn(AArgs);
+  Options.RationaleMax:= RationaleMaxOf(AArgs, Unused);
   var Graph: TGraphifyExport;
   try
     Graph:= TGraphifyExport.Create(AArgs.DbPath, Options);
@@ -414,6 +453,8 @@ var
   Communities: TDictionary<string, Integer>; { --communities: unit -> community; nil without the flag }
   UnitNames  : TStringList   ; { --communities, json / html: the units of the edges, for the nodes member }
   Backed     : TDictionary<string, Boolean>; { BackedPairs }
+  Units      : TDictionary<string, Boolean>; { the unit names the graph draws (2.2 G15: where a note can hang) }
+  Notes      : TRationaleNotes;
   TextNodes  : TArray<TGraphTextNode>;
   TextEdges  : TArray<TGraphTextEdge>;
 
@@ -439,6 +480,8 @@ begin
   Communities:= nil;
   UnitNames:= nil;
   Backed:= nil;
+  Units:= nil;
+  Notes:= nil;
   if AArgs.DbPath = '' then
   begin
     Writeln('ERROR: graph requires --db');
@@ -450,6 +493,14 @@ begin
     Exit(2);
   end;
   Format:= if (AArgs.Format <> '') and (AArgs.RenderDir = '') then LowerCase(AArgs.Format) else 'dot'; { --render draws the dot }
+  var RationaleFault: string:= if (AArgs.GraphRationale <> '') and not MatchText(AArgs.GraphRationale, ['on', 'none']) then
+      '--rationale takes on or none (got "' + AArgs.GraphRationale + '")'
+    else RationaleMaxFault(AArgs);
+  if RationaleFault <> '' then
+  begin
+    Writeln(ErrOutput, 'ERROR: graph ', RationaleFault);
+    Exit(2);
+  end;
   if (AArgs.GraphDocs <> '') and not MatchText(Format, ['json', 'graphify', 'cypher']) then
   begin
     Writeln(ErrOutput, 'ERROR: graph --with-docs needs --format json, graphify or cypher');
@@ -486,6 +537,7 @@ begin
     Q   .Connection := Conn;
 
     Backed:= BackedPairs(Conn);
+    Units:= TDictionary<string, Boolean>.Create;
     Q.Sql.Text:= UnitEdgeSql(RootSubstr <> '');
     if RootSubstr <> '' then Q.ParamByName('root').AsString:= '%' + RootSubstr + '%';
     Q.Open;
@@ -510,6 +562,8 @@ begin
       Weight  := Q.FieldByName('weight'   ).AsInteger;
       FromUnit:= UnitName(FromPath);
       ToUnit  := UnitName(ToPath  );
+      Units.AddOrSetValue(FromUnit, True);
+      Units.AddOrSetValue(ToUnit, True);
 
       var Word: string:= if Backed.ContainsKey(Q.FieldByName('from_id').AsString + '>' + Q.FieldByName('to_id').AsString) then 'certain' else 'name-only';
       if UnitNames <> nil then
@@ -545,8 +599,33 @@ begin
       Q.Next;
     end;
 
-    if Format = 'dot' then Source:= Dot.RenderTo  // dl:ok string-if-chain@e450 -- REVIEWED 2026-12-21 v210 INTLINT: a four-way output-format dispatch (dot / graphml / mermaid / json) whose branches have different bodies and side effects; a lookup table would need closures for no gain
-    else if Format = 'mermaid' then Source:= GraphMermaidSource(Rows)
+    { 2.2 (G15): rationale notes ride along in every format, on unless --rationale none }
+    if not SameText(AArgs.GraphRationale, 'none') then
+    begin
+      var CapNote: string;
+      var MaxFault: string;
+      var CapMax: Integer:= RationaleMaxOf(AArgs, MaxFault);
+      var Drawn: TList<TRationaleNote>:= TList<TRationaleNote>.Create;
+      try
+        for var Note: TRationaleNote in LoadRationaleNotes(Conn, RationaleMaskOn(AArgs)) do
+          if Units.ContainsKey(Note.UnitName) then Drawn.Add(Note);
+        Notes:= CapRationaleNotes(Drawn.ToArray, CapMax, CapNote);
+      finally
+        Drawn.Free;
+      end;
+      if CapNote <> '' then Writeln(ErrOutput, CapNote);
+    end;
+    if Format = 'dot' then  // dl:ok string-if-chain@e450 -- REVIEWED 2026-12-21 v210 INTLINT: a four-way output-format dispatch (dot / graphml / mermaid / json) whose branches have different bodies and side effects; a lookup table would need closures for no gain
+    begin
+      for var Note: TRationaleNote in Notes do
+        if Units.ContainsKey(Note.UnitName) then Dot.AddNote(Note.UnitName + ':' + IntToStr(Note.Line), Note.Marker + ': ' + Note.Text, Note.UnitName);
+      Source:= Dot.RenderTo;
+    end
+    else if Format = 'mermaid' then
+    begin
+      for var Line: string in RationaleMermaid(Notes, Units) do Rows.Add(Line);
+      Source:= GraphMermaidSource(Rows);
+    end
     else if Format = 'graphml' then Source:= GraphMl.Source()
     else
     begin
@@ -563,9 +642,10 @@ begin
           Docs.Free;
         end;
       end;
-      Source:= GraphJsonSource(Rows, GraphTextNodesJson(TextNodes, TextEdges) + DocJson,
+      var NoteJson: string:= RationaleJson(Notes, Units);
+      Source:= GraphJsonSource(Rows, GraphTextNodesJson(TextNodes, TextEdges) + DocJson + (if NoteJson = '' then '' else ',' + NoteJson),
         if UnitNames <> nil then CommunityNodesJson(UnitNames, Communities) else '');
-      if Format = 'html' then Source:= GraphHtmlSource(Rows, GraphTextNodesHtml(TextNodes, TextEdges), Source);
+      if Format = 'html' then Source:= GraphHtmlSource(Rows, GraphTextNodesHtml(TextNodes, TextEdges) + RationaleHtml(Notes, Units), Source);
     end;
 
     Result:= 0;
@@ -577,6 +657,7 @@ begin
     end
     else WriteStdoutDocument(WithLineEnd(Source));
   finally
+    Units.Free;
     Backed.Free;
     Dot.Free;
     GraphMl.Free;

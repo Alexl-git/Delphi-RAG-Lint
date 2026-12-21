@@ -12,17 +12,26 @@
     {
       "type": "ide-menu",
       "path": "drag-lint > Generate & Export > Export Graph (DOT)...",
-      "steps": ["Choose drag-lint > Generate & Export > Export Graph (DOT)...", "Optionally give a root name substring", "The call/reference graph is exported in DOT format"]
+      "steps": [
+        "Choose drag-lint > Generate & Export > Export Graph (DOT)...",
+        "Optionally give a root name substring",
+        "The call/reference graph is exported in DOT format"
+      ]
     },
     {
       "type": "ide-menu",
       "path": "drag-lint > Generate & Export > Interactive Graph...",
-      "steps": ["Open the project", "Choose drag-lint > Generate & Export > Interactive Graph...", "When the index is missing, choose whether to build it first", "The clickable page (graph --format html --interactive) opens in the default browser; it is written beside the index as Project.graph.html (Project = the index name) and again when the index or the engine is newer"]
+      "steps": [
+        "Open the project",
+        "Choose drag-lint > Generate & Export > Interactive Graph...",
+        "When the index is missing, choose whether to build it first",
+        "The clickable page (graph --format html --interactive) opens in the default browser; it is written beside the index as Project.graph.html (Project = the index name) and again when the index or the engine is newer"
+      ]
     },
     {
       "type": "cli",
       "verb": "graph",
-      "usage": "drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>] [--communities] [--interactive] [--node-limit N] [--community <id>] [--symbol-budget <KB>]",
+      "usage": "drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>] [--communities] [--interactive] [--node-limit N] [--community <id>] [--symbol-budget <KB>] [--rationale on|none] [--rationale-max <n>] [--no-rationale-mask]",
       "flags": [
         {
           "name": "--db",
@@ -74,14 +83,35 @@
         {
           "name": "--symbol-budget",
           "arg": "<KB>"
+        },
+        {
+          "name": "--rationale",
+          "arg": "on|none"
+        },
+        {
+          "name": "--rationale-max",
+          "arg": "<n>"
+        },
+        {
+          "name": "--no-rationale-mask"
         }
       ],
       "helpOrder": 33,
-      "help": ["  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>]", "                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output; --format cypher takes the same options except --with-report and writes that graph as Cypher statements for Neo4j or FalkorDB, one per line", "                               --with-docs <dir|file|glob> (json, graphify, cypher): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)", "                               --format obsidian --output <dir> [--force] [--name <root-substr>]: a Markdown vault, one note per unit (folder, community, fan-in, fan-out, classes) with [[wikilinks]] for the units it uses and those that use it, the community as a tag, one index.md and a note per community; a non-empty folder is refused (exit 2) unless --force", "                               --communities (dot, json, html, graphml, graphify, cypher): the community of each unit (Louvain, as `drag-lint communities`) on every node, -1 = none; dot fills one colour per community and adds a legend", "                               --format html --interactive [--node-limit N] [--community <id>] [--name <part of a path>] [--symbol-budget <KB>]: one self-contained page (no network) of the own units coloured by community; search (/), click a unit for its file, uses and used by, hover, zoom and pan; Open symbols (or double-click) drills into the unit: its classes and routines with their call edges, embedded per unit up to --symbol-budget KB (default 8192; 0 = none); above --node-limit (default 400) one node per community, with a notice; --community keeps the units of one community"]
+      "help": [
+        "  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>]",
+        "                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output; --format cypher takes the same options except --with-report and writes that graph as Cypher statements for Neo4j or FalkorDB, one per line",
+        "                               --with-docs <dir|file|glob> (json, graphify, cypher): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)",
+        "                               --format obsidian --output <dir> [--force] [--name <root-substr>]: a Markdown vault, one note per unit (folder, community, fan-in, fan-out, classes) with [[wikilinks]] for the units it uses and those that use it, the community as a tag, one index.md and a note per community; a non-empty folder is refused (exit 2) unless --force",
+        "                               --communities (dot, json, html, graphml, graphify, cypher): the community of each unit (Louvain, as `drag-lint communities`) on every node, -1 = none; dot fills one colour per community and adds a legend",
+        "                               --format html --interactive [--node-limit N] [--community <id>] [--name <part of a path>] [--symbol-budget <KB>]: one self-contained page (no network) of the own units coloured by community; search (/), click a unit for its file, uses and used by, hover, zoom and pan; Open symbols (or double-click) drills into the unit: its classes and routines with their call edges, embedded per unit up to --symbol-budget KB (default 8192; 0 = none); above --node-limit (default 400) one node per community, with a notice; --community keeps the units of one community",
+        "                               --rationale on|none (dot, mermaid, json, html, graphify; default on): NOTE / WHY / RATIONALE / IMPORTANT / HACK / WARNING / TODO / FIXME / BUG comments become note nodes linked to the code they explain; secret-looking text is masked unless --no-rationale-mask or the setting rationaleMask = false (one comment: DL:UNMASK); a marker comment continued on the next // lines is one note; --rationale-max <n> keeps at most n notes (default 300, 0 = all; rationale class first, what was dropped is named on the error output)"
+      ]
     }
   ],
   "audience": "both",
-  "requires": ["index"],
+  "requires": [
+    "index"
+  ],
   "questions": [
     {
       "ask": "How do I draw the indexed call/reference graph in Graphviz?",
@@ -122,6 +152,10 @@
     {
       "ask": "How do I root the graph at one name?",
       "command": "drag-lint graph --db <db> --name <root-substr>"
+    },
+    {
+      "ask": "Why is my NOTE or TODO comment not in the graph?",
+      "command": "drag-lint graph --db <db> --format graphify --output graph.json"
     }
   ],
   "verified": {
