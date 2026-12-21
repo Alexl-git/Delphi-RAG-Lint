@@ -10,8 +10,12 @@ unit DRagLint.Refactor.MoveClassMember;
 //   qualifier changes (TFoo.Bar -> TBase.Bar). Callers still reach it through inheritance.
 // * delegate: the target is the type of a field of the member's class. The target gains the declaration (public) and
 //   the body; the member's class keeps the method, whose body becomes one call through the field.
-// Slice 2 moves within one unit (the target class lives in the member's unit); anything the index cannot prove is
-// REFUSED with a named reason (TMoveMemberRefusal); the planner never guesses.
+// Slice 3 (2.2, F23C) lets the target class live in another unit: a pull-up then moves the body too (into the
+// ancestor's implementation), a delegate puts the body in the field type's unit. The target unit gains the uses
+// entries the moved text needs -- interface for the declaration, implementation for the body -- through F20's
+// PlanMoveMemberUses, which refuses an interface entry that closes a uses cycle. A private / protected member a user
+// outside the target unit could no longer see refuses (visibility) unless the request widens it to public.
+// Anything the index cannot prove is REFUSED with a named reason (TMoveMemberRefusal); the planner never guesses.
 // ---------------------------------------------------------------------------
 
 interface
@@ -38,8 +42,8 @@ type
     Roots: TArray<string>;
   end;
 
-/// <summary>Plans one move of a class member to another class of the same unit: reads the index and the source file,
-/// writes nothing.</summary>
+/// <summary>Plans one move of a class member to another class, of the same unit or of another unit: reads the index
+/// and the two source files, writes nothing.</summary>
 /// <param name="pStore">The project index; must be a SQLite store (anything else refuses with mmrNoTarget).</param>
 /// <param name="pRequest">The request.</param>
 /// <returns>The plan (TargetClass and Mode set, TargetUnit empty), or a refusal with its reason. Every edit carries
@@ -48,10 +52,16 @@ type
 /// an ancestor (unsupported-member); virtual / dynamic / abstract / override / reintroduce / message members and a
 /// body that calls inherited (virtual-chain); published members and default-visibility members of a form unit
 /// (published); a member a .dfm names (dfm-reference); default visibility, or a strict private member a staying
-/// member uses, in a pull-up (visibility); a generic class on either side (generic-class); a target in another unit
-/// (cross-unit); moved text that uses a member that stays, Self, or a TObject method in a delegated body (self-use);
-/// a name the target, its ancestors or its descendants already carry (name-clash); several fields of the target type
-/// without --via (ambiguous-via). Not thread-safe per store connection.</remarks>
+/// member uses, in a pull-up (visibility); a generic class on either side (generic-class); a target in the
+/// implementation section of another unit or in a file that is not a unit (cross-unit); moved text that uses a member
+/// that stays, Self, or a TObject method in a delegated body (self-use); a name the target, its ancestors or its
+/// descendants already carry (name-clash); several fields of the target type without --via (ambiguous-via).
+/// Across units also: moved text naming an implementation-section symbol, a program symbol, or a private / protected
+/// member of a class outside the target's chain in another unit (not-visible); a uses entry of the target's interface
+/// that closes a cycle (uses-cycle); a pull-up of a private or strict private member used outside the moved text, or
+/// of a protected member used outside a method of a descendant of the target, from another unit (visibility, unless
+/// pRequest.Widen: then it is declared public and the plan's Visibility says so). Callers are never edited. Not
+/// thread-safe per store connection.</remarks>
 function PlanMoveClassMember(const pStore: ISymbolStore; const pRequest: TMoveClassMemberRequest): TMoveMemberPlan;
 
 implementation
@@ -68,6 +78,11 @@ const
   CCrLf         = #13#10;
   CMaxDepth     = 64;
   CClassKind    = 'class';
+  CIntfSection  = 'interface';
+  CImplSection  = 'implementation';
+  CPublic       = 'public';
+  { the parent kinds whose children are members: reaching one needs no uses entry, only visibility }
+  CMemberParents: array[0..2] of string = ('class', 'record', 'interface');
   CVirtualWords: array[0..5] of string = ('virtual', 'dynamic', 'abstract', 'override', 'reintroduce', 'message');
   CVisibilities: array[0..5] of string = ('strict private', 'strict protected', 'private', 'protected', 'public',
     'published');
@@ -133,6 +148,15 @@ type
     FPath: string;
     FLines: TStringList;
     FMasked: TStringList;
+    { the target class's file: the source file's text again when both live in one unit }
+    FCrossUnit: Boolean;
+    FTgtPath: string;
+    FTgtLines: TStringList;
+    FTgtMasked: TStringList;
+    FTgtSection: string;
+    FNewVis: string;
+    FWidened: string;
+    FNeeds: TList<TMoveMemberNeed>;
     FEdits: TList<TTextEdit>;
     function Query(const pSql: string; const pArgs: array of Variant): TFDQuery;
     function LineOf(pLine: Integer): string;
@@ -143,15 +167,24 @@ type
     procedure FindTarget;
     function FirstAncestor(pClassId: Int64; out pName: string): Int64;
     procedure ChooseMode;
+    procedure CheckReach;
     procedure CheckMember;
+    function InMovedText(pFileId: Int64; pLine: Integer): Boolean;
+    function StrictPrivateUser: string;
+    function CrossUnitUser: string;
     procedure CheckVisibility;
+    procedure AddNeed(pFileId: Int64; const pPath: string; pUnitFileId: Int64; const pSection: string);
+    procedure CollectNeeds;
+    function TargetBodyAnchor: Integer;
+    procedure MoveBody(const pHeader: string; pFrom: Integer; pDelete: Boolean);
     procedure CheckClash;
     procedure CheckSelfUse;
     function FirstNameIn(pLo, pHi: Integer; const pNames: TArray<string>; out pLine: Integer): string;
     procedure LoadText;
     function DeclTextLo: Integer;
     function TargetEndLine: Integer;
-    procedure AddEdit(pKind: TTextEditKind; pLine, pEndLine: Integer; const pText, pExpect: string; pExpectLine: Integer);
+    procedure AddEdit(const pPath: string; pKind: TTextEditKind; pLine, pEndLine: Integer; const pText, pExpect: string;
+      pExpectLine: Integer);
     function Requalified(const pHeaderLine: string): string;
     procedure PlanPullUp;
     procedure PlanDelegate;
@@ -178,6 +211,14 @@ end;
 function StripGenerics(const pName: string): string;
 begin
   Result:= TRegEx.Replace(pName, '<[^<>]*>', '');
+end;
+
+{ The visibility keyword of the member's modifiers. }
+function VisibilityOf(const pModifiers: string): string;
+begin
+  Result:= '';
+  for var V in CVisibilities do
+    if ContainsText(pModifiers, V) then Exit(V);
 end;
 
 { The text after the last dot. }
@@ -272,12 +313,18 @@ begin
   FStaying:= TList<Int64>.Create;
   FLines:= TStringList.Create;
   FMasked:= TStringList.Create;
+  FTgtLines:= TStringList.Create;
+  FTgtMasked:= TStringList.Create;
+  FNeeds:= TList<TMoveMemberNeed>.Create;
   FEdits:= TList<TTextEdit>.Create;
 end;
 
 destructor TCmPlanner.Destroy;
 begin
   FEdits.Free;
+  FNeeds.Free;
+  FTgtMasked.Free;
+  FTgtLines.Free;
   FMasked.Free;
   FLines.Free;
   FStaying.Free;
@@ -436,8 +483,7 @@ begin
   if (FSource.Generics <> '') or (FTarget.Generics <> '') then
     Refuse(mmrGenericClass, '%s or %s has type parameters; generic classes move in a later slice', [FSource.Name,
       FTarget.Name]);
-  if FTarget.FileId <> FSource.FileId then
-    Refuse(mmrCrossUnit, '%s lives in another unit than %s; slice 2 moves within one unit', [FTarget.QName, FSource.Name]);
+  CheckReach;
   { pull-up: the target is on the class's ancestor chain; the classes passed on the way stay behind }
   FStaying.Add(FSource.Id);
   var Cur:= FSource.Id;
@@ -487,6 +533,30 @@ begin
   else
     FVia:= Fields[0];
   FMode:= CModeDelegate;
+end;
+
+{ A target in another file must be a class the member's unit can see: declared in the interface of a unit. }
+procedure TCmPlanner.CheckReach;
+begin
+  var Q:= Query('SELECT COALESCE(s.section, ''''), COALESCE(f.path, '''') FROM symbols s LEFT JOIN files f ON ' +
+    'f.id = s.file_id WHERE s.id = :a', [FTarget.Id]);
+  try
+    if not Q.Eof then
+    begin
+      FTgtSection:= LowerCase(Q.Fields[0].AsString);
+      FTgtPath:= Q.Fields[1].AsString;
+    end;
+  finally
+    Q.Free;
+  end;
+  FCrossUnit:= FTarget.FileId <> FSource.FileId;
+  if not FCrossUnit then Exit;
+  if not SameText(ExtractFileExt(FTgtPath), '.pas') then
+    Refuse(mmrCrossUnit, '%s is declared in %s, which is not a unit; no other unit can use it', [FTarget.QName,
+      ExtractFileName(FTgtPath)]);
+  if FTgtSection <> CIntfSection then
+    Refuse(mmrCrossUnit, '%s is declared in the implementation section of %s; %s cannot see it', [FTarget.QName,
+      ExtractFileName(FTgtPath), FSource.Name]);
 end;
 
 procedure TCmPlanner.CheckMember;
@@ -548,6 +618,11 @@ begin
     Refuse(mmrCallerOutsideIndex, '%s: the index names this file but it is not on disk', [ExtractFileName(FPath)]);
   FLines.Text:= TFile.ReadAllText(FPath);
   MaskLines(FLines, FMasked);
+  if not FCrossUnit then FTgtPath:= FPath;
+  if (FTgtPath = '') or not TFile.Exists(FTgtPath) then
+    Refuse(mmrCallerOutsideIndex, '%s: the index names this file but it is not on disk', [ExtractFileName(FTgtPath)]);
+  FTgtLines.Text:= TFile.ReadAllText(FTgtPath);
+  MaskLines(FTgtLines, FTgtMasked);
 end;
 
 { The first of pNames written as a whole word on lines pLo..pHi of the masked text; '' when none is. }
@@ -565,14 +640,11 @@ begin
   Result:= '';
 end;
 
-procedure TCmPlanner.CheckVisibility;
+{ A strict private member is invisible to the members that stay in the class once it lives in the ancestor: the first
+  staying member that names it, as a reason; '' when none does. }
+function TCmPlanner.StrictPrivateUser: string;
 begin
-  if FMode <> CModePullUp then Exit;
-  if not FMember.VisExplicit then
-    Refuse(mmrVisibility, '%s is declared before any visibility keyword; its visibility depends on $M and the class, ' +
-      'so the planner cannot keep it', [FReq.Symbol]);
-  if not ContainsText(FMember.Modifiers, 'strict private') then Exit;
-  { a strict private member is invisible to the members that stay in the class once it lives in the ancestor }
+  Result:= '';
   var Q:= Query('SELECT name, start_line, end_line, COALESCE(impl_start_line, 0), COALESCE(impl_end_line, 0) FROM symbols ' +
     'WHERE parent_id = :a AND id <> :b ORDER BY start_line', [FSource.Id, FMember.Id]);
   try
@@ -581,13 +653,100 @@ begin
       var L: Integer;
       if (FirstNameIn(Q.Fields[1].AsInteger, Q.Fields[2].AsInteger, [FMember.Name], L) <> '') or
         ((Q.Fields[3].AsInteger > 0) and (FirstNameIn(Q.Fields[3].AsInteger, Q.Fields[4].AsInteger, [FMember.Name], L) <> '')) then
-        Refuse(mmrVisibility, '%s is strict private and %s, which stays in %s, uses it (%s)', [FMember.Name,
-          Q.Fields[0].AsString, FSource.Name, Place(L)]);
+        Exit(Format('%s is strict private and %s, which stays in %s, uses it (%s)', [FMember.Name, Q.Fields[0].AsString,
+          FSource.Name, Place(L)]));
       Q.Next;
     end;
   finally
     Q.Free;
   end;
+end;
+
+{ Is the line part of the text that moves (the declaration, and a routine's implementation)? }
+function TCmPlanner.InMovedText(pFileId: Int64; pLine: Integer): Boolean;
+begin
+  Result:= (pFileId = FMember.FileId) and (InRange(pLine, FMember.StartLine, FMember.EndLine) or
+    ((FMember.ImplStart > 0) and InRange(pLine, FMember.ImplStart, FMember.ImplEnd)));
+end;
+
+{ Pull-up across units: the first user that could not see the member once it is declared in the target's unit, as a
+  reason; '' when every user still can. Private: any user outside the target unit. Protected: a user outside the
+  target unit that is not inside a method of a descendant of the target. }
+function TCmPlanner.CrossUnitUser: string;
+begin
+  Result:= '';
+  if not MatchText(FNewVis, ['private', 'strict private', 'protected', 'strict protected']) then Exit;
+  var IsProtected:= ContainsText(FNewVis, 'protected');
+  { the target's indexed descendants: their methods may use a protected member of it }
+  var Down:= TList<Int64>.Create;
+  try
+    Down.Add(FTarget.Id);
+    var Next:= 0;
+    while IsProtected and (Next < Down.Count) and (Down.Count < CMaxDepth * CMaxDepth) do
+    begin
+      var Q:= Query('SELECT symbol_id FROM type_ancestors WHERE ancestor_symbol_id = :a ORDER BY symbol_id', [Down[Next]]);
+      try
+        while not Q.Eof do
+        begin
+          if not Down.Contains(Q.Fields[0].AsLargeInt) then Down.Add(Q.Fields[0].AsLargeInt);
+          Q.Next;
+        end;
+      finally
+        Q.Free;
+      end;
+      Inc(Next);
+    end;
+    var Q:= Query('SELECT r.file_id, r.start_line, f.path FROM refs r JOIN files f ON f.id = r.file_id ' +
+      'WHERE r.symbol_id = :a OR r.id IN (SELECT ref_id FROM call_edges WHERE target_symbol_id = :a) ' +
+      'ORDER BY f.path, r.start_line, r.start_col', [FMember.Id]);
+    try
+      while not Q.Eof do
+      begin
+        var FileId:= Q.Fields[0].AsLargeInt;
+        var Line:= Q.Fields[1].AsInteger;
+        var Seen:= (FileId = FTarget.FileId) or InMovedText(FileId, Line);
+        if not Seen and IsProtected then
+        begin
+          var M:= Query('SELECT parent_id FROM symbols WHERE COALESCE(NULLIF(impl_file_id, 0), file_id) = :a AND ' +
+            'COALESCE(impl_start_line, 0) > 0 AND :b BETWEEN impl_start_line AND impl_end_line ORDER BY impl_start_line DESC',
+            [FileId, Line]);
+          try
+            while not M.Eof and not Seen do
+            begin
+              Seen:= Down.Contains(M.Fields[0].AsLargeInt);
+              M.Next;
+            end;
+          finally
+            M.Free;
+          end;
+        end;
+        if not Seen then
+          Exit(Format('%s is %s and %s:%d uses it, where %s.%s in %s would not be visible', [FMember.Name, FNewVis,
+            ExtractFileName(Q.Fields[2].AsString), Line, FTarget.Name, FMember.Name, ExtractFileName(FTgtPath)]));
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+  finally
+    Down.Free;
+  end;
+end;
+
+procedure TCmPlanner.CheckVisibility;
+begin
+  FNewVis:= VisibilityOf(FMember.Modifiers);
+  if FMode <> CModePullUp then Exit;
+  if not FMember.VisExplicit then
+    Refuse(mmrVisibility, '%s is declared before any visibility keyword; its visibility depends on $M and the class, ' +
+      'so the planner cannot keep it', [FReq.Symbol]);
+  var Blocker:= if ContainsText(FMember.Modifiers, 'strict private') then StrictPrivateUser else '';
+  if (Blocker = '') and FCrossUnit then Blocker:= CrossUnitUser;
+  if Blocker = '' then Exit;
+  if not FReq.Widen then
+    Refuse(mmrVisibility, '%s; pass --widen-visibility to declare it public in %s', [Blocker, FTarget.Name]);
+  FWidened:= FNewVis + ' -> ' + CPublic;
+  FNewVis:= CPublic;
 end;
 
 procedure TCmPlanner.CheckClash;
@@ -724,19 +883,21 @@ begin
   while StartsStr('///', Trim(LineOf(Result - 1))) do Dec(Result);
 end;
 
-{ The target class's `end;` line. }
+{ The target class's `end;` line (in the target's file). }
 function TCmPlanner.TargetEndLine: Integer;
 begin
   Result:= FTarget.EndLine;
-  if not TRegEx.IsMatch(Trim(FMasked[Result - 1]), '^end\s*;?$', [roIgnoreCase]) then
-    Refuse(mmrUnparsedSite, '%s: the end of %s shares its line with something else', [Place(Result), FTarget.Name]);
+  if not InRange(Result, 1, FTgtMasked.Count) or
+    not TRegEx.IsMatch(Trim(FTgtMasked[Result - 1]), '^end\s*;?$', [roIgnoreCase]) then
+    Refuse(mmrUnparsedSite, '%s:%d: the end of %s shares its line with something else', [ExtractFileName(FTgtPath), Result,
+      FTarget.Name]);
 end;
 
-procedure TCmPlanner.AddEdit(pKind: TTextEditKind; pLine, pEndLine: Integer; const pText, pExpect: string;
-  pExpectLine: Integer);
+procedure TCmPlanner.AddEdit(const pPath: string; pKind: TTextEditKind; pLine, pEndLine: Integer; const pText,
+  pExpect: string; pExpectLine: Integer);
 begin
   var E:= Default(TTextEdit);
-  E.FilePath:= FPath;
+  E.FilePath:= pPath;
   E.Kind:= pKind;
   E.Line:= pLine;
   E.EndLine:= pEndLine;
@@ -758,14 +919,6 @@ begin
   Result:= TRegEx.Replace(pHeaderLine, Rx, FTarget.Name + '$1', [roIgnoreCase]);
 end;
 
-{ The visibility keyword of the member's modifiers. }
-function VisibilityOf(const pModifiers: string): string;
-begin
-  Result:= '';
-  for var V in CVisibilities do
-    if ContainsText(pModifiers, V) then Exit(V);
-end;
-
 { The routine needs an implementation in this file. }
 procedure CheckImpl(const pMember: TCmSym; const pPlace: string);
 begin
@@ -774,21 +927,191 @@ begin
     Refuse(mmrUnparsedSite, '%s is implemented in another file (an include)', [pPlace]);
 end;
 
+{ The unit name of a file: its name without folder and extension. }
+function UnitOfPath(const pPath: string): string;
+begin
+  Result:= ChangeFileExt(ExtractFileName(pPath), '');
+end;
+
+{ The first word of a trimmed, lowercased line, a trailing dot kept ('end.'). }
+function AnchorWord(const pLine: string): string;
+begin
+  var S:= LowerCase(Trim(pLine));
+  var I:= 1;
+  while (I <= Length(S)) and CharInSet(S[I], ['a'..'z', '0'..'9', '_', '.']) do Inc(I);
+  Result:= Copy(S, 1, I - 1);
+end;
+
+procedure TCmPlanner.AddNeed(pFileId: Int64; const pPath: string; pUnitFileId: Int64; const pSection: string);
+begin
+  var N: TMoveMemberNeed;
+  N.FileId:= pFileId;
+  N.UnitName:= UnitOfPath(pPath);
+  N.UnitFileId:= pUnitFileId;
+  N.Section:= pSection;
+  FNeeds.Add(N);
+end;
+
+{ Across units: what the moved text names. A unit-level symbol of another unit becomes a uses entry of the target's
+  unit (interface for the declaration, implementation for the body); what that unit could not see refuses. }
+procedure TCmPlanner.CollectNeeds;
+begin
+  if not FCrossUnit then Exit;
+  var DeclSec:= if FTgtSection = CImplSection then CImplSection else CIntfSection;
+  var Prefix:= LowerCase(FMember.QName) + '.';
+  var BodyLo:= if IsRoutine then FMember.ImplStart else 0;
+  var BodyHi:= if IsRoutine then FMember.ImplEnd else 0;
+  var UnresolvedDecl:= False;
+  var UnresolvedBody:= False;
+  { the target's class and its ancestors: what the moved text reaches of them is reached by inheritance or as public }
+  var Chain:= TList<Int64>.Create;
+  try
+    Chain.Add(FTarget.Id);
+    var Cur:= FTarget.Id;
+    for var Depth:= 1 to CMaxDepth do
+    begin
+      var AncName: string;
+      Cur:= FirstAncestor(Cur, AncName);
+      if (Cur = 0) or Chain.Contains(Cur) then Break;
+      Chain.Add(Cur);
+    end;
+    var Q:= Query('SELECT r.name_text, COALESCE(r.symbol_id, 0), r.start_line, COALESCE(d.qualified_name, ''''), ' +
+      'COALESCE(d.file_id, 0), COALESCE(d.section, ''''), COALESCE(d.start_line, 0), COALESCE(d.parent_id, 0), ' +
+      'COALESCE(p.kind, ''''), COALESCE(d.modifiers, ''''), COALESCE(f.path, ''''), COALESCE(p.name, '''') FROM refs r ' +
+      'LEFT JOIN symbols d ON d.id = r.symbol_id LEFT JOIN symbols p ON p.id = d.parent_id ' +
+      'LEFT JOIN files f ON f.id = d.file_id WHERE r.file_id = :a AND ((r.start_line BETWEEN :b AND :c) OR ' +
+      '(r.start_line BETWEEN :d AND :e)) ORDER BY r.start_line, r.start_col',
+      [FMember.FileId, FMember.StartLine, FMember.EndLine, BodyLo, BodyHi]);
+    try
+      while not Q.Eof do
+      begin
+        var RefName:= Q.Fields[0].AsString;
+        var SymId:= Q.Fields[1].AsLargeInt;
+        var Line:= Q.Fields[2].AsInteger;
+        var InDecl:= InRange(Line, FMember.StartLine, FMember.EndLine);
+        var DFile:= Q.Fields[4].AsLargeInt;
+        var DPath:= Q.Fields[10].AsString;
+        var ParentId:= Q.Fields[7].AsLargeInt;
+        if SymId = 0 then
+        begin
+          if not SameText(RefName, 'Result') then
+            if InDecl then UnresolvedDecl:= True else UnresolvedBody:= True;
+        end
+        else if (SymId = FMember.Id) or (ParentId = FMember.Id) or StartsText(Prefix, Q.Fields[3].AsString) or
+          ((SymId = FSource.Id) and (Line = FMember.ImplStart)) or (DFile = FTarget.FileId) then
+          { the member's own parts, the header's class qualifier, and what the target's unit declares need nothing }
+        else if MatchText(Q.Fields[8].AsString, CMemberParents) then
+        begin
+          { a member: no uses entry, but private / protected ones of a class outside the target's chain stay behind }
+          if not Chain.Contains(ParentId) and (ContainsText(Q.Fields[9].AsString, 'private') or
+            ContainsText(Q.Fields[9].AsString, 'protected')) then
+            Refuse(mmrNotVisible, '%s names %s.%s (%s:%d), %s in %s; %s in %s cannot see it', [FReq.Symbol,
+              Q.Fields[11].AsString, RefName, ExtractFileName(DPath), Line, VisibilityOf(Q.Fields[9].AsString),
+              ExtractFileName(DPath), FTarget.Name, ExtractFileName(FTgtPath)]);
+        end
+        else if SameText(Q.Fields[5].AsString, CImplSection) then
+          Refuse(mmrNotVisible, '%s names %s (%s:%d), declared in the implementation section of %s; %s cannot see it',
+            [FReq.Symbol, RefName, ExtractFileName(DPath), Q.Fields[6].AsInteger, UnitOfPath(DPath), ExtractFileName(FTgtPath)])
+        else if SameText(ExtractFileExt(DPath), '.dpr') then
+          Refuse(mmrNotVisible, '%s names %s, declared in the program %s; a unit cannot use a program', [FReq.Symbol, RefName,
+            ExtractFileName(DPath)])
+        else if not SameText(ExtractFileExt(DPath), '.pas') then
+          Refuse(mmrUnparsedSite, '%s names %s, declared in %s (not a unit); the planner cannot name its unit',
+            [FReq.Symbol, RefName, ExtractFileName(DPath)])
+        else
+          AddNeed(FTarget.FileId, DPath, DFile, if InDecl then DeclSec else CImplSection);
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+  finally
+    Chain.Free;
+  end;
+  { an unresolved name may come from any library unit the member's unit uses there: the target gains the ones it lacks
+    (F20's compile-safe superset) }
+  if UnresolvedDecl or UnresolvedBody then
+  begin
+    var Q:= Query('SELECT unit_name, LOWER(section) FROM unit_uses WHERE file_id = :a AND target_file_id IS NULL ' +
+      'ORDER BY start_line, start_col', [FMember.FileId]);
+    try
+      while not Q.Eof do
+      begin
+        var Sec:= Q.Fields[1].AsString;
+        if (Sec = CIntfSection) and UnresolvedDecl then AddNeed(FTarget.FileId, Q.Fields[0].AsString, 0, DeclSec)
+        else if (Sec = CIntfSection) or ((Sec = CImplSection) and UnresolvedBody) then
+          AddNeed(FTarget.FileId, Q.Fields[0].AsString, 0, CImplSection);
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+  end;
+  { a delegate: the member's unit calls the target through the field, so it must see the target's unit (it does when
+    the field's type resolves; the need is then dropped as met) }
+  if FMode = CModeDelegate then
+  begin
+    var Q:= Query('SELECT COALESCE(section, '''') FROM symbols WHERE id = :a', [FSource.Id]);
+    try
+      AddNeed(FSource.FileId, FTgtPath, FTarget.FileId,
+        if (not Q.Eof) and SameText(Q.Fields[0].AsString, CImplSection) then CImplSection else CIntfSection);
+    finally
+      Q.Free;
+    end;
+  end;
+end;
+
+{ The target's line a moved body goes above: initialization / finalization, else the final end. }
+function TCmPlanner.TargetBodyAnchor: Integer;
+begin
+  Result:= 0;
+  var Impl:= 0;
+  for var L:= 1 to FTgtMasked.Count do
+  begin
+    var W:= AnchorWord(FTgtMasked[L - 1]);
+    if (W = CImplSection) and (Impl = 0) then Impl:= L
+    else if ((W = 'initialization') or (W = 'finalization')) and (Impl > 0) then Exit(L);
+  end;
+  if Impl > 0 then
+    for var L:= FTgtMasked.Count downto Impl + 1 do
+      if StartsStr('end.', AnchorWord(FTgtMasked[L - 1])) then Exit(L);
+  if Result = 0 then
+    Refuse(mmrUnparsedSite, '%s: no implementation line or no final end.', [ExtractFileName(FTgtPath)]);
+end;
+
+{ Across units: the implementation -- pHeader, then the source lines pFrom..ImplEnd -- goes into the target's
+  implementation; pDelete = the source loses ImplStart..ImplEnd (with the `///` lines above, and one blank line). }
+procedure TCmPlanner.MoveBody(const pHeader: string; pFrom: Integer; pDelete: Boolean);
+begin
+  var Lo:= FMember.ImplStart;
+  if pDelete then
+    while StartsStr('///', Trim(LineOf(Lo - 1))) do Dec(Lo);
+  var Text:= '';
+  for var L:= Lo to FMember.ImplStart - 1 do Text:= Text + LineOf(L) + CCrLf;
+  Text:= Text + pHeader;
+  for var L:= pFrom to FMember.ImplEnd do Text:= Text + CCrLf + LineOf(L);
+  var Anchor:= TargetBodyAnchor;
+  var Before:= if InRange(Anchor - 1, 1, FTgtLines.Count) and (Trim(FTgtLines[Anchor - 2]) = '') then '' else CCrLf;
+  AddEdit(FTgtPath, tekInsertLines, Anchor - 1, 0, Before + Text + CCrLf, AnchorWord(FTgtLines[Anchor - 1]), Anchor);
+  if not pDelete then Exit;
+  var Hi:= FMember.ImplEnd;
+  if (Trim(LineOf(Lo - 1)) = '') and (Trim(LineOf(Hi + 1)) = '') and InRange(Hi + 1, 1, FLines.Count) then Inc(Hi);
+  AddEdit(FPath, tekDeleteLines, Lo, Hi, '', FMember.Name, FMember.ImplStart);
+end;
+
 procedure TCmPlanner.PlanPullUp;
 begin
   var Lo:= DeclTextLo;
   var EndL:= TargetEndLine;
-  var Indent:= IndentOf(LineOf(EndL));
-  var Text:= Indent + VisibilityOf(FMember.Modifiers);
+  var Text:= IndentOf(FTgtLines[EndL - 1]) + FNewVis;
   for var L:= Lo to FMember.EndLine do Text:= Text + CCrLf + LineOf(L);
-  AddEdit(tekDeleteLines, Lo, FMember.EndLine, '', FMember.Name, FMember.StartLine);
-  AddEdit(tekInsertLines, EndL - 1, 0, Text, 'end', EndL);
-  if IsRoutine then
-  begin
-    CheckImpl(FMember, FReq.Symbol);
-    var Old:= LineOf(FMember.ImplStart);
-    AddEdit(tekReplaceLines, FMember.ImplStart, FMember.ImplStart, Requalified(Old), Old, 0);
-  end;
+  AddEdit(FPath, tekDeleteLines, Lo, FMember.EndLine, '', FMember.Name, FMember.StartLine);
+  AddEdit(FTgtPath, tekInsertLines, EndL - 1, 0, Text, 'end', EndL);
+  if not IsRoutine then Exit;
+  CheckImpl(FMember, FReq.Symbol);
+  var Old:= LineOf(FMember.ImplStart);
+  if FCrossUnit then MoveBody(Requalified(Old), FMember.ImplStart + 1, True)
+  else AddEdit(FPath, tekReplaceLines, FMember.ImplStart, FMember.ImplStart, Requalified(Old), Old, 0);
 end;
 
 procedure TCmPlanner.PlanDelegate;
@@ -796,9 +1119,9 @@ begin
   CheckImpl(FMember, FReq.Symbol);
   var Lo:= DeclTextLo;
   var EndL:= TargetEndLine;
-  var Decl:= IndentOf(LineOf(EndL)) + 'public';
+  var Decl:= IndentOf(FTgtLines[EndL - 1]) + CPublic;
   for var L:= Lo to FMember.EndLine do Decl:= Decl + CCrLf + LineOf(L);
-  AddEdit(tekInsertLines, EndL - 1, 0, Decl, 'end', EndL);
+  AddEdit(FTgtPath, tekInsertLines, EndL - 1, 0, Decl, 'end', EndL);
   { the header runs to the first line that starts a declaration block or the body }
   var HeaderEnd:= FMember.ImplStart;
   while (HeaderEnd < FMember.ImplEnd) and not MatchText(FirstWord(Trim(FMasked[HeaderEnd])), CHeaderEnders) do
@@ -823,24 +1146,33 @@ begin
   end;
   var Call:= FVia + '.' + FMember.Name + (if Length(Args) > 0 then '(' + string.Join(', ', Args) + ')' else '');
   var IsFunction:= FirstWord(Trim(FMasked[FMember.StartLine - 1])) = 'function';
-  var Text:= 'begin' + CCrLf + '  ' + (if IsFunction then 'Result := ' else '') + Call + ';' + CCrLf + 'end;' + CCrLf + CCrLf +
-    Header;
-  for var L:= HeaderEnd + 1 to FMember.ImplEnd do Text:= Text + CCrLf + LineOf(L);
-  AddEdit(tekReplaceLines, HeaderEnd + 1, FMember.ImplEnd, Text, LineOf(HeaderEnd + 1), 0);
+  var Text:= 'begin' + CCrLf + '  ' + (if IsFunction then 'Result := ' else '') + Call + ';' + CCrLf + 'end;';
+  if FCrossUnit then MoveBody(Header, HeaderEnd + 1, False)
+  else
+  begin
+    Text:= Text + CCrLf + CCrLf + Header;
+    for var L:= HeaderEnd + 1 to FMember.ImplEnd do Text:= Text + CCrLf + LineOf(L);
+  end;
+  AddEdit(FPath, tekReplaceLines, HeaderEnd + 1, FMember.ImplEnd, Text, LineOf(HeaderEnd + 1), 0);
 end;
 
 procedure TCmPlanner.CheckRootsAndFresh;
 begin
-  if Length(FReq.Roots) > 0 then
+  var Paths: TArray<string>:= [FPath];
+  if FCrossUnit then Paths:= Paths + [FTgtPath];
+  for var Path in Paths do
   begin
-    var Inside:= False;
-    for var R in FReq.Roots do
-      if StartsText(IncludeTrailingPathDelimiter(ExpandFileName(R)), ExpandFileName(FPath)) then Inside:= True;
-    if not Inside then
-      Refuse(mmrCallerOutsideIndex, '%s lies outside the roots the plan may edit', [ExtractFileName(FPath)]);
+    if Length(FReq.Roots) > 0 then
+    begin
+      var Inside:= False;
+      for var R in FReq.Roots do
+        if StartsText(IncludeTrailingPathDelimiter(ExpandFileName(R)), ExpandFileName(Path)) then Inside:= True;
+      if not Inside then
+        Refuse(mmrCallerOutsideIndex, '%s lies outside the roots the plan may edit', [ExtractFileName(Path)]);
+    end;
+    if not IsFileCurrent(FStore, Path) then
+      Refuse(mmrStaleFile, '%s changed since it was indexed; reindex, then plan again', [ExtractFileName(Path)]);
   end;
-  if not IsFileCurrent(FStore, FPath) then
-    Refuse(mmrStaleFile, '%s changed since it was indexed; reindex, then plan again', [ExtractFileName(FPath)]);
 end;
 
 procedure TCmPlanner.Run(var pPlan: TMoveMemberPlan);
@@ -860,14 +1192,20 @@ begin
   CheckVisibility;
   CheckClash;
   CheckSelfUse;
+  CollectNeeds;
   if FMode = CModePullUp then PlanPullUp else PlanDelegate;
-  FEdits.Sort(TComparer<TTextEdit>.Construct(
+  pPlan.Visibility:= FWidened;
+  pPlan.Edits:= FEdits.ToArray;
+  PlanMoveMemberUses(FStore, FNeeds.ToArray, pPlan);
+  if pPlan.Refused then raise ECmRefused.Create(pPlan.Refusal, pPlan.Reason);
+  TArray.Sort<TTextEdit>(pPlan.Edits, TComparer<TTextEdit>.Construct(
     function(const pA, pB: TTextEdit): Integer
     begin
-      Result:= pA.Line - pB.Line;
+      Result:= CompareText(ExtractFileName(pA.FilePath), ExtractFileName(pB.FilePath));
+      if Result = 0 then Result:= pA.Line - pB.Line;
       if Result = 0 then Result:= Ord(pA.Kind) - Ord(pB.Kind);
+      if Result = 0 then Result:= pA.Col - pB.Col;
     end));
-  pPlan.Edits:= FEdits.ToArray;
 end;
 
 function PlanMoveClassMember(const pStore: ISymbolStore; const pRequest: TMoveClassMemberRequest): TMoveMemberPlan;
@@ -892,6 +1230,7 @@ begin
         Result.Reason:= E.Message;
         Result.Edits:= nil;
         Result.UsesAdded:= nil;
+        Result.Visibility:= '';
       end;
     end;
   finally
