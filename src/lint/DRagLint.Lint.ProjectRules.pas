@@ -2076,7 +2076,7 @@ begin
   Result:= nil;
   if AStore = nil then Exit;
   Rows:= AStore.FindDuplicateGlobalDecls;
-  if Length(Rows) = 0 then Exit;
+  { No early Exit on an empty Rows: the project may hold no duplicate at all and still mask a library declaration (N45B). }
   Findings:= TList<TLintFinding>.Create;
   Seen    := TDictionary<string, Boolean>.Create;
   SitesOf := TDictionary<string, TArray<Integer>>.Create;
