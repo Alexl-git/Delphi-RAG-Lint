@@ -235,7 +235,7 @@ const
        + 'Returns a refactor-preview/1 document (files with unified hunks, apply_cmd, or refused with a named code such as no-such-part, dynamic-reference, stale-plan). To apply, run the apply_cmd on the command line.')
   );
 
-  ARGS: array[0..70] of TArgSpec = (
+  ARGS: array[0..71] of TArgSpec = (
     (Tool: T_FIND_UNIT; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The symbol, bare name (e.g. TStringList)'),
     (Tool: T_FIND_UNIT; Name: 'in'; Switch: '--in'; Kind: akText; Required: True; Help: 'The source file that needs the symbol'),
     (Tool: T_FIND_UNIT; Name: 'place'; Switch: '--place'; Kind: akText; Help: 'Comma list of library, project, repository: where the unit may be declared (optional, default all)'),
