@@ -99,7 +99,7 @@ type
     class function Lookup(pQuery: TFDQuery; const pName: TDocName): TOutcome; static;
     procedure AddLink(const pMention: TMention; const pOutcome: TOutcome; pAt: TDictionary<string, Integer>);
   public
-    /// <summary>Creates an empty set.</summary>
+    /// <summary>Constructor: creates an empty set.</summary>
     constructor Create;
     /// <summary>Frees the lists.</summary>
     destructor Destroy; override;
