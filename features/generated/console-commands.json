@@ -13838,6 +13838,96 @@
       ]
     },
     {
+      "verb": "typefacts",
+      "group": "Compiler integration",
+      "groupId": "compiler",
+      "entry": "typefacts",
+      "title": "typefacts",
+      "about": "Asks DelphiLSP the static type of names the index cannot type and keeps the answers in a sidecar beside the index",
+      "wikiPage": "typefacts",
+      "usage": "typefacts --project <x.dproj|x.dpr> --db PATH [--sites doubtful|all] [--max-sites <n>] [--budget-s <n>] [--timeout-ms <n>] [--in-flight <n>] [--facts <file>] [--rebuild] [--delphi-lsp-config <file>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--dry-run] [--json]",
+      "summary": "see wiki page: typefacts",
+      "writes": true,
+      "params": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj|x.dpr>",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--db",
+          "arg": "PATH",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--sites",
+          "arg": "doubtful|all",
+          "kind": "enum",
+          "values": ["doubtful", "all"]
+        },
+        {
+          "name": "--max-sites",
+          "arg": "<n>",
+          "kind": "int"
+        },
+        {
+          "name": "--budget-s",
+          "arg": "<n>",
+          "kind": "int"
+        },
+        {
+          "name": "--timeout-ms",
+          "arg": "<n>",
+          "kind": "int"
+        },
+        {
+          "name": "--in-flight",
+          "arg": "<n>",
+          "kind": "int"
+        },
+        {
+          "name": "--facts",
+          "arg": "<file>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--rebuild",
+          "kind": "switch"
+        },
+        {
+          "name": "--delphi-lsp-config",
+          "arg": "<file>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--delphi-lsp",
+          "arg": "<exe>",
+          "kind": "value"
+        },
+        {
+          "name": "--delphi-lsp-bits",
+          "arg": "32|64",
+          "kind": "enum",
+          "values": ["32", "64"]
+        },
+        {
+          "name": "--trace",
+          "arg": "<file>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--dry-run",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        }
+      ]
+    },
+    {
       "verb": "usages",
       "group": "Search and navigation",
       "groupId": "search-navigation",

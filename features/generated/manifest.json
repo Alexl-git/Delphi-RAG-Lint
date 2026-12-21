@@ -17444,6 +17444,102 @@
       }
     },
     {
+      "id": "typefacts",
+      "title": "typefacts",
+      "group": "compiler",
+      "owner": "ENGINE",
+      "status": "experimental",
+      "since": "2.1.0",
+      "summary": "Asks DelphiLSP the static type of names the index cannot type and keeps the answers in a sidecar beside the index",
+      "intro": "Experimental verb (2.2 typed rules, first slices): chooses the doubtful sites of the project's own units, asks DelphiLSP a hover for each (a definition only when the hover has no link), stores the facts in <db base>.typefacts.sqlite and re-asks only missing or stale sites; the index is read-only.",
+      "wikiPage": "typefacts",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "typefacts",
+          "example": "drag-lint typefacts --project <x.dproj> --db <db>",
+          "usage": "drag-lint typefacts --project <x.dproj|x.dpr> --db PATH [--sites doubtful|all] [--max-sites <n>] [--budget-s <n>] [--timeout-ms <n>] [--in-flight <n>] [--facts <file>] [--rebuild] [--delphi-lsp-config <file>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--dry-run] [--json]",
+          "flags": [
+            {
+              "name": "--project",
+              "arg": "<x.dproj|x.dpr>"
+            },
+            {
+              "name": "--db",
+              "arg": "PATH"
+            },
+            {
+              "name": "--sites"
+            },
+            {
+              "name": "--max-sites",
+              "arg": "<n>"
+            },
+            {
+              "name": "--budget-s",
+              "arg": "<n>"
+            },
+            {
+              "name": "--timeout-ms",
+              "arg": "<n>"
+            },
+            {
+              "name": "--in-flight",
+              "arg": "<n>"
+            },
+            {
+              "name": "--facts",
+              "arg": "<file>"
+            },
+            {
+              "name": "--rebuild"
+            },
+            {
+              "name": "--delphi-lsp-config",
+              "arg": "<file>"
+            },
+            {
+              "name": "--delphi-lsp",
+              "arg": "<exe>"
+            },
+            {
+              "name": "--delphi-lsp-bits"
+            },
+            {
+              "name": "--trace",
+              "arg": "<file>"
+            },
+            {
+              "name": "--dry-run"
+            },
+            {
+              "name": "--json"
+            }
+          ]
+        }
+      ],
+      "audience": "agent",
+      "related": ["verify-edit", "verify-index"],
+      "questions": [
+        {
+          "ask": "What type does the compiler give the names the index could not type?",
+          "command": "drag-lint typefacts --project <x.dproj> --db <db>"
+        }
+      ],
+      "notes": "experimental: slices S0+S1 of the 2.2 typed-rules design; the typed rules that read the facts come later. Needs RAD Studio's DelphiLSP and the project's .delphilsp.json.",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
+      "verified": {
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.0.0",
+        "surfaceHash": "ed31c83f2303c110c471f9952973b30121dad2deb917f0585933aedfbba43e48"
+      }
+    },
+    {
       "id": "verify-edit",
       "title": "verify-edit",
       "group": "compiler",

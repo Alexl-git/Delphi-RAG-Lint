@@ -487,6 +487,7 @@ Compile, fold compiler output into findings, preprocess.
 | [preprocess-file](preprocess-file) | `preprocess-file` |  |
 | [project-facts](Features) | `project-facts` |  |
 | [Recover Buffer-Compile Files](Recover-Buffer-Compile-Files) | About window: Recover Buffer-Compile Files |  |
+| [typefacts](typefacts) | `typefacts` | experimental |
 | [verify-edit](verify-edit) | `verify-edit` |  |
 
 ## Database and Firebird
