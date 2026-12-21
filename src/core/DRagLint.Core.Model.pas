@@ -228,7 +228,7 @@ const
     * parser: ref-gap G6, a member read off a call-rooted receiver (H.Names().FLeaf)
       now emits a refs row (Parser.Delphi13.IsCallRootedReceiver, complement of G5),
       so ref_types, member_accesses and call_edges grow for those shapes. Guards
-      run_ref_type_helpers, run_facts_ref_types. The resolver code is unchanged. }
+      DLTester twin of run_ref_type_helpers (retired 2.2), run_facts_ref_types. The resolver code is unchanged. }
   { 1.32.0 -> 1.33.0 (2026-11-07, 1.46, lane/146-int -- ONE bump for the wave, over 1.45 which never deployed):
     * grammar b12b539: a final `external L name '...'` with no `;` parses (E-SHLOBJ-PARSE, lane b2).
     * parser: refs for `inherited X`, property specifiers (property-spec), `for .. in` iterators, record-constant
@@ -389,7 +389,7 @@ const
   /// fix, and the calls resolve executed in THREE of them -- incremental scope
   /// is decided by changed FILES, and a changed resolver is not a changed file.
   /// <para>The surface is scoped BY FUNCTION, in tests\resolver-surface.txt, and
-  /// guarded by tests\autotest\run_resolver_version_guard.ps1.</para>
+  /// guarded by the DLTester twin DLT.T4cs5.ResolverVersionGuard (area t4cs5; run_resolver_version_guard.ps1 retired 2.2).</para>
   /// </remarks>
   /// <para>1.1.0-alpha -&gt; 1.2.0-alpha (2026-09-09): PickAncestorCandidateByScope
   /// gained rule 0 -- content-identical copies of one declaration collapse to a
