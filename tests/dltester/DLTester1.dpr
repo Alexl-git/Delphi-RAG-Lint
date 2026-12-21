@@ -617,7 +617,8 @@ uses
   DLT.Area.V230xres23e in 'areas\v230xres23e\DLT.Area.V230xres23e.pas',
   DLT.V230xres23e.Chains in 'areas\v230xres23e\DLT.V230xres23e.Chains.pas',
   DLT.V230xres23e.LibHelpers in 'areas\v230xres23e\DLT.V230xres23e.LibHelpers.pas',
-  DLT.Area.V230xres23d in 'areas\v230xres23d\DLT.Area.V230xres23d.pas';
+  DLT.Area.V230xres23d in 'areas\v230xres23d\DLT.Area.V230xres23d.pas',
+  DLT.Area.V230xres23f in 'areas\v230xres23f\DLT.Area.V230xres23f.pas';
 
 const
   EXIT_FAILED = 1;
