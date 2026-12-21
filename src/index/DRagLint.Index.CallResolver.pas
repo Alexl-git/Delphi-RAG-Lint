@@ -1779,6 +1779,16 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LibraryFunctionResultText(const ASite: TReference; const AName: string): string;
+    /// <summary>2.3 XRES23C: True when AName, the head of a call-form receiver `AName(X)`, names a TYPE the library
+    /// binds at ASite -- the hard cast CastHeadReadsAsType misses because the name does not follow the T + capital
+    /// convention (`TcxGridDBColumn(X)`, `TsgDXFViewport(E)`).</summary>
+    /// <param name="ASite">The ref whose receiver starts with the cast; its file's uses decide the binding.</param>
+    /// <param name="AName">The cast head, bare or unit-qualified.</param>
+    /// <returns>False without a library store, for a name the project declares (bare) or a with target may own,
+    /// and when the oracle binds no library type of the name through the site's uses.</returns>
+    /// <remarks>Asked only after LibraryFunctionResultText found no library function of the name, so a routine
+    /// still wins over a type. Not thread-safe: the pass's one resolver.</remarks>
+    function LibraryNamesCastType(const ASite: TReference; const AName: string): Boolean;
     /// <summary>1.70 L-OPAQUE-a2: the type text of `AHead.AMember` / `AHead.AMember(..)` where AHead is a value
     /// declared with a LIBRARY or built-in type (`pText.Trim`, `pMaker.Build`).</summary>
     /// <param name="ASite">FileId, EnclosingSymbolId, StartLine and StartCol are consulted.</param>
@@ -12322,7 +12332,8 @@ var
       cast names (`TRxList(O)[0]`, `PRxRec(P)^`), by name for the oracle, exactly as kind 6 keeps `TFDQuery(DS).Open`;
       the selector after it stops the chain there (StopAtSelector). }
     if (TypeId = 0) and (TypeText = '') then TypeText:= LibraryFunctionResultText(ACallRef, Name);
-    if (TypeId = 0) and (TypeText = '') and CastHeadReadsAsType(Name) then TypeText:= Name;
+    if (TypeId = 0) and (TypeText = '') and (CastHeadReadsAsType(Name) or LibraryNamesCastType(ACallRef, Name)) then
+      TypeText:= Name; { 2.3 XRES23C: a library type off the T + capital convention (`TcxGridDBTableView(V).A.B`) }
     Result:= (TypeId > 0) or (TypeText <> '');
     if Result then CurSeg:= Stripped;
   end;
@@ -13232,7 +13243,8 @@ begin
       its name only when it reads as a type (CastHeadReadsAsType); `(X as T)` always names T. }
     if not ChainHandled then
       AText.Text:= if FnText <> '' then FnText
-        else if not AReceiverExpr.StartsWith(CastType + '(', True) or CastHeadReadsAsType(CastType) then
+        else if not AReceiverExpr.StartsWith(CastType + '(', True) or CastHeadReadsAsType(CastType)
+                or LibraryNamesCastType(ACallRef, CastType) then { 2.3 XRES23C: `TcxGridDBColumn(X).M` }
           NormalizeTypeLeaf(CastType)
         else '';
     Exit;
@@ -18479,6 +18491,32 @@ begin
     LibraryScopeType(ASite.EnclosingSymbolId), FileOwnUses(ASite.FileId));
   { A generic result (`TList<TFoo>`) would lose its arguments as a leaf name: declined. }
   if not Text.Contains('<') then Result:= NormalizeTypeLeaf(Text);
+end;
+
+function TCallResolver.LibraryNamesCastType(const ASite: TReference; const AName: string): Boolean;
+var
+  Handled: Boolean;
+begin
+  Result:= False;
+  if (Length(FExtraStores) = 0) or not IsValidIdent(AName, True) then Exit;
+  var Dot : Integer:= AName.LastIndexOf('.');
+  var Leaf: string := AName.Substring(Dot + 1);
+  var Qual: string := if Dot < 0 then '' else AName.Substring(0, Dot);
+  if (Qual = '') and ProjectDeclaresBare(ASite, Leaf) then Exit;
+  if (Qual <> '') and not FOracle.NamesLibraryUnit(Qual) then Exit;
+  if (Qual = '') and (ASite.EnclosingSymbolId > 0) then
+  begin
+    var Saved: TWithScopeStats:= FWith.Stats;
+    TypeReceiverThroughWith(ASite, Leaf, Handled);
+    FWith.Stats:= Saved;
+    if Handled then Exit;
+  end;
+  FOracle.OwnUses:= FileOwnUses(ASite.FileId); // a tie is re-decided on the file's own uses
+  try
+    Result:= FOracle.BindTypeName(Leaf, 0, FileUsesUnits(ASite.FileId), SiteUsesInOrder(ASite), Qual) <> '';
+  finally
+    FOracle.OwnUses:= nil;
+  end;
 end;
 
 function TCallResolver.LibraryMemberResultText(const ASite: TReference; const AHead, AChain, AMember: string; AElement: Boolean): string;

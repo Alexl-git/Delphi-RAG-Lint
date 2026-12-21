@@ -3,6 +3,10 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.3.0 -- unreleased
+
+- **Call resolution** (library): a member after a hard cast to a library type whose name does not start with T/I/E/P plus a capital (`TcxGridDBColumn(X).DataBinding.FieldName`, `TsgDXFViewport(E).Box.TopLeft`) now binds through the library index, and so does every further step of the chain. Before, the cast type was dropped and the whole chain stayed unbound. Needs a re-resolve. A project built without a library index is unchanged.
+
 ## v2.2.0 -- unreleased
 
 - **lsp edges** (experimental): after `typefacts`, `index` binds the call sites its own resolver left unbound from the DelphiLSP answers (new last stage `lsp-edges`; column `call_edges.resolved_by`, added only with the first such edge). `query find-callers`, `usages`, `impact`, `context` and the MCP tools include them, tagged `[lsp]` / `"resolved_by": "lsp"`; new flag `--dl-only` (MCP `dl_only`) answers from the DL edges alone. Without a typefacts sidecar nothing changes. Resolver version moves with the 2.2 bump; no re-parse.
