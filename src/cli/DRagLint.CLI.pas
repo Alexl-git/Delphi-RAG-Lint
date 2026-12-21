@@ -5244,7 +5244,7 @@ end; // function
 /// section now starts with NO source (a section that needs one installs its own) and the caller's source is
 /// put back when the section ends, by exception too. Not thread-safe: the sequential path builds one section at
 /// a time; --jobs N runs each section in its own child process.</remarks>
-function BuildPlanItem(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;
+function BuildPlanItem(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok too-many-parameters@ca1e -- REVIEWED 2026-12-21 v230 G1UNITSRC: the scoping wrapper repeats BuildPlanItemInScope's signature 1:1 so every caller stays unchanged
   AForceReparse: Boolean = False; ARebuild: Boolean = False; ANoPrune: Boolean = False;
   AResolveOnly: Boolean = False; const ABuildConfig: string = ''; AWaitLibraryMin: Integer = 0;
   ARequireLibrary: Boolean = False; const ACondCopies: string = ''): Boolean;

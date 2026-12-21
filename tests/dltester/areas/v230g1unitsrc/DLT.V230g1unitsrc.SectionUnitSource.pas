@@ -61,9 +61,10 @@ const
 { The probe symbols of one DB, one per line, in name order. }
 function Probes(const pExe, pCwd, pDb: string): string;
 begin
-  Result:= '';
+  var Names: TArray<string>:= nil;
   for var Line: string in TT4.OutOf(pExe, pCwd, ['sql', '--query', ProbesSql, '--db', pDb]).Split([#13, #10]) do
-    if Line.Trim.StartsWith('Probe') then Result:= Result + Line.Trim + ';';
+    if Line.Trim.StartsWith('Probe') then Names:= Names + [Line.Trim + ';'];
+  Result:= string.Join('', Names);
 end;
 
 function UsesUnit(const pName: string): string;
