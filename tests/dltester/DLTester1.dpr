@@ -556,7 +556,9 @@ uses
   DLT.Area.V220x7 in 'areas\v220x7\DLT.Area.V220x7.pas',
   DLT.Area.V220exprtype in 'areas\v220exprtype\DLT.Area.V220exprtype.pas',
   DLT.Area.V220lintfix in 'areas\v220lintfix\DLT.Area.V220lintfix.pas',
-  DLT.V220lintfix.RuleFilter in 'areas\v220lintfix\DLT.V220lintfix.RuleFilter.pas';
+  DLT.V220lintfix.RuleFilter in 'areas\v220lintfix\DLT.V220lintfix.RuleFilter.pas',
+  DLT.Area.V220lintdirhb in 'areas\v220lintdirhb\DLT.Area.V220lintdirhb.pas',
+  DLT.V220lintdirhb.Heartbeat in 'areas\v220lintdirhb\DLT.V220lintdirhb.Heartbeat.pas';
 
 const
   EXIT_FAILED = 1;
