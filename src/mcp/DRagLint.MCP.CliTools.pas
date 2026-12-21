@@ -132,6 +132,7 @@ const
   T_NARROW_PARAM = 'narrow_param'  ;
   T_UNWITH       = 'unwith'        ;
   T_ENUM_HELPER  = 'create_enum_helper';
+  T_MOVE_MEMBER  = 'move_member'   ;
 
   { The extract_interface options F26 will honour; until it merges they are refused by name. }
   A_CLASSES  = 'classes'  ;
@@ -147,7 +148,7 @@ const
   LIMIT_DEFAULT = 100;
   LIMIT_MAX     = 500;
 
-  TOOLS: array[0..14] of TToolSpec = (
+  TOOLS: array[0..15] of TToolSpec = (
     (Name: T_FIND_UNIT; Verb: 'find-unit';
      Help: 'USE FOR "which unit must I add to uses for X". Names the unit that declares a symbol and the edit that adds it '
        + 'to the uses clause of one file. Read-only: the edit is returned, never applied. An empty array with a note means the '
@@ -209,10 +210,15 @@ const
        + 'To apply, run the apply_cmd on the command line.'),
     (Name: T_ENUM_HELPER; Verb: 'create-enum-helper'; Preview: True;
      Help: 'PLAN ONLY, never applies. USE FOR "generate a helper for this enum". Previews a Byte-family record helper for one '
-       + 'enum type (qname). Returns a refactor-preview/1 document. To apply, run the apply_cmd on the command line.')
+       + 'enum type (qname). Returns a refactor-preview/1 document. To apply, run the apply_cmd on the command line.'),
+    (Name: T_MOVE_MEMBER; Verb: 'move-member'; Preview: True;
+     Help: 'PLAN ONLY, never applies. USE FOR "move this routine, constant or type to another unit". Previews moving one unit-level '
+       + 'routine, const or type (name, as unit.Name) to another unit of the project (to_unit): its declaration and body move, '
+       + 'every unit that uses it gains the target in its uses clause. Refuses with a named code when it cannot prove the move '
+       + '(uses-cycle, name-clash, not-visible, ...). Returns a refactor-preview/1 document. To apply, run the apply_cmd on the command line.')
   );
 
-  ARGS: array[0..53] of TArgSpec = (
+  ARGS: array[0..55] of TArgSpec = (
     (Tool: T_FIND_UNIT; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The symbol, bare name (e.g. TStringList)'),
     (Tool: T_FIND_UNIT; Name: 'in'; Switch: '--in'; Kind: akText; Required: True; Help: 'The source file that needs the symbol'),
     (Tool: T_FIND_UNIT; Name: 'place'; Switch: '--place'; Kind: akText; Help: 'Comma list of library, project, repository: where the unit may be declared (optional, default all)'),
@@ -278,7 +284,10 @@ const
 
     (Tool: T_ENUM_HELPER; Name: A_QNAME; Switch: '--qname'; Kind: akText; Required: True; Help: 'The qualified name of the enum type'),
     (Tool: T_ENUM_HELPER; Name: 'methods'; Switch: '--methods'; Kind: akText; Help: 'Comma list of helper methods to generate (optional)'),
-    (Tool: T_ENUM_HELPER; Name: 'tostring'; Switch: '--tostring'; Kind: akText; Choices: 'rtti,case'; Help: 'How ToString is generated (optional)')
+    (Tool: T_ENUM_HELPER; Name: 'tostring'; Switch: '--tostring'; Kind: akText; Choices: 'rtti,case'; Help: 'How ToString is generated (optional)'),
+
+    (Tool: T_MOVE_MEMBER; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The qualified name of the unit-level routine, const or type to move (e.g. uShapes.Area)'),
+    (Tool: T_MOVE_MEMBER; Name: 'to_unit'; Switch: '--to-unit'; Kind: akText; Required: True; Help: 'The unit it moves to, by name (no path, no extension); a unit of the same project')
   );
 
   { Every tool takes db; find_callees has a row cap of this unit's own (the verb has no --limit). }

@@ -629,8 +629,12 @@ end;
 
 procedure TMovePlanner.CheckUnresolvedAndDfm;
 begin
+  { An unresolved ref is harmless when a call ref with a call edge starts at the same position: a unit-qualified call (
+    uMvB.Clash(1)) leaves such a duplicate beside the bound call (change-signature's IsBoundCallAt narrowing, F20 hand-off). }
   var Q:= Query('SELECT f.path, r.start_line FROM refs r JOIN files f ON f.id = r.file_id WHERE r.symbol_id IS NULL ' +
     'AND r.name_text = :a COLLATE NOCASE AND NOT EXISTS (SELECT 1 FROM call_edges e WHERE e.ref_id = r.id) ' +
+    'AND NOT EXISTS (SELECT 1 FROM refs b JOIN call_edges be ON be.ref_id = b.id WHERE b.file_id = r.file_id ' +
+    'AND b.kind = ''call'' AND b.start_line = r.start_line AND b.start_col = r.start_col) ' +
     'ORDER BY f.path, r.start_line LIMIT 1', [FName]);
   try
     if not Q.Eof then

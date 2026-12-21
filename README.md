@@ -1274,6 +1274,7 @@ warning and hint counts of both builds, every error line, and the warnings / hin
 
 | [`extract-method`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/extract-method) `--in <f> --from-line --to-line --name <n>` | Pull a statement run into a new method | `--apply` |
 | [`unwith`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/unwith) `--db <db> [--in <f> [--line <n>]] --plan` | Remove `with` blocks, proved binding by binding; every refusal named | `--apply --project` |
+| [`move-member`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/move-member) `--name <unit.Symbol> --to-unit <Unit> --plan --db <db>` | Move one unit-level routine, const or type to another unit with the uses entries it needs; every refusal named | `--apply [--project]` (compile gate), `--preview-json` (refactor-preview/1), `--no-compile-gate` |
 | [`narrow-param`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/narrow-param) `--routine <QName> [--param <name>] --plan --db <db>` | Retype a class-typed parameter to the deepest ancestor its uses need; every refusal named | `--all`, `--apply --project`, `--show-bound` (each member binding with its reason); without `--project` the index's own project bounds the plan |
 | [`extract-interface`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/extract-interface) `--class <name> [--members <a,b>] [--name <IFoo>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] --plan --db <db>` | Declare an interface from the members of a class the project uses and add it to the class: plan by default, `--apply` through a scratch build and the compile gate; after a re-index, `--retype-consumer` retypes one parameter to it when the class never counts references |
 | `--preview-json` on `rename`, `safe-delete`, `extract-method`, `create-enum-helper`, `extract-interface`, `lazy-init`, `narrow-param`, `unwith` | Print the edit preview as one `refactor-preview/1` JSON document (files, unified hunks, the exact `--apply` command) computed from the bytes `--apply` would write; writes nothing; a refusal is `refused` + exit 2 | IDE refactor dialog, MCP plan-only tools |
@@ -1483,6 +1484,7 @@ CLI-only verbs).
 | `narrow_param` | Preview narrowing a parameter type (plan only, never applies); returns the refactor-preview/1 JSON of `narrow-param` (preview) |
 | `unwith` | Preview removing with blocks (plan only, never applies); returns the refactor-preview/1 JSON of `unwith` (preview) |
 | `create_enum_helper` | Preview a record helper for an enum (plan only, never applies); returns the refactor-preview/1 JSON of `create-enum-helper` (preview) |
+| `move_member` | Preview moving a unit-level routine, constant or type to another unit (plan only, never applies); returns the refactor-preview/1 JSON of `move-member` (preview) |
 
 ### Lint rule pack (726 rules)
 

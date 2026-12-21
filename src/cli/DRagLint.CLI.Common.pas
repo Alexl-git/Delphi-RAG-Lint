@@ -289,6 +289,7 @@ type
     NpRoutine    : string ; // narrow-param --routine <QName>
     NpParam      : string ; // narrow-param --param <name>
     NpShowBound  : Boolean; // narrow-param --show-bound
+    MmToUnit     : string ; // move-member --to-unit <UnitName>
     EiClass      : string ; // extract-interface --class <name>
     EiMembers    : string ; // extract-interface --members <a,b>
     EiReparent   : Boolean; // extract-interface --reparent-interfaced

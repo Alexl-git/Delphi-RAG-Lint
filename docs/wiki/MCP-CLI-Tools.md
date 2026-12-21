@@ -18,7 +18,7 @@ line are the supported ways to read it.
 
 ## Plan-only refactoring tools
 
-Seven more tools show what a refactoring would change and never change it. Each runs its verb with `--preview-json` and returns one `refactor-preview/1` document: the files and unified hunks, `apply_cmd` (the command line that applies it, to be run by the user), or `refused` with a named code. They take no `apply`, `plan` or `project` argument: passing one is refused with `-32602`, and no source file is written.
+Eight more tools show what a refactoring would change and never change it. Each runs its verb with `--preview-json` and returns one `refactor-preview/1` document: the files and unified hunks, `apply_cmd` (the command line that applies it, to be run by the user), or `refused` with a named code. They take no `apply`, `plan` or `project` argument: passing one is refused with `-32602`, and no source file is written.
 
 | Tool | Question | Arguments (required in bold) | Command line |
 |---|---|---|---|
@@ -29,6 +29,7 @@ Seven more tools show what a refactoring would change and never change it. Each 
 | `narrow_param` | Preview narrowing a parameter type | **`routine`** or **`all`**, `param`, `show_bound` | `narrow-param` |
 | `unwith` | Preview removing with blocks | `in`, `line` | `unwith` |
 | `create_enum_helper` | Preview a record helper for an enum | **`qname`**, `methods`, `tostring` | `create-enum-helper` |
+| `move_member` | Preview moving a routine, constant or type to another unit | **`name`**, **`to_unit`** | `move-member` |
 
 `extract_interface` accepts two options that are refused today: `classes` (several source classes) and `own_unit` (the interface in its own unit). A call that uses one returns a `refactor-preview/1` document refused with the code `not-yet-supported`.
 

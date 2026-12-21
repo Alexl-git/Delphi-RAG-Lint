@@ -247,6 +247,8 @@ uses
   , DRagLint.Refactor   .ChangeSignature  { 2.1 R05: change-signature }
   , DRagLint.CLI.ChangeSignature
   , DRagLint.CLI.Unwith
+  , DRagLint.CLI.MoveMember { 2.1 F21: move-member }
+  , DRagLint.Refactor.MoveMember
   , DRagLint.Query.ExceptionFacts
   , DRagLint.Query.UsageScope { 1.52 FUSCOPE: usages --scope }
   , DRagLint.Refactor.CompileGate
@@ -701,6 +703,7 @@ end;
 // these helpers that are defined later in the file.
 procedure SizeGuardCheck(const ADbPath: string; ASizeGuardMB: Integer; AForce32: Boolean); forward;
 function DoUnwith(const AArgs: TArgs): Integer; forward;
+function DoMoveMember(const AArgs: TArgs): Integer; forward;
 function ApplyEditsGated(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; out ATouched: Integer; const AAlsoProjects: TArray<string> = nil; ABaselineMayFail: Boolean = False): Boolean; forward;
 function EditedFiles(const AEdits: TArray<TTextEdit>): TArray<TGateFile>; forward;
 procedure WarmRuleCache(const AProjectDb, ALibraryDb: string); forward;
@@ -1004,8 +1007,8 @@ const
   /// <summary>The message prefix ParseArgs raises for an argument no flag accepts; Run turns it into the unknown-flag reason.</summary>
   UNKNOWN_ARG_PREFIX = 'Unknown argument: ';
   /// <summary>2.1 F01: the verbs that accept --preview-json and print refactor-preview/1 (DRagLint.Refactor.Preview).</summary>
-  PREVIEW_JSON_VERBS: array[0..7] of string = ('create-enum-helper', 'safe-delete', 'extract-method', 'unwith', 'rename',
-    'extract-interface', 'lazy-init', 'narrow-param');
+  PREVIEW_JSON_VERBS: array[0..8] of string = ('create-enum-helper', 'safe-delete', 'extract-method', 'unwith', 'rename',
+    'extract-interface', 'lazy-init', 'narrow-param', 'move-member');
   /// <summary>The verbs that keep the no-config warning of TManifestIO.Load ("no drag-lint.json found ... no library
   /// index, so rules that need library types report nothing").</summary>
   /// <remarks>GH #31 (1.66): the warning is about LINT RULES. A verb that runs none (query, wiring, context, ...)
@@ -1715,6 +1718,7 @@ begin
       Result.NpParam:= ParamStr(i);
     end
     else if A = '--show-bound' then Result.NpShowBound:= True
+    else if (A = '--to-unit') and (i < ParamCount) and (Result.Command = 'move-member') then begin Inc(i); Result.MmToUnit:= ParamStr(i); end
     else if A = '--fix-naming' then Result.FixNaming:= True
     else if (A = '--stand-in-for') and (i < ParamCount) then begin Inc(i); Result.StandInFor:= ParamStr(i); end
     else if A = '--project-rules' then Result.ProjectRules:= True
@@ -16987,6 +16991,69 @@ begin
   end;
 end;
 
+/// <summary>drag-lint move-member --name unit.Symbol --to-unit Unit (--plan | --apply [--project P] | --preview-json) --db D:
+/// moves one unit-level routine, const or type to another unit of the project, with the uses entries it needs (2.1 F21).</summary>
+/// <param name="AArgs">Parsed arguments: Name, MmToUnit, Plan / Apply / PreviewJson, ProjectPath, NoCompileGate, NoBackup, AsJson.</param>
+/// <returns>0 planned or applied; 1 the compile gate refused the write (nothing changed); 2 a refused plan, a usage error,
+/// or --apply with no project to build and no --no-compile-gate.</returns>
+/// <remarks>--apply is gated like extract-method: by --project, else the database's own project, else the project that
+/// names the source file; --no-compile-gate writes unbuilt. The verb listens for a stand-down while it writes.</remarks>
+function DoMoveMember(const AArgs: TArgs): Integer;
+begin
+  if AArgs.Plan and AArgs.Apply then
+  begin
+    Writeln(ErrOutput, 'ERROR: move-member takes one of --plan and --apply, not both');
+    Exit(2);
+  end;
+  if not (AArgs.Plan or AArgs.Apply or AArgs.PreviewJson) or (AArgs.Apply and AArgs.PreviewJson) then
+  begin
+    Writeln(ErrOutput, 'ERROR: move-member needs exactly one of --plan, --apply and --preview-json');
+    Exit(2);
+  end;
+  if (AArgs.Name = '') or (AArgs.MmToUnit = '') then
+  begin
+    Writeln(ErrOutput, 'Usage: drag-lint move-member --name <unit.Symbol> --to-unit <Unit> (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json] [--no-backup] [--no-compile-gate]');
+    Exit(2);
+  end;
+  if not ExplicitDbsExist(AArgs, 'move-member') then Exit(2);
+  if NoDbResolved(AArgs.DbPath, 'move-member') then Exit(2);
+  var Ok: Boolean;
+  var Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
+  if not Ok then Exit(2);
+  var Opts:= Default(TMoveMemberRunOptions);
+  Opts.Name       := AArgs.Name;
+  Opts.ToUnit     := AArgs.MmToUnit;
+  Opts.Apply      := AArgs.Apply;
+  Opts.PreviewJson:= AArgs.PreviewJson;
+  Opts.Json       := AArgs.AsJson or SameText(AArgs.Format, 'json');
+  var Anchor:= AnchorDirForDb(AArgs.DbPath);
+  if Anchor = '' then Anchor:= if AArgs.ProjectPath <> '' then ExtractFileDir(ExpandFileName(AArgs.ProjectPath)) else '';
+  if Anchor <> '' then Opts.Roots:= [Anchor];
+  OpenGateStandDown('move-member', AArgs.DbPath);
+  try
+    Result:= RunMoveMember(Store, Opts,
+      function(const pEdits: TArray<TTextEdit>): TMoveMemberWrite
+      begin
+        var GateArgs:= AArgs;
+        var GateMsg: string;
+        var Verdict:= ResolveFixerGate('move-member', AArgs.ProjectPath, AArgs.DbPath, pEdits[0].FilePath, AArgs.NoCompileGate,
+          GateArgs.ProjectPath, GateMsg);
+        Writeln(ErrOutput, GateMsg);
+        if Verdict = fgvRefused then Exit(mmwNoProject);
+        if Verdict = fgvUnbuilt then
+        begin
+          TTextEditApplier.Apply(pEdits, not AArgs.NoBackup);
+          Exit(mmwWritten);
+        end;
+        var Touched: Integer;
+        if not ApplyEditsGated(pEdits, 'move-member', GateArgs, Touched) then Exit(mmwGateRefused);
+        Writeln(ErrOutput, Format('move-member: the project builds with the move; %d file(s) written; re-index', [Touched]));
+        Result:= mmwWritten;
+      end);
+  finally
+    CloseGateStandDown;
+  end;
+end;
 { The files a set of edits rewrites, with their new bytes: what the compile gate writes and what DelphiLSP verifies. }
 function EditedFiles(const AEdits: TArray<TTextEdit>): TArray<TGateFile>;
 begin
@@ -33270,6 +33337,7 @@ begin
     else if Args.Command = 'extract-method'    then Result:= DoExtractMethod   (Args)
     else if Args.Command = 'change-signature'  then Result:= DoChangeSignature (Args)
     else if Args.Command = 'unwith'            then Result:= DoUnwith          (Args)
+    else if Args.Command = 'move-member'       then Result:= DoMoveMember      (Args)
     else if Args.Command = 'find-deadcode'     then Result:= DoFindDeadCode    (Args)
     else if Args.Command = 'compile-check'     then Result:= DoCompileCheck    (Args)
     else if Args.Command = 'refresh-findings'  then Result:= DoRefreshFindings (Args)

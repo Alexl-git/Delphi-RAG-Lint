@@ -993,6 +993,7 @@ begin
     'extract-method',  { 1.52 BK-GATE B21 }
     'change-signature',  { 2.1 R05: the gated --apply write }
     'unwith', 'find-unit', 'safe-delete',  { 1.62 OWED-FIX: their gated --apply writes }
+    'move-member',     { 2.1 F21: the gated --apply write }
     'lint --fix',      { 1.61 GATE: the gated lint --fix --apply write }
     'data']);          { 1.67 TAILS167B B5: data export / resume (the job's output folder is its "database") }
 end;

@@ -749,6 +749,8 @@ uses
   DRagLint.CLI.ChangeSignature in 'DRagLint.CLI.ChangeSignature.pas',
   DRagLint.Refactor.Unwith in '..\refactor\DRagLint.Refactor.Unwith.pas',
   DRagLint.CLI.Unwith in 'DRagLint.CLI.Unwith.pas',
+  DRagLint.CLI.MoveMember in 'DRagLint.CLI.MoveMember.pas',
+  DRagLint.Refactor.MoveMember in '..\refactor\DRagLint.Refactor.MoveMember.pas',
   DRagLint.CLI.Bookmarks in 'DRagLint.CLI.Bookmarks.pas',
   DRagLint.CLI.UsesRecover in 'DRagLint.CLI.UsesRecover.pas',
   DRagLint.Refactor.NamingFix in '..\refactor\DRagLint.Refactor.NamingFix.pas',
