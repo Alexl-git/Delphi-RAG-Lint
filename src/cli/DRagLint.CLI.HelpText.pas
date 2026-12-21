@@ -776,6 +776,8 @@ begin
   Writeln('                               <engine>\modules\x86\ (never PATH) -- with version, protocol, bitness, capabilities, or why it is');
   Writeln('                               unusable; the first one of a kind is the one used. An installed module of another version than the');
   Writeln('                               engine is refused; one named by the manifest is a warning.');
+  Writeln('                               Each module and the JSON known_kinds carry a status from a table: csv, excel, firebird and paradox are');
+  Writeln('                               experimental (excel: read only, .xlsx; paradox: generated fixture only, needs an installed BDE), fake is test-only.');
   Writeln('  drag-lint data probe          --kind <k> [--json]   starts the module, hello, close; exit 0 usable, 2 refused (named).');
   Writeln('  drag-lint data list           --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--describe <table>] [--json]');
   Writeln('                               The tables of a source (read-only), or the columns, wire types and key of one table.');
@@ -792,6 +794,8 @@ begin
   Writeln('                               is refused. One runner per job: a second one is refused with the pid of the first.');
   Writeln('  drag-lint data discard        --job-dir <export folder> [--json]   deletes the folder only when its journal says this job');
   Writeln('                               created it and it holds nothing an export does not write.');
+  Writeln('                               No verb names an existing database or a non-empty folder as a write target (E_TARGET_NOT_NEW, exit 2);');
+  Writeln('                               import (later) only into a NEW or job-owned target. --via-modules of repo regen-build stays opt-in.');
   Writeln('                               No credential on the command line: --conn / --password are refused; the connection is a JSON object');
   Writeln('                               in a file or an environment variable, a password comes from stdin. Ctrl+C cancels a running job');
   Writeln('                               (exit 2, E_CANCELLED, resumable). Exit 0 done, 1 done with module warnings, 2 refused / failed / usage,');
@@ -829,6 +833,19 @@ begin
   Writeln('                               members (most used first, --limit per community, default 20; a cut list says how many it omitted). Units without a link are counted');
   Writeln('                               as isolated. Same index -> byte-identical output, whatever order the index holds the files in. --json: schema communities/1.');
   Writeln('                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or no own units; 3 = unknown flag.');
+  Writeln('  drag-lint datamodule split   (<module> | --name <module>) --plan [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--json | --format text|json]');
+  Writeln('                               2.2, plan only (nothing is written): how to cut one data module into smaller modules. <module> as in');
+  Writeln('                               report. Components that belong together (master / detail, lookups, a data source and its dataset)');
+  Writeln('                               are one atom; atoms used by the same units and .dfm files merge while their similarity (Jaccard) is');
+  Writeln('                               >= --threshold (0 to 1, default 0.5; 0 = one part, 1 = only identical users merge). Connections,');
+  Writeln('                               transactions and update objects that several atoms name stay in the original module (core). Output:');
+  Writeln('                               per part its components, event handlers, routines and the consumers to rewrite, then the core and');
+  Writeln('                               the refusals: single-part (nothing to split), shared-handler, cross-part-code (a routine naming a');
+  Writeln('                               component of another part, with its line), inherited-module, not-a-datamodule. A refused plan is');
+  Writeln('                               still printed. JSON: module, class, unit, threshold, ok, core, core_code, parts[] (index, name,');
+  Writeln('                               components, consumers, handlers, routines), refusals[] (code, subject, line, detail).');
+  Writeln('                               Exit 0 = a plan that can be applied; 1 = a refused plan, or no such module; 2 = usage (no --plan,');
+  Writeln('                               no module, --threshold not 0..1, no --db / --project, no index); 3 = unknown flag.');
   Writeln('  drag-lint map-report         --map <file.map> [--top N] [--json]');
   Writeln('                               the units a Delphi linker map links, biggest first: bytes (all segments), share of the image, segments (read-only, no index)');
   Writeln('                               --map is a DETAILED map (link with DCC_MapFile=3 / dcc -GD); a map without the "Detailed map of segments" section is refused.');
@@ -2251,6 +2268,8 @@ begin
     Writeln('                               <engine>\modules\x86\ (never PATH) -- with version, protocol, bitness, capabilities, or why it is');
     Writeln('                               unusable; the first one of a kind is the one used. An installed module of another version than the');
     Writeln('                               engine is refused; one named by the manifest is a warning.');
+    Writeln('                               Each module and the JSON known_kinds carry a status from a table: csv, excel, firebird and paradox are');
+    Writeln('                               experimental (excel: read only, .xlsx; paradox: generated fixture only, needs an installed BDE), fake is test-only.');
     Writeln('  drag-lint data probe          --kind <k> [--json]   starts the module, hello, close; exit 0 usable, 2 refused (named).');
     Writeln('  drag-lint data list           --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--describe <table>] [--json]');
     Writeln('                               The tables of a source (read-only), or the columns, wire types and key of one table.');
@@ -2267,6 +2286,8 @@ begin
     Writeln('                               is refused. One runner per job: a second one is refused with the pid of the first.');
     Writeln('  drag-lint data discard        --job-dir <export folder> [--json]   deletes the folder only when its journal says this job');
     Writeln('                               created it and it holds nothing an export does not write.');
+    Writeln('                               No verb names an existing database or a non-empty folder as a write target (E_TARGET_NOT_NEW, exit 2);');
+    Writeln('                               import (later) only into a NEW or job-owned target. --via-modules of repo regen-build stays opt-in.');
     Writeln('                               No credential on the command line: --conn / --password are refused; the connection is a JSON object');
     Writeln('                               in a file or an environment variable, a password comes from stdin. Ctrl+C cancels a running job');
     Writeln('                               (exit 2, E_CANCELLED, resumable). Exit 0 done, 1 done with module warnings, 2 refused / failed / usage,');
@@ -2297,6 +2318,19 @@ begin
     Writeln('                               code-built holders (kind code). JSON: count, modules[] (name, class, kind, dfm, unit,');
     Writeln('                               components, datasets, datasources, fields, connections, transactions, updates, others,');
     Writeln('                               consumer_units, consumer_dfms, links_out, unused). Exit 0; 2 usage; 3 unknown flag.');
+    Writeln('  drag-lint datamodule split   (<module> | --name <module>) --plan [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--json | --format text|json]');
+    Writeln('                               2.2, plan only (nothing is written): how to cut one data module into smaller modules. <module> as in');
+    Writeln('                               report. Components that belong together (master / detail, lookups, a data source and its dataset)');
+    Writeln('                               are one atom; atoms used by the same units and .dfm files merge while their similarity (Jaccard) is');
+    Writeln('                               >= --threshold (0 to 1, default 0.5; 0 = one part, 1 = only identical users merge). Connections,');
+    Writeln('                               transactions and update objects that several atoms name stay in the original module (core). Output:');
+    Writeln('                               per part its components, event handlers, routines and the consumers to rewrite, then the core and');
+    Writeln('                               the refusals: single-part (nothing to split), shared-handler, cross-part-code (a routine naming a');
+    Writeln('                               component of another part, with its line), inherited-module, not-a-datamodule. A refused plan is');
+    Writeln('                               still printed. JSON: module, class, unit, threshold, ok, core, core_code, parts[] (index, name,');
+    Writeln('                               components, consumers, handlers, routines), refusals[] (code, subject, line, detail).');
+    Writeln('                               Exit 0 = a plan that can be applied; 1 = a refused plan, or no such module; 2 = usage (no --plan,');
+    Writeln('                               no module, --threshold not 0..1, no --db / --project, no index); 3 = unknown flag.');
     Exit;
   end;
   if pVerb = 'report' then
