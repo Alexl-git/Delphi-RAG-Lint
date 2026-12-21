@@ -744,6 +744,13 @@ const
   SCHEMA_DDL_V168_ALTER: array[0..0] of string = (
     'ALTER TABLE call_edges ADD COLUMN edge_kind TEXT');
 
+  /// <summary>2.2 LSPS7P: the provenance column of call_edges -- NULL = bound by the DL resolve pass (every row it
+  /// writes and every older row), RESOLVED_BY_LSP ('lsp') = bound from a DelphiLSP type fact.</summary>
+  /// <remarks>LAZY and ADDITIVE: run only by the lsp-edges stage (DRagLint.Index.LspEdges) just before it writes the
+  /// first lsp edge, so an index that never saw a typefacts sidecar keeps today's schema exactly. Never referenced
+  /// from SCHEMA_DDL or Migrate; readers probe for it; SCHEMA_READ_MIN and SCHEMA_VERSION do not move.</remarks>
+  SCHEMA_DDL_V220_LSP_ALTER = 'ALTER TABLE call_edges ADD COLUMN resolved_by TEXT';
+
   /// <summary>1.67 COND-EXT (SPEC-COND-INDEX 1.1-1.3): the conditional-define tables --
   /// file_conditionals (a host unit's conditional header), file_build (its active-code
   /// fingerprint) and project_copies (library units a PROJECT index holds with the project's

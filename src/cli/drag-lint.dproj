@@ -585,6 +585,7 @@
         <DCCReference Include="..\index\DRagLint.Index.AliasFacts.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.IndirectCalls.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.RepoCopy.pas"/>
+        <DCCReference Include="..\index\DRagLint.Index.LspEdges.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.LockSites.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.ConceptRepo.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.GridCopy.pas"/>

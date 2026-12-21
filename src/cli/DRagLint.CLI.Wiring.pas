@@ -491,6 +491,7 @@ begin
         JLevel.AddPair('depth'  , TJSONNumber.Create(L.Depth      ));
         JLevel.AddPair('callers', TJSONNumber.Create(L.CallerCount));
         JLevel.AddPair('units'  , TJSONNumber.Create(L.UnitCount  ));
+      if L.LspCallerCount > 0 then JLevel.AddPair('lsp_callers', TJSONNumber.Create(L.LspCallerCount)); { 2.2 LSPS7P }
         JArr.AddElement(JLevel);
       end;
       JRoot.AddPair('levels', JArr);
@@ -530,8 +531,10 @@ begin
     Prev:= 0;
     for L in Levels do
     begin
-      if Prev > 0 then Writeln(Format('  Depth %d: %3d callers in %d units (+%d)', [L.Depth, L.CallerCount, L.UnitCount, L.CallerCount - Prev]))
-      else Writeln(Format('  Depth %d: %3d callers in %d units', [L.Depth, L.CallerCount, L.UnitCount]));
+      { 2.2 LSPS7P: callers reached through an lsp edge are counted, tagged }
+      var LspNote: string:= if L.LspCallerCount > 0 then Format(' [lsp: %d]', [L.LspCallerCount]) else '';
+      if Prev > 0 then Writeln(Format('  Depth %d: %3d callers in %d units (+%d)%s', [L.Depth, L.CallerCount, L.UnitCount, L.CallerCount - Prev, LspNote]))
+      else Writeln(Format('  Depth %d: %3d callers in %d units%s', [L.Depth, L.CallerCount, L.UnitCount, LspNote]));
       Prev:= L.CallerCount;
     end;
     if Length(DispImpls) > 0 then

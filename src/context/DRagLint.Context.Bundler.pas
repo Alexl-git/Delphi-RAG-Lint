@@ -1045,6 +1045,7 @@ begin
     BC.Col        := R.StartCol;
     BC.ContextText:= R.ContextText;
     BC.Resolution := R.Resolution ;
+    BC.ResolvedBy := R.ResolvedBy ; { 2.2 LSPS7P }
     Result.Callers[I]:= BC;
   end;
 
@@ -1240,8 +1241,9 @@ begin
       begin
         BC:= ABundle.Callers[I];
         { XERJ item 3: only a caller that is NOT an exact bind says so. }
-        SB.AppendLine(Format('- %s:%d:%d%s', [BC.FilePath, BC.Line, BC.Col,
-          (if (BC.Resolution = '') or (BC.Resolution = RESOLUTION_EXACT) then '' else ' [' + BC.Resolution + ']')]));
+        SB.AppendLine(Format('- %s:%d:%d%s%s', [BC.FilePath, BC.Line, BC.Col,
+          (if (BC.Resolution = '') or (BC.Resolution = RESOLUTION_EXACT) then '' else ' [' + BC.Resolution + ']'),
+          (if BC.ResolvedBy = RESOLVED_BY_LSP then LSP_EDGE_TAG else '')]));  { 2.2 LSPS7P }
         if BC.ContextText <> '' then
         begin
           SB.AppendLine('  ```');
@@ -1422,9 +1424,13 @@ begin
     Extra.AddPair('slice', JSlice);
     var JCallers: TJSONArray:= TJSONArray.Create;
     for var BC: TBundleCaller in ABundle.Callers do
-      JCallers.AddElement(TJSONObject.Create.AddPair('file', BC.FilePath)
+    begin
+      var JC: TJSONObject:= TJSONObject.Create.AddPair('file', BC.FilePath)
         .AddPair('line', TJSONNumber.Create(BC.Line)).AddPair('col', TJSONNumber.Create(BC.Col))
-        .AddPair('context', BC.ContextText));
+        .AddPair('context', BC.ContextText);
+      if BC.ResolvedBy <> '' then JC.AddPair('resolved_by', BC.ResolvedBy); { 2.2 LSPS7P: lsp rows only }
+      JCallers.AddElement(JC);
+    end;
     Extra.AddPair('callers', JCallers);
     var JImpact: TJSONArray:= TJSONArray.Create;
     for var IL: TImpactLevel in ABundle.ImpactSummary do

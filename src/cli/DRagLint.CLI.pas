@@ -269,6 +269,8 @@ uses
   , DRagLint.Diagnostics.ModernizeChecks
   , DRagLint.Diagnostics.PpChecks
   , DRagLint.Index.PPUnitSource
+  , DRagLint.Index.LspEdges { 2.2 LSPS7P: the lsp-edges stage and --dl-only }
+  , DRagLint.LSP.TypeFactsStore { 2.2 LSPS7P: TypeFactsPathFor, ETypeFactsStore }
   , DRagLint.Diagnostics.OwnershipChecks
   , DRagLint.Diagnostics.BoundsNilChecks
   , DRagLint.Diagnostics.ExceptionThreadChecks
@@ -1047,6 +1049,7 @@ var
   A: string ;
 begin
   Result:= Default(TArgs);
+  GDlOnlyRead:= False; { 2.2 LSPS7P: set again below from --dl-only; never carried into an in-process host's next run }
   { NO DEFAULT DATABASE (owner ruling 2026-08-26). DbPath stays EMPTY unless
     --db is given or a manifest section resolves one.
 
@@ -1586,6 +1589,11 @@ begin
     else if (A = '--context') and (i < ParamCount) then begin Inc(i); Result.ContextLines:= StrToIntDef(ParamStr(i), 0); end
     else if A = '--resolved' then Result.Resolved:= True // v14 (D5 T8): find-callers --resolved
     else if A = '--calls-only' then Result.CallsOnly:= True // 1.68 READ168: tree / path verbs skip address edges
+    else if A = '--dl-only' then  // 2.2 LSPS7P: read verbs hide lsp edges (OpenReadOnlyStore)
+    begin
+      Result.DlOnly:= True;
+      GDlOnlyRead:= True;
+    end
     else if A = '--rw' then Result.UsagesRw:= True
     else if (A = '--receiver-type') and (i < ParamCount) then // 1.65 T14: find-callers
     begin
@@ -2251,6 +2259,12 @@ begin
   Result:= if (AResolution = '') or (AResolution = RESOLUTION_EXACT) then '' else '  [' + AResolution + ']';
 end; // function
 
+{ 2.2 LSPS7P: the text tag of a row whose call edge was bound from a DelphiLSP fact; '' for a DL edge. }
+function LspSuffix(const AResolvedBy: string): string;
+begin
+  Result:= if AResolvedBy = RESOLVED_BY_LSP then LSP_EDGE_TAG else '';
+end; // function
+
 /// <summary>Appends one JSON object per reference to AJArr: id, kind,
 ///  name_text, file_path, start/end line and column, plus `context` when the
 ///  row carries source lines (--context N) and `resolution` (LAST key) when known.</summary>
@@ -2281,6 +2295,7 @@ begin
     { D08 / D10 (owner ruling 2026-11-08): an event firing or a built-in, not a routine call. }
     if R.ExternalKind = EXTERNAL_KIND_INDIRECT then JObj.AddPair('mode', CALLER_MODE_EVENT)
     else if R.ExternalKind = EXTERNAL_KIND_INTRINSIC then JObj.AddPair('mode', CALLER_MODE_BUILT_IN);
+    if R.ResolvedBy <> '' then JObj.AddPair('resolved_by', R.ResolvedBy); { 2.2 LSPS7P: lsp rows only }
     if R.Resolution <> '' then JObj.AddPair('resolution', R.Resolution); { XERJ item 3: LAST key }
     AJArr.AddElement(JObj);
   end;
@@ -2299,7 +2314,7 @@ var
 begin
   for R in ARefs do
   begin
-    Writeln(Format('%s:%d:%d  %s%s', [AStore.GetFilePath(R.FileId), R.StartLine, R.StartCol, R.NameText, ResolutionSuffix(R.Resolution)]));
+    Writeln(Format('%s:%d:%d  %s%s%s', [AStore.GetFilePath(R.FileId), R.StartLine, R.StartCol, R.NameText, ResolutionSuffix(R.Resolution), LspSuffix(R.ResolvedBy)]));
     if R.ContextText <> '' then Writeln('  ' + StringReplace(R.ContextText, sLineBreak, sLineBreak + '  ', [rfReplaceAll]));
     ATally.Add(R.Resolution);
   end;
@@ -3767,6 +3782,30 @@ end;
 /// DLTester DLT.T4e5.IndexStageListFactsInherited.
 /// facts-inherited needs RESOLVED ancestry (v23, spec F2), and a run that
 /// parsed nothing makes it a no-op (F7).</remarks>
+{ 2.2 LSPS7P (S7): the lsp-edges stage -- binds, from the typefacts sidecar beside ADbPath, the call sites the DL resolver
+  left unbound (DRagLint.Index.LspEdges.ApplyLspEdges). Absent sidecar: one skip line, nothing written, so an index
+  without facts is today's index. A sidecar of another schema is a warning, never a failed index. }
+procedure RunLspEdgeStage(const AIndent: string; const AStore: ISymbolStore; const ADbPath: string);
+begin
+  var FactsPath: string:= TypeFactsPathFor(ADbPath);
+  if not FileExists(FactsPath) then
+  begin
+    Writeln(AIndent + 'stage: lsp-edges -- skipped, no typefacts sidecar.');
+    Exit;
+  end;
+  Stage(AIndent, 'lsp-edges',
+    procedure
+    var
+      Counts: TLspEdgeCounts;
+    begin
+      try
+        ApplyLspEdges((AStore as TSQLiteSymbolStore).GetConnection, FactsPath, Counts);
+        Writeln(AIndent + LspEdgeSummary(Counts));
+      except
+        on E: ETypeFactsStore do Writeln(ErrOutput, 'WARNING: lsp-edges: ' + E.Message + '; no lsp edge written.');
+      end;
+    end);
+end;
 procedure RunLinkStages(const AIndent: string; const AStore: ISymbolStore; const AIndexer: IIndexer);
 begin
   Stage(AIndent, 'uses-targets',    procedure begin AStore.ResolveUnitUseTargets; end);
@@ -4963,6 +5002,8 @@ begin
       Only the call pass is guarded -- see the DoIndex note for why the other
       three stay unconditional (they are the repair path, and they cost ~21 s
       together on that same index). }
+    { 2.2 LSPS7P: every lsp edge goes BEFORE the DL stages, so they derive from DL edges alone (DRagLint.Index.LspEdges). }
+    DropLspEdges((Store as TSQLiteSymbolStore).GetConnection);
     RunLinkStages('  ', Store, Indexer); { B-24: the one stage list }
     { CallEdgesNeedRebuild: see the DoIndex site for the full argument. Short
       version -- "no file changed" only implies "every edge still holds" if the
@@ -5020,6 +5061,7 @@ begin
       Writeln('  stage: purity -- skipped, calls did not run and every routine already carries a verdict.');
     { xj-5: concept-search table; incremental, backfills from existing rows (no re-parse). }
     Stage('  ', 'search', procedure begin Store.BuildSymbolSearch; end);
+    RunLspEdgeStage('  ', Store, AItem.DbPath); { 2.2 LSPS7P: LAST, after every DL-derived stage }
     { The checkpoint below folds the -wal in and is NOT free on a multi-gigabyte
       index, so it is announced too: it is the last thing between the operator
       and the section summary, and an unannounced pause there reads exactly like
@@ -7969,6 +8011,8 @@ begin
       principle leave a call edge that was derived from the broken uses graph.
       `--force-reparse` re-runs everything, and DRAGLINT_NO_SCOPED_RESOLVE=1
       forces the full-corpus call pass; both are one flag away. }
+    { 2.2 LSPS7P: every lsp edge goes BEFORE the DL stages, so they derive from DL edges alone (DRagLint.Index.LspEdges). }
+    DropLspEdges((Store as TSQLiteSymbolStore).GetConnection);
     RunLinkStages('', Store, Indexer); { B-24: the one stage list }
     { A MISSING EDGE SET ALSO FORCES THE PASS. Every other term here asks "did
       anything change?", and the skip message's premise -- no file changed, so
@@ -8035,6 +8079,7 @@ begin
       Writeln('stage: purity -- skipped, calls did not run and every routine already carries a verdict.');
     { xj-5: concept-search table; incremental, backfills from existing rows (no re-parse). }
     Stage('', 'search', procedure begin Store.BuildSymbolSearch; end);
+    RunLspEdgeStage('', Store, ResolvedDb); { 2.2 LSPS7P: LAST, after every DL-derived stage }
     { Walk + resolve both finished -- see CommitIndexerFingerprint for why the
       stamp waits until here rather than happening before the walk. }
     if AArgs.ResolveOnly then CommitAfterResolveOnly(Store, not NoPp, PpPlatform, IdxCfgLimb)
@@ -10600,6 +10645,7 @@ begin
                 resolution, which stays the LAST key. Omitted when the row has no full path. }
               { 1.68 READ168 (GitHub #24): a callback row whose site owns an ADDRESS edge says so. }
               if Row.EdgeKind <> '' then JObj.AddPair('edge', Row.EdgeKind);
+              if Row.ResolvedBy <> '' then JObj.AddPair('resolved_by', Row.ResolvedBy); { 2.2 LSPS7P: lsp rows only }
               if Row.FullPath <> '' then JObj.AddPair('path', Row.FullPath);
               JObj.AddPair('resolution', Row.Resolution);
               JOut.AddElement(JObj);
@@ -10627,7 +10673,7 @@ begin
                 if Row.ViaCount > 0 then
                   Writeln(Format('    via %s dispatch (%s): %d site(s)%s',
                     [Row.ViaKind, Row.Via, Row.ViaCount, (if Row.ViaEdge = 'ambiguous' then ' [ambiguous edge]' else '')]));
-                Writeln(Format('%s%s  (%s)  [%s]', [(if Row.Via <> '' then '      ' else '    '), Row.CallerQName, Where, Tag]));
+                Writeln(Format('%s%s  (%s)  [%s]%s', [(if Row.Via <> '' then '      ' else '    '), Row.CallerQName, Where, Tag, LspSuffix(Row.ResolvedBy)]));
               end;
             end;
             Inc(TotalCallers);
@@ -10744,7 +10790,7 @@ begin
         else
           for var Rf: TReference in Refs do
           begin
-            Writeln(Format('%s:%d:%d  %s%s%s', [Store.GetFilePath(Rf.FileId), Rf.StartLine, Rf.StartCol, Rf.NameText, ResolutionSuffix(Rf.Resolution),
+            Writeln(Format('%s:%d:%d  %s%s%s%s', [Store.GetFilePath(Rf.FileId), Rf.StartLine, Rf.StartCol, Rf.NameText, ResolutionSuffix(Rf.Resolution), LspSuffix(Rf.ResolvedBy),
               if SameText(Rf.Kind, 'write') or SameText(Rf.Kind, 'read') then '  [' + LowerCase(Rf.Kind) + ']'
               else if MatchText(Rf.AccessMode, ['read', 'write', 'readwrite', 'var']) then '  [' + LowerCase(Rf.AccessMode) + ']' else '']));
             if Rf.ContextText <> '' then Writeln('  ' + StringReplace(Rf.ContextText, sLineBreak, sLineBreak + '  ', [rfReplaceAll]));
@@ -11965,7 +12011,7 @@ var
   JDfm       : TJSONArray    ; { v167 DATAMOD-1 G1: .dfm properties that name the component }
   JImpact    : TJSONArray    ;
 
-  procedure AddRefRow(AArr: TJSONArray; const AFile: string; ALine, ACol: Integer; const AResolution, AAccess: string);
+  procedure AddRefRow(AArr: TJSONArray; const AFile: string; ALine, ACol: Integer; const AResolution, AAccess, AResolvedBy: string);
   var
     O: TJSONObject;
   begin
@@ -11975,6 +12021,7 @@ var
     O.AddPair('col' , TJSONNumber.Create(ACol ));
     { v164 CLI-TAILS: a readwrite / var site sits in writes but is NOT a plain write -- say so (absent on a plain row and on a pre-1.63 index). }
     if MatchText(AAccess, [REF_ACCESS_READWRITE, REF_ACCESS_VAR]) then O.AddPair('access', AAccess);
+    if AResolvedBy <> '' then O.AddPair('resolved_by', AResolvedBy); { 2.2 LSPS7P: lsp rows only }
     if AResolution <> '' then O.AddPair('resolution', AResolution); { XERJ item 3: LAST key }
     AArr.AddElement(O);
   end;
@@ -12010,9 +12057,10 @@ var
       begin
         if (AArgs.Limit > 0) and (I >= AArgs.Limit) then Break;
         var O: TJSONObject:= AGroups[G].Items[I] as TJSONObject;
-        Writeln(Format('  %-10s %s:%s:%s%s%s', [ANames[G], O.GetValue<string>('file'), O.GetValue<string>('line'), O.GetValue<string>('col'),
+        Writeln(Format('  %-10s %s:%s:%s%s%s%s', [ANames[G], O.GetValue<string>('file'), O.GetValue<string>('line'), O.GetValue<string>('col'),
           if O.GetValue('access') <> nil then '  [' + O.GetValue<string>('access') + ']' else '',
-          if O.GetValue('resolution') <> nil then '  [' + O.GetValue<string>('resolution') + ']' else '']));
+          if O.GetValue('resolution') <> nil then '  [' + O.GetValue<string>('resolution') + ']' else '',
+          if O.GetValue('resolved_by') <> nil then LspSuffix(O.GetValue<string>('resolved_by')) else '']));
       end;
   end;
 
@@ -12201,7 +12249,7 @@ begin
         JDecls.AddElement(DeclO);
       end;
 
-      for R in KeepRefs(Shadow, DbPath, Store, Refs) do AddRefRow(GroupFor(R, Decls), Store.GetFilePath(R.FileId), R.StartLine, R.StartCol, R.Resolution, R.AccessMode);
+      for R in KeepRefs(Shadow, DbPath, Store, Refs) do AddRefRow(GroupFor(R, Decls), Store.GetFilePath(R.FileId), R.StartLine, R.StartCol, R.Resolution, R.AccessMode, R.ResolvedBy);
 
       { v167 DATAMOD-1 G1: the .dfm properties that name the component (DataSet = dmMain.qryCust). Scope symbol
         keeps the components the bound declarations declare; a symbol scope that bound nothing adds none. }
@@ -32582,11 +32630,14 @@ begin
           // index site's post-pass) so unit_uses / ancestry / calls resolve.
           if CohScanned > 0 then
           begin
+            { 2.2 LSPS7P: every lsp edge goes BEFORE the DL stages, so they derive from DL edges alone (DRagLint.Index.LspEdges). }
+            DropLspEdges((Store as TSQLiteSymbolStore).GetConnection);
             RunLinkStages('  ', Store, Indexer2); { B-24: the one stage list (facts-inherited was missing here) }
             Stage('  ', 'calls',        procedure begin Store.ResolveCallTargets; end);
             Stage('  ', 'dispatch',     procedure begin Store.ResolveDispatch; end);     { 2026-10-26: derived from the edges just written }
             Stage('  ', 'purity',       procedure begin RunPurityStage(Store); end);   { Purity v2: verdicts follow the edges; no gate, this block already runs only when files were scanned }
             Stage('  ', 'search',       procedure begin Store.BuildSymbolSearch; end);   { xj-5: concept-search table, incremental }
+            RunLspEdgeStage('  ', Store, CohDbPath); { 2.2 LSPS7P }
           end;
 
           // Recompile + refresh compiler_findings for the whole project when
