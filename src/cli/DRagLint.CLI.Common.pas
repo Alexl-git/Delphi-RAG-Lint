@@ -1269,7 +1269,7 @@ procedure ReportNotFound(const AArgs: TArgs; const AMsg: string);
 /// <param name="AArgs">The parsed arguments; DbFromConfig / DbConfigFile say where the db came from.</param>
 /// <param name="ATarget">The project or folder the verb writes for; '' when it has none
 /// (then a config db is never accepted: a destructive verb must act on a database the
-/// user named).</param>
+/// user named). 2.3 ISOGUARD2: a stray engine copy (EngineIsStray) is refused before this ownership test.</param>
 /// <returns>True when the verb must stop (the ERROR is already on stderr; exit 2).</returns>
 /// <remarks>
 /// `index` has its own, softer rule (it ignores the key with a WARNING and goes on);
@@ -1298,6 +1298,14 @@ function ConfigDbRedirectsWrite(const AVerb: string; const AArgs: TArgs; const A
 /// C:\TEMP or a lane folder used to write them (incident 2026-12-05, 5 DBs). Reads stay allowed.
 /// An explicit --db never reaches this check (it clears the config flag). Touches: stderr.</remarks>
 function StrayEngineConfigWriteRefused(const AVerb, AKey, AConfigFile: string): Boolean;
+
+/// <summary>2.3 ISOGUARD2: is this running engine a stray copy -- neither the deployed build
+/// (third_party\dll-win32|dll-win64), an installed engine (EngineIsInstalled) nor isolated?</summary>
+/// <returns>True for a stray copy (C:\TEMP, a lane folder, %LOCALAPPDATA%\Temp).</returns>
+/// <remarks>The predicate behind StrayEngineConfigWriteRefused; a verb whose write is optional
+/// (proptree's memoization) uses it to fall back to a read-only open instead of refusing.
+/// Touches: environment, file system (manifest lookup).</remarks>
+function EngineIsStray: Boolean;
 
 /// <summary>The command that builds one plan section's database, as the
 /// resolve-dbs never-built NOTE advises it.</summary>
@@ -2420,10 +2428,16 @@ begin
   ReportNotFoundFor(AArgs.AsJson, AMsg);
 end; // procedure
 
-function StrayEngineConfigWriteRefused(const AVerb, AKey, AConfigFile: string): Boolean;
+function EngineIsStray: Boolean;
 begin
   var EngineDir: string:= ExtractFilePath(ParamStr(0));
   Result:= not (TManifestIO.EngineIsDeployed(EngineDir) or TManifestIO.EngineIsInstalled(EngineDir) or TManifestIO.IsIsolated(EngineDir));
+end;
+
+function StrayEngineConfigWriteRefused(const AVerb, AKey, AConfigFile: string): Boolean;
+begin
+  var EngineDir: string:= ExtractFilePath(ParamStr(0));
+  Result:= EngineIsStray;
   if not Result then Exit;
   Writeln(ErrOutput, Format('ERROR: %s: refusing to write -- the "%s" key of %s chose the target, and this engine (%s) is neither ' +
     'the deployed build (third_party\dll-win32 or dll-win64), an installed engine (layout v2 / Program Files) nor isolated ("isolated": true in its own drag-lint.json). ' +
@@ -2435,6 +2449,8 @@ function ConfigDbRedirectsWrite(const AVerb: string; const AArgs: TArgs; const A
 begin
   Result:= False;
   if not AArgs.DbFromConfig then Exit;
+  { 2.3 ISOGUARD2: a stray engine copy never writes a db a defaults file chose, whoever owns the target. }
+  if StrayEngineConfigWriteRefused(AVerb, 'db', AArgs.DbConfigFile) then Exit(True);
   if ATarget <> '' then
   begin
     var CfgDir: string:= IncludeTrailingPathDelimiter(TPath.GetFullPath(ExtractFilePath(AArgs.DbConfigFile)));

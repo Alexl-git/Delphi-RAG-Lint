@@ -25771,6 +25771,8 @@ var
   FilePath : string             ;
 begin
   if not ExplicitDbsExist(AArgs, 'compile-check') then Exit(2);
+  { 2.3 ISOGUARD2: compile-check records findings in the db; a config-chosen one is not written by a stray engine. }
+  if AArgs.DbFromConfig and StrayEngineConfigWriteRefused('compile-check', 'db', AArgs.DbConfigFile) then Exit(2);
   Target:= AArgs.Target;
   if Target = '' then Target:= AArgs.QName; // fallback: --qname used as target
   if Target = '' then begin Writeln('Usage: drag-lint compile-check <target.dproj or target.pas> ' + '[--db PATH] [--format json|text]'); Exit(2); end;
@@ -31485,6 +31487,7 @@ var
 begin
   Result:= 1;
   if AArgs.DbPath = '' then begin Writeln('ERROR: test-store-freshness requires --db'); Exit(2); end;
+  if AArgs.DbFromConfig and StrayEngineConfigWriteRefused('test-store-freshness', 'db', AArgs.DbConfigFile) then Exit(2);
   if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Exit(2); end;
 
   Store:= TSQLiteSymbolStore.Create(AArgs.DbPath);

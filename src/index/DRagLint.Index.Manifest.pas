@@ -674,11 +674,12 @@ type
 
       /// <summary>2.2 ISOGUARD: is the engine one that setup installed (installed layout v2)?</summary>
       /// <param name="AEngineDir">Directory containing the drag-lint EXE.</param>
-      /// <returns>True when layout v2 is on and the engine's manifest resolves to the
-      /// <c>%APPDATA%\drag-lint\drag-lint.json</c> (the marker setup leaves), or the exe folder is under
-      /// Program Files, Program Files (x86) or %LOCALAPPDATA%. A copy in C:\TEMP or a lane folder is False.</returns>
+      /// <returns>True when the exe folder is under Program Files, Program Files (x86) or %LOCALAPPDATA%,
+      /// except %LOCALAPPDATA%\Temp. A copy in C:\TEMP, in %LOCALAPPDATA%\Temp or in a lane folder is False,
+      /// whether or not a real %APPDATA% manifest exists (2.3 ISOGUARD2: that manifest belongs to the machine,
+      /// not to the copy; the exe folder must be an install root).</returns>
       /// <remarks>Such an engine may write a db a defaults file chose, like the deployed build. Touches:
-      /// environment, file system (manifest lookup).</remarks>
+      /// environment.</remarks>
       class function EngineIsInstalled(const AEngineDir: string): Boolean; static;
 
       /// <summary>The library Studio the engine's own manifest names: the string key
@@ -2006,11 +2007,10 @@ class function TManifestIO.EngineIsInstalled(const AEngineDir: string): Boolean;
 begin
   Result:= False;
   if AEngineDir = '' then Exit;
-  { the layout-v2 marker: the manifest this engine answers with is the %APPDATA% one }
-  if TInstalledLayout.Enabled and (TInstalledLayout.ManifestLocation(AEngineDir).Origin = moAppData) then Exit(True);
-  { setup's install roots }
+  { setup's install roots; a real %APPDATA% manifest does NOT make a copy installed (2.3 ISOGUARD2) }
+  var LocalApp: string:= Trim(GetEnvironmentVariable('LOCALAPPDATA'));
   Result:= Under(GetEnvironmentVariable('ProgramFiles')) or Under(GetEnvironmentVariable('ProgramFiles(x86)')) or
-    Under(GetEnvironmentVariable('LOCALAPPDATA'));
+    (Under(LocalApp) and not Under(TPath.Combine(LocalApp, 'Temp')));
 end;
 
 class function TManifestIO.ConfiguredStudio(const AEngineDir: string): string;

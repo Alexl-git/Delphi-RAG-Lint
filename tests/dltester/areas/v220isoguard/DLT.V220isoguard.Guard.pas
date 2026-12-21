@@ -54,7 +54,7 @@ type
     [Test] procedure ControlDeployedLayoutStillWrites;
     /// <summary>Positive control: an isolated engine reads no defaults file, so it never takes a config db.</summary>
     [Test] procedure ControlIsolatedEngineIgnoresConfigDb;
-    /// <summary>Positive control: an installed-layout copy (layout v2, manifest in %APPDATA%) honours the config db.</summary>
+    /// <summary>Positive control: an installed-layout copy (exe under an install root, here a fake %LOCALAPPDATA%\Programs) honours the config db.</summary>
     [Test] procedure ControlInstalledLayoutStillWrites;
     /// <summary>Reads stay allowed: a stray engine answers a read verb with the config db.</summary>
     [Test] procedure StrayEngineStillReads;
@@ -96,15 +96,15 @@ begin
   end;
 end;
 
-{ RunNeutral with APPDATA pointing at pRoaming (layout v2 is the default once DRAGLINT_LAYOUT is cleared). }
-function RunWithAppData(const pExe, pCwd, pRoaming: string; const pArgs: array of string): string;
+{ RunNeutral with LOCALAPPDATA pointing at pLocal (the install root the engine is under). }
+function RunWithAppData(const pExe, pCwd, pLocal: string; const pArgs: array of string): string;
 begin
-  var SavedAppData: string:= GetEnvironmentVariable('APPDATA');
-  SetEnvironmentVariable('APPDATA', PChar(pRoaming));
+  var Saved: string:= GetEnvironmentVariable('LOCALAPPDATA');
+  SetEnvironmentVariable('LOCALAPPDATA', PChar(pLocal));
   try
     Result:= RunNeutral(pExe, pCwd, pArgs);
   finally
-    SetEnvironmentVariable('APPDATA', PChar(SavedAppData));
+    SetEnvironmentVariable('LOCALAPPDATA', PChar(Saved));
   end;
 end;
 
@@ -169,13 +169,13 @@ begin
     FIsolatedOut:= RunNeutral(Iso, Fx.P('s3'), ['index', Fx.P('s3\src')]);
     FIsolatedDbExists:= TFile.Exists(IsoDb);
 
-    { 4b. installed layout v2: the copy is stray by path, but its manifest is the %APPDATA% one }
-    var Inst: string:= EngineWith(Fx, 'inst', '');
-    Fx.Put('roaming\drag-lint\drag-lint.json', '{ "settings": { "maxJobs": 1 }, ' + EMPTY_INDEXES + ' }');
+    { 4b. installed layout: the exe folder is under an install root (2.3 ISOGUARD2: a real %APPDATA% manifest alone no longer
+         exempts a copy; a fake %LOCALAPPDATA%\Programs stands in for the install root) }
+    var Inst: string:= EngineWith(Fx, 'local\Programs\drag-lint', '{ "settings": { "maxJobs": 1 }, ' + EMPTY_INDEXES + ' }');
     PutSrc(Fx, 's4\src');
     var InstDb: string:= Fx.P('s4\inst.sqlite');
     Fx.Put('s4\.drag-lint.json', '{"db": "' + InstDb.Replace('\', '/') + '"}');
-    RunWithAppData(Inst, Fx.P('s4'), Fx.P('roaming'), ['index', Fx.P('s4\src')]);
+    RunWithAppData(Inst, Fx.P('s4'), Fx.P('local'), ['index', Fx.P('s4\src')]);
     FInstalledDbExists:= TFile.Exists(InstDb);
 
     { 5. reads: the stray engine may still read the config db (built by the deployed engine in step 3) }
