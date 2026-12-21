@@ -704,6 +704,7 @@ uses
   DRagLint.Report.HealthStore in '..\report\DRagLint.Report.HealthStore.pas',
   DRagLint.Report.Graphify in '..\report\DRagLint.Report.Graphify.pas',
   DRagLint.Graph.DocLinks in '..\report\DRagLint.Graph.DocLinks.pas',
+  DRagLint.Graph.GraphML in '..\report\DRagLint.Graph.GraphML.pas',
   DRagLint.Report.Overview in '..\report\DRagLint.Report.Overview.pas',
   DRagLint.Report.TestResults in '..\report\DRagLint.Report.TestResults.pas',
   DRagLint.Report.FormsReach in '..\report\DRagLint.Report.FormsReach.pas',
