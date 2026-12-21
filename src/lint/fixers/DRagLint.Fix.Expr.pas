@@ -24,6 +24,7 @@ unit DRagLint.Fix.Expr;
     useless-format                      unless the element is a string literal or a string-typed local
     locale-sensitive-conversion (risky) unless the call sits in a persistence sink (WriteString, AddPair,
                                         SetValue, .Values[..], .AsString :=) and is a Float / Currency call
+                                        or a Format with a float specifier (2.1)
     float-equality-comparison           an operand it cannot delimit (unary minus, a larger expression)
     length-zero-compare                 Length(S) < 0 / 0 > Length(S) (always false: not a rewrite)
     win64-pointer-cast                  an assignment of the cast (the target's type is the real fix)
@@ -64,7 +65,7 @@ const
   SAMEVALUE_UNIT    = 'System.Math';
   INT64_TYPES       = '|int64|uint64|';
   STRING_TYPES      = '|string|unicodestring|ansistring|widestring|';
-  LOCALE_CALLS      = '|strtofloat|floattostr|strtocurr|currtostr|';
+  LOCALE_CALLS      = '|strtofloat|floattostr|strtocurr|currtostr|format|'; { 2.1 N32: Format('..%f..', [..]) in a sink }
   END_WORDS         = '|then|do|else|of|to|downto|until|';
   SINK_RE           = '\.(WriteString|AddPair|SetValue)\s*\(|\.Values\s*\[|\.AsString\s*:=';
   IDENT_RE          = '[A-Za-z_]\w*';
@@ -461,7 +462,10 @@ begin
 end;
 
 { locale-sensitive-conversion: StrToFloat / FloatToStr / StrToCurr / CurrToStr in a persistence sink
-  gain `, TFormatSettings.Invariant` as the last argument. The rule fires only for a call without a comma. }
+  gain `, TFormatSettings.Invariant` as the last argument. The rule fires only for a call without a comma.
+  2.1 N32: Format('..%f..', [..]) in a sink too (the rule fires only without the 3-argument overload, so the
+  settings go after the array). Every other call (parse of user / file input, display text) is declined: the
+  locale the author meant cannot be read from the code (a 168-finding corpus: 164 such, 4 a Format in a sink). }
 function FixLocaleConversion(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
 var
   Line : string;

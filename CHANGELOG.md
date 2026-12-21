@@ -41,6 +41,10 @@ No change to extraction or resolution by the 2.1 work itself: an index written b
 
 ### Coverage
 - `import-coverage` matches the reports that real Delphi coverage runs write: free routines, dotted unit names, class constructors and destructors.
+
+### Autofix
+- `lint --fix --apply` through the compile gate: when a pass rewrites several files and only some of them fail to compile, the gate retries once without those files and writes the rest. Each left-out file is named on a `LEFT OUT (compile-error)` line with its compiler error; the summary counts it, and `--json` marks its findings `"applied": false`. Before, the whole pass was refused.
+- `locale-sensitive-conversion` fix: a `Format` with a float specifier written into a persistence sink (`.AsString :=`, `WriteString`, `AddPair`, `SetValue`, `.Values[..]`) gains `TFormatSettings.Invariant`, as `StrToFloat` / `FloatToStr` there already did. Conversions that parse input or build display text are still left to you: the intended locale cannot be read from the code.
 ## v2.0.0 -- 2026-12-20
 
 **First stable release.** The command line and the MCP tools are the stable interface: from 2.0 a command, an option or a tool is not removed and does not change its meaning without a notice here; they only grow. Commands marked experimental can still change. The index file (`.sqlite`) is internal: its layout is described in `docs\INDEX-SCHEMA.md` but may change in any release, so ask through the command line or MCP instead of reading the tables. **Re-parse release:** every index is parsed again on its next run. The field repository moves to schema 12 (`drag-lint repo migrate` shows and applies it; the new table and column width are created when a repository is migrated).
