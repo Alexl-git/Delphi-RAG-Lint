@@ -16988,8 +16988,8 @@ begin
   Q:= nil;
   Owned:= False;
   try
-    if HasMemberAccesses then
-      MemberArm:=
+    MemberArm:=
+      if HasMemberAccesses then
         'UNION ALL ' +
         'SELECT r.enclosing_symbol_id, s.qualified_name AS encl_qname, f.path AS file_path, r.start_line, r.start_col, ''certain'' AS confidence, ma.mode, ' +
         { 150-RS2 (2): the persisted var / out ARGUMENT use (accessor_kind on an accessor-less row). }
@@ -16999,8 +16999,7 @@ begin
         'LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
         'JOIN files f ON f.id = r.file_id ' +
         'WHERE ma.member_symbol_id = :x OR (ma.accessor_kind = ''field'' AND ma.accessor_symbol_id = :x) '
-    else
-      MemberArm:= '';
+      else '';
 
     { 2026-09-23 (enum-value-ref-binding, owner ruling R-A): a BOUND USAGE -- a
       ref whose symbol_id is this symbol and which owns neither a call_edges nor

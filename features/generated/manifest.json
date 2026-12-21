@@ -797,7 +797,7 @@
           "type": "cli",
           "verb": "usages",
           "example": "drag-lint usages --name Application --db <file.sqlite> --library-db <lib.sqlite> --json",
-          "usage": "drag-lint usages --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint usages --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--dl-only] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]",
           "flags": [
             {
               "name": "--name",
@@ -937,8 +937,8 @@
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "88e4ae6f75223e4516c17b7cae9c5a912ba3473e9d8251b09d72130feb1d6e0f"
+        "build": "2.0.1",
+        "surfaceHash": "82c9e9b428175754b43e459037c22867ddb237472317f7de0bd156202121d874"
       }
     },
     {
@@ -1171,7 +1171,7 @@
           "type": "cli",
           "verb": "usages",
           "example": "drag-lint usages --name <Unit.X> --db <file.sqlite> --json",
-          "usage": "drag-lint usages --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint usages --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--dl-only] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]",
           "flags": [
             {
               "name": "--name",
@@ -1247,8 +1247,8 @@
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "fb8f4b34d6b024c448d6b6e597823e7b82069c3632244a4bb68ade22ef77a69b"
+        "build": "2.0.1",
+        "surfaceHash": "c58f59a62f3d667ccb779599036c07c2ffcbf3e1d27e6d4e5900dba30fbe416a"
       }
     },
     {
@@ -1598,7 +1598,7 @@
           "type": "cli",
           "verb": "usages",
           "example": "drag-lint usages --name <QualifiedName> --db <file.sqlite>",
-          "usage": "drag-lint usages --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint usages --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--dl-only] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]",
           "flags": [
             {
               "name": "--name",
@@ -1674,8 +1674,8 @@
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "3a17a34ac6001d589177167c1c48fcf79592c1d89ae75d6103126681921a5e9a"
+        "build": "2.0.1",
+        "surfaceHash": "1f0eca7d801a265933a7e2281cf1605d2ff768346434ba8f1cb3be6809cfb14d"
       }
     },
     {
@@ -2405,8 +2405,11 @@
         {
           "type": "cli",
           "verb": "context",
-          "usage": "drag-lint context --task \"verb qname\" [--db <file.sqlite>] [--format md|json|raw] [--no-docs] [--full-surface] [--library-db <library.sqlite>] (AI-ready symbol bundle: doc + class surface + the target body + capped callers. When the task phrase matches a dl:wiki topic ALIAS, up to 2 topics ride along as a \"## Wiki\" section -- suppressed by --no-docs. A qname that resolves to nothing now exits 1 and SAYS so)",
+          "usage": "drag-lint context --task \"verb qname\" [--db <file.sqlite>] [--format md|json|raw] [--no-docs] [--full-surface] [--library-db <library.sqlite>] [--dl-only] (AI-ready symbol bundle: doc + class surface + the target body + capped callers. When the task phrase matches a dl:wiki topic ALIAS, up to 2 topics ride along as a \"## Wiki\" section -- suppressed by --no-docs. A qname that resolves to nothing now exits 1 and SAYS so)",
           "flags": [
+            {
+              "name": "--dl-only"
+            },
             {
               "name": "--task"
             },
@@ -2441,7 +2444,7 @@
             }
           ],
           "helpOrder": 45,
-          "help": ["  drag-lint context            --task \"verb qname\" [--db <file.sqlite>] [--format md|json|raw] [--no-docs] [--full-surface] [--library-db <library.sqlite>]   (AI-ready symbol bundle: doc + class surface + the target body + capped callers. When the task phrase matches a dl:wiki topic ALIAS, up to 2 topics ride along as a \"## Wiki\" section -- suppressed by --no-docs. A qname that resolves to nothing now exits 1 and SAYS so)", "                               [--max-callers N (default 5)] [--context N] [--max-body-tokens N]", "                               a whole TYPE target keeps its method bodies up to --max-body-tokens estimated tokens (default 20000; 0 = uncapped): a FOCUS method named after the type (\"modify TFoo Bar\") first, then the most-called-in-type, then the smallest; the rest are listed as header + line range under \"## Omitted bodies\" (json body_cap, bodies_omitted, omitted_bodies). A member target is never cut (CTX-TYPECAP). When the cap engages, the class surface also drops the member docs of the omitted bodies; a kept body keeps its docs (CTX-SURFACE-DOCS)", "                               the Library calls line also counts the calls whose receiver type the library binds now (json library_calls.via stored|oracle); the library is --library-db or a second --db, else the manifest's for the DB's platform; --library-db none turns that off.", "                               a method reached only THROUGH an interface also gets \"## Callers via interface dispatch (IFoo.Bar): N site(s)\" sections, after the direct callers; --format json gains \"via_dispatch\" [{via,kind,sites}] (present only when non-empty) (RB-5)"]
+          "help": ["  drag-lint context            --task \"verb qname\" [--db <file.sqlite>] [--format md|json|raw] [--no-docs] [--full-surface] [--library-db <library.sqlite>] [--dl-only]   (AI-ready symbol bundle: doc + class surface + the target body + capped callers. When the task phrase matches a dl:wiki topic ALIAS, up to 2 topics ride along as a \"## Wiki\" section -- suppressed by --no-docs. A qname that resolves to nothing now exits 1 and SAYS so)", "                               [--max-callers N (default 5)] [--context N] [--max-body-tokens N]", "                               lsp edges (2.2, experimental): a caller site bound from a DelphiLSP type fact is tagged [lsp] (JSON callers[].resolved_by \"lsp\"); --dl-only drops those edges", "                               a whole TYPE target keeps its method bodies up to --max-body-tokens estimated tokens (default 20000; 0 = uncapped): a FOCUS method named after the type (\"modify TFoo Bar\") first, then the most-called-in-type, then the smallest; the rest are listed as header + line range under \"## Omitted bodies\" (json body_cap, bodies_omitted, omitted_bodies). A member target is never cut (CTX-TYPECAP). When the cap engages, the class surface also drops the member docs of the omitted bodies; a kept body keeps its docs (CTX-SURFACE-DOCS)", "                               the Library calls line also counts the calls whose receiver type the library binds now (json library_calls.via stored|oracle); the library is --library-db or a second --db, else the manifest's for the DB's platform; --library-db none turns that off.", "                               a method reached only THROUGH an interface also gets \"## Callers via interface dispatch (IFoo.Bar): N site(s)\" sections, after the direct callers; --format json gains \"via_dispatch\" [{via,kind,sites}] (present only when non-empty) (RB-5)"]
         }
       ],
       "audience": "both",
@@ -2471,10 +2474,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-04",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.65.0-alpha",
-        "surfaceHash": "73381d8394042aa5af4a5dd8c3b39c7ebf2941917add21347c42f1baadee2f19"
+        "build": "2.0.1",
+        "surfaceHash": "9dcf9cc6d0d7189d80e4d6e0f4cfd0c5e953bf410839b690b00d10dace14cf62"
       }
     },
     {
@@ -3849,8 +3852,11 @@
           "type": "cli",
           "verb": "query",
           "sub": "find-callers",
-          "usage": "drag-lint query find-callers --name <callee-name> [--context N] [--resolved] [--db ...] [--json]",
+          "usage": "drag-lint query find-callers --name <callee-name> [--context N] [--resolved] [--dl-only] [--db ...] [--json]",
           "flags": [
+            {
+              "name": "--dl-only"
+            },
             {
               "name": "--name",
               "arg": "<callee-name>"
@@ -3880,7 +3886,7 @@
             }
           ],
           "helpOrder": 3,
-          "help": ["  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--db ...] [--json]", "  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)", "  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]", "                               only the call sites whose RECEIVER's static type matches (case-insensitive; * ? masks);", "                               resolved (call_edges) and library-bound (refs.external_target, [external]) sites; implies --resolved (1.65)", "  drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]", "                               the indexed symbols per {$REGION} of each unit (e.g. DB-RAD regions): count, or names with --list;", "                               a body-fragment region names its enclosing routine (\"inside X\"); --region \"DB-RAD 4\" matches \"DB-RAD 4 hash=..\"; exit 1 = none (1.65)", "                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);", "                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];", "                                 an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)", "                               A component bound from .dfm files (DataSet = dmMain.qryX) adds \"dfm bindings: N in M .dfm file(s)\" and one row", "                               each ([dfm]; JSON kind dfm_binding; --resolved: confidence / resolution dfm, mode dfm-binding); bound only from", "                               .dfm files -> exit 0 (1.67).", "                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;", "                               --json prints []), 2 = usage error or a missing/stale --db. See \"Exit codes\" below.", "                               --json: every row ends with \"resolution\": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry \"path\" = the full path of the caller file (\"file\" stays the bare name), before \"resolution\"", "                               a FIELD name also lists its write sites, each row tagged [read] or [write].", "                               a method reached only THROUGH an interface lists those sites as a separate \"via IFoo.Bar dispatch\" group;", "                                 --json rows gain \"via\" (interface method QName), \"via_kind\" (\"interface\") and, when the implements edge is ambiguous, \"via_edge\" (RB-5)", "  drag-lint query --kind <k> --all [--public] [--db ...] [--json]   (list EVERY symbol of one kind -- no name, no doc clause, no row cap; e.g. every unit in a DB)"]
+          "help": ["  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--dl-only] [--db ...] [--json]", "                               lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries \"resolved_by\": \"lsp\"; --dl-only answers from the reproducible DL edges alone", "  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)", "  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]", "                               only the call sites whose RECEIVER's static type matches (case-insensitive; * ? masks);", "                               resolved (call_edges) and library-bound (refs.external_target, [external]) sites; implies --resolved (1.65)", "  drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]", "                               the indexed symbols per {$REGION} of each unit (e.g. DB-RAD regions): count, or names with --list;", "                               a body-fragment region names its enclosing routine (\"inside X\"); --region \"DB-RAD 4\" matches \"DB-RAD 4 hash=..\"; exit 1 = none (1.65)", "                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);", "                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];", "                                 an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)", "                               A component bound from .dfm files (DataSet = dmMain.qryX) adds \"dfm bindings: N in M .dfm file(s)\" and one row", "                               each ([dfm]; JSON kind dfm_binding; --resolved: confidence / resolution dfm, mode dfm-binding); bound only from", "                               .dfm files -> exit 0 (1.67).", "                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;", "                               --json prints []), 2 = usage error or a missing/stale --db. See \"Exit codes\" below.", "                               --json: every row ends with \"resolution\": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry \"path\" = the full path of the caller file (\"file\" stays the bare name), before \"resolution\"", "                               a FIELD name also lists its write sites, each row tagged [read] or [write].", "                               a method reached only THROUGH an interface lists those sites as a separate \"via IFoo.Bar dispatch\" group;", "                                 --json rows gain \"via\" (interface method QName), \"via_kind\" (\"interface\") and, when the implements edge is ambiguous, \"via_edge\" (RB-5)", "  drag-lint query --kind <k> --all [--public] [--db ...] [--json]   (list EVERY symbol of one kind -- no name, no doc clause, no row cap; e.g. every unit in a DB)"]
         },
         {
           "type": "ide-menu",
@@ -3902,10 +3908,10 @@
       ],
       "notes": "issued by the plugin from TDragLintCodeLensCache.PopulateOnce (DragLint.Plugin.CodeLensCache.pas)",
       "verified": {
-        "date": "2026-12-05",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.66.0-alpha",
-        "surfaceHash": "3fdecb9f555c1f6a2cc9f0a9ed31d4272800ddd0e8f4bfd693654bbec6b7ad7c"
+        "build": "2.0.1",
+        "surfaceHash": "872d5b02f5d7334db9bc8bcb6ab940035003988e421588b420b3124d8ee84f11"
       }
     },
     {
@@ -4476,8 +4482,11 @@
         {
           "type": "cli",
           "verb": "usages",
-          "usage": "drag-lint usages --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint usages --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--dl-only] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]",
           "flags": [
+            {
+              "name": "--dl-only"
+            },
             {
               "name": "--name",
               "arg": "<X>"
@@ -4535,7 +4544,7 @@
             }
           ],
           "helpOrder": 5,
-          "help": ["  drag-lint usages             --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]", "                               grouped usage report; backs the IDE Symbol Search dialog's Usages view.", "                               --width wide|very-wide prints one `<group> file:line:col` site row per usage instead of the group counts.", "                               --scope (1.52): symbol (default) = the declaration --in/--line/--col or a qualified --name is BOUND to, in this project; project = every object of the name in this project (symbol and project skip a library-*.sqlite --db unless every --db is one); group = the name in every project of --group <x.groupproj>; everywhere = the name in every index the manifest knows. A bare --name with no position binds nothing and is answered as scope project (the JSON says scope, scope_note, databases).", "                               --limit N keeps the first N rows of each JSON group (declarations included) and adds", "                               \"limit\" and \"totals\" (the full counts); without it nothing is capped.", "                               --rw: the users of a member split into readers and writers, one block per declaration: a property with its backing field and accessor methods, a field with its properties, a getter (reads) or setter (writes). Rows name the route (property, field, getter, setter, direct). 1.64: a use that reads and writes in one place is tagged [readwrite] and a var / out argument [var] (JSON field access). 2.0: a write to a member reached through this one (Edit1.Font.Size := 9 for Edit1 and Font) is a writer tagged [write-through] (JSON access: write-through) and stays a reader.", "                               dfm_bindings (1.67): the .dfm properties whose value names the component -- bare in its own .dfm (DataSet = qryCust), <module>.<name> from any other .dfm (DataSet = dmMain.qryCust), and for a module instance name every <module>.<component> value; scope symbol (a qualified name or a position) keeps only the declared component's .dfm. Text: \"dfm bindings: N\".", "                               --rw (1.67): each declaration block adds \"dfm bindings (N):\" (JSON dfm_bindings[], totals.dfm_bindings).", "                               With no --db, --in <file> finds the unit's project and its database. No DB: prints the index command, exits 2. Two projects list it: names both, exits 2. No project: a library unit on an assumed platform, unless it uses units the library lacks (names them, exits 2). With neither --db nor --in the verb exits 2."]
+          "help": ["  drag-lint usages             --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--dl-only] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]", "                               grouped usage report; backs the IDE Symbol Search dialog's Usages view.", "                               --width wide|very-wide prints one `<group> file:line:col` site row per usage instead of the group counts.", "                               --scope (1.52): symbol (default) = the declaration --in/--line/--col or a qualified --name is BOUND to, in this project; project = every object of the name in this project (symbol and project skip a library-*.sqlite --db unless every --db is one); group = the name in every project of --group <x.groupproj>; everywhere = the name in every index the manifest knows. A bare --name with no position binds nothing and is answered as scope project (the JSON says scope, scope_note, databases).", "                               --limit N keeps the first N rows of each JSON group (declarations included) and adds", "                               \"limit\" and \"totals\" (the full counts); without it nothing is capped.", "                               --rw: the users of a member split into readers and writers, one block per declaration: a property with its backing field and accessor methods, a field with its properties, a getter (reads) or setter (writes). Rows name the route (property, field, getter, setter, direct). 1.64: a use that reads and writes in one place is tagged [readwrite] and a var / out argument [var] (JSON field access). 2.0: a write to a member reached through this one (Edit1.Font.Size := 9 for Edit1 and Font) is a writer tagged [write-through] (JSON access: write-through) and stays a reader.", "                               dfm_bindings (1.67): the .dfm properties whose value names the component -- bare in its own .dfm (DataSet = qryCust), <module>.<name> from any other .dfm (DataSet = dmMain.qryCust), and for a module instance name every <module>.<component> value; scope symbol (a qualified name or a position) keeps only the declared component's .dfm. Text: \"dfm bindings: N\".", "                               --rw (1.67): each declaration block adds \"dfm bindings (N):\" (JSON dfm_bindings[], totals.dfm_bindings).", "                               With no --db, --in <file> finds the unit's project and its database. No DB: prints the index command, exits 2. Two projects list it: names both, exits 2. No project: a library unit on an assumed platform, unless it uses units the library lacks (names them, exits 2). With neither --db nor --in the verb exits 2."]
         },
         {
           "type": "ide-menu",
@@ -4565,8 +4574,8 @@
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "7ecfdee23c341bbac4069d79bbd148d15df8d9821aea7aa32f19ce09f7fa1e85"
+        "build": "2.0.1",
+        "surfaceHash": "0faf8db7eea13e19a5bf209c8cd131b21796f007d2ef8bdd06af0e0b5e1ec306"
       }
     },
     {
@@ -35749,8 +35758,11 @@
         {
           "type": "cli",
           "verb": "impact",
-          "usage": "drag-lint impact --qname <Foo.Bar> [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json]",
+          "usage": "drag-lint impact --qname <Foo.Bar> [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json] [--dl-only]",
           "flags": [
+            {
+              "name": "--dl-only"
+            },
             {
               "name": "--qname",
               "arg": "<Foo.Bar>"
@@ -35779,7 +35791,7 @@
             }
           ],
           "helpOrder": 40,
-          "help": ["  drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json]", "                               an interface method also lists its implementors; an implementor, the interface sites reaching it", "                               --format json: \"implementors\" [QName,...] and \"via_dispatch\" [{via,kind,sites}] (keys present only when non-empty; RB-5)", "                               --all-projects: asks every database the manifest names instead of one (--db is refused). A project DB answers callers and implementors, a library declarations only; a section with no DB, an old schema or an unreadable file is a line of its own with its repair command, and so is a stale one", "                               --format json with --all-projects: {qname,depth,platform,complete,found,declarations[],sections[{name,kind,db,state,repair,stale_files,target_declared,by_name_refs,levels[],implementors[{qname,edge}],via_dispatch[]}],summary}; exit 0 found, 1 found nowhere, 2 --db given or the manifest did not load. complete covers manifest sections only; a project the manifest does not name is not seen", "                               A component bound from .dfm files adds \"dfm bindings: N in M .dfm file(s)\" and one line per binding (JSON dfm_bindings,", "                               dfm_files); bound only from .dfm files -> exit 0 \"(no code callers)\" (1.67)."]
+          "help": ["  drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json] [--dl-only]", "                               lsp edges (2.2, experimental): the callers of a depth reached ONLY through edges bound from DelphiLSP type facts are counted, [lsp: N] (JSON lsp_callers); --dl-only ignores those edges", "                               an interface method also lists its implementors; an implementor, the interface sites reaching it", "                               --format json: \"implementors\" [QName,...] and \"via_dispatch\" [{via,kind,sites}] (keys present only when non-empty; RB-5)", "                               --all-projects: asks every database the manifest names instead of one (--db is refused). A project DB answers callers and implementors, a library declarations only; a section with no DB, an old schema or an unreadable file is a line of its own with its repair command, and so is a stale one", "                               --format json with --all-projects: {qname,depth,platform,complete,found,declarations[],sections[{name,kind,db,state,repair,stale_files,target_declared,by_name_refs,levels[],implementors[{qname,edge}],via_dispatch[]}],summary}; exit 0 found, 1 found nowhere, 2 --db given or the manifest did not load. complete covers manifest sections only; a project the manifest does not name is not seen", "                               A component bound from .dfm files adds \"dfm bindings: N in M .dfm file(s)\" and one line per binding (JSON dfm_bindings,", "                               dfm_files); bound only from .dfm files -> exit 0 \"(no code callers)\" (1.67)."]
         }
       ],
       "audience": "both",
@@ -35798,10 +35810,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-05",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.66.0-alpha",
-        "surfaceHash": "74763653143d43ea25c679bb113ea6f144c9ee8165708732decf806d2090dec9"
+        "build": "2.0.1",
+        "surfaceHash": "e45488deacf538f8d3c1bafeaf2841b105516843f13f3e29bd674d329ec00af6"
       }
     },
     {
@@ -38258,6 +38270,47 @@
         "by": "ENGINE",
         "build": "1.33.0-alpha",
         "surfaceHash": "4f0fbb8577b2959b10fe1da6ba4022ac2f0c6a688306b1e8b482510dca597295"
+      }
+    },
+    {
+      "id": "lsp-edges",
+      "title": "Call edges from DelphiLSP facts",
+      "group": "compiler",
+      "owner": "ENGINE",
+      "status": "experimental",
+      "since": "2.2.0",
+      "summary": "index binds the call sites its own resolver left unbound from the DelphiLSP answers typefacts stored, tagged [lsp]; --dl-only gives the reproducible answer",
+      "intro": "The last index stage, lsp-edges, reads the typefacts sidecar and binds each still-unbound call site whose fresh DelphiLSP answer names a project routine. find-callers, usages, impact, context and the MCP tools include those edges, tagged [lsp] / resolved_by lsp; --dl-only (MCP dl_only) answers from the DL edges alone, identical on every machine.",
+      "wikiPage": "lsp-edges",
+      "surfaces": [
+        {
+          "type": "workflow",
+          "doc": "docs\\wiki\\lsp-edges.md"
+        }
+      ],
+      "audience": "both",
+      "related": ["query-find-callers", "typefacts"],
+      "questions": [
+        {
+          "ask": "Who calls X, including the calls only the compiler can bind?",
+          "command": "drag-lint query find-callers --name X --resolved --db <db>"
+        },
+        {
+          "ask": "Who calls X, the same answer on every machine?",
+          "command": "drag-lint query find-callers --name X --resolved --dl-only --db <db>"
+        }
+      ],
+      "notes": "experimental: LSP3D slice S7 (owner decision 2026-12-21). Every lsp edge is dropped before the index's own resolve pass and bound again after it, so the DL edges stay reproducible.",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
+      "verified": {
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.0.1",
+        "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
       }
     },
     {

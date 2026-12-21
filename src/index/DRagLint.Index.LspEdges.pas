@@ -31,11 +31,6 @@ type
     NoTarget: Integer;
   end;
 
-/// <summary>True when call_edges has the resolved_by column, i.e. an lsp edge was ever written to this index.</summary>
-/// <param name="pConn">An open index connection.</param>
-/// <returns>False on every index that never saw a typefacts sidecar.</returns>
-function ResolvedByColumnExists(const pConn: TFDCustomConnection): Boolean;
-
 /// <summary>Deletes every lsp edge, so the DL stages that follow see their own edges only.</summary>
 /// <param name="pConn">A writable index connection.</param>
 /// <returns>Rows deleted; 0 when the column does not exist (nothing to drop, nothing written).</returns>
@@ -65,8 +60,8 @@ uses
     System.SysUtils
   , System.Generics.Collections
   , FireDAC.Stan.Param
-  , DRagLint.Core.Model
-  , DRagLint.Storage.Schema
+  , DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- RESOLVED_BY_LSP is the provenance value every reader of call_edges.resolved_by shares
+  , DRagLint.Storage.Schema  // dl:unit DRagLint.Storage.Schema accepted -- SCHEMA_DDL_V220_LSP_ALTER is the lazy DDL of the column this stage writes; it travels with the schema
   , DRagLint.LSP.TypeFacts
   , DRagLint.LSP.TypeFactsStore
   ;
@@ -89,6 +84,7 @@ type
     TargetId: Int64;
   end;
 
+{ True when call_edges has the resolved_by column, i.e. an lsp edge was ever written to this index. }
 function ResolvedByColumnExists(const pConn: TFDCustomConnection): Boolean;
 begin
   Result:= pConn.ExecSQLScalar('SELECT COUNT(*) FROM pragma_table_info(''call_edges'') WHERE name = ''resolved_by''') > 0;
@@ -167,7 +163,7 @@ begin
   var Own: Boolean:= not pConn.InTransaction;
   if Own then pConn.StartTransaction;
   try
-    for var E: TLspEdge in pEdges do pConn.ExecSQL(SQL_INSERT, [E.RefId, E.TargetId, RESOLVED_BY_LSP]);  // dl:ok query-in-loop -- REVIEWED 2026-12-21 LSPS7P: one insert per bound site inside one transaction; the set is the few sites DelphiLSP answered
+    for var E: TLspEdge in pEdges do pConn.ExecSQL(SQL_INSERT, [E.RefId, E.TargetId, RESOLVED_BY_LSP]);
     if Own then pConn.Commit;
   except
     if Own then pConn.Rollback;

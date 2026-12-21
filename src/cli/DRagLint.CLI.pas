@@ -12078,7 +12078,7 @@ begin
   if (AArgs.Name = '') and not HasPosition then
   begin
     Writeln('Usage: drag-lint usages --name <X> | --in <file> --line <L> [--col <C>] [--scope ' + UsageScopeChoices + '] [--group <x.groupproj>] ' +
-      '[--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json]');
+      '[--width narrow|wide|very-wide] [--db <path>] [--dl-only] [--depth N] [--format json|--json]');
     Exit(2);
   end;
   var Requested: TUsageScope:= USAGE_SCOPE_DEFAULT;

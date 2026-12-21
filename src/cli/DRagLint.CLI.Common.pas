@@ -862,7 +862,7 @@ function OpenReadOnlyStore(const ADbPath: string; out AOk: Boolean; AQuiet: Bool
 var
   /// <summary>2.2 LSPS7P: --dl-only of the current run. ParseArgs sets it (False on every parse, so an in-process
   /// host's next run starts clean); OpenReadOnlyStore then hides every lsp edge from the store's readers.</summary>
-  GDlOnlyRead: Boolean = False;
+  GDlOnlyRead: Boolean = False;  // dl:ok mutable-global-variable@9537 -- REVIEWED 2026-12-21 LSPS7P: the run's --dl-only reaches OpenReadOnlyStore (100+ callers) without a parameter on each; one writer (ParseArgs), reset on every parse so an in-process host never carries it
 
 /// <summary>Takes `&lt;db&gt;.indexing.lock` for ADbPath: one index run per database, refused at the start (Gitea drag-lint#17).</summary>
 /// <param name="ADbPath">The database an index run writes.</param>

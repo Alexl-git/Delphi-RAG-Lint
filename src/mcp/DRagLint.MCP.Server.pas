@@ -698,9 +698,8 @@ begin
     if B.Bound then SB.Append(' (' + B.QName + ')');
     SB.AppendLine;
     if Note <> '' then SB.AppendLine('note: ' + Note + ' (asked ' + USAGE_SCOPE_NAMES[AScope] + ')');
-    for var I:= 0 to High(Stores) do
+    for var St: ISymbolStore in Stores do
     begin
-      var St: ISymbolStore:= Stores[I];
       var Decls: TArray<TSymbol>;
       var Refs : TArray<TReference>;
       if (Scope = usSymbol) and B.HasDecl then Refs:= BoundUsageRefs(St, B, Decls)
@@ -1742,7 +1741,7 @@ end;
 
 procedure TMCPServer.DlOnlyFor(const AStore: ISymbolStore);
 begin
-  if not FDlOnly or (AStore = nil) or not (AStore is TSQLiteSymbolStore) then Exit;
+  if not FDlOnly or (AStore = nil) or (AStore is not TSQLiteSymbolStore) then Exit;
   var DlStore: TSQLiteSymbolStore:= AStore as TSQLiteSymbolStore;
   DlStore.DlOnly:= True;
   FDlOnlyStores:= FDlOnlyStores + [DlStore];

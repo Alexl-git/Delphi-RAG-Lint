@@ -26,7 +26,7 @@ type
     procedure PutHelper(const pResultType: string);
     function Run(const pArgs: array of string): string;
     function CallersJson(const pExtra: array of string): string;
-    function RowAt(const pJson: string; pLine: Integer): string;
+    class function RowAt(const pJson: string; pLine: Integer): string; static;
     function CallEdgesDdl: string;
     class function LineWith(const pText, pNeedle: string): string; static;
   public
@@ -139,7 +139,7 @@ begin
     var R: TC4Res:= FFx.Run(pArgs);
     Result:= R.Out;
     FFx.OutOnly:= False;
-    if not (R.Code in [0, 1]) then
+    if R.Code not in [0, 1] then
       Assert.Fail('exit ' + IntToStr(R.Code) + '; ' + FFx.Run(pArgs).Out);   { again, with stderr: the reason }
   finally
     FFx.OutOnly:= False;
@@ -154,7 +154,7 @@ begin
 end;
 
 { The JSON object of the row at pLine ('' when there is none). }
-function TDLV220Lsps7pLspEdgesTest.RowAt(const pJson: string; pLine: Integer): string;
+class function TDLV220Lsps7pLspEdgesTest.RowAt(const pJson: string; pLine: Integer): string;
 begin
   Result:= '';
   var V: TJSONValue:= TJSONObject.ParseJSONValue(pJson);
