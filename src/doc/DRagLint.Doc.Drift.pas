@@ -1207,7 +1207,7 @@ begin
     function(pEntry: string): Boolean begin Result:= MatchText(pEntry, Drop); end);
   View:= TRegEx.Replace(View, '<seealso\s+cref="(?:' + string.Join('|', Crefs) + ')"\s*/>', '', [roIgnoreCase]);
   var FreshView: string:= WithoutCallsEntries(AFresh,
-    function(pEntry: string): Boolean begin Result:= (Pos('.', pEntry) = 0) and MatchText(pEntry, Members); end);
+    function(pEntry: string): Boolean begin Result:= not pEntry.Contains('.') and MatchText(pEntry, Members); end);
   if not TSharedFacts.BlockDrifted(FoldFileNameCase(View), FoldFileNameCase(FreshView), AStore, AUnitPath) then
     Exit(True);
   { The <seealso> list is CAPPED, callees first: where the stored list named a library callee the fresh

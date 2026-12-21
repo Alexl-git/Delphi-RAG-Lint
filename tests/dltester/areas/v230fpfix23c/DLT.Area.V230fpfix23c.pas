@@ -8,6 +8,6 @@ interface
 implementation
 
 uses
-  DLT.V230fpfix23c.LibraryCalls;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-21 v230 FPFIX23C: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V230fpfix23c.LibraryCalls;  // dl:ok unused-unit-in-uses@7b37 -- REVIEWED 2026-12-21 LZ23-3: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
