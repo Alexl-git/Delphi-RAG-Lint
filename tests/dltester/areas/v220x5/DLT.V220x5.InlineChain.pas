@@ -37,6 +37,8 @@ type
     [TestCase('two helper steps', 'StartsWith,System.SysUtils.TStringHelper.StartsWith')]
     [TestCase('a step with arguments', 'EndsWith,System.SysUtils.TStringHelper.EndsWith')]
     [TestCase('head is a typed inline var', 'IndexOf,System.SysUtils.TStringHelper.IndexOf')]
+    [TestCase('Copy of a string', 'CountChar,System.SysUtils.TStringHelper.CountChar')]
+    [TestCase('a sum led by a string', 'QuotedString,System.SysUtils.TStringHelper.QuotedString')]
     [TestCase('control: one helper step', 'Contains,System.SysUtils.TStringHelper.Contains')]
     procedure HelperChainVarIsTyped(const pName, pTarget: string);
     /// <summary>A member of a generic list element binds the project method.</summary>
@@ -51,6 +53,8 @@ type
     procedure ListElementMemberBinds(const pName, pTarget: string);
     /// <summary>Negative control: a chain through a member the helper does not declare leaves the var untyped.</summary>
     [Test] procedure UnknownHelperStepStaysUntyped;
+    /// <summary>Negative control: a sum led by an Integer is no string.</summary>
+    [Test] procedure SumLedByIntegerIsNoString;
   end;
 
 implementation
@@ -97,6 +101,9 @@ const
     '  var K := pText.Substring(1).Trim;'#10'  if K.EndsWith(''z'') then'#10'    Exit;'#10 +
     '  var V := S.ToLower.Trim;'#10'  if V.IndexOf(''q'') > 0 then'#10'    Exit;'#10 +
     '  var Z := pText.Trim.NoSuchThing;'#10'  Z.Frobnicate;'#10 +
+    '  var C2 := Copy(pText, 1, 2);'#10'  if C2.CountChar(''c'') > 0 then'#10'    Exit;'#10 +
+    '  var B2 := pText.TrimRight + '' '';'#10'  if B2.QuotedString = '''' then'#10'    Exit;'#10 +
+    '  var N2 := Length(pText) + 1;'#10'  if N2.ToHexString = '''' then'#10'    Exit;'#10 +
     '  L := TOrderList.Create;'#10'  L.Items[0].Ship;'#10 +
     '  P := TPlainList.Create;'#10'  P.Items[0].Pack;'#10 +
     '  var E := P.Items[0];'#10'  E.Seal;'#10 +
@@ -160,6 +167,12 @@ procedure TDLV220X5InlineChain.UnknownHelperStepStaysUntyped;
 begin
   Assert.AreEqual('', FSetupError, 'setup');
   Assert.AreEqual(NO_TARGET, Probe('Frobnicate'));
+end;
+
+procedure TDLV220X5InlineChain.SumLedByIntegerIsNoString;
+begin
+  Assert.AreEqual('', FSetupError, 'setup');
+  Assert.IsFalse(Probe('ToHexString').StartsWith('System.SysUtils.TStringHelper'));
 end;
 
 initialization
