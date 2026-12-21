@@ -1,0 +1,9 @@
+# autodoc__run_doc_p2_store	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF01 AGREE run
+doc-facts-selftest exits 0	static+runtime	1	
+RT=/CYC= line present	static+runtime	1	
+RT round-tripped as 'new'	static+runtime	1	
+CYC round-tripped as 14	static+runtime	1	
+READS round-tripped (CSV via SymbolFactsCsvJoin)	static+runtime	1	
+WRITES round-tripped (CSV via SymbolFactsCsvJoin)	static+runtime	1	
+PRESENT=1 for the row just written	static+runtime	1	
+ABSENT_PRESENT=0 for a symbol_id with no symbol_facts row	static+runtime	1	

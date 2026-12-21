@@ -1,0 +1,18 @@
+# autodoc__run_doc_exception_reraise_var	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF01 AGREE run
+index exits 0	static+runtime	1	
+document --apply exits 0	static+runtime	1	
+no <exception cref="E"> anywhere in the file	static+runtime	1	
+ReRaiseBase: `on E: Exception do ... raise E` -> cref="Exception"	static+runtime	1	
+ReRaiseTyped: `on E: EConvertError do raise E` -> cref="EConvertError"	static+runtime	1	
+ReRaiseTwoHandlers: the SAME variable name bound twice resolves to BOTH types	static+runtime	1	
+...and to nothing else	static+runtime	1	
+CONTROL: PlainCtor keeps cref="EPlainThing" WITH its mined message	static+runtime	1	
+DottedCtor: `raise System.SysUtils.Exception.Create` -> cref="Exception", not "System"	static+runtime	1	
+...and its message is still mined	static+runtime	1	
+UnknownVar: `raise Err` (a local, no `on` binding) emits NO <exception> at all	static+runtime	1	
+BareReRaise: a bare `raise;` emits NO <exception>	static+runtime	1	
+CONTROL: Quiet (raises nothing) gains no <exception>	static+runtime	1	
+IDEMPOTENT: reindex + a second --apply is byte-identical	static+runtime	1	
+every emitted /// line is 7-bit ASCII	static+runtime	1	
+document --strip --apply exits 0	static+runtime	1	
+INVERSE: strip(apply(original)) is byte-identical to the original	static+runtime	1	

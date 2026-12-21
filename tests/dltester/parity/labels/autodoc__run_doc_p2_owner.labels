@@ -1,0 +1,24 @@
+# autodoc__run_doc_p2_owner	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF01 AGREE run
+index exits 0	static+runtime	1	
+document --apply #1 exits 0	static+runtime	1	
+MakeIt has a managed block (AUTO_BEGIN)	static+runtime	1	
+MakeIt Owns returned is exactly 'new (caller owns)'	static+runtime	1	
+GetIt has a managed block (AUTO_BEGIN)	static+runtime	1	
+GetIt Owns returned is exactly 'borrowed'	static+runtime	1	
+Me has a managed block (AUTO_BEGIN)	static+runtime	1	
+Me Owns returned is exactly 'self'	static+runtime	1	
+Amb has a managed block (AUTO_BEGIN, via the unrelated Reads: FFoo fact)	static+runtime	1	
+Amb has NO Owns returned: line (ambiguous -- new+borrowed mixed -- absence over a guessed verdict)	static+runtime	1	
+Count has a managed block (AUTO_BEGIN, via the unrelated Reads: FCount fact)	static+runtime	1	
+Count has NO Owns returned: line (return-type gate: Integer is not a reference type)	static+runtime	1	
+MakeViaExit has a managed block (AUTO_BEGIN)	static+runtime	1	
+MakeViaExit Owns returned is exactly 'new (caller owns)' (proves Exit(..) sites are collected)	static+runtime	1	
+DisposedResult has a managed block (AUTO_BEGIN, via the unrelated Reads/Writes: FCount fact)	static+runtime	1	
+DisposedResult has NO Owns returned: line (Result.Free seen -- does not cleanly escape)	static+runtime	1	
+Borrow has a managed block (AUTO_BEGIN, via the unrelated Writes: FLastPool fact)	static+runtime	1	
+Borrow has NO Owns returned: line (APool.Create receiver is an existing instance, not a type -- FIX 1)	static+runtime	1	
+GetRec has a managed block (AUTO_BEGIN, via the unrelated Reads: FRec fact)	static+runtime	1	
+GetRec has NO Owns returned: line (TMyRec is a record, not a reference type -- FIX 2)	static+runtime	1	
+GetBounds has a managed block (AUTO_BEGIN, via the unrelated Reads: FBounds fact)	static+runtime	1	
+GetBounds has NO Owns returned: line (TRect is an unresolved RTL value-record, not a reference type -- FINAL REVIEW FIX)	static+runtime	1	
+idempotent: <*> Owns-returned unchanged after reindex + 2nd apply	static+runtime	10	

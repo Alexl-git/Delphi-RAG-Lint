@@ -1,0 +1,11 @@
+# autodoc__run_doc_deprecated	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF01 AGREE run
+apply #1: exit 0	static+runtime	1	
+file has a triple-slash comment	static+runtime	1	
+has managed facts block (AUTO_BEGIN)	static+runtime	1	
+OldWay has Deprecated: use NewWay	static+runtime	1	
+OldBare has bare Deprecated. line	static+runtime	1	
+Fine decl found	static+runtime	1	
+Fine has a managed facts block	static+runtime	1	
+Fine has a Calls fact	static+runtime	1	
+Fine has NO deprecation line	static+runtime	1	
+idempotent: file byte-identical on 2nd run	static+runtime	1	

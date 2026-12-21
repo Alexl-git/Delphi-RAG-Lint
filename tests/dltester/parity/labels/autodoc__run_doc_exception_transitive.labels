@@ -1,0 +1,22 @@
+# autodoc__run_doc_exception_transitive	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF01 AGREE run
+SANITY: engine produces findings for this fixture	static+runtime	1	
+RED-A: Go -- no ddExceptionNotRaised (singular delegates to the raising overload)	static+runtime	1	
+RED-B: ViaHelper -- no ddExceptionNotRaised (helper raises EBoom)	static+runtime	1	
+CONTROL-1: StillWrong -- ddExceptionNotRaised for ENever STILL reported	static+runtime	1	
+CONTROL-2: AncestorCref -- ancestor cref STILL reported (no subtype match)	static+runtime	1	
+CONTROL-3: Unresolved -- unresolved callee STILL reports EFoo (fail-safe)	static+runtime	1	
+RED-C: TwoHops -- no ddExceptionNotRaised (raise two hops down, within the bound)	static+runtime	1	
+RED-D: ThreeHops -- no ddExceptionNotRaised (raise exactly three hops down)	static+runtime	1	
+CONTROL-4: FourHops -- four-hop raise STILL reported (depth bound holds)	static+runtime	1	
+CONTROL-5: Ping -- Ping/Pong cycle raises nothing, ENever STILL reported	static+runtime	1	
+OS SANITY: engine produces findings for the OS fixture	static+runtime	1	
+RED-E: OsBare -- RaiseLastOSError justifies cref EOSError	static+runtime	1	
+RED-F: OsQualified -- System.SysUtils.RaiseLastOSError justifies it	static+runtime	1	
+RED-G: OsWin32 -- Win32Check justifies it	static+runtime	1	
+RED-H: OsCheck -- CheckOSError justifies it	static+runtime	1	
+CONTROL-6: OsNone -- no raiser call, EOSError STILL reported	static+runtime	1	
+CONTROL-7: AbortCref -- Abort is not in the table, EAbort STILL reported	static+runtime	1	
+CONTROL-8: TShadow.Run -- resolved same-name member, EOSError STILL reported	static+runtime	1	
+WRITER-1: document adds <exception cref="EOSError"> for a Win32Check caller	static+runtime	1	
+WRITER-C1: document adds NO EAbort cref for an Abort caller	static+runtime	1	
+WRITER-C2: the AbortWriter render is not empty (probe is live)	static+runtime	1	

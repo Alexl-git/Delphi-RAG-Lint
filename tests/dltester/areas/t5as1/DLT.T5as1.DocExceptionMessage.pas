@@ -24,6 +24,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('fixture indexed', 'c01')]
     [TestCase('POSITIVE CONTROL: SameLine produced an exception cref="Exception"', 'c02')]
     [TestCase('same-line message is captured', 'c03')]
