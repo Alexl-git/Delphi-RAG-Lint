@@ -1,0 +1,56 @@
+# typefacts: compiler types for the names the index cannot type (experimental, 2.2)
+
+`typefacts` asks DelphiLSP (the language server of RAD Studio) the static type of the names that drag-lint's index
+cannot type -- receivers inside `with` blocks, typecasts, call chains, generic chains, library members when no library
+index is loaded -- and keeps the answers in a SIDECAR file beside the index. It is the first half of the typed rules
+planned for 2.2 (design: `docs\superpowers\specs\2026-12-22-lsp-typed-rules-design.md`): the rules that read the facts
+come in later slices. Status experimental: the verb, its counts and the sidecar layout may still change.
+
+```
+drag-lint typefacts --project <x.dproj|x.dpr> --db <db>                 # ask the doubtful sites, store the facts
+drag-lint typefacts --project <x.dproj> --db <db> --dry-run              # list the sites, start nothing
+drag-lint typefacts --project <x.dproj> --db <db> --sites all --max-sites 2000   # measurement only
+```
+
+## What is asked
+
+Only units of the project itself: the `.dproj`'s `DCCReference` units and main source, or the `.dpr` and its `in`
+units. Third-party and library units are never asked. `--sites doubtful` (default) chooses the `call` and
+`member-access` references that have a receiver and no symbol, no external target, no receiver type, no receiver type
+row, no call edge and no member access in the index. `--sites all` takes every name reference of the project units and
+exists to measure DelphiLSP, not for daily use.
+
+Per file: one `textDocument/didOpen`, a `textDocument/hover` per site in line order, a `textDocument/definition` only
+when the hover carries no declaration link, then `didClose`. One DelphiLSP per run, started from the project's
+`.delphilsp.json` (`--delphi-lsp-config` names another; `--delphi-lsp` / `--delphi-lsp-bits` choose the executable).
+
+## Where the answers go
+
+`<index folder>\<index base>.typefacts.sqlite` (`--facts <file>` names another), table `type_facts`: site file, its
+content hash, line, column, name, the hover's declaration line (`signature`), kind, type, owner, member, declaring file
+and line and that file's hash, a hash of the `.delphilsp.json` settings, the DelphiLSP identity, and the outcome
+(`answered`, `null`, `error`). The index itself is only read: no schema change, no re-parse, and a run of minutes never
+holds the lock the indexer and the IDE plugin need.
+
+A fact counts only while the site file, the declaring file, the settings and the DelphiLSP executable are unchanged; a
+re-run asks again only the sites whose fact is missing, failed or stale. A change in a THIRD unit that re-types an
+inherited member is not seen; `--rebuild` empties the sidecar.
+
+## Limits and exit codes
+
+| exit | state | when |
+|---|---|---|
+| 0 | COMPLETE | every chosen site has a valid fact |
+| 2 | NOT CHECKED | no DelphiLSP executable, no `.delphilsp.json` (RAD Studio writes it when the project is opened), DelphiLSP did not start, a bad argument |
+| 3 | INCOMPLETE | the `--budget-s` budget (default 300 s) or `--max-sites` stopped the run, a request failed or timed out, or DelphiLSP stopped answering after one restart |
+
+Timeouts: `initialize` 60 s; the first request 30 s (DelphiLSP loads the project); each further request 5 s.
+`--timeout-ms` sets every request's limit. Three timeouts in a row, or a DelphiLSP that ended, restart it once.
+`--in-flight N` sends N hovers at once; DelphiLSP 13 answers all but the newest with `Request removed`, so the default 1
+is the only useful value today.
+
+Output: one line `typefacts: <STATE> sites= asked= answered= null= error= skipped= cached= stale= unasked=` and one line
+with the sidecar path, definition requests, restarts and milliseconds; `--json` writes the same as one object.
+
+Machines without RAD Studio get NOT CHECKED, never a silent "nothing found". DelphiLSP 13 may print an access violation
+on its own stderr at shutdown after a long session; the answers already stored are kept.
