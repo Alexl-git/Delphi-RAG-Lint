@@ -162,4 +162,7 @@ begin
   Assert.IsFalse(TFile.Exists(FFx.P('g.json')) or TFile.Exists(FFx.P('g.dot')), 'no output file');
 end;
 
+initialization
+  TDUnitX.RegisterTestFixture(TDLV210DocLinksTest);
+
 end.
