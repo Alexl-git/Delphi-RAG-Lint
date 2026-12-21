@@ -6,7 +6,6 @@ B27 run_hermetic_engine_guard passes	static+runtime	1
 B37 default run from this tree passes	static+runtime	1	
 B37 default run finishes in under 90 s	static+runtime	1	
 B37 CONTROL a lone-LF .pas is reported	static+runtime	1	
-B46 run_resolver_version_guard accepts -Exe	static+runtime	1	
 B46 run_check_init_handlers -Exe has a non-empty default	static+runtime	1	
 B28 CONTROL engine without the key loads the local defaults file	static+runtime	1	
 B28 engine with settings.ignoreLocalConfig loads NO local defaults file	static+runtime	1	

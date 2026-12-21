@@ -1,0 +1,16 @@
+# plugin__run_plugin_fix_command	static+runtime labels; PSF22E2 2026-12-21 (runner PASS lines)
+with-statement needs a project	runtime	1	
+nested-with needs a project	runtime	1	
+with-hides-outer-symbol needs a project	runtime	1	
+naming rule does not	runtime	1	
+apply line names --project	runtime	1	
+preview line names --project, no --apply	runtime	1	
+no project: no --project flag (other rules unchanged)	runtime	1	
+with fix, no project: blocked with a message	runtime	1	
+with fix, project known: not blocked	runtime	1	
+other rule, no project: not blocked	runtime	1	
+FixCommandTests over the real unit	runtime	1	
+positive control: the stub (old behaviour) fails the test	runtime	1	
+FixMarker uses the unit and passes the active project	runtime	1	
+StructureForm routes the with rules through the project branch	runtime	1	
+the package contains the unit	runtime	1	

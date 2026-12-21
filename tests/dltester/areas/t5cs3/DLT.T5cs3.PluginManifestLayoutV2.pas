@@ -1,7 +1,7 @@
 unit DLT.T5cs3.PluginManifestLayoutV2;
 
 /// <summary>Twin of tests\plugin\run_plugin_manifest_layout_v2.ps1: the IDE plugin finds drag-lint.json through the engine's resolver (ManifestPathsTests.dpr, linked in-process over src\delphi-plugin\DragLint.Plugin.ManifestPaths.pas), plus the runner's eight source anchors in DbResolver / OptionsFrames / the package.</summary>
-/// <remarks>21 tests: the 13 checks of ManifestPathsTests.dpr (they replace the runner's one "over the real unit" check) and the runner's 8 source anchors. The program points APPDATA / LOCALAPPDATA / DRAGLINT_LAYOUT / DRAGLINT_MANIFEST at a scratch folder for the process; the twin saves and restores all five variables it touches. PARTIAL: the runner's positive control (the program built over a pre-phase-3 stub MUST fail) needs dcc64 and stays in the runner. Category t5cs3.</remarks>
+/// <remarks>22 tests: the 13 checks of ManifestPathsTests.dpr (they replace the runner's one "over the real unit" check), the runner's positive control and its 8 source anchors. The program points APPDATA / LOCALAPPDATA / DRAGLINT_LAYOUT / DRAGLINT_MANIFEST at a scratch folder for the process; the twin saves and restores all five variables it touches. The positive control builds the same program by dcc64 over a pre-phase-3 stub unit (machine-wide dcc gate, TT4e6.GatedBat) and MUST fail. Category t5cs3.</remarks>
 
 interface
 
@@ -37,10 +37,13 @@ uses
   Winapi.Windows,
   DLT.Paths,
   DLT.Temp,
+  System.Math,
+  DLT.Process,
+  DLT.T4e6.Common,
   DragLint.Plugin.ManifestPaths;
 
 const
-  CHECKS = 21;
+  CHECKS = 22;
   ENV_NAMES: array[0..4] of string = ('APPDATA', 'LOCALAPPDATA', 'DRAGLINT_MANIFEST', 'DL_XP3_PROBE', 'DRAGLINT_LAYOUT');
 
 procedure Check(const AName: string; AOk: Boolean; const ADetail: string = '');
@@ -128,6 +131,56 @@ begin
     PluginManifestWriteTarget(ExeDir));
 end;
 
+/// <summary>The runner's section 2: the same program built over a stub unit with the pre-phase-3 answers MUST fail.</summary>
+procedure RunStubControl;
+const
+  STUB_BODY =
+    'implementation'#13#10#13#10
+    + 'function PluginManifestIn(const ADir: string): TManifestLocation;'#13#10'begin'#13#10
+    + '  Result:= Default(TManifestLocation);'#13#10
+    + '  Result.Path   := TPath.Combine(ADir, ''drag-lint.json'');'#13#10
+    + '  Result.RootDir:= ADir;'#13#10'  Result.Origin := moExeDir;'#13#10
+    + '  Result.Exists := TFile.Exists(Result.Path);'#13#10'end;'#13#10#13#10
+    + 'function PluginManifestCandidates(const AEngineExe, ABplDir: string): TArray<string>;'#13#10'begin'#13#10
+    + '  Result:= nil;'#13#10
+    + '  if AEngineExe <> '''' then Result:= Result + [TPath.Combine(ExtractFilePath(AEngineExe), ''drag-lint.json'')];'#13#10
+    + '  Result:= Result + [ExtractFilePath(ABplDir) + ''drag-lint.json''];'#13#10'end;'#13#10#13#10
+    + 'function PluginLibraryOutDir(const ARawOutDir, AManifestPath: string): string;'#13#10'begin'#13#10
+    + '  Result:= ARawOutDir;'#13#10'end;'#13#10#13#10
+    + 'function PluginManifestWriteTarget(const AEngineDir: string): string;'#13#10'begin'#13#10
+    + '  Result:= AEngineDir + ''drag-lint.json'';'#13#10'end;'#13#10#13#10'end.'#13#10;
+begin
+  var Fx: TT4e6Fx:= TT4e6Fx.Create('t5cs3manifest');
+  try
+    var Real: string:= TFile.ReadAllText(TDLPaths.Repo('src\delphi-plugin\DragLint.Plugin.ManifestPaths.pas'), TEncoding.ASCII);
+    var Impl: Integer:= Real.IndexOf(#13#10'implementation'#13#10);
+    if Impl < 0 then
+    begin
+      Check('positive control: the stub (old behaviour) fails the test (no implementation section)', False);
+      Exit;
+    end;
+    var StubDir: string:= Fx.P('stub');
+    TDirectory.CreateDirectory(StubDir);
+    TFile.WriteAllText(TPath.Combine(StubDir, 'DragLint.Plugin.ManifestPaths.pas'), Real.Substring(0, Impl) + #13#10#13#10 + STUB_BODY, TEncoding.ASCII);
+    var OutDir: string:= Fx.P('out');
+    var Dcu: string:= Fx.P('dcu');
+    TDirectory.CreateDirectory(OutDir);
+    TDirectory.CreateDirectory(Dcu);
+    var UnitPath: string:= StubDir + ';' + TDLPaths.Repo('src\index') + ';' + TDLPaths.Repo('src\core');
+    var B: TDLProcResult:= TT4e6.GatedBat(Fx.P('bat'), ['cd /d "' + TDLPaths.Repo('tests') + '"',
+      'dcc64 -B -Q -E"' + OutDir + '" -N0"' + Dcu + '" -U"' + UnitPath + '" ManifestPathsTests.dpr', 'echo BUILD_EXITCODE=%ERRORLEVEL%']);
+    if not B.Both.Contains('BUILD_EXITCODE=0') then
+    begin
+      Check('positive control: the stub (old behaviour) fails the test (stub build failed: ' + B.Both.Substring(Max(0, Length(B.Both) - 300)) + ')', False);
+      Exit;
+    end;
+    var R: TDLProcResult:= TDLProcess.Run(TPath.Combine(OutDir, 'ManifestPathsTests.exe'), [], OutDir, 120000);
+    Check('positive control: the stub (old behaviour) fails the test', R.ExitCode <> 0);
+  finally
+    Fx.Free;
+  end;
+end;
+
 /// <summary>The runner's section 3: source anchors.</summary>
 procedure RunAnchors;
 begin
@@ -156,6 +209,9 @@ begin
   GS3Rec:= FRec;
   try
     RunProgram(TDLTemp.NewTestDir('T5cs3PluginManifestLayoutV2', 'program'));
+    for var I: Integer:= 0 to High(ENV_NAMES) do
+      SetEnv(ENV_NAMES[I], Saved[I]);
+    RunStubControl;
     RunAnchors;
   finally
     GS3Rec:= nil;
