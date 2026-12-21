@@ -7704,8 +7704,9 @@ end;
   an `array of Char`, a dynamic array, a class, an untyped parameter. Delphi passes a string to a string
   parameter as it is and to none of those (or only by a conversion it ranks lower), so the string overload is
   the one compiled (TEncoding.GetBytes(string) beside (array of Char) / (TCharArray) / (Char)). Declines -- AFit
-  unchanged -- when any candidate has a Variant, PChar, var / out or string-alias-named parameter at such a
-  position (a ranking this does not model), or a signature misaligned with its arity. Narrowing only. }
+  unchanged -- when any candidate has a Variant, PChar, Pointer, var / out parameter or a NAMED type other than a
+  dynamic array (TBytes, TCharArray, TArray<..>) at such a position -- it may alias string (ovlshape
+  DriveNamedStr) -- or a signature misaligned with its arity. Narrowing only. }
 procedure PreferStringOverloads(AFit: TList<TSymbol>; const AShapes: TArray<TArgShape>; AArgCount: Integer);
 var
   Keep     : TList<TSymbol>;
@@ -7732,9 +7733,13 @@ begin
           case ParamFamily(TypeKey) of
             pfString: ;
             pfVariant, pfPChar: Exit;
-            pfOther: if TypeKey.Contains('string') or TypeKey.EndsWith('caption') or TypeKey.EndsWith('filename') then
-                       Exit
-                     else AllString:= False;
+            { a NAMED type may alias string as far as the text tells (`TMyText = string`): only a dynamic array
+              is known not to be one }
+            pfOther: if StartsStr('tarray<', TypeKey) or StartsStr('array', TypeKey)
+                        or MatchStr(Copy(TypeKey, LastDelimiter('.', TypeKey) + 1, MaxInt), ['tbytes', 'tchararray']) then
+                       AllString:= False
+                     else Exit;
+            pfPointer: Exit;
           else AllString:= False;
           end;
         end;
