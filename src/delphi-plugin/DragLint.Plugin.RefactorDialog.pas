@@ -84,6 +84,8 @@ type
     function GetRowButtons(pAction: TRowAction): TButton;
     procedure FieldChanged(Sender: TObject);
     procedure UpdateFieldsActive;
+    procedure FieldExit(Sender: TObject);
+    procedure RefreshFrom(pIndex: Integer);
     procedure GridEdited(Sender: TObject; ACol, ARow: Integer; const AValue: string);
     procedure PreviewClick(Sender: TObject);
     procedure ApplyClick(Sender: TObject);
@@ -123,6 +125,10 @@ type
     /// <returns>True when the control is enabled.</returns>
     /// <exception cref="EArgumentOutOfRangeException">pIndex is not a field.</exception>
     function FieldEnabled(pIndex: Integer): Boolean;
+    /// <summary>The choices a combo field offers now (after an OnRefresh they are the refreshed ones).</summary>
+    /// <param name="pIndex">The field index.</param>
+    /// <returns>The items; empty for a field that is not a combo.</returns>
+    function FieldItems(pIndex: Integer): TArray<string>;
     /// <summary>The last preview (Valid = False before the first one).</summary>
     property Preview: TRefactorPreviewDoc read FPreview;
     /// <summary>The banner line (refusal, summary, validation or apply result).</summary>
@@ -491,6 +497,7 @@ begin
     E.Parent:= pParent;
     E.Text:= pField.Value;
     E.OnChange:= FieldChanged;
+    if pField.RefreshOnChange then E.OnExit:= FieldExit;
     Ctl:= E;
     H:= E.Height;
   end;
@@ -574,6 +581,14 @@ begin
   RefreshRowButtons;
   UpdateFieldsActive;
   UpdateApplyEnabled;
+  RefreshFrom(pIndex);
+end;
+
+function TRefactorDialog.FieldItems(pIndex: Integer): TArray<string>;
+begin
+  Result:= nil;
+  if (pIndex >= 0) and (pIndex <= High(FFieldControls)) and (FFieldControls[pIndex] is TComboBox) then
+    Result:= TComboBox(FFieldControls[pIndex]).Items.ToStringArray;
 end;
 
 function TRefactorDialog.ToggleChecked(pIndex: Integer): Boolean;
@@ -604,6 +619,39 @@ procedure TRefactorDialog.FieldChanged(Sender: TObject);
 begin
   UpdateFieldsActive;
   UpdateApplyEnabled;
+end;
+
+procedure TRefactorDialog.FieldExit(Sender: TObject);
+begin
+  for var I: Integer:= 0 to High(FFieldControls) do
+    if FFieldControls[I] = Sender then RefreshFrom(I);
+end;
+
+{ The field pIndex changed: when the spec asks for it, re-read the data behind the fields and refill the combo it names. }
+procedure TRefactorDialog.RefreshFrom(pIndex: Integer);
+var
+  Me: TObject;
+begin
+  if not (Assigned(FSpec.OnRefresh) and FSpec.Fields[pIndex].RefreshOnChange) then Exit;
+  Me:= Self;
+  FSpec.OnRefresh(FieldValues,
+    procedure(pFieldIndex: Integer; const pItems: TArray<string>; const pNotice: string)
+    begin
+      if (GLiveDialogs = nil) or not GLiveDialogs.Contains(Me) then Exit;
+      if (pFieldIndex >= 0) and (pFieldIndex <= High(FFieldControls)) and (FFieldControls[pFieldIndex] is TComboBox) then
+      begin
+        var C: TComboBox:= TComboBox(FFieldControls[pFieldIndex]);
+        C.Items.Clear;
+        C.Items.AddStrings(pItems);
+        C.ItemIndex:= -1;
+        FSpec.Fields[pFieldIndex].Items:= pItems;
+      end;
+      FPreview:= Default(TRefactorPreviewDoc);
+      FFileList.Items.Clear;
+      FHunkMemo.Clear;
+      FBanner.Caption:= if pNotice <> '' then pNotice else 'Fill in the fields, then Preview.';
+      UpdateApplyEnabled;
+    end);
 end;
 
 procedure TRefactorDialog.GridEdited(Sender: TObject; ACol, ARow: Integer; const AValue: string);

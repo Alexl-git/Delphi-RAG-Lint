@@ -66,6 +66,9 @@ type
     WhenField: Integer;
     /// <summary>The value WhenField must hold (case-insensitive) for this field to count; ignored when WhenField = 0.</summary>
     WhenValue: string;
+    /// <summary>The dialog calls TRefactorDialogSpec.OnRefresh when this field changes (an edit: when it loses focus; D10B:
+    /// the module of Split Data Module).</summary>
+    RefreshOnChange: Boolean;
     /// <summary>An edit field (no Items) with a caption, flag, value and required flag.</summary>
     /// <param name="pCaption">The label.</param>
     /// <param name="pFlag">The verb flag; '' = positional.</param>
@@ -94,6 +97,17 @@ type
   /// <param name="pArgs">The arguments (unquoted) after FixedArgs; empty when the result is an error.</param>
   /// <returns>'' when pArgs is a complete command; else one sentence for the banner (Preview runs nothing).</returns>
   TRefactorCompose = reference to function(const pValues: TArray<string>; out pArgs: TArray<string>): string;
+
+  /// <summary>What a refresh hands back: the new choices of one combo field and the banner line.</summary>
+  /// <param name="pFieldIndex">The combo field to refill (its value is cleared).</param>
+  /// <param name="pItems">The new choices.</param>
+  /// <param name="pNotice">The new banner line ('' = the default 'Fill in the fields, then Preview.').</param>
+  TRefactorRefreshDone = reference to procedure(pFieldIndex: Integer; const pItems: TArray<string>; const pNotice: string);
+
+  /// <summary>Called when a RefreshOnChange field changed; answers (possibly later, on the main thread) through pDone.</summary>
+  /// <param name="pValues">The current values, one per field.</param>
+  /// <param name="pDone">Hands back the refilled picker and banner; the dialog ignores it once freed.</param>
+  TRefactorRefresh = reference to procedure(const pValues: TArray<string>; const pDone: TRefactorRefreshDone);
 
   /// <summary>Which row buttons may be used now.</summary>
   /// <param name="pValues">The current values, one per field.</param>
@@ -129,6 +143,8 @@ type
     Compose: TRefactorCompose;
     /// <summary>Enables the row buttons of the RowButtons grid (nil = all but Reset).</summary>
     RowActions: TRefactorRowActions;
+    /// <summary>Re-reads the data behind the fields when a RefreshOnChange field changes (nil = never).</summary>
+    OnRefresh: TRefactorRefresh;
   end;
 
   /// <summary>One hunk of a parsed preview (refactor-preview/1 hunk object).</summary>

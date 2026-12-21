@@ -71,19 +71,32 @@ function AddToDprUses(const pText, pUnit, pRelPath, pEol: string; out pNew: stri
 function AddDprojReference(const pText, pRelPath, pEol: string; out pNew: string; const pForm: string = '';
   const pDesignClass: string = ''): Boolean;
 
-/// <summary>2.2 D07: adds `Application.CreateForm(pClass, pVar);` to a .dpr's auto-create list, on the line after the
-/// one that creates pAfterVar (the split module is created right after the original, PLAN-220 Q4), or after the last
-/// CreateForm when pAfterVar is '' or creates nothing.</summary>
+/// <summary>2.2 D07/D09: adds `Application.CreateForm(pClass, pVar);` to a .dpr's auto-create list right after EVERY
+/// statement that creates pAfterVar (the split module is created right after the original, PLAN-220 Q4): on a line of its
+/// own, same indent, after a statement that holds its line alone; inline, after a statement that shares its line (a
+/// start-up branch may create the module a second time, inline). With pAfterVar '' or never created, after the last
+/// line-start CreateForm.</summary>
 /// <param name="pText">The .dpr's text.</param>
 /// <param name="pClass">The class to create, e.g. TDmOrders.</param>
 /// <param name="pVar">Its global variable, e.g. DmOrders.</param>
-/// <param name="pAfterVar">The variable whose CreateForm line it follows; '' = the last one.</param>
+/// <param name="pAfterVar">The variable whose CreateForm statements it follows; '' = the last line-start one.</param>
 /// <param name="pEol">The line break to write.</param>
-/// <param name="pNew">Receives the edited text (pText when pVar is created already).</param>
-/// <returns>False when the .dpr has no Application.CreateForm line (nothing to follow; the caller refuses).</returns>
-/// <remarks>Pure. The new line takes the indent of the line it follows. Comments and strings are masked.</remarks>
-function AddDprCreateForm(const pText, pClass, pVar, pAfterVar, pEol: string; out pNew: string): Boolean;  // dl:ok unused-public-symbol@50a0 -- 2.2 D07 contract API for datamodule split --apply (D08); DLTester v220d07 pins it
+/// <param name="pNew">Receives the edited text (pText when pVar is created already, or when nothing could be added).</param>
+/// <param name="pWhy">Receives why nothing was added; '' when the result is True.</param>
+/// <returns>False when the .dpr has no Application.CreateForm to follow, or a statement of pAfterVar has no `;` after it
+/// (no place for a new statement there: add it by hand); pWhy says which.</returns>
+/// <remarks>Pure. Comments and strings are masked. Used by the 5-argument form and by `datamodule split --apply`.</remarks>
+function AddDprCreateForm(const pText, pClass, pVar, pAfterVar, pEol: string; out pNew, pWhy: string): Boolean; overload;
 
+/// <summary>AddDprCreateForm without the reason.</summary>
+/// <param name="pText">The .dpr's text.</param>
+/// <param name="pClass">The class to create, e.g. TDmOrders.</param>
+/// <param name="pVar">Its global variable, e.g. DmOrders.</param>
+/// <param name="pAfterVar">The variable whose CreateForm statements it follows; '' = the last line-start one.</param>
+/// <param name="pEol">The line break to write.</param>
+/// <param name="pNew">Receives the edited text.</param>
+/// <returns>False when nothing could be added (see the other form).</returns>
+function AddDprCreateForm(const pText, pClass, pVar, pAfterVar, pEol: string; out pNew: string): Boolean; overload;
 /// <summary>Adds pUnit to the uses clause of the section that holds line pLine (CompileGate.AddToUses: first entry; a
 /// unit section without a clause gets one).</summary>
 /// <param name="pText">The unit's text.</param>
@@ -261,31 +274,63 @@ begin
     '    </ItemGroup>' + pEol + Copy(pText, Close_.Index, MaxInt);
 end;
 
-function AddDprCreateForm(const pText, pClass, pVar, pAfterVar, pEol: string; out pNew: string): Boolean;
+function AddDprCreateForm(const pText, pClass, pVar, pAfterVar, pEol: string; out pNew, pWhy: string): Boolean;
 const
-  CREATE_RX = '^([ \t]*)Application\s*\.\s*CreateForm\s*\(\s*\w+\s*,\s*(\w+)\s*\)\s*;[^\r\n]*';
+  LINE_START_RX = '^([ \t]*)Application\s*\.\s*CreateForm\s*\(\s*\w+\s*,\s*(\w+)\s*\)\s*;[^\r\n]*';
 begin
   pNew:= pText;
+  pWhy:= 'no Application.CreateForm in the project file to follow';
+  var Stmt:= 'Application.CreateForm(' + pClass + ', ' + pVar + ');';
   var Src:= TMaskedSource.CreateFromText(pText);
+  var Edits:= TList<TPair<Integer, string>>.Create;
   try
-    var Lines:= TRegEx.Matches(Src.Masked, CREATE_RX, [roIgnoreCase, roMultiLine]);
-    if Lines.Count = 0 then Exit(False);
-    Result:= True;
-    var Pick:= Lines.Count - 1;
-    for var I:= 0 to Lines.Count - 1 do
+    var M:= Src.Masked;
+    if TRegEx.IsMatch(M, '\bCreateForm\s*\(\s*\w+\s*,\s*' + pVar + '\s*\)', [roIgnoreCase]) then
     begin
-      if SameText(Lines[I].Groups[2].Value, pVar) then Exit;
-      if (pAfterVar <> '') and SameText(Lines[I].Groups[2].Value, pAfterVar) then Pick:= I;
+      pWhy:= '';
+      Exit(True);
     end;
-    var M:= Lines[Pick];
-    var At:= M.Index + M.Length;
-    pNew:= Copy(pText, 1, At - 1) + pEol + M.Groups[1].Value + 'Application.CreateForm(' + pClass + ', ' + pVar + ');' +
-      Copy(pText, At, MaxInt);
+    if pAfterVar <> '' then
+    begin
+      var RxTerm:= TRegEx.Create('^[ \t]*;');
+      for var C in TRegEx.Matches(M, '\bApplication\s*\.\s*CreateForm\s*\(\s*\w+\s*,\s*' + pAfterVar + '\s*\)', [roIgnoreCase]) do
+      begin
+        var LineNo:= Src.LineOf(C.Index);
+        var Term:= RxTerm.Match(Copy(M, C.Index + C.Length, MaxInt));
+        if not Term.Success then
+        begin
+          pWhy:= Format('line %d creates %s with no ; after it: add %s by hand', [LineNo, pAfterVar, pVar]);
+          Exit(False);
+        end;
+        var At:= C.Index + C.Length + Term.Length;
+        var Indent:= Copy(M, Src.Starts[LineNo], C.Index - Src.Starts[LineNo]);
+        if (Trim(Indent) = '') and (Trim(Copy(M, At, Src.LineEnd(LineNo) - At)) = '') then
+          Edits.Add(TPair<Integer, string>.Create(Src.LineEnd(LineNo), pEol + Indent + Stmt))
+        else Edits.Add(TPair<Integer, string>.Create(At, ' ' + Stmt));
+      end;
+    end;
+    if Edits.Count = 0 then
+    begin
+      var Lines:= TRegEx.Matches(M, LINE_START_RX, [roIgnoreCase, roMultiLine]);
+      if Lines.Count = 0 then Exit(False);
+      var Last:= Lines[Lines.Count - 1];
+      Edits.Add(TPair<Integer, string>.Create(Last.Index + Last.Length, pEol + Last.Groups[1].Value + Stmt));
+    end;
+    pWhy:= '';
+    Result:= True;
+    for var K:= Edits.Count - 1 downto 0 do
+      pNew:= Copy(pNew, 1, Edits[K].Key - 1) + Edits[K].Value + Copy(pNew, Edits[K].Key, MaxInt);
   finally
+    Edits.Free;
     Src.Free;
   end;
 end;
 
+function AddDprCreateForm(const pText, pClass, pVar, pAfterVar, pEol: string; out pNew: string): Boolean;
+begin
+  var Why: string;
+  Result:= AddDprCreateForm(pText, pClass, pVar, pAfterVar, pEol, pNew, Why);
+end;
 function AddToSectionUses(const pText, pEol: string; pLine: Integer; const pUnit: string; out pNew: string): Boolean;
 begin
   pNew:= pText;

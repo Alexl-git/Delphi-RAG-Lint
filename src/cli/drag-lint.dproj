@@ -672,6 +672,7 @@
         <DCCReference Include="DRagLint.CLI.Metrics.pas"/>
         <DCCReference Include="DRagLint.CLI.Site.pas"/>
         <DCCReference Include="DRagLint.CLI.DataModule.pas"/>
+        <DCCReference Include="DRagLint.CLI.DataModuleSplit.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.DataModule.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.DfmRefs.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.DataModuleMap.pas"/>
@@ -967,6 +968,7 @@
     <DCCReference Include="..\charts\DRagLint.Charts.Q.RoundTrip.pas"/>
     <DCCReference Include="..\refactor\DRagLint.Refactor.ExtractInterface.Units.pas"/>
     <DCCReference Include="..\refactor\DRagLint.Refactor.DmSplit.pas"/>
+    <DCCReference Include="..\refactor\DRagLint.Refactor.DmSplitApply.pas"/>
   </ItemGroup>
     <ProjectExtensions>
         <Borland.Personality>Delphi.Personality.12</Borland.Personality>

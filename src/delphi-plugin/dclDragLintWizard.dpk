@@ -200,6 +200,8 @@ contains
   DragLint.Plugin.Cmd.CreateOverload in 'DragLint.Plugin.Cmd.CreateOverload.pas',
   DragLint.Plugin.ExtractSuperclassSpec in 'DragLint.Plugin.ExtractSuperclassSpec.pas',
   DragLint.Plugin.Cmd.ExtractSuperclass in 'DragLint.Plugin.Cmd.ExtractSuperclass.pas',
+  DragLint.Plugin.DmSplitSpec in 'DragLint.Plugin.DmSplitSpec.pas',
+  DragLint.Plugin.Cmd.DmSplit in 'DragLint.Plugin.Cmd.DmSplit.pas',
   DragLint.Plugin.EditorLocalMenu in 'DragLint.Plugin.EditorLocalMenu.pas';
 
 end.
