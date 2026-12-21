@@ -19,7 +19,7 @@ makes no edit. The usage line lists `--apply` as a flag; whether omitting it
 produces a dry run is not documented in the help text for this verb.
 
 ## Reaching it in the IDE
-In the IDE choose drag-lint > Refactor > Enum Record Helper (symbol)...
+In the IDE choose drag-lint > Refactor > Enum Record Helper (symbol)... The dialog opens with the enum's qualified name filled in from the caret, a checklist of the six methods (all on) and a ToString style (rtti or case). Preview shows the helper as a diff before anything is written; Apply is enabled only for a preview of the values on screen, and it never saves your editors for you -- if the unit has unsaved changes it asks you to save it first.
 It is also offered from the Structure form's right-click menu -- see
 [Create helper class](Create-helper-class) for the IDE-side walkthrough. The
 feature map's internal call site is `TDragLintStructureForm.NodeIsFixableFinding`
