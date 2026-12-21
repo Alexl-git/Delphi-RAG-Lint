@@ -48,7 +48,7 @@ uses
 
 const
   // RECORDED BASELINE of the runner ($BaselineCells / $BaselineVerbs).
-  BASELINE_CELLS = 102;  // v210 INT21g: +2 cells from 2.1 lanes (change-signature / create-overload rows fixed; 2 left owed: see the verbs check message)
+  BASELINE_CELLS = 99;  // v210 INT21h: 102 -> 99 once --preview-json is exempt (the 3 'owed' cells were phantoms, see EXEMPT)
   BASELINE_VERBS = 23;
   MIN_VERBS = 50;
   MIN_FLAGS = 100;
@@ -63,8 +63,10 @@ const
   // ['rename', 'lint']) at the parse); the map does not model a parse-time verb guard, so it charges them to every verb that
   // shares the lint routine (lint-all, lint-project, check-ast), where the parser never sets them. Both are on lint's and
   // rename's --help lines.
-  EXEMPT: array[0..8] of string = ('--expr', '--from-block', '--selftest-fts5', '--selftest-schema', '--use-ignore', '--dir',
-    '--target', '--verify-edits', '--verify-strict');
+  // 2.1 INT21h: --preview-json is accepted ONLY for the refactor verbs (MatchText(Result.Command, PREVIEW_JSON_VERBS) at the
+  // parse); the map charges it to check-ast / lint-all / lint-project, which share a routine reading Args.PreviewJson but never get it.
+  EXEMPT: array[0..9] of string = ('--expr', '--from-block', '--selftest-fts5', '--selftest-schema', '--use-ignore', '--dir',
+    '--target', '--verify-edits', '--verify-strict', '--preview-json');
   // $KnownNoField of the runner: every flag that binds no TArgs field, named (the WHY lives in the runner).
   // 1.70 INT-170: --max-dependants and --stdin are parsed by verify-edit itself (DRagLint.CLI.VerifyEdit), not into TArgs.
   KNOWN_NO_FIELD: TArray<string> = ['--max-dependants', '--case-sensitive', '--clientProcessId', '--manifest', '--output-encoding',
