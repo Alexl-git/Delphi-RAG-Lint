@@ -1,0 +1,9 @@
+# plugin__run_v161_FR2MENU	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF16\scratch\seed\tests__plugin__run_v161_FR2MENU.ps1.log
+H0 the headless check builds	static+runtime	1	
+H1 checks (<*>)	static+runtime	1	
+S1 dpk contains FormApply	static+runtime	1	
+S2 dpk contains FormApplyOta	static+runtime	1	
+S3 dproj references both	static+runtime	1	
+S4 ApplySelection found	static+runtime	1	
+S5 ApplyPlanInProcess is called before RunCliAsync	static+runtime	1	
+S6 in-process only for write-dfm	static+runtime	1	

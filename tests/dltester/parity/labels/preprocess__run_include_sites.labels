@@ -1,0 +1,12 @@
+# preprocess__run_include_sites	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF16\scratch\seed\tests__preprocess__run_include_sites.ps1.log
+one site reported (got <*>)	static+runtime	1	
+site depth 0, line 7, col 3 (got <*>,<*>,<*>)	static+runtime	1	
+site path is live.inc (got '<*>')	static+runtime	1	
+inactive-branch dead.inc gives no site	static+runtime	1	
+site byte count = child output (<*> vs <*>)	static+runtime	1	
+site MD5 = MD5 of the child output	static+runtime	1	
+positive control: HOST_FLAG changes the site MD5	static+runtime	1	
+with HOST_FLAG the site MD5 = that child output	static+runtime	1	
+plain run keeps offset identity	static+runtime	1	
+plain run has no site lines	static+runtime	1	
+--include-mode off reports no site	static+runtime	1	

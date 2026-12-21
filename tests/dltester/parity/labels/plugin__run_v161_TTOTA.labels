@@ -1,0 +1,6 @@
+# plugin__run_v161_TTOTA	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF16\scratch\seed\tests__plugin__run_v161_TTOTA.ps1.log
+M0 the tests build	static+runtime	1	
+M1 tests (<*>), none skipped	static+runtime	1	
+S1 the designer comes from INTAFormEditor.FormDesigner	static+runtime	1	
+S2 IDesigner.Modified marks the module	static+runtime	1	
+S3 no Data.DB in either unit (the package does not require dbrtl)	static+runtime	1	

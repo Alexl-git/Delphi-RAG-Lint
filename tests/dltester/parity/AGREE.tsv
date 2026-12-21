@@ -1819,3 +1819,14 @@ plugin__run_procrun_empty_exe	3899eb40a	PASS	PASS	exe
 plugin__run_procrun_heartbeat	3899eb40a	PASS	PASS	exe
 plugin__run_procrun_standdown	3899eb40a	PASS	PASS	exe
 plugin__run_bookmarks_core	3899eb40a	PASS	PASS	exe
+plugin__run_rename_preview_refusals	3899eb40a	PASS	PASS	exe
+plugin__run_reports_text	3899eb40a	PASS	PASS	exe
+plugin__run_usages_lsp_transport	3899eb40a	PASS	PASS	exe
+plugin__run_v152_HBIDE_menu	3899eb40a	PASS	PASS	exe
+plugin__run_v152_PLUGFRAME_cmdtable	3899eb40a	PASS	PASS	exe
+plugin__run_v152_TTIDE_menu	3899eb40a	PASS	PASS	exe
+plugin__run_v161_FR2MENU	3899eb40a	PASS	PASS	exe
+plugin__run_v161_TTOTA	3899eb40a	PASS	PASS	exe
+preprocess__run_closure_preprocess	3899eb40a	PASS	PASS	exe
+preprocess__run_full_grammar_gate	3899eb40a	PASS	PASS	exe
+preprocess__run_include_sites	3899eb40a	PASS	PASS	exe
