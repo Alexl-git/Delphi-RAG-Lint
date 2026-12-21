@@ -556,7 +556,8 @@ uses
   DLT.Area.V220x7 in 'areas\v220x7\DLT.Area.V220x7.pas',
   DLT.Area.V220exprtype in 'areas\v220exprtype\DLT.Area.V220exprtype.pas',
   DLT.Area.V220perf22b in 'areas\v220perf22b\DLT.Area.V220perf22b.pas',
-  DLT.Area.V220perf22c in 'areas\v220perf22c\DLT.Area.V220perf22c.pas';
+  DLT.Area.V220perf22c in 'areas\v220perf22c\DLT.Area.V220perf22c.pas',
+  DLT.Area.V230sha2x23 in 'areas\v230sha2x23\DLT.Area.V230sha2x23.pas';
 
 const
   EXIT_FAILED = 1;
