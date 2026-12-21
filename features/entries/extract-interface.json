@@ -97,6 +97,16 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I extract an interface from the members of a class that its callers use?",
+      "command": "drag-lint extract-interface --class <name>"
+    },
+    {
+      "ask": "How do I see the plan before anything is written?",
+      "command": "drag-lint extract-interface --class <name>"
+    }
+  ],
   "verified": {
     "date": "2026-12-20",
     "by": "ENGINE",

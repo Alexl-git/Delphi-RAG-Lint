@@ -60,6 +60,12 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I run the engine without my user defaults, for a reproducible result?",
+      "command": "drag-lint rules"
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

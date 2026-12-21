@@ -82,6 +82,16 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I prepare a heavy initialization section for lazy loading?",
+      "command": "drag-lint lazy-init"
+    },
+    {
+      "ask": "How do I see the plan before applying it?",
+      "command": "drag-lint lazy-init"
+    }
+  ],
   "verified": {
     "date": "2026-12-20",
     "by": "ENGINE",

@@ -68,6 +68,12 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "Which tables and columns does the index database have, so I can write a sql query?",
+      "command": "drag-lint schema --db <file.sqlite>"
+    }
+  ],
   "access": "cli-only",
   "accessReviewed": {
     "date": "2026-11-22",

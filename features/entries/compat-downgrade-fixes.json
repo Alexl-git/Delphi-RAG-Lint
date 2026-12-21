@@ -74,6 +74,16 @@
   ],
   "audience": "both",
   "related": ["autofix-wave", "target-compiler"],
+  "questions": [
+    {
+      "ask": "How do I make a unit compile on an older Delphi with the downgrade fixes?",
+      "command": "drag-lint lint <path>"
+    },
+    {
+      "ask": "How do I silence one finding on a single line?",
+      "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

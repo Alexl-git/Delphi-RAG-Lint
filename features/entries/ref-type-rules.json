@@ -93,6 +93,16 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "Which rules use the static type of a reference, such as is-always-true?",
+      "command": "drag-lint lint-all --db <db>"
+    },
+    {
+      "ask": "How do I silence one finding on a single line?",
+      "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

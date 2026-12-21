@@ -62,6 +62,12 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "Which dataset does a lookup field take its values from?",
+      "command": "drag-lint repo lookup-source"
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

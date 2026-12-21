@@ -102,6 +102,12 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How does a symbol used in a shared include get a binding per host unit?",
+      "command": "drag-lint query --name <symbol-name>"
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

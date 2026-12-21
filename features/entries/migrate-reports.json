@@ -31,9 +31,16 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I migrate a saved report to the current format?",
+      "command": "drag-lint migrate-reports <file-or-folder>..."
+    }
+  ],
   "verified": {
-    "date": "2026-11-27",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.55.0-alpha"
+    "build": "2.0.0",
+    "surfaceHash": "c2a0d39b02e187b711b1a8dc9b4b0af4eb7316ca00ecfb51928a3448cd19ee18"
   }
 }

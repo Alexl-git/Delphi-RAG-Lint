@@ -26,6 +26,16 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "Why is a unit reported as used by no unit or missing from the dpr?",
+      "command": "drag-lint lint-all --db <file.sqlite>"
+    },
+    {
+      "ask": "How do I silence one finding on a single line?",
+      "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

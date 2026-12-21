@@ -88,6 +88,16 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I narrow a parameter type to what the routine needs?",
+      "command": "drag-lint narrow-param"
+    },
+    {
+      "ask": "How do I see the plan before applying it?",
+      "command": "drag-lint narrow-param"
+    }
+  ],
   "verified": {
     "date": "2026-12-20",
     "by": "ENGINE",

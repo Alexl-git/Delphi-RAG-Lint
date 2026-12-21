@@ -63,6 +63,12 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "Which rule defaults changed in 1.68?",
+      "command": "drag-lint rules"
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

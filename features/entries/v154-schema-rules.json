@@ -93,6 +93,16 @@
   ],
   "audience": "both",
   "related": ["schema-lint", "v154-sql-rules"],
+  "questions": [
+    {
+      "ask": "Which rules report an unknown column, a type mismatch or a required column not set?",
+      "command": "drag-lint lint-all --db <db>"
+    },
+    {
+      "ask": "How do I silence one finding on a single line?",
+      "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

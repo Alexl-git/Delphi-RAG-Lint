@@ -48,6 +48,12 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I query the custom attributes stored in the index?",
+      "command": "drag-lint sql --query \"SELECT ...\" | --in <q.sql> --db <file.sqlite>"
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

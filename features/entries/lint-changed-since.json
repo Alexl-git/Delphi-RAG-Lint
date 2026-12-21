@@ -23,6 +23,16 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I lint only the lines that changed since a revision?",
+      "command": "drag-lint lint-all --db <db> --changed-since <rev>"
+    },
+    {
+      "ask": "How do I silence one finding on a single line?",
+      "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

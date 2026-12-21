@@ -75,6 +75,12 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "Which resolver fixes shipped in 1.52?",
+      "command": "drag-lint index <path>"
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

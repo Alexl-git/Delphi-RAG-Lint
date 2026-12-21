@@ -15,10 +15,18 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "Can VS Code add a missing unit to uses every time I save?"
+    },
+    {
+      "ask": "Which unit does it add, and to the interface or implementation clause?"
+    }
+  ],
   "verified": {
-    "date": "2026-10-29",
-    "by": "LSP",
-    "build": "1.38.0-alpha",
+    "date": "2026-12-21",
+    "by": "ENGINE",
+    "build": "2.0.0",
     "surfaceHash": "f6ba6e793ccedae904f39a48f76bdc1da993bee69007c26430c790afd6706c3e"
   }
 }

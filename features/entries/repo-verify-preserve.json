@@ -82,6 +82,16 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I prove that a regeneration kept the hand-written ORM code?",
+      "command": "drag-lint repo verify-preserve"
+    },
+    {
+      "ask": "How do I roll back a generation run?",
+      "command": "drag-lint repo verify-preserve"
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

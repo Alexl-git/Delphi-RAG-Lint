@@ -74,6 +74,16 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I list the bookmark comments of a unit or folder?",
+      "command": "drag-lint bookmarks --in <file.pas|dir>"
+    },
+    {
+      "ask": "How do I get the bookmarks as JSON?",
+      "command": "drag-lint bookmarks --in <file.pas|dir>"
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

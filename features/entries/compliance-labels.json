@@ -127,6 +127,12 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "Which CWE, CERT or MISRA label does a rule carry, and how do I list the rules of one standard?",
+      "command": "drag-lint rules"
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

@@ -184,6 +184,16 @@
   "audience": "both",
   "requires": ["index", "graphviz"],
   "related": ["butterfly", "call-graph-butterfly", "circular-uses-report-cycles-fix-plan", "export-graph-dot", "interface-implementors"],
+  "questions": [
+    {
+      "ask": "How do I draw the callers and callees of a routine as a graph?",
+      "command": "drag-lint butterfly --qname <X>"
+    },
+    {
+      "ask": "How do I get the graph as dot or mermaid text?",
+      "command": "drag-lint butterfly --qname <X>"
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",
