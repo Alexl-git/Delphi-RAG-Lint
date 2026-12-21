@@ -554,7 +554,11 @@ uses
   DLT.Area.V220x6 in 'areas\v220x6\DLT.Area.V220x6.pas',
   DLT.Area.V220x8 in 'areas\v220x8\DLT.Area.V220x8.pas',
   DLT.Area.V220x7 in 'areas\v220x7\DLT.Area.V220x7.pas',
-  DLT.Area.V220exprtype in 'areas\v220exprtype\DLT.Area.V220exprtype.pas';
+  DLT.Area.V220exprtype in 'areas\v220exprtype\DLT.Area.V220exprtype.pas',
+  DLT.Area.V220perf22a in 'areas\v220perf22a\DLT.Area.V220perf22a.pas',
+  DLT.V220perf22a.RaiseNameMemo in 'areas\v220perf22a\DLT.V220perf22a.RaiseNameMemo.pas',
+  DLT.V220perf22a.RefQuery in 'areas\v220perf22a\DLT.V220perf22a.RefQuery.pas',
+  DLT.V220perf22a.ClassRelations in 'areas\v220perf22a\DLT.V220perf22a.ClassRelations.pas';
 
 const
   EXIT_FAILED = 1;
