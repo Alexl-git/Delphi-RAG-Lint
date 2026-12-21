@@ -370,6 +370,7 @@ uses
   DLT.Area.V172owasp in 'areas\v172owasp\DLT.Area.V172owasp.pas',
   DLT.Area.V172fprint in 'areas\v172fprint\DLT.Area.V172fprint.pas',
   DLT.Area.V210importcov in 'areas\v210importcov\DLT.Area.V210importcov.pas',
+  DLT.Area.V210testread in 'areas\v210testread\DLT.Area.V210testread.pas',
   DLT.Area.V210medsec in 'areas\v210medsec\DLT.Area.V210medsec.pas',
   DLT.Area.V210medbug1 in 'areas\v210medbug1\DLT.Area.V210medbug1.pas',
   DLT.Area.V200rulesql in 'areas\v200rulesql\DLT.Area.V200rulesql.pas',

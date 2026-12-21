@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-results name="DLTester1.exe" total="5" errors="0" failures="1" not-run="1" date="2026-12-20" time="12:00:00">
+  <environment nunit-version="2.5.8" clr-version="Native" os-version="Windows 11" platform="Win32" cwd="C:\Users\SECRETUSER\work\proj" machine-name="SECRETHOST" user="SECRETUSER" user-domain="SECRETDOM" />
+  <culture-info current-culture="en-US" current-uiculture="en-US" />
+  <test-suite type="Assembly" name="DLTester1.exe" executed="True" result="Failure" success="False" time="0.5">
+    <results>
+      <test-suite type="Namespace" name="DLT" executed="True" result="Failure" success="False" time="0.5">
+        <results>
+          <test-suite type="Fixture" name="DLT.TCalcTests" executed="True" result="Failure" success="False" time="0.4">
+            <results>
+              <test-case name="DLT.TCalcTests.AddWorks" executed="True" result="Success" success="True" time="0.010" />
+              <test-case name="DLT.TCalcTests.DivideByZero" executed="True" result="Failure" success="False" time="0.020">
+                <failure>
+                  <message><![CDATA[Expected 1 but was 2 & more]]></message>
+                  <stack-trace><![CDATA[DLT.Calc.pas:42 DLT.TCalcTests.DivideByZero
+DLT.Runner.pas:7 Run
+
+DLT.Other.pas:1 a
+l4
+l5
+l6 not kept]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case name="DLT.TCalcTests.LaterWork" executed="False" result="Ignored" success="False" time="0">
+                <reason><message>not yet written</message></reason>
+              </test-case>
+              <test-case name="DLT.TCalcTests.Sum(1,2)" executed="True" result="Success" success="True" time="0.001" />
+              <test-case name="DLT.TCalcTests.Sum(3,4)" executed="True" result="Success" success="True" time="0.002" />
+            </results>
+          </test-suite>
+        </results>
+      </test-suite>
+    </results>
+  </test-suite>
+</test-results>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Calc.Tests" tests="4" failures="1" errors="1" skipped="1" hostname="SECRETHOST" time="0.5">
+    <properties><property name="user.name" value="SECRETUSER"/><property name="user.dir" value="C:\Users\SECRETUSER\work"/></properties>
+    <testcase classname="Calc.Tests.TCalcTests" name="AddWorks" time="0.01"/>
+    <testcase classname="Calc.Tests.TCalcTests" name="Fails" time="0.02"><failure message="boom">Calc.pas:9 Fails
+Runner.pas:1 Run</failure></testcase>
+    <testcase classname="Calc.Tests.TCalcTests" name="Crashes" time="0.03"><error message="AV">Calc.pas:3 Crashes</error></testcase>
+    <testcase classname="Calc.Tests.TCalcTests" name="Later" time="0"><skipped message="todo"/></testcase>
+  </testsuite>
+</testsuites>

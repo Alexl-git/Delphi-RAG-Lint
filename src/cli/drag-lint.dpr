@@ -697,6 +697,7 @@ uses
   DRagLint.Report.HealthStore in '..\report\DRagLint.Report.HealthStore.pas',
   DRagLint.Report.Graphify in '..\report\DRagLint.Report.Graphify.pas',
   DRagLint.Report.Overview in '..\report\DRagLint.Report.Overview.pas',
+  DRagLint.Report.TestResults in '..\report\DRagLint.Report.TestResults.pas',
   DRagLint.Report.FormsReach in '..\report\DRagLint.Report.FormsReach.pas',
   DRagLint.Report.UntangleCatalog in '..\report\DRagLint.Report.UntangleCatalog.pas',
   DRagLint.Analysis.Liveness in '..\analysis\DRagLint.Analysis.Liveness.pas',

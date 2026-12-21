@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Failed" total="3" passed="1" failed="1" skipped="1" duration="0.7">
+  <environment framework-version="3.12" cwd="C:\Users\SECRETUSER\work" machine-name="SECRETHOST" user="SECRETUSER" user-domain="SECRETDOM" />
+  <test-suite type="Assembly" name="Calc.Tests.dll" result="Failed">
+    <test-suite type="TestFixture" name="TCalcTests" fullname="Calc.Tests.TCalcTests" classname="Calc.Tests.TCalcTests" result="Failed">
+      <test-case id="1" name="AddWorks" fullname="Calc.Tests.TCalcTests.AddWorks" methodname="AddWorks" classname="Calc.Tests.TCalcTests" result="Passed" duration="0.003" />
+      <test-case id="2" name="Fails" fullname="Calc.Tests.TCalcTests.Fails" methodname="Fails" classname="Calc.Tests.TCalcTests" result="Failed" duration="0.25">
+        <failure><message><![CDATA[boom]]></message><stack-trace><![CDATA[Calc.pas:9 Fails]]></stack-trace></failure>
+      </test-case>
+      <test-case id="3" name="Later" fullname="Calc.Tests.TCalcTests.Later" methodname="Later" classname="Calc.Tests.TCalcTests" result="Skipped" label="Ignored" duration="0">
+        <reason><message><![CDATA[todo]]></message></reason>
+      </test-case>
+    </test-suite>
+  </test-suite>
+</test-run>
