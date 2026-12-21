@@ -289,7 +289,7 @@ begin
     Result.SQL.Text:= pSql;
     for var I:= 0 to High(pArgs) do
       Result.ParamByName(Chr(Ord('a') + I)).Value:= pArgs[I];
-    Result.Open;
+    Result.Open;  // dl:ok dataset-open-without-close@f8d5 -- REVIEWED 2026-12-21 F23: a query factory -- every caller frees the returned query in its own finally (Free closes it); the except frees it when Open raises
   except
     Result.Free;
     raise;
@@ -473,7 +473,7 @@ begin
       if SameText(F, FReq.Via) then FVia:= F;
     if FVia = '' then
       Refuse(mmrAmbiguousVia, '%s is not a field of %s of type %s (fields of that type: %s)', [FReq.Via, FSource.Name,
-        FTarget.Name, IfThen(Length(Fields) = 0, 'none', string.Join(', ', Fields))]);
+        FTarget.Name, (if Length(Fields) = 0 then 'none' else string.Join(', ', Fields))]);
   end
   else if Length(Fields) = 0 then
     Refuse(mmrNotRelated, '%s is neither an ancestor of %s nor the type of one of its fields', [FTarget.Name, FSource.Name])
@@ -490,7 +490,7 @@ begin
   if MatchText(FMember.Kind, ['constructor', 'destructor', 'operator']) or FMember.IsClassMethod or
     ContainsText(FMember.Modifiers, 'class') then
     Refuse(mmrUnsupportedMember, '%s is a %s; constructors, destructors and class members stay in this slice',
-      [FReq.Symbol, IfThen(FMember.IsClassMethod, 'class method', FMember.Kind)]);
+      [FReq.Symbol, (if FMember.IsClassMethod then 'class method' else FMember.Kind)]);
   if (FMode = CModeDelegate) and not IsRoutine then
     Refuse(mmrUnsupportedMember, '%s is a %s; only a method can move to the class of a field (%s.%s)', [FReq.Symbol,
       FMember.Kind, FSource.Name, FVia]);
@@ -498,7 +498,7 @@ begin
   for var W in CVirtualWords do
     if FMember.IsVirtual or TRegEx.IsMatch(Dirs, '\b' + W + '\b') then
       Refuse(mmrVirtualChain, '%s is %s; moving it would change which method a virtual call reaches', [FReq.Symbol,
-        IfThen(TRegEx.IsMatch(Dirs, '\b' + W + '\b'), W, 'virtual')]);
+        (if TRegEx.IsMatch(Dirs, '\b' + W + '\b') then W else 'virtual')]);
   if ContainsText(FMember.Modifiers, 'published') then
     Refuse(mmrPublished, '%s is published; the streaming system and RTTI bind it by name in %s', [FReq.Symbol, FSource.Name]);
   var Path:= '';
@@ -817,9 +817,9 @@ begin
   finally
     Q.Free;
   end;
-  var Call:= FVia + '.' + FMember.Name + IfThen(Length(Args) > 0, '(' + string.Join(', ', Args) + ')', '');
+  var Call:= FVia + '.' + FMember.Name + (if Length(Args) > 0 then '(' + string.Join(', ', Args) + ')' else '');
   var IsFunction:= FirstWord(Trim(FMasked[FMember.StartLine - 1])) = 'function';
-  var Text:= 'begin' + CCrLf + '  ' + IfThen(IsFunction, 'Result := ', '') + Call + ';' + CCrLf + 'end;' + CCrLf + CCrLf +
+  var Text:= 'begin' + CCrLf + '  ' + (if IsFunction then 'Result := ' else '') + Call + ';' + CCrLf + 'end;' + CCrLf + CCrLf +
     Header;
   for var L:= HeaderEnd + 1 to FMember.ImplEnd do Text:= Text + CCrLf + LineOf(L);
   AddEdit(tekReplaceLines, HeaderEnd + 1, FMember.ImplEnd, Text, LineOf(HeaderEnd + 1), 0);

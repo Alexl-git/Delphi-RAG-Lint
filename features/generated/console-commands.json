@@ -12947,11 +12947,11 @@
       "group": "Refactoring and code generation",
       "groupId": "refactoring",
       "entry": "move-member",
-      "title": "Move a routine, constant or type to another unit",
-      "about": "Moves one unit-level routine, constant or type to another unit of the project and adds the uses entries every user needs, or refuses with a named reason",
+      "title": "Move a routine, constant, type or class member",
+      "about": "Moves a unit-level routine, constant or type to another unit (with the uses entries it needs), or a class member to another class; refuses with a named reason",
       "wikiPage": "move-member",
-      "usage": "move-member --name <unit.Symbol> --to-unit <Unit> (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]",
-      "summary": "- move one unit-level routine, const or type to another unit of the project, with the uses entries it needs; refuses with a named code\nsee wiki page: move-member",
+      "usage": "move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class> [--via <Field>]) (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]",
+      "summary": "- move one unit-level routine, const or type to another unit (with the uses entries it needs), or one class member to another class (pull-up to an ancestor, or to the class of a field with a delegate left behind); refuses with a named code\nsee wiki page: move-member",
       "params": [
         {
           "name": "--name",
@@ -12963,7 +12963,21 @@
           "name": "--to-unit",
           "arg": "<Unit>",
           "kind": "value",
-          "required": true
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--to-class",
+          "arg": "<Class>",
+          "kind": "value",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--via",
+          "arg": "<Field>",
+          "kind": "value",
+          "alternative": true
         },
         {
           "name": "--plan",
@@ -13037,6 +13051,13 @@
         }
       ],
       "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--to-unit"],
+            ["--to-class", "--via"]
+          ]
+        },
         {
           "required": true,
           "alternatives": [

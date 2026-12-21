@@ -11230,20 +11230,20 @@
     },
     {
       "id": "move-member",
-      "title": "Move a routine, constant or type to another unit",
+      "title": "Move a routine, constant, type or class member",
       "group": "refactoring",
       "owner": "ENGINE",
       "status": "shipped",
       "since": "2.1.0",
-      "summary": "Moves one unit-level routine, constant or type to another unit of the project and adds the uses entries every user needs, or refuses with a named reason",
-      "intro": "Read this when a declaration sits in the wrong unit and you want it moved without breaking a uses clause. The verb plans the whole move from the index: the declaration goes to the target's interface, a routine body to its implementation, every unit that names the symbol gains the target in uses, no entry is removed. It refuses with a stable code when it cannot prove the move (uses cycle, name clash, hidden symbol, form reference). --apply goes through the compile gate.",
+      "summary": "Moves a unit-level routine, constant or type to another unit (with the uses entries it needs), or a class member to another class; refuses with a named reason",
+      "intro": "Read this when a declaration sits in the wrong unit or class. --to-unit: the declaration goes to the target's interface, a body to its implementation, every user gains the target in uses. --to-class: a field, method or property moves up to an ancestor, or a method moves to the class of a field and the old one becomes a delegate; callers are not edited. Refusals are named (uses cycle, name clash, self-use, virtual chain, published member). --apply goes through the compile gate.",
       "wikiPage": "move-member",
       "surfaces": [
         {
           "type": "cli",
           "verb": "move-member",
           "example": "drag-lint move-member --name <unit.Symbol> --to-unit <Unit> --plan --db <db>",
-          "usage": "drag-lint move-member --name <unit.Symbol> --to-unit <Unit> (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]  - move one unit-level routine, const or type to another unit of the project, with the uses entries it needs; refuses with a named code",
+          "usage": "drag-lint move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class> [--via <Field>]) (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]  - move one unit-level routine, const or type to another unit (with the uses entries it needs), or one class member to another class (pull-up to an ancestor, or to the class of a field with a delegate left behind); refuses with a named code",
           "flags": [
             {
               "name": "--name",
@@ -11252,6 +11252,14 @@
             {
               "name": "--to-unit",
               "arg": "<Unit>"
+            },
+            {
+              "name": "--to-class",
+              "arg": "<Class>"
+            },
+            {
+              "name": "--via",
+              "arg": "<Field>"
             },
             {
               "name": "--plan"
@@ -11315,14 +11323,18 @@
         {
           "ask": "How do I move a routine to another unit and keep the project building?",
           "command": "drag-lint move-member --name <unit.Symbol> --to-unit <Unit> --apply --project <X.dproj> --db <db>"
+        },
+        {
+          "ask": "Can I pull this method up into the base class, or hand it to the class of a field?",
+          "command": "drag-lint move-member --name <unit.TFoo.Member> --to-class <TBar> --plan --db <db>"
         }
       ],
-      "notes": "2.1 F20 engine + F21 verb; guard areas v210f20 / v210f21",
+      "notes": "2.1 F20 engine + F21 verb; 2.2 F23 class members (--to-class, --via); guard areas v210f20 / v210f21 / v220f23",
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
         "build": "2.0.0",
-        "surfaceHash": "3d5547a8a154d4fdd0a9b43eee24a3d9efd4beabe01223981b91f8fc5e033987"
+        "surfaceHash": "fd8f01d12f30ebc51613bcfea87ffb857c9a934d5d2020bd434a18ed80c4dfbb"
       }
     },
     {
