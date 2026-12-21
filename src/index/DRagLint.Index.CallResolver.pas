@@ -136,6 +136,11 @@ type
     State   : Integer;
     /// <summary>The target's class/record/interface symbol id, 0 when unknown.</summary>
     TypeId  : Int64;
+    /// <summary>2.2 X7: with TypeId 0, the LIBRARY type the target has (`with Source do` on
+    /// `Source: TField`), as the library oracle reads it; '' when unknown or when no library is open.</summary>
+    TypeText: string;
+    /// <summary>2.2 X7: the file whose uses TypeText is read in.</summary>
+    TextFile: Int64;
   end;
 
   /// <summary>One `with` statement of a source file: the span its body covers
@@ -3737,48 +3742,6 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TypeOfMember(ATypeId: Int64; const AName: string): Int64;
-    /// <summary>The type of a bare identifier written at ALine/ACol inside
-    /// ARef's enclosing routine: a with member, a local or parameter, a member of
-    /// the enclosing class, a visible unit-level var, or a type name.</summary>
-    /// <param name="ARef">Supplies the file and the enclosing routine.</param>
-    /// <param name="ALine">The identifier's line.</param>
-    /// <param name="ACol">The identifier's column.</param>
-    /// <param name="AName">The identifier.</param>
-    /// <returns>A type symbol id, or 0 when unknown or undecided.</returns>
-    /// <remarks>
-    /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.WithEntityType (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.TypeOfMember, DRagLint.Index.CallResolver.TCallResolver.TypeOfOrdinaryName/2, DRagLint.Index.CallResolver.TCallResolver.WithScopeAt, System.SysUtils.SameText/2</para>
-    /// <para>Returns: 0; TypeOfMember(LT, AName); ClassId; TypeOfOrdinaryName(ARef, AName)</para>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeOfMember"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeOfOrdinaryName"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.WithScopeAt"/>
-    /// <seealso cref="System.SysUtils.SameText"/>
-    /// <!-- drag-lint:auto END -->
-    /// </remarks>
-    function TypeOfBareName(const ARef: TReference; ALine, ACol: Integer; const AName: string): Int64;
-    /// <summary>TypeOfBareName's ordinary rungs, once no with target claims the
-    /// name: a local or parameter, a member of the enclosing class, a visible
-    /// unit-level var, then the name as a type.</summary>
-    /// <param name="ARef">Supplies the file and the enclosing routine.</param>
-    /// <param name="AName">The identifier.</param>
-    /// <returns>A type symbol id, or 0.</returns>
-    /// <remarks>
-    /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeOfBareName (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.TypeOfOrdinaryName/3</para>
-    /// <para>Returns: TypeOfOrdinaryName(ARef, AName, Ignored)</para>
-    /// <para>Overload 1 of 2</para>
-    /// <para>Directives: overload</para>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeOfOrdinaryName"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
-    /// <!-- drag-lint:auto END -->
-    /// </remarks>
-    function TypeOfOrdinaryName(const ARef: TReference; const AName: string): Int64; overload;
     /// <summary>Item 4: TypeOfOrdinaryName that also hands back the RAW declared
     /// type text of the value it found (a local's, a member's, the one unit-level
     /// var's), or the name itself when it resolved as a type.</summary>
@@ -3996,7 +3959,57 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function WithScopeAt(const ARef: TReference; ALine, ACol: Integer; const AName: string;
-      out ALayerType: Int64; out AKind: TWithMemberKind): TWithVerdict;
+      out ALayerType: Int64; out AKind: TWithMemberKind): TWithVerdict; overload;
+    /// <summary>2.2 X7: WithScopeAt, and for an undecided verdict whose deciding layer is a LIBRARY-typed target
+    /// that may own AName, that target's library type.</summary>
+    /// <param name="ARef">Supplies the file and the enclosing routine.</param>
+    /// <param name="ALine">The name's line.</param>
+    /// <param name="ACol">The name's column.</param>
+    /// <param name="AName">The bare name.</param>
+    /// <param name="ALayerType">Out: the winning target's type for wvMember.</param>
+    /// <param name="AKind">Out: what that target declares under AName.</param>
+    /// <param name="ALayer">Out: for wvUndecided, Text = the deciding layer's library type text ('' otherwise) and
+    /// DeclFile = the file whose uses it is read in.</param>
+    /// <returns>See TWithVerdict.</returns>
+    /// <exception cref="EInOutError">via WithStatementsOf: with scope: the parse produced no tree</exception>
+    /// <remarks>A library-typed layer the library proves lacks AName answers none (the next layer out is asked,
+    /// as Delphi does); one that may own it stays undecided -- ALayer lets a caller type the name through the
+    /// library, never bind it to an outer declaration.</remarks>
+    function WithScopeAt(const ARef: TReference; ALine, ACol: Integer; const AName: string;
+      out ALayerType: Int64; out AKind: TWithMemberKind; out ALayer: TRcvTypeText): TWithVerdict; overload;
+    /// <summary>2.2 X7: the declared type TEXT of AName on the project type ATypeId when that type is a LIBRARY
+    /// one (`Lst: TStringList` on a project form), for the library oracle.</summary>
+    /// <param name="ATypeId">A project type.</param>
+    /// <param name="AName">A field / property, or a parenless function (its result).</param>
+    /// <param name="AFile">Out: the file the text is written in; 0 with ''.</param>
+    /// <param name="ALine">Out: the line of that declaration; 0 with ''.</param>
+    /// <returns>The text; '' when no library is open, no such member, the text is no plain (dotted) name, or a
+    /// project type of that leaf name exists.</returns>
+    function WithMemberTypeText(ATypeId: Int64; const AName: string; out AFile: Int64; out ALine: Integer): string;
+    /// <summary>2.2 X7: the type text member AName of the LIBRARY type AText yields at ASite (library oracle).</summary>
+    /// <param name="ASite">The site: its file's uses read the result.</param>
+    /// <param name="AText">The library type text.</param>
+    /// <param name="ATextFile">The file whose uses AText is read in.</param>
+    /// <param name="AName">The member.</param>
+    /// <returns>The result type text; '' when no library is open, a project helper of AText declares AName, the
+    /// oracle cannot name exactly one result, or that result is generic or shares its leaf with a project type.</returns>
+    function WithLibraryStep(const ASite: TReference; const AText: string; ATextFile: Int64;
+      const AName: string): string;
+    /// <summary>2.2 X7: True when AText may name a LIBRARY type for the with scope: a library is open, AText is
+    /// a plain (dotted) name and no project type has its leaf name.</summary>
+    /// <param name="AText">A declared type text.</param>
+    /// <returns>See summary.</returns>
+    function WithLibraryTypeText(const AText: string): Boolean;
+    /// <summary>2.2 X7: one member step of a with chain: through the project type AType when there is one (its
+    /// member typed by a library type continues as text), else through the library type AText.</summary>
+    /// <param name="ASite">The site.</param>
+    /// <param name="AName">The member name.</param>
+    /// <param name="AType">In/out: the project type, 0 none.</param>
+    /// <param name="AText">In/out: the library type text, '' none.</param>
+    /// <param name="AFile">In/out: the file whose uses AText is read in.</param>
+    /// <param name="ALine">In/out: the line of the declaration AText was written at.</param>
+    procedure WithChainStep(const ASite: TReference; const AName: string; var AType: Int64; var AText: string;
+      var AFile: Int64; var ALine: Integer);
     /// <summary>One with layer's verdict on AName: its target untypable or the
     /// answer unknowable (undecided), the name its member (member), or absent
     /// from a COMPLETE surface (none -- the next layer out is asked).</summary>
@@ -4046,7 +4059,18 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TypeReceiverThroughWith(const ACallRef: TReference; const AReceiverExpr: string;
-      out AHandled: Boolean): Int64;
+      out AHandled: Boolean): Int64; overload;
+    /// <summary>2.2 X7: TypeReceiverThroughWith that also reports a LIBRARY receiver type: the with member is
+    /// typed by a library type, or the with target itself is library-typed and the library names the member's
+    /// result.</summary>
+    /// <param name="ACallRef">The call or member-access ref.</param>
+    /// <param name="AReceiverExpr">The receiver text.</param>
+    /// <param name="AHandled">Out: as in the three-argument form.</param>
+    /// <param name="AText">In/out: Text / DeclFile / DeclLine set when the receiver's type is that library type
+    /// (the result is then 0); untouched otherwise.</param>
+    /// <returns>The receiver's project type, or 0.</returns>
+    function TypeReceiverThroughWith(const ACallRef: TReference; const AReceiverExpr: string;
+      out AHandled: Boolean; var AText: TRcvTypeText): Int64; overload;
     /// <summary>ResolveOne's two NEAREST rungs for a BARE call: the with scope
     /// (a routine member of the innermost target that declares the name,
     /// certain only), then the lexical chain of nested routines.</summary>
@@ -9860,29 +9884,6 @@ begin
   AResolveFile    := Fn.FileId;
 end;
 
-function TCallResolver.TypeOfBareName(const ARef: TReference; ALine, ACol: Integer;
-  const AName: string): Int64;
-var
-  LT     : Int64          ;
-  K      : TWithMemberKind;
-  ClassId: Int64          ;
-begin
-  Result:= 0;
-  { An outer with target is nearer than any local -- the name is typed through
-    it, or not at all when it is undecided. }
-  case WithScopeAt(ARef, ALine, ACol, AName, LT, K) of
-    wvMember: if K in [wmValue, wmRoutine] then Result:= TypeOfMember(LT, AName);
-    wvNone:
-      if SameText(AName, 'Self') then
-      begin
-        EnclosingClassChainDeclares(ARef.EnclosingSymbolId, '', ClassId);
-        Result:= ClassId;
-      end
-      else
-        Result:= TypeOfOrdinaryName(ARef, AName);
-  end;
-end;
-
 { The written type in a const's signature, `TPoint2 = (Alpha: 1)`; '' when none leads it (ConstSignatureOf). }
 function ConstTypeText(const ASignature: string): string;
 const
@@ -9896,13 +9897,6 @@ end;
 function TypedUnitValue(const ASym: TSymbol): Boolean;
 begin
   Result:= (ASym.Kind = skVarDecl) or ((ASym.Kind = skConstDecl) and (ConstTypeText(ASym.Signature) <> ''));
-end;
-
-function TCallResolver.TypeOfOrdinaryName(const ARef: TReference; const AName: string): Int64;
-var
-  Ignored: string;
-begin
-  Result:= TypeOfOrdinaryName(ARef, AName, Ignored);
 end;
 
 function TCallResolver.TypeOfOrdinaryName(const ARef: TReference; const AName: string; out ATypeText: string): Int64;
@@ -10040,24 +10034,116 @@ function TCallResolver.WithEntityType(const ARef: TReference; const AStmts: TArr
 var
   E: TWithEntity;
   T: Int64      ;
-  K: Integer    ;
 begin
   E:= AStmts[AStmt].Entities[AEnt];
   if E.State = 2 then Exit(E.TypeId);
   if E.State = 1 then Exit(0); { a cycle -- cannot happen for well-formed nesting }
   AStmts[AStmt].Entities[AEnt].State:= 1;
   T:= 0;
+  { 2.2 X7: with no project type, the LIBRARY type text the target has, for the oracle (`with Source do` on a
+    TField parameter, `with TcxGridSite(Sender) do`, `with F.Lst do` on a TStringList field). }
+  var Txt    : string := '';
+  var TxtFile: Int64  := ARef.FileId;
+  var TxtLine: Integer:= E.Line;
   case E.HeadKind of
     whSelf               : EnclosingClassChainDeclares(ARef.EnclosingSymbolId, '', T);
-    whTypeCast, whCreate : T:= ResolveTypeNameToSymbol(E.Head, ARef.FileId);
-    whName               : T:= TypeOfBareName(ARef, E.Line, E.Col, E.Head);
+    whTypeCast, whCreate :
+      begin
+        T:= ResolveTypeNameToSymbol(E.Head, ARef.FileId);
+        if (T = 0) and WithLibraryTypeText(E.Head) then Txt:= E.Head;
+      end;
+    whName               :
+      begin
+        { An outer with target is nearer than any local -- the name is typed through it, or not at all when
+          it is undecided (then through the library, when that target is a library type). }
+        var LT   : Int64;
+        var MK   : TWithMemberKind;
+        var Layer: TRcvTypeText;
+        case WithScopeAt(ARef, E.Line, E.Col, E.Head, LT, MK, Layer) of
+          wvMember:
+            if MK in [wmValue, wmRoutine] then
+            begin
+              T:= TypeOfMember(LT, E.Head);
+              if T = 0 then Txt:= WithMemberTypeText(LT, E.Head, TxtFile, TxtLine);
+            end;
+          wvUndecided: Txt:= WithLibraryStep(ARef, Layer.Text, Layer.DeclFile, E.Head);
+          wvNone:
+            if SameText(E.Head, 'Self') then EnclosingClassChainDeclares(ARef.EnclosingSymbolId, '', T)
+            else
+            begin
+              T:= TypeOfOrdinaryName(ARef, E.Head, Txt);
+              if (T > 0) or not WithLibraryTypeText(Txt) then Txt:= '';
+            end;
+        end;
+      end;
   end;
-  for K:= 0 to High(E.Steps) do
-    if T > 0 then T:= TypeOfMember(T, E.Steps[K]);
+  for var Step: string in E.Steps do
+    WithChainStep(ARef, Step, T, Txt, TxtFile, TxtLine);
   if (T > 0) and (SymbolById(T).Kind not in TYPE_KINDS) then T:= 0;
-  AStmts[AStmt].Entities[AEnt].TypeId:= T;
-  AStmts[AStmt].Entities[AEnt].State := 2;
+  AStmts[AStmt].Entities[AEnt].TypeId  := T;
+  AStmts[AStmt].Entities[AEnt].TypeText:= if T > 0 then '' else Txt;
+  AStmts[AStmt].Entities[AEnt].TextFile:= TxtFile;
+  AStmts[AStmt].Entities[AEnt].State   := 2;
   Result:= T;
+end;
+
+function TCallResolver.WithLibraryTypeText(const AText: string): Boolean;
+begin
+  Result:= (Length(FExtraStores) > 0) and IsValidIdent(AText, True)
+           and not ProjectDeclaresTypeName(LowerCase(AText.Substring(AText.LastIndexOf('.') + 1)));
+end;
+
+function TCallResolver.WithMemberTypeText(ATypeId: Int64; const AName: string; out AFile: Int64;
+  out ALine: Integer): string;
+begin
+  Result:= '';
+  AFile := 0;
+  ALine := 0;
+  if (ATypeId <= 0) or (Length(FExtraStores) = 0) then Exit;
+  var Decl: TSymbol:= LookupMemberOnType(ATypeId, AName);
+  if Decl.Id > 0 then Result:= Trim(Decl.Signature)
+  else
+  begin
+    var Conf  : string;
+    var Target: Int64:= LookupMethodOnType(ATypeId, AName, 0, True, Conf);
+    if (Target <= 0) or (Conf <> 'certain') then Exit;
+    Decl:= SymbolById(Target);
+    if not IsParenlessCallable(Decl) then Exit;
+    Result:= SignatureReturnType(Decl.Signature);
+  end;
+  if not WithLibraryTypeText(Result) or (ResolveTypeNameToSymbol(Result, Decl.FileId) > 0) then Exit('');
+  AFile:= Decl.FileId;
+  ALine:= Decl.StartLine;
+end;
+
+function TCallResolver.WithLibraryStep(const ASite: TReference; const AText: string; ATextFile: Int64;
+  const AName: string): string;
+begin
+  Result:= '';
+  if (AText = '') or not IsValidIdent(AName) or not WithLibraryTypeText(AText) then Exit;
+  var Member: TReference:= ASite;
+  Member.NameText:= AName;
+  var Conf: string;
+  if LookupLibraryTypeHelper(Member, AText, 0, False, Conf) > 0 then Exit; { a project helper may own the name }
+  Result:= FOracle.MemberResultText(AText, AName, FileUsesUnits(ATextFile), FileUsesUnits(ASite.FileId), False);
+  if not WithLibraryTypeText(Result) then Result:= '';
+end;
+
+procedure TCallResolver.WithChainStep(const ASite: TReference; const AName: string; var AType: Int64;
+  var AText: string; var AFile: Int64; var ALine: Integer);
+begin
+  if AType > 0 then
+  begin
+    var Next: Int64:= TypeOfMember(AType, AName);
+    if Next = 0 then AText:= WithMemberTypeText(AType, AName, AFile, ALine);
+    AType:= Next;
+  end
+  else if AText <> '' then
+  begin
+    AText:= WithLibraryStep(ASite, AText, AFile, AName);
+    AFile:= ASite.FileId; { each step's text names its type at the site }
+    ALine:= ASite.StartLine;
+  end;
 end;
 
 { True when AName is a member every class (TObject) or every interface
@@ -10173,7 +10259,21 @@ begin
   AKind     := wmNone;
   LT        := WithEntityType(ARef, AStmts, AStmt, AEnt);
   if LT > 0 then AKind:= WithMemberKind(LT, AName, ARef.FileId);
-  if (LT <= 0) or (AKind = wmUnknown) then Result:= wvUndecided
+  if LT <= 0 then
+  begin
+    { 2.2 X7: a LIBRARY-typed target shadows only the names its type has (Delphi's with scope): absent from the
+      library's whole surface -> the next layer out; possibly present -> undecided (WithScopeAt hands the type
+      text on, so the name can be typed through the library). A project helper of the type may add the name. }
+    Result:= wvUndecided;
+    var Txt: string:= AStmts[AStmt].Entities[AEnt].TypeText;
+    if Txt = '' then Exit;
+    var Member: TReference:= ARef;
+    Member.NameText:= AName;
+    var Conf: string;
+    if LookupLibraryTypeHelper(Member, Txt, 0, False, Conf) > 0 then Exit;
+    if FOracle.MemberProvablyAbsent(Txt, AName, FStore) then Result:= wvNone;
+  end
+  else if AKind = wmUnknown then Result:= wvUndecided
   else if AKind <> wmNone then
   begin
     Result    := wvMember;
@@ -10187,6 +10287,14 @@ end;
 function TCallResolver.WithScopeAt(const ARef: TReference; ALine, ACol: Integer;
   const AName: string; out ALayerType: Int64; out AKind: TWithMemberKind): TWithVerdict;
 var
+  Ignored: TRcvTypeText;
+begin
+  Result:= WithScopeAt(ARef, ALine, ACol, AName, ALayerType, AKind, Ignored);
+end;
+
+function TCallResolver.WithScopeAt(const ARef: TReference; ALine, ACol: Integer;
+  const AName: string; out ALayerType: Int64; out AKind: TWithMemberKind; out ALayer: TRcvTypeText): TWithVerdict;
+var
   Stmts: TArray<TWithStatement>;
   I, J : Integer;
   Hi   : Integer;
@@ -10194,6 +10302,7 @@ begin
   Result    := wvNone;
   ALayerType:= 0;
   AKind     := wmNone;
+  ALayer    := Default(TRcvTypeText);
   Stmts     := nil;
   if (AName <> '') and (ALine >= 1) and (ARef.FileId > 0) then Stmts:= WithStatementsOf(ARef.FileId);
   { A file edited since it was indexed: its with spans no longer line up with
@@ -10218,6 +10327,12 @@ begin
     while (J >= 0) and (Result = wvNone) do
     begin
       Result:= LayerVerdict(ARef, Stmts, I, J, AName, ALayerType, AKind);
+      { 2.2 X7: an undecided library-typed layer hands its type text on (WithLibraryStep re-checks a helper). }
+      if (Result = wvUndecided) and (Stmts[I].Entities[J].TypeId = 0) then
+      begin
+        ALayer.Text    := Stmts[I].Entities[J].TypeText;
+        ALayer.DeclFile:= Stmts[I].Entities[J].TextFile;
+      end;
       Dec(J);
     end;
     Dec(I);
@@ -10244,11 +10359,21 @@ function IsOneParenGroup(const AText: string): Boolean; forward;
 function TCallResolver.TypeReceiverThroughWith(const ACallRef: TReference;
   const AReceiverExpr: string; out AHandled: Boolean): Int64;
 var
+  Ignored: TRcvTypeText;
+begin
+  Ignored:= Default(TRcvTypeText);
+  Result := TypeReceiverThroughWith(ACallRef, AReceiverExpr, AHandled, Ignored);
+end;
+
+function TCallResolver.TypeReceiverThroughWith(const ACallRef: TReference;
+  const AReceiverExpr: string; out AHandled: Boolean; var AText: TRcvTypeText): Int64;
+var
   Segs   : TArray<string> ;
   J      : Integer        ;
   LT     : Int64          ;
   MK     : TWithMemberKind;
   Verdict: TWithVerdict   ;
+  Layer  : TRcvTypeText   ;
 begin
   Result  := 0;
   AHandled:= False;
@@ -10274,16 +10399,34 @@ begin
     end;
   end;
   if not IsIdentChain(Segs) or SameText(Segs[0], 'Self') then Exit;
-  Verdict := WithScopeAt(ACallRef, ACallRef.StartLine, ACallRef.StartCol, Segs[0], LT, MK);
+  Verdict := WithScopeAt(ACallRef, ACallRef.StartLine, ACallRef.StartCol, Segs[0], LT, MK, Layer);
   AHandled:= Verdict <> wvNone;
   if CallHead and (MK <> wmRoutine) then MK:= wmNone;
+  { 2.2 X7: a step that leaves the project continues through the library -- a with member typed by a library
+    type (`with F do Lst.Sort`), or a library-typed target's own member (`with Dest do Collection.BeginUpdate`). }
+  var Txt    : string := '';
+  var TxtFile: Int64  := ACallRef.FileId;
+  var TxtLine: Integer:= ACallRef.StartLine;
   if (Verdict = wvMember) and (MK in [wmValue, wmRoutine]) then
   begin
     Result:= TypeOfMember(LT, Segs[0]);
+    if (Result = 0) and not CallHead then Txt:= WithMemberTypeText(LT, Segs[0], TxtFile, TxtLine);
     for J:= 1 to High(Segs) do
-      if Result > 0 then Result:= TypeOfMember(Result, Segs[J]);
+      WithChainStep(ACallRef, Segs[J], Result, Txt, TxtFile, TxtLine);
+  end
+  else if (Verdict = wvUndecided) and (Layer.Text <> '') and not CallHead then
+  begin
+    Txt:= WithLibraryStep(ACallRef, Layer.Text, Layer.DeclFile, Segs[0]);
+    for J:= 1 to High(Segs) do
+      WithChainStep(ACallRef, Segs[J], Result, Txt, TxtFile, TxtLine);
   end;
-  if Result > 0 then Inc(FWith.Stats.ReceiverTyped)
+  if (Result = 0) and (Txt <> '') then
+  begin
+    AText.Text    := NormalizeTypeLeaf(Txt);
+    AText.DeclFile:= TxtFile;
+    AText.DeclLine:= TxtLine;
+  end;
+  if (Result > 0) or (Txt <> '') then Inc(FWith.Stats.ReceiverTyped)
   else if AHandled then Inc(FWith.Stats.ReceiverDeclined);
 end;
 function TCallResolver.IsProceduralTypeText(const ATypeText: string; AFileId: Int64): Boolean;
@@ -11949,7 +12092,7 @@ begin
   //     rung because a with member is nearer than any local, field or type. It
   //     never handles '' or Self, so kind 1 keeps its answer.
   var WithHandled: Boolean;
-  Result:= TypeReceiverThroughWith(ACallRef, AReceiverExpr, WithHandled);
+  Result:= TypeReceiverThroughWith(ACallRef, AReceiverExpr, WithHandled, AText);
   if WithHandled or (AReceiverExpr = '') or SameText(AReceiverExpr, 'Self') then
   begin
     if not WithHandled then
