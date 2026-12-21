@@ -68,3 +68,4 @@ for `schema-type-mismatch` and `schema-unknown-column` too. Their field reads go
 which state no table, so none of the three rules can judge them yet. A rule with no measured findings cannot show it is
 right 80 % of the time, so it stays OFF until a project with stated tables (or, later, recorded dataset origins) gives at
 least 20 findings to check. Its own test fixture covers every row of the table above, with negative cases beside each.
+From 2.2 LSPS3 the rule also judges a `FieldByName` in a `with` of several targets and a variable that holds a field, when a `typefacts` fact confirms the type (`typefacts --sites rules`); without a fact the site is silent and is counted in the `typed rules: ...` line that `lint-all` prints last. See `nullable-read-as-value`.

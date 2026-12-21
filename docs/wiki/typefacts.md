@@ -18,7 +18,7 @@ Only units of the project itself: the `.dproj`'s `DCCReference` units and main s
 units. Third-party and library units are never asked. `--sites doubtful` (default) chooses the `call` and
 `member-access` references that have a receiver and no symbol, no external target, no receiver type, no receiver type
 row, no call edge and no member access in the index. `--sites all` takes every name reference of the project units and
-exists to measure DelphiLSP, not for daily use.
+exists to measure DelphiLSP, not for daily use. `--sites rules` takes the places the typed schema rules judge (2.2): a `FieldByName` / `FindField` in a `with` body and a variable that is read through an `As<Type>` accessor after being assigned from one -- the same collector the rules use, so a site is asked exactly where it is judged (see `nullable-read-as-value`).
 
 Per file: one `textDocument/didOpen`, a `textDocument/hover` per site in line order, a `textDocument/definition` only
 when the hover carries no declaration link, then `didClose`. One DelphiLSP per run, started from the project's
@@ -31,6 +31,8 @@ content hash, line, column, name, the hover's declaration line (`signature`), ki
 and line and that file's hash, a hash of the `.delphilsp.json` settings, the DelphiLSP identity, and the outcome
 (`answered`, `null`, `error`). The index itself is only read: no schema change, no re-parse, and a run of minutes never
 holds the lock the indexer and the IDE plugin need.
+
+The run also records, in the sidecar's `meta` table, the `.delphilsp.json` and the DelphiLSP executable it used; a later `lint-all` recomputes their settings hash and identity from those paths (a path that is not on that machine is not held against the facts).
 
 A fact counts only while the site file, the declaring file, the settings and the DelphiLSP executable are unchanged; a
 re-run asks again only the sites whose fact is missing, failed or stale. A change in a THIRD unit that re-types an

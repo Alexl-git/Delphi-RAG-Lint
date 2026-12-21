@@ -1016,6 +1016,15 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ColumnOf(const AData: TSqlDataset; const AField: string; out ATable, AColumn, AReason: string): Boolean; static;
+    /// <summary>ColumnOf for a dataset whose only block is a multi-target block of the with statement (2.2 LSPS3).</summary>
+    /// <param name="AData">The dataset.</param>
+    /// <param name="AField">The field name as the code states it.</param>
+    /// <param name="ATable">The table behind the field.</param>
+    /// <param name="AColumn">The column behind the field.</param>
+    /// <param name="AReason">Why not, when the result is False.</param>
+    /// <returns>True when the SELECT or the table property states the column.</returns>
+    /// <remarks>Every dataset named in a with A, B do counts as handed on, because a bare name may belong to any target. A typed rule that holds a DelphiLSP fact for the bare call asks the same question without those with sites. A dataset blocked for any other reason stays blocked.</remarks>
+    function ColumnOfInWith(const AData: TSqlDataset; const AField: string; out ATable, AColumn, AReason: string): Boolean;
     /// <summary>The static type the index records for a name.</summary>
     /// <param name="ANode">An identifier of this file.</param>
     /// <returns>The type name without a unit prefix; '' without an index or a fact.</returns>
@@ -2710,6 +2719,31 @@ begin
   else AReason:= if AData.Reason <> '' then AData.Reason else REASON_NO_SQL;
 end;
 
+function TSqlTextScan.ColumnOfInWith(const AData: TSqlDataset; const AField: string; out ATable, AColumn, AReason: string): Boolean;
+var
+  Twin: TSqlDataset;
+  Kept : TArray<TSqlSite>;
+  Site : TSqlSite;
+begin
+  Twin:= TSqlDataset.Create;
+  try
+    Twin.Name      := AData.Name;
+    Twin.Scope     := AData.Scope;
+    Twin.DataClass := AData.DataClass;
+    Twin.OwnerClass:= AData.OwnerClass;
+    Twin.InDfm     := AData.InDfm;
+    Twin.Dfm       := AData.Dfm;
+    Twin.SymbolId  := AData.SymbolId;
+    Kept:= nil;
+    for Site in AData.Sites do
+      if not ((Site.Kind = sskPassed) and (Site.Member = 'with')) then Kept:= Kept + [Site];
+    Twin.Sites:= Kept;
+    Conclude(Twin);
+    Result:= ColumnOf(Twin, AField, ATable, AColumn, AReason);
+  finally
+    Twin.Free;
+  end;
+end;
 initialization
   GCacheLock:= TObject.Create;
   GDfmCache := TDictionary<string, TDfmEntry>.Create;

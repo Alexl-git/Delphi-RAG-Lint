@@ -532,7 +532,6 @@ uses
   DLT.Area.V220d03 in 'areas\v220d03\DLT.Area.V220d03.pas',
   DLT.Area.V220d06 in 'areas\v220d06\DLT.Area.V220d06.pas',
   DLT.Area.V220d04 in 'areas\v220d04\DLT.Area.V220d04.pas',
-  DLT.Area.V220d06 in 'areas\v220d06\DLT.Area.V220d06.pas',
   DLT.Area.V220d08 in 'areas\v220d08\DLT.Area.V220d08.pas',
   DLT.V220d08.SplitApply in 'areas\v220d08\DLT.V220d08.SplitApply.pas',
   DLT.Area.V220d12b in 'areas\v220d12b\DLT.Area.V220d12b.pas',
@@ -575,7 +574,9 @@ uses
   DLT.V220d09.SplitVerb in 'areas\v220d09\DLT.V220d09.SplitVerb.pas',
   DragLint.Plugin.DmSplitSpec in '..\..\src\delphi-plugin\DragLint.Plugin.DmSplitSpec.pas',
   DLT.Area.V220d10 in 'areas\v220d10\DLT.Area.V220d10.pas',
-  DLT.V220d10.DmSplitSpec in 'areas\v220d10\DLT.V220d10.DmSplitSpec.pas';
+  DLT.V220d10.DmSplitSpec in 'areas\v220d10\DLT.V220d10.DmSplitSpec.pas',
+  DLT.Area.V220lsps3 in 'areas\v220lsps3\DLT.Area.V220lsps3.pas',
+  DLT.Area.V220lsps5 in 'areas\v220lsps5\DLT.Area.V220lsps5.pas';
 
 const
   EXIT_FAILED = 1;

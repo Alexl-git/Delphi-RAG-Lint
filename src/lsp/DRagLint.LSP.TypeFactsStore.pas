@@ -57,6 +57,14 @@ type
     /// <summary>Number of stored facts.</summary>
     /// <returns>Row count of type_facts.</returns>
     function Count: Integer;
+    /// <summary>A meta value (the typefacts run records config_path and lsp_exe so a later lint can tell a fact is stale).</summary>
+    /// <param name="pKey">The key.</param>
+    /// <returns>The value; '' when the key is absent.</returns>
+    function GetMeta(const pKey: string): string;
+    /// <summary>Writes (replaces) a meta value.</summary>
+    /// <param name="pKey">The key; not 'schema'.</param>
+    /// <param name="pValue">The value.</param>
+    procedure SetMeta(const pKey, pValue: string);
     /// <summary>Starts a write batch.</summary>
     procedure BeginBatch;
     /// <summary>Commits the write batch.</summary>
@@ -227,6 +235,16 @@ end;
 function TTypeFactsStore.Count: Integer;
 begin
   Result:= FConn.ExecSQLScalar('SELECT COUNT(*) FROM type_facts');
+end;
+
+function TTypeFactsStore.GetMeta(const pKey: string): string;
+begin
+  Result:= VarToStr(FConn.ExecSQLScalar('SELECT value FROM meta WHERE key = :k', [pKey]));
+end;
+
+procedure TTypeFactsStore.SetMeta(const pKey, pValue: string);
+begin
+  FConn.ExecSQL('INSERT OR REPLACE INTO meta (key, value) VALUES (:k, :v)', [pKey, pValue]);
 end;
 
 procedure TTypeFactsStore.BeginBatch;

@@ -212,7 +212,7 @@ function RunLocalNaming(const pStore: ISymbolStore; const pRepoFile: string; pFi
 /// <param name="pResult">What RunSchemaRules returned.</param>
 /// <param name="pQuiet">True suppresses everything (lint --quiet).</param>
 /// <remarks>
-/// At most one line per process, so a run over many files says it once. The banner and the note
+/// At most one line per run (BeginSchemaReport starts a run), so a run over many files says it once. The banner and the note
 /// of a Broken repository always show; the ordinary silence notes only with DRAGLINT_DEBUG set.
 /// Not thread-safe; call from the main thread.
 /// <!-- drag-lint:auto BEGIN -->
@@ -222,6 +222,10 @@ function RunLocalNaming(const pStore: ISymbolStore; const pRepoFile: string; pFi
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ReportSchemaRun(const pResult: TSchemaLintResult; pQuiet: Boolean);
+
+/// <summary>Lets ReportSchemaRun speak again: a run (lint, lint-all) calls it first, so an in-process host that lints twice hears the banner twice.</summary>
+/// <remarks>Not thread-safe; call from the main thread before the run starts.</remarks>
+procedure BeginSchemaReport;
 
 implementation
 
@@ -1428,8 +1432,13 @@ begin
 end;
 
 var
-  { ReportSchemaRun spoke already in this process. }
+  { ReportSchemaRun spoke already in this run. }
   GReported: Boolean = False;
+
+procedure BeginSchemaReport;
+begin
+  GReported := False;
+end;
 
 procedure ReportSchemaRun(const pResult: TSchemaLintResult; pQuiet: Boolean);
 var

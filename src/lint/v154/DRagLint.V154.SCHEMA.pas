@@ -128,8 +128,15 @@ begin
   ADecls.Add(V151Rule(RULE_TYPE, 'project-wide', 'warning', 'A field accessor or persistent field class that clashes with the column type in the field repository'));
   ADecls.Add(V151Rule(RULE_REQUIRED, 'project-wide', 'warning', 'An INSERT that leaves out a NOT NULL column without default, trigger or sequence (field repository)', False));
   ADecls.Add(V151Rule(RULE_PRECISION, 'project-wide', 'warning', 'A field read that loses digits of the column: AsInteger on BIGINT or NUMERIC, AsFloat on DECFLOAT(34) (field repository)', False));
+  ADecls.Add(V151Rule(RULE_NULLABLE, 'project-wide', 'warning', 'A nullable column read through AsInteger / AsFloat / AsDateTime / AsBoolean with no IsNull check in the routine: NULL reads as 0, False or 1899-12-30 (field repository)', False));
   ADecls.Add(V151Host(SCHEMA_MAXLEN_DRIFT_RULE));  // G-72: local names, config schema_rules.local_naming_match
   ADecls.Add(V151Host(SCHEMA_LENGTH_BOUND_RULE));
+end;
+
+{ Any rule of the unit-level field checks is on in this run. }
+function WantsFieldRules(const ACtx: TV151FileCtx): Boolean;
+begin
+  Result:= ACtx.Wants(RULE_UNKNOWN) or ACtx.Wants(RULE_TYPE) or ACtx.Wants(RULE_REQUIRED) or ACtx.Wants(RULE_PRECISION) or ACtx.Wants(RULE_NULLABLE);
 end;
 
 class function TV154SCHEMARules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
@@ -139,7 +146,7 @@ var
   Finding: TLintFinding;
 begin
   Result:= nil;
-  if (ACtx.Wants(RULE_UNKNOWN) or ACtx.Wants(RULE_TYPE) or ACtx.Wants(RULE_REQUIRED) or ACtx.Wants(RULE_PRECISION)) and MayUseFields(ACtx.Path) then
+  if WantsFieldRules(ACtx) and MayUseFields(ACtx.Path) then
   begin
     Facts:= FactsOf(ACtx);
     if Facts = nil then Exit;

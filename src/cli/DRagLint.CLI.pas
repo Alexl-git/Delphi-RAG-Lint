@@ -204,6 +204,7 @@ uses
   , DRagLint.Lint   .ClassMetrics
   , DRagLint.Lint   .TaintRules
   , DRagLint.Lint   .DocRules
+  , DRagLint.V220.TypedFacts        { 2.2 LSPS3: coverage line of the typed rules }
   , DRagLint.Lint.SchemaRules       { 1.53 FR-LINT } // dl:unit DRagLint.Lint.SchemaRules accepted -- SCHEMA_LENGTH_BOUND_RULE and SCHEMA_MAXLEN_DRIFT_RULE are the rule ids of the two schema rules; the CLI names them only to route the rule selection (AddAll / LintRuleWants), the rules themselves live in that unit
   , DRagLint.Lint   .SharedUnit
   , DRagLint.Lint.Bookmarks { bookmarks verb: dl:bk comment anchors (E-BOOKMARKS) }
@@ -17659,7 +17660,8 @@ var
     start reporting markers in files the run deliberately does not report on. }
   ScannedFiles: TArray<string>              ;
 begin
-  SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
+  BeginSchemaReport;
+ SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
   if not ExplicitDbsExist(AArgs, 'lint') then Exit(2);
   if AArgs.PreviewJson and ((not AArgs.Fix) or AArgs.Apply or not SameText(AArgs.FixRule, PREVIEW_LINT_FIX_RULE)) then
   begin
@@ -18378,7 +18380,7 @@ begin
       if LintGateOpen(NarrowRule, GateKept, ['loop-executes-at-most-once']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckLoopAtMostOnce(EffPath);
       { v0.63: Format() specifier/argument count + literal type mismatch (one walk, two ids) }
       if LintGateOpen(NarrowRule, GateKept, LINT_GATE_FORMAT_CALL) then
-        for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckFormatCall(EffPath) do
+        for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckFormatCall(EffPath, FlowStore) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       { v0.63: try..except that swallows the exception (no raise/log/HandleException) }
       if LintGateOpen(NarrowRule, GateKept, ['try-except-swallowed']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSwallowedExcept(EffPath);
@@ -23698,7 +23700,9 @@ var
   end;
 
 begin
-  SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
+  BeginSchemaReport;
+  ResetTypedCounts;
+ SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
   RuleBudgetResetSummary;
   ResetUndecidedSites;  { 1.71 DOCFIX: the withheld-checks note counts this run only }
   TV151Dispatch.SetProfiling(GetEnvironmentVariable('DRAGLINT_PROFILE') <> '');  { 1.68 LINTPERF3: per-lane rows of the profile }
@@ -24134,7 +24138,7 @@ begin
         if LintGateOpen(Nr, FlowKeep, ['loop-executes-at-most-once']) then
           ScanAdd(20, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckLoopAtMostOnce           (PasPath));
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_FORMAT_CALL) then
-          for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckFormatCall(PasPath) do ScanList.Add(F);
+          for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckFormatCall(PasPath, Store) do ScanList.Add(F);
         ScanMark(21);
         if LintGateOpen(Nr, FlowKeep, ['try-except-swallowed']) then
           ScanAdd(22, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSwallowedExcept(PasPath));
@@ -24902,6 +24906,8 @@ begin
 
     Config "enabled":["<id>"] still overrides any of them (opt-in). doc-drift
     stays ON -- do NOT add it. }
+  { 2.2 LSPS3: the typed schema rules say how much of the typefacts sidecar they could use; a lint-all that judged none stays quiet }
+  if TypedRulesRan and not AArgs.Quiet then Writeln(ErrOutput, TypedCoverageLine(ProjectDb));
   LintPhase('finalize+output');
   var MarkerUnion: TMarkerUnion:= RunMarkerPeers(AArgs, ProjectDb, FilePaths);
   var RepairSurv: TArray<TLintFinding>:= nil; { v162 Q2RULES G-52: the survivors the text callback saw, for the repair-time line }

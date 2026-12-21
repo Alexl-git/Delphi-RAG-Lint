@@ -1,0 +1,25 @@
+{
+  "id": "v220-nullable-read-as-value",
+  "title": "Lint rule nullable-read-as-value",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.2.0",
+  "summary": "Warns (OFF) about a nullable column read as a value with no IsNull check; with typefacts it also judges with-blocks and field variables",
+  "intro": "Read this to see which reads turn NULL into 0, False or 1899-12-30, which sites need a typefacts fact, and what the typed rules line at the end of lint-all means.",
+  "wikiPage": "nullable-read-as-value",
+  "surfaces": [
+    {
+      "type": "workflow",
+      "doc": "docs\\wiki\\nullable-read-as-value.md"
+    }
+  ],
+  "audience": "both",
+  "related": ["typefacts", "v220-schema-precision-loss"],
+  "verified": {
+    "date": "2026-12-21",
+    "by": "ENGINE",
+    "build": "2.0.0",
+    "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
+  }
+}
