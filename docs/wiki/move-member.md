@@ -67,6 +67,15 @@ move ambiguous: the index binds it, and the move proceeds.
 * Names the index cannot resolve (library units without a library index) make the target gain every non-project unit the
   source uses in that section: always compilable, sometimes with a `uses` entry left over.
 
+## Reaching it in the IDE
+
+Put the caret on the declaration (a unit-level routine, constant or type) and choose drag-lint > Refactor > Move Member... The dialog opens
+with the qualified name of the symbol at the caret and a Target unit list filled from the units of the project's index. Preview shows
+the declaration leaving its unit, the body arriving in the target, and every `uses` change in the other units, or the refusal
+with its code. Apply stays disabled until the preview matches the current symbol and target. Apply goes through the compile gate and
+never saves for you: if a unit it edits has unsaved changes the dialog says so and writes nothing; save it, then Apply. After Apply the
+editor reloads the changed files.
+
 ## From an assistant
 
 The MCP tool `move_member` (arguments `name`, `to_unit`) runs `move-member --preview-json` and never applies: it returns

@@ -225,6 +225,8 @@
         <DCCReference Include="DragLint.Plugin.SafeDeleteSpec.pas"/>
         <DCCReference Include="DragLint.Plugin.Cmd.SafeDelete.pas"/>
         <DCCReference Include="DragLint.Plugin.ExtractConstSpec.pas"/>
+        <DCCReference Include="DragLint.Plugin.MoveMemberSpec.pas"/>
+        <DCCReference Include="DragLint.Plugin.Cmd.MoveMember.pas"/>
         <DCCReference Include="DragLint.Plugin.RefactorDialogModel.pas"/>
         <DCCReference Include="DragLint.Plugin.RefactorDialog.pas"/>
         <DCCReference Include="DragLint.Plugin.RefactorDialogIde.pas"/>
