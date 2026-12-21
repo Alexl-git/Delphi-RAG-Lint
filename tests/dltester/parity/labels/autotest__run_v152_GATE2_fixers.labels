@@ -1,0 +1,12 @@
+# autotest__run_v152_GATE2_fixers	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV18\scratch\p_runner-v152_GATE2_fixers.log
+X1 no --project, dirty project: exit 1, REFUSED (dirty-baseline), nothing written	runtime	1	
+X2 no --project, clean project: exit 0, extracted, .BCK backup, note names NarrowParam.dproj	runtime	1	
+X3 the fix breaks the build (E2004 in build 2): exit 1, rolled back, the source is byte-identical	runtime	1	
+X4 no project builds the unit: exit 2, REFUSED (no-project), nothing written	runtime	1	
+X5 control: --no-compile-gate writes unbuilt (exit 0, extracted)	runtime	1	
+X6 control: explicit --project, dirty: exit 1, REFUSED (dirty-baseline)	runtime	1	
+E1 --db only (the DB's project), dirty: exit 1, REFUSED (dirty-baseline), nothing written	runtime	1	
+E2 no --project, clean: exit 0, helper written, note names NarrowParam.dproj	runtime	1	
+E3 the fix breaks the build (E2004 in build 2): exit 1, rolled back, the source is byte-identical	runtime	1	
+E5 no project builds the unit: exit 2, REFUSED (no-project), nothing written	runtime	1	
+E4 control: --no-compile-gate writes unbuilt (exit 0, helper written)	runtime	1	

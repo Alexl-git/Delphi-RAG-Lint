@@ -1,0 +1,15 @@
+# autotest__run_v152_RENRES	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV18\scratch\p_runner-v152_RENRES.log
+a1 --col 25: refused [column-ambiguous]; not proved	runtime	1	
+a1b no edit planned	runtime	1	
+a2 --col 28 (b as bytes, Integer as characters): b planned at L8:C26 L14:C25 L16:C21	runtime	1	
+a2b a is not planned	runtime	1	
+a3 control, ASCII line: b planned in declaration, header and body	runtime	1	
+a4 a character column whose byte reading names nothing: a planned	runtime	1	
+l1 FrMain.dfm:24 list item: no [dfm-name-unbound]	runtime	1	
+l1b FrMain.dfm:24 list item is an edit	runtime	1	
+l2 FrKid.dfm one-line list item is an edit, not refused	runtime	1	
+l3 control: the frame's own list item is neither edited nor refused	runtime	1	
+l4 control: FrMain.dfm:26 `FrmMain.BtnGo` item still refuses [dfm-name-unbound]	runtime	1	
+t1 the gated rename applied: exit 0	runtime	1	
+t2 both builds outlasted the 10 s progress line (the control: the sleep happened)	runtime	1	
+t3 no silence longer than 12 s (the plugin kills after 60 s of no output and no CPU)	runtime	1	

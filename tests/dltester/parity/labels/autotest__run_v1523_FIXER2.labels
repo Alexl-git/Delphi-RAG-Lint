@@ -1,0 +1,23 @@
+# autotest__run_v1523_FIXER2	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV18\scratch\p_runner-v1523_FIXER2.log
+A: the fixture compiles before the fix	runtime	1	
+A: the fixed unit compiles	runtime	1	
+A: three plain statements become three lines in one pass	runtime	1	
+A: `if C then begin A; B; end;` is laid out as a block in one pass	runtime	1	
+A: a three-statement block is laid out the same way	runtime	1	
+A: a `;` inside a string literal is not a statement end; the trailing comment stays on the last line	runtime	1	
+A: an if-else statement followed by another statement is split after the else arm	runtime	1	
+A: `if C then A else begin B; C; end;` puts else / begin on their own lines (the SLZ-S07 shape)	runtime	1	
+A: a line that opens with `else begin` is laid out the same way	runtime	1	
+A decline: a try/finally line is left as written	runtime	1	
+A: one pass leaves only the declined try/finally line flagged	runtime	1	
+B: the fixture compiles before the fix	runtime	1	
+B: the fixed unit compiles	runtime	1	
+B: literal needle, member haystack (> 0) -> Contains	runtime	1	
+B: literal needle, member haystack (= 0) -> not Contains	runtime	1	
+B: literal needle, LowerCase(..) haystack -> Contains	runtime	1	
+B: char literal needle, string haystack -> Contains	runtime	1	
+B: literal needle, <> 0 -> Contains	runtime	1	
+B decline: a variable needle is left as written (Pos('', S) = 0 but Contains('') is True)	runtime	1	
+B decline: an empty literal needle is left as written	runtime	1	
+B decline: an unproven haystack (Copy) is left as written	runtime	1	
+B: the declined sites are still reported (3)	runtime	1	

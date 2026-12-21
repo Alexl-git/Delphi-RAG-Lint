@@ -1,0 +1,44 @@
+# autotest__run_v152_PTW	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV18\scratch\p_runner-v152_PTW.log
+C0 control: the fixture holds FIRE and SILENT twins	runtime	1	
+C1 control: the index exists	runtime	1	
+A1 lint-all --rule: exactly the FIRE lines	runtime	1	
+A1 lint-all silent: published-routine twin PtwForm.pas:14	runtime	1	
+A1 lint-all silent: dfm-bound twin PtwForm.pas:16	runtime	1	
+A1 lint-all silent: routine-as-value twin PtwUse.pas:27	runtime	1	
+A1 lint-all silent: virtual-routine twin PtwUse.pas:33	runtime	1	
+A1 lint-all silent: virtual-routine twin PtwUse.pas:38	runtime	1	
+A1 lint-all silent: implements-interface twin PtwUse.pas:43	runtime	1	
+A1 lint-all silent: routine-as-value twin PtwUse.pas:47	runtime	1	
+A1 lint-all silent: outside-roots twin PtwLib.pas:12	runtime	1	
+A2 lint-project --rule: exactly the FIRE lines	runtime	1	
+A2 lint-project silent: published-routine twin PtwForm.pas:14	runtime	1	
+A2 lint-project silent: dfm-bound twin PtwForm.pas:16	runtime	1	
+A2 lint-project silent: routine-as-value twin PtwUse.pas:27	runtime	1	
+A2 lint-project silent: virtual-routine twin PtwUse.pas:33	runtime	1	
+A2 lint-project silent: virtual-routine twin PtwUse.pas:38	runtime	1	
+A2 lint-project silent: implements-interface twin PtwUse.pas:43	runtime	1	
+A2 lint-project silent: routine-as-value twin PtwUse.pas:47	runtime	1	
+A2 lint-project silent: outside-roots twin PtwLib.pas:12	runtime	1	
+A3 control: an ad-hoc (unanchored) index reports PtwLib	runtime	1	
+A4 plain lint-all: ON by default	runtime	1	
+A5 plain lint-project: ON by default	runtime	1	
+A6 rules --json has the row	runtime	1	
+A6 default ON	runtime	1	
+A6 severity warning	runtime	1	
+A6 fixable	runtime	1	
+A7 findings are warnings	runtime	1	
+B1 the declaration says TMid	runtime	1	
+B1 the implementation header says TMid	runtime	1	
+B1 PtwBase joins the uses clause	runtime	1	
+B1 the gate did not refuse	runtime	1	
+B2 only that finding: FreeMid keeps TLeaf	runtime	1	
+B2 the file changed at all	runtime	1	
+B3 independent msbuild of the fixed project	runtime	1	
+B4 ViaMid no longer fires	runtime	1	
+B4 control: FreeMid and PubFree still fire	runtime	1	
+B4 every SILENT twin stays silent	runtime	1	
+B5 a fix on a SILENT line (virtual) writes nothing	runtime	1	
+B6 fix-all: FreeMid narrowed too	runtime	1	
+B6 fix-all: the virtual twin untouched	runtime	1	
+B6 fix-all: PtwBase named once in the interface uses	runtime	1	
+B6 the project still builds	runtime	1	

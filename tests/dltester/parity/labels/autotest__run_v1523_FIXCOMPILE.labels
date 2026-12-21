@@ -1,0 +1,15 @@
+# autotest__run_v1523_FIXCOMPILE	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV18\scratch\p_runner-v1523_FIXCOMPILE.log
+A: the fixture compiles before the fix	runtime	1	
+A: the fixed generic unit compiles	runtime	1	
+A: the generic-typed method-call arms are left as written	runtime	1	
+A control: the Integer target in the same generic routine is still rewritten	runtime	1	
+B: the fixture compiles before the fix	runtime	1	
+B: the fixed array unit compiles (no E2010, no F2084)	runtime	1	
+B: no array-concatenation arm became an if-expression	runtime	1	
+B control: the Integer assignment in the same routine is still rewritten	runtime	1	
+C: the fixture compiles before the fix	runtime	1	
+C: the fixed TTSNode unit compiles (no E2015)	runtime	1	
+C: every TTSNode comparison is left as written	runtime	1	
+C control: the Integer comparison is still rewritten	runtime	1	
+C control: the enum comparison is still rewritten	runtime	1	
+D: no doubled grouping pair ((A <> B))	runtime	1	

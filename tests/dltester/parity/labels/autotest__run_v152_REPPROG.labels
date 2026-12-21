@@ -1,0 +1,12 @@
+# autotest__run_v152_REPPROG	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\CONV18\scratch\p_runner-v152_REPPROG.log
+ReportProgressTests builds (dcc32)	runtime	1	
+ReportProgressTests (dcc32): N passed, 0 failed	runtime	1	
+ReportProgressTests builds (dcc64)	runtime	1	
+ReportProgressTests (dcc64): N passed, 0 failed	runtime	1	
+StartReport exists (the guard is anchored to something real)	runtime	1	
+StartReport opens TDragLintReportProgressForm	runtime	1	
+StartReport does not enqueue the report on the job queue	runtime	1	
+StartReport holds the report DB for the run (no reindex starts under it)	runtime	1	
+InvokeReportQuestion calls StartReport	runtime	1	
+EnqueueReport is gone	runtime	1	
+the package contains DragLint.Plugin.ReportProgress (.dpk and .dproj)	runtime	1	

@@ -1608,3 +1608,13 @@ autotest__run_refact_extract_interface	c331cf352	PASS	PASS	exe
 autotest__run_refact_lazy_init	c331cf352	PASS	PASS	exe
 autotest__run_refact_narrow_param	c331cf352	PASS	PASS	exe
 autotest__run_refact_redundant_cast	c331cf352	PASS	PASS	exe
+autotest__run_v152_INITAPI_order	c331cf352	PASS	PASS	exe
+autotest__run_v152_PLUGCTX_menu	c331cf352	PASS	PASS	exe
+autotest__run_v152_PLUGUI	c331cf352	PASS	PASS	exe
+autotest__run_v152_REPPROG	c331cf352	PASS	PASS	exe
+autotest__run_v1523_FIXCOMPILE	c331cf352	PASS	PASS	exe
+autotest__run_v1523_FIXER2	c331cf352	PASS	PASS	exe
+autotest__run_v1523_FIXER2B	c331cf352	PASS	PASS	exe
+autotest__run_v152_GATE2_fixers	c331cf352	PASS	PASS	exe
+autotest__run_v152_PTW	c331cf352	PASS	PASS	exe
+autotest__run_v152_RENRES	c331cf352	PASS	PASS	exe

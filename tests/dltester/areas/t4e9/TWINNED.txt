@@ -11,11 +11,11 @@ run_v152_BK-GATE.ps1	DLT.T4e9.BkGate	9  DELETED 2.1 CONV17 (exe-mode AGREE PASS/
 run_v152_BK-SCOPEUI.ps1	DLT.T4e9.BkScopeui	9  DELETED 2.1 CONV17 (exe-mode AGREE PASS/PASS, same engine; RED rows in area t210c17)
 run_v152_FINCUT.ps1	DLT.T4e9.Fincut	19  DELETED 2.1 CONV17 (exe-mode AGREE PASS/PASS, same engine; RED rows in area t210c17)
 run_v152_HUB_default.ps1	DLT.T4e9.HubDefault	15
-run_v152_INITAPI_order.ps1	DLT.T4e9.InitapiOrder	14
-run_v152_PLUGCTX_menu.ps1	DLT.T4e9.PlugctxMenu	20
-run_v152_PLUGUI.ps1	DLT.T4e9.Plugui	8
-run_v152_REPPROG.ps1	DLT.T4e9.Repprog	11
-run_v1523_FIXCOMPILE.ps1	DLT.T4e9.Fixcompile	14
-run_v1523_FIXER2.ps1	DLT.T4e9.Fixer2	22
-run_v1523_FIXER2B.ps1	DLT.T4e9.Fixer2b	22
+run_v152_INITAPI_order.ps1	DLT.T4e9.InitapiOrder	14 DELETED 2.1 CONV18 (rows in area t210c18)
+run_v152_PLUGCTX_menu.ps1	DLT.T4e9.PlugctxMenu	20 DELETED 2.1 CONV18 (rows in area t210c18)
+run_v152_PLUGUI.ps1	DLT.T4e9.Plugui	8 DELETED 2.1 CONV18 (rows in area t210c18)
+run_v152_REPPROG.ps1	DLT.T4e9.Repprog	11 DELETED 2.1 CONV18 (rows in area t210c18)
+run_v1523_FIXCOMPILE.ps1	DLT.T4e9.Fixcompile	14 DELETED 2.1 CONV18 (rows in area t210c18)
+run_v1523_FIXER2.ps1	DLT.T4e9.Fixer2	22 DELETED 2.1 CONV18 (rows in area t210c18)
+run_v1523_FIXER2B.ps1	DLT.T4e9.Fixer2b	22 DELETED 2.1 CONV18 (rows in area t210c18)
 run_v152_BK-PERF.ps1	DLT.T4e9.BkPerf	7 DELETED 1.70 TESTCONVBP (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 2 of 7 cases; the runner's non-blocking lint-all child is TT4e9Bg)

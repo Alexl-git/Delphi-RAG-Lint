@@ -1,0 +1,180 @@
+# runner	label	twin test	mode	kind (CONV18, 2.1: parity rows of the runners retired into twins; labels in tests\dltester\parity\labels; the PLUGCTX label set is the twin's finer split of the runner's silent-unless-Bad checks)
+autotest__run_v152_INITAPI_order	c1 P1 order C,B,A,D, reliable, program block	TDLT4e9InitapiOrderTest.TT4e9InitapiOrderCheck	exe	check-for-check
+autotest__run_v152_INITAPI_order	c2 init-order-hazard's order (A after C in P1.dpr) equals the API's	TDLT4e9InitapiOrderTest.TT4e9InitapiOrderCheck	exe	check-for-check
+autotest__run_v152_INITAPI_order	c3 P1.exe initializes in the API's order	TDLT4e9InitapiOrderTest.TT4e9InitapiOrderCheck	exe	check-for-check
+autotest__run_v152_INITAPI_order	c4 P2 order Y,V,W,X, unreliable at X.pas	TDLT4e9InitapiOrderTest.TT4e9InitapiOrderCheck	exe	check-for-check
+autotest__run_v152_INITAPI_order	c5 P1 C before A	TDLT4e9InitapiOrderTest.TT4e9InitapiOrderCheck	exe	check-for-check
+autotest__run_v152_INITAPI_order	c5 P1 A not before C	TDLT4e9InitapiOrderTest.TT4e9InitapiOrderCheck	exe	check-for-check
+autotest__run_v152_INITAPI_order	c5 P1 A not before itself	TDLT4e9InitapiOrderTest.TT4e9InitapiOrderCheck	exe	check-for-check
+autotest__run_v152_INITAPI_order	c6 P2 W/Y config-dependent: X reaches W	TDLT4e9InitapiOrderTest.TT4e9InitapiOrderCheck	exe	check-for-check
+autotest__run_v152_INITAPI_order	c7 CONTROL P2 Y before V, X does not decide	TDLT4e9InitapiOrderTest.TT4e9InitapiOrderCheck	exe	check-for-check
+autotest__run_v152_INITAPI_order	c8 unknown unit unplaced	TDLT4e9InitapiOrderTest.TT4e9InitapiOrderCheck	exe	check-for-check
+autotest__run_v152_INITAPI_order	c8 unit P1 does not reach unplaced	TDLT4e9InitapiOrderTest.TT4e9InitapiOrderCheck	exe	check-for-check
+autotest__run_v152_INITAPI_order	c8 unknown program unplaced	TDLT4e9InitapiOrderTest.TT4e9InitapiOrderCheck	exe	check-for-check
+autotest__run_v152_INITAPI_order	c9 every program: C before A	TDLT4e9InitapiOrderTest.TT4e9InitapiOrderCheck	exe	check-for-check
+autotest__run_v152_INITAPI_order	c9 every program: W/Y config-dependent	TDLT4e9InitapiOrderTest.TT4e9InitapiOrderCheck	exe	check-for-check
+autotest__run_v152_PLUGCTX_menu	DragLint.Plugin.EditorLocalMenu in .dpk contains	TDLT4e9PlugctxMenuTest.TT4e9PlugctxMenuCheck	exe	check-for-check
+autotest__run_v152_PLUGCTX_menu	DragLint.Plugin.EditorLocalMenu in .dproj	TDLT4e9PlugctxMenuTest.TT4e9PlugctxMenuCheck	exe	check-for-check
+autotest__run_v152_PLUGCTX_menu	Editor.pas: one RegisterDragLintEditorLocalMenu	TDLT4e9PlugctxMenuTest.TT4e9PlugctxMenuCheck	exe	check-for-check
+autotest__run_v152_PLUGCTX_menu	Editor.pas teardown unregisters	TDLT4e9PlugctxMenuTest.TT4e9PlugctxMenuCheck	exe	check-for-check
+autotest__run_v152_PLUGCTX_menu	wizard Destroyed unregisters	TDLT4e9PlugctxMenuTest.TT4e9PlugctxMenuCheck	exe	check-for-check
+autotest__run_v152_PLUGCTX_menu	the hook unit registers / unregisters its action list and filters the table (5 patterns)	TDLT4e9PlugctxMenuTest.TT4e9PlugctxMenuCheck	exe	check-for-check
+autotest__run_v152_PLUGCTX_menu	the hook unit has EDITOR_SUBMENU_CAPTION = 'drag-lint'	TDLT4e9PlugctxMenuTest.TT4e9PlugctxMenuCheck	exe	check-for-check
+autotest__run_v152_PLUGCTX_menu	the hook unit's Destroyed is not an override	TDLT4e9PlugctxMenuTest.TT4e9PlugctxMenuCheck	exe	check-for-check
+autotest__run_v152_PLUGCTX_menu	the 6 Cmd stubs set Surfaces and Needs	TDLT4e9PlugctxMenuTest.TT4e9PlugctxMenuCheck	exe	check-for-check
+autotest__run_v152_PLUGCTX_menu	the headless CtxCheck compiles	TDLT4e9PlugctxMenuTest.TT4e9PlugctxMenuCheck	exe	check-for-check
+autotest__run_v152_PLUGCTX_menu	table shape check-init	TDLT4e9PlugctxMenuTest.TT4e9PlugctxMenuCheck	exe	check-for-check
+autotest__run_v152_PLUGCTX_menu	table shape disable-rule	TDLT4e9PlugctxMenuTest.TT4e9PlugctxMenuCheck	exe	check-for-check
+autotest__run_v152_PLUGCTX_menu	table shape extract-constant	TDLT4e9PlugctxMenuTest.TT4e9PlugctxMenuCheck	exe	check-for-check
+autotest__run_v152_PLUGCTX_menu	table shape field-repository	TDLT4e9PlugctxMenuTest.TT4e9PlugctxMenuCheck	exe	check-for-check
+autotest__run_v152_PLUGCTX_menu	table shape fix-marker	TDLT4e9PlugctxMenuTest.TT4e9PlugctxMenuCheck	exe	check-for-check
+autotest__run_v152_PLUGCTX_menu	table shape idx-range	TDLT4e9PlugctxMenuTest.TT4e9PlugctxMenuCheck	exe	check-for-check
+autotest__run_v152_PLUGCTX_menu	headless check: exit 0	TDLT4e9PlugctxMenuTest.TT4e9PlugctxMenuCheck	exe	check-for-check
+autotest__run_v152_PLUGCTX_menu	headless check: a pass/fail summary with 0 failed	TDLT4e9PlugctxMenuTest.TT4e9PlugctxMenuCheck	exe	check-for-check
+autotest__run_v152_PLUGCTX_menu	registry: editor-context-menu carries ide-context Editor 'drag-lint'	TDLT4e9PlugctxMenuTest.TT4e9PlugctxMenuCheck	exe	check-for-check
+autotest__run_v152_PLUGCTX_menu	registry: every visible editor row has an ide-context Editor surface	TDLT4e9PlugctxMenuTest.TT4e9PlugctxMenuCheck	exe	check-for-check
+autotest__run_v152_PLUGUI	PlugUiCore in .dpk contains	TDLT4e9PluguiTest.TT4e9PluguiCheck	exe	check-for-check
+autotest__run_v152_PLUGUI	PlugUiCore in .dproj	TDLT4e9PluguiTest.TT4e9PluguiCheck	exe	check-for-check
+autotest__run_v152_PLUGUI	UsagesForm applies the IDE theme	TDLT4e9PluguiTest.TT4e9PluguiCheck	exe	check-for-check
+autotest__run_v152_PLUGUI	UsagesForm draws rows with themed colours	TDLT4e9PluguiTest.TT4e9PluguiCheck	exe	check-for-check
+autotest__run_v152_PLUGUI	custom draw has no bare system colours	TDLT4e9PluguiTest.TT4e9PluguiCheck	exe	check-for-check
+autotest__run_v152_PLUGUI	frame has clear button, timer, wait cursor	TDLT4e9PluguiTest.TT4e9PluguiCheck	exe	check-for-check
+autotest__run_v152_PLUGUI	PlugUiHarness builds	TDLT4e9PluguiTest.TT4e9PluguiCheck	exe	check-for-check
+autotest__run_v152_PLUGUI	harness all pass	TDLT4e9PluguiTest.TT4e9PluguiCheck	exe	check-for-check
+autotest__run_v152_REPPROG	ReportProgressTests builds (dcc32)	TDLT4e9RepprogTest.TT4e9RepprogCheck	exe	check-for-check
+autotest__run_v152_REPPROG	ReportProgressTests (dcc32): N passed, 0 failed	TDLT4e9RepprogTest.TT4e9RepprogCheck	exe	check-for-check
+autotest__run_v152_REPPROG	ReportProgressTests builds (dcc64)	TDLT4e9RepprogTest.TT4e9RepprogCheck	exe	check-for-check
+autotest__run_v152_REPPROG	ReportProgressTests (dcc64): N passed, 0 failed	TDLT4e9RepprogTest.TT4e9RepprogCheck	exe	check-for-check
+autotest__run_v152_REPPROG	StartReport exists (the guard is anchored to something real)	TDLT4e9RepprogTest.TT4e9RepprogCheck	exe	check-for-check
+autotest__run_v152_REPPROG	StartReport opens TDragLintReportProgressForm	TDLT4e9RepprogTest.TT4e9RepprogCheck	exe	check-for-check
+autotest__run_v152_REPPROG	StartReport does not enqueue the report on the job queue	TDLT4e9RepprogTest.TT4e9RepprogCheck	exe	check-for-check
+autotest__run_v152_REPPROG	StartReport holds the report DB for the run (no reindex starts under it)	TDLT4e9RepprogTest.TT4e9RepprogCheck	exe	check-for-check
+autotest__run_v152_REPPROG	InvokeReportQuestion calls StartReport	TDLT4e9RepprogTest.TT4e9RepprogCheck	exe	check-for-check
+autotest__run_v152_REPPROG	EnqueueReport is gone	TDLT4e9RepprogTest.TT4e9RepprogCheck	exe	check-for-check
+autotest__run_v152_REPPROG	the package contains DragLint.Plugin.ReportProgress (.dpk and .dproj)	TDLT4e9RepprogTest.TT4e9RepprogCheck	exe	check-for-check
+autotest__run_v1523_FIXCOMPILE	A: the fixture compiles before the fix	TDLT4e9FixcompileTest.TT4e9FixcompileCheck	exe	check-for-check
+autotest__run_v1523_FIXCOMPILE	A: the fixed generic unit compiles	TDLT4e9FixcompileTest.TT4e9FixcompileCheck	exe	check-for-check
+autotest__run_v1523_FIXCOMPILE	A: the generic-typed method-call arms are left as written	TDLT4e9FixcompileTest.TT4e9FixcompileCheck	exe	check-for-check
+autotest__run_v1523_FIXCOMPILE	A control: the Integer target in the same generic routine is still rewritten	TDLT4e9FixcompileTest.TT4e9FixcompileCheck	exe	check-for-check
+autotest__run_v1523_FIXCOMPILE	B: the fixture compiles before the fix	TDLT4e9FixcompileTest.TT4e9FixcompileCheck	exe	check-for-check
+autotest__run_v1523_FIXCOMPILE	B: the fixed array unit compiles (no E2010, no F2084)	TDLT4e9FixcompileTest.TT4e9FixcompileCheck	exe	check-for-check
+autotest__run_v1523_FIXCOMPILE	B: no array-concatenation arm became an if-expression	TDLT4e9FixcompileTest.TT4e9FixcompileCheck	exe	check-for-check
+autotest__run_v1523_FIXCOMPILE	B control: the Integer assignment in the same routine is still rewritten	TDLT4e9FixcompileTest.TT4e9FixcompileCheck	exe	check-for-check
+autotest__run_v1523_FIXCOMPILE	C: the fixture compiles before the fix	TDLT4e9FixcompileTest.TT4e9FixcompileCheck	exe	check-for-check
+autotest__run_v1523_FIXCOMPILE	C: the fixed TTSNode unit compiles (no E2015)	TDLT4e9FixcompileTest.TT4e9FixcompileCheck	exe	check-for-check
+autotest__run_v1523_FIXCOMPILE	C: every TTSNode comparison is left as written	TDLT4e9FixcompileTest.TT4e9FixcompileCheck	exe	check-for-check
+autotest__run_v1523_FIXCOMPILE	C control: the Integer comparison is still rewritten	TDLT4e9FixcompileTest.TT4e9FixcompileCheck	exe	check-for-check
+autotest__run_v1523_FIXCOMPILE	C control: the enum comparison is still rewritten	TDLT4e9FixcompileTest.TT4e9FixcompileCheck	exe	check-for-check
+autotest__run_v1523_FIXCOMPILE	D: no doubled grouping pair ((A <> B))	TDLT4e9FixcompileTest.TT4e9FixcompileCheck	exe	check-for-check
+autotest__run_v1523_FIXER2	A: the fixture compiles before the fix	TDLT4e9Fixer2Test.TT4e9Fixer2Check	exe	check-for-check
+autotest__run_v1523_FIXER2	A: the fixed unit compiles	TDLT4e9Fixer2Test.TT4e9Fixer2Check	exe	check-for-check
+autotest__run_v1523_FIXER2	A: three plain statements become three lines in one pass	TDLT4e9Fixer2Test.TT4e9Fixer2Check	exe	check-for-check
+autotest__run_v1523_FIXER2	A: `if C then begin A; B; end;` is laid out as a block in one pass	TDLT4e9Fixer2Test.TT4e9Fixer2Check	exe	check-for-check
+autotest__run_v1523_FIXER2	A: a three-statement block is laid out the same way	TDLT4e9Fixer2Test.TT4e9Fixer2Check	exe	check-for-check
+autotest__run_v1523_FIXER2	A: a `;` inside a string literal is not a statement end; the trailing comment stays on the last line	TDLT4e9Fixer2Test.TT4e9Fixer2Check	exe	check-for-check
+autotest__run_v1523_FIXER2	A: an if-else statement followed by another statement is split after the else arm	TDLT4e9Fixer2Test.TT4e9Fixer2Check	exe	check-for-check
+autotest__run_v1523_FIXER2	A: `if C then A else begin B; C; end;` puts else / begin on their own lines (the SLZ-S07 shape)	TDLT4e9Fixer2Test.TT4e9Fixer2Check	exe	check-for-check
+autotest__run_v1523_FIXER2	A: a line that opens with `else begin` is laid out the same way	TDLT4e9Fixer2Test.TT4e9Fixer2Check	exe	check-for-check
+autotest__run_v1523_FIXER2	A decline: a try/finally line is left as written	TDLT4e9Fixer2Test.TT4e9Fixer2Check	exe	check-for-check
+autotest__run_v1523_FIXER2	A: one pass leaves only the declined try/finally line flagged	TDLT4e9Fixer2Test.TT4e9Fixer2Check	exe	check-for-check
+autotest__run_v1523_FIXER2	B: the fixture compiles before the fix	TDLT4e9Fixer2Test.TT4e9Fixer2Check	exe	check-for-check
+autotest__run_v1523_FIXER2	B: the fixed unit compiles	TDLT4e9Fixer2Test.TT4e9Fixer2Check	exe	check-for-check
+autotest__run_v1523_FIXER2	B: literal needle, member haystack (> 0) -> Contains	TDLT4e9Fixer2Test.TT4e9Fixer2Check	exe	check-for-check
+autotest__run_v1523_FIXER2	B: literal needle, member haystack (= 0) -> not Contains	TDLT4e9Fixer2Test.TT4e9Fixer2Check	exe	check-for-check
+autotest__run_v1523_FIXER2	B: literal needle, LowerCase(..) haystack -> Contains	TDLT4e9Fixer2Test.TT4e9Fixer2Check	exe	check-for-check
+autotest__run_v1523_FIXER2	B: char literal needle, string haystack -> Contains	TDLT4e9Fixer2Test.TT4e9Fixer2Check	exe	check-for-check
+autotest__run_v1523_FIXER2	B: literal needle, <> 0 -> Contains	TDLT4e9Fixer2Test.TT4e9Fixer2Check	exe	check-for-check
+autotest__run_v1523_FIXER2	B decline: a variable needle is left as written (Pos('', S) = 0 but Contains('') is True)	TDLT4e9Fixer2Test.TT4e9Fixer2Check	exe	check-for-check
+autotest__run_v1523_FIXER2	B decline: an empty literal needle is left as written	TDLT4e9Fixer2Test.TT4e9Fixer2Check	exe	check-for-check
+autotest__run_v1523_FIXER2	B decline: an unproven haystack (Copy) is left as written	TDLT4e9Fixer2Test.TT4e9Fixer2Check	exe	check-for-check
+autotest__run_v1523_FIXER2	B: the declined sites are still reported (3)	TDLT4e9Fixer2Test.TT4e9Fixer2Check	exe	check-for-check
+autotest__run_v1523_FIXER2B	fixture compiles before the fix	TDLT4e9Fixer2bTest.TT4e9Fixer2bCheck	exe	check-for-check
+autotest__run_v1523_FIXER2B	positive control: local-field-prefix reports FIn	TDLT4e9Fixer2bTest.TT4e9Fixer2bCheck	exe	check-for-check
+autotest__run_v1523_FIXER2B	positive control: local-field-prefix reports FRes	TDLT4e9Fixer2bTest.TT4e9Fixer2bCheck	exe	check-for-check
+autotest__run_v1523_FIXER2B	positive control: local-field-prefix reports FTotal	TDLT4e9Fixer2bTest.TT4e9Fixer2bCheck	exe	check-for-check
+autotest__run_v1523_FIXER2B	positive control: local-field-prefix reports FSize	TDLT4e9Fixer2bTest.TT4e9Fixer2bCheck	exe	check-for-check
+autotest__run_v1523_FIXER2B	positive control: local-field-prefix reports FValue	TDLT4e9Fixer2bTest.TT4e9Fixer2bCheck	exe	check-for-check
+autotest__run_v1523_FIXER2B	positive control: local-field-prefix reports FLimit	TDLT4e9Fixer2bTest.TT4e9Fixer2bCheck	exe	check-for-check
+autotest__run_v1523_FIXER2B	positive control: local-field-prefix reports FTemp	TDLT4e9Fixer2bTest.TT4e9Fixer2bCheck	exe	check-for-check
+autotest__run_v1523_FIXER2B	the fixed unit compiles	TDLT4e9Fixer2bTest.TT4e9Fixer2bCheck	exe	check-for-check
+autotest__run_v1523_FIXER2B	FIn -> In (reserved word) is declined: FIn stays	TDLT4e9Fixer2bTest.TT4e9Fixer2bCheck	exe	check-for-check
+autotest__run_v1523_FIXER2B	FIn decline names the reason	TDLT4e9Fixer2bTest.TT4e9Fixer2bCheck	exe	check-for-check
+autotest__run_v1523_FIXER2B	FRes -> Res (a parameter of the same routine) stays declined	TDLT4e9Fixer2bTest.TT4e9Fixer2bCheck	exe	check-for-check
+autotest__run_v1523_FIXER2B	FRes decline names the reason	TDLT4e9Fixer2bTest.TT4e9Fixer2bCheck	exe	check-for-check
+autotest__run_v1523_FIXER2B	FTotal -> Total (a method of the enclosing class) is declined	TDLT4e9Fixer2bTest.TT4e9Fixer2bCheck	exe	check-for-check
+autotest__run_v1523_FIXER2B	FTotal decline names the class member	TDLT4e9Fixer2bTest.TT4e9Fixer2bCheck	exe	check-for-check
+autotest__run_v1523_FIXER2B	FSize -> Size (a property inherited from TBase) is declined	TDLT4e9Fixer2bTest.TT4e9Fixer2bCheck	exe	check-for-check
+autotest__run_v1523_FIXER2B	FSize decline names the inherited member	TDLT4e9Fixer2bTest.TT4e9Fixer2bCheck	exe	check-for-check
+autotest__run_v1523_FIXER2B	FValue -> Value (a local of the outer routine) is declined	TDLT4e9Fixer2bTest.TT4e9Fixer2bCheck	exe	check-for-check
+autotest__run_v1523_FIXER2B	FValue decline names the outer routine	TDLT4e9Fixer2bTest.TT4e9Fixer2bCheck	exe	check-for-check
+autotest__run_v1523_FIXER2B	FLimit -> Limit (a parameter of the outer routine) is declined	TDLT4e9Fixer2bTest.TT4e9Fixer2bCheck	exe	check-for-check
+autotest__run_v1523_FIXER2B	FLimit decline names the outer routine	TDLT4e9Fixer2bTest.TT4e9Fixer2bCheck	exe	check-for-check
+autotest__run_v1523_FIXER2B	positive control: FTemp -> Temp is renamed (decl + both uses)	TDLT4e9Fixer2bTest.TT4e9Fixer2bCheck	exe	check-for-check
+autotest__run_v152_GATE2_fixers	X1 no --project, dirty project: exit 1, REFUSED (dirty-baseline), nothing written	TDLT210c18V152Gate2FixersTest.T1V152Gate2FixersCheck	exe	check-for-check
+autotest__run_v152_GATE2_fixers	X2 no --project, clean project: exit 0, extracted, .BCK backup, note names NarrowParam.dproj	TDLT210c18V152Gate2FixersTest.T1V152Gate2FixersCheck	exe	check-for-check
+autotest__run_v152_GATE2_fixers	X3 the fix breaks the build (E2004 in build 2): exit 1, rolled back, the source is byte-identical	TDLT210c18V152Gate2FixersTest.T1V152Gate2FixersCheck	exe	check-for-check
+autotest__run_v152_GATE2_fixers	X4 no project builds the unit: exit 2, REFUSED (no-project), nothing written	TDLT210c18V152Gate2FixersTest.T1V152Gate2FixersCheck	exe	check-for-check
+autotest__run_v152_GATE2_fixers	X5 control: --no-compile-gate writes unbuilt (exit 0, extracted)	TDLT210c18V152Gate2FixersTest.T1V152Gate2FixersCheck	exe	check-for-check
+autotest__run_v152_GATE2_fixers	X6 control: explicit --project, dirty: exit 1, REFUSED (dirty-baseline)	TDLT210c18V152Gate2FixersTest.T1V152Gate2FixersCheck	exe	check-for-check
+autotest__run_v152_GATE2_fixers	E1 --db only (the DB's project), dirty: exit 1, REFUSED (dirty-baseline), nothing written	TDLT210c18V152Gate2FixersTest.T1V152Gate2FixersCheck	exe	check-for-check
+autotest__run_v152_GATE2_fixers	E2 no --project, clean: exit 0, helper written, note names NarrowParam.dproj	TDLT210c18V152Gate2FixersTest.T1V152Gate2FixersCheck	exe	check-for-check
+autotest__run_v152_GATE2_fixers	E3 the fix breaks the build (E2004 in build 2): exit 1, rolled back, the source is byte-identical	TDLT210c18V152Gate2FixersTest.T1V152Gate2FixersCheck	exe	check-for-check
+autotest__run_v152_GATE2_fixers	E5 no project builds the unit: exit 2, REFUSED (no-project), nothing written	TDLT210c18V152Gate2FixersTest.T1V152Gate2FixersCheck	exe	check-for-check
+autotest__run_v152_GATE2_fixers	E4 control: --no-compile-gate writes unbuilt (exit 0, helper written)	TDLT210c18V152Gate2FixersTest.T1V152Gate2FixersCheck	exe	check-for-check
+autotest__run_v152_PTW	C0 control: the fixture holds FIRE and SILENT twins	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	C1 control: the index exists	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A1 lint-all --rule: exactly the FIRE lines	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A1 lint-all silent: published-routine twin PtwForm.pas:14	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A1 lint-all silent: dfm-bound twin PtwForm.pas:16	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A1 lint-all silent: routine-as-value twin PtwUse.pas:27	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A1 lint-all silent: virtual-routine twin PtwUse.pas:33	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A1 lint-all silent: virtual-routine twin PtwUse.pas:38	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A1 lint-all silent: implements-interface twin PtwUse.pas:43	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A1 lint-all silent: routine-as-value twin PtwUse.pas:47	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A1 lint-all silent: outside-roots twin PtwLib.pas:12	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A2 lint-project --rule: exactly the FIRE lines	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A2 lint-project silent: published-routine twin PtwForm.pas:14	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A2 lint-project silent: dfm-bound twin PtwForm.pas:16	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A2 lint-project silent: routine-as-value twin PtwUse.pas:27	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A2 lint-project silent: virtual-routine twin PtwUse.pas:33	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A2 lint-project silent: virtual-routine twin PtwUse.pas:38	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A2 lint-project silent: implements-interface twin PtwUse.pas:43	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A2 lint-project silent: routine-as-value twin PtwUse.pas:47	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A2 lint-project silent: outside-roots twin PtwLib.pas:12	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A3 control: an ad-hoc (unanchored) index reports PtwLib	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A4 plain lint-all: ON by default	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A5 plain lint-project: ON by default	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A6 rules --json has the row	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A6 default ON	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A6 severity warning	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A6 fixable	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A7 findings are warnings	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	B1 the declaration says TMid	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	B1 the implementation header says TMid	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	B1 PtwBase joins the uses clause	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	B1 the gate did not refuse	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	B2 only that finding: FreeMid keeps TLeaf	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	B2 the file changed at all	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	B3 independent msbuild of the fixed project	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	B4 ViaMid no longer fires	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	B4 control: FreeMid and PubFree still fire	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	B4 every SILENT twin stays silent	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	B5 a fix on a SILENT line (virtual) writes nothing	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	B6 fix-all: FreeMid narrowed too	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	B6 fix-all: the virtual twin untouched	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	B6 fix-all: PtwBase named once in the interface uses	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	B6 the project still builds	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_RENRES	a1 --col 25: refused [column-ambiguous]; not proved	TDLT210c18V152RenresTest.T1V152RenresCheck	exe	check-for-check
+autotest__run_v152_RENRES	a1b no edit planned	TDLT210c18V152RenresTest.T1V152RenresCheck	exe	check-for-check
+autotest__run_v152_RENRES	a2 --col 28 (b as bytes, Integer as characters): b planned at L8:C26 L14:C25 L16:C21	TDLT210c18V152RenresTest.T1V152RenresCheck	exe	check-for-check
+autotest__run_v152_RENRES	a2b a is not planned	TDLT210c18V152RenresTest.T1V152RenresCheck	exe	check-for-check
+autotest__run_v152_RENRES	a3 control, ASCII line: b planned in declaration, header and body	TDLT210c18V152RenresTest.T1V152RenresCheck	exe	check-for-check
+autotest__run_v152_RENRES	a4 a character column whose byte reading names nothing: a planned	TDLT210c18V152RenresTest.T1V152RenresCheck	exe	check-for-check
+autotest__run_v152_RENRES	l1 FrMain.dfm:24 list item: no [dfm-name-unbound]	TDLT210c18V152RenresTest.T1V152RenresCheck	exe	check-for-check
+autotest__run_v152_RENRES	l1b FrMain.dfm:24 list item is an edit	TDLT210c18V152RenresTest.T1V152RenresCheck	exe	check-for-check
+autotest__run_v152_RENRES	l2 FrKid.dfm one-line list item is an edit, not refused	TDLT210c18V152RenresTest.T1V152RenresCheck	exe	check-for-check
+autotest__run_v152_RENRES	l3 control: the frame's own list item is neither edited nor refused	TDLT210c18V152RenresTest.T1V152RenresCheck	exe	check-for-check
+autotest__run_v152_RENRES	l4 control: FrMain.dfm:26 `FrmMain.BtnGo` item still refuses [dfm-name-unbound]	TDLT210c18V152RenresTest.T1V152RenresCheck	exe	check-for-check
+autotest__run_v152_RENRES	t1 the gated rename applied: exit 0	TDLT210c18V152RenresTest.T1V152RenresCheck	exe	check-for-check
+autotest__run_v152_RENRES	t2 both builds outlasted the 10 s progress line (the control: the sleep happened)	TDLT210c18V152RenresTest.T1V152RenresCheck	exe	check-for-check
+autotest__run_v152_RENRES	t3 no silence longer than 12 s (the plugin kills after 60 s of no output and no CPU)	TDLT210c18V152RenresTest.T1V152RenresCheck	exe	check-for-check
