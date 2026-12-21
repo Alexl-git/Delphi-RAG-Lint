@@ -1,14 +1,16 @@
-# datamodule split --plan -- where would this data module split
+# datamodule split -- where would this data module split, and move one part out
 
-Since 2.2 (data-module track B, experimental). Plan only: the verb reads the index and prints a proposal; it never
-writes a file, and nothing in it is applied. Applying a split is a later step behind the compile gate.
+Since 2.2 (data-module track B, experimental). `--plan` reads the index and prints a proposal; it never writes a file.
+`--part N --preview-json` shows every edit that moving one part would make, as a refactor-preview/1 document, and
+writes nothing. `--part N --apply` makes those edits behind the compile gate: the project builds before, the files are
+written, the project builds again, and any failure puts every file back.
 
 ```
 drag-lint datamodule split (<module> | --name <module>) --plan [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--json]
 ```
 
 `<module>` is the root object name (`dmMain`), the class (`TdmMain`) or the unit / .dfm base name (`DmMain`), as in
-[datamodule report](datamodule-report.md). `--plan` is required: without it the verb exits 2.
+[datamodule report](datamodule-report.md). Exactly one of `--plan`, `--preview-json` and `--apply` is required; without one the verb exits 2.
 
 ## How the plan is made
 
@@ -60,6 +62,7 @@ One document, the same facts as the text:
 | `module`, `class`, `unit` | the module as the index knows it (`unit` is the full path) |
 | `threshold` | the number used |
 | `ok` | true when the plan has no refusal and at least two parts |
+| `plan_hash` | 16 hex digits naming this plan; pass it back as `--plan-hash` and a plan that changed since is refused (`stale-plan`) |
 | `core` | components that stay in the original module |
 | `core_code` | routines that stay in the original module |
 | `parts[]` | `index`, `name`, `components`, `consumers`, `handlers`, `routines` |
@@ -85,8 +88,77 @@ Calls between routines of two parts, `with` statements, `FindComponent('qryX')` 
 consumer naming a persistent field (`dmX.qryCustNAME`) is seen only through its dataset. The apply step re-checks
 these before it writes anything.
 
-## MCP tool
+## Previewing one part (`--part N --preview-json`)
+
+```
+drag-lint datamodule split <module> --part N --preview-json --project <x.dproj> [--db <project.sqlite>] [--threshold N] [--plan-hash H]
+```
+
+`N` is the part's number in the plan (from 1). The document is `refactor-preview/1`: `files[]` lists the new unit and its
+`.dfm` first (`created: true`), then every file that changes (the module's unit and `.dfm`, each consumer, the `.dpr`,
+the `.dproj`), each with unified `hunks`; a binary `.dfm` is shown in its text form (`encoding: binary-dfm`) and stays
+binary when written. Nothing is written. `apply_cmd` is the typed command with `--preview-json` replaced by `--apply`
+and the plan's hash added, so running it applies exactly what the document shows, and a file edited since refuses
+`stale-plan`. Exit 0 = a preview that can be applied; 2 = refused (`refused.code` names why; `files` is empty).
+
+## Applying one part (`--part N --apply`)
+
+```
+drag-lint datamodule split <module> --part N --apply --project <x.dproj> [--db <project.sqlite>] [--threshold N]
+  [--plan-hash H] [--no-backup] [--rsvars <rsvars.bat>] [--platform win32|win64] [--json]
+```
+
+The new module is `<Module>Part<N>` in `u<Module>Part<N>.pas` / `.dfm` beside the module's unit; the module's own unit and
+`.dfm` lose the part; consumers name the new module; the `.dpr` creates it right after EVERY statement that creates the
+original (a start-up branch that creates it again, inline, gets it too) and the `.dproj` lists it. The compile gate runs
+the project's build before the write (a project that does not build is refused, nothing written), writes all files or
+none, builds again, and on a failure restores every changed file byte- and mtime-exact and deletes the created ones.
+Backups (`.BCK<n>` and a `recovery.txt` beside the project) are kept unless `--no-backup`. `--rsvars` names the
+`rsvars.bat` of the Studio to build with (default: the one the registry names); `--platform` defaults to win64. Re-index
+the project afterwards. `--json` prints `schema`, `module`, `part`, `new_module`, `new_unit`, `applied`, and `refused` or
+`gate` (`refusal`, `detail`, `rolled_back`) when not applied.
+
+| Exit | Meaning |
+|---|---|
+| 0 | applied; the project builds |
+| 1 | the compile gate refused (`dirty-baseline`, `compile-error`, ...) and left the tree as it was |
+| 2 | a named refusal (below), a usage error, or a rollback that failed (read `recovery.txt`: the tree may be partly changed) |
+| 3 | unknown flag |
+
+Refusals of a part (also the `refused.code` of the preview; nothing is written):
+
+| Code | When |
+|---|---|
+| `module-not-found`, `no-such-part` | no such module, or the plan has no part N |
+| `stale-plan` | a file the edits read differs from the index (re-index, plan again), or `--plan-hash` is not this plan |
+| `dynamic-reference` | a `with`, a cast to the module's class, `FindComponent('<moved>')`, a variable of the module's class reaching a moved member |
+| `cross-part-code` | code that stays names a moved member, or moved code calls a routine that stays and is not public |
+| `name-taken` | the new module, class or unit name exists (a symbol or a file) |
+| `not-auto-created` | the module is not in the `.dpr`'s auto-create list, so nothing would create the new one |
+| `project-file` | the `.dpr` / `.dproj` is missing or has no place for the new unit |
+| `grouped-declaration`, `nested-component`, `core-links-part`, `local-shadow`, `unit-private-reference` | a declaration, `.dfm` block or code shape the move cannot keep intact |
+| the plan's own | `single-part`, `shared-handler`, `inherited-module`, `not-a-datamodule`: any refusal of the plan refuses every part |
+
+An unsaved editor buffer is not seen by the command line: save the files first. A file that differs from what the index
+read refuses `stale-plan`.
+
+## In the IDE: drag-lint > Refactor > Split Data Module...
+
+Open the data module (form view) or put the caret on its name, then choose **drag-lint > Refactor > Split Data Module...**.
+The command reads the plan (`datamodule split <module> --plan --json`) and fills the **Part** list with one row per part
+(`1: DmFatA (4 components)`); a module the plan refuses (single-part, not-a-datamodule, no such module) shows the
+refusal as a message and opens no dialog. In the dialog:
+
+* **Module** (pre-filled) and **Threshold** (0.5) as on the command line; **Part** is the row to move out. The list is
+  read for the module the command opened with: to plan another module, close the dialog and start the command there.
+* **Preview** runs `--part N --preview-json --project <x.dproj>` and shows the new unit, the changed files and hunks, or
+  the engine's refusal (`refused.code`) as the banner.
+* **Apply** runs the preview's own `apply_cmd` (compile gate, rollback) and is refused while a file it changes has
+  unsaved edits in the editor; nothing is saved for you. The editor reloads the changed files afterwards.
+## MCP tools
 
 `datamodule_split_plan` (arguments `name`, `threshold` as a string such as `"0.5"`, `db`) returns the document of
-`datamodule split --plan --json`. It is plan-only; no MCP tool applies a split. A refused plan is an answer, not an
-error: read `ok` and `refusals`.
+`datamodule split --plan --json`. `datamodule_split_preview` (arguments `name`, `part`, `project`, `threshold`, `db`)
+returns the `refactor-preview/1` document of `--part N --preview-json`. Both are plan-only: no MCP tool applies a
+split; run the document's `apply_cmd` on the command line. A refused plan or preview is an answer, not an error: read
+`ok` / `refusals` or `refused`.
