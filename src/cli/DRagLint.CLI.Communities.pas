@@ -14,8 +14,8 @@ interface
 
 uses
   System.Generics.Collections,
-  DRagLint.Graph.Community,  // dl:ok uses-global-census@3cf2 -- REVIEWED 2026-12-21 G01: level names and the resolution unit that the community unit owns; nothing to move
-  DRagLint.Explorer.Types;
+  DRagLint.Graph.Community,  // dl:ok uses-global-census@7ceb -- REVIEWED 2026-12-21 G10 (re-read after the uses line gained a comma) G01: level names and the resolution unit that the community unit owns; nothing to move
+  DRagLint.Explorer.Types;  // dl:ok uses-global-census@4fa8 -- REVIEWED 2026-12-21 G10: TExplorerModel (ModelUnitCommunities) and EXPLORER_NONE, the no-position value the explorer model owns; nothing to move
 
 /// <summary>Runs `drag-lint communities ...` from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = written; 1 = the index cannot be read or the file cannot be written; 2 = usage error, no index, or an index
@@ -45,7 +45,7 @@ function ModelUnitCommunities(const pModel: TExplorerModel): TCommunityResult;
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, DRagLint.CLI.HelpText, DRagLint.Explorer.Store;  // dl:ok uses-global-census@cddb -- REVIEWED 2026-12-21 G01: EXPLORER_NONE, the no-position value the explorer model owns
+  System.SysUtils, System.IOUtils, DRagLint.CLI.HelpText, DRagLint.Explorer.Store;
 
 const
   CVerb = 'communities';
