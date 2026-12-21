@@ -218,6 +218,8 @@
             <DesignClass>TForm</DesignClass>
         </DCCReference>
         <DCCReference Include="DragLint.Plugin.Cmd.ExtractConst.pas"/>
+        <DCCReference Include="DragLint.Plugin.SafeDeleteSpec.pas"/>
+        <DCCReference Include="DragLint.Plugin.Cmd.SafeDelete.pas"/>
         <DCCReference Include="DragLint.Plugin.RefactorDialogModel.pas"/>
         <DCCReference Include="DragLint.Plugin.RefactorDialog.pas"/>
         <DCCReference Include="DragLint.Plugin.RefactorDialogIde.pas"/>
