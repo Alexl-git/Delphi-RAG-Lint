@@ -793,7 +793,7 @@ begin
   Writeln('                               unusable; the first one of a kind is the one used. An installed module of another version than the');
   Writeln('                               engine is refused; one named by the manifest is a warning.');
   Writeln('                               Each module and the JSON known_kinds carry a status from a table: csv, excel, firebird and paradox are');
-  Writeln('                               experimental (excel: read only, .xlsx; paradox: generated fixture only, needs an installed BDE), fake is test-only.');
+  Writeln('                               experimental (excel: read only, .xlsx), paradox is verified on real tables (needs an installed BDE), fake is test-only.');
   Writeln('  drag-lint data probe          --kind <k> [--json]   starts the module, hello, close; exit 0 usable, 2 refused (named).');
   Writeln('  drag-lint data list           --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--describe <table>] [--json]');
   Writeln('                               The tables of a source (read-only), or the columns, wire types and key of one table.');
@@ -2325,7 +2325,7 @@ begin
     Writeln('                               unusable; the first one of a kind is the one used. An installed module of another version than the');
     Writeln('                               engine is refused; one named by the manifest is a warning.');
     Writeln('                               Each module and the JSON known_kinds carry a status from a table: csv, excel, firebird and paradox are');
-    Writeln('                               experimental (excel: read only, .xlsx; paradox: generated fixture only, needs an installed BDE), fake is test-only.');
+    Writeln('                               experimental (excel: read only, .xlsx), paradox is verified on real tables (needs an installed BDE), fake is test-only.');
     Writeln('  drag-lint data probe          --kind <k> [--json]   starts the module, hello, close; exit 0 usable, 2 refused (named).');
     Writeln('  drag-lint data list           --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--describe <table>] [--json]');
     Writeln('                               The tables of a source (read-only), or the columns, wire types and key of one table.');
