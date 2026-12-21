@@ -508,7 +508,9 @@ uses
   DragLint.Plugin.MoveMemberSpec in '..\..\src\delphi-plugin\DragLint.Plugin.MoveMemberSpec.pas',
   DLT.Area.V210f22 in 'areas\v210f22\DLT.Area.V210f22.pas',
   DLT.Area.V210xsupverb in 'areas\v210xsupverb\DLT.Area.V210xsupverb.pas',
-  DLT.Area.V210g03 in 'areas\v210g03\DLT.Area.V210g03.pas';
+  DLT.Area.V210g03 in 'areas\v210g03\DLT.Area.V210g03.pas',
+  DragLint.Plugin.ExtractSuperclassSpec in '..\..\src\delphi-plugin\DragLint.Plugin.ExtractSuperclassSpec.pas',
+  DLT.Area.V210f19 in 'areas\v210f19\DLT.Area.V210f19.pas';
 
 const
   EXIT_FAILED = 1;

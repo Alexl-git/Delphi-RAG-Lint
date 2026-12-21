@@ -36,3 +36,13 @@ A base class in another unit, generic classes, nested classes and helpers are re
 ## From an agent
 
 The MCP tool `extract_superclass` (arguments `class`, `name`, `members`, optional `db`) returns the same `refactor-preview/1` document as `--preview-json`. It never writes; to apply, run the `apply_cmd` it returns.
+
+## In the IDE: drag-lint > Refactor > Extract Superclass...
+
+Put the caret on the class name and choose the menu item (the editor context menu has it too). The dialog opens with three fields:
+
+- **Class**: the class at the caret (`--class`, `unit.TFoo`).
+- **Base class**: the new name, suggested as the class name plus `Base` (`TFoo` gives `TFooBase`; `--name`).
+- **Members**: a check list of the fields, methods and properties of the class from the project index, none ticked; tick the ones to pull up (`--members`). Preview refuses to run with none ticked.
+
+Preview shows the engine's diff (the new base class in front of the class, the moved members, the changed class head) or its refusal code as text; Apply writes it through the compile gate and reloads the changed file. Apply needs the active project (`.dproj`) and a saved unit: with unsaved changes it refuses and writes nothing. Change a field after Preview and Apply is off until the next Preview. The list is read from the index, so re-index after you add members.
