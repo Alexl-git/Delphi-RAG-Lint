@@ -180,14 +180,14 @@ foreach ($frBat in '_build_field_repo_local.bat','_build_field_repo_std_local.ba
 }
 Write-Host "dl-field-repo + dl-field-repo-std: built Win64"
 
-# Data modules (1.67 PIPEMOD, SPEC-PIPEMOD 9): dl-data-firebird + dl-data-csv (Win64) and dl-data-paradox (Win32, BDE),
+# Data modules (1.67 PIPEMOD, SPEC-PIPEMOD 9): dl-data-firebird + dl-data-csv + dl-data-excel (Win64) and dl-data-paradox (Win32, BDE),
 # built and staged into dll-win64\modules\ (+ modules\x86\) through stage-engine.ps1. Gated on the exit code AND the
 # batch's own last line (every module also prints a BUILD_EXITCODE=0, so that line alone proves nothing).
 $pmOut = cmd /c "`"$(Join-Path $repo 'build\build_pipemod_all.bat')`" `"$(Join-Path $repo 'third_party\dll-win64')`"" 2>&1
 if (($LASTEXITCODE -ne 0) -or -not ($pmOut | Select-String -SimpleMatch "PIPEMOD_ALL_EXITCODE=0" -Quiet)) {
   Write-Host "data modules BUILD / STAGE FAILED:"; $pmOut | Select-Object -Last 15; exit 1
 }
-Write-Host "data modules: built + staged (firebird, csv Win64; paradox Win32)"
+Write-Host "data modules: built + staged (firebird, csv, excel Win64; paradox Win32)"
 
 }  # end -SkipBuild
 

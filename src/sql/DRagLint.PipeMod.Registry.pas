@@ -306,8 +306,9 @@ begin
 end;
 
 const
-  KNOWN_KINDS: array[0..3] of record Kind, Status: string end = (
+  KNOWN_KINDS: array[0..4] of record Kind, Status: string end = (
     (Kind: 'csv'; Status: 'experimental'),
+    (Kind: 'excel'; Status: 'experimental (read only; .xlsx workbooks)'),
     (Kind: 'firebird'; Status: 'experimental'),
     (Kind: 'paradox'; Status: 'experimental (generated fixture only; needs an installed BDE)'),
     (Kind: 'fake'; Status: 'test-only'));

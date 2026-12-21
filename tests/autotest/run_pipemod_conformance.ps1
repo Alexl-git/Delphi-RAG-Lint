@@ -27,7 +27,7 @@ $work = Join-Path ([IO.Path]::GetTempPath()) ('pipemod-conf-run-' + [guid]::NewG
 [IO.Directory]::CreateDirectory($work) | Out-Null
 
 # checks that must run per kind and mode (a run below the floor is vacuous): measured 2026-12-05, lane PIPEMOD-CONF
-$floors = @{ 'fake-exe' = 130; 'fake-inproc' = 125; 'csv-exe' = 105; 'paradox-exe' = 80 }   # paradox: INT-167 (PIPEMOD-PDX scratch run 85 run / 6 skipped)
+$floors = @{ 'fake-exe' = 130; 'fake-inproc' = 125; 'csv-exe' = 105; 'paradox-exe' = 80; 'excel-exe' = 66 }   # paradox: INT-167 (PIPEMOD-PDX scratch run 85 run / 6 skipped)
 
 function Skip([string]$why) {
   Write-Host "SKIP pipemod conformance $Kind -- $why"
@@ -43,7 +43,7 @@ function Invoke-Bat([string]$bat, [string]$arg, [string]$log) {
 
 try {
   # the module of the kind
-  $moduleDirs = @{ fake = 'src\tools\data-modules\fake'; csv = 'src\tools\data-modules\csv'; paradox = 'src\tools\data-modules\paradox' }
+  $moduleDirs = @{ fake = 'src\tools\data-modules\fake'; csv = 'src\tools\data-modules\csv'; paradox = 'src\tools\data-modules\paradox'; excel = 'src\tools\data-modules\excel' }
   if ($Kind -eq 'paradox') {   # Win32 module over an INSTALLED BDE; the fixture tables + the Win32 PdxTests.exe helper (PIPEMOD-PDX)
     $bdeKey = if ([Environment]::Is64BitOperatingSystem) { 'HKLM:\SOFTWARE\WOW6432Node\Borland\Database Engine' } else { 'HKLM:\SOFTWARE\Borland\Database Engine' }
     if (-not (Test-Path $bdeKey)) { Skip 'no BDE installed (Borland\Database Engine, 32-bit registry view)' }
@@ -54,8 +54,8 @@ try {
       if (-not (Invoke-Bat (Join-Path $pdxDir 'build_pdx_tests.bat') '' (Join-Path $work 'build-pdxtests.log'))) { Write-Host "FAIL build of PdxTests.exe: see $work\build-pdxtests.log" -ForegroundColor Red; $Keep = $true; exit 1 }
     }
   }
-  if ($Kind -in @('firebird', 'excel') -and -not $Exe) {
-    Skip "no fixture descriptor / module for kind $Kind in this suite yet (its lane adds them; FB4 / BDE needed at run time)"
+  if ($Kind -eq 'firebird' -and -not $Exe) {
+    Skip "no fixture descriptor / module for kind $Kind in this suite yet (its lane adds them; FB4 needed at run time)"
   }
   if ($InProc -and $Kind -ne 'fake') { throw '-InProc is wired for the fake only' }
   if (-not $InProc -and -not $Exe) {

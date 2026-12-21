@@ -13,7 +13,7 @@
 ;   {app}\bin\vcruntime140.dll  the Microsoft C runtime the tree-sitter DLLs import, app-local
 ;   {app}\bin\casts.castlib, {app}\bin\convrules\   the cast library and rule books, beside the editor and the engine
 ;   {app}\bin\help\dl\index.json   the IDE help line's offline feature list (DragLint.Plugin.HelpIndex)
-;   {app}\bin\modules\         the data modules dl-data-firebird / dl-data-csv (Win64); modules\x86\dl-data-paradox
+;   {app}\bin\modules\         the data modules dl-data-firebird / dl-data-csv / dl-data-excel (Win64); modules\x86\dl-data-paradox
 ;                              (Win32: BDE is 32-bit). The engine finds them there (SPEC-PIPEMOD 5.6); no BDE and no
 ;                              Firebird client ship -- a module names what is missing at run time
 ;   {app}\bin\x64\             the Win64 plugin BPL (64-bit IDE only; a second file

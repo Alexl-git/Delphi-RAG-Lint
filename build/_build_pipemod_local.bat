@@ -1,8 +1,8 @@
 @echo off
 REM Build ONE data module (1.67 PIPEMOD, SPEC-PIPEMOD section 9): rsvars -> cd -> msbuild, the delphi-build shape.
 REM Usage: _build_pipemod_local.bat <kind> <Win32|Win64> [Debug|Release]
-REM   kind = firebird | csv | paradox | fake. Output: src\tools\data-modules\<kind>\<Platform>\<Config>\dl-data-<kind>.exe
-REM Bitness is fixed per kind and a wrong pair is REFUSED here, before msbuild: firebird and csv are Win64 only,
+REM   kind = firebird | csv | excel | paradox | fake. Output: src\tools\data-modules\<kind>\<Platform>\<Config>\dl-data-<kind>.exe
+REM Bitness is fixed per kind and a wrong pair is REFUSED here, before msbuild: firebird, csv and excel are Win64 only,
 REM paradox is Win32 only (BDE is 32-bit; its .dproj has no Win64 platform), fake (test-only, never staged) is either.
 REM Prints BUILD_EXITCODE=<n>; exit code 0 = built.
 setlocal
@@ -17,6 +17,7 @@ goto usage
 :platok
 if /I "%PM_KIND%"=="firebird" if /I not "%PM_PLAT%"=="Win64" goto wrongbits
 if /I "%PM_KIND%"=="csv" if /I not "%PM_PLAT%"=="Win64" goto wrongbits
+if /I "%PM_KIND%"=="excel" if /I not "%PM_PLAT%"=="Win64" goto wrongbits
 if /I "%PM_KIND%"=="paradox" if /I not "%PM_PLAT%"=="Win32" goto wrongbits
 set PM_DIR=%~dp0..\src\tools\data-modules\%PM_KIND%
 if not exist "%PM_DIR%\dl-data-%PM_KIND%.dproj" (
