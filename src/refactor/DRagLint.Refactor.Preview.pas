@@ -189,7 +189,23 @@ function EmitPreview(const pPreview: TRefactorPreview): Integer;
 
 implementation
 
-{ CONTRACT COMMIT: bodies follow in the implementation commit. }
+uses
+  System.Classes, System.JSON, System.IOUtils, System.Generics.Collections;
+
+const
+  LB_CRLF = 'crlf';
+  LB_LF = 'lf';
+  JSON_INDENT = 2;
+  OP_EQUAL = ' ';
+  OP_DELETE = '-';
+  OP_INSERT = '+';
+
+type
+  /// <summary>One line of an edit script: the op and the line's text.</summary>
+  TDiffOp = record
+    Op: Char;
+    Text: string;
+  end;
 
 class function TRefactorPreview.Make(const pVerb, pTarget, pApplyCmd: string): TRefactorPreview;
 begin
@@ -210,7 +226,45 @@ end;
 
 function TRefactorPreview.ToJson: string;
 begin
-  raise ENotImplemented.Create('refactor-preview/1: ToJson');
+  var J: TJSONObject:= TJSONObject.Create;
+  try
+    J.AddPair('schema', REFACTOR_PREVIEW_SCHEMA);
+    J.AddPair('verb', Verb);
+    J.AddPair('target', Target);
+    if IsRefused then
+    begin
+      var R: TJSONObject:= TJSONObject.Create;
+      J.AddPair('refused', R);
+      R.AddPair('code', Refusal.Code);
+      R.AddPair('reason', Refusal.Reason);
+    end;
+    var FA: TJSONArray:= TJSONArray.Create;
+    J.AddPair('files', FA);
+    for var F: TPreviewFile in Files do
+    begin
+      var FO: TJSONObject:= TJSONObject.Create;
+      FA.AddElement(FO);
+      FO.AddPair('path', F.Path);
+      FO.AddPair('encoding', F.Encoding);
+      FO.AddPair('line_break', F.LineBreak);
+      var HA: TJSONArray:= TJSONArray.Create;
+      FO.AddPair('hunks', HA);
+      for var H: TPreviewHunk in F.Hunks do
+      begin
+        var HO: TJSONObject:= TJSONObject.Create;
+        HA.AddElement(HO);
+        HO.AddPair('old_start', TJSONNumber.Create(H.OldStart));
+        HO.AddPair('old_lines', TJSONNumber.Create(H.OldLines));
+        HO.AddPair('new_start', TJSONNumber.Create(H.NewStart));
+        HO.AddPair('new_lines', TJSONNumber.Create(H.NewLines));
+        HO.AddPair('text', H.Text);
+      end;
+    end;
+    J.AddPair('apply_cmd', ApplyCmd);
+    Result:= J.Format(JSON_INDENT);
+  finally
+    J.Free;
+  end;
 end;
 
 function TRefactorPreview.ExitCode: Integer;
@@ -219,44 +273,345 @@ begin
 end;
 
 function SplitPreviewLines(const pText: string): TArray<string>;
+var
+  Start: Integer;
+  I    : Integer;
 begin
-  raise ENotImplemented.Create('refactor-preview/1: SplitPreviewLines');
+  Result:= nil;
+  Start:= 1;
+  I:= 1;
+  while I <= Length(pText) do
+  begin
+    if (pText[I] = #13) or (pText[I] = #10) then
+    begin
+      Result:= Result + [Copy(pText, Start, I - Start)];
+      if (pText[I] = #13) and (I < Length(pText)) and (pText[I + 1] = #10) then Inc(I);
+      Start:= I + 1;
+    end;
+    Inc(I);
+  end;
+  Result:= Result + [Copy(pText, Start, MaxInt)];
+end;
+
+/// <summary>Myers' O(ND) shortest edit script from A to B, as one op per line.</summary>
+function DiffOps(const A, B: TArray<string>): TArray<TDiffOp>;
+var
+  N, M, MaxD, Off, D, K, X, Y: Integer;
+  V    : TArray<Integer>;
+  Trace: TList<TArray<Integer>>;
+  Rev  : TList<TDiffOp>;
+  Op   : TDiffOp;
+begin
+  N:= Length(A);
+  M:= Length(B);
+  MaxD:= N + M;
+  Off:= MaxD + 1;
+  SetLength(V, 2 * MaxD + 3);
+  Trace:= TList<TArray<Integer>>.Create;
+  Rev:= TList<TDiffOp>.Create;
+  try
+    D:= 0;
+    var Found: Boolean:= False;
+    while not Found do
+    begin
+      Trace.Add(Copy(V));
+      K:= -D;
+      while K <= D do
+      begin
+        if (K = -D) or ((K <> D) and (V[Off + K - 1] < V[Off + K + 1])) then X:= V[Off + K + 1]
+        else X:= V[Off + K - 1] + 1;
+        Y:= X - K;
+        while (X < N) and (Y < M) and (A[X] = B[Y]) do  // dl:ok index-possibly-out-of-range -- the loop condition bounds X < N = Length(A) and Y < M = Length(B); X, Y >= 0 on every Myers path
+        begin
+          Inc(X);
+          Inc(Y);
+        end;
+        V[Off + K]:= X;
+        if (X >= N) and (Y >= M) then
+        begin
+          Found:= True;
+          Break;
+        end;
+        Inc(K, 2);
+      end;
+      if not Found then Inc(D);
+    end;
+    { backtrack: Trace[D] is V before step D }
+    X:= N;
+    Y:= M;
+    while D >= 0 do
+    begin
+      V:= Trace[D];
+      K:= X - Y;
+      var PrevK: Integer;
+      if (K = -D) or ((K <> D) and (V[Off + K - 1] < V[Off + K + 1])) then PrevK:= K + 1
+      else PrevK:= K - 1;
+      var PrevX: Integer:= V[Off + PrevK];
+      var PrevY: Integer:= PrevX - PrevK;
+      if D = 0 then
+      begin
+        PrevX:= 0;
+        PrevY:= 0;
+      end;
+      while (X > PrevX) and (Y > PrevY) do
+      begin
+        Dec(X);
+        Dec(Y);
+        Op.Op:= OP_EQUAL;
+        Op.Text:= A[X];
+        Rev.Add(Op);
+      end;
+      if D > 0 then
+      begin
+        if X = PrevX then
+        begin
+          Dec(Y);
+          Op.Op:= OP_INSERT;
+          Op.Text:= B[Y];
+        end
+        else
+        begin
+          Dec(X);
+          Op.Op:= OP_DELETE;
+          Op.Text:= A[X];
+        end;
+        Rev.Add(Op);
+      end;
+      Dec(D);
+    end;
+    Rev.Reverse;
+    Result:= Rev.ToArray;
+  finally
+    Rev.Free;
+    Trace.Free;
+  end;
 end;
 
 function DiffToHunks(const pOld, pNew: string; pContext: Integer): TArray<TPreviewHunk>;
+var
+  Ops   : TArray<TDiffOp>;
+  OldNo : TArray<Integer>;  // old lines consumed before op I
+  NewNo : TArray<Integer>;
+  I, J, First, Last, Next: Integer;
+  H     : TPreviewHunk;
+  SB    : TStringBuilder;
 begin
-  raise ENotImplemented.Create('refactor-preview/1: DiffToHunks');
+  Result:= nil;
+  if pOld = pNew then Exit;
+  Ops:= DiffOps(SplitPreviewLines(pOld), SplitPreviewLines(pNew));
+  SetLength(OldNo, Length(Ops) + 1);
+  SetLength(NewNo, Length(Ops) + 1);
+  for I:= 0 to High(Ops) do
+  begin
+    OldNo[I + 1]:= OldNo[I] + Ord(Ops[I].Op <> OP_INSERT);
+    NewNo[I + 1]:= NewNo[I] + Ord(Ops[I].Op <> OP_DELETE);
+  end;
+  I:= 0;
+  while I <= High(Ops) do
+  begin
+    if Ops[I].Op = OP_EQUAL then
+    begin
+      Inc(I);
+      Continue;
+    end;
+    { a change run starts at I; extend while the next change is within 2 * context }
+    First:= I;
+    Last := I;
+    J:= I + 1;
+    while J <= High(Ops) do
+    begin
+      if Ops[J].Op <> OP_EQUAL then Last:= J
+      else if J - Last > 2 * pContext then Break;
+      Inc(J);
+    end;
+    First:= First - pContext;
+    if First < 0 then First:= 0;
+    Next:= Last + pContext;
+    if Next > High(Ops) then Next:= High(Ops);
+    H:= Default(TPreviewHunk);
+    H.OldLines:= OldNo[Next + 1] - OldNo[First];
+    H.NewLines:= NewNo[Next + 1] - NewNo[First];
+    H.OldStart:= if H.OldLines = 0 then OldNo[First] else OldNo[First] + 1;
+    H.NewStart:= if H.NewLines = 0 then NewNo[First] else NewNo[First] + 1;
+    SB:= TStringBuilder.Create;
+    try
+      for J:= First to Next do
+      begin
+        if J > First then SB.Append(#10);
+        SB.Append(Ops[J].Op).Append(Ops[J].Text);
+      end;
+      H.Text:= SB.ToString;
+    finally
+      SB.Free;
+    end;
+    Result:= Result + [H];
+    I:= Next + 1;
+  end;
 end;
 
 function TryApplyPreviewHunks(const pOld: string; const pHunks: TArray<TPreviewHunk>; const pLineBreak: string;
   out pNew: string): Boolean;
+var
+  OldLines: TArray<string>;
+  Outp    : TList<string>;
+  Pos     : Integer;  // old lines consumed (0-based next index)
 begin
-  raise ENotImplemented.Create('refactor-preview/1: TryApplyPreviewHunks');
+  pNew:= '';
+  Result:= False;
+  OldLines:= SplitPreviewLines(pOld);
+  Outp:= TList<string>.Create;
+  try
+    Pos:= 0;
+    for var H: TPreviewHunk in pHunks do
+    begin
+      var At: Integer:= if H.OldLines = 0 then H.OldStart else H.OldStart - 1;
+      if (At < Pos) or (At > Length(OldLines)) then Exit;
+      while Pos < At do
+      begin
+        Outp.Add(OldLines[Pos]);
+        Inc(Pos);
+      end;
+      for var L: string in H.Text.Split([#10]) do
+      begin
+        if L = '' then Exit;
+        var Body: string:= Copy(L, 2, MaxInt);
+        case L[1] of
+          OP_EQUAL, OP_DELETE:
+            begin
+              if (Pos >= Length(OldLines)) or (OldLines[Pos] <> Body) then Exit;
+              if L[1] = OP_EQUAL then Outp.Add(Body);
+              Inc(Pos);
+            end;
+          OP_INSERT: Outp.Add(Body);
+        else
+          Exit;
+        end;
+      end;
+    end;
+    while Pos < Length(OldLines) do
+    begin
+      Outp.Add(OldLines[Pos]);
+      Inc(Pos);
+    end;
+    pNew:= string.Join(if SameText(pLineBreak, LB_LF) then #10 else #13#10, Outp.ToArray);
+    Result:= True;
+  finally
+    Outp.Free;
+  end;
+end;
+
+/// <summary>crlf | lf of a text as the writer joins it (TTextFileFormat.LineBreakOf).</summary>
+function LineBreakName(const pText: string): string;
+begin
+  Result:= if TTextFileFormat.LineBreakOf(pText) = #10 then LB_LF else LB_CRLF;
+end;
+
+/// <summary>Appends one file's hunks to the preview, unless the text is unchanged.</summary>
+procedure AddFile(var pPreview: TRefactorPreview; const pPath, pEncoding, pOld, pNew: string);
+begin
+  var F: TPreviewFile:= Default(TPreviewFile);
+  F.Hunks:= DiffToHunks(pOld, pNew);
+  if F.Hunks = nil then Exit;
+  F.Path     := pPath;
+  F.Encoding := pEncoding;
+  F.LineBreak:= LineBreakName(pNew);
+  pPreview.Files:= pPreview.Files + [F];
 end;
 
 procedure PreviewAddEdits(var pPreview: TRefactorPreview; const pEdits: TArray<TTextEdit>);
+var
+  Skipped: Integer;
+  Results: TArray<TTextEditFileResult>;
 begin
-  raise ENotImplemented.Create('refactor-preview/1: PreviewAddEdits');
+  if pPreview.IsRefused then Exit;
+  var Overlap: string:= TTextEditApplier.RefusalOf(pEdits);
+  if Overlap <> '' then
+  begin
+    pPreview.Refuse(PREVIEW_REFUSE_OVERLAP, Overlap);
+    Exit;
+  end;
+  Results:= TTextEditApplier.ApplyInMemory(pEdits, True, Skipped);
+  for var R: TTextEditFileResult in Results do
+    if not R.Exists then
+    begin
+      pPreview.Refuse(PREVIEW_REFUSE_MISSING_FILE, Format('the plan edits %s, which does not exist', [R.Path]));
+      Exit;
+    end;
+  if Skipped > 0 then
+  begin
+    pPreview.Refuse(PREVIEW_REFUSE_STALE_FILE, Format('%d edit(s) no longer match the file(s) on disk -- reindex and re-run',
+      [Skipped]));
+    Exit;
+  end;
+  for var R: TTextEditFileResult in Results do
+  begin
+    if R.Applied = 0 then Continue;
+    if Length(UnfitCodePoints(R.Fmt, [R.NewText])) > 0 then
+    begin
+      pPreview.Refuse(PREVIEW_REFUSE_ENCODING_MISFIT, Format('%s is %s and cannot hold the new text', [R.Path,
+        TextFileEncodingName(R.Fmt)]));
+      Exit;
+    end;
+    AddFile(pPreview, R.Path, TextFileEncodingName(R.Fmt), R.OldText, R.NewText);
+  end;
 end;
 
 procedure PreviewAddRewrite(var pPreview: TRefactorPreview; const pPath: string; const pNewBytes: TBytes);
+var
+  OldText, NewText: string;
 begin
-  raise ENotImplemented.Create('refactor-preview/1: PreviewAddRewrite');
+  if pPreview.IsRefused then Exit;
+  if not TFile.Exists(pPath) then
+  begin
+    pPreview.Refuse(PREVIEW_REFUSE_MISSING_FILE, Format('%s does not exist', [pPath]));
+    Exit;
+  end;
+  var Fmt: TTextFileFormat:= TTextFileFormat.Decode(TFile.ReadAllBytes(pPath), OldText);
+  TTextFileFormat.Decode(pNewBytes, NewText);
+  AddFile(pPreview, pPath, TextFileEncodingName(Fmt), OldText, NewText);
+end;
+
+/// <summary>One argument as a command-line token.</summary>
+function QuoteArg(const pArg: string): string;
+begin
+  if (pArg <> '') and (pArg.IndexOfAny([' ', #9, '"']) < 0) then Exit(pArg);
+  Result:= '"' + pArg.Replace('"', '\"') + '"';
 end;
 
 function PreviewApplyCmd(const pExe: string; const pArgs: TArray<string>): string;
+var
+  HasApply: Boolean;
 begin
-  raise ENotImplemented.Create('refactor-preview/1: PreviewApplyCmd');
+  HasApply:= False;
+  for var A: string in pArgs do
+    if A = '--apply' then HasApply:= True;
+  Result:= QuoteArg(pExe);
+  for var A: string in pArgs do
+  begin
+    if (A = '--plan') or (A = '--dry-run') then Continue;
+    if A = '--preview-json' then
+    begin
+      if not HasApply then Result:= Result + ' --apply';
+      HasApply:= True;
+      Continue;
+    end;
+    Result:= Result + ' ' + QuoteArg(A);
+  end;
 end;
 
 function PreviewApplyCmdOfProcess: string;
+var
+  Args: TArray<string>;
 begin
-  raise ENotImplemented.Create('refactor-preview/1: PreviewApplyCmdOfProcess');
+  Args:= nil;
+  for var I: Integer:= 1 to ParamCount do Args:= Args + [ParamStr(I)];
+  Result:= PreviewApplyCmd(ParamStr(0), Args);
 end;
 
 function EmitPreview(const pPreview: TRefactorPreview): Integer;
 begin
-  raise ENotImplemented.Create('refactor-preview/1: EmitPreview');
+  Writeln(pPreview.ToJson);
+  Result:= pPreview.ExitCode;
 end;
 
 end.

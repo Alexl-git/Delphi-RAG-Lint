@@ -25,6 +25,9 @@ type
     Line: Integer;
     /// <summary>--apply: write the candidates through the gate; False = --plan.</summary>
     Apply: Boolean;
+    /// <summary>--preview-json (2.1 F01): print refactor-preview/1 of what --apply would write (implies the silent Json
+    /// plan); write nothing.</summary>
+    PreviewJson: Boolean;
     /// <summary>--project: the .dproj the gate builds (required with --apply).</summary>
     Project: string;
     /// <summary>--platform.</summary>
@@ -67,7 +70,7 @@ implementation
 
 uses
   System.StrUtils, System.Generics.Collections, System.IOUtils, System.JSON,
-  DRagLint.Diagnostics.ParseCache, DRagLint.Refactor.Unwith;
+  DRagLint.Diagnostics.ParseCache, DRagLint.Refactor.Unwith, DRagLint.Refactor.Preview;
 
 function RunUnwith(const pOpts: TUnwithRunOptions; const pStore, pLib: ISymbolStore): Integer;
 
@@ -193,6 +196,22 @@ begin
       var Keys:= ByKind.Keys.ToArray;
       TArray.Sort<string>(Keys);
       for var K: string in Keys do Writeln(Format('  refused %-26s %d', [K, ByKind[K]]));
+    end;
+    { 2.1 F01: the preview of the very bytes UnwithApply hands the gate; a refused with on --line, or nothing to apply,
+      is refused as its --apply is }
+    if pOpts.PreviewJson then
+    begin
+      var P: TRefactorPreview:= TRefactorPreview.Make('unwith',
+        if pOpts.InFile = '' then '(project)' else if pOpts.Line > 0 then Format('%s:%d', [pOpts.InFile, pOpts.Line])
+        else pOpts.InFile, PreviewApplyCmdOfProcess);
+      for var FP: TUnwithFilePlan in Plans do
+        for var S: TUnwithSite in FP.Sites do
+          if (pOpts.Line > 0) and (S.Refusal <> '') then P.Refuse(S.Refusal, Format('the with statement on line %d is refused: %s',
+            [pOpts.Line, S.Refusal]));
+      if Candidates = 0 then P.Refuse('nothing-to-apply', 'no with statement is a candidate');
+      for var FP: TUnwithFilePlan in Plans do
+        if Length(FP.NewBytes) > 0 then PreviewAddRewrite(P, FP.FilePath, FP.NewBytes);
+      Exit(EmitPreview(P));
     end;
     var Applied: TUnwithApplyResult:= Default(TUnwithApplyResult);
     if pOpts.Apply then

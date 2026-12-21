@@ -36,6 +36,9 @@ type
     BuildTimeout: string;
     /// <summary>--apply: write through the scratch build and the compile gate; otherwise the plan is printed.</summary>
     Apply: Boolean;
+    /// <summary>--preview-json (2.1 F01, one --unit): print refactor-preview/1 of the rewrite --apply would write; write
+    /// nothing.</summary>
+    PreviewJson: Boolean;
     /// <summary>--no-backup (apply only).</summary>
     NoBackup: Boolean;
     /// <summary>--no-compile: legal on the plan only; refused with --apply.</summary>
@@ -89,7 +92,7 @@ uses
   System.Generics.Collections, System.Generics.Defaults, System.Math, Winapi.Windows,
   FireDAC.Comp.Client,
   DRagLint.Core.Model, DRagLint.Project.OwnRoots, DRagLint.Report.CyclePlan, DRagLint.Refactor.CompileGate,
-  DRagLint.Refactor.VerbShape, DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite, DRagLint.Lint.InitSections,
+  DRagLint.Refactor.VerbShape, DRagLint.Refactor.Preview, DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite, DRagLint.Lint.InitSections,
   TreeSitter, DRagLint.Diagnostics.ParseCache;
 
 const
@@ -591,6 +594,7 @@ function RunLazyInit(const pStore: ISymbolStore; const pOpts: TLazyInitOptions):
 begin
   if (pOpts.UnitName = '') = not pOpts.All then Exit(Fail(CVerb + ' needs --unit <name> or --all'));
   if pOpts.Apply and pOpts.All then Exit(Fail(CVerb + ' --apply takes one --unit, not --all'));
+  if pOpts.PreviewJson and pOpts.All then Exit(Fail(CVerb + ' --preview-json takes one --unit, not --all'));
   if pOpts.Defer and pOpts.All then Exit(Fail(CVerb + ' --defer takes one --unit, not --all'));
   if pOpts.Apply and pOpts.NoCompile then Exit(Fail(CVerb + ' --apply cannot take --no-compile: every applied rewrite is built'));
   if pOpts.Apply and (pOpts.Project = '') then Exit(Fail(CVerb + ' --apply needs --project <X.dproj>: the gates build it'));
@@ -621,6 +625,14 @@ begin
     var Path, UnitName: string;
     if not FindUnit(Conn, pOpts.UnitName, Path, UnitName) then Exit(Fail(Format('%s: the index has no unit %s', [CVerb, pOpts.UnitName])));
     Plans:= [PlanSection(pStore, Conn, Own, pOpts, Path, UnitName, Heavy)];
+  end;
+  { 2.1 F01: the preview of the very bytes ApplyOneFileThroughScratch would get, or the plan's refusal }
+  if pOpts.PreviewJson then
+  begin
+    var P: TRefactorPreview:= TRefactorPreview.Make(CVerb, pOpts.UnitName, PreviewApplyCmdOfProcess);
+    if Plans[0].RefusalKind <> '' then P.Refuse(Plans[0].RefusalKind, Plans[0].RefusalReason)
+    else PreviewAddRewrite(P, Plans[0].FilePath, EncodeSource(Plans[0].NewText, Plans[0].Enc));
+    Exit(EmitPreview(P));
   end;
   var Gate:= Default(TGateOutcome);
   var Ran:= False;
