@@ -120,6 +120,14 @@ type
     function FirstGap: string;
   end;
 
+/// <summary>Opens a read query on an index connection.</summary>
+/// <param name="pConn">The connection.</param>
+/// <param name="pSql">One SELECT; its parameters are named :a, :b, ... in the order of pArgs.</param>
+/// <param name="pArgs">The parameter values.</param>
+/// <returns>The open query; the caller frees it.</returns>
+/// <exception cref="Exception">Whatever FireDAC raises on prepare / open; the query is freed first.</exception>
+function OpenCsQuery(const pConn: TFDConnection; const pSql: string; const pArgs: array of Variant): TFDQuery;
+
 /// <summary>Reads one routine symbol.</summary>
 /// <param name="pConn">The project index connection.</param>
 /// <param name="pId">symbols.id.</param>
@@ -138,7 +146,7 @@ function GatherCsFamily(const pStore, pLibrary: ISymbolStore; pTargetId: Int64):
 implementation
 
 uses
-  System.Variants, System.StrUtils,
+  System.Variants, System.StrUtils, System.Generics.Defaults,
   DRagLint.Storage.SQLite, DRagLint.Query.Implementors;
 
 const
@@ -147,8 +155,7 @@ const
     'Vcl.Shell', 'Vcl.Touch', 'Data', 'Data.Win', 'Datasnap', 'Web', 'Soap', 'Xml', 'Bde', 'FireDAC', 'FMX', 'REST');
   CVirtualWords: array[0..3] of string = ('virtual', 'dynamic', 'abstract', 'override');
 
-{ An open query; params are :a, :b, ... in order. The caller frees it. }
-function OpenQuery(const pConn: TFDConnection; const pSql: string; const pArgs: array of Variant): TFDQuery;
+function OpenCsQuery(const pConn: TFDConnection; const pSql: string; const pArgs: array of Variant): TFDQuery;
 begin
   Result:= TFDQuery.Create(nil);
   try
@@ -180,7 +187,7 @@ end;
 function LoadCsMember(const pConn: TFDConnection; pId: Int64): TCsMember;
 begin
   Result:= Default(TCsMember);
-  var Q:= OpenQuery(pConn, 'SELECT s.id, s.qualified_name, s.name, COALESCE(s.parent_id, 0), COALESCE(p.kind, ''''), ' +
+  var Q:= OpenCsQuery(pConn, 'SELECT s.id, s.qualified_name, s.name, COALESCE(s.parent_id, 0), COALESCE(p.kind, ''''), ' +
     'COALESCE(p.heritage, ''''), COALESCE(s.directives, ''''), COALESCE(s.is_virtual, 0), f.path, f.id, s.start_line, ' +
     'COALESCE(fi.path, f.path), COALESCE(s.impl_start_line, 0), COALESCE(s.impl_end_line, 0), ' +
     '(SELECT COUNT(*) FROM symbols c WHERE c.parent_id = s.id AND c.kind = ''param'') ' +
@@ -227,7 +234,7 @@ begin
     begin
       var Cur:= Todo[I];
       Inc(I);
-      var Q:= OpenQuery(pConn, 'SELECT d.base_symbol_id, d.impl_symbol_id, d.kind, d.confidence, b.qualified_name, ' +
+      var Q:= OpenCsQuery(pConn, 'SELECT d.base_symbol_id, d.impl_symbol_id, d.kind, d.confidence, b.qualified_name, ' +
         'm.qualified_name FROM dispatch_edges d JOIN symbols b ON b.id = d.base_symbol_id ' +
         'JOIN symbols m ON m.id = d.impl_symbol_id WHERE d.base_symbol_id = :a OR d.impl_symbol_id = :a ' +
         'ORDER BY d.base_symbol_id, d.impl_symbol_id', [Cur]);
@@ -260,9 +267,27 @@ end;
 { Does an override edge lead up from pId to a base? }
 function HasBase(const pConn: TFDConnection; pId: Int64): Boolean;
 begin
-  var Q:= OpenQuery(pConn, 'SELECT COUNT(*) FROM dispatch_edges WHERE impl_symbol_id = :a AND kind = ''override''', [pId]);
+  var Q:= OpenCsQuery(pConn, 'SELECT COUNT(*) FROM dispatch_edges WHERE impl_symbol_id = :a AND kind = ''override''', [pId]);
   try
     Result:= Q.Fields[0].AsInteger > 0;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ A method resolution clause of pM's class that names pM (`procedure IPaint.Paint = DoPaint` for DoPaint): its text and
+  line, or ''. The indexer links such a clause by a dispatch edge already (2.0, checked 2026-12-20); this check keeps
+  the refusal when an edge is missing. }
+function ClauseNaming(const pConn: TFDConnection; const pM: TCsMember): string;
+begin
+  Result:= '';
+  if (pM.ParentId = 0) or (pM.ParentKind <> 'class') then Exit;
+  var Q:= OpenCsQuery(pConn, 'SELECT s.name, s.start_line FROM symbols s WHERE s.parent_id = :a AND s.kind = ''method'' ' +
+    'AND REPLACE(COALESCE(s.signature, ''''), '' '', '''') = :b COLLATE NOCASE ORDER BY s.start_line LIMIT 1',
+    [pM.ParentId, '=' + pM.Name]);
+  try
+    if not Q.Eof then
+      Result:= Format('%s = %s (%s:%d)', [Q.Fields[0].AsString, pM.Name, ExtractFileName(pM.Path), Q.Fields[1].AsInteger]);
   finally
     Q.Free;
   end;
@@ -342,6 +367,13 @@ begin
       pFamily.Reason:= Format('%s has %d parameters, %s %d', [Where(M), M.ParamCount, Where(T), T.ParamCount]);
       Exit;
     end;
+    var Clause:= ClauseNaming(pConn, M);
+    if Clause <> '' then
+    begin
+      pFamily.Verdict:= cfvMismatch;
+      pFamily.Reason:= Format('%s answers an interface member through the resolution clause %s', [Where(M), Clause]);
+      Exit;
+    end;
     if HasWordIn(M.Directives, 'override') and not HasBase(pConn, M.Id) then
     begin
       pFamily.Verdict:= cfvOutside;
@@ -380,7 +412,7 @@ begin
   var Others: TArray<TCsMember>:= nil;
   for var I:= 1 to High(Ids) do
     Others:= Others + [LoadCsMember(Conn, Ids[I])];
-  TArray.Sort<TCsMember>(Others, TDelegatedComparer<TCsMember>.Construct(
+  TArray.Sort<TCsMember>(Others, TComparer<TCsMember>.Construct(
     function(const pA, pB: TCsMember): Integer
     begin
       Result:= CompareText(pA.QName, pB.QName);
@@ -423,7 +455,7 @@ begin
     Marks:= Marks + ', :' + Chr(Ord('a') + Length(Args));
     Args:= Args + [S + '.' + pName];
   end;
-  var Q:= OpenQuery(FLibConn, 'SELECT COUNT(*) FROM symbols WHERE kind = ''unit'' AND name COLLATE NOCASE IN (' + Marks +
+  var Q:= OpenCsQuery(FLibConn, 'SELECT COUNT(*) FROM symbols WHERE kind = ''unit'' AND name COLLATE NOCASE IN (' + Marks +
     ')', Args);
   try
     Result:= Q.Fields[0].AsInteger > 0;
@@ -435,7 +467,7 @@ end;
 
 procedure TCsUnitClosure.Load;
 begin
-  var Q:= OpenQuery(FConn, 'SELECT u.file_id, COALESCE(u.target_file_id, 0), u.unit_name, COALESCE(u.in_path, ''''), ' +
+  var Q:= OpenCsQuery(FConn, 'SELECT u.file_id, COALESCE(u.target_file_id, 0), u.unit_name, COALESCE(u.in_path, ''''), ' +
     'f.path, u.start_line FROM unit_uses u JOIN files f ON f.id = u.file_id ORDER BY f.path, u.start_line', []);
   try
     while not Q.Eof do

@@ -67,6 +67,10 @@ type
     /// <summary>An unresolved reference of the routine's name in a file whose uses closure cannot reach the routine's
     /// unit no longer refuses (library given); one whose closure reaches it, or holds an unknown unit, still does.</summary>
     [Test] procedure UnresolvedNarrowedByUsesClosure;
+    /// <summary>An added parameter whose name a member already uses refuses as a bad request: another member's
+    /// parameter of that name, a local the body declares, a field the body reads (the parameter would hide it); a fresh
+    /// name is planned.</summary>
+    [Test] procedure RefuseAddedNameInUse;
   end;
 
 implementation
@@ -79,6 +83,8 @@ uses
 
 const
   CRLF = #13#10;
+  FIXTURE_PROJECTS: array[0..3] of string = ('fam\fam.dpr', 'fam2\fam.dpr', 'lib\lib.dpr', 'libfull\lib.dpr');
+  FIXTURE_DBS: array[0..3] of string = ('fam.sqlite', 'fam2.sqlite', 'lib.sqlite', 'libfull.sqlite');
 
   SRC_DPR =
     'program fam;' + CRLF + CRLF + 'uses' + CRLF +
@@ -114,6 +120,8 @@ const
     'unit uFamCircle;' + CRLF + CRLF + 'interface' + CRLF + CRLF + 'uses' + CRLF + '  Classes, uFamShape;' + CRLF + CRLF +
     'type' + CRLF +
     '  TCircle = class(TInterfacedObject, IShape)' + CRLF +
+    '  private' + CRLF +
+    '    FTag: Integer;' + CRLF +
     '  public' + CRLF +
     '    function Area(Scale: Integer): Integer; virtual;' + CRLF +
     '    procedure Fit(A: Integer; const B: string);' + CRLF +
@@ -123,6 +131,7 @@ const
     '    procedure Spin(N: Integer);' + CRLF +
     '    procedure Spin2(N: Integer);' + CRLF +
     '    procedure Spin3(N: Integer);' + CRLF +
+    '    procedure Calc(N: Integer);' + CRLF +
     '  end;' + CRLF + CRLF +
     '  TBigCircle = class(TCircle)' + CRLF +
     '  public' + CRLF +
@@ -154,6 +163,8 @@ const
     'procedure TCircle.Spin(N: Integer);' + CRLF + 'begin' + CRLF + 'end;' + CRLF + CRLF +
     'procedure TCircle.Spin2(N: Integer);' + CRLF + 'begin' + CRLF + 'end;' + CRLF + CRLF +
     'procedure TCircle.Spin3(N: Integer);' + CRLF + 'begin' + CRLF + 'end;' + CRLF + CRLF +
+    'procedure TCircle.Calc(N: Integer);' + CRLF + 'var' + CRLF + '  Tmp: Integer;' + CRLF + 'begin' + CRLF +
+    '  Tmp := N + FTag;' + CRLF + 'end;' + CRLF + CRLF +
     'function TBigCircle.Area(Scale: Integer): Integer;' + CRLF +
     'begin' + CRLF + '  Result := inherited Area(Scale) * 2;' + CRLF + 'end;' + CRLF + CRLF +
     'procedure TBigCircle.Tick(N: Integer);' + CRLF + 'begin' + CRLF + '  inherited;' + CRLF + 'end;' + CRLF + CRLF +
@@ -243,11 +254,10 @@ begin
     FFx.Put('libfull\' + U + '.pas', EmptyUnit(U));
   FFx.Put('lib\lib.dpr', LibDpr(['LibRtl', 'Classes']));
   FFx.Put('libfull\lib.dpr', LibDpr(['LibRtl', 'Classes', 'NotALib']));
-  for var Pair in [['fam\fam.dpr', 'fam.sqlite'], ['fam2\fam.dpr', 'fam2.sqlite'], ['lib\lib.dpr', 'lib.sqlite'],
-    ['libfull\lib.dpr', 'libfull.sqlite']] do
+  for var I:= 0 to High(FIXTURE_PROJECTS) do
   begin
-    var Ix:= FFx.IndexProj(FFx.P(Pair[0]), FFx.P(Pair[1]), ['--library-db', 'none']);
-    Assert.AreEqual(0, Ix.Code, 'index of ' + Pair[0] + ': ' + Ix.Out);
+    var Ix:= FFx.IndexProj(FFx.P(FIXTURE_PROJECTS[I]), FFx.P(FIXTURE_DBS[I]), ['--library-db', 'none']);
+    Assert.AreEqual(0, Ix.Code, 'index of ' + FIXTURE_PROJECTS[I] + ': ' + Ix.Out);
   end;
   FStore:= TSQLiteSymbolStore.Create(FFx.P('fam.sqlite'), True);
   FStore2:= TSQLiteSymbolStore.Create(FFx.P('fam2.sqlite'), True);
@@ -398,10 +408,8 @@ end;
 
 procedure TDLV210chgsigfamPlanTest.RefuseResolutionClause;
 begin
-  var P:= PlanChangeSignature(FStore, AddReq('uFamCircle.TClause.DoPaint'));
-  Assert.IsTrue(P.Refused, 'DoPaint answers IPaint.Paint through a clause: ' + RenderChangeSignaturePlan(P));
-  P:= PlanChangeSignature(FStore, AddReq('uFamShape.IPaint.Paint'));
-  Assert.IsTrue(P.Refused, 'IPaint.Paint is answered by DoPaint through a clause: ' + RenderChangeSignaturePlan(P));
+  ExpectRefused(AddReq('uFamCircle.TClause.DoPaint'), csrFamilyMismatch);   // DoPaint answers IPaint.Paint via a clause
+  ExpectRefused(AddReq('uFamShape.IPaint.Paint'), csrFamilyMismatch);       // ... seen from the interface end
   ExpectPlanned(AddReq('uFamShape.IGrowOk.GrowOk'));
 end;
 
@@ -452,6 +460,22 @@ begin
   R.LibraryStore:= FLibFull;
   R.Target:= 'uFamCircle.TCircle.Spin2';
   ExpectPlanned(R);                                                            // NotALib is a library unit now
+end;
+
+{ Add with a given parameter declaration. }
+function AddNamed(const pTarget, pDecl: string): TChangeSignatureRequest;
+begin
+  Result:= AddReq(pTarget);
+  Result.AddDecl:= pDecl;
+end;
+
+procedure TDLV210chgsigfamPlanTest.RefuseAddedNameInUse;
+begin
+  ExpectRefused(AddNamed('uFamShape.IShape.Area', 'Side: Integer'), csrBadRequest);   // TSquare.Area(Side)
+  ExpectRefused(AddNamed('uFamCircle.TCircle.Calc', 'Tmp: Integer'), csrBadRequest);  // var Tmp
+  ExpectRefused(AddNamed('uFamCircle.TCircle.Calc', 'FTag: Integer'), csrBadRequest); // reads the field FTag
+  ExpectPlanned(AddNamed('uFamCircle.TCircle.Calc', 'pExtra: Integer'));
+  ExpectPlanned(AddNamed('uFamShape.IShape.Area', 'pExtra: Integer'));
 end;
 
 initialization
