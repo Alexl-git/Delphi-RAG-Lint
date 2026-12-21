@@ -104,3 +104,14 @@ The setup installs layout v2 by default: a fresh install puts the starter manife
 upgrade from a flat install runs `manifest migrate --apply` for the installing user. `Build-Installer.ps1 -LayoutV1`
 builds the old flat setup. A clean-VM check of install, migrate and `--target-compiler 5` is the owner's step
 (`installer\VM-TEST-CHECKLIST.md` section L).
+
+## Isolated engine copies (what "isolated" reads)
+
+A private engine copy whose own `drag-lint.json` (beside the exe) holds the top-level boolean `"isolated": true` reads
+ONLY that file: no `.drag-lint.json` found by walking up from the working folder (so no `(loaded defaults from ...)`
+line, and no `C:\Projects\.drag-lint.json`), and no `%APPDATA%` manifest. Only `DRAGLINT_MANIFEST` / `--manifest` can
+replace it. Three ways to get the banner anyway, all setup mistakes rather than engine behaviour: the copy has NO
+`drag-lint.json` beside the exe (then it is not isolated); the key sits inside `"settings"` or is the string `"true"`
+(only a top-level JSON `true` counts); or the exe run is not the copy you configured. Check with
+`drag-lint manifest where --json`, which names the local-config effect (`ignored (isolated)`). Guards: DLTester area
+`v170cfgiso` (isolated skips local defaults, with a non-isolated control that still loads them).
