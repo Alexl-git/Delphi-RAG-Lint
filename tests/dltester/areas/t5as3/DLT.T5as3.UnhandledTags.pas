@@ -24,6 +24,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('index exits 0', 'c01')]
     [TestCase('document --unit --stubs --apply exits 0', 'c02')]
     [TestCase('1. apply reports edits=4 for the whole unit (TWO decls repaired x delete+insert)', 'c03')]

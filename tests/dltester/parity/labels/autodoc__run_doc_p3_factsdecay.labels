@@ -1,0 +1,23 @@
+# autodoc__run_doc_p3_factsdecay	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autodoc__run_doc_p3_factsdecay.ps1.log
+1. apply #1: action=created {"qname":"factsdecay.Target","file":"C:\\TEMP\\draglint_docp3factsdecay_32528\\factsdecay.pas","line":5,"action":"created","edits":1,"applied":true}	static+runtime	1	
+1. facts-only remarks block written (Called from: factsdecay.Caller)	static+runtime	1	
+2. doc-drift reports ddFactsBlockStale {"kind":"ddFactsBlockStale","detail":"managed facts block is out of date","fixable":true,"line":5}	static+runtime	1	
+2. doc-drift reports fixable=true {"kind":"ddFactsBlockStale","detail":"managed facts block is out of date","fixable":true,"line":5}	static+runtime	1	
+3. apply #2: action is NOT extended (D1 -- the two are now distinguishable) {"qname":"factsdecay.Target","file":"C:\\TEMP\\draglint_docp3factsdecay_32528\\factsdecay.pas","line":10,"action":"removed","edits":1,"applied":true}	static+runtime	1	
+3. apply #2: action=removed (D1 -- a pure deletion is not a repair) {"qname":"factsdecay.Target","file":"C:\\TEMP\\draglint_docp3factsdecay_32528\\factsdecay.pas","line":10,"action":"removed","edits":1,"applied":true}	static+runtime	1	
+3. apply #2: edits=1 (a single delete, nothing reinserted) {"qname":"factsdecay.Target","file":"C:\\TEMP\\draglint_docp3factsdecay_32528\\factsdecay.pas","line":10,"action":"removed","edits":1,"applied":true}	static+runtime	1	
+4. no /// line directly above Target (comment fully removed)	static+runtime	1	
+4. stale "Called from:" text is gone	static+runtime	1	
+4. stale fence markers are gone	static+runtime	1	
+4. Target decl found	static+runtime	1	
+5. apply #3: action=unchanged {"qname":"factsdecay.Target","file":"C:\\TEMP\\draglint_docp3factsdecay_32528\\factsdecay.pas","line":5,"action":"unchanged","edits":0,"applied":false}	static+runtime	1	
+5. apply #3: edits=0 {"qname":"factsdecay.Target","file":"C:\\TEMP\\draglint_docp3factsdecay_32528\\factsdecay.pas","line":5,"action":"unchanged","edits":0,"applied":false}	static+runtime	1	
+5. byte-identical after reindex + apply #3	static+runtime	1	
+6. text: apply #1 reports created doc: created -- 1 edit(s) applied (.bak written)	static+runtime	1	
+6. text: apply #2 does NOT say extended (D1) doc: removed -- 1 edit(s) applied (.bak written)	static+runtime	1	
+6. text: apply #2 reports removed, not extended (D1) doc: removed -- 1 edit(s) applied (.bak written)	static+runtime	1	
+6. text: index exits 0	static+runtime	1	
+apply #1 exits 0	static+runtime	1	
+apply #2 exits 0	static+runtime	1	
+index exits 0	static+runtime	1	
+reindex (post-drift) exits 0	static+runtime	1	

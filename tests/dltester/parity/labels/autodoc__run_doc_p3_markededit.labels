@@ -1,0 +1,14 @@
+# autodoc__run_doc_p3_markededit	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autodoc__run_doc_p3_markededit.ps1.log
+1. Foo <summary> SURVIVES with its typed sentence (D-4: marked + authored = the human's)	static+runtime	1	
+1. Foo's <summary> is now UNMARKED -- ownership transferred, so the next run cannot re-delete it	static+runtime	1	
+2. Foo <param name="AValue"> SURVIVES with its typed text, unmarked (the one exception)	static+runtime	1	
+3. Foo <returns> is REGENERATED to the mined Observed case, marked	static+runtime	1	
+3. Foo's typed returns sentence does NOT survive (deliberate, plan-sanctioned loss)	static+runtime	1	
+3. no separate Returns: fact line for Foo (mined content is IN the regenerated tag, not duplicated)	static+runtime	1	
+4. Bar gained a fresh MARKED <returns> (mined Observed refill)	static+runtime	1	
+5. Bar's <returns> marker SURVIVES the repair pass (still engine-owned, not misclassified as hand-edited)	static+runtime	1	
+5. idempotent: file byte-identical after reindex + 2nd apply	static+runtime	1	
+Bar decl found	static+runtime	1	
+document --unit --apply #1 exits 0	static+runtime	1	
+Foo decl found	static+runtime	1	
+index exits 0	static+runtime	1	

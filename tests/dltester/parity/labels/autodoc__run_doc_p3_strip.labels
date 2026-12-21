@@ -1,0 +1,21 @@
+# autodoc__run_doc_p3_strip	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autodoc__run_doc_p3_strip.ps1.log
+document --stubs --apply exits 0	static+runtime	1	
+dry-run --strip exits 0	static+runtime	1	
+dry-run --strip reports the exact tag/block counts on stdout drag-lint: note: 1 of 1 indexed file(s) changed since this index was built e.g. strip.pas. Answers may be stale -- refresh with: drag-lint index <dir> --db C:\TEMP\draglint_docp3strip_56588\docp3strip.sqlite	static+runtime	1	
+dry-run --strip writes nothing (file unchanged)	static+runtime	1	
+file differs from pre-apply snapshot	static+runtime	1	
+hand-written <param> survives	static+runtime	1	
+hand-written <remarks> survives (single-line, untouched)	static+runtime	1	
+hand-written <summary> survives	static+runtime	1	
+index exits 0	static+runtime	1	
+Mixed gained a managed <returns> tag	static+runtime	1	
+no drag-lint:auto marker survives anywhere	static+runtime	1	
+ordinary // comment survives	static+runtime	1	
+Plain gained a fresh managed comment /// <param name="AValue"><!-- drag-lint:auto type -->Integer</param>	static+runtime	1	
+Plain gained a managed <returns> tag /// <param name="AValue"><!-- drag-lint:auto type -->Integer</param>	static+runtime	1	
+Plain gained an engine-marked <param name="AValue"> tag carrying its TYPE /// <param name="AValue"><!-- drag-lint:auto type -->Integer</param>	static+runtime	1	
+Plain gained NO <summary> tag (nothing to say) /// <param name="AValue"><!-- drag-lint:auto type -->Integer</param>	static+runtime	1	
+ROUND-TRIP: file byte-identical to pre-apply snapshot	static+runtime	1	
+second strip --apply exits 0	static+runtime	1	
+second strip --apply is a no-op (byte-identical)	static+runtime	1	
+strip --apply exits 0	static+runtime	1	

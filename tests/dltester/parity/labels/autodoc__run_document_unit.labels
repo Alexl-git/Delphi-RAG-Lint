@@ -1,0 +1,15 @@
+# autodoc__run_document_unit	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autodoc__run_document_unit.ps1.log
+Add has a facts line above its decl	static+runtime	1	
+apply #1: exit 0	static+runtime	1	
+exactly two managed blocks (both methods, not the class)	static+runtime	1	
+facts-only: class TThing (no facts) NOT documented	static+runtime	1	
+file has a triple-slash comment	static+runtime	1	
+FLast field found	static+runtime	1	
+has managed facts block (AUTO_BEGIN)	static+runtime	1	
+idempotent: file byte-identical on 2nd run	static+runtime	1	
+json: declCount = 3	static+runtime	1	
+json: docCount = 2	static+runtime	1	
+json: exit 0	static+runtime	1	
+private FLast NOT documented	static+runtime	1	
+Reset has a Calls facts line above its decl	static+runtime	1	
+TThing class decl found	static+runtime	1	

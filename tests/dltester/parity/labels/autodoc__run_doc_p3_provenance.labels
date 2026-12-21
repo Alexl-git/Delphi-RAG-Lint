@@ -1,0 +1,21 @@
+# autodoc__run_doc_p3_provenance	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autodoc__run_doc_p3_provenance.ps1.log
+context (HandWritten) exits 0	static+runtime	1	
+context (Marked) exits 0	static+runtime	1	
+document --apply #1 exits 0	static+runtime	1	
+every /// line is 7-bit ASCII	static+runtime	1	
+HandWritten <returns> byte-identical to fixture (NOT adopted/rewritten by the deleted sniff)	static+runtime	1	
+HandWritten <summary> byte-identical to fixture (no marker added)	static+runtime	1	
+HandWritten decl found	static+runtime	1	
+HandWritten doc block carries no marker anywhere	static+runtime	1	
+HandWritten hand-written prose is not duplicated into a Returns: fact line	static+runtime	1	
+idempotent: file byte-identical after reindex + 2nd apply	static+runtime	1	
+index exits 0	static+runtime	1	
+Marked <returns> carries exactly one marker	static+runtime	1	
+Marked <returns> line found	static+runtime	1	
+Marked <returns> marker sits immediately after the opening tag	static+runtime	1	
+Marked decl found	static+runtime	1	
+T1 review fix (1b): context markdown Remarks keeps the facts TEXT with the fence markers stripped	static+runtime	1	
+T1 review fix: context markdown never leaks the AUTO_MARK ownership token	static+runtime	1	
+T1 review fix: context markdown never leaks the marker for hand-written content either	static+runtime	1	
+T1 review fix: context markdown shows the cleaned Returns line	static+runtime	1	
+v(PHASE A3, D-3): Marked HAS a <param name="AText"> tag carrying its TYPE	static+runtime	1	

@@ -1,0 +1,21 @@
+# autofix__run_fix_applied_accounting	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autofix__run_fix_applied_accounting.ps1.log
+apply: applied=true	static+runtime	1	
+apply: preview=false	static+runtime	1	
+no-edit: applied=false (no edit)	static+runtime	1	
+no-edit: fixable=false	static+runtime	1	
+no-edit: non-fixable finding present	static+runtime	1	
+off-line begin-end-pair-not-in-finally: applied=true and the file changed	static+runtime	1	
+off-line create-inside-try: applied=true and the file changed	static+runtime	1	
+off-line doc-orphan-block: applied=true and the file changed	static+runtime	1	
+off-line field-by-name-in-loop: applied=true and the file changed	static+runtime	1	
+off-line swap-without-temp: applied=true and the file changed	static+runtime	1	
+off-line unprotected-object-free: applied=true and the file changed	static+runtime	1	
+off-line: applied=true	static+runtime	1	
+off-line: finding present	static+runtime	1	
+off-line: fixture has no System.SysUtils	static+runtime	1	
+off-line: FreeAndNil inserted	static+runtime	1	
+off-line: System.SysUtils added	static+runtime	1	
+preview: applied=false	static+runtime	1	
+preview: finding present	static+runtime	1	
+preview: fixable=true	static+runtime	1	
+preview: preview=true	static+runtime	1	

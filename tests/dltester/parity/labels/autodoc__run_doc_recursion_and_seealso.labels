@@ -1,0 +1,10 @@
+# autodoc__run_doc_recursion_and_seealso	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autodoc__run_doc_recursion_and_seealso.ps1.log
+CONTROL: --no-seealso removes ONLY the seealso lines, the block survives File: C:\TEMP\draglint_doc_recseealso_317ee4f6\recs.pas	static+runtime	1	
+CONTROL: a non-recursive function is NOT marked Recursive File: C:\TEMP\draglint_doc_recseealso_317ee4f6\recs.pas	static+runtime	1	
+CONTROL: calling a SIBLING OVERLOAD is not reported as recursion File: C:\TEMP\draglint_doc_recseealso_317ee4f6\recs.pas	static+runtime	1	
+CONTROL: MUTUAL recursion is not claimed (self-loops only) File: C:\TEMP\draglint_doc_recseealso_317ee4f6\recs.pas	static+runtime	1	
+index exits 0	static+runtime	1	
+RECURSION: a self-recursive function is marked Recursive File: C:\TEMP\draglint_doc_recseealso_317ee4f6\recs.pas	static+runtime	1	
+SEEALSO: --no-seealso suppresses it File: C:\TEMP\draglint_doc_recseealso_317ee4f6\recs.pas	static+runtime	1	
+SEEALSO: <seealso cref> is emitted with NO flag at all (on by default) File: C:\TEMP\draglint_doc_recseealso_317ee4f6\recs.pas	static+runtime	1	
+SEEALSO: the legacy --seealso flag is still accepted and still emits File: C:\TEMP\draglint_doc_recseealso_317ee4f6\recs.pas	static+runtime	1	

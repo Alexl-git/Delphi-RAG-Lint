@@ -24,6 +24,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('lint-all emits at least one doc-drift finding', 'c01')]
     [TestCase('reports the renamed param Old as doc-param-not-in-signature', 'c02')]
     [TestCase('... at ERROR severity', 'c03')]

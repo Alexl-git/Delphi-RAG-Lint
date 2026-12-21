@@ -1,0 +1,18 @@
+# autodoc__run_doc_drift_rule	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autodoc__run_doc_drift_rule.ps1.log
+... at ERROR severity	static+runtime	1	
+2nd --fix is byte-identical (idempotent)	static+runtime	1	
+fix refreshed Lookup's managed facts block	static+runtime	1	
+follow-up fix: ddParamMissing on F still reported (report-only, not silenced)	static+runtime	1	
+follow-up fix: F has no fixable drift remaining either (ddParamMissing is report-only)	static+runtime	1	
+follow-up fix: F is completely untouched (no fixable signal at all)	static+runtime	1	
+follow-up fix: Old param is NOT flagged (F is never regenerated -- no fixable signal to trigger it)	static+runtime	1	
+lint-all emits at least one doc-drift finding	static+runtime	1	
+Lookup: no fixable drift remains (ddValueButNoReturns was resolved by the mined-return fix)	static+runtime	1	
+preserved Old param keeps its hand prose	static+runtime	1	
+renamed <param name="Old"> prose is PRESERVED (F untouched)	static+runtime	1	
+renamed-param report-only signal survives (not auto-fixed)	static+runtime	1	
+reports the missing <param> for sig param New (still reported, just not fixable)	static+runtime	1	
+reports the never-raised <exception cref="EFoo">	static+runtime	1	
+reports the renamed param "Old" as doc-param-not-in-signature	static+runtime	1	
+reports the spurious <returns> on procedure P	static+runtime	1	
+v(ADP3 T3): fix does NOT add a <param name="New"> stub anywhere (nothing to say)	static+runtime	1	
