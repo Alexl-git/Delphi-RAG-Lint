@@ -423,7 +423,8 @@ function MemoResolvedCallers(const AStore: ISymbolStore; ASymbolId: Int64): TArr
 /// <summary>v(ADP3 T14): the DI/ORM wiring string for ASym -- '; '-joined
 /// entries, each &lt;c&gt;di:&lt;interface&gt; (&lt;lifetime&gt;)&lt;/c&gt; or
 /// &lt;c&gt;ds:&lt;symbol&gt; -&gt; &lt;RELATION&gt; (&lt;COL&gt;, &lt;COL&gt;)&lt;/c&gt;. '' when the
-/// symbol is neither registered nor linked.</summary>
+/// symbol is neither registered nor linked. An identical registration repeated is one entry; when
+/// the units that register it differ, the entry ends &lt;c&gt; in &lt;unit&gt;, &lt;unit&gt;&lt;/c&gt; (N04).</summary>
 /// <param name="AStore">Open symbol store; not owned. Must not be nil.</param>
 /// <param name="ASym">The symbol to describe. A method is wired through its
 /// owning class, so ASym.ParentId is followed for the DI lookup.</param>
@@ -4698,12 +4699,15 @@ end;
 // looked up for both the symbol and its parent, since orm-link may attach
 // either.
 function ComputeWiring(const AStore: ISymbolStore; const ASym: TSymbol): string;
+const
+  DI_UNIT_SEP = #1;  // joins the unit names of one entry while it is built; never reaches the output
 var
   Entries : TStringList        ;
   TypeName: string             ;
   OwnerId : Int64              ;
   Parent  : TSymbol            ;
   B       : TDiBindingRow      ;
+  DiUnits : TStringList        ;
 
   procedure AddDatasetLinks(ASymbolId: Int64; const ADisplay: string);
   var Lk: TOrmDatasetLink; Cols: string; I: Integer;
@@ -4750,13 +4754,33 @@ begin
       end;
     end;
     if TypeName <> '' then
-      for B in AStore.FindDiBindingsForImpl(TypeName) do
-        if Trim(B.InterfaceName) <> '' then
-        begin
-          var Entry: string:= if Trim(B.Lifetime) <> '' then Format('di:%s (%s)', [B.InterfaceName, B.Lifetime])
-                               else Format('di:%s', [B.InterfaceName]);
-          if Entries.IndexOf(Entry) < 0 then Entries.Add(Entry);
-        end;
+    begin
+      { N04: one entry per distinct text; the units that register it are kept beside it (parallel list,
+        #1-joined) and named after it only when there is more than one of them }
+      DiUnits:= TStringList.Create;
+      try
+        for B in AStore.FindDiBindingsForImpl(TypeName) do
+          if Trim(B.InterfaceName) <> '' then
+          begin
+            var Entry: string:= if Trim(B.Lifetime) <> '' then Format('di:%s (%s)', [B.InterfaceName, B.Lifetime])
+                                 else Format('di:%s', [B.InterfaceName]);
+            var RegUnit: string:= ChangeFileExt(ExtractFileName(AStore.GetFilePath(B.FileId)), '');
+            var At: Integer:= Entries.IndexOf(Entry);
+            if At < 0 then
+            begin
+              Entries.Add(Entry);
+              DiUnits.Add(RegUnit);
+            end
+            else if (RegUnit <> '') and (DiUnits[At] <> RegUnit) and not DiUnits[At].Contains(DI_UNIT_SEP + RegUnit)
+              and not DiUnits[At].StartsWith(RegUnit + DI_UNIT_SEP) then DiUnits[At]:= DiUnits[At] + DI_UNIT_SEP + RegUnit;
+          end;
+        for var DiAt: Integer:= 0 to DiUnits.Count - 1 do
+          if DiUnits[DiAt].Contains(DI_UNIT_SEP) then
+            Entries[DiAt]:= Entries[DiAt] + ' in ' + DiUnits[DiAt].Replace(DI_UNIT_SEP, ', ');
+      finally
+        DiUnits.Free;
+      end;
+    end;
 
     // --- ORM: which relation does this symbol read/write? -------------------
     AddDatasetLinks(ASym.Id, ASym.Name);

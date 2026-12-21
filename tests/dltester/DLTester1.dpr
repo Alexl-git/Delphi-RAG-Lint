@@ -413,7 +413,8 @@ uses
   DLT.Area.V210lintspeed2 in 'areas\v210lintspeed2\DLT.Area.V210lintspeed2.pas',
   DLT.Area.V171parsplit in 'areas\v171parsplit\DLT.Area.V171parsplit.pas',
   DLT.Area.V210parwalk in 'areas\v210parwalk\DLT.Area.V210parwalk.pas',
-  DLT.Area.V210explsummary in 'areas\v210explsummary\DLT.Area.V210explsummary.pas';
+  DLT.Area.V210explsummary in 'areas\v210explsummary\DLT.Area.V210explsummary.pas',
+  DLT.Area.V210regas in 'areas\v210regas\DLT.Area.V210regas.pas';
 
 const
   EXIT_FAILED = 1;

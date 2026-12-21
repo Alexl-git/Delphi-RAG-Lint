@@ -462,6 +462,17 @@ begin
   Result:= SplitTopLevel(AContent, TAG_OPEN, TAG_CLOSE);
 end;
 
+const
+  { The text between an entry and the units that register it (ComputeWiring). }
+  UNITS_MARK = ' in ';
+
+{ Is AWord one Delphi unit name (identifiers joined by dots, no blank, no bracket)? }
+function IsUnitName(const AWord: string): Boolean;
+begin
+  Result:= AWord <> '';
+  for var Ch: Char in AWord do
+    if not (CharInSet(Ch, ['A'..'Z', 'a'..'z', '0'..'9', '_', '.'])) then Exit(False);
+end;
 function SplitWiringEntries(const AContent: string): TArray<string>;
 const
   { One-character stand-ins for the entities while splitting, restored after, so
@@ -469,10 +480,24 @@ const
   LT_STAND_IN = #1;
   GT_STAND_IN = #2;
 var
-  I: Integer;
+  I   : Integer;
+  Parts: TArray<string>;
+  Merged: TList<string>;
 begin
-  Result:= SplitTopLevel(AContent.Replace('&lt;', LT_STAND_IN).Replace('&gt;', GT_STAND_IN),
+  Parts:= SplitTopLevel(AContent.Replace('&lt;', LT_STAND_IN).Replace('&gt;', GT_STAND_IN),
     TAG_OPEN + '(<' + LT_STAND_IN, TAG_CLOSE + ')>' + GT_STAND_IN);
+  { N04: IFoo (transient) in uA, uB names the units that register one entry; its comma is
+    not a separator. A bare word after an entry that already says  in  belongs to it. }
+  Merged:= TList<string>.Create;
+  try
+    for I:= 0 to High(Parts) do
+      if (Merged.Count > 0) and Merged.Last.Contains(UNITS_MARK) and IsUnitName(Parts[I]) then
+        Merged[Merged.Count - 1]:= Merged.Last + ', ' + Parts[I]
+      else Merged.Add(Parts[I]);
+    Result:= Merged.ToArray;
+  finally
+    Merged.Free;
+  end;
   for I:= 0 to High(Result) do
     Result[I]:= Result[I].Replace(LT_STAND_IN, '&lt;').Replace(GT_STAND_IN, '&gt;');
 end;
