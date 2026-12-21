@@ -170,6 +170,12 @@ uses
   DragLint.Plugin.StructureCache in '..\..\src\delphi-plugin\DragLint.Plugin.StructureCache.pas',
   DragLint.Plugin.CliAsync in '..\..\src\delphi-plugin\DragLint.Plugin.CliAsync.pas',
   DragLint.Plugin.RefactorForm in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorForm.pas',
+  DragLint.Plugin.RefactorDialogModel in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorDialogModel.pas',
+  DragLint.Plugin.RefactorDialog in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorDialog.pas',
+  DragLint.Plugin.SafeDeleteSpec in '..\..\src\delphi-plugin\DragLint.Plugin.SafeDeleteSpec.pas',
+  DragLint.Plugin.EnumHelperSpec in '..\..\src\delphi-plugin\DragLint.Plugin.EnumHelperSpec.pas',
+  DragLint.Plugin.ExtractSuperclassSpec in '..\..\src\delphi-plugin\DragLint.Plugin.ExtractSuperclassSpec.pas',
+  DragLint.Plugin.FieldToPropertyModel in '..\..\src\delphi-plugin\DragLint.Plugin.FieldToPropertyModel.pas',
   DLT.Area.T5cs3 in 'areas\t5cs3\DLT.Area.T5cs3.pas',
   DragLint.Plugin.ReportText in '..\..\src\delphi-plugin\DragLint.Plugin.ReportText.pas',
   DragLint.Plugin.SurfaceSplit in '..\..\src\delphi-plugin\DragLint.Plugin.SurfaceSplit.pas',
@@ -426,7 +432,12 @@ uses
   DLT.Area.V210doclinks in 'areas\v210doclinks\DLT.Area.V210doclinks.pas',
   DLT.Area.V210prreport in 'areas\v210prreport\DLT.Area.V210prreport.pas',
   DLT.Area.V210xsup in 'areas\v210xsup\DLT.Area.V210xsup.pas',
-  DLT.Area.V210xsupverb in 'areas\v210xsupverb\DLT.Area.V210xsupverb.pas';
+  DLT.Area.V210xsupverb in 'areas\v210xsupverb\DLT.Area.V210xsupverb.pas',
+  DLT.Area.V210refdlg in 'areas\v210refdlg\DLT.Area.V210refdlg.pas',
+  DLT.Area.V210f03 in 'areas\v210f03\DLT.Area.V210f03.pas',
+  DLT.Area.V210f04 in 'areas\v210f04\DLT.Area.V210f04.pas',
+  DLT.Area.V210f07 in 'areas\v210f07\DLT.Area.V210f07.pas',
+  DLT.Area.V210f19 in 'areas\v210f19\DLT.Area.V210f19.pas';
 
 const
   EXIT_FAILED = 1;
