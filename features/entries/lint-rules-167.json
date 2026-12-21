@@ -12,87 +12,1056 @@
     {
       "type": "cli",
       "verb": "lint",
-      "example": "drag-lint lint <file.pas> --rule ctor-dtor-name"
+      "example": "drag-lint lint <file.pas> --rule ctor-dtor-name",
+      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--db",
+          "arg": "<index.sqlite>"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project-rules"
+        },
+        {
+          "name": "--stand-in-for",
+          "arg": "<realpath>"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint",
-      "example": "drag-lint lint <file.pas> --rule dpr-declares-routine"
+      "example": "drag-lint lint <file.pas> --rule dpr-declares-routine",
+      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--db",
+          "arg": "<index.sqlite>"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project-rules"
+        },
+        {
+          "name": "--stand-in-for",
+          "arg": "<realpath>"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint",
-      "example": "drag-lint lint <file.pas> --rule grouped-declaration"
+      "example": "drag-lint lint <file.pas> --rule grouped-declaration",
+      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--db",
+          "arg": "<index.sqlite>"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project-rules"
+        },
+        {
+          "name": "--stand-in-for",
+          "arg": "<realpath>"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint",
-      "example": "drag-lint lint <file.pas> --rule legacy-object-type"
+      "example": "drag-lint lint <file.pas> --rule legacy-object-type",
+      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--db",
+          "arg": "<index.sqlite>"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project-rules"
+        },
+        {
+          "name": "--stand-in-for",
+          "arg": "<realpath>"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint",
-      "example": "drag-lint lint <file.pas> --rule type-alias-not-distinct"
+      "example": "drag-lint lint <file.pas> --rule type-alias-not-distinct",
+      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--db",
+          "arg": "<index.sqlite>"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project-rules"
+        },
+        {
+          "name": "--stand-in-for",
+          "arg": "<realpath>"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint",
-      "example": "drag-lint lint <file.pas> --rule class-too-large"
+      "example": "drag-lint lint <file.pas> --rule class-too-large",
+      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--db",
+          "arg": "<index.sqlite>"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project-rules"
+        },
+        {
+          "name": "--stand-in-for",
+          "arg": "<realpath>"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint",
-      "example": "drag-lint lint <file.pas> --rule routine-nesting-depth"
+      "example": "drag-lint lint <file.pas> --rule routine-nesting-depth",
+      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--db",
+          "arg": "<index.sqlite>"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project-rules"
+        },
+        {
+          "name": "--stand-in-for",
+          "arg": "<realpath>"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint",
-      "example": "drag-lint lint <file.pas> --rule directive-not-restored"
+      "example": "drag-lint lint <file.pas> --rule directive-not-restored",
+      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--db",
+          "arg": "<index.sqlite>"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project-rules"
+        },
+        {
+          "name": "--stand-in-for",
+          "arg": "<realpath>"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint",
-      "example": "drag-lint lint <file.pas> --rule report-memory-leaks-in-release"
+      "example": "drag-lint lint <file.pas> --rule report-memory-leaks-in-release",
+      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--db",
+          "arg": "<index.sqlite>"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project-rules"
+        },
+        {
+          "name": "--stand-in-for",
+          "arg": "<realpath>"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint",
-      "example": "drag-lint lint <file.pas> --rule case-without-else"
+      "example": "drag-lint lint <file.pas> --rule case-without-else",
+      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--db",
+          "arg": "<index.sqlite>"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project-rules"
+        },
+        {
+          "name": "--stand-in-for",
+          "arg": "<realpath>"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint",
-      "example": "drag-lint lint <file.pas> --rule manual-rounding"
+      "example": "drag-lint lint <file.pas> --rule manual-rounding",
+      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--db",
+          "arg": "<index.sqlite>"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project-rules"
+        },
+        {
+          "name": "--stand-in-for",
+          "arg": "<realpath>"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint",
-      "example": "drag-lint lint <file.pas> --rule kdf-low-iterations"
+      "example": "drag-lint lint <file.pas> --rule kdf-low-iterations",
+      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--db",
+          "arg": "<index.sqlite>"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project-rules"
+        },
+        {
+          "name": "--stand-in-for",
+          "arg": "<realpath>"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint",
-      "example": "drag-lint lint <file.pas> --rule file-exists-toctou"
+      "example": "drag-lint lint <file.pas> --rule file-exists-toctou",
+      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--db",
+          "arg": "<index.sqlite>"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project-rules"
+        },
+        {
+          "name": "--stand-in-for",
+          "arg": "<realpath>"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint",
-      "example": "drag-lint lint <file.pas> --rule dunitx-expected-exception-without-fail"
+      "example": "drag-lint lint <file.pas> --rule dunitx-expected-exception-without-fail",
+      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--db",
+          "arg": "<index.sqlite>"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project-rules"
+        },
+        {
+          "name": "--stand-in-for",
+          "arg": "<realpath>"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint",
-      "example": "drag-lint lint <file.pas> --rule inline-declaration-captured-by-anonymous"
+      "example": "drag-lint lint <file.pas> --rule inline-declaration-captured-by-anonymous",
+      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--db",
+          "arg": "<index.sqlite>"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project-rules"
+        },
+        {
+          "name": "--stand-in-for",
+          "arg": "<realpath>"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint",
-      "example": "drag-lint lint <file.pas> --rule monitor-wait-not-in-loop"
+      "example": "drag-lint lint <file.pas> --rule monitor-wait-not-in-loop",
+      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--db",
+          "arg": "<index.sqlite>"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project-rules"
+        },
+        {
+          "name": "--stand-in-for",
+          "arg": "<realpath>"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint",
-      "example": "drag-lint lint <file.pas> --rule raise-in-hash-or-tostring"
+      "example": "drag-lint lint <file.pas> --rule raise-in-hash-or-tostring",
+      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--db",
+          "arg": "<index.sqlite>"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project-rules"
+        },
+        {
+          "name": "--stand-in-for",
+          "arg": "<realpath>"
+        }
+      ]
     }
   ],
   "audience": "both",

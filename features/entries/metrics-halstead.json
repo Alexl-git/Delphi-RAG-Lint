@@ -13,6 +13,7 @@
       "type": "cli",
       "verb": "metrics",
       "example": "drag-lint metrics --db <db> --level routine --halstead --json",
+      "usage": "drag-lint metrics --db <db> [--level routine,class,unit,folder|all] [--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--duplication] [--json]",
       "flags": [
         {
           "name": "--halstead"

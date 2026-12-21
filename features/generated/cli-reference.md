@@ -185,6 +185,8 @@ drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid
 | `--output` | `F` |  |  |
 | `--calls-only` |  |  |  |
 | `--db` | `PATH` |  |  |
+| `--json` |  |  |  |
+| `--render` | `<folder>` |  |  |
 
 Described in:
 
@@ -484,6 +486,8 @@ drag-lint cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-h
 | `--library-db` | `<lib.sqlite>` |  |  |
 | `--platform` |  |  |  |
 | `--rules-dir` | `<dir>` |  |  |
+| `--stall-exit-min` | `<minutes>` |  |  |
+| `--ctor-wide` |  |  |  |
 
 Described in:
 
@@ -725,6 +729,7 @@ drag-lint explain <rule-id> [--json|--format json] [--rules-dir <dir>]   (what o
 | --- | --- | --- | --- |
 | `--json` |  |  |  |
 | `--rules-dir` | `<dir>` |  |  |
+| `--format` |  |  |  |
 
 Described in:
 
@@ -1229,6 +1234,8 @@ drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-
 | `--shallow` |  |  |  |
 | `--exclude-under` |  |  |  |
 | `--include-only` |  |  |  |
+| `--target-compiler` | `<ver\|auto>` |  |  |
+| `--exclude` |  |  |  |
 | `--project` | `<file.dproj>` |  |  |
 | `--build-config` | `<Release\|Debug\|name>` |  |  |
 | `--workers` | `N` |  |  |
@@ -1365,11 +1372,13 @@ Described in [link-orm](../../docs/wiki/link-orm.md).
 lint --fix repairs findings of the 166 fixable rules; --json reports per finding whether it was applied; lint accepts a folder.
 
 ```text
-drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>]
+drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--profile` | `<name>` |  |  |
+| `--target-compiler` | `<ver\|auto>` |  |  |
 | `--rule` | `<id>` |  |  |
 | `--disable` |  |  |  |
 | `--rules-dir` | `<dir>` |  |  |
@@ -1377,9 +1386,11 @@ drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--j
 | `--labels` |  |  |  |
 | `--no-preprocess` |  |  |  |
 | `--library-db` | `<lib.sqlite>` |  |  |
-| `--db` | `<index.sqlite>` |  |  |
-| `--project-rules` |  |  |  |
 | `--build-config` | `<name>` |  |  |
+| `--no-budget` |  |  |  |
+| `--db` | `<index.sqlite>` |  |  |
+| `--output` | `<file>` |  |  |
+| `--project-rules` |  |  |  |
 | `--stand-in-for` | `<realpath>` |  |  |
 | `--in` | `<f.pas>` |  |  |
 | `--fix` |  |  |  |
@@ -1394,13 +1405,9 @@ drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--j
 | `--rsvars` | `<bat>` |  |  |
 | `--build-timeout` | `<s>` |  |  |
 | `--no-compile` |  |  |  |
-| `--profile` | `<name>` |  |  |
-| `--target-compiler` | `<ver\|auto>` |  |  |
-| `--output` | `<file>` |  |  |
 | `--col` | `<c>` |  |  |
 | `--name` | `<ident>` |  |  |
 | `--config` | `<file>` |  |  |
-| `--no-budget` |  |  |  |
 | `--verify-edits` |  |  |  |
 | `--verify-strict` |  |  |  |
 | `--delphi-lsp-config` | `<file>` |  |  |
@@ -1501,16 +1508,17 @@ Described in:
 Project-wide lint rule (error): a form, frame or data module whose ancestor class is declared in no project unit and not in the platform library.
 
 ```text
-drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh] (documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it)
+drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<db>` |  |  |
-| `--rule` | `<id>` |  |  |
-| `--fix-rule` | `<id>` |  |  |
+| `--profile` | `<name>` |  |  |
+| `--target-compiler` | `<ver\|auto>` |  |  |
+| `--db` | `<file.sqlite>` |  |  |
 | `--project` | `<.dproj>` |  |  |
 | `--build-config` | `<name>` |  |  |
+| `--rule` | `<id>` |  |  |
 | `--disable` |  |  |  |
 | `--output` | `<report.txt>` |  |  |
 | `--json` |  |  |  |
@@ -1518,14 +1526,16 @@ drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-ru
 | `--quiet` |  | suppress per-file progress lines written to stderr |  |
 | `--lint-third-party` |  |  |  |
 | `--no-preprocess` |  |  |  |
+| `--shared-db` | `<db>` |  |  |
+| `--library-db` |  |  |  |
+| `--no-budget` |  |  |  |
+| `--changed-since` | `<rev>` |  |  |
+| `--counterpart-db` | `<db>` |  |  |
 | `--fix` |  |  |  |
 | `--fix-naming` |  |  |  |
 | `--apply` |  |  |  |
-| `--changed-since` | `<rev>` |  |  |
+| `--fix-rule` | `<id>` |  |  |
 | `--no-stand-down` |  | measurement runs: open no stand-down channel, so a maintenance stand-down from another process cannot cut the run to PARTIAL (exit 4) |  |
-| `--shared-db` | `<db>` | another project index, repeatable: evidence for a closure-dependent dl:ok on a dl:shared unit; on a --db copy inside a _D-RAG folder of a git worktree (1.58) the sibling DBs are taken from the same relative place under the worktree root |  |
-| `--no-budget` |  |  |  |
-| `--counterpart-db` | `<db>` |  |  |
 
 Described in:
 
@@ -2075,6 +2085,7 @@ drag-lint query unit-usage --unit <UnitName> [--in <file.pas>] [--db ...] [--jso
 | `--no-docs` |  |  |  |
 | `--unit` | `U` |  |  |
 | `--public` |  |  |  |
+| `--target` | `<IFoo\|TFoo>` |  |  |
 | `--of` | `<ancestor>` |  |  |
 | `--context` | `N` |  |  |
 | `--resolved` |  | precise callers via resolved call_edges (grouped by target, certain\|ambiguous); a PROPERTY/FIELD name lists its bound accesses [certain, read\|write]; an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha) |  |
@@ -2130,6 +2141,8 @@ drag-lint reconcile-project <App.dpr|.dproj> [--apply] [--to project|library] [-
 | `--full` |  |  |  |
 | `--json` |  |  |  |
 | `--config` | `<path>` |  |  |
+| `--build-config` | `<Release\|Debug\|name>` |  |  |
+| `--no-preprocess` |  |  |  |
 
 Described in:
 
@@ -2220,8 +2233,8 @@ drag-lint repo info (--repo <file> | --project <project file>) [--json|--format 
 drag-lint repo import-fb --connection "<Firebird connection string>" (--repo <file> | --project <project file>) [--replace] (copy the FIB$ registry tables; ALIGNMENT -2 becomes NULL; read-only on Firebird; --replace writes a before-import text backup first; exit 1 failure, 2 schema drift)
 drag-lint repo seed-fb (--connection "<Firebird connection string>" | --ddl <file.sql>[;...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json] (fill an EMPTY repository from the Firebird schema or a DDL script; prints the change set and writes nothing unless --apply or --select; read-only on Firebird)
 drag-lint repo refresh-schema (--connection "<Firebird connection string>" | --ddl <file.sql>[;...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json] (re-read the schema into a filled repository as a change set: new and changed values are checked, vanished ones are unchecked deletes; hand-edited columns are never touched; no --apply = dry run; --select <id file> writes exactly the listed ids; schema 8: also column position, own default, COMPUTED BY, identity, precision, charset, collation, COMMENT ON text, CHECK text, constraint index, sequence options, tables (global temporary, external) and indices, then DL_META schema_facts_version = 8 once every fact change is applied)
-drag-lint repo backup (--repo <file> | --project <project file>) [--format text|sql|zip] [--output <file>]
-drag-lint repo restore --run <run id|run folder|manifest> [--run-dir <folder>] [--repo <file> | --project <project file>] [--apply] [--json]
+drag-lint repo backup (--repo <file> | --project <project file>) [--format text|sql|zip] [--output <file>] (write a backup of the field repository: text = the diffable text file (the default, <repo>.txt), sql = an SQL script of the DDL and one INSERT per row (<repo>.sql), zip = a zip of a consistent copy of the repository file (<repo>.zip); a backup of the DATABASE is repo backup --connection)
+drag-lint repo restore --in <backup file> (--repo <file> | --project <project file>) [--format text|sql|zip] [--replace] (create the repository when missing; give the --format the file was written in; a malformed or damaged backup prints a message, exits 2 and changes nothing) A #DLREPO 7 or 8 text backup restores into the current schema (9, 1.67).
 drag-lint repo gen-memtable --in <csv file> [--name <Name>] [--output <file>] (Pascal source that builds the fields of a TFDMemTable from a field-definition CSV; exit 2 on a bad CSV)
 drag-lint repo gen-param-array (--in <unit.pas> [--dfm <file>] | --project <X.dproj> --all [--only <unit,...>]) [--query <Name>] [--table <Name>] [--step-size <n>] [--progress-form <Form>] [--prepare-queries] [--plan | --apply --project <X.dproj> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] [--json] (FireDAC Array-DML loop from the unit's DFM, inserted as a braced comment before the final end.; no flag prints the block, --plan the diff, --apply writes through ONE compile gate; --prepare-queries first does the IDE assistant's query preparation (each SELECT TFDQuery gets its TFDUpdateSQL INSERT SQL, ObjectView=False, no CachedUpdates; update object / schema adapter renamed ZZZ* (parked, not deleted, so it can be restored), persistent fields removed with their declarations; .dfm + .pas diffs in --plan, both written through the gate); exit 1 a unit refused or no block, 2 bad flags or a baseline that does not build)
 drag-lint repo gen-orm (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]] (new i<T>.PAS + u<T>.PAS ORM units per repository table; 2.0: the u units are runtime units and declare no Register -- gen-orm writes one design-time pair with them, uMicOrmRegister.PAS (the only Register: RegisterComponents('Micronite', ...) over every Tmc<T> of the folder, a unit that still registers itself left to do so) and the design-only package dclMicOrm.dpk (requires rtl, vcl, dbrtl, FireDAC*; contains uMicOrmRegister and every i / u unit; no runtime ORM package exists); --db / --library-db: each uses clause lists the unit the index says declares a symbol, the generator's table where it does not know; dry run prints the diff, --apply writes 7-bit ASCII, an existing file is first copied to <file>.BCKn; prints add to project: per new file; 1.65: an enumeration column (ISENUM) starts at Low(T), streams as its byte via DefineProperties (DB-RAD regions 16 / 17) and is stored as a byte (AsByte) or an integer (any other FIELD_AS_TYPE); 1.66: every u<T> also gets BinWrite / BinRead for the binary object format (DB-RAD regions 18 / 19: one TMicBinaryWriter call per column in name order, BinRead its mirror; an enumeration is one byte, ToByte / FromByte; 1.67: region 19 reads an enumeration with AReader.ReadEnumByte<TEnum>('X'), never TEnum.FromByte); 1.67: the DefineProperties handlers of an enumeration column are Read<X>Byte / Write<X>Byte with X = the column name without '_' (the stream property stays '<column>Byte'); TDate / TTime columns go through TDateTime(fX) in regions 10 / 11 (1.66); --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.
@@ -2271,38 +2284,41 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--output` | `<file>` |  |  |
 | `--in` | `<enum-candidates.json>` |  |  |
 | `--legacy` | `<file.pas\|dir>` |  |  |
-| `--all` |  |  |  |
+| `--replace` |  |  |  |
+| `--ddl` | `<file.sql>` |  |  |
 | `--apply` |  |  |  |
-| `--build-timeout` | `<s>` |  |  |
-| `--project-dfms` |  |  |  |
+| `--select` | `<id file>` |  |  |
+| `--format` |  |  |  |
+| `--name` | `<Name>` |  |  |
 | `--dfm` | `<file>` |  |  |
-| `--no-backup` |  |  |  |
+| `--all` |  |  |  |
 | `--only` | `<unit,...>` |  |  |
-| `--plan` |  |  |  |
-| `--platform` | `<p>` |  |  |
-| `--progress-form` | `<Form>` |  |  |
 | `--query` | `<Name>` |  |  |
-| `--rsvars` | `<bat>` |  |  |
-| `--step-size` | `<n>` |  |  |
 | `--table` | `<Name>` |  |  |
+| `--step-size` | `<n>` |  |  |
+| `--progress-form` | `<Form>` |  |  |
+| `--prepare-queries` |  |  |  |
+| `--plan` |  |  |  |
+| `--no-backup` |  |  |  |
+| `--platform` | `<p>` |  |  |
+| `--rsvars` | `<bat>` |  |  |
+| `--build-timeout` | `<s>` |  |  |
+| `--code-dir` | `<folder>` |  |  |
+| `--fix-callers` |  |  |  |
+| `--run-dir` | `<folder>` |  |  |
+| `--no-manifest` |  |  |  |
+| `--server-dir` | `<folder>` |  |  |
+| `--client-dir` | `<folder>` |  |  |
+| `--save-form` |  |  |  |
+| `--library-db` | `<db>` |  |  |
+| `--project-dfms` |  |  |  |
 | `--unit` | `<UnitName>` |  |  |
 | `--datamodule` | `<Name>` |  |  |
 | `--dataset` | `<Name>` |  |  |
 | `--direction` | `dfm-to-repo` |  |  |
 | `--unit-file` | `<file.pas>` |  |  |
-| `--ddl` | `<file.sql>[;...]` |  |  |
-| `--select` | `<id file>` |  |  |
 | `--dry-run` |  |  |  |
-| `--format` | `text\|sql\|zip` |  |  |
-| `--name` | `<Name>` |  |  |
-| `--replace` |  |  |  |
-| `--prepare-queries` |  |  |  |
-| `--code-dir` | `<folder>` |  |  |
-| `--server-dir` | `<folder>` |  |  |
-| `--client-dir` | `<folder>` |  |  |
-| `--save-form` | `<legacy\|current>` |  |  |
 | `--overwrite-edited` | `<id,...\|all>` |  |  |
-| `--fix-callers` |  |  |  |
 | `--tests-dir` | `<folder>` |  |  |
 | `--from` | `<table>` |  |  |
 | `--to` | `<table>` |  |  |
@@ -2312,8 +2328,6 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--view` | `<V>` |  |  |
 | `--kinds` | `<list>` |  |  |
 | `--include-edited` |  |  |  |
-| `--run-dir` | `<folder>` |  |  |
-| `--no-manifest` |  |  |  |
 | `--safe-path` |  |  |  |
 | `--rename` | `<OLD=NEW[,...]>` |  |  |
 | `--order` | `<A,B,...>` |  |  |
@@ -2417,8 +2431,8 @@ drag-lint resolve-dbs [--platform win32|win64]   (library-<Platform>-<Compiler>.
 | --- | --- | --- | --- |
 | `--platform` |  |  |  |
 | `--config` | `<path>` |  |  |
-| `--repo` | `<file>` |  |  |
 | `--json` |  |  |  |
+| `--repo` | `<file>` |  |  |
 
 Described in:
 
@@ -2456,18 +2470,19 @@ Described in:
 Rules carry CWE, CERT and MISRA ids and their OWASP Top 10 (2021) class; --labels prints the ids, rules --standard filters, JSON has a compliance field.
 
 ```text
-drag-lint rules [--json] [--category <name>] [--standard cwe|cert|misra] [--rule <id>[,<id>]] [--rules-dir <dir>] [--target-compiler <ver|auto> [--project <.dproj>]] - list every lint rule (catalog; each labelled rule shows its CWE/CERT/MISRA ids, --json adds `compliance`; --standard lists only rules labelled under it; --rule <id>[,<id>] lists only those rules, an unknown id is exit 2)
+drag-lint rules [--json] [--category <name>] [--standard cwe|cert|misra] [--rule <id>[,<id>]] [--rules-dir <dir>] [--target-compiler <ver|auto> [--project <.dproj>]] - list every lint rule (catalog; each labelled rule shows its CWE/CERT/MISRA ids, --json adds `compliance` and needs_compiler / compat_since / target_active; --standard lists only rules labelled under it; --rule <id>[,<id>] lists only those rules, an unknown id is exit 2)
+drag-lint rules disable|enable --rule <id> --scope line|unit|project [--in <F> --line <N>] --reason "<text>" [--project <.dproj>] [--config <drag-lint-lint.json>] [--json|--format json]   (line = a dl:ok marker on the line; unit / project = rule_overrides in the project lint config, with reason and date; enable undoes one disable)
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
 | `--json` |  |  |  |
 | `--category` | `<name>` |  |  |
-| `--standard` | `cwe\|cert\|misra` |  |  |
-| `--rule` | `<id>[,<id>]` |  |  |
+| `--standard` |  |  |  |
+| `--rule` | `<id>` |  |  |
 | `--rules-dir` | `<dir>` |  |  |
-| `--project` | `<X.dproj>` |  |  |
 | `--target-compiler` | `<ver\|auto>` |  |  |
+| `--project` | `<.dproj>` |  |  |
 | `--scope` | `line\|unit\|project` |  |  |
 | `--in` | `<F>` |  |  |
 | `--line` | `<N>` |  |  |
@@ -2539,13 +2554,14 @@ Described in [sbom](../../docs/wiki/sbom.md).
 Table-by-table reference of the SQLite index file: every table, column, key, writer pass and schema version 23 to 27.
 
 ```text
-drag-lint schema --db <file.sqlite> [--format text|json] [--output <file>] (self-documenting LIVE index schema: schema_version + tables + columns + row counts, read-only)
+drag-lint schema --db <file.sqlite> [--format text|json] [--json] [--output <file>] (self-documenting LIVE index schema: schema_version + tables + columns + row counts, read-only)
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
 | `--db` | `<file.sqlite>` |  |  |
 | `--format` |  |  |  |
+| `--json` |  |  |  |
 | `--output` | `<file>` |  |  |
 
 Described in:

@@ -55,7 +55,18 @@
       "type": "cli",
       "verb": "query",
       "sub": "implementors",
-      "example": "drag-lint query implementors --target IJob.Execute --db app.sqlite"
+      "example": "drag-lint query implementors --target IJob.Execute --db app.sqlite",
+      "usage": "drag-lint query implementors --target <IFoo|TFoo> --db <file.sqlite> [same flags] (alias of the implementors verb; --name is accepted for --target)",
+      "flags": [
+        {
+          "name": "--target",
+          "arg": "<IFoo|TFoo>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        }
+      ]
     },
     {
       "type": "mcp",

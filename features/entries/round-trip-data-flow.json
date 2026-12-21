@@ -13,7 +13,98 @@
       "type": "cli",
       "verb": "ask",
       "example": "drag-lint ask round-trip --target <Form>.<Control> --mode data-flow --project <P.dproj> --open",
-      "usage": "drag-lint ask round-trip --target <Form>.<Control> --mode full|data-flow (which picture of the trace is drawn; full is the default, the text answer is the same)"
+      "usage": "drag-lint ask round-trip --target <Form>.<Control> --mode full|data-flow (which picture of the trace is drawn; full is the default, the text answer is the same)",
+      "flags": [
+        {
+          "name": "--target",
+          "arg": "<T>"
+        },
+        {
+          "name": "--project",
+          "arg": "<P.dproj>"
+        },
+        {
+          "name": "--in",
+          "arg": "<U.pas>"
+        },
+        {
+          "name": "--db",
+          "arg": "<idx>"
+        },
+        {
+          "name": "--to",
+          "arg": "<B>"
+        },
+        {
+          "name": "--server-db",
+          "arg": "<idx>"
+        },
+        {
+          "name": "--sql-db",
+          "arg": "<idx>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<idx>",
+          "summary": "the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index)."
+        },
+        {
+          "name": "--depth",
+          "arg": "N"
+        },
+        {
+          "name": "--cap",
+          "arg": "N"
+        },
+        {
+          "name": "--surface-cap",
+          "arg": "N"
+        },
+        {
+          "name": "--control",
+          "arg": "<C>"
+        },
+        {
+          "name": "--mode",
+          "summary": "write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;"
+        },
+        {
+          "name": "--max-rows",
+          "arg": "N"
+        },
+        {
+          "name": "--since",
+          "arg": "<rev|YYYY-MM-DD>"
+        },
+        {
+          "name": "--min-support",
+          "arg": "N"
+        },
+        {
+          "name": "--out-root",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--pairs-file",
+          "arg": "<f.json>"
+        },
+        {
+          "name": "--allow-stale"
+        },
+        {
+          "name": "--plain"
+        },
+        {
+          "name": "--open"
+        },
+        {
+          "name": "--resolve-only"
+        },
+        {
+          "name": "--question",
+          "arg": "<id>"
+        }
+      ]
     }
   ],
   "audience": "both",
@@ -25,9 +116,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-15",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.68.3-alpha",
+    "build": "2.0.0",
     "surfaceHash": "cee4e8d42ef5acbecea97f9673eaad7b3cb3b2c297e778e82ddee1a44498219a"
   }
 }

@@ -12,7 +12,39 @@
     {
       "type": "cli",
       "verb": "sql",
-      "example": "drag-lint sql --query <select> --db <db> --json --output-encoding utf8"
+      "example": "drag-lint sql --query <select> --db <db> --json --output-encoding utf8",
+      "usage": "drag-lint sql --query \"SELECT ...\" | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N] [--timeout-ms N] [--output <file>] (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms; ask `schema --format json` for the columns)",
+      "flags": [
+        {
+          "name": "--query"
+        },
+        {
+          "name": "--in",
+          "arg": "<q.sql>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--format"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--limit",
+          "arg": "N"
+        },
+        {
+          "name": "--timeout-ms",
+          "arg": "N"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>"
+        }
+      ]
     }
   ],
   "audience": "both",
@@ -41,9 +73,9 @@
     "build": "1.35.0-alpha"
   },
   "verified": {
-    "date": "2026-11-18",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.52.0-alpha",
+    "build": "2.0.0",
     "surfaceHash": "b5f80ced846660c364a5479dac4f078746b2addadc27f3fe64fdfc3338ac9bd4"
   }
 }
