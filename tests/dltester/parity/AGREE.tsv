@@ -1703,3 +1703,13 @@ autodoc__run_doc_stacked_region_preserves_prose	3899eb40a	PASS	PASS	exe
 autodoc__run_doc_stale_param	3899eb40a	PASS	PASS	exe
 autodoc__run_doc_unmarked_block_byte_identical	3899eb40a	PASS	PASS	exe
 autodoc__run_doc_xml_escape	3899eb40a	PASS	PASS	exe
+autodoc__run_docrules_catalog	3899eb40a	PASS	PASS	exe
+autofix__run_fix_fixtures	3899eb40a	PASS	PASS	exe
+autofix__run_fix_project	3899eb40a	PASS	PASS	exe
+autofix__run_fix_risky_tag	3899eb40a	PASS	PASS	exe
+autofix__run_fix_single	3899eb40a	PASS	PASS	exe
+autofix__run_fix_stale_index_guard	3899eb40a	PASS	PASS	exe
+autofix__run_fix_unit	3899eb40a	PASS	PASS	exe
+autofix__run_fixable_catalog	3899eb40a	PASS	PASS	exe
+autofix__run_v151_wid_scm_fixers	3899eb40a	PASS	PASS	exe
+autofix__v151-FIX-OLD__run_v151_FIX-OLD_fixers	3899eb40a	PASS	PASS	exe

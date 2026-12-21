@@ -23,6 +23,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('stale-guard: index exits 0', 'c01')]
     [TestCase('stale-guard: db built', 'c02')]
     [TestCase('stale-guard: shifted file has else at the stale reference line 25', 'c03')]

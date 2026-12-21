@@ -1,0 +1,29 @@
+# autofix__run_fixable_catalog	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF04 AGREE run
+self-assignment fixable=true	static+runtime	1	
+redundant-parentheses fixable=true	static+runtime	1	
+redundant-cast fixable=true	static+runtime	1	
+redundant-not-not fixable=true	static+runtime	1	
+redundant-as-tobject fixable=true	static+runtime	1	
+boolean-comparison-true fixable=true	static+runtime	1	
+reserved-word-casing fixable=true	static+runtime	1	
+redundant-assigned-free fixable=true	static+runtime	1	
+off-by-one-count fixable=true	static+runtime	1	
+doc-drift fixable=true	static+runtime	1	
+missing-doc fixable=true	static+runtime	1	
+method-pascalcase fixable=true	static+runtime	1	
+local-var-casing fixable=true	static+runtime	1	
+const-casing fixable=true	static+runtime	1	
+field-name-prefix fixable=true	static+runtime	1	
+param-name-prefix fixable=true	static+runtime	1	
+type-name-prefix fixable=true	static+runtime	1	
+nil-comparison fixable=true	static+runtime	1	
+uppercase-compare fixable=true	static+runtime	1	
+uppercase-compare-always-false fixable=true	static+runtime	1	
+uppercase-compare-always-false severity=error	static+runtime	1	
+unused-local fixable=true	static+runtime	1	
+cyclomatic-complexity fixable=false	static+runtime	1	
+local-field-prefix fixable=true	static+runtime	1	
+raise-bare-exception fixable=true	static+runtime	1	
+every id in fixable-ids.txt is fixable (missing: <*>)	static+runtime	1	
+no fixable rule is absent from fixable-ids.txt (extra: <*>)	static+runtime	1	
+fixable-ids.txt has no duplicate ids	static+runtime	1	

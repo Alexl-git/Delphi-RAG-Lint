@@ -23,6 +23,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('self-assignment fixable=true', 'c01')]
     [TestCase('redundant-parentheses fixable=true', 'c02')]
     [TestCase('redundant-cast fixable=true', 'c03')]

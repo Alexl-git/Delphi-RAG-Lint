@@ -1,0 +1,7 @@
+# autofix__v151-FIX-OLD__run_v151_FIX-OLD_fixers	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF04 AGREE run
+<*>: rule fires before the fix (<*> > <*>)	static+runtime	9	
+<*>: --fix --compile-gate exit 0	static+runtime	9	
+<*>: written bytes = FoUnit.expected.pas	static+runtime	9	
+<*>: the written project builds	static+runtime	9	
+<*>: <*> finding(s) left (expected <*>)	static+runtime	9	
+at least one case found	static	1	SKIP-ARM not printed in the seed run
