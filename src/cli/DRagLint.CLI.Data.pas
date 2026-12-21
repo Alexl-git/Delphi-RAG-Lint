@@ -12,7 +12,7 @@ unit DRagLint.CLI.Data;
      data resume  --job-dir <dir> [--conn-file <f> | --conn-env <VAR>] [--password-stdin] [--verbose] [--json]
      data discard --job-dir <dir> [--json]
 
-   No verb takes an existing database as a write target (S3): export writes a NEW folder through the CSV module, and
+   No verb takes an existing database as a write target (S3, SPEC Q1; E_TARGET_NOT_NEW): export writes a NEW folder through the CSV module, a later data import only into a NEW or job-owned target, and
    discard deletes only a folder whose journal says this job created it and which holds nothing a data export does not
    write. No credential on the command line (S6): --conn / --password are refused; the connection comes from a file or
    an environment variable, a password from stdin. Parses its own flags; exit 0 done, 1 done with module warnings,
@@ -347,16 +347,17 @@ begin
       if pArgs.Json then
         Continue;
       if VList[i].Usable then
-        Writeln(Format('  %-10s %-12s %s  protocol %d..%d  %d-bit  caps %s  %s%s%s', [VList[i].Kind, VList[i].Rule,
+        Writeln(Format('  %-10s %-12s %s  protocol %d..%d  %d-bit  caps %s  %s%s%s  [%s]', [VList[i].Kind, VList[i].Rule,
           VList[i].Version, VList[i].ProtocolMin, VList[i].Protocol, VList[i].Bitness, string.Join(',', VList[i].Caps),
           VList[i].Path, (if VList[i].Warning <> '' then '  (warning: ' + VList[i].Warning + ')' else ''),
-          (if not VUsed then '  (not used: an earlier rule found this kind)' else '')]))
+          (if not VUsed then '  (not used: an earlier rule found this kind)' else ''), PmModuleStatus(VList[i].Kind)]))
       else
         Writeln(Format('  %-10s %-12s UNUSABLE %s: %s  %s%s', [VList[i].Kind, VList[i].Rule, VList[i].Code,
           VList[i].Reason, VList[i].Path, (if not VUsed then '  (not used: an earlier rule found this kind)' else '')]));
     end;
     VRoot.AddPair('modules', VArray);
     VArray := nil;
+    VRoot.AddPair('known_kinds', PmKnownKindsJson);
     if pArgs.Json then
       Writeln(VRoot.ToJSON)
     else if VList = nil then
@@ -577,6 +578,13 @@ begin
     Exit(Usage('data export needs --kind <k>'));
   if pArgs.OutDir = '' then
     Exit(Usage('data export needs --output <new folder>'));
+  { Q1 (S3): an existing file (a database) or a non-empty folder is never a write target; refused before any module starts }
+  if TFile.Exists(pArgs.OutDir) or (TDirectory.Exists(pArgs.OutDir) and not TDirectory.IsEmpty(pArgs.OutDir)) then
+  begin
+    ErrLine(Format('data: REFUSED %s: %s exists: data export writes only a NEW folder (never an existing database or file)',
+      [E_TARGET_NOT_NEW, TPath.GetFullPath(pArgs.OutDir)]));
+    Exit(EXIT_USAGE);
+  end;
   VOptions := Default(TPmExportOptions);
   VOptions.Timeouts := Timeouts(pArgs, '', VError);
   if VError <> '' then
