@@ -4391,7 +4391,7 @@
       "title": "change-signature",
       "about": "Adds, removes or reorders one parameter of a routine at its declaration, implementation and every certain call site",
       "wikiPage": "change-signature",
-      "usage": "change-signature --name <QName[/N]> (--add \"<decl>=<default>\" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]",
+      "usage": "change-signature --name <QName[/N]> (--add \"<decl>=<default>\" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--format text|json] [--no-backup] [--no-compile-gate] [--library-db <db>|none] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]",
       "summary": "- add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also declares it with that default (last position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site.     Limits: comments inside a rewritten parameter or argument list are dropped; a multi-line call is joined onto its first line; any unresolved reference carrying the routine's name refuses the plan.",
       "params": [
         {
@@ -4456,12 +4456,23 @@
           "kind": "switch"
         },
         {
+          "name": "--format",
+          "arg": "text|json",
+          "kind": "enum",
+          "values": ["text", "json"]
+        },
+        {
           "name": "--no-backup",
           "kind": "switch"
         },
         {
           "name": "--no-compile-gate",
           "kind": "switch"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<db>|none",
+          "kind": "db"
         },
         {
           "name": "--project",
@@ -4499,6 +4510,12 @@
             ["--plan"],
             ["--apply"],
             ["--preview-json"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--json"],
+            ["--format"]
           ]
         }
       ]
@@ -11540,7 +11557,7 @@
       "title": "Create Overload: a second routine of the same name whose body calls the original",
       "about": "Adds an overload of a routine whose body calls the original; plan by default, every refusal named, --apply through the compile gate",
       "wikiPage": "create-overload",
-      "usage": "create-overload --name <QName[/N]> --signature \"<parameter list>\" [--body-args \"<a,b>\"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json]",
+      "usage": "create-overload --name <QName[/N]> --signature \"<parameter list>\" [--body-args \"<a,b>\"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json|--format text|json]",
       "summary": "see wiki page: create-overload",
       "params": [
         {
@@ -11624,6 +11641,12 @@
         {
           "name": "--json",
           "kind": "switch"
+        },
+        {
+          "name": "--format",
+          "arg": "text|json",
+          "kind": "enum",
+          "values": ["text", "json"]
         }
       ],
       "exclusive": [
@@ -11633,6 +11656,12 @@
             ["--plan"],
             ["--apply", "--project"],
             ["--preview-json"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--json"],
+            ["--format"]
           ]
         }
       ]
