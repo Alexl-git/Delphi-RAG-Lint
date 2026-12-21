@@ -507,6 +507,7 @@ begin
     Exit;
   end;
   Result.Project:= Proj[0];
+  Result.LibraryDbs:= AArgs.LibraryDbs;
   Result.Status := 'dry-run';
 end;
 

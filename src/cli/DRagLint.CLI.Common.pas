@@ -420,6 +420,7 @@ type
     GhostUnit  : string; // --unit <real .pas to overlay | convert-apply target .pas>
     ConvertUnits: TArray<string>; // every --unit in order (convert-apply batch mode, C13 b2); GhostUnit is the last
     GhostBuffer: string; // --buffer <temp file holding the buffer>
+    FromStdIn  : Boolean; // verify-edit --stdin (v210 TAILS21B: was read with FindCmdLineSwitch from the process command line)
     // AutoDocument (whole-unit batch): --unit <file.pas> for the `document`
     // command means "document every public decl in this unit". It shares the
     // --unit flag with ghost-check's GhostUnit, so it is parsed into a DISTINCT
@@ -639,6 +640,7 @@ type
     Project: string;
     Reason : string;
     Ms     : Int64;
+    LibraryDbs: TArray<string>; { v210 TAILS21B: every --library-db the verb received, forwarded to the child index }
   end;
 
 { Declared up here because the MANIFEST index path uses them well before the
@@ -2257,6 +2259,12 @@ var
   Watch   : TStopwatch;
 begin
   Cmd:= Format('"%s" index --project "%s" --db "%s"', [ParamStr(0), ARx.Project, ARx.Db]);
+  { v210 TAILS21B (UNWITHFIX): without the verb's --library-db the child re-index kept the bindings of the last library run
+    and only warned; none given = the child resolves the same manifest library as the verb did }
+  var LibArgs: TArray<string>;
+  SetLength(LibArgs, Length(ARx.LibraryDbs));
+  for var I:= 0 to High(ARx.LibraryDbs) do LibArgs[I]:= Format(' --library-db "%s"', [ARx.LibraryDbs[I]]);
+  Cmd:= Cmd + string.Join('', LibArgs);
   FillChar(SI, SizeOf(SI), 0);
   SI.cb         := SizeOf(SI);
   SI.dwFlags    := STARTF_USESHOWWINDOW;
