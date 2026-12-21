@@ -48,12 +48,13 @@ uses
   DragLint.Plugin.FieldToPropertyModel;
 
 const
-  OWNER_ORDER: array[0..15] of string = (
+  { 2.2 D09: Split Data Module... is appended last (the datamodule split IDE command) }
+  OWNER_ORDER: array[0..16] of string = (
     'Rename Symbol...', 'Change Signature...', 'Create Overload...', 'Move Member...', 'Safe Delete Symbol...',
     'Extract Method (selection)... (Ctrl+Alt+M)', 'Extract Constant (literal at cursor)...', 'Extract Interface...',
     'Extract Superclass...', 'Convert Public Field to Property at Cursor', 'Enum Record Helper (symbol)...',
     'Lazy Initialization...', 'Narrow Parameter Type...', 'Remove with Statement...', 'Helpers of Type...',
-    'Allow a Finding on This Line...');
+    'Allow a Finding on This Line...', 'Split Data Module...');
 
 function PluginFile(const pName: string): string;
 begin

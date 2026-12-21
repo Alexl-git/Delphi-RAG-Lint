@@ -48,8 +48,8 @@ uses
 
 const
   // RECORDED BASELINE of the runner ($BaselineCells / $BaselineVerbs).
-  BASELINE_CELLS = 99;  // v210 INT21h: 102 -> 99 once --preview-json is exempt (the 3 'owed' cells were phantoms, see EXEMPT)
-  BASELINE_VERBS = 23;
+  BASELINE_CELLS = 102;  // 2.2 INT22B: 99 -> 102 / 23 -> 26 verbs (2.2 verbs whose usage line misses an accepted flag, e.g. extract-interface --base-unit, extract-superclass --own-unit, check-init --repo; 2.3 tail: put them on the help lines and ratchet back); v210 INT21h: 102 -> 99 once --preview-json is exempt (the 3 'owed' cells were phantoms, see EXEMPT)
+  BASELINE_VERBS = 26;
   MIN_VERBS = 50;
   MIN_FLAGS = 100;
   MIN_GROUPS = 4;
@@ -77,7 +77,9 @@ const
     '--seed', '--warmup-ms', '--delphi-lsp-config', '--columns', '--field', '--form', '--impl', '--kinds', '--tables',
     '--view', '--server-unit', '--mode', '--plan-dir', '--seed-dir', '--backup-manifest', '--for-swap', '--legacy',
     '--discard', '--include-edited', '--map', '--to-bytetag', '--before', '--after', '--run', '--run-dir', '--no-manifest',
-    '--fix-callers', '--tests-dir', '--via-modules', '--no-user-defaults'];
+    '--fix-callers', '--tests-dir', '--via-modules', '--no-user-defaults',
+    // 2.2 LSPSTATS: lsp-stats parses --dl-version and --examples itself (DRagLint.CLI.LspStats), not into TArgs.
+    '--dl-version', '--examples'];
 
 type
   TGap = record

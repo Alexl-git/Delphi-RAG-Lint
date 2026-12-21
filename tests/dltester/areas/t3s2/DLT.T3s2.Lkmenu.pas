@@ -31,6 +31,7 @@ type
 implementation
 
 uses
+  DLT.Temp,
   System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
@@ -53,7 +54,7 @@ end;
 procedure TDLT3s2LkmenuTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
-  var Out: string:= TPath.Combine(TPath.GetTempPath, 'dlt-lkmenu-' + TPath.GetGUIDFileName(False));
+  var Out: string:= TPath.Combine(TDLTemp.NewTestDir('t3s2', 'lkmenu'), 'dlt-lkmenu-' + TPath.GetGUIDFileName(False));
   var Ok: Boolean:= False;
   try
     TDirectory.CreateDirectory(Out);

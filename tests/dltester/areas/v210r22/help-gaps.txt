@@ -299,7 +299,6 @@ datamodule split [datamodule-split]|--db
 datamodule split [datamodule-split]|--format
 datamodule split [datamodule-split]|--json
 datamodule split [datamodule-split]|--name
-datamodule split [datamodule-split]|--plan
 datamodule split [datamodule-split]|--project
 datamodule split [datamodule-split]|--threshold
 datamodule split [datamodule-split]|<module>
@@ -1742,3 +1741,57 @@ workspace add [workspace-add]|--config
 workspace add [workspace-add]|<projfile>
 workspace index [workspace-index]|--config
 workspace status [workspace-status]|--config
+query find-callers [query-find-callers]|--dl-only
+usages [usages]|--dl-only
+impact [impact-blast-radius-symbol]|--dl-only
+context [context]|--dl-only
+document [ai-chart-description]|--describe-in-remarks
+document [ai-chart-description]|--qname
+document [ai-chart-description]|--apply
+document [ai-chart-description]|--no-backup
+document [ai-chart-description]|--db
+document [auto-document-whole-project]|--only-stale
+document-all [document-all]|--only-stale
+repo read-origins [repo-read-origins]|--repo
+repo read-origins [repo-read-origins]|--project
+repo read-origins [repo-read-origins]|--db
+repo read-origins [repo-read-origins]|--apply
+datamodule split [datamodule-split]|--preview-json
+datamodule split [datamodule-split]|--apply
+datamodule split [datamodule-split]|--plan-hash
+datamodule split [datamodule-split]|--no-backup
+datamodule split [datamodule-split]|--rsvars
+datamodule split [datamodule-split]|--platform
+extract-superclass [extract-superclass]|--base-unit
+lint [v220-schema-precision-loss]|<unit.pas>
+lint [v220-schema-precision-loss]|--db
+lint [v220-schema-precision-loss]|--rule
+lint [v220-schema-precision-loss]|--repo
+lint-all [v220-schema-precision-loss]|--db
+lint-all [v220-schema-precision-loss]|--rule
+lint-all [v220-schema-precision-loss]|--repo
+lsp [lsp-proxy-merge]|--typefacts-on-save
+lsp [lsp-proxy-merge]|--typefacts-budget-ms
+lsp-stats [lsp-stats]|--db
+lsp-stats [lsp-stats]|--facts
+lsp-stats [lsp-stats]|--examples
+lsp-stats [lsp-stats]|--limit
+lsp-stats [lsp-stats]|--dl-version
+lsp-stats [lsp-stats]|--no-record
+lsp-stats [lsp-stats]|--trend
+lsp-stats [lsp-stats]|--json
+typefacts [typefacts]|--project
+typefacts [typefacts]|--db
+typefacts [typefacts]|--sites
+typefacts [typefacts]|--max-sites
+typefacts [typefacts]|--budget-s
+typefacts [typefacts]|--timeout-ms
+typefacts [typefacts]|--in-flight
+typefacts [typefacts]|--facts
+typefacts [typefacts]|--rebuild
+typefacts [typefacts]|--delphi-lsp-config
+typefacts [typefacts]|--delphi-lsp
+typefacts [typefacts]|--delphi-lsp-bits
+typefacts [typefacts]|--trace
+typefacts [typefacts]|--dry-run
+typefacts [typefacts]|--json

@@ -44,11 +44,12 @@ type
 implementation
 
 uses
+  DLT.Temp,
   DragLint.Plugin.AiDescribeModel;
 
 function ScratchFile: string;
 begin
-  Result:= TPath.Combine(TPath.Combine(TPath.GetTempPath, 'dlt-aidesc4-' + TGUID.NewGuid.ToString), 'drag-lint\settings.json');
+  Result:= TPath.Combine(TPath.Combine(TDLTemp.NewTestDir('v220aidesc4', 'model'), 'dlt-aidesc4-' + TGUID.NewGuid.ToString), 'drag-lint\settings.json');
 end;
 
 procedure DropScratch(const pFile: string);

@@ -28,13 +28,14 @@ type
 implementation
 
 uses
+  DLT.Temp,
   System.SysUtils,
   System.IOUtils,
   DLT.T4fs16.H2Common;
 
 function NewDb: string;
 begin
-  Result:= TPath.Combine(TPath.GetTempPath, 'h2exec-' + TGUID.NewGuid.ToString.Substring(1, 8) + '.sqlite');
+  Result:= TPath.Combine(TDLTemp.NewTestDir('t220psf22f', 'h2exec'), 'h2exec-' + TGUID.NewGuid.ToString.Substring(1, 8) + '.sqlite');
   TH2.Exec(Result, 'CREATE TABLE t(k INTEGER, v TEXT)');
 end;
 

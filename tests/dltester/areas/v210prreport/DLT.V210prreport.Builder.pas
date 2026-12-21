@@ -263,7 +263,8 @@ end;
 
 procedure TDLPrBuilderTest.GhSampleLinesArePinned;
 begin
-  var Page:= TFile.ReadAllText(TDLPaths.Repo('docs\wiki\pr-report.md'), TEncoding.UTF8);
+  { line ends normalised: the checkout may hold the page with CRLF }
+  var Page:= TFile.ReadAllText(TDLPaths.Repo('docs\wiki\pr-report.md'), TEncoding.UTF8).Replace(#13#10, #10);
   Assert.Contains(Page, 'gh pr comment <number> --body-file pr-comment.md'#10);
   Assert.Contains(Page, 'gh pr comment <number> --edit-last --body-file pr-comment.md'#10);
   Assert.Contains(Page, 'drag-lint pr-report --project App.dproj --base origin/main --previous <store>\App\<base revision>.zip'

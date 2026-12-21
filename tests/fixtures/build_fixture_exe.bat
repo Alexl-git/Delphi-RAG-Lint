@@ -22,7 +22,7 @@ set DCU=%TEMP%\draglint_fixture_dcu
 if not exist "%DCU%" mkdir "%DCU%"
 if exist "%HERE%%NAME%.exe" del /q "%HERE%%NAME%.exe"
 call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat" >NUL
-dcc64 -Q -E%HERE% "-NU%DCU%" -NSSystem;Xml;Data;Datasnap;Web;Soap;Winapi;System.Win;Data.Win;Xml.Win -U%S%\preprocess;%S%\core;%S%\config;%S%\context;%S%\diagnostics;%S%\doc;%S%\forms;%S%\index;%S%\lint;%S%\lsp;%S%\mcp;%S%\output;%S%\parser;%S%\project;%S%\query;%S%\refactor;%S%\report;%S%\resolver;%S%\sql;%S%\storage;%S%\workspace;%S%\analysis;%S%\..\third_party\delphi-tree-sitter %HERE%%NAME%.dpr > "%HERE%%NAME%_build.txt" 2>&1
+dcc64 -Q -E%HERE% "-NU%DCU%" -NSSystem;Xml;Data;Datasnap;Web;Soap;Winapi;System.Win;Data.Win;Xml.Win -U%S%\preprocess;%S%\core;%S%\config;%S%\context;%S%\diagnostics;%S%\doc;%S%\forms;%S%\index;%S%\lint;%S%\lint\v151;%S%\lint\v220;%S%\ai;%S%\charts;%S%\cli;%S%\pipemod;%S%\site;%S%\lint\fixers;%S%\lint\v152;%S%\lint\v154;%S%\lint\v156;%S%\lint\v163;%S%\lint\v164;%S%\lint\v165;%S%\lint\v166;%S%\lint\v167;%S%\lint\v168;%S%\lint\v169;%S%\lint\v171;%S%\lint\v200;%S%\lint\v210;%S%\lsp;%S%\mcp;%S%\output;%S%\parser;%S%\project;%S%\query;%S%\refactor;%S%\report;%S%\resolver;%S%\sql;%S%\storage;%S%\workspace;%S%\analysis;%S%\..\third_party\delphi-tree-sitter %HERE%%NAME%.dpr > "%HERE%%NAME%_build.txt" 2>&1
 if not exist "%HERE%%NAME%.exe" (echo FAIL: build failed: %NAME% && type "%HERE%%NAME%_build.txt" && exit /b 1)
 REM The storage loads sqlite3.dll from the EXE's own folder (FireDAC -314
 REM otherwise), and the parser needs the tree-sitter DLLs: stage the engine's.

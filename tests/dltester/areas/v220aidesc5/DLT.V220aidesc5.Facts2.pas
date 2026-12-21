@@ -32,6 +32,7 @@ type
 implementation
 
 uses
+  DLT.Temp,
   System.SysUtils,
   System.IOUtils,
   DRagLint.Ai.Describe,
@@ -125,7 +126,7 @@ procedure TDLV220Facts2Test.FactsByteCapSettingOverridesTheDefault;
 begin
   var Err: string;
   Assert.AreEqual(CAP_DEFAULT, DefaultAiDescribeSettings.MaxFactsBytes, 'default is 128 KiB');
-  var Path:= TPath.Combine(TPath.GetTempPath, 'dl-v220aidesccap-' + TGuid.NewGuid.ToString + '.json');
+  var Path:= TPath.Combine(TDLTemp.NewTestDir('v220aidesc5', 'facts2'), 'dl-v220aidesccap-' + TGuid.NewGuid.ToString + '.json');
   try
     TFile.WriteAllText(Path, '{"aiDescribe": {"maxFactsBytes": 262144}}');
     Assert.AreEqual(CAP_CUSTOM, LoadAiDescribeSettings(Path, Err).MaxFactsBytes, 'the setting overrides the default');

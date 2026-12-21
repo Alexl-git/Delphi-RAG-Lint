@@ -52,6 +52,7 @@ const
   { 2.1 F0x: eight more Refactor items (Change Signature, Create Overload, Extract Interface, Extract Superclass, Lazy
     Initialization, Move Member, Narrow Parameter Type, Remove with Statement); their order is pinned by area v210f07. }
   ADDED_21 = 8;
+  ADDED_22 = 1; // 2.2 D09: Split Data Module...
   HANDLER_UNIT = 'DragLint.Plugin.';
   MOVED: array[0..6] of record Caption, Handler, OldPath: string end = (
     (Caption: 'Rename Symbol...'; Handler: 'Editor.InvokeRename'; OldPath: ROOT),
@@ -105,7 +106,7 @@ begin
   var Under: Integer:= 0;
   for var Path in FRows.Keys do
     if Path.StartsWith(REFACTOR) then Inc(Under);
-  Assert.AreEqual<Integer>(Length(MOVED) + 1 + ADDED_21, Under, 'items under Refactor (the moved seven, Extract Constant and the eight 2.1 items)');
+  Assert.AreEqual<Integer>(Length(MOVED) + 1 + ADDED_21 + ADDED_22, Under, 'items under Refactor (the moved seven, Extract Constant, the eight 2.1 items and Split Data Module (2.2))');
 end;
 
 procedure TDLV169RefactorMenuTest.M2_NoneLeftAtTheOldPlace;

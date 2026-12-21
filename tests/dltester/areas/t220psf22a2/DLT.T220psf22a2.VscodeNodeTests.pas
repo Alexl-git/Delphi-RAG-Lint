@@ -36,6 +36,7 @@ uses
   System.IOUtils,
   System.Generics.Collections,
   DLT.Process,
+  DLT.Temp,
   DLT.Paths;
 
 const
@@ -65,7 +66,7 @@ begin
   FNoNode:= Node = '';
   if FNoNode then
     Exit;
-  var Work: string:= TPath.Combine(TPath.GetTempPath, 'dlt_vscodenode_' + TGuid.NewGuid.ToString.Substring(1, 8));
+  var Work: string:= TDLTemp.NewTestDir('t220psf22a2', 'vscodenode');
   TDirectory.CreateDirectory(Work);
   var Exits: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
   var BadExits: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
