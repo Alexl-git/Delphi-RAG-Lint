@@ -24,6 +24,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('index exits 0', 'c01')]
     [TestCase('document --apply #1 exits 0', 'c02')]
     [TestCase('no breakable /// line exceeds 100 chars', 'c03')]

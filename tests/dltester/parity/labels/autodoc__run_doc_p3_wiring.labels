@@ -1,0 +1,13 @@
+# autodoc__run_doc_p3_wiring	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF03\scratch\seed\tests__autodoc__run_doc_p3_wiring.ps1.log
+index exits 0	static+runtime	1	
+1. PRECONDITION: the DI extractor produced a di_bindings row for the fixture shape	static+runtime	1	
+apply exits 0	static+runtime	1	
+2. de-vacuator: TFolderService got a doc block	static+runtime	1	
+2. TFolderService renders "Registered as: IFolderService (singleton)"	static+runtime	1	
+3. TUnregistered has NO "Registered as:" line	static+runtime	1	
+4. a second apply after a reindex is byte-identical	static+runtime	1	
+5. TFolderService renders a "Dataset:" line from the seeded orm_links row	static+runtime	1	
+5. it names the relation and its leading columns, in position order	static+runtime	1	
+5. the DI half is still rendered alongside it	static+runtime	1	
+ENCODING: the applied file is strict 7-bit ASCII	static+runtime	1	
+ENCODING: the applied file has no bare LF (CRLF throughout)	static+runtime	1	

@@ -23,6 +23,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('index exits 0', 'c01')]
     [TestCase('document --apply exits 0', 'c02')]
     [TestCase('CONTROL: the engine ADDED its mined exception cref EOther (repair path ran)', 'c03')]

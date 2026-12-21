@@ -25,6 +25,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('Scenario A: index exits 0', 'c01')]
     [TestCase('Scenario A: dry-run exits 0', 'c02')]
     [TestCase('Scenario A: dry-run reports the exact counts (4 tags, 2 blocks)', 'c03')]

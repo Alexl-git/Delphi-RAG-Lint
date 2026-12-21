@@ -1,0 +1,51 @@
+# autodoc__run_doc_project_tags	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF03\scratch\seed\tests__autodoc__run_doc_project_tags.ps1.log
+setup: ProjA's index does NOT hold uB	static+runtime	1	
+setup: ProjB's index does NOT hold uA	static+runtime	1	
+setup: the legacy block is in place	static+runtime	1	
+setup: the unit is NOT marked dl:shared (participation is derived)	static+runtime	1	
+A: document --apply ran	static+runtime	1	
+A: ProjB's caller SURVIVES (the ENG-4 loss)	static+runtime	1	
+A: an entry in a unit no index holds survives, untagged	static+runtime	1	
+A: the list is WHOLE -- no (+N more) window	static+runtime	1	
+A: uA.A<*> is present and tagged [ProjA]	static+runtime	6	
+A: exactly eight entries	static+runtime	1	
+A: a PRIVATE unit carries no tag	static+runtime	1	
+A: the checker agrees -- no drift after A's write	static+runtime	1	
+B: its own legacy entry is now tagged [ProjB]	static+runtime	1	
+B: [ProjA]uA.A<*> is left as it stands	static+runtime	6	
+B: the unclaimed legacy entry survives	static+runtime	1	
+CONVERGED: no drift under Proj<*>	static+runtime	2	
+CONVERGED: a second Proj<*> run is byte-identical	static+runtime	2	
+setup: uB has left ProjB's index	static+runtime	1	
+REAP: B's tagged entry for a unit it no longer holds is gone	static+runtime	1	
+REAP: B's new caller is recorded	static+runtime	1	
+REAP: A's entries untouched	static+runtime	1	
+REAP CONTROL: the UNTAGGED unseen entry is still preserved	static+runtime	1	
+REAP: A's next run does not touch B's entries	static+runtime	1	
+FORGET --list-tags counts ProjA x6	static+runtime	1	
+FORGET --list-tags counts ProjB x1	static+runtime	1	
+FORGET --list-tags counts the untagged leftover	static+runtime	1	
+FORGET dry run reports six removals	static+runtime	1	
+FORGET dry run writes nothing	static+runtime	1	
+FORGET --rename renames in place	static+runtime	1	
+FORGET --untagged drops the unclaimed leftover	static+runtime	1	
+FORGET --project removes the tag case-insensitively; emptied entries go	static+runtime	1	
+FORGET the fence is the scope -- prose is untouched	static+runtime	1	
+FORGET with no operation is a usage error	static+runtime	1	
+COVERED setup: the legacy Covered-by line is in place	static+runtime	1	
+COVERED 1: B renders its test tagged [ProjB]	static+runtime	1	
+COVERED 1: the untagged legacy test entry survives B's render	static+runtime	1	
+COVERED 2: A (which cannot see the test) keeps B's entry	static+runtime	1	
+COVERED 2: A keeps the legacy entry	static+runtime	1	
+COVERED CONVERGED: no drift under Proj<*>	static+runtime	2	
+COVERED CONVERGED: a second Proj<*> run is byte-identical	static+runtime	2	
+COVERED 3: B reaps its own entry for the deleted test	static+runtime	1	
+COVERED 3 CONTROL: the untagged legacy entry is still preserved	static+runtime	1	
+NAME setup: A's six callers carry [ProjA] again	static+runtime	1	
+NAME setup: ProjA indexed into a DB NOT named after it	static+runtime	1	
+NAME: doc-drift through that DB sees no drift on [ProjA]'s entries	static+runtime	1	
+NAME: lint --rule doc-drift through that DB reports 0 drift	static+runtime	1	
+NAME: document --apply through that DB leaves the block byte-identical	static+runtime	1	
+NAME: no entry is ever tagged with the DB file name	static+runtime	1	
+FALLBACK setup: the copy has no project_tag row	static+runtime	1	
+FALLBACK: with no stored tag the DB base name tags the entries	static+runtime	1	
