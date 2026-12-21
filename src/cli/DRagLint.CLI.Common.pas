@@ -335,6 +335,9 @@ type
     GraphReport: Boolean; // graph --format graphify: --with-report (GRAPH_REPORT.md beside --output)
     GraphDocs: string; // graph --format json|graphify: --with-docs <dir|file|glob> (documents outside the index, R01)
     GraphCommunities: Boolean; // graph: --communities (the Louvain community of each unit on every node)
+    GraphInteractive: Boolean; // graph --format html: --interactive (one-page interactive unit graph, G10)
+    GraphNodeLimit: string; // graph --interactive: --node-limit N (raw; '' = the default)
+    GraphCommunityScope: string; // graph --interactive: --community <id> (raw; '' = all)
     UnprovedOut: string; // forms-csv: --unproved <f.csv> (FORMS-REACH-1: the UNPROVED list with reasons)
     RegistryDir: string; // menu-drift: --registry <features dir>
     // library-drift / selftest drift

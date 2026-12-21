@@ -1415,6 +1415,17 @@ begin
     else if (A = '--with-report') and (Result.Command = 'graph') then Result.GraphReport:= True
     else if (A = '--members') and (Result.Command = 'graph') then Result.GraphMembers:= True
     else if (A = '--communities') and (Result.Command = 'graph') then Result.GraphCommunities:= True
+    else if (A = '--interactive') and (Result.Command = 'graph') then Result.GraphInteractive:= True
+    else if (A = '--node-limit') and (Result.Command = 'graph') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.GraphNodeLimit:= ParamStr(i);
+    end
+    else if (A = '--community') and (Result.Command = 'graph') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.GraphCommunityScope:= ParamStr(i);
+    end
     else if (A = '--with-docs') and (Result.Command = 'graph') and (i < ParamCount) then
     begin
       Inc(i);
