@@ -21,8 +21,12 @@ type
   TMoveMemberRunOptions = record
     /// <summary>--name: the symbol's qualified name, unit.Name.</summary>
     Name: string;
-    /// <summary>--to-unit: the unit it moves to.</summary>
+    /// <summary>--to-unit: the unit it moves to; '' when ToClass is given.</summary>
     ToUnit: string;
+    /// <summary>--to-class (2.2 F23): the class a class member moves to; '' for a unit-level move.</summary>
+    ToClass: string;
+    /// <summary>--via: the field of the member's class that holds the target class (delegate mode); '' = the only one.</summary>
+    Via: string;
     /// <summary>The folders the plan may edit (the project's own roots); nil = no bound.</summary>
     Roots: TArray<string>;
     /// <summary>--apply: write the plan; False = --plan.</summary>
@@ -58,7 +62,7 @@ implementation
 
 uses
   System.JSON,
-  DRagLint.Refactor.MoveMember, DRagLint.Refactor.Preview;
+  DRagLint.Refactor.MoveMember, DRagLint.Refactor.MoveClassMember, DRagLint.Refactor.Preview;
 
 const
   CExitOk      = 0;
@@ -73,6 +77,11 @@ begin
     J.AddPair('schema', MOVE_MEMBER_SCHEMA);
     J.AddPair('symbol', pPlan.Symbol);
     J.AddPair('target_unit', pPlan.TargetUnit);
+    if pPlan.TargetClass <> '' then
+    begin
+      J.AddPair('target_class', pPlan.TargetClass);
+      J.AddPair('mode', pPlan.Mode);
+    end;
     J.AddPair('kind', pPlan.Kind);
     if pPlan.Refused then
     begin
@@ -112,11 +121,24 @@ end;
 function RunMoveMember(const pStore: ISymbolStore; const pOpts: TMoveMemberRunOptions;
   const pWrite: TMoveMemberWriter): Integer;
 begin
-  var Req:= Default(TMoveMemberRequest);
-  Req.Symbol    := pOpts.Name;
-  Req.TargetUnit:= pOpts.ToUnit;
-  Req.Roots     := pOpts.Roots;
-  var Plan:= PlanMoveMember(pStore, Req);
+  var Plan: TMoveMemberPlan;
+  if pOpts.ToClass <> '' then
+  begin
+    var CReq:= Default(TMoveClassMemberRequest);
+    CReq.Symbol     := pOpts.Name;
+    CReq.TargetClass:= pOpts.ToClass;
+    CReq.Via        := pOpts.Via;
+    CReq.Roots      := pOpts.Roots;
+    Plan:= PlanMoveClassMember(pStore, CReq);
+  end
+  else
+  begin
+    var Req:= Default(TMoveMemberRequest);
+    Req.Symbol    := pOpts.Name;
+    Req.TargetUnit:= pOpts.ToUnit;
+    Req.Roots     := pOpts.Roots;
+    Plan:= PlanMoveMember(pStore, Req);
+  end;
   if pOpts.PreviewJson then Exit(EmitPlanPreview(Plan));
   var Applied:= False;
   Result:= if Plan.Refused then CExitRefused else CExitOk;
@@ -133,7 +155,7 @@ begin
   end;
   Writeln(RenderMoveMemberPlan(Plan));
   if Plan.Refused then Exit;
-  if Applied then Writeln(Format('move-member: %s moved to %s, %d edit(s) written', [Plan.Symbol, Plan.TargetUnit, Length(Plan.Edits)]))
+  if Applied then Writeln(Format('move-member: %s moved to %s, %d edit(s) written', [Plan.Symbol, if Plan.TargetClass <> '' then Plan.TargetClass else Plan.TargetUnit, Length(Plan.Edits)]))
   else if not pOpts.Apply then Writeln(Format('move-member: %d edit(s) planned -- pass --apply to write', [Length(Plan.Edits)]));
 end;
 

@@ -290,6 +290,8 @@ type
     NpParam      : string ; // narrow-param --param <name>
     NpShowBound  : Boolean; // narrow-param --show-bound
     MmToUnit     : string ; // move-member --to-unit <UnitName>
+    MmToClass    : string ; // move-member --to-class <Class> (2.2 F23: a class member to another class)
+    MmVia        : string ; // move-member --via <Field> (delegate mode: the field that holds the target class)
     EiClass      : string ; // extract-interface --class <name>
     EiMembers    : string ; // extract-interface --members <a,b>
     EiReparent   : Boolean; // extract-interface --reparent-interfaced

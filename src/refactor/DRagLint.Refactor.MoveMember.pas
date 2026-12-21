@@ -32,10 +32,23 @@ type
   /// mmrStaleFile: a file the plan edits changed since it was indexed. mmrUnparsedSite: a unit whose layout the
   /// planner cannot read with certainty (no implementation line, no final end., a uses entry in the wrong section,
   /// uses in an include, a unit-qualified reference Source.Name).
+  /// Class members (slice 2, DRagLint.Refactor.MoveClassMember): mmrNotClassMember: the symbol is not a field, method
+  /// or property of a class. mmrNoTargetClass: no class of the target name, or several. mmrNotRelated: the target is
+  /// neither an ancestor of the member's class nor the type of one of its fields. mmrCrossUnit: the target class lives
+  /// in another unit (a later slice). mmrVirtualChain: the member is virtual, dynamic, abstract, an override, a
+  /// message handler or reintroduced, or its body calls inherited. mmrPublished: the member is published, or has
+  /// default visibility in a form unit (the form reader binds it by name). mmrGenericClass: the member's class or the
+  /// target has type parameters. mmrSelfUse: the moved text uses a member that would not be visible in the target
+  /// (a member that stays, or Self in a delegated body). mmrVisibility: the member's visibility cannot be kept (default
+  /// visibility, or strict private and used by a member that stays). mmrUnsupportedMember: a constructor, destructor,
+  /// class method, or a field or property sent to a class that is not an ancestor. mmrAmbiguousVia: several fields of
+  /// the class have the target type (name one with --via), or the --via field is not one of them.
   /// </remarks>
   TMoveMemberRefusal = (mmrNone, mmrBadRequest, mmrNoTarget, mmrAmbiguousTarget, mmrNoTargetUnit, mmrNotUnitLevel,
     mmrImplementationOnly, mmrTypeWithMethods, mmrNameClash, mmrNotVisible, mmrUsesCycle, mmrDfmReference,
-    mmrAmbiguousReference, mmrCallerOutsideIndex, mmrStaleFile, mmrUnparsedSite);
+    mmrAmbiguousReference, mmrCallerOutsideIndex, mmrStaleFile, mmrUnparsedSite,
+    mmrNotClassMember, mmrNoTargetClass, mmrNotRelated, mmrCrossUnit, mmrVirtualChain, mmrPublished, mmrGenericClass,
+    mmrSelfUse, mmrVisibility, mmrUnsupportedMember, mmrAmbiguousVia);
 
   /// <summary>One move-member request.</summary>
   /// <remarks>Default(TMoveMemberRequest) plus Symbol and TargetUnit is a complete request.</remarks>
@@ -65,8 +78,13 @@ type
   TMoveMemberPlan = record
     /// <summary>The request's Symbol, as given.</summary>
     Symbol: string;
-    /// <summary>The request's TargetUnit, as given.</summary>
+    /// <summary>The request's TargetUnit, as given; '' for a class-member move.</summary>
     TargetUnit: string;
+    /// <summary>A class-member move (slice 2): the target class as given; '' for a unit-level move.</summary>
+    TargetClass: string;
+    /// <summary>A class-member move: 'pull-up' (the target is an ancestor) or 'delegate' (the target is the type of a
+    /// field, which the member's class keeps calling through); '' when refused before it was known.</summary>
+    Mode: string;
     /// <summary>The symbol's kind as indexed ('function', 'const', 'enum', ...); '' when refused early.</summary>
     Kind: string;
     /// <summary>mmrNone = planned.</summary>
@@ -251,7 +269,9 @@ function MoveMemberRefusalCode(pRefusal: TMoveMemberRefusal): string;
 const
   CCodes: array[TMoveMemberRefusal] of string = ('none', 'bad-request', 'no-target', 'ambiguous-target',
     'no-target-unit', 'not-unit-level', 'implementation-only', 'type-with-methods', 'name-clash', 'not-visible',
-    'uses-cycle', 'dfm-reference', 'ambiguous-reference', 'caller-outside-index', 'stale-file', 'unparsed-site');
+    'uses-cycle', 'dfm-reference', 'ambiguous-reference', 'caller-outside-index', 'stale-file', 'unparsed-site',
+    'not-class-member', 'no-target-class', 'not-related', 'cross-unit', 'virtual-chain', 'published', 'generic-class',
+    'self-use', 'visibility', 'unsupported-member', 'ambiguous-via');
 begin
   Result:= CCodes[pRefusal];
 end;
@@ -447,7 +467,7 @@ begin
       Q.Next;
     end;
     if (Found = 0) and (Rows > 0) then
-      Refuse(mmrNotUnitLevel, '%s: not a unit-level symbol (class members move in a later slice)', [FReq.Symbol]);
+      Refuse(mmrNotUnitLevel, '%s: not a unit-level symbol (a class member moves to another class with --to-class)', [FReq.Symbol]);
     if Found = 0 then Refuse(mmrNoTarget, '%s: no symbol of that name in the index', [FReq.Symbol]);
     if Found > 1 then
       Refuse(mmrAmbiguousTarget, '%s: %d unit-level symbols carry that name (%s)', [FReq.Symbol, Found,
@@ -975,18 +995,22 @@ end;
 
 function RenderMoveMemberPlan(const pPlan: TMoveMemberPlan): string;
 begin
-  var Lines: TArray<string>:= [Format('move-member %s -> %s', [pPlan.Symbol, pPlan.TargetUnit])];
+  var Lines: TArray<string>:= [if pPlan.TargetClass = '' then Format('move-member %s -> %s', [pPlan.Symbol, pPlan.TargetUnit])
+    else Format('move-member %s -> class %s', [pPlan.Symbol, pPlan.TargetClass])];
   if pPlan.Refused then
     Lines:= Lines + [Format('refused: %s: %s', [MoveMemberRefusalCode(pPlan.Refusal), pPlan.Reason])]
   else
   begin
     Lines:= Lines + ['kind: ' + pPlan.Kind];
+    if pPlan.Mode <> '' then Lines:= Lines + ['mode: ' + pPlan.Mode];
     for var A in pPlan.UsesAdded do
       Lines:= Lines + [Format('uses: %s %s +%s', [ExtractFileName(A.FilePath), A.Section, A.UnitName])];
     for var E in pPlan.Edits do
       case E.Kind of
         tekDeleteLines: Lines:= Lines + [Format('delete %s:%d-%d', [ExtractFileName(E.FilePath), E.Line, E.EndLine])];
         tekInsertLines: Lines:= Lines + [Format('insert %s:after %d "%s"', [ExtractFileName(E.FilePath), E.Line,
+          E.Text.Replace(CCrLf, CNewLine)])];
+        tekReplaceLines: Lines:= Lines + [Format('replace %s:%d-%d "%s"', [ExtractFileName(E.FilePath), E.Line, E.EndLine,
           E.Text.Replace(CCrLf, CNewLine)])];
       else
         Lines:= Lines + [Format('insert %s:%d:%d "%s"', [ExtractFileName(E.FilePath), E.Line, E.Col, E.Text])];

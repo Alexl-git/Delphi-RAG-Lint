@@ -207,11 +207,12 @@ const
     (Name: T_MOVE_MEMBER; Verb: 'move-member'; Preview: True;
      Help: 'PLAN ONLY, never applies. USE FOR "move this routine, constant or type to another unit". Previews moving one unit-level '
        + 'routine, const or type (name, as unit.Name) to another unit of the project (to_unit): its declaration and body move, '
-       + 'every unit that uses it gains the target in its uses clause. Refuses with a named code when it cannot prove the move '
-       + '(uses-cycle, name-clash, not-visible, ...). Returns a refactor-preview/1 document. To apply, run the apply_cmd on the command line.')
+       + 'every unit that uses it gains the target in its uses clause. A class member (field, method, property) moves to another class '
+       + '(to_class): up to an ancestor, or to the class of a field with a delegate left behind. Refuses with a named code when it cannot prove the move '
+       + '(uses-cycle, name-clash, not-visible, self-use, virtual-chain, ...). Returns a refactor-preview/1 document. To apply, run the apply_cmd on the command line.')
   );
 
-  ARGS: array[0..49] of TArgSpec = (
+  ARGS: array[0..51] of TArgSpec = (
     (Tool: T_FIND_UNIT; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The symbol, bare name (e.g. TStringList)'),
     (Tool: T_FIND_UNIT; Name: 'in'; Switch: '--in'; Kind: akText; Required: True; Help: 'The source file that needs the symbol'),
     (Tool: T_FIND_UNIT; Name: 'place'; Switch: '--place'; Kind: akText; Help: 'Comma list of library, project, repository: where the unit may be declared (optional, default all)'),
@@ -273,8 +274,10 @@ const
     (Tool: T_ENUM_HELPER; Name: 'methods'; Switch: '--methods'; Kind: akText; Help: 'Comma list of helper methods to generate (optional)'),
     (Tool: T_ENUM_HELPER; Name: 'tostring'; Switch: '--tostring'; Kind: akText; Choices: 'rtti,case'; Help: 'How ToString is generated (optional)'),
 
-    (Tool: T_MOVE_MEMBER; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The qualified name of the unit-level routine, const or type to move (e.g. uShapes.Area)'),
-    (Tool: T_MOVE_MEMBER; Name: 'to_unit'; Switch: '--to-unit'; Kind: akText; Required: True; Help: 'The unit it moves to, by name (no path, no extension); a unit of the same project')
+    (Tool: T_MOVE_MEMBER; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The qualified name of the unit-level routine, const or type (e.g. uShapes.Area), or of the class member (e.g. uShapes.TCircle.Area), to move'),
+    (Tool: T_MOVE_MEMBER; Name: 'to_unit'; Switch: '--to-unit'; Kind: akText; Required: False; Help: 'A unit-level symbol: the unit it moves to, by name (no path, no extension); a unit of the same project. Give to_unit or to_class'),
+    (Tool: T_MOVE_MEMBER; Name: 'to_class'; Switch: '--to-class'; Kind: akText; Required: False; Help: 'A class member: the class it moves to -- an ancestor (pull-up) or the type of a field (the member stays as a delegate)'),
+    (Tool: T_MOVE_MEMBER; Name: 'via'; Switch: '--via'; Kind: akText; Required: False; Help: 'With to_class, delegate mode: the field that holds the target class, when several fields have its type')
   );
 
   { Every tool takes db; find_callees has a row cap of this unit's own (the verb has no --limit). }
