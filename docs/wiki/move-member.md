@@ -108,6 +108,14 @@ Slice 2 moves within one unit: the target class must be declared in the member's
 
 The name checks are textual over the moved text (comments and strings masked), so a local that carries a staying
 member's name refuses too: the planner never guesses.
+## Reaching it in the IDE
+
+Put the caret on the declaration (a unit-level routine, constant or type) and choose drag-lint > Refactor > Move Member... The dialog opens
+with the qualified name of the symbol at the caret and a Target unit list filled from the units of the project's index. Preview shows
+the declaration leaving its unit, the body arriving in the target, and every `uses` change in the other units, or the refusal
+with its code. Apply stays disabled until the preview matches the current symbol and target. Apply goes through the compile gate and
+never saves for you: if a unit it edits has unsaved changes the dialog says so and writes nothing; save it, then Apply. After Apply the
+editor reloads the changed files.
 
 ## From an assistant
 

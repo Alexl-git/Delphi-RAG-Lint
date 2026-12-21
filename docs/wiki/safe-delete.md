@@ -16,6 +16,10 @@ for this verb.
 
 ## Reaching it in the IDE
 In the IDE choose drag-lint > Refactor > Safe Delete Symbol... with the caret on the symbol to delete.
+The dialog opens with the qualified name of the symbol at the caret. Preview shows the lines that would be deleted, or the refusal
+with the number of references that remain. Apply stays disabled until the preview matches the name in the box. It never saves
+for you: if the target unit has unsaved changes the dialog says so and writes nothing; save it, then Apply. After Apply the editor
+reloads the changed file.
 
 ## What it needs
 

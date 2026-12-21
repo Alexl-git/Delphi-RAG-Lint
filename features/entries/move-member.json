@@ -80,6 +80,11 @@
       ]
     },
     {
+      "type": "ide-menu",
+      "path": "drag-lint > Refactor > Move Member...",
+      "steps": ["Put the caret on the declaration of a unit-level routine, constant or type", "Choose drag-lint > Refactor > Move Member...; the dialog opens with the qualified name filled in", "Pick the Target unit from the list (the units of the project's index)", "Press Preview: you see the declaration leaving, the body arriving and every uses change, or the refusal with its code", "Press Apply (enabled only after a preview of the current symbol and target); nothing is saved for you, so save the unit first if the dialog says it has unsaved changes", "From a shell: `drag-lint move-member --name <unit.Symbol> --to-unit <Unit> [--apply] --db <db>`"]
+    },
+    {
       "type": "mcp",
       "tool": "move_member"
     }
