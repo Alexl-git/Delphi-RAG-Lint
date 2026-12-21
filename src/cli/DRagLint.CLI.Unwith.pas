@@ -220,6 +220,7 @@ begin
       AO.Project:= pOpts.Project;
       AO.Platform:= pOpts.Platform;
       AO.Db:= pOpts.Db;
+      AO.LibraryDb:= if pLib = nil then '' else pLib.DbPath;
       AO.NoBackup:= pOpts.NoBackup;
       Applied:= UnwithApply(Plans, AO);
       if Applied.Applied then
