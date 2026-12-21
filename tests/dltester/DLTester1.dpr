@@ -495,7 +495,8 @@ uses
   DragLint.Plugin.ChangeSignatureModel in '..\..\src\delphi-plugin\DragLint.Plugin.ChangeSignatureModel.pas',
   DLT.Area.V210f12 in 'areas\v210f12\DLT.Area.V210f12.pas',
   DLT.Area.V210f26 in 'areas\v210f26\DLT.Area.V210f26.pas',
-  DLT.Area.V210crovlverb in 'areas\v210crovlverb\DLT.Area.V210crovlverb.pas';
+  DLT.Area.V210crovlverb in 'areas\v210crovlverb\DLT.Area.V210crovlverb.pas',
+  DLT.Area.V210dprojmembers in 'areas\v210dprojmembers\DLT.Area.V210dprojmembers.pas';
 
 const
   EXIT_FAILED = 1;
