@@ -4599,7 +4599,7 @@ begin
 end;
 
 
-function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;
+function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@3f75, cyclomatic-complexity@0db5, method-too-long@2d6b, too-many-parameters@5cab -- REVIEWED 2026-12-21 LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail
   AForceReparse: Boolean = False; ARebuild: Boolean = False; ANoPrune: Boolean = False;
   AResolveOnly: Boolean = False; const ABuildConfig: string = ''; AWaitLibraryMin: Integer = 0;
   ARequireLibrary: Boolean = False; const ACondCopies: string = ''): Boolean;
