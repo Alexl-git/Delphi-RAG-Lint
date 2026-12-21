@@ -50,11 +50,13 @@ type
     [Test] procedure RefuseDfmHandler;
     /// <summary>A remove that makes two overloads equal refuses; the same remove where the sibling differs is planned.</summary>
     [Test] procedure RefuseOverloadCollision;
-    /// <summary>A virtual method refuses; its non-virtual twin is planned.</summary>
-    [Test] procedure RefuseOverrideFamily;
-    /// <summary>An interface method and its implementation refuse; a method of the same class the interface does not
-    /// name is planned.</summary>
-    [Test] procedure RefuseInterfaceMethod;
+    /// <summary>Since R06 a virtual method with no override is a family of one and is planned (declaration,
+    /// implementation, the call); its non-virtual twin is planned the same way.</summary>
+    [Test] procedure VirtualAloneIsFamilyOfOne;
+    /// <summary>Since R06 an interface method and its implementation are one family: naming either plans the same
+    /// edits (both declarations and the implementation); a method of the same class the interface does not name is
+    /// planned alone.</summary>
+    [Test] procedure InterfaceMethodIsOneFamily;
     /// <summary>An unresolved reference carrying the routine's name refuses; the twin without one is planned.</summary>
     [Test] procedure RefuseAmbiguousCaller;
     /// <summary>A caller outside Roots refuses; the twin called inside Roots is planned, and so is the same routine
@@ -349,17 +351,26 @@ begin
   ExpectPlanned(R);
 end;
 
-procedure TDLV210chgsigPlanTest.RefuseOverrideFamily;
+procedure TDLV210chgsigPlanTest.VirtualAloneIsFamilyOfOne;
 begin
-  ExpectRefused(AddReq('uCsLib.TCalc.Step'), csrOverrideFamily);
-  ExpectPlanned(AddReq('uCsLib.TCalc.StepCtl'));
+  var P:= Plan(AddReq('uCsLib.TCalc.Step'));
+  Assert.AreEqual('none', ChangeSignatureRefusalCode(P.Refusal), RenderChangeSignaturePlan(P));
+  Assert.AreEqual<Integer>(3, Length(P.Edits), 'declaration, implementation, C.Step(1): ' + RenderChangeSignaturePlan(P));
+  Assert.AreEqual<Integer>(3, Length(Plan(AddReq('uCsLib.TCalc.StepCtl')).Edits), 'the non-virtual twin');
 end;
 
-procedure TDLV210chgsigPlanTest.RefuseInterfaceMethod;
+procedure TDLV210chgsigPlanTest.InterfaceMethodIsOneFamily;
 begin
-  ExpectRefused(AddReq('uCsLib.TRunner.Go'), csrInterfaceMethod);
-  ExpectRefused(AddReq('uCsLib.IRunner.Go'), csrInterfaceMethod);
-  ExpectPlanned(AddReq('uCsLib.TRunner.GoCtl'));
+  var ByClass:= Plan(AddReq('uCsLib.TRunner.Go'));
+  Assert.AreEqual('none', ChangeSignatureRefusalCode(ByClass.Refusal), RenderChangeSignaturePlan(ByClass));
+  Assert.AreEqual<Integer>(3, Length(ByClass.Edits), 'IRunner.Go, TRunner.Go and its implementation: ' +
+    RenderChangeSignaturePlan(ByClass));
+  var ByIntf:= Plan(AddReq('uCsLib.IRunner.Go'));
+  Assert.AreEqual('none', ChangeSignatureRefusalCode(ByIntf.Refusal), RenderChangeSignaturePlan(ByIntf));
+  Assert.AreEqual<Integer>(3, Length(ByIntf.Edits), RenderChangeSignaturePlan(ByIntf));
+  for var I:= 0 to High(ByClass.Edits) do
+    Assert.AreEqual(ByClass.Edits[I].Line, ByIntf.Edits[I].Line, 'the same family, named from either end');
+  Assert.AreEqual<Integer>(2, Length(Plan(AddReq('uCsLib.TRunner.GoCtl')).Edits), 'GoCtl: its own two headers only');
 end;
 
 procedure TDLV210chgsigPlanTest.RefuseAmbiguousCaller;

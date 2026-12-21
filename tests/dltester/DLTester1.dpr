@@ -428,7 +428,8 @@ uses
   DLT.Area.V210doclinks in 'areas\v210doclinks\DLT.Area.V210doclinks.pas',
   DLT.Area.V210prreport in 'areas\v210prreport\DLT.Area.V210prreport.pas',
   DLT.Area.V210chgsig in 'areas\v210chgsig\DLT.Area.V210chgsig.pas',
-  DLT.Area.V210chgsigverb in 'areas\v210chgsigverb\DLT.Area.V210chgsigverb.pas';
+  DLT.Area.V210chgsigverb in 'areas\v210chgsigverb\DLT.Area.V210chgsigverb.pas',
+  DLT.Area.V210chgsigfam in 'areas\v210chgsigfam\DLT.Area.V210chgsigfam.pas';
 
 const
   EXIT_FAILED = 1;

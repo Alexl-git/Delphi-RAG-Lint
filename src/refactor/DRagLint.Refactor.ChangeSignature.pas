@@ -37,10 +37,21 @@ type
   /// would be dropped, or two of them would swap evaluation order. csrOmittedArgument: a call site omits a defaulted
   /// argument the new order needs. csrUnparsedSite: a header or call site the planner cannot read with certainty
   /// (generic call, bare inherited, attribute on a parameter, nested or overlapping sites).
+  /// csrFamilyOutsideIndex: a member of the routine's dispatch family (interface method, implementor, virtual base,
+  /// override) may exist where the plan cannot edit it: an override whose base is not in the index, an implementor
+  /// answering through a method the index lacks, a library implementor, a project unit the index does not resolve
+  /// (or, with a library store, any unit neither index resolves), or a member header outside Roots.
+  /// csrFamilyMismatch: the family cannot take one positional change: a method resolution clause
+  /// (`procedure I.M = Other`), a delegated (`implements`) answer, members with other parameter counts, or too many
+  /// members. An added parameter whose name a member already uses (a parameter, or a declaration or reference in its
+  /// body) is csrBadRequest.
+  /// Since R06 a virtual / override / abstract method or an interface method is planned as its whole family;
+  /// csrOverrideFamily remains for message methods and csrInterfaceMethod for an interface the index cannot see.
   /// </remarks>
   TChangeSignatureRefusal = (csrNone, csrBadRequest, csrNoTarget, csrAmbiguousTarget, csrStaleFile, csrAmbiguousCaller,
     csrMethodPointer, csrDfmHandler, csrOverloadCollision, csrOverrideFamily, csrInterfaceMethod, csrExternal,
-    csrCallerOutsideIndex, csrParamRead, csrArgumentHasCall, csrOmittedArgument, csrUnparsedSite);
+    csrCallerOutsideIndex, csrParamRead, csrArgumentHasCall, csrOmittedArgument, csrUnparsedSite,
+    csrFamilyOutsideIndex, csrFamilyMismatch);
 
   /// <summary>One change-signature request.</summary>
   /// <remarks>Fields an operation does not use are ignored. Default(TChangeSignatureRequest) plus Target and the
@@ -65,6 +76,11 @@ type
     NewOrder: TArray<string>;
     /// <summary>Folders the plan may edit; empty = no bound. An edit outside them refuses the plan.</summary>
     Roots: TArray<string>;
+    /// <summary>The platform library index; nil = R04 behaviour (every unresolved reference of the routine's name
+    /// refuses, and only an unresolved `in` entry of the project file counts as a unit outside the index).</summary>
+    /// <remarks>With it, an unresolved reference in a file whose uses closure is wholly known and reaches no family
+    /// member's unit is ignored, and any unit neither index resolves blocks a dispatched family.</remarks>
+    LibraryStore: ISymbolStore;
   end;
 
   /// <summary>One certain call site of the routine.</summary>
@@ -128,7 +144,7 @@ uses
   System.Classes, System.StrUtils, System.Variants, System.Math, System.IOUtils, System.Generics.Collections,
   System.Generics.Defaults,
   FireDAC.Comp.Client,
-  DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite;
+  DRagLint.Refactor.RedundantCast, DRagLint.Refactor.ChangeSignature.Family, DRagLint.Storage.SQLite;
 
 const
   CRoutineKinds = '''method'',''function'',''procedure'',''constructor'',''destructor''';
@@ -206,17 +222,10 @@ type
     { the target }
     FId: Int64;
     FName: string;
-    FParentId: Int64;
-    FParentKind: string;
-    FParentHeritage: string;
-    FDirectives: string;
-    FIsVirtual: Boolean;
-    FPath: string;
-    FLine: Integer;
-    FImplPath: string;
-    FImplLine: Integer;
-    FImplEnd: Integer;
     FParamCount: Integer;
+    { the target's dispatch family (Members[0] = the target) and, when needed, the uses closure }
+    FFamily: TCsFamily;
+    FClosure: TCsUnitClosure;
     { the change }
     FMap: TArray<Integer>;
     FAdded: TParamItem;
@@ -227,18 +236,24 @@ type
     function IsBoundCallAt(pFileId: Int64; pLine, pCol: Integer): Boolean;
     function ArgHasCall(pSrc: TMaskedSource; pFileId: Int64; const pArg: TArgSpan): Boolean;
     procedure FindTarget;
-    procedure CheckFamily;
+    procedure GatherFamily;
+    procedure CheckMember(const pM: TCsMember);
     procedure WalkHeritage(const pHeritage: string; pDepth: Integer; pIsInterface: Boolean);
     function ReadHeader(const pPath: string; pLine: Integer): THeader;
     function BuildNew(const pOld: TArray<TParamItem>): TArray<TParamItem>;
+    procedure CheckDefaultOrder(const pItems: TArray<TParamItem>);
     function Mapped(const pOld: TArray<TParamItem>; pWithDefault: Boolean): TArray<TParamItem>;
-    procedure CheckRemoveRead;
-    procedure CheckOverloads(const pNew: TArray<TParamItem>);
+    procedure CheckAddedName(const pM: TCsMember; const pOld: TArray<TParamItem>);
+    procedure CheckRemoveRead(const pM: TCsMember; const pName: string);
+    procedure CheckOverloads(const pM: TCsMember; const pNew: TArray<TParamItem>);
+    procedure CheckMemberChange(const pM: TCsMember; const pOld, pNew: TArray<TParamItem>);
     procedure CheckDfm;
     function CollectSites: TArray<TCallSite>;
     procedure CheckUnresolved;
     procedure AddSpanEdit(pSrc: TMaskedSource; const pPath: string; pLo, pHiExcl: Integer; const pText: string);
-    procedure PlanHeader(const pHeader: THeader; const pNew: TArray<TParamItem>);
+    procedure PlanHeader(const pHeader: THeader; const pNew: TArray<TParamItem>; pOutside: TChangeSignatureRefusal);
+    procedure PlanMember(const pM: TCsMember; const pDecl: THeader; const pNew: TArray<TParamItem>; pIsTarget: Boolean);
+    function InFamilyBody(const pPath: string; pLine: Integer): Boolean;
     procedure PlanSite(const pSite: TCallSite);
     procedure CheckFresh;
   public
@@ -269,7 +284,7 @@ const
   CCodes: array[TChangeSignatureRefusal] of string = ('none', 'bad-request', 'no-target', 'ambiguous-target',
     'stale-file', 'ambiguous-caller', 'method-pointer', 'dfm-handler', 'overload-collision', 'override-family',
     'interface-method', 'external', 'caller-outside-index', 'param-read', 'argument-has-call', 'omitted-argument',
-    'unparsed-site');
+    'unparsed-site', 'family-outside-index', 'family-mismatch');
 begin
   Result:= CCodes[pRefusal];
 end;
@@ -537,6 +552,7 @@ end;
 
 destructor TSigPlanner.Destroy;
 begin
+  FClosure.Free;
   FSpans.Free;
   FEdits.Free;
   FBoundCallKeys.Free;
@@ -545,21 +561,10 @@ begin
   inherited Destroy;
 end;
 
-
 { An open query; params are :a, :b, ... in order. The caller frees it. }
 function TSigPlanner.Query(const pSql: string; const pArgs: array of Variant): TFDQuery;
 begin
-  Result:= TFDQuery.Create(nil);
-  try
-    Result.Connection:= FConn;
-    Result.SQL.Text:= pSql;
-    for var I:= 0 to High(pArgs) do
-      Result.ParamByName(Chr(Ord('a') + I)).Value:= pArgs[I];
-    Result.Open;  // dl:ok dataset-open-without-close@f8d5 -- REVIEWED 2026-12-20 R04: a query factory -- every caller frees the returned query in its own finally (Free closes it); the except frees it when Open raises
-  except
-    Result.Free;
-    raise;
-  end;
+  Result:= OpenCsQuery(FConn, pSql, pArgs);
 end;
 
 function TSigPlanner.Source(const pPath: string): TMaskedSource;
@@ -655,12 +660,9 @@ begin
       Refuse(csrBadRequest, '%s: the part after / must be the parameter count', [FReq.Target]);
     QName:= Copy(QName, 1, Slash - 1);
   end;
-  var Q:= Query('SELECT s.id, s.name, COALESCE(s.parent_id, 0), COALESCE(p.kind, ''''), COALESCE(p.heritage, ''''), ' +
-    'COALESCE(s.directives, ''''), COALESCE(s.is_virtual, 0), f.path, s.start_line, COALESCE(fi.path, f.path), ' +
-    'COALESCE(s.impl_start_line, 0), COALESCE(s.impl_end_line, 0), ' +
+  var Q:= Query('SELECT s.id, s.name, f.path, s.start_line, ' +
     '(SELECT COUNT(*) FROM symbols c WHERE c.parent_id = s.id AND c.kind = ''param'') ' +
-    'FROM symbols s JOIN files f ON f.id = s.file_id LEFT JOIN files fi ON fi.id = s.impl_file_id ' +
-    'LEFT JOIN symbols p ON p.id = s.parent_id ' +
+    'FROM symbols s JOIN files f ON f.id = s.file_id ' +
     'WHERE s.qualified_name = :a COLLATE NOCASE AND s.kind IN (' + CRoutineKinds + ') ORDER BY f.path, s.start_line',
     [QName]);
   try
@@ -668,23 +670,13 @@ begin
     var Lines: TArray<string>:= nil;
     while not Q.Eof do
     begin
-      if (Arity < 0) or (Q.Fields[12].AsInteger = Arity) then
+      if (Arity < 0) or (Q.Fields[4].AsInteger = Arity) then
       begin
         Inc(Found);
-        Lines:= Lines + [Format('%s:%d', [ExtractFileName(Q.Fields[7].AsString), Q.Fields[8].AsInteger])];
+        Lines:= Lines + [Format('%s:%d', [ExtractFileName(Q.Fields[2].AsString), Q.Fields[3].AsInteger])];
         FId:= Q.Fields[0].AsLargeInt;
         FName:= Q.Fields[1].AsString;
-        FParentId:= Q.Fields[2].AsLargeInt;
-        FParentKind:= Q.Fields[3].AsString;
-        FParentHeritage:= Q.Fields[4].AsString;
-        FDirectives:= Q.Fields[5].AsString;
-        FIsVirtual:= Q.Fields[6].AsInteger <> 0;
-        FPath:= Q.Fields[7].AsString;
-        FLine:= Q.Fields[8].AsInteger;
-        FImplPath:= Q.Fields[9].AsString;
-        FImplLine:= Q.Fields[10].AsInteger;
-        FImplEnd:= Q.Fields[11].AsInteger;
-        FParamCount:= Q.Fields[12].AsInteger;
+        FParamCount:= Q.Fields[4].AsInteger;
       end;
       Q.Next;
     end;
@@ -733,12 +725,17 @@ begin
         var Kind:= Q.Fields[1].AsString;
         if Kind = 'interface' then
         begin
-          var M:= Query('SELECT COUNT(*) FROM symbols WHERE parent_id = :a AND name = :b COLLATE NOCASE',
+          { a same-name member the family holds changes with the plan; any other is a family the edges miss }
+          var M:= Query('SELECT id FROM symbols WHERE parent_id = :a AND name = :b COLLATE NOCASE ORDER BY id',
             [Q.Fields[0].AsLargeInt, FName]);
           try
-            if M.Fields[0].AsInteger > 0 then
-              Refuse(csrInterfaceMethod, '%s: interface %s declares %s; interface methods change as a family',
-                [FReq.Target, E, FName]);
+            while not M.Eof do
+            begin
+              if not FFamily.Contains(M.Fields[0].AsLargeInt) then
+                Refuse(csrInterfaceMethod, '%s: interface %s declares %s, which no dispatch edge links to the family',
+                  [FReq.Target, E, FName]);
+              M.Next;
+            end;
           finally
             M.Free;
           end;
@@ -762,17 +759,30 @@ begin
   end;
 end;
 
-procedure TSigPlanner.CheckFamily;
+{ The target's dispatch family, judged; with a library store or a dispatched family also the uses closure. }
+procedure TSigPlanner.GatherFamily;
 begin
-  if MatchText(FParentKind, ['interface', 'dispinterface']) then
-    Refuse(csrInterfaceMethod, '%s: declared in an interface; interface methods change as a family', [FReq.Target]);
-  for var W in ['virtual', 'dynamic', 'override', 'abstract', 'message'] do
-    if HasWord(FDirectives, W) then
-      Refuse(csrOverrideFamily, '%s: %s; an override family changes as one plan (not in this slice)', [FReq.Target, W]);
-  if FIsVirtual then Refuse(csrOverrideFamily, '%s: virtual; an override family changes as one plan', [FReq.Target]);
-  if HasWord(FDirectives, 'external') then
-    Refuse(csrExternal, '%s: external; its signature is fixed by the library that exports it', [FReq.Target]);
-  if FParentKind = 'class' then WalkHeritage(FParentHeritage, 0, False);
+  FFamily:= GatherCsFamily(FStore, FReq.LibraryStore, FId);
+  case FFamily.Verdict of
+    cfvAmbiguous: Refuse(csrAmbiguousCaller, '%s: %s', [FReq.Target, FFamily.Reason]);
+    cfvOutside: Refuse(csrFamilyOutsideIndex, '%s: %s', [FReq.Target, FFamily.Reason]);
+    cfvMismatch: Refuse(csrFamilyMismatch, '%s: %s', [FReq.Target, FFamily.Reason]);
+  end;
+  if FFamily.Dispatched or (FReq.LibraryStore <> nil) then FClosure:= TCsUnitClosure.Create(FStore, FReq.LibraryStore);
+  if FFamily.Dispatched and (FClosure.FirstGap <> '') then
+    Refuse(csrFamilyOutsideIndex, '%s: the index does not resolve %s; a family member may be declared there',
+      [FReq.Target, FClosure.FirstGap]);
+end;
+
+{ What no family plan can change: a message method, an external routine, an interface member the edges do not link. }
+procedure TSigPlanner.CheckMember(const pM: TCsMember);
+begin
+  var Where:= Format('%s (%s:%d)', [pM.QName, ExtractFileName(pM.Path), pM.Line]);
+  if HasWord(pM.Directives, 'message') then
+    Refuse(csrOverrideFamily, '%s: %s is a message method; the message dispatch fixes its signature', [FReq.Target, Where]);
+  if HasWord(pM.Directives, 'external') then
+    Refuse(csrExternal, '%s: %s is external; its signature is fixed by the library that exports it', [FReq.Target, Where]);
+  if pM.ParentKind = 'class' then WalkHeritage(pM.ParentHeritage, 0, False);
 end;
 
 function TSigPlanner.ReadHeader(const pPath: string; pLine: Integer): THeader;
@@ -856,8 +866,13 @@ begin
       end;
   end;
   Result:= Mapped(pOld, True);
+  CheckDefaultOrder(Result);
+end;
+
+procedure TSigPlanner.CheckDefaultOrder(const pItems: TArray<TParamItem>);
+begin
   var Defaulted:= False;
-  for var P in Result do
+  for var P in pItems do
     if P.DefaultText <> '' then Defaulted:= True
     else if Defaulted then
       Refuse(csrBadRequest, '%s: parameter %s would follow a parameter with a default', [FReq.Target, P.Name]);
@@ -879,38 +894,83 @@ begin
       Result:= Result + [pOld[M]];
 end;
 
-procedure TSigPlanner.CheckRemoveRead;
+{ The added parameter's name must be new to every member: no parameter of that name (members name their parameters
+  differently), and no declaration or reference of that name in a body -- a new parameter would hide a field or global
+  the body reads, or clash with a local (E2004). }
+procedure TSigPlanner.CheckAddedName(const pM: TCsMember; const pOld: TArray<TParamItem>);
 begin
-  var Q:= Query('SELECT f.path, r.start_line FROM symbols p JOIN refs r ON r.symbol_id = p.id ' +
-    'JOIN files f ON f.id = r.file_id WHERE p.parent_id = :a AND p.kind = ''param'' AND p.name = :b COLLATE NOCASE ' +
-    'ORDER BY f.path, r.start_line LIMIT 1', [FId, FReq.RemoveName]);
+  for var P in pOld do
+    if SameText(P.Name, FAdded.Name) then
+      Refuse(csrBadRequest, 'add: %s already has a parameter %s (%s:%d)', [pM.QName, P.Name, ExtractFileName(pM.Path),
+        pM.Line]);
+  if pM.ImplLine = 0 then Exit;
+  var Q:= Query('SELECT s.start_line, s.kind FROM symbols s JOIN files f ON f.id = s.file_id WHERE f.path = :a COLLATE NOCASE ' +
+    'AND s.name = :b COLLATE NOCASE AND s.start_line BETWEEN :c AND :d AND s.kind <> ''param'' ' +
+    'ORDER BY s.start_line LIMIT 1', [pM.ImplPath, FAdded.Name, pM.ImplLine, pM.ImplEnd]);
   try
     if not Q.Eof then
-      Refuse(csrParamRead, '%s: parameter %s is read at %s:%d', [FReq.Target, FReq.RemoveName,
-        ExtractFileName(Q.Fields[0].AsString), Q.Fields[1].AsInteger]);
+      Refuse(csrBadRequest, 'add: the body of %s declares %s %s at %s:%d; pick another parameter name', [pM.QName,
+        Q.Fields[1].AsString, FAdded.Name, ExtractFileName(pM.ImplPath), Q.Fields[0].AsInteger]);
   finally
     Q.Free;
   end;
-  if FImplLine = 0 then Exit;
-  { an unresolved reference of that name inside the body may be a read the resolver could not bind (with, generics) }
   Q:= Query('SELECT r.start_line FROM refs r JOIN files f ON f.id = r.file_id WHERE f.path = :a COLLATE NOCASE ' +
-    'AND r.symbol_id IS NULL AND r.name_text = :b COLLATE NOCASE AND r.start_line BETWEEN :c AND :d ' +
-    'ORDER BY r.start_line LIMIT 1', [FImplPath, FReq.RemoveName, FImplLine, FImplEnd]);
+    'AND r.name_text = :b COLLATE NOCASE AND r.start_line BETWEEN :c AND :d ORDER BY r.start_line LIMIT 1',
+    [pM.ImplPath, FAdded.Name, pM.ImplLine, pM.ImplEnd]);
   try
     if not Q.Eof then
-      Refuse(csrParamRead, '%s: an unresolved reference %s at %s:%d may read the parameter', [FReq.Target,
-        FReq.RemoveName, ExtractFileName(FImplPath), Q.Fields[0].AsInteger]);
+      Refuse(csrBadRequest, 'add: the body of %s names %s at %s:%d; a parameter of that name would hide it', [pM.QName,
+        FAdded.Name, ExtractFileName(pM.ImplPath), Q.Fields[0].AsInteger]);
   finally
     Q.Free;
   end;
 end;
 
-procedure TSigPlanner.CheckOverloads(const pNew: TArray<TParamItem>);
+{ Remove: pName is pM's own name of the removed parameter (members name it differently). }
+procedure TSigPlanner.CheckRemoveRead(const pM: TCsMember; const pName: string);
+begin
+  var Q:= Query('SELECT f.path, r.start_line FROM symbols p JOIN refs r ON r.symbol_id = p.id ' +
+    'JOIN files f ON f.id = r.file_id WHERE p.parent_id = :a AND p.kind = ''param'' AND p.name = :b COLLATE NOCASE ' +
+    'ORDER BY f.path, r.start_line LIMIT 1', [pM.Id, pName]);
+  try
+    if not Q.Eof then
+      Refuse(csrParamRead, '%s: parameter %s of %s is read at %s:%d', [FReq.Target, pName, pM.QName,
+        ExtractFileName(Q.Fields[0].AsString), Q.Fields[1].AsInteger]);
+  finally
+    Q.Free;
+  end;
+  if pM.ImplLine = 0 then Exit;
+  { an unresolved reference of that name inside the body may be a read the resolver could not bind (with, generics) }
+  Q:= Query('SELECT r.start_line FROM refs r JOIN files f ON f.id = r.file_id WHERE f.path = :a COLLATE NOCASE ' +
+    'AND r.symbol_id IS NULL AND r.name_text = :b COLLATE NOCASE AND r.start_line BETWEEN :c AND :d ' +
+    'ORDER BY r.start_line LIMIT 1', [pM.ImplPath, pName, pM.ImplLine, pM.ImplEnd]);
+  try
+    if not Q.Eof then
+      Refuse(csrParamRead, '%s: an unresolved reference %s at %s:%d may read the parameter', [FReq.Target,
+        pName, ExtractFileName(pM.ImplPath), Q.Fields[0].AsInteger]);
+  finally
+    Q.Free;
+  end;
+end;
+
+{ The per-member checks of the change: default order, the added name, the removed parameter's reads (by pM's own name
+  at the removed position), the overload collision. }
+procedure TSigPlanner.CheckMemberChange(const pM: TCsMember; const pOld, pNew: TArray<TParamItem>);
+begin
+  CheckDefaultOrder(pNew);
+  if FReq.Op = csoAdd then CheckAddedName(pM, pOld)
+  else if FReq.Op = csoRemove then
+    for var I:= 0 to High(pOld) do
+      if not TArray.Contains<Integer>(FMap, I) then CheckRemoveRead(pM, pOld[I].Name);
+  CheckOverloads(pM, pNew);
+end;
+
+procedure TSigPlanner.CheckOverloads(const pM: TCsMember; const pNew: TArray<TParamItem>);
 begin
   var Key:= OverloadKey(pNew);
   var Q:= Query('SELECT COALESCE(s.signature, ''''), f.path, s.start_line FROM symbols s JOIN files f ON f.id = s.file_id ' +
     'WHERE COALESCE(s.parent_id, 0) = :a AND s.name = :b COLLATE NOCASE AND s.id <> :c AND s.kind IN (' +
-    CRoutineKinds + ') ORDER BY f.path, s.start_line', [FParentId, FName, FId]);
+    CRoutineKinds + ') ORDER BY f.path, s.start_line', [pM.ParentId, pM.Name, pM.Id]);
   try
     while not Q.Eof do
     begin
@@ -930,7 +990,10 @@ end;
 
 procedure TSigPlanner.CheckDfm;
 begin
-  if FParentKind <> 'class' then Exit;
+  var AnyClass:= False;
+  for var M in FFamily.Members do
+    if M.ParentKind = 'class' then AnyClass:= True;
+  if not AnyClass then Exit;
   var Q:= Query('SELECT f.path, p.start_line, p.name FROM dfm_properties p JOIN files f ON f.id = p.file_id ' +
     'WHERE p.name LIKE ''On%'' AND p.value_text = :a COLLATE NOCASE ORDER BY f.path, p.start_line LIMIT 1', [FName]);
   try
@@ -947,36 +1010,58 @@ begin
   Result:= nil;
   var Others: TArray<TCallSite>:= nil;
   var OtherKinds: TArray<string>:= nil;
-  var Q:= Query('SELECT r.kind, r.file_id, f.path, r.start_line, r.start_col, r.end_col, COALESCE(e.confidence, ''''), ' +
-    'COALESCE(e.edge_kind, '''') FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN call_edges e ON e.ref_id = r.id ' +
-    'WHERE e.target_symbol_id = :a OR r.symbol_id = :a ORDER BY f.path, r.start_line, r.start_col', [FId]);
+  var Seen:= TDictionary<string, Boolean>.Create;
   try
-    while not Q.Eof do
+    for var M in FFamily.Members do
     begin
-      var S: TCallSite;
-      S.FileId:= Q.Fields[1].AsLargeInt;
-      S.Path:= Q.Fields[2].AsString;
-      S.Line:= Q.Fields[3].AsInteger;
-      S.Col:= Q.Fields[4].AsInteger;
-      S.EndCol:= Q.Fields[5].AsInteger;
-      var Confidence:= Q.Fields[6].AsString;
-      var Where:= Format('%s:%d', [ExtractFileName(S.Path), S.Line]);
-      if (Confidence <> '') and (Confidence <> 'certain') then
-        Refuse(csrAmbiguousCaller, '%s: the call at %s is %s, not certain', [FReq.Target, Where, Confidence]);
-      if Q.Fields[7].AsString = 'address' then
-        Refuse(csrMethodPointer, '%s: its address is taken at %s (method pointer / event)', [FReq.Target, Where]);
-      if Q.Fields[0].AsString = 'call' then
-        Result:= Result + [S]
-      else
-      begin
-        Others:= Others + [S];
-        OtherKinds:= OtherKinds + [Q.Fields[0].AsString];
+      var Q:= Query('SELECT r.kind, r.file_id, f.path, r.start_line, r.start_col, r.end_col, ' +
+        'COALESCE(e.confidence, ''''), COALESCE(e.edge_kind, '''') FROM refs r JOIN files f ON f.id = r.file_id ' +
+        'LEFT JOIN call_edges e ON e.ref_id = r.id WHERE e.target_symbol_id = :a OR r.symbol_id = :a ' +
+        'ORDER BY f.path, r.start_line, r.start_col', [M.Id]);
+      try
+        while not Q.Eof do
+        begin
+          var S: TCallSite;
+          S.FileId:= Q.Fields[1].AsLargeInt;
+          S.Path:= Q.Fields[2].AsString;
+          S.Line:= Q.Fields[3].AsInteger;
+          S.Col:= Q.Fields[4].AsInteger;
+          S.EndCol:= Q.Fields[5].AsInteger;
+          var Confidence:= Q.Fields[6].AsString;
+          var Where:= Format('%s:%d', [ExtractFileName(S.Path), S.Line]);
+          if (Confidence <> '') and (Confidence <> 'certain') then
+            Refuse(csrAmbiguousCaller, '%s: the call at %s is %s, not certain', [FReq.Target, Where, Confidence]);
+          if Q.Fields[7].AsString = 'address' then
+            Refuse(csrMethodPointer, '%s: its address is taken at %s (method pointer / event)', [FReq.Target, Where]);
+          { one token may carry edges to several members (a call through an interface or a base) }
+          var Key:= Format('%s|%d|%d|%d', [Q.Fields[0].AsString, S.FileId, S.Line, S.Col]);
+          if not Seen.ContainsKey(Key) then
+          begin
+            Seen.Add(Key, True);
+            if Q.Fields[0].AsString = 'call' then
+              Result:= Result + [S]
+            else
+            begin
+              Others:= Others + [S];
+              OtherKinds:= OtherKinds + [Q.Fields[0].AsString];
+            end;
+          end;
+          Q.Next;
+        end;
+      finally
+        Q.Free;
       end;
-      Q.Next;
     end;
   finally
-    Q.Free;
+    Seen.Free;
   end;
+  TArray.Sort<TCallSite>(Result, TComparer<TCallSite>.Construct(
+    function(const pA, pB: TCallSite): Integer
+    begin
+      Result:= CompareText(pA.Path, pB.Path);
+      if Result = 0 then Result:= pA.Line - pB.Line;
+      if Result = 0 then Result:= pA.Col - pB.Col;
+    end));
   { a non-call reference at the position of a call is the same token; any other is a use as a value }
   for var I:= 0 to High(Others) do
   begin
@@ -989,17 +1074,25 @@ begin
   end;
 end;
 
+{ An unresolved reference of the routine's name may be a call the index could not bind -- unless (library store
+  given) its file's uses closure is wholly known and reaches no family member's unit, so no value there can have a
+  type that declares the routine. }
 procedure TSigPlanner.CheckUnresolved;
 begin
+  var Units: TArray<Int64>:= nil;
+  for var M in FFamily.Members do
+    Units:= Units + [M.FileId];
   var Q:= Query('SELECT r.file_id, f.path, r.start_line, r.start_col FROM refs r JOIN files f ON f.id = r.file_id ' +
     'WHERE r.symbol_id IS NULL AND r.name_text = :a COLLATE NOCASE AND r.kind IN (''call'', ''read'', ''member-access'') ' +
     'AND NOT EXISTS (SELECT 1 FROM call_edges e WHERE e.ref_id = r.id) ORDER BY f.path, r.start_line, r.start_col', [FName]);
   try
     while not Q.Eof do
     begin
-      if not IsBoundCallAt(Q.Fields[0].AsLargeInt, Q.Fields[2].AsInteger, Q.Fields[3].AsInteger) then
-        Refuse(csrAmbiguousCaller, '%s: an unresolved reference %s at %s:%d may be a call the index could not bind',
-          [FReq.Target, FName, ExtractFileName(Q.Fields[1].AsString), Q.Fields[2].AsInteger]);
+      var Why:= 'no library store to prove its uses closure';
+      if not IsBoundCallAt(Q.Fields[0].AsLargeInt, Q.Fields[2].AsInteger, Q.Fields[3].AsInteger) and
+        ((FClosure = nil) or FClosure.MayReach(Q.Fields[0].AsLargeInt, Units, Why)) then
+        Refuse(csrAmbiguousCaller, '%s: an unresolved reference %s at %s:%d may be a call the index could not bind (%s)',
+          [FReq.Target, FName, ExtractFileName(Q.Fields[1].AsString), Q.Fields[2].AsInteger, Why]);
       Q.Next;
     end;
   finally
@@ -1046,10 +1139,10 @@ begin
   FEdits.Add(E);
 end;
 
-procedure TSigPlanner.PlanHeader(const pHeader: THeader; const pNew: TArray<TParamItem>);
+procedure TSigPlanner.PlanHeader(const pHeader: THeader; const pNew: TArray<TParamItem>; pOutside: TChangeSignatureRefusal);
 begin
   if not UnderRoots(pHeader.Path) then
-    Refuse(csrCallerOutsideIndex, '%s: the header in %s lies outside the roots', [FReq.Target, ExtractFileName(pHeader.Path)]);
+    Refuse(pOutside, '%s: the header in %s lies outside the roots', [FReq.Target, ExtractFileName(pHeader.Path)]);
   var Src:= Source(pHeader.Path);
   var NewList:= if Length(pNew) = 0 then '' else RenderList(pNew);
   if pHeader.Open > 0 then
@@ -1057,6 +1150,41 @@ begin
   else if NewList <> '' then
     AddSpanEdit(Src, pHeader.Path, pHeader.NameStart, pHeader.NameEnd,
       Copy(Src.Text, pHeader.NameStart, pHeader.NameEnd - pHeader.NameStart) + NewList);
+end;
+
+{ Both headers of one member; a member other than the target whose header lies outside Roots is a family member the
+  plan cannot edit. }
+procedure TSigPlanner.PlanMember(const pM: TCsMember; const pDecl: THeader; const pNew: TArray<TParamItem>;
+  pIsTarget: Boolean);
+begin
+  var Outside:= if pIsTarget then csrCallerOutsideIndex else csrFamilyOutsideIndex;
+  PlanHeader(pDecl, pNew, Outside);
+  if (pM.ImplLine = 0) or (SameText(pM.ImplPath, pM.Path) and (pM.ImplLine = pM.Line)) then Exit;
+  var Impl:= ReadHeader(pM.ImplPath, pM.ImplLine);
+  if Impl.Open > 0 then
+  begin
+    if Length(Impl.Items) <> Length(pDecl.Items) then
+      Refuse(csrUnparsedSite, '%s:%d: the implementation header lists %d parameters, the declaration %d',
+        [ExtractFileName(pM.ImplPath), pM.ImplLine, Length(Impl.Items), Length(pDecl.Items)]);
+    PlanHeader(Impl, Mapped(Impl.Items, False), Outside);
+  end
+  else if Length(pDecl.Items) = 0 then
+    PlanHeader(Impl, Mapped(Impl.Items, False), Outside);
+end;
+
+{ Is pToken the keyword `inherited` with no routine name or argument list after it (pNext = the next non-blank)? }
+function IsBareInherited(pSrc: TMaskedSource; const pToken: string; pNext: Integer): Boolean;
+begin
+  if not SameText(Trim(pToken), 'inherited') then Exit(False);
+  Result:= (pNext > Length(pSrc.Masked)) or not (IsIdentChar(pSrc.Masked[pNext]) or (pSrc.Masked[pNext] = '('));
+end;
+
+{ Is the line inside the implementation body of a family member? }
+function TSigPlanner.InFamilyBody(const pPath: string; pLine: Integer): Boolean;
+begin
+  for var M in FFamily.Members do
+    if (M.ImplLine > 0) and SameText(M.ImplPath, pPath) and InRange(pLine, M.ImplLine, M.ImplEnd) then Exit(True);
+  Result:= False;
 end;
 
 procedure TSigPlanner.PlanSite(const pSite: TCallSite);
@@ -1068,10 +1196,14 @@ begin
   var NameStart:= Src.OffsetOf(pSite.Line, pSite.Col);
   var NameEnd:= Src.OffsetOf(pSite.Line, pSite.EndCol);
   var Token:= Copy(Src.Masked, NameStart, NameEnd - NameStart);
+  var J:= SkipBlanks(Src, NameEnd);
   if not SameText(Token, FName) then
+  begin
+    { a bare `inherited;` in a member's body passes that member's own parameters, which change with the plan }
+    if IsBareInherited(Src, Token, J) and InFamilyBody(pSite.Path, pSite.Line) then Exit;
     Refuse(csrUnparsedSite, '%s: the call at %s is "%s" (a bare inherited passes its arguments implicitly)',
       [FReq.Target, Where, Trim(Token)]);
-  var J:= SkipBlanks(Src, NameEnd);
+  end;
   var HasParens:= (J <= Length(Src.Masked)) and (Src.Masked[J] = '(');
   if (J <= Length(Src.Masked)) and (Src.Masked[J] = '<') then
     Refuse(csrUnparsedSite, '%s: the call at %s names generic arguments', [FReq.Target, Where]);
@@ -1151,33 +1283,34 @@ procedure TSigPlanner.Run(var pPlan: TChangeSignaturePlan);
 begin
   if Trim(FReq.Target) = '' then Refuse(csrBadRequest, 'no target routine given', []);
   FindTarget;
-  CheckFamily;
-  var Decl:= ReadHeader(FPath, FLine);
-  if Length(Decl.Items) <> FParamCount then
-    Refuse(csrUnparsedSite, '%s:%d: the header lists %d parameters, the index %d', [ExtractFileName(FPath), FLine,
-      Length(Decl.Items), FParamCount]);
-  pPlan.Before:= RenderList(Decl.Items);
-  var NewItems:= BuildNew(Decl.Items);
-  pPlan.After:= RenderList(NewItems);
-  if FReq.Op = csoRemove then CheckRemoveRead;
-  CheckOverloads(NewItems);
+  GatherFamily;
+  var Members:= FFamily.Members;
+  for var M in Members do
+    CheckMember(M);
+  var Decls: TArray<THeader>;
+  SetLength(Decls, Length(Members));
+  for var I:= 0 to High(Members) do
+  begin
+    Decls[I]:= ReadHeader(Members[I].Path, Members[I].Line);
+    if Length(Decls[I].Items) <> FParamCount then
+      Refuse(csrUnparsedSite, '%s:%d: the header lists %d parameters, the index %d', [ExtractFileName(Members[I].Path),
+        Members[I].Line, Length(Decls[I].Items), FParamCount]);
+  end;
+  pPlan.Before:= RenderList(Decls[0].Items);
+  var News: TArray<TArray<TParamItem>>;
+  SetLength(News, Length(Members));
+  News[0]:= BuildNew(Decls[0].Items);
+  pPlan.After:= RenderList(News[0]);
+  for var I:= 0 to High(Members) do
+  begin
+    if I > 0 then News[I]:= Mapped(Decls[I].Items, True);
+    CheckMemberChange(Members[I], Decls[I].Items, News[I]);
+  end;
   CheckDfm;
   var Sites:= CollectSites;
   CheckUnresolved;
-  PlanHeader(Decl, NewItems);
-  if (FImplLine > 0) and not (SameText(FImplPath, FPath) and (FImplLine = FLine)) then
-  begin
-    var Impl:= ReadHeader(FImplPath, FImplLine);
-    if Impl.Open > 0 then
-    begin
-      if Length(Impl.Items) <> Length(Decl.Items) then
-        Refuse(csrUnparsedSite, '%s:%d: the implementation header lists %d parameters, the declaration %d',
-          [ExtractFileName(FImplPath), FImplLine, Length(Impl.Items), Length(Decl.Items)]);
-      PlanHeader(Impl, Mapped(Impl.Items, False));
-    end
-    else if Length(Decl.Items) = 0 then
-      PlanHeader(Impl, Mapped(Impl.Items, False));
-  end;
+  for var I:= 0 to High(Members) do
+    PlanMember(Members[I], Decls[I], News[I], I = 0);
   for var S in Sites do
   begin
     PlanSite(S);
