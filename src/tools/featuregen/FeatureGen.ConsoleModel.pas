@@ -16,6 +16,7 @@ unit FeatureGen.ConsoleModel;
   Keys beyond that contract, which the loader ignores today:
     groups[]    id, title, order
     verbs[]     groupId, entry, title, about (the entry's one-line summary), wikiPage, writes, exclusive[]
+    menus[]     path (full ide-menu path), group, groupId, entry, title, about -- read by the command search (v210 N49)
     exclusive[] required, alternatives[][] -- parameter names (the flag, or the arg of a positional); the FIRST name of
                 each alternative excludes the first names of the others, the rest are fields of that alternative.
   A false or empty member is left out, except name. }
@@ -790,6 +791,22 @@ begin
     lRoot.AddPair('verbs', lCommands);
     for var lCmd: TConsoleCommand in ConsoleCommands(pReg) do
       lCommands.AddElement(CommandJson(pReg, lCmd));
+    { v210 N49: every IDE menu item, full path, for the command search (DragLint.Plugin.CommandSearch). }
+    lCommands := TJSONArray.Create;
+    lRoot.AddPair('menus', lCommands);
+    for var lEntry: TFeatureEntry in pReg.Entries do
+      for var lSurface: TSurface in lEntry.Surfaces do
+        if (lSurface.Kind = 'ide-menu') and (lSurface.Path <> '') then
+        begin
+          lRow := TJSONObject.Create;
+          lCommands.AddElement(lRow);
+          lRow.AddPair('path', lSurface.Path);
+          PutText(lRow, 'group', lEntry.GroupTitle);
+          PutText(lRow, 'groupId', lEntry.Group);
+          PutText(lRow, 'entry', lEntry.Id);
+          PutText(lRow, 'title', lEntry.Title);
+          PutText(lRow, 'about', lEntry.Summary);
+        end;
     Result := CanonicalJson(lRoot, nil);
   finally
     lRoot.Free;
