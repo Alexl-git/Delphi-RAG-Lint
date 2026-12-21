@@ -222,7 +222,7 @@ const
      Help: 'PLAN ONLY, never applies. USE FOR "add an overload of this routine". Previews a new overload of one routine (name) with the parameter list signature, whose body calls the existing routine with the values body_args. Refuses, with a named code, whenever the new overload could change what an existing call means or the routine is published, a message method, an interface method or external. Returns a refactor-preview/1 document. To apply, run the apply_cmd on the command line.'),
     (Name: T_EXTRACT_SUPER; Verb: 'extract-superclass'; Preview: True;
      Help: 'PLAN ONLY, never applies. USE FOR "pull these members of a class up into a new base class". Previews extracting a base class (name) '
-       + 'in the same unit from the named members of one class (class); the class then inherits from it. Returns a refactor-preview/1 '
+       + 'in the same unit (or in the unit base_unit: new, or an existing unit of the index) from the named members of one class (class); the class then inherits from it. Returns a refactor-preview/1 '
        + 'document (files with unified hunks, apply_cmd, or refused with a named code such as reads-staying-member). To apply, run the apply_cmd on the command line.'),
     (Name: T_SPLIT_PLAN; Verb: 'datamodule split --plan';
      Help: 'USE FOR "how would I cut this data module into smaller ones". PLAN ONLY, writes nothing: proposes the parts of one data module '
@@ -231,7 +231,7 @@ const
        + 'plan is still an answer: read ok and refusals. Returns the JSON of drag-lint datamodule split --plan --json.')
   );
 
-  ARGS: array[0..66] of TArgSpec = (
+  ARGS: array[0..67] of TArgSpec = (
     (Tool: T_FIND_UNIT; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The symbol, bare name (e.g. TStringList)'),
     (Tool: T_FIND_UNIT; Name: 'in'; Switch: '--in'; Kind: akText; Required: True; Help: 'The source file that needs the symbol'),
     (Tool: T_FIND_UNIT; Name: 'place'; Switch: '--place'; Kind: akText; Help: 'Comma list of library, project, repository: where the unit may be declared (optional, default all)'),
@@ -310,6 +310,7 @@ const
     (Tool: T_EXTRACT_SUPER; Name: 'class'; Switch: '--class'; Kind: akText; Required: True; Help: 'The class to pull members out of (Unit.TFoo, or a bare name unique in the index)'),
     (Tool: T_EXTRACT_SUPER; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The new base class name, e.g. TFooBase'),
     (Tool: T_EXTRACT_SUPER; Name: 'members'; Switch: '--members'; Kind: akText; Required: True; Help: 'Comma list of the members (fields, methods, properties) to pull up'),
+    (Tool: T_EXTRACT_SUPER; Name: 'base_unit'; Switch: '--base-unit'; Kind: akText; Help: 'The unit TBase goes into, next to the class''s unit: a NEW unit name is created, an EXISTING unit of the index gets TBase in its interface (refused with base-unit-cycle when it would close a uses cycle) (optional, default the class''s own unit)'),
     (Tool: T_SPLIT_PLAN; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The data module: root object name (dmMain), class (TdmMain) or unit / .dfm base name'),
     (Tool: T_SPLIT_PLAN; Name: 'threshold'; Switch: '--threshold'; Kind: akText; Help: 'Similarity from 0 to 1 above which two groups of components stay together, as a string, e.g. "0.5" (optional, default 0.5)')
   );

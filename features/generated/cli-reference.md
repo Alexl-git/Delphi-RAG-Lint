@@ -981,7 +981,7 @@ Described in:
 
 ### extract-superclass
 
-Pulls members of a class up into a new base class of the same unit or a new unit, proved by the compile gate.
+Pulls members of a class up into a new base class of the same unit, a new unit or an existing unit, proved by the compile gate.
 
 ```text
 drag-lint extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--base-unit <Unit>] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--json|--format json]
