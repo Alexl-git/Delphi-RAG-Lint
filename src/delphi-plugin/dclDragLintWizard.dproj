@@ -144,6 +144,8 @@
         </DCCReference>
         <DCCReference Include="DragLint.Plugin.Providers.pas"/>
         <DCCReference Include="DragLint.Plugin.LiveDiagnostics.pas"/>
+        <DCCReference Include="DragLint.Plugin.GhostDfm.pas"/>
+        <DCCReference Include="DragLint.Plugin.GhostDfmOta.pas"/>
         <DCCReference Include="DragLint.Plugin.LintOutputParse.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.UsesInsert.pas"/>
         <DCCReference Include="DragLint.Plugin.MissingUses.pas"/>

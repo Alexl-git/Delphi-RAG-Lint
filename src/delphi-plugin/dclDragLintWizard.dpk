@@ -103,6 +103,8 @@ contains
   DragLint.Plugin.DockForm in 'DragLint.Plugin.DockForm.pas' {DragLintDockFrame: TFrame},
   DragLint.Plugin.Providers in 'DragLint.Plugin.Providers.pas',
   DragLint.Plugin.LiveDiagnostics in 'DragLint.Plugin.LiveDiagnostics.pas',
+  DragLint.Plugin.GhostDfm in 'DragLint.Plugin.GhostDfm.pas',
+  DragLint.Plugin.GhostDfmOta in 'DragLint.Plugin.GhostDfmOta.pas',
   DragLint.Plugin.LintOutputParse in 'DragLint.Plugin.LintOutputParse.pas',
   DRagLint.Core.UsesInsert in '..\core\DRagLint.Core.UsesInsert.pas',
   DragLint.Plugin.MissingUses in 'DragLint.Plugin.MissingUses.pas',

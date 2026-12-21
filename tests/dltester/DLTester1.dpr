@@ -162,6 +162,7 @@ uses
   DragLint.Plugin.IndexJob in '..\..\src\delphi-plugin\DragLint.Plugin.IndexJob.pas',
   DragLint.Plugin.FanOutState in '..\..\src\delphi-plugin\DragLint.Plugin.FanOutState.pas',
   DragLint.Plugin.LogPaths in '..\..\src\delphi-plugin\DragLint.Plugin.LogPaths.pas',
+  DragLint.Plugin.GhostDfm in '..\..\src\delphi-plugin\DragLint.Plugin.GhostDfm.pas',
   DragLint.Plugin.Telemetry in '..\..\src\delphi-plugin\DragLint.Plugin.Telemetry.pas',
   DragLint.Plugin.LspWriteQueue in '..\..\src\delphi-plugin\DragLint.Plugin.LspWriteQueue.pas',
   DragLint.Plugin.LspClient in '..\..\src\delphi-plugin\DragLint.Plugin.LspClient.pas',
@@ -423,7 +424,8 @@ uses
   DLT.Area.V210testverb in 'areas\v210testverb\DLT.Area.V210testverb.pas',
   DLT.Area.V210covlines in 'areas\v210covlines\DLT.Area.V210covlines.pas',
   DLT.Area.V210doclinks in 'areas\v210doclinks\DLT.Area.V210doclinks.pas',
-  DLT.Area.V210prreport in 'areas\v210prreport\DLT.Area.V210prreport.pas';
+  DLT.Area.V210prreport in 'areas\v210prreport\DLT.Area.V210prreport.pas',
+  DLT.Area.V220d11 in 'areas\v220d11\DLT.Area.V220d11.pas';
 
 const
   EXIT_FAILED = 1;
