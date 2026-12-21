@@ -310,6 +310,7 @@ uses
   DLT.Area.V170verifyedit in 'areas\v170verifyedit\DLT.Area.V170verifyedit.pas',
   DLT.Area.V170verifywrite in 'areas\v170verifywrite\DLT.Area.V170verifywrite.pas',
   DLT.Area.V170libspeed in 'areas\v170libspeed\DLT.Area.V170libspeed.pas',
+  DLT.Area.V210idxdiff in 'areas\v210idxdiff\DLT.Area.V210idxdiff.pas',
   DLT.Area.V170rules in 'areas\v170rules\DLT.Area.V170rules.pas',
   DLT.Area.V170sonarcrypto in 'areas\v170sonarcrypto\DLT.Area.V170sonarcrypto.pas',
   DLT.Area.V170hoverdoc in 'areas\v170hoverdoc\DLT.Area.V170hoverdoc.pas',
