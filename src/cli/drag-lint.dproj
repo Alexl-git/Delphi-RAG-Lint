@@ -770,6 +770,7 @@
         <DCCReference Include="DRagLint.CLI.TypeFacts.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.TypeFacts.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.TypeFactsStore.pas"/>
+        <DCCReference Include="..\lint\v220\DRagLint.V220.TypedFacts.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.EditCheck.pas"/>
         <DCCReference Include="DRagLint.CLI.VerifyEdit.pas"/>
         <DCCReference Include="DRagLint.CLI.Repo.pas"/>

@@ -864,6 +864,7 @@ uses
   DRagLint.CLI.TypeFacts in 'DRagLint.CLI.TypeFacts.pas',
   DRagLint.LSP.TypeFacts in '..\lsp\DRagLint.LSP.TypeFacts.pas',
   DRagLint.LSP.TypeFactsStore in '..\lsp\DRagLint.LSP.TypeFactsStore.pas',
+  DRagLint.V220.TypedFacts in '..\lint\v220\DRagLint.V220.TypedFacts.pas',
   DRagLint.LSP.EditCheck in '..\lsp\DRagLint.LSP.EditCheck.pas',
   DRagLint.CLI.VerifyEdit in 'DRagLint.CLI.VerifyEdit.pas',
   DRagLint.CLI.Repo in 'DRagLint.CLI.Repo.pas',
