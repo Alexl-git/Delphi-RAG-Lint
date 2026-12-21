@@ -470,9 +470,10 @@ begin
   Writeln('                               With no library open the text ends N external (library not open) for the calls one could bind.');
   Writeln('                               1.68: a routine only ASSIGNED or PASSED there (R.OnPage := Handler, R.Attach(Handler), @Proc) is listed marked [address] (--json "edge": "address"); --calls-only leaves it out (GitHub #24)');
   Writeln('  drag-lint ambiguous-calls [--qname <Foo.Bar>|--in <file>] --db PATH [--json]   (resolver-coverage diagnostic: unresolved/ambiguous call sites)');
-  Writeln('  drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] --db PATH [--json]   (shortest resolved call path A -> ... -> B; exit 1 = no path)');
+  Writeln('  drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--uses] --db PATH [--json]   (shortest resolved call path A -> ... -> B; exit 1 = no path)');
   Writeln('                               a hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)');
   Writeln('                               1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)');
+  Writeln('                               2.1: --uses with two UNIT names = the shortest chain of uses entries A -> ... -> B (why does A depend on B): one line per hop with section (interface first at equal length) and file:line; --json {found, hops[]}; exit 1 = no chain, 2 = a unit not in the index');
   Writeln('  drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] [--calls-only] --db PATH [--json|--format text|json]   (N-deep resolved call tree; cycle-guarded; another --format exits 2 -- dot/mermaid: reverse-calltree)');
   Writeln('  drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N] [--calls-only] [--format text|json|dot|mermaid] [--json] [--output F] [--render <folder>] --db PATH [--db ...]   (N-deep call tree; callers=who calls X (default), callees=what X calls; cycle-guarded)');
   Writeln('  drag-lint proptree --qname <X> [--depth N] [--rules <file>] [--progress-interval S] [--no-to-persistent] [--refs-as-leaves] [--no-write-back] [--min-visibility published|public] [--format text|json] [--json] --db PATH [--db ...]   (recursive deep-property enumerator: flattened dotted paths of a class''s own+inherited properties, recursing into class-typed types; depth = --depth N (an integer >= 1), else the --rules book''s #depth N (1..10), else 5 -- a K-segment path needs depth >= K-1; a bad --depth or #depth exits 2; --refs-as-leaves leaves TComponent-typed properties unexpanded (references, not owned sub-objects); types recovered by the ancestry-bridge are memoized back into the index automatically -- --no-write-back forces a read-only, non-mutating query; --min-visibility filters ' +
@@ -1788,9 +1789,10 @@ begin
   end;
   if pVerb = 'call-path' then
   begin
-    Writeln('  drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] --db PATH [--json]   (shortest resolved call path A -> ... -> B; exit 1 = no path)');
+    Writeln('  drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--uses] --db PATH [--json]   (shortest resolved call path A -> ... -> B; exit 1 = no path)');
     Writeln('                               a hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)');
     Writeln('                               1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)');
+    Writeln('                               2.1: --uses with two UNIT names = the shortest chain of uses entries A -> ... -> B (why does A depend on B): one line per hop with section (interface first at equal length) and file:line; --json {found, hops[]}; exit 1 = no chain, 2 = a unit not in the index');
     Exit;
   end;
   if pVerb = 'callgraph' then

@@ -1260,7 +1260,7 @@
         {
           "type": "cli",
           "verb": "call-path",
-          "usage": "drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] --db PATH [--json] (shortest resolved call path A -> ... -> B; exit 1 = no path)",
+          "usage": "drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--uses] --db PATH [--json] (shortest resolved call path A -> ... -> B; exit 1 = no path; --uses = the shortest unit-level uses chain between two units)",
           "flags": [
             {
               "name": "--from",
@@ -1278,6 +1278,9 @@
               "name": "--calls-only"
             },
             {
+              "name": "--uses"
+            },
+            {
               "name": "--db",
               "arg": "PATH"
             },
@@ -1286,7 +1289,7 @@
             }
           ],
           "helpOrder": 88,
-          "help": ["  drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] --db PATH [--json]   (shortest resolved call path A -> ... -> B; exit 1 = no path)", "                               a hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)", "                               1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)"]
+          "help": ["  drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--uses] --db PATH [--json]   (shortest resolved call path A -> ... -> B; exit 1 = no path)", "                               a hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)", "                               1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)", "                               2.1: --uses with two UNIT names = the shortest chain of uses entries A -> ... -> B (why does A depend on B): one line per hop with section (interface first at equal length) and file:line; --json {found, hops[]}; exit 1 = no chain, 2 = a unit not in the index"]
         },
         {
           "type": "ide-menu",
@@ -1302,15 +1305,19 @@
           "command": "drag-lint call-path --from <A> --to <B> --db <db>"
         },
         {
+          "ask": "Why does unit A depend on unit B (the chain of uses clauses)?",
+          "command": "drag-lint call-path --from <UnitA> --to <UnitB> --uses --db <db>"
+        },
+        {
           "ask": "How do I cap the search depth?",
           "command": "drag-lint call-path --from <A> --to <B> --max-depth 6 --db <db>"
         }
       ],
       "verified": {
-        "date": "2026-10-28",
+        "date": "2026-12-20",
         "by": "ENGINE",
-        "build": "1.36.0-alpha",
-        "surfaceHash": "86109acb83a18b5048858c4ce221e2cb2706486551e61a6480f0dbf4d2b087ca"
+        "build": "2.0.0",
+        "surfaceHash": "6452cd802f53a5416997794bbc75d01302e5345859acf8122ece166ca4788027"
       }
     },
     {

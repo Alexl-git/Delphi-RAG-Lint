@@ -5450,8 +5450,8 @@
       "title": "call-path",
       "about": "Finds the shortest resolved call path from one symbol to another",
       "wikiPage": "call-path",
-      "usage": "call-path --from <A> --to <B> [--max-depth N] [--calls-only] --db PATH [--json]",
-      "summary": "(shortest resolved call path A -> ... -> B; exit 1 = no path)\na hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)\n1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)",
+      "usage": "call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--uses] --db PATH [--json]",
+      "summary": "(shortest resolved call path A -> ... -> B; exit 1 = no path)\na hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)\n1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)\n2.1: --uses with two UNIT names = the shortest chain of uses entries A -> ... -> B (why does A depend on B): one line per hop with section (interface first at equal length) and file:line; --json {found, hops[]}; exit 1 = no chain, 2 = a unit not in the index",
       "params": [
         {
           "name": "--from",
@@ -5472,6 +5472,10 @@
         },
         {
           "name": "--calls-only",
+          "kind": "switch"
+        },
+        {
+          "name": "--uses",
           "kind": "switch"
         },
         {

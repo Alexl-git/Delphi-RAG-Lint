@@ -196,7 +196,7 @@ Described in:
 Finds the shortest resolved call path from one symbol to another.
 
 ```text
-drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] --db PATH [--json] (shortest resolved call path A -> ... -> B; exit 1 = no path)
+drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--uses] --db PATH [--json] (shortest resolved call path A -> ... -> B; exit 1 = no path; --uses = the shortest unit-level uses chain between two units)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -205,6 +205,7 @@ drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] --db PATH
 | `--to` | `<B>` |  |  |
 | `--max-depth` | `N` |  |  |
 | `--calls-only` |  |  |  |
+| `--uses` |  |  |  |
 | `--db` | `PATH` |  |  |
 | `--json` |  |  |  |
 

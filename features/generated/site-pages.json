@@ -68,8 +68,8 @@
     "version": "1.68.3-alpha"
   },
   "features/call-path.md": {
-    "hash": "2f2918eaf915a3a597987d326a407d39114a49b98957bb3f6102e8d4705b6458",
-    "version": "1.65.0-alpha"
+    "hash": "0af7821a1e12387afbb09ab47f669bf04e171a47da3f66bfba0f295ae2f51cdc",
+    "version": "2.0.0"
   },
   "features/callgraph.md": {
     "hash": "cbb4ae95527cb762e45afe9416feb5236a3e097c66c666b6ee68fe9534df6c4a",

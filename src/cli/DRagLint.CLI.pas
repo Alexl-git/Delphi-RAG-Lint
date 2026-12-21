@@ -33114,7 +33114,7 @@ begin
     else if Args.Command = 'dump-call-edges'   then Result:= DoDumpCallEdges   (Args)
     else if Args.Command = 'find-callees'      then Result:= DoFindCallees     (Args)
     else if Args.Command = 'ambiguous-calls'   then Result:= DoAmbiguousCalls  (Args)
-    else if Args.Command = 'call-path'         then Result:= DoCallPath        (Args)
+    else if Args.Command = 'call-path'         then Result:= if Args.IfrUses then DoUsesPath(Args) else DoCallPath(Args)
     else if Args.Command = 'callgraph'         then Result:= DoCallGraph       (Args)
     else if Args.Command = 'reverse-calltree'  then Result:= DoReverseCallTree (Args)
     else if Args.Command = 'proptree'          then Result:= DoPropTree        (Args)
