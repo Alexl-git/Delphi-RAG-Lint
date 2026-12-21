@@ -83,6 +83,8 @@ uses
 
 const
   CRLF = #13#10;
+  { IShape.Area add: 7 headers (1 interface + 3 classes x decl/impl) + 6 call sites }
+  AREA_FAMILY_EDITS = 13;
   FIXTURE_PROJECTS: array[0..3] of string = ('fam\fam.dpr', 'fam2\fam.dpr', 'lib\lib.dpr', 'libfull\lib.dpr');
   FIXTURE_DBS: array[0..3] of string = ('fam.sqlite', 'fam2.sqlite', 'lib.sqlite', 'libfull.sqlite');
 
@@ -338,7 +340,7 @@ begin
   Assert.Contains(S, CRLF + 'function TSquare.Area(Side: Integer; pFactor: Integer): Integer;' + CRLF);
   Assert.Contains(S, '  Result := Area(2, 1) + Area(3, 1);' + CRLF);
   Assert.Contains(Applied(P, 'core\uFamMain.pas'), '  S.Area(1, 1);' + CRLF + '  C.Area(2, 1);' + CRLF + '  B.Area(3, 1);' + CRLF);
-  Assert.AreEqual<Integer>(13, Length(P.Edits), EditLines(P));
+  Assert.AreEqual<Integer>(AREA_FAMILY_EDITS, Length(P.Edits), EditLines(P));
   Assert.AreEqual<Integer>(6, Length(P.CallSites), 'S/C/B in uFamMain, two in Twice, inherited Area in TBigCircle');
   for var E: TTextEdit in P.Edits do
   begin

@@ -246,6 +246,7 @@ type
     procedure CheckAddedName(const pM: TCsMember; const pOld: TArray<TParamItem>);
     procedure CheckRemoveRead(const pM: TCsMember; const pName: string);
     procedure CheckOverloads(const pM: TCsMember; const pNew: TArray<TParamItem>);
+    procedure CheckMemberChange(const pM: TCsMember; const pOld, pNew: TArray<TParamItem>);
     procedure CheckDfm;
     function CollectSites: TArray<TCallSite>;
     procedure CheckUnresolved;
@@ -952,6 +953,18 @@ begin
   end;
 end;
 
+{ The per-member checks of the change: default order, the added name, the removed parameter's reads (by pM's own name
+  at the removed position), the overload collision. }
+procedure TSigPlanner.CheckMemberChange(const pM: TCsMember; const pOld, pNew: TArray<TParamItem>);
+begin
+  CheckDefaultOrder(pNew);
+  if FReq.Op = csoAdd then CheckAddedName(pM, pOld)
+  else if FReq.Op = csoRemove then
+    for var I:= 0 to High(pOld) do
+      if not TArray.Contains<Integer>(FMap, I) then CheckRemoveRead(pM, pOld[I].Name);
+  CheckOverloads(pM, pNew);
+end;
+
 procedure TSigPlanner.CheckOverloads(const pM: TCsMember; const pNew: TArray<TParamItem>);
 begin
   var Key:= OverloadKey(pNew);
@@ -1159,6 +1172,13 @@ begin
     PlanHeader(Impl, Mapped(Impl.Items, False), Outside);
 end;
 
+{ Is pToken the keyword `inherited` with no routine name or argument list after it (pNext = the next non-blank)? }
+function IsBareInherited(pSrc: TMaskedSource; const pToken: string; pNext: Integer): Boolean;
+begin
+  if not SameText(Trim(pToken), 'inherited') then Exit(False);
+  Result:= (pNext > Length(pSrc.Masked)) or not (IsIdentChar(pSrc.Masked[pNext]) or (pSrc.Masked[pNext] = '('));
+end;
+
 { Is the line inside the implementation body of a family member? }
 function TSigPlanner.InFamilyBody(const pPath: string; pLine: Integer): Boolean;
 begin
@@ -1180,9 +1200,7 @@ begin
   if not SameText(Token, FName) then
   begin
     { a bare `inherited;` in a member's body passes that member's own parameters, which change with the plan }
-    var Bare:= SameText(Trim(Token), 'inherited') and
-      ((J > Length(Src.Masked)) or not (IsIdentChar(Src.Masked[J]) or (Src.Masked[J] = '(')));
-    if Bare and InFamilyBody(pSite.Path, pSite.Line) then Exit;
+    if IsBareInherited(Src, Token, J) and InFamilyBody(pSite.Path, pSite.Line) then Exit;
     Refuse(csrUnparsedSite, '%s: the call at %s is "%s" (a bare inherited passes its arguments implicitly)',
       [FReq.Target, Where, Trim(Token)]);
   end;
@@ -1283,20 +1301,10 @@ begin
   SetLength(News, Length(Members));
   News[0]:= BuildNew(Decls[0].Items);
   pPlan.After:= RenderList(News[0]);
-  var Removed:= -1;  // csoRemove: the old position FMap leaves out
-  if FReq.Op = csoRemove then
-    for var I:= 0 to FParamCount - 1 do
-      if not TArray.Contains<Integer>(FMap, I) then Removed:= I;
   for var I:= 0 to High(Members) do
   begin
-    if I > 0 then
-    begin
-      News[I]:= Mapped(Decls[I].Items, True);
-      CheckDefaultOrder(News[I]);
-    end;
-    if FReq.Op = csoAdd then CheckAddedName(Members[I], Decls[I].Items);
-    if Removed >= 0 then CheckRemoveRead(Members[I], Decls[I].Items[Removed].Name);
-    CheckOverloads(Members[I], News[I]);
+    if I > 0 then News[I]:= Mapped(Decls[I].Items, True);
+    CheckMemberChange(Members[I], Decls[I].Items, News[I]);
   end;
   CheckDfm;
   var Sites:= CollectSites;

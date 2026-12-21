@@ -128,12 +128,6 @@ type
 /// <exception cref="Exception">Whatever FireDAC raises on prepare / open; the query is freed first.</exception>
 function OpenCsQuery(const pConn: TFDConnection; const pSql: string; const pArgs: array of Variant): TFDQuery;
 
-/// <summary>Reads one routine symbol.</summary>
-/// <param name="pConn">The project index connection.</param>
-/// <param name="pId">symbols.id.</param>
-/// <returns>The member; Id = 0 when there is no such symbol.</returns>
-function LoadCsMember(const pConn: TFDConnection; pId: Int64): TCsMember;
-
 /// <summary>Gathers the dispatch family of a routine and judges whether it can change as one plan.</summary>
 /// <param name="pStore">The project index (a SQLite store).</param>
 /// <param name="pLibrary">The platform library index, for get_implementors' library count; may be nil.</param>
@@ -184,6 +178,7 @@ begin
   Result:= False;
 end;
 
+{ Reads one routine symbol; Id = 0 when there is no such symbol. }
 function LoadCsMember(const pConn: TFDConnection; pId: Int64): TCsMember;
 begin
   Result:= Default(TCsMember);
@@ -224,6 +219,7 @@ end;
 function Component(const pConn: TFDConnection; pTargetId: Int64; out pIds: TArray<Int64>): string;
 begin
   Result:= '';
+  pIds:= nil;
   var Seen:= TDictionary<Int64, Boolean>.Create;
   var Todo:= TList<Int64>.Create;
   try
@@ -455,7 +451,8 @@ begin
     Marks:= Marks + ', :' + Chr(Ord('a') + Length(Args));
     Args:= Args + [S + '.' + pName];
   end;
-  var Q:= OpenCsQuery(FLibConn, 'SELECT COUNT(*) FROM symbols WHERE kind = ''unit'' AND name COLLATE NOCASE IN (' + Marks +
+  { only placeholders (:a, :b, ...) are concatenated; every value is a parameter }
+  var Q:= OpenCsQuery(FLibConn, 'SELECT COUNT(*) FROM symbols WHERE kind = ''unit'' AND name COLLATE NOCASE IN (' + Marks +  // dl:ok sql-injection-concat@1543 -- REVIEWED 2026-12-20 R06: Marks holds generated placeholder names only; the unit names travel as parameters
     ')', Args);
   try
     Result:= Q.Fields[0].AsInteger > 0;
