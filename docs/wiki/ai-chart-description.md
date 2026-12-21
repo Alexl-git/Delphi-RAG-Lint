@@ -7,8 +7,9 @@ the same whether this layer is on or off.
 
 ## What the model sees, and what it never sees
 
-Every `ask` bundle holds `facts.json` (schema `dl-chart-facts/1`): qualified names, units,
-relative file paths, line numbers, edge kinds, counts. The model gets the fixed prompt
+Every `ask` bundle holds `facts.json` (schema `dl-chart-facts/2`): qualified names, units,
+relative file paths, line numbers, zones (project-relative folders), a per-node certainty
+(`resolved` or `by-name`), edge kinds, the call-site line of each calls edge, counts. The model gets the fixed prompt
 (`dl-describe-prompt/1`), the question name and that packet. **Never** sent: source text,
 comments, SQL, DFM values, string constants, absolute paths, the index, user or machine
 names. `--describe-dry-run` prints the exact request and destination and sends nothing.
