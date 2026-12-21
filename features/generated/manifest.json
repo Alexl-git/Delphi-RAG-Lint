@@ -10758,7 +10758,7 @@
         {
           "type": "ide-menu",
           "path": "drag-lint > Refactor > Enum Record Helper (symbol)...",
-          "steps": ["Put the caret on the enum type in the editor (the name box is prefilled from the caret)", "Choose drag-lint > Refactor > Enum Record Helper (symbol)...", "Confirm the qualified name, then choose Yes to write the helper or No for a dry-run preview; the Structure form right-click Create helper class always writes"]
+          "steps": ["Put the caret on the enum type in the editor (the name box is prefilled from the caret)", "Choose drag-lint > Refactor > Enum Record Helper (symbol)...", "Check the qualified name, the methods and the ToString style in the dialog", "Choose Preview to see the helper as a diff", "Choose Apply to write it (Apply is off until the preview matches the fields; an unsaved unit must be saved first); the Structure form right-click Create helper class always writes"]
         }
       ],
       "audience": "both",
@@ -10774,9 +10774,9 @@
       ],
       "notes": "issued by the plugin from TDragLintStructureForm.CreateEnumHelperClick (DragLint.Plugin.StructureForm.pas) and InvokeCreateEnumHelper (DragLint.Plugin.Editor.pas)",
       "verified": {
-        "date": "2026-12-15",
+        "date": "2026-12-20",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
+        "build": "2.0.0",
         "surfaceHash": "888105ed6fe2ef74e796350a1b23e18b411dd413411dcb5052a637a2e85e0ff8"
       }
     },
@@ -11310,6 +11310,11 @@
           ]
         },
         {
+          "type": "ide-menu",
+          "path": "drag-lint > Refactor > Move Member...",
+          "steps": ["Put the caret on the declaration of a unit-level routine, constant or type", "Choose drag-lint > Refactor > Move Member...; the dialog opens with the qualified name filled in", "Pick the Target unit from the list (the units of the project's index)", "For a class member (method, field, property) set Move to `to class` instead: pick the Target class (ancestors of its class, class types of its fields) and, if several fields have that type, the Via field", "Press Preview: you see the declaration leaving, the body arriving and every uses change, or the refusal with its code", "Press Apply (enabled only after a preview of the current symbol and target); nothing is saved for you, so save the unit first if the dialog says it has unsaved changes", "From a shell: `drag-lint move-member --name <unit.Symbol> --to-unit <Unit> [--apply] --db <db>`"]
+        },
+        {
           "type": "mcp",
           "tool": "move_member"
         }
@@ -11334,7 +11339,7 @@
         "date": "2026-12-21",
         "by": "ENGINE",
         "build": "2.0.0",
-        "surfaceHash": "fd8f01d12f30ebc51613bcfea87ffb857c9a934d5d2020bd434a18ed80c4dfbb"
+        "surfaceHash": "9844965b246c5f4ef702ce8c092a9e36c10cd3310bae242edb35b19ffd35cf71"
       }
     },
     {
@@ -11589,7 +11594,7 @@
         {
           "type": "ide-menu",
           "path": "drag-lint > Refactor > Convert Public Field to Property at Cursor",
-          "steps": ["Put the caret on the public field declaration in the class", "Choose drag-lint > Refactor > Convert Public Field to Property at Cursor", "The field is rewritten as a property"]
+          "steps": ["Put the caret on the public field declaration in the class", "Choose drag-lint > Refactor > Convert Public Field to Property at Cursor", "The dialog shows the rewrite as one diff hunk: the field line becomes FName plus a read/write property Name; nothing is changed yet", "Press Apply to write it into the editor buffer (one undo step), or Close to leave the buffer as it was"]
         }
       ],
       "audience": "both",
@@ -11605,9 +11610,9 @@
       ],
       "notes": "seed: moved from Uses & Dependencies to the root menu on 2026-09-07; the page title still says Quick-Fix; seed: since unknown",
       "verified": {
-        "date": "2026-12-15",
+        "date": "2026-12-20",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
+        "build": "2.0.0",
         "surfaceHash": "b2ee2018711d87bd363d2508c710ba18b1f6e5ac67782f7990ae202fabfba04e"
       }
     },
@@ -11927,7 +11932,7 @@
         {
           "type": "ide-menu",
           "path": "drag-lint > Refactor > Safe Delete Symbol...",
-          "steps": ["Put the caret on the symbol in the editor", "Choose drag-lint > Refactor > Safe Delete Symbol...", "It deletes only when the index finds zero references; otherwise it refuses", "From a shell: `drag-lint safe-delete --name <QName> [--apply] [--no-backup] --db <db>`"]
+          "steps": ["Put the caret on the symbol in the editor", "Choose drag-lint > Refactor > Safe Delete Symbol...; the dialog opens with the qualified name filled in", "Press Preview: you see the lines that would be deleted, or the refusal that names how many references remain", "Press Apply (enabled only after a preview of the current name); nothing is saved for you, so save the unit first if the dialog says it has unsaved changes", "From a shell: `drag-lint safe-delete --name <QName> [--apply] [--no-backup] --db <db>`"]
         }
       ],
       "audience": "both",
@@ -11943,10 +11948,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-15",
+        "date": "2026-12-20",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
-        "surfaceHash": "14470aea1ce845a70e26f2d8429a2b5691e9c67d225e487dae476905ad43aea7"
+        "build": "2.0.0",
+        "surfaceHash": "0be61fe3594f84fb49ec0f7b3b27c68bf1435d34d83ba4d47fd437017130c7c0"
       }
     },
     {

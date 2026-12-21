@@ -358,7 +358,7 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | [extract-method](extract-method) | `extract-method`; drag-lint > Refactor > Extract Method (selection)... (Ctrl+Alt+M) |  |
 | [Fix with drag-lint (VS Code and RAD Studio)](v152-vsfix) | `lsp textDocument/codeAction`; drag-lint > Code Quality > Fix with drag-lint (finding at cursor); Editor: drag-lint > Fix with drag-lint (finding at cursor) |  |
 | [Lint --fix through the compile gate](lint-fix-compile-gate) | `lint` |  |
-| [Move a routine, constant, type or class member](move-member) | `move-member`; `mcp move_member` |  |
+| [Move a routine, constant, type or class member](move-member) | `move-member`; drag-lint > Refactor > Move Member...; `mcp move_member` |  |
 | [Narrow parameter types (compile-gated)](narrow-param) | `narrow-param` |  |
 | [Prepare heavy initialization for lazy loading (first phase)](lazy-init) | `lazy-init` |  |
 | [Quick-Fix: Add Unit for Inline Hint (H2443) at Cursor](Quick-Fix-Add-Unit-for-Inline-Hint-H2443-at-Cursor) | drag-lint > Uses & Dependencies > Quick-Fix: Add Unit for Inline Hint (H2443) at Cursor |  |

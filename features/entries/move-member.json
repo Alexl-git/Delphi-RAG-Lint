@@ -82,7 +82,7 @@
     {
       "type": "ide-menu",
       "path": "drag-lint > Refactor > Move Member...",
-      "steps": ["Put the caret on the declaration of a unit-level routine, constant or type", "Choose drag-lint > Refactor > Move Member...; the dialog opens with the qualified name filled in", "Pick the Target unit from the list (the units of the project's index)", "Press Preview: you see the declaration leaving, the body arriving and every uses change, or the refusal with its code", "Press Apply (enabled only after a preview of the current symbol and target); nothing is saved for you, so save the unit first if the dialog says it has unsaved changes", "From a shell: `drag-lint move-member --name <unit.Symbol> --to-unit <Unit> [--apply] --db <db>`"]
+      "steps": ["Put the caret on the declaration of a unit-level routine, constant or type", "Choose drag-lint > Refactor > Move Member...; the dialog opens with the qualified name filled in", "Pick the Target unit from the list (the units of the project's index)", "For a class member (method, field, property) set Move to `to class` instead: pick the Target class (ancestors of its class, class types of its fields) and, if several fields have that type, the Via field", "Press Preview: you see the declaration leaving, the body arriving and every uses change, or the refusal with its code", "Press Apply (enabled only after a preview of the current symbol and target); nothing is saved for you, so save the unit first if the dialog says it has unsaved changes", "From a shell: `drag-lint move-member --name <unit.Symbol> --to-unit <Unit> [--apply] --db <db>`"]
     },
     {
       "type": "mcp",
@@ -109,6 +109,6 @@
     "date": "2026-12-21",
     "by": "ENGINE",
     "build": "2.0.0",
-    "surfaceHash": "fd8f01d12f30ebc51613bcfea87ffb857c9a934d5d2020bd434a18ed80c4dfbb"
+    "surfaceHash": "9844965b246c5f4ef702ce8c092a9e36c10cd3310bae242edb35b19ffd35cf71"
   }
 }

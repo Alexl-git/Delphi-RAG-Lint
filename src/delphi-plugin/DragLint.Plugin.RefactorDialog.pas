@@ -70,6 +70,7 @@ type
     class procedure SetChecked(pList: TCheckListBox; const pValue: string); static;
     class procedure SetGridRows(pGrid: TStringGrid; const pValue: string); static;
     procedure FieldChanged(Sender: TObject);
+    procedure UpdateFieldsActive;
     procedure GridEdited(Sender: TObject; ACol, ARow: Integer; const AValue: string);
     procedure PreviewClick(Sender: TObject);
     procedure ApplyClick(Sender: TObject);
@@ -100,6 +101,11 @@ type
     /// <param name="pValue">The value, in the FieldValues form.</param>
     /// <exception cref="EArgumentOutOfRangeException">pIndex is not a field.</exception>
     procedure SetFieldValue(pIndex: Integer; const pValue: string);
+    /// <summary>Whether a field's control is switched on (a field with WhenField is off while its controlling field differs).</summary>
+    /// <param name="pIndex">The field index.</param>
+    /// <returns>True when the control is enabled.</returns>
+    /// <exception cref="EArgumentOutOfRangeException">pIndex is not a field.</exception>
+    function FieldEnabled(pIndex: Integer): Boolean;
     /// <summary>The last preview (Valid = False before the first one).</summary>
     property Preview: TRefactorPreviewDoc read FPreview;
     /// <summary>The banner line (refusal, summary, validation or apply result).</summary>
@@ -285,6 +291,7 @@ begin
   FHunkMemo.ScrollBars:= ssBoth;
   FHunkMemo.Font.Name:= MEMO_FONT;
   FHunkMemo.Font.Size:= MEMO_FONT_SIZE;
+  UpdateFieldsActive;
 end;
 
 { One button of the bottom bar, right-aligned with margins. }
@@ -427,11 +434,28 @@ begin
   else if Ctl is TCheckListBox then SetChecked(TCheckListBox(Ctl), pValue)
   else if Ctl is TStringGrid then SetGridRows(TStringGrid(Ctl), pValue)
   else if Ctl is TEdit then TEdit(Ctl).Text:= pValue;
+  UpdateFieldsActive;
   UpdateApplyEnabled;
+end;
+
+function TRefactorDialog.FieldEnabled(pIndex: Integer): Boolean;
+begin
+  if (pIndex < 0) or (pIndex > High(FFieldControls)) then
+    raise EArgumentOutOfRangeException.CreateFmt('TRefactorDialog: no field %d', [pIndex]);
+  Result:= FFieldControls[pIndex].Enabled;
+end;
+
+{ Switches each conditional field's control on or off by its WhenField (a mode combo); the label stays. }
+procedure TRefactorDialog.UpdateFieldsActive;
+begin
+  var Values: TArray<string>:= FieldValues;
+  for var I: Integer:= 0 to High(FFieldControls) do
+    FFieldControls[I].Enabled:= RefactorFieldActive(FSpec.Fields, Values, I);
 end;
 
 procedure TRefactorDialog.FieldChanged(Sender: TObject);
 begin
+  UpdateFieldsActive;
   UpdateApplyEnabled;
 end;
 

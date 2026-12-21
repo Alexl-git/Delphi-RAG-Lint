@@ -117,6 +117,12 @@ with its code. Apply stays disabled until the preview matches the current symbol
 never saves for you: if a unit it edits has unsaved changes the dialog says so and writes nothing; save it, then Apply. After Apply the
 editor reloads the changed files.
 
+The **Move** list switches the dialog between `to unit` (the Target unit list, as above) and `to class` for a class member:
+the caret on a method, field or property gives its `unit.TFoo.Member` name, the **Target class** list offers the ancestors of
+that class and the class types of its fields, and the optional **Via field** names the field to delegate through when several
+have the target type (`--to-class` / `--via`). The field that does not belong to the chosen mode is greyed out, and changing
+the mode asks for a new Preview.
+
 ## From an assistant
 
 The MCP tool `move_member` (arguments `name`, `to_unit` or `to_class`, optional `via`) runs `move-member --preview-json`

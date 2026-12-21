@@ -264,8 +264,8 @@
     "version": "1.70.0-alpha"
   },
   "features/create-enum-helper.md": {
-    "hash": "cbd19687828ba8c52945ba6cec68aec10e8669dd5acefa49540e39f2c8ef237d",
-    "version": "1.68.3-alpha"
+    "hash": "6d58daf5fc1912545bab75e147d67854711c4aab26bfd92e9f7bb0fee9fa1aa6",
+    "version": "2.0.0"
   },
   "features/create-helper-class.md": {
     "hash": "e6088fd5fb2e3b57cdc3fd603aebd8e8da66fe393890fb057747f50581dc23e6",
@@ -820,7 +820,7 @@
     "version": "1.70.0-alpha"
   },
   "features/move-member.md": {
-    "hash": "7a213905d3630126df28fda314938aaa0c6e55545533246b070e0a7915dbaa22",
+    "hash": "4247f0c029e41f6a1eb3811ce1acba36c0534e26d7c1d79b25d8d6172cee16bf",
     "version": "2.0.0"
   },
   "features/multi-project-rename.md": {
@@ -940,7 +940,7 @@
     "version": "2.0.0"
   },
   "features/quick-fix-convert-public-field-to-property-at-cursor.md": {
-    "hash": "c8d20d7df9dfda8a4e0bea8a11d8bb19f5242970f191f692ccabd6813c83f4c3",
+    "hash": "a1538a0b7cdcccaac1048b94d1c050b5cf79d4af1d75b04507acec69c25161ee",
     "version": "2.0.0"
   },
   "features/read-never-assigned.md": {
@@ -1100,7 +1100,7 @@
     "version": "2.0.0"
   },
   "features/safe-delete.md": {
-    "hash": "8b987348202adc3d999872eab0557ffb3f685042e580f5c0ae3ae93a22e82504",
+    "hash": "f7c065be7af412f45b1d4e2d2014821c9a416c8d01da28b6ba5a0e1af0ee9d25",
     "version": "2.0.0"
   },
   "features/sbom.md": {

@@ -55,25 +55,25 @@ begin
   Result.Verb:= MOVE_MEMBER_VERB;
   Result.ExePath:= 'C:\e\drag-lint.exe';
   Result.FixedArgs:= ['--db', 'C:\d\p.sqlite'];
-  Result.Fields:= MoveMemberFields(pQName, pUnits);
+  Result.Fields:= MoveMemberFields(pQName, pUnits, []);
 end;
 
 procedure TDLV210F22MoveMemberTest.FieldsBecomeNameAndToUnit;
 begin
   Assert.AreEqual(
     '"C:\e\drag-lint.exe" move-member --db C:\d\p.sqlite --name uA.Foo --to-unit uB --preview-json',
-    BuildPreviewCmdLine(SpecFor('uA.Foo', ['uB', 'uC']), ['uA.Foo', 'uB']));
+    BuildPreviewCmdLine(SpecFor('uA.Foo', ['uB', 'uC']), ['uA.Foo', 'to unit', 'uB', '', '']));
 end;
 
 procedure TDLV210F22MoveMemberTest.TargetComboHoldsUnitsAndIsRequired;
 begin
   var S: TRefactorDialogSpec:= SpecFor('uA.Foo', ['uB', 'uC']);
-  Assert.AreEqual(2, Integer(Length(S.Fields)));
-  Assert.IsTrue(S.Fields[1].Kind = rfkCombo);
-  Assert.AreEqual(2, Integer(Length(S.Fields[1].Items)));
-  Assert.AreEqual('Target unit', MissingRequiredField(S.Fields, ['uA.Foo', '']));
-  Assert.AreEqual('Symbol', MissingRequiredField(S.Fields, ['', 'uB']));
-  Assert.AreEqual('', MissingRequiredField(S.Fields, ['uA.Foo', 'uB']));
+  Assert.AreEqual(5, Integer(Length(S.Fields)));
+  Assert.IsTrue(S.Fields[2].Kind = rfkCombo);
+  Assert.AreEqual(2, Integer(Length(S.Fields[2].Items)));
+  Assert.AreEqual('Target unit', MissingRequiredField(S.Fields, ['uA.Foo', 'to unit', '']));
+  Assert.AreEqual('Symbol', MissingRequiredField(S.Fields, ['', 'to unit', 'uB']));
+  Assert.AreEqual('', MissingRequiredField(S.Fields, ['uA.Foo', 'to unit', 'uB']));
 end;
 
 procedure TDLV210F22MoveMemberTest.UnitQueryAndParser;

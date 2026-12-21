@@ -3,7 +3,9 @@ unit DragLint.Plugin.Cmd.MoveMember;
 { 2.1 command (row F22): Move Member... in drag-lint > Refactor.
 
   Opens the shared refactor dialog (RefactorDialogIde): the qualified name of the identifier at the caret is
-  pre-filled, the Target unit combo lists the units of the project database, Preview shows the declaration leaving,
+  pre-filled, a Move combo picks 'to unit' (Target unit combo = the units of the project database) or 'to class'
+  (Target class combo = ancestors of the member's class and the class types of its fields, plus an optional Via field;
+  --to-class / --via), Preview shows the declaration leaving,
   the body arriving and every uses change (or the engine's refusal), Apply runs the preview's own apply_cmd (compile
   gate, backups) and refuses while a target buffer holds unsaved changes. Nothing is ever saved behind the user's back.
 
@@ -31,14 +33,14 @@ const
   { Two read-only queries (name, unit list): longer than this is hung. }
   QUERY_TIMEOUT_MS = 15000;
 
-{ Runs the exact-name query and the unit-list SQL off the main thread and hands the qualified name (the bare
-  identifier when ambiguous or unknown) and the unit names to pDone back on the main thread (Synchronize, not Queue:
+{ Runs the exact-name query, the unit-list SQL and the class-list SQL off the main thread and hands the qualified name
+  (the bare identifier when ambiguous or unknown), the unit names and the candidate target classes to pDone back on the main thread (Synchronize, not Queue:
   nothing stays queued if the package unloads). }
-procedure PrefillThen(const pExe, pDb, pIdent: string; const pDone: TProc<string, TArray<string>>);
+procedure PrefillThen(const pExe, pDb, pIdent: string; const pDone: TProc<string, TArray<string>, TArray<string>>);
 begin
   if not FileExists(pDb) then
   begin
-    pDone(pIdent, []);
+    pDone(pIdent, [], []);
     Exit;
   end;
   CreateOwnedAnonymousThread(
@@ -46,6 +48,7 @@ begin
     var
       Output: string;
       Units : TArray<string>;
+      Classes: TArray<string>;
     begin
       Output:= '';
       try
@@ -64,10 +67,20 @@ begin
         on E: Exception do Output:= '';
       end;
       if not ParseMoveMemberUnits(Output, Units) then Units:= [];
+      var ClassesSql: string:= MoveMemberClassesSql(if Q <> '' then Q else pIdent);
+      Output:= '';
+      if ClassesSql <> '' then
+        try
+          RunCaptureStdout(Format('"%s" sql --query "%s" --json --db "%s"', [pExe, ClassesSql, pDb]), Output,
+            QUERY_TIMEOUT_MS);
+        except
+          on E: Exception do Output:= '';
+        end;
+      if not ParseMoveMemberClasses(Output, Classes) then Classes:= [];
       TThread.Synchronize(TThread.CurrentThread,
         procedure
         begin
-          pDone(if Q <> '' then Q else pIdent, Units);
+          pDone(if Q <> '' then Q else pIdent, Units, Classes);
         end);
     end).Start;
 end;
@@ -83,9 +96,9 @@ begin
     Exit;
   end;
   PrefillThen(Spec.ExePath, Spec.FixedArgs[1], IdentifierAtCursor,
-    procedure(pQName: string; pUnits: TArray<string>)
+    procedure(pQName: string; pUnits, pClasses: TArray<string>)
     begin
-      Spec.Fields:= MoveMemberFields(pQName, pUnits);
+      Spec.Fields:= MoveMemberFields(pQName, pUnits, pClasses);
       ShowIdeRefactorDialog(Spec);
     end);
 end;
