@@ -68,9 +68,7 @@ uses
 
 procedure TDLMiscIncludeModesTest.OracleDiff(const pFile: string; const pExtra: array of string; const pOut: string);
 begin
-  var Why: string;
-  if not TMisc.OracleOk(Why) then
-    Assert.Pass('SKIP: ' + Why);
+  TMisc.RequireOracle;
   Assert.AreEqual(TMisc.Oracle(pFile, pExtra, FWork), pOut, 'Pascal bytes === JS bytes');
 end;
 

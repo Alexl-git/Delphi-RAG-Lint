@@ -3,7 +3,8 @@ unit DLT.Misc.OracleCorpus;
 /// <summary>Preprocessor corpus under a fixed profile (--define win64 --define unicode): output length
 /// equals input length for six tricky fixtures, plus a byte diff against the JS oracle.</summary>
 /// <remarks>Twin of tests\preprocess\run_oracle_corpus.ps1 (12 checks -> 12 tests via TestCase: 6 length,
-/// 6 oracle diff; the oracle tests are ignored, as the old runner skips them, when node or the JS oracle is absent).
+/// 6 oracle diff; an oracle test FAILS, never passes, when node or the JS oracle is absent (ORACLE23); two
+/// positive controls prove the failure fires.
 /// Category misc.</remarks>
 
 interface
@@ -45,12 +46,18 @@ type
     [TestCase('strings_with_braces', 'strings_with_braces')]
     [TestCase('comment_dollar', 'comment_dollar')]
     procedure OracleDiff(const pName: string);
+    /// <summary>Positive control: with the oracle absent, RequireOracleAt FAILS the test (ETestFailure naming the reason).</summary>
+    [Test] procedure AbsentOracleFails;
+    /// <summary>Positive control: with node and preprocess.js present, RequireOracleAt does not raise.</summary>
+    [Test] procedure PresentOracleDoesNotFail;
   end;
 
 implementation
 
 uses
   System.SysUtils,
+  System.IOUtils,
+  DUnitX.Exceptions,
   DLT.Misc,
   DLT.Paths,
   DLT.WorkDir;
@@ -85,10 +92,30 @@ end;
 
 procedure TDLMiscOracleCorpusTest.OracleDiff(const pName: string);
 begin
-  var Why: string;
-  if not TMisc.OracleOk(Why) then
-    Assert.Pass('SKIP: ' + Why);
+  TMisc.RequireOracle;
   Assert.AreEqual(TMisc.Oracle(Fixture(pName), PROFILE, FWork), Run(pName), pName + ': Pascal bytes === JS bytes');
+end;
+
+procedure TDLMiscOracleCorpusTest.AbsentOracleFails;
+begin
+  Assert.WillRaise(
+    procedure
+    begin
+      TMisc.RequireOracleAt(True, FWork + '\no-such-oracle\preprocess.js');
+    end, ETestFailure);
+  Assert.WillRaise(
+    procedure
+    begin
+      TMisc.RequireOracleAt(False, FWork + '\no-such-oracle\preprocess.js');
+    end, ETestFailure);
+end;
+
+procedure TDLMiscOracleCorpusTest.PresentOracleDoesNotFail;
+begin
+  var Js: string:= TPath.Combine(FWork, 'fake-preprocess.js');
+  TMisc.Put(Js, '// stand-in');
+  TMisc.RequireOracleAt(True, Js);
+  Assert.AreEqual('', TMisc.OracleWhy(True, Js), 'no reason when node and preprocess.js exist');
 end;
 
 initialization

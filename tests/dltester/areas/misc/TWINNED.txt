@@ -20,4 +20,4 @@ run_syntax_count_verb.ps1 -> DLT.Misc.SyntaxCountVerb
 SKIPPED
 run_review_marker_tests.ps1 -- wrapper of ReviewMarkerTests.dpr (brief: skip)
 run_lint_tests.ps1 -- already twinned in area lint (brief: skip)
-ORACLE-DIFF checks (17 tests in AsmQuotes, IncludeModes, IncludeResolve, OracleCorpus) are twinned but report Assert.Pass('SKIP: ...') while node + tests\preprocess\oracle\preprocessor\preprocess.js are absent (the old runners SKIP them too, exit 77); DUnitX in Studio 37 has no Assert.Ignore. They are unexercised until the oracle is vendored.
+ORACLE-DIFF checks (17 tests in AsmQuotes, IncludeModes, IncludeResolve, OracleCorpus) are twinned but FAIL (RequireOracle, ORACLE23; was Assert.Pass) while node + tests\preprocess\oracle\preprocessor\preprocess.js are absent (the old runners SKIP them too, exit 77); DUnitX in Studio 37 has no Assert.Ignore. Two positive controls in OracleCorpus prove the failure fires; vendor the oracle to turn them green.

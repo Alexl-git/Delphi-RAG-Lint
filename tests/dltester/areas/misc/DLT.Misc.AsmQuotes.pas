@@ -63,9 +63,7 @@ uses
 
 procedure TDLMiscAsmQuotesTest.OracleDiff(const pFile, pOut: string);
 begin
-  var Why: string;
-  if not TMisc.OracleOk(Why) then
-    Assert.Pass('SKIP: ' + Why);
+  TMisc.RequireOracle;
   Assert.AreEqual(TMisc.Oracle(pFile, [], FWork), pOut, 'Pascal bytes === JS bytes');
 end;
 

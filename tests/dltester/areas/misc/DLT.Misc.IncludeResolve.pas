@@ -77,9 +77,7 @@ const
 
 procedure TDLMiscIncludeResolveTest.OracleDiff(const pFile, pOut: string);
 begin
-  var Why: string;
-  if not TMisc.OracleOk(Why) then
-    Assert.Pass('SKIP: ' + Why);
+  TMisc.RequireOracle;
   Assert.AreEqual(TMisc.Oracle(pFile, MODE, FWork), pOut, 'Pascal === JS');
 end;
 
