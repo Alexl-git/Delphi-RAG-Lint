@@ -116,6 +116,8 @@ type
     DescribeStore: IAiCredentialStore;
     /// <summary>The settings.json holding aiDescribe; '' = %APPDATA%\drag-lint\settings.json. Not a command-line flag (tests set it).</summary>
     SettingsPath : string;
+    /// <summary>The byte cap of the facts packet (aiDescribe.maxFactsBytes); 0 = the default. Read from settings.json by the verb, not a command-line flag.</summary>
+    FactsMaxBytes: Integer;
     /// <summary>--resolve-only: print the indexes it would use and stop.</summary>
     ResolveOnly  : Boolean;
     /// <summary>--help / -h.</summary>
@@ -421,6 +423,8 @@ begin
   AddArg(Result, 'Since', pArgs.Since);
   AddArg(Result, 'MinSupport', pArgs.MinSupport);
   AddArg(Result, 'CoverageDb', if pArgs.CoverageDb <> '' then ExpandFileName(pArgs.CoverageDb) else '');
+  if pArgs.FactsMaxBytes > 0 then
+    AddArg(Result, 'FactsMaxBytes', IntToStr(pArgs.FactsMaxBytes));
 end;
 
 function AnswerLines(const pText: string): TArray<string>;
@@ -672,6 +676,12 @@ begin
 
   R:= Default(TAskRun);
   R.Args:= pArgs;
+  if R.Args.FactsMaxBytes = 0 then
+  begin
+    { the packet is built on every ask, so its byte cap is read whether or not --describe was given; a bad file keeps the default }
+    var CapError: string;
+    R.Args.FactsMaxBytes:= LoadAiDescribeSettings(if pArgs.SettingsPath <> '' then pArgs.SettingsPath else DragLintSettingsPath, CapError).MaxFactsBytes;
+  end;
   R.Args.Question:= Id;
   R.Engine:= if pArgs.Engine <> '' then pArgs.Engine else ParamStr(0);
   R.NeedServer:= MatchStr(Id, [Q_ROUND_TRIP, Q_LANDS_WHERE]);
