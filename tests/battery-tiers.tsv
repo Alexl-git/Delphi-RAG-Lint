@@ -267,19 +267,15 @@ tests/autotest/run_vscode_extension_installed_guard.ps1	release	default: fast (3
 tests/baseline/run_baseline_tests.ps1	release	default: fast (1.1 s)	1.1
 tests/callresolve/run_bare_call_own_uses.ps1	release	default: fast (3.7 s)	3.7
 tests/callresolve/run_bare_free_no_parent.ps1	weekly	rule realdb: needs a real project or library DB	4.3
-tests/callresolve/run_bare_namespace_unit_bind.ps1	weekly	rule realdb: needs a real project or library DB	10.2
 tests/callresolve/run_bind_nearest_dcc.ps1	release	default: fast (2.4 s)	2.4
 tests/callresolve/run_callsite_kind_universe.ps1	release	default: fast (3.0 s)	3.0
 tests/callresolve/run_chain_stepped_no_type_fallback.ps1	release	default: fast (5.5 s)	5.5
 tests/callresolve/run_crossdb_external_target.ps1	release	default: fast (4.6 s)	4.6
-tests/callresolve/run_enum_value_refs_bind.ps1	release	default: fast (12.4 s)	12.4
 tests/callresolve/run_find_callers_reports_bound_writes.ps1	release	default: fast (4.1 s)	4.1
 tests/callresolve/run_find_callers_site_line.ps1	release	default: fast (2.6 s)	2.6
-tests/callresolve/run_forin_element_bind.ps1	release	default: fast (18.2 s)	18.2
 tests/callresolve/run_global_receiver_forward_bind.ps1	release	default: fast (4.1 s)	4.1
 tests/callresolve/run_in_class_field_bind.ps1	release	default: fast (6.4 s)	6.4
 tests/callresolve/run_include_host_refs.ps1	release	default: fast (2.2 s)	2.2
-tests/callresolve/run_inline_var_ctor_bind.ps1	release	default: fast (7.9 s)	7.9
 tests/callresolve/run_interface_dispatch_attribution.ps1	release	default: fast (2.6 s)	2.6
 tests/callresolve/run_interface_dispatch_consumers.ps1	release	default: fast (2.8 s)	2.8
 tests/callresolve/run_library_cast_receiver_bind.ps1	weekly	rule realdb: needs a real project or library DB	6.3
@@ -287,7 +283,6 @@ tests/callresolve/run_library_generic_receiver_bind.ps1	weekly	rule realdb: need
 tests/callresolve/run_library_type_uses_order_bind.ps1	weekly	rule realdb: needs a real project or library DB	3.8
 tests/callresolve/run_nested_outer_local_bind.ps1	release	default: fast (3.7 s)	3.7
 tests/callresolve/run_overload_argshape.ps1	release	default: fast (1.7 s)	1.7
-tests/callresolve/run_parenless_call_bind.ps1	release	default: fast (7.9 s)	7.9
 tests/callresolve/run_persist_arg_mode.ps1	release	default: fast (4.5 s)	4.5
 tests/callresolve/run_proc_value_bind.ps1	release	default: fast (2.4 s)	2.4
 tests/callresolve/run_property_redeclare_accessor.ps1	release	default: fast (2.0 s)	2.0
@@ -305,7 +300,6 @@ tests/callresolve/run_unit_qualified_value_bind.ps1	release	default: fast (4.3 s
 tests/callresolve/run_unit_var_receiver_bind.ps1	release	default: fast (4.5 s)	4.5
 tests/callresolve/run_value_use_edges.ps1	release	default: fast (3.1 s)	3.1
 tests/callresolve/run_with_scope_bind.ps1	release	default: fast (6.0 s)	6.0
-tests/callresolve/run_write_refs_bind.ps1	release	default: fast (9.9 s)	9.9
 tests/charts/run_charts_tests.ps1	weekly	rule slow: 38.0 s >= 20 s	38.0
 tests/dltester/run_dltester.ps1	release	override: PINNED release (budget 60 min, owner 2026-12-08): the Delphi twins: -SkipVerified drops ~1000 runners from the release run BECAUSE this runner covers them; weekly would leave them unrun at release	2400.7
 tests/ergonomics/run_exitcode_tests.ps1	release	default: fast (10.6 s)	10.6

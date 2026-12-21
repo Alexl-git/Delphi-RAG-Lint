@@ -39,6 +39,7 @@ type
     /// <param name="pMarker">Marker comment of the fixture line.</param>
     /// <param name="pName">Call name at that line.</param>
     /// <param name="pTarget">Expected qualified name of the edge target.</param>
+    [Test]
     [TestCase('C1 the written-type control', 'C1,Bar,uDefs.TFoo.Bar')]
     [TestCase('F1 local TArray<T>', 'F1,Bar,uDefs.TFoo.Bar')]
     [TestCase('F2 open array parameter', 'F2,Bar,uDefs.TFoo.Bar')]
@@ -102,6 +103,7 @@ type
     /// <param name="pMarker">Marker comment of the fixture line.</param>
     /// <param name="pName">Call name at that line.</param>
     /// <param name="pText">Expected receiver_type_text.</param>
+    [Test]
     [TestCase('F10 an element type outside the project', 'F10,Foo,string')]
     [TestCase('F11 an element type outside the project', 'F11,Add,TNotHere')]
     [TestCase('I8 an element type outside the project', 'I8,Foo,string')]
@@ -114,6 +116,7 @@ type
     /// <summary>The call stays unbound: no edge and no receiver type text (a wrong receiver is worse than none).</summary>
     /// <param name="pMarker">Marker comment of the fixture line.</param>
     /// <param name="pName">Call name at that line.</param>
+    [Test]
     [TestCase('NF1 TArray<T> of the class''s generic T (uUse.T exists)', 'NF1,Bar')]
     [TestCase('NF2 TArray<K> of the method''s generic K (uUse.K exists)', 'NF2,Bar')]
     [TestCase('NF3 FItems: TArray<T> inherited from TBox<TFoo>, substitution not modelled', 'NF3,Bar')]
