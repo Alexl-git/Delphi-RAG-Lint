@@ -1,0 +1,6 @@
+# lint-project__global-set-in-initialization-never-freed__run_global_set_in_initialization_never_freed	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF13 AGREE run
+RUN 1 exactly the TRIGGER lines fire	static+runtime	1	
+RUN 1 the message names the variable and the class	static+runtime	1	
+RUN 2 plain lint-all: the rule ships ON	static+runtime	1	
+RUN 3 freed in a finalization: GLeaked goes	static+runtime	1	
+RUN 3 the other three stay	static+runtime	1	

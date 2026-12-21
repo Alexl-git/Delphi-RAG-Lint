@@ -1,0 +1,17 @@
+# lint-project__enum-ordinal-persisted__run_enum_ordinal_persisted	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF13 AGREE run
+CONTROL-NOSINK stays silent	static+runtime	1	
+CONTROL-PINNED stays silent	static+runtime	1	
+CONTROL-SPLIT stays silent	static+runtime	1	
+fixture spells the pinned list	static+runtime	1	
+index exits 0	static+runtime	1	
+run 1 exactly 3 findings	static+runtime	1	
+run 1 is not vacuous (lint-all returned findings)	static+runtime	1	
+run 2 FieldByName still drives TKindIn	static+runtime	1	
+run 2 WriteBuffer removed -> TKindComment silent	static+runtime	1	
+run 2 WriteBuffer removed -> TKindOut silent	static+runtime	1	
+run 3 unpinned TKindPinned now fires (3 of 3)	static+runtime	1	
+sink table is tracked in rules\	static+runtime	1	
+sink table names WriteBuffer (control is meaningful)	static+runtime	1	
+TRIGGER-COMMENT a commented-out "= N" is no pin (2 of 3)	static+runtime	1	
+TRIGGER-IN TKindIn (cast-in, FieldByName sink)	static+runtime	1	
+TRIGGER-OUT TKindOut (Ord -> WriteBuffer, 3 of 3 implicit)	static+runtime	1	

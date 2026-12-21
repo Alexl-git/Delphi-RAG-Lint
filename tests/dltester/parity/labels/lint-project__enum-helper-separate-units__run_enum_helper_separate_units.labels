@@ -1,0 +1,18 @@
+# lint-project__enum-helper-separate-units__run_enum_helper_separate_units	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF13 AGREE run
+BARE lint-all (no config/disable) FIRES enum-helper-separate-units (ON by default at runtime)	static+runtime	1	
+BARE lint-project (no config/disable/--rule) FIRES enum-helper-separate-units (ON by default at runtime)	static+runtime	1	
+catalog: enum-helper-separate-units is ON by default (default_enabled=true)	static+runtime	1	
+catalog: enum-helper-separate-units is registered	static+runtime	1	
+lint-all: cross-unit fixture FIRES enum-helper-separate-units	static+runtime	1	
+lint-all: exactly 1 finding total (genuine pair only, no FP duplicate)	static+runtime	1	
+lint-all: genuine TMode/TModeHelper pair still FIRES (identity match preserved)	static+runtime	1	
+lint-all: message names the enum type (TMode)	static+runtime	1	
+lint-all: message names the enum unit (Mode)	static+runtime	1	
+lint-all: message names the helper type (TModeHelper)	static+runtime	1	
+lint-all: message names the helper unit (ModeHelperUnit)	static+runtime	1	
+lint-all: same-unit fixture -> NO enum-helper-separate-units finding	static+runtime	1	
+lint-all: unrelated ModeUnrelated.pas TMode produces NO finding (symbol-id match kills the FP)	static+runtime	1	
+lint-project: cross-unit fixture FIRES enum-helper-separate-units	static+runtime	1	
+lint-project: exactly 1 finding total (genuine pair only, no FP duplicate)	static+runtime	1	
+lint-project: same-unit fixture -> NO enum-helper-separate-units finding	static+runtime	1	
+lint-project: unrelated ModeUnrelated.pas TMode produces NO finding	static+runtime	1	

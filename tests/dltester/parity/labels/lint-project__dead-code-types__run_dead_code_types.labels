@@ -1,0 +1,18 @@
+# lint-project__dead-code-types__run_dead_code_types	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF13 AGREE run
+default-encoding-io fixture has an ALWAYS line and a CONTROL line	static+runtime	1	
+default-encoding-io lint <file> --db with facts: ALWAYS + ORACLE-ONLY	static+runtime	1	
+default-encoding-io lint <file>, no index: as before (ALWAYS + SILENCED)	static+runtime	1	
+default-encoding-io lint-all with facts: ALWAYS + ORACLE-ONLY	static+runtime	1	
+default-encoding-io lint-all, ref_types dropped: as before (ALWAYS + SILENCED)	static+runtime	1	
+exception-constructed-but-not-raised fixture has an ALWAYS line and a CONTROL line	static+runtime	1	
+exception-constructed-but-not-raised lint <file> --db with facts: ALWAYS + ORACLE-ONLY	static+runtime	1	
+exception-constructed-but-not-raised lint <file>, no index: as before (ALWAYS + SILENCED)	static+runtime	1	
+exception-constructed-but-not-raised lint-all with facts: ALWAYS + ORACLE-ONLY	static+runtime	1	
+exception-constructed-but-not-raised lint-all, ref_types dropped: as before (ALWAYS + SILENCED)	static+runtime	1	
+message-chain fixture has an ALWAYS line and a CONTROL line	static+runtime	1	
+message-chain lint <file> --db with facts: ALWAYS + ORACLE-ONLY	static+runtime	1	
+message-chain lint <file>, no index: as before (ALWAYS + SILENCED)	static+runtime	1	
+message-chain lint-all with facts: ALWAYS + ORACLE-ONLY	static+runtime	1	
+message-chain lint-all, ref_types dropped: as before (ALWAYS + SILENCED)	static+runtime	1	
+the control DB really has no ref_types	static+runtime	1	
+the fixture DB has ref_types rows	static+runtime	1	

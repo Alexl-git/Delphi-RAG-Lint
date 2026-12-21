@@ -1,0 +1,9 @@
+# lint-project__heavy-initialization-property__run_heavy_initialization_property	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF13 AGREE run
+RUN 0 the index binds Name to the library property (write, section write, read)	static+runtime	1	
+RUN 1 a quiet setter and field accessors: silent	static+runtime	1	
+RUN 1 a read runs the quiet getter: silent	static+runtime	1	
+RUN 1 a routine the section calls assigns the property: fires at the call, naming the setter path	static+runtime	1	
+RUN 1 a setter calling its own class's Reset is not file I/O: silent	static+runtime	1	
+RUN 1 the section assigns the property: fires at that line	static+runtime	1	
+RUN 1 two findings in all	static+runtime	1	
+RUN 2 control: with the library slot empty nothing fires	static+runtime	1	

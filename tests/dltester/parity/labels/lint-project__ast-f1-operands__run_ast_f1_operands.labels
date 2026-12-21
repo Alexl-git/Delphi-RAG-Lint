@@ -1,0 +1,50 @@
+# lint-project__ast-f1-operands__run_ast_f1_operands	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF13 AGREE run
+concat-in-loop has a trigger and a control in the fixture	static+runtime	1	
+concat-in-loop with the table: only the TRIGGER-CONCAT lines remain	static+runtime	1	
+concat-in-loop without the table: today, the CONTROL-CONCAT lines are reported too	static+runtime	1	
+dataset-open has a trigger and a control in the fixture	static+runtime	1	
+dataset-open with the table: only the TRIGGER-DSOPEN lines	static+runtime	1	
+dataset-open without an index: today, the CONTROL lines are reported too	static+runtime	1	
+dataset-open without the table: today, the CONTROL lines are reported too	static+runtime	1	
+exhaustive-enum-case fires on exactly the TRIGGER-ENUM lines	static+runtime	1	
+exhaustive-enum-case has a trigger and a control in the fixture	static+runtime	1	
+float-equality-comparison fires on exactly the TRIGGER-FLOAT lines	static+runtime	1	
+float-equality-comparison has a trigger and a control in the fixture	static+runtime	1	
+freeandnil-on-interface fires on exactly the TRIGGER-FANI lines	static+runtime	1	
+freeandnil-on-interface has a trigger and a control in the fixture	static+runtime	1	
+interface-object-mixing has a trigger and a control in the fixture	static+runtime	1	
+interface-object-mixing with the table: only the TRIGGER-MIX line	static+runtime	1	
+interface-object-mixing without the table: today, the CONTROL line is reported too	static+runtime	1	
+length-zero-compare fires on exactly the TRIGGER-LENZ lines	static+runtime	1	
+length-zero-compare has a trigger and a control in the fixture	static+runtime	1	
+lossy-cast fires on exactly the TRIGGER-LOSSY lines	static+runtime	1	
+lossy-cast has a trigger and a control in the fixture	static+runtime	1	
+mutable-global-variable has a trigger and a control in the fixture	static+runtime	1	
+mutable-global-variable with no section attribution (enclosing_symbol_id NULL): today, the CONTROL line is reported too	static+runtime	1	
+mutable-global-variable with the index: only the TRIGGER-GLOB lines	static+runtime	1	
+nativeint-truncation fires on exactly the TRIGGER-NINT lines	static+runtime	1	
+nativeint-truncation has a trigger and a control in the fixture	static+runtime	1	
+no index: exhaustive-enum-case answers no TRIGGER line	static+runtime	1	
+no index: float-equality-comparison answers no TRIGGER line	static+runtime	1	
+no index: freeandnil-on-interface answers no TRIGGER line	static+runtime	1	
+no index: length-zero-compare answers no TRIGGER line	static+runtime	1	
+no index: lossy-cast answers no TRIGGER line	static+runtime	1	
+no index: nativeint-truncation answers no TRIGGER line	static+runtime	1	
+no index: win64-pointer-cast answers no TRIGGER line	static+runtime	1	
+no ref_types table: exhaustive-enum-case answers no TRIGGER line	static+runtime	1	
+no ref_types table: float-equality-comparison answers no TRIGGER line	static+runtime	1	
+no ref_types table: freeandnil-on-interface answers no TRIGGER line	static+runtime	1	
+no ref_types table: length-zero-compare answers no TRIGGER line	static+runtime	1	
+no ref_types table: lossy-cast answers no TRIGGER line	static+runtime	1	
+no ref_types table: nativeint-truncation answers no TRIGGER line	static+runtime	1	
+no ref_types table: string-equality-comparison answers no TRIGGER line	static+runtime	1	
+no ref_types table: win64-pointer-cast answers no TRIGGER line	static+runtime	1	
+string-equality-comparison fires on exactly the TRIGGER-STREQ lines	static+runtime	1	
+string-equality-comparison has a trigger and a control in the fixture	static+runtime	1	
+the control DB really has no ref_types	static+runtime	1	
+the fixture DB has the ref_types table	static+runtime	1	
+today's logic stands with the table: TODAY-FLOAT still fires	static+runtime	1	
+today's logic stands without an index: TODAY-FLOAT still fires	static+runtime	1	
+today's logic stands without the table: TODAY-FLOAT still fires	static+runtime	1	
+win64-pointer-cast fires on exactly the TRIGGER-W64 lines	static+runtime	1	
+win64-pointer-cast has a trigger and a control in the fixture	static+runtime	1	
