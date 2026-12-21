@@ -57,6 +57,7 @@ program drag_lint;
 {$MAXSTACKSIZE 67108864}
 
 uses
+  DRagLint.CLI.HeapMM in 'DRagLint.CLI.HeapMM.pas', { 2.1 PARWALK2: MUST stay first (before System.SysUtils): process-heap memory manager when the walk runs workers }
   System.SysUtils,
   TreeSitter in '..\..\third_party\delphi-tree-sitter\TreeSitter.pas',
   TreeSitterLib in '..\..\third_party\delphi-tree-sitter\TreeSitterLib.pas',

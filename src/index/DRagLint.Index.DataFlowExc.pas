@@ -119,7 +119,7 @@ type
     Ctxs    : TArray<TExcCtx>;
   end;
 
-var
+threadvar { 1.71 PARWALK: one memo per extraction worker; the last one a thread held is not freed at its end }
   GCache: TExcCache;
   { the contexts of the routine being collected; Rebuild turns it into GCache.Ctxs (append in O(1), not a copy per add) }
   GBuild: TList<TExcCtx>;

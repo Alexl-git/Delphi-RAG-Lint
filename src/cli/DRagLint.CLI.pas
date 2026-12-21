@@ -91,6 +91,7 @@ implementation
 uses
   DRagLint.Core.FileTime,
   Winapi.Windows
+  , DRagLint.CLI.HeapMM { 2.1 PARWALK2: HeapMemoryManagerInstalled for the profile line }
   , DRagLint.Lint.MarkerUnion { lint-all --shared-db: the marker evidence of several project indexes }  // dl:ok uses-global-census@bdba -- MARKER_ACCOUNT_ENV is the one name parent and child share; the const is the contract
   , DRagLint.Core.CliError
 , DRagLint.Core.Encoding { EnsureUtf8Bytes -- ApplyLineMarkers reads a file the way the rules did }
@@ -1442,7 +1443,8 @@ begin
     else if (A = '--jobs') and (i < ParamCount) then begin Inc(i); Result.Jobs:= StrToIntDef(ParamStr(i), 0); end
     else if A = '--force32' then Result.Force32:= True
     else if (A = '--size-guard-mb') and (i < ParamCount) then begin Inc(i); Result.SizeGuardMB:= StrToIntDef(ParamStr(i), 0); Result.SizeGuardMBSet:= True; end
-    else if (A = '--max-file-kb') and (i < ParamCount) then begin Inc(i); Result.MaxFileKB:= StrToIntDef(ParamStr(i), 2048); Result.MaxFileKBSet:= True; end
+    else if (A = '--workers') and (i < ParamCount) then begin Inc(i); SetEnvironmentVariable('DRAGLINT_INDEX_WORKERS', PChar(ParamStr(i))); end { 1.71 PARWALK: the process and its index children }
+      else if (A = '--max-file-kb') and (i < ParamCount) then begin Inc(i); Result.MaxFileKB:= StrToIntDef(ParamStr(i), 2048); Result.MaxFileKBSet:= True; end
     else if (A = '--connection') and (i < ParamCount) then begin Inc(i); Result.FbConnection:= ParamStr(i); end
     else if (A = '--limit') and (i < ParamCount) then
     begin
@@ -3851,18 +3853,42 @@ begin
   Result:= 3;
 end;
 
+{ 1.71 PARWALK: extraction threads for an index walk: DRAGLINT_INDEX_WORKERS (set by --workers), default 1.
+  TIndexer.SetWorkers caps it to the logical processors - 2. }
+function IndexWorkersSetting: Integer;
+begin
+  Result:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_INDEX_WORKERS'), 1);
+end;
+
 function IndexOneFileTolerant(const AIndexer: IIndexer; const APath: string): Boolean;
 begin
   Result:= True;
   try
     AIndexer.IndexFile(APath);
   except
+    on E: EIndexWorkerFailed do { 2.1 PARWALK2: an EARLIER file failed on a worker; APath itself is queued }
+      Writeln(Format('  SKIP %s: %s: %s', [E.FilePath, E.FailClass, E.FailText]));
     on E: Exception do
     begin
       Writeln(Format('  SKIP %s: %s: %s', [APath, E.ClassName, E.Message]));
       Result:= False;
     end;
   end;
+end;
+
+{ 2.1 PARWALK2: Drain for a tolerant walk: a file whose worker failed is skipped with the line a
+  one-thread walk prints for it, and the drain goes on. }
+procedure DrainTolerant(const AIndexer: IIndexer);
+begin
+  repeat
+    try
+      AIndexer.Drain;
+      Exit;
+    except
+      on E: EIndexWorkerFailed do
+        Writeln(Format('  SKIP %s: %s: %s', [E.FilePath, E.FailClass, E.FailText]));
+    end;
+  until False;
 end;
 
 { ARebuild selects the MODE, and False is the default because --recompile is:
@@ -4473,6 +4499,7 @@ begin
     // Library sections: shallow (no usage refs -- would ~double the DB size).
     DParser.EmitUsageRefs:= (AItem.Mode <> smLibrary);
     Indexer:= TIndexer.Create(Store, [DParser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create, TTextDocParser.Create], ADocs);
+    Indexer.SetWorkers(IndexWorkersSetting); { 1.71 PARWALK }
 
     // PP-Task-9: per-config directive resolution for this section (default ON).
     // A closure section resolves defines from its first .dproj root (1.68.2 IDX:
@@ -4722,6 +4749,7 @@ begin
         end; // try
       end; // begin
     end; // case
+    DrainTolerant(Indexer); { 1.71 PARWALK: every queued file stored inside the batch }
     finally
       Store.EndFileBatch;
     end; // try
@@ -7066,6 +7094,7 @@ begin
   // doc regions to symbols.
   { v0.40.5 Tier 1: register the Firebird SQL parser alongside Delphi/DFM. }
   Indexer:= TIndexer.Create(Store, [Parser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create, TTextDocParser.Create], AArgs.Docs);
+  Indexer.SetWorkers(IndexWorkersSetting); { 1.71 PARWALK }
 
   // PP-Task-9: enable the in-process directive preprocessor by default so
   // conditional-compilation branches are resolved PER-CONFIG before parsing;
@@ -7558,6 +7587,7 @@ begin
           if TFile.Exists(F) then Indexer.IndexFile(F)
           else Indexer.IndexFolder(F, True);
         end;
+        Indexer.Drain; { 1.71 PARWALK }
       finally
         Store.EndFileBatch;
       end; // try
@@ -8013,6 +8043,7 @@ begin
   DParser:= TDelphi13Parser.Create;
   DParser.EmitUsageRefs:= ADeep; { v0.42: deep dictionaries get usage refs }
   Indexer:= TIndexer.Create(Store, [DParser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create, TTextDocParser.Create], ADocs);
+  Indexer.SetWorkers(IndexWorkersSetting); { 1.71 PARWALK }
   for Ex in AExcludeRoots do Indexer.AddExcludeRoot(Ex);
   Store.BeginFileBatch; { PR #10: see FILE BATCH in DRagLint.Storage.SQLite }
   try
@@ -8026,6 +8057,7 @@ begin
       else if TFile.Exists(F) then Indexer.IndexFile(F)
       else Writeln('  (skip, not found) ', F);
     end;
+    Indexer.Drain; { 1.71 PARWALK }
   finally
     Store.EndFileBatch;
   end; // try
@@ -33336,6 +33368,8 @@ var
   Command: string;
 begin
   Command:= '';
+  if DRagLint.CLI.HeapMM.HeapMemoryManagerInstalled then
+    DRagLint.Core.Indexer.SetIndexMemoryManagerName('process heap'); { 2.1 PARWALK2: the profile line names it }
   try
     Result:= RunCommand(Command);
   finally

@@ -1,0 +1,47 @@
+{
+  "id": "index-workers",
+  "title": "Index on several extraction threads",
+  "group": "indexing",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.1.0",
+  "summary": "Parses and extracts files on N worker threads while one writer stores them in walk order, so the index rows are those of a one-thread run",
+  "intro": "Read this when a big index walk (a library, a large project) takes long and the machine has idle cores. --workers N parses and extracts N files at once; one writer still stores every file in walk order, so the database is byte-for-byte the one a single thread writes. Default 1 until the library measurement is in.",
+  "wikiPage": "index-workers",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "index",
+      "example": "drag-lint index <folder> --db <file.sqlite> --workers 4",
+      "usage": "drag-lint index <folder> | --project <file.dproj> | --all --db <file.sqlite> [--workers N]",
+      "flags": [
+        {
+          "name": "--workers",
+          "arg": "N"
+        }
+      ]
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I index a big folder or library faster on a many-core machine?",
+      "command": "drag-lint index <folder> --db <file.sqlite> --workers 4"
+    },
+    {
+      "ask": "How do I see how many workers an index run used?",
+      "command": "set DRAGLINT_PROFILE=1, then drag-lint index <folder> --db <file.sqlite> --workers 4 (stderr: INDEX WORKERS: N, memory manager: ...)"
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-20",
+    "by": "ENGINE"
+  },
+  "verified": {
+    "date": "2026-12-20",
+    "by": "ENGINE",
+    "build": "1.70.0-alpha",
+    "surfaceHash": "9de12b043e028490ff5f2e035d8731fb121c90055453531e1cac6cd3b862b0ff"
+  }
+}

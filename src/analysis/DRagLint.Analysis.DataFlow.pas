@@ -325,6 +325,7 @@ var
   GSolveTicks, GTransferTicks: Int64;
   GWorstRatio: Double;
   GWorstBlocks: Int64;
+  GStatsLock  : TObject; { 1.71 PARWALK: the indexer's extraction workers solve in parallel }
 
 function DataFlowStats: TDataFlowStats;
 begin
@@ -371,6 +372,8 @@ procedure DataFlowRecordSolve(const AName: string; ABlocks, AVisits, AReenqueues
   AJoins, ATransfers, AComparisons, ASolveTicks, ATransferTicks: Int64);
 var I, K: Integer;
 begin
+  TMonitor.Enter(GStatsLock);
+  try
   K := -1;
   for I := 0 to High(GBuckets) do
     if GBuckets[I].Name = AName then begin K := I;
@@ -401,6 +404,9 @@ begin
   if (ABlocks > 0) and (AVisits / ABlocks > GWorstRatio) then
   begin GWorstRatio := AVisits / ABlocks;
   GWorstBlocks := ABlocks; end;
+  finally
+    TMonitor.Exit(GStatsLock);
+  end;
 end;
 
 function DataFlowSweepOrder(const ACfg: TCfg; AForward: Boolean): TArray<Integer>;
@@ -576,5 +582,11 @@ begin
       LocalTransfers, LocalEquals, TStopwatch.GetTimeStamp - T0, LocalTransferTicks);
   end;
 end;
+
+initialization
+  GStatsLock:= TObject.Create;
+
+finalization
+  GStatsLock.Free;
 
 end.

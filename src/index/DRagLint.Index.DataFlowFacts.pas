@@ -719,7 +719,7 @@ var
   GFallbacks : Integer = 0;
   GCapped    : Integer = 0;
   { FIXR-B (REV-1 #2): the last TDataFlowSite.WalkId handed out; one per TCollector }
-  GWalkSeq   : UInt64 = 0;
+  GWalkSeq   : Int64 = 0; { 1.71 PARWALK: AtomicIncrement, the extraction workers share it }
   { 1.56 seam: filled from unit initializations, read by every TCollector }
   GExprHooks : TArray<TExprHookReg>;
   GWriteHooks: TArray<TDataFlowWriteHook>;
@@ -1384,8 +1384,7 @@ var
   LType      : string;
 begin
   inherited Create;
-  Inc(GWalkSeq);
-  FWalkId   := GWalkSeq;
+  FWalkId   := UInt64(AtomicIncrement(GWalkSeq));
   FCallees  := ACallees;
   FScope    := TDataFlowCallees.ScopeOf(ASym.QualifiedName);
   FTokDecl  := TDictionary<Integer, string>.Create;
@@ -1867,7 +1866,7 @@ begin
   begin
     if FCapped then Exit;
     FCapped:= True;
-    Inc(GCapped);
+    AtomicIncrement(GCapped);
     Writeln(ErrOutput, Format('data_flows: row cap %d reached in %s (line %d); rows past the first %d by source ' +
       'position dropped', [DF_ROW_CAP, FSym.Name, FSym.ImplStartLine, DF_ROW_CAP]));
   end;
@@ -2641,7 +2640,7 @@ var
   ASt, Prev: TTaintVal;
   Pass    : Integer;
 begin
-  Inc(GFallbacks);
+  AtomicIncrement(GFallbacks);
   FInsensitive:= True;
   FRecording  := False;
   ASt:= Boundary;

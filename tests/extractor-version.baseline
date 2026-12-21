@@ -1410,4 +1410,6 @@
 # superseded (same 2.0.0, re-pinned without a bump): 2.0.0|c95723782adc59e7240f18fa9c7954015e0c235de188f68810d0d0b797c7fe51
 #   2026-12-20 v210 FACTSPEED3: hash moved WITHOUT a bump: Storage.SQLite ancestor bulk, helper candidate load by name, FindParamAndLocalBriefs slim scan, forward-only whole-index loads (speed only). Rows proven identical: 81/81 tables equal to the old engine on 1- and 10-file Win64 library updates, update = fresh build.
 # superseded (same version, re-pinned without a bump): 2.0.0|3770c1c9c20f99a8e48b287abb6d1adb2160a65cb421077702666460c4418c17
-2.0.0|4fb903a3b9f628c02c661adbaf45c241f11dbd64445df3e64370ff3a523b4bee
+#   2026-12-20 v210 PARWALK2 (with PARSPLIT, PARWALK 1-2): hash moved WITHOUT a bump: extraction workers with one writer in walk order (--workers, default 1), process-heap MM only when workers > 1, worker-safe shared state, TParseResult.SourceTree; merged with 1.71 UI affinity hold and 2.1 STAMPHASH on the writer side. Rows proven identical by the lane (workers 1 vs N, rows unchanged).
+# superseded (same version, re-pinned without a bump): 2.0.0|4fb903a3b9f628c02c661adbaf45c241f11dbd64445df3e64370ff3a523b4bee
+2.0.0|1faaa72c4d4c19fbd39d63a3ee4cecfd413007899f7045e336d0179a9987656e

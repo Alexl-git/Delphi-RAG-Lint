@@ -16,6 +16,19 @@ uses
   ;
 
 type
+  /// <summary>1.71: one parse's syntax tree with the bytes its nodes index, as TParseResult.SourceTree hands it out.</summary>
+  /// <remarks>Owns the tree: it is freed with the last reference, and every node read from it is invalid
+  /// from then on. Read only; not thread-safe (one thread at a time).</remarks>
+  ISourceTree = interface
+    ['{6E0F3C52-9B7A-4E0E-A6C1-5D1C2B7F4A71}']
+    /// <summary>The parsed tree.</summary>
+    /// <returns>Never nil; owned by this object, the caller must not free it.</returns>
+    function Tree: TTSTree;
+    /// <summary>The exact bytes the parser saw (lone CRs normalised).</summary>
+    /// <returns>The buffer the node offsets index; must not be modified.</returns>
+    function Src: TBytes;
+  end;
+
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: [drag-lint]DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoDumpParseUses (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLintTree (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.OutlineFreshParse (DRagLint.CLI.pas), [drag-lint]DRagLint.Convert.UsesReconcile.ReindexText (DRagLint.Convert.UsesReconcile.pas), [drag-lint]DRagLint.Core.Indexer.ParseInHost (DRagLint.Core.Indexer.pas) ?, [drag-lint]DRagLint.Format.Yadf.TYadfFormatter.SymbolFingerprint (DRagLint.Format.Yadf.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.BuildEphemeralStore (DRagLint.LSP.Server.pas)</para>
@@ -6770,6 +6783,42 @@ begin
   Visit(ARoot, nil);
 end;
 
+type
+  TSourceTree = class(TInterfacedObject, ISourceTree)
+  strict private
+    FTree: TTSTree;
+    FSrc : TBytes ;
+  public
+    { Takes ownership of ATree. }
+    constructor Create(ATree: TTSTree; const ASrc: TBytes);
+    destructor Destroy; override;
+    function Tree: TTSTree;
+    function Src: TBytes;
+  end;
+
+constructor TSourceTree.Create(ATree: TTSTree; const ASrc: TBytes);
+begin
+  inherited Create;
+  FTree:= ATree;
+  FSrc := ASrc;
+end;
+
+destructor TSourceTree.Destroy;
+begin
+  FTree.Free;
+  inherited Destroy;
+end;
+
+function TSourceTree.Tree: TTSTree;
+begin
+  Result:= FTree;
+end;
+
+function TSourceTree.Src: TBytes;
+begin
+  Result:= FSrc;
+end;
+
 function TDelphi13Parser.Parse(const ASource: TBytes; const AFilePath: string): TParseResult;
 begin
   Result:= ParseAsInclude(ASource, AFilePath, '', '');
@@ -6849,6 +6898,8 @@ begin
     Result.Literals   := Result.Literals + HarvestNameRefArgs(Root, Source);
     Result.Attributes := HarvestAttributes(Root, Source, Result.Symbols); { 1.52 BK-EXTRA (B09) }
     Result.ImplementationLine:= State.ImplementationLine; { N-06 }
+    Result.SourceTree:= TSourceTree.Create(Tree, Source) as ISourceTree; { 1.71: owns the tree from here on }
+    Tree:= nil;
   finally
     State.Free;
     Tree.Free;

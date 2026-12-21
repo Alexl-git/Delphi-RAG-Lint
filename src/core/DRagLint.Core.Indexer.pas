@@ -11,6 +11,7 @@ uses
   , System.DateUtils
   , System.Diagnostics          { v0.85: per-phase indexing profiler (DRAGLINT_PROFILE) }
   , System  .Generics.Collections
+  , System.SyncObjs             { 1.71 PARWALK: TEvent }
   , DRagLint.Core    .Model
   , DRagLint.Core    .Interfaces
   , DRagLint.Core    .Encoding
@@ -20,7 +21,7 @@ uses
   , DRagLint.Preprocess         { PP-Task-9: in-process directive preprocessor }
   , DRagLint.Preprocess.Types   { TDefineProfile }
   , TreeSitter                  { 1.56 EXT-S: TTSNode in TRoutineFactsCtx }
-  , DRagLint.Doc.SymbolFacts    { v(ADP2 T2): TSymbolFactsAnalyzer, the index-time symbol_facts pass; v23: FIELD_RW_CAP + JoinCappedDisplay travel with it so the facts-inherited post-pass re-joins by the SAME cap rule the parse-time string used; 1.71: TUiTouch in THeldUiFacts }
+  , DRagLint.Doc.SymbolFacts    { v(ADP2 T2): TSymbolFactsAnalyzer, the index-time symbol_facts pass; v23: FIELD_RW_CAP + JoinCappedDisplay travel with it so the facts-inherited post-pass re-joins by the SAME cap rule the parse-time string used; 1.71: TSymbolFactsPending in TFileExtract, TUiTouch in THeldUiFacts }
   ;
 
 type
@@ -96,11 +97,23 @@ type
     Hosts: TArray<string>;
   end;
 
+  /// <summary>1.65 EXT165-STORE: one place where the host's parse bytes carry a same-length patch in
+  /// place of an include directive.</summary>
+  /// <remarks>A value type, internal to the indexer (see INCLUDE PATCH SPOTS in the implementation).</remarks>
+  TIncPatchSpot = record
+    Line       : Integer;
+    ColFrom    : Integer; { 1-based character column of the directive's first byte }
+    ColTo      : Integer; { exclusive }
+    Placeholder: Boolean; { True: the DLINC identifier; False: a '0' expression fill }
+  end;
+
   /// <summary>1.56 (lane EXT-S): what a routine-facts hook is told about ONE routine body (or a
-  /// program's main block) while its file transaction is open.</summary>
+  /// program's main block) while its file is extracted.</summary>
   /// <remarks>
   /// The same inputs TDataFlowFacts.Collect gets, from the same matched tree (no second
-  /// parse). Sym carries its real Id / FileId / ParentId (symbols.id values); FileSymbols is the
+  /// parse). 1.71: the file is not stored yet, so Sym's Id and ParentId are LOCAL ids (index in
+  /// FileSymbols + 1; ParentId -1 = none) and FileId is 0. A hook copies Sym.Id into its rows' SymbolId
+  /// and Sym.ParentId into OwnerId; the store pass turns both into symbols.id values. FileSymbols is the
   /// parser's array (ParentId = an index into it) and SymbolIdx is Sym's index there. For a main block
   /// Proc and Body are both the tree's root node and OwnerFields is nil.
   /// <!-- drag-lint:auto BEGIN -->
@@ -109,7 +122,7 @@ type
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRoutineFactsCtx = record
-    /// <summary>The routine (or the program symbol), ids resolved.</summary>
+    /// <summary>The routine (or the program symbol), with local ids.</summary>
     Sym        : TSymbol;
     /// <summary>Index of Sym in FileSymbols.</summary>
     SymbolIdx  : Integer;
@@ -139,7 +152,8 @@ type
   /// <param name="AFacts">The FILE's 1.56 facts so far; the hook appends ds_field_accesses,
   /// loop_facts, call_literal_args or symbol_extras rows (see TExtFileFacts: append only).</param>
   /// <remarks>
-  /// Runs inside the file transaction: an exception rolls the whole file back.
+  /// Runs before the file transaction opens: an exception fails the file, which keeps its old rows.
+  /// Must not read the index or keep state between calls.
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.RegisterRoutineFactsHook (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.RunRoutineFactsHooks (DRagLint.Core.Indexer.pas)</para>
   /// <!-- drag-lint:auto END -->
@@ -153,7 +167,163 @@ type
   /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.Index.AliasFacts, [drag-lint]DRagLint.Index.FieldLineage, [drag-lint]DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TIndexer = class(TInterfacedObject, IIndexer)
+  /// <summary>1.71 PARWALK: an extraction worker could not extract a file; the message names it.</summary>
+  /// <remarks>2.1 PARWALK2: raised on the caller's thread by the next IndexFile or Drain call after the
+  /// writer reached that file in walk order, once every file of that call is queued or stored, so no other
+  /// file is lost; one failure per raise (call Drain again for the next). FilePath, FailClass and FailText
+  /// are the failed file and the worker's original exception: a caller that skips a failing file on one
+  /// thread prints the same line from them.</remarks>
+  EIndexWorkerFailed = class(Exception)
+  strict private
+    FFilePath : string;
+    FFailClass: string;
+    FFailText : string;
+  public
+    /// <summary>The failure of APath, whose extraction raised AClass with AText.</summary>
+    /// <param name="APath">The file the worker could not extract.</param>
+    /// <param name="AClass">The class name of the worker's exception.</param>
+    /// <param name="AText">The message of the worker's exception.</param>
+    constructor CreateFor(const APath, AClass, AText: string);
+    /// <summary>The file the worker could not extract.</summary>
+    property FilePath: string read FFilePath;
+    /// <summary>The class name of the worker's exception.</summary>
+    property FailClass: string read FFailClass;
+    /// <summary>The message of the worker's exception.</summary>
+    property FailText: string read FFailText;
+  end;
+
+  TIndexer = class(TInterfacedObject, IIndexer)    strict private type
+      { 1.71 PARSPLIT: one file goes through AdmitFile (reads the store: is there work, which include
+        contexts), ExtractFile (class static: no indexer state, no store) and StoreFile (ids + rows).
+        LOCAL id = the symbol's index in Parse.Symbols + 1, 0 = none: what every id field of a
+        TFileExtract holds until StoreFile translates it. }
+      TFileJob = record
+        Path          : string                ;
+        Parser        : IParser               ;
+        Source        : TBytes                ; { raw on-disk bytes: what Sha / Mtime describe }
+        Sha           : string                ;
+        Mtime         : Int64                 ;
+        StampSettled  : Boolean               ; { 2.1 STAMPHASH: the read started after Mtime's second }
+        IsInclude     : Boolean               ; { an .inc of a run with include contexts (lane INC) }
+        IncVars       : TArray<TIncVariantCtx>; { 1.52 EXTINC: its distinct define contexts }
+        IncHostUnit   : string                ; { 1.69 INC-QNAME }
+        IncHostSection: string                ;
+        IncParentId   : Int64                 ; { symbols.id of the ONLY host's unit; 0 = none or several }
+        Preprocess    : Boolean               ;
+        Profile       : TDefineProfile        ;
+        IncludeContext: Boolean               ;
+        SearchPaths   : TArray<string>        ;
+        DocConfig     : TDocConfig            ;
+      end;
+      { The doc region attached to one symbol (its declaration, or its implementation header). }
+      TDocLink = record
+        SymIdx  : Integer   ;
+        FromLine: Integer   ;
+        ToLine  : Integer   ;
+        HasDoc  : Boolean   ;
+        Doc     : TParsedDoc;
+      end;
+      { One routine's facts; HasFacts = False: a program's main block, which has Flows only. }
+      TRoutineExtract = record
+        SymIdx  : Integer             ;
+        HasFacts: Boolean             ;
+        Facts   : TSymbolFacts        ;
+        Pending : TSymbolFactsPending ;
+        Flows   : TArray<TDataFlowRow>;
+      end;
+      { DRAGLINT_PROFILE ticks; StoreFile adds them to the process totals. }
+      TExtractTicks = record
+        Pre    : Int64;
+        Parse  : Int64;
+        DocScan: Int64;
+        Docs   : Int64;
+        Maps   : Int64;
+        Facts  : Int64;
+      end;
+      TFileExtract = record
+        Parse      : TParseResult               ;
+        RefCount   : Integer                    ; { refs the parse emitted, patch placeholders included }
+        Sites      : TArray<TPPIncludeSite>     ; { N-06: depth-0+ include sites the preprocess met }
+        Probes     : TArray<TPPIncludeProbe>    ; { INCRPP: the include directives the preprocess tried }
+        UnitFiles  : TArray<string>             ; { INCRPP: project files of the used units the IFs read }
+        CondRows   : TArray<TFileConditionalRow>; { 1.67 COND-EXT: the host's conditional header (file_conditionals) }
+        ActiveFp   : string                     ; { 1.67 COND-EXT: the host's active-code fingerprint (file_build); '' = none }
+        InactIncs  : TArray<string>             ; { 1.69 COND-SEL-INACT: the host's scanned-only includes }
+        IncRegs    : TArray<TPpIncRegionRow>    ; { 1.69 PP-INC: the branches inside the includes the host entered }
+        UnitScopes : TArray<string>             ; { 150 EX3: a .dpr / .dpk: the sibling .dproj's DCC_Namespace }
+        Framework  : TArray<string>             ; { 1.69 FWREC-2: and its FrameworkType }
+        Stored     : TArray<Boolean>            ; { per symbol: False = include patch text, gets no row }
+        LineCount  : Integer                    ;
+        Docs       : TArray<TDocLink>           ; { declarations, ascending SymIdx }
+        ImplDocs   : TArray<TDocLink>           ; { implementation headers, ascending SymIdx }
+        Enclosing  : TArray<Int64>              ; { line -> enclosing routine (local id) }
+        Containing : TArray<Int64>              ; { line -> containing symbol (local id) or CContainingAmbiguous }
+        Routines   : TArray<TRoutineExtract>    ;
+        Ext        : TExtFileFacts              ; { 1.56 EXT-S: parser rows + routine-facts hooks }
+        PpErrClass : string                     ; { the preprocess raised: the file was parsed raw }
+        PpErrText  : string                     ;
+        ErrClass   : string                     ; { the facts part raised: the file is not stored }
+        ErrText    : string                     ;
+        Ticks      : TExtractTicks              ;
+      end;
+      { 1.71 PARWALK: one file between admission and store. Done turns 1 on the worker (AtomicExchange)
+        once Parts or Fail* are final; the writer reads them only after that. }
+      TPending = class
+        Job      : TFileJob    ;
+        Parts    : TFileExtract;
+        Weight   : Int64       ; { queued source bytes: the queue cap counts these }
+        Done     : Integer     ;
+        Ticks    : Int64       ; { the worker's ExtractFile time (DRAGLINT_PROFILE extract) }
+        FailClass: string      ; { ExtractFile raised (the parse part): the run ends naming Job.Path }
+        FailText : string      ;
+      end;
+      { 2.1 PARWALK2: a worker failure the writer met in walk order, raised once the call that met it has
+        queued or stored all its files. }
+      TWorkerFailure = record
+        Path, FailClass, FailText: string;
+      end;
+      { 1.71 PARWALK: an extraction worker. Takes files from the shared queue until it is shut down. }
+      TExtractWorker = class(TThread)
+      strict private
+        FTodo    : TThreadedQueue<TPending>;
+        FWake    : TEvent;
+        FJitterMs: Integer ; { 2.1 PARWALK2 test seam DRAGLINT_INDEX_TEST_WORKER_JITTER: 0 = off }
+        FFailLeaf: string  ; { 2.1 PARWALK2 test seam DRAGLINT_INDEX_TEST_WORKER_FAIL: '' = off }
+        FSeed    : Cardinal; { the jitter's own generator: System.Random is not thread-safe }
+      protected
+        procedure Execute; override;
+      public
+        constructor Create(ATodo: TThreadedQueue<TPending>; AWake: TEvent; AJitterMs: Integer;
+          const AFailLeaf: string; ASeed: Cardinal);
+      end;
+      { What the two halves of ExtractFile share. }
+      TFileText = record
+        Lines     : TArray<string>          ;
+        IncSpots  : TArray<TIncPatchSpot>   ; { 1.65 EXT165-STORE: see INCLUDE PATCH SPOTS }
+        DocRegions: TList<TDocCommentRegion>; { owned by ExtractFile }
+      end;
+    strict private
+      { True = the file is to be parsed and AJob describes it; False = not in scope, too large or up to date. }
+      function AdmitFile(const AFilePath: string; out AJob: TFileJob): Boolean;
+      { Preprocess, parse, doc scan. An exception is the caller's, as it always was: it ends the run. }
+      class procedure ExtractParse(const AJob: TFileJob; var ASrc: TFileText; var AOut: TFileExtract); static;
+      { Docs, line maps, routine facts, data flows. Raises like any analysis; see ExtractFile. }
+      class procedure ExtractFacts(const AJob: TFileJob; const ASrc: TFileText; var AOut: TFileExtract); static;
+      { Everything that follows from the file's bytes. An exception of the facts part comes back in
+        ErrClass / ErrText (the file fails, the run goes on); EStandDownTaken passes through. }
+      class procedure ExtractFile(const AJob: TFileJob; out AOut: TFileExtract); static;
+      { F1: COUNTED, and on STDERR. Flushes stdout first so the line lands after the progress lines it
+        follows when both streams share a pipe. }
+      procedure ReportFailedFile(const APath, AClass, AMessage: string);
+      { Writes one extracted file in one file transaction, or reports why it could not. }
+      procedure StoreFile(const AJob: TFileJob; var AFile: TFileExtract);
+      { 1.71 PARWALK: stores the oldest queued file once its worker is done; AWait = wait for it. False = not
+        done yet (AWait False) or nothing queued. A worker failure is raised here, naming the file. }
+      function StoreHead(AWait: Boolean): Boolean;
+      { 2.1 PARWALK2: raises the oldest worker failure StoreHead met (EIndexWorkerFailed), if any. }
+      procedure RaiseWorkerFailure;
+      { 1.71 PARWALK: the walk path when workers run. }
+      procedure IndexFileQueued(const AFilePath: string);
     strict private
       FStore          : ISymbolStore                       ;
       FParsers        : TList<IParser>                     ;
@@ -234,13 +404,24 @@ type
         a guard can drive the per-file failure path without a corrupt DB. ''
         (the normal case) = off. It changes nothing that is extracted. }
       FTestFailFileName: string                            ;
-      /// <summary>PP-Task-9: log a per-file preprocess fallback the FIRST time it
+      { 1.71 PARWALK: the extraction workers (see SetWorkers). Admission and every store write stay on the
+        caller's thread, strictly in walk order; only ExtractFile runs on the workers. }
+      FWorkers        : Integer                            ; { 1 = no worker, today's path }
+      FQueueCapBytes  : Int64                              ;
+      FPool           : TObjectList<TThread>               ;
+      FTodo           : TThreadedQueue<TPending>           ;
+      FWake           : TEvent                             ;
+      FPending        : TQueue<TPending>                   ; { admitted, in walk order }
+      FPendingKeys    : TDictionary<string, Integer>       ; { lowercase path -> how often it is queued }
+      FPendingBytes   : Int64                              ;
+      FFailures       : TQueue<TWorkerFailure>             ; { 2.1 PARWALK2: met by StoreHead, not raised yet }      /// <summary>PP-Task-9: log a per-file preprocess fallback the FIRST time it
       /// happens in this run, then stay silent so a bad batch does not flood the
       /// output with one line per file. The file is still indexed from its RAW
       /// UTF-8 bytes (old behaviour) -- a preprocess exception never hard-fails
       /// the run.</summary>
       /// <param name="AFilePath"><!-- drag-lint:auto type -->const string</param>
-      /// <param name="AError"><!-- drag-lint:auto type -->const Exception</param>
+      /// <param name="AErrorClass">Class name of the preprocess exception.</param>
+      /// <param name="AErrorText">Its message.</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.HostIncContexts (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
@@ -253,7 +434,7 @@ type
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      procedure LogPreprocessFallbackOnce(const AFilePath: string; const AError: Exception);
+      procedure LogPreprocessFallbackOnce(const AFilePath, AErrorClass, AErrorText: string);
       // Lane INC: remember each active include site's host-context bytes
       // (first host wins) and record the host's include list in the store.
       /// <summary><!-- drag-lint:auto sum -->Lane INC: remember each active include
@@ -487,8 +668,8 @@ type
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function ResolveEnclosingSymbolId(const ASymbols: TArray<TSymbol>;
-        const AIdxToId: TDictionary<Integer, Int64>; ALine: Integer): Int64;
+      class function ResolveEnclosingSymbolId(const ASymbols: TArray<TSymbol>;
+        const AIdxToId: TDictionary<Integer, Int64>; ALine: Integer): Int64; static;
       /// <summary>v(ADP2 T2): 1-based, inclusive line-range slice of ALines
       /// (the file's SourceText, already split once per IndexFile call),
       /// clipped to ALines' actual bounds. Feeds a routine symbol's impl body
@@ -510,7 +691,7 @@ type
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function SliceBodyLines(const ALines: TArray<string>; AFromLine, AToLine: Integer): TArray<string>;
+      class function SliceBodyLines(const ALines: TArray<string>; AFromLine, AToLine: Integer): TArray<string>; static;
       /// <param name="ADir"><!-- drag-lint:auto type -->const string</param>
       /// <param name="ARecursive"><!-- drag-lint:auto type -->Boolean</param>
       /// <remarks>
@@ -925,7 +1106,7 @@ type
       /// </remarks>
       procedure VerifyStoreSelfCheck(AFileId: Int64; const AFilePath: string; const AFacts: TExtFileFacts;
         const ASymbolIds: TDictionary<Integer, Int64>);
-      { 1.71: keeps one routine's UI candidates until ApplyUiAffinity. }
+      { 1.71: keeps one routine's UI candidates until ApplyUiAffinity. Writer side of the walk only. }
       procedure HoldUiTouches(ASymbolId: Int64; const ATouches: TArray<TUiTouch>);
       { 1.71: writes ui_affinity of every routine this run held, against the finished store, so the
         answer does not depend on the order the files were walked in. Returns the rows written. }
@@ -949,6 +1130,21 @@ type
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
+      /// <summary>1.71 PARWALK: extract files on AWorkers threads; the caller's thread keeps admitting and
+      /// storing them in walk order, so the rows are those of a one-thread run.</summary>
+      /// <param name="AWorkers">Requested threads; capped to the logical processors - 2. 1 or less = no
+      /// worker: every file is extracted and stored inside IndexFile, as before.</param>
+      /// <param name="AQueueMB">Most source megabytes admitted but not stored yet (memory cap of the
+      /// queued results, which are some 20-50 times the source size). 0 = 32.</param>
+      /// <remarks>Call once, before the first IndexFile / IndexFolder. With workers, IndexFile returns
+      /// before the file is stored: call Drain before reading the store or ending the file batch.</remarks>
+      procedure SetWorkers(AWorkers: Integer; AQueueMB: Integer = 0);
+      /// <summary>1.71 PARWALK: stores every queued file, in walk order. A no-op without workers.</summary>
+      /// <exception cref="EIndexWorkerFailed">A worker could not extract a file (its parse raised).</exception>
+      procedure Drain;
+      /// <summary>1.71 PARWALK: the number of extraction threads SetWorkers settled on (1 = none).</summary>
+      /// <returns>1 or more.</returns>
+      function Workers: Integer;
       class procedure RegisterRoutineFactsHook(const AName: string; AHook: TRoutineFactsHook); static;
       /// <summary>1.56: the names of the installed routine-facts hooks, in run order.</summary>
       /// <returns>Empty when none is installed.</returns>
@@ -1003,6 +1199,13 @@ const
   /// FrameworkType, one row, ordinal 0).</summary>
   PROJECT_SETTING_FRAMEWORK_TYPE = 'FrameworkType';
 
+/// <summary>2.1 PARWALK2: names the memory manager the host installed, for the DRAGLINT_PROFILE line
+/// "INDEX WORKERS: N, memory manager: X".</summary>
+/// <param name="AName">The manager's name (the CLI: "process heap"); '' = the host installed none, and the
+/// line says "replaced" when another unit did, else "rtl".</param>
+/// <remarks>Call once at start, before any index work; the line is printed in this unit's finalization.</remarks>
+procedure SetIndexMemoryManagerName(const AName: string);
+
 implementation
 
 uses
@@ -1025,8 +1228,21 @@ uses
   , DRagLint.Index.PPUnitSource    { 1.52.3 INCRPP-LIMITS: IPPUnitDeps -- the units a used unit's constants read }
   ;
 
+var
+  GIndexMemoryManagerName: string;  // dl:ok mutable-global-variable -- REVIEWED 2026-12-20 PARWALK2: written once by the host before any index work (SetIndexMemoryManagerName), read in this unit's finalization; no thread writes it
+
+procedure SetIndexMemoryManagerName(const AName: string);
+begin
+  GIndexMemoryManagerName:= AName;
+end;
+
 const
   BYTES_PER_KB = 1024; { GH #26: the size-skip warning and OversizeSkipped entries report whole KB }
+  WORKER_QUEUE_SLOTS = 4096; { 2.1 PARWALK2: files handed to the workers but not taken yet }
+  XORSHIFT_A = 13; { 2.1 PARWALK2: Marsaglia's xorshift32 triple (the jitter seam's generator) }
+  XORSHIFT_B = 17;
+  XORSHIFT_C = 5;
+  JITTER_SEED_STEP = 7919; { 2.1 PARWALK2: one jitter seed per worker (a prime; small, so no overflow check fires) }
 
 type
   /// <summary>INCRPP: passes every used-unit lookup of ONE host's preprocess on to the
@@ -1395,7 +1611,6 @@ var
   F: TDataFlowRow;
 begin
   if ACtx.IsMainBlock then Exit;
-  GSelfCheckRoutineId:= ACtx.Sym.Id;
   A:= Default(TDsFieldAccessRow);
   A.SymbolId   := ACtx.Sym.Id;
   A.Mode       := DSFA_MODE_WRITE;
@@ -1581,7 +1796,11 @@ begin
   FVisited     := TList<string>.Create;
   FVisitedKeys := TDictionary<string, Boolean>.Create;
   FHeld        := TList<THeldFieldFacts>.Create;
-  FHeldUi:= TList<THeldUiFacts>.Create;
+  FHeldUi      := TList<THeldUiFacts>.Create;
+  FWorkers    := 1;
+  FPending    := TQueue<TPending>.Create;
+  FFailures   := TQueue<TWorkerFailure>.Create;
+  FPendingKeys:= TDictionary<string, Integer>.Create;
   FIntern      := TDictionary<string, string>.Create;
   FParsedPaths := TDictionary<string, string>.Create;
   FIgnoreStack:= nil;
@@ -1623,6 +1842,18 @@ begin
   FHeldUi.Free;
   FIgnoreStack.Free;
   FIncContexts.Free;
+  if FTodo <> nil then
+  begin
+    FTodo.DoShutDown;          { the workers' PopItem returns; they end }
+    for var T: TThread in FPool do T.WaitFor;
+    FPool.Free;
+    while FPending.Count > 0 do FPending.Dequeue.Free; { an aborted run: queued files are not stored }
+    FTodo.Free;
+    FWake.Free;
+  end;
+  FPending.Free;
+  FFailures.Free;
+  FPendingKeys.Free;
   FStore:= nil;
   inherited;
 end;
@@ -1846,6 +2077,7 @@ var
   Facts : TSymbolFacts;
   NewR, NewW: string;
 begin
+  Drain; { 1.71 PARWALK }
   Result:= ApplyUiAffinity;
   if (FHeld.Count = 0) and (FParsedPaths.Count = 0) then Exit; // F7: nothing parsed, nothing to do, print nothing
   AncFields:= TObjectDictionary<Int64, TFieldMap>.Create([doOwnsValues]);
@@ -1890,6 +2122,7 @@ end;
 
 function TIndexer.FailedFiles: Integer;
 begin
+  Drain;
   Result:= FFailedFiles;
 end;
 
@@ -1900,6 +2133,7 @@ end;
 
 function TIndexer.ParseErrorFiles: Integer;
 begin
+  Drain;
   Result:= FParseErrorFiles;
 end;
 
@@ -2058,7 +2292,7 @@ begin
   except
     on E: Exception do
     begin
-      LogPreprocessFallbackOnce(AHostPath, E); { the host keeps no context for this include }
+      LogPreprocessFallbackOnce(AHostPath, E.ClassName, E.Message); { the host keeps no context for this include }
       Result:= nil;
     end;
   end;
@@ -2137,7 +2371,7 @@ begin
   end;
 end;
 
-procedure TIndexer.LogPreprocessFallbackOnce(const AFilePath: string; const AError: Exception);
+procedure TIndexer.LogPreprocessFallbackOnce(const AFilePath, AErrorClass, AErrorText: string);
 begin
   { PP-Task-9: never hard-fail an index run because one file's preprocess threw
     -- the file is still indexed from its RAW UTF-8 bytes (old behaviour). Log
@@ -2147,7 +2381,7 @@ begin
   FPreprocessFellBack:= True;
   Writeln(ErrOutput, Format(
     '  PREPROCESS FALLBACK: %s -- %s: %s (indexing raw; further fallbacks silent)',
-    [AFilePath, AError.ClassName, AError.Message]));
+    [AFilePath, AErrorClass, AErrorText]));
 end;
 
 function TIndexer.ParserFor(const AExtension: string): IParser;
@@ -2276,7 +2510,7 @@ begin
   end;
 end; // function
 
-function TIndexer.ResolveEnclosingSymbolId(const ASymbols: TArray<TSymbol>;
+class function TIndexer.ResolveEnclosingSymbolId(const ASymbols: TArray<TSymbol>;
   const AIdxToId: TDictionary<Integer, Int64>; ALine: Integer): Int64;
 var
   I         : Integer;
@@ -2325,6 +2559,14 @@ var
   { Whole IndexFile calls, split by outcome: files left as they were (the stamp
     checks of an incremental run) and files parsed (everything, buckets or not). }
   GProfWholeSkipped, GProfWholeParsed, GProfSkippedFiles: Int64;
+  { 1.71 PARSPLIT: the two halves of a parsed file -- what a worker could run, what one writer must. }
+  GProfExtract, GProfStore: Int64;
+  { 1.71 PARWALK: wall clock of IndexFolder's real pass, its drain included (extract above sums the workers). }
+  GProfWalkWall: Int64;
+  { 2.1 PARWALK2: the worker count the last SetWorkers settled on (DRAGLINT_PROFILE "INDEX WORKERS"). }
+  GProfWorkers: Integer = 1;
+  { 1.71 PARSPLIT: the shares of 'store' that the old 'facts' bucket hid. }
+  GProfFlowsPut, GProfExtPut, GProfComplete: Int64;
 
 function ProfNow: Int64; inline;
 begin
@@ -2800,19 +3042,19 @@ begin
   end;
 end; // function
 
-{ doclit: record that the lines of ARegion document the symbol ASymId, so the
+{ doclit: record that the lines AFromLine..AToLine (a doc region) document the symbol ASymId, so the
   literals pass can give each /// doc literal the id of the declaration it
   documents rather than its containing scope. The region is the one
   FindDocRegionAbove picked for the symbol -- the SAME attachment that feeds
   symbol_docs -- so the two never disagree. First symbol wins: a routine is
   emitted before its parameters, which share its start line and therefore
   find the same region. Lines outside AMap are ignored. }
-procedure PaintDocOwner(var AMap: TArray<Int64>; const ARegion: TDocCommentRegion; ASymId: Int64);
+procedure PaintDocOwner(var AMap: TArray<Int64>; AFromLine, AToLine: Integer; ASymId: Int64);
 var
   L: Integer;
 begin
   if ASymId <= 0 then Exit;
-  for L:= ARegion.StartLine to ARegion.EndLine do
+  for L:= AFromLine to AToLine do
     if (L >= 0) and (L <= High(AMap)) and (AMap[L] = 0) then AMap[L]:= ASymId;
 end;
 
@@ -2834,7 +3076,7 @@ begin
   if (ASymbols[RoutIdx].ImplStartLine > 0) and (ASymbols[ContIdx].StartLine >= ASymbols[RoutIdx].ImplStartLine) then
     Result:= AContainingId;
 end;
-function TIndexer.SliceBodyLines(const ALines: TArray<string>; AFromLine, AToLine: Integer): TArray<string>;
+class function TIndexer.SliceBodyLines(const ALines: TArray<string>; AFromLine, AToLine: Integer): TArray<string>;
 var
   Lo, Hi, J: Integer;
 begin
@@ -2870,14 +3112,6 @@ end;
   MarkBodyExprIncludes writes `0` fills for an expression include (one per top-level item). Those
   bytes are not the program: the parser makes a symbol / ref / literal of them. A spot is the
   directive's span on its host line, in the character columns the index rows carry. }
-type
-  TIncPatchSpot = record
-    Line       : Integer;
-    ColFrom    : Integer; { 1-based character column of the directive's first byte }
-    ColTo      : Integer; { exclusive }
-    Placeholder: Boolean; { True: the DLINC identifier; False: a '0' expression fill }
-  end;
-
 const
   INC_PLACEHOLDER_PREFIX = 'DLINC'; { IncludeUses' PLACEHOLDER_NAME }
 
@@ -2987,55 +3221,15 @@ begin
   end;
 end;
 
-procedure TIndexer.IndexFileBody(const AFilePath: string);
+function TIndexer.AdmitFile(const AFilePath: string; out AJob: TFileJob): Boolean;
 var
-  Parser        : IParser                    ;
-  Source        : TBytes                     ; { raw on-disk bytes: sha/mtime/up-to-date }
-  Utf8          : TBytes                     ; { v0.86: transcoded UTF-8 fed to parser/slices }
-  ParseBytes    : TBytes                     ; { PP-Task-9: bytes actually parsed (preprocessed when enabled, else = Utf8) }
-  SourceText    : string                     ;
-  Sha           : string                     ;
-  Mtime         : Int64                      ;
-  ParseRes      : TParseResult               ;
-  IncSites      : TArray<TPPIncludeSite>     ; { N-06: depth-0+ include sites the preprocess met }
-  PpRep         : TPPReport                  ; { 149 EX2: the preprocess report (sites + regions) }
-  Recorder      : TRecordingUnitSource       ; { INCRPP: which used units the host's IFs read }
-  RecorderRef   : IPPUnitSource              ; { INCRPP: holds Recorder's lifetime }
-  PpUnitFiles   : TArray<string>             ; { INCRPP: their project files }
-  PpProbes      : TArray<TPPIncludeProbe>    ; { INCRPP: the include directives the preprocess tried }
-  PpRegions    : TArray<TPPRegion>          ; { 149 EX2: the file's conditional branches (pp_regions) }
-  CondRows      : TArray<TFileConditionalRow>; { 1.67 COND-EXT: the host's conditional header (file_conditionals) }
-  ActiveFp      : string                     ; { 1.67 COND-EXT: the host's active-code fingerprint (file_build); '' = none }
-  InactIncs     : TArray<string>             ; { 1.69 COND-SEL-INACT: the host's scanned-only includes (file_includes_inactive) }
-  IncRegs       : TArray<TPpIncRegionRow>    ; { 1.69 PP-INC: the branches inside the includes the host entered (pp_inc_*) }
-  IncInUses     : TArray<Boolean>            ; { 149 EX2: per IncSites entry, True = stands in a uses list }
-  Token         : TFileTxToken               ;
-  Sym           : TSymbol                    ;
-  IdxToId       : TDictionary<Integer, Int64>;
-  I             : Integer                    ;
-  ResolvedParent: Int64                      ;
-  NewSymId      : Int64                      ;
-  DocRegions    : TList<TDocCommentRegion>   ;
-  DocRegion     : TDocCommentRegion          ;
-  ParsedDoc     : TParsedDoc                 ;
-  Lit           : TStringLiteral             ;
-  EnclId        : Int64                      ; { X-23: containing symbol id of one literal (0 = none) }
-  ContainingByLine: TArray<Int64>            ; { X-23: line -> containing symbol id, built once per file (see BuildContainingLineMap) }
-  IdToIdx       : TDictionary<Int64, Integer>; { doclit: db id -> index in ParseRes.Symbols, literals pass only }
-  DocOwnerByLine: TArray<Int64>              ; { doclit: line -> id of the symbol whose doc region covers it (0 = none); first symbol wins }
-  SourceLines   : TArray<string>             ; { v(ADP2 T2): SourceText split once, reused per routine's facts pass }
-  Facts         : TSymbolFacts               ; { v(ADP2 T2) }
-  FactsBody     : TArray<string>             ; { v(ADP2 T2) }
-  FactsAst      : TSymbolFactsAst            ; { taint T1 }
-  ExtFacts      : TExtFileFacts              ; { 1.56 EXT-S: the file's 1.56 facts (parser rows + routine-facts hooks), written by PutExtFacts }
-  DfRows        : TArray<TDataFlowRow>       ; { 1.56 EXT-S: one routine's data_flows rows, between Collect and the hooks }
-  HookCtx       : TRoutineFactsCtx           ; { 1.56 EXT-S }
-  DfFieldsByParent: TDictionary<Integer, TArray<string>>; { taint T1: field names per in-array parent index, built once per file }
-  DfGlobals     : TArray<string>             ; { taint T1: this file's unit-level variables }
-  DfCallees     : TDataFlowCallees           ; { lane ARGOUT: this file's routine var/out masks, built lazily, freed below }
-  SymStartLines : TArray<Integer>            ; { adp2-docregion-fix: every symbol's StartLine, sorted ascending -- lets FindDocRegionAbove reject a region separated from its symbol by an intervening declaration }
-  EnclosingByLine: TArray<Int64>             ; { v0.85 perf: line -> enclosing routine's db id, built once per file (see BuildEnclosingLineMap) }
+  Parser: IParser;
+  Source: TBytes ;
+  Sha   : string ;
+  Mtime : Int64  ;
 begin
+  Result:= False;
+  AJob  := Default(TFileJob);
   Parser:= ParserFor(ExtractFileExt(AFilePath));
   if Parser = nil then Exit;
   { The file is IN SCOPE from here on, and recorded as such BEFORE any of the
@@ -3090,7 +3284,6 @@ begin
   var MayResume: Boolean:= (FResumeFingerprint <> '') and
                            SameStr(FStore.FileIndexedFingerprint(AFilePath), FResumeFingerprint);
   var IncRun: TList<TIncInclusion>:= nil;
-  var IncVars: TArray<TIncVariantCtx>:= nil; { 1.52 EXTINC: the include's distinct define contexts }
   var IsCtxInc: Boolean:= FIncludeContext and FPreprocessEnabled and SameText(ExtractFileExt(AFilePath), '.inc');
   var HasIncCtx: Boolean:= IsCtxInc
     and FIncContexts.TryGetValue(LowerCase(TPath.GetFullPath(AFilePath)), IncRun) and (IncRun.Count > 0);
@@ -3101,7 +3294,7 @@ begin
     Inc(FSkippedUpToDate);
     Exit;
   end;
-  var TPre: Int64:= ProfNow;
+  var TRead: Int64:= ProfNow;
   { 2.1 STAMPHASH (racy stamp, as git's index calls it). A read that starts inside the second of the
     file's write time can be followed by a same-length rewrite in that same second: the stamp (second,
     size) does not move, and the fast path above would skip the edit forever. Such a row's size is recorded
@@ -3162,6 +3355,46 @@ begin
     opened the door to a write, so the increment belongs above all of them. }
   Inc(FParsedFiles);
   FParsedPaths.AddOrSetValue(LowerCase(AFilePath), AFilePath); { INCR-BASEFIELD }
+  AJob.Path          := AFilePath;
+  AJob.Parser        := Parser;
+  AJob.Source        := Source;
+  AJob.Sha           := Sha;
+  AJob.Mtime         := Mtime;
+  AJob.StampSettled  := StampSettled;
+  AJob.IsInclude     := IsCtxInc;
+  AJob.Preprocess    := FPreprocessEnabled;
+  AJob.Profile       := FProfile;
+  AJob.IncludeContext:= FIncludeContext;
+  AJob.SearchPaths   := FIncSearchPaths;
+  AJob.DocConfig     := FDocConfig;
+  { 1.52 EXTINC (owner ruling B9i): every distinct context of the include -- this run's inclusions
+    and the stored ones of hosts the run skipped; also when only the include itself changed. }
+  if IsCtxInc then AJob.IncVars:= CollectIncVariants(AFilePath, IncRun, FStore.FileShaMatches(AFilePath, Sha));
+  { 1.69 INC-QNAME: an include parsed in its host's context belongs to the host unit -- the first
+    host by path when several include it. Its top-level rows are parented to that unit only when it
+    is the ONLY host (several hosts keep the 1.52 EXTINC per-host binding of parentless rows). }
+  if Length(AJob.IncVars) > 0 then
+  begin
+    var IncHostUnitId: Int64:= 0;
+    var IncHosts: TArray<string>:= IncVariantHosts(AJob.IncVars);
+    if FStore.GetIncludeHostUnit(IncHosts[0], TPath.GetFullPath(AFilePath), IncHostUnitId, AJob.IncHostUnit,
+      AJob.IncHostSection) and (Length(IncHosts) = 1) then AJob.IncParentId:= IncHostUnitId;
+  end;
+  Inc(GProfPre, ProfNow - TRead);
+  Result:= True;
+end;
+
+class procedure TIndexer.ExtractParse(const AJob: TFileJob; var ASrc: TFileText; var AOut: TFileExtract);
+var
+  ParseBytes : TBytes              ; { PP-Task-9: bytes actually parsed (preprocessed when enabled, else = Utf8) }
+  PpRep      : TPPReport           ; { 149 EX2: the preprocess report (sites + regions) }
+  Recorder   : TRecordingUnitSource; { INCRPP: which used units the host's IFs read }
+  RecorderRef: IPPUnitSource       ; { INCRPP: holds Recorder's lifetime }
+  PpRegions  : TArray<TPPRegion>   ; { 149 EX2: the file's conditional branches (pp_regions) }
+  IncInUses  : TArray<Boolean>     ; { 149 EX2: per Sites entry, True = stands in a uses list }
+  I          : Integer             ;
+begin
+  var TPre: Int64:= ProfNow;
   // v0.86 (Task 3): transcode ANSI/UTF-16 sources to valid UTF-8 before the
   // parse/slice pipeline (which assumes UTF-8). A valid CP1252 file (0xAE/0xA9
   // in a resourcestring -- the SOFTWID.PAS class) was SKIPPED here with
@@ -3169,10 +3402,10 @@ begin
   // Binary DFM (FF 0A 00 resource header): hand the RAW bytes to the parser so its own
   // binary-DFM diagnostic fires (transcoding would turn $FF into C3 BF and defeat it).
   // Checked here, not in EnsureUtf8Bytes, whose other callers all UTF8.GetString its result.
-  var IsBinaryDfm: Boolean:= HasBinaryDfmHeader(Source);
+  var IsBinaryDfm: Boolean:= HasBinaryDfmHeader(AJob.Source);
   { 1.69 GDK-1: a PDF is binary too; its reader takes the raw bytes. }
-  var IsRawDoc: Boolean:= IsBinaryDfm or IsRawBytesDocExt(ExtractFileExt(AFilePath));
-  Utf8:= if IsRawDoc then Source else EnsureUtf8Bytes(Source);
+  var IsRawDoc: Boolean:= IsBinaryDfm or IsRawBytesDocExt(ExtractFileExt(AJob.Path));
+  var Utf8: TBytes:= if IsRawDoc then AJob.Source else EnsureUtf8Bytes(AJob.Source);
   // PP-Task-9: when preprocessing is enabled, resolve compiler-directive
   // branches per the active define profile BEFORE parsing. Preprocess blanks
   // inactive-branch and directive bytes to spaces (LF preserved) and returns a
@@ -3180,22 +3413,19 @@ begin
   // symbol/ref span the parser emits still maps 1:1 back to the original file
   // with NO source map. A per-file exception must NOT hard-fail the whole run:
   // log once, then index the RAW UTF-8 for that file (pre-Task-9 behaviour).
-  { 1.52 EXTINC (owner ruling B9i): every distinct context of the include -- this run's inclusions
-    and the stored ones of hosts the run skipped; also when only the include itself changed. }
-  if IsCtxInc then IncVars:= CollectIncVariants(AFilePath, IncRun, FStore.FileShaMatches(AFilePath, Sha));
-  if Length(IncVars) > 0 then
+  if Length(AJob.IncVars) > 0 then
   begin
     { Lane INC: the host's view of this include. Same length as the raw .inc
       (offset identity), so every span is an .inc position; transcoded like the
       raw bytes are when the .inc is not UTF-8. No sites: an .inc is never a
       host, and its nested includes were reported by the host's own run. }
-    ParseBytes:= EnsureUtf8Bytes(IncVars[0].Bytes); { the first context; the others below }
-    IncSites  := nil;
+    ParseBytes:= EnsureUtf8Bytes(AJob.IncVars[0].Bytes); { the first context; the others below }
+    AOut.Sites  := nil;
   end
   // E-PARITY-GRAPHIFY: Markdown is prose -- an IFDEF directive in it is text, and
   // an unclosed one would blank the rest of the document. Never pre-processed.
   // 1.69 GDK-1: nor is any other text document (.ini, .json, .pdf).
-  else if FPreprocessEnabled and not IsBinaryDfm and not IsTextDocExt(ExtractFileExt(AFilePath)) then
+  else if AJob.Preprocess and not IsBinaryDfm and not IsTextDocExt(ExtractFileExt(AJob.Path)) then
   begin
     try
       // v(2026-08-16, INBOX-parse-error-shellshock-units): 'defines-only', NOT
@@ -3212,54 +3442,55 @@ begin
       // still never spliced -- 'defines-only' contributes defines only, so the
       // offset-identity invariant is untouched.
       var PpOpts: TPPOptions:= TPPOptionsDefault;
-      PpOpts.Profile    := FProfile;
+      PpOpts.Profile    := AJob.Profile;
       PpOpts.IncludeMode:= 'defines-only';
-      PpOpts.BaseDir    := TPath.GetDirectoryName(AFilePath);
-      PpOpts.SearchPaths:= FIncSearchPaths; // lane INC: empty unless a project run set it
+      PpOpts.BaseDir    := TPath.GetDirectoryName(AJob.Path);
+      PpOpts.SearchPaths:= AJob.SearchPaths; // lane INC: empty unless a project run set it
       { 1.67 COND-EXT: a host unit's run also reports its conditional header. }
-      PpOpts.CollectConditionals:= MatchText(ExtractFileExt(AFilePath), ['.pas', '.dpr', '.dpk']);
+      PpOpts.CollectConditionals:= MatchText(ExtractFileExt(AJob.Path), ['.pas', '.dpr', '.dpk']);
       PpOpts.CollectIncludeRegions:= PpOpts.CollectConditionals; { 1.69 PP-INC: host units only, like COND-EXT }
       // N-06: the report also hands back each active include's child output, so
       // a uses clause inside it can be extracted below; 149 EX2: and the file's
       // conditional branches (pp_regions). Same bytes as the 3-arg overload.
       { INCRPP: on a project run, learn which used units the host's IFs read. }
       var Outer: IPPUnitSource:= PPUnitSource;
-      if FIncludeContext and (Outer <> nil) then
+      if AJob.IncludeContext and (Outer <> nil) then
       begin
         Recorder:= TRecordingUnitSource.Create(Outer);
         RecorderRef:= Recorder;
-        PPSetUnitSource(RecorderRef);
+        PPSetThreadUnitSource(RecorderRef); { 1.71 PARWALK: this thread only; a worker must not swap the global }
         try
           ParseBytes:= PreprocessReport(Utf8, PpOpts, PpRep);
         finally
-          PPSetUnitSource(Outer);
+          PPSetThreadUnitSource(nil);
         end;
-        PpUnitFiles:= Recorder.UnitFiles;
+        AOut.UnitFiles:= Recorder.UnitFiles;
       end
       else
         ParseBytes:= PreprocessReport(Utf8, PpOpts, PpRep);
-      IncSites  := PpRep.Sites;
-      PpProbes  := PpRep.Probes;
+      AOut.Sites  := PpRep.Sites;
+      AOut.Probes  := PpRep.Probes;
       PpRegions := PpRep.Regions;
       if PpOpts.CollectConditionals then { 1.67 COND-EXT: host units only (SPEC-COND-INDEX 1.1 / 1.2) }
       begin
-        CondRows := ConditionalRows(PpRep.Conditionals);
-        ActiveFp := PpRep.ActiveFp;
-        InactIncs:= InactiveIncludes(PpRep.ScannedIncludes, PpRep.Probes);
-        IncRegs  := IncludeRegionRows(PpRep.IncludeRegions);
+        AOut.CondRows := ConditionalRows(PpRep.Conditionals);
+        AOut.ActiveFp := PpRep.ActiveFp;
+        AOut.InactIncs:= InactiveIncludes(PpRep.ScannedIncludes, PpRep.Probes);
+        AOut.IncRegs  := IncludeRegionRows(PpRep.IncludeRegions);
       end;
     except
       on E: Exception do
       begin
-        LogPreprocessFallbackOnce(AFilePath, E);
+        AOut.PpErrClass:= E.ClassName; { the store pass logs it, the first one of the run }
+        AOut.PpErrText := E.Message;
         ParseBytes:= Utf8;
-        IncSites  := nil;
-        PpProbes  := nil;
+        AOut.Sites  := nil;
+        AOut.Probes  := nil;
         PpRegions := nil;
-        CondRows  := nil; { 1.67 COND-EXT: a raw-text parse has no active code to fingerprint }
-        ActiveFp  := '';
-        InactIncs := nil;
-        IncRegs   := nil;
+        AOut.CondRows  := nil; { 1.67 COND-EXT: a raw-text parse has no active code to fingerprint }
+        AOut.ActiveFp  := '';
+        AOut.InactIncs := nil;
+        AOut.IncRegs   := nil;
       end;
     end;
   end
@@ -3271,75 +3502,55 @@ begin
     sites those were; the include's entries are taken below. Delphi hosts only. }
   IncInUses:= nil;
   var IncSpots: TArray<TIncPatchSpot>:= nil; { 1.65 EXT165-STORE: see INCLUDE PATCH SPOTS }
-  if (Length(IncSites) > 0) and MatchText(ExtractFileExt(AFilePath), ['.pas', '.dpr', '.dpk']) then
+  if (Length(AOut.Sites) > 0) and MatchText(ExtractFileExt(AJob.Path), ['.pas', '.dpr', '.dpk']) then
   begin
-    IncInUses:= MarkUsesListIncludes(IncSites, Utf8, ParseBytes);
+    IncInUses:= MarkUsesListIncludes(AOut.Sites, Utf8, ParseBytes);
     { 1.63 X2: an include supplying a routine body / an expression gets a same-length placeholder. }
-    MarkBodyExprIncludes(IncSites, Utf8, ParseBytes);
-    IncSpots:= IncludePatchSpots(IncSites, Utf8, ParseBytes);
+    MarkBodyExprIncludes(AOut.Sites, Utf8, ParseBytes);
+    IncSpots:= IncludePatchSpots(AOut.Sites, Utf8, ParseBytes);
   end;
-  if FIncludeContext and MatchText(ExtractFileExt(AFilePath), ['.pas', '.dpr', '.dpk']) then
-    RememberIncludeSites(AFilePath, IncSites, PpProbes, PpUnitFiles, True)
-  { 1.67 COND-SEL: a folder / library run records the host's RESOLVED includes as well, so an edited
-    include re-parses its host (file_build.active_fp and the header follow it). Unresolved probes are
-    not recorded here: re-asking their near search on every incremental library run costs a folder
-    listing per host. }
-  else if FPreprocessEnabled and MatchText(ExtractFileExt(AFilePath), ['.pas', '.dpr', '.dpk']) then
-    RememberIncludeSites(AFilePath, IncSites, nil, nil, False);
-  Inc(GProfPre, ProfNow - TPre);
+  ASrc.IncSpots:= IncSpots;
+  AOut.Ticks.Pre:= ProfNow - TPre;
   var TProf: Int64:= ProfNow;
-  { 1.69 INC-QNAME: an include parsed in its host's context belongs to the host unit -- the first
-    host by path when several include it. Its top-level rows are parented to that unit only when it
-    is the ONLY host (several hosts keep the 1.52 EXTINC per-host binding of parentless rows). }
-  var IncHostUnit: string:= '';
-  var IncHostSection: string:= '';
-  var IncHostUnitId: Int64:= 0;
-  var IncParentId: Int64:= 0;
-  if Length(IncVars) > 0 then
-  begin
-    var IncHosts: TArray<string>:= IncVariantHosts(IncVars);
-    if FStore.GetIncludeHostUnit(IncHosts[0], TPath.GetFullPath(AFilePath), IncHostUnitId, IncHostUnit,
-      IncHostSection) and (Length(IncHosts) = 1) then IncParentId:= IncHostUnitId;
-  end;
-  ParseRes:= ParseInHost(Parser, ParseBytes, AFilePath, IncHostUnit, IncHostSection);
-  if Length(IncVars) > 1 then
-    ParseIncVariants(Parser, AFilePath, IncHostUnit, IncHostSection, IncVars, ParseRes); { 1.52 EXTINC }
+  AOut.Parse:= ParseInHost(AJob.Parser, ParseBytes, AJob.Path, AJob.IncHostUnit, AJob.IncHostSection);
+  if Length(AJob.IncVars) > 1 then
+    ParseIncVariants(AJob.Parser, AJob.Path, AJob.IncHostUnit, AJob.IncHostSection, AJob.IncVars, AOut.Parse); { 1.52 EXTINC }
   // 149 EX2 (F6): the conditional branches the preprocess walked, as pp_regions rows.
-  SetLength(ParseRes.PpRegions, Length(PpRegions));
+  SetLength(AOut.Parse.PpRegions, Length(PpRegions));
   for I:= 0 to High(PpRegions) do
   begin
-    ParseRes.PpRegions[I].Region   := PpRegions[I].Region;
-    ParseRes.PpRegions[I].Branch   := PpRegions[I].Branch;
-    ParseRes.PpRegions[I].Parent   := PpRegions[I].Parent;
-    ParseRes.PpRegions[I].Nesting  := PpRegions[I].Nesting;
-    ParseRes.PpRegions[I].Directive:= PpRegions[I].Directive;
-    ParseRes.PpRegions[I].Condition:= PpRegions[I].Condition;
-    ParseRes.PpRegions[I].StartLine:= PpRegions[I].StartLine;
-    ParseRes.PpRegions[I].EndLine  := PpRegions[I].EndLine;
-    ParseRes.PpRegions[I].Active   := PpRegions[I].Active;
+    AOut.Parse.PpRegions[I].Region   := PpRegions[I].Region;
+    AOut.Parse.PpRegions[I].Branch   := PpRegions[I].Branch;
+    AOut.Parse.PpRegions[I].Parent   := PpRegions[I].Parent;
+    AOut.Parse.PpRegions[I].Nesting  := PpRegions[I].Nesting;
+    AOut.Parse.PpRegions[I].Directive:= PpRegions[I].Directive;
+    AOut.Parse.PpRegions[I].Condition:= PpRegions[I].Condition;
+    AOut.Parse.PpRegions[I].StartLine:= PpRegions[I].StartLine;
+    AOut.Parse.PpRegions[I].EndLine  := PpRegions[I].EndLine;
+    AOut.Parse.PpRegions[I].Active   := PpRegions[I].Active;
   end;
   // 150 PP: the define / undef / test / include directives of the file's own text (pp_directives).
-  if (not IsBinaryDfm) and MatchText(ExtractFileExt(AFilePath), PP_DIRECTIVE_EXTS) then
-    ParseRes.PpDirectives:= BuildPpDirectiveRows(Source, PpRegions);  // N-06: a uses clause inside a depth-0 include becomes host rows carrying
+  if (not IsBinaryDfm) and MatchText(ExtractFileExt(AJob.Path), PP_DIRECTIVE_EXTS) then
+    AOut.Parse.PpDirectives:= BuildPpDirectiveRows(AJob.Source, PpRegions);
+  // N-06: a uses clause inside a depth-0 include becomes host rows carrying
   // OriginPath / IncludeLine (coordinates inside the .inc). Only for a Delphi
   // host (.pas/.dpr/.dpk): a DFM has no uses, and an .inc indexed on its own is
   // never a host. No sites at all under --no-preprocess.
-  if Length(IncSites) > 0 then
+  if Length(AOut.Sites) > 0 then
   begin
-    var HostExt: string:= LowerCase(TPath.GetExtension(AFilePath));
+    var HostExt: string:= LowerCase(TPath.GetExtension(AJob.Path));
     if (HostExt = '.pas') or (HostExt = '.dpr') or (HostExt = '.dpk') then
     begin
       // 149 EX2 (F4): drop the uses-list placeholders, record the include facts.
-      DropIncludePlaceholders(IncSites, IncInUses, ParseBytes, ParseRes.UsesEntries);
-      ParseRes.Includes:= BuildFileIncludeRows(IncSites, IncInUses, AFilePath, ParseRes.ImplementationLine);
-      var IncRows: TArray<TUnitUse>:= ExtractIncludeUses(IncSites, Parser, AFilePath, ParseRes.ImplementationLine, IncInUses);
-      if Length(IncRows) > 0 then ParseRes.UsesEntries:= ParseRes.UsesEntries + IncRows;
+      DropIncludePlaceholders(AOut.Sites, IncInUses, ParseBytes, AOut.Parse.UsesEntries);
+      AOut.Parse.Includes:= BuildFileIncludeRows(AOut.Sites, IncInUses, AJob.Path, AOut.Parse.ImplementationLine);
+      var IncRows: TArray<TUnitUse>:= ExtractIncludeUses(AOut.Sites, AJob.Parser, AJob.Path, AOut.Parse.ImplementationLine, IncInUses);
+      if Length(IncRows) > 0 then AOut.Parse.UsesEntries:= AOut.Parse.UsesEntries + IncRows;
       // E14: a SCOPEDENUMS switch inside an include reaches the host's enums.
-      ApplyIncludeScopedEnums(IncSites, ParseBytes, ParseRes.Symbols);
+      ApplyIncludeScopedEnums(AOut.Sites, ParseBytes, AOut.Parse.Symbols);
     end;
   end;
-  Inc(GProfParse, ProfNow - TProf);
-  Inc(GProfFiles);
+  AOut.Ticks.Parse:= ProfNow - TProf;
   // v0.16: scan doc-comment regions from the source text once per file
   // so we can associate them with symbols by line proximity below.
   // Decode from the bytes the PARSER ACTUALLY SAW (ParseBytes -- preprocessed
@@ -3350,529 +3561,957 @@ begin
   // A binary DFM (see IsBinaryDfm above) reaches here as raw bytes
   // (so the parser can name it) and is not decodable text: it yields no symbols,
   // so there is nothing to scan -- use empty text instead of an EEncodingError.
-  SourceText:= if IsRawDoc then '' else TEncoding.UTF8.GetString(ParseBytes);
+  var SourceText: string:= if IsRawDoc then '' else TEncoding.UTF8.GetString(ParseBytes);
   { Split ONCE here rather than just before the facts pass: BuildEnclosingLineMap
-    (called earlier, in the refs loop) needs the line count to size its map, and
+    needs the line count to size its map, and
     the facts pass below reuses the same array. }
-  SourceLines:= SourceText.Split([#10]);
+  ASrc.Lines:= SourceText.Split([#10]);
   TProf:= ProfNow;
-  DocRegions:= TDocCommentScanner.Scan(SourceText);
-  Inc(GProfDocScan, ProfNow - TProf);
-  { 151 ST: the dfm_properties / comment_facts rows, written by PutFileFacts below. The
+  ASrc.DocRegions:= TDocCommentScanner.Scan(SourceText);
+  AOut.Ticks.DocScan:= ProfNow - TProf;
+  { 151 ST: the dfm_properties / comment_facts rows, written by PutFileFacts. The
     producers (lanes Y2 / W1) decide by path and text; a binary .dfm gets AText ''. }
-  if MatchText(ExtractFileExt(AFilePath), ['.dfm', '.fmx']) then { 1.69 FWREC-3: a text .fmx too }
-    ParseRes.DfmProperties:= ExtractDfmPropertyRows(AFilePath, SourceText, ParseRes.DfmObjects);
-  ParseRes.CommentFacts:= ExtractCommentFacts(AFilePath, SourceText, ParseRes.Symbols);
+  if MatchText(ExtractFileExt(AJob.Path), ['.dfm', '.fmx']) then { 1.69 FWREC-3: a text .fmx too }
+    AOut.Parse.DfmProperties:= ExtractDfmPropertyRows(AJob.Path, SourceText, AOut.Parse.DfmObjects);
+  AOut.Parse.CommentFacts:= ExtractCommentFacts(AJob.Path, SourceText, AOut.Parse.Symbols);
+end;
+
+{ The routine whose body holds ALine (AEnclosing: BuildEnclosingLineMap); AOwner, what the producer said, when the line is in none. }
+function OwnerAt(const AEnclosing: TArray<Int64>; ALine: Integer; AOwner: Int64): Int64;
+begin
+  Result:= if InRange(ALine, 0, High(AEnclosing)) and (AEnclosing[ALine] > 0) then AEnclosing[ALine] else AOwner;
+end;
+
+class procedure TIndexer.ExtractFacts(const AJob: TFileJob; const ASrc: TFileText; var AOut: TFileExtract);
+var
+  Syms         : TArray<TSymbol>                     ;
+  LocalIds     : TDictionary<Integer, Int64>         ; { symbol index -> local id, stored symbols only }
+  SymStartLines: TArray<Integer>                     ; { adp2-docregion-fix: every symbol's StartLine, sorted ascending -- see FindDocRegionAbove }
+  Docs         : TList<TDocLink>                     ;
+  Routines     : TList<TRoutineExtract>              ;
+  Scope        : TSymbolFactsScope                   ;
+  FieldsByClass: TDictionary<Integer, TArray<string>>; { taint T1: field names per in-array parent index, built once per file }
+  Globals      : TArray<string>                      ; { taint T1: this file's unit-level variables }
+  Callees      : TDataFlowCallees                    ; { lane ARGOUT: this file's routine var/out masks, built lazily }
+
+  { The doc region above ALine, as a link of symbol AIdx; nothing when there is none. }
+  procedure LinkDoc(AIdx, ALine: Integer; AParse: Boolean);
+  var
+    Region: TDocCommentRegion;
+    L     : TDocLink         ;
+  begin
+    // Task 13: AllowBlankLineGap and CaptureLooseComments come from
+    // .drag-lint.json "docs" section via the run's DocConfig.
+    Region:= FindDocRegionAbove(ASrc.DocRegions, ALine, AJob.DocConfig.AllowBlankLineGap, AJob.DocConfig.CaptureLooseComments, SymStartLines);
+    if Region.Kind = TDocCommentKind(-1) then Exit;
+    L:= Default(TDocLink);
+    L.SymIdx  := AIdx;
+    L.FromLine:= Region.StartLine;
+    L.ToLine  := Region.EndLine;
+    if AParse then
+    begin
+      L.Doc   := TDocCommentParser.Dispatch(Region);
+      L.HasDoc:= L.Doc.HasContent;
+    end;
+    Docs.Add(L);
+  end;
+
+  procedure ExtractDocs;
+  begin
+    // adp2-docregion-fix: every symbol's StartLine in this file, sorted
+    // ascending, so FindDocRegionAbove can reject a doc region that
+    // actually belongs to an INTERVENING declaration (see its header
+    // comment). Built once per file, not once per symbol.
+    SetLength(SymStartLines, Length(Syms));
+    for var K: Integer:= 0 to High(Syms) do SymStartLines[K]:= Syms[K].StartLine;
+    TArray.Sort<Integer>(SymStartLines);
+    for var K: Integer:= 0 to High(Syms) do
+      if AOut.Stored[K] then LinkDoc(K, Syms[K].StartLine, True);
+    AOut.Docs:= Docs.ToArray;
+    Docs.Clear;
+    { doclit: a /// block directly above a routine IMPLEMENTATION (the
+      `procedure TFoo.Bar;` header in the implementation section) documents
+      that routine too. Second pass, so a region a DECLARATION already
+      claimed above keeps its owner (PaintDocOwner is first-wins). Same
+      FindDocRegionAbove window and intervening-declaration guard; only the
+      string_literals owner is painted -- symbol_docs is unchanged. }
+    for var K: Integer:= 0 to High(Syms) do
+    begin
+      if not AOut.Stored[K] or (Syms[K].Kind not in [skMethod, skFunction, skProcedure, skConstructor, skDestructor]) then Continue;
+      if (Syms[K].ImplStartLine <= 0) or (Syms[K].ImplStartLine = Syms[K].StartLine) then Continue;
+      LinkDoc(K, Syms[K].ImplStartLine, False);
+    end;
+    AOut.ImplDocs:= Docs.ToArray;
+  end;
+
+  { v13 (v0.82): attribute each ref to the innermost routine whose impl body contains its StartLine
+    (0 when in no body), from a line map built once per file (v0.85 PERF, see BuildEnclosingLineMap).
+    The refs the include patch made are dropped (1.65 EXT165-STORE); patched files are hosts and have
+    no RefIncVariants, so the two arrays stay parallel. }
+  procedure ExtractRefs;
+  var
+    N   : Integer;
+    Line: Integer;
+    Encl: Int64  ;
+  begin
+    AOut.RefCount := Length(AOut.Parse.References);
+    AOut.Enclosing:= BuildEnclosingLineMap(Syms, LocalIds, AOut.LineCount + 2);
+    { 1.52 EXTINC: a ref of one define context is enclosed by a routine of that context. }
+    var VarEncl: TArray<TArray<Int64>>:= IncVariantEnclosingMaps(AOut.Parse, Length(AJob.IncVars), LocalIds, AOut.LineCount + 2);
+    if Length(ASrc.IncSpots) > 0 then
+    begin
+      N:= 0;
+      for var K: Integer:= 0 to High(AOut.Parse.References) do
+      begin
+        var R: TReference:= AOut.Parse.References[K];
+        if IsIncPlaceholderAt(ASrc.IncSpots, R.NameText, R.StartLine, R.StartCol) then Continue;
+        AOut.Parse.References[N]:= R;
+        Inc(N);
+      end;
+      SetLength(AOut.Parse.References, N);
+    end;
+    for var K: Integer:= 0 to High(AOut.Parse.References) do
+    begin
+      Line:= AOut.Parse.References[K].StartLine;
+      { Out of the mapped range = a ref past the last source line: should not
+        happen, but the old path handled any line, so keep that contract. }
+      Encl:= if InRange(Line, 0, High(AOut.Enclosing)) then AOut.Enclosing[Line] else ResolveEnclosingSymbolId(Syms, LocalIds, Line);
+      var RefVar: Integer:= if K < Length(AOut.Parse.RefIncVariants) then AOut.Parse.RefIncVariants[K] else 0;
+      if (RefVar > 0) and (RefVar <= High(VarEncl)) and (Line >= 0) and (Line <= High(VarEncl[RefVar])) then
+        Encl:= VarEncl[RefVar][Line];
+      AOut.Parse.References[K].EnclosingSymbolId:= Encl;
+    end;
+  end;
+
+  { taint T1: the data_flows inputs that are per file. }
+  procedure NeedFlowTables;
+  begin
+    if FieldsByClass <> nil then Exit;
+    FieldsByClass:= TDictionary<Integer, TArray<string>>.Create;
+    for var K: Integer:= 0 to High(Syms) do
+      if Syms[K].Kind = skField then
+      begin
+        var Arr: TArray<string>;
+        if not FieldsByClass.TryGetValue(Integer(Syms[K].ParentId), Arr) then Arr:= nil;
+        FieldsByClass.AddOrSetValue(Integer(Syms[K].ParentId), Arr + [Syms[K].Name]);
+      end
+      else if (Syms[K].Kind = skVarDecl) and ((Syms[K].ParentId < 0) or (Syms[K].ParentId > High(Syms))
+              or (Syms[Integer(Syms[K].ParentId)].Kind in [skUnit, skProgram, skPackage])) then
+        Globals:= Globals + [Syms[K].Name];
+  end;
+
+  { v(ADP2 T2): index-time analysis facts -- one symbol_facts row per routine-kind symbol that HAS a
+    body (ImplStartLine > 0). ASrc.Lines is split ONCE per file (on #10 only, matching
+    TDocCommentScanner's own line-counting convention, so 1-based ImplStartLine/ImplEndLine index it
+    correctly) and reused for every symbol. }
+  procedure ExtractRoutine(AIdx: Integer);
+  var
+    Sym      : TSymbol         ;
+    Own      : Int64           ;
+    R        : TRoutineExtract ;
+    Ast      : TSymbolFactsAst ; { taint T1 }
+    Ctx      : TRoutineFactsCtx; { 1.56 EXT-S }
+    OwnFields: TArray<string>  ;
+  begin
+    Sym:= Syms[AIdx];
+    if (Sym.Kind not in [skFunction, skProcedure, skMethod, skConstructor, skDestructor]) then Exit;
+    if Sym.ImplStartLine <= 0 then Exit;
+    if not AOut.Stored[AIdx] then Exit;
+    { Sym is a local copy: the analyses and the hooks see local ids, Parse.Symbols keeps its indices. }
+    Sym.Id      := AIdx + 1;
+    Sym.ParentId:= if (Sym.ParentId >= 0) and LocalIds.TryGetValue(Integer(Sym.ParentId), Own) then Own else -1;
+    R:= Default(TRoutineExtract);
+    R.SymIdx  := AIdx;
+    R.HasFacts:= True;
+    R.Facts:= TSymbolFactsAnalyzer.Analyze(Sym, AJob.Path, SliceBodyLines(ASrc.Lines, Sym.ImplStartLine, Sym.ImplEndLine),
+      Scope, R.Pending, Ast, Syms); { EXT-DFMEV: class context for DfmEvent }
+    RaiseIfBatchStandDownTaken; { after the analysis of one routine, which can run seconds on a huge one }
+    // taint T1 (2026-10-27): the routine's data_flows rows, from the SAME
+    // matched defProc (no second AST lookup). Field names: this file's
+    // fields of the owning class (an ancestor's field from another unit is
+    // emitted by NAME as an unclassified ref and resolved by the linter);
+    // globals: this file's unit-level variables.
+    if Ast.Found then
+    begin
+      NeedFlowTables;
+      if (Syms[AIdx].ParentId < 0) or not FieldsByClass.TryGetValue(Integer(Syms[AIdx].ParentId), OwnFields) then OwnFields:= nil;
+      { lane ARGOUT: this file's routines decide which arguments get an argout source }
+      if Callees = nil then Callees:= TDataFlowFacts.BuildCallees(Syms);
+      R.Flows:= TDataFlowFacts.Collect(Sym, Ast.Proc, Ast.Body, Ast.Src, OwnFields, Globals, Callees);
+      RaiseIfBatchStandDownTaken; { after the routine's data-flow walk }
+      { 1.56 EXT-S: the registered extraction hooks (B4, B14 ...) see the same routine and append }
+      Ctx:= Default(TRoutineFactsCtx);
+      Ctx.Sym        := Sym;
+      Ctx.SymbolIdx  := AIdx;
+      Ctx.FilePath   := AJob.Path;
+      Ctx.Proc       := Ast.Proc;
+      Ctx.Body       := Ast.Body;
+      Ctx.Src        := Ast.Src;
+      Ctx.OwnerFields:= OwnFields;
+      Ctx.Globals    := Globals;
+      Ctx.FileSymbols:= Syms;
+      RunRoutineFactsHooks(Ctx, R.Flows, AOut.Ext);
+      R.Flows:= DropIncPatchFlows(R.Flows, ASrc.IncSpots); { 1.65 EXT165-STORE }
+    end;
+    Routines.Add(R);
+  end;
+
+  { 1.52 EXTGAPS (HBEVENTS gap 2): a .dpr's MAIN BLOCK gets data_flows rows too, under the
+    program symbol -- ExtractRoutine sees routines only, so 'Fill(GDpr)' and
+    'Application.CreateForm(TMainForm, MainForm)' had no rows. Program-level vars are its
+    globals. Same tree as the facts pass (TAstParseCache, memoized per file). }
+  procedure ExtractMainBlock(AIdx: Integer);
+  var
+    Sym        : TSymbol         ;
+    R          : TRoutineExtract ;
+    Ctx        : TRoutineFactsCtx;
+    ProgGlobals: TArray<string>  ;
+  begin
+    if not AOut.Stored[AIdx] then Exit;
+    var PF:= TAstParseCache.Get(AJob.Path);
+    if PF.Tree = nil then Exit;
+    Sym:= Syms[AIdx];
+    Sym.Id      := AIdx + 1;
+    Sym.ParentId:= -1;
+    ProgGlobals:= nil;
+    for var K: Integer:= 0 to High(Syms) do
+      if (Syms[K].Kind = skVarDecl) and (Syms[K].ParentId = AIdx) then ProgGlobals:= ProgGlobals + [Syms[K].Name];
+    if Callees = nil then Callees:= TDataFlowFacts.BuildCallees(Syms);
+    R:= Default(TRoutineExtract);
+    R.SymIdx:= AIdx;
+    R.Flows := TDataFlowFacts.CollectMainBlock(Sym, PF.Tree.RootNode, PF.Src, ProgGlobals, Callees);
+    Ctx:= Default(TRoutineFactsCtx);
+    Ctx.Sym        := Sym;
+    Ctx.SymbolIdx  := AIdx;
+    Ctx.FilePath   := AJob.Path;
+    Ctx.Proc       := PF.Tree.RootNode;
+    Ctx.Body       := PF.Tree.RootNode;
+    Ctx.Src        := PF.Src;
+    Ctx.Globals    := ProgGlobals;
+    Ctx.FileSymbols:= Syms;
+    Ctx.IsMainBlock:= True;
+    RunRoutineFactsHooks(Ctx, R.Flows, AOut.Ext);
+    R.Flows:= DropIncPatchFlows(R.Flows, ASrc.IncSpots); { 1.65 EXT165-STORE }
+    Routines.Add(R);
+  end;
+
+begin
+  Syms         := AOut.Parse.Symbols;
+  Globals      := nil;
+  Callees      := nil;
+  Scope        := nil;
+  FieldsByClass:= nil;
+  Routines     := nil;
+  LocalIds     := nil;
+  Docs         := TList<TDocLink>.Create;
   try
+    Routines:= TList<TRoutineExtract>.Create;
+    LocalIds:= TDictionary<Integer, Int64>.Create;
+    AOut.LineCount:= Length(ASrc.Lines);
+    { 1.65 EXT165-STORE: the include placeholder is no declaration; it gets no id. }
+    SetLength(AOut.Stored, Length(Syms));
+    for var I: Integer:= 0 to High(Syms) do
+    begin
+      AOut.Stored[I]:= not IsIncPlaceholderAt(ASrc.IncSpots, Syms[I].Name, Syms[I].StartLine, Syms[I].StartCol);
+      if AOut.Stored[I] then LocalIds.Add(I, I + 1);
+    end;
+    var TProf: Int64:= ProfNow;
+    ExtractDocs;
+    AOut.Ticks.Docs:= ProfNow - TProf;
     TProf:= ProfNow;
-    Token:= FStore.OpenFileTx(AFilePath, Mtime, Sha, Parser.LanguageName);
-    IdxToId:= TDictionary<Integer, Int64>.Create;
-    var IncPaired: TList<Integer>:= TList<Integer>.Create; { 1.69 INC-QNAME: body halves paired }
-    DfFieldsByParent:= nil; { taint T1: built lazily by the facts loop, freed below }
-    DfCallees:= nil;
-    var Pending: TSymbolFactsPending;
-    var FactsScope: TSymbolFactsScope:= nil;
-    var UiTypes: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
-    try
-      try
-        { 1.68 EXT168-STORE: these three write in the file's transaction, so they sit under the
-          handler that rolls it back. Above the try, a failure left the file's savepoint OPEN and
-          shifted every later nesting level of the batch (a file commit then released the batch). }
-        FStore.RecordFileSize(AFilePath, Length(Source), StampSettled); { in the file's transaction: the bytes just hashed }
-        // v0.16: clear stale doc rows for this file before emitting fresh ones
-        // (OpenFileTx already cleared refs; symbols are deleted, or under 1.53.0
-        // symbol-id reuse rewritten in place -- UpsertSymbol may return an OLD id).
-        FStore.DeleteFileDocs(Token.FileId);
-        if IsCtxInc then FStore.PutIncVariants(Token, IncVariantRows(IncVars)); { 1.52 EXTINC }
-        Inc(GProfOpenTx, ProfNow - TProf);
-        // adp2-docregion-fix: every symbol's StartLine in this file, sorted
-        // ascending, so FindDocRegionAbove can reject a doc region that
-        // actually belongs to an INTERVENING declaration (see its header
-        // comment). Built once per file, not once per symbol.
-        SetLength(SymStartLines, Length(ParseRes.Symbols));
-        for I:= 0 to High(ParseRes.Symbols) do
-          SymStartLines[I]:= ParseRes.Symbols[I].StartLine;
-        TArray.Sort<Integer>(SymStartLines);
-        DocOwnerByLine:= nil;
-        SetLength(DocOwnerByLine, Length(SourceLines) + 2); { zero-filled: 0 = no documented symbol }
-        TProf:= ProfNow;
-        for I:= 0 to High(ParseRes.Symbols) do
-        begin
-          Sym:= ParseRes.Symbols[I];
-          { 1.65 EXT165-STORE: the include placeholder is no declaration; it gets no id, and every
-            later reader of IdxToId already skips an index without one. }
-          if IsIncPlaceholderAt(IncSpots, Sym.Name, Sym.StartLine, Sym.StartCol) then Continue;
-          { 1.69 INC-QNAME: the body of an interface routine of the host is that routine (one symbol,
-            its body lines written onto the declaration); its header params are the declaration's. }
-          if (IncParentId > 0) and (Sym.ParentId >= 0) and (Sym.Kind = skParam)
-             and IncPaired.Contains(Integer(Sym.ParentId)) then Continue;
-          var IsImplTop: Boolean:= (IncParentId > 0) and (Sym.ParentId < 0) and SameText(IncHostSection, 'implementation');
-          if IsImplTop and (Sym.Kind in [skProcedure, skFunction]) and (Sym.ImplStartLine > 0)
-             and (CountTopLevelNamed(ParseRes.Symbols, Sym.QualifiedName) = 1) then
-          begin
-            NewSymId:= FStore.PairIncludeImplHalf(IncParentId, Token.FileId, Sym.QualifiedName, Sym.Kind.ToText,
-              Sym.ImplStartLine, Sym.ImplEndLine);
-            if NewSymId > 0 then
-            begin
-              IdxToId.Add(I, NewSymId);
-              IncPaired.Add(I);
-              Continue;
-            end;
-          end;
-          // Translate in-array parent index to actual DB id
-          Sym.ParentId:= if (Sym.ParentId >= 0) and IdxToId.TryGetValue(Integer(Sym.ParentId), ResolvedParent) then ResolvedParent else -1;
-          { 1.69 INC-QNAME: a top-level declaration of a single-host include is a member of the host unit. }
-          if (Sym.ParentId < 0) and (IncParentId > 0) and (Sym.Kind not in [skUnit, skProgram, skPackage]) then
-            Sym.ParentId:= IncParentId;
-          NewSymId:= FStore.UpsertSymbol(Token, Sym);
-          IdxToId.Add(I, NewSymId);
-          if I < Length(ParseRes.SymIncVariants) then FStore.TagSymbolIncVariant(Token, NewSymId, ParseRes.SymIncVariants[I]);
-          // v0.16: associate doc comment region to this symbol.
-          // Task 13: AllowBlankLineGap and CaptureLooseComments come from
-          // .drag-lint.json "docs" section via FDocConfig.
-          DocRegion:= FindDocRegionAbove(DocRegions, Sym.StartLine, FDocConfig.AllowBlankLineGap, FDocConfig.CaptureLooseComments, SymStartLines);
-          if DocRegion.Kind <> TDocCommentKind(-1) then
-          begin
-            ParsedDoc:= TDocCommentParser.Dispatch(DocRegion);
-            if ParsedDoc.HasContent then FStore.UpsertSymbolDoc(Token, NewSymId, ParsedDoc);
-            PaintDocOwner(DocOwnerByLine, DocRegion, NewSymId);
-          end;
-        end; // for
-        { doclit: a /// block directly above a routine IMPLEMENTATION (the
-          `procedure TFoo.Bar;` header in the implementation section) documents
-          that routine too. Second pass, so a region a DECLARATION already
-          claimed above keeps its owner (PaintDocOwner is first-wins). Same
-          FindDocRegionAbove window and intervening-declaration guard; only the
-          string_literals owner is painted -- symbol_docs is unchanged. }
-        for I:= 0 to High(ParseRes.Symbols) do
-        begin
-          Sym:= ParseRes.Symbols[I];
-          if (Sym.Kind not in [skMethod, skFunction, skProcedure, skConstructor, skDestructor]) then Continue;
-          if (Sym.ImplStartLine <= 0) or (Sym.ImplStartLine = Sym.StartLine) then Continue;
-          var ImplSymId: Int64;
-          if not IdxToId.TryGetValue(I, ImplSymId) then Continue;
-          DocRegion:= FindDocRegionAbove(DocRegions, Sym.ImplStartLine, FDocConfig.AllowBlankLineGap, FDocConfig.CaptureLooseComments, SymStartLines);
-          if DocRegion.Kind <> TDocCommentKind(-1) then PaintDocOwner(DocOwnerByLine, DocRegion, ImplSymId);
-        end;
-        Inc(GProfSymbols, ProfNow - TProf);
-        TProf:= ProfNow;
-        // v13 (v0.82): attribute each ref to the innermost routine whose impl
-        // body contains its StartLine (0 when in no body). IdxToId is in scope
-        // (symbols already inserted with real ids), so this is a pure in-memory
-        // resolution -- no DB round-trips.
-        //
-        // v0.85 PERF: build a LINE -> enclosing-symbol-id map once per file and
-        // index into it, instead of calling ResolveEnclosingSymbolId per ref.
-        // That call scanned EVERY symbol in the file for EVERY reference, i.e.
-        // O(refs x symbols) per file. Measured over the whole Win32 library run:
-        // sum(symbols x refs) = 13,034,967,133 units against a 17,493 s wall
-        // clock -- 1.34 us per unit, which accounts for essentially the entire
-        // run. For scale, parsing the same corpus costs ~0.4% of that, and
-        // inserting the same row volume into SQLite costs ~0.1%. The map is
-        // O(sum of routine body lengths) to build and O(1) per ref.
-        EnclosingByLine:= BuildEnclosingLineMap(ParseRes.Symbols, IdxToId, Length(SourceLines) + 2);
-        { 1.52 EXTINC: a ref of one define context is enclosed by a routine of that context. }
-        var VarEncl: TArray<TArray<Int64>>:= IncVariantEnclosingMaps(ParseRes, Length(IncVars), IdxToId, Length(SourceLines) + 2);
-        for I:= 0 to High(ParseRes.References) do
-        begin
-          var Ref := ParseRes.References[I];
-          if IsIncPlaceholderAt(IncSpots, Ref.NameText, Ref.StartLine, Ref.StartCol) then Continue; { 1.65 EXT165-STORE }
-          if (Ref.StartLine >= 0) and (Ref.StartLine <= High(EnclosingByLine)) then
-            Ref.EnclosingSymbolId:= EnclosingByLine[Ref.StartLine]
-          else
-            { Out of the mapped range (a ref past the last source line -- should not
-              happen, but the old path handled any line, so keep that contract). }
-            Ref.EnclosingSymbolId:= ResolveEnclosingSymbolId(ParseRes.Symbols, IdxToId, Ref.StartLine);
-          var RefVar: Integer:= if I < Length(ParseRes.RefIncVariants) then ParseRes.RefIncVariants[I] else 0;
-          if (RefVar > 0) and (RefVar <= High(VarEncl)) and (Ref.StartLine >= 0) and (Ref.StartLine <= High(VarEncl[RefVar])) then
-            Ref.EnclosingSymbolId:= VarEncl[RefVar][Ref.StartLine];
-          FStore.UpsertReference(Token, Ref);
-          FStore.TagLastRefIncVariant(Token, RefVar);
-        end;
-        Inc(GProfRefs, ProfNow - TProf);
-        TProf:= ProfNow;
-        for I:= 0 to High(ParseRes.DiBindings) do FStore.UpsertDiBinding(Token, ParseRes.DiBindings[I]);
-        { v0.40.4: wipe-and-rewrite uses for this file so we never carry
-          stale rows. DeleteUnitUsesForFile must run inside the open
-          transaction to ensure consistency on rollback. }
-        FStore.DeleteUnitUsesForFile(Token.FileId);
-        for I:= 0 to High(ParseRes.UsesEntries) do FStore.UpsertUnitUse(Token, ParseRes.UsesEntries[I]);
-        // 149 EX2 (schema v24): file_includes / dfm_objects / pp_regions, replaced every parse.
-        FStore.PutFileFacts(Token, ParseRes.Includes, ParseRes.DfmObjects, ParseRes.PpRegions, ParseRes.PpDirectives,
-          ParseRes.DfmProperties, ParseRes.CommentFacts, IdxToId, ParseRes.Attributes);
-        { 1.67 COND-EXT: the conditional header + active-code fingerprint, replaced every parse (a file
-          indexed without the preprocessor, or not a host unit, loses both). }
-        FStore.PutCondFacts(Token, CondRows, FProfileDigest, ActiveFp);
-        { 1.69 COND-SEL-INACT: the includes only an inactive branch names, replaced every parse. }
-        FStore.PutInactiveIncludes(Token, InactIncs);
-        { 1.69 PP-INC: the host's links to the branches inside its includes, replaced every parse. }
-        FStore.PutIncludeRegions(Token, IncRegs);
-        { 150 Y2: every parsed .dfm replaces its navigation tree (a binary one deletes it). }
-        if MatchText(ExtractFileExt(AFilePath), ['.dfm', '.fmx']) then FStore.PutDfmNav(Token, ParseRes.DfmNavNodes, ParseRes.DfmNavProps);
-        { 1.56 EXT-S: the file's 1.56 facts start from the parser's rows (B1 / B2 / B8 symbol extras,
-          C-1 call literal arguments); the routine-facts hooks below append; PutExtFacts writes them
-          once, before the commit. }
-        ExtFacts:= Default(TExtFileFacts);
-        ExtFacts.SymbolExtras   := ParseRes.SymbolExtras;
-        ExtFacts.CallLiteralArgs:= DropIncPatchLiterals(ParseRes.CallLiteralArgs, IncSpots); { 1.65 EXT165-STORE }
-        ExtFacts.StringExprs       := ParseRes.StringExprs;        { 1.63 X6-2 }
-        ExtFacts.MemberStringWrites:= ParseRes.MemberStringWrites; { 1.63 X6-3 }
-        ExtFacts.CallArgCounts     := ParseRes.CallArgCounts;      { 1.63 X6-5 }
-        { 150 EX3: a program / package root carries its project's unit scopes (the sibling
-          .dproj's DCC_Namespace), replaced every parse of the .dpr / .dpk. }
-        if MatchText(ExtractFileExt(AFilePath), ['.dpr', '.dpk']) then
-          FStore.PutProjectSettings(Token, PROJECT_SETTING_DCC_NAMESPACE, ReadDprojUnitScopes(ChangeFileExt(AFilePath, '.dproj')));
-        { 1.69 FWREC-2: and its framework (the sibling .dproj's FrameworkType). }
-        if MatchText(ExtractFileExt(AFilePath), ['.dpr', '.dpk']) then
-          FStore.PutProjectSettings(Token, PROJECT_SETTING_FRAMEWORK_TYPE, ReadDprojFrameworkType(ChangeFileExt(AFilePath, '.dproj')));
-        // v10: text-content index. Resolve each literal's enclosing symbol by line,
-        // then persist. Per-file delete keeps re-index idempotent (FTS cascades via triggers).
-        Inc(GProfUses, ProfNow - TProf);
-        TProf:= ProfNow;
-        FStore.DeleteStringLiteralsForFile(Token.FileId);
-        { X-23: answer the containing symbol from a line map; SQL only for a tie
-          or a line outside the map (see BuildContainingLineMap). }
-        ContainingByLine:= nil;
-        if Length(ParseRes.Literals) > 0 then ContainingByLine:= BuildContainingLineMap(ParseRes.Symbols, IdxToId, Length(SourceLines) + 2);
-        IdToIdx:= TDictionary<Int64, Integer>.Create;
-        try
-          for var Pair in IdxToId do IdToIdx.AddOrSetValue(Pair.Value, Pair.Key);
-        for I:= 0 to High(ParseRes.Literals) do
-        begin
-          Lit:= ParseRes.Literals[I];
-          Lit.FileId:= Token.FileId;
-          EnclId:= if InRange(Lit.StartLine, 0, High(ContainingByLine)) and (ContainingByLine[Lit.StartLine] <> CContainingAmbiguous) then ContainingByLine[Lit.StartLine] else FStore.FindContainingSymbol(Token.FileId, Lit.StartLine).Id;
-          { doclit (body literals): the containing map answers by DECLARATION
-            span, and a method's declaration is in its class, so a literal in
-            the implementation body landed on the unit. The innermost routine
-            whose BODY covers the line (EnclosingByLine, the refs' own rule) owns
-            it -- unless the containing symbol is itself declared inside that
-            body (a local const/var), which is more specific. A line in no body
-            (initialization/finalization, unit-level consts) is unchanged. }
-          if (Lit.StartLine >= 0) and (Lit.StartLine <= High(EnclosingByLine)) and (EnclosingByLine[Lit.StartLine] > 0) then
-            EnclId:= PreferBodyRoutine(EnclId, EnclosingByLine[Lit.StartLine], ParseRes.Symbols, IdToIdx);
-          { doclit: a /// line is owned by the declaration it DOCUMENTS (the same
-            FindDocRegionAbove decision that wrote symbol_docs above), not by the
-            scope it sits in. A /// block no declaration claims keeps the
-            containing-scope answer. }
-          if (Lit.Kind = 'doc') and (Lit.StartLine >= 0) and (Lit.StartLine <= High(DocOwnerByLine))
-             and (DocOwnerByLine[Lit.StartLine] > 0) then
-            EnclId:= DocOwnerByLine[Lit.StartLine];
-          if EnclId > 0 then Lit.SymbolId:= EnclId;
-          FStore.UpsertStringLiteral(Token, Lit);
-        end;
-        finally
-          IdToIdx.Free;
-        end;
-        // v(ADP2 T2): index-time analysis facts -- one symbol_facts row per
-        // routine-kind symbol that HAS a body (ImplStartLine > 0). Runs last
-        // (after refs/di-bindings/uses/literals) but still inside the open
-        // file transaction, so a facts-pass failure rolls back atomically
-        // with the rest of the file instead of leaving a half-written row.
-        // SourceLines is split ONCE per file (on #10 only, matching
-        // TDocCommentScanner's own line-counting convention, so 1-based
-        // ImplStartLine/ImplEndLine index it correctly) and reused for every
-        // symbol -- no per-symbol re-parse, no per-symbol disk re-read.
-        // Task 2 writes an EMPTY-but-Present row; Tasks 3-8 fill in each fact
-        // field inside TSymbolFactsAnalyzer.Analyze. (ADP2 T4 fix wave: the
-        // facts loop below is the one exception to "never touching this call
-        // site" -- it now resolves each Sym's real Id/FileId/ParentId in
-        // place, just before calling Analyze, so Analyze/AnalyzeReadsWrites no
-        // longer re-resolve identity via 3 DB round-trips per routine; no
-        // fact-computation logic changed -- see the comment at the mutation
-        // site below.) Invalidation: OpenFileTx (above) either DELETEd this
-        // file's OLD symbol rows (symbol_facts.symbol_id is ON DELETE CASCADE)
-        // or, under 1.53.0 symbol-id reuse, cleared the facts of every old id
-        // it may hand back (ClearEmitOwnedSymbolRows), so a stale facts row
-        // can never outlive its emission.
-        { SourceLines was split once, right after SourceText was decoded. }
-        Inc(GProfLiterals, ProfNow - TProf);
-        TProf:= ProfNow;
-        FactsScope:= TSymbolFactsScope.Create(ParseRes.Symbols, IdxToId);
-        for I:= 0 to High(ParseRes.Symbols) do
-        begin
-          RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE: one big file's facts run ~40 s; stop-now lands per routine }
-          Sym:= ParseRes.Symbols[I];
-          if (Sym.Kind not in [skFunction, skProcedure, skMethod, skConstructor, skDestructor]) then Continue;
-          if Sym.ImplStartLine <= 0 then Continue;
-          if not IdxToId.TryGetValue(I, NewSymId) then Continue;
-          // v(ADP2 T4 fix wave): resolve Sym's real identity BEFORE handing it
-          // to Analyze, root-causing the 3-DB-round-trip workaround
-          // AnalyzeReadsWrites used to need (see its header comment, unit
-          // DRagLint.Doc.SymbolFacts.pas). Sym is a RECORD (value type)
-          // freshly reloaded from ParseRes.Symbols[I] two lines up, so
-          // mutating it here only affects this local copy passed to Analyze --
-          // it never writes back into ParseRes.Symbols and cannot corrupt any
-          // other pass (the ref-resolution loop above already finished with
-          // ParseRes.Symbols by this point). ParentId is translated from its
-          // in-array index using the SAME pattern the symbols loop above uses
-          // (IdxToId is fully populated by now, so this is a pure in-memory
-          // lookup, never a DB round-trip) -- Tasks 5-8 can trust
-          // Sym.Id/.FileId/.ParentId directly, the same way this fix lets T4
-          // trust them.
-          Sym.Id:= NewSymId;
-          Sym.FileId:= Token.FileId;
-          Sym.ParentId:= if (Sym.ParentId >= 0) and IdxToId.TryGetValue(Integer(Sym.ParentId), ResolvedParent) then ResolvedParent else -1;
-          FactsBody:= SliceBodyLines(SourceLines, Sym.ImplStartLine, Sym.ImplEndLine);
-          Facts:= TSymbolFactsAnalyzer.Analyze(Sym, AFilePath, FactsBody, FactsScope, Pending, FactsAst, ParseRes.Symbols); { EXT-DFMEV: class context for DfmEvent }
-          { 1.71: the UI question waits for the whole walk; only the own-file one (ReturnTypeGate) is asked here. }
-          if Length(Pending.UiTouches) > 0 then HoldUiTouches(NewSymId, Pending.UiTouches);
-          Pending.UiTouches:= nil;
-          CompleteSymbolFacts(FStore, Token.FileId, Pending, UiTypes, Facts);
-          Facts.SymbolId:= NewSymId;
-          RaiseIfBatchStandDownTaken; { after the analysis of one routine, which can run seconds on a huge one }
-          var TPut: Int64:= ProfNow;
-          FStore.PutSymbolFacts(Facts);
-          Inc(GProfFactsPut, ProfNow - TPut);
-          { 1.56 EXT-S2: the self-check reads back the must_writes the REAL analysis wrote (no seed) }
-          if FStoreSelfCheck then SelfCheckMustWrites(FStore, Sym, Facts.MustWrites, AFilePath);
-          // taint T1 (2026-10-27): the routine's data_flows rows, from the SAME
-          // matched defProc (no second AST lookup). Field names: this file's
-          // fields of the owning class (an ancestor's field from another unit is
-          // emitted by NAME as an unclassified ref and resolved by the linter);
-          // globals: this file's unit-level variables. ON DELETE CASCADE on
-          // data_flows.symbol_id drops the old rows with the old symbols.
-          if FactsAst.Found then
-          begin
-            if DfFieldsByParent = nil then
-            begin
-              DfFieldsByParent:= TDictionary<Integer, TArray<string>>.Create;
-              DfGlobals:= nil;
-              for var K:= 0 to High(ParseRes.Symbols) do
-              begin
-                var KS:= ParseRes.Symbols[K];
-                if KS.Kind = skField then
-                begin
-                  var Arr: TArray<string>;
-                  if not DfFieldsByParent.TryGetValue(Integer(KS.ParentId), Arr) then Arr:= nil;
-                  DfFieldsByParent.AddOrSetValue(Integer(KS.ParentId), Arr + [KS.Name]);
-                end
-                else if (KS.Kind = skVarDecl) and ((KS.ParentId < 0) or (KS.ParentId > High(ParseRes.Symbols))
-                        or (ParseRes.Symbols[Integer(KS.ParentId)].Kind in [skUnit, skProgram, skPackage])) then
-                  DfGlobals:= DfGlobals + [KS.Name];
-              end;
-            end;
-            var OwnFields: TArray<string>;
-            var OrigParent:= ParseRes.Symbols[I].ParentId;
-            if (OrigParent < 0) or not DfFieldsByParent.TryGetValue(Integer(OrigParent), OwnFields) then OwnFields:= nil;
-            { lane ARGOUT: this file's routines decide which arguments get an argout source }
-            if DfCallees = nil then DfCallees:= TDataFlowFacts.BuildCallees(ParseRes.Symbols);
-            DfRows:= TDataFlowFacts.Collect(Sym, FactsAst.Proc, FactsAst.Body, FactsAst.Src, OwnFields, DfGlobals, DfCallees);
-            RaiseIfBatchStandDownTaken; { after the routine's data-flow walk }
-            { 1.56 EXT-S: the registered extraction hooks (B4, B14 ...) see the same routine and append }
-            HookCtx:= Default(TRoutineFactsCtx);
-            HookCtx.Sym        := Sym;
-            HookCtx.SymbolIdx  := I;
-            HookCtx.FilePath   := AFilePath;
-            HookCtx.Proc       := FactsAst.Proc;
-            HookCtx.Body       := FactsAst.Body;
-            HookCtx.Src        := FactsAst.Src;
-            HookCtx.OwnerFields:= OwnFields;
-            HookCtx.Globals    := DfGlobals;
-            HookCtx.FileSymbols:= ParseRes.Symbols;
-            RunRoutineFactsHooks(HookCtx, DfRows, ExtFacts);
-            FStore.PutDataFlows(Token, DropIncPatchFlows(DfRows, IncSpots)); { 1.65 EXT165-STORE }
-          end;
-          // v23 (spec F1): hold the candidates for the facts-inherited pass.
-          // Only a routine with an owning class AND something unclassified is
-          // worth a record -- everything else can gain nothing from ancestors.
-          if (Sym.ParentId > 0) and ((Length(Facts.HeldReads) > 0) or (Length(Facts.HeldWrites) > 0)) then
-          begin
-            var H: THeldFieldFacts;
-            H.SymbolId  := NewSymId;
-            H.ClassId   := Sym.ParentId;
-            H.OwnReads  := Intern(Facts.OwnReads);
-            H.OwnWrites := Intern(Facts.OwnWrites);
-            H.HeldReads := Intern(Facts.HeldReads);
-            H.HeldWrites:= Intern(Facts.HeldWrites);
-            H.FilePath  := AFilePath;
-            FHeld.Add(H);
-          end;
-        end;
-        { 1.52 EXTGAPS (HBEVENTS gap 2): a .dpr's MAIN BLOCK gets data_flows rows too, under the
-          program symbol -- the facts loop above sees routines only, so `Fill(GDpr)` and
-          `Application.CreateForm(TMainForm, MainForm)` had no rows. Program-level vars are its
-          globals. Same tree as the facts pass (TAstParseCache, memoized per file). }
-        for I:= 0 to High(ParseRes.Symbols) do
-        begin
-          if ParseRes.Symbols[I].Kind <> skProgram then Continue;
-          if not IdxToId.TryGetValue(I, NewSymId) then Break;
-          var ProgPF:= TAstParseCache.Get(AFilePath);
-          if ProgPF.Tree = nil then Break;
-          var ProgSym: TSymbol:= ParseRes.Symbols[I];
-          ProgSym.Id      := NewSymId;
-          ProgSym.FileId  := Token.FileId;
-          ProgSym.ParentId:= -1;
-          var ProgGlobals: TArray<string>:= nil;
-          for var K:= 0 to High(ParseRes.Symbols) do
-            if (ParseRes.Symbols[K].Kind = skVarDecl) and (ParseRes.Symbols[K].ParentId = I) then
-              ProgGlobals:= ProgGlobals + [ParseRes.Symbols[K].Name];
-          if DfCallees = nil then DfCallees:= TDataFlowFacts.BuildCallees(ParseRes.Symbols);
-          DfRows:= TDataFlowFacts.CollectMainBlock(ProgSym, ProgPF.Tree.RootNode, ProgPF.Src, ProgGlobals, DfCallees);
-          HookCtx:= Default(TRoutineFactsCtx);
-          HookCtx.Sym        := ProgSym;
-          HookCtx.SymbolIdx  := I;
-          HookCtx.FilePath   := AFilePath;
-          HookCtx.Proc       := ProgPF.Tree.RootNode;
-          HookCtx.Body       := ProgPF.Tree.RootNode;
-          HookCtx.Src        := ProgPF.Src;
-          HookCtx.Globals    := ProgGlobals;
-          HookCtx.FileSymbols:= ParseRes.Symbols;
-          HookCtx.IsMainBlock:= True;
-          RunRoutineFactsHooks(HookCtx, DfRows, ExtFacts);
-          FStore.PutDataFlows(Token, DropIncPatchFlows(DfRows, IncSpots)); { 1.65 EXT165-STORE }
-          Break;
-        end;
-        { 1.56 EXT-S: a call literal the producer left without a routine gets the enclosing one by
-          line (the refs' own rule), then the file's 1.56 facts replace the old rows. }
-        for I:= 0 to High(ExtFacts.CallLiteralArgs) do
-          if (ExtFacts.CallLiteralArgs[I].SymbolId <= 0) and InRange(ExtFacts.CallLiteralArgs[I].CallLine, 0, High(EnclosingByLine))
-             and (EnclosingByLine[ExtFacts.CallLiteralArgs[I].CallLine] > 0) then
-            ExtFacts.CallLiteralArgs[I].SymbolId:= EnclosingByLine[ExtFacts.CallLiteralArgs[I].CallLine];
-        { 1.63 X6-2 / X6-3: string_exprs and member_string_writes get the enclosing routine the same way. }
-        for I:= 0 to High(ExtFacts.StringExprs) do
-          if InRange(ExtFacts.StringExprs[I].Line, 0, High(EnclosingByLine)) and (EnclosingByLine[ExtFacts.StringExprs[I].Line] > 0) then
-            ExtFacts.StringExprs[I].SymbolId:= EnclosingByLine[ExtFacts.StringExprs[I].Line];
-        for I:= 0 to High(ExtFacts.MemberStringWrites) do
-          if InRange(ExtFacts.MemberStringWrites[I].Line, 0, High(EnclosingByLine)) and (EnclosingByLine[ExtFacts.MemberStringWrites[I].Line] > 0) then
-            ExtFacts.MemberStringWrites[I].SymbolId:= EnclosingByLine[ExtFacts.MemberStringWrites[I].Line];
-        FStore.PutExtFacts(Token, ExtFacts, IdxToId);
-        if FStoreSelfCheck then VerifyStoreSelfCheck(Token.FileId, AFilePath, ExtFacts, IdxToId);
-        Inc(GProfFacts, ProfNow - TProf);
-        TProf:= ProfNow;
-        if (FTestFailFileName <> '') and SameText(ExtractFileName(AFilePath), FTestFailFileName) then
-          raise EInOutError.Create('DRAGLINT_INDEX_TEST_FAIL_FILE: injected store failure');
-        FStore.CommitFileTx(Token);
-        Inc(GProfCommit, ProfNow - TProf);
-        { 152c RINC2: during a folder walk an include with a tree parse error is reported at the
-          walk's end (FlushDeferredIncReports), when every host's include sites are stored. }
-        var HeldIt: Boolean:= False;
-        if FDeferIncReports and SameText(ExtractFileExt(AFilePath), '.inc') then
-          for var TreeDiag in ParseRes.Diagnostics do
-            if TreeDiag.Contains(': parse error [') then HeldIt:= True;
-        if HeldIt then
-        begin
-          var Held: TDeferredIncReport;
-          Held.Path   := AFilePath;
-          Held.Symbols:= Length(ParseRes.Symbols);
-          Held.Refs   := Length(ParseRes.References);
-          Held.Diags  := ParseRes.Diagnostics;
-          FDeferredIncs:= FDeferredIncs + [Held];
-        end
-        else
-          ReportFileDiagnostics(AFilePath, Length(ParseRes.Symbols), Length(ParseRes.References), ParseRes.Diagnostics);
-      except
-        on E: EStandDownTaken do
-        begin
-          { 1.69 L-CTRLPIPE: a maintenance stand-down inside this file -- NOT a failed file. The file's
-            savepoint goes (its files row was written inside it, so the file leaves no row at all); every
-            file before it is complete in the batch, which the stand-down's close commits. }
-          FStore.RollbackFileTx(Token);
-          BatchStandDownExit(FStore as TObject);
-          raise;
-        end;
-        on E: Exception do
-        begin
-          { F1: COUNTED, and on STDERR. The file keeps its previous rows (or
-            none), so the caller must be able to fail the run -- see
-            IIndexer.FailedFiles. Flush stdout first so the line lands after
-            the progress lines it follows when both streams share a pipe.
-            1.68 EXT168-STORE: the ORIGINAL error is printed BEFORE the
-            rollback, and the rollback can never replace it (INBOX
-            index-no-transaction-active: a ROLLBACK on a transaction SQLite had
-            already ended died FATAL and E was never shown). }
-          Inc(FFailedFiles);
-          Flush(Output);
-          Writeln(ErrOutput, Format('  ERROR indexing %s: %s: %s', [AFilePath, E.ClassName, E.Message]));
-          Flush(ErrOutput);
-          try
-            FStore.RollbackFileTx(Token);
-          except
-            on L: EFileBatchLost do
-            begin
-              { the store reopened the batch; the walk goes on, the lost files fail the run }
-              Inc(FFailedFiles, L.LostFiles);
-              Writeln(ErrOutput, '  ERROR ' + L.Message);
-              Flush(ErrOutput);
-            end;
-            on R: Exception do
-            begin
-              { the store's state is unknown: stop, after E has been shown }
-              Writeln(ErrOutput, Format('  ERROR rolling back %s: %s: %s', [AFilePath, R.ClassName, R.Message]));
-              Flush(ErrOutput);
-              raise;
-            end;
-          end;
-        end;
-      end; // try
-    finally
-      // v(ADP2 T3): bound the AST-parse-cache's memory across a large corpus.
-      // TSymbolFactsAnalyzer.Analyze (called once per routine, above) reads
-      // AFilePath's tree via TAstParseCache.Get, which memoizes per file --
-      // the FIRST routine in this file parses it, every later routine in the
-      // SAME file reuses the cached tree (one parse per FILE, not per
-      // routine). Clearing here, AFTER the facts loop has finished with every
-      // routine in ParseRes.Symbols (success or rollback), releases that
-      // tree before the walk moves to the next file, so a whole-tree index
-      // run never accumulates one tree per file. Safe even on the exception
-      // path above: Clear only frees cached trees, it does not touch FStore.
-      TAstParseCache.Clear;
-      DfFieldsByParent.Free;
-      DfCallees.Free; { lane ARGOUT }
-      ResetSymbolFactsFileCaches; { the facts analyses' per-file memos end with the file too }
-      IdxToId.Free;
-      IncPaired.Free;
-      UiTypes.Free;
-      FactsScope.Free;
-      // v(ADP3 T4e): flush the progress stream once per file, so an abnormal
-      // termination cannot swallow COMPLETED lines from the tail of this log.
-      //
-      // PRECONDITION, and it is not decorative (register K54): what this buys
-      // is "no completed line is lost", NOT "the file always ends on a line
-      // terminator". The RTL still empties the 128-byte buffer the instant it
-      // fills, so a SINGLE emitted line longer than 128 bytes reaches disk in
-      // 128-byte pieces and an outside reader can see it cut mid-line no matter
-      // how often this flushes -- and the `DIAG:` lines of the very corpus this
-      // was diagnosed on DO exceed 128 (`    DIAG: ` + a DevExpress or Raize
-      // source path + a parser message). The same holds for one file emitting a
-      // progress line plus enough DIAG lines to total over 128 bytes between
-      // two flushes. What the flush guarantees unconditionally is that a
-      // completed burst is not still SITTING in the buffer when the process
-      // dies -- which is what destroyed the evidence below.
-      //
-      // Delphi buffers `Output` through TTextRec.BufPtr, and TTextBuf is
-      // `array[0..127]` -- 128 bytes. A buffered stream reaches the disk only
-      // when that buffer FILLS, or when the RTL closes Output during a normal
-      // _Halt0. A process that dies WITHOUT _Halt0 (TerminateProcess,
-      // ExitProcess, a fault) therefore loses whatever is still in the buffer,
-      // and the log ends wherever the last 128-byte boundary fell -- mid-line,
-      // usually mid-token.
-      //
-      // That is not hypothetical: it destroyed the evidence in
-      // docs\INBOX-index-all-win32-library-rebuild-aborts.md. All three
-      // surviving logs of that report's five aborted runs stop mid-token, and
-      // the drag-lint-written byte count of each is an EXACT multiple of 128
-      // (120448 = 941*128, 413312 = 3229*128, 23936 = 187*128). The report
-      // read its last visible line as the crash site; it was only the last
-      // full buffer. Up to 127 bytes -- one to two whole files' worth of
-      // progress -- were silently discarded on every run.
-      //
-      // Flushing HERE rather than inside ReportProgress is deliberate: this
-      // finally is the single per-file exit point, so it covers the success
-      // path (progress line + its DIAG lines) and the `ERROR indexing` path
-      // alike, exactly once per file, and it cannot be bypassed by the except
-      // branch above. Cost is one <=128-byte WriteFile per file, which is
-      // nothing beside parsing it. Unguarded, matching the existing Flush
-      // sites (DRagLint.CLI.pas, DRagLint.MCP.Server.pas): a stdout that
-      // cannot be written is not a condition this loop can meaningfully
-      // continue through.
-      // Guarded by DLTester DLT.T4cs2.IndexProgressFlush.
-      Flush(Output);
-    end; // try
+    ExtractRefs;
+    { X-23: the containing symbol of a literal, from a line map (see BuildContainingLineMap). }
+    if Length(AOut.Parse.Literals) > 0 then AOut.Containing:= BuildContainingLineMap(Syms, LocalIds, AOut.LineCount + 2);
+    AOut.Ticks.Maps:= ProfNow - TProf;
+    TProf:= ProfNow;
+    { 1.56 EXT-S: the file's 1.56 facts start from the parser's rows (B1 / B2 / B8 symbol extras,
+      C-1 call literal arguments); the routine-facts hooks append; StoreFile writes them once. }
+    AOut.Ext.SymbolExtras      := AOut.Parse.SymbolExtras;
+    AOut.Ext.CallLiteralArgs   := DropIncPatchLiterals(AOut.Parse.CallLiteralArgs, ASrc.IncSpots); { 1.65 EXT165-STORE }
+    AOut.Ext.StringExprs       := AOut.Parse.StringExprs;        { 1.63 X6-2 }
+    AOut.Ext.MemberStringWrites:= AOut.Parse.MemberStringWrites; { 1.63 X6-3 }
+    AOut.Ext.CallArgCounts     := AOut.Parse.CallArgCounts;      { 1.63 X6-5 }
+    { 150 EX3: a program / package root carries its project's unit scopes (the sibling .dproj's
+      DCC_Namespace); 1.69 FWREC-2: and its framework (FrameworkType). }
+    if MatchText(ExtractFileExt(AJob.Path), ['.dpr', '.dpk']) then
+    begin
+      AOut.UnitScopes:= ReadDprojUnitScopes(ChangeFileExt(AJob.Path, '.dproj'));
+      AOut.Framework := ReadDprojFrameworkType(ChangeFileExt(AJob.Path, '.dproj'));
+    end;
+    Scope:= TSymbolFactsScope.Create(Syms, LocalIds);
+    for var I: Integer:= 0 to High(Syms) do
+    begin
+      RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE: one big file's facts run ~40 s; stop-now lands per routine }
+      ExtractRoutine(I);
+    end;
+    for var I: Integer:= 0 to High(Syms) do
+      if Syms[I].Kind = skProgram then
+      begin
+        ExtractMainBlock(I);
+        Break;
+      end;
+    AOut.Routines:= Routines.ToArray;
+    { 1.56 EXT-S: a call literal the producer left without a routine gets the enclosing one by line
+      (the refs' own rule). 1.63 X6-2 / X6-3: string_exprs and member_string_writes the same way. }
+    for var I: Integer:= 0 to High(AOut.Ext.CallLiteralArgs) do
+      if AOut.Ext.CallLiteralArgs[I].SymbolId <= 0 then
+        AOut.Ext.CallLiteralArgs[I].SymbolId:= OwnerAt(AOut.Enclosing, AOut.Ext.CallLiteralArgs[I].CallLine, AOut.Ext.CallLiteralArgs[I].SymbolId);
+    for var I: Integer:= 0 to High(AOut.Ext.StringExprs) do
+      AOut.Ext.StringExprs[I].SymbolId:= OwnerAt(AOut.Enclosing, AOut.Ext.StringExprs[I].Line, AOut.Ext.StringExprs[I].SymbolId);
+    for var I: Integer:= 0 to High(AOut.Ext.MemberStringWrites) do
+      AOut.Ext.MemberStringWrites[I].SymbolId:= OwnerAt(AOut.Enclosing, AOut.Ext.MemberStringWrites[I].Line, AOut.Ext.MemberStringWrites[I].SymbolId);
+    AOut.Ticks.Facts:= ProfNow - TProf;
   finally
-    DocRegions.Free;
-  end; // try
-end; // procedure
+    Scope.Free;
+    Callees.Free; { lane ARGOUT }
+    FieldsByClass.Free;
+    Routines.Free;
+    Docs.Free;
+    LocalIds.Free;
+  end;
+end;
+
+class procedure TIndexer.ExtractFile(const AJob: TFileJob; out AOut: TFileExtract);
+var
+  Src: TFileText;
+begin
+  AOut:= Default(TFileExtract);
+  Src := Default(TFileText);
+  try
+    ExtractParse(AJob, Src, AOut);
+    try
+      ExtractFacts(AJob, Src, AOut);
+    except
+      on EStandDownTaken do raise;
+      on E: Exception do
+      begin
+        AOut.ErrClass:= E.ClassName;
+        AOut.ErrText := E.Message;
+      end;
+    end;
+  finally
+    { v(ADP2 T3): the facts read AJob.Path's tree through TAstParseCache, which memoizes per file (one
+      extra parse per FILE, not per routine). Nothing after the extraction needs the tree, so it goes
+      here and a whole-tree run never accumulates one per file. }
+    TAstParseCache.Clear;
+    ResetSymbolFactsFileCaches; { the facts analyses' per-file memos end with the file too }
+    AOut.Parse.SourceTree:= nil; { the parser's own tree: the store pass needs rows only }
+    Src.DocRegions.Free;
+  end;
+end;
+
+procedure TIndexer.ReportFailedFile(const APath, AClass, AMessage: string);
+begin
+  Inc(FFailedFiles);
+  Flush(Output);
+  Writeln(ErrOutput, Format('  ERROR indexing %s: %s: %s', [APath, AClass, AMessage]));
+  Flush(ErrOutput);
+end;
+
+procedure TIndexer.StoreFile(const AJob: TFileJob; var AFile: TFileExtract);
+var
+  Token         : TFileTxToken                ;
+  IdxToId       : TDictionary<Integer, Int64> ;
+  Ids           : TArray<Int64>               ; { the same per symbol index; 0 = no row }
+  DocOwnerByLine: TArray<Int64>               ; { doclit: line -> id of the symbol whose doc region covers it (0 = none); first symbol wins }
+  UiTypes       : TDictionary<string, Boolean>; { CompleteSymbolFacts' per-file memo }
+
+  { The symbols.id of a local id; 0 for none. }
+  function DbId(ALocal: Int64): Int64;
+  begin
+    Result:= if (ALocal > 0) and (ALocal <= Length(Ids)) then Ids[ALocal - 1] else 0;
+  end;
+
+  procedure StoreSymbols;
+  var
+    Sym      : TSymbol       ;
+    NewSymId : Int64         ;
+    NextDoc  : Integer       ;
+    IncPaired: TList<Integer>; { 1.69 INC-QNAME: body halves paired }
+  begin
+    NextDoc:= 0;
+    SetLength(DocOwnerByLine, AFile.LineCount + 2); { zero-filled: 0 = no documented symbol }
+    IncPaired:= TList<Integer>.Create;
+    try
+      for var I: Integer:= 0 to High(AFile.Parse.Symbols) do
+      begin
+        if not AFile.Stored[I] then Continue;
+        Sym:= AFile.Parse.Symbols[I];
+        { 1.69 INC-QNAME: the body of an interface routine of the host is that routine (one symbol,
+          its body lines written onto the declaration); its header params are the declaration's. }
+        if (AJob.IncParentId > 0) and (Sym.ParentId >= 0) and (Sym.Kind = skParam)
+           and IncPaired.Contains(Integer(Sym.ParentId)) then Continue;
+        var IsImplTop: Boolean:= (AJob.IncParentId > 0) and (Sym.ParentId < 0) and SameText(AJob.IncHostSection, 'implementation');
+        if IsImplTop and (Sym.Kind in [skProcedure, skFunction]) and (Sym.ImplStartLine > 0)
+           and (CountTopLevelNamed(AFile.Parse.Symbols, Sym.QualifiedName) = 1) then
+        begin
+          NewSymId:= FStore.PairIncludeImplHalf(AJob.IncParentId, Token.FileId, Sym.QualifiedName, Sym.Kind.ToText,
+            Sym.ImplStartLine, Sym.ImplEndLine);
+          if NewSymId > 0 then
+          begin
+            IdxToId.Add(I, NewSymId);
+            Ids[I]:= NewSymId;
+            IncPaired.Add(I);
+            Continue;
+          end;
+        end;
+        // Translate in-array parent index to actual DB id
+        Sym.ParentId:= DbId(Sym.ParentId + 1);
+        if Sym.ParentId = 0 then Sym.ParentId:= -1;
+        { 1.69 INC-QNAME: a top-level declaration of a single-host include is a member of the host unit. }
+        if (Sym.ParentId < 0) and (AJob.IncParentId > 0) and (Sym.Kind not in [skUnit, skProgram, skPackage]) then
+          Sym.ParentId:= AJob.IncParentId;
+        NewSymId:= FStore.UpsertSymbol(Token, Sym);
+        IdxToId.Add(I, NewSymId);
+        Ids[I]:= NewSymId;
+        if I < Length(AFile.Parse.SymIncVariants) then FStore.TagSymbolIncVariant(Token, NewSymId, AFile.Parse.SymIncVariants[I]);
+        // v0.16: the doc comment region attached to this symbol.
+        while (NextDoc <= High(AFile.Docs)) and (AFile.Docs[NextDoc].SymIdx < I) do Inc(NextDoc);
+        if (NextDoc <= High(AFile.Docs)) and (AFile.Docs[NextDoc].SymIdx = I) then
+        begin
+          if AFile.Docs[NextDoc].HasDoc then FStore.UpsertSymbolDoc(Token, NewSymId, AFile.Docs[NextDoc].Doc);
+          PaintDocOwner(DocOwnerByLine, AFile.Docs[NextDoc].FromLine, AFile.Docs[NextDoc].ToLine, NewSymId);
+        end;
+      end;
+    finally
+      IncPaired.Free;
+    end;
+    { doclit: the implementation headers second, so a region a DECLARATION already claimed keeps its
+      owner (PaintDocOwner is first-wins). }
+    for var L: TDocLink in AFile.ImplDocs do PaintDocOwner(DocOwnerByLine, L.FromLine, L.ToLine, Ids[L.SymIdx]);
+  end;
+
+  procedure StoreFileRows;
+  begin
+    for var I: Integer:= 0 to High(AFile.Parse.DiBindings) do FStore.UpsertDiBinding(Token, AFile.Parse.DiBindings[I]);
+    { v0.40.4: wipe-and-rewrite uses for this file so we never carry
+      stale rows. DeleteUnitUsesForFile must run inside the open
+      transaction to ensure consistency on rollback. }
+    FStore.DeleteUnitUsesForFile(Token.FileId);
+    for var I: Integer:= 0 to High(AFile.Parse.UsesEntries) do FStore.UpsertUnitUse(Token, AFile.Parse.UsesEntries[I]);
+    // 149 EX2 (schema v24): file_includes / dfm_objects / pp_regions, replaced every parse.
+    FStore.PutFileFacts(Token, AFile.Parse.Includes, AFile.Parse.DfmObjects, AFile.Parse.PpRegions, AFile.Parse.PpDirectives,
+      AFile.Parse.DfmProperties, AFile.Parse.CommentFacts, IdxToId, AFile.Parse.Attributes);
+    { 1.67 COND-EXT: the conditional header + active-code fingerprint, replaced every parse (a file
+      indexed without the preprocessor, or not a host unit, loses both). }
+    FStore.PutCondFacts(Token, AFile.CondRows, FProfileDigest, AFile.ActiveFp);
+    { 1.69 COND-SEL-INACT: the includes only an inactive branch names, replaced every parse. }
+    FStore.PutInactiveIncludes(Token, AFile.InactIncs);
+    { 1.69 PP-INC: the host's links to the branches inside its includes, replaced every parse. }
+    FStore.PutIncludeRegions(Token, AFile.IncRegs);
+    { 150 Y2: every parsed .dfm replaces its navigation tree (a binary one deletes it). }
+    if MatchText(ExtractFileExt(AJob.Path), ['.dfm', '.fmx']) then FStore.PutDfmNav(Token, AFile.Parse.DfmNavNodes, AFile.Parse.DfmNavProps);
+    if MatchText(ExtractFileExt(AJob.Path), ['.dpr', '.dpk']) then
+    begin
+      FStore.PutProjectSettings(Token, PROJECT_SETTING_DCC_NAMESPACE, AFile.UnitScopes);
+      FStore.PutProjectSettings(Token, PROJECT_SETTING_FRAMEWORK_TYPE, AFile.Framework);
+    end;
+  end;
+
+  { v10: text-content index. The literal's owner by line, then the row. Per-file delete keeps
+    re-index idempotent (FTS cascades via triggers). }
+  procedure StoreLiterals;
+  var
+    Lit    : TStringLiteral             ;
+    EnclId : Int64                      ; { X-23: containing symbol id of one literal (0 = none) }
+    Cell   : Int64                      ;
+    IdToIdx: TDictionary<Int64, Integer>; { doclit: db id -> index in Parse.Symbols }
+  begin
+    FStore.DeleteStringLiteralsForFile(Token.FileId);
+    IdToIdx:= TDictionary<Int64, Integer>.Create;
+    try
+      for var Pair in IdxToId do IdToIdx.AddOrSetValue(Pair.Value, Pair.Key);
+      for var I: Integer:= 0 to High(AFile.Parse.Literals) do
+      begin
+        Lit:= AFile.Parse.Literals[I];
+        Lit.FileId:= Token.FileId;
+        { X-23: the line map answers; SQL only for a tie, a line outside the map, or a symbol that
+          got no row of its own (a paired body's parameter). }
+        Cell  := if InRange(Lit.StartLine, 0, High(AFile.Containing)) then AFile.Containing[Lit.StartLine] else CContainingAmbiguous;
+        EnclId:= DbId(Cell);
+        if (Cell <> 0) and (EnclId = 0) then EnclId:= FStore.FindContainingSymbol(Token.FileId, Lit.StartLine).Id;
+        { doclit (body literals): the containing map answers by DECLARATION
+          span, and a method's declaration is in its class, so a literal in
+          the implementation body landed on the unit. The innermost routine
+          whose BODY covers the line (EnclosingByLine, the refs' own rule) owns
+          it -- unless the containing symbol is itself declared inside that
+          body (a local const/var), which is more specific. A line in no body
+          (initialization/finalization, unit-level consts) is unchanged. }
+        if InRange(Lit.StartLine, 0, High(AFile.Enclosing)) and (AFile.Enclosing[Lit.StartLine] > 0) then
+          EnclId:= PreferBodyRoutine(EnclId, DbId(AFile.Enclosing[Lit.StartLine]), AFile.Parse.Symbols, IdToIdx);
+        { doclit: a /// line is owned by the declaration it DOCUMENTS (the same
+          FindDocRegionAbove decision that wrote symbol_docs above), not by the
+          scope it sits in. A /// block no declaration claims keeps the
+          containing-scope answer. }
+        if (Lit.Kind = 'doc') and InRange(Lit.StartLine, 0, High(DocOwnerByLine)) and (DocOwnerByLine[Lit.StartLine] > 0) then
+          EnclId:= DocOwnerByLine[Lit.StartLine];
+        if EnclId > 0 then Lit.SymbolId:= EnclId;
+        FStore.UpsertStringLiteral(Token, Lit);
+      end;
+    finally
+      IdToIdx.Free;
+    end;
+  end;
+
+  { v(ADP2 T2): symbol_facts + data_flows, inside the file transaction, so a failure rolls back
+    atomically with the rest of the file. Invalidation: OpenFileTx either DELETEd this file's OLD
+    symbol rows (symbol_facts.symbol_id is ON DELETE CASCADE) or, under 1.53.0 symbol-id reuse,
+    cleared the facts of every old id it may hand back (ClearEmitOwnedSymbolRows), so a stale facts
+    row can never outlive its emission. }
+  procedure StoreRoutine(var ARoutine: TRoutineExtract);
+  var
+    SymId: Int64          ;
+    H    : THeldFieldFacts;
+  begin
+    RaiseIfBatchStandDownTaken;
+    SymId:= Ids[ARoutine.SymIdx];
+    if ARoutine.HasFacts then
+    begin
+      ARoutine.Facts.SymbolId:= SymId;
+      var TPut: Int64:= ProfNow;
+      { 1.71: the UI question waits for the whole walk; only the own-file one (ReturnTypeGate) is asked here. }
+      if Length(ARoutine.Pending.UiTouches) > 0 then HoldUiTouches(SymId, ARoutine.Pending.UiTouches);
+      ARoutine.Pending.UiTouches:= nil;
+      CompleteSymbolFacts(FStore, Token.FileId, ARoutine.Pending, UiTypes, ARoutine.Facts);
+      Inc(GProfComplete, ProfNow - TPut);
+      TPut:= ProfNow;
+      FStore.PutSymbolFacts(ARoutine.Facts);
+      Inc(GProfFactsPut, ProfNow - TPut);
+      { 1.56 EXT-S2: the self-check reads back the must_writes the REAL analysis wrote (no seed) }
+      if FStoreSelfCheck then
+      begin
+        var Sym: TSymbol:= AFile.Parse.Symbols[ARoutine.SymIdx];
+        Sym.Id:= SymId;
+        SelfCheckMustWrites(FStore, Sym, ARoutine.Facts.MustWrites, AJob.Path);
+        if Length(ARoutine.Flows) > 0 then GSelfCheckRoutineId:= SymId; { the last routine the self-check hook saw }
+      end;
+    end;
+    for var I: Integer:= 0 to High(ARoutine.Flows) do
+    begin
+      ARoutine.Flows[I].SymbolId:= DbId(ARoutine.Flows[I].SymbolId);
+      ARoutine.Flows[I].OwnerId := DbId(ARoutine.Flows[I].OwnerId);
+    end;
+    var TFlows: Int64:= ProfNow;
+    FStore.PutDataFlows(Token, ARoutine.Flows);
+    Inc(GProfFlowsPut, ProfNow - TFlows);
+    // v23 (spec F1): hold the candidates for the facts-inherited pass.
+    // Only a routine with an owning class AND something unclassified is
+    // worth a record -- everything else can gain nothing from ancestors.
+    if (Length(ARoutine.Facts.HeldReads) = 0) and (Length(ARoutine.Facts.HeldWrites) = 0) then Exit;
+    H.SymbolId:= SymId;
+    H.ClassId := DbId(AFile.Parse.Symbols[ARoutine.SymIdx].ParentId + 1);
+    if H.ClassId <= 0 then Exit;
+    H.OwnReads  := Intern(ARoutine.Facts.OwnReads);
+    H.OwnWrites := Intern(ARoutine.Facts.OwnWrites);
+    H.HeldReads := Intern(ARoutine.Facts.HeldReads);
+    H.HeldWrites:= Intern(ARoutine.Facts.HeldWrites);
+    H.FilePath  := AJob.Path;
+    FHeld.Add(H);
+  end;
+
+  { 1.56 EXT-S: the file's 1.56 facts, local ids translated, replace the old rows. }
+  procedure StoreExtFacts;
+  begin
+    for var I: Integer:= 0 to High(AFile.Ext.DsFieldAccesses   ) do AFile.Ext.DsFieldAccesses   [I].SymbolId:= DbId(AFile.Ext.DsFieldAccesses   [I].SymbolId);
+    for var I: Integer:= 0 to High(AFile.Ext.LoopFacts         ) do AFile.Ext.LoopFacts         [I].SymbolId:= DbId(AFile.Ext.LoopFacts         [I].SymbolId);
+    for var I: Integer:= 0 to High(AFile.Ext.CallLiteralArgs   ) do AFile.Ext.CallLiteralArgs   [I].SymbolId:= DbId(AFile.Ext.CallLiteralArgs   [I].SymbolId);
+    for var I: Integer:= 0 to High(AFile.Ext.StringExprs       ) do AFile.Ext.StringExprs       [I].SymbolId:= DbId(AFile.Ext.StringExprs       [I].SymbolId);
+    for var I: Integer:= 0 to High(AFile.Ext.MemberStringWrites) do AFile.Ext.MemberStringWrites[I].SymbolId:= DbId(AFile.Ext.MemberStringWrites[I].SymbolId);
+    for var I: Integer:= 0 to High(AFile.Ext.AliasSlots        ) do AFile.Ext.AliasSlots        [I].SymbolId:= DbId(AFile.Ext.AliasSlots        [I].SymbolId);
+    for var I: Integer:= 0 to High(AFile.Ext.AliasEvents       ) do AFile.Ext.AliasEvents       [I].SymbolId:= DbId(AFile.Ext.AliasEvents       [I].SymbolId);
+    for var I: Integer:= 0 to High(AFile.Ext.AliasSummaries    ) do AFile.Ext.AliasSummaries    [I].SymbolId:= DbId(AFile.Ext.AliasSummaries    [I].SymbolId);
+    var TExt: Int64:= ProfNow;
+    FStore.PutExtFacts(Token, AFile.Ext, IdxToId);
+    Inc(GProfExtPut, ProfNow - TExt);
+    if FStoreSelfCheck then VerifyStoreSelfCheck(Token.FileId, AJob.Path, AFile.Ext, IdxToId);
+  end;
+
+begin
+  Inc(GProfPre    , AFile.Ticks.Pre    );
+  Inc(GProfParse  , AFile.Ticks.Parse  );
+  Inc(GProfDocScan, AFile.Ticks.DocScan);
+  Inc(GProfSymbols, AFile.Ticks.Docs   );
+  Inc(GProfRefs   , AFile.Ticks.Maps   );
+  Inc(GProfFacts  , AFile.Ticks.Facts  );
+  Inc(GProfFiles);
+  if AFile.PpErrClass <> '' then LogPreprocessFallbackOnce(AJob.Path, AFile.PpErrClass, AFile.PpErrText);
+  if AJob.IncludeContext and MatchText(ExtractFileExt(AJob.Path), ['.pas', '.dpr', '.dpk']) then
+    RememberIncludeSites(AJob.Path, AFile.Sites, AFile.Probes, AFile.UnitFiles, True)
+  { 1.67 COND-SEL: a folder / library run records the host's RESOLVED includes as well, so an edited
+    include re-parses its host (file_build.active_fp and the header follow it). Unresolved probes are
+    not recorded here: re-asking their near search on every incremental library run costs a folder
+    listing per host. }
+  else if AJob.Preprocess and MatchText(ExtractFileExt(AJob.Path), ['.pas', '.dpr', '.dpk']) then
+    RememberIncludeSites(AJob.Path, AFile.Sites, nil, nil, False);
+  UiTypes:= nil;
+  IdxToId:= TDictionary<Integer, Int64>.Create;
+  try
+    if AFile.ErrClass <> '' then
+    begin
+      ReportFailedFile(AJob.Path, AFile.ErrClass, AFile.ErrText); { nothing was written: the file keeps its previous rows }
+      Exit;
+    end;
+    UiTypes:= TDictionary<string, Boolean>.Create;
+    SetLength(Ids, Length(AFile.Parse.Symbols));
+    var TProf: Int64:= ProfNow;
+    Token:= FStore.OpenFileTx(AJob.Path, AJob.Mtime, AJob.Sha, AJob.Parser.LanguageName);
+    try
+      { 1.68 EXT168-STORE: these three write in the file's transaction, so they sit under the
+        handler that rolls it back. Above the try, a failure left the file's savepoint OPEN and
+        shifted every later nesting level of the batch (a file commit then released the batch). }
+      FStore.RecordFileSize(AJob.Path, Length(AJob.Source), AJob.StampSettled); { in the file's transaction: the bytes just hashed }
+      // v0.16: clear stale doc rows for this file before emitting fresh ones
+      // (OpenFileTx already cleared refs; symbols are deleted, or under 1.53.0
+      // symbol-id reuse rewritten in place -- UpsertSymbol may return an OLD id).
+      FStore.DeleteFileDocs(Token.FileId);
+      if AJob.IsInclude then FStore.PutIncVariants(Token, IncVariantRows(AJob.IncVars)); { 1.52 EXTINC }
+      Inc(GProfOpenTx, ProfNow - TProf);
+      TProf:= ProfNow;
+      StoreSymbols;
+      Inc(GProfSymbols, ProfNow - TProf);
+      TProf:= ProfNow;
+      for var I: Integer:= 0 to High(AFile.Parse.References) do
+      begin
+        var Ref: TReference:= AFile.Parse.References[I];
+        Ref.EnclosingSymbolId:= DbId(Ref.EnclosingSymbolId);
+        FStore.UpsertReference(Token, Ref);
+        FStore.TagLastRefIncVariant(Token, if I < Length(AFile.Parse.RefIncVariants) then AFile.Parse.RefIncVariants[I] else 0);
+      end;
+      Inc(GProfRefs, ProfNow - TProf);
+      TProf:= ProfNow;
+      StoreFileRows;
+      Inc(GProfUses, ProfNow - TProf);
+      TProf:= ProfNow;
+      StoreLiterals;
+      Inc(GProfLiterals, ProfNow - TProf);
+      TProf:= ProfNow;
+      for var K: Integer:= 0 to High(AFile.Routines) do StoreRoutine(AFile.Routines[K]);
+      StoreExtFacts;
+      Inc(GProfFacts, ProfNow - TProf);
+      TProf:= ProfNow;
+      if (FTestFailFileName <> '') and SameText(ExtractFileName(AJob.Path), FTestFailFileName) then
+        raise EInOutError.Create('DRAGLINT_INDEX_TEST_FAIL_FILE: injected store failure');
+      FStore.CommitFileTx(Token);
+      Inc(GProfCommit, ProfNow - TProf);
+      { 152c RINC2: during a folder walk an include with a tree parse error is reported at the
+        walk's end (FlushDeferredIncReports), when every host's include sites are stored. }
+      var HeldIt: Boolean:= False;
+      if FDeferIncReports and SameText(ExtractFileExt(AJob.Path), '.inc') then
+        for var TreeDiag in AFile.Parse.Diagnostics do
+          if TreeDiag.Contains(': parse error [') then HeldIt:= True;
+      if HeldIt then
+      begin
+        var Held: TDeferredIncReport;
+        Held.Path   := AJob.Path;
+        Held.Symbols:= Length(AFile.Parse.Symbols);
+        Held.Refs   := AFile.RefCount;
+        Held.Diags  := AFile.Parse.Diagnostics;
+        FDeferredIncs:= FDeferredIncs + [Held];
+      end
+      else
+        ReportFileDiagnostics(AJob.Path, Length(AFile.Parse.Symbols), AFile.RefCount, AFile.Parse.Diagnostics);
+    except
+      on E: EStandDownTaken do
+      begin
+        { 1.69 L-CTRLPIPE: a maintenance stand-down inside this file -- NOT a failed file. The file's
+          savepoint goes (its files row was written inside it, so the file leaves no row at all); every
+          file before it is complete in the batch, which the stand-down's close commits. }
+        FStore.RollbackFileTx(Token);
+        BatchStandDownExit(FStore as TObject);
+        raise;
+      end;
+      on E: Exception do
+      begin
+        { The file keeps its previous rows (or none), so the caller must be able to fail the run --
+          see IIndexer.FailedFiles. 1.68 EXT168-STORE: the ORIGINAL error is printed BEFORE the
+          rollback, and the rollback can never replace it (INBOX index-no-transaction-active: a
+          ROLLBACK on a transaction SQLite had already ended died FATAL and E was never shown). }
+        ReportFailedFile(AJob.Path, E.ClassName, E.Message);
+        try
+          FStore.RollbackFileTx(Token);
+        except
+          on L: EFileBatchLost do
+          begin
+            { the store reopened the batch; the walk goes on, the lost files fail the run }
+            Inc(FFailedFiles, L.LostFiles);
+            Writeln(ErrOutput, '  ERROR ' + L.Message);
+            Flush(ErrOutput);
+          end;
+          on R: Exception do
+          begin
+            { the store's state is unknown: stop, after E has been shown }
+            Writeln(ErrOutput, Format('  ERROR rolling back %s: %s: %s', [AJob.Path, R.ClassName, R.Message]));
+            Flush(ErrOutput);
+            raise;
+          end;
+        end;
+      end;
+    end;
+  finally
+    UiTypes.Free;
+    IdxToId.Free;
+    // v(ADP3 T4e): flush the progress stream once per file, so an abnormal
+    // termination cannot swallow COMPLETED lines from the tail of this log.
+    //
+    // PRECONDITION, and it is not decorative (register K54): what this buys
+    // is "no completed line is lost", NOT "the file always ends on a line
+    // terminator". The RTL still empties the 128-byte buffer the instant it
+    // fills, so a SINGLE emitted line longer than 128 bytes reaches disk in
+    // 128-byte pieces and an outside reader can see it cut mid-line no matter
+    // how often this flushes -- and the `DIAG:` lines of the very corpus this
+    // was diagnosed on DO exceed 128 (`    DIAG: ` + a DevExpress or Raize
+    // source path + a parser message). The same holds for one file emitting a
+    // progress line plus enough DIAG lines to total over 128 bytes between
+    // two flushes. What the flush guarantees unconditionally is that a
+    // completed burst is not still SITTING in the buffer when the process
+    // dies -- which is what destroyed the evidence below.
+    //
+    // Delphi buffers `Output` through TTextRec.BufPtr, and TTextBuf is
+    // `array[0..127]` -- 128 bytes. A buffered stream reaches the disk only
+    // when that buffer FILLS, or when the RTL closes Output during a normal
+    // _Halt0. A process that dies WITHOUT _Halt0 (TerminateProcess,
+    // ExitProcess, a fault) therefore loses whatever is still in the buffer,
+    // and the log ends wherever the last 128-byte boundary fell -- mid-line,
+    // usually mid-token.
+    //
+    // That is not hypothetical: it destroyed the evidence in
+    // docs\INBOX-index-all-win32-library-rebuild-aborts.md. All three
+    // surviving logs of that report's five aborted runs stop mid-token, and
+    // the drag-lint-written byte count of each is an EXACT multiple of 128
+    // (120448 = 941*128, 413312 = 3229*128, 23936 = 187*128). The report
+    // read its last visible line as the crash site; it was only the last
+    // full buffer. Up to 127 bytes -- one to two whole files' worth of
+    // progress -- were silently discarded on every run.
+    //
+    // Flushing HERE rather than inside ReportProgress is deliberate: this
+    // finally is the single per-file exit point, so it covers the success
+    // path (progress line + its DIAG lines) and the `ERROR indexing` path
+    // alike, exactly once per file, and it cannot be bypassed by the except
+    // branch above. Cost is one <=128-byte WriteFile per file, which is
+    // nothing beside parsing it. Unguarded, matching the existing Flush
+    // sites (DRagLint.CLI.pas, DRagLint.MCP.Server.pas): a stdout that
+    // cannot be written is not a condition this loop can meaningfully
+    // continue through.
+    // Guarded by DLTester DLT.T4cs2.IndexProgressFlush.
+    Flush(Output);
+  end;
+end;
+
+constructor EIndexWorkerFailed.CreateFor(const APath, AClass, AText: string);
+begin
+  inherited CreateFmt('extracting %s failed: %s: %s', [APath, AClass, AText]);
+  FFilePath := APath;
+  FFailClass:= AClass;
+  FFailText := AText;
+end;
+
+constructor TIndexer.TExtractWorker.Create(ATodo: TThreadedQueue<TPending>; AWake: TEvent; AJitterMs: Integer;
+  const AFailLeaf: string; ASeed: Cardinal);
+begin
+  FTodo    := ATodo;
+  FWake    := AWake;
+  FJitterMs:= AJitterMs;
+  FFailLeaf:= AFailLeaf;
+  FSeed    := ASeed or 1;
+  inherited Create(False);
+end;
+
+procedure TIndexer.TExtractWorker.Execute;
+var
+  P: TPending;
+begin
+  try
+    while FTodo.PopItem(P) = wrSignaled do
+    begin
+      if P = nil then Break;
+      var T: Int64:= ProfNow;
+      try
+        if FJitterMs > 0 then
+        begin
+          FSeed:= FSeed xor (FSeed shl XORSHIFT_A);
+          FSeed:= FSeed xor (FSeed shr XORSHIFT_B);
+          FSeed:= FSeed xor (FSeed shl XORSHIFT_C);
+          TThread.Sleep(FSeed mod Cardinal(FJitterMs + 1)); { test seam: workers finish out of walk order }
+        end;
+        if (FFailLeaf <> '') and SameText(ExtractFileName(P.Job.Path), FFailLeaf) then
+          raise EIndexWorkerFailed.Create('forced worker failure (DRAGLINT_INDEX_TEST_WORKER_FAIL)'); { test seam }
+        TIndexer.ExtractFile(P.Job, P.Parts);
+      except
+        on E: Exception do { never an EStandDownTaken: that one is raised on the main thread only }
+        begin
+          P.FailClass:= E.ClassName;
+          P.FailText := E.Message;
+        end;
+      end;
+      P.Ticks:= ProfNow - T;
+      AtomicExchange(P.Done, 1);
+      FWake.SetEvent;
+    end;
+  finally
+    TAstParseCache.ReleaseThread;
+  end;
+end;
+
+procedure TIndexer.SetWorkers(AWorkers: Integer; AQueueMB: Integer);
+begin
+  if FTodo <> nil then Exit; { once }
+  FWorkers:= Max(1, Min(AWorkers, TThread.ProcessorCount - 2));
+  FQueueCapBytes:= Int64(if AQueueMB > 0 then AQueueMB else 32) * BYTES_PER_KB * BYTES_PER_KB;
+  GProfWorkers:= FWorkers;
+  if FWorkers <= 1 then Exit;
+  { 2.1 PARWALK2 test seams (DLTester area v210parwalk): a random delay of up to N ms before each
+    extraction, so workers finish out of walk order; and a forced failure for one file leaf name. }
+  var Jitter: Integer:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_INDEX_TEST_WORKER_JITTER'), 0);
+  var FailLeaf: string:= GetEnvironmentVariable('DRAGLINT_INDEX_TEST_WORKER_FAIL');
+  FWake:= TEvent.Create(nil, False, False, '');
+  { 2.1 PARWALK2: TThreadedQueue allocates its whole ring at Create: MaxInt slots were a 16 GB array (commit
+    charge; EurekaLog's debug manager raised ERangeError freeing it). A full ring blocks the writer's push
+    until a worker pops, which the workers do without the writer. }
+  FTodo:= TThreadedQueue<TPending>.Create(WORKER_QUEUE_SLOTS, INFINITE, INFINITE);
+  FPool:= TObjectList<TThread>.Create(True);
+  for var I: Integer:= 1 to FWorkers do
+    FPool.Add(TExtractWorker.Create(FTodo, FWake, Jitter, FailLeaf, Cardinal(I) * JITTER_SEED_STEP));
+end;
+
+function TIndexer.Workers: Integer;
+begin
+  Result:= FWorkers;
+end;
+
+function TIndexer.StoreHead(AWait: Boolean): Boolean;
+var
+  P  : TPending;
+  Key: string  ;
+  N  : Integer ;
+begin
+  if FPending.Count = 0 then Exit(False);
+  P:= FPending.Peek;
+  while AtomicCmpExchange(P.Done, 0, 0) = 0 do
+  begin
+    if not AWait then Exit(False);
+    FWake.WaitFor(100);
+    try
+      RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE: stop-now lands while the writer waits }
+    except
+      on EStandDownTaken do
+      begin
+        BatchStandDownExit(FStore as TObject);
+        raise;
+      end;
+    end;
+  end;
+  FPending.Dequeue;
+  Dec(FPendingBytes, P.Weight);
+  Key:= LowerCase(P.Job.Path);
+  if FPendingKeys.TryGetValue(Key, N) and (N > 1) then FPendingKeys[Key]:= N - 1 else FPendingKeys.Remove(Key);
+  try
+    if P.FailClass <> '' then
+    begin
+      var F: TWorkerFailure;
+      F.Path     := P.Job.Path;
+      F.FailClass:= P.FailClass;
+      F.FailText := P.FailText;
+      FFailures.Enqueue(F); { raised by RaiseWorkerFailure once the current call lost nothing else }
+      Exit(True);
+    end;
+    Inc(GProfExtract, P.Ticks); { summed over the workers: more than the wall time }
+    var T: Int64:= ProfNow;
+    StoreFile(P.Job, P.Parts);
+    Inc(GProfStore, ProfNow - T);
+  finally
+    P.Free;
+  end;
+  Result:= True;
+end;
+
+procedure TIndexer.RaiseWorkerFailure;
+begin
+  if FFailures.Count = 0 then Exit;
+  var F: TWorkerFailure:= FFailures.Dequeue;
+  raise EIndexWorkerFailed.CreateFor(F.Path, F.FailClass, F.FailText);
+end;
+
+procedure TIndexer.Drain;
+begin
+  while FPending.Count > 0 do StoreHead(True);
+  RaiseWorkerFailure;
+end;
+
+procedure TIndexer.IndexFileQueued(const AFilePath: string);
+var
+  Job  : TFileJob    ;
+  Parts: TFileExtract;
+  P    : TPending    ;
+  N    : Integer     ;
+begin
+  { Admission runs ahead of the queue: it reads the file's own rows and the disk only. Two cases need
+    every earlier file stored first: an .inc parsed in its hosts' contexts (the contexts come from the
+    hosts' StoreFile, the host unit from the store) and a path that is queued already. }
+  if FPendingKeys.ContainsKey(LowerCase(AFilePath))
+     or (FIncludeContext and FPreprocessEnabled and SameText(ExtractFileExt(AFilePath), '.inc')) then
+    while FPending.Count > 0 do StoreHead(True); { not Drain: a failure is raised below, after this file }
+  if not AdmitFile(AFilePath, Job) then
+  begin
+    RaiseWorkerFailure;
+    Exit;
+  end;
+  if Job.IsInclude then
+  begin
+    { an include parsed in its hosts' contexts goes through on this thread, after the queue (drained
+      above): exactly the one-thread path }
+    try
+      ExtractFile(Job, Parts);
+    except
+      on EStandDownTaken do
+      begin
+        BatchStandDownExit(FStore as TObject);
+        raise;
+      end;
+    end;
+    StoreFile(Job, Parts);
+    RaiseWorkerFailure;
+    Exit;
+  end;
+  P:= TPending.Create;
+  P.Job   := Job;
+  P.Weight:= Length(Job.Source) + 1;
+  FPending.Enqueue(P);
+  Inc(FPendingBytes, P.Weight);
+  if not FPendingKeys.TryGetValue(LowerCase(AFilePath), N) then N:= 0;
+  FPendingKeys.AddOrSetValue(LowerCase(AFilePath), N + 1);
+  FTodo.PushItem(P);
+  while StoreHead(False) do ;
+  while FPendingBytes > FQueueCapBytes do StoreHead(True);
+  RaiseWorkerFailure; { 2.1 PARWALK2: AFilePath is queued; only the failed file is lost }
+end;
+
+procedure TIndexer.IndexFileBody(const AFilePath: string);
+var
+  Job  : TFileJob    ;
+  Parts: TFileExtract;
+begin
+  if FWorkers > 1 then
+  begin
+    IndexFileQueued(AFilePath);
+    Exit;
+  end;  if not AdmitFile(AFilePath, Job) then Exit;
+  var T: Int64:= ProfNow;
+  try
+    ExtractFile(Job, Parts);
+  except
+    on EStandDownTaken do
+    begin
+      { 1.69 L-CTRLPIPE: a maintenance stand-down inside this file's analysis -- NOT a failed file. No
+        file transaction is open, so the file leaves no row; the stand-down's close commits the batch. }
+      BatchStandDownExit(FStore as TObject);
+      raise;
+    end;
+  end;
+  Inc(GProfExtract, ProfNow - T);
+  T:= ProfNow;
+  StoreFile(Job, Parts);
+  Inc(GProfStore, ProfNow - T);
+end;
 
 // v0.42: SQL files are scanned only when they match the MS*.SQL convention
 // (the Micronite Firebird DDL scripts) -- per user, those are the only SQL
@@ -3979,6 +4618,8 @@ begin
       try
         IndexFile(F);
       except
+        on E: EIndexWorkerFailed do { 2.1 PARWALK2: an EARLIER file failed on a worker; F itself is queued }
+          Writeln(Format('  SKIP %s: %s: %s', [E.FilePath, E.FailClass, E.FailText]));
         on E: Exception do Writeln(Format('  SKIP %s: %s: %s', [F, E.ClassName, E.Message]));
       end;
     end; // for
@@ -4021,8 +4662,18 @@ begin
   { Pass 2 -- index for real. 152c RINC2: include reports with a parse error wait for the end. }
   var OuterWalk: Boolean:= not FDeferIncReports;
   FDeferIncReports:= True;
+  var TWall: Int64:= ProfNow;
   try
     WalkAndIndex(APath, ARecursive);
+    repeat { 2.1 PARWALK2: a worker failure met by the final drain is that file's SKIP, as on one thread }
+      try
+        Drain;
+        Break;
+      except
+        on E: EIndexWorkerFailed do Writeln(Format('  SKIP %s: %s: %s', [E.FilePath, E.FailClass, E.FailText]));
+      end;
+    until False;
+    Inc(GProfWalkWall, ProfNow - TWall); { 1.71 PARWALK: the deferred include reports need every file of the walk stored }
   finally
     if OuterWalk then
     begin
@@ -4078,6 +4729,11 @@ begin
     Writeln(ErrOutput, Format('INDEX WALK: %d file(s) left as they were in %.2f s; parsed file(s), whole: %.2f s',
                               [GProfSkippedFiles, GProfWholeSkipped / Freq, GProfWholeParsed / Freq]));
   if GProfFiles = 0 then Exit;
+  { 2.1 PARWALK2: the host names its own manager (the CLI: "process heap"); else IsMemoryManagerSet tells
+    whether some other unit replaced the RTL one (EurekaLog, FastMM) }
+  Writeln(ErrOutput, Format('INDEX WORKERS: %d, memory manager: %s',
+    [GProfWorkers, if GIndexMemoryManagerName <> '' then GIndexMemoryManagerName
+                   else if IsMemoryManagerSet then 'replaced' else 'rtl']));
   Writeln(ErrOutput, Format('INDEX PROFILE (%d files)', [GProfFiles]));
   Line('read/pre'  , GProfPre     );
   Line('parse'     , GProfParse   );
@@ -4092,6 +4748,12 @@ begin
   Line('TOTAL'     , GProfPre + GProfOpenTx + GProfParse + GProfDocScan + GProfSymbols + GProfRefs +
                      GProfUses + GProfLiterals + GProfFacts + GProfCommit);
   Line('facts-put' , GProfFactsPut); { 1.63 F4: inside 'facts' above }
+  Line('extract'   , GProfExtract ); { 1.71: the same time again, split by half }
+  Line('store'     , GProfStore   );
+  Line('walk-wall' , GProfWalkWall);
+  Line('flows-put' , GProfFlowsPut); { these three: inside 'store' and 'facts' }
+  Line('ext-put'   , GProfExtPut  );
+  Line('complete'  , GProfComplete);
 end;
 
 initialization

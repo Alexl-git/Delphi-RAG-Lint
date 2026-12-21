@@ -1104,6 +1104,7 @@ begin
         for var R: TProjectCopyRow in Sel.Rows do
           try
             AIndexer.IndexFile(R.Path);
+            AIndexer.Drain; { 1.71 PARWALK: stored now, so a failure is this file's SKIP (a few copies: no gain to lose) }
             Keep.AddOrSetValue(LowerCase(R.Path), True);
             Result.CopyPaths:= Result.CopyPaths + [R.Path];
             Rows:= Rows + [R];
