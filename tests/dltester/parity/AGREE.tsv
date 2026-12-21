@@ -1947,3 +1947,7 @@ autotest__run_v165_ORMTC_enum_bytetag	acb152d7d	PASS	PASS	exe
 autotest__run_v165_ORMT_A1	acb152d7d	PASS	PASS	exe
 autotest__run_v165_ORMT_A2	acb152d7d	PASS	PASS	exe
 autotest__run_v165_ORMT_A3	acb152d7d	PASS	PASS	exe
+autotest__run_encoding_guard_barecr_control	9f368dd9c	PASS	PASS	exe
+autotest__run_encoding_guard_ps51_parity	9f368dd9c	PASS	PASS	exe
+autotest__run_engine_companions_guard	9f368dd9c	PASS	PASS	exe
+autotest__run_deployed_engine_stage_guard	9f368dd9c	PASS	PASS	exe
