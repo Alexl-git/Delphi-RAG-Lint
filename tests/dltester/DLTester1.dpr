@@ -424,7 +424,8 @@ uses
   DLT.Area.V210covlines in 'areas\v210covlines\DLT.Area.V210covlines.pas',
   DLT.Area.V210doclinks in 'areas\v210doclinks\DLT.Area.V210doclinks.pas',
   DLT.Area.V210prreport in 'areas\v210prreport\DLT.Area.V210prreport.pas',
-  DLT.Area.V220lsps01 in 'areas\v220lsps01\DLT.Area.V220lsps01.pas';
+  DLT.Area.V220lsps01 in 'areas\v220lsps01\DLT.Area.V220lsps01.pas',
+  DLT.Area.V220lsps1t in 'areas\v220lsps1t\DLT.Area.V220lsps1t.pas';
 
 const
   EXIT_FAILED = 1;
