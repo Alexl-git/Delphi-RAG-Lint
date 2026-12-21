@@ -91,7 +91,7 @@ begin
   Command.Id:= COMMAND_ID;
   Command.OwnerLane:= 'F11';
   Command.ParentPath:= 'Refactor';
-  Command.AfterCaption:= 'Extract Constant (literal at cursor)...';
+  Command.AfterCaption:= 'Narrow Parameter Type...';  { owner order (v210f07 OWNER_ORDER): one anchor per item, a chain }
   Command.Caption:= 'Remove with Statement...';
   Command.Visible:= True;
   Command.Click:= InvokeUnwith;

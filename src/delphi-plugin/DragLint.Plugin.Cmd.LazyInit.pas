@@ -53,7 +53,7 @@ begin
   Command.Id:= COMMAND_ID;
   Command.OwnerLane:= 'F09';
   Command.ParentPath:= 'Refactor';
-  Command.AfterCaption:= 'Extract Constant (literal at cursor)...';
+  Command.AfterCaption:= 'Enum Record Helper (symbol)...';  { owner order (v210f07 OWNER_ORDER): one anchor per item, a chain }
   Command.Caption:= 'Lazy Initialization...';
   Command.Visible:= True;
   Command.Click:= InvokeLazyInit;

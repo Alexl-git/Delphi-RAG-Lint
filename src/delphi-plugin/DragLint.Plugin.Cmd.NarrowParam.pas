@@ -122,7 +122,7 @@ begin
   Command.Id:= COMMAND_ID;
   Command.OwnerLane:= 'F10';
   Command.ParentPath:= 'Refactor';
-  Command.AfterCaption:= 'Safe Delete Symbol...';
+  Command.AfterCaption:= 'Lazy Initialization...';  { owner order (v210f07 OWNER_ORDER): one anchor per item, a chain }
   Command.Caption:= 'Narrow Parameter Type...';  { a literal: the menu-caption harvest of the docs-sync / registry guards reads it }
   Command.Visible:= True;
   Command.Click:= InvokeNarrowParam;
