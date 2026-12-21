@@ -1,0 +1,9 @@
+# plugin__run_draglintexe_guarded	static+runtime labels; the retired runner's check labels; seed: the 2.1 R10 AGREE run
+no raw DragLintExe call site outside ExeResolver.pas	static+runtime	1	
+ExeResolver declares RequireEngine	static+runtime	1	
+ExeResolver declares EngineExeOrEmpty	static+runtime	1	
+ExeResolver carries ENGINE_NOT_FOUND_MSG	static+runtime	1	
+DRAGLINT_VERSION located	static+runtime	1	
+Editor.pas PLUGIN_VERSION = v + DRAGLINT_VERSION	static+runtime	1	
+UsagesForm.pas version literals = v + DRAGLINT_VERSION	static+runtime	1	
+positive control: counter sees 2 raw calls, ignores comment/string mentions	static+runtime	1	
