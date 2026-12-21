@@ -615,6 +615,9 @@ procedure InvokeFindUsages  (Sender: TObject);
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure InvokeSymbolSearch(Sender: TObject);
+/// <summary>2.1 N49: opens the Find Command popup (menu items and engine verbs from console-commands.json beside the engine); Enter on a menu row clicks that item, on a verb row opens dl-console.exe.</summary>
+/// <param name="Sender">Menu item or nil (hotkey).</param>
+procedure InvokeFindCommand(Sender: TObject);
 /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -812,6 +815,8 @@ uses
   , DragLint.Plugin.SymbolRow
   , DragLint.Plugin.JobQueue
   , DragLint.Plugin.ExeResolver
+  , DragLint.Plugin.CommandSearch
+  , DragLint.Plugin.CommandSearchForm
   , DragLint.Plugin.ReportProgress
   , DragLint.Plugin.Theme
   , DragLint.Plugin.Reports
@@ -4441,6 +4446,60 @@ begin
     ShowFindUsages(SymName, ExePath, '');
 end; // procedure
 
+{ 2.1 N49: Find Command. The popup (VCL only, DragLint.Plugin.CommandSearchForm) picks a row; this runner acts on it
+  after the popup closed. A menu row clicks the menu item by its path (False = the item is not in this build); a verb
+  row opens dl-console.exe beside the engine (the console has no --command switch yet). }
+type
+  TFindCommandRunner = class
+  public
+    procedure Run(const pCommand: TDLCatalogCommand);
+  end;
+
+procedure TFindCommandRunner.Run(const pCommand: TDLCatalogCommand);
+var
+  lExe    : string;
+  lConsole: string;
+  lMenu   : TMainMenu;
+begin
+  if pCommand.Kind = ckMenu then
+  begin
+    lMenu:= (BorlandIDEServices as INTAServices).MainMenu;
+    if (lMenu = nil) or (not RunMenuPath(lMenu.Items, pCommand.Path)) then
+      ShowMessage('"' + pCommand.Caption + '" is not in this build.');
+    Exit;
+  end;
+  lExe:= DLExe64;
+  lConsole:= ExtractFilePath(lExe) + 'dl-console.exe';
+  if FileExists(lConsole) then
+    ShellExecute(0, 'open', PChar(lConsole), PChar('--engine "' + lExe + '"'), nil, SW_SHOWNORMAL)
+  else
+    ShowMessage('dl-console.exe not found beside the engine (' + lConsole + ').');
+end;
+
+procedure InvokeFindCommand(Sender: TObject);
+var
+  lExe    : string;
+  lCatalog: string;
+  lCmds   : TArray<TDLCatalogCommand>;
+  lRunner : TFindCommandRunner;
+begin
+  lExe:= DLExe64;
+  if not DLEngineFound(lExe) then Exit;
+  lCatalog:= ExtractFilePath(lExe) + 'console-commands.json';
+  lCmds:= LoadCatalog(lCatalog);
+  if Length(lCmds) = 0 then
+  begin
+    ShowMessage('Find Command: no command catalogue at ' + lCatalog);
+    Exit;
+  end;
+  lRunner:= TFindCommandRunner.Create;
+  try
+    ShowCommandSearch(lCmds, lRunner.Run);
+  finally
+    lRunner.Free;
+  end;
+end;
+
 { v0.33: Symbol Search }
 procedure InvokeSymbolSearch(Sender: TObject);
 var
@@ -7970,6 +8029,7 @@ begin
   AddWrappedItem(RootMenu, 'Show Signature Help'        , InvokeSignatureHelp   );
   AddWrappedItem(RootMenu, 'Find Usages...'             , InvokeFindUsages      );
   AddWrappedItem(RootMenu, 'Symbol Search...'           , InvokeSymbolSearch    );
+  AddWrappedItem(RootMenu, 'Find Command...'           , InvokeFindCommand     );
   AddWrappedItem(RootMenu, 'Show Structure'             , InvokeShowStructure   );
   { 1.69 Refactor submenu (CLIIDE-3, owner 2026-12-15): the four refactorings that stood directly on the root menu,
     plus Enum Record Helper (was Generate && Export), Helpers of Type (was Inspect Symbol) and Allow a Finding (was

@@ -124,6 +124,8 @@
         <DCCReference Include="DragLint.Plugin.BookmarksCore.pas"/>
         <DCCReference Include="DragLint.Plugin.Bookmarks.pas"/>
         <DCCReference Include="DragLint.Plugin.SymbolSearchForm.pas"/>
+        <DCCReference Include="DragLint.Plugin.CommandSearch.pas"/>
+        <DCCReference Include="DragLint.Plugin.CommandSearchForm.pas"/>
         <DCCReference Include="..\workspace\DRagLint.Workspace.Config.pas"/>
         <DCCReference Include="DragLint.Plugin.HoverTracker.pas"/>
         <DCCReference Include="DragLint.Plugin.AutoComplete.pas"/>

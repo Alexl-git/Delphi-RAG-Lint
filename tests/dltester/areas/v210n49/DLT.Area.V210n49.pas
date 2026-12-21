@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
-  DLT.V210n49.CommandSearch;
+  DLT.V210n49.CommandSearch,
+  DLT.V210n49.CommandSearchForm;
 
 end.
