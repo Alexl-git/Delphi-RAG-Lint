@@ -544,7 +544,8 @@ uses
   DLT.Area.V220f23 in 'areas\v220f23\DLT.Area.V220f23.pas',
   DLT.Area.V220f23b in 'areas\v220f23b\DLT.Area.V220f23b.pas',
   DLT.Area.V220f23c in 'areas\v220f23c\DLT.Area.V220f23c.pas',
-  DLT.Area.V220g15 in 'areas\v220g15\DLT.Area.V220g15.pas';
+  DLT.Area.V220g15 in 'areas\v220g15\DLT.Area.V220g15.pas',
+  DLT.Area.V220g13 in 'areas\v220g13\DLT.Area.V220g13.pas';
 
 const
   EXIT_FAILED = 1;

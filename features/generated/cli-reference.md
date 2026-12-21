@@ -340,7 +340,7 @@ Described in [Add Missing Units to uses (whole unit)](../../docs/wiki/Add-Missin
 Finds the groups of own units (or routines) that use and call each other, with the Louvain method: size, cohesion, a label and the members of each.
 
 ```text
-drag-lint communities --db <db> [--level unit|routine] [--resolution <r>] [--exclude-hubs] [--limit <n>] [--json] [--output <file>]
+drag-lint communities --db <db> [--level unit|routine] [--resolution <r>] [--exclude-hubs] [--limit <n>] [--algorithm louvain|leiden] [--stability] [--json] [--output <file>]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -350,6 +350,8 @@ drag-lint communities --db <db> [--level unit|routine] [--resolution <r>] [--exc
 | `--resolution` | `<r>` |  |  |
 | `--exclude-hubs` |  |  |  |
 | `--limit` | `<n>` |  |  |
+| `--algorithm` | `louvain\|leiden` |  |  |
+| `--stability` |  |  |  |
 | `--json` |  |  |  |
 | `--output` | `<file>` |  |  |
 

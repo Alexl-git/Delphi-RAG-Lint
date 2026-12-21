@@ -28,6 +28,19 @@ const
   /// <summary>The heaviest link (both directions added up) that still counts as a bridge between two communities: 2 = a
   /// uses entry with no certain call.</summary>
   COMMUNITY_BRIDGE_MAX_WEIGHT = 2;
+  /// <summary>The resolution steps of the stability score, as factors of the resolution in thousandths (0.75, 0.9, 1.1,
+  /// 1.25 times).</summary>
+  COMMUNITY_STABILITY_STEPS: array[0..3] of Integer = (750, 900, 1100, 1250);
+
+type
+  /// <summary>How the groups are found.</summary>
+  /// <remarks>caLouvain = the Louvain method (Project Explorer's, and the default). caLeiden = Louvain moves plus the Leiden
+  /// refinement (Traag, Waltman, van Eck 2019): no community is ever disconnected.</remarks>
+  TCommunityAlgorithm = (caLouvain, caLeiden);
+
+const
+  /// <summary>The names of the algorithms on the command line and in the output.</summary>
+  COMMUNITY_ALGORITHM_NAMES: array[TCommunityAlgorithm] of string = ('louvain', 'leiden');
 
 type
   /// <summary>A neighbour of a node: its number and the weight of the link.</summary>
@@ -80,6 +93,9 @@ type
     /// <summary>All member names: most used first (distinct members of the graph, hubs left out, with a link to it), then
     /// in key order.</summary>
     Members: TArray<string>;
+    /// <summary>With the quality figures only: how well the community survives a change of the resolution, 0..1 -- the
+    /// mean over COMMUNITY_STABILITY_STEPS of its best Jaccard overlap with a community found at that step.</summary>
+    Stability: Double;
   end;
 
   /// <summary>The only link between two communities.</summary>
@@ -123,6 +139,18 @@ type
     /// <summary>Every pair of communities with exactly one link between them, that link no heavier than
     /// COMMUNITY_BRIDGE_MAX_WEIGHT: by the two community ids, then key order.</summary>
     Bridges: TArray<TCommunityBridge>;
+    /// <summary>The algorithm that found them.</summary>
+    Algorithm: TCommunityAlgorithm;
+    /// <summary>True = the quality figures below were computed (--stability).</summary>
+    Quality: Boolean;
+    /// <summary>Modularity of the groups at the resolution, on the graph without hubs.</summary>
+    Modularity: Double;
+    /// <summary>Communities whose members are not all linked through members: always 0 for Leiden.</summary>
+    Disconnected: Integer;
+    /// <summary>The stability of the communities weighted by size, 0..1.</summary>
+    Stability: Double;
+    /// <summary>The resolutions (thousandths) the stability compared with: COMMUNITY_STABILITY_STEPS applied.</summary>
+    StabilityResolutions: TArray<Integer>;
   end;
 
 /// <summary>The weight of the links between two units, as Project Explorer counts them.</summary>
@@ -154,16 +182,55 @@ function SortedCommunityNeighbours(const pSums: TDictionary<Integer, Int64>): TA
 function LouvainCommunities(const pGraph: TCommunityGraph; out pGroups: Integer;
   pResolution: Integer = COMMUNITY_RESOLUTION_ONE): TArray<Integer>;
 
+/// <summary>The Leiden method: the group of every node; no group is disconnected.</summary>
+/// <param name="pGraph">The graph; links stand at both ends, neighbours ordered by number.</param>
+/// <param name="pGroups">Out: the number of groups.</param>
+/// <param name="pResolution">Resolution in thousandths, as LouvainCommunities.</param>
+/// <returns>The group of each node, numbered by the first node of each group.</returns>
+/// <remarks>Each level: the Louvain moves (as LouvainCommunities), then the refinement -- inside each group every node
+/// starts alone, and a node still alone that is well connected to its group (links to the rest of it &gt;= r k_v (K_C -
+/// k_v) / 2m) joins the well-connected subgroup of the largest positive gain; ties to the lower number. The aggregate
+/// graph has one node per subgroup and starts from the groups of the moves. It stops when the moves leave every node
+/// alone, the refinement merges nothing, or 50 levels ran; a group whose members are not all linked is then split into
+/// its linked parts. No random choice: the same graph gives the same groups on every run.</remarks>
+function LeidenCommunities(const pGraph: TCommunityGraph; out pGroups: Integer;  // dl:ok unused-public-symbol@9b17 -- REVIEWED 2026-12-21 G13: public so the DLTester white-box tests (DLT.V220g13.Leiden) can call it; the index covers drag-lint.dproj only, not the test project
+  pResolution: Integer = COMMUNITY_RESOLUTION_ONE): TArray<Integer>;
+
+/// <summary>Counts the groups whose members are not all linked through members of the same group.</summary>
+/// <param name="pGraph">The graph.</param>
+/// <param name="pGroup">The group of each node.</param>
+/// <returns>The number of such groups; 0 when every group is connected.</returns>
+function DisconnectedCommunities(const pGraph: TCommunityGraph; const pGroup: TArray<Integer>): Integer;  // dl:ok unused-public-symbol@8cb6 -- REVIEWED 2026-12-21 G13: public so the DLTester white-box tests (DLT.V220g13.Leiden) can call it; the index covers drag-lint.dproj only, not the test project
+
+/// <summary>The modularity of a grouping: Sum over groups of in_c / 2m - r (tot_c / 2m)^2.</summary>
+/// <param name="pGraph">The graph.</param>
+/// <param name="pGroup">The group of each node.</param>
+/// <param name="pResolution">Resolution in thousandths.</param>
+/// <returns>The modularity; 0 for a graph without links.</returns>
+function CommunityModularity(const pGraph: TCommunityGraph; const pGroup: TArray<Integer>;  // dl:ok unused-public-symbol@8381 -- REVIEWED 2026-12-21 G13: public so the DLTester white-box tests (DLT.V220g13.Leiden) can call it; the index covers drag-lint.dproj only, not the test project
+  pResolution: Integer = COMMUNITY_RESOLUTION_ONE): Double;
+
+/// <summary>Reads an algorithm name, case-blind.</summary>
+/// <param name="pText">'louvain' or 'leiden'.</param>
+/// <param name="pAlgorithm">Out: the algorithm; caLouvain when the name is unknown.</param>
+/// <returns>False for an unknown name.</returns>
+function TryCommunityAlgorithm(const pText: string; out pAlgorithm: TCommunityAlgorithm): Boolean;
+
 /// <summary>The communities of the nodes and links a caller loaded.</summary>
 /// <param name="pNodes">The nodes; keys unique.</param>
 /// <param name="pEdges">The links between them; a self-link is ignored.</param>
 /// <param name="pLevel">The level name the result carries.</param>
 /// <param name="pResolution">Resolution in thousandths, at least 1.</param>
 /// <param name="pExcludeHubs">True leaves out the hubs (IsCommunityHub over all nodes) before the groups are found.</param>
+/// <param name="pAlgorithm">The method that finds the groups.</param>
+/// <param name="pQuality">True also computes the quality figures: modularity, disconnected communities and the stability
+/// score (the same method run again at each of COMMUNITY_STABILITY_STEPS).</param>
 /// <returns>A computed result. A node without a link is in no community; it is counted in Isolated.</returns>
-/// <remarks>Independent of the order of pNodes and pEdges: the nodes are numbered in key order first.</remarks>
+/// <remarks>Independent of the order of pNodes and pEdges: the nodes are numbered in key order first. With the defaults
+/// the result is the 2.1 result, field for field.</remarks>
 function FindCommunities(const pNodes: TArray<TCommunityNode>; const pEdges: TArray<TCommunityEdge>;
-  const pLevel: string; pResolution: Integer; pExcludeHubs: Boolean): TCommunityResult;
+  const pLevel: string; pResolution: Integer; pExcludeHubs: Boolean; pAlgorithm: TCommunityAlgorithm = caLouvain;
+  pQuality: Boolean = False): TCommunityResult;
 
 /// <summary>Reads a resolution: a positive decimal number with a dot, at most three decimals used.</summary>
 /// <param name="pText">The text, e.g. '1', '0.5', '1.25'.</param>
@@ -205,6 +272,7 @@ const
   PERCENT = 100;
   ROOT_FOLDER = '.';
   COHESION_DECIMALS = -2;
+  MODULARITY_DECIMALS = -3;
   THOUSANDTHS_DIGITS = 3;
 
 function CommunityLinkWeight(pUsesCount, pCalls: Integer): Integer;
@@ -237,27 +305,39 @@ begin
     end));
 end;
 
-{ each node moves to the neighbour group with the largest gain until nothing moves; groups are numbered by their first node }
-function OneLevel(const pGraph: TCommunityGraph; pResolution: Integer; out pGroups: Integer): TArray<Integer>;
+{ the weight of the links of every node, its loops included }
+function Degrees(const pGraph: TCommunityGraph; out pTwiceAll: Int64): TArray<Int64>;
+begin
+  SetLength(Result, Length(pGraph.Next));
+  pTwiceAll:= 0;
+  for var V:= 0 to High(Result) do
+  begin
+    Result[V]:= pGraph.Loops[V];
+    for var N in pGraph.Next[V] do
+      Inc(Result[V], N.Value);
+    Inc(pTwiceAll, Result[V]);
+  end;
+end;
+
+{ each node moves to the neighbour group with the largest gain until nothing moves; groups are numbered by their first node.
+  pInit = the starting group of each node (numbers below the node count); nil = every node alone }
+function OneLevel(const pGraph: TCommunityGraph; pResolution: Integer; out pGroups: Integer;
+  const pInit: TArray<Integer> = nil): TArray<Integer>;
 const
   GAIN_INT64_BOUND = 4.0e18; { under High(Int64) ~ 9.2e18, with room for the subtraction }
 begin
   var Count:= Length(pGraph.Next);
   var Group: TArray<Integer>;
-  var Degree, Total, Links: TArray<Int64>;
+  var Total, Links: TArray<Int64>;
   SetLength(Group, Count);
-  SetLength(Degree, Count);
   SetLength(Total, Count);
   SetLength(Links, Count);
-  var TwiceAll: Int64:= 0;
+  var TwiceAll: Int64;
+  var Degree:= Degrees(pGraph, TwiceAll);
   for var V:= 0 to Count - 1 do
   begin
-    Group[V]:= V;
-    Degree[V]:= pGraph.Loops[V];
-    for var N in pGraph.Next[V] do
-      Inc(Degree[V], N.Value);
-    Total[V]:= Degree[V];
-    Inc(TwiceAll, Degree[V]);
+    Group[V]:= if pInit = nil then V else pInit[V];
+    Inc(Total[Group[V]], Degree[V]);
   end;
   { the gain of every group scaled by COMMUNITY_RESOLUTION_ONE: at resolution 1.0 the same order as 2m k_in - Sigma k }
   var Scaled:= TwiceAll * COMMUNITY_RESOLUTION_ONE;
@@ -383,6 +463,223 @@ begin
   until False;
 end;
 
+{ numbers the values of pGroup by their first appearance }
+function Renumbered(const pGroup: TArray<Integer>; out pGroups: Integer): TArray<Integer>;
+begin
+  SetLength(Result, Length(pGroup));
+  var Number:= TDictionary<Integer, Integer>.Create;
+  try
+    for var V:= 0 to High(pGroup) do
+    begin
+      Number.TryAdd(pGroup[V], Number.Count);
+      Result[V]:= Number[pGroup[V]];
+    end;
+    pGroups:= Number.Count;
+  finally
+    Number.Free;
+  end;
+end;
+
+{ the linked parts of every group: part numbers by their first node; a part holds the members a member reaches through
+  members of its group }
+function GroupParts(const pGraph: TCommunityGraph; const pGroup: TArray<Integer>; out pParts: Integer): TArray<Integer>;
+begin
+  SetLength(Result, Length(pGroup));
+  for var V:= 0 to High(Result) do
+    Result[V]:= -1;
+  pParts:= 0;
+  var Stack:= TStack<Integer>.Create;
+  try
+    for var V:= 0 to High(Result) do
+      if Result[V] < 0 then
+      begin
+        Result[V]:= pParts;
+        Stack.Push(V);
+        while Stack.Count > 0 do
+        begin
+          var X:= Stack.Pop;
+          for var N in pGraph.Next[X] do
+            if (Result[N.Key] < 0) and (pGroup[N.Key] = pGroup[V]) then
+            begin
+              Result[N.Key]:= pParts;
+              Stack.Push(N.Key);
+            end;
+        end;
+        Inc(pParts);
+      end;
+  finally
+    Stack.Free;
+  end;
+end;
+
+function DisconnectedCommunities(const pGraph: TCommunityGraph; const pGroup: TArray<Integer>): Integer;
+begin
+  var Parts: Integer;
+  var Part:= GroupParts(pGraph, pGroup, Parts);
+  Result:= 0;
+  var FirstPart:= TDictionary<Integer, Integer>.Create;   { group -> its first part }
+  var Counted:= TDictionary<Integer, Boolean>.Create;
+  try
+    for var V:= 0 to High(pGroup) do
+    begin
+      var First: Integer;
+      if not FirstPart.TryGetValue(pGroup[V], First) then
+        FirstPart.Add(pGroup[V], Part[V])
+      else if (First <> Part[V]) and Counted.TryAdd(pGroup[V], True) then
+        Inc(Result);
+    end;
+  finally
+    Counted.Free;
+    FirstPart.Free;
+  end;
+end;
+
+function CommunityModularity(const pGraph: TCommunityGraph; const pGroup: TArray<Integer>;
+  pResolution: Integer = COMMUNITY_RESOLUTION_ONE): Double;
+begin
+  var TwiceAll: Int64;
+  var Degree:= Degrees(pGraph, TwiceAll);
+  if TwiceAll = 0 then
+    Exit(0);
+  var Inside:= TDictionary<Integer, Int64>.Create;
+  var Total:= TDictionary<Integer, Int64>.Create;
+  try
+    for var V:= 0 to High(pGroup) do
+    begin
+      var Sum: Int64:= 0;
+      Total.TryGetValue(pGroup[V], Sum);
+      Total.AddOrSetValue(pGroup[V], Sum + Degree[V]);
+      var Own:= pGraph.Loops[V];
+      for var N in pGraph.Next[V] do
+        if pGroup[N.Key] = pGroup[V] then
+          Inc(Own, N.Value);
+      Sum:= 0;
+      Inside.TryGetValue(pGroup[V], Sum);
+      Inside.AddOrSetValue(pGroup[V], Sum + Own);
+    end;
+    Result:= 0;
+    var R:= pResolution / COMMUNITY_RESOLUTION_ONE;
+    for var G in Total.Keys do
+      Result:= Result + Inside[G] / TwiceAll - R * Sqr(Total[G] / TwiceAll);
+  finally
+    Total.Free;
+    Inside.Free;
+  end;
+end;
+
+{ the Leiden refinement of pPart: inside each group every node starts alone; a node still alone and well connected to its
+  group joins the well-connected subgroup of the largest positive gain, ties to the lower number. Subgroups are numbered by
+  their first node }
+function Refined(const pGraph: TCommunityGraph; const pPart: TArray<Integer>; pResolution: Integer;
+  out pCount: Integer): TArray<Integer>;
+begin
+  var Count:= Length(pGraph.Next);
+  var TwiceAll: Int64;
+  var Degree:= Degrees(pGraph, TwiceAll);
+  var PartTotal, SubTotal, SubOut, Links: TArray<Int64>;
+  var Sub, SubSize: TArray<Integer>;
+  SetLength(PartTotal, Count);
+  SetLength(SubTotal, Count);
+  SetLength(SubOut, Count);
+  SetLength(Links, Count);
+  SetLength(Sub, Count);
+  SetLength(SubSize, Count);
+  for var V:= 0 to Count - 1 do
+  begin
+    Inc(PartTotal[pPart[V]], Degree[V]);
+    Sub[V]:= V;
+    SubSize[V]:= 1;
+    SubTotal[V]:= Degree[V];
+    for var N in pGraph.Next[V] do
+      if pPart[N.Key] = pPart[V] then
+        Inc(SubOut[V], N.Value);   { E(v, C - v) }
+  end;
+  var Scaled:= TwiceAll * COMMUNITY_RESOLUTION_ONE;
+  for var V:= 0 to Count - 1 do
+  begin
+    var C:= pPart[V];
+    if (SubSize[V] <> 1) or (Sub[V] <> V) or
+      (SubOut[V] * Scaled < pResolution * Degree[V] * (PartTotal[C] - Degree[V])) then
+      Continue;
+    for var N in pGraph.Next[V] do
+      if pPart[N.Key] = C then
+        Inc(Links[Sub[N.Key]], N.Value);
+    var Best:= -1;
+    var BestGain: Int64:= 0;
+    for var N in pGraph.Next[V] do
+    begin
+      var S:= Sub[N.Key];
+      if (pPart[N.Key] <> C) or (S = V) or
+        (SubOut[S] * Scaled < pResolution * SubTotal[S] * (PartTotal[C] - SubTotal[S])) then
+        Continue;
+      var Gain:= Scaled * Links[S] - pResolution * SubTotal[S] * Degree[V];
+      if (Gain > 0) and ((Best < 0) or (Gain > BestGain) or ((Gain = BestGain) and (S < Best))) then
+      begin
+        Best:= S;
+        BestGain:= Gain;
+      end;
+    end;
+    if Best >= 0 then
+    begin
+      SubOut[Best]:= SubOut[Best] + SubOut[V] - 2 * Links[Best];
+      Inc(SubTotal[Best], Degree[V]);
+      Inc(SubSize[Best]);
+      SubSize[V]:= 0;
+    end;
+    for var N in pGraph.Next[V] do
+      Links[Sub[N.Key]]:= 0;
+    if Best >= 0 then
+      Sub[V]:= Best;
+  end;
+  Result:= Renumbered(Sub, pCount);
+end;
+
+function LeidenCommunities(const pGraph: TCommunityGraph; out pGroups: Integer;
+  pResolution: Integer = COMMUNITY_RESOLUTION_ONE): TArray<Integer>;
+begin
+  var Map: TArray<Integer>;   { node of pGraph -> node of the current graph }
+  SetLength(Map, Length(pGraph.Next));
+  for var V:= 0 to High(Map) do
+    Map[V]:= V;
+  var Graph:= pGraph;
+  var Part: TArray<Integer>:= nil;
+  for var Level:= 1 to MAX_ROUNDS do
+  begin
+    Part:= OneLevel(Graph, pResolution, pGroups, Part);
+    if pGroups = Length(Graph.Next) then
+      Break;
+    var SubCount: Integer;
+    var Sub:= Refined(Graph, Part, pResolution, SubCount);
+    if SubCount = Length(Graph.Next) then
+      Break;
+    var Start: TArray<Integer>;   { each subgroup starts in the group of its members }
+    SetLength(Start, SubCount);
+    for var V:= 0 to High(Sub) do
+      Start[Sub[V]]:= Part[V];
+    for var V:= 0 to High(Map) do
+      Map[V]:= Sub[Map[V]];
+    Graph:= Merged(Graph, Sub, SubCount);
+    Part:= Start;
+  end;
+  SetLength(Result, Length(Map));
+  for var V:= 0 to High(Map) do
+    Result[V]:= Part[Map[V]];
+  { a guard for the level cap: the linked parts of every group, numbered by their first node }
+  Result:= GroupParts(pGraph, Result, pGroups);
+end;
+
+function TryCommunityAlgorithm(const pText: string; out pAlgorithm: TCommunityAlgorithm): Boolean;
+begin
+  for var A:= Low(TCommunityAlgorithm) to High(TCommunityAlgorithm) do
+    if SameText(pText, COMMUNITY_ALGORITHM_NAMES[A]) then
+    begin
+      pAlgorithm:= A;
+      Exit(True);
+    end;
+  pAlgorithm:= caLouvain;
+  Result:= False;
+end;
+
 { ---- FindCommunities }
 
 function FolderPrefix(const pLeft, pRight: string): string;
@@ -420,9 +717,10 @@ end;
 type
   { a group while it is measured: its nodes in key order }
   TGroupWork = record
-    Nodes: TArray<Integer>;   { canonical positions }
+    Nodes: TArray<Integer>;   { graph nodes, in key order }
     Inside, Outside: Int64;
     Group: Integer;           { the number Louvain gave it }
+    Stability: Double;
   end;
 
   { one link between two groups, before the pairs of groups with a single link are picked out }
@@ -488,11 +786,59 @@ begin
   end;
 end;
 
+function GroupsBy(const pGraph: TCommunityGraph; pAlgorithm: TCommunityAlgorithm; pResolution: Integer;
+  out pGroups: Integer): TArray<Integer>;
+begin
+  Result:= if pAlgorithm = caLeiden then LeidenCommunities(pGraph, pGroups, pResolution) else
+    LouvainCommunities(pGraph, pGroups, pResolution);
+end;
+
+{ adds to each group of pWork its stability: per step of COMMUNITY_STABILITY_STEPS the best Jaccard overlap with a group
+  found at that resolution, averaged; returns the resolutions used }
+function AddStability(const pGraph: TCommunityGraph; pAlgorithm: TCommunityAlgorithm; pResolution: Integer;
+  var pWork: TArray<TGroupWork>): TArray<Integer>;
+begin
+  Result:= nil;
+  for var Step in COMMUNITY_STABILITY_STEPS do
+  begin
+    var Resolution:= Max(1, Int64(pResolution) * Step div COMMUNITY_RESOLUTION_ONE);
+    Result:= Result + [Resolution];
+    var Count: Integer;
+    var Other:= GroupsBy(pGraph, pAlgorithm, Resolution, Count);
+    var Size: TArray<Integer>;
+    SetLength(Size, Count);
+    for var G in Other do
+      Inc(Size[G]);
+    var Overlap:= TDictionary<Integer, Integer>.Create;
+    try
+      for var W:= 0 to High(pWork) do
+      begin
+        Overlap.Clear;
+        for var V in pWork[W].Nodes do
+        begin
+          var Shared:= 0;
+          Overlap.TryGetValue(Other[V], Shared);
+          Overlap.AddOrSetValue(Other[V], Shared + 1);
+        end;
+        var Best:= 0.0;
+        for var P in Overlap do
+          Best:= Max(Best, P.Value / (Length(pWork[W].Nodes) + Size[P.Key] - P.Value));
+        pWork[W].Stability:= pWork[W].Stability + Best / Length(COMMUNITY_STABILITY_STEPS);
+      end;
+    finally
+      Overlap.Free;
+    end;
+  end;
+end;
+
 function FindCommunities(const pNodes: TArray<TCommunityNode>; const pEdges: TArray<TCommunityEdge>;
-  const pLevel: string; pResolution: Integer; pExcludeHubs: Boolean): TCommunityResult;
+  const pLevel: string; pResolution: Integer; pExcludeHubs: Boolean; pAlgorithm: TCommunityAlgorithm = caLouvain;
+  pQuality: Boolean = False): TCommunityResult;
 begin
   Result:= Default(TCommunityResult);
   Result.Computed:= True;
+  Result.Algorithm:= pAlgorithm;
+  Result.Quality:= pQuality;
   Result.Level:= pLevel;
   Result.Resolution:= pResolution;
   Result.Nodes:= Length(pNodes);
@@ -571,7 +917,7 @@ begin
     end;
     Result.Links:= Result.Links div 2;
     var Count: Integer;
-    var Group:= LouvainCommunities(Graph, Count, pResolution);
+    var Group:= GroupsBy(Graph, pAlgorithm, pResolution, Count);
     var Work: TArray<TGroupWork>;
     SetLength(Work, Count);
     for var V:= 0 to High(Kept) do
@@ -582,6 +928,12 @@ begin
           Inc(Work[Group[V]].Inside, N.Value)   { counted from both ends: halved below }
         else
           Inc(Work[Group[V]].Outside, N.Value);
+    end;
+    if pQuality then
+    begin
+      Result.Modularity:= CommunityModularity(Graph, Group, pResolution);
+      Result.Disconnected:= DisconnectedCommunities(Graph, Group);
+      Result.StabilityResolutions:= AddStability(Graph, pAlgorithm, pResolution, Work);
     end;
     var Found: TList<TGroupWork>:= TList<TGroupWork>.Create;
     try
@@ -630,6 +982,7 @@ begin
           C.Folder:= FolderPrefix(C.Folder, N.Folder);
         end;
         C.Caption:= Format('%s (%s)', [pNodes[Order[Kept[Members[0]]]].UnitName, C.Folder]);
+        C.Stability:= W.Stability;
         Result.Communities[I]:= C;
       end;
       var Id: TArray<Integer>;               { Louvain group -> community id, -1 = none }
@@ -639,6 +992,17 @@ begin
       for var I:= 0 to Found.Count - 1 do
         Id[Found[I].Group]:= I;
       Result.Bridges:= FindBridges(Graph, Group, Id, Kept, Order, pNodes);
+      if pQuality then
+      begin
+        var Weighted:= 0.0;
+        var Members:= 0;
+        for var C in Result.Communities do
+        begin
+          Weighted:= Weighted + C.Stability * C.Size;
+          Inc(Members, C.Size);
+        end;
+        Result.Stability:= if Members = 0 then 0 else Weighted / Members;
+      end;
     finally
       Found.Free;
     end;
@@ -686,6 +1050,13 @@ begin
   Result:= pResolution > 0;
 end;
 
+function StepsText(const pResult: TCommunityResult): string;
+begin
+  Result:= '';
+  for var R in pResult.StabilityResolutions do
+    Result:= Result + (if Result = '' then '' else ', ') + CommunityResolutionText(R);
+end;
+
 function MemberCapOf(pMemberCap: Integer): Integer;
 begin
   Result:= if pMemberCap < 1 then COMMUNITY_DEFAULT_MEMBERS else pMemberCap;
@@ -704,9 +1075,15 @@ begin
   var MemberCap:= MemberCapOf(pMemberCap);
   var Shown:= CommunityCapOf(pResult, pCommunityCap);
   var Hubs:= if pResult.Hubs = nil then 'none' else string.Join(', ', pResult.Hubs);
-  pSb.AppendFormat('communities: %d (level %s, resolution %s; %d %ss, %d links, %d isolated; hubs left out: %s)',
-    [Length(pResult.Communities), pResult.Level, CommunityResolutionText(pResult.Resolution), pResult.Nodes,
+  var Algorithm:= if pResult.Algorithm = caLouvain then '' else
+    'algorithm ' + COMMUNITY_ALGORITHM_NAMES[pResult.Algorithm] + ', ';
+  pSb.AppendFormat('communities: %d (level %s, %sresolution %s; %d %ss, %d links, %d isolated; hubs left out: %s)',
+    [Length(pResult.Communities), pResult.Level, Algorithm, CommunityResolutionText(pResult.Resolution), pResult.Nodes,
     pResult.Level, pResult.Links, pResult.Isolated, Hubs]).AppendLine;
+  if pResult.Quality then
+    pSb.Append(Format('quality: modularity %.3f, %d disconnected, stability %.2f across resolutions %s',
+      [pResult.Modularity, pResult.Disconnected, pResult.Stability, StepsText(pResult)],
+      TFormatSettings.Invariant)).AppendLine;
   if pResult.Communities = nil then
   begin
     pSb.AppendLine('  (none)');
@@ -715,7 +1092,8 @@ begin
   for var I:= 0 to Shown - 1 do
   begin
     var C:= pResult.Communities[I];
-    pSb.Append(Format('  #%d  %d members  cohesion %.2f  %s', [C.Id, C.Size, CommunityCohesion(C), C.Caption],
+    var Stable:= if pResult.Quality then Format('  stability %.2f', [C.Stability], TFormatSettings.Invariant) else '';
+    pSb.Append(Format('  #%d  %d members  cohesion %.2f%s  %s', [C.Id, C.Size, CommunityCohesion(C), Stable, C.Caption],
       TFormatSettings.Invariant)).AppendLine;
     var Names:= Copy(C.Members, 0, MemberCap);
     pSb.Append('      ').Append(string.Join(', ', Names)).AppendLine;
@@ -739,6 +1117,8 @@ begin
     Row.AddPair('id', TJSONNumber.Create(C.Id));
     Row.AddPair('size', TJSONNumber.Create(C.Size));
     Row.AddPair('cohesion', TJSONNumber.Create(RoundTo(CommunityCohesion(C), COHESION_DECIMALS)));
+    if pResult.Quality then
+      Row.AddPair('stability', TJSONNumber.Create(RoundTo(C.Stability, COHESION_DECIMALS)));
     Row.AddPair('inside', TJSONNumber.Create(C.Inside));
     Row.AddPair('outside', TJSONNumber.Create(C.Outside));
     Row.AddPair('label', C.Caption);
@@ -758,9 +1138,21 @@ begin
     Root.AddPair('schema', COMMUNITY_SCHEMA);
     Root.AddPair('level', pResult.Level);
     Root.AddPair('resolution', CommunityResolutionText(pResult.Resolution));
+    if (pResult.Algorithm <> caLouvain) or pResult.Quality then
+      Root.AddPair('algorithm', COMMUNITY_ALGORITHM_NAMES[pResult.Algorithm]);
     Root.AddPair('nodes', TJSONNumber.Create(pResult.Nodes));
     Root.AddPair('links', TJSONNumber.Create(pResult.Links));
     Root.AddPair('isolated', TJSONNumber.Create(pResult.Isolated));
+    if pResult.Quality then
+    begin
+      Root.AddPair('modularity', TJSONNumber.Create(RoundTo(pResult.Modularity, MODULARITY_DECIMALS)));
+      Root.AddPair('disconnected', TJSONNumber.Create(pResult.Disconnected));
+      Root.AddPair('stability', TJSONNumber.Create(RoundTo(pResult.Stability, COHESION_DECIMALS)));
+      var Steps:= TJSONArray.Create;
+      Root.AddPair('stability_resolutions', Steps);
+      for var R in pResult.StabilityResolutions do
+        Steps.Add(CommunityResolutionText(R));
+    end;
     var Hubs:= TJSONArray.Create;
     Root.AddPair('hubs_excluded', Hubs);
     for var H in pResult.Hubs do
