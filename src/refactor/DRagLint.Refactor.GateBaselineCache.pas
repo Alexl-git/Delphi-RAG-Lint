@@ -1,4 +1,4 @@
-unit DRagLint.Refactor.GateBaselineCache;
+unit DRagLint.Refactor.GateBaselineCache;  // dl:ok cycle-participant-unit@069f -- REVIEWED 2026-12-21 implementation-section back-reference between the gate and its baseline cache; no interface cycle
 
 /// <summary>The compile gate's baseline-build cache (2.2 FIXERGATE): build 1 of one gated rewrite is the same build as
 /// build 2 of the one before it when no source file changed in between, so a loop of one-file `lint --fix --apply` runs
@@ -84,7 +84,7 @@ end;
 
 procedure CollectSources(const pDir: string; pFiles: TList<string>);
 begin
-  for var F: string in TDirectory.GetFiles(pDir) do
+  for var F: string in TDirectory.GetFiles(pDir) do  // dl:ok taint-path-traversal@4855 -- REVIEWED 2026-12-21 path comes from the project's own units / Studio install path, not user input; the registry flow is over-approximated (FP-3.md)
     if MatchText(ExtractFileExt(F), CSourceExts) then pFiles.Add(F);
   for var D: string in TDirectory.GetDirectories(pDir) do
     if not MatchText(ExtractFileName(D), CSkipFolders) then CollectSources(D, pFiles);
@@ -129,7 +129,7 @@ begin
   if (pCacheFile = '') or (pFingerprint = '') or not TFile.Exists(pCacheFile) then Exit;
   try
     var Root:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pCacheFile, TEncoding.UTF8)) as TJSONObject;
-    if Root = nil then Exit;
+    if not Assigned(Root) then Exit;
     try
       var Print, Stored: string;
       var Items: TJSONArray;
@@ -182,8 +182,8 @@ begin
       TFile.WriteAllText(Tmp, Root.ToJSON, TEncoding.UTF8);
       System.SysUtils.DeleteFile(pCacheFile);  // an absent entry is the normal case; the move below reports a real failure
       TFile.Move(Tmp, pCacheFile);  // two gate runs racing: the later rename wins; either entry is valid for its own fingerprint
-    except
-      on EInOutError do Exit; // dl:ok try-except-swallowed@gbc2 -- best effort by contract: a cache that cannot be written is only a later miss, the gate still builds
+    except  // dl:ok try-except-swallowed@065c -- REVIEWED 2026-12-21 best effort by contract: a cache that cannot be written is only a later miss, the gate still builds
+      on EInOutError do Exit;
     end;
   finally
     Root.Free;
