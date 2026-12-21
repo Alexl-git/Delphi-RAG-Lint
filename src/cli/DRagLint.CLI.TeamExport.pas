@@ -10,7 +10,7 @@ unit DRagLint.CLI.TeamExport;
 interface
 
 uses
-  DRagLint.Core.Model, DRagLint.Lint.Config;  // dl:ok uses-global-census@6137 -- REVIEWED 2026-12-20 DRAGLINT_VERSION is the version a bundle names
+  DRagLint.Core.Model, DRagLint.Lint.Config, DRagLint.Report.TeamBundle;  // dl:ok uses-global-census@6137 -- REVIEWED 2026-12-20 DRAGLINT_VERSION is the version a bundle names
 
 type
   /// <summary>The flags only team-export has.</summary>
@@ -65,13 +65,18 @@ type
 /// it and the repository; writes the one bundle file.</remarks>
 function ExportTeamBundle(const pRun: TTeamExportRun): Integer;
 
+/// <summary>The findings of a run as a bundle holds them.</summary>
+/// <param name="pRun">The run.</param>
+/// <returns>One entry per pRun.Open finding, then one per pRun.Accepted finding, with portable fingerprints (pr-report relies on that order).</returns>
+function BundleFindings(const pRun: TTeamExportRun): TArray<TTeamFinding>;
+
 implementation
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Hash, System.DateUtils, System.Types,
   System.Generics.Collections,
   DRagLint.Lint.Baseline, DRagLint.Lint.ReviewMarker, DRagLint.Query.Vcs, DRagLint.Query.Metrics,
-  DRagLint.CLI.Metrics, DRagLint.CLI.Coverage, DRagLint.Report.TeamBundle;
+  DRagLint.CLI.Metrics, DRagLint.CLI.Coverage;
 
 const
   VERB_NAME = 'team-export';

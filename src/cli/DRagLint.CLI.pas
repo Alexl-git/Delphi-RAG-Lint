@@ -109,6 +109,7 @@ uses
   , DRagLint.CLI.Site { v160 FRAME: site verb (lane SITE): own flags }
   , DRagLint.CLI.Explorer { v200 EXPLFRAME: explorer verb: own flags }
   , DRagLint.CLI.TeamExport { team-export verb: the bundle of a lint-all run }
+  , DRagLint.CLI.PrReport { pr-report verb: the pull-request comment of a lint-all run }
   , DRagLint.CLI.TeamSite { team-site verb: own flags }
   , DRagLint.CLI.DataModule { v167 DATAMOD-1: datamodule verb (slice D1): own flags }
   , DRagLint.Query.DfmRefs { v167 DATAMOD-1 G1: usages counts the .dfm properties that name a component }
@@ -1001,6 +1002,7 @@ const
   NO_MANIFEST_NOTE_VERBS: array[0..13] of string = ('lint', 'lint-all', 'lint-project', 'lint-tree', 'index', 'check-unit',
     'check-ast', 'check-init', 'refresh-findings', 'warm-rule-cache', 'serve', 'lsp', 'resolve-dbs', 'manifest');
   TEAM_EXPORT_VERB = 'team-export';
+  PR_REPORT_VERB = 'pr-report';
   { The --json note row of the library rules a run could not do: a note, not a finding (no part in --fail-on, the baseline or the exit code). }
   LIBRARY_RULES_ROW = 'library-rules-not-run';
 
@@ -1317,6 +1319,16 @@ begin
     end
     else if (Result.Command = TEAM_EXPORT_VERB) and (A = '--author') then Result.Team.Author:= True
     else if (Result.Command = TEAM_EXPORT_VERB) and (A = '--no-messages') then Result.Team.NoMessages:= True
+    else if (Result.Command = PR_REPORT_VERB) and (A = '--base') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.PrBase:= ParamStr(i);
+    end
+    else if (Result.Command = PR_REPORT_VERB) and (A = '--previous') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.PrPrevious:= ParamStr(i);
+    end
     else if (A = '--shared-db') and (i < ParamCount) then
     begin
       { lint-all only: a verb that accepted and ignored it would read as "judged". }
@@ -32696,6 +32708,44 @@ begin
   end;
 end;
 
+/// <summary>`pr-report`: a lint-all run whose findings go into a pull-request comment (DRagLint.CLI.PrReport).</summary>
+/// <param name="AArgs">Parsed CLI args; Output is the comment file, PrBase the base revision.</param>
+/// <returns>0 = written, status pass; 1 = written, status fail (--fail-on); 2 = usage error or nothing written.</returns>
+/// <remarks>Refuses the flags that narrow the run or write something else, like team-export. Never posts anything.</remarks>
+function DoPrReport(const AArgs: TArgs): Integer;
+begin
+  if (AArgs.Output = '') or (AArgs.PrBase = '') or ((AArgs.ProjectPath = '') and (AArgs.DbPath = '')) then
+  begin
+    Writeln(ErrOutput, 'ERROR: pr-report: give --project <x.dproj> (or --db <project.sqlite>), --base <rev> and --output <comment file>');
+    Exit(2);
+  end;
+  if (AArgs.Rule + AArgs.RuleList + AArgs.ChangedSince + AArgs.Baseline + AArgs.WriteBaseline <> '') or AArgs.Fix then
+  begin
+    Writeln(ErrOutput, 'ERROR: pr-report: the comment is made from the whole result: drop --rule, --changed-since, --baseline, --write-baseline and --fix');
+    Exit(2);
+  end;
+  var Run: TArgs:= AArgs;
+  var Options: TPrReportOptions:= Default(TPrReportOptions);
+  Options.Base:= AArgs.PrBase;
+  Options.Previous:= AArgs.PrPrevious;
+  Options.Format:= AArgs.Format;
+  Options.FailOn:= AArgs.FailOn;
+  Options.Output:= ExpandFileName(AArgs.Output);
+  Run.Format:= 'sarif'; { keeps stdout for the one result line, and makes the fingerprint root }
+  Run.FailOn:= '';
+  Run.NoBudget:= True;
+  GLintRunSink:=
+    function(pRun: TTeamExportRun): Integer
+    begin
+      Result:= WritePrReport(pRun, Options);
+    end;
+  try
+    Result:= RunLintAll(Run);
+  finally
+    GLintRunSink:= nil;
+  end;
+end;
+
 { The whole command line run; Run below adds the closed-stdout verdict.
   pCommand receives the parsed verb (empty when ParseArgs never returned). }
 function RunCommand(var pCommand: string): Integer;
@@ -32988,6 +33038,7 @@ begin
     else if Args.Command = 'check-unit'        then Result:= DoCheckUnit       (Args)
     else if Args.Command = 'lint-all'          then Result:= RunLintAll(Args)
     else if Args.Command = 'team-export'       then Result:= DoTeamExport      (Args)
+    else if Args.Command = PR_REPORT_VERB      then Result:= DoPrReport        (Args)
   else if Args.Command = 'lint-tree'         then Result:= DoLintTree        (Args)
     else if Args.Command = 'exceptions-sync'   then Result:= DoExceptionsSync  (Args)
     else if Args.Command = 'lint-project'      then Result:= DoLintProject     (Args)

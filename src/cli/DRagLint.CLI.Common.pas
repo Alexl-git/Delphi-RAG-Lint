@@ -597,6 +597,8 @@ type
     ChangedSince: string ; // --changed-since <rev>  (lint-all: only findings on lines changed since the revision; DRagLint.CLI.ChangedSince, lane VCS-1; '' = absent)
     Place       : string ; // --place <list>  (query --name / --text, find-unit: the places to answer from; DRagLint.Query.PlaceRows, lane TS-N; '' = every place)
     Team        : TTeamExportOptions; // team-export: --revision --branch --commit-time --author --no-messages (DRagLint.CLI.TeamExport)
+    PrBase      : string ; // --base <rev>  (pr-report: the revision the change is measured against)
+    PrPrevious  : string ; // --previous <bundle.zip>  (pr-report: the team-export bundle of the base revision; '' = none)
   end; // record
 
   /// <summary>The post-apply refresh of the unit's project index (C9,

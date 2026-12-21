@@ -488,8 +488,10 @@ uses
   DRagLint.CLI.Data in 'DRagLint.CLI.Data.pas', { v167 PIPEMOD-HOST }
   DRagLint.Report.TeamBundle in '..\report\DRagLint.Report.TeamBundle.pas',
   DRagLint.CLI.TeamExport in 'DRagLint.CLI.TeamExport.pas',
+  DRagLint.CLI.PrReport in 'DRagLint.CLI.PrReport.pas',
   DRagLint.CLI.TeamSite in 'DRagLint.CLI.TeamSite.pas',
   DRagLint.Site.Team in '..\site\DRagLint.Site.Team.pas',
+  DRagLint.Site.PrReport in '..\site\DRagLint.Site.PrReport.pas',
   DRagLint.Site.Generator in '..\site\DRagLint.Site.Generator.pas', { v160 FRAME scaffold, lane SITE }
   DRagLint.Site.Html in '..\site\DRagLint.Site.Html.pas', { v160 lane SITE }
   DRagLint.Site.Model in '..\site\DRagLint.Site.Model.pas', { v160 lane SITE }
