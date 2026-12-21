@@ -30,13 +30,8 @@ type
   end;
 
   /// <summary>How the column a routine-local rename starts from is counted.</summary>
-  /// <remarks>
-  /// rcCharacter: a lint finding's or an editor's 1-based character column, read as nothing else. rcEither: a
-  /// column typed by the user, which may also be the 1-based UTF-8 byte column.
-  /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.Rename.pas), declaration (DRagLint.Refactor.RenameProof.pas), DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocal (DRagLint.Refactor.Rename.pas), DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan (DRagLint.Refactor.Rename.pas), DRagLint.Refactor.RenameProof.ProveLocalRename (DRagLint.Refactor.RenameProof.pas)</para>
-  /// <!-- drag-lint:auto END -->
-  /// </remarks>
+  /// <remarks>rcCharacter: a lint finding's or an editor's 1-based character column, read as nothing else. rcEither: a
+  /// column typed by the user, which may also be the 1-based UTF-8 byte column.</remarks>
   TRenameColumn = (rcEither, rcCharacter);
 
   /// <remarks>
@@ -360,8 +355,7 @@ type
       /// <param name="ANewName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AColumn">How ACol is counted.</param>
       /// <returns><!-- drag-lint:auto -->TArray&lt;TRenameEdit&gt; -- Observed:
-      /// BuildLocalScan(AFile, ALine, ACol, ANewName, AColumn, WithSites, NewSites,
-      /// ColumnNote).</returns>
+      /// BuildLocalScan(AFile, ALine, ACol, ANewName, WithSites, NewSites, ColumnNote).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Refactor.NamingFix.BuildTargetEdits (DRagLint.Refactor.NamingFix.pas)</para>
@@ -400,7 +394,7 @@ type
       /// <para>Called from: DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocal (DRagLint.Refactor.Rename.pas), DRagLint.Refactor.RenameProof.ProveLocalRename (DRagLint.Refactor.RenameProof.pas)</para>
       /// <para>Calls: AddEdit, ArgsSig, Copy, Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.DeclaresHere, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.EnclosingProc, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.FindIdentAt, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.NStr, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.SyncForwardHeaders (+31 more)</para>
       /// <para>Returns: nil; Final.ToArray</para>
-      /// <para>Complexity: 15 (cyclomatic, outer body), 379 lines (full implementation)</para>
+      /// <para>Complexity: 14 (cyclomatic, outer body), 377 lines (full implementation)</para>
       /// <para>Mutates: AWithSites (out), ANewNameSites (out), AColumnNote (out)</para>
       /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
       /// <seealso cref="DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.DeclaresHere"/>

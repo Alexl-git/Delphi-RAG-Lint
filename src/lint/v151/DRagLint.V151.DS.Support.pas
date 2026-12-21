@@ -124,19 +124,20 @@ type
     FPostedAny: TDictionary<string, Integer>; { receiver -> routines that Post / Cancel it under any root (1.71 ON5FOLLOW) }
     FDecl    : TDictionary<string, Boolean>;  { parameters and locals of the routine being checked }
     /// <summary><!-- drag-lint:auto sum -->Counts, per receiver, the routines of the file
-    /// that call Post / Cancel / ... on it (T04): FPosted only where the receiver's root
-    /// names a field or global of that routine, FPostedAny for every routine.</summary>
+    /// that call Post / Cancel / ... on it (T04): FPosted only where the receiver's root names a
+    /// field or global of that routine, FPostedAny for every routine.</summary>
     /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.PreScanPosts (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.Run (DRagLint.V151.DS.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.DS.Support.InSet, DRagLint.V151.DS.Support.RecvRoot, DRagLint.V151.DS.Support.TDsAnalysis.Collect, DRagLint.V151.DS.Support.TDsAnalysis.CollectDecls, DRagLint.V151.DS.Support.TDsAnalysis.PreScanPosts, DRagLint.V151.DS.Support.TDsFacts.Create, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.TryGetValue (+11 more)</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 34 lines (full implementation)</para>
-    /// <para>Reads: FDecl, FPostedAny, FPosted</para>
+    /// <para>Calls: DRagLint.V151.DS.Support.InSet, DRagLint.V151.DS.Support.TDsAnalysis.Collect, DRagLint.V151.DS.Support.TDsAnalysis.PreScanPosts, DRagLint.V151.DS.Support.TDsFacts.Create, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains (+7 more)</para>
+    /// <para>Reads: FPosted</para>
     /// <para>Recursive</para>
     /// <seealso cref="DRagLint.V151.DS.Support.InSet"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.Collect"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsFacts.Create"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure PreScanPosts(const N: TTSNode);
@@ -145,7 +146,7 @@ type
     /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeRoutine (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.CollectDecls (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.PreScanPosts (DRagLint.V151.DS.Support.pas)</para>
+    /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeRoutine (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.CollectDecls (DRagLint.V151.DS.Support.pas)</para>
     /// <para>Calls: DRagLint.V151.DS.Support.TDsAnalysis.CollectDecls, DRagLint.V151.DS.Support.TDsAnalysis.Norm, System.Generics.Collections.TDictionary.AddOrSetValue, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 25 lines (full implementation)</para>
     /// <para>Reads: FDecl</para>
@@ -426,17 +427,19 @@ type
     /// <param name="A"><!-- drag-lint:auto type -->const TDsAssign</param>
     /// <param name="ARecv"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: A.Lhs.StartsWith(ARecv + '.')
-    /// or A.Lhs.StartsWith(ARecv + '[') or IsPersistentFieldLhs(A.Lhs, ARecv);
-    /// A.Lhs.StartsWith('fieldbyname(') or A.Lhs.StartsWith('fields').</returns>
+    /// or A.Lhs.StartsWith(ARecv + '['); A.Lhs.StartsWith('fieldbyname(') or
+    /// A.Lhs.StartsWith('fields'). Since 1.71 also a persistent field of ARecv written
+    /// through As&lt;Type&gt; / Value (frm.memftrsshift.asfloat for frm.memftrs).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.CheckEdits (DRagLint.V151.DS.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.DS.Support.IsPersistentFieldLhs, System.SysUtils.TStringHelper.StartsWith/1</para>
+    /// <para>Calls: System.SysUtils.TStringHelper.StartsWith/1</para>
     /// <para>Directives: static</para>
     /// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AddArgs"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeRoutine"/>
+    /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.CallOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsFieldWrite(const A: TDsAssign; const ARecv: string): Boolean; static;
@@ -446,13 +449,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeRoutine (DRagLint.V151.DS.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.DS.Support.InSet, DRagLint.V151.DS.Support.RecvRoot, DRagLint.V151.DS.Support.TDsAnalysis.Emit, DRagLint.V151.DS.Support.TDsAnalysis.IsFieldWrite, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Format/2, System.SysUtils.TStringHelper.StartsWith/1</para>
-    /// <para>Complexity: 25 (cyclomatic, outer body), 38 lines (full implementation)</para>
-    /// <para>Reads: FDecl, FPosted, FPostedAny</para>
+    /// <para>Calls: DRagLint.V151.DS.Support.InSet, DRagLint.V151.DS.Support.TDsAnalysis.Emit, DRagLint.V151.DS.Support.TDsAnalysis.IsFieldWrite, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Format/2</para>
+    /// <para>Complexity: 20 (cyclomatic, outer body), 29 lines (full implementation)</para>
+    /// <para>Reads: FDecl, FPosted</para>
     /// <seealso cref="DRagLint.V151.DS.Support.InSet"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.Emit"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.IsFieldWrite"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckEdits(AFacts: TDsFacts);
@@ -513,7 +517,7 @@ type
     /// <para>Called from: DRagLint.V151.DS.Support.DsCheckFile (DRagLint.V151.DS.Support.pas)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0</para>
     /// <para>constructor</para>
-    /// <para>Writes: FFile, FSrc, FWanted, FFindings, FWith, FPosted, FPostedAny, FDecl</para>
+    /// <para>Writes: FFile, FSrc, FWanted, FFindings, FWith, FPosted, FDecl</para>
     /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AddArgs"/>
@@ -524,7 +528,7 @@ type
     constructor Create(const AFile: string; const ASrc: TBytes; const AWanted: TFunc<string, Boolean>);
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Reads: FPostedAny, FPosted, FDecl, FWith, FFindings</para>
+    /// <para>Reads: FPosted, FDecl, FWith, FFindings</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AddArgs"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop"/>

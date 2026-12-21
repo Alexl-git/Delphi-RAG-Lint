@@ -48,17 +48,11 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function LanguageName: string                                               ;
-      /// <summary><!-- drag-lint:auto sum -->1.69 FWREC-3 (.fmx half): a FireMonkey form
-      /// file is the same object/end text (or TPF0 binary) as a VCL .dfm, so the one
-      /// parser serves both; before, a .fmx got no files row, no dfm_objects and its
-      /// handlers no dfm_event. Which unit a form file pairs with (files.form_file_id)
-      /// and the .dfm-only store branches are EXT169-STORE's (Core.Indexer).</summary>
-      /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed: ['.dfm',
-      /// '.fmx'].</returns>
+      /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed: ['.dfm'].</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Implements: DRagLint.Core.Interfaces.IParser.FileExtensions</para>
-      /// <para>Effect-free (proven)</para>
+      /// <para>Pure</para>
       /// <seealso cref="DRagLint.Parser.DFM.TDFMParser.Create"/>
       /// <seealso cref="DRagLint.Parser.DFM.TDFMParser.LanguageName"/>
       /// <seealso cref="DRagLint.Parser.DFM.TDFMParser.Parse"/>
@@ -111,7 +105,7 @@ type
   /// HandlerName='Button1Click'). Produced by ExtractDfmEventBindings.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Parser.DFM.pas) ?, DRagLint.Doc.SymbolFacts.TSymbolFactsScope.LoadDfm (DRagLint.Doc.SymbolFacts.pas) ?, DRagLint.Parser.DFM.ExtractDfmEventBindings (DRagLint.Parser.DFM.pas) ?, DRagLint.Parser.DFM.TDfmState.Create (DRagLint.Parser.DFM.pas) ?, DRagLint.Parser.DFM.WalkProperty (DRagLint.Parser.DFM.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Parser.DFM.pas) ?, DRagLint.Doc.SymbolFacts.DfmEventMapFor (DRagLint.Doc.SymbolFacts.pas) ?, DRagLint.Parser.DFM.ExtractDfmEventBindings (DRagLint.Parser.DFM.pas) ?, DRagLint.Parser.DFM.TDfmState.Create (DRagLint.Parser.DFM.pas) ?, DRagLint.Parser.DFM.WalkProperty (DRagLint.Parser.DFM.pas)</para>
   /// <para>Used in units: DRagLint.Doc.SymbolFacts, DRagLint.Parser.DFM</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -168,7 +162,7 @@ external 'tree-sitter-dfm';
 /// <exception cref="ETreeSitterException"><!-- drag-lint:auto exc -->via TreeSitter.TTSParser.SetLanguage: Failed to set parser language to 0x%p</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Doc.SymbolFacts.TSymbolFactsScope.LoadDfm (DRagLint.Doc.SymbolFacts.pas)</para>
+/// <para>Called from: DRagLint.Doc.SymbolFacts.DfmEventMapFor (DRagLint.Doc.SymbolFacts.pas)</para>
 /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Parser.DFM.IsBinaryDfmBytes, DRagLint.Parser.DFM.ParseDfmSource, DRagLint.Parser.DFM.TDfmState.Create, DRagLint.Parser.DFM.tree_sitter_dfm, DRagLint.Parser.DFM.WalkObject, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.ToArray, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSParser.Create, TreeSitter.TTSParser.SetLanguage, TreeSitter.TTSTree.RootNode</para>
 /// <para>Pure</para>
 /// <para>Returns: nil; State.EventBindings.ToArray</para>
@@ -207,7 +201,7 @@ function ExtractDfmEventBindings(const ASource: TBytes): TArray<TDfmEventBinding
 /// (WalkObject never descends into a property value) and get no rows. Pure; one
 /// parse per call.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Parser.DFMProps.ExtractDfmPropertyRows (DRagLint.Parser.DFMProps.pas), DRagLint.V200.SqlSource.ReadDfmSqlTexts (DRagLint.V200.SqlSource.pas)</para>
+/// <para>Called from: DRagLint.Parser.DFMProps.ExtractDfmPropertyRows (DRagLint.Parser.DFMProps.pas)</para>
 /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Parser.DFM.IsBinaryDfmBytes, DRagLint.Parser.DFM.ParseDfmSource, DRagLint.Parser.DFM.TDfmState.Create, DRagLint.Parser.DFM.tree_sitter_dfm, DRagLint.Parser.DFM.WalkObject, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSParser.Create, TreeSitter.TTSParser.SetLanguage, TreeSitter.TTSTree.RootNode</para>
 /// <para>Returns: nil; State.DfmProps.ToArray</para>
 /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
