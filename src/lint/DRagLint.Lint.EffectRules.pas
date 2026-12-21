@@ -61,7 +61,12 @@ const
 /// were actionable): a Boolean callee named <c>Try&lt;Word&gt;</c>; a Boolean
 /// callee whose only proven effect is writing its own parameters (the fetch
 /// shape); a parameterless memoizing callee (every write sits under an if that
-/// tests nil, Assigned or what the body assigns); a callee whose proven effect is only a stored
+/// tests nil, Assigned or what the body assigns); a MEMO CHAIN (2.3 MEMOEX23): a callee with no parameter or heap
+/// write and no gap whose every non-local write is to cache state that a guard before it tests (an enclosing if,
+/// or an early <c>if C then Exit</c> at the top of the body naming it), never read by its own right-hand side, and
+/// whose every resolved callee is proven pure or a memo chain itself and every unresolved call a purity axiom or
+/// effect-free built-in -- so a memo that also writes another global, or calls an effectful routine, still fires;
+/// a callee whose proven effect is only a stored
 /// SQL read; and a <c>Rcv.F</c> whose left operands include
 /// <c>Assigned(Rcv)</c> or <c>Rcv &lt;&gt; nil</c>. NONE of these exempts an
 /// ACCUMULATOR, <c>X:= X or F(..)</c>: there the call is lost once X is decided,
@@ -623,6 +628,32 @@ end;
 
 function IsMemoRoutine(const ARoot: TTSNode; const ASrc: TBytes; const ARoutine: TSymbol): Boolean; forward;
 
+type
+  { 2.3 MEMOEX23: is a routine's every effect a MEMO, directly or through its callees? A routine is a memo chain
+    when it is proven effect-free, or when ALL of these hold:
+    * its summary has no heap write, no '?' gap and no parameter write (a by-value scalar aside);
+    * every assignment to a non-local target (anything but Result or the routine's own name) is to MEMO STATE: its
+      root name is read by a guard that runs before it -- an enclosing if / if-else condition, or an earlier
+      `if C then Exit..` statement at the top of the body (block / statements / try only, never inside a branch or
+      a loop) whose condition or exit value names it -- and its right-hand side does not read that root (a guarded
+      counter `if G < N then G:= G + 1` is no memo);
+    * every resolved callee (GetCallEdgesFromSymbol) is a memo chain itself;
+    * every unresolved call is a purity axiom or an effect-free built-in.
+    A cycle answers False (sound: a recursive routine is judged as an effect). A local variable written without a
+    guard also answers False -- incomplete, never unsound. Verdicts are cached for the lint run. }
+  TMemoChainJudge = class
+  strict private
+    FStore  : ISymbolStore;
+    FFacts  : TDictionary<Int64, TSymbolFacts>;
+    FVerdict: TDictionary<Int64, Boolean>;
+    function BodyIsMemo(const ASym: TSymbol): Boolean;
+    function CallsAreMemo(const ASym: TSymbol): Boolean;
+  public
+    constructor Create(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>);
+    destructor Destroy; override;
+    function IsMemoChain(ASymbolId: Int64): Boolean;
+  end;
+
 { The callee-level half of the deliberate-short-circuit exemption; see the
   remarks on CollectSideEffectInShortCircuit. The parse happens last and only
   for a callee that could be a memo. }
@@ -658,13 +689,14 @@ begin
 end;
 
 function CalleeIsDeliberate(const AStore: ISymbolStore; const ASym: TSymbol; const ASum: TEffectSummary;
-  const AWitness: string; ABoolRet: Boolean): Boolean;
+  const AWitness: string; ABoolRet: Boolean; AMemo: TMemoChainJudge): Boolean;
 const
   CSqlReadWitness = 'reads SQL ';
 begin
   if CalleeIsFetch(ASym, ASum, ABoolRet) then Exit(True);
   var StateOnly: Boolean:= (Length(ASum.Params) = 0) and (efHeap not in ASum.Flags);
   if StateOnly and (efSelfFields not in ASum.Flags) and StartsStr(CSqlReadWitness, AWitness) then Exit(True);
+  if StateOnly and AMemo.IsMemoChain(ASym.Id) then Exit(True);
   if (not StateOnly) or (ASym.ImplStartLine <= 0) or ASym.Signature.Contains('(') then Exit(False);
   var PF: TParsedFile:= TAstParseCache.Get(AStore.GetFilePath(ASym.FileId));
   Result:= (PF.Tree <> nil) and IsMemoRoutine(PF.Tree.RootNode, PF.Src, ASym);
@@ -731,6 +763,7 @@ var
   Idents  : TList<TTSNode>;
   LineCache: TDictionary<string, TArray<string>>;
   BoolEvalOf: TDictionary<string, Boolean>;
+  Memo    : TMemoChainJudge;
 begin
   Findings:= TList<TLintFinding>.Create;
   Facts   := TDictionary<Int64, TSymbolFacts>.Create;
@@ -739,6 +772,7 @@ begin
   Idents  := TList<TTSNode>.Create;
   LineCache:= TDictionary<string, TArray<string>>.Create;
   BoolEvalOf:= TDictionary<string, Boolean>.Create;
+  Memo    := TMemoChainJudge.Create(AStore, Facts);
   try
     for var Fi in AStore.GetAllFileIds do
       FileIdOf.AddOrSetValue(AStore.GetFilePath(Fi), Fi);
@@ -758,7 +792,7 @@ begin
       { 2.3 FPFIX23B: the only recorded witness is a gap in the proof, not an effect (see IsGapWitness). }
       if (efUnknown in Sum.Flags) and IsGapWitness(SF.EffectWitness) then Continue;
       var BoolRet: Boolean:= IsBooleanReturn(Sym.Signature);
-      var Deliberate: Boolean:= CalleeIsDeliberate(AStore, Sym, Sum, SF.EffectWitness, BoolRet);
+      var Deliberate: Boolean:= CalleeIsDeliberate(AStore, Sym, Sum, SF.EffectWitness, BoolRet, Memo);
       var Fetch: Boolean:= CalleeIsAccumulatorFetch(Sym, Sum, BoolRet);
       for var C in ResolvedCallsOnly(AStore.FindResolvedCallers(Sym.Id)) do
       begin
@@ -819,6 +853,7 @@ begin
     end;
     Result:= Findings.ToArray;
   finally
+    Memo.Free;
     BoolEvalOf.Free;
     LineCache.Free;
     Idents.Free;
@@ -966,6 +1001,146 @@ begin
     Nodes.Free;
     AssignedNames.Free;
   end;
+end;
+
+{ ---- memo chain (2.3 MEMOEX23) ---------------------------------------------- }
+
+{ Every identifier under N, lowercased, into AOut. }
+procedure CollectIdentNames(const N: TTSNode; const ASrc: TBytes; AOut: TDictionary<string, Boolean>);
+begin
+  if N.IsNull then Exit;
+  if N.NodeType = 'identifier' then AOut.AddOrSetValue(LowerCase(NodeText(N, ASrc)), True);
+  for var I:= 0 to N.NamedChildCount - 1 do
+    CollectIdentNames(N.NamedChild(I), ASrc, AOut);
+end;
+
+{ The root name of an assignment target, lowercased: `Self.FCache[I].X` -> 'fcache'. }
+function TargetRoot(const ALhs: string): string;
+begin
+  Result:= LowerCase(Trim(ALhs));
+  if StartsStr('self.', Result) then Result:= Copy(Result, Length('self.') + 1, MaxInt);
+  for var I:= 1 to Length(Result) do
+    if not CharInSet(Result[I], ['a'..'z', '0'..'9', '_']) then Exit(Copy(Result, 1, I - 1));
+end;
+
+{ True when N names ARoot among its identifiers. }
+function NamesRoot(const N: TTSNode; const ASrc: TBytes; const ARoot: string): Boolean;
+begin
+  var Names: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  try
+    CollectIdentNames(N, ASrc, Names);
+    Result:= Names.ContainsKey(ARoot);
+  finally
+    Names.Free;
+  end;
+end;
+
+{ True when every node between AIf and ABody is a plain statement list: the if runs on every path through the body
+  that reaches it, never only inside a branch or a loop. }
+function AtBodyTop(const AIf, ABody: TTSNode): Boolean;
+begin
+  var P: TTSNode:= AIf.Parent;
+  while (not P.IsNull) and not SameNode(P, ABody) do
+  begin
+    if not MatchStr(P.NodeType, ['block', 'statements', 'try']) then Exit(False);
+    P:= P.Parent;
+  end;
+  Result:= not P.IsNull;
+end;
+
+constructor TMemoChainJudge.Create(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>);
+begin
+  inherited Create;
+  FStore  := AStore;
+  FFacts  := AFacts;
+  FVerdict:= TDictionary<Int64, Boolean>.Create;
+end;
+
+destructor TMemoChainJudge.Destroy;
+begin
+  FVerdict.Free;
+  inherited Destroy;
+end;
+
+function TMemoChainJudge.IsMemoChain(ASymbolId: Int64): Boolean;
+begin
+  if FVerdict.TryGetValue(ASymbolId, Result) then Exit;
+  FVerdict.Add(ASymbolId, False); { in progress: a cycle back here answers False }
+  var SF: TSymbolFacts;
+  if not FFacts.TryGetValue(ASymbolId, SF) then Exit(False);
+  if SF.EffectFree = CEffectFreeProven then Result:= True
+  else
+  begin
+    var Sym: TSymbol:= FStore.GetSymbolById(ASymbolId);
+    var Sum: TEffectSummary:= TEffectSummary.Decode(SF.EffectSummary);
+    Result:= (Sym.Id = ASymbolId) and (Sym.ImplStartLine > 0) and (Sum.Flags * [efHeap, efUnknown] = []);
+    for var PIdx in Sum.Params do
+      if not IsByValueScalarParam(Sym.Signature, PIdx) then Result:= False;
+    Result:= Result and BodyIsMemo(Sym) and CallsAreMemo(Sym);
+  end;
+  FVerdict[ASymbolId]:= Result;
+end;
+
+function TMemoChainJudge.BodyIsMemo(const ASym: TSymbol): Boolean;
+var
+  Nodes : TList<TTSNode>;
+  Guards: TList<TTSNode>;
+begin
+  Result:= False;
+  var PF: TParsedFile:= TAstParseCache.Get(FStore.GetFilePath(ASym.FileId));
+  if PF.Tree = nil then Exit;
+  var Body: TTSNode:= FindDefProcAt(PF.Tree.RootNode, ASym.ImplStartLine - 1).ChildByField('body');
+  if Body.IsNull then Exit;
+  Nodes := TList<TTSNode>.Create;
+  Guards:= TList<TTSNode>.Create;
+  try
+    { early exits at the top of the body: `if C then Exit(V)` }
+    CollectNodesOfType(Body, 'if', Nodes);
+    for var G in Nodes do
+    begin
+      var ThenText: string:= LowerCase(Trim(NodeText(G.ChildByField('then'), PF.Src)));
+      if AtBodyTop(G, Body) and ((ThenText = 'exit') or StartsStr('exit(', ThenText) or StartsStr('exit;', ThenText)) then
+        Guards.Add(G);
+    end;
+    Nodes.Clear;
+    CollectNodesOfType(Body, 'assignment', Nodes);
+    for var A in Nodes do
+    begin
+      var Lhs: string:= Trim(NodeText(A.ChildByField('lhs'), PF.Src));
+      var Root: string:= TargetRoot(Lhs);
+      if SameText(Lhs, 'result') or SameText(Lhs, ASym.Name) then Continue;
+      if (Root = '') or (Root = 'result') or NamesRoot(A.ChildByField('rhs'), PF.Src, Root) then Exit;
+      var Guarded: Boolean:= False;
+      for var G in Guards do
+        if (G.EndByte <= A.StartByte) and (NamesRoot(G.ChildByField('condition'), PF.Src, Root) or
+          NamesRoot(G.ChildByField('then'), PF.Src, Root)) then Guarded:= True;
+      var P: TTSNode:= A.Parent;
+      while (not Guarded) and (not P.IsNull) and not SameNode(P, Body) do
+      begin
+        Guarded:= MatchStr(P.NodeType, ['if', 'ifElse']) and NamesRoot(P.ChildByField('condition'), PF.Src, Root);
+        P:= P.Parent;
+      end;
+      if not Guarded then Exit;
+    end;
+    Result:= True;
+  finally
+    Guards.Free;
+    Nodes.Free;
+  end;
+end;
+
+function TMemoChainJudge.CallsAreMemo(const ASym: TSymbol): Boolean;
+begin
+  Result:= False;
+  for var E in FStore.GetCallEdgesFromSymbol(ASym.Id) do
+    if not IsMemoChain(E.TargetSymbolId) then Exit;
+  for var R in FStore.GetUnresolvedCallsFromSymbol(ASym.Id) do
+  begin
+    var BSum: TEffectSummary;
+    if IsPurityAxiom(R.NameText) then Continue;
+    if not (BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree) then Exit;
+  end;
+  Result:= True;
 end;
 
 function CollectPropertyGetterWithEffect(const AStore: ISymbolStore;
