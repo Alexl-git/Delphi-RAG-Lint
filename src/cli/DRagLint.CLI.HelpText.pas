@@ -893,14 +893,16 @@ begin
   Writeln('                               --output must be new, empty or an earlier result of team-site. A bundle that cannot be read is named and left out.');
   Writeln('                               Exit 0 = written; 1 = no store or no readable bundle; 2 = usage, or --output holds other files; 3 = unknown flag.');
   Writeln('  drag-lint pr-report          --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>]');
-  Writeln('                               [--format markdown|github] [--fail-on error|warning|info|hint|none] [the configuration flags of lint-all]');
+  Writeln('                               [--format markdown|github|gitlab] [--min-new-coverage <pct>] [--fail-on error|warning|info|hint|none] [the configuration flags of lint-all]');
   Writeln('                               runs lint-all and writes the text of a pull-request comment: the new findings on lines changed since --base (20 at most, then a');
   Writeln('                               count) and the status pass | fail. --previous names the team-export zip of the base revision: a finding it already holds is not new');
   Writeln('                               (a change that only moves code reports nothing) and the findings it lost are listed as fixed. A hidden first line');
   Writeln('                               (<!-- drag-lint-pr-report:<project> -->) lets the build step replace its earlier comment. drag-lint does NOT post: the build step');
   Writeln('                               posts the file with the platform''s own command line or token. Message text is escaped (no tag, link or @mention).');
+  Writeln('                               --format gitlab writes a GitLab Code Quality report (a JSON array of the new findings) instead of a comment. --min-new-coverage <pct> adds the coverage of the changed lines');
+  Writeln('                               (from import-coverage line data) to the comment and fails the status under <pct>.');
   Writeln('                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: the comment is made from the whole result.');
-  Writeln('                               Exit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on); 2 = usage, no repository or base, unreadable --previous; 3 = unknown flag.');
+  Writeln('                               Exit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on, or the new-code coverage is under --min-new-coverage); 2 = usage, no repository or base, unreadable --previous, no imported line coverage for --min-new-coverage; 3 = unknown flag.');
   Writeln('  drag-lint ask round-trip --target <Form>.<Control> --mode full|data-flow (which picture of the trace is drawn; full is the default, the text answer is the same)');
   Writeln('       see wiki page: round-trip-data-flow');
   Writeln('  drag-lint bookmarks --in <file.pas|dir> [--name <code>] [--format text|json] [--json] (list / find the // dl:bk<N> and // dl:bk:<CODE> comment anchors; read-only; exit 3 = none)');
@@ -2435,14 +2437,16 @@ begin
   if pVerb = 'pr-report' then
   begin
     Writeln('  drag-lint pr-report          --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>]');
-    Writeln('                               [--format markdown|github] [--fail-on error|warning|info|hint|none] [the configuration flags of lint-all]');
+    Writeln('                               [--format markdown|github|gitlab] [--min-new-coverage <pct>] [--fail-on error|warning|info|hint|none] [the configuration flags of lint-all]');
     Writeln('                               runs lint-all and writes the text of a pull-request comment: the new findings on lines changed since --base (20 at most, then a');
     Writeln('                               count) and the status pass | fail. --previous names the team-export zip of the base revision: a finding it already holds is not new');
     Writeln('                               (a change that only moves code reports nothing) and the findings it lost are listed as fixed. A hidden first line');
     Writeln('                               (<!-- drag-lint-pr-report:<project> -->) lets the build step replace its earlier comment. drag-lint does NOT post: the build step');
     Writeln('                               posts the file with the platform''s own command line or token. Message text is escaped (no tag, link or @mention).');
+    Writeln('                               --format gitlab writes a GitLab Code Quality report (a JSON array of the new findings) instead of a comment. --min-new-coverage <pct> adds the coverage of the changed lines');
+    Writeln('                               (from import-coverage line data) to the comment and fails the status under <pct>.');
     Writeln('                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: the comment is made from the whole result.');
-    Writeln('                               Exit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on); 2 = usage, no repository or base, unreadable --previous; 3 = unknown flag.');
+    Writeln('                               Exit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on, or the new-code coverage is under --min-new-coverage); 2 = usage, no repository or base, unreadable --previous, no imported line coverage for --min-new-coverage; 3 = unknown flag.');
     Exit;
   end;
   Result := False;

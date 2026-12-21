@@ -2140,7 +2140,7 @@ Described in [pp-profile](../../docs/wiki/pp-profile.md).
 Writes the text of a pull-request comment: the new findings on changed lines, the fixed ones and a pass or fail status; the build step posts it.
 
 ```text
-drag-lint pr-report --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>] [--format markdown|github] [--fail-on error|warning|info|hint|none]
+drag-lint pr-report --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>] [--format markdown|github|gitlab] [--min-new-coverage <pct>] [--fail-on error|warning|info|hint|none]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -2150,7 +2150,8 @@ drag-lint pr-report --project <x.dproj> [--db <db>] --base <rev> --output <comme
 | `--base` | `<rev>` |  |  |
 | `--output` | `<comment file>` |  |  |
 | `--previous` | `<bundle.zip>` |  |  |
-| `--format` | `markdown\|github` |  |  |
+| `--format` | `markdown\|github\|gitlab` |  |  |
+| `--min-new-coverage` | `<pct>` |  |  |
 | `--fail-on` | `error\|warning\|info\|hint\|none` |  |  |
 
 Described in [pr-report](../../docs/wiki/pr-report.md).

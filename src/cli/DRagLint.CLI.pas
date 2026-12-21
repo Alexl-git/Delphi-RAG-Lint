@@ -1355,6 +1355,11 @@ begin
       Inc(i);
       Result.PrPrevious:= ParamStr(i);
     end
+    else if (Result.Command = PR_REPORT_VERB) and (A = '--min-new-coverage') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.PrMinCoverage:= ParamStr(i);
+    end
     else if (A = '--shared-db') and (i < ParamCount) then
     begin
       { lint-all only: a verb that accepted and ignored it would read as "judged". }
@@ -33383,6 +33388,7 @@ begin
   var Options: TPrReportOptions:= Default(TPrReportOptions);
   Options.Base:= AArgs.PrBase;
   Options.Previous:= AArgs.PrPrevious;
+  Options.MinCoverage:= AArgs.PrMinCoverage;
   Options.Format:= AArgs.Format;
   Options.FailOn:= AArgs.FailOn;
   Options.Output:= ExpandFileName(AArgs.Output);

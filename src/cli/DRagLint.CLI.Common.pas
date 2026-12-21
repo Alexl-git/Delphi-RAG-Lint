@@ -620,6 +620,7 @@ type
     Team        : TTeamExportOptions; // team-export: --revision --branch --commit-time --author --no-messages (DRagLint.CLI.TeamExport)
     PrBase      : string ; // --base <rev>  (pr-report: the revision the change is measured against)
     PrPrevious  : string ; // --previous <bundle.zip>  (pr-report: the team-export bundle of the base revision; '' = none)
+    PrMinCoverage: string ; // --min-new-coverage <pct>  (pr-report: the least coverage of the changed lines; '' = not checked)
     // refactor-preview (2.1 F01)
     PreviewJson : Boolean; // --preview-json  (refactor verbs: print refactor-preview/1, write nothing; DRagLint.Refactor.Preview)
     // create-overload (2.1 F15)

@@ -36253,7 +36253,7 @@
         {
           "type": "cli",
           "verb": "pr-report",
-          "usage": "drag-lint pr-report --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>] [--format markdown|github] [--fail-on error|warning|info|hint|none]",
+          "usage": "drag-lint pr-report --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>] [--format markdown|github|gitlab] [--min-new-coverage <pct>] [--fail-on error|warning|info|hint|none]",
           "flags": [
             {
               "name": "--project",
@@ -36277,7 +36277,11 @@
             },
             {
               "name": "--format",
-              "arg": "markdown|github"
+              "arg": "markdown|github|gitlab"
+            },
+            {
+              "name": "--min-new-coverage",
+              "arg": "<pct>"
             },
             {
               "name": "--fail-on",
@@ -36285,7 +36289,7 @@
             }
           ],
           "helpOrder": 145,
-          "help": ["  drag-lint pr-report          --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>]", "                               [--format markdown|github] [--fail-on error|warning|info|hint|none] [the configuration flags of lint-all]", "                               runs lint-all and writes the text of a pull-request comment: the new findings on lines changed since --base (20 at most, then a", "                               count) and the status pass | fail. --previous names the team-export zip of the base revision: a finding it already holds is not new", "                               (a change that only moves code reports nothing) and the findings it lost are listed as fixed. A hidden first line", "                               (<!-- drag-lint-pr-report:<project> -->) lets the build step replace its earlier comment. drag-lint does NOT post: the build step", "                               posts the file with the platform's own command line or token. Message text is escaped (no tag, link or @mention).", "                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: the comment is made from the whole result.", "                               Exit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on); 2 = usage, no repository or base, unreadable --previous; 3 = unknown flag."]
+          "help": ["  drag-lint pr-report          --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>]", "                               [--format markdown|github|gitlab] [--min-new-coverage <pct>] [--fail-on error|warning|info|hint|none] [the configuration flags of lint-all]", "                               runs lint-all and writes the text of a pull-request comment: the new findings on lines changed since --base (20 at most, then a", "                               count) and the status pass | fail. --previous names the team-export zip of the base revision: a finding it already holds is not new", "                               (a change that only moves code reports nothing) and the findings it lost are listed as fixed. A hidden first line", "                               (<!-- drag-lint-pr-report:<project> -->) lets the build step replace its earlier comment. drag-lint does NOT post: the build step", "                               posts the file with the platform's own command line or token. Message text is escaped (no tag, link or @mention).", "                               --format gitlab writes a GitLab Code Quality report (a JSON array of the new findings) instead of a comment. --min-new-coverage <pct> adds the coverage of the changed lines", "                               (from import-coverage line data) to the comment and fails the status under <pct>.", "                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: the comment is made from the whole result.", "                               Exit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on, or the new-code coverage is under --min-new-coverage); 2 = usage, no repository or base, unreadable --previous, no imported line coverage for --min-new-coverage; 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -36298,6 +36302,14 @@
         {
           "ask": "How do I fail the build when a change adds a warning?",
           "command": "drag-lint pr-report --project <App.dproj> --db <db> --base origin/main --fail-on warning --output pr-comment.md"
+        },
+        {
+          "ask": "How do I fail a pull request whose new code is barely tested?",
+          "command": "drag-lint pr-report --project <App.dproj> --db <db> --base origin/main --min-new-coverage 80 --output pr-comment.md"
+        },
+        {
+          "ask": "How do I show the findings of a merge request in GitLab?",
+          "command": "drag-lint pr-report --project <App.dproj> --db <db> --base origin/main --format gitlab --output gl-code-quality-report.json"
         },
         {
           "ask": "How do I list the findings a pull request fixed?",

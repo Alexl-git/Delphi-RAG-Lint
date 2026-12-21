@@ -653,9 +653,9 @@ end;
 { The schema 2 parts: times and line ranges. A schema 1 document has none of them and reads as "no line data". }
 procedure ReadSidecarLines(const pRoot: TJSONObject; var pData: TCoverageData);
 begin
-  if not TryISO8601ToDate(pRoot.GetValue<string>('report_time', ''), pData.ReportTime, False) then
+  if not TryISO8601ToDate(pRoot.GetValue<string>('report_time', ''), pData.ReportTime, True) then
     pData.ReportTime:= 0;
-  if not TryISO8601ToDate(pRoot.GetValue<string>('index_time', ''), pData.IndexTime, False) then
+  if not TryISO8601ToDate(pRoot.GetValue<string>('index_time', ''), pData.IndexTime, True) then
     pData.IndexTime:= 0;
   var Arr:= pRoot.GetValue('files') as TJSONArray;
   if Arr = nil then
