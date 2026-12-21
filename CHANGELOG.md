@@ -3,11 +3,6 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
-## v2.2.0 -- unreleased
-
-### Lint rules
-- 	ls-verification-disabled (already ON) also reports an anonymous method that accepts every certificate (OnValidateServerCertificate, Indy OnVerifyPeer) and libcurl CURLOPT_SSL_VERIFYPEER / CURLOPT_SSL_VERIFYHOST set to 0. No new finding on the product source, Micronite or YADF; no change to extraction.
-
 ## v2.1.0 -- unreleased
 
 No change to extraction or resolution by the 2.1 work itself: an index written by 2.0 is used as it is.
@@ -30,6 +25,7 @@ No change to extraction or resolution by the 2.1 work itself: an index written b
 - `overwrite-before-read` and `double-free` also see a pair of statements with a comment between them.
 - `taint-path-traversal` also follows archive entry names and upload file names, and is silent when the routine tests the folder first.
 - `rules --json` and `lint --json` show the OWASP Top 10 (2021) class of a rule as `compliance.owasp`; SARIF carries it as the tag `external/owasp`.
+- `tls-verification-disabled` (already ON) also reports an anonymous method that accepts every certificate (OnValidateServerCertificate, Indy OnVerifyPeer) and libcurl CURLOPT_SSL_VERIFYPEER / CURLOPT_SSL_VERIFYHOST set to 0. No new finding on the product source, Micronite or YADF; no change to extraction.
 
 ### Baselines and SARIF
 - A baseline written in one checkout holds in every other one: paths are kept relative to the repository or project root. Baselines written before 2.1 are still read.
