@@ -48,6 +48,25 @@ type
     Total: Integer;
   end;
 
+  /// <summary>A run of consecutive source lines that all ran, or all did not run.</summary>
+  TCoverageRange = record
+    /// <summary>First line of the run.</summary>
+    First: Integer;
+    /// <summary>Last line of the run; equal to First for one line.</summary>
+    Last: Integer;
+    /// <summary>True when the lines ran at least once.</summary>
+    Covered: Boolean;
+  end;
+
+  /// <summary>The line hits of one source file.</summary>
+  /// <remarks>Only lines the report counts are present. A line that the report does not name (a comment, a declaration) ends a range, so a gap is never counted.</remarks>
+  TCoverageFile = record
+    /// <summary>The source file as the report writes it.</summary>
+    FileName: string;
+    /// <summary>Sorted, not overlapping, folded: two neighbours differ in Covered or leave a gap.</summary>
+    Ranges: TArray<TCoverageRange>;
+  end;
+
   /// <summary>A parsed coverage report.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
@@ -61,6 +80,12 @@ type
     /// <summary>'delphicodecoverage' ('emma' in a sidecar written before 2.1) or 'cobertura'.</summary>
     Format: string;
     Routines: TArray<TCoverageRoutine>;
+    /// <summary>Line hits per source file; empty when the report carries none (no -xmllines, or a sidecar of schema 1): "no line data".</summary>
+    Files: TArray<TCoverageFile>;
+    /// <summary>The write time of the report; of the oldest one when several were merged. 0 = not known (a sidecar of schema 1).</summary>
+    ReportTime: TDateTime;
+    /// <summary>The write time of the index when the report was imported. 0 = not known.</summary>
+    IndexTime: TDateTime;
   end;
 
   /// <summary>An indexed routine and the coverage record matched to it.</summary>
@@ -129,7 +154,8 @@ function CoverageSidecarPath(const pDbPath: string): string;
 /// <summary>Reads the sidecar of an index.</summary>
 /// <param name="pDbPath">The index file.</param>
 /// <param name="pData">The stored records on success.</param>
-/// <returns>False when there is no sidecar or it is not a coverage/1 document.</returns>
+/// <returns>False when there is no sidecar or it is neither a coverage/1 nor a coverage/2 document. A coverage/1 document
+/// reads with no line data (Files is empty).</returns>
 /// <exception cref="EJSONParseException"><!-- drag-lint:auto exc -->via System.JSON.TJSONValue.ParseJSONValue</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -171,11 +197,19 @@ function LoadCoverageSidecar(const pDbPath: string; out pData: TCoverageData): B
 function MatchCoverage(const pRoutines: TArray<TMetricRow>; const pIndexedFiles: TArray<string>;
   const pData: TCoverageData): TCoverageMatch;
 
+/// <summary>Lists the files whose coverage is older than their source.</summary>
+/// <param name="pData">The imported coverage (its Files and ReportTime).</param>
+/// <param name="pIndexedPaths">The source paths of the index.</param>
+/// <returns>The names, as the report writes them, of the files with line data whose indexed source was written after the
+/// report. Empty when the report time is not known. A file the index does not have, or whose source is gone, is not listed.</returns>
+/// <remarks>The lines are never shifted to follow the newer source; the caller says "coverage older than the source".</remarks>
+function StaleCoverageFiles(const pData: TCoverageData; const pIndexedPaths: TArray<string>): TArray<string>;
+
 implementation
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.JSON,
-  System.RegularExpressions, System.Generics.Collections,
+  System.RegularExpressions, System.Generics.Collections, System.Generics.Defaults, System.DateUtils,
   DRagLint.Core.CliError; // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses; the other CliError consts are other verbs' errors
 
 const
@@ -186,14 +220,22 @@ const
   CExitUnknownFlag = 3;
   CFirstArg = 2; { ParamStr(1) is the verb }
   CSidecarSuffix = '.coverage.json';
-  CSchema = 'coverage/1';
+  CSchema = 'coverage/2';
+  CSchemaOld = 'coverage/1'; { still read; it has no line data }
+  CIsoTime = 'yyyy-mm-dd"T"hh:nn:ss';
+  CBinarySniff = 512;
+  CByteFF = $FF; { with FE: the byte order mark of a UTF-16 file }
+  CByteFE = $FE;
+  CBinaryReport = ' is a binary file, not a text XML report: write the report with the DelphiCodeCoverage switches -xml -xmllines and import the CodeCoverage_Summary.xml';
+  CNoLineData = 'no line data: write the report with -xml -xmllines (DelphiCodeCoverage), or use a Cobertura report with line rows';
+  CStaleText = 'coverage older than the source';
   CFormatDelphi = 'delphicodecoverage';
   CFormatCobertura = 'cobertura';
   CPrioLine = 3;
   CPrioBlock = 2;
   CPrioOther = 1;
   CPrioNone = 0;
-  CUsageLine = 'usage: drag-lint import-coverage --in <report.xml> --db <file.sqlite> [--json]';
+  CUsageLine = 'usage: drag-lint import-coverage --in <report.xml> [--in <report2.xml> ...] --db <file.sqlite> [--json]';
   CFormatsLine = 'reads text XML: the CodeCoverage_Summary.xml of DelphiCodeCoverage (-xml switch) or a Cobertura report';
   CNoUnitsHint = ' lists no unit. DelphiCodeCoverage cuts a dotted unit name at its last dot unless -ife comes before -u; put -ife before -u and run it again';
   CNothingRan = 'nothing in this report ran: 0 of %d line(s) in %d routine record(s). If the tests did run, the likely cause is a 64-bit ' +
@@ -209,6 +251,8 @@ const
   RE_TAG = '<(/?)([A-Za-z_][\w:.\-]*)((?:\s[^>]*?)?)(/?)>';
   RE_ATTR = '([\w:.\-]+)\s*=\s*(?:"([^"]*)"|''([^'']*)'')';
   RE_COUNTS = '\((\d+)\s*/\s*(\d+)\)';
+  RE_LINEHITS = '<linehits>([\s\S]*?)</linehits>';
+  RE_LINEHITS_FILE = '<file\s+name\s*=\s*"([^"]*)"\s*>([\s\S]*?)</file>';
 
 type
   /// <summary>The flags import-coverage accepts.</summary>
@@ -221,11 +265,102 @@ const
 
 type
   TCoverageOptions = record
-    FilePath: string;
+    FilePaths: TArray<string>;
     DbPath: string;
     AsJson: Boolean;
     ShowHelp: Boolean;
   end;
+
+  /// <summary>Collects line hits of several files and reports; a line is covered when any copy covers it.</summary>
+  TLineAccumulator = class
+  strict private
+    FNames: TDictionary<string, string>;
+    FLines: TObjectDictionary<string, TDictionary<Integer, Boolean>>;
+    class function KeyOf(const pName: string): string; static;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    /// <summary>Adds one line; a covered copy wins over an uncovered one.</summary>
+    procedure Add(const pName: string; pLine: Integer; pCovered: Boolean);
+    /// <summary>Adds every line of already folded files.</summary>
+    procedure AddFiles(const pFiles: TArray<TCoverageFile>);
+    /// <summary>The folded files, sorted by name.</summary>
+    function Fold: TArray<TCoverageFile>;
+  end;
+
+constructor TLineAccumulator.Create;
+begin
+  inherited Create;
+  FNames:= TDictionary<string, string>.Create;
+  FLines:= TObjectDictionary<string, TDictionary<Integer, Boolean>>.Create([doOwnsValues]);
+end;
+
+destructor TLineAccumulator.Destroy;
+begin
+  FLines.Free;
+  FNames.Free;
+  inherited Destroy;
+end;
+
+class function TLineAccumulator.KeyOf(const pName: string): string;
+begin
+  Result:= pName.Replace('/', '\').ToLowerInvariant;
+end;
+
+procedure TLineAccumulator.Add(const pName: string; pLine: Integer; pCovered: Boolean);
+begin
+  var Key:= KeyOf(pName);
+  var Map: TDictionary<Integer, Boolean>;
+  if not FLines.TryGetValue(Key, Map) then
+  begin
+    Map:= TDictionary<Integer, Boolean>.Create;
+    FLines.Add(Key, Map);
+    FNames.Add(Key, pName);
+  end;
+  var Old: Boolean;
+  if Map.TryGetValue(pLine, Old) then
+    pCovered:= pCovered or Old;
+  Map.AddOrSetValue(pLine, pCovered);
+end;
+
+procedure TLineAccumulator.AddFiles(const pFiles: TArray<TCoverageFile>);
+begin
+  for var F in pFiles do
+    for var R in F.Ranges do
+      for var L:= R.First to R.Last do
+        Add(F.FileName, L, R.Covered);
+end;
+
+function TLineAccumulator.Fold: TArray<TCoverageFile>;
+begin
+  var Keys:= FLines.Keys.ToArray;
+  TArray.Sort<string>(Keys);
+  Result:= [];
+  for var Key in Keys do
+  begin
+    var Map:= FLines[Key];
+    var Nums:= Map.Keys.ToArray;
+    TArray.Sort<Integer>(Nums);
+    var Item: TCoverageFile;
+    Item.FileName:= FNames[Key];
+    Item.Ranges:= [];
+    for var N in Nums do
+    begin
+      var Last:= Length(Item.Ranges) - 1;
+      if (Last >= 0) and (Item.Ranges[Last].Last = N - 1) and (Item.Ranges[Last].Covered = Map[N]) then
+        Item.Ranges[Last].Last:= N
+      else
+      begin
+        var R: TCoverageRange;
+        R.First:= N;
+        R.Last:= N;
+        R.Covered:= Map[N];
+        Item.Ranges:= Item.Ranges + [R];
+      end;
+    end;
+    Result:= Result + [Item];
+  end;
+end;
 
 /// <summary>The sidecar file that holds the imported coverage of an index.</summary>
 /// <param name="pDbPath">The index file.</param>
@@ -285,6 +420,60 @@ begin
   pMethod:= Default(TMethodState);
 end;
 
+{ True when the start of the file is not text: a zero byte outside a UTF-16 file (the binary report of -emma starts with EMMA, 0, 0). }
+function LooksBinary(const pFile: string): Boolean;
+begin
+  Result:= False;
+  var Head: TBytes;
+  SetLength(Head, CBinarySniff);
+  var Stream:= TFileStream.Create(pFile, fmOpenRead or fmShareDenyNone);
+  try
+    SetLength(Head, Stream.Read(Head[0], CBinarySniff));
+  finally
+    Stream.Free;
+  end;
+  if (Length(Head) >= 2) and (((Head[0] = CByteFF) and (Head[1] = CByteFE)) or ((Head[0] = CByteFE) and (Head[1] = CByteFF))) then
+    Exit;
+  for var B in Head do
+    if B = 0 then
+      Exit(True);
+end;
+
+{ Reads the <linehits> block of -xmllines: <file name="U.pas">12=1;13=0;...</file>. The text between the tags is the data. }
+procedure ReadLineHits(const pText: string; pAcc: TLineAccumulator);
+begin
+  for var Block in TRegEx.Matches(pText, RE_LINEHITS) do
+    for var F in TRegEx.Matches(Block.Groups[1].Value, RE_LINEHITS_FILE) do
+    begin
+      var Name:= Unescape(F.Groups[1].Value);
+      for var Item in F.Groups[2].Value.Split([';']) do
+      begin
+        var P:= Item.IndexOf('=');
+        if P > 0 then
+        begin
+          var Line:= StrToIntDef(Item.Substring(0, P).Trim, 0);
+          if Line > 0 then
+            pAcc.Add(Name, Line, StrToIntDef(Item.Substring(P + 1).Trim, 0) > 0);
+        end;
+      end;
+    end;
+end;
+
+{ A Cobertura <line number hits>: counts it in the open method and keeps it as a line hit of the current file. }
+procedure NoteLine(const pAttrs, pFile: string; var pMethod: TMethodState; var pSawLine: Boolean; pAcc: TLineAccumulator);
+begin
+  var Hits:= if AttrOf(pAttrs, 'hits') <> '' then AttrOf(pAttrs, 'hits') else AttrOf(pAttrs, 'hit');
+  if pMethod.Open then
+  begin
+    pSawLine:= True;
+    Inc(pMethod.LineTotal);
+    if StrToIntDef(Hits, 0) > 0 then
+      Inc(pMethod.LineCovered);
+  end;
+  var Num:= StrToIntDef(AttrOf(pAttrs, 'number'), 0);
+  if (Num > 0) and (pFile <> '') then
+    pAcc.Add(pFile, Num, StrToIntDef(Hits, 0) > 0);
+end;
 /// <summary>Reads a coverage report (the XML of DelphiCodeCoverage, or Cobertura XML).</summary>
 /// <param name="pFile">The report; read as text.</param>
 /// <param name="pData">The records on success.</param>
@@ -296,7 +485,13 @@ begin
   pError:= '';
   var Text:= '';
   try
+    if LooksBinary(pFile) then
+    begin
+      pError:= pFile + CBinaryReport;
+      Exit(False);
+    end;
     Text:= TFile.ReadAllText(pFile);
+    pData.ReportTime:= TFile.GetLastWriteTime(pFile);
   except
     on E: Exception do
     begin
@@ -310,6 +505,8 @@ begin
   var SawSrcFile:= False;
   var SawReport:= False;
   var SawLine:= False;
+  var Acc:= TLineAccumulator.Create;
+  try
   for var Tag in TRegEx.Matches(Text, RE_TAG) do
   begin
     var Closing:= Tag.Groups[1].Value = '/';
@@ -360,14 +557,14 @@ begin
         Method.Total:= StrToIntDef(Counts.Groups[2].Value, 0);
       end;
     end
-    else if Method.Open and (Name = 'line') then
-    begin
-      SawLine:= True;
-      Inc(Method.LineTotal);
-      var Hits:= if AttrOf(Attrs, 'hits') <> '' then AttrOf(Attrs, 'hits') else AttrOf(Attrs, 'hit');
-      if StrToIntDef(Hits, 0) > 0 then
-        Inc(Method.LineCovered);
-    end;
+    else if Name = 'line' then
+      NoteLine(Attrs, CurFile, Method, SawLine, Acc);
+
+  end;
+  ReadLineHits(Text, Acc);
+  pData.Files:= Acc.Fold;
+  finally
+    Acc.Free;
   end;
   FinishMethod(Method, CurFile, CurClass, pData.Routines);
   pData.Source:= ExpandFileName(pFile);
@@ -389,6 +586,28 @@ begin
     Root.AddPair('schema', CSchema);
     Root.AddPair('source', pData.Source);
     Root.AddPair('format', pData.Format);
+    if pData.ReportTime > 0 then
+      Root.AddPair('report_time', FormatDateTime(CIsoTime, pData.ReportTime));
+    if pData.IndexTime > 0 then
+      Root.AddPair('index_time', FormatDateTime(CIsoTime, pData.IndexTime));
+    var FilesArr:= TJSONArray.Create;
+    Root.AddPair('files', FilesArr);
+    for var F in pData.Files do
+    begin
+      var FO:= TJSONObject.Create;
+      FO.AddPair('file', F.FileName);
+      var Ranges:= TJSONArray.Create;
+      FO.AddPair('ranges', Ranges);
+      for var R in F.Ranges do
+      begin
+        var Triple:= TJSONArray.Create;
+        Triple.Add(R.First);
+        Triple.Add(R.Last);
+        Triple.Add(Ord(R.Covered));
+        Ranges.AddElement(Triple);
+      end;
+      FilesArr.AddElement(FO);
+    end;
     var Arr:= TJSONArray.Create;
     Root.AddPair('routines', Arr);
     for var R in pData.Routines do
@@ -415,6 +634,37 @@ begin
   Result:= True;
 end;
 
+{ The schema 2 parts: times and line ranges. A schema 1 document has none of them and reads as "no line data". }
+procedure ReadSidecarLines(const pRoot: TJSONObject; var pData: TCoverageData);
+begin
+  if not TryISO8601ToDate(pRoot.GetValue<string>('report_time', ''), pData.ReportTime, False) then
+    pData.ReportTime:= 0;
+  if not TryISO8601ToDate(pRoot.GetValue<string>('index_time', ''), pData.IndexTime, False) then
+    pData.IndexTime:= 0;
+  var Arr:= pRoot.GetValue('files') as TJSONArray;
+  if Arr = nil then
+    Exit;
+  for var V in Arr do
+  begin
+    var FO:= V as TJSONObject;
+    var Item: TCoverageFile;
+    Item.FileName:= FO.GetValue<string>('file', '');
+    Item.Ranges:= [];
+    var Ranges:= FO.GetValue('ranges') as TJSONArray;
+    if Ranges <> nil then
+      for var T in Ranges do
+      begin
+        var Triple:= T as TJSONArray;
+        var R: TCoverageRange;
+        R.First:= Triple.Items[0].GetValue<Integer>;
+        R.Last:= Triple.Items[1].GetValue<Integer>;
+        R.Covered:= Triple.Items[2].GetValue<Integer> <> 0;
+        Item.Ranges:= Item.Ranges + [R];
+      end;
+    pData.Files:= pData.Files + [Item];
+  end;
+end;
+
 function LoadCoverageSidecar(const pDbPath: string; out pData: TCoverageData): Boolean;
 begin
   pData:= Default(TCoverageData);
@@ -423,10 +673,11 @@ begin
     Exit;
   var Root:= TJSONObject.ParseJSONValue(TFile.ReadAllText(CoverageSidecarPath(pDbPath), TEncoding.UTF8)) as TJSONObject;
   try
-    if (Root = nil) or (Root.GetValue<string>('schema', '') <> CSchema) then
+    if (Root = nil) or ((Root.GetValue<string>('schema', '') <> CSchema) and (Root.GetValue<string>('schema', '') <> CSchemaOld)) then
       Exit;
     pData.Source:= Root.GetValue<string>('source', '');
     pData.Format:= Root.GetValue<string>('format', '');
+    ReadSidecarLines(Root, pData);
     var Arr:= Root.GetValue('routines') as TJSONArray;
     if Arr = nil then
       Exit;
@@ -650,6 +901,71 @@ begin
   end;
   Result:= Format(CNothingRan, [Lines, Length(pData.Routines)]);
 end;
+
+function StaleCoverageFiles(const pData: TCoverageData; const pIndexedPaths: TArray<string>): TArray<string>;
+begin
+  Result:= [];
+  if pData.ReportTime <= 0 then
+    Exit;
+  for var F in pData.Files do
+    for var Path in pIndexedPaths do
+      if (BaseKey(Path) = BaseKey(F.FileName)) and FileExists(Path) and (TFile.GetLastWriteTime(Path) > pData.ReportTime) then
+      begin
+        Result:= Result + [F.FileName];
+        Break;
+      end;
+end;
+
+{ The line-data files of the report that the index does not have, each once. }
+function LineFilesNotIn(const pData: TCoverageData; const pIndexedPaths: TArray<string>): TArray<string>;
+begin
+  Result:= [];
+  var Known:= TDictionary<string, Boolean>.Create;
+  try
+    for var Path in pIndexedPaths do
+      Known.AddOrSetValue(BaseKey(Path), True);
+    for var F in pData.Files do
+      if not Known.ContainsKey(BaseKey(F.FileName)) then
+        Result:= Result + [F.FileName];
+  finally
+    Known.Free;
+  end;
+end;
+
+{ Counts the lines of the line data: covered and counted. }
+procedure CountLines(const pData: TCoverageData; out pCovered, pCounted: Integer);
+begin
+  pCovered:= 0;
+  pCounted:= 0;
+  for var F in pData.Files do
+    for var R in F.Ranges do
+    begin
+      Inc(pCounted, R.Last - R.First + 1);
+      if R.Covered then
+        Inc(pCovered, R.Last - R.First + 1);
+    end;
+end;
+
+{ Joins the reports of several --in into one picture: records are kept, a line is covered when any report covers it. }
+function MergeReports(const pParts: TArray<TCoverageData>): TCoverageData;
+begin
+  Result:= Default(TCoverageData);
+  var Acc:= TLineAccumulator.Create;
+  try
+    for var Part in pParts do
+    begin
+      Result.Source:= if Result.Source = '' then Part.Source else Result.Source + '; ' + Part.Source;
+      Result.Format:= if (Result.Format = '') or (Result.Format = Part.Format) then Part.Format else 'mixed';
+      Result.Routines:= Result.Routines + Part.Routines;
+      Acc.AddFiles(Part.Files);
+      if (Result.ReportTime = 0) or ((Part.ReportTime > 0) and (Part.ReportTime < Result.ReportTime)) then
+        Result.ReportTime:= Part.ReportTime;
+    end;
+    Result.Files:= Acc.Fold;
+  finally
+    Acc.Free;
+  end;
+end;
 { ---- the verb ---- }
 
 function Usage(const pWhy: string): Integer;
@@ -700,7 +1016,7 @@ begin
       Value:= pArgs[I];
     end;
     case Flag of
-      cfFile, cfIn: pOpts.FilePath:= ExpandFileName(Value);
+      cfFile, cfIn: pOpts.FilePaths:= pOpts.FilePaths + [ExpandFileName(Value)];
       cfDb: pOpts.DbPath:= ExpandFileName(Value);
       cfJson: pOpts.AsJson:= True;
       cfHelp: pOpts.ShowHelp:= True;
@@ -718,10 +1034,15 @@ begin
     Result.Add(S);
 end;
 
-procedure WriteSummary(const pOpts: TCoverageOptions; const pData: TCoverageData; const pMatch: TCoverageMatch; pIndexedRoutines: Integer);
+procedure WriteSummary(const pOpts: TCoverageOptions; const pData: TCoverageData; const pMatch: TCoverageMatch; pIndexedRoutines: Integer;
+  const pIndexedPaths: TArray<string>);
 begin
   var Uncovered:= pIndexedRoutines - pMatch.MatchedRoutineCount;
   var Warning:= NothingRanWarning(pData);
+  var LinesCovered, LinesCounted: Integer;
+  CountLines(pData, LinesCovered, LinesCounted);
+  var Stale:= StaleCoverageFiles(pData, pIndexedPaths);
+  var OutsideIndex:= LineFilesNotIn(pData, pIndexedPaths);
   if pOpts.AsJson then
   begin
     var O:= TJSONObject.Create;
@@ -734,6 +1055,14 @@ begin
       O.AddPair('unmatched_records', TJSONNumber.Create(Length(pMatch.UnmatchedRoutines)));
       O.AddPair('unknown_records', TJSONNumber.Create(Length(pMatch.UnknownRoutines)));
       O.AddPair('indexed_routines_without_record', TJSONNumber.Create(Uncovered));
+      O.AddPair('line_data', TJSONBool.Create(Length(pData.Files) > 0));
+      O.AddPair('line_files', TJSONNumber.Create(Length(pData.Files)));
+      O.AddPair('lines_counted', TJSONNumber.Create(LinesCounted));
+      O.AddPair('lines_covered', TJSONNumber.Create(LinesCovered));
+      O.AddPair('line_files_not_in_index', ListJson(OutsideIndex));
+      O.AddPair('stale_files', ListJson(Stale));
+      if Length(pData.Files) = 0 then
+        O.AddPair('line_note', CNoLineData);
       O.AddPair('unmatched_files', ListJson(pMatch.UnmatchedFiles));
       O.AddPair('unmatched_routines', ListJson(pMatch.UnmatchedRoutines));
       O.AddPair('unknown_routines', ListJson(pMatch.UnknownRoutines));
@@ -749,6 +1078,16 @@ begin
   Writeln(Format('matched: %d of %d record(s), to %d routine(s); did not match: %d; unknown: %d', [pMatch.MatchedCount, Length(pData.Routines),
     pMatch.MatchedRoutineCount, Length(pMatch.UnmatchedRoutines), Length(pMatch.UnknownRoutines)]));
   Writeln(Format('indexed routines without a record: %d of %d', [Uncovered, pIndexedRoutines]));
+  if Length(pData.Files) = 0 then
+    Writeln(CNoLineData)
+  else
+  begin
+    Writeln(Format('line data: %d of %d line(s) ran, in %d file(s)', [LinesCovered, LinesCounted, Length(pData.Files)]));
+    for var F in OutsideIndex do
+      Writeln('  line file not in the index: ' + F);
+    for var F in Stale do
+      Writeln('  ' + CStaleText + ': ' + F);
+  end;
   Writeln(Format('unmatched file(s): %d', [Length(pMatch.UnmatchedFiles)]));
   for var F in pMatch.UnmatchedFiles do
     Writeln('  file ' + F);
@@ -764,10 +1103,18 @@ end;
 
 function Execute(const pOpts: TCoverageOptions): Integer;
 begin
-  var Data: TCoverageData;
+  var Parts: TArray<TCoverageData>:= [];
   var Err: string;
-  if not ParseCoverageReport(pOpts.FilePath, Data, Err) then
-    Exit(Usage(Err));
+  for var Path in pOpts.FilePaths do
+  begin
+    var Part: TCoverageData;
+    if not ParseCoverageReport(Path, Part, Err) then
+      Exit(Usage(Err));
+    Parts:= Parts + [Part];
+  end;
+  var Data:= MergeReports(Parts);
+  if FileExists(pOpts.DbPath) then
+    Data.IndexTime:= TFile.GetLastWriteTime(pOpts.DbPath);
   var Report: TMetricsReport;
   try
     Report:= LoadMetrics(pOpts.DbPath, DefaultMetricsOptions);
@@ -784,7 +1131,7 @@ begin
     Writeln(ErrOutput, 'ERROR: ' + CVerb + ': ' + Err);
     Exit(CExitFailure);
   end;
-  WriteSummary(pOpts, Data, Match, Length(Report.Routines));
+  WriteSummary(pOpts, Data, Match, Length(Report.Routines), Files);
   Result:= CExitOk;
 end;
 
@@ -811,14 +1158,18 @@ begin
     Writeln(CFormatsLine);
     Result:= CExitOk;
   end
-  else if Opts.FilePath = '' then
+  else if Length(Opts.FilePaths) = 0 then
     Result:= Usage('give --in <report.xml>')
   else if Opts.DbPath = '' then
     Result:= Usage('give --db <file.sqlite>')
-  else if not FileExists(Opts.FilePath) then
-    Result:= Usage('report not found: ' + Opts.FilePath)
   else
-    Result:= Execute(Opts);
+  begin
+    var Missing:= '';
+    for var Path in Opts.FilePaths do
+      if (Missing = '') and (not FileExists(Path)) then
+        Missing:= Path;
+    Result:= if Missing <> '' then Usage('report not found: ' + Missing) else Execute(Opts);
+  end;
 end;
 
 end.

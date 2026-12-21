@@ -12,7 +12,7 @@
     {
       "type": "cli",
       "verb": "import-coverage",
-      "usage": "drag-lint import-coverage --in <report.xml> --db <file.sqlite> [--json] (internal: accepted, not advertised; reads text XML: DelphiCodeCoverage -xml or Cobertura)",
+      "usage": "drag-lint import-coverage --in <report.xml> [--in <report2.xml> ...] --db <file.sqlite> [--json] (internal: accepted, not advertised; reads text XML: DelphiCodeCoverage -xml or Cobertura)",
       "flags": [
         {
           "name": "--in",
