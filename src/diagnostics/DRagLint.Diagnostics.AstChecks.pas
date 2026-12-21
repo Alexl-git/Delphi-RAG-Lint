@@ -3511,6 +3511,21 @@ var
     else if OperandType(N, T) then Result:= (CatOf(T) = tcString);
   end;
 
+  { 2.3 FPFIX23B: an operand whose case is not a question. `Node.NodeType` is a grammar tag (case-exact by
+    definition: SameText would be slower and wrong) and the empty literal has no case at all. }
+  function OperandIsCaseExact(const N: TTSNode): Boolean;
+  begin
+    Result:= False;
+    if N.IsNull then Exit;
+    var Txt: string:= Trim(NodeStr(N));
+    Result:= (Txt = '''''') or SameText(Txt, 'NodeType') or EndsText('.NodeType', Txt);
+  end;
+  { 2.3 FPFIX23B: both operands are strings and neither is case-exact: the string-equality-comparison condition. }
+  function BothCaseSensitiveStrings(const L, R: TTSNode): Boolean;
+  begin
+    Result:= OperandIsString(L) and OperandIsString(R) and not OperandIsCaseExact(L) and not OperandIsCaseExact(R);
+  end;
+
   procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@d4f6, deep-nesting@77c1, cyclomatic-complexity@5395, cognitive-complexity@4d65 -- SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands
   var
     I     : Integer    ;
@@ -3637,7 +3652,7 @@ var
           Fires only when BOTH operands resolve to a string type -- replaces the
           broad .scm rule on store-bearing paths (lint-all drops the .scm finding
           when a store is present; check-ast never runs the .scm). }
-        if (AStore <> nil) and (Op.NodeType = 'kEq') and OperandIsString(L) and OperandIsString(R) then
+        if (AStore <> nil) and (Op.NodeType = 'kEq') and BothCaseSensitiveStrings(L, R) then
         begin
           P:= N.StartPoint;
           F:= Default(TLintFinding);
