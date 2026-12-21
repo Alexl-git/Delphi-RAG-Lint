@@ -196,6 +196,14 @@ function LoadCoverageSidecar(const pDbPath: string; out pData: TCoverageData): B
 function MatchCoverage(const pRoutines: TArray<TMetricRow>; const pIndexedFiles: TArray<string>;
   const pData: TCoverageData): TCoverageMatch;
 
+/// <summary>Lists the files whose coverage is older than their source.</summary>
+/// <param name="pData">The imported coverage (its Files and ReportTime).</param>
+/// <param name="pIndexedPaths">The source paths of the index.</param>
+/// <returns>The names, as the report writes them, of the files with line data whose indexed source was written after the
+/// report. Empty when the report time is not known. A file the index does not have, or whose source is gone, is not listed.</returns>
+/// <remarks>The lines are never shifted to follow the newer source; the caller says "coverage older than the source".</remarks>
+function StaleCoverageFiles(const pData: TCoverageData; const pIndexedPaths: TArray<string>): TArray<string>;
+
 implementation
 
 uses
