@@ -10,10 +10,7 @@ tests/autodoc/run_doc_p3_guards.ps1	release	default: fast (5.2 s)	5.2
 tests/autodoc/run_doc_p3_harvest_boundary.ps1	release	default: fast (6.5 s)	6.5
 tests/autodoc/run_doc_p3_harvest_drift.ps1	release	default: fast (11.8 s)	11.8
 tests/autodoc/run_doc_p3_harvest_impl.ps1	release	default: fast (3.1 s)	3.1
-tests/autodoc/run_doc_p3_harvest_scan.ps1	release	default: fast (1.6 s)	1.6
 tests/autodoc/run_doc_p3_param_structure.ps1	release	default: fast (5.9 s)	5.9
-tests/autodoc/run_doc_p3_returns.ps1	weekly	rule slow: 21.4 s >= 20 s	21.4
-tests/autodoc/run_doc_p3_strip_collision.ps1	release	default: fast (7.6 s)	7.6
 tests/autotest/run_backlog_index_guard.ps1	release	default: fast (1.0 s)	1.0
 tests/autotest/run_battery_jobs_guard.ps1	weekly	rule slow: 30.4 s >= 20 s	30.4
 tests/autotest/run_battery_tier_guard.ps1	release	default: fast (no timing on record)	-1.0

@@ -63,6 +63,7 @@ type
     [TestCase('B: the JSON-mode re-check of the same strip exits 0', 'b14')]
     [TestCase('B IMPORTANT: --json also reports skippedCount:1', 'b15')]
     [TestCase('B IMPORTANT: --json skippedFiles names the OTHER file', 'b16')]
+    [Test]
     procedure Check(const pId: string);
   end;
 
