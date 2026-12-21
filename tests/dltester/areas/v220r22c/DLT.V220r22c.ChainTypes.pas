@@ -32,7 +32,7 @@ type
     FDb: string;
     FLibDb: string;
     FSetupError: string;
-    function Bound(const pDb, pFile: string; pLine: Integer; const pName: string; const pRcv: string = ''): string;
+    function Bound(const pDb, pFile: string; pLine: Integer; const pName: string; const pRcv: string = ''): string;  // dl:ok primitive-obsession@61dc -- REVIEWED 2026-12-21 LZ22-8: test helper with named string params; a record type would add nothing to a single fixture
     function Proj(pLine: Integer; const pName: string; const pRcv: string = ''): string;
     function Lib(pLine: Integer; const pName: string; const pRcv: string = ''): string;
   public
@@ -158,7 +158,7 @@ function TDLV220r22cChainTypesTest.Bound(const pDb, pFile: string; pLine: Intege
 begin
   var Q: string:=
     'SELECT MAX(COALESCE((SELECT qualified_name FROM symbols WHERE id=r.symbol_id), r.external_target, '''')) AS b ' +
-    'FROM refs r JOIN files f ON f.id=r.file_id WHERE f.path LIKE ''%\' + pFile + ''' AND r.start_line=' +
+    'FROM refs r JOIN files f ON f.id=r.file_id WHERE f.path LIKE ''%\' + pFile + ''' AND r.start_line=' +  // dl:ok sql-like-leading-wildcard@710e -- REVIEWED 2026-12-21 LZ22-8: fixture value: SQL text is the query under test against a tiny copy DB
     IntToStr(pLine) + ' AND r.name_text=''' + pName + ''' AND r.kind IN (''call'', ''member-access'')';
   if pRcv <> '' then
     Q:= Q + ' AND r.receiver_text=''' + pRcv.Replace('''', '''''') + '''';

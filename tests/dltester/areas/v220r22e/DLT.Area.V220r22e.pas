@@ -8,6 +8,6 @@ interface
 implementation
 
 uses
-  DLT.V220r22e.SimpleTypeHelpers;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-21 v220 R22E: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V220r22e.SimpleTypeHelpers;  // dl:ok unused-unit-in-uses@89e8 -- REVIEWED 2026-12-21 v220 R22E: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

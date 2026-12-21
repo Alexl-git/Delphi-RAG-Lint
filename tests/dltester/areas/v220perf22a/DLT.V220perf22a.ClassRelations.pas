@@ -75,7 +75,7 @@ end;
 function BuildAll(const pStore: ISymbolStore): string;
 begin
   Result:= '';
-  for var LPass: Integer:= 1 to PASSES do
+  for var LPass: Integer:= 1 to PASSES do  // dl:ok unused-loop-variable@985a -- REVIEWED 2026-12-21 LZ22-8: repeat count: the loop body is the measured operation, the index is not needed
   begin
     Result:= '';
     for var Q: string in METHODS do

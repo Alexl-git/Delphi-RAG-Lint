@@ -8,6 +8,6 @@ interface
 implementation
 
 uses
-  DLT.V220r22d.ListElement;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V220r22d.ListElement;  // dl:ok unused-unit-in-uses@5ba2 -- REVIEWED 2026-12-21 LZ22-8: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
