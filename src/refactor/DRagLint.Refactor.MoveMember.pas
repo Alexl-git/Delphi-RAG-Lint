@@ -106,26 +106,864 @@ function RenderMoveMemberPlan(const pPlan: TMoveMemberPlan): string;
 
 implementation
 
+uses
+  System.SysUtils, System.Classes, System.StrUtils, System.Variants, System.IOUtils, System.Generics.Collections,
+  System.Generics.Defaults,
+  FireDAC.Comp.Client,
+  DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite;
+
+const
+  CRoutineKinds: array[0..4] of string = ('function', 'procedure', 'method', 'constructor', 'destructor');
+  CSectionKeywords: array[0..4] of string = ('type', 'const', 'resourcestring', 'var', 'threadvar');
+  { first words that end a declaration section: what may follow a lone declaration whose keyword moves with it }
+  CSectionEnders: array[0..15] of string = ('implementation', 'type', 'const', 'var', 'resourcestring', 'threadvar',
+    'procedure', 'function', 'constructor', 'destructor', 'class', 'end.', 'initialization', 'finalization', 'uses',
+    'exports');
+  CIntf    = 'interface';
+  CImpl    = 'implementation';
+  CProgram = 'program';
+  CCrLf    = #13#10;
+  CNewLine = '\n';
+
+type
+  /// <summary>One uses entry of a unit, as indexed.</summary>
+  TUseRow = record
+    UnitName: string;
+    Section: string;
+    Line: Integer;
+    EndLine: Integer;
+    EndCol: Integer;
+    FromInclude: Boolean;
+  end;
+
+  /// <summary>One unit file the plan reads or edits: its lines, section lines and uses rows.</summary>
+  TUnitText = class
+  public
+    FileId: Int64;
+    Path: string;
+    Name: string;
+    Lines: TStringList;
+    IntfLine: Integer;   // the 'interface' line; 0 = none (a program)
+    ImplLine: Integer;   // the 'implementation' line; 0 = none
+    BodyAnchor: Integer; // the line a moved body goes above: 'initialization' / 'finalization', else the final 'end.'
+    UsesRows: TArray<TUseRow>;
+    constructor Create(pFileId: Int64; const pPath: string);
+    destructor Destroy; override;
+    function Trimmed(pLine: Integer): string;
+    function IsBlank(pLine: Integer): Boolean;
+    function SectionAt(pLine: Integer): string;
+  end;
+
+  /// <summary>One uses entry the plan needs: unit FileId must see UnitName from Section.</summary>
+  TNeed = record
+    FileId: Int64;
+    UnitName: string;
+    UnitFileId: Int64;   // the needed unit's file; 0 = not a project unit
+    Section: string;
+  end;
+
+  /// <summary>A line range of the source that moves and the range deleted with it.</summary>
+  TMovedPart = record
+    TextLo: Integer;
+    TextHi: Integer;
+    DelLo: Integer;
+    DelHi: Integer;
+    Keyword: string;     // non-routine: the section keyword the target needs ('type', 'const', ...)
+  end;
+
+  /// <summary>Raised inside the planner to stop with a refusal; never leaves PlanMoveMember.</summary>
+  EMmRefused = class(Exception)
+  public
+    Why: TMoveMemberRefusal;
+    constructor Create(pWhy: TMoveMemberRefusal; const pReason: string);
+  end;
+
+  /// <summary>One planning run. Owns the unit texts; reads the index through one connection.</summary>
+  TMovePlanner = class
+  strict private
+    FStore: ISymbolStore;
+    FConn: TFDConnection;
+    FReq: TMoveMemberRequest;
+    FUnits: TObjectDictionary<Int64, TUnitText>;
+    FUnitNames: TDictionary<Int64, string>;
+    FNeeds: TList<TNeed>;
+    FEdits: TList<TTextEdit>;
+    FGroup: string;
+    { the symbol }
+    FId: Int64;
+    FName: string;
+    FQName: string;
+    FKind: string;
+    FFileId: Int64;
+    FStart: Integer;
+    FEnd: Integer;
+    FImplStart: Integer;
+    FImplEnd: Integer;
+    FIsRoutine: Boolean;
+    FUnresolvedHeader: Boolean;
+    FUnresolvedBody: Boolean;
+    { the target }
+    FTargetId: Int64;
+    function Query(const pSql: string; const pArgs: array of Variant): TFDQuery;
+    function UnitText(pFileId: Int64): TUnitText;
+    function UnitName(pFileId: Int64): string;
+    function InMovedText(pLine: Integer): Boolean;
+    procedure FindSymbol;
+    procedure FindTargetUnit;
+    procedure CheckShape;
+    procedure CheckClash;
+    procedure AddNeed(pFileId: Int64; const pUnitName: string; pUnitFileId: Int64; const pSection: string);
+    procedure CollectDependencies;
+    procedure CollectUsers;
+    procedure CheckUnresolvedAndDfm;
+    function MovedPart(pLo, pHi: Integer; pNonRoutine: Boolean): TMovedPart;
+    procedure AddEdit(pKind: TTextEditKind; pFileId: Int64; pLine, pCol, pEndLine: Integer; const pText, pExpect: string;
+      pExpectLine: Integer);
+    procedure PlanMove;
+    procedure PlanUses(var pPlan: TMoveMemberPlan);
+    procedure CheckCycles;
+    procedure CheckRootsAndFresh;
+  public
+    constructor Create(const pStore: ISymbolStore; const pReq: TMoveMemberRequest);
+    destructor Destroy; override;
+    procedure Run(var pPlan: TMoveMemberPlan);
+  end;
+
+constructor EMmRefused.Create(pWhy: TMoveMemberRefusal; const pReason: string);
+begin
+  inherited Create(pReason);
+  Why:= pWhy;
+end;
+
+{ Stops the plan with a refusal. }
+procedure Refuse(pWhy: TMoveMemberRefusal; const pFmt: string; const pArgs: array of const);
+begin
+  raise EMmRefused.Create(pWhy, Format(pFmt, pArgs));
+end;
+
 function TMoveMemberPlan.Refused: Boolean;
 begin
   Result:= Refusal <> mmrNone;
 end;
 
 function MoveMemberRefusalCode(pRefusal: TMoveMemberRefusal): string;
+const
+  CCodes: array[TMoveMemberRefusal] of string = ('none', 'bad-request', 'no-target', 'ambiguous-target',
+    'no-target-unit', 'not-unit-level', 'implementation-only', 'type-with-methods', 'name-clash', 'not-visible',
+    'uses-cycle', 'dfm-reference', 'ambiguous-reference', 'caller-outside-index', 'stale-file', 'unparsed-site');
 begin
-  Result:= 'none';
+  Result:= CCodes[pRefusal];
+end;
+
+{ The first word of a trimmed, lowercased line ('end.' keeps its dot). }
+function FirstWord(const pText: string): string;
+begin
+  var I:= 1;
+  while (I <= Length(pText)) and CharInSet(pText[I], ['a'..'z', '0'..'9', '_', '.']) do Inc(I);
+  Result:= Copy(pText, 1, I - 1);
+end;
+
+function IsCommentLine(const pTrimmed: string): Boolean;
+begin
+  Result:= StartsStr('//', pTrimmed) or (StartsStr('{', pTrimmed) and not StartsStr('{$', pTrimmed)) or
+    StartsStr('(*', pTrimmed);
+end;
+
+{ TUnitText }
+
+constructor TUnitText.Create(pFileId: Int64; const pPath: string);
+begin
+  inherited Create;
+  FileId:= pFileId;
+  Path:= pPath;
+  Name:= ChangeFileExt(ExtractFileName(pPath), '');
+  Lines:= TStringList.Create;
+  Lines.Text:= TFile.ReadAllText(pPath);
+  for var L:= 1 to Lines.Count do
+  begin
+    var W:= FirstWord(Trimmed(L));
+    if (W = CIntf) and (IntfLine = 0) then IntfLine:= L
+    else if (W = CImpl) and (ImplLine = 0) then ImplLine:= L
+    else if ((W = 'initialization') or (W = 'finalization')) and (ImplLine > 0) and (BodyAnchor = 0) then BodyAnchor:= L;
+  end;
+  if BodyAnchor = 0 then
+    for var L:= Lines.Count downto 1 do
+      if StartsStr('end.', Trimmed(L)) then
+      begin
+        BodyAnchor:= L;
+        Break;
+      end;
+end;
+
+destructor TUnitText.Destroy;
+begin
+  Lines.Free;
+  inherited Destroy;
+end;
+
+function TUnitText.Trimmed(pLine: Integer): string;
+begin
+  if (pLine < 1) or (pLine > Lines.Count) then Exit('');
+  Result:= LowerCase(Trim(Lines[pLine - 1]));
+end;
+
+function TUnitText.IsBlank(pLine: Integer): Boolean;
+begin
+  Result:= (pLine >= 1) and (pLine <= Lines.Count) and (Trim(Lines[pLine - 1]) = '');
+end;
+
+{ The uses section a reference on this line needs. }
+function TUnitText.SectionAt(pLine: Integer): string;
+begin
+  if IntfLine = 0 then Exit(CProgram);
+  Result:= IfThen((ImplLine = 0) or (pLine < ImplLine), CIntf, CImpl);
+end;
+
+{ TMovePlanner }
+
+constructor TMovePlanner.Create(const pStore: ISymbolStore; const pReq: TMoveMemberRequest);
+begin
+  inherited Create;
+  FStore:= pStore;
+  FConn:= (pStore as TSQLiteSymbolStore).GetConnection;
+  FReq:= pReq;
+  FGroup:= 'move-member:' + pReq.Symbol;
+  FUnits:= TObjectDictionary<Int64, TUnitText>.Create([doOwnsValues]);
+  FUnitNames:= TDictionary<Int64, string>.Create;
+  FNeeds:= TList<TNeed>.Create;
+  FEdits:= TList<TTextEdit>.Create;
+end;
+
+destructor TMovePlanner.Destroy;
+begin
+  FEdits.Free;
+  FNeeds.Free;
+  FUnitNames.Free;
+  FUnits.Free;
+  inherited Destroy;
+end;
+
+{ An open query; params are :a, :b, ... in order. The caller frees it. }
+function TMovePlanner.Query(const pSql: string; const pArgs: array of Variant): TFDQuery;
+begin
+  Result:= TFDQuery.Create(nil);
+  try
+    Result.Connection:= FConn;
+    Result.SQL.Text:= pSql;
+    for var I:= 0 to High(pArgs) do
+      Result.ParamByName(Chr(Ord('a') + I)).Value:= pArgs[I];
+    Result.Open;  // dl:ok dataset-open-without-close -- REVIEWED 2026-12-20 F20: a query factory -- every caller frees the returned query in its own finally (Free closes it); the except frees it when Open raises
+  except
+    Result.Free;
+    raise;
+  end;
+end;
+
+function TMovePlanner.UnitName(pFileId: Int64): string;
+begin
+  if FUnitNames.TryGetValue(pFileId, Result) then Exit;
+  Result:= '';
+  var Q:= Query('SELECT path FROM files WHERE id = :a', [pFileId]);
+  try
+    if not Q.Eof then Result:= ChangeFileExt(ExtractFileName(Q.Fields[0].AsString), '');
+  finally
+    Q.Free;
+  end;
+  FUnitNames.Add(pFileId, Result);
+end;
+
+function TMovePlanner.UnitText(pFileId: Int64): TUnitText;
+begin
+  if FUnits.TryGetValue(pFileId, Result) then Exit;
+  var Path:= '';
+  var Q:= Query('SELECT path FROM files WHERE id = :a', [pFileId]);
+  try
+    if not Q.Eof then Path:= Q.Fields[0].AsString;
+  finally
+    Q.Free;
+  end;
+  if (Path = '') or not TFile.Exists(Path) then
+    Refuse(mmrCallerOutsideIndex, '%s: the index names this file but it is not on disk', [ExtractFileName(Path)]);
+  Result:= TUnitText.Create(pFileId, Path);
+  FUnits.Add(pFileId, Result);
+  var Rows: TArray<TUseRow>:= nil;
+  Q:= Query('SELECT unit_name, section, start_line, COALESCE(end_line, 0), COALESCE(end_col, 0), ' +
+    'CASE WHEN origin_path IS NULL THEN 0 ELSE 1 END FROM unit_uses WHERE file_id = :a ORDER BY start_line, start_col',
+    [pFileId]);
+  try
+    while not Q.Eof do
+    begin
+      var R: TUseRow;
+      R.UnitName:= Q.Fields[0].AsString;
+      R.Section:= LowerCase(Q.Fields[1].AsString);
+      R.Line:= Q.Fields[2].AsInteger;
+      R.EndLine:= Q.Fields[3].AsInteger;
+      R.EndCol:= Q.Fields[4].AsInteger;
+      R.FromInclude:= Q.Fields[5].AsInteger <> 0;
+      Rows:= Rows + [R];
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+  Result.UsesRows:= Rows;
+end;
+
+function TMovePlanner.InMovedText(pLine: Integer): Boolean;
+begin
+  Result:= ((pLine >= FStart) and (pLine <= FEnd)) or ((FImplStart > 0) and (pLine >= FImplStart) and (pLine <= FImplEnd));
+end;
+
+procedure TMovePlanner.FindSymbol;
+begin
+  var Q:= Query('SELECT s.id, s.name, s.qualified_name, s.kind, s.file_id, COALESCE(s.section, ''''), s.start_line, ' +
+    's.end_line, COALESCE(s.impl_start_line, 0), COALESCE(s.impl_end_line, 0), COALESCE(p.kind, '''') ' +
+    'FROM symbols s LEFT JOIN symbols p ON p.id = s.parent_id WHERE s.qualified_name = :a COLLATE NOCASE ' +
+    'ORDER BY s.file_id, s.start_line', [FReq.Symbol]);
+  try
+    var Rows:= 0;
+    var Found:= 0;
+    var Section:= '';
+    var Where: TArray<string>:= nil;
+    while not Q.Eof do
+    begin
+      Inc(Rows);
+      if Q.Fields[10].AsString = 'unit' then
+      begin
+        Inc(Found);
+        FId:= Q.Fields[0].AsLargeInt;
+        FName:= Q.Fields[1].AsString;
+        FQName:= Q.Fields[2].AsString;
+        FKind:= Q.Fields[3].AsString;
+        FFileId:= Q.Fields[4].AsLargeInt;
+        Section:= Q.Fields[5].AsString;
+        FStart:= Q.Fields[6].AsInteger;
+        FEnd:= Q.Fields[7].AsInteger;
+        FImplStart:= Q.Fields[8].AsInteger;
+        FImplEnd:= Q.Fields[9].AsInteger;
+        Where:= Where + [Format('line %d', [FStart])];
+      end;
+      Q.Next;
+    end;
+    if (Found = 0) and (Rows > 0) then
+      Refuse(mmrNotUnitLevel, '%s: not a unit-level symbol (class members move in a later slice)', [FReq.Symbol]);
+    if Found = 0 then Refuse(mmrNoTarget, '%s: no symbol of that name in the index', [FReq.Symbol]);
+    if Found > 1 then
+      Refuse(mmrAmbiguousTarget, '%s: %d unit-level symbols carry that name (%s)', [FReq.Symbol, Found,
+        string.Join(', ', Where)]);
+    FIsRoutine:= MatchText(FKind, CRoutineKinds);
+    if SameText(Section, CImpl) then
+      Refuse(mmrImplementationOnly, '%s is declared in the implementation section only; declare it in the interface ' +
+        'first', [FReq.Symbol]);
+  finally
+    Q.Free;
+  end;
+end;
+
+procedure TMovePlanner.FindTargetUnit;
+begin
+  var Q:= Query('SELECT id, path FROM files WHERE path LIKE :a ORDER BY id', ['%' + FReq.TargetUnit + '.pas']);
+  try
+    var Found:= 0;
+    while not Q.Eof do
+    begin
+      if SameText(ChangeFileExt(ExtractFileName(Q.Fields[1].AsString), ''), FReq.TargetUnit) then
+      begin
+        Inc(Found);
+        FTargetId:= Q.Fields[0].AsLargeInt;
+      end;
+      Q.Next;
+    end;
+    if Found = 0 then Refuse(mmrNoTargetUnit, '%s: no unit of that name in the index', [FReq.TargetUnit]);
+    if Found > 1 then Refuse(mmrNoTargetUnit, '%s: %d files carry that unit name', [FReq.TargetUnit, Found]);
+  finally
+    Q.Free;
+  end;
+  if FTargetId = FFileId then Refuse(mmrBadRequest, '%s already lives in %s', [FReq.Symbol, FReq.TargetUnit]);
+end;
+
+procedure TMovePlanner.CheckShape;
+begin
+  if FIsRoutine then Exit;
+  var Q:= Query('SELECT name, impl_start_line FROM symbols WHERE parent_id = :a AND COALESCE(impl_start_line, 0) > 0 ' +
+    'ORDER BY impl_start_line LIMIT 1', [FId]);
+  try
+    if not Q.Eof then
+      Refuse(mmrTypeWithMethods, '%s: its method %s has a body (line %d); types with methods move in a later slice',
+        [FReq.Symbol, Q.Fields[0].AsString, Q.Fields[1].AsInteger]);
+  finally
+    Q.Free;
+  end;
+end;
+
+procedure TMovePlanner.CheckClash;
+begin
+  var Q:= Query('SELECT s.start_line FROM symbols s JOIN symbols p ON p.id = s.parent_id WHERE s.file_id = :a ' +
+    'AND p.kind = ''unit'' AND s.name = :b COLLATE NOCASE ORDER BY s.start_line LIMIT 1', [FTargetId, FName]);
+  try
+    if not Q.Eof then
+      Refuse(mmrNameClash, '%s.pas:%d already declares %s', [UnitName(FTargetId), Q.Fields[0].AsInteger, FName]);
+  finally
+    Q.Free;
+  end;
+end;
+
+{ Records that unit pFileId must see pUnitName from pSection; an interface need wins over an implementation one. }
+procedure TMovePlanner.AddNeed(pFileId: Int64; const pUnitName: string; pUnitFileId: Int64; const pSection: string);
+begin
+  for var I:= 0 to FNeeds.Count - 1 do
+    if (FNeeds[I].FileId = pFileId) and SameText(FNeeds[I].UnitName, pUnitName) then
+    begin
+      if pSection = CIntf then
+      begin
+        var N:= FNeeds[I];
+        N.Section:= CIntf;
+        FNeeds[I]:= N;
+      end;
+      Exit;
+    end;
+  var N: TNeed;
+  N.FileId:= pFileId;
+  N.UnitName:= pUnitName;
+  N.UnitFileId:= pUnitFileId;
+  N.Section:= pSection;
+  FNeeds.Add(N);
+end;
+
+{ What the moved text names: private names refuse, other units become uses entries of the target. }
+procedure TMovePlanner.CollectDependencies;
+begin
+  var Prefix:= LowerCase(FQName) + '.';
+  var Q:= Query('SELECT r.name_text, COALESCE(r.symbol_id, 0), r.start_line, COALESCE(d.qualified_name, ''''), ' +
+    'COALESCE(d.file_id, 0), COALESCE(d.section, ''''), COALESCE(d.start_line, 0) FROM refs r ' +
+    'LEFT JOIN symbols d ON d.id = r.symbol_id WHERE r.file_id = :a AND ((r.start_line BETWEEN :b AND :c) OR ' +
+    '(r.start_line BETWEEN :d AND :e)) ORDER BY r.start_line, r.start_col', [FFileId, FStart, FEnd, FImplStart, FImplEnd]);
+  try
+    while not Q.Eof do
+    begin
+      var Line:= Q.Fields[2].AsInteger;
+      var InHeader:= (Line >= FStart) and (Line <= FEnd);
+      var Sec:= IfThen(InHeader, CIntf, CImpl);
+      var DQName:= Q.Fields[3].AsString;
+      var DFile:= Q.Fields[4].AsLargeInt;
+      if Q.Fields[1].AsLargeInt = 0 then
+      begin
+        if not SameText(Q.Fields[0].AsString, 'Result') then
+          if InHeader then FUnresolvedHeader:= True else FUnresolvedBody:= True;
+      end
+      else if SameText(DQName, FQName) or StartsText(Prefix, DQName) or (DFile = FTargetId) then
+        { its own parts, and what the target declares, need nothing }
+      else if SameText(Q.Fields[5].AsString, CImpl) then
+        Refuse(mmrNotVisible, '%s names %s (%s.pas:%d), declared in the implementation section of %s; the target ' +
+          'cannot see it and it does not move', [FReq.Symbol, Q.Fields[0].AsString, UnitName(DFile),
+          Q.Fields[6].AsInteger, UnitName(DFile)])
+      else
+        AddNeed(FTargetId, UnitName(DFile), DFile, Sec);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+  { an unresolved name may come from any library unit the source uses there: the target gains the ones it lacks }
+  if not (FUnresolvedHeader or FUnresolvedBody) then Exit;
+  var Q2:= Query('SELECT unit_name, section FROM unit_uses WHERE file_id = :a AND target_file_id IS NULL ' +
+    'ORDER BY start_line, start_col', [FFileId]);
+  try
+    while not Q2.Eof do
+    begin
+      var Sec:= LowerCase(Q2.Fields[1].AsString);
+      if (Sec = CIntf) and FUnresolvedHeader then AddNeed(FTargetId, Q2.Fields[0].AsString, 0, CIntf)
+      else if (Sec = CIntf) or ((Sec = CImpl) and FUnresolvedBody) then
+        AddNeed(FTargetId, Q2.Fields[0].AsString, 0, CImpl);
+      Q2.Next;
+    end;
+  finally
+    Q2.Free;
+  end;
+end;
+
+{ Every unit that names the symbol (or a part of it, e.g. an enum value) gains the target. }
+procedure TMovePlanner.CollectUsers;
+begin
+  var Target:= UnitName(FTargetId);
+  var Q:= Query('SELECT r.file_id, r.start_line, COALESCE(e.confidence, ''''), f.path FROM refs r ' +
+    'JOIN files f ON f.id = r.file_id LEFT JOIN call_edges e ON e.ref_id = r.id ' +
+    'WHERE e.target_symbol_id = :a OR r.symbol_id IN (SELECT id FROM symbols WHERE id = :a OR (file_id = :b AND ' +
+    'lower(substr(qualified_name, 1, :c)) = :d)) ORDER BY f.path, r.start_line, r.start_col',
+    [FId, FFileId, Length(FQName) + 1, LowerCase(FQName) + '.']);
+  try
+    while not Q.Eof do
+    begin
+      var FileId:= Q.Fields[0].AsLargeInt;
+      var Line:= Q.Fields[1].AsInteger;
+      var Confidence:= Q.Fields[2].AsString;
+      if (Confidence <> '') and (Confidence <> 'certain') then
+        Refuse(mmrAmbiguousReference, '%s: the reference at %s:%d is %s, not certain', [FReq.Symbol,
+          ExtractFileName(Q.Fields[3].AsString), Line, Confidence]);
+      if (FileId <> FTargetId) and not ((FileId = FFileId) and InMovedText(Line)) then
+      begin
+        var U:= UnitText(FileId);
+        if not SameText(ExtractFileExt(U.Path), '.pas') and not SameText(ExtractFileExt(U.Path), '.dpr') then
+          Refuse(mmrUnparsedSite, '%s:%d names %s; only units and programs gain uses entries', [ExtractFileName(U.Path),
+            Line, FName]);
+        AddNeed(FileId, Target, FTargetId, U.SectionAt(Line));
+      end;
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+procedure TMovePlanner.CheckUnresolvedAndDfm;
+begin
+  var Q:= Query('SELECT f.path, r.start_line FROM refs r JOIN files f ON f.id = r.file_id WHERE r.symbol_id IS NULL ' +
+    'AND r.name_text = :a COLLATE NOCASE AND NOT EXISTS (SELECT 1 FROM call_edges e WHERE e.ref_id = r.id) ' +
+    'ORDER BY f.path, r.start_line LIMIT 1', [FName]);
+  try
+    if not Q.Eof then
+      Refuse(mmrAmbiguousReference, '%s: an unresolved reference %s at %s:%d may name it', [FReq.Symbol, FName,
+        ExtractFileName(Q.Fields[0].AsString), Q.Fields[1].AsInteger]);
+  finally
+    Q.Free;
+  end;
+  Q:= Query('SELECT f.path, p.start_line, p.name FROM dfm_properties p JOIN files f ON f.id = p.file_id ' +
+    'WHERE p.value_text = :a COLLATE NOCASE ORDER BY f.path, p.start_line LIMIT 1', [FName]);
+  try
+    if not Q.Eof then
+      Refuse(mmrDfmReference, '%s: %s:%d names it (%s = %s); a streamed name keeps its unit', [FReq.Symbol,
+        ExtractFileName(Q.Fields[0].AsString), Q.Fields[1].AsInteger, Q.Fields[2].AsString, FName]);
+  finally
+    Q.Free;
+  end;
+end;
+
+{ The moved range pLo..pHi of the source with its `///` lines, the range to delete, and (for a non-routine) the
+  section keyword: deleted too when the declaration was the only one of its section. }
+function TMovePlanner.MovedPart(pLo, pHi: Integer; pNonRoutine: Boolean): TMovedPart;
+begin
+  var Src:= UnitText(FFileId);
+  Result:= Default(TMovedPart);
+  Result.TextLo:= pLo;
+  while StartsStr('///', Src.Trimmed(Result.TextLo - 1)) do Dec(Result.TextLo);
+  Result.TextHi:= pHi;
+  Result.DelLo:= Result.TextLo;
+  Result.DelHi:= pHi;
+  if pNonRoutine then
+  begin
+    var K:= Result.TextLo - 1;
+    while (K >= 1) and not MatchText(FirstWord(Src.Trimmed(K)), CSectionKeywords) do Dec(K);
+    if K < 1 then Refuse(mmrUnparsedSite, '%s:%d: no section keyword above %s', [ExtractFileName(Src.Path), pLo, FName]);
+    Result.Keyword:= FirstWord(Src.Trimmed(K));
+    if Src.Trimmed(K) <> Result.Keyword then
+      Refuse(mmrUnparsedSite, '%s:%d: the section keyword shares its line with a declaration', [ExtractFileName(Src.Path), K]);
+    var Next:= pHi + 1;
+    while (Next <= Src.Lines.Count) and (Src.IsBlank(Next) or IsCommentLine(Src.Trimmed(Next))) do Inc(Next);
+    if (K = Result.TextLo - 1) and ((Next > Src.Lines.Count) or MatchText(FirstWord(Src.Trimmed(Next)), CSectionEnders)) then
+      Result.DelLo:= K;
+  end;
+  if Src.IsBlank(Result.DelLo - 1) and Src.IsBlank(Result.DelHi + 1) then Inc(Result.DelHi);
+end;
+
+procedure TMovePlanner.AddEdit(pKind: TTextEditKind; pFileId: Int64; pLine, pCol, pEndLine: Integer;
+  const pText, pExpect: string; pExpectLine: Integer);
+begin
+  var E:= Default(TTextEdit);
+  E.FilePath:= UnitText(pFileId).Path;
+  E.Kind:= pKind;
+  E.Line:= pLine;
+  E.Col:= pCol;
+  E.EndLine:= pEndLine;
+  E.Text:= pText;
+  E.ExpectText:= pExpect;
+  E.ExpectLine:= pExpectLine;
+  E.Owner:= FGroup;
+  E.AtomGroup:= FGroup;
+  FEdits.Add(E);
+end;
+
+{ The lines pLo..pHi of a unit, CRLF-joined. }
+function LinesOf(pUnit: TUnitText; pLo, pHi: Integer): string;
+begin
+  Result:= '';
+  for var L:= pLo to pHi do
+    Result:= Result + pUnit.Lines[L - 1] + IfThen(L < pHi, CCrLf, '');
+end;
+
+{ The text inserted after line pAfter: a blank line first unless one is there, a blank line after. }
+function Block(pUnit: TUnitText; pAfter: Integer; const pText: string): string;
+begin
+  Result:= IfThen(pUnit.IsBlank(pAfter), '', CCrLf) + pText + CCrLf;
+end;
+
+procedure TMovePlanner.PlanMove;
+begin
+  var Src:= UnitText(FFileId);
+  var Tgt:= UnitText(FTargetId);
+  if (Tgt.ImplLine = 0) or (Tgt.BodyAnchor <= Tgt.ImplLine) then
+    Refuse(mmrUnparsedSite, '%s: no implementation line or no final end.', [ExtractFileName(Tgt.Path)]);
+  var Decl:= MovedPart(FStart, FEnd, not FIsRoutine);
+  var Text:= LinesOf(Src, Decl.TextLo, Decl.TextHi);
+  if not FIsRoutine then Text:= Decl.Keyword + CCrLf + Text;
+  AddEdit(tekDeleteLines, FFileId, Decl.DelLo, 0, Decl.DelHi, '', FName, FStart);
+  AddEdit(tekInsertLines, FTargetId, Tgt.ImplLine - 1, 0, 0, Block(Tgt, Tgt.ImplLine - 1, Text), CImpl, Tgt.ImplLine);
+  if FIsRoutine and (FImplStart > 0) then
+  begin
+    var Body:= MovedPart(FImplStart, FImplEnd, False);
+    AddEdit(tekDeleteLines, FFileId, Body.DelLo, 0, Body.DelHi, '', FName, FImplStart);
+    AddEdit(tekInsertLines, FTargetId, Tgt.BodyAnchor - 1, 0, 0,
+      Block(Tgt, Tgt.BodyAnchor - 1, LinesOf(Src, Body.TextLo, Body.TextHi)), FirstWord(Tgt.Trimmed(Tgt.BodyAnchor)),
+      Tgt.BodyAnchor);
+  end;
+end;
+
+{ Drops the needs a uses clause already meets; turns the rest into edits, one per unit and section. }
+procedure TMovePlanner.PlanUses(var pPlan: TMoveMemberPlan);
+begin
+  var Kept:= TList<TNeed>.Create;
+  try
+    for var N in FNeeds do
+    begin
+      var U:= UnitText(N.FileId);
+      var Have:= '';
+      for var R in U.UsesRows do
+        if SameText(R.UnitName, N.UnitName) and ((Have = '') or (R.Section <> CImpl)) then Have:= R.Section;
+      if Have = '' then Kept.Add(N)
+      else if (N.Section = CIntf) and (Have = CImpl) then
+        Refuse(mmrUnparsedSite, '%s uses %s in its implementation section; the move needs it in the interface',
+          [ExtractFileName(U.Path), N.UnitName]);
+    end;
+    Kept.Sort(TComparer<TNeed>.Construct(
+      function(const pA, pB: TNeed): Integer
+      begin
+        Result:= CompareText(ExtractFileName(UnitText(pA.FileId).Path), ExtractFileName(UnitText(pB.FileId).Path));
+        if Result = 0 then Result:= CompareText(pA.Section, pB.Section);
+        if Result = 0 then Result:= CompareText(pA.UnitName, pB.UnitName);
+      end));
+    FNeeds.Clear;
+    FNeeds.AddRange(Kept);
+  finally
+    Kept.Free;
+  end;
+  var I:= 0;
+  while I < FNeeds.Count do
+  begin
+    var First:= FNeeds[I];
+    var Names: TArray<string>:= nil;
+    while (I < FNeeds.Count) and (FNeeds[I].FileId = First.FileId) and (FNeeds[I].Section = First.Section) do
+    begin
+      Names:= Names + [FNeeds[I].UnitName];
+      var A: TMoveMemberUsesAdd;
+      A.FilePath:= UnitText(First.FileId).Path;
+      A.Section:= First.Section;
+      A.UnitName:= FNeeds[I].UnitName;
+      pPlan.UsesAdded:= pPlan.UsesAdded + [A];
+      Inc(I);
+    end;
+    var U:= UnitText(First.FileId);
+    var Last:= Default(TUseRow);
+    var HaveLast:= False;
+    var Included:= False;
+    for var R in U.UsesRows do
+      if R.Section = First.Section then
+        if R.FromInclude then Included:= True
+        else if (not HaveLast) or (R.EndLine > Last.EndLine) or ((R.EndLine = Last.EndLine) and (R.EndCol > Last.EndCol)) then
+        begin
+          Last:= R;
+          HaveLast:= True;
+        end;
+    var Joined:= string.Join(', ', Names);
+    if HaveLast then
+      AddEdit(tekInsertInLine, First.FileId, Last.EndLine, Last.EndCol, 0, ', ' + Joined, '', 0)
+    else if Included or (First.Section = CProgram) then
+      Refuse(mmrUnparsedSite, '%s: its %s uses clause is not in the unit text (include) or missing', [ExtractFileName(U.Path),
+        First.Section])
+    else
+    begin
+      var Anchor:= if First.Section = CIntf then U.IntfLine else U.ImplLine;
+      if Anchor = 0 then
+        Refuse(mmrUnparsedSite, '%s: no %s line for a new uses clause', [ExtractFileName(U.Path), First.Section]);
+      AddEdit(tekInsertLines, First.FileId, Anchor, 0, 0, CCrLf + 'uses ' + Joined + ';', First.Section, Anchor);
+    end;
+  end;
+end;
+
+{ Adds the edge pFrom -> pTo to a uses graph once. }
+procedure AddGraphEdge(pGraph: TObjectDictionary<Int64, TList<Int64>>; pFrom, pTo: Int64);
+begin
+  var L: TList<Int64>;
+  if not pGraph.TryGetValue(pFrom, L) then
+  begin
+    L:= TList<Int64>.Create;
+    pGraph.Add(pFrom, L);
+  end;
+  if not L.Contains(pTo) then L.Add(pTo);
+end;
+
+{ A planned interface uses entry X -> Y closes a cycle when Y already reaches X through interface uses. }
+procedure TMovePlanner.CheckCycles;
+begin
+  var Graph:= TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
+  try
+    var Q:= Query('SELECT file_id, target_file_id FROM unit_uses WHERE section = ''interface'' AND ' +
+      'target_file_id IS NOT NULL ORDER BY file_id, start_line', []);
+    try
+      while not Q.Eof do
+      begin
+        AddGraphEdge(Graph, Q.Fields[0].AsLargeInt, Q.Fields[1].AsLargeInt);
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+    for var N in FNeeds do
+      if (N.Section = CIntf) and (N.UnitFileId > 0) then AddGraphEdge(Graph, N.FileId, N.UnitFileId);
+    for var N in FNeeds do
+    begin
+      if (N.Section <> CIntf) or (N.UnitFileId = 0) then Continue;
+      { breadth-first from the needed unit back to the one that needs it }
+      var Parent:= TDictionary<Int64, Int64>.Create;
+      var Queue:= TQueue<Int64>.Create;
+      try
+        Parent.Add(N.UnitFileId, 0);
+        Queue.Enqueue(N.UnitFileId);
+        while Queue.Count > 0 do
+        begin
+          var At:= Queue.Dequeue;
+          var Next: TList<Int64>;
+          if not Graph.TryGetValue(At, Next) then Continue;
+          for var T in Next do
+          begin
+            if T = N.FileId then
+            begin
+              var Chain:= UnitName(N.FileId);
+              var Back: TArray<string>:= [];
+              var C:= At;
+              while C <> 0 do
+              begin
+                Back:= [UnitName(C)] + Back;
+                C:= Parent[C];
+              end;
+              Refuse(mmrUsesCycle, '%s would need %s in its interface uses: %s -> %s -> %s (E2047)',
+                [UnitName(N.FileId), N.UnitName, Chain, string.Join(' -> ', Back), Chain]);
+            end;
+            if not Parent.ContainsKey(T) then
+            begin
+              Parent.Add(T, At);
+              Queue.Enqueue(T);
+            end;
+          end;
+        end;
+      finally
+        Queue.Free;
+        Parent.Free;
+      end;
+    end;
+  finally
+    Graph.Free;
+  end;
+end;
+
+procedure TMovePlanner.CheckRootsAndFresh;
+begin
+  var Seen:= TDictionary<string, Boolean>.Create;
+  try
+    for var E in FEdits do
+    begin
+      var Key:= LowerCase(E.FilePath);
+      if Seen.ContainsKey(Key) then Continue;
+      Seen.Add(Key, True);
+      if Length(FReq.Roots) > 0 then
+      begin
+        var Inside:= False;
+        for var R in FReq.Roots do
+          if StartsText(IncludeTrailingPathDelimiter(ExpandFileName(R)), ExpandFileName(E.FilePath)) then Inside:= True;
+        if not Inside then
+          Refuse(mmrCallerOutsideIndex, '%s lies outside the roots the plan may edit', [ExtractFileName(E.FilePath)]);
+      end;
+      if not IsFileCurrent(FStore, E.FilePath) then
+        Refuse(mmrStaleFile, '%s changed since it was indexed; reindex, then plan again', [ExtractFileName(E.FilePath)]);
+    end;
+  finally
+    Seen.Free;
+  end;
+end;
+
+procedure TMovePlanner.Run(var pPlan: TMoveMemberPlan);
+begin
+  if (Trim(FReq.Symbol) = '') or (Trim(FReq.TargetUnit) = '') then
+    Refuse(mmrBadRequest, 'a symbol and a target unit are both required', []);
+  FindSymbol;
+  pPlan.Kind:= FKind;
+  FindTargetUnit;
+  CheckShape;
+  CheckClash;
+  CollectDependencies;
+  CollectUsers;
+  CheckUnresolvedAndDfm;
+  PlanMove;
+  PlanUses(pPlan);
+  CheckCycles;
+  CheckRootsAndFresh;
+  FEdits.Sort(TComparer<TTextEdit>.Construct(
+    function(const pA, pB: TTextEdit): Integer
+    begin
+      Result:= CompareText(ExtractFileName(pA.FilePath), ExtractFileName(pB.FilePath));
+      if Result = 0 then Result:= pA.Line - pB.Line;
+      if Result = 0 then Result:= pA.Col - pB.Col;
+    end));
+  pPlan.Edits:= FEdits.ToArray;
 end;
 
 function PlanMoveMember(const pStore: ISymbolStore; const pRequest: TMoveMemberRequest): TMoveMemberPlan;
 begin
   Result:= Default(TMoveMemberPlan);
-  Result.Refusal:= mmrBadRequest;
-  Result.Reason:= 'not implemented';
+  Result.Symbol:= pRequest.Symbol;
+  Result.TargetUnit:= pRequest.TargetUnit;
+  if (pStore = nil) or (pStore is not TSQLiteSymbolStore) then
+  begin
+    Result.Refusal:= mmrNoTarget;
+    Result.Reason:= 'no SQLite index';
+    Exit;
+  end;
+  var Planner:= TMovePlanner.Create(pStore, pRequest);
+  try
+    try
+      Planner.Run(Result);
+    except
+      on E: EMmRefused do
+      begin
+        Result.Refusal:= E.Why;
+        Result.Reason:= E.Message;
+        Result.Edits:= nil;
+        Result.UsesAdded:= nil;
+      end;
+    end;
+  finally
+    Planner.Free;
+  end;
 end;
 
 function RenderMoveMemberPlan(const pPlan: TMoveMemberPlan): string;
 begin
-  Result:= '';
+  var Lines: TArray<string>:= [Format('move-member %s -> %s', [pPlan.Symbol, pPlan.TargetUnit])];
+  if pPlan.Refused then
+    Lines:= Lines + [Format('refused: %s: %s', [MoveMemberRefusalCode(pPlan.Refusal), pPlan.Reason])]
+  else
+  begin
+    Lines:= Lines + ['kind: ' + pPlan.Kind];
+    for var A in pPlan.UsesAdded do
+      Lines:= Lines + [Format('uses: %s %s +%s', [ExtractFileName(A.FilePath), A.Section, A.UnitName])];
+    for var E in pPlan.Edits do
+      case E.Kind of
+        tekDeleteLines: Lines:= Lines + [Format('delete %s:%d-%d', [ExtractFileName(E.FilePath), E.Line, E.EndLine])];
+        tekInsertLines: Lines:= Lines + [Format('insert %s:after %d "%s"', [ExtractFileName(E.FilePath), E.Line,
+          E.Text.Replace(CCrLf, CNewLine)])];
+      else
+        Lines:= Lines + [Format('insert %s:%d:%d "%s"', [ExtractFileName(E.FilePath), E.Line, E.Col, E.Text])];
+      end;
+  end;
+  Result:= string.Join(CCrLf, Lines);
 end;
 
 end.
