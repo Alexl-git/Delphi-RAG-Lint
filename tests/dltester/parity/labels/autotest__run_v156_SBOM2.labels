@@ -1,0 +1,46 @@
+# autotest__run_v156_SBOM2	static+runtime labels; seed log: C:/TEMP/claude/lanes/v171/PSF09/scratch/seed\tests__autotest__run_v156_SBOM2.ps1.log
+<*> SCHEMA valid against the vendored CycloneDX 1.6 schema	static+runtime	3	
+setup: project fixture indexed	static+runtime	1	
+setup: library fixture indexed	static+runtime	1	
+map: detailed segment list present, names AppMain / SharedUnit / SbomApp	static+runtime	1	
+M exit 0	static+runtime	1	
+M stdout parses as JSON	static+runtime	1	
+M the six components are all still there (nothing dropped)	static+runtime	1	
+M metadata names the map file and says MAP input was read	static+runtime	1	
+M application: linked = yes, its three units linked, none not linked	static+runtime	1	
+M RTL: partial; System + SysInit linked, System.FixRtl NOT linked	static+runtime	1	
+M Spring4D: linked = no, its unit listed as not linked, component kept	static+runtime	1	
+M Acme directory and the sourceless units: linked = no	static+runtime	1	
+M units the MAP names that no indexed source reaches are listed (System.SysUtils); closure units are not	static+runtime	1	
+M stderr NOTE counts the not-linked units	static+runtime	1	
+M the document still says what the MAP cannot see (compositions incomplete)	static+runtime	1	
+M1 setup: the lines of M=SharedUnit were removed	static+runtime	1	
+M1 exit 0, parses	static+runtime	1	
+M1 SharedUnit flips to not linked, the application to partial	static+runtime	1	
+M2 exit 0, parses	static+runtime	1	
+M2 an extra M=AcmeGrid segment flips the Acme directory to partial	static+runtime	1	
+M3 no --map: exit 0, no linked / notLinkedUnit property anywhere	static+runtime	1	
+M4 a MAP that does not exist: exit 1, named, no document	static+runtime	1	
+M4 a MAP without the detailed segment list: exit 1, says so, no document	static+runtime	1	
+M4 --map without a value: usage, exit 2	static+runtime	1	
+B exit 0	static+runtime	1	
+B stdout parses as JSON	static+runtime	1	
+B metadata names the profile	static+runtime	1	
+B SBOM creator: metadata.authors name + email	static+runtime	1	
+B application: SHA-512, version, filename / executable / archive / structured	static+runtime	1	
+B application licence is unfilled with a reason, none invented	static+runtime	1	
+B RTL: supplier, version and licence filled from the catalogue, so NOT in the unfilled list	static+runtime	1	
+B RTL: no deployable file of its own: filename and hash are unfilled with the reason	static+runtime	1	
+B Acme (no catalogue row): no supplier object invented, supplier / version / licence unfilled	static+runtime	1	
+B the unfilled count in the metadata equals the unfilled properties in the document	static+runtime	1	
+B stderr summarises the unfilled fields	static+runtime	1	
+B --map still applies together with --bsi	static+runtime	1	
+B1 exit 0, parses	static+runtime	1	
+B1 without --exe the application has no hash, and says why	static+runtime	1	
+B1 without --app-version no version is invented	static+runtime	1	
+B2 without --creator the SBOM creator is unfilled, metadata.authors is absent	static+runtime	1	
+B5 a --exe without an MZ header: filename and hash filled, executable / archive / structured NOT claimed	static+runtime	1	
+B3 the plain document (no --bsi) has no bsi properties, and keeps the "unknown supplier" component	static+runtime	1	
+B4 --creator without a value: usage, exit 2	static+runtime	1	
+B4 --creator-email that is not an address: exit 2, named, no document	static+runtime	1	
+B6 github/bitbucket purls are lowercase (purl spec: type, namespace and name)	static+runtime	1	

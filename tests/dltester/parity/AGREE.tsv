@@ -1623,3 +1623,15 @@ autotest__run_migrate_ddl_raises	e59e453bf	PASS	PASS	exe
 autotest__run_ghost_no_inplace_write	e59e453bf	PASS	PASS	exe
 autotest__run_v1511_RENAME_t09_gate	e59e453bf	PASS	PASS	exe
 autotest__run_q2rules	82a8246b4	PASS	PASS	exe
+autotest__run_v156_GCPM	3899eb40a	PASS	PASS	exe
+autotest__run_v156_GCPP	3899eb40a	PASS	PASS	exe
+autotest__run_v156_GCR2	3899eb40a	PASS	PASS	exe
+autotest__run_v156_SBOM2	3899eb40a	PASS	PASS	exe
+autotest__run_v156_USESFIX	3899eb40a	PASS	PASS	exe
+autotest__run_v156_w2frame_guard	3899eb40a	PASS	PASS	exe
+autotest__run_v160_FRAME_gridmodel	3899eb40a	PASS	PASS	exe
+autotest__run_v160_FRREAD_gridread	3899eb40a	PASS	PASS	exe
+autotest__run_v161_FRAME2_schema	3899eb40a	PASS	PASS	exe
+autotest__run_v161_FR2EVENTS	3899eb40a	PASS	PASS	exe
+autotest__run_v163_FR3WRITE	3899eb40a	PASS	PASS	exe
+autotest__run_v158_viewer_driver	3899eb40a	PASS	PASS	exe

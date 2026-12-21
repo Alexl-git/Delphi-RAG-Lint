@@ -1,0 +1,22 @@
+# autotest__run_v161_FR2EVENTS	static+runtime labels; seed log: C:/TEMP/claude/lanes/v171/PSF09/scratch/seed\tests__autotest__run_v161_FR2EVENTS.ps1.log
+C0 the schema-7 repository of the fixture rows is made	static+runtime	1	
+C1 dry run: exit 0, the plan line, 5 changes / 2 blocked, the QTY handler, the PRICE remark, the dry-run line, no file changed	static+runtime	1	
+C2 --json: one object; verb, mode dry-run, the same plan, layout, 3 handlers, 5 changes, not written	static+runtime	1	
+C3 no --to: exit 2, nothing written	static+runtime	1	
+C4 a view the form does not have: exit 1	static+runtime	1	
+C5 a component that is no grid view: exit 1	static+runtime	1	
+C6 a --select file without the plan line: exit 2, no file changed	static+runtime	1	
+C7 a --select file naming a blocked id: exit 2, no file changed	static+runtime	1	
+C8 --dry-run wins over --apply	static+runtime	1	
+C9 --apply: 3 applied, the DFM and the unit written, a backup of each beside it	static+runtime	1	
+C10 the banded view by --select all: layout DBBanded, mode select, 1 applied (OnGetCellHint), written	static+runtime	1	
+C11 a second run adds nothing: only the 2 blocked changes, the new handlers reported as assigned, no file changed	static+runtime	1	
+C12 a repository that does not exist: exit 1	static+runtime	1	
+C13 the layout view: layout DBLayout, both items, 2 applied, OnCustomDrawCell generated	static+runtime	1	
+F1 control: the fixture form loads; QTY has no handler, PRICE its hand-written one	static+runtime	1	
+F2 the form the CLI wrote compiles and loads	static+runtime	1	
+F3 QTY: the generated OnGetDisplayText RUNS (x -> <x>), OnCustomDrawCell assigned	static+runtime	1	
+F4 NOTE: the generated OnGetDataText RUNS (abc -> ABC); the blocked OnFooBar left nothing	static+runtime	1	
+F5 PRICE keeps its hand-written handler; ID (two bodies, blocked) has none	static+runtime	1	
+F6 the banded column: the generated OnGetCellHint RUNS	static+runtime	1	
+F7 the layout view: QTY OnCustomDrawCell assigned, NOTE's generated OnGetDataText RUNS (abc -> ABC)	static+runtime	1	
