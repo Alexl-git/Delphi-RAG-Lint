@@ -895,6 +895,8 @@ begin
   Writeln('       see wiki page: fixer-compile-gate');
   Writeln('  drag-lint extract-interface --class <name> (--plan | --apply --project <X.dproj>) --db <db> [--members <a,b>] [--name <IFoo>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]');
   Writeln('       see wiki page: extract-interface');
+  Writeln('  drag-lint extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--json|--format json]');
+  Writeln('       see wiki page: extract-superclass');
   Writeln('  drag-lint gain [--since yyyy-mm-dd] [--json]');
   Writeln('       ^ tokens_returned is measured only for context and query --text; the other readers are estimated at 15 tokens per row');
   Writeln('       ^ The log is per user and best effort: an unwritable LOCALAPPDATA loses lines silently by design');

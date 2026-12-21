@@ -2,7 +2,7 @@ unit DRagLint.MCP.CliTools;
 
 { The MCP tools that ARE a command-line verb: find_unit, search_text, outline, get_unit_usage,
   find_callees, index_status and reindex, and seven plan-only refactoring tools (safe_delete, extract_method,
-  extract_interface, lazy_init, narrow_param, unwith, create_enum_helper) that return refactor-preview/1.
+  extract_interface, lazy_init, narrow_param, unwith, create_enum_helper, extract_superclass) that return refactor-preview/1.
 
   Each one runs this same engine as a child process with the verb's own switches and hands back the
   verb's own --json document. That is deliberate: the verbs write to the console, and a second

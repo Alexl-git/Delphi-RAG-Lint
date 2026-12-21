@@ -831,6 +831,34 @@ Described in:
 * [extract-method](../../docs/wiki/extract-method.md)
 * [extract-method and create-enum-helper through the compile gate by default](../../docs/wiki/fixer-compile-gate.md)
 
+### extract-superclass
+
+Pulls members of a class up into a new base class of the same unit, proved by the compile gate.
+
+```text
+drag-lint extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--json|--format json]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--class` | `<unit.TFoo>` |  |  |
+| `--name` | `<TBase>` |  |  |
+| `--members` | `<a,b,c>` |  |  |
+| `--plan` |  |  |  |
+| `--preview-json` |  |  |  |
+| `--apply` |  |  |  |
+| `--project` | `<X.dproj>` |  |  |
+| `--db` | `<db>` |  |  |
+| `--no-backup` |  |  |  |
+| `--no-compile-gate` |  |  |  |
+| `--platform` | `<p>` |  |  |
+| `--rsvars` | `<bat>` |  |  |
+| `--build-timeout` | `<s>` |  |  |
+| `--json` |  |  |  |
+| `--format` | `json` |  |  |
+
+Described in [extract-superclass](../../docs/wiki/extract-superclass.md).
+
 ### fb-snapshot
 
 Connects to a Firebird database and captures a snapshot into a sqlite index.

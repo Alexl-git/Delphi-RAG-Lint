@@ -11365,6 +11365,119 @@
       ]
     },
     {
+      "verb": "extract-superclass",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "extract-superclass",
+      "title": "extract-superclass",
+      "about": "Pulls members of a class up into a new base class of the same unit, proved by the compile gate",
+      "wikiPage": "extract-superclass",
+      "usage": "extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--json|--format json]",
+      "summary": "see wiki page: extract-superclass",
+      "params": [
+        {
+          "name": "--class",
+          "arg": "<unit.TFoo>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--name",
+          "arg": "<TBase>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--members",
+          "arg": "<a,b,c>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--plan",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--preview-json",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--apply",
+          "kind": "switch",
+          "required": true,
+          "alternative": true,
+          "writes": true
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--db",
+          "arg": "<db>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--no-backup",
+          "kind": "switch"
+        },
+        {
+          "name": "--no-compile-gate",
+          "kind": "switch"
+        },
+        {
+          "name": "--platform",
+          "arg": "<p>",
+          "kind": "enum",
+          "values": ["win32", "win64"]
+        },
+        {
+          "name": "--rsvars",
+          "arg": "<bat>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--build-timeout",
+          "arg": "<s>",
+          "kind": "int"
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        },
+        {
+          "name": "--format",
+          "arg": "json",
+          "kind": "enum",
+          "values": ["json"]
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--plan"],
+            ["--preview-json"],
+            ["--apply", "--project"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--json"],
+            ["--format"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "gain",
       "group": "Search and navigation",
       "groupId": "search-navigation",
