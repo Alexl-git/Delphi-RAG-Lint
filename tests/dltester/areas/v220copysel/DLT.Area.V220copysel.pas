@@ -9,6 +9,7 @@ interface
 implementation
 
 uses
-  DLT.V220copysel.BuildStateFree;
+  DLT.V220copysel.BuildStateFree,
+  DLT.V220copysel.LookupContext;
 
 end.

@@ -166,11 +166,13 @@ uses
   DRagLint.Core.Model,
   DRagLint.Core.Encoding,
   DRagLint.Preprocess,
+  DRagLint.Preprocess.Decls,
+  DRagLint.Preprocess.Expr,
   DRagLint.Preprocess.Profile,
   DRagLint.Storage.SQLite;
 
 const
-  STAMP_VERSION   = 'cs2';       // bump when the stamp's inputs change meaning (cs2, 2.2 COPYSEL: content shas, search path)
+  STAMP_VERSION   = 'cs3';       // bump when the stamp's inputs change meaning (cs2, 2.2 COPYSEL: content shas, search path; cs3, COPYSEL2: library-walk IF lookup context)
   NOTE_COPIES_MIN = 300;         // spec 2.3 step 6: above this, name the top symbols
   NOTE_TOP_N      = 3;
   SAMPLE_MAX      = 3;
@@ -381,24 +383,58 @@ begin
   end;
 end;
 
-// The active-code fingerprint the indexer would store for APath under AProfile:
-// the same transcoding and preprocess options as TIndexer.IndexFileBody.
+type
+  { 2.2 COPYSEL2: the used-unit source a library walk evaluates IF names with -- none. A library
+    section (smLibrary / smFolderTree) installs no PPUnitSource, so an IF Declared(X) and a used
+    unit's constant read "no evidence" there; a project run has the library DB installed as its
+    source and reads them for real. Same answers as a nil source (LibraryMissKind). }
+  TNoUnitSource = class(TInterfacedObject, IPPUnitSource)
+  public
+    function LookupInUnit(const AUnit, AName: string; out AValue: TPPValue): TPPNameKind;
+    function HasLibraryEvidence: Boolean;
+  end;
+
+function TNoUnitSource.LookupInUnit(const AUnit, AName: string; out AValue: TPPValue): TPPNameKind;
+begin
+  AValue:= Default(TPPValue);
+  Result:= pnkUnknown;
+end;
+
+function TNoUnitSource.HasLibraryEvidence: Boolean;
+begin
+  Result:= False;
+end;
+
+// The active-code fingerprint the LIBRARY walk would store for APath under AProfile: the same
+// transcoding and preprocess options as TIndexer.IndexFileBody, and the library walk's IF lookup
+// context (no used-unit source, see TNoUnitSource). Comparing it with the library's stored fp is
+// then a comparison of the define profiles alone. 2.2 COPYSEL2 (F1): with the project run's
+// source installed, 5 of 108 Loader candidates (System.Classes, System.Variants, Spring,
+// Spring.Comparers, Spring.Collections.Lists -- all with an IF Declared() or a used unit's
+// constant) never matched their library fp and were copied for no define reason.
 // '' when the preprocess raises (the indexer would fall back to the raw text).
+// Runs on the stage's own thread; the thread source is reset to nil (= the global one) after.
 function ActiveFpOf(const APath: string; const AProfile: TDefineProfile; const ASearchPaths: TArray<string>): string;
 var
   Opts: TPPOptions;
   Rep : TPPReport;
 begin
+  var NoSrc: IPPUnitSource:= TNoUnitSource.Create;
+  PPSetThreadUnitSource(NoSrc);
   try
-    Opts:= TPPOptionsDefault;
-    Opts.Profile    := AProfile;
-    Opts.IncludeMode:= 'defines-only';
-    Opts.BaseDir    := TPath.GetDirectoryName(APath);
-    Opts.SearchPaths:= ASearchPaths;
-    PreprocessReport(EnsureUtf8Bytes(TFile.ReadAllBytes(APath)), Opts, Rep);
-    Result:= Rep.ActiveFp;
-  except
-    on E: Exception do Result:= ''; // '' IS the answer ("not comparable"): the caller names the unit in a NOTE
+    try
+      Opts:= TPPOptionsDefault;
+      Opts.Profile    := AProfile;
+      Opts.IncludeMode:= 'defines-only';
+      Opts.BaseDir    := TPath.GetDirectoryName(APath);
+      Opts.SearchPaths:= ASearchPaths;
+      PreprocessReport(EnsureUtf8Bytes(TFile.ReadAllBytes(APath)), Opts, Rep);
+      Result:= Rep.ActiveFp;
+    except
+      on E: Exception do Result:= ''; // '' IS the answer ("not comparable"): the caller names the unit in a NOTE
+    end;
+  finally
+    PPSetThreadUnitSource(nil);
   end;
 end;
 
