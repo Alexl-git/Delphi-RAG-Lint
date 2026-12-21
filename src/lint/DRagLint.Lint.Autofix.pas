@@ -1558,29 +1558,91 @@ begin
   Result:= True;
 end;
 
+// S with its comments (brace, paren-star, and double slash to the end) blanked out, column for column, carrying an
+// unclosed brace / paren-star comment over to the next line through AInBrace / AInParen;
+// a quoted string is kept as it is (a dpr's `in 'x.pas'`)
+function CodeOfLine(const S: string; var AInBrace, AInParen: Boolean): string;
+var
+  I      : Integer;
+  K      : Integer;
+  InQuote: Boolean;
+begin
+  Result := S;
+  InQuote:= False;
+  I:= 1;
+  while I <= Length(S) do
+  begin
+    K:= I;
+    if AInBrace then
+      AInBrace:= S[I] <> '}'
+    else if AInParen then
+    begin
+      if (S[I] = '*') and (I < Length(S)) and (S[I + 1] = ')') then
+      begin
+        AInParen:= False;
+        Inc(I);
+      end;
+    end
+    else if InQuote or (S[I] = '''') then
+    begin
+      InQuote:= (not InQuote) or (S[I] <> '''');
+      K:= 0;
+    end
+    else if S[I] = '{' then AInBrace:= True
+    else if (S[I] = '(') and (I < Length(S)) and (S[I + 1] = '*') then
+    begin
+      AInParen:= True;
+      Inc(I);
+    end
+    else if (S[I] = '/') and (I < Length(S)) and (S[I + 1] = '/') then
+    begin
+      Result:= Copy(Result, 1, I - 1);
+      Exit;
+    end
+    else K:= 0;
+    { K..I is comment text: blank it }
+    if K > 0 then
+      while K <= I do
+      begin
+        Result[K]:= ' ';
+        Inc(K);
+      end;
+    Inc(I);
+  end;
+end;
+
 function EnsureImplUses(const APath: string; ALines: TStrings; const AUnit: string; out AEdit: TTextEdit): Boolean;
 var
-  UnitNameRe: string;
-  InUses: Boolean;
-  T     : string ;
-  M     : Integer;
+  UnitNameRe: string ;
+  InUses    : Boolean;
+  InBrace   : Boolean;
+  InParen   : Boolean;
+  Code      : string ;
+  EntryRe   : TRegEx ;
+  T         : string ;
+  M         : Integer;
 begin
   AEdit:= Default(TTextEdit);
   Result:= False;
   if AUnit = '' then Exit;
   { scan every uses clause (from the keyword to its ';') for AUnit as a whole name; the unit-scope alias counts too
-    (System.Math is the same unit as Math: adding both is E2004) }
+    (System.Math is the same unit as Math: adding both is E2004). Comments are cut first (v210 N30, F1): a ';' or a
+    unit name inside an entry's comment neither ends the clause nor counts as an entry. }
   UnitNameRe:= TRegEx.Escape(AUnit);
   if AUnit.StartsWith('System.', True) then UnitNameRe:= '(?:System\.)?' + TRegEx.Escape(Copy(AUnit, Length('System.') + 1, MaxInt));
-  InUses:= False;
+  EntryRe:= TRegEx.Create('(^|[\s,])' + UnitNameRe + '\s*([,;]|$|\s+in\s)', [roIgnoreCase]);
+  InUses := False;
+  InBrace:= False;
+  InParen:= False;
   for M:= 0 to ALines.Count - 1 do
   begin
-    T:= LowerCase(Trim(ALines[M]));
+    Code:= CodeOfLine(ALines[M], InBrace, InParen);
+    T:= LowerCase(Trim(Code));
     if (T = 'uses') or T.StartsWith('uses ') then InUses:= True;
     if InUses then
     begin
-      if TRegEx.IsMatch(ALines[M], '(^|[\s,])' + UnitNameRe + '\s*([,;]|$|\{|//)', [roIgnoreCase]) then Exit;
-      if ALines[M].Contains(';') then InUses:= False;
+      if EntryRe.IsMatch(Code) then Exit;
+      if Code.Contains(';') then InUses:= False;
     end;
   end;
   Result:= BuildImplUsesEdit(APath, AUnit, ALines, AEdit);

@@ -1612,6 +1612,71 @@ end;
 
 { index-loop-to-for-in: the edits that drop a routine-local loop variable the
   rewritten loop ALoop was the only user of }
+{ index-loop-to-for-in (v210 N30, F5): the statement-level inline
+  `var AName: T;` of ADefProc's own body (a nested routine or anonymous method
+  is not searched) that declares AName alone, or a null node }
+function InlineVarDecl(const AFx: TFx; const N: TTSNode; const AName: string): TTSNode;
+var
+  I       : Integer;
+  C, Ty   : TTSNode;
+  Ids     : Integer;
+  Hit     : Boolean;
+begin
+  Result:= Default(TTSNode);
+  if N.IsNull then Exit;
+  if N.NodeType = 'varDef' then
+  begin
+    Ty:= N.ChildByField('type');
+    if Ty.IsNull then Exit;
+    Ids:= 0;
+    Hit:= False;
+    for I:= 0 to N.NamedChildCount - 1 do
+    begin
+      C:= N.NamedChild(I);
+      if (C.NodeType <> 'identifier') or (C.StartByte >= Ty.StartByte) then Continue;
+      Inc(Ids);
+      if SameText(AFx.Txt(C), AName) then Hit:= True;
+    end;
+    if Hit and (Ids = 1) then Result:= N;
+    Exit;
+  end;
+  for I:= 0 to N.NamedChildCount - 1 do
+  begin
+    C:= N.NamedChild(I);
+    if (C.NodeType = 'defProc') or (C.NodeType = 'lambda') then Continue;
+    Result:= InlineVarDecl(AFx, C, AName);
+    if not Result.IsNull then Exit;
+  end;
+end;
+
+{ index-loop-to-for-in (v210 N30, F5): the edit that deletes the inline
+  declaration ADecl of AVarName when the rewritten loop ALoop was its only
+  user and the declaration is alone on its row, else none }
+function InlineVarDeclEdits(const AFx: TFx; const ADefProc, ADecl, ALoop: TTSNode; const AVarName: string): TArray<TTextEdit>;
+var
+  O   : TTSNode        ;
+  Occ : TArray<TTSNode>;
+  Rest: string         ;
+  E   : TTextEdit      ;
+begin
+  Result:= nil;
+  if Row(ADecl) <> ERow(ADecl) then Exit;
+  Occ:= nil;
+  CollectIdents(AFx, ADefProc, AVarName, Occ);
+  for O in Occ do
+    if ((O.StartByte < ADecl.StartByte) or (O.EndByte > ADecl.EndByte))
+       and ((O.StartByte < ALoop.StartByte) or (O.EndByte > ALoop.EndByte)) then Exit;
+  { the row holds the declaration and its ';' only }
+  Rest:= Trim(AFx.Line(Row(ADecl)));
+  if not SameText(Rest, Trim(AFx.Txt(ADecl))) and not SameText(Rest, Trim(AFx.Txt(ADecl)) + ';') then Exit;
+  E:= Default(TTextEdit);
+  E.FilePath:= AFx.Path;
+  E.Kind    := tekDeleteLines;
+  E.Line    := Row(ADecl) + 1;
+  E.EndLine := Row(ADecl) + 1;
+  Result:= [E];
+end;
+
 function LoopVarDeclEdits(const AFx: TFx; const ADefProc, ALoop: TTSNode; const AVarName: string): TArray<TTextEdit>;
 var
   Decl, O: TTSNode        ;
@@ -1620,13 +1685,45 @@ var
 begin
   Result:= nil;
   Decl:= LocalDecl(AFx, ADefProc, AVarName);
-  if Decl.IsNull then Exit;
+  if Decl.IsNull then
+  begin
+    Decl:= InlineVarDecl(AFx, ADefProc, AVarName);
+    if not Decl.IsNull then Result:= InlineVarDeclEdits(AFx, ADefProc, Decl, ALoop, AVarName);
+    Exit;
+  end;
   Occ:= nil;
   CollectIdents(AFx, ADefProc, AVarName, Occ);
   for O in Occ do
     if (not SameNode(O, Decl)) and ((O.StartByte < ALoop.StartByte) or (O.EndByte > ALoop.EndByte)) then Exit;
   Fixed:= 0;
   Result:= TAstChecker.BuildUnusedLocalFixEdits(AFx.Path, [UnusedLocalAt(AFx, Decl)], Fixed);
+end;
+
+const
+  { TCollection descendants of the RTL / VCL / DB / FireDAC: their for-in enumerator (TCollectionEnumerator) yields
+    TCollectionItem, not the default Items[] property's type, so `P:= LItem` or `Use(LItem)` no longer compiles }
+  COLLECTION_TYPES: array[0..14] of string = ('tcollection', 'townedcollection', 'tfdparams', 'tparams', 'tparameters',
+    'tfdmacros', 'tfielddefs', 'tindexdefs', 'tstatuspanels', 'tlistcolumns', 'theadersections', 'tfdindexes',
+    'tfdaggregates', 'tcoolbands', 'tdbgridcolumns');
+  { the members that hold one of those collections (TFDQuery.Params, TDataSet.FieldDefs, TListView.Columns, ...) }
+  COLLECTION_MEMBERS: array[0..10] of string = ('params', 'parameters', 'macros', 'fielddefs', 'indexdefs', 'panels',
+    'columns', 'sections', 'bands', 'aggregates', 'indexes');
+
+{ index-loop-to-for-in (v210 N30, F3): is the Count-form collection AColl a
+  TCollection descendant -- by its declared type when the name is a local /
+  parameter / field this file declares, else by the member name a dotted path
+  ends in? A type named *Collection counts too. }
+function IsCollectionTyped(const AFx: TFx; const AFor: TTSNode; const AColl: string): Boolean;
+var
+  Ty, Last: string ;
+  Dot     : Integer;
+begin
+  Ty:= LowerCase(Trim(DeclTypeOf(AFx.Path, Row(AFor) + 1, AColl)));
+  if (Ty <> '') and (MatchStr(Ty, COLLECTION_TYPES) or Ty.EndsWith('collection')) then Exit(True);
+  Dot:= AColl.LastDelimiter('.');
+  if Dot < 0 then Exit(False);
+  Last:= LowerCase(Copy(AColl, Dot + 2, MaxInt));
+  Result:= MatchStr(Last, COLLECTION_MEMBERS);
 end;
 
 { index-loop-to-for-in: `for I := 0 to High(A) | Length(A) - 1 | L.Count - 1 do`
@@ -1657,6 +1754,7 @@ begin
   if Body.IsNull or DefProc.IsNull or WordIn(Fx.Txt(DefProc), 'LItem') then Exit;
   if HasDescendant(Body, 'for') or HasDescendant(Body, 'foreach') then Exit;
   AllowArg:= not ArrForm;
+  if (not ArrForm) and IsCollectionTyped(Fx, N, Coll) then Exit;
   if ArrForm then
   begin
     if not LowerCase(DeclTypeOf(Fx.Path, Row(N) + 1, Coll)).Contains('array') then Exit;
