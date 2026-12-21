@@ -793,7 +793,7 @@ type
       /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      class function CheckFormatCall(const AFile: string; const AStore: ISymbolStore = nil): TArray<TLintFinding>;  // dl:ok default-parameter@6cba -- REVIEWED 2026-12-21: nil default keeps every existing caller compiling; an overload would duplicate the checker entry point
+      class function CheckFormatCall(const AFile: string; const AStore: ISymbolStore = nil): TArray<TLintFinding>;
       /// <summary>Flags a try..except whose handler neither re-raises nor logs nor calls
       /// Application.HandleException/ShowException nor assigns Result/a var/out parameter --
       /// the exception is silently swallowed.</summary>
@@ -3456,9 +3456,9 @@ var
       Txt:= NodeStr(N);
       Result:= (Txt.Contains('.')) and (not Txt.Contains('$'));
     end
-    else if OperandType(N, T) then Result:= TypeTextIsFloat(T)  // dl:ok missing-begin-end@a310 -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
-    else if (AStore <> nil) and ((N.NodeType = 'exprDot') or (N.NodeType = 'exprCall')) and TypedTypeOfExpr(AStore, AFile, N, T) then  // dl:ok nil-comparison@04f9, side-effect-in-short-circuit@04f9, string-equality-comparison@04f9 -- REVIEWED 2026-12-21: interface / object compare; Assigned is equivalent here and the line follows the unit style
-      Result:= TypeTextIsFloat(T); { 2.2 LSPS5 (R12): a DelphiLSP type for a member path or call the index cannot type }  // dl:ok missing-begin-end@a7f2 -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
+    else if OperandType(N, T) then Result:= TypeTextIsFloat(T)
+    else if (AStore <> nil) and ((N.NodeType = 'exprDot') or (N.NodeType = 'exprCall')) and TypedTypeOfExpr(AStore, AFile, N, T) then
+      Result:= TypeTextIsFloat(T); { 2.2 LSPS5 (R12): a DelphiLSP type for a member path or call the index cannot type }
   end;
 
   { A quoted string/char literal ('...' or #NN) can never be a float, so it forces
@@ -4010,7 +4010,7 @@ var
       Leaf: string;
     begin
       Result:= False;
-      if (Reader = nil) or not (Reader.TypeLeafOf(AX, Leaf) or (TypedTypeOfExpr(AStore, AFile, AX, Leaf) and (Leaf <> ''))) then Exit; { 2.2 LSPS5 (R13): a DelphiLSP type }  // dl:ok missing-begin-end@41ab, nil-comparison@41ab, side-effect-in-short-circuit@41ab -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
+      if (Reader = nil) or not (Reader.TypeLeafOf(AX, Leaf) or (TypedTypeOfExpr(AStore, AFile, AX, Leaf) and (Leaf <> ''))) then Exit; { 2.2 LSPS5 (R13): a DelphiLSP type }
       Result:= (Reader.Descends(Leaf, 'TComponent') = tdYes) or (Reader.Descends(Leaf, 'TNoRefCountObject') = tdYes)
                or (Reader.Descends(Leaf, 'TSingletonImplementation') = tdYes);
     end;
@@ -6174,9 +6174,9 @@ var
     begin
       Result:= '';
       var A: TTSNode:= TypedAnchorOf(E);
-      if A.IsNull then Exit;  // dl:ok missing-begin-end@1949 -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
+      if A.IsNull then Exit;
       if TypedTypeAt(AStore, AFile, Integer(A.StartPoint.Row) + 1, TAstParseCache.CharCol(AFile, A.StartPoint), T) then
-        Result:= BareTypeName(T);  // dl:ok missing-begin-end@635b -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
+        Result:= BareTypeName(T);
     end;
 
     { enum-read-inside-with. The winner is the innermost layer whose class OR
@@ -6365,7 +6365,7 @@ var
                                and (C.EndByte   = Body.EndByte  ) then Continue;
           Lay.EntityText:= Trim(NodeStr(C));
           Lay.TypeName  := EntityType(C);
-          if Lay.TypeName = '' then Lay.TypeName:= TypedEntityType(C);  // dl:ok missing-begin-end@425f -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
+          if Lay.TypeName = '' then Lay.TypeName:= TypedEntityType(C);
           Lay.Surface:= if Lay.TypeName = '' then nil else SurfaceOf(Lay.TypeName);
           Lay.RecSurface:= nil;
           Lay.WithByte  := Integer(N.StartByte);
@@ -8976,8 +8976,8 @@ var
               IsIntOnly:= CharInSet(K, ['d', 'u', 'x', 'i']);
               BadType:= False;
               if Elem.NodeType = 'literalString' then BadType:= IsNum
-              else if Elem.NodeType = 'literalNumber' then BadType:= IsIntOnly and NodeStr(Elem).Contains('.')  // dl:ok missing-begin-end@2604 -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
-              else if TypedTypeOfExpr(AStore, AFile, Elem, ElemType) then BadType:= FormatSpecRejects(ElemType, K); { 2.2 LSPS5 (R11) }  // dl:ok missing-begin-end@83fb -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
+              else if Elem.NodeType = 'literalNumber' then BadType:= IsIntOnly and NodeStr(Elem).Contains('.')
+              else if TypedTypeOfExpr(AStore, AFile, Elem, ElemType) then BadType:= FormatSpecRejects(ElemType, K); { 2.2 LSPS5 (R11) }
               if BadType then
               begin
                 PE:= Elem.StartPoint;

@@ -56,7 +56,7 @@ type
     /// <param name="pEngine">Full path of drag-lint.exe; '' = none found (Start stays off).</param>
     /// <param name="pDb">The project bar's database; '' = serve without --db.</param>
     /// <remarks>Takes effect at the next Start; a running server keeps its database.</remarks>
-    procedure Configure(const pEngine, pDb: string);  // dl:ok grouped-declaration@5c6e -- REVIEWED 2026-12-21: parameter group of one type is the unit style; splitting adds noise
+    procedure Configure(const pEngine, pDb: string);
     /// <summary>Marks the controls the tab did not create itself (the parameter form) for the GUI tests.</summary>
     procedure MarkForTests;
   end;
@@ -108,19 +108,19 @@ begin
   Bar.Caption := '';
   FStart := TButton.Create(Self);
   FStart.Name := 'btnMcpStart';
-  FStart.Caption := 'Start server';  // dl:ok hardcoded-string@b914 -- REVIEWED 2026-12-21: protocol / UI literal used once at its point of use; a constant would only move it
+  FStart.Caption := 'Start server';
   FStart.Parent := Bar;
   FStart.SetBounds(ScaleValue(GAP), ScaleValue(GAP), ScaleValue(BTN_W), ScaleValue(BTN_H));
   FStart.OnClick := StartClick;
   FCall := TButton.Create(Self);
   FCall.Name := 'btnMcpCall';
-  FCall.Caption := 'Call tool';  // dl:ok hardcoded-string@e8c8 -- REVIEWED 2026-12-21: protocol / UI literal used once at its point of use; a constant would only move it
+  FCall.Caption := 'Call tool';
   FCall.Parent := Bar;
   FCall.SetBounds(ScaleValue(BTN2_X), ScaleValue(GAP), ScaleValue(BTN_W), ScaleValue(BTN_H));
   FCall.OnClick := CallClick;
   FStop := TButton.Create(Self);
   FStop.Name := 'btnMcpStop';
-  FStop.Caption := 'Stop server';  // dl:ok hardcoded-string@615a -- REVIEWED 2026-12-21: protocol / UI literal used once at its point of use; a constant would only move it
+  FStop.Caption := 'Stop server';
   FStop.Parent := Bar;
   FStop.SetBounds(ScaleValue(BTN3_X), ScaleValue(GAP), ScaleValue(BTN_W), ScaleValue(BTN_H));
   FStop.OnClick := StopClick;
@@ -158,14 +158,14 @@ begin
   FResult.ReadOnly := True;
   FResult.ScrollBars := ssBoth;
   SetButtons(False);
-  SetState('server not started');  // dl:ok hardcoded-string@ab8d -- REVIEWED 2026-12-21: protocol / UI literal used once at its point of use; a constant would only move it
+  SetState('server not started');
 end;
 
 destructor TDLMcpTab.Destroy;
 begin
   { stopping the server first ends a read the worker waits in }
   if Assigned(FClient) then
-    FClient.Stop;  // dl:ok missing-begin-end@6ba5 -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
+    FClient.Stop;
   if Assigned(FWorker) then
   begin
     FWorker.WaitFor;
@@ -176,7 +176,7 @@ begin
   inherited;
 end;
 
-procedure TDLMcpTab.Configure(const pEngine, pDb: string);  // dl:ok grouped-declaration@952a -- REVIEWED 2026-12-21: parameter group of one type is the unit style; splitting adds noise
+procedure TDLMcpTab.Configure(const pEngine, pDb: string);
 begin
   FEngine := pEngine;
   FDb := pDb;
@@ -196,7 +196,7 @@ begin
   Unmark(FParams.btnHelp);
 end;
 
-procedure TDLMcpTab.SetState(const pText: string);  // dl:ok method-order@292a -- REVIEWED 2026-12-21: SetState sits next to its caller helpers; reordering a large body risks the merge with sibling lanes
+procedure TDLMcpTab.SetState(const pText: string);
 begin
   FState.Caption := pText;
 end;
@@ -235,7 +235,7 @@ begin
   try
     FTools.Items.Clear;
     for Form in FForms do
-      FTools.Items.Add(Form.Words);  // dl:ok missing-begin-end@c23c -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
+      FTools.Items.Add(Form.Words);
   finally
     FTools.Items.EndUpdate;
   end;
@@ -246,7 +246,7 @@ end;
 procedure TDLMcpTab.ShowAnswer(const pText: string);
 begin
   FResult.Text := pText;
-  SetState('call done');  // dl:ok hardcoded-string@f4bb -- REVIEWED 2026-12-21: protocol / UI literal used once at its point of use; a constant would only move it
+  SetState('call done');
   SetButtons(False);
 end;
 
@@ -267,8 +267,8 @@ begin
   FClient := Client;
   Args := SERVE_VERB;
   if FDb <> '' then
-    Args := Args + SERVE_DB_FLAG + QuoteArg(FDb);  // dl:ok missing-begin-end@df9b -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
-  RunWorker('starting the server',  // dl:ok hardcoded-string@0a04 -- REVIEWED 2026-12-21: protocol / UI literal used once at its point of use; a constant would only move it
+    Args := Args + SERVE_DB_FLAG + QuoteArg(FDb);
+  RunWorker('starting the server',
     procedure
     var
       Tools: TJSONArray;
@@ -298,7 +298,7 @@ end;
 procedure TDLMcpTab.ToolPicked(pSender: TObject);
 begin
   if FTools.ItemIndex < 0 then
-    Exit;  // dl:ok missing-begin-end@95da -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
+    Exit;
   FParams.ShowForm(FForms[FTools.ItemIndex], '', FDb);
   SetButtons(False);
 end;
@@ -310,7 +310,7 @@ var
   Client: TDLRpcClient;
 begin
   if (FTools.ItemIndex < 0) or not FParams.Active then
-    Exit;  // dl:ok missing-begin-end@95da -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
+    Exit;
   Form := FForms[FTools.ItemIndex];
   Args := McpArgsFromValues(Form, FParams.Values);
   Client := FClient;
@@ -329,12 +329,12 @@ begin
           Text := '';
           Content := Res.GetValue(KEY_CONTENT);
           if Content is TJSONArray then
-            for Part in TJSONArray(Content) do  // dl:ok missing-begin-end@0479 -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
-              Text := Text + Part.GetValue<string>(KEY_TEXT, '') + sLineBreak;  // dl:ok concat-in-loop@a51f, missing-begin-end@a51f -- REVIEWED 2026-12-21: a handful of text parts of one tool result; O(n^2) is irrelevant
+            for Part in TJSONArray(Content) do
+              Text := Text + Part.GetValue<string>(KEY_TEXT, '') + sLineBreak;  // dl:ok concat-in-loop@a51f -- REVIEWED 2026-12-21: a handful of text parts of one tool result; O(n^2) is irrelevant
           if Text = '' then
-            Text := Res.ToJSON;  // dl:ok missing-begin-end@30d0 -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
+            Text := Res.ToJSON;
           if Res.GetValue<Boolean>(KEY_IS_ERROR, False) then
-            Text := 'tool error: ' + Text;  // dl:ok hardcoded-string@df53, missing-begin-end@df53 -- REVIEWED 2026-12-21: protocol / UI literal used once at its point of use; a constant would only move it
+            Text := 'tool error: ' + Text;
         finally
           Res.Free;
         end;
@@ -357,10 +357,10 @@ begin
     FreeAndNil(FWorker);
   end;
   if Assigned(FClient) then
-    FClient.Stop;  // dl:ok missing-begin-end@6ba5 -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
+    FClient.Stop;
   FTools.Items.Clear;
   FForms := nil;
-  SetState('server stopped');  // dl:ok hardcoded-string@0ccf -- REVIEWED 2026-12-21: protocol / UI literal used once at its point of use; a constant would only move it
+  SetState('server stopped');
   SetButtons(False);
 end;
 

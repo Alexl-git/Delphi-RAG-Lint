@@ -711,7 +711,7 @@ begin
       for var D: TSymbol in KeepSymbols(Shadow, St.DbPath, St, Decls) do
         SB.AppendLine(Format('declaration %s  %s:%d', [D.QualifiedName, St.GetFilePath(D.FileId), D.StartLine]));
       for var R: TReference in KeepRefs(Shadow, St.DbPath, St, Refs) do
-        SB.AppendLine(Format('%s  %s:%d:%d%s', [UsageBucketIn(R, Decls), St.GetFilePath(R.FileId), R.StartLine, R.StartCol, (if R.ResolvedBy = RESOLVED_BY_LSP then LSP_EDGE_TAG else '')]));  // dl:ok missing-begin-end@fa2c, string-equality-comparison@fa2c -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
+        SB.AppendLine(Format('%s  %s:%d:%d%s', [UsageBucketIn(R, Decls), St.GetFilePath(R.FileId), R.StartLine, R.StartCol, (if R.ResolvedBy = RESOLVED_BY_LSP then LSP_EDGE_TAG else '')]));
     end;
     SB.Append('databases: ' + string.Join('; ', Paths));
     Result:= SB.ToString;
@@ -1290,7 +1290,7 @@ begin
     for R in ARefs do
     begin
       Path:= FStore.GetFilePath(R.FileId);
-      Sb.AppendLine(Format('%s:%d:%d  %s  [%s]%s', [Path, R.StartLine, R.StartCol, R.NameText, R.Kind, (if R.ResolvedBy = RESOLVED_BY_LSP then LSP_EDGE_TAG else '')]));  // dl:ok string-equality-comparison@3b75 -- REVIEWED 2026-12-21: RESOLVED_BY_* tags are exact lower-case literals: case-sensitive compare is intended
+      Sb.AppendLine(Format('%s:%d:%d  %s  [%s]%s', [Path, R.StartLine, R.StartCol, R.NameText, R.Kind, (if R.ResolvedBy = RESOLVED_BY_LSP then LSP_EDGE_TAG else '')]));
     end;
     if Length(ARefs) = 0 then Sb.AppendLine('No references.')
     else Sb.AppendLine(Format('%d reference(s).', [Length(ARefs)]));
@@ -1540,7 +1540,7 @@ begin
           if Row.FirstOfTarget then Sb.AppendLine(Row.TargetQName + ':');
           var Tag: string:= Row.Confidence;
           if Row.Mode <> '' then Tag:= Tag + ', ' + Row.Mode;
-          Sb.AppendLine(Format('  %s  (%s)  [%s]%s', [Row.CallerQName, Where, Tag, (if Row.ResolvedBy = RESOLVED_BY_LSP then LSP_EDGE_TAG else '')]));  // dl:ok string-equality-comparison@cc3d -- REVIEWED 2026-12-21: RESOLVED_BY_* tags are exact lower-case literals: case-sensitive compare is intended
+          Sb.AppendLine(Format('  %s  (%s)  [%s]%s', [Row.CallerQName, Where, Tag, (if Row.ResolvedBy = RESOLVED_BY_LSP then LSP_EDGE_TAG else '')]));
         end;
       end;
       Sb.Append(Format('%d caller(s), resolved through the call graph.', [Length(Rows)]));
@@ -1742,7 +1742,7 @@ end;
 
 procedure TMCPServer.DlOnlyFor(const AStore: ISymbolStore);
 begin
-  if not FDlOnly or (AStore = nil) or (AStore is not TSQLiteSymbolStore) then Exit;  // dl:ok missing-begin-end@0a88, nil-comparison@0a88 -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
+  if not FDlOnly or (AStore = nil) or (AStore is not TSQLiteSymbolStore) then Exit;
   var DlStore: TSQLiteSymbolStore:= AStore as TSQLiteSymbolStore;
   DlStore.DlOnly:= True;
   FDlOnlyStores:= FDlOnlyStores + [DlStore];
@@ -2527,7 +2527,7 @@ begin
     end;
   finally
     { 2.2 LSPS7P: the next call sees lsp edges again unless it asks for dl_only too. }
-    for var DlStore: TSQLiteSymbolStore in FDlOnlyStores do DlStore.DlOnly:= False;  // dl:ok missing-begin-end@a690 -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
+    for var DlStore: TSQLiteSymbolStore in FDlOnlyStores do DlStore.DlOnly:= False;
     FDlOnlyStores:= nil;
     FDlOnly:= False;
     { 1.39.1: free the stand-in whenever `arguments` was not an object -- missing,

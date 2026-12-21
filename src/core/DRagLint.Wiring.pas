@@ -217,12 +217,12 @@ begin
           var Key:= if C.EnclosingSymbolId > 0 then IntToStr(C.EnclosingSymbolId) else 'file:' + LowerCase(C.FullPath);
           if Seen.ContainsKey(Key) then
           begin
-            if (C.ResolvedBy <> RESOLVED_BY_LSP) and LspOnly.ContainsKey(Key) then LspOnly[Key]:= False;  // dl:ok missing-begin-end@62ad -- REVIEWED 2026-12-21: house style: one-statement guard / Exit / Continue on one line, as in the surrounding unit
+            if (C.ResolvedBy <> RESOLVED_BY_LSP) and LspOnly.ContainsKey(Key) then LspOnly[Key]:= False;
             Continue;
           end;
           Seen.Add(Key, True);
           Inc(Count);
-          LspOnly.Add(Key, C.ResolvedBy = RESOLVED_BY_LSP);  // dl:ok string-equality-comparison@fc72 -- REVIEWED 2026-12-21: RESOLVED_BY_* tags are exact lower-case literals: case-sensitive compare is intended
+          LspOnly.Add(Key, C.ResolvedBy = RESOLVED_BY_LSP);
           Units.AddOrSetValue(LowerCase(C.FullPath), True);
           if C.EnclosingSymbolId > 0 then Next:= Next + [C.EnclosingSymbolId];
         end;
@@ -232,7 +232,7 @@ begin
       L.CallerCount:= Count;
       L.UnitCount  := Units.Count;
       for var IsLsp: Boolean in LspOnly.Values do
-        if IsLsp then Inc(L.LspCallerCount);  // dl:ok missing-begin-end@a40b -- REVIEWED 2026-12-21: house style: single-statement guard, reviewed 2026-12-21
+        if IsLsp then Inc(L.LspCallerCount);
       ALevels:= ALevels + [L];
       Frontier:= Next;
       finally
