@@ -1697,8 +1697,16 @@ begin
     end
     else if A = '--show-bound' then Result.NpShowBound:= True
     else if (A = '--to-unit') and (i < ParamCount) and (Result.Command = 'move-member') then begin Inc(i); Result.MmToUnit:= ParamStr(i); end
-    else if (A = '--to-class') and (i < ParamCount) and (Result.Command = 'move-member') then begin Inc(i); Result.MmToClass:= ParamStr(i); end
-    else if (A = '--via') and (i < ParamCount) and (Result.Command = 'move-member') then begin Inc(i); Result.MmVia:= ParamStr(i); end
+    else if (A = '--to-class') and (i < ParamCount) and (Result.Command = 'move-member') then
+    begin
+      Inc(i);
+      Result.MmToClass:= ParamStr(i);
+    end
+    else if (A = '--via') and (i < ParamCount) and (Result.Command = 'move-member') then
+    begin
+      Inc(i);
+      Result.MmVia:= ParamStr(i);
+    end
     else if A = '--fix-naming' then Result.FixNaming:= True
     else if (A = '--stand-in-for') and (i < ParamCount) then begin Inc(i); Result.StandInFor:= ParamStr(i); end
     else if A = '--project-rules' then Result.ProjectRules:= True
