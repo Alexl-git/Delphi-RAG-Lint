@@ -1643,6 +1643,13 @@ of the CLI -- exactly **28 tools**:
 | `find_callees` | what a routine calls; same JSON as `find-callees --json` |
 | `index_status` | is the index up to date, and the command that repairs it; same JSON as `info --json` |
 | `reindex` | incremental reindex of one project; writes the index, never a source file |
+| `safe_delete` | PLAN ONLY, never applies: preview (never apply) deleting a symbol that has zero references; returns the refactor-preview/1 document of `safe-delete` (preview) |
+| `extract_method` | PLAN ONLY, never applies: preview pulling a statement run into a new method; returns the refactor-preview/1 document of `extract-method` (preview) |
+| `extract_interface` | PLAN ONLY, never applies: preview an interface extracted from a class; returns the refactor-preview/1 document of `extract-interface` (preview) |
+| `lazy_init` | PLAN ONLY, never applies: preview lazy initialisation of the fields of a unit; returns the refactor-preview/1 document of `lazy-init` (preview) |
+| `narrow_param` | PLAN ONLY, never applies: preview narrowing a parameter type; returns the refactor-preview/1 document of `narrow-param` (preview) |
+| `unwith` | PLAN ONLY, never applies: preview removing with blocks; returns the refactor-preview/1 document of `unwith` (preview) |
+| `create_enum_helper` | PLAN ONLY, never applies: preview a record helper for an enum; returns the refactor-preview/1 document of `create-enum-helper` (preview) |
 
 > **Bounded and checked.** The seven newest tools (`find_unit` to `reindex`) run the verb itself, so the answer is the verb's own
 > document. An array holds at most `limit` rows (default 100, at most 500) and about 100,000 characters; a

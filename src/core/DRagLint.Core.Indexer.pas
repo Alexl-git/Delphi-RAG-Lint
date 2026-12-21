@@ -21,7 +21,7 @@ uses
   , DRagLint.Preprocess         { PP-Task-9: in-process directive preprocessor }
   , DRagLint.Preprocess.Types   { TDefineProfile }
   , TreeSitter                  { 1.56 EXT-S: TTSNode in TRoutineFactsCtx }
-  , DRagLint.Doc.SymbolFacts    { v(ADP2 T2): TSymbolFactsAnalyzer, the index-time symbol_facts pass; v23: FIELD_RW_CAP + JoinCappedDisplay travel with it so the facts-inherited post-pass re-joins by the SAME cap rule the parse-time string used; 1.71: TSymbolFactsPending in TFileExtract, TUiTouch in THeldUiFacts }
+  , DRagLint.Doc.SymbolFacts    { v(ADP2 T2): TSymbolFactsAnalyzer, the index-time symbol_facts pass; v23: FIELD_RW_CAP + JoinCappedDisplay travel with it so the facts-inherited post-pass re-joins by the SAME cap rule the parse-time string used; 1.71: TSymbolFactsPending in TFileExtract, TUiTouch in THeldUiFacts }  // dl:ok uses-global-census@fc76 -- REVIEWED 2026-12-20 INT21: FIELD_RW_CAP is the cap the facts-inherited pass must share with the analyser
   ;
 
 type
@@ -192,7 +192,7 @@ type
     property FailText: string read FFailText;
   end;
 
-  TIndexer = class(TInterfacedObject, IIndexer)    strict private type
+  TIndexer = class(TInterfacedObject, IIndexer)    strict private type  // dl:ok class-too-large@2be3, god-class@2be3, high-response@2be3 -- REVIEWED 2026-12-20 INT21: the indexer grew the 2.1 worker queue (PARWALK); splitting walk / workers / writer is its own refactor, not a merge
       { 1.71 PARSPLIT: one file goes through AdmitFile (reads the store: is there work, which include
         contexts), ExtractFile (class static: no indexer state, no store) and StoreFile (ids + rows).
         LOCAL id = the symbol's index in Parse.Symbols + 1, 0 = none: what every id field of a
@@ -1229,7 +1229,7 @@ uses
   ;
 
 var
-  GIndexMemoryManagerName: string;  // dl:ok mutable-global-variable -- REVIEWED 2026-12-20 PARWALK2: written once by the host before any index work (SetIndexMemoryManagerName), read in this unit's finalization; no thread writes it
+  GIndexMemoryManagerName: string;  // written once by the host before any index work (SetIndexMemoryManagerName), read in this unit's finalization; no thread writes it
 
 procedure SetIndexMemoryManagerName(const AName: string);
 begin
@@ -3805,7 +3805,7 @@ begin
   LocalIds     := nil;
   Docs         := TList<TDocLink>.Create;
   try
-    Routines:= TList<TRoutineExtract>.Create;
+    Routines:= TList<TRoutineExtract>.Create;  // dl:ok create-inside-try@9561 -- REVIEWED 2026-12-20 INT21: Routines and LocalIds are set to nil before the try; Free on nil is a no-op
     LocalIds:= TDictionary<Integer, Int64>.Create;
     AOut.LineCount:= Length(ASrc.Lines);
     { 1.65 EXT165-STORE: the include placeholder is no declaration; it gets no id. }
@@ -4353,10 +4353,12 @@ begin
 end;
 
 procedure TIndexer.SetWorkers(AWorkers: Integer; AQueueMB: Integer);
+const
+  DEFAULT_QUEUE_MB = 32; { bytes of parsed files waiting for the writer, when the caller names none }
 begin
   if FTodo <> nil then Exit; { once }
   FWorkers:= Max(1, Min(AWorkers, TThread.ProcessorCount - 2));
-  FQueueCapBytes:= Int64(if AQueueMB > 0 then AQueueMB else 32) * BYTES_PER_KB * BYTES_PER_KB;
+  FQueueCapBytes:= Int64(if AQueueMB > 0 then AQueueMB else DEFAULT_QUEUE_MB) * BYTES_PER_KB * BYTES_PER_KB;
   GProfWorkers:= FWorkers;
   if FWorkers <= 1 then Exit;
   { 2.1 PARWALK2 test seams (DLTester area v210parwalk): a random delay of up to N ms before each
@@ -4379,6 +4381,8 @@ begin
 end;
 
 function TIndexer.StoreHead(AWait: Boolean): Boolean;
+const
+  WAKE_POLL_MS = 100; { the writer re-checks the head file at least this often }
 var
   P  : TPending;
   Key: string  ;
@@ -4389,7 +4393,7 @@ begin
   while AtomicCmpExchange(P.Done, 0, 0) = 0 do
   begin
     if not AWait then Exit(False);
-    FWake.WaitFor(100);
+    FWake.WaitFor(WAKE_POLL_MS);  // dl:ok waitfor-result-ignored@9777 -- REVIEWED 2026-12-20 INT21: a poll tick; the loop re-reads P.Done whatever the wait returned
     try
       RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE: stop-now lands while the writer waits }
     except
@@ -4480,7 +4484,7 @@ begin
   if not FPendingKeys.TryGetValue(LowerCase(AFilePath), N) then N:= 0;
   FPendingKeys.AddOrSetValue(LowerCase(AFilePath), N + 1);
   FTodo.PushItem(P);
-  while StoreHead(False) do ;
+  repeat until not StoreHead(False); { store every finished head file without waiting }  // dl:ok empty-loop-body@0041 -- REVIEWED 2026-12-20 INT21: StoreHead(False) stores one finished head file per call and never waits; the loop drains them
   while FPendingBytes > FQueueCapBytes do StoreHead(True);
   RaiseWorkerFailure; { 2.1 PARWALK2: AFilePath is queued; only the failed file is lost }
 end;

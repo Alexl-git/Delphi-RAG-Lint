@@ -196,19 +196,11 @@ function LoadCoverageSidecar(const pDbPath: string; out pData: TCoverageData): B
 function MatchCoverage(const pRoutines: TArray<TMetricRow>; const pIndexedFiles: TArray<string>;
   const pData: TCoverageData): TCoverageMatch;
 
-/// <summary>Lists the files whose coverage is older than their source.</summary>
-/// <param name="pData">The imported coverage (its Files and ReportTime).</param>
-/// <param name="pIndexedPaths">The source paths of the index.</param>
-/// <returns>The names, as the report writes them, of the files with line data whose indexed source was written after the
-/// report. Empty when the report time is not known. A file the index does not have, or whose source is gone, is not listed.</returns>
-/// <remarks>The lines are never shifted to follow the newer source; the caller says "coverage older than the source".</remarks>
-function StaleCoverageFiles(const pData: TCoverageData; const pIndexedPaths: TArray<string>): TArray<string>;
-
 implementation
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.JSON,
-  System.RegularExpressions, System.Generics.Collections, System.Generics.Defaults, System.DateUtils,
+  System.RegularExpressions, System.Generics.Collections, System.DateUtils,
   DRagLint.Core.CliError; // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses; the other CliError consts are other verbs' errors
 
 const
@@ -441,8 +433,9 @@ end;
 { Reads the <linehits> block of -xmllines: <file name="U.pas">12=1;13=0;...</file>. The text between the tags is the data. }
 procedure ReadLineHits(const pText: string; pAcc: TLineAccumulator);
 begin
+  var FileRe: TRegEx:= TRegEx.Create(RE_LINEHITS_FILE); { one compile for every block }
   for var Block in TRegEx.Matches(pText, RE_LINEHITS) do
-    for var F in TRegEx.Matches(Block.Groups[1].Value, RE_LINEHITS_FILE) do
+    for var F in FileRe.Matches(Block.Groups[1].Value) do
     begin
       var Name:= Unescape(F.Groups[1].Value);
       for var Item in F.Groups[2].Value.Split([';']) do
@@ -522,7 +515,7 @@ begin
         CurFile:= '';
       Continue;
     end;
-    if Name = 'report' then
+    if Name = 'report' then  // dl:ok string-if-chain@0b24 -- REVIEWED 2026-12-20 INT21: a SAX-style element switch of four names; the chain reads in document order
       SawReport:= True
     else if Name = 'srcfile' then
     begin
@@ -901,6 +894,12 @@ begin
   Result:= Format(CNothingRan, [Lines, Length(pData.Routines)]);
 end;
 
+/// <summary>Lists the files whose coverage is older than their source.</summary>
+/// <param name="pData">The imported coverage (its Files and ReportTime).</param>
+/// <param name="pIndexedPaths">The source paths of the index.</param>
+/// <returns>The names, as the report writes them, of the files with line data whose indexed source was written after the
+/// report. Empty when the report time is not known. A file the index does not have, or whose source is gone, is not listed.</returns>
+/// <remarks>The lines are never shifted to follow the newer source; the caller says "coverage older than the source".</remarks>
 function StaleCoverageFiles(const pData: TCoverageData; const pIndexedPaths: TArray<string>): TArray<string>;
 begin
   Result:= [];
