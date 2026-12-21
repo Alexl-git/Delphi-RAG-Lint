@@ -203,6 +203,7 @@ type
     WiringCoverage: Boolean; // v8: --coverage for the wiring command
     ContextLines  : Integer; // v0.17: find-callers --context N
     Resolved      : Boolean; // v14 (D5 T8): find-callers --resolved (precise callers via call_edges)
+    DlOnly        : Boolean; // 2.2 LSPS7P: --dl-only -- read verbs answer from DL edges alone (lsp edges hidden)
     CallsOnly     : Boolean; // 1.68 READ168 (GitHub #24): --calls-only -- find-callees / callgraph / call-path / reverse-calltree / butterfly skip ADDRESS edges
     UsagesRw      : Boolean; // usages --rw: the users of a member split into readers and writers
     ReceiverType  : string ; // 1.65 ORMQ165 (T14): find-callers --receiver-type <mask>
@@ -857,6 +858,11 @@ function OversizeSkippedFor(const AStore: ISymbolStore; const AFile: string): st
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OpenReadOnlyStore(const ADbPath: string; out AOk: Boolean; AQuiet: Boolean = False): ISymbolStore;
+
+var
+  /// <summary>2.2 LSPS7P: --dl-only of the current run. ParseArgs sets it (False on every parse, so an in-process
+  /// host's next run starts clean); OpenReadOnlyStore then hides every lsp edge from the store's readers.</summary>
+  GDlOnlyRead: Boolean = False;  // dl:ok mutable-global-variable@9537 -- REVIEWED 2026-12-21 LSPS7P: the run's --dl-only reaches OpenReadOnlyStore (100+ callers) without a parameter on each; one writer (ParseArgs), reset on every parse so an in-process host never carries it
 
 /// <summary>Takes `&lt;db&gt;.indexing.lock` for ADbPath: one index run per database, refused at the start (Gitea drag-lint#17).</summary>
 /// <param name="ADbPath">The database an index run writes.</param>
@@ -1883,6 +1889,8 @@ begin
     Advisory only: no finding, no exit code, no stdout. The ruling's open
     questions -- refuse vs warn vs auto-reindex, and whether the gate lives here
     or per-command -- stay open, and a warning cannot pre-empt them. }
+  { 2.2 LSPS7P: --dl-only -- the caller readers of this store ignore every lsp edge (TSQLiteSymbolStore.DlOnly). }
+  if GDlOnlyRead then (Result as TSQLiteSymbolStore).DlOnly:= True;
   if AOk then NoteIndexFreshnessOnce(Result, ADbPath);
   NoteIndexRunInProgressOnce(ADbPath);
   if AOk then NoteIndexIncompleteOnce(Result, ADbPath);

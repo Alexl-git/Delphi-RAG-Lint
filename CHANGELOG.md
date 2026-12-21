@@ -3,6 +3,11 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.2.0 -- unreleased
+
+- **lsp edges** (experimental): after `typefacts`, `index` binds the call sites its own resolver left unbound from the DelphiLSP answers (new last stage `lsp-edges`; column `call_edges.resolved_by`, added only with the first such edge). `query find-callers`, `usages`, `impact`, `context` and the MCP tools include them, tagged `[lsp]` / `"resolved_by": "lsp"`; new flag `--dl-only` (MCP `dl_only`) answers from the DL edges alone. Without a typefacts sidecar nothing changes. Resolver version moves with the 2.2 bump; no re-parse.
+- **schema-precision-loss** (new lint rule, OFF by default, warning): a field read that loses digits of its column -- `AsInteger` on a BIGINT or a NUMERIC with decimals, `AsFloat` on a DECFLOAT(34) or a NUMERIC(p,s) with p > 15, `AsSingle` on INTEGER and wider, `AsCurrency` past 4 decimals; only where the dataset states its table. The FireDAC behaviour behind each message is pinned by a test.
+- `lint` / `lint-all --repo <file.dlrepo>`: the field repository of the schema rules for one run (two projects can share one repository); a repository older than this engine is named once on stderr with `run repo migrate --apply`.
 
 ## v2.1.0 -- unreleased
 

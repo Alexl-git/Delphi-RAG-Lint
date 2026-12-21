@@ -120,7 +120,8 @@ begin
   Writeln('                               comments ARE searchable -- `query find --doc-contains "<phrase>"`.');
   Writeln('                               Only BODY-INLINE comments need grep. (INBOX 2.7; the old line here');
   Writeln('                               sent people to grep for prose the index already had.)');
-  Writeln('  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--db ...] [--json]');
+  Writeln('  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--dl-only] [--db ...] [--json]');
+  Writeln('                               lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries "resolved_by": "lsp"; --dl-only answers from the reproducible DL edges alone');
   Writeln('  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)');
   Writeln('  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]');
   Writeln('                               only the call sites whose RECEIVER''s static type matches (case-insensitive; * ? masks);');
@@ -145,7 +146,7 @@ begin
   Writeln('       ^ --no-docs is a FILTER (UNDOCUMENTED symbols only), not "hide the docs" -- to list them all use query --kind <k> --all');
   Writeln('       ^ --decl-contains searches the DECLARING SOURCE LINE (`stored X`, `default V`, `read F write S`)');
   Writeln('         -- clauses the index does not model. Needs --kind, --name or --unit; it re-reads source per candidate.');
-  Writeln('  drag-lint usages             --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]');
+  Writeln('  drag-lint usages             --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--dl-only] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]');
   Writeln('                               grouped usage report; backs the IDE Symbol Search dialog''s Usages view.');
   Writeln('                               --width wide|very-wide prints one `<group> file:line:col` site row per usage instead of the group counts.');
   Writeln('                               --scope (1.52): symbol (default) = the declaration --in/--line/--col or a qualified --name is BOUND to, in this project; project = every object of the name in this project (symbol and project skip a library-*.sqlite --db unless every --db is one); group = the name in every project of --group <x.groupproj>; everywhere = the name in every index the manifest knows. A bare --name with no position binds nothing and is answered as scope project (the JSON says scope, scope_note, databases).');
@@ -351,7 +352,8 @@ begin
   Writeln('                               rules that overlap one go beyond it where the wiki page compiler-messages says so');
   Writeln('  drag-lint hover              --qname <Foo.Bar>     [--line N] [--db <file.sqlite>] [--format plain|md|json]   (an overloaded qname: --line = a declaration or implementation line picks one; without it the first is shown and stderr names the others)');
   Writeln('                               md / json: when another index of the session compiles the unit with different defines, a line Conditional code differs: <project (defines)> | ... comes first and every build''s notes follow under its project label (json: project_notes, conditional_divergence); --project narrows the answer, not the notes');
-  Writeln('  drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json]');
+  Writeln('  drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json] [--dl-only]');
+  Writeln('                               lsp edges (2.2, experimental): the callers of a depth reached ONLY through edges bound from DelphiLSP type facts are counted, [lsp: N] (JSON lsp_callers); --dl-only ignores those edges');
   Writeln('                               an interface method also lists its implementors; an implementor, the interface sites reaching it');
   Writeln('                               --format json: "implementors" [QName,...] and "via_dispatch" [{via,kind,sites}] (keys present only when non-empty; RB-5)');
   Writeln('                               --all-projects: asks every database the manifest names instead of one (--db is refused). A project DB answers callers and implementors, a library declarations only; a section with no DB, an old schema or an unreadable file is a line of its own with its repair command, and so is a stale one');
@@ -367,8 +369,9 @@ begin
   Writeln('  drag-lint wiring             --coverage           [--db <file.sqlite>] [--format text|json]   (DI registrations not resolved to I->T)');
   Writeln('  drag-lint surface            --qname <Foo.TBar>   [--db <file.sqlite>] [--include-impl] [--all-visibility] [--format text|json]');
   Writeln('  drag-lint slice              --qname <Foo.TBar>   [--db <file.sqlite>] [--format text|json]');
-  Writeln('  drag-lint context            --task "verb qname" [--db <file.sqlite>] [--format md|json|raw] [--no-docs] [--full-surface] [--library-db <library.sqlite>]   (AI-ready symbol bundle: doc + class surface + the target body + capped callers. When the task phrase matches a dl:wiki topic ALIAS, up to 2 topics ride along as a "## Wiki" section -- suppressed by --no-docs. A qname that resolves to nothing now exits 1 and SAYS so)');
+  Writeln('  drag-lint context            --task "verb qname" [--db <file.sqlite>] [--format md|json|raw] [--no-docs] [--full-surface] [--library-db <library.sqlite>] [--dl-only]   (AI-ready symbol bundle: doc + class surface + the target body + capped callers. When the task phrase matches a dl:wiki topic ALIAS, up to 2 topics ride along as a "## Wiki" section -- suppressed by --no-docs. A qname that resolves to nothing now exits 1 and SAYS so)');
   Writeln('                               [--max-callers N (default 5)] [--context N] [--max-body-tokens N]');
+  Writeln('                               lsp edges (2.2, experimental): a caller site bound from a DelphiLSP type fact is tagged [lsp] (JSON callers[].resolved_by "lsp"); --dl-only drops those edges');
   Writeln('                               a whole TYPE target keeps its method bodies up to --max-body-tokens estimated tokens (default 20000; 0 = uncapped): a FOCUS method named after the type ("modify TFoo Bar") first, then the most-called-in-type, then the smallest; the rest are listed as header + line range under "## Omitted bodies" (json body_cap, bodies_omitted, omitted_bodies). A member target is never cut (CTX-TYPECAP). When the cap engages, the class surface also drops the member docs of the omitted bodies; a kept body keeps its docs (CTX-SURFACE-DOCS)');
   Writeln('                               the Library calls line also counts the calls whose receiver type the library binds now (json library_calls.via stored|oracle); the library is --library-db or a second --db, else the manifest''s for the DB''s platform; --library-db none turns that off.');
   Writeln('                               a method reached only THROUGH an interface also gets "## Callers via interface dispatch (IFoo.Bar): N site(s)" sections, after the direct callers; --format json gains "via_dispatch" [{via,kind,sites}] (present only when non-empty) (RB-5)');
@@ -987,6 +990,8 @@ begin
   Writeln('       see wiki page: rule-time-budget');
   Writeln('  drag-lint lint <unit.pas> --db <db> --rule parameter-type-too-wide --fix --fix-rule parameter-type-too-wide [--fix-line <n>] --apply --project <X.dproj> [--compile-gate | --no-compile-gate] [--library-db <lib>] [--no-backup]');
   Writeln('       see wiki page: v152-ptw');
+  Writeln('  drag-lint lint <unit.pas> --db <db> [--rule schema-precision-loss] [--repo <file.dlrepo>] (the field repository of the schema rules for this run)');
+  Writeln('       see wiki page: schema-precision-loss');
   Writeln('  drag-lint lint <unit.pas> --db <db> --project <X.dproj> --fix --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]');
   Writeln('       see wiki page: verify-before-write');
   Writeln('  drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh] (documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it)');
@@ -1010,6 +1015,8 @@ begin
   Writeln('       see wiki page: v152-proj2');
   Writeln('  drag-lint lint-all --db <db> --counterpart-db <db> (the other side''s project index, opened read-only; sent-not-handled reports the commands this project sends and the counterpart never handles; without it the rule is silent)');
   Writeln('       see wiki page: v169-sonar-4');
+  Writeln('  drag-lint lint-all --db <db> [--rule schema-precision-loss] [--repo <file.dlrepo>] (schema-precision-loss: OFF, warning, a field read that loses digits of its column; --repo: the field repository of the schema rules for this run, wins over the project''s fieldRepository; an older repository is named once on stderr)');
+  Writeln('       see wiki page: schema-precision-loss');
   Writeln('  drag-lint lsp --db <file.sqlite> [--no-exception-facts]');
   Writeln('       see wiki page: editor-exception-facts');
   Writeln('  drag-lint lsp --db <file.sqlite> --full-rules [--no-preprocess]');
@@ -1052,6 +1059,8 @@ begin
   Writeln('       see wiki page: v152-disable-rule');
   Writeln('  drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\drag-lint-project.json; --local = this machine only, _D-RAG\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)');
   Writeln('       see wiki page: project-settings');
+  Writeln('  drag-lint typefacts --project <x.dproj|x.dpr> --db PATH [--sites doubtful|all] [--max-sites <n>] [--budget-s <n>] [--timeout-ms <n>] [--in-flight <n>] [--facts <file>] [--rebuild] [--delphi-lsp-config <file>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--dry-run] [--json]');
+  Writeln('       see wiki page: typefacts');
   Writeln('  drag-lint usages --name <X> [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json]');
   Writeln('       see wiki page: Find-Usages-context');
 end;
@@ -1178,7 +1187,8 @@ begin
     Writeln('                               comments ARE searchable -- `query find --doc-contains "<phrase>"`.');
     Writeln('                               Only BODY-INLINE comments need grep. (INBOX 2.7; the old line here');
     Writeln('                               sent people to grep for prose the index already had.)');
-    Writeln('  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--db ...] [--json]');
+    Writeln('  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--dl-only] [--db ...] [--json]');
+    Writeln('                               lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries "resolved_by": "lsp"; --dl-only answers from the reproducible DL edges alone');
     Writeln('  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)');
     Writeln('  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]');
     Writeln('                               only the call sites whose RECEIVER''s static type matches (case-insensitive; * ? masks);');
@@ -1225,7 +1235,7 @@ begin
   end;
   if pVerb = 'usages' then
   begin
-    Writeln('  drag-lint usages             --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]');
+    Writeln('  drag-lint usages             --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--dl-only] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]');
     Writeln('                               grouped usage report; backs the IDE Symbol Search dialog''s Usages view.');
     Writeln('                               --width wide|very-wide prints one `<group> file:line:col` site row per usage instead of the group counts.');
     Writeln('                               --scope (1.52): symbol (default) = the declaration --in/--line/--col or a qualified --name is BOUND to, in this project; project = every object of the name in this project (symbol and project skip a library-*.sqlite --db unless every --db is one); group = the name in every project of --group <x.groupproj>; everywhere = the name in every index the manifest knows. A bare --name with no position binds nothing and is answered as scope project (the JSON says scope, scope_note, databases).');
@@ -1525,7 +1535,8 @@ begin
   end;
   if pVerb = 'impact' then
   begin
-    Writeln('  drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json]');
+    Writeln('  drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json] [--dl-only]');
+    Writeln('                               lsp edges (2.2, experimental): the callers of a depth reached ONLY through edges bound from DelphiLSP type facts are counted, [lsp: N] (JSON lsp_callers); --dl-only ignores those edges');
     Writeln('                               an interface method also lists its implementors; an implementor, the interface sites reaching it');
     Writeln('                               --format json: "implementors" [QName,...] and "via_dispatch" [{via,kind,sites}] (keys present only when non-empty; RB-5)');
     Writeln('                               --all-projects: asks every database the manifest names instead of one (--db is refused). A project DB answers callers and implementors, a library declarations only; a section with no DB, an old schema or an unreadable file is a line of its own with its repair command, and so is a stale one');
@@ -1561,8 +1572,9 @@ begin
   end;
   if pVerb = 'context' then
   begin
-    Writeln('  drag-lint context            --task "verb qname" [--db <file.sqlite>] [--format md|json|raw] [--no-docs] [--full-surface] [--library-db <library.sqlite>]   (AI-ready symbol bundle: doc + class surface + the target body + capped callers. When the task phrase matches a dl:wiki topic ALIAS, up to 2 topics ride along as a "## Wiki" section -- suppressed by --no-docs. A qname that resolves to nothing now exits 1 and SAYS so)');
+    Writeln('  drag-lint context            --task "verb qname" [--db <file.sqlite>] [--format md|json|raw] [--no-docs] [--full-surface] [--library-db <library.sqlite>] [--dl-only]   (AI-ready symbol bundle: doc + class surface + the target body + capped callers. When the task phrase matches a dl:wiki topic ALIAS, up to 2 topics ride along as a "## Wiki" section -- suppressed by --no-docs. A qname that resolves to nothing now exits 1 and SAYS so)');
     Writeln('                               [--max-callers N (default 5)] [--context N] [--max-body-tokens N]');
+    Writeln('                               lsp edges (2.2, experimental): a caller site bound from a DelphiLSP type fact is tagged [lsp] (JSON callers[].resolved_by "lsp"); --dl-only drops those edges');
     Writeln('                               a whole TYPE target keeps its method bodies up to --max-body-tokens estimated tokens (default 20000; 0 = uncapped): a FOCUS method named after the type ("modify TFoo Bar") first, then the most-called-in-type, then the smallest; the rest are listed as header + line range under "## Omitted bodies" (json body_cap, bodies_omitted, omitted_bodies). A member target is never cut (CTX-TYPECAP). When the cap engages, the class surface also drops the member docs of the omitted bodies; a kept body keeps its docs (CTX-SURFACE-DOCS)');
     Writeln('                               the Library calls line also counts the calls whose receiver type the library binds now (json library_calls.via stored|oracle); the library is --library-db or a second --db, else the manifest''s for the DB''s platform; --library-db none turns that off.');
     Writeln('                               a method reached only THROUGH an interface also gets "## Callers via interface dispatch (IFoo.Bar): N site(s)" sections, after the direct callers; --format json gains "via_dispatch" [{via,kind,sites}] (present only when non-empty) (RB-5)');

@@ -585,6 +585,7 @@
         <DCCReference Include="..\index\DRagLint.Index.AliasFacts.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.IndirectCalls.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.RepoCopy.pas"/>
+        <DCCReference Include="..\index\DRagLint.Index.LspEdges.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.LockSites.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.ConceptRepo.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.GridCopy.pas"/>
@@ -785,6 +786,9 @@
         <DCCReference Include="DRagLint.CLI.CheckInit.pas"/>
         <DCCReference Include="DRagLint.CLI.VerifyIndex.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.VerifyClient.pas"/>
+        <DCCReference Include="DRagLint.CLI.TypeFacts.pas"/>
+        <DCCReference Include="..\lsp\DRagLint.LSP.TypeFacts.pas"/>
+        <DCCReference Include="..\lsp\DRagLint.LSP.TypeFactsStore.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.EditCheck.pas"/>
         <DCCReference Include="DRagLint.CLI.VerifyEdit.pas"/>
         <DCCReference Include="DRagLint.CLI.Repo.pas"/>

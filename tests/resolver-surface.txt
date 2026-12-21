@@ -306,6 +306,9 @@ EXCLUDE resolvesecs
 # `query`, the doc engine or the IDE, never from a walk.
 EXCLUDE findhelpermembernamesinunit
 EXCLUDE findresolvedcallers
+# 2.2 LSPS7P: the two query-side probes of call_edges.resolved_by FindResolvedCallers / FindCallersByName read (provenance tag, --dl-only filter); they decide no stored row.
+EXCLUDE hascalledgeresolvedby
+EXCLUDE dlonlyedgefilter
 EXCLUDE findunresolvednamecallers
 EXCLUDE getcalledgesfromsymbol
 # 1.68 READ168 (GitHub #24): the call_edges.edge_kind probe and the calls-only filters the query-side
@@ -398,3 +401,7 @@ EXCLUDE isbareinheritedsite
 # query / usages / LSP / MCP / charts / lint / doc / rename, none under
 # src\index or src\resolver); matched the vocabulary only through "Bound".
 EXCLUDE unboundbareinheritedfilter
+# 2.2 LSPS7P (LSP3D S7): the lsp-edges stage WRITES call_edges rows (resolved_by 'lsp') from the typefacts sidecar and
+# drops them before the DL stages -- resolve output, so surface (the resolver bump of the single 2.2 bump).
+src/index/DRagLint.Index.LspEdges.pas::DropLspEdges
+src/index/DRagLint.Index.LspEdges.pas::ApplyLspEdges

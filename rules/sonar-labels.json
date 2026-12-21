@@ -546,6 +546,7 @@
   "same-variable-two-var-params": {"type": "reliability"},
   "schema-length-bound": {"type": "maintainability"},
   "schema-maxlen-drift": {"type": "maintainability"},
+  "schema-precision-loss": {"type": "reliability"},
   "schema-required-not-set": {"type": "maintainability"},
   "schema-type-mismatch": {"type": "maintainability"},
   "schema-unknown-column": {"type": "maintainability"},

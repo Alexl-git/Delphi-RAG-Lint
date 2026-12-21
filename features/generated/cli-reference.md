@@ -403,11 +403,12 @@ Described in [compile-check](../../docs/wiki/compile-check.md).
 Returns a compact context bundle for a symbol -- its doc comment, class surface (signatures), the target's own body, and a capped list of callers.
 
 ```text
-drag-lint context --task "verb qname" [--db <file.sqlite>] [--format md|json|raw] [--no-docs] [--full-surface] [--library-db <library.sqlite>] (AI-ready symbol bundle: doc + class surface + the target body + capped callers. When the task phrase matches a dl:wiki topic ALIAS, up to 2 topics ride along as a "## Wiki" section -- suppressed by --no-docs. A qname that resolves to nothing now exits 1 and SAYS so)
+drag-lint context --task "verb qname" [--db <file.sqlite>] [--format md|json|raw] [--no-docs] [--full-surface] [--library-db <library.sqlite>] [--dl-only] (AI-ready symbol bundle: doc + class surface + the target body + capped callers. When the task phrase matches a dl:wiki topic ALIAS, up to 2 topics ride along as a "## Wiki" section -- suppressed by --no-docs. A qname that resolves to nothing now exits 1 and SAYS so)
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--dl-only` |  |  |  |
 | `--task` |  |  |  |
 | `--db` | `<file.sqlite>` |  |  |
 | `--format` |  |  |  |
@@ -1322,11 +1323,12 @@ Described in [ide-release](../../docs/wiki/ide-release.md).
 Reports what would be affected if a chosen symbol changes -- the set of code to retest.
 
 ```text
-drag-lint impact --qname <Foo.Bar> [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json]
+drag-lint impact --qname <Foo.Bar> [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json] [--dl-only]
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--dl-only` |  |  |  |
 | `--qname` | `<Foo.Bar>` |  |  |
 | `--db` | `<file.sqlite>` |  |  |
 | `--depth` | `N` |  |  |
@@ -1589,6 +1591,7 @@ drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule 
 | `--name` | `<ident>` |  |  |
 | `--preview-json` |  |  |  |
 | `--config` | `<file>` |  |  |
+| `--repo` | `<file.dlrepo>` |  |  |
 | `--verify-edits` |  |  |  |
 | `--verify-strict` |  |  |  |
 | `--delphi-lsp-config` | `<file>` |  |  |
@@ -1682,6 +1685,7 @@ Described in:
 * [Connection and input security rules](../../docs/wiki/v210-connection-and-input-security.md)
 * [Overflow tests, floating-point counters, NaN and random ranges](../../docs/wiki/v210-number-rules.md)
 * [Plain-text secrets by key name in config files and source reads](../../docs/wiki/v210-secret-files.md)
+* [Lint rule schema-precision-loss and lint --repo](../../docs/wiki/schema-precision-loss.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
@@ -1718,6 +1722,7 @@ drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file
 | `--apply` |  |  |  |
 | `--fix-rule` | `<id>` |  |  |
 | `--no-stand-down` |  | measurement runs: open no stand-down channel, so a maintenance stand-down from another process cannot cut the run to PARTIAL (exit 4) |  |
+| `--repo` | `<file.dlrepo>` |  |  |
 
 Described in:
 
@@ -1801,6 +1806,7 @@ Described in:
 * [Connection and input security rules](../../docs/wiki/v210-connection-and-input-security.md)
 * [unused-parameter on stubs, duplicate-global-decl wording](../../docs/wiki/unused-parameter-stub-210.md)
 * [Plain-text secrets by key name in config files and source reads](../../docs/wiki/v210-secret-files.md)
+* [Lint rule schema-precision-loss and lint --repo](../../docs/wiki/schema-precision-loss.md)
 
 ### lint-project
 
@@ -2278,7 +2284,7 @@ drag-lint query find [--doc-tag X | --doc-contains Y | --decl-contains Z | --no-
 drag-lint query implementors --target <IFoo|TFoo> --db <file.sqlite> [same flags] (alias of the implementors verb; --name is accepted for --target)
 drag-lint query ancestors --name <type> [--of <ancestor>] [--db ...] [--json] (transitive class/interface hierarchy)
 drag-lint query descendants --of <ancestor> [--db ...] [--json] (the REVERSE of ancestors: every CLASS descending from <ancestor>, across all scanned DBs. Derived INTERFACES are deliberately excluded -- this backs the conversion editor's class pickers. exit 1 = no such ancestor)
-drag-lint query find-callers --name <callee-name> [--context N] [--resolved] [--db ...] [--json]
+drag-lint query find-callers --name <callee-name> [--context N] [--resolved] [--dl-only] [--db ...] [--json]
 drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]
 drag-lint query type-usage --in <file.pas> (--names A,B,C | --names-file <f>) [--db ...] [--json]
 drag-lint query typecat --name <type> [--db ...] [--json] (resolve type category: float/string/class/interface/...)
@@ -2304,6 +2310,7 @@ drag-lint query unit-usage --unit <UnitName> [--in <file.pas>] [--db ...] [--jso
 | `--public` |  |  |  |
 | `--target` | `<IFoo\|TFoo>` |  |  |
 | `--of` | `<ancestor>` |  |  |
+| `--dl-only` |  |  |  |
 | `--context` | `N` |  |  |
 | `--resolved` |  | precise callers via resolved call_edges (grouped by target, certain\|ambiguous); a PROPERTY/FIELD name lists its bound accesses [certain, read\|write]; an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha) |  |
 | `--qname` | `<Unit.TClass.Method>` |  |  |
@@ -3101,6 +3108,7 @@ drag-lint usages --name <X> [--width narrow|wide|very-wide] [--db <path>] [--dep
 | `--depth` | `N` |  |  |
 | `--format` |  |  |  |
 | `--json` |  |  |  |
+| `--dl-only` |  |  |  |
 | `--limit` | `N` |  |  |
 | `--rw` |  |  |  |
 | `--in` | `<file>` |  |  |
